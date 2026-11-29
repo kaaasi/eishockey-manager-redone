@@ -252,32 +252,34 @@ reicht, A707 ist X – `analyse/abgleich-dosbox-22b.md`.)
 
 ### Sitzung 5 – Doppelter Zwangsabstieg (A667)
 
-**Stand 29.11.2026: Schritt 1 nicht ausführbar, Weg offen.** 20 Versuche des Nutzers mit FILE44 ohne Platz 12 (PR #1082);
-nach den Bytes je Versuch 1/9, eine Sperre gibt es nicht (`analyse/hok-tabellen.md` „Analyse „Neuer““). Empfohlen ist Weg C
-(Patchfeld „Vereinstausch“ für Manager 0, dann nur ein „Neuer“ wie Schritt 3); bis zur Entscheidung des Nutzers und zur
-Umsetzung die Schritte unten nicht ausführen.
+**Weg C (Entscheidung Nutzer 29.11.2026, PR #1082).** Der erste Weg (zufälliges „Neuer“ auf Platz 12) scheiterte in 20
+Versuchen. Nach den Bytes liegt die Chance je Versuch bei 1/9, eine Sperre gibt es nicht (`analyse/hok-tabellen.md`
+„Analyse „Neuer““). Jetzt setzt ein Patch Manager 0 (Köln, Satz 2) auf Satz 3: Patchfeld `tausch=2:3` wie 0x36169(2, 3, 0x80).
+Das ist derselbe Zustand, den „Neuer“ mit Satz 3 erzeugt. Im Original bleibt nur **ein** „Neuer“ ohne Zufall.
 
 Konstellation und Prognose: `analyse/hok-tabellen.md` „Vorlage A667“ (ein Bundesliga- und ein Zweitliga-Manager unter der
-Grenze, Fall 3). Vorlage **FILE44** (14.04.1994, Aufstiegsrunde fertig, Köln = Manager 0); kein Tabellenpatch. Zwischenstände
-legt der Agent mit im Referenz-PR ab; gepatcht wird mit `dotnet run --no-build --project src/EishockeyManager.Tools -- hok patch …`
-(kurz `emtool hok patch`), danach jeweils `hok dump` (Prüfsummen, Platzlisten mit Vereinsnamen, Konten).
+Grenze, Fall 3). Vorlage **FILE44** (14.04.1994, Aufstiegsrunde fertig, Köln = Manager 0); kein Tabellenpatch. Gepatcht wird mit
+`dotnet run --no-build --project src/EishockeyManager.Tools -- hok patch …` (kurz `emtool hok patch`), danach jeweils `hok dump`
+(Prüfsummen, Platzlisten mit Vereinsnamen, je Manager Verein, Liga, Platz, Poolspieler, Konto).
 
-1. FILE44 laden, Kachel „Neuer“, beliebiger Verein, „Los jetzt!“. Gebraucht wird der Platz von **Satz 3** (Platz 12 der
-   Bundesliga, Platz 4 der Aufstiegsrunde Gruppe 0): Der neue Verein muss in der Bundesligatabelle auf **Platz 12** stehen.
-   Sonst FILE44 neu laden und wiederholen (Zufall, etwa jeder neunte Versuch). Erster Versuch zugleich Probe, dass „Neuer“ nach
-   dem Saisonende geht (sonst abbrechen und melden). Sichern als **FILE84A**, Tabelle und Aufstiegsrunde fotografieren.
-2. Agent: `emtool hok patch FILE84A.HOK FILE84B.HOK --manager 1 konto=-1000000 startliga=1` (Start-Liga 2. Liga, im
-   Hinzufügen-Modus nicht verstellbar). `hok dump FILE84B.HOK`: Regler Start-Liga 1, Manager 1 auf Satz 3, Konto −1.000.000 DM.
-3. FILE84B laden, „Neuer“ mit dem **Tabellenersten der 2. Liga** (in FILE44 Satz 16; Name aus `hok dump`, Platzliste Liga 1,
-   Platz 1); er bleibt auf seinem Platz. Sichern als **FILE84C**.
-4. Agent: `emtool hok patch FILE84C.HOK FILE84.HOK --manager 2 konto=-1000000 startliga=0`; `hok dump FILE84.HOK`: Manager 1
-   Satz 3, Manager 2 Satz 16, beide −1.000.000 DM; Prognose `python3 -I tools/reverse-engineering/hok/zwangsabstieg.py --hok
-   ~/referenz/original/spielstaende/FILE84.HOK` (Status 0x04 bei Manager 1 und 2).
-5. FILE84 laden, bis nach dem Saisonwechsel weiterspielen (29./30. April); Meldungen zum Zwangsabstieg und die Ligatabellen der
-   neuen Saison (alle drei Ligen) fotografieren, sichern als **FILE85**. Erwartet (Nachbildung): Satz 15 (Erster der
-   Aufstiegsrunde, 2. Liga) → **Oberliga**, Satz 3 (Manager 1) → 2. Liga, Satz 16 (Manager 2) → Bundesliga, Satz 0 bleibt
-   Bundesliga, Satz 17 bleibt 2. Liga, Satz 23 → Oberliga. Entlässt das Original einen Manager vorher wegen des Kontos, dies
-   fotografieren und den Stand davor sichern.
+1. Leitstelle: `emtool hok patch FILE44.HOK FILE84A.HOK --manager 0 konto=-1000000 tausch=2:3 startliga=1` und
+   `hok dump FILE84A.HOK`. Erwartet: Prüfsummen gültig, Start-Liga 1, „Manager 0: … Verein 3 KÖLNER EC, Liga 0 Platz 12,
+   Poolspieler 26“, Konto −1.000.000 DM. FILE84A im Referenz-PR ablegen. Start-Liga 2. Liga gilt für das „Neuer“ in Schritt 2;
+   im Hinzufügen-Modus ist der Regler nicht verstellbar.
+2. Nutzer: FILE84A laden und prüfen, dass Köln in der Bundesligatabelle auf **Platz 12** steht und in der Aufstiegsrunde
+   Gruppe 0 auf Platz 4 (Foto). Dann Kachel „Neuer“ mit dem **Tabellenersten der 2. Liga** (Satz 16; Name aus `hok dump`,
+   Platzliste Liga 1, Platz 1). Er bleibt auf seinem Platz, weil Start-Liga 2. Liga gilt (ohne Wurf, Datei 0x29C3B–0x29C75).
+   Sichern als **FILE84B**. Steht der neue Verein nicht auf Platz 1 der 2. Liga, FILE84B trotzdem sichern und melden.
+3. Leitstelle: `emtool hok patch FILE84B.HOK FILE84.HOK --manager 1 konto=-1000000 startliga=0` und `hok dump FILE84.HOK`.
+   Erwartet: Manager 0 Satz 3 (Liga 0 Platz 12), Manager 1 Satz 16 (Liga 1 Platz 1), beide −1.000.000 DM. Prognose:
+   `python3 -I tools/reverse-engineering/hok/zwangsabstieg.py --hok ~/referenz/original/spielstaende/FILE84.HOK` (Status 0x04
+   bei Manager 0 und 1). Zur Probe vor der Aufnahme: `zwangsabstieg.py --hok FILE84A.HOK --add 16:1:-3000000` ergibt bereits
+   Status 0x04 für beide.
+4. Nutzer: FILE84 laden, bis nach dem Saisonwechsel weiterspielen (29./30. April). Meldungen zum Zwangsabstieg und die
+   Ligatabellen der neuen Saison (alle drei Ligen) fotografieren, sichern als **FILE85**. Erwartet (Nachbildung): Satz 15 (Erster
+   der Aufstiegsrunde, 2. Liga) → **Oberliga**, Satz 3 (Manager 0, Köln) → 2. Liga, Satz 16 (Manager 1) → Bundesliga, Satz 0
+   bleibt Bundesliga, Satz 17 bleibt 2. Liga, Satz 23 → Oberliga. Entlässt das Original einen Manager vorher wegen des Kontos,
+   dies fotografieren und den Stand davor sichern.
 
 ### Sitzung 6 – KAPUTT.HOK (A599)
 
@@ -308,4 +310,5 @@ Was je ID abzulesen ist: Feld „Beleg“ in `restliste-v1-klassen.csv`. Nummern
    2. Agent: `emtool hok patch FILE92A.HOK FILE92.HOK ligaplaetze=2:<Platzliste Liga 2 aus dem Dump, Managersatz ans Ende>`
       (Platz 12; im Modus „nur Weltkugel“ sind alle Sortierschlüssel gleich, der Patcher prüft den Fixpunkt).
    3. FILE92 laden, bis nach dem Saisonwechsel weiterspielen, Konto vor und nach dem Wechsel fotografieren, sichern als
-      **FILE93**. Erwartet (Nachbildung, Fall 10): Konto 400.000 DM, beide Pfeile; das Remake lässt das Konto (A671).
+      **FILE93**. Erwartet (Nachbildung, Fall 10): Konto 400.000 DM, beide Pfeile. Das Remake setzt das Konto ebenfalls
+      (`SeasonFlow.cs`, A671); offen sind nur die Pfeile.

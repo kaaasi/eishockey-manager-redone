@@ -76,6 +76,9 @@ public sealed class OriginalSaveGame
     /// <summary>Konto im Manager-Datensatz (DGROUP 0x97EA − 0x965B), Drittel-DM, 32 Bit.</summary>
     public const int ManagerAccountField = 0x18F;
 
+    /// <summary>Verein des Managers im Manager-Datensatz (DGROUP 0x966F − 0x965B), Satznummer, 1 Byte.</summary>
+    public const int ManagerClubField = 0x14;
+
     /// <summary>Eintrittspreis im Manager-Datensatz (DGROUP 0x973F − 0x965B), DM, 1 Byte.</summary>
     public const int ManagerTicketPriceField = 0xE4;
 
@@ -145,6 +148,9 @@ public sealed class OriginalSaveGame
 
     /// <summary>Größe eines Spielerdatensatzes im Pool. [ORIGINAL] reverse-engineering.md, Spielerstruktur.</summary>
     public const int PoolRecordLength = 33;
+
+    /// <summary>Verein eines Poolspielers (Satznummer). [ORIGINAL] em.exe 0x36189 <c>[es:bx+0x1d]</c>.</summary>
+    public const int PoolClubField = 0x1D;
 
     /// <summary>
     /// Belegte Kaderplätze eines Manager-Satzes (0–3 Manager, 4 = Transfermarkt). Feldbelegung an FILE05 gegen die

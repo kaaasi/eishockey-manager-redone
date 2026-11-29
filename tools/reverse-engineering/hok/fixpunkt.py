@@ -1,6 +1,6 @@
 """Spur hok-patch-tabellen, Teil 2: counter check of the fixed-point test in `emtool hok patch ligaplaetze=…`.
 
-The patcher (OriginalSavePatcher.LeagueSortFixedPoint) does not run em.exe; it rebuilds the exchange sort of 0x50B45
+The patcher (OriginalSavePatcher.SortLeague) does not run em.exe; it rebuilds the exchange sort of 0x50B45
 (Datei 0x50D6D-0x51011) from the table records DGROUP 0x825A + 0x50 * slot, overall view = home + away byte of each field:
 points +0x00/+0x01, games +0x1E/+0x1F, goals +0x16/+0x17, goals against +0x1A/+0x1B (reverse-engineering.md
 "Ligatabelle"). For every place i all later places j; j replaces i with more points, with equal points fewer games, then a

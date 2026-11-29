@@ -76,10 +76,16 @@ internal static class HokDump
         for (var i = 0; i < count && i < 4; i++)
         {
             var r = managers.AsSpan(i * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength).ToArray();
-            var club = r[0x14];
+            var club = r[OriginalSaveGame.ManagerClubField];
             var clubName = club < 150 ? GameText.Decode(clubs.AsSpan(club * OriginalSaveGame.ClubRecordLength, 0x16)) : "–";
             var konto = I32(r, OriginalSaveGame.ManagerAccountField);
-            sb.AppendLine($"Manager {i}: „{GameText.Decode(r.AsSpan(0, 0x13))}“, Verein {club} {clubName}, Liga-Stufe {r[OriginalSaveGame.ManagerCostLeagueField]}");
+            // Platz des Vereinssatzes in der Platzliste 0x5CCB und Poolspieler mit diesem Verein (+0x1D): zeigt die Wirkung von „tausch“.
+            var placeIndex = Array.IndexOf(save.Block("5CCB"), club);
+            var place = placeIndex < 0 ? "ohne Liga" : $"Liga {placeIndex / OriginalSaveGame.LeagueSize} Platz {placeIndex % OriginalSaveGame.LeagueSize + 1}";
+            var pool = save.Block("far:8253");
+            var poolPlayers = Enumerable.Range(1, 199).Count(p => pool[p * OriginalSaveGame.PoolRecordLength + OriginalSaveGame.PoolClubField] == club);
+            sb.AppendLine($"Manager {i}: „{GameText.Decode(r.AsSpan(0, 0x13))}“, Verein {club} {clubName}, {place}, Poolspieler {poolPlayers}, " +
+                          $"Liga-Stufe {r[OriginalSaveGame.ManagerCostLeagueField]}");
             sb.AppendLine($"  Konto {konto} Drittel = {konto / 3} DM, Eintritt {r[OriginalSaveGame.ManagerTicketPriceField]} DM");
             var stadium = OriginalSaveGame.ManagerStadiumField;
             sb.AppendLine($"  Stadion-Stufen {string.Join(" ", Enumerable.Range(0, 9).Select(n => I16(r, stadium + 2 * n)))}, " +

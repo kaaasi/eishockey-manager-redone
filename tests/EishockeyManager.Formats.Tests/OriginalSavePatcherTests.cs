@@ -265,6 +265,92 @@ public class OriginalSavePatcherTests
             OriginalSaveGame.Read(OriginalSavePatcher.Patch(mid, [C("ligaplaetze", "0:0,1,2,3,5,4,6,7,8,9,10,11")])).LeaguePlaces(0));
     }
 
+    // ---- Fortsetzung 3 hok-patch-tabellen (Weg C, Nutzer 29.11.2026): tausch wie 0x36169(v, r, 0x80) ----
+
+    /// <summary>
+    /// Regressionstest (auf Base: „Unbekanntes Feld „tausch““): Vereinssatz 0x00–0x16, 0x34, 0x3B–0x3C beider Sätze, Pool +0x1D
+    /// der Spieler 1–199 und jeder Managerverein tauschen v ↔ r; Spieler 0, übrige Satzfelder, Tabellensätze und Platzliste bleiben.
+    /// </summary>
+    [Fact]
+    public void Patch_Tausch_SwapsClubFieldsPoolAndManagersOnly()
+    {
+        const int v = 2, r = 3;
+        var template = LeagueTemplate(day: 45, fill: b =>
+        {
+            b["0386"][0] = 3;
+            b["965B"][0 * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField] = v;
+            b["965B"][1 * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField] = 16;
+            b["965B"][2 * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField] = r;
+            b["965B"][3 * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField] = v; // Satz 3 ≥ [0x386]: bleibt
+            for (var slot = 0; slot < 150; slot++)
+                for (var i = 0; i < OriginalSaveGame.ClubRecordLength; i++)
+                    b["far:9657"][slot * OriginalSaveGame.ClubRecordLength + i] = (byte)(slot * 7 + i);
+            for (var p = 0; p < 200; p++)
+                b["far:8253"][p * OriginalSaveGame.PoolRecordLength + OriginalSaveGame.PoolClubField] = (byte)(p % 3 == 0 ? v : p % 3 == 1 ? r : 40);
+        });
+        var before = OriginalSaveGame.Read(template);
+        var after = OriginalSaveGame.Read(OriginalSavePatcher.Patch(template, [C("tausch", $"{v}:{r}")], newId: 5));
+
+        Assert.True(after.ChecksumsValid);
+        Assert.Equal(["965B", "far:9657", "far:8253"],
+            before.Blocks.Where(b => !b.Data.AsSpan().SequenceEqual(after.Block(b.Block.Name))).Select(b => b.Block.Name));
+
+        var swapped = new HashSet<int>(Enumerable.Range(0x00, 0x17).Concat([0x34, 0x3B, 0x3C]));
+        byte Club(OriginalSaveGame g, int slot, int i) => g.Block("far:9657")[slot * OriginalSaveGame.ClubRecordLength + i];
+        for (var i = 0; i < OriginalSaveGame.ClubRecordLength; i++)
+        {
+            Assert.Equal(Club(before, swapped.Contains(i) ? r : v, i), Club(after, v, i));
+            Assert.Equal(Club(before, swapped.Contains(i) ? v : r, i), Club(after, r, i));
+        }
+        Assert.Equal(before.Block("far:9657").AsSpan(4 * OriginalSaveGame.ClubRecordLength).ToArray(),
+            after.Block("far:9657").AsSpan(4 * OriginalSaveGame.ClubRecordLength).ToArray());
+
+        byte Pool(OriginalSaveGame g, int p) => g.Block("far:8253")[p * OriginalSaveGame.PoolRecordLength + OriginalSaveGame.PoolClubField];
+        Assert.Equal(v, Pool(after, 0)); // Schleife ab 1 (Datei 0x36173)
+        for (var p = 1; p < 200; p++)
+            Assert.Equal(p % 3 == 0 ? r : p % 3 == 1 ? v : 40, Pool(after, p));
+        var poolOther = Enumerable.Range(0, 200 * OriginalSaveGame.PoolRecordLength).Where(i => i % OriginalSaveGame.PoolRecordLength != OriginalSaveGame.PoolClubField);
+        Assert.All(poolOther, i => Assert.Equal(before.Block("far:8253")[i], after.Block("far:8253")[i]));
+
+        byte Manager(OriginalSaveGame g, int m) => g.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField];
+        Assert.Equal([r, 16, v, v], Enumerable.Range(0, 4).Select(m => Manager(after, m)));
+
+        // Zweimal derselbe Tausch ergibt die Vorlage (bis auf die ID).
+        var twice = OriginalSaveGame.Read(OriginalSavePatcher.Patch(OriginalSavePatcher.Patch(template, [C("tausch", $"{r}:{v}")]), [C("tausch", $"{v}:{r}")]));
+        Assert.All(before.Blocks, b => Assert.Equal(b.Data, twice.Block(b.Block.Name)));
+    }
+
+    [Theory]
+    [InlineData("2:2")]     // gleicher Satz, wirkungslos
+    [InlineData("11:12")]   // Bundesliga ↔ 2. Liga
+    [InlineData("23:24")]   // 2. Liga ↔ Oberliga
+    [InlineData("2:36")]    // außerhalb der Ligen
+    [InlineData("2")]       // Syntax
+    [InlineData("2:3:4")]
+    [InlineData("a:3")]
+    public void Patch_Tausch_RejectsSameSlotOtherLeagueAndSyntax(string value)
+    {
+        Assert.Throws<ArgumentException>(() => OriginalSavePatcher.Patch(LeagueTemplate(day: 45), [C("tausch", value)]));
+    }
+
+    /// <summary>Die Liga folgt der Zeile in 0x5CCB, nicht dem Satzindex (nach Auf- und Abstieg stehen Sätze in anderer Zeile).</summary>
+    [Fact]
+    public void Patch_Tausch_UsesLeagueRowOfPlaceList()
+    {
+        var template = LeagueTemplate(day: 45, fill: b => (b["5CCB"][11], b["5CCB"][12]) = (12, 11)); // Satz 12 in der Bundesliga
+        var after = OriginalSaveGame.Read(OriginalSavePatcher.Patch(template, [C("tausch", "0:12")]));
+        Assert.True(after.ChecksumsValid);
+        Assert.Throws<ArgumentException>(() => OriginalSavePatcher.Patch(template, [C("tausch", "0:11")]));
+    }
+
+    /// <summary>„liga“ bleibt abgewiesen; die Meldung nennt „tausch“.</summary>
+    [Fact]
+    public void Patch_Liga_RejectionNamesTausch()
+    {
+        var ex = Assert.Throws<ArgumentException>(() => OriginalSavePatcher.Patch(Template(), [C("liga", "1")]));
+        Assert.Contains("tausch", ex.Message);
+    }
+
     /// <summary>[ORIGINAL] 0x50B45: Punkte, dann weniger Spiele, dann Tordifferenz, dann Tore; Gleichstand tauscht nicht.</summary>
     [Fact]
     public void SortLeague_UsesPointsGamesDifferenceGoals_HomePlusAway()
@@ -387,6 +473,45 @@ public class OriginalSavePatcherTests
         var seeded = (int[])bl.Clone();
         (seeded[0], seeded[7]) = (seeded[7], seeded[0]);
         Assert.Throws<ArgumentException>(() => OriginalSavePatcher.Patch(bytes, [C("ligaplaetze", "0:" + string.Join(",", seeded))]));
+    }
+
+    /// <summary>
+    /// Weg C für A667 (Sitzung 5): FILE44 mit <c>--manager 0 konto=-1000000 tausch=2:3 startliga=1</c>. Rundreise: gültige
+    /// Prüfsummen, nur die Blöcke 0118, 965B, far:9657 und far:8253 ändern sich; Manager 0 steht mit seinem Verein auf Satz 3
+    /// (Bundesliga Platz 12, Teilnehmer der Aufstiegsrunde Gruppe 0), Kader und Pool folgen; der Rücktausch ergibt FILE44.
+    /// </summary>
+    [GameDataFact]
+    public void Original_File44_TauschPutsManager0OnPlace12()
+    {
+        var bytes = File.ReadAllBytes(OriginalSave("FILE44.HOK"));
+        var save = OriginalSaveGame.Read(bytes);
+        byte ManagerClub(OriginalSaveGame g, int m) => g.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField];
+        Assert.Equal(1, save.Block("0386")[0]);
+        Assert.Equal(2, ManagerClub(save, 0));
+        Assert.Equal(3, save.LeaguePlaces(0)[11]);
+        Assert.Contains((byte)3, save.PromotionParticipants(0));
+
+        var patched = OriginalSavePatcher.Patch(bytes, [C("konto", "-1000000"), C("tausch", "2:3"), C("startliga", "1")], manager: 0);
+        var p = OriginalSaveGame.Read(patched);
+        Assert.True(p.ChecksumsValid);
+        Assert.Equal(["0118", "965B", "far:9657", "far:8253"],
+            save.Blocks.Where(b => !b.Data.AsSpan().SequenceEqual(p.Block(b.Block.Name))).Select(b => b.Block.Name));
+        Assert.Equal(3, ManagerClub(p, 0));
+        Assert.Equal(-3_000_000, BitConverter.ToInt32(p.Block("965B"), OriginalSaveGame.ManagerAccountField));
+        Assert.Equal(save.LeaguePlaces(0), p.LeaguePlaces(0));
+        Assert.Equal(save.Managers.Select(m => m.Club), p.Managers.Select(m => m.Club)); // Kopf unverändert: Name wandert mit
+        var name = save.Block("far:9657").AsSpan(2 * OriginalSaveGame.ClubRecordLength, 0x16).ToArray();
+        Assert.Equal(name, p.Block("far:9657").AsSpan(3 * OriginalSaveGame.ClubRecordLength, 0x16).ToArray());
+        Assert.Equal(save.Squad(0).Select(s => s.PoolIndex), p.Squad(0).Select(s => s.PoolIndex));
+
+        int PoolCount(OriginalSaveGame g, int club) => Enumerable.Range(1, 199)
+            .Count(i => g.Block("far:8253")[i * OriginalSaveGame.PoolRecordLength + OriginalSaveGame.PoolClubField] == club);
+        Assert.Equal(PoolCount(save, 2), PoolCount(p, 3));
+        Assert.Equal(PoolCount(save, 3), PoolCount(p, 2));
+
+        var back = OriginalSaveGame.Read(OriginalSavePatcher.Patch(patched, [C("tausch", "3:2")]));
+        Assert.Equal(["0118", "965B"], save.Blocks.Where(b => !b.Data.AsSpan().SequenceEqual(back.Block(b.Block.Name))).Select(b => b.Block.Name));
+        Assert.Equal(2, ManagerClub(back, 0));
     }
 
     /// <summary>Vorlage A671: im Modus „nur Weltkugel“ (FILE18) sind alle Sortierschlüssel gleich, jede Oberligafolge bleibt stehen.</summary>

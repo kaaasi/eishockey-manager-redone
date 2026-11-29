@@ -38,13 +38,17 @@ public static class OriginalSavePatcher
         new("ligaplaetze", "ligaplaetze=<liga>:s1,…,s12", "Platzliste einer Liga (0x5CCB + 12 · Liga, Satznummern für Platz 1–12): nur eine " +
             "Umordnung der gespeicherten Sätze. Vor dem 45. Spieltag muss sie Fixpunkt der Sortierung 0x50B45 sein, nach der Saison " +
             "zu den Teilnehmern der Aufstiegsrunde (0xCFFC) passen."),
+        new("tausch", "tausch=<v>:<r>", "Vereinstausch wie die Kachel „Neuer“ (0x36169(v, r, 0x80)): Vereinssatz 0x00–0x16, 0x34, " +
+            "0x3B–0x3C der Sätze v und r, Verein +0x1D der Poolspieler 1–199 und Verein jedes Managers (v ↔ r). Tabellensätze, " +
+            "Platzlisten und alles Übrige bleiben am Satz. Nur zwei verschiedene Sätze derselben Liga (0–35)."),
     ];
 
     /// <summary>Regler, die das Original nur beim Spielstart auswertet; ein Patch im geladenen Stand wäre wirkungslos oder widersprüchlich.</summary>
     private static readonly Dictionary<string, string> Rejected = new(StringComparer.OrdinalIgnoreCase)
     {
         ["dauer"] = "Dauer bestimmt das Spielende (0x5A14), die Zuordnung ist nicht belegt (Wert 22222 bei Dauer 3).",
-        ["liga"] = "Die Liga eines Vereins ist nicht patchbar (kein Vereinstausch). Für neue Manager „startliga“, für die Reihenfolge einer Liga „ligaplaetze“.",
+        ["liga"] = "Die Liga eines Vereins ist nicht patchbar. Für neue Manager „startliga“, für die Reihenfolge einer Liga „ligaplaetze“, " +
+                   "für einen Satz derselben Liga „tausch“.",
         ["staerke"] = "Start-Stärke wirkt nur bei der Erzeugung der Mannschaften; im Stand stehen die fertigen Werte.",
     };
 
@@ -84,6 +88,7 @@ public static class OriginalSavePatcher
         var recStart = manager * OriginalSaveGame.ManagerRecordLength;
         void Rec16(int field, int value) => BitConverter.GetBytes((short)value).CopyTo(rec, recStart + field);
         (int League, int[] Order)? places = null;
+        (int From, int To)? swap = null;
 
         foreach (var (rawName, value) in list)
         {
@@ -166,12 +171,18 @@ public static class OriginalSavePatcher
                 case "ligaplaetze":
                     places = ParsePlaces(value);
                     break;
+                case "tausch":
+                    swap = ParseSwap(value);
+                    break;
             }
         }
 
         // Nach den übrigen Feldern prüfen: „spieltag“ ändert, ob die Sortierung noch läuft.
         if (places is { } chosen)
             ApplyPlaces(save, chosen.League, chosen.Order);
+        // Nach „ligaplaetze“: Der Tausch lässt die Platzliste und die Tabellensätze, er ändert ihre Prüfung nicht.
+        if (swap is { } pair)
+            ApplySwap(save, pair.From, pair.To);
 
         var id = newId ?? NewId(save.SaveId, random ?? Random.Shared);
         BitConverter.GetBytes(id).CopyTo(header, 0xB4);
@@ -189,6 +200,74 @@ public static class OriginalSavePatcher
             throw new ArgumentException($"Feld „ligaplaetze“ braucht {OriginalSaveGame.LeagueSize} Satznummern, durch Komma getrennt.");
         return (league, parts.Select(p => Int("ligaplaetze (Satz)", p, 0, 255)).ToArray());
     }
+
+    private static (int From, int To) ParseSwap(string value)
+    {
+        var parts = value.Split(':');
+        if (parts.Length != 2)
+            throw new ArgumentException("Feld „tausch“ erwartet <v>:<r> (zwei Satznummern).");
+        var last = OriginalSaveGame.LeagueCount * OriginalSaveGame.LeagueSize - 1;
+        var from = Int("tausch (v)", parts[0], 0, last);
+        var to = Int("tausch (r)", parts[1], 0, last);
+        if (from == to)
+            throw new ArgumentException("Feld „tausch“: v und r sind gleich; der Tausch wäre wirkungslos (Datei 0x36169).");
+        return (from, to);
+    }
+
+    /// <summary>Feldbereiche des Vereinssatzes (0x3D Byte), die 0x36169 mit Schalter 0x80 tauscht: Name 0x00–0x15, Manager 0x16,
+    /// Logo/Markierung 0x34, Farbcode 0x3B–0x3C (Start, Länge).</summary>
+    private static readonly (int Start, int Length)[] SwappedClubFields = [(0x00, 0x17), (0x34, 1), (0x3B, 2)];
+
+    /// <summary>
+    /// [ORIGINAL] Vereinstausch wie em.exe 0x36169(v, r, 0x80), den die Platzwahl der Kachel „Neuer“ aufruft (Datei 0x29CFA):
+    /// <list type="number">
+    /// <item>Verein +0x1D der Poolspieler 1–199 (Schleife ab 1 bis &lt; 0xC8, Datei 0x36173–0x361E2): v → r, r → v;</item>
+    /// <item>Verein DGROUP 0x966F + 0x1AF · m jedes Managers m &lt; [0x386] (Datei 0x361E4–0x3624B): v → r, r → v;</item>
+    /// <item>Titel 0x387/0xD0E6/0x388 nur bei Schalter &amp; 0x7F (Datei 0x3624D) – hier nicht;</item>
+    /// <item>Vereinssatz (far DGROUP 0x9657): mit Schalter 0x80 nur Name, Manager, Logo, Farbcode (Datei 0x3628F–0x363F6),
+    ///   danach Sprung ans Ende (Datei 0x364AE); Tabellensatz 0x8257, Serien, Platzliste 0x5CCB bleiben am Satz.</item>
+    /// </list>
+    /// Vollvergleich mit dem Code aus den Bytes: <c>tools/reverse-engineering/hok/neuer.py --hok &lt;vorlage&gt; --swap v r
+    /// --vergleich &lt;gepatcht&gt;</c> (<c>docs/analyse/hok-tabellen.md</c> „Analyse „Neuer““, Punkt 5).
+    /// Zulässig nur zwei Sätze derselben Zeile von 0x5CCB: Liga, Liga-Stufe 0x9746 und Kopfbyte 0x10 der Manager bleiben dann
+    /// stimmig – „Neuer“ tauscht nur so (Platzwahl in der Start-Liga, Datei 0x29C3B–0x29CD5).
+    /// </summary>
+    private static void ApplySwap(OriginalSaveGame save, int from, int to)
+    {
+        var places = save.Block("5CCB");
+        int LeagueOf(int slot)
+        {
+            var i = Array.IndexOf(places, (byte)slot);
+            return i < 0 ? -1 : i / OriginalSaveGame.LeagueSize;
+        }
+        var (lf, lt) = (LeagueOf(from), LeagueOf(to));
+        if (lf < 0 || lf != lt)
+            throw new ArgumentException($"Feld „tausch“: Satz {from} (Liga {(lf < 0 ? "–" : lf)}) und Satz {to} (Liga {(lt < 0 ? "–" : lt)}) " +
+                                        "müssen in derselben Zeile der Platzliste 0x5CCB stehen.");
+
+        var pool = save.Block("far:8253");
+        for (var p = 1; p < 200; p++)
+            pool[p * OriginalSaveGame.PoolRecordLength + OriginalSaveGame.PoolClubField] =
+                Swapped(pool[p * OriginalSaveGame.PoolRecordLength + OriginalSaveGame.PoolClubField], from, to);
+
+        var managers = save.Block("965B");
+        for (var m = 0; m < save.Block("0386")[0]; m++)
+            managers[m * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField] =
+                Swapped(managers[m * OriginalSaveGame.ManagerRecordLength + OriginalSaveGame.ManagerClubField], from, to);
+
+        var clubs = save.Block("far:9657");
+        foreach (var (start, length) in SwappedClubFields)
+        {
+            var a = clubs.AsSpan(from * OriginalSaveGame.ClubRecordLength + start, length);
+            var b = clubs.AsSpan(to * OriginalSaveGame.ClubRecordLength + start, length);
+            var keep = a.ToArray();
+            b.CopyTo(a);
+            keep.CopyTo(b);
+        }
+    }
+
+    private static byte Swapped(byte club, int from, int to) =>
+        club == from ? (byte)to : club == to ? (byte)from : club;
 
     /// <summary>
     /// Schreibt die Platzliste einer Liga, wenn sie zum übrigen Stand passt (sonst <see cref="ArgumentException"/>):

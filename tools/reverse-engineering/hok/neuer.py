@@ -17,6 +17,10 @@ at DGROUP 0x8257 + 0x50 * r in place, Datei 0x364AE; mode --swap checks this fro
                                                                      save: 0 = Bundesliga unless --liga is given)
   python3 -I neuer.py [em.exe] --hok F --swap v r                    swap 0x36169(v, r, 0x80) from the bytes: where the
                                                                      club tags and table record markers end up
+  python3 -I neuer.py [em.exe] --hok F --swap v r --vergleich G       full comparison: 0x36169(v, r, 0x80) from the bytes on
+                                                                     the real blocks of F (clubs, pool, managers, tables)
+                                                                     against G = `emtool hok patch F G tausch=v:r`; every
+                                                                     plain byte of the file except the save ID 0xB4-0xB7
   python3 -I neuer.py [em.exe] --hok F --zufall [n]                  share of each record over all 65536 seeds of the
                                                                      Borland generator (DGROUP 0x5984/0x5986, Datei
                                                                      0x024DF) after n unknown earlier draws (default
@@ -193,6 +197,52 @@ def swap(exe, st, v, r):
     print(f"   Poolspieler 1-199, Feld +0x1D (Satzlänge {PLAYER:#x}): v <-> r getauscht, Abweichungen: {wrong or 'keine'}")
 
 
+def compare(exe, st, v, r, patched):
+    """Full comparison of `hok patch ... tausch=v:r` with 0x36169(v, r, 0x80) run from the bytes on the blocks of the save."""
+    s = st["s"]
+    c = prepare(exe, st)
+    c.max_steps = 5_000_000
+    c.sdw(0x9657, CLUBS_OFF)
+    c.sdw(0x9659, emu16.FAR_HEAP_SEG)
+    c.sdw(0x8253, PLAYERS_OFF)
+    c.sdw(0x8255, emu16.FAR_HEAP_SEG)
+    far = {"far:9657": CLUBS_OFF, "far:8253": PLAYERS_OFF}
+    near = ["965B", "8257", "0386", "D0E6"]
+    for name, off in far.items():
+        for i, b in enumerate(s.block(name)):
+            c.wb(emu16.FAR_HEAP_SEG, off + i, b)
+    for name in near:
+        base = hokread.BLOCKS[name][1]
+        for i, b in enumerate(s.block(name)):
+            c.sdb(base + i, b)
+    c.hooks[0x0C729] = lambda cc: (0xF000, emu16.FAR_HEAP_SEG)
+    c.hooks[0x0C789] = lambda cc: 0
+    before = bytes(c.mem)
+    c.call(0x36169, v, r, 0x80)
+    dg, heap, stack = emu16.DGROUP << 4, emu16.FAR_HEAP_SEG << 4, emu16.STACK_SEG << 4
+    loaded = [(heap + off, len(s.block(name))) for name, off in far.items()]
+    loaded += [(dg + hokread.BLOCKS[name][1], len(s.block(name))) for name in near]
+    outside = [a for a in range(len(before)) if before[a] != c.mem[a] and not stack <= a < stack + 0x10000
+               and not any(lo <= a < lo + n for lo, n in loaded)]
+    expected = bytearray(s.plain)
+    for name, off in far.items():
+        fo, _, n = hokread.BLOCKS[name]
+        expected[fo:fo + n] = bytes(c.rb(emu16.FAR_HEAP_SEG, off + i) for i in range(n))
+    for name in near:
+        fo, base, n = hokread.BLOCKS[name]
+        expected[fo:fo + n] = bytes(c.db(base + i) for i in range(n))
+    g = hokread.Save(patched)
+    skip = set(range(0xB4, 0xB8)) | set(hokread.CHECKSUMS)
+    diff = [i for i in range(len(expected)) if i not in skip and expected[i] != g.plain[i]]
+    changed = [name for name, (fo, _, n) in hokread.BLOCKS.items() if s.plain[fo:fo + n] != bytes(expected[fo:fo + n])]
+    print(f"   0x36169({v}, {r}, 0x80) aus den Bytes: geänderte Blöcke {changed}; "
+          f"Änderungen außerhalb der geladenen Blöcke (außer Stapel): {len(outside)}")
+    print(f"   Vergleich mit {Path(patched).name} (Prüfsummen {'gültig' if g.checksums_ok else 'UNGÜLTIG'}, "
+          f"Länge {len(g.plain)} = {len(expected)}): {len(expected) - len(skip)} Klartextbytes, Abweichungen {len(diff)}"
+          + (f" ab Datei {diff[0]:#07x}" if diff else ""))
+    return not diff and not outside and g.checksums_ok and len(g.plain) == len(expected)
+
+
 def lcg(seed):
     s = seed & 0xFFFFFFFF
     while True:
@@ -229,7 +279,10 @@ def main():
     print(f"== {Path(path).name}, Prüfsummen {'gültig' if st['s'].checksums_ok else 'UNGÜLTIG'}")
     if "--swap" in argv:
         i = argv.index("--swap")
-        swap(exe, st, int(argv[i + 1]), int(argv[i + 2]))
+        v, r = int(argv[i + 1]), int(argv[i + 2])
+        if "--vergleich" in argv:
+            sys.exit(0 if compare(exe, st, v, r, argv[argv.index("--vergleich") + 1]) else 1)
+        swap(exe, st, v, r)
         return
     if "--zufall" in argv:
         i = argv.index("--zufall")

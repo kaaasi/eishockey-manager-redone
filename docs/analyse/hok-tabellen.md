@@ -34,8 +34,8 @@ Spielstand als `HOK 0x…`, sonst DGROUP-Adressen bzw. „Datei 0x…“ (em.exe
    vorhandenen Ständen auf einem **Bundesligasatz** (FILE11/18/20: Satz 7, FILE54: Satz 0); Vorlage nur über ein neues Spiel
    „nur Weltkugel“ mit Start-Liga Oberliga, falls die Spielvorbereitung das zulässt (Abschnitt „Vorlage A671“).
 8. **Analyse „Neuer“ (Fortsetzung 2):** keine Sperre für Teilnehmer der Aufstiegsrunde; in FILE44 je Versuch 9 Sätze möglich
-   (Satz 3 = Platz 12 mit 1/9), Schritt 3 nicht gesperrt. Empfehlung für A667: Weg C (Patchfeld „Vereinstausch“ wie 0x36169
-   mit Schalter 0x80, auf Manager 0), Abschnitt „Analyse „Neuer““.
+   (Satz 3 = Platz 12 mit 1/9), Schritt 3 nicht gesperrt. Für A667 Weg C (Patchfeld `tausch` wie 0x36169 mit Schalter 0x80,
+   auf Manager 0; Entscheidung Nutzer 29.11.2026, umgesetzt in Fortsetzung 3), Abschnitt „Analyse „Neuer““.
 9. **Plan-Angabe berichtigt:** FILE75 hat zwei **Zweitliga**-Manager (Satz 12 und 23, Spielstart 10.09.1993), keine
    Bundesliga-Manager.
 
@@ -174,7 +174,7 @@ trotzdem kommen.
   (FILE54: 0 und 53). Damit ist die Frage der Restliste („ob em.exe dort Vereinsfeld +0x16 setzt“) für den Ligasatz beantwortet:
   ja. Gruppentabellen bleiben im Modus 1 leer (FILE18: 0x7B0 = 0, 0xCCA3 = 0, `CFFC` Null), Gruppen 0/1 tauschen nichts
   (`--hok FILE18`); die Oberliga tauscht wie immer `5CCB` + 24 + 11, + 10 (FILE18: Satz 31, 32).
-- Fall 10: Steht der Managersatz dort, setzt em.exe das Konto auf 400.000 DM und beide Pfeile; das Remake lässt es (A671).
+- Fall 10: Steht der Managersatz dort, setzt em.exe das Konto auf 400.000 DM und beide Pfeile. Das Remake setzt das Konto ebenfalls (`SeasonFlow.cs`, `Managers[0].Money = OberligaKeptMoney`; A671); offen sind nur die Pfeile (die Schleife der Saisonereignisse läuft bei `WorldOnly` nicht).
   Dass Modus 1 am 29. April denselben Weg Datei 0x55F00–0x563AD nimmt, ist nicht nachgebildet: Datei 0x54ED9 springt im Modus 1 nur
   im Tagesteil nach 0x553FF; der Saisonwechsel FILE20 → FILE21 (Modus 1) hat stattgefunden.
 - **Vorlage:** In allen Modus-1-Ständen steht der Managersatz in der Bundesliga (Start-Liga 0). Ein Bundesligasatz kann nicht in
@@ -246,10 +246,27 @@ belegter Wirkung; „Neuer“ nach Saisonende ist durch die 20 Versuche des Nutz
 Satz 9) noch in Zeile 1/2 (Europapokal, Play-offs). D bringt dem Test nichts über C hinaus und ist riskanter; E ist ohne C
 nicht deterministisch. Umsetzung nach Entscheidung des Nutzers (Fortsetzung 3 von 3: Feld `tausch`, Tests, Sitzung 5 neu).
 
+### Umsetzung Weg C (Fortsetzung 3, Entscheidung Nutzer 29.11.2026)
+
+- Patchfeld `tausch=<v>:<r>` (`OriginalSavePatcher.ApplySwap`): Vereinssatz 0x00–0x16, 0x34, 0x3B–0x3C beider Sätze, Verein
+  +0x1D der Poolspieler 1–199, Verein jedes Managers m < `[0x386]` (Datei 0x361E4–0x3624B), jeweils v ↔ r. Abgewiesen: v = r
+  (wirkungslos), Sätze außerhalb der Platzliste, Sätze aus verschiedenen Zeilen von `5CCB` (Liga, Liga-Stufe 0x9746 und
+  Kopfbyte 0x10 blieben sonst falsch). `liga` bleibt abgewiesen.
+- **Vollvergleich** `neuer.py --hok F --swap v r --vergleich G`: 0x36169(v, r, 0x80) aus den Bytes auf den echten Blöcken von F
+  (Vereine, Pool, Manager, Tabellensätze, Titel `D0E6`) gegen G = `emtool hok patch F G tausch=v:r`; verglichen wird jedes
+  Klartextbyte der Datei außer der Spielstand-ID 0xB4–0xB7. Ergebnis: alle 198 Paare derselben Liga in FILE44, FILE09 (zwei
+  Manager, Satz 3 und 8) und FILE75 (zwei Manager, Satz 12 und 23) ohne Abweichung; kein Byte außerhalb der geladenen Blöcke
+  geändert. Gegenprobe gegen die unveränderte Vorlage: 87 Abweichungen (der Vergleich erkennt den fehlenden Tausch).
+- FILE44 mit `--manager 0 konto=-1000000 tausch=2:3 startliga=1`: Manager 0 auf Satz 3 (Bundesliga Platz 12), 26
+  Poolspieler, Prognose `zwangsabstieg.py --hok <gepatcht> --add 16:1:-3000000`: Status 0x04 bei beiden Managern, Satz 15 → OL,
+  3 → 2. Liga, 16 → BL (= Teil 1). Anleitung: `vorlagen/dosbox-aufnahme.md` Sitzung 5.
+
 ## Restlücken
 
-- Pflichtprobe im Original (DOSBox) für A667 und A671 steht aus; „Neuer“ am 14. April (nach Saisonende) geht (20 Versuche des
-  Nutzers, 29.11.2026), Platz 12 kam dabei nie (Abschnitt „Analyse „Neuer““: nach den Bytes 1/9 je Versuch).
+- Pflichtprobe im Original (DOSBox) für A667 steht aus (Weg C, Sitzung 5); „Neuer“ am 14. April (nach Saisonende) geht (20
+  Versuche des Nutzers, 29.11.2026), Platz 12 kam dabei nie (Abschnitt „Analyse „Neuer““: nach den Bytes 1/9 je Versuch). Ob
+  das Original den gepatchten Stand FILE84A lädt und Köln auf Platz 12 zeigt, ist der erste Schritt der Aufnahme. A671: Aufnahme
+  liegt vor (FILE92/FILE93, Referenz-PR #43), hier nicht ausgewertet.
 - Ob die Spielvorbereitung im Hinzufügen-Modus die Start-Liga ändern lässt und ob Modus 1 eine andere Start-Liga als Bundesliga
   erlaubt, ist nicht nachgebildet. Gelesen ist nur Datei 0x2890E–0x28920: eine Änderung wird zurückgenommen, wenn die Dauer
   „eine Saison“ ist und die Start-Liga nicht 0; eine Modusprüfung steht dort nicht.
