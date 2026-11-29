@@ -20,7 +20,9 @@ Modes:
   python3 -I zwangsabstieg.py [em.exe] --hok F    replay with the group tables, place list and managers of save game F
                                                   (participants of the first row restored from DGROUP 0xCFFC)
         [--add slot:league:thirds ...]            with further managers appended (forecast for a template that gets
-                                                  managers via the tile "Neuer"; --konto m:thirds overrides an account)
+                                                  managers via the tile "Neuer"; --konto m:thirds overrides an account;
+                                                  --verein m:slot puts manager m on another slot of the same league, as
+                                                  the club swap 0x36169 with flag 0x80 does, see neuer.py --swap)
   python3 -I zwangsabstieg.py [em.exe] --check17  FILE17 check: FILE17 keeps the tables of the season change it went through
                                                   (FILE16A -> FILE17, DOSBox run of the user); the run on these tables with
                                                   the participants of 0xCFFC must reproduce the first row stored in FILE17
@@ -205,6 +207,9 @@ def main():
             if a == "--konto":
                 m, thirds = (int(x) for x in argv[i + 1].split(":"))
                 managers[m] = (managers[m][0], managers[m][1], thirds, managers[m][3])
+            if a == "--verein":  # club swap of a manager as 0x36169(v, r, 0x80) (Weg C, analysis "Neuer")
+                m, slot = (int(x) for x in argv[i + 1].split(":"))
+                managers[m] = (slot, managers[m][1], managers[m][2], managers[m][3])
         print(f"Prüfsummen gültig: {s.checksums_ok}; Manager {len(managers)}: "
               + ", ".join(f"Verein {c} Liga {lg} Konto {a} Drittel ({'unter' if a < LIMIT else 'nicht unter'} der Grenze)"
                           for c, lg, a, _ in managers))

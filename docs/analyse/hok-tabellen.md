@@ -33,7 +33,10 @@ Spielstand als `HOK 0x…`, sonst DGROUP-Adressen bzw. „Datei 0x…“ (em.exe
    letzten Oberligaplatz Konto 1.200.000 Drittel = 400.000 DM und Status 0x03. Im Modus 1 steht der Managerverein in allen
    vorhandenen Ständen auf einem **Bundesligasatz** (FILE11/18/20: Satz 7, FILE54: Satz 0); Vorlage nur über ein neues Spiel
    „nur Weltkugel“ mit Start-Liga Oberliga, falls die Spielvorbereitung das zulässt (Abschnitt „Vorlage A671“).
-8. **Plan-Angabe berichtigt:** FILE75 hat zwei **Zweitliga**-Manager (Satz 12 und 23, Spielstart 10.09.1993), keine
+8. **Analyse „Neuer“ (Fortsetzung 2):** keine Sperre für Teilnehmer der Aufstiegsrunde; in FILE44 je Versuch 9 Sätze möglich
+   (Satz 3 = Platz 12 mit 1/9), Schritt 3 nicht gesperrt. Empfehlung für A667: Weg C (Patchfeld „Vereinstausch“ wie 0x36169
+   mit Schalter 0x80, auf Manager 0), Abschnitt „Analyse „Neuer““.
+9. **Plan-Angabe berichtigt:** FILE75 hat zwei **Zweitliga**-Manager (Satz 12 und 23, Spielstart 10.09.1993), keine
    Bundesliga-Manager.
 
 ## Ausführen
@@ -145,7 +148,9 @@ mit zwei Managern liegen im September 1993). Eine eigene Saison mit zwei Ligen i
    README Runde 13 Sitzung 4; T = 6,
    `CD94` Gruppe 0 = Satz 15, 16, 0, 3). Prüfsummen gültig, Gruppentabellen = Nachbildung, `5CCB` Fixpunkt.
 2. Kachel „Neuer“, beliebiger Verein: Der neue Manager kommt bei Start-Liga Bundesliga auf einen **Zufallssatz** der Bundesliga
-   (Datei 0x29C78–0x29CCC; ausgeschlossen Satz 0, der Europapokal-Teilnehmer Satz 8 und Kölns Satz 2 → 9 Kandidaten). Gebraucht
+   (Datei 0x29C78–0x29CCC; ausgeschlossen Satz 0, der Europapokal-Teilnehmer Satz 8 und Kölns Satz 2 → 9 Kandidaten; auch ein
+   gewählter Bundesligaverein wird gezogen. **Stand 29.11.2026:** in 20 Versuchen des Nutzers nie Satz 3 – Weg offen, Abschnitt
+   „Analyse „Neuer““, Empfehlung Weg C). Gebraucht
    wird **Satz 3** (Platz 4 der Gruppe 0, hinter Satz 0 auf Platz 3): wiederholen, bis der neue Verein in der Tabelle auf Platz
    12 der Bundesliga steht (im Mittel neun Versuche), dann sichern.
 3. Start-Liga auf 2. Liga (DGROUP 0x11A = 1): in der Spielvorbereitung, falls dort einstellbar, sonst per Patch (neues Feld,
@@ -179,9 +184,72 @@ trotzdem kommen.
   Fixpunkt, vorher mit `ligatabelle.py` prüfen); FILE92 vor, FILE93 nach dem Wechsel. Lässt die Spielvorbereitung das nicht zu,
   kann der Fall im Original nicht eintreten (Einordnung dann in `abgleich-dosbox-22b`/Leitstelle).
 
+## Analyse „Neuer“ nach Saisonende und deterministische Wege (Fortsetzung 2, 29.11.2026)
+
+Anlass: Pflichtprobe Sitzung 5 Schritt 1 gescheitert (Nutzer 29.11.2026, Kommentar in PR #1082): FILE44, „Neuer“, 20 Versuche
+mit Neustart von DOSBox; der neue Verein stand auf wechselnden Bundesligaplätzen (auch Platz 1), **nie auf Platz 11 oder 12**;
+ein gezielt gewählter Verein von Platz 12 stand danach woanders. Deutung der Leitstelle: Sperre für Teilnehmer der
+Aufstiegsrunde. Nachbildung: `tools/reverse-engineering/hok/neuer.py` (Platzwahl Datei 0x29C3B–0x29CFA samt 0x34FD5 und
+0x45CD0 aus den Bytes, Zustand aus FILE44; Tausch 0x36169 mit Schalter 0x80 aus den Bytes mit Vollvergleich des Speichers).
+
+```
+python3 -I tools/reverse-engineering/hok/neuer.py --hok ~/referenz/original/spielstaende/FILE44.HOK --verein 40 --verein 3
+python3 -I tools/reverse-engineering/hok/neuer.py --hok …/FILE44.HOK --liga 1 --verein 16 --verein 15
+python3 -I tools/reverse-engineering/hok/neuer.py --hok …/FILE44.HOK --swap 2 3      # Tausch 0x36169(2, 3, 0x80)
+python3 -I tools/reverse-engineering/hok/neuer.py --hok …/FILE44.HOK --zufall        # Anteile über alle Startwerte
+python3 -I tools/reverse-engineering/hok/zwangsabstieg.py --hok …/FILE44.HOK --verein 0:3 --konto 0:-3000000 \
+        --add 16:1:-3000000                                                       # Prognose Weg C
+```
+
+### Ergebnis
+
+1. **Eine Sperre für Teilnehmer der Aufstiegsrunde gibt es in den Bytes nicht.** Die Spielvorbereitung 0x28165 liest keinen
+   Gruppenblock (`disasm.py --xref 0xCCF8 0xD013`: in 0x28165 nur Datei 0x298B7 `mov byte [0xcffa],0xff`, Europapokal-Gruppe;
+   Zeile 3 `5D5B` und `5CCB` gar nicht). Ausschlüsse der Platzwahl sind nur (Datei 0x29C9B–0x29CD5): Vereine der vorhandenen
+   Manager und 0x45CD0(r, 1) = Zeile 1 (`5D1B`) unter 2 · `[0x3B1 + [0x5CF4]]` Einträgen.
+2. **FILE44:** `0x5CF4` = 1 → 32 Einträge, Zeile 1 = 8 Europapokal-Plätze, dahinter 0. Neu gezogen wird bei **Satz 0, 2, 8**
+   (Satz 0 = Platz 11, Köln = Satz 2, Europapokal Satz 8). Angenommen werden **9 Sätze**: 1, 3, 4, 5, 6, 7, 9, 10, 11 =
+   Bundesligaplätze 1, 12, 9, 4, 8, 2, 3, 6, 7. Die Nachbildung aus Teil 1 (9 Kandidaten, Satz 3 dabei) **bleibt richtig**.
+3. **Beobachtungen:** wechselnde Plätze, auch Platz 1 (Satz 1) – ja. Nie Platz 11 – ja, Satz 0 ist gesperrt (Zeile 1 enthält
+   hinter den 8 Plätzen Nullen). Gewählter Zwölfter wird umgesetzt – ja: Bei Start-Liga Bundesliga springt Datei 0x29C3F immer in
+   die Zufallswahl, auch für einen Bundesligaverein; er bleibt nur bei r = v (1/9). **Nie Platz 12 folgt nicht** aus den Bytes:
+   Satz 3 hat je Versuch 1/9. Zufall: `srand(time)` nur beim Programmstart (Datei 0x25B31 aus 0x437D5, Zustand DGROUP 0x5984
+   nicht im Stand), also je Neustart ein neuer Startwert. Über alle 65.536 Startwerte und 0–333 frühere Würfe liegt jeder der
+   9 Sätze bei 11,1 % (`--zufall`); 20 Fehlversuche haben die Wahrscheinlichkeit (8/9)^20 ≈ 9,5 % (Stichprobe enger
+   Startwertfenster mit 30–180 s Abstand: 10,8 %). Die Beobachtung ist mit den Bytes verträglich, aber unwahrscheinlich; einen
+   nicht nachgebildeten Einfluss (Weg vor Datei 0x29C3B, andere Managernummer) schließt die Nachbildung nicht aus. Ein Weg,
+   der nicht vom Zufall der Platzwahl abhängt, ist deshalb nötig.
+4. **Schritt 3 (Tabellenerster der 2. Liga) ist nicht gesperrt:** Mit Start-Liga 2. Liga (DGROUP 0x11A = 1, Patchfeld
+   `startliga`) bleibt ein Zweitligaverein ohne Wurf und ohne 0x45CD0 auf seinem Satz (Datei 0x29C3B–0x29C75; Satz 16 →
+   2. Liga Platz 1, Satz 15 → Platz 2). Ohne den Patch (L = 0) zöge er in die Bundesliga.
+5. **Tausch 0x36169(v, r, 0x80) aus den Bytes** (Speicher vorher/nachher, außer Stapel): geändert werden nur Vereinssatz
+   (far `9657`, 0x3D Byte) **0x00–0x16, 0x34, 0x3B–0x3C** beider Sätze, Feld +0x1D der Poolspieler 1–199 (v ↔ r) und der
+   Managerverein DGROUP 0x966F + 0x1AF · m (v ↔ r). Tabellensätze `8257` bleiben am Satz (Marke je Satz unverändert), ebenso
+   alles Übrige. Berichtigung zu `reverse-engineering.md` „Neuer Manager mitten in der Saison“: Farbcode ist das Wort 0x3B–0x3C.
+
+### Deterministische Wege für A667
+
+Gebraucht wird Fall 3 aus Teil 1: ein Bundesliga-Manager auf Platz 4 der Gruppe 0 hinter einem Bundesligisten auf Platz 3
+(FILE44: Satz 3 hinter Satz 0) und ein Zweitliga-Manager auf Platz 1 oder 2 (Satz 15 oder 16), beide unter der Grenze.
+
+| Weg | Was | Beleg | Aufwand | Risiko für die Aussagekraft |
+|---|---|---|---|---|
+| **C** Vereinstausch | neues Patchfeld `tausch=<v>:<r>` wie 0x36169(v, r, 0x80): Vereinssatz 0x00–0x16, 0x34, 0x3B–0x3C, Pool +0x1D, Managerverein; nur v, r ≤ 35 in derselben Liga | Punkt 5 (Vollvergleich), Datei 0x3628F–0x363F6, 0x364AE; Prognose `zwangsabstieg.py --verein 0:3`: Satz 15 → OL, Satz 3 → 2. Liga, Satz 16 → BL, Status 0x04 (= Teil 1) | klein: ein Feld im Patcher (Blöcke `far:9657`, `far:8253` vorhanden), Tests synthetisch + FILE44-Rundreise + Gegenprobe gegen `neuer.py --swap`; Anleitung Sitzung 5 neu | gering: Ergebnis ist genau der Zustand, den „Neuer“ mit r = 3 erzeugt (1/9) bzw. den der Spielstart für Manager 0 erzeugen kann; der 29. April liest nur Platzlisten, Konten, Liga, Status, Verein, +0x16 – alle konsistent. Abweichung nur bei Werten, die die Platzwahl danach rechnet (Preis, Gehalt, Werbung des neuen Managers, Datei 0x29DA4 ff.), am 29. April ungelesen |
+| **D** Aufstiegsrunde patchen | Satz des Managers in `CFFC`, `CD94`, `CF20`, `CED8`, Zeile 3 `5D5B` (Teilnehmer und Terminpaare, FILE44) und `5CCB` an Stelle von Satz 3 setzen; Punkte/Tore `CD58`/`CD28`/`CCF8` je Teilnehmer bleiben | Teil 1 (Schreiber/Leser je Block, Gruppentabelle nachgerechnet); Zeile 3 hat weitere Leser (0x30365, 0x30E7B, 0x31505, 0x315E9, 0x54C9F), nicht nachgebildet | groß: 6–7 gekoppelte Blöcke, Konsistenzregeln neu, Ansichten 0x31CD5 ungeprüft | mittel bis hoch: Stand ist im Original nicht erreichbar (Ligatabelle `8257` des Managers passt nicht zu Platz 12), ungeprüfte Leser von Zeile 3 können am 29. April anders laufen |
+| **E** Stand vor der Auslosung + `ligaplaetze` | Stand nach dem 44. Spieltag, vor 0x30427; Platzliste so, dass der Managersatz auf Platz 12 steht | vorhanden ist nur FILE16A (0x7A9 = 44, vor dem letzten Spieltag, `CFFC` leer, ein Zweitliga-Manager Satz 23); FILE22/FILE44 schon ausgelost. Vor dem 45. Spieltag nur Fixpunkt (Teil 1 Punkt 3) | groß: neuer DOSBox-Stand zwischen Spieltag 44 und Auslosung (Tag nicht belegt), dazu Bundesliga-Manager (wieder „Neuer“ mit Zufall oder Weg C) | gering für die Daten, aber **nicht deterministisch**: Die Gruppenplätze 3/4 und 1/2 entstehen erst aus sechs gespielten Terminen (Zufall); Fall 3 träte nur bei passendem Verlauf ein |
+| F Zufall weiter | Schritt 1 wie bisher, im Mittel 9 Versuche | Punkt 2–3 | keiner | keins, aber 20 Fehlversuche (≈ 10 %) lassen einen nicht nachgebildeten Einfluss offen; unbegrenzter Aufwand für den Nutzer |
+
+**Empfehlung: Weg C, angewandt auf Manager 0** (Köln, Satz 2 ↔ Satz 3) direkt in FILE44: `hok patch FILE44 … --manager 0
+konto=-1000000 tausch=2:3 startliga=1`, dann im Original nur noch **ein** „Neuer“ mit Satz 16 (bleibt ohne Wurf, Punkt 4),
+sichern, `--manager 1 konto=-1000000 startliga=0`. Kein Zufall, kein Tabellenpatch, ein Feld mit vollständig aus den Bytes
+belegter Wirkung; „Neuer“ nach Saisonende ist durch die 20 Versuche des Nutzers erprobt. Satz 3 ist weder Meister (`D0E6` =
+Satz 9) noch in Zeile 1/2 (Europapokal, Play-offs). D bringt dem Test nichts über C hinaus und ist riskanter; E ist ohne C
+nicht deterministisch. Umsetzung nach Entscheidung des Nutzers (Fortsetzung 3 von 3: Feld `tausch`, Tests, Sitzung 5 neu).
+
 ## Restlücken
 
-- Pflichtprobe im Original (DOSBox) für A667 und A671 steht aus; „Neuer“ am 14. April (nach Saisonende) ist nicht erprobt.
+- Pflichtprobe im Original (DOSBox) für A667 und A671 steht aus; „Neuer“ am 14. April (nach Saisonende) geht (20 Versuche des
+  Nutzers, 29.11.2026), Platz 12 kam dabei nie (Abschnitt „Analyse „Neuer““: nach den Bytes 1/9 je Versuch).
 - Ob die Spielvorbereitung im Hinzufügen-Modus die Start-Liga ändern lässt und ob Modus 1 eine andere Start-Liga als Bundesliga
   erlaubt, ist nicht nachgebildet. Gelesen ist nur Datei 0x2890E–0x28920: eine Änderung wird zurückgenommen, wenn die Dauer
   „eine Saison“ ist und die Start-Liga nicht 0; eine Modusprüfung steht dort nicht.

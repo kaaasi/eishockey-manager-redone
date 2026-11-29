@@ -252,6 +252,11 @@ reicht, A707 ist X – `analyse/abgleich-dosbox-22b.md`.)
 
 ### Sitzung 5 – Doppelter Zwangsabstieg (A667)
 
+**Stand 29.11.2026: Schritt 1 nicht ausführbar, Weg offen.** 20 Versuche des Nutzers mit FILE44 ohne Platz 12 (PR #1082);
+nach den Bytes je Versuch 1/9, eine Sperre gibt es nicht (`analyse/hok-tabellen.md` „Analyse „Neuer““). Empfohlen ist Weg C
+(Patchfeld „Vereinstausch“ für Manager 0, dann nur ein „Neuer“ wie Schritt 3); bis zur Entscheidung des Nutzers und zur
+Umsetzung die Schritte unten nicht ausführen.
+
 Konstellation und Prognose: `analyse/hok-tabellen.md` „Vorlage A667“ (ein Bundesliga- und ein Zweitliga-Manager unter der
 Grenze, Fall 3). Vorlage **FILE44** (14.04.1994, Aufstiegsrunde fertig, Köln = Manager 0); kein Tabellenpatch. Zwischenstände
 legt der Agent mit im Referenz-PR ab; gepatcht wird mit `dotnet run --no-build --project src/EishockeyManager.Tools -- hok patch …`
