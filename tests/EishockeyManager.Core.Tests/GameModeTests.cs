@@ -344,6 +344,10 @@ public class GameModeTests
     /// Runde 26, Spur tagesabschluss (#1018, SG-01): alle Werte neu – Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager
     /// verschränkt (Datei 0x55217–0x55251; Baufirmen, Angebote und Bewertung von Manager 0, dann von Manager 1), Talentsuche danach
     /// (Datei 0x5528A); anderer Zufallsverbrauch ab dem ersten Tag. Gegenprobe auf 56b7f7c: alter Abdruck.
+    /// Runde 28, Spur re-d-reste Fortsetzung 1 (A945/#1102, R28-E2 = A, R15-E2 = C): ab Saison 2 neu – die Neuanlage bei Alter
+    /// &gt; random(37, 42) würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA), hier
+    /// zweimal je Poolplatz, und auch für verlorene Plätze; Saison 1 unverändert. Rückschaltprobe: src/ von 73facb0 (main) →
+    /// alter Abdruck, hier rot.
     /// </summary>
     [Fact]
     public void Mode4_ReferenceValues_Unchanged()
@@ -524,7 +528,7 @@ public class GameModeTests
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1100000,400000|WorldChampion=52,CupWinner=3,GermanChampion=0,EuropeanCupWinner=1|2323265,400000|WorldChampion=54,CupWinner=0,GermanChampion=5,EuropeanCupWinner=0|2346843,500000|WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=5|2632103,400000|WorldChampion=52,CupWinner=19,GermanChampion=20,EuropeanCupWinner=1|3297450,400000|R1873956297";
+        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1100000,400000|WorldChampion=63,CupWinner=13,GermanChampion=1,EuropeanCupWinner=1|2493721,400000|WorldChampion=52,CupWinner=35,GermanChampion=17,EuropeanCupWinner=1|2789620,500000|WorldChampion=52,CupWinner=17,GermanChampion=13,EuropeanCupWinner=17|2738720,400000|WorldChampion=52,CupWinner=11,GermanChampion=13,EuropeanCupWinner=17|2588405,500000|R2022790155";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der Spur kader): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

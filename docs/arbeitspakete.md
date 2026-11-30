@@ -130,8 +130,8 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
 - **Dateien:** `docs/analyse/re-d-reste.md`, `tools/reverse-engineering/` (neue Skripte), `docs/analyse/restliste-v1-klassen.csv`
   (nur diese fünf Zeilen). Kein Produktcode.
 - **Abnahme:** Skript mit Ausgabe je ID, Klasse mit Beleg.
-- **Status:** fertig, Review offen (PR #1098, Bericht `docs/analyse/re-d-reste.md`): A949, A896 → X; A713, A945, A912 → V (Vorschlag)
-  #1101, #1102, #1103 mit rotem Test, Entscheidung Nutzer offen.
+- **Status:** fertig, Review offen (PR #1098, Bericht `docs/analyse/re-d-reste.md`): A949, A896 → X; A713, A945, A912 → V, nach
+  R28-E2 = A in Fortsetzung 1 umgesetzt (#1101, #1102, #1103; Markt-Teil von #1102 war gleich) → X. Erstreview offen.
 
 ### Spur `pruefung-karte` – Generatorlauf und P3 (Welle 2, nach Merge aller Welle-1-Spuren)
 

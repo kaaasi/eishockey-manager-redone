@@ -257,7 +257,12 @@ public class EuropeanCupTests
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
         // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saat 9 statt 8 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 8 sperrt ein Schaden die 9 Sitzplätze des passiven Managers (Datei 0x3D083–0x3D0C0), die Probe rechnet den Eintritt aber mit fester Kapazität; unter 9–15 nur 14 ebenso. Die Probe hängt an der Saat.
-        var game = Create(9, true, EuropeanCup.InitialChampion, 7);
+        // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): Saat 10 statt 9 – die Neuanlage bei Alter
+        // > random(37, 42) würfelt im Zug jedes Managers und für verlorene Plätze (Datei 0x2769E–0x279EA, 0x279ED–0x279FA), anderer
+        // Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 sperrt dann ein Stadionschaden die Sitzplätze des passiven Managers
+        // (Eintritt 702 statt 0 gegen die feste Kapazität der Probe), unter 10–16 erfüllen 10, 11, 13, 16 sie.
+        // Rückschaltprobe: src/ von 73facb0 (main) + Saat 10 → rot. Die Probe hängt an der Saat.
+        var game = Create(10, true, EuropeanCup.InitialChampion, 7);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

@@ -346,8 +346,12 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Aufräumen #936 (Konzept K3/K17, R15-E2 = C): nur der Abdruck – die berechneten Eigenschaften Club.MatchStrength und
     // Player.RoleName (toter Ergebnisweg bzw. ohne Verweis) sind entfallen und stehen nicht mehr im Abdruck. Spielverlauf gleich:
     // main f9c4846 mit beiden Namen in Excluded liefert genau diese Werte.
-    [InlineData(false, "AF5B262183F93AC0")]
-    [InlineData(true, "14BD0C5885FD8102")]
+    // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): neu – die Neuanlage bei Alter > random(37, 42)
+    // würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA) und auch für die Plätze nach
+    // Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
+    [InlineData(false, "4FFC19C3768DABF0")]
+    [InlineData(true, "0B70A81633FE5160")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

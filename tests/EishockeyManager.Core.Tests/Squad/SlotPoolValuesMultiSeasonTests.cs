@@ -133,7 +133,12 @@ public class SlotPoolValuesMultiSeasonTests
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 10 trägt der passive Manager nach vier Wechseln keinen
         // abweichenden Poolwert mehr (Vorbedingung), 11 ebenfalls nicht, 12 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39
         // (main) + Saat 12 grün, src/ von 5d491e5 (alter Head) + Saat 12 passiv rot. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 12);
+        // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): Saat 17 statt 12 – die Neuanlage bei Alter
+        // > random(37, 42) würfelt auch für die Plätze nach Vertragsende verlorener Spieler (Datei 0x2770C–0x27717) und im Zug
+        // jedes Managers (0x279ED–0x279FA), anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 12 trägt der passive Manager
+        // nach vier Wechseln keinen abweichenden Poolwert mehr (Vorbedingung), unter 13–20 erfüllt nur 17 sie passiv und aktiv.
+        // Rückschaltprobe: src/ von 73facb0 (main) + Saat 17 → passiv rot. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 17);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

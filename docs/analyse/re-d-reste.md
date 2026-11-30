@@ -6,13 +6,13 @@ Aufruf je Skript: `python3 tools/reverse-engineering/abweichungen/<skript> [~/re
 
 | ID | Klasse neu | Kurz | Beleg | Issue |
 |---|---|---|---|---|
-| A713 | V (Vorschlag) | Gruppe 3 = Sätze 36–42; Remake weicht ab, wenn ein Manager einen Verein auf Satz 43–47 wählt | `a713_poolgruppen.py` | #1101 |
+| A713 | V → X (umgesetzt) | Gruppe 3 = Sätze 36–42; Remake wich ab, wenn ein Manager einen Verein auf Satz 43–47 wählt | `a713_poolgruppen.py` | #1101 |
 | A949 | X | Gruppen 0–2 = Vereine der Liga, Reihenfolge der Umordnung ohne Belang | `a713_poolgruppen.py` | – |
-| A945 | V (Vorschlag) | Neuanlage für jeden Platz ohne Kaderplatz, je Manager; Remake nur freie Plätze, einmal | `a945_verlorener_platz.py` | #1102 |
+| A945 | V → X (umgesetzt) | Neuanlage für jeden Platz ohne Kaderplatz (frei, verloren; nicht Liste), je Manager | `a945_verlorener_platz.py` | #1102 |
 | A896 | X | Weg hängt am Managerverein (Satz 0x966F, auch Satz 5), nicht an der Reihenliste; Rest je Tag = A1015 (E) | `a896_pokalweg.py` | – |
-| A912 | V (Vorschlag) | Strafe des Bundestrainer-Landes → [0xA70E] = 5; 0x1DB-Teil gleich (E) | `a912_verletzungsmerker.py` | #1103 |
+| A912 | V → X (umgesetzt) | Strafe des Bundestrainer-Landes → [0xA70E] = 5; 0x1DB-Teil gleich (E) | `a912_verletzungsmerker.py` | #1103 |
 
-Die roten Tests stehen in den Issues (lokal rot gelaufen, nicht committet; Umsetzung erst nach Entscheidung Nutzer).
+Die roten Tests stehen in den Issues. Entscheidung Nutzer R28-E2 = A (30.11.2026): Umsetzung in dieser Spur, siehe „Fortsetzung 1“ am Ende.
 
 ## A713 / A949 – Poolgruppen am Saisonwechsel (Datei 0x07C7E, 0x35EDD)
 
@@ -157,3 +157,32 @@ Ausgabe `a912_verletzungsmerker.py`:
   Ende); weitere Aufrufer (0x303A2, 0x314B1, 0x31ACC, 0x35E4C/0x35EA4) wurden nicht einzeln auf Mehrfachaufrufe je Tag geprüft.
 
 Klasse der Markerzeile A912 insgesamt: V (Vorschlag) wegen Satz 5.
+
+## Fortsetzung 1 – Umsetzung #1101, #1102, #1103 (R28-E2 = A)
+
+| ID | Umsetzung | Tests (rot vorher) |
+|---|---|---|
+| A713 | `TransferMarket.PoolGroup`: Gruppe 3 = `OutsidePlaces().Take(7)`, einmal je Verteilung gerechnet | `ReDRestePoolTests.A713_Group3_IsRecords36To42_AfterStartPickOutside` (`[26, 36, …]`), Mehrsaisonprobe `A713_Group3_FollowsOutsidePlaces_OverFourSeasonChanges` |
+| A945 | `StartPoolSeason`: erst Altern, dann je Manager ([0x386], auch Entlassene) eine Runde `RenewAgedPoolPlayer` über alle Plätze; `TransferMarket.WithoutSquadPlace` = frei oder vergeben mit verlorenem Spieler (Besitzer und Manager bleiben) | `A945_LostSlot_IsRenewedWhenOld` (46), `A945_FreeSlot_RollsOncePerManager` (84 von 420), `A945_MarketSlot_IsNotRenewed` (grün vorher) |
+| A912 | `LiveTeamOf`: Land des Bundestrainers `ManagerSlot = 5`; `StoredManagerValue(5)` = `NationalManagerValue(NationalSquad)`, ohne Bundestrainer 0 | `ReDResteTurnManagerTests.A912_NationalCoachCountry_SetsTurnManagerFive` (null), `A912_ManagerValueOfRecordFive_IsNationalCoachValue` (0) |
+
+**Korrektur zu #1102, Punkt 2 (Plätze der Transferliste):** Die Nachbildung des Vorschlags ließ 0x4C6B6 für alle Plätze Null
+liefern. 0x4C6B6 sucht den Kaderplatz aber auch im Markt-Satz 4 (`docs/archiv/analyse/re-rest.md`), und der Schleifenkopf
+überspringt jeden Platz, dessen Kaderplatz in einem anderen Satz als DGROUP 0xA70E steht (Datei 0x2770C–0x27714:
+`cmp al, [bp-9]; jz …; jmp 0x279E0`). Ein Platz auf der Liste (Besitzer 4, Kaderplatz in Satz 4; die Liste bleibt über den
+Saisonwechsel, #688) wird also nie neu angelegt. Dritter Lauf von `a945_verlorener_platz.py` (Platz 9 mit Kaderplatz in Satz 4):
+
+```
+Schleife Datei 0x27696–0x279EA mit DGROUP 0xA70E = 0 (Manager am Zug), 0x386 = 2, Platz 9 mit Kaderplatz in Satz 4 (Transferliste):
+   Würfe random(37, 42): 198
+   Platz 7 (Besitzer vorher 0): Alter 18, Besitzer 0 – neu angelegt
+   Platz 8 (Besitzer vorher 6): Alter 18, Besitzer 6 – neu angelegt
+   Platz 9 (Besitzer vorher 4): Alter 45, Besitzer 4 – unverändert
+```
+
+Das Remake war hier schon gleich (Markt-Plätze haben eine Anzeige in der Liste); `A945_MarketSlot_IsNotRenewed` hält das fest.
+
+Restlücken: Der Weg „Kaderplatz des Managers am Zug“ (Datei 0x2772B–0x27732 → 0x2787A, Laufbahnende im Kader nur bei Vertrag
++0x0B = 0 und +0x18 & 0x80) bleibt beim Kaderlauf des Remakes (nicht Teil von A945). Die Zufallsfolge ändert sich mit mehreren
+Managern und mit verlorenen Plätzen (A100); mit einem Manager ohne verlorene Plätze ist sie gleich (Altern ohne Zufall).
+

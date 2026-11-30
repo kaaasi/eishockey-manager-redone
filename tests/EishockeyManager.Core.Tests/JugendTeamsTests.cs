@@ -441,6 +441,10 @@ public class JugendTeamsTests
     // Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben einen anderen
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
+    // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): ab Wechsel 2 neu – die Neuanlage bei Alter
+    // > random(37, 42) würfelt auch für die Plätze nach Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717),
+    // die der passive Manager hier hat; anderer Zufallsverlauf ab dem zweiten Saisonwechsel, Richtung (≤ −15) unverändert geprüft.
+    // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
     private const string ExpectedPassive =
-        "0:Schueler:2/2/69;0:Jugend:2/2/65;0:Junioren:2/2/65;1:Schueler:3/2/55;1:Jugend:3/2/53;1:Junioren:3/2/52;2:Schueler:3/6/43;2:Jugend:3/6/46;2:Junioren:3/6/46;3:Schueler:3/6/42;3:Jugend:3/6/40;3:Junioren:3/6/41";
+        "0:Schueler:2/2/69;0:Jugend:2/2/65;0:Junioren:2/2/65;1:Schueler:3/2/55;1:Jugend:3/2/53;1:Junioren:3/2/52;2:Schueler:3/6/46;2:Jugend:3/6/45;2:Junioren:3/6/46;3:Schueler:3/6/45;3:Jugend:3/6/42;3:Junioren:3/6/40";
 }
