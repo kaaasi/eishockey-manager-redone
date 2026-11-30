@@ -278,9 +278,68 @@ public sealed partial class GameState
     /// (<see cref="SeasonRecord.PromotedInto"/> der 2. Liga, gleicher Index wie in <see cref="SeasonRecord.RelegatedInto"/> der
     /// Oberliga). So steht SC Riessersee in der Spalte „Zweite Liga“ rot und grün, EV Landshut nur in der Oberliga.
     /// Ohne Doppelwechsel und für die übrigen Ligen gleich <see cref="SeasonRecord.RelegatedInto"/>.
+    /// [ORIGINAL] Doppelter Platz (#1099, A667, DOSBox-Beleg `file85_01`): Hat der Tausch Vereine innerhalb der unteren Liga
+    /// verschoben (<see cref="SeasonRecord.InnerMoves"/>), zeigt em.exe je Tausch k den Satz der unteren Liga (DGROUP 0xD0E7 + 2g + k,
+    /// Datei 0x56339–0x5636D) mit dem Verein, der nach allen Tauschen darauf steht (Anzeige Datei 0x4CBD5–0x4CC59 → 0x4CCB4).
+    /// Siehe <see cref="ShownSlotsOfLowerLeague"/>.
     /// </remarks>
-    public static IReadOnlyList<int> ShownRelegatedInto(SeasonRecord record, League league) =>
-        WithDoubleMoves(record, league, m => record.PromotedInto[League.ZweiteLiga] is var p && m.OberligaIndex < p.Count ? p[m.OberligaIndex] : null);
+    public static IReadOnlyList<int> ShownRelegatedInto(SeasonRecord record, League league)
+    {
+        if (league != League.Bundesliga && ShownSlotsOfLowerLeague(record, league) is { } slots)
+            return slots;
+        return WithDoubleMoves(record, league, m => record.PromotedInto[League.ZweiteLiga] is var p && m.OberligaIndex < p.Count ? p[m.OberligaIndex] : null);
+    }
+
+    /// <summary>
+    /// Aufsteiger in die Liga, wie das Fenster „Saisonende“ sie zeigt (grün, Pfeil nach oben): je Tausch der Verein auf dem Satz
+    /// der oberen Liga (DGROUP 0xD0ED + 2g + k).
+    /// </summary>
+    /// <remarks>
+    /// [ORIGINAL] #1099 (A667, DOSBox-Beleg `file85_01`, Datei 0x56339–0x5636D und 0x4CBD5–0x4CC59): Mit doppeltem Platz
+    /// (Zwangsabsteiger der oberen Liga auf Platz 3 und 4 der Aufstiegsrunde) tauscht em.exe zweimal mit demselben Satz der oberen
+    /// Liga; das Fenster zeigt diesen Satz zweimal, mit dem Verein des zweiten Tauschs (ES WEIßWASSER zweimal grün). Die Liste
+    /// <see cref="SeasonRecord.PromotedInto"/> führt Vereine und enthält ihn nur einmal. Erkennbar ist der doppelte Platz daran,
+    /// dass die Gruppe mehr Tausche hat (Sätze der unteren Liga in <see cref="SeasonRecord.InnerMoves"/>) als Aufsteiger. Sonst und
+    /// für die Oberliga (Neulinge aus der Regionalliga) gleich <see cref="SeasonRecord.PromotedInto"/>.
+    /// </remarks>
+    public static IReadOnlyList<int> ShownPromotedInto(SeasonRecord record, League league)
+    {
+        var promoted = record.PromotedInto[league];
+        if (league == League.Oberliga || promoted.Count != 1)
+            return promoted;
+        var exchanges = record.InnerMoves.Count(m => m.Lower == league + 1);
+        return exchanges > 1 ? Enumerable.Repeat(promoted[0], exchanges).ToList() : promoted;
+    }
+
+    /// <summary>
+    /// Sätze der unteren Liga einer Aufstiegsrunde in Tauschreihenfolge mit dem Verein, der nach allen Tauschen darauf steht; null,
+    /// wenn die Gruppe keinen Verein innerhalb der unteren Liga verschoben hat (dann gelten die Listen des Rückblicks).
+    /// </summary>
+    /// <remarks>
+    /// [ORIGINAL] Datei 0x56339–0x5636D: Tausch k der Gruppe g ruft 0x36169(a, b) und merkt a (Satz der oberen Liga) und b (Satz der
+    /// unteren Liga); <see cref="SeasonRecord.InnerMoves"/> hält genau die Sätze b in dieser Reihenfolge mit dem Verein nach der
+    /// Gruppe (<see cref="RelegationPlaces"/>). Gruppe 0 (Bundesliga/2. Liga) läuft vor Gruppe 1 (2. Liga/Oberliga, Datei 0x56137):
+    /// Ist ein Satz b der 2. Liga zugleich Satz der oberen Liga in Gruppe 1, steht danach deren Aufsteiger darauf – erkennbar daran,
+    /// dass <see cref="ResolveDoubleMoves"/> den Verein des Satzes in <see cref="SeasonRecord.RelegatedInto"/> der Oberliga
+    /// eingetragen hat (FILE84: Satz 16 trägt nach Gruppe 0 EC KASSEL, nach Gruppe 1 EC BAD NAUHEIM). Umgekehrt trägt ein Satz der
+    /// Oberliga, der in Gruppe 1 einen Satz der 2. Liga übernommen hat, den Verein, den Gruppe 0 dorthin gesetzt hat.
+    /// [ORIGINAL] Doppelter Platz in Gruppe 1 nur aus dem Disassembly (gleicher Code wie Gruppe 0), ohne DOSBox-Beleg.
+    /// </remarks>
+    private static List<int>? ShownSlotsOfLowerLeague(SeasonRecord record, League lower)
+    {
+        var moves = record.InnerMoves.Where(m => m.Lower == lower).ToList();
+        if (moves.Count == 0)
+            return null;
+        var oberliga = record.RelegatedInto[League.Oberliga];
+        if (lower == League.ZweiteLiga)
+            return moves.Select(m =>
+            {
+                var next = m.Club != m.Slot ? oberliga.IndexOf(m.Club) : -1;
+                return next >= 0 && next < record.PromotedInto[League.ZweiteLiga].Count ? record.PromotedInto[League.ZweiteLiga][next] : m.Club;
+            }).ToList();
+        var first = record.InnerMoves.Where(m => m.Lower == League.ZweiteLiga).ToDictionary(m => m.Slot, m => m.Club);
+        return moves.Select(m => first.TryGetValue(m.Club, out var club) ? club : m.Club).ToList();
+    }
 
     /// <summary>
     /// Absteiger in die Liga nach dem ersten Tausch (vor <see cref="ResolveDoubleMoves"/>): für die 2. Liga mit dem Bundesligisten,

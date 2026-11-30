@@ -118,3 +118,15 @@ und eine grüne Gegenfunktion, `SeasonEndScreen`).
 
 - Die Neulinge aus der Regionalliga sind Zufall (Nachbildung mit fester Folge); nicht verglichen.
 - Die Tabellen „Gesamt 1. Spieltag“ (`file85_16…18`) sind nur als Ligazugehörigkeit verglichen, nicht als Reihenfolge.
+
+## Umsetzung #1099 (Fortsetzung 1, Entscheidung R28-E1 = A)
+
+- `GameState.ShownPromotedInto` (neu, grüne Spalte) und `GameState.ShownRelegatedInto` (rote Spalte) zeigen bei Platztausch innerhalb
+  der unteren Liga (`SeasonRecord.InnerMoves`) je Tausch den Satz mit dem Verein nach allen Tauschen; Ligen, `PromotedInto`,
+  `RelegatedInto` und Startordnung unverändert. `SeasonEndScreen` nimmt für Grün `ShownPromotedInto`.
+- Tests `SaisonendeDoppelterPlatzOriginalTests`: FILE84 bis zum Saisonende (Originaldaten) und synthetisch dieselben Gruppentabellen
+  (ohne Daten, CI); dazu doppelter Platz in Gruppe 2. Liga/Oberliga (nur Disassembly, ohne DOSBox-Beleg).
+- Bildschirmfoto (FILE84 im Laden-Dialog, weiter bis „Saisonende“, temporärer Ablauf, nicht eingecheckt) gegen `file85_01`:
+  Bereiche rot/grün der Spalten Bundesliga und Zweite Liga sowie rot Oberliga 0 abweichende Pixel; grün Oberliga (Zufallsneulinge)
+  und Weltmeister (Zufall) weichen ab.
+
