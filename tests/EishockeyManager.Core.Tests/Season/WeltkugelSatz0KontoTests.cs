@@ -113,4 +113,44 @@ public class WeltkugelSatz0KontoTests
         }
         Assert.Equal(2, cases.Count);
     }
+    /// <summary>
+    /// Mehrsaisonprobe (AGENTS.md §5, Modus 1): Steht der gewählte Verein auf dem Platz eines Verdrängten am Tabellenende, bleibt er
+    /// über vier Saisonwechsel auf seinem Platz (Startordnung der Folgesaison aus der Abschlusstabelle) und das Konto wird jedes
+    /// Jahr gesetzt; passiv und aktiv (Freundschaftsspiele). Je Saison: Konto am Saisonende = 400.000 DM, Verein in der Oberliga.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WorldOnly_OberligaStartAtBottom_FourSeasonChanges_AccountSetEachYear(bool active)
+    {
+        const int club = 1;
+        GameState? game = null;
+        for (var seed = 1; seed <= 60 && game is null; seed++)
+        {
+            var candidate = CreateOberligaStart(seed, club);
+            if (Enumerable.Range(34, 2).Any(c => candidate.Clubs[c].League != League.Oberliga))
+                game = candidate;
+        }
+        Assert.NotNull(game);
+        for (var change = 0; change < 4; change++)
+        {
+            game.Continue();
+            game.AutoNominate();
+            if (active)
+                for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
+                    if (opponent != NationalTeams.Germany)
+                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            {
+                Assert.True(guard < 100, "Saisonende nicht erreicht");
+                game.Continue();
+            }
+            var record = game.History[^1];
+            Assert.True(GameState.KeptInOberliga(record, club), $"Saison {record.Season}");
+            Assert.Equal(GameState.OberligaKeptMoney, game.Managers[0].Money);
+            game.StartNextSeason();
+            game.ReturnToFirstActiveManager();
+            Assert.Equal(League.Oberliga, game.Clubs[club].League);
+        }
+    }
 }
