@@ -87,7 +87,7 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   `tests/EishockeyManager.Core.Tests/` (eine neue Datei, nur bei Abweichung roter Test); `docs/analyse/restliste-v1-klassen.csv`
   nur Zeile A667. Kein Produktcode in Teil 1/2.
 - **Abnahme:** Skript mit Ausgabe (Ligen der neuen Saison Original/Nachbildung/Remake), Bildbelege aus Referenz-PR #44.
-- **Status:** wartet auf Merge des Plans.
+- **Status:** Teil 1 und 2 fertig (PR #1096): Ligen gleich, A667 → X; Fenster „Saisonende“ weicht ab → V-Vorschlag #1099, Nebenbefund P3 #1100. Fortsetzung 1 (R28-E1 = A): #1099 umgesetzt (`ShownPromotedInto`, `ShownRelegatedInto` nach Sätzen, `SeasonEndScreen`), Bildschirmfoto Spalten Bundesliga/2. Liga pixelgleich mit `file85_01`; Spur fertig – Review.
 
 ### Spur `live-rechtsklick` – Rechtsklick im Live-Spiel (Welle 1)
 
