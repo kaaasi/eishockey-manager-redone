@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 28 – letzte V und Abschlussprüfung vor v1.0 (Plan 30.11.2026, Go offen)
+## Aktuelle Runde: Runde 28 – letzte V und Abschlussprüfung vor v1.0 (Plan 30.11.2026, Go 30.11.2026)
 
 Runde 27 abgeschlossen am 30.11.2026: [archiv/runde-27.md](archiv/runde-27.md). Stand: Aufräumen #936 umgesetzt, Spielstände nur
 Schema 65; Restliste [analyse/restliste-v1.md](analyse/restliste-v1.md) **V 3** (#1084 A408, #1085 A411, #1086 A678), D 15.
@@ -21,7 +21,7 @@ per Push-Benachrichtigung (Nutzer 22.11.2026, `prozess/anhang.md` F).
 **Entscheidungen Nutzer 30.11.2026** (Optionen im Plan-PR #1093): R28-D1 = B (Zuschnitt nach Bereich, Welle 1 parallel),
 R28-D2 = C (Abschlussprüfung geteilt: Claude-Checkliste, dann ChatGPT in Teilen), R28-D3 = D für die aus em.exe beschriebenen D
 (A713, A949, A945, A896, A912: Spur `re-d-reste`), B für die übrigen (offen nach v1.0, Aufnahme nach Lust), R28-D4 = A.
-**Go:** offen. **Base:** `main` `b2705c5`.
+**Go Nutzer 30.11.2026** (alle Spuren samt Folgeläufen; Start nach Merge des Plans). **Base:** `main` `b2705c5`.
 
 **Regeln der Runde:**
 
