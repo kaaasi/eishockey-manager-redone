@@ -348,11 +348,13 @@ public sealed partial class GameState
     /// Wurf random(37, 42) (Datei 0x27897) und Neuanlage (Alter 0x2794F, s 0x27972, Grundstärken 0x27985/0x279BF) aus dem
     /// gemeinsamen Strom <see cref="Random"/>, je Platz in Poolfolge nach dem Altern. A631 (Spur kader-regeln): [ORIGINAL] Name,
     /// Talent und Form bleiben die des Platzes, kein weiterer Wurf (Datei 0x27947–0x279D6, <see cref="PlayerFactory.CreateRenewal"/>).
+    /// [ORIGINAL] A945 (#1102): auch der Platz eines verlorenen Spielers (Besitzer und Manager bleiben), nicht die Plätze der
+    /// Transferliste (<see cref="TransferMarket.WithoutSquadPlace"/>); einmal je Manager.
     /// </summary>
     internal void RenewAgedPoolPlayer(PoolSlot slot)
     {
         var old = slot.Player;
-        if (slot.Owner != PoolOwner.Free || !SquadRules.CareerEnds(old.Age, Random)
+        if (!TransferMarket.WithoutSquadPlace(this, slot) || !SquadRules.CareerEnds(old.Age, Random)
             || Clubs.Any(c => c.Players.Contains(old)) || TransferMarket.FreeAgents.Contains(old)
             || NationalCoach?.Contains(old) == true)
             return;

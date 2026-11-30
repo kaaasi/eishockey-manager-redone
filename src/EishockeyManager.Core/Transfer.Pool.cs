@@ -833,9 +833,8 @@ public sealed partial class TransferMarket
                     // [ORIGINAL] R15-E3 = C: Vertragsende im Managerkader (Datei 0x27DE3–0x27E9D) lässt Pool +0x1A beim Manager;
                     // der Platz bleibt vergeben und kommt nie wieder in den Listenwechsel (FILE46 Pool 196 KJELLBERG: +0x1A = 0,
                     // Alter 32 → 33 wie im Kader). [ORIGINAL] A391: Den Platz altert danach jede Saison die Schleife 0x274A7 über
-                    // alle Poolplätze (<see cref="AgeLostPlayers"/>, vor dem Kaderlauf des Saisonwechsels). [APPROX] Die Neuanlage bei
-                    // Alter > random(37, 42) (Datei 0x2787A) trifft den verlorenen Platz im Remake nicht (unsichtbar, Schleifenkopf
-                    // nicht gelesen): der Spieler altert weiter.
+                    // alle Poolplätze (<see cref="AgeLostPlayers"/>, vor dem Kaderlauf des Saisonwechsels). [ORIGINAL] A945: Ohne
+                    // Kaderplatz trifft ihn die Neuanlage bei Alter > random(37, 42) wie einen freien Platz (unten, #1102).
                     continue;
                 }
                 Rename(game, slot, $"POOLSPIELER {slot.Index}");
@@ -847,8 +846,15 @@ public sealed partial class TransferMarket
             if (game.WorldOnly)
                 continue;
             slot.Player.Age++;
-            game.RenewAgedPoolPlayer(slot); // [ORIGINAL] Laufbahnende und Neuanlage im Poolplatz (Datei 0x2787A, Spur kader-transfer, U5)
         }
+        // [ORIGINAL] Laufbahnende und Neuanlage im Poolplatz (Datei 0x2787A, Spur kader-transfer, U5). A945 (#1102): Die Schleife
+        // über die Plätze 1–199 (Datei 0x2769E–0x279EA) liegt in der Managerschleife von 0x26F20 (Datei 0x279ED–0x279FA, bis
+        // [0x386], auch Entlassene) und läuft nach dem Altern (0x274A7, nur bei Manager 0) im Zug jedes Managers einmal; im Modus
+        // „nur Weltkugel“ gar nicht (#732). Zufallsfolge je Zug in Poolfolge (A100).
+        if (!game.WorldOnly)
+            for (var turn = 0; turn < game.Managers.Count; turn++)
+                foreach (var slot in _pool)
+                    game.RenewAgedPoolPlayer(slot);
         Rename(game, nationals: true, random, HeldNames(game), exchange: true);
         Rename(game, nationals: false, random, HeldNames(game), exchange: true); // nach dem Tausch neu bestimmt
     }
@@ -881,6 +887,16 @@ public sealed partial class TransferMarket
             if (slot.Owner == PoolOwner.Taken && IsLost(game, slot.Player))
                 slot.Player.Age++;
     }
+
+    /// <summary>
+    /// Platz ohne Kaderplatz für die Neuanlage am Saisonende (A945, #1102): frei oder vergeben mit verlorenem Spieler.
+    /// [ORIGINAL] Schleifenkopf Datei 0x2769E–0x27732: 0x4C6B6 sucht den Kaderplatz in den Managersätzen, Satz 4 (Transferliste)
+    /// und 5; ein Kaderplatz in einem anderen Satz als DGROUP 0xA70E überspringt den Platz (Datei 0x2770C–0x27714) – Plätze auf
+    /// der Liste (Besitzer 4) also nie; kein Kaderplatz → 0x2787A, Besitzer +0x1A bleibt
+    /// (<c>tools/reverse-engineering/abweichungen/a945_verlorener_platz.py</c>).
+    /// </summary>
+    internal bool WithoutSquadPlace(GameState game, PoolSlot slot) =>
+        slot.Owner == PoolOwner.Free || slot.Owner == PoolOwner.Taken && IsLost(game, slot.Player);
 
     /// <summary>Spieler eines vergebenen Platzes ist nirgends mehr im Spiel (R15-E3 = C, Vertragsende im Managerkader).</summary>
     private bool IsLost(GameState game, Player player) =>

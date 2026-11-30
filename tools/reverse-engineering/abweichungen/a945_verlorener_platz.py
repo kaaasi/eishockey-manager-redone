@@ -11,7 +11,10 @@ age +0x14 = 20, owner +0x1A = 6 (free); three test places with age 45:
 0x4C6B6 (squad place of a pool place) is hooked to return a null pointer (no place is in a squad), random 0x0C037 returns
 the upper bound for random(37, 42) (no early career end by luck: age 45 > 42 always ends) and the lower bound otherwise.
 The loop runs once with DGROUP 0xA70E = 0 and once with 0xA70E = 1 (two managers, DGROUP 0x386 = 2). Printed: rolls of
-random(37, 42), renewed places with age and owner after the loop. Then the loop end Datei 0x279ED is run to show where
+random(37, 42), renewed places with age and owner after the loop. A second pass (fortsetzung 1, #1102) lets 0x4C6B6 report a
+squad place in set 4 (the market set, searched by 0x4C6B6 next to the manager sets and set 5) for place 9, as it is the case for
+a place on the transfer list (the list survives the season change, #688): the loop head Datei 0x2770C–0x27714 compares the set
+with DGROUP 0xA70E and skips the place. Then the loop end Datei 0x279ED is run to show where
 the manager loop continues (0x26FB0 = next manager, 0x279FD = after the last).
 
 Usage: python3 a945_verlorener_platz.py [em.exe]
@@ -38,7 +41,10 @@ def prepare(c, manager):
         c.wb(emu16.FAR_HEAP_SEG, base + 0x1A, TEST.get(i, 6))
 
 
-def run_loop(manager):
+MARKET_ENTRY = 0x3000  # fake squad place (set 4) in the far heap, +0x0D = 0 (not invalid)
+
+
+def run_loop(manager, market_set=False):
     c = emu16.load(PATH)
     c.allowed = [(0x26F20, 0x27F8B)]
     prepare(c, manager)
@@ -51,7 +57,15 @@ def run_loop(manager):
             return hi
         return lo
     c.hooks[0x0C037] = random
-    c.hooks[0x4C6B6] = lambda cc: (0, 0)
+
+    def squad_place(cc):
+        # 0x4C6B6(place, far &set, far &slot): pointer to the squad place or null; set written to [arg 1]
+        if market_set and cc.arg(0) & 0xFF == 9:
+            cc.wb(cc.arg(2), cc.arg(1), 4)
+            cc.wb(emu16.FAR_HEAP_SEG, MARKET_ENTRY + 0x0D, 0)
+            return (MARKET_ENTRY, emu16.FAR_HEAP_SEG)
+        return (0, 0)
+    c.hooks[0x4C6B6] = squad_place
     cs, ip = c.at(0x27696)
     c.push(0)
     c.r["bp"] = c.r["sp"]
@@ -90,10 +104,11 @@ def loop_end(manager):
 
 
 def main():
-    for manager in (0, 1):
-        rolls, renewed, stubs = run_loop(manager)
-        print(f"Schleife Datei 0x27696–0x279EA mit DGROUP 0xA70E = {manager} (Manager am Zug), 0x386 = 2:")
-        print(f"   Würfe random(37, 42): {len(rolls)} (199 Plätze 1 … 199 ohne Kaderplatz)")
+    for manager, market_set in ((0, False), (1, False), (0, True)):
+        rolls, renewed, stubs = run_loop(manager, market_set)
+        print(f"Schleife Datei 0x27696–0x279EA mit DGROUP 0xA70E = {manager} (Manager am Zug), 0x386 = 2"
+              + (", Platz 9 mit Kaderplatz in Satz 4 (Transferliste):" if market_set else ":"))
+        print(f"   Würfe random(37, 42): {len(rolls)}")
         for i, age, owner in renewed:
             state = "neu angelegt" if age != 45 else "unverändert"
             print(f"   Platz {i} (Besitzer vorher {TEST[i]}): Alter {age}, Besitzer {owner} – {state}")
