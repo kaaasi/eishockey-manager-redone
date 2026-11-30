@@ -284,8 +284,11 @@ public sealed class LiveTeam
     /// <summary>Managerwert des eigenen Managers (DGROUP 0x974B + 0x1AF · Manager, 0x952C) für die Verletzungen.</summary>
     public int ManagerValue { get; init; } = 20;
 
-    /// <summary>Vereinsfeld 0x16 − 1: Managersatz des Vereins, null ohne Manager (A071, <see cref="TurnManagerRegister"/>).</summary>
-    public int? ManagerSlot { get; init; }
+    /// <summary>
+    /// Vereinsfeld 0x16 − 1: Managersatz des Vereins, null ohne Manager (A071, <see cref="TurnManagerRegister"/>); das Land des
+    /// Bundestrainers (Feld 0x16 = 6) 5 = <see cref="NationalCoach.ManagerRecord"/> (A912, #1103).
+    /// </summary>
+    public int? ManagerSlot { get; internal set; }
 
     /// <summary>Merker „Manager am Zug“ DGROUP 0xA70E des Spieltagsablaufs (A071); null außerhalb der Minutenschleife.</summary>
     public TurnManagerRegister? TurnManager { get; set; }

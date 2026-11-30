@@ -102,7 +102,7 @@ public sealed partial class TransferMarket
     ///   <see cref="NextPoolClub"/>(l); Rest q − 1, s[l] − 1 (Datei 0x07DEB–0x07E93).</item>
     /// </list>
     /// [APPROX] Gruppe einer Liga = Vereine mit dieser Liga (im Original Indexbereiche DGROUP 0x7C6/0x7C7 nach der Ligamischung),
-    /// Gruppe 3 = sieben Vereine ohne Liga (<see cref="PoolGroup"/>). Vergebene Plätze (Besitzer 0–3) sind Spieler im Kader eines
+    /// Gruppe 3 = Plätze 36 … 42 (<see cref="PoolGroup"/>, A713). Vergebene Plätze (Besitzer 0–3) sind Spieler im Kader eines
     /// Managers.
     /// </summary>
     internal void DistributePoolAtSeasonChange(GameState game, Random random)
@@ -113,13 +113,14 @@ public sealed partial class TransferMarket
         var quotas = new int[4];
         PoolQuotas(game, random).CopyTo(quotas, 0);
         var free = new List<int>[4];
+        var outsidePlaces = game.OutsidePlaces();
         for (var q = 0; q < 4; q++)
         {
             free[q] = [];
             for (var i = 1; i <= layout.LeagueLast; i++)
             {
                 var slot = _pool[i - 1];
-                if (PoolGroup(game, slot.Club) != q)
+                if (PoolGroup(game, slot.Club, outsidePlaces) != q)
                     continue;
                 if (quotas[q] != 0)
                     quotas[q]--;
@@ -254,25 +255,27 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>
-    /// Gruppe eines Vereins für 0x07C7E: Liga 0 … 2, 3 = die ersten <see cref="PoolDistributionRules.NoLeagueCount"/> Vereine ohne
-    /// Liga (Index &lt; 48, nach Vereinsindex), sonst −1 (übrige Vereine ohne Liga, Nationalteams, Ausland). [ORIGINAL] A713: Die
-    /// Gruppen sind Satzpositionen DGROUP 0x7C6/0x7C7 (0 … 11, 12 … 23, 24 … 35, 36 … 42; Datei 0x07C7E, <c>docs/transfer.md</c>)
-    /// nach der Umordnung der Vereinssätze beim Ligawechsel (0x35EDD): Die Positionen 36 … 42 halten immer sieben Vereine ohne
-    /// Liga. [APPROX] Das Remake ordnet die Sätze nicht um (A715), sondern führt Ligen über <see cref="Club.League"/>: Gruppe 0 … 2
-    /// = Vereine mit dieser Liga, Gruppe 3 = die sieben Vereine ohne Liga mit dem niedrigsten Index (Reihenfolge der Umordnung
-    /// unbelegt), damit sie nach Auf- und Abstieg stets sieben bleibt.
+    /// Gruppe eines Vereins für 0x07C7E: Liga 0 … 2, 3 = die Vereine auf den Plätzen 36 … 42 (<see cref="GameState.OutsidePlaces"/>,
+    /// die ersten <see cref="PoolDistributionRules.NoLeagueCount"/>), sonst −1 (Plätze 43 … 47, Nationalteams, Ausland).
+    /// [ORIGINAL] A713: Die Gruppen sind Satzpositionen DGROUP 0x7C6/0x7C7 (0 … 11, 12 … 23, 24 … 35, 36 … 42; Datei 0x07C7E,
+    /// kein Schreiber, <c>docs/transfer.md</c>); die Ligamischung 0x35EDD tauscht nur innerhalb 0 … 11, 12 … 23, 24 … 35, die
+    /// Positionen 36 … 47 bleiben stehen (<c>tools/reverse-engineering/abweichungen/a713_poolgruppen.py</c>, #1101). Die Plätze
+    /// ohne Liga führt das Remake in <see cref="GameState.OutsidePlaces"/> (Tausch beim Spielstart, Oberliga-Austausch);
+    /// Gruppe 3 ist deren Platz 36 … 42 – auch der Verdrängte eines Startvereins auf Satz 43 … 47 liegt dort, also in keiner
+    /// Gruppe. [APPROX] Gruppe 0 … 2 = Vereine mit dieser Liga statt Satzpositionen (das Remake ordnet die Sätze nicht um, A715).
     /// </summary>
-    internal static int PoolGroup(GameState game, int club)
+    internal static int PoolGroup(GameState game, int club) => PoolGroup(game, club, game.OutsidePlaces());
+
+    private static int PoolGroup(GameState game, int club, IReadOnlyList<int> outsidePlaces)
     {
         if (game.Clubs[club].League is { } league)
             return (int)league;
         if (club >= PoolDistributionRules.NoLeagueClubs)
             return -1;
-        var rank = 0;
-        for (var i = 0; i < club; i++)
-            if (game.Clubs[i].League is null)
-                rank++;
-        return rank < PoolDistributionRules.NoLeagueCount ? 3 : -1;
+        for (var k = 0; k < PoolDistributionRules.NoLeagueCount && k < outsidePlaces.Count; k++)
+            if (outsidePlaces[k] == club)
+                return 3;
+        return -1;
     }
 
     private static bool IsForeignPoolClub(int club) => club >= PoolDistributionRules.FirstForeign;

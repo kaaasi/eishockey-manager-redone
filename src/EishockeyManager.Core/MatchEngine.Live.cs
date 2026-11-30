@@ -349,8 +349,15 @@ public static partial class MatchEngine
     public static LiveTeam LiveTeamOf(GameState game, Club club, Club opponent, bool managed, bool managerMatch)
     {
         if (IsNation(club))
-            return NationalLiveTeam(game, club.Index, game.NationalMatchStrength(club.Index),
+        {
+            var nation = NationalLiveTeam(game, club.Index, game.NationalMatchStrength(club.Index),
                 IsNation(opponent) ? game.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
+            // A912 (#1103): [ORIGINAL] Vereinsfeld 0x16 des Bundestrainer-Landes = 6 (A084); Strafe (Datei 0x35ABC–0x35AC6) und
+            // Energieschritt (Datei 0x08834/0x08A3E) setzen [0xA70E] = 0x16 − 1 = 5 (a912_verletzungsmerker.py, Abschnitt 1).
+            if (game.NationalCoach is { } coach && coach.Nation == club.Index)
+                nation.ManagerSlot = NationalCoach.ManagerRecord;
+            return nation;
+        }
         var value = TeamValue(game, club);
         var opponentValue = TeamValue(game, opponent);
         var loaded = TeamValuesOf(club);

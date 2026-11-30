@@ -348,10 +348,14 @@ public class RngTwinProbeTests
     // Aufräumen #936 (Konzept K3/K17, R15-E2 = C): nur der Abdruck – die berechneten Eigenschaften Club.MatchStrength und
     // Player.RoleName (toter Ergebnisweg bzw. ohne Verweis) sind entfallen und stehen nicht mehr im Abdruck. Spielverlauf gleich:
     // main f9c4846 mit beiden Namen in Excluded liefert genau diese Werte.
-    [InlineData(false, 3, "B22ACCCF47A568FC")]
-    [InlineData(true, 3, "45DF50CD02EB4ECC")]
-    [InlineData(false, 11, "674EC6174129A18E")]
-    [InlineData(true, 11, "5EBDF1D25BFF3C7B")]
+    // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): neu – die Neuanlage bei Alter > random(37, 42)
+    // würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA) und auch für die Plätze nach
+    // Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
+    [InlineData(false, 3, "72DAD477E8ED7A7A")]
+    [InlineData(true, 3, "098E8B066B4DF6A7")]
+    [InlineData(false, 11, "043BBF0999C19536")]
+    [InlineData(true, 11, "EFA0C3F8566FD87C")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -491,8 +495,12 @@ public class RngTwinProbeTests
     // Aufräumen #936 (Konzept K3/K17, R15-E2 = C): nur der Abdruck – die berechneten Eigenschaften Club.MatchStrength und
     // Player.RoleName (toter Ergebnisweg bzw. ohne Verweis) sind entfallen und stehen nicht mehr im Abdruck. Spielverlauf gleich:
     // main f9c4846 mit beiden Namen in Excluded liefert genau diese Werte.
-    [InlineData(false, "AF4A4AB0FD120252")]
-    [InlineData(true, "7C115BBF256636AE")]
+    // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): neu – die Neuanlage bei Alter > random(37, 42)
+    // würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA) und auch für die Plätze nach
+    // Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
+    [InlineData(false, "E3D69573CB53A881")]
+    [InlineData(true, "F554485339F0650D")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();
