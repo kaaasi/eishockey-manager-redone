@@ -137,13 +137,15 @@ public sealed partial class GameState
         WorldOnly ? FirstSeasonPlaceList(league) : null;
 
     /// <summary>
-    /// Platzliste DGROUP 0x5CCB der ersten Saison vor dem ersten Ligaspiel (#1108): Vereinsreihenfolge, Bundesliga mit Tausch 1/3,
-    /// ein beim Spielstart getauschter Managerverein auf dem Platz des Verdrängten; <c>null</c> ab der zweiten Saison.
-    /// Gleiche Ableitung und gleiche Grenze wie <see cref="WorldOnlyStartTable"/> (alle Modi).
+    /// Platzliste DGROUP 0x5CCB ohne Rückblick auf die Vorsaison (#1108): Vereinsreihenfolge, Bundesliga mit Tausch 1/3, ein beim
+    /// Spielstart getauschter Managerverein auf dem Platz des Verdrängten; <c>null</c>, sobald die Vorsaison in <c>History</c> steht.
+    /// Gleiche Ableitung wie <see cref="WorldOnlyStartTable"/> (alle Modi). Die Grenze „erste Saison“ zieht nur
+    /// <see cref="LeagueTable"/> (Startordnung); <see cref="WorldOnlyStartTable"/> gilt auch für Importe ab der zweiten Saison
+    /// (Review R28 P2-1, #1118: FILE93, Managerverein auf Oberliga-Platz 12).
     /// </summary>
     internal IReadOnlyList<int>? FirstSeasonPlaceList(League league)
     {
-        if (Season != FirstSeason || History.Any(r => r.Season == Season - 1))
+        if (History.Any(r => r.Season == Season - 1))
             return null;
         var first = (int)league * ClubsPerLeague;
         var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
