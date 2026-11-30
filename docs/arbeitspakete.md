@@ -145,7 +145,9 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
 - **Status:** fertig, Review offen (PR #1116, Draft bis Prüfung grün). Teil 1: Generatorlauf (V 0, D 8, E 275, K 199, X 4; A1036–A1043),
   Funktionskarte neu; Teil 2: #1075, #1081 (Bildzahl je Ablauf, Rückschaltprobe rot); Teil 3: `docs/analyse/abweichungen-v1-stand-r28.md`,
   D „offen nach v1.0“ in `restliste-v1.md`. P3 erledigt: #1106, #1108, Sammel-P3 #1111 (alle vier Kommentare). **#1100 bleibt offen**
-  (Torhüterschlüssel des Originals nicht geklärt, Runde 29; Vermerk in `restliste-v1.md`).
+  (Torhüterschlüssel des Originals nicht geklärt, Runde 29; Vermerk in `restliste-v1.md`). Erstreview
+  `docs/reviews/2026-11-30-pruefung-karte-r28.md`: P2-1 (#1118, Grenze „erste Saison“ nur in der Startordnung) und P3-1 (A1037-Text)
+  im Fixlauf behoben, Delta-Prüfung Leitstelle offen.
 
 ### Abschlussprüfung (Welle 3, R28-D2 = C)
 
