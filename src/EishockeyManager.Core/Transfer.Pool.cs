@@ -444,14 +444,17 @@ public sealed partial class TransferMarket
             TransferPoolRules.RollStartValues(p, random);
             _pool.Add(new PoolSlot { Index = i, Player = p, Club = 0, Owner = PoolOwner.Free });
         }
-        foreach (var (manager, _, index) in managerSlots && !game.WorldOnly ? ManagerSquadIndices(game, layout, start) : [])
+        // A411 (Spur weltkugel-satz0, #1085): [ORIGINAL] auch im Modus „nur Weltkugel“ – 0x5AF50 legt die Kaderplätze ohne
+        // Modusabfrage an (DGROUP 0xD0B9 liest der Poolaufbau nur in Datei 0x5B362/0x5B54F/0x5B5C2 für den Verein +0x1D);
+        // FILE18/19/54/80 (Modus 1): Satz 0 auf Pool 2–3, 22–31, 98–110, Besitzer 0 (a411_pool_satz0.py).
+        foreach (var (manager, _, index) in managerSlots ? ManagerSquadIndices(game, layout, start) : [])
         {
             var slot = _pool[index - 1];
             slot.Owner = PoolOwner.Taken; // Platzhalter: Name leer bis zum Einsetzen
             slot.Club = game.Managers[manager].ClubIndex;
         }
         var names = NameMap();
-        if (start && !game.WorldOnly)
+        if (start)
             RollStartSquads(game, random, layout, names, held);
         var (defenders, forwards) = layout.LeagueRoleStarts;
         var role = 0;

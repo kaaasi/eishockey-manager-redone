@@ -87,8 +87,9 @@ public sealed partial class GameState
 
     /// <summary>
     /// Poolindex je Spieler (Pool des Transfermarkts, Satz 1–199). [ORIGINAL] Die Spieler der Managervereine stehen im Pool (Besitzer =
-    /// Manager, FILE01/05: 25 vergeben); im Remake seit Spur pool (#743) ebenso (<see cref="TransferMarket.SeatManagerSquads"/>), jeder
-    /// Index gehört genau einem Spieler (R727P-04). Einzige Ausnahme: ein Kaderspieler, dessen Poolsatz gleichen Namens und gleicher Art
+    /// Manager, FILE01/05: 25 vergeben); im Remake seit Spur pool (#743) ebenso (<see cref="TransferMarket.SeatManagerSquads"/>; A411,
+    /// #1085: auch im Modus „nur Weltkugel“, der Ersatzweg für Kaderspieler ohne Poolplatz samt A848 ist entfallen), jeder Index gehört
+    /// genau einem Spieler (R727P-04). Einzige Ausnahme: ein Kaderspieler, dessen Poolsatz gleichen Namens und gleicher Art
     /// im Original auf dem Markt blieb (Import, FILE41 Kaderplatz 24 → Pool 179, Besitzer 4) – derselbe Spieler, der Kaderplatz verweist
     /// auf diesen Satz, der Satz bleibt Marktsatz. [APPROX] Ein Kaderspieler ohne Platz (nur denkbar, wenn beim Laden eines Altstands
     /// kein Ligaplatz seiner Art frei war) entfällt im Export.
@@ -100,7 +101,6 @@ public sealed partial class GameState
             if (slot.Index is >= 1 and < TransferPoolRules.Size)
                 map.TryAdd(slot.Player, slot.Index);
         var managed = Managers.Select(m => m.ClubIndex).ToHashSet();
-        var missing = new List<Player>();
         foreach (var club in managed.Select(i => Clubs[i]))
             foreach (var p in club.Players.Where(p => !map.ContainsKey(p)))
             {
@@ -108,68 +108,13 @@ public sealed partial class GameState
                                                                    && s.Player.Role == p.Role && s.Index < TransferPoolRules.Size);
                 if (twin is not null && !map.Any(e => e.Value == twin.Index && club.Players.Contains(e.Key)))
                     map[p] = twin.Index;
-                else
-                    missing.Add(p);
             }
-        if (missing.Count > 0)
-            AddUnseatedSquadPlayers(map, managed, missing);
         // A412 (Spur national Teil 3): Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
         if (NationalCoach is { } coach)
             foreach (var member in coach.Squad)
                 if (map.TryGetValue(member.Source, out var index))
                     map.TryAdd(member.Player, index);
         return map;
-    }
-
-    /// <summary>
-    /// [APPROX] Kaderspieler ohne Poolplatz: Im Modus „nur Weltkugel“ setzt das Remake den Kader von Satz 0 nicht in den Pool
-    /// (<see cref="TransferMarket.SeatManagerSquads"/>), der Export schreibt ihn aber (#732). Wie vor Spur pool bekommt ein solcher
-    /// Spieler den Platz seines Namens beim eigenen Verein, sonst den ersten freien Ligaplatz seiner Art (kein Markt, nicht vergeben,
-    /// kein Managerverein, nicht der erste Platz der Art; FILE01/05/09: Managerkader ab Torhüter 2, Verteidiger 22, Stürmer 98) –
-    /// dessen Poolspieler entfällt im Export. Ist keiner frei, entfällt der Spieler. Jeder Index gehört genau einem Spieler (R727P-04).
-    /// [APPROX] Restlücke (PR #895, #902): Plätze auf dem Markt überspringt die Suche; das Original setzt den Managerkader vor dem
-    /// Listenwechsel, die FILE01-Plätze 22–31 hängen daher am Zufall und lassen sich hier nicht bitgenau nachbilden (offen, Runde 22).
-    /// </summary>
-    private void AddUnseatedSquadPlayers(Dictionary<Player, int> map, HashSet<int> managed, List<Player> missing)
-    {
-        var layout = TransferPoolLayout.Original;
-        var (defenders, forwards) = layout.LeagueRoleStarts;
-        var listed = TransferMarket.Listings.Select(l => l.Player).ToHashSet(ReferenceEqualityComparer.Instance);
-        var used = managed.SelectMany(i => Clubs[i].Players).Where(map.ContainsKey).Select(p => map[p]).ToHashSet();
-        bool Free(PoolSlot s) => !used.Contains(s.Index);
-        var rest = new List<Player>();
-        foreach (var p in missing)
-        {
-            var club = Clubs.First(c => managed.Contains(c.Index) && c.Players.Contains(p));
-            var named = TransferMarket.Pool.FirstOrDefault(s => s.Club == club.Index && s.Owner != PoolOwner.Market
-                && s.Player.Name == p.Name && s.Player.Role == p.Role && s.Index < TransferPoolRules.Size && Free(s));
-            if (named is null)
-            {
-                rest.Add(p);
-                continue;
-            }
-            map.Remove(named.Player); // sein Poolspieler entfällt im Export
-            map[p] = named.Index;
-            used.Add(named.Index);
-        }
-        var spare = TransferMarket.Pool
-            .Where(s => s.Owner == PoolOwner.Free && s.Index <= layout.LeagueLast && !managed.Contains(s.Club) && Free(s)
-                        && !listed.Contains(s.Player))
-            .Select(s => s.Index)
-            .OrderBy(i => i is 1 || i == defenders || i == forwards ? 1 : 0).ThenBy(i => i)
-            .ToList();
-        foreach (var p in rest)
-        {
-            var at = spare.FindIndex(i => layout.RoleOf(i) == p.Role);
-            if (at < 0)
-                continue;
-            var index = spare[at];
-            spare.RemoveAt(at);
-            foreach (var e in map.Where(e => e.Value == index).ToList())
-                map.Remove(e.Key);
-            map[p] = index;
-            used.Add(index);
-        }
     }
 
     /// <summary>

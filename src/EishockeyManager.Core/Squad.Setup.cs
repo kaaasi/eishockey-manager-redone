@@ -121,13 +121,14 @@ public static class SquadSetup
                 continue; // Europapokalgegner und leere Einträge spielen ohne Kader
 
             if (!own)
-                BuildComputerSquad(club, names);
-            else if (game.WorldOnly) // „nur Weltkugel“: kein Poolplatz der Manager (BuildPool), Kader wie bisher aus der eigenen Quelle
-                BuildManagedSquad(club, ManagedSquadSize(start.League), names.Placeholder, null);
+                BuildComputerSquad(club, names); // Managerkader: schon im Poolaufbau (A411: auch „nur Weltkugel“, BuildStartPool)
             club.RenumberPlayers(); // A091: Nr. = Kaderplatz + 1
             if (!own)
                 RollValues(club, null, random);
             else if (game.WorldOnly)
+                // [APPROX] Modus „nur Weltkugel“: Startwerte wie bisher aus der eigenen Quelle (±2 um die Basis, Form 40–60); der
+                // Spielstart überspringt im Modus 1 die Startwerte der Managerschleife (NewGame.Create, Datei 0x29DA4), die das
+                // Original ohne Modusabfrage zieht – gleiche Verteilung, anderer Strom (P3, Spur weltkugel-satz0).
                 RollValues(club, StartBase(start.League, start.Strength), random);
             club.Lineup.AutoFill(club.Players);
             club.ReferenceRating = TeamStrength.Rating(club.Lineup);

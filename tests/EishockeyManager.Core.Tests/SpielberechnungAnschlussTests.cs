@@ -462,8 +462,12 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben einen anderen
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
+    // Spur weltkugel-satz0 Teil 1 (Runde 28, A411 #1085, R21-D2 = A, R15-E2 = C): neu – der Spielstart legt auch im Modus 1 den
+    // Kader von Satz 0 im Poolaufbau an (Datei 0x5B0BB–0x5B2BE aus dem gemeinsamen Strom, Poolplätze 2–3, 22–31, 98–110 nie auf
+    // dem Markt); anderer Zufallsverlauf ab dem Spielstart, andere Gehälter und Konten. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von df0a38f (main) + dieser Test → rot (alte Werte).
     private const string WorldOnlyReference =
-        "WorldChampion=54|500000|WorldChampion=52|-1520983|WorldChampion=54|-4537348|WorldChampion=52|-9215420|WorldChampion=54|-16462059|R2024624789";
+        "WorldChampion=54|500000|WorldChampion=52|-1509491|WorldChampion=54|-4505052|WorldChampion=52|-9144022|WorldChampion=52|-16329839|R1402472937";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem
