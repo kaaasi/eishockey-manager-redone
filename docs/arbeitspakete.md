@@ -115,7 +115,7 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   falls abweichend: `src/EishockeyManager.Core/OriginalImport.Access.cs` (Fehlercode 5) und `src/EishockeyManager.Tools/HokImport.cs`; Bildschirmfoto-Ablauf
   in `src/EishockeyManager.Tools/Scenarios/` (eigene Datei), UI-Test, `docs/analyse/restliste-v1-klassen.csv` (nur Zeile A599).
 - **Abnahme:** Bildvergleich (Template-Matching) mit Ausgabe im PR; Test Laden von `KAPUTT.HOK` → Meldung, Bildschirm, Dialog.
-- **Status:** wartet auf Merge des Plans.
+- **Status:** Teil 1 und 2 umgesetzt (PR der Spur), wartet auf Erstreview.
 
 ### Spur `re-d-reste` – D aus em.exe klären (Welle 1, R28-D3 = D)
 

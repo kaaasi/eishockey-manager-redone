@@ -22,7 +22,7 @@ Aufruf jeweils `python3 -I <skript> [em.exe bzw. Stände]` (Docstring), Standard
 | A918 | Freundschaftsspiel zählt im Original Spiele in Feld 2 (+0x08/+0x20), Tore in der Liga; Remake Spiele in der Liga – ohne Wirkung | K | Klassentext |
 | A899 | Spiel zählt für den Feldspieler im Tor – wie im Remake | X | Klassentext (ohne Marker) |
 | A678 (neu) | Rechtsklick im Live-Spiel stellt im Original Verteidiger ins freie Tor und Torhüter in die Abwehr; Remake weist ab | V (M, bisher K) | Klassentext; Issue #1086 |
-| A599 | Original hängt nach dem Mogelguru-Bildschirm in einer Endlosschleife ohne Eingabe; Remake kehrt zum Laden-Dialog zurück | E (Entscheidung Nutzer) | Klassentext; A786 ergänzen |
+| A599 | Original hängt nach dem Mogelguru-Bildschirm in einer Endlosschleife ohne Eingabe; Remake kehrt zum Laden-Dialog zurück | E (A599 = C, Nutzer 28.11.2026) | Klassentext; A786 ergänzen; Anzeige pixelgleich (Spur `kaputt-anzeige`, Abschnitt „A599“) |
 | A259 | Original prüft beim Annehmen nur Besitz und Gebotsbit; „Bieterkader voll“ gibt es dort nicht | K | Klassentext; Sitzung 3 Nr. 3 streichen |
 | A707 | 0x4981E liest nur Vereinsfeld 0x19/0x1B; Remake gleich, Länderwerte der Aufstellung gehen über `NationalRatings` ein | X | Klassentext; Sitzung 4 Nr. 2 streichen, keine Aufnahme nötig |
 
@@ -262,6 +262,13 @@ roten Winkel (VLine x = 2, HLine y = 50) und kehrt bei Klick oder Taste in den L
   „Rückkehr zum Laden-Dialog angenommen“ ersetzen durch „Rückkehr statt Endlosschleife (A599)“.
 - `docs/formate/spielstand-original.md` „Offene Punkte“ (Ablauf nach dem Mogelguru-Bildschirm) ist damit beantwortet – Datei
   gehört nicht zu dieser Spur; Hinweis an die Leitstelle.
+
+**Umsetzung (Spur `kaputt-anzeige`, A599 = C, Nutzer 28.11.2026):** Meldung und Bildschirm sind pixelgleich zu `kaputt_2_mogelguru_roter_rand`
+und `kaputt_1_mogelguru_ohne_rand` (Template-Matching, Mauszeiger ausgenommen: 0 abweichende Pixel). Gefunden: Mitte der Zeilen
+x = 159, Überschrift y = 10 und 30 (newbold, Farbe 18), kleine Zeilen y = 86 und 96 in Palettenindex 1 (146, 178, 195; vorher Weiß), das Ö
+der zweiten Zeile ist im Original Byte 0x7C (Glyph „ö“), drei Rahmenrechtecke statt des festen Winkels, Wechsel Farbe 18 ↔ 0 alle 20 Bilder
+(6 BIOS-Takte bei 60 Bildern/s). A786 damit erledigt (Lage, Farbe, Rahmen belegt, nicht mehr K). Die Rückkehr zum Laden-Dialog statt der
+Endlosschleife bleibt (Klasse E, N2 = B).
 
 ## A259 – Annahme eines nicht mehr ausführbaren Gebots
 
