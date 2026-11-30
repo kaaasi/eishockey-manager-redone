@@ -70,6 +70,42 @@ public class WeltkugelSatz0KontoTests
         Assert.Equal(11, game.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(game.Managers[0].ClubIndex) + 1);
     }
 
+    /// <summary>
+    /// Review R28 P2-1 (#1118): Ein importierter Stand ab der zweiten Saison ohne Rückblick (FILE93, Saison 1994, <c>History</c>
+    /// leer) behält im Modus 1 die abgeleitete Platzliste. [ORIGINAL] Platzliste 0x5CCB von FILE93: Managerverein (Satz 1) auf
+    /// Oberliga-Platz 12. Vorher (#1108 mit Grenze „erste Saison“ in <see cref="GameState.WorldOnlyStartTable"/>): Liste <c>null</c>,
+    /// <see cref="GameState.FinalTables"/> fiel auf <see cref="LeagueTable.Compute"/> zurück, der Managerverein stand auf Platz 1.
+    /// </summary>
+    [GameDataFact]
+    public void File93_ImportSecondSeason_WorldOnlyStartTableKeepsManagerAtBottom()
+    {
+        var game = Import("FILE93", 1);
+        Assert.True(game.WorldOnly);
+        Assert.True(game.Season > GameState.FirstSeason);
+        var club = game.Managers[0].ClubIndex;
+        Assert.NotNull(game.WorldOnlyStartTable(League.Oberliga));
+        var place = game.FinalTables()[League.Oberliga].ToList().IndexOf(club) + 1;
+        Assert.InRange(place, 11, 12);
+    }
+
+    /// <summary>
+    /// Review R28 P2-1 (#1118), synthetisch: neues Spiel im Modus 1, danach Saison wie nach einem Import ab der zweiten Saison
+    /// (ohne <c>History</c>). Die Platzliste bleibt (gewählter Verein auf dem Platz des Verdrängten), wie vor #1108.
+    /// </summary>
+    [Fact]
+    public void WorldOnly_SecondSeasonWithoutHistory_StartTableStays()
+    {
+        const int club = 1;
+        var game = CreateOberligaStart(3, club);
+        Assert.True(game.WorldOnly);
+        var first = game.WorldOnlyStartTable(League.Oberliga);
+        Assert.NotNull(first);
+        game.Season = GameState.FirstSeason + 1;
+        Assert.Empty(game.History);
+        Assert.Equal(first, game.WorldOnlyStartTable(League.Oberliga));
+        Assert.Equal(first, game.FinalTables()[League.Oberliga]);
+    }
+
     private static GameState CreateOberligaStart(int seed, int club)
     {
         var setup = new GameSetup();
