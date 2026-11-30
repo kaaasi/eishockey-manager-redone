@@ -180,7 +180,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x0B, 0x0C, "Nationalkader im Modus „nur Weltkugel“: Vertrags- und Leihbyte des Satzes 5 schreibt der Export nicht (Restlücke)", When.WorldOnly, Records: NationalSlots),
         new("5DC3", 0x34, 0x01, 0x08, "Nationalkader im Modus „nur Weltkugel“: Tor- und Spielzähler des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
         new("5DC3", 0x34, 0x20, 0x20, "Nationalkader im Modus „nur Weltkugel“: Spiele je Wettbewerb des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
-        new("far:9657", 0x3D, 0x16, 0x1D, "Satz des Managervereins im Modus „nur Weltkugel“ (trägt das Land, Regel 1)", When.WorldOnly),
+        // Spur weltkugel-satz0 (A671): Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
+        // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
         new("965B", 0x1AF, 0x177, 0x182, "Über-/Unterzahl des Nationalteams (Satz 5; Remake führt sie nur je Manager)", When.WorldOnly),
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
         // Folgesaison vor dem ersten Spieltag

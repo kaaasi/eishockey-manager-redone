@@ -74,7 +74,7 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   `docs/analyse/restliste-v1-klassen.csv` nur Zeilen A408, A411, A671.
 - **Abnahme:** rote Tests aus #1084, #1085; Mehrsaisonprobe Modus 1 (4 Saisonwechsel); Import FILE18/FILE19 mit Tageslauf;
   Rechnung 119.200 DM als Skript mit Ausgabe; Marker A408, A411, A671 auf `[ORIGINAL]` bzw. Klasse mit Beleg.
-- **Status:** wartet auf Merge des Plans.
+- **Status:** PR #1095; Teil 1 (A411), Teil 2 (A408) und Teil 3 (A671: Konto 119.200 DM nachgerechnet, Startordnung Modus 1 und Teamwerte des Managersatzes umgesetzt, Bericht `analyse/weltkugel-satz0.md`) fertig – Review. P3 #1108 (Startordnung `Season.cs`); #1106 offen.
 
 ### Spur `abgleich-a667` – Auswertung doppelter Zwangsabstieg (Welle 1)
 

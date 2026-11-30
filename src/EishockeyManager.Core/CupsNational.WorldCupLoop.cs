@@ -222,7 +222,7 @@ public sealed partial class GameState
     ///   Marktspieler E −6/−7 (eine Ausführung), FILE19 (217) → FILE20 (231) E −13/−14 (zwei), Liste gleich. Kein Listenwechsel
     ///   (0x494EF hat nur die Aufrufer 0x437D5 und 0x54E7C im Hauptweg). [ORIGINAL] Ohne Untergrenze (57–59 → 47–49; A499, Spur
     ///   national Teil 2, vorher als Näherung Untergrenze 50): bis <see cref="MinMarketStrain"/>.</item>
-    /// <item>Inhalt für Manager 0 (nicht im Modus 1): Heilung seiner Kaderplätze (Datei 0x07B4E → 0x07C12 mit dem Zähler der Spiele,
+    /// <item>Inhalt für Manager 0 (auch im Modus 1, A408): Heilung seiner Kaderplätze (Datei 0x07B4E → 0x07C12 mit dem Zähler der Spiele,
     ///   <see cref="PlayerInjuries.IsHealingDay"/>), danach je Platz das Training (Datei 0x07B5E → 0x0659C,
     ///   <see cref="TrainingRules.Apply"/>, Kosten wie im Tageslauf), Tendenz (Datei 0x07B64–0x07BFC, #688),
     ///   Aufstellungsautomatik (Datei 0x07C07); gemeinsam mit dem Hauptweg in <see cref="ManagerSquadRun"/>.
@@ -230,8 +230,10 @@ public sealed partial class GameState
     ///   nur für Manager 0 (Kaderplätze 0x5DC3 + 0xA70E · 0x618, Datei 0x07402), Verfall offener Gebote (Datei 0x07215–0x0726A)
     ///   und Angebotswurf auf seine Markt-Plätze (Datei 0x072DD) über <see cref="TransferMarket.CatchUpManagerDay"/> (#678), in der
     ///   Reihenfolge des Originals: Markt, Verträge, Heilung und Training, Aufstellung.</item>
-    /// <item>[APPROX] Modus 1: nur der Markt. Verträge, Training und Aufstellung des Kaders von Satz 0 rechnet das Remake dort nicht
-    ///   (FILE19 → FILE20 und FILE20 → FILE21: Kader von Satz 0 bis auf Form und Belastung unverändert, #732).</item>
+    /// <item>[ORIGINAL] A408 (Spur weltkugel-satz0, #1084): Modus 1 wie die übrigen Modi – 0x07169 liest DGROUP 0xD0B9 nicht
+    ///   (<c>a408_tageslauf_modus1.py</c>: FILE19 mit Modus 1 und erzwungen 0 dieselben 683 Aufrufe). FILE18 → FILE48: Belastung von
+    ///   Satz 0 wie im Original (13 Plätze −1), Konto unverändert (Trainingskosten 0x97EE = 0, Datei 0x07AF2);
+    ///   <c>WeltkugelSatz0TageslaufTests</c>.</item>
     /// </list>
     /// </summary>
     private void WorldCupLoopDailyRun(int day)
@@ -242,8 +244,7 @@ public sealed partial class GameState
         // #678: Verfall, Gebotsverfall und Angebotswurf von Manager 0 (Datei 0x0718F–0x073CE); #688 (R688-06): auch wenn Manager 0
         // entlassen ist (0x07169 läuft für Platz 0 unabhängig davon).
         DailyRunMarket(day, manager);
-        if (WorldOnly)
-            return;
+        // A408 (Spur weltkugel-satz0, #1084): [ORIGINAL] auch im Modus „nur Weltkugel“ – 0x07169 liest DGROUP 0xD0B9 nicht.
         AnnounceContractEnds(day, manager); // #678: nur die Kaderplätze von Manager 0 (Datei 0x07402: Satz 0x5DC3 + 0xA70E · 0x618)
         if (!manager.Dismissed)
             ManagerSquadRun(day, manager); // Heilung, Training, Tendenz je Kaderplatz, Aufstellung (Datei 0x07AF2–0x07C07)

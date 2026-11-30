@@ -11,10 +11,10 @@ public class SquadLossLoanReturnTests
 {
     /// <summary>
     /// #780 (R765N-01, <c>docs/archiv/reviews/runde-16/2026-11-11-pool-nachpruefung.md</c>): Export eines neuen Spiels im Modus „nur Weltkugel“.
-    /// Dort steht der Kader von Satz 0 nicht im Pool (<see cref="TransferMarket.SeatManagerSquads"/>), der Export vergibt ihm über
-    /// <c>AddUnseatedSquadPlayers</c> ([APPROX], <c>OriginalExport.Squads.cs</c>) die Plätze wie im Original FILE01 (Torhüter 2–3,
-    /// Verteidiger 22–31, Stürmer 98–110, Besitzer 0). Vorher rot mit der Mutation <c>if (missing.Count &gt; 0)</c> →
-    /// <c>if (false)</c>: alle 25 Kaderplätze mit Poolindex 0.
+    /// Der Kader von Satz 0 steht seit A411 (#1085, Spur weltkugel-satz0) wie im Original im Pool
+    /// (<see cref="TransferMarket.SeatManagerSquads"/>), der Export schreibt die Plätze wie FILE01/FILE18 (Torhüter 2–3, Verteidiger
+    /// 22–31, Stürmer 98–110, Besitzer 0). Bis Runde 27 vergab der Export sie über den Ersatzweg <c>AddUnseatedSquadPlayers</c>
+    /// ([APPROX], entfallen); vorher rot mit dessen Mutation: alle 25 Kaderplätze mit Poolindex 0.
     /// </summary>
     [GameDataFact]
     public void WorldOnly_NewGame_Export_SquadOfRecord0OnFile01Slots()

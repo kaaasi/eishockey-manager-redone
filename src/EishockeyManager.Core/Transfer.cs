@@ -254,8 +254,9 @@ public sealed partial class TransferMarket
         UpdatedDay = game.PlayedMatchDays;
         if (_pool.Count == 0)
             BuildPool(game, random, TransferPoolLayout.Original, new HashSet<string>());
-        if (!game.WorldOnly)
-            SeatManagerSquads(game); // Spur pool (#743): Startkader in ihre Poolplätze (Datei 0x5B0BB–0x5B2BE); Import: keine vorgemerkt
+        // Spur pool (#743): Startkader in ihre Poolplätze (Datei 0x5B0BB–0x5B2BE); Import: keine vorgemerkt. A411 (#1085): auch im
+        // Modus „nur Weltkugel“ (BuildPool).
+        SeatManagerSquads(game);
         DistributePoolAtStart(game, random); // [ORIGINAL] 0x057E3 vor dem ersten Listenwechsel (Spur kader-transfer, Teil 5)
         ChangeList(game, random);
     }

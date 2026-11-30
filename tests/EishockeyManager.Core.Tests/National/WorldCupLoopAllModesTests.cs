@@ -316,9 +316,12 @@ public class WorldCupLoopAllModesTests
 
     /// <summary>
     /// „Nur Weltkugel“ über eine WM, Automatik an und aus (Regressionsschutz). Der Modus läuft im Original durch dieselbe Schleife
-    /// (Datei 0x54D38 → 0x553FF → 0x55570, R14NT4-04); Training des Managers gibt es dort im Remake nicht ([APPROX], siehe
-    /// <c>CupsNational.WorldCupLoop.cs</c>; Konto FILE19 → FILE20 unverändert). Mit Automatik stellt jedes Menü des Bundestrainers neu auf,
-    /// ohne (Aufstellung im ersten Zug geleert) bleibt sie über alle Termine leer; die WM endet mit Stufe 7, kein Training.
+    /// (Datei 0x54D38 → 0x553FF → 0x55570, R14NT4-04). Mit Automatik stellt jedes Menü des Bundestrainers neu auf, ohne (Aufstellung
+    /// im ersten Zug geleert) bleibt sie über alle Termine leer; die WM endet mit Stufe 7.
+    /// Spur weltkugel-satz0 Teil 2 (A408 #1084, R15-E2 = C): [ORIGINAL] Schritt (c) trainiert Satz 0 auch im Modus 1 und zieht die
+    /// Trainingskosten 0x97EE vom Konto (Datei 0x07AF2, 0x07169 ohne Modusabfrage; <c>a408_tageslauf_modus1.py</c>). Bis Runde 27
+    /// erwartete der Test hier kein Training ([APPROX], Konto FILE19 → FILE20 unverändert – dort sind die Kosten 0x97EE = 0, der Plan
+    /// dieses Tests kostet). Jetzt: je Lauf von (c) einmal die Kosten des Plans, mindestens ein Lauf (A498 kann einzelne Läufe streichen).
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -351,7 +354,10 @@ public class WorldCupLoopAllModesTests
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
         Assert.True(turns >= SeasonCalendar.DaysOf(DayEvents.WorldCup).Count());
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
-        Assert.Equal(training, game.Finance(game.Managers[0]).Book.Current(FinanceCategory.Training));
+        var cost = game.Managers[0].Training.CostPerTrainingDay;
+        Assert.True(cost > 0);
+        var booked = training - game.Finance(game.Managers[0]).Book.Current(FinanceCategory.Training);
+        Assert.True(booked > 0 && booked % cost == 0, $"Trainingskosten {booked} bei {cost} je Lauf");
     }
 
     // ---- Review #674 (R14NT4-01 … -05): Tageszähler 0x3B7, Markt-Verfall, Heilung, Talentsuche ------------------------------
