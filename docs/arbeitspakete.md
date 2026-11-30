@@ -103,7 +103,8 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   Screens/Live/LiveIntervention.cs`; Tests; `tools/reverse-engineering/abgleich/a899_*.py`.
 - **Abnahme:** rote Tests aus #1086; Nachbildung mit Ausgabe; DOSBox-Beleg FILE89 → FILE90 (MAYR Pokal 0 → 1, +0x15 0 → 1) als Test
   mit Originaldaten; Marker A678 `[ORIGINAL]`.
-- **Status:** wartet auf Merge des Plans.
+- **Status:** PR #1097 (Draft). Teil 1 fertig (Nachbildung `abgleich/a899_spiel.py`, Vergleichstest
+  `RechtsklickSpielrechnungTests`, Sonderfall vier Verteidiger 0x9B42 nachgezogen); Teil 2 offen.
 
 ### Spur `kaputt-anzeige` – KAPUTT.HOK wie im Original anzeigen (Welle 1)
 

@@ -79,7 +79,8 @@ public sealed class LiveSquad
     /// Feldspieler je Teil (DGROUP 0xCC37 + 2 · Manager + Teil). [ORIGINAL] geschrieben von der Neuzählung 0x38A36
     /// (<see cref="MatchEngine.RecountSkaters"/>; je Minute zu Beginn von 0x38B8F und beim Freiwerden 0x35691).
     /// [APPROX] Startwert 2 und 3 (im Original der Stand der letzten Neuzählung, auch aus 0x952C außerhalb des Spiels).
-    /// Sonderfall 4 Verteidiger (Datei 0x9B42) kommt im Remake nicht vor.
+    /// Sonderfall 4 Verteidiger (Datei 0x9B42–0x9B7B) siehe <see cref="MatchEngine.ManagedLineValues"/>: [ORIGINAL] A678 (#1086,
+    /// <c>abgleich/a899_spiel.py</c>) erreichbar, wenn bei offenem sechstem Platz ein Verteidiger per Rechtsklick ins Tor kommt.
     /// </summary>
     public int[] SkatersPerPart { get; } = [2, 3];
 
@@ -209,6 +210,8 @@ public static partial class MatchEngine
     ///   beim Bundestrainer, dessen Satz 5 ein eigenes +0x02 hat, das das Remake nicht führt); 0xED8 &lt; 5 Technik − 15 auf
     ///   fremder Position (Gruppe 0x238:0 ≠ Teil); Bundestrainer (Manager 5) + Länderspiele / 8, höchstens 99.</item>
     /// <item>Abwehr: Technik · 80 % (Feldspieler) bzw. 140 % (Torhüter) – DGROUP 0x4946.</item>
+    /// <item>A678 (#1086): Zählt die Neuzählung vier Verteidiger (DGROUP 0xCC37 + 2 · Manager = 4, Datei 0x9B42–0x9B7B, ohne Blick auf
+    ///   „im Spiel“): Abwehr Technik-Summe 0, Sturm Technik-Summe + Summe / 2 (Beleg <c>abgleich/a899_spiel.py</c> „vier-abwehr“).</item>
     /// <item>Summen / 3 (auch bei weniger Spielern). Abwehr in Unterzahl oder ohne Torhüter: Technik − (45 − Unterzahl +
     ///   16 · (−1 − Feldspielerdifferenz)), ohne Torhüter zusätzlich / 3, nicht unter 0. Ohne Torhüter im Spiel (Abwehr,
     ///   Sturm bis Minute 57) bei Differenz ≤ 0: Technik und Kondition 0, vor Minute 58 auch die Form.</item>
@@ -256,6 +259,9 @@ public static partial class MatchEngine
             if (!goalie)
                 taken++;
         }
+        // [ORIGINAL] A678: Datei 0x9B42–0x9B7B, vier Verteidiger nach der Neuzählung (Feldspieler in der Torzelle, a899_spiel.py).
+        if (squad.SkatersPerPart[0] == 4)
+            technique = part == 0 ? 0 : technique + (technique >> 1);
         condition /= 3;
         technique /= 3;
         form /= 3;
