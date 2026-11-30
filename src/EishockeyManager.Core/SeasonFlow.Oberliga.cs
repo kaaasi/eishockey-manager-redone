@@ -113,4 +113,41 @@ public sealed partial class GameState
     /// <summary>Verein eines Managers ist als Letzter oder Vorletzter in der Oberliga geblieben (Doppeltausch).</summary>
     public static bool KeptInOberliga(SeasonRecord record, int club) =>
         record.LeftOberliga.Contains(club) && record.PromotedInto[League.Oberliga].Contains(club);
+    /// <summary>
+    /// Abschlusstabelle einer Liga im Modus „nur Weltkugel“ ohne Rückblick auf die Vorsaison: die ungespielte Platzliste DGROUP
+    /// 0x5CCB, in der ein beim Spielstart getauschter Managerverein den Platz seines Tauschpartners einnimmt; sonst <c>null</c>.
+    /// </summary>
+    /// <remarks>
+    /// [ORIGINAL] A671 (Spur weltkugel-satz0): Beim Spielstart steht die Platzliste in Vereinsreihenfolge (0x2F1A2; Bundesliga mit
+    /// Tausch der Plätze 1 und 3, Datei 0x43A08), die Mischung 0x43A17 (Tausch 0x36169 mit Schalter 1) behält dabei die Vereine der
+    /// Liste. Der Platztausch des Managervereins (Datei 0x29CF2, 0x36169(v, r, 0x80)) lässt die Liste dagegen stehen: Der gewählte
+    /// Verein steht danach dort, wo der Verdrängte stand. Ohne Ligaspiele (Modus 1) sortiert 0x50B45 nie, die Liste ist am
+    /// 29. April die Abschlusstabelle der Oberliga-Prüfung (Datei 0x56238–0x56334). Beleg FILE92A (neues Spiel, Start-Liga
+    /// Oberliga, SC PREUSSEN BERLIN): Oberliga in Vereinsreihenfolge, PREUSSEN auf Platz 11 = Platz des Verdrängten (Index 34),
+    /// Bundesliga 2, 34, 0, 3 … (Index 34 auf dem Platz von PREUSSEN). <see cref="LeagueTable"/> setzt den gewählten Verein nach
+    /// seinem Index (Platz 1) – das zählt nur bei vollem Gleichstand, im Modus 1 also immer; deshalb hier.
+    /// [APPROX] Das Remake hält die Paare (gewählter Verein, Verdrängter) nicht fest: abgeleitet wie <see cref="OutsidePlaces"/> aus
+    /// der Liga der Vereine (gewählt = Verein außerhalb seiner Herkunftsliga, Verdrängter = Herkunftsverein außerhalb der Liga,
+    /// beide aufsteigend gepaart). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
+    /// Stand behält seine gepatchte Platzliste nicht (FILE92: Managersatz auf Platz 12 statt 11 – beide Plätze lösen A671 aus,
+    /// nur die Reihenfolge der zwei Züge 0x56275 tauscht). Importe ab der zweiten Saison ohne Rückblick gelten wie die erste.
+    /// </remarks>
+    public IReadOnlyList<int>? WorldOnlyStartTable(League league)
+    {
+        if (!WorldOnly || History.Any(r => r.Season == Season - 1))
+            return null;
+        var first = (int)league * ClubsPerLeague;
+        var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
+        var native = Enumerable.Range(first, ClubsPerLeague).ToList();
+        if (league == League.Bundesliga)
+            (native[0], native[2]) = (native[2], native[0]); // Datei 0x43A08/0x43A0D (LeagueTable.StartOrder)
+        var chosen = members.Where(c => c < first || c >= first + ClubsPerLeague).Order().ToList();
+        var displaced = native.Where(c => !members.Contains(c)).Order().ToList();
+        var order = native.ToList();
+        for (var k = 0; k < chosen.Count && k < displaced.Count; k++)
+            order[order.IndexOf(displaced[k])] = chosen[k];
+        order.RemoveAll(c => !members.Contains(c));
+        order.AddRange(chosen.Skip(displaced.Count));
+        return order;
+    }
 }

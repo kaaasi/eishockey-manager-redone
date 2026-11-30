@@ -326,9 +326,10 @@ public sealed partial class GameState
     }
 
     /// <summary>Abschlusstabellen der Hauptrunde (Vereinsindizes, Platz 1 zuerst).</summary>
+    /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => (IReadOnlyList<int>)LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {
@@ -427,9 +428,9 @@ public sealed partial class GameState
         // ohne Modusprüfung über die ungespielte Platzliste DGROUP 0x5CCB (= Startordnung, LeagueTable.StartOrder). Ohne Ligaspiele
         // gibt es keine Aufstiegsrunden, zwischen 1. Liga, 2. Liga und Oberliga wechselt niemand. Spielstände FILE20 → FILE21:
         // HEC HEILBRONN und EC BAD TÖLZ (Plätze 34/35) gehen, EHC STRAUBING und ESV KÖNIGSBRUNN (Plätze 37/41) rücken nach;
-        // 1. und 2. Liga mit denselben zwölf Namen. [APPROX] Steht im Modus 1 der (nie geführte) Verein des Managers auf den
-        // letzten beiden Plätzen, bleibt er wie in den anderen Modi (Doppeltausch); ob em.exe dort das Vereinsfeld +0x16 setzt, ist
-        // nicht gelesen (in FILE20/21 nicht betroffen).
+        // 1. und 2. Liga mit denselben zwölf Namen. [ORIGINAL] A671: Steht im Modus 1 der (nie geführte) Verein des Managers auf den
+        // letzten beiden Plätzen, bleibt er wie in den anderen Modi (Doppeltausch; Vereinsfeld +0x16 = 1 auch im Modus 1, FILE18/54).
+        // Beleg FILE92 → FILE93: Managerverein (Platz 12) bleibt auf Platz 12, EC BAD TÖLZ (Platz 11) geht, REV BREMERHAVEN rückt nach.
         // [APPROX] Spielstände aus der Zeit zwischen 13. und 29. April vor Runde 25 haben schon gezogen: dann nicht erneut.
         if (record.LeftOberliga.Count == 0)
             ExchangeOberliga(record.FinalTables[League.Oberliga], record);
@@ -459,7 +460,9 @@ public sealed partial class GameState
         // kein Platz, keine Prämie (Prämien gibt es nur aus der Vereinssaison).
         // [ORIGINAL] A671: Das Konto von Satz 0 setzt Datei 0x56287–0x56334 trotzdem auf 400.000 DM, wenn sein Verein in der Oberliga
         // Letzter oder Vorletzter ist – die Prüfung (Vereinsfeld 0x16, Datei 0x296EC) kennt den Modus nicht. Ohne Spiele (Modus ohne
-        // Vereinssaison) gilt die Startordnung der Tabelle; der Doppeltausch des Vereins (KeptInOberliga) braucht eine Vereinssaison.
+        // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93 (Spur weltkugel-satz0,
+        // tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
+        // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
         if (WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
             Managers[0].Money = OberligaKeptMoney;
         for (var i = 0; i < Managers.Count && !WorldOnly; i++)

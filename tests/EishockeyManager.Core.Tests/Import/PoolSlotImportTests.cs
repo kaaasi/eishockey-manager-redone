@@ -36,6 +36,8 @@ public class PoolSlotImportTests
     /// #747: Import „nur Weltkugel“ (FILE18, Bundestrainer, Managerverein EV LANDSHUT trägt das Land): Das erste Spiel darf die
     /// importierten Teamwerte nicht neu würfeln. [ORIGINAL] FILE48 hat dieselben Teamwerte wie FILE18 (gleicher Tag 218). Vorher rot:
     /// <see cref="MatchEngine.EnsureTeamValues"/> sah die leeren Werte des Managervereins und zog alle neu (große Wanderung).
+    /// Spur weltkugel-satz0 (A671): Der Managerverein übernimmt Kondition und Technik seines Satzes (FILE18 Satz 7: 82/81/81/80,
+    /// Grundeinnahmen 0x3E657 ohne Modusprüfung, Beleg FILE92 → FILE93); bis dahin blieben sie leer.
     /// </summary>
     [GameDataFact]
     public void ImportWorldOnly_FirstMatch_KeepsImportedTeamValues()
@@ -43,7 +45,8 @@ public class PoolSlotImportTests
         var game = Import("FILE18.HOK");
         Assert.True(game.WorldOnly);
         var manager = game.Clubs[game.Managers[0].ClubIndex];
-        Assert.Null(manager.TeamValues);
+        Assert.NotNull(manager.TeamValues);
+        Assert.Equal(82 + 81 + 81 + 80, FinanceRules.TeamValueSum(game, manager));
         var before = game.Clubs.ToDictionary(c => c.Index, c => c.TeamValues);
         MatchEngine.EnsureTeamValues(game);
         foreach (var club in game.Clubs)

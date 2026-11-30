@@ -1,0 +1,116 @@
+using EishockeyManager.Core;
+using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
+using EishockeyManager.Tools;
+
+namespace EishockeyManager.Core.Tests;
+
+/// <summary>
+/// Spur weltkugel-satz0, Teil 3 (A671): Konto von Satz 0 im Modus „nur Weltkugel“ nach einem Jahr. [ORIGINAL] Nachrechnung aus den
+/// Bytes (<c>tools/reverse-engineering/abgleich/a671_konto.py</c>): FILE92 (14.04.1994, Managersatz Oberliga-Platz 12, 500.000 DM)
+/// → 29. April Konto gesetzt 1.200.000 Drittel (Datei 0x562C1–0x56334) → vier Monatsabschlüsse Mai bis August je 59.400 Gehälter
+/// + 90.200 Grundausgaben + 69.600 Stadion − 5 · 20 · 86 Grundeinnahmen → FILE93 357.600 Drittel = 119.200 DM, genau.
+/// Zwei Abweichungen des Remakes: (1) die Startordnung setzte den gewählten Verein nach seinem Index (Platz 1) statt auf den Platz
+/// des Verdrängten – das Konto blieb stehen; (2) der Import ließ die Teamwerte des Managervereins leer, die Grundeinnahmen
+/// rechneten mit der Datenbankstärke (4 · 82 statt 112 bzw. 86 nach der Wanderung).
+/// </summary>
+public class WeltkugelSatz0KontoTests
+{
+    private static GameState Import(string file, int seed) =>
+        HokCompare.Import(OriginalImportTests.OriginalSave(file + ".HOK"), ClubDatabase.Load(TestGameData.Load()), seed);
+
+    /// <summary>
+    /// Roter Test (vorher 251.468 DM: kein Setzen, Grundeinnahmen 4 · 10.933 DM): FILE92 → FILE93. Das Konto wird gesetzt, der
+    /// Managerverein bleibt in der Oberliga, gebucht werden genau vier Monate Gehälter und Unterhalt wie im Original; die
+    /// Grundeinnahmen folgen den Teamwerten nach der Wanderung (Zufall, im Original Σ 112 → 86). Ergebnis innerhalb 2 % der
+    /// Änderung des Originals (280.800 DM), Konto = 400.000 DM + Buchungen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(77)]
+    public void File92To93_WorldOnly_AccountLikeOriginal(int seed)
+    {
+        var game = Import("FILE92", seed);
+        var target = Import("FILE93", seed);
+        Assert.True(game.WorldOnly);
+        var manager = game.Managers[0];
+        var club = game.Clubs[manager.ClubIndex];
+        Assert.Equal(112, FinanceRules.TeamValueSum(game, club)); // Satz 33: 28/28/28/28
+
+        Assert.Null(HokCompare.PlayTo(game, target));
+
+        var record = game.History[^1];
+        Assert.Contains(manager.ClubIndex, record.LeftOberliga);
+        Assert.True(GameState.KeptInOberliga(record, manager.ClubIndex));
+        Assert.Equal(League.Oberliga, club.League);
+        var book = game.Finance(manager).Book;
+        Assert.Equal(-4 * 19_800, book.Current(FinanceCategory.Gehaelter));
+        Assert.Equal(-4 * FinanceRules.ToMarks(90_200 + 69_600), book.Current(FinanceCategory.Unterhalt));
+        Assert.Equal(4 * FinanceRules.ToMarks(5 * 20 * FinanceRules.TeamValueSum(game, club)), book.Current(FinanceCategory.Sponsoren));
+        Assert.Equal(GameState.OberligaKeptMoney + book.CurrentTotal, manager.Money);
+        Assert.Equal(119_200, target.Managers[0].Money);
+        Assert.InRange(manager.Money - target.Managers[0].Money, -280_800 / 50, 280_800 / 50);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] FILE92A (neues Spiel „nur Weltkugel“, Start-Liga Oberliga, SC PREUSSEN BERLIN): Die Platzliste 0x5CCB aller drei
+    /// Ligen ist genau die Startordnung des Remakes – PREUSSEN auf dem Platz des Verdrängten (Index 34), dieser auf dem Platz von
+    /// PREUSSEN in der Bundesliga. Vorher (Vereinsreihenfolge): PREUSSEN auf Oberliga-Platz 1.
+    /// </summary>
+    [GameDataFact]
+    public void File92A_WorldOnlyStartTable_EqualsPlaceList()
+    {
+        var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE92A.HOK")));
+        var clubOf = OriginalImport.ClubIndices(save, ClubDatabase.Load(TestGameData.Load()));
+        var game = Import("FILE92A", 1);
+        foreach (var league in Enum.GetValues<League>())
+            Assert.Equal(save.LeaguePlaces((int)league).Select(s => clubOf[s]), game.WorldOnlyStartTable(league));
+        Assert.Equal(11, game.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(game.Managers[0].ClubIndex) + 1);
+    }
+
+    private static GameState CreateOberligaStart(int seed, int club)
+    {
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "M0", ClubIndex = club, StartLeague = League.Oberliga });
+        Assert.True(setup.ToggleClubCompetitions());
+        return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
+    }
+
+    /// <summary>
+    /// Neues Spiel im Modus 1 mit Start-Liga Oberliga und einem Bundesligaverein: Der gewählte Verein steht in der Abschlusstabelle
+    /// auf dem Platz seines Tauschpartners (Datei 0x29CF2 lässt 0x5CCB stehen). Ist das Platz 11 oder 12, setzt der Saisonwechsel
+    /// das Konto auf 400.000 DM und der Verein bleibt in der Oberliga; sonst bleibt das Konto. Vorher stand der Verein (Index 1) immer
+    /// auf Platz 1 – rot, sobald der Verdrängte Index 34 oder 35 ist.
+    /// </summary>
+    [Fact]
+    public void WorldOnly_OberligaStart_ChosenClubOnPartnersPlace()
+    {
+        const int club = 1;
+        var cases = new HashSet<bool>();
+        for (var seed = 1; seed <= 60 && cases.Count < 2; seed++)
+        {
+            var game = CreateOberligaStart(seed, club);
+            Assert.True(game.WorldOnly);
+            Assert.Equal(League.Oberliga, game.Clubs[club].League);
+            var partner = Enumerable.Range(24, 12).Single(c => game.Clubs[c].League != League.Oberliga);
+            var place = partner - 24 + 1;
+            Assert.Equal(place, game.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(club) + 1);
+            var bottom = place >= 11;
+            if (!cases.Add(bottom))
+                continue;
+            for (var guard = 0; game.History.Count == 0; guard++)
+            {
+                Assert.True(guard < 3000, "Saisonende nicht erreicht");
+                game.Managers[0].Money = 5_000_000;
+                game.Continue();
+            }
+            var record = game.History[^1];
+            Assert.Equal(bottom, record.LeftOberliga.Contains(club));
+            Assert.Equal(bottom, GameState.KeptInOberliga(record, club));
+            Assert.Equal(bottom, game.Managers[0].Money == GameState.OberligaKeptMoney);
+        }
+        Assert.Equal(2, cases.Count);
+    }
+}

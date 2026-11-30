@@ -377,15 +377,18 @@ public sealed partial class GameState
         {
             var r = records.AsSpan(slot * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
             var club = Clubs[clubOf[slot]];
-            if (WorldOnly && IsClubManaged(club.Index))
-            {
-                // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Vereinswerte, auch nicht die
-                // des Nachspielens (#747; sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen).
-                club.TeamValues = null;
-                continue;
-            }
             var value = MatchEngine.ComputerTeamValue(club);
             club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
+            if (WorldOnly && IsClubManaged(club.Index))
+            {
+                // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens (#747;
+                // sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671 (Spur weltkugel-satz0):
+                // Kondition und Technik 0x18–0x1B aber schon – die Grundeinnahmen des Monatsabschlusses lesen sie ohne Modusprüfung
+                // (0x3E657), die Wanderung am 29. April bewegt sie (Datei 0x56448). Beleg FILE92 → FILE93: Satz 28/28/28/28 →
+                // 21/21/21/23, Grundeinnahmen 5 · 20 · 86 Drittel je Monat (a671_konto.py); bis Runde 28 galt die Datenbankstärke
+                // (4 · 82 statt 112), das Konto lag nach einem Jahr um rund 32.000 DM zu hoch.
+                continue;
+            }
             // #804: [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Tactics.MatchEffort/MatchAttack; Schreiber
             // 0x8365, 0x939A, 0x38D96) stehen im Vereinssatz zwischen den Spielen; ohne sie hinge die nächste Spielvorbereitung vom
             // Nachspielen ab (FILE03/FILE16A/FILE44/FILE53). Die Sätze der Nationalteams führen dort die Anzeige „AUTOM.“ (National.cs).
