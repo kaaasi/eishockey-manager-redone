@@ -83,6 +83,20 @@ public class SaisonendeDoppelterPlatzOriginalTests
         Assert.Equal([10, 11], GameState.ShownRelegatedInto(record, League.ZweiteLiga));
     }
 
+    /// <summary>
+    /// #1111 P3-1 (Probe aus Review #1113): doppelter Platz in beiden Gruppen mit demselben Zweitligisten (Weißwasser) – Zweig Oberliga
+    /// von <c>ShownSlotsOfLowerLeague</c> bildet über den Satz der 2. Liga nach Gruppe 0 ab. [ORIGINAL] nur aus dem Disassembly
+    /// (Datei 0x56339–0x5636D), ohne DOSBox-Beleg. Mutation „<c>m.Club</c> ohne Abbildung“ → [Kassel, Weisswasser] statt [Kassel, Nauheim].
+    /// </summary>
+    [Fact]
+    public void Synthetic_DoubleSlotInBothGroups_SameClub_MapsOberligaSlotsThroughFirstGroup()
+    {
+        var record = Record([Kassel, Weisswasser, 2, Koeln], [Nauheim, Fuessen, 20, Weisswasser], Koeln, Weisswasser);
+        Assert.Equal([Kassel, Nauheim], GameState.ShownRelegatedInto(record, League.Oberliga));
+        Assert.Equal([Koeln, Fuessen], GameState.ShownRelegatedInto(record, League.ZweiteLiga));
+        Assert.Equal([Fuessen, Fuessen], GameState.ShownPromotedInto(record, League.ZweiteLiga));
+    }
+
     private static GameState PlayToSeasonEnd(string file)
     {
         var database = ClubDatabase.Load(TestGameData.Load());

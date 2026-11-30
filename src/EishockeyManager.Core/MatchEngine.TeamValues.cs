@@ -215,10 +215,11 @@ public static partial class MatchEngine
     /// [APPROX] Rückfall für Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/>: zieht
     /// die Teamwerte, falls ein Verein des Spielstands noch keine hat (siehe <see cref="LoadTeamValues(GameState)"/>), und
     /// wendet die Wanderung des Spielstarts an (<see cref="DriftTeamValues"/>). Neue Spiele haben sie ab dem Spielstart.
-    /// [ORIGINAL] #747: Im Modus „nur Weltkugel“ trägt der Vereinssatz des Managervereins das Land (Regel 1 der Feldkarte); der
-    /// Import lässt seine Teamwerte leer. Das zählt nicht als „noch nicht gezogen“ – sonst würfelte das erste Spiel alle
-    /// importierten Teamwerte neu (FILE18 → FILE48: Teamwerte unverändert, gleicher Tag 218). Der Verein spielt in diesem Modus
-    /// nicht; Anzeigen nutzen <see cref="TeamValuesOf"/>.
+    /// [ORIGINAL] #747: Im Modus „nur Weltkugel“ trägt der Vereinssatz des Managervereins das Land (Regel 1 der Feldkarte). Der
+    /// Import setzt seine Teamwerte seit Spur weltkugel-satz0 (A671, <c>OriginalImport.cs</c>) auch im Modus 1; fehlen sie dort
+    /// (Altstand), zählt das nicht als „noch nicht gezogen“ – sonst würfelte das erste Spiel alle importierten Teamwerte neu
+    /// (FILE18 → FILE48: Teamwerte unverändert, gleicher Tag 218). Der Verein spielt in diesem Modus nicht; Anzeigen nutzen
+    /// <see cref="TeamValuesOf"/>.
     /// </summary>
     public static void EnsureTeamValues(GameState game)
     {

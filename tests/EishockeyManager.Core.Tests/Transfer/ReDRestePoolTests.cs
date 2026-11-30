@@ -76,6 +76,34 @@ public class ReDRestePoolTests
     }
 
     /// <summary>
+    /// #1111 (R1098-02): Pool-Mehrsaisonprobe mit zwei Managern (passiv Verein 5, aktiv Verein 45 – Start auf dem Platz des
+    /// Verdrängten, Verträge werden jedes Jahr verlängert), vier Saisonwechsel, drei Saaten: Gruppe 3 bleibt die ersten sieben
+    /// Außenplätze, der Verdrängte auf Satz 45 liegt in keiner Gruppe, kein Spieler steht zweimal im Pool, freie Plätze
+    /// sind nicht älter als 42 (A713/A945).
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void PoolProbe_TwoManagers_OverFourSeasonChanges(int seed)
+    {
+        var game = Create(seed, 5, 45);
+        for (var season = 0; season < 4; season++)
+        {
+            foreach (var p in game.Clubs[45].Players)
+                p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager verlängert jeden Vertrag
+            PlayToSeasonOver(game);
+            game.StartNextSeason();
+            var places = game.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
+            Assert.Equal(places.OrderBy(c => c), Group3(game));
+            Assert.All(places, c => Assert.Null(game.Clubs[c].League));
+            var pool = game.TransferMarket.Pool;
+            Assert.Equal(pool.Count, pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
+            Assert.All(pool.Where(s => s.Owner != PoolOwner.Taken), s => Assert.True(s.Player.Age <= 42, $"Alter {s.Player.Age}"));
+        }
+    }
+
+    /// <summary>
     /// A945 (#1102), Teil 1: Der Platz eines nach Vertragsende verlorenen Spielers (Besitzer bleibt Manager, R15-E3 = C) wird bei
     /// Alter &gt; random(37, 42) neu angelegt. [ORIGINAL] Schleifenkopf Datei 0x2769E–0x27732: kein Kaderplatz (0x4C6B6 liefert
     /// Null) → 0x2787A, Neuanlage Datei 0x27947–0x279D6 ohne Schreiben des Besitzers +0x1A (<c>a945_verlorener_platz.py</c>:
