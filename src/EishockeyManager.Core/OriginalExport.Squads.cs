@@ -92,7 +92,8 @@ public sealed partial class GameState
     /// genau einem Spieler (R727P-04). Einzige Ausnahme: ein Kaderspieler, dessen Poolsatz gleichen Namens und gleicher Art
     /// im Original auf dem Markt blieb (Import, FILE41 Kaderplatz 24 → Pool 179, Besitzer 4) – derselbe Spieler, der Kaderplatz verweist
     /// auf diesen Satz, der Satz bleibt Marktsatz. [APPROX] Ein Kaderspieler ohne Platz (nur denkbar, wenn beim Laden eines Altstands
-    /// kein Ligaplatz seiner Art frei war) entfällt im Export.
+    /// kein Ligaplatz seiner Art frei war, und für Stände im Modus „nur Weltkugel“ mit Schema 65, die vor Runde 28 gesichert wurden: ihr
+    /// Kader von Satz 0 steht nicht im Pool, R1095-01) entfällt im Export.
     /// </summary>
     private Dictionary<Player, int> PoolIndices()
     {

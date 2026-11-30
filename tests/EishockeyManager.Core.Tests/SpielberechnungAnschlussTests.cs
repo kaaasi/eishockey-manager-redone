@@ -474,8 +474,12 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Verträge, Heilung, Training, Tendenz und Aufstellung von Satz 0 (0x07169 ohne Modusabfrage, Datei 0x073E3–0x07C07) und zieht
     // dafür aus dem gemeinsamen Strom; andere WM-Ergebnisse und Konten. Kein Originalsollwert, nur interner Abdruck.
     // Rückschaltprobe: src/ von Teil 1 (7d2d88a) + dieser Test → rot (Werte von Teil 1).
+    // Spur pruefung-karte (#1106, R15-E2 = C): neu – der Spielstart zieht die Startwerte von Satz 0 auch im Modus 1 aus dem gemeinsamen
+    // Strom (Managerschleife Datei 0x29B57–0x2A0A3 ohne Modusabfrage), vorher aus einer eigenen Quelle; anderer Zufallsverlauf ab dem
+    // Spielstart, gleiche Verteilung. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von d77b520 (main) + dieser Test → rot (Werte von weltkugel-satz0 Teil 3).
     private const string WorldOnlyReference =
-        "WorldChampion=52|500000|WorldChampion=63|-1511187|WorldChampion=52|-4510957|WorldChampion=52|-9155825|WorldChampion=53|-16354860|R663166751";
+        "WorldChampion=52|500000|WorldChampion=52|-1498793|WorldChampion=52|-4474043|WorldChampion=54|-9083220|WorldChampion=52|-16227356|R1895433647";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

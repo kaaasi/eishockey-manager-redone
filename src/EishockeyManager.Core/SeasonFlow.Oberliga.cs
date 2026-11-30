@@ -128,13 +128,24 @@ public sealed partial class GameState
     /// seinem Index (Platz 1) – das zählt nur bei vollem Gleichstand, im Modus 1 also immer; deshalb hier.
     /// [APPROX] Das Remake hält die Paare (gewählter Verein, Verdrängter) nicht fest: abgeleitet wie <see cref="OutsidePlaces"/> aus
     /// der Liga der Vereine (gewählt = Verein außerhalb seiner Herkunftsliga, Verdrängter = Herkunftsverein außerhalb der Liga,
-    /// beide aufsteigend gepaart). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
+    /// beide aufsteigend gepaart); dieselbe Ableitung gilt in der ersten Saison aller Modi (<see cref="FirstSeasonPlaceList"/>,
+    /// #1108). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
     /// Stand behält seine gepatchte Platzliste nicht (FILE92: Managersatz auf Platz 12 statt 11 – beide Plätze lösen A671 aus,
     /// nur die Reihenfolge der zwei Züge 0x56275 tauscht). Importe ab der zweiten Saison ohne Rückblick gelten wie die erste.
     /// </remarks>
-    public IReadOnlyList<int>? WorldOnlyStartTable(League league)
+    public IReadOnlyList<int>? WorldOnlyStartTable(League league) =>
+        WorldOnly ? FirstSeasonPlaceList(league) : null;
+
+    /// <summary>
+    /// Platzliste DGROUP 0x5CCB ohne Rückblick auf die Vorsaison (#1108): Vereinsreihenfolge, Bundesliga mit Tausch 1/3, ein beim
+    /// Spielstart getauschter Managerverein auf dem Platz des Verdrängten; <c>null</c>, sobald die Vorsaison in <c>History</c> steht.
+    /// Gleiche Ableitung wie <see cref="WorldOnlyStartTable"/> (alle Modi). Die Grenze „erste Saison“ zieht nur
+    /// <see cref="LeagueTable"/> (Startordnung); <see cref="WorldOnlyStartTable"/> gilt auch für Importe ab der zweiten Saison
+    /// (Review R28 P2-1, #1118: FILE93, Managerverein auf Oberliga-Platz 12).
+    /// </summary>
+    internal IReadOnlyList<int>? FirstSeasonPlaceList(League league)
     {
-        if (!WorldOnly || History.Any(r => r.Season == Season - 1))
+        if (History.Any(r => r.Season == Season - 1))
             return null;
         var first = (int)league * ClubsPerLeague;
         var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();

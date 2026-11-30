@@ -231,7 +231,7 @@ Belege im Einzelnen in `docs/reverse-engineering.md`, Abschnitt „Statistik Ver
 | Finanzen: Kontostand, Schulden gesamt (0x57768 Modus 0), Balken je Pixel mit Schwellen 70.000 bzw. 25.000 Drittel-DM | 0x2E162–0x2E286 |
 | Einnahmen/Ausgaben je Monat (0x3E657(1), 0x3E811(1, 1)) mit Mindestbreite 8 | 0x2DDA9–0x2DE43 |
 | Farbverlauf: 13 Paletteneinträge Grün → Rot nur für diesen Bildschirm | 0x2D666–0x2D6C0 |
-| `[APPROX]` Über-/Unterzahl zählt die Minutenrechnung noch nicht (Spur `spielstaerke-manager`: `GameState.CountPowerPlayGoal` und die Zähler 4/5 anschließen) – bis dahin 0, „UNTERZAHL ERFOLG“ 100 % | – |
+| Über-/Unterzahl: Die Minutenrechnung zählt die sechs Zähler je Manager (`MatchEngine.PowerPlay.cs`: `CountPowerPlayStart`, Tore in Über-/Unterzahl; `Manager.PowerPlayCounts`, `PowerPlayCountersTests`); „ÜBERZAHL ERFOLG“ ohne Überzahl 0 %, „UNTERZAHL ERFOLG“ ohne Unterzahl 100 % (Bildschirm `ClubStatisticsScreen`, `ClubStatisticsPowerplayScreenTests`; R27-D5, #1075) | 0x2D9D9–0x2DB22, 0x35A84–0x35B18 |
 | `[APPROX]` Benötigter Schnitt aus den Monatswerten in DM · 3 statt der Drittel-DM des Originals; Schulden je Partner im Remake verrechnet | – |
 | `[APPROX]` Klick oder Taste schließt (das Original kehrt nach dem Zeichnen ins Menü zurück) | – |
 

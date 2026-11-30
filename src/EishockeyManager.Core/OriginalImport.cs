@@ -88,7 +88,7 @@ public static partial class OriginalImport
 
     /// <summary>
     /// Im Menü des Markierungstags gesichert (Tagesindex DGROUP 0xA969 = Zähler 0x3B7 − 1, sonst gleich)? [ORIGINAL] Der Tageswechsel
-    /// 0x55204 läuft dort vor dem Menü 0x55350, der Index zählt erst danach (Datei 0x553A2); FILE22/FILE44 (14.04.1994): 217/216.
+    /// 0x55204 läuft dort vor dem Menü 0x55350, der Index zählt erst danach (Datei 0x553A2); FILE22, FILE44 und FILE84A (14.04.1994; FILE84A = FILE44 gepatcht, Zähler unverändert): 217/216.
     /// Nach dem Laden läuft dieser Tageswechsel erneut (GameState.LoadQuirk.cs). Unterstützt ist der 13. April (Markierung 255 am
     /// Ende der Vereinssaison); einen anderen Stand dieser Art lehnt der Import ab.
     /// </summary>

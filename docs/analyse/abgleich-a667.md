@@ -12,7 +12,7 @@ FILE84A, FILE84B, FILE84, FILE85, Bilder `file84b_1`, `file85_01…19` (`origina
   Tausch nur den Platz wechselt, geht in die Oberliga; der Bundesliga-Zwangsabsteiger (KÖLNER EC) bleibt in der 2. Liga; der
   Zweitliga-Zwangsabsteiger (ES WEIßWASSER) spielt in der Bundesliga. Die `[APPROX]`-Aussage von A667 ist damit belegt →
   **Klasse X** (Marker veraltet, Code belegt; Umstellung auf `[ORIGINAL]` im Generatorlauf von `pruefung-karte`).
-- **Fenster „Saisonende“ weicht ab** (neu, V-Vorschlag #1099): Das Original zeigt Plätze, nicht Vereine; mit doppeltem
+- **Fenster „Saisonende“ weicht ab** (neu, V-Vorschlag #1099, umgesetzt in Fortsetzung 1, PR #1096): Das Original zeigt Plätze, nicht Vereine; mit doppeltem
   Platz steht ES WEIßWASSER in der Spalte Bundesliga **zweimal** grün und EC BAD NAUHEIM in der Spalte Zweite Liga rot **und**
   grün (`file85_01`). Das Remake zeigt ES WEIßWASSER einmal und in Rot nur KÖLNER EC. Die Nachbildung aus den Bytes trifft
   das Bild in allen festen Einträgen.
@@ -62,9 +62,9 @@ Remake: Halt Montag, 29. April  1994 (Saison 1993, Tag 231, SeasonOver, Manager 
 
 == Fenster „Saisonende“: rot (Absteiger hinein) / grün (Aufsteiger hinein); Bild file85_01
    Bundesliga Nachbildung: rot – | grün ES WEIßWASSER, ES WEIßWASSER
-              Remake:      rot – | grün ES WEIßWASSER
+              Remake:      rot – | grün ES WEIßWASSER, ES WEIßWASSER
    ZweiteLiga Nachbildung: rot KÖLNER EC, EC BAD NAUHEIM | grün EC BAD NAUHEIM, EV FÜSSEN
-              Remake:      rot KÖLNER EC | grün EC BAD NAUHEIM, EV FÜSSEN
+              Remake:      rot KÖLNER EC, EC BAD NAUHEIM | grün EC BAD NAUHEIM, EV FÜSSEN
    Oberliga   Nachbildung: rot EC KASSEL, SC MEMMINGEN | grün 1.EV WEIDEN, TEV MIESBACH
               Remake:      rot EC KASSEL, SC MEMMINGEN | grün EHC STRAUBING, ESV KÖNIGSBRUNN
 
@@ -108,7 +108,7 @@ spielt ohne Eingriff, abgelaufene Verträge enden wie „Abbruch“. Dazu Zufall
 | ID | Klasse | Beleg |
 |---|---|---|
 | A667 | X | dieser Bericht: Ligen Original = Nachbildung = Remake (FILE84 → FILE85, `file85_01`, `file85_16…18`) |
-| #1099 | V (Vorschlag) | Fenster „Saisonende“ mit doppeltem Platz: Liste nach Sätzen (Datei 0x56339–0x5636D, 0x4CBD5–0x4CC59); roter Test im Issue |
+| #1099 | V, umgesetzt (Fortsetzung 1) | Fenster „Saisonende“ mit doppeltem Platz: Liste nach Sätzen (Datei 0x56339–0x5636D, 0x4CBD5–0x4CC59); roter Test im Issue |
 | #1100 | P3, offen | Einzelprämie „bester Torhüter“ ES WEIßWASSER (`file85_03`) |
 
 Umsetzung des V-Vorschlags erst nach Entscheidung des Nutzers (Fortsetzung dieser Spur; Ort: `GameState.ShownRelegatedInto`

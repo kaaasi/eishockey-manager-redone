@@ -263,7 +263,7 @@ roten Winkel (VLine x = 2, HLine y = 50) und kehrt bei Klick oder Taste in den L
 - `docs/formate/spielstand-original.md` „Offene Punkte“ (Ablauf nach dem Mogelguru-Bildschirm) ist damit beantwortet – Datei
   gehört nicht zu dieser Spur; Hinweis an die Leitstelle.
 
-**Umsetzung (Spur `kaputt-anzeige`, A599 = C, Nutzer 28.11.2026):** Meldung und Bildschirm sind pixelgleich zu `kaputt_2_mogelguru_roter_rand`
+**Umsetzung (Spur `kaputt-anzeige`, A599 = C, Nutzer 28.11.2026):** Der Bildschirm ist pixelgleich zu `kaputt_2_mogelguru_roter_rand`
 und `kaputt_1_mogelguru_ohne_rand` (Template-Matching, Mauszeiger ausgenommen: 0 abweichende Pixel). Gefunden: Mitte der Zeilen
 x = 159, Überschrift y = 10 und 30 (newbold, Farbe 18), kleine Zeilen y = 86 und 96 in Palettenindex 1 (146, 178, 195; vorher Weiß), das Ö
 der zweiten Zeile ist im Original Byte 0x7C (Glyph „ö“), drei Rahmenrechtecke statt des festen Winkels, Wechsel Farbe 18 ↔ 0 alle 20 Bilder

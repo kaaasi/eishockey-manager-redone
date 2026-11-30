@@ -272,6 +272,9 @@ public static class LeagueTable
         if (game.Season > GameState.FirstSeason
             && game.History.LastOrDefault(r => r.Season == game.Season - 1) is { } previous)
             return SuccessorOrder(previous, league, order);
+        if (game.Season == GameState.FirstSeason // #1118: Grenze nur hier; WorldOnlyStartTable gilt auch für spätere Importe
+            && game.FirstSeasonPlaceList(league) is { } placeList && placeList.Count == order.Count && placeList.All(order.Contains))
+            return placeList.ToList(); // #1108: getauschter Managerverein auf dem Platz des Verdrängten (Datei 0x29CF2, Liste 0x5CCB bleibt)
         if (league == League.Bundesliga && game.Season == GameState.FirstSeason
             && order.IndexOf(0) is var a and >= 0 && order.IndexOf(2) is var b and >= 0)
             (order[a], order[b]) = (order[b], order[a]);

@@ -81,7 +81,7 @@ for (var i = 0; i < 20000 && g.Phase != SeasonPhase.SeasonOver; i++) { g.Continu
 Console.WriteLine($"HALT|{HokCompare.Halt(g)}");
 var r = g.History[^1];
 foreach (var l in all)
-    Console.WriteLine($"SHOWN|{l}|{string.Join(";", l == League.Bundesliga ? [] : GameState.ShownRelegatedInto(r, l).Select(N))}|{string.Join(";", r.PromotedInto[l].Select(N))}");
+    Console.WriteLine($"SHOWN|{l}|{string.Join(";", l == League.Bundesliga ? [] : GameState.ShownRelegatedInto(r, l).Select(N))}|{string.Join(";", GameState.ShownPromotedInto(r, l).Select(N))}");
 foreach (var m in r.Managers)
     Console.WriteLine($"EVENTS|{N(m.Club)}|{m.Rank}. Platz {m.League}|{string.Join(",", m.Events)}|{m.Premium}");
 g.StartNextSeason();

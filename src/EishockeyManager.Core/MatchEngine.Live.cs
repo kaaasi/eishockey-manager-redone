@@ -113,8 +113,8 @@ public static partial class MatchEngine
             : game.Options.CupMatchUsesMinuteLoop(competition);
         if (GameState.ManagerDayFlag)
             minuteLoop = true; // [ORIGINAL] Merker 0x36FEA: Managerverein spielt an diesem Tag → alle Paarungen Minute für Minute
-        // [APPROX] Der schnelle Pokalweg hängt wie bisher am Manager (Vereinsfeld 0x16), nicht an der Reihe: das Original
-        // entscheidet je Spieltag über den Merker 0x36FEA (siehe BeginMatch), nicht über die Reihenliste.
+        // [ORIGINAL] Der schnelle Pokalweg richtet sich nach dem Merker 0x36FEA (aus DGROUP 0xA729 + m, nur von 0x544C0 für den
+        // Managerverein gesetzt; keine Reihenliste 0x233, siehe BeginMatch). IsManaged ist gleichwertig; je Tag statt je Paarung: A1015.
         return !IsManaged(game, home) && !IsManaged(game, away) && competition is MatchCompetition.DebCup
                 or MatchCompetition.EuropeanCup or MatchCompetition.WorldCup or MatchCompetition.Playoff
                 or MatchCompetition.Relegation or MatchCompetition.Friendly
