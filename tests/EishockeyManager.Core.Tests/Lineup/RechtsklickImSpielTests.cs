@@ -87,6 +87,50 @@ public class RechtsklickImSpielTests
         Assert.False(club.Lineup.Contains(defender));
     }
 
+    /// <summary>
+    /// #1111 P3-1: Tor leer, der sechste Platz ist schon belegt (erster Verteidiger per Rechtsklick, Reihe 1 voll): ein zweiter
+    /// Verteidiger bekommt „Kein / Platz mehr !“ und überschreibt den sechsten Feldspieler nicht ([APPROX] A1038).
+    /// </summary>
+    [Fact]
+    public void Verteidiger_InsTor_SechsterPlatzBelegt_KeinPlatz()
+    {
+        var club = NewClub(withGoalie: false);
+        var first = Free(club, PlayerRole.Defender);
+        int? line = Lineup.GoalkeeperLine;
+        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(first, ref line, right: true));
+        Assert.Same(first, club.Lineup.GoalieStandIn);
+        var second = Free(club, PlayerRole.Defender);
+        line = Lineup.GoalkeeperLine;
+
+        Assert.Equal(LineupResult.NoRoom, club.ClickPlayerInMatch(second, ref line, right: true));
+
+        Assert.Same(first, club.Lineup.GoalieStandIn);
+        Assert.False(club.Lineup.Contains(second));
+    }
+
+    /// <summary>
+    /// #1111 P3-2: Reihe 1 mit Lücke, der Verteidiger steht per Rechtsklick in der Torzelle des Gitters; ein Linksklick in Reihe 1
+    /// öffnet Zelle 5 nicht (Datei 0x413C9–0x414B4: nur bei leerer Torzelle) – „Kein / Platz mehr !“.
+    /// </summary>
+    [Fact]
+    public void Zelle5_TorzelleBelegt_OeffnetNicht()
+    {
+        var club = NewClub(withGoalie: false);
+        club.ClearLineupSlotInMatch(LineupSlot.Defender(0, 1));
+        var grid = LineupGrid.Build(club.Lineup);
+        var defender = Free(club, PlayerRole.Defender);
+        int? line = Lineup.GoalkeeperLine;
+        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(defender, ref line, right: true, grid));
+        Assert.True(grid.ShowsInGoal(club.Lineup, out _));
+        var forward = Free(club, PlayerRole.Forward);
+        line = 0;
+
+        Assert.Equal(LineupResult.NoRoom, club.ClickPlayerInMatch(forward, ref line, right: false, grid));
+
+        Assert.Null(club.Lineup.SixthSkater);
+        Assert.False(grid.SixthOpen);
+    }
+
     /// <summary>[ORIGINAL] „im Spiel rechts Stürmer Tor leer: nichts (kein Platz, keine Meldung)“ (Datei 0x412B6–0x412C2).</summary>
     [Fact]
     public void Stuermer_InsTor_StillNichts()
@@ -228,6 +272,7 @@ public class RechtsklickImSpielTests
         int? line = Lineup.GoalkeeperLine;
 
         Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(defender, ref line, right: true));
+        Assert.Equal(cupBefore + 1, defender.CupGames); // #1111 P3-3: sofort nach dem Klick (Datei 0x415B7), nicht erst durch Apply
         LiveLineup.Apply(team, club);
 
         Assert.Equal(cupBefore + 1, defender.CupGames);

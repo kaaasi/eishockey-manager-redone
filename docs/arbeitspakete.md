@@ -49,7 +49,7 @@ Prüfteile durch ChatGPT. Befunde der Abschlussprüfung werden in Runde 29 behob
 | `weltkugel-satz0` | 1 | #1085 A411, #1084 A408, A671 (FILE92A–FILE93, Konto 119.200 DM) | Opus 5.5 | Tageslauf, Pool, Konto im Modus 1 |
 | `abgleich-a667` | 1 | Auswertung FILE84A–FILE85 (A667) | Opus 5.5 | Saisonwechsel, Spielstandvergleich |
 | `live-rechtsklick` | 1 | #1086 A678: Nachbildung Spielrechnung, dann Umbau | Opus 5.5 | Disassembly, Spielkern |
-| `kaputt-anzeige` | 1 | #1088 A599 = C: Meldung und Bildschirm wie Original | Sonnet 5.5 | ein Bildschirm, Bildvergleich trägt den Nachweis |
+| `kaputt-anzeige` | 1 | #1088 A599 = C: Bildschirm wie Original | Sonnet 5.5 | ein Bildschirm, Bildvergleich trägt den Nachweis |
 | `re-d-reste` | 1 | R28-D3 = D: A713, A949, A945, A896, A912 aus em.exe klären | Opus 5.5 | Disassembly (Modellwahl §5) |
 | `pruefung-karte` | 2 | Generatorlauf, #1075, #1081, Abweichungsliste | Sonnet 5.5 | mechanisch |
 | `abschluss-checkliste` | 3 | Kriterien der Restliste, Prüfläufe, Stichproben | Sonnet 5.5 | Checkliste mit festen Proben |

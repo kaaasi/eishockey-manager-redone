@@ -1267,4 +1267,4 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
 - Kauf: Annahmeregel für Gebote unter/über Listenpreis (em.exe); wo der Sponsorzuschuss steht.
 - `0xCC73`, `0x375`, Vereinsfeld `+0x26` (ändern sich mit der Aufstellung, FILE06).
 - Saisonwechsel, DEB-Pokal, Bundestrainer mit Vereinsmanagern.
-- Ablauf nach dem Mogelguru-Bildschirm (Rückkehr, geladener Stand behalten?).
+- ~~Ablauf nach dem Mogelguru-Bildschirm~~ beantwortet (A599, DOSBox-Bilder kaputt_1/kaputt_2, Datei 0x5CFFE–0x5D03A): Das Original hängt danach endlos ohne Eingabe; das Remake kehrt zum Laden-Dialog zurück und behält den Stand (Klasse E, N2 = B).

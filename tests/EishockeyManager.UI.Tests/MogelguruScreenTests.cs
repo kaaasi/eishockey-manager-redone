@@ -59,11 +59,21 @@ public sealed class MogelguruScreenTests
     }
 
     [GameDataFact]
-    public void KeyOrClick_ReturnsToBackScreen()
+    public void Click_ReturnsToBackScreen()
     {
         var (d, back) = Open();
         d.Frames(5);
         d.Click(160, 120);
+        Assert.Same(back, d.Host.Current);
+    }
+
+    /// <summary>#1111: der Tastenfall der Rückkehr ([APPROX] A1044, das Original hängt).</summary>
+    [GameDataFact]
+    public void Key_ReturnsToBackScreen()
+    {
+        var (d, back) = Open();
+        d.Frames(5);
+        d.Press(Key.Enter);
         Assert.Same(back, d.Host.Current);
     }
 }

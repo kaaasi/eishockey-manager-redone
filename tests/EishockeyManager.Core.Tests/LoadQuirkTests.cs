@@ -17,10 +17,10 @@ public class LoadQuirkTests
         GameState.ImportOriginal(Save(file), ClubDatabase.Load(TestGameData.Load()), 4711);
 
     /// <summary>
-    /// [ORIGINAL] Nur FILE22 und FILE44 (Zähler 217, Tagesindex 0xA969 = 216) sind im Menü des Markierungstags gesichert; alle übrigen
+    /// [ORIGINAL] Nur FILE22, FILE44 und FILE84A (Zähler 217, Tagesindex 0xA969 = 216) sind im Menü des Markierungstags gesichert; alle übrigen
     /// Stände haben Zähler = Index (auch FILE18/FILE19/FILE21/FILE47/FILE49 am 14. April mit 217/217) und keinen Versatz.
-    /// FILE84A ist FILE44 mit <c>emtool hok patch</c> (Konto, Tausch, Start-Liga; Zähler und Tagesindex unverändert, Referenz-PR #44)
-    /// und zählt deshalb mit (#1105).
+    /// FILE84A ist FILE44 mit <c>emtool hok patch</c> (Konto, Tausch, Start-Liga; Zähler und Tagesindex unverändert, Referenz-PR #44),
+    /// kein eigener Originalstand (#1105).
     /// </summary>
     [GameDataFact]
     public void OnlyMarkerDaySaves_GetTheOffset()
