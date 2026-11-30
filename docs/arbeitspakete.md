@@ -142,7 +142,10 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   Abschlussprüfung“ die nach R28-D3 = B offenen D (Liste) als „offen nach v1.0“ nachziehen.
 - **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `docs/wettbewerbe.md`, `tests/EishockeyManager.UI.Tests/`
   (Rauchtest), neue Analysedatei.
-- **Status:** wartet auf Welle 1.
+- **Status:** fertig, Review offen (PR #1116, Draft bis Prüfung grün). Teil 1: Generatorlauf (V 0, D 8, E 275, K 199, X 4; A1036–A1043),
+  Funktionskarte neu; Teil 2: #1075, #1081 (Bildzahl je Ablauf, Rückschaltprobe rot); Teil 3: `docs/analyse/abweichungen-v1-stand-r28.md`,
+  D „offen nach v1.0“ in `restliste-v1.md`. P3 erledigt: #1106, #1108, Sammel-P3 #1111 (alle vier Kommentare). **#1100 bleibt offen**
+  (Torhüterschlüssel des Originals nicht geklärt, Runde 29; Vermerk in `restliste-v1.md`).
 
 ### Abschlussprüfung (Welle 3, R28-D2 = C)
 
