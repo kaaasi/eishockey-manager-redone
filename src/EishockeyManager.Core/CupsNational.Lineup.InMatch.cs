@@ -11,7 +11,8 @@ namespace EishockeyManager.Core;
 ///   0x2D6–0x2DB = 05 05 05 05 05 05, Datei 0x170A6; Schreiber nur Datei 0x54821, ebenfalls 5), also „im Spiel“.</item>
 /// <item>[ORIGINAL] Der Aufstellungsbildschirm ist derselbe wie beim Verein (Datei 0x40364), nur auf den Kaderplätzen des
 ///   Satzes 5: es gelten die Regeln „im Spiel“ von <see cref="Club.ClickPlayerInMatch"/> (Datei 0x40E2A keine Grenze 22,
-///   0x4115F/0x40CFD herausgenommen bleibt eingesetzt, 0x40F35/0x41287 Rechtsklick auf einen Aufgestellten ändert nichts), auch der
+///   0x4115F/0x40CFD herausgenommen bleibt eingesetzt, 0x40F35/0x41287 Rechtsklick auf einen Aufgestellten ändert nichts, A678
+///   Rechtsklick ohne Art-Prüfung in den Aufstellweg 0x41273 – <c>Lineup.PlaceInMatchRight</c>), auch der
 ///   sechste Feldspielerplatz (#939, A875: Datei 0x40EC4–0x40EFF und 0x413C9–0x414B4 ohne Blick auf den Kennwert).</item>
 /// <item>[ORIGINAL] S07 (A874): Wie beim Verein zählen die Länderspiele beim Spielbeginn (Abrechnung 0x544C0 vor den Minuten, Datei
 ///   0x54910–0x5499E) und ein im Spiel neu Aufgestellter sofort (Datei 0x415B7–0x41622, <c>MatchEngine.CountPlacedInMatch</c> über
@@ -54,7 +55,21 @@ public sealed partial class NationalCoach
         if (line is not { } l)
             return right ? LineupResult.Unchanged : LineupResult.NoLineSelected;
         if ((player.Role == PlayerRole.Goalkeeper) != (l == GoalkeeperLine))
-            return LineupResult.WrongRole;
+        {
+            if (!right)
+                return LineupResult.WrongRole;
+            // A678: [ORIGINAL] dieselbe Aufstellung 0x40364 – rechts im Spiel ohne Art-Prüfung (Lineup.PlaceInMatchRight).
+            switch (Formation.PlaceInMatchRight(l, player, grid: null))
+            {
+                case RightClickPlacement.Ignored:
+                    return LineupResult.Unchanged;
+                case RightClickPlacement.NoRoom:
+                    return LineupResult.NoRoom;
+            }
+            _dressed.Add(player);
+            CountPlaced(nationClub, player); // S07 A874
+            return LineupResult.Assigned;
+        }
         foreach (var slot in Core.Lineup.SearchSlots(l, player.Role))
         {
             if (Formation[slot] is not null)
