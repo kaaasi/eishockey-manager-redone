@@ -87,7 +87,7 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   `tests/EishockeyManager.Core.Tests/` (eine neue Datei, nur bei Abweichung roter Test); `docs/analyse/restliste-v1-klassen.csv`
   nur Zeile A667. Kein Produktcode in Teil 1/2.
 - **Abnahme:** Skript mit Ausgabe (Ligen der neuen Saison Original/Nachbildung/Remake), Bildbelege aus Referenz-PR #44.
-- **Status:** wartet auf Merge des Plans.
+- **Status:** Teil 1 in Arbeit (Claude Code, geplanter Lauf 30.11.2026, PR folgt).
 
 ### Spur `live-rechtsklick` – Rechtsklick im Live-Spiel (Welle 1)
 
