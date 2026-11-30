@@ -108,8 +108,9 @@ public static class NewGame
                     Club.SwapStartSlot(clubs[managers[i].ClubIndex], clubs[partner]);
                 }
             }
-            if (!game.WorldOnly)
-                game.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
+            // [ORIGINAL] Die Managerschleife fragt den Modus nicht ab (Datei 0x29B57–0x2A0A3, kein Zugriff auf DGROUP 0xD0B9):
+            // auch „nur Weltkugel“ zieht die Startwerte aus dem gemeinsamen Strom (#1106).
+            game.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
             // Teil 4 (A464 Rest): [ORIGINAL] Werbebewertung 0x3F833 (Datei 0x2A03B) und Werbeangebote 0x3FB47 (Datei 0x2A061) je
             // Manager nach Preis und Gehalt, vor den Teamwerten (Datei 0x2A073).
             observer?.Invoke(StartStep.Offers, game);
