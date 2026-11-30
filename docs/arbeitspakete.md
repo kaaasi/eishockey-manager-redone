@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 28 – Planung offen (neue Leitstellen-Sitzung, `docs/vorlagen/leitstelle-start.md`)
+## Aktuelle Runde: Runde 28 – letzte V und Abschlussprüfung vor v1.0 (Plan 30.11.2026, Entscheidungen offen)
 
 Runde 27 abgeschlossen am 30.11.2026: [archiv/runde-27.md](archiv/runde-27.md). Stand: Aufräumen #936 umgesetzt, Spielstände nur
 Schema 65; Restliste [analyse/restliste-v1.md](analyse/restliste-v1.md) **V 3** (#1084 A408, #1085 A411, #1086 A678), D 15.
@@ -17,6 +17,122 @@ Schema 65; Restliste [analyse/restliste-v1.md](analyse/restliste-v1.md) **V 3** 
 Referenz-PR #43; Konto nach einem Jahr 119.200 DM nachrechnen, zusammen mit A408). **Modellwahl (Nutzer 17.11.2026):** je Lauf
 möglichst wenig Tokens für ein brauchbares Ergebnis – Haiku, Sonnet, Opus; Fable nur in Ausnahmefällen. **Läufe melden ihr Ende**
 per Push-Benachrichtigung (Nutzer 22.11.2026, `prozess/anhang.md` F).
+
+**Entscheidungen Nutzer:** offen (R28-D1 bis R28-D4 im Plan-PR). Der Plan unten folgt den Empfehlungen der Leitstelle
+(R28-D1 = B, R28-D2 = C, R28-D3 = B, R28-D4 = A) und wird nach der Entscheidung nachgezogen. **Base:** `main` `b2705c5`.
+
+**Regeln der Runde:**
+
+- Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits, höchstens drei Fortsetzungen; keine
+  geplanten Aufgaben aus Läufen (R15-E4); fremde Tests nach R15-E2 = C; erwartete Werte fremder Tests je Testdatei begründen
+  (R21-D2 = A).
+- Jede V-Spur: roter Regressionstest aus dem Issue zuerst, Marker auf `[ORIGINAL]` mit Fundstelle, `Fixes #<nr>`; Code-Spuren
+  `tools/pruefen.sh` alle drei Läufe im Erstreview, sonst `--schnell`. Wer Saisonwechsel, Kader oder Geld berührt: Mehrsaisonprobe
+  über 4 Saisonwechsel (passiv/aktiv), im Modus „nur Weltkugel“ zusätzlich mit Modus 1.
+- Belege nach `zusammenarbeit.md` §5 Punkt 7 (Nachbildung über die Bytes von em.exe bzw. Spielstandvergleich mit Ausgabe).
+- Neue Befunde ohne V-Rang als P3-Issue an `pruefung-karte`; ein neuer V aus einer Auswertung wird dem Nutzer vorgelegt, bevor
+  er umgesetzt wird (Ausnahme: A671 in `weltkugel-satz0`, siehe dort).
+- Kein `markerliste.py --write` außer in `pruefung-karte` (ein Generatorlauf).
+- **Leitstelle vor dem Start:** erledigte P3 prüfen und schließen (#978 → #1069, #980 → #1064/#1076, #1019 → #1067, #1024 →
+  #1076, #1063 → #1064, #1066 → #1067); offen bleiben #1075, #1081 (an `pruefung-karte`).
+
+**Folge (R28-D1 = B):** Welle 1 `weltkugel-satz0`, `abgleich-a667`, `live-rechtsklick`, `kaputt-anzeige` parallel (Dateien
+disjunkt, siehe Spuren); Welle 2 `pruefung-karte` nach Merge aller Welle-1-Spuren (Generatorlauf, V = 0, Abweichungsliste neu
+erzeugt); Welle 3 Abschlussprüfung (R28-D2 = C) auf dem Stand nach Welle 2: `abschluss-checkliste` (Claude), danach die
+Prüfteile durch ChatGPT. Befunde der Abschlussprüfung werden in Runde 29 behoben; danach v1.0.
+
+| Spur | Welle | Inhalt | Modell (R28-D4 = A) | Grund |
+|---|---|---|---|---|
+| `weltkugel-satz0` | 1 | #1085 A411, #1084 A408, A671 (FILE92A–FILE93, Konto 119.200 DM) | Opus 5.5 | Tageslauf, Pool, Konto im Modus 1 |
+| `abgleich-a667` | 1 | Auswertung FILE84A–FILE85 (A667) | Opus 5.5 | Saisonwechsel, Spielstandvergleich |
+| `live-rechtsklick` | 1 | #1086 A678: Nachbildung Spielrechnung, dann Umbau | Opus 5.5 | Disassembly, Spielkern |
+| `kaputt-anzeige` | 1 | #1088 A599 = C: Meldung und Bildschirm wie Original | Sonnet 5.5 | ein Bildschirm, Bildvergleich trägt den Nachweis |
+| `pruefung-karte` | 2 | Generatorlauf, #1075, #1081, Abweichungsliste | Sonnet 5.5 | mechanisch |
+| `abschluss-checkliste` | 3 | Kriterien der Restliste, Prüfläufe, Stichproben | Sonnet 5.5 | Checkliste mit festen Proben |
+
+Erstreviews: Opus 5.5 für `weltkugel-satz0`, `abgleich-a667`, `live-rechtsklick`; Sonnet 5.5 für `kaputt-anzeige`,
+`pruefung-karte`, `abschluss-checkliste`. Fixläufe im Modell der Spur. Plan-Review Sonnet 5.5. Prüfteile der Abschlussprüfung
+ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
+
+### Spur `weltkugel-satz0` – Kader und Konto von Satz 0 im Modus „nur Weltkugel“ (Welle 1)
+
+- **Befunde:** #1085 (A411, Aufwand S), #1084 (A408, Aufwand M), A671 (D; Aufnahme FILE92A, FILE92, FILE93, Referenz-PR #43).
+- **Teile:** 1. A411: Startkader von Satz 0 im Modus 1 in den Pool (Plätze 2–3, 22–31, 98–110, Besitzer 0), Export ohne
+  `AddUnseatedSquadPlayers` (A848 entfällt), Test #780 bleibt grün. 2. A408: Schritt (c) der WM-Schleife im Modus 1 wie sonst
+  (Verträge, Heilung, Training, Aufstellung; Bedingung 0xA70E nach A498 unverändert); Trainingskosten und Vertragsmeldungen des
+  Satzes 0 gegen das Original (FILE18 → FILE48, FILE19 → FILE20). 3. A671 auswerten: FILE92 → FILE93 (Konto 400.000 DM, beide
+  Pfeile; offen laut `analyse/hok-tabellen.md` „Vorlage A671“ nur die Pfeile, weil die Saisonereignisse bei `WorldOnly` nicht
+  laufen) und Konto nach einem Jahr (119.200 DM) aus den Buchungen nachrechnen. Bestätigt die Aufnahme eine Abweichung im selben
+  Ablauf, setzt die Spur sie hier um (Klasse V, gleicher Bereich); sonst A671 auf X/K mit Beleg.
+- **Dateien:** `src/EishockeyManager.Core/` `CupsNational.WorldCupLoop.cs`, `Squad.Setup.cs`, `Transfer.cs`, `Transfer.Pool.cs`,
+  `OriginalExport.Squads.cs`, `SeasonFlow.Oberliga.cs`, `SeasonFlow.cs` (minimal, nur A671); `GameState.DailyRun.cs` minimal;
+  Tests dazu; Skripte unter `tools/reverse-engineering/abgleich/`; Bericht `docs/analyse/weltkugel-satz0.md`.
+- **Abnahme:** rote Tests aus #1084, #1085; Mehrsaisonprobe Modus 1 (4 Saisonwechsel); Import FILE18/FILE19 mit Tageslauf;
+  Rechnung 119.200 DM als Skript mit Ausgabe; Marker A408, A411, A671 auf `[ORIGINAL]` bzw. Klasse mit Beleg.
+- **Status:** wartet auf Go.
+
+### Spur `abgleich-a667` – Auswertung doppelter Zwangsabstieg (Welle 1)
+
+- **Befund:** A667 (D), Aufnahme `runde-22` Sitzung 5: FILE84A, FILE84B, FILE84, FILE85, Bilder (Referenz-PR #44).
+- **Teile:** 1. FILE84 → FILE85 gegen die Nachbildung (`analyse/hok-tabellen.md` Fall 3, `zwangsabstieg.py`) und gegen das Remake
+  (Import FILE84, Saisonwechsel, Ligen aller drei Klassen und Meldungen vergleichen); Bericht `docs/analyse/abgleich-a667.md`.
+  2. Klasse für A667 mit Beleg (X bzw. K/E); weicht das Remake ab: Issue „V (Vorschlag)“ mit rotem Test, Umsetzung erst nach
+  Entscheidung des Nutzers (Fortsetzung dieser Spur).
+- **Dateien:** `docs/analyse/abgleich-a667.md`, `tools/reverse-engineering/hok/` und `…/abgleich/` (neue Skripte), Test
+  `tests/EishockeyManager.Core.Tests/` (eine neue Datei, nur bei Abweichung roter Test). Kein Produktcode in Teil 1/2.
+- **Abnahme:** Skript mit Ausgabe (Ligen der neuen Saison Original/Nachbildung/Remake), Bildbelege aus Referenz-PR #44.
+- **Status:** wartet auf Go.
+
+### Spur `live-rechtsklick` – Rechtsklick im Live-Spiel (Welle 1)
+
+- **Befund:** #1086 (A678/A899).
+- **Teile:** 1. Nachbildung vor dem Umbau (Skript über em.exe): Spielrechnung mit Feldspieler in der Torzelle (Neuzählung
+  0x38A36, +0x15 = 1 als Verteidiger der Reihe 1; welche Torhüterwerte gelten) und Torhüter in der Abwehr; Anzeige „TW n“ im
+  Gitter. 2. Umbau: rechte Taste im Spiel ohne Art-Prüfung in den Aufstellweg (Verteidiger → Torzelle, falls frei, sonst „Kein
+  Platz mehr !“; Torhüter → Abwehr Reihe 1; Stürmer → `Unchanged` ohne Meldung), Kennwert +0x15 = 1, „hat gespielt“ und ein Spiel
+  im laufenden Wettbewerb; Verein und Nationalteam. 3. Anzeige im Live-Gitter, Bildschirmfoto gegen `file90_3`.
+- **Dateien:** `src/EishockeyManager.Core/` `Squad.Lineup.InMatch.cs`, `CupsNational.Lineup.InMatch.cs`,
+  `MatchEngine.LiveLineup.cs`, `MatchEngine.LiveCredit.cs` und die Datei der Neuzählung (Teil 1 nennt sie); `src/EishockeyManager.UI/
+  Screens/Live/LiveIntervention.cs`; Tests; `tools/reverse-engineering/abgleich/a899_*.py`.
+- **Abnahme:** rote Tests aus #1086; Nachbildung mit Ausgabe; DOSBox-Beleg FILE89 → FILE90 (MAYR Pokal 0 → 1, +0x15 0 → 1) als Test
+  mit Originaldaten; Marker A678 `[ORIGINAL]`.
+- **Status:** wartet auf Go.
+
+### Spur `kaputt-anzeige` – KAPUTT.HOK wie im Original anzeigen (Welle 1)
+
+- **Befund:** #1088 (A599 = C, Nutzer 28.11.2026).
+- **Teile:** 1. Meldung und Bildschirm „Der kleine Mogelguru“ pixelgleich zu den Bildern `kaputt_*` (Referenz-Repo), Rückkehr zum
+  Laden-Dialog bleibt (Klasse E, N2 = B). 2. Klassentext A599 in `analyse/restliste-v1-klassen.csv` auf „E, Anzeige wie Original“.
+- **Dateien:** `src/EishockeyManager.UI/Screens/SaveLoad/MogelguruScreen.cs`, `SaveLoadScreen.cs` (minimal), Bildschirmfoto-Ablauf
+  in `src/EishockeyManager.Tools/Scenarios/` (eigene Datei), UI-Test, `docs/analyse/restliste-v1-klassen.csv` (nur Zeile A599).
+- **Abnahme:** Bildvergleich (Template-Matching) mit Ausgabe im PR; Test Laden von `KAPUTT.HOK` → Meldung, Bildschirm, Dialog.
+- **Status:** wartet auf Go.
+
+### Spur `pruefung-karte` – Generatorlauf und P3 (Welle 2, nach Merge aller Welle-1-Spuren)
+
+- **Teile:** 1. `markerliste.py --write` (einziger Lauf), neue IDs einordnen, Ziel V = 0; Funktionskarte neu
+  (`funktionskarte.py`). 2. #1075 (`wettbewerbe.md` Zeile 234 an den Code), #1081 (Rauchtest prüft Pflichtnamen bzw. Bildzahl je
+  Ablauf; Rückschaltprobe ohne `d.Save("02_saisonende_karriere_03555")` → rot). 3. `markerliste.py --abweichungen` neu erzeugen
+  (Datei für den Nutzer: `docs/analyse/abweichungen-v1-stand-r28.md`).
+- **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `docs/wettbewerbe.md`, `tests/EishockeyManager.UI.Tests/`
+  (Rauchtest), neue Analysedatei.
+- **Status:** wartet auf Welle 1.
+
+### Abschlussprüfung (Welle 3, R28-D2 = C)
+
+- **`abschluss-checkliste` (Claude, Sonnet 5.5):** Kriterien aus `analyse/restliste-v1.md` „Vorschlag Umfang der
+  Abschlussprüfung“: V = 0; D je ID entschieden bzw. nach R28-D3 als offen geführt; X auf `[ORIGINAL]` (A613, A707); die 24
+  ausgeblendeten X-Funktionszeilen (#976) bestätigen; Funktionskarte ohne „dokumentiert“ im Spielcode außer „nicht nötig“; je
+  fünf K (Pixel gegen Videobild) und fünf E (Kennung bzw. Quelle der Entscheidung) als Stichprobe; Mehrsaisonprobe über
+  4 Saisonwechsel mit Originaldaten (aktiv/passiv, Modus 1); alle drei Läufe `tools/pruefen.sh`; alle Bildschirmfoto-Abläufe;
+  Linkprüfung `docs/**`. Bericht `docs/analyse/abschluss-checkliste.md` mit Tabelle je Kriterium (erfüllt/nicht, Beleg). Kein
+  Produktcode; Abweichungen als Issues.
+- **Prüfteile ChatGPT (GPT-6.2 Astra):** auf demselben Head, je Teil eine Datei `docs/reviews/<datum>-abschluss-<teil>.md`
+  (höchstens 120 Zeilen): 1. Laden/Speichern und HOK-Import/Export, 2. Tages- und Saisonwechsel, 3. Finanzen, 4. Wettbewerbe,
+  5. Kader/Transfer, 6. Live-Spiel, 7. Bedienung und Entscheidungen (Abweichungsliste gegen Entscheidungen der Runden 20–28).
+  Grundlage ist der Checklistenbericht; Gegenstand sind Originaltreue und konkrete Fehler, Testlücken getrennt. Die Leitstelle
+  gibt die Kurzaufrufe aus `review-anfrage.md` (Gesamtreview, `anhang.md` C) und wertet aus.
+- **Status:** wartet auf Welle 2.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
