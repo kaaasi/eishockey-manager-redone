@@ -19,7 +19,7 @@ namespace EishockeyManager.Core;
 /// Das Remake hält diesen Zustand im Bildschirm (AGENTS.md §4: Öffnen ändert nichts) und reicht ihn den Regeln von
 /// <see cref="Club.ClickPlayer"/> und <see cref="Club.ClearLineupSlot"/> mit.
 /// </summary>
-public sealed class LineupGrid
+public sealed partial class LineupGrid
 {
     /// <summary>Kennzeichen „sechster Platz offen“ (<c>[bp−0x0E]</c>).</summary>
     public bool SixthOpen { get; internal set; }
@@ -60,12 +60,19 @@ public sealed class LineupGrid
     }
 
     /// <summary>Platz der Aufstellung hinter einer Zelle des Gitters (die Sturmzelle von <see cref="SixthShownAt"/> zeigt den sechsten).</summary>
-    public LineupSlot SlotBehind(Lineup lineup, LineupSlot cell) => ShowsSixthAt(lineup, cell) ? LineupSlot.SixthSkater : cell;
+    public LineupSlot SlotBehind(Lineup lineup, LineupSlot cell)
+    {
+        if (cell == LineupSlot.Goalkeeper && ShowsInGoal(lineup, out var standIn))
+            return standIn; // A678: der Feldspieler in der Torzelle
+        return ShowsSixthAt(lineup, cell) ? LineupSlot.SixthSkater : cell;
+    }
 
     /// <summary>Spieler, den das Gitter in der Zelle zeigt.</summary>
     public Player? PlayerAt(Lineup lineup, LineupSlot cell)
     {
         ArgumentNullException.ThrowIfNull(lineup);
+        if (cell != LineupSlot.Goalkeeper && ShowsInGoal(lineup, out var standIn) && standIn == cell)
+            return null; // A678: er steht im Gitter in der Torzelle
         return lineup[SlotBehind(lineup, cell)];
     }
 
@@ -90,8 +97,11 @@ public sealed partial class Lineup
         var slot = grid.SlotBehind(this, cell);
         if (slot != cell)
         {
-            // Die Sturmzelle zeigt den sechsten (A972): sie leeren heißt ihn herausnehmen.
-            grid.ForgetShown();
+            // Die Sturmzelle zeigt den sechsten (A972), die Torzelle einen Feldspieler (A678): sie leeren heißt ihn herausnehmen.
+            if (cell == LineupSlot.Goalkeeper)
+                grid.ForgetInGoal();
+            else
+                grid.ForgetShown();
             Clear(slot);
             return;
         }
@@ -119,9 +129,15 @@ public sealed partial class Lineup
     /// </summary>
     internal void Remove(LineupSlot from, LineupGrid? grid)
     {
+        var inGoal = grid?.ShowsInGoal(this, out var standIn) == true && standIn == from;
         Clear(from);
         if (grid is null)
             return;
+        if (inGoal)
+        {
+            grid.ForgetInGoal(); // A678: seine Zelle ist die Torzelle, keine Abwehrzelle der Reihe 1
+            return;
+        }
         if (from.Role == PlayerRole.Defender && from.Block == 0)
             grid.SixthOpen = false;
         if (_sixthSkater is null)
@@ -132,7 +148,9 @@ public sealed partial class Lineup
     /// Ist der Platz für die Suche frei? Die Sturmzelle von <see cref="LineupGrid.SixthShownAt"/> ist im Original belegt (Zelle 5
     /// steht dort, Datei 0x412A1–0x41381).
     /// </summary>
-    internal bool IsFreeCell(LineupSlot slot, LineupGrid? grid) => this[slot] is null && grid?.ShowsSixthAt(this, slot) != true;
+    internal bool IsFreeCell(LineupSlot slot, LineupGrid? grid) =>
+        this[slot] is null && grid?.ShowsSixthAt(this, slot) != true
+        && !(slot == LineupSlot.Goalkeeper && grid?.ShowsInGoal(this, out _) == true); // A678: Torzelle belegt
 
     /// <summary>
     /// Kennzeichen für die Abweisung „Schon 6 Feldspieler / auf dem Eis !“ (Datei 0x40EC4–0x40EFF): das des Gitters, ohne Gitter
@@ -151,6 +169,8 @@ public sealed partial class Lineup
     {
         if (grid?.SixthShownAt is not null && grid.ShowsSixthAt(this, grid.SixthShownAt.Value))
             return false;
+        if (grid?.ShowsInGoal(this, out _) == true)
+            return false; // A678: [ORIGINAL] Zelle 5 nur bei leerer Torzelle (Datei 0x413C9–0x414B4)
         if (!TryOpenSixthSkater(line, player))
             return false;
         if (grid is not null)

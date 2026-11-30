@@ -105,7 +105,8 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   mit Originaldaten; Marker A678 `[ORIGINAL]`.
 - **Status:** PR #1097 (Draft). Teil 1 fertig (Nachbildung `abgleich/a899_spiel.py`, Vergleichstest
   `RechtsklickSpielrechnungTests`, Sonderfall vier Verteidiger 0x9B42 nachgezogen); Teil 2 fertig (`Lineup.PlaceInMatchRight`,
-  Verein und Nationalteam, `RechtsklickImSpielTests` mit FILE89 und Mehrsaisonprobe); Teil 3 (Anzeige „TW n“) offen.
+  Verein und Nationalteam, `RechtsklickImSpielTests` mit FILE89 und Mehrsaisonprobe); Teil 3 fertig (Torzelle im Gitter,
+  `RechtsklickImSpielGitterTests`, Ablauf `live-rechtsklick` gegen `file90_1`/`file90_3`). Spur fertig – Review.
 
 ### Spur `kaputt-anzeige` – KAPUTT.HOK wie im Original anzeigen (Welle 1)
 

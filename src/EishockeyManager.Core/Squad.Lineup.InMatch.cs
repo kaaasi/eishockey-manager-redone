@@ -170,12 +170,14 @@ public sealed partial class Lineup
                 if (IsFreeCell(slot, grid))
                 {
                     this[slot] = player;
+                    grid?.ShowInGoal(slot, player);
                     return RightClickPlacement.Placed;
                 }
             }
             if (_sixthSkater is not null)
                 return RightClickPlacement.NoRoom; // [APPROX] siehe Klasse
             _sixthSkater = player;
+            grid?.ShowInGoal(LineupSlot.SixthSkater, player);
             return RightClickPlacement.Placed;
         }
         foreach (var slot in SlotsOfLine(line, PlayerRole.Defender).Concat(SlotsOfLine(line, PlayerRole.Forward)))
@@ -188,11 +190,49 @@ public sealed partial class Lineup
         }
         // [ORIGINAL] Datei 0x413C9–0x414B4: Zelle 5 nur in Reihe 1, Kennzeichen [bp−0xE] = 0, Torzelle leer – ohne Blick auf die Art.
         if (line != 0 || _goalkeeper is not null || _sixthSkater is not null || SixthOpen(grid)
+            || grid?.ShowsInGoal(this, out _) == true
             || grid?.SixthShownAt is { } shown && grid.ShowsSixthAt(this, shown))
             return RightClickPlacement.NoRoom;
         _sixthSkater = player;
         if (grid is not null)
             grid.SixthOpen = true;
         return RightClickPlacement.Placed;
+    }
+}
+
+/// <summary>
+/// A678 (#1086), Teil 3: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt den Verteidiger, den die rechte Taste in die
+/// Torhüterreihe stellt, in die Torzelle <c>[bp−0x2A]</c> des Gitters (Datei 0x41569–0x415AB; DOSBox Runde 22 S7 Nr. 4, Bild
+/// <c>file90_3</c>: „TW 4“). Die Zelle ist damit belegt – ein Torhüter danach (linke Taste) bekommt „Kein / Platz mehr !“, Zelle 5
+/// öffnet nicht (Datei 0x413C9–0x414B4: Torzelle leer) –, bis der nächste Aufbau (Datei 0x40478) Feldspieler nach +0x15 in die
+/// Abwehrhälfte der Reihe 1 ordnet (Bild <c>file90_4</c>: Torplatz leer). Das Remake führt ihn auf dem Abwehrplatz bzw. sechsten Platz
+/// (<see cref="Lineup.PlaceInMatchRight"/>) und hält nur die Anzeige im Gitter, wie <see cref="SixthShownAt"/>.
+/// [APPROX] Steht er im Remake auf einem Abwehrplatz der Reihe 1, zeigt das Gitter diese Zelle leer, sie bleibt aber belegt (im
+/// Original ist sie frei; ein weiterer Verteidiger dort hätte nach dem Aufbau drei mit +0x15 = 1 in Reihe 1).
+/// </summary>
+public sealed partial class LineupGrid
+{
+    private (LineupSlot Slot, Player Player)? _inGoal;
+
+    /// <summary>Platz der Aufstellung, dessen Feldspieler das Gitter in der Torzelle zeigt (A678), sonst null.</summary>
+    public LineupSlot? ShownInGoalFrom => _inGoal?.Slot;
+
+    internal void ShowInGoal(LineupSlot slot, Player player) => _inGoal = (slot, player);
+
+    internal void ForgetInGoal() => _inGoal = null;
+
+    /// <summary>Gilt die Anzeige in der Torzelle noch (er steht weiter auf seinem Platz, kein Torhüter)?</summary>
+    internal bool ShowsInGoal(Lineup lineup, out LineupSlot slot)
+    {
+        slot = default;
+        if (_inGoal is not { } shown)
+            return false;
+        if (lineup.Goalkeeper is not null || !ReferenceEquals(lineup[shown.Slot], shown.Player))
+        {
+            _inGoal = null;
+            return false;
+        }
+        slot = shown.Slot;
+        return true;
     }
 }
