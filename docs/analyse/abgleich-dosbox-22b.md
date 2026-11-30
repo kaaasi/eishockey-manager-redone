@@ -280,7 +280,7 @@ beim Gebot auf einen **eigenen Markt-Platz** (Satz 4, DGROUP 0x7623 + 0x34 · Pl
 - Angebots-Zweig (0x46D8F–0x46FCF): gleiches Bild ohne Prüfung des Bieters. 0x058DC kommt nur bei Verein < 0x40
   (Datei 0x46F89); danach Pool +0x1A = 6 (Datei 0x46FCA).
 - Weder Kader noch Kadergröße noch der Status des bietenden Vereins werden gelesen. Computervereine haben im Original keinen
-  Kader, ihre Spieler stehen nur im Pool mit Besitzer 6 und Verein +0x1D (A923, FILE75 in `archiv/analyse/abgleich-dosbox-22.md`).
+  Kader, ihre Spieler stehen nur im Pool mit Besitzer 6 und Verein +0x1D (A427, FILE75 in `archiv/analyse/abgleich-dosbox-22.md`; eigene E-Zeile A923).
   Der Bieter eines Markt-Gebots kommt aus 0x059B8 mit Schalter 0, also Verein 0 … 42 (Gebot Datei 0x07358–0x0736E).
   Ein Verein mit Vereinssatz +0x16 ≠ 0 wird dort neu gewürfelt (Datei 0x05A5B–0x05A65); im Remake ist das `BidderStrength` =
   null für Managervereine.

@@ -250,12 +250,12 @@ Sitzungen sind unabhängig und einzeln aufnehmbar; Reihenfolge nach Lust.
 (Nr. 2 A707 entfällt: im Modus „nur Weltkugel“ gibt es für den Bundestrainer keinen Transfermarkt; die Nachbildung über em.exe
 reicht, A707 ist X – `analyse/abgleich-dosbox-22b.md`.)
 
-### Sitzung 5 – Doppelter Zwangsabstieg (A667)
+### Sitzung 5 – Doppelter Zwangsabstieg (A667) – aufgenommen 30.11.2026 (FILE84A–FILE85, Referenz-PR #44)
 
 **Weg C (Entscheidung Nutzer 29.11.2026, PR #1082).** Der erste Weg (zufälliges „Neuer“ auf Platz 12) scheiterte in 20
 Versuchen. Nach den Bytes liegt die Chance je Versuch bei 1/9, eine Sperre gibt es nicht (`analyse/hok-tabellen.md`
 „Analyse „Neuer““). Jetzt setzt ein Patch Manager 0 (Köln, Satz 2) auf Satz 3: Patchfeld `tausch=2:3` wie 0x36169(2, 3, 0x80).
-Das ist derselbe Zustand, den „Neuer“ mit Satz 3 erzeugt. Im Original bleibt nur **ein** „Neuer“ ohne Zufall.
+Die Wirkung auf die Sätze ist dieselbe wie bei „Neuer“ mit Satz 3, aber für Manager 0 (Köln mit Kader und Verlauf). Im Original bleibt nur **ein** „Neuer“ ohne Zufall.
 
 Konstellation und Prognose: `analyse/hok-tabellen.md` „Vorlage A667“ (ein Bundesliga- und ein Zweitliga-Manager unter der
 Grenze, Fall 3). Vorlage **FILE44** (14.04.1994, Aufstiegsrunde fertig, Köln = Manager 0); kein Tabellenpatch. Gepatcht wird mit
@@ -301,7 +301,7 @@ Was je ID abzulesen ist: Feld „Beleg“ in `restliste-v1-klassen.csv`. Nummern
 5. (entfällt: A910 ist X; die Fotos zu S04 stehen jetzt in Sitzung 2 Nr. 3.)
 6. Modus „nur Weltkugel“ (Sitzung 4, FILE18): Freundschaftsspiel des Bundestrainers, davor/danach sichern als **FILE90/FILE91**
    (A918; erledigt mit FILE80/FILE81, ausgewertet in `analyse/abgleich-dosbox-22b.md`).
-   **Teil 2 (A671)**, Weg aus `analyse/hok-tabellen.md` „Vorlage A671“ (alle Modus-1-Stände haben den Managersatz in der
+   **Teil 2 (A671)** – aufgenommen 29.11.2026 (FILE92A–FILE93, Referenz-PR #43), Weg aus `analyse/hok-tabellen.md` „Vorlage A671“ (alle Modus-1-Stände haben den Managersatz in der
    Bundesliga):
    1. Neues Spiel, Modus „nur Weltkugel“, Dauer **nicht** „eine Saison“, Start-Liga **Oberliga**. Lässt die Spielvorbereitung
       die Start-Liga im Modus „nur Weltkugel“ nicht zu, Spielvorbereitung fotografieren und abbrechen (dann kann der Fall im
