@@ -26,8 +26,11 @@ namespace EishockeyManager.Core;
 ///   dem Eis !“ (Datei 0x40EC4–0x40EFF: Torhüter, Torhüterreihe, Platz offen, linke Taste) prüft den Kennwert nicht, und das Öffnen
 ///   (Datei 0x413C9–0x414B4) reicht ihn nur an das Aufstellen 0x41533 weiter (Datei 0x413E8). Danach zählt die Neuzählung 0x38A36
 ///   den sechsten Feldspieler über +0x15 = 1 als dritten Verteidiger der Reihe 1 (<see cref="MatchEngine.RecountSkaters"/>).</item>
-/// <item>[APPROX] Bei Rechtsklick ohne gewählte Reihe meldet das Original nichts (Meldung „Keine Reihe“ nur für die linke Taste,
-///   Datei 0x40E63); Art-Prüfung und Plätze wie beim Linksklick (<see cref="ClickPlayer"/>).</item>
+/// <item>[ORIGINAL] A678 (#1086): Bei Rechtsklick ohne gewählte Reihe meldet das Original nichts (Meldung „Keine Reihe“ nur für die
+///   linke Taste, Datei 0x40E63; rechts Datei 0x4127E–0x41284). Die Art-Prüfung „Der darf da / nicht rein !“ gilt nur für die linke
+///   Taste (Datei 0x40E63–0x40EB9); rechts geht es ohne sie in den Aufstellweg 0x41273 (Datei 0x40F35–0x40F42): Verteidiger ins freie
+///   Tor, Torhüter in eine Feldzelle, Stürmer in der Torreihe still nichts (<see cref="Lineup.PlaceInMatchRight"/>, Beleg
+///   <c>abgleich/a899_spiel.py</c>, <c>a899_tor.py</c>; FILE89 → FILE90 MAYR „TW 4“). Passt die Art, wie beim Linksklick.</item>
 /// </list>
 /// </summary>
 public sealed partial class Club
@@ -64,7 +67,10 @@ public sealed partial class Club
         if (line is not { } l)
             return right ? LineupResult.Unchanged : LineupResult.NoLineSelected;
         if ((player.Role == PlayerRole.Goalkeeper) != (l == Lineup.GoalkeeperLine))
-            return LineupResult.WrongRole;
+        {
+            // A678: [ORIGINAL] Art-Prüfung nur für die linke Taste (Datei 0x40E63–0x40EB9); rechts im Spiel Aufstellweg 0x41273.
+            return right ? PlaceInMatchRight(player, l, grid) : LineupResult.WrongRole;
+        }
         foreach (var slot in Lineup.SearchSlots(l, player.Role))
         {
             if (!Lineup.IsFreeCell(slot, grid))
@@ -89,6 +95,26 @@ public sealed partial class Club
         return LineupResult.NoRoom;
     }
 
+    /// <summary>
+    /// A678: Rechtsklick im Spiel auf einen Nichtaufgestellten, dessen Art nicht zur gewählten Reihe passt (Torhüter in eine Feldreihe,
+    /// Feldspieler in die Torhüterreihe): ohne Art-Prüfung in den Aufstellweg (<see cref="Lineup.PlaceInMatchRight"/>); aufgestellt wie
+    /// sonst im Spiel (eingesetzt, sofort gezählt, Datei 0x41533).
+    /// </summary>
+    private LineupResult PlaceInMatchRight(Player player, int line, LineupGrid? grid)
+    {
+        switch (Lineup.PlaceInMatchRight(line, player, grid))
+        {
+            case RightClickPlacement.Ignored:
+                return LineupResult.Unchanged;
+            case RightClickPlacement.NoRoom:
+                return LineupResult.NoRoom;
+        }
+        TakeOverDressed();
+        _dressed.Add(player.Id);
+        MatchEngine.CountPlacedInMatch(this, player); // S07: [ORIGINAL] Datei 0x415B7–0x41622, sofort
+        return LineupResult.Assigned;
+    }
+
     /// <summary>Platz leeren im Spiel: der Spieler bleibt eingesetzt ([ORIGINAL] Datei 0x40CFD); Gitter wie <see cref="ClearLineupSlot"/>.</summary>
     public void ClearLineupSlotInMatch(LineupSlot slot, LineupGrid? grid = null)
     {
@@ -98,5 +124,115 @@ public sealed partial class Club
         Lineup.Clear(slot, grid);
         _dressed.Add(player.Id);
         DisableAutoLineup();
+    }
+}
+
+/// <summary>Ergebnis von <see cref="Lineup.PlaceInMatchRight"/>.</summary>
+internal enum RightClickPlacement
+{
+    Placed,
+    NoRoom,
+    Ignored,
+}
+
+/// <summary>
+/// A678 (#1086): Aufstellweg der rechten Taste im Spiel ohne Art-Prüfung. [ORIGINAL] Im Spiel (Kennwert DGROUP 0x2D6 + Manager ≠ 0) geht
+/// das Mausereignis 3 an der Art-Prüfung „Der darf da / nicht rein !“ vorbei (nur Ereignis 1, Datei 0x40E63–0x40EB9) in den Aufstellweg
+/// 0x41273 (Datei 0x40F35–0x40F42). Dort zählt nur die Rollengruppe 0x04180 (Datei 0x412A1–0x412C2), und 0x41533 schreibt +0x15 nach
+/// der Zelle (Datei 0x41569–0x415AB: Torreihe 1, sonst Reihe + 1, Sturmzellen 0–2 mit Bit 7). Beleg
+/// <c>tools/reverse-engineering/abgleich/a899_spiel.py</c> Teil 1 und <c>a899_tor.py</c>; DOSBox Runde 22 S7 Nr. 4 (FILE89 → FILE90,
+/// MAYR „TW 4“, Bild <c>file90_3</c>).
+/// <list type="bullet">
+/// <item>Feldspieler in die Torhüterreihe: Stürmer still nichts; Verteidiger in die Torzelle <c>[bp−0x2A]</c>, falls frei, sonst
+///   „Kein / Platz mehr !“; +0x15 = 1. Das Remake führt ihn wie das Original nach dem nächsten Aufbau (Datei 0x40478: Feldspieler nach
+///   +0x15 in die Abwehrhälfte der Reihe 1) auf dem ersten freien Abwehrplatz der Reihe 1, sonst auf dem sechsten Platz
+///   (<see cref="GoalieStandIn"/>, A672). [APPROX] Sind beide belegt, hat das Remake keinen vierten Platz mit +0x15 = 1 („Kein / Platz
+///   mehr !“; im Original zählt die Neuzählung dann vier Verteidiger, Datei 0x9B42).</item>
+/// <item>Torhüter in eine Feldreihe: erst die Abwehrzellen 3–4 (+0x15 = Reihe + 1), dann die Sturmzellen 0–2 (+0x15 = 0x80 | Reihe + 1),
+///   in Reihe 1 bei voller Reihe, leerer Torzelle und geschlossenem sechstem Platz Zelle 5 (+0x15 = 1, Datei 0x413C9–0x414B4); sonst
+///   „Kein / Platz mehr !“. Die Spielrechnung nimmt ihn nur mit +0x15 = 1 als Torhüter (Datei 0x9966–0x999A), sonst als Feldspieler
+///   seiner Zelle (<c>RechtsklickSpielrechnungTests</c>).</item>
+/// </list>
+/// </summary>
+public sealed partial class Lineup
+{
+    internal RightClickPlacement PlaceInMatchRight(int line, Player player, LineupGrid? grid)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        if (line == GoalkeeperLine)
+        {
+            if (player.Role == PlayerRole.Forward)
+                return RightClickPlacement.Ignored; // [ORIGINAL] Datei 0x412B6–0x412C2
+            if (!IsFreeCell(LineupSlot.Goalkeeper, grid))
+                return RightClickPlacement.NoRoom;
+            foreach (var slot in SlotsOfLine(0, PlayerRole.Defender))
+            {
+                if (IsFreeCell(slot, grid))
+                {
+                    this[slot] = player;
+                    grid?.ShowInGoal(slot, player);
+                    return RightClickPlacement.Placed;
+                }
+            }
+            if (_sixthSkater is not null)
+                return RightClickPlacement.NoRoom; // [APPROX] siehe Klasse
+            _sixthSkater = player;
+            grid?.ShowInGoal(LineupSlot.SixthSkater, player);
+            return RightClickPlacement.Placed;
+        }
+        foreach (var slot in SlotsOfLine(line, PlayerRole.Defender).Concat(SlotsOfLine(line, PlayerRole.Forward)))
+        {
+            if (IsFreeCell(slot, grid))
+            {
+                this[slot] = player;
+                return RightClickPlacement.Placed;
+            }
+        }
+        // [ORIGINAL] Datei 0x413C9–0x414B4: Zelle 5 nur in Reihe 1, Kennzeichen [bp−0xE] = 0, Torzelle leer – ohne Blick auf die Art.
+        if (line != 0 || _goalkeeper is not null || _sixthSkater is not null || SixthOpen(grid)
+            || grid?.ShowsInGoal(this, out _) == true
+            || grid?.SixthShownAt is { } shown && grid.ShowsSixthAt(this, shown))
+            return RightClickPlacement.NoRoom;
+        _sixthSkater = player;
+        if (grid is not null)
+            grid.SixthOpen = true;
+        return RightClickPlacement.Placed;
+    }
+}
+
+/// <summary>
+/// A678 (#1086), Teil 3: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt den Verteidiger, den die rechte Taste in die
+/// Torhüterreihe stellt, in die Torzelle <c>[bp−0x2A]</c> des Gitters (Datei 0x41569–0x415AB; DOSBox Runde 22 S7 Nr. 4, Bild
+/// <c>file90_3</c>: „TW 4“). Die Zelle ist damit belegt – ein Torhüter danach (linke Taste) bekommt „Kein / Platz mehr !“, Zelle 5
+/// öffnet nicht (Datei 0x413C9–0x414B4: Torzelle leer) –, bis der nächste Aufbau (Datei 0x40478) Feldspieler nach +0x15 in die
+/// Abwehrhälfte der Reihe 1 ordnet (Bild <c>file90_4</c>: Torplatz leer). Das Remake führt ihn auf dem Abwehrplatz bzw. sechsten Platz
+/// (<see cref="Lineup.PlaceInMatchRight"/>) und hält nur die Anzeige im Gitter, wie <see cref="SixthShownAt"/>.
+/// [APPROX] Steht er im Remake auf einem Abwehrplatz der Reihe 1, zeigt das Gitter diese Zelle leer, sie bleibt aber belegt (im
+/// Original ist sie frei; ein weiterer Verteidiger dort hätte nach dem Aufbau drei mit +0x15 = 1 in Reihe 1).
+/// </summary>
+public sealed partial class LineupGrid
+{
+    private (LineupSlot Slot, Player Player)? _inGoal;
+
+    /// <summary>Platz der Aufstellung, dessen Feldspieler das Gitter in der Torzelle zeigt (A678), sonst null.</summary>
+    public LineupSlot? ShownInGoalFrom => _inGoal?.Slot;
+
+    internal void ShowInGoal(LineupSlot slot, Player player) => _inGoal = (slot, player);
+
+    internal void ForgetInGoal() => _inGoal = null;
+
+    /// <summary>Gilt die Anzeige in der Torzelle noch (er steht weiter auf seinem Platz, kein Torhüter)?</summary>
+    internal bool ShowsInGoal(Lineup lineup, out LineupSlot slot)
+    {
+        slot = default;
+        if (_inGoal is not { } shown)
+            return false;
+        if (lineup.Goalkeeper is not null || !ReferenceEquals(lineup[shown.Slot], shown.Player))
+        {
+            _inGoal = null;
+            return false;
+        }
+        slot = shown.Slot;
+        return true;
     }
 }
