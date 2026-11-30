@@ -33,7 +33,8 @@ R28-D2 = C (Abschlussprüfung geteilt: Claude-Checkliste, dann ChatGPT in Teilen
   über 4 Saisonwechsel (passiv/aktiv), im Modus „nur Weltkugel“ zusätzlich mit Modus 1.
 - Belege nach `zusammenarbeit.md` §5 Punkt 7 (Nachbildung über die Bytes von em.exe bzw. Spielstandvergleich mit Ausgabe).
 - Neue Befunde ohne V-Rang als P3-Issue an `pruefung-karte`; ein neuer V aus einer Auswertung wird dem Nutzer vorgelegt, bevor
-  er umgesetzt wird (Ausnahme: A671 in `weltkugel-satz0`, siehe dort).
+  er umgesetzt wird (Ausnahme: A671 in `weltkugel-satz0`, siehe dort). Ist ein solcher V-Vorschlag beim Start von Welle 2 noch
+  unentschieden, wartet Welle 2 nicht: er bleibt als V in der Liste und geht in Runde 29.
 - Kein `markerliste.py --write` außer in `pruefung-karte` (ein Generatorlauf).
 - **Leitstelle vor dem Start:** erledigte P3 prüfen und schließen (#978 → #1069, #980 → #1064/#1076, #1019 → #1067, #1024 →
   #1076, #1063 → #1064, #1066 → #1067); offen bleiben #1075, #1081 (an `pruefung-karte`).
@@ -69,10 +70,11 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   Ablauf, setzt die Spur sie hier um (Klasse V, gleicher Bereich); sonst A671 auf X/K mit Beleg.
 - **Dateien:** `src/EishockeyManager.Core/` `CupsNational.WorldCupLoop.cs`, `Squad.Setup.cs`, `Transfer.cs`, `Transfer.Pool.cs`,
   `OriginalExport.Squads.cs`, `SeasonFlow.Oberliga.cs`, `SeasonFlow.cs` (minimal, nur A671); `GameState.DailyRun.cs` minimal;
-  Tests dazu; Skripte unter `tools/reverse-engineering/abgleich/`; Bericht `docs/analyse/weltkugel-satz0.md`.
+  Tests dazu; Skripte unter `tools/reverse-engineering/abgleich/`; Bericht `docs/analyse/weltkugel-satz0.md`;
+  `docs/analyse/restliste-v1-klassen.csv` nur Zeilen A408, A411, A671.
 - **Abnahme:** rote Tests aus #1084, #1085; Mehrsaisonprobe Modus 1 (4 Saisonwechsel); Import FILE18/FILE19 mit Tageslauf;
   Rechnung 119.200 DM als Skript mit Ausgabe; Marker A408, A411, A671 auf `[ORIGINAL]` bzw. Klasse mit Beleg.
-- **Status:** wartet auf Go.
+- **Status:** wartet auf Merge des Plans.
 
 ### Spur `abgleich-a667` – Auswertung doppelter Zwangsabstieg (Welle 1)
 
@@ -82,9 +84,10 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   2. Klasse für A667 mit Beleg (X bzw. K/E); weicht das Remake ab: Issue „V (Vorschlag)“ mit rotem Test, Umsetzung erst nach
   Entscheidung des Nutzers (Fortsetzung dieser Spur).
 - **Dateien:** `docs/analyse/abgleich-a667.md`, `tools/reverse-engineering/hok/` und `…/abgleich/` (neue Skripte), Test
-  `tests/EishockeyManager.Core.Tests/` (eine neue Datei, nur bei Abweichung roter Test). Kein Produktcode in Teil 1/2.
+  `tests/EishockeyManager.Core.Tests/` (eine neue Datei, nur bei Abweichung roter Test); `docs/analyse/restliste-v1-klassen.csv`
+  nur Zeile A667. Kein Produktcode in Teil 1/2.
 - **Abnahme:** Skript mit Ausgabe (Ligen der neuen Saison Original/Nachbildung/Remake), Bildbelege aus Referenz-PR #44.
-- **Status:** wartet auf Go.
+- **Status:** wartet auf Merge des Plans.
 
 ### Spur `live-rechtsklick` – Rechtsklick im Live-Spiel (Welle 1)
 
@@ -95,21 +98,24 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   Platz mehr !“; Torhüter → Abwehr Reihe 1; Stürmer → `Unchanged` ohne Meldung), Kennwert +0x15 = 1, „hat gespielt“ und ein Spiel
   im laufenden Wettbewerb; Verein und Nationalteam. 3. Anzeige im Live-Gitter, Bildschirmfoto gegen `file90_3`.
 - **Dateien:** `src/EishockeyManager.Core/` `Squad.Lineup.InMatch.cs`, `CupsNational.Lineup.InMatch.cs`,
-  `MatchEngine.LiveLineup.cs`, `MatchEngine.LiveCredit.cs` und die Datei der Neuzählung (Teil 1 nennt sie); `src/EishockeyManager.UI/
+  `MatchEngine.LiveLineup.cs`, `MatchEngine.LiveCredit.cs`, Neuzählung 0x38A36 in `MatchEngine.Managed.cs` (`RecountSkaters`) und
+  `Squad.Tactics.GoaliePulled.cs` (nur falls Teil 1 es verlangt, im PR begründen); `src/EishockeyManager.UI/
   Screens/Live/LiveIntervention.cs`; Tests; `tools/reverse-engineering/abgleich/a899_*.py`.
 - **Abnahme:** rote Tests aus #1086; Nachbildung mit Ausgabe; DOSBox-Beleg FILE89 → FILE90 (MAYR Pokal 0 → 1, +0x15 0 → 1) als Test
   mit Originaldaten; Marker A678 `[ORIGINAL]`.
-- **Status:** wartet auf Go.
+- **Status:** wartet auf Merge des Plans.
 
 ### Spur `kaputt-anzeige` – KAPUTT.HOK wie im Original anzeigen (Welle 1)
 
 - **Befund:** #1088 (A599 = C, Nutzer 28.11.2026).
 - **Teile:** 1. Meldung und Bildschirm „Der kleine Mogelguru“ pixelgleich zu den Bildern `kaputt_*` (Referenz-Repo), Rückkehr zum
-  Laden-Dialog bleibt (Klasse E, N2 = B). 2. Klassentext A599 in `analyse/restliste-v1-klassen.csv` auf „E, Anzeige wie Original“.
-- **Dateien:** `src/EishockeyManager.UI/Screens/SaveLoad/MogelguruScreen.cs`, `SaveLoadScreen.cs` (minimal), Bildschirmfoto-Ablauf
+  Laden-Dialog bleibt (Klasse E, N2 = B). 2. Klassentext A599 in `analyse/restliste-v1-klassen.csv` auf „E, Anzeige wie Original“; A786 nach
+  `analyse/abgleich-dosbox-22b.md` (Z. 25) mit einordnen.
+- **Dateien:** `src/EishockeyManager.UI/Screens/SaveLoad/MogelguruScreen.cs`, `SaveLoadScreen.cs` (minimal); Meldungstext nur
+  falls abweichend: `src/EishockeyManager.Core/OriginalImport.Access.cs` (Fehlercode 5) und `src/EishockeyManager.Tools/HokImport.cs`; Bildschirmfoto-Ablauf
   in `src/EishockeyManager.Tools/Scenarios/` (eigene Datei), UI-Test, `docs/analyse/restliste-v1-klassen.csv` (nur Zeile A599).
 - **Abnahme:** Bildvergleich (Template-Matching) mit Ausgabe im PR; Test Laden von `KAPUTT.HOK` → Meldung, Bildschirm, Dialog.
-- **Status:** wartet auf Go.
+- **Status:** wartet auf Merge des Plans.
 
 ### Spur `re-d-reste` – D aus em.exe klären (Welle 1, R28-D3 = D)
 
@@ -121,14 +127,15 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
 - **Dateien:** `docs/analyse/re-d-reste.md`, `tools/reverse-engineering/` (neue Skripte), `docs/analyse/restliste-v1-klassen.csv`
   (nur diese fünf Zeilen). Kein Produktcode.
 - **Abnahme:** Skript mit Ausgabe je ID, Klasse mit Beleg.
-- **Status:** wartet auf Go.
+- **Status:** wartet auf Merge des Plans.
 
 ### Spur `pruefung-karte` – Generatorlauf und P3 (Welle 2, nach Merge aller Welle-1-Spuren)
 
 - **Teile:** 1. `markerliste.py --write` (einziger Lauf), neue IDs einordnen, Ziel V = 0; Funktionskarte neu
   (`funktionskarte.py`). 2. #1075 (`wettbewerbe.md` Zeile 234 an den Code), #1081 (Rauchtest prüft Pflichtnamen bzw. Bildzahl je
   Ablauf; Rückschaltprobe ohne `d.Save("02_saisonende_karriere_03555")` → rot). 3. `markerliste.py --abweichungen` neu erzeugen
-  (Datei für den Nutzer: `docs/analyse/abweichungen-v1-stand-r28.md`).
+  (Datei für den Nutzer: `docs/analyse/abweichungen-v1-stand-r28.md`); in `analyse/restliste-v1.md` „Vorschlag Umfang der
+  Abschlussprüfung“ die nach R28-D3 = B offenen D (Liste) als „offen nach v1.0“ nachziehen.
 - **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `docs/wettbewerbe.md`, `tests/EishockeyManager.UI.Tests/`
   (Rauchtest), neue Analysedatei.
 - **Status:** wartet auf Welle 1.
@@ -141,11 +148,12 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   fünf K (Pixel gegen Videobild) und fünf E (Kennung bzw. Quelle der Entscheidung) als Stichprobe; Mehrsaisonprobe über
   4 Saisonwechsel mit Originaldaten (aktiv/passiv, Modus 1); alle drei Läufe `tools/pruefen.sh`; alle Bildschirmfoto-Abläufe;
   Linkprüfung `docs/**`. Bericht `docs/analyse/abschluss-checkliste.md` mit Tabelle je Kriterium (erfüllt/nicht, Beleg). Kein
-  Produktcode; Abweichungen als Issues.
+  Produktcode; Abweichungen als Issues. **Dateien:** Bericht, Linkprüfskript `tools/claude/linkpruefung.py` (neu).
 - **Prüfteile ChatGPT (GPT-6.2 Astra):** auf demselben Head, je Teil eine Datei `docs/reviews/<datum>-abschluss-<teil>.md`
   (höchstens 120 Zeilen): 1. Laden/Speichern und HOK-Import/Export, 2. Tages- und Saisonwechsel, 3. Finanzen, 4. Wettbewerbe,
   5. Kader/Transfer, 6. Live-Spiel, 7. Bedienung und Entscheidungen (Abweichungsliste gegen Entscheidungen der Runden 20–28).
-  Grundlage ist der Checklistenbericht; Gegenstand sind Originaltreue und konkrete Fehler, Testlücken getrennt. Die Leitstelle
+  Grundlage ist der Checklistenbericht; Gegenstand sind Originaltreue und konkrete Fehler, Testlücken getrennt; fehlen in Codex
+  Originaldaten, steht „Originaldaten nicht geprüft“ im Teilbericht (`anhang.md` C). Die Leitstelle
   gibt die Kurzaufrufe aus `review-anfrage.md` (Gesamtreview, `anhang.md` C) und wertet aus.
 - **Status:** wartet auf Welle 2.
 
