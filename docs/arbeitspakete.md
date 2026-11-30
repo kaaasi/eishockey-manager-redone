@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 28 – letzte V und Abschlussprüfung vor v1.0 (Plan 30.11.2026, Entscheidungen offen)
+## Aktuelle Runde: Runde 28 – letzte V und Abschlussprüfung vor v1.0 (Plan 30.11.2026, Go offen)
 
 Runde 27 abgeschlossen am 30.11.2026: [archiv/runde-27.md](archiv/runde-27.md). Stand: Aufräumen #936 umgesetzt, Spielstände nur
 Schema 65; Restliste [analyse/restliste-v1.md](analyse/restliste-v1.md) **V 3** (#1084 A408, #1085 A411, #1086 A678), D 15.
@@ -18,8 +18,10 @@ Referenz-PR #43; Konto nach einem Jahr 119.200 DM nachrechnen, zusammen mit A408
 möglichst wenig Tokens für ein brauchbares Ergebnis – Haiku, Sonnet, Opus; Fable nur in Ausnahmefällen. **Läufe melden ihr Ende**
 per Push-Benachrichtigung (Nutzer 22.11.2026, `prozess/anhang.md` F).
 
-**Entscheidungen Nutzer:** offen (R28-D1 bis R28-D4 im Plan-PR). Der Plan unten folgt den Empfehlungen der Leitstelle
-(R28-D1 = B, R28-D2 = C, R28-D3 = B, R28-D4 = A) und wird nach der Entscheidung nachgezogen. **Base:** `main` `b2705c5`.
+**Entscheidungen Nutzer 30.11.2026** (Optionen im Plan-PR #1093): R28-D1 = B (Zuschnitt nach Bereich, Welle 1 parallel),
+R28-D2 = C (Abschlussprüfung geteilt: Claude-Checkliste, dann ChatGPT in Teilen), R28-D3 = D für die aus em.exe beschriebenen D
+(A713, A949, A945, A896, A912: Spur `re-d-reste`), B für die übrigen (offen nach v1.0, Aufnahme nach Lust), R28-D4 = A.
+**Go:** offen. **Base:** `main` `b2705c5`.
 
 **Regeln der Runde:**
 
@@ -36,7 +38,7 @@ per Push-Benachrichtigung (Nutzer 22.11.2026, `prozess/anhang.md` F).
 - **Leitstelle vor dem Start:** erledigte P3 prüfen und schließen (#978 → #1069, #980 → #1064/#1076, #1019 → #1067, #1024 →
   #1076, #1063 → #1064, #1066 → #1067); offen bleiben #1075, #1081 (an `pruefung-karte`).
 
-**Folge (R28-D1 = B):** Welle 1 `weltkugel-satz0`, `abgleich-a667`, `live-rechtsklick`, `kaputt-anzeige` parallel (Dateien
+**Folge (R28-D1 = B):** Welle 1 `weltkugel-satz0`, `abgleich-a667`, `live-rechtsklick`, `kaputt-anzeige`, `re-d-reste` parallel (Dateien
 disjunkt, siehe Spuren); Welle 2 `pruefung-karte` nach Merge aller Welle-1-Spuren (Generatorlauf, V = 0, Abweichungsliste neu
 erzeugt); Welle 3 Abschlussprüfung (R28-D2 = C) auf dem Stand nach Welle 2: `abschluss-checkliste` (Claude), danach die
 Prüfteile durch ChatGPT. Befunde der Abschlussprüfung werden in Runde 29 behoben; danach v1.0.
@@ -47,10 +49,11 @@ Prüfteile durch ChatGPT. Befunde der Abschlussprüfung werden in Runde 29 behob
 | `abgleich-a667` | 1 | Auswertung FILE84A–FILE85 (A667) | Opus 5.5 | Saisonwechsel, Spielstandvergleich |
 | `live-rechtsklick` | 1 | #1086 A678: Nachbildung Spielrechnung, dann Umbau | Opus 5.5 | Disassembly, Spielkern |
 | `kaputt-anzeige` | 1 | #1088 A599 = C: Meldung und Bildschirm wie Original | Sonnet 5.5 | ein Bildschirm, Bildvergleich trägt den Nachweis |
+| `re-d-reste` | 1 | R28-D3 = D: A713, A949, A945, A896, A912 aus em.exe klären | Opus 5.5 | Disassembly (Modellwahl §5) |
 | `pruefung-karte` | 2 | Generatorlauf, #1075, #1081, Abweichungsliste | Sonnet 5.5 | mechanisch |
 | `abschluss-checkliste` | 3 | Kriterien der Restliste, Prüfläufe, Stichproben | Sonnet 5.5 | Checkliste mit festen Proben |
 
-Erstreviews: Opus 5.5 für `weltkugel-satz0`, `abgleich-a667`, `live-rechtsklick`; Sonnet 5.5 für `kaputt-anzeige`,
+Erstreviews: Opus 5.5 für `weltkugel-satz0`, `abgleich-a667`, `live-rechtsklick`, `re-d-reste`; Sonnet 5.5 für `kaputt-anzeige`,
 `pruefung-karte`, `abschluss-checkliste`. Fixläufe im Modell der Spur. Plan-Review Sonnet 5.5. Prüfteile der Abschlussprüfung
 ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
 
@@ -108,6 +111,18 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
 - **Abnahme:** Bildvergleich (Template-Matching) mit Ausgabe im PR; Test Laden von `KAPUTT.HOK` → Meldung, Bildschirm, Dialog.
 - **Status:** wartet auf Go.
 
+### Spur `re-d-reste` – D aus em.exe klären (Welle 1, R28-D3 = D)
+
+- **Befunde:** A713, A949 (Poolgruppen und Ligen am Saisonwechsel, Datei 0x35EDD), A945 (Neuanlage bei Alter > random(37, 42),
+  Datei 0x2787A/0x274A7, Schleifenkopf), A896 (schneller Pokalweg, Merker 0x36FEA), A912 (Live-Merker, Satz 5, DGROUP 0x1DB).
+- **Teile:** je ID Nachbildung über die Bytes von em.exe mit Ausgabe (`zusammenarbeit.md` §5 Punkt 7), Gegenstück im Remake,
+  Klasse X/K/E bzw. „V (Vorschlag)“ als Issue mit rotem Test; Umsetzung eines V erst nach Entscheidung des Nutzers. Bleibt eine ID
+  ohne Ergebnis, gilt R28-D3 = B (offen nach v1.0) mit Begründung. Bericht `docs/analyse/re-d-reste.md`.
+- **Dateien:** `docs/analyse/re-d-reste.md`, `tools/reverse-engineering/` (neue Skripte), `docs/analyse/restliste-v1-klassen.csv`
+  (nur diese fünf Zeilen). Kein Produktcode.
+- **Abnahme:** Skript mit Ausgabe je ID, Klasse mit Beleg.
+- **Status:** wartet auf Go.
+
 ### Spur `pruefung-karte` – Generatorlauf und P3 (Welle 2, nach Merge aller Welle-1-Spuren)
 
 - **Teile:** 1. `markerliste.py --write` (einziger Lauf), neue IDs einordnen, Ziel V = 0; Funktionskarte neu
@@ -121,7 +136,7 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
 ### Abschlussprüfung (Welle 3, R28-D2 = C)
 
 - **`abschluss-checkliste` (Claude, Sonnet 5.5):** Kriterien aus `analyse/restliste-v1.md` „Vorschlag Umfang der
-  Abschlussprüfung“: V = 0; D je ID entschieden bzw. nach R28-D3 als offen geführt; X auf `[ORIGINAL]` (A613, A707); die 24
+  Abschlussprüfung“: V = 0; D je ID entschieden (`re-d-reste`, `abgleich-a667`, A671) bzw. nach R28-D3 = B als „offen nach v1.0“ geführt (Liste); X auf `[ORIGINAL]` (A613, A707); die 24
   ausgeblendeten X-Funktionszeilen (#976) bestätigen; Funktionskarte ohne „dokumentiert“ im Spielcode außer „nicht nötig“; je
   fünf K (Pixel gegen Videobild) und fünf E (Kennung bzw. Quelle der Entscheidung) als Stichprobe; Mehrsaisonprobe über
   4 Saisonwechsel mit Originaldaten (aktiv/passiv, Modus 1); alle drei Läufe `tools/pruefen.sh`; alle Bildschirmfoto-Abläufe;
