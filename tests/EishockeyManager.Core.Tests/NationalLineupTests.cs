@@ -205,11 +205,15 @@ public class NationalLineupTests
     /// Abnahme (4): Mehrsaisonprobe Modus 1 („nur Weltkugel“), 4 Saisonwechsel, passiver und aktiver Bundestrainer.
     /// Der aktive stellt jede Saison selbst auf (schwächster Torhüter, Reihe 4 besetzt, Taktik geändert): Länderspiele
     /// zählen nur für seine Reihen 1–3 und den Torhüter; zum Saisonwechsel endet das Amt samt Aufstellung.
+    /// Spur weltkugel-satz0 Teil 2 (A408 #1084, R21-D2 = A, R15-E2 = C): Saat 21 statt 19 – Schritt (c) trainiert Satz 0 auch im
+    /// Modus 1 und zieht dafür aus dem gemeinsamen Strom; bei Saat 19 ergibt die geänderte Aufstellung in einer Saison zufällig
+    /// dieselbe Stärke wie die Automatik (207), die Probe hängt an der Saat. Saaten 11, 13, 17, 21, 23, 29 treffen nicht.
+    /// Rückschaltprobe: src/ von Teil 1 (7d2d88a) + Saat 19 → grün, mit Teil 2 → rot.
     /// </summary>
     [Theory]
     [InlineData(false, 7)]
     [InlineData(true, 7)]
-    [InlineData(true, 19)]
+    [InlineData(true, 21)]
     public void WorldOnly_MultiSeason_WithChangedFormation(bool active, int seed)
     {
         var game = GameModeTests.Create(seed, false, true, 5);
