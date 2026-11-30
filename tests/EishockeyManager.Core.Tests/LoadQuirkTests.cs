@@ -19,6 +19,8 @@ public class LoadQuirkTests
     /// <summary>
     /// [ORIGINAL] Nur FILE22 und FILE44 (Zähler 217, Tagesindex 0xA969 = 216) sind im Menü des Markierungstags gesichert; alle übrigen
     /// Stände haben Zähler = Index (auch FILE18/FILE19/FILE21/FILE47/FILE49 am 14. April mit 217/217) und keinen Versatz.
+    /// FILE84A ist FILE44 mit <c>emtool hok patch</c> (Konto, Tausch, Start-Liga; Zähler und Tagesindex unverändert, Referenz-PR #44)
+    /// und zählt deshalb mit (#1105).
     /// </summary>
     [GameDataFact]
     public void OnlyMarkerDaySaves_GetTheOffset()
@@ -26,7 +28,7 @@ public class LoadQuirkTests
         var directory = Path.GetDirectoryName(OriginalImportTests.OriginalSave("FILE44.HOK"))!;
         var marked = Directory.GetFiles(directory, "FILE*.HOK").Select(Path.GetFileName).Order(StringComparer.Ordinal)
             .Where(f => OriginalImport.SavedOnMarkerDay(Save(f!))).ToList();
-        Assert.Equal(["FILE22.HOK", "FILE44.HOK"], marked);
+        Assert.Equal(["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"], marked);
         Assert.Equal(0, Import("FILE47.HOK").LoadCounterOffset);
     }
 
