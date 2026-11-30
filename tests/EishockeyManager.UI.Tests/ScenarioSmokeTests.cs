@@ -124,6 +124,6 @@ public class ScenarioSmokeTests
     [Fact]
     public void ExpectedImages_NamesExistingScenarios()
     {
-        Assert.Empty(ExpectedImages.Keys.Where(k => !ScenarioRunner.All.ContainsKey(k)));
+        Assert.All(ExpectedImages.Keys, k => Assert.True(ScenarioRunner.All.ContainsKey(k), $"Ablauf \"{k}\" gibt es nicht."));
     }
 }
