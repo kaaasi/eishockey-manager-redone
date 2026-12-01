@@ -350,8 +350,12 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA) und auch für die Plätze nach
     // Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
-    [InlineData(false, "4FFC19C3768DABF0")]
-    [InlineData(true, "0B70A81633FE5160")]
+    // Spur saisonende Teil 2 (Runde 29, #1134, R21-D2 = A, R15-E2 = C): neu – ohne Oberfläche fällt „Abbruch“ beim Vertragsablauf erst
+    // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
+    // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
+    // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
+    [InlineData(false, "C86FF614B36F9861")]
+    [InlineData(true, "2B9E5423804330D2")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

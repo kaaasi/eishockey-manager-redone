@@ -445,6 +445,10 @@ public class JugendTeamsTests
     // > random(37, 42) würfelt auch für die Plätze nach Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717),
     // die der passive Manager hier hat; anderer Zufallsverlauf ab dem zweiten Saisonwechsel, Richtung (≤ −15) unverändert geprüft.
     // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
+    // Spur saisonende Teil 2 (Runde 29, #1134, R21-D2 = A, R15-E2 = C): neu – ohne Oberfläche fällt „Abbruch“ beim Vertragsablauf erst
+    // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
+    // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
+    // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/69;0:Jugend:2/2/65;0:Junioren:2/2/65;1:Schueler:3/2/55;1:Jugend:3/2/53;1:Junioren:3/2/52;2:Schueler:3/6/46;2:Jugend:3/6/45;2:Junioren:3/6/46;3:Schueler:3/6/45;3:Jugend:3/6/42;3:Junioren:3/6/40";
+        "0:Schueler:2/2/69;0:Jugend:2/2/65;0:Junioren:2/2/65;1:Schueler:3/2/55;1:Jugend:3/2/53;1:Junioren:3/2/52;2:Schueler:3/6/43;2:Jugend:3/6/46;2:Junioren:3/6/46;3:Schueler:3/6/41;3:Jugend:3/6/42;3:Junioren:3/6/41";
 }

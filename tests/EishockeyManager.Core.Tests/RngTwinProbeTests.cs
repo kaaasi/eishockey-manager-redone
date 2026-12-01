@@ -352,10 +352,14 @@ public class RngTwinProbeTests
     // würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA) und auch für die Plätze nach
     // Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
-    [InlineData(false, 3, "72DAD477E8ED7A7A")]
-    [InlineData(true, 3, "098E8B066B4DF6A7")]
-    [InlineData(false, 11, "043BBF0999C19536")]
-    [InlineData(true, 11, "EFA0C3F8566FD87C")]
+    // Spur saisonende Teil 2 (Runde 29, #1134, R21-D2 = A, R15-E2 = C): neu – ohne Oberfläche fällt „Abbruch“ beim Vertragsablauf erst
+    // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
+    // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
+    // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
+    [InlineData(false, 3, "0877AB9F849231FB")]
+    [InlineData(true, 3, "28D649A5173400C6")]
+    [InlineData(false, 11, "97ABDA787D733E77")]
+    [InlineData(true, 11, "11F9F1248E5DCF73")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -499,8 +503,12 @@ public class RngTwinProbeTests
     // würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA) und auch für die Plätze nach
     // Vertragsende verlorener Spieler (kein Kaderplatz, Datei 0x2770C–0x27717); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 73facb0 (main) + dieser Test → rot (alte Werte).
-    [InlineData(false, "E3D69573CB53A881")]
-    [InlineData(true, "F554485339F0650D")]
+    // Spur saisonende Teil 2 (Runde 29, #1134, R21-D2 = A, R15-E2 = C): neu – ohne Oberfläche fällt „Abbruch“ beim Vertragsablauf erst
+    // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
+    // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
+    // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
+    [InlineData(false, "D4667460E8105C71")]
+    [InlineData(true, "DD8182B8D1AD9023")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

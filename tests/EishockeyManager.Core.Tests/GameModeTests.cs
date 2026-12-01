@@ -348,6 +348,9 @@ public class GameModeTests
     /// &gt; random(37, 42) würfelt im Zug jedes Managers (Datei 0x2769E–0x279EA in der Managerschleife 0x279ED–0x279FA), hier
     /// zweimal je Poolplatz, und auch für verlorene Plätze; Saison 1 unverändert. Rückschaltprobe: src/ von 73facb0 (main) →
     /// alter Abdruck, hier rot.
+    /// Runde 29, Spur saisonende Teil 2 (#1134, R21-D2 = A, R15-E2 = C): ab Saison 4 neu – ohne Oberfläche fällt „Abbruch“ beim
+    /// Vertragsablauf erst nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64);
+    /// Saisons 1–3 unverändert. Rückschaltprobe: src/ von 59a454c → alter Abdruck, hier rot; #1146 ändert ihn nicht.
     /// </summary>
     [Fact]
     public void Mode4_ReferenceValues_Unchanged()
@@ -528,7 +531,7 @@ public class GameModeTests
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1100000,400000|WorldChampion=63,CupWinner=13,GermanChampion=1,EuropeanCupWinner=1|2493721,400000|WorldChampion=52,CupWinner=35,GermanChampion=17,EuropeanCupWinner=1|2789620,500000|WorldChampion=52,CupWinner=17,GermanChampion=13,EuropeanCupWinner=17|2738720,400000|WorldChampion=52,CupWinner=11,GermanChampion=13,EuropeanCupWinner=17|2588405,500000|R2022790155";
+        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1100000,400000|WorldChampion=63,CupWinner=13,GermanChampion=1,EuropeanCupWinner=1|2493721,400000|WorldChampion=52,CupWinner=35,GermanChampion=17,EuropeanCupWinner=1|2789620,500000|WorldChampion=52,CupWinner=17,GermanChampion=17,EuropeanCupWinner=17|2699576,500000|WorldChampion=53,CupWinner=17,GermanChampion=1,EuropeanCupWinner=17|2535107,500000|R932840744";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der Spur kader): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)
