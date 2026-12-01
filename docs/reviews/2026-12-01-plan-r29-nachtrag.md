@@ -13,10 +13,10 @@ Doku-Einzeiler; danach Nachprüfung des Deltas genügt.
 ## 2. Befunde
 
 - **P2-1 – E2 = A (#1145) fehlt in Spur `hok-rundreise`.** Kopf nennt „E2 = A (#1145 in `hok-rundreise`)“
-  ([arbeitspakete.md Z. 22–24](../arbeitspakete.md)), der Abschnitt `hok-rundreise` (Z. 76–88) nennt als Befund nur #1128, Teile 1–2
+  ([arbeitspakete.md Z. 23–24](../arbeitspakete.md)), der Abschnitt `hok-rundreise` (Z. 76–88) nennt als Befund nur #1128, Teile 1–2
   ohne Versatz-2-Import, Dateien nur `OriginalExport.cs`, `OriginalImport.cs` „(nur Prüfung Markierungstag)“; `GameState.LoadQuirk.cs`
   (Ort der Änderung laut #1145, Option A: `OriginalImport.SavedOnMarkerDay`) fehlt, ebenso Abnahme (FILE84 → FILE85 wie `file85_02`).
-  Beleg: `git show 7a3570f:docs/arbeitspakete.md | sed -n 76,88p` enthält kein „1145“; `grep -n 1145` trifft nur Z. 23 und 24.
+  Beleg: `git show 7a3570f:docs/arbeitspakete.md | sed -n 76,88p` enthält kein „1145“; `grep -n 1145` trifft nur Z. 24.
   Bestätigt: #1145 open, Optionen A/B, Entscheidung A im Kommentar von #1141 vorgesehen. Folge: Fortsetzung ohne #1145, `SavedOnMarkerDay`
   außerhalb der Dateigrenze.
 - **P2-2 – E1 = C (#1100) in Spur `saisonende` nicht auf Umfang C gebracht.** Teil 3 (Z. 66–69) beschreibt noch „klären … sonst
@@ -42,7 +42,7 @@ S05, A450, A472), Teile 1–3, Dateien, Abnahme, Abhängigkeit (Teil 2 nach `sai
 S01/S02/S05 stehen in `docs/analyse/restliste-v1-klassen.csv` (A450, A472 bereits X, „nur Bestätigung“ stimmig; S-Nummern sind
 keine CSV-Zeilen, Teil 1 ändert dort nur vorhandene IDs). Branch/Base/Draft-PR legt der Spurstart an (`spur-start.md`).
 
-(2) Dateigrenzen gegen #1142 (`gh api …/pulls/1142/files`): Teil 1 überschneidungsfrei (neue Dateien, Skript `abgleich_dosbox_22c`
+(2) Dateigrenzen gegen #1142 (`gh api …/pulls/1142/files`): Teil 1 überschneidungsfrei (neue Dateien, Skripte unter `abgleich/`
 neben `a1100_…`, `a1146_…`, `a667_…`; `restliste-v1-klassen.csv` nur Zeilen der IDs, `pruefung-karte` erst danach). Teil 2 berührt
 `Transfer.Pool.cs`, `Transfer.SeasonEnd.cs`, `Player.Contract.cs`, die #1142 ändert → Gate „nach Merge `saisonende`“ richtig. Hinweis:
 #1142 ändert zusätzlich `FinanceSponsors.cs`, `OriginalImport.Finance.cs`, `SeasonFlow.LeagueSlots.cs` (#1146, nicht im Plan der
