@@ -21,7 +21,8 @@ der Nutzer, die Leitstelle schaut nicht selbst nach (Nutzer 01.12.2026).
 
 **Entscheidungen Nutzer 01.12.2026** (Optionen im Plan-PR #1139): R29-D1 = A (Zuschnitt nach Bereich, drei Wellen), R29-D2 = A
 (#1128: Schreiber korrigieren, Merge nach Pflichtprobe in DOSBox, Rückfall C), R29-D3 = A (Erstreviews als Nachprüfung, dann
-`release-v1`), R29-D4 = D (`einzelfixe` Sonnet 5.5, Erstreview Opus 5.5). **Go Nutzer 01.12.2026** (alle Spuren samt Folgeläufen;
+`release-v1`), R29-D4 = D (`einzelfixe` Sonnet 5.5, Erstreview Opus 5.5). **Nachtrag Nutzer 01.12.2026:** E1 = C (#1100 vor v1.0, Fortsetzung 2 von `saisonende`), E2 = A (#1145 in
+`hok-rundreise`), R29-E3 = C (Spur `abgleich-dosbox-22c`). **Go Nutzer 01.12.2026** (alle Spuren samt Folgeläufen;
 Start nach Merge des Plans). **Base:** `main` `714caa3`.
 
 **Regeln der Runde:**
@@ -38,7 +39,7 @@ Start nach Merge des Plans). **Base:** `main` `714caa3`.
 - Keine neuen Funktionen; nur die Befunde der Abschlussprüfung und der Release-Weg (R29-D3).
 
 **Folge (R29-D1 = A):** Welle 1 `saisonende`, `hok-rundreise`, `einzelfixe` parallel (Dateien disjunkt); Welle 2 `pruefung-karte`
-nach Merge aller Welle-1-Spuren (Generatorlauf, Marker, Doku); Welle 3 `release-v1` (R29-D3 = A) auf dem Endstand. Integration in
+nach Merge aller Welle-1-Spuren und von `abgleich-dosbox-22c` (Generatorlauf, Marker, Doku); Welle 3 `release-v1` (R29-D3 = A) auf dem Endstand. Integration in
 der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
 
 | Spur | Welle | Inhalt | Modell (R29-D4 = D) | Grund |
@@ -47,6 +48,7 @@ der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
 | `hok-rundreise` | 1 | #1128 (R29-D2 = A) | Opus 5.5 | HOK-Format, Tageszähler |
 | `einzelfixe` | 1 | #1135, #1129, #1136, #1130 Teil 2 | Sonnet 5.5 | kleine, lokale Fixes mit Probe aus dem Review |
 | `pruefung-karte` | 2 | #1120, #1121, #1130 Teil 1, Generatorlauf | Sonnet 5.5 | mechanisch |
+| `abgleich-dosbox-22c` | 1b | Auswertung Sitzung 2 (FILE76A–FILE78, Videos), Umsetzung der Abweichungen (R29-E3 = C) | Opus 5.5 | Spielstandvergleich, Pool, Saisonwechsel |
 | `release-v1` | 3 | Release-Workflow, Version 1.0, Tag `v1.0` | Sonnet 5.5 | Workflow und Doku |
 
 Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielkern in #1135); Sonnet 5.5 für `pruefung-karte`,
@@ -116,6 +118,28 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
   Markerlisten; `tools/reverse-engineering/` nur Generatoren.
 - **Abnahme:** X = 0, Funktionskarte ohne „dokumentiert“ außer „nicht nötig“, Linkprüfung; `--schnell`.
 - **Status:** wartet auf Welle 1.
+
+### Spur `abgleich-dosbox-22c` – Auswertung DOSBox-Aufnahme `runde-22` Sitzung 2 (Welle 1b, R29-E3 = C)
+
+- **Entscheidung Nutzer 01.12.2026:** R29-E3 = C – Sitzung 2 (aufgenommen 01.12.2026, Referenz-PR #47) noch in Runde 29 auswerten und
+  belegte Abweichungen vor v1.0 wie im Original umsetzen. Sitzung 3 (A095, A625) nach v1.0.
+- **Befunde:** A629 (Leihende zwischen Managern), A128, A131, A132, A630 (Talente/Pool der Computervereine am Saisonwechsel), A706
+  (Rückkehr gelisteter Spieler bei 29 im Kader; laut Aufnahme vermutlich nicht eingetreten), Live-Spieltag S01, S02, S05, A450, A472
+  (Videos `videos/r22s2_live_stufe1/2.avi`, nur Bestätigung). Material: `original/spielstaende/` FILE76A, FILE77, FILE78, Bilder
+  `file77_*`, `file78_*`, README-Abschnitt „Runde 22, Sitzung 2“ (Angaben des Nutzers, u. a. „Schon 29 Mann im Team.“, Transferpreis
+  vom Programm bestimmt).
+- **Teile:** 1. Bericht `docs/analyse/abgleich-dosbox-22c.md`: FILE77 → FILE78 im Original gegen Remake (Import FILE77, Saisonwechsel
+  bis zum Stand von FILE78; Pool, Kader, Leihe, Transferliste, Verträge) und Nachbildung (Skripte über em.exe bzw. Bytevergleich mit
+  Ausgabe); Klasse je ID mit Beleg (X/K/E, oder V). 2. Jede belegte Abweichung (V) wie im Original umsetzen, roter Test zuerst, erst
+  **nach Merge von `saisonende`** (gleiche Dateien: Pool, Saisonende); A706 nur, wenn die Aufnahme den Fall belegt, sonst D mit
+  Vermerk. 3. Mehrsaisonprobe, `--schnell`.
+- **Dateien:** Teil 1: `docs/analyse/abgleich-dosbox-22c.md`, Skripte unter `tools/reverse-engineering/abgleich/`, Tests in einer
+  neuen Datei `tests/EishockeyManager.Core.Tests/`, `docs/analyse/restliste-v1-klassen.csv` nur Zeilen der genannten IDs. Teil 2:
+  die für die V nötigen Dateien in `src/EishockeyManager.Core/` (Transfer/Pool/Saisonende, Leihe), im PR je Datei begründet;
+  keine UI-Dateien ohne Rückfrage bei der Leitstelle (Label `spur-wartet`).
+- **Abnahme:** Skript mit Ausgabe (Original/Remake je ID), Bildbelege, rote Tests der V, Mehrsaisonprobe; Marker auf `[ORIGINAL]`
+  bzw. Klasse mit Beleg.
+- **Status:** offen.
 
 ### Spur `release-v1` – v1.0 (Welle 3, R29-D3 = A)
 
