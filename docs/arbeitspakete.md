@@ -78,7 +78,9 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
 - **Abnahme:** rote Tests aus den Proben von #1123 und #1133; Import FILE84 → Saisonwechsel → Ligen, Startordnung und Ereignisse
   gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe; E1 = C: FILE84 → FILE85 bester
   Torhüter DIETZSCH (ES WEIßWASSER), Prämie 200.000 DM wie `file85_03`, Bildschirmfoto der Rangliste.
-- **Status:** offen.
+- **Status:** PR #1142 (Draft), blockiert – Entscheidung Nutzer. Teil 1 #1127 fertig (A667-Abgleich vergleicht Startordnung).
+  Teil 2 #1134 umgesetzt, aber rot: 10 Referenzwerte (Zufallsstrom) und HOK-Rundreise #1146 (fremde Dateien). Teil 3 #1100
+  geklärt: Ursache A198 (Ranglisten über alle Kader statt Pool), Umsetzung = Verhaltensänderung, Vorlage beim Nutzer.
 
 ### Spur `hok-rundreise` – HOK-Export am Markierungstag (Welle 1)
 
