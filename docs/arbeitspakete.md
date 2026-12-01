@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 29 – Planung offen (neue Leitstellen-Sitzung, `docs/vorlagen/leitstelle-start.md`)
+## Aktuelle Runde: Runde 29 – Befunde der Abschlussprüfung, dann v1.0 (Plan 01.12.2026, Go 01.12.2026)
 
 Runde 28 abgeschlossen am 01.12.2026: [archiv/runde-28.md](archiv/runde-28.md). Stand: Restliste V = 0, Abweichungsliste
 [analyse/abweichungen-v1-stand-r28.md](analyse/abweichungen-v1-stand-r28.md), Abschlussprüfung durchgeführt
@@ -18,6 +18,117 @@ Runde 28 abgeschlossen am 01.12.2026: [archiv/runde-28.md](archiv/runde-28.md). 
 17.11.2026):** je Lauf möglichst wenig Tokens für ein brauchbares Ergebnis – Haiku, Sonnet, Opus; Fable nur in Ausnahmefällen.
 **Läufe melden ihr Ende** per Push-Benachrichtigung (Nutzer 22.11.2026, `prozess/anhang.md` F). **ChatGPT-Reviews:** Eingang meldet
 der Nutzer, die Leitstelle schaut nicht selbst nach (Nutzer 01.12.2026).
+
+**Entscheidungen Nutzer 01.12.2026** (Optionen im Plan-PR #1139): R29-D1 = A (Zuschnitt nach Bereich, drei Wellen), R29-D2 = A
+(#1128: Schreiber korrigieren, Merge nach Pflichtprobe in DOSBox, Rückfall C), R29-D3 = A (Erstreviews als Nachprüfung, dann
+`release-v1`), R29-D4 = D (`einzelfixe` Sonnet 5.5, Erstreview Opus 5.5). **Go Nutzer 01.12.2026** (alle Spuren samt Folgeläufen;
+Start nach Merge des Plans). **Base:** `main` `714caa3`.
+
+**Regeln der Runde:**
+
+- Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits, höchstens drei Fortsetzungen; keine
+  geplanten Aufgaben aus Läufen (R15-E4); fremde Tests nach R15-E2 = C; erwartete Werte fremder Tests je Testdatei begründen
+  (R21-D2 = A).
+- Je Befund: Probe aus dem Review nachstellen, roter Regressionstest zuerst (die im Issue genannte Testlücke schließen), dann Fix,
+  `Fixes #<nr>`. Code-Spuren: Erstreview mit allen drei Läufen von `tools/pruefen.sh`, Fixläufe `--schnell`. Wer Saisonwechsel,
+  Kader oder Geld berührt: Mehrsaisonprobe über 4 Saisonwechsel (passiv/aktiv).
+- Belege nach `zusammenarbeit.md` §5 Punkt 7. Neue Befunde ohne P0/P1 als P3-Issue an `pruefung-karte`; ein neuer P0/P1 oder
+  eine neue Abweichung mit Verhaltensänderung wird dem Nutzer vorgelegt, bevor sie umgesetzt wird.
+- Kein `markerliste.py --write` außer in `pruefung-karte` (ein Generatorlauf).
+- Keine neuen Funktionen; nur die Befunde der Abschlussprüfung und der Release-Weg (R29-D3).
+
+**Folge (R29-D1 = A):** Welle 1 `saisonende`, `hok-rundreise`, `einzelfixe` parallel (Dateien disjunkt); Welle 2 `pruefung-karte`
+nach Merge aller Welle-1-Spuren (Generatorlauf, Marker, Doku); Welle 3 `release-v1` (R29-D3 = A) auf dem Endstand. Integration in
+der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
+
+| Spur | Welle | Inhalt | Modell (R29-D4 = D) | Grund |
+|---|---|---|---|---|
+| `saisonende` | 1 | #1127, #1134, #1100 | Opus 5.5 | Saisonwechsel, Pool, em.exe (#1100) |
+| `hok-rundreise` | 1 | #1128 (R29-D2 = A) | Opus 5.5 | HOK-Format, Tageszähler |
+| `einzelfixe` | 1 | #1135, #1129, #1136, #1130 Teil 2 | Sonnet 5.5 | kleine, lokale Fixes mit Probe aus dem Review |
+| `pruefung-karte` | 2 | #1120, #1121, #1130 Teil 1, Generatorlauf | Sonnet 5.5 | mechanisch |
+| `release-v1` | 3 | Release-Workflow, Version 1.0, Tag `v1.0` | Sonnet 5.5 | Workflow und Doku |
+
+Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielkern in #1135); Sonnet 5.5 für `pruefung-karte`,
+`release-v1`. Fixläufe im Modell der Spur. Plan-Review Sonnet 5.5.
+
+### Spur `saisonende` – Saisonwechsel FILE84 → FILE85 und Pool (Welle 1)
+
+- **Befunde:** #1127 (P2, Startordnung 2. Liga nach doppeltem Zwangsabstieg), #1134 (P2, Neuanlage Poolplatz eine Saison zu früh,
+  A945-Übergang), #1100 (P3, Prämie „bester Torhüter“, Klasse offen).
+- **Teile:** 1. #1127: `LeagueTable.SuccessorOrder` (`Season.cs`) – Platz je Paar aus dem Stand vor der Gruppe, nicht aus dem
+  Zwischenstand; A667-Abgleich vergleicht Reihenfolgen statt sortierter Namen. 2. #1134: Reihenfolge `CancelRenewal` und Prüfung
+  verlorener Plätze wie im Original (em.exe-Gegenprobe im Review: Alter 43, Besitzer 0), Test für den Übergang in derselben
+  Saison. 3. #1100: Schlüssel „bester Torhüter“ aus em.exe (Mindestminuten 0x25F64 ff., Liga beim Aufruf Datei 0x5576E vor oder
+  nach dem Tausch) per Nachbildung klären; weicht das Remake ab, im selben Ablauf umsetzen (Prämie 200.000 DM wie `file85_03`),
+  sonst Klasse mit Beleg und Issue schließen.
+- **Dateien:** `src/EishockeyManager.Core/` `Season.cs`, `SeasonFlow.Zwangsabstieg.cs` (nur Code, Marker A667 bleibt für
+  `pruefung-karte`), `Player.Contract.cs`, `Transfer.SeasonEnd.cs`, `Transfer.Pool.cs` (nur Ablauf, Marker A707/A713 bleiben),
+  `StatisticsPlayers.cs`, `StatisticsClub.cs`, `SeasonFlow.FairPlay.cs` und `FinancePremiums.cs` (Aufruf der Prämie, #1100); Tests
+  dazu; Skripte unter `tools/reverse-engineering/abgleich/`;
+  `docs/analyse/abgleich-a667.md` (Nachtrag).
+- **Abnahme:** rote Tests aus den Proben von #1123 und #1133; Import FILE84 → Saisonwechsel → Ligen, Startordnung und Ereignisse
+  gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe.
+- **Status:** offen.
+
+### Spur `hok-rundreise` – HOK-Export am Markierungstag (Welle 1)
+
+- **Befund:** #1128 (P2): Import → Export → Import scheitert bei FILE44/FILE84A („Tagesindex 217 … vor Zähler 218“).
+- **Teile (R29-D2 = A):** 1. Schreiber (`OriginalExport.cs` Z. 266) schreibt Zähler und Tagesindex wie das Original am
+  Markierungstag (217/216 wie FILE44, FILE84A; `OriginalImport.cs` Z. 90 f., Ablehnung Z. 102); Rundreisetest um FILE44 (ohne vorzeitige Rückkehr)
+  und FILE84A ergänzen. 2. Exportierte Stände `FILE44-out.HOK`, `FILE84A-out.HOK` per PR ins Referenz-Repo
+  (`original/spielstaende/export-r29/`, Leitstelle) für die **Pflichtprobe des Nutzers** in DOSBox (laden, Datum und Konto wie
+  das Original, einen Tag weiter). Merge erst nach der Probe (wie R15-D5).
+- **Dateien:** `src/EishockeyManager.Core/OriginalExport.cs`, `OriginalImport.cs` (nur Prüfung Markierungstag); Rundreisetests
+  in `tests/EishockeyManager.Core.Tests/`.
+- **Abnahme:** Probe aus #1125 für FILE44, FILE84A, FILE18, FILE92 mit Rückgabe 0 und bytegleicher EMS nach zweitem Import;
+  Pflichtprobe des Nutzers im PR vermerkt.
+- **Status:** offen.
+
+### Spur `einzelfixe` – Anzeige, Sichern, Buchung (Welle 1)
+
+- **Befunde:** #1135 (P2, WM-Endrunde zeigt Auswärtssieger als Verlierer), #1129 (P2, Sicherndialog ohne Schreibrecht), #1136
+  (P3, Aktiengewinn an `GameState.Book` vorbei), #1130 Teil 2 (P3, Saisonende-Zwischenüberschriften Farbe 7 statt 30).
+- **Teile:** 1. #1135: Tore zur umsortierten Paarung zuordnen (Kern liefert Heim/Gast je Platz bzw. Übersicht liest aus dem
+  Spiel), auch auf den Live-Seiten späterer Runden; Probe aus #1132 als Test. 2. #1129: `Directory.CreateDirectory` in die
+  Übersetzung in `IOException` aufnehmen, Meldung im Spiel statt Absturz (Wortlaut wie andere Schreibfehler des Dialogs).
+  3. #1136: Ergebnis über `GameState.Book` (Kategorie wie bisher), Beträge unverändert
+  (`Stocks_SellWithFeeAndWholePercentRemainder`). 4. #1130 Teil 2: Farbe 30 in `SeasonEndScreen.cs` Z. 88/105, Bildvergleich mit
+  `file85_01`.
+- **Dateien:** `src/EishockeyManager.Core/CupsWorld.cs`, `FinanceStocks.cs`; `src/EishockeyManager.UI/Screens/Competitions/`
+  `WorldCupKnockoutScreen.cs`, `Screens/Live/LivePageScreens.cs` (WM-Live-Seite, #1135), `Screens/SaveLoad/SaveFiles.cs`, `SaveLoadScreen.cs`,
+  `Screens/SeasonEndScreen.cs`; Tests dazu.
+- **Abnahme:** rote Tests aus den Proben von #1132, #1125, #1131; Bildschirmfoto WM-Endrunde und Saisonende; Mehrsaisonprobe
+  entfällt (keine Regeländerung), Finanztest für #1136.
+- **Status:** offen.
+
+### Spur `pruefung-karte` – Marker, Funktionskarte, Doku (Welle 2)
+
+- **Befunde:** #1120 (P2, X-Marker A613, A667, A707, A713 noch `[APPROX]`), #1121 (P3, F068/F076 sind umgesetzt, Karte noch
+  „dokumentiert“), #1130 Teil 1 (P3, A449/A292 in der Abweichungsliste veraltet); dazu neue P3 aus Welle 1.
+- **Teile:** 1. Marker auf `[ORIGINAL]` mit Fundstelle (`OriginalImport.Finance.cs:34`, `SeasonFlow.Zwangsabstieg.cs:205`,
+  `Transfer.Pool.cs:201`, `Transfer.PoolDistribution.cs:104`). 2. Funktionskarte (`tools/reverse-engineering/funktionskarte.py`, Aussagen in
+  `analyse/abschluss-checkliste.md`, `restliste-v1-klassen.csv`, `restliste-v1.md`): F068/F076 auf „umgesetzt“ mit Fundstelle; die
+  übrigen „dokumentiert“ gegen die Klassenliste abgleichen (Skript, Ausgabe im Bericht). 3. Abweichungsliste A449/A292 und CSV
+  nachziehen. 4. `markerliste.py --write`, Abweichungsliste und Restliste neu erzeugen; Kriterien der Checkliste erneut (V = 0,
+  X = 0).
+- **Dateien:** Kommentare in den vier Dateien, `docs/analyse/` (Abweichungsliste samt CSV, Restliste, Checkliste),
+  Markerlisten; `tools/reverse-engineering/` nur Generatoren.
+- **Abnahme:** X = 0, Funktionskarte ohne „dokumentiert“ außer „nicht nötig“, Linkprüfung; `--schnell`.
+- **Status:** wartet auf Welle 1.
+
+### Spur `release-v1` – v1.0 (Welle 3, R29-D3 = A)
+
+- **Ziel:** v1.0 auf dem Endstand nach Welle 2.
+- **Teile:** 1. Workflow `.github/workflows/release.yml` (`workflow_dispatch` und Tag `v*`): Release-Build und Tests ohne
+  Originaldaten, Pakete Windows x64 und Linux x64 (self-contained, **ohne** Originaldateien), Release mit Hinweis, woher die
+  Originaldateien kommen. 2. Version 1.0 (`Directory.Build.props`), `CHANGELOG.md` (kurz, Verweis auf Archiv und
+  Abweichungsliste), README-Abschnitt „Installation“. 3. Nach Merge: Leitstelle startet den Workflow (`gh workflow run release.yml`)
+  bzw. setzt den Tag per Workflow; Nutzer prüft das Paket einmal unter Windows.
+- **Dateien:** `.github/workflows/release.yml`, `Directory.Build.props`, `CHANGELOG.md`, `README.md` (Abschnitt Installation).
+- **Abnahme:** Workflowlauf auf dem Branch per `workflow_dispatch` grün, Paket ohne Originaldateien (Inhaltsliste im PR), alle drei
+  Läufe von `tools/pruefen.sh` (Änderung an `.github/`).
+- **Status:** wartet auf Welle 2.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
