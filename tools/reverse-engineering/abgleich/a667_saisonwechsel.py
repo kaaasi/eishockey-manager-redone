@@ -50,6 +50,12 @@ def names(save):
     return [r.decode("cp437").translate(GAME_TEXT).strip() for r in raw]
 
 
+def place_lists(save, club_names):
+    """Place list DGROUP 0x5CCB (league * 12 + place -> club record): table order, start order of a new season (#1127)."""
+    places = save.block("5CCB")
+    return {LEAGUES[lg]: [club_names[i] for i in places[12 * lg:12 * lg + 12]] for lg in range(3)}
+
+
 def leagues_by_slot(club_names):
     return {LEAGUES[lg]: sorted(club_names[12 * lg:12 * lg + 12]) for lg in range(3)}
 
@@ -87,6 +93,8 @@ foreach (var m in r.Managers)
 g.StartNextSeason();
 foreach (var l in all)
     Console.WriteLine($"LEAGUE|{l}|{string.Join(";", Enumerable.Range(0, g.Clubs.Count).Where(c => g.Clubs[c].League == l).Select(N))}");
+foreach (var l in all)
+    Console.WriteLine($"ORDER|{l}|{string.Join(";", LeagueTable.Compute(g, l, TableView.Gesamt, 0).Select(x => N(x.Club.Index)))}");
 """
 
 
@@ -102,11 +110,13 @@ def remake(path):
                              capture_output=True, text=True, env=dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1"))
     if out.returncode:
         raise SystemExit(out.stdout[-2000:] + out.stderr[-2000:])
-    res = {"LEAGUE": {}, "SHOWN": {}, "EVENTS": [], "HALT": ""}
+    res = {"LEAGUE": {}, "ORDER": {}, "SHOWN": {}, "EVENTS": [], "HALT": ""}
     for line in out.stdout.splitlines():
         part = line.split("|")
         if part[0] == "LEAGUE":
             res["LEAGUE"][part[1]] = sorted(x for x in part[2].split(";") if x)
+        elif part[0] == "ORDER":
+            res["ORDER"][part[1]] = [x for x in part[2].split(";") if x]
         elif part[0] == "SHOWN":
             res["SHOWN"][part[1]] = ([x for x in part[2].split(";") if x], [x for x in part[3].split(";") if x])
         elif part[0] == "EVENTS":
@@ -144,6 +154,19 @@ def main():
             print(f"   (Neulinge aus der Regionalliga, zufällig: Original {', '.join(sorted(new))})")
             fixed = o - new
             ok &= fixed <= r and (not rem or fixed <= set(rem["LEAGUE"][lg]))
+    if rem:
+        # #1127 (Review #1123 P2-1): compare the order, not only the sorted members. Oberliga: the two new regional clubs are
+        # random, their places are skipped.
+        order85 = place_lists(s85, n85)
+        print("\n== Startordnung der neuen Saison (Platzliste 0x5CCB, Bild file85_17)")
+        for lg in LEAGUES:
+            new = set(order85[lg]) - set(n84[:36])
+            soll = [x if x not in new else "*" for x in order85[lg]]
+            ist = [x if s != "*" else "*" for x, s in zip(rem["ORDER"][lg], soll)]
+            same = ist == soll
+            ok &= same
+            print(f"   {lg:10s} Original: {', '.join(soll)}")
+            print(f"   {'':10s} Remake:   {', '.join(ist)}  {'gleich' if same else 'ABWEICHUNG'}")
     print("\n== Fenster „Saisonende“: rot (Absteiger hinein) / grün (Aufsteiger hinein); Bild file85_01")
     for lg in LEAGUES:
         red, green = shown[lg]
@@ -155,7 +178,7 @@ def main():
         print("\n== Fenster „Ereignisse“ (Remake; Bilder file85_02, file85_03)")
         for club, place, events, premium in rem["EVENTS"]:
             print(f"   {club}: {place}, {events}, Prämie {premium} DM")
-    print(f"\nLigen ohne Zufallsneulinge gleich: {'ja' if ok else 'NEIN'}")
+    print(f"\nLigen und Startordnung ohne Zufallsneulinge gleich: {'ja' if ok else 'NEIN'}")
     return 0 if ok else 4
 
 

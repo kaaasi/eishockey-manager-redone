@@ -130,3 +130,15 @@ und eine grüne Gegenfunktion, `SeasonEndScreen`).
   Bereiche rot/grün der Spalten Bundesliga und Zweite Liga sowie rot Oberliga 0 abweichende Pixel; grün Oberliga (Zufallsneulinge)
   und Weltmeister (Zufall) weichen ab.
 
+
+## Nachtrag #1127 (Runde 29, Spur `saisonende` Teil 1)
+
+- Befund (Review #1123 P2-1): Startordnung der 2. Liga in FILE85 falsch (EC BAD NAUHEIM Platz 12 statt 1). `LeagueTable.SuccessorOrder`
+  nahm für den Satz von ES WEIßWASSER den Verein nach Gruppe 0 (EC KASSEL); der zieht in Gruppe 1 in die Oberliga weiter.
+- Umsetzung: Plätze mit Tausch innerhalb der unteren Liga (`InnerMoves`) tragen den Verein nach beiden Gruppen, dieselbe Satzabbildung
+  wie das Fenster „Saisonende“ (`GameState.ShownRelegatedInto`). Bundesliga und Oberliga unverändert.
+- Abgleich: `a667_saisonwechsel.py` vergleicht zusätzlich die Startordnung (Platzliste DGROUP 0x5CCB aus FILE85 gegen
+  `LeagueTable.Compute` am Spieltag 0; Oberliga ohne die zwei Zufallsneulinge). Exit 0 mit Fix, Exit 4 ohne Fix (Zweite Liga
+  „ABWEICHUNG“). Damit gilt die Restlücke „Tabellen `file85_16…18` nur als Ligazugehörigkeit“ für die Reihenfolge als geschlossen.
+- Tests `SaisonendeStartordnungTests`: FILE84 → Saisonwechsel (Originaldaten) und synthetisch gegen eine Satztausch-Nachbildung
+  (beide Gruppen nacheinander, 0x36169), dazu doppelter Platz nur in Gruppe 1.
