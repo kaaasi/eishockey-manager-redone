@@ -103,9 +103,13 @@ public sealed class WorldCupKnockoutScreen : Screen
                     sections.Add((title, []));
                 var (home, away) = pairs[k];
                 var match = stage < wm.Knockout.Count ? wm.Knockout[stage].ElementAtOrDefault(k) : null;
+                // Nach dem Spiel sortiert der Kern Sieger links/Verlierer rechts (CupsWorld, Plätze 8·Termin+2k, +1); das Spiel
+                // behält seine Heim-Gast-Reihenfolge – die Tore gehören deshalb zum Land, nicht zur Seite (#1135).
+                var leftIsHome = match is null || match.Home == home;
                 sections[^1].Rows.Add(match is null
                     ? new WorldCupKnockoutRow(home, away, 0, 0, 0)
-                    : new WorldCupKnockoutRow(home, away, match.HomeGoals, match.AwayGoals, wm.MarksOf(stage, k)));
+                    : new WorldCupKnockoutRow(home, away, leftIsHome ? match.HomeGoals : match.AwayGoals,
+                        leftIsHome ? match.AwayGoals : match.HomeGoals, wm.MarksOf(stage, k)));
             }
         }
         return sections.Select(s => new WorldCupKnockoutSection(s.Title, s.Rows)).ToList();
