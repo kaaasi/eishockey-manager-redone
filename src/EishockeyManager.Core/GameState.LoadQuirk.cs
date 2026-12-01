@@ -18,14 +18,17 @@ namespace EishockeyManager.Core;
 /// <para>
 /// Im Remake: Zähler zum Tag d = <see cref="DayCounter.Of"/>(d) + <see cref="LoadCounterOffset"/> (<see cref="Counter"/>), der
 /// Finanztag (<see cref="FinanceDay"/>, Datum und Zähler des Tagesabschlusses) läuft dem Tag um den Versatz voraus. Remake-Spielstände
-/// und Importe anderer Stände haben den Versatz 0.
+/// und Importe anderer Stände haben den Versatz 0. #1145 (Nutzer 01.12.2026, E2 = A): Ein nach diesem Laden gesicherter Stand (FILE84,
+/// FILE84B: 15.04., Zähler 218, Index 216) trägt am Index weiter die Markierung; sein Laden zählt erneut weiter, Versatz 2 (Saisonende
+/// „1. Mai“, Bild <c>file85_02</c>).
 /// </para>
 /// </remarks>
 public sealed partial class GameState
 {
     /// <summary>
-    /// Versatz des Tageszählers 0x3B7 gegen <see cref="DayCounter.Of"/> (0 oder 1): 1 nach dem HOK-Import eines im Menü des
-    /// Markierungstags gesicherten Stands, bis zum Saisonwechsel (siehe Klassenkommentar).
+    /// Versatz des Tageszählers 0x3B7 gegen <see cref="DayCounter.Of"/>: 1 nach dem HOK-Import eines im Menü des Markierungstags
+    /// gesicherten Stands, 2 nach dem Import eines danach gesicherten Stands (#1145, FILE84), bis zum Saisonwechsel (siehe
+    /// Klassenkommentar und <see cref="OriginalImport.MarkerDayLoadOffset"/>).
     /// </summary>
     public int LoadCounterOffset { get; private set; }
 
@@ -41,19 +44,25 @@ public sealed partial class GameState
     /// <summary>
     /// Zweiter Tageswechsel nach dem Laden eines am Markierungstag gesicherten Stands (Datei 0x54D41 → 0x55073 → 0x55204): Zähler
     /// + 1, Tagesabschluss des neuen Zählers wie im Hauptweg (<see cref="AdvanceFinance"/> mit <c>clubDay: true</c>; Jugendteams und
-    /// Talentsuche haben am Zähler 218 nichts zu tun), Takt 0x07169, Wanderung und Stadionbau nur bei Zähler ≡ 0/4 bzw. ≡ 0.
+    /// Talentsuche haben an den Zählern 218/219 nichts zu tun), Takt 0x07169, Wanderung und Stadionbau nur bei Zähler ≡ 0/4 bzw. ≡ 0.
+    /// <paramref name="offset"/> ist der Versatz nach dem Laden (<see cref="OriginalImport.MarkerDayLoadOffset"/>): 1 für FILE44
+    /// (217/216), 2 für einen nach dem Laden gesicherten Stand (#1145, FILE84: 218/216 → 219). Die Tagesabschlüsse bis zum gesicherten
+    /// Zähler stecken schon im HOK; der Finanztag springt ohne Abschluss dorthin, gerechnet wird nur der des Ladens.
     /// [APPROX] Die Neuaufstellung 0x426BC und 0x952C(m, 0) je Manager (Datei 0x552E3–0x55329) sind schon im HOK enthalten (gleicher
     /// Kader, gleiche Einstellung) und werden nicht wiederholt; ebenso die Rücksetzungen Datei 0x550A0–0x55202.
     /// </summary>
-    internal void ReopenMarkerDayAfterLoad()
+    internal void ReopenMarkerDayAfterLoad(int offset)
     {
-        LoadCounterOffset = 1;
+        ArgumentOutOfRangeException.ThrowIfLessThan(offset, 1);
         var day = CurrentDay;
-        AdvanceFinance(day, clubDay: true); // Finanztag + 1: Zähler 218, 15. April
+        LoadCounterOffset = offset - 1;
+        FinanceDay = Math.Max(FinanceDay, FinanceTarget(day)); // Stand des HOK (gesicherter Zähler), kein eigener Abschluss
+        LoadCounterOffset = offset;
+        AdvanceFinance(day, clubDay: true); // Finanztag + 1: Zähler 218 (15. April) bzw. 219 (16. April)
         if (MatchEngine.IsDriftDay(Counter(day)))
         {
-            // Wie im Hauptweg (Datei 0x5525A–0x552D3). #703 (R701-03): nicht erreichbar – der Import lässt nur den 13. April mit
-            // Zähler 218 zu (OriginalImport, SavedOnMarkerDay), 218 mod 7 = 1; der Zweig steht nur für die Vollständigkeit der Regel.
+            // Wie im Hauptweg (Datei 0x5525A–0x552D3). #703 (R701-03): mit Versatz 1 nicht erreichbar (Zähler 218, 218 mod 7 = 1),
+            // mit Versatz 2 ebenso wenig (219 mod 7 = 2); erst ein Stand nach mehrmaligem Laden erreicht Zähler 221/224.
             MatchEngine.DriftTeamValues(this, TeamValueDrift.Weekly);
             foreach (var manager in Managers.ToList())
                 ManagerDailyRun(day, manager);

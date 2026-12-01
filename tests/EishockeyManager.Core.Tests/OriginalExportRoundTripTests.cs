@@ -290,13 +290,15 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         Assert.True(exported.ChecksumsValid);
         if (Skipped.Contains(file))
         {
-            // #1128: Der Export ist wieder importierbar (vorher „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“), mit
-            // gleichem Datum, Zählerstand und Konto.
+            // #1128: Der Export ist wieder importierbar (vorher „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“). #1145
+            // (Nutzer 01.12.2026, E2 = A): Wie im Original zählt das erneute Laden einen Tag weiter (Versatz 2, 16. April); der Tag des
+            // Remakes bleibt 216. Das Konto ist darum nicht verglichen (Tagesabschluss des 16. April).
             Assert.True(OriginalImport.SavedOnMarkerDay(original));
             var again = GameState.ImportOriginal(exported, database, Seed);
-            Assert.Equal(game.DateText, again.DateText);
-            Assert.Equal(game.Counter(game.CurrentDay), again.Counter(again.CurrentDay));
-            Assert.Equal(game.Managers.Select(m => m.Money), again.Managers.Select(m => m.Money));
+            Assert.Equal(game.CurrentDay, again.CurrentDay);
+            Assert.Equal(game.LoadCounterOffset + 1, again.LoadCounterOffset);
+            Assert.Equal(game.Counter(game.CurrentDay) + 1, again.Counter(again.CurrentDay));
+            Assert.Equal(game.FinanceDay + 1, again.FinanceDay);
             return null;
         }
         var flags = (OriginalImport.Mode(original) == GameMode.WorldOnly ? When.WorldOnly : When.Always)

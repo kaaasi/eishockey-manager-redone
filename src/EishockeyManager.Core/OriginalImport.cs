@@ -83,24 +83,46 @@ public static partial class OriginalImport
         return GameText.Decode(end < 0 ? raw : raw[..end]);
     }
 
-    /// <summary>Regel 5: Remake-Tag = Tageszähler DGROUP 0x3B7 − 1 (10. September = Zähler 1 = Tag 0).</summary>
-    public static int Day(OriginalSaveGame save) => BinaryPrimitives.ReadInt32LittleEndian(save.Block("03B7")) - 1;
+    /// <summary>
+    /// Regel 5: Remake-Tag = Tageszähler DGROUP 0x3B7 − 1 (10. September = Zähler 1 = Tag 0). #1145: Ein nach dem Laden eines
+    /// Markierungstag-Stands gesicherter Stand (<see cref="MarkerDayLoadOffset"/> ≥ 2) steht im Remake am Tag des Index (216), der
+    /// Zähler läuft ihm voraus.
+    /// </summary>
+    public static int Day(OriginalSaveGame save) => Counter(save) - 1 - Math.Max(0, MarkerDayLoadOffset(save) - 1);
+
+    private static int Counter(OriginalSaveGame save) => BinaryPrimitives.ReadInt32LittleEndian(save.Block("03B7"));
 
     /// <summary>
     /// Im Menü des Markierungstags gesichert (Tagesindex DGROUP 0xA969 = Zähler 0x3B7 − 1, sonst gleich)? [ORIGINAL] Der Tageswechsel
     /// 0x55204 läuft dort vor dem Menü 0x55350, der Index zählt erst danach (Datei 0x553A2); FILE22, FILE44 und FILE84A (14.04.1994; FILE84A = FILE44 gepatcht, Zähler unverändert): 217/216.
     /// Nach dem Laden läuft dieser Tageswechsel erneut (GameState.LoadQuirk.cs). Unterstützt ist der 13. April (Markierung 255 am
-    /// Ende der Vereinssaison); einen anderen Stand dieser Art lehnt der Import ab.
+    /// Ende der Vereinssaison); einen anderen Stand dieser Art lehnt der Import ab. Stände, die nach dem Laden eines solchen Stands
+    /// gesichert sind (FILE84, FILE84B), zählen hier nicht mit (<see cref="MarkerDayLoadOffset"/> ≥ 2).
     /// </summary>
-    public static bool SavedOnMarkerDay(OriginalSaveGame save)
+    public static bool SavedOnMarkerDay(OriginalSaveGame save) => MarkerDayLoadOffset(save) == 1;
+
+    /// <summary>
+    /// Ladeversatz des Tageszählers nach dem Laden (<c>GameState.LoadCounterOffset</c>): Zähler 0x3B7 − Tagesindex 0xA969, wenn der
+    /// Index auf dem Markierungstag 216 (13. April, Markierung 255) steht und der Zähler ihm vorausläuft; sonst 0 (Zähler = Index).
+    /// [ORIGINAL] 1: im Menü des Markierungstags gesichert (FILE22, FILE44, FILE84A: 217/216, siehe <see cref="SavedOnMarkerDay"/>).
+    /// 2 (#1145, Nutzer 01.12.2026 E2 = A): nach dem Laden eines solchen Stands gesichert (FILE84, FILE84B: 15.04., 218/216) – der Index
+    /// bleibt 216 und trägt die Markierung, beim Laden läuft der Tageswechsel 0x55204 also erneut (Datei 0x54D41 → 0x55073): Zähler
+    /// 219, Saisonende „Montag, 1. Mai 1994“ (Bild <c>original/spielstaende/bilder/file85_02.png</c>). [APPROX] Ab 3 (Stand nach
+    /// zweimaligem Laden, z. B. Export eines importierten FILE84) folgt der Versatz derselben Regel, ohne eigenen Originalstand;
+    /// begrenzt auf Zähler &lt; 233 (Saisonende, Datei 0x26F55).
+    /// </summary>
+    public static int MarkerDayLoadOffset(OriginalSaveGame save)
     {
-        var counter = Day(save) + 1;
+        var counter = Counter(save);
         var index = BinaryPrimitives.ReadInt16LittleEndian(save.Block("A969"));
-        if (index != counter - 1)
-            return false;
-        if (Day(save) != SeasonCalendar.ClubSeasonEnd + 1)
+        if (index >= counter)
+            return 0;
+        var offset = counter - index;
+        if (index == SeasonCalendar.ClubSeasonEnd + 1 && counter < GameState.SeasonEndCounter)
+            return offset;
+        if (offset == 1)
             throw new InvalidDataException($"Tagesindex {index} (DGROUP 0xA969) vor Zähler {counter} außerhalb des 13. April.");
-        return true;
+        return 0; // wie bisher: Index zwei oder mehr zurück außerhalb des Markierungstags ohne Versatz
     }
 
     /// <summary>Regel 5: Saison = 1993 + Saisonzähler DGROUP 0x3BD.</summary>
@@ -144,8 +166,8 @@ public sealed partial class GameState
         var game = CreateImported(save, database, clubOf, managerCount, seed);
         game.ReplayTo(save);
         game.ApplyOriginal(save, clubOf, database);
-        if (OriginalImport.SavedOnMarkerDay(save))
-            game.ReopenMarkerDayAfterLoad(); // Entscheidung Nutzer 09.11.2026 (C): Ladeeigenheit wie im Original
+        if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
+            game.ReopenMarkerDayAfterLoad(offset); // Entscheidung Nutzer 09.11.2026 (C), #1145 (01.12.2026, E2 = A): wie im Original
         return game;
     }
 

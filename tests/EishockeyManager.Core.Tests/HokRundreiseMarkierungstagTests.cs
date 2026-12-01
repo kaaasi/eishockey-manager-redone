@@ -45,15 +45,12 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Abnahme #1128: Import → Export → Import gelingt für FILE44, FILE84A, FILE18 und FILE92 (vorher rot für FILE44/FILE84A);
-    /// Datum, Zählerstand und Konto bleiben, und ab dem zweiten Import ist die Rundreise ein Fixpunkt (Export und Spielstand des
-    /// Remakes byte-gleich). Der erste Import gleicht dem zweiten nicht byte-weise: Der Import holt bekannte Felder nicht zurück
-    /// (Feldkarte, OriginalExportRoundTripTests.KnownLoss), und der Export vom Markierungstag lädt ohne Ladeversatz (Tag 217 statt
-    /// Tag 216 mit Versatz 1; zum Original siehe PR der Spur, Restlücke).
+    /// Abnahme #1128: Import → Export → Import gelingt für FILE18 und FILE92 (Stände ohne Markierungstag); Datum, Zählerstand und
+    /// Konto bleiben, und ab dem zweiten Import ist die Rundreise ein Fixpunkt (Export und Spielstand des Remakes byte-gleich). Der
+    /// erste Import gleicht dem zweiten nicht byte-weise: Der Import holt bekannte Felder nicht zurück (Feldkarte,
+    /// OriginalExportRoundTripTests.KnownLoss). FILE44/FILE84A: <see cref="Reimport_AfterMarkerDayLoad_CountsOnEachLoad_LikeFile84B"/>.
     /// </summary>
     [GameDataTheory]
-    [InlineData("FILE44.HOK")]
-    [InlineData("FILE84A.HOK")]
     [InlineData("FILE18.HOK")]
     [InlineData("FILE92.HOK")]
     public void Reimport_KeepsDateAndMoney_SecondRoundTripIsFixpoint(string file)
@@ -74,5 +71,124 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         foreach (var (block, _, data) in second.Blocks)
             Assert.True(data.AsSpan().SequenceEqual(thirdExport.Block(block.Name)), $"{file}: Block {block.Name} nach dem dritten Import anders");
         Assert.Equal(SaveGame.Save(again), SaveGame.Save(third));
+    }
+
+    /// <summary>
+    /// Abnahme #1128 mit #1145 (Nutzer 01.12.2026, E2 = A): Import → Export → Import gelingt für FILE44 und FILE84A (vorher rot:
+    /// „Tagesindex 217 … vor Zähler 218“). Wie im Original zählt jedes Laden eines solchen Stands einen Tag weiter: Der Re-Import
+    /// des Exports (15.04., 218/216 wie FILE84B) steht wie der Import von FILE84B auf „Montag, 16. April“ (Zähler 219, Versatz 2),
+    /// der nächste auf „Dienstag, 17. April“ (Versatz 3, [APPROX] ohne Originalstand); Tag des Remakes und Kader bleiben.
+    /// Ein Fixpunkt besteht hier wie im Original nicht.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE44.HOK")]
+    [InlineData("FILE84A.HOK")]
+    public void Reimport_AfterMarkerDayLoad_CountsOnEachLoad_LikeFile84B(string file)
+    {
+        var first = Import(Save(file));
+        var exported = Export(first);
+        Assert.True(exported.ChecksumsValid);
+        var again = Import(exported);
+        var file84B = Import(Save("FILE84B.HOK"));
+        output.WriteLine($"{file}: {first.DateText} → {again.DateText} → FILE84B {file84B.DateText}");
+        Assert.Equal((216, 2, 219, 218), (again.CurrentDay, again.LoadCounterOffset, again.Counter(again.CurrentDay), again.FinanceDay));
+        Assert.Equal(file84B.DateText, again.DateText);
+        Assert.Equal("Montag, 16. April  1994", again.DateText);
+        Assert.Equal(first.Managers.Select(m => (m.Name, m.ClubIndex)), again.Managers.Select(m => (m.Name, m.ClubIndex)));
+
+        var second = Export(again);
+        Assert.Equal(219, BitConverter.ToInt32(second.Block("03B7")));
+        Assert.Equal(216, BitConverter.ToInt16(second.Block("A969")));
+        var third = Import(second);
+        Assert.Equal((216, 3, 220, 219), (third.CurrentDay, third.LoadCounterOffset, third.Counter(third.CurrentDay), third.FinanceDay));
+        Assert.Equal("Dienstag, 17. April  1994", third.DateText);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] #1145 (Nutzer 01.12.2026, E2 = A), Regressionstest (vorher rot: Versatz 0, Tag 217, „Sonntag, 15. April“): FILE84 und
+    /// FILE84B sind nach dem Laden eines Markierungstag-Stands gesichert (Datum 15.04.1994, Zähler 218, Tagesindex 216 = Zähler − 2).
+    /// Index 216 trägt weiter die Markierung 255, das Original zählt beim Laden erneut weiter (Datei 0x54D41 → 0x55073 → 0x55204,
+    /// GameState.LoadQuirk.cs): Zähler 219, „Montag, 16. April“; der Tag des Remakes bleibt der Index 216, Versatz 2.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE84.HOK")]
+    [InlineData("FILE84B.HOK")]
+    public void Import_SavedAfterMarkerDayLoad_CountsOnceMore_SixteenthOfApril(string file)
+    {
+        var save = Save(file);
+        Assert.Equal(218, BitConverter.ToInt32(save.Block("03B7")));
+        Assert.Equal(216, BitConverter.ToInt16(save.Block("A969")));
+        var game = Import(save);
+        Assert.Equal(2, game.LoadCounterOffset);
+        Assert.Equal(216, game.CurrentDay);
+        Assert.Equal(218, game.FinanceDay);
+        Assert.Equal(219, game.Counter(game.CurrentDay));
+        Assert.Equal("Montag, 16. April  1994", game.DateText);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] #1145, Beleg <c>original/spielstaende/bilder/file85_02.png</c>: FILE84 geladen und bis zum Saisonwechsel gespielt →
+    /// „Saisonende“ am „Montag, 1. Mai 1994“ (vorher rot: Finanztag 231, 29. April). FILE44 (Versatz 1) bleibt beim 30. April
+    /// (<c>file46_2</c>).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE44.HOK", 1, 4, 30)]
+    [InlineData("FILE84.HOK", 2, 5, 1)]
+    public void SeasonEnd_AfterImport_File84FirstOfMay_File44ThirtiethOfApril(string file, int offset, int month, int day)
+    {
+        var game = Import(Save(file));
+        Assert.Equal(offset, game.LoadCounterOffset);
+        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        {
+            Assert.True(guard < 500, "Saisonende nicht erreicht");
+            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
+                game.AutoNominate();
+            game.Continue();
+        }
+        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonCalendar.SeasonEnd + offset, game.FinanceDay);
+        var date = SeasonCalendar.LayoutDate(game.FinanceDay);
+        Assert.Equal((month, day), (date.Month, date.Day));
+        output.WriteLine($"{file}: {SeasonCalendar.Format(game.FinanceDay, game.Season)}");
+    }
+
+    /// <summary>
+    /// Mehrsaisonprobe zu #1145: Versatz 2 von FILE84 übersteht Speichern und Laden des Remakes und endet beim Saisonwechsel
+    /// (Datei 0x26F55); danach vier Saisonwechsel ohne Versatz, passiv und aktiv (je Saison ein Stadionauftrag).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void File84_Offset2_SurvivesSave_EndsAtSeasonChange_FourSeasons(bool active)
+    {
+        var imported = Import(Save("FILE84.HOK"));
+        var game = SaveGame.Load(SaveGame.Save(imported)).Game!;
+        Assert.Equal(2, game.LoadCounterOffset);
+        Assert.Equal(imported.DateText, game.DateText);
+        Assert.Equal(imported.FinanceDay, game.FinanceDay);
+
+        var me = game.Managers[0];
+        for (var season = 0; season < 4; season++)
+        {
+            if (active)
+            {
+                me.Money = Math.Max(me.Money, 100_000_000);
+                var level = game.Finance(me).Stadium.Level(StadiumFeature.Gastronomie);
+                if (game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1) is { } quote)
+                    Assert.True(game.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
+            }
+            TestSeason.PlayRegularSeason(game);
+            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            {
+                Assert.True(guard < 5000, "Saisonende nicht erreicht");
+                if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
+                    game.AutoNominate();
+                game.Continue();
+            }
+            Assert.Equal(SeasonCalendar.SeasonEnd + (season == 0 ? 2 : 0), game.FinanceDay);
+            game.StartNextSeason();
+            Assert.Equal(0, game.LoadCounterOffset);
+        }
+        Assert.Equal(1997, game.Season);
     }
 }

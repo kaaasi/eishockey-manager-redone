@@ -263,12 +263,13 @@ public sealed partial class GameState
         // Markierungstags gesicherten Stands (LoadCounterOffset 1) steht der Zähler einen Tag weiter, der Index bleibt
         // (GameState.LoadQuirk.cs); das Original sichert dann Datum 15.04., Zähler 218, Index 216 – FILE84B (FILE84A geladen, „Neuer“,
         // gesichert; docs/vorlagen/dosbox-aufnahme.md Sitzung 5 A667). Vorher schrieb der Export Index 217 und Datum 14.04.; der
-        // Import lehnte das ab.
+        // Import lehnte das ab. #1145: Mit Versatz 2 (Import von FILE84) bleibt der Index ebenso stehen (16.04., 219/216); jedes
+        // weitere Laden zählt den Zähler weiter, nicht den Index.
         OriginalExport.Write32(w.Block("5A20"), 0, date.Day);
         OriginalExport.Write32(w.Block("5A1C"), 0, date.Month - 1);
         OriginalExport.Write32(w.Block("5A18"), 0, year);
         OriginalExport.Write32(w.Block("03B7"), 0, Counter(CurrentDay));
-        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - LoadCounterOffset);
+        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - Math.Min(LoadCounterOffset, 1));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
         // [APPROX] DGROUP 0xA8A0: an den Ständen meist der Monat (0-basiert, FILE16A 1, FILE36 10, FILE44 3), Ende Januar 8 (FILE13).
