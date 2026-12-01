@@ -229,8 +229,8 @@ public sealed partial class GameState
         var cost = holding.PurchaseCost - rest;
         holding.Count -= count;
         holding.PurchaseCost = rest;
-        manager.Money += revenue;
-        Finance(manager).Book.Add(FinanceCategory.Aktien, revenue - cost);
+        manager.Money += cost; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht Book
+        Book(manager, FinanceCategory.Aktien, revenue - cost);
         return count;
     }
 
