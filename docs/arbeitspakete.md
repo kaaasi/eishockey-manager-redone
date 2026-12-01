@@ -78,9 +78,10 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
 - **Abnahme:** rote Tests aus den Proben von #1123 und #1133; Import FILE84 → Saisonwechsel → Ligen, Startordnung und Ereignisse
   gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe; E1 = C: FILE84 → FILE85 bester
   Torhüter DIETZSCH (ES WEIßWASSER), Prämie 200.000 DM wie `file85_03`, Bildschirmfoto der Rangliste.
-- **Status:** PR #1142 (Draft), blockiert – Entscheidung Nutzer. Teil 1 #1127 fertig (A667-Abgleich vergleicht Startordnung).
-  Teil 2 #1134 umgesetzt, aber rot: 10 Referenzwerte (Zufallsstrom) und HOK-Rundreise #1146 (fremde Dateien). Teil 3 #1100
-  geklärt: Ursache A198 (Ranglisten über alle Kader statt Pool), Umsetzung = Verhaltensänderung, Vorlage beim Nutzer.
+- **Status:** PR #1142, fertig – Review. Teil 1 #1127 fertig (A667-Abgleich vergleicht Startordnung). Teil 2 #1134 fertig: 10
+  Referenzwerte fremder Tests nach R15-E2 = C angepasst (Rückschaltprobe src/ von 59a454c → rot); dazu #1146 (kein Angebot mit
+  Betrag 0 wie em.exe 0x3FB47/Datei 0x2B96A, `a1146_angebot_betrag0.py`) und #1144 (Satzfolge `SuccessorSlots` wie #1127) nach
+  Entscheidung Leitstelle (PR-Kommentar). Teil 3 #1100 geklärt (A198), Umsetzung wartet auf Entscheidung des Nutzers.
 
 ### Spur `hok-rundreise` – HOK-Export am Markierungstag (Welle 1)
 
