@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 29 – Befunde der Abschlussprüfung, dann v1.0 (Plan 01.12.2026, Go offen)
+## Aktuelle Runde: Runde 29 – Befunde der Abschlussprüfung, dann v1.0 (Plan 01.12.2026, Go 01.12.2026)
 
 Runde 28 abgeschlossen am 01.12.2026: [archiv/runde-28.md](archiv/runde-28.md). Stand: Restliste V = 0, Abweichungsliste
 [analyse/abweichungen-v1-stand-r28.md](analyse/abweichungen-v1-stand-r28.md), Abschlussprüfung durchgeführt
@@ -19,8 +19,10 @@ Runde 28 abgeschlossen am 01.12.2026: [archiv/runde-28.md](archiv/runde-28.md). 
 **Läufe melden ihr Ende** per Push-Benachrichtigung (Nutzer 22.11.2026, `prozess/anhang.md` F). **ChatGPT-Reviews:** Eingang meldet
 der Nutzer, die Leitstelle schaut nicht selbst nach (Nutzer 01.12.2026).
 
-**Entscheidungen** (Optionen im Plan-PR): R29-D1 Zuschnitt, R29-D2 #1128, R29-D3 Weg zu v1.0, R29-D4 Modelle – offen. Der Plan
-unten setzt die Empfehlungen voraus (D1 = A, D2 = A, D3 = A, D4 = D). **Base:** aktueller `main` beim Start (nach #1137).
+**Entscheidungen Nutzer 01.12.2026** (Optionen im Plan-PR #1139): R29-D1 = A (Zuschnitt nach Bereich, drei Wellen), R29-D2 = A
+(#1128: Schreiber korrigieren, Merge nach Pflichtprobe in DOSBox, Rückfall C), R29-D3 = A (Erstreviews als Nachprüfung, dann
+`release-v1`), R29-D4 = D (`einzelfixe` Sonnet 5.5, Erstreview Opus 5.5). **Go Nutzer 01.12.2026** (alle Spuren samt Folgeläufen;
+Start nach Merge des Plans). **Base:** `main` `714caa3`.
 
 **Regeln der Runde:**
 
