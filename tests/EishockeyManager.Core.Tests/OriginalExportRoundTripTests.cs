@@ -194,8 +194,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     /// <summary>
     /// Stände, die (1) nicht prüft: im Menü des Markierungstags gesichert – der Import lässt den Tageswechsel nach dem Laden erneut
     /// laufen (Ladeeigenheit, GameState.LoadQuirk.cs; Nutzer 09.11.2026 C), Börse, Zähler und Zinsen stehen danach einen Tag weiter.
+    /// Statt des Feldvergleichs prüft (1) für sie den erneuten Import des Exports (#1128, Spur hok-rundreise; FILE84A = FILE44
+    /// gepatcht, Referenz-PR #44).
     /// </summary>
-    private static readonly HashSet<string> Skipped = ["FILE22.HOK", "FILE44.HOK"];
+    private static readonly HashSet<string> Skipped = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
 
     public static TheoryData<string> Saves()
     {
@@ -206,7 +208,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
                      "FILE14", "FILE15", "FILE16", "FILE16A", "FILE17", "FILE18", "FILE19", "FILE20", "FILE21", "FILE22", "FILE23", "FILE24",
                      "FILE25", "FILE26", "FILE27", "FILE28", "FILE29", "FILE30", "FILE31", "FILE32", "FILE33", "FILE34", "FILE35", "FILE36",
                      "FILE37", "FILE37A", "FILE38", "FILE39", "FILE40", "FILE41", "FILE43", "FILE43A", "FILE44", "FILE44A", "FILE44B",
-                     "FILE46", "FILE47", "FILE48", "FILE49", "FILE49A", "FILE75", "FILE76",
+                     "FILE46", "FILE47", "FILE48", "FILE49", "FILE49A", "FILE75", "FILE76", "FILE84A",
                  })
             data.Add(file + ".HOK");
         return data;
@@ -288,7 +290,13 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         Assert.True(exported.ChecksumsValid);
         if (Skipped.Contains(file))
         {
+            // #1128: Der Export ist wieder importierbar (vorher „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“), mit
+            // gleichem Datum, Zählerstand und Konto.
             Assert.True(OriginalImport.SavedOnMarkerDay(original));
+            var again = GameState.ImportOriginal(exported, database, Seed);
+            Assert.Equal(game.DateText, again.DateText);
+            Assert.Equal(game.Counter(game.CurrentDay), again.Counter(again.CurrentDay));
+            Assert.Equal(game.Managers.Select(m => m.Money), again.Managers.Select(m => m.Money));
             return null;
         }
         var flags = (OriginalImport.Mode(original) == GameMode.WorldOnly ? When.WorldOnly : When.Always)

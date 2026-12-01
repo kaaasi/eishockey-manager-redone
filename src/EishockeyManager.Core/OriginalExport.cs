@@ -229,8 +229,10 @@ public sealed partial class GameState
 
     private void WriteHeaderAndSetup(OriginalSaveWriter w)
     {
-        var date = SeasonCalendar.LayoutDate(CurrentDay);
-        var year = SeasonCalendar.Year(CurrentDay, Season);
+        // Nach dem Laden eines am Markierungstag gesicherten Stands steht das Datum auf dem Finanztag (15. April, GameState.LoadQuirk.cs).
+        var dateDay = FinanceTarget(CurrentDay);
+        var date = SeasonCalendar.LayoutDate(dateDay);
+        var year = SeasonCalendar.Year(dateDay, Season);
         var level = Managers[0].Level;
         w.HeaderYear = year;
         foreach (var m in Managers)
@@ -256,14 +258,17 @@ public sealed partial class GameState
         // [ORIGINAL] Spielmodus DGROUP 0xD0B9 (1 nur Weltkugel, 2 nur Fahne, 4 beide).
         w.Block("D0B9")[0] = (byte)Mode;
 
-        // [ORIGINAL] Datum DGROUP 0x5A20/0x5A1C/0x5A18 (Monat 0-basiert), Tageszähler 0x3B7 und Tagesindex 0xA969 (gleich; im Menü des
-        // Markierungstags gesichert eins kleiner, LoadCounterOffset), Saisonzähler 0x3BD, Saisonjahr 0x3BB (FILE01 1993, FILE14 1994).
+        // [ORIGINAL] Datum DGROUP 0x5A20/0x5A1C/0x5A18 (Monat 0-basiert), Tageszähler 0x3B7 und Tagesindex 0xA969 (sonst gleich),
+        // Saisonzähler 0x3BD, Saisonjahr 0x3BB (FILE01 1993, FILE14 1994). #1128 (Spur hok-rundreise): Nach dem Laden eines im Menü des
+        // Markierungstags gesicherten Stands (LoadCounterOffset 1) steht der Zähler einen Tag weiter, der Index bleibt
+        // (GameState.LoadQuirk.cs); das Original sichert dann Datum 15.04., Zähler 218, Index 216 – FILE84B (FILE84A geladen, „Neuer“,
+        // gesichert; docs/vorlagen/dosbox-aufnahme.md Sitzung 5 A667). Vorher schrieb der Export Index 217 und Datum 14.04.; der
+        // Import lehnte das ab.
         OriginalExport.Write32(w.Block("5A20"), 0, date.Day);
         OriginalExport.Write32(w.Block("5A1C"), 0, date.Month - 1);
         OriginalExport.Write32(w.Block("5A18"), 0, year);
-        var counter = Counter(CurrentDay);
-        OriginalExport.Write32(w.Block("03B7"), 0, counter);
-        OriginalExport.Write16(w.Block("A969"), 0, counter - LoadCounterOffset);
+        OriginalExport.Write32(w.Block("03B7"), 0, Counter(CurrentDay));
+        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - LoadCounterOffset);
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
         // [APPROX] DGROUP 0xA8A0: an den Ständen meist der Monat (0-basiert, FILE16A 1, FILE36 10, FILE44 3), Ende Januar 8 (FILE13).

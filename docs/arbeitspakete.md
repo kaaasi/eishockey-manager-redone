@@ -95,7 +95,7 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
   in `tests/EishockeyManager.Core.Tests/`.
 - **Abnahme:** Probe aus #1125 für FILE44, FILE84A, FILE18, FILE92 mit Rückgabe 0 und bytegleicher EMS nach zweitem Import;
   Pflichtprobe des Nutzers im PR vermerkt; #1145: FILE84 → Saisonende „Montag, 1. Mai 1994“ (`file85_02`), FILE44 30. April.
-- **Status:** offen.
+- **Status:** Teil 1 fertig, PR #1141 (Draft): Export nach dem Laden wie das Original 15.04./218/216 (FILE84B) statt 217/216 – Abweichung vom Plan, Begründung im PR; neuer Befund #1145 (Import 218/216, Entscheidung Nutzer). Teil 2 wartet auf Ablage durch die Leitstelle.
 
 ### Spur `einzelfixe` – Anzeige, Sichern, Buchung (Welle 1)
 
