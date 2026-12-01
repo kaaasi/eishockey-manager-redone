@@ -23,7 +23,7 @@ der Nutzer, die Leitstelle schaut nicht selbst nach (Nutzer 01.12.2026).
 (#1128: Schreiber korrigieren, Merge nach Pflichtprobe in DOSBox, Rückfall C), R29-D3 = A (Erstreviews als Nachprüfung, dann
 `release-v1`), R29-D4 = D (`einzelfixe` Sonnet 5.5, Erstreview Opus 5.5). **Nachtrag Nutzer 01.12.2026:** E1 = C (#1100 vor v1.0, Fortsetzung 2 von `saisonende`), E2 = A (#1145 in
 `hok-rundreise`), R29-E3 = C (Spur `abgleich-dosbox-22c`). **Go Nutzer 01.12.2026** (alle Spuren samt Folgeläufen;
-Start nach Merge des Plans). **Base:** `main` `714caa3`.
+Start nach Merge des Plans). **Base:** `main` beim Start der Spur (Plan `714caa3`).
 
 **Regeln der Runde:**
 
@@ -38,7 +38,8 @@ Start nach Merge des Plans). **Base:** `main` `714caa3`.
 - Kein `markerliste.py --write` außer in `pruefung-karte` (ein Generatorlauf).
 - Keine neuen Funktionen; nur die Befunde der Abschlussprüfung und der Release-Weg (R29-D3).
 
-**Folge (R29-D1 = A):** Welle 1 `saisonende`, `hok-rundreise`, `einzelfixe` parallel (Dateien disjunkt); Welle 2 `pruefung-karte`
+**Folge (R29-D1 = A):** Welle 1 `saisonende`, `hok-rundreise`, `einzelfixe` parallel (Dateien disjunkt); Welle 1b `abgleich-dosbox-22c`
+(R29-E3 = C; Teil 1 parallel, Teil 2 nach Merge von `saisonende`); Welle 2 `pruefung-karte`
 nach Merge aller Welle-1-Spuren und von `abgleich-dosbox-22c` (Generatorlauf, Marker, Doku); Welle 3 `release-v1` (R29-D3 = A) auf dem Endstand. Integration in
 der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
 
@@ -51,7 +52,7 @@ der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
 | `abgleich-dosbox-22c` | 1b | Auswertung Sitzung 2 (FILE76A–FILE78, Videos), Umsetzung der Abweichungen (R29-E3 = C) | Opus 5.5 | Spielstandvergleich, Pool, Saisonwechsel |
 | `release-v1` | 3 | Release-Workflow, Version 1.0, Tag `v1.0` | Sonnet 5.5 | Workflow und Doku |
 
-Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielkern in #1135); Sonnet 5.5 für `pruefung-karte`,
+Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleich-dosbox-22c` (Spielkern in #1135); Sonnet 5.5 für `pruefung-karte`,
 `release-v1`. Fixläufe im Modell der Spur. Plan-Review Sonnet 5.5.
 
 ### Spur `saisonende` – Saisonwechsel FILE84 → FILE85 und Pool (Welle 1)
@@ -63,28 +64,37 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
   verlorener Plätze wie im Original (em.exe-Gegenprobe im Review: Alter 43, Besitzer 0), Test für den Übergang in derselben
   Saison. 3. #1100: Schlüssel „bester Torhüter“ aus em.exe (Mindestminuten 0x25F64 ff., Liga beim Aufruf Datei 0x5576E vor oder
   nach dem Tausch) per Nachbildung klären; weicht das Remake ab, im selben Ablauf umsetzen (Prämie 200.000 DM wie `file85_03`),
-  sonst Klasse mit Beleg und Issue schließen.
+  sonst Klasse mit Beleg und Issue schließen. **Nachtrag (Nutzer 01.12.2026, E1 = C, Fortsetzung 2):** Ranglisten und
+  Einzelprämien über die Poolplätze wie em.exe (nur Spielerpool, 199 Plätze; Quote ab > 399 Minuten), Statistikwerte freier
+  Poolplätze im Import und im Spielbetrieb; A198 entfällt. 4. (Leitstelle, Fortsetzung 1) #1146 (Werbeangebot Betrag 0, em.exe
+  0x3FB47) und #1144 (`SuccessorSlots` wie #1127).
 - **Dateien:** `src/EishockeyManager.Core/` `Season.cs`, `SeasonFlow.Zwangsabstieg.cs` (nur Code, Marker A667 bleibt für
   `pruefung-karte`), `Player.Contract.cs`, `Transfer.SeasonEnd.cs`, `Transfer.Pool.cs` (nur Ablauf, Marker A707/A713 bleiben),
   `StatisticsPlayers.cs`, `StatisticsClub.cs`, `SeasonFlow.FairPlay.cs` und `FinancePremiums.cs` (Aufruf der Prämie, #1100); Tests
   dazu; Skripte unter `tools/reverse-engineering/abgleich/`;
-  `docs/analyse/abgleich-a667.md` (Nachtrag).
+  `docs/analyse/abgleich-a667.md` (Nachtrag). Erweitert (Leitstelle): `OriginalImport.Finance.cs` (nur Betragsfilter, #1146),
+  `FinanceSponsors.cs`, `SeasonFlow.LeagueSlots.cs` (#1144); für E1 = C Ranglisten-Bildschirm(e) unter
+  `src/EishockeyManager.UI/Screens/Statistics/` und der Import der Statistikwerte freier Poolplätze (minimal, `OriginalImport*`).
 - **Abnahme:** rote Tests aus den Proben von #1123 und #1133; Import FILE84 → Saisonwechsel → Ligen, Startordnung und Ereignisse
-  gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe.
+  gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe; E1 = C: FILE84 → FILE85 bester
+  Torhüter DIETZSCH (ES WEIßWASSER), Prämie 200.000 DM wie `file85_03`, Bildschirmfoto der Rangliste.
 - **Status:** offen.
 
 ### Spur `hok-rundreise` – HOK-Export am Markierungstag (Welle 1)
 
-- **Befund:** #1128 (P2): Import → Export → Import scheitert bei FILE44/FILE84A („Tagesindex 217 … vor Zähler 218“).
+- **Befunde:** #1128 (P2): Import → Export → Import scheitert bei FILE44/FILE84A („Tagesindex 217 … vor Zähler 218“); #1145 (P2,
+  Nutzer E2 = A): Import eines nach dem Laden gesicherten Markierungstag-Stands (15.04., 218/216) mit Ladeversatz 2 wie das Original.
 - **Teile (R29-D2 = A):** 1. Schreiber (`OriginalExport.cs` Z. 266) schreibt Zähler und Tagesindex wie das Original am
   Markierungstag (217/216 wie FILE44, FILE84A; `OriginalImport.cs` Z. 90 f., Ablehnung Z. 102); Rundreisetest um FILE44 (ohne vorzeitige Rückkehr)
   und FILE84A ergänzen. 2. Exportierte Stände `FILE44-out.HOK`, `FILE84A-out.HOK` per PR ins Referenz-Repo
   (`original/spielstaende/export-r29/`, Leitstelle) für die **Pflichtprobe des Nutzers** in DOSBox (laden, Datum und Konto wie
-  das Original, einen Tag weiter). Merge erst nach der Probe (wie R15-D5).
-- **Dateien:** `src/EishockeyManager.Core/OriginalExport.cs`, `OriginalImport.cs` (nur Prüfung Markierungstag); Rundreisetests
+  das Original, einen Tag weiter). Merge erst nach der Probe (wie R15-D5). Abweichung (Leitstelle, wie Original FILE84B): Export schreibt 15.04./218/216;
+  Ablage als `EXPORT44.HOK`/`EXPORT84.HOK` (8.3-Namen), Probe bestanden (Referenz-PR #45/#46). 3. #1145: Ladeversatz 2 (Fortsetzung 1).
+- **Dateien:** `src/EishockeyManager.Core/OriginalExport.cs`, `OriginalImport.cs` (Markierungstag), `GameState.LoadQuirk.cs` (#1145);
+  Rundreisetests
   in `tests/EishockeyManager.Core.Tests/`.
 - **Abnahme:** Probe aus #1125 für FILE44, FILE84A, FILE18, FILE92 mit Rückgabe 0 und bytegleicher EMS nach zweitem Import;
-  Pflichtprobe des Nutzers im PR vermerkt.
+  Pflichtprobe des Nutzers im PR vermerkt; #1145: FILE84 → Saisonende „Montag, 1. Mai 1994“ (`file85_02`), FILE44 30. April.
 - **Status:** offen.
 
 ### Spur `einzelfixe` – Anzeige, Sichern, Buchung (Welle 1)
@@ -107,7 +117,9 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
 ### Spur `pruefung-karte` – Marker, Funktionskarte, Doku (Welle 2)
 
 - **Befunde:** #1120 (P2, X-Marker A613, A667, A707, A713 noch `[APPROX]`), #1121 (P3, F068/F076 sind umgesetzt, Karte noch
-  „dokumentiert“), #1130 Teil 1 (P3, A449/A292 in der Abweichungsliste veraltet); dazu neue P3 aus Welle 1.
+  „dokumentiert“), #1130 Teil 1 (P3, A449/A292 in der Abweichungsliste veraltet); dazu neue P3 aus Welle 1: #1149
+  (#1129-Test Skip statt `return`), #1150 (Saisonende 1-Pixel-Versatz), Kopfkommentar `OriginalImport.Finance.cs` Z. 101 (Betrag 0,
+  #1146 belegt), A198 entfällt (E1 = C) in Abweichungsliste und CSV.
 - **Teile:** 1. Marker auf `[ORIGINAL]` mit Fundstelle (`OriginalImport.Finance.cs:34`, `SeasonFlow.Zwangsabstieg.cs:205`,
   `Transfer.Pool.cs:201`, `Transfer.PoolDistribution.cs:104`). 2. Funktionskarte (`tools/reverse-engineering/funktionskarte.py`, Aussagen in
   `analyse/abschluss-checkliste.md`, `restliste-v1-klassen.csv`, `restliste-v1.md`): F068/F076 auf „umgesetzt“ mit Fundstelle; die
@@ -139,6 +151,8 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
   keine UI-Dateien ohne Rückfrage bei der Leitstelle (Label `spur-wartet`).
 - **Abnahme:** Skript mit Ausgabe (Original/Remake je ID), Bildbelege, rote Tests der V, Mehrsaisonprobe; Marker auf `[ORIGINAL]`
   bzw. Klasse mit Beleg.
+- **Hinweis:** Teil 1 prüft zuerst Datum/Zähler von FILE77 (14.04., Markierungstag, Versatz 1 wie FILE44) und nennt eine
+  Abhängigkeit von `hok-rundreise` (#1141, Ladeversatz). Die Referenz-README nennt noch „Auswertung nach v1.0“; es gilt R29-E3 = C.
 - **Status:** offen.
 
 ### Spur `release-v1` – v1.0 (Welle 3, R29-D3 = A)
