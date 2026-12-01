@@ -284,6 +284,14 @@ public sealed partial class GameState
                 var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, Random);
                 var boards = kind == AdSlotKind.Bande ? SponsorRules.Boards(m, Random) : 1;
                 var (months, option) = SponsorRules.Duration(Random);
+                // [ORIGINAL] #1146: Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
+                // Option; Werbebildschirm (Datei 0x2B96A–0x2B972) und Import zählen Betrag 0 als kein Angebot
+                // (a1146_angebot_betrag0.py). Die Würfe oben bleiben, das Angebot entfällt.
+                if (amount == 0)
+                {
+                    offers.Remove(p);
+                    continue;
+                }
                 offers[p] = new SponsorOffer(kind, p, months, boards, FinanceRules.ToMarks(amount), option, rating);
             }
             // Nach Partner geordnet neu aufbauen: Die Reihenfolge eines Dictionary hängt sonst von früheren
