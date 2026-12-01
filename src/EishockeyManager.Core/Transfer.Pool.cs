@@ -855,6 +855,8 @@ public sealed partial class TransferMarket
             for (var turn = 0; turn < game.Managers.Count; turn++)
                 foreach (var slot in _pool)
                     game.RenewAgedPoolPlayer(slot);
+        // [ORIGINAL] #1134: Verhandlungen (Datei 0x27B64 ff.) nach der Poolschleife und vor den neuen Namen (0x56467).
+        game.ResolveRenewalsWithoutScreen();
         Rename(game, nationals: true, random, HeldNames(game), exchange: true);
         Rename(game, nationals: false, random, HeldNames(game), exchange: true); // nach dem Tausch neu bestimmt
     }
