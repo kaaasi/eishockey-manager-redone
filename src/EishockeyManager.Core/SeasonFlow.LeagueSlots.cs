@@ -207,7 +207,14 @@ public sealed partial class GameState
         {
             var members = membersOf[league];
             // [ORIGINAL] A665: Platztausch innerhalb der unteren Liga (Datei 0x5636D, 0x36169) gilt auch für Vereine, die in der Liga bleiben.
-            var inner = record.InnerMoves.Where(m => m.Lower == league).ToDictionary(m => m.Slot, m => m.Club);
+            // #1144 (wie #1127 in LeagueTable.SuccessorOrder): Der Satz trägt den Verein nach beiden Gruppen (Gruppe 1 nach Gruppe 0,
+            // Datei 0x56137–0x5636D), nicht den Zwischenstand nach Gruppe 0 (InnerMove.Club) – dieselbe Satzabbildung wie das Fenster
+            // „Saisonende“ (ShownRelegatedInto). FILE84: Satz von ES WEIßWASSER → EC KASSEL → EC BAD NAUHEIM.
+            var moves = record.InnerMoves.Where(m => m.Lower == league).ToList();
+            var shown = moves.Count > 0 ? ShownRelegatedInto(record, league) : [];
+            var inner = new Dictionary<int, int>();
+            for (var i = 0; i < moves.Count && i < shown.Count; i++)
+                inner[moves[i].Slot] = shown[i];
             var order = StoredSlots(league).Select(c => inner.TryGetValue(c, out var q) ? q : partner.TryGetValue(c, out var p) && !members.Contains(c) ? p : c)
                 .Where(members.Contains).Distinct().ToList();
             order.AddRange(members.Where(c => !order.Contains(c)).Order());
