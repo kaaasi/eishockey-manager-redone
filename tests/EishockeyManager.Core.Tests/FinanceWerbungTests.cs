@@ -186,17 +186,27 @@ public class FinanceWerbungTests
         Assert.True(SponsorRules.IsOfferDay(new DateOnly(1990, 2, 28)));
     }
 
-    /// <summary>#133: Der Angebotsbetrag nutzt die gespeicherte Bewertung (Feld 0x97CE), sie wird nicht neu berechnet.</summary>
+    /// <summary>
+    /// #133: Der Angebotsbetrag nutzt die gespeicherte Bewertung (Feld 0x97CE), sie wird nicht neu berechnet.
+    /// Spur saisonende (Runde 29, #1146, R15-E2 = C): Bewertung 1 statt 0 – bei 0 ist der Betrag 0, und ein Angebot mit Betrag 0
+    /// gilt wie im Original als keins ([ORIGINAL] 0x3FB47 Datei 0x3FC73, Werbebildschirm Datei 0x2B96A; WerbeangebotBetragNullTests).
+    /// Rückschaltprobe: src/ von 6597a53 + dieser Test → rot (Angebot über 0 DM bei Bewertung 0).
+    /// </summary>
     [Fact]
     public void Offers_UseStoredRating()
     {
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
-        game.Finance(me).SponsorRating = 0;
+        Assert.NotEqual(1, SponsorRating.Compute(game, me)); // Vorbedingung: gespeicherter Wert ≠ berechneter
+        game.Finance(me).SponsorRating = 1;
         game.RefreshSponsorOffers(me, noDice: true);
         var offer = game.Ads(me).OfferFrom(AdSlotKind.Bande, 0)!;
-        Assert.Equal(0, offer.MonthlyAmount);
-        Assert.Equal(0, offer.Rating);
+        Assert.Equal(1, offer.Rating);
+        Assert.InRange(offer.MonthlyAmount, 1, FinanceRules.ToMarks(SponsorRules.OfferAmountThirds(1, AdSlotKind.Bande, 0, 22, new MaxRandom())));
+
+        game.Finance(me).SponsorRating = 0;
+        game.RefreshSponsorOffers(me, noDice: true);
+        Assert.Null(game.Ads(me).OfferFrom(AdSlotKind.Bande, 0));
     }
 
     /// <summary>
