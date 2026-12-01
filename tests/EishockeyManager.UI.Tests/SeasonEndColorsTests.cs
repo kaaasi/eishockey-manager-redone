@@ -40,4 +40,33 @@ public class SeasonEndColorsTests
         Assert.Contains((byte)12, used);
         Assert.Contains((byte)22, used);
     }
+
+    /// <summary>
+    /// #1130 Teil 2: Wettbewerbsnamen (Zeilen 46/54) und Ligaköpfe (Zeile 136) stehen in Palettenfarbe 30, nicht 7
+    /// (<c>file85_01</c>, Referenz-Repo <c>original/spielstaende/bilder</c>).
+    /// </summary>
+    [GameDataFact]
+    public void Subheadings_UseColor30()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var guard = 0;
+        while (d.Host.Current is not SeasonEndScreen && guard++ < 20000)
+        {
+            SquadKeeper.KeepSquads(d.Host.Game!);
+            d.Advance();
+        }
+        Assert.IsType<SeasonEndScreen>(d.Host.Current);
+        d.Frame();
+
+        byte[] Band(int y0, int y1) => Enumerable.Range(y0, y1 - y0)
+            .SelectMany(y => Enumerable.Range(10, Surface.Width - 20).Select(x => d.Surface.Pixels[y * Surface.Width + x])).ToArray();
+        foreach (var (y0, y1) in new[] { (44, 62), (134, 146) })
+        {
+            var band = Band(y0, y1);
+            var heading = band.Count(c => c == SeasonEndScreen.SubheadingColor);
+            var old = band.Count(c => c == 7);
+            Assert.True(heading > 0 && heading > 3 * old, $"Zeilen {y0}–{y1}: Farbe 30 = {heading}, Farbe 7 = {old}");
+        }
+    }
 }

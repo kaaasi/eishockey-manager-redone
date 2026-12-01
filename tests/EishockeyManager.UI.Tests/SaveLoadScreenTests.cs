@@ -64,6 +64,19 @@ public class SaveLoadScreenTests : IDisposable
         Assert.Equal([path], Directory.GetFiles(_directory));
     }
 
+    /// <summary>
+    /// #1129: Ordner ohne Schreibrecht anlegen → <see cref="IOException"/> (Meldung „Fehler beim Dateizugriff !“), keine
+    /// <see cref="UnauthorizedAccessException"/>. <c>/sys/kernel</c> verweigert das Anlegen auch dem Superuser (EPERM).
+    /// </summary>
+    [Fact]
+    public void WriteAtomic_MissingWritePermissionForDirectory_ThrowsIOException()
+    {
+        if (!OperatingSystem.IsLinux() || !Directory.Exists("/sys/kernel"))
+            return; // Plattformersatz ohne Linux-sysfs (CI und Arbeitsumgebung sind Linux)
+        var path = Path.Combine("/sys/kernel", "em-test-" + Guid.NewGuid().ToString("N"), "X.ems");
+        Assert.ThrowsAny<IOException>(() => SaveFiles.WriteAtomic(path, [1]));
+    }
+
     [Fact]
     public void List_ShowsDirectoriesFirst_AndMarksOnlySavesAsSelectable()
     {

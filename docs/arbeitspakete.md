@@ -100,7 +100,7 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
   `Screens/SeasonEndScreen.cs`; Tests dazu.
 - **Abnahme:** rote Tests aus den Proben von #1132, #1125, #1131; Bildschirmfoto WM-Endrunde und Saisonende; Mehrsaisonprobe
   entfällt (keine Regeländerung), Finanztest für #1136.
-- **Status:** offen.
+- **Status:** fertig, PR #1143 (Draft aufgehoben, Nachprüfung durch Leitstelle); Teile 1–4 umgesetzt, `--schnell` 4218/0/0.
 
 ### Spur `pruefung-karte` – Marker, Funktionskarte, Doku (Welle 2)
 

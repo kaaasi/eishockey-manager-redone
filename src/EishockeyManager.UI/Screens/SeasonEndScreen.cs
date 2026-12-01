@@ -23,6 +23,8 @@ public sealed class SeasonEndScreen : Screen
     public const byte WindowFill = 4;
     private const byte TextColor = 1;
     private const byte HeadingColor = 7;
+    /// <summary>[ORIGINAL] Zwischenüberschriften (Wettbewerbsnamen, Ligaköpfe): Palettenfarbe 30 (<c>file85_01</c>, #1130).</summary>
+    public const byte SubheadingColor = 30;
     private const byte Shadow = 0;
     private const byte LineColor = 1;
     // [ORIGINAL] Datei 0x4CCB4: Farben der Zeichen DGROUP 0x5358[Art] = 18 (Absteiger), 12 (Aufsteiger), 22 (Meister).
@@ -85,9 +87,9 @@ public sealed class SeasonEndScreen : Screen
             };
             s.Blit(sheet, icon, x - 7, 35);
             var (l1, l2) = TitleLabels[i];
-            Widgets.ShadowText(s, flow, x, 46, l1, HeadingColor, Shadow);
+            Widgets.ShadowText(s, flow, x, 46, l1, SubheadingColor, Shadow);
             if (l2.Length > 0)
-                Widgets.ShadowText(s, flow, x, 54, l2, HeadingColor, Shadow);
+                Widgets.ShadowText(s, flow, x, 54, l2, SubheadingColor, Shadow);
 
             if (Record.Titles.TryGetValue(TitleOrder[i], out var winner))
             {
@@ -102,7 +104,7 @@ public sealed class SeasonEndScreen : Screen
         foreach (var league in Enum.GetValues<League>())
         {
             var i = (int)league;
-            Widgets.ShadowText(s, flow, LeagueHeaderCenters[i], 136, SeasonInfo.LeagueName(league), HeadingColor, Shadow);
+            Widgets.ShadowText(s, flow, LeagueHeaderCenters[i], 136, SeasonInfo.LeagueName(league), SubheadingColor, Shadow);
             var x = LeagueColumns[i];
             var top = new List<(string Mark, byte Color, int Club)>();
             if (league == League.Bundesliga && Record.Titles.TryGetValue(Title.GermanChampion, out var champion))

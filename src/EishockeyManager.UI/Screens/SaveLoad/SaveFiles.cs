@@ -166,12 +166,13 @@ public static class SaveFiles
     /// <exception cref="IOException">Schreiben nicht möglich.</exception>
     public static void WriteAtomic(string path, byte[] data)
     {
-        var directory = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
         var temp = path + TempSuffix;
         try
         {
+            // Anlegen des Ordners gehört in die Übersetzung: fehlendes Schreibrecht ist ein Dateizugriffsfehler (#1129).
+            var directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
             File.WriteAllBytes(temp, data);
             File.Move(temp, path, overwrite: true);
         }
