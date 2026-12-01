@@ -164,7 +164,7 @@ ChatGPT GPT-6.2 Astra (Codex mit Netz), Auswertung Leitstelle.
   Grundlage ist der Checklistenbericht; Gegenstand sind Originaltreue und konkrete Fehler, Testlücken getrennt; fehlen in Codex
   Originaldaten, steht „Originaldaten nicht geprüft“ im Teilbericht (`anhang.md` C). Die Leitstelle
   gibt die Kurzaufrufe aus `review-anfrage.md` (Gesamtreview, `anhang.md` C) und wertet aus.
-- **Status:** wartet auf Welle 2.
+- **Status:** Checklistenbericht fertig (PR #1119, Stand `main` f6e3c6c): Kriterien 3 und 5 nicht ganz erfüllt (Issues #1120, #1121), Rest erfüllt; Prüfteile ChatGPT offen.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
