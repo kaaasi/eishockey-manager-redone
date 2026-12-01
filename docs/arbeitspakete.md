@@ -64,7 +64,8 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
   sonst Klasse mit Beleg und Issue schließen.
 - **Dateien:** `src/EishockeyManager.Core/` `Season.cs`, `SeasonFlow.Zwangsabstieg.cs` (nur Code, Marker A667 bleibt für
   `pruefung-karte`), `Player.Contract.cs`, `Transfer.SeasonEnd.cs`, `Transfer.Pool.cs` (nur Ablauf, Marker A707/A713 bleiben),
-  `StatisticsPlayers.cs`, `StatisticsClub.cs`; Tests dazu; Skripte unter `tools/reverse-engineering/abgleich/`;
+  `StatisticsPlayers.cs`, `StatisticsClub.cs`, `SeasonFlow.FairPlay.cs` und `FinancePremiums.cs` (Aufruf der Prämie, #1100); Tests
+  dazu; Skripte unter `tools/reverse-engineering/abgleich/`;
   `docs/analyse/abgleich-a667.md` (Nachtrag).
 - **Abnahme:** rote Tests aus den Proben von #1123 und #1133; Import FILE84 → Saisonwechsel → Ligen, Startordnung und Ereignisse
   gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe.
@@ -74,7 +75,7 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
 
 - **Befund:** #1128 (P2): Import → Export → Import scheitert bei FILE44/FILE84A („Tagesindex 217 … vor Zähler 218“).
 - **Teile (R29-D2 = A):** 1. Schreiber (`OriginalExport.cs` Z. 266) schreibt Zähler und Tagesindex wie das Original am
-  Markierungstag (217/216 wie FILE44, FILE84A; `OriginalImport.cs` Z. 90 f.); Rundreisetest um FILE44 (ohne vorzeitige Rückkehr)
+  Markierungstag (217/216 wie FILE44, FILE84A; `OriginalImport.cs` Z. 90 f., Ablehnung Z. 102); Rundreisetest um FILE44 (ohne vorzeitige Rückkehr)
   und FILE84A ergänzen. 2. Exportierte Stände `FILE44-out.HOK`, `FILE84A-out.HOK` per PR ins Referenz-Repo
   (`original/spielstaende/export-r29/`, Leitstelle) für die **Pflichtprobe des Nutzers** in DOSBox (laden, Datum und Konto wie
   das Original, einen Tag weiter). Merge erst nach der Probe (wie R15-D5).
@@ -95,7 +96,7 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
   (`Stocks_SellWithFeeAndWholePercentRemainder`). 4. #1130 Teil 2: Farbe 30 in `SeasonEndScreen.cs` Z. 88/105, Bildvergleich mit
   `file85_01`.
 - **Dateien:** `src/EishockeyManager.Core/CupsWorld.cs`, `FinanceStocks.cs`; `src/EishockeyManager.UI/Screens/Competitions/`
-  `WorldCupKnockoutScreen.cs` (und die WM-Live-Seite, falls betroffen), `Screens/SaveLoad/SaveFiles.cs`, `SaveLoadScreen.cs`,
+  `WorldCupKnockoutScreen.cs`, `Screens/Live/LivePageScreens.cs` (WM-Live-Seite, #1135), `Screens/SaveLoad/SaveFiles.cs`, `SaveLoadScreen.cs`,
   `Screens/SeasonEndScreen.cs`; Tests dazu.
 - **Abnahme:** rote Tests aus den Proben von #1132, #1125, #1131; Bildschirmfoto WM-Endrunde und Saisonende; Mehrsaisonprobe
   entfällt (keine Regeländerung), Finanztest für #1136.
@@ -106,11 +107,12 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe` (Spielker
 - **Befunde:** #1120 (P2, X-Marker A613, A667, A707, A713 noch `[APPROX]`), #1121 (P3, F068/F076 sind umgesetzt, Karte noch
   „dokumentiert“), #1130 Teil 1 (P3, A449/A292 in der Abweichungsliste veraltet); dazu neue P3 aus Welle 1.
 - **Teile:** 1. Marker auf `[ORIGINAL]` mit Fundstelle (`OriginalImport.Finance.cs:34`, `SeasonFlow.Zwangsabstieg.cs:205`,
-  `Transfer.Pool.cs:201`, `Transfer.PoolDistribution.cs:104`). 2. Funktionskarte F068/F076 auf „umgesetzt“ mit Fundstelle; die
+  `Transfer.Pool.cs:201`, `Transfer.PoolDistribution.cs:104`). 2. Funktionskarte (`tools/reverse-engineering/funktionskarte.py`, Aussagen in
+  `analyse/abschluss-checkliste.md`, `restliste-v1-klassen.csv`, `restliste-v1.md`): F068/F076 auf „umgesetzt“ mit Fundstelle; die
   übrigen „dokumentiert“ gegen die Klassenliste abgleichen (Skript, Ausgabe im Bericht). 3. Abweichungsliste A449/A292 und CSV
   nachziehen. 4. `markerliste.py --write`, Abweichungsliste und Restliste neu erzeugen; Kriterien der Checkliste erneut (V = 0,
   X = 0).
-- **Dateien:** Kommentare in den vier Dateien, `docs/analyse/` (Funktionskarte, Abweichungsliste samt CSV, Restliste, Checkliste),
+- **Dateien:** Kommentare in den vier Dateien, `docs/analyse/` (Abweichungsliste samt CSV, Restliste, Checkliste),
   Markerlisten; `tools/reverse-engineering/` nur Generatoren.
 - **Abnahme:** X = 0, Funktionskarte ohne „dokumentiert“ außer „nicht nötig“, Linkprüfung; `--schnell`.
 - **Status:** wartet auf Welle 1.
