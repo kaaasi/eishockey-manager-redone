@@ -48,8 +48,11 @@ public sealed partial class GameState
     /// <paramref name="offset"/> ist der Versatz nach dem Laden (<see cref="OriginalImport.MarkerDayLoadOffset"/>): 1 für FILE44
     /// (217/216), 2 für einen nach dem Laden gesicherten Stand (#1145, FILE84: 218/216 → 219). Die Tagesabschlüsse bis zum gesicherten
     /// Zähler stecken schon im HOK; der Finanztag springt ohne Abschluss dorthin, gerechnet wird nur der des Ladens.
-    /// [APPROX] Die Neuaufstellung 0x426BC und 0x952C(m, 0) je Manager (Datei 0x552E3–0x55329) sind schon im HOK enthalten (gleicher
-    /// Kader, gleiche Einstellung) und werden nicht wiederholt; ebenso die Rücksetzungen Datei 0x550A0–0x55202.
+    /// Danach wie im Original je Manager die Neuaufstellung 0x426BC (nur mit „automatisch aufstellen“) und 0x952C(m, 0) (Datei
+    /// 0x552E3–0x55329, Markierung 255): #1155 (Review #1153 P2-2) – FILE84A (gepatcht <c>tausch=2:3</c>) trägt auf Satz 3 noch die
+    /// Vereinsfelder 0x18–0x1B des getauschten Vereins, FILE84B (FILE84A im Original geladen und gesichert) die aus der Aufstellung
+    /// von KÖLNER EC; die Grundeinnahme des April-Abschlusses (0x3E657) liest sie (Pflichtprobe EXPORT84, <c>export84_2</c>).
+    /// [APPROX] Die Rücksetzungen Datei 0x550A0–0x55202 stecken schon im HOK und werden nicht wiederholt.
     /// </summary>
     internal void ReopenMarkerDayAfterLoad(int offset)
     {
@@ -67,6 +70,9 @@ public sealed partial class GameState
             foreach (var manager in Managers.ToList())
                 ManagerDailyRun(day, manager);
         }
+        // [ORIGINAL] Datei 0x552E3–0x55329: je Satz m < [0x386] 0x375 = 0x376, Neuaufstellung 0x426BC, dann 0x952C(m, 0).
+        ApplyAutoLineups();
+        UpdateManagerTeamValues();
     }
 
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>
