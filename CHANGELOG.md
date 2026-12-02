@@ -4,7 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Ausführ
 
 ## [1.0]
 
-Erste Fassung, die sich wie das Original (Eishockey Manager, Software 2000, DOS 1993) verhält.
+Erste Fassung, die sich im Wesentlichen wie das Original (Eishockey Manager, Software 2000, DOS 1993) verhält;
+Abweichungen siehe [Hinweise](#hinweise).
 
 ### Enthalten
 
@@ -12,7 +13,7 @@ Erste Fassung, die sich wie das Original (Eishockey Manager, Software 2000, DOS 
   Aufstellung, Taktik, Verträge, Transfer, Training), Saison mit Spieltagen, Tabellen, Play-Offs, Auf- und Abstieg,
   Saisonende, DEB-Pokal, Europapokal, WM, Highscore, Spielerstatistiken.
 - Live-Spiel mit Anzeigetafel, Reporter und Torszenen (abschaltbar), Sound und Musik.
-- Sichern und Laden, auch von Original-Spielständen (`*.HOK`).
+- Sichern und Laden; Laden von Original-Spielständen (`*.HOK`).
 - Werkzeug `emtool` (Export von Grafiken, Datenbank, Bildschirmfotos).
 
 ### Hinweise

@@ -5,7 +5,6 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ['v*']
     paths-ignore: ['docs/**', '**/*.md']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -63,11 +62,11 @@ jobs:
 
   # Lauffähige Zwischenstände zum Herunterladen (Actions → Lauf → Artifacts).
   # Die Originaldateien müssen daneben im Ordner "gamedata" liegen.
-  # Nur auf Anforderung (workflow_dispatch) oder bei Versions-Tags v*: Jeder Push auf main erzeugte sonst
+  # Nur auf Anforderung (workflow_dispatch; Tags v* übernimmt release.yml): Jeder Push auf main erzeugte sonst
   # 3 × ~36 MB, bei 14 Tagen Aufbewahrung weit über den 500 MB Artefakt-Speicher von GitHub Free.
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     strategy:
       matrix:

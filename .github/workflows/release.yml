@@ -2,12 +2,12 @@
 # für Windows x64 und Linux x64 (self-contained). Die Pakete enthalten KEINE Originaldateien (AGENTS.md §2.1).
 #
 # Starten:
-#   - Tag `v*` auf einem Commit von main (nur wenn der Tag zu `Version` in Directory.Build.props passt), oder
 #   - „Run workflow“ / `gh workflow run release.yml -f release=<keins|entwurf|veroeffentlichen>`:
 #       keins             nur Pakete als Artefakte (7 Tage), kein Release (Standard, z. B. zum Prüfen auf einem Branch)
 #       entwurf           zusätzlich ein Entwurfs-Release (nicht öffentlich), von jedem Branch möglich
 #       veroeffentlichen  öffentliches Release `v<Version>` mit Tag auf dem gebauten Commit; nur auf main
-# Mit dem Workflow angelegte Tags lösen keinen weiteren Lauf aus (GITHUB_TOKEN).
+# Tag nicht von Hand pushen, Weg über workflow_dispatch (ein von Hand gepushter Tag `v*` löst diesen Workflow ebenfalls aus,
+# nur wenn er zu `Version` in Directory.Build.props passt). Mit dem Workflow angelegte Tags lösen keinen weiteren Lauf aus (GITHUB_TOKEN).
 name: Release
 
 on:

@@ -76,7 +76,7 @@ dotnet run --project src/EishockeyManager.Tools -- screens gamedata screens setu
 - [x] **v0.2 – Rahmen:** Titel, Spielvorbereitung, Hauptmenü
 - [x] **v0.3 – Manager & Mannschaft:** Finanzen, Werbung, Stadion, Jugend, Posteingang, Aufstellung, Taktik, Verträge, Transfer, Training (Formeln teils angenähert)
 - [x] **v0.4 – Saison:** Spieltage, Tabellen, Play-Offs, Aufstiegsrunden, Auf-/Abstieg, Saisonende, Spielende, Stärken, DEB-Pokal, Europapokal, WM, Spielmodus „nur Weltkugel“, Pokaltabellen, Highscore, Paarungen Liga, Spielerstatistiken ✔ (Restpunkte: [restliste-v1.md](docs/analyse/restliste-v1.md))
-- [x] **v0.5 – Laden/Sichern, Einstellungen, Sound und Musik** (Import `*.HOK` zurückgestellt)
+- [x] **v0.5 – Laden/Sichern, Einstellungen, Sound und Musik**
 - [x] **v0.9 – Live-Spiel (optional abschaltbar):** Anzeigetafel, Reporter, Torszenen – bewusst als letzter Schritt vor v1.0
 - [x] **v1.0 – Parität:** verhält sich wie das Original ([CHANGELOG](CHANGELOG.md), [Abweichungen](docs/analyse/abweichungen-v1-stand-r29.md))
 - [ ] **ab v1.0 – Unabhängig von Originaldateien zur Laufzeit:** eigene Grafiken, Fonts, Daten, Musik und Klänge, sodass
