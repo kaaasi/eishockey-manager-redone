@@ -208,7 +208,8 @@ public class DebCupTests
         // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 8 sperrt ein
         // Stadionschaden die Sitzplätze (Kapazität 0 bei gebuchtem Eintritt), unter 8–13 erfüllen 9–11 die Vorbedingung. Die Probe
         // hängt an der Saat.
-        var game = Create(9, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 10 statt 9 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 sperrt ein Stadionschaden die Sitzplätze des aktiven Managers (Kapazität 0 bei gebuchtem Eintritt), 10 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
+        var game = Create(10, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

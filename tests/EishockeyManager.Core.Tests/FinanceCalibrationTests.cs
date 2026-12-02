@@ -364,6 +364,10 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 if (!active)
                     TestSeason.KeepSquad(game, manager);
                 var upkeepBeforeSummer = ExpectedUpkeepThirds(stadium);
+                // A1050 (Runde 29, R29-E4 = B, R15-E2 = C): Sportinvalide (+0x0D = 0xFF) verlassen am Saisonende den Kader (em.exe
+                // 0x26F20, Datei 0x27722–0x2792C); vorher blieben sie für immer. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → grün,
+                // neuer Code ohne diese Zeile → rot (Kader 24 statt 25–27).
+                var invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent);
                 game.StartNextSeason();
                 var summerWages = FinanceRules.MonthlyWages(game, club); // Kader der Sommerpause, vor dem Auffüllen unten
                 // Integration Runde 11 (Entscheidung Nutzer, C): Kader des passiven Managers zu Saisonbeginn spielfähig halten
@@ -393,7 +397,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 Assert.Equal(0, finance.Current(FinanceCategory.Eintritt));
                 Assert.Equal(0, finance.Current(FinanceCategory.Praemien));
                 // Spur kader (#698): ab 1995 bis zu zwei Junioren je Saisonende (0x26F20).
-                if (active) Assert.InRange(club.Players.Count, roster, roster + SeasonEndYouth.MaxCount);
+                if (active) Assert.InRange(club.Players.Count, roster - invalids, roster + SeasonEndYouth.MaxCount);
             }
             output.WriteLine($"seed={seed}; start={league}; active={active}; lowest={lowest}; highest={highest}; end={manager.Money}");
             Assert.False(manager.Dismissed, "Manager entlassen");

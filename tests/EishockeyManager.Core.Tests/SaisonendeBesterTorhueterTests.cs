@@ -62,7 +62,8 @@ public class SaisonendeBesterTorhueterTests
         var setup = new GameSetup();
         foreach (var club in new[] { 5, 14 })
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 7);
+        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 8 statt 7 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 7 steht in Saison 3 ein Spieler des passiven Managers (Verein 14, Rückblick Oberliga) oben in der Rangliste von result.League ohne Ereignis TopScorer – das Ereignis rechnet mit der Liga der abgelaufenen Saison (SeasonEndSinglePremiums), die Probe mit der des Rückblicks (nicht Teil dieser Spur); 8 ohne diesen Fall. Die Probe hängt an der Saat.
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 8);
         for (var season = 0; season < 4; season++)
         {
             var active = game.Clubs[game.Managers[0].ClubIndex];

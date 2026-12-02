@@ -137,6 +137,13 @@ public sealed partial class GameState
         foreach (var (club, player) in players)
         {
             player.Age++;
+            // [ORIGINAL] A1050: Die erste Schleife löscht in jedem Kaderplatz die Angebotsbits (+0x09 &= 0x3F, Datei 0x274EB) –
+            // Gebot am Markt und unaufgefordertes Angebot – und mit Pool +0x1E die offene Meldung (0x4B270, Datei 0x274D6).
+            if (managed.Contains(club.Index) && player.UnsolicitedOffer is not null)
+            {
+                player.UnsolicitedOffer = null;
+                RemoveMessagesOf(player);
+            }
             // [ORIGINAL] R8W3I-09: Das Saisonende 0x26F20 lässt die Sperre +0x18 stehen (0x274E8–0x27539); nur der Durchlauf ohne
             // Halt (DGROUP 0x1DB, gibt es im Remake nicht) setzt sie bei 0x27534 auf 0. Sie zählt im Tagesablauf weiter herunter.
             var notice = player.Notice;
@@ -181,9 +188,10 @@ public sealed partial class GameState
             }
             else if (player.ContractYears == 0 && notice == ContractNotice.Retiring)
             {
-                // „… wird sich mit Ablauf des Vertrages zur Ruhe setzen.“ – angekündigt im letzten Vertragsjahr.
-                club.RemovePlayer(player);
-                Retire(owner, player);
+                // „… wird sich mit Ablauf des Vertrages zur Ruhe setzen.“ – angekündigt im letzten Vertragsjahr. [ORIGINAL] A1050:
+                // Das Laufbahnende liegt in der Poolschleife im Zug des Managers (Datei 0x278AB–0x279D6, RunSquadPlace) mit
+                // Neuanlage des Platzes; bis dahin bleibt der Spieler mit Laufzeit 0 im Kader und kommt nicht in die Verhandlung.
+                player.Notice = ContractNotice.Retiring;
                 continue;
             }
             // Spur kader-transfer, Teil 7 (A231): Das Ruhestand-Bit +0x18 & 0x80 bleibt über den Saisonwechsel stehen (0x26F20
@@ -246,6 +254,7 @@ public sealed partial class GameState
         LimitFreeAgents();
         CleanLineups();
         TransferMarket.StartSeason(this);
+        RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
         ResolveRenewalsWithoutScreen(); // Rückfall, falls die Poolschleife nicht lief (leerer Pool); sonst nichts mehr offen
     }
 }

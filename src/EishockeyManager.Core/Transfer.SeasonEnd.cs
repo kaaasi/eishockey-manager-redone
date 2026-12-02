@@ -183,8 +183,13 @@ public sealed partial class GameState
     /// auf seinem Kaderplatz und wird nicht neu angelegt (em.exe-Gegenprobe <c>a945_verlorener_platz.py</c> mit Kaderplatz: Alter
     /// 43, Besitzer 0). Vorher brach das Remake ohne Oberfläche schon im Kaderlauf ab; der verlorene Platz wurde in derselben
     /// Saison neu angelegt. Die neuen Namen (Datei 0x56467/0x56470) folgen erst nach 0x26F20, also nach den Verhandlungen.
-    /// [APPROX] Was das Remake im Kaderlauf zwischen Vertragsablauf und Poolschleife rechnet (Computerkader auffüllen,
-    /// Vertragslose begrenzen, Aufstellungen, Liste), ist nicht gegen die Lage im Original geordnet.
+    /// [ORIGINAL] A1050 (<c>docs/analyse/a1050-kaderlauf.md</c>, <c>a1050_kaderlauf.py</c>): Zwischen Vertragsablauf (erste
+    /// Schleife, Datei 0x27443–0x27674, nur im Zug von Manager 0) und Poolschleife liegen im Original nur Rückkehr und Freigabe
+    /// fremder Kaderplätze (Liste, Leihen) und das Löschen der Angebotsbits (Datei 0x274EB); Laufbahnende bei Vertragsende und
+    /// Sportinvalide gehören in die Poolschleife (<see cref="RunSquadPlace"/>). Liste, Gebote und Aufstellungen der Manager
+    /// folgen dem Original. [APPROX] Kaderlauf der Computervereine (Verlängern, Auffüllen, Vertragslose begrenzen, Lücken der
+    /// Aufstellung füllen) ist eine Ergänzung ohne Gegenstück (das Original hat dort keine Kaderplätze); er läuft vor der
+    /// Poolschleife mit eigenem Zufallsstrom und ändert den gemeinsamen Strom nicht.
     /// </remarks>
     internal void ResolveRenewalsWithoutScreen()
     {

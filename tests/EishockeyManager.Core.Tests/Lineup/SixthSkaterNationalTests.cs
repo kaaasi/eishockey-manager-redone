@@ -109,7 +109,8 @@ public class SixthSkaterNationalTests
         // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 14
         // spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), unter 9–12, 14–16 erfüllen nur 9 und 10 sie passiv und
         // aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(9);
+        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 10 statt 9 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), 10 passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(10);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

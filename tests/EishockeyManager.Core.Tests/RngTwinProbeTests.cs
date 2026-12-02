@@ -363,10 +363,14 @@ public class RngTwinProbeTests
     // Spur abgleich-dosbox-22c Teil 2 (Runde 29, N1, R29-E3 = C, R15-E2 = C): neu – 0x5ACA0 setzt beim Umbenennen das Talent des
     // Poolplatzes auf 0 (Datei 0x5AED6–0x5AEFC); die umbenannten Spieler entwickeln sich anders ab dem ersten Saisonwechsel. Kein
     // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von d55158c + dieser Test → rot (alte Werte).
-    [InlineData(false, 3, "B1A187D13179B1BC")]
-    [InlineData(true, 3, "20608A66B00AAC50")]
-    [InlineData(false, 11, "8968BC0745EC77B4")]
-    [InlineData(true, 11, "D5B824554FAA0320")]
+    // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
+    // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
+    // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
+    [InlineData(false, 3, "DB2456B1E79B3EB3")]
+    [InlineData(true, 3, "F00F4A22237A02B0")]
+    [InlineData(false, 11, "F80D924EB0E4A1CE")]
+    [InlineData(true, 11, "FD787A66B47DE87F")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -518,8 +522,12 @@ public class RngTwinProbeTests
     // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
     // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
     // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
-    [InlineData(false, "BA4B8FC17878D0A4")]
-    [InlineData(true, "8AF686C2D1C4BDCC")]
+    // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
+    // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
+    // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
+    [InlineData(false, "02ADFDA4BE36F0CA")]
+    [InlineData(true, "945F9F50EECC5A61")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

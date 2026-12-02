@@ -377,6 +377,10 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
     // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
     // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
+    // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
+    // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
+    // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
     private const string Reference =
-        "1993: DEB 1, DM 1, Tab 15663 | 1994: DEB 1, DM 1, Tab 15853 | 1995: DEB 5, DM 23, Tab 15950 | 1996: DEB 1, DM 23, Tab 15398";
+        "1993: DEB 1, DM 1, Tab 15663 | 1994: DEB 8, DM 1, Tab 15805 | 1995: DEB 9, DM 9, Tab 15560 | 1996: DEB 0, DM 1, Tab 15338";
 }

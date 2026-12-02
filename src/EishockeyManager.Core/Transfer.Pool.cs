@@ -858,10 +858,12 @@ public sealed partial class TransferMarket
         // über die Plätze 1–199 (Datei 0x2769E–0x279EA) liegt in der Managerschleife von 0x26F20 (Datei 0x279ED–0x279FA, bis
         // [0x386], auch Entlassene) und läuft nach dem Altern (0x274A7, nur bei Manager 0) im Zug jedes Managers einmal; im Modus
         // „nur Weltkugel“ gar nicht (#732). Zufallsfolge je Zug in Poolfolge (A100).
+        // [ORIGINAL] A1050: im Zug des Managers auch die Plätze mit seinem Kaderplatz (Wurf, Sportinvalide, Ruhestand bei
+        // Vertragsende; GameState.RunSquadPlace).
         if (!game.WorldOnly)
             for (var turn = 0; turn < game.Managers.Count; turn++)
                 foreach (var slot in _pool)
-                    game.RenewAgedPoolPlayer(slot);
+                    game.RenewAgedPoolPlayer(slot, turn);
         // [ORIGINAL] #1134: Verhandlungen (Datei 0x27B64 ff.) nach der Poolschleife und vor den neuen Namen (0x56467).
         game.ResolveRenewalsWithoutScreen();
         Rename(game, nationals: true, random, HeldNames(game), exchange: true);
