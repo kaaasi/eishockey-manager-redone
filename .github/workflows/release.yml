@@ -1,0 +1,205 @@
+# Release-Paket (Spur release-v1, R29-D3 = A): baut und testet ohne Originaldaten und packt das Spiel
+# für Windows x64 und Linux x64 (self-contained). Die Pakete enthalten KEINE Originaldateien (AGENTS.md §2.1).
+#
+# Starten:
+#   - „Run workflow“ / `gh workflow run release.yml -f release=<keins|entwurf|veroeffentlichen>`:
+#       keins             nur Pakete als Artefakte (7 Tage), kein Release (Standard, z. B. zum Prüfen auf einem Branch)
+#       entwurf           zusätzlich ein Entwurfs-Release (nicht öffentlich), von jedem Branch möglich
+#       veroeffentlichen  öffentliches Release `v<Version>` mit Tag auf dem gebauten Commit; nur auf main
+# Tag nicht von Hand pushen, Weg über workflow_dispatch (ein von Hand gepushter Tag `v*` löst diesen Workflow ebenfalls aus,
+# nur wenn er zu `Version` in Directory.Build.props passt). Mit dem Workflow angelegte Tags lösen keinen weiteren Lauf aus (GITHUB_TOKEN).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release anlegen? (keins = nur Artefakte; veroeffentlichen nur auf main)'
+        type: choice
+        options: [keins, entwurf, veroeffentlichen]
+        default: keins
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  pruefen:
+    name: Build und Tests (ohne Originaldaten)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      modus: ${{ steps.version.outputs.modus }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # für die Prüfung „Tag liegt auf main“
+
+      - name: Version und Modus bestimmen
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props | head -n1)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Version in Directory.Build.props fehlt oder ist ungültig: '$VERSION'"; exit 1; }
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            [ "${GITHUB_REF_NAME}" = "v$VERSION" ] || { echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu Version $VERSION (erwartet v$VERSION)"; exit 1; }
+            git fetch --no-tags origin main:refs/remotes/origin/main
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Tag liegt nicht auf main"; exit 1; }
+            MODUS=veroeffentlichen
+          else
+            MODUS="${{ inputs.release || 'keins' }}"
+            if [ "$MODUS" = "veroeffentlichen" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              echo "::error::Veröffentlichen nur auf main (Lauf auf $GITHUB_REF); bitte „entwurf“ wählen"; exit 1
+            fi
+          fi
+          if [ "$MODUS" != keins ] && ! grep -q "^## \[$VERSION\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md hat keinen Abschnitt '## [$VERSION]'"; exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "modus=$MODUS" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION, Modus $MODUS, Commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Versionen festgeschrieben (global.json, Paketversionen)
+        run: python3 .github/scripts/versionen_pruefen.py .
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore EishockeyManager.slnx
+
+      - name: Build (Release, Warnungen als Fehler)
+        run: dotnet build EishockeyManager.slnx -c Release --no-restore -warnaserror
+
+      # Wie build.yml: ohne Originaldateien (hier gibt es sie nie); Tests mit Originaldaten sind echte Skips.
+      - name: Test (synthetisch)
+        run: >
+          dotnet test EishockeyManager.slnx -c Release --no-build --verbosity normal
+          --blame-hang-timeout 20m --blame-hang-dump-type none
+          --filter "Category!=Originaldaten" --logger "trx;LogFilePrefix=synthetisch" --results-directory TestResults/synthetisch
+
+      - name: Testbericht
+        if: success() || failure()
+        run: python3 .github/scripts/testbericht.py TestResults
+
+  paket:
+    name: Paket ${{ matrix.rid }}
+    needs: pruefen
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        rid: [win-x64, linux-x64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Veröffentlichen (self-contained)
+        run: |
+          set -euo pipefail
+          OUT="EishockeyManager-${{ needs.pruefen.outputs.version }}-${{ matrix.rid }}"
+          dotnet publish src/EishockeyManager.Desktop -c Release -r ${{ matrix.rid }} --self-contained -o "$OUT"
+          dotnet publish src/EishockeyManager.Tools -c Release -r ${{ matrix.rid }} --self-contained -o "$OUT"
+          cat > "$OUT/INSTALLATION.txt" <<'TXT'
+          Eishockey Manager Redone – Paket ohne Originaldateien
+          =====================================================
+          Dieses Paket enthält KEINE Dateien des Originalspiels (Software 2000, DOS 1993).
+          Die Originaldateien werden zur Laufzeit aus einer eigenen Kopie der DOS-Version gelesen:
+
+            1. Die DOS-Version des Eishockey Managers besorgen (eigene Kopie).
+            2. Ihren Inhalt in den Ordner "gamedata" legen, der neben dem Programm liegt, sodass
+               z. B. gamedata/em.exe, gamedata/kb/0.vga und gamedata/tore/anzahl existieren.
+            3. Windows: EishockeyManager.exe starten. Linux: ./EishockeyManager
+               (Vollbild F11, zurück Esc/rechte Maustaste).
+
+          Weitere Hinweise: https://github.com/kaaasi/eishockey-manager-redone#installation
+          TXT
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Keine Originaldateien im Paket
+        run: |
+          set -euo pipefail
+          # Ordner gamedata, Originalformate und Originalprogramm dürfen nicht im Paket liegen.
+          BAD=$(find "$OUT" \( -ipath '*/gamedata*' -o -iname 'em.exe' -o -iname '*.vga' -o -iname '*.hok' -o -iname '*.dat' -o -iname '*.zip' \) -print)
+          if [ -n "$BAD" ]; then echo "::error::Verdächtige Dateien im Paket:"; echo "$BAD"; exit 1; fi
+          echo "Keine Originaldateien gefunden."
+
+      - name: Inhaltsliste
+        run: |
+          {
+            echo "### Paket ${{ matrix.rid }} – Inhalt"
+            echo '```'
+            (cd "$OUT" && find . -type f -printf '%s\t%p\n' | sort -t$'\t' -k2)
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Packen
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          if [ "${{ matrix.rid }}" = win-x64 ]; then
+            zip -r -q "dist/$OUT.zip" "$OUT"
+          else
+            chmod +x "$OUT/EishockeyManager" "$OUT/emtool" 2>/dev/null || true
+            tar -czf "dist/$OUT.tar.gz" "$OUT"
+          fi
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.OUT }}
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    name: Release anlegen
+    needs: [pruefen, paket]
+    if: needs.pruefen.outputs.modus != 'keins'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release schreiben
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pruefen.outputs.version }}
+          MODUS: ${{ needs.pruefen.outputs.modus }}
+        run: |
+          set -euo pipefail
+          # Hinweistext + Abschnitt der Version aus CHANGELOG.md
+          {
+            echo "**Enthält keine Originaldateien.** Zum Spielen wird eine eigene Kopie der DOS-Version des Eishockey Managers"
+            echo "(Software 2000, 1993) benötigt; ihr Inhalt kommt in den Ordner \`gamedata\` neben dem Programm"
+            echo "([Installation](https://github.com/kaaasi/eishockey-manager-redone#installation))."
+            echo
+            echo "Pakete: Windows x64 (\`.zip\`) und Linux x64 (\`.tar.gz\`), jeweils self-contained (keine .NET-Installation nötig)."
+            echo
+            awk -v v="## [$VERSION]" 'index($0, v)==1 {p=1; next} p && /^## \[/ {exit} p' CHANGELOG.md
+          } > notes.md
+          ARGS=(--title "Eishockey Manager Redone $VERSION" --notes-file notes.md --target "$GITHUB_SHA")
+          [ "$MODUS" = entwurf ] && ARGS+=(--draft)
+          # Entwurf: eigener Name je Lauf, damit kein Tag v<Version> entsteht und Wiederholungen möglich sind.
+          TAG="v$VERSION"
+          if [ "$MODUS" = entwurf ]; then TAG="v$VERSION-entwurf-${GITHUB_RUN_NUMBER}"; fi
+          gh release create "$TAG" dist/* "${ARGS[@]}"

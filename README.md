@@ -19,6 +19,20 @@ mit dem Ziel, das Spiel originalgetreu nachzubauen und anschließend um neue Fun
 | `tests/` | Unit-Tests (arbeiten nur mit synthetischen Daten) |
 | `docs/` | Bestandsaufnahme, Dateiformate, Anforderungen, Reverse Engineering, Referenzvideos |
 
+## Installation
+
+Fertige Pakete (Windows x64, Linux x64, ohne .NET-Installation) stehen unter
+[Releases](https://github.com/kaaasi/eishockey-manager-redone/releases); Änderungen: [CHANGELOG.md](CHANGELOG.md).
+
+1. Paket entpacken (Windows: `.zip`, Linux: `tar -xzf …`).
+2. **Originaldateien bereitstellen:** Die Pakete enthalten **keine** Dateien des Originalspiels. Eine eigene Kopie der
+   DOS-Version entpacken und ihren Inhalt in den Ordner `gamedata` neben dem Programm legen, sodass z. B. `gamedata/em.exe`,
+   `gamedata/kb/0.vga` und `gamedata/tore/anzahl` existieren.
+3. Starten: `EishockeyManager.exe` (Windows) bzw. `./EishockeyManager` (Linux); F11 = Vollbild, Esc/rechte Maustaste = zurück.
+
+Aus dem Quelltext bauen: Abschnitte „Voraussetzungen“ und „Starten“ unten. Pakete baut der Workflow
+[`release.yml`](.github/workflows/release.yml) (Tag `v*` bzw. „Run workflow“).
+
 ## Voraussetzungen
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
@@ -62,9 +76,9 @@ dotnet run --project src/EishockeyManager.Tools -- screens gamedata screens setu
 - [x] **v0.2 – Rahmen:** Titel, Spielvorbereitung, Hauptmenü
 - [x] **v0.3 – Manager & Mannschaft:** Finanzen, Werbung, Stadion, Jugend, Posteingang, Aufstellung, Taktik, Verträge, Transfer, Training (Formeln teils angenähert)
 - [x] **v0.4 – Saison:** Spieltage, Tabellen, Play-Offs, Aufstiegsrunden, Auf-/Abstieg, Saisonende, Spielende, Stärken, DEB-Pokal, Europapokal, WM, Spielmodus „nur Weltkugel“, Pokaltabellen, Highscore, Paarungen Liga, Spielerstatistiken ✔ (Restpunkte: [restliste-v1.md](docs/analyse/restliste-v1.md))
-- [x] **v0.5 – Laden/Sichern, Einstellungen, Sound und Musik** (Import `*.HOK` zurückgestellt)
+- [x] **v0.5 – Laden/Sichern, Einstellungen, Sound und Musik**
 - [x] **v0.9 – Live-Spiel (optional abschaltbar):** Anzeigetafel, Reporter, Torszenen – bewusst als letzter Schritt vor v1.0
-- [ ] **v1.0 – Parität:** verhält sich wie das Original
+- [x] **v1.0 – Parität:** verhält sich wie das Original ([CHANGELOG](CHANGELOG.md), [Abweichungen](docs/analyse/abweichungen-v1-stand-r29.md))
 - [ ] **ab v1.0 – Unabhängig von Originaldateien zur Laufzeit:** eigene Grafiken, Fonts, Daten, Musik und Klänge, sodass
   das Remake ohne DOS-Kopie spielbar ist; die Originaldateien bleiben Beleg und Testgrundlage
   ([Anforderung](docs/anforderungen/zusatzfunktionen.md#6-unabhängigkeit-von-den-originaldateien-zur-laufzeit))

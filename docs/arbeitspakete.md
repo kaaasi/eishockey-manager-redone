@@ -177,7 +177,9 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
 - **Dateien:** `.github/workflows/release.yml`, `Directory.Build.props`, `CHANGELOG.md`, `README.md` (Abschnitt Installation).
 - **Abnahme:** Workflowlauf auf dem Branch per `workflow_dispatch` grün, Paket ohne Originaldateien (Inhaltsliste im PR), alle drei
   Läufe von `tools/pruefen.sh` (Änderung an `.github/`).
-- **Status:** wartet auf Welle 2.
+- **Status:** Teile 1–2 fertig, PR #1168 (Review): Workflow `release.yml` (Probelauf auf dem Branch grün, Pakete win-x64/linux-x64
+  ohne Originaldateien, 210 Dateien je Paket), Version 1.0, `CHANGELOG.md`, README „Installation“. Teil 3 (Workflow auf `main`
+  mit `-f release=veroeffentlichen`, Tag `v1.0`; Windows-Prüfung) bei der Leitstelle nach Merge von #1166.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
