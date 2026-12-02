@@ -366,7 +366,7 @@ public class RngTwinProbeTests
     // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
     // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
-    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     [InlineData(false, 3, "DB2456B1E79B3EB3")]
     [InlineData(true, 3, "F00F4A22237A02B0")]
     [InlineData(false, 11, "F80D924EB0E4A1CE")]
@@ -525,7 +525,7 @@ public class RngTwinProbeTests
     // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
     // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
-    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     [InlineData(false, "02ADFDA4BE36F0CA")]
     [InlineData(true, "945F9F50EECC5A61")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)

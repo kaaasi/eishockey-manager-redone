@@ -540,7 +540,7 @@ public class GameModeTests
     // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
     // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
-    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     internal const string Mode4Reference =
         "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=3,GermanChampion=1,EuropeanCupWinner=0|2330455,400000|WorldChampion=52,CupWinner=3,GermanChampion=17,EuropeanCupWinner=1|2041625,500000|WorldChampion=53,CupWinner=8,GermanChampion=13,EuropeanCupWinner=17|1877691,500000|WorldChampion=63,CupWinner=13,GermanChampion=6,EuropeanCupWinner=13|1859479,500000|R1769381137";
 

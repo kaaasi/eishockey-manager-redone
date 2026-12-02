@@ -1,6 +1,6 @@
 # A1050 – Kaderlauf beim Saisonwechsel zwischen Vertragsablauf und Poolschleife (Runde 29, R29-E4 = B)
 
-Bearbeiter: Claude Code (Opus 5.5), PR #1166, Base `main` `1cba2f7`. Hintergrund: #1134 (PR #1142,
+Bearbeiter: Claude Code (Opus 5.5), PR #1166, Base `main` `a94c3b4`. Hintergrund: #1134 (PR #1142,
 `docs/reviews/2026-12-02-saisonende.md`, akzeptiertes `[APPROX]` „Reihenfolge Kaderlauf/Poolschleife“), Zeile A1050 in
 `docs/analyse/restliste-v1-klassen.csv` (Branch `paket/pruefung-karte`, PR #1165: Klasse D).
 

@@ -365,7 +365,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     TestSeason.KeepSquad(game, manager);
                 var upkeepBeforeSummer = ExpectedUpkeepThirds(stadium);
                 // A1050 (Runde 29, R29-E4 = B, R15-E2 = C): Sportinvalide (+0x0D = 0xFF) verlassen am Saisonende den Kader (em.exe
-                // 0x26F20, Datei 0x27722–0x2792C); vorher blieben sie für immer. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → grün,
+                // 0x26F20, Datei 0x27722–0x2792C); vorher blieben sie für immer. Rückschaltprobe: src/ von a94c3b4 + dieser Test → grün,
                 // neuer Code ohne diese Zeile → rot (Kader 24 statt 25–27).
                 var invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent);
                 game.StartNextSeason();

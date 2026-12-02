@@ -364,7 +364,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
     // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
-    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 1cba2f7 + dieser Test → rot (alte Werte).
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     [InlineData(false, "E46B2567E0AAFD8C")]
     [InlineData(true, "85E13232F80A7A5C")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
