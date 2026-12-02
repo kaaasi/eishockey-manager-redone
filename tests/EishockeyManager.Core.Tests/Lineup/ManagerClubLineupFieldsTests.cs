@@ -98,7 +98,11 @@ public class ManagerClubLineupFieldsTests
     // 0x07215) verletzt der Wurf außerhalb des Spiels bei Saat 1 (und 6) einen Aufgestellten: „Expected 11, Actual 10“ – Zufallsfeld wie
     // bei Saat 2 in Runde 22, kein Fehler der Aufstellung.
     // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saaten 6 und 7 statt 5 und 3 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei 5 und 3 verletzt ein Wurf außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“, Zufallsfeld wie oben), unter 1, 2, 6–12 nur 8 ebenso. Die Probe hängt an der Saat.
-    [InlineData(6)]
+    // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 9 statt 6 – die Poolspieler der Computervereine
+    // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 6 verletzt ein Wurf
+    // außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“, Zufallsfeld wie oben), unter 1–10 nur 6. Die Probe hängt an
+    // der Saat.
+    [InlineData(9)]
     // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 2 → 4 (Review P3-1). Mit Saat 2 verletzt der neue Wurf außerhalb des
     // Spiels (Datei 0x07462–0x07548) im Tageslauf einen Aufgestellten: „Expected 11, Actual 10“, die Lücke hat FILE46 nicht. Das
     // ist ein Zufallsfeld, kein Fehler der Aufstellung; Saat 4 zieht ihn nicht. Rückschaltprobe: src/ von ce658d4 + Saat 2 → grün.

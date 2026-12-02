@@ -122,6 +122,7 @@ public sealed partial class GameState
                 player.Form = e[0x17];
                 player.ContractYears = 0;
                 player.MonthlySalary = 0;
+                ApplyPoolStatistics(player, e);
             }
             player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
             players[i] = player;
@@ -210,5 +211,32 @@ public sealed partial class GameState
         }
         market.ImportOriginal(slots, listings, PlayedMatchDays);
         return players;
+    }
+
+    /// <summary>
+    /// #1100 (Spur saisonende, Teil 3; E1 = C): Statistikwerte eines Poolplatzes ohne Kaderplatz eines Managers (frei, Markt,
+    /// verloren). [ORIGINAL] Pool +0x1B Tore bzw. Gegentore (Byte), +0x1C Spiele (Byte), +0x1F Vorlagen bzw. Torhüterminuten (Wort);
+    /// Schreiber 0x5028/0x4DB6 nach dem Spieltag (docs/spielberechnung.md §5), Leser Ranglisten und Einzelprämien 0x25E30. FILE84
+    /// Pool 12 DIETZSCH: 103 Gegentore, 42 Spiele, 2640 Minuten. Ein Marktplatz übernimmt danach die Werte seines Kaderplatzes
+    /// (<c>ApplySlot</c>). Strafen und Zähler je Wettbewerb führt der Pool nicht (0).
+    /// </summary>
+    private static void ApplyPoolStatistics(Player player, ReadOnlySpan<byte> e)
+    {
+        player.Games = e[0x1C];
+        player.Penalties2 = player.Penalties5 = 0;
+        player.ResetCompetitionCounters();
+        var word = BinaryPrimitives.ReadUInt16LittleEndian(e[0x1F..]);
+        if (player.Role == PlayerRole.Goalkeeper)
+        {
+            player.Goals = player.Assists = 0;
+            player.GoalsAgainst = e[0x1B];
+            player.GoalieMinutes = word;
+        }
+        else
+        {
+            player.Goals = e[0x1B];
+            player.Assists = word;
+            player.GoalsAgainst = player.GoalieMinutes = 0;
+        }
     }
 }

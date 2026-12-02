@@ -173,6 +173,26 @@ public sealed partial class GameState
     }
 
     /// <summary>
+    /// Saisonwechsel ohne Oberfläche (<see cref="StartNextSeason"/>): offene Verhandlungen enden wie „Abbruch“ – im Kaderlauf
+    /// nach der Poolschleife (<see cref="TransferMarket.StartPoolSeason"/>), wie im Original. Mit Oberfläche
+    /// (<see cref="StartNextSeasonWithRenewals"/>) nichts; dort führt der Bildschirm die Verhandlungen.
+    /// </summary>
+    /// <remarks>
+    /// [ORIGINAL] #1134 (Review #1133 P2-1): In 0x26F20 läuft die Schleife über die Poolplätze (Datei 0x2769E–0x279EA, je Managerzug,
+    /// Neuanlage 0x2787A) vor den Verhandlungen (Schleife ab Datei 0x27B64); der Spieler mit ausgelaufenem Vertrag steht dabei noch
+    /// auf seinem Kaderplatz und wird nicht neu angelegt (em.exe-Gegenprobe <c>a945_verlorener_platz.py</c> mit Kaderplatz: Alter
+    /// 43, Besitzer 0). Vorher brach das Remake ohne Oberfläche schon im Kaderlauf ab; der verlorene Platz wurde in derselben
+    /// Saison neu angelegt. Die neuen Namen (Datei 0x56467/0x56470) folgen erst nach 0x26F20, also nach den Verhandlungen.
+    /// [APPROX] Was das Remake im Kaderlauf zwischen Vertragsablauf und Poolschleife rechnet (Computerkader auffüllen,
+    /// Vertragslose begrenzen, Aufstellungen, Liste), ist nicht gegen die Lage im Original geordnet.
+    /// </remarks>
+    internal void ResolveRenewalsWithoutScreen()
+    {
+        if (!s_deferRenewals)
+            ResolveRenewals();
+    }
+
+    /// <summary>
     /// Saisonwechsel aus der Oberfläche: wie <see cref="StartNextSeason"/>, aber ausgelaufene Verträge der Manager bleiben zur
     /// Verhandlung im Kader (<see cref="PendingRenewals"/>), bis der Bildschirm sie führt. Ohne diesen Aufruf (Tests, Abläufe
     /// ohne Oberfläche) enden sie sofort wie „Abbruch“.

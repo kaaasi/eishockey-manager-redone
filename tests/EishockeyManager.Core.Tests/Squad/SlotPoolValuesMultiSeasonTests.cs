@@ -138,7 +138,8 @@ public class SlotPoolValuesMultiSeasonTests
         // jedes Managers (0x279ED–0x279FA), anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 12 trägt der passive Manager
         // nach vier Wechseln keinen abweichenden Poolwert mehr (Vorbedingung), unter 13–20 erfüllt nur 17 sie passiv und aktiv.
         // Rückschaltprobe: src/ von 73facb0 (main) + Saat 17 → passiv rot. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 17);
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 18 statt 17 – Poolspieler der Computervereine mit Werten nach dem Spieltag (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 17 trägt der passive Manager nach vier Wechseln keinen abweichenden Poolwert mehr (Vorbedingung), unter 17–26 erfüllen 18–21 sie passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 18);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

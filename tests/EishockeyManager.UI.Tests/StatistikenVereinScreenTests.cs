@@ -169,7 +169,11 @@ public class StatistikenVereinScreenTests
     {
         var game = NewGame1();
         var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
-        var rival = game.Clubs[1].Players.First(p => p.Role != PlayerRole.Goalkeeper);
+        // #1100 (E1 = C; R15-E2 = C): [ORIGINAL] Rangliste über den Pool (0x25E30) – der fremde Spieler ist ein freier Poolplatz
+        // von Verein 1 statt eines Datenbankspielers aus dessen Kader (der steht nicht mehr in der Liste).
+        var slot = game.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Player.Role != PlayerRole.Goalkeeper);
+        slot.Club = 1;
+        var rival = slot.Player;
         (rival.Goals, rival.Games) = (9, 5);
         (own.Goals, own.Games) = (4, 5);
         var host = new ScreenHost(null!) { Game = game };

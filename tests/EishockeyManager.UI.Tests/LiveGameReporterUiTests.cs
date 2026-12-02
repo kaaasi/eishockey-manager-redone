@@ -321,7 +321,8 @@ public sealed class LiveGameReporterUiTests
         // (A829, Datei 0x07215), anderer Zufallsverlauf ab dem ersten Takttag; bei Saat 1995 erreicht Verein 42 die Play-offs nicht
         // (nächster Spieltag 216), unter 1990–2005 erfüllen 1991, 1993, 1996, 1997, 2001–2003, 2005 die Vorbedingung. Die Probe hängt an der Saat.
         // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saat 1997 statt 1996 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 1996 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216), unter 1990–2003 erfüllen 1990, 1994, 1995, 1997, 1998, 2002, 2003 die Vorbedingung. Die Probe hängt an der Saat.
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 1997);
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 1995 statt 1997 – die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 1997 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216), unter 1990, 1993–1995, 1997–1999, 2002 erfüllen 1993, 1995, 1998, 1999 die Vorbedingung. Die Probe hängt an der Saat.
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 1995);
         d.Host.Game = game;
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();

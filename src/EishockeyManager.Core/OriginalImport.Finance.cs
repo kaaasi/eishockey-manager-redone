@@ -166,6 +166,8 @@ public sealed partial class GameState
             {
                 var o = offers.Slice(0x64 * k + 10 * p, 10);
                 var amount = BinaryPrimitives.ReadInt32LittleEndian(o);
+                // [ORIGINAL] #1146: Betrag 0 = kein Angebot, auch wenn +4…+8 gesetzt sind (0x3FB47 schreibt sie bei Bewertung 0,
+                // Löschen Datei 0x3FDB5 leert nur +0…+3; Werbebildschirm Datei 0x2B96A–0x2B972 prüft nur den Betrag).
                 if (amount != 0)
                     byPartner[p] = new SponsorOffer(kind, p, o[5], o[4], amount / 3, o[6], o[8]);
             }

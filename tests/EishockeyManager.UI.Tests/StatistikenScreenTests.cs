@@ -32,8 +32,30 @@ public class StatistikenScreenTests
         return (host, new PlayerStatisticsScreen(host, new MainMenuScreen(host)));
     }
 
-    private static IEnumerable<Player> Skaters(GameState game) =>
-        game.LeagueClubs(League.Bundesliga).OrderBy(c => c.Index).SelectMany(c => c.Players).Where(p => p.Role != PlayerRole.Goalkeeper);
+    // #1100 (Spur saisonende, E1 = C; R15-E2 = C): [ORIGINAL] Die Rangliste läuft über den Spielerpool (0x25E30, Verein +0x1D),
+    // nicht über die Datenbankkader des Remakes. Die Proben nehmen freie Poolplätze in Poolreihenfolge und geben ihnen
+    // Bundesligavereine ohne Manager (vorher: Kaderspieler der Bundesligavereine).
+    private static IEnumerable<Player> Skaters(GameState game) => PoolPlayers(game, goalie: false);
+
+    private static IEnumerable<Player> Goalies(GameState game) => PoolPlayers(game, goalie: true);
+
+    private static IEnumerable<Player> PoolPlayers(GameState game, bool goalie)
+    {
+        var clubs = game.LeagueClubs(League.Bundesliga).Where(c => c.Index != 5).OrderBy(c => c.Index).ToList();
+        var k = 0;
+        foreach (var slot in game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && (s.Player.Role == PlayerRole.Goalkeeper) == goalie))
+        {
+            slot.Club = clubs[k++ % clubs.Count].Index;
+            yield return slot.Player;
+        }
+    }
+
+    private static Player PoolPlayerOf(GameState game, int club, bool goalie = false)
+    {
+        var p = PoolPlayers(game, goalie).Skip(club).First();
+        game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, p)).Club = club;
+        return p;
+    }
 
     [Fact]
     public void Layout_TwelveSkatersAndThreeGoalies_RowsAndColors()
@@ -42,7 +64,7 @@ public class StatistikenScreenTests
         var n = 0;
         foreach (var p in Skaters(game).Take(15))
             (p.Goals, p.Assists, p.Games) = (20 - n++, 1, 10);
-        foreach (var g in game.LeagueClubs(League.Bundesliga).Select(c => c.Players.First(p => p.Role == PlayerRole.Goalkeeper)).Take(5))
+        foreach (var g in Goalies(game).Take(5))
             (g.GoalsAgainst, g.GoalieMinutes) = (10 + n++, 600);
         var (_, screen) = Players(game);
 
@@ -61,8 +83,8 @@ public class StatistikenScreenTests
     public void ManagerView_ShowsOnlyManagerClubs_RankStaysLeagueRank_AndHint()
     {
         var game = NewGame1();
-        var rival = game.Clubs[1].Players.First(p => p.Role != PlayerRole.Goalkeeper);
-        var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
+        var rival = PoolPlayerOf(game, 1);
+        var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper); // Managerkader: im Pool
         (rival.Goals, rival.Games) = (9, 5);
         (own.Goals, own.Games) = (4, 5);
         var (host, screen) = Players(game);
@@ -80,7 +102,7 @@ public class StatistikenScreenTests
         // steht auf Zeile 54 – der Hinweis erscheint (so im Code).
         Assert.True(hint);
 
-        var later = game.Clubs[7].Players.First(p => p.Role != PlayerRole.Goalkeeper);
+        var later = PoolPlayerOf(game, 7);
         (later.Goals, later.Assists, later.Games) = (2, 1, 5); // nach dem eigenen Spieler, in „Manager“ ausgeblendet
         (rows, hint) = screen.Layout(game);
         Assert.Same(own, Assert.Single(rows).Entry.Player);

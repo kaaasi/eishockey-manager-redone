@@ -130,3 +130,59 @@ und eine grüne Gegenfunktion, `SeasonEndScreen`).
   Bereiche rot/grün der Spalten Bundesliga und Zweite Liga sowie rot Oberliga 0 abweichende Pixel; grün Oberliga (Zufallsneulinge)
   und Weltmeister (Zufall) weichen ab.
 
+
+## Nachtrag #1127 (Runde 29, Spur `saisonende` Teil 1)
+
+- Befund (Review #1123 P2-1): Startordnung der 2. Liga in FILE85 falsch (EC BAD NAUHEIM Platz 12 statt 1). `LeagueTable.SuccessorOrder`
+  nahm für den Satz von ES WEIßWASSER den Verein nach Gruppe 0 (EC KASSEL); der zieht in Gruppe 1 in die Oberliga weiter.
+- Umsetzung: Plätze mit Tausch innerhalb der unteren Liga (`InnerMoves`) tragen den Verein nach beiden Gruppen, dieselbe Satzabbildung
+  wie das Fenster „Saisonende“ (`GameState.ShownRelegatedInto`). Bundesliga und Oberliga unverändert.
+- Abgleich: `a667_saisonwechsel.py` vergleicht zusätzlich die Startordnung (Platzliste DGROUP 0x5CCB aus FILE85 gegen
+  `LeagueTable.Compute` am Spieltag 0; Oberliga ohne die zwei Zufallsneulinge). Exit 0 mit Fix, Exit 4 ohne Fix (Zweite Liga
+  „ABWEICHUNG“). Damit gilt die Restlücke „Tabellen `file85_16…18` nur als Ligazugehörigkeit“ für die Reihenfolge als geschlossen.
+- Tests `SaisonendeStartordnungTests`: FILE84 → Saisonwechsel (Originaldaten) und synthetisch gegen eine Satztausch-Nachbildung
+  (beide Gruppen nacheinander, 0x36169), dazu doppelter Platz nur in Gruppe 1.
+
+## Nachtrag #1100 (Runde 29, Spur `saisonende` Teil 3): Prämie „bester Torhüter“
+
+Ausführen: `python3 -I tools/reverse-engineering/abgleich/a1100_bester_torhueter.py --spielstaende "$EM_SAVEGAMES" --gamedata "$PWD/gamedata"`
+(`--ohne-remake` nur die Nachbildung).
+
+- **Schlüssel im Original** (em.exe, Disassembly): 0x25E30 (`0xC8:0x20(1)`) wird je Manager bei Datei 0x5576E gerufen, **vor** dem
+  Austausch (Datei 0x56137 ff.); die Liga ist das Managerfeld DGROUP 0x9746 der alten Saison (Datei 0x25E41–0x25E50). Sortiert wird
+  nur der Spielerpool far:8253 (Index 1–199): Torhüter mit mehr als 399 Minuten (+0x1F) nach −(Gegentore +0x1B · 6000 / Minuten),
+  sonst −99.999; aufgenommen nur Spieler mit Verein +0x1D im Ligabereich DGROUP 0x7C6/0x7C7 und ≥ 399 Minuten. Die Kennung setzt
+  Datei 0x26482–0x264D7, wenn der erste aufgenommene Torhüter zum Verein des Managers am Zug gehört (DGROUP 0x966F + 0x1AF · m =
+  +0x1D) und dieser ein Managerverein ist (Vereinsfeld +0x16 ≠ 0). Gegentore absolut zählen nicht; es gilt die Quote.
+- **Nachbildung FILE84:** 2. Liga: Pool 12 DIETZSCH (ES WEIßWASSER, Besitzer 6, ohne Kaderplatz) 2640 min, 103 Gegentore,
+  Schlüssel −234, vor Pool 18 DE RAAF (ESC FRANKFURT) −502 → Kennung 1 für Manager 1 (ES WEIßWASSER), wie `file85_03` (drei Symbole,
+  200.000 DM). Bundesliga: SELIGER (KREFELDER EV) → Kennung 0 für Manager 0.
+- **Remake:** `PlayerStatistics.Ranking` sortiert alle Spieler der Kader der Liga (A198). Die Computervereine haben vollständige
+  Datenbankkader (HOPPE, ERC SCHWENNINGEN, 68 Gegentore in 2494 min, liegt vorn); DIETZSCH ist ein freier Poolplatz ohne Kader, seine
+  Werte aus FILE84 übernimmt der Import nicht (0 Minuten). Liga beim Aufruf und Schlüssel sind gleich (`StatisticsClub.SinglePremiumEvents`
+  am 29. April vor dem Austausch, Liga der alten Saison).
+- **Klasse:** Ursache ist A198 („alle Spieler der Liga statt der 199 Poolspieler“). Die Begründung in der Abweichungsliste („nur
+  die Reihenfolge bei völligem Gleichstand kann abweichen“) trifft nicht zu: Die Menge der Spieler ist eine andere, damit auch die
+  Einzelprämien Torhüter und Topscorer und die Ranglisten „Die besten …“. Eine originalgetreue Umsetzung bräuchte Ranglisten über die
+  Poolplätze **und** Statistikwerte der freien Poolplätze von Computervereinen (Import und Spielbetrieb); das ist eine
+  Verhaltensänderung über #1100 hinaus und wird dem Nutzer vorgelegt (Runde 29: neue Abweichung mit Verhaltensänderung).
+
+## Umsetzung #1100 (Runde 29, Spur `saisonende` Fortsetzung 2; Entscheidung Nutzer E1 = C, A198 entfällt)
+
+- **Ranglisten und Einzelprämien** (`PlayerStatistics.Ranking`, `StatisticsPlayers.cs`): sortiert werden nur die Plätze des Spielerpools
+  (Index 1–199, Ausgangsfolge Poolindex, alle Ligen, Aufnahme danach über den Verein +0x1D) wie em.exe 0x25E30. Spieler eines
+  Managerkaders zählen mit ihren Ligatoren (Kaderplatz +0x03 → Pool +0x1B, Datei 0x25E6E–0x25EE2); `PlayerRankingEntry.Goals`, Anzeige im
+  Ranglisten-Bildschirm. `[APPROX]` ohne Pool (alte Spielstände, synthetische Spiele) wie bisher alle Kader.
+- **Import** (`OriginalImport.Market.cs`, `ApplyPoolStatistics`): Plätze ohne Kaderplatz eines Managers übernehmen Pool +0x1B
+  (Tore/Gegentore), +0x1C (Spiele), +0x1F (Vorlagen/Minuten). FILE84 Pool 12 DIETZSCH: 103, 42, 2640.
+- **Spielbetrieb** (`MatchEngine.Live.cs`, `Credit`): nach jedem Spiel eines Computervereins zuerst wie 0x5028 die freien und
+  Marktplätze des Vereins in Poolreihenfolge (`PlayerStatistics.FreePoolPlayers`; Gegentore 0x4DB6 nur in der Liga, dann Spiele, Tore,
+  Vorlagen), danach wie bisher der Datenbankkader (`[APPROX]`, Kader- und Spieleranzeigen des Remakes). Neue Saison: auch die
+  Poolwerte auf 0 (`ResetMatchCounters`; FILE85: alle Poolwerte 0).
+- **Ergebnis:** FILE84 → 29. April: ES WEIßWASSER bester Torhüter (DIETZSCH) und Topscorer, 200.000 DM wie `file85_03`
+  (`SaisonendeBesterTorhueterTests`). Die Rundreise-Regel „far:8253 +0x1E–0x20“ hat keine Treffer mehr und ist entfallen.
+- **Folgen:** Die zusätzlichen Würfe aus dem gemeinsamen Strom ändern interne Abdrücke und Saaten seedabhängiger Proben (Liste im PR
+  #1142). Einzelprämien für Manager werden seltener: Poolspieler der Computervereine sammeln wie im Original die Tore ihres Vereins
+  (FILE84: Spitze 37 + 28 Punkte).
+- **Restlücken:** Pool +0x1B/+0x1C exportiert das Remake weiter als 0 (`OriginalExport.Squads.cs`, fremde Datei, A588); Spiele +0x1C der
+  Managerspieler (Nebenschlüssel) aus den Remake-Zählern; Text der Abweichungsliste A198 → `pruefung-karte`.

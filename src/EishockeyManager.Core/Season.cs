@@ -329,8 +329,16 @@ public static class LeagueTable
             Pair(previous.LeftOberliga, previous.PromotedInto[League.Oberliga]);
 
         // [ORIGINAL] A665: Platztausch innerhalb der unteren Liga (Datei 0x5636D, 0x36169) – der Verein nimmt den Listenplatz des anderen ein.
-        foreach (var move in previous.InnerMoves.Where(m => m.Lower == league))
-            partner[move.Slot] = move.Club;
+        // #1127 (Review #1123 P2-1, FILE85 Platzliste 0x5CCB): Der Platz trägt den Verein nach beiden Gruppen, nicht den Zwischenstand
+        // nach Gruppe 0 (InnerMove.Club). Zieht dieser in Gruppe 1 weiter (FILE84: Satz Weißwasser → Kassel → Bad Nauheim), gilt
+        // der Verein, den Gruppe 1 auf den Satz setzt – dieselbe Satzabbildung wie im Fenster „Saisonende“ (ShownRelegatedInto).
+        var moves = previous.InnerMoves.Where(m => m.Lower == league).ToList();
+        if (moves.Count > 0)
+        {
+            var shown = GameState.ShownRelegatedInto(previous, league);
+            for (var i = 0; i < moves.Count && i < shown.Count; i++)
+                partner[moves[i].Slot] = shown[i];
+        }
 
         var inLeague = members.ToHashSet();
         var order = final.Select(c => partner.TryGetValue(c, out var p) ? p : c).Where(inLeague.Contains).Distinct().ToList();

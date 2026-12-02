@@ -190,9 +190,9 @@ public sealed partial class GameState
                 player.Notice = ContractNotice.Retiring;
             if (player.ContractYears == 0 && owner == club && renewers.TryGetValue(owner.Index, out var renewer))
             {
+                // Ohne Oberfläche endet die Verhandlung wie „Abbruch“, aber erst nach der Poolschleife (#1134,
+                // ResolveRenewalsWithoutScreen).
                 BeginRenewal(renewer, player);
-                if (!s_deferRenewals)
-                    CancelRenewal(renewer, player); // ohne Oberfläche: wie „Abbruch“ (Spieler geht gegen Ablöse)
                 continue;
             }
             if (owner != club)
@@ -231,9 +231,7 @@ public sealed partial class GameState
             // 0x27B64), also auch für den Rückkehrer mit Laufzeit 0.
             if (renewers.TryGetValue(owner.Index, out var renewer))
             {
-                BeginRenewal(renewer, player);
-                if (!s_deferRenewals)
-                    CancelRenewal(renewer, player);
+                BeginRenewal(renewer, player); // ohne Oberfläche „Abbruch“ nach der Poolschleife (#1134)
                 continue;
             }
             owner.RemovePlayer(player);
@@ -246,6 +244,7 @@ public sealed partial class GameState
         LimitFreeAgents();
         CleanLineups();
         TransferMarket.StartSeason(this);
+        ResolveRenewalsWithoutScreen(); // Rückfall, falls die Poolschleife nicht lief (leerer Pool); sonst nichts mehr offen
     }
 }
 

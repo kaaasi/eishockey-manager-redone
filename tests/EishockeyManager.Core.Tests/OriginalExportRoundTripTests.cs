@@ -63,6 +63,25 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     private const int SlotsPerRecord = 0x618 / OriginalSaveGame.SquadSlotLength;
 
+    /// <summary>Poolplatz, auf den ein Kaderplatz eines Managers (Satz 0–3, +0x0F) im Original oder Export verweist.</summary>
+    private static bool ManagerSquadPool(Stand stand, int record, int at) => ReferencedBy(stand, record, 0, 4);
+
+    /// <summary>Poolplatz, auf den ein Platz des Transfermarkts (Satz 4, +0x0F) im Original oder Export verweist.</summary>
+    private static bool MarketPool(Stand stand, int record, int at) =>
+        ReferencedBy(stand, record, OriginalImport.MarketRecord, OriginalImport.MarketRecord + 1);
+
+    private static bool ReferencedBy(Stand stand, int record, int fromRecord, int toRecord)
+    {
+        foreach (var save in new[] { stand.Original, stand.Exported })
+        {
+            var squad = save.Block("5DC3");
+            for (var slot = fromRecord * SlotsPerRecord; slot < toRecord * SlotsPerRecord; slot++)
+                if (squad[slot * OriginalSaveGame.SquadSlotLength + 0x0F] == record)
+                    return true;
+        }
+        return false;
+    }
+
     /// <summary>Kaderplätze des Nationalkaders (Satz 5) im Block 5DC3.</summary>
     private static readonly int[] NationalSlots =
         [.. Enumerable.Range(OriginalImport.NationalRecord * SlotsPerRecord, SlotsPerRecord)];
@@ -122,9 +141,17 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Spur pool (#743, Teil 3, R727N2-01): Besitzer +0x1A nicht mehr in der Regel – vorher deckte 0x19–0x1C ihn mit ab, ein falscher
         // Besitzer (Marktzwilling, verlorener Spieler, „nur Weltkugel“) blieb unbemerkt.
         new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
-        new("far:8253", 33, 0x1B, 0x1C, "ungedeutet (Statistik der Poolspieler?)"),
+        // #1160 (Spur saisonende, Review 2026-12-02 P2-1): Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
+        // Export zurück (ApplyPoolStatistics); offen bleibt der Managerkader (0x25E30 kopiert die Ligatore erst für die Rangliste).
+        new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele der Managerspieler (Kopie aus dem Kaderplatz, Datei 0x25E6E)", If: ManagerSquadPool),
+        // [APPROX] Ein gelisteter Spieler hat im Original zwei Wertesätze: Pool (zählt nach der Listung weiter bzw. steht nach dem
+        // Saisonwechsel auf 0) und Marktplatz (Satz 4). Das Remake führt einen (Import aus dem Marktplatz, ApplySlot) und schreibt ihn
+        // in beide (FILE14, FILE34, FILE46: nur Marktplätze).
+        new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele gelisteter Spieler: Pool und Marktplatz getrennt, Remake nur ein Wertesatz",
+            If: MarketPool),
         new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten (Land) bzw. ohne übernommenen Kader"),
-        new("far:8253", 33, 0x1E, 0x20, "offene Meldung, Vorlagen/Minuten der Poolspieler (Feldkarte: nur Kaderspieler)"),
+        // #1100 (Spur saisonende, E1 = C): Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
+        // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
         // R727P-04: Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
         // vom Verdrängen eines fremden Poolsatzes durch einen Kaderspieler, dessen zweiter Poolsatz gleichen Namens auf dem Markt steht.
         new("far:8253", 33, 0x00, 0x11, "Name: Reste eines früheren Namens hinter dem Nullbyte (Export schreibt Nullbytes)", If: BehindPoolName),
@@ -257,6 +284,33 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Kein Spieler außerhalb der 199 Plätze: jeder Kaderplatz des Managers verweist im Export auf denselben Poolindex wie im Original.
         for (var k = 0; k < OriginalSaveGame.SquadSlotsPerManager; k++)
             Assert.Equal(OriginalImport.SquadSlot(original, 0, k)[0x0F], OriginalImport.SquadSlot(exported, 0, k)[0x0F]);
+    }
+
+    /// <summary>
+    /// #1160 (Review 2026-12-02 P2-1): Gegentore bzw. Tore (+0x1B) und Spiele (+0x1C) der Poolplätze ohne Managerkader überstehen die
+    /// HOK-Rundreise. [ORIGINAL] FILE84 Pool 12 DIETZSCH (frei, ES WEIßWASSER): 103 Gegentore, 42 Spiele, 2640 Minuten – bester
+    /// Torhüter der 2. Liga vor DE RAAF (221 Gegentore, 38 Spiele). Vorher schrieb der Export +0x1B/+0x1C als 0: nach Export und
+    /// Import standen beide mit 0 Gegentoren und 0 Spielen, DE RAAF auf Platz 1.
+    /// </summary>
+    [GameDataFact]
+    public void File84_ExportReimport_KeepsGoalieRankingZweiteLiga()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK")));
+        var game = GameState.ImportOriginal(original, database, Seed);
+        var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, Seed);
+
+        static List<string> Goalies(GameState g) =>
+            [.. PlayerStatistics.Ranking(g, League.ZweiteLiga, SkaterRanking.Scorer).Where(e => e.IsGoalie)
+                .Select(e => $"{e.Player.Name}/{e.Club.Name} {e.Player.GoalsAgainst} GA {e.Player.GoalieMinutes} min {e.Games} Sp")];
+        var before = Goalies(game);
+        Assert.Equal("DIETZSCH/ES WEIßWASSER 103 GA 2640 min 42 Sp", before[0]);
+        Assert.Equal(before, Goalies(again));
+        var skaters = PlayerStatistics.Ranking(game, League.ZweiteLiga, SkaterRanking.Scorer).Where(e => !e.IsGoalie)
+            .Select(e => (e.Player.Name, e.Goals, e.Player.Assists, e.Games));
+        Assert.Equal(skaters, PlayerStatistics.Ranking(again, League.ZweiteLiga, SkaterRanking.Scorer).Where(e => !e.IsGoalie)
+            .Select(e => (e.Player.Name, e.Goals, e.Player.Assists, e.Games)));
     }
 
     /// <summary>
