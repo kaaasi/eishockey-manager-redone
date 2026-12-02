@@ -14,7 +14,9 @@ public sealed class SeasonEndScreen : Screen
     public static readonly int[] TitleColumns = [42, 122, 202, 282];
     // [ORIGINAL] em.exe Datei 0x4CCB4 (R-K2): Zeichen bei x = 100 · Liga + 20, Vereinsname bei x = 100 · Liga + 28, Schatten Farbe 0.
     public static readonly int[] LeagueColumns = [20, 120, 220];
-    public static readonly int[] LeagueHeaderCenters = [52, 159, 264];
+    // [ORIGINAL] Mitten der Ligaköpfe und Zeile 137 (Bildvergleich mit DOSBox-Bild file85_01, #1150: Farbe 30, 0 abweichende Pixel
+    // außer dem Rahmen); die Mitten 53/159/265 folgen der Zentrierung des Originals bei ungerader Breite.
+    public static readonly int[] LeagueHeaderCenters = [53, 159, 265];
     public const int TopRowY = 152;
     public const int BottomRowY = 172;
     public const int RowPitch = 8;
@@ -70,7 +72,8 @@ public sealed class SeasonEndScreen : Screen
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange, WindowFill);
-        Widgets.ShadowText(s, Assets.Bold, 160, 8, "Saisonende", HeadingColor, Shadow);
+        // [ORIGINAL] Titel bei (159 | 9), Wettbewerbsnamen bei x + 1, Zeilen 47/55: Bildvergleich mit file85_01 (#1150), Farben 7/30 pixelgleich.
+        Widgets.ShadowText(s, Assets.Bold, 159, 9, "Saisonende", HeadingColor, Shadow);
         Line(s, 28);
         Line(s, 129);
 
@@ -87,9 +90,9 @@ public sealed class SeasonEndScreen : Screen
             };
             s.Blit(sheet, icon, x - 7, 35);
             var (l1, l2) = TitleLabels[i];
-            Widgets.ShadowText(s, flow, x, 46, l1, SubheadingColor, Shadow);
+            Widgets.ShadowText(s, flow, x + 1, 47, l1, SubheadingColor, Shadow);
             if (l2.Length > 0)
-                Widgets.ShadowText(s, flow, x, 54, l2, SubheadingColor, Shadow);
+                Widgets.ShadowText(s, flow, x + 1, 55, l2, SubheadingColor, Shadow);
 
             if (Record.Titles.TryGetValue(TitleOrder[i], out var winner))
             {
@@ -104,7 +107,7 @@ public sealed class SeasonEndScreen : Screen
         foreach (var league in Enum.GetValues<League>())
         {
             var i = (int)league;
-            Widgets.ShadowText(s, flow, LeagueHeaderCenters[i], 136, SeasonInfo.LeagueName(league), SubheadingColor, Shadow);
+            Widgets.ShadowText(s, flow, LeagueHeaderCenters[i], 137, SeasonInfo.LeagueName(league), SubheadingColor, Shadow);
             var x = LeagueColumns[i];
             var top = new List<(string Mark, byte Color, int Club)>();
             if (league == League.Bundesliga && Record.Titles.TryGetValue(Title.GermanChampion, out var champion))

@@ -149,6 +149,38 @@ public class AbgleichDosbox22cTests
     }
 
     /// <summary>
+    /// #1164 (Review 2026-12-02-abgleich-dosbox-22c P3-2): Talent 0 auch an Plätzen, die das Remake nicht umbenennt. [ORIGINAL]
+    /// 0x5ACA0 bearbeitet jeden freien Platz ohne Manager (Datei 0x5AD22–0x5AD6E) und kopiert den Datenbanksatz immer ganz
+    /// (Datei 0x5AED6–0x5AEFC), also Talent 0 – auch wenn das Remake den Spieler behält ([APPROX], A217/A861: Spieler mit Laufbahn,
+    /// Alter ab <see cref="SquadRules.CareerEndMin"/> nie im Tausch). Probe: alle freien Ligaplätze bekommen Alter 36 (nach dem
+    /// Altern 37, ohne Neuanlage) und Talent 5; nach dem Saisonwechsel müssen die Plätze, an denen noch derselbe Spieler steht
+    /// (kein neuer Name, im Lauf mit FILE77 6 Plätze), Talent 0 haben. Die Spiele werden mit der neuen Saison zurückgesetzt und
+    /// taugen nicht als Sperre gegen das Umbenennen. Mutation „Talent = 0 nur nach Rename/Exchange“ macht den Test rot.
+    /// </summary>
+    [GameDataFact]
+    public void N1_SeasonChange_FreeSlotsWithoutNewName_HaveTalentZero()
+    {
+        var game = PlayToSeasonOver();
+        var layout = game.TransferMarket.PoolLayout;
+        var kept = game.TransferMarket.Pool
+            .Where(s => s.Index < layout.NationalNaming.Start && s.Owner == PoolOwner.Free && !game.Managers.Any(m => m.ClubIndex == s.Club))
+            .ToList();
+        Assert.True(kept.Count > 100, $"zu wenige freie Ligaplätze: {kept.Count}");
+        var players = kept.ToDictionary(s => s.Index, s => s.Player);
+        foreach (var s in kept)
+            (s.Player.Age, s.Player.Talent) = (SquadRules.CareerEndMin - 1, 5);
+
+        game.StartNextSeasonWithRenewals();
+        foreach (var manager in game.Managers)
+            foreach (var p in game.PendingRenewals(manager).ToArray())
+                Assert.True(game.NegotiateRenewal(manager, p, 1, p.MonthlySalary, false, true)?.Outcome.Stays);
+
+        var stayed = game.TransferMarket.Pool.Where(s => players.TryGetValue(s.Index, out var p) && ReferenceEquals(p, s.Player)).ToList();
+        Assert.True(stayed.Count > 0, "kein Platz ohne neuen Spieler");
+        Assert.All(stayed, s => Assert.Equal(0, s.Player.Talent));
+    }
+
+    /// <summary>
     /// N1 beim Spielstart: [ORIGINAL] 0x2A0B5 ruft 0x5ACA0 nur mit Art 0 (Nationalspieler, Datei 0x2A0B5); FILE01, FILE09, FILE12,
     /// FILE75: Plätze 179–199 Talent 0, die Ligaplätze random(0, 9) aus dem Poolaufbau (Datei 0x5B2E8).
     /// </summary>

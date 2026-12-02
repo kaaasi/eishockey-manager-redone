@@ -37,8 +37,9 @@ public sealed record WorldCupKnockoutSection(string Title, IReadOnlyList<WorldCu
 /// <item>[ORIGINAL] Klick auf ein Land (C07, A277; Beleg <c>c07_klick.py</c>, Art 3 = Seite 2, Datei 0x33AD9): Linksklick auf eine Zeile
 ///   wie bei <see cref="DebCupGamesScreen.ClubAt"/> öffnet das Gegner-Fenster (<see cref="TeamInfoWindow"/>), der Bildschirm bleibt
 ///   stehen; Rechtsklick führt zurück. [APPROX] Eine Taste führt als Komfort des Remakes ebenfalls zurück.</item>
-/// <item>[APPROX] Die Anzeige im Spielablauf („60.Minute“) gibt es im Remake noch nicht (Spur livespiel); vorbereitet über
-///   <c>liveMinute</c>.</item>
+/// <item>[ORIGINAL] Die Anzeige im Spielablauf („60.Minute“, A292): Der Spielkern wählt bei eingeschalteter WM-Ergebnisanzeige zur
+///   Minute 60 die WM-Endrundenseite (<c>MatchEngine.LivePages</c>), der Live-Aufrufer übergibt die Minute (<c>liveMinute</c>), dieser
+///   Bildschirm zeichnet <see cref="LiveLine"/> (S04/S05, <c>LivePageScreens</c>).</item>
 /// </list>
 /// </remarks>
 public sealed class WorldCupKnockoutScreen : Screen

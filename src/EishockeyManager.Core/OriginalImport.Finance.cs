@@ -31,8 +31,9 @@ public sealed partial class GameState
     /// <summary>
     /// Darlehensliste 965B+0x19B: fünf 32-Bit-Werte je Satz, Eintrag i = Stand mit Manager i (0–3) bzw. der Bank (i = 4), negativ =
     /// Schuld, Drittel-DM. [ORIGINAL] Bank an FILE08 (Manager 0 Eintrag 4 = −2.103.000, Satz 4 Eintrag 0 = +2.103.000).
-    /// [APPROX] Ein positiver Bankeintrag ist das Sparbuch (Saldo wie im Remake: Sparbuch − Kredit; an keinem Stand belegt);
-    /// Darlehen zwischen Managern (Eintrag i = 0–3) nach demselben Muster, an keinem Stand belegt.
+    /// [ORIGINAL] Ein positiver Bankeintrag ist das Sparbuch, Darlehen zwischen Managern (Eintrag i = 0–3) haben dasselbe Muster
+    /// (Gläubiger +, Schuldner −): FILE76 (Sparbuch 100.000 DM, Darlehen 105.000 DM an Manager 2, Bild `file76_01`; A613,
+    /// `docs/archiv/analyse/abgleich-dosbox-22.md` Abschnitt 4, nachgezogen in `docs/analyse/abgleich-dosbox-22b.md`).
     /// </summary>
     private void ApplyLoans(int m, ReadOnlySpan<byte> record)
     {
@@ -98,7 +99,7 @@ public sealed partial class GameState
     /// Werbung: Verträge DGROUP 0xC15B + 0x6E · Manager (11 Flächen zu 10 Byte: +0 Betrag Drittel-DM, +4 Partner, +5 Restmonate,
     /// +6 Option, Bit 0x80 = „Kündbar.“ nach Aufstieg (A582, finanzen-rekonstruktion.md); +7 Logo, +8 Bewertung), Angebote 0xC313 + 0x1F4 · Manager + 0x64 · Art + 10 · Partner (+0 Betrag, +4 Banden,
     /// +5 Laufzeit, +6 Option, +7 Logo, +8 Bewertung). [ORIGINAL] Aufbau em.exe 0x3FB47/0x3FD52, 0x2A9AD (FinanceSponsors.cs), Angebote an
-    /// FILE05 (Logo +7 = Partnerindex, Fernsehen nur Partner 0–4). [APPROX] Ein Angebot mit Betrag 0 gilt als gelöscht.
+    /// FILE05 (Logo +7 = Partnerindex, Fernsehen nur Partner 0–4). [ORIGINAL] Ein Angebot mit Betrag 0 ist kein Angebot (#1146; Belegstelle im Schleifenrumpf unten).
     /// [ORIGINAL] A614 (Runde 23, FILE76): Der Werbebildschirm kopiert das Angebot über die Fläche, der Partner steht damit in +7
     /// (Logo); bei Banden ist +4 die Vertragsnummer DGROUP 0x17C (Datei 0x2BB5B–0x2BB5E, nach allen Banden <c>inc byte [0x17C]</c>
     /// Datei 0x2BB80), bei Trikot, Fernsehen und Eis die Bandenzahl des Angebots. Bandenflächen mit gleicher Nummer (und gleichem

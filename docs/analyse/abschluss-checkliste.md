@@ -11,9 +11,9 @@ gelten also für den `main`-Stand. **Auf diesem Head laufen die Prüfteile von C
 |---|---|---|---|
 | 1 | V = 0 (Generatorlauf) | erfüllt | `markerliste.py`: Klasse V = 0, unklassifiziert = 0; Ausgabe gleich dem eingecheckten Block (Byte für Byte, kein `--write` nötig). #1100 ist P3 und steht als Runde-29-Punkt offen. |
 | 2 | D je ID entschieden bzw. „offen nach v1.0“ | erfüllt | Klasse D = 8 = A095, A128, A131, A132, A625, A629, A630, A706 (genau die Liste R28-D3 = B). A671, A713, A949, A945, A896, A912, A667 stehen als X (entschieden), nicht mehr als D. |
-| 3 | X auf `[ORIGINAL]` (A613, A707) | **nicht erfüllt** | Klasse X = 4 (A613, A667, A707, A713): Der Marker `[APPROX]` steht im Code noch (`OriginalImport.Finance.cs:34`, `SeasonFlow.Zwangsabstieg.cs:205`, `Transfer.Pool.cs:201`, `Transfer.PoolDistribution.cs:104`), obwohl die Belege in der Liste „belegt/umgesetzt“ sagen. Issue #1120. |
+| 3 | X auf `[ORIGINAL]` (A613, A707) | **erfüllt** (Nachtrag Runde 29, Spur `pruefung-karte`, #1120: die vier Marker stehen auf `[ORIGINAL]` mit Fundstelle; Generatorlauf: aktive Markerzeilen V = 0, X = 0) | Klasse X = 4 (A613, A667, A707, A713): Der Marker `[APPROX]` steht im Code noch (`OriginalImport.Finance.cs:34`, `SeasonFlow.Zwangsabstieg.cs:205`, `Transfer.Pool.cs:201`, `Transfer.PoolDistribution.cs:104`), obwohl die Belege in der Liste „belegt/umgesetzt“ sagen. Issue #1120. |
 | 4 | 24 ausgeblendete X-Funktionszeilen (#976) bestätigen | erfüllt | `restliste-v1-klassen.csv`: 24 F-Zeilen der Klasse X, alle mit Beleg „vorhanden ohne Marker: <Datei> …“ (Fundstelle im Code, nicht einzeln nachgelesen). |
-| 5 | Funktionskarte ohne „dokumentiert“ im Spielcode außer „nicht nötig“ | **teilweise** (Fixlauf zu Review P2-1: F068/F076 berichtigt) | `funktionskarte.py` auf `em.exe`: 340 umgesetzt, 3 genähert, 109 dokumentiert, 227 unbekannt. Die F-Zeilen ohne Marker (47 sichtbar) tragen alle „nicht nötig“ außer F068 (0x3183C) und F076 (0x35CBE). **Diese beiden sind im Remake umgesetzt:** F076 in `LivePenaltyScreen.cs` (`[ORIGINAL] Hintergrund 0x35CBE`, Commit `fac1ad5`, in `main` f6e3c6c), F068 in `LivePageScreens.cs:11`, `EuropeanCupScreen.cs:29`, `PromotionRoundScreen.cs:97` (Minute und Stand); die Funktionskarte führt beide auf „umgesetzt“. Veraltet sind nur die CSV-Zeilen F068, F076 und A1000 in `restliste-v1-klassen.csv` („fehlt im Remake“, „Anzeige gibt es noch nicht“); das ist ein Doku-Befund zu #1121, die CSV bleibt hier unverändert. Die übrigen dokumentierten Funktionen sind nicht einzeln gegen die Klassenliste geprüft; ob die Anzeige zum Videobild passt, ist nicht gemessen. |
+| 5 | Funktionskarte ohne „dokumentiert“ im Spielcode außer „nicht nötig“ | **erfüllt** (Nachtrag Runde 29, #1121: Abgleich unten) – vorher **teilweise** (Fixlauf zu Review P2-1: F068/F076 berichtigt) | `funktionskarte.py` auf `em.exe`: 340 umgesetzt, 3 genähert, 109 dokumentiert, 227 unbekannt. Die F-Zeilen ohne Marker (47 sichtbar) tragen alle „nicht nötig“ außer F068 (0x3183C) und F076 (0x35CBE). **Diese beiden sind im Remake umgesetzt:** F076 in `LivePenaltyScreen.cs` (`[ORIGINAL] Hintergrund 0x35CBE`, Commit `fac1ad5`, in `main` f6e3c6c), F068 in `LivePageScreens.cs:11`, `EuropeanCupScreen.cs:29`, `PromotionRoundScreen.cs:97` (Minute und Stand); die Funktionskarte führt beide auf „umgesetzt“. Veraltet sind nur die CSV-Zeilen F068, F076 und A1000 in `restliste-v1-klassen.csv` („fehlt im Remake“, „Anzeige gibt es noch nicht“); das ist ein Doku-Befund zu #1121, die CSV bleibt hier unverändert. Die übrigen dokumentierten Funktionen sind nicht einzeln gegen die Klassenliste geprüft; ob die Anzeige zum Videobild passt, ist nicht gemessen. |
 | 6 | je fünf K (Pixel gegen Videobild) | erfüllt (Sichtprobe, siehe unten) | A270, A745, A355 gegen `oberflaeche_0346`/`_0850` verglichen; A458, A1009 Marker und Beleg am Code. |
 | 7 | je fünf E (Kennung bzw. Quelle der Entscheidung) | erfüllt | A149, A932, A794, A660, A235, siehe unten. |
 | 8 | Mehrsaisonprobe, 4 Saisonwechsel, Originaldaten, aktiv/passiv | erfüllt | 200 Tests `MultiSeason_*`, `FourSeasons_*`, `*FourChanges*`, `*TwentySeasonChanges*` (Core.Tests, `EM_REQUIRE_GAMEDATA=1`): 200 grün, je mit `active` true/false, darunter die Modus-1-Proben (`WorldOnly_*`). |
@@ -49,3 +49,27 @@ Grenze: Die Pixelproben sind Sichtvergleiche mit Kennzahl, kein Template-Matchin
 - Issue #1121 (Doku-Befund): CSV-Zeilen F068, F076, A1000 in `restliste-v1-klassen.csv` sind veraltet (Code umgesetzt, siehe Kriterium 5); statt „F068/F076 nachbauen“ die Klassenliste berichtigen und die Anzeige gegen das Video prüfen.
 - Bekannt offen: #1100 (Runde 29), D „offen nach v1.0“ (R28-D3 = B, acht IDs oben).
 - Nicht geprüft: Pixelgleichheit unter 1 Pixel (Videounschärfe), Videobild zu A458/A1009.
+
+## Nachtrag Runde 29 (Spur `pruefung-karte`, #1120, #1121, #1130)
+
+- **Marker (#1120):** A613, A667, A707, A713 auf `[ORIGINAL]` mit Fundstelle (`OriginalImport.Finance.cs`, `SeasonFlow.Zwangsabstieg.cs`,
+  `Transfer.Pool.cs`, `Transfer.PoolDistribution.cs`). A667: Beleg `docs/analyse/abgleich-a667.md` (FILE84 → FILE85, Ligen Original = Nachbildung =
+  Remake) – die offene Frage oben ist damit beantwortet (Marker veraltet). Kopfkommentar `OriginalImport.Finance.cs` (Betrag 0): `[ORIGINAL]`, #1146.
+- **Funktionskarte (#1121):** F068 und F076 sind umgesetzt (Karte und Klassenliste jetzt gleich: Klasse X, Fundstellen in der CSV);
+  A1000 behält nur die Komfort-Taste (K). Abgleich aller „dokumentiert“ gegen die Klassenliste mit
+  `tools/reverse-engineering/funktionskarte-abgleich.py` (Eingabe: `funktionskarte.py … --csv`):
+
+  ```
+  dokumentiert, Systemsegmente (ersetzt durch .NET/MonoGame, nicht beurteilt): 55
+  dokumentiert, Spielcode, „nicht nötig“: 39
+  dokumentiert, Spielcode, „vorhanden ohne Marker“: 15: F008 F032 F059 F060 F061 F063 F065 F071 F074 F095 F105 F110 F120 F155 F159
+  Befunde: 0
+  ```
+
+  Alle 54 „dokumentiert“ des Spielcodes tragen damit „nicht nötig“ (keine Spielwirkung) oder „vorhanden ohne Marker“ (Code vorhanden, Adresse nur
+  in der Doku; die genannte Quelldatei existiert in `src/`). Vor der Änderung meldete das Skript F068 und F076 („fehlt im Remake“ trotz „umgesetzt“).
+- **Abweichungsliste (#1130 Teil 1):** A449 (Enter/Escape bleiben nach R26-D2 = A, Leertaste umgesetzt), A292 (umgesetzt, Marker in
+  `WorldCupKnockoutScreen.cs` auf `[ORIGINAL]`), A198 (entfällt, E1 = C) in CSV und Liste: [abweichungen-v1-stand-r29.md](abweichungen-v1-stand-r29.md).
+- **Neue Marker aus Welle 1** (A1044–A1050, in der CSV klassifiziert): A1050 (Reihenfolge Kaderlauf/Poolschleife, #1134) als **D** „offen nach v1.0“, weil
+  das Review die Lage im Original ausdrücklich nicht geprüft hat; damit D = 4 (A095, A625, A706, A1050).
+- **Generatorlauf:** `markerliste.py --write` (V = 0, X = 0, unklassifiziert = 0), `funktionskarte.py --write`, Abweichungsliste neu.

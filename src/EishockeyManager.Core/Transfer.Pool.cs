@@ -198,8 +198,10 @@ public static class TransferPoolRules
     /// mit random(0, 4) = 0 zusätzlich + random(12, 20), begrenzt auf 10 … 99. random(0, 14) bzw. random(10, 14).
     /// Vereinsfelder eines Nationalteams: [ORIGINAL] Lader 0x2EF1B setzt Kondition/Technik aus der Ländertabelle DGROUP 0x4C4E
     /// (ohne Streuung), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) – <see cref="GameState.NationalRatings"/> (A209).
-    /// [APPROX] Vereinsfelder der Vereine aus Datenbankstärke und Abweichung des Laders (<see cref="MatchEngine.TeamValuesOf"/>);
-    /// Länderwerte aus der Aufstellung eines Bundestrainers (0x952C) gehen nicht ein; ohne <paramref name="game"/> die Tabelle.
+    /// [ORIGINAL] Nationalteams: <see cref="GameState.NationalRatings"/> (Deutschland mit den Länderwerten der Aufstellung des
+    /// Bundestrainers, 0x952C); Vereine: Vereinsfelder in der Speicherform Datenbankstärke + Abweichung
+    /// (<see cref="MatchEngine.TeamValuesOf"/>, Speichermodell A842); ohne <paramref name="game"/> die Tabelle (A707,
+    /// `docs/analyse/abgleich-dosbox-22b.md` Abschnitt A707, Nachbildung `a707_grundstaerken.py`).
     /// </summary>
     public static void RollMarketStrengths(Player p, Club club, Random random, GameState? game = null)
     {

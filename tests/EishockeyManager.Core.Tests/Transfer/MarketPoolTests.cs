@@ -355,6 +355,12 @@ public class MarketPoolTests
         // #357 (R9T-P3-03): neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter und Rolle des alten, Talent 0,
         // TransferMarket.Rename). Ausgenommen sind Spieler, die beim Tausch aus einem Computerkader kamen – darunter Talente, die
         // PlayerFactory.TalentName mit dem Namen eines vorhandenen Spielers anlegt (bekannte Lücke, nicht Teil dieser Probe).
+        // #1163 (Review 2026-12-02-abgleich-dosbox-22c P3-1): Diese Menge ist in dieser Aufstellung (Originaldatenbank, ein Manager,
+        // 4 Wechsel) leer – schon vor N1 (Base d55158c) und mit dem Kriterium Talent == 0 unverändert (Probe: Assert vor
+        // renamedClashes, Ergebnis „renamed 0“). Gemessen je Wechsel: 153–166 Plätze mit neuem Spieler, davon 26–41 nicht aus einem
+        // Computerkader; der Tausch (Exchange) kehrt Alter und Rolle um, der Pfad ohne Tausch (Rename) kommt in der Liga nicht vor.
+        // Die Zusicherung renamedClashes unten gilt deshalb ohne Wirkung; wirksam sind die Prüfung der Spieler vom Spielstart und
+        // die Namenseindeutigkeit des Pools. Talent 0 an Plätzen ohne neuen Namen: AbgleichDosbox22cTests.N1_SeasonChange_FreeSlotsWithoutNewName_HaveTalentZero (#1164).
         var renamed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
         for (var change = 0; change < 4; change++)
         {
