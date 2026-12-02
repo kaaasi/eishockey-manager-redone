@@ -2,9 +2,10 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Ausführlicher Verlauf je Runde: [docs/archiv/](docs/archiv/).
 
-## [1.0]
+## [0.9]
 
-Erste Fassung, die sich im Wesentlichen wie das Original (Eishockey Manager, Software 2000, DOS 1993) verhält;
+Erste öffentliche Testversion (Vorabversion; Nutzer 02.12.2026: aus dem Kandidaten für v1.0 umbenannt, weil die Nutzerprobe
+noch Fehler zeigte – Fehler werden gesammelt und vor v1.0 behoben). Fassung, die sich im Wesentlichen wie das Original (Eishockey Manager, Software 2000, DOS 1993) verhält;
 Abweichungen siehe [Hinweise](#hinweise).
 
 ### Enthalten
