@@ -199,6 +199,8 @@ jobs:
           } > notes.md
           ARGS=(--title "Eishockey Manager Redone $VERSION" --notes-file notes.md --target "$GITHUB_SHA")
           [ "$MODUS" = entwurf ] && ARGS+=(--draft)
+          # Versionen vor 1.0 sind Vorabversionen (Nutzer 02.12.2026).
+          case "$VERSION" in 0.*) ARGS+=(--prerelease) ;; esac
           # Entwurf: eigener Name je Lauf, damit kein Tag v<Version> entsteht und Wiederholungen möglich sind.
           TAG="v$VERSION"
           if [ "$MODUS" = entwurf ]; then TAG="v$VERSION-entwurf-${GITHUB_RUN_NUMBER}"; fi
