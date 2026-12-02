@@ -7,8 +7,10 @@ Bearbeiter: Claude Code (Opus 5.5), PR #1166, Base `main` `1cba2f7`. Hintergrund
 **Ergebnis: Klasse V, umgesetzt** (vier Abweichungen A1050-1 … A1050-4, unten). Was das Remake darüber hinaus zwischen
 Vertragsablauf und Poolschleife rechnet (Computerkader auffüllen, Vertragslose begrenzen, Lücken der Aufstellung der
 Computervereine füllen), hat im Original kein Gegenstück und läuft mit eigenem Zufallsstrom – **E**. Liste, Gebote und
-Aufstellungen der Manager folgen dem Original – **X**. Die Markerzeile A1050 entfällt; der Rest steht als neue Markerzeile
-(Vorschlag Klasse E) im Kopf von `GameState.ResolveRenewalsWithoutScreen` (`Transfer.SeasonEnd.cs`).
+Aufstellungen der Manager folgen dem Original – **X**. Die Markerzeile A1050 entfällt (Klassenliste: X, umgesetzt); der Rest
+steht als A1051 (E) im Kopf von `GameState.ResolveRenewalsWithoutScreen` (`Transfer.SeasonEnd.cs`), dazu A1052 (E, Meldung der
+Sportinvaliden) und A1053 (E, Rückfall ohne Poolplatz). Der erzeugte Block in `restliste-v1.md` ist nicht neu geschrieben
+(Generatorlauf der Spur `pruefung-karte`); `markerliste.py` meldet keine unklassifizierte Stelle.
 
 ## Nachbildung
 
@@ -110,6 +112,7 @@ erster Aufbau mit Pool 15 von Manager 1 an Manager 0 löschte so das Ruhestandsb
 | Liste zurück (`ReturnListedPlayers`, im Saisonhaken vor dem Kaderlauf), Altern, Laufzeit − 1, Leihen zurück | Schleife 1 | X |
 | Gebote gelöscht (`_bids`, vor der Poolschleife) | Schleife 1, +0x09 Bit 0x80 | X |
 | unaufgefordertes Angebot (+0x09 Bit 0x40) blieb stehen | Schleife 1 löscht es (0x274EB) | **V (A1050-4)** |
+| offene Meldungen zu Spielern (Pool +0x1E) | Schleife 1 löscht sie für jeden Platz (0x274D6) | X: das Remake löscht die Meldung des Angebots mit; andere Meldungen zu Spielern räumt der Tageslauf nach (`FinanceInbox.cs`) |
 | Laufbahnende bei Vertragsende im Kaderlauf; Platz wurde mit den Werten des Alten umbenannt (Alter + 2) | Schleife 2 im Zug des Managers, Neuanlage | **V (A1050-1)** |
 | Sportinvalide blieben im Kader (Leistung · 60 nirgends gerufen) | Schleife 2: Leistung, frei, Neuanlage | **V (A1050-2)** |
 | kein Wurf random(37, 42) für Plätze mit Kaderplatz | ein Wurf je Kaderplatz im Zug des Managers | **V (A1050-3)** |
