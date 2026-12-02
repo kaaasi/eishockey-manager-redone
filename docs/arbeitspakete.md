@@ -74,7 +74,8 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
   dazu; Skripte unter `tools/reverse-engineering/abgleich/`;
   `docs/analyse/abgleich-a667.md` (Nachtrag). Erweitert (Leitstelle): `OriginalImport.Finance.cs` (nur Betragsfilter, #1146),
   `FinanceSponsors.cs`, `SeasonFlow.LeagueSlots.cs` (#1144); für E1 = C Ranglisten-Bildschirm(e) unter
-  `src/EishockeyManager.UI/Screens/Statistics/` und der Import der Statistikwerte freier Poolplätze (minimal, `OriginalImport*`).
+  `src/EishockeyManager.UI/Screens/Statistics/` und der Import der Statistikwerte freier Poolplätze (minimal, `OriginalImport*`);
+  Fixlauf #1160: `OriginalExport.Squads.cs` und `OriginalExportRoundTripTests`.
 - **Abnahme:** rote Tests aus den Proben von #1123 und #1133; Import FILE84 → Saisonwechsel → Ligen, Startordnung und Ereignisse
   gegen FILE85 (`file85_01`, `file85_03`); Mehrsaisonprobe; #1100 mit Nachbildung und Ausgabe; E1 = C: FILE84 → FILE85 bester
   Torhüter DIETZSCH (ES WEIßWASSER), Prämie 200.000 DM wie `file85_03`, Bildschirmfoto der Rangliste.
@@ -83,7 +84,8 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
   Betrag 0 wie em.exe 0x3FB47/Datei 0x2B96A, `a1146_angebot_betrag0.py`) und #1144 (Satzfolge `SuccessorSlots` wie #1127) nach
   Entscheidung Leitstelle (PR-Kommentar). Teil 3 #1100 umgesetzt (Fortsetzung 2, E1 = C): Ranglisten und Einzelprämien über den
   Pool wie em.exe 0x25E30, Poolwerte im Import und nach dem Spieltag (0x5028/0x4DB6); FILE84 → `file85_03` 200.000 DM. Erstreview
-  über alle Teile.
+  #1159 Nein (P2-1 #1160, P3-1 #1161) → Fixlauf: Export schreibt Pool +0x1B/+0x1C der Plätze ohne Managerkader zurück,
+  Ranglisten zählen im Managerkader nur Ligaspiele; Delta-Prüfung Leitstelle.
 
 ### Spur `hok-rundreise` – HOK-Export am Markierungstag (Welle 1)
 

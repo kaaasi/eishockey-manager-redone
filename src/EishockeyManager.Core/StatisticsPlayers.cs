@@ -23,6 +23,9 @@ public sealed record PlayerRankingEntry(Player Player, Club Club, int Rank)
 
     /// <summary>Tore der Rangliste (Pool +0x1B, <see cref="PlayerStatistics.RankingGoals"/>): im Managerkader nur Ligatore.</summary>
     public int Goals { get; init; } = Player.Goals;
+
+    /// <summary>Spiele der Rangliste (Pool +0x1C, <see cref="PlayerStatistics.RankingGames"/>): im Managerkader nur Ligaspiele.</summary>
+    public int Games { get; init; } = Player.Games;
 }
 
 /// <summary>
@@ -84,6 +87,14 @@ public static class PlayerStatistics
     public static int RankingGoals(Player p, bool managerSquad) =>
         managerSquad ? p.Goals - p.CupGoals - p.EuropeGoals : p.Goals;
 
+    /// <summary>
+    /// Spiele der Rangliste (Pool +0x1C; Leser Datei 0x26744/0x2674B, Gleichstand 0x260DB). [ORIGINAL] #1161: Im Managerkader steht
+    /// dort die Zahl der Ligaspiele (Kaderplatz +0x06; alle FILE*.HOK mit Pokal- oder Europaspielen: 257× gleich +0x06, 0× gleich der
+    /// Summe +0x06…+0x08), sonst die Spiele des Poolplatzes.
+    /// </summary>
+    public static int RankingGames(Player p, bool managerSquad) =>
+        managerSquad ? p.SeasonGames(CompetitionSlot.League) : p.Games;
+
     /// <summary>Steht <paramref name="p"/> in der Rangliste (Datei 0x263D3–0x26405)?</summary>
     public static bool Listed(Player p) => Listed(p, p.Goals);
 
@@ -98,18 +109,18 @@ public static class PlayerStatistics
     public static IReadOnlyList<PlayerRankingEntry> Ranking(GameState game, League league, SkaterRanking mode)
     {
         var members = game.LeagueClubs(league).Select(c => c.Index).ToHashSet();
-        var pool = new List<(Player Player, Club Club, int Goals)>();
+        var pool = new List<(Player Player, Club Club, int Goals, int Games)>();
         var withPool = game.TransferMarket.Pool.Count > 0;
         foreach (var (player, club, managerSquad) in Candidates(game))
             if (withPool || members.Contains(club.Index))
-                pool.Add((player, club, RankingGoals(player, managerSquad)));
+                pool.Add((player, club, RankingGoals(player, managerSquad), RankingGames(player, managerSquad)));
         var keys = pool.Select(e => Key(e.Player, mode, e.Goals)).ToArray();
         // [ORIGINAL] Austauschsortierung wie Datei 0x25F4E–0x26145 über alle Plätze (nicht stabil; bei Gleichstand von Schlüssel
         // und Spielen entscheidet die Ausgangsfolge, auch über Spieler anderer Ligen); die Liga prüft erst die Aufnahme.
         for (var i = 0; i < pool.Count; i++)
             for (var j = i + 1; j < pool.Count; j++)
             {
-                var better = keys[j] > keys[i] || (keys[j] == keys[i] && pool[j].Player.Games < pool[i].Player.Games);
+                var better = keys[j] > keys[i] || (keys[j] == keys[i] && pool[j].Games < pool[i].Games);
                 if (!better)
                     continue;
                 (pool[i], pool[j]) = (pool[j], pool[i]);
@@ -117,12 +128,12 @@ public static class PlayerStatistics
             }
         var result = new List<PlayerRankingEntry>();
         int skaters = 0, goalies = 0;
-        foreach (var (player, club, goals) in pool)
+        foreach (var (player, club, goals, games) in pool)
         {
             if (!members.Contains(club.Index) || !Listed(player, goals))
                 continue;
             var rank = player.Role == PlayerRole.Goalkeeper ? ++goalies : ++skaters;
-            result.Add(new PlayerRankingEntry(player, club, rank) { Goals = goals });
+            result.Add(new PlayerRankingEntry(player, club, rank) { Goals = goals, Games = games });
         }
         return result;
     }
@@ -184,9 +195,11 @@ public static class PlayerStatistics
     /// </summary>
     public static long GoalsPerGameHundredths(Player p) => p.Games == 0 ? p.Goals * 100L : p.Goals * 100L / p.Games;
 
-    /// <summary>Wie <see cref="GoalsPerGameHundredths(Player)"/> mit den Toren der Rangliste (Pool +0x1B, #1100).</summary>
+    /// <summary>
+    /// Wie <see cref="GoalsPerGameHundredths(Player)"/> mit Toren und Spielen der Rangliste (Pool +0x1B/+0x1C, #1100, #1161).
+    /// </summary>
     public static long GoalsPerGameHundredths(PlayerRankingEntry e) =>
-        e.Player.Games == 0 ? e.Goals * 100L : e.Goals * 100L / e.Player.Games;
+        e.Games == 0 ? e.Goals * 100L : e.Goals * 100L / e.Games;
 
     /// <summary>
     /// [ORIGINAL] Gegentore je 60 Minuten in Hundertsteln (Datei 0x267F2–0x26813): Gegentore · 6000 / Minuten.

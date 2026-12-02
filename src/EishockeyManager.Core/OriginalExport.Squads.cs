@@ -13,8 +13,12 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
     /// <item>[ORIGINAL] Spur pool (#743): Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
-    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19, +0x1B, +0x1C,
-    ///   +0x1E und Kaderplatz +0x02, +0x1B bleiben 0 (ungedeutet).</item>
+    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19, +0x1E und
+    ///   Kaderplatz +0x02, +0x1B bleiben 0 (ungedeutet).</item>
+    /// <item>[ORIGINAL] #1160 (Spur saisonende, Review 2026-12-02 P2-1): Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
+    ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42).
+    ///   [APPROX] Im Managerkader bleiben sie 0: das Original kopiert dort erst in 0x25E30 die Ligatore (Datei 0x25E6E), der Import
+    ///   liest sie aus dem Kaderplatz.</item>
     /// </list>
     /// </summary>
     private void WriteSquadsAndPool(OriginalSaveWriter w, int[] slotOf, byte[]? clubDatabase)
@@ -41,6 +45,8 @@ public sealed partial class GameState
             };
             var club = slot.Owner == PoolOwner.Taken && ClubOf(slot.Player) is { } c ? c.Index : slot.Club;
             WritePoolEntry(pool, slot.Index, slot.Player, owner, club >= 0 && club < slotOf.Length ? slotOf[club] : 0xFF);
+            if (ManagerOf(slot.Player) is null)
+                WritePoolStatistics(pool, slot.Index, slot.Player);
         }
 
         var marketTwins = TransferMarket.Pool
@@ -168,6 +174,17 @@ public sealed partial class GameState
         e[0x1D] = (byte)clubSlot;
         BitConverter.GetBytes((ushort)Math.Clamp(p.Role == PlayerRole.Goalkeeper ? p.GoalieMinutes : p.Assists, 0, ushort.MaxValue))
             .CopyTo(e[0x1F..]);
+    }
+
+    /// <summary>
+    /// #1160: Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele (je ein Byte) eines Poolplatzes ohne Managerkader; Umkehrung von
+    /// <c>ApplyPoolStatistics</c>. Die Vorlagen bzw. Minuten (+0x1F) schreibt <see cref="WritePoolEntry"/>.
+    /// </summary>
+    private static void WritePoolStatistics(byte[] pool, int index, Player p)
+    {
+        var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
+        e[0x1B] = OriginalExport.Byte(p.Role == PlayerRole.Goalkeeper ? p.GoalsAgainst : p.Goals);
+        e[0x1C] = OriginalExport.Byte(p.Games);
     }
 
     /// <summary>Kaderplatz (0x34 Byte) aus einem Spieler; Umkehrung von <c>ApplySlot</c>.</summary>

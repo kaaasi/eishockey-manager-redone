@@ -136,6 +136,33 @@ public class StatistikenTests
         Assert.Equal([2, 3], ranking.Select(e => e.Goals));
     }
 
+    /// <summary>
+    /// #1161 (Review 2026-12-02 P3-1): [ORIGINAL] Tore/Spiel (Datei 0x26744/0x2674B) und der Gleichstand der Sortierung (Datei 0x260DB)
+    /// lesen Pool +0x1C; bei Spielern eines Managerkaders sind das die Ligaspiele (Kaderplatz +0x06, Skript über alle FILE*.HOK: 257×
+    /// gleich +0x06, 0× gleich +0x06…+0x08). Managerspieler mit 10 Spielen (4 im Pokal), 6 Toren (3 im Pokal): 3 Tore in 6 Spielen →
+    /// 0.50, nicht 3/10 = 0.30. Bei gleichem Schlüssel steht er vor einem Poolspieler mit 7 Spielen (6 &lt; 7), mit allen Spielen
+    /// (10 &gt; 7) dahinter.
+    /// </summary>
+    [Fact]
+    public void Ranking_ManagerSquad_GamesWithoutCupAndEurope()
+    {
+        var game = NewGame1();
+        var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
+        Assert.NotEqual(int.MaxValue, game.TransferMarket.PoolIndexOf(own));
+        Set(own, 10, 6, 1);
+        own.CupGames = 4;
+        own.CupGoals = 3;
+        var pool = Skater(game, 0);
+        Set(pool, 7, 3, 1);
+
+        var ranking = PlayerStatistics.Ranking(game, League.Bundesliga, SkaterRanking.Scorer);
+        Assert.Equal([own, pool], ranking.Select(e => e.Player));
+        var entry = ranking[0];
+        Assert.Equal((3, 6), (entry.Goals, entry.Games));
+        Assert.Equal(50, PlayerStatistics.GoalsPerGameHundredths(entry));
+        Assert.Equal(7, ranking[1].Games);
+    }
+
     [Fact]
     public void GoalsPerGame_InHundredths()
     {
