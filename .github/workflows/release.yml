@@ -13,7 +13,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-    branches: ['paket/release-v1']   # TEMPORÄR (Probelauf der Spur, vor dem Merge entfernen): dispatch geht erst ab main
   workflow_dispatch:
     inputs:
       release:
