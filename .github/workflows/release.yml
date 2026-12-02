@@ -13,6 +13,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: ['paket/release-v1']   # TEMPORÄR (Probelauf der Spur, vor dem Merge entfernen): dispatch geht erst ab main
   workflow_dispatch:
     inputs:
       release:
@@ -50,13 +51,13 @@ jobs:
           set -euo pipefail
           VERSION=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props | head -n1)
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Version in Directory.Build.props fehlt oder ist ungültig: '$VERSION'"; exit 1; }
-          if [ "${{ github.event_name }}" = "push" ]; then
+          if [ "${{ github.ref_type }}" = "tag" ]; then
             [ "${GITHUB_REF_NAME}" = "v$VERSION" ] || { echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu Version $VERSION (erwartet v$VERSION)"; exit 1; }
             git fetch --no-tags origin main:refs/remotes/origin/main
             git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Tag liegt nicht auf main"; exit 1; }
             MODUS=veroeffentlichen
           else
-            MODUS="${{ inputs.release }}"
+            MODUS="${{ inputs.release || 'keins' }}"
             if [ "$MODUS" = "veroeffentlichen" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
               echo "::error::Veröffentlichen nur auf main (Lauf auf $GITHUB_REF); bitte „entwurf“ wählen"; exit 1
             fi
