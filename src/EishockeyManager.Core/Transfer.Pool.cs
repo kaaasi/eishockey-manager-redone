@@ -720,6 +720,11 @@ public sealed partial class TransferMarket
             var slot = _pool[i - 1];
             if (slot.Owner != PoolOwner.Free || IsManaged(game, game.Clubs[slot.Club]))
                 continue;
+            // [ORIGINAL] N1 (Spur abgleich-dosbox-22c, R29-E3 = C): 0x5ACA0 holt den Namen in einen Puffer von 0x14 Byte (Datei
+            // 0x5AE29–0x5AE40) und kopiert ihn ganz an den Platz (Datei 0x5AED6–0x5AEFC): Byte 18 des Datenbanksatzes ist immer 0,
+            // also Talent +0x12 = 0 – auch beim gleichen Namen und beim Tausch (der neue Poolspieler bekommt den Platzwert 0).
+            // FILE78: alle 144 freien Plätze Talent 0; FILE01/09/12/75: Nationalplätze 179–199 Talent 0.
+            slot.Player.Talent = 0;
             if (!candidates.Any(n => !poolNames.Contains(n)))
                 continue;
             for (var attempt = 0; attempt < 100_000; attempt++)
@@ -767,7 +772,7 @@ public sealed partial class TransferMarket
         // tauscht daher auch die Werte: der neue Poolspieler bekommt die des Platzes, der bisherige die seines Kaderplatzes – die
         // Stärke des Computerkaders bleibt.
         (old.Age, player.Age) = (player.Age, old.Age);
-        (old.Talent, player.Talent) = (player.Talent, old.Talent);
+        (old.Talent, player.Talent) = (player.Talent, old.Talent); // Platzwert 0 (N1, Rename oben)
         (old.Condition, player.Condition) = (player.Condition, old.Condition);
         (old.Technique, player.Technique) = (player.Technique, old.Technique);
         (old.Form, player.Form) = (player.Form, old.Form);

@@ -351,10 +351,12 @@ public sealed class PlayoffSemifinalTests
         return 0;
     }
 
+    // Spur abgleich-dosbox-22c (N2, R29-E3 = C, R15-E2 = C): [ORIGINAL] belegt sind nur die Plätze 0–28 mit Poolindex +0x0F ≠ 0
+    // (Grenze 0x1D von 0x42CB1, Datei 0x42D6E–0x42DA1); FILE77/78 Satz 0 Platz 29 trägt nur +0x0A = 1.
     private static List<byte[]> OccupiedSlots(OriginalSaveGame save, int record) =>
-        Enumerable.Range(0, OriginalSaveGame.SquadSlotsPerManager)
+        Enumerable.Range(0, TransferMarket.MaxSquad)
             .Select(i => OriginalImport.SquadSlot(save, record, i).ToArray())
-            .Where(s => s.Any(b => b != 0))
+            .Where(s => s[0x0F] != 0)
             .ToList();
 
     private static OriginalSaveGame Read(string file) => OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));

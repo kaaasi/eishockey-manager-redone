@@ -84,8 +84,8 @@ Die beiden nicht umbenannten freien Plätze (66, 185) haben denselben Namen gezo
   0x27500), `+0x0C` = 0 (0x2764B); danach Verhandlung beim Verleiher (Laufzeit 0). Der Stammvertrag vor der Leihe (2 J.,
   7.100 DM, FILE76) spielt keine Rolle.
 - **Remake:** `AbgleichDosbox22cTests.A629_LoanBetweenManagers_ReturnsToLender_LikeFile78` – LOTH bei EV LANDSHUT hinter ABSTREITER,
-  nicht mehr geliehen, Alter 25, Laufzeit 1, 8.174 DM nach der Verhandlung, Poolplatz 100 vergeben. Gleich bis auf den Platz (22
-  statt 21): davor steht der leere Platz aus N2.
+  nicht mehr geliehen, Alter 25, Laufzeit 1, 8.174 DM nach der Verhandlung, Poolplatz 100 vergeben. Seit N2 (Teil 2) auch auf
+  Platz 21 (vorher 22: davor stand der leere Platz 30 des Imports).
 - **Klasse X** (bisher D). Teil 2: Marker `Player.Contract.cs` („Leihe zwischen Managern ist an keinem Spielstand belegt“) auf
   `[ORIGINAL]` mit Beleg „FILE77 → FILE78 (abgleich-dosbox-22c), file78_09/10“.
 
@@ -162,10 +162,28 @@ Bilder je Sekunde mit `ffmpeg -vf fps=1`, nur angesehen (kein Pixelvergleich):
   Managerpaarungen, Schluss mit dem Hauptmenü (A472/S02); Meldung „Neuer Spielmodus …“ im Bild `r22s2_optionen_stufe2_meldung`.
 - **Klasse X** bleibt für A450 und A472; die Videos bestätigen den Ablauf aus Runde 26 (`live-spieltag.md` §6, `torszene-dauer.md`).
 
-## Teil 2 und 3 (Plan)
+## Teil 2 und 3 (umgesetzt, Fortsetzung 1)
 
-- N1 und N2 umsetzen (rote Tests zuerst), Marker A629 auf `[ORIGINAL]`; erst nach Merge von `saisonende` (#1142, gleiche Dateien
-  Pool/Saisonende) und abgestimmt mit `hok-rundreise` (#1141, `OriginalImport.cs`).
-- Klassentexte A128, A131, A132, A630 (E), A629 (X), A706 (D, Vermerk) in `restliste-v1-klassen.csv` (Teil 1); Markertexte
-  `Player.Factory.cs` (A128, A131, A132, A630) und `Transfer.Listed.cs` (A706) unverändert bis zum Generatorlauf von `pruefung-karte`.
-- Teil 3: Mehrsaisonprobe (4 Saisonwechsel, passiver und aktiver Manager) für N1/N2, `--schnell`.
+- **N1** (`Transfer.Pool.cs`, Umbenennen 0x5ACA0): jeder freie Platz, den die Schleife bearbeitet, bekommt Talent 0 – vor dem
+  Tausch mit einem Computerkader (der neue Poolspieler bekommt den Platzwert 0, der bisherige behält im Kader das Talent des
+  Kaderplatzes) und auch, wenn das Remake den Namen behält ([APPROX] Spieler mit Laufbahn, Nominierte). Marktplätze (Besitzer 4)
+  werden nicht umbenannt und behalten ihr Talent – im Original ebenso: FILE77 → FILE78 Plätze 70, 73, 80, 86, 143 Besitzer 4 → 4,
+  Talent unverändert (86: 9); ebenso FILE22 → 23, FILE44 → 46, FILE84 → 85, FILE92 → 93. Tests
+  `N1_SeasonChange_FreeSlotsHaveTalentZero_LikeFile78` (144 freie Plätze Talent 0, Platz 86 Talent 9) und
+  `N1_NewGame_NationalSlotsHaveTalentZero` (Plätze 179–199 Talent 0).
+- **N2** (`OriginalImport.ApplySquad`): Managersatz nur Plätze 0–28 (`TransferMarket.MaxSquad`) mit `+0x0F` ≠ 0. Test
+  `N2_Import_ReadsOnly29SquadSlots_LikeFile77` (EV LANDSHUT 21 Spieler, `OwnedPlayers` 22, nach dem Wechsel 22, kein namenloser
+  Spieler); A629-Test jetzt mit Platz 21.
+- **Ausländerkennung `+0x13`:** Das Remake schreibt Pool `+0x13` im Export nicht (0) und setzt beim Umbenennen ohne Tausch
+  `IsForeigner = false` (Name aus `PoolDatabaseName` ohne Kennung); wirkt nur auf die Kandidatenliste des Bundestrainers für
+  Poolspieler (`CupsNational.GameState.cs`). Ob das Original `+0x13` dort liest, ist nicht belegt – Restlücke, kein Code in dieser
+  Spur (andere Dateien).
+- **Fremde Tests (R15-E2 = C):** `PlayoffSemifinalTests.OccupiedSlots` liest wie N2 nur Plätze 0–28 mit Poolindex (FILE77 sonst 22
+  statt 21); `MarketPoolTests.OriginalDatabase_FourChanges_NamesUniqueAndIdsDistinct` erkennt umbenannte Plätze an Talent 0 statt
+  am gleichen Talent (sonst leere Menge, Probe wirkungslos); interne Abdrücke neu: `RngTwinProbeTests` (2 von 6),
+  `SpielberechnungAnschlussTests` (passiv), `GameModeTests.Mode4Reference` (Konto im letzten Abschnitt). Rückschaltprobe: `src/` von
+  `d55158c` + neue Tests → alle rot (11 Fälle).
+- **Teil 3:** `MultiSeason_FourChanges_PoolTalentAndSquadSlots` (passiv/aktiv, 4 Saisonwechsel ab FILE77): nach jedem Wechsel freie
+  Plätze Talent 0, kein namenloser Spieler, Kader ≤ 29, Spieler-IDs eindeutig, Export ins Original + Reimport mit gleichen Kadern;
+  aktiv je Saison ein Kauf aus einem umbenannten Platz mit Talent 0.
+- Unverändert: `OriginalSaveGame.Squad` (Formats, Rohleser) zählt weiter alle 30 Plätze mit Inhalt.

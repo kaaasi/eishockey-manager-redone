@@ -494,8 +494,12 @@ public sealed partial class GameState
         var old = club.Players.ToList();
         var players = new List<(Player Player, int Line, bool Forward, bool Dressed)>();
         var lastLines = new Dictionary<Player, int>();
-        var places = Enumerable.Range(0, OriginalSaveGame.SquadSlotsPerManager)
+        // [ORIGINAL] N2 (Spur abgleich-dosbox-22c, R29-E3 = C): Der Satz hat 30 Plätze (0x618 / 0x34), gelesen und belegt werden nur
+        // 29 (Grenze 0x1D von 0x42CB1, Suche über +0x0F ≠ 0, Datei 0x42D6E–0x42DA1). FILE77/78 Satz 0 Platz 29: nur +0x0A = 1,
+        // Poolindex 0 – kein Spieler (sonst ein namenloser Torhüter, der am Saisonende verlängert wird).
+        var places = Enumerable.Range(0, TransferMarket.MaxSquad)
             .Select(i => (Offset: record * 0x618 + i * OriginalSaveGame.SquadSlotLength, Listed: false))
+            .Where(o => squad[o.Offset + 0x0F] != 0)
             .Concat(Enumerable.Range(0, OriginalSaveGame.SquadSlotsPerManager)
                 .Select(i => (Offset: OriginalImport.MarketRecord * 0x618 + i * OriginalSaveGame.SquadSlotLength, Listed: true))
                 .Where(o => squad[o.Offset + 0x0F] != 0 && pool[squad[o.Offset + 0x0F] * OriginalSaveGame.PoolRecordLength + 0x1A] == record));

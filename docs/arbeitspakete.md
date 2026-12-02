@@ -160,9 +160,9 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
   bzw. Klasse mit Beleg.
 - **Hinweis:** Teil 1 prüft zuerst Datum/Zähler von FILE77 (14.04., Markierungstag, Versatz 1 wie FILE44) und nennt eine
   Abhängigkeit von `hok-rundreise` (#1141, Ladeversatz). Die Referenz-README nennt noch „Auswertung nach v1.0“; es gilt R29-E3 = C.
-- **Status:** Teil 1 fertig, PR #1158 (Draft): A629 X, A128/A131/A132/A630 E, A706 D mit Vermerk, A450/A472 bestätigt; neu V N1
-  (Pooltalent beim Umbenennen, `Transfer.Pool.cs`) und N2 (30. Kaderplatz im Import, `OriginalImport.cs`). Teil 2 wartet auf
-  `saisonende` (#1142).
+- **Status:** Teile 1–3 fertig, PR #1158 (Review): A629 X (Marker `[ORIGINAL]`), A128/A131/A132/A630 E, A706 D mit Vermerk,
+  A450/A472 bestätigt; N1 (Pooltalent beim Umbenennen = 0, `Transfer.Pool.cs`) und N2 (Import nur 29 Kaderplätze mit Poolindex,
+  `OriginalImport.cs`) wie im Original umgesetzt (Leitstelle: V bestätigt), Mehrsaisonprobe ab FILE77.
 
 ### Spur `release-v1` – v1.0 (Welle 3, R29-D3 = A)
 
