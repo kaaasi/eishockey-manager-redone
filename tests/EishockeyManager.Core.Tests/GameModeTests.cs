@@ -537,8 +537,12 @@ public class GameModeTests
     // Spur abgleich-dosbox-22c Teil 2 (Runde 29, N1, R29-E3 = C, R15-E2 = C): neu nur das Konto im letzten Abschnitt – 0x5ACA0 setzt beim Umbenennen das
     // Talent des Poolplatzes auf 0 (Datei 0x5AED6–0x5AEFC). Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von
     // d55158c + dieser Test → rot (alter Wert).
+    // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
+    // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
+    // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     internal const string Mode4Reference =
-        "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=63,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2232387,400000|WorldChampion=52,CupWinner=1,GermanChampion=9,EuropeanCupWinner=0|1982086,400000|WorldChampion=53,CupWinner=4,GermanChampion=4,EuropeanCupWinner=9|1806604,400000|WorldChampion=63,CupWinner=8,GermanChampion=0,EuropeanCupWinner=4|1758933,400000|R1852872074";
+        "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=3,GermanChampion=1,EuropeanCupWinner=0|2330455,400000|WorldChampion=52,CupWinner=3,GermanChampion=17,EuropeanCupWinner=1|2041625,500000|WorldChampion=53,CupWinner=8,GermanChampion=13,EuropeanCupWinner=17|1877691,500000|WorldChampion=63,CupWinner=13,GermanChampion=6,EuropeanCupWinner=13|1859479,500000|R1769381137";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der Spur kader): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

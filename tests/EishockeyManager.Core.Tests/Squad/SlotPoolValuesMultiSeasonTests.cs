@@ -139,7 +139,8 @@ public class SlotPoolValuesMultiSeasonTests
         // nach vier Wechseln keinen abweichenden Poolwert mehr (Vorbedingung), unter 13–20 erfüllt nur 17 sie passiv und aktiv.
         // Rückschaltprobe: src/ von 73facb0 (main) + Saat 17 → passiv rot. Die Probe hängt an der Saat.
         // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 18 statt 17 – Poolspieler der Computervereine mit Werten nach dem Spieltag (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 17 trägt der passive Manager nach vier Wechseln keinen abweichenden Poolwert mehr (Vorbedingung), unter 17–26 erfüllen 18–21 sie passiv und aktiv. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 18);
+        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 19 statt 18 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 18 ist der aktive Managerkader nach vier Wechseln leer (Vorbedingung), 19 passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 19);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

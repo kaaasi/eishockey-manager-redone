@@ -240,7 +240,12 @@ public class AbgleichDosbox22cTests
                 foreach (var p in game.PendingRenewals(m).ToArray())
                     game.NegotiateRenewal(m, p, 1, p.MonthlySalary, false, true);
 
-            Assert.All(game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free), s => Assert.Equal(0, s.Player.Talent));
+            // A1050 (Runde 29, R29-E4 = B, R15-E2 = C): Ein Platz, dessen Spieler im Managerkader die Laufbahn beendet (Ruhestand bei
+            // Vertragsende, Sportinvalide), wird mit Besitzer 6 neu angelegt und behält Talent und Verein (Datei 0x27942–0x279D6, A631);
+            // 0x5ACA0 benennt nur Plätze um, deren Verein (+0x1D) kein Managerverein ist (TransferMarket.Rename). Rückschaltprobe:
+            // src/ von a94c3b4 + dieser Test → grün; neuer Code ohne den Filter → rot (Platz 100, Verein 12).
+            Assert.All(game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && !game.IsClubManaged(s.Club)),
+                s => Assert.Equal(0, s.Player.Talent));
             freeAfterChange = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Index).ToHashSet();
             Assert.DoesNotContain(game.AllPlayers, p => p.Name.Length == 0);
             Assert.All(game.Managers, m => Assert.InRange(game.Clubs[m.ClubIndex].Players.Count, 1, TransferMarket.MaxSquad));

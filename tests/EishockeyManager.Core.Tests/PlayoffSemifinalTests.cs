@@ -93,7 +93,8 @@ public sealed class PlayoffSemifinalTests
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 10 hat in fünf Saisons kein schlechter Platzierter Heimrecht
         // (Vorbedingung), 11 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5 (alter Head) + Saat 11 grün. Die
         // Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 11);
+        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 12 statt 11 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 11 hat in fünf Saisons kein schlechter Platzierter Heimrecht (Vorbedingung), 12 ja. Die Probe hängt an der Saat.
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 12);
         var active = game.Managers[1];
         var upsets = 0;
         var transfers = 0;

@@ -272,7 +272,8 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // 42–45 ebenfalls zu kurz (131–139), 46 passiv und aktiv darüber. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von
         // 5d491e5 (alter Head) + Saat 46 passiv rot (zu wenige Schritte). Die Probe hängt an der Saat.
         // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 48 statt 46 – die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 46 hält der passive Manager zu wenige Schritte (Vorbedingung), unter 46–53 erfüllen 48 und 52 sie passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(48);
+        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 51 statt 48 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 48 hält der passive Manager nur 151 Schritte (Schwelle 200), 49 und 50 ebenfalls rot, 51 passiv und aktiv grün. Die Probe hängt an der Saat.
+        var game = TestGames.Create(51);
         var changes = 0;
         var steps = 0;
         var values = new HashSet<int>();

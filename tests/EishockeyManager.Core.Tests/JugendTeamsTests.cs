@@ -323,8 +323,12 @@ public class JugendTeamsTests
     // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
     // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
     // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
+    // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
+    // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
+    // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     private const string ExpectedActive =
-        "0:Schueler:2/11/63;0:Jugend:2/11/63;0:Junioren:2/11/63;1:Schueler:1/12/77;1:Jugend:1/11/73;1:Junioren:1/11/73;2:Schueler:1/6/83;2:Jugend:1/6/79;2:Junioren:1/6/78;3:Schueler:1/6/85;3:Jugend:1/6/85;3:Junioren:1/6/83";
+        "0:Schueler:2/11/63;0:Jugend:2/11/63;0:Junioren:2/11/63;1:Schueler:1/11/73;1:Jugend:1/11/72;1:Junioren:1/11/72;2:Schueler:1/6/80;2:Jugend:1/6/77;2:Junioren:1/6/78;3:Schueler:1/6/82;3:Jugend:1/6/80;3:Junioren:1/6/83";
     // kader-start Teil 2 (U15-a, L13): neu, siehe oben.
     // kader-start Teil 3 (R-K5, L13): neu – Satzfolge vor der Spielvorbereitung aus dem Spielstart-Seed (Datei 0x43A17), Zufallsplatz des Starttauschs als Satzplatz.
     // Review #662 (R14NT-01, Leitstelle Runde 14): neu – der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die
@@ -457,6 +461,10 @@ public class JugendTeamsTests
     // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
     // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
     // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
+    // Spur a1050-kaderlauf (Runde 29, R29-E4 = B, R21-D2 = A, R15-E2 = C): neu – die Poolschleife des Saisonendes würfelt
+    // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
+    // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von a94c3b4 + dieser Test → rot (alte Werte).
     private const string ExpectedPassive =
-        "0:Schueler:2/2/73;0:Jugend:2/2/69;0:Junioren:2/2/67;1:Schueler:2/6/62;1:Jugend:2/6/61;1:Junioren:2/6/60;2:Schueler:3/2/50;2:Jugend:3/2/49;2:Junioren:2/6/50;3:Schueler:3/6/42;3:Jugend:3/6/42;3:Junioren:3/2/43";
+        "0:Schueler:2/2/73;0:Jugend:2/2/69;0:Junioren:2/2/67;1:Schueler:2/6/66;1:Jugend:2/6/59;1:Junioren:3/2/55;2:Schueler:2/6/57;2:Jugend:3/2/52;2:Junioren:3/6/50;3:Schueler:3/2/48;3:Jugend:3/6/46;3:Junioren:3/6/45";
 }

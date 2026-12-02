@@ -1,0 +1,277 @@
+namespace EishockeyManager.Core.Tests;
+
+/// <summary>
+/// A1050 (Runde 29, R29-E4 = B): Kaderlauf des Saisonwechsels zwischen Vertragsablauf und Poolschleife wie in em.exe 0x26F20
+/// (<c>docs/analyse/a1050-kaderlauf.md</c>, Nachbildung <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c>).
+/// </summary>
+public class A1050KaderlaufTests
+{
+    private static GameState Create(int seed, params int[] clubs)
+    {
+        var setup = new GameSetup();
+        foreach (var club in clubs)
+            setup.Managers.Add(new ManagerSetup
+            {
+                Name = $"M{club}", ClubIndex = club, StartLeague = club < 12 ? League.Bundesliga : League.Oberliga,
+            });
+        return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
+    }
+
+    private static void PlayToSeasonOver(GameState game)
+    {
+        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        {
+            Assert.True(guard < 20_000, "Saisonende nicht erreicht");
+            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
+                game.AutoNominate();
+            game.Continue();
+        }
+    }
+
+    private static PoolSlot SlotOf(GameState game, Player p) =>
+        game.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, p));
+
+    /// <summary>Anzahl der Würfe aus dem gemeinsamen Strom zwischen zwei Zuständen (höchstens 50).</summary>
+    private static int Draws(RngState from, RngState to)
+    {
+        var r = GameRandom.FromState(from);
+        for (var n = 0; n <= 50; n++)
+        {
+            if (r.Capture().Equals(to))
+                return n;
+            r.Next();
+        }
+        return -1;
+    }
+
+    private static Player Regular(GameState game, Club club, int skip = 0) =>
+        club.Players.Where(p => !p.OnLoan && p.InjuredGames == 0).Skip(skip).First();
+
+    /// <summary>
+    /// A1050-1: Laufbahnende bei Vertragsende (Laufzeit 0, Ruhestand angekündigt) liegt im Original in der Poolschleife im Zug des
+    /// Managers: Meldung, Kaderplatz frei, Besitzer 6 und neue Startwerte im selben Platz (Datei 0x278AB–0x279D6;
+    /// <c>a1050_kaderlauf.py</c> Pool 11: Alter 18, Besitzer 6). Rot vorher: das Remake beendete die Laufbahn im Kaderlauf, der
+    /// Platz behielt die Werte des alten Spielers (Alter 36 statt 18 … 25).
+    /// </summary>
+    [Fact]
+    public void RetiringAtContractEnd_SlotIsRenewedInPoolLoop()
+    {
+        var game = Create(1, 5);
+        var club = game.Clubs[game.Managers[0].ClubIndex];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        var old = Regular(game, club);
+        PlayToSeasonOver(game);
+        (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34);
+        var slot = SlotOf(game, old);
+
+        game.StartNextSeason();
+
+        Assert.DoesNotContain(old, club.Players);
+        Assert.Contains(old, game.RetiredPlayers);
+        Assert.NotSame(old, slot.Player);
+        Assert.Equal(PoolOwner.Free, slot.Owner);
+        Assert.InRange(slot.Player.Age, 18, 25);
+        Assert.Equal(old.Role, slot.Player.Role);
+    }
+
+    /// <summary>
+    /// A1050-2: Sportinvalide (Kaderplatz +0x0D = 0xFF) verlassen am Saisonende den Kader: mit Versicherung Leistung · 60 und
+    /// „NAME ist invalide.“, Kaderplatz frei, Besitzer 6, neue Startwerte (Datei 0x27722–0x27877 → 0x27906–0x279D6;
+    /// <c>a1050_kaderlauf.py</c> Pool 12: Konto + 100 · 60, Alter 18, Besitzer 6). Rot vorher: der Spieler blieb im Kader.
+    /// </summary>
+    [Fact]
+    public void PermanentlyInjured_LeavesAtSeasonEnd_WithInsurancePayout()
+    {
+        var game = Create(1, 5);
+        var manager = game.Managers[0];
+        var club = game.Clubs[manager.ClubIndex];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        var invalid = Regular(game, club);
+        PlayToSeasonOver(game);
+        invalid.InjuredGames = PlayerInjuries.Permanent;
+        invalid.InsurancePremium = 100;
+        var slot = SlotOf(game, invalid);
+
+        game.StartNextSeason();
+
+        Assert.DoesNotContain(invalid, club.Players);
+        Assert.Contains(invalid, game.RetiredPlayers);
+        Assert.Equal(PoolOwner.Free, slot.Owner);
+        Assert.InRange(slot.Player.Age, 18, 25);
+        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.Length == 2 && m.Lines[0] == invalid.Name + " ist invalide."
+                                                         && m.Lines[1].EndsWith("6.000 DM", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// A1050-2 ohne Versicherung (#1175, R1173 P2-1): Nachricht Art 6 „NAME ist Sportinvalide.“ / „Er verläßt Ihre Mannschaft
+    /// endgültig.“ (Datei 0x2773F–0x27765; Text em.exe Datei ab 0x19500, Eintrag 53 + 6), Konto unverändert, Platz frei und neu.
+    /// Rot vorher: „NAME ist invalide.“.
+    /// </summary>
+    [Fact]
+    public void PermanentlyInjured_WithoutInsurance_ReportsSportInvalid()
+    {
+        var game = Create(1, 5);
+        var manager = game.Managers[0];
+        var club = game.Clubs[manager.ClubIndex];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        var invalid = Regular(game, club);
+        PlayToSeasonOver(game);
+        invalid.InjuredGames = PlayerInjuries.Permanent;
+        invalid.InsurancePremium = 0;
+        var slot = SlotOf(game, invalid);
+
+        game.StartNextSeason();
+
+        Assert.DoesNotContain(invalid, club.Players);
+        Assert.Contains(invalid, game.RetiredPlayers);
+        Assert.Equal(PoolOwner.Free, slot.Owner);
+        Assert.InRange(slot.Player.Age, 18, 25);
+        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.SequenceEqual(
+            [invalid.Name + " ist Sportinvalide.", "Er verläßt Ihre Mannschaft endgültig."]));
+        Assert.DoesNotContain(game.Finance(manager).Inbox, m => m.Lines[0] == invalid.Name + " ist invalide.");
+    }
+
+    /// <summary>
+    /// R1173 P3-1: Kaderplatz eines ausgeschiedenen Managers (nur aus älteren Spielständen) mit Laufzeit 0 und angekündigtem
+    /// Ruhestand. Die Managerschleife von 0x26F20 läuft bis [0x386], auch für Entlassene (Datei 0x279ED–0x279FA); das Remake
+    /// beendet die Laufbahn im Rückfall. Rot vorher: der Spieler blieb mit Laufzeit 0 im Kader.
+    /// </summary>
+    [Fact]
+    public void DismissedManager_RetiringAtContractEnd_LeavesSquad()
+    {
+        var game = Create(1, 5, 6);
+        var club = game.Clubs[6];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        var old = Regular(game, club);
+        PlayToSeasonOver(game);
+        game.Managers[1].Dismissed = true;
+        (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
+
+        game.StartNextSeason();
+
+        Assert.DoesNotContain(old, club.Players);
+        Assert.Contains(old, game.RetiredPlayers);
+    }
+
+    /// <summary>
+    /// A1050-3: Die Poolschleife würfelt random(37, 42) auch für jeden Platz mit Kaderplatz des Managers am Zug (Datei
+    /// 0x27722–0x27732 → 0x27897), nicht für Plätze im Kader eines anderen Managers und nicht für Sportinvalide
+    /// (<c>a1050_kaderlauf.py</c>: Zug 0 Pool 10, 11, 14, 15; Zug 1 Pool 13; Pool 12 ohne Wurf). Rot vorher: kein Wurf.
+    /// </summary>
+    [Fact]
+    public void PoolLoop_DrawsOncePerSquadPlace_OfManagerAtTurn()
+    {
+        var game = Create(1, 5);
+        var club = game.Clubs[game.Managers[0].ClubIndex];
+        var p = Regular(game, club);
+        (p.Age, p.ContractYears, p.Notice) = (25, 2, ContractNotice.None);
+        var slot = SlotOf(game, p);
+
+        var before = game.Random.Capture();
+        game.RenewAgedPoolPlayer(slot);
+        Assert.Equal(1, Draws(before, game.Random.Capture()));
+        Assert.Same(p, slot.Player);
+        Assert.Contains(p, club.Players);
+    }
+
+    /// <summary>A1050-3, Gegenprobe: im Zug eines anderen Managers und für Sportinvalide kein Wurf random(37, 42).</summary>
+    [Fact]
+    public void PoolLoop_NoDraw_ForOtherManagerOrInvalid()
+    {
+        var game = Create(1, 5, 6);
+        var club = game.Clubs[game.Managers[0].ClubIndex];
+        var p = Regular(game, club);
+        var slot = SlotOf(game, p);
+
+        var before = game.Random.Capture();
+        game.RenewAgedPoolPlayer(slot, turn: 1);
+        Assert.Equal(0, Draws(before, game.Random.Capture()));
+
+        var invalid = Regular(game, club, 1);
+        invalid.InjuredGames = PlayerInjuries.Permanent;
+        var invalidSlot = SlotOf(game, invalid);
+        before = game.Random.Capture();
+        game.RenewAgedPoolPlayer(invalidSlot, turn: 0);
+        // ohne random(37, 42): nur die vier Würfe der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
+        Assert.Equal(4, Draws(before, game.Random.Capture()));
+        Assert.DoesNotContain(invalid, club.Players);
+    }
+
+    /// <summary>
+    /// A1050-4: Die erste Schleife löscht in jedem Kaderplatz die Angebotsbits +0x09 &amp; 0xC0 (Datei 0x274EB): ein offenes
+    /// unaufgefordertes Angebot überlebt den Saisonwechsel nicht. Rot vorher: das Angebot blieb stehen.
+    /// </summary>
+    [Fact]
+    public void UnsolicitedOffer_IsClearedAtSeasonChange()
+    {
+        var game = Create(1, 5);
+        var club = game.Clubs[game.Managers[0].ClubIndex];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        PlayToSeasonOver(game);
+        var player = Regular(game, club);
+        player.UnsolicitedOffer = game.Clubs[0];
+
+        game.StartNextSeason();
+
+        Assert.Contains(player, club.Players);
+        Assert.Null(player.UnsolicitedOffer);
+    }
+
+    /// <summary>
+    /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel, passiver Manager (Verein 5) und aktiver Manager (Verein 6, verlängert
+    /// jeden Vertrag). Je Saison je Manager ein Spieler mit angekündigtem Ruhestand im letzten Vertragsjahr und ein Sportinvalider:
+    /// beide verlassen den Kader, ihr Platz ist frei und neu angelegt; danach steht kein Spieler mit Laufzeit 0 und
+    /// angekündigtem Ruhestand mehr im Kader, kein Spieler zweimal im Pool und kein Angebot ist offen.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void FourSeasonChanges_PassiveAndActive(int seed)
+    {
+        var game = Create(seed, 5, 6);
+        for (var season = 0; season < 4; season++)
+        {
+            foreach (var p in game.Clubs[6].Players)
+                p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager verlängert jeden Vertrag
+            PlayToSeasonOver(game);
+            var leaving = new List<(Player Player, PoolSlot Slot)>();
+            foreach (var manager in game.Managers)
+            {
+                var club = game.Clubs[manager.ClubIndex];
+                var candidates = club.Players.Where(p => !p.OnLoan && p.InjuredGames == 0 && p.Notice == ContractNotice.None
+                                                         && game.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p)))
+                    .Take(2).ToList();
+                // Der passive Manager verlängert nicht; sein Kader leert sich über die Jahre (dann ohne Kandidaten).
+                Assert.True(candidates.Count == 2 || manager.ClubIndex == 5, $"Saison {season} Verein {club.Index}");
+                if (candidates.Count < 2)
+                    continue;
+                (candidates[0].ContractYears, candidates[0].Notice) = (1, ContractNotice.Retiring);
+                candidates[1].InjuredGames = PlayerInjuries.Permanent;
+                leaving.AddRange(candidates.Select(p => (p, SlotOf(game, p))));
+            }
+
+            game.StartNextSeason();
+
+            foreach (var (p, slot) in leaving)
+            {
+                Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(p));
+                Assert.Equal(PoolOwner.Free, slot.Owner);
+                Assert.InRange(slot.Player.Age, 18, 25);
+            }
+            foreach (var manager in game.Managers)
+                Assert.All(game.Clubs[manager.ClubIndex].Players, p =>
+                {
+                    Assert.False(p.ContractYears == 0 && p.Notice == ContractNotice.Retiring, p.Name);
+                    Assert.Null(p.UnsolicitedOffer);
+                    Assert.NotEqual(PlayerInjuries.Permanent, p.InjuredGames);
+                });
+            var pool = game.TransferMarket.Pool;
+            Assert.Equal(pool.Count, pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
+        }
+    }
+}
