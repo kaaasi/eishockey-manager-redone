@@ -10,8 +10,8 @@ Original:  em.exe 0x25E30 (Ov 0xC8, entry 0xC8:0x20, argument 1 = flags only), c
            (club field +0x16 != 0). Not modelled: the copy of squad slot +3 into +0x1B for the manager squads (Datei 0x25E6E) and
            the days between FILE84 and the 29th of April; neither touches the 2. Liga goalies of FILE84 (Weisswasser's squad
            goalies stay below 399 minutes, DIETZSCH and DE RAAF have no squad slot).
-Remake:    PlayerStatistics.BestGoalie over all players of the league's squads (A198) after HokCompare.Import and the run to the
-           season end (as a667_saisonwechsel.py). Skip with --ohne-remake.
+Remake:    PlayerStatistics.BestGoalie over the pool slots like em.exe (#1100, decision E1 = C; before: all players of the league's
+           squads, A198) after HokCompare.Import and the run to the season end (as a667_saisonwechsel.py). Skip with --ohne-remake.
 
 Usage: python3 -I a1100_bester_torhueter.py [--spielstaende DIR] [--gamedata DIR] [--ohne-remake]
 """
@@ -78,7 +78,7 @@ foreach (var m in r.Managers)
 }
 g.StartNextSeason();""")
     rem = a667.remake(saves / "FILE84.HOK")
-    print("\n== Remake (alle Kader der Liga, A198)")
+    print("\n== Remake (Poolplätze wie em.exe, #1100)")
     for e in rem["EVENTS"]:
         if e[0] == "GOALIE":
             print(f"   {e[1]}, Liga {e[2]}: bester Torhüter {e[3]} ({e[4]}), {e[5]} min, {e[6]} Gegentore")

@@ -511,16 +511,25 @@ public static partial class MatchEngine
                 squad: CountedAtKickOff(team) ? team!.Squad : null); // S07 A874: dann zählt nur der Spielkader (schon gezählt)
             return;
         }
-        if (club.Index >= FirstForeignClub || club.Players.Count == 0)
+        if (club.Index >= FirstForeignClub)
             return;
         if (!IsManaged(game, club))
         {
+            // #1100 (Spur saisonende, E1 = C): [ORIGINAL] 0x5028 schreibt die Werte den Poolspielern des Vereins gut (Gegentore
+            // 0x4DB6 nur in der Liga, dann Spiele, Tore, Vorlagen); Ranglisten und Einzelprämien lesen nur den Pool.
+            // [APPROX] Die Datenbankkader des Remakes zählen danach zusätzlich wie bisher (Kader- und Spieleranzeigen).
+            var pool = PlayerStatistics.FreePoolPlayers(game, club);
+            if (competition == MatchCompetition.League)
+                MatchStatistics.CreditGoalies(pool.Where(p => p.Role == PlayerRole.Goalkeeper).ToList(), against, random);
+            MatchStatistics.CreditSkaters(pool, goals, random);
+            if (club.Players.Count == 0)
+                return;
             MatchStatistics.CreditSkaters(club.Players, goals, random);
             if (competition == MatchCompetition.League)
                 MatchStatistics.CreditGoalies(GoaliesOf(game, club), against, random);
             return;
         }
-        if (report.Forfeit)
+        if (club.Players.Count == 0 || report.Forfeit)
             return;
         // [ORIGINAL] Spielabrechnung 0x544C0, Kaderplatzschleife ab Datei 0x548A8: Belastung aller Spieler 50 … 150
         // (Datei 0x549A2–0x549BB; A184, Runde 12). Bei „nicht spielfähig“ endet die Abrechnung vorher.
@@ -617,7 +626,9 @@ public sealed partial class GameState
     /// </summary>
     internal void ResetMatchCounters()
     {
-        foreach (var p in Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents))
+        // #1100: [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
+        foreach (var p in Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents)
+                     .Concat(TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
             p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.GoalsAgainst = p.GoalieMinutes = 0;
             p.ResetCompetitionCounters(); // A135: +0x04/+0x05, +0x07/+0x08

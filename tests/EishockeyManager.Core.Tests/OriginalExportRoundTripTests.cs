@@ -124,7 +124,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
         new("far:8253", 33, 0x1B, 0x1C, "ungedeutet (Statistik der Poolspieler?)"),
         new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten (Land) bzw. ohne übernommenen Kader"),
-        new("far:8253", 33, 0x1E, 0x20, "offene Meldung, Vorlagen/Minuten der Poolspieler (Feldkarte: nur Kaderspieler)"),
+        // #1100 (Spur saisonende, E1 = C): Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
+        // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
         // R727P-04: Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
         // vom Verdrängen eines fremden Poolsatzes durch einen Kaderspieler, dessen zweiter Poolsatz gleichen Namens auf dem Markt steht.
         new("far:8253", 33, 0x00, 0x11, "Name: Reste eines früheren Namens hinter dem Nullbyte (Export schreibt Nullbytes)", If: BehindPoolName),

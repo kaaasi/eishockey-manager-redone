@@ -42,7 +42,10 @@ public class StatistikenPraemienTests
         var goalie = club.Players.First(p => p.Role == PlayerRole.Goalkeeper);
         goalie.GoalsAgainst = 0;
         goalie.GoalieMinutes = 5000;
-        foreach (var other in game.LeagueClubs(club.League!.Value).Where(c => c != club).SelectMany(c => c.Players))
+        // #1100 (E1 = C): die Rangliste läuft über den Pool – auch dessen Torhüter ohne Gegentor bekommen eines.
+        var league = game.LeagueClubs(club.League!.Value).Select(c => c.Index).ToHashSet();
+        foreach (var other in game.LeagueClubs(club.League!.Value).Where(c => c != club).SelectMany(c => c.Players)
+                     .Concat(game.TransferMarket.Pool.Where(s => league.Contains(s.Club) && s.Club != club.Index).Select(s => s.Player)))
             if (other.Role == PlayerRole.Goalkeeper && other.GoalsAgainst == 0)
                 other.GoalsAgainst = 1;
     }
@@ -134,11 +137,18 @@ public class StatistikenPraemienTests
             foreach (var p in game.Clubs[active.ClubIndex].Players)
                 p.ContractYears = Math.Max(p.ContractYears, 2);
             var boosted = false;
+            // #1100 (E1 = C; R15-E2 = C): Ranglisten über den Pool – dessen Vereine und Spieler ändern sich nach dem 29. April
+            // (Liga, Poolplätze). Erwartet wird deshalb der Stand unmittelbar vor dem Schritt, der das Saisonende bucht.
+            var expected = new Dictionary<int, List<SeasonEvent>>();
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = 10_000_000;
+                if (game.Phase == SeasonPhase.ClubSeasonOver && boosted)
+                    for (var k = 0; k < game.Managers.Count; k++)
+                        expected[k] = game.SinglePremiumEvents(game.Managers[k], game.Clubs[game.Managers[k].ClubIndex].League!.Value)
+                            .Where(e => e != SeasonEvent.FairPlay).ToList();
                 if (game.Phase == SeasonPhase.ClubSeasonOver && !boosted)
                 {
                     // Der aktive Manager macht einen Feldspieler zum Topscorer seiner Liga.
@@ -153,7 +163,7 @@ public class StatistikenPraemienTests
             {
                 var manager = game.Managers[result.Manager];
                 // Spur saison Teil 3 (S-K6-c): Fair-Play über die Liga der nächsten Saison (SeasonFlow.FairPlay.cs).
-                var single = game.SinglePremiumEvents(manager, result.League).Where(e => e != SeasonEvent.FairPlay).ToList();
+                var single = expected[result.Manager];
                 // #620 (R13GN-03): Sieger unabhängig von FairPlayPremiumWinner – wenigste Strafminuten in der Liga der nächsten
                 // Saison, bei Gleichstand der erste in der am 29. April gebildeten Satzfolge.
                 if (ExpectedFairPlayWinner(game, record, manager.ClubIndex) == manager.ClubIndex)

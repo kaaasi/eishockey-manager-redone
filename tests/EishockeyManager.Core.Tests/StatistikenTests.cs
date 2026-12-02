@@ -17,11 +17,18 @@ public class StatistikenTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static Player Skater(GameState game, int club, int nth = 0) =>
-        game.Clubs[club].Players.Where(p => p.Role != PlayerRole.Goalkeeper).ElementAt(nth);
+    // #1100 (Spur saisonende, E1 = C; R15-E2 = C): [ORIGINAL] Die Ranglisten laufen über den Spielerpool (0x25E30, Pool 1–199,
+    // Verein +0x1D), nicht über die Datenbankkader des Remakes. Die Proben setzen ihre Werte deshalb an freien Poolplätzen von
+    // Computervereinen der Liga (k-ter Platz der Art in Poolreihenfolge) statt am k-ten Spieler des Vereins k.
+    private static Player Skater(GameState game, int k, League league = League.Bundesliga) => PoolPlayer(game, k, league, goalie: false);
 
-    private static Player Goalie(GameState game, int club, int nth = 0) =>
-        game.Clubs[club].Players.Where(p => p.Role == PlayerRole.Goalkeeper).ElementAt(nth);
+    private static Player Goalie(GameState game, int k, League league = League.Bundesliga) => PoolPlayer(game, k, league, goalie: true);
+
+    private static Player PoolPlayer(GameState game, int k, League league, bool goalie) =>
+        game.TransferMarket.Pool
+            .Where(s => s.Owner == PoolOwner.Free && s.Club < game.Clubs.Count && game.Clubs[s.Club].League == league
+                        && game.Managers.All(m => m.ClubIndex != s.Club) && (s.Player.Role == PlayerRole.Goalkeeper) == goalie)
+            .ElementAt(k).Player;
 
     private static void Set(Player p, int games, int goals, int assists)
     {
@@ -93,13 +100,40 @@ public class StatistikenTests
     {
         var game = NewGame1();
         var bundesliga = Skater(game, 1);
-        var zweite = Skater(game, 13);
+        // Die synthetische Datenbank benennt Poolplätze nur aus Bundesligavereinen: ein Platz wechselt in die 2. Liga.
+        var zweite = Skater(game, 5);
+        game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, zweite)).Club = game.LeagueClubs(League.ZweiteLiga).First().Index;
         Set(bundesliga, 5, 2, 0);
         Set(zweite, 5, 30, 30);
 
         Assert.Equal([bundesliga], PlayerStatistics.Ranking(game, League.Bundesliga, SkaterRanking.Scorer).Select(x => x.Player));
         Assert.Equal([zweite], PlayerStatistics.Ranking(game, League.ZweiteLiga, SkaterRanking.Scorer).Select(x => x.Player));
         Assert.Null(PlayerStatistics.BestGoalie(game, League.Bundesliga));
+    }
+
+    /// <summary>
+    /// #1100 (E1 = C, A198 entfällt): [ORIGINAL] 0x25E30 sortiert nur den Pool. Ein Datenbankspieler im Kader eines Computervereins
+    /// (ohne Poolplatz) steht nicht in der Rangliste; ein Spieler eines Managerkaders zählt mit seinen Ligatoren (Kaderplatz +0x03
+    /// nach Pool +0x1B, Datei 0x25E6E), Pokaltore nicht. Rot mit dem Ranking über alle Kader (vor #1100).
+    /// </summary>
+    [Fact]
+    public void Ranking_OnlyPoolPlayers_ManagerSquadWithLeagueGoals()
+    {
+        var game = NewGame1();
+        var database = game.Clubs[1].Players.First(p => p.Role != PlayerRole.Goalkeeper);
+        Assert.Equal(int.MaxValue, game.TransferMarket.PoolIndexOf(database));
+        Set(database, 10, 40, 40);
+        var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
+        Assert.NotEqual(int.MaxValue, game.TransferMarket.PoolIndexOf(own));
+        Set(own, 10, 6, 1);
+        own.CupGoals = 3; // 6 Tore, davon 3 im Pokal: 3 Ligatore + 1 Vorlage
+        var pool = Skater(game, 0);
+        Set(pool, 10, 2, 3);
+
+        var ranking = PlayerStatistics.Ranking(game, League.Bundesliga, SkaterRanking.Scorer);
+        Assert.DoesNotContain(ranking, e => ReferenceEquals(e.Player, database));
+        Assert.Equal([pool, own], ranking.Select(e => e.Player));
+        Assert.Equal([2, 3], ranking.Select(e => e.Goals));
     }
 
     [Fact]

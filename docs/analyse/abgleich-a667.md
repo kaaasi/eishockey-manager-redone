@@ -166,3 +166,23 @@ Ausführen: `python3 -I tools/reverse-engineering/abgleich/a1100_bester_torhuete
   Einzelprämien Torhüter und Topscorer und die Ranglisten „Die besten …“. Eine originalgetreue Umsetzung bräuchte Ranglisten über die
   Poolplätze **und** Statistikwerte der freien Poolplätze von Computervereinen (Import und Spielbetrieb); das ist eine
   Verhaltensänderung über #1100 hinaus und wird dem Nutzer vorgelegt (Runde 29: neue Abweichung mit Verhaltensänderung).
+
+## Umsetzung #1100 (Runde 29, Spur `saisonende` Fortsetzung 2; Entscheidung Nutzer E1 = C, A198 entfällt)
+
+- **Ranglisten und Einzelprämien** (`PlayerStatistics.Ranking`, `StatisticsPlayers.cs`): sortiert werden nur die Plätze des Spielerpools
+  (Index 1–199, Ausgangsfolge Poolindex, alle Ligen, Aufnahme danach über den Verein +0x1D) wie em.exe 0x25E30. Spieler eines
+  Managerkaders zählen mit ihren Ligatoren (Kaderplatz +0x03 → Pool +0x1B, Datei 0x25E6E–0x25EE2); `PlayerRankingEntry.Goals`, Anzeige im
+  Ranglisten-Bildschirm. `[APPROX]` ohne Pool (alte Spielstände, synthetische Spiele) wie bisher alle Kader.
+- **Import** (`OriginalImport.Market.cs`, `ApplyPoolStatistics`): Plätze ohne Kaderplatz eines Managers übernehmen Pool +0x1B
+  (Tore/Gegentore), +0x1C (Spiele), +0x1F (Vorlagen/Minuten). FILE84 Pool 12 DIETZSCH: 103, 42, 2640.
+- **Spielbetrieb** (`MatchEngine.Live.cs`, `Credit`): nach jedem Spiel eines Computervereins zuerst wie 0x5028 die freien und
+  Marktplätze des Vereins in Poolreihenfolge (`PlayerStatistics.FreePoolPlayers`; Gegentore 0x4DB6 nur in der Liga, dann Spiele, Tore,
+  Vorlagen), danach wie bisher der Datenbankkader (`[APPROX]`, Kader- und Spieleranzeigen des Remakes). Neue Saison: auch die
+  Poolwerte auf 0 (`ResetMatchCounters`; FILE85: alle Poolwerte 0).
+- **Ergebnis:** FILE84 → 29. April: ES WEIßWASSER bester Torhüter (DIETZSCH) und Topscorer, 200.000 DM wie `file85_03`
+  (`SaisonendeBesterTorhueterTests`). Die Rundreise-Regel „far:8253 +0x1E–0x20“ hat keine Treffer mehr und ist entfallen.
+- **Folgen:** Die zusätzlichen Würfe aus dem gemeinsamen Strom ändern interne Abdrücke und Saaten seedabhängiger Proben (Liste im PR
+  #1142). Einzelprämien für Manager werden seltener: Poolspieler der Computervereine sammeln wie im Original die Tore ihres Vereins
+  (FILE84: Spitze 37 + 28 Punkte).
+- **Restlücken:** Pool +0x1B/+0x1C exportiert das Remake weiter als 0 (`OriginalExport.Squads.cs`, fremde Datei, A588); Spiele +0x1C der
+  Managerspieler (Nebenschlüssel) aus den Remake-Zählern; Text der Abweichungsliste A198 → `pruefung-karte`.

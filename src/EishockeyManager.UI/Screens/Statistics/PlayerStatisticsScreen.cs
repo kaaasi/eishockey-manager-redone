@@ -119,7 +119,8 @@ public sealed class PlayerStatisticsScreen : Screen
         var p = e.Player;
         if (e.IsGoalie)
             return CompetitionWidgets.Number(p.GoalsAgainst, 3);
-        return CompetitionWidgets.Number(p.Goals + p.Assists, 2) + "(" + CompetitionWidgets.Number(p.Goals, 2) + "/"
+        // #1100: Tore aus Pool +0x1B (im Managerkader die Ligatore, Datei 0x25E6E; PlayerRankingEntry.Goals).
+        return CompetitionWidgets.Number(e.Goals + p.Assists, 2) + "(" + CompetitionWidgets.Number(e.Goals, 2) + "/"
                + CompetitionWidgets.Number(p.Assists, 2) + ")";
     }
 
@@ -129,7 +130,7 @@ public sealed class PlayerStatisticsScreen : Screen
         var p = e.Player;
         if (!e.IsGoalie)
         {
-            var v = PlayerStatistics.GoalsPerGameHundredths(p);
+            var v = PlayerStatistics.GoalsPerGameHundredths(e);
             return (v / 100) + "." + (v % 100 < 10 ? "0" : "") + (v % 100);
         }
         var g = PlayerStatistics.GoalsAgainstPerGameHundredths(p);
