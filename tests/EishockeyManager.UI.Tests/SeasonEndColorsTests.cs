@@ -69,4 +69,37 @@ public class SeasonEndColorsTests
             Assert.True(heading > 0 && heading > 3 * old, $"Zeilen {y0}–{y1}: Farbe 30 = {heading}, Farbe 7 = {old}");
         }
     }
+
+    /// <summary>
+    /// #1150: Lage von Wettbewerbsnamen (Farbe 30, Zeilen 44–63), Ligaköpfen (Farbe 30, Zeilen 130–145) und Titel (Farbe 7,
+    /// Zeilen 4–27) gegen <c>file85_01</c> (Referenz-Repo, <c>original/spielstaende/bilder</c>; Palette gleich, Bild nicht im Repo):
+    /// Umrandung und Pixelzahl der Farbe im Band, aus dem Originalbild gemessen. Vorher waren Namen und Ligaköpfe um (1 | 1),
+    /// der Titel um (−1 | 1) versetzt (Bildvergleich im Review 2026-12-01-einzelfixe.md).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(SeasonEndScreen.SubheadingColor, 10, 310, 44, 64, 10, 304, 47, 61, 926)]
+    [InlineData(SeasonEndScreen.SubheadingColor, 10, 310, 130, 146, 22, 286, 137, 144, 545)]
+    [InlineData(7, 60, 260, 4, 28, 107, 210, 9, 24, 579)]
+    public void Headings_PositionsMatchDosBoxPicture(byte color, int x0, int x1, int y0, int y1,
+        int left, int right, int top, int bottom, int count)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var guard = 0;
+        while (d.Host.Current is not SeasonEndScreen && guard++ < 20000)
+        {
+            SquadKeeper.KeepSquads(d.Host.Game!);
+            d.Advance();
+        }
+        Assert.IsType<SeasonEndScreen>(d.Host.Current);
+        d.Frame();
+
+        var hits = new List<(int X, int Y)>();
+        for (var y = y0; y < y1; y++)
+            for (var x = x0; x < x1; x++)
+                if (d.Surface.Pixels[y * Surface.Width + x] == color)
+                    hits.Add((x, y));
+        Assert.Equal(count, hits.Count);
+        Assert.Equal((left, right, top, bottom), (hits.Min(h => h.X), hits.Max(h => h.X), hits.Min(h => h.Y), hits.Max(h => h.Y)));
+    }
 }

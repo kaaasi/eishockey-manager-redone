@@ -12,6 +12,19 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class SaveLoadScreenTests : IDisposable
 {
+    /// <summary>
+    /// #1149: Test, der Linux-sysfs (<c>/sys/kernel</c>) braucht: ohne Linux oder ohne den Ordner echtes „Skipped“ statt
+    /// stillem Bestehen (AGENTS.md §5, Muster <c>GameDataFact</c>); CI und Arbeitsumgebung sind Linux und führen ihn aus.
+    /// </summary>
+    private sealed class LinuxSysfsFactAttribute : FactAttribute
+    {
+        public LinuxSysfsFactAttribute()
+        {
+            if (!OperatingSystem.IsLinux() || !Directory.Exists("/sys/kernel"))
+                Skip = "Linux-sysfs (/sys/kernel) fehlt – übersprungen (Plattformersatz).";
+        }
+    }
+
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "em-dialogtest-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
@@ -68,11 +81,9 @@ public class SaveLoadScreenTests : IDisposable
     /// #1129: Ordner ohne Schreibrecht anlegen → <see cref="IOException"/> (Meldung „Fehler beim Dateizugriff !“), keine
     /// <see cref="UnauthorizedAccessException"/>. <c>/sys/kernel</c> verweigert das Anlegen auch dem Superuser (EPERM).
     /// </summary>
-    [Fact]
+    [LinuxSysfsFact]
     public void WriteAtomic_MissingWritePermissionForDirectory_ThrowsIOException()
     {
-        if (!OperatingSystem.IsLinux() || !Directory.Exists("/sys/kernel"))
-            return; // Plattformersatz ohne Linux-sysfs (CI und Arbeitsumgebung sind Linux)
         var path = Path.Combine("/sys/kernel", "em-test-" + Guid.NewGuid().ToString("N"), "X.ems");
         Assert.ThrowsAny<IOException>(() => SaveFiles.WriteAtomic(path, [1]));
     }
