@@ -136,7 +136,9 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
 - **Dateien:** Kommentare in den vier Dateien, `docs/analyse/` (Abweichungsliste samt CSV, Restliste, Checkliste),
   Markerlisten; `tools/reverse-engineering/` nur Generatoren.
 - **Abnahme:** X = 0, Funktionskarte ohne „dokumentiert“ außer „nicht nötig“, Linkprüfung; `--schnell`.
-- **Status:** wartet auf Welle 1.
+- **Status:** fertig, PR #1165 (Draft aufgehoben, Review durch Leitstelle); Teile 1–4 und P3 #1149, #1150, #1163, #1164 umgesetzt;
+  `--schnell` 4275/0/0. Generatorlauf: V = 0, X = 0, D = 4 (neu A1050), Abweichungsliste
+  [analyse/abweichungen-v1-stand-r29.md](analyse/abweichungen-v1-stand-r29.md) (Verweis in der Kopfzeile der Runde: Leitstelle).
 
 ### Spur `abgleich-dosbox-22c` – Auswertung DOSBox-Aufnahme `runde-22` Sitzung 2 (Welle 1b, R29-E3 = C)
 
