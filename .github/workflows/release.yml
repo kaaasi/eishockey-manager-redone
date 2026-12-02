@@ -145,7 +145,7 @@ jobs:
             echo '```'
             (cd "$OUT" && find . -type f -printf '%s\t%p\n' | sort -t$'\t' -k2)
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Packen
         run: |
