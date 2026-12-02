@@ -152,7 +152,9 @@ public sealed partial class GameState
                 // 0x48:0x2BD4 kopiert alt → neu wie bei HOHENADL FILE44 Satz 4 Platz 5 → FILE46 Satz 0 Platz 11): Laufzeit (schon
                 // heruntergezählt, Datei 0x27500), Gehalt und Versicherung aus der Leihe, danach +0x0C = 0 (Leihe) und +0x18 &= 0x7F
                 // (Ruhestand-Ankündigung). Der Stammvertrag in PlayerLoan bleibt ungenutzt (Feld nur für ältere Spielstände).
-                // [APPROX] Leihe zwischen Managern ist an keinem Spielstand belegt, nur nach dem Code.
+                // [ORIGINAL] A629: Leihe zwischen Managern belegt mit FILE77 → FILE78 (Spur abgleich-dosbox-22c, file78_09/10): LOTH
+                // (Pool 100) zurück zu EV LANDSHUT auf Platz 21 hinter den letzten Stürmer, +0x0C = 0, Besitzer 0, Laufzeit 1,
+                // Verhandlung 8.174 DM (AbgleichDosbox22cTests.A629_LoanBetweenManagers_ReturnsToLender_LikeFile78).
                 club.RemovePlayer(player);
                 player.OnLoan = false;
                 player.Loan = null;

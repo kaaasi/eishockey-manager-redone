@@ -352,7 +352,7 @@ public class MarketPoolTests
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
         var startIds = game.NextPlayerId;
-        // #357 (R9T-P3-03): neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter, Talent und Rolle des alten,
+        // #357 (R9T-P3-03): neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter und Rolle des alten, Talent 0,
         // TransferMarket.Rename). Ausgenommen sind Spieler, die beim Tausch aus einem Computerkader kamen – darunter Talente, die
         // PlayerFactory.TalentName mit dem Namen eines vorhandenen Spielers anlegt (bekannte Lücke, nicht Teil dieser Probe).
         var renamed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
@@ -367,7 +367,8 @@ public class MarketPoolTests
             {
                 var old = previous[slot.Index];
                 if (!ReferenceEquals(old, slot.Player) && !outsideBefore.Contains(slot.Player) && !game.AllPlayers.Contains(old)
-                    && (old.Age, old.Talent, old.Role) == (slot.Player.Age, slot.Player.Talent, slot.Player.Role))
+                    // Spur abgleich-dosbox-22c (N1, R15-E2 = C): 0x5ACA0 setzt das Talent des Platzes auf 0 (Datei 0x5AED6–0x5AEFC).
+                    && (old.Age, old.Role) == (slot.Player.Age, slot.Player.Role) && slot.Player.Talent == 0)
                     renamed.Add(slot.Player);
             }
             // Neue Namen (0x5ACA0): Tausch mit Spielern der Computerkader, die Kadergröße bleibt.

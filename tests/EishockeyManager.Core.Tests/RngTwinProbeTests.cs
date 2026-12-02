@@ -360,10 +360,13 @@ public class RngTwinProbeTests
     // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
     // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
     // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
-    [InlineData(false, 3, "7D7492BF64210596")]
+    // Spur abgleich-dosbox-22c Teil 2 (Runde 29, N1, R29-E3 = C, R15-E2 = C): neu – 0x5ACA0 setzt beim Umbenennen das Talent des
+    // Poolplatzes auf 0 (Datei 0x5AED6–0x5AEFC); die umbenannten Spieler entwickeln sich anders ab dem ersten Saisonwechsel. Kein
+    // Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von d55158c + dieser Test → rot (alte Werte).
+    [InlineData(false, 3, "B1A187D13179B1BC")]
     [InlineData(true, 3, "20608A66B00AAC50")]
     [InlineData(false, 11, "8968BC0745EC77B4")]
-    [InlineData(true, 11, "1AB69116A38AD89D")]
+    [InlineData(true, 11, "D5B824554FAA0320")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
