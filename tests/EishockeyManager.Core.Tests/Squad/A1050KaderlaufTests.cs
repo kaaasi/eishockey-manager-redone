@@ -105,6 +105,59 @@ public class A1050KaderlaufTests
     }
 
     /// <summary>
+    /// A1050-2 ohne Versicherung (#1175, R1173 P2-1): Nachricht Art 6 „NAME ist Sportinvalide.“ / „Er verläßt Ihre Mannschaft
+    /// endgültig.“ (Datei 0x2773F–0x27765; Text em.exe Datei ab 0x19500, Eintrag 53 + 6), Konto unverändert, Platz frei und neu.
+    /// Rot vorher: „NAME ist invalide.“.
+    /// </summary>
+    [Fact]
+    public void PermanentlyInjured_WithoutInsurance_ReportsSportInvalid()
+    {
+        var game = Create(1, 5);
+        var manager = game.Managers[0];
+        var club = game.Clubs[manager.ClubIndex];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        var invalid = Regular(game, club);
+        PlayToSeasonOver(game);
+        invalid.InjuredGames = PlayerInjuries.Permanent;
+        invalid.InsurancePremium = 0;
+        var slot = SlotOf(game, invalid);
+
+        game.StartNextSeason();
+
+        Assert.DoesNotContain(invalid, club.Players);
+        Assert.Contains(invalid, game.RetiredPlayers);
+        Assert.Equal(PoolOwner.Free, slot.Owner);
+        Assert.InRange(slot.Player.Age, 18, 25);
+        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.SequenceEqual(
+            [invalid.Name + " ist Sportinvalide.", "Er verläßt Ihre Mannschaft endgültig."]));
+        Assert.DoesNotContain(game.Finance(manager).Inbox, m => m.Lines[0] == invalid.Name + " ist invalide.");
+    }
+
+    /// <summary>
+    /// R1173 P3-1: Kaderplatz eines ausgeschiedenen Managers (nur aus älteren Spielständen) mit Laufzeit 0 und angekündigtem
+    /// Ruhestand. Die Managerschleife von 0x26F20 läuft bis [0x386], auch für Entlassene (Datei 0x279ED–0x279FA); das Remake
+    /// beendet die Laufbahn im Rückfall. Rot vorher: der Spieler blieb mit Laufzeit 0 im Kader.
+    /// </summary>
+    [Fact]
+    public void DismissedManager_RetiringAtContractEnd_LeavesSquad()
+    {
+        var game = Create(1, 5, 6);
+        var club = game.Clubs[6];
+        foreach (var p in club.Players)
+            p.ContractYears = 3;
+        var old = Regular(game, club);
+        PlayToSeasonOver(game);
+        game.Managers[1].Dismissed = true;
+        (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
+
+        game.StartNextSeason();
+
+        Assert.DoesNotContain(old, club.Players);
+        Assert.Contains(old, game.RetiredPlayers);
+    }
+
+    /// <summary>
     /// A1050-3: Die Poolschleife würfelt random(37, 42) auch für jeden Platz mit Kaderplatz des Managers am Zug (Datei
     /// 0x27722–0x27732 → 0x27897), nicht für Plätze im Kader eines anderen Managers und nicht für Sportinvalide
     /// (<c>a1050_kaderlauf.py</c>: Zug 0 Pool 10, 11, 14, 15; Zug 1 Pool 13; Pool 12 ohne Wurf). Rot vorher: kein Wurf.

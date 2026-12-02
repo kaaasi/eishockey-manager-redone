@@ -104,6 +104,13 @@ public static class SquadRules
 
     public static string[] RetirementText(Player p) =>
         [$"{p.Name} gibt das Eishockeyspielen im Alter von", $"{p.Age} Jahren endgültig auf."];
+
+    /// <summary>
+    /// Meldung Art 6: Sportinvalide ohne Versicherung verlässt den Kader. [ORIGINAL] em.exe Meldungstexte ab Datei 0x19500,
+    /// Eintrag 53 + 6 (Zuordnung Art n → 53 + n wie Art 3 <see cref="RetirementText"/> und Art 4 <see cref="RefusalText"/>).
+    /// </summary>
+    public static string[] SportInvalidText(Player p) =>
+        [$"{p.Name} ist Sportinvalide.", "Er verläßt Ihre Mannschaft endgültig."];
 }
 
 public sealed partial class GameState
@@ -387,17 +394,18 @@ public sealed partial class GameState
     /// <list type="bullet">
     /// <item>[ORIGINAL] Sportinvalide (Kaderplatz +0x0D = 0xFF, <see cref="PlayerInjuries.Permanent"/>; Datei 0x2772B): mit
     ///   Versicherung (+0x30 ≠ 0) Leistung · 60 und „NAME ist invalide.“ (Datei 0x27768–0x27877, Nachricht Art 2), sonst
-    ///   Nachricht Art 6 (Datei 0x2773F–0x27765); kein Wurf random(37, 42).</item>
+    ///   Nachricht Art 6 „NAME ist Sportinvalide.“ (Datei 0x2773F–0x27765, <see cref="SquadRules.SportInvalidText"/>); kein Wurf
+    ///   random(37, 42).</item>
     /// <item>[ORIGINAL] Sonst Wurf random(37, 42) (Datei 0x27897; das Ergebnis zählt mit Kaderplatz nicht, Datei 0x278A3) und
     ///   Laufbahnende nur bei Laufzeit +0x0B = 0 und angekündigtem Ruhestand +0x18 &amp; 0x80 (Datei 0x278AB–0x278C2, Nachricht
     ///   Art 3).</item>
     /// <item>[ORIGINAL] Wer geht: Meldung (0x4B2F6), offene Meldung weg (0x4B270), Kaderplatz frei (Datei 0x2792C), Besitzer 6
-    ///   (Datei 0x27942), neue Startwerte im selben Platz (Datei 0x27947–0x279D6, <see cref="PlayerFactory.CreateRenewal"/>);
-    ///   die neuen Namen vergibt danach 0x5ACA0 an die freien Plätze.</item>
+    ///   (Datei 0x27942), neue Startwerte im selben Platz (Datei 0x27947–0x279D6, <see cref="PlayerFactory.CreateRenewal"/>).
+    ///   Der Nachfolger trägt den Namen des alten: das Umbenennen danach (0x5ACA0, <see cref="TransferMarket.StartPoolSeason"/>)
+    ///   überspringt die Plätze eines Managervereins (<c>IsManaged</c>; Test <c>AbgleichDosbox22cTests</c>).</item>
     /// </list>
-    /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). [APPROX] Den Text der Nachricht Art 6
-    /// (invalide ohne Versicherung) liest das Remake nicht; es meldet „NAME ist invalide.“. Der Wurf random(0, 3) für das Datum
-    /// der Nachricht in 0x4B2F6 (Datei 0x4B33E) entfällt wie bei allen Meldungen des Remakes.
+    /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). [APPROX] Der Wurf random(0, 3) für das
+    /// Datum der Nachricht in 0x4B2F6 (Datei 0x4B33E) entfällt wie bei allen Meldungen des Remakes.
     /// </summary>
     private void RunSquadPlace(PoolSlot slot, Manager manager)
     {
@@ -406,7 +414,7 @@ public sealed partial class GameState
         if (old.InjuredGames == PlayerInjuries.Permanent)
         {
             if (PayInsurance(manager, old, careerEnd: true) == 0)
-                Notify(manager, old.Name + " ist invalide.");
+                Notify(manager, SquadRules.SportInvalidText(old));
             club.RemovePlayer(old);
             RemoveMessagesOf(old);
             Retire(null, old);
@@ -425,11 +433,14 @@ public sealed partial class GameState
 
     /// <summary>
     /// A1050: Rückfall für Spieler mit Laufzeit 0 und angekündigtem Ruhestand, die die Poolschleife nicht erreicht hat (ohne
-    /// Poolplatz, leerer Pool). [APPROX] Im Original hat jeder Kaderplatz einen Poolplatz (+0x0F); Laufbahnende ohne Neuanlage.
+    /// Poolplatz, leerer Pool) oder deren Kaderplatz einem ausgeschiedenen Manager gehört (<see cref="SquadPlaceHolder"/> überspringt
+    /// ihn; nur ältere Spielstände). [ORIGINAL] Die Managerschleife von 0x26F20 läuft bis [0x386], auch für Entlassene (Datei
+    /// 0x279ED–0x279FA, R1173 P3-1). [APPROX] Im Original hat jeder Kaderplatz einen Poolplatz (+0x0F); Laufbahnende ohne
+    /// Neuanlage.
     /// </summary>
     private void RetireRemainingAtContractEnd()
     {
-        foreach (var manager in Managers.Where(m => !m.Dismissed))
+        foreach (var manager in Managers)
         {
             var club = Clubs[manager.ClubIndex];
             foreach (var p in club.Players.Where(p => p.ContractYears == 0 && p.Notice == ContractNotice.Retiring && !p.OnLoan)

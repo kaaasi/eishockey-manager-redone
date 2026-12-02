@@ -8,8 +8,8 @@ Bearbeiter: Claude Code (Opus 5.5), PR #1166, Base `main` `a94c3b4`. Hintergrund
 Vertragsablauf und Poolschleife rechnet (Computerkader auffüllen, Vertragslose begrenzen, Lücken der Aufstellung der
 Computervereine füllen), hat im Original kein Gegenstück und läuft mit eigenem Zufallsstrom – **E**. Liste, Gebote und
 Aufstellungen der Manager folgen dem Original – **X**. Die Markerzeile A1050 entfällt (Klassenliste: X, umgesetzt); der Rest
-steht als A1051 (E) im Kopf von `GameState.ResolveRenewalsWithoutScreen` (`Transfer.SeasonEnd.cs`), dazu A1052 (E, Meldung der
-Sportinvaliden) und A1053 (E, Rückfall ohne Poolplatz). Der erzeugte Block in `restliste-v1.md` ist nicht neu geschrieben
+steht als A1051 (E) im Kopf von `GameState.ResolveRenewalsWithoutScreen` (`Transfer.SeasonEnd.cs`), dazu A1052 (K, Datumswurf der Meldung
+der Sportinvaliden; Text Art 6 wie im Original, #1175) und A1053 (E, Rückfall ohne Poolplatz). Der erzeugte Block in `restliste-v1.md` ist nicht neu geschrieben
 (Generatorlauf der Spur `pruefung-karte`); `markerliste.py` meldet keine unklassifizierte Stelle.
 
 ## Nachbildung
@@ -129,8 +129,12 @@ erster Aufbau mit Pool 15 von Manager 1 an Manager 0 löschte so das Ruhestandsb
 - `Transfer.Pool.cs` (`StartPoolSeason`): Managerzug an die Schleife übergeben.
 - `Transfer.SeasonEnd.cs`: Kopfkommentar, A1050-Marker ersetzt.
 
-`[APPROX]`: Text der Nachricht Art 6 (invalide ohne Versicherung) nicht gelesen – „NAME ist invalide.“; Datumswurf random(0, 3)
-von 0x4B2F6 entfällt wie bei allen Meldungen des Remakes.
+`[APPROX]`: Datumswurf random(0, 3) von 0x4B2F6 entfällt wie bei allen Meldungen des Remakes. Text der Nachricht Art 6
+(Sportinvalide ohne Versicherung) wie im Original: „NAME ist Sportinvalide.“ / „Er verläßt Ihre Mannschaft endgültig.“ (em.exe
+Meldungstexte ab Datei 0x19500, Eintrag 53 + 6; R1173 P2-1, #1175). Ausgeschiedene Manager (nur ältere Spielstände): Laufbahnende
+bei Vertragsende im Rückfall `RetireRemainingAtContractEnd`, da die Managerschleife bis [0x386] auch Entlassene umfasst
+(R1173 P3-1).
 
-Tests: `A1050KaderlaufTests` (vorher rot: Alter 36 statt 18–25; Invalide im Kader; 0 statt 1 Wurf; Angebot nicht null),
+Tests: `A1050KaderlaufTests` (vorher rot: Alter 36 statt 18–25; Invalide im Kader; 0 statt 1 Wurf; Angebot nicht null; Fixlauf:
+Text Art 6 ohne Versicherung, ausgeschiedener Manager),
 Mehrsaisonprobe über vier Wechsel mit passivem (Verein 5) und aktivem Manager (Verein 6).
