@@ -17,10 +17,11 @@ public class LoadQuirkTests
         GameState.ImportOriginal(Save(file), ClubDatabase.Load(TestGameData.Load()), 4711);
 
     /// <summary>
-    /// [ORIGINAL] Nur FILE22, FILE44 und FILE84A (Zähler 217, Tagesindex 0xA969 = 216) sind im Menü des Markierungstags gesichert; alle übrigen
+    /// [ORIGINAL] Nur FILE22, FILE44, FILE77 und FILE84A (Zähler 217, Tagesindex 0xA969 = 216) sind im Menü des Markierungstags gesichert; alle übrigen
     /// Stände haben Zähler = Index (auch FILE18/FILE19/FILE21/FILE47/FILE49 am 14. April mit 217/217) und keinen Versatz.
     /// FILE84A ist FILE44 mit <c>emtool hok patch</c> (Konto, Tausch, Start-Liga; Zähler und Tagesindex unverändert, Referenz-PR #44),
-    /// kein eigener Originalstand (#1105).
+    /// kein eigener Originalstand (#1105). FILE77 (Runde 22, Sitzung 2, Referenz-PR #47: „14.04.1994 (Markierungstag) … im Hauptmenü
+    /// gesichert“, README <c>original/spielstaende/</c>) ist ebenfalls ein Stand vom Markierungstag.
     /// </summary>
     [GameDataFact]
     public void OnlyMarkerDaySaves_GetTheOffset()
@@ -28,7 +29,7 @@ public class LoadQuirkTests
         var directory = Path.GetDirectoryName(OriginalImportTests.OriginalSave("FILE44.HOK"))!;
         var marked = Directory.GetFiles(directory, "FILE*.HOK").Select(Path.GetFileName).Order(StringComparer.Ordinal)
             .Where(f => OriginalImport.SavedOnMarkerDay(Save(f!))).ToList();
-        Assert.Equal(["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"], marked);
+        Assert.Equal(["FILE22.HOK", "FILE44.HOK", "FILE77.HOK", "FILE84A.HOK"], marked);
         Assert.Equal(0, Import("FILE47.HOK").LoadCounterOffset);
     }
 

@@ -105,11 +105,15 @@ public static class SeasonCalendar
         // 0x367B1 und zeichnet das Fenster danach (0x26D9A → 0x43E21): Wochentag von 233 = Montag, Datum 29. April. Nach dem Import
         // eines am Markierungstag gesicherten Stands steht der Zähler einen höher (GameState.LoadQuirk.cs, DateText): „Montag,
         // 30. April“ wie DOSBox-Bild file46_2.
-        // #703 (R701-04): [APPROX] Die Korrektur hängt am übergebenen Tag (day == SeasonEnd), nicht am Zähler: Mit Ladeversatz
-        // übergibt DateText Tag + 1, ein Halt am Tag 230 zeigte „Montag, 29. April“ statt „Sonntag“ (Zähler 232, (232 + 5) mod 7 = 6).
-        // Nicht erreichbar: FILE22 und FILE44 halten nach dem Import erst am Saisonende. Gilt der Versatz einmal für weitere Stände,
-        // den Wochentag aus GameState.Counter bilden wie Datei 0x43B2E.
-        var weekday = ((int)d.DayOfWeek + (day == SeasonEnd ? 1 : 0)) % 7;
+        // #1154 (Review #1153 P2-1): Ab dem Saisonende-Tag (mit Ladeversatz übergibt DateText Tag + Versatz, also SeasonEnd bis
+        // SeasonEnd + 2) kommt der Wochentag aus dem Zähler 233 des Saisonendes (Datei 0x26F55, Wochentag Datei 0x43B2E): Montag.
+        // Versatz 2 (FILE84, EXPORT44, EXPORT84): Datum „1. Mai“ aus 0x5A20/0x5A1C, Wochentag Montag – DOSBox-Bilder file85_02,
+        // export44_2, export84_2 („Montag, 1. Mai 1994“); vorher der Kalender-Wochentag „Dienstag“.
+        // #703 (R701-04): [APPROX] Die Korrektur hängt am übergebenen Tag (day ≥ SeasonEnd), nicht am Zähler: Ein Halt am Tag
+        // SeasonEnd − Versatz vor dem Saisonende zeigte den Wochentag des Saisonendes. Nicht erreichbar: Stände mit Ladeversatz (FILE22,
+        // FILE44, FILE84) halten nach dem Import erst am Saisonende (WM-Schleife ohne Menü).
+        // Tag zum Zähler 233: DayCounter.Of(t) = t + 1.
+        var weekday = (int)(day >= SeasonEnd ? LayoutDate(GameState.SeasonEndCounter - 1) : d).DayOfWeek;
         return $"{Weekdays[weekday]}, {d.Day}. {Months[d.Month - 1]}  {Year(day, season)}";
     }
 
