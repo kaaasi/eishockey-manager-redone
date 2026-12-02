@@ -81,7 +81,9 @@ Erstreviews: Opus 5.5 für `saisonende`, `hok-rundreise`, `einzelfixe`, `abgleic
 - **Status:** PR #1142, fertig – Review. Teil 1 #1127 fertig (A667-Abgleich vergleicht Startordnung). Teil 2 #1134 fertig: 10
   Referenzwerte fremder Tests nach R15-E2 = C angepasst (Rückschaltprobe src/ von 59a454c → rot); dazu #1146 (kein Angebot mit
   Betrag 0 wie em.exe 0x3FB47/Datei 0x2B96A, `a1146_angebot_betrag0.py`) und #1144 (Satzfolge `SuccessorSlots` wie #1127) nach
-  Entscheidung Leitstelle (PR-Kommentar). Teil 3 #1100 geklärt (A198), Umsetzung wartet auf Entscheidung des Nutzers.
+  Entscheidung Leitstelle (PR-Kommentar). Teil 3 #1100 umgesetzt (Fortsetzung 2, E1 = C): Ranglisten und Einzelprämien über den
+  Pool wie em.exe 0x25E30, Poolwerte im Import und nach dem Spieltag (0x5028/0x4DB6); FILE84 → `file85_03` 200.000 DM. Erstreview
+  über alle Teile.
 
 ### Spur `hok-rundreise` – HOK-Export am Markierungstag (Welle 1)
 
