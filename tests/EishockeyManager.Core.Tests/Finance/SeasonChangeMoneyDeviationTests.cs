@@ -121,7 +121,9 @@ public class SeasonChangeMoneyDeviationTests
             // Je Saat zahlt auch das Remake manchmal eine Einzelprämie (Zufall der Restsaison, seit #748 bei einer der Saaten):
             // auf die 200.000 DM des Originals auffüllen.
             var paid = game.Finance(manager).Book.Current(FinanceCategory.Praemien);
-            Assert.InRange(paid, 0, 2 * GameState.SinglePremium);
+            // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R15-E2 = C): mit den Ranglisten über den Pool (0x25E30) erhält SV
+            // BAYREUTH bei einer Saat alle drei Einzelprämien (300.000 DM); auch dann auf die 200.000 DM des Originals ausgleichen.
+            Assert.InRange(paid, 0, 3 * GameState.SinglePremium);
             game.Book(manager, FinanceCategory.Praemien, 2 * GameState.SinglePremium - paid);
         });
         Assert.True(asPlayed > Range("FILE16A", "FILE17"), $"wie gespielt: {asPlayed:F0}");

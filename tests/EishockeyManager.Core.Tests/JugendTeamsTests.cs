@@ -319,8 +319,12 @@ public class JugendTeamsTests
     // Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben einen anderen
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
+    // Spur saisonende Teil 3 (Runde 29, #1100 E1 = C, R21-D2 = A, R15-E2 = C): neu – die Poolspieler der Computervereine bekommen nach
+    // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
+    // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
     private const string ExpectedActive =
-        "0:Schueler:2/11/61;0:Jugend:2/11/61;0:Junioren:2/11/63;1:Schueler:1/11/72;1:Jugend:1/11/74;1:Junioren:1/11/74;2:Schueler:1/6/81;2:Jugend:1/6/83;2:Junioren:1/6/83;3:Schueler:1/6/85;3:Jugend:1/6/85;3:Junioren:1/6/85";
+        "0:Schueler:2/11/63;0:Jugend:2/11/63;0:Junioren:2/11/63;1:Schueler:1/12/77;1:Jugend:1/11/73;1:Junioren:1/11/73;2:Schueler:1/6/83;2:Jugend:1/6/79;2:Junioren:1/6/78;3:Schueler:1/6/85;3:Jugend:1/6/85;3:Junioren:1/6/83";
     // kader-start Teil 2 (U15-a, L13): neu, siehe oben.
     // kader-start Teil 3 (R-K5, L13): neu – Satzfolge vor der Spielvorbereitung aus dem Spielstart-Seed (Datei 0x43A17), Zufallsplatz des Starttauschs als Satzplatz.
     // Review #662 (R14NT-01, Leitstelle Runde 14): neu – der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die
@@ -449,6 +453,10 @@ public class JugendTeamsTests
     // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
     // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
     // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
+    // Spur saisonende Teil 3 (Runde 29, #1100 E1 = C, R21-D2 = A, R15-E2 = C): neu – die Poolspieler der Computervereine bekommen nach
+    // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
+    // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
     private const string ExpectedPassive =
-        "0:Schueler:2/2/69;0:Jugend:2/2/65;0:Junioren:2/2/65;1:Schueler:3/2/55;1:Jugend:3/2/53;1:Junioren:3/2/52;2:Schueler:3/6/43;2:Jugend:3/6/46;2:Junioren:3/6/46;3:Schueler:3/6/41;3:Jugend:3/6/42;3:Junioren:3/6/41";
+        "0:Schueler:2/2/73;0:Jugend:2/2/69;0:Junioren:2/2/67;1:Schueler:2/6/62;1:Jugend:2/6/61;1:Junioren:2/6/60;2:Schueler:3/2/50;2:Jugend:3/2/49;2:Junioren:2/6/50;3:Schueler:3/6/42;3:Jugend:3/6/42;3:Junioren:3/2/43";
 }

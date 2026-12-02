@@ -530,8 +530,12 @@ public class GameModeTests
     // Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben einen anderen
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
+    // Spur saisonende Teil 3 (Runde 29, #1100 E1 = C, R21-D2 = A, R15-E2 = C): neu – die Poolspieler der Computervereine bekommen nach
+    // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
+    // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1100000,400000|WorldChampion=63,CupWinner=13,GermanChampion=1,EuropeanCupWinner=1|2493721,400000|WorldChampion=52,CupWinner=35,GermanChampion=17,EuropeanCupWinner=1|2789620,500000|WorldChampion=52,CupWinner=17,GermanChampion=17,EuropeanCupWinner=17|2699576,500000|WorldChampion=53,CupWinner=17,GermanChampion=1,EuropeanCupWinner=17|2535107,500000|R932840744";
+        "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=63,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2232387,400000|WorldChampion=52,CupWinner=1,GermanChampion=9,EuropeanCupWinner=0|1982086,400000|WorldChampion=53,CupWinner=4,GermanChampion=4,EuropeanCupWinner=9|1806604,400000|WorldChampion=63,CupWinner=8,GermanChampion=0,EuropeanCupWinner=4|1758233,400000|R1852872074";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der Spur kader): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

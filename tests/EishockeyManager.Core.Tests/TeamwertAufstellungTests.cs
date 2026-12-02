@@ -271,7 +271,8 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 41 zählt der passive Lauf nur 130 Schritte (Schwelle 200),
         // 42–45 ebenfalls zu kurz (131–139), 46 passiv und aktiv darüber. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von
         // 5d491e5 (alter Head) + Saat 46 passiv rot (zu wenige Schritte). Die Probe hängt an der Saat.
-        var game = TestGames.Create(46);
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 48 statt 46 – die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 46 hält der passive Manager zu wenige Schritte (Vorbedingung), unter 46–53 erfüllen 48 und 52 sie passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(48);
         var changes = 0;
         var steps = 0;
         var values = new HashSet<int>();

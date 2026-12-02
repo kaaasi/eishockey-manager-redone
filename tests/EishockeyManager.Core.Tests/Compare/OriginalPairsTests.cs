@@ -201,7 +201,12 @@ public class OriginalPairsTests
             ["FILE39→FILE40"] = [StrainSawtooth("5 KÖLNER EC")],
             // Formwerte KÖLN (#738) behoben durch abgleich-fix (Handbetrieb ohne Nachrücken, Import ohne Reihenspieler ohne
             // „eingesetzt“). Platz 196 KJELLBERG (#749) behoben durch abgleich-fix (Import: Besitzer Manager ohne Kader = vergeben).
-            ["FILE44→FILE46"] = [.. SeasonStart, .. StadiumDamage],
+            ["FILE44→FILE46"] = [.. SeasonStart, .. StadiumDamage,
+                // Zufall (Runde 29, Spur saisonende Teil 3, #1100 E1 = C, R21-D2 = A): Die Poolspieler der Computervereine bekommen nach
+                // dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei Prüfsaat 1 liegt die
+                // Abwehrtechnik von KÖLN außerhalb (Remake −89, Original −24) – Zufall der Aufstellung wie FILE38→39, kein neu
+                // eingetragener Originalwert.
+                new("Clubs[5 KÖLNER EC].TeamValues.DefenseTechnique", Chance, Optional: true)],
             // „nur Weltkugel“: Teamwerte nicht mehr neu gewürfelt (#747 behoben durch abgleich-fix).
             ["FILE18→FILE48"] = [],
             // DOSBox-Aufnahme `runde-17` (#730, Spur abgleich-dosbox Teil 1): 1. Spieltag aus FILE02 im Live-Spiel ohne Mausklick

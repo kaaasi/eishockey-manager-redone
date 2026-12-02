@@ -270,7 +270,10 @@ public class NationalValuesDayOrderTests
     /// unter 45. Speichern/Laden bleibt stabil.
     /// </summary>
     [Theory]
-    [InlineData(false, 3)]
+    // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): passiv Saat 4 statt 3 – die Poolspieler der
+    // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 3 wird
+    // Verein 2 in Saison 0 nicht ernannt (Vorbedingung), unter 1–6 scheitern nur 2 und 3. Die Probe hängt an der Saat.
+    [InlineData(false, 4)]
     // Runde 17, Spur wettbewerbe-rest Teil 3 (A113/A142, R15-E2 = C): aktiv Saat 4 statt 3 – mit dem Spielplan über die Satzfolge (Datei 0x4E7C7) landet Verein 2 bei Saat 3
     // in Saison 2 trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung, Vorbedingung). Saaten 1–24: nur 3, 7, 9
     // scheitern. Rückschaltprobe: alter Code mit Saat 4 ebenfalls grün – die Probe hängt an der Saat, die Prüfung bleibt.

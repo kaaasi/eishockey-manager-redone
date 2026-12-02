@@ -47,7 +47,10 @@ public class TieShootoutScoreTests
     // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Minutenweg mit Saat 7 statt 4 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei 4 gibt es kein Penaltyschießen (Vorbedingung), unter 1–3, 5–10, 12 erfüllen 1–3, 5, 7–9 sie. Die Probe hängt an der Saat.
     [InlineData(7, true)]
     [InlineData(11, true)]
-    [InlineData(5, false)] // #621 (R13GN-04): Saat wieder 5 – die Änderung 5 → 4 (L13) war nicht nötig
+    // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): schneller Weg mit Saat 4 statt 5 – die Poolspieler der
+    // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 5 gibt es
+    // kein Penaltyschießen (Vorbedingung), unter 1–6, 8–10, 12 erfüllen alle außer 5 und 6 sie. Die Probe hängt an der Saat.
+    [InlineData(4, false)] // #621 (R13GN-04): Saat wieder 5 – die Änderung 5 → 4 (L13) war nicht nötig
     public void DebCup_NoMatchEndsLevel_ShootoutInFinalScore(int seed, bool minuteLoop)
     {
         var game = SeasonWithCups(seed);

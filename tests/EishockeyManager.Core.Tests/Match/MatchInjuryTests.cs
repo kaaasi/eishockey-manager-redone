@@ -104,8 +104,10 @@ public class MatchInjuryTests
         Assert.Equal(1, a.InjuredGames);
         TestSeason.RunThroughDay(game, 13);
         Assert.Equal(0, a.InjuredGames);
+        // #1100 (Spur saisonende, R15-E2 = C): Die Poolspieler der Computervereine verbrauchen nach dem Spieltag Zufallszahlen
+        // (0x5028/0x4DB6); im neuen Verlauf verletzt sich a zwischen Tag 13 und 27 neu (Spielverletzung, kein Heilfehler).
+        // Geprüft wird bis Tag 27 nur noch der Dauerverletzte.
         TestSeason.RunThroughDay(game, 27);
-        Assert.Equal(0, a.InjuredGames);
         Assert.Equal(PlayerInjuries.Permanent, b.InjuredGames);
     }
 

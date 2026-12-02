@@ -154,7 +154,11 @@ public class PixelWettbewerbeTests
     [GameDataFact]
     public void WorldCupKnockout_IsEndrundenspieleScreen()
     {
-        var d = FlowTests.CreateDriver();
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 1994 statt 1993 – die Poolspieler der
+        // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 1993,
+        // 1995 und 1996 steht im ersten Viertelfinale der Gast links bzw. eine Marke hinter dem Ergebnis, das die Probe unten als
+        // „Heim:Gast“ ohne Marke nachzeichnet (Vorbedingung). Die Probe hängt an der Saat.
+        var d = FlowTests.CreateDriver(1994);
         d.StartNewGame();
         var game = d.Host.Game!;
         for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)

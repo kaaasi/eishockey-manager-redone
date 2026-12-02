@@ -129,7 +129,10 @@ public class EuropeanCupTests
         // Spur wettbewerbe-regeln Fixlauf Rebase auf main f7f0410 (Runde 22, R15-E2 = C): höchstens 30 statt 16 Saisons – unter den Saaten 1–40 gewinnt
         // ein deutscher Verein nur bei 30 (f7f0410: 13, 15, 30; 3ca753a: 3, 13, 20, 23, 31); seltenes Ereignis, keine Regeländerung am
         // Europapokal. Rückschaltprobe: src/ von f7f0410 mit 30 ebenfalls grün.
-        for (var seed = 1; seed <= 30 && (germanTrophies == 0 || foreignWinners == 0 || seed <= 4); seed++)
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R15-E2 = C): höchstens 50 statt 30 – die Poolspieler der Computervereine
+        // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); unter 1–50 gewinnt ein
+        // deutscher Verein erst bei 50. Seltenes Ereignis, keine Regeländerung am Europapokal.
+        for (var seed = 1; seed <= 50 && (germanTrophies == 0 || foreignWinners == 0 || seed <= 4); seed++)
         {
             var game = Create(seed, true, 30);
             var steps = PlayToSeasonEnd(game);

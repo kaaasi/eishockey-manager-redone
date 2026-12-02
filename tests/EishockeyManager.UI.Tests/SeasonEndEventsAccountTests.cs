@@ -67,7 +67,11 @@ public class SeasonEndEventsAccountTests
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 2 bekommt der zweite Manager (Platz 5) keine Prämie, die Probe
         // prüft dann nichts; 3 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5 (alter Head) + Saat 3 grün. Die
         // Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 3);
+        // Spur saisonende Teil 3 (#1100, E1 = C; R15-E2 = C): Saat 10 statt 3 – Ranglisten und Einzelprämien über den Pool
+        // (0x25E30), dessen Spieler der Computervereine nach dem Spieltag ihre Werte bekommen (0x5028/0x4DB6, zusätzliche Würfe
+        // aus dem gemeinsamen Strom); bei 3 bekommt kein Manager eine Prämie, unter 1–10 haben beide nur bei 10 eine.
+        // Rückschaltprobe: src/ des Heads vor Teil 3 mit Saat 10 – siehe PR #1142. Die Probe hängt an der Saat.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 10);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
@@ -86,7 +90,9 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        var (d, game) = StartAtSeasonEnd(nationalCoach: true);
+        // Spur saisonende Teil 3 (#1100, E1 = C; R15-E2 = C): Saat 4 statt 5 – Einzelprämien über den Pool, anderer Zufallsverlauf
+        // (0x5028/0x4DB6); bei 5 keine Prämie, unter 1–8 erfüllen 1, 4 und 8 die Vorbedingung. Die Probe hängt an der Saat.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 4);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);
         var result = game.History[^1].Managers[0];

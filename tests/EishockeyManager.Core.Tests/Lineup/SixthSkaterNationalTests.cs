@@ -105,7 +105,11 @@ public class SixthSkaterNationalTests
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 10 spielt der aktive Verein in Saison 4 nie ohne Torhüter
         // (Vorbedingung), 11–13 ebenfalls nicht, 14 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) + Saat 14 aktiv rot,
         // src/ von 5d491e5 (alter Head) + Saat 14 grün. Die Probe hängt an der Saat.
-        var game = TestGames.Create(14);
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 9 statt 14 – die Poolspieler der
+        // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 14
+        // spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), unter 9–12, 14–16 erfüllen nur 9 und 10 sie passiv und
+        // aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(9);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

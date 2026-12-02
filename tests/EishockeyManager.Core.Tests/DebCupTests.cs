@@ -204,7 +204,11 @@ public class DebCupTests
         // 0 Stehplätze); bei 7 sperrt ein Stadionschaden die Sitzplätze (Sperre mindestens 100, Datei 0x3D083), Kapazität am
         // Saisonende 0 bei 2691 gebuchtem Eintritt; 8 ohne Sperre. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5
         // (alter Head) + Saat 8 grün. Die Probe hängt an der Saat.
-        var game = Create(8, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 9 statt 8 – die Poolspieler der Computervereine
+        // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 8 sperrt ein
+        // Stadionschaden die Sitzplätze (Kapazität 0 bei gebuchtem Eintritt), unter 8–13 erfüllen 9–11 die Vorbedingung. Die Probe
+        // hängt an der Saat.
+        var game = Create(9, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

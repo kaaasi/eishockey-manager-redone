@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens;
@@ -38,8 +39,22 @@ public class SeasonEndEventsInfoBarTests
         var d = FlowTests.CreateDriver(1992);
         d.StartNewGame();
         var game = d.Host.Game!;
+        // #1100 (Spur saisonende, E1 = C; R15-E2 = C): Ranglisten und Einzelprämien laufen über den Pool (0x25E30); dessen
+        // Spieler der Computervereine sammeln wie im Original die Tore ihres Vereins (0x5028). Unter 1990–2025 bekommt der
+        // Manager keine Prämie mehr; die Probe macht deshalb nach dem letzten Spieltag einen eigenen Feldspieler zum Topscorer
+        // (100.000 DM) und hängt nicht mehr an der Saat.
+        var boosted = false;
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 20000;)
+        {
+            if (!boosted && game.Phase == SeasonPhase.ClubSeasonOver
+                && game.Clubs[game.Managers[0].ClubIndex].Players.FirstOrDefault(p => p.Role != PlayerRole.Goalkeeper) is { } star)
+            {
+                star.Goals += 300;
+                boosted = true;
+            }
             d.Advance();
+        }
+        Assert.True(boosted, "Saisonende ohne ClubSeasonOver erreicht");
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
         var result = game.History[^1].Managers[0];
         Assert.Equal(result.Manager, game.CurrentManager);

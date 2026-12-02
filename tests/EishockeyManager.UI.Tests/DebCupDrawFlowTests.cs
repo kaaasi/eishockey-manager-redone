@@ -373,6 +373,10 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben einen anderen
     // Zufallsverlauf als jede Änderung allein. Kein Originalsollwert, nur interner Abdruck. Rückschaltprobe: src/ von 9d9ae39
     // (main) bzw. 5d491e5 (alter Head) → deren Werte, hier rot.
+    // Spur saisonende Teil 3 (Runde 29, #1100 E1 = C, R21-D2 = A, R15-E2 = C): neu – die Poolspieler der Computervereine bekommen nach
+    // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
+    // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
     private const string Reference =
-        "1993: DEB 1, DM 6, Tab 15595 | 1994: DEB 5, DM 10, Tab 15917 | 1995: DEB 1, DM 2, Tab 16104 | 1996: DEB 10, DM 10, Tab 16069";
+        "1993: DEB 1, DM 1, Tab 15663 | 1994: DEB 1, DM 1, Tab 15853 | 1995: DEB 5, DM 23, Tab 15950 | 1996: DEB 1, DM 23, Tab 15398";
 }

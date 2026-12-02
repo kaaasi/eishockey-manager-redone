@@ -356,10 +356,14 @@ public class RngTwinProbeTests
     // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
     // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
     // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
-    [InlineData(false, 3, "0877AB9F849231FB")]
-    [InlineData(true, 3, "28D649A5173400C6")]
-    [InlineData(false, 11, "97ABDA787D733E77")]
-    [InlineData(true, 11, "11F9F1248E5DCF73")]
+    // Spur saisonende Teil 3 (Runde 29, #1100 E1 = C, R21-D2 = A, R15-E2 = C): neu – die Poolspieler der Computervereine bekommen nach
+    // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
+    // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
+    [InlineData(false, 3, "7D7492BF64210596")]
+    [InlineData(true, 3, "20608A66B00AAC50")]
+    [InlineData(false, 11, "8968BC0745EC77B4")]
+    [InlineData(true, 11, "1AB69116A38AD89D")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -507,8 +511,12 @@ public class RngTwinProbeTests
     // nach der Poolschleife (0x26F20: Poolplätze Datei 0x2769E–0x279EA vor den Verhandlungen ab Datei 0x27B64), Leave würfelt
     // später; anderer Zufallsverlauf ab dem ersten Saisonwechsel mit ablaufendem Vertrag. Kein Originalsollwert, nur interner
     // Abdruck. Rückschaltprobe: src/ von 59a454c + dieser Test → rot (alte Werte); #1146 (Angebot mit Betrag 0) ändert sie nicht.
-    [InlineData(false, "D4667460E8105C71")]
-    [InlineData(true, "DD8182B8D1AD9023")]
+    // Spur saisonende Teil 3 (Runde 29, #1100 E1 = C, R21-D2 = A, R15-E2 = C): neu – die Poolspieler der Computervereine bekommen nach
+    // dem Spieltag ihre Werte (0x5028/0x4DB6: Gegentore, Spiele, Tore, Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem
+    // Kader des Remakes); anderer Zufallsverlauf ab dem ersten Spieltag. Kein Originalsollwert, nur interner Abdruck.
+    // Rückschaltprobe: src/ von 44d83de + dieser Test → rot (alte Werte).
+    [InlineData(false, "BA4B8FC17878D0A4")]
+    [InlineData(true, "8AF686C2D1C4BDCC")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();
