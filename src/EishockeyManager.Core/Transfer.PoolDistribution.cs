@@ -101,8 +101,9 @@ public sealed partial class TransferMarket
     ///   Listenplatz random(0, Länge(q) − 1), bis zu 1000 Wiederholungen auf einen schon genommenen; Spieler nehmen, Verein =
     ///   <see cref="NextPoolClub"/>(l); Rest q − 1, s[l] − 1 (Datei 0x07DEB–0x07E93).</item>
     /// </list>
-    /// [APPROX] Gruppe einer Liga = Vereine mit dieser Liga (im Original Indexbereiche DGROUP 0x7C6/0x7C7 nach der Ligamischung),
-    /// Gruppe 3 = Plätze 36 … 42 (<see cref="PoolGroup"/>, A713). Vergebene Plätze (Besitzer 0–3) sind Spieler im Kader eines
+    /// [ORIGINAL] Gruppe einer Liga = Vereine mit dieser Liga (im Original Indexbereiche DGROUP 0x7C6/0x7C7 nach der Ligamischung;
+    /// für die Gruppenzugehörigkeit gleichwertig, A949), Gruppe 3 = Plätze 36 … 42 (<see cref="PoolGroup"/>, A713,
+    /// `a713_poolgruppen.py`, Test `ReDRestePoolTests.A713_*`). Vergebene Plätze (Besitzer 0–3) sind Spieler im Kader eines
     /// Managers.
     /// </summary>
     internal void DistributePoolAtSeasonChange(GameState game, Random random)

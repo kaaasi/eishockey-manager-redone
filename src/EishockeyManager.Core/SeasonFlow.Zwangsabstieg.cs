@@ -202,9 +202,10 @@ public sealed partial class GameState
     /// Ligen hatten 12/13/11 Vereine. Jetzt bleiben 12/12/12, und jeder Verein steht in höchstens einer Liste.
     /// Review #458, SW-06: Welcher Verein in die Oberliga geht, folgt der Platzabbildung des ersten Tauschs
     /// (<see cref="RelegationPlaces"/>): der Verein, der danach auf dem Platz des Zweitligisten steht. Ohne doppelten Platz ist
-    /// das der Absteiger mit demselben Paarindex. [APPROX] Ohne DOSBox-Beleg: Mit doppeltem Platz (Bundesliga-Zwangsabsteiger
-    /// auf Platz 3 und 4) kann es ein Zweitligist sein, der in der 2. Liga nur den Platz wechselt; dann bleibt der
-    /// Zwangsabsteiger in der 2. Liga, wenn er nicht aufsteigt. [ORIGINAL] Anzeige und Startordnung (Teil 6, D5): siehe
+    /// das der Absteiger mit demselben Paarindex. [ORIGINAL] Mit doppeltem Platz (Bundesliga-Zwangsabsteiger
+    /// auf Platz 3 und 4) ist es ein Zweitligist, der in der 2. Liga nur den Platz wechselt (EC KASSEL → Oberliga), der
+    /// Bundesliga-Zwangsabsteiger (KÖLNER EC) bleibt in der 2. Liga: FILE84 → FILE85, Ligen Original = Nachbildung = Remake
+    /// (A667, `docs/analyse/abgleich-a667.md`, `file85_01`, `file85_16`–`file85_18`). [ORIGINAL] Anzeige und Startordnung (Teil 6, D5): siehe
     /// <see cref="ShownRelegatedInto"/> und <see cref="FirstExchangeRelegatedInto"/> – die betroffenen Vereine erhalten den Platz
     /// ihres Partners (`file16_8`, `file17_3`).
     /// </remarks>
