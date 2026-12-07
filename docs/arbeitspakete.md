@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 30 – Übernahmen nach dem Vergleich mit OpenEM, Welle A (Plan 06.12.2026, Go offen)
+## Aktuelle Runde: Runde 30 – Übernahmen nach dem Vergleich mit OpenEM, Welle A (Plan 06.12.2026, Entscheidungen 07.12.2026, Go offen)
 
 Runde 29 abgeschlossen am 02.12.2026: [archiv/runde-29.md](archiv/runde-29.md). Stand: Testversion **0.9** veröffentlicht
 (Vorabversion, Tag `v0.9`); Restliste V = 0, X = 0, D = 3; Abweichungsliste
@@ -30,8 +30,8 @@ vor v1.0). **R30-D2 = A** – Original-Zufall ersetzt `GameRandom` vollständig;
 wo das Original selbst getrennt zieht (Beleg). **R30-D3 = B** – P4 als eine Spur mit drei Teilen samt `tests/`. **R30-D4 =
 A** – Emulator-Harness im privaten Referenz-Repo bzw. als eigenes Werkzeug außerhalb der Pakete. **R30-D6** – Windows und
 Linux werden parallel entwickelt (Build, Tests, Start), veröffentlicht wird später nur Windows. **R30-D7 = D** –
-DOSBox-Probe auf dem Windows-Rechner des Nutzers (DOSBox und Tastenskript). **Offen:** R30-D5 (Rundenschnitt, neu bewertet,
-v1.0 nicht in der nächsten Runde).
+DOSBox-Probe auf dem Windows-Rechner des Nutzers (DOSBox und Tastenskript). **R30-D5 = A** – eine Welle je Runde (Ausblick
+unten); Runde 35 endet mit der Testversion **0.91** statt v1.0, der Nutzer testet sie und meldet Befunde, v1.0 danach.
 
 **Regeln der Runde:**
 
@@ -48,7 +48,7 @@ v1.0 nicht in der nächsten Runde).
   Nutzer vorgelegt, bevor sie umgesetzt wird.
 - Kein `markerliste.py --write` in dieser Runde (Generatorlauf erst vor v1.0).
 
-**Folge (Empfehlung R30-D5 = A, eine Welle je Runde):** Welle 1 `spielordner` (P6) und `dosbox-probe` (P9, Prototyp) parallel
+**Folge (R30-D5 = A, eine Welle je Runde):** Welle 1 `spielordner` (P6) und `dosbox-probe` (P9, Prototyp) parallel
 (Dateien disjunkt); Welle 2 `kommentare` (P4) nach Merge von Welle 1. Steht vorher das Sammel-Issue der Nutzerbefunde, kommen
 deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
 
@@ -61,7 +61,7 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 
 Plan-Review Sonnet 5.5.
 
-**Ausblick (Empfehlung R30-D5 = A):**
+**Ausblick (R30-D5 = A):**
 
 | Runde | Inhalt |
 |---|---|
@@ -69,7 +69,8 @@ Plan-Review Sonnet 5.5.
 | 32 | P2 Differentielle Tests gegen `EM.EXE` (Harness im Referenz-Repo, R30-D4 = A) |
 | 33 | P8 Session-Schicht, Renderer nur lesend (je Bildschirmgruppe) |
 | 34 | P5 Code nach Fachlichkeit schneiden |
-| 35 | P7 Spielstände abwärtskompatibel, #1176, Generatorlauf, Abschluss, v1.0 (Release nur Windows) |
+| 35 | P7 Spielstände abwärtskompatibel, #1176, Generatorlauf, Abschluss, Testversion 0.91 (Release nur Windows) |
+| 36 ff. | Befunde des Nutzers aus 0.91, dann v1.0 |
 
 ### Spur `spielordner` – Spielordner finden und Erststart (Welle 1, P6)
 
