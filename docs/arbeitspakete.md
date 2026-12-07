@@ -65,7 +65,7 @@ Plan-Review Sonnet 5.5.
 
 | Runde | Inhalt |
 |---|---|
-| 31 | P1 Original-Zufall (R30-D2 = A, inkl. N6-Quellen), P3 Bytevergleich HOK, P9-Ausbau |
+| 31 | P1 Original-Zufall (R30-D2 = A, inkl. N6-Quellen), P3 Bytevergleich HOK, P9-Ausbau (DOSBox übernimmt die Systemzeit des Hosts; muss die Zeit in DOSBox gesetzt werden, Wechsel auf DOSBox Staging, Hinweis Nutzer 07.12.2026) |
 | 32 | P2 Differentielle Tests gegen `EM.EXE` (Harness im Referenz-Repo, R30-D4 = A) |
 | 33 | P8 Session-Schicht, Renderer nur lesend (je Bildschirmgruppe) |
 | 34 | P5 Code nach Fachlichkeit schneiden |
