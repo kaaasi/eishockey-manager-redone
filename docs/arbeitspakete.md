@@ -60,6 +60,7 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | `spielordner` | 1 | P6 | Sonnet 5.5, Erstreview Sonnet 5.5 | klein, keine Spielregel |
 | `dosbox-probe` | 1 | P9 Prototyp, lokale Session auf JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | unbekannte Umgebung, wenig Raten |
 | `kommentare` | 2 | P4 (R30-D3 = B) | Sonnet 5.5, Erstreview Sonnet 5.5 | nur Kommentare und eine Prüfregel |
+| `handbuch` | Nachtrag (parallel) | Abgleich Handbuch ↔ Remake | Opus 5.5, Review Sonnet 5.5 | Abgleich mit Code und em.exe, wenig Fehldeutung |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
 Plan-Review Sonnet 5.5.
@@ -118,6 +119,25 @@ Plan-Review Sonnet 5.5.
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
 
 - **Status:** Go 07.12.2026, Start nach Merge des Plans.
+
+### Spur `handbuch` – Abgleich des Original-Handbuchs mit dem Remake (Nachtrag 07.12.2026)
+
+- **Anlass:** Der Nutzer hat das gescannte Handbuch (© 1993 Software 2000, 60 Seiten) bereitgestellt; es liegt im Referenz-Repo
+  unter `original/handbuch/` (PDF und Texterkennung `handbuch-ocr.txt`, Referenz-PR #49). Erwartet werden Hinweise auf
+  Spielabläufe, Regeln und Zahlen (z. B. Zinssätze, Bedienung der Eingabefelder).
+- **Teile:** 1. Jede überprüfbare Aussage des Handbuchs (Regel, Zahl, Ablauf, Bedienung) mit gedruckter Seitenzahl erfassen und
+  gegen das Remake prüfen (Code, Tests, `docs/`; bei Zweifel em.exe nach `docs/reverse-engineering.md`). Einstufung je Aussage:
+  stimmt / Remake weicht ab / im Remake nicht vorhanden / Handbuch widerspricht em.exe (dann gilt em.exe, Regel „wie im
+  Original“ meint das Programm) / nicht prüfbar. Texterkennung bei Zahlen und Tabellen im PDF nachprüfen. 2. Bericht
+  `docs/analyse/handbuch-abgleich.md`: Tabelle der Abweichungen und Lücken zuerst, dann die bestätigten Aussagen knapp;
+  Vorschlag je Abweichung (Klasse nach `restliste-v1.md`, Runde laut Ausblick). 3. Je belegte Abweichung ein Issue (Label
+  `handbuch`, Fundstelle Seite und Code), kein Code.
+- **Urheberrecht:** Das Handbuch ist Originalmaterial (Regel 2.1). Im Code-Repo nur sinngemäß mit Seitenangabe, höchstens kurze
+  Wendungen (unter 15 Wörtern) in Anführungszeichen; keine Abschnitte, Tabellen oder Bilder abschreiben.
+- **Dateien:** `docs/analyse/handbuch-abgleich.md` (neu); keine Code- oder Teständerung.
+- **Abnahme:** jede Abweichung mit Handbuchseite und Code-Fundstelle (Datei:Zeile) bzw. em.exe-Adresse; Stichprobe des Reviews
+  von fünf Aussagen gegen das PDF; keine wörtlichen Abschnitte; `--schnell` entfällt (nur Doku).
+- **Status:** Go Nutzer 07.12.2026 (Opus 5.5); läuft unabhängig von `dosbox-probe` und `kommentare` (nur Doku).
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
