@@ -69,7 +69,8 @@ Laufbeleg (Lauf 7, `protokoll.txt` unverändert bis auf gekürzte Pfade; Wanduhr
 - **Handbuchfrage:** erscheint beim Programmstart (vor oder nach dem Titelbild) zu 1/3 (`docs/reverse-engineering.md`,
   „Kopierschutz“). Das Skript beantwortet sie nicht, sondern startet DOSBox neu (`-MaxAttempts`). Eine Antwort per Skript wäre
   möglich (Tabelle Seite/Zeile/Wort → Wort ist bekannt), bräuchte aber Ziffernerkennung im Bild; mit fester Uhrzeit (unten) ist sie
-  überflüssig.
+  überflüssig. Gegenprobe am Handbuch (Scan vom Nutzer, 07.12.2026, nur lokal): Seite 10 Zeile 9 Wort 4 = „Regel“, Zeile 12 Wort 7 =
+  „Bereiche“ – wie Einträge 2 und 15 der Tabelle; Überschriften zählen als Zeilen.
 - **Erster Versuch über das Notizbuch scheiterte** – siehe Befund unten.
 - Die Erkennungspunkte und Klickziele sind an DOSBox Staging 0.83.1 mit Standardfenster gemessen (4:3, eingepasst). Andere
   Shader oder Seitenverhältnisse können die Farbpunkte verschieben (Toleranz ±16 je Kanal).
@@ -89,7 +90,8 @@ Laufbeleg (Lauf 7, `protokoll.txt` unverändert bis auf gekürzte Pfade; Wanduhr
 ## Befund (P3, Remake): Laden in der Spielvorbereitung
 
 Im Original öffnet in der Spielvorbereitung der **Klick aufs Logo oben** („EISHOCKEY MANAGER“) den Dialog „Laden“ (Hinweis Nutzer
-07.12.2026, in der Probe bestätigt). Ein Klick aufs **Notizbuch** unten bleibt ohne Wirkung (zweimal geprüft, auch mit geeichter
+07.12.2026, in der Probe bestätigt; Handbuch S. 10 „Kopfzeile“: über die Kopfzeile direkt die Funktion LADEN, rechte Maustaste
+zurück ins Vormenü). Ein Klick aufs **Notizbuch** unten bleibt ohne Wirkung (zweimal geprüft, auch mit geeichter
 Maus: Bildschirm bleibt „Spielvorbereitung“). Das Remake macht es umgekehrt (`SetupScreen.LoadButton`, Doku
 `docs/anforderungen/bildschirme.md` „Notizbuch = Spielstand laden“). Kein P0/P1; nach den Regeln der Runde als P3-Issue an den
 letzten Lauf der Runde. Offen: welche Wirkung das Notizbuch im Original hat (evtl. erst mit Manager oder mit Rechtsklick) –
