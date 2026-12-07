@@ -5,8 +5,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 2: Europapokal über <see cref="ISeasonCompetition"/>.
-/// Befund vorher (nach PR 1): Mit „Europapokal + WM an“ (Standard) gab es keinen Europapokal – der Deutsche Meister
+/// Europapokal über <see cref="ISeasonCompetition"/>.
+/// Früherer Fehler: Mit „Europapokal + WM an“ (Standard) gab es keinen Europapokal – der Deutsche Meister
 /// (zu Spielbeginn Datenbankverein 2, im Original Düsseldorfer EG) spielte im November nie, am Saisonende fehlte
 /// der Europacupsieger.
 /// </summary>

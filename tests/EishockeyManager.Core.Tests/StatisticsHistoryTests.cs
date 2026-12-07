@@ -2,7 +2,7 @@ using EishockeyManager.Core;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Paket „wettbewerbe“, PR 5: Ewige Tabelle, Ewige Bilanz und „Früher“.</summary>
+/// <summary>Ewige Tabelle, Ewige Bilanz und „Früher“.</summary>
 public class StatisticsHistoryTests
 {
     private static GameState Create(int seed, params int[] clubs)

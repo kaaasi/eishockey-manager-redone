@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 3: Weltmeisterschaft über <see cref="ISeasonCompetition"/>.
-/// Befund vorher (nach PR 2): Mit „Europapokal + WM an“ gab es keine WM – zwischen 14. und 28. April fand kein Spiel
+/// Weltmeisterschaft über <see cref="ISeasonCompetition"/>.
+/// Früherer Fehler: Mit „Europapokal + WM an“ gab es keine WM – zwischen 14. und 28. April fand kein Spiel
 /// statt, am Saisonende stand beim Weltmeister „Wer weiß...“.
 /// </summary>
 public class WorldCupTests

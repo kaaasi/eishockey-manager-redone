@@ -31,7 +31,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Erlaubte Abweichung: Block, Bereich im Satz (Versatz mod Satzlänge), Bedingung, Begründung. <paramref name="Records"/> bindet die
-    /// Regel an Satznummern (Versatz / Satzlänge), <paramref name="If"/> an eine Bedingung je Satz (Review 2026-11-10 B5: keine Regel
+    /// Regel an Satznummern (Versatz / Satzlänge), <paramref name="If"/> an eine Bedingung je Satz (keine Regel
     /// breiter als ihre Begründung).
     /// </summary>
     private sealed record Rule(string Block, int Record, int From, int To, string Reason, When When = When.Always,

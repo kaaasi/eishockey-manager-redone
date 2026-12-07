@@ -13,7 +13,8 @@
 # Hinweis: vstest meldet mit --blame-hang-dump-type none trotzdem „Collecting hang dumps …“; es entsteht kein Dump (nur
 # tests/*/TestResults/Sequence_*.xml, von .gitignore abgedeckt). Fehlt der Ergebnisblock eines Projekts, steht an der Tabellenzeile
 # „FEHLER: unvollständig“.
-# Exit-Code 0 nur, wenn Build ohne Warnungen, Lauf 1 (falls Daten da) und Lauf 2 grün sind und Lauf 3 scheitert.
+# Vor den Tests prüft tools/kommentarpruefung.py, dass Kommentare keine Prozesshistorie enthalten.
+# Exit-Code 0 nur, wenn Build ohne Warnungen, Kommentarprüfung, Lauf 1 (falls Daten da) und Lauf 2 grün sind und Lauf 3 scheitert.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -49,6 +50,11 @@ summe() {
 echo "== Build (Release, Warnungen = Fehler)"
 if ! dotnet build "$SLN" -c Release -warnaserror -nologo -v q > "$LOG/build.txt" 2>&1; then
   tail -30 "$LOG/build.txt"; echo "Build fehlgeschlagen."; exit 1
+fi
+
+echo "== Kommentare ohne Prozesshistorie (AGENTS.md §2 Nr. 8)"
+if ! python3 -I tools/kommentarpruefung.py; then
+  echo "Kommentarprüfung fehlgeschlagen."; exit 1
 fi
 
 HAVE_DATA=0; [ -d gamedata/kb ] && HAVE_DATA=1

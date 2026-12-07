@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Statistics;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Paket „wettbewerbe“, PR 5: „Ewige Tabelle“ (Totale) und „Früher“.</summary>
+/// <summary>„Ewige Tabelle“ (Totale) und „Früher“.</summary>
 public class StatisticsScreenTests
 {
     /// <summary>[ORIGINAL] Texte aus em.exe (0x2C099, 0x2C9D6), Beispiel aus dem Video (16:52).</summary>

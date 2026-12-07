@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur „speichern-reihenfolge“ (Befund S71-02, #80): Die Aufzählungsreihenfolge eines Wörterbuchs hängt von
+/// Die Aufzählungsreihenfolge eines Wörterbuchs hängt von
 /// früheren Entnahmen ab (wiederverwendete Plätze) und ist nach Sichern und Laden eine andere. Der Spielstand
 /// verspricht deshalb keine Sammlungshistorie; wo die Reihenfolge das Spiel beeinflusst (Zufallsverbrauch,
 /// Ergebnisreihenfolge), wird stabil sortiert.

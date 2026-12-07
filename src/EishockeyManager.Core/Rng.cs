@@ -42,7 +42,7 @@ public sealed record RngState
 }
 
 /// <summary>
-/// Serialisierbarer Zufallsgenerator des Spielstands (Spur „speichern“, Teil „rng“).
+/// Serialisierbarer Zufallsgenerator des Spielstands.
 /// Liefert für denselben Seed <b>dieselbe Zahlenfolge</b> wie <see cref="System.Random"/> mit Seed – dessen
 /// subtraktiven Generator nach Knuth (in .NET „Net5CompatSeedImpl“) –, damit alle bisherigen Spielverläufe und
 /// Mehrsaison-Referenzwerte gleich bleiben. Anders als <see cref="System.Random"/> lässt sich der Zustand mit

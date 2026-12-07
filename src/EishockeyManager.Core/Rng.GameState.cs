@@ -6,7 +6,7 @@ namespace EishockeyManager.Core;
 /// </summary>
 public sealed record RngSnapshot(RngState Random, RngState? ComputerSquads);
 
-/// <summary>Spielstand – Teil der Spur „speichern“: Sichern und Wiederherstellen der Zufallsquellen.</summary>
+/// <summary>Spielstand: Sichern und Wiederherstellen der Zufallsquellen.</summary>
 public sealed partial class GameState
 {
     /// <summary>Kopie des Zustands von <see cref="Random"/> und <see cref="ComputerSquadRandom"/>. Erzeugt keine noch nicht erzeugte Quelle (zustandsrein).</summary>

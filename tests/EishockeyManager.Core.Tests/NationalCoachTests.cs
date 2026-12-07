@@ -4,9 +4,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 6: Bundestrainer – WM-Kader und „WM Vorbereitung“ (Freundschaftsspiele) nach em.exe,
+/// Bundestrainer – WM-Kader und „WM Vorbereitung“ (Freundschaftsspiele) nach em.exe,
 /// dazu zwei Korrekturen an der WM (Werte Deutschlands, Mischen der Länder).
-/// Befund vorher (Stand PR 5): Es gab weder Kader noch Freundschaftsspiele; Deutschland spielte jede WM mit den
+/// Früherer Fehler: Es gab weder Kader noch Freundschaftsspiele; Deutschland spielte jede WM mit den
 /// Startwerten aus DGROUP 0x4C4E, und die Gruppen wurden jede Saison unabhängig neu gemischt.
 /// </summary>
 public class NationalCoachTests

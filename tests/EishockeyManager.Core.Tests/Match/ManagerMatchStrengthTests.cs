@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Managerteil der Spielberechnung (0x98F8, 0x87F7, 0x8EF2, 0x80CB, 0x939A, 0x378C5, 0x952C,
-/// 0x84D7) und R8-A03. Fundstellen: <c>docs/spielberechnung.md</c> §13.
+/// 0x84D7). Fundstellen: <c>docs/spielberechnung.md</c> §13.
 /// </summary>
 public class ManagerMatchStrengthTests
 {

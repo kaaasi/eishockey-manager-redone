@@ -156,7 +156,7 @@ public sealed partial class GameState
     {
         var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
         // [ORIGINAL] Namen aus der Datenbank kopiert das Original roh (Ö meist 0x99, BRANNSTRÖM als 0x5C; FILE01); andere Namen in der
-        // Schreibweise der Stände (OriginalSaveWriter.Encode). Review 2026-11-10 B2.
+        // Schreibweise der Stände (OriginalSaveWriter.Encode).
         // Das ganze Feld schreiben (Name, Endnull, Rest 0), sonst bleibt ein vorher hier geschriebener Name stehen.
         e[..0x12].Clear();
         if (names.TryGetValue(p.Name, out var raw))

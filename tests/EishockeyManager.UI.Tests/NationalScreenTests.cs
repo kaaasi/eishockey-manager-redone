@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 6: „Spieler in WM-Kader“ und „WM Vorbereitung“ (Bundestrainer). Kein Videobeleg –
+/// „Spieler in WM-Kader“ und „WM Vorbereitung“ (Bundestrainer). Kein Videobeleg –
 /// geprüft werden Bedienung nach em.exe und dass bloßes Öffnen, Überfahren und Blättern nichts verändert.
 /// </summary>
 public class NationalScreenTests

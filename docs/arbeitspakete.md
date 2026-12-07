@@ -158,6 +158,7 @@ Plan-Review Sonnet 5.5.
   (`OriginalExport.Cups.cs`); solche Adressangaben bleiben. Die Prüfregel nimmt `Runde 0x…` aus (z. B. `Runde [0-9]+\b` ohne
   folgendes `x`).
 - **Status:** Go 07.12.2026; Start erst nach Merge von Welle 1 (und ggf. der Spuren der Nutzerbefunde).
+  Teile 1–4 umgesetzt auf `paket/kommentare` (Claude Code, 07.12.2026): Kommentare per Skript gesäubert (Code-Token gegen `main` gleich, `tools/markerbericht.py` gleich), Regel `AGENTS.md` §2 Nr. 8, Prüfung `tools/kommentarpruefung.py` in `tools/pruefen.sh`. Rest: Messhistorie wie „Rebase auf main …“ in einigen Tests.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 

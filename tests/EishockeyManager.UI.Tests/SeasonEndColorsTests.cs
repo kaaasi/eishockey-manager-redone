@@ -74,7 +74,7 @@ public class SeasonEndColorsTests
     /// Lage von Wettbewerbsnamen (Farbe 30, Zeilen 44–63), Ligaköpfen (Farbe 30, Zeilen 130–145) und Titel (Farbe 7,
     /// Zeilen 4–27) gegen <c>file85_01</c> (Referenz-Repo, <c>original/spielstaende/bilder</c>; Palette gleich, Bild nicht im Repo):
     /// Umrandung und Pixelzahl der Farbe im Band, aus dem Originalbild gemessen. Vorher waren Namen und Ligaköpfe um (1 | 1),
-    /// der Titel um (−1 | 1) versetzt (Bildvergleich im Review 2026-12-01-einzelfixe.md).
+    /// der Titel um (−1 | 1) versetzt (Bildvergleich).
     /// </summary>
     [GameDataTheory]
     [InlineData(SeasonEndScreen.SubheadingColor, 10, 310, 44, 64, 10, 304, 47, 61, 926)]

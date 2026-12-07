@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 1: DEB-Pokal über <see cref="ISeasonCompetition"/>.
+/// DEB-Pokal über <see cref="ISeasonCompetition"/>.
 /// Befund vorher (main cc26bde): <see cref="GameState.Competitions"/> blieb leer – über <see cref="GameState.Continue"/>
 /// gab es nie ein Pokalspiel, am Saisonende fehlte der DEB-Pokalsieger („Wer weiß...“), obwohl „DEB-Pokal an“ eingestellt war.
 /// </summary>

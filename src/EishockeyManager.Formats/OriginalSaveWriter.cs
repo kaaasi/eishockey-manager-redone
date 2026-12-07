@@ -117,7 +117,7 @@ public sealed class OriginalSaveWriter
     /// <summary>
     /// Text in der Schreibweise der Spielstände und der Datenbank <c>kb\23</c>: wie <see cref="GameText.Encode"/>, aber Ö als
     /// CP437 0x99. [ORIGINAL] Datenbank und alle Stände FILE01–FILE49A schreiben Ö als 0x99 (N\x99TZEL, K\x99LNER EC; 0x5C kommt in
-    /// keinem Namen vor), Ä/Ü/ß als <c>[ ] ~</c>; das Original zeigt 0x5C als Rückstrich (Bild <c>export01_2</c>, Review 2026-11-10 B2).
+    /// keinem Namen vor), Ä/Ü/ß als <c>[ ] ~</c>; das Original zeigt 0x5C als Rückstrich (Bild <c>export01_2</c>).
     /// [APPROX] Kleine Umlaute wie <see cref="GameText.Encode"/> (<c>{ | }</c>): in keinem Namen der Datenbank und der Stände belegt.
     /// </summary>
     public static byte[] Encode(string text)

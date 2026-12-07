@@ -27,6 +27,10 @@ danach Erweiterungen. **Sprache:** Deutsch in Doku, Kommentaren und Commit-Nachr
 6. **Erst reproduzieren, dann reparieren:** Befund nachstellen → roter Regressionstest → beheben.
 7. **Nicht aus dem Original Belegtes bekommt im Code `[APPROX]`** mit kurzer Begründung, Belegtes `[ORIGINAL]` mit Fundstelle.
    Keine ungeprüfte Originaltreue behaupten.
+8. **Keine Prozesshistorie in Kommentaren** (`src/**`, `tests/**`): keine Spur-, PR-, Review- oder Issue-Nummern, keine Entscheidungs-IDs,
+   keine Projektrunden („seit Runde 27“). Kommentare sagen, was das Original tut und warum der Code es so macht (Fundstelle em.exe);
+   die Geschichte steht in Git und PR. Bleiben dürfen `[APPROX]`/`[ORIGINAL]`, IDs der Markerliste (z. B. A667), Spielrunden eines
+   Wettbewerbs und Adressen („Runde 0x5CF3“). `tools/pruefen.sh` prüft das mit `tools/kommentarpruefung.py`.
 
 ## 3. Einrichtung
 
