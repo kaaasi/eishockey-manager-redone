@@ -8,14 +8,130 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 30 – Planung offen
+## Aktuelle Runde: Runde 30 – Übernahmen nach dem Vergleich mit OpenEM, Welle A (Plan 06.12.2026, Entscheidungen und Go 07.12.2026)
 
 Runde 29 abgeschlossen am 02.12.2026: [archiv/runde-29.md](archiv/runde-29.md). Stand: Testversion **0.9** veröffentlicht
 (Vorabversion, Tag `v0.9`); Restliste V = 0, X = 0, D = 3; Abweichungsliste
-[analyse/abweichungen-v1-stand-r29.md](analyse/abweichungen-v1-stand-r29.md). **Auftrag Runde 30:** Befunde aus der Nutzerprobe
-von 0.9 beheben (Label `nutzer-befund`, Sammel-Issue „0.9: Befunde aus der Nutzerprobe“), danach v1.0. Dazu #1176 (P3) und der
-Generatorlauf für `restliste-v1.md` (A1050 → X). **Modellwahl (Nutzer 17.11.2026):** je Lauf möglichst wenig Tokens für ein
-brauchbares Ergebnis. **Läufe melden ihr Ende** per Push-Benachrichtigung (`prozess/anhang.md` F).
+[analyse/abweichungen-v1-stand-r29.md](analyse/abweichungen-v1-stand-r29.md).
+
+**Auftrag (Nutzer 06.12.2026):** Übernahmen nach dem Vergleich mit OpenEM, Punkte P1–P9 in
+[analyse/openem-uebernahme.md](analyse/openem-uebernahme.md), alle vor v1.0. Dazu die Befunde aus der Nutzerprobe von 0.9
+(Label `nutzer-befund`; das Sammel-Issue „0.9: Befunde aus der Nutzerprobe“ legt der Befund-Chat an, Stand 07.12.2026 noch
+nicht vorhanden) und #1176 (P3). **Modellwahl (Nutzer 17.11.2026):** je Lauf möglichst wenig Tokens für ein brauchbares
+Ergebnis. **Läufe melden ihr Ende** per Push-Benachrichtigung (`prozess/anhang.md` F).
+
+**Entscheidungen Nutzer 06.12.2026** (aus dem Auftrag): **N1** – P1–P9 werden übernommen, Beginn vor v1.0. **N2** – einzige
+Zielplattform Windows; kein macOS, keine CI auf mehreren Systemen (ergänzt durch R30-D6). **N3** – Spielstände ab v1.0
+abwärtskompatibel (P7); löst R27-D2 = B („nur das aktuelle Schema“) ab v1.0 ab.
+
+**Entscheidungen Nutzer 07.12.2026** (Optionen im Plan-PR #1181): **R30-D1 = C** – alle Punkte P1–P9 vor v1.0; es gibt noch
+keine Nutzer, Spielstände dürfen bis v1.0 inkompatibel werden (R27-D2 = B gilt bis dahin weiter, P7 deshalb als letzter Umbau
+vor v1.0). **R30-D2 = A** – Original-Zufall ersetzt `GameRandom` vollständig; die Anzeigequellen aus N6 bleiben nur getrennt,
+wo das Original selbst getrennt zieht (Beleg). **R30-D3 = B** – P4 als eine Spur mit drei Teilen samt `tests/`. **R30-D4 =
+A** – Emulator-Harness im privaten Referenz-Repo bzw. als eigenes Werkzeug außerhalb der Pakete. **R30-D6** – Windows und
+Linux werden parallel entwickelt (Build, Tests, Start), veröffentlicht wird später nur Windows. **R30-D7 = D** –
+DOSBox-Probe auf dem Windows-Rechner des Nutzers (DOSBox und Tastenskript). **R30-D5 = A** – eine Welle je Runde (Ausblick
+unten); Runde 35 endet mit der Testversion **0.91** statt v1.0, der Nutzer testet sie und meldet Befunde, v1.0 danach.
+**Go Nutzer 07.12.2026** für alle Spuren von Runde 30 samt Folgeläufen, Modelle wie in der Tabelle; Start nach Merge des Plans.
+
+**Regeln der Runde:**
+
+- Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits, höchstens drei Fortsetzungen; keine
+  geplanten Aufgaben aus Läufen (R15-E4); fremde Tests nach R15-E2 = C; erwartete Werte fremder Tests je Testdatei begründen
+  (R21-D2 = A).
+- Abnahme je Spur zusätzlich nach `AGENTS.md` §5. Code-Spuren: Erstreview mit allen drei Läufen von `tools/pruefen.sh`,
+  Fixläufe `--schnell`. Belege nach `zusammenarbeit.md` §5 Punkt 7.
+- **Kein Code aus OpenEM** (GPL-3.0): übernommen werden Ideen und Vorgehen. Wer OpenEM liest, nennt im PR nur, welche Idee er
+  übernimmt; Bezeichner, Tabellen und Kommentare werden neu geschrieben.
+- Keine Originaldaten, Bilder oder Emulatorausgaben mit Originalinhalt im Code-Repo (Regel 2.1). DOSBox-Skripte dürfen ins
+  Code-Repo (ohne Originaldaten); Bildschirmfotos und Spielstände daraus nur ins Referenz-Repo (Leitstelle oder Nutzer).
+- Neue Befunde ohne P0/P1 als P3-Issue an den letzten Lauf der Runde; ein neuer P0/P1 oder eine Verhaltensänderung wird dem
+  Nutzer vorgelegt, bevor sie umgesetzt wird.
+- Kein `markerliste.py --write` in dieser Runde (Generatorlauf erst vor v1.0).
+
+**Folge (R30-D5 = A, eine Welle je Runde):** Welle 1 `spielordner` (P6) und `dosbox-probe` (P9, Prototyp) parallel
+(Dateien disjunkt); Welle 2 `kommentare` (P4) nach Merge von Welle 1. Steht vorher das Sammel-Issue der Nutzerbefunde, kommen
+deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge der Fertigstellung (`prozess/anhang.md` F).
+
+| Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
+|---|---|---|---|---|
+| `spielordner` | 1 | P6 | Sonnet 5.5, Erstreview Sonnet 5.5 | klein, keine Spielregel |
+| `dosbox-probe` | 1 | P9 Prototyp, lokale Session auf JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | unbekannte Umgebung, wenig Raten |
+| `kommentare` | 2 | P4 (R30-D3 = B) | Sonnet 5.5, Erstreview Sonnet 5.5 | nur Kommentare und eine Prüfregel |
+| Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
+
+Plan-Review Sonnet 5.5.
+
+**Ausblick (R30-D5 = A):**
+
+| Runde | Inhalt |
+|---|---|
+| 31 | P1 Original-Zufall (R30-D2 = A, inkl. N6-Quellen), P3 Bytevergleich HOK, P9-Ausbau (DOSBox übernimmt die Systemzeit des Hosts; muss die Zeit in DOSBox gesetzt werden, Wechsel auf DOSBox Staging, Hinweis Nutzer 07.12.2026) |
+| 32 | P2 Differentielle Tests gegen `EM.EXE` (Harness im Referenz-Repo, R30-D4 = A) |
+| 33 | P8 Session-Schicht, Renderer nur lesend (je Bildschirmgruppe) |
+| 34 | P5 Code nach Fachlichkeit schneiden |
+| 35 | P7 Spielstände abwärtskompatibel, #1176, Generatorlauf, Abschluss, Testversion 0.91 (Release nur Windows) |
+| 36 ff. | Befunde des Nutzers aus 0.91, dann v1.0 |
+
+### Spur `spielordner` – Spielordner finden und Erststart (Welle 1, P6)
+
+- **Befund:** Unter Windows ohne Konsole endet das Spiel stumm, wenn der Spielordner fehlt (`Desktop/Program.cs` schreibt nur auf
+  `Console.Error`, Rückgabe 1). `GameData.Locate` sucht schon Argument und `gamedata` im aktuellen bzw. Programmverzeichnis und
+  darüber, aber nur mit `kb` in Kleinschreibung; `GameData.cs`/`Assets.cs` erwarten `kb`, `tore`, `em.exe`, `{n}.vga` klein.
+- **Teile:** 1. Dateinamen unabhängig von Groß-/Kleinschreibung auflösen (DOS-Kopien: `EM.EXE`, `KB\`); Suche zusätzlich über
+  Umgebungsvariable `EM_GAMEDATA` und einen gemerkten Pfad im Benutzerordner (`%APPDATA%`, unter Linux `$XDG_CONFIG_HOME`;
+  Linux wird parallel entwickelt, R30-D6).
+  2. Ohne Daten im Fenster eine verständliche Meldung mit Ordnerwahl bzw. Hinweis auf README statt Ende; gewählter Pfad wird
+  gemerkt. Originaltreue: Remake-Erweiterung (kein Bildschirm des Originals), im Stil der Meldungsfenster.
+- **Dateien:** `src/EishockeyManager.Formats/GameData.cs`, neue Datei für die Pfadauflösung in `src/EishockeyManager.Formats/`,
+  `src/EishockeyManager.UI/Assets.cs` (nur Dateinamen), `src/EishockeyManager.Desktop/` (Start), neue Datei für die Meldung in
+  `src/EishockeyManager.UI/Screens/`; Tests dazu; README Abschnitt „Originaldateien bereitstellen“ (zwei Sätze).
+- **Abnahme:** synthetischer Test mit großgeschriebener Kopie (temporärer Ordner, Dateinamen gespiegelt, keine Originalinhalte);
+  Test „ohne Daten → Meldung, kein Ende“ auf Ebene der Startlogik; Bildschirmfoto der Meldung; `--schnell`.
+- **Status:** Go 07.12.2026, Start nach Merge des Plans.
+
+### Spur `dosbox-probe` – DOSBox-Pflichtprobe automatisieren, Prototyp (Welle 1, P9 Teil 1, R30-D7 = D)
+
+- **Frage:** Kann eine lokale Claude-Code-Session auf dem Windows-Rechner des Nutzers die Pflichtprobe (Laden einer `*.HOK`,
+  Datum, Konto) per Skript ohne Klicken durchführen? Ergebnis wird dem Nutzer vor dem Ausbau gemeldet (Auftrag P9).
+- **Ort (Nutzer 07.12.2026, Weg 1):** lokale Claude-Code-Session auf JK-NUC6CAY, die der Nutzer mit dem Kurzaufruf unten
+  startet (kein geplanter Lauf; geplante Läufe erreichen den Rechner nicht). Klone unter `C:\Github-Repos\`
+  (`eishockey-manager-redone`, `eishockey-manager-referenz`, Originaldaten dort unter `original/gamedata`). DOSBox in einer
+  aktuellen Variante (Installation nur nach Rückfrage beim Nutzer); Tasten per Skript (z. B. PowerShell oder AutoHotkey, Wahl mit
+  Begründung im Bericht), Bildschirmfotos aus DOSBox. Abweichung von N2 („Linux für Automatisierung“) auf Entscheidung des Nutzers.
+- **Teile:** 1. Skript unter `tools/dosbox/` im Code-Repo (ohne Originaldaten): DOSBox-Konfiguration mit Autoexec (bindet
+  `gamedata` und einen Spielstand-Ordner ein, startet `EM.EXE`), je Lauf neuer DOSBox-Start, Tastenfolge „Spielstand laden“,
+  Bildschirmfoto, Ende; Anleitung `tools/dosbox/README.md` (Voraussetzungen, Aufruf, wo die Bilder landen). 2. Probe in der
+  Session mit `EXPORT44.HOK` (Laden, Datum und Konto im Bildschirmfoto); Bilder bleiben lokal bzw. gehen per PR ins
+  Referenz-Repo (Branch `daten/…`, Merge Nutzer). 3. Bericht `docs/analyse/dosbox-probe.md` (ohne Bilder): was ging, was nicht,
+  Laufzeit, ob sich die DOS-Uhrzeit beim Start festlegen lässt (für P1, Runde 31; sonst DOSBox Staging), Vorschlag für den Ausbau
+  und ob `emtool hok dump` die geschriebenen Stände unter Windows prüfen kann.
+- **Dateien:** `tools/dosbox/` (neu), `docs/analyse/dosbox-probe.md`; im Referenz-Repo nur Bilder per Daten-PR.
+- **Abnahme:** Skript läuft lokal bis zum Bildschirmfoto nach dem Laden, oder belegtes Scheitern mit Fehlermeldung; keine
+  Originaldaten oder Bilder im Code-Repo; Review Sonnet 5.5 (geplanter Lauf, nur Skript und Bericht).
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur: `dosbox-probe`. Agent: Claude Code
+  > (lokal, JK-NUC6CAY). Besonderheiten: Klone unter `C:\Github-Repos\`, Originaldaten aus dem Referenz-Klon; Software nur nach
+  > Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
+
+- **Status:** Go 07.12.2026, Start nach Merge des Plans.
+
+### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
+
+- **Befund:** rund 1.300 Verweise auf Spur, Runde, PR- und Review-Nummern in `src/` (Core 952, UI 253, Tools 87; Muster
+  `Spur |Runde [0-9]|#[0-9]{3,4}|R[0-9]{1,2}-[DE][0-9]|PR #`, 06.12.2026), weitere rund 2.400 Treffer in `tests/` (z. B.
+  Doc-Kommentar von `tests/…/RngTwinProbeTests.cs`).
+- **Teile (Empfehlung R30-D3 = B, ein Teil je Projekt):** 1. Core, 2. UI, 3. Tools/Formats/Desktop/Tests – Kommentare beschreiben,
+  was das Original tut und warum der Code es so macht (Fundstelle em.exe); Geschichte steht in Git und PRs. `[APPROX]`/`[ORIGINAL]`
+  und die IDs der Markerliste (`restliste-v1.md`, z. B. A667) bleiben. 4. Regel in `AGENTS.md` (§2 oder §4) und Prüfung in
+  `tools/pruefen.sh` (z. B. `grep` mit Ausnahmeliste), dazu `tools/pruefen-selbsttest.sh`.
+- **Dateien:** Kommentare in `src/**` und `tests/**` (kein Code), `AGENTS.md` (eine Regel), `tools/pruefen.sh`,
+  `tools/pruefen-selbsttest.sh`.
+- **Abnahme:** `git diff --stat` und ein Skript zeigen: nur Kommentarzeilen geändert (Build-Ausgabe der Assemblies ohne
+  Doc-Datei gleich); Markerliste ohne `--write` unverändert (gleiche IDs, gleiche Klassen); Prüfregel schlägt bei einem
+  eingefügten Verweis an; alle drei Läufe (Änderung an `tools/pruefen.sh`).
+- **Status:** Go 07.12.2026; Start erst nach Merge von Welle 1 (und ggf. der Spuren der Nutzerbefunde).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
@@ -31,12 +147,12 @@ brauchbares Ergebnis. **Läufe melden ihr Ende** per Push-Benachrichtigung (`pro
   (Runde 29) erledigt; Testversion 0.9 veröffentlicht, v1.0 nach den Fixes aus der Nutzerprobe (Runde 30).
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
-- **Mit v1.0 und dem bitgenauen Zufallsmodus (N6 = A, Nutzer 16.11.2026):** eigene Zufallsquellen der Darstellung (A061, A271,
-  A274, A438, A452) erneut prüfen.
+- **Mit dem Original-Zufall (P1, N6 = A, Nutzer 16.11.2026):** eigene Zufallsquellen der Darstellung (A061, A271, A274, A438,
+  A452) erneut prüfen.
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
   Ersatzdaten), Bugfixes der Community-Version V1.50 übernehmen und Extras untersuchen (#1170), Android-Version (#1171, nach #1169),
   Tooltips für Einstellungen (#1148), Native AOT zuletzt erneut diskutieren (#1172).
-- **Nach v1.0:** Einstellungen aus R15-E3, bitgenauer Zufallsmodus (`anforderungen/zusatzfunktionen.md` C), Sprachen und
+- **Nach v1.0:** Einstellungen aus R15-E3, Sprachen und
   Währungen (N1 = B, `anforderungen/zusatzfunktionen.md` A 2).
 
 ## Paket `hok-format` – Original-Spielstände `*.HOK`
