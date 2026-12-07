@@ -22,7 +22,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     public SeasonEndSummaryScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
 
     /// <summary>
-    /// Öffnet das Fenster für den ersten Manager. Der Aufruf gehört in die Eingabe des Bildschirms davor (R12U-02):
+    /// Öffnet das Fenster für den ersten Manager. Der Aufruf gehört in die Eingabe des Bildschirms davor:
     /// Der Managerwechsel steht im Spielkern, <see cref="Enter"/> und <see cref="Draw"/> ändern nichts.
     /// </summary>
     public static SeasonEndSummaryScreen Open(ScreenHost host, MainMenuScreen menu)
@@ -42,7 +42,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// Bit 4 (DEB-Pokal) = 4 (Fahne), Bit 5 (Europapokal) = 6 (Landkarte mit Pokal), Bit 6 (unter den ersten fünf der 1. Liga) = 8 (Weltkugel).
     /// [ORIGINAL] Meister: Bit 3 → Symbol 5 (Krone mit Spieler; Tabelle DGROUP 0x4B2E, Datei 0x2714F; Abweichung B25, A342). Vorher zeigte das
     /// Remake den Puck (Symbol 3, das Symbol des Topscorers).
-    /// [ORIGINAL] Einzelprämien nach den Statusbits (Datei 0x2718A, 0x271D0, 0x2721D, Spur statistiken #135): bester Torhüter
+    /// [ORIGINAL] Einzelprämien nach den Statusbits (Datei 0x2718A, 0x271D0, 0x2721D): bester Torhüter
     /// Symbol 12, Topscorer Symbol 3, Fair-Play Symbol 13.
     /// </summary>
     public static Rect EventIcon(SeasonEvent e) => e switch
@@ -50,7 +50,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         SeasonEvent.Promotion => Symbol(2),
         SeasonEvent.Relegation => Symbol(1),
         // [ORIGINAL] Statusbit 0x04 (Zwangsabstieg) → Symbol 0, Tabelle DGROUP 0x4B2E (Datei 0x2714F); DOSBox-Beleg
-        // `file16_9_ereignisse_29april` (Spur saisonwechsel Teil 5, D3). Vorher fiel es auf Symbol 6.
+        // `file16_9_ereignisse_29april`. Vorher fiel es auf Symbol 6.
         SeasonEvent.ForcedRelegation => Symbol(0),
         SeasonEvent.GermanChampion => Symbol(5),
         SeasonEvent.CupWinner => Symbol(4),
@@ -64,7 +64,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     public static bool IsSinglePremium(SeasonEvent e) => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay;
 
     /// <summary>
-    /// Symbol 8 (Weltkugel) für Statusbit 0x40 „unter den ersten fünf der 1. Liga“ ([ORIGINAL] Datei 0x2714F, Tabelle DGROUP 0x4B2E; Befund #125).
+    /// Symbol 8 (Weltkugel) für Statusbit 0x40 „unter den ersten fünf der 1. Liga“ ([ORIGINAL] Datei 0x2714F, Tabelle DGROUP 0x4B2E).
     /// Das Bit ist abgeleitet, nicht gespeichert (<see cref="GameState.HasTopFiveStatus"/>) und kommt als letztes Symbol (Bit 6).
     /// </summary>
     public static Rect TopFiveIcon => Symbol(8);
@@ -93,7 +93,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// <summary>
     /// Zahl der Jugendspieler, die im Fenster dieses Managers in den Kader rücken (Symbol 9): je Neuzugang ein
     /// <see cref="SeasonEvent.YouthJoined"/>, das der Spielkern vor dem Fenster vermerkt ([ORIGINAL] Jugend in der Managerschleife
-    /// von 0x26F20, Datei 0x2728C–0x27320; <c>GameState.SeasonEndYouthEvents</c>, Spur <c>kader-rest</c> #791).
+    /// von 0x26F20, Datei 0x2728C–0x27320; <c>GameState.SeasonEndYouthEvents</c>).
     /// </summary>
     public static int YouthJoined(ManagerSeasonResult result) => result.Events.Count(e => e == SeasonEvent.YouthJoined);
 
@@ -118,7 +118,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         _index++;
         if (_index < Record.Managers.Count)
         {
-            Game.ShowSeasonEndManager(_index); // Eingabe löst den Managerwechsel aus (R12U-02), nicht Enter/Draw
+            Game.ShowSeasonEndManager(_index); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
             return;
         }
         if (Game.IsGameOver)
@@ -127,7 +127,7 @@ public sealed class SeasonEndSummaryScreen : Screen
             return;
         }
         Statistics.HighscoreStore.For(Host).Record(); // [ORIGINAL] Saisonwechsel: Manager in die Bestenliste eintragen (Datei 0x56647)
-        // Spur transfer-vertraege-komplett: ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
+        // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
         Game.StartNextSeasonWithRenewals();
         Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
@@ -136,11 +136,11 @@ public sealed class SeasonEndSummaryScreen : Screen
     private Screen AfterRenewals()
     {
         Game.ReturnToFirstActiveManager();
-        // [ORIGINAL] #195 (Integration Runde 8, Welle 3, Vorschlag aus PR #265): Im Modus „nur Weltkugel“ läuft auch nach dem
+        // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
         // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
         if (Game.WorldOnly)
             Game.Continue();
-        // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel (Spur debpokal-auslosung)
+        // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel
         return Competitions.DebCupDrawFlow.AtSeasonStart(Host, _menu);
     }
 
@@ -148,7 +148,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     {
         var result = Record.Managers.Count == 0 ? null : Record.Managers[Math.Min(_index, Record.Managers.Count - 1)];
         _menu.SelectedBigTile = -1;
-        // #768: [ORIGINAL] 0x26F20 zeigt je Manager zuerst das Fenster 0x26D9A (Aufruf Datei 0x2700A) und bucht danach die Prämien
+        // [ORIGINAL] 0x26F20 zeigt je Manager zuerst das Fenster 0x26D9A (Aufruf Datei 0x2700A) und bucht danach die Prämien
         // (Datei 0x270DB–0x27258); die Infoleiste zeigt also das Konto vor der Prämie (`file46_2`: FILE44 − April-Abschluss
         // 503.307 DM = 17.523.876 DM bei 100.000 DM Prämie). Das Remake bucht im Spielkern vorher und zieht sie hier für die
         // Anzeige ab.

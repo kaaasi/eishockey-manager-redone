@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Penalty-Bildschirm des Penaltyschießens (F076, Spur live-verschraenkt Teil 3b; <c>docs/analyse/live-spieltag.md</c> §10):
+/// Penalty-Bildschirm des Penaltyschießens (F076; <c>docs/analyse/live-spieltag.md</c> §10):
 /// Ankündigung vor den Schüssen und Endergebnis danach, je auf dem Hintergrund mit drei Farbstreifen. Nur im Anzeigeweg von
 /// 0x3901B, also wenn ein Verein der Paarung live zugesehen wird (Datei 0x390B8–0x390D6, <see cref="Club.WatchedLive"/>).
 /// <list type="bullet">
@@ -20,7 +20,7 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   Live-Bildschirm 0x5353C auf, dessen Grafiklader 0xC17D 0x374 = 1 setzt (Datei 0x0C1A1); [APPROX] mit Darstellung 1/2
 ///   (eigenes Eis, T7) nicht verfolgt.</item>
 /// <item>Die Schüsse dazwischen (Datei 0x3941A–0x39588) zeigt <see cref="LiveMatchScreen"/>: mit Darstellung 1/2 auf eigenem Eis
-///   (T7, Spur torszene-dauer Teil 2), [ORIGINAL] mit Darstellung 0 auf dem Live-Bildschirm mit den Treffern in der Tafel der
+///, [ORIGINAL] mit Darstellung 0 auf dem Live-Bildschirm mit den Treffern in der Tafel der
 ///   Paarung, Pause 80 je Schuss (A1027, Datei 0x3941A, 0x394D3, 0x394FB).</item>
 /// </list>
 /// </summary>
@@ -71,8 +71,8 @@ public sealed class LivePenaltyScreen : Screen
 
     public override void Update(InputState input)
     {
-        // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [APPROX] Escape als Komfort des Remakes (wie B11 = A,
-        // Nutzer 24.11.2026).
+        // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [APPROX] Escape als Komfort des Remakes (wie 
+        //).
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }

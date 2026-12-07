@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
-/// Vereinsfenster „Info über“ (Spur ui-meldungen, Teil 2, UM-2): Vereinszweig des Gegner-/Vereinsfensters für Vereine und
+/// Vereinsfenster „Info über“ (UM-2): Vereinszweig des Gegner-/Vereinsfensters für Vereine und
 /// Europapokal-Gegner. Das Länderfenster bleibt <see cref="TeamInfoWindow"/>; Rahmen, Kopf, Rekorde und Hilfen teilen sich
 /// beide. Zeigt nur vorhandenen Zustand; „Reicht mir“, Rechtsklick und Esc schließen.
 /// </summary>
@@ -40,10 +40,10 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   Datei 0x51AAF; A287).</item>
 /// <item>[ORIGINAL] Bilanz, Bilanzzeichen und „Tore / Spiel“ aus den Ligaergebnissen der Saison (<see cref="GameState.Results"/>):
 ///   den Teamsatz schreibt 0x50283 nur bei Wettbewerbscode 7 (Liga) und 8 (WM-Gruppe), Pokal, Play-off und Freundschaftsspiel
-///   lassen ihn unverändert – dieselbe Menge (B16, A753; Beleg <c>b15_gegnerfenster.py</c> Teil 3, re-abweichungen B15/B16).
+/// lassen ihn unverändert – dieselbe Menge (B16, A753; Beleg <c>b15_gegnerfenster.py</c> re-abweichungen B15/B16).
 ///   [APPROX] Wann das Original den Teamsatz leert, ist nicht nachgebildet; das Remake nimmt die Ergebnisse der laufenden Saison. Rekorde der Vereine tragen
-///   seit Runde 12 die Ligaspiele ein ([ORIGINAL] 0x50283 trägt nur bei Wettbewerbscode 7 (Liga) und 8 (WM-Gruppe, nur Länder) ein, Datei 0x5030D–0x5031B;
-///   Pokal und Play-offs nicht, <c>ClubRecordsSeasonTests</c>; #619).</item>
+///   die Ligaspiele ein ([ORIGINAL] 0x50283 trägt nur bei Wettbewerbscode 7 (Liga) und 8 (WM-Gruppe, nur Länder) ein, Datei 0x5030D–0x5031B;
+/// Pokal und Play-offs nicht, <c>ClubRecordsSeasonTests</c>).</item>
 /// </list>
 /// </remarks>
 public sealed class ClubInfoWindow

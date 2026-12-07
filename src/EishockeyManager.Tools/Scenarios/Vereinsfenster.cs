@@ -2,7 +2,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spur ui-meldungen, Teil 2 (UM-2): Vereinsfenster aus der Infoleiste (em.exe Datei 0x4D385).</summary>
+/// <summary> (UM-2): Vereinsfenster aus der Infoleiste (em.exe Datei 0x4D385).</summary>
 internal static class Vereinsfenster
 {
     [Scenario("vereinsfenster")]

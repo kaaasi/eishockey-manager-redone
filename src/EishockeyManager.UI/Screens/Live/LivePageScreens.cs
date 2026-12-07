@@ -16,7 +16,7 @@ namespace EishockeyManager.UI.Screens.Live;
 /// <item>[ORIGINAL] Marken (C07, <c>c07_marken.py</c>): die erste setzt 0x32AA3 erst nach den Seiten der Minute 60 (Datei 0x37211),
 ///   also ein Punkt ab Minute 65 bei Verlängerung; nach dem Penaltyschießen zwei Punkte und der Stand mit den Treffern
 ///   (wie <see cref="CupMatch"/>).</item>
-/// <item>[ORIGINAL] Ligapaarungen (Seite 7, 0x4E8A3 Modus 2, Teil 3b): <see cref="LeaguePairingsScreen"/> mit Minute, laufender
+/// <item>[ORIGINAL] Ligapaarungen (Seite 7, 0x4E8A3 Modus 2): <see cref="LeaguePairingsScreen"/> mit Minute, laufender
 ///   Stand je Paarung des Termins (0x369C7(2, 0), Datei 0x38598).</item>
 /// <item>[ORIGINAL] Aufstiegsrunde (Seite 2) und Europapokal (Seite 3 bzw. 5 in der Endrunde, Code DGROUP 0xD0C2 = 3 bzw. 5,
 ///   Datei 0x31490–0x314A1): 0x31CD5 mit Merker „im Spiel“ [bp+0xA] und Terminzahl (Datei 0x3AAA4–0x3ABCE, Nachbildung
@@ -30,7 +30,7 @@ public static class LivePageScreens
 {
     /// <summary>Seiten nach <paramref name="minute"/> des Termins <paramref name="day"/> (siehe <see cref="LivePages.After"/>).</summary>
     /// <param name="permanentRink">Läuft das Dauer-Eisfeld (DGROUP 0x5A55)? Ohne Angabe Darstellung 2; nach einem angezeigten
-    /// Penaltyschießen ist es abgebaut (Spur torszene-dauer, T5/T7).</param>
+    /// Penaltyschießen ist es abgebaut.</param>
     public static IReadOnlyList<LivePage> For(GameState game, LiveMatchDay day, int minute, bool afterShootout = false,
         bool? permanentRink = null)
     {

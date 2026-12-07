@@ -95,7 +95,7 @@ public sealed class ScreenDriver
                 Click(SetupScreen.ArrowDown(2).X + 5, SetupScreen.ArrowDown(2).Y + 3);
         }
         Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        // Spur debpokal-auslosung: nach „Los jetzt!“ fragt das Spiel, ob die DEB-Pokal-Auslosung live gezeigt werden soll
+        // nach „Los jetzt!“ fragt das Spiel, ob die DEB-Pokal-Auslosung live gezeigt werden soll
         if (Host.Current is Screens.Competitions.DebCupDrawLiveScreen)
         {
             if (StopAtDebCupDraw)
@@ -133,7 +133,7 @@ public sealed class ScreenDriver
 
     /// <summary>
     /// Ist auf dem aktuellen Bildschirm ein Meldungsfenster (<see cref="Screens.Team.MessageBox"/>) offen? Es schließt wie im
-    /// Original nur per Linksklick (Datei 0x4C246, E3 Runde 12), Enter wirkt dort nicht.
+    /// Original nur per Linksklick (Datei 0x4C246), Enter wirkt dort nicht.
     /// </summary>
     public bool MessageOpen => Host.Current switch
     {
@@ -157,7 +157,7 @@ public sealed class ScreenDriver
     }
 
     /// <summary>
-    /// „Tag weiter“: Klick aufs Vereinslogo der Infoleiste (<see cref="MainMenuScreen.ContinueLogo"/>, #205). Im Hot-Seat
+    /// „Tag weiter“: Klick aufs Vereinslogo der Infoleiste (<see cref="MainMenuScreen.ContinueLogo"/>). Im Hot-Seat
     /// gibt das nur an den nächsten Manager ab. Nur im Hauptmenü.
     /// </summary>
     public void NextDay()
@@ -166,7 +166,7 @@ public sealed class ScreenDriver
             throw new InvalidOperationException($"„Tag weiter“ nur im Hauptmenü, nicht in {Host.Current?.GetType().Name ?? "(keiner)"}.");
         var logo = MainMenuScreen.ContinueLogo;
         Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
-        // Bundestrainer mit weniger als 10 Kaderspielern (#217): die Kurzmeldung (ohne Knopf, M-K2) ablaufen lassen, „auto“ wählen
+        // Bundestrainer mit weniger als 10 Kaderspielern: die Kurzmeldung (ohne Knopf, M-K2) ablaufen lassen, „auto“ wählen
         // (GameState.AutoNominate) und das Logo noch einmal anklicken.
         if (Host.Current is MainMenuScreen { CoachMessage: { } coachMessage } && Host.Game is { NationalCoach: not null } game)
         {
@@ -179,7 +179,7 @@ public sealed class ScreenDriver
     /// <summary>
     /// Einen Schritt weiter, wo immer man steht: im Hauptmenü <see cref="NextDay"/>, sonst Enter (Spieltag,
     /// Meldungen, Auslosung …). Für Schleifen, die viele Tage durchlaufen. Die Leertaste hat im Remake keine
-    /// Weiter-Funktion mehr (Entscheidung Nutzer, 31.10.2026, #205).
+    /// Weiter-Funktion mehr (31.10.2026).
     /// </summary>
     public void Advance()
     {

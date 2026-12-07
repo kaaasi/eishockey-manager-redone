@@ -14,7 +14,7 @@ public sealed record WorldCupKnockoutSection(string Title, IReadOnlyList<WorldCu
 /// <remarks>
 /// [ORIGINAL] Dieselbe Bildschirmfunktion wie „DEB-Pokalspiele“ (Datei 0x32E23, Wettbewerb 3; Titel DGROUP 0xCD0 + 4 · 3,
 /// Knopftext DGROUP 0x650 + 4 · 3 = „Gruppe“), vermessen an <c>eisbaeren_f35_00646</c> (nur Viertelfinale) und
-/// <c>eisbaeren_f44_01330</c> (alle Abschnitte, Anzeige im Spielablauf mit „60.Minute“; Spur pixel-wettbewerbe):
+/// <c>eisbaeren_f44_01330</c> (alle Abschnitte, Anzeige im Spielablauf mit „60.Minute“):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Zeilenzahl n = Begegnungen + 1 − 6 + Abschnitte (Datei 0x32F92, 0x32FB0: Tabelle DGROUP 0x4DFD nach der
 ///   WM-Stufe [0x7AE] = 1 / 3 / 7 Überschriften), höchstens 0; Rahmen wie bei <see cref="DebCupGamesScreen.FrameFor"/>
@@ -28,7 +28,7 @@ public sealed record WorldCupKnockoutSection(string Title, IReadOnlyList<WorldCu
 /// <item>[ORIGINAL] Vor der Endrunde (WM-Stufe DGROUP 0x7AE &lt; 5, Datei 0x3337B) ein Rahmen ohne Zeilen (5 Teile ab y = 70) mit
 ///   „Die Paarungen stehen noch nicht fest...“ (Flow, Grundlinie y + 34, Farbe 30) und Knopf „Gruppe“; DOSBox
 ///   <c>dosbox/nur-weltkugel/24</c>. Erreichbar über „Endrunde“ der Paarungsansicht „Gruppe n   m.Spieltag“ (<see cref="CupPairingsScreen"/>,
-///   DOSBox 20, 21; #194). [ORIGINAL] Im Menü des Bundestrainers öffnet „Paarungen → WM“ ab WM-Stufe 5 direkt diese Seite (A293,
+/// DOSBox 20, 21). [ORIGINAL] Im Menü des Bundestrainers öffnet „Paarungen → WM“ ab WM-Stufe 5 direkt diese Seite (A293,
 ///   DOSBox `file49_7`; <c>WorldCupMenuEntries.Pairings</c>); die Gruppentabelle hat keinen Knopf „Endrunde“ (`file49_6`).</item>
 /// <item>[ORIGINAL] Punkte hinter dem Ergebnis = Marken + 30 (Anzeige 0x338AB–0x338E3): einer nach einem Tor in der Verlängerung
 ///   (0x38402 auf den Stand ohne Marken), zwei nach Penaltyschießen (0x32AA3 + 0x3901B) bzw. Gleichstand im schnellen Weg (0x32AA3 +
@@ -105,7 +105,7 @@ public sealed class WorldCupKnockoutScreen : Screen
                 var (home, away) = pairs[k];
                 var match = stage < wm.Knockout.Count ? wm.Knockout[stage].ElementAtOrDefault(k) : null;
                 // Nach dem Spiel sortiert der Kern Sieger links/Verlierer rechts (CupsWorld, Plätze 8·Termin+2k, +1); das Spiel
-                // behält seine Heim-Gast-Reihenfolge – die Tore gehören deshalb zum Land, nicht zur Seite (#1135).
+                // behält seine Heim-Gast-Reihenfolge – die Tore gehören deshalb zum Land, nicht zur Seite.
                 var leftIsHome = match is null || match.Home == home;
                 sections[^1].Rows.Add(match is null
                     ? new WorldCupKnockoutRow(home, away, 0, 0, 0)
@@ -144,7 +144,7 @@ public sealed class WorldCupKnockoutScreen : Screen
         var sections = Sections;
         var (_, top) = FrameFor(sections.Sum(s => s.Rows.Count), sections.Count, _liveMinute is not null);
         // [ORIGINAL] Datei 0x33AE4 prüft y gegen Oberkante + 26; im Remake wirkungslos, weil die erste Zeile frühestens bei
-        // top + 54 liegt (Band ab top + 49) – Nachbildung des Originals, bewusst beibehalten (Befund #1011, Review #1008: gleichwertig).
+        // top + 54 liegt (Band ab top + 49) – Nachbildung des Originals, bewusst beibehalten (Review gleichwertig).
         if (y <= top + 16 + 10)
             return null;
         var line = top + 46;

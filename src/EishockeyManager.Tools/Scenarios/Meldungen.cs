@@ -4,7 +4,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spur ui-meldungen: Bildschirmfotos der Meldungsbausteine (Fenster 0x4C246, Kurzmeldung 0x0C0B8).</summary>
+/// <summary>Bildschirmfotos der Meldungsbausteine (Fenster 0x4C246, Kurzmeldung 0x0C0B8).</summary>
 internal static class Meldungen
 {
     /// <summary>Hintergrund (Auslosungstafel) mit einem Baustein darüber; nur für Bildschirmfotos.</summary>

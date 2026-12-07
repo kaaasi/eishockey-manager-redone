@@ -9,7 +9,7 @@ namespace EishockeyManager.Formats;
 public sealed record OriginalSaveHeaderInfo(int Year, int MatchDay, IReadOnlyList<OriginalSaveManagerHeader> Managers);
 
 /// <summary>
-/// Kopf-Leser der Spielstand-Info (Spur hok-import, Teil 5; A339). Liest nur die ersten 0xB0 Byte und prüft weder
+/// Kopf-Leser der Spielstand-Info (A339). Liest nur die ersten 0xB0 Byte und prüft weder
 /// Länge noch Prüfsummen des Datenteils – wie das Original.
 /// </summary>
 /// <remarks>

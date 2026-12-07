@@ -38,7 +38,7 @@ internal static class SettingsSync
         mixer.EffectsVolume = settings.EffectsVolume;
 
         // Musikpegel bleibt beim Standard des Mixers (voll): Die Musik läuft nur im Titelbildschirm und hat keine
-        // eigene Einstellung mehr (#221); Ton aus bleibt über F8 (Muted) möglich. Ein fester Wert wäre willkürlich.
+        // eigene Einstellung mehr; Ton aus bleibt über F8 (Muted) möglich. Ein fester Wert wäre willkürlich.
         switch (MusicPolicy.Decide(current, mixer.IsMusicPlaying))
         {
             case MusicAction.Start:

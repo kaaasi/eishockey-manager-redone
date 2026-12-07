@@ -106,7 +106,7 @@ public sealed record DebCupOverview(int Round, int DatesPlayed, int? NextDay, IR
 /// <item>[ORIGINAL] Zeilen: n = 1 + Paarungen + leere Gruppen; Rahmenhöhe h' = min(11, (7 · (n + 4) + 60) / 19) Teile zu 19
 ///   Pixeln (mindestens 2, gezeichnet h' + 1), Rahmen ab x = 5 (13 Teile = 312 Pixel breit), Oberkante y = (217 − 19 · h') / 2.</item>
 /// <item>[ORIGINAL] Titel „DEB-Pokalspiele“ (Schrift Bold, weiß, Schatten Farbe 1) zentriert 0 … 319 auf Grundlinie y + 19, Pokalbild
-///   (kb\36, Quelle 0 | 22, 22 × 22) bei x = 13 und x = 286, y + 4. Datumszeile (Flow, Farbe 30, Schatten 0) „Erste Runde    22.9.“ auf
+/// (kb\36, Quelle 0 | 22, 22 × 22) bei x = 13 und x = 286, y + 4. Datumszeile (Flow, Farbe 30, Schatten 0) „Erste.9.“ auf
 ///   y + 34: Rundenname (im Original mit einem Leerzeichen am Ende), insgesamt vier Leerzeichen und der erste Pokaltag ab dem aktuellen Tag.</item>
 /// <item>[ORIGINAL] Gruppen ab y + 46 in der Reihenfolge Bundesliga/Bundesliga, B/Zweite, B/Ober, Z/Z, Z/Ober, Ober/Ober: Überschrift
 ///   (Mini, weiß, Schatten 0, x 15 … 183), darunter je Paarung eine Zeile im Abstand 7 (erste Zeile Überschrift + 8, die nächste
@@ -214,7 +214,7 @@ public sealed class DebCupGamesScreen : Screen
             return null;
         var (_, top) = FrameFor(overview.Groups.Sum(g => g.Rows.Count), overview.Groups.Count(g => g.Rows.Count == 0));
         // [ORIGINAL] Datei 0x33AE4 prüft y gegen Oberkante + 26; im Remake wirkungslos, weil die erste Zeile frühestens bei
-        // top + 54 liegt (Band ab top + 49) – Nachbildung des Originals, bewusst beibehalten (Befund #1011, Review #1008: gleichwertig).
+        // top + 54 liegt (Band ab top + 49) – Nachbildung des Originals, bewusst beibehalten (Review gleichwertig).
         if (y <= top + 16 + 10)
             return null;
         foreach (var (line, left, right) in RowLines(overview))

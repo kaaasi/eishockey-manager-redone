@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur statistiken-verein (Runde 8, Welle 3): Statistiken → Verein (em.exe 0x2D5AE) zu Spielbeginn und nach drei
+/// Statistiken → Verein (em.exe 0x2D5AE) zu Spielbeginn und nach drei
 /// Spieltagen, dazu Spieler und Fairplay nach zehn Spieltagen. Vergleich mit <c>folge01_00522</c>, <c>folge01_01022</c>,
 /// <c>folge15_01001</c> (Fairplay) und <c>folge15_01007</c> (Spieler).
 /// </summary>

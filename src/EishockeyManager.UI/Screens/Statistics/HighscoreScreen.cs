@@ -116,7 +116,7 @@ public sealed class HighscoreStore
 /// </list>
 /// Eintrag und Aufruf zu den Zeitpunkten des Originals: Kachel Highscore (Datei 0x45773), Spielende (0x5642E), Saisonwechsel (0x56647).
 /// [ORIGINAL] Danach Warten auf eine Maustaste (0x38:0x118, Datei 0x5DBD8; Mausereignis DGROUP 0x5A16 = 1 oder 3, Datei
-/// 0xB908): Tasten schließen nicht (B11 = A). [APPROX] Escape führt als Komfort des Remakes zurück (B11 = A, Nutzer 24.11.2026).
+/// 0xB908): Tasten schließen nicht. [APPROX] Escape führt als Komfort des Remakes zurück.
 /// Die Punkte siehe <see cref="HighscoreRules"/>.
 /// </remarks>
 public sealed class HighscoreScreen : Screen
@@ -150,7 +150,7 @@ public sealed class HighscoreScreen : Screen
 
     /// <param name="table">Nur für Bildschirmfotos: feste Liste statt der des laufenden Spiels (dann ohne Eintragen).</param>
     /// <param name="atGameEnd">
-    /// Anzeige am Spielende (<see cref="SeasonEndGameOverScreen"/>). [ORIGINAL] <c>file54_4</c> (Review #881 P3-4, #882): Der Eintrag der
+    /// Anzeige am Spielende (<see cref="SeasonEndGameOverScreen"/>). [ORIGINAL] <c>file54_4</c>: Der Eintrag der
     /// Sitzung steht dort in Farbe 10 (130, 211, 227), nicht in Farbe 7. [APPROX] Ursache: Im Original steht an der Stelle der Sitzungs-
     /// kennung DGROUP 0x2C4, deren Herkunft nicht geprüft ist; das Remake behält Farbe 7 für Einträge der Sitzung im Menü.
     /// </param>

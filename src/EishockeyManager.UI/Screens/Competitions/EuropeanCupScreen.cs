@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <remarks>
 /// Aufbau aus em.exe (Gruppen-Bildschirm Datei 0x31CD5, Wettbewerb 2 = Gruppen, 3 = Endrunde), vermessen am Video
 /// „Die Oberfläche von EM“ (13:11) und mit Ergebnissen an folge04_01241–01247, eisbaeren_f51_03346, eisbaeren_f58_01323
-/// (Spur pixel-wettbewerbe, Ablauf <c>pixel-europapokal</c>):
+/// (Ablauf <c>pixel-europapokal</c>):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Fenster 13 × 10 Rahmenteile ab (4 | 3); Pokalsymbole kb\36 (22 × 22, y = 44) bei (13 | 7) und (286 | 7).</item>
 /// <item>[ORIGINAL] Titel Bold zentriert 0 … 319, Grundlinie 23: „Europacup“ + zwei Leerzeichen + „Gruppe“ + Nummer (Mindestbreite 2)

@@ -118,7 +118,7 @@ public static class SaveFiles
         && NormalizeName(fileName) is not null;
 
     /// <summary>
-    /// Ist die Datei ein Original-Spielstand (<c>*.HOK</c>) mit gültigem Namen? Spur hok-import, Teil 3: der Laden-Dialog
+    /// Ist die Datei ein Original-Spielstand (<c>*.HOK</c>) mit gültigem Namen? der Laden-Dialog
     /// importiert ihn (<see cref="OriginalImport.TryImport"/>).
     /// </summary>
     public static bool IsOriginalFileName(string fileName) =>
@@ -169,7 +169,7 @@ public static class SaveFiles
         var temp = path + TempSuffix;
         try
         {
-            // Anlegen des Ordners gehört in die Übersetzung: fehlendes Schreibrecht ist ein Dateizugriffsfehler (#1129).
+            // Anlegen des Ordners gehört in die Übersetzung: fehlendes Schreibrecht ist ein Dateizugriffsfehler.
             var directory = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);

@@ -3,7 +3,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spur hauptmenue-bank (#205): Sicherheitsfrage von „und tschüß…“ und „Tag weiter“ über das Vereinslogo.</summary>
+/// <summary>Sicherheitsfrage von „und tschüß…“ und „Tag weiter“ über das Vereinslogo.</summary>
 internal static class Hauptmenue
 {
     [Scenario("und-tschuess")]

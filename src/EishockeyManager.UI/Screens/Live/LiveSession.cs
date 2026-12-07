@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// „Tag weiter“ mit Live-Spiel (Spur livespiel-ui-2, B2): <see cref="GameState.Continue"/> läuft auf einem eigenen Thread mit
+/// „Tag weiter“ mit Live-Spiel: <see cref="GameState.Continue"/> läuft auf einem eigenen Thread mit
 /// dem Treiber <see cref="ILiveMatchDriver"/> (<c>MatchEngine.LiveDriver.cs</c>). Kommt eine Managerpaarung mit Anzeigereihe,
 /// hält der Spielkern an und übergibt den Minutenschritt (<see cref="Day"/>); der Live-Bildschirm rechnet jede Minute mit
 /// <see cref="Step"/> und gibt mit <see cref="Release"/> zurück, dann läuft der Tag weiter bis zur nächsten Managerpaarung
@@ -59,7 +59,7 @@ public sealed class LiveSession : ILiveMatchDriver
 
     /// <summary>
     /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="GameState.StepsSoFar"/>, Kopie beim Halt;
-    /// R830-01); ohne Halt leer.
+    ///); ohne Halt leer.
     /// </summary>
     public IReadOnlyList<SeasonStep> StepsBeforeDay { get; private set; } = [];
 

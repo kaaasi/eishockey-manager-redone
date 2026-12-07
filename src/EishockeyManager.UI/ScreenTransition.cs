@@ -51,9 +51,9 @@ public sealed class ScreenTransition
     public bool IsActive(TimeSpan now) => now < _until;
 
     /// <summary>
-    /// Zwischenbild des Desktop-Spiels (Anschluss Integration Runde 12, ui-meldungen Teil 5): ohne Zwischenbild zu den Bildschirmen,
+    /// Zwischenbild des Desktop-Spiels: ohne Zwischenbild zu den Bildschirmen,
     /// die über ihrem Vorgänger zeichnen (<see cref="Screens.CreditsScreen"/>, <see cref="Screens.InfoFileScreen"/>,
-    /// <see cref="Screens.ManagerArea.FinanceBookScreen"/>; Liste aus #492).
+    /// <see cref="Screens.ManagerArea.FinanceBookScreen"/>; Liste).
     /// </summary>
     public static ScreenTransition ForDesktop() =>
         new(s => s is Screens.CreditsScreen or Screens.InfoFileScreen or Screens.ManagerArea.FinanceBookScreen);

@@ -4,7 +4,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur credits (#207): Klick auf die Titelleiste „EISHOCKEY MANAGER“ im Hauptmenü zeigt das Credits-Fenster kb\15 bei
+/// Klick auf die Titelleiste „EISHOCKEY MANAGER“ im Hauptmenü zeigt das Credits-Fenster kb\15 bei
 /// (51 | 61), verlängert um die Zeile „Remake“ / „Jörg Klinge“. Vergleich mit dem DOSBox-Bild des Nutzers.
 /// </summary>
 internal static class Credits

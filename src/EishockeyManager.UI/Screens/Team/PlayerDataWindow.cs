@@ -6,7 +6,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// Bei welchem Spieler und für wen das Spielerdaten-Fenster Marktwert und Gehalt zeigt. [ORIGINAL] em.exe Datei
 /// 0x041AC, Adressen 0x7D6–0x82B: Gehört der Spieler zu einem anderen Verein als dem des Managers (Vergleich Manager +0x14
 /// mit Spielerpool +0x1D, Adressen 0x7D6–0x801), ist das Gehalt immer ausgeblendet (Wert 0 → „-“) und der Marktwert ab
-/// „5 − Level“ &lt; 3 (Level 3–5). Transfermarkt-Spieler gehören nie zum Verein des Managers (Befund R8-D01, #253).
+/// „5 − Level“ &lt; 3 (Level 3–5). Transfermarkt-Spieler gehören nie zum Verein des Managers.
 /// </summary>
 /// <param name="MarketValue">Spielerwert in DM (Drittel-DM / 3) oder 0 für „unbekannt“.</param>
 /// <param name="SameClub">Der Spieler gehört zum Verein des Managers.</param>

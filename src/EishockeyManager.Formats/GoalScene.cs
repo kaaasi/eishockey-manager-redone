@@ -15,7 +15,7 @@ public readonly record struct GoalSceneObject(byte Unused, byte Figure, int X, i
 public sealed record GoalSceneFrame(byte Camera, byte Puck, byte Unused, byte Sound, IReadOnlyList<(byte Figure, byte Move)> Objects);
 
 /// <summary>
-/// Torszene <c>tore\*</c> (Spur livespiel-kern, Teil A4; <c>docs/archiv/analyse/re-livespiel.md</c> §11, <c>dateiformate.md</c>).
+/// Torszene <c>tore\*</c> (Teil A4; <c>docs/archiv/analyse/re-livespiel.md</c> §11, <c>dateiformate.md</c>).
 /// [ORIGINAL] Gelesen aus dem Szenenstart <c>48h:5250h</c> und dem Bildschritt <c>48h:5316h</c>, Abspieler Datei 0x56CDA–0x56DC3:
 /// alle Wörter Big-Endian; +0x00 „TOR!“ (nicht geprüft), +0x04/+0x06 Kamera, +0x08/+0x0A Puck, ab +0x0C zwölf Objekte zu 6 Byte
 /// (Byte 0, Figur, x, y), ab +0x54 Bilder zu 28 Byte bis zum Wort 0xAAAA.
@@ -102,7 +102,7 @@ public sealed class GoalScene
 }
 
 /// <summary>
-/// Szenenzahlen aus <c>tore\anzahl</c> (Spur livespiel-kern, Teil A4). [ORIGINAL] Datei 0x57480: bis 200 Byte lesen, von
+/// Szenenzahlen aus <c>tore\anzahl</c> (Teil A4). [ORIGINAL] Datei 0x57480: bis 200 Byte lesen, von
 /// hinten Nichtziffern überspringen und drei Dezimalzahlen rückwärts lesen (zwischen zwei Zahlen genau ein Trennzeichen):
 /// letzte → DGROUP 0xE2F4 (sechs Feldspieler), vorletzte → 0xE2F2 (Penalty), drittletzte → 0xE2F6 (normale Szenen);
 /// normale oder Penalty-Szenen unter 1 → Fehler 2 („DISK-Error“). Der Text davor wird nicht geprüft.
@@ -144,14 +144,14 @@ public readonly record struct GoalSceneCounts(int Normal, int Penalty, int SixSk
     private static bool IsDigit(byte b) => b is >= (byte)'0' and <= (byte)'9';
 }
 
-/// <summary>Bildquelle einer Figur der Torszene (Spur torszenen, Teil C1).</summary>
+/// <summary>Bildquelle einer Figur der Torszene (Teil C1).</summary>
 /// <param name="Graphic">Grafiknummer <c>kb\233 … 235</c>, 0 für die beiden eingebauten Figuren aus em.exe.</param>
 /// <param name="Index">Bild in der Quelle (Figurtafel: 32 × 32 Byte je Bild; eingebaut: Figur 0 oder 1).</param>
 /// <param name="Size">Kantenlänge in Pixeln (32 bzw. 5).</param>
 public readonly record struct GoalSceneFigureSource(int Graphic, int Index, int Size);
 
 /// <summary>
-/// Figuren der Torszene (Spur torszenen, Teil C1; <c>docs/archiv/analyse/re-livespiel.md</c> §16).
+/// Figuren der Torszene (Teil C1; <c>docs/archiv/analyse/re-livespiel.md</c> §16).
 /// [ORIGINAL] Zeichnen eines Objekts <c>48h:4FE7h</c> = Datei 0x129D7–0x12AA8 (Grafiksegment 0BBF): Figur 0/1 → 5 × 5 Pixel aus
 /// dem Code-Segment (<c>cs:0x54</c> bzw. <c>cs:0x6D</c>, Zeilenlänge 5); Figur 2 … 41 → Zeiger <c>cs:0x44</c>, 42 … 81 →
 /// <c>cs:0x48</c>, 82 … 93 → <c>cs:0x4C</c>, je Bild 1 024 Byte (Index · 0x400, Zeilenlänge 0x20); Figur ≥ 94 zeichnet nichts.

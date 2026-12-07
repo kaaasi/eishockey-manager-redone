@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spur nationalteam (Runde 8): Taktik des Nationalteams ohne Startwert (#192); Welle 3 (nationalteam-2): Paarungsansicht WM (#194).</summary>
+/// <summary>Taktik des Nationalteams ohne Startwert (nationalteam-2): Paarungsansicht WM.</summary>
 internal static class Nationalteam
 {
     /// <summary>
@@ -26,7 +26,7 @@ internal static class Nationalteam
         d.Type("Joerg");
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
-        d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // #195: Halt am ersten WM-Termin
+        d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
         var game = d.Host.Game!;
         game.AutoNominate();
         game.NationalCoach!.AutoFormation();
@@ -42,7 +42,7 @@ internal static class Nationalteam
     }
 
     /// <summary>
-    /// #194, Modus 1 nach „Los jetzt!“: Paarungen → WM wie DOSBox `nur-weltkugel/20` (Gruppe 1, 1. Spieltag), `21` (Pfeil
+    /// Modus 1 nach „Los jetzt!“: Paarungen → WM wie DOSBox `nur-weltkugel/20` (Gruppe 1, 1. Spieltag), `21` (Pfeil
     /// rechts: 2. Spieltag) und `24` („Endrunde“ vor den Spielen); dazu die Anzeige im Spielablauf mit den Begegnungen aus
     /// Video `bundestrainer_00437` (Gruppe 1, 60. Min.: Schweden–USA 3:3, Frankreich–Russland 1:5, Norwegen–Kanada 4:5).
     /// </summary>

@@ -4,7 +4,7 @@ namespace EishockeyManager.UI.Screens;
 public sealed record InfoFilePage(IReadOnlyList<(int X, int Baseline, byte Code)> Glyphs);
 
 /// <summary>
-/// Infofile „Neueste Informationen zum Eishockey-Manager“ (Spur ui-meldungen, Teil 2, M-K5): verstecktes Feld im
+/// Infofile „Neueste Informationen zum Eishockey-Manager“: verstecktes Feld im
 /// Hauptmenü, Linksklick auf Pixel (319 | 0). Zeigt die Datei <c>infofile</c> seitenweise; ein Klick blättert, nach der
 /// letzten Seite geht es zurück. Das Öffnen ändert keinen Spielzustand.
 /// </summary>
@@ -156,7 +156,7 @@ public sealed class InfoFileScreen : Screen
             }
         }
         // [ORIGINAL] Datei 0x432EC (re-meldungen.md §D Schritt 4): Nach jedem Seitenende folgt ein neuer Seitenkopf; am Dateiende steht
-        // „TASTE!“ auf der aktuellen Seite – auch wenn sie leer ist (Datei endet nach „#“ oder genau nach der 27. Zeile; R11U-04).
+        // „TASTE!“ auf der aktuellen Seite – auch wenn sie leer ist (Datei endet nach „#“ oder genau nach der 27. Zeile).
         EndPage();
         return pages;
     }

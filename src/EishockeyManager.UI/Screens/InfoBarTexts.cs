@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Texte der rechten Infoleistenhälfte (Gegner, bisherige Begegnungen). [ORIGINAL] em.exe 0x43E21 (Overlay 0x110), Belege
-/// in <c>docs/reverse-engineering.md</c>, „Infoleiste 0x43E21“ (Spur optionen-wirkung, Teil 3).
+/// in <c>docs/reverse-engineering.md</c>, „Infoleiste 0x43E21“.
 /// </summary>
 public static class InfoBarTexts
 {

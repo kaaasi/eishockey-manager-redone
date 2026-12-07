@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur spielerinfo (Runde 8): Spielerdaten-Fenster (em.exe 0x041AC) und Hinweiszeile der Aufstellung (0x41683).
+/// Spielerdaten-Fenster (em.exe 0x041AC) und Hinweiszeile der Aufstellung (0x41683).
 /// Vorlage für das Fenster: Referenzbild <c>oberflaeche_1115</c> („HANFT“, Transferliste); der Spieler wird mit den dort
 /// lesbaren Werten nachgebaut (Alter 18, Stärken 16/20/53, Talent 8 – aus dem Gesicht ermittelt, Kaufpreis 150.000 DM).
 /// </summary>

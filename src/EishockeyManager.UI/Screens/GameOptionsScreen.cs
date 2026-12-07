@@ -7,7 +7,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Optionsbildschirm des Originals (em.exe Datei 0x2CD1C; DOSBox-Bilder 48–51, <c>docs/dosbox-befunde.md</c>): schaltet die
-/// Spielstand-Optionen <see cref="GameOptions"/>. Geöffnet über die Kachel „Einstellungen“ wie im Original (#836, R18-E4); die
+/// Spielstand-Optionen <see cref="GameOptions"/>. Geöffnet über die Kachel „Einstellungen“ wie im Original; die
 /// Geräteeinstellungen des Remakes (<see cref="SettingsScreen"/>) öffnet der Zusatzknopf <see cref="DeviceButton"/>.
 /// </summary>
 /// <remarks>
@@ -20,7 +20,7 @@ namespace EishockeyManager.UI.Screens;
 /// (0x2D048) und zeigt beim ersten Mal die Meldung „Neuer Spielmodus:“ (0x2D4EE, Merker DGROUP 0xE044).
 /// Kopfzeile Schrift Mini Farbe 1: „V1.00 - Ende: “ + Endjahr bzw. „ Nie.“ (DGROUP 0x5A14 ≥ 2000) + „ (Level n)“ mit
 /// n = 6 − DGROUP 0xED8 = Level + 1. Rechtsklick (Mausereignis 3) verlässt den Bildschirm. Schalter 12 „WM-Spiele“ markiert
-/// Deutschland zum Zusehen (0x2D3D5, 0x30:0xB; <see cref="GameState.ToggleWorldCupOption"/>, Spur zusehen Teil 2).
+/// Deutschland zum Zusehen (0x2D3D5, 0x30:0xB; <see cref="GameState.ToggleWorldCupOption"/>).
 /// <para>
 /// [APPROX] Nicht nachgebaut: die zweite Kopfzeile „RAM: … Bytes frei.“ (DOS-Speicher, im Remake ohne Bedeutung); die
 /// Speicherprüfung vor Torszenen-Stufe 2 (0x2D362: unter 200.000 Bytes frei → Stufe 0). Hintergrundgrafik (Index 13, DGROUP 0x22A) und Scrolling
@@ -44,7 +44,7 @@ public sealed class GameOptionsScreen : Screen
     public const int SwitchCount = 16;
 
     /// <summary>
-    /// Index 15: Zusatzschalter „Ganzer Tag“ (<see cref="GameOptions.ManagerDayMinuteLoop"/>, #349, R14-D4 = A). Kein Schalter des
+    /// Index 15: Zusatzschalter „Ganzer Tag“ (<see cref="GameOptions.ManagerDayMinuteLoop"/>). Kein Schalter des
     /// Originals; [APPROX] Platz rechts neben „WM-Spiele“ im Pokalfenster, Schalter klein wie Index 10–12.
     /// </summary>
     public const int ManagerDaySwitch = 15;
@@ -73,7 +73,7 @@ public sealed class GameOptionsScreen : Screen
     private const int SpeedSlots = 8;
 
     /// <summary>
-    /// Zusatzknopf „Gerät“ zu den Geräteeinstellungen des Remakes (Lautstärke, Vollbild, automatisch speichern; #836). [APPROX]
+    /// Zusatzknopf „Gerät“ zu den Geräteeinstellungen des Remakes (Lautstärke, Vollbild, automatisch speichern). [APPROX]
     /// Kein Knopf des Originals: freie Fläche links unten neben dem Pokalfenster, Baustein <see cref="SmallButton"/>; ohne
     /// Knopf gelten F8 (Ton) und F11 (Vollbild).
     /// </summary>
@@ -160,7 +160,7 @@ public sealed class GameOptionsScreen : Screen
                 break;
             case GoalScenesSwitch:
                 // [ORIGINAL] Datei 0x2D349–0x2D35D: Wert 2 wird bei DGROUP 0x5A56 ≠ 0 sofort 0; 0x5A56 = 1 während eines
-                // Live-Spieltags, also aus dem Live-Bildschirm keine Darstellung 2 (Review torszene-dauer R1).
+                // Live-Spieltags, also aus dem Live-Bildschirm keine Darstellung 2.
                 options.NextLiveMode(permanentRinkBlocked: _back is Live.LiveMatchScreen);
                 if (options.LiveMode == GameOptions.PermanentRinkLiveMode && !_newModeShown)
                 {
@@ -283,8 +283,7 @@ public sealed class GameOptionsScreen : Screen
 }
 
 /// <summary>
-/// Anmeldung der Kachel „Einstellungen“ (Gemischtes). [ORIGINAL] Die Kachel öffnet das Optionsfenster Datei 0x2CD1C (#836,
-/// Entscheidung Nutzer R18-E4 = wie im Original).
+/// Anmeldung der Kachel „Einstellungen“ (Gemischtes). [ORIGINAL] Die Kachel öffnet das Optionsfenster Datei 0x2CD1C, wie im Original.
 /// </summary>
 internal static class GameOptionsMenuEntries
 {

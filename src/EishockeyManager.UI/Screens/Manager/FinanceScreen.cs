@@ -11,13 +11,13 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 ///   abheben/leihen (4%).“, „Aktien von … kaufen.“). Linke Hälfte = holen/leihen/kaufen, rechte = einzahlen/verleihen/verkaufen.</item>
 /// <item>Unten die vier Aktien (Kurs, Zahl, Kauf, Wert), der Kursverlauf und rechts die Übersicht.</item>
 /// </list>
-/// Das Finanzbuch (Remake-Erweiterung A311) öffnet der Knopf <see cref="BookButton"/> (#840); Bankbild und Kontostand wählen
+/// Das Finanzbuch (Remake-Erweiterung A311) öffnet der Knopf <see cref="BookButton"/>; Bankbild und Kontostand wählen
 /// wie im Original nur die Bank bzw. tun nichts.
 /// </summary>
 /// <remarks>
-/// [ORIGINAL] Bank, Mitmanager und Aktie werden erst per Klick gewählt (em.exe 0x59B2D, Befund NB-02 #206; Klickfelder
+/// [ORIGINAL] Bank, Mitmanager und Aktie werden erst per Klick gewählt (em.exe 0x59B2D, Befund NB-02 Klickfelder
 /// <see cref="BankSelectArea"/>, <see cref="PartnerSelectArea"/>, <see cref="StockSelectArea"/>), Überfahren ändert nichts.
-/// [ORIGINAL] Bedienung nach em.exe Datei 0x58A57 (Spur geld Teil 5, G4; docs/finanzen-rekonstruktion.md, „Bedienung“):
+/// [ORIGINAL] Bedienung nach em.exe Datei 0x58A57 (docs/finanzen-rekonstruktion.md, „Bedienung“):
 /// Klick in den Streifen y 73–100 wählt die Seite (Vorgabe je Auswahl im Balken), [+]/[−] ändern den Betrag um 1.000 DM
 /// bzw. 1 Stück (gehalten wiederholt), ein Klick auf den Balken setzt Pixel · q, ein Klick in die Zeile y 73–88 bucht.
 /// Leihen beim Mitmanager geht sofort (Entscheidung E2).
@@ -31,11 +31,11 @@ public sealed class FinanceScreen : Screen
     /// <summary>Kasten 0 = Bank, 1–3 = Mitmanager.</summary>
     public static Rect PartnerBox(int i) => i == 0 ? new Rect(3, 2, 101, 53) : new Rect(118 + (i - 1) * 71, 2, 57, 53);
 
-    /// <summary>Bankbild; ein Klick wählt nur die Bank (<see cref="BankSelectArea"/>, #840).</summary>
+    /// <summary>Bankbild; ein Klick wählt nur die Bank (<see cref="BankSelectArea"/>).</summary>
     public static readonly Rect BankPicture = new(21, 4, 66, 49);
 
     /// <summary>
-    /// Knopf „Buch“ zum Finanzbuch (#840, Nutzerwunsch 13.11.2026). [APPROX] Remake-Erweiterung ohne Vorbild: freie Fläche links
+    /// Knopf „Buch“ zum Finanzbuch (Nutzerwunsch 13.11.2026). [APPROX] Remake-Erweiterung ohne Vorbild: freie Fläche links
     /// unter dem Bankkasten, außerhalb von Bank-Klickfeld (y &lt; 54) und Streifen (y 73–100), Baustein <see cref="SmallButton"/>.
     /// </summary>
     public static readonly Rect BookButton = new(4, 58, 30, Widgets.ButtonHeight);
@@ -88,7 +88,7 @@ public sealed class FinanceScreen : Screen
     private const int AmountY = 90; // [ORIGINAL] Grundlinie 95 (Datei 0x58589)
 
     /// <summary>
-    /// [ORIGINAL] Klickfeld der Bank (em.exe 0x59BB8–0x59BCB: x &lt; 106, y &lt; 54); sonst ohne Wirkung (#840).
+    /// [ORIGINAL] Klickfeld der Bank (em.exe 0x59BB8–0x59BCB: x &lt; 106, y &lt; 54); sonst ohne Wirkung.
     /// </summary>
     public static readonly Rect BankSelectArea = new(0, 0, 106, 54);
 
@@ -208,7 +208,7 @@ public sealed class FinanceScreen : Screen
 
     public override void Enter()
     {
-        // Rückkehr aus dem Finanzbuch mit gewählter Aktie: Ausschnitt der Aktie wie vorher (bis #206 setzte ihn das
+        // Rückkehr aus dem Finanzbuch mit gewählter Aktie: Ausschnitt der Aktie wie vorher (setzte ihn das
         // Überfahren in jedem Bild neu).
         _offset = _selection.Kind == SelectionKind.Stock ? StockOffset(_selection.Index) : InitialChartOffset(Game.Stocks);
         _scale = ChartScale;
@@ -218,7 +218,7 @@ public sealed class FinanceScreen : Screen
         _holdDirection = 0;
     }
 
-    // ---- Regler für Ausschnitt und Maßstab (#196) -------------------------------------------
+    // ---- Regler für Ausschnitt und Maßstab -------------------------------------------
 
     /// <summary>
     /// [ORIGINAL] Klickfeld des Reglers (em.exe 0x58D3A–0x58D72): x 131–242, Mauszeile 107–235, nur linke Taste.
@@ -514,9 +514,9 @@ public sealed class FinanceScreen : Screen
 
     /// <summary>
     /// [ORIGINAL] Klick auf eine Aktie setzt den Ausschnitt sofort (em.exe 0x59C6B–0x59C8F, innerhalb der Klickauswahl ab
-    /// 0x59B2D): Versatz = Kurs in Drittel-DM − 130, die Aktie liegt dann auf der mittleren Zeile. Entscheidung Nutzer
-    /// (30.10.2026, #188): sofort wie im Original, nicht langsam nach dem Video; Befund NB-02 (#206): erst beim Klick,
-    /// nicht schon beim Überfahren (Deutung aus #188 berichtigt).
+    /// 0x59B2D): Versatz = Kurs in Drittel-DM − 130, die Aktie liegt dann auf der mittleren Zeile. 
+    /// (30.10.2026): sofort wie im Original, nicht langsam nach dem Video; Befund NB-02: erst beim Klick,
+    /// nicht schon beim Überfahren (Deutung berichtigt).
     /// </summary>
     private int StockOffset(int stock) => Game.Stocks.Stocks[stock].Price * 3 - ChartCanvas.H;
 
@@ -525,7 +525,7 @@ public sealed class FinanceScreen : Screen
     {
         SelectionKind.Bank => Game.MaxWithdrawal(Me),
         SelectionKind.Manager => Game.MaxBorrowFromManager(Game.CurrentManager, _selection.Index),
-        // [ORIGINAL] Datei 0x596E7–0x59731: Konto / Kurs, 0 bei Konto ≤ 0; Kurs 0 [APPROX] 0 statt Absturz (#757).
+        // [ORIGINAL] Datei 0x596E7–0x59731: Konto / Kurs, 0 bei Konto ≤ 0; Kurs 0 [APPROX] 0 statt Absturz.
         SelectionKind.Stock => Game.MaxStockPurchase(Me, _selection.Index),
         _ => 0,
     };
@@ -775,7 +775,7 @@ public sealed class FinanceScreen : Screen
         }
     }
 
-    /// <summary>[ORIGINAL] Beschriftung der rechten Spalte (Datei 0x580AE–0x580DE): Farbe 0x1E, Schatten 6, einfarbig (#839).</summary>
+    /// <summary>[ORIGINAL] Beschriftung der rechten Spalte (Datei 0x580AE–0x580DE): Farbe 0x1E, Schatten 6, einfarbig.</summary>
     public const byte SummaryLabelColor = 0x1E;
     /// <inheritdoc cref="SummaryLabelColor"/>
     public const byte SummaryLabelShadow = 6;
@@ -789,9 +789,9 @@ public sealed class FinanceScreen : Screen
     /// <summary>
     /// Übersicht rechts. [ORIGINAL] Datei 0x57ECF (Sprungtabelle 0x581A6) liest nur Konto (DGROUP 0x97EA), Darlehen
     /// (0x97F6 + 4 · i), Monatszinsen (0x57C64) und Depot (0xD214), keine Einnahme- oder Ausgabekategorie. Posten, die das
-    /// Remake über <see cref="GameState.Book"/> statt direkt aufs Konto bucht (A192, A207, A511, A513, A703, A716; N5 = C),
+    /// Remake über <see cref="GameState.Book"/> statt direkt aufs Konto bucht (A192, A207, A511, A513, A703, A716),
     /// zeigt die Übersicht deshalb wie das Original nur im Kontostand; die Kategorie steht allein im Finanzbuch
-    /// (<see cref="FinanceBookScreen"/>). Prüfung: <c>FinanzuebersichtBuchungTests</c> (Spur finanzuebersicht).
+    /// (<see cref="FinanceBookScreen"/>). Prüfung: <c>FinanzuebersichtBuchungTests</c>.
     /// </summary>
     private void DrawSummary(Surface s)
     {
@@ -807,7 +807,7 @@ public sealed class FinanceScreen : Screen
         // [APPROX] Lage des Kontostands zentriert wie im Video (5:40–6:20); das Original füllt die Zahl auf (DGROUP 0x374 = 9).
         s.TextCentered(mini, 278, Competitions.CompetitionWidgets.Top(mini, 117), ManagerText.Money(Me.Money), SummaryValueColor(Me.Money));
         Label(127, "Untereinander:");
-        // [ORIGINAL] #897, Datei 0x57F96 / 0x57C64: Zeile 3 = Σ Darlehen mit den anderen Managern, Zeile 4 = Σ ihrer Monatszinsen,
+        // [ORIGINAL] Datei 0x57F96 / 0x57C64: Zeile 3 = Σ Darlehen mit den anderen Managern, Zeile 4 = Σ ihrer Monatszinsen,
         // Zeile 6 = Darlehen Bank (Saldo), Zeile 7 = Monatszins Bank. Vorher Forderungen/Schulden bzw. Sparbuch/Kredit.
         var loans = Game.FinanceOverviewLoans(Me);
         Value(135, loans.ManagerLoans);

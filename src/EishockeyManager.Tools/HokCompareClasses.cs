@@ -1,6 +1,6 @@
 namespace EishockeyManager.Tools;
 
-/// <summary>Klasse eines Feldes im Abgleich (R15-D2 = A, Feldklassen).</summary>
+/// <summary>Klasse eines Feldes im Abgleich (Feldklassen).</summary>
 public enum HokCompareClass
 {
     /// <summary>Deterministisch: muss nach dem Nachspielen exakt gleich sein.</summary>
@@ -40,7 +40,7 @@ public sealed record HokCompareRule(HokCompareClass Class, string Note = "", dou
 }
 
 /// <summary>
-/// Feldklassen des Abgleichs in einer Datei (Spur abgleich-original, Teil 1; R15-D2 = A). Schlüssel ist das Schemafeld
+/// Feldklassen des Abgleichs in einer Datei. Schlüssel ist das Schemafeld
 /// <c>Typ.Feld</c> aus <c>SaveGame.SchemaDescription()</c> bzw. der Feldkarte in <c>docs/formate/spielstand-original.md</c>.
 /// </summary>
 /// <remarks>
@@ -51,7 +51,7 @@ public sealed record HokCompareRule(HokCompareClass Class, string Note = "", dou
 ///   Alter, Bau, Einstellungen, Kredit, Sponsorverträge). <c>SeasonBound</c>, wo die Ligazusammensetzung eingeht.</item>
 /// <item><b>Random</b>: Ergebnisse und alles, was aus ihnen folgt (Tabelle, Statistik, Zuschauer, Geld), Spielerwerte mit
 ///   Zufallsanteil (Form, Kondition, Verletzung), Markt, Pool, Aktienkurse, Nachrichten, Angebote. Bereiche sind erste
-///   Schätzungen (je Bereich als Näherung markiert) und werden an den Paaren (Teil 2) nachgezogen.</item>
+/// Schätzungen (je Bereich als Näherung markiert) und werden an den Paaren nachgezogen.</item>
 /// </list>
 /// Nutzereingriffe je Paar stehen in <see cref="Interventions"/> (Pfadmuster mit <c>*</c>).
 /// </remarks>
@@ -65,14 +65,14 @@ public static class HokCompareClasses
 
     /// <summary>
     /// [APPROX] Mittelwerte des Pools (200 Spieler): ±8 Punkte. Innerhalb einer Saison über die Saaten 1993, 4711, 1, 2, 3, 77 höchstens
-    /// 5,7 Punkte Abstand (FILE02→03 Saat 3, Belastung; Review P3-2); die Abweichungen nach dem Saisonwechsel (#731) liegen weit darüber.
+    /// 5,7 Punkte Abstand (FILE02→03 Saat 3, Belastung); die Abweichungen nach dem Saisonwechsel liegen weit darüber.
     /// </summary>
     private static readonly HokCompareRule PoolMean = new(HokCompareClass.Random, "Bereich", 8);
 
     /// <summary>
     /// [APPROX] Kontostand: Abstand zum Original höchstens 50.000 DM oder 10 % der Veränderung des Originals seit Stand a (der größere
-    /// Wert). Gemessen über elf Paare und sechs Saaten: höchstens 33.000 DM bzw. 9 % (ohne die Befunde #732, #734, #737). Die Gegenprobe
-    /// „Gehälter fehlen“ (FILE22→23, rund 790.000 DM) ist rot (Review P2-1); der frühere Bereich ±25 % des Kontostands b war es nicht.
+    /// Wert). Gemessen über elf Paare und sechs Saaten: höchstens 33.000 DM bzw. 9 % (ohne die Befunde). Die Gegenprobe
+    /// „Gehälter fehlen“ (FILE22→23, rund 790.000 DM) ist rot; der frühere Bereich ±25 % des Kontostands b war es nicht.
     /// </summary>
     private static readonly HokCompareRule Money = new(HokCompareClass.Random, "Bereich seit a", 50_000, 0.10, FromStart: true);
 
@@ -80,7 +80,7 @@ public static class HokCompareClasses
     /// [APPROX] Kondition/Technik der Teamwerte (Abweichung vom Datenbankwert): ±15 innerhalb einer Saison, ±35 über einen
     /// Saisonwechsel. Die große Wanderung (<c>MatchEngine.DriftTeamValues</c>, Modus 10) zieht je Verein einen eigenen Schritt
     /// (−6 … +12, je Wert ±1) und begrenzt auf die Liga, dazu die Wanderungen der Endrunde; zwei unabhängige Züge liegen bis 31
-    /// auseinander (FILE13→14, sechs Saaten, nach #729 sichtbar). Eine Verwechslung absolut/Abweichung (#729) liegt bei 40–100.
+    /// auseinander (FILE13→14, sechs Saaten sichtbar). Eine Verwechslung absolut/Abweichung liegt bei 40–100.
     /// </summary>
     private static readonly HokCompareRule TeamStrength = new(HokCompareClass.Random, "Bereich", 15, SeasonTolerance: 35);
 
@@ -120,7 +120,7 @@ public static class HokCompareClasses
             "GameState._managerBalance", "GameState._managerHistory", "GameState._nationalForm", "GameState._nextLeagueSlots",
             "GameState._readyManagers", "GameState._seasonEndYouthPending", "GameState._youthOfDayDone",
             "GameState._worldCupRankings",
-            "GameState._worldCupLastPenaltyCoachDay", // A498: Merker des Remakes für DGROUP 0xA70E nach den WM-Spielen (Spur national Teil 2)
+            "GameState._worldCupLastPenaltyCoachDay", // A498: Merker des Remakes für DGROUP 0xA70E nach den WM-Spielen
             "GameState.NextPlayerId",
             // Merker des Remakes „Saisonstatistik schon gebucht“: das HOK führt keine Saisonhistorie (History N), der Import setzt −1.
             "GameState.StatisticsRecordedSeason",
@@ -205,21 +205,21 @@ public static class HokCompareClasses
             "Tactics._minutes");
         // Anzeige „AUTOM.“: Zeile der Automatik gegen den letzten Gegner (Stärken aus den zufallsabhängigen Teamwerten).
         Set(Random, "Tactics._shownAutoAttack", "Tactics._shownAutoEffort");
-        // #772 (Spur abgleich-rest): Vereinsfelder 0x26 und 0x2C Bits 4–6 nach dem letzten Spiel; der Import liest sie nicht.
+        // Vereinsfelder 0x26 und 0x2C Bits 4–6 nach dem letzten Spiel; der Import liest sie nicht.
         Set(Random, "Tactics._matchAttack", "Tactics._matchEffort");
-        // #872 (Runde 20, pruefung-karte): Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel (Reihenwechsel je Minute, Zufall).
+        // (pruefung-karte): Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel (Reihenwechsel je Minute, Zufall).
         Set(Random, "Tactics._matchAttackLine", "Tactics._matchDefenseLine");
-        // A838 (Runde 22, wettbewerbe-regeln): 0x2C Bit 3 nach dem letzten Spiel (Torhüter herausgenommen, Zufall); Import liest es nicht.
+        // A838 (wettbewerbe-regeln): 0x2C Bit 3 nach dem letzten Spiel (Torhüter herausgenommen, Zufall); Import liest es nicht.
         Set(Random, "Tactics._goaliePulledAtEnd");
-        // Spur zusehen (Runde 21): Markierung zum Zusehen far:9657+0x34 Bits 6–7; Feldkarte U (der Import liest sie nicht).
+        // Markierung zum Zusehen far:9657+0x34 Bits 6–7; Feldkarte U (der Import liest sie nicht).
         Set(NotInHok, "Club.WatchMode", "GameState._worldCupOptionBackup"); // Teil 2: DGROUP 0x22C (021D+15), Feldkarte U
-        // A847 (Spur einzelpunkte): Managerbyte 0x9744; Export und Import behandeln es noch nicht.
+        // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
-        // Spur aufstellung (Runde 25, A936): 0x375 + 2 · m am Manager; gleich dem Wert des Vereins.
+        // A936: 0x375 + 2 · m am Manager; gleich dem Wert des Vereins.
         Set(Exact, "Manager.AutoLineupEnabled");
         Set(InSeason, "Club.League");
         Set(Random, "Club.ForfeitsMatch", "Club.LeaguePenaltyMinutes", "Club.Lineup", "Club.SeriesCurrent", "Club._dressed",
-            "Club._rankSlots", "Club._tableRank", "Lineup._defenders", "Lineup._forwards", "Lineup._goalkeeper", "Lineup._sixthSkater"); // A672/#939: Platz +0x15 = 1 (Aufstellung, Zufall)
+            "Club._rankSlots", "Club._tableRank", "Lineup._defenders", "Lineup._forwards", "Lineup._goalkeeper", "Lineup._sixthSkater"); // A672/Platz +0x15 = 1 (Aufstellung, Zufall)
         Set(Range(15), "ClubTeamValues.AttackForm", "ClubTeamValues.DayForm", "ClubTeamValues.DefenseForm");
         Set(TeamStrength, "ClubTeamValues.AttackCondition", "ClubTeamValues.AttackTechnique", "ClubTeamValues.DefenseCondition",
             "ClubTeamValues.DefenseTechnique");
@@ -275,14 +275,14 @@ public static class HokCompareClasses
     /// </summary>
     public static IReadOnlyDictionary<string, string[]> Interventions { get; } = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
     {
-        // FILE13→14 (#734, R15-E6 = A): Sitzungszustand. Nach dem Laden zeigte die Aufstellung der damaligen DOSBox-Sitzung
-        // (Runde 10) nur 5 Eingesetzte (`file13_2`), im DEB-Pokal standen weniger als 9 Spieler (README); frisch geladen stellt
-        // das Original voll auf (Probe Nutzer 11.11.2026, `file13_r15_1…3`, `file12_r15_1…3`: „Eingesetzt: 20“, AUTOM.), wie
+        // FILE13→14: Sitzungszustand. Nach dem Laden zeigte die Aufstellung der damaligen DOSBox-Sitzung
+        // nur 5 Eingesetzte (`file13_2`), im DEB-Pokal standen weniger als 9 Spieler (README); frisch geladen stellt
+        // das Original voll auf (Probe `file13_r15_1…3`, `file12_r15_1…3`: „Eingesetzt: 20“, AUTOM.), wie
         // 0x426BC mit den Daten von FILE13. [ORIGINAL] Ohne Nutzerhandlung schreibt em.exe in DGROUP 0x375/0x376 keine 0
         // (Aufstellung von Hand Datei 0x40ADE/0x40DE4, Taktikknopf 0x47F4E/0x49058; Laden/Sichern kopieren den Block
-        // 0x5C3E3/0x5B9DD; #733). Folgen der Handaufstellung: Konto (Strafen 0:2 und 200.000 DM je Spiel mit weniger als neun,
+        // 0x5C3E3/0x5B9DD). Folgen der Handaufstellung: Konto (Strafen 0:2 und 200.000 DM je Spiel mit weniger als neun,
         // Platz 12; mit dieser Aufstellung im Bereich, AbgleichFixMoneyTests), Automatik, Teamwerte und verdeckte Werte des
-        // Managervereins. Die Belastung der Spieler bleibt verglichen (#730, Spur abgleich-rest).
+        // Managervereins. Die Belastung der Spieler bleibt verglichen.
         ["FILE13→FILE14"] = ["Managers[0].Money", "Clubs[6 KREFELDER EV]._autoLineup", "Managers[0].AutoLineupEnabled", "Clubs[6 KREFELDER EV].TeamValues.*",
             "Clubs[6 KREFELDER EV].Players[*].HiddenSkill*"],
         // FILE46: „Saisonende und Vertragsverhandlung am 30.04.1994 mit Nichtverlängerung von KJELLBERG“.

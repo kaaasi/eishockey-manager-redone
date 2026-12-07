@@ -23,7 +23,7 @@ public enum SaveLoadMode
 /// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), „löschen ?“, „Mach schon!“, „Lieber nicht.“.
 /// </para>
 /// <para>
-/// <b>Bedienung [ORIGINAL]</b> (em.exe 0x5DBE5, Spur hok-import Teil 5, A338/A339, <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6):
+/// <b>Bedienung [ORIGINAL]</b> (em.exe 0x5DBE5, A338/A339, <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6):
 /// Linksklick auf eine Datei übernimmt den Namen, bei gleichem Namen führt er aus. Blättern (mehr als 48 Einträge) nur über das
 /// Pfeilpaar <see cref="ArrowPair"/> (150 | 169)/(174 | 169), Halten = 1 (Wirkung beim Loslassen), Schritt 48, an den Enden ohne
 /// Wirkung (Datei 0x5E3B5, 0x5E386–0x5E42B); es gibt <b>kein „SEITE:“</b> (DGROUP 0xBC0 liest em.exe nirgends), kein Mausrad und
@@ -39,7 +39,7 @@ public enum SaveLoadMode
 /// gezeichnet, haben aber keine Wirkung.
 /// </para>
 /// <para>
-/// <b>Original-Spielstände (Spur hok-import, Teil 3):</b> Der Dialog listet auch <c>*.HOK</c>. Beim Laden sind sie gelb und
+/// <b>Original-Spielstände:</b> Der Dialog listet auch <c>*.HOK</c>. Beim Laden sind sie gelb und
 /// werden importiert (<see cref="OriginalImport.TryImport"/>); beim Sichern sind sie grau. Eine falsche Prüfsumme zeigt
 /// „Der kleine Mogelguru“ und lädt nichts.
 /// </para>
@@ -325,8 +325,8 @@ public sealed class SaveLoadScreen : Screen
     }
 
     /// <summary>
-    /// Wählbar sind Remake-Spielstände und – nur beim Laden – Original-Spielstände <c>*.HOK</c> (Import, Spur hok-import Teil 3).
-    /// [APPROX] Beim Sichern sind sie grau: das Remake schreibt kein HOK (Export erst Runde 15, R14-D2 = B).
+    /// Wählbar sind Remake-Spielstände und – nur beim Laden – Original-Spielstände <c>*.HOK</c> (Import).
+    /// [APPROX] Beim Sichern sind sie grau: das Remake schreibt kein HOK (Export erst).
     /// </summary>
     private bool IsSelectable(SaveEntry entry) =>
         entry.Kind == SaveEntryKind.Save || (entry.Kind == SaveEntryKind.Original && Mode == SaveLoadMode.Load);
@@ -433,7 +433,7 @@ public sealed class SaveLoadScreen : Screen
         if (result.WrongVersion)
         {
             // [ORIGINAL] Datei 0x5C559: Kennung stimmt, Version nicht → Kurzmeldung (0x0C0B8), Datei schließen, zurück zur
-            // Auswahl (Integration Runde 12, Anschluss ui-meldungen Teil 3, UM-4). [ORIGINAL] Der Grund (Schema) entfällt wie im
+            // Auswahl (UM-4). [ORIGINAL] Der Grund (Schema) entfällt wie im
             // Original; das Remake unterscheidet „fehlt“, „neuer“ und „ohne Migration“ nur in SaveLoadResult.Error.
             var text = ShortMessageTexts.WrongVersion;
             _message.ShowShort(text.Line1, text.Line2);
@@ -450,7 +450,7 @@ public sealed class SaveLoadScreen : Screen
     }
 
     /// <summary>
-    /// Original-Spielstand importieren (Spur hok-import, Teil 3; <see cref="OriginalImport.TryImport"/>). Getippt gilt der
+    /// Original-Spielstand importieren (<see cref="OriginalImport.TryImport"/>). Getippt gilt der
     /// Remake-Spielstand vor dem gleichnamigen HOK; ein Klick auf den HOK-Eintrag importiert ihn. Falsche Prüfsumme:
     /// „Der kleine Mogelguru“ (<see cref="MogelguruScreen"/>), es wird nichts geladen. [APPROX] Zufall: neue Saat
     /// (Feldkarte Regel 6) – <see cref="ScreenHost.Seed"/>, sonst die Uhr wie beim neuen Spiel.
@@ -536,7 +536,7 @@ public sealed class SaveLoadScreen : Screen
     /// des Fensters 0x4C246 (80 … 237 = 158 Pixel, <see cref="OriginalDialog"/>, Datei 0x4C246). [APPROX] Der Umbruch selbst: das
     /// Original bricht nicht um, seine Meldungen sind feste DGROUP-Zeilen (<c>docs/archiv/analyse/re-meldungen.md</c> §C: „Meldungen
     /// mit mehr als vier Zeilen (nur Remake …)“); nur die Fehlertexte mit Dateiname und Fehlertext des Remakes brauchen ihn.
-    /// Mehr als diese Breite ist nicht zu belegen. Vorher 200 px, damit reichten Fehlertexte über den Rahmen (Restlücke #483).
+    /// Mehr als diese Breite ist nicht zu belegen. Vorher 200 px, damit reichten Fehlertexte über den Rahmen (Restlücke).
     /// </summary>
     private string[] Wrap(string text)
     {
@@ -610,7 +610,7 @@ public sealed class SaveLoadScreen : Screen
     /// <summary>
     /// Roter Marker links neben dem Eintrag unter der Maus. [ORIGINAL] Trefferfeld 42 &lt; x &lt; 266, 53 &lt; y &lt; 166, Zeile
     /// (y − 54) / 7 (Datei 0x5E221–0x5E250); Spalte zählt hoch, solange 0x7A + 80 · Spalte &lt; x (0x5E252–0x5E264): x = 122 ist noch
-    /// Spalte 0, x = 202 noch Spalte 1 (Review R14HI-06). Gezeichnet wird nur bei einem belegten Eintrag: Spalte · 16 + Zeile +
+    /// Spalte 0, x = 202 noch Spalte 1. Gezeichnet wird nur bei einem belegten Eintrag: Spalte · 16 + Zeile +
     /// Seitenanfang &lt; Zahl der Einträge (0x5E2C7–0x5E2DD); Fläche (43 + 80 · Spalte | 55 + 7 · Zeile), 3 × 6 (0x5E2E2–0x5E329).
     /// </summary>
     private void DrawMarker(Surface s)

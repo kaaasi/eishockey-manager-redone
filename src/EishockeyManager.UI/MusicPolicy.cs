@@ -11,7 +11,7 @@ public enum MusicAction
 }
 
 /// <summary>
-/// Wann die Musik läuft. Entscheidung Nutzer (#221): nur im Titelbildschirm, sonst nirgends – auch nicht im Spieltag,
+/// Wann die Musik läuft. nur im Titelbildschirm, sonst nirgends – auch nicht im Spieltag,
 /// und ohne Einstellung dafür. Befund (31.10.2026, DOSBox): Die Musik des Titelbildschirms endet, sobald man in die
 /// Spielvorbereitung (Anzahl der Spieler) kommt.
 /// </summary>

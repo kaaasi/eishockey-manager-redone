@@ -19,7 +19,7 @@ namespace EishockeyManager.UI.Screens.Statistics;
 ///   0x16 ≠ 0), sonst 30: „Platz. Verein“ (Mindestbreite 2) bei x = 38, „Minuten min.“ (Mindestbreite 3) bei x = 150,
 ///   je Spiel „M.HH min.“ (Mindestbreite 2, Hundertstel zweistellig) bei x = 205.</item>
 /// <item>[ORIGINAL] Danach Warten auf eine Maustaste (0x38:0x118, Datei 0x2A5DD; Mausereignis DGROUP 0x5A16 = 1 oder 3, Datei
-///   0xB908): Tasten schließen nicht (B11 = A). [APPROX] Escape schließt als Komfort des Remakes (B11 = A, Nutzer 24.11.2026).</item>
+/// 0xB908): Tasten schließen nicht. [APPROX] Escape schließt als Komfort des Remakes.</item>
 /// </list>
 /// </remarks>
 public sealed class FairplayScreen : Screen

@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
-/// Aufstellung des Nationalteams (Menü des Bundestrainers → Mannschaft → Aufstellung). Spur nationalteam-2.
+/// Aufstellung des Nationalteams (Menü des Bundestrainers → Mannschaft → Aufstellung)..
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Derselbe Bildschirm wie beim Verein (em.exe 0x108:0x2a, Datei 0x40364, Aufruf aus dem Menü mit
@@ -14,11 +14,11 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// eingesetzten Spielern, sonst bleiben NR und STATUS leer; „Eingesetzt“ zählt die Eingesetzten (höchstens 22).
 /// Regeln: <see cref="NationalCoach"/> (Datei <c>CupsNational.Lineup.cs</c>).
 /// <para>
-/// Bedienung wie im Original (A010, Spur nationalteam Runde 13; Regeln <see cref="NationalCoach.ClickPlayer"/>): Klick auf
+/// Bedienung wie im Original (A010; Regeln <see cref="NationalCoach.ClickPlayer"/>): Klick auf
 /// einen Block bzw. den Torhüterkasten wählt die Reihe (Nummer in Farbe 0x10), Klick auf einen Spieler der Liste setzt ihn
 /// auf den ersten freien Platz seiner Art in dieser Reihe oder nimmt einen Aufgestellten heraus; Linksklick auf einen belegten
 /// Platzknopf leert ihn (der Spieler ist danach nicht mehr eingesetzt), Rechtsklick außerhalb der Listenzeilen – auch auf
-/// einen Platz – verlässt den Bildschirm (Spur nationalteam Runde 14 Teil 4, Hinweis aus #667). Tasten A und C wie beim
+/// einen Platz – verlässt den Bildschirm (Hinweis). Tasten A und C wie beim
 /// Verein. [ORIGINAL] B13 (A757): Rechtsklick auf einen Namen öffnet die Spielerinfo des WM-Kaderplatzes (Datei
 /// 0x4084E–0x40872, 0x041AC); Escape führt wie der Rechtsklick außerhalb der Liste zurück.
 /// </para>
@@ -51,7 +51,7 @@ public sealed class NationalLineupScreen : Screen
     private readonly Func<Screen>? _tactics;
 
     /// <summary>
-    /// Kennwert „im Spiel“ (Eingriff über Kopf/Logo, A455, Spur national Teil 4): Regeln von
+    /// Kennwert „im Spiel“ (Eingriff über Kopf/Logo, A455): Regeln von
     /// <see cref="NationalCoach.ClickPlayerInMatch"/> und <see cref="NationalCoach.ClearSlotInMatch"/>, Kopfzeile 0x40290 mit Land
     /// und Bundestrainer. [ORIGINAL] Derselbe Bildschirm 0x40364 wie beim Verein (<see cref="LineupScreen.InMatch"/>).
     /// </summary>
@@ -172,7 +172,7 @@ public sealed class NationalLineupScreen : Screen
 
     /// <summary>
     /// Verlassen (Datei 0x41506–0x4151A): [ORIGINAL] 0x952C schreibt die Länderwerte aus der Aufstellung ohne Bedingung
-    /// (<see cref="GameState.OnNationalLineupLeft"/>; B31 = A, Nutzer 24.11.2026) – auch ohne Änderung und im Spiel.
+    /// (<see cref="GameState.OnNationalLineupLeft"/>) – auch ohne Änderung und im Spiel.
     /// </summary>
     private void Leave(Screen next)
     {
@@ -207,7 +207,7 @@ public sealed class NationalLineupScreen : Screen
             case LineupResult.NoRoom:
                 _message.ShowShort(ShortMessageTexts.NoRoom.Line1, ShortMessageTexts.NoRoom.Line2);
                 break;
-            case LineupResult.SixSkaters: // [ORIGINAL] Datei 0x40EF7 (#939, A875)
+            case LineupResult.SixSkaters: // [ORIGINAL] Datei 0x40EF7 (A875)
                 _message.ShowShort(ShortMessageTexts.SixSkaters.Line1, ShortMessageTexts.SixSkaters.Line2);
                 break;
         }
@@ -284,7 +284,7 @@ public sealed class NationalLineupScreen : Screen
             s.TextRight(mini, 178, y, p.Penalties5.ToString(), c);
             if (coach.StatusOf(p) is { } status)
                 s.Text(mini, 185, y, TeamUi.StatusText(status), c);
-            // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 (Datei 0x42335–0x4236D; A184, Runde 12).
+            // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 (Datei 0x42335–0x4236D; A184).
             s.TextRight(mini, 231, y, TrainingRules.ExhaustionDisplay(p).ToString(), TrainingRules.ExhaustionWarning(p) ? ExhaustionColor : c);
         }
         TeamUi.StatusLine(s, Assets, 131, LineupScreen.StatusY, HoverText(coach, rows));
@@ -302,7 +302,7 @@ public sealed class NationalLineupScreen : Screen
 
         foreach (var slot in LineupSlot.All)
         {
-            var r = LineupScreen.SlotButton(slot, coach.Formation.SixthSkaterOpen); // #939 (A875): wie beim Verein
+            var r = LineupScreen.SlotButton(slot, coach.Formation.SixthSkaterOpen); // A875: wie beim Verein
             if (r.W == 0)
                 continue;
             var number = coach.Formation[slot] is { } player ? coach.NumberOf(player)?.ToString() ?? "" : "";

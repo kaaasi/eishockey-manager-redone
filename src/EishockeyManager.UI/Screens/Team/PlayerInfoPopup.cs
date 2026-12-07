@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// (Unterzahl, Überzahl, Tendenz, Erschöpfung); Knopf „Aha !“ schließt.
 /// </summary>
 /// <remarks>
-/// Das Fenster ist die Funktion 0x041AC („Spielerdaten“, Spur spielerinfo); Felder und Regeln in
+/// Das Fenster ist die Funktion 0x041AC („Spielerdaten“); Felder und Regeln in
 /// <see cref="PlayerDataWindow"/>. Unterzahl und Überzahl sind die verdeckten Fähigkeiten des Kaderplatzes
 /// (<see cref="Player.HiddenSkill1"/>/<see cref="Player.HiddenSkill2"/>, A371; [ORIGINAL] Datei 0x4B09–0x4B52).
 /// </remarks>
@@ -75,7 +75,7 @@ public sealed class PlayerInfoPopup
 
     /// <summary>
     /// Zeigerlänge der Erschöpfung in Pixeln. [ORIGINAL] em.exe Datei 0x041AC, Versätze 0xA1C–0xA60 (Aufruf der Balkenroutine 0xAC9 bei 0xA63):
-    /// (100 − Belastung +0x13) · 94 / 100, im Balken auf 1 … 94 begrenzt (0xBBA–0xBC7); frisch (50) → 47, ab 99 → 1 (#805).
+    /// (100 − Belastung +0x13) · 94 / 100, im Balken auf 1 … 94 begrenzt (0xBBA–0xBC7); frisch (50) → 47, ab 99 → 1.
     /// </summary>
     public static int ExhaustionBarPixels(Player p) => PlayerDataWindow.BarPixels((100 - p.Strain) * 94 / 100);
 

@@ -18,7 +18,7 @@ public enum ReporterEvent
 public readonly record struct ReporterLine(bool Large, string Text, int X1, int X2, int Baseline, byte Color, byte? Shadow);
 
 /// <summary>
-/// Reporter der Live-Anzeige (Spur livespiel-ui-2, B2; L4; <c>docs/archiv/analyse/re-livespiel.md</c> §5 und §15): Meldung
+/// Reporter der Live-Anzeige (B2; <c>docs/archiv/analyse/re-livespiel.md</c> §5 und §15): Meldung
 /// 0x52520 mit Mundfolge 0x5224E, Zeile sprechen 0x52430, Mundbewegung 0x52382 und Zwinkern 0x522EC als Bildfolge. Jede
 /// Meldung ist ein Ablauf von Bildern (<see cref="Message"/>); der Bildschirm zeichnet nach jedem Bild <see cref="Lines"/>,
 /// <see cref="Mouth"/> und <see cref="EyesClosed"/>.
@@ -138,7 +138,7 @@ public sealed class LiveReporter
     /// <summary>
     /// Bilder einer Pause n. [ORIGINAL] 0x130EE: n / 3 mit Vorzeichen (0x0:0x47C), das Wort vorzeichenlos als Ticks
     /// (0xBBF:0x2C08); n = −1, −2 → 0, n = −3 … −5 → 0xFFFF Ticks (≈ 1 Stunde; A448, im Original wie im Remake nur mit
-    /// Geschwindigkeit 62 … 69 erreichbar, die der Regler nicht setzt – siehe <see cref="LiveMatchScreen"/>, #823).
+    /// Geschwindigkeit 62 … 69 erreichbar, die der Regler nicht setzt – siehe <see cref="LiveMatchScreen"/>).
     /// </summary>
     public static int PauseFrames(int units) => ShortMessage.FramesFor(UnitsPerTick * (ushort)(units / UnitsPerTick));
 

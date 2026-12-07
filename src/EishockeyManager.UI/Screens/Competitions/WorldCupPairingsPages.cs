@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
-/// Gemerkte Seite der Kachel „Paarungen → WM“ (A293, R14NT-05, Entscheidung Leitstelle L11 vom 08.11.2026: wie im Original).
+/// Gemerkte Seite der Kachel „Paarungen → WM“ (A293, Entscheidung Leitstelle L11 vom 08.11.2026: wie im Original).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Die Kachel übergibt dem Seitenwähler 0x3A88A die Seite aus DGROUP 0x5122 + 5 = 0x5127 und merkt dessen
 ///   Rückgabe dort (Datei 0x458A2–0x458BB): 8/9 WM-Paarungen Gruppe 1/2, 10 WM-Endrunde (<c>docs/reverse-engineering.md</c>,

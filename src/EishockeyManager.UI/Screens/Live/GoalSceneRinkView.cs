@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Dauer-Eisfeld (A472, Spur torszene-dauer Teil 2; <c>docs/analyse/torszene-dauer.md</c> §2–§6): das Eisfeld, das der
+/// Dauer-Eisfeld (A472; <c>docs/analyse/torszene-dauer.md</c> §2–§6): das Eisfeld, das der
 /// Abspieler 0x567C8 in Modus 1 aufbaut und das bis zum Abbau (Modus 3) stehen bleibt. Reine Anzeige, kein Spielzustand.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Aufbau Modus 1 (Datei 0x56ABC–0x56B4A): Bilder laden (Hallenstufe aus dem Aufruf, mit mehr als einem

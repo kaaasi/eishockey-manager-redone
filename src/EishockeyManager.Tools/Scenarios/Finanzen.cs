@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Abläufe der Spur finanzen-rest: Stände wie in den Referenzvideos für den Pixelvergleich.</summary>
+/// <summary>Abläufe der Stände wie in den Referenzvideos für den Pixelvergleich.</summary>
 internal static class FinanzenScenarios
 {
     /// <summary>Jugendteams wie UI-Video 8:39 (Jugend 19.000 DM) und Folge 4 0:28:25 (alle 12. Platz 3. Liga).</summary>
@@ -45,7 +45,7 @@ internal static class FinanzenScenarios
         Click(d, AdvertisingScreen.ArrowUp); d.Move(1, 239); d.Save("04_kein_angebot_jwe");
     }
 
-    /// <summary>Regler für Ausschnitt und Maßstab des Kursverlaufs (#196, em.exe 0x58D1E–0x58EC5); kein Referenzbild mit Regler.</summary>
+    /// <summary>Regler für Ausschnitt und Maßstab des Kursverlaufs (em.exe 0x58D1E–0x58EC5); kein Referenzbild mit Regler.</summary>
     [Scenario("kursregler")]
     private static void ChartRegulator(ScreenDriver d)
     {

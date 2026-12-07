@@ -80,13 +80,13 @@ public static class PlayerHintLine
     /// <summary>
     /// Text der Hinweiszeile für Spalte <paramref name="column"/> (aus <see cref="Column"/>) oder null (leer). Mit
     /// <paramref name="showExhaustion"/> hängt die Tendenz „ (Erschöpfung: n)“ an – nur in der Aufstellung (Rand 0xE9,
-    /// Adresse 0x487); n = Belastung +0x13 (<see cref="Player.Strain"/>) · 10 / 15 wie Spalte E (#805).
-    /// Die Verletzungsart (Kaderplatz +0x17) steht in <see cref="Player.InjuryKind"/> (Spur kader-transfer, Teil 2).
+    /// Adresse 0x487); n = Belastung +0x13 (<see cref="Player.Strain"/>) · 10 / 15 wie Spalte E.
+    /// Die Verletzungsart (Kaderplatz +0x17) steht in <see cref="Player.InjuryKind"/>.
     /// A808: [ORIGINAL] Die Sperre in Minuten (+0x0D mit +0x09 Bit 0) ist die Strafbank im laufenden Spiel (Strafe 0x35C02:
     /// +0x0D = 2 bzw. 5, Ende 0x35795; die Abzüge 0x5488C/0x5490C laufen erst in der Spielabrechnung nach dem Spiel), im Remake
     /// <see cref="PlayerHintInfo.PenaltyMinutes"/>. [APPROX] Außerhalb davon zeigt das Remake die verbleibenden Spiele aus
     /// <see cref="Player.SuspendedGames"/> (im Original kommt Status 1 ohne Strafbank nicht vor). Der Zweig ist im Spiel nicht
-    /// erreichbar: kein Schreiber setzt <see cref="Player.SuspendedGames"/> über 0 (nur Aufbauten in Tests; Spur statistik-anzeige,
+    /// erreichbar: kein Schreiber setzt <see cref="Player.SuspendedGames"/> über 0 (nur Aufbauten in Tests, 
     /// B33/A958 – keine sichtbare Abweichung). Unbekannte Art (ältere
     /// Spielstände): „Verletzt.“ ohne Klammer.
     /// </summary>
@@ -110,7 +110,7 @@ public static class PlayerHintLine
             case 15:
                 text = FixedTexts[15] + Trends[(int)p.Trend];
                 if (showExhaustion)
-                    text += $" (Erschöpfung:{TrainingRules.ExhaustionDisplay(p)})"; // [ORIGINAL] +0x13 · 10 / 15, Datei 0x41B29–0x41B38 (#805)
+                    text += $" (Erschöpfung:{TrainingRules.ExhaustionDisplay(p)})"; // [ORIGINAL] +0x13 · 10 / 15, Datei 0x41B29–0x41B38
                 break;
             default:
                 if (column < 0 || column >= FixedTexts.Length)

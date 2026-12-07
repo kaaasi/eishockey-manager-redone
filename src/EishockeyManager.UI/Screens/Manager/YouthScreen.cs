@@ -12,7 +12,7 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 /// </remarks>
 /// <remarks>
 /// [ORIGINAL] Keine Talentsuche: Die Texte des „Spions“ nutzt nur die Transferliste (Datei 0x465F1, DGROUP 0x1339; A328,
-/// Spur geld Teil 6). [APPROX] Ein Klick außerhalb der Förderzeilen kehrt zurück (Abbruchbedingung von 0x3A24B nicht gelesen).
+///). [APPROX] Ein Klick außerhalb der Förderzeilen kehrt zurück (Abbruchbedingung von 0x3A24B nicht gelesen).
 /// </remarks>
 public sealed class YouthScreen : Screen
 {

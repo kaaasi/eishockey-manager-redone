@@ -3,7 +3,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Kachel „Einstellungen“ (Optionsfenster) und Geräteeinstellungen über den Knopf „Gerät“ (#836).</summary>
+/// <summary>Kachel „Einstellungen“ (Optionsfenster) und Geräteeinstellungen über den Knopf „Gerät“.</summary>
 internal static class Einstellungen
 {
     [Scenario("einstellungen")]
@@ -12,7 +12,7 @@ internal static class Einstellungen
         GameSettings.StorePath = null; // Bildschirmfotos ändern keine echten Einstellungen
         GameSettings.Current = new GameSettings();
         d.StartNewGame();
-        d.OpenTile("Einstellungen"); d.Move(10, 230); d.Save("00_optionen"); // Optionsfenster des Originals (#836)
+        d.OpenTile("Einstellungen"); d.Move(10, 230); d.Save("00_optionen"); // Optionsfenster des Originals
         var device = GameOptionsScreen.DeviceButton;
         d.Click(device.X + 5, device.Y + 5); d.Move(10, 230); d.Save("01_einstellungen");
         var down = SettingsScreen.ArrowRect(SettingsScreen.Row.EffectsVolume);

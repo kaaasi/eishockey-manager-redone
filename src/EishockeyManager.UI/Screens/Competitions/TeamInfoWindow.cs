@@ -31,7 +31,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>[ORIGINAL] Die Ergebnisse stehen nur, wenn das Land nicht Deutschland und nicht der Verein des Managers ist; Platz der
 ///   Liste: Bundestrainer am Zug → 0, sonst die Managernummer. Reihenfolge: ungerade Plätze, dann gerade, je bis zum ersten
 ///   leeren; „hi:lo“, durch „,“ getrennt.</item>
-/// <item>[ORIGINAL] Dritter Knopf (Markierung zum Zusehen, Spur zusehen; Datei 0x4D78A–0x4D7D8): Knopfbild bei (243 | 215), statt
+/// <item>[ORIGINAL] Dritter Knopf (Markierung zum Zusehen, Datei 0x4D78A–0x4D7D8): Knopfbild bei (243 | 215), statt
 ///   Text das Zeichen Modus + 1, das 0x4BFF2 als Symbol 12 × 10 aus kb\4 (19 | 36 + 11 · Modus) nach (x + 23 | y + 1) setzt
 ///   (Datei 0x4C10A–0x4C14A; Bild DGROUP 0xC12F = kb\4, geladen Datei 0x438B5). Klick schaltet 0 → 1 → 2 → 0 über 0x0AE2B
 ///   (<see cref="GameState.ToggleWatch"/>, Datei 0x4E440–0x4E46F). Belegt an <c>eisbaeren_f24_00046</c> (Modus 0) und
@@ -45,7 +45,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   Wirkung. Beleg <c>b15_gegnerfenster.py</c> Teil 1.</item>
 /// <item>[ORIGINAL] „Tore / Spiel“ (A288) aus 0xE0:0x70 = Datei 0x2ECA0 (Teamsatz +0x19/+0x1A Tore, +0x1D/+0x1E Gegentore,
 ///   +0x21/+0x22 Spiele, Seite 2 = Summe), Format wie <see cref="Average"/> (205 von 205 gleich, <c>b15_gegnerfenster.py</c>
-///   Teil 2).</item>
+///).</item>
 /// </list>
 /// </remarks>
 public sealed class TeamInfoWindow
@@ -214,7 +214,7 @@ public sealed class TeamInfoWindow
 
     /// <summary>
     /// [ORIGINAL] Schnitt mit einer Nachkommastelle, abgeschnitten (ohne Spiel 0.0) wie 0x2ECA0 (A290; 205 von 205 gleich,
-    /// <c>b15_gegnerfenster.py</c> Teil 2).
+    /// <c>b15_gegnerfenster.py</c>).
     /// </summary>
     public static string Average(int goals, int games)
     {

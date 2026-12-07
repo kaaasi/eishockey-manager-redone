@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Live-Spiel (Runde 18, Spur <c>livespiel-ui</c>): „Spiele laufen“ mit der Spieluhr 0x51E90 (Vergleich mit
+/// Live-Spiel: „Spiele laufen“ mit der Spieluhr 0x51E90 (Vergleich mit
 /// <c>karriere_02315</c>, Minute 08) und das Spielende 0x51F3D („Das wars...“).
 /// </summary>
 internal static class Live
@@ -26,7 +26,7 @@ internal static class Live
     }
 
     /// <summary>
-    /// Spur livespiel-ui-2 (B2): erster Ligaspieltag über den Live-Bildschirm mit Geschwindigkeit 0 (Reporter, Pausen); Bilder
+    /// (B2): erster Ligaspieltag über den Live-Bildschirm mit Geschwindigkeit 0 (Reporter, Pausen); Bilder
     /// zu Minute 2 (Vergleich <c>bundestrainer_00200</c>, <c>duell_s2a_01126</c>), zur ersten Reporter-Meldung und nach Minute 60.
     /// </summary>
     [Scenario("live-spiel")]
@@ -59,7 +59,7 @@ internal static class Live
     }
 
     /// <summary>
-    /// Spur livespiel-ui-2 (B3, Fortsetzung 1): Eingriff über Kopf/Logo in Minute 2 – Aufstellung (linke Taste) und Taktik
+    /// (B3, Fortsetzung 1): Eingriff über Kopf/Logo in Minute 2 – Aufstellung (linke Taste) und Taktik
     /// (rechte Taste) mit Kopfzeile 0x40290, danach wieder der Live-Bildschirm.
     /// </summary>
     [Scenario("live-eingriff")]
@@ -84,7 +84,7 @@ internal static class Live
     }
 
     /// <summary>
-    /// Spur torszenen (C3): erster Ligaspieltag mit Torszenen (Darstellung 1, Geschwindigkeit 60). Bilder: erste Szene nach
+    /// (C3): erster Ligaspieltag mit Torszenen (Darstellung 1, Geschwindigkeit 60). Bilder: erste Szene nach
     /// 33 Takten (Vergleich mit <c>eisbaeren_f01_01150</c>: Kopfzeile, Eis, Figuren), Szenenende (Kopfzeile nach dem Tor),
     /// Wiederholung mit „r“, danach wieder der Live-Bildschirm mit der Reporter-Meldung.
     /// </summary>
@@ -110,7 +110,7 @@ internal static class Live
             d.Frame();
         d.Save("01_szene_bild_33");
         d.Type("r");
-        // Bei einem Tor steigt die Torzahl der Kopfzeile erst im Takt nach dem letzten Bild (GoalSceneScreen.Tick, #862 P3-4).
+        // Bei einem Tor steigt die Torzahl der Kopfzeile erst im Takt nach dem letzten Bild (GoalSceneScreen.Tick).
         var header = scene.Header;
         while (d.Host.Current == scene && (!scene.Animation.Finished || (scene.Request.Goal && scene.Header == header)))
             d.Frame();

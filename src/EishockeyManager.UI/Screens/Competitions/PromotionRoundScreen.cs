@@ -104,7 +104,7 @@ public sealed record PromotionRoundPage(IReadOnlyList<PromotionPairing> Pairings
 ///   0x128:0x2A; Rechtsklick oder Taste → Hauptmenü; andere Linksklicks bewirken nichts.</item>
 /// <item>[ORIGINAL] Termine: <see cref="RelegationGroup.DateIndices"/>. Das Original zählt die Gruppentage als Play-Off-Termine
 ///   mit Rest 0 oder 2 je Fünferblock (Datei 0x322F4–0x32324: 0, 2, 5, 7, 10, 12 → 6.2., 10.2., 20.2., 25.2., 22.3., 29.3. wie in
-///   <c>folge07_03307</c>); der Spielkern folgt dem seit Spur wettbewerbe-rest (#790, A142).</item>
+/// <c>folge07_03307</c>); der Spielkern folgt dem (A142).</item>
 /// </list>
 /// </remarks>
 public sealed class PromotionRoundScreen : Screen

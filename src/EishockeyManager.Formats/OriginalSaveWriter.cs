@@ -3,7 +3,7 @@ using System.Text;
 namespace EishockeyManager.Formats;
 
 /// <summary>
-/// Baut einen Original-Spielstand <c>*.HOK</c> von Grund auf (Spur hok-export, Runde 15, Teil 1): alle Blöcke des
+/// Baut einen Original-Spielstand <c>*.HOK</c> von Grund auf: alle Blöcke des
 /// <see cref="OriginalSaveGame.Layout"/> mit Nullbytes vorbelegt, Klartextkopf aus den Feldern unten, Verschlüsselung und
 /// beide Prüfsummen wie die Sicherungsroutine (<see cref="OriginalSavePatcher.Encode(ReadOnlySpan{byte}, Func{string, byte[]})"/>).
 /// Gegenstück zu <see cref="OriginalSaveGame.Read"/>; welche Felder belegt werden, entscheidet der Aufrufer (Spielkern,

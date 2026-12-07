@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Tormeldung einer Paarung ohne Anzeigereihe im Live-Bildschirm (Spur zusehen-rest, A832; Kern
+/// Tormeldung einer Paarung ohne Anzeigereihe im Live-Bildschirm (A832; Kern
 /// <see cref="LiveScoreboard.Notices"/>). Reine Anzeige: kein Zug, kein Spielwert (<c>AGENTS.md</c> §4).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Abschluss 0xA484, Datei 0xAC12–0xAD6E: Schrift 3 (0x0BECD), Heimverein zentriert bei x 245 und „-“

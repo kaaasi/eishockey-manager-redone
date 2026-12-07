@@ -32,7 +32,7 @@ public sealed class DesktopGame : Game
     private string? _dropped;
     private readonly Surface _surface = new();
     private readonly InputState _input = new();
-    private readonly ScreenTransition _transition = ScreenTransition.ForDesktop(); // M-K9, 0x0C5CE (Integration Runde 12, #492)
+    private readonly ScreenTransition _transition = ScreenTransition.ForDesktop(); // M-K9, 0x0C5CE
     private TimeSpan _now;
     private readonly byte[] _rgba = new byte[Surface.Width * Surface.Height * 4];
     private readonly StringBuilder _typed = new();

@@ -61,7 +61,7 @@ public sealed class TacticsScreen : Screen
 
     public TacticsScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
-    /// <summary>Taktik eines anderen Teams (Spur nationalteam-2: Nationalteam) mit eigenem Weg zur Aufstellung.</summary>
+    /// <summary>Taktik eines anderen Teams (Nationalteam) mit eigenem Weg zur Aufstellung.</summary>
     public TacticsScreen(ScreenHost host, Screen back, Func<Tactics> tactics, Func<Screen> lineup, AutoLineupSwitch? auto = null)
         : this(host, back)
     {
@@ -107,11 +107,11 @@ public sealed class TacticsScreen : Screen
 
     private Tactics Tactics => _tactics?.Invoke() ?? TeamUi.OwnClub(Host).Tactics;
 
-    /// <summary>Kennwert „im Spiel“ (Eingriff über Kopf/Logo, Spur livespiel-ui-2 B3): Kopfzeile 0x40290.</summary>
+    /// <summary>Kennwert „im Spiel“ (Eingriff über Kopf/Logo): Kopfzeile 0x40290.</summary>
     public bool InMatch { get; init; }
 
     /// <summary>
-    /// Verlassen (A553, Spur wettbewerbe-regeln; B31 = A, Nutzer 24.11.2026): [ORIGINAL] 0x48E62 beim Verlassen (Aufruf Datei
+    /// Verlassen (A553): [ORIGINAL] 0x48E62 beim Verlassen (Aufruf Datei
     /// 0x48E19) schreibt ohne Bedingung Vereinsfeld 0x26 des Teams des Managers am Zug (Satz 0x9657 + 0x3D · Team, Datei
     /// 0x47FDA–0x47FFD): Verein <see cref="GameState.OnTacticsLeft"/>, Bundestrainer <see cref="GameState.OnNationalTacticsLeft"/>
     /// (<see cref="Left"/>), auch ohne Änderung. [APPROX] Im Spiel (Aufruf über 0x48E28 aus 0x5434C) schreibt das Original
@@ -193,7 +193,7 @@ public sealed class TacticsScreen : Screen
     /// <summary>
     /// Modusknöpfe: <paramref name="delta"/> = −1 für die obere Hälfte (voriger Wert), +1 für die untere (nächster Wert); an den
     /// Enden bleibt der Wert stehen, kein Umlauf. [ORIGINAL] em.exe Datei 0x487A8–0x487B8 (untere Hälfte), 0x48BD2–0x48C25
-    /// (Schritt +1 bzw. −1, Grenzen 0 … Anzahl − 1); DOSBox-Sitzung 2 (A373, Review #643 R14RD1-01). Die Zahlenpfeile (Datei
+    /// (Schritt +1 bzw. −1, Grenzen 0 … Anzahl − 1); DOSBox-Sitzung 2 (A373RD1-01). Die Zahlenpfeile (Datei
     /// 0x489AB ff.) zählen dagegen mit der oberen Hälfte hoch (flag = 0: +1 bis Maximum) – unverändert.
     /// </summary>
     internal static T Next<T>(T value, int delta) where T : struct, Enum

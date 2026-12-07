@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur nutzer-befunde, Teil 3 (#841): Kachel „Neuer“ → Spielvorbereitung im Hinzufügen-Modus (em.exe Datei 0x45755 → 0x28165).
+/// Kachel „Neuer“ → Spielvorbereitung im Hinzufügen-Modus (em.exe Datei 0x45755 → 0x28165).
 /// Bilder: 1 Vorbereitung mit dem vorhandenen Manager, 2 neuer Manager mit Kopf, Name und Verein, 3 Hauptmenü danach.
 /// </summary>
 internal static class NeuerManager

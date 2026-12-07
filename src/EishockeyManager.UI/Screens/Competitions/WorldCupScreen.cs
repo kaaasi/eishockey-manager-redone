@@ -15,7 +15,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>Flagge = Logo des Nationalteams (kb\(80 + Logo), 38 × 38). [ORIGINAL] Aufruf mit x = 46 bzw. 102 (Farbe 30), y − 20;
 ///   die Zeichenfunktion 0xF8:0x43 setzt das Bild um (2 | 2) versetzt (vermessen) → (48 | y − 18) bzw. (104 | y − 18).</item>
 /// <item>[ORIGINAL] „Plus:Minus Tore:Gegentore“ Bold bei x = 170, Zahlen mit Mindestbreite 2.</item>
-/// <item>[ORIGINAL] Knopf „Gruppe 2“/„Gruppe 1“ bei (237 | 211), 57 × 12 (A293, Spur nationalteam Runde 13): Datei
+/// <item>[ORIGINAL] Knopf „Gruppe 2“/„Gruppe 1“ bei (237 | 211), 57 × 12 (A293): Datei
 ///   0x2F625–0x2F690 zeichnet ihn mit 0x4C196 bei (0xED | 0xD3), Text DGROUP 0x65C „Gruppe“ + Nummer der anderen Gruppe;
 ///   Klickfläche x 237–293, y 211–222 (Datei 0x2FA4A–0x2FA6C) → Rückgabe 12 − Gruppe an den Verteiler 0x3A88A, der die
 ///   andere Gruppe zeigt (Datei 0x3AC84–0x3AC8E). Gezeichnet nur beim Aufruf aus dem Menü (Argument 2 = 0); im Tagesablauf
@@ -23,14 +23,13 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>[ORIGINAL] Keinen Knopf „Endrunde“ (A293, L6): 0x2F5B6 kennt nur den Gruppenknopf. Die Endrundenspiele erreicht das
 ///   Original über „Paarungen → WM“ (0x2FC2F, Verteilerfälle 8/9, Datei 0x3AC10–0x3AC3C), deren Rückgabe 10 der Verteiler
 ///   0x3A88A in „WM-Endrundenspiele“ (0x32E23 mit Wettbewerb 3, Datei 0x3AC67–0x3AC75; Sprungtabelle Datei 0x3ACCB) umsetzt –
-///   im Remake <see cref="CupPairingsScreen"/> → <see cref="WorldCupKnockoutScreen"/>. Bis Runde 13 hatte das Remake hier einen
-///   eigenen Knopf „Endrunde“ bei x = 173.</item>
+///   im Remake <see cref="CupPairingsScreen"/> → <see cref="WorldCupKnockoutScreen"/>.</item>
 /// <item>[ORIGINAL] Klick auf eine Zeile öffnet das Gegner-Fenster 0x128:0x2A (<see cref="RowAt"/>, <see cref="TeamInfoWindow"/>).
 ///   [ORIGINAL] Ein Linksklick außerhalb der Zeilen und des Knopfs bewirkt nichts; zurück nur mit Rechtsklick (Ereignis 3)
-///   (A294, Spur nationalteam Runde 13: Datei 0x2FA2D–0x2FADC, Ausgang bei DGROUP 0x5A16 = 3, sonst Sprung nach
+/// (A294: Datei 0x2FA2D–0x2FADC, Ausgang bei DGROUP 0x5A16 = 3, sonst Sprung nach
 ///   Datei 0x2FA1E). Ebenso verlässt der Durchlauf ohne Halt (DGROUP 0x1DB ≠ 0, Datei 0x2FAD3–0x2FADA) die Seite; den gibt es im
-///   Remake nicht (#619). [APPROX] Escape führt als Komfort des Remakes ebenfalls zurück (Tasten prüft das Original nicht;
-///   bleibt nach B11 = A, Nutzer 24.11.2026).</item>
+///   Remake nicht. [APPROX] Escape führt als Komfort des Remakes ebenfalls zurück (Tasten prüft das Original nicht;
+/// bleibt).</item>
 /// </list>
 /// </remarks>
 public sealed class WorldCupScreen : Screen
@@ -129,17 +128,17 @@ public sealed class WorldCupScreen : Screen
 }
 
 /// <summary>
-/// Anmeldung im Hauptmenü: Paarungen → WM (Paarungsansicht 0x2FC2F, Seite 8; #194) und Tabellen → Tabelle WM
+/// Anmeldung im Hauptmenü: Paarungen → WM (Paarungsansicht 0x2FC2F, Seite 8) und Tabellen → Tabelle WM
 /// (Gruppentabelle 0x2F5B6).
 /// </summary>
 internal static class WorldCupMenuEntries
 {
     /// <summary>
-    /// „Paarungen → WM“. [ORIGINAL] A293 (Sitzung 5, Review #649 R14RD2-02): Im Zug des Bundestrainers setzt die Gegnersuche des
+    /// „Paarungen → WM“. [ORIGINAL] A293 (Sitzung 5RD2-02): Im Zug des Bundestrainers setzt die Gegnersuche des
     /// Hauptmenüs (Datei 0x44F9E/0x44FB7 → 0x44A48, nur für das Nationalteam, Argument 0x10) die gemerkte Seite DGROUP 0x5127 bei
     /// WM-Stufe DGROUP 0x7AE = 5 auf 10 (Datei 0x44B15–0x44B1C) – die Kachel öffnet dann „WM-Endrundenspiele“ (DOSBox `file49_7`,
     /// 24.04.1994), „Gruppe“ führt zu „Gruppe 1   5.Spieltag“ (`file49_8`). Nur beim ersten Aufbau eines Zugs (Rückkehr Datei
-    /// 0x45961 → 0x44FBD umgeht 0x44A48); sonst die gemerkte Seite (Datei 0x458A2–0x458BB). Review #662 R14NT-05, L11: gemerkte
+    /// 0x45961 → 0x44FBD umgeht 0x44A48); sonst die gemerkte Seite (Datei 0x458A2–0x458BB). NT-05, L11: gemerkte
     /// Seite als Zustand der Oberfläche (<see cref="WorldCupPairingsPages"/>).
     /// </summary>
     [MenuEntry("WM")]

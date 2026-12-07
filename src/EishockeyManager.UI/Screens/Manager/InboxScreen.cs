@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 /// </summary>
 /// <remarks>
 /// [APPROX] Ein eigenes Posteingangsfenster hat das Original nicht belegt; die Nachrichtentexte von em.exe gehören zur
-/// Nachrichtenleiste. Die Kachel „Neuer“ öffnet wie im Original die Spielvorbereitung (#841, Datei 0x45755 → 0x28165).
+/// Nachrichtenleiste. Die Kachel „Neuer“ öffnet wie im Original die Spielvorbereitung (Datei 0x45755 → 0x28165).
 /// </remarks>
 public sealed class InboxScreen : Screen
 {

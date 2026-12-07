@@ -5,11 +5,11 @@ namespace EishockeyManager.Tools;
 
 /// <summary>
 /// <c>emtool hok export &lt;spielstand&gt; &lt;ziel.hok&gt; [--gamedata ordner] [--force]</c>: Remake-Spielstand (<c>*.ems</c>)
-/// als Original-Spielstand <c>*.HOK</c> schreiben (Spur hok-export, Teil 3, R15-D5 = D: nur über die Kommandozeile, keine Option im
+/// als Original-Spielstand <c>*.HOK</c> schreiben (nur über die Kommandozeile, keine Option im
 /// Speichern-Dialog). Export nach <see cref="OriginalExport.Export"/>; das Ergebnis wird mit <see cref="OriginalSaveGame.Read"/>
 /// gegengelesen (Länge, Kennungen, Prüfsummen) und lässt sich mit <c>emtool hok dump</c> ansehen.
 /// <para>
-/// Prüfhilfe für die DOSBox-Probe (R15-D5 = D): <c>--neu &lt;name&gt; &lt;vereinsindex&gt;</c> statt des Spielstands legt ein neues
+/// Prüfhilfe für die DOSBox-Probe: <c>--neu &lt;name&gt; &lt;vereinsindex&gt;</c> statt des Spielstands legt ein neues
 /// Remake-Spiel an (Level 3, Dauer ∞, Mittelfeld; ein Manager, Kopf <c>--kopf n</c>), spielt mit <c>--spieltage n</c> n Ligaspieltage über
 /// <see cref="GameState.Continue"/> und exportiert dann; <c>--ems datei</c> schreibt den Remake-Stand daneben; <c>--seed n</c> ist die Saat
 /// des neuen Spiels (Vorgabe 1993).

@@ -178,7 +178,7 @@ public sealed class HistoryScreen : Screen
     public static (int League, int Deb, int Europe) Codes(ManagerSeasonHistory h)
     {
         var codes = SeasonCodes.Of(h);
-        return (codes.League, codes.Deb, codes.Europe); // Ligaversatz seit #1007 in SeasonCodes.Of
+        return (codes.League, codes.Deb, codes.Europe); // Ligaversatz in SeasonCodes.Of
     }
 
     /// <summary>

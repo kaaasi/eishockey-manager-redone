@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur debpokal-auslosung: Live-Auslosung im Spielablauf. Vergleich: Frage mit <c>oberflaeche_0346.png</c>, einzelner
+/// Live-Auslosung im Spielablauf. Vergleich: Frage mit <c>oberflaeche_0346.png</c>, einzelner
 /// Platz mit <c>oberflaeche_0350.png</c>, fertige Ziehung mit <c>oberflaeche_0355.png</c>, Übersicht mit <c>oberflaeche_0400.png</c>.
 /// </summary>
 internal static class DebPokalAuslosung

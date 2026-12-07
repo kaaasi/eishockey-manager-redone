@@ -9,8 +9,8 @@ public sealed record GoalSceneHeader(string HomeName, string AwayName, int HomeG
     string SpectatorText);
 
 /// <summary>
-/// Ablauf einer Torszene als Modell (Spur torszenen, Teil C2; <c>docs/archiv/analyse/re-livespiel.md</c> §16): Kamera, Puckschatten
-/// und zwölf Objekte je Bild. Kein Zufall, kein Spielzustand – reine Anzeige (R18-D3 = A); die Wanduhr macht der Bildschirm.
+/// Ablauf einer Torszene als Modell (Teil C2; <c>docs/archiv/analyse/re-livespiel.md</c> §16): Kamera, Puckschatten
+/// und zwölf Objekte je Bild. Kein Zufall, kein Spielzustand – reine Anzeige; die Wanduhr macht der Bildschirm.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Start <c>48h:5250h</c> (Datei 0x12C40–0x12CF7): Kamera Kopf − (16 | 32), je ≥ 0; Objekt 0 = Kopf +0x08/+0x0A
 ///   mit Figur 1 (Puckschatten, Farbe 0xFB), Objekte 1 … 12 aus dem Kopf.</item>
@@ -72,7 +72,7 @@ public sealed class GoalSceneAnimation
 }
 
 /// <summary>
-/// Grafik der Torszene (Spur torszenen, Teil C2): Eisflächen je Hallenstufe, Figurtafeln, eingebaute Figuren, Kopfbild und
+/// Grafik der Torszene (Teil C2): Eisflächen je Hallenstufe, Figurtafeln, eingebaute Figuren, Kopfbild und
 /// Palette; zeichnet Bild und Kopfzeile in eine <see cref="Surface"/>.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Bildschirm: Eis im Sichtfenster 320 × 200 oben, Kopfbild <c>kb\246</c> darunter (Zeilen 200 … 239; Video

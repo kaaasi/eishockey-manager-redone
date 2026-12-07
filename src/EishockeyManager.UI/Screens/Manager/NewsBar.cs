@@ -5,9 +5,9 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 
 /// <summary>
 /// Nachrichtenleiste (kb\6) unten im Hauptmenü, solange keine große Kachel gewählt ist und eine neue Nachricht da ist
-/// (Bedingung: <see cref="MainMenuScreen"/>, #170; Aussehen UI-Video 15:10):
+/// (Bedingung: <see cref="MainMenuScreen"/>; Aussehen UI-Video 15:10):
 /// Kopfzeile mit „Keine Nachricht für Sie vorhanden.“ bzw. der Nachricht, darunter das weiße Textfeld,
-/// rechts ▲▼ zum Blättern. Klick auf die Nachricht öffnet den Posteingang (die Kachel „Neuer“ dagegen die Spielvorbereitung, #841).
+/// rechts ▲▼ zum Blättern. Klick auf die Nachricht öffnet den Posteingang (die Kachel „Neuer“ dagegen die Spielvorbereitung).
 /// </summary>
 public static class NewsBar
 {
@@ -25,7 +25,7 @@ public static class NewsBar
     private static StrongBox Of(GameState game) => Cursor.GetValue(game.Finance(game.ActiveManager), _ => new StrongBox());
 
     /// <summary>
-    /// Index der gezeigten Nachricht: zuletzt gewählte, sonst die neueste. Das Original hat kein Feld „gelesen“ (D8 = A, #537):
+    /// Index der gezeigten Nachricht: zuletzt gewählte, sonst die neueste. Das Original hat kein Feld „gelesen“:
     /// die Leiste zeigt die Nachricht, die das Kennzeichen „neue Nachricht“ ausgelöst hat (Datei 0x4B5F4 mit dem Platz der neuen
     /// Nachricht), und blättert von dort (Datei 0x4B9CD). Ändert sich der Speicher, beginnt die Anzeige wieder bei der neuesten.
     /// </summary>
@@ -35,9 +35,9 @@ public static class NewsBar
         var box = Of(game);
         var newest = inbox.Count > 0 ? inbox[^1] : null;
         var oldest = inbox.Count > 0 ? inbox[0] : null;
-        // Hinweis aus Review #546: Fällt an einem Tag eine Meldung weg und kommt eine neue hinzu, bleibt die Anzahl gleich, der
+        // Hinweis aus Review Fällt an einem Tag eine Meldung weg und kommt eine neue hinzu, bleibt die Anzahl gleich, der
         // Index zeigte aber auf eine andere Nachricht. Deshalb gilt auch eine andere neueste bzw. älteste Nachricht als „Speicher
-        // geändert“ (ui-rest Teil 4).
+        // geändert“ (ui-rest).
         if (box.Value < 0 || box.Value >= inbox.Count || box.Count != inbox.Count
             || !ReferenceEquals(box.Newest, newest) || !ReferenceEquals(box.Oldest, oldest))
         {
@@ -86,7 +86,7 @@ public static class NewsBar
         }
         var index = Shown(game);
         var message = inbox[index];
-        // Zeichnen und Öffnen des Posteingangs ändern nichts (AGENTS.md §4, E4 = B, D8 = A): kein Feld „gelesen“ im Original.
+        // Zeichnen und Öffnen des Posteingangs ändern nichts (AGENTS.md §4): kein Feld „gelesen“ im Original.
         // [ORIGINAL] Oberes Feld = Datum der Nachricht („6. Dez. 1993“), weißes Feld = Text in zwei zentrierten Zeilen (7 Zeilen
         // Abstand); DOSBox-Sitzung 2, `file37a_1`, A321: Datum Zeilen 208–212, Text 220–224 und 227–231, Mitte x ≈ 158.
         // [ORIGINAL] Datei 0x4B6F0–0x4B76D: Das Original bricht nicht um, sondern zeichnet die Zeilen der Nachricht (getrennt durch „^“)

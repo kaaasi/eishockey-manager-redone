@@ -2,7 +2,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Ereignissymbole aus kb\13 mit Rahmen, wie das Original sie im Fenster „Saisonende“ und hinter den Vertragsverhandlungen
-/// am Saisonende zeichnet (Spur ui-rest, Runde 17, Teil 2).
+/// am Saisonende zeichnet.
 /// </summary>
 public static class EventSymbols
 {

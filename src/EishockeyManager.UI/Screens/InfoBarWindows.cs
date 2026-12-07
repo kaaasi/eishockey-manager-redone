@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>
-/// Info-Fenster aus der Infoleiste des Hauptmenüs (Spur ui-meldungen, Teil 2, UM-2): Klick auf den Gegnernamen oder auf den
+/// Info-Fenster aus der Infoleiste des Hauptmenüs (UM-2): Klick auf den Gegnernamen oder auf den
 /// eigenen Vereinsnamen öffnet das Gegner-/Vereinsfenster 0x128:0x2A (Datei 0x4D385) mit Seite 2.
 /// </summary>
 /// <remarks>
@@ -16,7 +16,7 @@ namespace EishockeyManager.UI.Screens;
 ///   Nationalteam) – das ist der Vereinsname oben rechts, nicht das Logo („Tag weiter“, <see cref="MainMenuScreen.ContinueLogo"/>).</item>
 /// </list>
 /// Länder zeigt <see cref="TeamInfoWindow"/>, Vereine und Europapokal-Gegner <see cref="ClubInfoWindow"/>. Öffnen und Schließen
-/// ändern keinen Spielzustand; nur der Klick auf den dritten Knopf schaltet die Markierung zum Zusehen um (Spur zusehen).
+/// ändern keinen Spielzustand; nur der Klick auf den dritten Knopf schaltet die Markierung zum Zusehen um.
 /// </remarks>
 public sealed class InfoBarWindows
 {
