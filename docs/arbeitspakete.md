@@ -138,6 +138,7 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** jede Abweichung mit Handbuchseite und Code-Fundstelle (Datei:Zeile) bzw. em.exe-Adresse; Stichprobe des Reviews
   von fünf Aussagen gegen das PDF; keine wörtlichen Abschnitte; `--schnell` entfällt (nur Doku).
 - **Status:** Go Nutzer 07.12.2026 (Opus 5.5); läuft unabhängig von `dosbox-probe` und `kommentare` (nur Doku).
+  Stand 07.12.2026: Teile 1–3 fertig in PR #1193 (Bericht `docs/analyse/handbuch-abgleich.md`, Issues #1194–#1196), Review offen.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
