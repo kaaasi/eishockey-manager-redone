@@ -55,7 +55,7 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
 |---|---|---|---|---|
 | `spielordner` | 1 | P6 | Sonnet 5.5, Erstreview Sonnet 5.5 | klein, keine Spielregel |
-| `dosbox-probe` | 1 | P9 Prototyp (Skript), Probe durch den Nutzer | Opus 5.5, Review Sonnet 5.5 | Nutzer probt, Skript muss beim ersten Mal tragen |
+| `dosbox-probe` | 1 | P9 Prototyp, lokale Session auf JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | unbekannte Umgebung, wenig Raten |
 | `kommentare` | 2 | P4 (R30-D3 = B) | Sonnet 5.5, Erstreview Sonnet 5.5 | nur Kommentare und eine Prüfregel |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
@@ -91,20 +91,29 @@ Plan-Review Sonnet 5.5.
 
 ### Spur `dosbox-probe` – DOSBox-Pflichtprobe automatisieren, Prototyp (Welle 1, P9 Teil 1, R30-D7 = D)
 
-- **Frage:** Lässt sich die Pflichtprobe (Laden einer `*.HOK`, Datum, Konto) auf dem Windows-Rechner des Nutzers per Skript
-  ohne Klicken durchführen? Ergebnis wird dem Nutzer vor dem Ausbau gemeldet (Auftrag P9).
-- **Ort:** Windows-Rechner des Nutzers (Klone unter `C:\Github-Repos\`), DOSBox in einer aktuellen Variante; Tasten per Skript
-  (z. B. PowerShell oder AutoHotkey, Wahl mit Begründung im Bericht), Bildschirmfotos aus DOSBox. Abweichung von N2 („Linux für
-  Automatisierung“) auf Entscheidung des Nutzers.
+- **Frage:** Kann eine lokale Claude-Code-Session auf dem Windows-Rechner des Nutzers die Pflichtprobe (Laden einer `*.HOK`,
+  Datum, Konto) per Skript ohne Klicken durchführen? Ergebnis wird dem Nutzer vor dem Ausbau gemeldet (Auftrag P9).
+- **Ort (Nutzer 07.12.2026, Weg 1):** lokale Claude-Code-Session auf JK-NUC6CAY, die der Nutzer mit dem Kurzaufruf unten
+  startet (kein geplanter Lauf; geplante Läufe erreichen den Rechner nicht). Klone unter `C:\Github-Repos\`
+  (`eishockey-manager-redone`, `eishockey-manager-referenz`, Originaldaten dort unter `original/gamedata`). DOSBox in einer
+  aktuellen Variante (Installation nur nach Rückfrage beim Nutzer); Tasten per Skript (z. B. PowerShell oder AutoHotkey, Wahl mit
+  Begründung im Bericht), Bildschirmfotos aus DOSBox. Abweichung von N2 („Linux für Automatisierung“) auf Entscheidung des Nutzers.
 - **Teile:** 1. Skript unter `tools/dosbox/` im Code-Repo (ohne Originaldaten): DOSBox-Konfiguration mit Autoexec (bindet
   `gamedata` und einen Spielstand-Ordner ein, startet `EM.EXE`), je Lauf neuer DOSBox-Start, Tastenfolge „Spielstand laden“,
-  Bildschirmfoto, Ende; Anleitung `tools/dosbox/README.md` (Voraussetzungen, Aufruf, wo die Bilder landen). 2. Probeanleitung
-  für den Nutzer mit `EXPORT44.HOK`; der Lauf setzt `spur-wartet` und wartet auf das Ergebnis (Nutzer legt Bilder per PR im
-  Referenz-Repo ab oder meldet im PR). 3. Bericht `docs/analyse/dosbox-probe.md` (ohne Bilder): was ging, was nicht, Laufzeit,
-  Vorschlag für den Ausbau (Runde 31) und ob `emtool hok dump` die geschriebenen Stände unter Windows prüfen kann.
-- **Dateien:** `tools/dosbox/` (neu), `docs/analyse/dosbox-probe.md`.
-- **Abnahme:** Skript läuft beim Nutzer bis zum Bildschirmfoto nach dem Laden, oder belegtes Scheitern mit Fehlermeldung;
-  keine Originaldaten oder Bilder im Code-Repo.
+  Bildschirmfoto, Ende; Anleitung `tools/dosbox/README.md` (Voraussetzungen, Aufruf, wo die Bilder landen). 2. Probe in der
+  Session mit `EXPORT44.HOK` (Laden, Datum und Konto im Bildschirmfoto); Bilder bleiben lokal bzw. gehen per PR ins
+  Referenz-Repo (Branch `daten/…`, Merge Nutzer). 3. Bericht `docs/analyse/dosbox-probe.md` (ohne Bilder): was ging, was nicht,
+  Laufzeit, ob sich die DOS-Uhrzeit beim Start festlegen lässt (für P1, Runde 31; sonst DOSBox Staging), Vorschlag für den Ausbau
+  und ob `emtool hok dump` die geschriebenen Stände unter Windows prüfen kann.
+- **Dateien:** `tools/dosbox/` (neu), `docs/analyse/dosbox-probe.md`; im Referenz-Repo nur Bilder per Daten-PR.
+- **Abnahme:** Skript läuft lokal bis zum Bildschirmfoto nach dem Laden, oder belegtes Scheitern mit Fehlermeldung; keine
+  Originaldaten oder Bilder im Code-Repo; Review Sonnet 5.5 (geplanter Lauf, nur Skript und Bericht).
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur: `dosbox-probe`. Agent: Claude Code
+  > (lokal, JK-NUC6CAY). Besonderheiten: Klone unter `C:\Github-Repos\`, Originaldaten aus dem Referenz-Klon; Software nur nach
+  > Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
+
 - **Status:** wartet auf Go.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
