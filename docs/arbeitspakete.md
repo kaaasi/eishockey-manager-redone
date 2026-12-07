@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 30 – Übernahmen nach dem Vergleich mit OpenEM, Welle A (Plan 06.12.2026, Entscheidungen 07.12.2026, Go offen)
+## Aktuelle Runde: Runde 30 – Übernahmen nach dem Vergleich mit OpenEM, Welle A (Plan 06.12.2026, Entscheidungen und Go 07.12.2026)
 
 Runde 29 abgeschlossen am 02.12.2026: [archiv/runde-29.md](archiv/runde-29.md). Stand: Testversion **0.9** veröffentlicht
 (Vorabversion, Tag `v0.9`); Restliste V = 0, X = 0, D = 3; Abweichungsliste
@@ -32,6 +32,7 @@ A** – Emulator-Harness im privaten Referenz-Repo bzw. als eigenes Werkzeug au�
 Linux werden parallel entwickelt (Build, Tests, Start), veröffentlicht wird später nur Windows. **R30-D7 = D** –
 DOSBox-Probe auf dem Windows-Rechner des Nutzers (DOSBox und Tastenskript). **R30-D5 = A** – eine Welle je Runde (Ausblick
 unten); Runde 35 endet mit der Testversion **0.91** statt v1.0, der Nutzer testet sie und meldet Befunde, v1.0 danach.
+**Go Nutzer 07.12.2026** für alle Spuren von Runde 30 samt Folgeläufen, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
 **Regeln der Runde:**
 
@@ -87,7 +88,7 @@ Plan-Review Sonnet 5.5.
   `src/EishockeyManager.UI/Screens/`; Tests dazu; README Abschnitt „Originaldateien bereitstellen“ (zwei Sätze).
 - **Abnahme:** synthetischer Test mit großgeschriebener Kopie (temporärer Ordner, Dateinamen gespiegelt, keine Originalinhalte);
   Test „ohne Daten → Meldung, kein Ende“ auf Ebene der Startlogik; Bildschirmfoto der Meldung; `--schnell`.
-- **Status:** wartet auf Go.
+- **Status:** Go 07.12.2026, Start nach Merge des Plans.
 
 ### Spur `dosbox-probe` – DOSBox-Pflichtprobe automatisieren, Prototyp (Welle 1, P9 Teil 1, R30-D7 = D)
 
@@ -114,7 +115,7 @@ Plan-Review Sonnet 5.5.
   > (lokal, JK-NUC6CAY). Besonderheiten: Klone unter `C:\Github-Repos\`, Originaldaten aus dem Referenz-Klon; Software nur nach
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
 
-- **Status:** wartet auf Go.
+- **Status:** Go 07.12.2026, Start nach Merge des Plans.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
@@ -130,7 +131,7 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** `git diff --stat` und ein Skript zeigen: nur Kommentarzeilen geändert (Build-Ausgabe der Assemblies ohne
   Doc-Datei gleich); Markerliste ohne `--write` unverändert (gleiche IDs, gleiche Klassen); Prüfregel schlägt bei einem
   eingefügten Verweis an; alle drei Läufe (Änderung an `tools/pruefen.sh`).
-- **Status:** wartet auf Go; Start erst nach Merge von Welle 1 (und ggf. der Spuren der Nutzerbefunde).
+- **Status:** Go 07.12.2026; Start erst nach Merge von Welle 1 (und ggf. der Spuren der Nutzerbefunde).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
