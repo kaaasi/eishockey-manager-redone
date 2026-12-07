@@ -67,6 +67,8 @@ Originaldarstellung bleibt unverändert.
 - **Bitgenauer Zufallsmodus (10.11.2026, Rückfrage zu R15-D2):** eine einzige Borland-`rand`-Quelle mit belegter
   Aufrufreihenfolge (Original `srand(time(0))`, Datei 0x25B31). Voraussetzung für einen exakten Abgleich mit Originalständen;
   bis dahin vergleicht `emtool abgleich` zufallsabhängige Felder über Invarianten und Bereiche (R15-D2 = A).
+  **Überholt (R30-D2 = A, Nutzer 07.12.2026):** kein abschaltbarer Modus; der Original-Zufall ersetzt `GameRandom` vollständig
+  (P1 in Runde 31, [analyse/openem-uebernahme.md](../analyse/openem-uebernahme.md)).
 
 - **Verjüngung des Spielerpools (01.11.2026):** Im Original altern die 200 Poolspieler jede Saison um ein Jahr (em.exe 0x274A7)
   und bekommen beim Saisonwechsel nur neue Namen (0x5ACA0); ein Laufbahnende gibt es nicht, die Transferliste wird über die
