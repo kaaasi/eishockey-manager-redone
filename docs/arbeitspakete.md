@@ -90,7 +90,7 @@ Plan-Review Sonnet 5.5.
   `src/EishockeyManager.UI/Screens/`; Tests dazu; README Abschnitt „Originaldateien bereitstellen“ (zwei Sätze).
 - **Abnahme:** synthetischer Test mit großgeschriebener Kopie (temporärer Ordner, Dateinamen gespiegelt, keine Originalinhalte);
   Test „ohne Daten → Meldung, kein Ende“ auf Ebene der Startlogik; Bildschirmfoto der Meldung; `--schnell`.
-- **Status:** Go 07.12.2026, Start nach Merge des Plans.
+- **Status:** Go 07.12.2026. Draft-PR #1185, Teil 1 und 2 umgesetzt (Branch `paket/spielordner`), Prüfung siehe PR.
 
 ### Spur `dosbox-probe` – DOSBox-Pflichtprobe automatisieren, Prototyp (Welle 1, P9 Teil 1, R30-D7 = D)
 
