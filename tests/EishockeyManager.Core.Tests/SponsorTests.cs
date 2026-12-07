@@ -36,7 +36,7 @@ public class SponsorTests
 
         var contract = game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 1);
         Assert.NotNull(contract);
-        // Spur saison-geld Teil 2 (F06/A888, R15-E2 = C): [ORIGINAL] je Bande das erste freie Feld ab Feld 0 (Datei 0x2BAD9,
+        // (F06/A888): [ORIGINAL] je Bande das erste freie Feld ab Feld 0 (Datei 0x2BAD9,
         // 0x2BADE–0x2BB6D), Betrag je Feld (0x3E657, Datei 0x3E70C–0x3E734); vorher [6, 0] und einmal 7.000.
         Assert.Equal([0, 1], contract!.Boards);
         Assert.Equal(before + 2 * 7_000, game.MonthlyIncome(me));
@@ -68,7 +68,7 @@ public class SponsorTests
         game.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 0);
         var sponsorsBefore = game.Finance(me).Book.Current(FinanceCategory.Sponsoren);
 
-        // bis zum nächsten Monatsersten: Buchung am Monatsletzten, Ablauf am 1. (#133, #134)
+        // bis zum nächsten Monatsersten: Buchung am Monatsletzten, Ablauf am 1.
         var day = game.FinanceDay + 1;
         while (SeasonCalendar.LayoutDate(day).Day != 1)
             day++;
@@ -82,13 +82,13 @@ public class SponsorTests
     [Fact]
     public void Offers_AtStartForEveryPartner_WithinTheOriginalEnvelope()
     {
-        // Spur finanzen-2/finanzen-werbung: Bei einem Spiel über eine Saison bekommt beim Spielstart jede Art und jeder
-        // Partner ein Angebot ohne Würfeln (em.exe 0x2A051, #133); Beträge liegen zwischen den Grenzen der Angebotsformel
+        // /finanzen-werbung: Bei einem Spiel über eine Saison bekommt beim Spielstart jede Art und jeder
+        // Partner ein Angebot ohne Würfeln (em.exe 0x2A051); Beträge liegen zwischen den Grenzen der Angebotsformel
         // (0x3FC1A) für die beim Start gespeicherte Bewertung (0x97CE).
-        // Spur tagesablauf (#699 Punkt 2, R15-E1 = A): Im ersten Menü ist der Tageswechsel zu Tag 0 gerechnet; dessen Tagesabschluss
+        // Im ersten Menü ist der Tageswechsel zu Tag 0 gerechnet; dessen Tagesabschluss
         // bewertet neu (0x3F833, Datei 0x55230). Die Angebote tragen weiter die Startbewertung, die aktuelle Bewertung ist die von
         // Tag 0 (vorher: beide gleich, weil Tag 0 erst nach dem ersten Menü lief).
-        // R725-04: Die Startbewertung wird unabhängig von den Angeboten bestimmt – Bewertung des Startzustands, bevor die
+        // Die Startbewertung wird unabhängig von den Angeboten bestimmt – Bewertung des Startzustands, bevor die
         // Wettbewerbe angemeldet sind (InitializeManagerSystems: RenewOffers vor InitializeCompetitions), an einer Kopie ohne
         // Wettbewerbe; für diesen Start hängt sie nicht vom Zufall ab (MinRandom = MaxRandom). Tag 0 bewertet mit Pokal und
         // Europapokal neu, deshalb weicht die aktuelle Bewertung hier ab (67 → 70). [APPROX] Ob das Original die Wettbewerbe
@@ -100,7 +100,7 @@ public class SponsorTests
         var ads = game.Ads(me);
         Assert.Equal(SponsorRating.Compute(game, me), game.Finance(me).SponsorRating);
         var start = SaveGame.Load(SaveGame.Save(game)).Game!;
-        // Spur zufallsstrom Teil 4 (R15-E2 = C): Der Europapokal ist bei den Werbeangeboten schon ausgelost ([ORIGINAL] Datei 0x298B1 vor
+        // Der Europapokal ist bei den Werbeangeboten schon ausgelost ([ORIGINAL] Datei 0x298B1 vor
         // der Managerschleife mit 0x2A03B), der DEB-Pokal noch nicht (Datei 0x43A8C) – Kopie nur ohne DEB-Pokal (vorher ohne alle
         // Wettbewerbe: 67; Rückschaltprobe: alter Code + dieser Test → rot, 67 ≠ 70).
         start.Competitions.RemoveAll(c => c is DebCup);

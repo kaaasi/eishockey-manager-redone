@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Optionsbildschirm des Originals (em.exe 0x2CD1C, Spur optionen-wirkung Teil 2): Schalter, Regler, Zeichnung.
+/// Optionsbildschirm des Originals (em.exe 0x2CD1C): Schalter, Regler, Zeichnung.
 /// Vorher rot: Typ <see cref="GameOptionsScreen"/> fehlte, die Optionen waren nur lesend angezeigt.
 /// </summary>
 public class GameOptionsScreenTests
@@ -15,7 +15,7 @@ public class GameOptionsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.OpenTile("Einstellungen"); // #836 (R15-E2 = C): Kachel öffnet das Optionsfenster direkt (Original 0x2CD1C)
+        d.OpenTile("Einstellungen"); // Kachel öffnet das Optionsfenster direkt (Original 0x2CD1C)
         return (d, Assert.IsType<GameOptionsScreen>(d.Host.Current), d.Host.Game!);
     }
 
@@ -167,10 +167,10 @@ public class GameOptionsScreenTests
     {
         var (d, _, _) = Open();
         d.RightClick(100, 100);
-        Assert.IsType<MainMenuScreen>(d.Host.Current); // #836: zurück ins Hauptmenü wie im Original
+        Assert.IsType<MainMenuScreen>(d.Host.Current); // zurück ins Hauptmenü wie im Original
     }
 
-    /// <summary>Zusatzschalter „Ganzer Tag“ (#349): Vorgabe aus, Klick schaltet die Einstellung um.</summary>
+    /// <summary>Zusatzschalter „Ganzer Tag“: Vorgabe aus, Klick schaltet die Einstellung um.</summary>
     [GameDataFact]
     public void ManagerDaySwitch_TogglesOption()
     {

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur bedienung Teil 2: B12 (A296) und B18 (A297, A301) nach docs/archiv/analyse/re-abweichungen.md (Hauptmenü Datei 0x44E22,
+/// B12 (A296) und B18 (A297, A301) nach docs/archiv/analyse/re-abweichungen.md (Hauptmenü Datei 0x44E22,
 /// Schleife 0x4535B–0x4592F). Vorher rot: Rechtsklick wählte ab, Logo und Kacheln nur links, Klick auf den Kopf wählte ab,
 /// Markierung als gelbe Unterkante.
 /// </summary>
@@ -54,7 +54,7 @@ public class BedienungHauptmenueTests
     }
 
     /// <summary>
-    /// B12 / Befund #1014 (BD-01): Vereins- und Gegnername in der Infoleiste öffnen ihr Fenster nur mit links (Datei
+    /// B12 / Befund (BD-01): Vereins- und Gegnername in der Infoleiste öffnen ihr Fenster nur mit links (Datei
     /// 0x45375–0x453DF, nur linke Maustaste DGROUP 0x5A16 = 1). Rückschaltprobe: <c>Clicked</c> → <c>Clicked || RightClicked</c> macht rot.
     /// </summary>
     [GameDataFact]

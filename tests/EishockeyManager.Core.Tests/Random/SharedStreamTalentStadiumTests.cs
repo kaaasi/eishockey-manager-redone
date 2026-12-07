@@ -4,10 +4,10 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Teil 2 (N3 = B): Talent (A388), Stadionausbau (A510), versteckte Werte (A675, A676), neuer Manager (A464,
+/// Talent (A388), Stadionausbau (A510), versteckte Werte (A675, A676), neuer Manager (A464,
 /// Kader und Tendenz) ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>; die Wanderung der Teamwerte (A107) geht
 /// in der Satzfolge des Originals. Jede Probe rechnet die Folge der Würfe mit einer Kopie des Stroms nach (Fundstellen in
-/// em.exe). Vor der Spur rot: gezogen wurde aus <c>FinanceRandom</c>, <c>TrendRandom</c> bzw. einer aus dem Strom abgeleiteten
+/// em.exe). Vor der gezogen wurde aus <c>FinanceRandom</c>, <c>TrendRandom</c> bzw. einer aus dem Strom abgeleiteten
 /// Quelle, die Wanderung ging nach Vereinsindex.
 /// </summary>
 public class SharedStreamTalentStadiumTests

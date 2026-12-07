@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonende, Teil 1 (#1127, Review #1123 P2-1): Startordnung der Folgesaison nach doppeltem Platz in der Aufstiegsrunde.
+/// Startordnung der Folgesaison nach doppeltem Platz in der Aufstiegsrunde.
 /// [ORIGINAL] em.exe behält die Platzliste DGROUP 0x5CCB und tauscht Vereinssätze (0x36169), erst Gruppe 0 (Bundesliga/2. Liga),
 /// dann Gruppe 1 (2. Liga/Oberliga, Datei 0x56137–0x5636D). FILE85 (Platzliste 0x5CCB, Bild `file85_17`): 2. Liga
 /// EC BAD NAUHEIM, KÖLNER EC, ERC SCHWENNINGEN, …, ESC FRANKFURT, EV FÜSSEN.
@@ -97,7 +97,7 @@ public class SaisonendeStartordnungTests
     }
 
     /// <summary>
-    /// #1144: Satzfolge am 29. April vor der Mischung (<see cref="GameState.SeasonEndDriftOrder"/>, Grundlage der Mischung
+    /// Satzfolge am 29. April vor der Mischung (<see cref="GameState.SeasonEndDriftOrder"/>, Grundlage der Mischung
     /// 0x35EDD und der Wanderung 0x09D1B(10)) wie die Sätze nach beiden Gruppen (0x36169). Vorher rot: Satz von Weißwasser trug
     /// den Zwischenstand Kassel (zieht in die Oberliga weiter), Bad Nauheim stand hinten in der 2. Liga.
     /// </summary>
@@ -121,7 +121,7 @@ public class SaisonendeStartordnungTests
     }
 
     /// <summary>
-    /// #1144 mit Originaldaten: FILE84 bis zum 29. April; in der Satzfolge der 2. Liga vor der Mischung steht EC BAD NAUHEIM auf
+    /// mit Originaldaten: FILE84 bis zum 29. April; in der Satzfolge der 2. Liga vor der Mischung steht EC BAD NAUHEIM auf
     /// dem Satz von ES WEIßWASSER ([ORIGINAL] Gruppe 1 nach Gruppe 0, Datei 0x56137–0x5636D), EC KASSEL fehlt (Oberliga).
     /// </summary>
     [GameDataFact]

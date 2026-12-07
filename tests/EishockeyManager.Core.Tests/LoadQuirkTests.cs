@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur pruefung-karte Teil 5 (Entscheidung Nutzer 09.11.2026, C): Ladeeigenheit des Markierungstags beim HOK-Import
+/// (09.11.2026, C): Ladeeigenheit des Markierungstags beim HOK-Import
 /// (<c>GameState.LoadQuirk.cs</c>, em.exe Datei 0x437D5 → 0x54C9F mit <c>bp+6</c> ≠ 0 → 0x54D41 → 0x55073 → 0x55204).
 /// </summary>
 public class LoadQuirkTests
@@ -19,8 +19,8 @@ public class LoadQuirkTests
     /// <summary>
     /// [ORIGINAL] Nur FILE22, FILE44, FILE77 und FILE84A (Zähler 217, Tagesindex 0xA969 = 216) sind im Menü des Markierungstags gesichert; alle übrigen
     /// Stände haben Zähler = Index (auch FILE18/FILE19/FILE21/FILE47/FILE49 am 14. April mit 217/217) und keinen Versatz.
-    /// FILE84A ist FILE44 mit <c>emtool hok patch</c> (Konto, Tausch, Start-Liga; Zähler und Tagesindex unverändert, Referenz-PR #44),
-    /// kein eigener Originalstand (#1105). FILE77 (Runde 22, Sitzung 2, Referenz-PR #47: „14.04.1994 (Markierungstag) … im Hauptmenü
+    /// FILE84A ist FILE44 mit <c>emtool hok patch</c> (Konto, Tausch, Start-Liga; Zähler und Tagesindex unverändert, Referenz-),
+    /// kein eigener Originalstand. FILE77 (Sitzung 2, Referenz-„14.04.1994 (Markierungstag) … im Hauptmenü
     /// gesichert“, README <c>original/spielstaende/</c>) ist ebenfalls ein Stand vom Markierungstag.
     /// </summary>
     [GameDataFact]
@@ -92,7 +92,7 @@ public class LoadQuirkTests
     }
 
     /// <summary>
-    /// #703 (R701-03, Gegenproben M07–M09): Nach dem Import von FILE44 (Versatz 1) rechnet die WM-Schleife mit dem Zähler mit Versatz
+    /// (Gegenproben M07–M09): Nach dem Import von FILE44 (Versatz 1) rechnet die WM-Schleife mit dem Zähler mit Versatz
     /// (<see cref="GameState.Counter"/>(d) = d + 2). FILE44 hält danach erst am Saisonende (ein Halt 216 → 231), sichtbar ist also
     /// nur die Summe: Schritt (c) (0x07169 nach den WM-Spielen der Tage mit Zähler ≡ 0/4, Datei 0x5561A–0x5565C) läuft zweimal –
     /// Marktverfall 99 → 79 (Datei 0x071BB) und einmal die Heilung im Kaderteil (Zähler 224, Datei 0x07C12) –, Schritt (d)

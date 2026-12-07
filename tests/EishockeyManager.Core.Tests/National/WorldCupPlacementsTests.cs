@@ -5,7 +5,7 @@ using Xunit;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 2 (Nationalteam): Schreibstelle der WM-Platzierungen (em.exe Datei 0x311CF–0x31351).
+/// (Nationalteam): Schreibstelle der WM-Platzierungen (em.exe Datei 0x311CF–0x31351).
 /// </summary>
 public class WorldCupPlacementsTests
 {

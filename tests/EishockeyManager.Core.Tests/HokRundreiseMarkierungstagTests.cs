@@ -6,8 +6,8 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-rundreise (Runde 29, #1128): HOK-Export eines im Menü des Markierungstags gesicherten Stands (FILE44, FILE84A: Zähler
-/// 217, Tagesindex 216) nach dem Import. Probe aus #1125 (Review <c>docs/reviews/2026-12-01-abschluss-laden-speichern.md</c> P2-1):
+/// HOK-Export eines im Menü des Markierungstags gesicherten Stands (FILE44, FILE84A: Zähler
+/// 217, Tagesindex 216) nach dem Import. Probe (Review <c>docs/reviews/2026-12-01-abschluss-laden-speichern.md</c> P2-1):
 /// Import → Export → Import scheiterte mit „Tagesindex 217 (DGROUP 0xA969) vor Zähler 218 außerhalb des 13. April“.
 /// </summary>
 public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
@@ -45,7 +45,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Abnahme #1128: Import → Export → Import gelingt für FILE18 und FILE92 (Stände ohne Markierungstag); Datum, Zählerstand und
+    /// Abnahme Import → Export → Import gelingt für FILE18 und FILE92 (Stände ohne Markierungstag); Datum, Zählerstand und
     /// Konto bleiben, und ab dem zweiten Import ist die Rundreise ein Fixpunkt (Export und Spielstand des Remakes byte-gleich). Der
     /// erste Import gleicht dem zweiten nicht byte-weise: Der Import holt bekannte Felder nicht zurück (Feldkarte,
     /// OriginalExportRoundTripTests.KnownLoss). FILE44/FILE84A: <see cref="Reimport_AfterMarkerDayLoad_CountsOnEachLoad_LikeFile84B"/>.
@@ -74,7 +74,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Abnahme #1128 mit #1145 (Nutzer 01.12.2026, E2 = A): Import → Export → Import gelingt für FILE44 und FILE84A (vorher rot:
+    /// Abnahme: Import → Export → Import gelingt für FILE44 und FILE84A (vorher rot:
     /// „Tagesindex 217 … vor Zähler 218“). Wie im Original zählt jedes Laden eines solchen Stands einen Tag weiter: Der Re-Import
     /// des Exports (15.04., 218/216 wie FILE84B) steht wie der Import von FILE84B auf „Montag, 16. April“ (Zähler 219, Versatz 2),
     /// der nächste auf „Dienstag, 17. April“ (Versatz 3, [APPROX] ohne Originalstand); Tag des Remakes und Kader bleiben.
@@ -105,7 +105,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// [ORIGINAL] #1145 (Nutzer 01.12.2026, E2 = A), Regressionstest (vorher rot: Versatz 0, Tag 217, „Sonntag, 15. April“): FILE84 und
+    /// [ORIGINAL], Regressionstest (vorher rot: Versatz 0, Tag 217, „Sonntag, 15. April“): FILE84 und
     /// FILE84B sind nach dem Laden eines Markierungstag-Stands gesichert (Datum 15.04.1994, Zähler 218, Tagesindex 216 = Zähler − 2).
     /// Index 216 trägt weiter die Markierung 255, das Original zählt beim Laden erneut weiter (Datei 0x54D41 → 0x55073 → 0x55204,
     /// GameState.LoadQuirk.cs): Zähler 219, „Montag, 16. April“; der Tag des Remakes bleibt der Index 216, Versatz 2.
@@ -127,9 +127,9 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// [ORIGINAL] #1145, Beleg <c>original/spielstaende/bilder/file85_02.png</c>: FILE84 geladen und bis zum Saisonwechsel gespielt →
+    /// [ORIGINAL] Beleg <c>original/spielstaende/bilder/file85_02.png</c>: FILE84 geladen und bis zum Saisonwechsel gespielt →
     /// „Saisonende“ am „Montag, 1. Mai 1994“ (vorher rot: Finanztag 231, 29. April). FILE44 (Versatz 1) bleibt beim 30. April
-    /// (<c>file46_2</c>). #1154 (Review #1153 P2-1, vorher rot: „Dienstag, 1. Mai 1994“): ganze Datumszeile des Fensters
+    /// (<c>file46_2</c>). (vorher rot: „Dienstag, 1. Mai 1994“): ganze Datumszeile des Fensters
     /// (<c>game.DateText</c>); der Wochentag kommt aus dem Zähler 233 des Saisonendes (Datei 0x26F55), wie <c>export44_2</c> und
     /// <c>export84_2</c> (Pflichtprobe EXPORT44/EXPORT84, Referenz-Repo).
     /// </summary>
@@ -149,7 +149,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// [ORIGINAL] #1155 (Review #1153 P2-2), Regressionstest (vorher rot: Teamwertsumme 232, Grundeinnahme 9.666 DM): Nach dem
+    /// [ORIGINAL] Regressionstest (vorher rot: Teamwertsumme 232, Grundeinnahme 9.666 DM): Nach dem
     /// zweiten Tageswechsel des Ladens stellt das Original je Manager neu auf (0x426BC, nur mit „automatisch aufstellen“) und schreibt
     /// die Vereinsfelder 0x18–0x1B aus der Aufstellung (0x952C(m, 0), Datei 0x552E3–0x55329). FILE84A (gepatcht <c>tausch=2:3</c>)
     /// trägt auf Satz 3 noch die Felder des getauschten Vereins (31 33 4F 35); FILE84B (FILE84A im Original geladen und gesichert)
@@ -171,7 +171,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// [ORIGINAL] #1155, Pflichtprobe EXPORT84 (<c>export84_2</c>: Saisonende „−1.554.918 DM“, 12. Platz, keine Prämie; vorher rot:
+    /// [ORIGINAL] Pflichtprobe EXPORT84 (<c>export84_2</c>: Saisonende „−1.554.918 DM“, 12. Platz, keine Prämie; vorher rot:
     /// −1.554.709): Konto am Saisonende wie nach dem Laden von FILE84 (<c>file85_02</c>). Die 1 DM Abstand ist die bekannte
     /// Drittel-Rundung (FILE44/<c>file46_2</c>, EXPORT44/<c>export44_2</c>).
     /// </summary>
@@ -189,7 +189,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// #1156 (Review #1153 P3-1): Das Laden rechnet genau einen Tagesabschluss – den des neuen Zählers (Datei 0x55204, 0x3ED01). Die
+    /// Das Laden rechnet genau einen Tagesabschluss – den des neuen Zählers (Datei 0x55204, 0x3ED01). Die
     /// Abschlüsse bis zum gesicherten Zähler stecken im HOK (FILE84: 218 = 15. April). Probe am Zinskonto (DGROUP 0x2A0, Drittel): nach
     /// dem Import genau ein Tageszins mehr als im HOK. Vorher unentdeckt: ohne den Sprung des Finanztags ohne Abschluss
     /// (<c>GameState.ReopenMarkerDayAfterLoad</c>) liefen beim Laden von FILE84 zwei Abschlüsse (15. und 16. April). FILE44 und
@@ -235,7 +235,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Mehrsaisonprobe zu #1145: Versatz 2 von FILE84 übersteht Speichern und Laden des Remakes und endet beim Saisonwechsel
+    /// Mehrsaisonprobe zu Versatz 2 von FILE84 übersteht Speichern und Laden des Remakes und endet beim Saisonwechsel
     /// (Datei 0x26F55); danach vier Saisonwechsel ohne Versatz, passiv und aktiv (je Saison ein Stadionauftrag).
     /// </summary>
     [GameDataTheory]

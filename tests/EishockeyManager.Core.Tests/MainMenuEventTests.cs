@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur ui-meldungen, Teil 4 (E4 = B, Entscheidung Nutzer 03.11.2026): was das Hauptmenü des Originals beim Aufbau ändert, als
+/// (03.11.2026): was das Hauptmenü des Originals beim Aufbau ändert, als
 /// Ereignis im Spielkern (<see cref="GameState.OnMainMenu"/>, Hauptmenü Datei 0x44E22, Prüfung <c>docs/archiv/analyse/re-runde-12.md</c> E4).
 /// </summary>
 public class MainMenuEventTests
@@ -34,7 +34,7 @@ public class MainMenuEventTests
 
         Assert.True(game.OnMainMenu(a, isReturn: true));
         Assert.False(a.HasNewMessage);
-        Assert.False(game.OnMainMenu(a, isReturn: true)); // zweiter Aufbau: keine Leiste; die Nachricht bleibt im Speicher (kein Feld „gelesen“, D8 = A)
+        Assert.False(game.OnMainMenu(a, isReturn: true)); // zweiter Aufbau: keine Leiste; die Nachricht bleibt im Speicher (kein Feld „gelesen“)
         Assert.NotEmpty(game.Inbox(a));
     }
 
@@ -127,11 +127,11 @@ public class MainMenuEventTests
     }
 }
 
-/// <summary>ui-rest Teil 4 (R12U-04, #540): Der erste Managerzug eines neuen Spiels zieht den Faktor (Datei 0x44E3F).</summary>
+/// <summary>ui-rest Teil 4: Der erste Managerzug eines neuen Spiels zieht den Faktor (Datei 0x44E3F).</summary>
 public class FirstTurnFactorTests
 {
     /// <summary>
-    /// Spur zufallsstrom (A533, N3 = B; R15-E2 = C): Der Faktor des ersten Zugs kommt aus dem gemeinsamen Strom (Datei 0x44E3F →
+    /// A533: Der Faktor des ersten Zugs kommt aus dem gemeinsamen Strom (Datei 0x44E3F →
     /// 0x0C037) und folgt damit der Saat des Spiels. Vorher zog er aus der eigenen Quelle <c>TurnRandom</c>, deren Startwert nur
     /// von Saison und Managern abhing – jede Saat ergab denselben Faktor (99), ebenso der abgeleitete Ersatzwert.
     /// </summary>

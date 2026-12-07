@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur kader-transfer, Teil 2 (A368, A369): Anzeige der neuen Kaderplatzfelder im Spielerdaten-Fenster (0x041AC) und in der
+/// (A368, A369): Anzeige der neuen Kaderplatzfelder im Spielerdaten-Fenster (0x041AC) und in der
 /// Hinweiszeile (0x41683). Vorher rot: Versicherung „ja“ statt der Prämie, „Verletzt.“ ohne Art.
 /// </summary>
 public class SquadSlotFieldsUiTests

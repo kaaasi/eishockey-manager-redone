@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// A1050 (Runde 29, R29-E4 = B): Kaderlauf des Saisonwechsels zwischen Vertragsablauf und Poolschleife wie in em.exe 0x26F20
+/// A1050: Kaderlauf des Saisonwechsels zwischen Vertragsablauf und Poolschleife wie in em.exe 0x26F20
 /// (<c>docs/analyse/a1050-kaderlauf.md</c>, Nachbildung <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c>).
 /// </summary>
 public class A1050KaderlaufTests
@@ -105,7 +105,7 @@ public class A1050KaderlaufTests
     }
 
     /// <summary>
-    /// A1050-2 ohne Versicherung (#1175, R1173 P2-1): Nachricht Art 6 „NAME ist Sportinvalide.“ / „Er verläßt Ihre Mannschaft
+    /// A1050-2 ohne Versicherung: Nachricht Art 6 „NAME ist Sportinvalide.“ / „Er verläßt Ihre Mannschaft
     /// endgültig.“ (Datei 0x2773F–0x27765; Text em.exe Datei ab 0x19500, Eintrag 53 + 6), Konto unverändert, Platz frei und neu.
     /// Rot vorher: „NAME ist invalide.“.
     /// </summary>

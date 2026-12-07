@@ -53,7 +53,7 @@ public class NewsBarDosboxTests
         Assert.Equal(212, Rows(s, 100, 220, 203, 216)!.Value.Last);
         Assert.Equal(224, Rows(s, 90, 225, 217, 226)!.Value.Last);
         Assert.Equal(231, Rows(s, 90, 225, 226, 234)!.Value.Last);
-        // R14UR-07: Zeile 1 x 95–221, Zeile 2 x 133–183 (`file37a_1`), exakt
+        // Zeile 1 x 95–221, Zeile 2 x 133–183 (`file37a_1`), exakt
         Assert.Equal((95, 221), Cols(s, 90, 225, 217, 226)!.Value);
         Assert.Equal((133, 183), Cols(s, 90, 225, 227, 232)!.Value);
         Assert.Null(Rows(s, 90, 225, 232, 237)); // keine dritte Zeile

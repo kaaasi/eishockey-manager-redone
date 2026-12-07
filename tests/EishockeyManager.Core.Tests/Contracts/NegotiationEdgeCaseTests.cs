@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 4: Testlücken aus den Reviews R8W3I-10 (Ergebnis „unfair“ der
+/// Teil 4: Testlücken aus den 3I-10 (Ergebnis „unfair“ der
 /// Vertragsverhandlung), R8W3I-16 (Umkehrung des Gegenbeispiels nach dem Saisonende) und SW-01 (Zugfolge der Werbebewertung
 /// bei einem Spieler mit Angebot).
 /// </summary>

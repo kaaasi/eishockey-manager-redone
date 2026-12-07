@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>#1135 (R1132 AW-01): Tore der WM-Endrunde stehen bei dem Land, das sie erzielt hat.</summary>
+/// <summary> (R1132 AW-01): Tore der WM-Endrunde stehen bei dem Land, das sie erzielt hat.</summary>
 public class WorldCupKnockoutAnzeigeTests
 {
     private static GameState CreateGame(int seed)

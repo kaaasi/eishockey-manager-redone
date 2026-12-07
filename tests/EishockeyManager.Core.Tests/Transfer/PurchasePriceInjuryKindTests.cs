@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 2: Spielerdaten im Modell (Inventur A360, A368, A369; P2 Nr. 8). Kaufpreis
+/// Teil 2: Spielerdaten im Modell (Inventur A360, A368, A369; P2 Nr. 8). Kaufpreis
 /// (Kaderplatz +0x2C, <see cref="Player.PurchasePrice"/>) und Verletzungsart (+0x17, <see cref="Player.InjuryKind"/>).
 /// Vorher rot: das Remake führte beide nicht (kein Feld; Spielerdaten-Fenster und Hinweiszeile ohne Werte).
 /// </summary>

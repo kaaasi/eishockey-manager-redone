@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Teil 1 (A275, A277): Punkte hinter dem Pokalergebnis = Marken des Spiels. [ORIGINAL] Anzeige
+/// (A275, A277): Punkte hinter dem Pokalergebnis = Marken des Spiels. [ORIGINAL] Anzeige
 /// 0x32E23, je + 30 ein Punkt (Datei 0x338AB–0x338E3); zwei Punkte nach einem Tor in der Verlängerung (0x38402,
 /// eisbaeren_f44_01330 „4: 3..“). Vorher: ein Punkt nur bei Penaltysieger, nach Verlängerung keiner.
 /// </summary>

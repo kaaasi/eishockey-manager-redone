@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 6: Proben aus den Reviews der Runde 9 (#347, R9T-P3-01). Mutationen, die bisher ohne roten Test
+/// Teil 6: Proben aus den Reviews der. Mutationen, die bisher ohne roten Test
 /// blieben, bekommen eine Probe mit festem Zufall.
 /// </summary>
 public class DrawIndexTests
@@ -23,7 +23,7 @@ public class DrawIndexTests
 
     /// <summary>
     /// [ORIGINAL] Datei 0x495D8–0x49628: Index random(1, 179), mit random(0, 5) = 0 stattdessen random(180, 199) – ein Sechstel
-    /// Nationalspieler. Vorher grün auch mit random(0, 4) (Mutation aus R9T-P3-01): kein Test hielt die Grenzen fest.
+    /// Nationalspieler. Vorher grün auch mit random(0, 4) (Mutation -01): kein Test hielt die Grenzen fest.
     /// </summary>
     [Fact]
     public void DrawIndex_NationalShareIsOneInSix()

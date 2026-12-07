@@ -4,9 +4,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Teil 3 (N3 = B), Tageslauf und Managerzug: Lösen der Transfersperre (A521), Tendenz im Tageslauf (A524),
+///, Tageslauf und Managerzug: Lösen der Transfersperre (A521), Tendenz im Tageslauf (A524),
 /// Faktor je Managerzug (A533) ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der Stelle des Originals; die
-/// Quellen <c>TrendRandom</c> und <c>TurnRandom</c> entfallen (Rest von A725, Spielstand Schema 53). Vor der Spur rot: gezogen
+/// Quellen <c>TrendRandom</c> und <c>TurnRandom</c> entfallen (Rest von A725, Spielstand Schema 53). Vor der gezogen
 /// wurde aus <c>ContractRandom</c>, <c>TrendRandom</c> und <c>TurnRandom</c>.
 /// </summary>
 public class SharedStreamDailyRunTests
@@ -32,8 +32,8 @@ public class SharedStreamDailyRunTests
         var (game, twin) = (Create(3), Create(3));
         var manager = game.Managers[0];
         var day = game.CurrentDay;
-        // Spur saison-geld (T03/A829, R15-E2 = C): Ohne Sperre, ohne Gebote und ohne eigene Markt-Plätze zieht der Markt-Teil je
-        // Platz random(0, 3) (Datei 0x07215, vor der Prüfung des Gebots Datei 0x07227); bis Runde 25 hier „zieht nichts“ (widerlegt,
+        // (T03/A829): Ohne Sperre, ohne Gebote und ohne eigene Markt-Plätze zieht der Markt-Teil je
+        // Platz random(0, 3) (Datei 0x07215, vor der Prüfung des Gebots Datei 0x07227) („zieht nichts“ ist widerlegt,
         // docs/archiv/analyse/re-abweichungen.md T03). Die Probe rechnet den Verfallswurf je Platz mit.
         var plain = Copy(game.Random);
         foreach (var _ in twin.TransferMarket.Listings)

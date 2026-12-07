@@ -53,7 +53,7 @@ public class TransferTests
         var listing = game.TransferMarket.Listings[0];
         var from = listing.From;
         var money = manager.Money = 1_000_000;
-        var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D; R8-C01)
+        var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
 
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, offer, loan: false));
         Assert.Contains(listing.Player, club.Players);
@@ -61,7 +61,7 @@ public class TransferTests
         Assert.DoesNotContain(listing, game.TransferMarket.Listings);
         Assert.Equal(money - offer, manager.Money);
         Assert.False(listing.Player.OnLoan);
-        Assert.Equal(Contracts.PurchaseYears, listing.Player.ContractYears); // 1 Jahr (0x42CB1, transfer-vertraege-komplett Teil 2)
+        Assert.Equal(Contracts.PurchaseYears, listing.Player.ContractYears); // 1 Jahr (0x42CB1, transfer-vertraege-komplett)
         Assert.DoesNotContain(club.Players, p => p != listing.Player && p.Number == listing.Player.Number);
     }
 
@@ -72,7 +72,7 @@ public class TransferTests
         var manager = game.ActiveManager;
         var listing = game.TransferMarket.Listings[1];
         manager.Money = 1_000_000;
-        var offer = listing.LoanFee * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D; R8-C01)
+        var offer = listing.LoanFee * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, offer, loan: true));
         Assert.True(listing.Player.OnLoan);
         Assert.Equal(1_000_000 - offer, manager.Money);
@@ -86,7 +86,7 @@ public class TransferTests
         var market = game.TransferMarket;
         var listing = market.Listings[0];
 
-        var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D; R8-C01)
+        var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         manager.Money = offer - 1;
         Assert.Equal(TransferResult.NotEnoughMoney, market.Buy(game, manager, listing, offer, false));
         manager.Money = 10_000_000;
@@ -102,7 +102,7 @@ public class TransferTests
     [Fact]
     public void Offer_LimitsAndWithdraw()
     {
-        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Spur start-lader, Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
+        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var manager = game.ActiveManager;
         var market = game.TransferMarket;
         var club = game.Clubs[manager.ClubIndex];
@@ -117,8 +117,7 @@ public class TransferTests
         Assert.Null(market.ListingOf(forwards[0]));
 
         var goalie = club.Players.First(p => p.Role == PlayerRole.Goalkeeper);
-        // A253 (kader-rest Teil 2): keine Mindestbesetzung je Art beim Verkauf (Datei 0x46FD4–0x470DE); bis Runde 17 Impossible
-        // bei nur 2 Torhütern.
+        // A253: keine Mindestbesetzung je Art beim Verkauf (Datei 0x46FD4–0x470DE), auch bei nur 2 Torhütern.
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, goalie));
     }
 

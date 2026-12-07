@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.ManagerArea;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 4 (Hinweis Review #546): <c>NewsBar.Shown</c> bei gleicher Anzahl, aber anderen Nachrichten.</summary>
+/// <summary>ui-rest Teil 4 (Hinweis): <c>NewsBar.Shown</c> bei gleicher Anzahl, aber anderen Nachrichten.</summary>
 public class NewsBarShownTests
 {
     [GameDataFact]

@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Integration Runde 2, Welle B: Mit Vertragsablauf (Spur „lebenszyklus“) waren ab der dritten Saison alle Kader leer,
+/// Welle B: Mit Vertragsablauf waren ab der dritten Saison alle Kader leer,
 /// weil jeder Startvertrag zwei Jahre läuft und Computervereine nie verlängert haben.
 /// </summary>
 public class MultiSeasonSquadTests
@@ -35,8 +35,7 @@ public class MultiSeasonSquadTests
             game.StartNextSeason();
         }
 
-        // Angepasst in Runde 3 (Spur „kader“, R2-12): Die Überbrückung „Computervereine verlängern immer“ ist durch
-        // die Kader-KI ersetzt. Spieler können nun aufhören, vertragslos werden und Neuzugänge kommen hinzu; geprüft
+        // Die Kader-KI ersetzt die Überbrückung „Computervereine verlängern immer“. Spieler können nun aufhören, vertragslos werden und Neuzugänge kommen hinzu; geprüft
         // wird weiter, dass kein Computerkader schrumpft und jeder Spieler genau einmal je Wechsel altert.
         var retired = game.RetiredPlayers.ToHashSet();
         foreach (var club in computer)

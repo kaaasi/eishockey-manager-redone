@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur einzelpunkte, Teil 1 (Runde 22): Bedienung und Anzeige der Spielerdaten.</summary>
+/// <summary>Bedienung und Anzeige der Spielerdaten.</summary>
 public class EinzelpunkteBedienungTests
 {
     private static Player Skater(int skill1, int skill2) => new()
@@ -83,7 +83,7 @@ public class EinzelpunkteBedienungTests
     }
 
     /// <summary>
-    /// A582/P3-1 des Reviews (Fixlauf), em.exe 0x2AC5A–0x2AC82: Bei Laufzeit 0 und Option hat „! Option !“ Vorrang vor „Kündbar.“ (der
+    /// A582/P3-1 des Reviews, em.exe 0x2AC5A–0x2AC82: Bei Laufzeit 0 und Option hat „! Option !“ Vorrang vor „Kündbar.“ (der
     /// Kündbar-Zweig 0x2AC84 wird übersprungen). Vorher zeigte das Remake „Kündbar.“. Rückschaltprobe: AdvertisingScreen.cs von 32aadc4 → rot.
     /// </summary>
     [GameDataFact]

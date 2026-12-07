@@ -8,12 +8,12 @@ namespace EishockeyManager.Tests.Support;
 /// <summary>
 /// Findet über Reflexion alle Bildschirme der Oberfläche (jede nicht abstrakte Ableitung von <see cref="Screen"/>, auch
 /// nicht öffentliche und verschachtelte) und baut für jeden Konstruktor Argumente aus einem Spielzustand
-/// (Spur <c>pruefung-karte</c> Teil 1, Bereich aus #557).
+/// (Bereich).
 /// </summary>
 /// <remarks>
 /// Nicht erzeugbar sind nur Konstruktoren mit Parametern, für die <see cref="TryResolve"/> kein Argument kennt; sie werden
 /// mit dem Parametertyp gemeldet und in <c>BildschirmeFreipruefungTests</c> mit der festen Liste <c>NotConstructible</c>
-/// verglichen, damit die Abdeckung nicht still schrumpft (#610, R13PK-02).
+/// verglichen, damit die Abdeckung nicht still schrumpft.
 /// </remarks>
 public static class ScreenReflection
 {

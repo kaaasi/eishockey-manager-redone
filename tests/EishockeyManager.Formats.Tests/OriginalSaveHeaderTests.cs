@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Formats.Tests;
 
 /// <summary>
-/// Kopf-Leser der Spielstand-Info (Spur hok-import Teil 5, A339; em.exe Datei 0x5B661–0x5B736). Synthetische Köpfe,
+/// Kopf-Leser der Spielstand-Info (A339; em.exe Datei 0x5B661–0x5B736). Synthetische Köpfe,
 /// keine Originaldaten nötig; der Abgleich mit FILE46 steht in <c>SaveLoadDialogOriginalTests</c>.
 /// </summary>
 public class OriginalSaveHeaderTests
@@ -60,7 +60,7 @@ public class OriginalSaveHeaderTests
         wrong[0] = (byte)'X';
         Assert.Null(OriginalSaveHeader.TryRead(wrong));
         Assert.Null(OriginalSaveHeader.TryRead(new byte[OriginalSaveHeader.Length - 1]));
-        // #716 R14G3-03: gültig beginnender Kopf, ein Byte zu kurz; Gegenprobe Mindestlänge Length → Length - 1 → rot
+        // R14G3-03: gültig beginnender Kopf, ein Byte zu kurz; Gegenprobe Mindestlänge Length → Length - 1 → rot
         Assert.Null(OriginalSaveHeader.TryRead(Header(1993, 0, 1).AsSpan(0, OriginalSaveHeader.Length - 1)));
         var noTerminator = Header(1993, 1, 1);
         noTerminator[OriginalSaveGame.Magic.Length] = (byte)'1';

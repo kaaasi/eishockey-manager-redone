@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur taktik-verein, Befund (a) aus #103: Wertebereich, Bedeutung und Vorbelegung der Taktik nach em.exe
+/// Befund (a) aus Wertebereich, Bedeutung und Vorbelegung der Taktik nach em.exe
 /// (Belege in <see cref="Tactics"/>). Vor dem Fix: Werte −3…+3, alles 0.
 /// </summary>
 public class TacticsOriginalTests
@@ -12,7 +12,7 @@ public class TacticsOriginalTests
 
     /// <summary>
     /// Video `bundestrainer_00058`/`00059` (AUTOM.): Einsatz 60/0/25/20/30/0, Angriff 0/4/5/6/7/4 – die Startwerte vor
-    /// Runde 14 (<see cref="Tactics.LegacyStart"/>). Seit A180 (kader-start Runde 14) startet ein Verein mit 0 (FILE29).
+    /// (<see cref="Tactics.LegacyStart"/>). Seit A180 startet ein Verein mit 0 (FILE29).
     /// </summary>
     [Fact]
     public void Defaults_ShowEvenMatchRowOfOriginal()
@@ -126,7 +126,7 @@ public class TacticsOriginalTests
         Assert.False(Tactics.Editable(TacticMode.Manual));
     }
 
-    // Abnahme (3) „Einsatz verschiebt die Stärke um höchstens ±3“ entfällt (A178/A182, Runde 11): der Einsatz wirkt nur in
+    // Abnahme (3) „Einsatz verschiebt die Stärke um höchstens ±3“ entfällt (A178/A182): der Einsatz wirkt nur in
     // der Spielberechnung, siehe MinuteQuotaTests.Effort_DoesNotShiftMatchStrength.
 }
 

@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>kader-start</c>, Runde 13, Teil 2: Regler der Spielvorbereitung über die Bedienung (übersprungen ohne „gamedata“).
+/// Teil 2: Regler der Spielvorbereitung über die Bedienung (übersprungen ohne „gamedata“).
 /// U15-b ([ORIGINAL] Datei 0x2890E–0x2891C) und L1 (Start-Liga für alle Manager, DGROUP 0x11A).
 /// </summary>
 public class KaderStartSetupScreenTests
@@ -58,7 +58,7 @@ public class KaderStartSetupScreenTests
     }
 
     /// <summary>
-    /// R-K5 (#549), Teil 3: Die Vereinsauswahl zeigt die Startmischung (Datei 0x43A17 vor 0x28030). Zelle k der Seite 0 wählt
+    /// R-K5, Teil 3: Die Vereinsauswahl zeigt die Startmischung (Datei 0x43A17 vor 0x28030). Zelle k der Seite 0 wählt
     /// den Verein auf Platz k der Mischung derselben Saat, Seite 3 Zelle 8 bleibt HEC Bonn (DB 44, Video <c>oberflaeche_0136</c>).
     /// Vorher wählte Zelle k den Datenbankverein k.
     /// </summary>
@@ -94,7 +94,7 @@ public class KaderStartSetupScreenTests
     }
 
     /// <summary>
-    /// R13KI-03 (#605): Start-Liga vor dem ersten Manager über den Regler einstellen; der danach angelegte Manager übernimmt sie
+    /// Start-Liga vor dem ersten Manager über den Regler einstellen; der danach angelegte Manager übernimmt sie
     /// (ein Wert für alle, DGROUP 0x11A). Vorher blieb der Regler ohne Manager wirkungslos (Bundesliga).
     /// </summary>
     [GameDataFact]

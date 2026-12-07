@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur finanzen-2 ↔ speichern: neue Finanzfelder im Spielstand (Schema 2) und Migration von Schema 1.
+/// ↔ speichern: neue Finanzfelder im Spielstand (Schema 2) und Migration von Schema 1.
 /// </summary>
 public class FinanceSaveGameTests
 {

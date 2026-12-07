@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #1106 (P3 aus Spur weltkugel-satz0): Die Managerschleife des Spielstarts (Datei 0x29B57–0x2A0A3) fragt den Modus nicht ab; auch
+/// (P3): Die Managerschleife des Spielstarts (Datei 0x29B57–0x2A0A3) fragt den Modus nicht ab; auch
 /// im Modus „nur Weltkugel“ kommen Kondition, Technik und Form von Satz 0 aus dem gemeinsamen Strom. Vorher würfelte das Remake sie
 /// im Modus 1 aus einer eigenen Quelle – rot, weil die Werte von denen des Modus 3 mit gleicher Saat abwichen.
 /// </summary>

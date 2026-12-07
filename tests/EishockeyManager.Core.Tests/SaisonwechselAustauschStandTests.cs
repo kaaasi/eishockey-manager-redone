@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Integrationsfehler Runde 12 (PR fix/r12-doppelwechsel): Zweitligist mit Zwangsabstieg steigt über die Aufstiegsrunde auf,
+/// Integrationsfehler (PR fix/r12-doppelwechsel): Zweitligist mit Zwangsabstieg steigt über die Aufstiegsrunde auf,
 /// die Gruppentabelle Bundesliga/2. Liga am 29. April weicht aber von der am 13. April ab. Vorher nahm der Zwangsabstieg die
 /// Listen der Gruppe Bundesliga/2. Liga vom 13. April, den Doppelwechsel (<see cref="GameState.ResolveDoubleMoves"/>) und die
 /// Gruppe 2. Liga/Oberliga aber vom 29. April: Ein Bundesligist ging in die Oberliga, ohne als Absteiger der 2. Liga zu

@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur weltkugel-dosbox (Runde 7): Befunde aus den DOSBox-Aufnahmen „nur Weltkugel“ (`docs/dosbox-befunde.md`). Die
+/// Befunde aus den DOSBox-Aufnahmen „nur Weltkugel“ (`docs/dosbox-befunde.md`). Die
 /// Bildnamen beziehen sich auf den Ordner `dosbox/nur-weltkugel/` im Referenz-Repo.
 /// </summary>
 public class WeltkugelDosboxTests
@@ -30,17 +30,17 @@ public class WeltkugelDosboxTests
             setup.ToggleClubCompetitions();
         if (mode == GameMode.ClubOnly)
             setup.ToggleEuropeAndWorldCup();
-        // kader-start U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung „Verein 2, stark“ nach dem Starttausch. Runde 21, Spur start-lader
-        // (R21-D2 = A): 22 → 24 – mit dem Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf) wird der Manager bei Saat 22
+        // kader-start U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung „Verein 2, stark“ nach dem Starttausch. 
+        // 22 → 24 – mit dem Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf) wird der Manager bei Saat 22
         // und 23 im Modus 4 in vier Saisons nie Bundestrainer (MultiSeason_ActiveCoach_FirstFriendlySetsEnergy). Die Probe hängt an
         // der Saat.
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): 24 → 25 – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
+        // 24 → 25 – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
         // bei Saat 24 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer (25, 26, 28 erfüllen die Vorbedingung, 27 nicht).
-        // Runde 21, Spur zufallsstrom Teil 3 Spielstart (R21-D2 = A, nach Rebase auf zusehen): 25 → 26 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 25, 27, 29 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer; 26 und 28 erfüllen die Vorbedingung. Die Probe hängt an der Saat.
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): 26 → 28 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 26 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer, unter 24–30 erfüllt nur 28 die Vorbedingung.
+        // Spielstart (nach Rebase auf zusehen): 25 → 26 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 25, 27, 29 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer; 26 und 28 erfüllen die Vorbedingung. Die Probe hängt an der Saat.
+        // 26 → 28 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 26 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer, unter 24–30 erfüllt nur 28 die Vorbedingung.
         var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 28);
         Assert.Equal(mode, game.Mode);
-        // Integration Runde 8, Welle 3 (R8W3I-01): Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
+        // (R8W3I-01): Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
         // (spielstaerke-manager-2, 0x98F8: Managerverein spielt sonst mit den Werten seiner Spieler).
         ManagedSquads.PlayAtDatabaseStrength(game);
         return game;
@@ -170,7 +170,7 @@ public class WeltkugelDosboxTests
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        // #195: „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
+        // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         var game = d.Host.Game!;
         Assert.NotNull(game.NationalCoach);
         game.AutoNominate();
@@ -197,8 +197,8 @@ public class WeltkugelDosboxTests
     /// DOSBox <c>25</c> → <c>45</c>: Vor den Freundschaftsspielen Energie 56–79, nach drei Spielen bei allen 46.
     /// [ORIGINAL] Datei 0x3BB51 (<c>mov byte [bx+0x5DD6],0x46</c>, Schleife über 29 Plätze ab 0x3BB22): Das Öffnen von
     /// „WM Vorbereitung“ setzt die Energie aller belegten Kaderplätze auf 70. [APPROX] Entscheidung des Nutzers
-    /// (30.10.2026, PR #189): Das Remake setzt sie beim ersten Freundschaftsspiel der Saison, weil Bildschirme beim
-    /// Öffnen nichts ändern. Runde 12 (A184, wettbewerbe-spiel Teil 2): Das Byte 0x5DD6 − 0x5DC3 = +0x13 ist die Belastung,
+    /// (30.10.2026): Das Remake setzt sie beim ersten Freundschaftsspiel der Saison, weil Bildschirme beim
+    /// Öffnen nichts ändern. (A184, wettbewerbe-spiel): Das Byte 0x5DD6 − 0x5DC3 = +0x13 ist die Belastung,
     /// keine Energie; die Spalte E zeigt Belastung · 10 / 15 (Datei 0x4235E), also 70 → 46 – kein Abzug je Spiel.
     /// </summary>
     [Fact]
@@ -222,7 +222,7 @@ public class WeltkugelDosboxTests
         Assert.All(coach.Squad, m => Assert.Equal(46, TrainingRules.ExhaustionDisplay(m.Player))); // DOSBox: Spalte E 46
         Assert.Equal(55, outsider.Energy);
 
-        // Spur national Teil 1 (A551): [ORIGINAL] Nach jedem Spiel zeichnet „WM Vorbereitung“ neu (Datei 0x3C291 → 0x3B929) und setzt
+        // A551: [ORIGINAL] Nach jedem Spiel zeichnet „WM Vorbereitung“ neu (Datei 0x3C291 → 0x3B929) und setzt
         // die Belastung wieder auf 70 (0x3BB51) – auch nach dem zweiten Spiel (DOSBox 25 → 45: nach drei Spielen alle 46; FILE19
         // alle +0x13 = 70). Bis dahin prüfte der Test „ein zweites Spiel setzt nicht erneut“ (Energie 40 bliebe); Rückschaltprobe:
         // alter Code → 40 → rot.
@@ -265,7 +265,7 @@ public class WeltkugelDosboxTests
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        // #195: „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
+        // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         var game = d.Host.Game!;
         game.AutoNominate();
         foreach (var m in game.NationalCoach!.Squad)
@@ -351,8 +351,7 @@ public class WeltkugelDosboxTests
         }
         Assert.Equal(first + 4, game.Season);
         // Modus 1: jede Saison Bundestrainer; Modus 4: nur in Saisons mit Ernennung am 13. April (Managerwert,
-        // CupsNationalMode.cs) – wie viele, hängt an den Spielergebnissen (vor der Spielberechnung des Originals zwei,
-        // seit Runde 7/R7-02 eine von vier), geprüft wird mindestens eine und nicht jede; Modus 2: nie.
+        // CupsNationalMode.cs) – wie viele, hängt an den Spielergebnissen (zwei, eine von vier), geprüft wird mindestens eine und nicht jede; Modus 2: nie.
         if (mode == GameMode.Full)
             Assert.InRange(seasonsWithFriendly.Count, 1, 3);
         else

@@ -3,9 +3,9 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur geld, Teil 5 (G4; A034, A312): Höchstwerte, Vorgaben und Buchung der Finanzbedienung nach em.exe
+/// (G4; A034, A312): Höchstwerte, Vorgaben und Buchung der Finanzbedienung nach em.exe
 /// (docs/archiv/analyse/re-geld.md, „Datei 0x58409 – Betragsbalken“; Höchstwerte Datei 0x596C2–0x59A12, Buchung Datei
-/// 0x5915F–0x5952D). Leihen beim Mitmanager im lokalen Spiel sofort ohne Anfrage (Entscheidung Nutzer E2).
+/// 0x5915F–0x5952D). Leihen beim Mitmanager im lokalen Spiel sofort ohne Anfrage.
 /// </summary>
 public class FinanceOperationLimitsTests
 {
@@ -144,7 +144,7 @@ public class FinanceOperationLimitsTests
                 Assert.InRange(game.ManagerLoanNet(0, 1), 0, FinanceRules.ManagerLoanLimit);
             }
 
-            // Integration Runde 11 (geld + saisonwechsel): Der aktive Manager (Verein 30, Oberliga) endet unter den letzten
+            // (geld + saisonwechsel): Der aktive Manager (Verein 30, Oberliga) endet unter den letzten
             // zwei und bekommt am 29. April 400.000 DM gesetzt (S-K1, Datei 0x562D8). Die Probe prüft die Rückzahlung des
             // vollen Kredits, deshalb erst danach wieder genug Geld geben.
             active.Money = Math.Max(active.Money, 5_000_000);

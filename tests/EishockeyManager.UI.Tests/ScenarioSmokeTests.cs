@@ -4,9 +4,9 @@ using EishockeyManager.Tools.Scenarios;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Rauchtest der Bildschirmfoto-Abläufe (<c>emtool screens</c>, Aufräumkonzept U14/A5 = A): Jeder Ablauf läuft einmal bis zum
+/// Rauchtest der Bildschirmfoto-Abläufe (<c>emtool screens</c>, Aufräumkonzept U14/): Jeder Ablauf läuft einmal bis zum
 /// Ende durch und schreibt mindestens ein Bild. So fällt ein gebrochener Ablauf sofort auf (auf <c>69e9c40</c> waren es zwei).
-/// #1081 (P3 aus Gesamtreview Runde 27): Zusätzlich muss die Bildzahl je Ablauf stimmen; ein verlorenes <c>d.Save(…)</c> in der Mitte
+/// (P3 aus Gesamtreview): Zusätzlich muss die Bildzahl je Ablauf stimmen; ein verlorenes <c>d.Save(…)</c> in der Mitte
 /// eines Ablaufs (z. B. <c>02_saisonende_karriere_03555</c> in <c>transfer-vertrag-kauf-saisonende</c>) fällt so auf. Ein neuer
 /// Ablauf ohne Eintrag in <see cref="ExpectedImages"/> braucht mindestens ein Bild; Zahl hier eintragen, sobald der Ablauf steht.
 /// Braucht die Originaldateien, läuft also nur im Lauf mit Daten.
@@ -15,7 +15,7 @@ public class ScenarioSmokeTests
 {
     public static IEnumerable<object[]> Names => ScenarioRunner.All.Keys.Select(k => new object[] { k });
 
-    /// <summary>Bilder je Ablauf (Stand Runde 28, <c>emtool screens gamedata &lt;ziel&gt;</c>).</summary>
+    /// <summary>Bilder je Ablauf (<c>emtool screens gamedata &lt;ziel&gt;</c>).</summary>
     internal static readonly IReadOnlyDictionary<string, int> ExpectedImages = new Dictionary<string, int>
     {
         ["aufstellung-reihen"] = 1,

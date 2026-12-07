@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Jugendteams gegen em.exe (Spur finanzen-rest, Teil 1): Förderschritt und Deckel je Mannschaft (Datei 0x3A65F ff.),
+/// Jugendteams gegen em.exe: Förderschritt und Deckel je Mannschaft (Datei 0x3A65F ff.),
 /// zwölf Plätze je Jugendliga und Startplatz (Spielstart 0x29BAA/0x29BC1).
 /// </summary>
 public class FinanceYouthOriginalTests
@@ -47,7 +47,7 @@ public class FinanceYouthOriginalTests
     [Fact]
     public void Start_OberligaClubPlaysInTheThirdYouthLeague()
     {
-        // Spur geld Teil 3 (#327): Ligabyte = Start-Liga der Spielvorbereitung (0x29BC1), nicht die Vereinsliga.
+        // Ligabyte = Start-Liga der Spielvorbereitung (0x29BC1), nicht die Vereinsliga.
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Test", ClubIndex = 42, StartLeague = League.Oberliga }); // ohne Liga → Oberliga
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 7);

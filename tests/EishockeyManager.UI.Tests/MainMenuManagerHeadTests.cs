@@ -3,7 +3,7 @@ using EishockeyManager.UI.Screens;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur nutzer-befunde, #835: Managerkopf im Hauptmenü ohne schwarzen Rand.</summary>
+/// <summary>Managerkopf im Hauptmenü ohne schwarzen Rand.</summary>
 public class MainMenuManagerHeadTests
 {
     /// <summary>

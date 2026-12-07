@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur kaputt-anzeige (A599/A786): „Der kleine Mogelguru“ wie im Original. Die Zahlen stammen aus den DOSBox-Bildern
+/// (A599/A786): „Der kleine Mogelguru“ wie im Original. Die Zahlen stammen aus den DOSBox-Bildern
 /// <c>kaputt_1_mogelguru_ohne_rand.png</c> und <c>kaputt_2_mogelguru_roter_rand.png</c> (Referenz-Repo, Mauszeiger unten ausgenommen);
 /// das Template-Matching gegen die Bilder steht im PR (Bildschirmfoto-Ablauf <c>mogelguru</c>).
 /// </summary>
@@ -67,7 +67,7 @@ public sealed class MogelguruScreenTests
         Assert.Same(back, d.Host.Current);
     }
 
-    /// <summary>#1111: der Tastenfall der Rückkehr ([APPROX] A1044, das Original hängt).</summary>
+    /// <summary>der Tastenfall der Rückkehr ([APPROX] A1044, das Original hängt).</summary>
     [GameDataFact]
     public void Key_ReturnsToBackScreen()
     {

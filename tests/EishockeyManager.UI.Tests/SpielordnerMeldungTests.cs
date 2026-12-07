@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur spielordner, Teil 2: Ohne Spielordner zeigt der Start die Meldung und endet nicht; gewählte Ordner werden geprüft und
+/// Ohne Spielordner zeigt der Start die Meldung und endet nicht; gewählte Ordner werden geprüft und
 /// gemerkt. Synthetische Ordner, keine Originalinhalte.
 /// </summary>
 public sealed class SpielordnerMeldungTests : IDisposable

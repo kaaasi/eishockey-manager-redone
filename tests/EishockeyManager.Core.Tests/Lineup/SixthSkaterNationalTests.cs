@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>feldspieler-sechs</c>, Runde 23, Teil 3 (#939, A875, Rest A490): sechster Feldspielerplatz in der Nationalaufstellung
+/// Sechster Feldspielerplatz, Teil 3 (A875, Rest A490): sechster Feldspielerplatz in der Nationalaufstellung
 /// (Satz 5, gleicher Bildschirm 0x40364 wie beim Verein: Datei 0x40EC4–0x40EFF, 0x413C9–0x414B4) und Mehrsaisonprobe des Vereins.
 /// Synthetisch, ohne Originaldaten.
 /// </summary>
@@ -96,20 +96,20 @@ public class SixthSkaterNationalTests
     [InlineData(true)]
     public void MultiSeason_SixthSkaterLineupStaysConsistent(bool active)
     {
-        // Spur live-verschraenkt Teil 2b (Runde 26, S01, R21-D2 = A, R15-E2 = C): Saat 10 statt 23 – Pokal-, Play-off- und WM-Termine
+        // Saat 10 statt 23 – Pokal-, Play-off- und WM-Termine
         // rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), anderer Zufallsverlauf ab dem ersten
         // Pokaltermin; bei 23 spielt der aktive Verein in Saison 3 nie ohne Torhüter (Vorbedingung), unter 7–16, 23–26 erfüllen 9, 10,
-        // 11, 12, 14, 16 sie. Rückschaltprobe siehe PR #1032. Die Probe hängt an der Saat.
-        // Fixlauf live-verschraenkt, Rebase auf main 9d9ae39 (Runde 26, R21-D2 = A, R15-E2 = C): Saat 14 statt 10 – verschränkte
-        // Liga- und Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben
+        // 11, 12, 14, 16 sie. Rückschaltprobe. Die Probe hängt an der Saat.
+        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 14 statt 10 – verschränkte
+        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 10 spielt der aktive Verein in Saison 4 nie ohne Torhüter
         // (Vorbedingung), 11–13 ebenfalls nicht, 14 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) + Saat 14 aktiv rot,
         // src/ von 5d491e5 (alter Head) + Saat 14 grün. Die Probe hängt an der Saat.
-        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 9 statt 14 – die Poolspieler der
+        // Saat 9 statt 14 – die Poolspieler der
         // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 14
         // spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), unter 9–12, 14–16 erfüllen nur 9 und 10 sie passiv und
         // aktiv. Die Probe hängt an der Saat.
-        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 10 statt 9 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), 10 passiv und aktiv. Die Probe hängt an der Saat.
+        // Saat 10 statt 9 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), 10 passiv und aktiv. Die Probe hängt an der Saat.
         var game = TestGames.Create(10);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
@@ -162,7 +162,7 @@ public class SixthSkaterNationalTests
     }
 
     /// <summary>
-    /// R963-02: Passiv darf der sechste Platz nur aus einem Grund schließen – der Spieler ist nicht mehr einsatzfähig oder nicht mehr
+    /// Passiv darf der sechste Platz nur aus einem Grund schließen – der Spieler ist nicht mehr einsatzfähig oder nicht mehr
     /// im Kader (Lineup.RemoveUnavailable), oder er ist in eine frei gewordene Abwehrzelle der Reihe 1 nachgerückt (Datei
     /// 0x40B95/0x41043, Lineup.MoveSixthSkaterInto). Liefert 1, wenn derselbe Spieler den Platz behalten hat.
     /// </summary>

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 4 (A258), über die echte Transferliste: Ein Gebot auf den Spieler eines anderen Managers
+/// Teil 4 (A258), über die echte Transferliste: Ein Gebot auf den Spieler eines anderen Managers
 /// öffnet die Frage an den Verkäufer (em.exe 0x47655–0x47743: „Nehmen Sie das Angebot (… DM)“ / „für … an ?“, „Na gut.“ /
 /// „Nein !“). „Nein !“ meldet „Ihr Angebot wurde abgelehnt.“ und sperrt den Platz, „Na gut.“ leiht bzw. öffnet die Verhandlung.
 /// Vorher rot: kein Fragefenster, die Antwort wurde gewürfelt.

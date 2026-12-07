@@ -3,9 +3,9 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Fix Runde 13 (R13G-01, #613; R13KI-04, #606): A091 Nr. = Kaderplatz + 1. Das Hauptmenü nummeriert nicht mehr um (AGENTS.md §4:
+/// Fix A091 Nr. = Kaderplatz + 1. Das Hauptmenü nummeriert nicht mehr um (AGENTS.md §4:
 /// dort nur die Neuaufstellung mit „automatisch aufstellen“). Die Umnummerierung älterer Stände beim Laden (Schema 38 → 39) entfiel
-/// in Runde 27 mit allen Migrationen (aufraeumen-migration, R27-D2 = B).
+/// mit allen Migrationen.
 /// </summary>
 public class NummerierungMigrationTests
 {
@@ -49,7 +49,7 @@ public class NummerierungMigrationTests
     }
 
     /// <summary>
-    /// Laden nummeriert nicht um. #620 (R13GN-03): Nr. = Platz + 1 ist ohnehin erfüllt, daher eine abweichende Nr. vor dem
+    /// Laden nummeriert nicht um. Nr. = Platz + 1 ist ohnehin erfüllt, daher eine abweichende Nr. vor dem
     /// Sichern: Sie muss das Laden überstehen.
     /// </summary>
     [Fact]

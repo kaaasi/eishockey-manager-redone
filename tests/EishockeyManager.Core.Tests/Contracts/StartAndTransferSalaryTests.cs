@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Rest von Teil 2: Start- und Wechselgehalt = Wert(Gehalt) (0x118:0x70 Art 1).
+/// Rest von Teil 2: Start- und Wechselgehalt = Wert(Gehalt) (0x118:0x70 Art 1).
 /// [ORIGINAL] Spielstart Datei 0x29EE4 (nur Kaderplätze der Manager), Kauf über den neuen Kaderplatz 0x42CB1 (0x42F11, ohne
 /// Leihe). Vorher rot: Startgehalt und Gehalt beim Kauf waren die Forderung des Remakes (<see cref="Contracts.Demand"/>).
 /// </summary>
@@ -125,7 +125,7 @@ public class StartAndTransferSalaryTests
                     if (game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false) == TransferResult.Accepted)
                     {
                         Assert.Contains(p, club.Players);
-                        // A951 (Spur v-rest): Wert(Gehalt) des neuen Kaderplatzes (Datei 0x42F11 nach 0x42CB1), nicht des Markt-Platzes.
+                        // A951: Wert(Gehalt) des neuen Kaderplatzes (Datei 0x42F11 nach 0x42CB1), nicht des Markt-Platzes.
                         Assert.Equal(Contracts.ValueSalary(game, manager, p), p.MonthlySalary);
                         bought++;
                         boughtThisSeason = true;

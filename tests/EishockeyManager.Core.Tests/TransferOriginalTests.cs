@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-original</c>: Transferregeln nach em.exe Ov 0x118 (<see cref="TransferRules"/>, <c>docs/transfer.md</c>).
+/// Transferregeln nach em.exe Ov 0x118 (<see cref="TransferRules"/>, <c>docs/transfer.md</c>).
 /// Zufallsabhängige Regeln werden mit einem Zwillings-Zufallsstrom (<see cref="GameRandom.FromState"/>) nachgerechnet.
 /// </summary>
 public class TransferOriginalTests
@@ -222,7 +222,7 @@ public class TransferOriginalTests
 
     /// <summary>
     /// Original-Spielstände FILE03/05/07: Preis (+0x2C) und Gehalt (+0x28) aller Plätze des Transfermarkts (Satz 4) sind
-    /// genau der Spielerwert aus den gespeicherten Eingängen (Hinweis Review #247). Die Liste zeigt +0x2C / 3 als „(K)“ und
+    /// genau der Spielerwert aus den gespeicherten Eingängen (Hinweis). Die Liste zeigt +0x2C / 3 als „(K)“ und
     /// (+0x2C / 3) / 3 als „(L)“ (0x4628B, 0x462EB).
     /// </summary>
     [GameDataFact]
@@ -295,10 +295,10 @@ public class TransferOriginalTests
                     manager.Money = 2_000_000; // keine Entlassung im Testlauf
                 if (active && game.Phase == SeasonPhase.Running)
                     Act();
-                // Computermarkt: Preise auf 1.000 DM; eigene Markt-Plätze tragen den Kaufpreis +0x2C (kader-start Teil 4, Datei 0x470C4).
+                // Computermarkt: Preise auf 1.000 DM; eigene Markt-Plätze tragen den Kaufpreis +0x2C (kader-start Datei 0x470C4).
                 Assert.All(market.Listings.Where(l => !l.IsFreeAgent && l.Seller is null), l => Assert.Equal(0, l.Price % 1000));
                 Assert.All(market.Bids, b => Assert.Equal(0, b.Amount % 100));
-                // #678: Verlängerungsangebote nur an den Takttagen (0x07169): der passive Manager (verlängert nur Angebotenes)
+                // Verlängerungsangebote nur an den Takttagen (0x07169): der passive Manager (verlängert nur Angebotenes)
                 // kann seinen Kader bis auf 0 verlieren.
                 Assert.InRange(club.Players.Count, active ? 1 : 0, TransferMarket.MaxSquad);
                 game.Continue();

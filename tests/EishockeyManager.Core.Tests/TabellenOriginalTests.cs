@@ -4,7 +4,7 @@ using Xunit;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur tabellen-original: Ligatabelle nach em.exe 0x50283 (Ergebnis eintragen) und 0x50B45 (Tauschsortierung DGROUP 0x5CCB).
+/// Ligatabelle nach em.exe 0x50283 (Ergebnis eintragen) und 0x50B45 (Tauschsortierung DGROUP 0x5CCB).
 /// Konstruierte Tabellen: Spieltag 1 gewinnt c[5] daheim 3:1 gegen c[0], alle anderen spielen 1:1; Spieltag 2 umgekehrt.
 /// Danach sind c[0] und c[5] in allen Kriterien gleich (2 Punkte, 2 Spiele, Tordifferenz 0, 4 Tore).
 /// </summary>

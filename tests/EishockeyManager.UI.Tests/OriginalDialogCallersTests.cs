@@ -10,7 +10,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 11 (ui-meldungen): Aufrufer in fremden Dateien auf die Bausteine <see cref="OriginalDialog"/> (Datei 0x4C246)
+/// (ui-meldungen): Aufrufer in fremden Dateien auf die Bausteine <see cref="OriginalDialog"/> (Datei 0x4C246)
 /// und <see cref="ShortMessage"/> (Datei 0x0C0B8) umgestellt – Lage nach <c>docs/archiv/analyse/re-meldungen.md</c> §B/§C (Symbolfelder
 /// bei x 83/212, y 112; Fenster ab 75 | 107; Knöpfe 94/164 | 166). Gegenbeispiele (vorher): „?“-Felder bei 82/84 | 110–111 mit
 /// Lichtkante, eigene Rahmen, Meldungen mit Klick zu schließen.
@@ -137,7 +137,7 @@ public class OriginalDialogCallersTests
     [Fact]
     public void MessageBox_MoreThanFourLines_ShowsSecondPage_ThenCloses()
     {
-        // Runde 12 (ui-meldungen Teil 1, UM-3): Seiten zu vier Zeilen im Fenster 0x4C246 statt des früheren Rahmens.
+        // (ui-meldungen UM-3): Seiten zu vier Zeilen im Fenster 0x4C246 statt des früheren Rahmens.
         var box = new MessageBox();
         box.Show("a", "b", "c", "d", "e");
         Assert.True(box.Visible);
@@ -178,7 +178,7 @@ public class OriginalDialogCallersTests
         var club = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex];
         club.AutoLineupEnabled = true;
         var b = LineupScreen.SlotButton(LineupSlot.Defender(0, 0));
-        d.Click(b.X + 5, b.Y + 5); // Linksklick leert den Platz (Datei 0x40CF8; Runde 14 Teil 6, vorher Rechtsklick)
+        d.Click(b.X + 5, b.Y + 5); // Linksklick leert den Platz (Datei 0x40CF8; vorher Rechtsklick)
         Assert.Equal(["Auto-Aufstellung", "ist deaktiviert !"], screen.MessageLines);
 
         // [ORIGINAL] 0x0C0B8: „Auto-…“ steht 45 / 3 Takte (49 Bilder), ein Klick schließt nicht und löst nichts aus
@@ -235,7 +235,7 @@ public class OriginalDialogCallersTests
         d.Frames(100);
         Assert.False(screen.Message.Visible);
     }
-    /// <summary>MU-01 (Review #469): Bei einer Meldung ist der linke Knopf immer Zeile 5 (Datei 0x4C4E2), nur die Frage nimmt Zeile 4.</summary>
+    /// <summary>MU-01: Bei einer Meldung ist der linke Knopf immer Zeile 5 (Datei 0x4C4E2), nur die Frage nimmt Zeile 4.</summary>
     [Fact]
     public void MessageWithFourthLine_LeftButtonIsLineFive()
     {
@@ -247,7 +247,7 @@ public class OriginalDialogCallersTests
         Assert.Equal("Ja", question.LeftText);
     }
 
-    /// <summary>MU-02 (Review #469): jede Kurzmeldung der Transferliste (Aufrufe 0x46A4D ff., 0x42CE3, Texte in DGROUP).</summary>
+    /// <summary>MU-02: jede Kurzmeldung der Transferliste (Aufrufe 0x46A4D ff., 0x42CE3, Texte in DGROUP).</summary>
     [Theory]
     [InlineData(TransferResult.NotEnoughMoney)]
     [InlineData(TransferResult.TooManyOwnListings)]
@@ -257,8 +257,8 @@ public class OriginalDialogCallersTests
     [InlineData(TransferResult.Impossible)]
     public void TransferScreen_ShortMessages(TransferResult result) => Assert.True(TransferScreen.IsShortMessage(result));
 
-    /// <summary>MU-02 (Review #469): Die Sperre in der Aufstellung ist eine Kurzmeldung (0x0C0B8). Text seit E2 (Spur kader-transfer
-    /// Teil 4): Listenklick → „Spieler ist“ / „Gesperrt.“ (Datei 0x40E01); „noch gesperrt !“ gehört zum Klick auf den Platz (0x40B55).</summary>
+    /// <summary>MU-02: Die Sperre in der Aufstellung ist eine Kurzmeldung (0x0C0B8). Text seit E2:
+    /// Listenklick → „Spieler ist“ / „Gesperrt.“ (Datei 0x40E01); „noch gesperrt !“ gehört zum Klick auf den Platz (0x40B55).</summary>
     [GameDataFact]
     public void Lineup_Suspended_IsShortMessage()
     {

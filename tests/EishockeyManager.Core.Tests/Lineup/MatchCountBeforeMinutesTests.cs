@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur aufstellung (Runde 25), Teil 3 S07 (A898): Spiele eines Managervereins zählen wie im Original vor den Minuten (Spielabrechnung
+/// S07 (A898): Spiele eines Managervereins zählen wie im Original vor den Minuten (Spielabrechnung
 /// 0x544C0, Datei 0x54910–0x5499E) und beim Aufstellen im Spiel sofort (Datei 0x415B7–0x41622), nicht am Spielende.
 /// </summary>
 public class MatchCountBeforeMinutesTests

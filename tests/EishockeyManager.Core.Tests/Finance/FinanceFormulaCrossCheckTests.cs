@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur finanzen-nachpruefung (Runde 5): unabhängige Nachprüfung der Finanzformeln gegen em.exe und das Karriere-Video.
+/// Unabhängige Nachprüfung der Finanzformeln gegen em.exe und das Karriere-Video.
 /// Belege und Ergebnistabelle: docs/finanzen-rekonstruktion.md, Abschnitt „Unabhängige Nachprüfung“.
 /// </summary>
 public class FinanceFormulaCrossCheckTests

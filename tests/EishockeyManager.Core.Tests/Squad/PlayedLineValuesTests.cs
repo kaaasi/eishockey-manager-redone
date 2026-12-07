@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kaderplatz-werte (Runde 22), Teil 2: eingespielte Reihe am Kaderplatz +0x02 (A093). Fundstellen: Leser Datei 0x09A65–0x09A8A
+/// eingespielte Reihe am Kaderplatz +0x02 (A093). Fundstellen: Leser Datei 0x09A65–0x09A8A
 /// (<see cref="MatchEngine.ManagedLineValues"/>), Wurf Datei 0x548A8–0x548E7 (<see cref="SquadSlotRules.RollPlayedLines"/>), Kauf vom
 /// Manager Datei 0x478C4, Stand <c>a093</c> (FILE71–FILE74).
 /// </summary>
@@ -21,7 +21,7 @@ public class PlayedLineValuesTests
     {
         var s = new LiveSquad { Difficulty = difficulty };
         s.Players.Add(L(P(PlayerRole.Forward, 60, 1, 1), 0x81)); // eigene Reihe: kein Abzug
-        s.Players.Add(L(P(PlayerRole.Forward, 60, 0, 2), 0x81)); // +0x02 = 0: (0 − 1) ≠ 0 → − 10 (#899 P3-1)
+        s.Players.Add(L(P(PlayerRole.Forward, 60, 0, 2), 0x81)); // +0x02 = 0: (0 − 1) ≠ 0 → − 10
         s.Players.Add(L(P(PlayerRole.Forward, 12, 2, 3), 0x81)); // fremde Reihe, aber Technik 12 (nicht &gt; 12): kein Abzug
         return s;
     }

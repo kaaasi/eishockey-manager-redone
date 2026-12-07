@@ -2,7 +2,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 2: Versicherung (Prämie Wert(Gehalt) / 2, Abschluss +0x2C Bit 31, Umschalten
+/// Teil 2: Versicherung (Prämie Wert(Gehalt) / 2, Abschluss +0x2C Bit 31, Umschalten
 /// nur ohne Abschluss und ohne Verletzung, Leistung 0x07089; R8W3I-07) und Verhandlungssperre über den Saisonwechsel (R8W3I-09).
 /// Vorher rot: Prämie 10 % des Gehalts, beliebig umschaltbar, keine Leistung; die Sperre fiel beim Saisonwechsel auf 0.
 /// </summary>

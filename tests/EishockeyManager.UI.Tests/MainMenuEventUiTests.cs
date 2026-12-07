@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur ui-meldungen, Teil 4 (E4 = B): Das Hauptmenü meldet jeden Aufbau dem Spielkern (<see cref="GameState.OnMainMenu"/>) und
+/// Das Hauptmenü meldet jeden Aufbau dem Spielkern (<see cref="GameState.OnMainMenu"/>) und
 /// zeichnet nur (Hauptmenü em.exe Datei 0x44E22, Aufbau ab 0x44FBD).
 /// </summary>
 public class MainMenuEventUiTests

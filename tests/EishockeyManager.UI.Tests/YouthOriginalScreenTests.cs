@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.ManagerArea;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Jugendteams gegen em.exe Datei 0x3A24B (Spur finanzen-rest, Teil 1): Fahnenhöhe, Beschriftung, Pfeile, Balken.</summary>
+/// <summary>Jugendteams gegen em.exe Datei 0x3A24B: Fahnenhöhe, Beschriftung, Pfeile, Balken.</summary>
 public class YouthOriginalScreenTests
 {
     [Theory]

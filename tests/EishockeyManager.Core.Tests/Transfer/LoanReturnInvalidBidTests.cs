@@ -3,11 +3,11 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Befunde PR35-01 und PR35-02 aus docs/archiv/reviews/runden-1-2/2026-10-26-pr35-review.md.</summary>
+/// <summary>Befunde P und P aus docs/archiv/reviews/runden-1-2/2026-10-26-pr35-review.md.</summary>
 public class LoanReturnInvalidBidTests
 {
     /// <summary>
-    /// PR35-01: Stammverein eines Leihspielers ist voll (99 Rückennummern), seine Verträge werden als Computerverein
+    /// PStammverein eines Leihspielers ist voll (99 Rückennummern), seine Verträge werden als Computerverein
     /// verlängert. Früher scheiterte der Saisonwechsel danach an der Rückennummer und der Leihspieler war verloren.
     /// </summary>
     [Fact]
@@ -20,7 +20,7 @@ public class LoanReturnInvalidBidTests
         var player = listing.Player;
         player.ContractYears = 1;
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D; R8-C01)
+            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         var random = new Random(1);
         while (origin.Players.Count < PlayerFactory.MaxNumber)
         {
@@ -41,23 +41,23 @@ public class LoanReturnInvalidBidTests
         var free = game.TransferMarket.FreeAgents.ToArray();
         Assert.Equal(1, squads.Count(p => p == player) + free.Count(p => p == player));
         // Kein Spieler verloren: Rücktritte werden 1:1 ersetzt; Computervereine füllen freigestellte Positionen wieder auf,
-        // die Freigestellten bleiben als vereinslose Spieler – es können also Spieler dazukommen (Spur spielberechnung:
-        // anderer Zufallsverbrauch, Verein 12 gibt hier auch einen Torhüter und einen Verteidiger frei).
+        // die Freigestellten bleiben als vereinslose Spieler – es können also Spieler dazukommen
+        // (Verein 12 gibt hier auch einen Torhüter und einen Verteidiger frei).
         Assert.True(squads.Concat(free).Distinct().Count() >= everyone.Count);
         Assert.True(origin.Players.Count <= PlayerFactory.MaxNumber);
         Assert.Equal(origin.Players.Count, origin.Players.Select(p => p.Number).Distinct().Count());
     }
 
     /// <summary>
-    /// PR35-02: Zwei eigene Verteidiger mit Geboten bei fünf Verteidigern. Nach dem ersten Verkauf ist das zweite Gebot
+    /// PZwei eigene Verteidiger mit Geboten bei fünf Verteidigern. Nach dem ersten Verkauf ist das zweite Gebot
     /// nicht mehr ausführbar; es muss mit Ergebnis abgelehnt und entfernt werden, statt still offen zu bleiben.
     /// </summary>
     [Fact]
     public void PR3502_BidThatBecameInvalid_IsRejectedWithResultAndRemoved()
     {
-        // A380 (kader-start Teil 2c): Der Spieler auf der Liste verlässt den Kader, die Mindestbesetzung greift schon beim
+        // A380 (kader-start): Der Spieler auf der Liste verlässt den Kader, die Mindestbesetzung greift schon beim
         // Aufsetzen. Ungültig wird ein Gebot nun, wenn der verkaufende Manager den Verein gewechselt hat.
-        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Spur start-lader, Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
+        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var market = game.TransferMarket;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
@@ -65,7 +65,7 @@ public class LoanReturnInvalidBidTests
             club.RemovePlayer(extra);
         var defenders = club.Players.Where(p => p.Role == PlayerRole.Defender).Take(2).ToArray();
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, defenders[0]));
-        // A253 (kader-rest Teil 2): keine Mindestbesetzung beim Verkauf (Datei 0x46FD4–0x470DE); bis Runde 17 Impossible.
+        // A253: keine Mindestbesetzung beim Verkauf (Datei 0x46FD4–0x470DE).
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, defenders[1]));
         Assert.Equal(TransferResult.Accepted, market.Withdraw(market.ListingOf(defenders[1])!));
         Assert.Equal(4, club.Players.Count(p => p.Role == PlayerRole.Defender));

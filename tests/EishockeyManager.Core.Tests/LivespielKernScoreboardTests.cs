@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur livespiel-kern, Teil A1 (L1): Anzeigezähler der Live-Anzeige (<c>docs/archiv/analyse/re-livespiel.md</c> §2, §12).
+/// Teil A1 (L1): Anzeigezähler der Live-Anzeige (<c>docs/archiv/analyse/re-livespiel.md</c> §2, §12).
 /// Vor dem Teil rot: es gab keine Reihenliste und keine Drittelzähler (<c>GameState.LiveScoreboard</c> fehlte, Build-Fehler).
 /// </summary>
 public sealed class LivespielKernScoreboardTests
@@ -60,7 +60,7 @@ public sealed class LivespielKernScoreboardTests
 
     /// <summary>
     /// Die Zähler sind reine Anzeige: dieselbe Managerpaarung mit demselben Zufall ergibt mit und ohne Reihe dasselbe Spiel
-    /// (A1 zieht nichts; die Züge der Anzeige nach R18-D3 kommen erst mit A4).
+    /// (A1 zieht nichts; die Züge der Anzeige kommen erst mit A4).
     /// </summary>
     [Fact]
     public void Scoreboard_DrawsNoRandom()

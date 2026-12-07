@@ -7,10 +7,10 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur tabellen-highscore: die Kacheln „Tabelle DEB-Pokal“ und „Tabelle Europapokal“.
+/// die Kacheln „Tabelle DEB-Pokal“ und „Tabelle Europapokal“.
 /// [ORIGINAL] Beide rufen in em.exe (Hauptmenü Datei 0x45829 ff.) dieselben Bildschirmfunktionen auf wie die
 /// Kacheln „DEB-Pokal“ und „Europapokal“ der Reihe Paarungen: „Tabelle DEB-Pokal“ → Stub 0xE8:0x75 (0, 0)
-/// (Datei 0x32E23, „DEB-Pokalspiele“, R4-01/#108: <see cref="DebCupGamesScreen"/>), „Tabelle Europapokal“ → Stub 0xF8:0x3E
+/// (Datei 0x32E23, „DEB-Pokalspiele“/<see cref="DebCupGamesScreen"/>), „Tabelle Europapokal“ → Stub 0xF8:0x3E
 /// mit dem Seitenwert DGROUP 0x5123 = 3 (gleicher Wert wie DGROUP 0x5126 der Paarungen: Europacup Gruppe 1).
 /// </summary>
 public class CupTableTileTests
@@ -19,7 +19,7 @@ public class CupTableTileTests
     public void Tiles_AreRegistered_WithoutPlaceholder()
     {
         Assert.True(MenuEntries.All.ContainsKey("Tabelle Europapokal"));
-        // R4-01 (#108): „Tabelle DEB-Pokal“ führt im Original zur Übersicht „DEB-Pokalspiele“ (Datei 0x32E23), nicht zur
+        // „Tabelle DEB-Pokal“ führt im Original zur Übersicht „DEB-Pokalspiele“ (Datei 0x32E23), nicht zur
         // Auslosung (Tests: DebCupGamesScreenTests).
         Assert.True(MenuEntries.All.ContainsKey("Tabelle DEB-Pokal"));
         Assert.DoesNotContain("Tabelle DEB-Pokal", MenuEntryTests.DocumentedPlaceholders);

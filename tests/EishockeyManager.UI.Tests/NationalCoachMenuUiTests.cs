@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur nationalteam, Runde 14, Teil 2: Nebenbefunde #580 im Menü des Bundestrainers.</summary>
+/// <summary>Teil 2: Nebenbefunde im Menü des Bundestrainers.</summary>
 public class NationalCoachMenuUiTests
 {
     private static MenuTile Tile(string name) => MenuTiles.Small.SelectMany(r => r).Single(t => t.Name == name);
@@ -29,7 +29,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// #580: Regressionstest (vorher rot: „Transfer“ und „Training“ blieben während der WM offen). [ORIGINAL] Datei
+    /// Regressionstest (vorher rot: „Transfer“ und „Training“ blieben während der WM offen). [ORIGINAL] Datei
     /// 0x4509E–0x450A4: Sperrbytes DGROUP 0x518C/0x518D = WM-Stufe 0x7AE. Nach der Ernennung vor dem ersten Termin offen
     /// (`file11_03`), ab dem ersten gespielten Termin gesperrt (`file19_26`: Aufst., Taktik offen, drei gesperrt, ein Fisch);
     /// in der neuen Saison wieder offen.
@@ -68,10 +68,10 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// A293 (Sitzung 5, Review #649 R14RD2-02): Regressionstest (vorher rot: „Paarungen → WM“ begann immer mit Gruppe 1).
+    /// A293 (Sitzung 5RD2-02): Regressionstest (vorher rot: „Paarungen → WM“ begann immer mit Gruppe 1).
     /// [ORIGINAL] Im Zug des Bundestrainers öffnet die Kachel nach den fünf Gruppenterminen (WM-Stufe 5, Datei 0x44B15–0x44B1C)
     /// „WM-Endrundenspiele“ (DOSBox `file49_7`); „Gruppe“ führt zu „Gruppe 1   5.Spieltag“ (`file49_8`). Davor die Gruppenseite.
-    /// Review #662 (R14NT-05, L11): nur bei Stufe = 5 und nur beim ersten Aufbau eines Zugs (Datei 0x45961 → 0x44FBD umgeht
+    /// Review nur bei Stufe = 5 und nur beim ersten Aufbau eines Zugs (Datei 0x45961 → 0x44FBD umgeht
     /// 0x44A48); sonst die gemerkte Seite (Datei 0x458A2–0x458BB). Bei Stufe 6 also die zuletzt gezeigte Gruppe.
     /// </summary>
     [Fact]
@@ -103,7 +103,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// R14NT-05, Gegenbeispiel (4) aus Review #662: Regressionstest (vorher rot: wieder die Endrunde). Stufe 5, erster Aufbau →
+    /// Gegenbeispiel (4) aus Review Regressionstest (vorher rot: wieder die Endrunde). Stufe 5, erster Aufbau →
     /// Endrunde; „Gruppe“ → „Gruppe 1   5.Spieltag“; Rückkehr ins Hauptmenü (<c>OnMainMenu(isReturn: true)</c>) und die Kachel
     /// erneut → [ORIGINAL] die gemerkte Gruppenseite (Datei 0x45961 → 0x44FBD umgeht 0x44A48, Datei 0x458A2–0x458BB).
     /// Die gemerkte Seite ist Zustand der Oberfläche: Spielstand und Spielzustand bleiben unberührt.
@@ -134,7 +134,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// R14NT-N1 (Nachprüfung #665): Regressionstest für das Rücksetzen der gemerkten WM-Seite beim Saisonwechsel (Mutation M5a –
+    /// Regressionstest für das Rücksetzen der gemerkten WM-Seite beim Saisonwechsel (Mutation M5a –
     /// Zeile in <c>WorldCupPairingsPages.Of</c> auskommentiert – macht ihn rot: die Kachel zeigte in der neuen Saison Gruppe 2).
     /// [ORIGINAL] Datei 0x5649D–0x564BA: Der Saisonwechsel kopiert die Startwerte 0x5128 … 0x512C nach 0x5123 … 0x5127, die Seite
     /// der Kachel „WM“ ist danach wieder Gruppe 1. Ablauf aus der Nachprüfung: „nur Weltkugel“, „WM“, „Gruppe 2“, Kachel erneut →
@@ -172,7 +172,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// Hinweis aus #667 (Regressionstest, vorher rot: Rechtsklick auf einen Platz leerte ihn, der Bildschirm blieb offen).
+    /// Hinweis (Regressionstest, vorher rot: Rechtsklick auf einen Platz leerte ihn, der Bildschirm blieb offen).
     /// [ORIGINAL] Derselbe Code wie beim Verein (Datei 0x40364): Die rechte Taste (DGROUP 0x5A16 = 3) erreicht Blöcke und Plätze
     /// nicht (Datei 0x40886–0x4088D) und verlässt außerhalb der Listenzeilen den Bildschirm (Datei 0x40D6B–0x40D78). Die linke
     /// Taste wählt die Reihe (Datei 0x40890–0x40943) und leert einen belegten Platz (Datei 0x40AA3–0x40D0D); war „automatisch
@@ -215,7 +215,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// R14NT4-06 (Review #674): Regressionstest (Mutation U5 – Bedingung nie wahr – blieb grün). [ORIGINAL] Datei 0x40ACF–0x40AF3
+    /// R14NT4-06: Regressionstest (Mutation U5 – Bedingung nie wahr – blieb grün). [ORIGINAL] Datei 0x40ACF–0x40AF3
     /// schaltet „automatisch aufstellen“ ab, Datei 0x40B37–0x40B5D: ein Verletzter oder Gesperrter mit Restdauer (+0x0D ≠ 0,
     /// +0x09 &amp; 3 ≠ 0) bleibt auf dem Platz, Meldung „Spieler ist“ / „noch gesperrt !“ (DGROUP 0x1255/0x1251).
     /// </summary>

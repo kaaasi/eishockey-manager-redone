@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 8, Befund R8-D01 (#253): Das Spielerdaten-Fenster blendet Gehalt und Marktwert nach dem Verein aus,
+/// Befund Das Spielerdaten-Fenster blendet Gehalt und Marktwert nach dem Verein aus,
 /// nicht nach der Spielklasse. [ORIGINAL] em.exe 0x041AC, Versatz 0x7D6–0x801: Verein des Managers (Manager +0x14)
 /// gegen Verein im Spielerpool (+0x1D); Transfermarkt-Spieler gehören nie zum Verein des Managers.
 /// </summary>

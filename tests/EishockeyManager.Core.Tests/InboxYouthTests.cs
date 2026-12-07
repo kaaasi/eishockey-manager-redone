@@ -48,7 +48,7 @@ public class InboxYouthTests
     }
 
     /// <summary>
-    /// Spur finanzen-werbung (#133): Ein abgelaufener Vertrag ohne Option endet still (em.exe 0x3EFB2); die frühere
+    /// Ein abgelaufener Vertrag ohne Option endet still (em.exe 0x3EFB2); die frühere
     /// Absage-Meldung des Remakes entfällt. Mit Option siehe <see cref="SponsorOfferTests"/>.
     /// </summary>
     [Fact]
@@ -71,8 +71,8 @@ public class InboxYouthTests
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
         game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Anzeigetafel, stadium.Level(StadiumFeature.Anzeigetafel) + 1);
-        // Bauzeit nach em.exe 10–19 Wochen (Spur geld, Teil 1; vorher 2 Wochen fest).
-        // Spur kader-rest (A130, R15-E2 = C): Halt für Halt über die Zeitleiste statt Spieltag für Spieltag. Meldungen ohne Spieler
+        // Bauzeit nach em.exe 10–19 Wochen (vorher 2 Wochen fest).
+        // A130: Halt für Halt über die Zeitleiste statt Spieltag für Spieltag. Meldungen ohne Spieler
         // zählen täglich herunter (Datei 0x54F07–0x54F87); fällt das Bauende in eine Lücke zwischen zwei Spieltagen, ist die
         // Meldung beim nächsten Spieltag schon fort (mit der Startbelastung 80–120 Bauende Tag 104, Spieltage 103/108).
         var seen = false;
@@ -95,7 +95,7 @@ public class InboxYouthTests
         game.SetYouthFunding(me, YouthTeamKind.Jugend, 7_400);
         game.SetYouthFunding(me, YouthTeamKind.Junioren, 45_000);
         Assert.Equal(7_000, game.Finance(me).Youth[1].Funding);
-        Assert.Equal(40_000, game.Finance(me).Youth[2].Funding); // Deckel 10.000 · 2^Team (Spur finanzen-rest, Teil 1)
+        Assert.Equal(40_000, game.Finance(me).Youth[2].Funding); // Deckel 10.000 · 2^Team
         Assert.Equal(expenses + 47_000, game.MonthlyExpenses(me));
 
         AdvanceToNextMonth(game);
@@ -108,7 +108,7 @@ public class InboxYouthTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var team = game.Finance(me).Youth[0];
-        Assert.Equal(YouthTeam.StartRank, team.Rank); // Liga = Liga des Vereins (Spur finanzen-rest, Teil 1)
+        Assert.Equal(YouthTeam.StartRank, team.Rank); // Liga = Liga des Vereins
         var start = team.Position;
         game.SetYouthFunding(me, YouthTeamKind.Schueler, YouthTeam.MaxFunding(YouthTeamKind.Schueler));
         TestSeason.PlayRegularSeason(game);

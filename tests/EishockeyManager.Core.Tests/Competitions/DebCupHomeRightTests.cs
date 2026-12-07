@@ -2,11 +2,11 @@ using EishockeyManager.Core;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Befunde R3A-02 (#61) und R3A-03 (#62) aus docs/archiv/reviews/runde-3/2026-10-28-integration-runde-3a.md.</summary>
+/// <summary>Befunde (#61) und (#62) aus docs/archiv/reviews/runde-3/2026-10-28-integration-runde-3a.md.</summary>
 public class DebCupHomeRightTests
 {
     /// <summary>
-    /// R3A-02: Heimrecht mit unabhängigen Erwartungen statt mit <see cref="CupTie.Pairing"/> selbst prüfen –
+    /// Heimrecht mit unabhängigen Erwartungen statt mit <see cref="CupTie.Pairing"/> selbst prüfen –
     /// Spiel 1 und 3 beim zuerst Gezogenen, Spiel 2 beim anderen.
     /// </summary>
     [Fact]
@@ -18,7 +18,7 @@ public class DebCupHomeRightTests
         Assert.Equal((7, 11), CupTie.Pairing(tie, 2));
     }
 
-    /// <summary>R3A-03: Eine zweite Ernennung in derselben Saison bucht keinen zweiten Etat und leert den Kader nicht.</summary>
+    /// <summary>Eine zweite Ernennung in derselben Saison bucht keinen zweiten Etat und leert den Kader nicht.</summary>
     [Fact]
     public void R3A03_SecondAppointment_DoesNotBookBudgetAgainOrResetSquad()
     {

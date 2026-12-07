@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 4 (S05; <c>docs/analyse/live-spieltag.md</c> §4 E5, E6, §9): Reihenfolge der Reportermeldungen
+/// (S05; <c>docs/analyse/live-spieltag.md</c> §4 E5, §9): Reihenfolge der Reportermeldungen
 /// in der Minute (A456), Leertaste = Spielmodus-Optionen mit übersprungener Minute (Teil von A449), Farbe 0 des Reporterbilds
 /// (A457).
 /// </summary>

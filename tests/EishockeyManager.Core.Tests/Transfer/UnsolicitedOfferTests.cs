@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 3: unaufgeforderte Angebote für Spieler im Kader eines Managers (Kaderplatz
+/// Teil 3: unaufgeforderte Angebote für Spieler im Kader eines Managers (Kaderplatz
 /// +0x09 Bit 0x40, Tagesablauf 0x07972–0x07AEF, Bieter 0x059B8, Höhe beim Anklicken 0x46E0E, Verkauf 0x46F3C). Vorher rot:
 /// Das Remake kannte Angebote nur für Spieler auf der Transferliste.
 /// </summary>
@@ -151,11 +151,11 @@ public class UnsolicitedOfferTests
     [InlineData(true)]
     public void MultiSeason_FourChanges_UnsolicitedOffers(bool active)
     {
-        // Spur live-verschraenkt Teil 2 (Runde 26, S01, R21-D2 = A, R15-E2 = C): Saat 24 statt 23 – der Ligaspieltag rechnet je
+        // Saat 24 statt 23 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 23 ist die Vorbedingung verfehlt. Rückschaltprobe siehe PR #1032. Die Probe hängt an der Saat.
-        // Fixlauf live-verschraenkt, Rebase auf main 9d9ae39 (Runde 26, R21-D2 = A, R15-E2 = C): Saat 25 statt 24 – verschränkte
-        // Liga- und Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben
+        // ersten Ligaspieltag; mit 23 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
+        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 25 statt 24 – verschränkte
+        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 24 kommt in vier Saisons kein unaufgefordertes Angebot (passiv
         // und aktiv, Vorbedingung), 25 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5 (alter Head) + Saat 25
         // grün. Die Probe hängt an der Saat.
@@ -169,7 +169,7 @@ public class UnsolicitedOfferTests
                 foreach (var manager in game.Managers)
                 {
                     TestSeason.KeepSquad(game, manager);
-                    // Spur kader-transfer, Teil 7: keine Entlassung – die Probe prüft Angebote, nicht das Konto. Mit den
+                    // keine Entlassung – die Probe prüft Angebote, nicht das Konto. Mit den
                     // Ankündigungen nach 0x07169 (anderer Zug der Vertragsquelle) geriet der passive Lauf (Startwert 23)
                     // über die Entlassungsgrenze (Phase GameOver, StartNextSeason scheiterte).
                     manager.Money = Math.Max(manager.Money, 5_000_000);

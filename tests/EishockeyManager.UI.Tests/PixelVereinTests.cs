@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur pixel-verein (Runde 6): Abweichungen der Vereins- und Kachelbildschirme von den neuen Referenzbildern
+/// Abweichungen der Vereins- und Kachelbildschirme von den Referenzbildern
 /// (Vermessung und Bildnamen in <c>docs/anforderungen/bildschirme.md</c>, Abschnitt „Pixelvergleich Runde 6“).
 /// </summary>
 public class PixelVereinTests
@@ -160,16 +160,16 @@ public class PixelVereinTests
     public void CoachInfoBar_BeforeWorldCupMatch_ShowsGlobeWithoutVenue()
     {
         // Modus 4: Saison bis zum ersten Zug des Bundestrainers
-        // Spur saison-geld Teil 2 (Runde 25, F08 A512/A526, R21-D2 = A, R15-E2 = C): Saat 1994 statt 1993 – mit 11 Würfen der Baufirmen je
+        // (F08 A512/A526): Saat 1994 statt 1993 – mit 11 Würfen der Baufirmen je
         // Manager und Tag (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause erreicht der Managerverein bei 1993 den Zug des
         // Bundestrainers nicht (1994–1996 ja). Die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame(clubIndex: 2);
         var game = d.Host.Game!;
-        // Integration Runde 8, Welle 3 (R8W3I-01): Vorbedingung „Bundestrainer nach der ersten Saison“ wie in NationalCoachMode4MenuTests –
+        // (R8W3I-01): Vorbedingung „Bundestrainer nach der ersten Saison“ wie in NationalCoachMode4MenuTests –
         // Managerverein mit Datenbankstärke (ManagedSquads). Ohne sie erreichten vor R8W3I-01 2 von 8, danach 0 von 8 Seeds den Zug;
-        // mit ihr 7 von 8 (Messung im PR #268, kein systematischer Stärkeverlust der Managervereine durch den Fix).
-        ManagedSquads.PlayAtTopStrength(game); // #204: seit der Wanderung der Teamwerte Spielerwerte 99
+        // mit ihr 7 von 8 (Messung kein systematischer Stärkeverlust der Managervereine durch den Fix).
+        ManagedSquads.PlayAtTopStrength(game); // seit der Wanderung der Teamwerte Spielerwerte 99
         for (var guard = 0; !game.NationalTurn; guard++)
         {
             Assert.True(guard < 400, "Kein Zug des Bundestrainers erreicht.");
@@ -197,7 +197,7 @@ public class PixelVereinTests
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         Assert.Equal(Core.GameMode.WorldOnly, d.Host.Game!.Mode);
-        // #195: „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
+        // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         d.Move(1, 239);
         Assert.True(Shows(d, SeasonInfo.IconSource(Core.Competition.WorldCup), 111, 35), "WM-Symbol fehlt");
         Assert.False(Shows(d, HomeIcon, 126, 35) || Shows(d, AwayIcon, 126, 35), "Heim-/Auswärtssymbol bei einem WM-Spiel");

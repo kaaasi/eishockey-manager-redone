@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zusehen-rest, Teil 2 (A837/A840): Die Regeln der Managerpaarung hängen an der Reihenliste DGROUP 0x233 (0x52B91,
+/// (A837/A840): Die Regeln der Managerpaarung hängen an der Reihenliste DGROUP 0x233 (0x52B91,
 /// Merker [bp-0xF] Datei 0x37E7B/0x38277; 0x977F Datei 0x097E6), nicht am Manager. Am Vereinsfeld 0x16 bleiben Verletzungen
 /// 0x38B8F (Datei 0x37ECF), Strafspieler 0x378C5 (ohne Reihe aus dem ganzen Kader, Datei 0x379A3) und die Neuzählung 0x38A36.
 /// </summary>

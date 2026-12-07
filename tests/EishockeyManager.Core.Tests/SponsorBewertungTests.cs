@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur geld, Teil 2 (Runde 11): Werbebewertung mit dem Ø-Platz der letzten Spieltage (A036, em.exe 0x3F915–0x3F98E),
+/// Werbebewertung mit dem Ø-Platz der letzten Spieltage (A036, em.exe 0x3F915–0x3F98E),
 /// Angebote auch bei laufendem Vertrag (A039, 0x3FB47) und Monatseinnahme aus den Vereinsfeldern (A035, 0x3E657).
 /// </summary>
 public class SponsorBewertungTests
@@ -41,10 +41,10 @@ public class SponsorBewertungTests
         Assert.Equal(3, SponsorRating.AverageRank(2, _ => 5));
     }
 
-    // ---------- Schlussterm (R753-01, #755) ----------
+    // ---------- Schlussterm ----------
 
     /// <summary>
-    /// #755 (R753-01): Schlussterm mit Hand-Sollwerten je Liga (0 = 1. Liga, 1 = 2. Liga, 2 = Oberliga). [ORIGINAL] em.exe
+    /// Schlussterm mit Hand-Sollwerten je Liga (0 = 1. Liga, 1 = 2. Liga, 2 = Oberliga). [ORIGINAL] em.exe
     /// Datei 0x3FAC5–0x3FB2E: S als Wort ohne Vorzeichen / 12 (0x3FADF), + 10 · (2 − Liga) (0x3FAFE–0x3FB0E), · 85 im unteren
     /// Wort, / 100, oben auf 100 gekappt. Hergeleitet von Hand, nicht aus <see cref="SponsorRating.Finish"/>:
     /// S = 120: 10 + 20 = 30 → 2550 / 100 = 25; 10 + 10 = 20 → 17; 10 + 0 = 10 → 8.
@@ -228,13 +228,13 @@ public class SponsorBewertungTests
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
                     signed += SignBest(game, me);
-                // #688 (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Bewertung und
+                // (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Bewertung und
                 // Einnahmen – Konto halten (neutral, ohne Buchung), sonst Entlassung nach der Schuldenregel.
                 var topUp = Math.Max(0, 5_000_000 - me.Money);
                 me.Money += topUp;
                 neutral += topUp;
                 game.Continue();
-                // Integration Runde 11 (geld + saisonwechsel + kader-transfer): Bleibt der Verein als Letzter oder Vorletzter in
+                // (geld + saisonwechsel + kader-transfer): Bleibt der Verein als Letzter oder Vorletzter in
                 // der Oberliga, setzt em.exe das Konto am 29. April auf 400.000 DM ohne Buchung (S-K1, Datei 0x562D8); danach
                 // nur noch die Prämien. Die neutrale Differenz zählt getrennt vom Finanzbuch (wie FinanceCalibrationTests).
                 if (!keptSet && game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.History.Count > year

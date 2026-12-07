@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-dosbox-22 (Runde 23): DOSBox-Aufnahme `runde-22` Sitzung 1 (Referenz-Repo, FILE75/FILE76). Teil 1 belegt, was
+/// DOSBox-Aufnahme `runde-22` Sitzung 1 (Referenz-Repo, FILE75/FILE76). Teil 1 belegt, was
 /// Original und Remake schon gleich behandeln; Teil 2 behebt die Abweichungen aus dem Bericht
 /// <c>docs/archiv/analyse/abgleich-dosbox-22.md</c> (je ein Regressionstest unten).
 /// </summary>
@@ -67,7 +67,7 @@ public class DosboxImportSavingsLoanTests
     }
 
     /// <summary>
-    /// A065 (Grundlage für Teil 2): Vor dem ersten Spieltag steht das Tabellenfeld DGROUP 0x8288 + 0x50 · Satz (das die
+    /// A065 (Grundlage für): Vor dem ersten Spieltag steht das Tabellenfeld DGROUP 0x8288 + 0x50 · Satz (das die
     /// Bestenliste 0x5D2DA liest) bei allen 36 Ligavereinen auf 0 (FILE75, neues Spiel); der Import übernimmt es.
     /// </summary>
     [GameDataFact]
@@ -82,7 +82,7 @@ public class DosboxImportSavingsLoanTests
     }
 
     /// <summary>
-    /// A065 (Teil 2): Vor dem ersten Spieltag rechnet die Bestenliste mit dem Tabellenfeld (0 im ersten Spieljahr), nicht mit
+    /// A065: Vor dem ersten Spieltag rechnet die Bestenliste mit dem Tabellenfeld (0 im ersten Spieljahr), nicht mit
     /// Platzterm 0. [ORIGINAL] Datei 0x5D2CA–0x5D303: 25 · (36 − (Feld + Versatz + 1)); FILE75: beide Manager in der 2. Liga
     /// (Versatz 12) → 25 · 23 = 575 Rohpunkte.
     /// </summary>
@@ -98,7 +98,7 @@ public class DosboxImportSavingsLoanTests
     }
 
     /// <summary>
-    /// A065 (Review #972 AD22-01, #974): Ab dem zweiten Spieljahr steht vor dem ersten Spieltag der Endstand der Vorsaison im
+    /// A065: Ab dem zweiten Spieljahr steht vor dem ersten Spieltag der Endstand der Vorsaison im
     /// Tabellenfeld; die Bestenliste nimmt ihn (nicht 0). [ORIGINAL] Datei 0x5D2CA–0x5D303 wie oben.
     /// </summary>
     [Fact]
@@ -163,7 +163,7 @@ public class DosboxImportSavingsLoanTests
     }
 
     /// <summary>
-    /// Zugfolge im Export (Entscheidung Leitstelle, PR #964): DGROUP 0xA70D = 0xA70E an allen Originalständen; FILE75 (zwei
+    /// Zugfolge im Export: DGROUP 0xA70D = 0xA70E an allen Originalständen; FILE75 (zwei
     /// Manager, Spieler1 am Zug) 0. Vorher Managerzahl − 1 = 1.
     /// </summary>
     [GameDataFact]

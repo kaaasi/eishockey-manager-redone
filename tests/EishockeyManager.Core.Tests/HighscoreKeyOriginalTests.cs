@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonende-status, Befund #126: Ist der Schlüssel 0x7530 („nur Weltkugel“) im Original erreichbar?
+/// Befund Ist der Schlüssel 0x7530 („nur Weltkugel“) im Original erreichbar?
 /// <para>
 /// <b>Ergebnis: ja – der Befund trifft nicht zu.</b> Das Issue las die Bedingung ab Datei 0x289A3 und übersah den Vergleich
 /// unmittelbar davor. [ORIGINAL] em.exe, Funktion der Spielvorbereitung (Spielstart-Overlay), mit <c>[bp-0x57]</c> = Knopfbits

@@ -5,18 +5,18 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-fix, Teil 1 (Geld beim Saisonwechsel, #734, #737): Gegenproben zur Ursache. Beide Kontoabweichungen sind keine
+/// (Geld beim Saisonwechsel): Gegenproben zur Ursache. Beide Kontoabweichungen sind keine
 /// Fehler der Finanzrechnung: Mit dem Zustand, den das Original im Paar tatsächlich hatte, landet das Remake im Bereich des
 /// Abgleichs (<c>HokCompareClasses</c>, Konto: Veränderung seit a ±10 %, mindestens 50.000 DM); ohne ihn nicht. Bericht:
 /// <c>docs/archiv/analyse/abgleich-original.md</c>.
 /// </summary>
 public class SeasonChangeMoneyDeviationTests
 {
-    /// <summary>Saaten der Bereichsprobe; seit #730 (Belastung als Sägezahn) streut das Konto je Saat um ±60.000 DM, daher Mittel.</summary>
-    // Runde 16, Spur abgleich-rest (#772, R15-E2 = C): 30 statt 6 Saaten und Median statt Mittel. Die Konten sind je Saat zweigipflig
+    /// <summary>Saaten der Bereichsprobe (Belastung als Sägezahn) streut das Konto je Saat um ±60.000 DM, daher Mittel.</summary>
+    // 30 statt 6 Saaten und Median statt Mittel. Die Konten sind je Saat zweigipflig
     // (FILE13: Krefeld bei 3 von 30 Saaten nicht Letzter → kein Konto auf 400.000 DM; FILE16A: ±380.000 DM je nach Restsaison); mit
     // sechs Saaten hing das Ergebnis an der Mischung – schon der alte Code scheitert mit 12 Saaten (101.828 bzw. 186.889 > Grenze).
-    // Gemessen mit #772 (30 Saaten): FILE13 Median ohne 169.147 / mit 49.400, FILE16A ohne 422.739 / mit 133.408.
+    // Gemessen (30 Saaten): FILE13 Median ohne 169.147 / mit 49.400, FILE16A ohne 422.739 / mit 133.408.
     private static readonly int[] Seeds = [HokCompare.DefaultSeed, 1, 2, 3, 77, 4711, .. Enumerable.Range(4, 24)];
 
     /// <summary>Bereich des Abgleichs für das Konto: Veränderung seit a ±10 %, mindestens 50.000 DM (<c>HokCompareClasses</c>).</summary>
@@ -25,7 +25,7 @@ public class SeasonChangeMoneyDeviationTests
 
     /// <summary>
     /// Die Ursache erklärt die Abweichung: mit ihr höchstens zwei Drittel so weit vom Original und höchstens 1,25 × Bereich (gemessen nach
-    /// #730: FILE13 235.000 → 51.000 bei Bereich 50.000, FILE16A 300.000 → 166.000 bei 192.000), ohne sie außerhalb.
+    /// FILE13 235.000 → 51.000 bei Bereich 50.000, FILE16A 300.000 → 166.000 bei 192.000), ohne sie außerhalb.
     /// </summary>
     private static void AssertExplained(double without, double with, double range)
     {
@@ -77,14 +77,14 @@ public class SeasonChangeMoneyDeviationTests
     }
 
     /// <summary>
-    /// #734 (FILE13 → FILE14, KREFELDER EV): Im Original stand nach dem Laden nur Reihe 1 (2 Verteidiger, 3 Stürmer, kein Torhüter,
+    /// (FILE13 → FILE14, KREFELDER EV): Im Original stand nach dem Laden nur Reihe 1 (2 Verteidiger, 3 Stürmer, kein Torhüter,
     /// „Eingesetzt: 5“, Bild <c>file13_2</c>; FILE14: genau diese fünf eingesetzt, „automatisch aufstellen“ aus). Weniger als neun
     /// Spieler → jedes Spiel 0:2 und 200.000 DM Strafe ([ORIGINAL] 0x544C0, <see cref="GameState.IsShortHanded"/>): Konto 4.2.1994
     /// 250.000 DM (Bild <c>file13_3</c>), Platz 12 → Konto am 29. April auf 400.000 DM gesetzt (+100.000 DM Fair-Play,
     /// <c>file13_15</c>). Mit dieser Aufstellung landet das Remake im Bereich; mit der Aufstellung aus dem HOK (16 Spieler in
     /// Reihen, alle 20 eingesetzt) nicht. Woher die fünf kommen, belegt der Stand nicht: Datei 0x426BC stellt aus FILE13 voll auf
-    /// (Nachrechnung im Bericht). „Automatisch aufstellen“ aus ist ein Eingriff (#733: em.exe schreibt die 0 nur nach einer
-    /// Nutzerhandlung, <c>OriginalPairsTests.HandLineupFile13</c>); die fünf nach dem Laden bleiben offen (#734).
+    /// (Nachrechnung im Bericht). „Automatisch aufstellen“ aus ist ein Eingriff (em.exe schreibt die 0 nur nach einer
+    /// Nutzerhandlung, <c>OriginalPairsTests.HandLineupFile13</c>); die fünf nach dem Laden bleiben offen.
     /// </summary>
     [GameDataFact]
     public void File13_MoneyDeviation_ComesFromShortHandedLineup()
@@ -105,7 +105,7 @@ public class SeasonChangeMoneyDeviationTests
     }
 
     /// <summary>
-    /// #737 (FILE16A → FILE17, SV BAYREUTH): Das Original zahlte am 29. April 200.000 DM Einzelprämien (zwei der drei Symbole
+    /// (FILE16A → FILE17, SV BAYREUTH): Das Original zahlte am 29. April 200.000 DM Einzelprämien (zwei der drei Symbole
     /// bester Torhüter, Topscorer, Fair-Play; Bild <c>file16_9</c>). Die hängen an Spielstatistik und Strafminuten der Restsaison:
     /// Derselbe Start FILE16A ergab im Original auch „4. Platz, Prämien: keine“ (FILE22 → FILE23, <c>file23_1</c>). Mit den
     /// 200.000 DM landet das Remake im Bereich; die übrige Lücke ist der Überziehungszins (10 % je Monat) auf diesen Betrag über
@@ -118,10 +118,10 @@ public class SeasonChangeMoneyDeviationTests
         var withPremiums = MeanDistance("FILE16A", "FILE17", atSeasonOver: game =>
         {
             var manager = game.Managers[0];
-            // Je Saat zahlt auch das Remake manchmal eine Einzelprämie (Zufall der Restsaison, seit #748 bei einer der Saaten):
+            // Je Saat zahlt auch das Remake manchmal eine Einzelprämie (Zufall der Restsaison bei einer der Saaten):
             // auf die 200.000 DM des Originals auffüllen.
             var paid = game.Finance(manager).Book.Current(FinanceCategory.Praemien);
-            // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R15-E2 = C): mit den Ranglisten über den Pool (0x25E30) erhält SV
+            // mit den Ranglisten über den Pool (0x25E30) erhält SV
             // BAYREUTH bei einer Saat alle drei Einzelprämien (300.000 DM); auch dann auf die 200.000 DM des Originals ausgleichen.
             Assert.InRange(paid, 0, 3 * GameState.SinglePremium);
             game.Book(manager, FinanceCategory.Praemien, 2 * GameState.SinglePremium - paid);

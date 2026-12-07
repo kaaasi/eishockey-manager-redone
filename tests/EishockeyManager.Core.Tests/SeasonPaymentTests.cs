@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Regressionstests (Runde 2, Spur wirtschaft): Jede Zahlung genau einmal im Finanzbuch –
+/// Regressionstests: Jede Zahlung genau einmal im Finanzbuch –
 /// Saisonprämien über <see cref="GameState.Book"/>, Heimspiele auch in Play-Offs und Aufstiegsrunde abgerechnet.
 /// </summary>
 public class SeasonPaymentTests
@@ -78,11 +78,11 @@ public class SeasonPaymentTests
     [Fact]
     public void SeasonPremium_IsBookedOnce_InOwnCategory()
     {
-        // Seit Runde 3 (Finanzen Teil 1) gibt es Prämien nur noch für Titel und Aufstieg, nicht für
+        // Es gibt Prämien nur noch für Titel und Aufstieg, nicht für
         // Tabellenplätze. Welche Seeds einen Titel für einen Manager-Verein ergeben, hängt von allen
         // Wettbewerben ab; deshalb mindestens drei Seeds und weiter, bis eine Prämie geprüft wurde.
         var premiums = 0L;
-        // Spur spielberechnung: bis 40 Seeds – die Rechnung des Originals folgt der Stärke enger, Titel der beiden
+        // bis 40 Seeds – die Rechnung des Originals folgt der Stärke enger, Titel der beiden
         // Managervereine (stärkster und schwächster der Liga) sind seltener.
         for (var seed = 1; seed <= 3 || (premiums == 0 && seed <= 40); seed++)
         {

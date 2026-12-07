@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Teil 4 (N3 = B „alle Stellen“): Die übrigen eigenen Zufallsquellen entfallen, die Stellen ziehen aus dem
+/// („alle Stellen“): Die übrigen eigenen Zufallsquellen entfallen, die Stellen ziehen aus dem
 /// gemeinsamen Strom <see cref="GameState.Random"/> an der Stelle des Originals. Jede Probe rechnet die Würfe mit einer Kopie des
 /// Stroms nach (Fundstellen in em.exe). Vor Teil 4 rot: gezogen wurde aus <c>CupRandom</c> (Saat aus einem Wurf des Stroms nach
 /// der Spielvorbereitung, ohne Gegenstück) bzw. <c>ContractRandom</c> und <c>FinanceRandom</c> (Saat aus Saison und Managern).
@@ -142,7 +142,7 @@ public class SharedStreamOtherSourcesTests
     /// <summary>
     /// Saisonwechsel: Wettbewerbe in der Reihenfolge des Originals – WM (Datei 0x565F6, ohne Würfe), Europapokal (Datei 0x565FF),
     /// DEB-Pokal (Datei 0x56609) – aus dem gemeinsamen Strom. Vorher DEB-Pokal vor Europapokal aus <c>CupRandom</c>.
-    /// Angepasst in Spur national Teil 2 (A825, R15-E2 = C): Die Länder mischt 0x35EDD schon am 29. April (Datei 0x5644E,
+    /// Angepasst (A825): Die Länder mischt 0x35EDD schon am 29. April (Datei 0x5644E,
     /// <see cref="WorldCup.MixForNextSeason"/>); vorher erwartete dieser Test die 40 Würfe hier ([APPROX] des Remakes).
     /// </summary>
     [Fact]
@@ -192,11 +192,11 @@ public class SharedStreamOtherSourcesTests
         ToCupDay(a, kind);
         ToCupDay(b, kind);
         Assert.Equal(a.Random.Capture(), b.Random.Capture());
-        // Spur saison-geld Teil 1 (Runde 25, T03, R15-E2 = C): 8 statt 7 Würfe – mit dem Markt-Takt random(0, 3) je Markt-Platz (A829,
+        // 8 statt 7 Würfe – mit dem Markt-Takt random(0, 3) je Markt-Platz (A829,
         // Datei 0x07215) ergeben 7 zusätzliche Würfe zufällig dieselben Ergebnisse des DEB-Pokaltags; die Probe hängt an der Zahl.
-        // Spur live-verschraenkt Teil 2 (Runde 26, S01, R21-D2 = A, R15-E2 = C): Würfe 9 statt 8 – der Ligaspieltag rechnet je
+        // Würfe 9 statt 8 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 8 zusätzlichen Würfen fällt der DEB-Pokaltag zufällig gleich aus. Rückschaltprobe siehe PR #1032. Die Probe hängt an der Zahl.
+        // ersten Ligaspieltag; mit 8 zusätzlichen Würfen fällt der DEB-Pokaltag zufällig gleich aus. Rückschaltprobe. Die Probe hängt an der Zahl.
         for (var i = 0; i < 9; i++)
             _ = b.Random.Next();
         a.Continue();

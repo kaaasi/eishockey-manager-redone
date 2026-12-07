@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>pruefung-karte</c> Runde 14, Teil 2: Transferliste nach DOSBox-Sitzung 2 (R14UR-10 Länge der Trennlinien, R14KS9-03
+/// Teil 2: Transferliste nach DOSBox-Sitzung 2 (Länge der Trennlinien, R14KS9-03
 /// Beschriftung der Kontoleiste).
 /// </summary>
 public class TransferListSeparatorAccountBarTests
@@ -13,7 +13,7 @@ public class TransferListSeparatorAccountBarTests
     private static byte At(Surface s, int x, int y) => s.Pixels[y * Surface.Width + x];
 
     /// <summary>
-    /// R14UR-10: Beim Aufbau reichen die Trennlinien von x 181 bis 313 (Datei 0x46386–0x463AB, `file40_04`); Markierung und ihr
+    /// Beim Aufbau reichen die Trennlinien von x 181 bis 313 (Datei 0x46386–0x463AB, `file40_04`); Markierung und ihr
     /// Zurücksetzen ziehen x 180 bis 314 (Datei 0x46AFE–0x46BAF), die Linien eines einmal markierten Eintrags bleiben danach
     /// zwei Pixel länger (`file40_05`–`07`). Vorher rot: Das Remake zog jede Linie von 180 bis 314.
     /// </summary>
@@ -53,7 +53,7 @@ public class TransferListSeparatorAccountBarTests
     }
 
     /// <summary>
-    /// #703 R701-01: Die Kopflinie unter dem Listenkopf (y 36) zieht das Original getrennt von x 180 bis 313 (Datei 0x46693–0x466AC:
+    /// Die Kopflinie unter dem Listenkopf (y 36) zieht das Original getrennt von x 180 bis 313 (Datei 0x46693–0x466AC:
     /// Linie 0x0B7B5 mit (0xB4 | 0x24)–(0x139 | 0x24), Farbe 0x1F; `file40_03`–`05`: Zeile 36 Index 31 ab x 180). Nach der
     /// Markierung von Eintrag 0 und dem Verlassen gilt 180–314 (Datei 0x46AFE). Vorher rot: Das Remake zog sie wie die
     /// Eintragslinien von 181 bis 313.

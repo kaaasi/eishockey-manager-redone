@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur nationalteam-2 (Runde 8, Welle 3). Bildnamen beziehen sich auf `dosbox/nur-weltkugel/` im Referenz-Repo.
+///. Bildnamen beziehen sich auf `dosbox/nur-weltkugel/` im Referenz-Repo.
 /// </summary>
 public class NationalTeamWorldOnlyScreenTests
 {
@@ -31,7 +31,7 @@ public class NationalTeamWorldOnlyScreenTests
     }
 
     /// <summary>
-    /// #195, DOSBox <c>06_hauptmenue_bundestrainer_14_april.png</c>: Nach „Los jetzt!“ hält das Original im Modus 1 sofort am
+    /// DOSBox <c>06_hauptmenue_bundestrainer_14_april.png</c>: Nach „Los jetzt!“ hält das Original im Modus 1 sofort am
     /// Samstag, 14. April, im Menü des Bundestrainers (Gegner Russland, Konto 500.000 DM). [ORIGINAL] Der Halt liegt in der
     /// Tagesfunktion Datei 0x54C9F: Sie springt am ersten Tag (0x54CEE) zum WM-Termin, ernennt den Bundestrainer (0xD0BA)
     /// und ruft am Tagesende das Hauptmenü 0x44E22 für Manager 5 (0x555A3, `call 0x110:0x66`) – ein Menü am 10. Sept.
@@ -98,7 +98,7 @@ public class NationalTeamWorldOnlyScreenTests
     private static byte[] Band(Surface s) =>
         s.Pixels.Skip((LineupScreen.StatusY - 8) * Surface.Width).Take(17 * Surface.Width).ToArray();
     /// <summary>
-    /// #194, DOSBox <c>20_paarungen_wm_gruppe1_spieltag1.png</c>, <c>21_…spieltag2.png</c>, <c>24_paarungen_wm_endrunde_vor_den_spielen.png</c>:
+    /// DOSBox <c>20_paarungen_wm_gruppe1_spieltag1.png</c>, <c>21_…spieltag2.png</c>, <c>24_paarungen_wm_endrunde_vor_den_spielen.png</c>:
     /// Paarungen → WM öffnet die Paarungsansicht „Gruppe 1   1.Spieltag“ (em.exe 0x2FC2F, Seite 8) mit den drei Begegnungen
     /// in Auslosungsfolge „abcdef“ und 0:0; Pfeile blättern 1 … 5 mit Umlauf, „Gruppe 2“ wechselt, „Endrunde“ zeigt „Die
     /// Paarungen stehen noch nicht fest...“, dessen „Gruppe“ zurück zur Paarungsansicht führt. Vorher öffnete die Kachel die

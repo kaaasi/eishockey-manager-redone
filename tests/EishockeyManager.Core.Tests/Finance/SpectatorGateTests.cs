@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nutzer-befunde, #837: Zuschauer vor dem Spiel. [ORIGINAL] Die Spielabrechnung 0x544C0 läuft je Paarung vor den
+/// Zuschauer vor dem Spiel. [ORIGINAL] Die Spielabrechnung 0x544C0 läuft je Paarung vor den
 /// Minuten (Datei 0x36DBD/0x36F9C); das Remake rechnete die Zuschauer erst nach dem Spieltag, der Live-Bildschirm hatte im
 /// Heimspiel keine Zahl.
 /// </summary>
@@ -70,7 +70,7 @@ public class SpectatorGateTests
     /// <summary>
     /// Mehrsaisonprobe (vier Saisonwechsel, passiver Manager A, aktiver Manager B, ohne Geldfixierung): jede vorbereitete Paarung
     /// wird am selben Tag abgerechnet (Tabellenspieltag und Spielbedeutung stimmen, sonst Ausnahme), je Saison gibt es
-    /// Vorbereitungen (vorbereitet = abgerechnet &gt; 0, Review P3-2), der aktive Manager nimmt Eintritt ein, und nach jedem
+    /// Vorbereitungen (vorbereitet = abgerechnet &gt; 0), der aktive Manager nimmt Eintritt ein, und nach jedem
     /// Saisonwechsel läuft das geladene Spiel weiter (Sichern/Laden bytegleich, die Vorbereitung ist kein Spielstand).
     /// </summary>
     [GameDataFact]

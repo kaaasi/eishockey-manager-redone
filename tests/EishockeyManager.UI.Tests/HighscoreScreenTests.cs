@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur tabellen-highscore Teil 2: Kachel „Highscore“ – Bildschirm, Sperre, Eintrag, Speicherung (em.exe 0x5D90D ff.).</summary>
+/// <summary>Kachel „Highscore“ – Bildschirm, Sperre, Eintrag, Speicherung (em.exe 0x5D90D ff.).</summary>
 public class HighscoreScreenTests
 {
     private static MenuTile Tile(string name) => MenuTiles.Small.SelectMany(t => t).First(t => t.Name == name);
@@ -125,8 +125,8 @@ public class HighscoreScreenTests
         Assert.Contains(store.Load(key).Entries, e => e.Name == "LetsShow" && !e.IsEmpty);
     }
     /// <summary>
-    /// [ORIGINAL] Titel „Highscore“ pixelgleich mit oberflaeche_0844–0855 (Review Runde 4 Teil 2, H2-01): Ausdehnung der
-    /// Titelpixel (Helligkeit R+G+B &gt; 600, y 3–17, Fenster x 100–219) im Video x = 117 … 202. Das Remake lag vorher bei 116 … 201.
+    /// [ORIGINAL] Titel „Highscore“ pixelgleich mit oberflaeche_0844–0855: Ausdehnung der
+    /// Titelpixel (Helligkeit R+G+B &gt; 600, y 3–17, Fenster x 100–219) im Video x = 117 … 202.
     /// </summary>
     [GameDataFact]
     public void Title_PixelExtent_MatchesVideo()

@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur national, Teil 1 (Runde 22): Satz des Bundestrainers und Managerwert (A424, A097, A551), Tagesform nach WM-Gruppenspielen
+/// Satz des Bundestrainers und Managerwert (A424, A097, A551), Tagesform nach WM-Gruppenspielen
 /// (A109) und Einsatz des Vorspiels je Land in der Spielvorbereitung 0x8365 (A494). Fundstellen in den Klassenkommentaren
 /// (<c>MatchEngine.National.cs</c>, <c>CupsNational.ManagerRecord.cs</c>, <c>CupsWorld.cs</c>).
 /// </summary>

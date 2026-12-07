@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B): wöchentliche Stadionschäden 0x3CFA0, aufgerufen zuerst im Stadionbau 0x3D316
+/// wöchentliche Stadionschäden 0x3CFA0, aufgerufen zuerst im Stadionbau 0x3D316
 /// (Datei 0x3D330), im Hauptweg je Manager nach dessen Tageslauf 0x07169 (Datei 0x552A6–0x552C3). Beleg:
 /// tools/reverse-engineering/tagesabschluss/stadionschaeden.py (Fälle 1–8) und hauptweg.py Teil 1. Gegen 36323e2 rot.
 /// </summary>
@@ -159,9 +159,9 @@ public class TagesabschlussStadionTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Hauptweg Datei 0x55298–0x552D3 (hauptweg.py Teil 1): Talentsuche, kleine Wanderung, dann je Manager 0x07169 und
+    /// [ORIGINAL] Hauptweg Datei 0x55298–0x552D3 (hauptweg.py): Talentsuche, kleine Wanderung, dann je Manager 0x07169 und
     /// sein Stadionbau 0x3D316 mit den Schäden 0x3CFA0. Orakel aus den Einzelteilen in dieser Folge an einem Bautag (Zähler ≡ 0, kein
-    /// Angebotstag, kein Monatsletzter), Level 5 (d = 0), Saat mit Schaden bei Manager 1. Vorher (Teil 1) baute das Remake für alle vor
+    /// Angebotstag, kein Monatsletzter), Level 5 (d = 0), Saat mit Schaden bei Manager 1. Vorher baute das Remake für alle vor
     /// der Wanderung, und der Bau würfelte nicht.
     /// </summary>
     [Fact]
@@ -242,9 +242,9 @@ public class TagesabschlussStadionTests
         });
 
     /// <summary>
-    /// R1034-01 (#1036): [ORIGINAL] WM-Schleife Datei 0x556B5–0x556CD (hauptweg.py Teil 2): je Manager erst Tagesabschluss 0x3ED01 und
+    /// [ORIGINAL] WM-Schleife Datei 0x556B5–0x556CD (hauptweg.py): je Manager erst Tagesabschluss 0x3ED01 und
     /// Werbebewertung 0x3F833, dann sein Stadionbau 0x3D316 (mit den Schäden 0x3CFA0), dann der nächste Manager; die Börse einmal am
-    /// Tagesende (#188). Orakel aus den Einzelteilen an einem Bautag, Level 5, zwei Manager. Gegenprobe „Bau für alle erst nach der
+    /// Tagesende. Orakel aus den Einzelteilen an einem Bautag, Level 5, zwei Manager. Gegenprobe „Bau für alle erst nach der
     /// Schleife“ ergibt eine andere Zufallsfolge und muss sich unterscheiden (Empfindlichkeit). Rot bei der Mutation
     /// <c>WeeklyFinances()</c> hinter der Schleife in <c>AdvanceFinance</c>.
     /// </summary>
@@ -288,7 +288,7 @@ public class TagesabschlussStadionTests
     }
 
     /// <summary>
-    /// R1034-01 (#1036): [ORIGINAL] Sommerpause Datei 0x564F5–0x56512 (A526): je Kalendertag und Manager erst der Stadionbau 0x3D316
+    /// [ORIGINAL] Sommerpause Datei 0x564F5–0x56512 (A526): je Kalendertag und Manager erst der Stadionbau 0x3D316
     /// (Zähler ≡ 0 mod 7), dann der Tagesabschluss 0x3ED01, dann die Heilung; die Börse einmal am Tagesende. Orakel aus den Einzelteilen,
     /// Level 5, zwei Manager; Gegenprobe „Bau nach <c>DayClose</c>“ muss sich unterscheiden. Rot bei der Mutation „Bau nach DayClose“
     /// in <c>RunSummerDay</c>.
@@ -342,11 +342,11 @@ public class TagesabschlussStadionTests
     {
         (string Print, long[] Money, int Damages, int Messages) Run()
         {
-            // Fixlauf live-verschraenkt, Rebase auf main 9d9ae39 (Runde 26, R21-D2 = A, R15-E2 = C): Saat 24 statt 23 –
-            // verschränkte Liga- und Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034)
+            // live-verschraenkt, Rebase auf main 9d9ae39: Saat 24 statt 23 –
+            // verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330)
             // zusammen ergeben einen anderen Zufallsverlauf als jede Änderung allein; bei 23 treten im aktiven Lauf nur 3 Schäden
             // auf (mindestens 4), 24 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) + Saat 24 passiv rot (Test erst
-            // seit #1034). Die Probe hängt an der Saat.
+            //). Die Probe hängt an der Saat.
             var game = TwoManagers(24, level: 5);
             var last = game.Managers.Select(m => Snapshot(game, m)).ToArray();
             var seen = new HashSet<Message>(ReferenceEqualityComparer.Instance);

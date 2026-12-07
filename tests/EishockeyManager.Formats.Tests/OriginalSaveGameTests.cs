@@ -124,7 +124,7 @@ public class OriginalSaveGameTests
     }
 
     /// <summary>
-    /// Regressionstest #230: Tore = Summe aus +0x03, +0x04 und +0x05 (em.exe 0x421F4–0x22A), Versicherung auch dann, wenn nur
+    /// Regressionstest Tore = Summe aus +0x03, +0x04 und +0x05 (em.exe 0x421F4–0x22A), Versicherung auch dann, wenn nur
     /// das obere Wort +0x32 gesetzt ist (0x42413–0x4241B: <c>or</c> beider Wörter), Torhüter ohne Torsumme.
     /// </summary>
     [Fact]

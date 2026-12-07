@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur v-rest, Teil 3 (A873, #948): „auto“ und das Umschalten in „Spieler in WM-Kader“ prüfen keine Verletzung. [ORIGINAL] 0x3CC01
+/// A873: „auto“ und das Umschalten in „Spieler in WM-Kader“ prüfen keine Verletzung. [ORIGINAL] 0x3CC01
 /// wählt nach der Summe der Grundstärken (Pool +0x15–0x17) und prüft nur Pool +0x13 (Ausländer) und Pool +0x1D (Datei
 /// 0x3CC28–0x3CCAE); der Klick Datei 0x3C952–0x3C983 ebenso, dann nimmt 0x3CABF auf. Die Verletzung steht am Vereinsplatz; der neue
 /// Kaderplatz des Satzes 5 (0x42CB1) beginnt unverletzt, die Verletzung des Vereinsplatzes bleibt dort.

@@ -8,7 +8,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Teil 3 (N3 = B, N6 = A; AGENTS.md §4): Seit die Würfe des Spielkerns aus dem gemeinsamen Strom
+/// (AGENTS.md §4): Seit die Würfe des Spielkerns aus dem gemeinsamen Strom
 /// <see cref="GameState.Random"/> kommen, würde jeder Wurf beim bloßen Öffnen eines Bildschirms den Spielverlauf verschieben.
 /// Die Probe öffnet und zeichnet jeden Bildschirm einer Menükachel für beide Manager, am Spielstart und nach einigen Spieltagen,
 /// und baut das Hauptmenü mehrfach auf: Der Strom steht danach unverändert. Der Zufall der Darstellung (A061, A271, A274, A438,

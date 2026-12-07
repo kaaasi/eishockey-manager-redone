@@ -5,8 +5,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Nachprüfung #691 (<c>docs/archiv/reviews/runde-14/2026-11-09-tagestakt-hauptweg-sommerpause.md</c>), Leitstelle Runde 14: Regressionstests zu
-/// R688S-01 bis R688S-03.
+/// Nachprüfung (<c>docs/archiv/reviews/runde-14/2026-11-09-tagestakt-hauptweg-sommerpause.md</c>): Regressionstests zu
+///.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Selbst nachgelesen (<c>tools/reverse-engineering/disasm.py gamedata/em.exe …</c>): WM-Schleife Datei 0x55570–0x55740
@@ -34,10 +34,10 @@ public class SummerBreakCountersTests
         }
     }
 
-    // ---- R688S-01: Sommerpause ab dem 1. Mai, kein Tagesabschluss für den 30. April ----------------------------------
+    // ---- Sommerpause ab dem 1. Mai, kein Tagesabschluss für den 30. April ----------------------------------
 
     /// <summary>
-    /// R688S-01: Regressionstest (vorher rot: Zähler 233 = 30. April als erster Tag der Sommerpause, fünf Monatsabschlüsse).
+    /// Regressionstest (vorher rot: Zähler 233 = 30. April als erster Tag der Sommerpause, fünf Monatsabschlüsse).
     /// [ORIGINAL] Datei 0x26F55 setzt 0x3B7 = 233, Datei 0x564BC zählt auf 234 (1. Mai), die Schleife endet nach dem 9. September
     /// (Datei 0x5657A–0x56593): 132 Tage, vier Monatsabschlüsse (Ende Mai bis August), 19 Bauwochen (Zähler ≡ 0 mod 7).
     /// </summary>
@@ -57,16 +57,16 @@ public class SummerBreakCountersTests
     }
 
     /// <summary>
-    /// R688S-01 und Ladeeigenheit (Spur pruefung-karte Teil 5, Entscheidung Nutzer 09.11.2026: C) am Original-Stand: FILE44
+    /// und Ladeeigenheit (09.11.2026: C) am Original-Stand: FILE44
     /// (14.04.1994, 18.027.183 DM) ist im Menü des Markierungstags gesichert (Datei 0x55350, nach dem Tageswechsel 0x55204). Nach dem
     /// Laden läuft dieser Tageswechsel erneut (Zähler 218 = „Sonntag, 15. April“, Bild <c>file46_1</c>, Konto unverändert), die
     /// WM-Schleife steht einen Zähler höher und schließt zuletzt den 30. April ab – mit dem April-Abschluss des 25er-Kaders, vor dem
     /// Kaderwechsel. Regressionstest (vorher rot: kein Gehaltsabschluss zwischen 14. und 29. April, Konto 18.127.183 DM).
-    /// R701-06 (#703, Runde 16): DOSBox-Bild <c>file46_2</c> zeigt 17.523.876 DM = FILE44 − 503.307 DM, also das Konto
+    /// DOSBox-Bild <c>file46_2</c> zeigt 17.523.876 DM = FILE44 − 503.307 DM, also das Konto
     /// **vor** der Prämie. [ORIGINAL] 0x26F20 zeichnet je Manager zuerst das Fenster „Ereignisse“ mit Infoleiste (Aufruf 0x26D9A,
     /// Datei 0x2700A) und bucht danach die Prämien aufs Konto (Datei 0x270DB–0x27258, je Einzelprämie 0x493E0 Drittel = 100.000 DM).
     /// Der April-Abschluss des Remakes (Gehälter −319.899, Unterhalt −192.866, Grundeinnahmen/Werbung +9.458 DM, jede Saat) trifft
-    /// damit das Original auf die Mark; die frühere „Restabweichung 115.000 DM“ (Review #702) war die Prämie plus 15.000 DM
+    /// damit das Original auf die Mark; die frühere „Restabweichung 115.000 DM“ war die Prämie plus 15.000 DM
     /// Grundeinnahmen/Werbung, die seither nicht mehr abweichen. Die Bücher der neuen Saison zeigen danach genau vier
     /// Gehaltsabschlüsse des Sommerkaders.
     /// </summary>
@@ -100,10 +100,10 @@ public class SummerBreakCountersTests
         Assert.Equal(-4 * summerWages, game.Finance(me).Book.Current(FinanceCategory.Gehaelter));
     }
 
-    // ---- R688S-02: Leihe aus dem HOK-Import ------------------------------------------------------------------------------
+    // ---- Leihe aus dem HOK-Import ------------------------------------------------------------------------------
 
     /// <summary>
-    /// R688S-02 (A115) am Original-Stand: FILE44 VALLIERE ist geliehen (Kaderplatz +0x0C = 0xB9: Vereinssatz 57 des Spielstands, ein
+    /// (A115) am Original-Stand: FILE44 VALLIERE ist geliehen (Kaderplatz +0x0C = 0xB9: Vereinssatz 57 des Spielstands, ein
     /// Land; Pool +0x1A = 4).
     /// Regressionstest (vorher rot: <c>OnLoan</c> false, VALLIERE ging am Saisonende über <c>Leave</c> gegen 130.500 DM Ablöse).
     /// [ORIGINAL] FILE46: VALLIERE weder im Kader noch im Markt (Pool +0x1A = 6, Datei 0x275FF), nur die Ablöse für KJELLBERG
@@ -140,10 +140,10 @@ public class SummerBreakCountersTests
         Assert.DoesNotContain(club.Players, p => p.Name == "KJELLBERG");
     }
 
-    // ---- R688S-03: keine Entlassung wegen Schulden, Zwangsabstieg wie im Original ----------------------------------------
+    // ---- keine Entlassung wegen Schulden, Zwangsabstieg wie im Original ----------------------------------------
 
     /// <summary>
-    /// R688S-03: Regressionstest (vorher rot: Entlassung nach acht Wochen unter −1,5 Mio. DM). [ORIGINAL] em.exe kennt keine
+    /// Regressionstest (vorher rot: Entlassung nach acht Wochen unter −1,5 Mio. DM). [ORIGINAL] em.exe kennt keine
     /// Entlassung wegen Schulden (siehe Klassenkommentar); das Konto ist im Monatsabschluss auf ±500.000.000 Drittel begrenzt
     /// (Datei 0x3F10E–0x3F165, <see cref="FinanceRules.BalanceLimit"/>), die Folge von Schulden ist der Zwangsabstieg am 29. April
     /// (Konto &lt; −2.000.000 Drittel, Datei 0x55F22–0x55F87). Mehrsaisonprobe: passiver Bundesliga-Manager ohne Werbung und ohne
@@ -179,7 +179,7 @@ public class SummerBreakCountersTests
     }
 
     /// <summary>
-    /// R688S-03: Konto tief im Minus über acht Wochen hinaus – keine Entlassung, kein Spielende (vorher rot nach 56 Tagen).
+    /// Konto tief im Minus über acht Wochen hinaus – keine Entlassung, kein Spielende (vorher rot nach 56 Tagen).
     /// Einnahmen eines Heimspiels dürfen die Schulden nicht abbauen, deshalb wird das Konto je Halt festgehalten.
     /// </summary>
     [Fact]

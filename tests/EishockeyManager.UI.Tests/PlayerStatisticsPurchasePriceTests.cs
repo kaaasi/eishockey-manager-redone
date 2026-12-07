@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 11 (Anschluss aus kader-transfer Teil 2, A360, R11P-03): Das Spielerdaten-Fenster aus der
+/// (Anschluss aus kader-transfer A360): Das Spielerdaten-Fenster aus der
 /// Spielerstatistik zeigt im Feld „Kaufpreis“ den Kaufpreis des Kaderplatzes (+0x2C, <see cref="Player.PurchasePrice"/>),
 /// nicht den Spielerwert.
 /// </summary>

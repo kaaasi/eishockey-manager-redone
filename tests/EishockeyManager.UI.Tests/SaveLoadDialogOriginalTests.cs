@@ -6,8 +6,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur hok-import, Teil 5 (L6): Speichern-Dialog wie im Original (A338, A339; <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6,
-/// Review R14RD2-05.3/.4). Blättern nur über das Pfeilpaar (150 | 169)/(174 | 169), Schritt 48, kein „SEITE:“, weder Mausrad
+/// (L6): Speichern-Dialog wie im Original (A338, A339; <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6,
+/// 2-05.3/.4). Blättern nur über das Pfeilpaar (150 | 169)/(174 | 169), Schritt 48, kein „SEITE:“, weder Mausrad
 /// noch Tasten; Spielstand-Info (em.exe Datei 0x5B661) nur solange die rechte Taste gehalten wird; roter Marker unter der Maus.
 /// Der Pixelvergleich mit <c>a338_*</c> aus dem Referenz-Repo läuft lokal (Ablauf <c>speichern-original</c>, Zahlen im PR),
 /// die Bilder selbst gehören nie ins Code-Repo.
@@ -111,7 +111,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
         Assert.Equal(2, Assert.IsType<SaveLoadScreen>(two.Host.Current).PageCount);
         Assert.Equal(single, Crop(two.Surface, region));
 
-        // #716 R14G4-01: der Vergleich zweier Seitenzahlen sieht ein konstantes Label („SEITE: 1“) nicht. Unabhängig davon muss
+        // R14G4-01: der Vergleich zweier Seitenzahlen sieht ein konstantes Label („SEITE: 1“) nicht. Unabhängig davon muss
         // der Ausschnitt rechts vom Ende der Verzeichniszeile (Text + 1 Pixel Schatten) leere Panelfläche sein: eine einzige
         // Farbe bis vor den rechten Rahmen (ab x 308, Panel 24 + 288 − 4). Gegenprobe: in DrawPanel konstant „SEITE: 1“ im
         // Ausschnitt zeichnen → rot.
@@ -174,7 +174,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
     }
 
     /// <summary>
-    /// Review R14HI-06: Spaltenwahl wie Datei 0x5E252–0x5E264 (Spalte zählt hoch, solange 0x7A + 80 · k &lt; x): x = 122 ist noch Spalte
+    /// Spaltenwahl wie Datei 0x5E252–0x5E264 (Spalte zählt hoch, solange 0x7A + 80 · k &lt; x): x = 122 ist noch Spalte
     /// 0, x = 123 Spalte 1, x = 202 noch Spalte 1, x = 203 Spalte 2. Vorher rechnete das Remake (x − 42) / 80 und sprang an diesen
     /// beiden x-Werten eine Spalte zu früh.
     /// </summary>

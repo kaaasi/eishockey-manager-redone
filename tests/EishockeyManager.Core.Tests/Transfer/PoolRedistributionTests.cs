@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 5: Poolumverteilung (Inventur M-K7, M-K8, F002–F004, F013–F015; P2 Nr. 6). Spielstart Datei
+/// Teil 5: Poolumverteilung (Inventur M-K7, M-K8, F002–F004, F013–F015; P2 Nr. 6). Spielstart Datei
 /// 0x057E3, Saisonwechsel 0x07C7E, Soll je Liga und Drift 0x05521/0x054D9, Zielverein 0x07EF1. Vorher rot: Die Poolspieler
 /// behielten die Vereine aus der Namensvergabe (zufällig 1. und 2. Liga), die Poolwerte wanderten nie.
 /// </summary>
@@ -112,7 +112,7 @@ public class PoolRedistributionTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
-        // Spur pool (#743, R15-E2 = C): wie beim Original nur freie und angebotene Plätze; die Managerkader stehen seit 0x5B0BB im Pool.
+        // wie beim Original nur freie und angebotene Plätze; die Managerkader stehen seit 0x5B0BB im Pool.
         AssertDoubledFirstFive(LeagueSlots(game).Where(s => s.Index < 179 && s.Owner != PoolOwner.Taken).Select(s => s.Club).ToList(),
             "Remake");
     }

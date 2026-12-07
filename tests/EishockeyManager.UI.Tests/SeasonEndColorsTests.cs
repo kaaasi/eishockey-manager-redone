@@ -29,7 +29,7 @@ public class SeasonEndColorsTests
         Assert.Equal(new byte[] { 243, 0, 0 }, rgb.Slice(18 * 3, 3).ToArray());
         Assert.Equal(new byte[] { 81, 97, 16 }, rgb.Slice(12 * 3, 3).ToArray());
         Assert.Equal(new byte[] { 48, 65, 195 }, rgb.Slice(22 * 3, 3).ToArray());
-        // #620 (R13GN-03): auch die Indizes selbst müssen im Bild stehen (mit den alten 238/13/151 blieb der Test grün).
+        // auch die Indizes selbst müssen im Bild stehen (mit den alten 238/13/151 blieb der Test grün).
         // Nur die Spalten der Zeichen (vor den Vereinsnamen) der drei Ligen, beide Zeilenblöcke.
         var used = SeasonEndScreen.LeagueColumns
             .SelectMany(x => Enumerable.Range(x, SeasonEndScreen.NameOffset))
@@ -42,7 +42,7 @@ public class SeasonEndColorsTests
     }
 
     /// <summary>
-    /// #1130 Teil 2: Wettbewerbsnamen (Zeilen 46/54) und Ligaköpfe (Zeile 136) stehen in Palettenfarbe 30, nicht 7
+    /// Teil 2: Wettbewerbsnamen (Zeilen 46/54) und Ligaköpfe (Zeile 136) stehen in Palettenfarbe 30, nicht 7
     /// (<c>file85_01</c>, Referenz-Repo <c>original/spielstaende/bilder</c>).
     /// </summary>
     [GameDataFact]
@@ -71,7 +71,7 @@ public class SeasonEndColorsTests
     }
 
     /// <summary>
-    /// #1150: Lage von Wettbewerbsnamen (Farbe 30, Zeilen 44–63), Ligaköpfen (Farbe 30, Zeilen 130–145) und Titel (Farbe 7,
+    /// Lage von Wettbewerbsnamen (Farbe 30, Zeilen 44–63), Ligaköpfen (Farbe 30, Zeilen 130–145) und Titel (Farbe 7,
     /// Zeilen 4–27) gegen <c>file85_01</c> (Referenz-Repo, <c>original/spielstaende/bilder</c>; Palette gleich, Bild nicht im Repo):
     /// Umrandung und Pixelzahl der Farbe im Band, aus dem Originalbild gemessen. Vorher waren Namen und Ligaköpfe um (1 | 1),
     /// der Titel um (−1 | 1) versetzt (Bildvergleich im Review 2026-12-01-einzelfixe.md).

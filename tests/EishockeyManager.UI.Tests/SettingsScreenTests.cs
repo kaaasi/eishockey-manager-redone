@@ -53,7 +53,7 @@ public class SettingsScreenTests : IDisposable
         Assert.Equal((3, true), (loaded.EffectsVolume, loaded.Fullscreen));
     }
 
-    /// <summary>#221: Dateien aus früheren Ständen enthalten noch MusicVolume/MusicInMatch; sie müssen weiter laden.</summary>
+    /// <summary>Dateien aus früheren Ständen enthalten noch MusicVolume/MusicInMatch; sie müssen weiter laden.</summary>
     [Fact]
     public void Load_OldFileWithMusicFields_StillLoads()
     {
@@ -66,7 +66,7 @@ public class SettingsScreenTests : IDisposable
     }
 
     /// <summary>
-    /// Teil 4 der Spur optionen-wirkung: Die Torszenen schaltet nur der Original-Schalter im Spielstand
+    /// Teil 4 der Die Torszenen schaltet nur der Original-Schalter im Spielstand
     /// (<c>GameOptions.LiveMode</c>); die Geräteeinstellung ist entfallen. Alte Dateien laden weiter, das Feld wird beim
     /// nächsten Speichern nicht mehr geschrieben.
     /// </summary>
@@ -84,7 +84,7 @@ public class SettingsScreenTests : IDisposable
         Assert.DoesNotContain("GoalScenes", File.ReadAllText(path));
     }
 
-    /// <summary>#221: Es gibt keine Musikeinstellungen mehr (Musik läuft nur im Titelbildschirm).</summary>
+    /// <summary>Es gibt keine Musikeinstellungen mehr (Musik läuft nur im Titelbildschirm).</summary>
     [Fact]
     public void NoMusicSettings()
     {
@@ -121,7 +121,7 @@ public class SettingsScreenTests : IDisposable
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         d.OpenTile("Einstellungen");
-        // #836 (R15-E2 = C): die Kachel öffnet das Optionsfenster, die Geräteeinstellungen der Knopf „Gerät“.
+        // die Kachel öffnet das Optionsfenster, die Geräteeinstellungen der Knopf „Gerät“.
         Assert.IsType<GameOptionsScreen>(d.Host.Current);
         d.Click(GameOptionsScreen.DeviceButton.X + 5, GameOptionsScreen.DeviceButton.Y + 5);
         Assert.IsType<SettingsScreen>(d.Host.Current);
@@ -134,7 +134,7 @@ public class SettingsScreenTests : IDisposable
         var d = Open();
         var money = d.Host.Game!.ActiveManager.Money;
         d.Press(Key.Escape);
-        Assert.IsType<GameOptionsScreen>(d.Host.Current); // #836: zurück ins Optionsfenster
+        Assert.IsType<GameOptionsScreen>(d.Host.Current); // zurück ins Optionsfenster
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         Assert.Equal(money, d.Host.Game.ActiveManager.Money); // Öffnen ändert keinen Spielzustand
@@ -145,7 +145,7 @@ public class SettingsScreenTests : IDisposable
         Assert.IsType<GameOptionsScreen>(d.Host.Current);
     }
 
-    /// <summary>#228 MT-02: Zeilenlage (Beginn 90, Abstand 17; drei Zeilen seit Teil 4 der Spur optionen-wirkung) ist festgelegt, nicht nur per Bildschirmfoto belegt.</summary>
+    /// <summary> MT-02: Zeilenlage (Beginn 90, Abstand 17; drei Zeilen seit Teil 4 der) ist festgelegt, nicht nur per Bildschirmfoto belegt.</summary>
     [Fact]
     public void RowLayout_IsFixed()
     {
@@ -153,7 +153,7 @@ public class SettingsScreenTests : IDisposable
         Assert.Equal(new Rect(40, 85 + 17 * 2, 236, 15), SettingsScreen.RowRect(SettingsScreen.Row.AutoSave));
     }
 
-    /// <summary>#228 MT-03: Klick auf „Automatisch speichern“ schaltet um und speichert die Einstellung.</summary>
+    /// <summary> MT-03: Klick auf „Automatisch speichern“ schaltet um und speichert die Einstellung.</summary>
     [GameDataFact]
     public void AutoSaveRow_TogglesAndPersists()
     {

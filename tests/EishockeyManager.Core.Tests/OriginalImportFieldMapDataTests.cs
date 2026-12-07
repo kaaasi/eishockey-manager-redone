@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-import, Teil 1: Stichproben der Feldkarte (<c>docs/formate/spielstand-original.md</c>) an den Original-Ständen.
+/// Stichproben der Feldkarte (<c>docs/formate/spielstand-original.md</c>) an den Original-Ständen.
 /// Geprüft werden die Grundregeln, auf denen der Import aufbaut: Vereinszuordnung über den Namen (Regel 1), Satzplätze je
 /// Liga (Regel 2) und die Versätze im Managersatz, die die Karte neu ausrechnet (Konto, Bank, Stadion).
 /// </summary>

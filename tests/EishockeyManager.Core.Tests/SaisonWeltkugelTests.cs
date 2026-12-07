@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saison, Teil 4 (A058, A163; docs/archiv/analyse/re-runde-13.md, DOSBox-Spielstände FILE20 → FILE21): Saisonwechsel im Modus
+/// (A058, A163; docs/archiv/analyse/re-runde-13.md, DOSBox-Spielstände FILE20 → FILE21): Saisonwechsel im Modus
 /// „nur Weltkugel“. Die große Wanderung der Teamwerte (Datei 0x56448 → 0x9D1B Modus 10) und der Oberliga-Austausch
 /// (Datei 0x56238–0x56284) laufen wie in den anderen Modi; Auf- und Abstieg zwischen den Ligen gibt es ohne Spiele nicht.
 /// </summary>
@@ -82,7 +82,7 @@ public class SaisonWeltkugelTests
         var game = CreateWorldOnly(seed: 19);
         for (var change = 0; change < 4; change++)
         {
-            // Spur saison-geld (T03/A843/A935, R15-E2 = C): Die große Wanderung läuft seit Runde 25 am 29. April vor der Mischung
+            // T03/A843/A935: Die große Wanderung läuft am 29. April vor der Mischung
             // (Datei 0x56448 vor 0x5644E, FinishSeason), nicht mehr in StartNextSeason. Verglichen wird daher der Stand vor dem
             // letzten Schritt der Saison (29. April) mit dem Bildschirm „Saisonende“; danach ändert StartNextSeason nichts mehr.
             Dictionary<int, ClubTeamValues>? before = null;

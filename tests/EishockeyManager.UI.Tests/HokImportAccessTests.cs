@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur hok-import, Teil 3 (Zugang): Der Laden-Dialog listet Original-Spielstände <c>*.HOK</c> und importiert sie beim Laden
+/// (Zugang): Der Laden-Dialog listet Original-Spielstände <c>*.HOK</c> und importiert sie beim Laden
 /// (<see cref="OriginalImport.TryImport"/>); eine falsche Prüfsumme zeigt „Der kleine Mogelguru“ und lädt nichts.
 /// Die Spielstände kommen aus dem Referenz-Repo (<c>original/spielstaende</c>, nie im Code-Repo).
 /// </summary>
@@ -83,7 +83,7 @@ public sealed class HokImportAccessTests : IDisposable
         Copy("FILE05.HOK");
         var d = NewDriver();
         var expected = OriginalImport.Load(OriginalSave("FILE05.HOK"), d.Host.Assets.Database, d.Host.Seed!.Value);
-        expected.OnMainMenu(expected.ActiveManager, isReturn: false); // Aufbau des Hauptmenüs (E4 = B)
+        expected.OnMainMenu(expected.ActiveManager, isReturn: false); // Aufbau des Hauptmenüs
 
         d.OpenTile("Laden");
         d.Type("file05");
@@ -135,7 +135,7 @@ public sealed class HokImportAccessTests : IDisposable
     }
 
     /// <summary>
-    /// Review R14HI-05 (M45): Name getippt, dann **ein** Klick auf den gleichnamigen HOK-Eintrag → der angeklickte HOK wird importiert,
+    /// (M45): Name getippt, dann **ein** Klick auf den gleichnamigen HOK-Eintrag → der angeklickte HOK wird importiert,
     /// nicht der gleichnamige Remake-Stand (<c>_selected</c> muss beim Ausführen auf den Eintrag zeigen).
     /// </summary>
     [GameDataFact]

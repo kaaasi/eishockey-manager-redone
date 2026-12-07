@@ -5,14 +5,14 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-rest Teil 3 (#732, R16-D2 = A): Kader und Finanzen des Satzes 0 im Modus „nur Weltkugel“ wie im Original.
+/// Kader und Finanzen des Satzes 0 im Modus „nur Weltkugel“ wie im Original.
 /// [ORIGINAL] Der Tagesabschluss 0x100:0x4D (0x3ED01) läuft je Manager 0 … [0x386) ohne Modusprüfung – in der Sommerpause des
 /// Saisonwechsels (Datei 0x564E1–0x56564, Aufruf 0x56512) und in Schritt (d) der WM-Schleife (Datei 0x5568B–0x5569F); der Sprung
 /// zum ersten WM-Tag (Datei 0x54CF7–0x54D38) zählt ohne Tagesabschluss. Beleg FILE20 (28.04.1994, 500.000 DM) → FILE21 (14.04.1995,
 /// −1.530.327 DM, `emtool hok dump`): Monatsabschlüsse April bis August mit den Gehältern des Kaders von Satz 0.
 /// </summary>
 /// <remarks>
-/// Teil 4 (#699 Rest): Tag 0 im Modus „nur Weltkugel“. [ORIGINAL] Spielbeginn und Saisonwechsel springen im
+/// Teil 4 (Rest): Tag 0 im Modus „nur Weltkugel“. [ORIGINAL] Spielbeginn und Saisonwechsel springen im
 /// Modus 1 ohne Tageslauf zum ersten WM-Tag (Datei 0x54CEE–0x54D38: Zähler weiter, dann 0x553FF → Schleife 0x55570); der Halt
 /// dort ist der gesicherte Stand (FILE11, FILE21), dessen Tageswechsel als gerechnet gilt (Import: <c>DayOpened</c> = true). Zu
 /// rechnen gibt es an diesem Tag nichts (<c>OpenWorldOnlyLoopDay</c> erst ab dem Tag danach).
@@ -94,7 +94,7 @@ public class WorldOnlySquadFinanceTests
     /// <summary>
     /// Am ersten WM-Tag kein Tagesabschluss ([ORIGINAL] Datei 0x54CF7–0x54D38): Die WM-Schleife rechnet nur ihre eigenen Tage ab,
     /// nicht die übersprungene Vereinssaison. Bis zum Saisonwechsel also vier Monatsabschlüsse – Mai bis August (Sommerpause, im
-    /// Finanzbuch der neuen Saison; der April fällt aus, R688S-01, <c>RunSummerBreak</c>) – statt elf (rot, wenn die Schleife ab
+    /// Finanzbuch der neuen Saison; der April fällt aus, <c>RunSummerBreak</c>) – statt elf (rot, wenn die Schleife ab
     /// Tag 0 nachrechnet). FILE20 → FILE21 bucht den April wegen der Ladeeigenheit (<c>GameState.LoadQuirk.cs</c>) mit.
     /// </summary>
     [Fact]
@@ -152,9 +152,9 @@ public class WorldOnlySquadFinanceTests
 }
 
 /// <summary>
-/// Konto eines Managers im Modus „nur Weltkugel“ (#732): Es ändert sich innerhalb einer Saison nur über das Finanzbuch
+/// Konto eines Managers im Modus „nur Weltkugel“: Es ändert sich innerhalb einer Saison nur über das Finanzbuch
 /// (<see cref="GameState.Book"/>) und sinkt mit dem Tagesabschluss von Satz 0 ([ORIGINAL] Datei 0x56512, 0x5569A). Ersetzt in den
-/// Mehrsaisonproben des Modus 1 die frühere Prüfung „Vereinskonto unverändert“ (R15-E2 = C). Ausnahme: Begrenzung auf
+/// Mehrsaisonproben des Modus 1 die frühere Prüfung „Vereinskonto unverändert“. Ausnahme: Begrenzung auf
 /// −<see cref="FinanceRules.BalanceLimit"/> am Monatsabschluss (keine Buchung, Datei 0x3F10E).
 /// </summary>
 internal sealed class ClubAccountProbe

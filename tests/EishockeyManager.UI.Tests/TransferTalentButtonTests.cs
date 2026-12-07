@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 11 (Anschluss aus geld Teil 6, #448): Der Knopf „Talent“ im Transferbildschirm wird nur gezeichnet
+/// (Anschluss aus geld): Der Knopf „Talent“ im Transferbildschirm wird nur gezeichnet
 /// und ausgewertet, solange keine Talentsuche läuft (em.exe Datei 0x46704 Zeichnen, 0x468C1 Auswertung).
 /// </summary>
 public class TransferTalentButtonTests

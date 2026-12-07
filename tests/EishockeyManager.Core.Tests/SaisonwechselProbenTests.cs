@@ -3,15 +3,15 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonwechsel, Teil 4 (Proben und Altlasten): Startordnung geladener Spielstände ab Saison 2 (#329, R9W-D02) und
-/// Play-offs ohne Managerverein mit jedem Feld „Ergebnisse“ der Meldungsmatrix (#362, PSW-01).
+/// (Proben und Altlasten): Startordnung geladener Spielstände ab Saison 2 und
+/// Play-offs ohne Managerverein mit jedem Feld „Ergebnisse“ der Meldungsmatrix (PSW-01).
 /// </summary>
 public class SaisonwechselProbenTests
 {
     private static readonly TableView[] Views = [TableView.Gesamt, TableView.Heim, TableView.Auswaerts];
 
     /// <summary>
-    /// #329: Ab Saison 2 beginnt die Platzliste mit der Ordnung der Vorsaison nach Auf- und Abstieg
+    /// Ab Saison 2 beginnt die Platzliste mit der Ordnung der Vorsaison nach Auf- und Abstieg
     /// (<see cref="LeagueTable.SuccessorOrder"/>, em.exe Datei 0x55E39–0x55EF8, 0x36169). Ein gesicherter und wieder geladener
     /// Spielstand muss jede Tabelle der laufenden Saison – auch die Reihenfolge bei vollem Gleichstand und die Tendenz – genau so
     /// zeigen wie vor dem Sichern. Grundlage ist der gespeicherte Saisonrekord (Abschlusstabellen, Auf- und Absteiger in
@@ -53,9 +53,9 @@ public class SaisonwechselProbenTests
         LeagueTable.Compute(game, league, view, day).Select(r => (r.Club.Index, r.Rank, r.PreviousRank, r.PointsPlus, r.Balance)).ToList();
 
     /// <summary>
-    /// #362 (PSW-01): Jedes der drei Felder „Ergebnisse“ (DGROUP 0x21E/0x221/0x224, em.exe Datei 0x3705F–0x3706D, ODER) schaltet
+    /// (PSW-01): Jedes der drei Felder „Ergebnisse“ (DGROUP 0x21E/0x221/0x224, em.exe Datei 0x3705F–0x3706D, ODER) schaltet
     /// Play-offs und Aufstiegsrunde ohne Managerverein allein auf die Minutenschleife; die Zeilen „Drittelpause“ und „Tabelle“
-    /// derselben Liga nicht. #603 (R13KI-01): Weg über die Testhaken der beiden Wege (vorher Vergleich des Zufallsverbrauchs
+    /// derselben Liga nicht. Weg über die Testhaken der beiden Wege (vorher Vergleich des Zufallsverbrauchs
     /// mit einem DEB-Pokalspiel – gleich nur für bestimmte Teamwerte, weil der schnelle Weg die Play-off-Kennung auswertet).
     /// </summary>
     [Theory]
@@ -68,7 +68,7 @@ public class SaisonwechselProbenTests
     public void PlayoffWithoutManager_EachResultsFieldAloneSwitchesToMinuteLoop(MatchCompetition competition, bool knockOut,
         League league)
     {
-        var game = TestGames.Create(3); // #603: Saat wieder 3 (die Saat 5 aus L13 verdeckte nur den brüchigen Vergleich)
+        var game = TestGames.Create(3); // Saat wieder 3 (die Saat 5 aus L13 verdeckte nur den brüchigen Vergleich)
         MatchEngine.EnsureTeamValues(game);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
         var clubs = game.Clubs.Where(c => c.Index < 12 && !managed.Contains(c.Index)).Take(2).ToList();
@@ -104,8 +104,8 @@ public class SaisonwechselProbenTests
     /// <summary>
     /// Abnahme der Spur, Mehrsaisonprobe Modus 1 („nur Weltkugel“, 20 Saisonwechsel, passiver und aktiver Bundestrainer):
     /// Ohne Vereinssaison steigt niemand zwischen den Ligen auf oder ab, kein Zwangsabstieg, kein Saisonende-Ereignis, das
-    /// Vereinskonto ändert sich nur über das Finanzbuch (#732, <see cref="ClubAccountProbe"/>), keine Entlassung. Die Oberliga tauscht wie in den anderen Modi ihre letzten beiden der Platzliste gegen
-    /// zwei Vereine ohne Liga ([ORIGINAL] A163, Spur saison Teil 4: Datei 0x56238 ohne Modusprüfung, FILE20 → FILE21;
+    /// Vereinskonto ändert sich nur über das Finanzbuch (<see cref="ClubAccountProbe"/>), keine Entlassung. Die Oberliga tauscht wie in den anderen Modi ihre letzten beiden der Platzliste gegen
+    /// zwei Vereine ohne Liga ([ORIGINAL] A163, Datei 0x56238 ohne Modusprüfung, FILE20 → FILE21;
     /// <see cref="SaisonWeltkugelTests"/>). Modus 2 und 4: <see cref="SaisonwechselOberligaTests"/>,
     /// <see cref="SaisonwechselZwangsabstiegTests"/>.
     /// </summary>

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 2: Gegner-Fenster 0x128:0x2A (Datei 0x4D385) an den WM-Bildschirmen. Vorher fehlte
+/// Gegner-Fenster 0x128:0x2A (Datei 0x4D385) an den WM-Bildschirmen. Vorher fehlte
 /// das Fenster ganz: Ein Klick auf eine Zeile der WM-Tabelle schloss die Tabelle.
 /// </summary>
 public class OpponentWindowWorldCupTests

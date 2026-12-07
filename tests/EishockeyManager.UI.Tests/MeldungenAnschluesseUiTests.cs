@@ -10,7 +10,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 12: Anschlüsse der Spur ui-meldungen in fremden Dateien (#483, #492, #511, #513, #515). Jeder Test war vor
+/// Anschlüsse der in fremden Dateien. Jeder Test war vor
 /// dem Anschluss rot.
 /// </summary>
 public class MeldungenAnschluesseUiTests : IDisposable
@@ -36,7 +36,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
         return NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 3);
     }
 
-    // ---- #511 (UM-2): Rekorde der Vereine aus Ligaspielen -----------------------------------------------------------------
+    // ---- (UM-2): Rekorde der Vereine aus Ligaspielen -----------------------------------------------------------------
 
     /// <summary>
     /// [ORIGINAL] 0x50283 bei Code 7: Jedes Ligaspiel trägt die Rekorde beider Vereine ein (<see cref="TeamRecords.Enter"/>). Vorher
@@ -63,7 +63,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
             }
     }
 
-    // ---- #513 (UM-4): Kurzmeldungen der Aufrufer ---------------------------------------------------------------------------
+    // ---- (UM-4): Kurzmeldungen der Aufrufer ---------------------------------------------------------------------------
 
     /// <summary>[ORIGINAL] Datei 0x46DEF: Linksklick auf einen eigenen Spieler mit angekündigtem Ruhestand → nur die Kurzmeldung.</summary>
     [GameDataFact]
@@ -132,7 +132,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
         Assert.IsType<SaveLoadScreen>(d.Host.Current);
     }
 
-    // „gelesen“ beim Öffnen des Posteingangs entfällt (D8 = A, #537): siehe InboxOpenTests.
+    // „gelesen“ beim Öffnen des Posteingangs entfällt: siehe InboxOpenTests.
 
     private sealed class Blank(ScreenHost host) : Screen(host)
     {
@@ -140,7 +140,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
         public override void Draw(Surface surface) { }
     }
 
-    // ---- #492 (Teil 5): Zwischenbild im Desktop-Spiel ----------------------------------------------------------------------
+    // ----: Zwischenbild im Desktop-Spiel ----------------------------------------------------------------------
 
     /// <summary>[ORIGINAL] DGROUP 0x22A: Seitenwechsel nach dem Spielstart, ohne Seitenwechsel nach dem Laden (Datei 0x5687A).</summary>
     [Fact]

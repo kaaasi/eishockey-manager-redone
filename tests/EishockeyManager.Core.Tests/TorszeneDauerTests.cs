@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur torszene-dauer, Teil 2 (A472, <c>docs/analyse/torszene-dauer.md</c> §10): Spielkern bei Darstellung 2 „Dauer-Eisfeld“
+/// (A472, <c>docs/analyse/torszene-dauer.md</c> §10): Spielkern bei Darstellung 2 „Dauer-Eisfeld“
 /// und Schüsse des Penaltyschießens mit Anzeige (T7). Vor dem Teil rot: der Strafgrund wurde auch mit Dauer-Eisfeld gezogen,
 /// der Merker „Manager am Zug“ galt als mit Live-Anzeige, und das Penaltyschießen kannte keine Schüsse
 /// (<see cref="OriginalMinutes.ShootoutShots"/> fehlte, Build-Fehler).

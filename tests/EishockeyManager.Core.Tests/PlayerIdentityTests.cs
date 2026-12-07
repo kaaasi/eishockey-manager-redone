@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur „speichern“, Teil „ids“, Abnahme 2: Jeder Spieler hat eine dauerhafte, eindeutige ID; nach 4 Saisonwechseln
+/// Jeder Spieler hat eine dauerhafte, eindeutige ID; nach 4 Saisonwechseln
 /// (passiv und aktiv) sind alle IDs über Kader, Pool, Leihen und Laufbahnende eindeutig, kein Verweis zeigt ins
 /// Leere und keine ID wird neu vergeben.
 /// </summary>
@@ -18,7 +18,7 @@ public class PlayerIdentityTests
         var players = game.Clubs.SelectMany(c => c.Players).ToArray();
         Assert.NotEmpty(players);
         Assert.Equal(Enumerable.Range(1, players.Length), players.Select(p => p.Id));
-        // Teil 5: danach die Plätze des Spielerpools in Indexreihenfolge. Spur pool (#743): ohne die Plätze des Managerkaders,
+        // Teil 5: danach die Plätze des Spielerpools in Indexreihenfolge. ohne die Plätze des Managerkaders,
         // deren Spieler schon eine ID aus dem Kader haben (Datei 0x5B0BB–0x5B2BE, Kader im Pool).
         var own = game.TransferMarket.Pool.Where(s => s.Player.Id > players.Length).ToArray();
         Assert.Equal(TransferPoolRules.Size - 1 - game.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken), own.Length);

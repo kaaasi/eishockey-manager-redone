@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nationalteam, Runde 13, Teil 1: Kader und Werte des Bundestrainers nach der DOSBox-Aufnahme `runde-12`
+/// Teil 1: Kader und Werte des Bundestrainers nach der DOSBox-Aufnahme `runde-12`
 /// (<c>docs/archiv/analyse/re-runde-13.md</c>, Sitzung 1: A009, A010, A023, A085).
 /// </summary>
 public class CoachSquadValuesTests
@@ -49,7 +49,7 @@ public class CoachSquadValuesTests
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
         var forwards = game.NationalCandidates().Select(c => c.Player).Where(p => p.Role == PlayerRole.Forward).ToList();
-        // A487 (Spur national Teil 3): Gleichstand in der Folge der Kandidatenliste (Poolfolge, Datei 0x3CC01) statt nach der ID;
+        // A487: Gleichstand in der Folge der Kandidatenliste (Poolfolge, Datei 0x3CC01) statt nach der ID;
         // der Kader führt eigene Kaderplätze (A412), verglichen wird über den Spieler im Verein/Pool.
         var (early, late) = forwards.SelectMany((a, i) => forwards.Skip(i + 1).Select(b => (a, b)))
             .First(t => string.CompareOrdinal(t.a.Name, t.b.Name) > 0);
@@ -70,7 +70,7 @@ public class CoachSquadValuesTests
     // ---- A009 ----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// A009: Regressionstest (vorher rot: das Freundschaftsspiel schrieb die Länderwerte, #193). [ORIGINAL] FILE18 → FILE19:
+    /// A009: Regressionstest (vorher rot: das Freundschaftsspiel schrieb die Länderwerte). [ORIGINAL] FILE18 → FILE19:
     /// Werte von Verein 54 unverändert trotz Bonus und neuer Aufstellung; erst das Verlassen der Aufstellung rechnet.
     /// </summary>
     [Fact]
@@ -148,7 +148,7 @@ public class CoachSquadValuesTests
     /// <summary>
     /// A010: Regressionstest. [ORIGINAL] Volle Reihe → „Kein / Platz mehr !“, keine Verdrängung (DOSBox `file19_08`: RESERVE-
     /// Verteidiger RYAN bei voller Reihe 1). Formation und Zahl der Eingesetzten bleiben, der Reservist bleibt Reservist.
-    /// Angepasst in Spur kader-regeln (R15-E2 = C, A490): Bei voller Abwehrhälfte weicht das Original in die Sturmhälfte aus
+    /// Angepasst (A490): Bei voller Abwehrhälfte weicht das Original in die Sturmhälfte aus
     /// (Datei 0x414D3–0x414ED); „voll“ heißt deshalb beide Hälften, mit Torhüter (ohne Torhüter öffnet Reihe 1 einen sechsten
     /// Platz, Datei 0x413DD). Vorher war nur die Abwehrhälfte besetzt.
     /// </summary>

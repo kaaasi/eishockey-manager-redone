@@ -4,8 +4,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielberechnung-komplett, Teil 4: Über-/Unterzahl-Zähler der Manager in der Minutenrechnung (0xA484, 0x35818) und
-/// Länderwerte aus der Aufstellung des Bundestrainers im Stärkevergleich (#193, 0x952C). Fundstellen:
+/// Über-/Unterzahl-Zähler der Manager in der Minutenrechnung (0xA484, 0x35818) und
+/// Länderwerte aus der Aufstellung des Bundestrainers im Stärkevergleich (0x952C). Fundstellen:
 /// <c>docs/spielberechnung.md</c> §18.
 /// </summary>
 public class PowerPlayCountersTests
@@ -36,7 +36,7 @@ public class PowerPlayCountersTests
     /// <summary>
     /// [ORIGINAL] 0x35A26–0x35B22: Nach der Strafe |eigene − gegnerische Feldspieler| = 1 → Gegnermanager +0x177 + 8
     /// (Überzahlspiele), eigener Manager 0x97DC (Unterzahlspiele). Züge: Strafe (lrandom(0, 12) = 0), zwei Minuten
-    /// (5-Minuten-Zug 1000 ≥ 122 von 1.202, <see cref="LRandomCycle"/>, #773), keine Kette (lrandom(0, 3) = 1). Vorher: kein
+    /// (5-Minuten-Zug 1000 ≥ 122 von 1.202, <see cref="LRandomCycle"/>), keine Kette (lrandom(0, 3) = 1). Vorher: kein
     /// Zähler.
     /// </summary>
     [Fact]
@@ -65,7 +65,7 @@ public class PowerPlayCountersTests
         var club = Managed(own);
         var opponent = Managed(other);
         Occupy(opponent, opponentPenalties);
-        // Strafe, zwei Minuten (5-Minuten-Zug 1000, #773), keine Kette.
+        // Strafe, zwei Minuten (5-Minuten-Zug 1000), keine Kette.
         OriginalMinutes.Penalty(club, opponent, 0, 10, chained: false, [], new ScriptedRandom(0, 1000, 1));
         Assert.Equal(expected, own[(int)PowerPlayCounter.ShortHanded]);
         Assert.Equal(expected, other[(int)PowerPlayCounter.PowerPlays]);
@@ -79,7 +79,7 @@ public class PowerPlayCountersTests
     public void Penalty_ChainWithoutPenalty_RollsBackLastCounter()
     {
         var (own, other) = (Counts(), Counts());
-        // Strafe, zwei Minuten (5-Minuten-Zug 1000, #773), Kette (lrandom(0, 3) = 0); Kette: lrandom(0, 12) = 1, lrandom(0, 110 − E) = 1 → keine Strafe.
+        // Strafe, zwei Minuten (5-Minuten-Zug 1000), Kette (lrandom(0, 3) = 0); Kette: lrandom(0, 12) = 1, lrandom(0, 110 − E) = 1 → keine Strafe.
         OriginalMinutes.Penalty(Managed(own), Managed(other), 0, 10, chained: false, [], new ScriptedRandom(0, 1000, 0, 1, 1));
         Assert.Equal(0, own[(int)PowerPlayCounter.ShortHanded]);
         Assert.Equal(1, other[(int)PowerPlayCounter.PowerPlays]);
@@ -97,7 +97,7 @@ public class PowerPlayCountersTests
         var (own, other) = (Counts(), Counts());
         var club = Managed(own);
         var opponent = Managed(other);
-        // Strafe, zwei Minuten, Kette; Kette: Strafe, zwei Minuten (Platz 0 frei, 5-Minuten-Zug 1000 ≥ 122 von 1.202, #773).
+        // Strafe, zwei Minuten, Kette; Kette: Strafe, zwei Minuten (Platz 0 frei, 5-Minuten-Zug 1000 ≥ 122 von 1.202).
         OriginalMinutes.Penalty(club, opponent, 0, 10, chained: false, [], new ScriptedRandom(0, 1000, 0, 0, 1000));
         Assert.Equal((4, 4), (club.Box.Skaters, opponent.Box.Skaters));
         Assert.Equal([0, 0, 0, 0, 0, 1], own);
@@ -166,7 +166,7 @@ public class PowerPlayCountersTests
     }
 
     /// <summary>
-    /// Anschluss: Eine Saison mit Manager füllt seine Zähler (Bildschirm „Verein“, Spur statistiken-verein). Vorher blieben
+    /// Anschluss: Eine Saison mit Manager füllt seine Zähler (Bildschirm „Verein“). Vorher blieben
     /// alle sechs Werte 0. Die Zähler ziehen keinen Zufall, Ergebnisse und Abdrücke bleiben gleich.
     /// </summary>
     [Fact]
@@ -185,9 +185,9 @@ public class PowerPlayCountersTests
     }
 
     /// <summary>
-    /// #193: [ORIGINAL] Der Stärkevergleich zeigt für das Land des Bundestrainers die Teamwerte aus seiner Aufstellung
-    /// (0x952C mit Manager 5: Kondition, Technik und Form). Vorher: Würfelwerte und das Mittel der Spielerform. Seit Runde 13
-    /// (A009) geschrieben beim Verlassen der Aufstellung und im Tageslauf, nicht bei jedem Lesen.
+    /// [ORIGINAL] Der Stärkevergleich zeigt für das Land des Bundestrainers die Teamwerte aus seiner Aufstellung
+    /// (0x952C mit Manager 5: Kondition, Technik und Form). Seit A009
+    /// geschrieben beim Verlassen der Aufstellung und im Tageslauf, nicht bei jedem Lesen.
     /// </summary>
     [Fact]
     public void StrengthTable_CoachNation_ShowsLineupValues()

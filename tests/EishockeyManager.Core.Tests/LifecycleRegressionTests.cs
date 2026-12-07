@@ -30,7 +30,7 @@ public class LifecycleRegressionTests
     public void R204_NewSeasonCancelsListingsAndBids()
     {
         // Vorbedingung: der Markt ist am Saisonende nicht voll, das eigene Angebot also möglich. Ob er voll ist, hängt am
-        // Zufallsverbrauch der Spielberechnung (Seeds wurden dafür schon zweimal verschoben, R8-A02); deshalb der erste
+        // Zufallsverbrauch der Spielberechnung (Seeds wurden dafür schon zweimal verschoben); deshalb der erste
         // Seed, bei dem Platz ist (spielstaerke-manager-2: Managerpaarungen ziehen je Minute zusätzlich).
         GameState game = null!;
         for (var seed = 1; seed <= 20; seed++)
@@ -51,9 +51,9 @@ public class LifecycleRegressionTests
         Assert.Equal(players, game.Clubs[game.ActiveManager.ClubIndex].Players);
     }
 
-    // Spur kader Teil 3 (R204, R15-D4 = A): geändert – vorher „bleibt als Vertragsloser verpflichtbar“ (Remake-Ergänzung, Liste
+    // geändert – vorher „bleibt als Vertragsloser verpflichtbar“ (Remake-Ergänzung, Liste
     // zum Preis 0). Wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46 KJELLBERG) steht er nicht auf der Liste; Belege und
-    // Mehrsaisonprobe in KaderVertragsloseTests. Fixlauf R15-E3 = C: geändert – vorher „wird vertragslos“; wie im Original ist er
+    // Mehrsaisonprobe in KaderVertragsloseTests. geändert – vorher „wird vertragslos“; wie im Original ist er
     // ganz verloren (weder vertragslos noch in einem Kader).
     [Fact]
     public void R204_ExpiredPlayerIsLostAndNotListed()
@@ -135,16 +135,16 @@ public class LifecycleRegressionTests
         player.Insured = true;
         var borrower = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D; R8-C01)
+            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         borrower.Lineup.Assign(new LineupSlot(0, player.Role, 0), player);
 
         game.StartNextSeason();
 
-        // A115 (kader-start Runde 14 Teil 4, re-runde-14 FILE44 → FILE46 VALLIERE): Leihe vom Markt endet frei (Pool +0x1A = 6,
+        // A115 (re-runde-14 FILE44 → FILE46 VALLIERE): Leihe vom Markt endet frei (Pool +0x1A = 6,
         // Datei 0x275FF), nicht mit dem Stammvertrag beim Herkunftsverein (bis dahin R204).
         Assert.False(player.OnLoan);
         Assert.Equal(28, player.Age);
-        // Review R14KS-03: so streng wie der alte R204-Test (genau ein Ort, eine Nummer) – jetzt bei den Vertragslosen statt im
+        // so streng wie der alte R204-Test (genau ein Ort, eine Nummer) – jetzt bei den Vertragslosen statt im
         // Kader des Herkunftsvereins, ohne Vertrag.
         Assert.Equal((0, 0, false), (player.ContractYears, player.MonthlySalary, player.Insured));
         Assert.DoesNotContain(player, borrower.Players);

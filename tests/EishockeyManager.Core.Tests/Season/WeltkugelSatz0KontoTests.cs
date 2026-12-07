@@ -6,7 +6,7 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur weltkugel-satz0, Teil 3 (A671): Konto von Satz 0 im Modus „nur Weltkugel“ nach einem Jahr. [ORIGINAL] Nachrechnung aus den
+/// A671: Konto von Satz 0 im Modus „nur Weltkugel“ nach einem Jahr. [ORIGINAL] Nachrechnung aus den
 /// Bytes (<c>tools/reverse-engineering/abgleich/a671_konto.py</c>): FILE92 (14.04.1994, Managersatz Oberliga-Platz 12, 500.000 DM)
 /// → 29. April Konto gesetzt 1.200.000 Drittel (Datei 0x562C1–0x56334) → vier Monatsabschlüsse Mai bis August je 59.400 Gehälter
 /// + 90.200 Grundausgaben + 69.600 Stadion − 5 · 20 · 86 Grundeinnahmen → FILE93 357.600 Drittel = 119.200 DM, genau.
@@ -71,9 +71,9 @@ public class WeltkugelSatz0KontoTests
     }
 
     /// <summary>
-    /// Review R28 P2-1 (#1118): Ein importierter Stand ab der zweiten Saison ohne Rückblick (FILE93, Saison 1994, <c>History</c>
+    /// Ein importierter Stand ab der zweiten Saison ohne Rückblick (FILE93, Saison 1994, <c>History</c>
     /// leer) behält im Modus 1 die abgeleitete Platzliste. [ORIGINAL] Platzliste 0x5CCB von FILE93: Managerverein (Satz 1) auf
-    /// Oberliga-Platz 12. Vorher (#1108 mit Grenze „erste Saison“ in <see cref="GameState.WorldOnlyStartTable"/>): Liste <c>null</c>,
+    /// Oberliga-Platz 12. Vorher (mit Grenze „erste Saison“ in <see cref="GameState.WorldOnlyStartTable"/>): Liste <c>null</c>,
     /// <see cref="GameState.FinalTables"/> fiel auf <see cref="LeagueTable.Compute"/> zurück, der Managerverein stand auf Platz 1.
     /// </summary>
     [GameDataFact]
@@ -89,8 +89,8 @@ public class WeltkugelSatz0KontoTests
     }
 
     /// <summary>
-    /// Review R28 P2-1 (#1118), synthetisch: neues Spiel im Modus 1, danach Saison wie nach einem Import ab der zweiten Saison
-    /// (ohne <c>History</c>). Die Platzliste bleibt (gewählter Verein auf dem Platz des Verdrängten), wie vor #1108.
+    /// synthetisch: neues Spiel im Modus 1, danach Saison wie nach einem Import ab der zweiten Saison
+    /// (ohne <c>History</c>). Die Platzliste bleibt (gewählter Verein auf dem Platz des Verdrängten), wie vor.
     /// </summary>
     [Fact]
     public void WorldOnly_SecondSeasonWithoutHistory_StartTableStays()

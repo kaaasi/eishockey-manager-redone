@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #804 (Spur abgleich-dosbox, Teil 3): Vereinsfelder 0x26 (Einsatz) und 0x2C Bits 4–6 (Angriff) des letzten Spiels
+/// Vereinsfelder 0x26 (Einsatz) und 0x2C Bits 4–6 (Angriff) des letzten Spiels
 /// (<see cref="Tactics.MatchEffort"/>, <see cref="Tactics.MatchAttack"/>) im Import und Export von <c>*.HOK</c>. Vorher las der
 /// Import die Felder nicht (Werte aus dem Nachspielen, je Saat verschieden) und der Export schrieb 0 (EXPORT2D: alle 51
 /// Computervereine 0/0/0, Original FILE53 nach einem Spieltag 40 × 20, 60 × 14). Bericht: <c>docs/archiv/analyse/abgleich-dosbox.md</c> §3.
@@ -87,7 +87,7 @@ public class ClubMatchFieldsImportExportTests(ITestOutputHelper output)
 
     /// <summary>
     /// Mehrsaisonprobe (<c>AGENTS.md</c> §5): vier Saisonwechsel, passiver und aktiver Manager. Nach jeder Hauptrunde und jedem
-    /// Saisonstart bringt Remake → HOK → Remake Einsatz und Angriff aller Vereine mit Kader zurück (ohne #804 rot: der Import nahm
+    /// Saisonstart bringt Remake → HOK → Remake Einsatz und Angriff aller Vereine mit Kader zurück (ohne rot: der Import nahm
     /// die Werte des Nachspielens mit eigener Saat).
     /// </summary>
     [GameDataTheory]

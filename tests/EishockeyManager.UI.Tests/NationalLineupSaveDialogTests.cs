@@ -8,8 +8,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 4: Aufstellung und Taktik des Nationalteams (Spur nationalteam-2) zusammen mit dem
-/// Laden/Sichern-Dialog im Menü des Bundestrainers und den Kachelsperren (Spur tabellen-highscore).
+/// Aufstellung und Taktik des Nationalteams zusammen mit dem
+/// Laden/Sichern-Dialog im Menü des Bundestrainers und den Kachelsperren.
 /// </summary>
 public class NationalLineupSaveDialogTests : IDisposable
 {
@@ -38,7 +38,7 @@ public class NationalLineupSaveDialogTests : IDisposable
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.Equal(GameMode.WorldOnly, d.Host.Game!.Mode);
-        // #195: „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
+        // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         Assert.NotNull(d.Host.Game.NationalCoach);
         return d;
     }
@@ -60,7 +60,7 @@ public class NationalLineupSaveDialogTests : IDisposable
         if (coach.Formation[slot] is not null)
             coach.ClearSlot(slot);
         Assert.Equal(LineupResult.Assigned, coach.Assign(slot, keeper));
-        // A009 (Runde 14): Der Eingriff schaltet „automatisch aufstellen“ nur für den Zug ab (0x37F); erst das Weiterschalten sichert
+        // A009: Der Eingriff schaltet „automatisch aufstellen“ nur für den Zug ab (0x37F); erst das Weiterschalten sichert
         // es (0x380 := 0x37F). Ohne das stellte der Neubeginn des Zugs nach dem Laden wieder auf (0x37F := 0x380, FILE47).
         d.PlayMatchDay();
         Assert.False(coach.AutoLineupEnabled);
@@ -85,7 +85,7 @@ public class NationalLineupSaveDialogTests : IDisposable
         Assert.Equal(TacticMode.Semi, loaded.NationalCoach.Tactics.AttackMode);
         Assert.Equal(strength, loaded.NationalMatchStrength(NationalTeams.Germany));
 
-        // B31 (Runde 25): Das Verlassen schreibt ohne Bedingung (0x952C Datei 0x41513, 0x48E62 Datei 0x48E19) – die Kern-Ereignisse
+        // Das Verlassen schreibt ohne Bedingung (0x952C Datei 0x41513, 0x48E62 Datei 0x48E19) – die Kern-Ereignisse
         // vorab, damit hier nur Öffnen und Laden geprüft werden (beide Ereignisse ändern beim zweiten Aufruf nichts).
         loaded.OnNationalLineupLeft();
         loaded.OnNationalTacticsLeft();
@@ -104,7 +104,7 @@ public class NationalLineupSaveDialogTests : IDisposable
     /// <summary>
     /// Die neuen Sperren der Spielvorbereitung („Werbung“, „Neuer“) ändern das Menü des Bundestrainers nicht:
     /// dort ist die Reihe Manager ohnehin gesperrt (DGROUP 0x5159 + 42), Laden/Sichern bleiben frei. Ausnahme „Highscore“:
-    /// im Modus 1 offen (Datei 0x45020–0x4504A, DOSBox `dosbox/nur-weltkugel/07`; Sollwert geändert in Spur weltkugel-dosbox).
+    /// im Modus 1 offen (Datei 0x45020–0x4504A, DOSBox `dosbox/nur-weltkugel/07`; Sollwert geändert).
     /// </summary>
     [GameDataFact]
     public void CoachMenu_ManagerRowLocked_SaveLoadFree_WithSetupLocks()

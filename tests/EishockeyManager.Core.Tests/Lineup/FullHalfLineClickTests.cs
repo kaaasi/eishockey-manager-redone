@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-regeln</c>, Runde 22, Teil 3: Aufstellen bei voller Hälfte der Reihe (A683 Verein, A490 Nationalteam). [ORIGINAL]
+/// Teil 3: Aufstellen bei voller Hälfte der Reihe (A683 Verein, A490 Nationalteam). [ORIGINAL]
 /// Datei 0x412A1–0x41386 sucht die eigene Hälfte (Sturm 0–2, Abwehr 3–4), Datei 0x414D3–0x414ED dann die andere (3 − Hälfte).
 /// Synthetisch, ohne Originaldaten.
 /// </summary>

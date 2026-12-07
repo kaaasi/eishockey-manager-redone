@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #773 (Spur abgleich-dosbox, Teil 2): Einsatz (Vereinsfeld 0x26) und Liga-Strafminuten nach dem ersten Spieltag eines neuen
+/// Einsatz (Vereinsfeld 0x26) und Liga-Strafminuten nach dem ersten Spieltag eines neuen
 /// Spiels, DOSBox-Aufnahme `runde-17` FILE52 → FILE53 (ES WEIßWASSER, Bundesliga). Bericht: <c>docs/archiv/analyse/abgleich-dosbox.md</c> §2.
 /// </summary>
 public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
@@ -23,8 +23,8 @@ public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
 
     /// <summary>
     /// Regressionstest Ursache trennen (Einsatz oder Zahl der Strafwürfe): Nach dem ersten Spieltag haben die Computervereine im
-    /// Remake genau die Einsatzverteilung des Originals (Spielvorbereitung 0x8365, #772) – der Einsatz der ersten Spieltage ist
-    /// nicht die Ursache von #773.
+    /// Remake genau die Einsatzverteilung des Originals (Spielvorbereitung 0x8365) – der Einsatz der ersten Spieltage ist
+    /// nicht die Ursache.
     /// </summary>
     [GameDataTheory]
     [InlineData(1993)]
@@ -44,7 +44,7 @@ public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Beleg #773: Die Liga-Strafminuten des ersten Spieltags (Original 456) liegen in der Verteilung des Remakes über 20 Saaten
+    /// Beleg Die Liga-Strafminuten des ersten Spieltags (Original 456) liegen in der Verteilung des Remakes über 20 Saaten
     /// (mindestens zwei Saaten auf jeder Seite) – der Überschuss aus FILE02 → FILE03 (1447 zu 1218–1377) entsteht nicht am ersten
     /// Spieltag.
     /// </summary>
@@ -61,7 +61,7 @@ public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Regressionstest #773 (rot vor dem Fix: Anteil 6,25 %): Die 5-Minuten-Strafe zieht lrandom(0, 15) direkt nach dem
+    /// Regressionstest (rot vor dem Fix: Anteil 6,25 %): Die 5-Minuten-Strafe zieht lrandom(0, 15) direkt nach dem
     /// Strafwurf (Datei 0x358B7–0x3592D, keine Züge dazwischen). [ORIGINAL] lrandom (Datei 0xBFD5) läuft auf einem Zyklus von
     /// 15.625 Zuständen (x = (16 · x + 167) mod 4.000.000); aufeinanderfolgende Züge hängen zusammen. Über den Zyklus ist jede
     /// Strafe bei Einsatz 40 mit 12,55 %, bei 60 mit 11,90 % eine 5-Minuten-Strafe (Strafwahrscheinlichkeit 8,92 % bzw. 9,41 %
@@ -88,7 +88,7 @@ public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Regressionstest #773 (rot vor dem Fix: Original 1447 über allen Saaten, Remake 1218–1377): Liga-Strafminuten aller Vereine
+    /// Regressionstest (rot vor dem Fix: Original 1447 über allen Saaten, Remake 1218–1377): Liga-Strafminuten aller Vereine
     /// FILE02 → FILE03 (drei Spieltage) liegen in der Verteilung des Remakes über 12 Saaten.
     /// </summary>
     [GameDataFact]

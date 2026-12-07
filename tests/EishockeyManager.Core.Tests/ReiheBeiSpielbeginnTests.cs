@@ -5,7 +5,7 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #872 (Runde 20, Spur pruefung-karte Teil 2): Reihe auf dem Eis bei Spielbeginn.
+/// Reihe auf dem Eis bei Spielbeginn.
 /// [ORIGINAL] Die Spielvorbereitung 0x84D7 (Datei 0x84EB–0x857D, Argument 0) setzt je Verein nur die Minuten auf dem Eis
 /// (Vereinsfelder 0x2F/0x31, Datei 0x853F) auf 0 und den Wechselmodus der Computervereine (0x2C Bits 0–2, Datei 0x8521); die
 /// Reihen 0x2E/0x30 bleiben aus dem Vorspiel stehen und stehen so auch im Spielstand (Satz far:9657 + 0x3D · Verein). Beleg
@@ -16,7 +16,7 @@ namespace EishockeyManager.Core.Tests;
 public class ReiheBeiSpielbeginnTests
 {
     /// <summary>
-    /// Regressionstest #872 (vor dem Fix rot: das Remake begann jedes Spiel mit Reihe 0/0): die Reihen des Managervereins und
+    /// Regressionstest (vor dem Fix rot: das Remake begann jedes Spiel mit Reihe 0/0): die Reihen des Managervereins und
     /// seines Gegners beim Anpfiff des nächsten Managerspiels sind die des Spielstands.
     /// </summary>
     [GameDataTheory]
@@ -42,7 +42,7 @@ public class ReiheBeiSpielbeginnTests
     }
 
     /// <summary>
-    /// Review #881 P3-2 (#882): Rundlauf Original-Spielstand → Remake → Export (<c>OriginalExport.League.cs</c> 0x2E/0x30) → Import.
+    /// Rundlauf Original-Spielstand → Remake → Export (<c>OriginalExport.League.cs</c> 0x2E/0x30) → Import.
     /// Die Reihen auf dem Eis der Vereine stehen im Satz wie im Original (FILE61: KÖLNER EC und ESV KAUFBEUREN 1/1, FILE50: Köln
     /// 0/2); Mutation <c>r[0x30] = 0</c> oder <c>r[0x2E] = 0</c> im Export macht den Test rot.
     /// </summary>
@@ -102,7 +102,7 @@ public class ReiheBeiSpielbeginnTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (AGENTS.md §5, #872 wirkt auf Belastung und Ergebnisse): zwei Manager, Manager 0 passiv, Manager 1 aktiv
+    /// Mehrsaisonprobe (AGENTS.md §5 wirkt auf Belastung und Ergebnisse): zwei Manager, Manager 0 passiv, Manager 1 aktiv
     /// (verlängert seine Verträge), vier Saisonwechsel. Die Reihen bleiben je Verein im Bereich 0 … 3, die Managervereine enden
     /// ihre Spiele nicht immer mit 0/0, und Speichern/Laden ist am Ende bytegleich.
     /// </summary>

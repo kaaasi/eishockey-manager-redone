@@ -5,7 +5,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befund R2-07 (A04): Feste und zufällige Vereinswahl dürfen keinen Verein doppelt vergeben.
+/// Befund (A04): Feste und zufällige Vereinswahl dürfen keinen Verein doppelt vergeben.
 /// </summary>
 public class ClubAssignmentTests
 {

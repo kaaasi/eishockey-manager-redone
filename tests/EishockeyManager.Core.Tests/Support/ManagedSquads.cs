@@ -27,7 +27,7 @@ internal static class ManagedSquads
 
     /// <summary>
     /// Vorbedingung „Managerverein wird Bundestrainer“ (unter den ersten fünf der Bundesliga): Spielerwerte 99. Seit der
-    /// Wanderung der Teamwerte (0x9D1B, spielberechnung-komplett, #204) liegen die Computervereine der Bundesliga zwischen
+    /// Wanderung der Teamwerte (0x9D1B, spielberechnung-komplett) liegen die Computervereine der Bundesliga zwischen
     /// 69 und 94 (in der Saison bis 99); mit Datenbankstärke erreichte Verein 2 die ersten fünf in 10 von 12 Seeds, mit
     /// 99 in 12 von 12. Nur als Vorbedingung erlaubt.
     /// </summary>

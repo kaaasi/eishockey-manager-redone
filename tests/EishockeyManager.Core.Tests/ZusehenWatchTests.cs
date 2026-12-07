@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zusehen, Teil 1 (F018, A445): Markierung zum Zusehen, Schalter em.exe Datei 0x0AE2B (<c>GameState.Watch.cs</c>).
+/// (F018, A445): Markierung zum Zusehen, Schalter em.exe Datei 0x0AE2B (<c>GameState.Watch.cs</c>).
 /// Vor dem Teil rot: <see cref="Club.WatchMode"/>, <see cref="GameState.SetWatchMode"/> und <see cref="GameState.ToggleWatch"/>
 /// fehlten (Build-Fehler); die Live-Anzeige nahm fest die Managervereine (<c>MatchEngine.IsManaged</c>).
 /// </summary>
@@ -27,7 +27,7 @@ public sealed class ZusehenWatchTests
     }
 
     /// <summary>
-    /// Review #907 P3-2 (#902): Aufrufer „neuer Manager“ – [ORIGINAL] Datei 0x29C1C markiert den Verein des nachgerückten Managers
+    /// Aufrufer „neuer Manager“ – [ORIGINAL] Datei 0x29C1C markiert den Verein des nachgerückten Managers
     /// (0x0AE2B(Verein, 1, 2)); Mutation: Zeile <c>SetWatchMode</c> in <c>AddManager</c> entfernt → rot.
     /// </summary>
     [Fact]
@@ -40,7 +40,7 @@ public sealed class ZusehenWatchTests
     }
 
     /// <summary>
-    /// Review #907 P3-3 (#902): Der Live-Treiber richtet sich nach der Markierung (Vereinsfeld 0x34 Bit 7), nicht nach dem
+    /// Der Live-Treiber richtet sich nach der Markierung (Vereinsfeld 0x34 Bit 7), nicht nach dem
     /// Manager: Eine Paarung zweier Computervereine mit markiertem Verein läuft über den Treiber (Mutation <c>IsManaged</c> statt
     /// <c>WatchedLive</c> in <c>MatchEngine.LiveDriver.cs</c> → rot).
     /// </summary>

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur zusehen, Teil 1b (A752): Spielplan des Gegners, Knopf „Spielplan“ im Vereinsfenster (em.exe Datei 0x05CA0, Klick Datei
+/// A752: Spielplan des Gegners, Knopf „Spielplan“ im Vereinsfenster (em.exe Datei 0x05CA0, Klick Datei
 /// 0x4E505–0x4E539). Vorher tat der Knopf nichts: das Vereinsfenster blieb unverändert stehen.
 /// </summary>
 public class OpponentScheduleButtonTests
@@ -134,7 +134,7 @@ public class OpponentScheduleButtonTests
                 }
             }
         }
-        // Zweite Hälfte: Spieltage 23 … 44, dieselben Gegner (Runde 3 = Runde 1), alle noch nicht gespielt.
+        // Zweite Hälfte: Spieltage 23 … 44, dieselben Gegner (Runde 3 des Spielplans = Runde 1), alle noch nicht gespielt.
         var second = ClubScheduleWindow.Rows(game, club, secondHalf: true);
         Assert.Equal(rows.Select(r => (r.Opponent, r.Color)), second.Select(r => (r.Opponent, r.Color)));
         Assert.All(second.SelectMany(r => r.Entries), e => Assert.StartsWith("?:", e.Text));

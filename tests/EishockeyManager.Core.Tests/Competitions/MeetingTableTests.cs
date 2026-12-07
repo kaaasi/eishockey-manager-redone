@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Teil 2: Begegnungstabellen für alle Wettbewerbe (Inventur P2 Nr. 11, A111; #344).
+/// Begegnungstabellen für alle Wettbewerbe (Inventur P2 Nr. 11, A111).
 /// [ORIGINAL] Die Ergebniseintragung em.exe Datei 0x50283 schreibt über 0x4F5A8 die Begegnungstabelle (DGROUP 0xAB7B) für
 /// jedes Spiel, das sie bekommt: Liga 0x50B45 (Code 7), DEB-Pokal 0x34B76 (Aufruf Datei 0x34C5C, Code 6), Play-offs
 /// 0x315E9 (Datei 0x3165B, Code 1), Gruppenrunden 0x30852 nur für Wettbewerb 0 (WM) und 1 (Aufstiegsrunden; Prüfung
@@ -12,7 +12,7 @@ namespace EishockeyManager.Core.Tests;
 /// (je − 30 im Heimbyte, Datei 0x34C06–0x34C2A, 0x31622–0x31631, 0x31052–0x31061) ein.
 /// Befund vorher (Kopf 38accc1): nur Liga- und Länderspiele; DEB-Pokal-Spiele fehlten in Infoleiste und Gegner-Fenster;
 /// Länderspiele Deutschlands kamen über einen eigenen Zweig (<c>EnterNationalResult</c>), der Bundestrainer-Zweig von
-/// <c>RecordMeeting</c> verlangte einen ernannten Bundestrainer und war ungetestet (#344).
+/// <c>RecordMeeting</c> verlangte einen ernannten Bundestrainer und war ungetestet.
 /// </summary>
 public class MeetingTableTests
 {
@@ -29,7 +29,7 @@ public class MeetingTableTests
         var manager = game.ActiveManager;
         var club = manager.ClubIndex;
         PlayRegularSeason(game);
-        // Integration Runde 11: Continue kann nach dem letzten Ligaspieltag schon den ersten Play-off-Tag spielen (Seed 3);
+        // Continue kann nach dem letzten Ligaspieltag schon den ersten Play-off-Tag spielen (Seed 3);
         // Play-offs ohne den Manager berühren seine Tabelle nicht (Play-offs selbst: MeetingTable_HoldsPlayoffAndRelegationGames…).
         Assert.DoesNotContain(game.PlayoffResults, m => m.Home == club || m.Away == club);
 
@@ -38,7 +38,7 @@ public class MeetingTableTests
             .ToList();
         var debGames = game.DebCup.Matches.Count(m => m.Home == club || m.Away == club);
         Assert.True(debGames > 0);
-        // Europapokal gespielt, nicht eingetragen. WS-03 (Review #468): Europapokalgegner haben Index ≥ 64 und fallen in
+        // Europapokal gespielt, nicht eingetragen. WS-03: Europapokalgegner haben Index ≥ 64 und fallen in
         // MeetingHistory.Record ohnehin heraus; die Prüfung unten belegt das „nein“ daher nur strukturell (Gegner < 52).
         Assert.True(game.EuropeanCup!.Matches.Count(m => m.Home == club || m.Away == club) > 0);
 
@@ -62,7 +62,7 @@ public class MeetingTableTests
     }
 
     /// <summary>
-    /// #344, Regressionstest (vorher rot): [ORIGINAL] 0x50283 (Datei 0x502B4–0x502C8) vergleicht beide Vereine mit DGROUP
+    /// Regressionstest (vorher rot): [ORIGINAL] 0x50283 (Datei 0x502B4–0x502C8) vergleicht beide Vereine mit DGROUP
     /// 0x6AC und schreibt dann in die Tabelle von Manager 0 – unabhängig davon, ob und welcher Manager Bundestrainer ist.
     /// 0x6AC beschreibt nur die WM-Auslosung (Datei 0x35FAC, Index Deutschlands nach dem Tausch); im Remake behalten die
     /// Länder ihren Index, 0x6AC ist also immer <see cref="NationalTeams.Germany"/>.
@@ -83,7 +83,7 @@ public class MeetingTableTests
     }
 
     /// <summary>
-    /// #344: Ist der zweite Manager Bundestrainer, schreibt Deutschland trotzdem in die Tabelle von Manager 0 (0x502BD
+    /// Ist der zweite Manager Bundestrainer, schreibt Deutschland trotzdem in die Tabelle von Manager 0 (0x502BD
     /// <c>mov cl, 1</c> → Manager 0); das Bundestrainermenü liest dieselbe Tabelle (0x43E21, Datei 0x4417C–0x4418F).
     /// Länderspiele laufen über denselben Schreiber wie Vereinsspiele.
     /// </summary>
@@ -104,7 +104,7 @@ public class MeetingTableTests
 
     /// <summary>
     /// K.-o.-Spiele (Play-offs, Aufstiegsrunden) über <see cref="GameState.RecordMeetings"/>: jedes Spiel einmal, Heim- und
-    /// Gastsicht wie 0x50283. Den Aufruf aus dem Play-off-Tag (<c>SeasonFlow.cs</c>, Spur saisonwechsel) setzt die
+    /// Gastsicht wie 0x50283. Den Aufruf aus dem Play-off-Tag (<c>SeasonFlow.cs</c>) setzt die
     /// Leitstelle in der Integration.
     /// </summary>
     [Fact]
@@ -119,7 +119,7 @@ public class MeetingTableTests
     }
 
     /// <summary>
-    /// Integration Runde 11 (Anschluss aus Teil 2, #425): Der Play-off-Tag trägt Play-off- (Datei 0x3165B) und
+    /// Der Play-off-Tag trägt Play-off- (Datei 0x3165B) und
     /// Aufstiegsrundenspiele (0x30942, Wettbewerb 1) in die Begegnungstabellen ein. Über eine ganze Saison steht gegen jeden
     /// Gegner genau jedes Liga-, DEB-Pokal-, Play-off- und Aufstiegsrundenspiel; die Probe verlangt, dass mindestens ein
     /// Manager eine Nachsaison spielt (Bundesliga- und Zweitligist).
@@ -173,7 +173,7 @@ public class MeetingTableTests
             var games = post;
             var table = game.MeetingTable(manager);
             var old = before[game.Managers.ToList().IndexOf(manager)];
-            // Spur pool (#743, R15-E2 = C): DEB-Pokalspiele nach der Hauptrunde trägt 0x34B76 ebenso ein (Datei 0x34C5C); ob ein
+            // DEB-Pokalspiele nach der Hauptrunde trägt 0x34B76 ebenso ein (Datei 0x34C5C); ob ein
             // Managerverein dann noch im Pokal steht, hängt vom Zufallsverlauf ab (mit den Managerkadern im Pool: Saat 3 ja).
             var cup = game.DebCup?.Matches.Where(m => m.Day > dayBefore && (m.Home == club || m.Away == club)).ToList() ?? [];
             for (var opponent = 0; opponent < MeetingHistory.FirstNation; opponent++)

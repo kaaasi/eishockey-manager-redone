@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 3: Transferfolgen beim Computerverein (Inventur F005, F006; P1 Nr. 6). Teamwerte des
+/// Teil 3: Transferfolgen beim Computerverein (Inventur F005, F006; P1 Nr. 6). Teamwerte des
 /// Käufers nach einem Verkauf (em.exe 0x058DC) und Sponsorzuschuss nach einem Kauf vom Computermarkt (0x063BE).
 /// Vorher rot: Verkäufe änderten keine Teamwerte, nach einem Kauf gab es keinen Zuschuss.
 /// </summary>
@@ -107,7 +107,7 @@ public class ComputerClubTransferEffectsTests
     }
 
     /// <summary>
-    /// Ohne Teamwerte (nur noch Spielstände vor Schema 12; seit Spur start-lader zieht <see cref="NewGame.Create"/> sie beim
+    /// Ohne Teamwerte (nur noch Spielstände vor Schema 12 zieht <see cref="NewGame.Create"/> sie beim
     /// Spielstart, Datei 0x439BB, A704) bleibt der Käufer ohne Werte und kein Zufall fällt.
     /// </summary>
     [Fact]

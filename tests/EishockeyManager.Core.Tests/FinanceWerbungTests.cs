@@ -3,9 +3,9 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur finanzen-werbung (Runde 6): Regressionstests zu den Befunden der unabhängigen Finanz-Nachprüfung
-/// NP-01 (#132, Werbebewertung 0x3F833), NP-02 (#133, Werbeflächen, Angebote, Vertragsende) und NP-03 (#134,
-/// Monatsabschluss am Monatsletzten). Gegen den Stand 1e4731b rot (Assert bzw. fehlende Bausteine).
+/// Regressionstests zu den Befunden der unabhängigen Finanz-Nachprüfung
+/// NP-01 (Werbebewertung 0x3F833), NP-02 (Werbeflächen, Angebote, Vertragsende) und NP-03
+/// (Monatsabschluss am Monatsletzten).
 /// </summary>
 public class FinanceWerbungTests
 {
@@ -26,9 +26,9 @@ public class FinanceWerbungTests
         return new DateOnly(month >= 9 ? start.Year : start.Year + 1, month, day).DayNumber - start.DayNumber;
     }
 
-    // ---- #134 Monatsabschluss -------------------------------------------------------------------
+    // ---- Monatsabschluss -------------------------------------------------------------------
 
-    /// <summary>#134: Nach dem 31. Januar ist die Januarabrechnung gebucht, nicht erst am 1. Februar (0x3F02C).</summary>
+    /// <summary>Nach dem 31. Januar ist die Januarabrechnung gebucht, nicht erst am 1. Februar (0x3F02C).</summary>
     [Fact]
     public void MonthlySettlement_RunsOnLastDayOfMonth()
     {
@@ -43,10 +43,10 @@ public class FinanceWerbungTests
         Assert.Equal(afterLastDay, game.Finance(me).Book.Current(FinanceCategory.Gehaelter));
     }
 
-    // ---- #132 Bewertung -------------------------------------------------------------------------
+    // ---- Bewertung -------------------------------------------------------------------------
 
     /// <summary>
-    /// #132: Die Wettbewerbsterme sind 0/1 für „gerade im Wettbewerb“, keine ewigen Titelzähler. Bundesliga (t = 0)
+    /// Die Wettbewerbsterme sind 0/1 für „gerade im Wettbewerb“, keine ewigen Titelzähler. Bundesliga (t = 0)
     /// ohne laufende Wettbewerbe: 2 · (80 · 0 + 170) = 340, nicht 2 · (240 + 170) = 820 bei drei Meistertiteln.
     /// </summary>
     [Fact]
@@ -54,7 +54,7 @@ public class FinanceWerbungTests
     {
         Assert.Equal(340, SponsorRating.CompetitionScore(0, inChampionship: false, inCup: false, cupRound: 0, inEurope: false, europeRound: 0));
         Assert.Equal(2 * (80 + 170), SponsorRating.CompetitionScore(0, inChampionship: true, inCup: false, cupRound: 0, inEurope: false, europeRound: 0));
-        // Pokal ausgelost (Runde 2), nicht mehr dabei: 32 · (0 − 2) = −64; dabei: 32 · (3 − 2) = 32.
+        // Pokal ausgelost (Pokalrunde 2), nicht mehr dabei: 32 · (0 − 2) = −64; dabei: 32 · (3 − 2) = 32.
         Assert.Equal(2 * 170 - 64, SponsorRating.CompetitionScore(0, false, inCup: false, cupRound: 2, false, 0));
         Assert.Equal(2 * 170 + 32, SponsorRating.CompetitionScore(0, false, inCup: true, cupRound: 2, false, 0));
         // Europapokal: 47 · (Runde + 1).
@@ -62,7 +62,7 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #132 am Spielstand: Ewige Meistertitel ändern die Bewertung nicht (gleicher Zufall). 2. Liga ohne Kader, damit
+    /// am Spielstand: Ewige Meistertitel ändern die Bewertung nicht (gleicher Zufall). 2. Liga ohne Kader, damit
     /// die Bewertung unter der Kappung 100 bleibt (vorher +3 · 80 / 12 · 85 / 100).
     /// </summary>
     [Fact]
@@ -84,7 +84,7 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #132: Star-Spieler, wenn Wert/7000 > Ø(Wert/5500) · rnd(35, 55)/10 (0x3FA24–0x3FAC3). Drei Spieler mit
+    /// Star-Spieler, wenn Wert/7000 > Ø(Wert/5500) · rnd(35, 55)/10 (0x3FA24–0x3FAC3). Drei Spieler mit
     /// Wert/5500 = 100 und Wert/7000 = 78: Schwelle mindestens 350 → kein Star (vorher 3).
     /// </summary>
     [Fact]
@@ -99,7 +99,7 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #132: Ende in 16 Bit ohne Vorzeichen, nur nach oben auf 100 gekappt (0x3FAC5–0x3FB2E). S = −12 in der Oberliga
+    /// Ende in 16 Bit ohne Vorzeichen, nur nach oben auf 100 gekappt (0x3FAC5–0x3FB2E). S = −12 in der Oberliga
     /// (2 − Liga = 0): 65.524 / 12 = 5.460; · 85 = 464.100 → 16 Bit 5.348; / 100 = 53 (nicht 0).
     /// </summary>
     [Fact]
@@ -112,10 +112,10 @@ public class FinanceWerbungTests
         Assert.Equal(8, SponsorRating.Finish(126, tier: 2));
     }
 
-    // ---- #133 Werbeflächen und Angebote ---------------------------------------------------------
+    // ---- Werbeflächen und Angebote ---------------------------------------------------------
 
     /// <summary>
-    /// #133: Faktoren DGROUP 0x4F05 = 8, 20, 32, 15, 15: Fernsehen 32 mit Partner + 3. R = 50, m = 20, p = 0,
+    /// Faktoren DGROUP 0x4F05 = 8, 20, 32, 15, 15: Fernsehen 32 mit Partner + 3. R = 50, m = 20, p = 0,
     /// Zufall minimal: 10.000 · 32/10 · (65 + 24) · 6/100 · 90/100 = 153.792 Drittel (vorher 52.650).
     /// </summary>
     [Fact]
@@ -129,7 +129,7 @@ public class FinanceWerbungTests
         Assert.Equal(52_650, SponsorRules.OfferAmountThirds(50, AdSlotKind.Eisflaeche2, 0, 20, new MinRandom()));
     }
 
-    /// <summary>#133: Eisfläche als zwei Felder – nur mit Überdachung HALLE bzw. Kühlanlage MEGAFROST (0x2B56A).</summary>
+    /// <summary>Eisfläche als zwei Felder – nur mit Überdachung HALLE bzw. Kühlanlage MEGAFROST (0x2B56A).</summary>
     [Fact]
     public void IceSlots_RequireHallAndMegafrost()
     {
@@ -152,7 +152,7 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #133: Startangebote ohne Würfeln nur bei Spieldauer eine Saison (0x2A051); sonst würfelt auch der Start –
+    /// Startangebote ohne Würfeln nur bei Spieldauer eine Saison (0x2A051); sonst würfelt auch der Start –
     /// Partner 9 bleibt mit Wahrscheinlichkeit 6/7 beim (leeren) alten Angebot.
     /// </summary>
     [Fact]
@@ -175,7 +175,7 @@ public class FinanceWerbungTests
         Assert.True(MissingPartnerNine(GameDuration.Unbegrenzt) >= 10);
     }
 
-    /// <summary>#133: Erneuerung am Monatsletzten und am Tag ⌊Monatslänge/2⌋ (0x3EE6B): Januar 15. und 31., nicht 1.</summary>
+    /// <summary>Erneuerung am Monatsletzten und am Tag ⌊Monatslänge/2⌋ (0x3EE6B): Januar 15. und 31., nicht 1.</summary>
     [Fact]
     public void OfferDays_LastDayAndMidMonth()
     {
@@ -187,8 +187,8 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #133: Der Angebotsbetrag nutzt die gespeicherte Bewertung (Feld 0x97CE), sie wird nicht neu berechnet.
-    /// Spur saisonende (Runde 29, #1146, R15-E2 = C): Bewertung 1 statt 0 – bei 0 ist der Betrag 0, und ein Angebot mit Betrag 0
+    /// Der Angebotsbetrag nutzt die gespeicherte Bewertung (Feld 0x97CE), sie wird nicht neu berechnet.
+    /// Bewertung 1 statt 0 – bei 0 ist der Betrag 0, und ein Angebot mit Betrag 0
     /// gilt wie im Original als keins ([ORIGINAL] 0x3FB47 Datei 0x3FC73, Werbebildschirm Datei 0x2B96A; WerbeangebotBetragNullTests).
     /// Rückschaltprobe: src/ von 6597a53 + dieser Test → rot (Angebot über 0 DM bei Bewertung 0).
     /// </summary>
@@ -210,7 +210,7 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #133: Laufzeit −1 am 1. (0x3EF52), Buchung am Monatsletzten. Ein 12-Monats-Vertrag ohne Option zahlt zwölfmal und
+    /// Laufzeit −1 am 1. (0x3EF52), Buchung am Monatsletzten. Ein 12-Monats-Vertrag ohne Option zahlt zwölfmal und
     /// endet still; ein Vertrag mit Option zahlt nach Ablauf weiter und meldet nur „bittet Sie an den Verhandlungstisch“.
     /// </summary>
     [Fact]
@@ -251,7 +251,7 @@ public class FinanceWerbungTests
     }
 
     /// <summary>
-    /// #133: Verhandlung erst beim Klick im Werbebildschirm, Frage nur bei rnd(90, 120) · Bewertung_alt / 100 &lt;
+    /// Verhandlung erst beim Klick im Werbebildschirm, Frage nur bei rnd(90, 120) · Bewertung_alt / 100 &lt;
     /// Bewertung_neu (0x2B773). Bewertung bei Abschluss 50, jetzt 40: höchstens 45 &lt; 40 nie → immer Absage.
     /// </summary>
     [Fact]
@@ -264,7 +264,7 @@ public class FinanceWerbungTests
         Assert.True(SponsorRules.RenewalOffered(50, 61, new MaxRandom()));
     }
 
-    /// <summary>#133: Absage löscht den Vertrag; Zusage verlängert um die Option, die danach entfällt.</summary>
+    /// <summary>Absage löscht den Vertrag; Zusage verlängert um die Option, die danach entfällt.</summary>
     [Fact]
     public void Renewal_AnswerExtendsOrDeletes()
     {
@@ -293,9 +293,9 @@ public class FinanceWerbungTests
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiv und aktiv): Der aktive Manager baut HALLE und MEGAFROST, nimmt nach jedem
     /// Schritt jedes mögliche Angebot an und verhandelt jeden abgelaufenen Vertrag mit Option (Ja). Geprüft wird: Bewertung
-    /// stets 0–100; „Sponsoren“ wird nur gebucht, wenn im Schritt ein Monatsletzter lag (#134); Verträge nur auf nutzbaren
-    /// Flächen, Restlaufzeit ≥ 0, auf Verhandlung wartend nur mit Option (#133).
-    /// Leitstelle Runde 8 (R8-A02): Ob in einem Lauf ein Vertrag mit Option ausläuft, hängt vom Zufall ab; früher wurde der
+    /// stets 0–100; „Sponsoren“ wird nur gebucht, wenn im Schritt ein Monatsletzter lag; Verträge nur auf nutzbaren
+    /// Flächen, Restlaufzeit ≥ 0, auf Verhandlung wartend nur mit Option.
+    /// Ob in einem Lauf ein Vertrag mit Option ausläuft, hängt vom Zufall ab; früher wurde der
     /// Seed bei jeder Änderung des Zufallsverbrauchs verschoben (11 → 12 → 15 → 16). Die Verhandlung prüft jetzt
     /// <see cref="ActiveManager_NegotiatesOptions_AcrossSeeds"/> über mehrere Seeds; diese Probe prüft je Seed die Regeln.
     /// </summary>
@@ -306,8 +306,8 @@ public class FinanceWerbungTests
     public void FourSeasonChanges_SponsoringStaysConsistent(bool active, int seed) => RunSponsoringProbe(active, seed);
 
     /// <summary>
-    /// R8-A02: Der aktive Manager verhandelt über mehrere Seeds mindestens eine Option (#133). Robust gegen geänderten
-    /// Zufallsverbrauch: Es genügt ein Seed aus sechs (auf dem Stand Runde 8 verhandeln u. a. 16, 18, 20).
+    /// Der aktive Manager verhandelt über mehrere Seeds mindestens eine Option. Robust gegen geänderten
+    /// Zufallsverbrauch: Es genügt ein Seed aus sechs (u. a. 16, 18, 20 verhandeln).
     /// </summary>
     [Fact]
     public void ActiveManager_NegotiatesOptions_AcrossSeeds()
@@ -347,7 +347,7 @@ public class FinanceWerbungTests
             }
             (lastDay, lastSeason, lastSponsors) = (g.FinanceDay, g.Season, sponsors);
 
-            // Spur tagesabschluss Teil 2 (R26-E1 = B, R15-E2 = C): Die Stadionschäden 0x3CFA0 (Datei 0x3D330) können HALLE bzw.
+            // Die Stadionschäden 0x3CFA0 (Datei 0x3D330) können HALLE bzw.
             // MEGAFROST um eine Stufe senken; ein Vertrag auf der Eisfläche läuft dann weiter (Annahme prüft die Fläche, die Laufzeit
             // nicht). Die Fläche wird deshalb nur geprüft, solange beide Stufen nie gesunken sind.
             damaged |= active && (finance.Stadium.Level(StadiumFeature.Ueberdachung) < 2 || finance.Stadium.Level(StadiumFeature.Kuehlanlage) < 2);

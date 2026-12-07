@@ -1,19 +1,18 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-start</c>, Runde 13, Teil 1: Nachträge aus Review #529 (R12K-01, #530).
+/// Teil 1: Nachträge.
 /// </summary>
 public class PoolRetirementKeepSquadTests
 {
     /// <summary>
-    /// R12K-01 (#530), U5: Ein freier Poolplatz außerhalb jedes Kaders mit Alter 60 bekommt beim Saisonwechsel einen neuen
+    /// Ein freier Poolplatz außerhalb jedes Kaders mit Alter 60 bekommt beim Saisonwechsel einen neuen
     /// Spieler derselben Art, 18–25 Jahre alt, im selben Platz; der alte beendet die Laufbahn. [ORIGINAL] Datei 0x2787A–0x279DA
-    /// (<c>RenewAgedPoolPlayer</c>, Aufruf aus <c>StartPoolSeason</c>). Vorher ohne gezielten Test: Wurde der Aufruf entfernt,
-    /// blieben alle Tests der Spur grün.
+    /// (<c>RenewAgedPoolPlayer</c>, Aufruf aus <c>StartPoolSeason</c>).
     /// </summary>
     [Theory]
     [InlineData(3)]
-    // Runde 18, Spur abgleich-dosbox Teil 2 (#773, R15-E2 = C): Saat 13 statt 11 – mit den 5-Minuten-Strafen nach dem
+    // Saat 13 statt 11 – mit den 5-Minuten-Strafen nach dem
     // lrandom-Zyklus (LRandomCycle) gehen bei Saat 11 drei der zehn Plätze in der Saison weg (7 frei, Saaten 3/12–17: 9–10).
     // Rückschaltprobe: MatchEngine.Original.cs von 5367ba8 mit Saat 13 ebenfalls grün – die Probe hängt an der Saat.
     [InlineData(13)]
@@ -31,7 +30,7 @@ public class PoolRetirementKeepSquadTests
 
         SquadLifecycleTests.PlaySeason(game);
         // Nur Plätze, die am Saisonende noch frei sind: Ein Platz kann in der Saison an den Markt und in einen Kader gehen
-        // (seit #730, abgleich-fix, anderer Zufallsverbrauch: einer von zehn bei Saat 11).
+        // (abgleich-fix, anderer Zufallsverbrauch: einer von zehn bei Saat 11).
         slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList();
         Assert.True(slots.Count >= 8, $"nur {slots.Count} Plätze frei");
         game.StartNextSeason();
@@ -49,7 +48,7 @@ public class PoolRetirementKeepSquadTests
     }
 
     /// <summary>
-    /// R12K-03 (#532): <see cref="TestSeason.KeepSquad"/> verlängert standardmäßig nur angebotene Verträge; ein Spieler im
+    /// <see cref="TestSeason.KeepSquad"/> verlängert standardmäßig nur angebotene Verträge; ein Spieler im
     /// letzten Vertragsjahr ohne Angebot bleibt bei einem Jahr (Kaderschwund passiver Proben sichtbar). Mit
     /// <c>extendExpired: true</c> bekommt er wie bisher einen Vertrag über zwei Jahre. Vorher rot: Standard war <c>true</c>.
     /// </summary>

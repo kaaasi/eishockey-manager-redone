@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Statistics;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur statistiken (Runde 8, #135): Statistiken → Spieler (em.exe 0x25E30) und Fairplay (0x2A1E0), Symbole der
+/// Statistiken → Spieler (em.exe 0x25E30) und Fairplay (0x2A1E0), Symbole der
 /// Einzelprämien im Fenster „Saisonende“. Gegen Base 10eb6c5 rot: „Spieler“ und „Fairplay“ waren Platzhalter.
 /// </summary>
 public class StatistikenScreenTests
@@ -32,7 +32,7 @@ public class StatistikenScreenTests
         return (host, new PlayerStatisticsScreen(host, new MainMenuScreen(host)));
     }
 
-    // #1100 (Spur saisonende, E1 = C; R15-E2 = C): [ORIGINAL] Die Rangliste läuft über den Spielerpool (0x25E30, Verein +0x1D),
+    // [ORIGINAL] Die Rangliste läuft über den Spielerpool (0x25E30, Verein +0x1D),
     // nicht über die Datenbankkader des Remakes. Die Proben nehmen freie Poolplätze in Poolreihenfolge und geben ihnen
     // Bundesligavereine ohne Manager (vorher: Kaderspieler der Bundesligavereine).
     private static IEnumerable<Player> Skaters(GameState game) => PoolPlayers(game, goalie: false);

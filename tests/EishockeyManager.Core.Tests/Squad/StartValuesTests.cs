@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-start (#168): Kondition und Technik der Kaderspieler zu Spielbeginn.
+/// Kondition und Technik der Kaderspieler zu Spielbeginn.
 /// [ORIGINAL] em.exe Datei 0x29DA4 ff.: Basis = Tabelle DGROUP 0x4B42 [Start-Liga · 3 + Start-Stärke],
 /// je Spieler random(Basis − 2, Basis + 2), Form random(40, 60).
 /// </summary>
@@ -117,7 +117,7 @@ public class StartValuesTests
 
     /// <summary>
     /// Mehrsaisonprobe (Abnahme 3): stärkste Startbasis (Bundesliga, Oberes Drittel = 87) und schwächste (Oberliga,
-    /// Abstiegskampf = 21), je passiv und aktiv über vier Saisonwechsel mit den Prüfungen der Spur kader
+    /// Abstiegskampf = 21), je passiv und aktiv über vier Saisonwechsel mit den Prüfungen der 
     /// (kein Spieler verloren oder doppelt, Verträge angekündigt). Die geänderten Abdrücke stehen in
     /// <see cref="RngTwinProbeTests"/>.
     /// </summary>
@@ -144,7 +144,7 @@ public class StartValuesTests
     }
 
     /// <summary>
-    /// A130 (Runde 17): Belastung (Kaderplatz +0x13) der Startkader. [ORIGINAL] Jeder neue Kaderplatz bekommt random(80, 120)
+    /// A130: Belastung (Kaderplatz +0x13) der Startkader. [ORIGINAL] Jeder neue Kaderplatz bekommt random(80, 120)
     /// (Datei 0x42E4C–0x42E5E in 0x42CB1; Aufruf beim neuen Spiel Datei 0x5B1CD, beim Hinzukommen Datei 0x29996); die Startwerte
     /// Datei 0x29DA4–0x29EF7 schreiben +0x13 nicht. Gegenprobe FILE01/FILE02/FILE09/FILE10/FILE11/FILE12: alle 25 bzw. 20
     /// Plätze 80–120 (FILE12 80 und 120). Vorher zog das Remake die Energie 50–80 (Belastung 70–100).
@@ -176,7 +176,7 @@ public class StartValuesTests
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "T", Level = level, StartLeague = league, StartStrength = strength });
-        // Runde 12, Teil 2: Seed 9 → 12 (anderer Zufallsverlauf ohne Verein 2 als Zufallswahl; bei Seed 9/10 bleibt der aktive Manager unter 18 Spielern).
+        // Teil 2: Seed 9 → 12 (anderer Zufallsverlauf ohne Verein 2 als Zufallswahl; bei Seed 9/10 bleibt der aktive Manager unter 18 Spielern).
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed: 12);
     }
 }

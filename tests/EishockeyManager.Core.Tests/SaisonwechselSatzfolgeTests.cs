@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonwechsel, Teil 3 (S-K6, Entscheidung Nutzer 03.11.2026 = A): Satzfolge je Liga wie die Ligamischung em.exe
+/// (S-K6 03.11.2026 = A): Satzfolge je Liga wie die Ligamischung em.exe
 /// Datei 0x35EDD – beim Spielstart (0x43A17) und im Saisonwechsel (0x5644E) 55 Tausche je Liga; die Fair-Play-Folge bei
 /// Gleichstand (0x2A1E0, A194) geht danach (docs/archiv/analyse/re-runde-12.md, „S-K6“).
 /// </summary>
@@ -84,7 +84,7 @@ public class SaisonwechselSatzfolgeTests
     public void MultiSeason_SlotsRemixedEachSeasonChange_MembersFollowPromotion(bool active)
     {
         // Mehrsaisonprobe (AGENTS.md §5): 4 Saisonwechsel.
-        // R12S-01 (#521): Auf- und Abstieg ändern die Folge in jeder Liga ohnehin. Ohne Mischung behalten die Vereine, die in
+        // Auf- und Abstieg ändern die Folge in jeder Liga ohnehin. Ohne Mischung behalten die Vereine, die in
         // ihrer Liga bleiben, ihre Satzplätze (der Neue übernimmt den Platz seines Partners, 0x36169) und damit ihre
         // Reihenfolge untereinander; erst die 55 Tausche (0x35FD2) ändern sie. Gezählt wird daher nur diese Reihenfolge.
         var game = Create(seed: 21, 5, 30);
@@ -94,7 +94,7 @@ public class SaisonwechselSatzfolgeTests
             PlayToSeasonEnd(game, active);
             var before = Enum.GetValues<League>().ToDictionary(l => l, l => game.LeagueSlots(l).ToArray());
             // Saisonende-Fenster ist offen: Die laufende Folge bleibt bis StartNextSeason; die der nächsten Saison ist am 29. April
-            // schon gebildet (Spur saison Teil 3, S-K6-a; NextSeasonSlotOrderTests).
+            // schon gebildet (S-K6-a; NextSeasonSlotOrderTests).
             Assert.Equal(before[League.Bundesliga], game.LeagueSlots(League.Bundesliga));
             game.StartNextSeason();
             foreach (var league in Enum.GetValues<League>())
@@ -127,7 +127,7 @@ public class SaisonwechselSatzfolgeTests
     [Fact]
     public void UnusualLeagueSize_AtSeasonChange_SlotsFallBackToIndexOrder()
     {
-        // R12S-02 (#522): Bei ungewöhnlicher Ligagröße (synthetisch) gilt die Indexfolge, nicht die veraltete Folge der
+        // Bei ungewöhnlicher Ligagröße (synthetisch) gilt die Indexfolge, nicht die veraltete Folge der
         // abgelaufenen Saison.
         var game = Create(seed: 3, 5);
         PlayToSeasonEnd(game, active: false);

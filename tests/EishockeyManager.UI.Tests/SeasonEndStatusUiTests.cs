@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur saisonende-status, Befund #125: Symbol 8 (Weltkugel) im Fenster „Saisonende“.
+/// Befund Symbol 8 (Weltkugel) im Fenster „Saisonende“.
 /// [ORIGINAL] em.exe Datei 0x6CA6 + 0x39: Symbolnummer n → Quelle (n % 6 · 24, n / 6 · 21), 24 × 21, mit Rahmen 30 × 27 dahinter;
 /// Bit 6 des Statusbytes zeigt nach Tabelle DGROUP 0x4B2E (Datei 0x2714F) das Symbol 8.
 /// </summary>
@@ -35,7 +35,7 @@ public class SeasonEndStatusUiTests
         Assert.Equal(new Rect(24, 0, 24, 21), SeasonEndSummaryScreen.EventIcon(SeasonEvent.Relegation));  // Bit 1 → 1
         Assert.Equal(new Rect(96, 0, 24, 21), SeasonEndSummaryScreen.EventIcon(SeasonEvent.CupWinner));   // Bit 4 → 4
         Assert.Equal(new Rect(0, 21, 24, 21), SeasonEndSummaryScreen.EventIcon(SeasonEvent.EuropeanCupWinner)); // Bit 5 → 6
-        // Bit 3 → 5 (Tabelle DGROUP 0x4B2E, Datei 0x2714F; Spur statistik-anzeige B25/A342, vorher Puck 72 | 0)
+        // Bit 3 → 5 (Tabelle DGROUP 0x4B2E, Datei 0x2714F B25/A342, vorher Puck 72 | 0)
         Assert.Equal(new Rect(120, 0, 24, 21), SeasonEndSummaryScreen.EventIcon(SeasonEvent.GermanChampion));
     }
 
@@ -67,7 +67,7 @@ public class SeasonEndStatusUiTests
         // Einzelprämien (Torhüter, Topscorer, Fair-Play) stehen nach dem Weltkugel-Symbol ([ORIGINAL] 0x2717F) – das Symbol
         // ist also das letzte vor ihnen, nicht unbedingt das letzte überhaupt (spielstaerke-manager-2: der Managerverein
         // bekam in diesem Lauf die Fair-Play-Prämie).
-        // Ui-rest Runde 17, Teil 2 (R15-E2 = C): Lage nach dem Raster 0x06CA6 (linksbündig ab 76, fünf je Zeile) statt mittig;
+        // Ui-rest Teil 2: Lage nach dem Raster 0x06CA6 (linksbündig ab 76, fünf je Zeile) statt mittig;
         // das Symbol steht 3 Pixel im Rahmen aus kb\13 (144 | 0) (0x06CDF).
         var x = Enumerable.Range(0, count).Select(SymbolX)
             .FirstOrDefault(px => Differing(d, icons, SeasonEndSummaryScreen.TopFiveIcon, px) == 0, SymbolX(count - 1));

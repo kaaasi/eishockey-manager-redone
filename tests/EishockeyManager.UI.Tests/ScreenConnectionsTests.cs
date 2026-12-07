@@ -4,11 +4,11 @@ using EishockeyManager.UI.Screens;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Integration Runde 8, Welle 3 (Leitstelle): Anschlüsse aus den Spur-PRs in fremden Bildschirmen.</summary>
+/// <summary>Anschlüsse aus den Spur-PRs in fremden Bildschirmen.</summary>
 public class ScreenConnectionsTests
 {
     /// <summary>
-    /// #195 nach dem Saisonwechsel (Vorschlag aus PR #265): [ORIGINAL] Auch in der zweiten Saison läuft im Modus
+    /// nach dem Saisonwechsel (Vorschlag): [ORIGINAL] Auch in der zweiten Saison läuft im Modus
     /// „nur Weltkugel“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das erste Hauptmenü der neuen
     /// Saison steht am ersten WM-Tag, nicht am Tag 0.
     /// </summary>

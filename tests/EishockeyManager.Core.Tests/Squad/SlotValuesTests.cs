@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kaderplatz-werte (Runde 22), Teil 1: Werte am Kaderplatz statt am Spieler (A545, A674, A690, A691, A714).
+/// Werte am Kaderplatz statt am Spieler (A545, A674, A690, A691, A714).
 /// Fundstellen: <c>Squad.SlotValues.cs</c> (0x42CB1, Kauf 0x477E7–0x47907), <c>Transfer.PoolDistribution.cs</c> (Drift 0x054D9).
 /// </summary>
 public class SlotValuesTests

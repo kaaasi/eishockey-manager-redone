@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #730 (Spur abgleich-dosbox-19, Teil 1, Fortsetzung 1; R19-E4 = A): Belastungstreffer des Managervereins an Spieltag 2 gegen
+/// (Fortsetzung 1): Belastungstreffer des Managervereins an Spieltag 2 gegen
 /// fünf unabhängige Läufe des Originals. DOSBox `runde-19` Sitzung 4: FILE50 fünfmal geladen, Spieltag 2 (EC RATINGEN – KÖLNER
 /// EC) ohne Mausklick gespielt, gesichert als FILE66 … FILE70. Bericht: <c>docs/archiv/analyse/abgleich-dosbox.md</c> §4.5.
 /// </summary>
@@ -16,7 +16,7 @@ namespace EishockeyManager.Core.Tests;
 /// Original und Remake gleich (Stürmer 1 je Training, Abwehr 0) und fällt im Vergleich heraus. Gemessen (400 Saaten,
 /// <c>belastung-staerke/hits.py</c>, mit Erholung): Original 64, 58, 57, 60, 53 (Mittel 58,4), FILE61 aus Sitzung 1 49; Remake
 /// 60,9 ± 6,7. Dieser Test misst und gibt aus **ohne** Erholung (die fällt im Vergleich heraus): Original 51, 45, 44, 47, 40
-/// (Mittel 45,4) gegen das Remake 47,8 ± 6,6 (Review #870 P3-4).
+/// (Mittel 45,4) gegen das Remake 47,8 ± 6,6.
 /// </remarks>
 public class StrainHitsTests(ITestOutputHelper output)
 {

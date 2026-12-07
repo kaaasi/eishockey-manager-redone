@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur geld, Teil 4 (G3, A033): Kreditrahmen der Bank, Grenze zwischen Managern und Börsengebühr nach em.exe
+/// (G3, A033): Kreditrahmen der Bank, Grenze zwischen Managern und Börsengebühr nach em.exe
 /// (docs/archiv/analyse/re-geld.md, „Datei 0x58409 – Betragsbalken“, Höchstwerte Datei 0x596C2–0x59A12, Buchung Datei
 /// 0x5915F–0x5952D).
 /// </summary>
@@ -52,7 +52,7 @@ public class FinanceBankBoerseTests
         Assert.Equal(0, game.PayToManager(from: 0, to: 1, 10_000));
 
         // Bernd schuldet Anna 1 Mio.: seine Schuld erhöht die Grenze nicht (Abzug nur bei Darlehensfeld > 0, Datei 0x59924;
-        // Teil 5 berichtigt den Sollwert 2 Mio. aus Teil 4) – er zahlt höchstens 1 Mio., das tilgt die Schuld.
+        // Teil 5 berichtigt den Sollwert 2 Mio.) – er zahlt höchstens 1 Mio., das tilgt die Schuld.
         Assert.Equal(1_000_000, game.MaxLendToManager(1, 0));
         Assert.Equal(1_000_000, game.PayToManager(from: 1, to: 0, 3_000_000));
         Assert.Equal(0, game.LoanAmount(lender: 0, borrower: 1));

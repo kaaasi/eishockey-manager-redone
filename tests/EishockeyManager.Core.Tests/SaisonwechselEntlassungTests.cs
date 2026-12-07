@@ -3,10 +3,10 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Ausgeschiedene Manager (<see cref="Manager.Dismissed"/>) im Saisonablauf. #688 (R688S-03): Die Entlassung wegen Schulden gibt es
+/// Ausgeschiedene Manager (<see cref="Manager.Dismissed"/>) im Saisonablauf. Die Entlassung wegen Schulden gibt es
 /// nicht mehr (im Original nicht vorhanden, <c>SeasonDismissal.cs</c>); kein Weg der Zeitleiste setzt das Kennzeichen, es kommt nur
-/// aus älteren Spielständen. Der Testaufbau setzt es direkt am Halt des 14. April. Der Fall der Spur saisonwechsel (Review #441,
-/// SW-02: alle Manager genau am 29. April entlassen, Saison noch abgeschlossen) ist von der Zeitleiste aus nicht mehr erreichbar;
+/// aus älteren Spielständen. Der Testaufbau setzt es direkt am Halt des 14. April. Der Fall „alle Manager genau am 29. April
+/// entlassen, Saison noch abgeschlossen“ ist von der Zeitleiste aus nicht mehr erreichbar;
 /// geprüft bleiben Hot-Seat mit einem ausgeschiedenen Manager und das Spielende, wenn keiner mehr aktiv ist.
 /// </summary>
 public class SaisonwechselEntlassungTests
@@ -22,7 +22,7 @@ public class SaisonwechselEntlassungTests
             Assert.True(guard < 100, "Saisonende nicht erreicht");
             steps.AddRange(game.Continue());
         }
-        Assert.Empty(steps.OfType<DismissalStep>()); // R688S-03: die Zeitleiste erzeugt keinen Entlassungsschritt mehr
+        Assert.Empty(steps.OfType<DismissalStep>()); // die Zeitleiste erzeugt keinen Entlassungsschritt mehr
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
         Assert.Equal(1, game.CurrentManager);
         var record = Assert.Single(game.History);

@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #1146 (Spur saisonende): Werbeangebot mit Betrag 0. [ORIGINAL] em.exe 0x3FB47 schreibt bei Bewertung 0 (W = 0) den Betrag
+/// Werbeangebot mit Betrag 0. [ORIGINAL] em.exe 0x3FB47 schreibt bei Bewertung 0 (W = 0) den Betrag
 /// random(0, 0) = 0 und dazu Banden, Laufzeit, Option und Bewertung; der Werbebildschirm (Datei 0x2B94A–0x2B972) und der Import
 /// zählen einen Eintrag mit Betrag 0 als kein Angebot – wie ein gelöschter (Datei 0x3FDB5 leert nur +0…+3). Nachbildung:
 /// tools/reverse-engineering/abgleich/a1146_angebot_betrag0.py. Vorher rot: das Remake legte ein Angebot über 0 DM an, das der

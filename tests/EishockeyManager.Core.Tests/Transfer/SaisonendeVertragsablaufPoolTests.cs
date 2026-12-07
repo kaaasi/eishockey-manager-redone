@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonende, Teil 2 (#1134, Review #1133 P2-1): Vertragsablauf im Managerkader und Neuanlage des Poolplatzes (A945) in
+/// Vertragsablauf im Managerkader und Neuanlage des Poolplatzes (A945) in
 /// <b>derselben</b> Saison. [ORIGINAL] 0x26F20: Die Poolschleife (Datei 0x2769E–0x279EA, je Managerzug) läuft vor den
 /// Verhandlungen (Schleife ab Datei 0x27B64); der Spieler steht dabei noch auf seinem Kaderplatz und wird nicht neu angelegt.
 /// em.exe-Gegenprobe im Review (<c>a945_verlorener_platz.py</c> mit Kaderplatz ohne Ruhestandsbit): Alter 43, Besitzer 0.
@@ -52,7 +52,7 @@ public class SaisonendeVertragsablaufPoolTests
         Assert.DoesNotContain(player, game.RetiredPlayers);
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(0, slot.Manager);
-        Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player)); // gegen Ablöse gegangen, ganz verloren (R15-E3 = C)
+        Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player)); // gegen Ablöse gegangen, ganz verloren
     }
 
     /// <summary>

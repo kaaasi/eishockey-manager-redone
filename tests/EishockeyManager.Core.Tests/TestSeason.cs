@@ -9,7 +9,7 @@ namespace EishockeyManager.Core.Tests;
 /// spielt nur die Ligaspiele und lässt den Kalender stehen.
 /// </summary>
 /// <summary>
-/// Alle Nachrichten, die ein Spiel je abgelegt hat. Der Nachrichtenspeicher des Originals (R-K6, pixel-marker Teil 3) hat 24 Plätze und
+/// Alle Nachrichten, die ein Spiel je abgelegt hat. Der Nachrichtenspeicher des Originals (R-K6, pixel-marker) hat 24 Plätze und
 /// räumt Meldungen nach drei Tagen; Proben, die über Wochen zählen, was gemeldet wurde, sammeln hier nach jedem Tag.
 /// </summary>
 public sealed class MessageLog

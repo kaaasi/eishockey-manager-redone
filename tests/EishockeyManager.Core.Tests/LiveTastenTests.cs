@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 4 (S05, Leertaste als Teil von A449; <c>docs/analyse/live-spieltag.md</c> §2 Fall 2, §4 E6):
+/// (S05, Leertaste als Teil von A449; <c>docs/analyse/live-spieltag.md</c> §2 Fall 2, §4 E6):
 /// [ORIGINAL] Datei 0x37D0B–0x37D89 – nach der Leertaste springt die Minutenschleife 0x37A62 an das Minutenende
 /// (<c>jmp 0x38551</c>): in dieser Minute rechnet keine Paarung, die Schleife zählt weiter, das Ende der Schleife (0x32AA3,
 /// Verlängerung bei Gleichstand nach 60) bleibt. Vor dem Teil rot: <see cref="LiveMatchDay.Skip"/> fehlte (Build-Fehler).

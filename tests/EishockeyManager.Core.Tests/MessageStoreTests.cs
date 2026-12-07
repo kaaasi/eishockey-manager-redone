@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur pixel-marker, Teil 3 (R-K6, Entscheidung Nutzer D2 = C; D8 = A): Nachrichtenspeicher wie im Original – 24 gemeinsame
+/// (R-K6): Nachrichtenspeicher wie im Original – 24 gemeinsame
 /// Plätze (em.exe Datei 0x4B101), Meldungen ohne Spieler räumen nach drei Tagen (Tageslauf Datei 0x54F07–0x54F87), Sortierung
 /// (0x4B127), Löschen der Meldung eines Spielers (0x4B270). Kein Feld „gelesen“ je Nachricht.
 /// </summary>

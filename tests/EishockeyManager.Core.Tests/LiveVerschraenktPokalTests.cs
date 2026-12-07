@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 2b (S01 für die Pokaltermine, Entscheidung Leitstelle 25.11.2026 zu PR #1032;
+/// (S01 für die Pokaltermine, Entscheidung Leitstelle 25.11.2026 zu 
 /// <c>docs/analyse/live-spieltag.md</c> §2 Punkt 3): [ORIGINAL] Ein Pokal-, Play-off- oder WM-Termin rechnet je Minute alle
 /// Paarungen der Pokalzeile in Paarungsreihenfolge (0x37A62 Datei 0x380D0–0x3853E, Nachbildung
 /// <c>tools/reverse-engineering/live/minutenschleife.py</c> Fall 4).

@@ -3,9 +3,9 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur statistiken-verein (Runde 8, Welle 3): Werte des Bildschirms „Verein“ (em.exe 0x2D5AE) – Serien (0x50283,
+/// Werte des Bildschirms „Verein“ (em.exe 0x2D5AE) – Serien (0x50283,
 /// 0x50CDB), Über-/Unterzahl (0xAA2C, 0x2D9D9, 0x5588E), Torquoten (0x2ECA0), Benötigter Schnitt (0x3EB30) und Schulden
-/// (0x57768). Gegen Base 99fa995 rot (Serien, Rekorde, Zähler und Werte fehlten). Dazu R8-B02 (Strafminuten im Ligaspiel).
+/// (0x57768). Gegen Base 99fa995 rot (Serien, Rekorde, Zähler und Werte fehlten). Dazu (Strafminuten im Ligaspiel).
 /// </summary>
 public class StatistikenVereinTests
 {
@@ -172,7 +172,7 @@ public class StatistikenVereinTests
         Assert.Equal(0, game.TotalDebts(game.Managers[1])); // B schuldet netto nichts
     }
 
-    /// <summary>R8-B02: Heim- und Gaststrafminuten jedes Ligaspiels landen beim jeweiligen Verein; Pokal zählt nicht.</summary>
+    /// <summary>Heim- und Gaststrafminuten jedes Ligaspiels landen beim jeweiligen Verein; Pokal zählt nicht.</summary>
     [Fact]
     public void LeaguePenalties_SumOfReports_HomeAndAway()
     {
@@ -185,7 +185,7 @@ public class StatistikenVereinTests
         Assert.Equal(9, away.LeaguePenaltyMinutes);
     }
 
-    /// <summary>R8-B02: Nur Ligaspieltage zählen – über die Zeitleiste bis nach dem ersten DEB-Pokal-Termin.</summary>
+    /// <summary>Nur Ligaspieltage zählen – über die Zeitleiste bis nach dem ersten DEB-Pokal-Termin.</summary>
     [Fact]
     public void LeaguePenalties_OnlyLeagueMatchDaysCount()
     {
@@ -238,7 +238,7 @@ public class StatistikenVereinTests
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                // Integration Runde 11 (+ wettbewerbe-spiel): Kader spielfähig halten (TestSquadKeeper) – mit den Regeln aus
+                // (+ wettbewerbe-spiel): Kader spielfähig halten (TestSquadKeeper) – mit den Regeln aus
                 // kader-transfer schrumpfte der passive Kader in Saison 4 auf 9 (8 aufgestellt), alle Spiele 0:2 ohne Minutenrechnung.
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (manager.Money < 2_000_000)
@@ -256,7 +256,7 @@ public class StatistikenVereinTests
                     Assert.True(manager.SeriesRecords[i] >= lastRecords[i]);
                 manager.SeriesRecords.CopyTo(lastRecords, 0);
             }
-            // [ORIGINAL] 0x50283 trägt auch WM-Gruppenspiele (Code 8) in die Serien ein – die Länder (Spur wettbewerbe-komplett, Teil 2).
+            // [ORIGINAL] 0x50283 trägt auch WM-Gruppenspiele (Code 8) in die Serien ein – die Länder.
             foreach (var r in game.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
             {
                 Series.Enter(expected[r.Home], r.HomeGoals, r.AwayGoals, home: true);

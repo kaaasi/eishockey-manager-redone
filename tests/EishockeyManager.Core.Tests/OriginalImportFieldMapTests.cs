@@ -5,9 +5,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-import, Teil 1: Die Feldkarte in <c>docs/formate/spielstand-original.md</c> (Abschnitt „Feldkarte
+/// Die Feldkarte in <c>docs/formate/spielstand-original.md</c> (Abschnitt „Feldkarte
 /// Remake-Spielstand ↔ HOK“) ordnet jedes Feld des Remake-Spielstands genau einmal einem HOK-Feld zu. Ändert sich das
-/// Schema, wird dieser Test rot, bis die Karte nachgezogen ist – der Import (Teil 2) richtet sich nach ihr.
+/// Schema, wird dieser Test rot, bis die Karte nachgezogen ist – der Import richtet sich nach ihr.
 /// </summary>
 public partial class OriginalImportFieldMapTests
 {
@@ -63,11 +63,11 @@ public partial class OriginalImportFieldMapTests
     }
 
     /// <summary>
-    /// Review R14HI-04: Der Status B/A muss zum Code passen. Jede Zeile mit Status B/A nennt Blöcke (und Versätze) als Quelle; jeder
+    /// Der Status B/A muss zum Code passen. Jede Zeile mit Status B/A nennt Blöcke (und Versätze) als Quelle; jeder
     /// genannte Block muss im Importcode (<c>Core/OriginalImport*.cs</c>, Kopf: <c>Formats/OriginalSaveHeader.cs</c>) gelesen werden –
     /// als <c>Block("…")</c> bzw. als Zeichenkette – und jeder Versatz <c>+0x…</c> der Quelle als Hexzahl im Importcode vorkommen.
     /// Vorher führte die Karte z. B. `D0C1`, `CD58`, `0387` und `965B+0x117` als belegt, ohne dass ein Import sie las.
-    /// Nachprüfung R14HN-01: Kommentare zählen nicht (<see cref="StripComments"/>); vorher erfüllte ein Versatz, der nur im Kommentar
+    /// Nachprüfung Kommentare zählen nicht (<see cref="StripComments"/>); vorher erfüllte ein Versatz, der nur im Kommentar
     /// über der Codezeile stand (0x117/0x128 bei <c>ImportConstruction</c>), die Prüfung auch ohne die Codezeile.
     /// </summary>
     [Fact]
@@ -100,7 +100,7 @@ public partial class OriginalImportFieldMapTests
         return string.Join("\n", files.Select(f => StripComments(File.ReadAllText(f))));
     }
 
-    /// <summary>R14HN-01: Der Abgleich zählt nur Code und Zeichenketten, keine Kommentare.</summary>
+    /// <summary>Der Abgleich zählt nur Code und Zeichenketten, keine Kommentare.</summary>
     [Fact]
     public void StripComments_RemovesLineAndBlockCommentsButKeepsStrings()
     {

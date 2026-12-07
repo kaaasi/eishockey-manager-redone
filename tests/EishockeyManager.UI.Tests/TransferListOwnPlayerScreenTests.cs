@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur kader-start, Teil 2c (A380) über die echte Transferliste: Der eigene Spieler auf der Liste steht nicht mehr in der
+/// (A380) über die echte Transferliste: Der eigene Spieler auf der Liste steht nicht mehr in der
 /// Kaderliste links; ein Klick auf den eigenen Markt-Platz ohne Gebot holt ihn zurück (em.exe Datei 0x47331 → 0x477A9).
 /// </summary>
 public class TransferListOwnPlayerScreenTests

@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur tagesabschluss (Runde 26, #1018, SG-01): Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager im Hauptweg
+/// (SG-01): Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager im Hauptweg
 /// (Datei 0x55217–0x55251) und in der WM-Schleife (Datei 0x55683–0x5571F). Beleg: tools/reverse-engineering/tagesabschluss/hauptweg.py.
 /// Gegen den Stand 56b7f7c rot.
 /// </summary>
@@ -39,7 +39,7 @@ public class TagesabschlussTests
 
     /// <summary>
     /// [ORIGINAL] Datei 0x55217–0x55251 (hauptweg.py Teil 1 und 3): je Manager erst 0x3ED01 (11 Würfe Baufirmen 0x3ED20, Angebote
-    /// 0x3FB47, Preis der Talentsuche 0x3EEB2/0x3EEC7), dann 0x3F833, dann der nächste Manager; die Börse einmal je Tag (#188).
+    /// 0x3FB47, Preis der Talentsuche 0x3EEB2/0x3EEC7), dann 0x3F833, dann der nächste Manager; die Börse einmal je Tag.
     /// Orakel am 15. eines Monats (Angebotstag, kein Bautag) aus den Einzelteilen in dieser Folge; vorher erst die Baufirmen aller,
     /// dann die Angebote aller, dann die Bewertungen aller.
     /// </summary>
@@ -87,7 +87,7 @@ public class TagesabschlussTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Datei 0x5528A (hauptweg.py Teil 1): Die Talentsuche 0x06FA5 würfelt erst nach der Schleife 0x3ED01/0x3F833 aller
+    /// [ORIGINAL] Datei 0x5528A (hauptweg.py): Die Talentsuche 0x06FA5 würfelt erst nach der Schleife 0x3ED01/0x3F833 aller
     /// Manager. Orakel an einem Takttag (Zähler ≡ 4, kein Angebots- und kein Bautag), Suche von Manager 1 endet; vorher würfelte die
     /// Suche vor den Baufirmen.
     /// </summary>

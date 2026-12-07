@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur finanzuebersicht (Runde 21, N5 = C): Sechs Posten schreibt das Original ohne Buchungsaufruf aufs Konto, das Remake
+/// Sechs Posten schreibt das Original ohne Buchungsaufruf aufs Konto, das Remake
 /// bucht sie über <see cref="GameState.Book"/> (A192, A207, A511, A513, A703, A716). Die Original-Finanzübersicht (rechte Spalte,
 /// em.exe Datei 0x57ECF, Sprungtabelle 0x581A6) zeigt nur Konto (DGROUP 0x97EA), Darlehen (0x97F6 + 4 · i), Monatszinsen
 /// (0x57C64) und Depot (0xD214), keine Kategorie – der Posten erscheint dort also nur über den Kontostand. Geprüft wird je
@@ -70,7 +70,7 @@ public class FinanzuebersichtBuchungTests
         {
             case "A192":
                 // Core/StadiumStatistics.cs (SettleMatchGate, intern): Book(Strafen, −ShortHandedPenalty). Hier nur über Book (Kategorie
-                // und Betrag stehen im Test, Review #901 P3-1, #902); den echten Pfad und die Kategorie prüft
+                // und Betrag stehen im Test); den echten Pfad und die Kategorie prüft
                 // HeimspielStatistikTests.ShortHanded_AtHome_PaysPenalty_… (Book.Current(Strafen)) in Core.Tests.
                 game.Book(me, FinanceCategory.Strafen, -GameState.ShortHandedPenalty);
                 return (FinanceCategory.Strafen, -GameState.ShortHandedPenalty);
@@ -98,7 +98,7 @@ public class FinanzuebersichtBuchungTests
                 game.AcceptSponsorSubsidy(new SponsorSubsidyOffer(me, 40_000));
                 return (FinanceCategory.Transfers, 40_000);
             case "A716":
-                // Core/Transfer.SeasonEnd.cs (Leave, privat): Book(Transfers, Ablöse). Hier nur über Book (Review #901 P3-1, #902); den
+                // Core/Transfer.SeasonEnd.cs (Leave, privat): Book(Transfers, Ablöse). Hier nur über Book; den
                 // echten Pfad und die Kategorie prüfen TransferVertraegeKomplettTests.SeasonEnd_PlayerLeaves_WithCompensation,
                 // TagestaktSommerpauseReviewTests.File44_… und KaderStartTeil4Tests.ManagerLoan_ExpiringLoanSlot_… (Mutation
                 // Transfers → Unterhalt: 6 Core-Tests rot).

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Teil 3: Stärke der Nationalteams (Inventur P2 Nr. 2; A011, A014, A015, A019, A022, A024, A025,
+/// Stärke der Nationalteams (Inventur P2 Nr. 2; A011, A014, A015, A019, A022, A024, A025,
 /// A030, A031, A079, A084). [ORIGINAL] Nationalteams sind Vereinsplätze 52–63: 0x368B1/0x977F lesen ihre Vereinsfelder
 /// 0x17–0x1D, die der Lader aus DGROUP 0x4C4E − 2 ohne Streuung setzt (Datei 0x2F0CC–0x2F120); das Land des
 /// Bundestrainers (Vereinsfeld 0x16 = 6) spielt wie ein Managerverein aus dessen Kader (0x98F8 mit Manager 5, Technik +
@@ -46,7 +46,7 @@ public class NationStrengthTests
         var game = TestGames.Create(3);
         game.Clubs[Nation].TeamValues = new ClubTeamValues(0, 0, 0, 0, 48, 52, 51);
         var (cd, td, ca, ta) = NationalTeamRatings.Of(Nation);
-        // Spur national Teil 1 (A494): [ORIGINAL] Einsatz = stehendes Vereinsfeld 0x26 aus dem letzten Spiel (Datei 0x9C66), nicht
+        // A494: [ORIGINAL] Einsatz = stehendes Vereinsfeld 0x26 aus dem letzten Spiel (Datei 0x9C66), nicht
         // mehr die Automatik beim Stand 0:0 (80). 55 unterscheidet beide (Rückschaltprobe: alter Code rechnet mit 80 → rot).
         const int effort = 55;
         game.NationFieldTactics(Nation).RecordMatchFields(effort, 0);
@@ -91,7 +91,7 @@ public class NationStrengthTests
         // Abwehr: Technik (90 · 1,4 + 2 · (57 + 2) · 0,8) / 3 = (126 + 47 + 47) / 3 = 73, Kondition 220 / 3 = 73, Form 43.
         // Sturm: Technik 3 · (80 + 1) / 3 = 81, Kondition 75, Form 55. Bei Einsatz 80: Kondition 63 bzw. 65.
         // 0x368B1: (73 + 63 + 43) / 2 + (81 + 65 + 55) / 2 + (52 − 44) / 2 = 89 + 100 + 4 = 193.
-        // Spur national Teil 1 (A494): [ORIGINAL] Die Stärke vor dem Spiel (GameState.NationalMatchStrength) rechnet aus den
+        // A494: [ORIGINAL] Die Stärke vor dem Spiel (GameState.NationalMatchStrength) rechnet aus den
         // Vereinsfeldern mit dem stehenden Einsatz 0x26 (Datei 0x36B8E, 0x097DC, 0x9C66; FILE18 → FILE19). Die Formel aus den
         // Spielern gilt in der Minutenrechnung der Managerpaarung (0x98F8 mit Manager 5) – dort prüft sie dieser Test weiter.
         var team = MatchEngine.NationalLiveTeam(game, NationalTeams.Germany, 0, 0, managerMatch: true);
@@ -122,7 +122,7 @@ public class NationStrengthTests
 
     /// <summary>
     /// Regressionstest (vorher rot, A019): „Stärke:“ mit Bundestrainer aus den Werten, die 0x952C (Manager 5) schreibt –
-    /// seit Runde 13 (A009) beim Verlassen der Aufstellung (<see cref="FixedFormation"/>).
+    /// seit A009 beim Verlassen der Aufstellung (<see cref="FixedFormation"/>).
     /// </summary>
     [Fact]
     public void InfoStrength_WithCoach_FromFormation()
@@ -174,7 +174,7 @@ public class NationStrengthTests
             Set(forwards[i], 75, 85, 55, 8);
             Assert.Equal(LineupResult.Assigned, coach.Assign(LineupSlot.Forward(0, i), forwards[i]));
         }
-        // Spur nationalteam Runde 13 (A009): 0x952C schreibt die Länderwerte beim Verlassen der Aufstellung, nicht bei jedem Lesen.
+        // A009: 0x952C schreibt die Länderwerte beim Verlassen der Aufstellung, nicht bei jedem Lesen.
         game.OnNationalLineupLeft();
         return (game, coach);
     }

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Teil 7: Kaderplatz +0x19 (A185, A186), docs/archiv/analyse/re-nachtrag.md Abschnitt 6.
+/// Kaderplatz +0x19 (A185, A186), docs/archiv/analyse/re-nachtrag.md Abschnitt 6.
 /// Rot vor Teil 7: alle Spieler hatten 7/7 (Vorgabe in <c>Squad.Training.cs</c>).
 /// </summary>
 public class HiddenSkillsTests
@@ -44,8 +44,8 @@ public class HiddenSkillsTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Datei 0x06F02–0x06F23: Das Talent bekommt den Startwurf an seinem Kaderplatz in 0x06D7F. Spur zufallsstrom
-    /// (A675, R15-E2 = C): vorher würfelte schon die Anlage des Spielers (<c>PlayerFactory.CreateTalent</c>) aus einer eigenen
+    /// [ORIGINAL] Datei 0x06F02–0x06F23: Das Talent bekommt den Startwurf an seinem Kaderplatz in 0x06D7F. 
+    /// A675: vorher würfelte schon die Anlage des Spielers (<c>PlayerFactory.CreateTalent</c>) aus einer eigenen
     /// Quelle; jetzt würfelt die Talentsuche selbst (<see cref="GameState.JoinScoutedTalent(Manager, int)"/>) aus dem gemeinsamen
     /// Strom, ein Spieler ohne Kaderplatz eines Managers behält den Vorgabewert.
     /// </summary>

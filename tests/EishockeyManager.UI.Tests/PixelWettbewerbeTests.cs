@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur pixel-wettbewerbe (Runde 6): Befunde aus dem Pixelvergleich der Wettbewerbsbildschirme mit den neuen Referenzbildern
+/// Befunde aus dem Pixelvergleich der Wettbewerbsbildschirme mit den Referenzbildern
 /// (Abläufe <c>pixel-*</c> in <c>Tools/Scenarios/WettbewerbeVideo.cs</c>, Kennzahlen in <c>docs/wettbewerbe.md</c>).
 /// </summary>
 public class PixelWettbewerbeTests
@@ -36,7 +36,7 @@ public class PixelWettbewerbeTests
 
     /// <summary>
     /// Befund PW-01: In der ersten Runde ab der zweiten Saison zeigt das Original nur das Datum („22.9.“ zentriert, duell_s2a_01217,
-    /// folge13_02545), in der ersten Saison „Erste Runde    22.9.“ (oberflaeche_0400). Grund: Namensindex DGROUP 0x7AD steht beim
+    /// folge13_02545), in der ersten Saison „Erste.9.“ (oberflaeche_0400). Grund: Namensindex DGROUP 0x7AD steht beim
     /// Programmstart auf 1 und wird beim Saisonwechsel gelöscht (0x565E0); erst die Auslosung der Runden 2–5 setzt ihn (0x348E2).
     /// Vorher stand im Remake immer „Erste Runde“.
     /// </summary>
@@ -103,7 +103,7 @@ public class PixelWettbewerbeTests
     }
 
     /// <summary>
-    /// Befund PW-04 (Spur live-seiten-rest, R15-E2 = C): Die Videobilder ohne Termine nach den ersten Spielen (eisbaeren_f51_03314/
+    /// Befund PW-04: Die Videobilder ohne Termine nach den ersten Spielen (eisbaeren_f51_03314/
     /// 03345/03346, eisbaeren_f20_02950, eisbaeren_f58_01323) sind Seiten im Spielablauf (0x31CD5 mit Merker „im Spiel“ [bp+0xA],
     /// Datei 0x32294; davor bzw. danach das Eis des Live-Spiels). Im Hauptmenü (Minute 0) zeichnet em.exe den Termin offener Spiele in
     /// der ersten Zeile wie bei der Aufstiegsrunde (folge06_01257; Nachbildung aufstieg_europapokal.py: Seitenwähler 0x3A88A(3, 0, 0)
@@ -154,7 +154,7 @@ public class PixelWettbewerbeTests
     [GameDataFact]
     public void WorldCupKnockout_IsEndrundenspieleScreen()
     {
-        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 1994 statt 1993 – die Poolspieler der
+        // Saat 1994 statt 1993 – die Poolspieler der
         // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 1993,
         // 1995 und 1996 steht im ersten Viertelfinale der Gast links bzw. eine Marke hinter dem Ergebnis, das die Probe unten als
         // „Heim:Gast“ ohne Marke nachzeichnet (Vorbedingung). Die Probe hängt an der Saat.
@@ -174,7 +174,7 @@ public class PixelWettbewerbeTests
 
         d.Host.Show(new Screens.MainMenuScreen(d.Host));
         var state = StateFingerprint.Of(game);
-        // A293 (Spur nationalteam Runde 13): kein Knopf „Endrunde“ in der Gruppentabelle; die Endrundenspiele kommen wie im
+        // A293: kein Knopf „Endrunde“ in der Gruppentabelle; die Endrundenspiele kommen wie im
         // Original aus „Paarungen → WM“ (0x2FC2F → Verteiler 0x3A88A, Fall 10).
         d.OpenTile("WM");
         d.Click(CupPairingsScreen.Buttons[1].X + 5, CupPairingsScreen.Buttons[1].Y + 5);

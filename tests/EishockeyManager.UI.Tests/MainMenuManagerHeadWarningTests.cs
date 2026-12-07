@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur befunde-p3: Klickzone Managerkopf (#216) und Bundestrainer-Warnung (#217) im Hauptmenü
+/// Klickzone Managerkopf und Bundestrainer-Warnung im Hauptmenü
 /// (em.exe Datei 0x4549D–0x454F2).
 /// </summary>
 public class MainMenuManagerHeadWarningTests
@@ -23,13 +23,13 @@ public class MainMenuManagerHeadWarningTests
         setup.Managers.Add(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 8 });
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 2 });
         var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, seed);
-        ManagedSquads.PlayAtTopStrength(game); // Vorbedingung Bundestrainer (#204: Wanderung der Teamwerte)
+        ManagedSquads.PlayAtTopStrength(game); // Vorbedingung Bundestrainer (Wanderung der Teamwerte)
         return game;
     }
 
     /// <summary>
     /// Erster Seed ab 3, bei dem ein Manager in der ersten Saison Bundestrainer wird und sein Zug kommt. Das hängt am
-    /// Zufallsverbrauch (zuletzt Listenwechsel 0x494EF, Spur transfer-vertraege-komplett Teil 5).
+    /// Zufallsverbrauch (zuletzt Listenwechsel 0x494EF).
     /// </summary>
     private static GameState SyntheticAtNationalTurn()
     {
@@ -59,7 +59,7 @@ public class MainMenuManagerHeadWarningTests
         return (d, menu);
     }
 
-    /// <summary>Regressionstest #216: Vorher blieb der Klick auf den Managerkopf ohne Wirkung.</summary>
+    /// <summary>Regressionstest Vorher blieb der Klick auf den Managerkopf ohne Wirkung.</summary>
     [GameDataFact]
     public void ClickOnManagerHead_ShowsNewsBar_EvenWithoutNewMessage_AndChangesNoState()
     {
@@ -88,7 +88,7 @@ public class MainMenuManagerHeadWarningTests
         Assert.Equal(hit, menu.NewsBarVisible);
     }
 
-    /// <summary>Regressionstest #217: Vorher lief der Tag trotz Kader unter 10 Spielern weiter.</summary>
+    /// <summary>Regressionstest Vorher lief der Tag trotz Kader unter 10 Spielern weiter.</summary>
     [GameDataFact]
     public void Coach_WithFewerThan10Players_GetsWarning_AndDayDoesNotAdvance()
     {

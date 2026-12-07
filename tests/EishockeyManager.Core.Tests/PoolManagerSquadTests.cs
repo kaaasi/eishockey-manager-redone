@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur pool (Runde 16, #743), Teil 2: Die Managerkader stehen im Spielerpool wie im Original. [ORIGINAL] Spielvorbereitung
+/// Die Managerkader stehen im Spielerpool wie im Original. [ORIGINAL] Spielvorbereitung
 /// Datei 0x5AF50: je Manager und Art die Plätze DGROUP 0x382[a] − Zähler[a] + 1 (Datei 0x5B0BB–0x5B2BE, Zähler über alle Manager),
 /// Besitzer = Manager (Datei 0x5B1E9); Gegenprobe FILE01 (2–3, 22–31, 98–110), FILE09 (zweiter Manager 4–5, 32–41, 111–123),
 /// FILE12 (Oberliga 2–3, 22–29, 98–107); <c>docs/formate/spielstand-original.md</c>, „Managerkader im Spielerpool“.
@@ -82,7 +82,7 @@ public class PoolManagerSquadTests
     }
 
     /// <summary>
-    /// Teil 3 (#743): Export eines Remake-Spiels ohne Ersatzregel – jeder Kaderplatz eines Managers verweist auf den Poolsatz seines
+    /// Teil 3: Export eines Remake-Spiels ohne Ersatzregel – jeder Kaderplatz eines Managers verweist auf den Poolsatz seines
     /// Spielers (Name, Besitzer = Manager), kein freier Poolspieler weicht. Vorher bekamen alle 25 Startkaderspieler einen freien
     /// Ligaplatz, dessen Poolspieler im Export entfiel.
     /// </summary>
@@ -109,7 +109,7 @@ public class PoolManagerSquadTests
     }
 
     /// <summary>
-    /// Teil 3: Vertragsende im Managerkader (R15-E3 = C) – der Spieler ist verloren, sein Platz bleibt vergeben und gehört dem Manager
+    /// Teil 3: Vertragsende im Managerkader – der Spieler ist verloren, sein Platz bleibt vergeben und gehört dem Manager
     /// ([ORIGINAL] Datei 0x27DE3–0x27E9D lässt Pool +0x1A stehen, FILE44 → FILE46 KJELLBERG Pool 196 +0x1A = 0); Sichern/Laden behält
     /// ihn. Vorher schrieb der Export für einen solchen Platz 6.
     /// </summary>
@@ -136,7 +136,7 @@ public class PoolManagerSquadTests
     }
 
     /// <summary>
-    /// R765-01 (#775): Leihe Manager → Manager über den Saisonwechsel. Der Spieler kehrt in den Kader des Stammvereins zurück
+    /// Leihe Manager → Manager über den Saisonwechsel. Der Spieler kehrt in den Kader des Stammvereins zurück
     /// ([ORIGINAL] Datei 0x27547–0x275D2, Rückkehr zum Managerverein mit der Leih-Laufzeit, Player.Contract.cs) und behält seinen
     /// Poolplatz: vergeben, nicht umbenannt, kein gemerkter Manager. Rückschaltprobe: Ohne die Kaderklausel in StartPoolSeason
     /// würde der Platz frei und „POOLSPIELER n“.

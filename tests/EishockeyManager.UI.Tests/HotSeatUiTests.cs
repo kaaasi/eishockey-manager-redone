@@ -7,9 +7,9 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Befund R2-06 über die Oberfläche (Originaldateien, übersprungen ohne „gamedata“): „Tag weiter“ (Klick aufs
-/// Vereinslogo, #205) gibt den Zug weiter, ohne den Tag zu spielen. Die Lampen der Infoleiste sind laut em.exe Warnlampen des Managers am Zug, keine
-/// Bereitschaftsanzeige (Spur pixel-verein, PV-03, <see cref="Screens.MenuLamps"/>): bei jedem Zug zeigen sie die
+/// Befund über die Oberfläche (Originaldateien, übersprungen ohne „gamedata“): „Tag weiter“ (Klick aufs
+/// Vereinslogo) gibt den Zug weiter, ohne den Tag zu spielen. Die Lampen der Infoleiste sind laut em.exe Warnlampen des Managers am Zug, keine
+/// Bereitschaftsanzeige (PV-03, <see cref="Screens.MenuLamps"/>): bei jedem Zug zeigen sie die
 /// Lage des Managers am Zug – zu Spielbeginn nur Lampe 4 (freie Werbeflächen) rot.
 /// </summary>
 public class HotSeatUiTests
@@ -50,7 +50,7 @@ public class HotSeatUiTests
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         Assert.Equal(1, game.PlayedMatchDays);
         Assert.Equal(0, game.CurrentManager);
-        // Spur ui-rest, Runde 17, Teil 2 (A332, R15-E2 = C): Nach dem ersten Tag kann eine offene Meldung zu einem eigenen Spieler
+        // Teil 2 (A332): Nach dem ersten Tag kann eine offene Meldung zu einem eigenen Spieler
         // (Angebot, Verlängerung) Lampe 1 rot schalten ([ORIGINAL] Pool +0x1E, Datei 0x42AC9–0x42BD2); sie folgt dieser Meldung.
         var manager = game.ActiveManager;
         AssertStartLamps(d, MenuLamps.OpenMessage(game, manager, game.Clubs[manager.ClubIndex]));

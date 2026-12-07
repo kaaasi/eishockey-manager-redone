@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #757 (R752-B2): Aktienkurs 0. Der Tageskurs kann auf 0 fallen (FinanceStocks.Advance wie em.exe Datei 0x5799F–0x57C50:
+/// Aktienkurs 0. Der Tageskurs kann auf 0 fallen (FinanceStocks.Advance wie em.exe Datei 0x5799F–0x57C50:
 /// der Tag beginnt mit mindestens 10, Ereignisse ziehen bis zu v/2 + 10 + 1 ab). Im Original teilt der Höchstwert
 /// „kaufen“ (Datei 0x59702–0x5972E) Konto / Kurs über die Laufzeit-Division (Datei 0x0227C → `div bx` Datei 0x0231A);
 /// bei Kurs 0 löst das INT 0 aus, der Handler (Datei 0x01F74) gibt „Divide error“ (DGROUP 0x2F) aus und beendet das
@@ -20,7 +20,7 @@ public class StockPriceZeroTests
         return game;
     }
 
-    /// <summary>Probe aus #757: Kurs 0 und positives Konto → vorher <see cref="DivideByZeroException"/>.</summary>
+    /// <summary>Probe aus Kurs 0 und positives Konto → vorher <see cref="DivideByZeroException"/>.</summary>
     [Fact]
     public void BuyStock_AtPriceZero_BuysNothing()
     {

@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur national, Teil 2 (Runde 22): WM-Schleife und Modus „nur Weltkugel“ – Heilung ohne den WM-Kader (A497), Schritt (c) nach der
+/// WM-Schleife und Modus „nur Weltkugel“ – Heilung ohne den WM-Kader (A497), Schritt (c) nach der
 /// letzten Strafe beim Land des Bundestrainers (A498), Markt-Verfall ohne Untergrenze (A499), Zähler der WM-Spiele am Satz 5 statt am
 /// Vereinsplatz (A628) und Mischung der Länder am 29. April (A825). Fundstellen in <c>CupsNational.WorldCupLoop.cs</c>,
 /// <c>MatchEngine.National.cs</c> und <c>CupsWorld.cs</c>.

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-start Runde 14 Teil 6 (E14-7): Reihenlogik der Vereinsaufstellung wie A010 (<see cref="Club.ClickPlayer"/>,
+/// Teil 6 (E14-7): Reihenlogik der Vereinsaufstellung wie A010 (<see cref="Club.ClickPlayer"/>,
 /// em.exe Datei 0x40D8D–0x414C6, derselbe Code wie <see cref="NationalCoach.ClickPlayer"/>). Synthetisch, ohne Originaldaten.
 /// </summary>
 public class ClubClickLineTests

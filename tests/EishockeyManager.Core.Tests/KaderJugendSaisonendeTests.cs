@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader, Teil 1 (#698): Kader des passiven Managers nach dem FILE44-Import. [ORIGINAL] Das Original ergänzt den Kader eines
+/// Kader des passiven Managers nach dem FILE44-Import. [ORIGINAL] Das Original ergänzt den Kader eines
 /// Managers am Saisonende nur über die Jugend (Fenster „Saisonende“ 0x26F20, Datei 0x2728C–0x27320 →
 /// <see cref="GameState.JoinSeasonEndYouth"/>); eine Zwangsergänzung gibt es nicht – mit weniger als neun Spielern werden die Spiele
 /// gewertet („Weniger als neun Spieler!“, FILE13: Krefelder EV im DEB-Pokal). Wer am Saisonende jede Verhandlung abbricht, verliert
@@ -74,7 +74,7 @@ public class KaderJugendSaisonendeTests
     }
 
     /// <summary>
-    /// Regressionstest #698 und Mehrsaisonprobe (vier Saisonwechsel ab FILE44, passiv und aktiv). Vorher rot: Der passive Kader war
+    /// Regressionstest und Mehrsaisonprobe (vier Saisonwechsel ab FILE44, passiv und aktiv). Vorher rot: Der passive Kader war
     /// nach dem zweiten Wechsel leer und blieb es (0 Spieler 1995–1997), weil die Jugend am Saisonende fehlte. Passiv („Abbruch“ in
     /// jeder Verhandlung) gehen alle Spieler aus FILE44 mit Vertragsende, wie im Original; danach stehen nur Junioren im Kader.
     /// Aktiv werden alle Verträge zur Forderung verlängert; die Jugend kommt dazu. Beim ersten Wechsel (29.04.1994) kommt
@@ -86,7 +86,7 @@ public class KaderJugendSaisonendeTests
     public void File44_FourSeasonChanges_YouthJoinsFrom1995(bool active)
     {
         // Je Lauf kommt mit Wahrscheinlichkeit (2/3)³ ≈ 0,3 niemand (drei Wechsel ab 1995); vier Saaten zusammen.
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): Saaten 4711, 5, 6, 7 statt 4711, 1, 2, 3 – die Würfe der Jugend am
+        // Saaten 4711, 5, 6, 7 statt 4711, 1, 2, 3 – die Würfe der Jugend am
         // Saisonende (Datei 0x06D7F ff.) kommen aus dem gemeinsamen Strom statt aus FinanceRandom; passiv kommt bei 4711 und 1–4
         // niemand, bei 5–11 je 1–3 Spieler (aktiv 4711: 2, 5: 1, 6: 2, 7: 0). Die Probe hängt an den Saaten.
         var youth = new[] { 4711, 5, 6, 7 }.Sum(seed => FourSeasonChanges(seed, active));

@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 7 (Inventur A136, A229–A232, A238, A239; P1 Nr. 9): Ankündigungen der Kaderspieler nach dem
+/// Teil 7 (Inventur A136, A229–A232, A238, A239; P1 Nr. 9): Ankündigungen der Kaderspieler nach dem
 /// Tagesablauf 0x07169 (<c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 1, Umsetzung U1–U3). Vorher rot: tägliche Chance 1/60 nur im
 /// letzten Vertragsjahr mit Frist 30. März, Ruhestand 33–37 als Teil der Ankündigung, 10 % Absagen, Laufzeiten 80/13/7 %.
 /// </summary>
@@ -137,14 +137,14 @@ public class PlayerAnnouncementsTests
     [Fact]
     public void Offer_OnlyLastYear_NoDeadline_NoRefusal()
     {
-        // Runde 17, Spur wettbewerbe-rest Teil 3 (A113/A142, R15-E2 = C): Saat 1 statt 3 – mit dem Spielplan über die Satzfolge (Datei 0x4E7C7) melden sich bei Saat 3 nur
+        // (A113/A142): Saat 1 statt 3 – mit dem Spielplan über die Satzfolge (Datei 0x4E7C7) melden sich bei Saat 3 nur
         // zwei Spieler (Grenze 3); Saaten 1–40: 2–4. Rückschaltprobe: alter Code mit Saat 1 ebenfalls grün – die Probe hängt an der
         // Saat, die Grenzen bleiben.
-        // Spur kader-rest (A130) brauchte allein Saat 2 statt 3 (Saat 3: 2 von 22); nach dem Rebase auf main 1d83cc0 hält Saat 1 auch
+        // (A130) brauchte allein Saat 2 statt 3 (Saat 3: 2 von 22); nach dem Rebase auf main 1d83cc0 hält Saat 1 auch
         // mit kader-rest (keine Änderung, nur Kommentar zusammengeführt).
-        // Runde 22, Spur kaderplatz-werte Teil 2 (A093; R21-D2 = A, R15-E2 = C): Saat 3 statt 1 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 1 melden sich nur zwei Spieler (Grenze 3), unter 1–24 erfüllen
+        // A093: Saat 3 statt 1 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 1 melden sich nur zwei Spieler (Grenze 3), unter 1–24 erfüllen
         // alle außer 1, 2, 5, 11, 12, 21 die Grenzen. Rückschaltprobe: src/ von faa64d2 mit Saat 3 ebenfalls grün – die Probe hängt an der Saat.
-        // Runde 22, Spur wettbewerbe-regeln Teil 1 (R15-E2 = C): Saat 7 statt 3 – mit #925/A838 anderer Zufallsverlauf, bei Saat 3 meldet
+        // Saat 7 statt 3 – /A838 anderer Zufallsverlauf, bei Saat 3 meldet
         // sich nur einer (Grenze 3); Saaten 1–30: 0–7. Saat 7: 6 (alter Code 5). Die Probe hängt an der Saat. Rückschaltprobe: alter
         // Code mit Saat 7 ebenfalls grün.
         var game = TestGames.Create(7);
@@ -160,7 +160,7 @@ public class PlayerAnnouncementsTests
         Assert.All(expiring.Concat(twoYears), p => Assert.NotEqual(ContractNotice.Refused, p.Notice));
         Assert.All(twoYears, p => Assert.Equal(0, Offers(game, p)));
         var offered = expiring.Where(p => Offers(game, p) > 0).ToList();
-        // Runde 12, U4: Ein Angebot verfällt (random(0, 5) = 0 je Tag) und kann neu kommen.
+        // Ein Angebot verfällt (random(0, 5) = 0 je Tag) und kann neu kommen.
         Assert.All(offered, p => Assert.InRange(Offers(game, p), 1, 10));
         Assert.All(offered.Where(p => p.Notice == ContractNotice.Offered), p => Assert.InRange(p.NoticeYears, 2, 4)); // verfallene: 0
         // Chance je Tag 1/(4 · (p + 1)), p um 40 … 70: ein Teil meldet sich, nicht jeder (keine Frist).
@@ -171,7 +171,7 @@ public class PlayerAnnouncementsTests
     }
 
     /// <summary>
-    /// RN-2 (Review #446, KT-03 aus Review #463): Ohne Restlaufzeit 1 nie ein Angebot (Datei 0x07865
+    /// RN-2 (KT-03): Ohne Restlaufzeit 1 nie ein Angebot (Datei 0x07865
     /// <c>cmp byte [es:bx+0xb],0x1</c>, geprüft nach den beiden Würfen). Alle Spieler des Kaders mit Laufzeit 2 über eine ganze
     /// Saison: bei rund 25 Spielern und Tageschance um 1/200 kämen ohne diese Bedingung mehrere Angebote
     /// zusammen (gemessen bei der Mutation: 8 von 25 Spielern, je eines) – die Probe ist also auch ohne festen Zufall scharf (Mutation „Laufzeit nicht prüfen“: rot).

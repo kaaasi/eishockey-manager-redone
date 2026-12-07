@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur livespiel-kern, Teil A4 (L4/L7-Kern, R18-D3 = A): Zufall der Anzeige im Spielkern – Szenenwahl 0x575C3 und
+/// Teil A4 (L4/L7-Kern): Zufall der Anzeige im Spielkern – Szenenwahl 0x575C3 und
 /// Strafgrund 0x52520 (<c>docs/archiv/analyse/re-livespiel.md</c> §5, §11). Vor dem Teil rot: der Kern zog diese Züge nicht
 /// (<c>GoalSceneSelection</c> fehlte, Build-Fehler; ein Spiel mit Darstellung ≠ 0 lief zugleich wie ohne Anzeige).
 /// </summary>
@@ -90,7 +90,7 @@ public sealed class LivespielKernGoalSceneTests
     }
 
     /// <summary>
-    /// Abnahme A4 (R18-D3): Zufallsfolge mit und ohne Anzeige getrennt geprüft. Darstellung 0 und Schnelldurchlauf: kein Zug
+    /// Abnahme A4: Zufallsfolge mit und ohne Anzeige getrennt geprüft. Darstellung 0 und Schnelldurchlauf: kein Zug
     /// der Anzeige (gleiche Folge wie die Rechnung allein); Darstellung ≠ 0: je gezählter Chance eine Szene; Geschwindigkeit
     /// unter 70: je 2-Minuten-Strafe ein Grund.
     /// </summary>

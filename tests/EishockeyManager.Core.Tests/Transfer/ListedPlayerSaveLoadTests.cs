@@ -4,8 +4,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Integration Runde 14, Spur kader-start: Befunde aus dem Review <c>docs/archiv/reviews/runde-14/2026-11-09-integration-kader-start-r14.md</c>
-/// (R14KS-01 Speichern mit gelistetem Spieler, R14KS-02 Saisonzähler und Heilung gelisteter Spieler).
+/// Befunde aus dem Review <c>docs/archiv/reviews/runde-14/2026-11-09-integration-kader-start-r14.md</c>
+/// (Speichern mit gelistetem Spieler Saisonzähler und Heilung gelisteter Spieler).
 /// </summary>
 public class ListedPlayerSaveLoadTests
 {
@@ -29,7 +29,7 @@ public class ListedPlayerSaveLoadTests
         return loaded.Game!;
     }
 
-    /// <summary>R14KS-01: Der Spieler auf dem eigenen Markt-Platz (A380) gehört zum Spielstand; Sichern, Laden, Zurückziehen.</summary>
+    /// <summary>Der Spieler auf dem eigenen Markt-Platz (A380) gehört zum Spielstand; Sichern, Laden, Zurückziehen.</summary>
     [Fact]
     public void ListedOwnPlayer_SaveLoad_ListingKept_WithdrawAfterLoad()
     {
@@ -57,7 +57,7 @@ public class ListedPlayerSaveLoadTests
     }
 
     /// <summary>
-    /// R14KS-02: Nicht verkaufte Spieler kehren vor dem Löschen der Saisonzähler zurück. [ORIGINAL] Saisonschleife 0x26F20:
+    /// Nicht verkaufte Spieler kehren vor dem Löschen der Saisonzähler zurück. [ORIGINAL] Saisonschleife 0x26F20:
     /// Rückkehr Datei 0x27547–0x27665 in der Satzschleife (bis 0x279ED–0x27A09), Löschen der Zähler der Managersätze ab Datei
     /// 0x27A0C – der Rückkehrer steht dann schon im Kader.
     /// </summary>
@@ -84,7 +84,7 @@ public class ListedPlayerSaveLoadTests
     }
 
     /// <summary>
-    /// R14KS-02 (Rand): [ORIGINAL] Tageslauf 0x07169 ruft die Heilung 0x7C12 auch für die Markt-Plätze (Satz 4, DGROUP 0x7623 +
+    /// (Rand): [ORIGINAL] Tageslauf 0x07169 ruft die Heilung 0x7C12 auch für die Markt-Plätze (Satz 4, DGROUP 0x7623 +
     /// i · 0x34) mit Pool +0x1A = Manager (Datei 0x72A0–0x72CB), danach für die Kaderplätze (Datei 0x7B4E).
     /// </summary>
     [Fact]
@@ -95,7 +95,7 @@ public class ListedPlayerSaveLoadTests
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
         p.InjuredGames = 2;
 
-        // Merge #669 in #672 (#675, Review #674 R14NT4-03): Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also die
+        // Merge (NT4-03): Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also die
         // Tageslauf-Tage 6, 13 … statt 7, 14 …. Früher über den Heilweg GameState.HealInjuries ohne Aufrufer (K4); jetzt der
         // Tageslauf über die Zeitleiste (DailyRunMarket heilt den Markt-Platz des Managers; der Spieler steht außerhalb des Kaders).
         Assert.DoesNotContain(p, club.Players);
@@ -107,7 +107,7 @@ public class ListedPlayerSaveLoadTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe mit Speichern und Laden (R14KS-01; AGENTS.md §5): vier Saisonwechsel, passiv und aktiv (je Saison zwei
+    /// Mehrsaisonprobe mit Speichern und Laden (AGENTS.md §5): vier Saisonwechsel, passiv und aktiv (je Saison zwei
     /// Spieler auf die Liste, einer davon zurückgezogen); in jeder Saison mitten in der Saison und am Saisonende sichern und laden.
     /// </summary>
     [Theory]
@@ -115,7 +115,7 @@ public class ListedPlayerSaveLoadTests
     [InlineData(true)]
     public void FourSeasonChanges_WithListedPlayers_SaveAndLoadEachSeason(bool active)
     {
-        // Fixlauf wettbewerbe-rest nach Rebase auf main 3cd9169 (R15-E2 = C): Saat 6 statt 5 wie OwnPlayerListingTests (Markt voll
+        // wettbewerbe-rest nach Rebase auf main 3cd9169: Saat 6 statt 5 wie OwnPlayerListingTests (Markt voll
         // bei 5, MarketFull). Rückschaltprobe: alter Code mit Saat 6 ebenfalls grün – die Probe hängt an der Saat.
         var (game, manager, club) = Create(6);
         var index = game.Managers.ToList().IndexOf(manager);
@@ -133,7 +133,7 @@ public class ListedPlayerSaveLoadTests
             for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
-                manager.Money = Math.Max(manager.Money, 5_000_000); // #688 (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Markt und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
+                manager.Money = Math.Max(manager.Money, 5_000_000); // (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Markt und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
                 game.Continue();
                 MessageLog.For(game).Collect(game);
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
@@ -160,7 +160,7 @@ public class ListedPlayerSaveLoadTests
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
         var before = game.TransferMarket.Listings.Select(l => l.Player.Id).ToList();
 
-        // Spur tagesablauf (#699 Punkt 2, R15-E1 = A): Gebote verfallen je Aufruf mit 1/4 (Datei 0x07215–0x0726A); ob nach dem
+        // Gebote verfallen je Aufruf mit 1/4 (Datei 0x07215–0x0726A); ob nach dem
         // 300. Aufruf gerade eines offen ist, hängt von der Zufallsfolge ab, die Tag 0 vor dem ersten Menü verschiebt. Deshalb
         // „mindestens einmal ein Gebot auf p“ und die Verkäuferprüfung nach jedem Aufruf statt nur am Ende.
         var bidSeen = false;

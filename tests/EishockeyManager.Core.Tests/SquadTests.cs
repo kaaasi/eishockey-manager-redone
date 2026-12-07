@@ -8,7 +8,7 @@ public class SquadTests
     [Fact]
     public void ManagedClub_Oberliga_GetsSquad2_8_10_WithAutoLineup()
     {
-        // Spur kader-transfer, Teil 1 (A170): Kader nach Start-Liga (0x29A3F), nicht nach Level. Das Video startet in der
+        // A170: Kader nach Start-Liga (0x29A3F), nicht nach Level. Das Video startet in der
         // Oberliga (2/8/10); der Bundesliga-Verein aus TestGames.Create hat jetzt 2/10/13 (KaderLigaGroesseTests).
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "T", StartLeague = League.Oberliga });

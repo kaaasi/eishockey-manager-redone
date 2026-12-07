@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #772 (Spur abgleich-rest, Fortsetzung 2): Spielvorbereitung 0x8365 wie im Original. [ORIGINAL] Datei 0x839D–0x83D6 vergleicht
+/// (Fortsetzung 2): Spielvorbereitung 0x8365 wie im Original. [ORIGINAL] Datei 0x839D–0x83D6 vergleicht
 /// die doppelten Stärken 0x368B1(Verein, 1, 0, 0, neu) beider Vereine; Datei 0x8400–0x8411 |Differenz| &lt; 25 → Grundwert 60,
 /// sonst 40; Datei 0x8473–0x847D Vereinsfeld 0x26 = 0x2D = Grundwert (ohne Zuschlag „Unentschieden“); die Angriffsbits 0x2C
 /// (4–6) schreibt 0x8365 nicht (Datei 0x8481–0x84BD), sie bleiben aus dem letzten Managerspiel stehen. Beleg FILE03 (Vereinsfelder
@@ -62,7 +62,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// #784 (R783-T1, Spur pruefung-karte Runde 17): exakter Grundwert 40/60 je Computerverein wie im Original. FILE02→03 hängt am
+    /// exakter Grundwert 40/60 je Computerverein wie im Original. FILE02→03 hängt am
     /// Zufall der Spieltage 1–2 (Belastung, Form), deshalb das Paar FILE30→31 (erster Spieltag; in FILE30 stehen 0x26 aller Vereine
     /// auf 0, der Import setzt 0 – die Stärken vor dem Spiel sind ohne Zufall). [ORIGINAL] 0x8365 schreibt nur den Satz des
     /// ersten Arguments (Datei 0x83DA–0x847D, <c>[bp-0x8]</c>) und wird je Paarung zweimal gerufen: zuerst für den Heimverein
@@ -120,7 +120,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
     /// Vergleich über die Stärke 0x368B1 mit dem Einsatz des letzten Spiels (Datei 0x9C66), nicht über den Teamwert: Zwei
     /// Computervereine, Grundwert 60 genau dann, wenn die doppelten Stärken weniger als 25 auseinanderliegen; der Angriff kommt
     /// aus dem letzten Spiel und bleibt im Spiel ohne Manager stehen. Der Gast vergleicht mit der Stärke des Heimvereins beim
-    /// schon geschriebenen Grundwert (#784, angepasst Runde 17: vorher gleicher Grundwert für beide).
+    /// schon geschriebenen Grundwert (angepasst vorher gleicher Grundwert für beide).
     /// </summary>
     [Fact]
     public void Prepare_ComputerClubs_BaseEffortFromStrengthAndStoredAttack()
@@ -147,7 +147,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
 
                 MatchEngine.PrepareMatch(game, home, away, h, a);
 
-                // #784: zuerst Heim (Datei 0x36D12), dann Gast (Datei 0x36D49) gegen 0x26 des Heimvereins mit dessen neuem Grundwert.
+                // zuerst Heim (Datei 0x36D12), dann Gast (Datei 0x36D49) gegen 0x26 des Heimvereins mit dessen neuem Grundwert.
                 var expectedHome = Math.Abs(2 * hs - 2 * @as) < Tactics.EvenMatchLimit ? 60 : 40;
                 var hsNew = Strength(h, expectedHome);
                 var expectedAway = Math.Abs(2 * @as - 2 * hsNew) < Tactics.EvenMatchLimit ? 60 : 40;
@@ -167,8 +167,8 @@ public class MatchPreparationTests(ITestOutputHelper output)
     /// <summary>
     /// Ein Spiel ohne Manager hält Einsatz und Angriff fest (Vereinsfelder 0x26/0x2C bleiben stehen): Grundwert 40/60, Angriff
     /// unverändert aus dem letzten Spiel; Speichern und Laden behält beide Werte. Der Gast hat den exakten Wert aus dem Vergleich
-    /// mit dem schon geschriebenen Grundwert des Heimvereins (#784, Datei 0x36D12/0x36D49); die Paarung ist so gewählt, dass die
-    /// alte Regel (beide aus den alten Stärken) einen anderen Gastwert gäbe (Review R17 P3-3: vorher nur „40 oder 60“).
+    /// mit dem schon geschriebenen Grundwert des Heimvereins (Datei 0x36D12/0x36D49); die Paarung ist so gewählt, dass die
+    /// alte Regel (beide aus den alten Stärken) einen anderen Gastwert gäbe (vorher nur „40 oder 60“).
     /// </summary>
     [Fact]
     public void ComputerMatch_KeepsFieldsAcrossSaveAndLoad()
@@ -205,7 +205,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
     /// <summary>
     /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel, passiver und aktiver Manager (eigener Einsatz/Angriff „SEMI“). Nach jeder
     /// Saison stehen die Computervereine der Ligen auf Grundwert 40/60 (bis auf die Gegner im letzten Managerspiel), die Werte der Managervereine bleiben in den Grenzen.
-    /// Nur eine Bereichsprobe: Sie bleibt auch mit der Spielvorbereitung vor #784 grün (Review R17 P3-2). Die Reihenfolge Heim vor Gast
+    /// Nur eine Bereichsprobe: Sie bleibt auch mit der Spielvorbereitung vor grün. Die Reihenfolge Heim vor Gast
     /// über vier Saisonwechsel (passiv und aktiv) sichern die Abdrücke <c>RngTwinProbeTests</c>,
     /// <c>SpielberechnungAnschlussTests.FourSeasonChanges_…</c>, <c>JugendTeamsTests.FourSeasonChanges_…</c> und
     /// <c>DebCupDrawFlowTests.MultiSeason_…</c> ab (bei Rückschaltung alle rot).

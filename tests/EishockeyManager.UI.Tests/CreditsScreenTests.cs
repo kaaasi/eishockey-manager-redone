@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur credits (#207): Klick in die Titelleiste des Hauptmenüs öffnet das Credits-Fenster kb\15 wie im Original
+/// Klick in die Titelleiste des Hauptmenüs öffnet das Credits-Fenster kb\15 wie im Original
 /// (em.exe 0x45483 → Overlay 0xF8, Datei 0x399D0), ergänzt um die Zeile „Remake“ / „Jörg Klinge“.
 /// </summary>
 public class CreditsScreenTests
@@ -19,7 +19,7 @@ public class CreditsScreenTests
         return d;
     }
 
-    /// <summary>Regressionstest #207: Vorher blieb der Klick auf „EISHOCKEY MANAGER“ ohne Wirkung.</summary>
+    /// <summary>Regressionstest Vorher blieb der Klick auf „EISHOCKEY MANAGER“ ohne Wirkung.</summary>
     [GameDataFact]
     public void ClickOnTitleBar_OpensCredits_AndNextClickCloses()
     {

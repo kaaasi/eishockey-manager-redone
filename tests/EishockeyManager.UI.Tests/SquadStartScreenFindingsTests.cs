@@ -8,15 +8,15 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 14, Spur kader-start: Oberflächen-Befunde aus den Reviews <c>2026-11-09-integration-kader-start-r14.md</c>
-/// (R14KS-05, R14KS-08) und <c>2026-11-09-integration-ui-rest-r14-nachpruefung.md</c> (R14N-01 bis R14N-03).
+/// Oberflächen-Befunde aus den Reviews <c>2026-11-09-integration-kader-start-r14.md</c>
+/// und <c>2026-11-09-integration-ui-rest-r14-nachpruefung.md</c>.
 /// </summary>
 public class SquadStartScreenFindingsTests
 {
     private static byte At(Surface s, int x, int y) => s.Pixels[y * Surface.Width + x];
 
     /// <summary>
-    /// R14N-01: Die drei äußeren Schattenecken in Füllfarbe Index 4 auch beim Vertragsfenster (168 | 31), (4 | 97), (168 | 97)
+    /// Die drei äußeren Schattenecken in Füllfarbe Index 4 auch beim Vertragsfenster (168 | 31), (4 | 97), (168 | 97)
     /// (`file46_3`, `file40_12`, `file35_3`).
     /// </summary>
     [Fact]
@@ -25,7 +25,7 @@ public class SquadStartScreenFindingsTests
         var s = new Surface();
         s.Clear(200);
         TeamUi.DialogFrame(s, new Rect(2, 29, 165, 67));
-        // #716 R14G4-07: fester Sollwert Index 4 (file46_3) statt TeamUi.DialogFill; Gegenprobe DialogFill 4 → 5 → rot.
+        // R14G4-07: fester Sollwert Index 4 (file46_3) statt TeamUi.DialogFill; Gegenprobe DialogFill 4 → 5 → rot.
         Assert.Equal(4, At(s, 168, 31));
         Assert.Equal(4, At(s, 4, 97));
         Assert.Equal(4, At(s, 168, 97));
@@ -38,7 +38,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// R14KS-05 (M45): Trennlinie des Verhandlungsfensters x 6–163, Doppelpunkte x 76 (`file46_3`: Linie y 43 in 164 von 165 Pixeln
+    /// (M45): Trennlinie des Verhandlungsfensters x 6–163, Doppelpunkte x 76 (`file46_3`: Linie y 43 in 164 von 165 Pixeln
     /// gleich).
     /// </summary>
     [GameDataFact]
@@ -67,7 +67,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// R14N-03: Der gedrückte Knopf (kb\2 ab (17 | 191)) trägt die Beschriftung an derselben Stelle wie der ungedrückte.
+    /// Der gedrückte Knopf (kb\2 ab (17 | 191)) trägt die Beschriftung an derselben Stelle wie der ungedrückte.
     /// [ORIGINAL] Die Warteschleife 0x120:0x6B (Datei 0x4BEBD) zeichnet nur den Knopf mit Zustand 1 (Datei 0x4BFF2); die
     /// Beschriftung bleibt gleich. Kein DOSBox-Bild des gedrückten Knopfs.
     /// </summary>
@@ -95,7 +95,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// R14KS-08: Gebotsfenster wie das Kauffenster bei x 2, Breite 165 (Aufruf 0xB155 mit x 2 … 0xA8), Linie (6 | 0x2B)–(0xA3 | 0x2B)
+    /// Gebotsfenster wie das Kauffenster bei x 2, Breite 165 (Aufruf 0xB155 mit x 2 … 0xA8), Linie (6 | 0x2B)–(0xA3 | 0x2B)
     /// (Datei 0x4917B–0x4919A).
     /// </summary>
     [GameDataFact]
@@ -131,7 +131,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// R14N-02: Kontoleiste der Transferliste wie ein Dialogfenster (0 | 223)–(317 | 237), Schatten Index 6 in y 238–239,
+    /// Kontoleiste der Transferliste wie ein Dialogfenster (0 | 223)–(317 | 237), Schatten Index 6 in y 238–239,
     /// „Saldo:“ und Betrag Index 240 (`file40_03`, `file40_04`).
     /// </summary>
     [GameDataFact]
@@ -161,7 +161,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// R14KS-05 (M43): In der Kaderliste der Transferliste steht kein „*“ mehr – auch nicht bei einem Altstand vor A380, in dem der
+    /// (M43): In der Kaderliste der Transferliste steht kein „*“ mehr – auch nicht bei einem Altstand vor A380, in dem der
     /// Spieler auf der Liste noch im Kader steht (Migration lässt ihn dort, <c>OwnListingsOutsideSquad</c> zählt ihn nicht).
     /// </summary>
     [GameDataFact]

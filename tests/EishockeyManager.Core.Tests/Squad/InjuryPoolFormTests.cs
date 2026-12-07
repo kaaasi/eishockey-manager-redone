@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-rest (Runde 17), Teil 1: A066 – die Verletzung senkt die Form im Spielerpool (+0x17), nicht die des Kaderplatzes
+/// A066 – die Verletzung senkt die Form im Spielerpool (+0x17), nicht die des Kaderplatzes
 /// (+0x12); ein neuer Kaderplatz übernimmt sie (0x42CB1). Startbelastung A130: <see cref="StartValuesTests"/>.
 /// </summary>
 public class InjuryPoolFormTests
@@ -71,7 +71,7 @@ public class InjuryPoolFormTests
     }
 
     /// <summary>
-    /// Review #799 P3-1: Die frisch gewürfelte Form der Talentsuche (Datei 0x06DE1–0x06E7D: Pool +0x17 = random(45, 55)) ist die
+    /// Die frisch gewürfelte Form der Talentsuche (Datei 0x06DE1–0x06E7D: Pool +0x17 = random(45, 55)) ist die
     /// Poolform; der neue Kaderplatz (0x42CB1) kopiert sie. Vorher überschrieb eine alte abweichende Poolform die neue Form.
     /// </summary>
     [Fact]
@@ -89,7 +89,7 @@ public class InjuryPoolFormTests
     }
 
     /// <summary>
-    /// Review #799 P3-1: Listenwechsel (Füllen, Transfer.Pool) würfelt Pool +0x17 = random(45, 55); <see
+    /// Listenwechsel (Füllen, Transfer.Pool) würfelt Pool +0x17 = random(45, 55); <see
     /// cref="TransferPoolRules.RollSlotFields"/> (0x42CB1, Datei 0x42EFF–0x42F06) übernimmt sie, nicht eine alte Poolform.
     /// </summary>
     [Fact]

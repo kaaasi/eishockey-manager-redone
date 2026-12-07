@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur nutzer-befunde, #836 (R18-E4 = wie im Original): Die Kachel „Einstellungen“ öffnet das Optionsfenster des Originals
+/// (= wie im Original): Die Kachel „Einstellungen“ öffnet das Optionsfenster des Originals
 /// (em.exe Datei 0x2CD1C); Nutzerprobe main 01ed8a5 öffnete stattdessen die Geräteeinstellungen des Remakes.
 /// </summary>
 public class SettingsTileOptionsWindowTests

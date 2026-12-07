@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Runde 25, Spur wettbewerbe-anzeige: B10 (gemerkte Seite der Europapokal-Kacheln, A268/A269) und B17 (Reihenwerte der
+/// B10 (gemerkte Seite der Europapokal-Kacheln, A268/A269) und B17 (Reihenwerte der
 /// Nationalteam-Mannschaftsfelder über 0x977F, A285/A419/A961).
 /// </summary>
 public class EuropeanCupPageNationalFieldsTests
@@ -189,7 +189,7 @@ public class EuropeanCupPageNationalFieldsTests
     }
 
     /// <summary>
-    /// Befund #1010 (R25-W1): Knopf zum Zusehen und Gesicht im Vereinsfenster über die Zeichnung abgesichert (B15/B16, Datei 0x4BFF2,
+    /// Befund Knopf zum Zusehen und Gesicht im Vereinsfenster über die Zeichnung abgesichert (B15/B16, Datei 0x4BFF2,
     /// 0x51AAF): Der dritte Knopf steht nur bei Wettbewerbscode 0, das Gesicht folgt der Bilanz (nicht immer gelb). Rückschaltprobe:
     /// <c>FormMood(form)</c> → <c>Mood.Same</c> bzw. <c>IsMainMenu</c> → <c>true</c> in <c>ClubInfoWindow.Draw</c> macht rot.
     /// </summary>
@@ -245,7 +245,7 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.NotEqual(0, Diff(expected, button.X, button.Y, button.W, button.H));
     }
 
-    /// <summary>Befund #1010, Länderfenster: Der dritte Knopf wird nach einem Freundschaftsspiel (Code ≠ 0) nicht gezeichnet.</summary>
+    /// <summary>Befund Länderfenster: Der dritte Knopf wird nach einem Freundschaftsspiel (Code ≠ 0) nicht gezeichnet.</summary>
     [GameDataFact]
     public void TeamInfoWindow_DrawsWatchButtonOnlyInMainMenuCode()
     {

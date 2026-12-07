@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-start, Teil 4 (Runde 14): Saisonende-Abgang aus re-runde-14 Sitzung 4 (FILE44 → FILE46) – Leihende A115
+/// Saisonende-Abgang aus re-runde-14 Sitzung 4 (FILE44 → FILE46) – Leihende A115
 /// (Datei 0x27547–0x27665, R14RD2-03), Saisonzähler A088 (Datei 0x27A0C–0x27AA8), Zahlen des Saisonendes (Prämie, Gehalt,
 /// Ablöse) und der Listenpreis eigener Markt-Plätze (FILE40 → FILE41, Datei 0x470C4).
 /// </summary>
@@ -70,7 +70,7 @@ public class SeasonEndLoanReturnTests
         Assert.False(p.OnLoan);
         Assert.Null(p.Loan);
         Assert.DoesNotContain(p, club.Players);
-        // Frei heißt (Review R14KS-03): in keinem Kader, unter den Vertragslosen, ohne Vertrag (Besitzer frei, +0x1A = 6). Das
+        // Frei heißt: in keinem Kader, unter den Vertragslosen, ohne Vertrag (Besitzer frei, +0x1A = 6). Das
         // Auffüllen der Computervereine (Kader-KI) zieht ihn wegen des Alters nicht; eine Rückkehr in den Kader des
         // Computervereins (auch mit Vertrag 0) ist damit rot.
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(p));
@@ -137,7 +137,7 @@ public class SeasonEndLoanReturnTests
         Assert.DoesNotContain(p, borrower.Players);
         Assert.False(p.OnLoan);
         Assert.Equal(0, p.ContractYears);
-        // #716 R14G4-05: Ablöse beim Verleiher gebucht; Gegenprobe Computer-/Managerverleiher in Player.Contract.cs umkehren
+        // R14G4-05: Ablöse beim Verleiher gebucht; Gegenprobe Computer-/Managerverleiher in Player.Contract.cs umkehren
         // (frei ohne Ablöse) → rot
         Assert.True(game.Finance(game.Managers[0]).Book.Current(FinanceCategory.Transfers) > 0, "keine Ablöse an Verleiher gebucht");
     }
@@ -217,7 +217,7 @@ public class SeasonEndLoanReturnTests
     [Fact]
     public void Offer_ListPriceIsSlotPrice_LoanFeeThird()
     {
-        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Spur start-lader, Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
+        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var defenders = club.Players.Where(q => q.Role == PlayerRole.Defender && !q.OnLoan).ToArray();

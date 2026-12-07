@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur statistik-anzeige, Teil 2 (Runde 25): B29 Bilanzzeichen und Gesicht im Bildschirm „Stärken“ (A361), Teamwerte vor dem
+/// B29 Bilanzzeichen und Gesicht im Bildschirm „Stärken“ (A361), Teamwerte vor dem
 /// ersten Spiel (A700), B33 Balken der Spielerinfo (A372) und Gegentore beim Verein (A957).
 /// </summary>
 public class StrengthBalanceFaceScreenTests

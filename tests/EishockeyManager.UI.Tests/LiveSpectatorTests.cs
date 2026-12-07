@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.Live;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur nutzer-befunde, #837: Im Live-Heimspiel fehlte die Zuschauerzahl (Nutzerprobe main 01ed8a5), weil das Remake die
+/// Im Live-Heimspiel fehlte die Zuschauerzahl (Nutzerprobe main 01ed8a5), weil das Remake die
 /// Zuschauer erst nach dem Spieltag rechnete. [ORIGINAL] Die Spielabrechnung 0x544C0 läuft je Paarung vor dem Spiel
 /// (Datei 0x36DBD/0x36F9C), die Zuschauerzeile (Datei 0x53A11–0x53B37) liest ihren Satz 0x5D99.
 /// </summary>

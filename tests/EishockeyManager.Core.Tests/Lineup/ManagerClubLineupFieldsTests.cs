@@ -5,7 +5,7 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-fix, Teil 4: „automatisch aufstellen“ und Aufstellung des Managervereins (Befunde aus
+/// „automatisch aufstellen“ und Aufstellung des Managervereins (Befunde aus
 /// <c>OriginalPairsTests</c>), je Issue ein Regressionstest am Original-Spielstand.
 /// </summary>
 public class ManagerClubLineupFieldsTests
@@ -14,7 +14,7 @@ public class ManagerClubLineupFieldsTests
         OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))), ClubDatabase.Load(TestGameData.Load()), seed);
 
     /// <summary>
-    /// #733: Nach dem Laden gilt die gesicherte Einstellung (Block 0375 Byte 2 · m + 1 = DGROUP 0x376 + 2 · m), nicht das aktuelle
+    /// Nach dem Laden gilt die gesicherte Einstellung (Block 0375 Byte 2 · m + 1 = DGROUP 0x376 + 2 · m), nicht das aktuelle
     /// Byte. [ORIGINAL] Laden setzt den Tageslauf 0x54C9F mit Argument ≠ 0 am Schleifenkopf fort (Datei 0x54CC2 → 0x54CEE); am
     /// Ereignistag holt Datei 0x54D84–0x54D9E vor den Managerzügen (Hauptmenü Datei 0x54EB2) 0x375 := 0x376 zurück und stellt mit
     /// 0x426BC neu auf. Belege: FILE24 `00 01` → FILE25 `01 01` ohne Eingriff; FILE47 (Bundestrainer `00 01`, Aufstellung geleert)
@@ -37,11 +37,11 @@ public class ManagerClubLineupFieldsTests
     }
 
     /// <summary>
-    /// #748, Beleg am Original: Die Vereinsfelder 0x18–0x1D des Managervereins stehen in den Ständen auf den Werten aus Reihe 0–2
+    /// Beleg am Original: Die Vereinsfelder 0x18–0x1D des Managervereins stehen in den Ständen auf den Werten aus Reihe 0–2
     /// der Aufstellung ([ORIGINAL] 0x952C, Tageslauf Datei 0x54DAA vor den Zügen, 0x54FBF danach), nicht auf Lader und Wanderung.
     /// Alle Stände mit „automatisch aufstellen“ (FILE13/14 mit der Aufstellung des Stands). Nicht hier: die Stände im Handbetrieb
     /// FILE38–40, FILE44/46 (Original 7–27 tiefer): Dort rechnete das Original die Felder vor einer späteren Änderung der Aufstellung
-    /// von Hand oder rechnet Lücken anders; nicht untersucht (#748 bleibt dafür offen).
+    /// von Hand oder rechnet Lücken anders; nicht untersucht (bleibt dafür offen).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE02.HOK")]
@@ -68,7 +68,7 @@ public class ManagerClubLineupFieldsTests
     }
 
     /// <summary>
-    /// #748: Nach einem Tag mit Ereignis stehen die Felder des Managervereins wieder auf den Werten der Aufstellung. Vorher rot:
+    /// Nach einem Tag mit Ereignis stehen die Felder des Managervereins wieder auf den Werten der Aufstellung. Vorher rot:
     /// Das Remake rechnete 0x952C nur für den Bundestrainer (Satz 5); die Managervereine behielten Lader und Wanderung
     /// (FILE13→14 KREFELD 16–43 Punkte daneben).
     /// </summary>
@@ -88,22 +88,22 @@ public class ManagerClubLineupFieldsTests
     }
 
     /// <summary>
-    /// #738 (Rest): Ohne „automatisch aufstellen“ rückt nach einer Verletzung niemand nach. [ORIGINAL] 0x426BC endet ohne die
+    /// (Rest): Ohne „automatisch aufstellen“ rückt nach einer Verletzung niemand nach. [ORIGINAL] 0x426BC endet ohne die
     /// Einstellung sofort (Datei 0x426C4–0x426E4); sonst schreibt im Verletzungsweg niemand +0x15. Beleg FILE44 → FILE46 (KÖLN im
     /// Handbetrieb): Formwerte 0x952C aus der Aufstellung des Originals (Angriff 35, Abwehr 38), im Remake vorher 52/49, weil
     /// <c>RefillLineup</c> die Lücken mit Reservisten füllte (16 statt 11 Aufgestellte).
     /// </summary>
     [GameDataTheory]
-    // Spur saison-geld Teil 1 (Runde 25, T03, R21-D2 = A): Saat 1 → 5. Mit dem Markt-Takt random(0, 3) je Markt-Platz (A829, Datei
+    // Saat 1 → 5. Mit dem Markt-Takt random(0, 3) je Markt-Platz (A829, Datei
     // 0x07215) verletzt der Wurf außerhalb des Spiels bei Saat 1 (und 6) einen Aufgestellten: „Expected 11, Actual 10“ – Zufallsfeld wie
-    // bei Saat 2 in Runde 22, kein Fehler der Aufstellung.
-    // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saaten 6 und 7 statt 5 und 3 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei 5 und 3 verletzt ein Wurf außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“, Zufallsfeld wie oben), unter 1, 2, 6–12 nur 8 ebenso. Die Probe hängt an der Saat.
-    // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 9 statt 6 – die Poolspieler der Computervereine
+    // bei Saat 2, kein Fehler der Aufstellung.
+    // Saaten 6 und 7 statt 5 und 3 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei 5 und 3 verletzt ein Wurf außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“, Zufallsfeld wie oben), unter 1, 2, 6–12 nur 8 ebenso. Die Probe hängt an der Saat.
+    // Saat 9 statt 6 – die Poolspieler der Computervereine
     // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 6 verletzt ein Wurf
     // außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“, Zufallsfeld wie oben), unter 1–10 nur 6. Die Probe hängt an
     // der Saat.
     [InlineData(9)]
-    // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 2 → 4 (Review P3-1). Mit Saat 2 verletzt der neue Wurf außerhalb des
+    // A864: Saat 2 → 4. Mit Saat 2 verletzt der neue Wurf außerhalb des
     // Spiels (Datei 0x07462–0x07548) im Tageslauf einen Aufgestellten: „Expected 11, Actual 10“, die Lücke hat FILE46 nicht. Das
     // ist ein Zufallsfeld, kein Fehler der Aufstellung; Saat 4 zieht ihn nicht. Rückschaltprobe: src/ von ce658d4 + Saat 2 → grün.
     [InlineData(4)]
@@ -122,7 +122,7 @@ public class ManagerClubLineupFieldsTests
             (club.TeamValues!.Value.AttackForm, club.TeamValues.Value.DefenseForm));
     }
 
-    /// <summary>#738, synthetisch: Handbetrieb, Verletzter in der Aufstellung → sein Platz bleibt leer, er ist nicht mehr eingesetzt.</summary>
+    /// <summary>synthetisch: Handbetrieb, Verletzter in der Aufstellung → sein Platz bleibt leer, er ist nicht mehr eingesetzt.</summary>
     [Fact]
     public void Injury_WithoutAutoLineup_LeavesGap()
     {

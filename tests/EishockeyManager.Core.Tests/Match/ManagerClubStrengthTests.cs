@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielberechnung-komplett, Teil 1 (R8W3I-15, #204): Spielstärke der Managervereine gegen das Original.
+/// (R8W3I-15): Spielstärke der Managervereine gegen das Original.
 /// Befund: Im Original spielt ein Managerverein mit seinen Spielern (0x98F8), deren Startwerte nur von Start-Liga und
 /// Start-Stärke abhängen (DGROUP 0x4B42, Datei 0x29DA4), nicht von der Datenbankstärke des Vereins. Wer Düsseldorf (92)
 /// mit „Mittelfeld“ übernimmt, bekommt einen Mittelfeldkader – der Abstand zu <c>PlayAtDatabaseStrength</c> ist kein Fehler.

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur statistiken (Runde 8, #135): Ranglisten „Die besten …“ (em.exe 0x25E30), Fair-Play-Tabelle (0x2A1E0) und die
+/// Ranglisten „Die besten …“ (em.exe 0x25E30), Fair-Play-Tabelle (0x2A1E0) und die
 /// Strafminuten der Ligaspiele (0x35967). Belege in <c>StatisticsPlayers.cs</c> und <c>StatisticsClub.cs</c>.
 /// Gegen Base 10eb6c5 rot (Ranglisten, Fair-Play und Strafminutenzähler fehlten).
 /// </summary>
@@ -17,7 +17,7 @@ public class StatistikenTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    // #1100 (Spur saisonende, E1 = C; R15-E2 = C): [ORIGINAL] Die Ranglisten laufen über den Spielerpool (0x25E30, Pool 1–199,
+    // [ORIGINAL] Die Ranglisten laufen über den Spielerpool (0x25E30, Pool 1–199,
     // Verein +0x1D), nicht über die Datenbankkader des Remakes. Die Proben setzen ihre Werte deshalb an freien Poolplätzen von
     // Computervereinen der Liga (k-ter Platz der Art in Poolreihenfolge) statt am k-ten Spieler des Vereins k.
     private static Player Skater(GameState game, int k, League league = League.Bundesliga) => PoolPlayer(game, k, league, goalie: false);
@@ -112,9 +112,9 @@ public class StatistikenTests
     }
 
     /// <summary>
-    /// #1100 (E1 = C, A198 entfällt): [ORIGINAL] 0x25E30 sortiert nur den Pool. Ein Datenbankspieler im Kader eines Computervereins
+    /// (A198 entfällt): [ORIGINAL] 0x25E30 sortiert nur den Pool. Ein Datenbankspieler im Kader eines Computervereins
     /// (ohne Poolplatz) steht nicht in der Rangliste; ein Spieler eines Managerkaders zählt mit seinen Ligatoren (Kaderplatz +0x03
-    /// nach Pool +0x1B, Datei 0x25E6E), Pokaltore nicht. Rot mit dem Ranking über alle Kader (vor #1100).
+    /// nach Pool +0x1B, Datei 0x25E6E), Pokaltore nicht. Rot mit dem Ranking über alle Kader.
     /// </summary>
     [Fact]
     public void Ranking_OnlyPoolPlayers_ManagerSquadWithLeagueGoals()
@@ -137,7 +137,7 @@ public class StatistikenTests
     }
 
     /// <summary>
-    /// #1161 (Review 2026-12-02 P3-1): [ORIGINAL] Tore/Spiel (Datei 0x26744/0x2674B) und der Gleichstand der Sortierung (Datei 0x260DB)
+    /// [ORIGINAL] Tore/Spiel (Datei 0x26744/0x2674B) und der Gleichstand der Sortierung (Datei 0x260DB)
     /// lesen Pool +0x1C; bei Spielern eines Managerkaders sind das die Ligaspiele (Kaderplatz +0x06, Skript über alle FILE*.HOK: 257×
     /// gleich +0x06, 0× gleich +0x06…+0x08). Managerspieler mit 10 Spielen (4 im Pokal), 6 Toren (3 im Pokal): 3 Tore in 6 Spielen →
     /// 0.50, nicht 3/10 = 0.30. Bei gleichem Schlüssel steht er vor einem Poolspieler mit 7 Spielen (6 &lt; 7), mit allen Spielen
@@ -178,7 +178,7 @@ public class StatistikenTests
     public void FairPlay_AscendingByPenaltyMinutes_ExchangeSortOrderOnTies()
     {
         var game = NewGame1();
-        // Indexfolge = Satzfolge der Liga (S-K6, Spur saisonwechsel Teil 3): Satzplatz k statt Vereinsindex k.
+        // Indexfolge = Satzfolge der Liga: Satzplatz k statt Vereinsindex k.
         var slot = game.LeagueSlots(League.Bundesliga);
         for (var k = 0; k < slot.Count; k++)
             game.Clubs[slot[k]].LeaguePenaltyMinutes = 100 + k;

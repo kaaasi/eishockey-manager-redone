@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 2 über die Oberfläche: Feld „Versicherung“ im Verhandlungsfenster
+/// Teil 2 über die Oberfläche: Feld „Versicherung“ im Verhandlungsfenster
 /// (em.exe 0x4AA74–0x4AB1C, R8W3I-07). Vorher rot: Umschalten immer möglich, Anzeige „abgeschlossen“ statt des Betrags.
 /// </summary>
 public class NegotiationInsuranceFieldScreenTests

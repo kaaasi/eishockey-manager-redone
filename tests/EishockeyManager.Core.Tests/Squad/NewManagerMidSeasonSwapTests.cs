@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #847 Gegenprobe (Spur abgleich-dosbox-19, Teil 3): Neuer Manager mitten in der Saison gegen die DOSBox-Aufnahme `runde-19`
+/// Gegenprobe: Neuer Manager mitten in der Saison gegen die DOSBox-Aufnahme `runde-19`
 /// Sitzung 3. FILE64 (20.09.1993, ein Manager „Joerg“ mit KÖLNER EC) → „Neuer“: „Spieler2“ mit EC HANNOVER (vorher 2. Liga),
 /// Start-Liga Bundesliga → FILE65 (zwei Manager). Laut Bildern <c>file65_1/2</c> → <c>file65_5/6</c> tauschte Hannover mit
 /// EISBÄREN BERLIN (Bundesliga Platz 12 ↔ 2. Liga Platz 3). Bericht: <c>docs/archiv/analyse/abgleich-dosbox.md</c> §6.
@@ -20,7 +20,7 @@ public class NewManagerMidSeasonSwapTests(ITestOutputHelper output)
     /// Remake ab FILE64 mit dem Platz, den das Original gezogen hat (erste Saat, deren Zufallsplatz EISBÄREN BERLIN ist), gegen
     /// FILE65 je Verein (Name): Liga, Tabellensatz, Teamwerte; dazu Verein und Kadergröße beider Manager, Name, Konto und
     /// Eintritt des Neuen. [ORIGINAL] 0x36169(v, r, 0x80): Kennung und Spieler wandern, der Tabellensatz bleibt am Platz;
-    /// danach schreibt 0x952C(m, 0) (Datei 0x2A073) die Teamwerte des Managerplatzes aus der Aufstellung (Regressionstest #847).
+    /// danach schreibt 0x952C(m, 0) (Datei 0x2A073) die Teamwerte des Managerplatzes aus der Aufstellung (Regressionstest).
     /// </summary>
     [GameDataFact]
     public void File64ToFile65_SwapLikeOriginal()

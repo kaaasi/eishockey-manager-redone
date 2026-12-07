@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur zusehen-rest, A832: Tormeldung der Paarungen ohne Reihe im Live-Bildschirm (<see cref="LiveGoalNotice"/>, Datei
+/// A832: Tormeldung der Paarungen ohne Reihe im Live-Bildschirm (<see cref="LiveGoalNotice"/>, Datei
 /// 0xABB4–0xAD71). Vor dem Teil rot: es gab keine Meldung (Build-Fehler).
 /// </summary>
 public sealed class LiveGoalNoticeUiTests

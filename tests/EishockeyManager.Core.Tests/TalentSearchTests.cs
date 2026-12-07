@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Talentsuche nach em.exe (Spur geld, Teil 6; R-K1): Start Datei 0x465F1, Preis Datei 0x3EEA2–0x3EF4E, Zähler und Ergebnis
+/// Talentsuche nach em.exe: Start Datei 0x465F1, Preis Datei 0x3EEA2–0x3EF4E, Zähler und Ergebnis
 /// Datei 0x06FA5, Talent Datei 0x06D7F, Grenze Datei 0x3CCEB. Vorher: Rabatt nach Jugendförderung, Grenze 30 schon beim
 /// Start, 4 Wochen, Chance nach Jugendplatz, Talentwerte aus der Vereinsstärke (A050, A127–A132, A242–A246, F011, F012, F089).
 /// </summary>

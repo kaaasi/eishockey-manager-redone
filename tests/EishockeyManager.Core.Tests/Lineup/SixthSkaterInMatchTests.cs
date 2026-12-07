@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>feldspieler-sechs</c>, Runde 23, Teil 2 (#939, A937): sechs Feldspieler ohne Torhüter in der Spielrechnung und im Eingriff
+/// Sechster Feldspielerplatz, Teil 2 (A937): sechs Feldspieler ohne Torhüter in der Spielrechnung und im Eingriff
 /// während des Live-Spiels. [ORIGINAL] em.exe Datei 0x40EC4–0x40EFF und 0x413C9–0x414B4 (Aufstellung, ohne Blick auf den Kennwert
 /// „im Spiel“), Neuzählung 0x38A36 mit 0x388F6, Reihenwerte 0x98F8–0x9C63 (Torhüter nur über Gruppe 0x04180 = 0 und +0x15 = 1,
 /// Datei 0x9966–0x999A). Synthetisch, ohne Originaldaten.

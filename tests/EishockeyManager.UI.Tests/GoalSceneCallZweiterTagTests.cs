@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// #862 (Review <c>docs/archiv/reviews/runde-19/2026-11-15-torszenen.md</c> P3-1, P3-2): Kopfzeile der Torszene über die ersten zwei
+/// (Review <c>docs/archiv/reviews/runde-19/2026-11-15-torszenen.md</c> P3-1): Kopfzeile der Torszene über die ersten zwei
 /// Spieltage. Am ersten Spieltag gibt es weder ein Heimspiel mit Zuschauern ≥ 1000 noch zwei Chancen derselben Minute nach
 /// einem Tor; deshalb blieben die Mutationen „Tausenderpunkt an“ (<c>GoalSceneCall.Spectators</c>) und „Spielstand innerhalb
 /// der Minute nicht fortschreiben“ (<c>LiveMatchScreen</c>) in <see cref="GoalSceneCallTests"/> grün.
@@ -16,7 +16,7 @@ public sealed class GoalSceneCallZweiterTagTests
 {
     private static List<GoalSceneRequest> PlayMatchDays(int count)
     {
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): Saat 1994 statt 1993 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; bei Saat 1993 gibt es in sechs (und bis zu zehn) Spieltagen keinen Fall „Chance nach Tor in derselben Minute“, 1994–1999 erfüllen alle Proben der Klasse.
+        // Saat 1994 statt 1993 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; bei Saat 1993 gibt es in sechs (und bis zu zehn) Spieltagen keinen Fall „Chance nach Tor in derselben Minute“, 1994–1999 erfüllen alle Proben der Klasse.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame();
         var game = d.Host.Game!;
@@ -73,13 +73,13 @@ public sealed class GoalSceneCallZweiterTagTests
     /// P3-1: Heimspiel des Managers mit mindestens 1000 Zuschauern → Zahl ohne Tausenderpunkt ([ORIGINAL] 0x0BAB2 mit
     /// <c>DGROUP 0x38D</c> = 0, Datei 0x53A9C; Video <c>eisbaeren_f01_01150</c>, siehe <see cref="GoalSceneCall.Spectators"/>).
     /// P3-2: mindestens eine Chance in derselben Minute nach einem Tor, deren Kopfzeile das Tor schon zählt.
-    /// Runde 20, Spur pruefung-karte Teil 2 (#872, R15-E2 = C): drei statt zwei Spieltage – mit den Reihen aus dem Vorspiel
+    /// drei statt zwei Spieltage – mit den Reihen aus dem Vorspiel
     /// (0x2E/0x30, Datei 0x84EB–0x857D) verläuft Spieltag 2 anders und enthält keinen solchen Fall mehr; der Name bleibt.
     /// </summary>
     [GameDataFact]
     public void TwoMatchDays_SpectatorsWithoutThousandsDot_ScoreWithinMinute()
     {
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): sechs statt drei Spieltage – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
+        // sechs statt drei Spieltage – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
         // der erste Fall „Chance nach Tor in derselben Minute“ fällt jetzt am sechsten Spieltag (3–5: keiner).
         var requests = PlayMatchDays(6);
 
@@ -95,7 +95,7 @@ public sealed class GoalSceneCallZweiterTagTests
 }
 
 /// <summary>
-/// #857: Trikotfarbe der Torszene nach einem Platztausch = Farbcode des eingetauschten Vereins ([ORIGINAL] 0x36169 tauscht
+/// Trikotfarbe der Torszene nach einem Platztausch = Farbcode des eingetauschten Vereins ([ORIGINAL] 0x36169 tauscht
 /// Vereinsfeld +0x3B mit, Datei 0x3628F–0x363F6); vorher nahm <see cref="GoalSceneCall.ColorCode"/> den Satz des Platzes.
 /// </summary>
 public sealed class GoalSceneCallKennungTests

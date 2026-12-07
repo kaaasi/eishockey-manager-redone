@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-rest (Runde 17). Teil 1: Nationalteam/Länder (A008/A110, A084, A024).
+///. Teil 1: Nationalteam/Länder (A008/A110, A084, A024).
 /// </summary>
 public class FriendlyMatchRulesTests
 {

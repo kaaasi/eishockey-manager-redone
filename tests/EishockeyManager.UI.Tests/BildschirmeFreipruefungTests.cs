@@ -10,16 +10,16 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Freiprüfung aller Bildschirme (Spur <c>pruefung-karte</c> Teil 1, offener Bereich aus #557, AGENTS.md §4): Jeder konkrete
+/// Freiprüfung aller Bildschirme (offener Bereich AGENTS.md §4): Jeder konkrete
 /// <see cref="Screen"/> der UI-Assembly wird über Reflexion mit jedem seiner Konstruktoren erzeugt, geöffnet
-/// (<c>Host.Show</c>), gezeichnet und einige Frames ohne Eingabe weiterlaufen gelassen (<c>Update</c>, #620); der Spielzustand
+/// (<c>Host.Show</c>), gezeichnet und einige Frames ohne Eingabe weiterlaufen gelassen (<c>Update</c>); der Spielzustand
 /// (gespeicherte Bytes und Feldabdruck) muss danach unverändert sein.
 /// </summary>
 /// <remarks>
 /// Bekannte Abweichungen stehen mit Issue-Nummer in <see cref="Known"/>; der Test scheitert bei jeder neuen und bei jeder
 /// nicht mehr auftretenden bekannten Abweichung (damit die Liste nicht veraltet). Konstruktoren, für die
 /// <see cref="ScreenReflection"/> kein Argument bauen kann, stehen in <see cref="NotConstructible"/> – die Liste ist die
-/// sichtbare Abdeckungslücke; der Test scheitert, wenn ein Eintrag hinzukommt oder wegfällt (#610, R13PK-02).
+/// sichtbare Abdeckungslücke; der Test scheitert, wenn ein Eintrag hinzukommt oder wegfällt.
 /// </remarks>
 public class BildschirmeFreipruefungTests
 {
@@ -27,10 +27,10 @@ public class BildschirmeFreipruefungTests
     private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Nicht erzeugbare Konstruktoren „Signatur: Parameter“ (#610). Spur livespiel-ui-2 (B2): Eine <c>LiveSession</c> ist ein schon
+    /// Nicht erzeugbare Konstruktoren „Signatur: Parameter“. (B2): Eine <c>LiveSession</c> ist ein schon
     /// gestartetes <see cref="GameState.Continue"/> (Eingabe „Tag weiter“, nicht Öffnen eines Bildschirms); Zeichnen und Öffnen
     /// des Live-Bildschirms ohne Zustandsänderung prüft <c>LiveGameReporterUiTests.Drawing_DoesNotChangeState</c>, den Ablauf
-    /// <c>LiveGameReporterUiTests.MatchDayThroughLiveScreen_EqualsWithoutDisplay</c>. Spur torszenen (C2): ein <c>GoalSceneRequest</c>
+    /// <c>LiveGameReporterUiTests.MatchDayThroughLiveScreen_EqualsWithoutDisplay</c>. (C2): ein <c>GoalSceneRequest</c>
     /// ist die vom Spielkern gezogene Szene eines Torereignisses (0x575C3 aus 0x53C57, Datei 0x5402A), kein Öffnen eines
     /// Bildschirms; der Abspieler hat keinen Zugriff auf den Spielstand (<c>GoalScenePlayerTests</c>).
     /// </summary>
@@ -41,7 +41,7 @@ public class BildschirmeFreipruefungTests
         "EishockeyManager.UI.Screens.MatchDayScreen.ctor(ScreenHost, MainMenuScreen, LiveSession): LiveSession session",
     };
 
-    /// <summary>Frames ohne Eingabe nach dem ersten Zeichnen (#620, R13GN-03).</summary>
+    /// <summary>Frames ohne Eingabe nach dem ersten Zeichnen.</summary>
     private const int UpdateFrames = 3;
 
     /// <summary>
@@ -54,7 +54,7 @@ public class BildschirmeFreipruefungTests
     {
         ["EishockeyManager.UI.Screens.SeasonEndScreen"] = "nur im Saisonende gültig",
         ["EishockeyManager.UI.Screens.SeasonEndSummaryScreen"] = "nur im Saisonende gültig",
-        // #611 (R13PK-03): Open läuft nicht über MenuEntries, sondern aus MainMenuScreen (Kachel des Bundestrainers); mit einem
+        // Open läuft nicht über MenuEntries, sondern aus MainMenuScreen (Kachel des Bundestrainers); mit einem
         // unbekannten Kachelnamen liefert es null. Gedeckt durch die direkte Prüfung der Bildschirme, die Open erzeugt
         // (NationalSquadScreen, FriendliesScreen, NationalLineupScreen und NationalLineupScreen.Tactics), und durch
         // NationalMenu_Open_AllCoachTiles_DoNotChangeGameState.
@@ -65,7 +65,7 @@ public class BildschirmeFreipruefungTests
     private static readonly Dictionary<string, string> NeedsNationalCoach = new(StringComparer.Ordinal)
     {
         ["EishockeyManager.UI.Screens.Competitions.NationalLineupScreen.Tactics"] = "braucht einen ernannten Bundestrainer",
-        // Spur national Teil 4 (A455): Eingriff beim Nationalteam im Live-Spiel, nur mit Bundestrainer erreichbar.
+        // A455: Eingriff beim Nationalteam im Live-Spiel, nur mit Bundestrainer erreichbar.
         ["EishockeyManager.UI.Screens.Live.LiveIntervention.OpenNational"] = "braucht einen ernannten Bundestrainer",
         ["EishockeyManager.UI.Screens.Live.LiveIntervention.NationalTactics"] = "braucht einen ernannten Bundestrainer",
     };
@@ -154,7 +154,7 @@ public class BildschirmeFreipruefungTests
                         var screen = (Screen)(ctor.IsConstructor ? ((ConstructorInfo)ctor).Invoke(args) : ctor.Invoke(null, args))!;
                         d.Host.Show(screen);
                         d.Host.Draw(d.Surface);
-                        d.Frames(UpdateFrames); // #620 (R13GN-03): auch Frames ohne Eingabe (Update) ändern keinen Zustand
+                        d.Frames(UpdateFrames); // auch Frames ohne Eingabe (Update) ändern keinen Zustand
                         opened++;
                     }
                     catch (Exception) when (PreconditionReason(type.FullName!, sig, kind) is not null)
@@ -222,14 +222,14 @@ public class BildschirmeFreipruefungTests
         Assert.True(opened > 0);
         var neu = findings.Where(f => !Known.ContainsKey(f.Key)).Select(f => $"{f.Key}: {f.Diff ?? f.Error}").ToList();
         Assert.True(neu.Count == 0, "Neue Abweichungen:\n" + string.Join("\n", neu));
-        // #610 (R13PK-02): veraltete bekannte Abweichungen und eine geänderte Abdeckungslücke fallen auf.
+        // veraltete bekannte Abweichungen und eine geänderte Abdeckungslücke fallen auf.
         var stale = Known.Keys.Where(k => k.EndsWith("@" + kind, StringComparison.Ordinal) && findings.All(f => f.Key != k)).ToList();
         Assert.True(stale.Count == 0, "Bekannte Abweichungen treten nicht mehr auf:\n" + string.Join("\n", stale));
         Assert.Equal(NotConstructible.Order(StringComparer.Ordinal), unresolved.Order(StringComparer.Ordinal));
     }
 
     /// <summary>
-    /// #611 (R13PK-03): <c>NationalMenu.Open</c> mit allen Kachelnamen des Bundestrainer-Menüs öffnet einen Bildschirm, ohne
+    /// <c>NationalMenu.Open</c> mit allen Kachelnamen des Bundestrainer-Menüs öffnet einen Bildschirm, ohne
     /// den Spielzustand zu ändern (auch mit Frames ohne Eingabe).
     /// </summary>
     [GameDataFact]
@@ -243,7 +243,7 @@ public class BildschirmeFreipruefungTests
         var opened = 0;
         foreach (var tile in EishockeyManager.UI.Screens.Competitions.NationalMenu.CoachTiles)
         {
-            // #716 R14G2-01: Zustand vor dem Fabrikaufruf sichern und auch Kacheln prüfen, für die Open null liefert;
+            // R14G2-01: Zustand vor dem Fabrikaufruf sichern und auch Kacheln prüfen, für die Open null liefert;
             // Gegenprobe in NationalMenu.Open vor „return tile switch“ für „Aufstellung“ game.ActiveManager.Money++ → rot.
             var bytes = SaveGame.Save(game);
             var print = StateFingerprint.Of(game);

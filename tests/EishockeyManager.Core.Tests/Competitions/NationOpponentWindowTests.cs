@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 2: Daten des Gegner-Fensters 0x128:0x2A (Rekorde 0x51133, Kopf-an-Kopf-Liste 0x4F5A8,
+/// Daten des Gegner-Fensters 0x128:0x2A (Rekorde 0x51133, Kopf-an-Kopf-Liste 0x4F5A8,
 /// Bilanz, Serien) für Länder. Vorher führte das Remake keine dieser Daten; das Fenster fehlte ganz.
 /// </summary>
 public class NationOpponentWindowTests
@@ -96,7 +96,7 @@ public class NationOpponentWindowTests
 
     /// <summary>
     /// Mehrsaisonprobe Modus 1, 2 und 4 (passiv und aktiv), vier Saisonwechsel: Jede gespielte WM trägt ihre Gruppenspiele
-    /// als Bilanz der Länder ein (fünf Zeichen; der Saisonwechsel leert die Bilanz, R9W-D01), die Kopf-an-Kopf-Liste bleibt
+    /// als Bilanz der Länder ein (fünf Zeichen; der Saisonwechsel leert die Bilanz), die Kopf-an-Kopf-Liste bleibt
     /// bei zehn Einträgen, und
     /// Sichern/Laden behält alles. Modus 2 hat keine WM.
     /// </summary>
@@ -142,7 +142,7 @@ public class NationOpponentWindowTests
     }
 
     /// <summary>
-    /// R9W-D01 (#328): Der Saisonwechsel leert die Bilanzzeichen aller Teams (em.exe Datei 0x55EBA–0x55EE0: strcpy von
+    /// Der Saisonwechsel leert die Bilanzzeichen aller Teams (em.exe Datei 0x55EBA–0x55EE0: strcpy von
     /// DGROUP 0x5503 „--------“ nach 0x825E + 0x50 · Team + 9 · Hälfte); Rekorde und Kopf-an-Kopf bleiben.
     /// </summary>
     [Fact]

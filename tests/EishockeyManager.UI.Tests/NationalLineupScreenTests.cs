@@ -9,7 +9,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur nationalteam-2: Aufstellung und Taktik des Nationalteams im Menü des Bundestrainers.
+/// Aufstellung und Taktik des Nationalteams im Menü des Bundestrainers.
 /// </summary>
 public class NationalLineupScreenTests
 {
@@ -31,7 +31,7 @@ public class NationalLineupScreenTests
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var game = d.Host.Game!;
         Assert.Equal(GameMode.WorldOnly, game.Mode);
-        // #195: „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
+        // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         Assert.NotNull(game.NationalCoach);
         return (d, game);
     }
@@ -45,10 +45,10 @@ public class NationalLineupScreenTests
     {
         var (d, game) = StartWorldOnly();
         game.AutoNominate();
-        // A009 (Runde 14): Die Rückkehr ins Menü nach „auto“ stellt mit „automatisch aufstellen“ auf (Datei 0x450C6); erst danach
+        // A009: Die Rückkehr ins Menü nach „auto“ stellt mit „automatisch aufstellen“ auf (Datei 0x450C6); erst danach
         // darf sich durch Öffnen und Schließen nichts mehr ändern.
         game.OnMainMenu(game.ActiveManager, isReturn: true);
-        // B31 (Runde 25): Verlassen schreibt ohne Bedingung (Datei 0x41513, 0x48E19); die Kern-Ereignisse vorab, geprüft wird das Öffnen.
+        // Verlassen schreibt ohne Bedingung (Datei 0x41513, 0x48E19); die Kern-Ereignisse vorab, geprüft wird das Öffnen.
         game.OnNationalLineupLeft();
         game.OnNationalTacticsLeft();
         var before = StateFingerprint.Of(game);
@@ -147,7 +147,7 @@ public class NationalLineupScreenTests
     }
 
     /// <summary>
-    /// A010 (Spur nationalteam Runde 13): Regressionstest, vorher rot (Linksklick auf einen Reservisten nahm ihn heraus, ein
+    /// A010: Regressionstest, vorher rot (Linksklick auf einen Reservisten nahm ihn heraus, ein
     /// Platz verdrängte seinen Spieler). [ORIGINAL] Reihe wählen, Reservist bei voller Reihe → „Kein / Platz mehr !“, nichts
     /// ändert sich (DOSBox `file19_08`); Linksklick auf einen Aufgestellten nimmt ihn heraus (`file19_06` → `file19_07`).
     /// Verlassen nach der Änderung schreibt die Länderwerte (A009, Datei 0x41506).
@@ -201,7 +201,7 @@ public class NationalLineupScreenTests
         var screen = Assert.IsType<NationalLineupScreen>(d.Host.Current);
         d.Frame();
 
-        // Reihe, dann Spieler (A010, Runde 13): Torhüterkasten wählen, Torhüter in Zeile 2 – ins Tor, eingesetzt, Nummer 2.
+        // Reihe, dann Spieler (A010): Torhüterkasten wählen, Torhüter in Zeile 2 – ins Tor, eingesetzt, Nummer 2.
         ClickSlot(d, LineupSlot.Goalkeeper);
         Assert.Equal(NationalCoach.GoalkeeperLine, screen.SelectedLine);
         d.Click(60, RowY(1));
@@ -211,7 +211,7 @@ public class NationalLineupScreenTests
         Assert.Equal(1, coach.DressedCount);
 
         // Rechtsklick auf einen nicht Eingesetzten setzt ihn ein, ein zweiter Rechtsklick nimmt ihn wieder heraus
-        // (Datei 0x40F35–0x40F59; bis Runde 13 Linksklick). B13 (Runde 25): außerhalb der Namensspalte (0x22 < x < 0x60 öffnet die
+        // (Datei 0x40F35–0x40F59). B13: außerhalb der Namensspalte (0x22 < x < 0x60 öffnet die
         // Spielerdaten, Datei 0x4084E–0x40872), daher x = 150 statt 60.
         d.RightClick(150, RowY(0));
         Assert.True(coach.IsDressed(coach.Rows[0]));

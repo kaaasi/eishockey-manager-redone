@@ -4,13 +4,13 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-start</c>, Runde 14, Teil 1: Start-Liga ohne Manager (#605, R13KI-03) und Einsortieren bei der Talentsuche
-/// (#625, R623-01).
+/// Teil 1: Start-Liga ohne Manager und Einsortieren bei der Talentsuche
+///.
 /// </summary>
 public class StartLeagueWithoutManagersTests
 {
     /// <summary>
-    /// R13KI-03: Die Start-Liga ist ein Wert für alle Manager ([ORIGINAL] DGROUP 0x11A, L1) und lässt sich schon vor dem ersten
+    /// Die Start-Liga ist ein Wert für alle Manager ([ORIGINAL] DGROUP 0x11A) und lässt sich schon vor dem ersten
     /// Manager einstellen; ein danach angelegter Manager übernimmt sie. Vorher: <c>Step</c> meldete <c>true</c>, der Wert blieb
     /// Bundesliga.
     /// </summary>
@@ -60,7 +60,7 @@ public class StartLeagueWithoutManagersTests
     }
 
     /// <summary>
-    /// R623-01: Die Talentsuche legt den neuen Kaderplatz über 0x42CB1 an ([ORIGINAL] Aufruf Datei 0x06EB9 in 0x06D7F, Managerkader):
+    /// Die Talentsuche legt den neuen Kaderplatz über 0x42CB1 an ([ORIGINAL] Aufruf Datei 0x06EB9 in 0x06D7F, Managerkader):
     /// ein Talent-Torhüter oder -Verteidiger steht hinter dem letzten Spieler seiner Art, nicht hinten (Regel Datei 0x42D55–0x42DA1).
     /// </summary>
     [Fact]

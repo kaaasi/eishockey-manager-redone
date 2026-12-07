@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur optionen-wirkung, Teil 3: rechte Infoleistenhälfte nach em.exe 0x43E21 – Begegnungszeile mit Breitengrenze 85 Pixel
+/// rechte Infoleistenhälfte nach em.exe 0x43E21 – Begegnungszeile mit Breitengrenze 85 Pixel
 /// (Originalfont Mini), „ Noch keine“, „Spielfrei“. Belegbilder: folge06_00459, folge12_00800 (Referenz-Repo).
 /// </summary>
 public class InfoBarTextsTests

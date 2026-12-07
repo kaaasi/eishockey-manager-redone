@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 1: Spieltagszahl im Titel der Tabellenansicht nach em.exe 0x4F78D, Abzug Datei 0x4F986.
+/// Spieltagszahl im Titel der Tabellenansicht nach em.exe 0x4F78D, Abzug Datei 0x4F986.
 /// </summary>
 public class TableTitleNumberTests
 {

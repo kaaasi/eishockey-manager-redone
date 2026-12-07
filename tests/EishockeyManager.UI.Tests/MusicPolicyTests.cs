@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Entscheidung Nutzer (#221): Die Musik läuft nur im Titelbildschirm, sonst nirgends – auch nicht im Spieltag.
+/// Die Musik läuft nur im Titelbildschirm, sonst nirgends – auch nicht im Spieltag.
 /// Befund (31.10.2026): Die Titelmusik endet beim Wechsel in die Spielvorbereitung.
 /// </summary>
 public class MusicPolicyTests

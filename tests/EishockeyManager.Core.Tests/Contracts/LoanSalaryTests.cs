@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-regeln</c>, Runde 22, Teil 2: Gehalt geliehener Spieler (A118) und Forderung aus Stärke und Talent nur noch für
+/// Teil 2: Gehalt geliehener Spieler (A118) und Forderung aus Stärke und Talent nur noch für
 /// Computervereine (A120). [ORIGINAL] Leihe Datei 0x477E7 → 0x42CB1 mit Argument 99: +0x28 = Wert(Gehalt) · random(90, 115) / 100
 /// (Datei 0x42F11–0x42F65), gesichert Datei 0x4783A, nach der Kopie des Markt-Platzes (0x47907) zurückgeschrieben (0x47929–0x47933).
 /// </summary>
@@ -116,7 +116,7 @@ public class LoanSalaryTests
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiv und aktiv): aktiv leiht der Manager je Saison einen Spieler vom Computermarkt; sein
     /// Gehalt liegt in der Spanne Wert(Gehalt) · 90…115 % zum Zeitpunkt der Leihe, der Spielstand bleibt im Rundlauf gleich und alle
-    /// Manager behalten denselben Level (Teil 1).
+    /// Manager behalten denselben Level.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -155,7 +155,7 @@ public class LoanSalaryTests
             }
             game.StartNextSeason();
             Assert.All(game.Managers, m => Assert.Equal(game.Setup.Level, m.Level));
-            // #941 (Review #940 P3-2): Nach Ablauf der Leihe ist der Spieler nicht mehr im Managerkader, nicht mehr verliehen
+            // Nach Ablauf der Leihe ist der Spieler nicht mehr im Managerkader, nicht mehr verliehen
             // und trägt kein Leihgehalt mehr.
             foreach (var returned in loanedPlayers)
             {

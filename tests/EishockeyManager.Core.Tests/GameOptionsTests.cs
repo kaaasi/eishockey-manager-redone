@@ -2,7 +2,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>optionen-wirkung</c>, Teil 1: Spielstand-Optionen des Optionsbildschirms 0x2CD1C (<see cref="GameOptions"/>).
+/// Teil 1: Spielstand-Optionen des Optionsbildschirms 0x2CD1C (<see cref="GameOptions"/>).
 /// Belege: <c>docs/reverse-engineering.md</c>, „Wirkung der Spielstand-Optionen“.
 /// </summary>
 public class GameOptionsTests
@@ -15,7 +15,7 @@ public class GameOptionsTests
     }
 
     /// <summary>
-    /// R8-D03: [ORIGINAL] DGROUP 0x21D… = 0 × 10, 1, 0 …: DEB-Pokal (Index 10) an, Live-Darstellung (Index 9) 0, Europapokal und
+    /// [ORIGINAL] DGROUP 0x21D… = 0 × 10, 1, 0 …: DEB-Pokal (Index 10) an, Live-Darstellung (Index 9) 0, Europapokal und
     /// WM aus, Matrix aus; Spielgeschwindigkeit 70 (DGROUP 0x262). Vorher rot: kein Zustand der Optionen im Spielstand.
     /// </summary>
     [Fact]

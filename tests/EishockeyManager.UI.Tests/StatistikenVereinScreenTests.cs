@@ -9,7 +9,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur statistiken-verein (Runde 8, Welle 3): Bildschirm „Verein“ (em.exe 0x2D5AE), Knöpfe der Ranglisten (0x4BFF2) und
+/// Bildschirm „Verein“ (em.exe 0x2D5AE), Knöpfe der Ranglisten (0x4BFF2) und
 /// Spielerdaten-Fenster aus Ranglisten (0x26B13) und Aufstellung (0x400E9). Gegen Base 99fa995 rot: „Verein“ war ein
 /// Platzhalter, die Knöpfe zeigten „Liga“/„Manager“ und waren gedrückt, kein Aufruf des Spielerdaten-Fensters.
 /// </summary>
@@ -169,7 +169,7 @@ public class StatistikenVereinScreenTests
     {
         var game = NewGame1();
         var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
-        // #1100 (E1 = C; R15-E2 = C): [ORIGINAL] Rangliste über den Pool (0x25E30) – der fremde Spieler ist ein freier Poolplatz
+        // [ORIGINAL] Rangliste über den Pool (0x25E30) – der fremde Spieler ist ein freier Poolplatz
         // von Verein 1 statt eines Datenbankspielers aus dessen Kader (der steht nicht mehr in der Liste).
         var slot = game.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Player.Role != PlayerRole.Goalkeeper);
         slot.Club = 1;

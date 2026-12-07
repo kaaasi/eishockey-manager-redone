@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur finanzen-2, Teil „Monatsabschluss“: Grundeinnahmen, Grundausgaben, Stadionunterhalt, Startstadion und
+/// Teil „Monatsabschluss“: Grundeinnahmen, Grundausgaben, Stadionunterhalt, Startstadion und
 /// Zinslauf gegen die Werte aus em.exe und den Referenzbildern (Belege: docs/finanzen-rekonstruktion.md).
 /// Gegen den Stand 5f8e02a rot (dort Pauschalen je Liga).
 /// </summary>
@@ -110,7 +110,7 @@ public class FinanceMonthlyTests
     public void MonthlyIncome_IsTeamValuesTimesPlayers_AsInVideo()
     {
         // [ORIGINAL] 0x3E657: 5 × 20 Spieler × 122 = 12.200 Drittel = 4.066 DM (Karriere-Video ESC Wolfsburg 3:42).
-        // Spur geld Teil 2 (A035): Summe aus den Vereinsfeldern 0x18–0x1B (Stärke + Abweichung), nicht aus den Spielern.
+        // A035: Summe aus den Vereinsfeldern 0x18–0x1B (Stärke + Abweichung), nicht aus den Spielern.
         var (game, me, club) = OberligaGame(level: 3);
         FixSquad(club, BerlinerSalaries, 31, 30);
         var d = 122 - 4 * club.Strength;
@@ -157,7 +157,7 @@ public class FinanceMonthlyTests
     public void CreditInterest_AccruesDailyAndIsBookedAtMonthEnd()
     {
         // Karriere-Video (Bank): Kredit 584.000 DM → „−23.360 DM/M.“ = 4 %. [ORIGINAL] Tagesabschluss 0x3ED4F:
-        // je Tag (Zinsen)/(Tage + 1) aufs Zinskonto, am Monatsletzten aufs Konto (0x3F02C/0x3F0DA, #134).
+        // je Tag (Zinsen)/(Tage + 1) aufs Zinskonto, am Monatsletzten aufs Konto (0x3F02C/0x3F0DA).
         var (game, me, _) = OberligaGame(level: 3);
         game.Finance(me).Bank.Credit = 584_000;
         Assert.Equal(23_360, game.MonthlyDebtInterest(me));
@@ -169,7 +169,7 @@ public class FinanceMonthlyTests
             day++;
         var last = SeasonCalendar.LayoutDate(day);
         // Ab dem Tag nach dem Finanztag täglich bis einschließlich zum Monatsletzten (Tagesabschluss vor der Monatsbuchung).
-        // Spur tagesablauf (#699 Punkt 2, R15-E1 = A): Der Tagesabschluss von Tag 0 lief schon vor dem ersten Menü (Finanztag 0,
+        // Der Tagesabschluss von Tag 0 lief schon vor dem ersten Menü (Finanztag 0,
         // vor dem Kredit dieses Tests); vorher stand der Finanztag auf −1 und Tag 0 rechnete nichts ab (Formel FinanceDay + 2).
         Assert.Equal(0, game.FinanceDay);
         var elapsedDays = last.Day - SeasonCalendar.LayoutDate(game.FinanceDay + 1).Day + 1;
@@ -192,6 +192,6 @@ public class FinanceMonthlyTests
         Assert.Equal(neutral + 10_000, game.MonthlyExpenses(me));
     }
 
-    /// <summary>Tag des Monatsabschlusses (#134, [ORIGINAL] 0x3F02C: Tag = Monatslänge).</summary>
+    /// <summary>Tag des Monatsabschlusses ([ORIGINAL] 0x3F02C: Tag = Monatslänge).</summary>
     private static bool IsLastDayOfMonth(DateOnly date) => date.Day == DateTime.DaysInMonth(date.Year, date.Month);
 }

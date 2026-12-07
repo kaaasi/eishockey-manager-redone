@@ -43,7 +43,7 @@ public class SeasonFlowTests
     {
         // Verein 15 (2. Liga, Mittelfeld): weder Play-Offs noch Aufstiegsrunde → wie im Video vom 44. Spieltag
         // direkt zum „Samstag, 14. April“ mit „Saisonende“.
-        // Spur kader-rest (A066, R15-E2 = C): Saat 1 statt 3 – mit der Poolform (Verletzung senkt die angezeigte Form nicht mehr)
+        // A066: Saat 1 statt 3 – mit der Poolform (Verletzung senkt die angezeigte Form nicht mehr)
         // wird Verein 17 bei Saat 3 Zweiter (Saaten 1–8: Platz 2–7, Platz 2 nur bei 3 und 7). Die Probe hängt an der Saat.
         var game = Create(clubIndex: 17, seed: 1);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
@@ -107,7 +107,7 @@ public class SeasonFlowTests
     [Fact]
     public void ThreeSeasons_WithPromotionAndRelegation()
     {
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): Saat 1 statt 11 – Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem gemeinsamen Strom;
+        // Saat 1 statt 11 – Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem gemeinsamen Strom;
         // bei Saat 11 steigt in drei Saisons niemand in die Bundesliga auf (Schlussprobe „Bewegung zwischen allen Ligen“), Saaten 1–5 erfüllen sie.
         var game = Create(clubIndex: 30, duration: GameDuration.DreiSaisons, seed: 1);
         var leaguesOfManager = new List<League?>();
@@ -144,7 +144,7 @@ public class SeasonFlowTests
                 // Neue Vereine spielen tatsächlich in ihrer neuen Liga
                 foreach (var club in record.PromotedInto[League.Oberliga])
                     Assert.Equal(League.Oberliga, game.Clubs[club].League);
-                foreach (var club in record.LeftOberliga.Where(c => !GameState.KeptInOberliga(record, c))) // Spur saisonwechsel: Managerverein bleibt
+                foreach (var club in record.LeftOberliga.Where(c => !GameState.KeptInOberliga(record, c))) // Managerverein bleibt
                     Assert.Null(game.Clubs[club].League);
             }
             leaguesOfManager.Add(game.Clubs[30].League);
@@ -188,13 +188,13 @@ public class SeasonFlowTests
     public void PremiumForFirstPlaceInOberliga_AsInVideo()
     {
         // Die im Video gezeigten 400.000 DM sind 300.000 DM Aufstieg plus ein 100.000er-Ereignis (Topscorer, bester
-        // Torhüter oder Fair-Play, em.exe 0x271A9 ff.); diese Ereignisse fehlen im Remake noch (Spur finanzen-nachpruefung).
+        // Torhüter oder Fair-Play, em.exe 0x271A9 ff.); diese Ereignisse fehlen im Remake noch.
         Assert.Equal(300_000, GameState.SeasonPremium(League.Oberliga, 1, [SeasonEvent.Promotion]));
         Assert.Equal(0, GameState.Premium(League.Oberliga, 4));
     }
 
     /// <summary>
-    /// #688 (R688S-03): Schulden führen nicht zur Entlassung – em.exe kennt keine (<c>SeasonDismissal.cs</c>); vorher endete das
+    /// Schulden führen nicht zur Entlassung – em.exe kennt keine (<c>SeasonDismissal.cs</c>); vorher endete das
     /// Spiel nach acht Wochen unter −1,5 Mio. DM. Das Konto bleibt im Minus, die Zeitleiste läuft weiter.
     /// </summary>
     [Fact]
@@ -220,7 +220,7 @@ public class SeasonFlowTests
         setup.Managers.Add(new ManagerSetup { Name = "A", ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "B", ClubIndex = 14, StartLeague = League.ZweiteLiga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
-        // #688 (R688S-03): kein Weg des Spiels setzt das Kennzeichen mehr; ausgeschieden wie aus einem älteren Spielstand.
+        // Kein Weg des Spiels setzt das Kennzeichen mehr; ausgeschieden wie aus einem älteren Spielstand.
         game.Managers[0].Dismissed = true;
         game.Continue();
         Assert.False(game.IsGameOver);

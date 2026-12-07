@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saison, Teil 2: Manager am Zug während des Saisonendes wie em.exe (DGROUP 0xA70E/0xA70D). Das Fenster „Saisonende“
+/// Manager am Zug während des Saisonendes wie em.exe (DGROUP 0xA70E/0xA70D). Das Fenster „Saisonende“
 /// (Datei 0x26F20) setzt den Zeiger je Manager vor dessen Seite (Datei 0x26FB0), die Verhandlungen je Manager (Datei 0x27B73),
 /// danach beginnt die Zugfolge wieder bei Manager 0 (Datei 0x564E1). Fundstellen: GameState.SeasonEndTurn.cs.
 /// </summary>

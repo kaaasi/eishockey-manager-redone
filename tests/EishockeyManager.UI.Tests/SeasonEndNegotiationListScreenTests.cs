@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur kader-start, Teil 4 (Runde 14), A362: Liste hinter den Saisonende-Verhandlungen als Abbild (em.exe Datei 0x27C9F, 0x27F31),
+/// A362: Liste hinter den Saisonende-Verhandlungen als Abbild (em.exe Datei 0x27C9F, 0x27F31),
 /// „kein V.“ (Datei 0x423A2) und Lage von Fenster und Spaltenköpfen gegen die DOSBox-Bilder <c>file46_3</c> und <c>file40_11</c>.
 /// </summary>
 public class SeasonEndNegotiationListScreenTests

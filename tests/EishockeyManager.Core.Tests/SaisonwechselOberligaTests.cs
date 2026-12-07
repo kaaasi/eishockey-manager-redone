@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonwechsel, Teil 1 (S-K1, S-K2, A162, A197, #166): Oberliga-Austausch wie em.exe Datei 0x56238–0x5636D,
+/// (A162, A197): Oberliga-Austausch wie em.exe Datei 0x56238–0x5636D,
 /// belegt durch den DOSBox-Lauf FILE12–FILE14 (docs/archiv/analyse/re-saisonwechsel.md, „Auswertung DOSBox-Beleg“).
 /// </summary>
 public class SaisonwechselOberligaTests
@@ -62,7 +62,7 @@ public class SaisonwechselOberligaTests
     [Fact]
     public void ManagerClubLast_StaysInOberliga_OnlyOneNewcomer_Money400k_BothArrows()
     {
-        // [ORIGINAL] DOSBox-Beleg #389: Krefelder EV (Letzter, −491.221 DM) bleibt, nur TEV Miesbach rückt nach, ESC Wedemark
+        // [ORIGINAL] DOSBox-Beleg Krefelder EV (Letzter, −491.221 DM) bleibt, nur TEV Miesbach rückt nach, ESC Wedemark
         // (11.) steigt ab, Konto 400.000 DM, Pfeil hoch und Pfeil runter, keine Aufstiegsprämie.
         var game = Create(seed: 5, clubs: 30);
         var second = OtherOberligist(game, 30);
@@ -80,7 +80,7 @@ public class SaisonwechselOberligaTests
         Assert.Equal(12, result.Rank);
         Assert.Contains(SeasonEvent.Promotion, result.Events);
         Assert.Contains(SeasonEvent.Relegation, result.Events);
-        // Nur Einzelprämien, keine 300.000 DM für den Aufstieg (Review #441, SW-03: genau ein Vielfaches je Einzelprämie –
+        // Nur Einzelprämien, keine 300.000 DM für den Aufstieg (SW-03: genau ein Vielfaches je Einzelprämie –
         // die Aufstiegsprämie ist selbst ein Vielfaches von 100.000 DM).
         var singles = result.Events.Count(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay);
         Assert.Equal(GameState.SinglePremium * singles, result.Premium);
@@ -239,7 +239,7 @@ public class SaisonwechselOberligaTests
     [InlineData(League.Oberliga)]
     public void StartSwap_ChosenClubWithoutLeague_DisplacedIsFromStartLeague(League startLeague)
     {
-        // #600-Rest (A112): Seit U15-a tauscht der gewählte Verein ohne Liga mit einem Zufallsplatz der START-Liga
+        // -Rest (A112): Seit U15-a tauscht der gewählte Verein ohne Liga mit einem Zufallsplatz der START-Liga
         // (Datei 0x29C78–0x29CF7, 0x36169), nicht mehr nur mit einem Oberligisten. Der Verdrängte nimmt den Platz des
         // gewählten Vereins ein (hier 44) und rückt nie als Nachrücker nach.
         var setup = new GameSetup { Duration = GameDuration.Unbegrenzt, EuropeAndWorldCup = true };

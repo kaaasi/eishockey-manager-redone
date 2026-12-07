@@ -55,7 +55,7 @@ public class FinanceTests
         var stock = game.Stocks.Stocks[0];
         stock.Price = 100;
 
-        // Gebühr 1,5 % (em.exe Datei 0x5915F ff., Spur geld Teil 4): 1.000 DM Kurswert kosten 1.015 DM.
+        // Gebühr 1,5 % (em.exe Datei 0x5915F ff.): 1.000 DM Kurswert kosten 1.015 DM.
         Assert.Equal(10, game.BuyStock(m, 0, 10));
         Assert.Equal(1_015, game.DepotPurchaseCost(m));
         Assert.Equal(FinanceRules.StartMoney(m.Level) - 1_015, m.Money);
@@ -78,7 +78,7 @@ public class FinanceTests
             Assert.Equal(Stock.HistoryLength, s.History.Count);
             Assert.Equal(s.Price, s.History[^1]);
         });
-        // Startkurse sind seit boerse-start (#169) wie im Original ausgewürfelt (BoerseStartTests), nicht mehr fest.
+        // Startkurse sind seit boerse-start wie im Original ausgewürfelt (BoerseStartTests), nicht mehr fest.
     }
 
     [Fact]

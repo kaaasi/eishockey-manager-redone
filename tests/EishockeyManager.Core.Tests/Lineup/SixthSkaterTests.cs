@@ -6,7 +6,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>feldspieler-sechs</c>, Runde 23, Teil 1 (#939, A937, Rest A683): sechster Feldspielerplatz in Reihe 1 ohne Torhüter.
+/// Sechster Feldspielerplatz, Teil 1 (A937, Rest A683): sechster Feldspielerplatz in Reihe 1 ohne Torhüter.
 /// [ORIGINAL] em.exe Datei 0x413C9–0x414B4 (Platz öffnen), 0x412CF–0x412DB (Abwehrhälfte mit drei Zellen), 0x40EC4–0x40EFF
 /// („Schon 6 Feldspieler“), 0x40B95/0x41043 (Nachrücken), Gitteraufbau 0x40478–0x404FD. Synthetisch, ohne Originaldaten.
 /// </summary>
@@ -151,7 +151,7 @@ public class SixthSkaterTests
     }
 
     /// <summary>
-    /// A672 und #939: Ohne freien Torhüter steht der Feldspieler aus der Torhütersuche der Automatik auf dem sechsten Platz (+0x15 = 1)
+    /// A672 und Ohne freien Torhüter steht der Feldspieler aus der Torhütersuche der Automatik auf dem sechsten Platz (+0x15 = 1)
     /// und spielt mit (<see cref="LivePlayer.Played"/>); im Spiel zählt er als dritter Verteidiger, ohne Torhüter (Datei 0x38A36).
     /// </summary>
     [Fact]
@@ -239,7 +239,7 @@ public class SixthSkaterTests
     }
 
     /// <summary>
-    /// R963-01: Nationalaufstellung ohne Torhüter mit sechstem Feldspieler (Verteidiger oder Stürmer) übersteht HOK-Export und
+    /// Nationalaufstellung ohne Torhüter mit sechstem Feldspieler (Verteidiger oder Stürmer) übersteht HOK-Export und
     /// -Import. Der Export schreibt +0x15 = 1 (Abwehr, ohne Bit 0x80); der Import des Satzes 5 ordnete vorher nach
     /// <see cref="Player.Role"/> mit zwei Abwehrplätzen und verwarf den Spieler (Formation 16 → 15, nur eingesetzt).
     /// </summary>

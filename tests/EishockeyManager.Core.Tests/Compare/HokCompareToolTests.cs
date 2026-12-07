@@ -5,8 +5,8 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-original, Teil 1: Werkzeug <c>emtool abgleich</c> (<see cref="HokCompare"/>), Abdruck und Feldklassen
-/// (<see cref="HokCompareClasses"/>, R15-D2 = A).
+/// Werkzeug <c>emtool abgleich</c> (<see cref="HokCompare"/>), Abdruck und Feldklassen
+/// (<see cref="HokCompareClasses"/>).
 /// </summary>
 public class HokCompareToolTests
 {
@@ -65,7 +65,7 @@ public class HokCompareToolTests
     }
 
     /// <summary>
-    /// Geld wird an der Veränderung seit Stand a gemessen (Review P2-1): ±10 % der Veränderung des Originals, mindestens 50.000 DM –
+    /// Geld wird an der Veränderung seit Stand a gemessen: ±10 % der Veränderung des Originals, mindestens 50.000 DM –
     /// nicht ±25 % des Kontostands.
     /// </summary>
     [Fact]
@@ -125,7 +125,7 @@ public class HokCompareToolTests
 
     /// <summary>
     /// Teamwerte Kondition/Technik: ±15 innerhalb einer Saison, ±35 über einen Saisonwechsel (große Wanderung je Verein); eine
-    /// Verwechslung absolut/Abweichung (#729, 40–100) bleibt auch dann rot.
+    /// Verwechslung absolut/Abweichung (40–100) bleibt auch dann rot.
     /// </summary>
     [Theory]
     [InlineData(20, false, true)]

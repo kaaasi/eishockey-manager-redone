@@ -5,9 +5,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur heimspiel-statistik (Runde 6, #136): Zuschauerstatistik je Heimspiel, „Weniger als neun Spieler“ und die
+/// Zuschauerstatistik je Heimspiel, „Weniger als neun Spieler“ und die
 /// Spielbedeutung der Zuschauerformel. Belege: Kommentare in <c>StadiumStatistics.cs</c> und
-/// <c>docs/finanzen-rekonstruktion.md</c>, Abschnitt „Heimspiel-Statistik“. Gegen Base 1e4731b rot.
+/// <c>docs/finanzen-rekonstruktion.md</c>, Abschnitt „Heimspiel-Statistik“.
 /// </summary>
 public class HeimspielStatistikTests
 {
@@ -140,7 +140,7 @@ public class HeimspielStatistikTests
     [Fact]
     public void ShortHanded_LeagueMatches_ScoredZeroTwo()
     {
-        // [ORIGINAL] #165, Spieltagsablauf 0x36DC5–0x36DE9: Spielabrechnung liefert 1 (Heimmanager nicht spielfähig) →
+        // [ORIGINAL] Spieltagsablauf 0x36DC5–0x36DE9: Spielabrechnung liefert 1 (Heimmanager nicht spielfähig) →
         // Eintrag 0:2, 2 (Gastmanager) → 2:0, ohne Spielberechnung.
         var (game, _, club) = Game();
         KeepInLineup(club, 8);
@@ -251,7 +251,7 @@ public class HeimspielStatistikTests
             var stadium = game.Finance(active).Stadium;
             stadium.TicketPrice = Math.Min(Stadium.MaxTicketPrice, stadium.TicketPrice + 1);
             var penaltyHomeGames = new Dictionary<Manager, int> { [passive] = 0, [active] = 0 };
-            // #678: Strafen eines Schritts, die das Modell oben nicht zuordnet (Verein nur zwischendurch nicht spielfähig, im selben
+            // Strafen eines Schritts, die das Modell oben nicht zuordnet (Verein nur zwischendurch nicht spielfähig, im selben
             // Lauf von Continue wieder spielfähig) – mit dem Tagestakt 0x07169 kommt das im aktiven Verein in Saison 2 vor.
             var unassigned = new Dictionary<Manager, long> { [passive] = 0, [active] = 0 };
             var messagesBefore = game.Managers.ToDictionary(m => m, Messages);
@@ -273,7 +273,7 @@ public class HeimspielStatistikTests
                 else
                     game.Continue();
                 MessageLog.For(game).Collect(game);
-                // Spielberechnung Teil 5: Der Tageslauf heilt Verletzte (0x7C12, Teil 3) vor der Prüfung 0x36DC5 desselben
+                // Spielberechnung Teil 5: Der Tageslauf heilt Verletzte (0x7C12) vor der Prüfung 0x36DC5 desselben
                 // Tages; ein vorher nicht spielfähiger Verein kann am Spieltag wieder spielen. Mit dem geänderten
                 // Zufallsverbrauch (Penaltyschießen 0x3901B) kommt das hier vor: nur zählen, was auch danach nicht spielfähig ist.
                 foreach (var manager in game.Managers)
@@ -284,14 +284,14 @@ public class HeimspielStatistikTests
                         && r.Involves(manager.ClubIndex)).ToList();
                     if (shortHanded[manager])
                     {
-                        // #165: vor dem Spieltag nicht spielfähig → 0:2 daheim, 2:0 auswärts
+                        // vor dem Spieltag nicht spielfähig → 0:2 daheim, 2:0 auswärts
                         Assert.All(step, r => Assert.Equal(r.Home == manager.ClubIndex ? (0, 2) : (2, 0), (r.HomeGoals, r.AwayGoals)));
                     }
                     if (shortHanded[manager])
                         penaltyHomeGames[manager] += step.Count(r => r.Home == manager.ClubIndex);
                     // [ORIGINAL] 0x544C0: Die Abrechnung läuft über die Manager in Indexreihenfolge und endet bei der ersten
                     // Strafe – ist der Gast ein nicht spielfähiger Managerverein mit kleinerem Index, bekommt der Heimverein
-                    // weder Eintritt noch Statistik. Begründete Änderung (#204, Wanderung der Teamwerte): Mit dem geänderten
+                    // weder Eintritt noch Statistik. Begründete Änderung (Wanderung der Teamwerte): Mit dem geänderten
                     // Zufallsverlauf steigt der aktive Verein in Saison 4 in die Bundesliga auf und trifft auf den Verein
                     // des passiven Managers, der ohne Kader 2:0 verliert; vorher kam diese Paarung nicht vor.
                     else
@@ -317,7 +317,7 @@ public class HeimspielStatistikTests
                     Assert.InRange(stats.Average!.Value, stats.Minimum, stats.Record);
                     Assert.True(stats.Record <= game.Finance(manager).Stadium.Capacity);
                 }
-                // Nachrichtenspeicher wie im Original (pixel-marker Teil 3): eine Meldung im Lauf mehrerer Tage ohne Zug kann vor der
+                // Nachrichtenspeicher wie im Original (pixel-marker): eine Meldung im Lauf mehrerer Tage ohne Zug kann vor der
                 // Beobachtung wieder aus dem Speicher laufen (3 Tage, Datei 0x54F07); die Strafen im Finanzbuch zählen vollständig.
                 var messages = Messages(manager) - messagesBefore[manager];
                 var fines = -game.Finance(manager).Book.Current(FinanceCategory.Strafen) / 200_000L;
@@ -326,7 +326,7 @@ public class HeimspielStatistikTests
             }
             Assert.True(game.Finance(active).Book.Current(FinanceCategory.Strafen) <= -200_000L, "Strafe am 5. Spieltag fehlt");
             Assert.True(game.Finance(active).HomeStatistics.Games > 0);
-            // Spur kader (#698): Ab 1995 kann die Jugend am Saisonende einzelne Spieler bringen; spielunfähig ist der Kader dann trotzdem.
+            // Ab 1995 kann die Jugend am Saisonende einzelne Spieler bringen; spielunfähig ist der Kader dann trotzdem.
             if (passiveClub.Players.Count < GameState.MinimumPlayers)
             {
                 passiveLostSquad = true;

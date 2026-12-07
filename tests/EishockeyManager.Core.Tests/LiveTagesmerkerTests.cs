@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// R26-G1 (Gesamtreview Runde 26, Issue #1052): Live-Anzeige des Spieltags (DGROUP 0x5A56) für alle Paarungen des Ablaufs.
+/// (Issue): Live-Anzeige des Spieltags (DGROUP 0x5A56) für alle Paarungen des Ablaufs.
 /// [ORIGINAL] Die Spielabrechnung 0x544C0 setzt 0x5A56 für alle Paarungen vor der Minutenschleife (Datei 0x54C63–0x54C94);
 /// der Strafgrund (Datei 0x35C1C–0x35C7B → 0x52520, Rückkehr bei 0x5A56 = 0 in Datei 0x5252A) und das Verletzungsregister
 /// (Datei 0x5419A) lesen in den Minuten diesen Tageswert. Originalprobe (Spielerwahl einer Zweiminutenstrafe, Heimverein mit
@@ -130,7 +130,7 @@ public sealed class LiveTagesmerkerTests
 
     /// <summary>
     /// Ohne Treiber (Ligaspieltag über <c>MatchEngine.PlayMatchDay</c>) dasselbe Ergebnis 1:3 wie mit dem Tageswert und
-    /// derselbe Spielstand wie mit Treiber ohne Eingriff (Testlücke zu R26-G1: der Treibervergleich in
+    /// derselbe Spielstand wie mit Treiber ohne Eingriff (Testlücke zu der Treibervergleich in
     /// <c>LiveVerschraenktTests</c> nutzt auf beiden Seiten dieselbe Vorbereitung und ließ den Fehler durch; hier ist das
     /// Ergebnis selbst festgehalten).
     /// </summary>

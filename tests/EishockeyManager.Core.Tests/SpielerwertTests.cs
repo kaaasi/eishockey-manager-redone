@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielerwert: Wert und Gehalt eines Spielers nach em.exe 0x49D36 (0x118:0x70) und ihr Einsatz in Highscore
+/// Wert und Gehalt eines Spielers nach em.exe 0x49D36 (0x118:0x70) und ihr Einsatz in Highscore
 /// (0x5D04F) und Werbebewertung (0x3F833).
 /// </summary>
 public class SpielerwertTests

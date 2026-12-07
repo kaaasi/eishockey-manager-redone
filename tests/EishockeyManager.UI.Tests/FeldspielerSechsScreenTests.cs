@@ -9,7 +9,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>feldspieler-sechs</c>, Runde 23, Teil 3 (#939, A937/A875): Aufstellungsbilder mit offenem sechstem Feldspielerplatz.
+/// A937/A875: Aufstellungsbilder mit offenem sechstem Feldspielerplatz.
 /// [ORIGINAL] Die Abwehrhälfte der Reihe 1 hat dann drei Knöpfe auf den x-Werten des Sturms (Datei 0x40681–0x4068D, 0x413E8–0x414B4;
 /// <see cref="LineupScreen.SlotButton(LineupSlot, bool)"/>), beim Verein wie beim Nationalteam (gleicher Bildschirm 0x40364).
 /// Ein Videobild mit offenem Platz gibt es nicht (<c>docs/referenz-videos.md</c>); geprüft werden Knopflage und Klick.

@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur national, Teil 3 (Runde 22): Kandidaten aus dem Pool (A020), Gleichstand in Poolfolge (A487), Form Deutschlands ohne
+/// Kandidaten aus dem Pool (A020), Gleichstand in Poolfolge (A487), Form Deutschlands ohne
 /// Bundestrainer (A493) und der Satz 5 als eigene Kaderplätze samt HOK-Import (A412). Fundstellen in
 /// <c>CupsNational.GameState.cs</c>, <c>CupsNational.Slot.cs</c>, <c>CupsNational.cs</c> und <c>OriginalImport.National.cs</c>.
 /// </summary>
@@ -137,7 +137,7 @@ public class CoachCandidatesTests
     public void WorldCup_InjuriesAndGamesHitTheSlot()
     {
         var injuredSeen = false;
-        // Spur saison-geld Teil 2 (Runde 25, F08 A512/A526, R21-D2 = A, R15-E2 = C): 29 und 41 statt 17 und 19 – mit 11 Würfen der Baufirmen
+        // (F08 A512/A526): 29 und 41 statt 17 und 19 – mit 11 Würfen der Baufirmen
         // je Manager und Tag (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause trifft unter 7–43 nur bei 29 und 41 eine Verletzung
         // den WM-Kader. Die Probe hängt an der Saat.
         foreach (var seed in new[] { 7, 11, 13, 29, 41 })
@@ -162,7 +162,7 @@ public class CoachCandidatesTests
 
     /// <summary>
     /// A412 (HOK-Import): [ORIGINAL] FILE18 (Modus „nur Weltkugel“): Die Plätze des Satzes 5 tragen eigene Werte; KÜNAST steht in
-    /// Satz 0 (Kader des Managers, 82/80/53) und in Satz 5 (FILE18 79/81/53, A023). Rot vor Teil 3 (#732): die Werte des Satzes 5
+    /// Satz 0 (Kader des Managers, 82/80/53) und in Satz 5 (FILE18 79/81/53, A023). Rot vor Teil 3: die Werte des Satzes 5
     /// galten auch für den Spieler aus Satz 0.
     /// </summary>
     [GameDataFact]

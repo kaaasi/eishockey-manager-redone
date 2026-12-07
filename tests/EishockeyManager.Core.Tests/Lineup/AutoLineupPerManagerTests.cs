@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur aufstellung (Runde 25), Teil 2 K07: „automatisch aufstellen“ je Manager (A936) und Kaderplatz +0x15 außerhalb der Aufstellung
+/// „automatisch aufstellen“ je Manager (A936) und Kaderplatz +0x15 außerhalb der Aufstellung
 /// (A939). Belege <c>docs/archiv/analyse/re-abweichungen.md</c> K07 (<c>k07_automatik.py</c>, <c>k07_sechster.py</c>).
 /// </summary>
 public class AutoLineupPerManagerTests
@@ -144,7 +144,7 @@ public class AutoLineupPerManagerTests
     }
 
     /// <summary>
-    /// Befund #1016: Ein im laufenden Spiel hinzugekommener Manager ist an seinen Verein gebunden (<c>BindLineupOwners</c> in
+    /// Befund Ein im laufenden Spiel hinzugekommener Manager ist an seinen Verein gebunden (<c>BindLineupOwners</c> in
     /// <c>AddManager</c>, A936). Ohne die Bindung schriebe das Umschalten nur das Vereinsfeld, und das nächste Laden setzte es auf den
     /// Wert des Managers zurück. Rückschaltprobe: Aufruf in <c>GameState.AddManager.cs</c> entfernen → rot.
     /// </summary>

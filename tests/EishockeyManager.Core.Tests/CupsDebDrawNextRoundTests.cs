@@ -3,7 +3,7 @@ using System.Reflection;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Review #909 P3-2 (#902): gezielte Probe für die Auslosung der DEB-Pokalrunden 2–5 (<c>CupsDeb.DrawNextRound</c>, em.exe Datei
+/// gezielte Probe für die Auslosung der DEB-Pokalrunden 2–5 (<c>CupsDeb.DrawNextRound</c>, em.exe Datei
 /// 0x3489D): Sieger in Paarungsreihenfolge, dann <see cref="DebCup.DrawSwaps"/> Vertauschungen mit <c>random(1, n) − 1</c> aus dem
 /// gemeinsamen Strom. Vorher schützten nur Abdrücke (<c>RngTwinProbeTests</c> u. a.) die Quelle: Die Mutation <c>new
 /// GameRandom(1)</c> statt <c>game.Random</c> ließ <c>SharedStreamOtherSourcesTests</c> grün.
@@ -21,7 +21,7 @@ public class CupsDebDrawNextRoundTests
             game.Continue();
         Assert.Equal(2, deb.Rounds.Count);
 
-        // Zustand vor der Auslosung der zweiten Runde herstellen: Runde 2 verwerfen, Strom auf einen bekannten Stand setzen.
+        // Zustand vor der Auslosung der zweiten Runde herstellen: die Runde 2 des Pokals verwerfen, Strom auf einen bekannten Stand setzen.
         var rounds = (List<List<CupTie>>)typeof(DebCup).GetField("_rounds", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(deb)!;
         rounds.RemoveAt(1);

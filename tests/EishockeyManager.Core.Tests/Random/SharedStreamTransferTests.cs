@@ -4,9 +4,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Teil 1 (N3 = B): Transfer und Pool ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>, in der
+/// Transfer und Pool ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>, in der
 /// Reihenfolge des Originals. Jede Probe rechnet die Folge der Würfe mit einer Kopie des Stroms nach (Fundstellen in em.exe) und
-/// vergleicht den Zustand danach; die früheren eigenen Quellen bleiben unberührt. Vor der Spur rot: Der gemeinsame Strom stand,
+/// vergleicht den Zustand danach; die früheren eigenen Quellen bleiben unberührt. Vor der Der gemeinsame Strom stand,
 /// gezogen wurde aus <c>ContractRandom</c>, <c>TrendRandom</c> bzw. Quellen aus Saat, Saison und Tag.
 /// </summary>
 public class SharedStreamTransferTests
@@ -33,7 +33,7 @@ public class SharedStreamTransferTests
     [Fact]
     public void DailyRun_ContractsAndOffers_DrawFromSharedStreamInOriginalOrder()
     {
-        // Spur saison-geld Teil 2 (A512, R21-D2 = A): Saat 4 statt 3 – die Baufirmen ziehen im Tagesabschluss 11 Würfe je Manager
+        // A512: Saat 4 statt 3 – die Baufirmen ziehen im Tagesabschluss 11 Würfe je Manager
         // (Datei 0x3ED19–0x3ED48), mit Saat 3 träfe jetzt der Verletzungswurf.
         var game = Create(4, 2, 15);
         foreach (var manager in game.Managers)
@@ -52,7 +52,7 @@ public class SharedStreamTransferTests
             var club = game.Clubs[manager.ClubIndex];
             foreach (var p in club.Players)
             {
-                // Runde 22, Spur transfer-pool (A864, R15-E2 = C): vor dem Ruhestandswurf der Wurf der Verletzung außerhalb des Spiels
+                // A864: vor dem Ruhestandswurf der Wurf der Verletzung außerhalb des Spiels
                 // (Datei 0x07462–0x07548, nur ohne Verletzung und ohne Angebot +0x09; Wurf random(0, 30 · (5 − Level) + x + 100)).
                 // Die Saat trifft ihn nicht (sonst folgte die Art; PoolSlotTests prüft die Verletzung selbst).
                 var x = Math.Max(0x28, 0x140 - 2 * p.Strain + (SeasonCalendar.Events(game.CurrentDay) == DayEvents.None ? 0x32 : 0));
@@ -134,7 +134,7 @@ public class SharedStreamTransferTests
 
     /// <summary>
     /// A722: Tendenz der Kaderplätze (0x42CB1 → 0x4907A, Datei 0x42E6B) je Manager und Kaderplatz in Platzfolge aus dem
-    /// gemeinsamen Strom: random(35, 65), random(1, 13), random(1, 3), random(0, 1). A676 (Teil 2): direkt danach je Platz +0x19 =
+    /// gemeinsamen Strom: random(35, 65), random(1, 13), random(1, 3), random(0, 1). A676: direkt danach je Platz +0x19 =
     /// random(3, 12) · 16 + random(3, 12), oberes Halbbyte zuerst, aus demselben Strom. Rest von Teil 3: Der Spielstart würfelt
     /// beides schon im Poolaufbau (Datei 0x5B1CD–0x5B245, <c>SharedStreamGameStartTests</c>); <c>ApplyStartSalaries</c> zieht nur
     /// noch für Plätze ohne Steuerbyte nach (Import, „nur Weltkugel“) und sonst nichts.

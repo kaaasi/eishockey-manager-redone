@@ -9,7 +9,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur torszene-dauer, Teil 2 (A472, S02; <c>docs/analyse/torszene-dauer.md</c> §10 T1–T8): Darstellung 2 zeigt den Spieltag
+/// (A472,; <c>docs/analyse/torszene-dauer.md</c> §10 T1–T8): Darstellung 2 zeigt den Spieltag
 /// durchgehend auf dem Eisfeld. Vor dem Teil rot: der Spieltag lief auch mit Darstellung 2 über den Live-Bildschirm mit Reporter,
 /// Pausen und Seiten (<see cref="LiveMatchScreen.MessagesShown"/> nicht leer, <c>RinksBuilt</c> fehlte – Build-Fehler), und das
 /// Penaltyschießen zeigte keine Schüsse.

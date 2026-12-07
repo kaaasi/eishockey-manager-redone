@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>live-rechtsklick</c> Teil 1 (#1086, A678/A899): Spielrechnung mit den Kaderplätzen, die der Rechtsklick im Spiel im Original
+/// (A678/A899): Spielrechnung mit den Kaderplätzen, die der Rechtsklick im Spiel im Original
 /// erzeugt (Feldspieler in der Torzelle +0x15 = 1, Torhüter in einer Abwehr- oder Sturmzelle). Erwartete Werte aus der Nachbildung
 /// <c>tools/reverse-engineering/abgleich/a899_spiel.py</c> (Neuzählung 0x38A36 mit 0x388F6, Reihenwerte 0x977F → 0x98F8 aus den Bytes
 /// von em.exe, gleiche Kaderplätze: Kondition 60 + 2i, Technik 60 + 4i, Form 40 + 3i, Energie 80, Level 0xED8 = 2, Einsatz 100).
@@ -50,7 +50,7 @@ public class RechtsklickSpielrechnungTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Neuzählung 0x38A36 (Ausgabe <c>a899_spiel.py</c> Teil 2): Torhüter zählen nach Gruppe 0x04180 in der Abwehr mit
+    /// [ORIGINAL] Neuzählung 0x38A36 (Ausgabe <c>a899_spiel.py</c>): Torhüter zählen nach Gruppe 0x04180 in der Abwehr mit
     /// beliebiger Reihe ≠ 0, Feldspieler nach +0x15; der Feldspieler in der Torzelle (+0x15 = 1) ist ein Verteidiger der Reihe 1.
     /// </summary>
     [Theory]
@@ -72,7 +72,7 @@ public class RechtsklickSpielrechnungTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Reihenwerte 0x977F → 0x98F8 im Spiel (Ausgabe <c>a899_spiel.py</c> Teil 3): Torhüter auf dem Eis nur bei Gruppe 0 und
+    /// [ORIGINAL] Reihenwerte 0x977F → 0x98F8 im Spiel (Ausgabe <c>a899_spiel.py</c>): Torhüter auf dem Eis nur bei Gruppe 0 und
     /// +0x15 = 1 (Datei 0x9966–0x999A); ein Torhüter in Abwehr Reihe 2 oder im Sturm ist ein Feldspieler seiner Zelle (80 %, −15 auf
     /// fremder Position), das Tor ist leer. „vier-abwehr“: 0xCC37 = 4 (Datei 0x9B42–0x9B7B) – Abwehr Technik 0, Sturm Technik × 1,5.
     /// </summary>
