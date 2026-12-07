@@ -115,7 +115,7 @@ static void Export(GameData game, string targetDirectory)
     }
     Console.WriteLine($"Hallen und Figuren der Torszenen exportiert ({tiles.Count} Kacheln).");
 
-    var exe = Path.Combine(game.RootDirectory, "em.exe");
+    var exe = game.FilePath("em.exe");
     if (File.Exists(exe))
     {
         const string sample = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜäöüß abcdefghijklmnopqrstuvwxyz";

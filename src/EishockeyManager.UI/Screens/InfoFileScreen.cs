@@ -42,7 +42,7 @@ public sealed class InfoFileScreen : Screen
     public InfoFileScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        var path = Path.Combine(host.Assets.Game.RootDirectory, FileName);
+        var path = host.Assets.Game.FilePath(FileName);
         if (File.Exists(path))
         {
             using var stream = File.OpenRead(path);

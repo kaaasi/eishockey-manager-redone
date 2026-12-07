@@ -27,7 +27,9 @@ public sealed class DesktopGame : Game
     ];
 
     private readonly GraphicsDeviceManager _graphics;
-    private readonly ScreenHost _host;
+    private ScreenHost? _host;
+    private GameFolderNotice? _notice;
+    private string? _dropped;
     private readonly Surface _surface = new();
     private readonly InputState _input = new();
     private readonly ScreenTransition _transition = ScreenTransition.ForDesktop(); // M-K9, 0x0C5CE (Integration Runde 12, #492)
@@ -41,13 +43,16 @@ public sealed class DesktopGame : Game
     private KeyboardState _previousKeys;
     private Rectangle _target;
 
-    private readonly GameData _game;
+    private GameData? _game;
 
-    public DesktopGame(GameData game)
+    /// <param name="game">Der Spielordner; null: zuerst die Meldung <see cref="GameFolderNotice"/> mit Ordnerwahl.</param>
+    /// <param name="problem">Meldung für den Fall, dass <paramref name="game"/> fehlt.</param>
+    public DesktopGame(GameData? game, string problem = "")
     {
-        _game = game;
         SettingsSync.Load();
-        _host = new ScreenHost(new Assets(game));
+        var error = problem;
+        if (game is null || !TryBegin(game, out error))
+            _notice = new GameFolderNotice(error, FolderPicker.Pick);
         _graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = Surface.Width * DefaultScale,
@@ -57,6 +62,7 @@ public sealed class DesktopGame : Game
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
         Window.Title = "Eishockey Manager Redone";
+        Window.FileDrop += (_, e) => _dropped = e.Files.FirstOrDefault();
         Window.TextInput += (_, e) =>
         {
             if (!char.IsControl(e.Character))
@@ -68,8 +74,31 @@ public sealed class DesktopGame : Game
     {
         _batch = new SpriteBatch(GraphicsDevice);
         _texture = new Texture2D(GraphicsDevice, Surface.Width, Surface.Height);
-        _host.Show(new TitleScreen(_host));
-        _audio = AudioOutput.Create(_game);
+        if (_host is not null)
+            StartContent();
+    }
+
+    /// <summary>Baut die Oberfläche mit den Originaldateien auf; scheitert das (z. B. em.exe fehlt), die Meldung statt Absturz.</summary>
+    private bool TryBegin(GameData game, out string error)
+    {
+        try
+        {
+            _host = new ScreenHost(new Assets(game));
+            _game = game;
+            error = "";
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            error = $"Die Dateien in '{game.RootDirectory}' lassen sich nicht lesen: {ex.Message}";
+            return false;
+        }
+    }
+
+    private void StartContent()
+    {
+        _host!.Show(new TitleScreen(_host));
+        _audio = AudioOutput.Create(_game!);
         SettingsSync.Apply(_graphics, _audio.Mixer, _host.Current); // startet die Musik
     }
 
@@ -83,7 +112,7 @@ public sealed class DesktopGame : Game
             SettingsSync.ToggleFullscreen();
         if (Pressed(XnaKeys.F8))
             _audio?.Mixer.ToggleMute();
-        SettingsSync.Apply(_graphics, _audio?.Mixer, _host.Current);
+        SettingsSync.Apply(_graphics, _audio?.Mixer, _host?.Current);
 
         UpdateTarget();
         _input.Reset();
@@ -103,11 +132,16 @@ public sealed class DesktopGame : Game
         _input.Text = _typed.ToString();
         _typed.Clear();
 
-        _host.Update(_input);
-        _now = gameTime.TotalGameTime;
-        _transition.Observe(_host, _now);
-        if (_host.ExitRequested)
-            Exit();
+        if (_notice is not null)
+            UpdateNotice();
+        else
+        {
+            _host!.Update(_input);
+            _now = gameTime.TotalGameTime;
+            _transition.Observe(_host, _now);
+            if (_host.ExitRequested)
+                Exit();
+        }
 
         _audio?.Pump();
 
@@ -116,9 +150,35 @@ public sealed class DesktopGame : Game
         base.Update(gameTime);
     }
 
+    /// <summary>Meldung „Spielordner fehlt“: Wahl entgegennehmen und bei gültigem Ordner das Spiel starten.</summary>
+    private void UpdateNotice()
+    {
+        if (_dropped is not null)
+        {
+            _notice!.Offer(_dropped);
+            _dropped = null;
+        }
+        _notice!.Update(_input);
+        if (_notice.ExitRequested)
+            Exit();
+        else if (_notice.Chosen is { } chosen)
+        {
+            if (TryBegin(chosen, out var error))
+            {
+                _notice.Remember();
+                _notice = null;
+                StartContent();
+            }
+            else
+                _notice = new GameFolderNotice(error, FolderPicker.Pick);
+        }
+    }
+
     protected override void Draw(GameTime gameTime)
     {
-        if (!_transition.Draw(_surface, _host.Assets, _now))
+        if (_notice is not null)
+            _notice.Draw(_surface, _input.MouseX, _input.MouseY);
+        else if (!_transition.Draw(_surface, _host!.Assets, _now))
             _host.Draw(_surface);
         _surface.ToRgba(_rgba);
         _texture!.SetData(_rgba);

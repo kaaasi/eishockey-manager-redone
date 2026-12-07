@@ -51,6 +51,10 @@ Die bereitgestellte DOS-Version liegt im privaten Repository
 Den entpackten Inhalt in den Ordner `gamedata/` im Repo-Stamm kopieren oder dorthin verlinken, sodass
 z. B. `gamedata/em.exe`, `gamedata/kb/0.vga` und `gamedata/tore/anzahl` existieren.
 Der Ordner ist per `.gitignore` vom Einchecken ausgeschlossen.
+Das Spiel sucht den Ordner in dieser Reihenfolge: Startargument, Umgebungsvariable `EM_GAMEDATA`, `gamedata` neben dem Programm
+bzw. darüber, zuletzt der gemerkte Pfad (`%APPDATA%\EishockeyManagerRedone\spielordner.txt`, unter Linux `$XDG_CONFIG_HOME`);
+Groß-/Kleinschreibung der DOS-Kopie (`EM.EXE`, `KB\`) ist egal. Ohne Ordner zeigt das Fenster eine Meldung mit Ordnerwahl
+(oder Ordner auf das Fenster ziehen) und merkt die Wahl.
 
 ## Starten
 

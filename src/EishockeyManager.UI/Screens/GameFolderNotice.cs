@@ -1,0 +1,178 @@
+using EishockeyManager.Formats;
+
+namespace EishockeyManager.UI.Screens;
+
+/// <summary>
+/// Meldung beim Start, wenn der Spielordner fehlt (statt stummem Ende ohne Konsole): erklärt, was fehlt, und lässt den Ordner
+/// wählen (Knopf bzw. Enter, Ordner auf das Fenster ziehen). Der gewählte Pfad wird nach erfolgreichem Aufbau gemerkt (<see cref="Remember"/>, <see cref="GameFolderSearch"/>).
+/// [APPROX] Remake-Erweiterung, kein Bildschirm des Originals; im Stil der Meldungsfenster (Rahmen, Titelzeile, Knopf), aber
+/// mit der eingebauten <see cref="EmergencyFont"/> und eigener Palette, weil Schriften und Grafiken des Spiels fehlen.
+/// Kein Spielzustand: reine Startlogik, ohne <see cref="Assets"/>.
+/// </summary>
+public sealed class GameFolderNotice
+{
+    private const byte Black = 0, Frame = 1, Text = 2, Title = 3, Warning = 4, Button = 5, ButtonHot = 6;
+    private const int Left = 16, Right = 304, TextWidth = (Right - Left - 16) / EmergencyFont.GlyphWidth;
+
+    private static readonly Rect ChooseRect = new(24, 188, 130, 20), QuitRect = new(166, 188, 130, 20);
+
+    private static readonly Palette ColorTable = Palette.FromBytes(
+    [
+        0, 0, 0,        // 0 Hintergrund
+        10, 14, 40,     // 1 Fensterfläche
+        60, 60, 60,     // 2 Text (weiß)
+        63, 55, 8,      // 3 Titel (gelb)
+        63, 24, 20,     // 4 Fehler (rot)
+        24, 28, 48,     // 5 Knopf
+        36, 42, 63,     // 6 Knopf unter der Maus
+    ]);
+
+    private readonly string _problem;
+    private readonly Func<string?>? _picker;
+    private readonly string? _rememberedFile;
+
+    /// <param name="problem">Meldung aus <see cref="GameData.TryLocate"/>.</param>
+    /// <param name="picker">Ordnerwahl des Betriebssystems (null = nur Ablegen per Ziehen); gibt den Pfad oder null (Abbruch).</param>
+    /// <param name="rememberedFile">Datei für den gemerkten Pfad (null = Standardort; Tests geben eine eigene an).</param>
+    public GameFolderNotice(string problem, Func<string?>? picker, string? rememberedFile = null)
+    {
+        _problem = problem;
+        _picker = picker;
+        _rememberedFile = rememberedFile;
+    }
+
+    /// <summary>Der gewählte, geprüfte Spielordner; nach dem Setzen startet das Spiel.</summary>
+    public GameData? Chosen { get; private set; }
+
+    /// <summary>Der Nutzer will beenden (Esc oder Knopf).</summary>
+    public bool ExitRequested { get; private set; }
+
+    /// <summary>Hinweis zur letzten Wahl (z. B. „kein Unterverzeichnis kb“); null = keiner.</summary>
+    public string? Error { get; private set; }
+
+    public void Update(InputState input)
+    {
+        if (Chosen is not null || ExitRequested)
+            return;
+        if (input.Pressed(Key.Escape) || input.Clicked(QuitRect))
+            ExitRequested = true;
+        else if (_picker is not null && (input.Pressed(Key.Enter) || input.Clicked(ChooseRect)))
+            Offer(_picker());
+    }
+
+    /// <summary>Prüft einen vom Nutzer gewählten oder auf das Fenster gezogenen Pfad (null = Wahl abgebrochen).</summary>
+    public void Offer(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+        var folder = GameFolderSearch.FindGameFolder(path);
+        if (folder is null)
+        {
+            Error = $"In '{Shorten(path)}' fehlt das Unterverzeichnis 'kb'.";
+            return;
+        }
+        if (GameFolderSearch.FindEntry(folder, "em.exe") is null)
+        {
+            Error = $"In '{Shorten(folder)}' fehlt die Datei em.exe.";
+            return;
+        }
+        try
+        {
+            Chosen = new GameData(folder);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            Error = $"In '{Shorten(folder)}' fehlt das Unterverzeichnis 'kb'.";
+            return;
+        }
+        Error = null;
+    }
+
+    /// <summary>
+    /// Merkt den gewählten Ordner für spätere Starts. Erst aufrufen, nachdem die Oberfläche mit ihm aufgebaut werden konnte,
+    /// damit kein unlesbarer Ordner gemerkt wird. Ohne <see cref="Chosen"/> geschieht nichts.
+    /// </summary>
+    public void Remember()
+    {
+        if (Chosen is not null)
+            GameFolderSearch.Remember(Chosen.RootDirectory, _rememberedFile);
+    }
+
+    public void Draw(Surface surface, int mouseX = -1, int mouseY = -1)
+    {
+        surface.Palette = ColorTable;
+        surface.Clear(Black);
+        surface.Fill(new Rect(Left, 12, Right - Left, 216), Frame);
+        surface.Outline(new Rect(Left, 12, Right - Left, 216), Text);
+        surface.Outline(new Rect(Left + 2, 14, Right - Left - 4, 212), Button);
+
+        var y = 24;
+        Line(surface, "Spielordner nicht gefunden", ref y, Title);
+        y += 6;
+        foreach (var line in Wrap(_problem))
+            Line(surface, line, ref y, Text);
+        y += 6;
+        foreach (var line in Wrap("Der Eishockey Manager braucht eine eigene Kopie der DOS-Version (Ordner mit KB und EM.EXE)."))
+            Line(surface, line, ref y, Text);
+        y += 6;
+        foreach (var line in Wrap(_picker is null
+                     ? "Den Ordner mit den Originaldateien auf dieses Fenster ziehen."
+                     : "Den Ordner wählen (Knopf oder Enter) oder auf dieses Fenster ziehen."))
+            Line(surface, line, ref y, Text);
+        y += 6;
+        if (Error is not null)
+            foreach (var line in Wrap(Error))
+                Line(surface, line, ref y, Warning);
+
+        if (_picker is not null)
+            DrawButton(surface, ChooseRect, "Ordner wählen", mouseX, mouseY);
+        DrawButton(surface, QuitRect, "Beenden", mouseX, mouseY);
+        EmergencyFont.Draw(surface, Left + 8, 214, "Alternativ: Variable EM_GAMEDATA, siehe README", Title);
+    }
+
+    private static void Line(Surface surface, string text, ref int y, byte color)
+    {
+        EmergencyFont.Draw(surface, Left + 8, y, text, color);
+        y += EmergencyFont.LineHeight;
+    }
+
+    private static void DrawButton(Surface surface, Rect r, string label, int mouseX, int mouseY)
+    {
+        surface.Fill(r, r.Contains(mouseX, mouseY) ? ButtonHot : Button);
+        surface.Outline(r, Text);
+        EmergencyFont.Draw(surface, r.X + (r.W - EmergencyFont.Measure(label)) / 2, r.Y + 5, label, Text);
+    }
+
+    /// <summary>Bricht nach Wörtern auf <see cref="TextWidth"/> Zeichen um; zu lange Wörter (Pfade) werden zerteilt.</summary>
+    public static IReadOnlyList<string> Wrap(string text)
+    {
+        var lines = new List<string>();
+        var current = "";
+        foreach (var raw in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var word = raw;
+            while (word.Length > TextWidth)
+            {
+                if (current.Length > 0)
+                {
+                    lines.Add(current);
+                    current = "";
+                }
+                lines.Add(word[..TextWidth]);
+                word = word[TextWidth..];
+            }
+            if (current.Length + word.Length + (current.Length > 0 ? 1 : 0) > TextWidth)
+            {
+                lines.Add(current);
+                current = word;
+            }
+            else
+                current = current.Length > 0 ? current + " " + word : word;
+        }
+        if (current.Length > 0)
+            lines.Add(current);
+        return lines;
+    }
+
+    private static string Shorten(string path) => path.Length <= 30 ? path : "…" + path[^29..];
+}

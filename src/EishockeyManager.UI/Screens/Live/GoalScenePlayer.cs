@@ -103,7 +103,7 @@ public sealed class GoalSceneGraphics
         _game = game;
         _sheets = new() { [233] = SpriteSheet.Load(game.GraphicsPath(233)), [234] = SpriteSheet.Load(game.GraphicsPath(234)),
             [235] = SpriteSheet.Load(game.GraphicsPath(235)) };
-        _builtIn = GoalSceneFigures.LoadBuiltIn(Path.Combine(game.RootDirectory, "em.exe"));
+        _builtIn = GoalSceneFigures.LoadBuiltIn(game.FilePath("em.exe"));
         _palette = Palette.Load(game.GraphicsPath(GoalSceneRink.PaletteGraphic));
         Header = GoalSceneRink.DecodeHeader(File.ReadAllBytes(game.GraphicsPath(GoalSceneRink.HeaderGraphic)));
     }
