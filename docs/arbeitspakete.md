@@ -48,6 +48,8 @@ unten); Runde 35 endet mit der Testversion **0.91** statt v1.0, der Nutzer teste
 - Neue Befunde ohne P0/P1 als P3-Issue an den letzten Lauf der Runde; ein neuer P0/P1 oder eine Verhaltensänderung wird dem
   Nutzer vorgelegt, bevor sie umgesetzt wird.
 - Kein `markerliste.py --write` in dieser Runde (Generatorlauf erst vor v1.0).
+- **Nutzerbefunde (R30-D5 = A, gilt für Runden 30–35):** Befunde mit Label `nutzer-befund` kommen als Plan-Nachtrag in die
+  jeweils laufende Runde, vor deren großen Umbauten.
 
 **Folge (R30-D5 = A, eine Welle je Runde):** Welle 1 `spielordner` (P6) und `dosbox-probe` (P9, Prototyp) parallel
 (Dateien disjunkt); Welle 2 `kommentare` (P4) nach Merge von Welle 1. Steht vorher das Sammel-Issue der Nutzerbefunde, kommen
@@ -131,6 +133,9 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** `git diff --stat` und ein Skript zeigen: nur Kommentarzeilen geändert (Build-Ausgabe der Assemblies ohne
   Doc-Datei gleich); Markerliste ohne `--write` unverändert (gleiche IDs, gleiche Klassen); Prüfregel schlägt bei einem
   eingefügten Verweis an; alle drei Läufe (Änderung an `tools/pruefen.sh`).
+- **Hinweis (Plan-Review #1182 P3-6):** Das Zählmuster trifft auch Fundstellen des Originals wie „Runde 0x5CF3“
+  (`OriginalExport.Cups.cs`); solche Adressangaben bleiben. Die Prüfregel nimmt `Runde 0x…` aus (z. B. `Runde [0-9]+\b` ohne
+  folgendes `x`).
 - **Status:** Go 07.12.2026; Start erst nach Merge von Welle 1 (und ggf. der Spuren der Nutzerbefunde).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
@@ -144,7 +149,7 @@ Plan-Review Sonnet 5.5.
   em.exe geklärt). A706 (D): Fall in Sitzung 2 nicht eingetreten, ggf. Aufnahme ohne Leihspieler.
 - **Vor v1.0 (R20-D3-Zusatz):** Abweichungsliste vorgelegt und entschieden (24.11.2026, Runde 24).
 - **Letzter Schritt vor v1.0 (Nutzer 17.11.2026, #936):** Aufräumen (Runde 27), Abschlussprüfung (Runde 28) und deren Fixes
-  (Runde 29) erledigt; Testversion 0.9 veröffentlicht, v1.0 nach den Fixes aus der Nutzerprobe (Runde 30).
+  (Runde 29) erledigt; Testversion 0.9 veröffentlicht. Nach R30-D5 = A: Testversion 0.91 in Runde 35, v1.0 danach.
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Mit dem Original-Zufall (P1, N6 = A, Nutzer 16.11.2026):** eigene Zufallsquellen der Darstellung (A061, A271, A274, A438,
