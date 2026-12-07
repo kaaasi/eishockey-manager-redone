@@ -23,8 +23,21 @@ internal static class FolderPicker
                     $"$d.Description = '{Title}'; if ($d.ShowDialog() -eq 'OK') {{ [Console]::OutputEncoding = [Text.Encoding]::UTF8; $d.SelectedPath }}");
             if (OperatingSystem.IsMacOS())
                 return Run("osascript", "-e", $"POSIX path of (choose folder with prompt \"{Title}\")");
-            return Run("zenity", "--file-selection", "--directory", $"--title={Title}")
-                   ?? Run("kdialog", "--getexistingdirectory", ".", "--title", Title);
+            return TryRun("zenity", "--file-selection", "--directory", $"--title={Title}")
+                   ?? TryRun("kdialog", "--getexistingdirectory", ".", "--title", Title);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Wie <see cref="Run"/>, aber ein fehlendes Programm (Win32Exception) ergibt null, damit das nächste versucht wird.</summary>
+    private static string? TryRun(string program, params string[] arguments)
+    {
+        try
+        {
+            return Run(program, arguments);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {

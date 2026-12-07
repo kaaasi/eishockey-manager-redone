@@ -4,7 +4,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Meldung beim Start, wenn der Spielordner fehlt (statt stummem Ende ohne Konsole): erklärt, was fehlt, und lässt den Ordner
-/// wählen (Knopf bzw. Enter, Ordner auf das Fenster ziehen). Der gewählte Pfad wird gemerkt (<see cref="GameFolderSearch"/>).
+/// wählen (Knopf bzw. Enter, Ordner auf das Fenster ziehen). Der gewählte Pfad wird nach erfolgreichem Aufbau gemerkt (<see cref="Remember"/>, <see cref="GameFolderSearch"/>).
 /// [APPROX] Remake-Erweiterung, kein Bildschirm des Originals; im Stil der Meldungsfenster (Rahmen, Titelzeile, Knopf), aber
 /// mit der eingebauten <see cref="EmergencyFont"/> und eigener Palette, weil Schriften und Grafiken des Spiels fehlen.
 /// Kein Spielzustand: reine Startlogik, ohne <see cref="Assets"/>.
@@ -86,7 +86,16 @@ public sealed class GameFolderNotice
             return;
         }
         Error = null;
-        GameFolderSearch.Remember(folder, _rememberedFile);
+    }
+
+    /// <summary>
+    /// Merkt den gewählten Ordner für spätere Starts. Erst aufrufen, nachdem die Oberfläche mit ihm aufgebaut werden konnte,
+    /// damit kein unlesbarer Ordner gemerkt wird. Ohne <see cref="Chosen"/> geschieht nichts.
+    /// </summary>
+    public void Remember()
+    {
+        if (Chosen is not null)
+            GameFolderSearch.Remember(Chosen.RootDirectory, _rememberedFile);
     }
 
     public void Draw(Surface surface, int mouseX = -1, int mouseY = -1)

@@ -165,6 +165,7 @@ public sealed class DesktopGame : Game
         {
             if (TryBegin(chosen, out var error))
             {
+                _notice.Remember();
                 _notice = null;
                 StartContent();
             }

@@ -77,7 +77,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
     }
 
     [Fact]
-    public void PickerChoosesFolderAndRemembersIt()
+    public void PickerChoosesFolderAndRemembersItOnlyAfterRemember()
     {
         var folder = Folder("DOS");
         var notice = Notice(() => folder);
@@ -85,6 +85,9 @@ public sealed class SpielordnerMeldungTests : IDisposable
 
         Assert.NotNull(notice.Chosen);
         Assert.Equal(folder, notice.Chosen!.RootDirectory);
+        // Choosing alone writes nothing: the desktop host remembers only after the UI was built (review P3-1).
+        Assert.Null(GameFolderSearch.ReadRemembered(Path.Combine(_temp, "gemerkt.txt")));
+        notice.Remember();
         Assert.Equal(folder, GameFolderSearch.ReadRemembered(Path.Combine(_temp, "gemerkt.txt")));
         Assert.Null(notice.Error);
     }
