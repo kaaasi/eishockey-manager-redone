@@ -13,7 +13,7 @@ public sealed class Assets
         Game = game;
         Palette = game.LoadDefaultPalette();
 
-        var exe = Path.Combine(game.RootDirectory, "em.exe");
+        var exe = game.FilePath("em.exe");
         Mini = BitmapFont.LoadFromExe(exe, FontKind.Mini);
         Flow = BitmapFont.LoadFromExe(exe, FontKind.Flow);
         Bold = BitmapFont.LoadFromExe(exe, FontKind.NewBold);

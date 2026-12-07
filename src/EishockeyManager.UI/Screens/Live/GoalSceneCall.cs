@@ -94,7 +94,7 @@ public static class GoalSceneCall
         (int Home, int Away) goals, int minute)
     {
         var (text, level) = Spectators(game, match.Home, match.Away);
-        var file = GoalScene.Load(Path.Combine(assets.Game.GoalScenesDirectory, scene.Choice.FileName));
+        var file = GoalScene.Load(assets.Game.GoalScenePath(scene.Choice.FileName));
         var header = new GoalSceneHeader(match.Home.Name, match.Away.Name, goals.Home, goals.Away, minute, text);
         return new GoalSceneRequest(file, scene.Goal, scene.Side, level, ColorCode(assets, match.Home),
             ColorCode(assets, match.Away), header, game.Options.LiveMode == GameOptions.PermanentRinkLiveMode);
