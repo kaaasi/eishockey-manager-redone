@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Export eines Remake-Spielstands als Original-Spielstand <c>*.HOK</c> (Spur hok-export, Runde 15, R14-D2 = B). Gegenstück zum
+/// Export eines Remake-Spielstands als Original-Spielstand <c>*.HOK</c>. Gegenstück zum
 /// Import (<see cref="OriginalImport"/>) nach der Feldkarte in <c>docs/formate/spielstand-original.md</c> (Abschnitt „Feldkarte
 /// Remake-Spielstand ↔ HOK“, Grundregeln 1–6 rückwärts):
 /// <list type="number">
@@ -138,7 +138,7 @@ public static partial class OriginalExport
     /// <summary>
     /// Satzfolge einer Liga für den Export. Das Original rechnet den Spielplan aus der festen Tabelle 0x4E7C7 über die Satzfolge
     /// (re-nachtrag.md §4); das Remake bildet ihn je Saison aus <see cref="Schedule.Rounds"/> über die Platznummern 0–11 (nach einem
-    /// Import und in neuen Spielen ab Runde 17, A113: Satzfolge; ältere Spielstände: Rang des Vereinsindex). Damit Spielplan,
+    /// Import und in neuen Spielen, A113: Satzfolge; ältere Spielstände: Rang des Vereinsindex). Damit Spielplan,
     /// Ergebnisse 0xA0CB und Tabelle im Original zusammen passen, gilt die Folge, deren Plan dem des Remakes gleicht: zuerst <see cref="GameState.LeagueSlots"/>, sonst die Indexfolge.
     /// [APPROX] Passt keine (nur synthetische Spielstände), gilt <see cref="GameState.LeagueSlots"/>.
     /// </summary>
@@ -187,9 +187,9 @@ public sealed partial class GameState
     /// <summary>Alle Blöcke eines HOK aus dem Spielstand (siehe <see cref="OriginalExport"/>).</summary>
     internal void WriteOriginal(OriginalSaveWriter w, byte[]? clubDatabase)
     {
-        // Neue Spiele ziehen die Teamwerte seit Spur start-lader beim Spielstart (NewGame.Create, Datei 0x439BB). Fehlen sie noch
+        // Neue Spiele ziehen die Teamwerte beim Spielstart (NewGame.Create, Datei 0x439BB). Fehlen sie noch
         // (Spielstände älterer Schemata, synthetische Aufbauten), zieht der Export sie wie das erste Spiel und stellt danach Teamwerte
-        // und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Review 2026-11-10 B1, Export_IsPure; #903 P3).
+        // und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Export_IsPure).
         if (Clubs.Any(c => c.TeamValues is null))
         {
             var random = Random.Capture();
@@ -259,11 +259,11 @@ public sealed partial class GameState
         w.Block("D0B9")[0] = (byte)Mode;
 
         // [ORIGINAL] Datum DGROUP 0x5A20/0x5A1C/0x5A18 (Monat 0-basiert), Tageszähler 0x3B7 und Tagesindex 0xA969 (sonst gleich),
-        // Saisonzähler 0x3BD, Saisonjahr 0x3BB (FILE01 1993, FILE14 1994). #1128 (Spur hok-rundreise): Nach dem Laden eines im Menü des
+        // Saisonzähler 0x3BD, Saisonjahr 0x3BB (FILE01 1993, FILE14 1994). Nach dem Laden eines im Menü des
         // Markierungstags gesicherten Stands (LoadCounterOffset 1) steht der Zähler einen Tag weiter, der Index bleibt
         // (GameState.LoadQuirk.cs); das Original sichert dann Datum 15.04., Zähler 218, Index 216 – FILE84B (FILE84A geladen, „Neuer“,
         // gesichert; docs/vorlagen/dosbox-aufnahme.md Sitzung 5 A667). Vorher schrieb der Export Index 217 und Datum 14.04.; der
-        // Import lehnte das ab. #1145: Mit Versatz 2 (Import von FILE84) bleibt der Index ebenso stehen (16.04., 219/216); jedes
+        // Import lehnte das ab. Mit Versatz 2 (Import von FILE84) bleibt der Index ebenso stehen (16.04., 219/216); jedes
         // weitere Laden zählt den Zähler weiter, nicht den Index.
         OriginalExport.Write32(w.Block("5A20"), 0, date.Day);
         OriginalExport.Write32(w.Block("5A1C"), 0, date.Month - 1);
@@ -299,8 +299,8 @@ public sealed partial class GameState
         w.Block("0178").AsSpan().Fill(0xFF);
 
         // [ORIGINAL] Zahl der Manager DGROUP 0x386, Manager am Zug 0xA70E (5 = Bundestrainer). 0xA70D = 0xA70E an allen 72
-        // Originalständen (Spur abgleich-dosbox-22, Bericht §3; FILE73–FILE75: zwei Manager, Spieler1 am Zug → 0); vorher
-        // Managerzahl − 1 (Entscheidung Leitstelle, PR #964).
+        // Originalständen (Bericht §3; FILE73–FILE75: zwei Manager, Spieler1 am Zug → 0); vorher
+        // Managerzahl − 1.
         w.Block("0386")[0] = (byte)Managers.Count;
         w.Block("A70E")[0] = (byte)(_nationalTurn ? OriginalImport.NationalRecord : CurrentManager);
         w.Block("A70D")[0] = w.Block("A70E")[0];

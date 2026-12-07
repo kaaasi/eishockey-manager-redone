@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Seite, die der Seitenwähler 0x3A88A nach einem Drittel zeigt (Spur live-verschraenkt, S04).</summary>
+/// <summary>Seite, die der Seitenwähler 0x3A88A nach einem Drittel zeigt.</summary>
 public enum LivePageKind
 {
     /// <summary>Seite 7: Ligapaarungen 0x4E8A3(Liga, 2, Minute, 1).</summary>

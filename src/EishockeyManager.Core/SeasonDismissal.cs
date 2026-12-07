@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>Ausgeschiedener Manager (Saisonablauf).</summary>
 /// <remarks>
-/// [ORIGINAL] Keine Entlassung wegen Schulden (#688, R688S-03; vorher Remake-Regel „acht Wochen unter −1,5 Mio. DM“ aus
+/// [ORIGINAL] Keine Entlassung wegen Schulden (vorher Remake-Regel „acht Wochen unter −1,5 Mio. DM“ aus
 /// <c>docs/anforderungen/bildschirme.md</c>, nie belegt). Selbst nachgelesen (<c>disasm.py … --xref 0x97EA 0x97ED</c>): Alle
 /// Vergleiche des Kontos (DGROUP 0x97EA + 0x1AF · Manager) in em.exe sind Vermögensrechnung im Bildschirm „Verein“ (Datei
 /// 0x2E20C), Prüfung im Stadionaufbau (0x3E11A), Stadionauftrag (0x3EADB), Sollzinsen im Tagesabschluss (0x3EE05), Kauf
@@ -15,7 +15,7 @@ namespace EishockeyManager.Core;
 public sealed partial class Manager
 {
     /// <summary>
-    /// Ausgeschieden – spielt nicht mehr mit. Kein Weg des Spiels setzt das Kennzeichen mehr (R688S-03); es bleibt für ältere
+    /// Ausgeschieden – spielt nicht mehr mit. Kein Weg des Spiels setzt das Kennzeichen mehr; es bleibt für ältere
     /// Spielstände und für den Hot-Seat-Ablauf (<c>SeasonFlow.CheckDismissed</c>: Zug an den nächsten aktiven Manager, Spielende,
     /// wenn keiner mehr aktiv ist).
     /// </summary>

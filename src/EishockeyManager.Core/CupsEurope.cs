@@ -20,11 +20,11 @@ namespace EishockeyManager.Core;
 ///   Europacupsieger (DGROUP 0x388), das Meisterfoto erscheint nur für einen deutschen Sieger (Index &lt; 64).
 ///   Video (Karriere 29:41): „Europacupsieger SC Preussen Berlin“ zwischen dem 20. und 22. Spieltag.</item>
 /// </list>
-/// A004 (Spur wettbewerbe-rest, Teil 2): [ORIGINAL] „Stärke“ der Auslosung ist 0x4D316 (Datei 0x34401–0x3440A, Vergleich
+/// A004: [ORIGINAL] „Stärke“ der Auslosung ist 0x4D316 (Datei 0x34401–0x3440A, Vergleich
 /// mit 0x46): Mittel der sechs Vereinsfelder 0x18–0x1D (Kondition, Technik, Form von Abwehr und Sturm,
 /// <see cref="SpectatorRules.Strength"/>) – mit der Form der Europapokal-Gegner random(45, 55) − 5 (Lader, Index &gt; 64), nicht
-/// der Datenbankwert allein (bis Runde 16). [ORIGINAL] Auch die erste Auslosung beim Spielstart liest die gewürfelten Werte:
-/// Lader Datei 0x439BB vor der Spielvorbereitung, Tabelle 0x341AB erst Datei 0x43A8C (Spur start-lader, A418; bis dahin
+/// der Datenbankwert allein. [ORIGINAL] Auch die erste Auslosung beim Spielstart liest die gewürfelten Werte:
+/// Lader Datei 0x439BB vor der Spielvorbereitung, Tabelle 0x341AB erst Datei 0x43A8C (A418; bis dahin
 /// Datenbankstärke ohne Streuung und Form 45). Der zweite Datenbankwert (Sturm) wird nicht geführt (A078).
 /// </remarks>
 public sealed partial class EuropeanCup : ISeasonCompetition
@@ -100,7 +100,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         Winner = null;
         GermanEntrants = Entrants(game);
 
-        // Spur zufallsstrom, Teil 4 (N3 = B): aus dem gemeinsamen Strom (vorher CupRandom).
+        // Aus dem gemeinsamen Strom (vorher CupRandom).
         var random = game.Random;
         for (var slot = 0; slot < Teams; slot++)
         {
@@ -147,7 +147,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         if (date < 0 || Winner is not null)
             return;
         var played = GroupsOn(date).SelectMany(g => g.Play(date % GroupDates, day, game, game.Random)).ToList();
-        game.SettleCupMatches(played, importance: SpectatorRules.EuropeanCupImportance(date)); // Spur heimspiel-statistik
+        game.SettleCupMatches(played, importance: SpectatorRules.EuropeanCupImportance(date)); //
 
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         if (played.Count > 0)

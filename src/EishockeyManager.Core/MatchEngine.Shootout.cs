@@ -9,7 +9,7 @@ namespace EishockeyManager.Core;
 public readonly record struct ShootoutShot(int Side, bool Goal, GoalSceneChoice? Scene);
 
 /// <summary>
-/// Penaltyschießen nach der Verlängerung (Spur spielberechnung-komplett, Teil 5). Fundstellen:
+/// Penaltyschießen nach der Verlängerung. Fundstellen:
 /// <c>docs/spielberechnung.md</c> §19.
 /// </summary>
 public static partial class OriginalMinutes
@@ -38,11 +38,11 @@ public static partial class OriginalMinutes
 
     /// <summary>
     /// Penaltyschießen wie <see cref="Shootout(Random, bool)"/>; im Zweig mit Anzeige die Schüsse an <paramref name="report"/>
-    /// (<see cref="ShootoutShots"/>). A472/T7 (Spur torszene-dauer Teil 2, <c>docs/analyse/torszene-dauer.md</c> §6):
+    /// (<see cref="ShootoutShots"/>). A472/T7 (<c>docs/analyse/torszene-dauer.md</c> §6):
     /// [ORIGINAL] Je Schuss ruft 0x3901B die Torszene 0x53C57 mit Art = Treffer, Penalty-Kennzeichen 1 und Minute 0x78
     /// (Datei 0x39479–0x394C5). Mit Darstellung <c>[0x226]</c> ≠ 0 läuft sie auf dem eigenen Eis des Penaltyschießens
     /// (Datei 0x3937F–0x393D8: <c>0x5A55</c> = 1) und spielt die Szene; deren Wahl 0x575C3 zieht wie im Spiel aus dem
-    /// Spielzufall (R18-D3 = A, <see cref="GoalSceneSelection.Choose"/> mit Penalty, also nach den beiden ersten Zügen
+    /// Spielzufall (<see cref="GoalSceneSelection.Choose"/> mit Penalty, also nach den beiden ersten Zügen
     /// random(2, Penalty)). [APPROX] Der Torschütze 0x541D9 (Art 0/1, ohne Bedingung) zieht im Original danach weiter; das
     /// Remake zieht dort wie bisher nichts.
     /// </summary>

@@ -59,15 +59,15 @@ public static class SquadSetup
     /// Kader aller Vereine für den Import eines Originalspielstands (<paramref name="forImport"/>; der Import ersetzt Pool und
     /// Managerkader danach aus dem Spielstand) und für Aufbauten ohne <see cref="NewGame.Create"/>. [APPROX] Werte und Markt
     /// kommen hier aus einer eigenen Quelle aus der Saat; der Spielstart selbst zieht in der Reihenfolge des Originals aus dem
-    /// gemeinsamen Strom (<see cref="BuildStartPool"/>, <see cref="FinishStartSquads"/>; Spur zufallsstrom, Teil 3).
-    /// Ergänzte Plätze ziehen beim Import keine Spieler aus Computervereinen (Platzhalter, wie vor #736).
+    /// gemeinsamen Strom (<see cref="BuildStartPool"/>, <see cref="FinishStartSquads"/>).
+    /// Ergänzte Plätze ziehen beim Import keine Spieler aus Computervereinen (Platzhalter, wie vor).
     /// </summary>
     public static void Initialize(GameState game, int seed, bool forImport = false)
     {
         var random = ComputerSquadSource(seed);
-        // Spur transfer-vertraege-komplett, Teil 5: Spielerpool vor den Kadern; seine Datenbankspieler fehlen dann den
-        // Computervereinen (jeder Name nur einmal, Entscheidung Nutzer 01.11.2026). Spur zufallsstrom (A212): gemeinsamer Strom.
-        game.TransferMarket.ReservePool(game, managerSlots: !forImport); // Spur pool (#743): Import ohne Managerplätze
+        // Spielerpool vor den Kadern; seine Datenbankspieler fehlen dann den
+        // Computervereinen (jeder Name nur einmal 01.11.2026). (A212): gemeinsamer Strom.
+        game.TransferMarket.ReservePool(game, managerSlots: !forImport); // Import ohne Managerplätze
         var startLeague = StartLeagues(game);
         var startBase = startLeague.ToDictionary(e => e.Key, e => StartBase(e.Value.League, e.Value.Strength));
         var names = new NameDraw(game);
@@ -98,7 +98,7 @@ public static class SquadSetup
     private static Random ComputerSquadSource(int seed) => new(unchecked(seed * 7919 + 17));
 
     /// <summary>
-    /// Spielstart, Schritt „Pool“ (Spur zufallsstrom, Teil 3): Poolaufbau mit den Kaderplätzen der Manager aus dem gemeinsamen
+    /// Spielstart, Schritt „Pool“: Poolaufbau mit den Kaderplätzen der Manager aus dem gemeinsamen
     /// Strom (<see cref="TransferMarket.ReserveStartPool"/>; [ORIGINAL] Datei 0x29896 → 0x5AF50, Kaderplätze Datei 0x5B0BB–0x5B2BE).
     /// </summary>
     /// <returns>Namen, die der Poolaufbau außerhalb des Pools vergeben hat (für <see cref="TransferMarket.RenameStartNationals"/>).</returns>
@@ -136,7 +136,7 @@ public static class SquadSetup
     /// <see cref="ManagedSquadSize"/>, Name vom Datenbankplatz des Vereins (0x5AA34), der Datenbankplatz läuft über alle Arten weiter
     /// (bei 2/8/10 werden die Datenbank-Verteidiger auf Platz 11 und 12, im Video LANGHOFF und RIEMER, zu Stürmern); ein leerer
     /// Datenbankplatz bekommt einen Namen der Art aus einem anderen Verein (0x5AAA0, <see cref="NameDraw"/>; FILE01 KÖLNER EC:
-    /// Platz 12 UVIRA, Platz 25 LALA). A394 (Spur kader-regeln): [ORIGINAL] ein leerer Datenbankplatz bleibt an seiner Stelle
+    /// Platz 12 UVIRA, Platz 25 LALA). A394: [ORIGINAL] ein leerer Datenbankplatz bleibt an seiner Stelle
     /// (kb\23.vga: EC HARZ BRAUNLAGE Platz 8, EHC STRAUBING Platz 10, 1.EV WEIDEN Platz 8 leer, dahinter Verteidiger), der Platz
     /// kommt aus <see cref="FromDatabase"/>. [APPROX] Spieler ohne gemerkten Platz (Aufbauten ohne <see cref="NewGame.Create"/>,
     /// Import) zählen wie bisher ab Anfang der Art.

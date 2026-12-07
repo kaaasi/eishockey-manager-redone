@@ -12,7 +12,7 @@ public readonly record struct ScoreboardScene(int Minute, int Side, bool Goal, G
 public readonly record struct ScoreboardPenaltyReason(int Minute, int Side, int Reason);
 
 /// <summary>
-/// Zufall der Live-Anzeige im Spielkern (Spur livespiel-kern, Teil A4, L4/L7-Kern; Entscheidung Nutzer R18-D3 = A):
+/// Zufall der Live-Anzeige im Spielkern (Teil A4, L4/L7-Kern):
 /// Züge, die das Original nur mit Anzeige macht, zieht der Kern unter der Bedingung des Originals aus dem Spielzufall – auch
 /// ohne offenen Bildschirm, damit die Zufallsfolge wie im Original verschoben wird.
 /// <list type="bullet">
@@ -26,7 +26,7 @@ public readonly record struct ScoreboardPenaltyReason(int Minute, int Side, int 
 ///   unter 70 (Datei 0x5252A–0x5253B) und zieht bei der 2-Minuten-Strafe random(0, 12) (Datei 0x52A9A–0x52AA8); die
 ///   5-Minuten-Strafe nimmt Index 5 ohne Zug (Datei 0x52A94).</item>
 /// <item>[APPROX] Die Wiederholung einer Szene mit Taste „r“/„w“ (bis dreimal, Datei 0x54033–0x54069) zieht im Original neu;
-///   sie ist Sache des Bildschirms (Spur C). Die Rückkehr der Torszene bei einem Managerverein mit zu wenigen fitten Spielern
+///   sie ist Sache des Bildschirms. Die Rückkehr der Torszene bei einem Managerverein mit zu wenigen fitten Spielern
 ///   (<c>120h:66h</c>, Datei 0x53D73–0x53D89) ist nicht nachgebaut.</item>
 /// </list>
 /// </summary>
@@ -125,7 +125,7 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>
-    /// Tormeldung nach einem Tor einer Paarung ohne Reihe (Spur zusehen-rest, A832; Ziel <see cref="MatchEngine.NoticeTarget"/>).
+    /// Tormeldung nach einem Tor einer Paarung ohne Reihe (A832; Ziel <see cref="MatchEngine.NoticeTarget"/>).
     /// [ORIGINAL] Datei 0xABF8–0xAC10: Spielstand aus dem Ergebnisbyte vor dem Tor, die Seite des Schützen + 1, das Heimbyte
     /// ohne die Marke 30 (<c>sub 0x1E</c> solange &gt; 0x1D); der Bericht des Remakes zählt das Tor schon und führt keine
     /// Marke, das ist derselbe Stand. Nicht nach dem Abbruch in der Verlängerung (0xA642–0xA650 kehrt vorher zurück).
@@ -138,7 +138,7 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>
-    /// Dauer-Eisfeld (A472, Spur torszene-dauer Teil 2; <c>docs/analyse/torszene-dauer.md</c> §2, §5). [ORIGINAL] Mit Darstellung 2
+    /// Dauer-Eisfeld (A472; <c>docs/analyse/torszene-dauer.md</c> §2, §5). [ORIGINAL] Mit Darstellung 2
     /// ersetzt der Spieltagsablauf 0x36B5D den Live-Bildschirm durch das Eisfeld: ist <c>DGROUP 0x5A56</c> (Live-Anzeige, von der
     /// Abrechnung 0x544C0 gesetzt) ≠ 0 und <c>[0x226]</c> = 2, setzt er vor dem ersten Drittel <c>0x5A56</c> = 0 und
     /// <c>0x5A55</c> = 1 (Datei 0x3710B–0x37171) und in der Verlängerung ebenso (Datei 0x37220–0x37233). Was im Spielkern an

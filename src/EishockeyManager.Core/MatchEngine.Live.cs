@@ -25,7 +25,7 @@ public enum MatchCompetition
 }
 
 /// <summary>
-/// Anschluss der Spielberechnung des Originals an die Vereine des Remakes (Spur spielberechnung, Teil 3).
+/// Anschluss der Spielberechnung des Originals an die Vereine des Remakes.
 /// Fundstellen: <c>docs/spielberechnung.md</c> §11.
 /// </summary>
 public static partial class MatchEngine
@@ -46,7 +46,7 @@ public static partial class MatchEngine
     /// <summary>
     /// Spiel mit der Berechnung des Originals, Ereignissen und Spielerzählern.
     /// <list type="number">
-    /// <item>[ORIGINAL] Spielwertung 0:2/2:0 ohne Berechnung bei nicht spielfähigem Managerverein (0x36DC5, #165).</item>
+    /// <item>[ORIGINAL] Spielwertung 0:2/2:0 ohne Berechnung bei nicht spielfähigem Managerverein (0x36DC5).</item>
     /// <item>[ORIGINAL] Spiele ohne Managerverein (Pokale, Play-offs, Aufstiegsrunde): schneller Weg 0x3731F
     ///   (<see cref="OriginalMinutes.FastCupResultWithTie"/>), wenn der Anzeigeschalter des Wettbewerbs aus ist (DGROUP 0x227–0x229
     ///   für DEB-Pokal, Europapokal und WM-Gruppe; Feld „Ergebnisse“ der Meldungsmatrix 0x21E/0x221/0x224 für Play-offs und
@@ -62,10 +62,10 @@ public static partial class MatchEngine
     public static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
         bool knockOut, Random random)
     {
-        // Spur livespiel-kern A5: Vorbereitung und Abschluss gemeinsam mit dem Minutenschritt (MatchEngine.LiveStep.cs),
+        // Vorbereitung und Abschluss gemeinsam mit dem Minutenschritt (MatchEngine.LiveStep.cs),
         // herausgelöst ohne Verhaltensänderung (gleiche Züge in gleicher Reihenfolge).
         if (PlayWithDriver(game, home, away, competition, knockOut, random) is { } live)
-            return live; // Spur livespiel-ui-2 B2: Managerpaarung über den Live-Bildschirm (MatchEngine.LiveDriver.cs)
+            return live; // Managerpaarung über den Live-Bildschirm (MatchEngine.LiveDriver.cs)
         var match = BeginMatch(game, home, away, competition, knockOut, random);
         if (match.Report is null)
             FinishMinuteLoop(match, PlayWithScoreboard(match.Row,
@@ -75,7 +75,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Vorbereitete Paarung (Spur livespiel-kern A5): Ergebnis der Vorbereitung von <see cref="PlayWithEvents"/> bis vor die
+    /// Vorbereitete Paarung: Ergebnis der Vorbereitung von <see cref="PlayWithEvents"/> bis vor die
     /// Minutenschleife. <see cref="Report"/> ist bei Spielwertung und schnellem Weg schon gesetzt, sonst null.
     /// </summary>
     internal sealed class MatchSetup
@@ -93,7 +93,7 @@ public static partial class MatchEngine
 
         /// <summary>
         /// Live-Anzeige am Spieltag (DGROUP 0x5A56). Beim Anlegen der Stand bis zu dieser Paarung; im Minutenschritt setzt
-        /// <see cref="LiveMatchDay.Begin"/> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs (R26-G1).
+        /// <see cref="LiveMatchDay.Begin"/> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs.
         /// </summary>
         public bool DayActive { get; set; }
 
@@ -103,7 +103,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// Nimmt die Paarung den schnellen Pokalweg 0x3731F statt der Minutenschleife (ohne Spielwertung geprüft)? Gemeinsam für
-    /// <see cref="BeginMatch"/> und die Termine mit mehreren Paarungen (<see cref="PlayDate"/>, Spur live-verschraenkt Teil 2b).
+    /// <see cref="BeginMatch"/> und die Termine mit mehreren Paarungen (<see cref="PlayDate"/>).
     /// Siehe die Fundstellen in <see cref="BeginMatch"/>.
     /// </summary>
     internal static bool FastCupPath(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut)
@@ -148,10 +148,10 @@ public static partial class MatchEngine
         }
         var homeManaged = IsManaged(game, home);
         var awayManaged = IsManaged(game, away);
-        // Spur livespiel-kern A1: [ORIGINAL] Anzeigereihe aus der Spielabrechnung 0x544C0 (nach der Spielwertung, vor dem Spiel).
-        game.PrepareMatchGate(home, away, competition); // #837: [ORIGINAL] Zuschauer aus 0x544C0 vor dem Spiel (MatchGate.cs)
+        // [ORIGINAL] Anzeigereihe aus der Spielabrechnung 0x544C0 (nach der Spielwertung, vor dem Spiel).
+        game.PrepareMatchGate(home, away, competition); // [ORIGINAL] Zuschauer aus 0x544C0 vor dem Spiel (MatchGate.cs)
         var scoreboardRow = ScoreboardRow(game, home, away, competition);
-        // A837/A840 (Spur zusehen-rest, Teil 2): [ORIGINAL] Managerpaarung = Paarung steht in der Reihenliste DGROUP 0x233
+        // A837/A840: [ORIGINAL] Managerpaarung = Paarung steht in der Reihenliste DGROUP 0x233
         // (0x52B91, Datei 0x37E7B Liga bzw. 0x38277 Pokal: Merker [bp-0xF] je Minute; 0x977F Datei 0x097E6). Die Reihe hängt
         // 0x544C0 an, wenn Heim- oder Gastverein zum Zusehen markiert ist (LiveScoreboard); beide Vereine der Paarung stehen
         // dann in der Liste. Vereinsfeld 0x16 (IsManaged) entscheidet nur Verletzungen (0x37ECF), Strafspieler (0x35AB8) und
@@ -170,22 +170,22 @@ public static partial class MatchEngine
         CountAtKickOff(game, away, awayTeam, competition);
         PrepareFromClubFields(game, home, away, homeTeam, awayTeam, homeManaged, awayManaged);
         // A071: Merker [0xA70E] des Spieltagsablaufs für die Minutenschleife (MatchEngine.TurnManager.cs).
-        // A472 (Spur torszene-dauer): mit Dauer-Eisfeld ist 0x5A56 in den Minuten 0 (OriginalMinutes.PermanentRink).
+        // A472: mit Dauer-Eisfeld ist 0x5A56 in den Minuten 0 (OriginalMinutes.PermanentRink).
         homeTeam.TurnManager = awayTeam.TurnManager = TurnManagerOf(game, competition,
             (game.LiveScoreboard?.Active ?? false) && !OriginalMinutes.PermanentRink(game.Options));
         MatchReport? report = null;
         // [ORIGINAL] Datei 0x3702E–0x37085: Pokalspiel mit eingeschaltetem Anzeigeschalter (DGROUP 0x227 DEB-Pokal, Code 6;
         // 0x228 Europapokal, Code 3/5; 0x229 WM-Gruppe, Code 8; GameOptions.CupMatchUsesMinuteLoop) läuft durch die
         // Minutenschleife 0x37088, sonst der schnelle Weg 0x3731F. Die WM-Endrunde (Code 10, 0x31017) prüft keinen Schalter
-        // und nimmt immer den schnellen Weg (R9S-02, #350; Erreichen von 0x36B5D aus 0x31017 aus dem Aufrufmuster geschlossen,
-        // Überlagerungssprung 0xF0:0x70 nicht aufgelöst – R9S-07, #358). Anschluss optionen-wirkung, Integration Runde 9.
-        // Play-offs/Aufstiegsrunde (Code 1) ebenso, Schalter = Feld „Ergebnisse“ der Meldungsmatrix (0x37058–0x37085, #351).
+        // und nimmt immer den schnellen Weg (Erreichen von 0x36B5D aus 0x31017 aus dem Aufrufmuster geschlossen,
+        // Überlagerungssprung 0xF0:0x70 nicht aufgelöst –). Anschluss optionen-wirkung.
+        // Play-offs/Aufstiegsrunde (Code 1) ebenso, Schalter = Feld „Ergebnisse“ der Meldungsmatrix (0x37058–0x37085).
         // [APPROX] Das Original entscheidet je Spieltag (Merker 0x36FEA „ein Managerverein spielt“, einmal je Tag in
         // GameState.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
         // den Codeprüfungen liegt, auch die WM-Endrunde – [APPROX], denn dass die WM-Endrunde 0x36B5D überhaupt erreicht, ist
-        // nur aus dem Aufrufmuster geschlossen, R9S-07, #358), das Remake
-        // je Paarung (Vorgabe, Entscheidung Nutzer 01.11.2026); das Verhalten des Originals gibt es als Einstellung
-        // GameOptions.ManagerDayMinuteLoop (R14-D4 = A, #349). Den WM-Schalter setzt im Bundestrainer-Abschnitt
+        // nur aus dem Aufrufmuster geschlossen), das Remake
+        // je Paarung (Vorgabe 01.11.2026); das Verhalten des Originals gibt es als Einstellung
+        // GameOptions.ManagerDayMinuteLoop. Den WM-Schalter setzt im Bundestrainer-Abschnitt
         // die Ernennung (0x5541F/0x5545F, Sicherung 0x22C) und stellt das Saisonende zurück (0x5575A; GameState.Watch.cs, A541).
         LastRules = rules;
         if (FastCupPath(game, home, away, competition, knockOut))
@@ -204,11 +204,11 @@ public static partial class MatchEngine
             if (shootout)
             {
                 // [ORIGINAL] 0x376F0–0x377A3: random(0, 2) je Seite bis ungleich, Heim + 30 als Penaltymarke (Play-offs und
-                // DEB-Pokal: ein Wurf, Gleichstand bleibt und zählt für den Gast bzw. im DEB-Pokal für den Heimverein, #925 (b),
-                // Spur re-reste Teil 2). DEB-Pokal mit offener Paarung dahinter (RR-01, Review #965): auch ein ungleiches Ergebnis
+                // DEB-Pokal: ein Wurf, Gleichstand bleibt und zählt für den Gast bzw. im DEB-Pokal für den Heimverein, 
+                //). DEB-Pokal mit offener Paarung dahinter (RR-01): auch ein ungleiches Ergebnis
                 // bekommt den Wurf (bis ungleich, eine Marke) – dann ist der Stand vor dem Wurf kein Gleichstand.
                 // Der Bericht hält den Stand vor dem Wurf (Spielerzähler nur für echte Tore) und die Zusatztore getrennt; den
-                // Endstand mit Marke bildet CupMatch.FromReport (Spur wettbewerbe-spiel, Teil 1).
+                // Endstand mit Marke bildet CupMatch.FromReport.
                 report.ShootoutHomeWins = hg > ag;
                 report.ShootoutGoals = (hg - tie, ag - awayBefore);
                 report.HomeGoals = tie;
@@ -225,7 +225,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// Spielvorbereitung 0x8365 (<see cref="PrepareMatch"/>) mit den Stärken, die das Original zu diesem Zeitpunkt liest (A080,
-    /// Spur teamwert-aufstellung). [ORIGINAL] 0x977F bildet die Reihenwerte eines Managervereins (Vereinsfeld 0x16 ≠ 0) im Spiel nur
+    ///). [ORIGINAL] 0x977F bildet die Reihenwerte eines Managervereins (Vereinsfeld 0x16 ≠ 0) im Spiel nur
     /// dann aus den Spielern (0x98F8), wenn der Verein in der Liste DGROUP 0x233 steht (Datei 0x097DC–0x097F0, 0x52B91), sonst aus
     /// den Vereinsfeldern 0x18–0x1D (Datei 0x097F3–0x0984F). Der Spieltagsablauf 0x36B5D leert die Liste (Datei 0x36B8E–0x36BBF)
     /// und ruft 0x8365 für alle Paarungen (Datei 0x36D12/0x36D49), bevor der Live-Bildschirm 0x5353C sie in der Minutenschleife
@@ -268,7 +268,7 @@ public static partial class MatchEngine
         if (match.KnockOut && report.HomeGoals == report.AwayGoals)
         {
             // Teil 5: [ORIGINAL] nach der Verlängerung noch unentschieden → Penaltyschießen 0x3901B (aus 0x32AA3).
-            // A077 (Spur wettbewerbe-rest, Teil 2): [ORIGINAL] Zuordnung der Zeilen DGROUP 0x5C4B + 32 · Zeile: 0x36B5D ruft
+            // A077: [ORIGINAL] Zuordnung der Zeilen DGROUP 0x5C4B + 32 · Zeile: 0x36B5D ruft
             // 0x32AA3 nur mit K.-o.-Merker (Argument 3, Datei 0x371F0) – erst ohne Schalter (Gleichstand + 30 markieren,
             // 0x37211), nach der Verlängerung 61–70 mit Schalter 1 (0x3728B → 0x32DE3–0x32DF5). Mit K.-o.-Merker rufen nur
             // DEB-Pokal (Maske 1 = Zeile 0, Datei 0x5504A/0x35E81), Play-offs (Maske 4 bzw. 0xC = Zeile 2, Datei
@@ -276,7 +276,7 @@ public static partial class MatchEngine
             // überspringt 0x32D13–0x32D1F, Europapokal (0x314A4), WM-Gruppe (0x30F58) und Freundschaftsspiel (0x30395)
             // haben keinen K.-o.-Merker. Das ist genau knockOut des Remakes (Liga, Aufstiegsrunde, Gruppen: false).
             // [APPROX] Plätze mit Ergebnisbyte > 0x63 (DGROUP 0xD014/0xCCB2, Paarung ohne Spiel) führt das Remake nicht.
-            // A101; A472/T7 (Spur torszene-dauer): Schüsse und Szenen für das eigene Eis des Penaltyschießens.
+            // A101; A472/T7: Schüsse und Szenen für das eigene Eis des Penaltyschießens.
             var goals = OriginalMinutes.Shootout(match.Random, match.Home.WatchedLive || match.Away.WatchedLive, report,
                 match.Game.Options);
             report.ShootoutGoals = goals;
@@ -300,7 +300,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// Testhaken: Regeln des letzten <see cref="PlayWithEvents"/> je Thread (kein Spielzustand, nicht gespeichert). Nur für
-    /// <c>EishockeyManager.Core.Tests</c> sichtbar (InternalsVisibleTo), Review #797 P3.
+    /// <c>EishockeyManager.Core.Tests</c> sichtbar (InternalsVisibleTo).
     /// </summary>
     [ThreadStatic]
     internal static MatchRules? LastRules;
@@ -330,7 +330,7 @@ public static partial class MatchEngine
     /// <item>Form 0x1C/0x1D: [ORIGINAL] random(45, 55), Europapokal-Gegner (Index &gt; 64) 5 weniger, aus dem Lader.
     ///   Tagesform 0x17: [ORIGINAL] random(47, 53) aus dem Lader, nach Ligaspielen nachgeführt (<see cref="UpdateDayForm"/>).</item>
     /// <item>Einsatz 0x26 und Angriff 0x2C: hier vorläufig Automatik bzw. eigene Taktik beim Stand 0:0 gegen den Teamwert;
-    ///   die Spielvorbereitung 0x8365 (<see cref="PrepareMatch"/>, #772) setzt sie in <see cref="PlayWithEvents"/> wie im
+    /// die Spielvorbereitung 0x8365 (<see cref="PrepareMatch"/>) setzt sie in <see cref="PlayWithEvents"/> wie im
     ///   Original. In Managerpaarungen führt der Minutenablauf sie nach dem Spielstand nach.</item>
     /// <item>Energie 0x1E = <see cref="PreparedEnergy"/>. Reihe 0 bleibt auf dem Eis: [ORIGINAL] für Paarungen ohne
     ///   Manager; in Managerpaarungen Energie und Reihenwechsel je Minute (0x87F7, 0x8EF2, <c>docs/spielberechnung.md</c> §13).</item>
@@ -343,7 +343,7 @@ public static partial class MatchEngine
     ///   Taktik je Minute; Strafen und Verletzungen wählen dann ihre Spieler aus dem ganzen Kader
     ///   (<see cref="LiveTeam.PenaltySquad"/>, 0x378C5 Datei 0x379A3).</item>
     /// <item>Nationalteams (Vereinsplätze 52–63 ohne Kader, auch das Land des Bundestrainers): [ORIGINAL] eigene Teamwerte,
-    ///   beim Bundestrainer Kader, Taktik und Strafspieler – <see cref="NationalLiveTeam"/> (Spur wettbewerbe-spiel, Teil 3).</item>
+    ///   beim Bundestrainer Kader, Taktik und Strafspieler – <see cref="NationalLiveTeam"/>.</item>
     /// </list>
     /// </summary>
     public static LiveTeam LiveTeamOf(GameState game, Club club, Club opponent, bool managed, bool managerMatch)
@@ -352,7 +352,7 @@ public static partial class MatchEngine
         {
             var nation = NationalLiveTeam(game, club.Index, game.NationalMatchStrength(club.Index),
                 IsNation(opponent) ? game.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
-            // A912 (#1103): [ORIGINAL] Vereinsfeld 0x16 des Bundestrainer-Landes = 6 (A084); Strafe (Datei 0x35ABC–0x35AC6) und
+            // A912: [ORIGINAL] Vereinsfeld 0x16 des Bundestrainer-Landes = 6 (A084); Strafe (Datei 0x35ABC–0x35AC6) und
             // Energieschritt (Datei 0x08834/0x08A3E) setzen [0xA70E] = 0x16 − 1 = 5 (a912_verletzungsmerker.py, Abschnitt 1).
             if (game.NationalCoach is { } coach && coach.Nation == club.Index)
                 nation.ManagerSlot = NationalCoach.ManagerRecord;
@@ -366,7 +366,7 @@ public static partial class MatchEngine
         // sie, solange der Verein nicht in der Liste DGROUP 0x233 steht (Datei 0x097F3–0x0984F), sonst die Spieler (0x98F8,
         // LiveSquad). Die Tagesform 0x17 gilt für alle Vereine.
         // [ORIGINAL] Der Lader begrenzt nicht (Byte bis v + v/10, also bis 101); begrenzt wird erst in 0x977F
-        // (OriginalMatch.LineValues). Untergrenze: Streuung ≥ −v/10, also nie negativ (Review R8-A03).
+        // (OriginalMatch.LineValues). Untergrenze: Streuung ≥ −v/10, also nie negativ.
         var (defense, attack) = ClubFieldValues(club);
         var manager = game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index);
         LiveSquad? squad = null;
@@ -405,9 +405,9 @@ public static partial class MatchEngine
             Effort = IsNation(club) ? club.Tactics.EffectiveEffort(0, 0, value, opponentValue) : club.Tactics.MatchEffort,
             AttackLevel = IsNation(club) ? club.Tactics.EffectiveAttack(0, 0, value, opponentValue) : club.Tactics.MatchAttack,
             Energy = PreparedEnergy,
-            // #872: [ORIGINAL] Die Spielvorbereitung 0x84D7 lässt die Reihen 0x2E/0x30 aus dem Vorspiel stehen (Datei 0x84EB–0x857D,
+            // [ORIGINAL] Die Spielvorbereitung 0x84D7 lässt die Reihen 0x2E/0x30 aus dem Vorspiel stehen (Datei 0x84EB–0x857D,
             // nur die Minuten 0x2F/0x31 auf 0); Squad.Tactics.Lines.cs. A838: 0x2C Bit 3 (Torhüter draußen am Ende des
-            // Vorspiels) setzt vorher Abwehrreihe 2 (BeginMatch, Squad.Tactics.GoaliePulled.cs; Review #881 P3-3b, #882).
+            // Vorspiels) setzt vorher Abwehrreihe 2 (BeginMatch, Squad.Tactics.GoaliePulled.csb).
             DefenseLine = club.Tactics.MatchDefenseLine,
             AttackLine = club.Tactics.MatchAttackLine,
             Tactics = managerMatch ? club.Tactics : null,
@@ -442,7 +442,7 @@ public static partial class MatchEngine
     /// <item>Computervereine (auch Nationalteams aus <c>RatedNation</c> und Europapokal-Gegner): [ORIGINAL] nur die
     ///   Datenbankstärke – 0x977F liest die Vereinsfelder, das Original führt für Computervereine keine Spieler (Datei
     ///   0x9C63 ff., docs/spielberechnung.md §7); die Felder wandern über 0x9D1B/0x58DC (<see cref="DriftTeamValues"/>,
-    ///   Streuung in <see cref="ClubFieldValues"/>). Spur wettbewerbe-spiel, Runde 12, Teil 3 (A174; Entscheidung Nutzer
+    /// Streuung in <see cref="ClubFieldValues"/>). Teil 3 (A174
     ///   02.11.2026): vorher verschob die Remake-Aufstellung auch diese Stärke.</item>
     /// <item>Managervereine (<see cref="IsManaged"/>): <see cref="ManagedClubValue"/> – Vereinsfelder aus der Aufstellung.</item>
     /// </list>
@@ -454,7 +454,7 @@ public static partial class MatchEngine
     public static int ComputerTeamValue(Club club) => Math.Clamp(club.Strength, 0, 100);
 
     /// <summary>
-    /// Teamwert eines Managervereins (A544, Spur teamwert-aufstellung): aus den Vereinsfeldern 0x18–0x1B, die 0x952C aus der
+    /// Teamwert eines Managervereins (A544): aus den Vereinsfeldern 0x18–0x1B, die 0x952C aus der
     /// Aufstellung schreibt (<see cref="TeamStrength.FieldValue"/>, dort Fundstellen und die Näherung der einen Zahl). Vorher
     /// Datenbankstärke plus Veränderung der Aufstellung nach einer eigenen Gewichtung; die Datenbankstärke geht bei
     /// Managervereinen nicht mehr ein (im Original spielt sie für sie keine Rolle, <c>docs/spielberechnung.md</c> §14).
@@ -471,10 +471,10 @@ public static partial class MatchEngine
     /// <item>Vereine ohne Manager: [ORIGINAL] 0x5028 aus dem Endstand (Tore, Vorlagen, Spiele), in der Liga Torhüter
     ///   0x4DB6 (<see cref="MatchStatistics"/>); keine Strafen je Spieler. Gilt auch für eine Spielwertung 0:2 (das
     ///   Original wertet das gespeicherte Ergebnis).</item>
-    /// <item>Managervereine: Spiele + 1 für die Aufstellung; Torhüter der Aufstellung bekommt die Gegentore (nur Liga, #897)
+    /// <item>Managervereine: Spiele + 1 für die Aufstellung; Torhüter der Aufstellung bekommt die Gegentore (nur Liga)
     ///   ([ORIGINAL] 0xA3F7: Torhüter auf dem Eis) und die Spielminuten 60/70 ([ORIGINAL] 0x874D zählt je Minute).
     ///   [ORIGINAL] Torschütze und Vorlage aus 0x541D9/0x386D1 im Spiel (<see cref="OriginalMinutes.ScoringPlayers"/>,
-    ///   Teil 3); die Strafe bekommt der Spieler aus 0x378C5 (Managerverein und Nationalteam des Bundestrainers).
+    ///); die Strafe bekommt der Spieler aus 0x378C5 (Managerverein und Nationalteam des Bundestrainers).
     ///   Bei einer Spielwertung zählt hier nichts; Spiele und Belastung der Manager mit kleinerem Index als der nicht spielfähige
     ///   zählt die Vorbereitung (<c>GameState.PrepareForfeitGate</c>, A961).</item>
     /// </list>
@@ -492,7 +492,7 @@ public static partial class MatchEngine
     private static void Credit(GameState game, Club club, int goals, int against, int side, MatchCompetition competition,
         MatchReport report, Random random, LiveTeam? team)
     {
-        // Review-Befund R7-03 (#201): Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
+        // Review-Befund Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
         // Aufstellung des Bundestrainers wie ein Managerverein ([ORIGINAL] Ereignisse im Spiel 0x541D9/0x35818; die
         // Statistik nach dem Spieltag 0x52CF überspringt Index ≥ 0x40 und Managervereine).
         if (game.NationalCoach is { } coach && club.Index == coach.Nation)
@@ -515,7 +515,7 @@ public static partial class MatchEngine
             return;
         if (!IsManaged(game, club))
         {
-            // #1100 (Spur saisonende, E1 = C): [ORIGINAL] 0x5028 schreibt die Werte den Poolspielern des Vereins gut (Gegentore
+            // [ORIGINAL] 0x5028 schreibt die Werte den Poolspielern des Vereins gut (Gegentore
             // 0x4DB6 nur in der Liga, dann Spiele, Tore, Vorlagen); Ranglisten und Einzelprämien lesen nur den Pool.
             // [APPROX] Die Datenbankkader des Remakes zählen danach zusätzlich wie bisher (Kader- und Spieleranzeigen).
             var pool = PlayerStatistics.FreePoolPlayers(game, club);
@@ -532,7 +532,7 @@ public static partial class MatchEngine
         if (club.Players.Count == 0 || report.Forfeit)
             return;
         // [ORIGINAL] Spielabrechnung 0x544C0, Kaderplatzschleife ab Datei 0x548A8: Belastung aller Spieler 50 … 150
-        // (Datei 0x549A2–0x549BB; A184, Runde 12). Bei „nicht spielfähig“ endet die Abrechnung vorher.
+        // (Datei 0x549A2–0x549BB; A184). Bei „nicht spielfähig“ endet die Abrechnung vorher.
         TrainingRules.ClampStrain(club.Players);
         CreditLineup(club.Lineup.Players.ToList(), club.Lineup.Goalkeeper, against, side, report,
             competition == MatchCompetition.League, CompetitionSlots.Of(competition), team?.PenaltyPlayers, competition);
@@ -540,7 +540,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>Zähler einer gemanagten Mannschaft aus ihrer Aufstellung (Managerverein oder Nationalteam des Bundestrainers).</summary>
-    /// <param name="league">#897: [ORIGINAL] Gegentore nur im Ligaspiel – 0xA3F7 (je Tor aus 0xA484) bricht bei Wettbewerbscode
+    /// <param name="league">[ORIGINAL] Gegentore nur im Ligaspiel – 0xA3F7 (je Tor aus 0xA484) bricht bei Wettbewerbscode
     /// DGROUP 0xD0C2 ≠ 7 ab (Datei 0x0A3FD–0x0A402); Pokal, Europapokal, Play-offs und Länderspiele zählen keine.</param>
     /// <param name="squad">A677: Spielkader mit dem Kennzeichen „hat gespielt“; dann zählen dessen Spieler statt
     /// <paramref name="lineup"/>.</param>
@@ -571,7 +571,7 @@ public static partial class MatchEngine
         }
         foreach (var e in report.Events)
         {
-            // [ORIGINAL] 0x54248–0x54337 (Teil 3): Vorlage Spielerfeld 0x1F + 1, Tor Kaderplatz +0x22 + 1 (Liga und Pokal).
+            // [ORIGINAL] 0x54248–0x54337: Vorlage Spielerfeld 0x1F + 1, Tor Kaderplatz +0x22 + 1 (Liga und Pokal).
             // [ORIGINAL] je Wettbewerb DGROUP 0xD0BF (Datei 0x542F4–0x54333, A135). [APPROX] Spielerfeld 0x1B (nur Wettbewerb 0)
             // und die Grenze 255 führt das Remake nicht getrennt.
             if (e.Kind == MatchEventKind.Goal && e.Side == side && e.Player is { } scorer)
@@ -601,7 +601,7 @@ public static partial class MatchEngine
     };
 
     /// <summary>
-    /// Torhüter eines Computervereins in Poolreihenfolge. [ORIGINAL] A104 (Review #884 P2-2): Gegentore und Minuten (Datei 0x4DB6)
+    /// Torhüter eines Computervereins in Poolreihenfolge. [ORIGINAL] A104: Gegentore und Minuten (Datei 0x4DB6)
     /// gehen an die ersten Torhüter des Vereins in der Reihenfolge des Spielerpools, nicht an den aufgestellten.
     /// [APPROX] Torhüter ohne Poolplatz (Datenbankspieler eines Computervereins) folgen in Kaderreihenfolge.
     /// </summary>
@@ -626,7 +626,7 @@ public sealed partial class GameState
     /// </summary>
     internal void ResetMatchCounters()
     {
-        // #1100: [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
+        // [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
         foreach (var p in Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents)
                      .Concat(TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {

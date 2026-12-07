@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spielerstatistik aus dem Endstand für Vereine ohne Manager (Spur spielberechnung, Teil 1).
+/// Spielerstatistik aus dem Endstand für Vereine ohne Manager.
 /// [ORIGINAL] Nach jedem Spieltag ruft 0x52CF für jede Paarung beider Vereine 0x5028(Verein, Tore, Gegentore) auf;
 /// Vereine mit Manager (Vereinsfeld 0x16 ≠ 0) und Nationalteams (Index ≥ 0x40) überspringt es – deren Ereignisse
 /// entstehen im Spiel (0x541D9 Torschütze/Vorlage, 0x35818 Strafen). Pokale werten das gespeicherte Ergebnis, eine
@@ -32,7 +32,7 @@ public static class MatchStatistics
     /// <item>Ohne eigenes Tor passiert nichts – auch die Spiele zählen dann nicht (Datei 0x5077).</item>
     /// <item>Jeder Spieler des Vereins: Spiele + 1; Feldspieler werden Kandidat, wenn Rollenwert + random(5, 25) &gt;
     ///   random(10, 99) (Stürmer fast immer, Verteidiger etwa zur Hälfte). Rollenwert = Pool +0x18 des Spielers
-    ///   (<see cref="Player.RoleValue"/>; Spur saison-geld Teil 3, K11).</item>
+    /// (<see cref="Player.RoleValue"/>).</item>
     /// <item>Unter zwei Kandidaten keine Tore und Vorlagen.</item>
     /// <item>Je Tor: mit 1/5 (random(0, 4) = 0) ohne Torschützen. Sonst Zug random(0, g) mit der Grenze g aus
     ///   <see cref="PickTable"/>: bei 0 neuer Versuch, wenn g ≠ 0 und n &gt; random(0, 1) + 2, sonst Ende. Bei ≠ 0 ein

@@ -40,7 +40,7 @@ public static partial class SaveGame
             return FailVersion("Der Spielstand hat keine gültige Version.");
         if (schema > SchemaVersion)
             return FailVersion($"Der Spielstand stammt aus einer neueren Version (Schema {schema}, unterstützt bis {SchemaVersion}).");
-        // Runde 27 (A1 = B, R27-D2 = B): keine Migrationen mehr, nur das aktuelle Schema ist ladbar.
+        // keine Migrationen mehr, nur das aktuelle Schema ist ladbar.
         if (schema < SchemaVersion)
             return FailVersion($"Spielstände mit Schema {schema} können nicht mehr geladen werden.");
 
@@ -48,7 +48,7 @@ public static partial class SaveGame
         {
             using var document = JsonDocument.Parse(root.ToJsonString(), new JsonDocumentOptions { MaxDepth = 1024 });
             var game = new Reader(document.RootElement).Read();
-            game.BindLineupOwners(); // Spur aufstellung, A936 (Squad.AutoLineup.Manager.cs)
+            game.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
             var problems = game.ValidatePlayerIdentity();
             if (problems.Count > 0)
                 return Fail("Der Spielstand ist beschädigt: " + problems[0]);
@@ -331,7 +331,7 @@ public static partial class SaveGame
 
         /// <summary>
         /// Lesbare Liste, die im laufenden Spiel wächst: die Managerliste (<see cref="GameState.AddManager"/>, Kachel „Neuer“).
-        /// Sie wird wie beim Spielstart als <see cref="List{T}"/> angelegt; die Datei bleibt gleich (Review P1-1, #842).
+        /// Sie wird wie beim Spielstart als <see cref="List{T}"/> angelegt; die Datei bleibt gleich.
         /// </summary>
         private static bool Growable(Type declared) => declared == typeof(IReadOnlyList<Manager>);
 

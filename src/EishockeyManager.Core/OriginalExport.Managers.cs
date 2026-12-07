@@ -50,7 +50,7 @@ public sealed partial class GameState
             int F(int o) => ManagerField(m, o);
             OriginalSaveWriter.Name(manager.Name).CopyTo(rec, F(0));
             rec[F(0x13)] = (byte)manager.Head; // [ORIGINAL] Kopie des Kopfs 0x178 + m (an allen Ständen gleich)
-            w.Block("0178")[m] = (byte)manager.Head; // [ORIGINAL] Kopf, den das Hauptmenü zeigt (Review 2026-11-10 B3)
+            w.Block("0178")[m] = (byte)manager.Head; // [ORIGINAL] Kopf, den das Hauptmenü zeigt
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];
             rec[F(OriginalSaveGame.ManagerTicketPriceField)] = OriginalExport.Byte(f.Stadium.TicketPrice);
             rec[F(0xE5)] = 16;
@@ -117,13 +117,13 @@ public sealed partial class GameState
             }
         }
         // [ORIGINAL] Ein Darlehensfeld je Paar, gespiegelt (Buchung Datei 0x591E2–0x5932B: eigenes Feld ± v, das des anderen ∓ v):
-        // der Saldo je Partner (ManagerLoanNet). Spur kader-rest, Teil 3 (A196); vorher je Kredit geschrieben, Kredite in beide
+        // der Saldo je Partner (ManagerLoanNet). (A196); vorher je Kredit geschrieben, Kredite in beide
         // Richtungen überschrieben einander.
         for (var a = 0; a < Managers.Count && a < OriginalImport.MarketRecord; a++)
             for (var b = 0; b < Managers.Count && b < OriginalImport.MarketRecord; b++)
                 if (a != b)
                     OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), OriginalExport.Thirds(ManagerLoanNet(a, b)));
-        // [ORIGINAL] A402 (Runde 23): Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
+        // [ORIGINAL] A402: Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
         // Sparbuch +300.000, FILE08 Kredit −2.103.000, Drittel-DM). [APPROX] Summe über die Manager: belegt ist nur je ein Manager
         // mit Bankeintrag.
         OriginalExport.Write32(rec, ManagerField(OriginalImport.MarketRecord, 0x18F), Math.Clamp(bankAccount, int.MinValue, int.MaxValue));

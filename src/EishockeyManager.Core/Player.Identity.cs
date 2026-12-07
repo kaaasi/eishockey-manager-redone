@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Spieler – Teil der Spur „speichern“: dauerhafte Kennung.</summary>
+/// <summary>Spieler – dauerhafte Kennung.</summary>
 public sealed partial class Player
 {
     /// <summary>
@@ -12,7 +12,7 @@ public sealed partial class Player
     public int Id { get; internal set; }
 }
 
-/// <summary>Spielstand – Teil der Spur „speichern“: Vergabe und Prüfung der Spieler-IDs.</summary>
+/// <summary>Spielstand – Vergabe und Prüfung der Spieler-IDs.</summary>
 public sealed partial class GameState
 {
     /// <summary>Nächste freie Spieler-ID. Steigt nur; alle vergebenen IDs sind kleiner.</summary>
@@ -33,13 +33,13 @@ public sealed partial class GameState
         foreach (var club in Clubs)
             foreach (var player in club.Players)
                 AssignPlayerId(player);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Player.Id == 0)) // Teil 5: Spielerpool; Spur pool: ohne Managerkader
+        foreach (var slot in TransferMarket.Pool.Where(s => s.Player.Id == 0)) // Teil 5: Spielerpool; ohne Managerkader
             AssignPlayerId(slot.Player);
     }
 
     /// <summary>
     /// Alle Spieler des Spielstands: Kader, Vertragslose, Laufbahnende, freie bzw. angebotene Poolspieler und eigene Spieler
-    /// auf der Transferliste außerhalb des Kaders (A380, Spur kader-start; Review R14KS-01).
+    /// auf der Transferliste außerhalb des Kaders (A380).
     /// </summary>
     public IEnumerable<Player> AllPlayers =>
         Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents).Concat(RetiredPlayers)
@@ -91,7 +91,7 @@ public sealed partial class GameState
             problems.Add($"Gebot auf {bid.Listing.Player.Name} (ID {bid.Listing.Player.Id}) ohne Angebot.");
         if (NationalCoach is { } coach)
         {
-            // A412 (Spur national Teil 3): Der Kaderplatz des Satzes 5 ist ein eigener Spieler mit eigener ID, sein Spieler im
+            // A412: Der Kaderplatz des Satzes 5 ist ein eigener Spieler mit eigener ID, sein Spieler im
             // Verein/Pool muss im Spielstand stehen. Ein vergebener Poolplatz ohne Kader (Vertragsende im Managerkader, Verkauf an einen
             // Computerverein: PoolOwner.Taken, Transfer.KeepLostSlot) bleibt Kandidat, wie im Original (Pool 1 … 0xB3, A020).
             var pooled = new HashSet<Player>(TransferMarket.Pool.Select(slot => slot.Player), ReferenceEqualityComparer.Instance);

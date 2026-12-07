@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spielstand – Taktik des Nationalteams über die Amtszeiten hinweg (Spur nationalteam, #192).
+/// Spielstand – Taktik des Nationalteams über die Amtszeiten hinweg.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -12,10 +12,10 @@ namespace EishockeyManager.Core;
 ///   Bundestrainer geht und beim Saisonwechsel zurück in den Spielstand.</item>
 /// <item>[ORIGINAL] Vor jedem Länderspiel schreibt die Automatik ihre Zeile (<see cref="Tactics.RecordAutoLine"/>), mit und
 ///   ohne Bundestrainer: 0x8365 aus dem Spieltagsablauf (Datei 0x36F27/0x36F5A), über den auch WM-Endrunde und
-///   Freundschaftsspiel laufen (Datei 0x30365 → 0x36B5D, A008/A110; A494, Spur national Teil 1 – vorher hier ohne
+///   Freundschaftsspiel laufen (Datei 0x30365 → 0x36B5D, A008/A110; A494, vorher hier ohne
 ///   Freundschaftsspiele gelesen). Ablauf: <see cref="MatchEngine.PrepareNationalMatch"/>.</item>
 /// <item>[ORIGINAL] Stärken für die Automatik: <see cref="NationalMatchStrength"/> beider Länder – die doppelten Stärken
-///   aus 0x149D:0x61 = 0x368B1 (Datei 0x83AD/0x83CA, Argumente Verein, 1, 0, 0, 1; Spur wettbewerbe-spiel, Teil 3, A015).</item>
+///   aus 0x149D:0x61 = 0x368B1 (Datei 0x83AD/0x83CA, Argumente Verein, 1, 0, 0, 1; A015).</item>
 /// </list>
 /// </remarks>
 public sealed partial class GameState
@@ -48,7 +48,7 @@ public sealed partial class GameState
     /// die übrigen Länder: ihr Vereinsplatz (<see cref="Club.Tactics"/>). Ohne Bundestrainer steht im Vereinsfeld 0x16 Deutschlands
     /// 0: die Tagesfunktion setzt es am Tagesende auf 0 (Datei 0x5540E, Satz 0x3D Bytes ab DGROUP 0x9657, Land DGROUP 0x6AC) und
     /// nur bei der Ernennung auf 6 (Manager 5 + 1, Datei 0x55494), 0x55752 wieder auf 0. Dann schreibt 0x8365 ohne Blick auf die
-    /// Modi (R8-B04).
+    /// Modi.
     /// </summary>
     public Tactics NationFieldTactics(int nation) => nation == NationalTeams.Germany ? NationalTactics : Clubs[nation].Tactics;
 }

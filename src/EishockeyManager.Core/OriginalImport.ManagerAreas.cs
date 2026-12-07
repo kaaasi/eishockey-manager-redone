@@ -10,7 +10,7 @@ public sealed partial class Manager
 }
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4a (Spur hok-import, Runde 14, E14-4 = A): Bereiche, die Teil 2 noch aus dem
+/// Import eines Original-Spielstands, Teil 4a: Bereiche, die Teil 2 noch aus dem
 /// Nachspielen übernahm. Hier: Managerdarlehen und Sparbuch, Nationalkonto, Börse, Werbung, Trainingsplan, Taktik und
 /// „automatisch aufstellen“, Serien, Rekorde und Kopf-an-Kopf-Liste, Strafminuten und Platzfelder, Über-/Unterzahl,
 /// Talentsuche, Kennzeichen „neue Nachricht“. Fundstellen je Feld in der Feldkarte (<c>docs/formate/spielstand-original.md</c>).
@@ -46,7 +46,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Markierung zum Zusehen und Sicherung des Schalters „WM-Spiele“ aus dem HOK (Spur zusehen-rest, A834).
+    /// Markierung zum Zusehen und Sicherung des Schalters „WM-Spiele“ aus dem HOK (A834).
     /// <list type="bullet">
     /// <item>[ORIGINAL] Vereinsfeld 0x34 Bits 6–7 (<see cref="Club.WatchMode"/>, Schreiber 0x0AE2B) je Satzplatz; ersetzt die
     ///   Markierung aus Aufbau und Nachspielen (<see cref="MarkStartWatches"/>, Ernennung, Schalter „WM-Spiele“). An allen Ständen

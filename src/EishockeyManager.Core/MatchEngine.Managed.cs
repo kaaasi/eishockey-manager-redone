@@ -4,7 +4,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Kaderplatz eines Managervereins während der Minutenrechnung (Kaderplatz des Originals: DGROUP 0x5DC3 + 0x618 · Manager
-/// + 0x34 · Platz). Spur spielstaerke-manager-2, Fundstellen <c>docs/spielberechnung.md</c> §13.
+/// + 0x34 · Platz). Fundstellen <c>docs/spielberechnung.md</c> §13.
 /// </summary>
 public sealed class LivePlayer
 {
@@ -79,8 +79,7 @@ public sealed class LiveSquad
     /// Feldspieler je Teil (DGROUP 0xCC37 + 2 · Manager + Teil). [ORIGINAL] geschrieben von der Neuzählung 0x38A36
     /// (<see cref="MatchEngine.RecountSkaters"/>; je Minute zu Beginn von 0x38B8F und beim Freiwerden 0x35691).
     /// [APPROX] Startwert 2 und 3 (im Original der Stand der letzten Neuzählung, auch aus 0x952C außerhalb des Spiels).
-    /// Sonderfall 4 Verteidiger (Datei 0x9B42–0x9B7B) siehe <see cref="MatchEngine.ManagedLineValues"/>: [ORIGINAL] A678 (#1086,
-    /// <c>abgleich/a899_spiel.py</c>) erreichbar, wenn bei offenem sechstem Platz ein Verteidiger per Rechtsklick ins Tor kommt.
+    /// Sonderfall 4 Verteidiger (Datei 0x9B42–0x9B7B) siehe <see cref="MatchEngine.ManagedLineValues"/>: [ORIGINAL] A678 (<c>abgleich/a899_spiel.py</c>): erreichbar, wenn bei offenem sechstem Platz ein Verteidiger per Rechtsklick ins Tor kommt.
     /// </summary>
     public int[] SkatersPerPart { get; } = [2, 3];
 
@@ -92,7 +91,7 @@ public sealed class LiveSquad
 
     /// <summary>
     /// Kader eines Managervereins für ein Spiel. [ORIGINAL] Reihenfolge der Kaderplätze (<see cref="Club.Players"/>, A091):
-    /// beim Start Torhüter, Abwehr, Sturm; Kauf nach Spielerart einsortiert (Datei 0x42D55, R13GN-01; Stürmer hinten FILE07), Verkauf rückt auf (Datei 0x425B6, FILE26),
+    /// beim Start Torhüter, Abwehr, Sturm; Kauf nach Spielerart einsortiert (Datei 0x42D55, Stürmer hinten FILE07), Verkauf rückt auf (Datei 0x425B6, FILE26),
     /// Saisonwechsel unverändert (A085, FILE22/FILE23 HOK 0x06A27 + 0x34 · Platz, +0x0F je Platz gleich). Eingesetzt
     /// (+0x0A) sind die im Verein eingesetzten spielfähigen Spieler (<see cref="Club.IsDressed"/>; A168); die Energie im
     /// Spiel setzt die Spielvorbereitung (<see cref="MatchEngine.PreparedPlayerEnergy"/>).
@@ -109,7 +108,7 @@ public sealed class LiveSquad
                 Dressed = p.Available && club.IsDressed(p),
                 Energy = MatchEngine.PreparedPlayerEnergy(p),
                 // A677: wie bisher die Aufstellung (CreditLineup), jetzt zu Spielbeginn festgehalten. Der Feldspieler im Tor (A672) steht
-                // seit #939 auf dem sechsten Feldspielerplatz und zählt damit mit. [ORIGINAL] Datei 0x54918–0x54927: Die Spielabrechnung zählt jeden Platz mit +0x0A ≠ 0
+                // auf dem sechsten Feldspielerplatz und zählt damit mit. [ORIGINAL] Datei 0x54918–0x54927: Die Spielabrechnung zählt jeden Platz mit +0x0A ≠ 0
                 // (eingesetzt) und +0x15 ≠ 0 (auch den sechsten, +0x15 = 1; vgl. MatchGate.cs).
                 Played = club.Lineup.FindSlot(p) is not null,
             });
@@ -210,7 +209,7 @@ public static partial class MatchEngine
     ///   beim Bundestrainer, dessen Satz 5 ein eigenes +0x02 hat, das das Remake nicht führt); 0xED8 &lt; 5 Technik − 15 auf
     ///   fremder Position (Gruppe 0x238:0 ≠ Teil); Bundestrainer (Manager 5) + Länderspiele / 8, höchstens 99.</item>
     /// <item>Abwehr: Technik · 80 % (Feldspieler) bzw. 140 % (Torhüter) – DGROUP 0x4946.</item>
-    /// <item>A678 (#1086): Zählt die Neuzählung vier Verteidiger (DGROUP 0xCC37 + 2 · Manager = 4, Datei 0x9B42–0x9B7B, ohne Blick auf
+    /// <item>A678: Zählt die Neuzählung vier Verteidiger (DGROUP 0xCC37 + 2 · Manager = 4, Datei 0x9B42–0x9B7B, ohne Blick auf
     ///   „im Spiel“): Abwehr Technik-Summe 0, Sturm Technik-Summe + Summe / 2 (Beleg <c>abgleich/a899_spiel.py</c> „vier-abwehr“).</item>
     /// <item>Summen / 3 (auch bei weniger Spielern). Abwehr in Unterzahl oder ohne Torhüter: Technik − (45 − Unterzahl +
     ///   16 · (−1 − Feldspielerdifferenz)), ohne Torhüter zusätzlich / 3, nicht unter 0. Ohne Torhüter im Spiel (Abwehr,
@@ -316,7 +315,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// Teamwerte eines Managervereins aus seinem Kader wie für das Spiel (<see cref="LiveSquad.Create"/>: Platz in Reihe 0 … 2 und
-    /// eingesetzt +0x0A). [ORIGINAL] 0x952C zählt nur eingesetzte Spieler der Reihen (#738/#748: im Handbetrieb stehen Spieler in
+    /// eingesetzt +0x0A). [ORIGINAL] 0x952C zählt nur eingesetzte Spieler der Reihen (/im Handbetrieb stehen Spieler in
     /// einer Reihe, ohne eingesetzt zu sein; FILE38–40, FILE44, FILE46 Abwehr bzw. Sturm 7–27 tiefer als mit allen Reihenspielern,
     /// <c>AbgleichFixLineupTests</c>).
     /// </summary>
@@ -324,7 +323,7 @@ public static partial class MatchEngine
         ManagedTeamValues(LiveSquad.Create(club, 0, null));
 
     /// <summary>
-    /// Teamwerte aus einer Aufstellung (z. B. Nationalteam des Bundestrainers, #193): wie <see cref="ManagedTeamValues"/>
+    /// Teamwerte aus einer Aufstellung (z. B. Nationalteam des Bundestrainers): wie <see cref="ManagedTeamValues"/>
     /// über einen Kader aus den Spielern der Aufstellung. [ORIGINAL] 0x952C mit Manager 5 (Bundestrainer) schreibt die
     /// Vereinsfelder 0x18–0x1D des Nationalteams; Aufruf nach Freundschaftsspielen (0x555D6) – den Anschluss in
     /// <c>Core/CupsNational*.cs</c> setzt die Leitstelle.
@@ -362,7 +361,7 @@ public static partial class OriginalMinutes
     /// </list>
     /// </summary>
     /// <remarks>
-    /// #730 im Bereich (Runde 19, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §4.2, §4.5): Der DOSBox-Lauf FILE02 → FILE63 lag mit den
+    /// im Bereich (<c>docs/archiv/analyse/abgleich-dosbox.md</c> §4.2, §4.5): Der DOSBox-Lauf FILE02 → FILE63 lag mit den
     /// Treffern „Belastung + 1“ unter dieser Regel (139 gegen 182 ± 12); fünf weitere Läufe von Spieltag 2 aus FILE50 (FILE66–70)
     /// liegen im Mittel bei 58,4 Treffern gegen 60,9 ± 6,7 im Remake (FILE61 dieses Laufs: 49) – Zufall eines Laufs, keine
     /// kleinere Rate (<c>AbgleichDosboxStrainHitsTests</c>). Gelesene Stellen wie hier (Datei 0x8B31–0x8C82, 0x8DF8,
@@ -423,8 +422,8 @@ public static partial class OriginalMinutes
                     started[part] = true;
                 }
                 // [ORIGINAL] Datei 0x8C53–0x8C82: lrandom(0, 4 + (Kondition > Technik)) = 0 → Belastung (+0x13) + 1, Byte (A184),
-                // auch beim Nationalteam (A551, Spur national Teil 1): dort der Kaderplatz in Satz 5 (eigener Platz seit Teil 3, A412).
-                // #938 P3-3 nicht belegt (Spur re-reste, docs/archiv/analyse/re-reste-23.md §2): Zug, Bedingung und Byte-Zähler stimmen mit
+                // auch beim Nationalteam (A551): dort der Kaderplatz in Satz 5 (eigener Platz A412).
+                // P3-3 nicht belegt (docs/archiv/analyse/re-reste-23.md §2): Zug, Bedingung und Byte-Zähler stimmen mit
                 // 0x8C53–0x8C82 überein; die Messung FILE19 → FILE20 (JOORIS 76 nach fünf WM-Spielen) erklärt die Rücksetzung aller
                 // belegten Plätze des Satzes 5 auf 70 beim Aufbau von „WM Vorbereitung“ (0x3BB20–0x3BB5A, A883 Klasse E).
                 if (OriginalMatch.Rnd(random, 0, 4 + (p.Player.Condition > p.Player.Technique ? 1 : 0)) == 0)
@@ -544,9 +543,9 @@ public static partial class OriginalMinutes
     /// [ORIGINAL] Beleg DOSBox `runde-17` und `runde-19` (FILE02 → FILE50 → FILE61 → FILE63, Spieltage 1–3 im Live-Spiel ohne
     /// Mausklick, Anzeigetafel je Minute): Eisminuten je Reihe, Wechsel und getrennte Abwehr-/Sturmreihen beider Vereine liegen in
     /// der Verteilung des Remakes (<c>AbgleichDosboxLinesTests</c>, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §1, §4.1); Sturm 1 und
-    /// Sturm 3 spielen im Original gleich lang – die Ungleichverteilung aus FILE02→03 (#730) wiederholt sich nicht.
+    /// Sturm 3 spielen im Original gleich lang – die Ungleichverteilung aus FILE02→03 wiederholt sich nicht.
     /// [ORIGINAL] Bei Spielbeginn stehen die Reihen aus dem Vorspiel (Vereinsfelder 0x2E/0x30, von 0x84D7 nicht zurückgesetzt,
-    /// Datei 0x84EB–0x857D; <see cref="Tactics.MatchDefenseLine"/>, #872), die Minuten auf dem Eis bei 0: im Modus 1/2 wechselt die
+    /// Datei 0x84EB–0x857D; <see cref="Tactics.MatchDefenseLine"/>), die Minuten auf dem Eis bei 0: im Modus 1/2 wechselt die
     /// Reihe also erst in Minute 4, im Modus 3 sofort (DOSBox `runde-19`: Spieltag 2 Köln aus FILE50 Abwehr 0, Sturm 2 bis
     /// Minute 3; Spieltag 3 Modus 3 gegen Kaufbeuren 0/0 ab Minute 1; <c>ReiheBeiSpielbeginnTests</c>).
     /// </summary>

@@ -4,9 +4,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4b (Spur hok-import, Runde 14, E14-4 = A): Spielerpool far:8253 und Transferliste
+/// Import eines Original-Spielstands, Teil 4b: Spielerpool far:8253 und Transferliste
 /// (Kaderplätze DGROUP 0x5DC3, Satz 4). Fundstellen je Feld in der Feldkarte (<c>docs/formate/spielstand-original.md</c>,
-/// Abschnitt „Pool, Markt, Nationalkader, Nachrichten (Teil 4b)“).
+/// Abschnitt „Pool, Markt, Nationalkader, Nachrichten “).
 /// </summary>
 public static partial class OriginalImport
 {
@@ -35,7 +35,7 @@ public static partial class OriginalImport
 public sealed partial class TransferMarket
 {
     /// <summary>
-    /// Übernahme aus dem Import (Teil 4b): Pool und Liste ersetzen die des Nachspielens. Gebote und Vertragslose verwirft der
+    /// Übernahme aus dem Import: Pool und Liste ersetzen die des Nachspielens. Gebote und Vertragslose verwirft der
     /// Import (im HOK nicht belegt, Feldkarte U); der Stand gilt als am Tag <paramref name="playedMatchDays"/> fortgeschrieben.
     /// </summary>
     internal void ImportOriginal(IEnumerable<PoolSlot> pool, IEnumerable<TransferListing> listings, int playedMatchDays)
@@ -59,18 +59,18 @@ public sealed partial class GameState
     /// <list type="bullet">
     /// <item>Besitzer 0–3 mit Platz in einem übernommenen Managerkader: derselbe Spieler, vergeben. [APPROX] Ohne übernommenen
     ///   Kader („nur Weltkugel“) der gleichnamige Spieler des Managervereins, sonst frei. Besitzer 0–3 ohne Kaderplatz (mit
-    ///   übernommenem Kader): nach Vertragsende verlorener Spieler, Platz bleibt vergeben (#749, R15-E3 = C, FILE46 KJELLBERG) und
-    ///   merkt sich den Manager (<see cref="PoolSlot.Manager"/>, Spur pool Teil 3).</item>
+    ///   übernommenem Kader): nach Vertragsende verlorener Spieler, Platz bleibt vergeben (FILE46 KJELLBERG) und
+    /// merkt sich den Manager (<see cref="PoolSlot.Manager"/>).</item>
     /// <item>Marktplatz mit Besitzer 4: Angebot aus dem Pool (<see cref="TransferListing.FromPool"/>); mit Besitzer 0–3: Angebot
     ///   dieses Managers, der Spieler steht nur auf dem Markt-Platz, nicht im Kader (Feldbelege L7; A380 wie
-    ///   <see cref="TransferMarket.Offer"/>, #676). [APPROX] Ein Platz mit Poolindex 0 ist der Rest des
+    /// <see cref="TransferMarket.Offer"/>). [APPROX] Ein Platz mit Poolindex 0 ist der Rest des
     ///   aufgerückten Satzes (FILE41 Platz 11) und kein Eintrag; Vertragslose (Preis 0) sind an keinem Stand belegt und gelten
     ///   wie Poolangebote.</item>
     /// <item>[APPROX] Gleichnamige Spieler gleicher Art aus dem Pool des Nachspielens behalten Objekt und ID. Jeder Name nur
-    ///   einmal im Spiel (Entscheidung Nutzer 01.11.2026): ein Poolname im Kader eines Computervereins weicht dort einem nicht
+    /// einmal im Spiel (01.11.2026): ein Poolname im Kader eines Computervereins weicht dort einem nicht
     ///   mehr gebrauchten Poolspieler des Nachspielens gleicher Art (wie der Tausch beim Umbenennen), sonst einem neuen Spieler mit
     ///   seinen Werten und einem freien Datenbanknamen; die Kader behalten ihre Größe.</item>
-    /// <item>[ORIGINAL] A607 (Spur hok-import-werte, N4 = C): Gehalt +0x28 (Drittel-DM) des Marktplatzes übernimmt der Import wie
+    /// <item>[ORIGINAL] A607: Gehalt +0x28 (Drittel-DM) des Marktplatzes übernimmt der Import wie
     ///   jeden Kaderplatz (<c>ApplySlot</c>): Der Listenwechsel schreibt +0x28 = Wert(Gehalt) des neuen Platzes (Datei 0x497A1 in
     ///   0x494EF, <c>docs/transfer.md</c>); an allen Ständen FILE01–FILE49A ist +0x28 jedes Poolangebots ≠ 0. Der Vertrag bleibt 0:
     ///   Der neue Platz hat +0x0B = 0 (0x42CB1), 0xFF steht nur nach dem Herunterzählen aller Plätze am Saisonende (Datei 0x27500;
@@ -101,9 +101,9 @@ public sealed partial class GameState
             {
                 player = squadPlayers.GetValueOrDefault(i)
                          ?? Clubs[Managers[owner].ClubIndex].Players.FirstOrDefault(p => p.Name == name && p.Role == role);
-                // [ORIGINAL] #749, R15-E3 = C: Besitzer 0–3 ohne Kader- und Marktplatz ist ein nach Vertragsende verlorener Spieler
+                // [ORIGINAL] Besitzer 0–3 ohne Kader- und Marktplatz ist ein nach Vertragsende verlorener Spieler
                 // (Datei 0x27DE3–0x27E9D schreibt +0x1A nicht zurück); der Platz bleibt vergeben, 0x494EF zieht nur Besitzer 6
-                // (FILE46 Pool 196 KJELLBERG). #732: auch im Modus „nur Weltkugel“ (Kader von Satz 0 übernommen, ApplySquad).
+                // (FILE46 Pool 196 KJELLBERG). auch im Modus „nur Weltkugel“ (Kader von Satz 0 übernommen, ApplySquad).
                 taken = true;
             }
             if (player is null)
@@ -132,7 +132,7 @@ public sealed partial class GameState
                 Player = player,
                 Club = club,
                 Owner = taken ? PoolOwner.Taken : owner == OriginalImport.PoolOwnerMarket ? PoolOwner.Market : PoolOwner.Free,
-                Manager = taken ? owner : -1, // Spur pool, Teil 3: Besitzer +0x1A (bestimmend nur ohne Spieler im Managerkader)
+                Manager = taken ? owner : -1, // Besitzer +0x1A (bestimmend nur ohne Spieler im Managerkader)
             });
         }
 
@@ -172,7 +172,7 @@ public sealed partial class GameState
         // Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens.
         var names = slots.Select(s => s.Player.Name)
             .Concat(Managers.SelectMany(m => Clubs[m.ClubIndex].Players).Select(p => p.Name)).ToHashSet(StringComparer.Ordinal);
-        // Vergebene Plätze ohne Managerkader (verlorene Spieler, #749) zählen mit: ihr Name gehört dem Platz.
+        // Vergebene Plätze ohne Managerkader (verlorene Spieler) zählen mit: ihr Name gehört dem Platz.
         var managerPlayers = Managers.SelectMany(m => Clubs[m.ClubIndex].Players).ToHashSet(ReferenceEqualityComparer.Instance);
         var poolNames = slots.Where(s => s.Owner != PoolOwner.Taken || !managerPlayers.Contains(s.Player))
             .Select(s => s.Player.Name).ToHashSet(StringComparer.Ordinal);
@@ -214,7 +214,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// #1100 (Spur saisonende, Teil 3; E1 = C): Statistikwerte eines Poolplatzes ohne Kaderplatz eines Managers (frei, Markt,
+    /// Statistikwerte eines Poolplatzes ohne Kaderplatz eines Managers (frei, Markt,
     /// verloren). [ORIGINAL] Pool +0x1B Tore bzw. Gegentore (Byte), +0x1C Spiele (Byte), +0x1F Vorlagen bzw. Torhüterminuten (Wort);
     /// Schreiber 0x5028/0x4DB6 nach dem Spieltag (docs/spielberechnung.md §5), Leser Ranglisten und Einzelprämien 0x25E30. FILE84
     /// Pool 12 DIETZSCH: 103 Gegentore, 42 Spiele, 2640 Minuten. Ein Marktplatz übernimmt danach die Werte seines Kaderplatzes

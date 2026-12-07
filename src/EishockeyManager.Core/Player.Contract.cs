@@ -108,7 +108,7 @@ public sealed partial class GameState
                     || player.Loan is { } loan && (!Clubs.Contains(loan.Origin) || loan.Origin == club))
                     throw new InvalidOperationException($"Ungültiger Leihursprung für {player.Name}.");
         // Kapazität wird nicht vorab geprüft, sondern beim Rückführen aufgelöst (siehe StartSquadSeason): So können
-        // Vorprüfung und Ausführung nicht auseinanderlaufen (Review PR35-01).
+        // Vorprüfung und Ausführung nicht auseinanderlaufen.
     }
 
     /// <summary>
@@ -122,15 +122,15 @@ public sealed partial class GameState
         var before = Clubs.Where(c => c.Players.Count > 0 && !managed.Contains(c.Index)).ToDictionary(c => c,
             c => Enum.GetValues<Formats.PlayerRole>().ToDictionary(r => r, r => c.Players.Count(p => p.Role == r)));
 
-        // #698: Die Jugend am Saisonende ist schon im Kader (seit Spur kader-rest Teil 3 am 29. April in FinishSeason, Ereignissymbol 9;
+        // Die Jugend am Saisonende ist schon im Kader (am 29. April in FinishSeason, Ereignissymbol 9;
         // SeasonFlow.SeasonEndYouth.cs) und altert und zählt hier mit allen Kaderplätzen herunter (Datei 0x274A7, 0x27500).
         AgeFreeAgents();
         // A091/A380: Die nicht verkauften eigenen Spieler von der Transferliste sind schon zurück (OnNewSeasonManager, vor dem
-        // Löschen der Saisonzähler; Review R14KS-02) und altern hier wie alle Kaderspieler.
+        // Löschen der Saisonzähler) und altern hier wie alle Kaderspieler.
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen.
         var players = Clubs.Where(c => !WorldOnly || !managed.Contains(c.Index))
             .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToArray();
-        // Spur transfer-vertraege-komplett: ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
+        // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
         // (0x27D05). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit keine Verhandlung.
         var renewers = WorldOnly ? new Dictionary<int, Manager>() : ActiveManagers.ToDictionary(m => m.ClubIndex);
         var returns = new List<(Club Owner, Player Player)>();
@@ -159,7 +159,7 @@ public sealed partial class GameState
                 // 0x48:0x2BD4 kopiert alt → neu wie bei HOHENADL FILE44 Satz 4 Platz 5 → FILE46 Satz 0 Platz 11): Laufzeit (schon
                 // heruntergezählt, Datei 0x27500), Gehalt und Versicherung aus der Leihe, danach +0x0C = 0 (Leihe) und +0x18 &= 0x7F
                 // (Ruhestand-Ankündigung). Der Stammvertrag in PlayerLoan bleibt ungenutzt (Feld nur für ältere Spielstände).
-                // [ORIGINAL] A629: Leihe zwischen Managern belegt mit FILE77 → FILE78 (Spur abgleich-dosbox-22c, file78_09/10): LOTH
+                // [ORIGINAL] A629: Leihe zwischen Managern belegt mit FILE77 → FILE78 (file78_09/10): LOTH
                 // (Pool 100) zurück zu EV LANDSHUT auf Platz 21 hinter den letzten Stürmer, +0x0C = 0, Besitzer 0, Laufzeit 1,
                 // Verhandlung 8.174 DM (AbgleichDosbox22cTests.A629_LoanBetweenManagers_ReturnsToLender_LikeFile78).
                 club.RemovePlayer(player);
@@ -181,7 +181,7 @@ public sealed partial class GameState
             player.ContractYears = Math.Max(0, player.ContractYears - 1);
             if (!managed.Contains(owner.Index))
             {
-                // Kader-KI (R2-12) statt der Überbrückung „Computervereine verlängern immer“ aus Welle B.
+                // Kader-KI statt der Überbrückung „Computervereine verlängern immer“ aus Welle B.
                 ComputerContractDecision(owner, club, player);
                 if (RetiredPlayers.Contains(player))
                     continue;
@@ -194,14 +194,14 @@ public sealed partial class GameState
                 player.Notice = ContractNotice.Retiring;
                 continue;
             }
-            // Spur kader-transfer, Teil 7 (A231): Das Ruhestand-Bit +0x18 & 0x80 bleibt über den Saisonwechsel stehen (0x26F20
+            // A231: Das Ruhestand-Bit +0x18 & 0x80 bleibt über den Saisonwechsel stehen (0x26F20
             // setzt +0x18 nicht zurück, R8W3I-09); der Spieler hört erst bei Vertragsende auf (Datei 0x2787A).
             if (notice == ContractNotice.Retiring && player.ContractYears > 0 && managed.Contains(owner.Index))
                 player.Notice = ContractNotice.Retiring;
             if (player.ContractYears == 0 && owner == club && renewers.TryGetValue(owner.Index, out var renewer))
             {
-                // Ohne Oberfläche endet die Verhandlung wie „Abbruch“, aber erst nach der Poolschleife (#1134,
-                // ResolveRenewalsWithoutScreen).
+                // Ohne Oberfläche endet die Verhandlung wie „Abbruch“, aber erst nach der Poolschleife
+                // (ResolveRenewalsWithoutScreen).
                 BeginRenewal(renewer, player);
                 continue;
             }
@@ -229,10 +229,10 @@ public sealed partial class GameState
                 TransferMarket.Release(owner, player);
                 continue;
             }
-            // Stammvertrag erhalten; Join würde ihn überschreiben. [ORIGINAL] R13GN-01 (#622): Rückkehr zu einem Managerverein über
+            // Stammvertrag erhalten; Join würde ihn überschreiben. [ORIGINAL] Rückkehr zu einem Managerverein über
             // 0x42CB1 mit dem Manager des Stammvereins (Pool +0x1A, Saisonende Datei 0x27553–0x2758B), also nach Spielerart einsortiert.
             // Seit A115 kommen hier nur Rückkehrer zu Managervereinen an: eine Leihe von einem Computerverein endet oben frei
-            // (Datei 0x275FF; Review R14KS-06).
+            // (Datei 0x275FF).
             PlayerFactory.InsertSlot(owner, player, managerSquad: true);
             owner.RenumberPlayers();
             if (player.ContractYears > 0)
@@ -241,7 +241,7 @@ public sealed partial class GameState
             // 0x27B64), also auch für den Rückkehrer mit Laufzeit 0.
             if (renewers.TryGetValue(owner.Index, out var renewer))
             {
-                BeginRenewal(renewer, player); // ohne Oberfläche „Abbruch“ nach der Poolschleife (#1134)
+                BeginRenewal(renewer, player); // ohne Oberfläche „Abbruch“ nach der Poolschleife
                 continue;
             }
             owner.RemovePlayer(player);
@@ -358,7 +358,7 @@ public static class Contracts
     /// <summary>
     /// Startgehalt nach einem angenommenen Kauf in DM: Wert(Gehalt) des neuen Kaderplatzes im Verein des Käufers. [ORIGINAL] Datei
     /// 0x42F11–0x42F65 rechnet am frisch angelegten Platz (0x42CB1, Aufruf Datei 0x477E7), also mit dessen Tendenz und ohne Spiele
-    /// beim Verein (<see cref="PlayerValue.NewSlotInputs"/>; A951, Spur v-rest). Ohne gezogenen Platz wie
+    /// beim Verein (<see cref="PlayerValue.NewSlotInputs"/>; A951). Ohne gezogenen Platz wie
     /// <see cref="ValueSalary(GameState, Manager, Player)"/>.
     /// </summary>
     public static int ValueSalary(GameState game, TransferPurchase purchase)
@@ -479,7 +479,7 @@ public static class Contracts
     /// „Vertragsdauer“ und „Gehalt / Monat“): ausgeliehen → <see cref="NegotiationResult.Loaned"/>; Ruhestand angekündigt →
     /// <see cref="NegotiationResult.Retiring"/>; Sperre +0x18 und Saisonende nicht erreicht →
     /// <see cref="NegotiationResult.NotWilling"/>. [APPROX] Die Absage <see cref="ContractNotice.Refused"/> des Remakes
-    /// (Spur „kader“, R2-11) gilt wie eine Sperre bis zum Saisonwechsel. null = Verhandlung möglich.
+    /// gilt wie eine Sperre bis zum Saisonwechsel. null = Verhandlung möglich.
     /// </summary>
     public static NegotiationResult? Availability(GameState game, Player p)
     {
@@ -518,7 +518,7 @@ public static class Contracts
 
     /// <summary>
     /// Forderung in DM unabhängig vom Level. [ORIGINAL] 0x4A81B–0x4A9A1 rechnet ohne Levelabfrage (einzige Abfrage von
-    /// DGROUP 0xED8 in 0x4A9DB, nur für das Füllen des Feldes; R8W3I-12, #272). [APPROX] R8W3I-08: Das Original rechnet und
+    /// DGROUP 0xED8 in 0x4A9DB, nur für das Füllen des Feldes; R8W3I-12). [APPROX] R8W3I-08: Das Original rechnet und
     /// speichert Drittel-DM; das Remake speichert ganze DM und rundet die Forderung (und die Vergleichsforderung aus dem
     /// bisherigen Gehalt) ab – bis 2/3 DM je Monat.
     /// </summary>
@@ -528,7 +528,7 @@ public static class Contracts
         var club = game.Clubs[manager.ClubIndex];
         var value = SalaryThirds(game, manager, p, purchase);
         // [ORIGINAL] Alter aus Kaderplatz 3 des Managers (0x4A93F). A125: Players ist die Platzfolge des Originals (Start
-        // Torhüter/Abwehr/Sturm, Kauf nach Spielerart einsortiert Datei 0x42D55 (R13GN-01; Stürmer hinten FILE07), Verkauf rückt
+        // Torhüter/Abwehr/Sturm, Kauf nach Spielerart einsortiert Datei 0x42D55 (Stürmer hinten FILE07), Verkauf rückt
         // auf FILE26 Datei 0x425B6, Saisonwechsel unverändert FILE22/FILE23: Platz 3 = DOLL p23 in beiden).
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
         return ContractRules.DemandThirds(value, game.ContractTurnFactor, game.ContractSeasonRemaining, years,
@@ -543,7 +543,7 @@ public static class Contracts
     /// und ohne spätere Gehaltseingabe) → angenommen; ebenso ohne Eingaben bzw. bei gleicher Laufzeit und mindestens gleichem
     /// Gehalt; kürzere Laufzeit → <see cref="NegotiationResult.TooShort"/>; sonst entscheidet 0x49A3B
     /// (<see cref="ContractRules.Accepts"/>), abgelehnt → <see cref="NegotiationResult.NotInterested"/>. Scheitert die
-    /// Verhandlung, ist der Spieler random(10, 18) Tage gesperrt (0x4AD3E). [ORIGINAL] Spur zufallsstrom, Teil 4 (N3 = B): Würfe der
+    /// Verhandlung, ist der Spieler random(10, 18) Tage gesperrt (0x4AD3E). [ORIGINAL]: Würfe der
     /// Annahme (Datei 0x49A3B–0x49D35) und der Sperre (Datei 0x4AD3E) aus dem gemeinsamen Strom <see cref="GameState.Random"/>
     /// (vorher ContractRandom).
     /// </summary>
@@ -584,7 +584,7 @@ public static class Contracts
     {
         if (salary < 0 || years < 0)
             return (NegotiationResult.Unfair, 0, 0);
-        // [ORIGINAL] 0x4A9A1 (R8W3I-02 #270, R8W3I-12 #272): Nach dem Saisonende schreibt der Dialog Forderung und Laufzeit
+        // [ORIGINAL] 0x4A9A1 (R8W3I-02 R8W3I-12): Nach dem Saisonende schreibt der Dialog Forderung und Laufzeit
         // auf jedem Level sofort in den Kaderplatz; „Mach' ich!“ vergleicht danach mit diesen Werten (0x4ABD1–0x4AC75).
         // [ORIGINAL] 0x4AD3E→0x4AD54: Bei Ablehnung und Abbruch stellt das Original die beim Öffnen gesicherten Werte zurück
         // (0x4A239–0x4A25F) – das Remake ändert den Spieler dann gar nicht.
@@ -599,7 +599,7 @@ public static class Contracts
     /// [ORIGINAL] Kaderplatz +0x18 &gt; 99 (Angebot, Tagesablauf) → beim Öffnen +0x0B = +0x18 − 100 (Datei 0x4A3AF); „Mach'
     /// ich!“ ohne Eingaben nimmt das Angebot damit zum bisherigen Gehalt an.
     /// </summary>
-    /// <remarks>[ORIGINAL] Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf (Datei 0x0767A–0x076E3, Transfer.Squads.cs; vorher bis zum Saisonwechsel behalten, Spur „kader“); das Angebot gilt nur, solange
+    /// <remarks>[ORIGINAL] Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf (Datei 0x0767A–0x076E3, Transfer.Squads.cs); das Angebot gilt nur, solange
     /// der Spieler im letzten Vertragsjahr ist. Am Saisonende (Laufzeit 0, Angebot 1 Jahr) ist es das Angebot +0x18 = 101 des
     /// Originals (Datei 0x27D15, <see cref="GameState.IsRenewalPending"/>).</remarks>
     public static int CurrentYears(Player p) =>

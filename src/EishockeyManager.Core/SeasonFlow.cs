@@ -77,7 +77,7 @@ public sealed partial class GameState
     /// </summary>
     public (Club Opponent, bool Home, Competition Competition)? UpcomingMatch(int club)
     {
-        // Spur bundestrainer-modus4: Das Nationalteam des Bundestrainers spielt die WM nach der Vereinssaison.
+        // Das Nationalteam des Bundestrainers spielt die WM nach der Vereinssaison.
         if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && NationalCoach?.Nation == club))
             return null;
         if (MatchOn(CurrentDay, club) is { } today)
@@ -118,7 +118,7 @@ public sealed partial class GameState
     private static int PlayoffDateIndex(int day) => SeasonCalendar.DaysOf(DayEvents.Playoffs).ToList().IndexOf(day);
 
     internal bool ManagerPlaysOn(int day) =>
-        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || NationalCoachPlaysOn(day); // Bundestrainer: Spur wettbewerbe-weltkugel
+        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || NationalCoachPlaysOn(day); // Bundestrainer:
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
@@ -130,7 +130,7 @@ public sealed partial class GameState
     {
         if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
-        if (PassTurn() || PassNationalTurn()) // Zug des Bundestrainers im Modus 4: Spur bundestrainer-modus4
+        if (PassTurn() || PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
         List<SeasonStep> steps;
@@ -140,7 +140,7 @@ public sealed partial class GameState
         }
         finally
         {
-            runningSteps = null; // Spur livespiel-ui-2 (R830-01): MatchEngine.LiveDriver.cs
+            runningSteps = null; // MatchEngine.LiveDriver.cs
         }
         StartTurns();
         return steps;
@@ -149,11 +149,11 @@ public sealed partial class GameState
     private List<SeasonStep> RunDays()
     {
         var steps = new List<SeasonStep>();
-        runningSteps = steps; // Spur livespiel-ui-2 (R830-01): Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
-        // Spur wettbewerbe-weltkugel: Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
+        runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
+        // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
         if (SkipToWorldCup())
         {
-            // [ORIGINAL] #699 Rest (abgleich-rest Teil 4): Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
+            // [ORIGINAL] Rest (abgleich-rest): Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
             // dort ist der gesicherte Stand (FILE11, FILE21), sein Tageswechsel gilt als gerechnet. OpenWorldOnlyLoopDay rechnet an
             // diesem Tag nichts (Schritte (c)/(d) erst ab dem Tag danach).
             OpenDay(CurrentDay);
@@ -167,7 +167,7 @@ public sealed partial class GameState
             if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 return steps;
             CurrentDay++;
-            // #688 (R688-04): Der Tageswechsel nach den Spielen des Vortags (Tagesabschluss, Takt, Listenwechsel) liegt im Original
+            // Der Tageswechsel nach den Spielen des Vortags (Tagesabschluss, Takt, Listenwechsel) liegt im Original
             // vor den Managermenüs des neuen Tages (Datei 0x55204–0x552D3, dann 0x54E3F–0x54EF4) – also vor dem Halt.
             OpenDay(CurrentDay);
             // Nach der Vereinssaison hält das Original am 14. April an („Saisonende“ in der Infoleiste)
@@ -187,7 +187,7 @@ public sealed partial class GameState
     partial void OnDayManager(int day);
 
     /// <summary>
-    /// #688 (R688-04): Tageswechsel zum Tag <paramref name="day"/> vor dessen Managermenüs (Tagesabschluss, Takt 0x07169,
+    /// Tageswechsel zum Tag <paramref name="day"/> vor dessen Managermenüs (Tagesabschluss, Takt 0x07169,
     /// Listenwechsel). [ORIGINAL] Datei 0x55204–0x552D3 nach den Spielen des Vortags, Züge Datei 0x54E3F–0x54EF4 vor dem Menü 0x44E22.
     /// </summary>
     partial void OnDayOpen(int day);
@@ -195,8 +195,8 @@ public sealed partial class GameState
     /// <summary>
     /// Ist der Tageswechsel zu <see cref="CurrentDay"/> schon gerechnet (<see cref="OpenDay"/>)? Die Zeitleiste rechnet ihn vor dem
     /// Halt; nur Spielstände vor Schema 45 holen ihn vor den Spielen des Tages nach (R725-05).
-    /// [ORIGINAL] Tag 0 (#699 Punkt 2, Spur tagesablauf Runde 15): Spiel und Saison beginnen mit Index 0 (Datei 0x565A1) und dem
-    /// Zähler aus DGROUP 0x6AF (Datei 0x565A7–0x565B0, 0x43A93; [0x6AF] = 0, Review #688, FILE14: Zähler 1), der erste Tageswechsel läuft vor dem ersten Menü (Datei 0x54D41 → 0x55073 → 0x55204,
+    /// [ORIGINAL] Tag 0: Spiel und Saison beginnen mit Index 0 (Datei 0x565A1) und dem
+    /// Zähler aus DGROUP 0x6AF (Datei 0x565A7–0x565B0, 0x43A93; [0x6AF] = 0, FILE14: Zähler 1), der erste Tageswechsel läuft vor dem ersten Menü (Datei 0x54D41 → 0x55073 → 0x55204,
     /// Zähler 1 = 10. September; FILE01: 1/1) mit Tagesabschluss 0x3ED01/0x3F833 je Manager (<see cref="OpenStartDay"/>).
     /// </summary>
     public bool DayOpened { get; private set; }
@@ -210,9 +210,9 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Tageswechsel zu Tag 0 vor dem ersten Menü eines neuen Spiels bzw. einer neuen Saison (#699 Punkt 2). [ORIGINAL] Spiel- und
+    /// Tageswechsel zu Tag 0 vor dem ersten Menü eines neuen Spiels bzw. einer neuen Saison. [ORIGINAL] Spiel- und
     /// Saisonstart setzen Index 0xA969 auf 0 und Zähler DGROUP 0x3B7 auf [0x6AF] (Datei 0x565A1, 0x565A7–0x565B0, 0x43A93; [0x6AF] = 0, also
-    /// Zähler 0; R725-05); das Tagesbyte des Index 0 ist 0, der
+    /// Zähler 0); das Tagesbyte des Index 0 ist 0, der
     /// Hauptweg springt bei Datei 0x54D5C nach 0x55073 und von dort ohne Menü zum Tageswechsel Datei 0x55204 (Zähler 1, Tagesabschluss
     /// je Manager, Takt nicht: Zähler 1 ≢ 0, 4), danach Neuaufstellungen und Listenwechsel-Wurf von Manager 0 vor dessen Menü.
     /// Im Modus „nur Weltkugel“ nicht (Datei 0x54CEE: eigener Weg zur WM, <see cref="SkipToWorldCup"/>).
@@ -234,7 +234,7 @@ public sealed partial class GameState
     /// gelöscht 0x32AA3, gesetzt 0x545A6/0x547C7, zurückgesetzt 0x54FF3): wird <b>einmal je Tag</b> vor den ersten Spielen
     /// gebildet und gilt nur innerhalb dieses Tages (statisch je Thread, damit nicht im Spielstand: SaveGame speichert alle Instanzfelder). Nur gesetzt, wenn
     /// <see cref="GameOptions.ManagerDayMinuteLoop"/> an ist; <c>MatchEngine.PlayWithEvents</c> liest nur diesen Wert
-    /// (R14S-01, nicht je Paarung neu über <see cref="ManagerPlaysOn"/>, das mit dem Spielfortschritt kippt).
+    /// (nicht je Paarung neu über <see cref="ManagerPlaysOn"/>, das mit dem Spielfortschritt kippt).
     /// </summary>
     [ThreadStatic]
     internal static bool ManagerDayFlag;
@@ -267,7 +267,7 @@ public sealed partial class GameState
         CheckDismissed();
         if (Phase == SeasonPhase.GameOver)
         {
-            // [APPROX] (Review #441, SW-02; nur noch mit ausgeschiedenen Managern aus älteren Spielständen, R688S-03): Sind am
+            // [APPROX] (SW-02; nur noch mit ausgeschiedenen Managern aus älteren Spielständen): Sind am
             // 29. April alle Manager ausgeschieden, schließt die Saison noch ab (Titel, Austausch, Ewige Tabelle, Chronik) – wie
             // beim Ausscheiden eines Teils der Manager; ausgeschiedene Manager erhalten weder Platz noch Prämie. Kein
             // SeasonEndStep: die Oberfläche zeigt direkt das Spielende.
@@ -278,9 +278,9 @@ public sealed partial class GameState
             }
             return;
         }
-        YouthAfterMenus(day, youthDone); // Spur wettbewerbe-regeln Teil 2 (A384/A670): nach den Menüs, vor den Spielen
-        MarkShortHandedClubs(); // Spur heimspiel-statistik (#165): Wertung 0:2/2:0 vor den Spielen des Tages
-        ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages (R14S-01)
+        YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
+        MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
+        ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
         var events = SeasonCalendar.Events(day);
         if (day == SeasonCalendar.ClubSeasonEnd)
@@ -349,7 +349,7 @@ public sealed partial class GameState
         SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung (Paket „wirtschaft“)
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
-        // Wettbewerb 1); Anschluss aus wettbewerbe-spiel Teil 2 (A111, #425), Integration Runde 11.
+        // Wettbewerb 1); Anschluss aus wettbewerbe-spiel Teil 2 (A111).
         RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
             RecordMeeting(g.Home, g.Away, g.HomeGoals, g.AwayGoals);
@@ -376,12 +376,12 @@ public sealed partial class GameState
 
         // [ORIGINAL] Reihenfolge der Gruppentabelle (Datei 0x56157–0x5636D): em.exe paart den nächsten Aufsteiger unter
         // den ersten beiden mit dem nächsten Absteiger unter den Plätzen 3 und 4 (Tausch 0x36169) – Grundlage der
-        // Startordnung der Folgesaison (LeagueTable.SuccessorOrder, Spur wettbewerbe-komplett). Zwangsabstieg: 29. April
+        // Startordnung der Folgesaison (LeagueTable.SuccessorOrder). Zwangsabstieg: 29. April
         // (SeasonFlow.Zwangsabstieg.cs).
         foreach (var group in RelegationGroups)
             RecordRelegationGroup(record, group, group.Table(Clubs).Select(r => r.Club.Index).ToList());
 
-        // Oberliga-Austausch (Tauschgruppe 2) erst am 29. April in FinishSeason (Spur saison-geld, T03/A661).
+        // Oberliga-Austausch (Tauschgruppe 2) erst am 29. April in FinishSeason (T03/A661).
 
         CurrentRecord = record;
         Phase = SeasonPhase.ClubSeasonOver;
@@ -399,7 +399,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Nur Tests (#1019, T03): wird in <see cref="FinishSeason"/> an den Stellen <see cref="SeasonEndCheckpoint"/> gerufen (Stromstand
+    /// Nur Tests: wird in <see cref="FinishSeason"/> an den Stellen <see cref="SeasonEndCheckpoint"/> gerufen (Stromstand
     /// und Teamwerte dort). Je Thread, damit parallele Tests sich nicht stören; kein Teil des Spielstands.
     /// </summary>
     [ThreadStatic]
@@ -414,36 +414,36 @@ public sealed partial class GameState
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
-        // Spur kader-rest Teil 3: [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
+        // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.SeasonEndYouth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
         SeasonEndYouthTeams();
-        var forced = ApplyForcedRelegation(record); // Spur saisonwechsel Teil 2 (S-K3): Statusbit 0x04, nach den Titelbits
-        // Oberliga-Austausch wie em.exe (Spur saisonwechsel, S-K1/S-K2, SeasonFlow.Oberliga.cs).
-        // [ORIGINAL] T03/A661 (Spur saison-geld; docs/archiv/analyse/re-abweichungen.md T03): Der Zug random(36, 41) (Datei 0x56275) und die
+        var forced = ApplyForcedRelegation(record); // (S-K3): Statusbit 0x04, nach den Titelbits
+        // Oberliga-Austausch wie em.exe (SeasonFlow.Oberliga.cs).
+        // [ORIGINAL] T03/A661 (docs/archiv/analyse/re-abweichungen.md T03): Der Zug random(36, 41) (Datei 0x56275) und die
         // Tausche 0x36169 der Gruppe 2 stehen am 29. April im Austausch aller Gruppen (Datei 0x56137–0x5636D) nach dem
         // Zwangsabstieg und vor Ewiger Tabelle, Wanderung und Mischung; zwischen Datei 0x56130 und 0x56476 schreibt nichts Tageszähler
-        // oder Tagesindex. Bis Runde 25 zog das Remake schon am 13. April (FinishClubSeason).
-        // [ORIGINAL] auch im Modus „nur Weltkugel“ (A163, Spur saison Teil 4; docs/archiv/analyse/re-runde-13.md): Datei 0x56238–0x56284
+        // oder Tagesindex. April (FinishClubSeason).
+        // [ORIGINAL] auch im Modus „nur Weltkugel“ (A163, docs/archiv/analyse/re-runde-13.md): Datei 0x56238–0x56284
         // ohne Modusprüfung über die ungespielte Platzliste DGROUP 0x5CCB (= Startordnung, LeagueTable.StartOrder). Ohne Ligaspiele
         // gibt es keine Aufstiegsrunden, zwischen 1. Liga, 2. Liga und Oberliga wechselt niemand. Spielstände FILE20 → FILE21:
         // HEC HEILBRONN und EC BAD TÖLZ (Plätze 34/35) gehen, EHC STRAUBING und ESV KÖNIGSBRUNN (Plätze 37/41) rücken nach;
         // 1. und 2. Liga mit denselben zwölf Namen. [ORIGINAL] A671: Steht im Modus 1 der (nie geführte) Verein des Managers auf den
         // letzten beiden Plätzen, bleibt er wie in den anderen Modi (Doppeltausch; Vereinsfeld +0x16 = 1 auch im Modus 1, FILE18/54).
         // Beleg FILE92 → FILE93: Managerverein (Platz 12) bleibt auf Platz 12, EC BAD TÖLZ (Platz 11) geht, REV BREMERHAVEN rückt nach.
-        // [APPROX] Spielstände aus der Zeit zwischen 13. und 29. April vor Runde 25 haben schon gezogen: dann nicht erneut.
+        // [APPROX] Spielstände aus der Zeit zwischen 13. und 29. April, die älter als diese Regel sind, haben schon gezogen: dann nicht erneut.
         if (record.LeftOberliga.Count == 0)
             ExchangeOberliga(record.FinalTables[League.Oberliga], record);
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
-        // (Spur saisonwechsel Teil 3, S-K4; StatisticsHistory.cs). Ewige Bilanz und „Früher“ hängen nicht am Austausch.
+        // (StatisticsHistory.cs). Ewige Bilanz und „Früher“ hängen nicht am Austausch.
         RecordSeasonStatistics();
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, this);
-        // [ORIGINAL] T03/A843/A935 (Spur saison-geld): große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
+        // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
         // der Mischung (Datei 0x56448 vor 0x5644E), in der Satzfolge nach den Tauschen von Auf- und Absteigern
-        // (SeasonFlow.LeagueSlots.cs, SeasonEndDriftOrder). Bis Runde 25 im Saisonwechsel nach der Mischung (OnNewSeasonManager).
+        // (SeasonFlow.LeagueSlots.cs, SeasonEndDriftOrder).
         DriftSeasonEnd(record);
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, this);
-        // A825 (Spur national Teil 2): [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
+        // A825: [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
         // aus dem gemeinsamen Strom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         if (WorldCup is { } worldCup)
             worldCup.MixForNextSeason(Random);
@@ -451,17 +451,17 @@ public sealed partial class GameState
             Core.WorldCup.MixThrows(Random);
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, this);
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
-        // 0x5645D; Spur saison Teil 3, S-K6-a, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht seit Spur
-        // wettbewerbe-regeln Teil 2 (#897, N3 = B) 3 · 55 · 2 Würfe aus dem gemeinsamen Strom (vorher abgeleitete Quelle SlotSeed, die
+        // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht seit Spur
+        // wettbewerbe-regeln Teil 2 3 · 55 · 2 Würfe aus dem gemeinsamen Strom (vorher abgeleitete Quelle SlotSeed, die
         // Länder standen deshalb dahinter).
         PrepareNextLeagueSlots(record);
 
-        // Spur wettbewerbe-weltkugel: Im Modus „nur Weltkugel“ führt kein Manager einen Verein durch die Saison –
+        // Im Modus „nur Weltkugel“ führt kein Manager einen Verein durch die Saison –
         // kein Platz, keine Prämie (Prämien gibt es nur aus der Vereinssaison).
         // [ORIGINAL] A671: Das Konto von Satz 0 setzt Datei 0x56287–0x56334 trotzdem auf 400.000 DM, wenn sein Verein in der Oberliga
         // Letzter oder Vorletzter ist – die Prüfung (Vereinsfeld 0x16, Datei 0x296EC) kennt den Modus nicht. Ohne Spiele (Modus ohne
-        // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93 (Spur weltkugel-satz0,
-        // tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
+        // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
+        // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
         if (WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
             Managers[0].Money = OberligaKeptMoney;
@@ -481,7 +481,7 @@ public sealed partial class GameState
                 events.Add(SeasonEvent.Promotion);
             if (!forced.Contains(i) && record.RelegatedInto.Values.Any(l => l.Contains(club.Index)))
                 events.Add(SeasonEvent.Relegation);
-            // [ORIGINAL] Datei 0x562C1–0x56334 (S-K1, DOSBox-Beleg #389, `file13_15`): Bleibt der Verein als Letzter oder
+            // [ORIGINAL] Datei 0x562C1–0x56334 (DOSBox-Beleg `file13_15`): Bleibt der Verein als Letzter oder
             // Vorletzter in der Oberliga, setzt em.exe Bit 0x02 und Bit 0x01 (Pfeil hoch, Pfeil runter) und das Konto auf
             // 400.000 DM – gesetzt, nicht gebucht (neutral, kein Finanzbuch), vor den Prämien des Fensters (Datei 0x5645D).
             // [ORIGINAL] E5 (re-runde-12.md, Datei 0x5629D–0x562DE): ohne Kontoprüfung – Guthaben wird gekürzt, Schulden
@@ -496,7 +496,7 @@ public sealed partial class GameState
             {
                 if (winner != club.Index)
                     continue;
-                // Ausdrückliche Zuordnung (Spur finanzen-2): Der WM-Titel geht an ein Nationalteam, nie an einen
+                // Ausdrückliche Zuordnung: Der WM-Titel geht an ein Nationalteam, nie an einen
                 // Managerverein, und bringt dem Verein keine Prämie.
                 switch (title)
                 {
@@ -506,7 +506,7 @@ public sealed partial class GameState
                     case Title.WorldChampion: break;
                 }
             }
-            // Spur statistiken (#135): Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
+            // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
             events.AddRange(SeasonEndSinglePremiums(record, manager, league));
             var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
             var premium = SeasonPremium(league, rank, premiumEvents);
@@ -515,7 +515,7 @@ public sealed partial class GameState
                 MarkContractsCancellable(manager);
             if (premium > 0)
                 Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“ (Paket „wirtschaft“)
-            // Spur kader-rest Teil 3: Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
+            // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
             events.AddRange(SeasonEndYouthEvents(manager));
             record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
         }
@@ -528,7 +528,7 @@ public sealed partial class GameState
     /// Statusbit 0x40 „Verein unter den ersten fünf der 1. Liga“ eines Managers am Saisonende (Symbol 8, Fenster „Saisonende“).
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] Datei 0x553A2–0x553F2 (Befund #125): An den Tagen mit Markierung 255 (13. und 29. April) ruft das Original
+    /// [ORIGINAL] Datei 0x553A2–0x553F2: An den Tagen mit Markierung 255 (13. und 29. April) ruft das Original
     /// <c>0xE8:0x93(0x7F)</c> (Datei 0x34769), löscht dann das Statusbyte jedes Managers (DGROUP 0x974E + 0x1AF · Manager) und setzt
     /// Bit 0x40, wenn sein Verein auf den Plätzen 1–5 der Tabelle der 1. Liga steht (DGROUP 0x5CCB) – nicht im Spielmodus 2 (0x553DB).
     /// Das gilt für jeden Manager, nicht nur für den höchstplatzierten (der wird Bundestrainer). Das Bit wirkt nur in der Anzeige
@@ -536,7 +536,7 @@ public sealed partial class GameState
     /// dem Modus ab, die schon im Spielstand liegen – es ist kein neuer Zustand und braucht keine Schemaänderung. Das Original leitet es an
     /// beiden Markertagen neu ab; zwischen 13. und 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
     /// [ORIGINAL] 0x5CCB steht an den Markertagen nach „Gesamt“: Die Ansicht Heim/Auswärts sortiert beim Verlassen wieder nach Gesamt
-    /// (Datei 0x50256, Spur tabellen-original). [APPROX] Nur die Reihenfolge vollständig gleichstehender Vereine kann davon abhängen, wie
+    /// (Datei 0x50256). [APPROX] Nur die Reihenfolge vollständig gleichstehender Vereine kann davon abhängen, wie
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.
     /// </remarks>
     public bool HasTopFiveStatus(SeasonRecord record, ManagerSeasonResult result) =>
@@ -568,10 +568,10 @@ public sealed partial class GameState
         CurrentRecord = null;
         CurrentDay = 0;
         Phase = SeasonPhase.Running;
-        StartCompetitionSeasons(); // Spur zufallsstrom Teil 4: Reihenfolge des Originals, Datei 0x565F6–0x56609 (Cups.GameState.cs)
+        StartCompetitionSeasons(); // Reihenfolge des Originals, Datei 0x565F6–0x56609 (Cups.GameState.cs)
         OnNewSeasonManager();
         OnNewSeasonTeam();
-        // #699 Punkt 2: Tag 0 vor dem ersten Menü – mit Verhandlungen aus der Oberfläche erst nach diesen
+        // Tag 0 vor dem ersten Menü – mit Verhandlungen aus der Oberfläche erst nach diesen
         // (StartNextSeasonWithRenewals, dann ReturnToFirstActiveManager), weil der Tageswechsel offene Verhandlungen beendet.
         if (!s_deferRenewals)
             OpenStartDay();
@@ -579,8 +579,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Ausgeschiedene Manager (<see cref="Manager.Dismissed"/>, nur aus älteren Spielständen): Sind alle ausgeschieden, endet das
-    /// Spiel; sonst geht der Zug an den nächsten aktiven Manager. [ORIGINAL] Keine Entlassung wegen Schulden (#688, R688S-03,
-    /// <c>SeasonDismissal.cs</c>): Die Remake-Regel „acht Wochen unter −1,5 Mio. DM“ ist entfernt; Schulden wirken wie im Original
+    /// Spiel; sonst geht der Zug an den nächsten aktiven Manager. [ORIGINAL] Keine Entlassung wegen Schulden: Sie wirken wie im Original
     /// über den Zwangsabstieg am 29. April (<c>SeasonFlow.Zwangsabstieg.cs</c>) und die Kontogrenze im Monatsabschluss.
     /// </summary>
     private void CheckDismissed()

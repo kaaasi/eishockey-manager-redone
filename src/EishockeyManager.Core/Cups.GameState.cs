@@ -82,7 +82,7 @@ public sealed partial class GameState
     internal void InitializeCompetitions()
     {
         RegisterCompetitions();
-        // [ORIGINAL] Datei 0x298A3 → 0x30E7B(0): keine Würfe. Spur zufallsstrom, Teil 4 (N3 = B): Die eigene Quelle CupRandom ist
+        // [ORIGINAL] Datei 0x298A3 → 0x30E7B(0): keine Würfe. Die eigene Quelle CupRandom ist
         // entfernt – Auslosungen und Pokalspiele ziehen aus Random.
         // [APPROX] Beim Spielstart mischt das Original die Länder in 0x35EDD vor der Spielvorbereitung (Datei 0x43A17, zusammen
         // mit der Ligamischung NewGame.StartOrder, die die Vereinsauswahl schon zeigt; AGENTS.md §4): Das Remake leitet diese eine
@@ -125,7 +125,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Heimspiele eines Pokaltermins über die gemeinsame Spielabrechnung (genau einmal je Spiel).
-    /// <paramref name="importance"/> = Wettbewerbsbonus der Zuschauerformel (Spur finanzen-2: 1 DEB-Pokal, 2 Europapokal).
+    /// <paramref name="importance"/> = Wettbewerbsbonus der Zuschauerformel (1 DEB-Pokal, 2 Europapokal).
     /// </summary>
     internal void SettleCupMatches(IEnumerable<KnockoutMatch> matches, int importance = 0)
     {

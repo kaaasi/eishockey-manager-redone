@@ -119,7 +119,7 @@ public sealed partial class WorldCup : ISeasonCompetition
 
     /// <summary>
     /// Saisonwechsel: Gruppen aus der Länderreihenfolge, die am 29. April gemischt wurde (<see cref="MixForNextSeason"/>; A825, Spur
-    /// national Teil 2). [ORIGINAL] Der WM-Start 0x30E7B(0) beim Saisonwechsel (Datei 0x565F6) würfelt nicht.
+    /// national). [ORIGINAL] Der WM-Start 0x30E7B(0) beim Saisonwechsel (Datei 0x565F6) würfelt nicht.
     /// [APPROX] Fehlt die Mischung (Spielstand vor Schema 55 oder Import nach dem 29. April), mischt das Remake hier wie bisher.
     /// </summary>
     public void StartSeason(GameState game)
@@ -145,10 +145,10 @@ public sealed partial class WorldCup : ISeasonCompetition
     public IReadOnlyList<int>? NextOrder => _nextOrder;
 
     /// <summary>
-    /// 29. April: Länderreihenfolge der nächsten Saison mischen (A825, Spur national Teil 2). [ORIGINAL] Datei 0x5644E ruft 0x35EDD
+    /// 29. April: Länderreihenfolge der nächsten Saison mischen (A825). [ORIGINAL] Datei 0x5644E ruft 0x35EDD
     /// nach der großen Wanderung 0x9D1B (Datei 0x56448) und vor dem Fenster 0x26F20 (Datei 0x5645D), ohne Modusprüfung; 0x35EDD tauscht
     /// zuerst 20-mal zwei Ländersätze lrandom([0x6AD], [0x6AD] + 11) (Datei 0x35EE3–0x35FC9, lrandom 0xBFD5), dann die Ligen
-    /// (Datei 0x36013 ff.). Aus dem gemeinsamen Strom <see cref="GameState.Random"/> (Spur zufallsstrom Teil 4, N3 = B); vorher
+    /// (Datei 0x36013 ff.). Aus dem gemeinsamen Strom <see cref="GameState.Random"/>; vorher
     /// als Näherung erst beim Saisonstart der WM. Ohne WM (Modus „nur Verein“) zieht <see cref="GameState"/> dieselben 40 Würfe
     /// (<see cref="MixThrows"/>).
     /// </summary>
@@ -224,15 +224,15 @@ public sealed partial class WorldCup : ISeasonCompetition
         var date = DateIndex(day);
         if (date < 0 || Winner is not null)
             return;
-        var random = game.Random; // Spur zufallsstrom Teil 4 (N3 = B): gemeinsamer Strom
+        var random = game.Random; // Gemeinsamer Strom
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
 
         if (date < GroupDates)
         {
             played = [];
-            // S01 (Spur live-verschraenkt Teil 2b): [ORIGINAL] je Minute alle Paarungen beider Gruppen (0x37A62 Pokalzeile 3,
-            // MatchEngine.PlayDate). Spielvorbereitung 0x8365 je Paarung in der Spielberechnung (#192, A494:
+            // [ORIGINAL] je Minute alle Paarungen beider Gruppen (0x37A62 Pokalzeile 3,
+            // MatchEngine.PlayDate). Spielvorbereitung 0x8365 je Paarung in der Spielberechnung (A494:
             // MatchEngine.PrepareNationalMatch).
             var pairings = _groups.SelectMany(g => g.Pairings(date).Select(p => (Group: g, p.Home, p.Away))).ToList();
             var groupReports = MatchEngine.PlayDate(game, [.. pairings.Select(p =>
@@ -248,7 +248,7 @@ public sealed partial class WorldCup : ISeasonCompetition
                 played.Add(match);
                 game.EnterNationalResult(home, away, hg, ag, NationalMatchKind.WorldCupGroup); // 0x50283, Code 8
             }
-            // A109 (Spur national Teil 1): [ORIGINAL] Nach allen Spielen des Termins (0x36B5D, Datei 0x30F65) trägt 0x30852
+            // A109: [ORIGINAL] Nach allen Spielen des Termins (0x36B5D, Datei 0x30F65) trägt 0x30852
             // (Datei 0x30F7E, Schleife Gruppe, Paarung) jedes Ergebnis über 0x50283 mit Code 8 ein; dort Tagesform 0x4F527 des
             // Heimlandes (Datei 0x50586), dann des Gastes (Datei 0x5059F). Die WM-Endrunde (Code 10) führt sie nicht nach.
             foreach (var m in played)
@@ -270,8 +270,8 @@ public sealed partial class WorldCup : ISeasonCompetition
         else
         {
             var stage = date - GroupDates;
-            // S01 (Spur live-verschraenkt Teil 2b): [ORIGINAL] je Minute alle Paarungen der Runde (0x37A62 Pokalzeile 3,
-            // MatchEngine.PlayDate; ohne Merker 0x36FEA immer der schnelle Weg). Spielvorbereitung 0x8365 je Paarung (#192, A494).
+            // [ORIGINAL] je Minute alle Paarungen der Runde (0x37A62 Pokalzeile 3,
+            // MatchEngine.PlayDate; ohne Merker 0x36FEA immer der schnelle Weg). Spielvorbereitung 0x8365 je Paarung (A494).
             var stagePairings = KnockoutPairings(stage).ToList();
             var nations = stagePairings.Select(p => (Home: game.RatedNation(p.Home), Away: game.RatedNation(p.Away))).ToList();
             var stageReports = MatchEngine.PlayDate(game, [.. nations.Select(n =>
@@ -305,7 +305,7 @@ public sealed partial class WorldCup : ISeasonCompetition
                     .Concat(new[] { a[4], b[4], a[5], b[5] }.Select(r => r.Club.Index)).ToList();
                 steps.Add(new TrophyStep(day, Core.Title.WorldChampion, Winner.Value));
                 game.SetNationalBudget(Ranking);
-                game.RecordWorldCupRanking(Ranking); // WM-Statistik 0x3ADE1 (Spur nationalteam-2)
+                game.RecordWorldCupRanking(Ranking); // WM-Statistik 0x3ADE1
             }
         }
         game.NoteWorldCupPenalties(day, reports); // A498: Schritt (c) der WM-Schleife (CupsNational.WorldCupLoop.cs)

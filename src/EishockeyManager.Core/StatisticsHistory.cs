@@ -68,12 +68,12 @@ public sealed record ManagerSeasonHistory(
 /// <remarks>
 /// [ORIGINAL] Punkte der Ewigen Tabelle je Saison (em.exe Datei 0x5667A):
 /// Ligaplatz p (0-basiert) → 12 − p, dazu 40 in der Bundesliga bzw. 20 in der 2. Liga; Vereine ohne Liga 0. Die Liga ist die
-/// der <b>nächsten</b> Saison (nach Auf- und Abstieg), der Platz der aus der gespielten Saison (Spur saisonwechsel Teil 3, S-K4).
+/// der <b>nächsten</b> Saison (nach Auf- und Abstieg), der Platz der aus der gespielten Saison.
 /// Deutscher Meister +15 und als Bundesligist +10; Erster einer unteren Liga +3; DEB-Pokalsieger +25;
 /// Europacupsieger +40. Belegt am Video (16:38, nach der ersten Saison): Berliner SC (8. der Oberliga) 5 Punkte,
 /// Mannheimer ERC (1. der Bundesliga) 52, Düsseldorfer EG (2., Meister, Europacupsieger) 116.
 /// [ORIGINAL] Das Original führt 42 Vereine (Strukturindex 0–41, A197): Die Vereine auf den Plätzen 42–47 rücken nie in die
-/// Oberliga nach (re-saisonwechsel.md §3, DOSBox-Beleg #389) und fehlen in der Ewigen Tabelle (<see cref="GameState.OutsidePlaces"/>).
+/// Oberliga nach (re-saisonwechsel.md §3, DOSBox-Beleg) und fehlen in der Ewigen Tabelle (<see cref="GameState.OutsidePlaces"/>).
 /// </remarks>
 public sealed partial class GameState
 {
@@ -130,7 +130,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Saisonende (29. April): Ewige Tabelle, Ewige Bilanz der Manager und „Früher“ fortschreiben. Wird aus
-    /// <see cref="FinishSeason"/> nach dem Zwangsabstieg aufgerufen (Spur saisonwechsel Teil 3; vorher aus
+    /// <see cref="FinishSeason"/> nach dem Zwangsabstieg aufgerufen (vorher aus
     /// <c>GameState.Integration.cs</c> davor); ein zweiter Aufruf in derselben Saison ändert nichts.
     /// </summary>
     internal void RecordSeasonStatistics()
@@ -147,7 +147,7 @@ public sealed partial class GameState
         {
             var played = Clubs[club].League;
             var rank0 = played is { } l ? record.FinalTables[l].ToList().IndexOf(club) : -1;
-            // [ORIGINAL] Spur saisonwechsel Teil 3 (S-K4): em.exe ruft Datei 0x5667A erst nach dem Austausch (Datei 0x563AF). Die
+            // [ORIGINAL] (S-K4): em.exe ruft Datei 0x5667A erst nach dem Austausch (Datei 0x563AF). Die
             // Ligapunkte hängen am neuen Vereinsplatz (Index < 12 → 40, < 24 → 20, > 35 → 0, Datei 0x566B8–0x56718), der Platz am
             // Tabellensatz, der mit dem Verein getauscht wurde (gespielte Saison). DOSBox-Beleg `file14_3`: ES Weißwasser,
             // Aufsteiger als Zweiter der 2. Liga, 51 = 40 + 12 − 1; Krefelder EV (Letzter, in der Oberliga geblieben) 1.

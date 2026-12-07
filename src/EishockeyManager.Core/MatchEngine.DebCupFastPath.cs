@@ -10,7 +10,7 @@ public static partial class MatchEngine
     internal const int DebCupExtraRollPairings = 2;
 
     /// <summary>
-    /// RR-01 (Review #965, Fixlauf re-reste): true, wenn die DEB-Pokalpaarung im schnellen Weg 0x3731F auch bei ungleichem
+    /// RR-01: true, wenn die DEB-Pokalpaarung im schnellen Weg 0x3731F auch bei ungleichem
     /// Ergebnis den Zusatzwurf bekommt. [ORIGINAL] Nach dem Eintragen jeder Paarung ruft 0x376E1 die Markierung 0x32AA3 über alle
     /// Plätze der Zeile 0; noch nicht gerechnete Paarungen des Termins stehen auf 0:0 (0x34C94–0x34CAA setzt DGROUP 0x5C4B/0x5C4C
     /// nach jedem gewerteten Spiel zurück, 0x34F7D zu Rundenbeginn), ihr D014-Byte ist ≤ 0x63 (offen, 0x32B71/0x32B88). Jede
@@ -18,7 +18,7 @@ public static partial class MatchEngine
     /// (0x37724–0x37748) und setzt eine Marke (0x3775D–0x37774); der Sieger folgt der Summe (0x34C76). Die Markierung erkennt eine
     /// offene Paarung nur zweimal (<see cref="DebCupExtraRollPairings"/>): 0:0 → 30:0 (Heim = Gast) → 60:0 (Heim − 30 = Gast); bei
     /// 60:0 greift keiner der beiden Vergleiche – deshalb würfeln nur die ersten beiden gerechneten Paarungen eines Termins mit, die
-    /// hinter sich noch eine offene Paarung haben (Beleg strittig zu RR-01 „jede Paarung“, siehe Übergabe PR #965). Die Paarungen
+    /// hinter sich noch eine offene Paarung haben (Beleg strittig zu RR-01 „jede Paarung“, siehe Übergabe). Die Paarungen
     /// laufen in Platzfolge (<see cref="DebCup.PlayDay"/>), auch eine Paarung der Minutenschleife zählt als gerechnet (Markierung
     /// 0x37211). Eigener Gleichstand wird davon unabhängig markiert (<see cref="OriginalMinutes.FastCupResultWithTie"/>).
     /// </summary>

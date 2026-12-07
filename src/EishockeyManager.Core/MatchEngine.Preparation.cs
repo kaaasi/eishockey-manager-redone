@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Spielvorbereitung 0x8365: Einsatz und Angriff vor dem Spiel (#772, Spur abgleich-rest).</summary>
+/// <summary>Spielvorbereitung 0x8365: Einsatz und Angriff vor dem Spiel.</summary>
 public static partial class MatchEngine
 {
     /// <summary>
@@ -10,7 +10,7 @@ public static partial class MatchEngine
     ///   0x839D–0x83D6, <c>shl ax,1</c>); 0x368B1 ruft 0x977F mit „im Spiel“ = 1, also mit Energie der Reihe und mit dem
     ///   Einsatz 0x26 des letzten Spiels (<see cref="Tactics.MatchEffort"/>, Datei 0x9C66). Eigene Stärke ≥ gegnerische →
     ///   Favorit (0x2C Bit 7, Zeile DGROUP 0x491C + 5). Je Aufruf nur der Satz des ersten Vereins; zuerst Heim, dann Gast –
-    ///   der Gast vergleicht mit dem schon geschriebenen Grundwert des Heimvereins (#784).</item>
+    ///   der Gast vergleicht mit dem schon geschriebenen Grundwert des Heimvereins.</item>
     /// <item>|Differenz| &lt; 25 → Grundwert 60, sonst 40 (Datei 0x8400–0x841C). Ohne Manager (Vereinsfeld 0x16 = 0) oder
     ///   bei Einsatz „AUTOM.“ (DGROUP 0xA6FA + Manager = 0): Zuschläge 0x27–0x2B und 0x26 = 0x2D = Grundwert, ohne Zuschlag
     ///   „Unentschieden“ (Datei 0x8443–0x847D).</item>
@@ -20,9 +20,9 @@ public static partial class MatchEngine
     /// Die Zeilen der Automatik nimmt 0x939A in den geraden Minuten der Managerpaarung (<see cref="OriginalMinutes.FollowTactics"/>
     /// mit <see cref="LiveTeam.TacticsStrength"/>); die Anzeige „AUTOM.“ hält <see cref="Tactics.RecordAutoLine"/> fest (A180).
     /// [ORIGINAL] Das Original ruft 0x368B1 mit den Reihen 0x2E/0x30 aus dem Vorspiel; das Remake mit den gespeicherten Reihen
-    /// (<see cref="Tactics.MatchDefenseLine"/>, #872; Computervereine wechseln Reihen nur in Managerpaarungen). 0x977F bildet den
+    /// (<see cref="Tactics.MatchDefenseLine"/>; Computervereine wechseln Reihen nur in Managerpaarungen). 0x977F bildet den
     /// Managerverein dabei aus den Vereinsfeldern 0x18–0x1D, weil die Liste DGROUP 0x233 (0x52B91) erst die Live-Anzeige 0x5353C
-    /// füllt; das Remake rechnet die Vorbereitung ebenso (<c>MatchEngine.PrepareFromClubFields</c>, Spur teamwert-aufstellung, A080).
+    /// füllt; das Remake rechnet die Vorbereitung ebenso (<c>MatchEngine.PrepareFromClubFields</c>, A080).
     /// [ORIGINAL] Managervereine mit „SEMI“/„MANUELL“ beginnen mit 0x26/0x2C vom Ende des Vorspiels bzw. vom letzten Verlassen
     /// des Taktikbildschirms (A553, Datei 0x4902B–0x4903E, <see cref="GameState.OnTacticsLeft"/>; die Angriffsbits schreibt er
     /// nicht), bis 0x939A sie in der ersten geraden Minute nachführt (außer „MANUELL“). Länderspiele (WM und
@@ -37,7 +37,7 @@ public static partial class MatchEngine
         }
         // [ORIGINAL] 0x8365 schreibt nur den Satz des ersten Arguments (Datei 0x83DA–0x847D über [bp-0x8]) und läuft je Paarung
         // zweimal: zuerst für den Heimverein (Datei 0x36D12, Paarungsbyte DGROUP 0x5D7B), dann für den Gast (Datei 0x36D49).
-        // Der zweite Stärkevergleich liest 0x26 des Heimvereins schon mit dessen neuem Grundwert (#784, Beleg FILE30→31).
+        // Der zweite Stärkevergleich liest 0x26 des Heimvereins schon mit dessen neuem Grundwert (Beleg FILE30→31).
         var awayStrength = PreparedStrength(away, awayTeam, homeTeam, away.Tactics.MatchEffort);
         var homeWritten = Prepare(game, home, homeTeam,
             PreparedStrength(home, homeTeam, awayTeam, home.Tactics.MatchEffort), awayStrength);
@@ -75,7 +75,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// [ORIGINAL] Vereinsfelder 0x26 und 0x2C (Bits 4–6) bleiben nach dem Spiel stehen (<see cref="Tactics.MatchEffort"/>), ebenso
-    /// die Reihen auf dem Eis 0x2E/0x30 (<see cref="Tactics.MatchDefenseLine"/>, #872). Länder: Einsatz und Angriff im Satz des
+    /// die Reihen auf dem Eis 0x2E/0x30 (<see cref="Tactics.MatchDefenseLine"/>). Länder: Einsatz und Angriff im Satz des
     /// Landes (A494, <see cref="GameState.NationFieldTactics"/>); [APPROX] die Reihen 0x2E/0x30 der Länder führt das Remake nicht.
     /// </summary>
     private static void KeepMatchFields(GameState game, Club club, LiveTeam team)

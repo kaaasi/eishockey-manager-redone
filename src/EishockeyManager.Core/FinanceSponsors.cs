@@ -137,14 +137,14 @@ public sealed class Sponsoring
 }
 
 /// <summary>
-/// Werbeangebote nach dem Original (Spur finanzen-2). [ORIGINAL] em.exe 0x3FB47 (Einsprung 0x100:0x5C): je Art und
+/// Werbeangebote nach dem Original. [ORIGINAL] em.exe 0x3FB47 (Einsprung 0x100:0x5C): je Art und
 /// Partner ein Angebot aus der Bewertung des Vereins (<see cref="SponsorRating"/>), am Spielstart, am Monatsersten
 /// und zur Monatsmitte. Belege: docs/finanzen-rekonstruktion.md.
 /// </summary>
 public static class SponsorRules
 {
     /// <summary>
-    /// Faktor je Art (DGROUP 0x4F05 = 8, 20, 32, 15, 15, /10, #133): Bande 8, Trikot 20, Fernsehen 32, beide Eistafeln 15.
+    /// Faktor je Art (DGROUP 0x4F05 = 8, 20, 32, 15, 15, /10): Bande 8, Trikot 20, Fernsehen 32, beide Eistafeln 15.
     /// </summary>
     public static int KindFactor(AdSlotKind kind) => kind switch
     {
@@ -187,7 +187,7 @@ public static class SponsorRules
         SquadSetup.Between(random, 0, m - 15) == 0 ? SquadSetup.Between(random, 2, 3) : 1;
 
     /// <summary>
-    /// Tage der Angebotserneuerung (#133). [ORIGINAL] 0x3EE6B–0x3EEA2: Tag = Monatslänge (DGROUP 0x393) oder
+    /// Tage der Angebotserneuerung. [ORIGINAL] 0x3EE6B–0x3EEA2: Tag = Monatslänge (DGROUP 0x393) oder
     /// Tag = ⌊Monatslänge / 2⌋, also Monatsletzter und Monatsmitte.
     /// </summary>
     public static bool IsOfferDay(DateOnly date)
@@ -197,7 +197,7 @@ public static class SponsorRules
     }
 
     /// <summary>
-    /// Verlängerung eines Vertrags mit Option (#133). [ORIGINAL] 0x2B773–0x2B7C3, beim Klick im Werbebildschirm:
+    /// Verlängerung eines Vertrags mit Option. [ORIGINAL] 0x2B773–0x2B7C3, beim Klick im Werbebildschirm:
     /// Frage nur bei random(90, 120) · Bewertung_alt / 100 &lt; Bewertung_neu, sonst Absage.
     /// </summary>
     public static bool RenewalOffered(int signedRating, int currentRating, Random random) =>
@@ -236,7 +236,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Angebote beim Spielstart ([ORIGINAL] 0x2A03B–0x2A061): Bewertung berechnen und speichern, dann Angebote; ohne
-    /// Würfeln nur bei einem Spiel über eine Saison (Spielende 1994, 0x2A051), sonst wie eine Erneuerung (#133).
+    /// Würfeln nur bei einem Spiel über eine Saison (Spielende 1994, 0x2A051), sonst wie eine Erneuerung.
     /// </summary>
     public void RenewOffers(Manager manager)
     {
@@ -254,7 +254,7 @@ public sealed partial class GameState
     /// Angebot); danach fällt das Angebot aus, wenn random(0, 5 − W/200) ≠ 0 und random(0, 4) ≤ p. Fernsehen hat nur
     /// fünf Sender (Partner ≥ 5 gelöscht, 0x3FBDA). [ORIGINAL] Auch Partner mit laufendem Vertrag dieser Art werden
     /// bedient: 0x3FB47–0x3FDD8 liest nur die Angebotstabelle (DGROUP 0xC313 + 500 · Manager + 100 · Art + 10 · Partner),
-    /// keinen Vertrag (Spur geld Teil 2, A039).
+    /// keinen Vertrag (A039).
     /// </summary>
     public void RefreshSponsorOffers(Manager manager, bool noDice)
     {
@@ -284,7 +284,7 @@ public sealed partial class GameState
                 var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, Random);
                 var boards = kind == AdSlotKind.Bande ? SponsorRules.Boards(m, Random) : 1;
                 var (months, option) = SponsorRules.Duration(Random);
-                // [ORIGINAL] #1146: Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
+                // [ORIGINAL] Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
                 // Option; Werbebildschirm (Datei 0x2B96A–0x2B972) und Import zählen Betrag 0 als kein Angebot
                 // (a1146_angebot_betrag0.py). Die Würfe oben bleiben, das Angebot entfällt.
                 if (amount == 0)
@@ -301,15 +301,15 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Tagesabschluss der Werbung eines Managers ([ORIGINAL] 0x3EE6B): am Monatsletzten und zur Monatsmitte neue Angebote (#133);
-    /// je Manager verschränkt (<see cref="DayClose"/>; Sommerpause A526, Hauptweg und WM-Schleife #1018).
+    /// Tagesabschluss der Werbung eines Managers ([ORIGINAL] 0x3EE6B): am Monatsletzten und zur Monatsmitte neue Angebote;
+    /// je Manager verschränkt (<see cref="DayClose"/>; Sommerpause A526, Hauptweg und WM-Schleife).
     /// </summary>
     private void DailySponsorOffers(DateOnly date, Manager manager)
     {
         if (!SponsorRules.IsOfferDay(date))
             return;
         RefreshSponsorOffers(manager, noDice: false);
-        RollTalentSearchPrice(manager); // [ORIGINAL] Datei 0x3EEAB, direkt nach 0x3FB47(0) (Spur geld, Teil 6)
+        RollTalentSearchPrice(manager); // [ORIGINAL] Datei 0x3EEAB, direkt nach 0x3FB47(0)
     }
 
     /// <summary>
@@ -398,7 +398,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Monatsletzter: Werbeeinnahmen aller Verträge buchen ([ORIGINAL] 0x3E70C in den Einnahmen des Monatsabschlusses
-    /// 0x3F02C), auch abgelaufener Verträge mit Option, solange nicht verhandelt wurde (#133).
+    /// 0x3F02C), auch abgelaufener Verträge mit Option, solange nicht verhandelt wurde.
     /// [APPROX] Das Original summiert in Drittel-DM; das Remake führt die Beträge in DM (Rundung ≤ 1 DM je Vertrag).
     /// </summary>
     private void BookSponsoring(Manager manager)

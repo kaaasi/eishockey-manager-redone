@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// (<see cref="TalentScout"/>, „Spion“ der Transferliste, <see cref="ApplyScoutedTalentValues"/>) und – für das Paket „lebenszyklus“ – neue Talente zum Saisonwechsel.
 /// </summary>
 /// <remarks>
-/// Vertrag (R2-03, Folgereview 26.10.2026): Ein Spieler, der über <see cref="Join"/> in einen Kader kommt, hat
+/// Vertrag (Folgereview 26.10.2026): Ein Spieler, der über <see cref="Join"/> in einen Kader kommt, hat
 /// ein Alter, eine im Kader eindeutige Rückennummer, gültige Werte (1–99), Talent 0–9, Energie 1–100 sowie
 /// Vertragslaufzeit und Gehalt (<see cref="Validate"/>). Werte und Zufallsfolgen der bisherigen Pfade sind
 /// unverändert übernommen, damit bestehende Spielstände und Bildschirmfotos gleich bleiben.
@@ -40,8 +40,8 @@ public static class PlayerFactory
     /// random(80, 120) wie jeder neue Kaderplatz (Datei 0x42E4C–0x42E5E; A130, Gegenprobe FILE01/FILE09/FILE12: alle 80–120);
     /// das Gehalt setzt danach <see cref="GameState.ApplyStartSalaries"/> (Datei 0x29EE4).
     /// [APPROX] Computervereine haben im Original keine Kaderplätze (Spieler nur im Pool, Teamwerte aus der Datenbank): ±2 um
-    /// den Teamwert, Form 40–60, Energie 50–80, Gehalt aus der Stärke bleiben dort Remake-Werte ohne Spielwirkung – A427 (Runde 23,
-    /// FILE75): die Poolplätze der Computervereine (Besitzer 6) tragen die Startwerte 0x5AFB2 unabhängig von den Teamwerten, ein
+    /// den Teamwert, Form 40–60, Energie 50–80, Gehalt aus der Stärke bleiben dort Remake-Werte ohne Spielwirkung – A427
+    /// (FILE75): die Poolplätze der Computervereine (Besitzer 6) tragen die Startwerte 0x5AFB2 unabhängig von den Teamwerten, ein
     /// Wechsel zu einem Manager übernimmt sie (PlayerFactory.Join).
     /// Die Reihenfolge der Zufallszahlen ist festgelegt (Alter, Talent, Kondition, Technik, Form, Energie bzw. Belastung).
     /// </summary>
@@ -74,7 +74,7 @@ public static class PlayerFactory
     /// Nachfolger eines Spielers, der die Laufbahn beendet hat (noch in keinem Kader). [ORIGINAL] Neuanlage im selben Pooleintrag,
     /// Datei 0x2787A–0x279DA: Alter random(18, 25), s = random(40, 92), die Grundstärken (Pool +0x15, +0x16) je
     /// random(s − 5, s + 5), Länderspiele (+0x19) 0; der Verein bleibt. Im Remake sind das Kondition und Technik.
-    /// A631 (Spur kader-regeln): [ORIGINAL] Datei 0x27947–0x279D6 schreibt nur +0x14, +0x15, +0x19, +0x16 – Name (+0x00), Talent
+    /// A631: [ORIGINAL] Datei 0x27947–0x279D6 schreibt nur +0x14, +0x15, +0x19, +0x16 – Name (+0x00), Talent
     /// (+0x12), Form (+0x17, <see cref="Player.PoolForm"/>) und Rolle bleiben die des Pooleintrags (<paramref name="old"/>).
     /// [APPROX] Das Remake legt einen neuen Spieler an (neue ID), damit der Ruheständler mit seiner Laufbahn erhalten bleibt;
     /// Energie <see cref="TalentEnergy"/> und Tendenz steigend sind ergänzt (gehören im Original zum Kaderplatz).
@@ -94,16 +94,16 @@ public static class PlayerFactory
         p.Energy = TalentEnergy;
         p.Trend = PlayerTrend.Rising;
         game.AssignPlayerId(p);
-        return p; // +0x19 gehört zum Kaderplatz: Wurf erst dort (Spur zufallsstrom A675, HiddenSkills)
+        return p; // +0x19 gehört zum Kaderplatz: Wurf erst dort (A675, HiddenSkills)
     }
 
-    /// <summary>Neues Talent für den laufenden Spielstand: wie oben, zusätzlich mit neuer Spieler-ID (Spur „speichern“).</summary>
+    /// <summary>Neues Talent für den laufenden Spielstand: wie oben, zusätzlich mit neuer Spieler-ID.</summary>
     public static Player CreateTalent(GameState game, string name, PlayerRole role, int clubStrength, Random random)
     {
         ArgumentNullException.ThrowIfNull(game);
         var p = CreateTalent(name, role, clubStrength, random);
         game.AssignPlayerId(p);
-        return p; // +0x19 (Datei 0x06F23) würfelt der Kaderplatz der Talentsuche (JoinScoutedTalent; Spur zufallsstrom A675)
+        return p; // +0x19 (Datei 0x06F23) würfelt der Kaderplatz der Talentsuche (JoinScoutedTalent A675)
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ public static class PlayerFactory
     }
 
     /// <summary>
-    /// Werte des Talents aus der Talentsuche (Spur geld, Teil 6). [ORIGINAL] em.exe Datei 0x06DE1–0x06E7D (0x06D7F mit
+    /// Werte des Talents aus der Talentsuche. [ORIGINAL] em.exe Datei 0x06DE1–0x06E7D (0x06D7F mit
     /// Stärkenmitte <paramref name="s"/>): Alter random(18, 21), Form random(45, 55), Technik random(s − 5, s + 1), Kondition
     /// random(s − 5, s + 1) – in dieser Reihenfolge. Talent, Name und Rolle bleiben (Poolspieler). Die Talentsuche der
     /// Computervereine (<see cref="ApplyTalentValues"/>) ist davon nicht berührt.
@@ -137,7 +137,7 @@ public static class PlayerFactory
         ArgumentNullException.ThrowIfNull(p);
         p.Age = TransferRules.Random16(random, ScoutedMinAge, ScoutedMaxAge);
         p.Form = TransferRules.Random16(random, 45, 55);
-        p.PoolForm = null; // Review #799 P3-1: Pool +0x17 ist die gewürfelte Form (0x42CB1 kopiert sie), eine alte Poolform verfällt
+        p.PoolForm = null; // Pool +0x17 ist die gewürfelte Form (0x42CB1 kopiert sie), eine alte Poolform verfällt
         p.Technique = Player.Clamp(TransferRules.Random16(random, s - 5, s + 1));
         p.Condition = Player.Clamp(TransferRules.Random16(random, s - 5, s + 1));
         p.InjuredGames = p.SuspendedGames = 0;
@@ -196,7 +196,7 @@ public static class PlayerFactory
         p.StartClubCounters();
         // [ORIGINAL] A066/A714: Kondition, Technik und Form aus dem Pool (Datei 0x42EC9–0x42F06); die Leihe kopiert den Markt-Platz
         // darüber (Datei 0x47907) und behält dessen Werte. [APPROX] Computervereine haben keine Kaderplätze; ihr Spieler trägt im Remake
-        // ebenfalls die Poolwerte (Spur kaderplatz-werte: die Werte des Managerkaders entfallen beim Verkauf, Datei 0x46F3C–0x46FCF).
+        // ebenfalls die Poolwerte (die Werte des Managerkaders entfallen beim Verkauf, Datei 0x46F3C–0x46FCF).
         if (!loan)
             p.AdoptPoolValues();
         if (!club.Players.Contains(p))
@@ -206,11 +206,11 @@ public static class PlayerFactory
 
     /// <summary>
     /// Fügt einen Spieler als neuen Kaderplatz ein (ohne Nummernvergabe; danach <see cref="Club.RenumberPlayers"/>).
-    /// [ORIGINAL] A091/R13GN-01 (#622): em.exe Datei 0x42D55–0x42DA1 sucht ab Platz 0 den ersten leeren Platz oder den ersten,
+    /// [ORIGINAL] A091/em.exe Datei 0x42D55–0x42DA1 sucht ab Platz 0 den ersten leeren Platz oder den ersten,
     /// dessen Spielerart (Datei 0x04180: Pool +0x18 / 25, höchstens 2 – 0 Torhüter, 1 Verteidiger, 2 Stürmer) größer als die des
     /// Neuen ist (<c>cmp al,[bp-2]</c>/<c>ja</c>, Datei 0x42D96); ab dort rückt die Folge per memmove um einen Platz nach hinten
     /// (Datei 0x42DC3–0x42E27). Ein Torhüter steht damit hinter dem letzten Torhüter vor dem ersten Verteidiger, ein Stürmer
-    /// hinten (FILE05 → FILE07: DAFFNER, Stürmer, auf Platz 25, Nr. 26). Aufrufstellen von 0x42CB1 (R623-02, #625): direkt
+    /// hinten (FILE05 → FILE07: DAFFNER, Stürmer, auf Platz 25, Nr. 26). Aufrufstellen von 0x42CB1: direkt
     /// <c>call 0x108:0x5c</c> bei Datei 0x2758B (Leihrückkehr am Saisonende), 0x29996 (Spielstart in 0x28165), 0x3CB09 (WM-Kader),
     /// 0x47066 und 0x477E7 (Transferliste Kauf/Leihe), 0x4970A (Listenwechsel 0x494EF) und 0x5B1CD (Pool-Neuanlage 0x5AF50);
     /// die Talentsuche 0x06D7F ruft über <c>call 0x14b7:0x5c</c> bei 0x06EB9. Ziel ist der Satz in DGROUP 0xA70E (Kaderplätze
@@ -246,9 +246,9 @@ public static class PlayerFactory
         Check(p.Condition is >= 1 and <= Player.MaxValue, $"Kondition {p.Condition}");
         Check(p.Technique is >= 1 and <= Player.MaxValue, $"Technik {p.Technique}");
         Check(p.Form is >= 1 and <= Player.MaxValue, $"Form {p.Form}");
-        // A184 (Spur wettbewerbe-spiel, Runde 12): Belastung (Kaderplatz +0x13) statt Energie; gültig 50 … 150 wie nach Training
+        // A184: Belastung (Kaderplatz +0x13) statt Energie; gültig 50 … 150 wie nach Training
         // und Spiel (Datei 0x6B13, 0x549A2). Belastung 150 hieß vorher Energie 0 und war ungültig.
-        // A499 (Spur national Teil 2): [ORIGINAL] Marktspieler verlieren in 0x07169 ohne Untergrenze 10 (Datei 0x071BB–0x071C8), also
+        // A499: [ORIGINAL] Marktspieler verlieren in 0x07169 ohne Untergrenze 10 (Datei 0x071BB–0x071C8), also
         // bis GameState.MinMarketStrain = 47; Training und Spiel heben die Belastung wieder auf 50 … 150.
         Check(p.Strain is >= GameState.MinMarketStrain and <= TrainingRules.MaxStrain, $"Belastung {p.Strain}");
         Check(p.Number is >= 1 and <= MaxNumber, $"Rückennummer {p.Number}");

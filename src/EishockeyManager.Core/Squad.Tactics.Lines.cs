@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Reihe auf dem Eis je Teil nach dem letzten Spiel eines Vereins (#872, Runde 20, Spur pruefung-karte Teil 2).
+/// Reihe auf dem Eis je Teil nach dem letzten Spiel eines Vereins.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Vereinsfelder 0x2E (Abwehr) und 0x30 (Sturm) bleiben im Vereinssatz zwischen den Spielen stehen: Die

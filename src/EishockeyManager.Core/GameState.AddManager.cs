@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Weitere Manager im laufenden Spiel (Spur nutzer-befunde, #841): Kachel „Neuer“ → Spielvorbereitung im Hinzufügen-Modus.
+/// Weitere Manager im laufenden Spiel: Kachel „Neuer“ → Spielvorbereitung im Hinzufügen-Modus.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Hauptmenü Datei 0x4574B–0x4576D: Kachel „Neuer“ ruft die Spielvorbereitung 0x28165 (Argument 0), stellt danach
@@ -71,8 +71,8 @@ public sealed partial class GameState
     /// </list>
     /// Der neue Manager ist am selben Tag noch am Zug (Hot-Seat: nicht bereit); der Manager am Zug bleibt ([ORIGINAL] Datei
     /// 0x4575B–0x45761). Alle Prüfungen laufen vor der ersten Änderung; <c>Setup.Managers</c> und <see cref="Managers"/>
-    /// bleiben gleich lang (Review P1-1).
-    /// <para>Zufall (Spur zufallsstrom, A464, N3 = B): Vereinswahl, Kader, Platztausch und Startwerte ziehen aus dem gemeinsamen
+    /// bleiben gleich lang.
+    /// <para>Zufall (A464): Vereinswahl, Kader, Platztausch und Startwerte ziehen aus dem gemeinsamen
     /// Strom <see cref="Random"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
     /// je Kaderplatz Poolindex, 0x42CB1 mit Energie und Tendenz, +0x19, Alter; dann Platztausch; dann je Platz Kondition, Technik,
     /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe. Teil 4 (A464 Rest): Die
@@ -130,7 +130,7 @@ public sealed partial class GameState
     {
         setup.Level = Setup.Level;
         setup.StartStrength = Setup.StartStrength;
-        var random = Random; // Spur zufallsstrom (A464): gemeinsamer Strom, siehe AddManager
+        var random = Random; // A464: gemeinsamer Strom, siehe AddManager
         var randomPick = setup.ClubIndex is null;
         var clubIndex = setup.ClubIndex ?? NewGame.PickRandomClub(Clubs, Setup.StartLeague, setup.StartStrength,
             Managers.Select(m => m.ClubIndex).Concat(reserved).ToHashSet(), random);
@@ -145,7 +145,7 @@ public sealed partial class GameState
         managers.Add(manager);
 
         SeatAddedSquad(Clubs[clubIndex], setup, random);
-        SetWatchMode(Clubs[clubIndex], evict: true, WatchLive); // Spur zusehen: [ORIGINAL] Datei 0x29C1C vor dem Platztausch
+        SetWatchMode(Clubs[clubIndex], evict: true, WatchLive); // [ORIGINAL] Datei 0x29C1C vor dem Platztausch
         TransferMarket.RemoveListingsOfAddedClub(Clubs[clubIndex]);
 
         // [ORIGINAL] Datei 0x29C3B–0x29CF7 nach Kader und Markt, vor den Startwerten. Ausgeschlossen sind nur die Vereine der
@@ -163,7 +163,7 @@ public sealed partial class GameState
 
         RenewOffers(manager);
         PrepareTraining(manager);
-        BindLineupOwners(); // Spur aufstellung, A936 (Squad.AutoLineup.Manager.cs)
+        BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();
         club.ReferenceRating = TeamStrength.Rating(club.Lineup);
         WriteLineupTeamValues(club);
@@ -173,11 +173,11 @@ public sealed partial class GameState
     /// <summary>
     /// Teamwerte des neuen Managervereins aus seiner Aufstellung. [ORIGINAL] Datei 0x2A067–0x2A078: nach der Aufstellung
     /// 0x426BC ruft die Managerschleife 0x952C([0xA70E], 0) – dieselbe Rechnung wie <see cref="UpdateManagerTeamValues"/>, nur
-    /// für diesen Manager. Mitten in der Saison stehen am Platz sonst die Teamwerte des verdrängten Vereins (#847, Gegenprobe
+    /// für diesen Manager. Mitten in der Saison stehen am Platz sonst die Teamwerte des verdrängten Vereins (Gegenprobe
     /// DOSBox `runde-19` FILE64 → FILE65: EC HANNOVER auf Satz 4 mit 81/81/79/80/56/51 aus der Aufstellung statt 75/71/71/75/54/47
     /// der EISBÄREN BERLIN; <c>docs/archiv/analyse/abgleich-dosbox.md</c> §6). Auch der Weg der Tage mit Ereignis
-    /// (<see cref="UpdateManagerTeamValues"/>) rechnet hierüber (Review #870 P3-3).
-    /// Seit Spur start-lader (A519) stehen die Teamwerte ab dem Spielstart (Lader Datei 0x439BB), die Rechnung läuft also wie im
+    /// (<see cref="UpdateManagerTeamValues"/>) rechnet hierüber.
+    /// (A519) stehen die Teamwerte ab dem Spielstart (Lader Datei 0x439BB), die Rechnung läuft also wie im
     /// Original (Datei 0x2A073, 0x54DAA) auch vor dem ersten Spiel; beim Spielstart ruft sie <c>MatchEngine.StartGame</c>.
     /// [APPROX] Ohne Teamwerte (nur Spielstände vor Schema 12, <c>MatchEngine.EnsureTeamValues</c>) nichts, um den Zug der
     /// Teamwerte nicht vorzuziehen.
@@ -253,7 +253,7 @@ public sealed partial class GameState
     /// </summary>
     private void RollAddedStartValues(Manager manager, Club club, ManagerSetup setup, Random random)
     {
-        // Spur zufallsstrom, Teil 3: dieselbe Schleife wie beim Spielstart (Datei 0x29DA4–0x29EF7); der erste Wurf ist die
+        // dieselbe Schleife wie beim Spielstart (Datei 0x29DA4–0x29EF7); der erste Wurf ist die
         // Kondition (+0x10), der zweite die Technik (+0x11) – vorher vertauscht.
         RollStartValues(manager, SquadSetup.StartBase(Setup.StartLeague, setup.StartStrength), random);
         club.RenumberPlayers();

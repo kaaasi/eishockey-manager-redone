@@ -131,8 +131,8 @@ public sealed class LiveMatch
 }
 
 /// <summary>
-/// Minutenschritt im Spielkern (Spur livespiel-kern, Teil A5; Entscheidung Nutzer R18-E1 = A, 13.11.2026;
-/// <c>docs/archiv/analyse/re-livespiel.md</c> §13 A5). Damit Eingriffe aus dem Live-Bildschirm (Spur livespiel-ui-2, B2/B3) während
+/// Minutenschritt im Spielkern (Teil A5, 13.11.2026;
+/// <c>docs/archiv/analyse/re-livespiel.md</c> §13 A5). Damit Eingriffe aus dem Live-Bildschirm während
 /// des Spiels wirken, rechnet der Kern die Paarungen eines Spieltags Minute für Minute auf Befehl.
 /// <list type="number">
 /// <item><see cref="Begin"/>: [ORIGINAL] 0x36B5D bereitet erst alle Paarungen vor (Spielabrechnung 0x544C0 je Paarung, Datei
@@ -202,7 +202,7 @@ public sealed class LiveMatchDay
         }
         // A909: [ORIGINAL] 0x544C0 läuft für alle Paarungen vor der Minutenschleife und setzt die Live-Anzeige des Tages (DGROUP
         // 0x5A56, Datei 0x54C63–0x54C94); das Ziel der Tormeldung steht damit für alle Paarungen erst nach der Vorbereitung fest.
-        // R26-G1: [ORIGINAL] Strafgrund (Datei 0x35C1C–0x35C7B → 0x52520, Rückkehr bei 0x5A56 = 0 in Datei 0x5252A) und
+        // [ORIGINAL] Strafgrund (Datei 0x35C1C–0x35C7B → 0x52520, Rückkehr bei 0x5A56 = 0 in Datei 0x5252A) und
         // Verletzungsregister (Datei 0x5419A) lesen in den Minuten diesen Tageswert, nicht den Stand bei der Vorbereitung
         // der eigenen Paarung; auch Paarungen vor der ersten Reihe. Mit Dauer-Eisfeld ist 0x5A56 in den Minuten 0
         // (A472, Datei 0x3710B–0x37171): das Register gilt dann ohne Anzeige, der Strafgrund prüft das Eisfeld selbst

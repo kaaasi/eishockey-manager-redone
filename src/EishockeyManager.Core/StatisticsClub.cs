@@ -51,7 +51,7 @@ public sealed partial class GameState
     /// Tausch nur bei echt mehr Minuten). Bei Gleichstand um Platz 1 steht der Verein mit dem kleineren Index vorn
     /// (das entscheidet die Fair-Play-Prämie); dahinter ist die Sortierung nicht stabil und wird genau so nachgebildet.
     /// [ORIGINAL] Indexfolge = Satzfolge der Liga nach der Ligamischung Datei 0x35EDD (<see cref="LeagueSlots"/>, S-K6,
-    /// Spur saisonwechsel Teil 3; vorher als Näherung Vereinsindex, A194).
+    /// vorher als Näherung Vereinsindex, A194).
     /// </summary>
     public IReadOnlyList<FairPlayRow> FairPlayTable(League league)
     {
@@ -108,7 +108,7 @@ public enum SeriesColumn
 }
 
 /// <summary>
-/// Serien eines Vereins und Rekordserien eines Managers (Spur statistiken-verein). [ORIGINAL] je 21 Byte, Zeile
+/// Serien eines Vereins und Rekordserien eines Managers. [ORIGINAL] je 21 Byte, Zeile
 /// <see cref="SeriesKind"/> · 3 + Spalte <see cref="SeriesColumn"/>: laufende Serien des Vereins DGROUP 0xB57B + 0x15 ·
 /// Verein, Rekorde des Managers DGROUP 0xBABB + 0x15 · Manager (Anzeige Datei 0x2D8A3 bzw. 0x2D95A mit Basis − 3).
 /// </summary>
@@ -207,8 +207,8 @@ public enum PowerPlayCounter
 }
 
 /// <summary>
-/// Über- und Unterzahl der Managervereine (Spur statistiken-verein). Gezählt wird in der Minutenrechnung
-/// (<see cref="OriginalMinutes.GoalScored"/>, <see cref="OriginalMinutes.Penalty"/>, Spur spielberechnung-komplett Teil 4);
+/// Über- und Unterzahl der Managervereine. Gezählt wird in der Minutenrechnung
+/// (<see cref="OriginalMinutes.GoalScored"/>, <see cref="OriginalMinutes.Penalty"/>);
 /// hier stehen die Regeln, der Zustand, der Saisonwechsel und die Anzeige.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Tore (Datei 0xAA2C–0xAAEF in der Abschlussfunktion 0xA484, nach einem Treffer): Feldspieler Heim
@@ -270,7 +270,7 @@ public sealed partial class GameState
     /// 0x50283 (Datei 0x50443–0x50AB4), nur bei Wettbewerbscode DGROUP 0xD0C2 = 7 (Liga) oder 8 (WM-Gruppe, aus
     /// <see cref="EnterNationalResult"/>); bei jedem anderen Code springt 0x50283 nach der Begegnungstabelle ans Ende
     /// (Datei 0x5030D–0x5031B). DEB-Pokal (Code 6, Datei 0x35E7C), Play-offs und Aufstiegsrunden (Code 1, Datei 0x31AB7),
-    /// Europapokal, WM-Endrunde und Freundschaftsspiele zählen also keine Serien (R11A-01, Runde 12).
+    /// Europapokal, WM-Endrunde und Freundschaftsspiele zählen also keine Serien.
     /// </summary>
     internal static void CountSeries(Club home, Club away, int homeGoals, int awayGoals)
     {
@@ -333,7 +333,7 @@ public sealed partial class GameState
     /// führt je Partner ein Feld, gespiegelt im Satz des anderen (Buchung Datei 0x591E2–0x5932B; Bank: FILE08 Manager 0 Eintrag 4
     /// = −2.103.000, Satz 4 Eintrag 0 = +2.103.000) – also schon den Saldo: im Remake <see cref="ManagerLoanNet"/> (Kredite
     /// zwischen zwei Managern verrechnet, <c>ShiftLoan</c> hält nur eine Richtung) und <see cref="BankAccount.Balance"/>
-    /// (Sparbuch − Kredit). Spur kader-rest, Teil 3 (A196); bis dahin als Näherung geführt.
+    /// (Sparbuch − Kredit). (A196); bis dahin als Näherung geführt.
     /// </summary>
     public long TotalDebts(Manager manager)
     {

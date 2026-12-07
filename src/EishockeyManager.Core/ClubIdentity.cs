@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Datenbanksatz der Kennung eines Vereins (Name, Logo, Farbcode; #857). [ORIGINAL] Der Platztausch 0x36169 mit Schalter 0x80
+/// Datenbanksatz der Kennung eines Vereins (Name, Logo, Farbcode). [ORIGINAL] Der Platztausch 0x36169 mit Schalter 0x80
 /// tauscht im Vereinssatz Name, Manager, Logo +0x34 und Farbcode +0x3B (Datei 0x3628F–0x363F6); im Remake wandert dafür das
 /// <see cref="Club"/>-Objekt mit Name und Logografik, der Index bleibt am Platz (<c>GameState.SwapClubPlaces</c>). Die Kennung ist
 /// deshalb der Datenbanksatz mit dem Namen des Vereins – Vereinsnamen sind in <c>kb\23</c> eindeutig und ändern sich nicht

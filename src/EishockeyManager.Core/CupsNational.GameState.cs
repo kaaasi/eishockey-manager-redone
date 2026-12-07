@@ -16,13 +16,13 @@ public sealed partial class GameState
     /// <summary>
     /// Konto des Bundestrainers (DM). [ORIGINAL] Datei 0x554A6: Der Etat wird dem Konto des Nationalteam-Datensatzes
     /// (DGROUP 0xA055, Manager-Satz 4) gutgeschrieben, nicht dem Vereinskonto des Managers; Freundschaftsspiele
-    /// werden von dort bezahlt (0x3BFC4). Ein Rest bleibt für den nächsten Amtsantritt stehen. (Spur finanzen-2)
+    /// werden von dort bezahlt (0x3BFC4). Ein Rest bleibt für den nächsten Amtsantritt stehen.
     /// </summary>
     public long NationalAccount { get; set; }
 
     /// <summary>
     /// Buchungen auf dem <see cref="NationalAccount"/> (Etat, Freundschaftsspiele), älteste zuerst. Die Summe ist der
-    /// Kontostand, solange niemand das Konto direkt setzt (nur Tests). Spur wettbewerbe-weltkugel.
+    /// Kontostand, solange niemand das Konto direkt setzt (nur Tests)..
     /// </summary>
     public List<NationalBooking> NationalBookings { get; } = [];
 
@@ -47,7 +47,7 @@ public sealed partial class GameState
     {
         if (NationalCoach?.Nation == NationalTeams.Germany)
             return;
-        var r = Random; // Spur zufallsstrom Teil 4 (N3 = B): [ORIGINAL] Würfe Datei 0x554FD, 0x5552A, 0x55557 im Tageslauf
+        var r = Random; // [ORIGINAL] Würfe Datei 0x554FD, 0x5552A, 0x55557 im Tageslauf
         // Reihenfolge wie im Original: je Abwehr/Sturm Kondition, Technik, Form.
         int[] condition = new int[2], technique = new int[2], form = new int[2];
         for (var i = 0; i < 2; i++)
@@ -57,10 +57,9 @@ public sealed partial class GameState
             form[i] = r.Next(45, 56);
         }
         _germanyRatings = (condition[0], technique[0], condition[1], technique[1]);
-        // A493 (Spur national Teil 3): [ORIGINAL] Die Form schreibt 0x554CF in die Vereinsfelder des Landes +0x1C + i (Datei
+        // A493: [ORIGINAL] Die Form schreibt 0x554CF in die Vereinsfelder des Landes +0x1C + i (Datei
         // 0x55557–0x55560; i = 0 Abwehr, 1 Sturm), wie Kondition +0x18 + i und Technik +0x1A + i. Im Remake steht sie im Vereinsplatz
-        // (wie UpdateNationalTeamValues); die nächste Wanderung der Teamwerte würfelt sie wie bei allen Plätzen weiter. Bis Runde 22
-        // verworfen.
+        // (wie UpdateNationalTeamValues); die nächste Wanderung der Teamwerte würfelt sie wie bei allen Plätzen weiter.
         if (NationalTeams.Germany < Clubs.Count)
         {
             var club = Clubs[NationalTeams.Germany];
@@ -76,14 +75,14 @@ public sealed partial class GameState
     /// (<see cref="MatchEngine.LineupTeamValues"/>; DOSBox FILE20: nur ein Stürmer 88/96/57 in Reihe 1 → 00 09 00 0A 00 06).
     /// Kondition und Technik (0x18–0x1B) stehen in <see cref="NationalRatings"/>, die Form (0x1C/0x1D) im Vereinsplatz
     /// (<see cref="Club.TeamValues"/>), den der Saisonwechsel wie bei allen Plätzen neu würfelt (DOSBox FILE20 → FILE21:
-    /// 0x18–0x1B bleiben, 0x1C/0x1D neu; Review R13RD-04).
+    /// 0x18–0x1B bleiben, 0x1C/0x1D neu).
     /// <list type="bullet">
-    /// <item>[ORIGINAL] Aufrufe (A009, Spur nationalteam Runde 13, <c>docs/archiv/analyse/re-runde-13.md</c>): Verlassen der Aufstellung
+    /// <item>[ORIGINAL] Aufrufe (A009, <c>docs/archiv/analyse/re-runde-13.md</c>): Verlassen der Aufstellung
     ///   (Datei 0x41506–0x4151A, <see cref="OnNationalLineupLeft"/>), Tageslauf (Datei 0x54F9C–0x54FBF) und nach dem Menü des
     ///   Bundestrainers an WM-Tagen (Datei 0x555D6). Nicht nach einem Freundschaftsspiel.</item>
-    /// <item>[ORIGINAL] Modus 4 nach der Ernennung (WM-Schleife Datei 0x55570–0x55740, R14NT-01): nur an Tagen mit Ereignis nach
+    /// <item>[ORIGINAL] Modus 4 nach der Ernennung (WM-Schleife Datei 0x55570–0x55740): nur an Tagen mit Ereignis nach
     ///   dem Menü (Datei 0x555D6), dann die WM-Spiele; keine Wanderung, Deutschland spielt mit der Form der Aufstellung. Der Aufruf
-    ///   im Tageslauf des Hauptwegs (Datei 0x54FBF vor der Wanderung 0x55292, #594) ist mit Bundestrainer nicht erreichbar.
+    ///   im Tageslauf des Hauptwegs (Datei 0x54FBF vor der Wanderung 0x55292) ist mit Bundestrainer nicht erreichbar.
     ///   [APPROX] Im Modus „nur Weltkugel“ rechnet das Remake an jedem Tag vor dessen Spielen (das Original nur 0x555D6, kein
     ///   Tageslauf); zwischen zwei WM-Tagen ändert sich die Aufstellung dort nur über den Bildschirm, der beim Verlassen ohnehin
     ///   rechnet.</item>
@@ -92,7 +91,7 @@ public sealed partial class GameState
     /// <item>[APPROX] Mit leerem WM-Kader schreibt das Remake nichts. Das Original schriebe auch dann 0; einen leeren Kader am
     ///   Spieltag schließt dort die Warnung vor dem Weiterschalten aus (A300, DOSBox `file11_11`), und 0x555D6 rechnet nach dem Menü
     ///   neu. Ohne die Ausnahme fiele Deutschland bei einem Bundestrainer ohne Kader (passiver Manager, Proben) auf 0.</item>
-    /// <item>[ORIGINAL] Die Teamwerte stehen ab dem Spielstart (Lader Datei 0x439BB, Spur start-lader, A485). [APPROX] Nur in
+    /// <item>[ORIGINAL] Die Teamwerte stehen ab dem Spielstart (Lader Datei 0x439BB, A485). [APPROX] Nur in
     ///   Spielständen ohne Teamwerte (vor Schema 12) zieht der Aufruf sie vorher (<see cref="MatchEngine.EnsureTeamValues"/>), damit
     ///   der Lader die Form nicht überschreibt.</item>
     /// </list>
@@ -113,7 +112,7 @@ public sealed partial class GameState
     /// <summary>
     /// WM-Stufe: gespielte WM-Termine. [ORIGINAL] DGROUP 0x7AE: 0 bei der Anmeldung der WM (0x30E7B mit Argument 0, Datei
     /// 0x30E89), + 1 nach jedem Termin (einziger Zähler Datei 0x311C8) außer dem Finale: Bei Stufe 7 springt der Termin bei
-    /// Datei 0x31152 (<c>cmp [0x7ae],7</c> / <c>jnl 0x311CF</c>) am Zähler vorbei (R14NT-04). 5 Gruppentermine, dann drei
+    /// Datei 0x31152 (<c>cmp [0x7ae],7</c> / <c>jnl 0x311CF</c>) am Zähler vorbei. 5 Gruppentermine, dann drei
     /// K.-o.-Termine; nach dem Finale also 7.
     /// </summary>
     public int WorldCupStage => WorldCup is not { Groups.Count: > 0 } wm
@@ -124,8 +123,8 @@ public sealed partial class GameState
     public const int FinalWorldCupStage = WorldCup.GroupDates + 2;
 
     /// <summary>
-    /// „Transfer“ („Spieler in WM-Kader“) und „Training“ („WM Vorbereitung“) im Menü des Bundestrainers gesperrt (#580,
-    /// Nebenbefund Runde 13). [ORIGINAL] Datei 0x4509E–0x450A4: im Zug von Manager 5 Sperrbytes DGROUP 0x518C/0x518D = WM-Stufe
+    /// „Transfer“ („Spieler in WM-Kader“) und „Training“ („WM Vorbereitung“) im Menü des Bundestrainers gesperrt.
+    /// [ORIGINAL] Datei 0x4509E–0x450A4: im Zug von Manager 5 Sperrbytes DGROUP 0x518C/0x518D = WM-Stufe
     /// DGROUP 0x7AE, also ab dem ersten gespielten WM-Termin bis zur neuen Saison (DOSBox `file19_26`, 20.04.1994). Die Menüs
     /// der Vereinsmanager sperrt das Original damit nicht (Zweig Datei 0x45057–0x4509C).
     /// </summary>
@@ -133,7 +132,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Ereignis „Aufstellung des Bundestrainers verlassen“. [ORIGINAL] Datei 0x41506–0x4151A: 0x952C mit DGROUP 0xA70E ohne
-    /// Bedingung; der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung (B31 = A, Nutzer 24.11.2026). Das bloße
+    /// Bedingung; der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung. Das bloße
     /// Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
     public void OnNationalLineupLeft() => UpdateNationalTeamValues();
@@ -141,7 +140,7 @@ public sealed partial class GameState
     /// <summary>
     /// Ein Manager wird Bundestrainer des eigenen Landes (Datei 0x55440 ff.): Der Etat <see cref="NationalBudget"/>
     /// geht auf das <see cref="NationalAccount"/>, der Kader beginnt leer. Ist er in dieser Saison schon
-    /// ernannt, bleibt alles unverändert (kein zweiter Etat, Kader bleibt; Review R3A-03).
+    /// ernannt, bleibt alles unverändert (kein zweiter Etat, Kader bleibt).
     /// </summary>
     public NationalCoach AppointNationalCoach(Manager manager)
     {
@@ -154,8 +153,8 @@ public sealed partial class GameState
                 : throw new InvalidOperationException("In dieser Saison ist bereits ein anderer Manager Bundestrainer.");
         NationalCoach = new NationalCoach(index, NationalTeams.Germany);
         if (NationalTeams.Germany < Clubs.Count)
-            SetWatchMode(Clubs[NationalTeams.Germany], evict: true, WatchLive); // Spur zusehen: [ORIGINAL] Datei 0x55457
-        ShowWorldCupForNationalCoach(); // Spur zusehen Teil 2 (A541): [ORIGINAL] Datei 0x5541F/0x5545F
+            SetWatchMode(Clubs[NationalTeams.Germany], evict: true, WatchLive); // [ORIGINAL] Datei 0x55457
+        ShowWorldCupForNationalCoach(); // A541: [ORIGINAL] Datei 0x5541F/0x5545F
         NationalCoach.TakeOverAutoLineup(_nationalAutoLineupSaved); // A009: DGROUP 0x37F/0x380 überdauern das Amt
         HandNationalTacticsToCoach(NationalCoach);
         BookNational(NationalBookingKind.Budget, NationalBudget);
@@ -165,14 +164,14 @@ public sealed partial class GameState
     /// <summary>
     /// Kandidaten für den WM-Kader mit ihrem Verein, in der Reihenfolge der Liste „Spieler in WM-Kader“.
     /// <list type="bullet">
-    /// <item>A020 (Spur national Teil 3): [ORIGINAL] Die Liste läuft über die Poolplätze 1 … 0xB3 (Datei 0x3C5C9–0x3C5D0, Seiten zu
+    /// <item>A020: [ORIGINAL] Die Liste läuft über die Poolplätze 1 … 0xB3 (Datei 0x3C5C9–0x3C5D0, Seiten zu
     ///   15 Zeilen ab Datei 0x3C826) in Poolfolge und zeigt Name, Verein Pool +0x1D und die Grundstärken Pool +0x15–0x17 (Datei
     ///   0x3C6DC/0x3C71F/0x3C762); „auto“ durchsucht dieselben Plätze (Datei 0x3CC01). Pool +0x13 ≠ 0 (Ausländer; FILE05 DOROCHIN,
     ///   CHAIDAROV, FILE18 BIAKIN, GARDNER) steht in Farbe 3 und lässt sich nicht aufnehmen (Datei 0x3C952–0x3C95A geht in den
     ///   Zweig „herausnehmen“, der in Satz 5 nichts findet). Die Poolplätze sind die Kader der Manager, der Markt und die
     ///   Poolspieler der Computervereine – die übrigen Spieler der Computerkader führt nur das Remake (Kader vollständig) und
-    ///   bietet sie deshalb nicht an. Bis Runde 22 alle deutschen Spieler der Ligavereine und des Markts, nach Stärke sortiert.</item>
-    /// <item>[APPROX] Ohne Pool (Spielstände ohne <see cref="TransferMarket.Pool"/>, Proben) wie bis Runde 22 alle deutschen Spieler
+    ///   bietet sie deshalb nicht an.</item>
+    /// <item>[APPROX] Ohne Pool (Spielstände ohne <see cref="TransferMarket.Pool"/>, Proben) alle deutschen Spieler
     ///   der Ligavereine und des Markts nach Kondition + Technik + Form. Spieler eines Managerkaders ohne Poolplatz (neues Spiel
     ///   „nur Weltkugel“, <see cref="TransferMarket.SeatManagerSquads"/>) stehen hinter den Poolplätzen, in Kaderfolge.</item>
     /// </list>
@@ -186,7 +185,7 @@ public sealed partial class GameState
             if (club.League is not null)
                 list.AddRange(club.Players.Where(p => !p.IsForeigner).Select(p => new NationalSquadMember(p, club.Index)));
         foreach (var listing in TransferMarket.Listings)
-            // Spur transfer-vertraege-komplett, Teil 5: Poolspieler stehen in keinem Kader; ihr Platz wird beim Listen- und
+            // Poolspieler stehen in keinem Kader; ihr Platz wird beim Listen- und
             // Saisonwechsel neu vergeben, deshalb nicht nominierbar (wie bisher nur Kaderspieler und Vertragslose).
             if (!listing.FromPool && !listing.Player.IsForeigner && list.All(c => c.Player != listing.Player))
                 list.Add(new NationalSquadMember(listing.Player, listing.From.Index));
@@ -222,10 +221,10 @@ public sealed partial class GameState
     /// Klick auf einen Spieler in „Spieler in WM-Kader“ (Datei 0x3C928): Kaderspieler werden entlassen, andere Spieler
     /// aufgenommen, solange weniger als 29 im Kader stehen.
     /// <list type="bullet">
-    /// <item>A873 (Spur v-rest): [ORIGINAL] Keine Prüfung der Verletzung: Datei 0x3C952–0x3C983 prüft nur Pool +0x13 (Ausländer) und
+    /// <item>A873: [ORIGINAL] Keine Prüfung der Verletzung: Datei 0x3C952–0x3C983 prüft nur Pool +0x13 (Ausländer) und
     ///   Pool +0x1D (schon im Kader), dann nimmt 0x3CABF auf. Die Verletzung steht am Vereinsplatz (+0x09, +0x0D), der neue Platz im
     ///   Satz 5 beginnt unverletzt (<see cref="NewNationalSlot"/>, 0x42CB1); die Verletzung des Vereinsplatzes bleibt dort.</item>
-    /// <item>[ORIGINAL] A085 (Sitzung 5, Review #649): Bei vollem Kader bewirkt der Klick nichts (Datei 0x3C928–0x3C9C0, Platzsuche
+    /// <item>[ORIGINAL] A085 (Sitzung 5): Bei vollem Kader bewirkt der Klick nichts (Datei 0x3C928–0x3C9C0, Platzsuche
     ///   über Satz 5 +0x0F; Angabe Nutzer). Herausnehmen rückt auf (Datei 0x3CA71 → 0x425B6, wie der Verkauf), Aufnehmen sortiert nach
     ///   Art ein (Datei 0x3CABF → 0x42CB1/0x42D55, wie der Kauf; <see cref="NationalCoach.Add"/>): ENGLBRECHT (TW) steht in FILE49A
     ///   auf Platz 3, wo KÜNAST stand. Die Aufnahme merkt den Verein im Kaderplatz +0x0C (<see cref="NationalSquadMember.Club"/>),
@@ -255,13 +254,13 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Kaderplätze 0–2 Torhüter, 3–12 Verteidiger, 13–28 Stürmer, je Art absteigend nach der Summe; bei
     ///   Gleichstand gewinnt der zuerst durchsuchte Spieler (Datei 0x3CC01: Schleife über Pool 1 … 0xB3, strikter Vergleich
     ///   Datei 0x3CCBA–0x3CCC4). Beleg DOSBox FILE18, Satz 5: LEDLIN (Pool 129) vor DEISENBERGER (169), je 228; LEE (114) vor
-    ///   KUHNKE (166), je 220 – nicht nach dem Namen (A085, Spur nationalteam Runde 13).</item>
-    /// <item>A487 (Spur national Teil 3): [ORIGINAL] Gleichstand in Poolfolge – die Kandidaten stehen in der Folge der Poolplätze
+    ///   KUHNKE (166), je 220 – nicht nach dem Namen (A085).</item>
+    /// <item>A487: [ORIGINAL] Gleichstand in Poolfolge – die Kandidaten stehen in der Folge der Poolplätze
     ///   (<see cref="NationalCandidates"/>, A020), die Auswahl ist stabil. Summe aus den Grundstärken des Pools
-    ///   (<see cref="NationalCandidateSum"/>). Bis Runde 22 nach <see cref="Player.Id"/>, bis Runde 13 nach dem Namen.</item>
-    /// <item>A873 (Spur v-rest): [ORIGINAL] Auch Verletzte: 0x3CC01 prüft nur die Summe (Pool +0x15–0x17), Pool +0x13 (Ausländer) und
+    ///   (<see cref="NationalCandidateSum"/>).</item>
+    /// <item>A873: [ORIGINAL] Auch Verletzte: 0x3CC01 prüft nur die Summe (Pool +0x15–0x17), Pool +0x13 (Ausländer) und
     ///   Pool +0x1D (Datei 0x3CC28–0x3CCAE), keine Verletzung. Der neue Kaderplatz des Satzes 5 ist unverletzt
-    ///   (<see cref="NewNationalSlot"/>); die Verletzung des Vereinsplatzes bleibt dort. Bis Runde 22 übersprang das Remake Verletzte.</item>
+    ///   (<see cref="NewNationalSlot"/>); die Verletzung des Vereinsplatzes bleibt dort.</item>
     /// </list>
     /// </summary>
     public void AutoNominate()
@@ -282,9 +281,9 @@ public sealed partial class GameState
     /// <see cref="NationalAccount"/>, Ergebnis, Wertebonus für alle Kaderspieler, Länderspiele der Aufstellung.
     /// [APPROX] Das Original setzt die Belastung (Kaderplatz +0x13) aller Kaderspieler beim Öffnen von „WM Vorbereitung“ auf
     /// <see cref="NationalCoach.FriendlyEnergy"/> (Datei 0x3BB51). Bildschirme ändern beim Öffnen keinen Zustand,
-    /// deshalb setzt das Remake sie beim ersten Freundschaftsspiel der Saison, vor dem Spiel (Entscheidung des Nutzers,
-    /// PR #189). Abweichung: Im Original setzt jedes erneute Öffnen wieder auf 70, im Remake nur das erste Spiel. Den
-    /// Abzug je Spiel (DOSBox: 46 nach drei Spielen) führt erst die Spur `spielberechnung`.
+    /// deshalb setzt das Remake sie beim ersten Freundschaftsspiel der Saison, vor dem Spiel (Entscheidung des Nutzers).
+    /// Abweichung: Im Original setzt jedes erneute Öffnen wieder auf 70, im Remake nur das erste Spiel. Den
+    /// Abzug je Spiel (DOSBox: 46 nach drei Spielen) führt der Code nicht.
     /// </summary>
     public FriendlyResult PlayFriendly(int opponent, bool home)
     {
@@ -301,12 +300,12 @@ public sealed partial class GameState
             foreach (var member in coach.Squad)
                 member.Player.Strain = NationalCoach.FriendlyEnergy; // Kaderplatz +0x13 (A184)
 
-        var random = Random; // Spur zufallsstrom Teil 4 (N3 = B): gemeinsamer Strom (Freundschaftsspiel 0x3C05E → 0x30365)
+        var random = Random; // Gemeinsamer Strom (Freundschaftsspiel 0x3C05E → 0x30365)
         // Reihenfolge der Zufallszahlen wie im Original: x vor dem Spiel, Bonus danach.
         var xRoll = random.Next(0, 51);
         var (homeClub, awayClub) = home ? (coach.Nation, opponent) : (opponent, coach.Nation);
         var lineup = coach.Lineup();
-        // A008/A110 (Spur wettbewerbe-rest, Teil 1): [ORIGINAL] Spielberechnung des Originals mit Wettbewerbscode 0xD
+        // A008/A110: [ORIGINAL] Spielberechnung des Originals mit Wettbewerbscode 0xD
         // (Datei 0x30365 → 0x36B5D): wie das WM-Gruppenspiel ohne K.-o. (Unentschieden möglich, keine Verlängerung), aber
         // ohne WM-Regeln (DGROUP 0x12B = 0) – siehe MatchCompetition.Friendly.
         var report = MatchEngine.PlayWithEvents(this, RatedNation(homeClub), RatedNation(awayClub), MatchCompetition.Friendly,
@@ -317,7 +316,7 @@ public sealed partial class GameState
         foreach (var member in coach.Squad)
         {
             NationalCoach.ApplyBonus(member.Player, x, bonus);
-            // A551 (Spur national Teil 1): [ORIGINAL] Nach dem Spiel zeichnet „WM Vorbereitung“ neu (Datei 0x3C291: Merker [bp−5] = 1,
+            // A551: [ORIGINAL] Nach dem Spiel zeichnet „WM Vorbereitung“ neu (Datei 0x3C291: Merker [bp−5] = 1,
             // 0x3C34D → 0x3B929) und setzt dabei die Belastung aller belegten Plätze des Satzes 5 wieder auf 70 (0x3BB51). Die
             // Belastungszüge des Spiels (0x8C53) bleiben deshalb nicht stehen: DOSBox FILE18 → FILE19 alle 29 Plätze +0x13 = 70.
             member.Player.Strain = NationalCoach.FriendlyEnergy;
@@ -326,23 +325,23 @@ public sealed partial class GameState
             coach.CountCap(p);
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
         EnterNationalResult(homeClub, awayClub, hg, ag, NationalMatchKind.Friendly); // 0x50283, Code 0xD (Datei 0x303BA)
-        // A009 (Spur nationalteam Runde 13): [ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht neu (kein Aufrufer
+        // A009: [ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht neu (kein Aufrufer
         // von 0x952C im Overlay 0xF8, Datei 0x3BF9B/0x3C05E; DOSBox FILE18 → FILE19: Werte von Verein 54 unverändert trotz
-        // Bonus und neuer Aufstellung). Bis Runde 13 schrieb das Remake sie hier (#193).
+        // Bonus und neuer Aufstellung).
         return FriendlyResult.Played;
     }
 
     /// <summary>
     /// Nationalteam als Spielpartner der Spielberechnung: ein Vereinsplatz ohne Kader, dessen Werte
     /// <see cref="MatchEngine.LiveTeamOf"/> über <see cref="MatchEngine.NationalLiveTeam"/> aus
-    /// <see cref="NationalTeamValues"/> bildet (Spur wettbewerbe-spiel, Teil 3).
+    /// <see cref="NationalTeamValues"/> bildet.
     /// </summary>
     internal Club RatedNation(int club) => new()
     {
         Index = club,
         Name = Clubs[club].Name,
         Strength = Clubs[club].Strength, // Datenbankwert, wirkt nicht (NationalTeamRatings)
-        // A455 (Spur national Teil 4): [ORIGINAL] Die Markierung zum Zusehen (Vereinsfeld 0x34 Bit 7, 0x0AE2B) sitzt am Vereinsplatz
+        // A455: [ORIGINAL] Die Markierung zum Zusehen (Vereinsfeld 0x34 Bit 7, 0x0AE2B) sitzt am Vereinsplatz
         // des Landes; die Ernennung markiert Deutschland (Datei 0x5545F), also läuft dessen Länderspiel mit Anzeigereihe
         // (Liste 0x233, 0x52B91) und Live-Bildschirm wie eine Managerpaarung.
         WatchMode = Clubs[club].WatchMode,
@@ -364,7 +363,7 @@ public sealed partial class GameState
     internal void StartNationalSeason()
     {
         TakeNationalTacticsFromCoach();
-        RestoreWorldCupOption(); // Spur zusehen Teil 2 (A541): [ORIGINAL] Datei 0x55757–0x5575A vor dem Amtsende 0x5580E
+        RestoreWorldCupOption(); // A541: [ORIGINAL] Datei 0x55757–0x5575A vor dem Amtsende 0x5580E
         if (NationalCoach is { } coach)
             _nationalAutoLineupSaved = coach.SavedAutoLineup;
         NationalCoach = null;

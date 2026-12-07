@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Managerwechsel am Saisonende als Ereignis im Spielkern (R12U-02, #538; AGENTS.md §4): Bildschirme setzen
+/// Managerwechsel am Saisonende als Ereignis im Spielkern (AGENTS.md §4): Bildschirme setzen
 /// <see cref="CurrentManager"/> nicht beim Öffnen oder Zeichnen, sondern lösen diese Methoden aus ihrer Eingabe aus.
 /// </summary>
 /// <remarks>
@@ -14,7 +14,7 @@ namespace EishockeyManager.Core;
 /// (Datei 0x2756B) setzt dieselbe Runde zurück (Datei 0x27636, 0x279DA–0x279DD). Die Verhandlungen setzen beide wieder je
 /// Manager (Datei 0x27B64–0x27B76); übersprungen wird ohne Anzeige, wer keinen belegten Kaderplatz hat (0x4BE17 = 0,
 /// Datei 0x27BC6) oder keinen auslaufenden Vertrag (Merker [bp−0x18] aus der Platzschleife Datei 0x27B96–0x27BB6, geprüft
-/// Datei 0x27BCF–0x27BD8; R13GN-02, #619). Nach dem Fenster setzt der Saisonwechsel beide auf 0 (Datei 0x564E1–0x564F2), die Zugfolge beginnt vorn.
+/// Datei 0x27BCF–0x27BD8). Nach dem Fenster setzt der Saisonwechsel beide auf 0 (Datei 0x564E1–0x564F2), die Zugfolge beginnt vorn.
 /// Das Remake stellt <see cref="CurrentManager"/> an denselben Stellen um: Seite i (<see cref="ShowSeasonEndManager"/>),
 /// nächste Verhandlung (<see cref="SwitchToRenewalManager"/>; Manager ohne Verhandlung zeigt auch das Original nicht),
 /// danach der erste Manager (<see cref="ReturnToFirstActiveManager"/>).
@@ -41,6 +41,6 @@ public sealed partial class GameState
     public void ReturnToFirstActiveManager()
     {
         CurrentManager = Managers.ToList().IndexOf(ActiveManagers.First());
-        OpenStartDay(); // Spur tagesablauf (#699 Punkt 2): Tag 0 der neuen Saison nach den Verhandlungen, vor dem ersten Menü
+        OpenStartDay(); // Tag 0 der neuen Saison nach den Verhandlungen, vor dem ersten Menü
     }
 }

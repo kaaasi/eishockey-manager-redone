@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spielstand – Spur ui-meldungen, Teil 4 (E4 = B, Entscheidung Nutzer 03.11.2026): Kennzeichen „neue Nachricht“ je Manager.
+/// Spielstand – (03.11.2026): Kennzeichen „neue Nachricht“ je Manager.
 /// </summary>
 public sealed partial class Manager
 {
@@ -25,8 +25,8 @@ public sealed partial class Manager
 }
 
 /// <summary>
-/// Spielstand – Spur ui-meldungen, Teil 4: was das Hauptmenü des Originals beim Aufbau am Spielzustand ändert
-/// (Hauptmenü Datei 0x44E22, Prüfung <c>docs/archiv/analyse/re-runde-12.md</c> E4). Nach Entscheidung E4 = B als Ereignis im Spielkern:
+/// Spielstand – was das Hauptmenü des Originals beim Aufbau am Spielzustand ändert
+/// (Hauptmenü Datei 0x44E22, Prüfung <c>docs/archiv/analyse/re-runde-12.md</c> E4). Nach Entscheidung als Ereignis im Spielkern:
 /// Der Zug beginnt in <see cref="BeginManagerTurn"/> (Funktionsanfang 0x44E22), jeder Aufbau des Menüs meldet sich über
 /// <see cref="OnMainMenu"/> (Datei 0x44FBD); der Bildschirm zeichnet nur.
 /// </summary>
@@ -38,7 +38,7 @@ public sealed partial class GameState
     /// <summary>
     /// [ORIGINAL] Am Funktionsanfang des Hauptmenüs (Datei 0x44E22; Zufallsaufruf 0x44E3F, Schreiben 0x44E46), einmal je
     /// Managerzug: DGROUP 0xE1A4 = random(0x55, 0x73).
-    /// Nach dem Laden (Einstieg Datei 0x44E6D) wird nicht neu gezogen. Spur zufallsstrom (A533, N3 = B): Der Wurf kommt aus dem
+    /// Nach dem Laden (Einstieg Datei 0x44E6D) wird nicht neu gezogen. (A533): Der Wurf kommt aus dem
     /// gemeinsamen Strom <see cref="Random"/> (0x0C037 über 0x38:0x847), nur am Zuganfang (<see cref="BeginManagerTurn"/>,
     /// <see cref="BeginFirstTurn"/>) – nie beim Aufbau oder Zeichnen des Menüs (<see cref="OnMainMenu"/> zieht nichts).
     /// </summary>
@@ -46,14 +46,14 @@ public sealed partial class GameState
 
     /// <summary>
     /// Erster Managerzug eines neuen Spiels. [ORIGINAL] Der erste Menüaufbau beginnt am Funktionsanfang 0x44E22 und zieht
-    /// (Aufruf 0x38:0x847 bei 0x44E3F) den Faktor der Gehaltsforderung wie jeder Zug (R12U-04, #540); im Remake lief bisher nur
+    /// (Aufruf 0x38:0x847 bei 0x44E3F) den Faktor der Gehaltsforderung wie jeder Zug; im Remake lief bisher nur
     /// <see cref="BeginManagerTurn"/> aus
     /// <see cref="StartTurns"/> und <see cref="PassTurn"/>, der erste Tag eines neuen Spiels nutzte den abgeleiteten Ersatzwert.
     /// Zieht nur diesen einen Wurf aus <see cref="Random"/> (keine Aufstellung: die macht der erste Aufbau des Menüs).
     /// </summary>
     internal void BeginFirstTurn()
     {
-        OpenStartDay(); // Spur tagesablauf (#699 Punkt 2): Tageswechsel zu Tag 0 vor dem ersten Menü (Datei 0x54D5C → 0x55204)
+        OpenStartDay(); // Tageswechsel zu Tag 0 vor dem ersten Menü (Datei 0x54D5C → 0x55204)
         DrawContractTurnFactor();
     }
 
@@ -74,7 +74,7 @@ public sealed partial class GameState
         if (!Managers.Contains(manager))
             throw new ArgumentException("Manager gehört nicht zu diesem Spiel.", nameof(manager));
         Clubs[manager.ClubIndex].ApplyAutoLineup();
-        OnNationalCoachMenu(isReturn); // A009 (L8, Spur nationalteam Runde 14): Neuaufstellung von Satz 5 im Zug des Bundestrainers
+        OnNationalCoachMenu(isReturn); // A009: Neuaufstellung von Satz 5 im Zug des Bundestrainers
         return manager.TakeNewMessage();
     }
 }

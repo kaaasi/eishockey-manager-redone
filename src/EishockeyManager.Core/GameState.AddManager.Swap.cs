@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Platztausch eines hinzukommenden Managers in die Start-Liga (Spur neuer-manager, #847, R18-E5 = A).
+/// Platztausch eines hinzukommenden Managers in die Start-Liga.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Belege in <c>docs/reverse-engineering.md</c>, Abschnitt „Neuer Manager mitten in der Saison“: Die Spielvorbereitung
@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 /// Titel bleiben am Platz.
 /// </remarks>
 /// <summary>
-/// Platzwahl in der Start-Liga (Aufräumkonzept K13, Spur saison-geld Teil 3): eine Umsetzung für Spielstart
+/// Platzwahl in der Start-Liga (Aufräumkonzept K13): eine Umsetzung für Spielstart
 /// (<see cref="NewGame.PlaceInStartLeague"/>) und Hinzufügen (<see cref="GameState.DrawStartLeaguePlace"/>).
 /// </summary>
 /// <remarks>
@@ -62,7 +62,7 @@ internal static class StartLeaguePlace
 
     /// <summary>
     /// Zufallssatz der Start-Liga unter <paramref name="count"/> Sätzen ab Satz <paramref name="first"/> ([ORIGINAL] 12; Datei 0x29C78–0x29CCC) aus dem gemeinsamen Strom
-    /// (<see cref="TransferRules.Random16"/>, Spur zufallsstrom N3 = B).
+    /// (<see cref="TransferRules.Random16"/>).
     /// </summary>
     /// <returns>Gezogener Satz oder null, wenn alle Sätze ausgeschlossen sind ([APPROX] das Original zöge endlos; mit 12 Sätzen je Liga
     /// und höchstens vier Managern nicht erreichbar).</returns>

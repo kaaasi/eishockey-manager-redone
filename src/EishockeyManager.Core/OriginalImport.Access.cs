@@ -17,7 +17,7 @@ public static partial class OriginalImport
     public const string FileExtension = ".HOK";
 
     /// <summary>
-    /// Zugang (Spur hok-import, Teil 3): liest einen Original-Spielstand und importiert ihn, ohne Ausnahmen nach außen.
+    /// Zugang: liest einen Original-Spielstand und importiert ihn, ohne Ausnahmen nach außen.
     /// Eine falsche Prüfsumme bricht ab wie im Original.
     /// <para>
     /// [ORIGINAL] KAPUTT.HOK (FILE03 mit falscher letzter Prüfsumme) zeigt beim Laden im Original den Bildschirm „Der kleine
@@ -45,7 +45,7 @@ public static partial class OriginalImport
         }
         catch (Exception e)
         {
-            // Jede Ausnahme des Imports ist ein Ladefehler (Review R14HI-03: eine KeyNotFoundException aus ApplySponsoring kam durch die
+            // Jede Ausnahme des Imports ist ein Ladefehler (eine KeyNotFoundException aus ApplySponsoring kam durch die
             // frühere Typliste und beendete das Programm). Der Import baut immer einen neuen GameState; der laufende Stand bleibt.
             return new(null, false, e.Message);
         }

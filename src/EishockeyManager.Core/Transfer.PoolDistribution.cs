@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Regeln der Poolumverteilung (Spur kader-transfer, Teil 5; Inventur M-K7, M-K8, F002–F004, F013–F015).
+/// Regeln der Poolumverteilung (Inventur M-K7, F002–F004, F013–F015).
 /// Fundstellen und Ablauf: <c>docs/transfer.md</c>, „Poolumverteilung“.
 /// </summary>
 public static class PoolDistributionRules
@@ -169,7 +169,7 @@ public sealed partial class TransferMarket
     /// </list>
     /// [ORIGINAL] Die Drift wirkt auf jeden Poolsatz (+0x15/+0x16), auch von Spielern auf dem Markt und in Managerkadern; deren
     /// Kaderplatz (+0x10/+0x11) bleibt, der Poolwert steht abweichend in <see cref="Player.PoolCondition"/>/<see cref="Player.PoolTechnique"/>
-    /// und gilt erst wieder mit einem neuen Kaderplatz bzw. ohne Kaderplatz (Spur kaderplatz-werte, A714; <see cref="SlottedPlayers"/>).
+    /// und gilt erst wieder mit einem neuen Kaderplatz bzw. ohne Kaderplatz (A714; <see cref="SlottedPlayers"/>).
     /// [APPROX] Ohne passenden Verein (synthetische Datenbank) bleibt der Verein; nach 100.000 verworfenen Zügen endet die Schleife
     /// (im Original ohne Grenze).
     /// </summary>
@@ -260,7 +260,7 @@ public sealed partial class TransferMarket
     /// die ersten <see cref="PoolDistributionRules.NoLeagueCount"/>), sonst −1 (Plätze 43 … 47, Nationalteams, Ausland).
     /// [ORIGINAL] A713: Die Gruppen sind Satzpositionen DGROUP 0x7C6/0x7C7 (0 … 11, 12 … 23, 24 … 35, 36 … 42; Datei 0x07C7E,
     /// kein Schreiber, <c>docs/transfer.md</c>); die Ligamischung 0x35EDD tauscht nur innerhalb 0 … 11, 12 … 23, 24 … 35, die
-    /// Positionen 36 … 47 bleiben stehen (<c>tools/reverse-engineering/abweichungen/a713_poolgruppen.py</c>, #1101). Die Plätze
+    /// Positionen 36 … 47 bleiben stehen (<c>tools/reverse-engineering/abweichungen/a713_poolgruppen.py</c>). Die Plätze
     /// ohne Liga führt das Remake in <see cref="GameState.OutsidePlaces"/> (Tausch beim Spielstart, Oberliga-Austausch);
     /// Gruppe 3 ist deren Platz 36 … 42 – auch der Verdrängte eines Startvereins auf Satz 43 … 47 liegt dort, also in keiner
     /// Gruppe. [APPROX] Gruppe 0 … 2 = Vereine mit dieser Liga statt Satzpositionen (das Remake ordnet die Sätze nicht um, A715).

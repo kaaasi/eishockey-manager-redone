@@ -85,7 +85,7 @@ public sealed class YouthTeam
     /// <summary>Die drei Jugendmannschaften zu Spielbeginn: 6. Platz in der Start-Liga, Startstärke nach der Start-Liga.</summary>
     /// <remarks>
     /// [ORIGINAL] Spielstart Datei 0x29BBB–0x29BC1 setzt das Ligabyte auf die Start-Liga (Setup DGROUP 0x11A, 0 = Bundesliga,
-    /// im Remake <see cref="ManagerSetup.StartLeague"/>, #327), 0x29BAA den Platz 5 (= 6.), 0x29B98 die Stärke.
+    /// im Remake <see cref="ManagerSetup.StartLeague"/>), 0x29BAA den Platz 5 (= 6.), 0x29B98 die Stärke.
     /// </remarks>
     public static YouthTeam[] StartTeams(League startLeague) =>
         [.. Enum.GetValues<YouthTeamKind>().Select(kind => new YouthTeam

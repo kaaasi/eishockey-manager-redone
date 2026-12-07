@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// S07 (A898, Spur aufstellung Runde 25): Spiele eines Managervereins zählen wie im Original vor dem Spiel und beim Aufstellen im Spiel,
+/// S07 (A898): Spiele eines Managervereins zählen wie im Original vor dem Spiel und beim Aufstellen im Spiel,
 /// nicht am Spielende.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Die Spielabrechnung 0x544C0 läuft vor den Minuten (<c>MatchGate.cs</c>) und zählt dort jeden Aufgestellten (+0x15 ≠ 0

@@ -11,7 +11,7 @@ public static class NewGame
     public static GameState Create(ClubDatabase database, GameSetup setup, int seed) => Create(database, setup, seed, null);
 
     /// <summary>
-    /// Spielstart in der Reihenfolge des Originals (Spur zufallsstrom, Teil 3; N3 = B) – alle Würfe mit Gegenstück im Original aus
+    /// Spielstart in der Reihenfolge des Originals – alle Würfe mit Gegenstück im Original aus
     /// dem gemeinsamen Strom <see cref="GameState.Random"/>:
     /// <list type="number">
     /// <item>[ORIGINAL] Lader 0x2EF1B (Datei 0x439BB), Ligamischung (Datei 0x43A17, <see cref="StartOrder"/>).</item>
@@ -56,7 +56,7 @@ public static class NewGame
             club.Players.AddRange(c.Players.Select(SquadSetup.FromDatabase)); // A394: Datenbankplatz merken
             return club;
         }).ToList();
-        // Spur start-lader (A106): [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
+        // A106: [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
         MatchEngine.LoadTeamValues(clubs, random, database.Clubs
             .Where(c => c.Strengths.Defense == c.Strength && c.Strengths.Attack != 0).ToDictionary(c => c.Index, c => (int)c.Strengths.Attack)); // A105/A836
 
@@ -88,7 +88,7 @@ public static class NewGame
             var m = setup.Managers[i];
             if (m.ClubIndex is { } chosen)
             {
-                // A558 (N3 = B): [ORIGINAL] Platzwahl in der Managerschleife nach dem Pool (Datei 0x29C3B–0x29CF7).
+                // A558: [ORIGINAL] Platzwahl in der Managerschleife nach dem Pool (Datei 0x29C3B–0x29CF7).
                 if (PlaceInStartLeague(clubs, chosen, m.StartLeague, earlier, random, places) is { } partner && partner != chosen)
                     Club.SwapStartSlot(clubs[chosen], clubs[partner]);
                 earlier.Add(chosen);
@@ -109,7 +109,7 @@ public static class NewGame
                 }
             }
             // [ORIGINAL] Die Managerschleife fragt den Modus nicht ab (Datei 0x29B57–0x2A0A3, kein Zugriff auf DGROUP 0xD0B9):
-            // auch „nur Weltkugel“ zieht die Startwerte aus dem gemeinsamen Strom (#1106).
+            // auch „nur Weltkugel“ zieht die Startwerte aus dem gemeinsamen Strom.
             game.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
             // Teil 4 (A464 Rest): [ORIGINAL] Werbebewertung 0x3F833 (Datei 0x2A03B) und Werbeangebote 0x3FB47 (Datei 0x2A061) je
             // Manager nach Preis und Gehalt, vor den Teamwerten (Datei 0x2A073).
@@ -127,7 +127,7 @@ public static class NewGame
             schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
         SquadSetup.FinishStartSquads(game, seed); // Paket „mannschaft“: Computerkader, Rückennummern, Aufstellung
-        game.AssignStartPlayerIds(); // Spur „speichern“: dauerhafte Spieler-IDs, verbraucht keinen Zufall
+        game.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
         GameState.s_startDrawsAtOriginalPlace = true;
         try
         {
@@ -139,7 +139,7 @@ public static class NewGame
         }
         game.InitializeLeagueSlots(places); // S-K6/R-K5: Satzfolge = Startmischung mit den Plätzen nach dem Managertausch
         observer?.Invoke(StartStep.Drift, game);
-        MatchEngine.StartGame(game); // Spur start-lader: Teamwerte der Managervereine (0x2A073), Wanderung des Spielstarts (0x43A73)
+        MatchEngine.StartGame(game); // Teamwerte der Managervereine (0x2A073), Wanderung des Spielstarts (0x43A73)
         observer?.Invoke(StartStep.Market, game);
         // Datei 0x43A83 (0x057E3), 0x43A8C (0x341AB(0, 0): DEB-Pokal), 0x43A9F (0x494EF)
         game.TransferMarket.OpenStartMarket(game, () =>
@@ -151,7 +151,7 @@ public static class NewGame
         observer?.Invoke(StartStep.Stocks, game);
         game.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
         observer?.Invoke(StartStep.Turn, game);
-        game.BeginFirstTurn(); // ui-rest Teil 4 (R12U-04): Faktor des ersten Managerzugs (0x44E3F)
+        game.BeginFirstTurn(); // ui-rest Teil 4: Faktor des ersten Managerzugs (0x44E3F)
         observer?.Invoke(StartStep.Done, game);
         return game;
     }
@@ -190,7 +190,7 @@ public static class NewGame
     }
 
     /// <summary>
-    /// Vereinsvergabe beim Spielstart (Befund R2-07, U15-a): prüft die festen Wahlen aller Manager und teilt Managern ohne Wahl
+    /// Vereinsvergabe beim Spielstart (U15-a): prüft die festen Wahlen aller Manager und teilt Managern ohne Wahl
     /// einen Verein zu (unter Ausschluss aller gewählten Vereine). Die Reihenfolge der Manager bleibt erhalten. Den Platz in der
     /// Start-Liga zieht erst die Managerschleife nach dem Pool (<see cref="PlaceInStartLeague"/>, A558).
     /// </summary>
@@ -234,13 +234,13 @@ public static class NewGame
             .Select((m, i) => new Manager
             {
                 Name = m.Name, Head = m.Head, ClubIndex = assigned[i], Level = m.Level,
-                Money = FinanceRules.StartMoney(m.Level), // [ORIGINAL] 0x29BD5 (Spur finanzen-2, #78)
+                Money = FinanceRules.StartMoney(m.Level), // [ORIGINAL] 0x29BD5 (#78)
             })
             .ToList();
     }
 
     /// <summary>
-    /// Setzt den fest gewählten Verein eines Managers in die Start-Liga (U15-a, Entscheidung Nutzer D7 = D).
+    /// Setzt den fest gewählten Verein eines Managers in die Start-Liga (U15-a).
     /// [ORIGINAL] em.exe Datei 0x29C3B–0x29CF2: Behalten nur, wenn Start-Liga ≠ Bundesliga, der Verein schon in ihr spielt
     /// und sein Platz ≤ DGROUP 0x7CB (35) ist. Sonst Zufallsplatz r der Start-Liga (Datei 0x29C78
     /// <c>random([0x7C0+L], [0x7C0+L]+[0x7B1+L]−1)</c>), neu gezogen, solange r der Verein eines früheren Managers ist
@@ -254,7 +254,7 @@ public static class NewGame
     /// [ORIGINAL] Europapokal-Zeile 1 beim Spielstart: Die Tabelle DGROUP 0x5CFB ist noch leer (Startwert 0, DGROUP 0x5CF4 = 0
     /// → 64 Einträge 0), gefüllt wird sie erst nach der Spielvorbereitung (0x341AB über Datei 0x43A8C). Der Filter trifft
     /// also genau **Platz 0**, nicht den Deutschen Meister (U15-c, <c>docs/archiv/analyse/re-runde-14.md</c>; FILE01/09/10: kein
-    /// Managerverein auf Platz 0). Spur zufallsstrom (A558, N3 = B): Der Wurf kommt aus dem gemeinsamen Strom
+    /// Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem gemeinsamen Strom
     /// <see cref="GameState.Random"/> an der Stelle des Originals – in der Managerschleife nach dem Pool (Datei 0x29C91).
     /// </summary>
     /// <returns>Tauschpartner (auch der Verein selbst bei r = v) oder null, wenn der Verein bleibt.</returns>
@@ -265,7 +265,7 @@ public static class NewGame
         var ownPlace = Array.IndexOf(places, club);
         if (StartLeaguePlace.Keeps(league, own.League, ownPlace))
             return null;
-        // K13 (Spur saison-geld Teil 3): dieselbe Ziehung wie beim Hinzufügen; Europapokal-Tabelle noch leer (Runde 0).
+        // dieselbe Ziehung wie beim Hinzufügen; Europapokal-Tabelle noch leer (Runde 0).
         if (StartLeaguePlace.Draw((int)league * LeagueSize, LeagueSize, slot => places[slot], earlierManagers, [], 0, random)
             is not { } partnerPlace)
             return null;
@@ -283,7 +283,7 @@ public static class NewGame
     /// Spielende DGROUP 0x5A14 = 1994 und DGROUP 0x386 = 1 Manager → Managerfeld DGROUP 0x9744 + 0x1AF · m = 1, dann Zufallsplatz r
     /// der Bundesliga, bis 0x45CD0(r, 1) ≠ 0, und Tausch 0x36169(v, r, 0x80). Beim Spielstart ist die Europapokal-Tabelle leer,
     /// der Filter trifft nur Platz 0: Der Managerverein landet immer auf Platz 0 (FILE29: ESV KAUFBEUREN auf Platz 0,
-    /// HOK 0x00F70 = 1; <c>docs/archiv/analyse/re-runde-14.md</c>, U15-c). Spur zufallsstrom (N3 = B): Die Würfe der Schleife kommen aus dem
+    /// HOK 0x00F70 = 1; <c>docs/archiv/analyse/re-runde-14.md</c>, U15-c). Die Würfe der Schleife kommen aus dem
     /// gemeinsamen Strom, bis Platz 0 fällt. Das Feld 0x9744 führt <see cref="Manager.OneSeasonFlag"/> (A847; Wirkung außer im Highscore nicht
     /// gelesen, <see cref="HighscoreRules"/>). [APPROX] Der Platztausch greift im Remake nur, wenn der Verein in der Bundesliga steht.
     /// </summary>
@@ -306,7 +306,7 @@ public static class NewGame
     private const int LeagueSize = 12;
 
     /// <summary>
-    /// Satzfolge Platz → Verein beim Programmstart (R-K5, #549): Ligamischung 0x35EDD vor der Spielvorbereitung, je Liga 0–2
+    /// Satzfolge Platz → Verein beim Programmstart: Ligamischung 0x35EDD vor der Spielvorbereitung, je Liga 0–2
     /// 55 Tausche zweier Plätze random(b, b + 11) (auch derselbe Platz); Plätze 36–47 (ohne Liga) bleiben in Datenbankfolge.
     /// Die Vereinsauswahl zeigt auf Seite p die Plätze 12 · p … 12 · p + 11 dieser Folge (Datei 0x28030), der Spielstart
     /// übernimmt sie als Satzfolge der Ligen (<see cref="GameState.LeagueSlots"/>).
@@ -451,7 +451,7 @@ public static class Schedule
                 swap = !swap;
             }
 
-            // Wiederholte Runden teilen die Paarungsliste (wie vor Runde 12; Spielstand speichert sie als Verweis).
+            // Wiederholte Runden teilen die Paarungsliste (der Spielstand speichert sie als Verweis).
             if (day > 22)
             {
                 days.Add(new MatchDay(day, days[day - 23].Matches));

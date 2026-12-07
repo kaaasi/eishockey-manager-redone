@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spur wettbewerbe-rest, Teil 3 (A113): Liga-Spielplan der neuen Saison über die Satzfolge.
+/// A113: Liga-Spielplan der neuen Saison über die Satzfolge.
 /// </summary>
 public sealed partial class GameState
 {

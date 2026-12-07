@@ -184,7 +184,7 @@ public static class PlayerValue
     /// <summary>
     /// Eingänge eines Spielers des Remakes. <paramref name="club"/> ist der Verein, in dessen Kader er steht (null =
     /// vertragslos; Original 0xFF → Spielklasse 1); <paramref name="offer"/> der Verein mit einem offenen Angebot.
-    /// [ORIGINAL] A135 (Runde 14, re-runde-14.md): Saisontore je Wettbewerb +0x03/+0x04/+0x05 (<see cref="Player.SeasonGoals"/>)
+    /// [ORIGINAL] A135 (re-runde-14.md): Saisontore je Wettbewerb +0x03/+0x04/+0x05 (<see cref="Player.SeasonGoals"/>)
     /// und Spiele beim jetzigen Verein je Wettbewerb +0x1C/+0x1E/+0x20 (<see cref="Player.ClubGames"/>), Beleg FILE38 → FILE40;
     /// Gewichte 30/30/40 und 50/20/30 in <see cref="PlayerValue.Compute"/>.
     /// Tendenz: <see cref="Player.TrendScore"/>, ohne Wert die Mitte der Stufe (<see cref="TrendValue"/>); der Level ist im Remake je Manager.
@@ -211,11 +211,11 @@ public static class PlayerValue
 
     /// <summary>
     /// Eingänge eines Spielers auf einem neu angelegten Kaderplatz (Kauf, Datei 0x477E7 → 0x42CB1), bevor der Platz angelegt ist:
-    /// Startgehalt und Verhandlung des Kaufs rechnen damit (A951, Spur v-rest). [ORIGINAL] 0x4786A ruft den Dialog 0x4A1DB mit
+    /// Startgehalt und Verhandlung des Kaufs rechnen damit (A951). [ORIGINAL] 0x4786A ruft den Dialog 0x4A1DB mit
     /// dem neuen Kaderplatz; Wert 0x4A0A7 liest dessen Felder: Tendenz +0x0E aus <paramref name="start"/>, Spiele beim Verein
     /// +0x1C/+0x1E/+0x20 = 0 (memset 0x42E3A), Ligatore +0x03 aus dem Pool (beim Torhüter 0), Pokal- und Europapokaltore 0,
     /// Kondition und Technik aus dem Pool (0x42EC9), Strafen 0 – auch beim Kauf von einem Manager: Die Kopie von +0x00/+0x01 vom
-    /// Verkäuferplatz (Datei 0x47877, 0x4787D–0x478CB) liegt hinter dem Dialog 0x4786A (VR-01, Review #962). Wie
+    /// Verkäuferplatz (Datei 0x47877, 0x4787D–0x478CB) liegt hinter dem Dialog 0x4786A (VR-01). Wie
     /// <see cref="Player.ApplyNewSlot"/> mit <c>fromManager: false</c>, ohne den Spieler zu ändern.
     /// Kein Angebot (+0x09 Bit 0x80 geht nur in den Preis ein, 0x4A0C5).
     /// </summary>
@@ -247,7 +247,7 @@ public sealed partial class GameState
     /// Wert (bzw. Gehalt) eines Kaderspielers in Drittel-DM nach 0x118:0x70. Ein offenes Angebot eines Computervereins
     /// (<see cref="TransferMarket.Bids"/>, erstes Gebot) gilt als Kaderplatz +0x09 Bit 0x80 / +0x16. [ORIGINAL] Bit 0x80 setzt nur
     /// der Tagesablauf für die selbst angebotenen Marktplätze (Datei 0x07358, Verein Datei 0x0736E); Kaderspieler bekommen nur
-    /// Bit 0x40 (Datei 0x07A5C/0x07A8F), das nicht in den Wert eingeht (0x4A0C8) – Spur kader-transfer, Teil 7 (A136,
+    /// Bit 0x40 (Datei 0x07A5C/0x07A8F), das nicht in den Wert eingeht (0x4A0C8) – (A136,
     /// <c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 2).
     /// <paramref name="random"/> wird nur beim Preis eines Spielers mit Angebot benutzt.
     /// </summary>

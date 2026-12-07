@@ -1,14 +1,14 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Bisherige Begegnungen je Manager und Gegner (Infoleiste, zweite Zeile; Spur optionen-wirkung, Teil 3).
+/// Bisherige Begegnungen je Manager und Gegner (Infoleiste, zweite Zeile).
 /// [ORIGINAL] Tabelle DGROUP 0xAB7B, Index Manager · 0x280 + Gegner · 10 + Platz · 2 + Seite: je Gegner fünf Plätze für
 /// eigene Heimspiele (Seite 0) und fünf für Auswärtsspiele (Seite 1); ein Byte = eigene Tore + 16 · Gegentore, 0xFF = leer.
 /// Anfangswert überall 0xFF (Datei 0x43760–0x437C4 beim Programmstart; der Spielstand trägt sie weiter), danach wird nie gelöscht – die Tabelle gilt über alle
 /// Saisons. Eintrag: 0x4F5A8, aufgerufen von der Tabelleneintragung 0x50283 für beide Vereine, wenn sie einen Manager
 /// haben (Vereinsfeld +0x16). Belege: <c>docs/reverse-engineering.md</c>, „Infoleiste 0x43E21“.
-/// <para>Integration Runde 9: Dieselbe Tabelle liest das Gegner-Fenster als Kopf-an-Kopf-Liste (Spur wettbewerbe-komplett,
-/// <see cref="GameState.HeadToHead"/>). Es gibt nur einen Speicher (<c>GameState._headToHead</c>, Platz = Managernummer) und
+/// <para>Dieselbe Tabelle liest das Gegner-Fenster als Kopf-an-Kopf-Liste
+/// (<see cref="GameState.HeadToHead"/>). Es gibt nur einen Speicher (<c>GameState._headToHead</c>, Platz = Managernummer) und
 /// nur einen Schreiber (<see cref="RecordAt"/>) für Liga- und Länderspiele.</para>
 /// </summary>
 public static class MeetingHistory
@@ -49,7 +49,7 @@ public static class MeetingHistory
     /// Byte = hi · 16 + lo. Länder füllen eine Liste: erst die geraden Plätze 0, 2 … 8, dann die ungeraden 1 … 9; ist alles voll,
     /// rückt die Folge 0, 2, 4, 6, 8, 1, 3, 5, 7, 9 um eins nach vorn und der neue Wert steht auf Platz 9. Vereine haben je Seite
     /// fünf Plätze (gerade = Seite 0, ungerade = Seite 1), voll → nach vorn. Einziger Schreiber für Liga und Länder (Integration
-    /// Runde 9).
+    ///).
     /// </summary>
     public static void RecordAt(IList<int> table, int offset, bool nation, int side, int goalsFor, int goalsAgainst)
     {
@@ -123,8 +123,8 @@ public sealed partial class GameState
     /// 0x502B4–0x502C8, <c>mov cl, 1</c>) – dieselbe, die das Bundestrainermenü liest (<see cref="MeetingEntries"/>).
     /// [ORIGINAL] 0x6AC ist Deutschland (Startwert 56); einziger Schreiber ist die WM-Auslosung (Datei 0x35FAC), die den
     /// Index nach dem Tausch der Ländersätze nachführt. Im Remake behalten die Länder ihren Index – also immer
-    /// <see cref="NationalTeams.Germany"/>, ob ein Bundestrainer ernannt ist oder nicht (#344).
-    /// <para>Aufrufer wie im Original (Spur wettbewerbe-spiel, Teil 2, A111): Liga (<see cref="PlayNextMatchDay"/>, 0x50B45),
+    /// <see cref="NationalTeams.Germany"/>, ob ein Bundestrainer ernannt ist oder nicht.
+    /// <para>Aufrufer wie im Original (A111): Liga (<see cref="PlayNextMatchDay"/>, 0x50B45),
     /// DEB-Pokal (<see cref="DebCup.PlayDay"/>, Datei 0x34C5C), WM-Gruppe und -Endrunde, Freundschaftsspiel (über
     /// <see cref="EnterNationalResult"/>, Datei 0x30942, 0x3108B, 0x303BA), Play-offs (Datei 0x3165B) und Aufstiegsrunden
     /// (0x30852 mit Wettbewerb 1) über <see cref="RecordMeetings"/>. Europapokal nicht: 0x30852 ruft 0x50283 nur für
@@ -147,7 +147,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Begegnungstabelle eines Managers: 0x280 Bytes wie DGROUP 0xAB7B + 0x280 · Manager, im gemeinsamen Speicher der
-    /// Kopf-an-Kopf-Liste (Integration Runde 9).
+    /// Kopf-an-Kopf-Liste.
     /// </summary>
     public ArraySegment<int> MeetingTable(int manager) =>
         new(_headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);

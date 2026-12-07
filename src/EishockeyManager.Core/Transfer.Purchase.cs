@@ -14,7 +14,7 @@ public sealed record TransferPurchase(TransferListing Listing, Manager Buyer, lo
 {
     /// <summary>
     /// Zufallswerte des neuen Kaderplatzes, gezogen beim Annehmen vor der Verhandlung ([ORIGINAL] Datei 0x477E7 → 0x42CB1 vor 0x4786A;
-    /// Spur kaderplatz-werte). Null: beim Abschluss ziehen.
+    ///). Null: beim Abschluss ziehen.
     /// </summary>
     public SlotStart? NewSlot { get; init; }
 
@@ -50,12 +50,12 @@ public sealed partial class TransferMarket
         if (!game.Managers.Contains(manager) || !_listings.Contains(listing) || !IsCurrentListing(game, listing)
             || purchase.Offer > manager.Money || IsSquadFull(game, manager, listing.From))
             return NegotiationResult.Unfair;
-        // [ORIGINAL] Datei 0x4786A: der Dialog 0x4A1DB rechnet am neuen Kaderplatz (Wert 0x4A0A7; A951, Spur v-rest).
+        // [ORIGINAL] Datei 0x4786A: der Dialog 0x4A1DB rechnet am neuen Kaderplatz (Wert 0x4A0A7; A951).
         var (result, newYears, newSalary) = Contracts.NegotiateTerms(game, manager, listing.Player, purchase.Years,
             purchase.Salary, years, salary, demandFilled, purchase);
         if (result != NegotiationResult.Accepted)
         {
-            _ = ContractRules.LockDays(game.Random); // Spur zufallsstrom Teil 4: Wurf Datei 0x4AD3E aus dem gemeinsamen Strom
+            _ = ContractRules.LockDays(game.Random); // Wurf Datei 0x4AD3E aus dem gemeinsamen Strom
             return result;
         }
         subsidy = Complete(game, listing, manager, purchase.Offer, loan: false, purchase.NewSlot);

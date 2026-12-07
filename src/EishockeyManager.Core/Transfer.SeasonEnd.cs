@@ -16,7 +16,7 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
 }
 
 /// <summary>
-/// Verhandlung ausgelaufener Verträge am Saisonende (Spur <c>transfer-vertraege-komplett</c>, Teil 1).
+/// Verhandlung ausgelaufener Verträge am Saisonende.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] em.exe Saisonende 0x26F20 (Ov 0xD0), Datei 0x27D05–0x27EE4, je Manager und Kaderplatz mit Laufzeit +0x0B = 0
@@ -29,7 +29,7 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
 /// Zustand +0x0B = 0, +0x18 = 101 des Originals, ohne neues Spielstandsfeld (<see cref="StartNextSeasonWithRenewals"/>). Der
 /// Bildschirm nach „Erhaltene Prämien“ führt die Verhandlungen; was bis zum ersten Tag der neuen Saison offen ist, endet wie
 /// „Abbruch“ (<see cref="ResolveRenewals"/>). Ohne Oberfläche (<see cref="StartNextSeason"/>) enden sie sofort so.</para>
-/// <para>[ORIGINAL] Reihenfolge in 0x26F20 (Spur kader-transfer, Teil 5, A226): erst für alle Manager Prämien, Altern und
+/// <para>[ORIGINAL] Reihenfolge in 0x26F20 (A226): erst für alle Manager Prämien, Altern und
 /// Herunterzählen (Schleife Datei 0x26FB0–0x279FA), dann für alle Manager die Saisonzähler des Kaderplatzes auf 0 (Datei
 /// 0x27A0C–0x27AA8: Strafen +0x00/+0x01, Tore +0x03–+0x05, Saisonspiele +0x06–+0x08; 29 Plätze), erst dann die Verhandlungen
 /// (Schleife ab Datei 0x27B64). Die Spiele beim jetzigen Verein (+0x1C/+0x1E/+0x20) bleiben stehen und gehen in Gehalt und
@@ -95,7 +95,7 @@ public sealed partial class GameState
         p.Notice = ContractNotice.Offered;
         p.NoticeYears = 1;
         p.ContractYears = 0;
-        // [ORIGINAL] +0x28 in Drittel-DM; [APPROX] das Remake führt Gehälter in DM (ganze DM: Teil 2, R8W3I-08).
+        // [ORIGINAL] +0x28 in Drittel-DM; [APPROX] das Remake führt Gehälter in DM (ganze DM: R8W3I-08).
         p.MonthlySalary = Math.Max(Contracts.MinSalary, RenewalSalaryThirds(manager, p) / 3);
     }
 
@@ -126,7 +126,7 @@ public sealed partial class GameState
 
     private static ContractRenewal Stay(Player p)
     {
-        // Das Angebot ist eingelöst; im neuen letzten Vertragsjahr darf der Spieler wieder ankündigen (Spur „kader“).
+        // Das Angebot ist eingelöst; im neuen letzten Vertragsjahr darf der Spieler wieder ankündigen.
         p.Notice = ContractNotice.None;
         p.NoticeYears = 0;
         return new ContractRenewal(p, true, 0);
@@ -136,14 +136,14 @@ public sealed partial class GameState
     {
         var club = Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
-        var value = PlayerValueOf(p, club, PlayerValueKind.Price, Random, manager.Level); // Spur zufallsstrom Teil 4 (N3 = B): gemeinsamer Strom
+        var value = PlayerValueOf(p, club, PlayerValueKind.Price, Random, manager.Level); // Gemeinsamer Strom
         var compensation = RenewalCompensation(value);
         if (compensation > 0)
             Book(manager, FinanceCategory.Transfers, compensation);
         club.RemovePlayer(p);
         if (TransferMarket.ListingOf(p) is { } listing)
             TransferMarket.Unlist(listing); // Altstand vor A380: Spieler noch im Kader
-        TransferMarket.KeepLostSlot(p, Managers.ToList().IndexOf(manager)); // Spur pool, Teil 3: Pool +0x1A bleibt beim Manager
+        TransferMarket.KeepLostSlot(p, Managers.ToList().IndexOf(manager)); // Pool +0x1A bleibt beim Manager
         p.ContractYears = 0;
         p.MonthlySalary = 0;
         p.Insured = false;
@@ -151,7 +151,7 @@ public sealed partial class GameState
         p.Notice = ContractNotice.None;
         p.NoticeYears = 0;
         p.NegotiationLock = 0;
-        // [ORIGINAL] R15-E3 = C (Nutzer 10.11.2026): Der Spieler ist ganz verloren. Datei 0x27DE3–0x27E9D gibt nur den Kaderplatz
+        // [ORIGINAL]: Der Spieler ist ganz verloren. Datei 0x27DE3–0x27E9D gibt nur den Kaderplatz
         // frei (0x108:0x48 = Datei 0x425B6) und lässt Pool +0x1A beim Manager; kein Vertragsloser, kein Listenplatz, kein Zugriff
         // der Computervereine. Beleg FILE44 → FILE46: KJELLBERG in keinem Kader, Pool 196 +0x1A = 0. Sein Poolplatz bleibt
         // vergeben (TransferMarket.StartPoolSeason). Einstellung nach v1.0: das bisherige Remake-Verhalten (vertragslos, für
@@ -178,7 +178,7 @@ public sealed partial class GameState
     /// (<see cref="StartNextSeasonWithRenewals"/>) nichts; dort führt der Bildschirm die Verhandlungen.
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] #1134 (Review #1133 P2-1): In 0x26F20 läuft die Schleife über die Poolplätze (Datei 0x2769E–0x279EA, je Managerzug,
+    /// [ORIGINAL] In 0x26F20 läuft die Schleife über die Poolplätze (Datei 0x2769E–0x279EA, je Managerzug,
     /// Neuanlage 0x2787A) vor den Verhandlungen (Schleife ab Datei 0x27B64); der Spieler mit ausgelaufenem Vertrag steht dabei noch
     /// auf seinem Kaderplatz und wird nicht neu angelegt (em.exe-Gegenprobe <c>a945_verlorener_platz.py</c> mit Kaderplatz: Alter
     /// 43, Besitzer 0). Vorher brach das Remake ohne Oberfläche schon im Kaderlauf ab; der verlorene Platz wurde in derselben

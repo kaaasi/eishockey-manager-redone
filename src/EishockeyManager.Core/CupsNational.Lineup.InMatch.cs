@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Aufstellung des Nationalteams während eines Live-Spiels (Eingriff über Kopf/Logo, A455, Spur national Teil 4).
+/// Aufstellung des Nationalteams während eines Live-Spiels (Eingriff über Kopf/Logo, A455).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Der Klick auf Kopf/Logo des Landes des Bundestrainers (Vereinsfeld 0x16 = 6, Datei 0x38FC0–0x38FED) ruft
 ///   0x5434C mit Manager 5; DGROUP 0xA70E = 5, dann 0x48E28 (Datei 0x48E2B–0x48E5E) ohne Ausnahme für Manager 5: Aufstellung
@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 ///   Satzes 5: es gelten die Regeln „im Spiel“ von <see cref="Club.ClickPlayerInMatch"/> (Datei 0x40E2A keine Grenze 22,
 ///   0x4115F/0x40CFD herausgenommen bleibt eingesetzt, 0x40F35/0x41287 Rechtsklick auf einen Aufgestellten ändert nichts, A678
 ///   Rechtsklick ohne Art-Prüfung in den Aufstellweg 0x41273 – <c>Lineup.PlaceInMatchRight</c>), auch der
-///   sechste Feldspielerplatz (#939, A875: Datei 0x40EC4–0x40EFF und 0x413C9–0x414B4 ohne Blick auf den Kennwert).</item>
+///   sechste Feldspielerplatz (A875: Datei 0x40EC4–0x40EFF und 0x413C9–0x414B4 ohne Blick auf den Kennwert).</item>
 /// <item>[ORIGINAL] S07 (A874): Wie beim Verein zählen die Länderspiele beim Spielbeginn (Abrechnung 0x544C0 vor den Minuten, Datei
 ///   0x54910–0x5499E) und ein im Spiel neu Aufgestellter sofort (Datei 0x415B7–0x41622, <c>MatchEngine.CountPlacedInMatch</c> über
 ///   den Vereinsplatz des Landes der laufenden Paarung); die Abrechnung am Spielende (<c>MatchEngine.CreditWorldCupSquad</c>) zählt

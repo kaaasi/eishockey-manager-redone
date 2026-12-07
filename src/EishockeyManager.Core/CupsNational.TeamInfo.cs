@@ -44,7 +44,7 @@ public enum NationalMatchKind
     Friendly,
 }
 
-/// <summary>Rechenregeln der Rekorde (Spur wettbewerbe-komplett, Teil 2).</summary>
+/// <summary>Rechenregeln der Rekorde.</summary>
 public static class TeamRecords
 {
     /// <summary>[ORIGINAL] Tabellengröße 64 Teams (Vereine 0–51, Länder 52–63).</summary>
@@ -102,7 +102,7 @@ public static class TeamRecords
 }
 
 /// <summary>
-/// Spielstand – Daten des Gegner-Fensters für Länder (Spur wettbewerbe-komplett, Teil 2; em.exe 0x128:0x2A).
+/// Spielstand – Daten des Gegner-Fensters für Länder (em.exe 0x128:0x2A).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -114,12 +114,12 @@ public static class TeamRecords
 /// <item>[ORIGINAL] Die WM-Auslosung 0x35EDD tauscht diese Sätze mit den Ländern (Datei 0x365B6–0x36799); im Remake behalten
 ///   die Länder ihren Index, ein Tausch entfällt.</item>
 /// <item>Rekorde der Vereine: Ligaspiele (Code 7) über <see cref="EnterLeagueRecords"/> aus <see cref="PlayNextMatchDay"/>, für das
-///   Vereinsfenster (<c>ClubInfoWindow</c>, Spur ui-meldungen Teil 2; Anschluss Integration Runde 12). [ORIGINAL] Pokal-, Play-off-
+/// Vereinsfenster (<c>ClubInfoWindow</c>; Anschluss). [ORIGINAL] Pokal-, Play-off-
 ///   und Aufstiegsrundenspiele schreiben keine Rekorde (wie die Serien): 0x50283 prüft den Wettbewerbscode DGROUP 0xD0C2 nur auf
 ///   7 und 8 (Datei 0x5030D–0x5031B), DEB-Pokal ist 6 (0x35E7C), Play-offs und Aufstiegsrunden 1 (0x31AB7); Probe
-///   <c>ClubRecordsSeasonTests</c> (ui-rest Teil 2). [APPROX] Bilanzzeichen der Vereine werden nicht als Teamsatz geführt: das
+/// <c>ClubRecordsSeasonTests</c> (ui-rest). [APPROX] Bilanzzeichen der Vereine werden nicht als Teamsatz geführt: das
 ///   Vereinsfenster rechnet sie aus den Ligaergebnissen (<see cref="Results"/>) – dieselbe Spielmenge wie der Teamsatz (Code 7,
-///   Beleg <c>b15_gegnerfenster.py</c> Teil 3; B16, Runde 25, kein Widerspruch zu A753); offen bleibt nur der Zeitpunkt des
+/// Beleg <c>b15_gegnerfenster.py</c> B16, kein Widerspruch zu A753); offen bleibt nur der Zeitpunkt des
 ///   Leerens (re-abweichungen B15/B16).</item>
 /// <item>[APPROX] Bilanzzeichen nur der Länder, als Art 1 = Niederlage, 2 = Unentschieden, 3 = Sieg (Heim/Gast spielt für die
 ///   Anzeige keine Rolle). [ORIGINAL] Der Saisonwechsel leert sie (em.exe Datei 0x55EBA–0x55EE0, siehe
@@ -148,7 +148,7 @@ public sealed partial class GameState
     /// <summary>
     /// Leert die Bilanzzeichen beim Saisonwechsel. [ORIGINAL] em.exe Datei 0x55EBA–0x55EE0 in der Schleife 0x55E39–0x55EF8
     /// über alle 64 Teams: <c>strcpy(0x825E + 0x50 · Team + 9 · Hälfte, DGROUP 0x5503 "--------")</c>. Rekorde (0xBD0F) und
-    /// Kopf-an-Kopf (0xAB7B) schreibt die Schleife nicht (R9W-D01, #328).
+    /// Kopf-an-Kopf (0xAB7B) schreibt die Schleife nicht.
     /// </summary>
     internal void ClearNationalForm() => Array.Clear(_nationalForm);
 
@@ -179,7 +179,7 @@ public sealed partial class GameState
     /// </summary>
     public void EnterNationalResult(int home, int away, int hg, int ag, NationalMatchKind kind)
     {
-        RecordMeeting(home, away, hg, ag); // ein Schreiber 0x50283 → 0x4F5A8 für alle Wettbewerbe (Spur wettbewerbe-spiel, Teil 2)
+        RecordMeeting(home, away, hg, ag); // ein Schreiber 0x50283 → 0x4F5A8 für alle Wettbewerbe
         if (kind != NationalMatchKind.WorldCupGroup)
             return;
         TeamRecords.Enter(_teamRecords, _teamRecordOpponents, home, away, hg, ag);
@@ -190,7 +190,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// [ORIGINAL] Rekorde eines Ligaspiels (0x50283 bei Code 7, Datei 0x503A4–0x50438, 0x50680–0x506BA, 0x50AD0–0x50B07): beide
-    /// Vereine über <see cref="TeamRecords.Enter"/>. Aufruf je Spiel aus <see cref="PlayNextMatchDay"/> (Integration Runde 12).
+    /// Vereine über <see cref="TeamRecords.Enter"/>. Aufruf je Spiel aus <see cref="PlayNextMatchDay"/>.
     /// </summary>
     internal void EnterLeagueRecords(int home, int away, int hg, int ag) =>
         TeamRecords.Enter(_teamRecords, _teamRecordOpponents, home, away, hg, ag);
@@ -234,7 +234,7 @@ public sealed partial class GameState
     /// „Stärke:“ eines Landes. [ORIGINAL] Datei 0x4D316 (cs:0x26): Summe der Vereinsfelder 0x18 + k, 0x1A + k, 0x1C + k
     /// (k = 0, 1: Kondition, Technik und Form von Abwehr und Sturm) / 6 – im Remake <see cref="NationalTeamValues"/>.
     /// [ORIGINAL] Mit Bundestrainer schreibt 0x952C (Manager 5) die Werte Deutschlands jeden Tag aus dessen Aufstellung
-    /// (Tageslauf 0x54F9C–0x54FBF; Spur wettbewerbe-spiel, Teil 3, A019).
+    /// (Tageslauf 0x54F9C–0x54FBF; A019).
     /// </summary>
     public int NationalInfoStrength(int nation)
     {

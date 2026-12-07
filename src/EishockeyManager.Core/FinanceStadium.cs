@@ -74,7 +74,7 @@ public sealed class Stadium
     /// <summary>[ORIGINAL] Datei 0x3DEB4–0x3DF1E: Plätze in Schritten zu 500, Sitz- und Stehplätze zusammen höchstens 25.000.</summary>
     public const int PlaceStep = 500;
     public const int MaxPlaces = 25_000;
-    /// <summary>[ORIGINAL] em.exe 0x3DDB8–0x3DDC5: neuer Preis nur bei 9 &lt; Preis &lt; 31 (unabhängige Nachprüfung, Runde 5).</summary>
+    /// <summary>[ORIGINAL] em.exe 0x3DDB8–0x3DDC5: neuer Preis nur bei 9 &lt; Preis &lt; 31 (unabhängige Nachprüfung).</summary>
     public const int MinTicketPrice = 10;
     public const int MaxTicketPrice = 30;
 
@@ -123,7 +123,7 @@ public sealed class Stadium
     /// Stehplätze (Liga 0 = Bundesliga); Überdachung 2 − Liga, Anzeigetafel/Kühlanlage/Verkehrsanbindung nur in der
     /// Bundesliga, Gastronomie (Imbißbude) in Bundesliga und 2. Liga, Zustand MITTEL. Video (Oberliga): 2.000/2.500.
     /// [ORIGINAL] 0x29FB3–0x29FCD: Bei einem Spiel über eine Saison (Spielende 1994) +1.200 Sitz- und +2.500 Stehplätze
-    /// (unabhängige Nachprüfung, Runde 5).
+    /// (unabhängige Nachprüfung).
     /// </summary>
     public static Stadium ForLeague(League? league, bool oneSeasonGame = false)
     {
@@ -282,7 +282,7 @@ public sealed class Stadium
     }
 
     /// <summary>
-    /// Baustelle aus einem Original-Spielstand (Spur hok-import, R14HI-02): Zielstufe (Manager-Satz +0x117 + 2 · Bereich) und
+    /// Baustelle aus einem Original-Spielstand: Zielstufe (Manager-Satz +0x117 + 2 · Bereich) und
     /// Restwochen (+0x128 + Projekt) unverändert übernehmen; Plätze im Bau stehen schon in <see cref="SeatsTarget"/>/<see cref="StandingTarget"/>.
     /// </summary>
     internal void ImportConstruction(int project, int target, int weeks)
@@ -343,7 +343,7 @@ public sealed class Stadium
     public long MonthlyUpkeep => FinanceRules.ToMarks(MonthlyUpkeepThirds);
 }
 
-/// <summary>Zuschauerformel des Originals (Spur finanzen-2). [ORIGINAL] em.exe Datei 0x3F185 ff. (Einsprung 0x100:0x52).</summary>
+/// <summary>Zuschauerformel des Originals. [ORIGINAL] em.exe Datei 0x3F185 ff. (Einsprung 0x100:0x52).</summary>
 public static class SpectatorRules
 {
     /// <summary>Grundzuschauer je Liga (DGROUP 0x4FD0): Bundesliga, 2. Liga, Oberliga.</summary>
@@ -357,7 +357,7 @@ public static class SpectatorRules
     /// Zuschauer eines Heimspiels. Stärken = Mittel der sechs Teamwerte (0x128:0x25), Plätze 0–11 (Gast aus höherer
     /// Liga 0, aus niedrigerer 11), Ligen 0 = Bundesliga, <paramref name="levelSteps"/> = 5 − Level.
     /// <paramref name="importance"/> = Spielbedeutung 0–2. [ORIGINAL] 0x545CD–0x54601: [Code 6] + 2·[Code 3] + [Code 1]
-    /// mit dem Wettbewerbscode DGROUP 0xD0C2 (Spur heimspiel-statistik): Code 6 DEB-Pokal (0x35E7C, Schalter DEB-Pokal
+    /// mit dem Wettbewerbscode DGROUP 0xD0C2: Code 6 DEB-Pokal (0x35E7C, Schalter DEB-Pokal
     /// 0x227) → 1; Code 1 Play-Off-/Aufstiegsrunden (0x31AB7, Gruppen aus DGROUP 0xCF20) → 1; Code 3 Europapokal-Gruppen
     /// → 2, Code 5 Europapokal-Endrunde → 0 (<see cref="EuropeanCupImportance"/>); Code 7 Liga (0x35EC4), 8/10 WM
     /// (0x30F53/0x31017) → 0.
@@ -404,7 +404,7 @@ public static class SpectatorRules
         var tiny = false;
         if (z < Rnd(150, 200))
         {
-            // [ORIGINAL] 0x3F63C–0x3F65B: geteilt wird nur bei teuren Karten (unabhängige Nachprüfung, Runde 5).
+            // [ORIGINAL] 0x3F63C–0x3F65B: geteilt wird nur bei teuren Karten (unabhängige Nachprüfung).
             if (16 + 3 * (2 - homeLeague) < halfPrice3)
             {
                 z /= Rnd(2, 5);
@@ -443,16 +443,15 @@ public static class SpectatorRules
 public sealed partial class GameState
 {
     /// <summary>
-    /// Liga-Code des Originals (0 = Bundesliga, 1 = 2. Liga, 2 = Oberliga). A045 (Spur wettbewerbe-rest, Teil 2): [ORIGINAL] Die
+    /// Liga-Code des Originals (0 = Bundesliga, 1 = 2. Liga, 2 = Oberliga). A045: [ORIGINAL] Die
     /// Spielabrechnung übergibt 0x34FD5(Verein) / 2 (Datei 0x54515–0x54534 → 0x3F185, Argumente 2/3, Vergleich Datei 0x3F1AF):
     /// Index &lt; 12 → 1, &lt; 24 → 2, bis DGROUP 0x6AD = 52 → 4, darüber 1 (<see cref="CupClass.Of"/>). Europapokal-Gegner (64–149)
-    /// und Nationalteams ab 53 zählen also wie die Bundesliga, Vereine ohne Liga bis 52 wie die Oberliga (bis Runde 16 alle
-    /// ligalosen wie die Bundesliga).
+    /// und Nationalteams ab 53 zählen also wie die Bundesliga, Vereine ohne Liga bis 52 wie die Oberliga.
     /// </summary>
     private static int LeagueCode(Club club) => CupClass.Of(club) >> 1;
 
     /// <summary>
-    /// Tabellenplatz 0–11 vor dem Spieltag. [ORIGINAL] A046 (Runde 14): Die Zuschauerformel liest das Tabellenfeld DGROUP
+    /// Tabellenplatz 0–11 vor dem Spieltag. [ORIGINAL] A046: Die Zuschauerformel liest das Tabellenfeld DGROUP
     /// 0x8288 + 0x50 · Verein (Datei 0x54608–0x5464A, <see cref="Club.StoredTableRank"/>). Ab dem 2. Spieltag steht dort der
     /// Platz nach dem letzten Ligaspieltag – das Remake rechnet ihn aus der Tabelle; vor dem 1. Spieltag 0 im ersten Spieljahr
     /// bzw. der Endstand der Vorsaison. Ohne Liga 0.
@@ -483,7 +482,7 @@ public sealed partial class GameState
     /// jetzigen Stand und Konto ≥ Kosten; sonst null ohne Zufall. Setzt „beleidigt“, bis die Antwort „Ja“ lautet.
     /// [ORIGINAL] Datei 0x3E1FE ff.: w = random(lo, hi) einmal (nicht je Stufe), Merker DGROUP 0xCC09 = 1, Rabatt
     /// r = random(0, 10), danach mit random(0, 2) = 0 dagegen 0 – Reihenfolge der Ziehungen so.
-    /// Spur zufallsstrom (A510, N3 = B): Angebot (Datei 0x3E1FE ff.) und Restwochen der Antwort „Ja“ (Datei 0x3E389 ff.) ziehen
+    /// A510: Angebot (Datei 0x3E1FE ff.) und Restwochen der Antwort „Ja“ (Datei 0x3E389 ff.) ziehen
     /// aus dem gemeinsamen Strom <see cref="Random"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
     /// </summary>
     public StadiumQuote? QuoteConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target)

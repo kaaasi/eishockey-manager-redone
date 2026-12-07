@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Zuschauerstatistik eines Managers für die laufende Saison (Spur heimspiel-statistik, #136): Verlauf, Summe, Rekord
+/// Zuschauerstatistik eines Managers für die laufende Saison: Verlauf, Summe, Rekord
 /// und Minuskulisse mit Gegner, Zahl der Heimspiele. Grundlage des Bildschirms „Statistik Verein“ (wartet auf
 /// <c>livespiel</c>); bis dahin nur im Core.
 /// </summary>
@@ -70,7 +70,7 @@ public sealed class StadiumStatistics
     }
 
     /// <summary>
-    /// Statistik aus einem Original-Spielstand (Spur hok-import, R14HI-04): Zähler 0x9748, Kurve 0x9759 + n (nur die ersten
+    /// Statistik aus einem Original-Spielstand: Zähler 0x9748, Kurve 0x9759 + n (nur die ersten
     /// <paramref name="games"/> Werte, der Rest ist Rest der Vorsaison), Summe, Rekord und Minuskulisse mit Gegnern (Vereinsindex).
     /// </summary>
     internal void Import(int games, IEnumerable<int> curve, long total, int record, int recordOpponent, int minimum, int minimumOpponent)
@@ -128,15 +128,15 @@ public sealed partial class GameState
     public bool IsShortHanded(Club club) => club.Lineup.Players.Count(p => p.Available) < MinimumPlayers;
 
     /// <summary>
-    /// Spielwertung bei weniger als neun Spielern (#165), vor den Spielen eines Tages (Aufruf aus <c>ProcessDay</c>):
+    /// Spielwertung bei weniger als neun Spielern, vor den Spielen eines Tages (Aufruf aus <c>ProcessDay</c>):
     /// markiert die Vereine nicht entlassener Manager, die nicht spielfähig sind (<see cref="IsShortHanded"/>).
     /// [ORIGINAL] Spieltagsablauf 0x36DC5–0x36DE9 (Liga) und 0x36F9C ff. (Spiele mit Teilnehmerzahl): Liefert die
     /// Spielabrechnung 0x544C0 1 (Heimmanager) bzw. 2 (Gastmanager), trägt 0x36D2A das Spiel ohne Spielberechnung als
     /// 0:2 bzw. 2:0 ein. Zwischen Markierung und Abrechnung ändert sich die Aufstellung nur durch Verletzungen im Spiel
     /// (0x38B8F, danach <see cref="PlayerInjuries.AfterMatch"/>; [ORIGINAL] während der Spiele ist die Einstellung
     /// „automatisch aufstellen“ aus, der Aufruf 0x426BC aus 0x53C57 wirkt nicht – neu aufgestellt wird erst nach den Spielen,
-    /// Taktik-Befund 375h, Runde 14; berichtigt A190 aus Integration Runde 11);
-    /// gespielte Paarungen rechnet seit #837 die Vorbereitung vor dem Spiel ab (<c>MatchGate.cs</c>, [ORIGINAL] wie 0x544C0), die
+    /// Taktik-Befund 375h; berichtigt A190);
+    /// gespielte Paarungen rechnet die Vorbereitung vor dem Spiel ab (<c>MatchGate.cs</c>, [ORIGINAL] wie 0x544C0), die
     /// Abrechnung danach prüft nur noch gewertete oder nicht vorbereitete Spiele (Stand nach dem Spiel). [ORIGINAL] A695
     /// (docs/archiv/analyse/re-abweichungen.md F08, f08_abrechnung.py): keine Abweichung im Ergebnis – nicht vorbereitet sind nur
     /// Spielwertung und direkte Aufrufe ohne Spiel, und ohne Spiel ändert sich die Aufstellung nicht.
@@ -144,7 +144,7 @@ public sealed partial class GameState
     /// </summary>
     internal void MarkShortHandedClubs()
     {
-        ClearPreparedGates(); // #837: Vorbereitungen des Vortags verfallen (MatchGate.cs)
+        ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in Clubs)
             club.ForfeitsMatch = false;
         foreach (var manager in ActiveManagers)
@@ -185,13 +185,13 @@ public sealed partial class GameState
     /// </list>
     /// [APPROX] Die Meldung kommt in den Posteingang statt als Fenster, der Abzug steht im Finanzbuch unter „Strafen“
     /// (das Original zieht ihn ohne Buchungsart vom Konto ab). Die Spielwertung 0:2 bzw. 2:0 des Originals (Datei
-    /// 0x36DC5–0x36DE9, #165) setzt <see cref="MarkShortHandedClubs"/> vor den Spielen des Tages.
+    /// 0x36DC5–0x36DE9) setzt <see cref="MarkShortHandedClubs"/> vor den Spielen des Tages.
     /// [APPROX] Entlassene Manager (<see cref="Manager.Dismissed"/>, Entlassung selbst ist [APPROX]) prüft die Abrechnung
     /// nicht mehr: Sie führen keinen Verein, zahlen also keine Strafe; Eintritt wie bisher.
     /// </summary>
     internal void SettleMatchGate(int home, int away, int tableMatchDay, int importance, bool leagueMatch)
     {
-        if (SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // #837: Zuschauer vor dem Spiel (MatchGate.cs)
+        if (SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
             return;
         foreach (var manager in Managers)
         {
@@ -233,7 +233,7 @@ public sealed partial class Club
     /// Managerverein heute nicht spielfähig (weniger als neun Spieler, <see cref="GameState.MarkShortHandedClubs"/>):
     /// <see cref="MatchEngine.PlayWithEvents"/> (und <see cref="MatchEngine.Play"/>) wertet sein Spiel ohne Berechnung
     /// 0:2 bzw. 2:0. Wird vor den Spielen jedes Tages neu gesetzt und im Spielstand mitgesichert (seit Schema 9; Kommentar
-    /// berichtigt, #179).
+    /// berichtigt).
     /// </summary>
     internal bool ForfeitsMatch { get; set; }
 }

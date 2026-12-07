@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Monatliche Grundeinnahmen und Grundausgaben nach dem Original (Spur <c>finanzen-2</c>, Belege in
+/// Monatliche Grundeinnahmen und Grundausgaben nach dem Original (Belege in
 /// <c>docs/finanzen-rekonstruktion.md</c>). Das Original rechnet in Drittel-DM; hier wird jede Position in
 /// Drittel-DM gebildet und erst zum Buchen durch 3 geteilt (abgeschnitten wie die Anzeige des Originals).
 /// </summary>
@@ -49,8 +49,8 @@ public static partial class FinanceRules
 
     /// <summary>
     /// Summe der vier Teamwerte eines Vereins. [ORIGINAL] 0x3E657 liest die Vereinsfelder 0x18–0x1B (Kondition und
-    /// Technik je Abwehr und Sturm), nicht die Spieler (Spur geld Teil 2, A035); im Remake Datenbankstärke + Abweichung
-    /// (<see cref="MatchEngine.TeamValuesOf"/>, Lader 0x2EF1B beim Spielstart Datei 0x439BB, Wanderung 0x9D1B; Spur start-lader,
+    /// Technik je Abwehr und Sturm), nicht die Spieler (A035); im Remake Datenbankstärke + Abweichung
+    /// (<see cref="MatchEngine.TeamValuesOf"/>, Lader 0x2EF1B beim Spielstart Datei 0x439BB, Wanderung 0x9D1B, 
     /// A505). [APPROX] Für den Sturm gilt wie im Lader die Vereinsstärke (Datenbankbyte 0); ohne Teamwerte (nur Spielstände vor
     /// Schema 12) zählen die Abweichungen 0.
     /// </summary>
@@ -67,14 +67,14 @@ public static partial class FinanceRules
     /// <summary>
     /// Trainingsanteil der Anzeige „Ausgaben“ in Drittel-DM aus den Kosten je Trainingstag X (Managerfeld 0x97EE).
     /// [ORIGINAL] em.exe 0x3E86B–0x3E8B5 (nur mit Flag 1): X um 3 nach links geschoben (0:0x52A) plus X/2, also
-    /// 8,5 Trainingstage = 4,25 Wochen à zwei Trainingstage (unabhängige Nachprüfung, Runde 5).
+    /// 8,5 Trainingstage = 4,25 Wochen à zwei Trainingstage (unabhängige Nachprüfung).
     /// </summary>
     public static long MonthlyTrainingExpenseThirds(long costPerTrainingDayThirds) =>
         8 * costPerTrainingDayThirds + costPerTrainingDayThirds / 2;
 
     /// <summary>
     /// Grenze des Kontostands in DM. [ORIGINAL] em.exe 0x3F10E–0x3F165: am Monatsabschluss auf ±500.000.000 Drittel
-    /// begrenzt (unabhängige Nachprüfung, Runde 5).
+    /// begrenzt (unabhängige Nachprüfung).
     /// </summary>
     public const long BalanceLimit = 500_000_000L / ThirdsPerMark;
 }
@@ -89,7 +89,7 @@ public sealed partial class ManagerFinance
 
     /// <summary>
     /// Zinskonto in Drittel-DM: täglich aufgelaufene Zinsen (Sparbuch, Kredite, Überziehung), gebucht am
-    /// Monatsletzten (#134). [ORIGINAL] DGROUP 0x2A0 + 4 × Manager, Tagesabschluss 0x3ED01, Monatsabschluss 0x3F0DA.
+    /// Monatsletzten. [ORIGINAL] DGROUP 0x2A0 + 4 × Manager, Tagesabschluss 0x3ED01, Monatsabschluss 0x3F0DA.
     /// </summary>
     public long InterestAccrualThirds { get; set; }
 
@@ -157,7 +157,7 @@ public sealed partial class GameState
         }
     }
 
-    /// <summary>Monatsletzter (#134, [ORIGINAL] 0x3F02C bei Tag = Monatslänge): Zinskonto buchen (Finanzbuch „Zinsen“ bzw. „Manager-Kredite“) und leeren.</summary>
+    /// <summary>Monatsletzter ([ORIGINAL] 0x3F02C bei Tag = Monatslänge): Zinskonto buchen (Finanzbuch „Zinsen“ bzw. „Manager-Kredite“) und leeren.</summary>
     private void BookAccruedInterest(Manager manager)
     {
         var finance = Finance(manager);

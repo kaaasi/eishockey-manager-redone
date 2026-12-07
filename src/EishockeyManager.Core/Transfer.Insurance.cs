@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spur transfer-vertraege-komplett, Teil 2: Leistung der Spielerversicherung (em.exe 0x07089 und Saisonende 0x2772B).
+/// Leistung der Spielerversicherung (em.exe 0x07089 und Saisonende 0x2772B).
 /// Prämie und Abschluss: <see cref="Player.InsurancePremium"/>, <see cref="Contracts.InsuranceOffer"/>,
 /// <see cref="Contracts.ApplyInsurance"/>.
 /// </summary>

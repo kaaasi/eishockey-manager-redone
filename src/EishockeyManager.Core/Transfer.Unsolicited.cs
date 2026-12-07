@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Unaufgeforderte Angebote für Spieler im Kader eines Managers (Kaderplatz +0x09 Bit 0x40, Verein in +0x16) und das
-/// Angebotsfenster 0x491F9 (auch für Angebote zu Spielern auf dem Markt, Bit 0x80). Spur transfer-vertraege-komplett, Teil 3.
+/// Angebotsfenster 0x491F9 (auch für Angebote zu Spielern auf dem Markt, Bit 0x80)..
 /// Beträge in Drittel-DM wie <see cref="TransferRules"/>; Fundstellen in <c>docs/transfer.md</c>.
 /// </summary>
 public static class UnsolicitedOfferRules
@@ -93,16 +93,16 @@ public sealed record UnsolicitedOffer(Manager Manager, Player Player, Club Buyer
 public sealed partial class GameState
 {
     /// <summary>
-    /// Am Takttag im Lauf jedes Managers (Tagesablauf 0x07169, Datei 0x07972–0x07AEF; #678, R688-09): bis zum Saisonende (Tageszähler &lt; 233)
+    /// Am Takttag im Lauf jedes Managers (Tagesablauf 0x07169, Datei 0x07972–0x07AEF): bis zum Saisonende (Tageszähler &lt; 233)
     /// je Kaderplatz ohne Leihe (+0x0C) und ohne Rücktritt (+0x18 Bit 0x80) der Wurf <see cref="UnsolicitedOfferRules.Roll"/>;
     /// ohne offene Meldung des Spielers (Pool +0x1E) → +0x09 |= 0x40, Verein nach <see cref="UnsolicitedOfferRules.Bidder"/>
     /// und die Meldung „… ist an … interessiert.“ (0x14CF:0x39, Vorlage DGROUP 0x29B7).
     /// [APPROX] „Offene Meldung“ = noch nicht angeklicktes Angebot; Rücktritt = Ankündigung <see cref="ContractNotice.Retiring"/>.
-    /// [ORIGINAL] Spur zufallsstrom (A248, A726; N3 = B): Würfe aus dem gemeinsamen Strom <see cref="Random"/> – zweite Schleife
+    /// [ORIGINAL] (A248, A726): Würfe aus dem gemeinsamen Strom <see cref="Random"/> – zweite Schleife
     /// über die Kaderplätze des Managers nach den Verträgen (Datei 0x07996–0x07AEF: Wert 0x079EC, random 0x07A1E, 0x07A34, 0x07A6E,
     /// Verein 0x07A85), gerufen aus <see cref="AnnounceContractEnds"/>. Der Verfall offener Angebote liegt in der ersten Schleife
     /// (<see cref="ExpireUnsolicitedOffer"/>).
-    /// #678: mit <paramref name="only"/> nur die Kaderplätze dieses Managers (0x07169 je Manager).
+    /// mit <paramref name="only"/> nur die Kaderplätze dieses Managers (0x07169 je Manager).
     /// </summary>
     internal void RollUnsolicitedOffers(Manager? only = null)
     {
@@ -132,7 +132,7 @@ public sealed partial class GameState
     /// <summary>
     /// Verfall eines offenen unaufgeforderten Angebots im Tagesablauf. [ORIGINAL] Datei 0x07626–0x07673: random(0, 3) fällt für
     /// jeden Kaderplatz (0x0762D); nur bei 0 und offenem Angebot (+0x09 &gt; 0x1F, Meldung Pool +0x1E) werden +0x09 Bit 0x40 und
-    /// die Meldung gelöscht (0x4B270). Spur zufallsstrom (A248): Wurf aus <see cref="Random"/>, auch ohne offenes Angebot.
+    /// die Meldung gelöscht (0x4B270). (A248): Wurf aus <see cref="Random"/>, auch ohne offenes Angebot.
     /// </summary>
     private void ExpireUnsolicitedOffer(Player p)
     {
@@ -151,7 +151,7 @@ public sealed partial class GameState
     /// <summary>
     /// Anklicken eines Spielers mit Angebot im eigenen Kader der Transferliste. [ORIGINAL] Datei 0x46E04–0x46ED2: Höhe nach
     /// <see cref="UnsolicitedOfferRules.AmountThirds"/>, Bit 0x40 und die Meldung werden vor der Antwort gelöscht – das Angebot
-    /// verfällt also auch bei „Behalten“. Liefert null ohne Angebot. [ORIGINAL] Spur zufallsstrom, Teil 4 (N3 = B): Wert(Preis) und
+    /// verfällt also auch bei „Behalten“. Liefert null ohne Angebot. [ORIGINAL]: Wert(Preis) und
     /// Faktor (Datei 0x46E0E–0x46E84) aus dem gemeinsamen Strom <see cref="Random"/> (vorher ContractRandom).
     /// </summary>
     public UnsolicitedOffer? OpenUnsolicitedOffer(Manager manager, Player player)

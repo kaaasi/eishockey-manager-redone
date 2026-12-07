@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Wer eine Paarung mit Anzeigereihe Minute für Minute treibt (Spur livespiel-ui-2, B2; Live-Bildschirm). <see cref="Run"/>
+/// Wer eine Paarung mit Anzeigereihe Minute für Minute treibt (Live-Bildschirm). <see cref="Run"/>
 /// bekommt den vorbereiteten Minutenschritt (<see cref="LiveMatchDay"/> mit genau einer Paarung) und darf nur
 /// <see cref="LiveMatchDay.Step"/> und die Befehle aus <see cref="MatchIntervention"/> aufrufen; den Abschluss
 /// (<see cref="LiveMatchDay.Finish"/>, restliche Minuten) macht der Spielkern nach der Rückkehr.
@@ -12,16 +12,16 @@ public interface ILiveMatchDriver
 }
 
 /// <summary>
-/// Anschluss des Minutenschritts an den Spieltagsablauf (Spur livespiel-ui-2, B2; <c>docs/archiv/analyse/re-livespiel.md</c> §15).
+/// Anschluss des Minutenschritts an den Spieltagsablauf (B2; <c>docs/archiv/analyse/re-livespiel.md</c> §15).
 /// <list type="bullet">
 /// <item>Ist ein <see cref="ILiveMatchDriver"/> eingesetzt (<see cref="UseLiveDriver"/>, je Thread), läuft jede Paarung mit
 ///   Anzeigereihe (Managerpaarung, <see cref="LiveScoreboard"/>) in <see cref="PlayWithEvents"/> über
 ///   <see cref="LiveMatchDay"/> mit derselben Vorgabe und demselben Zufall; der Treiber rechnet die Minuten auf Befehl.
 ///   Paarungen ohne Reihe, Spielwertungen und der schnelle Weg laufen wie bisher.</item>
-/// <item>[ORIGINAL] Ligaspieltag (S01, Spur live-verschraenkt): <see cref="PlayMatchDay"/> rechnet je Minute alle Paarungen des
+/// <item>[ORIGINAL] Ligaspieltag: <see cref="PlayMatchDay"/> rechnet je Minute alle Paarungen des
 ///   Spieltags (0x37A62); der Treiber bekommt den ganzen Spieltag, alle Managerpaarungen laufen gleichzeitig. Ohne Eingriff ist
 ///   das Ergebnis über den Live-Bildschirm dasselbe wie ohne Anzeige.</item>
-/// <item>[ORIGINAL] Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- und WM-Termine (Spur live-verschraenkt Teil 2b):
+/// <item>[ORIGINAL] Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- und WM-Termine:
 ///   <see cref="PlayDate"/> rechnet je Minute alle Paarungen des Termins mit Minutenweg (Pokalzeilen Datei 0x380D0–0x3853E, je
 ///   Zeile in Paarungsreihenfolge); mehrere Managerpaarungen eines Termins laufen gleichzeitig.</item>
 /// <item>Zeit vergeht weiter nur über <see cref="GameState.Continue"/>: Der Treiber wird innerhalb dieses Aufrufs gerufen.</item>
@@ -73,7 +73,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Ein Spieltag mit Minutenweg über alle Paarungen eines Termins (S01, Spur live-verschraenkt Teil 2;
+    /// Ein Spieltag mit Minutenweg über alle Paarungen eines Termins (S01; 
     /// <c>docs/analyse/live-spieltag.md</c>): [ORIGINAL] 0x36B5D bereitet alle Paarungen vor und ruft die Minutenschleife 0x37A62
     /// je Drittel für alle Paarungen zugleich – Minute für Minute jede Paarung in der Reihenfolge der Vorgabe, alle aus dem
     /// gemeinsamen Zufall (Liga Datei 0x37DB7–0x380CD: Ligen 0 → 2, je Liga die Paarungen des Spieltags). Mit eingesetztem Treiber
@@ -101,15 +101,15 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Ein Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- oder WM-Termin (Spur live-verschraenkt Teil 2b, Entscheidung
-    /// Leitstelle 25.11.2026 zu PR #1032). [ORIGINAL] Mit Minutenweg rechnet 0x37A62 je Minute alle Paarungen der Pokalzeile in
+    /// Ein Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- oder WM-Termin (Entscheidung
+    /// Leitstelle 25.11.2026 zu). [ORIGINAL] Mit Minutenweg rechnet 0x37A62 je Minute alle Paarungen der Pokalzeile in
     /// Paarungsreihenfolge (Datei 0x380D0–0x3853E, ab 0xCFF8[Zeile] bis 0xFF) aus dem gemeinsamen Zufall: diese Paarungen laufen
     /// über <see cref="PlayMatchDay"/> (ein Treiberaufruf je Termin). Paarungen des schnellen Wegs (<see cref="FastCupPath"/>) und
     /// Spielwertungen rechnet <see cref="PlayWithEvents"/> einzeln, jede sofort mit Meldung an <paramref name="played"/> – die
     /// Zusatzwürfe des schnellen Wegs zählen die schon gerechneten Paarungen des Termins (<see cref="DebCupExtraRoll"/>,
     /// <see cref="FirstPlayoffPairingOfDate"/>, 0x376E1/0x32AA3 nach jeder Paarung).
     /// [APPROX] Das Original entscheidet den Weg je Tag (Merker 0x36FEA: Managerverein spielt → alle Paarungen Minute für Minute,
-    /// Einstellung <see cref="GameOptions.ManagerDayMinuteLoop"/>); das Remake je Paarung (Nutzer 01.11.2026). An einem Termin mit
+    /// Einstellung <see cref="GameOptions.ManagerDayMinuteLoop"/>); das Remake je Paarung. An einem Termin mit
     /// beiden Wegen rechnet die Minutenschleife zuerst (danach zählen ihre Paarungen für den schnellen Weg als gerechnet, wie die
     /// Markierung 0x37211 nach Minute 60), dann die Paarungen des schnellen Wegs in ihrer Reihenfolge. Termine mit Paarungen
     /// verschiedener Wettbewerbe (Maske 0xC: Play-off und Aufstiegsrunde) laufen je Wettbewerb, weil der Ablauf sie getrennt aufruft.
@@ -169,8 +169,8 @@ public sealed partial class GameState
     private static List<SeasonStep>? runningSteps;
 
     /// <summary>
-    /// Schritte, die der auf diesem Thread laufende <see cref="Continue"/>-Aufruf bisher gesammelt hat (Spur livespiel-ui-2,
-    /// R830-01); außerhalb des Aufrufs leer. Hält der Spielkern an einer Managerpaarung (<see cref="ILiveMatchDriver.Run"/>, auf
+    /// Schritte, die der auf diesem Thread laufende <see cref="Continue"/>-Aufruf bisher gesammelt hat;
+    /// außerhalb des Aufrufs leer. Hält der Spielkern an einer Managerpaarung (<see cref="ILiveMatchDriver.Run"/>, auf
     /// demselben Thread), zeigt die Oberfläche diese Schritte vor dem Live-Bildschirm – in derselben Reihenfolge wie ohne
     /// Live-Spiel (z. B. das Banner „Play-Off / Aufstiegsrunden“ vor dem ersten Play-off-Spiel). Kein Spielzustand.
     /// </summary>

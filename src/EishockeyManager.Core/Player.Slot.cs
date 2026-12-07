@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Felder des Kaderplatzes (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Manager), die das Spielerdaten-Fenster 0x041AC und die
-/// Hinweiszeile 0x41683 zeigen (Spur kader-transfer, Teil 2; Fundstellen in <c>docs/transfer.md</c>, „Spielerdaten im
+/// Hinweiszeile 0x41683 zeigen (Fundstellen in <c>docs/transfer.md</c>, „Spielerdaten im
 /// Modell“).
 /// </summary>
 public sealed partial class Player
@@ -30,20 +30,20 @@ public sealed partial class Player
     /// <summary>
     /// Tendenz als Wert des Kaderplatzes +0x0E (30 … 68; 0 = nicht bekannt, dann gilt die Stufe <see cref="Trend"/>).
     /// [ORIGINAL] Start random(35, 65) in Datei 0x4907A (<see cref="RollTrend"/>); Eingang des Spielerwerts (0x4A0A7), Anzeige
-    /// (Wert − 30) / 13 (0x41AE0), Balken (Wert − 30) · 100 / 38. Spur kader-transfer, Teil 4 (F113).
+    /// (Wert − 30) / 13 (0x41AE0), Balken (Wert − 30) · 100 / 38. (F113).
     /// </summary>
     public int TrendScore { get; set; }
 
     /// <summary>
     /// Steuerbyte der Tendenz, Kaderplatz +0x14: Bits 0–3 Tage bis zum neuen Zug (1 … 13), Bits 4–6 Schritt (1 … 3), Bit 7
     /// Richtung (1 = steigend). [ORIGINAL] gezogen in Datei 0x4907A; gelesen im Tagesablauf 0x07169 (Datei 0x7B64–0x7BF8, siehe
-    /// <c>docs/transfer.md</c>); seit #688 (R688-07, A134) je Takt angeschlossen (<see cref="GameState.AdvanceTrend"/>).
+    /// <c>docs/transfer.md</c>) (A134) je Takt angeschlossen (<see cref="GameState.AdvanceTrend"/>).
     /// </summary>
     public int TrendControl { get; set; }
 
     /// <summary>
     /// Übertrag für <see cref="GamesForClub"/>: Spiele beim jetzigen Verein aus abgelaufenen Saisons, vermindert um die Spiele, die
-    /// <see cref="Games"/> beim Eintritt schon zählte (kann innerhalb einer Saison negativ sein). Spur kader-transfer, Teil 5 (A226).
+    /// <see cref="Games"/> beim Eintritt schon zählte (kann innerhalb einer Saison negativ sein). (A226).
     /// </summary>
     public int ClubGamesCarry { get; set; }
 
@@ -77,7 +77,7 @@ public sealed partial class Player
         SetTrendScore(score, control);
     }
 
-    /// <summary>Zieht Tendenzwert und Steuerbyte wie <see cref="RollTrend"/>, ohne sie zu setzen (Spur kaderplatz-werte, Kauf).</summary>
+    /// <summary>Zieht Tendenzwert und Steuerbyte wie <see cref="RollTrend"/>, ohne sie zu setzen (Kauf).</summary>
     public static (int Score, int Control) DrawTrend(Random random)
     {
         var score = TransferRules.Random16(random, 35, 65);

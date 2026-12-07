@@ -1,8 +1,8 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Über-/Unterzahl-Zähler der Manager in der Minutenrechnung (Spur spielberechnung-komplett, Teil 4; Regeln, Anzeige und
-/// Saisonwechsel: <see cref="PowerPlay"/>, Spur statistiken-verein). Fundstellen: <c>docs/spielberechnung.md</c> §18.
+/// Über-/Unterzahl-Zähler der Manager in der Minutenrechnung (Regeln, Anzeige und
+/// Saisonwechsel: <see cref="PowerPlay"/>). Fundstellen: <c>docs/spielberechnung.md</c> §18.
 /// Kein Zufallszug: die Zähler ändern weder Ergebnisse noch den Zufallsverbrauch.
 /// </summary>
 public static partial class OriginalMinutes

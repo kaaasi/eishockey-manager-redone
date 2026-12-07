@@ -99,8 +99,8 @@ public sealed partial class GameState
     /// Werbung: Verträge DGROUP 0xC15B + 0x6E · Manager (11 Flächen zu 10 Byte: +0 Betrag Drittel-DM, +4 Partner, +5 Restmonate,
     /// +6 Option, Bit 0x80 = „Kündbar.“ nach Aufstieg (A582, finanzen-rekonstruktion.md); +7 Logo, +8 Bewertung), Angebote 0xC313 + 0x1F4 · Manager + 0x64 · Art + 10 · Partner (+0 Betrag, +4 Banden,
     /// +5 Laufzeit, +6 Option, +7 Logo, +8 Bewertung). [ORIGINAL] Aufbau em.exe 0x3FB47/0x3FD52, 0x2A9AD (FinanceSponsors.cs), Angebote an
-    /// FILE05 (Logo +7 = Partnerindex, Fernsehen nur Partner 0–4). [ORIGINAL] Ein Angebot mit Betrag 0 ist kein Angebot (#1146; Belegstelle im Schleifenrumpf unten).
-    /// [ORIGINAL] A614 (Runde 23, FILE76): Der Werbebildschirm kopiert das Angebot über die Fläche, der Partner steht damit in +7
+    /// FILE05 (Logo +7 = Partnerindex, Fernsehen nur Partner 0–4). [ORIGINAL] Ein Angebot mit Betrag 0 ist kein Angebot (Belegstelle im Schleifenrumpf unten).
+    /// [ORIGINAL] A614 (FILE76): Der Werbebildschirm kopiert das Angebot über die Fläche, der Partner steht damit in +7
     /// (Logo); bei Banden ist +4 die Vertragsnummer DGROUP 0x17C (Datei 0x2BB5B–0x2BB5E, nach allen Banden <c>inc byte [0x17C]</c>
     /// Datei 0x2BB80), bei Trikot, Fernsehen und Eis die Bandenzahl des Angebots. Bandenflächen mit gleicher Nummer (und gleichem
     /// Partner, Betrag, Restlaufzeit) bilden einen Vertrag; Bandenverträge stehen in der Folge ihrer Nummern.
@@ -112,7 +112,7 @@ public sealed partial class GameState
         var contracts = block.AsSpan(0x6E * m, 0x6E);
         sponsoring.Contracts.Clear();
         // Bandenflächen desselben Vertrags: Schlüssel aus dem Rohbetrag (Drittel-DM), nicht aus dem gerundeten Monatsbetrag –
-        // 1.000.001 / 3 · 3 = 999.999 fand den Schlüssel nicht (Review R14HI-03, KeyNotFoundException).
+        // 1.000.001 / 3 · 3 = 999.999 fand den Schlüssel nicht (KeyNotFoundException).
         var boards = new Dictionary<(int Number, int Sponsor, int Amount, int Months), List<int>>();
         var keys = new List<(int Number, int Sponsor, int Amount, int Months)>(); // Schlüssel je Vertrag in sponsoring.Contracts
         foreach (var area in Enumerable.Range(0, 11).OrderBy(a => a < Sponsoring.BoardCount ? block[0x6E * m + 10 * a + 4] : 0x100).ThenBy(a => a))
@@ -167,7 +167,7 @@ public sealed partial class GameState
             {
                 var o = offers.Slice(0x64 * k + 10 * p, 10);
                 var amount = BinaryPrimitives.ReadInt32LittleEndian(o);
-                // [ORIGINAL] #1146: Betrag 0 = kein Angebot, auch wenn +4…+8 gesetzt sind (0x3FB47 schreibt sie bei Bewertung 0,
+                // [ORIGINAL] Betrag 0 = kein Angebot, auch wenn +4…+8 gesetzt sind (0x3FB47 schreibt sie bei Bewertung 0,
                 // Löschen Datei 0x3FDB5 leert nur +0…+3; Werbebildschirm Datei 0x2B96A–0x2B972 prüft nur den Betrag).
                 if (amount != 0)
                     byPartner[p] = new SponsorOffer(kind, p, o[5], o[4], amount / 3, o[6], o[8]);

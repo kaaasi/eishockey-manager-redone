@@ -84,10 +84,10 @@ public enum ScoreSituation
 ///   schreibt erst vor dem ersten Spiel (FILE31: Kaufbeuren 60/0/25/20/30/0 und 0/4/5/6/7/4, eigene Werte weiter 0). Die
 ///   Anzeige „AUTOM.“ zeigt bis dahin 0, danach die Zeile des letzten Spiels (<see cref="RecordAutoLine"/>, aufgerufen je
 ///   Spiel aus <see cref="MatchEngine.LiveTeamOf"/>); SEMI zeigt die eigenen Werte, anfangs 0 (<c>file33_15</c>).
-///   <c>docs/archiv/analyse/re-runde-14.md</c>, A180. [APPROX] Spielstände vor Runde 14 behalten Startwert und Anzeige der
+///   <c>docs/archiv/analyse/re-runde-14.md</c>, A180. [APPROX] ältere Spielstände behalten Startwert und Anzeige der
 ///   ausgeglichenen Zeile (<see cref="KeepsLastAutoLine"/> = false, keine Migration). Ob das Umschalten eines Modus die
 ///   Vereinsfelder löscht (FILE33 Köln), ist nicht gelesen.</item>
-/// <item>[ORIGINAL] Nationalteam (#192, <see cref="National"/>): kein Startwert. Die Automatik 0x8365 schreibt
+/// <item>[ORIGINAL] Nationalteam (<see cref="National"/>): kein Startwert. Die Automatik 0x8365 schreibt
 ///   Einsatz (Felder 0x26–0x2B) und Angriff (0x35–0x3A) in den Vereinssatz nur vor einem Spiel, und nur wenn der Verein
 ///   keinen Manager hat oder dessen Modus „AUTOM.“ ist (Datei 0x8421–0x847D Einsatz, 0x8481–0x84BD Angriff); Aufrufe
 ///   nur je Paarung des Spieltagsablaufs (Datei 0x36D12/0x36D49, 0x36F27/0x36F5A). Es gibt keinen Start- oder
@@ -144,7 +144,7 @@ public sealed partial class Tactics
     /// <summary>
     /// Angezeigte Werte unter „AUTOM.“ (Grundwert und fünf Zuschläge) = Werte, die die Automatik vor dem letzten Spiel
     /// geschrieben hat (Vereinssatz 0x26–0x2B bzw. 0x35–0x3A). null = Anzeige der ausgeglichenen Zeile (Spielstände vor
-    /// Runde 14, [APPROX] siehe Klasse).
+    /// [APPROX] siehe Klasse).
     /// </summary>
     private readonly int[]? _shownAutoEffort;
     private readonly int[]? _shownAutoAttack;
@@ -159,9 +159,9 @@ public sealed partial class Tactics
     }
 
     /// <summary>
-    /// Startwerte eines Vereins vor Runde 14 (ausgeglichene Zeile 60/0/25/20/30/0 und 0/4/5/6/7/4, Anzeige „AUTOM.“ ohne
+    /// Startwerte eines Vereins älterer Spielstände (ausgeglichene Zeile 60/0/25/20/30/0 und 0/4/5/6/7/4, Anzeige „AUTOM.“ ohne
     /// letzte Automatik, <see cref="KeepsLastAutoLine"/> = false) – so laden Spielstände vor A180. Gebraucht zum Erkennen
-    /// unveränderter alter Startwerte (früher in der Migration des Nationalteams, seit Runde 27 entfallen) und in Tests der
+    /// unveränderter alter Startwerte und in Tests der
     /// Taktikrechnung.
     /// </summary>
     public static Tactics LegacyStart() => new(EvenEffort, FavouriteAttack);
@@ -179,7 +179,7 @@ public sealed partial class Tactics
     }
 
     /// <summary>
-    /// [ORIGINAL] Taktik des Nationalteams ohne Startwert (#192, siehe Klasse): eigene Werte und Anzeige unter „AUTOM.“
+    /// [ORIGINAL] Taktik des Nationalteams ohne Startwert (siehe Klasse): eigene Werte und Anzeige unter „AUTOM.“
     /// stehen auf 0, bis die Automatik vor dem ersten Spiel schreibt.
     /// </summary>
     public static Tactics National()
@@ -195,7 +195,7 @@ public sealed partial class Tactics
         _shownAutoAttack = shownAutoAttack;
     }
 
-    /// <summary>Führt diese Taktik die Werte des letzten Spiels für die Anzeige unter „AUTOM.“ (seit Runde 14 jede neue Taktik)?</summary>
+    /// <summary>Führt diese Taktik die Werte des letzten Spiels für die Anzeige unter „AUTOM.“ (jede neue Taktik)?</summary>
     public bool KeepsLastAutoLine => _shownAutoEffort is not null;
 
     /// <summary>
@@ -204,7 +204,7 @@ public sealed partial class Tactics
     /// mit <see cref="KeepsLastAutoLine"/>; die Werte bleiben bis zum nächsten Spiel stehen, auch über den
     /// Saisonwechsel. Die Werte im Spiel selbst bestimmt weiter <see cref="EffectiveEffort"/>/<see cref="EffectiveAttack"/>.
     /// [ORIGINAL] Ohne Manager (Vereinsfeld 0x16 = 0, Datei 0x842B) schreibt 0x8365 beide Zeilen ohne Blick auf die
-    /// Modi (<paramref name="unmanaged"/>, R8-B04).
+    /// Modi (<paramref name="unmanaged"/>).
     /// </summary>
     public void RecordAutoLine(int ownStrength, int opponentStrength, bool unmanaged = false)
     {
@@ -344,8 +344,8 @@ public sealed partial class Tactics
         (ownStrength < opponentStrength ? UnderdogAttack : FavouriteAttack)[(int)situation];
 
     /// <summary>
-    /// Angezeigter Einsatz: bei „AUTOM.“ die Werte des letzten Spiels (vorher 0, [ORIGINAL] A180/#192); in Spielständen vor
-    /// Runde 14 beim Verein die Automatik für ein ausgeglichenes Spiel ([APPROX], siehe Klasse); sonst der eigene Wert.
+    /// Angezeigter Einsatz: bei „AUTOM.“ die Werte des letzten Spiels (vorher 0, [ORIGINAL] A180/); in Spielständen vor
+    /// beim Verein die Automatik für ein ausgeglichenes Spiel ([APPROX], siehe Klasse); sonst der eigene Wert.
     /// </summary>
     public int ShownEffort(int block, ScoreSituation situation) =>
         EffortMode != TacticMode.Auto ? Effort(block, situation)

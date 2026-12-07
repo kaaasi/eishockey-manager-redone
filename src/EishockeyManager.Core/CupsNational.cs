@@ -7,12 +7,11 @@ namespace EishockeyManager.Core;
 /// <see cref="Player"/> der Spieler selbst; im Kader (<see cref="NationalCoach.Squad"/>) sein Kaderplatz im Satz 5 und
 /// <see cref="Source"/> der Spieler im Verein bzw. Pool.
 /// <list type="bullet">
-/// <item>A412 (Spur national Teil 3): [ORIGINAL] Die Aufnahme legt einen eigenen Kaderplatz im Satz 5 an (Datei 0x3CABF → 0x42CB1
+/// <item>A412: [ORIGINAL] Die Aufnahme legt einen eigenen Kaderplatz im Satz 5 an (Datei 0x3CABF → 0x42CB1
 ///   für Manager 5): Werte aus dem Pool +0x15–0x17 (Datei 0x42EC3–0x42F06), Belastung random(80, 120) (Datei 0x42E4C), Tendenz
 ///   0x4907A, Gehaltswurf random(90, 115) (Datei 0x42F25–0x42F34), Vertrag +0x0B = 1, +0x19 = 0x77, +0x0C = Verein + 0x80, Tore
 ///   +0x03–0x05 = 0 (Datei 0x3CB2C–0x3CBCE). Bonus, Belastung, Verletzung und Zähler der Länderspiele treffen diesen Platz; der
-///   Vereinsplatz bzw. Poolspieler bleibt unberührt, am Saisonende entfällt der Platz (Datei 0x557B0). Bis Runde 22 verwies der
-///   WM-Kader auf den Spieler selbst (ein Wertesatz).</item>
+///   Vereinsplatz bzw. Poolspieler bleibt unberührt, am Saisonende entfällt der Platz (Datei 0x557B0).</item>
 /// </list>
 /// </summary>
 public sealed record NationalSquadMember(Player Player, int Club)
@@ -81,9 +80,9 @@ public sealed partial class NationalCoach
     /// <summary>
     /// [ORIGINAL] Belastung (Kaderplatz +0x13 = 0x5DD6 − 0x5DC3) der Kaderspieler zu Beginn der Freundschaftsspiele: Datei
     /// 0x3BB51 (<c>mov byte [bx+0x5DD6],0x46</c>, Schleife über die 29 Plätze ab 0x3BB22); die Spalte E zeigt 70 · 10 / 15 =
-    /// 46 (A184, Runde 12; vorher als Energie gelesen). Name aus Kompatibilität. Zeitpunkt siehe
+    /// 46 (A184, vorher als Energie gelesen). Name aus Kompatibilität. Zeitpunkt siehe
     /// <see cref="GameState.PlayFriendly"/>: vor dem ersten Spiel ([APPROX], Öffnen des Bildschirms) und nach jedem Spiel
-    /// ([ORIGINAL] Neuzeichnen Datei 0x3C291 → 0x3B929; A551, Spur national Teil 1).
+    /// ([ORIGINAL] Neuzeichnen Datei 0x3C291 → 0x3B929; A551).
     /// </summary>
     public const int FriendlyEnergy = 70;
 
@@ -188,7 +187,7 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Bonus auf die drei Werte jedes Kaderspielers (Datei 0x3C18C): ein Wert bekommt eins weniger – bei x &gt; 2 der
     /// erste, sonst der zweite; höchstens 99. [ORIGINAL] Spielerfelder 0x10–0x12 = Kondition, Technik, Form (A023, Spur
-    /// nationalteam Runde 13, <c>docs/archiv/analyse/re-runde-13.md</c>): „Spieler in WM-Kader“ zeigt in KO/TE/FO der Reihe nach
+    /// nationalteam <c>docs/archiv/analyse/re-runde-13.md</c>): „Spieler in WM-Kader“ zeigt in KO/TE/FO der Reihe nach
     /// +0x10/+0x11/+0x12 (DOSBox `file18_01`: KÜNAST 79/81/53, MERK 84/81/50 = FILE18, Satz 5, Platz 2/1). Nach einem
     /// Freundschaftsspiel mit x &gt; 2 FILE18 → FILE19 alle Kaderplätze +1/+2/+2; ZERWESZ und SCHINKO bleiben bei
     /// +0x10 = 99.
@@ -206,24 +205,23 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Mittel aus Kondition und Technik eines Spielers (nur <see cref="NationalLineup.LineValue"/>, ohne Anzeige). [ORIGINAL] Die
     /// Reihenwerte der Anzeige bildet das Original aus 0x977F (Datei 0x3B65C); die Mannschaftsfelder nehmen dafür
-    /// <see cref="GameState.NationalPanelLineValue"/> (B17, Runde 25; Beleg re-abweichungen B17).
+    /// <see cref="GameState.NationalPanelLineValue"/> (Beleg re-abweichungen B17).
     /// </summary>
     public static int Value(Player p) => (p.Condition + p.Technique) / 2;
 
     /// <summary>
     /// Aufstellung für Länderspiele, Spielerzähler und Anzeige: die Torhüter- und Reihenplätze 1–3 der
-    /// <see cref="Formation"/> (Spur nationalteam-2); Verletzte und Gesperrte fallen heraus. Die Spielberechnung nimmt
+    /// <see cref="Formation"/>; Verletzte und Gesperrte fallen heraus. Die Spielberechnung nimmt
     /// alle vier Blöcke (<see cref="MatchEngine.NationalSquad"/>).
     /// [ORIGINAL] Ohne die Einstellung „automatisch aufstellen“ spielt eine leere Formation leer (A009, DOSBox FILE48: Einstellung
     /// 0x37F = 0x380 = 0, 0:17 gegen TSCHECHEI, kein Spieler bekommt ein Spiel). Aufgestellt wird über die Einstellung
     /// (<c>CupsNational.AutoLineup.cs</c>).
-    /// A024 (Spur wettbewerbe-rest, Teil 1): Mit der Einstellung, aber leerer Formation (Kader gewählt, das Menü seitdem nicht neu
+    /// A024: Mit der Einstellung, aber leerer Formation (Kader gewählt, das Menü seitdem nicht neu
     /// aufgebaut und kein Tag mit Ereignis gelaufen – nur in Abläufen ohne Oberfläche; im Original folgt auf „Spieler in WM-Kader“
     /// immer der Menüaufbau mit Neuaufstellung, Datei 0x450C6 → 0x426BC) gilt die Aufstellung, die diese Neuaufstellung setzen
     /// würde: [ORIGINAL] Regel 0x426BC/0x42838 für Satz 5 (<see cref="StandInFormation"/>, <see cref="AutoLineupRule.Apply"/>:
     /// Torhüter, drei Abwehr- und drei Sturmreihen nach (Kondition + Technik + Form) / 3, Ersatz bis 22 eingesetzt).
-    /// [APPROX] Nur der Zeitpunkt: das Remake wendet die Regel beim Lesen an, ohne die Formation zu schreiben (bis Runde 16
-    /// eine eigene Automatik nach Kondition + Technik + Form ohne Ersatz und alle Verfügbaren eingesetzt).
+    /// [APPROX] Nur der Zeitpunkt: das Remake wendet die Regel beim Lesen an, ohne die Formation zu schreiben.
     /// </summary>
     public NationalLineup Lineup() => FormationLineup(UsesStandInLineup ? StandInFormation().Formation : Formation);
 
@@ -233,7 +231,7 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Nimmt einen Spieler in den WM-Kader auf. [ORIGINAL] 0x3CABF (Handaufnahme Datei 0x3C97A, „auto“ Datei 0x3CA4C) ruft
     /// 0x42CB1 für Manager 5 mit Grenze 0x1D (Datei 0x3CAF6–0x3CB09): erster Platz, dessen Spielerart größer als die des Neuen
-    /// ist, sonst hinten an – wie <see cref="PlayerFactory.InsertSlot"/> (#623, Spur nationalteam Runde 14). „auto“ nimmt je Art
+    /// ist, sonst hinten an – wie <see cref="PlayerFactory.InsertSlot"/>. „auto“ nimmt je Art
     /// nacheinander auf und bleibt damit unverändert.
     /// </summary>
     internal void Add(Player player, int club, Player? slot = null)

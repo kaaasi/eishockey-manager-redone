@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Verletzungen der Managervereine (Spur spielberechnung-komplett, Teil 3; <c>docs/spielberechnung.md</c> §17).
+/// Verletzungen der Managervereine (<c>docs/spielberechnung.md</c> §17).
 /// [ORIGINAL] Verletzung eines Kaderplatzes Datei 0x05B1A (Basis 0x238 + 0x199A), Tabellen in DGROUP:
 /// Wochen je Art 0x181 (Paare min/max), Häufigkeit 0x1B9, schwere Arten 0x483B.
 /// </summary>
@@ -35,9 +35,9 @@ public static class PlayerInjuries
     /// <item>Status verletzt (+0x09 | 2), Art (+0x17), nicht eingesetzt (+0x0A = 0).</item>
     /// </list>
     /// [ORIGINAL] Datei 0x05B1A schreibt die Art in den Kaderplatz (+0x17, <see cref="Player.InjuryKind"/>; Anschluss aus
-    /// kader-transfer Teil 2, Integration Runde 11) und die Restdauer in Wochen nach +0x0D (<see cref="Player.InjuredGames"/>,
+    /// kader-transfer) und die Restdauer in Wochen nach +0x0D (<see cref="Player.InjuredGames"/>,
     /// trotz des Namens Wochen: Heilung je 7. Tag, <see cref="IsHealingDay"/>). Die Form ist die des Pools (+0x17,
-    /// <see cref="Player.PoolForm"/>), nicht die des Kaderplatzes (A066, Runde 17; vorher sank die angezeigte Form).
+    /// <see cref="Player.PoolForm"/>), nicht die des Kaderplatzes (A066, vorher sank die angezeigte Form).
     /// </summary>
     /// <param name="difficulty">„5 − Level“ des Managers (DGROUP 0xED8).</param>
     /// <returns>Gezogene Art 0 … 27.</returns>
@@ -63,7 +63,7 @@ public static class PlayerInjuries
     /// Heilung. [ORIGINAL] Datei 0x7C12 aus dem Tageslauf 0x07169 für die Kaderplätze der Manager und ihre Marktplätze:
     /// verletzt (+0x09 &amp; 2), nicht 0xFF und nicht 0 → + 0x0D − 1, wenn (Tageszähler 0x3B7 − [0x6AF]) durch 7 teilbar
     /// ist; danach Status frei, wenn +0x0D = 0. [ORIGINAL] [0x6AF] = 0 (DGROUP-Startwert, kein Schreiber; siehe
-    /// <see cref="DayCounter"/>), <paramref name="dayCounter"/> ist also der Zähler 0x3B7 selbst (#675, Review #674 R14NT4-01/-03).
+    /// <see cref="DayCounter"/>), <paramref name="dayCounter"/> ist also der Zähler 0x3B7 selbst (NT4-01/-03).
     /// [APPROX] Alle Spieler des Spielstands (im Remake verletzen sich nur Spieler der Manager).
     /// </summary>
     public static bool IsHealingDay(int dayCounter) => dayCounter % 7 == 0;
@@ -82,13 +82,13 @@ public static class PlayerInjuries
     /// für Verletzte und Gesperrte (0x7621) ruft das Original 0x426BC (Stub 0x14B7:0x4D): ist die Einstellung DGROUP 0x375 +
     /// 2 · Manager gesetzt, stellt es die Kaderplätze des Managers neu auf (+0x0A, +0x15 über 0x42838; Teil 8:
     /// <see cref="Club.ApplyAutoLineup"/>, <see cref="AutoLineupRule"/>). Ohne die Einstellung nimmt das Remake Verletzte
-    /// heraus und lässt die Lücke wie das Original ([ORIGINAL] #738: 0x426BC endet sofort, Datei 0x426C4–0x426E4). Eingesetzt (+0x0A) und die
+    /// heraus und lässt die Lücke wie das Original ([ORIGINAL] 0x426BC endet sofort, Datei 0x426C4–0x426E4). Eingesetzt (+0x0A) und die
     /// Grenze von 22: <see cref="Club.RefillLineup"/>. Nach einem Spiel: <see cref="AfterMatch"/>.
     /// </summary>
     public static void RefillLineup(Club club) => club.RefillLineup();
 
     /// <summary>
-    /// Aufstellung eines Managervereins nach seinem Spiel (Taktik-Befund DGROUP 375h, Runde 14, <c>docs/archiv/analyse/re-runde-14.md</c>).
+    /// Aufstellung eines Managervereins nach seinem Spiel (Taktik-Befund DGROUP 375h, <c>docs/archiv/analyse/re-runde-14.md</c>).
     /// [ORIGINAL] Vor den Spielen des Tages sichert der Tageslauf die Einstellung „automatisch aufstellen“ und schaltet sie
     /// ab (Datei 0x54FCE–0x54FE8: 0x376 + 2 · m := 0x375 + 2 · m, 0x375 + 2 · m := 0, für alle Manager und den Bundestrainer
     /// mit Verein, vor den Spieltagen 0x35EA4/0x35E4C). Die Verletzung im Spiel (Szene 0x53C57, Ereignis 4 → 0x5411E:
@@ -99,7 +99,7 @@ public static class PlayerInjuries
     /// [ORIGINAL] Das Remake stellt direkt nach dem Spiel des Vereins statt nach allen Spielen des Tages auf; gleichwertig, weil
     /// ein Verein je Tag nur ein Spiel hat und die Regel <see cref="AutoLineupRule"/> ohne Zufall arbeitet. Das Remake führt
     /// das gesicherte Byte 0x376 nicht: Im Spiel wird es nach den Managerzügen aus 0x375 geschrieben (Datei 0x54FDC) und steht
-    /// nur während der Spiele anders. Beim Laden gilt es dagegen (#733, Datei 0x54D84: FILE24 0x375 = 0, 0x376 = 1 → FILE25 an);
+    /// nur während der Spiele anders. Beim Laden gilt es dagegen (Datei 0x54D84: FILE24 0x375 = 0, 0x376 = 1 → FILE25 an);
     /// der Import liest deshalb 0x376 (<c>OriginalImport.ApplyTactics</c>, HOK 0x00844).
     /// Mit Live-Anzeige ruft das Original statt 0x426BC das Fenster 0x5434C (Datei 0x5416D–0x54192; Remake ohne Live-Anzeige).
     /// </summary>
@@ -135,7 +135,7 @@ public static partial class OriginalMinutes
     ///   nur Managervereine).</item>
     /// <item>Manager m = 0 … Zahl der Manager − 1 (Satz aktiv, DGROUP 0xA729 + m) und der Bundestrainer (5, nur mit Verein
     ///   DGROUP 0x9EDA ≤ 0x3F, Datei 0x38BE3–0x38BF0: im Amt das Land 54, sonst 0xFD), dessen Verein spielt, in dieser
-    ///   Reihenfolge (A424, Spur national Teil 1; vorher hier als „nie mit dem Nationalteam“ gelesen).</item>
+    ///   Reihenfolge (A424, vorher hier als „nie mit dem Nationalteam“ gelesen).</item>
     /// <item>Managerwert des Managers am Zug (DGROUP 0x974B + 0x1AF · [0xA70E]) = 100 oder weniger als 4 eingesetzte Spieler
     ///   der Aufstellung → Ende der Funktion (auch für die übrigen Manager). [ORIGINAL] A071: [0xA70E] ist der Merker des
     ///   Spieltagsablaufs (<see cref="LiveTeam.TurnManager"/>, <see cref="TurnManagerRegister"/>), nicht der jeweilige Manager;
@@ -144,7 +144,7 @@ public static partial class OriginalMinutes
     ///   DGROUP 0x4E80 [ORIGINAL] immer aus: ohne Schreiber, Startwert 0, Datei 0x16DD0 + 0x4E80; Leser Datei 0x3797F) → Spieler 0x378C5 (<see cref="PenalizedPlayer"/>; keiner → nächster Manager).</item>
     /// <item>Ereignis 4 (0x130:0x7F = 0x53C57 → 0x5411E): Verletzung 0x05B1A mit Schalter Spiel
     ///   (<see cref="PlayerInjuries.Inflict"/>), der Spieler geht vom Eis (+0x0A = 0). Versicherte Spieler: Zahlung 0x07089
-    ///   (Kaderplatz +0x30 · 4 an den Manager) – Anschluss in Spur transfer-vertraege-komplett (Teil 2), hier nicht.</item>
+    /// (Kaderplatz +0x30 · 4 an den Manager) – Anschluss, hier nicht.</item>
     /// </list>
     /// </summary>
     public static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, Random random)

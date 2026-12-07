@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// A838 (Spur wettbewerbe-regeln): Vereinsfeld 0x2C Bit 3 „Torhüter draußen“ zwischen den Spielen.
+/// A838: Vereinsfeld 0x2C Bit 3 „Torhüter draußen“ zwischen den Spielen.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Bit 3 bleibt nach dem Spiel stehen (gesetzt im Spiel von 0x80CB, Datei 0x82AF/0x8342, und der Neuzählung

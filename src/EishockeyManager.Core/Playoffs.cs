@@ -26,10 +26,10 @@ public sealed record KnockoutMatch(int Day, int Home, int Away, int HomeGoals, i
     }
 
     /// <summary>
-    /// Endstand und Marken eines gerechneten K.-o.-Spiels (wie <see cref="PlayWithMarks"/>, Spur live-verschraenkt Teil 2b). Bei
+    /// Endstand und Marken eines gerechneten K.-o.-Spiels (wie <see cref="PlayWithMarks"/>). Bei
     /// Gleichstand bringt der Bericht den Sieger des Penaltyschießens mit (<see cref="MatchReport.ShootoutHomeWins"/>, beide Wege
     /// setzen ihn im K.-o.-Spiel: <c>MatchEngine.FinishMinuteLoop</c>, schneller Weg in <c>MatchEngine.Live.cs</c>); der frühere
-    /// Rückfall nach Stärke-Zufall ist als unerreichbar entfallen (Spur aufraeumen-tot, Thema C08).
+    /// Rückfall nach Stärke-Zufall ist als unerreichbar entfallen (Thema C08).
     /// </summary>
     public static (KnockoutMatch Match, int Marks) FromReport(int day, Club home, Club away, MatchReport report)
     {
@@ -55,7 +55,7 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     /// <summary>„Best of five“: drei Siege entscheiden die Serie. [ORIGINAL] Datei 0x315E9 (Siege DGROUP 0xCCA4, nach drei Siegen Ergebnis 100 = nicht ausgetragen; spielberechnung.md §14). Die 15 Termine im Kalender sind drei Runden à höchstens fünf Spiele.</summary>
     public const int WinsNeeded = 3;
 
-    /// <summary>Erster Verein der Paarung (Platz 2k), Heimrecht in Spiel 1, 3, 5. Bis Schema 43 <c>HigherSeed</c> (R683-04).</summary>
+    /// <summary>Erster Verein der Paarung (Platz 2k), Heimrecht in Spiel 1, 3, 5. Bis Schema 43 <c>HigherSeed</c>.</summary>
     public int HomeClub { get; } = homeClub;
 
     /// <summary>Zweiter Verein der Paarung (Platz 2k + 1), Heimrecht in Spiel 2 und 4. Bis Schema 43 <c>LowerSeed</c>.</summary>
@@ -63,7 +63,7 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     public List<KnockoutMatch> Games { get; } = [];
 
     /// <summary>
-    /// Marken je Spiel in <see cref="Games"/> (A612, Spur hok-play-off-marken): im Original + 30 je Marke in einem Torbyte des
+    /// Marken je Spiel in <see cref="Games"/> (A612): im Original + 30 je Marke in einem Torbyte des
     /// Spiels (DGROUP 0xCCB2 + 14 · Spiel + Platz). [ORIGINAL] Bedeutung (em.exe, <c>docs/formate/spielstand-original.md</c>
     /// „Marken der Play-off-Spiele“): Buchführung des Gleichstands, ohne Wirkung auf die Wertung – 0x315E9 zieht sie vor dem
     /// Siegvergleich ab (Schleife 0x31622–0x31631), und nach dem Spieltag liest sie niemand mehr. 0x32AA3 setzt eine Marke auf das
@@ -126,7 +126,7 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
 /// Play-Offs der Bundesliga um die Deutsche Meisterschaft.
 /// [ORIGINAL] Datei 0x31934 (Setzung aus 0x5CCB), 0x31BB0 (drei Runden 8 → 4 → 2), 0x31CBF (Meister); spielberechnung.md §14:
 /// die ersten acht der Hauptrunde, Viertelfinale 1–8, 2–7, 3–6, 4–5, Halbfinale, Finale.
-/// [ORIGINAL] Paarungen der nächsten Runde (#676): Die Setzung 0x319AC–0x319D4 legt die Viertelfinals auf die Plätze 0/1 (1–8),
+/// [ORIGINAL] Paarungen der nächsten Runde: Die Setzung 0x319AC–0x319D4 legt die Viertelfinals auf die Plätze 0/1 (1–8),
 /// 2/3 (2–7), 4/5 (3–6), 6/7 (4–5) von DGROUP 0x5D3B; der Sieger steht nach dem fünften Spiel auf dem geraden Platz (0x316BF).
 /// Beim Rundenwechsel kopiert 0x31BED–0x31C07 jeden Platz i nach 0x5D3A + Tabelle DGROUP 0x144[i] (Datei 0x16DD0 + 0x144 =
 /// 09 18 0B 18 0A 18 0C 18 0D 18 0E 18): Sieger von Platz 0 → 8, 4 → 9, 2 → 10, 6 → 11, 8 → 12, 10 → 13, Verlierer → 23.
@@ -193,7 +193,7 @@ public sealed partial class Playoffs
         var played = new List<KnockoutMatch>();
         if (round >= _rounds.Count)
             return played;
-        // S01 (Spur live-verschraenkt Teil 2b): [ORIGINAL] Pokalzeile 2 – je Minute alle offenen Serien des Termins in Platzfolge
+        // [ORIGINAL] Pokalzeile 2 – je Minute alle offenen Serien des Termins in Platzfolge
         // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); jedes Spiel wird eingetragen, sobald es gerechnet ist.
         var open = _rounds[round].Where(s => !s.IsDecided).ToList();
         var matches = new KnockoutMatch[open.Count];
@@ -279,7 +279,7 @@ public sealed partial class RelegationGroup
         var round = RoundOn(dateIndex);
         if (round < 0 || round != PlayedRounds)
             return [];
-        // S01 (Spur live-verschraenkt Teil 2b): [ORIGINAL] je Minute alle Paarungen des Gruppenspieltags (0x37A62 Pokalzeile 3,
+        // [ORIGINAL] je Minute alle Paarungen des Gruppenspieltags (0x37A62 Pokalzeile 3,
         // MatchEngine.PlayDate). [APPROX] Das Original rechnet sie mit den Play-off-Paarungen des Termins in einer Schleife (Maske 0xC).
         var matches = Rounds[round].Matches;
         var reports = MatchEngine.PlayDate(game, [.. matches.Select(m =>

@@ -29,12 +29,12 @@ public sealed partial class GameState
     private void ApplyTactics(OriginalSaveGame save, Club club, int m)
     {
         ApplyTacticValues(save, club.Tactics, m);
-        // [ORIGINAL] #733: nach dem Laden gilt das gesicherte Byte 0x376 + 2 · m. Laden setzt den Tageslauf 0x54C9F am Schleifenkopf
+        // [ORIGINAL] nach dem Laden gilt das gesicherte Byte 0x376 + 2 · m. Laden setzt den Tageslauf 0x54C9F am Schleifenkopf
         // fort (Datei 0x54CC2 → 0x54CEE), der am Ereignistag vor den Managerzügen 0x375 := 0x376 zurückholt und mit 0x426BC neu
         // aufstellt (Datei 0x54D84–0x54D9E). Ein Umschalten im gesicherten Zug (0x375 ≠ 0x376: FILE06, FILE24, FILE32) ist damit
         // verworfen (FILE24 → FILE25, FILE47 „beim erneuten Laden wieder eingesetzt“). [APPROX] Lädt der Stand an einem Tag ohne
         // Ereignis mit Menü (0x54EA0, [bp-0x1A]), zeigt das Original bis zum nächsten Ereignistag noch 0x375; nicht nachgebildet.
-        // #908 (Spur zusehen-rest Teil 3): Der Import bildet das Laden nach, nicht das Weiterspielen in derselben Sitzung. FILE72
+        // Der Import bildet das Laden nach, nicht das Weiterspielen in derselben Sitzung. FILE72
         // (Manager 1: 0x375/0x376 = 0/1, Reihentausch) → FILE73 (0/0, Tausch bleibt) ist ohne Laden entstanden: Nach einem Laden
         // holte der Schleifenkopf 0x376 = 1 zurück und stellte neu auf (Datei 0x54D84–0x54D9E), der Spieltag sicherte dann 0x376 = 1
         // (Datei 0x54FDC). Beleg ZusehenRestAufstellungTests.
@@ -43,7 +43,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// #930 (Review #929 P3-1, FILE72 München 69 69 55 / 70 70 48 statt 68 69 55 / 70 69 48): Nach dem Laden eines Stands mit
+    /// (FILE72 München 69 69 55 / 70 70 48 statt 68 69 55 / 70 69 48): Nach dem Laden eines Stands mit
     /// 0x375 ≠ 0x376 an einem Tag mit Ereignis folgt auf die Neuaufstellung 0x426BC (nur mit „automatisch aufstellen“) im selben
     /// Schleifendurchlauf <c>0x952C(m, 0)</c> (Datei 0x54DAA): die Vereinsfelder stehen danach auf den Werten der neuen
     /// Aufstellung (<see cref="WriteLineupTeamValues"/>). [APPROX] Nur für den Manager am Zug mit 0x375 ≠ 0x376 (dessen Neuaufstellung
@@ -62,7 +62,7 @@ public sealed partial class GameState
         }
     }
 
-    /// <summary>Modi, Werte und Minuten des Satzes <paramref name="m"/> (0–3 Manager, 5 Bundestrainer; Teil 4b).</summary>
+    /// <summary>Modi, Werte und Minuten des Satzes <paramref name="m"/> (0–3 Manager, 5 Bundestrainer).</summary>
     private static void ApplyTacticValues(OriginalSaveGame save, Tactics tactics, int m)
     {
         tactics.EffortMode = (TacticMode)Math.Min((int)save.Block("A6FB")[m], 2);

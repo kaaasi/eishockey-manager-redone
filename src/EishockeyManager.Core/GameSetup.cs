@@ -130,10 +130,10 @@ public sealed class GameSetup
 
     /// <summary>
     /// Start-Liga, ein Wert für alle Manager. [ORIGINAL] DGROUP 0x11A (Regler 2 der Spielvorbereitung, Setup-Werte
-    /// 0x118–0x11B; README FILE09 „Start-Liga gilt für alle Manager“; Entscheidung Leitstelle L1 in #567). Das Remake führt
+    /// 0x118–0x11B; README FILE09 „Start-Liga gilt für alle Manager“; Entscheidung Leitstelle L1). Das Remake führt
     /// den Wert weiter in <see cref="ManagerSetup.StartLeague"/> (Spielstände, Tests); gelesen wird der Wert von
     /// Manager 0, das Setzen gilt für alle. Ohne Manager gilt der in <see cref="GameSetup"/> selbst geführte Wert
-    /// ([ORIGINAL] Vorgabe 0 = Bundesliga; einstellbar vor dem ersten Manager, R13KI-03 #605); <see cref="AddManager"/>
+    /// ([ORIGINAL] Vorgabe 0 = Bundesliga; einstellbar vor dem ersten Manager); <see cref="AddManager"/>
     /// übernimmt ihn.
     /// </summary>
     public League StartLeague
@@ -185,7 +185,7 @@ public sealed class GameSetup
     private StartStrength _startStrength = StartStrength.Mittelfeld;
 
     /// <summary>
-    /// Spielstand-Optionen des Originals (Optionsbildschirm 0x2CD1C, Spur optionen-wirkung). Gehören zum Spielstand; die
+    /// Spielstand-Optionen des Originals (Optionsbildschirm 0x2CD1C). Gehören zum Spielstand; die
     /// Anfangswerte stammen aus em.exe (<see cref="GameOptions"/>).
     /// </summary>
     public GameOptions Options { get; init; } = new();
@@ -234,7 +234,7 @@ public sealed class GameSetup
         && (mode != GameMode.WorldOnly || Managers.Count == 1);
 
     /// <summary>
-    /// Einen Regler der Spielvorbereitung um <paramref name="delta"/> verstellen (U15-b, Entscheidung Nutzer D2 = A).
+    /// Einen Regler der Spielvorbereitung um <paramref name="delta"/> verstellen (U15-b).
     /// [ORIGINAL] em.exe Datei 0x2890A <c>add [bx+0x118], al</c>, danach Datei 0x2890E–0x2891C: Ist die Dauer
     /// (DGROUP 0x119) „eine Saison“ und die Start-Liga (DGROUP 0x11A) nicht die Bundesliga, wird der Schritt
     /// zurückgenommen – ohne Meldung, ohne Ersatz-Umstellen (Sprung über das Neuzeichnen nach Datei 0x2899D). Die Prüfung
@@ -275,7 +275,7 @@ public sealed class GameSetup
 
     /// <summary>
     /// Einen Manager anlegen; er übernimmt die eingestellten <see cref="Level"/>, <see cref="StartLeague"/> und
-    /// <see cref="StartStrength"/> ([ORIGINAL] ein Wert für alle, DGROUP 0x118/0x11A/0x11B; L1, R13KI-03 #605, A054/A518).
+    /// <see cref="StartStrength"/> ([ORIGINAL] ein Wert für alle, DGROUP 0x118/0x11A/0x11B; A054/A518).
     /// Die Spielvorbereitung legt Manager nur hierüber an. Direktes <c>Managers.Add</c> (Tests, Aufbauten im Code) behält die
     /// Werte des <see cref="ManagerSetup"/>.
     /// </summary>

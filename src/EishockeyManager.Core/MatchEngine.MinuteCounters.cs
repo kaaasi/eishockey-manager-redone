@@ -13,7 +13,7 @@ public static partial class MatchEngine
     /// nächste Spiel des Managers weiter. [APPROX] Er gehört im Original nicht zum Spielstand (HOK); das Remake hält ihn ebenso
     /// außerhalb des Spielstands am Manager (nach dem Laden 0 wie beim Programmstart; das Original behielte beim Laden im
     /// laufenden Programm den alten Wert). [APPROX] Der Bundestrainer (Satz 5) beginnt jedes Spiel weiter bei 0
-    /// (<c>MatchEngine.National.cs</c> gehört der Spur national).
+    /// (<c>MatchEngine.National.cs</c> gehört der).
     /// </summary>
     internal static int[,] MinuteCountersOf(object manager) => MinuteCounterStore.GetValue(manager, _ => new int[2, 4]);
 }

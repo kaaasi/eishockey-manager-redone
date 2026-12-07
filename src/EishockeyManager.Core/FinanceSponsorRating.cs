@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Bewertung eines Vereins für die Werbepartner, 0–100 (Spur finanzen-2, korrigiert in finanzen-werbung #132).
+/// Bewertung eines Vereins für die Werbepartner, 0–100 (korrigiert in finanzen-werbung).
 /// [ORIGINAL] em.exe Datei 0x3F833–0x3FB46 (Einsprung 0x100:0x57, Manager-Feld 0x97CE):
 /// <code>
 /// S  = (2 − StartLiga) · (80 · M + 170)
@@ -14,7 +14,7 @@ namespace EishockeyManager.Core;
 /// </code>
 /// M, P, E sind 0/1 für „Verein ist gerade im Wettbewerb“ (Funktion 0x110:0x61, Masken 0x40 Meisterrunde, 0x08
 /// DEB-Pokal, 0x20 Europapokal, Datei 0x44A48): kein Titelzähler. Belege: docs/finanzen-rekonstruktion.md.
-/// Spielerwerte: <see cref="PlayerValue"/> (0x118:0x70, Preis, Drittel-DM; Spur spielerwert). [ORIGINAL] Die Funktion wird in beiden
+/// Spielerwerte: <see cref="PlayerValue"/> (0x118:0x70, Preis, Drittel-DM). [ORIGINAL] Die Funktion wird in beiden
 /// Schleifen je Spieler neu gerufen (0x3F9E7, 0x3FA56); ein Spieler mit offenem Angebot zieht dabei jedes Mal random(95, 100).
 /// </summary>
 public static class SponsorRating
@@ -139,7 +139,7 @@ public static class SponsorRating
         var p = game.CurrentParticipation(club.Index);
         var s = CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound);
 
-        // [ORIGINAL] 0x3F928–0x3F98E: Ø-Platz aus dem Platzverlauf der laufenden Saison (Spur geld Teil 2, A036).
+        // [ORIGINAL] 0x3F928–0x3F98E: Ø-Platz aus dem Platzverlauf der laufenden Saison (A036).
         s += 12L * (11 - game.SponsorAverageRank(club));
 
         var players = club.Players.ToList();
@@ -166,10 +166,10 @@ public sealed partial class GameState
     /// „Verein ist gerade im Wettbewerb“ für die Werbebewertung. [ORIGINAL] 0x110:0x61 (Datei 0x44A48) mit Flag 1:
     /// 1, sobald der Verein in den Paarungen der laufenden Runde steht (Meisterrunde Maske 0x40, DEB-Pokal 0x08 mit
     /// Runde [0x5CF3], Europapokal 0x20 mit Termin [0x7AF]).
-    /// [ORIGINAL] Abbildung auf das Remake (Datei 0x44A48 sucht in den Paarungslisten, DEB-Pokal 0x44D75–0x44E17, Play-offs 0x5D3B; Stand Runde 17 PR #790): Meisterrunde = Paarungen der laufenden Playoff-Runde oder eine Relegationsrunde
+    /// [ORIGINAL] Abbildung auf das Remake (Datei 0x44A48 sucht in den Paarungslisten, DEB-Pokal 0x44D75–0x44E17, Play-offs 0x5D3B): Meisterrunde = Paarungen der laufenden Playoff-Runde oder eine Relegationsrunde
     /// des Vereins (Liste 0x5D3B); Pokal = Paarungen der zuletzt ausgelosten Runde; Europapokal = Gruppe bzw. Endrunde,
     /// Termin = Zahl der schon gespielten Europapokaltermine.
-    /// A037 (Spur wettbewerbe-rest, Teil 2): [ORIGINAL] Es gibt keine Teilnahmebits, die nach dem Ausscheiden zurückgesetzt würden –
+    /// A037: [ORIGINAL] Es gibt keine Teilnahmebits, die nach dem Ausscheiden zurückgesetzt würden –
     /// 0x44A48 sucht den Managerverein (Vereinsfeld 0x16 = DGROUP 0xA70E + 1) jedes Mal in den Paarungslisten: DEB-Pokal (Maske
     /// 0x08, Datei 0x44D75–0x44E17) in DGROUP 0x5CFB, Plätze 0 … 2 · [0x3B1 + Runde 0x5CF3] − 1, mit Flag 1 auch bei
     /// entschiedener Paarung (Ergebnis DGROUP 0xD054 = 100, Datei 0x44DC9) – also bis zur nächsten Auslosung wie im Remake;
@@ -214,7 +214,7 @@ public sealed partial class Club
     internal void StoreRankSlot(int slot, int place) => _rankSlots[slot] = place;
 
     /// <summary>
-    /// Tabellenfeld der Zuschauerformel (A046, Runde 14; 0 = Platz 1). [ORIGINAL] DGROUP 0x8288 + 0x50 · Verein, geschrieben mit
+    /// Tabellenfeld der Zuschauerformel (A046, 0 = Platz 1). [ORIGINAL] DGROUP 0x8288 + 0x50 · Verein, geschrieben mit
     /// dem Platzverlauf nach jedem Ligaspieltag (Datei 0x51115 in 0x51049), gelesen von der Zuschauerformel 0x3F185 (Datei
     /// 0x54608–0x5464A). Beim Spielstart 0 für alle Vereine, beim Saisonwechsel unverändert (Endstand der Vorsaison; HOK
     /// 0x03C5F + 0x31 + 0x50 · i: FILE29/30/01/12 alle 0, FILE14/17/23 vor dem 1. Spieltag der zweiten Saison die Plätze der
@@ -234,7 +234,7 @@ public sealed partial class GameState
     public const int RankSlotCount = 44;
 
     /// <summary>
-    /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen (Spur geld Teil 2). Kleiner als
+    /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen. Kleiner als
     /// <see cref="PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
     /// </summary>
     public int RankSlotsRecorded { get; set; }

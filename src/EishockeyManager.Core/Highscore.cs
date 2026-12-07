@@ -157,7 +157,7 @@ public readonly record struct SeasonCodes(byte League, byte Deb, byte Europe)
     {
         var league = h.LeagueOutcome switch
         {
-            // [ORIGINAL] Platz + DGROUP 0x7C0[Liga] (0, 12, 24; Datei 0x55C0E–0x55C56, Befund #1007, h1_highscore_liga.py).
+            // [ORIGINAL] Platz + DGROUP 0x7C0[Liga] (0, 12, 24; Datei 0x55C0E–0x55C56, h1_highscore_liga.py).
             LeagueOutcome.Rank => (byte)Math.Clamp(h.Rank + 12 * (int)h.League, 0, 0x7F),
             LeagueOutcome.PlayoffQuarterFinal => (byte)0x33,
             LeagueOutcome.PlayoffSemiFinal => (byte)0x34,
@@ -229,7 +229,7 @@ public sealed class HighscoreInputs
 /// </list>
 /// Weitere Näherungen des Remakes (je Eintrag dort markiert):
 /// <list type="bullet">
-/// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>, Spur spielerwert) mit den Eingängen des Remakes (dort [APPROX]); die
+/// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>) mit den Eingängen des Remakes (dort [APPROX]); die
 ///   Bewertung und die Spielerwerte rechnen mit festen Zufallsströmen, damit das Öffnen des Bildschirms nichts verändert.</item>
 /// <item>Der Europapokal-Stand (Gruppe 1, Endrunde 2) und die zwei weiteren Pokalbytes sind nicht abgebildet (das vierte, 0x9744 = 1
 ///   bei einem Manager im Spieljahr 1994, schon: <see cref="Manager.OneSeasonFlag"/>, A847); Meister-Kennzahl 0x80 | 0x35 statt der Play-Off-Stufe des Brackets.</item>
@@ -292,7 +292,7 @@ public static class HighscoreRules
     }
 
     /// <summary>
-    /// Punkte im Spielmodus „nur Weltkugel“ vor der Untergrenze 1 (#826). [ORIGINAL] Datei 0x5D59B–0x5D5FE: Σ (9 − Byte) über
+    /// Punkte im Spielmodus „nur Weltkugel“ vor der Untergrenze 1. [ORIGINAL] Datei 0x5D59B–0x5D5FE: Σ (9 − Byte) über
     /// die Platzierungsfolge des Landes DGROUP 0x828B + 0x50 · DGROUP 0x6AC bis zur ersten 0. Die Folge trägt je WM die Plätze
     /// 1 … 8 und für alle übrigen Teilnehmer 11 (Datei 0x31266–0x31291), also zählt Platz 9 … 12 je WM −2 – anders als die
     /// WM-Statistik (<see cref="GameState.WorldCupPoints"/>), die nur Platz 1 … 8 zählt. Höchstens 16 WMs (Datei 0x311F8).
@@ -373,7 +373,7 @@ public static class HighscoreRules
         var wealth = marks * FinanceRules.ThirdsPerMark
             + club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
 
-        // [ORIGINAL] A065 (Runde 23): Datei 0x5D2CA–0x5D303 liest den Platz aus dem Tabellenfeld DGROUP 0x8288 + 0x50 · Verein.
+        // [ORIGINAL] A065: Datei 0x5D2CA–0x5D303 liest den Platz aus dem Tabellenfeld DGROUP 0x8288 + 0x50 · Verein.
         // Vor dem ersten Spieltag steht dort 0 im ersten Spieljahr bzw. der Endstand der Vorsaison (FILE75: alle 36 Ligavereine
         // 0, Club.StoredTableRank); ab dem ersten Spieltag rechnet das Remake den Platz aus der Tabelle.
         // [APPROX] Ohne Liga (Weltmodus) bleibt der Platzierungsterm 0.
