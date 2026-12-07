@@ -118,7 +118,7 @@ Plan-Review Sonnet 5.5.
   > (lokal, JK-NUC6CAY). Besonderheiten: Klone unter `C:\Github-Repos\`, Originaldaten aus dem Referenz-Klon; Software nur nach
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
 
-- **Status:** Go 07.12.2026, Start nach Merge des Plans.
+- **Status:** Teil 1–3 erledigt 07.12.2026 (lokal, Claude Code Opus 5.5): Skript `tools/dosbox/pflichtprobe.ps1` lädt `EXPORT44.HOK` ohne Klicken in rund 31 s bis zum Bildschirmfoto des Hauptmenüs; Bericht `docs/analyse/dosbox-probe.md` (DOS-Uhrzeit festlegbar, Zufall des Originals hängt daran; P3-Befund Laden über das Logo). Bilder lokal, Ablage im Referenz-Repo durch Nutzer oder Leitstelle; wartet auf Review.
 
 ### Spur `handbuch` – Abgleich des Original-Handbuchs mit dem Remake (Nachtrag 07.12.2026)
 
