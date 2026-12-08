@@ -203,7 +203,7 @@ Plan-Review Sonnet 5.5.
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt. Bilder und erzeugte Spielstände legst du selbst im Referenz-Repo ab
   > und mergst sie selbst (Branch `daten/dosbox-d-reste`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo.
 
-- **Status:** Go offen.
+- **Status:** Go Nutzer 08.12.2026 (Opus 5.5).
 
 ### Spur `dosbox-pixel` – Pixelabgleich der Darstellung mit DOSBox-Bildern (Nachtrag 08.12.2026, nach `dosbox-d-reste`)
 
@@ -219,7 +219,7 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** Liste aller aufgenommenen Bildschirme; je Bildschirm Ergebnis „pixelgleich“ oder Abweichung mit Fundstelle; keine
   Originalbilder im Code-Repo.
 - **Kurzaufruf Teil 1 (lokal, Opus 5.5):** wie `dosbox-d-reste`, Spur `dosbox-pixel`, Branch `daten/dosbox-pixel`.
-- **Status:** Go offen; Teil 2 legt die Leitstelle nach Teil 1 als geplanten Lauf an.
+- **Status:** Go Nutzer 08.12.2026 (Opus 5.5); Teil 2 legt die Leitstelle nach Teil 1 als geplanten Lauf an.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
