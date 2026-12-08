@@ -281,15 +281,17 @@ function Save-EmShot([IntPtr]$Window, [string]$CaptureDir, [string]$Target, [swi
 # $State.Proc und $State.Window, damit der Aufrufer ein Fensterbild sichern und DOSBox beenden kann.
 function Start-EmGame {
     param(
-        [Parameter(Mandatory)] [string]$SaveGame, [Parameter(Mandatory)] [string]$GameData,
+        [string]$SaveGame = '', [Parameter(Mandatory)] [string]$GameData,
         [Parameter(Mandatory)] [string]$DosBox, [Parameter(Mandatory)] [string]$Run,
-        [string]$DosDate = '', [string]$DosTime = '', [hashtable]$State = @{}, [scriptblock]$Log = { param($t) Write-Host $t }
+        [string]$DosDate = '', [string]$DosTime = '', [hashtable]$State = @{}, [scriptblock]$Log = { param($t) Write-Host $t },
+        # Ohne Laden: zurück in der Spielvorbereitung (Maus geeicht), z. B. für Abläufe eines neuen Spiels.
+        [switch]$NoLoad
     )
-    $name = [IO.Path]::GetFileName($SaveGame)
-    if ($name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
+    $name = if ($NoLoad) { '' } else { [IO.Path]::GetFileName($SaveGame) }
+    if (-not $NoLoad -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
     New-Item -ItemType Directory -Force "$Run\C", "$Run\D", "$Run\bilder" | Out-Null
     Copy-Item -Recurse "$GameData\*" "$Run\C\"
-    Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())"
+    if (-not $NoLoad) { Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())" }
     $clock = @()
     if ($DosDate) { $clock += "date $DosDate" }
     if ($DosTime) { $clock += "time $DosTime" }
@@ -324,6 +326,7 @@ function Start-EmGame {
     & $Log 'Spielvorbereitung'
     Start-Sleep -Milliseconds 500
     Initialize-EmMouse $h
+    if ($NoLoad) { return [pscustomobject]@{ Proc = $proc; Window = $h; Run = $Run; Captures = "$Run\bilder"; Name = '' } }
 
     # Laden-Dialog: Klick aufs Logo oben (das Notizbuch reagiert in der Spielvorbereitung nicht).
     Invoke-EmClick 160 18

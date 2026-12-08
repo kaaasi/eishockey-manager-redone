@@ -14,7 +14,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [string]$SaveGame,
+    # Spielstand *.HOK (DOS-Name 8.3); entfällt mit -OhneLaden
     # Name einer Datei unter tools/dosbox/ablaeufe/ (ohne .txt) oder Pfad einer Ablaufdatei
     [Parameter(Mandatory)] [string]$Ablauf,
     [string]$GameData = 'C:\Github-Repos\eishockey-manager-referenz\original\gamedata',
@@ -23,14 +23,19 @@ param(
     # Feste DOS-Uhr: gleicher Zufallsstart des Originals (docs/analyse/dosbox-probe.md); 08:00:10 ohne Handbuchfrage erprobt.
     [string]$DosDate = '09/10/1993',
     [string]$DosTime = '08:00:10',
-    [int]$MaxAttempts = 5
+    [int]$MaxAttempts = 5,
+    # Nichts laden: die Schritte beginnen in der Spielvorbereitung (neues Spiel)
+    [switch]$OhneLaden
 )
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'EmDosBox.psm1') -Force
 
 $file = if (Test-Path $Ablauf) { $Ablauf } else { Join-Path $PSScriptRoot "ablaeufe\$Ablauf.txt" }
-foreach ($p in $SaveGame, $DosBox, (Join-Path $GameData 'em.exe'), $file) { if (-not (Test-Path $p)) { throw "Nicht gefunden: $p" } }
+if (-not $OhneLaden -and -not $SaveGame) { throw '-SaveGame fehlt (oder -OhneLaden angeben)' }
+foreach ($p in @($SaveGame | Where-Object { $_ }) + @($DosBox, (Join-Path $GameData 'em.exe'), $file)) {
+    if (-not (Test-Path $p)) { throw "Nicht gefunden: $p" }
+}
 
 # Schrittliste lesen und vorab prüfen (Tippfehler sollen nicht erst nach dem Laden auffallen).
 $known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1 }
@@ -148,7 +153,7 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
     $state = @{}
     try {
         $game = Start-EmGame -SaveGame $SaveGame -GameData $GameData -DosBox $DosBox -Run (Join-Path $OutDir "lauf$attempt") `
-            -DosDate $DosDate -DosTime $DosTime -State $state -Log { param($t) Write-Step "Lauf ${attempt}: $t" }
+            -DosDate $DosDate -DosTime $DosTime -NoLoad:$OhneLaden -State $state -Log { param($t) Write-Step "Lauf ${attempt}: $t" }
         if (-not $game) {
             Save-EmWindowImage $state.Window (Join-Path $OutDir "handbuchfrage_lauf$attempt.png")
             Write-Step 'Handbuchfrage – Neustart'

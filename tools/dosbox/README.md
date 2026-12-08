@@ -57,7 +57,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\ablauf.ps1 -Abl
 ```
 
 `-Ablauf` ist der Name einer Datei unter `tools/dosbox/ablaeufe/` (ohne `.txt`) oder ein Pfad. Weitere Parameter wie bei
-`pflichtprobe.ps1` (`-OutDir`, `-DosDate`, `-DosTime`, `-MaxAttempts`, `-GameData`, `-DosBox`).
+`pflichtprobe.ps1` (`-OutDir`, `-DosDate`, `-DosTime`, `-MaxAttempts`, `-GameData`, `-DosBox`). Mit `-OhneLaden`
+(ohne `-SaveGame`) bleibt das Skript in der Spielvorbereitung und lädt nichts.
 
 Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in Spielpixeln 320 × 240):
 
@@ -70,7 +71,8 @@ Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in 
 | `taste HEX` | Taste per Scancode (z. B. `1C` = Eingabe) |
 | `foto NAME` | DOSBox-Bildschirmfoto als `NAME.png` (Zeiger vorher aus dem Bild) |
 | `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind |
-| `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind |
+| `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
+| `sichern NAME` | im Hauptmenü „Laden/Sichern“ → Platz D → „Ach bitte!“, gesicherten Stand als `NAME.HOK` in den Ausgabeordner kopieren |
 
 Vorhandene Abläufe:
 
@@ -80,10 +82,16 @@ Vorhandene Abläufe:
 | `spieltag-tabelle` | Einstellungen: „Tabelle“ für alle drei Ligen an, „Tag weiter“, Seitenfolge nach dem Spieltag |
 | `spieltag-ergebnisse-tabelle` | wie oben, zusätzlich „Ergebnisse“ für alle drei Ligen |
 | `spieltag-tabelle-2liga` | nur „Tabelle“ der 2. Liga an |
+| `spieltag-sichern` | „Tag weiter“, Tagesablauf, Seitenfolge, dann `sichern nach_spieltag` |
+| `saisonwechsel-sichern` | Stand am Saisonende (Hot-Seat, Manager 0 am Zug): Saisonwechsel, Pokalfrage „Kein Gedanke“, `sichern nach_wechsel`; nur für Stände ohne Vertragsverhandlungen (Laufzeiten ≥ 2) |
 
 Die Spieltagsabläufe klicken das Vereinslogo **einmal**: Sie sind für Stände gedacht, in denen danach der Tag läuft (z. B.
 FILE85, Manager 1 am Zug, Manager 0 schon fertig). Bei Hot-Seat-Ständen, in denen noch ein Manager abgeben muss, vor `film`
 ein weiteres `klick 294 53` und `warte Hauptmenue` einfügen.
+
+Nach Spielen und Zwischenbildschirmen geht der **erste Klick** im Hauptmenü oft verloren (Kachel oder Logo ohne Wirkung).
+`sichern` wiederholt Kachel und Knopf deshalb bis zu fünfmal, bis der Dialog „Laden“ erkannt ist; eigene Abläufe klicken in
+solchen Fällen doppelt oder prüfen mit `warte`.
 
 Ergebnis im Ausgabeordner: Bilder der Schritte, `protokoll.txt`, `lauf<n>\` (Arbeitsordner). Klickziele des Hauptmenüs:
 große Kacheln `x = 8 + 77 · (i mod 4)`, `y = 80 + 60 · (i div 4)`, 72 × 57; kleine Kacheln `x = 3 + 53 · i`, `y = 201`, 48 × 38;
