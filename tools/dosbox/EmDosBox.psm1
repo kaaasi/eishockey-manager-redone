@@ -175,7 +175,7 @@ $script:Screens = [ordered]@{
     Handbuchfrage   = @(@(2, 2, 0x000000), @(3, 100, 0x4E0708), @(160, 40, 0x81A6CE))
     Spielvorbereitung = @(@(2, 2, 0x6185A7), @(160, 4, 0x9DC4F1), @(200, 60, 0xB3EDF6), @(10, 60, 0x81A6CE))
     Laden           = @(@(2, 2, 0x2E4F6B), @(160, 4, 0xE5EDFF), @(160, 180, 0x5F3305), @(100, 60, 0x416382))
-    Hauptmenue      = @(@(2, 2, 0x65A2FC), @(160, 4, 0xF2FBFF), @(100, 60, 0xE5C81E), @(300, 60, 0xE41E18))
+    Hauptmenue      = @(@(2, 2, 0x65A2FC), @(160, 4, 0xF2FBFF), @(12, 90, 0xB3EDF6), @(12, 150, 0xB3EDF6))   # Kacheln Manager, Paarungen
 }
 
 function Test-EmColor([int]$Argb, [int]$Rgb, [int]$Tol = 16) {
@@ -233,6 +233,116 @@ function Send-EmKey([uint16]$Scan, [switch]$Extended, [uint16[]]$With = @()) {
     [EmWin]::Key($Scan, $Extended.IsPresent, $false); Start-Sleep -Milliseconds 80
     [EmWin]::Key($Scan, $Extended.IsPresent, $true); Start-Sleep -Milliseconds 40
     foreach ($m in $With) { [EmWin]::Key($m, $false, $true); Start-Sleep -Milliseconds 40 }
+}
+
+# --- Bildvergleich und Bildschirmfoto ------------------------------------------------------------------------------
+
+# Zahl der unterschiedlichen Spielpixel zweier Bilder.
+function Compare-EmFrame([int[]]$A, [int[]]$B) {
+    $n = 0
+    for ($i = 0; $i -lt $A.Length; $i++) { if ($A[$i] -ne $B[$i]) { $n++ } }
+    $n
+}
+
+# Wartet, bis sich das Bild nicht mehr ändert (zwei Abtastungen im Abstand $StepMs gleich); gibt das Bild zurück.
+# Mit $Unlike wartet sie zuerst, bis sich das Bild von $Unlike unterscheidet (mehr als $MinDiff Pixel).
+function Wait-EmStable([IntPtr]$Window, [int]$TimeoutSec = 30, [int[]]$Unlike = $null, [int]$MinDiff = 200, [int]$StepMs = 700) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $prev = Get-EmFrame $Window
+    while ($sw.Elapsed.TotalSeconds -lt $TimeoutSec) {
+        Start-Sleep -Milliseconds $StepMs
+        $cur = Get-EmFrame $Window
+        $changed = ($null -eq $Unlike) -or ((Compare-EmFrame $cur $Unlike) -gt $MinDiff)
+        if ($changed -and (Compare-EmFrame $cur $prev) -eq 0) { return , $cur }
+        $prev = $cur
+    }
+    throw ("Zeitüberschreitung: Bild nach {0} s nicht ruhig{1}" -f $TimeoutSec, $(if ($Unlike) { ' bzw. unverändert' } else { '' }))
+}
+
+# DOSBox-Bildschirmfoto (Strg+F5, roh 320 × 240) nach $Target kopieren; Zeiger vorher unten rechts aus dem Bild.
+function Save-EmShot([IntPtr]$Window, [string]$CaptureDir, [string]$Target, [switch]$KeepPointer) {
+    if (-not $KeepPointer) { Move-EmPointer 319 239; Start-Sleep -Milliseconds 700 }
+    $before = @(Get-ChildItem $CaptureDir -Filter *.png -ErrorAction SilentlyContinue).Count
+    Send-EmKey 0x3F -With 0x1D
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while (@(Get-ChildItem $CaptureDir -Filter *.png -ErrorAction SilentlyContinue).Count -le $before) {
+        if ($sw.Elapsed.TotalSeconds -gt 10) { throw 'DOSBox hat kein Bildschirmfoto geschrieben' }
+        Start-Sleep -Milliseconds 200
+    }
+    Start-Sleep -Milliseconds 300
+    $img = Get-ChildItem $CaptureDir -Filter *.png | Sort-Object LastWriteTime | Select-Object -Last 1
+    Copy-Item $img.FullName $Target
+}
+
+# --- Start und Laden ------------------------------------------------------------------------------------------------
+
+# Startet DOSBox mit EM.EXE und lädt den Spielstand bis zum Hauptmenü. Ergebnis: Objekt mit Proc, Window, Run, Captures
+# oder $null bei Handbuchfrage (Aufrufer startet neu). Bei Fehlern wirft die Funktion; Prozess und Fenster stehen dann in
+# $State.Proc und $State.Window, damit der Aufrufer ein Fensterbild sichern und DOSBox beenden kann.
+function Start-EmGame {
+    param(
+        [Parameter(Mandatory)] [string]$SaveGame, [Parameter(Mandatory)] [string]$GameData,
+        [Parameter(Mandatory)] [string]$DosBox, [Parameter(Mandatory)] [string]$Run,
+        [string]$DosDate = '', [string]$DosTime = '', [hashtable]$State = @{}, [scriptblock]$Log = { param($t) Write-Host $t }
+    )
+    $name = [IO.Path]::GetFileName($SaveGame)
+    if ($name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
+    New-Item -ItemType Directory -Force "$Run\C", "$Run\D", "$Run\bilder" | Out-Null
+    Copy-Item -Recurse "$GameData\*" "$Run\C\"
+    Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())"
+    $clock = @()
+    if ($DosDate) { $clock += "date $DosDate" }
+    if ($DosTime) { $clock += "time $DosTime" }
+    @(
+        '[sdl]', 'fullscreen = false',
+        '[mouse]', 'mouse_capture = onstart', 'mouse_raw_input = true',
+        '[capture]', "capture_dir = $Run\bilder", 'default_image_capture_formats = raw',
+        '[autoexec]'
+    ) + $clock + @("mount c `"$Run\C`"", "mount d `"$Run\D`"", 'c:', 'em.exe', 'exit') |
+        Set-Content -Encoding ascii "$Run\em.conf"
+
+    & $Log 'DOSBox starten'
+    $proc = Start-Process $DosBox -ArgumentList "--noprimaryconf --nolocalconf --conf `"$Run\em.conf`"" -PassThru
+    $State.Proc = $proc
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($proc.MainWindowHandle -eq 0 -and $sw.Elapsed.TotalSeconds -lt 20) { Start-Sleep -Milliseconds 200; $proc.Refresh() }
+    $h = $proc.MainWindowHandle
+    if ($h -eq 0) { throw 'DOSBox-Fenster erscheint nicht' }
+    $State.Window = $h
+
+    # [Beleg] Die Handbuchfrage kommt beim Programmstart mit Wahrscheinlichkeit 1/3 (docs/reverse-engineering.md,
+    # „Kopierschutz“), je nach Lauf vor oder nach dem Titelbild. Sie wird nicht beantwortet: Rückgabe $null, Neustart.
+    $s = Wait-EmScreen $h @('Titel', 'Handbuchfrage') 40
+    if ($s -eq 'Handbuchfrage') { return $null }
+    & $Log 'Titelbild'
+    Start-Sleep -Milliseconds 500
+    if ([EmWin]::GetForegroundWindow() -ne $h) { throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)' }
+    [EmWin]::Button($false, $false); Start-Sleep -Milliseconds 150; [EmWin]::Button($false, $true)
+
+    $s = Wait-EmScreen $h @('Handbuchfrage', 'Spielvorbereitung') 30
+    if ($s -eq 'Handbuchfrage') { return $null }
+    & $Log 'Spielvorbereitung'
+    Start-Sleep -Milliseconds 500
+    Initialize-EmMouse $h
+
+    # Laden-Dialog: Klick aufs Logo oben (das Notizbuch reagiert in der Spielvorbereitung nicht).
+    Invoke-EmClick 160 18
+    Wait-EmScreen $h @('Laden') 15 | Out-Null
+    & $Log 'Laden-Dialog'
+    Start-Sleep -Seconds 1   # direkt nach dem Öffnen nimmt der Dialog keinen Klick an
+    Invoke-EmClick 258 213 -HoldMs 300   # Laufwerk D: (Knopf „D:“, obere Reihe rechts)
+    Start-Sleep -Seconds 2
+    Reset-EmMouse; Start-Sleep -Milliseconds 300
+    $rows = Find-EmSaveRows (Get-EmFrame $h)
+    if ($rows.Count -ne 1) { throw "Laufwerk D: zeigt $($rows.Count) Spielstände statt einem" }
+    $x = 60 + 80 * $rows[0][0]; $y = 58 + 7 * $rows[0][1]
+    & $Log ("Spielstand in Spalte {0}, Zeile {1}" -f $rows[0][0], $rows[0][1])
+    Invoke-EmClick $x $y -HoldMs 300; Start-Sleep -Milliseconds 800   # erster Klick übernimmt den Namen,
+    Invoke-EmClick $x $y -HoldMs 300                                   # zweiter lädt (em.exe 0x5E66A)
+
+    Wait-EmScreen $h @('Hauptmenue') 40 | Out-Null
+    & $Log 'Hauptmenü'
+    [pscustomobject]@{ Proc = $proc; Window = $h; Run = $Run; Captures = "$Run\bilder"; Name = $name }
 }
 
 Export-ModuleMember -Function *-Em*

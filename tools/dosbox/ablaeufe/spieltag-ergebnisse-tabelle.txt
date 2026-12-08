@@ -1,0 +1,29 @@
+# Einstellungen: „Ergebnisse“ und „Tabelle“ für alle drei Ligen an, dann einen Spieltag spielen und jede Seite bis zum
+# Hauptmenü fotografieren (Reihenfolge Ergebnis- und Tabellenseiten je Liga).
+# Große Kachel „Gemischtes“ = Platz 6 (x 162–233, y 140–196); kleine Kachel „Einstellungen“ = Platz 2.
+# Meldungsmatrix: Spalten 1. Liga, 2. Liga, Oberliga bei x 222/252/282, Zeilen Drittelpause/Ergebnisse/Tabelle bei
+# y 130/144/158 (je 11 × 13). Ein Klick schaltet das Feld um; Ausgangswerte im Bild einstellungen_vorher.
+foto hauptmenue
+klick 198 168          # „Gemischtes“
+ruhe
+klick 133 220          # „Einstellungen“
+ruhe
+foto einstellungen_vorher
+klick 227 150          # Ergebnisse 1. Liga
+pause 500
+klick 257 150          # Ergebnisse 2. Liga
+pause 500
+klick 287 150          # Ergebnisse Oberliga
+pause 500
+klick 227 164          # Tabelle 1. Liga
+pause 500
+klick 257 164          # Tabelle 2. Liga
+pause 500
+klick 287 164          # Tabelle Oberliga
+ruhe
+foto einstellungen_nachher
+rechts 160 120         # zurück ins Hauptmenü
+warte Hauptmenue
+klick 294 53           # Vereinslogo: Tag weiter (in FILE85 ist der andere Manager schon fertig: der Tag läuft)
+film tagesablauf 120   # Zwischenbildschirme ohne Eingabe, bis das Bild ruhig steht
+seiten tag 40          # jede Seite fotografieren, Rechtsklick, bis zum Hauptmenü
