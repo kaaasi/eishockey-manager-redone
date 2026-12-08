@@ -24,6 +24,13 @@ QUICK=0; [ "${1:-}" = "--schnell" ] && QUICK=1
 LOG="$(mktemp -d)"
 STATUS=0
 TESTOPT=(--blame-hang-timeout "${EM_HANG_TIMEOUT:-20m}" --blame-hang-dump-type none --logger "console;verbosity=normal")
+# Ausgabe von dotnet und vstest immer englisch: die Auswertung liest die Ergebnisblöcke („Test Run Successful.“, „Passed:“);
+# unter einem deutschen Windows wären sie übersetzt und die Tabelle bliebe leer.
+export DOTNET_CLI_UI_LANGUAGE=en VSLANG=1033
+# Python: python3, sonst der Windows-Starter py -3 (python3 ist dort oft nur ein Platzhalter, der nichts ausführt).
+if python3 -c "" > /dev/null 2>&1; then PY=(python3); elif py -3 -c "" > /dev/null 2>&1; then PY=(py -3); else
+  echo "Python 3 fehlt (python3 oder py -3)."; exit 1
+fi
 
 PROJEKTE=$(ls tests/*/*.csproj 2>/dev/null | wc -l)
 # Jedes Testprojekt muss einen Ergebnisblock liefern („Test Run Successful./Failed.“ mit Total/Passed/Failed/Skipped, Format des
@@ -53,7 +60,7 @@ if ! dotnet build "$SLN" -c Release -warnaserror -nologo -v q > "$LOG/build.txt"
 fi
 
 echo "== Kommentare ohne Prozesshistorie (AGENTS.md §2 Nr. 8)"
-if ! python3 -I tools/kommentarpruefung.py; then
+if ! "${PY[@]}" -I tools/kommentarpruefung.py; then
   echo "Kommentarprüfung fehlgeschlagen."; exit 1
 fi
 
@@ -91,7 +98,7 @@ if [ $QUICK = 0 ]; then
   ergebnisse_da "$LOG/pflicht.txt" "Pflichtlauf ohne Daten"; vollstaendig=$?
   # Gewollt ist nur ein Scheitern WEGEN fehlender Originaldaten: Testergebnisse vorhanden, mindestens ein Fehlschlag,
   # und jeder Fehlschlag meldet die fehlenden Originaldaten. Absturz oder andere Fehler gelten als NICHT bestanden.
-  grund=$(python3 - "$LOG/pflicht" "$PROJEKTE" <<'PY'
+  grund=$("${PY[@]}" - "$LOG/pflicht" "$PROJEKTE" <<'PY'
 import pathlib, sys, xml.etree.ElementTree as ET
 ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
 failed = other = 0
