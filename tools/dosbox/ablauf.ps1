@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Spielt im Original (EM.EXE in DOSBox Staging) nach dem Laden eines *.HOK-Spielstands eine Schrittliste ab: Klicks, Warten,
   Bildschirmfotos, Seitenfolgen.
@@ -33,7 +33,7 @@ $file = if (Test-Path $Ablauf) { $Ablauf } else { Join-Path $PSScriptRoot "ablae
 foreach ($p in $SaveGame, $DosBox, (Join-Path $GameData 'em.exe'), $file) { if (-not (Test-Path $p)) { throw "Nicht gefunden: $p" } }
 
 # Schrittliste lesen und vorab prüfen (Tippfehler sollen nicht erst nach dem Laden auffallen).
-$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1 }
+$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1 }
 $steps = @()
 $n = 0
 foreach ($raw in Get-Content -Encoding UTF8 $file) {
@@ -90,6 +90,56 @@ function Invoke-Film($Game, [string]$Name, [int]$MaxSec, [int]$QuietSec = 4) {
         $prev = $cur
         Start-Sleep -Milliseconds 300
     }
+    # Live-Spiel und Tagesablauf verstellen die Mausempfindlichkeit des Originals: neu eichen.
+    Initialize-EmMouse $Game.Window | Out-Null
+}
+
+# Sichern aus dem Hauptmenü: „Gemischtes“ → „Sichern“, Laufwerk D:, den geladenen Stand (einzige Zeile) zweimal anklicken,
+# Rückfrage „File existiert bereits. Überschreiben ?“ mit „Ach bitte!“ bestätigen. Überschrieben wird nur die Kopie im
+# Arbeitsordner D\; das Ergebnis kommt als <name>.HOK in den Ausgabeordner. Danach lässt das Original nicht mehr
+# weiterspielen (docs/vorlagen/dosbox-aufnahme.md): „sichern“ ist der letzte Schritt eines Ablaufs.
+function Invoke-Save($Game, [string]$Name) {
+    $file = Join-Path $Game.Run "D\$($Game.Name.ToUpperInvariant())"
+    $written = (Get-Item $file).LastWriteTimeUtc
+    Wait-EmScreen $Game.Window @('Hauptmenue') 30 | Out-Null
+    Initialize-EmMouse $Game.Window | Out-Null   # nach einem Spiel stimmt die Eichung nicht mehr
+    Move-EmPointer 319 239
+    Wait-EmStable $Game.Window 30 | Out-Null     # das Hauptmenü nimmt erst nach dem Aufbau Klicks an
+    Start-Sleep -Seconds 1
+    # Große Kachel „Gemischtes“ (Platz 6), dann kleine Kachel „Sichern“ (Platz 1). Nach einem Spieltag nimmt das Hauptmenü
+    # Klicks anfangs nicht zuverlässig an (Probe 08.12.2026: erster Klick auf die Kachel ohne Wirkung, ein Klick auf
+    # „Sichern“ schloss die Reihe der kleinen Kacheln wieder): beides wiederholen, bis der Dialog „Speichern“ offen ist.
+    for ($try = 1; ; $try++) {
+        Invoke-EmClick 198 168 -HoldMs 200
+        Move-EmPointer 319 239
+        Start-Sleep -Seconds 2
+        Invoke-EmClick 80 220 -HoldMs 200
+        Move-EmPointer 319 239
+        try { Wait-EmScreen $Game.Window @('Laden') 6 | Out-Null; break }   # „Speichern“ hat den Aufbau des Laden-Dialogs
+        catch { Write-Step "Sichern: Dialog nach Versuch $try nicht offen" }
+        if ($try -ge 5) { throw 'Sichern: Dialog „Speichern“ öffnet sich nicht' }
+        Start-Sleep -Seconds 1
+    }
+    Start-Sleep -Seconds 1
+    Invoke-EmClick 258 213 -HoldMs 300          # Laufwerk D:
+    Start-Sleep -Seconds 2
+    Move-EmPointer 319 239; Start-Sleep -Milliseconds 300
+    $rows = Find-EmSaveRows (Get-EmFrame $Game.Window)
+    if ($rows.Count -ne 1) { throw "Sichern: Laufwerk D: zeigt $($rows.Count) Spielstände statt einem" }
+    $x = 60 + 80 * $rows[0][0]; $y = 58 + 7 * $rows[0][1]
+    Invoke-EmClick $x $y -HoldMs 300; Start-Sleep -Milliseconds 800
+    Invoke-EmClick $x $y -HoldMs 300
+    Wait-EmStable $Game.Window 15 | Out-Null
+    Invoke-EmClick 105 172 -HoldMs 300          # „Ach bitte!“
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ((Get-Item $file).LastWriteTimeUtc -eq $written) {
+        if ($sw.Elapsed.TotalSeconds -gt 20) { throw 'Sichern: Spielstand wurde nicht geschrieben' }
+        Start-Sleep -Milliseconds 300
+    }
+    Wait-EmScreen $Game.Window @('Hauptmenue') 30 | Out-Null
+    $target = Join-Path $OutDir "$Name.HOK"
+    Copy-Item $file $target -Force
+    Write-Step "Gesichert: $target"
 }
 
 Write-Step "Ablauf $file, Spielstand $SaveGame, DOS-Uhr $DosDate $DosTime"
@@ -126,6 +176,7 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
                     Write-Step "Bildschirmfoto: $target"
                 }
                 'film'   { Invoke-Film $game $a[0] ([int]$a[1]) }
+                'sichern' { Invoke-Save $game $a[0] }
                 'seiten' {
                     $btn = if ($a.Count -gt 2) { $a[2] } else { 'rechts' }
                     $x = if ($a.Count -gt 4) { [int]$a[3] } else { 160 }
