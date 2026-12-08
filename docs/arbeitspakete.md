@@ -165,7 +165,7 @@ Plan-Review Sonnet 5.5.
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt. Ins Referenz-Repo schreibst du nicht: Bilder und Spielstände
   > meldest du im PR, der Nutzer legt sie ab.
 
-- **Status:** Go Nutzer 08.12.2026 (E1 = D, E2 = D).
+- **Status:** Teil 1–3 erledigt 08.12.2026 (lokal, Claude Code Opus 5.5, PR #1206): #1194 bestätigt (Totale → Serien, Früher → Ewige Tabelle, Verein → Verlauf), #1195 bestätigt, Seitenfolge nach dem Spieltag: alle Ergebnisseiten, dann alle Tabellen in Ligafolge 1. Liga → 2. Liga → Oberliga, Schalter je Liga; Stand FILE85 unverändert (Manager in 1. und 2. Liga). Skript `tools/dosbox/ablauf.ps1` mit Schrittlisten, Bericht `docs/analyse/dosbox-belege-1194-1195.md`; Bilder im Referenz-Repo (kaaasi/eishockey-manager-referenz#51, gemergt). Wartet auf Review.
 
 ### Spur `statistik-tabelle` – Statistik-Kacheln und Tabelle nach dem Spieltag (Nachtrag 08.12.2026, nach `dosbox-belege`)
 

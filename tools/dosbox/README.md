@@ -1,4 +1,4 @@
-# DOSBox-Pflichtprobe per Skript (Prototyp, Runde 30, Spur `dosbox-probe`)
+# DOSBox-Abläufe im Original per Skript (Pflichtprobe und Belege)
 
 Lädt einen Original-Spielstand `*.HOK` in `EM.EXE` (DOSBox Staging) und legt ein Bildschirmfoto des Hauptmenüs ab – ohne
 Klicken von Hand. Bericht mit Laufzeiten und Grenzen: [docs/analyse/dosbox-probe.md](../../docs/analyse/dosbox-probe.md).
@@ -45,6 +45,50 @@ Rückgabe 0 = Bildschirmfoto liegt vor, 1 = gescheitert (Grund im Protokoll, Fen
 Bildschirme erkennt `EmDosBox.psm1` an wenigen Farbpunkten des Fensterbilds; die Maus wird relativ bewegt (das Original liest
 Mickeys, absolute Sprünge kommen verschoben an): erst in die Ecke oben links, dann mit geeichtem Maßstab ans Ziel.
 
+
+## Abläufe nach dem Laden (`ablauf.ps1`)
+
+Lädt den Spielstand wie die Pflichtprobe und spielt danach eine **Schrittliste** ab. Standard ist die feste DOS-Uhr
+`09/10/1993 08:00:10` (gleicher Zufall des Originals in jedem Lauf; bei einer Handbuchfrage versucht das Skript die Uhr 10 s
+später).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\ablauf.ps1 -Ablauf statistik-kacheln -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\FILE85.HOK
+```
+
+`-Ablauf` ist der Name einer Datei unter `tools/dosbox/ablaeufe/` (ohne `.txt`) oder ein Pfad. Weitere Parameter wie bei
+`pflichtprobe.ps1` (`-OutDir`, `-DosDate`, `-DosTime`, `-MaxAttempts`, `-GameData`, `-DosBox`).
+
+Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in Spielpixeln 320 × 240):
+
+| Schritt | Wirkung |
+|---|---|
+| `klick X Y` / `rechts X Y` | linke bzw. rechte Maustaste an (X, Y) |
+| `warte NAME [s]` | warten, bis der Bildschirm `NAME` erkannt ist (`Titel`, `Spielvorbereitung`, `Laden`, `Hauptmenue`, …) |
+| `ruhe [s]` | warten, bis sich das Bild nicht mehr ändert |
+| `pause MS` | feste Wartezeit |
+| `taste HEX` | Taste per Scancode (z. B. `1C` = Eingabe) |
+| `foto NAME` | DOSBox-Bildschirmfoto als `NAME.png` (Zeiger vorher aus dem Bild) |
+| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind |
+| `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind |
+
+Vorhandene Abläufe:
+
+| Ablauf | Zweck |
+|---|---|
+| `statistik-kacheln` | Kachel „Statistiken“, dann die kleinen Kacheln 1–3 („Totale“, „Früher“, „Verein“) je mit Bildschirmfoto |
+| `spieltag-tabelle` | Einstellungen: „Tabelle“ für alle drei Ligen an, „Tag weiter“, Seitenfolge nach dem Spieltag |
+| `spieltag-ergebnisse-tabelle` | wie oben, zusätzlich „Ergebnisse“ für alle drei Ligen |
+| `spieltag-tabelle-2liga` | nur „Tabelle“ der 2. Liga an |
+
+Die Spieltagsabläufe klicken das Vereinslogo **einmal**: Sie sind für Stände gedacht, in denen danach der Tag läuft (z. B.
+FILE85, Manager 1 am Zug, Manager 0 schon fertig). Bei Hot-Seat-Ständen, in denen noch ein Manager abgeben muss, vor `film`
+ein weiteres `klick 294 53` und `warte Hauptmenue` einfügen.
+
+Ergebnis im Ausgabeordner: Bilder der Schritte, `protokoll.txt`, `lauf<n>\` (Arbeitsordner). Klickziele des Hauptmenüs:
+große Kacheln `x = 8 + 77 · (i mod 4)`, `y = 80 + 60 · (i div 4)`, 72 × 57; kleine Kacheln `x = 3 + 53 · i`, `y = 201`, 48 × 38;
+Vereinslogo („Tag weiter“) (275 | 34), 38 × 38.
+
 ## Ergebnis
 
 Im Ergebnisordner:
@@ -55,8 +99,8 @@ Im Ergebnisordner:
 - `handbuchfrage_lauf<n>.png` bzw. `fehler_lauf<n>.png` – nur bei Neustart bzw. Fehler,
 - `lauf<n>\` – Arbeitsordner (Kopie der Originaldaten; kann gelöscht werden).
 
-**Alle Bilder und Kopien enthalten Originalinhalt:** nie ins Code-Repo (Regel 2.1). Bilder gehen nur über die Leitstelle oder den
-Nutzer per PR ins Referenz-Repo (`original/spielstaende/bilder/`).
+**Alle Bilder und Kopien enthalten Originalinhalt:** nie ins Code-Repo (Regel 2.1). Bilder gehen nur per PR ins
+Referenz-Repo (`original/spielstaende/bilder/`; Leitstelle, Nutzer oder eine lokale Session im Auftrag des Nutzers).
 
 Spielstand vorab prüfen (unter Windows erprobt):
 

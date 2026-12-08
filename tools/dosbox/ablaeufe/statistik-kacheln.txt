@@ -1,0 +1,17 @@
+# Statistiken: die ersten drei Kacheln nacheinander öffnen und fotografieren (Beleg für die Zuordnung Kachel → Bildschirm).
+# Große Kachel „Statistiken“ = Platz 2 (x 162–233, y 80–136); kleine Kacheln Platz 0–2 (x 3 + 53 · i, y 201, 48 × 38).
+# „seiten“ fotografiert den Bildschirm und geht per Rechtsklick weiter, bis das Hauptmenü wieder erscheint.
+foto hauptmenue
+klick 198 108          # große Kachel „Statistiken“
+ruhe
+foto statistiken
+klick 27 220           # 1. kleine Kachel („Totale“)
+seiten kachel1 6
+klick 198 108
+ruhe
+klick 80 220           # 2. kleine Kachel („Früher“)
+seiten kachel2 6
+klick 198 108
+ruhe
+klick 133 220          # 3. kleine Kachel („Verein“)
+seiten kachel3 6
