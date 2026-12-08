@@ -61,6 +61,8 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | `dosbox-probe` | 1 | P9 Prototyp, lokale Session auf JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | unbekannte Umgebung, wenig Raten |
 | `kommentare` | 2 | P4 (R30-D3 = B) | Sonnet 5.5, Erstreview Sonnet 5.5 | nur Kommentare und eine Prüfregel |
 | `handbuch` | Nachtrag (parallel) | Abgleich Handbuch ↔ Remake | Opus 5.5, Review Sonnet 5.5 | Abgleich mit Code und em.exe, wenig Fehldeutung |
+| `dosbox-belege` | Nachtrag 2 | Belege #1194/#1195 per DOSBox-Skript, lokale Session JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | Skript erweitern, Original bedienen |
+| `statistik-tabelle` | Nachtrag 2, nach `dosbox-belege` | #1194 Kacheln, #1195 Tabelle nach dem Spieltag | Opus 5.5, Erstreview Sonnet 5.5 | Ablauf nach dem Spieltag, em.exe |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
 Plan-Review Sonnet 5.5.
@@ -139,6 +141,43 @@ Plan-Review Sonnet 5.5.
   von fünf Aussagen gegen das PDF; keine wörtlichen Abschnitte; `--schnell` entfällt (nur Doku).
 - **Status:** Go Nutzer 07.12.2026 (Opus 5.5); läuft unabhängig von `dosbox-probe` und `kommentare` (nur Doku).
   Stand 07.12.2026: Teile 1–3 fertig in PR #1193 (Bericht `docs/analyse/handbuch-abgleich.md`, Issues #1194–#1196), Review offen.
+
+### Spur `dosbox-belege` – Belege für #1194 und #1195 im Original (Nachtrag 08.12.2026, E1 = D, E2 = D)
+
+- **Entscheidung Nutzer 08.12.2026:** E1 = D (#1194 Statistik-Kacheln) und E2 = D (#1195 Tabelle nach dem Spieltag): erst per
+  DOSBox-Skript im Original belegen, dann umsetzen (Spur `statistik-tabelle`).
+- **Ort:** lokale Claude-Code-Session auf JK-NUC6CAY wie `dosbox-probe` (Werkzeug `tools/dosbox/`, DOSBox Staging,
+  feste DOS-Uhrzeit), Start durch den Nutzer mit dem Kurzaufruf unten.
+- **Teile:** 1. #1194: Spielstand laden, Menü Statistiken, nacheinander die Kacheln „Totale“, „Früher“, „Verein“ anklicken, je
+  Bildschirmfoto; Ergebnis: welche Kachel öffnet welchen Bildschirm. 2. #1195: in den Einstellungen „Tabelle“ für die Ligen setzen,
+  einen Spieltag spielen, jede Seite nach dem Spieltag fotografieren; mit einem Stand, in dem Manager in zwei Ligen spielen
+  (z. B. FILE44 bzw. ein mit `emtool hok patch` erzeugter Stand), die Reihenfolge von Ergebnis- und Tabellenseiten je Liga
+  festhalten. 3. Skript dafür wiederverwendbar erweitern (`tools/dosbox/`, Klickfolgen als Parameter oder eigene Abläufe) und
+  Bericht `docs/analyse/dosbox-belege-1194-1195.md` (ohne Bilder): Ablauf, Ergebnis je Kachel bzw. Seitenfolge, Laufbelege.
+- **Dateien:** `tools/dosbox/`, `docs/analyse/dosbox-belege-1194-1195.md`; Bilder und erzeugte Spielstände meldet die Session im
+  PR, der Nutzer legt sie im Referenz-Repo ab.
+- **Abnahme:** Laufbeleg je Teil (Befehl, Ausgabe, Bildschirmfotos im Referenz-Repo), eindeutige Zuordnung der drei Kacheln und
+  der Seitenfolge nach dem Spieltag; keine Originaldaten oder Bilder im Code-Repo.
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur: `dosbox-belege`. Agent: Claude Code
+  > (lokal, JK-NUC6CAY). Besonderheiten: Klone unter `C:\Github-Repos\`, Originaldaten aus dem Referenz-Klon; Software nur nach
+  > Rückfrage installieren; Rückfragen an den Nutzer erlaubt. Ins Referenz-Repo schreibst du nicht: Bilder und Spielstände
+  > meldest du im PR, der Nutzer legt sie ab.
+
+- **Status:** Go Nutzer 08.12.2026 (E1 = D, E2 = D).
+
+### Spur `statistik-tabelle` – Statistik-Kacheln und Tabelle nach dem Spieltag (Nachtrag 08.12.2026, nach `dosbox-belege`)
+
+- **Teile:** 1. #1194: Anmeldung der drei Bildschirme nach dem Beleg aus `dosbox-belege` (und em.exe 0x457E1) richten;
+  Kommentare und Doku (`docs/reverse-engineering.md`, `docs/wettbewerbe.md`) nachziehen. 2. #1195: nach dem Spieltag bei
+  gesetztem Schalter „Tabelle“ die Ligatabelle in der belegten Seitenfolge zeigen (em.exe 0x37889 ff., Titelzahl wie 0x4F986);
+  Auslösung als Ereignis im Spielkern bzw. in der Abfolge nach dem Spieltag, nicht beim bloßen Öffnen eines Bildschirms.
+- **Dateien:** `src/EishockeyManager.UI/Screens/Statistics/`, Bildschirme der Seitenfolge nach dem Spieltag und
+  `GameOptions.cs` (nur Lesen des Schalters), Tests dazu, die genannten Doku-Abschnitte; gemeinsame Dateien nur minimal.
+- **Abnahme:** rote Tests zuerst (Kachel öffnet falschen Bildschirm; Schalter ohne Wirkung), Bildschirmfotos gegen die Belege,
+  `[ORIGINAL]` mit Fundstelle; Erstreview mit allen drei Läufen.
+- **Status:** Go Nutzer 08.12.2026; Start nach Merge von `dosbox-belege`.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
