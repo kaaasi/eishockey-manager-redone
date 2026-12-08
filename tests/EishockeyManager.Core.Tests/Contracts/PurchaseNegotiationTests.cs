@@ -206,7 +206,7 @@ public class PurchaseNegotiationTests
             Assert.False(outcome.Stays);
             Assert.Equal(expected, outcome.Compensation);
             Assert.Equal([p.Name, "kehrt Ihrem Verein", "den Rücken..."], outcome.Messages[0]);
-            Assert.Equal(["Sie erhalten eine", "Ablösesumme von", $"{expected:N0} DM".Replace(',', '.')], outcome.Messages[1]);
+            Assert.Equal(["Sie erhalten eine", "Ablösesumme von", GameState.FormatMoney(expected)], outcome.Messages[1]);
         }
         Assert.Null(game.CancelRenewal(manager, p));
     }

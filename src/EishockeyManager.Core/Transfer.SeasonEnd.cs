@@ -11,7 +11,7 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
         :
         [
             [Player.Name, "kehrt Ihrem Verein", "den Rücken..."],
-            ["Sie erhalten eine", "Ablösesumme von", $"{Compensation:N0} DM".Replace(',', '.')],
+            ["Sie erhalten eine", "Ablösesumme von", GameState.FormatMoney(Compensation)],
         ];
 }
 
