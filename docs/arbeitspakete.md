@@ -165,7 +165,7 @@ Plan-Review Sonnet 5.5.
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt. Ins Referenz-Repo schreibst du nicht: Bilder und Spielstände
   > meldest du im PR, der Nutzer legt sie ab.
 
-- **Status:** Go Nutzer 08.12.2026 (E1 = D, E2 = D).
+- **Status:** Go Nutzer 08.12.2026 (E1 = D, E2 = D). In Arbeit 08.12.2026 (lokal, Claude Code Opus 5.5, Branch `paket/dosbox-belege`).
 
 ### Spur `statistik-tabelle` – Statistik-Kacheln und Tabelle nach dem Spieltag (Nachtrag 08.12.2026, nach `dosbox-belege`)
 
