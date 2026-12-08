@@ -65,6 +65,7 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | `statistik-tabelle` | Nachtrag 2, nach `dosbox-belege` | #1194 Kacheln, #1195 Tabelle nach dem Spieltag | Opus 5.5, Erstreview Sonnet 5.5 | Ablauf nach dem Spieltag, em.exe |
 | `dosbox-d-reste` | Nachtrag 3 | Belege offene D-Einträge und Handbuch-Punkte 1.3, lokale Session | Opus 5.5, Review Sonnet 5.5 | Stände herstellen, Original bedienen |
 | `dosbox-pixel` | Nachtrag 3, nach `dosbox-d-reste` | Bildschirmfotos aller Bildschirme (lokal), Pixelabgleich K (Cloud) | Opus 5.5, Review Sonnet 5.5 | viele Bildschirme, Bewertung je Abweichung |
+| `windows-tests` | Nachtrag 4, parallel | Testfehler unter Windows de-DE (#1191) und Groß-/Kleinschreibung, lokale Session | Sonnet 5.5, Erstreview Sonnet 5.5 | Tests und Skript, mechanisch |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
 Plan-Review Sonnet 5.5.
@@ -220,6 +221,27 @@ Plan-Review Sonnet 5.5.
   Originalbilder im Code-Repo.
 - **Kurzaufruf Teil 1 (lokal, Opus 5.5):** wie `dosbox-d-reste`, Spur `dosbox-pixel`, Branch `daten/dosbox-pixel`.
 - **Status:** Go Nutzer 08.12.2026 (Opus 5.5); Teil 2 legt die Leitstelle nach Teil 1 als geplanten Lauf an.
+### Spur `windows-tests` – Testfehler unter Windows beheben (Nachtrag 08.12.2026)
+
+- **Anlass:** Unter Windows (de-DE, JK-NUC6CAY) scheitern 12 Tests unabhängig von den Spuren: 9 aus #1191 (Spracheinstellung),
+  3 Spielordner-Tests, die ein Dateisystem mit Unterscheidung von Groß- und Kleinschreibung voraussetzen; `tools/pruefen.sh`
+  liest die deutsche Ausgabe von `dotnet test` nicht. Linux wird parallel entwickelt (R30-D6), beide Systeme sollen grün sein.
+- **Ort:** lokale Claude-Code-Session auf JK-NUC6CAY in einem eigenen Arbeitsordner (`git worktree`), parallel zu
+  `dosbox-d-reste` möglich.
+- **Teile:** 1. Reproduzieren (Windows-Lauf mit Liste der 12 Tests). 2. Ursache je Test; bevorzugt den Test korrigieren
+  (Kultur festlegen, Dateisystem-Eigenschaft prüfen statt voraussetzen); Spielcode nur bei echtem Fehler (dann roter Test).
+  3. `tools/pruefen.sh` unabhängig von der Sprache der `dotnet test`-Ausgabe (z. B. `DOTNET_CLI_UI_LANGUAGE=en` oder
+  TRX-Auswertung), dazu `tools/pruefen-selbsttest.sh`.
+- **Dateien:** betroffene Testdateien, `tests/**/Support/` falls nötig, `tools/pruefen.sh`, `tools/pruefen-selbsttest.sh`.
+- **Abnahme:** `tools/pruefen.sh --schnell` unter Windows ohne Fehler (Tabelle im PR); Erstreview in der Cloud mit allen drei
+  Läufen unter Linux und Selbsttest.
+- **Kurzaufruf (lokal, Sonnet 5.5):**
+
+  > Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur: `windows-tests`. Agent: Claude Code
+  > (lokal, JK-NUC6CAY). Besonderheiten: eigener Arbeitsordner per `git worktree` (z. B. `C:\Github-Repos\em-windows-tests`),
+  > Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
+
+- **Status:** Go Nutzer 08.12.2026 (Sonnet 5.5).
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
