@@ -180,7 +180,9 @@ Plan-Review Sonnet 5.5.
   `GameOptions.cs` (nur Lesen des Schalters), Tests dazu, die genannten Doku-Abschnitte; gemeinsame Dateien nur minimal.
 - **Abnahme:** rote Tests zuerst (Kachel öffnet falschen Bildschirm; Schalter ohne Wirkung), Bildschirmfotos gegen die Belege,
   `[ORIGINAL]` mit Fundstelle; Erstreview mit allen drei Läufen.
-- **Status:** Go Nutzer 08.12.2026; Start nach Merge von `dosbox-belege`.
+- **Status:** Go Nutzer 08.12.2026. Teil 1 und 2 fertig 08.12.2026 (geplanter Lauf, Claude Code Opus 5.5, Branch
+  `paket/statistik-tabelle`): Kacheln Totale → Serien, Früher → Ewige Tabelle, Verein → Verlauf; Tabelle nach dem
+  Ligaspieltag als `LeagueTablesStep` (`Core/MatchDayTables.cs`), angezeigt nach den Ergebnisseiten. Wartet auf Erstreview.
 
 ### Spur `dosbox-d-reste` – offene D-Einträge und Handbuch-Punkte im Original belegen (Nachtrag 08.12.2026)
 

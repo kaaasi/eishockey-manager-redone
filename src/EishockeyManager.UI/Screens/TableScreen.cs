@@ -21,13 +21,25 @@ public sealed class TableScreen : Screen
 
     private readonly League _league;
     private readonly Screen _back;
+    private readonly int? _matchDay;
     private TableView _view = TableView.Gesamt;
 
-    public TableScreen(ScreenHost host, League league, Screen back) : base(host)
+    /// <param name="matchDay">
+    /// Nur für die automatische Tabelle nach dem Spieltag (<see cref="LeagueTablesStep"/>): Stand nach diesem Spieltag; ohne
+    /// Angabe der aktuelle Stand (<see cref="GameState.PlayedMatchDays"/>, Hauptmenü).
+    /// </param>
+    public TableScreen(ScreenHost host, League league, Screen back, int? matchDay = null) : base(host)
     {
         _league = league;
         _back = back;
+        _matchDay = matchDay;
     }
+
+    /// <summary>Liga der Tabelle.</summary>
+    public League League => _league;
+
+    /// <summary>Automatische Tabelle nach dem Spieltag (Aufruf 0x4F78D mit Parameter 0)?</summary>
+    public bool AfterMatchDay => _matchDay is not null;
 
     public override void Update(InputState input)
     {
@@ -39,7 +51,9 @@ public sealed class TableScreen : Screen
         for (var i = 0; i < 3; i++)
             if (input.Clicked(Widgets.ButtonRect(ButtonX[i], ButtonY)))
                 _view = (TableView)i;
-        if (input.LeftClick && !Window.Contains(input.MouseX, input.MouseY))
+        // [ORIGINAL] Nach dem Spieltag endet die Tabelle nur mit dem Rechtsklick (Datei 0x501B6: Mausereignis DGROUP 0x5A16 = 3;
+        // DOSBox: Linksklick an (294 | 53) ließ die Seite stehen). [APPROX] Esc wie in der Tabelle aus dem Hauptmenü.
+        if (!AfterMatchDay && input.LeftClick && !Window.Contains(input.MouseX, input.MouseY))
             Host.Show(_back);
     }
 
@@ -57,7 +71,7 @@ public sealed class TableScreen : Screen
         // gespielten Spieltage (karriere_01021 „36.Spieltag“ bei 36 Spielen, folge21_02711 „3.Spieltag“ bei 3 Spielen).
         // [ORIGINAL] Abzug Datei 0x4F986: Zahl = 0x7A9 − 1 bei Aufruf aus dem Hauptmenü (Parameter 1, 0x4583B) und 0x7A9 > 1;
         // die automatische Tabelle nach dem Spieltag (Parameter 0, 0x37882) zeigt 0x7A9 vor dem Weiterzählen (0x37897).
-        var matchDay = game.PlayedMatchDays;
+        var matchDay = _matchDay ?? game.PlayedMatchDays;
         CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 54, Title(_view, matchDay), 10, 28);
 
         // [ORIGINAL] Kopfzeile DGROUP 0x100D als ein Text ab (10 | 64), Farbe 1; Linien (12 … 308 | 66) und (12 … 308 | 153).

@@ -8,9 +8,10 @@ namespace EishockeyManager.UI.Screens;
 /// <see cref="GameState.Continue"/> spielt bis zum nächsten eigenen Spiel; angezeigt werden der Reihe nach
 /// 1. Banner („Ligaspiel“, „Play-Off / Aufstiegsrunden“ …), wenn ein Manager-Verein spielt,
 /// 2. „Spiele laufen“ mit der Spieluhr des Originals (<see cref="LiveWidgets.Clock"/>: drei Balken zu 4 Pixel je Minute, Minute),
-/// 3. Banner und Meisterfotos der übrigen Tage (z. B. „Deutscher Meister“), die DEB-Pokal-Auslosung nach dem dritten
+/// 3. nach einem Ligaspieltag die Tabellen der Ligen mit Schalter „Tabelle“ (<see cref="LeagueTablesStep"/>),
+/// 4. Banner und Meisterfotos der übrigen Tage (z. B. „Deutscher Meister“), die DEB-Pokal-Auslosung nach dem dritten
 ///    Termin einer Runde (<see cref="Competitions.DebCupDrawFlow"/>),
-/// 4. zurück ins Hauptmenü – oder am 29. April der Bildschirm „Saisonende“.
+/// 5. zurück ins Hauptmenü – oder am 29. April der Bildschirm „Saisonende“.
 /// Klick, Enter oder die Vorspultaste oben rechts überspringen; die Leertaste tut es nicht.
 /// <para>
 /// Live-Spiel: Mit einer <see cref="LiveSession"/> läuft „Tag weiter“ als <see cref="LiveSession"/>. Hält der
@@ -180,6 +181,10 @@ public sealed class MatchDayScreen : Screen
                     break;
                 case DismissalStep d:
                     _items.Enqueue(new ScreenItem(() => new SeasonEndGameOverScreen(Host, d.Manager, this)));
+                    break;
+                case LeagueTablesStep tables: // [ORIGINAL] 0x37841–0x378A4, nach den Ergebnisseiten (MatchDayTables)
+                    foreach (var league in tables.Leagues)
+                        _items.Enqueue(new ScreenItem(() => new TableScreen(Host, league, this, tables.MatchDay)));
                     break;
             }
         }

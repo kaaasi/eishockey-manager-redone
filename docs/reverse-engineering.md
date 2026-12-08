@@ -416,7 +416,10 @@ Bisher in der Funktionskarte „dokumentiert“ bzw. ohne Abdeckung; jetzt `[ORI
 `Core/StatisticsClub.cs` und den Bildschirmen unter `UI/Screens/Statistics/`.
 
 * **Menüsprung** (Ov 0x110, Datei 0x457E1): Index 0–5 über cs:0x2927 → 0x2D5AE, 0x2E356, 0x2C1EE, `0xC8:0x20(0)`,
-  `0xE0:0x20(1)`, `0xF8:0x48`. 0x2E356 (Totale) und 0x2C1EE (Früher) sind am Video belegt; „Verein“ ist damit 0x2D5AE.
+  `0xE0:0x20(1)`, `0xF8:0x48`. Kacheln in dieser Folge: Totale (0x2D5AE, Serien), Früher (0x2E356, Ewige Tabelle), Verein
+  (0x2C1EE, Verlauf), Spieler, Fairplay, WM-Statistik – Handbuch S. 32–33 und DOSBox-Lauf `statistik-kacheln`
+  (`docs/analyse/dosbox-belege-1194-1195.md`, Bilder `file85_skript_kachel1…3`). Die frühere Zuordnung „0x2E356 = Totale,
+  0x2C1EE = Früher“ (Videobild `oberflaeche_1638` der falschen Kachel zugeordnet) war um eine Kachel verschoben.
 * **0x25E30** (Ov 0xC8 + 0, Einsprung `0xC8:0x20`, Argument 0 Bildschirm / 1 Kennungen): kopiert zuerst die Tore der
   Managerkader aus Kaderplatz +3 in Spielerfeld 0x1B (0x25E6E); Spielerpool DGROUP `[0x8253]` (33 Byte je Spieler,
   Index 1–199). Schlüssel 0x25F64–0x260B6 (Torhüter: Minuten 0x1F > 399 → −LDIV(LXMUL(Gegentore 0x1B, 6000), Minuten),
@@ -435,12 +438,12 @@ Bisher in der Funktionskarte „dokumentiert“ bzw. ohne Abdeckung; jetzt `[ORI
 * **Knöpfe** 0x4C196 (`0x120:0x75`, x, y, Text, Farbe, 1): belegt einen von zehn Plätzen und zeichnet über 0x4BFF2 das
   Knopfbild 57 × 12 (kb\2 ab (17 | 179 + 12 · Zustand), Zustand immer 0) mit Text Mini zentriert x … x + 59, Grundlinie
   y + 7, Farbe 29, Schatten 1. Die übergebene Farbe wird nicht verwendet.
-* **Erledigt in Welle 3:** 0x2D5AE („Verein“) und das Spielerdaten-Fenster aus der Rangliste – Abschnitt „Statistik Verein“.
+* **Erledigt in Welle 3:** 0x2D5AE (Kachel „Totale“) und das Spielerdaten-Fenster aus der Rangliste – Abschnitt „Statistik Verein“.
 
-## Statistik Verein 0x2D5AE (Spur `statistiken-verein`, Runde 8, Welle 3)
+## Statistik Verein 0x2D5AE – Kachel „Totale“ (Spur `statistiken-verein`, Runde 8, Welle 3)
 
 Umsetzung: `Core/StatisticsClub.cs`, `UI/Screens/Statistics/ClubStatisticsScreen.cs`. Zuordnung über den Menüsprung 0x457E1
-(Index 0) und am Video (`folge01_00522`, `folge01_01022`: Serien, Über-/Unterzahl, Zuschauer, Finanzen, Monat).
+(Index 0, Kachel „Totale“; DOSBox-Bild `file85_skript_kachel1`) und am Video (`folge01_00522`, `folge01_01022`: Serien, Über-/Unterzahl, Zuschauer, Finanzen, Monat).
 
 * **Texte** DGROUP 0xADC: 30 Fernzeiger (Klartext, nicht verschlüsselt) „!Serien“ … „AUSGABEN(GEHÄLTER...)“; „!“ = Überschrift.
   „(noch keiner...)“ / „(noch keine...)“ über die Zeiger 0xEDD / 0xED9 (0x319B / 0x318B), „G       H       A“ über 0xEE1.
@@ -852,7 +855,11 @@ Teil 1 (Tabellen), Disassembly `ndisasm -b 16`, Dateiadressen.
 * **Abzug in der Titelzahl** Datei 0x4F986–0x4F9DE: Spieltag im Titel = 0x7A9[Liga] − 1, wenn Parameter 2 = 1 und
   0x7A9 > 1, sonst 0x7A9. Aufrufer (Stub Ov 0x128 +0x57): Hauptmenü 0x45842 mit 1; automatische Tabelle nach dem Spieltag
   0x37889 mit 0 (nur bei Schalter DGROUP 0x21F + 3 · Liga), danach erst `inc 0x7A9` (0x37897). Beide zeigen damit die Zahl
-  der gespielten Spieltage, vor dem ersten „1.“ – wie `TableScreen.Title` (`TableTitleNumberTests`). 0x4FA49/0x50215
+  der gespielten Spieltage, vor dem ersten „1.“ – wie `TableScreen.Title` (`TableTitleNumberTests`). Die automatische
+  Tabelle (Datei 0x37841–0x378A4: nur am Ligaspieltag, Ligen 0 → 2 mit Bit der Ligamaske und Schalter, Ende nur per
+  Rechtsklick 0x501B6) ist umgesetzt: `Core/MatchDayTables.cs` (`LeagueTablesStep` nach dem Ligaspieltag in
+  `SeasonFlow.cs`), angezeigt von `MatchDayScreen` nach den Ergebnisseiten; Seitenfolge per DOSBox belegt
+  (`analyse/dosbox-belege-1194-1195.md`). 0x4FA49/0x50215
   begrenzen 0x7A9 für die Sortierung auf 0x7B6 − 1 = 43 (0x50B45 läuft nur bis 0x7A9 − 1 ≤ 43) und stellen den Wert danach
   wieder her; ohne Wirkung auf die Anzeige.
 * **Tore modulo 30** 0x30906/0x30916: `while (x > 29) x −= 30` für beide Tore (DGROUP 0x5CAC ff.) vor 0x303D9. Die Marke +30
