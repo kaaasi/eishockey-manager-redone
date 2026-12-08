@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -184,7 +185,8 @@ public class RngTwinProbeTests
                      .OrderBy(p => Renamed.TryGetValue(p.Name, out var r) ? r.Name : p.Name, StringComparer.Ordinal))
         {
             var (name, map) = Renamed.TryGetValue(property.Name, out var renamed) ? renamed : (property.Name, v => v);
-            sb.Append(name).Append('=').Append(map(property.GetValue(value))).Append(';');
+            // Unabhängig von der Spracheinstellung: Kommazahlen wie Club.ReferenceRating sonst mit Dezimalkomma (de-DE).
+            sb.Append(name).Append('=').Append(Convert.ToString(map(property.GetValue(value)), CultureInfo.InvariantCulture)).Append(';');
         }
         sb.Append('\n');
     }
