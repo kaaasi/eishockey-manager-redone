@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 5 über die Oberfläche: Ein Gebot für einen eigenen Spieler auf dem Markt
+/// Über die Oberfläche: Ein Gebot für einen eigenen Spieler auf dem Markt
 /// erscheint im Angebotsfenster 0x491F9 mit Argument 0 (Aufruf 0x473FF): „Behalten“ / „Verkaufen“, unter „ABLÖSESUMME :“ der
 /// Rest Angebot − Angebot / 7 · Restlaufzeit (0x49332), der beim Verkauf gutgeschrieben wird. Vorher eine Rückfrage mit vollem
 /// Betrag.
@@ -49,7 +49,7 @@ public class TransferOwnPlayerBidScreenTests
         Assert.Equal(TransferDialog.DialogKind.Bid, dialog.Kind);
         Assert.True(dialog.IsOfferWindow);
         Assert.False(dialog.IsQuestion);
-        Assert.Equal(0x0B, dialog.CancelButton.X); // „Behalten“ fest aus dem Code (R14KS-08: nicht OfferBox.X + 10) (0x0B | 0x53)
+        Assert.Equal(0x0B, dialog.CancelButton.X); // „Behalten“ fest aus dem Code (nicht OfferBox.X + 10) (0x0B | 0x53)
         Assert.Equal(90, dialog.ConfirmButton.X); // „Verkaufen“ (0x5A | 0x53)
         var fee = TransferMarket.TransferFee(bid);
         Assert.Equal((TransferRules.Thirds(bid.Amount) - TransferRules.Thirds(bid.Amount) / 7 * 2) / 3, fee);

@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur v-rest, Teil 1 (A951, #948): Startgehalt und Verhandlung nach einem Kauf vom Markt rechnen am neuen Kaderplatz.
+/// A951: Startgehalt und Verhandlung nach einem Kauf vom Markt rechnen am neuen Kaderplatz.
 /// [ORIGINAL] Datei 0x477E7 legt den Platz an (0x42CB1: Tendenz neu, Spiele beim Verein 0, Strafen 0, Stärken aus dem Pool),
 /// 0x42F11 rechnet daran das Gehalt, 0x4786A ruft den Dialog 0x4A1DB mit diesem Platz; der Wert 0x4A0A7 liest dessen Felder.
 /// Vorher rot: Startgehalt, Forderung, Prämie und Annahme sahen Tendenz, Vereinsspiele und Strafen des Markt-Platzes.
@@ -105,7 +105,7 @@ public class KaufNeuerKaderplatzTests
     }
 
     /// <summary>
-    /// VR-01 (Review #962, P2): Auch beim Kauf vom Platz eines anderen Managers rechnen Startgehalt, Forderung und Prämie am neuen
+    /// VR-01: Auch beim Kauf vom Platz eines anderen Managers rechnen Startgehalt, Forderung und Prämie am neuen
     /// Platz mit Strafen 0. [ORIGINAL] Datei 0x477E7 → 0x42CB1/0x42F11 und der Dialog 0x4786A (Aufruf 0xA1DB) laufen vor der Kopie
     /// der Strafen +0x00/+0x01 vom Verkäuferplatz (Datei 0x47877 Kauf von einem Manager, 0x4787D–0x478CB). Vorher rot: Die Strafen
     /// des Verkäuferplatzes gingen ein (Probe des Reviews: 16500 statt 11500). Erwartung: Zwilling mit Strafen 0.

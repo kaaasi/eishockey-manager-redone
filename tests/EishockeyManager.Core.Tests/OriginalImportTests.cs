@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-import, Teil 2: Import eines Original-Spielstands in den Spielkern (<see cref="GameState.ImportOriginal"/>) nach der
+/// Import eines Original-Spielstands in den Spielkern (<see cref="GameState.ImportOriginal"/>) nach der
 /// Feldkarte in <c>docs/formate/spielstand-original.md</c>. Abnahme laut Arbeitspaket: FILE05, FILE11, FILE16A, FILE29 laden,
 /// Rundreise Speichern/Laden, danach <see cref="GameState.Continue"/> über einen Spieltag und eine Mehrsaisonprobe.
 /// </summary>
@@ -172,8 +172,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
     {
         var (save, database) = Load(file);
         var game = GameState.ImportOriginal(save, database, Seed);
-        // #716 R14G3-02: Spieldauer aufheben und vier echte Wechsel auch passiv fordern; Gegenprobe StartNextSeason → GameOver
-        // ohne Wechsel → rot
+        // Spieldauer aufheben und vier echte Wechsel auch passiv fordern; ohne Wechsel endete StartNextSeason in GameOver.
         output.WriteLine($"{file}: Spieldauer im Stand {game.Setup.Duration}");
         game.Setup.Duration = GameDuration.Unbegrenzt;
         var start = game.Season;

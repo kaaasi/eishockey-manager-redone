@@ -9,7 +9,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur national Teil 4 (A455): Eingriff beim Nationalteam des Bundestrainers im Live-Spiel. [ORIGINAL] Vereinsfeld 0x16 = 6 →
+/// A455: Eingriff beim Nationalteam des Bundestrainers im Live-Spiel. [ORIGINAL] Vereinsfeld 0x16 = 6 →
 /// 0x5434C mit Manager 5 → 0x48E28 (Datei 0x38FC0–0x38FED, 0x48E2B–0x48E5E): Aufstellung bzw. Taktik des Nationalteams „im Spiel“.
 /// Vor dem Teil rot: der Klick auf Kopf/Logo fand keinen Vereinsmanager und öffnete nichts.
 /// </summary>

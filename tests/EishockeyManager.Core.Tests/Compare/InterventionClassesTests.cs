@@ -5,10 +5,10 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #734 (R15-E6 = A): FILE13→14 ist durch den Zustand der DOSBox-Sitzung aus Runde 10 belastet (5 Eingesetzte nach dem Laden,
-/// `file13_2`; frisch geladen voll aufgestellt, Probe des Nutzers 11.11.2026). Konto und aufstellungsabhängige Felder des
+/// FILE13→14 ist durch den Zustand der DOSBox-Sitzung belastet (5 Eingesetzte nach dem Laden,
+/// `file13_2`; frisch geladen voll aufgestellt). Konto und aufstellungsabhängige Felder des
 /// Managervereins sind darum Eingriff (<see cref="HokCompareClasses.Interventions"/>), nicht Remake-Fehler; die Belastung bleibt
-/// verglichen (#730).
+/// verglichen.
 /// </summary>
 public class InterventionClassesTests
 {
@@ -31,7 +31,7 @@ public class InterventionClassesTests
             Assert.False(row.Deviation, row.ToString());
         }
 
-        // Gegenprobe: Die Belastung der Spieler ist kein Eingriff (#730 bleibt sichtbar), andere Vereine ebenso wenig.
+        // Gegenprobe: Die Belastung der Spieler ist kein Eingriff (bleibt sichtbar), andere Vereine ebenso wenig.
         Assert.All(report.Rows.Where(r => r.Path.EndsWith(".Strain", StringComparison.Ordinal)),
             r => Assert.NotEqual(HokCompareClass.Intervention, r.Class));
         Assert.All(report.Rows.Where(r => r.Path.StartsWith("Clubs[23 ", StringComparison.Ordinal)),

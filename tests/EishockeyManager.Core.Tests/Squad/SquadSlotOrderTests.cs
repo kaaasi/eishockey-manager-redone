@@ -4,12 +4,12 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-start</c>, Runde 13, Teil 4: Kaderbefunde aus <c>docs/archiv/analyse/re-runde-13.md</c>, Sitzung 2 und 3.
+/// Kaderbefunde zu Rückennummern, Einsortierung und Aufstellungsfolge:
 /// <list type="bullet">
-/// <item>A091: Nr. = Kaderplatz + 1; Verkauf rückt auf, Kauf nach Spielerart einsortiert (R13GN-01, Stürmer hinten); Auto-Aufstellung und Spiel in Kaderplatzfolge
+/// <item>A091: Nr. = Kaderplatz + 1; Verkauf rückt auf, Kauf nach Spielerart einsortiert (Stürmer hinten); Auto-Aufstellung und Spiel in Kaderplatzfolge
 ///   (vorher kleinste freie Rückennummer und Folge Rolle/Nummer).</item>
 /// <item>A166: Eingesetzte ohne Lauf von 0x426BC über dessen Ersatzrunde (vorher Summe K + T + F ohne Reihum-Auffüllung).</item>
-/// <item>Regressionstest A166 (Review R13RD-06): die Kaderwerte aus FILE05 (Spielstand des Nutzers, Satz 0, Köln) ergeben
+/// <item>Regressionstest A166: die Kaderwerte aus FILE05 (Spielstand des Nutzers, Satz 0, Köln) ergeben
 ///   genau die Reihen und Eingesetzten aus FILE05, mit dem Kauf (DAFFNER hinten) FILE07, ohne HOCK FILE26.</item>
 /// </list>
 /// Namen sind Platzhalter; die Werte (Kondition, Technik, Form) und die Platzfolge stammen aus <c>emtool hok dump</c> der
@@ -151,7 +151,7 @@ public class SquadSlotOrderTests
         var squad = LiveSquad.Create(club, 3, null);
 
         Assert.Equal(club.Players, squad.Players.Select(p => p.Player));
-        Assert.Same(goalie, squad.Players[2].Player); // hinter den beiden Torhütern (Datei 0x42D55, R13GN-01)
+        Assert.Same(goalie, squad.Players[2].Player); // hinter den beiden Torhütern (Datei 0x42D55)
     }
 
     // ---- A166: Rückfall ohne Lauf von 0x426BC -------------------------------------------------------------------------
@@ -198,7 +198,7 @@ public class SquadSlotOrderTests
     /// <summary>
     /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel, passiver und aktiver Manager. In jedem Kader gilt Nr. = Platz + 1.
     /// Im Managerkader behält, wer bleibt, seine Folge (A085: der Saisonwechsel ordnet nicht um, FILE22/FILE23); Neue stehen
-    /// nach Spielerart einsortiert (Datei 0x42D55, R13GN-01).
+    /// nach Spielerart einsortiert (Datei 0x42D55).
     /// </summary>
     [Theory]
     [InlineData(false)]

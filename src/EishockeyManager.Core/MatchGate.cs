@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Zuschauer vor dem Spiel (Spur nutzer-befunde, #837). [ORIGINAL] Die Spielabrechnung 0x544C0 läuft je Paarung
+/// Zuschauer vor dem Spiel. [ORIGINAL] Die Spielabrechnung 0x544C0 läuft je Paarung
 /// <b>vor</b> den Minuten (Spieltagsablauf 0x36B5D, Aufrufe Datei 0x36DBD/0x36F9C): Für jeden Manager des Heimvereins
 /// rechnet sie die Zuschauer (Datei 0x5464A) und legt sie im Satz <c>DGROUP 0x5D99 + 6 · (Manager + 1)</c> ab (+2 Zuschauer,
 /// +1 ausverkauft, Datei 0x54A30–0x54B24); den Satz liest die Zuschauerzeile des Live-Bildschirms (Datei 0x53A11–0x53B37).
@@ -42,7 +42,7 @@ public sealed partial class GameState
 
     private List<PreparedGate> Prepared => PreparedGates.GetValue(this, _ => []);
 
-    /// <summary>Zähler für Proben (Review P3-2): vorbereitete und vorbereitet abgerechnete Paarungen seit dem Aufbau.</summary>
+    /// <summary>Zähler für Proben: vorbereitete und vorbereitet abgerechnete Paarungen seit dem Aufbau.</summary>
     private sealed class GateCounter
     {
         public int Prepared;
@@ -104,7 +104,7 @@ public sealed partial class GameState
     /// [ORIGINAL] 0x544C0 läuft auch hier vor dem Eintrag 0:2/2:0 und prüft je Manager in Indexreihenfolge: Heimverein und
     /// Managerwert 100 (Datei 0x54589) → Ende mit 1, sonst Zuschauer (Datei 0x5464A); Gastverein und Managerwert 100 (Datei
     /// 0x547AA) → Ende mit 2; danach würfelt der Manager der Paarung die eingespielte Reihe (Datei 0x548A8–0x548E7). Die Manager mit
-    /// kleinerem Index als der nicht spielfähige ziehen also Zuschauer und Reihen wie vor einem Spiel (A913, Spur v-rest); der nicht
+    /// kleinerem Index als der nicht spielfähige ziehen also Zuschauer und Reihen wie vor einem Spiel (A913); der nicht
     /// spielfähige und alle späteren ziehen nichts. Die Abrechnung bucht die Zuschauer und danach die Strafe
     /// (<see cref="SettlePreparedGate"/>, wie bisher <see cref="SettleMatchGate"/>). Managerwert 100 = Verein mit
     /// <see cref="Club.ForfeitsMatch"/> eines nicht entlassenen Managers (<see cref="MarkShortHandedClubs"/>).
@@ -152,7 +152,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Rest des Managerblocks von 0x544C0 vor einer Spielwertung für einen Manager mit kleinerem Index als der nicht spielfähige
-    /// (A961, R23-E1 = A, Nutzer 23.11.2026; im gespielten Spiel zählt <c>MatchEngine.Credit</c> dasselbe nach dem Spiel, das bei
+    /// (A961, im gespielten Spiel zählt <c>MatchEngine.Credit</c> dasselbe nach dem Spiel, das bei
     /// der Spielwertung endet). Zieht keinen Zufall.
     /// <list type="bullet">
     /// <item>[ORIGINAL] Spiele: Kaderplatzschleife Datei 0x54918–0x5499E zählt jeden Aufgestellten (+0x0A ≠ 0 und +0x15 ≠ 0) im

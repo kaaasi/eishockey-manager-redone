@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur hok-import, Teil 5 (A338/A339): Speichern-Dialog mit 53 Einträgen wie in der DOSBox-Aufnahme – Vergleich mit den Bildern
+/// (A338/A339): Speichern-Dialog mit 53 Einträgen wie in der DOSBox-Aufnahme – Vergleich mit den Bildern
 /// des Referenz-Repos (<c>original/spielstaende/bilder/a338_1…3</c>). Die Namen entsprechen der Aufnahme (Verzeichnisse HIGH, KB,
 /// TORE; AUTOSAVE, FILE…, KOPIE01–KOPIE30 als Spielstände), der Inhalt von KOPIE30 ist FILE46 (Kopf für das Infofeld).
 /// Ausführen: <c>dotnet run --project src/EishockeyManager.Tools -- screens gamedata &lt;ziel&gt; speichern-original</c>.

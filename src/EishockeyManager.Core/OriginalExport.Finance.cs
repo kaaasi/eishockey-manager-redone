@@ -28,7 +28,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Werbeverträge 0xC15B + 0x6E · m (11 Flächen zu 10 Byte) und Angebote 0xC313 + 0x1F4 · m + 0x64 · Art + 10 · Partner.
-    /// [ORIGINAL] Logo +7 = Partner (FILE05, FILE76); Option +6 mit Bit 0x80 = „Kündbar.“ (A582). [ORIGINAL] A614 (Runde 23): bei
+    /// [ORIGINAL] Logo +7 = Partner (FILE05, FILE76); Option +6 mit Bit 0x80 = „Kündbar.“ (A582). [ORIGINAL] A614: bei
     /// Banden +4 = Vertragsnummer aus DGROUP 0x17C, danach 0x17C + 1 (Datei 0x2BB5B–0x2BB80, FILE76: Nummern 1 und 2, 0x17C = 3).
     /// [APPROX] Nummern 1 … n in der Folge der Verträge (Manager, dann Abschluss), 0x17C = n + 1 – das Original zählt auch
     /// abgelaufene Verträge; bei Trikot, Fernsehen und Eis ist +4 im Original die Bandenzahl des Angebots, die der Vertrag im Remake

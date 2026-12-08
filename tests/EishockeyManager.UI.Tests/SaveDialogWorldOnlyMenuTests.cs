@@ -7,9 +7,9 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 3, Welle C: Laden/Sichern-Dialog und automatisches Speichern (Spur speichern-dialog) im
-/// Spielmodus „nur Weltkugel“ mit Menü des Bundestrainers (Spur wettbewerbe-weltkugel). Keine der beiden Spuren
-/// kannte die andere; geprüft wird das Zusammenspiel über die Oberfläche.
+/// Laden/Sichern-Dialog und automatisches Speichern im
+/// Spielmodus „nur Weltkugel“ mit Menü des Bundestrainers;
+/// geprüft wird das Zusammenspiel über die Oberfläche.
 /// </summary>
 public class SaveDialogWorldOnlyMenuTests : IDisposable
 {
@@ -52,7 +52,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
     public void WorldOnly_SaveThenLoad_ThroughDialog_InCoachMenu()
     {
         var (d, _) = StartWorldOnly(autoSave: false);
-        // #195: „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
+        // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         var game = d.Host.Game!;
         Assert.NotNull(game.NationalCoach);
         var saved = Saved(game);
@@ -108,7 +108,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
     }
 
     /// <summary>
-    /// R3C-01 (Review Integration Welle C, Issue siehe PR #89): Im Hot-Seat bleibt beim Weitergeben an den nächsten
+    /// Im Hot-Seat bleibt beim Weitergeben an den nächsten
     /// Manager das Hauptmenü stehen. Auch dieser neue Zug ist ein Hauptmenü-Aufruf (em.exe 0x44E49–0x44E69: Prüfung auf 10
     /// vor der Erhöhung, für jeden Manager). Zwei sonst gleiche Abläufe – einmal mit Kachelbesuch nach jedem Zug, einmal
     /// ohne – müssen zur selben Zeit dieselben automatischen Spielstände schreiben.

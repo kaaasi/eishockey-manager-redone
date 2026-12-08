@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
-/// Seiten der Kacheln „Paarungen 1. Liga / 2. Liga / Oberliga“ und ihre gemerkte Seite (A280, Spur ui-rest Teil 1).
+/// Seiten der Kacheln „Paarungen 1. Liga / 2. Liga / Oberliga“ und ihre gemerkte Seite (A280).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Die drei Kacheln übergeben dem Seitenwähler 0x3A88A die Seite aus DGROUP 0x5125 (eine Stelle für alle drei
 ///   Ligen) mit der Liga als Wettbewerb und merken dessen Rückgabe dort (Datei 0x4587E–0x45891; Sprungtabelle cs:0x290F,

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur pixel-wettbewerbe (Runde 6): Wettbewerbsbildschirme mit dem Zustand der neuen Referenzbilder
+/// Wettbewerbsbildschirme mit dem Zustand der neuen Referenzbilder
 /// (<c>docs/referenz-videos.md</c>). Jedes Bild heißt wie seine Vorlage; Vergleichswerte in <c>docs/wettbewerbe.md</c>.
 /// </summary>
 internal static class WettbewerbeVideo

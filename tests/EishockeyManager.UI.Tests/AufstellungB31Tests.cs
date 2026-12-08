@@ -8,7 +8,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur aufstellung Teil 1, B31 (A892, A893, A956, A959, A960; B31 = A, Nutzer 24.11.2026): Verlassen von Aufstellung und Taktik
+/// B31 (A892, A893, A956, A959, A960): Verlassen von Aufstellung und Taktik
 /// schreibt wie im Original ohne Bedingung – 0x952C (Datei 0x41513–0x4151A) bzw. 0x48E62 (Aufruf Datei 0x48E19). Das bloße Öffnen
 /// ändert nichts (AGENTS.md §4). Vorher (rot): nur nach einer Änderung, die Taktik des Bundestrainers gar nicht.
 /// </summary>

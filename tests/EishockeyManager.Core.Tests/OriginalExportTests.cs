@@ -4,9 +4,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-export, Teil 1: Export eines Remake-Spielstands als Original-Spielstand <c>*.HOK</c> (<see cref="OriginalExport"/>).
+/// Export eines Remake-Spielstands als Original-Spielstand <c>*.HOK</c> (<see cref="OriginalExport"/>).
 /// Prüft Aufbau (Länge, Kennungen, Prüfsummen), die Lesbarkeit mit <see cref="OriginalSaveGame.Read"/> und den Import des
-/// Ergebnisses; die Rundreisen stehen in <see cref="OriginalExportRoundTripTests"/> (Teil 2).
+/// Ergebnisses; die Rundreisen stehen in <see cref="OriginalExportRoundTripTests"/>.
 /// </summary>
 public sealed class OriginalExportTests
 {
@@ -60,7 +60,7 @@ public sealed class OriginalExportTests
     }
 
     /// <summary>
-    /// B1 (Review 2026-11-10, R727P-03): Die Teamwerte der Computervereine far:9657 + 0x18 … 0x1D schreibt der Export absolut
+    /// Die Teamwerte der Computervereine far:9657 + 0x18 … 0x1D schreibt der Export absolut
     /// (Datenbankwert + Abweichung des Remakes, wie <see cref="MatchEngine.ClubFieldValues"/>), auch vor dem ersten Spiel (Werte noch
     /// nicht gezogen); vorher stand dort 0 (Spielstart) bzw. die Abweichung (Stärke 15–24). Geprüft: (1) die Bytes gleichen den
     /// Feldwerten des Remakes; (2) die mittlere Stärke (Σ 0x18–0x1D) / 6 je Liga liegt im Bereich der Originalstände FILE01–FILE49A
@@ -120,7 +120,7 @@ public sealed class OriginalExportTests
     /// </summary>
     private const int DriftMargin = 10;
 
-    /// <summary>B1/#729: Der Import übernimmt die Teamwerte so, dass die Feldwerte des Remakes den Bytes des Originals gleichen.</summary>
+    /// <summary>B1/Der Import übernimmt die Teamwerte so, dass die Feldwerte des Remakes den Bytes des Originals gleichen.</summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
     [InlineData("FILE05.HOK")]
@@ -140,7 +140,7 @@ public sealed class OriginalExportTests
     }
 
     /// <summary>
-    /// B2 (Review 2026-11-10, R727P-02): Umlaute wie im Original. (1) Jeder Vereinsname der Datenbank mit Umlaut (Ä Ö Ü ß) kodiert
+    /// Umlaute wie im Original. (1) Jeder Vereinsname der Datenbank mit Umlaut (Ä Ö Ü ß) kodiert
     /// <see cref="OriginalSaveWriter.Encode"/> zu den Bytes der Datenbank (Ö = 0x99). (2) Spielernamen kopiert das Original roh aus der
     /// Datenbank (Ö meist 0x99, BRANNSTRÖM mit 0x5C): Im Export eines neuen Spiels trägt jeder Poolsatz mit Umlaut genau die Bytes
     /// der Datenbank. (3) Ohne Datenbankvorlage weicht <see cref="OriginalSaveWriter.Encode"/> nur bei 0x5C-Namen ab.
@@ -201,7 +201,7 @@ public sealed class OriginalExportTests
     }
 
     /// <summary>
-    /// R727P-04 (Nachprüfung 2026-11-10 N1): Jedes Namensfeld im Pool (far:8253 +0x00–0x11) trägt bis zur Endnull genau den Namen
+    /// Jedes Namensfeld im Pool (far:8253 +0x00–0x11) trägt bis zur Endnull genau den Namen
     /// des Remake-Spielers an diesem Index und danach nur Nullbytes – für einen neuen Stand und nach n Spieltagen. Jeder Index gehört
     /// genau einem Spieler: Die Kaderplätze des Managers (5DC3 +0x0F) sind verschieden; ein Kaderspieler ohne eigenen Poolplatz
     /// verdrängt nur einen freien Ligaspieler seiner Art (nie Markt, vergeben oder Nationalspieler, Plätze 180–199), und zwar wie

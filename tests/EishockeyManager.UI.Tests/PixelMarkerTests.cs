@@ -9,7 +9,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur pixel-marker Teil 1: R-K2 (Datei 0x4CCB4), R-K3 (0x35D5D), R-K4 (0x2A6A2), R-K5 (0x28030).
+/// R-K2 (Datei 0x4CCB4), R-K3 (0x35D5D), R-K4 (0x2A6A2), R-K5 (0x28030).
 /// Vorlage ist die Disassembly von em.exe (<c>docs/archiv/analyse/re-rest.md</c>), nicht das Videobild.
 /// </summary>
 public class PixelMarkerTests
@@ -75,7 +75,7 @@ public class PixelMarkerTests
             else if (shadowProbe.Pixels[i] == 0)
                 Assert.Equal(0, s.Pixels[i]);
         }
-        // R12PM-01: 0x130EE teilt das Argument 60 durch 3 → 20 Takte ≈ 1,1 s; Video bundestrainer_00120/00157/00246: ein Bild.
+        // 0x130EE teilt das Argument 60 durch 3 → 20 Takte ≈ 1,1 s; Video bundestrainer_00120/00157/00246: ein Bild.
         Assert.InRange(MatchDayScreen.BannerFrames, 60, 72);
         Assert.Equal(66, MatchDayScreen.BannerFrames);
     }

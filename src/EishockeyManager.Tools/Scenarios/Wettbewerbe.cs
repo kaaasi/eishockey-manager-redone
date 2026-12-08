@@ -32,7 +32,7 @@ internal static class Wettbewerbe
         var game = d.Host.Game!;
 
         // Paarungen → DEB-Pokal: erste Runde der laufenden Saison
-        d.Host.Show(new DebCupDrawScreen(d.Host, new MainMenuScreen(d.Host))); // Kachel zeigt seit R4-01 die Übersicht
+        d.Host.Show(new DebCupDrawScreen(d.Host, new MainMenuScreen(d.Host))); // Kachel zeigt die Übersicht
         d.Frame(); d.Save("01_debpokal_auslosung");
         d.Advance();
 
@@ -106,7 +106,7 @@ internal static class Wettbewerbe
         d.Move(300, 225); d.Save("00_gruppe1_video_13_13");
         d.Host.Show(new MainMenuScreen(d.Host));
 
-        d.OpenTile("Tabelle WM"); // #194: „Paarungen → WM“ ist die Paarungsansicht (Ablauf cup-paarungen)
+        d.OpenTile("Tabelle WM"); // „Paarungen → WM“ ist die Paarungsansicht (Ablauf cup-paarungen)
         d.Frame(); d.Save("01_gruppe1");
         d.Click(WorldCupScreen.GroupButton.X + 5, WorldCupScreen.GroupButton.Y + 5);
         d.Frame(); d.Save("02_gruppe2");
@@ -120,7 +120,7 @@ internal static class Wettbewerbe
         }
         d.Host.Show(new WorldCupScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame(); d.Save("03_gruppe1_gespielt");
-        // A293 (Spur nationalteam Runde 13): Endrundenspiele über „Paarungen → WM“ wie im Original.
+        // A293: Endrundenspiele über „Paarungen → WM“ wie im Original.
         d.Host.Show(new CupPairingsScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();
         d.Click(CupPairingsScreen.Buttons[1].X + 5, CupPairingsScreen.Buttons[1].Y + 5);
@@ -214,7 +214,7 @@ internal static class Wettbewerbe
     }
 
     /// <summary>
-    /// Spur wettbewerbe-weltkugel: Spielvorbereitung mit Spielmodus „nur Weltkugel“ und Hauptmenü des Bundestrainers
+    /// Spielvorbereitung mit Spielmodus „nur Weltkugel“ und Hauptmenü des Bundestrainers
     /// (nach dem Sprung zum ersten WM-Termin, Kachelsperren). Kein Videobeleg für Modus 1.
     /// </summary>
     [Scenario("weltkugel")]
@@ -235,7 +235,7 @@ internal static class Wettbewerbe
         d.Move(100, 150); d.Save("03_spielvorbereitung_kein_modus");
         d.Click(SetupScreen.ModeGlobe.X + 5, SetupScreen.ModeGlobe.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        // #195 (Spur nationalteam-2): „Los jetzt!“ hält sofort am ersten WM-Termin; ein Menü vor der Ernennung gibt es nicht.
+        // „Los jetzt!“ hält sofort am ersten WM-Termin; ein Menü vor der Ernennung gibt es nicht.
         d.Move(10, 230); d.Save("06_bundestrainer_erster_wm_termin");
         d.Click(MainMenuScreen.BigTile(1).X + 10, MainMenuScreen.BigTile(1).Y + 10);
         d.Move(10, 230); d.Save("07_bundestrainer_mannschaft");
@@ -248,7 +248,7 @@ internal static class Wettbewerbe
     }
 
     /// <summary>
-    /// Spur nationalteam-2: Aufstellung und Taktik des Nationalteams im Modus „nur Weltkugel“. Die Aufstellung wird
+    /// Aufstellung und Taktik des Nationalteams im Modus „nur Weltkugel“. Die Aufstellung wird
     /// wie im Video `bundestrainer_00056` belegt (gleiche Zeilen: TW 2, Blöcke 14 15 16/4 5, 17 18 20/6 7,
     /// 19 21 22/8 11, Reserve 1 3 9 10 25 26 – „Eingesetzt: 22“), damit Bild und Video Zeile für Zeile vergleichbar sind.
     /// </summary>
@@ -264,7 +264,7 @@ internal static class Wettbewerbe
         d.Type("LetsShow");
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
-        d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // #195: Halt am ersten WM-Termin
+        d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
         var game = d.Host.Game!;
         game.AutoNominate();
         d.OpenTile("Aufstellung");
@@ -291,7 +291,7 @@ internal static class Wettbewerbe
     }
 
     /// <summary>
-    /// Spur wettbewerbe-weltkugel: Hauptmenü im Spielmodus „nur Fahne“ mit gesperrten WM-Kacheln – für den
+    /// Hauptmenü im Spielmodus „nur Fahne“ mit gesperrten WM-Kacheln – für den
     /// Pixelvergleich mit dem Karriere-Video (Tabellen: <c>karriere_00443</c>, Stärken: <c>karriere_03730</c>).
     /// </summary>
     [Scenario("nurfahne")]
@@ -319,7 +319,7 @@ internal static class Wettbewerbe
     }
 
     /// <summary>
-    /// Spur weltkugel-dosbox: Modus „nur Weltkugel“ nach dem Sprung – Reihe Manager mit offener „Highscore“
+    /// Modus „nur Weltkugel“ nach dem Sprung – Reihe Manager mit offener „Highscore“
     /// (DOSBox <c>dosbox/nur-weltkugel/07</c>) und „WM-Endrundenspiele“ vor den Spielen (<c>24</c>).
     /// </summary>
     [Scenario("weltkugel-dosbox")]

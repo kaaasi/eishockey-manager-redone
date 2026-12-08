@@ -71,7 +71,7 @@ public sealed partial class GameState
     /// <summary>
     /// Höchstbetrag, der in einer Buchung von der Bank geholt werden kann.
     /// [ORIGINAL] em.exe Datei 0x5977C–0x598DC (Auswahl Bank, links): 6.000.000 Drittel-DM minus Schuld bei der Bank, mindestens
-    /// das Sparbuch – also max(2 Mio. DM − Kredit, Sparbuch), nicht Sparbuch plus freier Kreditrahmen (Teil 5, G4).
+    /// das Sparbuch – also max(2 Mio. DM − Kredit, Sparbuch), nicht Sparbuch plus freier Kreditrahmen (G4).
     /// </summary>
     public long MaxWithdrawal(Manager manager)
     {
@@ -183,7 +183,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Geld von einem Mitmanager holen: zuerst die eigene Forderung an ihn einziehen, den Rest leihen – im lokalen Spiel
-    /// sofort und ohne seine Zustimmung (Entscheidung Nutzer E2, docs/archiv/analyse/re-geld.md). Liefert den bewegten Betrag.
+    /// sofort und ohne seine Zustimmung (docs/archiv/analyse/re-geld.md). Liefert den bewegten Betrag.
     /// [ORIGINAL] em.exe Datei 0x59269–0x5932B (links): Konto += v, Konto des anderen −= v (darf negativ werden),
     /// eigenes Darlehensfeld −= v, seines += v; der Mitmanager wird nicht gefragt.
     /// </summary>

@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Befund NB-01 (#205): „und tschüß…“ (große Kachel 7) beendet im Original das Programm nach einer Sicherheitsfrage,
+/// Befund NB-01: „und tschüß…“ (große Kachel 7) beendet im Original das Programm nach einer Sicherheitsfrage,
 /// der nächste Tag startet nur per Klick auf das Vereinslogo der Infoleiste; die Leertaste hat im Hauptmenü keine
 /// Funktion (em.exe Datei 0x45483–0x4555C, Frage 0x45C33).
 /// </summary>

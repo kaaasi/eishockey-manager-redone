@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Transferregeln nach em.exe Overlay 0x118 (Spur <c>transfer-original</c>). Beträge in <b>Drittel-DM</b> wie im Original
+/// Transferregeln nach em.exe Overlay 0x118. Beträge in <b>Drittel-DM</b> wie im Original
 /// (Kaderplatz +0x2C, Eingabe · 3 über DGROUP 0x79D/0x7A1, Datei 0x4727B); 32-Bit-Arithmetik mit Überlauf wie LXMUL/LDIV.
 /// Beschreibung und Fundstellen: <c>docs/transfer.md</c>.
 /// </summary>

@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-transfer, Teil 1 (Inventur P1 Nr. 7, A170): Kadergröße der Managervereine zu Spielbeginn.
+/// (Inventur P1 Nr. 7, A170): Kadergröße der Managervereine zu Spielbeginn.
 /// [ORIGINAL] em.exe Datei 0x29A3F: Tabelle DGROUP 0x169 wird mit <c>[0x11A] · 4 + Gruppe</c> gelesen (0x11A = Start-Liga),
 /// Bytes 2/10/13/0, 2/9/11/0, 2/8/10/0 (Datei 0x16F39). Der Spiel-Level (0x118) wirkt nicht.
 /// </summary>

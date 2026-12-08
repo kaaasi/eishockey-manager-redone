@@ -5,7 +5,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befund R2-07 (A04): Feste und zufällige Vereinswahl dürfen keinen Verein doppelt vergeben.
+/// A04: Feste und zufällige Vereinswahl dürfen keinen Verein doppelt vergeben.
 /// </summary>
 public class ClubAssignmentTests
 {
@@ -36,7 +36,7 @@ public class ClubAssignmentTests
             Assert.Equal(12, game.LeagueClubs(league).Count());
     }
 
-    /// <summary>Gegenbeispiel aus dem Review, synthetisch: zufällig aus dem Mittelfeld, danach fest auf jeden Mittelfeldverein.</summary>
+    /// <summary>Gegenbeispiel, synthetisch: zufällig aus dem Mittelfeld, danach fest auf jeden Mittelfeldverein.</summary>
     [Fact]
     public void RandomThenFixed_SameBand_NeverShared()
     {
@@ -107,7 +107,7 @@ public class ClubAssignmentTests
         Assert.Throws<ArgumentException>(() => NewGame.Create(TestGames.CreateDatabase(), setup, 0));
     }
 
-    /// <summary>Gegenbeispiel aus dem Review mit der Originaldatenbank (übersprungen ohne Originaldateien).</summary>
+    /// <summary>Gegenbeispiel mit der Originaldatenbank (übersprungen ohne Originaldateien).</summary>
     [GameDataFact]
     public void ReviewCounterexample_OriginalDatabase_Seed0()
     {

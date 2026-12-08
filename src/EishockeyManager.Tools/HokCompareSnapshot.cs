@@ -12,7 +12,7 @@ namespace EishockeyManager.Tools;
 public sealed record HokCompareEntry(string Path, string Field, string Value, string? Container = null);
 
 /// <summary>
-/// Abdruck eines Spielstands für den Abgleich (Spur abgleich-original, Teil 1): alle Instanzfelder wie im eigenen Spielstandformat
+/// Abdruck eines Spielstands für den Abgleich: alle Instanzfelder wie im eigenen Spielstandformat
 /// (<see cref="SaveGame"/>: Feldnamen ohne Backing-Field-Hülle, Typnamen ohne Namensraum), rekursiv als flache Liste.
 /// </summary>
 /// <remarks>

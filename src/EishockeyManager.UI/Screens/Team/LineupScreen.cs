@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// und zwei Verteidigern (Rückennummern auf kleinen Knöpfen aus kb\2) und der Torhüter (TW).
 /// </summary>
 /// <remarks>
-/// [ORIGINAL] Bedienung wie beim Nationalteam (derselbe Code, Datei 0x40364; A010, Spur kader-start Runde 14 Teil 6):
+/// [ORIGINAL] Bedienung wie beim Nationalteam (derselbe Code, Datei 0x40364; A010):
 /// Linksklick in einen Block bzw. den Torhüterkasten wählt die Reihe (Nummer in Farbe 0x10, Datei 0x40890–0x40943); ein
 /// Linksklick auf einen belegten Platz leert ihn zusätzlich (Datei 0x40AA3–0x40D0D, danach nicht eingesetzt). Klick auf einen
 /// Spieler der Liste: <see cref="Club.ClickPlayer"/> (Linksklick in die gewählte Reihe oder Aufgestellten heraus, Rechtsklick
@@ -25,7 +25,7 @@ public sealed class LineupScreen : Screen
     public static readonly Rect Window = new(1, 14, 240, 209);
     /// <summary>
     /// Grundlinie der Kopfzeile; die Linie liegt zwei Zeilen tiefer. [ORIGINAL] em.exe Datei 0x424DF–0x42525 (Text
-    /// 0x30:0x831 auf der Grundlinie, Linie 0x30:0x995 bei Grundlinie + 2); Vorlage folge01_00528 (Spur pixel-verein, PV-02).
+    /// 0x30:0x831 auf der Grundlinie, Linie 0x30:0x995 bei Grundlinie + 2); Vorlage folge01_00528 (PV-02).
     /// </summary>
     public const int HeaderBaseline = 23;
 
@@ -47,7 +47,7 @@ public sealed class LineupScreen : Screen
     public static Rect SlotButton(LineupSlot slot) => SlotButton(slot, sixthOpen: false);
 
     /// <summary>
-    /// Knopf eines Aufstellungsplatzes. [ORIGINAL] #939 (A937): Mit offenem sechsten Feldspielerplatz (<see cref="LineupGrid.SixthOpen"/>)
+    /// Knopf eines Aufstellungsplatzes. [ORIGINAL] (A937): Mit offenem sechsten Feldspielerplatz (<see cref="LineupGrid.SixthOpen"/>)
     /// hat die Abwehrhälfte der Reihe 1 drei Knöpfe auf den x-Werten des Sturms (Original x 0x102 + 0x12 · i statt 0x10B, Datei
     /// 0x40681–0x4068D und 0x413E8–0x414B4); geschlossen ist der sechste Platz unsichtbar (<see cref="Rect"/> der Breite 0).
     /// </summary>
@@ -90,7 +90,7 @@ public sealed class LineupScreen : Screen
     private readonly Func<Screen>? _tactics;
 
     /// <summary>
-    /// Kennwert „im Spiel“ (DGROUP 0x2D6 + Manager über 0x48E28; Spur livespiel-ui-2 B3): Regeln aus
+    /// Kennwert „im Spiel“ (DGROUP 0x2D6 + Manager über 0x48E28): Regeln aus
     /// <see cref="Club.ClickPlayerInMatch"/> und <see cref="Club.ClearLineupSlotInMatch"/>, Kopfzeile 0x40290.
     /// </summary>
     public bool InMatch { get; init; }
@@ -139,7 +139,7 @@ public sealed class LineupScreen : Screen
 
         var wasAuto = Club.AutoLineupEnabled;
         HandleInput(input);
-        // [ORIGINAL] em.exe Datei 0x40ADE (Integration Runde 11, wettbewerbe-spiel Teil 8): Ein Eingriff von Hand schaltet die
+        // [ORIGINAL] em.exe Datei 0x40ADE: Ein Eingriff von Hand schaltet die
         // Einstellung „automatisch aufstellen“ ab und meldet „Auto-Aufstellung / ist deaktiviert !“ (DGROUP 0x124D; Texte
         // Datei 0x1AE4B/0x1AE5C). [ORIGINAL] Kommt eine zweite Meldung hinzu (Datei 0x40B55, 0x40EB9), steht „ist deaktiviert !“
         // vorn, die zweite danach – auch wenn der Klick nichts ändert (A807, Beleg `k07_meldung.py`, Datei 0x40ACF–0x40B55).
@@ -156,7 +156,7 @@ public sealed class LineupScreen : Screen
         var rows = TeamUi.Rows(Club);
         // [ORIGINAL] em.exe 0x400E9–0x4010D bzw. 0x4084E–0x40872: rechte Maustaste (Ereignis 3) über der Namensspalte
         // (34 < x < 96) einer Zeile der Hinweiszeilen-Rechnung 0x41683 öffnet das Spielerdaten-Fenster 0x041AC
-        // (Spur statistiken-verein; Sichtbarkeit über PlayerDataContext.Create).
+        // (Sichtbarkeit über PlayerDataContext.Create).
         if (input.RightClick && input.MouseX is > 0x22 and < 0x60 && Host.Game is { } game
             && PlayerHintLine.Row(PlayerListLayout.Lineup(rows.Count), input.MouseY) is var hit and >= 0 && hit < rows.Count
             && Statistics.PlayerStatisticsScreen.OpenPlayerData(_info, game, rows[hit]))
@@ -244,7 +244,7 @@ public sealed class LineupScreen : Screen
 
     /// <summary>
     /// Verlassen (Datei 0x41506–0x4151A): [ORIGINAL] 0x952C schreibt die Felder des Managervereins aus der Aufstellung ohne
-    /// Bedingung (<see cref="GameState.OnLineupLeft"/>, A858; B31 = A, Nutzer 24.11.2026) – auch ohne Änderung und im Spiel
+    /// Bedingung (<see cref="GameState.OnLineupLeft"/>, A858) – auch ohne Änderung und im Spiel
     /// (dieselbe Funktion 0x40364). Das bloße Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
     private void Leave(Screen next)
@@ -255,7 +255,7 @@ public sealed class LineupScreen : Screen
 
     /// <summary>
     /// Meldungen (Texte aus em.exe); „Schon 22 Mann / im Team !“ aus DGROUP 0x11D5. [ORIGINAL] Die Aufstellung ruft für alle Fälle die
-    /// Kurzmeldung 0x0C0B8 – ohne Knopf, schließt von selbst. E2 (Spur kader-transfer Teil 4, docs/archiv/analyse/re-runde-12.md):
+    /// Kurzmeldung 0x0C0B8 – ohne Knopf, schließt von selbst. E2 (docs/archiv/analyse/re-runde-12.md):
     /// Ein Gesperrter oder Verletzter aus der Kaderliste ergibt „Spieler ist“ / „Gesperrt.“ bzw. „Verletzt.“ (Datei 0x40E01–0x40E27,
     /// Zeile 2 aus DGROUP 0xB88/0xB84, gemeinsamer Aufruf 0x40EB9); Zeile 1 ist fester Text, kein Name. „noch gesperrt !“ gehört zum
     /// Klick auf den Platz (siehe <see cref="ClickLines"/>, Datei 0x40B55). „Keine Reihe / ausgewählt !“ (DGROUP 0x1221),
@@ -353,7 +353,7 @@ public sealed class LineupScreen : Screen
             if (dressed.Contains(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
                 s.Text(mini, 185, y, TeamUi.StatusText(club.StatusOf(p)), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
-            // A184, Integration Runde 12, R12I-01).
+            // A184).
             s.TextRight(mini, 231, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
         }
@@ -401,7 +401,7 @@ public sealed class LineupScreen : Screen
     }
 
     /// <summary>
-    /// A808 (Dateigrenze erweitert, Entscheidung Leitstelle 22.11.2026): Strafbank-Stand im Spiel aus dem Spielkern
+    /// A808 (Dateigrenze erweitert): Strafbank-Stand im Spiel aus dem Spielkern
     /// (<see cref="MatchEngine.PenaltyBoxMinutes"/>); außerhalb des Spiels 0. Nur Abfrage, keine Änderung am Spielzustand.
     /// </summary>
     private int PenaltyMinutes(Player p) => InMatch ? MatchEngine.PenaltyBoxMinutes(Club, p) : 0;

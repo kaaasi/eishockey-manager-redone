@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur ui-rest (Runde 17), Teil 2: Ereignissymbole im Fenster „Saisonende“ (Raster und Rahmen 0x06CA6/0x06CDF, Symbol 9 der
+/// Ereignissymbole im Fenster „Saisonende“ (Raster und Rahmen 0x06CA6/0x06CDF, Symbol 9 der
 /// Jugend, Datei 0x27302) und der Hintergrund der Verhandlungen am Saisonende (Datei 0x27BDB–0x27CBD, DOSBox-Bild <c>file46_3</c>).
 /// </summary>
 public class SeasonEndEventSymbolsScreenTests
@@ -128,7 +128,7 @@ public class SeasonEndEventSymbolsScreenTests
     }
 
     /// <summary>
-    /// Je <see cref="SeasonEvent.YouthJoined"/> des Spielkerns (Spur kader-rest #791) ein Symbol 9 nach allen übrigen Symbolen
+    /// Je <see cref="SeasonEvent.YouthJoined"/> des Spielkerns ein Symbol 9 nach allen übrigen Symbolen
     /// ([ORIGINAL] Datei 0x27302–0x2730F nach den Einzelprämien 0x2717F–0x2725D), auch wenn die Ereignisse vorn stehen; nie das
     /// Ersatzsymbol 6 der Statusbit-Auswahl. Gegenprobe: ohne Jugend bleibt die Liste wie vorher.
     /// </summary>

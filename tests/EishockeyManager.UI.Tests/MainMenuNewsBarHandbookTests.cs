@@ -7,8 +7,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur menue-befunde (Runde 7): Nachrichtenleiste nur mit Nachricht (#170) und Handbuchfrage des Originals (#185,
-/// bewusst nicht übernommen, <c>docs/portierung.md</c>, <c>docs/reverse-engineering.md</c> „Kopierschutz“).
+/// Nachrichtenleiste nur mit Nachricht und Handbuchfrage des Originals; der Kopierschutz
+/// ist bewusst nicht übernommen (<c>docs/portierung.md</c>, <c>docs/reverse-engineering.md</c> „Kopierschutz“).
 /// </summary>
 public class MainMenuNewsBarHandbookTests
 {
@@ -23,7 +23,7 @@ public class MainMenuNewsBarHandbookTests
     }
 
     /// <summary>
-    /// PV-08 (#170): Hauptmenü ohne Nachricht und ohne große Kachel zeigt den Hintergrund, keine Leiste
+    /// PV-08: Hauptmenü ohne Nachricht und ohne große Kachel zeigt den Hintergrund, keine Leiste
     /// (Vorlagen eisbaeren_f01_00348, speedrun_t1_00121, eisbaeren_f16_00106, eisbaeren_f24_00040, _00424).
     /// [ORIGINAL] em.exe Datei 0x4527C–0x45291.
     /// </summary>
@@ -46,7 +46,7 @@ public class MainMenuNewsBarHandbookTests
         d.StartNewGame();
         var game = d.Host.Game!;
         game.Notify(game.ActiveManager, "Verletzung außerhalb des Spiels:", "A.BRESAGK (Oberschenkelzerrung)");
-        d.Host.Current!.Enter(); // Menü neu aufbauen (im Spiel kommt die Nachricht mit dem Tagesablauf; ui-meldungen Teil 4, 0x4527C)
+        d.Host.Current!.Enter(); // Menü neu aufbauen (im Spiel kommt die Nachricht mit dem Tagesablauf; 0x4527C)
         d.Move(1, 1);
         Assert.False(BarAreaEqualsBackground(d), "neue Nachricht zeigt die Leiste");
 
@@ -71,7 +71,7 @@ public class MainMenuNewsBarHandbookTests
 
     /// <summary>
     /// Handbuchfrage („PASSWORTABFRAGE“, em.exe Datei 0x4CD46; Aufrufe 0x34DB7, 0x4387B, 0x566AC): Das Remake übernimmt
-    /// sie nicht (Entscheidung Nutzer, 30.10.2026). Das Original fragt beim Spielstart mit Wahrscheinlichkeit 1/3 und
+    /// sie nicht. Das Original fragt beim Spielstart mit Wahrscheinlichkeit 1/3 und
     /// bleibt nach zwei falschen Antworten hängen; hier laufen Spielstart und die ersten Spieltage ohne Abfrage durch.
     /// </summary>
     [GameDataFact]
@@ -90,7 +90,7 @@ public class MainMenuNewsBarHandbookTests
         }
     }
 
-    /// <summary>Kein Bildschirm des Remakes ist eine Handbuch- oder Passwortabfrage (keine Spur soll sie mitportieren).</summary>
+    /// <summary>Kein Bildschirm des Remakes ist eine Handbuch- oder Passwortabfrage.</summary>
     [Fact]
     public void NoScreenImplementsTheManualQuestion()
     {

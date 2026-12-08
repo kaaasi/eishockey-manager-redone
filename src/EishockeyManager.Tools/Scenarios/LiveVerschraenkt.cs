@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur live-verschraenkt (S01, <c>docs/analyse/live-spieltag.md</c>): Ligaspieltag mit zwei bzw. drei Managerpaarungen in
+/// (S01, <c>docs/analyse/live-spieltag.md</c>): Ligaspieltag mit zwei bzw. drei Managerpaarungen in
 /// verschiedenen Ligen; alle Reihen stehen von Minute 1 an und laufen gleichzeitig (Vergleich mit <c>duell_s2a_01126</c>).
 /// </summary>
 internal static class LiveVerschraenkt

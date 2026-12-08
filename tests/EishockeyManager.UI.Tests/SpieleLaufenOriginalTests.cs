@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// L3 (Runde 18, Spur <c>livespiel-ui</c> B1): „Spiele laufen“ ohne Live-Anzeige, em.exe Datei 0x37B82–0x37C5C mit der
+/// „Spiele laufen“ ohne Live-Anzeige, em.exe Datei 0x37B82–0x37C5C mit der
 /// Spieluhr 0x51E90 (Balken 0x533D0, Ziffern 0x53234). Beleg im Video: <c>karriere_02315</c> (Minute 08, oberer Balken
 /// 32 Pixel gelb, die beiden anderen rot, Ziffern „0“ ab x 96 und „8“ ab x 106).
 /// </summary>

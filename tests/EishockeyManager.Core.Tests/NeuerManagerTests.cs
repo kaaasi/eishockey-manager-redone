@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur neuer-manager (#847, R18-E5 = A): Ein über „Neuer“ hinzukommender Manager tauscht seinen gewählten Verein wie im
+/// Ein über „Neuer“ hinzukommender Manager tauscht seinen gewählten Verein wie im
 /// Original in die Start-Liga des Spiels (em.exe Datei 0x29C3B–0x29CF7, Tausch 0x36169 mit Schalter 0x80). Belege:
 /// <c>docs/reverse-engineering.md</c>, Abschnitt „Neuer Manager mitten in der Saison“.
 /// </summary>
@@ -55,7 +55,7 @@ public class NeuerManagerTests
     }
 
     /// <summary>
-    /// Regressionstest #847: Bisher blieb der gewählte Verein mitten in der Saison an seinem Platz (<c>[APPROX]</c>). Jetzt
+    /// Regressionstest Bisher blieb der gewählte Verein mitten in der Saison an seinem Platz (<c>[APPROX]</c>). Jetzt
     /// übernimmt er den gezogenen Platz der Start-Liga: Name, Logo, Spieler und Manager wandern, Liga, Datenbankstärke,
     /// Teamwerte, Tabellenstand, Platzverlauf, Serien, Ergebnisse und Satzfolge bleiben am Platz ([ORIGINAL] 0x36169, Schalter
     /// 0x80, Datei 0x3628F–0x364B4).
@@ -83,7 +83,7 @@ public class NeuerManagerTests
         Assert.Equal(r, game.Clubs[r].Index);
         Assert.Equal(Chosen, game.Clubs[Chosen].Index);
         Assert.Equal(r, game.Setup.Managers[1].ClubIndex);
-        // Spur abgleich-dosbox-19 (R15-E2 = C): Die Teamwerte 0x18–0x1D des Managerplatzes r schreibt danach 0x952C(m, 0) aus der
+        // Die Teamwerte 0x18–0x1D des Managerplatzes r schreibt danach 0x952C(m, 0) aus der
         // Aufstellung ([ORIGINAL] Datei 0x2A073, Gegenprobe FILE64 → FILE65); alles andere bleibt am Platz.
         var teamValues = game.Clubs[r].TeamValues;
         game.Clubs[r].TeamValues = before[r];
@@ -191,7 +191,7 @@ public class NeuerManagerTests
         }
     }
 
-    /// <summary>Nach dem Laden ([#842 P1-1] atomar): Tausch, Spieltage, Sichern/Laden bytegleich, Kennung bleibt.</summary>
+    /// <summary>Nach dem Laden ([ P1-1] atomar): Tausch, Spieltage, Sichern/Laden bytegleich, Kennung bleibt.</summary>
     [Fact]
     public void AddManager_AfterLoad_SwapThenMatchDays_SaveLoadIsByteIdentical()
     {
@@ -212,7 +212,7 @@ public class NeuerManagerTests
     }
 
     /// <summary>
-    /// Gleicher Spielstand, gleicher Platz. Runde 21, Spur zufallsstrom (A464, N3 = B; R15-E2 = C): Der Platz wird aus dem
+    /// Gleicher Spielstand, gleicher Platz. (A464): Der Platz wird aus dem
     /// gemeinsamen Strom gezogen (Datei 0x29C78), der danach weitergezählt ist – vorher eigene Quelle, Hauptquelle unberührt.
     /// </summary>
     [Fact]
@@ -256,7 +256,7 @@ public class NeuerManagerTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (AGENTS.md §5, Teil 3): Der neue Manager kommt in Saison 1 mit Platztausch hinzu, dann vier Saisonwechsel
+    /// Mehrsaisonprobe (AGENTS.md §5): Der neue Manager kommt in Saison 1 mit Platztausch hinzu, dann vier Saisonwechsel
     /// mit Sichern/Laden nach jedem; Manager 0 passiv, der neue aktiv (verlängert). Kennung, Platz und Pool bleiben stimmig.
     /// </summary>
     [Fact]

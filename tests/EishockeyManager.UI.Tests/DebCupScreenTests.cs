@@ -21,7 +21,7 @@ public class DebCupScreenTests
     }
 
     /// <summary>
-    /// R4-01: Paarungen → „DEB-Pokal“ ruft im Original denselben Stub wie „Tabelle DEB-Pokal“ (Datei 0x4584A/0x45897 → 0x32E23)
+    /// Paarungen → „DEB-Pokal“ ruft im Original denselben Stub wie „Tabelle DEB-Pokal“ (Datei 0x4584A/0x45897 → 0x32E23)
     /// und zeigt „DEB-Pokalspiele“, nicht die Auslosung.
     /// </summary>
     [GameDataFact]

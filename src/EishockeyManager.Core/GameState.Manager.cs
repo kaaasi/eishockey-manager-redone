@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Finanzdaten eines Managers (Paket „manager“). Weitere Teile in eigenen Finance*-Dateien.</summary>
+/// <summary>Finanzdaten eines Managers. Weitere Teile in eigenen Finance*-Dateien.</summary>
 public sealed partial class ManagerFinance
 {
     public FinanceBook Book { get; } = new();
@@ -32,7 +32,7 @@ public sealed partial class GameState
     public int FinanceDay { get; set; } = -1;
 
     /// <summary>
-    /// Börse. Spur zufallsstrom, Teil 4 (N3 = B): Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
+    /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
     /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="Random"/>. [ORIGINAL] Das
     /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
     /// <see cref="CreateStartStocks"/>). [APPROX] Ohne diesen Schritt (Import eines Originalspielstands, von Hand gebaute
@@ -53,7 +53,7 @@ public sealed partial class GameState
         {
             Stadium = Stadium.ForLeague(Clubs[manager.ClubIndex].League, Setup.Duration == GameDuration.EineSaison),
             CostLeague = Clubs[manager.ClubIndex].League ?? League.Oberliga,
-            Youth = YouthTeam.StartTeams(StartLeagueOf(manager)), // Spur geld Teil 3 (FinanceYouth.cs, #327)
+            Youth = YouthTeam.StartTeams(StartLeagueOf(manager)), // (FinanceYouth.cs)
         };
 
     /// <summary>
@@ -78,7 +78,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Anzeige „Einnahmen“ (Werbung, Statistik): Grundeinnahmen, Werbeverträge, Zinsertrag auf Forderungen.
-    /// [ORIGINAL] em.exe 0x3E657 mit Flag 1 (Spur finanzen-2).
+    /// [ORIGINAL] em.exe 0x3E657 mit Flag 1.
     /// </summary>
     public long MonthlyIncome(Manager manager) =>
         MonthlyBaseIncome(manager) + SponsorIncome(manager) + MonthlyReceivableInterest(manager);
@@ -117,7 +117,7 @@ public sealed partial class GameState
     /// bestimmt; nach der Hauptrunde die Abschlusstabelle. <paramref name="importance"/> = Wettbewerbsbonus der
     /// Zuschauerformel (0 Liga, 1 DEB-Pokal und Play-Off/Aufstieg, 2 Europapokal).
     /// [ORIGINAL] em.exe 0x3F7DE: Konto += Zuschauer × Eintritt; eine Gastronomie-Einnahme gibt es im Original nicht.
-    /// Spur heimspiel-statistik: „Weniger als neun Spieler“ für beide Vereine und die Zuschauerstatistik der
+    /// „Weniger als neun Spieler“ für beide Vereine und die Zuschauerstatistik der
     /// Ligaheimspiele (<paramref name="leagueMatch"/>) in <see cref="SettleMatchGate"/>.
     /// </summary>
     public void SettleHomeMatch(int home, int away, int tableMatchDay, int importance = 0, bool leagueMatch = false) =>
@@ -135,15 +135,14 @@ public sealed partial class GameState
 
     /// <summary>
     /// Gemeinsamer Kern des Tageswechsels der Finanzen. <paramref name="clubDay"/>: Tageslauf des Hauptwegs mit Talentsuche
-    /// (0x06FA5, Datei 0x5528A); false für die WM-Schleife (Datei 0x55570–0x55740 ruft sie nicht; Spur nationalteam, Review #674
-    /// R14NT4-02/-07). Die Jugendteams rechnet seit Spur wettbewerbe-regeln Teil 2 <c>ProcessDayCore</c> nach den Menüs (A384/A670). Sonst gleich, damit beide Wege nicht auseinanderlaufen.
+    /// (0x06FA5, Datei 0x5528A); false für die WM-Schleife (Datei 0x55570–0x55740 ruft sie nicht). Die Jugendteams rechnet <c>ProcessDayCore</c> nach den Menüs (A384/A670). Sonst gleich, damit beide Wege nicht auseinanderlaufen.
     /// </summary>
     internal void AdvanceFinance(int day, bool clubDay) => AdvanceFinance(day, clubDay, deferLastStadiumWeek: false);
 
     /// <summary>
     /// Tageswechsel der Finanzen im Hauptweg (<c>OnDayOpen</c>): wie <see cref="AdvanceFinanceTo"/>, aber der Stadionbau des letzten
     /// Tages bleibt offen. Liefert true, wenn er fällig ist; dann baut <see cref="MainPathDailyRunAndBuild"/> je Manager nach dessen
-    /// Tageslauf 0x07169. [ORIGINAL] Datei 0x55298–0x552D3 (tagesabschluss/hauptweg.py Teil 1): je Manager 0x07169 (Datei 0x552A6), dann am
+    /// Tageslauf 0x07169. [ORIGINAL] Datei 0x55298–0x552D3 (tagesabschluss/hauptweg.py): je Manager 0x07169 (Datei 0x552A6), dann am
     /// Zähler ≡ 0 sein Stadionbau 0x3D316 (Datei 0x552C3), hinter Talentsuche und kleiner Wanderung.
     /// </summary>
     internal bool AdvanceMainPathFinance(int day) => AdvanceFinance(day, clubDay: true, deferLastStadiumWeek: true);
@@ -158,15 +157,15 @@ public sealed partial class GameState
             FinanceDay++;
             var date = SeasonCalendar.LayoutDate(FinanceDay);
             ExpireMessages();
-            // Jugendteams (0x39DEC) nicht im Tageswechsel: Spur wettbewerbe-regeln Teil 2 (A384/A670) – sie laufen nach den Menüs
+            // Jugendteams (0x39DEC) nicht im Tageswechsel: (A384/A670) – sie laufen nach den Menüs
             // vor den Ligaspielen (Datei 0x55003–0x5502C, YouthAfterMenus in ProcessDayCore).
             // [ORIGINAL] Tagesabschluss 0x3ED01: Zinskonto, Werbeangebote (Monatsletzter, Monatsmitte), am 1.
-            // Restlaufzeiten der Werbeverträge (0x3EF52), am Monatsletzten der Monatsabschluss (0x3F02C, #134);
-            // danach die Werbebewertung neu (0x5569F). Zuerst die „beleidigten“ Baufirmen (0x3ED19, Spur geld).
-            // Spur tagesablauf (#699 Punkt 2): auch an Tag 0 (10. September, Zähler 1) – der erste Tageswechsel des Spiels und
+            // Restlaufzeiten der Werbeverträge (0x3EF52), am Monatsletzten der Monatsabschluss (0x3F02C);
+            // danach die Werbebewertung neu (0x5569F). Zuerst die „beleidigten“ Baufirmen (0x3ED19).
+            // auch an Tag 0 (10. September, Zähler 1) – der erste Tageswechsel des Spiels und
             // jeder Saison läuft vor dem ersten Menü (Datei 0x54D5C → 0x55073 → 0x55204, je Manager 0x3ED01/0x3F833 bei Datei
             // 0x5522B/0x55230). Vorher als Näherung erst ab Tag 1.
-            // [ORIGINAL] #1018 (SG-01, Spur tagesabschluss; tools/reverse-engineering/tagesabschluss/hauptweg.py): je Manager in einer
+            // [ORIGINAL] (SG-01, tools/reverse-engineering/tagesabschluss/hauptweg.py): je Manager in einer
             // Schleife erst der Tagesabschluss 0x3ED01, dann die Werbebewertung 0x3F833, dann der nächste Manager (Hauptweg Datei
             // 0x55217–0x55251, WM-Schleife Datei 0x55683–0x5571F). Vorher Baufirmen, Zins, Angebote und Bewertungen je für alle.
             RecordRankSlots();
@@ -179,12 +178,12 @@ public sealed partial class GameState
                     WeeklyManagerFinances(Managers[i]);
             }
             // [ORIGINAL] Tageslauf 0x54C9F, Datei 0x5528A: Talentsuche an Tagen mit Zähler 0x3B7 ≡ 0, 4 (mod 7) nach der Schleife des
-            // Tagesabschlusses (Spur geld Teil 6; vor #1018 davor).
+            // Tagesabschlusses (vor davor).
             if (clubDay)
                 DailyTalentSearch(FinanceDay);
-            // #679: [ORIGINAL] Stadionbau 0x3D316 am Tageszähler 0x3B7 ≡ 0 (mod 7) nach dem Weiterzählen, im Tageslauf also Zähler
-            // DayCounter.Of(Tag) – samstags, vorher montags. Nach dem Monatsabschluss des Tagesabschlusses (0x3F02C in 0x3ED01, #1018).
-            // [ORIGINAL] Hauptweg (Spur tagesabschluss Teil 2): Das Original baut je Manager nach dessen Tageslauf 0x07169 (Datei
+            // [ORIGINAL] Stadionbau 0x3D316 am Tageszähler 0x3B7 ≡ 0 (mod 7) nach dem Weiterzählen, im Tageslauf also Zähler
+            // DayCounter.Of(Tag) – samstags, vorher montags. Nach dem Monatsabschluss des Tagesabschlusses (0x3F02C in 0x3ED01).
+            // [ORIGINAL] Hauptweg: Das Original baut je Manager nach dessen Tageslauf 0x07169 (Datei
             // 0x552A6–0x552C3, hinter der kleinen Wanderung 0x09D1B); der Bau würfelt die Stadionschäden 0x3CFA0 (Datei 0x3D330). Den
             // letzten Tag baut deshalb MainPathDailyRunAndBuild (AdvanceMainPathFinance); nachgeholte Tage davor ohne Tageslauf bauen hier.
             if (clubDay && DayCounter.Of(FinanceDay) % 7 == 0)
@@ -199,22 +198,22 @@ public sealed partial class GameState
         return stadiumWeekDue;
     }
 
-    /// <summary>Saisonwechsel für das Paket „saison“: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
+    /// <summary>Saisonwechsel für die neue Saison: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
     public void StartFinanceSeason()
     {
         foreach (var manager in Managers)
         {
             Finance(manager).Book.NewSeason();
-            // [ORIGINAL] 0x563C0: Kostenstufe = Liga der neuen Saison (Spur finanzen-2).
+            // [ORIGINAL] 0x563C0: Kostenstufe = Liga der neuen Saison.
             Finance(manager).CostLeague = Clubs[manager.ClubIndex].League ?? League.Oberliga;
-            // Saisonwechsel der Jugendteams (0x3A13B, Datei 0x55889) seit Spur kader-rest Teil 3 am 29. April in FinishSeason.
+            // Saisonwechsel der Jugendteams (0x3A13B, Datei 0x55889) am 29. April in FinishSeason.
         }
         FinanceDay = -1;
     }
 
     /// <summary>
-    /// [ORIGINAL] 0x5664D: zu Saisonbeginn neue Werbeangebote (gewürfelt, gespeicherte Bewertung; #133), nach der Sommerpause
-    /// (Datei 0x56650 hinter der Schleife 0x564D2–0x56593; #688, vorher in <see cref="StartFinanceSeason"/>).
+    /// [ORIGINAL] 0x5664D: zu Saisonbeginn neue Werbeangebote (gewürfelt, gespeicherte Bewertung), nach der Sommerpause
+    /// (Datei 0x56650 hinter der Schleife 0x564D2–0x56593, vorher in <see cref="StartFinanceSeason"/>).
     /// </summary>
     internal void StartSponsorSeason()
     {
@@ -229,10 +228,10 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Tagesabschluss 0x3ED01 eines Managers ([ORIGINAL] Datei 0x3ED01–0x3F184, tagesabschluss/hauptweg.py Teil 3): Baufirmen (11 Würfe,
+    /// Tagesabschluss 0x3ED01 eines Managers ([ORIGINAL] Datei 0x3ED01–0x3F184, tagesabschluss/hauptweg.py): Baufirmen (11 Würfe,
     /// Datei 0x3ED20), Zinskonto, Werbeangebote mit Preis der Talentsuche (Monatsletzter, Monatsmitte; 0x3FB47, Datei 0x3EEB2/0x3EEC7),
     /// am 1. die Restlaufzeiten der Werbeverträge (0x3EF52), am Monatsletzten der Monatsabschluss (0x3F02C). Der Börsentag 0x5784A
-    /// (Datei 0x3ED4A) läuft im Remake einmal je Tag nach dem letzten Manager (Entscheidung Nutzer 30.10.2026, #188). Aufrufer:
+    /// (Datei 0x3ED4A) läuft im Remake einmal je Tag nach dem letzten Manager. Aufrufer:
     /// Hauptweg und WM-Schleife (<see cref="AdvanceFinance"/>), Sommerpause (<see cref="RunSummerDay"/>).
     /// </summary>
     private void DayClose(DateOnly date, int i)
@@ -247,7 +246,7 @@ public sealed partial class GameState
             MonthlyFinances(manager);
     }
 
-    /// <summary>Monatsabschluss 0x3F02C eines Managers (Sommerpause je Manager verschränkt, Spur saison-geld A526).</summary>
+    /// <summary>Monatsabschluss 0x3F02C eines Managers (Sommerpause je Manager verschränkt A526).</summary>
     private void MonthlyFinances(Manager manager)
     {
         {

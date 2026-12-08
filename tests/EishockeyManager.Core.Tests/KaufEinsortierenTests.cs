@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Fix R13GN-01 (#622, Review <c>docs/archiv/reviews/runde-13/2026-11-05-runde-13-gesamt-nachpruefung.md</c>): ein neuer Kaderplatz wird nach
+/// Ein neuer Kaderplatz wird nach
 /// Spielerart einsortiert, nicht hinten angehängt. [ORIGINAL] em.exe Datei 0x42D55–0x42DA1: ab Platz 0 der erste leere Platz
 /// oder der erste, dessen Art (Datei 0x04180: 0 Torhüter, 1 Verteidiger, 2 Stürmer) größer als die des Neuen ist; ab dort
 /// rückt die Folge per memmove nach hinten (Datei 0x42DC3 ff.). Vorher: immer hinten an (Platz 25, Nr. 26 bei 25 Spielern).
@@ -58,7 +58,7 @@ public class KaufEinsortierenTests
 
         PlayerFactory.Join(own, keeper, 2, loan: false);
 
-        Assert.Equal(2, lastGoalie + 1); // Aufbau TestGames.Create(3): zwei Torhüter vorn (Review R13GN-01)
+        Assert.Equal(2, lastGoalie + 1); // Aufbau TestGames.Create(3): zwei Torhüter vorn
         Assert.Equal(lastGoalie + 1, own.Players.IndexOf(keeper)); // vorher: Platz 25 (hinten an)
         Assert.Equal(lastGoalie + 2, keeper.Number);
         Assert.Equal(count + 1, own.Players.Count);
@@ -152,7 +152,7 @@ public class KaufEinsortierenTests
         game.StartNextSeason();
         TransferListing? Goalkeeper() => game.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan
                                                                                          && l.Player.Role == PlayerRole.Goalkeeper);
-        // Vorbedingung Torhüter auf der Liste; #678 (Listenwechsel nur in den Managerzügen der Tage mit Ereignis) ändert den Verlauf.
+        // Vorbedingung Torhüter auf der Liste; der Listenwechsel nur in den Managerzügen der Tage mit Ereignis ändert den Verlauf.
         var listing = Goalkeeper();
         for (var i = 0; i < 50 && listing is null; i++)
         {
@@ -183,7 +183,7 @@ public class KaufEinsortierenTests
         keeper.Age = 25;
         origin.RemovePlayer(keeper);
         PlayerFactory.Join(borrower, keeper, 1, loan: true, new PlayerLoan(origin, 2, keeper.MonthlySalary, false));
-        keeper.ContractYears = 2; // A115 (kader-start Teil 4): Rückkehr mit dem Leih-Kaderplatz, also mit Restlaufzeit
+        keeper.ContractYears = 2; // A115: Rückkehr mit dem Leih-Kaderplatz, also mit Restlaufzeit
         AssertSortedIn(borrower, keeper);
 
         LifecycleRegressionTests.FinishSeason(game);

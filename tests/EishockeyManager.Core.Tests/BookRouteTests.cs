@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Architekturregel (AGENTS.md §4): echte Buchungen laufen nur über <c>GameState.Book</c> (#1136).</summary>
+/// <summary>Architekturregel (AGENTS.md §4): echte Buchungen laufen nur über <c>GameState.Book</c>.</summary>
 public class BookRouteTests
 {
     /// <summary>

@@ -7,9 +7,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 7: Spielberechnung mit Ereignissen je Spieler (spielberechnung), Startwerte der Kader (kader-start),
-/// Börse nach em.exe (boerse-start), Freundschaftsspiele/Energie (weltkugel-dosbox, über die neue Spielberechnung) und
-/// Hauptmenü ohne Handbuchfrage (menue-befunde) zusammen über eine Saison im Modus 4 über die Oberfläche.
+/// Spielberechnung mit Ereignissen je Spieler, Startwerte der Kader, Börse nach em.exe, Freundschaftsspiele und Energie
+/// sowie Hauptmenü ohne Handbuchfrage zusammen über eine Saison im Modus 4 über die Oberfläche.
 /// </summary>
 public class SquadBoerseSeasonFlowTests : IDisposable
 {
@@ -67,7 +66,7 @@ public class SquadBoerseSeasonFlowTests : IDisposable
         var game = d.Host.Game!;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var before = game.Results.Count;
-        // Spur livespiel-ui-2 (B2): Mit dem Live-Spiel stehen die Ergebnisse früherer Paarungen schon vor dem Ende des Tages in
+        // Mit dem Live-Spiel stehen die Ergebnisse früherer Paarungen schon vor dem Ende des Tages in
         // Results; erst nach der Rückkehr ins Hauptmenü ist der Spieltag samt eigener Paarung gerechnet.
         for (var guard = 0; (game.Results.Count == before || d.Host.Current is not MainMenuScreen) && guard < 2000; guard++)
             d.Advance();
@@ -75,7 +74,7 @@ public class SquadBoerseSeasonFlowTests : IDisposable
         var goals = own.Home == club.Index ? own.HomeGoals : own.AwayGoals;
 
         Assert.True(club.Players.Sum(p => p.Games) > 0, "keine Spiele gezählt");
-        // [ORIGINAL] 0x5028: Je Tor mit 1/5 kein Torschütze – die Summe der Spielertore kann kleiner sein (Review R7-02).
+        // [ORIGINAL] 0x5028: Je Tor mit 1/5 kein Torschütze – die Summe der Spielertore kann kleiner sein.
         Assert.InRange(club.Players.Sum(p => p.Goals), 0, goals);
         Assert.True(club.Players.Sum(p => p.Assists) <= 2 * goals);
         Assert.True(club.Players.Sum(p => p.GoalieMinutes) >= 60, "keine Torhüterminuten");

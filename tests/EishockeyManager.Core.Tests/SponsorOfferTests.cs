@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur finanzen-2, Teil „Werbung“: Angebotsformel, Laufzeiten, Bewertung und Angebotsrhythmus aus em.exe
-/// (0x3FB47, 0x3F833, 0x3EE6B). Gegen den Stand 5f8e02a rot (dort Spannen je Fläche × Ligafaktor, monatlich).
+/// Werbung: Angebotsformel, Laufzeiten, Bewertung und Angebotsrhythmus aus em.exe
+/// (0x3FB47, 0x3F833, 0x3EE6B).
 /// </summary>
 public class SponsorOfferTests
 {
@@ -25,7 +25,7 @@ public class SponsorOfferTests
         // × 90/100 = 11.232 Drittel = 3.744 DM (UI-Video, Oberliga-Start: Bande 3.454 und 5.464 DM).
         Assert.Equal(11_232, SponsorRules.OfferAmountThirds(20, AdSlotKind.Bande, 0, 20, new MinRandom()));
         Assert.Equal(3_744, FinanceRules.ToMarks(SponsorRules.OfferAmountThirds(20, AdSlotKind.Bande, 0, 20, new MinRandom())));
-        // Fernsehen (Faktor 32, #133), Partner 4 zählt um 3 höher: 4000 × 32/10 = 12.800 × (65 + 56) × 6 / 100 = 92.928
+        // Fernsehen (Faktor 32), Partner 4 zählt um 3 höher: 4000 × 32/10 = 12.800 × (65 + 56) × 6 / 100 = 92.928
         // × 0,9 = 83.635 Drittel.
         Assert.Equal(83_635, SponsorRules.OfferAmountThirds(20, AdSlotKind.Fernsehen, 4, 20, new MinRandom()));
         // Trikot Faktor 20 ohne Versatz: Partner 0 → 65; obere Grenze 13·(W·m/10).
@@ -67,13 +67,13 @@ public class SponsorOfferTests
         Assert.InRange(oberliga, 10, 45);
         Assert.True(bundesliga > oberliga, $"Bundesliga {bundesliga} ≤ Oberliga {oberliga}");
         Assert.InRange(bundesliga, 30, 100);
-        // #620 (R13GN-03): Die Bereiche allein ließen eine vertauschte Liga im Schlussterm 10 · (2 − Liga) (Datei 0x3FAC5–0x3FB2E)
-        // grün. Festgehaltene Werte des Heads für diesen Aufbau (Saat 3, Verein 24 Oberliga, Verein 2 Bundesliga); Gegenprobe
+        // Die Bereiche allein ließen eine vertauschte Liga im Schlussterm 10 · (2 − Liga) (Datei 0x3FAC5–0x3FB2E)
+        // grün. Festgehaltene Werte für diesen Aufbau (Saat 3, Verein 24 Oberliga, Verein 2 Bundesliga); Gegenprobe
         // `10 * (2 - tier)` → `10 * tier` in SponsorRating.Finish → rot. Die Herleitung je Summand prüft SponsorBewertungTests.
         Assert.Equal((14, 69), (oberliga, bundesliga));
     }
 
-    /// <summary>Oberliga-Verein 24, Level 3, Seed 3, ohne Kader und ohne Titel (Reproduktion aus Review F67-01, #75).</summary>
+    /// <summary>Oberliga-Verein 24, Level 3, Seed 3, ohne Kader und ohne Titel.</summary>
     private static (GameState Game, Manager Manager) EmptyOberligaClub(bool debCup)
     {
         var setup = new GameSetup { DebCup = debCup };
@@ -85,10 +85,10 @@ public class SponsorOfferTests
     }
 
     /// <summary>
-    /// #75/#132: Der Pokalterm 32 · (P · (n + 1) − 2) gilt, sobald der DEB-Pokal ausgelost ist (n = Runde, em.exe 0x3F870:
+    /// #75/Der Pokalterm 32 · (P · (n + 1) − 2) gilt, sobald der DEB-Pokal ausgelost ist (n = Runde, em.exe 0x3F870:
     /// nur bei [0x5CF3] ≠ 0); P = 1, solange der Verein in den Paarungen der laufenden Runde steht (0x110:0x61).
     /// Ohne Teilnahme −64: S = −64 + 12 · (11 − 6) + 3 · 22 = 62, Bewertung 62 / 12 · 85 / 100 = 4; ein kleinstmögliches
-    /// Bandenangebot (Partner 0, m = 20) liegt damit bei 748 DM. Mit Teilnahme in Runde 1: 32 · (2 − 2) = 0 → 8.
+    /// Bandenangebot (Partner 0, m = 20) liegt damit bei 748 DM. Mit Teilnahme in Runde 1 des Wettbewerbs: 32 · (2 − 2) = 0 → 8.
     /// </summary>
     [Fact]
     public void Rating_WithDrawnDebCup_SubtractsCupTerm()
@@ -104,7 +104,7 @@ public class SponsorOfferTests
     }
 
     /// <summary>
-    /// #75, Gegenprobe: Solange [0x5CF3] = 0 ist (kein DEB-Pokal ausgelost – hier: Spielmodus ohne Pokal), bleibt der
+    /// Gegenprobe: Solange [0x5CF3] = 0 ist (kein DEB-Pokal ausgelost – hier: Spielmodus ohne Pokal), bleibt der
     /// Startwert 2 und der Term 32 · (2 − 2) = 0: S = 126, Bewertung 126 / 12 · 85 / 100 = 8.
     /// </summary>
     [Fact]
@@ -123,9 +123,9 @@ public class SponsorOfferTests
     private static bool IsLastDay(DateOnly date) => date.Day == DateTime.DaysInMonth(date.Year, date.Month);
 
     /// <summary>
-    /// #77/#133: [ORIGINAL] 0x3EE6B erneuert die Angebote am Monatsletzten **und** zur Monatsmitte (Tag ⌊Monatslänge / 2⌋),
+    /// [ORIGINAL] 0x3EE6B erneuert die Angebote am Monatsletzten **und** zur Monatsmitte (Tag ⌊Monatslänge / 2⌋),
     /// an keinem anderen Tag. Beobachtet wird der Austausch vorhandener Angebote (Inhalt, nicht nur die Anzahl)
-    /// mit festem Seed: Partner 0 wird bei jeder Erneuerung neu gewürfelt. Gegen 5f8e02a (nur monatlich) rot.
+    /// mit festem Seed: Partner 0 wird bei jeder Erneuerung neu gewürfelt.
     /// </summary>
     [Fact]
     public void Offers_RefreshOnLastDayAndMidMonth_NotEveryDay()
@@ -153,7 +153,7 @@ public class SponsorOfferTests
     }
 
     /// <summary>
-    /// #133: Am 1. endet ein abgelaufener Vertrag ohne Option still; mit Option bleibt er bestehen und der Posteingang
+    /// Am 1. endet ein abgelaufener Vertrag ohne Option still; mit Option bleibt er bestehen und der Posteingang
     /// meldet nur den Verhandlungstisch (0x3EFB2). Die Frage kommt erst im Werbebildschirm.
     /// </summary>
     [Fact]

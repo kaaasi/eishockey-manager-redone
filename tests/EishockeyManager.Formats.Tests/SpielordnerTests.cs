@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Formats.Tests;
 
 /// <summary>
-/// Spur spielordner, Teil 1: Dateinamen unabhängig von der Schreibweise und die Suchquellen für den Spielordner.
+/// Dateinamen unabhängig von der Schreibweise und die Suchquellen für den Spielordner.
 /// Synthetische Ordner (temporär, leere Dateien, keine Originalinhalte).
 /// </summary>
 public sealed class SpielordnerTests : IDisposable

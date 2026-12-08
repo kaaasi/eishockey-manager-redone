@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Teil 4 (Inventur P1 Nr. 5, A200, A201): Die Stärketabelle 0x51206 liest die Vereinsfelder
+/// (Inventur P1 Nr. 5, A200, A201): Die Stärketabelle 0x51206 liest die Vereinsfelder
 /// 0x18 + k (Kondition, Datei 0x5149A), 0x1A + k (Technik, 0x514BD), 0x1C + k (Form, 0x514E3) und für den Trendbalken
 /// 0x17 (Tagesform, 0x51900) – nicht die Spielerwerte. Fundstellen: <c>docs/spielberechnung.md</c> §21.
 /// Vorher rot: Ligavereine zeigten das Mittel der Spielerwerte, die Form das Mittel der Spielerform und der Trend einen
@@ -84,7 +84,7 @@ public class StrengthTableFieldsTests
         Assert.Equal((Math.Min(99, ca), Math.Min(99, ta), 55), (attack.Condition, attack.Technique, attack.Form));
     }
 
-    /// <summary>Die Zuschauer (Spur geld, Teil 2) lesen wie die Stärketabelle die Vereinsfelder: <see cref="StrengthTable.TeamValues"/> folgt ihnen.</summary>
+    /// <summary>Die Zuschauer lesen wie die Stärketabelle die Vereinsfelder: <see cref="StrengthTable.TeamValues"/> folgt ihnen.</summary>
     [Fact]
     public void FinanceTeamValues_FollowClubFields()
     {

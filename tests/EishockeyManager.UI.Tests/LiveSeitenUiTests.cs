@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 3 (S04: A292, A436, F068; <c>docs/analyse/live-spieltag.md</c> §8): Nach dem Drittel zeigt das
+/// (S04: A292, A436, F068; <c>docs/analyse/live-spieltag.md</c> §8): Nach dem Drittel zeigt das
 /// Live-Spiel die Seiten des Seitenwählers 0x3A88A mit „n.Minute“ und dem laufenden Stand ([ORIGINAL] Datei 0x3858C–0x386CD,
 /// Nachbildungen <c>drittelseiten.py</c> und <c>pokalseiten.py</c>). Vor dem Teil rot: das Live-Spiel zeigte keine Seite.
 /// </summary>
@@ -32,7 +32,7 @@ public sealed class LiveSeitenUiTests
             else if (d.Host.Current is LiveMatchScreen screen && screen.Session.Day?.Matches[0].Competition == competition)
                 return (d, screen);
             else if (d.Host.Current is LiveMatchScreen)
-                d.Press(Key.Escape); // andere Termine überspringen (Enter/Escape, #205)
+                d.Press(Key.Escape); // andere Termine überspringen (Enter/Escape)
             else
                 d.Frame();
         }

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Laden/Sichern-Dialog (Kacheln „Laden“ und „Sichern“ unter „Gemischtes“, Spur speichern-dialog).
+/// Laden/Sichern-Dialog (Kacheln „Laden“ und „Sichern“ unter „Gemischtes“).
 /// Der Ordner der Spielstände liegt im Temp-Ordner und wird am Ende gelöscht; echte Einstellungen bleiben unberührt.
 /// </summary>
 internal static class Speichern

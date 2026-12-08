@@ -89,7 +89,7 @@ public sealed class ContractsScreen : Screen
                     queue.Enqueue((i, p));
         if (queue.Count == 0)
             return next();
-        // R12U-02: Die erste Verhandlung wird hier geöffnet (Aufruf aus der Eingabe des Fensters davor), nicht in Enter.
+        // Die erste Verhandlung wird hier geöffnet (Aufruf aus der Eingabe des Fensters davor), nicht in Enter.
         var screen = new ContractsScreen(host, queue, next);
         screen.OpenNextRenewal();
         return screen._dialog is null ? next() : screen;
@@ -199,7 +199,7 @@ public sealed class ContractsScreen : Screen
         {
             if (!GameState.IsRenewalPending(next.Player))
                 continue;
-            game.SwitchToRenewalManager(next.Manager); // Ablauf der Verhandlungen, nicht Öffnen (R12U-02)
+            game.SwitchToRenewalManager(next.Manager); // Ablauf der Verhandlungen, nicht Öffnen
             if (_picture is null || _departed || _pictureManager != next.Manager)
                 TakePicture(next.Manager);
             var row = _picture!.Select(r => r.Player).ToList().IndexOf(next.Player);
@@ -318,7 +318,7 @@ public sealed class ContractsScreen : Screen
             s.TextRight(mini, 117, y, p.Role == PlayerRole.Goalkeeper ? "-" : p.Goals.ToString(), c);
             s.Text(mini, 123, y, TeamUi.StatusText(club.StatusOf(p)), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
-            // A184, Integration Runde 12, R12I-01).
+            // A184).
             s.TextRight(mini, 169, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
             s.Text(mini, 177, y, _picture?[i].Contract ?? ContractText(p), c);

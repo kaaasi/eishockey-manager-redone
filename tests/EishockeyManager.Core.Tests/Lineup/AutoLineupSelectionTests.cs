@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Teil 8: automatische Aufstellung 0x426BC/0x42838 (A068, A165, A169; re-nachtrag §3, Review #446)
+/// automatische Aufstellung 0x426BC/0x42838 (A068, A165, A169; re-nachtrag §3)
 /// und Neuzählung der Feldspieler 0x38A36 (A089, A070; <c>docs/spielberechnung.md</c> §22).
 /// </summary>
 public class AutoLineupSelectionTests

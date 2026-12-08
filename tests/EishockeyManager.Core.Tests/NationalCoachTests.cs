@@ -4,9 +4,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 6: Bundestrainer – WM-Kader und „WM Vorbereitung“ (Freundschaftsspiele) nach em.exe,
+/// Bundestrainer – WM-Kader und „WM Vorbereitung“ (Freundschaftsspiele) nach em.exe,
 /// dazu zwei Korrekturen an der WM (Werte Deutschlands, Mischen der Länder).
-/// Befund vorher (Stand PR 5): Es gab weder Kader noch Freundschaftsspiele; Deutschland spielte jede WM mit den
+/// Früherer Fehler: Es gab weder Kader noch Freundschaftsspiele; Deutschland spielte jede WM mit den
 /// Startwerten aus DGROUP 0x4C4E, und die Gruppen wurden jede Saison unabhängig neu gemischt.
 /// </summary>
 public class NationalCoachTests
@@ -113,12 +113,12 @@ public class NationalCoachTests
         Assert.Equal(NationalCoach.MaxSquad, squad.Count);
         Assert.Equal([3, 10, 16], new[] { PlayerRole.Goalkeeper, PlayerRole.Defender, PlayerRole.Forward }
             .Select(r => squad.Count(m => m.Player.Role == r)));
-        // A873 (Spur v-rest): [ORIGINAL] 0x3CC01 prüft keine Verletzung; der Platz im Satz 5 beginnt unverletzt.
+        // A873: [ORIGINAL] 0x3CC01 prüft keine Verletzung; der Platz im Satz 5 beginnt unverletzt.
         Assert.All(squad, m => Assert.Equal(0, m.Player.InjuredGames));
         Assert.Contains(squad, m => m.Source == injured);
         Assert.Equal(3, injured.InjuredGames);
-        // A020/A412 (Spur national Teil 3): Kandidaten aus dem Pool (Verein = Poolverein, Datei 0x3C5C9), eigener Kaderplatz je
-        // Mitglied; die Summe ist die der Grundstärken des Pools (Datei 0x3CC01). Bis Runde 22 Verein = Kader des Spielers.
+        // A020/A412: Kandidaten aus dem Pool (Verein = Poolverein, Datei 0x3C5C9), eigener Kaderplatz je
+        // Mitglied; die Summe ist die der Grundstärken des Pools (Datei 0x3CC01).
         foreach (var role in Enum.GetValues<PlayerRole>())
         {
             var weakestIn = squad.Where(m => m.Source.Role == role).Min(m => Sum(m.Source));
@@ -142,7 +142,7 @@ public class NationalCoachTests
         Assert.Equal(NominationResult.Removed, game.ToggleNomination(first));
         Assert.Empty(game.NationalCoach!.Squad);
 
-        // A873 (Spur v-rest): [ORIGINAL] Datei 0x3C952–0x3C983 prüft keine Verletzung, 0x3CABF nimmt auf.
+        // A873: [ORIGINAL] Datei 0x3C952–0x3C983 prüft keine Verletzung, 0x3CABF nimmt auf.
         candidates[1].Player.InjuredGames = 2;
         Assert.Equal(NominationResult.Added, game.ToggleNomination(candidates[1].Player));
         Assert.Equal(0, game.NationalCoach.SlotOf(candidates[1].Player).InjuredGames);
@@ -163,7 +163,7 @@ public class NationalCoachTests
         var manager = game.Managers[0];
         var before = manager.Money;
         game.AppointNationalCoach(manager);
-        Assert.Equal(before, manager.Money); // Etat aufs Bundestrainer-Konto, nicht aufs Vereinskonto (Spur finanzen-2)
+        Assert.Equal(before, manager.Money); // Etat aufs Bundestrainer-Konto, nicht aufs Vereinskonto
         Assert.Equal(500_000, game.NationalAccount);
         game.AutoNominate();
         var coach = game.NationalCoach!;
@@ -204,7 +204,7 @@ public class NationalCoachTests
     {
         var game = Create();
         game.AppointNationalCoach(game.Managers[0]);
-        // Spur national Teil 1 (A494): [ORIGINAL] Die Stärke vor dem Spiel kommt aus den Vereinsfeldern (GameState.NationalMatchStrength,
+        // A494: [ORIGINAL] Die Stärke vor dem Spiel kommt aus den Vereinsfeldern (GameState.NationalMatchStrength,
         // Datei 0x36B8E/0x097DC); aus dem Kader rechnet die Minutenrechnung der Managerpaarung (0x98F8 mit Manager 5) – sie prüft
         // der Test hier (Rückschaltprobe entfällt: dieselbe Rechnung wie vorher, nur über die Minutenmannschaft).
         int SquadStrength()
@@ -218,7 +218,7 @@ public class NationalCoachTests
         Assert.NotNull(lineup.Goalkeeper);
         Assert.Equal(6, lineup.Defenders.Count);
         Assert.Equal(9, lineup.Forwards.Count);
-        // Spur wettbewerbe-spiel, Teil 3: Stärke 0x368B1 aus dem Kader (0x98F8 mit Manager 5) statt Mittel der 16 Plätze;
+        // Stärke 0x368B1 aus dem Kader (0x98F8 mit Manager 5) statt Mittel der 16 Plätze;
         // die Formel prüft NationStrengthTests.
         Assert.True(SquadStrength() > 0);
     }
@@ -255,7 +255,7 @@ public class NationalCoachTests
         while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Phase == SeasonPhase.Running)
             game.Continue();
         var (cd, td, ca, ta) = game.NationalRatings(NationalTeams.Germany);
-        // Spur wettbewerbe-spiel, Teil 3: Die ausgewürfelten Werte sind die Vereinsfelder 0x18–0x1B des Landes (vorher:
+        // Die ausgewürfelten Werte sind die Vereinsfelder 0x18–0x1B des Landes (vorher:
         // Mittel der vier Werte als Stärke).
         var (defense, attack, _) = game.NationalTeamValues(NationalTeams.Germany);
         Assert.Equal((cd, td, ca, ta), (defense.Condition, defense.Technique, attack.Condition, attack.Technique));
@@ -316,7 +316,7 @@ public class NationalCoachTests
                     return;
                 g.AutoNominate();
                 var before = g.NationalAccount;
-                // So viele Auswärtsspiele, wie der Etat hergibt (Spur finanzen-2: Kosten vom Bundestrainer-Konto).
+                // So viele Auswärtsspiele, wie der Etat hergibt (Kosten vom Bundestrainer-Konto).
                 for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
                 {
                     var result = g.PlayFriendly(52 + (i + season) % 4, false);

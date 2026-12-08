@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur ui-rest (Runde 17), Teil 2: Fenster „Saisonende“ (Symbole im Raster 0x06CA6, Vorlagen <c>file16_9</c>, <c>file46_2</c>)
+/// Fenster „Saisonende“ (Symbole im Raster 0x06CA6, Vorlagen <c>file16_9</c>, <c>file46_2</c>)
 /// und Verhandlungen am Saisonende mit Hintergrund (Vorlage <c>file46_3</c>, KÖLNER EC). Vergleichswerte im PR.
 /// </summary>
 internal static class SaisonendeScenarios

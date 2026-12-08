@@ -14,7 +14,7 @@ public class FinanceLoanTests
     }
 
     /// <summary>
-    /// Spur geld Teil 5 (G4): je Buchung höchstens max(2 Mio. DM − Kredit, Sparbuch) (em.exe Datei 0x5977C–0x598DC), nicht
+    /// (G4): je Buchung höchstens max(2 Mio. DM − Kredit, Sparbuch) (em.exe Datei 0x5977C–0x598DC), nicht
     /// mehr Sparbuch plus freier Kreditrahmen; Sollwert 30.000 + 2 Mio. deshalb auf 2 Mio. geändert.
     /// </summary>
     [Fact]

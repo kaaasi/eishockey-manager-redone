@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur finanzen-rest, Teil 3 (#196): Regler für Ausschnitt und Maßstab des Kursverlaufs nach em.exe 0x58D1E–0x58EC5
+/// Regler für Ausschnitt und Maßstab des Kursverlaufs nach em.exe 0x58D1E–0x58EC5
 /// (Ziehen mit der linken Taste im Verlaufsfeld, Mauszeile 107–235; linke Hälfte x &lt; 180 = Ausschnitt, rechte = Maßstab).
 /// </summary>
 public class ChartRegulatorTests

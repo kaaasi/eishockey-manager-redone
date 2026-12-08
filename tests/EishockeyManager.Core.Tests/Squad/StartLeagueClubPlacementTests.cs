@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-start</c>, Runde 13, Teil 2, U15-a (D7 = D, L13 = A): Der fest gewählte Verein kommt beim Spielstart in die
+/// U15-a: Der fest gewählte Verein kommt beim Spielstart in die
 /// Start-Liga, bei Bedarf per Platztausch; die Teamwerte (Remake: <see cref="Club.Strength"/>) bleiben am Platz.
 /// [ORIGINAL] em.exe Datei 0x29C3B–0x29CF2; Belege FILE27/FILE28 (Köln fest, Start-Liga 2. Liga), FILE15 (Bayreuth bleibt),
 /// <c>docs/archiv/analyse/re-runde-13.md</c>, Abschnitt U15-a. Vorher blieb ein fester Verein in seiner Liga, ein Verein ohne Liga
@@ -158,7 +158,7 @@ public class StartLeagueClubPlacementTests
 
     /// <summary>
     /// Mehrsaisonprobe (D7, AGENTS.md §5): Köln fest mit Start-Liga 2. Liga, vier Saisonwechsel, passiver und aktiver Manager,
-    /// mit den Prüfungen der Spur kader (kein Spieler verloren oder doppelt, Verträge angekündigt); der getauschte Verein spielt
+    /// mit den Prüfungen der (kein Spieler verloren oder doppelt, Verträge angekündigt); der getauschte Verein spielt
     /// in jeder Saison in genau einer Liga.
     /// </summary>
     [Theory]

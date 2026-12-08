@@ -25,7 +25,7 @@ public sealed record StrengthRow(Club Club, int Condition, int Technique, int Fo
 /// <list type="bullet">
 /// <item>[ORIGINAL] Gelesen werden die Vereinsfelder 0x18 + k (Kondition, Datei 0x5149A), 0x1A + k (Technik, 0x514BD) und
 ///   0x1C + k (Form, 0x514E3) für k = 0 (Abwehr), 1 (Sturm), der Trendbalken aus Vereinsfeld 0x17 (Tagesform, 0x51900) –
-///   keine Spielerwerte (Spur wettbewerbe-spiel, Teil 4; A200, A201; <c>docs/spielberechnung.md</c> §21).</item>
+/// keine Spielerwerte (A200, A201; <c>docs/spielberechnung.md</c> §21).</item>
 /// <item>Computervereine: [ORIGINAL] Teamwerte des Laders 0x2EF1B samt Wanderung 0x9D1B (<see cref="MatchEngine.ClubFieldValues"/>,
 ///   dieselben Werte wie in der Minutenrechnung).</item>
 /// <item>Managervereine: [ORIGINAL] 0x952C schreibt die Felder 0x18–0x1D im Tageslauf 0x54F9C–0x54FBF für jeden Manager aus
@@ -75,7 +75,7 @@ public static class StrengthTable
 
     /// <summary>
     /// (Kondition, Technik, Form) für Abwehr und Sturm aus den Vereinsfeldern 0x18–0x1D – wie die Stärketabelle
-    /// (<see cref="Compute"/>) und für die Finanzen (Zuschauer <c>SpectatorRules.Strength</c>, Datei 0x4D316; Spur geld, Teil 2).
+    /// (<see cref="Compute"/>) und für die Finanzen (Zuschauer <c>SpectatorRules.Strength</c>, Datei 0x4D316).
     /// </summary>
     public static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) TeamValues(GameState game, Club club) => FieldValues(game, club);
 
@@ -84,7 +84,7 @@ public static class StrengthTable
     {
         if (club.Index is >= NationalTeams.First and <= NationalTeams.Last)
         {
-            // A009 (Spur nationalteam Runde 13): [ORIGINAL] Auch das Land des Bundestrainers zeigt die gespeicherten Felder
+            // A009: [ORIGINAL] Auch das Land des Bundestrainers zeigt die gespeicherten Felder
             // 0x18–0x1D, die 0x952C mit Manager 5 aus dessen Aufstellung schreibt (GameState.UpdateNationalTeamValues), nicht
             // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder).
             return Of(game.NationalTeamValuesOf(club));

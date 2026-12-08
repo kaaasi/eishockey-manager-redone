@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur paarungen-liga: die Kacheln „Paarungen 1. Liga / 2. Liga / Oberliga“ (em.exe 0x128:0x39, Datei 0x4E8A3).
+/// die Kacheln „Paarungen 1. Liga / 2. Liga / Oberliga“ (em.exe 0x128:0x39, Datei 0x4E8A3).
 /// Kein Video vorhanden – geprüft werden Inhalt aus dem Spielplan, Blättern und Zustandsfreiheit, kein Pixelvergleich.
 /// </summary>
 public class LeaguePairingsScreenTests

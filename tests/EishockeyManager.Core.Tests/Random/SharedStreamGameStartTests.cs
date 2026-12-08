@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Rest von Teil 3 (N3 = B, A558): Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen
+/// A558: Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen
 /// Strom <see cref="GameState.Random"/> – Poolaufbau 0x5AF50 mit den Kaderplätzen der Manager (Datei 0x5B0BB–0x5B2BE),
 /// Managerschleife der Spielvorbereitung (Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4–0x29EF7), Nationalspieler (Datei
 /// 0x2A0B5), Markt nach der Wanderung (Datei 0x43A83, 0x43A9F). Jede Probe rechnet die Würfe ab der Grenze eines Schritts mit einer
@@ -14,7 +14,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SharedStreamGameStartTests
 {
-    /// <summary>Strom je Manager vor (Offers) und nach (ManagerDone) seinen Werbeangeboten (Teil 4, Datei 0x2A03B–0x2A061).</summary>
+    /// <summary>Strom je Manager vor (Offers) und nach (ManagerDone) seinen Werbeangeboten (Datei 0x2A03B–0x2A061).</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, List<(RngState Before, RngState After)>> s_offers = new();
 
     private static List<(RngState Before, RngState After)> Offers(Steps steps) => s_offers.GetOrCreateValue(steps);
@@ -83,7 +83,7 @@ public class SharedStreamGameStartTests
             TransferPoolRules.RollRoleValue(layout, i, sim);
 
         Assert.Equal(expected, steps.Squads[NewGame.StartStep.Managers].Select(p => (p.Strain, p.Trend, p.Control, p.Age, p.Over, p.Under)).ToList());
-        Assert.Equal(sim.Capture(), steps.Stream[NewGame.StartStep.EuropeanCup]); // danach lost der Europapokal (Datei 0x298B1, Teil 4)
+        Assert.Equal(sim.Capture(), steps.Stream[NewGame.StartStep.EuropeanCup]); // danach lost der Europapokal (Datei 0x298B1)
         // bis zum Ende des Spielstarts unverändert (kein zweiter Wurf, keine eigene Quelle)
         Assert.Equal(expected, steps.Squads[NewGame.StartStep.Done].Select(p => (p.Strain, p.Trend, p.Control, p.Age, p.Over, p.Under)).ToList());
         var seats = TransferMarket.ManagerSquadIndices(game, layout).ToList();
@@ -170,7 +170,7 @@ public class SharedStreamGameStartTests
         var earlier = new List<int>();
         foreach (var (club, index) in new[] { 2, 14 }.Select((c, i) => (c, i)))
         {
-            // Teil 4 (A464 Rest): Nach Preis und Gehalt zieht jeder Manager seine Werbeangebote (Datei 0x2A03B–0x2A061) – der
+            // A464: Nach Preis und Gehalt zieht jeder Manager seine Werbeangebote (Datei 0x2A03B–0x2A061) – der
             // nächste Durchlauf beginnt nach ihnen.
             if (index > 0)
                 sim = GameRandom.FromState(Offers(steps)[index - 1].After);
@@ -226,12 +226,13 @@ public class SharedStreamGameStartTests
             R(sim, 40, 60);
         }
 
-        Assert.Equal(sim.Capture(), Offers(steps)[0].Before); // danach die Werbeangebote (Teil 4, Datei 0x2A03B–0x2A061)
+        Assert.Equal(sim.Capture(), Offers(steps)[0].Before); // danach die Werbeangebote (Datei 0x2A03B–0x2A061)
         Assert.Equal(2, game.LeagueSlots(League.Bundesliga)[0]);
     }
 
     /// <summary>
-    /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) nichts aus dem Strom (Teil 4: auch keine Saat einer Pokalquelle mehr): keine Mischung vor dem Spielplan
+    /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) nichts aus dem Strom (auch keine Saat einer
+    /// Pokalquelle mehr): keine Mischung vor dem Spielplan
     /// (das Original mischt dort nicht), Computerkader aus der eigenen Quelle (ohne Gegenstück), Tendenz und +0x19 nicht ein
     /// zweites Mal. Der Markt (Datei 0x43A83 → 0x057E3, Datei 0x43A9F → 0x494EF) zieht nach der Wanderung aus dem Strom.
     /// </summary>

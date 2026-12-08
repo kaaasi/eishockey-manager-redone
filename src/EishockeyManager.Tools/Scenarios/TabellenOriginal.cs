@@ -4,7 +4,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur tabellen-original-2: Tabellenansicht (em.exe 0x4F78D) zum Pixelvergleich mit dem Video „Die Oberfläche von EM“
+/// Tabellenansicht (em.exe 0x4F78D) zum Pixelvergleich mit dem Video „Die Oberfläche von EM“
 /// (13:07, <c>oberflaeche_1307</c>: „Tabelle 1. Liga“ beim Spielstart, Berliner SC in der Oberliga) und nach drei
 /// Spieltagen (Bilanz mit „-“ aufgefüllt, Heim klein).
 /// </summary>

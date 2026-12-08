@@ -3,12 +3,12 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Integration Runde 9 (Leitstelle): Anschlüsse zwischen den Spuren.
+/// Anschlüsse zwischen den Spuren.
 /// </summary>
 public class WithoutManagerFastPathTests
 {
     /// <summary>
-    /// Anschluss optionen-wirkung → spielberechnung-komplett (#292): Ein Pokalspiel ohne Managerverein läuft bei
+    /// Anschluss optionen-wirkung → spielberechnung-komplett: Ein Pokalspiel ohne Managerverein läuft bei
     /// eingeschaltetem Anzeigeschalter durch die Minutenschleife (em.exe Datei 0x3702E–0x37085 → 0x37088), sonst über den
     /// schnellen Weg 0x3731F. Beide Wege verbrauchen den Zufall verschieden; vorher nahm <c>PlayWithEvents</c> den Schalter
     /// immer als aus.
@@ -19,10 +19,10 @@ public class WithoutManagerFastPathTests
     [InlineData(MatchCompetition.WorldCup)]
     public void CupMatchWithoutManager_FollowsDisplaySwitch(MatchCompetition competition)
     {
-        // Runde 21, Spur zufallsstrom (A107): jeder Lauf auf einem frischen Spielstand. Das Spiel schreibt in den Spielstand
+        // A107: jeder Lauf auf einem frischen Spielstand. Das Spiel schreibt in den Spielstand
         // (Tagesform, Zähler); ein zweiter Lauf auf demselben Stand startet damit nicht vom selben Ausgangsstand wie der erste, der
-        // Vergleich „gleicher Schalter, gleiche Folge“ gilt nur für gleiche Ausgangsstände. Die Base-Fassung (ein Spielstand für
-        // beide Läufe) ist auf dem Head ebenfalls grün (Erstreview #909 P3-1); die Umstellung ist nicht nötig, sondern sauberer.
+        // Vergleich „gleicher Schalter, gleiche Folge“ gilt nur für gleiche Ausgangsstände.
+        // Ein gemeinsamer Spielstand für beide Läufe würde ebenfalls bestehen; getrennte Spielstände sind nur sauberer.
         int NextAfterMatch(bool display)
         {
             var game = TestGames.Create(3);
@@ -46,13 +46,13 @@ public class WithoutManagerFastPathTests
     }
 
     /// <summary>
-    /// R9S-02 (#350): Die WM-Endrunde (Wettbewerbscode 10, Datei 0x31017) prüft den WM-Schalter nicht – 0x3702E vergleicht
+    /// Die WM-Endrunde (Wettbewerbscode 10, Datei 0x31017) prüft den WM-Schalter nicht – 0x3702E vergleicht
     /// 0x229 nur bei Code 8 (WM-Gruppe); Code 10 fällt bis 0x37074 durch und springt zum schnellen Weg 0x3731F.
     /// </summary>
     [Fact]
     public void WorldCupKnockoutWithoutManager_AlwaysFastPath()
     {
-        // Runde 21, Spur zufallsstrom (A107): jeder Lauf auf einem frischen Spielstand, Begründung wie oben.
+        // A107: jeder Lauf auf einem frischen Spielstand, Begründung wie oben.
         int NextAfterMatch(bool display)
         {
             var game = TestGames.Create(3);
@@ -69,7 +69,7 @@ public class WithoutManagerFastPathTests
     }
 
     /// <summary>
-    /// R9S-03 (#351, Entscheidung Nutzer 01.11.2026): Play-offs und Aufstiegsrunde (Wettbewerbscode 1) ohne Managerverein
+    /// Play-offs und Aufstiegsrunde (Wettbewerbscode 1) ohne Managerverein
     /// nehmen den schnellen Weg 0x3731F, außer ein Feld „Ergebnisse“ der Meldungsmatrix (DGROUP 0x21E/0x221/0x224) ist an –
     /// dann die Minutenschleife (em.exe Datei 0x37058–0x37085). Voreingestellt ist die Matrix aus.
     /// </summary>
@@ -78,7 +78,7 @@ public class WithoutManagerFastPathTests
     [InlineData(MatchCompetition.Relegation, false)]
     public void PlayoffWithoutManager_FastUnlessResultsReported(MatchCompetition competition, bool knockOut)
     {
-        // #603 (R13KI-01): Saat wieder 3. Der Weg wird über die Testhaken der beiden Wege bestimmt, nicht mehr über den gleichen
+        // Saat wieder 3. Der Weg wird über die Testhaken der beiden Wege bestimmt, nicht mehr über den gleichen
         // Zufallsverbrauch wie ein DEB-Pokalspiel – der schnelle Weg mit Play-off-Kennung (FastCupResultWithTie mit rules.Playoff)
         // verbraucht je nach Teamwerten anders als der DEB-Pokal (Saat 3: 3:2 gegen 5:2).
         var game = TestGames.Create(3);

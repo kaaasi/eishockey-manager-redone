@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur teamwert-aufstellung (Runde 21): A174, A544, A080 – Teamwert der Managervereine aus der Aufstellung wie im Original.
+/// A174, A544, A080 – Teamwert der Managervereine aus der Aufstellung wie im Original.
 /// [ORIGINAL] 0x977F (Datei 0x097CF–0x0984F): Managerverein (Vereinsfeld 0x16 ≠ 0) im Spiel aus den Spielern nur mit Eintrag in
 /// der Liste DGROUP 0x233 (0x52B91), sonst aus den Vereinsfeldern 0x18–0x1D, die 0x952C aus der Aufstellung schreibt (Datei
 /// 0x09721–0x09771, Tageslauf Datei 0x54FBF). Die Spielvorbereitung 0x8365 (Datei 0x36D12/0x36D49) läuft vor dem Füllen der Liste.
@@ -22,7 +22,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     /// Spielern auf dem Eis (z. B. FILE31: KAUFBEUREN Angriff 5 6 4 4 0 statt 4 5 6 7 4, LANDSHUT Grundwert 60 statt 40).
     /// FILE50 → FILE61/66/67 sind drei DOSBox-Läufe desselben Spieltags, FILE72 → FILE73 hat zwei Managervereine. FILE73 entstand
     /// ohne erneutes Laden (Tausch bleibt, 0x375/0x376 = 0/0); der Import von FILE72 bildet das Laden nach (Automatik, Tausch
-    /// verworfen, #908, <c>LineupSwapFieldsTests</c>). Die Zeile der Automatik hängt nicht am Tausch.
+    /// verworfen, <c>LineupSwapFieldsTests</c>). Die Zeile der Automatik hängt nicht am Tausch.
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE30", "FILE31", 1)]
@@ -67,16 +67,16 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Review #906 P3-2 (#902): Die Vorbereitung rechnet für einen Managerverein mit Squad auf einer Kopie ohne Spieler
+    /// Die Vorbereitung rechnet für einen Managerverein mit Squad auf einer Kopie ohne Spieler
     /// (<c>PrepareFromClubFields</c>) und überträgt das Ergebnis mit <c>CopyPreparation</c> auf die Mannschaft der Paarung: Einsatz
     /// (Modus AUTOM.) und die Stärken der Zeile der Automatik stehen danach an der Mannschaft des Managervereins.
     /// </summary>
     [Fact]
     public void BeginMatch_ManagedClub_TakesEffortAndStrengthsOfPreparation()
     {
-        // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
+        // A864: Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
         // und Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; mit Saat 16 hielt der passive Manager nur 185 Schritte
-        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: src/ von ce658d4 + Saat 24.
+        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: der alte Code mit Saat 24.
         var game = TestGames.Create(5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var opponent = game.Clubs.First(c => c != club && c.Players.Count > 0 && c.League == club.League);
@@ -92,7 +92,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// #912 (Review #911 P3-1): Der Sollwert kommt aus einer eigenen Vorbereitung ohne Squad (<c>PrepareMatch</c> auf
+    /// Der Sollwert kommt aus einer eigenen Vorbereitung ohne Squad (<c>PrepareMatch</c> auf
     /// <c>LiveTeamOf(..., managerMatch: false)</c>), nicht aus den Feldern, die <c>LiveTeamOf</c> beim Aufbau setzt. Mutation
     /// `CopyPreparation` ohne <c>TacticsStrength</c>/<c>TacticsOpponentStrength</c> (<c>MatchEngine.Live.cs</c>) muss rot werden.
     /// </summary>
@@ -130,9 +130,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [Fact]
     public void A080_ManagerClub_LiveTeamCarriesClubFieldsFromLineup()
     {
-        // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
+        // A864: Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
         // und Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; mit Saat 16 hielt der passive Manager nur 185 Schritte
-        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: src/ von ce658d4 + Saat 24.
+        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: der alte Code mit Saat 24.
         var game = TestGames.Create(5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
@@ -154,9 +154,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [Fact]
     public void A080_Preparation_OpponentComparesFieldStrengthOfManagerClub()
     {
-        // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
+        // A864: Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
         // und Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; mit Saat 16 hielt der passive Manager nur 185 Schritte
-        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: src/ von ce658d4 + Saat 24.
+        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: der alte Code mit Saat 24.
         var game = TestGames.Create(5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
@@ -191,9 +191,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [Fact]
     public void A544_TeamValue_ManagerClub_IsMeanOfLineupFields()
     {
-        // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
+        // A864: Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
         // und Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; mit Saat 16 hielt der passive Manager nur 185 Schritte
-        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: src/ von ce658d4 + Saat 24.
+        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: der alte Code mit Saat 24.
         var game = TestGames.Create(5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         game.UpdateManagerTeamValues();
@@ -221,9 +221,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [Fact]
     public void A174_Rating_IsLineupTeamValueOf0x952C()
     {
-        // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
+        // A864: Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
         // und Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; mit Saat 16 hielt der passive Manager nur 185 Schritte
-        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: src/ von ce658d4 + Saat 24.
+        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: der alte Code mit Saat 24.
         var game = TestGames.Create(5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var (defense, attack, _) = MatchEngine.LineupTeamValues(club.Lineup);
@@ -247,32 +247,32 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [InlineData(true)]
     public void MultiSeason_FourChanges_ManagerTeamValueFollowsClubFields(bool active)
     {
-        // Runde 21, Spur zufallsstrom Teil 3 Spielstart (R21-D2 = A, nach Rebase auf zusehen): Saat 8 statt 5 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 3, 5, 7 rückt beim passiven Manager keine Jugend nach (FinanceRandom, Datei 0x27293), sein Kader ist nach zwei Saisons leer und die Probe zählt zu wenige Schritte; 8 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): Saat 10 statt 8 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; unter 5–12 erreicht nur Saat 10 passiv und aktiv mehr als 200 Schritte mit Kader. Die Probe hängt an der Saat.
-        // Runde 22, Spur kaderplatz-werte Teil 2 (A093; R21-D2 = A, R15-E2 = C): Saat 16 statt 10 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 10 zählt der passive Lauf nur 141 Schritte mit Kader, unter 5–24
-        // erreichen nur 16, 17, 20 und 22 passiv und aktiv mehr als 200. Rückschaltprobe: src/ von faa64d2 mit
+        // Saat 8 statt 5 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 3, 5, 7 rückt beim passiven Manager keine Jugend nach (FinanceRandom, Datei 0x27293), sein Kader ist nach zwei Saisons leer und die Probe zählt zu wenige Schritte; 8 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
+        // Saat 10 statt 8 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; unter 5–12 erreicht nur Saat 10 passiv und aktiv mehr als 200 Schritte mit Kader. Die Probe hängt an der Saat.
+        // A093: Saat 16 statt 10 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 10 zählt der passive Lauf nur 141 Schritte mit Kader, unter 5–24
+        // erreichen nur 16, 17, 20 und 22 passiv und aktiv mehr als 200. Rückschaltprobe: der alte Code mit
         // Saat 16 passiv rot (alter Zufallsverlauf, dort hielt Saat 10) – die Probe hängt an der Saat.
-        // Runde 22, Spur transfer-pool (A864, R21-D2 = A): Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
+        // A864: Saat 24 statt 16 – Verletzung außerhalb des Spiels (Datei 0x07462–0x07548)
         // und Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; mit Saat 16 hielt der passive Manager nur 185 Schritte
-        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: src/ von ce658d4 + Saat 24.
-        // Fixlauf Rebase auf main 4a3a724 (Runde 22, R21-D2 = A): Saat 29 statt 24 – mit den Strömen von national und kader-regeln
+        // (Schwelle 200, Saaten 16–23 passiv zu kurz, 24 passiv und aktiv darüber). Rückschaltprobe: der alte Code mit Saat 24.
+        // Saat 29 statt 24 – mit den Strömen der Nationalteams und der Kaderregeln
         // zählt der passive Lauf bei Saat 24 nur 194 Schritte (Schwelle 200); Saaten 25–28 ebenfalls zu kurz, 29 passiv und aktiv darüber.
-        // Spur einzelpunkte Fixlauf Rebase auf main 21f341a (Runde 22, R21-D2 = A): Saat 30 statt 29 – A672/A665/A582 ändern den Zufallsverlauf; bei Saat 29
-        // zählt der passive Lauf nur 190 Schritte (Schwelle 200); Saat 30 passiv 242, aktiv 243. Rückschaltprobe: src/ von 21f341a + Saat 30 passiv rot (zu wenige Schritte) – die Probe hängt an der Saat.
-        // Spur saison-geld Teil 1 (Runde 25, T03, R21-D2 = A, R15-E2 = C): Saat 33 statt 30 – anderer Zufallsverlauf ab dem ersten Takttag
+        // Saat 30 statt 29 – A672/A665/A582 ändern den Zufallsverlauf; bei Saat 29
+        // zählt der passive Lauf nur 190 Schritte (Schwelle 200); Saat 30 passiv 242, aktiv 243. Rückschaltprobe: der alte Code mit Saat 30 passiv rot (zu wenige Schritte) – die Probe hängt an der Saat.
+        // Saat 33 statt 30 – anderer Zufallsverlauf ab dem ersten Takttag
         // (A829, Datei 0x07215); bei Saat 30 zählt der passive Lauf nur 182 Schritte (Schwelle 200), 31, 32 ebenfalls zu kurz, 33 passiv 242,
         // aktiv 243. Die Probe hängt an der Saat.
-        // Spur saison-geld Teil 2 (Runde 25, F08 A512/A526, R21-D2 = A, R15-E2 = C): Saat 34 statt 33 – 11 Würfe der Baufirmen je Manager
+        // F08, A512/A526: Saat 34 statt 33 – 11 Würfe der Baufirmen je Manager
         // und Tag (Datei 0x3ED19–0x3ED48), Sommerpause je Manager verschränkt; bei Saat 33 hält der passive Lauf nur 148 Schritte
         // (Schwelle 200), 34–36 passiv und aktiv darüber. Die Probe hängt an der Saat.
-        // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saat 41 statt 34 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 34 zählt der passive Lauf nur 143 Schritte (Schwelle 200), 35–40 ebenfalls zu kurz, 41 und 42 passiv und aktiv darüber. Die Probe hängt an der Saat.
-        // Fixlauf live-verschraenkt, Rebase auf main 9d9ae39 (Runde 26, R21-D2 = A, R15-E2 = C): Saat 46 statt 41 – verschränkte
-        // Liga- und Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen ergeben
+        // Saat 41 statt 34 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 34 zählt der passive Lauf nur 143 Schritte (Schwelle 200), 35–40 ebenfalls zu kurz, 41 und 42 passiv und aktiv darüber. Die Probe hängt an der Saat.
+        // Saat 46 statt 41 – verschränkte
+        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 41 zählt der passive Lauf nur 130 Schritte (Schwelle 200),
-        // 42–45 ebenfalls zu kurz (131–139), 46 passiv und aktiv darüber. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von
-        // 5d491e5 (alter Head) + Saat 46 passiv rot (zu wenige Schritte). Die Probe hängt an der Saat.
-        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 48 statt 46 – die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 46 hält der passive Manager zu wenige Schritte (Vorbedingung), unter 46–53 erfüllen 48 und 52 sie passiv und aktiv. Die Probe hängt an der Saat.
-        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 51 statt 48 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 48 hält der passive Manager nur 151 Schritte (Schwelle 200), 49 und 50 ebenfalls rot, 51 passiv und aktiv grün. Die Probe hängt an der Saat.
+        // 42–45 ebenfalls zu kurz (131–139), 46 passiv und aktiv darüber. Rückschaltprobe: der alte Code mit
+        // Saat 46 passiv rot (zu wenige Schritte). Die Probe hängt an der Saat.
+        // Saat 48 statt 46 – die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 46 hält der passive Manager zu wenige Schritte (Vorbedingung), unter 46–53 erfüllen 48 und 52 sie passiv und aktiv. Die Probe hängt an der Saat.
+        // Saat 51 statt 48 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 48 hält der passive Manager nur 151 Schritte (Schwelle 200), 49 und 50 ebenfalls rot, 51 passiv und aktiv grün. Die Probe hängt an der Saat.
         var game = TestGames.Create(51);
         var changes = 0;
         var steps = 0;

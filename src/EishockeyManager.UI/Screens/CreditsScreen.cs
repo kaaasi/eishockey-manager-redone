@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>
-/// Credits-Fenster des Hauptmenüs (#207): Klick in die Titelleiste „EISHOCKEY MANAGER“ zeigt das Bild kb\15 über dem
+/// Credits-Fenster des Hauptmenüs: Klick in die Titelleiste „EISHOCKEY MANAGER“ zeigt das Bild kb\15 über dem
 /// Menü, der nächste Klick schließt es wieder. Das Öffnen ändert keinen Spielzustand.
 /// </summary>
 /// <remarks>
@@ -23,7 +23,7 @@ namespace EishockeyManager.UI.Screens;
 ///   Spalte x 11 in Farbe 30, rechte Spalte x 100 in Farbe 7 (im Bild nachgemessen: jede Zeile pixelgenau gleich).
 ///   Zeilenabstand innerhalb eines Eintrags 8, zwischen Einträgen 13/13/12/12/12/11/11; letzte Zeile
 ///   „PC Umsetzung“ / „Ralph Noeske“ bei y 138.</item>
-/// <item>[REMAKE] Bewusste Erweiterung (Wunsch Nutzer, #207, <c>docs/portierung.md</c>): letzter Eintrag
+/// <item>[REMAKE] Bewusste Erweiterung (Wunsch Nutzer, <c>docs/portierung.md</c>): letzter Eintrag
 ///   „Remake“ / „Jörg Klinge“ 11 Zeilen unter „PC Umsetzung“ (Abstand wie der letzte Eintragsabstand des Originals),
 ///   gleiche Spalten, Schrift und Farben. Dafür wird das Bild um <see cref="ExtraRows"/> Zeilen verlängert: Die neuen
 ///   Zeilen wiederholen die beiden textfreien Zeilen 145/146 über dem unteren Rand (Hintergrund und Rahmen, das

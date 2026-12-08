@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Tageszähler DGROUP 0x3B7/0x3B9 des Originals zu einem Tag des Remakes (Review #674, R14NT4-01/-03, #675).
+/// Tageszähler DGROUP 0x3B7/0x3B9 des Originals zu einem Tag des Remakes.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Spiel- und Saisonstart setzen den Zähler auf [0x6AF] (Datei 0x43A93, 0x565A7). [0x6AF] ist 0: DGROUP-Startwert

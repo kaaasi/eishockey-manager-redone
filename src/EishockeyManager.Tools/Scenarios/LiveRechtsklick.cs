@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur live-rechtsklick, Teil 3 (A678, #1086): Eingriff im Pokalspiel aus FILE89 (KÖLNER EC, Reihe 1 ohne Torhüter), Torhüterreihe
+/// A678: Eingriff im Pokalspiel aus FILE89 (KÖLNER EC, Reihe 1 ohne Torhüter), Torhüterreihe
 /// wählen, MAYR per Rechtsklick ins Tor – Vergleich mit den DOSBox-Bildern <c>file90_1_kader_waehrend_spiel</c> und
 /// <c>file90_3_rechtsklick_feldspieler_im_tor</c> (Referenz-Repo, <c>original/spielstaende/bilder/</c>). Spielstand aus
 /// <c>EM_SAVEGAMES</c> oder <c>spielstaende</c> neben dem aufgelösten Ordner <c>gamedata</c>. Vor dem Spiel ist HEISS ausgesetzt

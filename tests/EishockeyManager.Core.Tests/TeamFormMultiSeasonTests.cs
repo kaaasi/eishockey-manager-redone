@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befund #1012 (SA-01, Review #1009 zu #1005): Bilanzzeichen je Team (<c>GameState.TeamForm</c>) über vier Saisonwechsel, passiver
+/// Befund (SA-01): Bilanzzeichen je Team (<c>GameState.TeamForm</c>) über vier Saisonwechsel, passiver
 /// und aktiver Manager. [ORIGINAL] Das Original schiebt die Zeichen nur bei Wettbewerbscode 7 (Liga) und leert alle am Saisonwechsel
 /// (Datei 0x55EBA–0x55EE0); im Remake hängen sie an <c>Results</c> (nur Ligaspiele) und dessen Leerung in <c>StartNextSeason</c>.
 /// Rückschaltprobe: <c>Results.Clear()</c> in <c>SeasonFlow.cs</c> (StartNextSeason) entfernen → rot.

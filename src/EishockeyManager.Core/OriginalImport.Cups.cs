@@ -3,9 +3,9 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4c (Spur hok-import, Runde 14, E14-4 = A): DEB-Pokal, Europapokal und WM aus dem HOK
+/// Import eines Original-Spielstands, Teil 4c: DEB-Pokal, Europapokal und WM aus dem HOK
 /// statt aus dem Nachspielen. Zuordnung aus em.exe (Feldkarte <c>docs/formate/spielstand-original.md</c>, Abschnitt
-/// „Pokale und WM (Teil 4c)“):
+/// „Pokale und WM “):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Plätze DGROUP 0x5CFB + 32 · Wettbewerb, Runde 0x5CF3 + Wettbewerb (Auslosung 0x341AB setzt die Runde 1,
 ///   0x3489D zählt sie hoch und schreibt die Sieger 2k → k, dahinter 0xFF). Wettbewerb 0 = DEB-Pokal; Platz 0x5D5B ff. führt die
@@ -67,7 +67,7 @@ public sealed partial class GameState
 public sealed partial class DebCup
 {
     /// <summary>
-    /// Laufende Runde aus dem HOK (siehe <see cref="OriginalImport"/>, Teil 4c). Spiele der Runde mit Toren und Marken
+    /// Laufende Runde aus dem HOK (siehe <see cref="OriginalImport"/>). Spiele der Runde mit Toren und Marken
     /// (Heimbyte div 30, <see cref="CupTie.Marks"/>), Heimrecht nach Spielnummer.
     /// <list type="bullet">
     /// <item>[APPROX] Frühere Runden führt das Original nicht (nur die laufende); sie bleiben aus dem Nachspielen.</item>
@@ -116,7 +116,7 @@ public sealed partial class DebCup
         _rounds.Add(ties);
         _draw.Clear();
         _draw.AddRange(ties.SelectMany(t => new[] { t.First, t.Second }));
-        // [ORIGINAL] DEB-Pokalsieger DGROUP 0x387 (0x34ED6) nach dem Endspiel (R14HI-04). Vor dem Endspiel hält 0x387 den Vorjahressieger
+        // [ORIGINAL] DEB-Pokalsieger DGROUP 0x387 (0x34ED6) nach dem Endspiel. Vor dem Endspiel hält 0x387 den Vorjahressieger
         // (FILE05: EV Landshut), den das Remake nur in History führt (Feldkarte N): Winner bleibt null, sonst stünde der Pokal still.
         int holder = save.Block("0387")[0];
         Winner = !finished ? null : holder < clubOf.Length ? clubOf[holder] : ties[0].Winner;
@@ -126,10 +126,10 @@ public sealed partial class DebCup
 public sealed partial class EuropeanCup
 {
     /// <summary>
-    /// Gruppen, Endrunde und Ergebnisse aus dem HOK (Teil 4c). [ORIGINAL] Teilnehmer DGROUP 0xD004 (Gruppe 1 = 0–3, Gruppe 2 =
+    /// Gruppen, Endrunde und Ergebnisse aus dem HOK. [ORIGINAL] Teilnehmer DGROUP 0xD004 (Gruppe 1 = 0–3, Gruppe 2 =
     /// 4–7), Endrunde 0xD00C, Paarungen und Tore ab 0xCED8/0xCDB8 + 0x90 (Endrunde + 0xD8), Termine 0x7AF (FILE36: 7, FILE38: 12).
     /// [APPROX] Deutsche Teilnehmer = Vereine der Auslosung unter 64 in der Folge von DGROUP 0xA776 (die Zahl 0xA775 sichert das
-    /// HOK nicht). Europacupsieger nach dem zwölften Termin aus DGROUP 0x388 (R14HI-04).
+    /// HOK nicht). Europacupsieger nach dem zwölften Termin aus DGROUP 0x388.
     /// </summary>
     internal void ImportOriginal(OriginalSaveGame save, int[] clubOf, IReadOnlyList<Club> clubs)
     {
@@ -159,7 +159,7 @@ public sealed partial class EuropeanCup
         for (var d = GroupDates; d < Math.Min(dates, 2 * GroupDates); d++)
             AddResults(FinalRound, OriginalImport.GroupDate(save, 3, 0, d - GroupDates, 2), d - GroupDates, days[d], clubOf);
         // [ORIGINAL] Europacupsieger DGROUP 0x388 (0x314D6: Platz 1 der Endrunde nach dem zwölften Termin; FILE37A/FILE38: Malmö FF). Vorher
-        // Vorjahressieger (FILE05: 64 = Klagenfurter AC), nur in History (Feldkarte N): Winner bleibt null (R14HI-04).
+        // Vorjahressieger (FILE05: 64 = Klagenfurter AC), nur in History (Feldkarte N): Winner bleibt null.
         int holder = save.Block("0388")[0];
         if (dates >= 2 * GroupDates)
             Winner = holder < clubOf.Length ? clubOf[holder] : FinalRound.Table(clubs)[0].Club.Index;
@@ -183,7 +183,7 @@ public sealed partial class EuropeanCup
 public sealed partial class WorldCup
 {
     /// <summary>
-    /// Reihenfolge, Gruppen, Ergebnisse und K.-o.-Plätze aus dem HOK (Teil 4c). [ORIGINAL] Gruppe g = Plätze 52 + 6g … (Satz, Regel 1;
+    /// Reihenfolge, Gruppen, Ergebnisse und K.-o.-Plätze aus dem HOK. [ORIGINAL] Gruppe g = Plätze 52 + 6g … (Satz, Regel 1;
     /// die Tausche 0x35EDD vertauschen die Sätze), Paarungen und Tore ab DGROUP 0xCED8/0xCDB8 + 0x24 · g, Termine 0x7AE, K.-o.-Plätze
     /// DGROUP 0x5D5B (24 Plätze wie <c>_slots</c>; FILE20: nach Halbfinale).
     /// [APPROX] Tore der K.-o.-Spiele sichert das HOK nicht (0x5C4B ist nach jedem Termin leer): Sieger 1:0, Marke 0.

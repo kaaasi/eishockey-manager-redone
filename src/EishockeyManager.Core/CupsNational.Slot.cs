@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Spieler – Kaderplatz im Satz 5 (WM-Kader des Bundestrainers; Spur national Teil 3, A412).</summary>
+/// <summary>Spieler – Kaderplatz im Satz 5 (WM-Kader des Bundestrainers; A412).</summary>
 public sealed partial class Player
 {
     /// <summary>

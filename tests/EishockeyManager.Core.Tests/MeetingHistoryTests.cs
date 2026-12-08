@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur optionen-wirkung, Teil 3: bisherige Begegnungen der Infoleiste nach em.exe 0x4F5A8 (Eintrag) und 0x43E21 (Anzeige).
+/// bisherige Begegnungen der Infoleiste nach em.exe 0x4F5A8 (Eintrag) und 0x43E21 (Anzeige).
 /// Vorher las das Remake nur die Ligaergebnisse der laufenden Saison, chronologisch, und mischte Heim- und Auswärtsspiele.
 /// </summary>
 public class MeetingHistoryTests
@@ -109,8 +109,8 @@ public class MeetingHistoryTests
     }
 
     /// <summary>
-    /// Integration Runde 9: Begegnungstabelle (Infoleiste, optionen-wirkung) und Kopf-an-Kopf-Liste (Gegner-Fenster,
-    /// wettbewerbe-komplett) sind im Original dieselbe Tabelle DGROUP 0xAB7B mit einem Schreiber 0x4F5A8. Ligaspiele und
+    /// Begegnungstabelle (Infoleiste) und Kopf-an-Kopf-Liste (Gegner-Fenster)
+    /// sind im Original dieselbe Tabelle DGROUP 0xAB7B mit einem Schreiber 0x4F5A8. Ligaspiele und
     /// Länderspiele landen deshalb im selben Speicher und sind in beiden Ansichten sichtbar.
     /// </summary>
     [Fact]
@@ -130,7 +130,7 @@ public class MeetingHistoryTests
     }
 
     /// <summary>
-    /// R9O-01 (#343): Der Ligaspieltag schreibt die Begegnung (em.exe 0x50283 → 0x4F5A8) – in Infoleiste und Gegner-Fenster
+    /// Der Ligaspieltag schreibt die Begegnung (em.exe 0x50283 → 0x4F5A8) – in Infoleiste und Gegner-Fenster
     /// dieselbe. Über den echten Spieltag, nicht über <see cref="GameState.RecordMeeting"/> direkt.
     /// </summary>
     [Fact]

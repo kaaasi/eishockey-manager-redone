@@ -4,7 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-rest (Runde 17), Teil 3: Ereignissymbol 9 im Fenster „Saisonende“. [ORIGINAL] Die Jugend am Saisonende läuft im
+/// Ereignissymbol 9 im Fenster „Saisonende“. [ORIGINAL] Die Jugend am Saisonende läuft im
 /// Fenster 0x26F20 (Datei 0x2728C–0x27320) nach dem Saisonwechsel der Jugendteams (0x3A13B, Datei 0x55889) und setzt je
 /// Neuzugang das Symbol 9 (Datei 0x27302–0x2730F); Altern und Herunterzählen folgen erst danach (Datei 0x274A7, 0x27500).
 /// </summary>
@@ -53,10 +53,10 @@ public class YouthSeasonEndSymbolTests
     [InlineData(true)]
     public void SeasonEnd_YouthJoinedBeforeWindow_Symbol9PerNewcomer(bool active)
     {
-        // A665 (Spur einzelpunkte): Die Platzverschiebung bei Zwangsabstieg ändert die Folge der Seeds 3 und 7 (Manager pleite, Zwangsabsteiger
+        // A665: Die Platzverschiebung bei Zwangsabstieg ändert die Folge der Seeds 3 und 7 (Manager pleite, Zwangsabsteiger
         // schon unter den Plätzen 3/4); die Behauptung „Summe > 0“ hängt von der Zufallsfolge ab, daher mehr Seeds.
         var total = 0;
-        // Runde 22, Spur national Teil 1 (A109, A424, A494, A551; R15-E2 = C): Saat 9 dazu – Länderspiele mit Spielvorbereitung 0x8365 und stehendem Einsatz 0x26, Tagesform nach WM-Gruppenterminen, Verletzungen und Belastung im Satz 5 ändern den Zufallsverbrauch ab der ersten WM; mit 3, 5, 7 rückt beim aktiven
+        // (A109, A424, A494, A551): Saat 9 dazu – Länderspiele mit Spielvorbereitung 0x8365 und stehendem Einsatz 0x26, Tagesform nach WM-Gruppenterminen, Verletzungen und Belastung im Satz 5 ändern den Zufallsverbrauch ab der ersten WM; mit 3, 5, 7 rückt beim aktiven
         // Lauf keine Jugend nach (Vorbedingung „total > 0“). Die Probe hängt an der Saat; die Regel je Neuzugang bleibt.
         foreach (var seed in new[] { 3, 5, 7, 9, 13, 15, 17 })
         {

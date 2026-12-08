@@ -14,7 +14,7 @@ public sealed class SeasonEndScreen : Screen
     public static readonly int[] TitleColumns = [42, 122, 202, 282];
     // [ORIGINAL] em.exe Datei 0x4CCB4 (R-K2): Zeichen bei x = 100 · Liga + 20, Vereinsname bei x = 100 · Liga + 28, Schatten Farbe 0.
     public static readonly int[] LeagueColumns = [20, 120, 220];
-    // [ORIGINAL] Mitten der Ligaköpfe und Zeile 137 (Bildvergleich mit DOSBox-Bild file85_01, #1150: Farbe 30, 0 abweichende Pixel
+    // [ORIGINAL] Mitten der Ligaköpfe und Zeile 137 (Bildvergleich mit DOSBox-Bild file85_01, Farbe 30, 0 abweichende Pixel
     // außer dem Rahmen); die Mitten 53/159/265 folgen der Zentrierung des Originals bei ungerader Breite.
     public static readonly int[] LeagueHeaderCenters = [53, 159, 265];
     public const int TopRowY = 152;
@@ -25,7 +25,7 @@ public sealed class SeasonEndScreen : Screen
     public const byte WindowFill = 4;
     private const byte TextColor = 1;
     private const byte HeadingColor = 7;
-    /// <summary>[ORIGINAL] Zwischenüberschriften (Wettbewerbsnamen, Ligaköpfe): Palettenfarbe 30 (<c>file85_01</c>, #1130).</summary>
+    /// <summary>[ORIGINAL] Zwischenüberschriften (Wettbewerbsnamen, Ligaköpfe): Palettenfarbe 30 (<c>file85_01</c>).</summary>
     public const byte SubheadingColor = 30;
     private const byte Shadow = 0;
     private const byte LineColor = 1;
@@ -72,7 +72,7 @@ public sealed class SeasonEndScreen : Screen
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange, WindowFill);
-        // [ORIGINAL] Titel bei (159 | 9), Wettbewerbsnamen bei x + 1, Zeilen 47/55: Bildvergleich mit file85_01 (#1150), Farben 7/30 pixelgleich.
+        // [ORIGINAL] Titel bei (159 | 9), Wettbewerbsnamen bei x + 1, Zeilen 47/55: Bildvergleich mit file85_01, Farben 7/30 pixelgleich.
         Widgets.ShadowText(s, Assets.Bold, 159, 9, "Saisonende", HeadingColor, Shadow);
         Line(s, 28);
         Line(s, 129);
@@ -112,8 +112,7 @@ public sealed class SeasonEndScreen : Screen
             var top = new List<(string Mark, byte Color, int Club)>();
             if (league == League.Bundesliga && Record.Titles.TryGetValue(Title.GermanChampion, out var champion))
                 top.Add((Circle, ArrowBlue, champion));
-            // [ORIGINAL] Doppelwechsel und doppelter Platz: Satz statt Verein (Spur saisonwechsel Teil 6, D5, `file16_8`;
-            // #1099/A667, `file85_01`: ES WEIßWASSER zweimal grün, EC BAD NAUHEIM rot und grün).
+            // [ORIGINAL] Doppelwechsel und doppelter Platz: Satz statt Verein (`file16_8`; A667, `file85_01`: ES WEIßWASSER zweimal grün, EC BAD NAUHEIM rot und grün).
             top.AddRange(GameState.ShownRelegatedInto(Record, league).Select(c => (ArrowDown, ArrowRed, c)));
             DrawRows(s, x, TopRowY, top);
             DrawRows(s, x, BottomRowY, GameState.ShownPromotedInto(Record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());

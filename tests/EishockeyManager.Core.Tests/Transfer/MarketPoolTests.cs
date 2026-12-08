@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 5 (Entscheidungen Nutzer 01.11.2026): Listenwechsel 0x494EF aus dem
+/// Listenwechsel 0x494EF aus dem
 /// Spielerpool von 200 Spielern statt aus den Kadern der Computervereine; Gutschrift bei Markt-Angeboten nach 0x49332
 /// (Angebot − Angebot / 7 · Restlaufzeit). Vorher rot: Der Markt zog Spieler aus Computerkadern, ein Kauf leerte deren
 /// Kader, und ein angenommenes Gebot schrieb den vollen Betrag gut.
@@ -21,7 +21,7 @@ public class MarketPoolTests
     }
 
     /// <summary>
-    /// Rot vor Teil 5: Ein Kauf vom Markt nahm den Spieler aus dem Kader eines Computervereins. [ORIGINAL] Computervereine
+    /// Vorher rot: Ein Kauf vom Markt nahm den Spieler aus dem Kader eines Computervereins. [ORIGINAL] Computervereine
     /// haben im Original keine Spieler; der Markt-Spieler ist ein Poolspieler (Besitzer 4 → Manager, 0x479B5).
     /// </summary>
     [Fact]
@@ -38,7 +38,7 @@ public class MarketPoolTests
     }
 
     /// <summary>
-    /// Rot vor Teil 5: Das Remake schrieb das volle Angebot gut. [ORIGINAL] 0x49332–0x49371: Angebot − Angebot / 7 ·
+    /// Vorher rot: Das Remake schrieb das volle Angebot gut. [ORIGINAL] 0x49332–0x49371: Angebot − Angebot / 7 ·
     /// Restlaufzeit (Drittel-DM), z. B. 300.000 DM bei 2 Jahren → 900.000 − 128.571 · 2 = 642.858 Drittel = 214.286 DM.
     /// </summary>
     [Fact]
@@ -80,7 +80,7 @@ public class MarketPoolTests
             Assert.InRange(s.Player.Age, 18, 33);
             if (s.Owner == PoolOwner.Taken)
             {
-                // Spur pool (#743, R15-E2 = C): [ORIGINAL] Die Startkader belegen ihre Plätze (Datei 0x5B0BB–0x5B2BE, FILE01).
+                // [ORIGINAL] Die Startkader belegen ihre Plätze (Datei 0x5B0BB–0x5B2BE, FILE01).
                 Assert.Contains(s.Player, game.Clubs[game.ActiveManager.ClubIndex].Players);
                 Assert.Equal(game.ActiveManager.ClubIndex, s.Club);
                 return;
@@ -131,29 +131,29 @@ public class MarketPoolTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(database, setup, 5);
-        // Spur pool (#743, R15-E2 = C): [ORIGINAL] Die Managerkader belegen 25 Plätze (Datei 0x5B0BB–0x5B2BE), nur die übrigen
+        // [ORIGINAL] Die Managerkader belegen 25 Plätze (Datei 0x5B0BB–0x5B2BE), nur die übrigen
         // bekommen Namen – wie FILE05 (Besitzer 0 auf 2–3, 22–31, 98–110). Vorher benannte das Remake alle 178.
         Assert.Equal(Enumerable.Range(1, 199).Where(i => original[i * OriginalSaveGame.PoolRecordLength + 0x1A] == 0 && i < 111),
             game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Taken).Select(s => s.Index));
         var pool = game.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken).ToList();
         Assert.All(pool.Where(s => s.Index < 179), s => Assert.InRange(s.Club, 0, 35));
         Assert.All(pool.Where(s => s.Index < 179), s => Assert.NotEqual(2, s.Club));
-        // Runde 21, Spur zufallsstrom Teil 3 Spielstart (R21-D2 = A, R15-E2 = C): ab 180 statt 179 – Platz 179 ist der letzte Ligaplatz
+        // Spielstart: ab 180 – Platz 179 ist der letzte Ligaplatz
         // und zugleich der erste Platz des Benennens der Nationalspieler (0x5ACA0: 179 … 199). Die Umverteilung des Spielstarts
         // (Datei 0x43A83 → 0x057E3, jetzt aus dem gemeinsamen Strom nach der Wanderung) hängt ihn bei Saat 5 an einen Ligaverein
         // (nachgestellt: vor dem Verteilen Verein 55, danach 12); mit der früheren eigenen Quelle traf Saat 5 das nicht. FILE05
-        // oben prüft ebenfalls erst ab 180. Runde 22, Spur transfer-pool (#897): kein Fehler – die Soll-Rechnung 0x05521 zieht
+        // oben prüft ebenfalls erst ab 180. Das ist kein Fehler: Die Soll-Rechnung 0x05521 zieht
         // random(1, 0xB3) einschließlich 179 und gibt dem Spieler über 0x059B8 einen Ligaverein (PoolSlotTests).
         Assert.All(pool.Where(s => s.Index >= 180), s => Assert.InRange(s.Club, NationalTeams.First, NationalTeams.Last));
         // [APPROX] Das Remake trifft öfter einen schon vergebenen Namen (dann 0–35).
         var league = pool.Count(s => s.Index < 179);
         Assert.True(pool.Count(s => s.Index < 179 && s.Club < 12) / (double)league > 0.7, "Remake: Anteil 0–11");
-        // Spur kader-transfer, Teil 5: Die Umverteilung beim Spielstart (0x057E3) hängt die Spieler an Vereine der Managerliga;
+        // Die Umverteilung beim Spielstart (0x057E3) hängt die Spieler an Vereine der Managerliga;
         // nur die Nationalspieler und die nicht umverteilten Plätze stehen noch beim Verein ihres Namens (FILE05: 8 von 154).
         Assert.All(pool, s => Assert.Contains(database.Clubs, c => c.Players.Any(d => d.Name == s.Player.Name)));
         Assert.All(pool.Where(s => s.Index >= 180), // ab 180 wie oben (Platz 179 kann umverteilt sein)
             s => Assert.True(database[s.Club].Players.Any(d => d.Name == s.Player.Name), s.Player.Name + "@" + s.Club));
-        // Entscheidung Nutzer 01.11.2026: Die Datenbankspieler des Pools fehlen den Computerkadern – jeder Name nur einmal.
+        // Die Datenbankspieler des Pools fehlen den Computerkadern – jeder Name nur einmal.
         var squadNames = game.Clubs.SelectMany(c => c.Players).Select(p => p.Name).ToList();
         Assert.Empty(pool.Select(s => s.Player.Name).Intersect(squadNames));
         Assert.Equal(squadNames.Count, squadNames.Distinct().Count());
@@ -201,7 +201,7 @@ public class MarketPoolTests
     [Fact]
     public void ChangeList_PhaseOne_RemovesEveryOtherMarketSlot_KeepsManagerSlots()
     {
-        // Spur kader-transfer, Teil 5: Die Umverteilung beim Spielstart (0x057E3) verschiebt die erste Liste; Startwert mit
+        // Die Umverteilung beim Spielstart (0x057E3) verschiebt die erste Liste; Startwert mit
         // freiem Pool 180 suchen (vorher fest 4).
         var game = Enumerable.Range(4, 40).Select(seed => TestGames.Create(seed))
             .First(g => g.TransferMarket.Pool[179].Owner == PoolOwner.Free);
@@ -264,7 +264,7 @@ public class MarketPoolTests
         Assert.Equal(Math.Clamp(club.Strength + values.AttackCondition - 10, 10, 99), p.Condition);
         Assert.Equal(Math.Clamp(club.Strength + values.AttackTechnique - 10 + 12, 10, 99), p.Technique);
         TransferPoolRules.RollMarketStrengths(p, nation, new Lowest());
-        // Spur kader-transfer, Teil 4 (A209): Nationalteams aus der Ländertabelle DGROUP 0x4C4E (Sturm), nicht der Datenbankstärke.
+        // A209: Nationalteams aus der Ländertabelle DGROUP 0x4C4E (Sturm), nicht der Datenbankstärke.
         var (_, _, ca, ta) = NationalTeamRatings.Of(nation.Index);
         Assert.Equal(Math.Clamp(ca, 10, 99), p.Condition);
         Assert.Equal(Math.Clamp(ta + 12, 10, 99), p.Technique);
@@ -306,7 +306,7 @@ public class MarketPoolTests
     }
 
     /// <summary>
-    /// Poolgröße flexibel (Wunsch Nutzer 01.11.2026): 200 ist das Original; andere Größen teilen im Verhältnis des Originals
+    /// Poolgröße flexibel: 200 ist das Original; andere Größen teilen im Verhältnis des Originals
     /// auf. Ein Pool mit 400 Plätzen lässt sich bauen, ziehen und sichern.
     /// </summary>
     [Fact]
@@ -324,7 +324,7 @@ public class MarketPoolTests
 
         var game = TestGames.Create(9);
         game.TransferMarket.ReservePool(game, big);
-        // Spur pool (#743): Der Spielstart setzt die Kader nach ihrem Aufbau ein (TransferMarket.Initialize); hier stehen sie schon.
+        // Der Spielstart setzt die Kader nach ihrem Aufbau ein (TransferMarket.Initialize); hier stehen sie schon.
         game.TransferMarket.SeatManagerSquads(game);
         Assert.Equal(399, game.TransferMarket.Pool.Count);
         Assert.Equal(big, game.TransferMarket.PoolLayout);
@@ -343,7 +343,7 @@ public class MarketPoolTests
 
     /// <summary>
     /// Originaldaten, vier Saisonwechsel: Kein Poolspieler teilt seinen Namen mit einem Spieler in Kader, bei den Vertragslosen
-    /// oder im Ruhestand (Vorschlag 1, Entscheidung Nutzer 01.11.2026); jeder Spieler hat eine eigene ID.
+    /// oder im Ruhestand; jeder Spieler hat eine eigene ID.
     /// </summary>
     [GameDataFact]
     public void OriginalDatabase_FourChanges_NamesUniqueAndIdsDistinct()
@@ -352,15 +352,14 @@ public class MarketPoolTests
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
         var startIds = game.NextPlayerId;
-        // #357 (R9T-P3-03): neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter und Rolle des alten, Talent 0,
+        // Geprüft werden neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter und Rolle des alten, Talent 0,
         // TransferMarket.Rename). Ausgenommen sind Spieler, die beim Tausch aus einem Computerkader kamen – darunter Talente, die
         // PlayerFactory.TalentName mit dem Namen eines vorhandenen Spielers anlegt (bekannte Lücke, nicht Teil dieser Probe).
-        // #1163 (Review 2026-12-02-abgleich-dosbox-22c P3-1): Diese Menge ist in dieser Aufstellung (Originaldatenbank, ein Manager,
-        // 4 Wechsel) leer – schon vor N1 (Base d55158c) und mit dem Kriterium Talent == 0 unverändert (Probe: Assert vor
-        // renamedClashes, Ergebnis „renamed 0“). Gemessen je Wechsel: 153–166 Plätze mit neuem Spieler, davon 26–41 nicht aus einem
+        // Diese Menge ist in dieser Aufstellung (Originaldatenbank, ein Manager,
+        // 4 Wechsel) leer, auch mit dem Kriterium Talent == 0 (Probe: Assert vor renamedClashes, Ergebnis „renamed 0“). Gemessen je Wechsel: 153–166 Plätze mit neuem Spieler, davon 26–41 nicht aus einem
         // Computerkader; der Tausch (Exchange) kehrt Alter und Rolle um, der Pfad ohne Tausch (Rename) kommt in der Liga nicht vor.
         // Die Zusicherung renamedClashes unten gilt deshalb ohne Wirkung; wirksam sind die Prüfung der Spieler vom Spielstart und
-        // die Namenseindeutigkeit des Pools. Talent 0 an Plätzen ohne neuen Namen: AbgleichDosbox22cTests.N1_SeasonChange_FreeSlotsWithoutNewName_HaveTalentZero (#1164).
+        // die Namenseindeutigkeit des Pools. Talent 0 an Plätzen ohne neuen Namen: AbgleichDosbox22cTests.N1_SeasonChange_FreeSlotsWithoutNewName_HaveTalentZero.
         var renamed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
         for (var change = 0; change < 4; change++)
         {
@@ -373,7 +372,7 @@ public class MarketPoolTests
             {
                 var old = previous[slot.Index];
                 if (!ReferenceEquals(old, slot.Player) && !outsideBefore.Contains(slot.Player) && !game.AllPlayers.Contains(old)
-                    // Spur abgleich-dosbox-22c (N1, R15-E2 = C): 0x5ACA0 setzt das Talent des Platzes auf 0 (Datei 0x5AED6–0x5AEFC).
+                    // 0x5ACA0 setzt das Talent des Platzes auf 0 (Datei 0x5AED6–0x5AEFC).
                     && (old.Age, old.Role) == (slot.Player.Age, slot.Player.Role) && slot.Player.Talent == 0)
                     renamed.Add(slot.Player);
             }
@@ -385,8 +384,8 @@ public class MarketPoolTests
             var outside = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
                 .Where(p => p.Id < startIds).Select(p => p.Name).ToHashSet();
             Assert.DoesNotContain(game.TransferMarket.PoolPlayers, p => p.Id < startIds && outside.Contains(p.Name));
-            // R9T-P2-01 (#346): auch Poolspieler mit neuer ID prüfen (umbenannte Plätze). Ohne Tausch Pool ↔ Computerkader
-            // wären es über 100 Treffer je Saison. #357: Statt einer Schwelle (gemessen 0 / 0 / 1 / 3 bzw. 0 / 4 / 1 / 3, je nach
+            // Auch Poolspieler mit neuer ID prüfen (umbenannte Plätze). Ohne Tausch Pool ↔ Computerkader
+            // wären es über 100 Treffer je Saison. Statt einer Schwelle (gemessen 0 / 0 / 1 / 3 bzw. 0 / 4 / 1 / 3, je nach
             // Zufallsverlauf) bleiben die aus Computerkadern getauschten Spieler außen vor; ein neu benannter Platz trifft nie.
             var renamedClashes = game.TransferMarket.PoolPlayers
                 .Where(p => p.Id >= startIds && renamed.Contains(p) && outside.Contains(p.Name)).Select(p => p.Name).ToList();
@@ -459,7 +458,7 @@ public class MarketPoolTests
             }
             game.StartNextSeason();
             Assert.Empty(game.ValidatePlayerIdentity());
-            // Spur kader (R15-E3 = C): ein vergebener Platz gehört einem Spieler im Managerkader oder einem nach Vertragsende ganz
+            // ein vergebener Platz gehört einem Spieler im Managerkader oder einem nach Vertragsende ganz
             // verlorenen Spieler (Pool +0x1A bleibt Manager, FILE46 KJELLBERG).
             Assert.All(market.Pool.Where(s => s.Owner == PoolOwner.Taken),
                 s => Assert.True(club.Players.Contains(s.Player) || !game.AllPlayers.Contains(s.Player), s.Player.Name));
@@ -476,8 +475,8 @@ public class MarketPoolTests
         else
         {
             Assert.Equal(0, bought + sold);
-            // Spur kader (#698, Review #741 P3-3): vergeben sind beim passiven Manager genau die Spieler im Kader – Startkader und
-            // Junioren vom Saisonende (0x06D7F aus 0x26F20). Spur pool (#743, R15-E2 = C): [ORIGINAL] auch der Startkader steht im
+            // Vergeben sind beim passiven Manager genau die Spieler im Kader – Startkader und
+            // Junioren vom Saisonende (0x06D7F aus 0x26F20). [ORIGINAL] auch der Startkader steht im
             // Pool (Datei 0x5B0BB–0x5B2BE); vorher nur die Junioren.
             Assert.Equal(club.Players.ToHashSet(),
                 market.Pool.Where(s => s.Owner == PoolOwner.Taken && club.Players.Contains(s.Player)).Select(s => s.Player).ToHashSet());

@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Aufstellung während eines Live-Spiels (Eingriff über Kopf/Logo, Spur livespiel-ui-2 B3; <c>docs/archiv/analyse/re-livespiel.md</c>
+/// Aufstellung während eines Live-Spiels (Eingriff über Kopf/Logo B3; <c>docs/archiv/analyse/re-livespiel.md</c>
 /// §10 und §15). Die Aufstellung 0x40364 bekommt im Spiel als Kennwert DGROUP 0x2D6 + Manager (≠ 0) und prüft ihn an acht
 /// Stellen; ohne Kennwert gelten die Regeln von <see cref="ClickPlayer"/>.
 /// <list type="bullet">
@@ -22,11 +22,11 @@ namespace EishockeyManager.Core;
 /// <item>A808: [ORIGINAL] Datei 0x40DAF–0x40E2A: ein Spieler auf der Strafbank (Status +0x09 &amp; 3 = 1, Datei 0x35C02) ergibt für
 ///   beide Tasten nur die Meldung „Spieler ist“ / „Gesperrt.“ (<see cref="LineupResult.Suspended"/>, Abfrage
 ///   <see cref="MatchEngine.PenaltyBoxMinutes"/>); er bleibt draußen, bis die Strafbank ihn freigibt.</item>
-/// <item>[ORIGINAL] #939 (A937): Der sechste Feldspielerplatz gilt im Spiel wie außerhalb. Die Abweisung „Schon 6 Feldspieler / auf
+/// <item>[ORIGINAL] (A937): Der sechste Feldspielerplatz gilt im Spiel wie außerhalb. Die Abweisung „Schon 6 Feldspieler / auf
 ///   dem Eis !“ (Datei 0x40EC4–0x40EFF: Torhüter, Torhüterreihe, Platz offen, linke Taste) prüft den Kennwert nicht, und das Öffnen
 ///   (Datei 0x413C9–0x414B4) reicht ihn nur an das Aufstellen 0x41533 weiter (Datei 0x413E8). Danach zählt die Neuzählung 0x38A36
 ///   den sechsten Feldspieler über +0x15 = 1 als dritten Verteidiger der Reihe 1 (<see cref="MatchEngine.RecountSkaters"/>).</item>
-/// <item>[ORIGINAL] A678 (#1086): Bei Rechtsklick ohne gewählte Reihe meldet das Original nichts (Meldung „Keine Reihe“ nur für die
+/// <item>[ORIGINAL] A678: Bei Rechtsklick ohne gewählte Reihe meldet das Original nichts (Meldung „Keine Reihe“ nur für die
 ///   linke Taste, Datei 0x40E63; rechts Datei 0x4127E–0x41284). Die Art-Prüfung „Der darf da / nicht rein !“ gilt nur für die linke
 ///   Taste (Datei 0x40E63–0x40EB9); rechts geht es ohne sie in den Aufstellweg 0x41273 (Datei 0x40F35–0x40F42): Verteidiger ins freie
 ///   Tor, Torhüter in eine Feldzelle, Stürmer in der Torreihe still nichts (<see cref="Lineup.PlaceInMatchRight"/>, Beleg
@@ -136,11 +136,11 @@ internal enum RightClickPlacement
 }
 
 /// <summary>
-/// A678 (#1086): Aufstellweg der rechten Taste im Spiel ohne Art-Prüfung. [ORIGINAL] Im Spiel (Kennwert DGROUP 0x2D6 + Manager ≠ 0) geht
+/// A678: Aufstellweg der rechten Taste im Spiel ohne Art-Prüfung. [ORIGINAL] Im Spiel (Kennwert DGROUP 0x2D6 + Manager ≠ 0) geht
 /// das Mausereignis 3 an der Art-Prüfung „Der darf da / nicht rein !“ vorbei (nur Ereignis 1, Datei 0x40E63–0x40EB9) in den Aufstellweg
 /// 0x41273 (Datei 0x40F35–0x40F42). Dort zählt nur die Rollengruppe 0x04180 (Datei 0x412A1–0x412C2), und 0x41533 schreibt +0x15 nach
 /// der Zelle (Datei 0x41569–0x415AB: Torreihe 1, sonst Reihe + 1, Sturmzellen 0–2 mit Bit 7). Beleg
-/// <c>tools/reverse-engineering/abgleich/a899_spiel.py</c> Teil 1 und <c>a899_tor.py</c>; DOSBox Runde 22 S7 Nr. 4 (FILE89 → FILE90,
+/// <c>tools/reverse-engineering/abgleich/a899_spiel.py</c> und <c>a899_tor.py</c>; DOSBox Nr. 4 (FILE89 → FILE90,
 /// MAYR „TW 4“, Bild <c>file90_3</c>).
 /// <list type="bullet">
 /// <item>Feldspieler in die Torhüterreihe: Stürmer still nichts; Verteidiger in die Torzelle <c>[bp−0x2A]</c>, falls frei, sonst
@@ -201,8 +201,8 @@ public sealed partial class Lineup
 }
 
 /// <summary>
-/// A678 (#1086), Teil 3: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt den Verteidiger, den die rechte Taste in die
-/// Torhüterreihe stellt, in die Torzelle <c>[bp−0x2A]</c> des Gitters (Datei 0x41569–0x415AB; DOSBox Runde 22 S7 Nr. 4, Bild
+/// A678: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt den Verteidiger, den die rechte Taste in die
+/// Torhüterreihe stellt, in die Torzelle <c>[bp−0x2A]</c> des Gitters (Datei 0x41569–0x415AB; DOSBox Nr. 4, Bild
 /// <c>file90_3</c>: „TW 4“). Die Zelle ist damit belegt – ein Torhüter danach (linke Taste) bekommt „Kein / Platz mehr !“, Zelle 5
 /// öffnet nicht (Datei 0x413C9–0x414B4: Torzelle leer) –, bis der nächste Aufbau (Datei 0x40478) Feldspieler nach +0x15 in die
 /// Abwehrhälfte der Reihe 1 ordnet (Bild <c>file90_4</c>: Torplatz leer). Das Remake führt ihn auf dem Abwehrplatz bzw. sechsten Platz

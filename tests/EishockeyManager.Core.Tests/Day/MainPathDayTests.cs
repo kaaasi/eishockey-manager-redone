@@ -5,7 +5,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Review #688 (<c>docs/archiv/reviews/runde-14/2026-11-09-tagestakt-hauptweg.md</c>), Leitstelle Runde 14: Regressionstests zu R688-02 bis -07.
+/// Regressionstests zum Tagestakt des Hauptwegs: Verträge je Manager, Sommerpause, Takt vor dem Halt, Liste über den
+/// Saisonwechsel, entlassener Manager 0 und Tendenz je Takt.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Selbst nachgelesen (<c>tools/reverse-engineering/disasm.py gamedata/em.exe …</c>): Hauptweg Datei 0x55204–0x552D3
@@ -64,12 +65,12 @@ public class MainPathDayTests
         Assert.True(game.AnswerConstruction(me, quote with { Weeks = weeks }, accept: true));
     }
 
-    // ---- R688-02: Verträge je Manager im Hauptweg --------------------------------------------------------------
+    // ---- Verträge je Manager im Hauptweg --------------------------------------------------------------
 
     /// <summary>
-    /// R688-02 (Hauptweg): Die Verhandlungssperre +0x18 (Datei 0x076E5–0x076F6) zählt in 0x07169 nur für die Kaderplätze des
+    /// Die Verhandlungssperre +0x18 (Datei 0x076E5–0x076F6) zählt in 0x07169 nur für die Kaderplätze des
     /// Managers am Zug (Datei 0x07402), also je Takt genau um 1 – bei zwei Managern nicht doppelt. Regressionstest für die Mutation
-    /// „<c>AnnounceContractEnds(day)</c> ohne Manager“ (im Review nur am Abdruck <c>Mode4Reference</c> rot).
+    /// „<c>AnnounceContractEnds(day)</c> ohne Manager“ (diese Mutation färbt nur den Abdruck <c>Mode4Reference</c> rot).
     /// </summary>
     [Fact]
     public void MainPath_TwoManagers_NegotiationLockCountsOncePerTick()
@@ -92,12 +93,12 @@ public class MainPathDayTests
         Assert.All(counted, p => Assert.Equal(50 - ticks, p.NegotiationLock));
     }
 
-    // ---- R688-03: Sommerpause ----------------------------------------------------------------------------------
+    // ---- Sommerpause ----------------------------------------------------------------------------------
 
     /// <summary>
-    /// R688-03: [ORIGINAL] Zähler der Sommerpause (Datei 0x26F55 setzt 233, Datei 0x564BC zählt auf 234, Schleife 0x564D2–0x56593 bis
-    /// zum 9. September): 234 … 365 für den 1. Mai bis 9. September, davon 19 mit Zähler ≡ 0 (mod 7). R688S-01 (#691): vorher
-    /// 233 … 365 ab dem 30. April (<c>SummerBreakCountersTests</c>).
+    /// [ORIGINAL] Zähler der Sommerpause (Datei 0x26F55 setzt 233, Datei 0x564BC zählt auf 234, Schleife 0x564D2–0x56593 bis
+    /// zum 9. September): 234 … 365 für den 1. Mai bis 9. September, davon 19 mit Zähler ≡ 0 (mod 7); es gibt keinen Zähler 233
+    /// für den 30. April (<c>SummerBreakCountersTests</c>).
     /// </summary>
     [Fact]
     public void SummerBreak_CountersFromSeasonEndToNinthOfSeptember()
@@ -111,7 +112,7 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-03: Regressionstest (vorher rot: kein Stadionbau und keine Heilung zwischen Saisonende und neuer Saison). [ORIGINAL] Je
+    /// Regressionstest (vorher rot: kein Stadionbau und keine Heilung zwischen Saisonende und neuer Saison). [ORIGINAL] Je
     /// Tag der Sommerpause mit Zähler ≡ 0 der Stadionbau 0x3D316 (Datei 0x5650D) und die Heilung 0x07C12 der Kaderplätze (Datei
     /// 0x5653C): 19 Wochen.
     /// </summary>
@@ -137,10 +138,10 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-03 (Nutzer 09.11.2026: Sommerpause wie im Original): Regressionstest (vorher rot: keine Buchung zwischen Saisonende und
+    /// Regressionstest (vorher rot: keine Buchung zwischen Saisonende und
     /// neuer Saison). [ORIGINAL] Tagesabschluss 0x3ED01 je Tag der Sommerpause (Datei 0x56512), am Monatsletzten der Monatsabschluss
     /// 0x3F02C: 31. Mai, 30. Juni, 31. Juli, 31. August – viermal Gehälter, Unterhalt und Grundeinnahmen, gebucht in der neuen
-    /// Saison (Datei 0x56476 zählt die Saison vor der Schleife weiter). R688S-01 (#691): kein 30. April – die Schleife beginnt mit
+    /// Saison (Datei 0x56476 zählt die Saison vor der Schleife weiter). Es gibt keinen 30. April – die Schleife beginnt mit
     /// Zähler 234 = 1. Mai (<see cref="GameState.SummerBreakCounters"/>).
     /// </summary>
     [Fact]
@@ -163,12 +164,11 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-03 am Original-Stand: FILE44 (14.04.1994, 18.027.183 DM) → FILE46 (10.09.1994, 15.887.669 DM), also −2.139.514 DM über
-    /// Restsaison und Sommerpause. Spur pruefung-karte Teil 5 (Entscheidung Nutzer 09.11.2026, C): Der Import spielt die
+    /// Am Original-Stand: FILE44 (14.04.1994, 18.027.183 DM) → FILE46 (10.09.1994, 15.887.669 DM), also −2.139.514 DM über
+    /// Restsaison und Sommerpause. Der Import spielt die
     /// Ladeeigenheit des Markierungstags nach (GameState.LoadQuirk.cs), der Original-Lauf bucht deshalb auch im Remake den
     /// April-Abschluss des 25er-Kaders (<c>file46_2</c>, Test <c>File44_SeasonEndScreen_LoadQuirkBooksAprilMonthEnd_LikeFile46_2</c>).
-    /// Vorher verglich der Test Original + 603.307 DM (vorher rot gegen den Originalwert: −1.617.704 DM). Stand Runde 16 (#703
-    /// R701-06): Saat 4711 −2.144.691 DM, 5.177 DM unter dem Original (Saat 1993: 2.997 DM); der April-Abschluss trifft das Original
+    /// Abweichung vom Original: Saat 4711 −2.144.691 DM, 5.177 DM unter dem Original (Saat 1993: 2.997 DM); der April-Abschluss trifft das Original
     /// genau (<c>file46_2</c> zeigt das Konto vor der Prämie, siehe <c>SummerBreakCountersTests</c>), der Rest liegt in den
     /// Sommermonaten und der Ablöse KJELLBERG (Zufall). Kategoriesummen fehlen im HOK. Spanne: ±100.000 DM um den Originalwert.
     /// </summary>
@@ -194,7 +194,7 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-03/-04 am Original-Stand: FILE44 (14.04.1994, Zähler 217) → FILE44A (10.09.1994). Im Original vergehen bis zum ersten Tag
+    /// Am Original-Stand: FILE44 (14.04.1994, Zähler 217) → FILE44A (10.09.1994). Im Original vergehen bis zum ersten Tag
     /// der neuen Saison 21 Bauwochen: Takte 224 und 231 der Saison (der Takt 217 liegt vor dem Menü, in dem FILE44 gesichert ist)
     /// und 19 der Sommerpause; das Restaurant „ca. 23 Wochen“ steht dort bei 1 Woche. Regressionstest (vorher rot: 20 → 17, also
     /// drei Wochen).
@@ -218,10 +218,10 @@ public class MainPathDayTests
         Assert.Equal(weeks - 21, stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Gastronomie));
     }
 
-    // ---- R688-04: Takt vor dem Halt ----------------------------------------------------------------------------
+    // ---- Takt vor dem Halt ----------------------------------------------------------------------------
 
     /// <summary>
-    /// R688-04: Regressionstest (vorher rot: Takt und Tagesabschluss des Halttags erst nach dessen Menü). [ORIGINAL] Datei
+    /// Regressionstest (vorher rot: Takt und Tagesabschluss des Halttags erst nach dessen Menü). [ORIGINAL] Datei
     /// 0x55204–0x552D3 nach den Spielen des Vortags, vor dem Menü 0x44E22: Am Halt ist der Tageswechsel gerechnet (Training,
     /// Markt-Verfall, Tagesabschluss); geprüft auch an Halttagen, die selbst Takttage sind.
     /// </summary>
@@ -254,14 +254,14 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-04 am Original-Stand: FILE24 (Tag 14, Zähler 15) → FILE25 (Tag 17, Zähler 18). Im Menü von FILE25 ist der Markt schon
+    /// Am Original-Stand: FILE24 (Tag 14, Zähler 15) → FILE25 (Tag 17, Zähler 18). Im Menü von FILE25 ist der Markt schon
     /// einmal verfallen (Takt 18 vor dem Menü): je Marktspieler Belastung − 10, Liste gleich. Regressionstest (vorher rot: kein
     /// Verfall zwischen den beiden Menüs).
     /// </summary>
     [GameDataFact]
     public void File24_ToMenuOfDay17_MarketDecayedOnceLikeFile25()
     {
-        // Spur saison-geld Teil 2 (Runde 25, A512, R21-D2 = A, R15-E2 = C): Saat 1 statt 4711 – mit 11 Würfen der Baufirmen je Manager und
+        // A512: Saat 1 – mit 11 Würfen der Baufirmen je Manager und
         // Tag (Datei 0x3ED19–0x3ED48) trifft bei 4711 der Listenwechsel random(0, n + 2) = 0 (Datei 0x54E65) vor Tag 17 und ersetzt die
         // Markt-Plätze; das Original wechselte die Liste nicht (Saaten 1–6 ohne Wechsel). Die Probe hängt an der Saat.
         var game = Import("FILE24.HOK", 1);
@@ -283,16 +283,16 @@ public class MainPathDayTests
         Assert.Contains(now.Keys, before.ContainsKey);
     }
 
-    // ---- R688-05: Liste über den Saisonwechsel -----------------------------------------------------------------
+    // ---- Liste über den Saisonwechsel -----------------------------------------------------------------
 
     /// <summary>
-    /// R688-05: Regressionstest (vorher rot: der Saisonwechsel würfelte eine neue Liste). [ORIGINAL] Der Saisonwechsel ruft 0x494EF
+    /// Regressionstest (vorher rot: der Saisonwechsel würfelte eine neue Liste). [ORIGINAL] Der Saisonwechsel ruft 0x494EF
     /// nicht (Aufrufer nur Datei 0x43A9F und 0x54E7C): Die Markt-Plätze bleiben, ihre Spieler altern um ein Jahr.
     /// </summary>
     /// <remarks>
-    /// Fixlauf pool auf main 846e515 (R15-E2 = C): saatunabhängig wie <see cref="File44_SeasonChange_KeepsListLikeFile46"/> – geprüft
+    /// Saatunabhängig wie <see cref="File44_SeasonChange_KeepsListLikeFile46"/> – geprüft
     /// wird der Saisonwechsel ohne Tag 0 (<see cref="GameState.StartNextSeasonWithRenewals"/>); der Wurf des Listenwechsels an Tag 0
-    /// (Datei 0x54E65) traf mit Spur pool und #772 bei Saat 5 (ebenso 6, 7, 10, 12) und gehört nicht zu R688-05.
+    /// (Datei 0x54E65) träfe bei Saat 5 (ebenso 6, 7, 10, 12) und gehört nicht zur Prüfung.
     /// </remarks>
     [Fact]
     public void SeasonChange_KeepsMarketList_PlayersAgeOneYear()
@@ -311,14 +311,14 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-05 am Original-Stand: FILE44 (14.04.1994) → FILE46 (10.09.1994). Liste gleich bis auf den eigenen HOHENADL, der in den
+    /// Am Original-Stand: FILE44 (14.04.1994) → FILE46 (10.09.1994). Liste gleich bis auf den eigenen HOHENADL, der in den
     /// Kader zurückkehrt; die WM-Schleife wechselt die Liste ebenfalls nicht.
     /// </summary>
     /// <remarks>
-    /// Saatunabhängig (PR #727, Nachprüfung 2026-11-10 N2, Nutzer R15-E2 = C): Geprüft wird der Saisonwechsel ohne Tag 0
+    /// Saatunabhängig: Geprüft wird der Saisonwechsel ohne Tag 0
     /// (<see cref="GameState.StartNextSeasonWithRenewals"/>). Tag 0 würfelt im Zug jedes Managers den Listenwechsel
     /// ([ORIGINAL] Datei 0x54E65, random(0, Manager + 2) = 0); ob der Wurf trifft, hängt am Spielverlauf und an der Saat
-    /// (FILE44, Saaten 4705–4720: getroffen bei 4705, 4711, 4718) und ist nicht Teil von R688-05. Die Saaten der Theorie
+    /// (FILE44, Saaten 4705–4720: getroffen bei 4705, 4711, 4718) und gehört nicht zur Prüfung. Die Saaten der Theorie
     /// decken beide Fälle des Wurfs ab.
     /// </remarks>
     [GameDataTheory]
@@ -331,7 +331,7 @@ public class MainPathDayTests
             ClubDatabase.Load(TestGameData.Load()), seed);
         PlayToSeasonOver(game);
         game.StartNextSeasonWithRenewals();
-        // Spur kader Teil 3 (R204): Vertragslose stehen wie im Original nicht mehr auf der Liste, verglichen wird die ganze Liste.
+        // Vertragslose stehen wie im Original nicht mehr auf der Liste, verglichen wird die ganze Liste.
         var expected = Import("FILE46.HOK").TransferMarket.Listings.Select(l => l.Player.Name).Order().ToList();
         Assert.Equal(0, game.CurrentDay);
         Assert.Equal(expected, game.TransferMarket.Listings.Select(l => l.Player.Name).Order());
@@ -340,7 +340,7 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe zu R688-03/-04/-05 (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv, zwei Manager): An jedem Halt ist der
+    /// Mehrsaisonprobe (4 Saisonwechsel, passiv und aktiv, zwei Manager): An jedem Halt ist der
     /// Tageswechsel gerechnet; jeder Saisonwechsel behält die Markt-Plätze aus dem Pool (Alter + 1) und rechnet 19 Bauwochen der
     /// Sommerpause; Speichern/Laden bytegleich, Spieler eindeutig. Aktiv: Kader gehalten, je Saison ein eigener Spieler auf dem Markt.
     /// </summary>
@@ -387,9 +387,9 @@ public class MainPathDayTests
             var weeks = game.Finance(me).Stadium.WeeksLeft(StadiumProject.Feature, feature);
             var beforeChange = SaveGame.Save(game);
             game.StartNextSeason();
-            // Spur tagesablauf (#699 Punkt 2, R15-E1 = A): StartNextSeason öffnet jetzt Tag 0, dessen Listenwechsel-Wurf (Datei
+            // StartNextSeason öffnet Tag 0, dessen Listenwechsel-Wurf (Datei
             // 0x54E65, Tag mit Ereignis) die Liste vor dem ersten Menü wechseln kann. Dass der Saisonwechsel selbst die Markt-Plätze
-            // behält (R688-05), prüft deshalb eine Kopie desselben Stands über den Weg der Oberfläche, der Tag 0 erst nach den
+            // behält, prüft deshalb eine Kopie desselben Stands über den Weg der Oberfläche, der Tag 0 erst nach den
             // Verhandlungen öffnet (StartNextSeasonWithRenewals, dann ReturnToFirstActiveManager).
             var copy = SaveGame.Load(beforeChange).Game!;
             copy.StartNextSeasonWithRenewals();
@@ -397,17 +397,17 @@ public class MainPathDayTests
             Assert.Equal(market.Select(m => m.Player.Id), copy.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id));
             Assert.Equal(market.Select(m => m.Age + 1), copy.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Age));
             Assert.Equal(weeks - 19, game.Finance(me).Stadium.WeeksLeft(StadiumProject.Feature, feature));
-            // Spur tagesablauf (#699 Punkt 2, R15-E1 = A): Der Saisonwechsel öffnet Tag 0 vor dem ersten Menü (Datei 0x565A7 →
-            // 0x54D5C → 0x55073 → 0x55204: Zähler 1, Tagesabschluss); vorher geschlossen, Tag 0 holte ihn vor den Spielen nach.
+            // Der Saisonwechsel öffnet Tag 0 vor dem ersten Menü (Datei 0x565A7 →
+            // 0x54D5C → 0x55073 → 0x55204: Zähler 1, Tagesabschluss).
             Assert.True(game.DayOpened);
             Assert.Equal(0, game.FinanceDay);
         }
     }
 
-    // ---- R688-06: entlassener Manager 0 ------------------------------------------------------------------------
+    // ---- entlassener Manager 0 ------------------------------------------------------------------------
 
     /// <summary>
-    /// R688-06: Regressionstest (vorher rot: kein Markt-Verfall, wenn Manager 0 entlassen ist). [ORIGINAL] 0x07169 läuft für jeden
+    /// Regressionstest (vorher rot: kein Markt-Verfall, wenn Manager 0 entlassen ist). [ORIGINAL] 0x07169 läuft für jeden
     /// Platz 0 … [0x386] − 1 (Datei 0x55298–0x552D3); der Markt-Teil hängt nur an DGROUP 0xA70E = 0 (Datei 0x0718F–0x07197).
     /// </summary>
     [Fact]
@@ -435,10 +435,10 @@ public class MainPathDayTests
         Assert.True(checkedSteps >= 3, $"nur {checkedSteps} Schritte mit Takt ohne Listenwechsel");
     }
 
-    // ---- R688-07: Tendenz je Takt ------------------------------------------------------------------------------
+    // ---- Tendenz je Takt ------------------------------------------------------------------------------
 
     /// <summary>
-    /// R688-07 (Inventur A134): Regressionstest (vorher rot: Tendenz ohne Änderung). [ORIGINAL] Datei 0x07BB1–0x07BC8: Das untere
+    /// Inventur A134, Regressionstest (vorher rot: Tendenz ohne Änderung). [ORIGINAL] Datei 0x07BB1–0x07BC8: Das untere
     /// Halbbyte des Steuerbytes +0x14 zählt je Lauf von 0x07169 um eins herunter, unabhängig vom Wurf; der Wert bleibt in 30 … 68.
     /// Hier mit 13 Läufen Vorrat: nach n Takten 13 − n, Schritt und Richtung unverändert.
     /// </summary>
@@ -466,7 +466,7 @@ public class MainPathDayTests
     }
 
     /// <summary>
-    /// R688-07: Ablauf des Zählers. [ORIGINAL] Datei 0x07BCC–0x07BD4: Erreicht das Halbbyte 0, zieht 0x4907A Wert und Steuerbyte neu
+    /// Ablauf des Zählers. [ORIGINAL] Datei 0x07BCC–0x07BD4: Erreicht das Halbbyte 0, zieht 0x4907A Wert und Steuerbyte neu
     /// (35 … 65, 1 … 13); sonst Begrenzung 30 … 68 (0x4BD35). Plätze ohne Wert (0) bleiben [APPROX] unverändert.
     /// </summary>
     [Fact]

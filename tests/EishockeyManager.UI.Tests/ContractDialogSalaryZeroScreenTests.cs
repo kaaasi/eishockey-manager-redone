@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur abgleich-dosbox-22 (Runde 23), Teil 2: Anzeige im Verhandlungsfenster (A117, DOSBox-Bild <c>file76_11</c>).</summary>
+/// <summary>Anzeige im Verhandlungsfenster (A117, DOSBox-Bild <c>file76_11</c>).</summary>
 public class ContractDialogSalaryZeroScreenTests
 {
     /// <summary>

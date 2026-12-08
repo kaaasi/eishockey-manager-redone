@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur national, Teil 1 (Runde 22): Satz des Bundestrainers und Managerwert (A424, A097, A551), Tagesform nach WM-Gruppenspielen
+/// Satz des Bundestrainers und Managerwert (A424, A097, A551), Tagesform nach WM-Gruppenspielen
 /// (A109) und Einsatz des Vorspiels je Land in der Spielvorbereitung 0x8365 (A494). Fundstellen in den Klassenkommentaren
 /// (<c>MatchEngine.National.cs</c>, <c>CupsNational.ManagerRecord.cs</c>, <c>CupsWorld.cs</c>).
 /// </summary>
@@ -44,7 +44,7 @@ public class NationalDayFormStrengthTests
 
     /// <summary>
     /// A109: [ORIGINAL] Datei 0x30F7E → 0x30852 → 0x50283 (Code 8) → 0x4F527: nach den Gruppenspielen eines Termins wandert die
-    /// Tagesform beider Länder um random(0, 2 · |Tordifferenz|) zum Sieger hin, begrenzt auf 47 … 53. Rot vor Teil 1: die
+    /// Tagesform beider Länder um random(0, 2 · |Tordifferenz|) zum Sieger hin, begrenzt auf 47 … 53. Vorher rot: die
     /// Tagesform der Länder blieb über die ganze WM stehen.
     /// </summary>
     [Fact]
@@ -81,7 +81,7 @@ public class NationalDayFormStrengthTests
     }
 
     /// <summary>
-    /// A494: [ORIGINAL] 0x368B1 rechnet die Stärke vor dem Spiel mit dem stehenden Einsatz 0x26 (Datei 0x9C66). Rot vor Teil 1:
+    /// A494: [ORIGINAL] 0x368B1 rechnet die Stärke vor dem Spiel mit dem stehenden Einsatz 0x26 (Datei 0x9C66). Vorher rot:
     /// <see cref="GameState.NationalMatchStrength(int)"/> nahm immer den Einsatz der Automatik beim Stand 0:0.
     /// </summary>
     [Fact]
@@ -101,7 +101,7 @@ public class NationalDayFormStrengthTests
     /// <summary>
     /// A494: [ORIGINAL] 0x8365 schreibt für Länder ohne Bundestrainer den Grundwert (60 bzw. 40) nach 0x26, der Angriff 0x2C bleibt
     /// aus dem letzten Spiel (Datei 0x8443–0x84BD); die Werte stehen bis zum nächsten Spiel. Länder, die nicht gegen das Land des
-    /// Bundestrainers spielen, ändern sie im Spiel nicht (kein 0x939A ohne Managerpaarung). Rot vor Teil 1: 0x26 blieb 0.
+    /// Bundestrainers spielen, ändern sie im Spiel nicht (kein 0x939A ohne Managerpaarung). Vorher rot: 0x26 blieb 0.
     /// </summary>
     [Fact]
     public void WorldCupMatch_WritesBaseEffortForUnmanagedNations()
@@ -133,7 +133,7 @@ public class NationalDayFormStrengthTests
     /// Freundschaftsspiel (Datei 0x30365 → 0x36B5D → 0x36F27/0x36F5A) und rechnet mit dem stehenden Einsatz 0x26 = 0 beider Länder.
     /// Deutschland zuerst: ungleich (Satz 54: 0x2D = 40, 0x27–0x2A = 20/20/15/20, Angriff 0x36–0x39 = 5/6/4/4 des Schwächeren);
     /// Schweden danach gegen den neuen Einsatz 40 Deutschlands: ausgeglichen (Satz 59: 0x2D = 60, 0x28–0x2A = 25/20/30, Angriff
-    /// 0x36–0x3A = 4/5/6/7/4 des Favoriten). Rot vor Teil 1: das Freundschaftsspiel bereitete nicht vor (Anzeige blieb 0), und die
+    /// 0x36–0x3A = 4/5/6/7/4 des Favoriten). Vorher rot: das Freundschaftsspiel bereitete nicht vor (Anzeige blieb 0), und die
     /// Stärke rechnete mit dem Einsatz beim Stand 0:0.
     /// </summary>
     [GameDataFact]
@@ -160,7 +160,7 @@ public class NationalDayFormStrengthTests
 
     /// <summary>
     /// A424/A097: [ORIGINAL] Das Land des Bundestrainers spielt in der Managerpaarung mit Satz 5: Verletzungen (Satz 5), eigener
-    /// Managerwert aus 0x952C und Zähler der Über-/Unterzahl im Satz des Bundestrainers. Rot vor Teil 1: Managerwert 20, kein
+    /// Managerwert aus 0x952C und Zähler der Über-/Unterzahl im Satz des Bundestrainers. Vorher rot: Managerwert 20, kein
     /// Satz für die Verletzungen, keine Zähler.
     /// </summary>
     [Fact]
@@ -184,7 +184,7 @@ public class NationalDayFormStrengthTests
 
     /// <summary>
     /// A424: [ORIGINAL] 0x38B8F verletzt auch Spieler des Bundestrainers (Satz 5 mit Verein DGROUP 0x9EDA ≤ 0x3F, Datei
-    /// 0x38BE3–0x38BF0). Rot vor Teil 1: das Nationalteam hatte keinen Satz, es gab nie eine Verletzung.
+    /// 0x38BE3–0x38BF0). Vorher rot: das Nationalteam hatte keinen Satz, es gab nie eine Verletzung.
     /// </summary>
     [Fact]
     public void Injuries_HitNationalSquadOfCoach()
@@ -208,7 +208,7 @@ public class NationalDayFormStrengthTests
 
     /// <summary>
     /// A551 und A097 im Ablauf: [ORIGINAL] Belastungszug 0x8C53 auch im Länderspiel (Kaderplatz +0x13 des Satzes 5) und Zähler
-    /// der Über-/Unterzahl im Satz des Bundestrainers. Rot vor Teil 1: Belastung der Nationalspieler unverändert, Zähler 0.
+    /// der Über-/Unterzahl im Satz des Bundestrainers. Vorher rot: Belastung der Nationalspieler unverändert, Zähler 0.
     /// </summary>
     [Fact]
     public void WorldCup_OfCoach_RaisesStrainAndCountsPowerPlay()

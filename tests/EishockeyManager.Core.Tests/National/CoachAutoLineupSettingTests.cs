@@ -2,7 +2,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nationalteam, Runde 14, Teil 3: A009 – Einstellung „automatisch aufstellen“ des Bundestrainers (DGROUP 0x37F aktuell,
+/// A009 – Einstellung „automatisch aufstellen“ des Bundestrainers (DGROUP 0x37F aktuell,
 /// 0x380 gesichert; <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 5, L8). Vor dem Fix rot: Das Remake kannte die Einstellung nicht,
 /// setzte bei leerer Formation seine eigene Automatik ein und schrieb dann keine Länderwerte.
 /// </summary>
@@ -149,7 +149,7 @@ public class CoachAutoLineupSettingTests
     {
         var (game, coach) = CoachWithSquad();
         Assert.Equal(NationalCoach.MaxSquad, coach.Squad.Count);
-        // A412 (Spur national Teil 3): Der Kader führt eigene Kaderplätze des Satzes 5; verglichen wird über den Spieler im Verein/Pool
+        // A412: Der Kader führt eigene Kaderplätze des Satzes 5; verglichen wird über den Spieler im Verein/Pool
         // (NationalSquadMember.Source), die Reihenfolge prüft der Test unverändert.
         var squad = coach.Squad.Select(m => m.Source).ToList();
         var outsider = game.NationalCandidates().Select(c => c.Player)
@@ -163,7 +163,7 @@ public class CoachAutoLineupSettingTests
         Assert.Equal(NominationResult.Removed, game.ToggleNomination(third));
         Assert.Equal(NominationResult.Added, game.ToggleNomination(outsider));
         Assert.Same(outsider, coach.SourceOf(coach.Rows[2]));
-        // R14NT-06: Reihenfolge des Kaders (nicht nur der nach Art geordneten Zeilen): Der Neue steht an der Stelle des
+        // Reihenfolge des Kaders (nicht nur der nach Art geordneten Zeilen): Der Neue steht an der Stelle des
         // Herausgenommenen, vor dem ersten Verteidiger (0x42CB1, wie FILE49A ENGLBRECHT auf Platz 3); hinten anhängen wäre rot.
         Assert.Equal(squad.Select(p => p == thirdSource ? outsider : p), coach.Squad.Select(m => m.Source));
         Assert.False(coach.IsDressed(outsider));

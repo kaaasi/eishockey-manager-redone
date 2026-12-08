@@ -243,8 +243,8 @@ public sealed class LiveTeam
     public LiveSquad? Squad { get; init; }
 
     /// <summary>
-    /// Kader nur für die Spielerwahl der Strafen (0x378C5), wenn <see cref="Squad"/> fehlt. Seit Teil 3 der Spur
-    /// wettbewerbe-spiel spielt das Nationalteam des Bundestrainers mit <see cref="Squad"/> (R8W3I-06). [ORIGINAL] 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0, also auch für das
+    /// Kader nur für die Spielerwahl der Strafen (0x378C5), wenn <see cref="Squad"/> fehlt. Das Nationalteam des Bundestrainers
+    /// spielt mit <see cref="Squad"/>. [ORIGINAL] 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0, also auch für das
     /// Nationalteam (Manager 5, Kaderplätze DGROUP 0x5DC3 + 5 · 0x618).
     /// </summary>
     public LiveSquad? PenaltySquad { get; init; }
@@ -286,7 +286,7 @@ public sealed class LiveTeam
 
     /// <summary>
     /// Vereinsfeld 0x16 − 1: Managersatz des Vereins, null ohne Manager (A071, <see cref="TurnManagerRegister"/>); das Land des
-    /// Bundestrainers (Feld 0x16 = 6) 5 = <see cref="NationalCoach.ManagerRecord"/> (A912, #1103).
+    /// Bundestrainers (Feld 0x16 = 6) 5 = <see cref="NationalCoach.ManagerRecord"/> (A912).
     /// </summary>
     public int? ManagerSlot { get; internal set; }
 
@@ -297,7 +297,7 @@ public sealed class LiveTeam
     /// Über-/Unterzahl-Zähler des Managers (DGROUP 0x97D2 + 0x1AF · Manager, <see cref="Manager.PowerPlayCounts"/>), die
     /// die Minutenrechnung fortschreibt (<see cref="OriginalMinutes.GoalScored"/>, <see cref="OriginalMinutes.Penalty"/>);
     /// null bei Computervereinen. [ORIGINAL] Land des Bundestrainers (Vereinsfeld 0x16 = 6): Satz 5
-    /// (<see cref="NationalCoach.PowerPlayCounts"/>, A097, Spur national Teil 1); andere Länder null.
+    /// (<see cref="NationalCoach.PowerPlayCounts"/>, A097); andere Länder null.
     /// </summary>
     public int[]? PowerPlayCounts { get; init; }
 }
@@ -334,12 +334,12 @@ public sealed class MatchReport
     /// <summary>
     /// Zusatztore aus dem schnellen Weg der Pokale (0x376F0, <see cref="OriginalMinutes.FastCupResultWithTie"/>) statt aus dem
     /// Penaltyschießen 0x3901B des Minutenwegs; <see cref="CupMatch.FromReport"/> bildet daraus zwei Marken (DEB-Pokal und
-    /// WM-Endrunde, C07) und im DEB-Pokal den stehenden Gleichstand für den Heimverein (#925 (b), Spur re-reste Teil 2).
+    /// WM-Endrunde) und im DEB-Pokal den stehenden Gleichstand für den Heimverein.
     /// </summary>
     public bool FastCupPath { get; set; }
 }
 
-/// <summary>Minutenrechnung des Originals (Spur spielberechnung, Teil 2): Abschluss, Strafbank, Strafen, Ablauf je Minute.</summary>
+/// <summary>Minutenrechnung des Originals: Abschluss, Strafbank, Strafen, Ablauf je Minute.</summary>
 public static partial class OriginalMinutes
 {
     /// <summary>[ORIGINAL] Datei 0xA6DA/0xA78F: ab 29 bzw. 59 (mit Penaltymarke +30) Toren zählt kein Treffer mehr.</summary>
@@ -414,13 +414,13 @@ public static partial class OriginalMinutes
         club.Box.Add(count, minutes == 5 ? 13 : 2);
         club.PenaltyMinutes += minutes;
         var chain = !chained && OriginalMatch.Rnd(random, 0, 3) == 0 && count == 0;
-        // [ORIGINAL] 0x35A26–0x35B22: Über-/Unterzahl zählen, vor der Spielerwahl (Teil 4, docs/spielberechnung.md §18).
+        // [ORIGINAL] 0x35A26–0x35B22: Über-/Unterzahl zählen, vor der Spielerwahl (docs/spielberechnung.md §18).
         var counted = CountPowerPlayStart(club, opponent);
         LivePlayer? player = null;
         if (club.PenaltyPlayers is not null)
         {
             // [ORIGINAL] 0x35B26–0x35C17: Spieler 0x378C5; keiner (100) → 0x35B33 `cmp [bp-0x1],0x64` → 0x3583B: Rückgabe 0
-            // ohne Anzeige (0x130:0x48 an 0x35C73) und ohne Kettenstrafe (R8W3I-04). Strafbank, Feldspieler und
+            // ohne Anzeige (0x130:0x48 an 0x35C73) und ohne Kettenstrafe. Strafbank, Feldspieler und
             // Strafminuten des Vereins sind da schon gesetzt (0x35941–0x35986). Ein Torhüter bleibt auf dem Eis und bekommt
             // keine Strafe angerechnet; ein Feldspieler geht vom Eis (+0x0A = 0) bis zum Freiwerden.
             player = PenalizedPlayer(club, random);
@@ -435,7 +435,7 @@ public static partial class OriginalMinutes
         }
         events.Add(new MatchEvent(minute, side, MatchEventKind.Penalty, minutes,
             player is { Goalie: false } ? player.Player : null));
-        // Spur livespiel-kern A4: [ORIGINAL] Reporter 0x52520 (Datei 0x35C1C–0x35C73) zieht den Strafgrund vor dem Kettenzug.
+        // [ORIGINAL] Reporter 0x52520 (Datei 0x35C1C–0x35C73) zieht den Strafgrund vor dem Kettenzug.
         PenaltyReason(club, opponent, side, minute, minutes, random);
         // [ORIGINAL] 0x35C7B–0x35CB2: bleibt die Kettenstrafe aus (Rückgabe 0), wird der zuletzt gezählte Wert zurückgenommen.
         if (chain && Penalty(opponent, club, 1 - side, minute, chained: true, events, random) == 0 && counted is { } last)
@@ -498,7 +498,7 @@ public static partial class OriginalMinutes
         // Verlängerung: Heimergebnis mit Marke ≥ 10 (siehe Shot).
         var mark = minute > 60 ? 30 : 0;
         // [ORIGINAL] 0x37E2D/0x37E62: Spielstand einmal je Minute in lokale Variablen ([bp-0xd]/[bp-0xe]); die Tore dieser
-        // Minute ändern sie nicht, 0x80CB und 0x939A bekommen den Stand davor (R8W3I-01, #269).
+        // Minute ändern sie nicht, 0x80CB und 0x939A bekommen den Stand davor.
         var (homeBefore, awayBefore) = (report.HomeGoals, report.AwayGoals);
         if ((flags & 1) != 0)
             Score(home, away, 0, h, a, minute, rules, report, mark, random);
@@ -574,10 +574,10 @@ public static partial class OriginalMinutes
                 report.AwayGoals++;
             GoalScored(home, away, side, homeSkaters, awaySkaters);
         }
-        // Spur livespiel-kern (A1/A4): [ORIGINAL] Torszene 0x53C57 bei Paarung mit Anzeigereihe (Datei 0xAB47–0xAB90).
+        // A1/A4: [ORIGINAL] Torszene 0x53C57 bei Paarung mit Anzeigereihe (Datei 0xAB47–0xAB90).
         if (!aborted)
             GoalScene(minute, side, goal, shooter, random);
-        // Spur zusehen-rest (A832): [ORIGINAL] Tormeldung der Paarung ohne Reihe (Datei 0xAB47–0xAB4B → 0xABB4).
+        // A832: [ORIGINAL] Tormeldung der Paarung ohne Reihe (Datei 0xAB47–0xAB4B → 0xABB4).
         if (!aborted && goal)
             GoalNotice(minute, report.HomeGoals, report.AwayGoals);
         // [ORIGINAL] 0xAB47–0xAB90: in der Managerpaarung nach jedem Abschluss Szene/Torschütze 0x541D9 (ScoringPlayers).
@@ -614,7 +614,7 @@ public static partial class OriginalMinutes
     ///   <c>Shootout</c>).</item>
     /// </list>
     /// Zusätzlich der Gleichstand vor dem Penaltyschießen.
-    /// #925 (A873), Play-offs (<paramref name="playoff"/> und <paramref name="knockOut"/>): [ORIGINAL] Nach dem Eintragen ruft
+    /// (A873), Play-offs (<paramref name="playoff"/> und <paramref name="knockOut"/>): [ORIGINAL] Nach dem Eintragen ruft
     /// 0x376E1 die Markierung 0x32AA3 über alle offenen Paarungen der Zeile 2 (Gleichstand → Heimbyte + 30, Datei 0x32C8E–0x32D84;
     /// Paarungen mit Ergebnisbyte &gt; 0x63 und die Aufstiegsrunde ausgenommen). Meldet sie eine, würfelt 0x376F0 für die eben
     /// gerechnete Paarung random(0, 2) je Seite dazu (Datei 0x376F0–0x377A3):
@@ -625,13 +625,13 @@ public static partial class OriginalMinutes
     ///   leer seit dem letzten Termin), also bei der ersten gerechneten Paarung eines Termins – dann wird bis ungleich gewürfelt
     ///   und die Zusatztore zählen zum Ergebnis (Wertung 0x315E9 nach Abzug der Marke).</item>
     /// </list>
-    /// DEB-Pokal (<paramref name="debCup"/>, Spur re-reste Teil 2, <c>docs/archiv/analyse/re-reste-23.md</c> §1): [ORIGINAL] 0x32AA3
+    /// DEB-Pokal (<paramref name="debCup"/>, <c>docs/archiv/analyse/re-reste-23.md</c> §1): [ORIGINAL] 0x32AA3
     /// markiert auch die Zeile 0 (0x32AF4 <c>cmp byte [bp+0x6],0x1</c>; Gleichstand → Heimbyte + 30, Datei 0x32B9D–0x32BAA), der
     /// Vergleich 0x37748 ist also auch hier nie gleich – genau ein Wurf, der Gleichstand bleibt bei x = y stehen; die Wertung
     /// 0x34C76 (<c>cmp al,[bx+0x5c4c]; jnc</c>) zählt Heim ≥ Gast für den Heimverein (<see cref="CupMatch.FromReport"/>).
     /// Vorher würfelte das Remake im DEB-Pokal bis ungleich (A003). Europapokal und WM-Endrunde (Zeilen 2/3 in 0x32AA3 nicht
     /// gelesen) wie bisher: bis ungleich, eine Marke.
-    /// Ungleiches Ergebnis im DEB-Pokal mit <paramref name="debExtraRoll"/> (RR-01, Review #965; <see cref="MatchEngine.DebCupExtraRoll"/>):
+    /// Ungleiches Ergebnis im DEB-Pokal mit <paramref name="debExtraRoll"/> (<see cref="MatchEngine.DebCupExtraRoll"/>):
     /// [ORIGINAL] 0x32AA3 meldet auch eine noch offene Paarung des Termins (0:0 bzw. 30:0) als Gleichstand, 0x376F0 würfelt dann
     /// für die eben gerechnete Paarung bis Heim + x ≠ Gast + y (0x37724–0x37748, Heimbyte ohne Marke), 0x3775D setzt eine Marke;
     /// <c>Shootout</c> mit <c>Tie</c> = Heimtore und <c>AwayBeforeRoll</c> = Gasttore vor dem Wurf (<see cref="CupMatch.FromReport"/>:
@@ -699,8 +699,8 @@ public static partial class OriginalMinutes
             x = OriginalMatch.Rnd(random, 0, 2);
             y = OriginalMatch.Rnd(random, 0, 2);
         }
-        // [ORIGINAL] DEB-Pokal, eigener Gleichstand: ein Wurf, das Heimbyte trägt die Marke aus 0x32B9D (#925 (b)); ungleiches
-        // Ergebnis mit Zusatzwurf (RR-01): Heimbyte ohne Marke, 0x37748 schleift bis Heim + x ≠ Gast + y.
+        // [ORIGINAL] DEB-Pokal, eigener Gleichstand: ein Wurf, das Heimbyte trägt die Marke aus 0x32B9D; ungleiches
+        // Ergebnis mit Zusatzwurf: Heimbyte ohne Marke, 0x37748 schleift bis Heim + x ≠ Gast + y.
         while (h + x == g + y && !(debCup && h == g));
         return (h + x, g + y, true, h, g);
     }

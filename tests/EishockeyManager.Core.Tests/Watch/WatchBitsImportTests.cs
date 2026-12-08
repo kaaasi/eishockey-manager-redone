@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zusehen-rest (Runde 22): Tormeldung der Paarungen ohne Reihe (A832, Datei 0xAB47–0xAD71) und Import der Markierung
+/// Tormeldung der Paarungen ohne Reihe (A832, Datei 0xAB47–0xAD71) und Import der Markierung
 /// Vereinsfeld 0x34 Bits 6–7 und DGROUP 0x22C (A834).
 /// </summary>
 public sealed class WatchBitsImportTests

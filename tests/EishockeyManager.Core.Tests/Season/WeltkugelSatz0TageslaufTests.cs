@@ -6,7 +6,7 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur weltkugel-satz0, Teil 2 (#1084, A408): Schritt (c) der WM-Schleife (0x07169) im Modus „nur Weltkugel“ wie in den übrigen
+/// A408: Schritt (c) der WM-Schleife (0x07169) im Modus „nur Weltkugel“ wie in den übrigen
 /// Modi. [ORIGINAL] 0x07169 liest DGROUP 0xD0B9 nicht (<c>tools/reverse-engineering/abgleich/a408_tageslauf_modus1.py</c>: FILE19
 /// Modus 1 und erzwungen 0 mit derselben Aufruffolge, je Kaderplatz Vertragsteil Datei 0x073E3–0x07AEF, Trainingskosten Datei
 /// 0x07AF2, Heilung 0x07C12, Training 0x0659C, Aufstellung 0x426BC). Gegenprobe in den Ständen (<c>kaderdiff.py FILE18 FILE48 0</c>):
@@ -22,7 +22,7 @@ public class WeltkugelSatz0TageslaufTests
     }
 
     /// <summary>
-    /// Roter Test aus #1084: Stand FILE18 (Modus 1, Zähler 217) bis zum Halt von FILE48 (219, eine Ausführung von Schritt (c)). Die
+    /// Roter Test aus Stand FILE18 (Modus 1, Zähler 217) bis zum Halt von FILE48 (219, eine Ausführung von Schritt (c)). Die
     /// Belastung +0x13 jedes Kaderplatzes von Satz 0 folgt dem Training ohne Zufall und steht danach genau wie im Original (13 Plätze
     /// −1); das Konto bleibt wie im Original (Trainingskosten 0x97EE = 0, Datei 0x07AF2 zieht 0 ab). Vorher (Schritt (c) im Modus 1 nur
     /// der Markt): alle 25 Plätze unverändert. Kondition, Technik und Verletzungen ziehen Zufall (Training 0x0659C) und sind nicht

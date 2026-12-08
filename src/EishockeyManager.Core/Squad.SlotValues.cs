@@ -4,12 +4,12 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Zufallswerte eines neuen Kaderplatzes in der Reihenfolge von „Kaderplatz anlegen“ (Datei 0x42CB1): Belastung +0x13, dann
-/// Tendenz +0x0E und Steuerbyte +0x14 (Spur kaderplatz-werte, Teil 1).
+/// Tendenz +0x0E und Steuerbyte +0x14.
 /// </summary>
 public readonly record struct SlotStart(int Strain, int TrendScore, int TrendControl);
 
 /// <summary>
-/// Werte am Kaderplatz statt am Spieler (Spur kaderplatz-werte, Teil 1; A545, A674, A690, A691, A714).
+/// Werte am Kaderplatz statt am Spieler (A545, A674, A690, A691, A714).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Das Original führt jeden Spieler in einem Poolsatz (far:8253, 33 Byte) und nur Spieler der Manager und des Markts
@@ -45,7 +45,7 @@ public static class SquadSlotRules
     /// <summary>
     /// Zug des Leihgehalts in 0x42CB1 (Datei 0x42F1F–0x42F34: · random(90, 115) / 100 bei Argument 99), ohne das Gehalt zu bilden
     /// (Zwillingsströme in Tests). Das Gehalt selbst bleibt nach der Kopie des Markt-Platzes erhalten (Datei 0x4783A, 0x47929) und
-    /// entsteht in <see cref="Contracts.LoanSalary"/> (Spur kader-regeln, A118).
+    /// entsteht in <see cref="Contracts.LoanSalary"/> (A118).
     /// </summary>
     public static void ConsumeLoanSalary(Random random) => _ = TransferRules.Random16(random, 90, 115);
 
@@ -118,7 +118,7 @@ public sealed partial class Player
     /// Schreibt Kondition und Technik in den Kaderplatz (+0x10/+0x11); der Poolsatz (+0x15/+0x16) bleibt. [ORIGINAL] Das Training
     /// (Funktion Datei 0x659C, <see cref="TrainingRules.Apply"/>) ändert nur den Kaderplatz: zwischen zwei Ständen derselben Saison
     /// ändert sich Pool +0x15/+0x16 nie, auch nicht bei vorher gleichen Werten (FILE50→FILE63, FILE02→FILE03, FILE71→FILE74;
-    /// Review #927 R923-01). War der Poolwert gleich dem Kaderplatz (null), wird er vor dem Schreiben festgehalten.
+    /// -01). War der Poolwert gleich dem Kaderplatz (null), wird er vor dem Schreiben festgehalten.
     /// </summary>
     public void SetSlotStrengths(int condition, int technique)
     {

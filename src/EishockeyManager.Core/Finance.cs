@@ -7,7 +7,7 @@ namespace EishockeyManager.Core;
 public enum FinanceCategory
 {
     Eintritt,
-    // „Gastronomie“ entfällt (Spur finanzen-2): Das Original kennt keine Gastronomie-Einnahme, nur die Ausbaustufe.
+    // „Gastronomie“ entfällt: Das Original kennt keine Gastronomie-Einnahme, nur die Ausbaustufe.
     Sponsoren,
     Transfers,
     Gehaelter,
@@ -23,7 +23,7 @@ public enum FinanceCategory
     Jugend,
     Aktien,
 
-    /// <summary>Saisonprämien für Platzierung und Titel (Bildschirm „Saisonende“). Neu in Runde 2.</summary>
+    /// <summary>Saisonprämien für Platzierung und Titel (Bildschirm „Saisonende“).</summary>
     Praemien,
 }
 

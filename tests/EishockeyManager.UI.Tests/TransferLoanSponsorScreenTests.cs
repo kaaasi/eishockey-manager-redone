@@ -6,14 +6,14 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 3, über die echte Transferliste: nach einer Leihe vom Computermarkt fragt das Fenster
+/// über die echte Transferliste: nach einer Leihe vom Computermarkt fragt das Fenster
 /// „Nehmen Sie einen Sponsor- / zuschuß von / … DM an ?“ (em.exe 0x063BE); „Aber immer!“ bucht den Betrag, danach die Meldung.
 /// Vorher rot: kein Fragefenster.
 /// </summary>
 public class TransferLoanSponsorScreenTests
 {
     /// <remarks>
-    /// Spur tagesablauf (#699 Punkt 2, R15-E1 = A): Der Zuschuss fällt nur bei random(0, 6) = 0 (Datei 0x063BE). Mit Tag 0 vor dem
+    /// Der Zuschuss fällt nur bei random(0, 6) = 0 (Datei 0x063BE). Mit Tag 0 vor dem
     /// ersten Menü (Listenwechsel-Wurf, anderer Zufallsverlauf) reichen die Einträge der ersten Liste mit Saat 1993 nicht mehr bis
     /// zu einem Zuschuss; der Test probiert deshalb nacheinander mehrere Saaten und prüft den Ablauf beim ersten Zuschuss.
     /// </remarks>

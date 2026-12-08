@@ -156,7 +156,7 @@ public sealed class ContractDialog
         }
         else if (_edit == Field.Salary)
         {
-            // [ORIGINAL] A117 (Runde 23, Bild file76_11): Eingabe 0 zeigt „0 DM“ und scheitert bei gleicher Laufzeit mit „nicht
+            // [ORIGINAL] A117 (Bild file76_11): Eingabe 0 zeigt „0 DM“ und scheitert bei gleicher Laufzeit mit „nicht
             // interessiert“. [APPROX] Der Kern wertet Gehalt 0 als „nicht eingegeben“; der Dialog gibt deshalb 1 DM weiter
             // (Ergebnis gleich: weniger Gehalt bei gleicher Laufzeit → abgelehnt, Datei 0x49A3B).
             Salary = empty ? _baseSalary : Math.Max(value, Contracts.MinSalary);

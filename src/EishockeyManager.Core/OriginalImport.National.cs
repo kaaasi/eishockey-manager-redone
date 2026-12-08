@@ -5,14 +5,14 @@ namespace EishockeyManager.Core;
 public sealed partial class GameState
 {
     /// <summary>
-    /// Nationalkader des Bundestrainers (Teil 4b). [ORIGINAL] Kaderplätze Satz 5 (DGROUP 0x5DC3 + 5 · 0x618) in Platzfolge:
+    /// Nationalkader des Bundestrainers. [ORIGINAL] Kaderplätze Satz 5 (DGROUP 0x5DC3 + 5 · 0x618) in Platzfolge:
     /// +0x0F Poolindex, +0x10–0x13 Kondition, Technik, Form, Belastung, +0x15 Reihe (Bit 0x80 Sturm), +0x0A eingesetzt; Taktik
     /// DGROUP 0xA6FB/0xA707/0xA701 + 5, 0xCAE9 + 0x30 · 5, 0xCC43 + 8 · 5 (FILE18–FILE20, FILE47–FILE49A).
     /// <list type="bullet">
     /// <item>[ORIGINAL] Bundestrainer im Amt, wenn der Vereinssatz des Landes (DGROUP 0x6AC) +0x16 = 6 ist (Ernennung Datei 0x55494,
     ///   Amtsende 0x55752); Manager in Satz 5 +0xEB (0x554B1), Land in Satz 5 +0x14 (0x55485). DGROUP 0xD0BA + Manager ist nur das
-    ///   Kennzeichen „Ernennung steht an“ (0x54D19 → 1, nach der Ernennung 0x554BA → 0) und deshalb an allen Ständen 0 (R14HI-04;
-    ///   FILE11/FILE18–21/FILE47–49A: +0x16 = 6, +0xEB = 0; FILE05: 0 / 50).</item>
+    /// Kennzeichen „Ernennung steht an“ (0x54D19 → 1, nach der Ernennung 0x554BA → 0) und deshalb an allen Ständen 0
+    ///   (FILE11/FILE18–21/FILE47–49A: +0x16 = 6, +0xEB = 0; FILE05: 0 / 50).</item>
     /// <item>[ORIGINAL] Freundschaftsspiele: Zahl DGROUP 0xD0C1, je Spiel Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB, Gasttore 0xD0C3
     ///   (Schreiber 0x3C248–0x3C288 mit dem Ergebnis von 0x30365 = Heimtore &lt;&lt; 8 | Gasttore; FILE19: Deutschland – Schweden 2:1).
     ///   [APPROX] Der Wertebonus des Spiels steht nicht im HOK (0).</item>
@@ -60,9 +60,8 @@ public sealed partial class GameState
             var e = OriginalImport.PoolEntry(save, index);
             var club = Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
                        ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
-            // A412 (Spur national Teil 3): [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
-            // Spieler im Verein bzw. Pool behält seine Werte. Bis Runde 22 schrieb der Import die Werte des Satzes 5 in den Spieler
-            // (Pool- und Marktspieler; im Modus „nur Weltkugel“ auch Spieler aus dem Kader von Satz 0, #732).
+            // A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
+            // Spieler im Verein bzw. Pool behält seine Werte.
             var slot = player.CopyForNationalSlot();
             ApplySlot(slot, s, e, clubOf, club: null);
             slot.PoolForm = null;
@@ -72,7 +71,7 @@ public sealed partial class GameState
             lines.Add((player, s[0x15] & 0x0F, (s[0x15] & 0x80) != 0, s[0x0A] != 0));
         }
 
-        // R963-01 (#939, A875): [ORIGINAL] +0x15 bestimmt den Platz, nicht die Rolle – wie beim Verein (ApplyLineup, Datei 0x40478):
+        // A875: [ORIGINAL] +0x15 bestimmt den Platz, nicht die Rolle – wie beim Verein (ApplyLineup, Datei 0x40478):
         // Sturm nach Bit 0x80, sonst Abwehr; ein Torhüter mit Reihe 1 ohne Bit auf den freien Torhüterplatz. Der dritte Spieler der
         // Abwehrhälfte in Reihe 1 steht auf dem sechsten Feldspielerplatz (Export OriginalExport.Cups.cs: +0x15 = 1 über FindSlot).
         // Vorher nach Player.Role mit zwei Abwehrplätzen: der sechste Feldspieler fiel beim Import heraus (nur eingesetzt), ein
@@ -103,12 +102,12 @@ public sealed partial class GameState
         ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
         coach.Tactics.ImportAutoLine(nationRecord.Slice(0x26, Tactics.Situations), nationRecord.Slice(0x35, Tactics.Situations));
         coach.TakeOverAutoLineup(_nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
-        // A494 (Spur national Teil 1): [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
+        // A494: [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
         // mit Manager 5 aus der Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und
         // 90/87 gegen SCHWEDEN 95/100 und 88/98 → Deutschland ungleich und schwächer). Vorher galt nach dem Import die Tabelle
         // DGROUP 0x4C4E bis zum nächsten 0x952C. Die Form 0x1C/0x1D steht im Vereinsplatz (ApplyTeamValues).
         _germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
-        // A097 (Spur national Teil 1): [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei
+        // A097: [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei
         // den Vereinsmanagern, OriginalImport.ManagerAreas.cs).
         var coachRecord = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength,
             OriginalSaveGame.ManagerRecordLength);
@@ -146,7 +145,7 @@ public sealed partial class GameState
 
 public sealed partial class Tactics
 {
-    /// <summary>Anzeige unter „AUTOM.“ (Grundwert und fünf Zuschläge) aus einem Original-Spielstand (Vereinssatz des Landes +0x26 bzw. +0x35; Spur hok-import, R14HI-04).</summary>
+    /// <summary>Anzeige unter „AUTOM.“ (Grundwert und fünf Zuschläge) aus einem Original-Spielstand (Vereinssatz des Landes +0x26 bzw. +0x35).</summary>
     internal void ImportAutoLine(ReadOnlySpan<byte> effort, ReadOnlySpan<byte> attack)
     {
         if (_shownAutoEffort is null || _shownAutoAttack is null)

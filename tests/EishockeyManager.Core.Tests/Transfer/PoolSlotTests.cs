@@ -5,8 +5,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Runde 22, Spur transfer-pool: A391 (Poolplatz eines nach Vertragsende verlorenen Spielers), #897 Poolplatz 179, A713, A731,
-/// #897 <c>ChangeList</c>, A864. Fundstellen je Test.
+/// A391 (Poolplatz eines nach Vertragsende verlorenen Spielers) Poolplatz 179, A713, A731,
+/// <c>ChangeList</c>, A864. Fundstellen je Test.
 /// </summary>
 public class PoolSlotTests
 {
@@ -65,7 +65,7 @@ public class PoolSlotTests
     }
 
     /// <summary>
-    /// #897 Poolplatz 179: kein Fehler, das Original trifft ihn auch. [ORIGINAL] Die Soll-Rechnung 0x05521 (aus 0x057E3 und 0x07C7E)
+    /// Poolplatz 179: kein Fehler, das Original trifft ihn auch. [ORIGINAL] Die Soll-Rechnung 0x05521 (aus 0x057E3 und 0x07C7E)
     /// zieht <c>random(1, 0xB3)</c> (Datei 0x0512B–0x05133: <c>push 0xB3; push 1</c>, Aufruf 0x99F:0x847) – 1 … 179 einschließlich –
     /// und gibt einem gezogenen Inlandsspieler über 0x059B8 einen neuen Verein; nur die Schleife von 0x057E3 selbst läuft bis 0xB2
     /// (Datei 0x057E3 + 0xEC: <c>cmp [bp−1], 0xB3; jnc</c>). Gegenproben: FILE05 Platz 179 beim Nationalteam 57, FILE41/FILE46 Platz
@@ -89,7 +89,7 @@ public class PoolSlotTests
     }
 
     /// <summary>
-    /// A713 (Review P2-1): Die vierte Gruppe der Verteilung am Saisonwechsel hält immer sieben Vereine ohne Liga, auch nach einem
+    /// A713: Die vierte Gruppe der Verteilung am Saisonwechsel hält immer sieben Vereine ohne Liga, auch nach einem
     /// Austausch der Oberliga. [ORIGINAL] Datei 0x07C7E, DGROUP 0x7C6/0x7C7 = Satzpositionen 36 … 42 nach der Umordnung 0x35EDD
     /// (0 … 11, 12 … 23, 24 … 35, 36 … 42; <c>docs/transfer.md</c> „Saisonwechsel“); Positionen 43 … 47 und Nationalteams gehören
     /// zu keiner Gruppe (−1). [APPROX] Das Remake wählt die sieben Vereine ohne Liga mit dem niedrigsten Index (A715).
@@ -124,7 +124,7 @@ public class PoolSlotTests
     }
 
     /// <summary>
-    /// #897 <c>ChangeList</c>: Der Listenwechsel schreibt in den neuen Markt-Platz +0x28 = Wert(Gehalt), nicht 0. [ORIGINAL] Datei
+    /// <c>ChangeList</c>: Der Listenwechsel schreibt in den neuen Markt-Platz +0x28 = Wert(Gehalt), nicht 0. [ORIGINAL] Datei
     /// 0x497A1 (<c>call 0x118:0x70</c> mit Art 1 auf den Kaderplatz [0xA70E]/di, Ergebnis nach +0x28/+0x2A, 0x497BE/0x497C3), danach
     /// ohne Zufall; Gegenprobe an den Originalständen (<c>HokImportWerteTests</c>: an allen Ständen +0x28 jedes Poolangebots ≠ 0,
     /// Wert(Gehalt) mit dem Verein des Platzes und dem Level des ziehenden Managers). Der Vertrag bleibt 0 (0x4970A).
@@ -227,7 +227,7 @@ public class PoolSlotTests
     /// Mehrsaisonprobe (AGENTS.md §5, vier Saisonwechsel, passiver und aktiver Manager): Verlorene Pool-Spieler (Besitzer „vergeben“,
     /// in keinem Verein) altern in jedem Saisonwechsel genau um ein Jahr (A391, Datei 0x274A7), die Verletzung außerhalb des Spiels
     /// (A864) tritt im Tageslauf auf, der Pool behält über alle Wechsel seine Plätze ohne doppelte Spieler.
-    /// Rückschaltprobe: src/ von ce658d4 → rot (Alter bleibt stehen, keine Meldung „Verletzung außerhalb des Spieles:“).
+    /// Ohne die Änderung bliebe das Alter stehen und die Meldung „Verletzung außerhalb des Spieles:“ fehlte.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -254,7 +254,7 @@ public class PoolSlotTests
                 season = g.Season;
                 var pool = g.TransferMarket.Pool;
                 Assert.Equal(poolSize, pool.Count);
-                // A713 (Review P2-1): Gruppe 3 hat nach jedem Austausch sieben Vereine, kein Poolplatz ≤ 179 liegt bei einem Verein ohne
+                // A713: Gruppe 3 hat nach jedem Austausch sieben Vereine, kein Poolplatz ≤ 179 liegt bei einem Verein ohne
                 // Liga und ohne Gruppe.
                 Assert.Equal(PoolDistributionRules.NoLeagueCount,
                     g.Clubs.Count(c => c.Index < PoolDistributionRules.NoLeagueClubs && TransferMarket.PoolGroup(g, c.Index) == 3));

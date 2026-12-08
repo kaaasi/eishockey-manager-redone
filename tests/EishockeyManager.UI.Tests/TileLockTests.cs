@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur tabellen-highscore: Kachelsperren des Hauptmenüs, die das Original aus der Spielvorbereitung ableitet
+/// Kachelsperren des Hauptmenüs, die das Original aus der Spielvorbereitung ableitet
 /// (em.exe Datei 0x45057–0x4509C, Sperrtabelle DGROUP 0x5159, Reihe „Manager“).
 /// </summary>
 public class TileLockTests

@@ -5,8 +5,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 2: Europapokal über <see cref="ISeasonCompetition"/>.
-/// Befund vorher (nach PR 1): Mit „Europapokal + WM an“ (Standard) gab es keinen Europapokal – der Deutsche Meister
+/// Europapokal über <see cref="ISeasonCompetition"/>.
+/// Früherer Fehler: Mit „Europapokal + WM an“ (Standard) gab es keinen Europapokal – der Deutsche Meister
 /// (zu Spielbeginn Datenbankverein 2, im Original Düsseldorfer EG) spielte im November nie, am Saisonende fehlte
 /// der Europacupsieger.
 /// </summary>
@@ -24,7 +24,7 @@ public class EuropeanCupTests
         for (var i = ClubDatabase.ClubsWithSquad; i < ClubDatabase.TotalClubs; i++)
         {
             Encoding.ASCII.GetBytes($"EUROPA {i}").CopyTo(data, ClubDatabase.EuropeanNamesOffset + (i - ClubDatabase.ClubsWithSquad) * ClubDatabase.NameLength);
-            // Spur spielberechnung: 95 statt 90 – in der Rechnung des Originals haben deutsche Vereine im schnellen Weg
+            // 95 statt 90 – in der Rechnung des Originals haben deutsche Vereine im schnellen Weg
             // +6 und die Gegner 5 Formpunkte weniger; bei 90 gewinnt kein Gegner mehr, bei 100 kein deutscher Verein.
             data[ClubDatabase.StrengthOffset + i * 3] = (byte)(i % 2 == 0 ? 95 : 40);
         }
@@ -125,13 +125,10 @@ public class EuropeanCupTests
     {
         var germanTrophies = 0;
         var foreignWinners = 0;
-        // Bis beide Fälle (deutscher und ausländischer Sieger) vorkamen, höchstens 16 Saisons
-        // Spur wettbewerbe-regeln Fixlauf Rebase auf main f7f0410 (Runde 22, R15-E2 = C): höchstens 30 statt 16 Saisons – unter den Saaten 1–40 gewinnt
-        // ein deutscher Verein nur bei 30 (f7f0410: 13, 15, 30; 3ca753a: 3, 13, 20, 23, 31); seltenes Ereignis, keine Regeländerung am
-        // Europapokal. Rückschaltprobe: src/ von f7f0410 mit 30 ebenfalls grün.
-        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R15-E2 = C): höchstens 50 statt 30 – die Poolspieler der Computervereine
-        // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); unter 1–50 gewinnt ein
-        // deutscher Verein erst bei 50. Seltenes Ereignis, keine Regeländerung am Europapokal.
+        // Bis beide Fälle (deutscher und ausländischer Sieger) vorkamen, höchstens 50 Saisons: Ein deutscher Verein gewinnt
+        // unter den Saaten 1–50 erst bei 50, ein seltenes Ereignis ohne Regeländerung am Europapokal. Die Poolspieler der
+        // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom),
+        // das verschiebt den Zufallsverlauf.
         for (var seed = 1; seed <= 50 && (germanTrophies == 0 || foreignWinners == 0 || seed <= 4); seed++)
         {
             var game = Create(seed, true, 30);
@@ -198,7 +195,7 @@ public class EuropeanCupTests
     [Fact]
     public void LeagueResults_DoNotDependOnEuropeSetting()
     {
-        // Spielberechnung Teil 3: Pokalspiele eines Managervereins koppeln Liga und Pokal über den Kader (Verletzungen
+        // Spielberechnung: Pokalspiele eines Managervereins koppeln Liga und Pokal über den Kader (Verletzungen
         // 0x38B8F, Tore als Gewicht des Schützen 0x386D1) – wie im Original. Die eigene Zufallsquelle wird deshalb bis zum
         // ersten Pokalspiel des Managervereins geprüft; bis dahin müssen Pokalspiele ohne Manager stattgefunden haben.
         const int club = 2;
@@ -251,7 +248,7 @@ public class EuropeanCupTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (Runde 3): fünf Saisons = vier Saisonwechsel, passiver Manager mit dem Meister der
+    /// Mehrsaisonprobe (AGENTS.md §5): fünf Saisons = vier Saisonwechsel, passiver Manager mit dem Meister der
     /// Vorsaison (Verein 2) und aktiver Manager (wechselnde Eintrittspreise) im Hot-Seat. Je Saison: Teilnehmer aus
     /// dem Saisonrückblick der Vorsaison, vollständiger Wettbewerb über <see cref="GameState.Continue"/>, Sieger im
     /// Rückblick, kein Spiel einer Vorsaison übrig, Eintritt des passiven Managers exakt.
@@ -259,12 +256,12 @@ public class EuropeanCupTests
     [Fact]
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
-        // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saat 9 statt 8 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 8 sperrt ein Schaden die 9 Sitzplätze des passiven Managers (Datei 0x3D083–0x3D0C0), die Probe rechnet den Eintritt aber mit fester Kapazität; unter 9–15 nur 14 ebenso. Die Probe hängt an der Saat.
-        // Spur re-d-reste Fortsetzung 1 (Runde 28, A945/#1102, R28-E2 = A, R15-E2 = C): Saat 10 statt 9 – die Neuanlage bei Alter
-        // > random(37, 42) würfelt im Zug jedes Managers und für verlorene Plätze (Datei 0x2769E–0x279EA, 0x279ED–0x279FA), anderer
-        // Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 sperrt dann ein Stadionschaden die Sitzplätze des passiven Managers
-        // (Eintritt 702 statt 0 gegen die feste Kapazität der Probe), unter 10–16 erfüllen 10, 11, 13, 16 sie.
-        // Rückschaltprobe: src/ von 73facb0 (main) + Saat 10 → rot. Die Probe hängt an der Saat.
+        // Saat 10: Die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0,
+        // 2·d + 8) (Datei 0x3CFC5), und die Neuanlage bei Alter > random(37, 42) würfelt im Zug jedes Managers und für
+        // verlorene Plätze (A945, Datei 0x2769E–0x279EA, 0x279ED–0x279FA); beides ändert den Zufallsverlauf. Bei anderen Saaten
+        // sperrt ein Stadionschaden die Sitzplätze des passiven Managers (Datei 0x3D083–0x3D0C0), und die Probe rechnet den
+        // Eintritt mit fester Kapazität (Eintritt 702 statt 0); unter den Saaten 10–16 erfüllen 10, 11, 13 und 16 die
+        // Bedingung. Die Probe hängt an der Saat.
         var game = Create(10, true, EuropeanCup.InitialChampion, 7);
         var passive = game.Managers[0];
         var active = game.Managers[1];
@@ -287,7 +284,7 @@ public class EuropeanCupTests
             PlayToSeasonEnd(game, g =>
             {
                 g.Finance(active).Stadium.TicketPrice = 5 + step++ % 7;
-                // Spur heimspiel-statistik (#136): beide Manager halten den Kader, sonst „Weniger als neun Spieler“ ohne Eintritt
+                // beide Manager halten den Kader, sonst „Weniger als neun Spieler“ ohne Eintritt
                 foreach (var m in g.Managers)
                     TestSquadKeeper.KeepPlayable(g, m);
             });

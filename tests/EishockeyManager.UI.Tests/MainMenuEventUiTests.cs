@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur ui-meldungen, Teil 4 (E4 = B): Das Hauptmenü meldet jeden Aufbau dem Spielkern (<see cref="GameState.OnMainMenu"/>) und
+/// Das Hauptmenü meldet jeden Aufbau dem Spielkern (<see cref="GameState.OnMainMenu"/>) und
 /// zeichnet nur (Hauptmenü em.exe Datei 0x44E22, Aufbau ab 0x44FBD).
 /// </summary>
 public class MainMenuEventUiTests
@@ -49,7 +49,7 @@ public class MainMenuEventUiTests
         Assert.False(game.ActiveManager.HasNewMessage);
 
         var before = StateFingerprint.Of(game);
-        d.Frame(); // erstes Zeichnen der Leiste (setzt seit Integration R12 auch „gelesen“ nicht mehr, NewsBar.Draw)
+        d.Frame(); // erstes Zeichnen der Leiste (NewsBar.Draw setzt auch „gelesen“ nicht)
         for (var i = 0; i < 3; i++)
             d.Move(10 + i, 10);
         var after = StateFingerprint.Of(game);

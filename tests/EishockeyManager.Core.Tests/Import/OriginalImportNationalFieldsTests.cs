@@ -5,8 +5,8 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Integration Runde 14 (<c>hok-import</c> auf <c>main</c> mit Schema 41): Der Import deckt die Felder ab, die <c>nationalteam</c>
-/// (Schema 41) nach der Feldkarte ergänzt hat, und alle Original-Stände überstehen die Rundreise Remake-Speichern/Laden.
+/// Der Import (Schema 41) deckt die Felder ab, die das Nationalteam (Schema 41)
+/// nach der Feldkarte ergänzt hat, und alle Original-Stände überstehen die Rundreise Remake-Speichern/Laden.
 /// </summary>
 public sealed class OriginalImportNationalFieldsTests(ITestOutputHelper output)
 {

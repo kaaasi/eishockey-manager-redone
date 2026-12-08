@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Entscheidung Nutzer (31.10.2026, #205): Die Leertaste hat im Remake keine Weiter-Funktion mehr – weder im Hauptmenü
+/// Die Leertaste hat im Remake keine Weiter-Funktion mehr – weder im Hauptmenü
 /// noch im Spieltagsbildschirm noch in der Frage der Live-Auslosung. Enter und Klick bleiben.
 /// </summary>
 public class NoSpaceKeyTests

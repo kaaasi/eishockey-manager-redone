@@ -49,7 +49,7 @@ public enum LineupResult
 }
 
 /// <summary>
-/// Aufstellung und Taktik des Nationalteams (Spur nationalteam-2).
+/// Aufstellung und Taktik des Nationalteams.
 /// </summary>
 /// <remarks>
 /// Belege aus em.exe: Der Bundestrainer („Manager 5“, DGROUP 0xA70E = 5) benutzt dieselben Bildschirme wie ein Verein –
@@ -68,17 +68,17 @@ public enum LineupResult
 ///   (Datei 0x40CF8–0x40D0D).</item>
 /// <item>[ORIGINAL] Rechtsklick (Mausereignis 3) auf einen eingesetzten, nicht aufgestellten Spieler nimmt ihn heraus
 ///   (Datei 0x40F35–0x40F59), auf einen nicht eingesetzten setzt ihn ein (Datei 0x411FE). Ein Linksklick (Ereignis 1) auf einen
-///   nicht Aufgestellten geht immer in die gewählte Reihe (Datei 0x40F1E–0x40F32 → 0x41273); bis Runde 13 nahm das Remake
-///   einen Reservisten mit Linksklick heraus (DOSBox `file19_08`: Linksklick auf den Reservisten RYAN → „Kein Platz mehr !“).</item>
+///   nicht Aufgestellten geht immer in die gewählte Reihe (Datei 0x40F1E–0x40F32 → 0x41273) (DOSBox `file19_08`: Linksklick auf den Reservisten
+///   RYAN → „Kein Platz mehr !“).</item>
 /// <item>[ORIGINAL] In der Liste steht die Platznummer (Zeile 1–29) nur bei eingesetzten Spielern, sonst bleiben NR und
 ///   STATUS leer (Video `bundestrainer_00056`: 22 nummerierte Spieler, „Eingesetzt: 22“).</item>
-/// <item>[ORIGINAL] Auswahl nach Reihe, nicht nach Platz (A010, Spur nationalteam Runde 13, <c>docs/archiv/analyse/re-runde-13.md</c>):
+/// <item>[ORIGINAL] Auswahl nach Reihe, nicht nach Platz (A010, <c>docs/archiv/analyse/re-runde-13.md</c>):
 ///   Klick auf einen Block wählt die Reihe (Datei 0x40890–0x40943), ein Klick auf einen Spieler der Kaderliste setzt ihn auf
 ///   den ersten freien Platz seiner Art in dieser Reihe; ist keiner frei, kommt „Kein / Platz mehr !“ und nichts ändert sich
 ///   (Datei 0x41287–0x414C6; DOSBox `file19_08`). Verdrängt wird niemand. Ein Klick auf einen Aufgestellten nimmt ihn heraus
 ///   und wählt seine Reihe (Datei 0x40F7C–0x411FE; `file19_06` → `file19_07`, „Eingesetzt“ 22 → 21). Siehe
 ///   <see cref="ClickPlayer"/>.</item>
-/// <item>[ORIGINAL] Spielstärke wie bei einem Managerverein (Spur wettbewerbe-spiel, Teil 3): Reihenwerte aus den
+/// <item>[ORIGINAL] Spielstärke wie bei einem Managerverein: Reihenwerte aus den
 ///   eingesetzten Spielern aller vier Blöcke (0x98F8 mit Manager 5, + Länderspiele / 8), Taktik über Einsatz und
 ///   Angriff im Spiel (0x977F/0x98F8, 0x939A) statt eines Zuschlags auf die Stärke (<see cref="MatchEngine.NationalSquad"/>,
 ///   <see cref="GameState.NationalMatchStrength"/>).</item>
@@ -97,7 +97,7 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Taktik des Nationalteams (gleicher Bildschirm wie beim Verein). [ORIGINAL] Sie gehört zum Nationalteam, nicht zum
     /// Amt: Vereinssatz des Landes und eigene Werte des Bundestrainers (Manager 5) bleiben über den Saisonwechsel stehen
-    /// (#192, <see cref="Tactics.National"/>, <see cref="GameState.NationalTactics"/>).
+    /// (<see cref="Tactics.National"/>, <see cref="GameState.NationalTactics"/>).
     /// </summary>
     public Tactics Tactics { get; private set; } = Tactics.National();
 
@@ -165,7 +165,7 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Platz aus dem HOK (Satz 5 +0x15) setzen, eingesetzt wie <see cref="Assign"/>, aber ohne Prüfung der Art für Feldspieler:
     /// [ORIGINAL] +0x15 bestimmt den Platz, nicht die Rolle (andere Hälfte Datei 0x414D3–0x414ED, sechster Feldspielerplatz auch für
-    /// einen Stürmer Datei 0x413C9–0x414B4; R963-01). Ein Torhüter nur auf den Torhüterplatz. Schaltet „automatisch aufstellen“ nicht
+    /// einen Stürmer Datei 0x413C9–0x414B4). Ein Torhüter nur auf den Torhüterplatz. Schaltet „automatisch aufstellen“ nicht
     /// ab (der Import setzt die Einstellung danach aus dem HOK).
     /// </summary>
     internal LineupResult PlaceFromSave(LineupSlot slot, Player player)
@@ -236,7 +236,7 @@ public sealed partial class NationalCoach
     /// <item>[ORIGINAL] Verletzte oder Gesperrte (+0x09 &amp; 3 = 1 bzw. 2): nur die Meldung, keine Änderung (Datei
     ///   0x40E01–0x40E27, für beide Maustasten). Bei +0x09 &amp; 3 = 3 (verletzt und gesperrt) gibt es keine Meldung, der Klick
     ///   läuft weiter wie bei einem Spielfähigen (Datei 0x40E01–0x40E0B). [APPROX] Das Remake meldet dann „verletzt“; Sperren
-    ///   setzt der Spielkern ohnehin nicht (#619, R13GN-02). Danach ein nicht Eingesetzter bei 22 Eingesetzten: „Schon 22 Mann / im Team !“ (Datei
+    ///   setzt der Spielkern ohnehin nicht. Danach ein nicht Eingesetzter bei 22 Eingesetzten: „Schon 22 Mann / im Team !“ (Datei
     ///   0x40E2A–0x40E61).</item>
     /// <item>[ORIGINAL] Aufgestellter (+0x15 ≠ 0): aus seinem Platz nehmen, seine Reihe wird die gewählte (Datei 0x40F7C–0x411C1).
     ///   Linksklick: danach nicht mehr eingesetzt (+0x0A = Kennwert = 0, Datei 0x4115F–0x4116F); Rechtsklick: wieder eingesetzt
@@ -247,7 +247,7 @@ public sealed partial class NationalCoach
     ///   der Reihe (Sturm Plätze 0–2, Abwehr 3–4, Datei 0x412A1–0x41381), eingesetzt (Datei 0x415B2). [ORIGINAL] Ist die eigene
     ///   Hälfte voll, die andere Hälfte (Verteidiger in den Sturm und umgekehrt, Datei 0x414D3–0x414ED; A490,
     ///   <see cref="Core.Lineup.SearchSlots"/>), sonst „Kein / Platz mehr !“.</item>
-    /// <item>[ORIGINAL] #939 (A875): Der Bildschirm ist derselbe wie beim Verein (Datei 0x40364), also auch der sechste
+    /// <item>[ORIGINAL] (A875): Der Bildschirm ist derselbe wie beim Verein (Datei 0x40364), also auch der sechste
     ///   Feldspielerplatz in Reihe 1 ohne Torhüter (Datei 0x413C9–0x414B4, <see cref="Core.Lineup.TryOpenSixthSkater"/>) und die Abweisung
     ///   „Schon 6 Feldspieler / auf dem Eis !“ für einen Torhüter bei offenem Platz (Datei 0x40EC4–0x40EFF); wie
     ///   <see cref="Club.ClickPlayer"/>.</item>
@@ -322,8 +322,7 @@ public sealed partial class NationalCoach
     /// (<see cref="AutoLineupRule.Apply"/>; Einstellung DGROUP 0x37F, Aufrufe Datei 0x3B4C6 und im Tageslauf 0x54D84,
     /// <c>docs/archiv/analyse/re-nachtrag.md</c> §3.4): alle verlieren „eingesetzt“, dann Torhüter, Abwehr und Sturm nach
     /// (Kondition + Technik + Form) / 3, Ersatz reihum bis 22. Kaderplätze in der Reihenfolge der Liste (<see cref="Rows"/>,
-    /// nach Art sortiert wie Datei 0x42D46). Spur wettbewerbe-spiel, Runde 12, Teil 4 (U8); vorher Spielwert mit Energie
-    /// (<see cref="Core.Lineup.AutoFill"/>) und Rest nach Kondition + Technik + Form.
+    /// nach Art sortiert wie Datei 0x42D46).
     /// [APPROX] Innerhalb eines Blocks nach Rückennummer des Vereins sortiert (wie beim Verein,
     /// <see cref="Core.Lineup.SortBlocksByNumber"/>). Wann die Einstellung wirkt, steht in <c>CupsNational.AutoLineup.cs</c> (A009).
     /// [ORIGINAL] A492: Eine Taste „A“ gibt es in der Nationalaufstellung nicht; die Einstellung schaltet allein der Knopf im
@@ -367,12 +366,11 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>
-    /// Wirksame Aufstellung aus einer Formation (Reihen 1–3 und Torhüter, nur einsatzfähige Spieler). Der sechste Feldspieler (#939,
-    /// A875; auch der Feldspieler im Tor der Neuaufstellung, A672) steht als siebter Eintrag hinter den drei Abwehrreihen in
+    /// Wirksame Aufstellung aus einer Formation (Reihen 1–3 und Torhüter, nur einsatzfähige Spieler). Der sechste Feldspieler (A875; auch der Feldspieler im Tor der Neuaufstellung, A672) steht als siebter Eintrag hinter den drei Abwehrreihen in
     /// <see cref="NationalLineup.Defenders"/>: er zählt in <see cref="NationalLineup.Players"/> (Länderspiele, +0x15 ≠ 0), nicht in
     /// <see cref="NationalLineup.LineValue"/>. [APPROX] Die Reihenwerte der Anzeige rechnet für das Land des Bundestrainers wie das
     /// Spiel über +0x15 (<see cref="GameState.NationalPanelLineValue"/> → <see cref="MatchEngine.ManagedLineValues"/> über
-    /// <see cref="MatchEngine.NationalSquad"/>, Datei 0x977F → 0x98F8; B17, Runde 25); den Spielerweg 0x98F8 hat re-abweichungen
+    /// <see cref="MatchEngine.NationalSquad"/>, Datei 0x977F → 0x98F8); den Spielerweg 0x98F8 hat re-abweichungen
     /// für die Anzeige nicht eigens nachgebildet, er gilt wie im Spiel (A494).
     /// </summary>
     private NationalLineup FormationLineup(Core.Lineup formation)

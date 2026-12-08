@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur livespiel-ui-2, B2: Anschluss des Minutenschritts an den Spieltagsablauf (<c>MatchEngine.LiveDriver.cs</c>,
+/// Anschluss des Minutenschritts an den Spieltagsablauf (<c>MatchEngine.LiveDriver.cs</c>,
 /// <c>docs/archiv/analyse/re-livespiel.md</c> §15). Vor dem Teil rot: es gab keinen Treiber (<c>ILiveMatchDriver</c> fehlte,
 /// Build-Fehler) – der Live-Bildschirm konnte die Minuten nicht über <see cref="LiveMatchDay"/> treiben.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed class LiveDriverTests
                 minutes++;
                 perMinute?.Invoke(day);
             }
-            // Spur live-verschraenkt (S01, R15-E2 = C): der Ligaspieltag kommt als ein Minutenschritt über alle Paarungen
+            // der Ligaspieltag kommt als ein Minutenschritt über alle Paarungen
             // ([ORIGINAL] 0x37A62, docs/analyse/live-spieltag.md); die Managerpaarung ist die Paarung mit Reihe.
             var row = day.Matches.First(m => m.Row is not null);
             Runs.Add((row.Home.Index, row.Away.Index, minutes));

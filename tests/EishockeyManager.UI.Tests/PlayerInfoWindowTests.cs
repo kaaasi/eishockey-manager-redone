@@ -6,8 +6,8 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur spielerinfo (Runde 8): Spielerdaten-Fenster (em.exe 0x041AC) und Hinweiszeile der Spielerlisten (0x41683).
-/// Alle Erwartungen stammen aus dem Disassembly (Fundstellen in <c>docs/reverse-engineering.md</c>, „Spur spielerinfo“),
+/// Spielerdaten-Fenster (em.exe 0x041AC) und Hinweiszeile der Spielerlisten (0x41683).
+/// Alle Erwartungen stammen aus dem Disassembly (Fundstellen in <c>docs/reverse-engineering.md</c>, „“),
 /// die Bildmaße aus dem Referenzbild oberflaeche_1115 (Transferliste, „HANFT“).
 /// </summary>
 public class PlayerInfoWindowTests
@@ -91,12 +91,12 @@ public class PlayerInfoWindowTests
         f.Goals = 4;
         Assert.Equal(3, PlayerDataWindow.CompetitionColumns(f));
         Assert.Equal("Tore:", PlayerDataWindow.GoalsLabel(f));
-        // Runde 22, einzelpunkte A367 (R15-E2 = C): in Klammern der Zähler beim Verein (Datei 0x4651–0x469B), ohne Übertrag = Saisonwert.
+        // einzelpunkte A367: in Klammern der Zähler beim Verein (Datei 0x4651–0x469B), ohne Übertrag = Saisonwert.
         Assert.Equal("4( 4)", PlayerDataWindow.CompetitionCell(f, 0, goals: true));
         Assert.Equal("-( -)", PlayerDataWindow.CompetitionCell(f, 1, goals: true));
     }
 
-    /// <summary>[ORIGINAL] 0x041AC 0x7D6–0x82B: fremder Verein blendet Gehalt aus, Marktwert ab „5 − Level“ &lt; 3 (R8-D01, #253).</summary>
+    /// <summary>[ORIGINAL] 0x041AC 0x7D6–0x82B: fremder Verein blendet Gehalt aus, Marktwert ab „5 − Level“ &lt; 3.</summary>
     [Theory]
     [InlineData(true, 2, "30.000 DM", "1.200 DM")]
     [InlineData(false, 2, "-", "-")]
@@ -257,7 +257,7 @@ public class PlayerInfoWindowTests
     public void Hint_Trend_ListsExhaustionOnlyInLineup()
     {
         var p = Skater();
-        p.Energy = 70; // Belastung +0x13 = 80 → 80 · 10 / 15 = 53 (Datei 0x41B29–0x41B38, #805)
+        p.Energy = 70; // Belastung +0x13 = 80 → 80 · 10 / 15 = 53 (Datei 0x41B29–0x41B38)
         p.Trend = PlayerTrend.Rising;
         Assert.Equal("Tendenz des Spielers: Steigend.", PlayerHintLine.Text(p, 15, InLine2, false));
         Assert.Equal("Tendenz des Spielers: Steigend. (Erschöpfung:53)", PlayerHintLine.Text(p, 15, InLine2, true));

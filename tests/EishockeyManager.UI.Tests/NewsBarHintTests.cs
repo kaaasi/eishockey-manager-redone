@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.ManagerArea;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// R4-02 (#109), #841: Die Kachel „Neuer“ ist nur bei voller Managerzahl gesperrt. Der frühere Hinweis „(Klicken)“ bei einer Frage
+/// Die Kachel „Neuer“ ist nur bei voller Managerzahl gesperrt. Der frühere Hinweis „(Klicken)“ bei einer Frage
 /// entfällt wie im Original (B07, A778: Datei 0x4B6F0–0x4B76D zeichnet keinen Hinweis; Prüfung in NewsBarDosboxTests).
 /// </summary>
 public class NewsBarHintTests
@@ -27,7 +27,7 @@ public class NewsBarHintTests
     private static MenuTile Tile(string name) => MenuTiles.Small.SelectMany(t => t).First(t => t.Name == name);
 
     /// <summary>
-    /// #841: Die Kachel „Neuer“ öffnet die Spielvorbereitung für weitere Manager (Datei 0x45755 → 0x28165), der Posteingang
+    /// Die Kachel „Neuer“ öffnet die Spielvorbereitung für weitere Manager (Datei 0x45755 → 0x28165), der Posteingang
     /// ist nur über die Nachricht erreichbar.
     /// </summary>
     [Theory]

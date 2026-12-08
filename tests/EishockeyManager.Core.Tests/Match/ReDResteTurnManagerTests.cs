@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Runde 28, Spur re-d-reste (Fortsetzung 1, R28-E2 = A): A912 (#1103), Merker [0xA70E] für das Land des Bundestrainers. Beleg
+/// (Fortsetzung 1): A912, Merker [0xA70E] für das Land des Bundestrainers. Beleg
 /// <c>tools/reverse-engineering/abweichungen/a912_verletzungsmerker.py</c> und <c>docs/analyse/re-d-reste.md</c>.
 /// </summary>
 public class ReDResteTurnManagerTests

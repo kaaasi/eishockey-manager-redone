@@ -98,18 +98,18 @@ public static class SeasonCalendar
     public static string Format(int day, int season)
     {
         var d = LayoutDate(day);
-        // [ORIGINAL] A158 (Spur pruefung-karte Teil 6): Am Saisonende „Montag, 29. April“ (beide Saisonenden im Video), obwohl der
+        // [ORIGINAL] A158: Am Saisonende „Montag, 29. April“ (beide Saisonenden im Video), obwohl der
         // Kalender einen Sonntag ergibt. Der Datumstext 0x43B1F nimmt den Wochentag aus dem Zähler 0x3B7 ((Zähler + 5) mod 7, Datei
         // 0x43B2E–0x43B48), Tag und Monat aber aus DGROUP 0x5A20/0x5A1C, die zuletzt 0x367B1 nach dem Weiterzählen der WM-Schleife
         // gesetzt hat (Datei 0x5567D: Zähler 232 = 29. April). Das Saisonende 0x26F20 setzt den Zähler auf 233 (Datei 0x26F55) ohne
         // 0x367B1 und zeichnet das Fenster danach (0x26D9A → 0x43E21): Wochentag von 233 = Montag, Datum 29. April. Nach dem Import
         // eines am Markierungstag gesicherten Stands steht der Zähler einen höher (GameState.LoadQuirk.cs, DateText): „Montag,
         // 30. April“ wie DOSBox-Bild file46_2.
-        // #1154 (Review #1153 P2-1): Ab dem Saisonende-Tag (mit Ladeversatz übergibt DateText Tag + Versatz, also SeasonEnd bis
+        // Ab dem Saisonende-Tag (mit Ladeversatz übergibt DateText Tag + Versatz, also SeasonEnd bis
         // SeasonEnd + 2) kommt der Wochentag aus dem Zähler 233 des Saisonendes (Datei 0x26F55, Wochentag Datei 0x43B2E): Montag.
         // Versatz 2 (FILE84, EXPORT44, EXPORT84): Datum „1. Mai“ aus 0x5A20/0x5A1C, Wochentag Montag – DOSBox-Bilder file85_02,
         // export44_2, export84_2 („Montag, 1. Mai 1994“); vorher der Kalender-Wochentag „Dienstag“.
-        // #703 (R701-04): [APPROX] Die Korrektur hängt am übergebenen Tag (day ≥ SeasonEnd), nicht am Zähler: Ein Halt am Tag
+        // [APPROX] Die Korrektur hängt am übergebenen Tag (day ≥ SeasonEnd), nicht am Zähler: Ein Halt am Tag
         // SeasonEnd − Versatz vor dem Saisonende zeigte den Wochentag des Saisonendes. Nicht erreichbar: Stände mit Ladeversatz (FILE22,
         // FILE44, FILE84) halten nach dem Import erst am Saisonende (WM-Schleife ohne Menü).
         // Tag zum Zähler 233: DayCounter.Of(t) = t + 1.
@@ -276,9 +276,9 @@ public static class LeagueTable
         if (game.Season > GameState.FirstSeason
             && game.History.LastOrDefault(r => r.Season == game.Season - 1) is { } previous)
             return SuccessorOrder(previous, league, order);
-        if (game.Season == GameState.FirstSeason // #1118: Grenze nur hier; WorldOnlyStartTable gilt auch für spätere Importe
+        if (game.Season == GameState.FirstSeason // Grenze nur hier; WorldOnlyStartTable gilt auch für spätere Importe
             && game.FirstSeasonPlaceList(league) is { } placeList && placeList.Count == order.Count && placeList.All(order.Contains))
-            return placeList.ToList(); // #1108: getauschter Managerverein auf dem Platz des Verdrängten (Datei 0x29CF2, Liste 0x5CCB bleibt)
+            return placeList.ToList(); // getauschter Managerverein auf dem Platz des Verdrängten (Datei 0x29CF2, Liste 0x5CCB bleibt)
         if (league == League.Bundesliga && game.Season == GameState.FirstSeason
             && order.IndexOf(0) is var a and >= 0 && order.IndexOf(2) is var b and >= 0)
             (order[a], order[b]) = (order[b], order[a]);
@@ -305,7 +305,7 @@ public static class LeagueTable
     /// zusammen (gleich bis auf die Reihenfolge vollständig gleichstehender Vereine nach angesehenen Heim-/Auswärtstabellen,
     /// siehe <see cref="ComputeRanks"/>). Vereine ohne Partner (z. B. nach einem Moduswechsel) entfallen, übrige
     /// Ligamitglieder folgen in Vereinsreihenfolge.
-    /// [APPROX] (#329, R9W-D02) Spielstände ab Schema 18 sichern den Saisonrekord mit Auf- und Absteigern in Tabellenreihenfolge;
+    /// [APPROX] Spielstände ab Schema 18 sichern den Saisonrekord mit Auf- und Absteigern in Tabellenreihenfolge;
     /// geladen ergibt sich dieselbe Startordnung (Probe <c>SaisonwechselProbenTests</c>). Ältere Spielstände (Schema ≤ 17)
     /// führen sie noch in der Reihenfolge der Gruppe; mitten in Saison ≥ 2 geladen, rechnet die laufende Saison mit der neuen
     /// Startordnung und diesen Paaren. Abweichung vom Stand vor dem Laden nur bei vollem Gleichstand; kein eigenes Schemafeld.
@@ -320,7 +320,7 @@ public static class LeagueTable
             for (var i = 0; i < leaving.Count && i < arriving.Count; i++)
                 partner[leaving[i]] = arriving[i];
         }
-        // Doppelwechsel (Spur saisonwechsel Teil 6, D5): Plätze wie em.exe nach beiden Tauschen (`file17_3`).
+        // Doppelwechsel: Plätze wie em.exe nach beiden Tauschen (`file17_3`).
         if (league > League.Bundesliga)
             Pair(previous.PromotedInto[league - 1], GameState.ShownRelegatedInto(previous, league));
         if (league < League.Oberliga)
@@ -329,7 +329,7 @@ public static class LeagueTable
             Pair(previous.LeftOberliga, previous.PromotedInto[League.Oberliga]);
 
         // [ORIGINAL] A665: Platztausch innerhalb der unteren Liga (Datei 0x5636D, 0x36169) – der Verein nimmt den Listenplatz des anderen ein.
-        // #1127 (Review #1123 P2-1, FILE85 Platzliste 0x5CCB): Der Platz trägt den Verein nach beiden Gruppen, nicht den Zwischenstand
+        // (FILE85 Platzliste 0x5CCB): Der Platz trägt den Verein nach beiden Gruppen, nicht den Zwischenstand
         // nach Gruppe 0 (InnerMove.Club). Zieht dieser in Gruppe 1 weiter (FILE84: Satz Weißwasser → Kassel → Bad Nauheim), gilt
         // der Verein, den Gruppe 1 auf den Satz setzt – dieselbe Satzabbildung wie im Fenster „Saisonende“ (ShownRelegatedInto).
         var moves = previous.InnerMoves.Where(m => m.Lower == league).ToList();

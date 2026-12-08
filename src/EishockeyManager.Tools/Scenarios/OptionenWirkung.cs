@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Optionsbildschirm des Originals (Spur optionen-wirkung, Teil 2) für den Pixelvergleich mit den DOSBox-Bildern 48–51
+/// Optionsbildschirm des Originals für den Pixelvergleich mit den DOSBox-Bildern 48–51
 /// (<c>docs/dosbox-befunde.md</c>). Die Schalter werden auf die Stände der Bilder gestellt.
 /// </summary>
 internal static class OptionenWirkungScenarios

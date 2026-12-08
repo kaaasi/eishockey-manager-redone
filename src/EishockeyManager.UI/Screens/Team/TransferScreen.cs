@@ -86,8 +86,8 @@ public sealed class TransferScreen : Screen
     /// <summary>
     /// Texte der Transferliste, die das Original über die Kurzmeldung 0x0C0B8 zeigt (ohne Knopf, schließt von selbst):
     /// [ORIGINAL] Datei 0x46A4D „genug Geld“, 0x47106 „Schon 3 Spieler auf“, 0x472EC und 0x47AAE „wurde abgelehnt“, 0x47A80 „findet nicht
-    /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1) und 0x42CE3 „Schon 11 Mann auf“ (Integration
-    /// Runde 11, ui-meldungen, K2). [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, ausgeliehen, Vertrag) gehen im Original
+    /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1) und 0x42CE3 „Schon 11 Mann auf“.
+    /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, ausgeliehen, Vertrag) gehen im Original
     /// nicht über 0x0C0B8; sie bleiben Meldungsfenster mit Klick. Der Aufruf 0x46DEF („Dieser Spieler hört am Saisonende auf.“) hat im Remake
     /// keine Entsprechung.
     /// </summary>
@@ -154,7 +154,7 @@ public sealed class TransferScreen : Screen
         var x = input.MouseX;
         var y = input.MouseY;
         // [ORIGINAL] em.exe Datei 0x468C1: Der Knopf „Talent“ wertet nur aus, solange keine Suche läuft (Zähler 0);
-        // sonst fällt der Klick durch (Integration Runde 11, Anschluss aus geld Teil 6, #448).
+        // sonst fällt der Klick durch.
         if (TalentButton.Contains(x, y) && Game.Finance(Manager).TalentSearch is null)
         {
             _dialog = TransferDialog.ForTalent(Game.TalentSearchPrice(Manager));
@@ -167,7 +167,7 @@ public sealed class TransferScreen : Screen
             var l = listings[i];
             if (EntryNameRow(i).Contains(x, y))
             {
-                // Spielerdaten-Fenster 0x041AC mit Sichtbarkeit nach Verein (#253): Marktspieler gehören nicht zum eigenen
+                // Spielerdaten-Fenster 0x041AC mit Sichtbarkeit nach Verein: Marktspieler gehören nicht zum eigenen
                 // Verein, vertragslose zu keinem.
                 _info.Show(l.Player, l.Price,
                     PlayerDataContext.Create(Game, l.Player, l.IsFreeAgent ? null : l.From, Club, Manager.Level));
@@ -207,7 +207,7 @@ public sealed class TransferScreen : Screen
             {
                 var p = rows[row];
                 // [ORIGINAL] Datei 0x46DEF: Ruhestand angekündigt (Kaderplatz +0x18 Bit 0x80) → nur die Kurzmeldung, kein Angebot
-                // und kein Verkauf; sonst weiter ab 0x46DFA (Integration Runde 12, Anschluss ui-meldungen Teil 3, UM-4).
+                // und kein Verkauf; sonst weiter ab 0x46DFA (UM-4).
                 if (ShortMessageTexts.AnnouncedRetirement(p))
                 {
                     var text = ShortMessageTexts.PlayerRetires;
@@ -230,8 +230,7 @@ public sealed class TransferScreen : Screen
 
     /// <summary>
     /// [ORIGINAL] Ende der Transferliste Datei 0x465F1 (Datei 0x47BB5): vor der Rückkehr Neuaufstellung 0x426BC (Stub
-    /// 0x108:0x4D) mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>; Integration Runde 11,
-    /// Anschluss aus wettbewerbe-spiel Teil 8).
+    /// 0x108:0x4D) mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>).
     /// </summary>
     private void Leave()
     {
@@ -398,7 +397,7 @@ public sealed class TransferScreen : Screen
             s.TextRight(mini, 128, y, p.Form.ToString(), c);
             s.TextRight(mini, 139, y, p.Role == PlayerRole.Goalkeeper ? "-" : p.Goals.ToString(), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
-            // A184, Integration Runde 12, R12I-01).
+            // A184).
             s.TextRight(mini, 152, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
         }
@@ -412,7 +411,7 @@ public sealed class TransferScreen : Screen
         s.Text(mini, 251, ListHeaderY, "STÄRKEN", lh);
         s.Text(mini, 292, ListHeaderY, "ALTER", lh);
         // [ORIGINAL] Datei 0x46693: Kopflinie getrennt von den Eintragslinien, Linie 0x0B7B5 mit (0xB4 | 0x24)–(0x139 | 0x24), Farbe
-        // 0x1F, also x 180–313 (`file40_03`–`05`, R701-01); nach Markierung von Eintrag 0 wie dessen Linien 180–314 (Datei 0x46AFE).
+        // 0x1F, also x 180–313 (`file40_03`–`05`); nach Markierung von Eintrag 0 wie dessen Linien 180–314 (Datei 0x46AFE).
         if (_repaintedLines.Contains(36))
             EntryLine(s, 36, repainted: true);
         else
@@ -428,7 +427,7 @@ public sealed class TransferScreen : Screen
             var c = TeamUi.RoleColor(p.Role);
             s.Text(mini, ListLeft, y, p.RoleLetter.ToString(), c);
             s.Text(mini, 189, y, p.Name, c);
-            // Pixelvergleich oberflaeche_1102 (Spur transfer-original-vertrag): rechtsbündige Spalten 3 Pixel weiter rechts
+            // Pixelvergleich oberflaeche_1102: rechtsbündige Spalten 3 Pixel weiter rechts
             s.TextRight(mini, 262, y, p.Condition.ToString(), c);
             s.TextRight(mini, 274, y, p.Technique.ToString(), c);
             s.TextRight(mini, 286, y, p.Form.ToString(), c);
@@ -488,8 +487,8 @@ public sealed class TransferScreen : Screen
 
     /// <summary>
     /// Leiste unten: Kontostand, Schulden, Anlagen, Saldo. [ORIGINAL] Werte nach Datei 0x463CC
-    /// (<see cref="GameState.TransferAccount"/>; Spur <c>kader-transfer</c>, Teil 4, A381). [ORIGINAL] Beschriftung bei
-    /// x = 3 + 65 · k, Grundlinie 0xE5 = 229 (Datei 0x46533–0x4657A; oberste Zeile y 225, `file40_03`/`file40_04`, R14KS9-03),
+    /// (<see cref="GameState.TransferAccount"/>, A381). [ORIGINAL] Beschriftung bei
+    /// x = 3 + 65 · k, Grundlinie 0xE5 = 229 (Datei 0x46533–0x4657A; oberste Zeile y 225, `file40_03`/`file40_04`),
     /// Betrag Grundlinie 0xEC = 236 (Datei 0x465B3–0x465CA). [APPROX] Das Original zeichnet den Betrag bei derselben x wie die
     /// Beschriftung; im Bild `file40_04` beginnt er 1 (Kontostand, Saldo) bzw. 5 Pixel (Schulden, Anlagen) weiter rechts – die
     /// Einrückung kommt aus der Zahlformatierung (Datei 0x46582–0x465AB, nicht gelesen). Das Remake rückt wie bisher fest ein.
@@ -499,7 +498,7 @@ public sealed class TransferScreen : Screen
         var account = Game.TransferAccount(Manager);
         // [ORIGINAL] Leiste wie ein Dialogfenster (0 | 223)–(317 | 237): Füllung 4, oben und links hell (Index 1), unten und rechts
         // dunkel (Index 29), Ecke rechts unten schwarz, Schatten Index 6 in x 318–319 und y 238–239. DOSBox-Sitzung 2, `file40_03`,
-        // `file40_04`, `file35_1`; vorher eine Zeile tiefer und unten 6/29/6 (Review R14N-02).
+        // `file40_04`, `file35_1`; vorher eine Zeile tiefer und unten 6/29/6.
         // [APPROX] Die drei äußeren Schattenecken (319 | 225), (2 | 239), (319 | 239) zeigen in den Bildern wechselnde Farben
         // ((60 | 60 | 60) bzw. (16 | 25 | 29)), nicht die Füllfarbe der Dialoge; das Remake lässt dort den Hintergrund stehen.
         var bar = AccountBar;
@@ -520,7 +519,7 @@ public sealed class TransferScreen : Screen
             var saldo = x == 198; // Video: Saldo dunkel und ohne Einrückung
             if (saldo)
             {
-                // [ORIGINAL] „Saldo:“ und Betrag (6 | 9 | 18) = Index 240, `file40_04` (vorher Index 29; Review R14N-02).
+                // [ORIGINAL] „Saldo:“ und Betrag (6 | 9 | 18) = Index 240, `file40_04` (vorher Index 29).
                 s.Text(Assets.Mini, x, 225, label, SaldoColor);
                 s.Text(Assets.Mini, x, 232, GameState.FormatMoney(value), SaldoColor);
             }
@@ -560,7 +559,7 @@ public sealed class TransferScreen : Screen
     /// (0xB5 | 16 · k + 0x34)–(0x139 | …), Farbe 0x1F); die Markierung (Datei 0x46B58–0x46BAF, Farbe 0x10) und ihr Zurücksetzen
     /// beim Verlassen des Eintrags (Datei 0x46AFE–0x46B55, Farbe 0x1F) ziehen sie von x 180 bis 314. Nach einer Markierung bleibt die
     /// Linie also zwei Pixel länger, bis die Liste neu aufgebaut wird (`file40_04`: 181–313; `file40_05`–`07`: einzelne Linien
-    /// 180–314; R14UR-10).
+    /// 180–314).
     /// </summary>
     private static void EntryLine(Surface s, int y, bool repainted)
     {

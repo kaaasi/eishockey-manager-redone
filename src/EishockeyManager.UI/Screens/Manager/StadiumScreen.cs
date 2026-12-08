@@ -77,7 +77,7 @@ public sealed class StadiumScreen : Screen
     private readonly ArrowPair _ticketArrows = new(TicketUp.X, TicketUp.Y, TicketDown.X, TicketDown.Y);
     private readonly ArrowPair _levelArrows = new(LevelUp.X, LevelUp.Y, LevelDown.X, LevelDown.Y);
     public static readonly Rect LevelBox = new(212, 208, 103, 11);
-    // [ORIGINAL] gemessen am DOSBox-Bild file15_2_stadion (Referenz-Repo, FILE15.HOK; Spur geld Teil 3, Pixelprobe G7):
+    // [ORIGINAL] gemessen am DOSBox-Bild file15_2_stadion (Referenz-Repo, FILE15.HOK; Pixelprobe G7):
     // Beschriftung ab x = 213, Doppelpunkt x = 267, Werte ab x = 271, Konto-Betrag rechtsbündig bei 312, Eintritt-Zeile y = 190.
     private const int RightLabelX = 213;
     private const int RightColonX = 267;
@@ -116,7 +116,7 @@ public sealed class StadiumScreen : Screen
     /// Folge <see cref="PartOrder"/> (DGROUP 0x4F97 = 5, 6, 8, 0, 7); es zählt immer der Eintrag der Stufe 1 (<c>[bp−9] = 0</c>,
     /// unabhängig vom gebauten Stand) mit Ziel x/y (DGROUP 0x4F3D) und Größe (0x4F5B): Ziel x ≤ Maus-x ≤ Ziel x + Breite und
     /// Ziel y ≤ Maus-y ≤ Ziel y + Höhe, also Grenzen einschließlich (hier Breite + 1, Höhe + 1 für <see cref="Rect.Contains"/>);
-    /// der erste Treffer gewinnt. Erst danach folgen im Original die Sonderflächen der rechten Tafel (0x3DC59 ff.). (R14UR-06)
+    /// der erste Treffer gewinnt. Erst danach folgen im Original die Sonderflächen der rechten Tafel (0x3DC59 ff.).
     /// [APPROX] Anzeigetafel und Sitzkomfort sind im Original an dieser Stelle nicht zu finden; sie bleiben an den Tribünen
     /// angenommen und werden erst nach den Teilen geprüft.
     /// </summary>
@@ -182,7 +182,7 @@ public sealed class StadiumScreen : Screen
 
     /// <summary>
     /// Kurzmeldung statt Auswahl („Die Baufirma“ / „ist noch beleidigt...“, <see cref="ShortMessageTexts.BuilderOffended"/>).
-    /// [ORIGINAL] Datei 0x3DE9F über 0x0C0B8 (Integration Runde 12, Anschluss ui-meldungen Teil 3, UM-4).
+    /// [ORIGINAL] Datei 0x3DE9F über 0x0C0B8 (UM-4).
     /// </summary>
     public Team.MessageBox Message => _message;
 
@@ -252,7 +252,7 @@ public sealed class StadiumScreen : Screen
     /// <summary>
     /// Zeile 2 der Ausbau-Frage. [ORIGINAL] Datei 0x3E238–0x3E37A: DGROUP 0x43B7 „Rabatt:“ (ohne Leerzeichen), die Zahl mit
     /// Mindestbreite 2 (Zahlenausgabe 0x0B954, <see cref="EishockeyManager.UI.Screens.Statistics.ClubStatisticsScreen.Number"/>) und DGROUP 0x502F „#“,
-    /// in der Schrift das Prozentzeichen (R14UR-03).
+    /// in der Schrift das Prozentzeichen.
     /// </summary>
     public static string ConstructionDiscountLine(int discount) => "Rabatt:" + EishockeyManager.UI.Screens.Statistics.ClubStatisticsScreen.Number(discount, 2, false) + "#";
 
@@ -421,7 +421,7 @@ public sealed class StadiumScreen : Screen
     /// ▲▼ aus kb\4 über <see cref="UI.ArrowPair"/>: [ORIGINAL] losgelassen Quelle (22 | 1 + 9 · j) 8 × 7 nach (x + 2 | y + 1),
     /// gedrückt (22 | 19 + 9 · j) (Datei 0x4BAD3–0x4BBFE); im Video orange mit dunkler Kante.
     /// [ORIGINAL] Davor je Pfeil die Grundgrafik kb\4 (20 | 9 · j) 10 × 8 nach (x + 10 · j | y) (Datei 0x3DAE0–0x3DB29 Eintritt,
-    /// 0x3DFAB–0x3DFF4 Stufe); jeder Pfeil ist damit 10 Pixel breit (#597).
+    /// 0x3DFAB–0x3DFF4 Stufe); jeder Pfeil ist damit 10 Pixel breit.
     /// </summary>
     private void Arrows(Surface s, ArrowPair pair)
     {

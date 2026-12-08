@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur torszenen, Teil C3: Einbindung des Anzeigeteils der Torszene 0x53C57 (Datei 0x53DCA–0x5406A) in den Live-Bildschirm.
+/// Teil C3: Einbindung des Anzeigeteils der Torszene 0x53C57 (Datei 0x53DCA–0x5406A) in den Live-Bildschirm.
 /// Vor dem Teil rot: der Live-Bildschirm spielte keine Szene (<c>LiveMatchScreen.ScenesShown</c>, <c>GoalSceneCall</c> fehlten,
 /// Build-Fehler).
 /// </summary>
@@ -83,8 +83,7 @@ public sealed class GoalSceneCallTests
     /// <summary>
     /// Spielstand ohne das Kennzeichen „neue Nachricht“ (Manager._newMessage): Es gehört zur Sitzung, nicht zum Spielverlauf –
     /// das Hauptmenü der Anzeige-Läufe löscht es im Ereignis OnMainMenu (Datei 0x44E22), der Lauf ohne Anzeige baut kein Hauptmenü.
-    /// Seit Runde 22 (transfer-pool, A864) meldet schon der erste Tageslauf „Verletzung außerhalb des Spieles“; vorher blieb das
-    /// Kennzeichen an diesem Tag ungesetzt. Alle übrigen Felder bleiben im Vergleich.
+    /// Schon der erste Tageslauf meldet „Verletzung außerhalb des Spieles“ (A864), das Kennzeichen ist also gesetzt. Alle übrigen Felder bleiben im Vergleich.
     /// </summary>
     private static byte[] Normalized(GameState game) =>
         System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(SaveGame.Save(game))
@@ -104,7 +103,7 @@ public sealed class GoalSceneCallTests
     /// <summary>
     /// Abnahme C3: Ganzer Spieltag mit Managerpaarung über den Live-Bildschirm, Torszenen an (Darstellung 1, jede Chance
     /// mit Szene) ergibt denselben Spielstand wie <see cref="GameState.Continue"/> ohne Anzeige bei gleicher Darstellung
-    /// (der Kern zieht die Szenen nur bei Darstellung ≠ 0, R18-D3 = A). Spielstand der Kopfzeile = Stand vor der Chance.
+    /// (der Kern zieht die Szenen nur bei Darstellung ≠ 0). Spielstand der Kopfzeile = Stand vor der Chance.
     /// </summary>
     [GameDataFact]
     public void MatchDayWithGoalScenes_EqualsWithoutDisplay()
@@ -127,7 +126,7 @@ public sealed class GoalSceneCallTests
     }
 
     /// <summary>
-    /// Wiederholung (R19-E1 = A): „r“ während der Szene → dieselbe Szene noch einmal, höchstens drei Abläufe je Chance
+    /// Wiederholung: „r“ während der Szene → dieselbe Szene noch einmal, höchstens drei Abläufe je Chance
     /// ([ORIGINAL] <c>DGROUP 0xCC35</c>, Datei 0x54055); Spielstand unverändert gleich ohne Anzeige.
     /// </summary>
     [GameDataFact]

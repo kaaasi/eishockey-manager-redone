@@ -2,7 +2,7 @@ using EishockeyManager.Core;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Paket „wettbewerbe“, PR 5: Ewige Tabelle, Ewige Bilanz und „Früher“.</summary>
+/// <summary>Ewige Tabelle, Ewige Bilanz und „Früher“.</summary>
 public class StatisticsHistoryTests
 {
     private static GameState Create(int seed, params int[] clubs)
@@ -48,7 +48,7 @@ public class StatisticsHistoryTests
             for (var r = 0; r < table.Count; r++)
             {
                 var club = table[r];
-                // Spur saisonwechsel Teil 3 (S-K4): Liga der nächsten Saison, Platz der gespielten (em.exe nach dem Austausch).
+                // (S-K4): Liga der nächsten Saison, Platz der gespielten (em.exe nach dem Austausch).
                 var expected = GameState.EternalPoints(record.NextLeague(club, league), r,
                     record.Titles.GetValueOrDefault(Title.GermanChampion, -1) == club,
                     record.Titles.GetValueOrDefault(Title.CupWinner, -1) == club,
@@ -58,7 +58,7 @@ public class StatisticsHistoryTests
         }
         Assert.Equal(1, game.Eternal(record.Titles[Title.GermanChampion]).Championships);
         var ranking = game.EternalTable;
-        Assert.Equal(42, ranking.Count); // Spur saisonwechsel (A197): Plätze 0–41 wie em.exe, ohne die Vereine auf 42–47
+        Assert.Equal(42, ranking.Count); // A197: Plätze 0–41 wie em.exe, ohne die Vereine auf 42–47
         Assert.Equal(ranking.Select(e => e.Points).OrderDescending(), ranking.Select(e => e.Points));
     }
 
@@ -94,7 +94,7 @@ public class StatisticsHistoryTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (Runde 3): fünf Saisons = vier Saisonwechsel, passiver und aktiver Manager im Hot-Seat.
+    /// Mehrsaisonprobe: fünf Saisons = vier Saisonwechsel, passiver und aktiver Manager im Hot-Seat.
     /// Die Ewige Tabelle wächst je Saison genau um die Formelpunkte, jede Saison steht genau einmal in „Früher“,
     /// die Ewige Bilanz zählt 44 Ligaspiele je Saison – auch wenn der aktive Manager zwischendurch Geld bewegt.
     /// </summary>
@@ -126,7 +126,7 @@ public class StatisticsHistoryTests
                         record.Titles.GetValueOrDefault(Title.CupWinner, -1) == club,
                         record.Titles.GetValueOrDefault(Title.EuropeanCupWinner, -1) == club);
                 }
-            // Runde 22, einzelpunkte A698 (R15-E2 = C): Nachrücker in die Oberliga (vorher ohne Liga, nicht in den Abschlusstabellen)
+            // einzelpunkte A698: Nachrücker in die Oberliga (vorher ohne Liga, nicht in den Abschlusstabellen)
             // bekommen 12 − Platzfeld (+ 3 bei Platzfeld 0, Neulinge also 15) Punkte (Datei 0x566E4–0x56718; Probe FILE14 TEV Miesbach). Rückschaltprobe: alter Code +
             // dieser Test → rot (Summe um 15 je Nachrücker zu klein).
             foreach (var newcomer in record.PromotedInto[League.Oberliga].Where(c => !record.FinalTables.Values.Any(t => t.Contains(c))))

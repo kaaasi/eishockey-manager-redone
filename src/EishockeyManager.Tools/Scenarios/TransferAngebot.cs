@@ -4,7 +4,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur transfer-vertraege-komplett, Teil 3: Angebotsfenster 0x491F9 für ein unaufgefordertes Angebot (Bit 0x40). Kein
+/// Angebotsfenster 0x491F9 für ein unaufgefordertes Angebot (Bit 0x40). Kein
 /// Videobeleg; das Bild dient der Sichtprüfung der Lage aus dem Code. Das Angebot wird im Ablauf gesetzt.
 /// </summary>
 internal static class TransferAngebot

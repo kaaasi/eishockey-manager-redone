@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Regeln des Kaderlebenszyklus: Vertragsankündigungen (R2-11), Ruhestand und Kader-KI der Computervereine (R2-12).
+/// Regeln des Kaderlebenszyklus: Vertragsankündigungen, Ruhestand und Kader-KI der Computervereine.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Texte aus em.exe und Ablauf aus dem 75-Minuten-Video: Spieler im letzten Vertragsjahr melden sich
@@ -13,8 +13,8 @@ namespace EishockeyManager.Core;
 /// geschieht im Bildschirm „Verträge“. Das Laufbahnende meldet „… gibt das Eishockeyspielen im Alter von # Jahren
 /// endgültig auf.“, die Verhandlung „… wird sich mit Ablauf des Vertrages zur Ruhe setzen.“ bzw.
 /// „… ist im Moment nicht verhandlungsbereit.“
-/// Ruhestand und Verlängerungsangebote der Managerkader nach dem Tagesablauf 0x07169 (Spur kader-transfer, Teil 7:
-/// <see cref="RetirementRoll"/>, <see cref="OfferLimit"/>, <see cref="OfferedYears"/>). Laufbahnende der Computerkader
+/// Ruhestand und Verlängerungsangebote der Managerkader nach dem Tagesablauf 0x07169
+/// (<see cref="RetirementRoll"/>, <see cref="OfferLimit"/>, <see cref="OfferedYears"/>). Laufbahnende der Computerkader
 /// wie das der Poolplätze (<see cref="CareerEnds"/>, A232/A238). [APPROX] Verlängerungschance, Laufzeiten und Nachbesetzung der
 /// Kader-KI: Das Original verwaltet Computervereine nur über Teamwerte (siehe <see cref="SquadSetup"/>), die Kader-KI ist eine
 /// Ergänzung des Remakes.
@@ -121,12 +121,11 @@ public sealed partial class GameState
     public List<Player> RetiredPlayers { get; } = [];
 
     /// <summary>
-    /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Spur
-    /// zufallsstrom, Teil 4 (N3 = B): Die frühere Quelle <c>ContractRandom</c> ist für alle Stellen mit Gegenstück im Original
-    /// entfernt – Verhandlung (Datei 0x49A3B, 0x4AD3E), unaufgefordertes Angebot (Datei 0x46E0E) und Ablöse am Saisonende (Datei
+    /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Für alle Stellen mit Gegenstück im Original gibt es keine eigene
+    /// Quelle – Verhandlung (Datei 0x49A3B, 0x4AD3E), unaufgefordertes Angebot (Datei 0x46E0E) und Ablöse am Saisonende (Datei
     /// 0x27DE3) ziehen aus <see cref="Random"/>. [APPROX] Die Kader der Computervereine haben im Original kein Gegenstück (dort
     /// gibt es nur Teamwerte und den Spielerpool); ihre Würfe bleiben deshalb außerhalb des gemeinsamen Stroms, damit er nur Würfe
-    /// des Originals trägt (Leitstelle 17.11.2026, wie <see cref="SquadSetup.ComputerSquadSource"/>). Das Feld behält seinen Namen
+    /// des Originals trägt (wie <see cref="SquadSetup.ComputerSquadSource"/>). Das Feld behält seinen Namen
     /// (kein Wechsel im Spielstand).
     /// </summary>
     internal GameRandom ComputerSquadRandom
@@ -136,7 +135,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Am Takttag (Zeitleiste, #678; R688-09) je Spieler des Managers. [ORIGINAL] Tagesablauf 0x07169 bis zum Saisonende (Zähler &lt; 233):
+    /// Am Takttag (Zeitleiste) je Spieler des Managers. [ORIGINAL] Tagesablauf 0x07169 bis zum Saisonende (Zähler &lt; 233):
     /// <list type="number">
     /// <item>Ruhestand (Datei 0x0754D): <see cref="SquadRules.RetirementRoll"/> für jeden Platz, auch Leihspieler und unabhängig von
     ///   der Laufzeit; ohne Ruhestand-Bit und ohne offenes Verlängerungsangebot → <see cref="ContractNotice.Retiring"/>, Meldung
@@ -148,21 +147,21 @@ public sealed partial class GameState
     /// </list>
     /// Eine eigene Absage gibt es im Original nicht (A230): „nicht mehr verlängern“ ist die Ruhestandsmeldung.
     /// Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf von 0x07169 (Datei 0x0767A): Meldung gelöscht, Verhandlungssperre
-    /// random(9, 17) Takte (Spur kader-transfer, Runde 12, U4; seit #678 zählt sie je Takt, R688-09).
+    /// random(9, 17) Takte (zählt sie je Takt).
     /// [APPROX] „Offene Meldung“ (Pool +0x1E) = schon gemeldet (<see cref="Player.Notice"/> ≠ None).
-    /// [ORIGINAL] Spur zufallsstrom (A720, A248, A726; N3 = B): alle Würfe aus dem gemeinsamen Strom <see cref="Random"/> in der
+    /// [ORIGINAL] (A720, A248, A726): alle Würfe aus dem gemeinsamen Strom <see cref="Random"/> in der
     /// Reihenfolge von 0x07169 – erst die Schleife über die Kaderplätze (Datei 0x07402–0x0795D), je Platz Ruhestand random(350, 450)
     /// (0x075CA), Verfall des unaufgeforderten Angebots random(0, 3) (0x0762D, der Wurf fällt für jeden Platz), Verfall des
     /// Verlängerungsangebots random(0, 5) und Sperre random(9, 17) (0x07692, 0x076B9), Verlängerungsangebot (0x0781E, 0x07833,
     /// 0x07876); danach die zweite Schleife über dieselben Plätze mit dem Angebotswurf (Datei 0x07996–0x07AEF,
     /// <see cref="RollUnsolicitedOffers"/>). [ORIGINAL] Die Verletzung außerhalb des Spiels (Datei 0x07462–0x07548, random bei 0x0748C
-    /// vor dem Ruhestand) rechnet das Remake je Kaderplatz (<c>RollInjuryOutsideMatch</c>, A864, Spur transfer-pool).
-    /// #678: [ORIGINAL] 0x07169 rechnet die Kaderplätze des Managers DGROUP 0xA70E (Satz 0x5DC3 + Manager · 0x618, Datei 0x07402);
+    /// vor dem Ruhestand) rechnet das Remake je Kaderplatz (<c>RollInjuryOutsideMatch</c>, A864).
+    /// [ORIGINAL] 0x07169 rechnet die Kaderplätze des Managers DGROUP 0xA70E (Satz 0x5DC3 + Manager · 0x618, Datei 0x07402);
     /// mit <paramref name="only"/> nur dessen Plätze (Hauptweg je Manager, WM-Schleife Schritt (c) nur Manager 0).
     /// </summary>
     internal void AnnounceContractEnds(int day, Manager? only = null)
     {
-        AdvanceNegotiationLocks(only); // Spur transfer-original-vertrag: Sperre +0x18 (Tagesablauf 0x76F6)
+        AdvanceNegotiationLocks(only); // Sperre +0x18 (Tagesablauf 0x76F6)
         if (AfterSeasonEnd)
             return;
         foreach (var manager in ActiveManagers.Where(m => only is null || m == only))
@@ -198,7 +197,7 @@ public sealed partial class GameState
                 p.NoticeYears = SquadRules.OfferedYears(TransferRules.Random16(Random, 0, 100));
                 NotifyClub(club, SquadRules.OfferText(p, p.NoticeYears), p);
             }
-            RollUnsolicitedOffers(manager); // Spur transfer-vertraege-komplett, Teil 3: +0x09 Bit 0x40 (zweite Schleife, Datei 0x07996)
+            RollUnsolicitedOffers(manager); // +0x09 Bit 0x40 (zweite Schleife, Datei 0x07996)
         }
     }
 
@@ -351,11 +350,11 @@ public sealed partial class GameState
     /// Saisonwechsel, Poolplatz ohne Kaderplatz eines Managers: Laufbahnende bei Alter &gt; random(37, 42) und Neuanlage im selben
     /// Platz (<see cref="PlayerFactory.CreateRenewal"/>; Verein und Platz bleiben). [ORIGINAL] Datei 0x2787A–0x279DA. Gerufen aus
     /// <see cref="TransferMarket.StartPoolSeason"/> nach dem Altern des Platzes. Spieler in einem Kader, bei den Vertragslosen
-    /// (<see cref="AgeFreeAgents"/>) oder beim Bundestrainer überspringt das Remake. [ORIGINAL] Spur zufallsstrom (A721, N3 = B):
+    /// (<see cref="AgeFreeAgents"/>) oder beim Bundestrainer überspringt das Remake. [ORIGINAL] (A721):
     /// Wurf random(37, 42) (Datei 0x27897) und Neuanlage (Alter 0x2794F, s 0x27972, Grundstärken 0x27985/0x279BF) aus dem
-    /// gemeinsamen Strom <see cref="Random"/>, je Platz in Poolfolge nach dem Altern. A631 (Spur kader-regeln): [ORIGINAL] Name,
+    /// gemeinsamen Strom <see cref="Random"/>, je Platz in Poolfolge nach dem Altern. A631: [ORIGINAL] Name,
     /// Talent und Form bleiben die des Platzes, kein weiterer Wurf (Datei 0x27947–0x279D6, <see cref="PlayerFactory.CreateRenewal"/>).
-    /// [ORIGINAL] A945 (#1102): auch der Platz eines verlorenen Spielers (Besitzer und Manager bleiben), nicht die Plätze der
+    /// [ORIGINAL] A945: auch der Platz eines verlorenen Spielers (Besitzer und Manager bleiben), nicht die Plätze der
     /// Transferliste (<see cref="TransferMarket.WithoutSquadPlace"/>); einmal je Manager.
     /// [ORIGINAL] A1050: Steht der Spieler im Kader eines Managers, gilt der Weg „Kaderplatz“ des Schleifenkopfs (Datei
     /// 0x2770C–0x27732): im Zug eines anderen Managers nichts, im Zug des eigenen <see cref="RunSquadPlace"/>.

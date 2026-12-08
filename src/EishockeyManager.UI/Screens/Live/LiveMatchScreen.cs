@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Live-Bildschirm (Spur livespiel-ui-2, B2; L2/L4/L5; <c>docs/archiv/analyse/re-livespiel.md</c> §1, §4, §5, §15): Aufbau 0x5353C,
+/// Live-Bildschirm (<c>docs/archiv/analyse/re-livespiel.md</c> §1, §4, §5, §15): Aufbau 0x5353C,
 /// Anzeigetafel 0x52BD6 je Reihe, Spieluhr 0x51E90, Lampe und Reporter 0x52520. Der Bildschirm treibt die Minuten nur über
 /// den Minutenschritt des Spielkerns (<see cref="LiveSession.Step"/> → <see cref="LiveMatchDay.Step"/>); Zeit vergeht damit
 /// innerhalb von <see cref="GameState.Continue"/>, das auf dem Thread der Sitzung wartet.
@@ -13,13 +13,13 @@ namespace EishockeyManager.UI.Screens.Live;
 /// <item>[ORIGINAL] Ablauf je Minute (Datei 0x37C6B–0x37CBD, <see cref="LiveClock.Minute"/>): Uhr auf die Minute, Zwinkern
 ///   und Pause, dann die Rechnung der Minute (Reporter-Meldungen der Chancen und Strafen), am Minutenende die Anzeigetafel.
 ///   Nach Minute 60 bzw. 70 unter Geschwindigkeit 70 auf einen Mausklick warten (Datei 0x3855F–0x38587).</item>
-/// <item>[ORIGINAL] Pause n ≤ 0 (Geschwindigkeit 62 … 69 mit Zwinkern: 30 − 31 … 30 − 34, #823; A448, S05) wie im Original
+/// <item>[ORIGINAL] Pause n ≤ 0 (Geschwindigkeit 62 … 69 mit Zwinkern: 30 − 31 … 30 − 34, A448) wie im Original
 ///   (<see cref="LiveReporter.PauseFrames"/>): <c>50h:19Eh</c> (Datei 0x130EE) teilt n mit Vorzeichen durch 3 (0x0:0x47C) und übergibt das Wort an 0xBBF:0x2C08: Ziel =
 ///   BIOS-Tickzähler 0040:006C + Wort (vorzeichenlos, <c>adc dx, 0</c>); 0xBBF:0x2C4E meldet fertig, sobald der Zähler das Ziel
 ///   erreicht. n = −1, −2 ergeben 0 (keine Pause), n = −3, −4 ergeben 0xFFFF Ticks (≈ 1 Stunde). Solche Werte kommen im
 ///   Original nicht vor: Der Regler setzt nur Zehner (Datei 0x2CD1C, <see cref="GameOptions.SetMatchSpeed"/>), die Lampe 70.</item>
 /// <item>[APPROX] Enter oder Escape rechnen die restlichen Minuten ohne Anzeige (wie die Vorspultaste in
-///   <see cref="MatchDayScreen"/>, Entscheidung Nutzer 31.10.2026, #205).</item>
+///   <see cref="MatchDayScreen"/>).</item>
 /// <item>[ORIGINAL] Leertaste (S05, Datei 0x37CFA–0x37D89): nach Zwinkern und Pause der Minute n die Spielmodus-Optionen
 ///   0x2CD1C (<see cref="GameOptionsScreen"/>; davor Sicherung zurück, danach neu sichern und Lampe aus,
 ///   <see cref="LiveClock.BeforeOptions"/>/<see cref="LiveClock.AfterOptions"/>), dann ist Minute n für keine Paarung gerechnet
@@ -31,10 +31,10 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   Pokalzeilen Datei 0x380D0–0x3853E).</item>
 /// <item>[ORIGINAL] Nach jedem Drittel (Minute 20, 40, 60, 65, 70) und nach dem Penaltyschießen die Seiten des Seitenwählers
 ///   0x3A88A mit Minute und laufenden Ständen (S04, <see cref="LivePages"/>, <see cref="LivePageScreens"/>).</item>
-/// <item>[ORIGINAL] Torszene je Chance vor der Reporter-Meldung (0x53C57 → 0x567C8 vor 0x541D9/0x52520, Spur torszenen C3,
+/// <item>[ORIGINAL] Torszene je Chance vor der Reporter-Meldung (0x53C57 → 0x567C8 vor 0x541D9/0x52520,
 ///   <see cref="GoalSceneCall"/>): Pause 30, Abspieler <see cref="GoalSceneScreen"/> mit der Szene des Spielkerns, Pause 20,
 ///   „r“/„w“ wiederholt bis zu dreimal.</item>
-/// <item>[ORIGINAL] Darstellung 2 „Dauer-Eisfeld“ (A472, Spur torszene-dauer Teil 2, <c>docs/analyse/torszene-dauer.md</c> §10
+/// <item>[ORIGINAL] Darstellung 2 „Dauer-Eisfeld“ (A472, <c>docs/analyse/torszene-dauer.md</c> §10
 ///   T1–T8): statt des Live-Bildschirms das Eisfeld für den ganzen Spieltag (<see cref="RinkScript"/>,
 ///   <see cref="GoalSceneRinkView"/>); Penaltyschießen mit Darstellung 1 und 2 auf eigenem Eis, mit Darstellung 0 auf dem Live-Bildschirm (A1027,
 ///   <see cref="Shootouts"/>).</item>
@@ -110,7 +110,7 @@ public sealed class LiveMatchScreen : Screen
     /// [APPROX] Der Spielkern (<see cref="OriginalMinutes.PermanentRink"/>) prüft dabei nur die Option: ohne <c>tore\</c> zieht er
     /// trotz Reporter und Eingriffsmenü keinen Strafgrund und setzt den Merker „Manager am Zug“ wie ohne Live-Anzeige; das Original
     /// setzt beim gescheiterten Aufbau 0x5A56 = 1 (<c>torszene_dauer.py</c> Ausgabe A „Aufbau scheitert“). Mit vollständigen
-    /// Originaldaten nicht erreichbar (Review torszene-dauer R3).
+    /// Originaldaten nicht erreichbar.
     /// </summary>
     public bool PermanentRink { get; }
 
@@ -263,7 +263,7 @@ public sealed class LiveMatchScreen : Screen
                 foreach (var f in part)
                     yield return f;
         }
-        // Spur zusehen-rest, A832: Meldungen früher gerechneter Paarungen (Pokaltermine, je Paarung gerechnet).
+        // A832: Meldungen früher gerechneter Paarungen (Pokaltermine, je Paarung gerechnet).
         foreach (var f in Notices(minute, n => !day.Matches.Any(m => m.Home.Index == n.HomeClub && m.Away.Index == n.AwayClub)))
             yield return f;
     }
@@ -280,7 +280,7 @@ public sealed class LiveMatchScreen : Screen
     ///   (<see cref="GoalSceneRinkView.ForShootout"/>), je Schuss die Torszene 0x53C57 darauf (Modus 2, Pause 30 und 20,
     ///   Kopfzeile mit den Treffern vor dem Schuss: 0x53C57 liest das Ergebnisbyte der Zeile + 10 = <c>DGROUP 0x5C4B</c>, Datei
     ///   0x3941D/0x394BB), dann Pause 80 (Datei 0x394FB); am Ende Abbau (Datei 0x3954A–0x39588).</item>
-    /// <item>[ORIGINAL] A1027 (R26-E3 = A; <c>torszene_dauer.py</c> Teil H): mit Darstellung 0 (Datei 0x3941A) der Live-Bildschirm
+    /// <item>[ORIGINAL] A1027 (<c>torszene_dauer.py</c> Teil H): mit Darstellung 0 (Datei 0x3941A) der Live-Bildschirm
     ///   0x5353C neu, Stand der Paarung 0 : 0 (Datei 0x39284 setzt DGROUP 0x5C4B/0x5C4C auf 0); je Schuss die Torszene 0x53C57
     ///   ohne Szene, die die Tafel der Reihe neu zeichnet (Datei 0x541CB), bei Treffer Spielstand 0x51FEA (Datei 0x394D3), Pause
     ///   80 (Datei 0x394FB); siehe <see cref="LiveShootoutShots"/>.</item>
@@ -556,7 +556,7 @@ public sealed class LiveMatchScreen : Screen
     /// Aufstellung bzw. Taktik mit Kennwert „im Spiel“ (0x48E28). Das Remake setzt dafür <see cref="GameState.CurrentManager"/>
     /// und stellt ihn bei der Rückkehr zurück (<see cref="EndIntervention"/>).
     /// [ORIGINAL] Das Land des Bundestrainers (Vereinsfeld 0x16 = 6, Datei 0x38E5F–0x38EC8 und 0x38FC0–0x38FED) öffnet über
-    /// 0x5434C mit Manager 5 Aufstellung bzw. Taktik des Nationalteams (A455, Spur national Teil 4;
+    /// 0x5434C mit Manager 5 Aufstellung bzw. Taktik des Nationalteams (A455,
     /// <see cref="LiveIntervention.OpenNational"/>); aktiver Manager ist im Remake der Manager, der Bundestrainer ist.
     /// </summary>
     private void BeginIntervention(LiveTeam team, Club club, InterventionMode mode)
@@ -619,7 +619,7 @@ public sealed class LiveMatchScreen : Screen
         foreach (var e in events.Where(e => e.Kind == MatchEventKind.Injury))
             yield return Report(match, minute, ReporterEvent.Injury, ClubName(match, e.Side), e.Player?.Name, null, null);
         var goals = new Queue<MatchEvent>(events.Where(e => e.Kind == MatchEventKind.Goal));
-        // Torszene 0x53C57 (Spur torszenen, C3): Szenen der Minute in der Reihenfolge der Chancen (der Kern legt sie zusammen
+        // Torszene 0x53C57: Szenen der Minute in der Reihenfolge der Chancen (der Kern legt sie zusammen
         // ab), Spielstand vor der Chance aus den Toren der früheren Minuten und Chancen.
         var scenes = new Queue<ScoreboardScene>(row.Scenes.Where(c => c.Minute == minute));
         var earlier = match.Report.Events.Where(e => e.Kind == MatchEventKind.Goal && e.Minute < minute).ToList();
@@ -801,7 +801,7 @@ public sealed class LiveMatchScreen : Screen
 
     /// <summary>
     /// Zuschauerzeile einer Reihe. [ORIGINAL] Datei 0x53A11–0x53B37: Zuschauer aus der Spielabrechnung vor dem Spiel
-    /// (<see cref="GameState.HomeGate"/>, #837), Farbe <see cref="SoldOutColor"/> bei ausverkauft, sonst 0; ohne Heimspiel
+    /// (<see cref="GameState.HomeGate"/>), Farbe <see cref="SoldOutColor"/> bei ausverkauft, sonst 0; ohne Heimspiel
     /// eines Managers oder in der WM (DGROUP 0x12B) „(ausw.)“ (DGROUP 0xD08) in Farbe 0. Zahl über 0x0BAB2 mit DGROUP
     /// 0x38D = 0, also mit Tausenderpunkt (wie <see cref="Statistics.ClubStatisticsScreen.Number"/>; Videobild folge01_00615
     /// „4.335“, gegen die Vermutung „ohne“ in <c>re-livespiel.md</c> §4 Punkt 5). [ORIGINAL] Mindestbreite DGROUP 0x374 = 1

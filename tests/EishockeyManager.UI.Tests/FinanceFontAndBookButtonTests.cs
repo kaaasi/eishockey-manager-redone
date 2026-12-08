@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur nutzer-befunde, #839 (Schrift der rechten Spalte) und #840 (Finanzbuch über eigenen Knopf).</summary>
+/// <summary> (Schrift der rechten Spalte) und (Finanzbuch über eigenen Knopf).</summary>
 public class FinanceFontAndBookButtonTests
 {
     private static (ScreenDriver Driver, FinanceScreen Screen) Open()
@@ -17,7 +17,7 @@ public class FinanceFontAndBookButtonTests
     }
 
     /// <summary>
-    /// #839: Nutzerprobe zeigte die Beschriftungen zweifarbig (oben 212, unten 50). Original Datei 0x580AE–0x580DE: einfarbig
+    /// Nutzerprobe zeigte die Beschriftungen zweifarbig (oben 212, unten 50). Original Datei 0x580AE–0x580DE: einfarbig
     /// 0x1E mit Schatten 6 auf den Grundlinien 0x6B + 2 + … (Tabelle DGROUP 0xDF0).
     /// </summary>
     [GameDataFact]
@@ -44,7 +44,7 @@ public class FinanceFontAndBookButtonTests
         }
     }
 
-    /// <summary>#839: Beträge nach Vorzeichen gefärbt (Datei 0x5811F–0x5815B).</summary>
+    /// <summary>Beträge nach Vorzeichen gefärbt (Datei 0x5811F–0x5815B).</summary>
     [Fact]
     public void SummaryValueColor_FollowsSign()
     {
@@ -53,7 +53,7 @@ public class FinanceFontAndBookButtonTests
         Assert.Equal(0x1E, FinanceScreen.SummaryValueColor(0));
     }
 
-    /// <summary>#840: Klick auf Bankbild bzw. Kontostand wählt nur die Bank bzw. tut nichts (em.exe 0x59BB8); Knopf öffnet das Buch.</summary>
+    /// <summary>Klick auf Bankbild bzw. Kontostand wählt nur die Bank bzw. tut nichts (em.exe 0x59BB8); Knopf öffnet das Buch.</summary>
     [GameDataFact]
     public void BankPicture_OnlySelectsBank_BookButtonOpensBook()
     {

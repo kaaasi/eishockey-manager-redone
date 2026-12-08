@@ -21,7 +21,7 @@ public static partial class OriginalImport
 public sealed partial class GameState
 {
     /// <summary>
-    /// Nachrichten (Teil 4b). [ORIGINAL] Satz DGROUP 0xD294 + 0x71 · k (k &lt; 24): +0 Bits 0–2 Manager, Bit 3 = ohne Spieler,
+    /// Nachrichten. [ORIGINAL] Satz DGROUP 0xD294 + 0x71 · k (k &lt; 24): +0 Bits 0–2 Manager, Bit 3 = ohne Spieler,
     /// oberes Halbbyte Restlaufzeit, 0 = frei; +1 Sortierschlüssel (Tageszähler, höchstens 255); +2 Poolspieler; ab +3 der Text
     /// (<see cref="OriginalImport.MessageLines"/>). FILE20: zwei Verletzungsmeldungen an Manager 0, Tageszähler 217 und 221.
     /// [APPROX] Tag = Schlüssel − 1 (Regel 5; ab Tageszähler 255 abgeschnitten), Saison = laufende Saison; der Vorrang (oberes Byte

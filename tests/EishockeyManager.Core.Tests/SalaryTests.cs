@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Regressionstest zu R2-01 (Folgereview 26.10.2026): Die Monatsabrechnung bucht die tatsächlichen Vertragsgehälter
+/// Regressionstest: Die Monatsabrechnung bucht die tatsächlichen Vertragsgehälter
 /// und Versicherungsprämien – nicht die Pauschalformel. Die erwarteten Beträge werden hier aus den Einzelverträgen
 /// summiert, nicht über dieselbe Funktion wie die Abrechnung.
 /// </summary>
@@ -46,7 +46,7 @@ public class SalaryTests
         {
             salaries += p.MonthlySalary;
             if (p.Insured)
-                insurance += p.InsurancePremium; // Spur transfer-vertraege-komplett: Prämie +0x30 statt 10 % des Gehalts
+                insurance += p.InsurancePremium; // Prämie +0x30 statt 10 % des Gehalts
         }
         Assert.True(insurance > 0);
 
@@ -77,7 +77,7 @@ public class SalaryTests
     [Fact]
     public void Wages_AreContractSums_NoLumpSumWithoutSquad()
     {
-        // Spur finanzen-2: Die Ersatzpauschale für leere Kader gibt es im Original nicht (em.exe 0x3E8DC).
+        // Die Ersatzpauschale für leere Kader gibt es im Original nicht (em.exe 0x3E8DC).
         var game = TestGames.Create();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(club.Players.Sum(p => (long)p.MonthlySalary), FinanceRules.MonthlyWages(club));

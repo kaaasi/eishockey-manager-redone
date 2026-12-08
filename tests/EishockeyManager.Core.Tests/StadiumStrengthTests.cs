@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur geld, Teil 2 (Runde 12): Die Stärke eines Vereins für die Zuschauerformel liest wie das Original die Vereinsfelder
+/// Die Stärke eines Vereins für die Zuschauerformel liest wie das Original die Vereinsfelder
 /// 0x18–0x1D (Kondition, Technik, Form von Abwehr und Sturm), nicht mehr die Spielerwerte. [ORIGINAL] Datei 0x4D316 (0x128:0x25):
 /// Summe der sechs Felder / 6; Belege A035, docs/spielberechnung.md „Finanzen unverändert“.
 /// </summary>

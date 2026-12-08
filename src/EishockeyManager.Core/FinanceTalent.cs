@@ -22,7 +22,7 @@ public sealed partial class ManagerFinance
 }
 
 /// <summary>
-/// Talentsuche nach em.exe (Spur geld, Teil 6; R-K1): Start in der Transferliste (Datei 0x465F1), Preis im Tagesabschluss
+/// Talentsuche nach em.exe: Start in der Transferliste (Datei 0x465F1), Preis im Tagesabschluss
 /// (Datei 0x3ED01), Zähler und Ergebnis zweimal je Woche (Datei 0x06FA5), Talent aus dem Spielerpool (Datei 0x06D7F),
 /// Grenze 28 eigene und verliehene Spieler (Datei 0x3CCEB).
 /// </summary>
@@ -103,7 +103,7 @@ public sealed partial class GameState
     /// Markts (Satz 4) die Plätze mit Poolbesitzer +0x1A = Manager. Im Remake steht ein verliehener Spieler mit
     /// <see cref="PlayerLoan.Origin"/> = eigener Verein im fremden Kader; ein eigener Spieler auf dem Markt steht seit A380 außerhalb
     /// des Kaders (<see cref="TransferMarket.OwnListingsOutsideSquad"/>, Pool +0x1A bleibt Manager, Datei 0x470C4) und zählt
-    /// mit (Spur kader-rest, Teil 2, F089; bis dahin fehlte er).
+    /// mit (F089; bis dahin fehlte er).
     /// </summary>
     public int OwnedPlayers(Manager manager)
     {
@@ -121,10 +121,10 @@ public sealed partial class GameState
     /// 0x42E4C; Kondition/Technik/Form aus Pool +0x15–0x17, Datei 0x42EC3–0x42F06); Besitzer = Manager; Kaderplatz +0x19 =
     /// random(3, 12) · 16 + random(3, 12); Gehalt +0x28 = Wert(Gehalt) · 80 / 100; Preis +0x2C = Wert(Preis); Laufzeit +0x0B =
     /// random(2, 3). Name, Talent (+0x12) und Rolle bleiben die des Poolspielers.
-    /// Spur zufallsstrom (A388, A675; N3 = B): Alle Würfe der Funktion ziehen in dieser Reihenfolge aus dem gemeinsamen Strom
+    /// (A388, A675): Alle Würfe der Funktion ziehen in dieser Reihenfolge aus dem gemeinsamen Strom
     /// <see cref="Random"/> – Poolindex (Datei 0x06DAE), Alter, Form, Technik, Kondition (0x06DE9–0x06E62), Energie und
     /// Tendenz in 0x42CB1 (Aufruf Datei 0x06EB9; 0x42E4C, 0x42E6B → 0x4907A), +0x19 (0x06F02, 0x06F16), Laufzeit (0x06F80).
-    /// A827 (Spur kader-regeln): [ORIGINAL] +0x28 = Wert(Gehalt) · Prozent / 100 (Datei 0x06F27–0x06F5A, 0x14C7:0x70 Art 1), dann
+    /// A827: [ORIGINAL] +0x28 = Wert(Gehalt) · Prozent / 100 (Datei 0x06F27–0x06F5A, 0x14C7:0x70 Art 1), dann
     /// +0x2C = Wert(Preis) (Datei 0x06F5E–0x06F74, Art 0; <see cref="Player.PurchasePrice"/>, Listenpreis beim Verkauf); beide
     /// ohne Zufall. Die Belastung random(80, 120) ist nicht begrenzt (<see cref="Player.Strain"/>). Die Platzsuche (Datei 0x06DAE)
     /// wiederholt ohne Grenze, bis ein freier Platz fällt. [APPROX] Hat der Pool keinen freien Platz (Original: Endlosschleife) oder
@@ -155,10 +155,10 @@ public sealed partial class GameState
         PlayerFactory.ApplyScoutedTalentValues(p, s, random);
         PlayerFactory.Join(club, p, contractYears: Contracts.MinYears, loan: false);
         // [ORIGINAL] Talentsuche ruft 0x42CB1 für den Managerkader (Datei 0x06EB9 in 0x06D7F): einsortiert nach Spielerart
-        // (managerSquad = Vorgabe true; Test KaderStartRunde14Tests, R623-01).
-        // [ORIGINAL] Belastung des neuen Kaderplatzes random(80, 120) (Datei 0x42E4C–0x42E5E; A184, Integration Runde 12, R12I-01).
+        // (managerSquad = Vorgabe true; Test KaderStartRunde14Tests).
+        // [ORIGINAL] Belastung des neuen Kaderplatzes random(80, 120) (Datei 0x42E4C–0x42E5E; A184).
         p.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
-        // A134 (Spur kader, Teil 2): [ORIGINAL] 0x42CB1 ruft nach der Energie 0x4907A (Datei 0x42E6B): Tendenz und Steuerbyte.
+        // A134: [ORIGINAL] 0x42CB1 ruft nach der Energie 0x4907A (Datei 0x42E6B): Tendenz und Steuerbyte.
         p.RollTrend(random);
         // [ORIGINAL] Kaderplatz +0x19 = random(3, 12) · 16 + random(3, 12) (Datei 0x06F02–0x06F23), oberes Halbbyte zuerst.
         HiddenSkills.Roll(p, random);
@@ -170,7 +170,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Jugend rückt am Saisonende in den Kader (#698): je aktivem Manager n = random(0, 2), mit random(0, 1) ≠ 0 n = 0; ist das
+    /// Jugend rückt am Saisonende in den Kader: je aktivem Manager n = random(0, 2), mit random(0, 1) ≠ 0 n = 0; ist das
     /// Jahr des 29. April größer als 1994, kommen n Spieler nach <see cref="JoinScoutedTalent(Manager, int, int)"/> mit der
     /// Stärke der Junioren als s und 60 % Gehalt (Grenze 28 eigene Spieler wie bei der Talentsuche).
     /// [ORIGINAL] Fenster „Saisonende“ 0x26F20 in der Managerschleife, Datei 0x2728C–0x27320: Zufall Datei 0x27293/0x272A4,
@@ -179,7 +179,7 @@ public sealed partial class GameState
     /// an der nächsten Stelle di). Keine Modusprüfung. Die Junioren-Stärke ist schon nach dem Saisonwechsel der Jugendteams
     /// (0x3A13B über Datei 0x55889, vor 0x5645D). Der Neue altert und zählt seinen Vertrag mit allen Kaderplätzen in derselben
     /// Schleife herunter (Datei 0x274A7, 0x27500).
-    /// Spur kader-rest Teil 3 (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="FinishSeason"/> je Manager nach
+    /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="FinishSeason"/> je Manager nach
     /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen wie bisher im
     /// Kaderübergang (<see cref="StartSquadSeason"/>). Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
     /// </summary>

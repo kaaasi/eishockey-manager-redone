@@ -1,13 +1,13 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur pruefung-karte Teil 2 (Runde 18): gesammelte P3 #824 (lrandom an einer Stelle) und #829 (weitere aufeinanderfolgende
+/// gesammelte P3 (lrandom an einer Stelle) und (weitere aufeinanderfolgende
 /// lrandom-Züge, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §2.5).
 /// </summary>
 public class LRandomChainTests
 {
     /// <summary>
-    /// #824 (R814 P3-2): Der Generator der Live-Anzeige (<see cref="LRandom"/>) und der Zyklus der Strafwürfe
+    /// (R814 P3-2): Der Generator der Live-Anzeige (<see cref="LRandom"/>) und der Zyklus der Strafwürfe
     /// (<see cref="LRandomCycle"/>) sind dieselbe Folge (Datei 0xBFD5); nach zwei Schritten liegt der Zustand im Zyklus.
     /// </summary>
     [Fact]
@@ -47,7 +47,7 @@ public class LRandomChainTests
     }
 
     /// <summary>
-    /// #829 (R812 P3-3), Kette: [ORIGINAL] Datei 0x358B7–0x35A0D: nach der Strafe d3 = lrandom(0, 15), dann ohne Zug dazwischen
+    /// (R812 P3-3), Kette: [ORIGINAL] Datei 0x358B7–0x35A0D: nach der Strafe d3 = lrandom(0, 15), dann ohne Zug dazwischen
     /// der Kettenzug lrandom(0, 3) = 0 und im Aufruf 0x35C8B für den Gegner wieder d1 = lrandom(0, 12), d2 = lrandom(0, 110 − Einsatz).
     /// Über den Zyklus folgt einer Kette bei Einsatz 40 in 41 von 360 Lagen eine Strafe (11,4 % statt 9,0 % unabhängig).
     /// Je Strafe sind das 2,9 statt 2,25 % Kettenstrafen, also etwa +0,7 % Strafen insgesamt – das Remake zieht unabhängig
@@ -79,7 +79,7 @@ public class LRandomChainTests
     }
 
     /// <summary>
-    /// #829, Chancen: [ORIGINAL] Datei 0xA387–0xA3EC: je Punkt von tH, dann je Punkt von tG lrandom(1, 20) = 1, ohne andere Züge
+    /// Chancen: [ORIGINAL] Datei 0xA387–0xA3EC: je Punkt von tH, dann je Punkt von tG lrandom(1, 20) = 1, ohne andere Züge
     /// dazwischen. Über den Zyklus weicht die Wahrscheinlichkeit einer Heim- bzw. Gastchance für tH = tG = 1 … 10 höchstens um
     /// 1,1 % (relativ) von der unabhängigen ab – keine Änderung nötig.
     /// </summary>

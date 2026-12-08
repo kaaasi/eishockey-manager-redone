@@ -7,8 +7,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur „speichern“, Teil „format“: Abnahmen 3 (Roundtrip), 4 (Zwillingsspiel), 5 (Vollständigkeit) und
-/// 6 (Kennung und Version). Der Laden/Sichern-Dialog folgt in Teil „dialog“.
+/// Spielstandformat: Roundtrip, Zwillingsspiel, Vollständigkeit sowie Kennung und Version.
 /// </summary>
 public class SaveGameTests
 {
@@ -20,7 +19,7 @@ public class SaveGameTests
 
     /// <summary>
     /// Schemawächter: Ändert sich ein Zustandsfeld (neu, umbenannt, anderer Typ), ändert sich dieser Abdruck. Dann
-    /// <see cref="SaveGame.SchemaVersion"/> erhöhen und den Abdruck hier nachführen (Migrationen gibt es seit Runde 27 nicht mehr).
+    /// <see cref="SaveGame.SchemaVersion"/> erhöhen und den Abdruck hier nachführen (Migrationen gibt es nicht).
     /// </summary>
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
@@ -29,65 +28,62 @@ public class SaveGameTests
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
-    // Schema 11: Börse (9 → 10) und Torhüterzähler (10 → 11), Integration Runde 7. Integration Runde 8: Schema 12 Taktik des
-    // Nationalteams (Spur nationalteam #192), 13 Club.LeaguePenaltyMinutes und SeasonEvent BestGoalie/TopScorer/FairPlay
-    // (Spur statistiken), 14 Teamwerte des Laders (Spur spielstaerke-manager). Runde 8, Welle 3: 15 Club.SeriesCurrent,
-    // Manager.SeriesRecords und Manager.PowerPlayCounts (Spur statistiken-verein), 16 Platzierungen der Weltmeisterschaften
-    // (Spur nationalteam-2), 17 Verhandlungs- und Gebotssperre (Spur transfer-original-vertrag). Runde 9: 18 Rekorde,
-    // Kopf-an-Kopf-Liste und Bilanz der Länder (Spur wettbewerbe-komplett, Gegner-Fenster).
-    // 19 Spielstand-Optionen GameSetup.Options (Spur optionen-wirkung).
-    // 20 Versicherungsprämie und Abschluss je Spieler (Spur transfer-vertraege-komplett, Teil 2), 21 unaufgefordertes Angebot
-    // je Spieler (Teil 3), 22 Spielerpool des Transfermarkts (Teil 5).
-    // Runde 11: 23 Stadionausbau mit parallelen Baustellen (Spur geld, Teil 1), 24 Platzverlauf je Verein für
-    // die Werbebewertung (Teil 2), 25 Stärke je Jugendteam (Teil 3), 26 Zähler und Preis der Talentsuche (Teil 6).
-    // 27 SeasonEvent.ForcedRelegation (Spur saisonwechsel Teil 2, Zwangsabstieg; Integration Runde 11).
-    // 28 Kaufpreis und Verletzungsart je Spieler (Spur kader-transfer, Teil 2; Integration Runde 11).
-    // 29 Tendenzwert, Steuerbyte je Spieler und GameState._trendRandom (Spur kader-transfer, Teil 4).
-    // 30 Übertrag der Spiele beim Verein je Spieler und Zähler der Poolumverteilung (Spur kader-transfer, Teil 5).
-    // 31 Ergebnismarken der Pokalspiele CupTie.Marks und WorldCup._knockoutMarks (Spur wettbewerbe-spiel, Teil 1; Integration Runde 11).
-    // 32 Einstellung „automatisch aufstellen“ Club._autoLineup (Spur wettbewerbe-spiel, Teil 8; Integration Runde 11).
-    // 33 Belastung Player.Strain statt Energy (Spur wettbewerbe-spiel, Runde 12 Teil 2, A184).
-    // 34 Satzfolge der Vereine je Liga GameState._leagueSlots (Spur saisonwechsel, Runde 12 Teil 3, S-K6).
-    // 35 Manager._newMessage, GameState._contractTurnFactor und _turnRandom (Spur ui-meldungen, Runde 12 Teil 4, E4).
-    // 36 Nachrichtenspeicher wie im Original, Message.Read entfällt (Spur pixel-marker, Runde 12 Teil 3, R-K6).
-    // 37 ohne Änderung: Lücke, die kader-start in Runde 13 nicht gebraucht hat (L5; SaveGame.Migration.Saison.cs).
-    // 38 Satzfolge der nächsten Saison GameState._nextLeagueSlots (Spur saison, Runde 13 Teil 3, S-K6-a; #621).
-    // 39 ohne neues Feld: Nr. = Kaderplatz + 1 für alle Vereine beim Laden (Fix R13G-01/#613, #606); Abdruck unverändert.
-    // 40 GameOptions.ManagerDayMinuteLoop (Spur saison, Runde 14 Teil 4, #349).
-    // 41 NationalCoach._autoLineup/_autoLineupSaved/_turnOpen und GameState._nationalAutoLineupSaved (Spur nationalteam Teil 3, A009;
-    // Integration Runde 14, Abdruck neu: Felder aus nationalteam kommen zu denen aus saison 40 hinzu).
-    // 42 GameSetup._startLeague: Start-Liga ohne Manager (Spur kader-start Runde 14 Teil 1, R13KI-03/#605; vorläufig 40).
-    // 43 Club._tableRank (A046) und Tore/Spiele je Wettbewerb am Player (A135), Spur kader-start Runde 14 Teil 2b (vorläufig 41).
-    // 44 PlayoffSeries.HomeClub/AwayClub statt HigherSeed/LowerSeed (Fixlauf #676, R683-04; Abdruck neu nur durch die Umbenennung),
-    // dazu Viertelfinale älterer Stände in Platzfolge (R683-01, Migration ohne neues Feld).
-    // 45 GameState.DayOpened: Tageswechsel vor dem Halt (#688, R688-04).
-    // 46 Manager.DebtDays entfällt: keine Entlassung wegen Schulden (#688, R688S-03; im Original nicht vorhanden).
-    // 47 GameState.LoadCounterOffset: Ladeeigenheit des Markierungstags beim HOK-Import (pruefung-karte Teil 5, Nutzer 09.11.2026 C).
-    // 48 Tactics._matchEffort/_matchAttack: Vereinsfelder 0x26/0x2C nach dem letzten Spiel (Spur abgleich-rest, #772).
-    // 49 PoolSlot.Manager (Besitzer verlorener Plätze) und Managerkader im Spielerpool, Schritt nach dem Laden (Spur pool, Runde 16, #743).
-    // 50 Player.PoolForm: Form im Spielerpool nach einer Verletzung (Spur kader-rest Runde 17, A066; vorläufig, Leitstelle nummeriert);
-    //    GameState._seasonEndYouthPending: Jugend am Saisonende nachholen (kader-rest Teil 3, Ereignissymbol 9).
-    // 51 Tactics._matchDefenseLine/_matchAttackLine: Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel (pruefung-karte Runde 20, #872).
-    // 52 Club.WatchMode: Markierung zum Zusehen, Vereinsfeld 0x34 Bits 6–7 (Spur zusehen Runde 21, Teil 1).
-    //    GameState._worldCupOptionBackup: Sicherung 0x22C des Schalters „WM-Spiele“ (Spur zusehen Teil 2, A541).
-    // 53 GameState._trendRandom und _turnRandom entfallen: gemeinsamer Zufallsstrom (Spur zufallsstrom Runde 21, N3 = B; A725, A533).
-    // 54 GameState._cupRandom und _financeRandom entfallen (Spur zufallsstrom Teil 4).
-    // 55 Player.PoolCondition/PoolTechnique: Poolwerte +0x15/+0x16 neben dem Kaderplatz (Spur kaderplatz-werte Runde 22, A714; vorläufig).
-    //    Player.PlayedLine: eingespielte Reihe, Kaderplatz +0x02 (Spur kaderplatz-werte Teil 2, A093; dieselbe Migration).
-    // 56 PlayoffSeries.Marks: Marken der Play-off-Spiele (Spur hok-play-off-marken Runde 22, A612; vorläufig).
-    // 57 NationalCoach.PowerPlayCounts: Über-/Unterzahl-Zähler des Satzes 5 (Spur national Runde 22 Teil 1, A097; Schema 57 nach hok-play-off-marken);
-    //    GameState._worldCupLastPenaltyCoachDay: WM-Tag der letzten Strafe beim Land des Bundestrainers (Teil 2, A498),
-    //    WorldCup._nextOrder: am 29. April gemischte Länderreihenfolge (Teil 2, A825),
-    //    NationalSquadMember.Source: Spieler im Verein/Pool zum eigenen Kaderplatz des Satzes 5 (Teil 3, A412).
-    // 58 GameSetup._level/_startStrength: Level und Start-Stärke ein Wert je Spiel (Spur kader-regeln Runde 22, A054/A518; Schema 58 nach national).
-    // 59 Manager.OneSeasonFlag (A847, Managerbyte 0x9744) und Lineup.GoalieStandIn (A672, Feldspieler im Tor) (Spur einzelpunkte Runde 22; Schema 59 nach kader-regeln).
-    // 60 SponsorContract.Cancellable: „Kündbar.“ nach Aufstieg, Bit 0x80 der Option (Spur einzelpunkte, A582).
-    // 61 SeasonRecord.InnerMoves: Platztausch innerhalb der unteren Liga einer Aufstiegsrunde (Spur einzelpunkte, A665).
-    // 62 Tactics._goaliePulledAtEnd: Vereinsfeld 0x2C Bit 3 nach dem letzten Spiel (Spur wettbewerbe-regeln Runde 22, A838).
-    //    GameState._youthOfDayDone: Jugend des Tages im alten Stand schon gerechnet (Teil 2, A384/A670; dieselbe Migration).
-    // 63 Lineup._goalieStandIn → Lineup._sixthSkater: sechster Feldspielerplatz (Spur feldspieler-sechs Runde 23, #939 A937; vorläufig).
-    // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939): Spur aufstellung Runde 25, K07.
-    // 65 Player._roleValue: Rollenwert Pool +0x18 (Spur saison-geld Runde 25, K11).
+    // Schema 11: Börse (9 → 10) und Torhüterzähler (10 → 11); 12 Taktik des Nationalteams;
+    // 13 Club.LeaguePenaltyMinutes und SeasonEvent BestGoalie/TopScorer/FairPlay; 14 Teamwerte des Laders;
+    // 15 Club.SeriesCurrent, Manager.SeriesRecords und Manager.PowerPlayCounts; 16 Platzierungen der Weltmeisterschaften;
+    // 17 Verhandlungs- und Gebotssperre; 18 Rekorde, Kopf-an-Kopf-Liste und Bilanz der Länder (Gegner-Fenster).
+    // 19 Spielstand-Optionen GameSetup.Options.
+    // 20 Versicherungsprämie und Abschluss je Spieler, 21 unaufgefordertes Angebot
+    // je Spieler, 22 Spielerpool des Transfermarkts.
+    // 23 Stadionausbau mit parallelen Baustellen, 24 Platzverlauf je Verein für
+    // die Werbebewertung, 25 Stärke je Jugendteam, 26 Zähler und Preis der Talentsuche.
+    // 27 SeasonEvent.ForcedRelegation (Zwangsabstieg).
+    // 28 Kaufpreis und Verletzungsart je Spieler.
+    // 29 Tendenzwert, Steuerbyte je Spieler und GameState._trendRandom.
+    // 30 Übertrag der Spiele beim Verein je Spieler und Zähler der Poolumverteilung.
+    // 31 Ergebnismarken der Pokalspiele CupTie.Marks und WorldCup._knockoutMarks.
+    // 32 Einstellung „automatisch aufstellen“ Club._autoLineup.
+    // 33 Belastung Player.Strain statt Energy (A184).
+    // 34 Satzfolge der Vereine je Liga GameState._leagueSlots.
+    // 35 Manager._newMessage, GameState._contractTurnFactor und _turnRandom.
+    // 36 Nachrichtenspeicher wie im Original, Message.Read entfällt.
+    // 37 ohne Änderung: Lücke in der Schemafolge (L5; SaveGame.Migration.Saison.cs).
+    // 38 Satzfolge der nächsten Saison GameState._nextLeagueSlots (S-K6-a).
+    // 39 ohne neues Feld: Nr. = Kaderplatz + 1 für alle Vereine beim Laden; Abdruck unverändert.
+    // 40 GameOptions.ManagerDayMinuteLoop.
+    // 41 NationalCoach._autoLineup/_autoLineupSaved/_turnOpen und GameState._nationalAutoLineupSaved (A009).
+    // 42 GameSetup._startLeague: Start-Liga ohne Manager.
+    // 43 Club._tableRank (A046) und Tore/Spiele je Wettbewerb am Player (A135).
+    // 44 PlayoffSeries.HomeClub/AwayClub statt HigherSeed/LowerSeed (Abdruck neu nur durch die Umbenennung),
+    // dazu Viertelfinale älterer Stände in Platzfolge (Migration ohne neues Feld).
+    // 45 GameState.DayOpened: Tageswechsel vor dem Halt.
+    // 46 Manager.DebtDays entfällt: keine Entlassung wegen Schulden (im Original nicht vorhanden).
+    // 47 GameState.LoadCounterOffset: Ladeeigenheit des Markierungstags beim HOK-Import.
+    // 48 Tactics._matchEffort/_matchAttack: Vereinsfelder 0x26/0x2C nach dem letzten Spiel.
+    // 49 PoolSlot.Manager (Besitzer verlorener Plätze) und Managerkader im Spielerpool, Schritt nach dem Laden.
+    // 50 Player.PoolForm: Form im Spielerpool nach einer Verletzung (A066; vorläufig);
+    // GameState._seasonEndYouthPending: Jugend am Saisonende nachholen (Ereignissymbol 9).
+    // 51 Tactics._matchDefenseLine/_matchAttackLine: Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel.
+    // 52 Club.WatchMode: Markierung zum Zusehen, Vereinsfeld 0x34 Bits 6–7.
+    //    GameState._worldCupOptionBackup: Sicherung 0x22C des Schalters „WM-Spiele“ (A541).
+    // 53 GameState._trendRandom und _turnRandom entfallen: gemeinsamer Zufallsstrom (A725, A533).
+    // 54 GameState._cupRandom und _financeRandom entfallen.
+    // 55 Player.PoolCondition/PoolTechnique: Poolwerte +0x15/+0x16 neben dem Kaderplatz (A714; vorläufig).
+    //    Player.PlayedLine: eingespielte Reihe, Kaderplatz +0x02 (A093; dieselbe Migration).
+    // 56 PlayoffSeries.Marks: Marken der Play-off-Spiele (A612; vorläufig).
+    // 57 NationalCoach.PowerPlayCounts: Über-/Unterzahl-Zähler des Satzes 5 (A097);
+    // GameState._worldCupLastPenaltyCoachDay: WM-Tag der letzten Strafe beim Land des Bundestrainers (A498),
+    // WorldCup._nextOrder: am 29. April gemischte Länderreihenfolge (A825),
+    // NationalSquadMember.Source: Spieler im Verein/Pool zum eigenen Kaderplatz des Satzes 5 (A412).
+    // 58 GameSetup._level/_startStrength: Level und Start-Stärke ein Wert je Spiel (A054/A518).
+    // 59 Manager.OneSeasonFlag (A847, Managerbyte 0x9744) und Lineup.GoalieStandIn (A672, Feldspieler im Tor).
+    // 60 SponsorContract.Cancellable: „Kündbar.“ nach Aufstieg, Bit 0x80 der Option (A582).
+    // 61 SeasonRecord.InnerMoves: Platztausch innerhalb der unteren Liga einer Aufstiegsrunde (A665).
+    // 62 Tactics._goaliePulledAtEnd: Vereinsfeld 0x2C Bit 3 nach dem letzten Spiel (A838).
+    // GameState._youthOfDayDone: Jugend des Tages im alten Stand schon gerechnet (A384/A670; dieselbe Migration).
+    // 63 Lineup._goalieStandIn → Lineup._sixthSkater: sechster Feldspielerplatz (A937; vorläufig).
+    // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939) (K07).
+    // 65 Player._roleValue: Rollenwert Pool +0x18.
     private const string ExpectedSchemaFingerprint = "E9EBA812A531D94D";
 
     // ---------- Abnahme 3: Roundtrip ----------
@@ -270,7 +266,7 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader (Runde 27, A1 = B, R27-D2 = B): Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 64
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 64
     /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 65 lädt.
     /// </summary>
     [Fact]

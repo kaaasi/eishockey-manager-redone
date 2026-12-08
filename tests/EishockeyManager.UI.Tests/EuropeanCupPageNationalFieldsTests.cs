@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Runde 25, Spur wettbewerbe-anzeige: B10 (gemerkte Seite der Europapokal-Kacheln, A268/A269) und B17 (Reihenwerte der
+/// B10 (gemerkte Seite der Europapokal-Kacheln, A268/A269) und B17 (Reihenwerte der
 /// Nationalteam-Mannschaftsfelder über 0x977F, A285/A419/A961).
 /// </summary>
 public class EuropeanCupPageNationalFieldsTests
@@ -110,13 +110,13 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.Equal(0, Assert.IsType<EuropeanCupScreen>(table(host, menu)).View);
         Assert.Equal(0, Assert.IsType<EuropeanCupScreen>(pairings(host, menu)).View);
     }
-    // ---- Teil 2: B15/B16 Gegner- und Vereinsfenster ------------------------------------------------------------------
+    // ---- B15/B16: Gegner- und Vereinsfenster ------------------------------------------------------------------
 
     private static int[] Form(string signs) => [.. signs.Select(c => c switch { 's' => 3, 'u' => 2, 'n' => 1, _ => 0 })];
 
     /// <summary>
     /// B15 (A287): [ORIGINAL] Gesicht 0x51AAF – Stimmung 2 + Siege − Niederlagen über die acht Bilanzzeichen, erst danach auf
-    /// 1 … 3 begrenzt. Erwartete Werte aus <c>b15_gegnerfenster.py</c> Teil 1 (re-abweichungen B15/B16). Vorher immer gelb.
+    /// 1 … 3 begrenzt. Erwartete Werte aus <c>b15_gegnerfenster.py</c> (re-abweichungen B15/B16).
     /// </summary>
     [Theory]
     [InlineData("--------", Widgets.Mood.Same)]
@@ -189,7 +189,7 @@ public class EuropeanCupPageNationalFieldsTests
     }
 
     /// <summary>
-    /// Befund #1010 (R25-W1): Knopf zum Zusehen und Gesicht im Vereinsfenster über die Zeichnung abgesichert (B15/B16, Datei 0x4BFF2,
+    /// Befund Knopf zum Zusehen und Gesicht im Vereinsfenster über die Zeichnung abgesichert (B15/B16, Datei 0x4BFF2,
     /// 0x51AAF): Der dritte Knopf steht nur bei Wettbewerbscode 0, das Gesicht folgt der Bilanz (nicht immer gelb). Rückschaltprobe:
     /// <c>FormMood(form)</c> → <c>Mood.Same</c> bzw. <c>IsMainMenu</c> → <c>true</c> in <c>ClubInfoWindow.Draw</c> macht rot.
     /// </summary>
@@ -245,7 +245,7 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.NotEqual(0, Diff(expected, button.X, button.Y, button.W, button.H));
     }
 
-    /// <summary>Befund #1010, Länderfenster: Der dritte Knopf wird nach einem Freundschaftsspiel (Code ≠ 0) nicht gezeichnet.</summary>
+    /// <summary>Befund Länderfenster: Der dritte Knopf wird nach einem Freundschaftsspiel (Code ≠ 0) nicht gezeichnet.</summary>
     [GameDataFact]
     public void TeamInfoWindow_DrawsWatchButtonOnlyInMainMenuCode()
     {
@@ -278,7 +278,7 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.NotEqual(0, Diff());
     }
 
-    // ---- Teil 3: C07 Klick auf einen Verein ---------------------------------------------------------------------------
+    // ---- C07: Klick auf einen Verein ---------------------------------------------------------------------------
 
     private static InputState LeftAt(int x, int y) => new() { MouseX = x, MouseY = y, LeftClick = true };
 

@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Transferfolgen beim Computerverein (Spur <c>kader-transfer</c>, Teil 3; Inventur F005, F006). Beträge wie
+/// Transferfolgen beim Computerverein (Inventur F005, F006). Beträge wie
 /// <see cref="TransferRules"/> in Drittel-DM gerechnet; Fundstellen in <c>docs/transfer.md</c>.
 /// </summary>
 public static class ComputerClubTransferRules
@@ -105,7 +105,7 @@ public sealed partial class GameState
     /// Verkauf eines Managerspielers an einen Verein: Teamwerte des Käufers steigen
     /// (<see cref="ComputerClubTransferRules.StrengthenBuyer"/>). [ORIGINAL] Aufrufe Datei 0x46FB3 (unaufgefordertes Angebot,
     /// nur Verein &lt; 0x40) und 0x47483 (Gebot auf einen eigenen Spieler am Markt, ohne Prüfung).
-    /// [ORIGINAL] Ab dem Spielstart hat der Käufer Teamwerte (Lader Datei 0x439BB, Spur start-lader, A704).
+    /// [ORIGINAL] Ab dem Spielstart hat der Käufer Teamwerte (Lader Datei 0x439BB, A704).
     /// [APPROX] Ohne Teamwerte (nur Spielstände vor Schema 12, <see cref="MatchEngine.EnsureTeamValues"/>) entfällt die Wirkung.
     /// </summary>
     internal void StrengthenBuyer(Club buyer, Player player)

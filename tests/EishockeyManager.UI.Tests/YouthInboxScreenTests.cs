@@ -20,13 +20,13 @@ public class YouthInboxScreenTests
         d.Click(YouthScreen.Bar(0).Right - 1, YouthScreen.Bar(0).Y + 4);
         d.Click(YouthScreen.Bar(2).X + 7, YouthScreen.Bar(2).Y + 4);
         Assert.Equal(10_000, youth[0].Funding);
-        Assert.Equal(4_000, youth[2].Funding); // ⌊7 · 40.000 / 70 / 2.000⌋ · 2.000 (Spur finanzen-rest, Teil 1)
+        Assert.Equal(4_000, youth[2].Funding); // ⌊7 · 40.000 / 70 / 2.000⌋ · 2.000
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
     }
 
     /// <summary>
-    /// Spur geld Teil 6 (A328): Der „Spion“ gehört nur zur Transferliste (em.exe Datei 0x465F1, DGROUP 0x1339); ein Klick in
+    /// A328: Der „Spion“ gehört nur zur Transferliste (em.exe Datei 0x465F1, DGROUP 0x1339); ein Klick in
     /// das Fenster „Jugendteams“ fragt nichts und verändert nichts.
     /// </summary>
     [GameDataFact]
@@ -54,10 +54,10 @@ public class YouthInboxScreenTests
         var game = d.Host.Game!;
         var me = game.ActiveManager;
         var message = game.Notify(me, "Testmeldung", "zweite Zeile")!;
-        d.Host.Current!.Enter(); // Menü neu aufbauen: das Kennzeichen „neue Nachricht“ zeigt die Leiste (ui-meldungen Teil 4, 0x4527C)
+        d.Host.Current!.Enter(); // Menü neu aufbauen: das Kennzeichen „neue Nachricht“ zeigt die Leiste (0x4527C)
         Assert.Equal(0, NewsBar.Shown(game));
         d.Frame();
-        // Zeichnen der Leiste ändert nichts (AGENTS.md §4, E4 = B); kein Feld „gelesen“ (D8 = A, #537)
+        // Zeichnen der Leiste ändert nichts (AGENTS.md §4); kein Feld „gelesen“
 
         d.Click(100, 210);
         var inbox = Assert.IsType<InboxScreen>(d.Host.Current);
@@ -72,7 +72,7 @@ public class YouthInboxScreenTests
         var question = new Message { Kind = MessageKind.SponsorRenewal, Day = game.Day, Lines = ["Möchten Sie den Vertrag mit", "4 SAT verlängern ?"], Contract = contract };
         game.Finance(me).Inbox.Add(question);
 
-        // #841: Die Kachel „Neuer“ öffnet die Spielvorbereitung; der Posteingang kommt über die Nachrichtenleiste (oben belegt).
+        // Die Kachel „Neuer“ öffnet die Spielvorbereitung; der Posteingang kommt über die Nachrichtenleiste (oben belegt).
         d.Host.Show(new InboxScreen(d.Host, d.Host.Current!));
         Assert.IsType<InboxScreen>(d.Host.Current);
         var yes = InboxScreen.YesButton(0);

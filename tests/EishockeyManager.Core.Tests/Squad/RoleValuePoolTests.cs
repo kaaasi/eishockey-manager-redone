@@ -5,9 +5,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saison-geld Teil 3 (Runde 25): Aufräumkonzept K11 (Rollenwert Pool +0x18 als ein Feld für Export und Torwürfe) und K13
-/// (eine Platzwahl für Spielstart und Hinzufügen, Datei 0x29C3B–0x29CF7). Belege: docs/archiv/analyse/re-abweichungen.md K11/K13,
-/// <c>k11_rollenwert.py</c>, <c>k13_platzwahl.py</c>. K11-Tests gegen den Stand 3910fd6 rot (Export 30/70, Torwürfe 33/83 fest).
+/// Rollenwert im Pool (+0x18) als ein Feld für Export und Torwürfe sowie eine gemeinsame Platzwahl für Spielstart und
+/// Hinzufügen (Datei 0x29C3B–0x29CF7). Belege: docs/archiv/analyse/re-abweichungen.md K11/K13, <c>k11_rollenwert.py</c>,
+/// <c>k13_platzwahl.py</c>. Die Rollenwert-Tests schlagen bei festen Werten fehl (Export 30/70, Torwürfe 33/83).
 /// </summary>
 public class RoleValuePoolTests
 {
@@ -218,7 +218,7 @@ public class RoleValuePoolTests
     }
 
     /// <summary>
-    /// K13: Spielstart und Hinzufügen nehmen dieselbe Ziehung. Beim Hinzufügen nach der Auslosung (Runde 1) sind die acht
+    /// Spielstart und Hinzufügen nehmen dieselbe Ziehung. Beim Hinzufügen nach der Auslosung (Runde 1) sind die acht
     /// Europapokal-Plätze und Satz 0 gesperrt – wie vor der Zusammenlegung.
     /// </summary>
     [Fact]

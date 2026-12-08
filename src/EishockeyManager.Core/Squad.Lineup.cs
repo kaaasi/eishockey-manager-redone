@@ -11,7 +11,7 @@ public readonly record struct LineupSlot(int Block, PlayerRole Role, int Index)
     public static LineupSlot Goalkeeper => new(0, PlayerRole.Goalkeeper, 0);
 
     /// <summary>
-    /// Sechster Feldspielerplatz (#939, A937): dritter Platz der Abwehrhälfte in Reihe 1. [ORIGINAL] Das Gitter der Aufstellung hat je
+    /// Sechster Feldspielerplatz (A937): dritter Platz der Abwehrhälfte in Reihe 1. [ORIGINAL] Das Gitter der Aufstellung hat je
     /// Reihe sechs Zellen, die Abwehrhälfte die Zellen 3–5 (Datei 0x40478–0x404D7: Einordnen nach +0x15 in die erste freie Zelle der
     /// Hälfte); sichtbar und belegbar ist Zelle 5 nur in Reihe 1 ohne Torhüter (Datei 0x404E8–0x404FD, 0x412CF–0x412DB, 0x413E8).
     /// Kaderplatz +0x15 = 1 wie die übrigen Verteidiger der Reihe 1 (<see cref="LiveSquad.PositionOf"/>).
@@ -57,7 +57,7 @@ public sealed partial class GameState
 {
     /// <summary>
     /// Bereinigung gehört zur Simulation; Ansichten dürfen weder Kader noch Aufstellung verändern. Managervereine stellt
-    /// mit der Einstellung „automatisch aufstellen“ der Tageslauf neu auf (<see cref="ApplyAutoLineups"/>, Teil 8).
+    /// mit der Einstellung „automatisch aufstellen“ der Tageslauf neu auf (<see cref="ApplyAutoLineups"/>).
     /// </summary>
     private void CleanLineups()
     {
@@ -96,7 +96,7 @@ public sealed partial class Lineup
 
     /// <summary>
     /// Feldspieler im Tor. [ORIGINAL] A672: Ohne freien Torhüter schreibt die Auto-Aufstellung dem Feldspieler aus der Torhütersuche
-    /// +0x15 = 1 (Datei 0x42718–0x42777): er steht in der Abwehrhälfte der Reihe 1. [ORIGINAL] #939: Das Original unterscheidet ihn
+    /// +0x15 = 1 (Datei 0x42718–0x42777): er steht in der Abwehrhälfte der Reihe 1. [ORIGINAL] Das Original unterscheidet ihn
     /// nicht von einem dritten Verteidiger der Reihe 1 (Gitteraufbau nach +0x15, Datei 0x40478–0x404D7); er steht deshalb auf dem
     /// sechsten Feldspielerplatz (<see cref="LineupSlot.SixthSkater"/>), solange kein Torhüter aufgestellt ist.
     /// </summary>
@@ -112,7 +112,7 @@ public sealed partial class Lineup
     /// 0x40B69–0x40C98, 0x41032–0x41049). [ORIGINAL] A971: Die Vereinsaufstellung führt es als Bildschirmzustand
     /// (<see cref="LineupGrid"/>, Beleg <c>k07_sechster.py</c>). Dieser Wert ist die Ableitung aus dem Zustand (Platz belegt, kein
     /// Torhüter) für Aufrufe ohne Gitter. [APPROX] Die Nationalaufstellung (<c>CupsNational.Lineup.cs</c>, außerhalb der Dateigrenze
-    /// der Spur <c>aufstellung</c>) nutzt weiter die Ableitung; verschieden nur, wenn in Reihe 1 nach dem Öffnen ein Stürmer
+    /// der) nutzt weiter die Ableitung; verschieden nur, wenn in Reihe 1 nach dem Öffnen ein Stürmer
     /// herausgenommen wird (Original: Kennzeichen 0, Spieler in der Sturmzelle; Remake: offen).
     /// </summary>
     public bool SixthSkaterOpen => _sixthSkater is not null && _goalkeeper is null;
@@ -216,7 +216,7 @@ public sealed partial class Lineup
     }
 
     /// <summary>
-    /// Öffnet den sechsten Feldspielerplatz für einen Feldspieler (#939, A937). [ORIGINAL] Datei 0x413C9–0x414B4: nur nach dem
+    /// Öffnet den sechsten Feldspielerplatz für einen Feldspieler (A937). [ORIGINAL] Datei 0x413C9–0x414B4: nur nach dem
     /// zweiten vergeblichen Versuch (beide Hälften der Reihe voll), nur in Reihe 1, nur wenn der Platz nicht schon offen ist
     /// (<c>[bp−0xE]</c> = 0) und die Torhüterzelle leer ist (<c>[bp−0x2A]</c> = 0); dann Zelle 5 (x 0x12A, y 0x2A) und die Abwehrhälfte
     /// mit drei Zellen neu zeichnen. Die Art des Spielers zählt nicht: auch ein Stürmer kommt dorthin (+0x15 = 1, Abwehr).
@@ -391,15 +391,14 @@ public sealed partial class Lineup
 /// <item>[ORIGINAL] Höchstens 22 eingesetzt; ein weiterer wird beim Aufstellen oder Einsetzen abgewiesen
 ///   („Schon 22 Mann / im Team !“, Datei 0x40E2A–0x40E61). Aufstellen setzt ein (Datei 0x415B2), Platz leeren nimmt
 ///   heraus (Datei 0x40CF8–0x40D0D); Rechtsklick nimmt einen eingesetzten, nicht aufgestellten Spieler heraus und setzt einen
-///   nicht eingesetzten ein (Datei 0x40F35–0x40F59, 0x411FE). Linksklick: Auswahl nach Reihe (<see cref="ClickPlayer"/>, A010;
-///   Runde 14 Teil 6 – bis dahin nahm der Linksklick einen Reservisten heraus).</item>
+///   nicht eingesetzten ein (Datei 0x40F35–0x40F59, 0x411FE). Linksklick: Auswahl nach Reihe (<see cref="ClickPlayer"/>, A010).</item>
 /// <item>[ORIGINAL] A166: Beim Spielstart (Datei 0x28165), am Ende der Transferliste (Datei 0x47BB5), im Tageslauf (Datei
 ///   0x7C07) und am Spieltag (Datei 0x54D9E/0x5530B) setzt Datei 0x426BC die Eingesetzten (<see cref="AutoLineupRule"/>;
 ///   nachgerechnet gegen FILE01, FILE05, FILE07, FILE16A, FILE22–FILE28, Regressionstest mit dem Kader aus FILE05/FILE07/FILE26).
 ///   Ohne Einstellung endet 0x426BC sofort (DGROUP 0x375 − 1 = 0xFF, Datei 0x426C4–0x426E4) und lässt +0x0A stehen.
 ///   [APPROX] Bis zum ersten Lauf gelten im Remake die Aufgestellten und die Ersatzrunde von 0x426BC (Datei 0x427C0–0x4282C,
-///   <see cref="AutoDressed"/>) – ein Rückfall für Stände ohne gespeicherte Eingesetzte, nicht der Weg ohne Einstellung
-///   (R13GN-02, #619). Bei Managervereinen läuft 0x426BC schon beim Spielstart. Computervereine haben im Original keine Kaderplätze und damit kein
+///   <see cref="AutoDressed"/>) – ein Rückfall für Stände ohne gespeicherte Eingesetzte, nicht der Weg ohne Einstellung.
+///   Bei Managervereinen läuft 0x426BC schon beim Spielstart. Computervereine haben im Original keine Kaderplätze und damit kein
 ///   +0x0A; für sie ist „eingesetzt“ nur ein Remake-Wert.</item>
 /// <item>[ORIGINAL] A167: Ein neuer Kaderplatz entsteht leer (Datei 0x42E3A löscht 0x34 Byte, also +0x0A = 0 und +0x15 = 0);
 ///   eingesetzt wird der neue Spieler nur durch die Auto-Aufstellung beim Verlassen der Transferliste (Datei 0x47BB5, FILE07:
@@ -411,7 +410,7 @@ public sealed partial class Lineup
 ///   <see cref="Player.LastLine"/> weiter ([ORIGINAL] A939: Spielabrechnung, Export und Import lesen <see cref="SlotLine"/>).
 ///   [APPROX] Setzt man einen solchen Spieler von Hand ein (Rechtsklick, +0x0A = 1), zählt ihn das Original in seiner alten
 ///   Reihe mit (Datei 0x54918, +0x0A ≠ 0 und +0x15 ≠ 0); im Remake bleibt er Ersatz.</item>
-/// <item>Eingesetzt wirkt seit PR #440 im Spiel (<c>LiveSquad.Create</c>).</item>
+/// <item>Eingesetzt wirkt im Spiel (<c>LiveSquad.Create</c>).</item>
 /// </list>
 /// </remarks>
 public sealed partial class Club
@@ -513,7 +512,7 @@ public sealed partial class Club
 
     /// <summary>
     /// Einstellung ein und sofort neu aufstellen (Datei 0x426BC, <see cref="AutoLineupRule"/>); die Kurzform für Spielaufbau, Skripte
-    /// und Tests. [ORIGINAL] A681 (Teil-V A673): Der Weg des Originals ist der Taktikbildschirm, es gibt keine Taste „A“ in der
+    /// und Tests. [ORIGINAL] A681 (A673): Der Weg des Originals ist der Taktikbildschirm, es gibt keine Taste „A“ in der
     /// Aufstellung – Knopf 0 schaltet um (<see cref="SetAutoLineup"/>), beim Verlassen folgt die Neuaufstellung
     /// (<see cref="CloseTactics"/>; Datei 0x47CA0, 0x48E62 Schritt 5, <c>docs/archiv/analyse/re-geld.md</c>).
     /// </summary>
@@ -555,7 +554,7 @@ public sealed partial class Club
     /// (Verletzung 0x05B1A): der Verletzte verliert +0x0A (nicht mehr eingesetzt). Datei 0x426BC setzt höchstens 22 ein
     /// (Zähler [bp-9] ab 1, Vergleich mit 0x17 bei 0x427C0/0x4282C). [ORIGINAL] A189: Mit der Einstellung „automatisch
     /// aufstellen“ stellt 0x426BC nach dem Spieltag ganz neu auf (Datei 0x54D8C–0x54D9E, 0x552F9–0x5530B; FILE24
-    /// „Eingesetzt: 22“, <see cref="ApplyAutoLineup"/>). [ORIGINAL] #738 (abgleich-fix): Ohne die Einstellung endet 0x426BC sofort
+    /// „Eingesetzt: 22“, <see cref="ApplyAutoLineup"/>). [ORIGINAL] Ohne die Einstellung endet 0x426BC sofort
     /// (Datei 0x426C4–0x426E4), und im Verletzungsweg schreibt sonst niemand +0x15 (Schreiber nur 0x426BC, Oberfläche, Transfer,
     /// Saisonwechsel): Die Lücke bleibt, niemand rückt nach. Beleg FILE44 → FILE46 (KÖLN, Handbetrieb): 11 Aufgestellte im
     /// Original. Der Verletzte verliert „eingesetzt“ (Datei 0x5C50); das Remake nimmt ihn zudem aus seinem Platz (Modellabweichung
@@ -589,7 +588,7 @@ public sealed partial class Club
     /// <summary>
     /// Klick auf einen Spieler der Kaderliste im Aufstellungsbildschirm. [ORIGINAL] Derselbe Code wie beim Nationalteam
     /// (Datei 0x40D8D–0x4120D, Menüaufruf mit Kennwert 0, Kaderplatz des aktiven Managers DGROUP 0x5DC3 + 0x618 · Manager;
-    /// A010 Runde 13, Regeln <see cref="NationalCoach.ClickPlayer"/>; Spur kader-start Runde 14 Teil 6):
+    /// A010 Regeln <see cref="NationalCoach.ClickPlayer"/>):
     /// <list type="bullet">
     /// <item>[ORIGINAL] Jeder Klick schaltet zuerst „automatisch aufstellen“ ab (Datei 0x40DCD–0x40DE4, DGROUP 0x375 + 2 · Manager).</item>
     /// <item>[ORIGINAL] Verletzte und Gesperrte (+0x09 &amp; 3 ≠ 0): nur die Meldung (Datei 0x40E01–0x40E27). Danach ein nicht
@@ -604,7 +603,7 @@ public sealed partial class Club
     /// <item>[ORIGINAL] Ist die eigene Hälfte der Reihe voll, versucht das Original die andere Hälfte (Hälfte = 3 − Hälfte, Datei
     ///   0x414D3–0x414ED; A683): ein Stürmer auf einen freien Verteidigerplatz und umgekehrt (<see cref="Lineup.SearchSlots"/>,
     ///   <see cref="Lineup.PlaceSkater"/>). Sonst „Kein / Platz mehr !“ (Datei 0x414BC–0x414C6).</item>
-    /// <item>[ORIGINAL] A937 (#939): Sind in Reihe 1 beide Hälften voll und ist kein Torhüter aufgestellt (Gitter Torhüterreihe Platz 4
+    /// <item>[ORIGINAL] A937: Sind in Reihe 1 beide Hälften voll und ist kein Torhüter aufgestellt (Gitter Torhüterreihe Platz 4
     ///   = 0, <c>[bp−0x2A]</c>, Datei 0x413DD), öffnet das Original den sechsten Feldspielerplatz (Abwehrhälfte Plätze 3–5, Datei
     ///   0x413E8–0x414B4 und 0x412CF–0x412DB; <see cref="Lineup.TryOpenSixthSkater"/>), auch für einen Stürmer; eingesetzt wie sonst
     ///   (Datei 0x41533). Ist er offen, weist ein Linksklick auf einen Torhüter bei gewählter Torhüterreihe mit „Schon 6 Feldspieler /

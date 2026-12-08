@@ -29,8 +29,8 @@ public sealed record PlayerRankingEntry(Player Player, Club Club, int Rank)
 }
 
 /// <summary>
-/// Ranglisten der Spieler (Statistiken → Spieler) und die Einzelprämien „Topscorer“ und „bester Torhüter“
-/// (Spur statistiken, #135). [ORIGINAL] em.exe Ov 0xC8, Funktion Datei 0x25E30 (<c>0xC8:0x20</c>, Argument 0 =
+/// Ranglisten der Spieler (Statistiken → Spieler) und die Einzelprämien „Topscorer“ und „bester Torhüter“.
+/// [ORIGINAL] em.exe Ov 0xC8, Funktion Datei 0x25E30 (<c>0xC8:0x20</c>, Argument 0 =
 /// Bildschirm, 1 = nur Kennungen für das Saisonende 0x5576E):
 /// <list type="number">
 /// <item>Schlüssel je Spieler des Pools (Datei 0x25F64–0x260B6): Torhüter (Spielerfeld 0x18 = 0) mit mehr als 399
@@ -44,7 +44,7 @@ public sealed record PlayerRankingEntry(Player Player, Club Club, int Rank)
 /// <item>Prämienkennung (Datei 0x26482–0x264D7): ist der erste aufgenommene Feldspieler bzw. Torhüter einer aus dem
 ///   Verein des Managers am Zug, wird das Byte gesetzt; Rückgabe Feldspieler | Torhüter &lt;&lt; 8 (Datei 0x26D84).</item>
 /// </list>
-/// [ORIGINAL] #1100 (Spur saisonende, Teil 3; Entscheidung Nutzer E1 = C, A198 entfällt): sortiert werden nur die Plätze des
+/// [ORIGINAL] (A198 entfällt): sortiert werden nur die Plätze des
 /// Spielerpools far:8253 (Index 1–199, Ausgangsfolge = Poolindex, Datei 0x25EF4–0x25F12) mit dem Verein Pool +0x1D – Kader
 /// der Manager, Transfermarkt und die freien Plätze der Computervereine, nicht die Datenbankkader des Remakes. Vorher
 /// kopiert 0x25E30 je Manager die Ligatore der Kaderplätze (+0x03) nach Pool +0x1B (Datei 0x25E6E–0x25EE2): Feldspieler
@@ -88,7 +88,7 @@ public static class PlayerStatistics
         managerSquad ? p.Goals - p.CupGoals - p.EuropeGoals : p.Goals;
 
     /// <summary>
-    /// Spiele der Rangliste (Pool +0x1C; Leser Datei 0x26744/0x2674B, Gleichstand 0x260DB). [ORIGINAL] #1161: Im Managerkader steht
+    /// Spiele der Rangliste (Pool +0x1C; Leser Datei 0x26744/0x2674B, Gleichstand 0x260DB). [ORIGINAL] Im Managerkader steht
     /// dort die Zahl der Ligaspiele (Kaderplatz +0x06; alle FILE*.HOK mit Pokal- oder Europaspielen: 257× gleich +0x06, 0× gleich der
     /// Summe +0x06…+0x08), sonst die Spiele des Poolplatzes.
     /// </summary>
@@ -143,7 +143,7 @@ public static class PlayerStatistics
     /// [ORIGINAL] Pool far:8253, Index 1–199, Verein +0x1D (Datei 0x26365–0x26414). Ein Spieler im Kader eines Vereins zählt für
     /// diesen Verein (Remake: der Platz eines an einen Computerverein verkauften Spielers wird erst zum Saisonwechsel frei,
     /// <see cref="PoolOwner.Taken"/>), sonst der Verein des Platzes.
-    /// [APPROX] Ohne Pool (Spielstände vor Spur transfer-vertraege-komplett Teil 5, synthetische Spiele) alle Spieler der Kader
+    /// [APPROX] Ohne Pool (Spielstände vor synthetische Spiele) alle Spieler der Kader
     /// in Vereins- und Kaderreihenfolge (früheres Verhalten, A198).
     /// </summary>
     private static IEnumerable<(Player Player, Club Club, bool ManagerSquad)> Candidates(GameState game)
@@ -196,7 +196,7 @@ public static class PlayerStatistics
     public static long GoalsPerGameHundredths(Player p) => p.Games == 0 ? p.Goals * 100L : p.Goals * 100L / p.Games;
 
     /// <summary>
-    /// Wie <see cref="GoalsPerGameHundredths(Player)"/> mit Toren und Spielen der Rangliste (Pool +0x1B/+0x1C, #1100, #1161).
+    /// Wie <see cref="GoalsPerGameHundredths(Player)"/> mit Toren und Spielen der Rangliste (Pool +0x1B/+0x1C).
     /// </summary>
     public static long GoalsPerGameHundredths(PlayerRankingEntry e) =>
         e.Games == 0 ? e.Goals * 100L : e.Goals * 100L / e.Games;

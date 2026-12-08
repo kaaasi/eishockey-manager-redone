@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 11 (Anschluss aus wettbewerbe-spiel Teil 8): Ein Eingriff in der Aufstellung schaltet die Einstellung
+/// Ein Eingriff in der Aufstellung schaltet die Einstellung
 /// „automatisch aufstellen“ ab und meldet das einmal (em.exe Datei 0x40ADE, DGROUP 0x124D).
 /// </summary>
 public class LineupAutoDisabledMessageTests
@@ -22,12 +22,12 @@ public class LineupAutoDisabledMessageTests
 
         var slot = LineupSlot.Defender(0, 0);
         var b = LineupScreen.SlotButton(slot);
-        d.Click(b.X + 5, b.Y + 5); // Linksklick leert den Platz (Datei 0x40CF8; Runde 14 Teil 6, vorher Rechtsklick)
+        d.Click(b.X + 5, b.Y + 5); // Linksklick leert den Platz (Datei 0x40CF8; vorher Rechtsklick)
         Assert.Null(club.Lineup[slot]);
         Assert.False(club.AutoLineupEnabled);
         Assert.Equal(["Auto-Aufstellung", "ist deaktiviert !"], screen.MessageLines);
 
-        d.Frames(100); // Integration Runde 11 (ui-meldungen, K2): Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
+        d.Frames(100); // Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
         Assert.Empty(screen.MessageLines);
         var slot2 = LineupSlot.Defender(0, 1);
         var b2 = LineupScreen.SlotButton(slot2);

@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #1108 (P3 aus Spur weltkugel-satz0): In der ersten Saison steht ein beim Spielstart getauschter Managerverein auf dem Tabellenplatz
+/// (P3): In der ersten Saison steht ein beim Spielstart getauschter Managerverein auf dem Tabellenplatz
 /// des Verdrängten (Datei 0x29CF2, Platzliste 0x5CCB bleibt). Vorher setzte <c>LeagueTable</c> ihn nach seinem Index (Platz 1) –
 /// rot für jeden Modus mit Ligaspielen, sobald der Verdrängte nicht Index 24 ist.
 /// </summary>

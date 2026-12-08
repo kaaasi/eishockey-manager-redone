@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zusehen, Teil 2 (A295, A541): Schalter „WM-Spiele“ (Option 12, DGROUP 0x229) und Markierung Deutschlands zum Zusehen.
+/// (A295, A541): Schalter „WM-Spiele“ (Option 12, DGROUP 0x229) und Markierung Deutschlands zum Zusehen.
 /// Vorher schaltete Option 12 nur den Schalter (Deutschland blieb unmarkiert), und die Ernennung zum Bundestrainer ließ den
 /// Schalter aus: WM-Gruppenspiele anderer Länder liefen dann im schnellen Weg statt in der Minutenschleife (Datei 0x3702E).
 /// </summary>

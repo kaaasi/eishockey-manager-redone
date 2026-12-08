@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur „speichern“, Teil „rng“, Abnahme 1: <see cref="GameRandom"/> liefert dieselbe Folge wie
+/// <see cref="GameRandom"/> liefert dieselbe Folge wie
 /// <see cref="System.Random"/> mit Seed und lässt sich sichern und fortsetzen.
 /// </summary>
 public class RngTests
@@ -148,7 +148,7 @@ public class RngTests
         for (var i = 0; i < 3; i++)
             TestSeason.PlayMatchDay(game);
         var snapshot = game.CaptureRng();
-        // Spur zufallsstrom Teil 4: FinanceRandom entfällt (gemeinsamer Strom); übrig ist die Quelle der Computerkader.
+        // FinanceRandom entfällt (gemeinsamer Strom); übrig ist die Quelle der Computerkader.
         var first = Draw(game);
         game.RestoreRng(snapshot);
         Assert.Equal(first, Draw(game));

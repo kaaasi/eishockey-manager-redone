@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 3b (F076; <c>docs/analyse/live-spieltag.md</c> §10): Penalty-Bildschirm des Penaltyschießens
+/// (F076; <c>docs/analyse/live-spieltag.md</c> §10): Penalty-Bildschirm des Penaltyschießens
 /// 0x3901B mit dem Hintergrund 0x35CBE (drei Farbstreifen), Ankündigung und Endergebnis. Vor dem Teil rot: das Penaltyschießen
 /// lief ohne Anzeige (Build-Fehler: kein <see cref="LivePenaltyScreen"/>).
 /// </summary>

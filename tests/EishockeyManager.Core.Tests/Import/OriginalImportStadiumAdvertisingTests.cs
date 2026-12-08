@@ -5,15 +5,14 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-import, Befunde des Reviews zu PR #670 (<c>docs/archiv/reviews/runde-14/2026-11-09-integration-hok-import-r14.md</c>): R14HI-02
-/// (laufende Stadionausbauten), R14HI-03 (Werbevertrag mit Betrag, der nicht durch 3 teilbar ist), R14HI-04 (Zeilen der Feldkarte
-/// mit Status B/A, die der Import nicht übernahm).
+/// Import von Originalständen: laufende Stadionausbauten, Werbeverträge mit einem Betrag, der nicht durch 3 teilbar ist, und
+/// Zeilen der Feldkarte mit Status B/A, die der Import nicht übernahm.
 /// </summary>
 public sealed class OriginalImportStadiumAdvertisingTests
 {
     private const int Seed = 4711;
 
-    /// <summary>R14HI-02: FILE43 – Sitzkomfort Stufe 0 mit Ziel 1 und 8 Restwochen (Manager-Satz +0x117 + 2 · 3, +0x128 + 3); die 370.000 DM sind schon abgebucht.</summary>
+    /// <summary>FILE43 – Sitzkomfort Stufe 0 mit Ziel 1 und 8 Restwochen (Manager-Satz +0x117 + 2 · 3, +0x128 + 3); die 370.000 DM sind schon abgebucht.</summary>
     [GameDataFact]
     public void Import_StadiumConstruction_File43()
     {
@@ -26,7 +25,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
         Assert.Equal(668_860, game.Managers[0].Money);
     }
 
-    /// <summary>R14HI-02: FILE44A – Gastronomie Stufe 2 mit Ziel 3 (Restaurant), noch 1 Woche; das Kino ist fertig (Stufe 2, kein Ziel).</summary>
+    /// <summary>FILE44A – Gastronomie Stufe 2 mit Ziel 3 (Restaurant), noch 1 Woche; das Kino ist fertig (Stufe 2, kein Ziel).</summary>
     [GameDataFact]
     public void Import_StadiumConstruction_File44A()
     {
@@ -50,7 +49,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// R14HI-03: Werbevertrag mit 1.000.001 Drittel-DM (nicht durch 3 teilbar), gültige Prüfsummen (im Test über
+    /// Werbevertrag mit 1.000.001 Drittel-DM (nicht durch 3 teilbar), gültige Prüfsummen (im Test über
     /// <see cref="OriginalSavePatcher.Encode"/> erzeugt). Vorher warf <c>ApplySponsoring</c> eine <c>KeyNotFoundException</c>, die
     /// <c>TryImport</c> nicht fing; jetzt lädt der Stand mit dem Vertrag (Betrag / 3 abgerundet).
     /// </summary>
@@ -75,7 +74,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
         static GameState game(OriginalImportResult r) => r.Game!;
     }
 
-    /// <summary>R14HI-03: Ein Importfehler mit gültigen Prüfsummen ist ein Ladefehler ohne Prüfsummen-Kennzeichen (Zahl der Manager 0, DGROUP 0x386).</summary>
+    /// <summary>Ein Importfehler mit gültigen Prüfsummen ist ein Ladefehler ohne Prüfsummen-Kennzeichen (Zahl der Manager 0, DGROUP 0x386).</summary>
     [GameDataFact]
     public void TryImport_ImportError_IsReportedWithoutChecksumFlag()
     {
@@ -89,10 +88,10 @@ public sealed class OriginalImportStadiumAdvertisingTests
         Assert.Contains("0x386", result.Error);
     }
 
-    // ---- R14HI-04: Zeilen der Feldkarte mit Status B/A ------------------------------------------------------------
+    // ---- Zeilen der Feldkarte mit Status B/A ------------------------------------------------------------
 
     /// <summary>
-    /// Freundschaftsspiele des Bundestrainers (R14HI-04): Zahl DGROUP 0xD0C1, je Spiel Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB,
+    /// Freundschaftsspiele des Bundestrainers: Zahl DGROUP 0xD0C1, je Spiel Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB,
     /// Gasttore 0xD0C3 ([ORIGINAL] Schreiber 0x3C248–0x3C288, Ergebnis von 0x30365 = Heimtore &lt;&lt; 8 | Gasttore). FILE19/FILE20:
     /// Deutschland – Schweden 2:1 (Heimspiel, Kosten 110.000 DM); FILE18 noch keins.
     /// </summary>
@@ -118,7 +117,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Zuschauerstatistik (R14HI-04): Heimspiele +0xED, Kurve +0xFE (Zuschauer / 1000, 22 Plätze), Summe +0x183, Rekord +0x187 mit
+    /// Zuschauerstatistik: Heimspiele +0xED, Kurve +0xFE (Zuschauer / 1000, 22 Plätze), Summe +0x183, Rekord +0x187 mit
     /// Gegner +0x114, Minuskulisse +0x18B mit Gegner +0x115 (Satzplätze, Regel 1). FILE44: 22 Heimspiele, 145.109 Zuschauer; FILE46
     /// (neue Saison): Zähler 0, Gegner bleiben stehen.
     /// </summary>
@@ -146,7 +145,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Tendenz (R14HI-04): Wert des Kaderplatzes +0x0E (30 … 68, <see cref="Player.TrendScore"/>, [ORIGINAL] Datei 0x4907A/0x41AE0)
+    /// Tendenz: Wert des Kaderplatzes +0x0E (30 … 68, <see cref="Player.TrendScore"/>, [ORIGINAL] Datei 0x4907A/0x41AE0)
     /// und Stufe daraus; Steuerbyte +0x14. FILE05: HEISS 35 (fallend), CISSEWSKI 60 (steigend), KÜHN 50 (konstant).
     /// </summary>
     [GameDataFact]
@@ -167,7 +166,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Ankündigung (R14HI-04): Kaderplatz +0x18 &gt; 99 = Angebot des Spielers („von 1 auf n Jahre“, n = +0x18 − 100; docs/transfer.md
+    /// Ankündigung: Kaderplatz +0x18 &gt; 99 = Angebot des Spielers („von 1 auf n Jahre“, n = +0x18 − 100; docs/transfer.md
     /// 0x4A3AF, Saisonende 0x27D05: 101), Bit 0x80 = hört auf (0x4A692), 1 … 99 = Verhandlungssperre. An keinem Stand belegt → im Test
     /// über <see cref="OriginalSavePatcher.Encode"/> gesetzt (FILE05, Plätze 0–2).
     /// </summary>
@@ -191,7 +190,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Bundestrainer (R14HI-04): im Amt, wenn der Vereinssatz des Landes (DGROUP 0x6AC) +0x16 = 6 ist (Ernennung 0x55494, Amtsende
+    /// Bundestrainer: im Amt, wenn der Vereinssatz des Landes (DGROUP 0x6AC) +0x16 = 6 ist (Ernennung 0x55494, Amtsende
     /// 0x55752); Manager aus Satz 5 +0xEB (0x554B1), Land aus Satz 5 +0x14 (0x55485). DGROUP 0xD0BA ist nur das Kennzeichen „Ernennung
     /// steht an“ (0x54D19 → 1, 0x554BA → 0) und an allen Ständen 0. FILE11/FILE18: Manager 0 im Amt; FILE05: niemand.
     /// </summary>
@@ -236,7 +235,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Taktik des Nationalteams (R14HI-04): Anzeige unter „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B Einsatz, +0x35–0x3A
+    /// Taktik des Nationalteams: Anzeige unter „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B Einsatz, +0x35–0x3A
     /// Angriff; FILE19 nach dem Freundschaftsspiel 60 20 20 15 20 0 / 0 5 6 4 4 0), eigene Werte aus Satz 5 – mit Bundestrainer in
     /// dessen Taktik, ohne in der Taktik des Landes (<c>_vacantNationalTactics</c>, FILE05: alles 0).
     /// </summary>
@@ -262,7 +261,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Titelträger (R14HI-04): DEB-Pokalsieger DGROUP 0x387 und Europacupsieger 0x388 nach dem Endspiel bzw. dem zwölften Termin aus dem
+    /// Titelträger: DEB-Pokalsieger DGROUP 0x387 und Europacupsieger 0x388 nach dem Endspiel bzw. dem zwölften Termin aus dem
     /// HOK (FILE44: ESV Kaufbeuren und Malmö FF, FILE38: Malmö FF). Vor dem Endspiel halten beide den Vorjahressieger (FILE05: EV Landshut), den das
     /// Remake nur in <c>History</c> führt (leer, Feldkarte N) – dann bleibt <c>Winner</c> null.
     /// </summary>
@@ -281,7 +280,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
             Assert.Equal("MALMÖ FF", game.Clubs[game.EuropeanCup.Winner!.Value].Name);
     }
 
-    // ---- R14HI-05: Testlücken M03, M09 ----------------------------------------------------------------------------
+    // ---- Testlücken M03, M09 ----------------------------------------------------------------------------
 
     /// <summary>
     /// Regel 1 im Modus „nur Weltkugel“ (M03): Der Satz des Managervereins trägt den Namen des Landes (FILE11: zwei Sätze
@@ -308,7 +307,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// „automatisch aufstellen“ (M09, berichtigt durch #733, abgleich-fix, R15-E2 = C): nach dem Laden gilt der gesicherte Wert
+    /// „automatisch aufstellen“ (M09): nach dem Laden gilt der gesicherte Wert
     /// DGROUP 0x376 + 2 · m. FILE32/FILE33 haben 0/1 (im gesicherten Zug auf Handbetrieb geschaltet, Sicherung noch 1), FILE05 1/1.
     /// [ORIGINAL] Nach dem Laden von FILE32 zeigt die Taktik oben links „AUTOM.“ (Bild <c>file33_01</c>; vor dem Sichern
     /// „MANUELL“, <c>file32_1</c>): Laden setzt den Tageslauf am Schleifenkopf fort und holt 0x375 := 0x376 zurück (Datei 0x54CC2,

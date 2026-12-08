@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-original</c>: Transferregeln nach em.exe Ov 0x118 (<see cref="TransferRules"/>, <c>docs/transfer.md</c>).
+/// Transferregeln nach em.exe Ov 0x118 (<see cref="TransferRules"/>, <c>docs/transfer.md</c>).
 /// Zufallsabhängige Regeln werden mit einem Zwillings-Zufallsstrom (<see cref="GameRandom.FromState"/>) nachgerechnet.
 /// </summary>
 public class TransferOriginalTests
@@ -51,8 +51,8 @@ public class TransferOriginalTests
             var expected = TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(offer), false, twin);
             if (expected)
             {
-                _ = SquadSlotRules.Roll(twin); // kaderplatz-werte: neuer Kaderplatz 0x477E7 → 0x42CB1 (Belastung, Tendenz)
-                _ = ComputerClubTransferRules.SponsorSubsidy(offer, twin); // Kader-Transfer Teil 3: Zuschuss 0x47A34
+                _ = SquadSlotRules.Roll(twin); // neuer Kaderplatz 0x477E7 → 0x42CB1 (Belastung, Tendenz)
+                _ = ComputerClubTransferRules.SponsorSubsidy(offer, twin); // Zuschuss 0x47A34
             }
 
             var result = game.TransferMarket.Buy(game, manager, listing, offer, loan: false);
@@ -212,7 +212,7 @@ public class TransferOriginalTests
             if (bid.Amount % 1000 != 0)
                 notThousands++;
             long value = TransferRules.PriceThirds(player);
-            // Untergrenze (Teil 5 nachgerechnet, Seed 11): Wert · 95 % auf 3000 Drittel abgerundet, random(V/20, V/10) mit
+            // Untergrenze (nachgerechnet, Seed 11): Wert · 95 % auf 3000 Drittel abgerundet, random(V/20, V/10) mit
             // 16-Bit-Grenzen (0x47379, bei V ab 655.360 Drittel abgeschnitten, also bis −32.768), − V/15, · 85 %, 100 DM.
             var low = value * 95 / 100 - 3000;
             Assert.InRange(bid.Amount, (low - 32_768 - low / 15) * 85 / 100 / 3 - 100, value * 104 / 100 * 115 / 100 / 3);
@@ -222,7 +222,7 @@ public class TransferOriginalTests
 
     /// <summary>
     /// Original-Spielstände FILE03/05/07: Preis (+0x2C) und Gehalt (+0x28) aller Plätze des Transfermarkts (Satz 4) sind
-    /// genau der Spielerwert aus den gespeicherten Eingängen (Hinweis Review #247). Die Liste zeigt +0x2C / 3 als „(K)“ und
+    /// genau der Spielerwert aus den gespeicherten Eingängen. Die Liste zeigt +0x2C / 3 als „(K)“ und
     /// (+0x2C / 3) / 3 als „(L)“ (0x4628B, 0x462EB).
     /// </summary>
     [GameDataFact]
@@ -295,10 +295,10 @@ public class TransferOriginalTests
                     manager.Money = 2_000_000; // keine Entlassung im Testlauf
                 if (active && game.Phase == SeasonPhase.Running)
                     Act();
-                // Computermarkt: Preise auf 1.000 DM; eigene Markt-Plätze tragen den Kaufpreis +0x2C (kader-start Teil 4, Datei 0x470C4).
+                // Computermarkt: Preise auf 1.000 DM; eigene Markt-Plätze tragen den Kaufpreis +0x2C (Datei 0x470C4).
                 Assert.All(market.Listings.Where(l => !l.IsFreeAgent && l.Seller is null), l => Assert.Equal(0, l.Price % 1000));
                 Assert.All(market.Bids, b => Assert.Equal(0, b.Amount % 100));
-                // #678: Verlängerungsangebote nur an den Takttagen (0x07169): der passive Manager (verlängert nur Angebotenes)
+                // Verlängerungsangebote nur an den Takttagen (0x07169): der passive Manager (verlängert nur Angebotenes)
                 // kann seinen Kader bis auf 0 verlieren.
                 Assert.InRange(club.Players.Count, active ? 1 : 0, TransferMarket.MaxSquad);
                 game.Continue();
@@ -324,7 +324,7 @@ public class TransferOriginalTests
                 var fee = TransferMarket.TransferFee(bid); // vor dem Wechsel: Restlaufzeit des Verkäufers
                 if (market.Accept(game, bid) == TransferResult.Accepted)
                 {
-                    Assert.Equal(before + fee, manager.Money); // Teil 5: 0x49332
+                    Assert.Equal(before + fee, manager.Money); // Gutschrift nach 0x49332
                     sold++;
                 }
             }

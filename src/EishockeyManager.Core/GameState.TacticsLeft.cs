@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Ereignis „Taktikbildschirm verlassen“ (A553, Spur wettbewerbe-regeln).</summary>
+/// <summary>Ereignis „Taktikbildschirm verlassen“ (A553).</summary>
 public sealed partial class GameState
 {
     /// <summary>
@@ -11,7 +11,7 @@ public sealed partial class GameState
     /// Spiel mit diesem Einsatz (<see cref="MatchEngine.PrepareMatch"/> schreibt 0x26 nur ohne Manager bzw. bei „AUTOM.“), die
     /// Stärke der Vorbereitung 0x368B1 liest ihn in jedem Modus. Bei „AUTOM.“ stehen in den Feldern die Zeilen der Automatik
     /// (<see cref="Tactics.ShownEffort"/>). Verlassen ist eine Bedienaktion, kein bloßes Öffnen (AGENTS.md §4); der Bildschirm
-    /// meldet es ohne Bedingung (B31 = A, Nutzer 24.11.2026). Bundestrainer: <see cref="OnNationalTacticsLeft"/>.
+    /// meldet es ohne Bedingung. Bundestrainer: <see cref="OnNationalTacticsLeft"/>.
     /// </summary>
     public void OnTacticsLeft(Club club)
     {

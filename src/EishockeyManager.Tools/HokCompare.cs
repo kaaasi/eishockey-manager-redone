@@ -21,9 +21,9 @@ public sealed record HokCompareReport(string Pair, string? PlayError, IReadOnlyL
 }
 
 /// <summary>
-/// <c>emtool abgleich &lt;a.hok&gt; &lt;b.hok&gt; [--gamedata ordner] [--seed n] [--alle]</c> (Spur abgleich-original, Teil 1):
+/// <c>emtool abgleich &lt;a.hok&gt; &lt;b.hok&gt; [--gamedata ordner] [--seed n] [--alle]</c>:
 /// Stand a importieren, ohne Eingriff bis zum Halt von b spielen (<see cref="GameState.Continue"/>), dann jedes Feld mit dem
-/// Import von b vergleichen. Feldklassen: <see cref="HokCompareClasses"/> (R15-D2 = A).
+/// Import von b vergleichen. Feldklassen: <see cref="HokCompareClasses"/>.
 /// </summary>
 /// <remarks>
 /// [APPROX] „Ohne Eingriff“ heißt im Remake: je Halt einmal <see cref="GameState.OnMainMenu"/> (Aufbau des Hauptmenüs, wie
@@ -199,7 +199,7 @@ public static class HokCompare
         if (!double.TryParse(original, NumberStyles.Float, CultureInfo.InvariantCulture, out var o)
             || !double.TryParse(remake, NumberStyles.Float, CultureInfo.InvariantCulture, out var r))
             return (original != remake, "Bereich: kein Zahlenwert");
-        // Veränderung seit a (Review P2-1): der Bereich wächst mit dem, was zwischen den Halten passiert, nicht mit dem Kontostand.
+        // Veränderung seit a: der Bereich wächst mit dem, was zwischen den Halten passiert, nicht mit dem Kontostand.
         double? s = null;
         if (rule.FromStart && double.TryParse(start, NumberStyles.Float, CultureInfo.InvariantCulture, out var sv))
             s = sv;
@@ -217,7 +217,7 @@ public static class HokCompare
         HokCompareSnapshot.Of(game).Concat(Invariants(game)).ToDictionary(e => e.Path, StringComparer.Ordinal);
 
     /// <summary>
-    /// Invarianten zufallsabhängiger Felder (R15-D2 = A): gelten im Original wie im Remake unabhängig vom Zufall und werden exakt
+    /// Invarianten zufallsabhängiger Felder: gelten im Original wie im Remake unabhängig vom Zufall und werden exakt
     /// verglichen. Spiele je Verein der laufenden Hauptrunde (min–max) und Zahl der Ergebnisse je Liga.
     /// </summary>
     public static IEnumerable<HokCompareEntry> Invariants(GameState game)

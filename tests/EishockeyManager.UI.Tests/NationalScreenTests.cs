@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Paket „wettbewerbe“, PR 6: „Spieler in WM-Kader“ und „WM Vorbereitung“ (Bundestrainer). Kein Videobeleg –
+/// „Spieler in WM-Kader“ und „WM Vorbereitung“ (Bundestrainer). Kein Videobeleg –
 /// geprüft werden Bedienung nach em.exe und dass bloßes Öffnen, Überfahren und Blättern nichts verändert.
 /// </summary>
 public class NationalScreenTests
@@ -88,7 +88,7 @@ public class NationalScreenTests
         d.Frame();
         Assert.Equal(before, StateFingerprint.Of(game));
 
-        game.NationalAccount = 10_000_000; // Konto des Bundestrainers (Spur finanzen-2)
+        game.NationalAccount = 10_000_000; // Konto des Bundestrainers
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
         {
             d.Move(5, 120);
@@ -100,7 +100,7 @@ public class NationalScreenTests
         d.Click(tile.X + 5, tile.Y + 5);
         d.Click(tile.X + 5, tile.Y + 5);
         Assert.Equal(["Nicht mehr als", "8 Freundschaftsspiele"], screen.Message.Lines);
-        Assert.NotNull(screen.Message.Short); // Integration Runde 11 (ui-meldungen, K2): Kurzmeldung 0x0C0B8 (Datei 0x3C2C5), ohne Knopf
+        Assert.NotNull(screen.Message.Short); // Kurzmeldung 0x0C0B8 (Datei 0x3C2C5), ohne Knopf
         d.Frame();
     }
 

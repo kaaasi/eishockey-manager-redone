@@ -3,12 +3,12 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Integration Runde 8, Welle 3 (Leitstelle): Anschlüsse, die laut Plan die Leitstelle setzt.
+/// Anschlüsse der Wettbewerbe an den Spielzustand (Verdrahtung).
 /// </summary>
 public class CompetitionWiringTests
 {
     /// <summary>
-    /// #193, berichtigt in Runde 13 (A009, Spur nationalteam): Das Freundschaftsspiel schreibt die Länderwerte nicht (kein
+    /// A009: Das Freundschaftsspiel schreibt die Länderwerte nicht (kein
     /// Aufrufer von 0x952C im Overlay 0xF8; DOSBox FILE18 → FILE19 unverändert). Erst das Verlassen der Aufstellung
     /// (Datei 0x41506) schreibt sie aus der Aufstellung des Bundestrainers (0x952C mit Manager 5).
     /// </summary>
@@ -61,7 +61,7 @@ public class CompetitionWiringTests
     }
 
     /// <summary>
-    /// R8W3I-01 (#269): [ORIGINAL] 0x37E2D/0x37E62 lädt den Spielstand einmal je Minute in lokale Variablen; 0x80CB
+    /// R8W3I-01: [ORIGINAL] 0x37E2D/0x37E62 lädt den Spielstand einmal je Minute in lokale Variablen; 0x80CB
     /// (0x38011) und 0x939A (0x3805A/0x3806E) bekommen den Stand vor den Toren dieser Minute. Gegenbeispiel: 1:2 vor
     /// Minute 59, der Heimverein gleicht in der Minute aus – das Original nimmt den Torhüter trotzdem heraus
     /// (own + 1 == other mit dem alten Stand). Gesucht wird ein Seed mit Ausgleich in der Minute; bei ihm muss der
@@ -89,7 +89,7 @@ public class CompetitionWiringTests
     }
 
     /// <summary>
-    /// R8W3I-02 (#270): [ORIGINAL] Nach dem Saisonende schreibt 0x4A9A1 Forderung und Laufzeit in den Kaderplatz, bevor
+    /// R8W3I-02: [ORIGINAL] Nach dem Saisonende schreibt 0x4A9A1 Forderung und Laufzeit in den Kaderplatz, bevor
     /// 0x4A9B3 vergleicht – die Untergrenze „bisheriges Gehalt“ wirkt dann nicht (Vergleich mit sich selbst).
     /// </summary>
     [Fact]
@@ -132,10 +132,10 @@ public class CompetitionWiringTests
     }
 
     /// <summary>
-    /// R8W3I-12 (#272): [ORIGINAL] 0x4A81B–0x4A9A1 rechnet und schreibt Forderung und Laufzeit ohne Levelabfrage; erst
+    /// R8W3I-12: [ORIGINAL] 0x4A81B–0x4A9A1 rechnet und schreibt Forderung und Laufzeit ohne Levelabfrage; erst
     /// 0x4A9DB (DGROUP 0xED8 = 0, Level 5) entscheidet, ob das Gehaltsfeld gefüllt wird. Nach dem Saisonende gilt also auch
-    /// auf Level 5 die eingegebene Laufzeit als bisherige und die Forderung als bisheriges Gehalt. Gegenbeispiel aus der
-    /// Nachprüfung: 3 Jahre und 2.300 DM, Eingabe 2 Jahre und 23.000 DM – vorher „zu kurz“ auf Level 5.
+    /// auf Level 5 die eingegebene Laufzeit als bisherige und die Forderung als bisheriges Gehalt. Gegenbeispiel:
+    /// 3 Jahre und 2.300 DM, Eingabe 2 Jahre und 23.000 DM – ergab fälschlich „zu kurz“ auf Level 5.
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -153,11 +153,11 @@ public class CompetitionWiringTests
         p.ContractYears = 3;
         p.MonthlySalary = 2_300;
         Assert.Equal(level >= 5, Contracts.DemandAfterYears(game, manager, p, 2) is null); // Feld nur bis Level 4 gefüllt
-        // #351 (Play-offs ohne Manager über den schnellen Weg): Mit dem anderen Zufallsverlauf liegt die Forderung auf Level 5
+        // Mit dem schnellen Weg der Play-offs ohne Manager und dem anderen Zufallsverlauf liegt die Forderung auf Level 5
         // bei 23.041 DM (Level 3: 19.768 DM); ein Gebot von 23.000 DM fiel an den Zufallszug (0x4A9A1). Angenommen wird ein Gebot
         // von 99.900 DM sicher über ContractRules.Accepts (weit über der Forderung); der Zweig years == current && salary >=
-        // currentSalary in Contracts.Decide ist dafür nicht nötig (KT-04, Review #463: Mutation dieses Zweigs bleibt grün).
-        // Ohne Zurückschreiben der Laufzeit lautet das Ergebnis TooShort (#364, PSW-03); geprüft wird also genau das
+        // currentSalary in Contracts.Decide ist dafür nicht nötig (KT-04: Eine Mutation dieses Zweigs bliebe grün).
+        // Ohne Zurückschreiben der Laufzeit lautet das Ergebnis TooShort (PSW-03); geprüft wird also genau das
         // Zurückschreiben.
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 2, 99_900, false, demandFilled: false));
         Assert.Equal((2, 99_900), (p.ContractYears, p.MonthlySalary));

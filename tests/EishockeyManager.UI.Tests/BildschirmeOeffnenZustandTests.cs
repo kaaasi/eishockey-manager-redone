@@ -9,7 +9,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// R12U-02 (#538, AGENTS.md §4): Bildschirme verändern den Spielzustand nicht durch bloßes Öffnen oder Zeichnen.
+/// Nach AGENTS.md §4 verändern Bildschirme den Spielzustand nicht durch bloßes Öffnen oder Zeichnen.
 /// Verglichen wird der gespeicherte Spielstand vor und nach <c>Host.Show</c> plus <c>Draw</c>, mit zwei Managern und
 /// <c>CurrentManager = 1</c>.
 /// </summary>
@@ -55,7 +55,7 @@ public class BildschirmeOeffnenZustandTests
     }
 
     /// <summary>
-    /// R12G-01 (#558): „Tag weiter“ lässt die Zeit in der Eingabe des Hauptmenüs vergehen, nicht beim Öffnen des Spieltag-Bildschirms.
+    /// „Tag weiter“ lässt die Zeit in der Eingabe des Hauptmenüs vergehen, nicht beim Öffnen des Spieltag-Bildschirms.
     /// </summary>
     [GameDataFact]
     public void MatchDayScreen_OpeningAndDrawingDoNotChangeGameState()
@@ -83,7 +83,7 @@ public class BildschirmeOeffnenZustandTests
         game.CurrentManager = 1;
         var menu = new MainMenuScreen(d.Host);
 
-        // #716 R14G2-02: der Bildschirm „Saisonende“ selbst im gültigen Saisonendzustand (Saisonrückblick vorhanden) – Zustand
+        // Der Bildschirm „Saisonende“ selbst im gültigen Saisonendzustand (Saisonrückblick vorhanden) – Zustand
         // vor dem Konstruktor sichern, dann Konstruktor, Host.Show, Zeichnen und Frames ohne Eingabe. Gegenprobe in
         // SeasonEndScreen (Konstruktor, Enter oder Draw) bei vorhandenem Saisonrückblick game.Managers[0].Money++ → rot.
         Assert.NotEmpty(game.History);

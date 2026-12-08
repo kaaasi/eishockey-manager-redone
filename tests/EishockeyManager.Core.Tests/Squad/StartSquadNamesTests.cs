@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-fix, Teil 3 (#736): Namen der Startkader. [ORIGINAL] Datei 0x5B0CC–0x5B2BE: Je Manager und Art füllt das Original
+/// Namen der Startkader. [ORIGINAL] Datei 0x5B0CC–0x5B2BE: Je Manager und Art füllt das Original
 /// die Kaderplätze (Anzahl DGROUP 0x169) der Reihe nach mit den Datenbanknamen seines Vereins (0x5AA34, Datenbankplatz läuft über
 /// alle Arten weiter); ist der Datenbankplatz leer, zieht 0x5AAA0 (66C3:0280) einen Namen dieser Art aus den Vereinen 0–11 ohne
 /// Managerverein, der im Pool noch nicht vorkommt. FILE01 (KÖLNER EC, 9 Verteidiger und 12 Stürmer in der Datenbank, 10/13 Plätze):

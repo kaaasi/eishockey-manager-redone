@@ -4,7 +4,7 @@ public sealed partial class GameState
 {
     /// <summary>
     /// Startwerte, Preis und Gehalt der Kaderplätze eines Managers (Spielstart und neuer Manager) aus dem gemeinsamen Strom
-    /// <see cref="Random"/> (Spur zufallsstrom, Teil 3; N3 = B). [ORIGINAL] Managerschleife der Spielvorbereitung nach dem
+    /// <see cref="Random"/>. [ORIGINAL] Managerschleife der Spielvorbereitung nach dem
     /// Platztausch, Datei 0x29DA4–0x29EF7 mit Basis DGROUP 0x4B42 [Start-Liga · 3 + Start-Stärke]
     /// (<see cref="SquadSetup.StartBase"/>): je Kaderplatz drei Würfe random(Basis − 2, Basis + 2) (Datei 0x29E00) – der erste ist
     /// die Kondition (Kaderplatz +0x10, Pool +0x15), der zweite die Technik (+0x11, Pool +0x16), der dritte wird verworfen –, dann

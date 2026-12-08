@@ -34,9 +34,9 @@ public class ScheduleTests
         Assert.Equal("ab cd ef gh ij kl", Letters(days[0], teams));
         Assert.Equal("da fc he jg li bk", Letters(days[1], teams));
         Assert.Equal("ia bd ch fk eg lj", Letters(days[10], teams));
-        Assert.Equal("ba dc fe hg ji lk", Letters(days[11], teams)); // Runde 2: Heimrecht getauscht
-        Assert.Equal(Letters(days[0], teams), Letters(days[22], teams)); // Runde 3 wie Runde 1
-        Assert.Equal(Letters(days[11], teams), Letters(days[33], teams)); // Runde 4 wie Runde 2
+        Assert.Equal("ba dc fe hg ji lk", Letters(days[11], teams)); // Spielrunde 2: Heimrecht getauscht
+        Assert.Equal(Letters(days[0], teams), Letters(days[22], teams)); // Spielrunde 3 wie 1
+        Assert.Equal(Letters(days[11], teams), Letters(days[33], teams)); // Spielrunde 4 wie 2
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class NewGameTests
     public void Create_RandomBundesligaClub_NeverTakesEuropeanCupParticipant()
     {
         // [ORIGINAL] Datei 0x29C78: ein Zufallsverein in Europapokal-Zeile 1 wird verworfen; beim Spielstart ist die Tabelle leer,
-        // getroffen wird Platz 0 der Startmischung (U15-c, kader-start Runde 14; vorher Verein 2).
+        // getroffen wird Platz 0 der Startmischung (U15-c, vorher Verein 2).
         for (var seed = 0; seed < 60; seed++)
         {
             var setup = new GameSetup();

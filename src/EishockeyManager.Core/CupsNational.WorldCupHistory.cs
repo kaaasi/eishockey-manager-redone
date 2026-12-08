@@ -1,8 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spielstand – Platzierungen aller bisherigen Weltmeisterschaften für die WM-Statistik (Spur nationalteam-2,
-/// em.exe Datei 0x3ADE1).
+/// Spielstand – Platzierungen aller bisherigen Weltmeisterschaften für die WM-Statistik (em.exe Datei 0x3ADE1).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -10,7 +9,7 @@ namespace EishockeyManager.Core;
 ///   Platzierung jeder bisherigen WM (0 beendet die Folge; Datei 0x3B22F–0x3B245). Die WM-Statistik zählt je Platz
 ///   1 … 8 die Punkte 9 − Platz und zeichnet die Flagge in Spalte k (WM k) und Zeile Platz; Plätze ab 9 zählen nicht
 ///   (Datei 0x3B1BA–0x3B229).</item>
-/// <item>[ORIGINAL] Schreibstelle Datei 0x311CF–0x31351 (Spur wettbewerbe-komplett Teil 2): Länge n der Folge am ersten
+/// <item>[ORIGINAL] Schreibstelle Datei 0x311CF–0x31351: Länge n der Folge am ersten
 ///   Land der Platzierungsspiele (DGROUP 0x5D5B); bei n &gt; 15 rücken alle zwölf Folgen um ein Byte nach vorn (die älteste
 ///   WM entfällt, Datei 0x31202–0x3125C), n = 15. Dann Byte n = 11 für alle zwölf Länder (0x31266–0x31291) und für die vier
 ///   Platzierungsspiele ab DGROUP 0xCFFB (Paare 0x5D5B/0x5D5C, der Erste des Paares mit dem besseren Platz) Platz i − 0xCFFB + 1 bzw. + 2

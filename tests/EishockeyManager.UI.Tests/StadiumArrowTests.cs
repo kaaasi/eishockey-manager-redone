@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.ManagerArea;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 1 (#535): Pfeile im Stadion über <see cref="ArrowPair"/> (em.exe Dateien 0x3DD89, 0x3E0BC).</summary>
+/// <summary>Pfeile im Stadion über <see cref="ArrowPair"/> (em.exe Dateien 0x3DD89, 0x3E0BC).</summary>
 public class StadiumArrowTests
 {
     [GameDataFact]
@@ -36,7 +36,7 @@ public class StadiumArrowTests
     }
 
     /// <summary>
-    /// #597 (R13IU-01): [ORIGINAL] Datei 0x3DAE0–0x3DB29 (Eintritt, y 189) und 0x3DFAB–0x3DFF4 (Stufe, y 210): je Pfeil j = 0, 1 zuerst die
+    /// [ORIGINAL] Datei 0x3DAE0–0x3DB29 (Eintritt, y 189) und 0x3DFAB–0x3DFF4 (Stufe, y 210): je Pfeil j = 0, 1 zuerst die
     /// Grundgrafik kb\4 (20 | 9 · j) 10 × 8 nach (192 + 10 · j | y) (Maske 0xC0), erst dann der 8 × 7 große Pfeil. Jeder Pfeil ist 10 Pixel breit.
     /// </summary>
     [GameDataFact]
@@ -62,7 +62,7 @@ public class StadiumArrowTests
     }
 }
 
-/// <summary>ui-rest Teil 3 (G7): Tabelle „Bau“ im Stadion (em.exe Datei 0x3D45F, Modus 1; Umschalten Datei 0x3DB5B).</summary>
+/// <summary>Tabelle „Bau“ im Stadion (em.exe Datei 0x3D45F, Modus 1; Umschalten Datei 0x3DB5B).</summary>
 public class StadiumBuildTableTests
 {
     [GameDataFact]

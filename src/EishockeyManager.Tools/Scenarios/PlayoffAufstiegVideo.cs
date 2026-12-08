@@ -7,7 +7,7 @@ using static EishockeyManager.Tools.Scenarios.WettbewerbeVideo;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur ui-rest (Runde 17), Teil 1: Seiten „Play-Off Spiele“ und „Aufstieg“ der Ligapaarungen mit dem Zustand der
+/// Seiten „Play-Off Spiele“ und „Aufstieg“ der Ligapaarungen mit dem Zustand der
 /// Referenzbilder. Jedes Bild heißt wie seine Vorlage; Vergleichswerte im PR und in <c>docs/wettbewerbe.md</c>.
 /// </summary>
 internal static class PlayoffAufstiegVideo

@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielberechnung-komplett, Teil 5: Penaltyschießen nach der Verlängerung (0x3901B). Fundstellen:
+/// Penaltyschießen nach der Verlängerung (0x3901B). Fundstellen:
 /// <c>docs/spielberechnung.md</c> §19.
 /// </summary>
 public class PenaltyShootoutTests
@@ -46,7 +46,7 @@ public class PenaltyShootoutTests
         var game = TestGames.Create(3);
         MatchEngine.EnsureTeamValues(game);
         var club = game.Clubs[game.Managers[0].ClubIndex];
-        // Spur wettbewerbe-regeln (A101, R15-E2 = C): Der Managerverein ist zum Zusehen markiert (Vereinsfeld 0x34 Bit 7); dann
+        // A101: Der Managerverein ist zum Zusehen markiert (Vereinsfeld 0x34 Bit 7); dann
         // schießt das Original Schuss für Schuss (Datei 0x390CB/0x390FA → 0x3917E, TacticsWriterLiveRulesTests). Dieser Test
         // prüft den Zweig ohne Markierung random(2, 5).
         game.SetWatchMode(club, evict: false, GameState.WatchOff);

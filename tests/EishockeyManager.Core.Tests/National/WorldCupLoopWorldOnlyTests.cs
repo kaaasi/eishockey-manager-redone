@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur national, Teil 2 (Runde 22): WM-Schleife und Modus „nur Weltkugel“ – Heilung ohne den WM-Kader (A497), Schritt (c) nach der
+/// WM-Schleife und Modus „nur Weltkugel“ – Heilung ohne den WM-Kader (A497), Schritt (c) nach der
 /// letzten Strafe beim Land des Bundestrainers (A498), Markt-Verfall ohne Untergrenze (A499), Zähler der WM-Spiele am Satz 5 statt am
 /// Vereinsplatz (A628) und Mischung der Länder am 29. April (A825). Fundstellen in <c>CupsNational.WorldCupLoop.cs</c>,
 /// <c>MatchEngine.National.cs</c> und <c>CupsWorld.cs</c>.
@@ -54,7 +54,7 @@ public class WorldCupLoopWorldOnlyTests
     /// <summary>
     /// A497: [ORIGINAL] Datei 0x55683–0x5571F und 0x07172: Die Heilung 0x07C12 läuft nur je Manager m &lt; DGROUP [0x386], der
     /// Satz 5 (WM-Kader) heilt nie. Ein verletzter Spieler des WM-Kaders bleibt über die ganze WM verletzt; ein verletzter Spieler
-    /// außerhalb des Kaders heilt weiter (Gegenprobe). Rot vor Teil 2: Modus 1 heilte alle Spieler (<c>HealInjuries</c>), der
+    /// außerhalb des Kaders heilt weiter (Gegenprobe). Vorher rot: Modus 1 heilte alle Spieler (<c>HealInjuries</c>), der
     /// Kaderspieler hatte am Saisonende 2 statt 4 Spiele Sperre.
     /// </summary>
     [Fact]
@@ -108,7 +108,7 @@ public class WorldCupLoopWorldOnlyTests
     /// <summary>
     /// A498 im Ablauf (Modus 1): Schritt (c) (Markt-Verfall von Manager 0, Datei 0x0718F–0x071CC) läuft nach den WM-Spielen der Tage mit
     /// Zähler ≡ 0/4 (mod 7) – außer die letzte Strafe des Tages traf das Land des Bundestrainers (0xA70E = 5, Datei 0x07172).
-    /// Über mehrere Startwerte kommen beide Fälle vor. Rot vor Teil 2: Verfall auch an den Tagen mit letzter Strafe beim eigenen Land.
+    /// Über mehrere Startwerte kommen beide Fälle vor. Vorher rot: Verfall auch an den Tagen mit letzter Strafe beim eigenen Land.
     /// </summary>
     [Fact]
     public void WorldOnly_StepC_SkippedWhenLastPenaltyHitCoachNation()
@@ -151,7 +151,7 @@ public class WorldCupLoopWorldOnlyTests
     }
 
     /// <summary>
-    /// A499: [ORIGINAL] Datei 0x071BB–0x071C8: Verfall ohne Untergrenze (FILE18 → FILE48: 57–59 → 47–49). Rot vor Teil 2: 50.
+    /// A499: [ORIGINAL] Datei 0x071BB–0x071C8: Verfall ohne Untergrenze (FILE18 → FILE48: 57–59 → 47–49). Vorher rot: 50.
     /// </summary>
     [Fact]
     public void MarketDecay_HasNoFloor()
@@ -171,7 +171,7 @@ public class WorldCupLoopWorldOnlyTests
     /// <summary>
     /// A628: [ORIGINAL] 0x30E7B (Torindex 0, Datei 0x30EA6; Wettbewerb 8, Datei 0x30F5F/0x31025) bucht Spiele, Tore und Strafen der WM
     /// am Kaderplatz des Satzes 5, nicht am Vereinsplatz (Datei 0x5492E–0x5499E, 0x542F4–0x54333). Über eine ganze WM bleiben Spiele,
-    /// Tore und Strafen der Kaderspieler deshalb unverändert. Rot vor Teil 2: jedes WM-Spiel zählte als Ligaspiel am Spieler.
+    /// Tore und Strafen der Kaderspieler deshalb unverändert. Vorher rot: jedes WM-Spiel zählte als Ligaspiel am Spieler.
     /// </summary>
     [Fact]
     public void WorldCup_OfCoach_LeavesClubCountersOfSquad()
@@ -191,7 +191,7 @@ public class WorldCupLoopWorldOnlyTests
 
     /// <summary>
     /// A825: [ORIGINAL] 0x35EDD mischt die Länder am 29. April (Datei 0x5644E, 20 Tausche = 40 Würfe aus dem gemeinsamen Strom), der
-    /// WM-Start beim Saisonwechsel (Datei 0x565F6) würfelt nicht. Rot vor Teil 2: die Reihenfolge stand am 29. April noch auf der
+    /// WM-Start beim Saisonwechsel (Datei 0x565F6) würfelt nicht. Vorher rot: die Reihenfolge stand am 29. April noch auf der
     /// alten Saison und wechselte erst in <see cref="GameState.StartNextSeason"/>.
     /// </summary>
     [Fact]

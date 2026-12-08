@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.ManagerArea;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// #841 (Spur nutzer-befunde, Teil 3): Kachel „Neuer“ öffnet wie im Original die Spielvorbereitung für weitere Manager
+/// Kachel „Neuer“ öffnet wie im Original die Spielvorbereitung für weitere Manager
 /// (em.exe Datei 0x45755 → 0x28165), nicht den Posteingang; der Posteingang bleibt über die Nachrichtenleiste erreichbar.
 /// </summary>
 public class AddManagerScreenTests
@@ -44,7 +44,7 @@ public class AddManagerScreenTests
     public void NewTile_AddsManager_WhoTakesTheNextTurn() => AddsManagerViaSetup(reload: false);
 
     /// <summary>
-    /// Review P1-1 (2026-11-14): nach dem Laden eines Spielstands warf „Los jetzt!“ (Managerliste des Lesers war ein Array).
+    /// Nach dem Laden eines Spielstands warf „Los jetzt!“ (Managerliste des Lesers war ein Array).
     /// </summary>
     [GameDataFact]
     public void NewTile_AfterLoad_AddsManager() => AddsManagerViaSetup(reload: true);
@@ -86,7 +86,7 @@ public class AddManagerScreenTests
         Assert.Equal(2, game.Managers.Count);
         Assert.Equal("Zweiter", game.Managers[1].Name);
         Assert.Equal(5, game.Managers[1].Head);
-        // Spur neuer-manager (#847): [ORIGINAL] Platztausch in die Start-Liga (Datei 0x29C3B–0x29CF7, 0x36169 Schalter 0x80) –
+        // [ORIGINAL] Platztausch in die Start-Liga (Datei 0x29C3B–0x29CF7, 0x36169 Schalter 0x80) –
         // der gewählte Verein (Kennung) steht danach auf dem gezogenen Platz; diese Saat zieht einen anderen als den eigenen.
         var placed = game.Managers[1].ClubIndex;
         Assert.NotEqual(club, placed);

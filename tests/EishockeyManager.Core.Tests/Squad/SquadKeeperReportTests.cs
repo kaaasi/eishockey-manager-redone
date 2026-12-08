@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 3 (WS-05, Review Runde 11): Der Rückfallweg von <see cref="TestSquadKeeper"/> (Spieler eines
+/// Der Rückfallweg von <see cref="TestSquadKeeper"/> (Spieler eines
 /// Computervereins ohne Kauf umsetzen) verdeckte, ob zu Saisonbeginn Vertragslose auf der Transferliste stehen. Jetzt meldet
 /// <see cref="TestSquadKeeper.KeepReport"/>, was passiert ist; die Proben unten machen es sichtbar und sichern ab, dass der
 /// Rückfallweg nur bei leerem Markt greift.

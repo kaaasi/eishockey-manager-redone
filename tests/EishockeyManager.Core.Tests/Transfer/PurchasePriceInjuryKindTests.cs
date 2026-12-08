@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 2: Spielerdaten im Modell (Inventur A360, A368, A369; P2 Nr. 8). Kaufpreis
+/// Spielerdaten im Modell (Inventur A360, A368, A369). Kaufpreis
 /// (Kaderplatz +0x2C, <see cref="Player.PurchasePrice"/>) und Verletzungsart (+0x17, <see cref="Player.InjuryKind"/>).
 /// Vorher rot: das Remake führte beide nicht (kein Feld; Spielerdaten-Fenster und Hinweiszeile ohne Werte).
 /// </summary>
@@ -136,7 +136,7 @@ public class PurchasePriceInjuryKindTests
                 }
             }
         }
-        // Keiner der 13 Spielstände hat einen verletzten Kaderplatz eines Managers (Stand 02.11.2026); die Prüfung der Art
+        // Keiner der 13 Spielstände hat einen verletzten Kaderplatz eines Managers; die Prüfung der Art
         // greift, sobald einer hinzukommt. Bis dahin ist die Art nur per Disassembly belegt (0x05B1A, 0x41A57–0x41AA4).
 
         var bought = OriginalSaveGame.Read(File.ReadAllBytes(OriginalSave("FILE07.HOK")));

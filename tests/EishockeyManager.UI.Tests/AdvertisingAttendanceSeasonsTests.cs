@@ -7,9 +7,9 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Integration Runde 6: Werbebewertung und Monatsletzter (Spur finanzen-werbung), Zuschauerstatistik (Spur
-/// heimspiel-statistik), Statusbit 0x40 (Spur saisonende-status) und die vermessenen Bildschirme (Spuren pixel-verein,
-/// pixel-wettbewerbe) zusammen über zwei Saisons im Modus 4 über die Oberfläche.
+/// Werbebewertung und Monatsletzter, Zuschauerstatistik,
+/// Statusbit 0x40 und die vermessenen Bildschirme
+/// zusammen über zwei Saisons im Modus 4 über die Oberfläche.
 /// </summary>
 public class AdvertisingAttendanceSeasonsTests : IDisposable
 {
@@ -44,7 +44,7 @@ public class AdvertisingAttendanceSeasonsTests : IDisposable
         var seasonsChecked = 0;
         for (var guard = 0; seasonsChecked < 2 && guard < 60000; guard++)
         {
-            me.Money = Math.Max(me.Money, 5_000_000); // #688 (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Statistik, Bewertung und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
+            me.Money = Math.Max(me.Money, 5_000_000); // (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Statistik, Bewertung und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
             d.Advance();
             if (d.Host.Current is not MainMenuScreen || game.NationalTurn)
                 continue;

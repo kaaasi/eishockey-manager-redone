@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-import-werte (Runde 21, N4 = C): Werte, die das HOK führt und der Import bisher verwarf. A607 Gehalt der Marktplätze
+/// Werte, die das HOK führt und der Import bisher verwarf. A607 Gehalt der Marktplätze
 /// (Kaderplatz Satz 4, +0x28), A624 Gegentore des Torhüters (+0x03; Datei 0xA3F7).
 /// </summary>
 public sealed class HokImportWerteTests

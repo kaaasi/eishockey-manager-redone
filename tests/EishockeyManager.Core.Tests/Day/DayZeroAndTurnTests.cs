@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur tagesablauf (Runde 15, #699 Punkte 1–3): Tag 0 mit Tagesabschluss vor dem ersten Menü, Listenwechsel-Wurf je Managerzug
+/// Tag 0 mit Tagesabschluss vor dem ersten Menü, Listenwechsel-Wurf je Managerzug
 /// und Neuaufstellung des Bundestrainers am Tag mit Ereignis vor den Menüs.
 /// </summary>
 /// <remarks>
@@ -29,7 +29,7 @@ public sealed class DayZeroAndTurnTests
     private static GameState Reload(GameState game) => SaveGame.Load(SaveGame.Save(game)).Game!;
 
     /// <summary>
-    /// Teil 1: Ein neues Spiel steht im ersten Menü schon nach dem Tageswechsel zu Tag 0 (Zähler 1, FILE01: 0x3B7 = 1); der
+    /// Ein neues Spiel steht im ersten Menü schon nach dem Tageswechsel zu Tag 0 (Zähler 1, FILE01: 0x3B7 = 1); der
     /// Finanztag ist 0. Vorher rot: <see cref="GameState.DayOpened"/> = false, Finanztag −1 (Tageswechsel erst nach dem Menü).
     /// </summary>
     [Theory]
@@ -44,7 +44,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 1: Der Tagesabschluss 0x3ED01 rechnet auch für Tag 0 (10. September) das Zinskonto: (1 % Sparbuch) · 3 / (30 + 1)
+    /// Der Tagesabschluss 0x3ED01 rechnet auch für Tag 0 (10. September) das Zinskonto: (1 % Sparbuch) · 3 / (30 + 1)
     /// Drittel-DM (Datei 0x3ED4F–0x3EE6B). Vorher rot: an Finanztag 0 kein Tagesabschluss (Zinskonto 0).
     /// </summary>
     [Fact]
@@ -64,7 +64,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 1, Saisonwechsel: Nach <see cref="GameState.StartNextSeason"/> ist Tag 0 der neuen Saison geöffnet (Datei 0x565A7 setzt
+    /// Saisonwechsel: Nach <see cref="GameState.StartNextSeason"/> ist Tag 0 der neuen Saison geöffnet (Datei 0x565A7 setzt
     /// den Zähler auf [0x6AF] = 0, der Hauptweg wechselt vor dem ersten Menü auf Zähler 1). Das Zinskonto enthält damit den 1. bis
     /// 10. September (Sommerpause 1.–9., Tag 0 = 10.). Vorher rot: neun Tage, Tag 0 nicht geöffnet.
     /// </summary>
@@ -91,7 +91,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe Teil 1 (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv, zwei Manager): Nach jedem Saisonwechsel steht das
+    /// Mehrsaisonprobe (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv, zwei Manager): Nach jedem Saisonwechsel steht das
     /// erste Menü nach dem Tageswechsel zu Tag 0 (Zähler 1, Finanztag 0, Werbebewertung des Tagesabschlusses 0x3F833); Speichern
     /// und Laden im ersten Menü sind bytegleich und rechnen Tag 0 kein zweites Mal; der erste „Tag weiter“ spielt Tag 0 und
     /// öffnet den nächsten Tag. Vorher rot: Tag 0 nach dem Saisonwechsel nicht geöffnet, Finanztag −1.
@@ -145,12 +145,12 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// R725-01, Mehrsaisonprobe über den Weg der Oberfläche (SeasonEndSummaryScreen → ContractsScreen): Der Saisonwechsel mit
+    /// Mehrsaisonprobe über den Weg der Oberfläche (SeasonEndSummaryScreen → ContractsScreen): Der Saisonwechsel mit
     /// Verhandlungen (<see cref="GameState.StartNextSeasonWithRenewals"/>) lässt Tag 0 geschlossen, weil dessen Tageswechsel offene
     /// Verhandlungen beendet; erst <see cref="GameState.ReturnToFirstActiveManager"/> nach den Verhandlungen öffnet ihn vor dem
     /// ersten Menü (Zähler 1, Finanztag 0, Werbebewertung des Tagesabschlusses 0x3F833). 4 Saisonwechsel, passiv und aktiv.
     /// Vorher rot (Mutant: <c>OpenStartDay()</c> in <c>ReturnToFirstActiveManager</c> entfernt): Tag 0 im ersten Menü nicht
-    /// geöffnet, Finanztag −1 – der Tageswechsel liefe erst nach dem ersten Menü (#699 Punkt 2).
+    /// geöffnet, Finanztag −1 – der Tageswechsel liefe erst nach dem ersten Menü.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -211,10 +211,10 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 2: Im Hot-Seat würfelt das Original den Listenwechsel von Manager 1 erst nach dem Menü von Manager 0 (Datei
+    /// Im Hot-Seat würfelt das Original den Listenwechsel von Manager 1 erst nach dem Menü von Manager 0 (Datei
     /// 0x54E3F–0x54EF4: Wurf 0x54E65–0x54E7C, dann Menü 0x54EB2, dann der nächste Manager). Das Weitergeben des Zugs zieht also
-    /// genau diesen Wurf und den Faktor des neuen Zugs (Datei 0x44E3F, seit Spur zufallsstrom A533) aus der Hauptquelle. Prüfung: Stand im Menü von Manager 0 sichern, Zug weitergeben; der geladene Stand mit
-    /// einem Wurf von Hand muss dieselbe Hauptquelle und dieselbe Transferliste haben. Vorher rot: alle Würfe vor dem ersten Menü,
+    /// genau diesen Wurf und den Faktor des neuen Zugs (Datei 0x44E3F, A533) aus der Hauptquelle. Prüfung: Stand im Menü von
+    /// Manager 0 sichern, Zug weitergeben; der geladene Stand mit einem Wurf von Hand muss dieselbe Hauptquelle und dieselbe Transferliste haben. Vorher rot: alle Würfe vor dem ersten Menü,
     /// das Weitergeben zieht nichts.
     /// </summary>
     [Theory]
@@ -233,7 +233,7 @@ public sealed class DayZeroAndTurnTests
         Assert.Empty(game.Continue()); // Zug an Manager 1
         Assert.Equal(1, game.CurrentManager);
         probe.TransferMarket.ListChangeTurn(probe);
-        // Runde 21, Spur zufallsstrom (A533, R21-D2 = A): Nach dem Wurf des Listenwechsels (Datei 0x54E65) beginnt das Menü von
+        // A533: Nach dem Wurf des Listenwechsels (Datei 0x54E65) beginnt das Menü von
         // Manager 1 (Datei 0x54EB2 → 0x44E22) und zieht den Faktor seines Zugs aus demselben Strom (Datei 0x44E3F) – vorher aus der
         // eigenen Quelle TurnRandom. Das Weitergeben zieht also zwei Würfe in dieser Reihenfolge.
         probe.DrawContractTurnFactor();
@@ -243,7 +243,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 2, Rundreise: Die Verteilung der Würfe auf die Managerzüge braucht kein neues Spielstandsfeld (sie folgt aus
+    /// Rundreise: Die Verteilung der Würfe auf die Managerzüge braucht kein neues Spielstandsfeld (sie folgt aus
     /// <see cref="GameState.CurrentManager"/> und dem Tag). Ein Lauf, der vor jedem Zug sichert und lädt, gleicht dem Lauf ohne
     /// Unterbrechung (Tag, Manager am Zug, Hauptquelle).
     /// </summary>
@@ -264,7 +264,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 3: Am Tag mit Ereignis stellt der Tageswechsel den Bundestrainer (Satz 5) vor den Menüs mit der gesicherten
+    /// Am Tag mit Ereignis stellt der Tageswechsel den Bundestrainer (Satz 5) vor den Menüs mit der gesicherten
     /// Einstellung neu auf (Datei 0x54D68–0x54DBA: 0x426BC bei 0x54D9E, 0x952C(5, 0) bei 0x54DAA), nach den Menüs nicht mehr
     /// (Datei 0x54F9C–0x54FBF: nur 0x952C(5, 1)). Vorher rot: Neuaufstellung erst nach den Menüs (<c>OnDayNationalTeam</c>).
     /// </summary>
@@ -295,11 +295,11 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Abnahme Teil 1 mit Originaldaten: Neustarts im ersten Menü (FILE01, FILE10, FILE27: Zähler 0x3B7 = 1) und der erste Tag einer
+    /// Abnahme mit Originaldaten: Neustarts im ersten Menü (FILE01, FILE10, FILE27: Zähler 0x3B7 = 1) und der erste Tag einer
     /// Folgesaison (FILE14) importieren mit geöffnetem Tag 0 und Finanztag 0; die Werbebewertung des HOK (Managersatz +0x173) ist
     /// die des Tagesabschlusses 0x3F833 zu Tag 0 (Datei 0x55230).
-    /// R725-02: kein Regressionstest, sondern Beleg der Lesart des Zählers (0x3B7 = 1 im ersten Menü = Tag 0 geöffnet). Der Test ist
-    /// auch ohne Teil 1 grün (Rückschaltprobe im Review), weil der Import Zinskonto und Bewertung aus dem HOK setzt
+    /// Kein Regressionstest, sondern Beleg der Lesart des Zählers (0x3B7 = 1 im ersten Menü = Tag 0 geöffnet). Der Test ist
+    /// auch ohne den Tagesabschluss zu Tag 0 grün (Rückschaltprobe), weil der Import Zinskonto und Bewertung aus dem HOK setzt
     /// (<c>ApplyOriginal</c> nach <c>BeginFirstTurn</c>). Den Code sichern die synthetischen Tests oben.
     /// </summary>
     [GameDataTheory]
@@ -320,12 +320,12 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Abnahme Teil 1, FILE02 → FILE03 (drei Spieltage bis 20.09.1993, Konto 500.000 → 737.354 DM): Im Original ist die Änderung
+    /// Abnahme FILE02 → FILE03 (drei Spieltage bis 20.09.1993, Konto 500.000 → 737.354 DM): Im Original ist die Änderung
     /// reiner Eintritt (237.354 DM = 13.962 Zuschauer zu 17 DM; bis zum Monatsletzten bucht der Tagesabschluss kein Zinskonto,
     /// HOK 0x02A0 = 0). Das Remake bucht auf demselben Weg nur Eintritt und hält das Zinskonto auf 0. [APPROX] Die Zuschauerzahl
-    /// hängt vom Zufall ab (FinanceRandom, R15-D2: kein bitgenauer Modus), deshalb kein exakter Kontovergleich.
-    /// R725-02: kein Regressionstest für Tag 0 – FILE02 hat Sparbuch 0, das Zinskonto bleibt auch ohne Tagesabschluss zu Tag 0 bei 0;
-    /// der Test belegt nur die Lesart (bis zum Monatsletzten nur Eintritt) und ist auch ohne Teil 1 grün.
+    /// hängt vom Zufall ab (FinanceRandom: kein bitgenauer Modus), deshalb kein exakter Kontovergleich.
+    /// Kein Regressionstest für Tag 0 – FILE02 hat Sparbuch 0, das Zinskonto bleibt auch ohne Tagesabschluss zu Tag 0 bei 0;
+    /// der Test belegt nur die Lesart (bis zum Monatsletzten nur Eintritt) und ist auch ohne den Tagesabschluss zu Tag 0 grün.
     /// </summary>
     [GameDataFact]
     public void Original_File02ToFile03_OnlyGateReceipts()

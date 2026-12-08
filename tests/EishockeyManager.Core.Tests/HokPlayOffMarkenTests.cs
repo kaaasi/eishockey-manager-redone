@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-play-off-marken (Runde 22, A612, #896): Marken (+30) der Play-off-Spiele in DGROUP 0xCCB2 + 14 · Spiel + Platz.
+/// A612: Marken (+30) der Play-off-Spiele in DGROUP 0xCCB2 + 14 · Spiel + Platz.
 /// Vorher zog der Import sie ab (<c>OriginalImport.Playoffs.cs</c> [APPROX]) und der Export schrieb sie nicht. Bedeutung
 /// (em.exe 0x32AA3, 0x376F0–0x377A3, 0x315E9): <see cref="PlayoffSeries.Marks"/>.
 /// </summary>
@@ -129,7 +129,7 @@ public sealed class HokPlayOffMarkenTests
     }
 
     /// <summary>
-    /// R924-02 (#928): <c>PlayoffSeries.MarksFromReport</c> – zwei Marken bei Verlängerung, Penaltyschießen (Sieger bzw. Zusatztore),
+    /// <c>PlayoffSeries.MarksFromReport</c> – zwei Marken bei Verlängerung, Penaltyschießen (Sieger bzw. Zusatztore),
     /// sonst 0, auch bei Spielwertung. Mutation <c>false &amp;&amp; (…)</c> in <c>Playoffs.cs</c> muss rot werden.
     /// </summary>
     [Fact]
@@ -143,7 +143,7 @@ public sealed class HokPlayOffMarkenTests
     }
 
     /// <summary>
-    /// R924-01 (#928): Fünftes Spiel mit 2:2 vor dem Spiel und Heimsieg: Der Tausch 0x316C9 entfällt (Siegbyte 0x14 nur bei Seriensieg
+    /// Fünftes Spiel mit 2:2 vor dem Spiel und Heimsieg: Der Tausch 0x316C9 entfällt (Siegbyte 0x14 nur bei Seriensieg
     /// des Gastes, Datei 0x3168B → 0x3173A), die Marken bleiben beim Heimverein (0x31701–0x31734). Mutation
     /// <c>var onAway = true;</c> in <c>OriginalExport.Cups.cs</c> muss rot werden.
     /// </summary>
@@ -201,9 +201,9 @@ public sealed class HokPlayOffMarkenTests
     [Fact]
     public void PlayDate_RecordsMarksPerGame()
     {
-        // Spur live-verschraenkt Teil 2 (Runde 26, S01, R21-D2 = A, R15-E2 = C): Saat 8 statt 7 – der Ligaspieltag rechnet je
+        // Saat 8 statt 7 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 7 ist die Vorbedingung verfehlt. Rückschaltprobe siehe PR #1032. Die Probe hängt an der Saat.
+        // ersten Ligaspieltag; mit 7 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
         var game = NewGame.Create(TestGames.CreateDatabase(), Setup(), 8);
         TestSeason.PlayRegularSeason(game);
         for (var guard = 0; game.Playoffs is null || game.Playoffs.Rounds.Count < 2; guard++)

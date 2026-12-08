@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
 /// Gemerkte Seite der Kacheln „Tabelle Europapokal“ (Tabellen, Platz 4) und „Europapokal“ (Paarungen, Platz 4) – B10 (A268,
-/// A269), Spur wettbewerbe-anzeige Teil 1.
+/// A269).
 /// <list type="bullet">
 /// <item>[ORIGINAL] „Tabelle Europapokal“ übergibt dem Seitenwähler 0x3A88A (Stub 0xF8:0x3E) die Seite aus DGROUP 0x511F + 4 =
 ///   0x5123 und merkt dessen Rückgabe dort (Datei 0x45852–0x45865); „Europapokal“ der Paarungen ebenso mit DGROUP 0x5122 + 4 =

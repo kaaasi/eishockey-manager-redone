@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 3 (S04: A292, A436, F068; <c>docs/analyse/live-spieltag.md</c> §8): Seiten nach dem Drittel.
+/// (S04: A292, A436, F068; <c>docs/analyse/live-spieltag.md</c> §8): Seiten nach dem Drittel.
 /// Erwartete Werte aus der Nachbildung <c>tools/reverse-engineering/live/drittelseiten.py</c> (0x37A62 Datei 0x3858C–0x386CD und
 /// Seitenwähler 0x3A88A Datei 0x3A8A3–0x3AA01 aus den Bytes von em.exe).
 /// </summary>

@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saisonwechsel, Teil 3 (S-K4, P2 Nr. 13): Ewige Tabelle nach dem Austausch – Ligapunkte der nächsten Saison, Platz der
+/// (S-K4, P2 Nr. 13): Ewige Tabelle nach dem Austausch – Ligapunkte der nächsten Saison, Platz der
 /// gespielten (em.exe Datei 0x563AF → 0x5667A; DOSBox-Beleg `file14_3`, docs/archiv/analyse/re-saisonwechsel.md §4).
 /// </summary>
 public class SaisonwechselEwigeTabelleTests
@@ -80,7 +80,7 @@ public class SaisonwechselEwigeTabelleTests
     [Fact]
     public void ForcedRelegation_CountsWithSecondLeaguePoints()
     {
-        // Zwangsabstieg (Teil 2) läuft vor der Ewigen Tabelle (em.exe 0x55F17 vor 0x563AF): Platz 9 der Bundesliga, danach
+        // Zwangsabstieg läuft vor der Ewigen Tabelle (em.exe 0x55F17 vor 0x563AF): Platz 9 der Bundesliga, danach
         // 2. Liga → 20 + 12 − 8 = 24 statt 40 + 12 − 8 = 44.
         var game = SaisonwechselZwangsabstiegTests.Create(seed: 41, clubs: 5);
         var record = SaisonwechselZwangsabstiegTests.PlaySeason(game, _ => -700_000, League.Bundesliga, null, 5);

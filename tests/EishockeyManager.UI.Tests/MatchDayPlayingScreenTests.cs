@@ -5,8 +5,8 @@ using EishockeyManager.UI.Screens;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur nutzer-befunde, #838: „Spiele laufen“ lief in der Nutzerprobe (main 01ed8a5) in ≈ 2–3 s durch (3 Bilder je Minute),
-/// das Original nach Schätzung des Nutzers ≈ 20 s. Das Original wartet ohne Anzeige nicht (einzige Pause 0x37CB7 im Zweig
+/// „Spiele laufen“ soll nicht in ≈ 2–3 s durchlaufen (3 Bilder je Minute); das Original braucht nach Schätzung des Nutzers
+/// ≈ 20 s. Das Original wartet ohne Anzeige nicht (einzige Pause 0x37CB7 im Zweig
 /// mit Anzeige); die Dauer ist Rechenzeit, im Remake [APPROX] 1/3 s je Minute.
 /// </summary>
 public class MatchDayPlayingScreenTests

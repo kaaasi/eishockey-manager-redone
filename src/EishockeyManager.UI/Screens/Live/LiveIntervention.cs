@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Eingriff im Spiel über Kopf/Logo (Spur livespiel-ui-2, B3; <c>docs/archiv/analyse/re-livespiel.md</c> §4, §10, §15): Datei 0x5434C
+/// Eingriff im Spiel über Kopf/Logo (B3; <c>docs/archiv/analyse/re-livespiel.md</c> §4, §10, §15): Datei 0x5434C
 /// mit der Schleife 0x48E28 – Aufstellung bzw. Taktik mit Kennwert „im Spiel“, Wechsel über den Knopf unten rechts, bis einer
 /// der beiden Bildschirme verlassen wird; danach zurück in den Live-Bildschirm.
 /// </summary>
@@ -29,7 +29,7 @@ public static class LiveIntervention
         mode == InterventionMode.Lineup ? Lineup(host, back) : Tactics(host, back);
 
     /// <summary>
-    /// Wie <see cref="Open"/> für das Nationalteam des Bundestrainers (A455, Spur national Teil 4). [ORIGINAL] Vereinsfeld 0x16 = 6
+    /// Wie <see cref="Open"/> für das Nationalteam des Bundestrainers (A455). [ORIGINAL] Vereinsfeld 0x16 = 6
     /// → 0x5434C mit Manager 5 (Datei 0x38FC0–0x38FED), 0x48E28 ohne Ausnahme: Aufstellung 0x40364 auf den Kaderplätzen des
     /// Satzes 5 mit Kennwert DGROUP 0x2D6 + 5 = 5 bzw. Taktik 0x47F2B mit 1 (<see cref="NationalCoach.ClickPlayerInMatch"/>).
     /// </summary>

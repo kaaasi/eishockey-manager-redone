@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spur saison, Teil 3 (S-K6-c, docs/archiv/analyse/re-runde-13.md): Fair-Play-Prämie des Saisonendes über die Liga der nächsten
+/// (S-K6-c, docs/archiv/analyse/re-runde-13.md): Fair-Play-Prämie des Saisonendes über die Liga der nächsten
 /// Saison in deren gemischter Satzfolge.
 /// </summary>
 /// <remarks>
@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 /// der abgelaufenen Saison, wandern mit dem Vereinssatz (0x36169) und werden erst danach gelöscht (Datei 0x5647A–0x56497);
 /// Nachrücker aus den ligalosen Vereinen haben 0. Prämie, wenn der Erste der Verein des Managers ist (Datei 0x2A29D).
 /// Topscorer und Torhüter (Datei 0x5576B, vor dem Austausch) bleiben bei der alten Liga.
-/// Die Sortierung entspricht <see cref="FairPlayTable"/> (StatisticsClub.cs, Spur ui-rest); die Anzeige der Tabelle zwischen
+/// Die Sortierung entspricht <see cref="FairPlayTable"/> (StatisticsClub.cs); die Anzeige der Tabelle zwischen
 /// 29. April und Saisonstart (im Original schon die neue Liga mit 0 Minuten) ist im Remake nicht erreichbar – der Bildschirm
 /// „Saisonende“ führt direkt in die neue Saison.
 /// </remarks>
@@ -40,7 +40,7 @@ public sealed partial class GameState
     /// </summary>
     /// <remarks>
     /// [APPROX] Rückfall auf die Indexfolge: Im Original gibt es immer eine Satzfolge (DGROUP 0x7C0 ff.); nur bei gleichen
-    /// Strafminuten entscheidet die Reihenfolge, daher ist die Abweichung auf Spielstände ohne gespeicherte Folge begrenzt (R13IS-02, #592).
+    /// Strafminuten entscheidet die Reihenfolge, daher ist die Abweichung auf Spielstände ohne gespeicherte Folge begrenzt.
     /// </remarks>
     private IEnumerable<int> NextLeagueOrder(SeasonRecord record, League league)
     {

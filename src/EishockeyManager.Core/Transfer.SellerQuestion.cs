@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Offene Frage an einen verkaufenden Manager (Spur kader-transfer, Teil 4, A258). [ORIGINAL] Datei 0x47655–0x47743: Text
+/// Offene Frage an einen verkaufenden Manager (A258). [ORIGINAL] Datei 0x47655–0x47743: Text
 /// DGROUP 0xD98 „Nehmen Sie das Angebot (“ + Betrag + 0x14D5 „ DM)“, Zeile 2 0xD9C „für “ + Name + 0xDA0 „ an ?“, Knöpfe
 /// 0x12D5 „Na gut.“ / 0x12D9 „Nein !“, Meldung/Frage 0x4C246 (Stub 0x120:0x7A) an den Besitzer des Spielers (Pool +0x1A).
 /// </summary>

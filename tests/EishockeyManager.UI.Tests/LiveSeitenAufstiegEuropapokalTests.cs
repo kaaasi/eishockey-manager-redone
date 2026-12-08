@@ -8,9 +8,9 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur live-seiten-rest (Rest S04, R26-E2 = C; <c>docs/analyse/live-spieltag.md</c> §11): Aufstiegsrunde (Seite 2) und Europapokal
+/// (Rest S04; <c>docs/analyse/live-spieltag.md</c> §11): Aufstiegsrunde (Seite 2) und Europapokal
 /// (Seite 3/5) im Spielablauf – 0x31CD5 mit Merker „im Spiel“ [bp+0xA] und Terminzahl aus dem Seitenwähler (Datei 0x3AAA4–0x3ABCE),
-/// Nachbildung <c>tools/reverse-engineering/live/aufstieg_europapokal.py</c>. Vor der Spur rot: die Seiten entfielen
+/// Nachbildung <c>tools/reverse-engineering/live/aufstieg_europapokal.py</c>. Vor der die Seiten entfielen
 /// (<see cref="LivePageScreens.Create"/> lieferte keinen Bildschirm), die zweite Aufstiegsgruppe fehlte in der Folge.
 /// </summary>
 public sealed class LiveSeitenAufstiegEuropapokalTests
@@ -57,7 +57,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Grenze c = Terminzahl + Merker „Drittelpause“ aus dem Seitenwähler (aufstieg_europapokal.py Teil 1, Europapokal
+    /// [ORIGINAL] Grenze c = Terminzahl + Merker „Drittelpause“ aus dem Seitenwähler (aufstieg_europapokal.py Europapokal
     /// Gruppe 1 mit DGROUP 0x7AF = 2: Minute 0 → (2, 0), 20/40 → (1, 1), 60 → (2, 0), 65/70 → (1, 0)).
     /// </summary>
     [Theory]
@@ -71,7 +71,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         Assert.Equal(expected, EuropeanCupScreen.ShownGames(2, minute));
 
     /// <summary>
-    /// [ORIGINAL] 0x31CD5 (aufstieg_europapokal.py Teil 2): Ergebnis für g &lt; c und im Spiel auch g = c; Termin nur ohne „im Spiel“,
+    /// [ORIGINAL] 0x31CD5 (aufstieg_europapokal.py): Ergebnis für g &lt; c und im Spiel auch g = c; Termin nur ohne „im Spiel“,
     /// in der ersten Zeile und für g ≥ c.
     /// </summary>
     [Fact]
@@ -91,7 +91,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     /// Aufstiegsrunde am ersten Gruppenspieltag (Play-off-Spiel 0) mit „Drittelpause 2.Liga“ (3) und „Drittelpause Oberliga“ (6):
     /// nach Minute 20 beide Gruppenseiten ([ORIGINAL] Datei 0x38699–0x386C5), Gruppe 0 mit dem laufenden Stand in der Spalte des
     /// Hinspiels, ohne Termine, Tabelle noch ohne den Spieltag; nach Minute 60 die Tabelle mit dem Spieltag (0x30852, Datei 0x38691).
-    /// Vor der Spur rot: eine Seite (nur Gruppe 0), ohne Bildschirm.
+    /// Vor der eine Seite (nur Gruppe 0), ohne Bildschirm.
     /// </summary>
     [Fact]
     public void PromotionDay_BothGroups_RunningScore_NoDates()
@@ -113,7 +113,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         Assert.Equal([LivePageKind.PromotionRound, LivePageKind.PromotionRound], pages.Select(p => p.Kind));
         Assert.Equal([League.ZweiteLiga, League.Oberliga], pages.Select(LivePageScreens.PromotionLeague));
 
-        // R1042-P3-1 (#1045): [ORIGINAL] Meldungsfilter der zweiten Gruppe Datei 0x3A8C5–0x3A8F5: Index 6 (Drittelpause Oberliga) bzw.
+        // -1: [ORIGINAL] Meldungsfilter der zweiten Gruppe Datei 0x3A8C5–0x3A8F5: Index 6 (Drittelpause Oberliga) bzw.
         // 7 (Ergebnisse Oberliga) – bei „Oberliga“ aus bleibt nur die Seite der Gruppe 0. Rot bei entfernter Bedingung in LivePageScreens.For.
         game.Options.Reports[6] = false;
         Assert.Equal([League.ZweiteLiga], LivePageScreens.For(game, day, 20).Select(LivePageScreens.PromotionLeague));
@@ -228,7 +228,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
             else if (d.Host.Current is LiveMatchScreen screen && screen.Session.Day?.Matches[0].Competition == competition)
                 return (d, screen);
             else if (d.Host.Current is LiveMatchScreen)
-                d.Press(Key.Escape); // andere Termine überspringen (Enter/Escape, #205)
+                d.Press(Key.Escape); // andere Termine überspringen (Enter/Escape)
             else
                 d.Frame();
         }
@@ -238,7 +238,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     /// <summary>
     /// Europapokal-Termin im Live-Spiel mit „Europapokal“ (11) und „Drittelpause 1.Liga“ (0): nach 20, 40 und 60 „Europacup
     /// Gruppe1“ mit dem laufenden Stand der Managerpaarung, ohne Termine; Tabelle bis 40 ohne, nach 60 mit dem Termin
-    /// (eisbaeren_f51_03314 bzw. eisbaeren_f20_02951). Vor der Spur rot: keine Seite.
+    /// (eisbaeren_f51_03314 bzw. eisbaeren_f20_02951). Vor der keine Seite.
     /// </summary>
     [GameDataFact]
     public void EuropeanCupDay_PagesWithRunningScore()

@@ -3,12 +3,12 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur v-rest, Teil 2 (A913, #948): Die Spielabrechnung 0x544C0 läuft auch vor einer Spielwertung und prüft die Manager in
+/// A913: Die Spielabrechnung 0x544C0 läuft auch vor einer Spielwertung und prüft die Manager in
 /// Indexreihenfolge. [ORIGINAL] Heimverein und Managerwert 100 → Ende (Datei 0x54589), sonst Zuschauer (Datei 0x5464A); Gastverein
 /// und Managerwert 100 → Ende (Datei 0x547AA); danach die eingespielte Reihe des Managers (Datei 0x548A8, random(0, 4) je
 /// Kaderplatz). Manager mit kleinerem Index als der nicht spielfähige ziehen also Zuschauer und Reihen vor dem Eintrag 0:2/2:0.
 /// Vorher rot: Die Spielwertung zog vor dem Eintrag nichts (Zuschauer erst in der Abrechnung, keine Reihen).
-/// Erwartete Züge aus einem Zwillingsstrom (R21-D2 = A: erwartete Werte aus der Originalreihenfolge).
+/// Erwartete Züge aus einem Zwillingsstrom (erwartete Werte aus der Originalreihenfolge).
 /// </summary>
 public class SpielwertungVorbereitungTests
 {
@@ -94,7 +94,7 @@ public class SpielwertungVorbereitungTests
     }
 
     /// <summary>
-    /// A961 (R23-E1 = A, Nutzer 23.11.2026): Die Manager mit kleinerem Index als der nicht spielfähige durchlaufen in 0x544C0 vor
+    /// A961: Die Manager mit kleinerem Index als der nicht spielfähige durchlaufen in 0x544C0 vor
     /// dem Abbruch den ganzen Managerblock. [ORIGINAL] Kaderplatzschleife Datei 0x548A8–0x549BB: Aufgestellte (+0x0A ≠ 0, +0x15 ≠ 0)
     /// zählen ein Spiel im Feld des Wettbewerbs (Datei 0x54918–0x5499E; 1 = Pokal, 8 = Europapokal, sonst Liga), danach Belastung
     /// aller Kaderplätze auf 50 … 150 (Datei 0x549A2–0x549BB). Der nicht spielfähige Manager zählt nichts (Ende 0x547BD).
@@ -137,7 +137,7 @@ public class SpielwertungVorbereitungTests
     }
 
     /// <summary>
-    /// #978: Eigener Fall Europapokalfeld. [ORIGINAL] Das Wettbewerbsfeld des Spiels ([bp+0xA]) ist beim Europapokal 8 (Datei
+    /// Eigener Fall Europapokalfeld. [ORIGINAL] Das Wettbewerbsfeld des Spiels ([bp+0xA]) ist beim Europapokal 8 (Datei
     /// 0x54918–0x5499E): Der Aufgestellte zählt das Spiel im Europapokalfeld, nicht im Pokal- oder Ligafeld des Kaderplatzes.
     /// Der nicht spielfähige Gast zählt nichts; die Belastung des Heimvereins wird wie beim Ligaspiel begrenzt.
     /// </summary>

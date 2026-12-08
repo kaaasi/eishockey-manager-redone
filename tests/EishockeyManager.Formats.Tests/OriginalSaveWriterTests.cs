@@ -1,7 +1,7 @@
 namespace EishockeyManager.Formats.Tests;
 
 /// <summary>
-/// Spur hok-export, Teil 1: <see cref="OriginalSaveWriter"/> schreibt einen Original-Spielstand von Grund auf (synthetisch, ohne
+/// <see cref="OriginalSaveWriter"/> schreibt einen Original-Spielstand von Grund auf (synthetisch, ohne
 /// Originaldaten); <see cref="OriginalSaveGame.Read"/> liest Kopf, Blöcke und beide Prüfsummen zurück.
 /// </summary>
 public sealed class OriginalSaveWriterTests
@@ -49,7 +49,7 @@ public sealed class OriginalSaveWriterTests
     }
 
     /// <summary>
-    /// B4 (Review 2026-11-10): Spielstand-ID, Füllbyte und Startschlüssel folgen aus dem Inhalt – gleicher Inhalt gleiche Werte,
+    /// Spielstand-ID, Füllbyte und Startschlüssel folgen aus dem Inhalt – gleicher Inhalt gleiche Werte,
     /// ein anderes Byte eine andere ID (das Original weist eine in der Sitzung schon geladene ID ab); ID im Bereich der Originale.
     /// </summary>
     [Fact]
@@ -78,7 +78,7 @@ public sealed class OriginalSaveWriterTests
     }
 
     /// <summary>
-    /// B2 (Review 2026-11-10, R727P-02): Umlaute wie in Datenbank und Originalständen – Ö als CP437 0x99, Ä/Ü/ß als <c>[ ] ~</c>;
+    /// Umlaute wie in Datenbank und Originalständen – Ö als CP437 0x99, Ä/Ü/ß als <c>[ ] ~</c>;
     /// 0x5C (zeigt das Original als Rückstrich) kommt nie vor.
     /// </summary>
     [Theory]

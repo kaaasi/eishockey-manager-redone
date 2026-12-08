@@ -5,11 +5,11 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Geräteeinstellungen des Remakes: Lautstärke Effekte, Vollbild, automatisch speichern. Jede Änderung gilt sofort und wird
-/// gespeichert. Geöffnet über den Zusatzknopf „Gerät“ im Optionsfenster (<see cref="GameOptionsScreen.DeviceButton"/>, #836).
+/// gespeichert. Geöffnet über den Zusatzknopf „Gerät“ im Optionsfenster (<see cref="GameOptionsScreen.DeviceButton"/>).
 /// </summary>
 /// <remarks>
 /// Der Einstellungsbildschirm des Originals (em.exe 0x2CD1C, DOSBox-Bilder 48–51) ist <see cref="GameOptionsScreen"/>; ihn
-/// öffnet die Kachel „Einstellungen“ (#836). Die Torszenen (Index 9) schaltet nur dieser Bildschirm. [APPROX] Die Geräteeinstellungen (Lautstärke, Vollbild,
+/// öffnet die Kachel „Einstellungen“. Die Torszenen (Index 9) schaltet nur dieser Bildschirm. [APPROX] Die Geräteeinstellungen (Lautstärke, Vollbild,
 /// automatisch speichern) gibt es im Original nicht; ihr Layout ist neu, aber aus den Bausteinen des Originals gebaut:
 /// Fenster wie die Hinweise (Rahmen kb\2 orange auf Hintergrund kb\22), Pfeile ▲▼ aus kb\4 wie bei der Taktik,
 /// Lampen aus kb\3 (grün = an, rot = aus), Knopf aus kb\2.

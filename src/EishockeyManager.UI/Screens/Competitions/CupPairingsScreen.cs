@@ -6,7 +6,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 public sealed record CupPairingRow(int Home, int Away, int HomeGoals, int AwayGoals);
 
 /// <summary>
-/// „Gruppe n   m.Spieltag“ (Paarungen → WM, #194): die drei Begegnungen eines WM-Gruppenspieltags mit Flaggen und
+/// „Gruppe n   m.Spieltag“ (Paarungen → WM): die drei Begegnungen eines WM-Gruppenspieltags mit Flaggen und
 /// Ergebnis. Zeigt nur vorhandenen Zustand; die Pfeile blättern die fünf Spieltage, „Gruppe 2“/„Gruppe 1“ wechselt die
 /// Gruppe, „Endrunde“ öffnet „WM-Endrundenspiele“, dessen Knopf „Gruppe“ hierher zurückführt.
 /// </summary>
@@ -37,7 +37,7 @@ public sealed record CupPairingRow(int Home, int Away, int HomeGoals, int AwayGo
 /// <item>[ORIGINAL] Klick auf eine Flagge ruft das Gegner-Fenster 0x128:0x2A mit Seite 2 (Datei 0x302AA,
 ///   <see cref="FlagAt"/>, <see cref="TeamInfoWindow"/>).</item>
 /// <item>[ORIGINAL] Die zuletzt gewählte Seite (DGROUP 0x5127, Datei 0x458A2–0x458BB) merkt <see cref="WorldCupPairingsPages"/>
-///   (A293; B10 prüft A268, Runde 25).</item>
+///   (A293; B10 prüft A268).</item>
 /// <item>[APPROX] Rechtsklick und Esc kehren ins Menü zurück; gedrückte Pfeile (Quelle y + 10) werden nicht gezeigt.</item>
 /// </list>
 /// </remarks>

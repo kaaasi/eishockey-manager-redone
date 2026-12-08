@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-rest (Runde 17), Teil 3: Spielplan und Start (A113, A142).
+/// Spielplan und Start (A113, A142).
 /// </summary>
 public class LeaguePlanTests
 {

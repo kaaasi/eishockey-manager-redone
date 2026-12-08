@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// R7-04 (#202): Der Energiewert der Freundschaftsspiele ist unabhängig von der Konstante des Produktcodes belegt.
+/// Der Energiewert der Freundschaftsspiele ist unabhängig von der Konstante des Produktcodes belegt.
 /// [ORIGINAL] em.exe Datei 0x3BB51: <c>mov byte [bx+0x5DD6], 0x46</c> (Kaderfeld 0x13 des Nationalkaders = 70).
 /// </summary>
 public class FriendlyMatchEnergyTests

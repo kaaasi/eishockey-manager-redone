@@ -5,8 +5,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Review-Befund R6-R01 (Integration Runde 6, P2): Lampe 4 (freie Werbefläche, Spur pixel-verein) kannte nur eine
-/// Eistafel; seit #133 (Spur finanzen-werbung) gibt es zwei mit eigener Freigabe. [ORIGINAL] em.exe Datei
+/// Lampe 4 (freie Werbefläche) kannte nur eine
+/// Eistafel; es gibt aber zwei mit eigener Freigabe. [ORIGINAL] em.exe Datei
 /// 0x42C09–0x42C1E (Fläche 9, Überdachung HALLE) und 0x42C20–0x42C35 (Fläche 10, Kühlanlage MEGAFROST) prüfen jede
 /// Tafel getrennt.
 /// </summary>

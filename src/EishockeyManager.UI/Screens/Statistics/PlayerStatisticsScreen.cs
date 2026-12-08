@@ -38,13 +38,13 @@ public enum PlayerStatisticsView
 /// <item>[ORIGINAL] Knöpfe nie gedrückt (0x4BFF2: Zustand immer 0, die übergebene Farbe 17 bzw. 10 bleibt ungenutzt):
 ///   Bild kb\2 (17 | 179) 57 × 12, Text Mini zentriert x … x + 59, Grundlinie y + 7, Farbe 29, Schatten 1 (Datei
 ///   0x4C154–0x4C188). Texte der Ansicht „LIGA“/„MANAGER“ aus DGROUP 0x974/0x978 (Großbuchstaben; der Titel nutzt
-///   „Liga“/„Manager“). Am Video bestätigt (<c>folge15_01007</c>, Spur statistiken-verein). Escape verlässt wie die
-///   rechte Maustaste ([APPROX] Komfort, bleibt nach B11 = A, Nutzer 24.11.2026).</item>
+/// „Liga“/„Manager“). Am Video bestätigt (<c>folge15_01007</c>). Escape verlässt wie die
+/// rechte Maustaste ([APPROX] Komfort, bleibt).</item>
 /// <item>[ORIGINAL] Linksklick auf eine Zeile öffnet das Spielerdaten-Fenster 0x041AC (Datei 0x26B13–0x26BF5), wenn der
 ///   Spieler im Kader eines Managers steht: Zeile = (y − erste Grundlinie + 4) / 7 des Blocks, dessen erste Grundlinie − 5
 ///   über y liegt (x wird nicht geprüft); das Fenster öffnet für diesen Manager (DGROUP 0xA70E vorübergehend gesetzt),
 ///   Sichtbarkeit nach <see cref="Team.PlayerDataContext.Create"/>. Feld „Kaufpreis“ = Kaderplatz +0x2C
-///   (<see cref="Team.PlayerDataWindow.PurchasePrice"/>; Anschluss aus kader-transfer Teil 2, A360, Integration Runde 11).</item>
+/// (<see cref="Team.PlayerDataWindow.PurchasePrice"/>, A360).</item>
 /// </list>
 /// </remarks>
 public sealed class PlayerStatisticsScreen : Screen
@@ -119,7 +119,7 @@ public sealed class PlayerStatisticsScreen : Screen
         var p = e.Player;
         if (e.IsGoalie)
             return CompetitionWidgets.Number(p.GoalsAgainst, 3);
-        // #1100: Tore aus Pool +0x1B (im Managerkader die Ligatore, Datei 0x25E6E; PlayerRankingEntry.Goals).
+        // Tore aus Pool +0x1B (im Managerkader die Ligatore, Datei 0x25E6E; PlayerRankingEntry.Goals).
         return CompetitionWidgets.Number(e.Goals + p.Assists, 2) + "(" + CompetitionWidgets.Number(e.Goals, 2) + "/"
                + CompetitionWidgets.Number(p.Assists, 2) + ")";
     }
@@ -239,7 +239,7 @@ public sealed class PlayerStatisticsScreen : Screen
     }
 }
 
-/// <summary>Anmeldung im Hauptmenü: Statistiken → Spieler und Fairplay (Spur statistiken).</summary>
+/// <summary>Anmeldung im Hauptmenü: Statistiken → Spieler und Fairplay.</summary>
 internal static class PlayerStatisticsMenuEntries
 {
     [MenuEntry("Spieler")]

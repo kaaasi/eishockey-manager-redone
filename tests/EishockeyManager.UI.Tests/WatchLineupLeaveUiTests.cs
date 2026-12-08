@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur zusehen-rest Teil 3, A858: Verlassen der Vereinsaufstellung schreibt die Felder 0x18–0x1D des Managervereins aus der
+/// A858: Verlassen der Vereinsaufstellung schreibt die Felder 0x18–0x1D des Managervereins aus der
 /// Aufstellung (Datei 0x41513–0x4151A, <see cref="GameState.OnLineupLeft"/>). Vorher rot: die Felder blieben bis zum nächsten Tag
 /// mit Ereignis stehen.
 /// </summary>
@@ -41,8 +41,8 @@ public sealed class WatchLineupLeaveUiTests
     }
 
     /// <summary>
-    /// B31 (A892, Runde 25): [ORIGINAL] 0x952C beim Verlassen ohne Bedingung (Datei 0x41513–0x4151A) – auch ohne Änderung schreibt
-    /// das Verlassen die Felder aus der Aufstellung (B31 = A, Nutzer 24.11.2026). Vorher (rot): Felder blieben stehen (Prüfung
+    /// B31 (A892): [ORIGINAL] 0x952C beim Verlassen ohne Bedingung (Datei 0x41513–0x4151A) – auch ohne Änderung schreibt
+    /// das Verlassen die Felder aus der Aufstellung. Vorher (rot): Felder blieben stehen (Prüfung
     /// „nur nach einer Änderung“). Das bloße Öffnen ändert nichts (<see cref="PassiveScreenTests"/>).
     /// </summary>
     [GameDataFact]

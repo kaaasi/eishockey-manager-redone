@@ -1,11 +1,11 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spur saisonwechsel, Teil 2 (S-K3): Zwangsabstieg wegen Schulden wie em.exe (Datei 0x55F17–0x560DB, Statusbit 0x04) und
+/// Zwangsabstieg wegen Schulden wie em.exe (Datei 0x55F17–0x560DB, Statusbit 0x04) und
 /// Austausch der Aufstiegsrunden über die Gruppentabelle (Datei 0x56157–0x5636D).
 /// </summary>
 /// <remarks>
-/// [ORIGINAL] DOSBox-Beleg FILE16 → FILE17 (Spur saisonwechsel Teil 5, D3; re-saisonwechsel.md, „Auswertung D3“): Zweitligist mit
+/// [ORIGINAL] DOSBox-Beleg FILE16 → FILE17 (re-saisonwechsel.md, „Auswertung D3“): Zweitligist mit
 /// Konto −1.234.094 DM am 14. April steigt zwangsweise ab, Ereignisse zeigen Symbol 0 ohne Pfeile und keine Aufstiegsprämie
 /// (`file16_9`). [ORIGINAL] Die Einzelheiten stammen aus dem Disassembly (Datei 0x55F22–0x55F87, ohne DOSBox-Beleg): genaue Grenze, Ausnahme Meister/Europacupsieger,
 /// höchstens zwei je Liga, Bundesligist als Zwangsabsteiger, Reihenfolge der Plätze beim Einschub. Am 29. April
@@ -73,12 +73,12 @@ public sealed partial class GameState
     /// beide in Paarreihenfolge.
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] Datei 0x56157–0x56235 (Teil 1 der Spur wettbewerbe-komplett): je Paar der nächste Verein der unteren Liga
+    /// [ORIGINAL] Datei 0x56157–0x56235: je Paar der nächste Verein der unteren Liga
     /// unter den Plätzen 1–2 (Zeiger [bp−4]) und der nächste Verein der oberen Liga unter den Plätzen 3–4 (Zeiger [bp−5]);
     /// fehlt einer, endet die Gruppe. Datei 0x5636D tauscht die beiden Vereinsplätze (0x36169). Ohne Zwangsabstieg ist das „die
     /// ersten beiden spielen oben“. [ORIGINAL] (K3, Disassembly Datei 0x56157–0x56235, Tausch 0x5636D mit call 0x36169, ohne DOSBox-Beleg) Mit Zwangsabstieg kann derselbe Platz zweimal vorkommen
     /// (Zwangsabsteiger auf Platz 3 und 4); dann wirken beide Tausche nacheinander auf die Plätze, wie in em.exe. Das Ergebnis
-    /// ist die Wanderung zwischen den Ligen. Das Remake hält keine Vereinsplätze, bildet den Platztausch aber nach (A665, Spur einzelpunkte, <see cref="InnerMoves"/>); die Startordnung der Folgesaison
+    /// ist die Wanderung zwischen den Ligen. Das Remake hält keine Vereinsplätze, bildet den Platztausch aber nach (A665, <see cref="InnerMoves"/>); die Startordnung der Folgesaison
     /// (<see cref="LeagueTable.SuccessorOrder"/>) paart Auf- und Absteiger in Listenreihenfolge. Nur im Fall mit doppeltem Platz
     /// verschiebt sie auch einen Verein innerhalb der unteren Liga (Datei 0x5636D, call 0x36169).
     /// </remarks>
@@ -141,10 +141,10 @@ public sealed partial class GameState
     /// 29. April, vor den Ereignissen: Zwangsabstieg wegen Schulden. Liefert die Manager (Index) mit Statusbit 0x04.
     /// </summary>
     /// <remarks>
-    /// [APPROX] Nur aktive Manager: Ausgeschiedene (<see cref="Manager.Dismissed"/>, nur aus älteren Spielständen; #688, R688S-03:
+    /// [APPROX] Nur aktive Manager: Ausgeschiedene (<see cref="Manager.Dismissed"/>, nur aus älteren Spielständen, 
     /// keine Entlassung wegen Schulden in em.exe) haben kein laufendes Konto mehr und würden ihren früheren Verein jede Saison
     /// absteigen lassen. [ORIGINAL] Der letzte Tagesabschluss vor dem Saisonwechsel ist der des 29. April (Zähler 232, WM-Schleife
-    /// Datei 0x55670–0x5569F), danach folgt ohne weiteren Tag der Saisonwechsel (Datei 0x55724–0x55743; R688S-01) – das Remake prüft
+    /// Datei 0x55670–0x5569F), danach folgt ohne weiteren Tag der Saisonwechsel (Datei 0x55724–0x55743) – das Remake prüft
     /// ebenso nach dem Tageswechsel des 29. April (<c>OpenDay</c>).
     /// </remarks>
     private HashSet<int> ApplyForcedRelegation(SeasonRecord record)
@@ -171,9 +171,9 @@ public sealed partial class GameState
         }
         // [ORIGINAL] em.exe leert am 29. April alle Auf-/Absteigerlisten (Datei 0x560EB–0x5612E) und füllt sie im Austausch
         // aller Gruppen aus den Gruppentabellen dieses Tages (Datei 0x56137–0x563A4; re-saisonwechsel.md §1 Schritte 5–7).
-        // Integrationsfehler R12: Vorher wurden nur die Gruppen mit Zwangsabsteiger neu eingetragen; die Gruppe
-        // Bundesliga/2. Liga behielt die Listen vom 13. April, während ResolveDoubleMoves ihre Tabelle vom 29. April nahm.
-        // Wich die Tabelle ab, ging ein Bundesligist in die Oberliga, ohne als Absteiger gezählt zu sein (Ligen 11/13/12).
+        // Es werden alle Gruppen neu eingetragen, nicht nur die mit Zwangsabsteiger; sonst behielte die Gruppe
+        // Bundesliga/2. Liga die Listen vom 13. April, während ResolveDoubleMoves ihre Tabelle vom 29. April nähme.
+        // Wich die Tabelle ab, ginge ein Bundesligist in die Oberliga, ohne als Absteiger gezählt zu sein (Ligen 11/13/12).
         // Ohne Zwangsabsteiger bleibt alles beim 13. April (gleiche Tabelle, solange die Ergebnisse unverändert sind).
         if (counts.Count > 0)
             foreach (var group in RelegationGroups.Where(g => tables.ContainsKey(g.Upper)))
@@ -184,28 +184,28 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Zwangsabsteiger der 2. Liga, der zugleich über die Aufstiegsrunde in die Bundesliga aufsteigt (Review #441, SW-01):
+    /// Zwangsabsteiger der 2. Liga, der zugleich über die Aufstiegsrunde in die Bundesliga aufsteigt (SW-01):
     /// Er bleibt in der Bundesliga; sein Tauschpartner aus der Bundesliga geht statt seiner in die Oberliga.
     /// </summary>
     /// <param name="record">Saisonrückblick mit den Listen beider Aufstiegsrunden; wird verändert.</param>
     /// <param name="upperPlaces">Gruppentabelle der Aufstiegsrunde Bundesliga/2. Liga (nach dem Zwangsabstieg).</param>
     /// <param name="isBundesliga">Verein spielt in der Bundesliga.</param>
     /// <remarks>
-    /// [ORIGINAL] Fall ohne doppelten Platz belegt: DOSBox-Lauf FILE16 → FILE17 (Spur saisonwechsel Teil 5, D3; `file16_6`,
+    /// [ORIGINAL] Fall ohne doppelten Platz belegt: DOSBox-Lauf FILE16 → FILE17 (D3; `file16_6`,
     /// `file16_8`, `file17_2`–`file17_4`): SV Bayreuth (2. Liga, Zwangsabsteiger) wird Zweiter der Aufstiegsrunde und spielt in der
     /// Bundesliga, der Bundesligist auf Platz 3 (EV Landshut, Paarpartner) in der Oberliga, Ligen 12/12/12
-    /// (SaisonwechselDoppelwechselOriginalTests). Hergeleitet aus dem Disassembly (Review #441 SW-01; Datei 0x55F93 ff.: Gruppe nach
+    /// (SaisonwechselDoppelwechselOriginalTests). Hergeleitet aus dem Disassembly (Datei 0x55F93 ff. Gruppe nach
     /// Liga-Stufe 1, Austausch Gruppe 0 vor Gruppe 1, Datei 0x56137–0x5636D): em.exe tauscht Vereinsplätze (0x36169), nicht
     /// Vereine. Der erste Tausch (Bundesliga/2. Liga) setzt den Zwangsabsteiger auf den Bundesligaplatz seines Partners und den
     /// Partner auf seinen Zweitligaplatz; der zweite Tausch (2. Liga/Oberliga) bewegt diesen Platz – also den Partner – in die
     /// Oberliga. Vorher stand der Verein in beiden Listen, <see cref="SeasonRecord.NextLeague"/> nahm die Bundesliga, und die
     /// Ligen hatten 12/13/11 Vereine. Jetzt bleiben 12/12/12, und jeder Verein steht in höchstens einer Liste.
-    /// Review #458, SW-06: Welcher Verein in die Oberliga geht, folgt der Platzabbildung des ersten Tauschs
+    /// SW-06: Welcher Verein in die Oberliga geht, folgt der Platzabbildung des ersten Tauschs
     /// (<see cref="RelegationPlaces"/>): der Verein, der danach auf dem Platz des Zweitligisten steht. Ohne doppelten Platz ist
     /// das der Absteiger mit demselben Paarindex. [ORIGINAL] Mit doppeltem Platz (Bundesliga-Zwangsabsteiger
     /// auf Platz 3 und 4) ist es ein Zweitligist, der in der 2. Liga nur den Platz wechselt (EC KASSEL → Oberliga), der
     /// Bundesliga-Zwangsabsteiger (KÖLNER EC) bleibt in der 2. Liga: FILE84 → FILE85, Ligen Original = Nachbildung = Remake
-    /// (A667, `docs/analyse/abgleich-a667.md`, `file85_01`, `file85_16`–`file85_18`). [ORIGINAL] Anzeige und Startordnung (Teil 6, D5): siehe
+    /// (A667, `docs/analyse/abgleich-a667.md`, `file85_01`, `file85_16`–`file85_18`). [ORIGINAL] Anzeige und Startordnung (D5): siehe
     /// <see cref="ShownRelegatedInto"/> und <see cref="FirstExchangeRelegatedInto"/> – die betroffenen Vereine erhalten den Platz
     /// ihres Partners (`file16_8`, `file17_3`).
     /// </remarks>
@@ -273,13 +273,13 @@ public sealed partial class GameState
     /// Absteiger in die Liga, wie das Fenster „Saisonende“ sie zeigt (rot, Pfeil nach unten).
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] Spur saisonwechsel Teil 6 (D5 = A, DOSBox-Beleg `file16_8_saisonende`): em.exe zeigt Plätze, nicht Vereine.
+    /// [ORIGINAL] (DOSBox-Beleg `file16_8_saisonende`): em.exe zeigt Plätze, nicht Vereine.
     /// Der Eintrag „Absteiger in die 2. Liga“ ist der Platz, auf den der erste Tausch den Bundesligisten gesetzt hat; der zweite
     /// Tausch (2. Liga/Oberliga) belegt ihn mit dem Aufsteiger aus der Oberliga, der mit diesem Bundesligisten gepaart ist
     /// (<see cref="SeasonRecord.PromotedInto"/> der 2. Liga, gleicher Index wie in <see cref="SeasonRecord.RelegatedInto"/> der
     /// Oberliga). So steht SC Riessersee in der Spalte „Zweite Liga“ rot und grün, EV Landshut nur in der Oberliga.
     /// Ohne Doppelwechsel und für die übrigen Ligen gleich <see cref="SeasonRecord.RelegatedInto"/>.
-    /// [ORIGINAL] Doppelter Platz (#1099, A667, DOSBox-Beleg `file85_01`): Hat der Tausch Vereine innerhalb der unteren Liga
+    /// [ORIGINAL] Doppelter Platz (A667, DOSBox-Beleg `file85_01`): Hat der Tausch Vereine innerhalb der unteren Liga
     /// verschoben (<see cref="SeasonRecord.InnerMoves"/>), zeigt em.exe je Tausch k den Satz der unteren Liga (DGROUP 0xD0E7 + 2g + k,
     /// Datei 0x56339–0x5636D) mit dem Verein, der nach allen Tauschen darauf steht (Anzeige Datei 0x4CBD5–0x4CC59 → 0x4CCB4).
     /// Siehe <see cref="ShownSlotsOfLowerLeague"/>.
@@ -296,7 +296,7 @@ public sealed partial class GameState
     /// der oberen Liga (DGROUP 0xD0ED + 2g + k).
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] #1099 (A667, DOSBox-Beleg `file85_01`, Datei 0x56339–0x5636D und 0x4CBD5–0x4CC59): Mit doppeltem Platz
+    /// [ORIGINAL] (A667, DOSBox-Beleg `file85_01`, Datei 0x56339–0x5636D und 0x4CBD5–0x4CC59): Mit doppeltem Platz
     /// (Zwangsabsteiger der oberen Liga auf Platz 3 und 4 der Aufstiegsrunde) tauscht em.exe zweimal mit demselben Satz der oberen
     /// Liga; das Fenster zeigt diesen Satz zweimal, mit dem Verein des zweiten Tauschs (ES WEIßWASSER zweimal grün). Die Liste
     /// <see cref="SeasonRecord.PromotedInto"/> führt Vereine und enthält ihn nur einmal. Erkennbar ist der doppelte Platz daran,

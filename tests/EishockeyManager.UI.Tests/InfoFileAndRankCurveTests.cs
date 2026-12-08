@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur ui-meldungen, Teil 2: Infofile (M-K5, em.exe 0x432EC) und Tabellenkurve (M-K6, 0x445E0), Regeln in
+/// Infofile (M-K5, em.exe 0x432EC) und Tabellenkurve (M-K6, 0x445E0), Regeln in
 /// <c>docs/archiv/analyse/re-meldungen.md</c> §D und §E. Pixel an <c>folge06_00000</c> (35 Spieltage) und <c>oberflaeche_0842</c>
 /// (vor dem ersten Spieltag) geprüft.
 /// </summary>
@@ -97,7 +97,7 @@ public class InfoFileAndRankCurveTests
     }
 
     /// <summary>
-    /// Integration Runde 11 (ui-meldungen, R11U-04). Vorher: Endet die Datei nach „#“ oder genau nach der 27. Zeile, ließ <c>Layout</c> die
+    /// Endet die Datei nach „#“ oder genau nach der 27. Zeile, ließ <c>Layout</c> die
     /// leere Schlussseite weg; das Original beginnt nach jedem Seitenende eine neue Seite und zeigt am Dateiende „TASTE!“ (§D Schritt 4).
     /// </summary>
     [Theory]
@@ -159,7 +159,7 @@ public class InfoFileAndRankCurveTests
     public void ClickOnHiddenField_OpensInfoFile_PagesThenBack_WithoutChangingGame()
     {
         var d = MainMenu();
-        // Integration Runde 11 (ui-meldungen, R11U-05): Zustandsreinheit über den Abdruck des ganzen Spielzustands statt nur des Datums.
+        // Zustandsreinheit über den Abdruck des ganzen Spielzustands statt nur des Datums.
         var before = StateFingerprint.Of(d.Host.Game!);
         d.Click(319, 0);
         var screen = Assert.IsType<InfoFileScreen>(d.Host.Current);

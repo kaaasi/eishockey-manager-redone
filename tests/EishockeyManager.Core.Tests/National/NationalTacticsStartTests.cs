@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nationalteam, Teil taktik (#192, WD-01): Taktik des Nationalteams ohne Startwert.
+/// Teil taktik (WD-01): Taktik des Nationalteams ohne Startwert.
 /// Befund vorher: Unter „AUTOM.“ zeigte die Taktik des Bundestrainers schon vor dem ersten Spiel 60/0/25/20/30/0 und
 /// 0/4/5/6/7/4, die eigenen Werte begannen mit derselben Zeile, und jede Ernennung begann neu. Beleg: DOSBox
 /// `dosbox/nur-weltkugel/26_*.png` (Modus 1 nach „auto“, vor dem ersten WM-Spiel: alle Werte 0) und em.exe 0x8365
@@ -106,8 +106,8 @@ public class NationalTacticsStartTests
     [Fact]
     public void Mode4_AfterAppointment_AutoShowsZero()
     {
-        // Ob ein Manager Bundestrainer wird, hängt an der Stärke der Managerkader (#204) und am Zufallsverbrauch (zuletzt
-        // Listenwechsel 0x494EF); Integration Runde 9: erster Seed ab 3 mit Ernennung, Kader in Bestbesetzung.
+        // Ob ein Manager Bundestrainer wird, hängt an der Stärke der Managerkader und am Zufallsverbrauch (zuletzt
+        // Listenwechsel 0x494EF): erster Seed ab 3 mit Ernennung, Kader in Bestbesetzung.
         GameState game = null!;
         for (var seed = 3; seed < 40 && game?.NationalCoach is null; seed++)
         {
@@ -120,8 +120,8 @@ public class NationalTacticsStartTests
     }
 
     /// <summary>
-    /// Vereine: seit A180 (kader-start Runde 14) wie das Nationalteam (<see cref="Club_AutoDisplay_KeepsLastLine"/>); Spielstände
-    /// vor Runde 14 (<see cref="Tactics.LegacyStart"/>) zeigen weiter die Zeile für ein ausgeglichenes Spiel ([APPROX]).
+    /// Vereine: seit A180 wie das Nationalteam (<see cref="Club_AutoDisplay_KeepsLastLine"/>); Ältere Spielstände
+    /// (<see cref="Tactics.LegacyStart"/>) zeigen weiter die Zeile für ein ausgeglichenes Spiel ([APPROX]).
     /// </summary>
     [Fact]
     public void Club_AutoDisplay_Unchanged()
@@ -160,9 +160,9 @@ public class NationalTacticsStartTests
 
     /// <summary>
     /// [ORIGINAL] Auch Freundschaftsspiele laufen über den Spieltagsablauf 0x36B5D (Datei 0x30365, A008/A110) und damit über die
-    /// Spielvorbereitung 0x8365 (Datei 0x36F27/0x36F5A): Die Anzeige zeigt danach die Zeile des Spiels. Spur national Teil 1 (A494;
+    /// Spielvorbereitung 0x8365 (Datei 0x36F27/0x36F5A): Die Anzeige zeigt danach die Zeile des Spiels. (A494;
     /// DOSBox FILE18 → FILE19, Satz 54: 0x2D = 40, 0x27–0x2A = 20/20/15/20); bis dahin hieß der Test <c>Friendly_DoesNotWriteAutoLine</c>
-    /// (Annahme Runde 8, das Freundschaftsspiel rufe 0x8365 nicht). Rückschaltprobe: alter Code → Anzeige 0 → rot.
+    /// (Annahme das Freundschaftsspiel rufe 0x8365 nicht). Rückschaltprobe: alter Code → Anzeige 0 → rot.
     /// </summary>
     [Fact]
     public void Friendly_WritesAutoLine()

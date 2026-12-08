@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Tests;
 
 /// <summary>
-/// Spur tabellen-highscore (Teil 2): Datei, Einfügen und Schlüssel der Bestenliste – [ORIGINAL] em.exe Datei 0x5D617 / 0x5D73D / 0x28A2C.
+/// Datei, Einfügen und Schlüssel der Bestenliste – [ORIGINAL] em.exe Datei 0x5D617 / 0x5D73D / 0x28A2C.
 /// </summary>
 public class HighscoreTests
 {
@@ -105,7 +105,7 @@ public class HighscoreTests
     [InlineData(3, GameDuration.DreiSaisons, League.Bundesliga, StartStrength.OberesDrittel, null)]
     [InlineData(2, GameDuration.Unbegrenzt, League.Bundesliga, StartStrength.Mittelfeld, null)] // Level zu klein
     [InlineData(0, GameDuration.EineSaison, League.Bundesliga, StartStrength.OberesDrittel, null)]
-    // Bedingung „Dauer = eine Saison UND Startliga = Bundesliga“ (0x289A3–0x289C5), jede Hälfte einzeln (Review H2-02):
+    // Bedingung „Dauer = eine Saison UND Startliga = Bundesliga“ (0x289A3–0x289C5), jede Hälfte einzeln:
     [InlineData(4, GameDuration.EineSaison, League.ZweiteLiga, StartStrength.OberesDrittel, null)] // nur Dauer passt
     [InlineData(4, GameDuration.EineSaison, League.Oberliga, StartStrength.Abstiegskampf, null)] // nur Dauer passt
     [InlineData(4, GameDuration.DreiSaisons, League.Bundesliga, StartStrength.Abstiegskampf, null)] // nur Liga passt
@@ -286,7 +286,7 @@ public class HighscoreTests
     }
 
     /// <summary>
-    /// Befund #1007 (R25-H1): [ORIGINAL] Ligabyte = Platz + DGROUP 0x7C0[Liga] (0, 12, 24; Datei 0x55C0E–0x55C56, Beleg
+    /// Befund [ORIGINAL] Ligabyte = Platz + DGROUP 0x7C0[Liga] (0, 12, 24; Datei 0x55C0E–0x55C56, Beleg
     /// <c>tools/reverse-engineering/abweichungen/h1_highscore_liga.py</c>: Zweite Liga Platz 1 → 13, Oberliga Platz 12 → 36). Vorher
     /// schrieb <c>SeasonCodes.Of</c> den Platz ohne Versatz; Platz 1 der Zweiten Liga zählte wie Platz 1 der Bundesliga.
     /// </summary>

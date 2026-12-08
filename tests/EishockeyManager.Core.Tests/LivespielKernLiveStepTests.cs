@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur livespiel-kern, Teil A5 (R18-E1 = A): Minutenschritt im Kern (<c>MatchEngine.LiveStep.cs</c>,
+/// Teil A5: Minutenschritt im Kern (<c>MatchEngine.LiveStep.cs</c>,
 /// <c>docs/archiv/analyse/re-livespiel.md</c> §13 A5). Vor dem Teil rot: es gab keinen Minutenschritt (<c>LiveMatchDay</c> fehlte,
 /// Build-Fehler).
 /// </summary>
@@ -109,9 +109,9 @@ public sealed class LivespielKernLiveStepTests
         $"s=[{string.Join(",", r.Scenes)}] g=[{string.Join(",", r.PenaltyReasons)}] f={r.Finished}";
 
     /// <summary>
-    /// #825 (R814 P3-3, Probe P-1 des Reviews #822): ganzer Spieltag verschränkt = Paarung für Paarung über
+    /// (Probe P-1 des): ganzer Spieltag verschränkt = Paarung für Paarung über
     /// <see cref="MatchEngine.PlayWithEvents"/> auch mit mehreren Managern, im K.-o. (Play-off, DEB-Pokal: Verlängerung,
-    /// Penaltyschießen) und mit Anzeigezügen (Darstellung 1, Geschwindigkeit 40: Szenenwahl und Strafgrund im Kern, R18-D3).
+    /// Penaltyschießen) und mit Anzeigezügen (Darstellung 1, Geschwindigkeit 40: Szenenwahl und Strafgrund im Kern).
     /// Verglichen: Berichte, ganzer Spielstand, alle Anzeigereihen mit Szenen und Strafgründen.
     /// </summary>
     [Theory]
@@ -127,7 +127,7 @@ public sealed class LivespielKernLiveStepTests
         var scenes = 0;
         var reasons = 0;
         var overtime = 0;
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): 40 statt 12 Saaten – Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem
+        // 40 statt 12 Saaten – Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem
         // gemeinsamen Strom, die Startwerte der Kader stehen anders; mit einem Manager im Play-off fällt die erste Verlängerung erst bei
         // Saat 32–39 (Vorbedingung der Probe). Die Vergleiche je Saat bleiben.
         for (var seed = 0; seed < 40; seed++)

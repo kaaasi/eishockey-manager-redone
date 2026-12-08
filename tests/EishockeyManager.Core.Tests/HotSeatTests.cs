@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befund R2-06 (A03): Hot-Seat-Zugwechsel. Jeder aktive Manager kommt je Tag genau einmal dran;
+/// Befund (A03): Hot-Seat-Zugwechsel. Jeder aktive Manager kommt je Tag genau einmal dran;
 /// simuliert wird erst nach der Bestätigung aller, und zwar genau einmal.
 /// </summary>
 public class HotSeatTests
@@ -65,7 +65,7 @@ public class HotSeatTests
         }
     }
 
-    /// <summary>Gegenbeispiel aus dem Review: zwei Manager, fünfmal Continue() → aktiver Manager blieb immer 0.</summary>
+    /// <summary>Gegenbeispiel: zwei Manager, fünfmal Continue() → aktiver Manager blieb immer 0.</summary>
     [Fact]
     public void ReviewCounterexample_TwoManagers_FiveContinues()
     {
@@ -110,7 +110,7 @@ public class HotSeatTests
     }
 
     /// <summary>
-    /// Scheidet ein Manager während eines Tages aus (Kennzeichen gesetzt, nachdem er seinen Zug bestätigt hat; #688, R688S-03: kein
+    /// Scheidet ein Manager während eines Tages aus (Kennzeichen gesetzt, nachdem er seinen Zug bestätigt hat, kein
     /// Weg der Zeitleiste setzt es mehr, es kommt aus älteren Spielständen), ist er ab dem nächsten Tag nicht mehr am Zug.
     /// </summary>
     [Fact]

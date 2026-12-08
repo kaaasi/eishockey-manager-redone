@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-weltkugel: Spielmodus in der Spielvorbereitung und Hauptmenü des Bundestrainers.
+/// Spielmodus in der Spielvorbereitung und Hauptmenü des Bundestrainers.
 /// </summary>
 public class WorldOnlyMenuTests
 {
@@ -65,7 +65,7 @@ public class WorldOnlyMenuTests
         Assert.Equal(GameMode.Full, screen.Setup.Mode);
     }
 
-    /// <summary>Modus 1 starten: Sprung zur WM schon mit „Los jetzt!“ (#195), Hauptmenü des Bundestrainers, WM-Kader und „WM Vorbereitung“ erreichbar.</summary>
+    /// <summary>Modus 1 starten: Sprung zur WM schon mit „Los jetzt!“, Hauptmenü des Bundestrainers, WM-Kader und „WM Vorbereitung“ erreichbar.</summary>
     [GameDataFact]
     public void WorldOnly_CoachMenu_LocksAndRoutes_AndOpeningChangesNothing()
     {
@@ -77,7 +77,7 @@ public class WorldOnlyMenuTests
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         Assert.True(game.NationalCoachMenu);
 
-        // #195 (DOSBox 06): „Los jetzt!“ springt sofort zum ersten WM-Termin und ernennt den Bundestrainer; ein Menü
+        // (DOSBox 06): „Los jetzt!“ springt sofort zum ersten WM-Termin und ernennt den Bundestrainer; ein Menü
         // vor der Ernennung gibt es im Modus 1 nicht mehr.
         Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
         Assert.NotNull(game.NationalCoach);
@@ -100,7 +100,7 @@ public class WorldOnlyMenuTests
             Assert.Same(current, d.Host.Current);
         }
         d.OpenTile("WM");
-        Assert.IsType<CupPairingsScreen>(d.Host.Current); // #194: Paarungen → WM = Paarungsansicht
+        Assert.IsType<CupPairingsScreen>(d.Host.Current); // Paarungen → WM = Paarungsansicht
         Assert.Equal(before, StateFingerprint.Of(game));
         _ = setup;
     }

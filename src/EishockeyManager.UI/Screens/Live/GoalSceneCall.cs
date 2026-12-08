@@ -6,9 +6,9 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Anzeigeteil der Torszene 0x53C57 (Spur torszenen, Teil C3; Datei 0x53DCA–0x5406A, <c>docs/archiv/analyse/re-livespiel.md</c> §16):
+/// Anzeigeteil der Torszene 0x53C57 (Teil C3; Datei 0x53DCA–0x5406A, <c>docs/archiv/analyse/re-livespiel.md</c> §16):
 /// ruft für eine Chance (Art 0/1) den Abspieler <see cref="GoalSceneScreen"/> mit der Szene, die der Spielkern gewählt hat
-/// (<see cref="LiveScoreboardRow.Scenes"/>, R18-D3 = A). Reine Anzeige: kein Zug, kein Spielwert (<c>AGENTS.md</c> §4).
+/// (<see cref="LiveScoreboardRow.Scenes"/>). Reine Anzeige: kein Zug, kein Spielwert (<c>AGENTS.md</c> §4).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Datei 0x53DD2–0x53DE3: nur mit Darstellung <c>[0x226]</c> ≠ 0 (die Lampe „Schnelldurchlauf“ setzt sie
 ///   auf 0, <see cref="LiveClock.ToggleLamp"/>); sonst weder Pausen noch Szene.</item>
@@ -25,11 +25,11 @@ namespace EishockeyManager.UI.Screens.Live;
 /// <item>[ORIGINAL] Datei 0x54033–0x5406A: <c>DGROUP 0xCC35</c> + 1, Pause 20 = 6 Takte, eine Taste lesen (<c>48h:2E1Eh</c>);
 ///   bei „r“ oder „w“ (0x72/0x77, nur klein) und weniger als drei Szenen zurück nach Datei 0x53E02 – ohne Pause 30, mit
 ///   neuem Spielstand und neuer Zuschauerzeile, also höchstens drei Abläufe je Chance.</item>
-/// <item>[APPROX] Die Wiederholung zeigt dieselbe Szene noch einmal ohne neuen Zug (R19-E1 = A, Nutzer 14.11.2026). Das
+/// <item>[APPROX] Die Wiederholung zeigt dieselbe Szene noch einmal ohne neuen Zug. Das
 ///   Original zieht im Abspieler neu (0x575C3, Datei 0x56BBC); originalgetreu erst mit dem bitgenauen Zufallsmodus.</item>
 /// <item>[APPROX] Taste: <c>48h:2E1Eh</c> liest ein Zeichen aus dem Tastaturpuffer; das Remake nimmt das erste Zeichen, das
 ///   während der Szene oder der Pause 20 getippt wurde.</item>
-/// <item>[ORIGINAL] Dauer-Eisfeld (A472, Spur torszene-dauer Teil 2): Bei Darstellung 2 zeigt der Spieltag durchgehend das Eis
+/// <item>[ORIGINAL] Dauer-Eisfeld (A472): Bei Darstellung 2 zeigt der Spieltag durchgehend das Eis
 ///   (Modus 1/3 aus dem Spieltagsablauf 0x36B5D, <see cref="GoalSceneRinkView"/>); die Szene läuft darauf in Modus 2 mit der
 ///   Halle des Aufbaus (Hallenstufe 2 bei mehreren Managern, Datei 0x568A9–0x568B6) – die Stufe aus <see cref="Spectators"/>
 ///   gilt dort nur für den Aufbau (<see cref="LiveMatchScreen"/> ersetzt sie im Auftrag).</item>
@@ -102,7 +102,7 @@ public static class GoalSceneCall
 
     /// <summary>
     /// [ORIGINAL] Vereinsfeld 0x3B (Farbcode der Datenbank, <c>OriginalExport.League.cs</c>); nach einem Platztausch der Farbcode
-    /// des eingetauschten Vereins (0x36169 tauscht +0x3B mit, <see cref="ClubIdentity"/>, #857).
+    /// des eingetauschten Vereins (0x36169 tauscht +0x3B mit, <see cref="ClubIdentity"/>).
     /// </summary>
     public static int ColorCode(Assets assets, Club club) =>
         ClubIdentity.Of(assets.Database, club) is var i && i < assets.Database.Clubs.Count ? assets.Database[i].ColorCode : 0;

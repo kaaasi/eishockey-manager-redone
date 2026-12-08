@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nutzer-befunde, Teil 3 (#841): weitere Manager im laufenden Spiel (Kachel „Neuer“ → Spielvorbereitung im
+/// weitere Manager im laufenden Spiel (Kachel „Neuer“ → Spielvorbereitung im
 /// Hinzufügen-Modus, em.exe 0x28165 mit DGROUP 0x386 &gt; 0).
 /// </summary>
 public class AddManagerTests
@@ -31,7 +31,7 @@ public class AddManagerTests
 
         Assert.Equal(2, game.Managers.Count);
         Assert.Same(manager, game.Managers[1]);
-        // Runde 20 (#872, R15-E2 = C): Der Platztausch (Datei 0x29C3B) zieht aus dem Spielzufall; der gewählte Verein kann den Platz
+        // Der Platztausch (Datei 0x29C3B) zieht aus dem Spielzufall; der gewählte Verein kann den Platz
         // wechseln, deshalb über den Namen statt über Platz 7.
         Assert.Equal(chosen, game.Clubs[manager.ClubIndex].Name);
         Assert.Equal(level, manager.Level);
@@ -81,7 +81,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Runde 21, Spur zufallsstrom (A464, N3 = B; R15-E2 = C): Kader, Platztausch und Startwerte des Neuen ziehen aus dem gemeinsamen
+    /// A464: Kader, Platztausch und Startwerte des Neuen ziehen aus dem gemeinsamen
     /// Strom (Spielvorbereitung im Hinzufügen-Modus, Datei 0x2993A–0x29EF7, alle Würfe über 0x38:0x847). Vorher prüfte der Test das
     /// Gegenteil (eigene Quelle, Hauptquelle unberührt); die Folge der Würfe rechnet SharedStreamTalentStadiumTests nach.
     /// </summary>
@@ -115,7 +115,7 @@ public class AddManagerTests
         Assert.Throws<ArgumentException>(() => game.AddManager(new ManagerSetup { Name = "", ClubIndex = 8 }));
         Assert.Single(game.Managers);
 
-        // Runde 21, Spur zufallsstrom (R21-D2 = A; Teil 1 und A464 in Teil 2): Der Platztausch der Neuen (Datei 0x29C3B) zieht aus dem
+        // A464: Der Platztausch der Neuen (Datei 0x29C3B) zieht aus dem
         // gemeinsamen Strom; welchen Platz ein Neuer übernimmt, hängt damit vom Stand des Stroms ab (mit festen Vereinen 8, 9, 10 war
         // je nach Stand einer schon vergeben, „nicht wählbar“). Die Neuen nehmen deshalb den jeweils ersten freien Verein. Geprüft
         // wird die Sperre bei vier Managern, nicht der Verein.
@@ -199,7 +199,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P1-1 (2026-11-14): neues Spiel → sichern → laden → Manager hinzufügen → Spieltage → sichern/laden bytegleich.
+    /// Neues Spiel → sichern → laden → Manager hinzufügen → Spieltage → sichern/laden bytegleich.
     /// Der Spielstandleser legte die Managerliste als Array an; <see cref="GameState.AddManager"/> warf danach und hatte
     /// <c>Setup.Managers</c> schon verlängert.
     /// </summary>
@@ -220,7 +220,7 @@ public class AddManagerTests
         Assert.Equal(saved, SaveGame.Save(loaded));
         Assert.Equal("Neu", loaded.Managers[1].Name);
         // Auch das geladene Spiel nimmt weitere Manager an (bis vier).
-        // Spur saison-geld Teil 2 (A512, R15-E2 = C): Der Platztausch (Datei 0x29C3B) zieht aus dem Spielzufall, den die 11 Würfe der
+        // A512: Der Platztausch (Datei 0x29C3B) zieht aus dem Spielzufall, den die 11 Würfe der
         // Baufirmen je Tag (Datei 0x3ED19–0x3ED48) verschieben; „Neu“ kann dabei auf Platz 8 landen – daher der erste freie Verein ab 8.
         var third = Enumerable.Range(8, NewGame.SelectableClubs - 8).First(c => loaded.Managers.All(m => m.ClubIndex != c));
         loaded.AddManager(new ManagerSetup { Name = "Drei", Head = 5, ClubIndex = third });
@@ -228,7 +228,7 @@ public class AddManagerTests
         Assert.Equal(3, loaded.Setup.Managers.Count);
     }
 
-    /// <summary>Wie oben mit Originaldaten (Probe des Reviews: 1 Manager, Verein 2, Seed 5; Neuer Verein 7).</summary>
+    /// <summary>Wie oben mit Originaldaten (1 Manager, Verein 2, Seed 5; Neuer Verein 7).</summary>
     [GameDataFact]
     public void AddManager_AfterLoad_OriginalData_SaveLoadIsByteIdentical()
     {
@@ -248,7 +248,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P1-1: Abgelehntes Hinzufügen ändert nichts (alle Prüfungen vor der ersten Änderung); <c>Setup.Managers</c> und
+    /// Abgelehntes Hinzufügen ändert nichts (alle Prüfungen vor der ersten Änderung); <c>Setup.Managers</c> und
     /// <c>Managers</c> bleiben gleich lang, auch im geladenen Spiel.
     /// </summary>
     [Fact]
@@ -267,7 +267,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P1-1: Mehrere Zeilen der Spielvorbereitung („Los jetzt!“) werden erst alle geprüft, dann alle angelegt;
+    /// Mehrere Zeilen der Spielvorbereitung („Los jetzt!“) werden erst alle geprüft, dann alle angelegt;
     /// scheitert eine, bleibt das Spiel unverändert.
     /// </summary>
     [Fact]
@@ -290,7 +290,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P3-1: Werbeangebote und Tendenz des Neuen ziehen aus <see cref="GameState.FinanceRandom"/> und
+    /// Werbeangebote und Tendenz des Neuen ziehen aus <see cref="GameState.FinanceRandom"/> und
     /// <see cref="GameState.TrendRandom"/> ([APPROX] in <see cref="GameState.AddManager"/>); gleiche Spiele bleiben nach dem
     /// Hinzufügen gleich, auch über weitere Tage.
     /// </summary>
@@ -313,7 +313,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe mit Laden (Review P3-2), Originaldaten, ohne Geldfixierung: Manager 0 passiv, der neue kommt nach dem
+    /// Mehrsaisonprobe mit Laden, Originaldaten, ohne Geldfixierung: Manager 0 passiv, der neue kommt nach dem
     /// Laden an Spieltag 3 hinzu und hält seinen Kader. Nach jedem der vier Saisonwechsel sichern und mit dem geladenen Spiel
     /// weiter; Sichern/Laden bleibt bytegleich, keiner wird entlassen, das Geld bleibt ganzzahlig im Buch erklärt.
     /// </summary>

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// R2-02: Bildschirme verändern beim Öffnen keinen Spielzustand; Zeit vergeht nur über „und tschüß…“
+/// Bildschirme verändern beim Öffnen keinen Spielzustand; Zeit vergeht nur über „und tschüß…“
 /// (<see cref="GameState.Continue"/>). Tagesablauf: <c>docs/tagesablauf.md</c>.
 /// </summary>
 public class PassiveScreenTests
@@ -43,7 +43,7 @@ public class PassiveScreenTests
     }
 
     /// <summary>
-    /// B31 (Runde 25, B31 = A): Das Verlassen von Aufstellung und Taktik ist ein Kern-Ereignis ohne Bedingung (0x952C Datei
+    /// Das Verlassen von Aufstellung und Taktik ist ein Kern-Ereignis ohne Bedingung (0x952C Datei
     /// 0x41513–0x4151A, 0x48E62 Datei 0x48E19). Es wird vorab ausgelöst (ein zweiter Aufruf ändert nichts), damit der Abdruck
     /// nur das Öffnen prüft.
     /// </summary>
@@ -58,7 +58,7 @@ public class PassiveScreenTests
         Assert.True(expected == actual, $"{what} hat sich verändert – {StateFingerprint.FirstDifference(expected, actual)}");
 
     /// <summary>
-    /// Der Tag im Hauptmenü ist noch nicht gespielt, alle Tage davor genau einmal. #688 (R688-04): Sein Tageswechsel (Takt mit
+    /// Der Tag im Hauptmenü ist noch nicht gespielt, alle Tage davor genau einmal. Sein Tageswechsel (Takt mit
     /// Training, Tagesabschluss) liegt wie im Original vor dem Menü (Datei 0x55204–0x552D3 vor 0x44E22).
     /// </summary>
     private static void AssertPausedDayUnprocessed(GameState game)
@@ -167,9 +167,9 @@ public class PassiveScreenTests
     }
 
     /// <summary>
-    /// Reihenfolge „Training → Plan ändern“ (#688, R688-04): Am angehaltenen Trainingstag ist dessen Training (Takt 0x07169 vor
+    /// Reihenfolge „Training → Plan ändern“: Am angehaltenen Trainingstag ist dessen Training (Takt 0x07169 vor
     /// dem Menü) schon gerechnet und gebucht; ein im Menü geänderter Plan gilt ab dem nächsten Takt. Vorher [APPROX] galt er schon
-    /// für den angehaltenen Tag (einen Takt früher als im Original, Review #688 R688-04).
+    /// für den angehaltenen Tag (einen Takt früher als im Original).
     /// </summary>
     [GameDataFact]
     public void PlanChangedOnPausedTrainingDay_AppliesFromNextTick()

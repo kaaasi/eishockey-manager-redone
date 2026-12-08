@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Runde 11, Spur wettbewerbe-spiel Teil 5 (Inventur P2 Nr. 1, G6): Minuten-Vorgabe nach Datei 0x48E62/0x4889F,
+/// (Inventur P2 Nr. 1): Minuten-Vorgabe nach Datei 0x48E62/0x4889F,
 /// Einsatz bei „MANUELL“ nach Datei 0x939A, kein Einsatz-Zuschlag auf die Spielstärke, „eingesetzt“ im Spiel
 /// (A168, A176–A178, A182, A090).
 /// </summary>
@@ -80,7 +80,7 @@ public class MinuteQuotaTests
         Assert.Equal(77, team.Effort);
         Assert.Equal(5, team.AttackLevel);
 
-        var semi = Tactics.LegacyStart(); // Startwerte vor A180 (Runde 14)
+        var semi = Tactics.LegacyStart(); // Startwerte vor A180
         semi.EffortMode = TacticMode.Semi;
         semi.AttackMode = TacticMode.Semi;
         var other = new LiveTeam { Energy = 30, Tactics = semi, Effort = 77, AttackLevel = 5 };

@@ -8,7 +8,7 @@ public sealed partial class Club
     /// <summary>
     /// Teamwert der Auto-Aufstellung bei Spielbeginn (<see cref="TeamStrength.Rating"/>). Wird geschrieben und gespeichert
     /// (Teil des Spielstands, Schema 65), aber nicht mehr gelesen: der frühere Ergebnisweg, der ihn als Bezugspunkt nahm, ist
-    /// entfallen (Konzept K3, Aufräumkonzept A1 = B).
+    /// entfallen (Konzept K3, Aufräumkonzept).
     /// </summary>
     public double ReferenceRating { get; set; }
 
@@ -29,7 +29,7 @@ public sealed partial class Club
     /// A091: Nr. = Kaderplatz + 1. [ORIGINAL] Das Original kennt keine eigene Rückennummer; die „Nr.“ ist der Kaderplatz + 1
     /// (FILE26: nach dem Verkauf von Platz 13 heißen die Plätze 14–24 dann 13–23). Die Kaderplätze sind die Reihenfolge von
     /// <see cref="Players"/>: Kauf nach Spielerart einsortiert (Datei 0x42D55,
-    /// R13GN-01; Stürmer hinten FILE07: Platz 25), Verkauf rückt auf (Datei 0x425B6, FILE05 → FILE26),
+    /// Stürmer hinten FILE07: Platz 25), Verkauf rückt auf (Datei 0x425B6, FILE05 → FILE26),
     /// Saisonwechsel unverändert (A085, FILE22/FILE23: alle 22 Plätze behalten ihren Poolindex).
     /// </summary>
     public void RenumberPlayers()
@@ -50,7 +50,7 @@ public sealed partial class Club
 }
 
 /// <summary>
-/// Teamwert aus der Aufstellung (A174, Spur teamwert-aufstellung).
+/// Teamwert aus der Aufstellung (A174).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Das Original kennt keine eigene Stärkeformel der Aufstellung: 0x952C bildet aus den eingesetzten Spielern der
 ///   Reihen 0–2 je Teil (Abwehr, Sturm) Kondition, Technik und Form (Reihenwerte 0x98F8 ohne Spiel, Summe der drei Reihen / 3,
@@ -60,7 +60,6 @@ public sealed partial class Club
 /// <item><see cref="FieldValue"/>: eine Zahl im Maßstab der Datenbankstärke aus den vier Feldern Kondition und Technik – für die
 ///   Stellen, an denen das Remake Vereine über einen Teamwert vergleicht (<see cref="MatchEngine.TeamValue"/>).</item>
 /// </list>
-/// Vorher (bis Runde 20) eine eigene Gewichtung: Torhüter 25 %, Blöcke 35/30/25/10 %, Energie zu 25 %.
 /// </summary>
 public static class TeamStrength
 {

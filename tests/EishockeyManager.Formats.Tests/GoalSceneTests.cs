@@ -4,13 +4,13 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Formats.Tests;
 
 /// <summary>
-/// Spur livespiel-kern, Teil A4: Leser der Torszenen <c>tore\</c> (<c>docs/archiv/analyse/re-livespiel.md</c> §11). Vor dem Teil rot:
+/// Teil A4: Leser der Torszenen <c>tore\</c> (<c>docs/archiv/analyse/re-livespiel.md</c> §11). Vor dem Teil rot:
 /// es gab keinen Leser (<c>GoalScene</c> fehlte, Build-Fehler).
 /// </summary>
 public sealed class GoalSceneTests
 {
     /// <summary>
-    /// Abnahme A4: alle 48 Dateien lesbar, Bildzahl = (Länge − 86) / 28, Byte 2 = 0, Effektzählung 149/53/25 (Probe der Spur re-livespiel-2):
+    /// Abnahme A4: alle 48 Dateien lesbar, Bildzahl = (Länge − 86) / 28, Byte 2 = 0, Effektzählung 149/53/25 (Probe der):
     /// Ton 3 (Puck) 149, Ton 4 (Check) 53, Ton 1 (Jubel) 25, Kennung „TOR!“.
     /// </summary>
     [GameDataFact]

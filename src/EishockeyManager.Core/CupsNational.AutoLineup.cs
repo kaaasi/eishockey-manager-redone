@@ -1,8 +1,8 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Einstellung „automatisch aufstellen“ des Bundestrainers (A009, Spur nationalteam Runde 14 Teil 3, L8; Auswertung
-/// <c>docs/archiv/analyse/re-runde-14.md</c>, Sitzung 5, Review #649).
+/// Einstellung „automatisch aufstellen“ des Bundestrainers (A009 L8; Auswertung
+/// <c>docs/archiv/analyse/re-runde-14.md</c>, Sitzung 5).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Satz 5 hat dieselbe Einstellung wie ein Verein: aktuell DGROUP 0x37F (= 0x375 + 2 · 5), gesichert DGROUP 0x380
@@ -90,7 +90,7 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>Tageslauf des Hauptwegs an Tagen mit Ereignis (Datei 0x54D8C–0x54D9E): mit der gesicherten Einstellung neu aufstellen
-    /// (nicht in der WM-Schleife, R14NT-02).</summary>
+    /// (nicht in der WM-Schleife).</summary>
     internal void OnEventDay() => ApplyAutoLineup(_autoLineupSaved);
 
     /// <summary>Einstellung beim Amtsantritt: die gesicherte des Vorgängers (globale Bytes, kein Zurücksetzen).</summary>
@@ -138,15 +138,14 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Tageslauf des Nationalteams in der Vereinssaison (aus <c>OnDayManager</c> nach den Menüs, #688): die Länderwerte
+    /// Tageslauf des Nationalteams in der Vereinssaison (aus <c>OnDayManager</c> nach den Menüs): die Länderwerte
     /// 0x952C(5, 1) (Datei 0x54F9C–0x54FBF, <see cref="UpdateNationalTeamValues"/>). Die Neuaufstellung an Tagen mit Ereignis
-    /// (Datei 0x54D41–0x54DAA) liegt im Tageswechsel vor den Menüs (<c>MainPathEventDayLineups</c>, Spur tagesablauf, #699 Punkt 3).
-    /// Nur der Hauptweg: Nach dem 13. April nimmt im Original die WM-Schleife den Tag (<see cref="OpenWorldCupLoopDay"/>,
-    /// R14NT-01/02, #664).
+    /// (Datei 0x54D41–0x54DAA) liegt im Tageswechsel vor den Menüs (<c>MainPathEventDayLineups</c>).
+    /// Nur der Hauptweg: Nach dem 13. April nimmt im Original die WM-Schleife den Tag (<see cref="OpenWorldCupLoopDay"/>).
     /// </summary>
     private void OnDayNationalTeam()
     {
-        // [ORIGINAL] #748: dieselbe Schleife Datei 0x54FA1–0x54FC4 ruft 0x952C(m, 1) erst für die Managersätze, dann für Satz 5;
+        // [ORIGINAL] dieselbe Schleife Datei 0x54FA1–0x54FC4 ruft 0x952C(m, 1) erst für die Managersätze, dann für Satz 5;
         // nur an Tagen mit Ereignis (sonst Sprung Datei 0x54D5C an der Schleife vorbei).
         if (IsListChangeDay(Day))
             UpdateManagerTeamValues();

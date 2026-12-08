@@ -11,9 +11,9 @@ namespace EishockeyManager.UI.Screens;
 /// 3. Banner und Meisterfotos der übrigen Tage (z. B. „Deutscher Meister“), die DEB-Pokal-Auslosung nach dem dritten
 ///    Termin einer Runde (<see cref="Competitions.DebCupDrawFlow"/>),
 /// 4. zurück ins Hauptmenü – oder am 29. April der Bildschirm „Saisonende“.
-/// Klick, Enter oder die Vorspultaste oben rechts überspringen (keine Leertaste, Entscheidung Nutzer 31.10.2026, #205).
+/// Klick, Enter oder die Vorspultaste oben rechts überspringen; die Leertaste tut es nicht.
 /// <para>
-/// Live-Spiel (Spur livespiel-ui-2, B2): Mit einer <see cref="LiveSession"/> läuft „Tag weiter“ als <see cref="LiveSession"/>. Hält der
+/// Live-Spiel: Mit einer <see cref="LiveSession"/> läuft „Tag weiter“ als <see cref="LiveSession"/>. Hält der
 /// Spielkern an einer Managerpaarung mit Anzeigereihe, zeigt der Bildschirm das Banner ihres Wettbewerbs und dann den
 /// Live-Bildschirm (<see cref="LiveMatchScreen"/>), der die Minuten treibt; danach geht es mit dem nächsten Halt bzw. den
 /// übrigen Schritten weiter. „Spiele laufen“ und das Banner entfallen für die live gezeigten Spiele ([ORIGINAL] §1 Schritt 1/2:
@@ -24,12 +24,12 @@ public sealed class MatchDayScreen : Screen
 {
     /// <summary>
     /// [ORIGINAL] Datei 0x35D5D/0x35E1D: Argument 0x3C = 60 an die Wartefunktion Datei 0x130EE, die zuerst durch 3 teilt
-    /// (0x130F1–0x130FE) → 20 Takte zu 18,2 Hz ≈ 1,1 s = 66 Bilder (R-K3, Review #546 R12PM-01). Video `bundestrainer_00120`,
+    /// (0x130F1–0x130FE) → 20 Takte zu 18,2 Hz ≈ 1,1 s = 66 Bilder. Video `bundestrainer_00120`,
     /// `_00157`, `_00246`: Banner auf genau einem Bild (1 Bild/s).
     /// </summary>
     public static readonly int BannerFrames = ShortMessage.FramesFor(60);
     /// <summary>
-    /// Bilder je Spielminute bei „Spiele laufen“ (#838). [ORIGINAL] Ohne Live-Anzeige wartet die Minutenschleife Datei
+    /// Bilder je Spielminute bei „Spiele laufen“. [ORIGINAL] Ohne Live-Anzeige wartet die Minutenschleife Datei
     /// 0x37A62–0x3858C nicht: die einzige Pause 0x50:0x19E (Datei 0x37CB7) liegt im Zweig mit Anzeige, die Spieluhr 0x51E90
     /// wartet ebenfalls nicht. Die Dauer ist also die Rechenzeit aller Spiele des Tages je Minute. [APPROX] Das Remake setzt
     /// sie fest auf 1/3 s (20 Bilder bei 60 Hz, ≈ 6 BIOS-Takte), ein Spieltag damit ≈ 20 s. Messwert DOSBox `runde-19`
@@ -40,7 +40,7 @@ public sealed class MatchDayScreen : Screen
     /// </summary>
     public const int FramesPerMinute = 20;
 
-    /// <summary>Dauer von „Spiele laufen“ in Sekunden bei <see cref="ShortMessage.FramesPerSecond"/> (#838).</summary>
+    /// <summary>Dauer von „Spiele laufen“ in Sekunden bei <see cref="ShortMessage.FramesPerSecond"/>.</summary>
     public static double RunningSeconds => (Minutes * FramesPerMinute + 21) / (double)ShortMessage.FramesPerSecond;
     public const int Minutes = 60;
 
@@ -62,12 +62,12 @@ public sealed class MatchDayScreen : Screen
     private readonly LiveSession? _session;
     private readonly IReadOnlyList<SeasonStep> _steps;
     private bool _expanded;
-    private int _enqueuedSteps; // mit Live-Spiel schon eingereihte Schritte von Continue (R830-01)
+    private int _enqueuedSteps; // mit Live-Spiel schon eingereihte Schritte von Continue
 
     /// <summary>
     /// <paramref name="steps"/> sind die Ergebnisse von <see cref="GameState.Continue"/>, das der Aufrufer (Eingabe „Tag weiter“ im
     /// Hauptmenü) bereits ausgeführt hat: Der Bildschirm zeigt nur an und lässt beim Öffnen keine Zeit vergehen
-    /// (AGENTS.md §4, #558).
+    /// (AGENTS.md §4).
     /// </summary>
     public MatchDayScreen(ScreenHost host, MainMenuScreen menu, IReadOnlyList<SeasonStep>? steps = null) : base(host)
     {
@@ -127,7 +127,7 @@ public sealed class MatchDayScreen : Screen
 
     /// <summary>
     /// Nächster Halt der Live-Sitzung: die Schritte, die in der Liste von <see cref="GameState.Continue"/> davor stehen
-    /// (R830-01, Reihenfolge wie ohne Live-Spiel), dann Banner und Live-Bildschirm; ist der Tag fertig, die übrigen Schritte.
+    /// (Reihenfolge wie ohne Live-Spiel), dann Banner und Live-Bildschirm; ist der Tag fertig, die übrigen Schritte.
     /// </summary>
     private bool EnqueueSession()
     {
@@ -175,7 +175,7 @@ public sealed class MatchDayScreen : Screen
                 case TrophyStep t:
                     _items.Enqueue(new ScreenItem(() => new SeasonEndTrophyScreen(Host, t, this)));
                     break;
-                case CupDrawStep { Competition: Competition.DebCup } c: // Spur debpokal-auslosung (0x34F64 → 0x3489D)
+                case CupDrawStep { Competition: Competition.DebCup } c: // (0x34F64 → 0x3489D)
                     _items.Enqueue(new ScreenItem(() => Competitions.DebCupDrawFlow.Create(Host, c.Round, c.Slots, this)));
                     break;
                 case DismissalStep d:

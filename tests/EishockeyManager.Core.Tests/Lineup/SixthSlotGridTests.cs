@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>aufstellung</c>, Teil 2 K07 (4), A971/A972: Kennzeichen „sechster Platz offen“ als Bildschirmzustand
+/// A971/A972: Kennzeichen „sechster Platz offen“ als Bildschirmzustand
 /// (<see cref="LineupGrid"/>). [ORIGINAL] Beleg <c>tools/reverse-engineering/abweichungen/k07_sechster.py</c>, Fälle a–d; Aufbau Datei
 /// 0x403DB–0x404FD, Leeren Datei 0x40B69–0x40C98, Herausnehmen aus der Liste Datei 0x41032–0x41049, Abrechnung Datei 0x54918.
 /// Synthetisch, ohne Originaldaten.

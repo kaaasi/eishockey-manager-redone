@@ -33,7 +33,7 @@ public enum SeasonEvent
     CupWinner,
     EuropeanCupWinner,
 
-    // Spur statistiken (#135): Einzelprämien des Saisonendes (Datei 0x27184–0x2725D), siehe GameState.SinglePremiumEvents.
+    // Einzelprämien des Saisonendes (Datei 0x27184–0x2725D), siehe GameState.SinglePremiumEvents.
     /// <summary>Bester Torhüter der eigenen Liga im Kader (Symbol 12).</summary>
     BestGoalie,
 
@@ -44,13 +44,13 @@ public enum SeasonEvent
     FairPlay,
 
     /// <summary>
-    /// Zwangsabstieg wegen Schulden, Statusbit 0x04 (Symbol 0, Tabelle DGROUP 0x4B2E; Spur saisonwechsel Teil 2, S-K3,
+    /// Zwangsabstieg wegen Schulden, Statusbit 0x04 (Symbol 0, Tabelle DGROUP 0x4B2E, S-K3,
     /// <see cref="GameState.InsertForcedRelegation"/>). Steht anstelle der Pfeile.
     /// </summary>
     ForcedRelegation,
 
     /// <summary>
-    /// Ein Junior rückt am Saisonende in den Kader (Symbol 9, je Neuzugang einmal; Spur kader-rest Teil 3). [ORIGINAL] Fenster
+    /// Ein Junior rückt am Saisonende in den Kader (Symbol 9, je Neuzugang einmal). [ORIGINAL] Fenster
     /// „Saisonende“ 0x26F20, Datei 0x27302–0x2730F, nach den Einzelprämien; <see cref="GameState.JoinSeasonEndYouth(Manager, int)"/>.
     /// Ohne Prämie.
     /// </summary>
@@ -125,7 +125,7 @@ public sealed record BannerStep(int Day, string Text) : SeasonStep(Day);
 public sealed record TrophyStep(int Day, Title Title, int Club) : SeasonStep(Day);
 
 /// <summary>
-/// Ein Manager ist ausgeschieden. Seit #688 (R688S-03) erzeugt die Zeitleiste diesen Schritt nicht mehr: Das Original kennt keine
+/// Ein Manager ist ausgeschieden. erzeugt die Zeitleiste diesen Schritt nicht mehr: Das Original kennt keine
 /// Entlassung wegen Schulden (<c>SeasonDismissal.cs</c>); der Typ bleibt für die Oberfläche (<c>MatchDayScreen</c>).
 /// </summary>
 public sealed record DismissalStep(int Day, int Manager) : SeasonStep(Day);

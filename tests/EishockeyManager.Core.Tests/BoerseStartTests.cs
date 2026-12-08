@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur boerse-start (#169): Börse zu Spielbeginn und Tagesrechnung der Kurse nach em.exe (Overlay 0x138, Einsprung
+/// Börse zu Spielbeginn und Tagesrechnung der Kurse nach em.exe (Overlay 0x138, Einsprung
 /// 0x2F, Datei 0x5784A; Spielstart 0x43AA4). Belege: <c>docs/finanzen-rekonstruktion.md</c>, Abschnitt „Börse“.
 /// </summary>
 public class BoerseStartTests
@@ -188,10 +188,10 @@ public class BoerseStartTests
     /// Mehrsaisonprobe (der Zufallsverbrauch der Finanzen ändert sich): zwei Manager über vier Saisonwechsel, der aktive
     /// kauft zu jeder Saison Aktien und verkauft die Hälfte am Saisonende. Kurse bleiben im Bereich, der Verlauf hat jeden
     /// Tag 36 Einträge mit dem Kurs als letztem, Gewinne und Verluste landen im Finanzbuch (Aktien).
-    /// Leitstelle Runde 8 (R8-A02, #260): Ob die Basiswerte eines einzelnen Laufs wachsen, hängt von den Kursereignissen ab
-    /// (ein großes Ereignis setzt den Basiswert auf Kurs · 100). Gemessen über 40 Seeds wachsen vor Runde 8 64 %, danach 56 %
-    /// der Basiswerte (mittlerer Faktor über vier Saisons 1,04 bzw. 1,02) – im Rahmen der Streuung; das Kursmodell ist
-    /// unverändert, nur der Verbrauch aus <c>FinanceRandom</c> (Zuschauer, Werbung) verschiebt sich. Die Probe je Seed prüft
+    /// Ob die Basiswerte eines einzelnen Laufs wachsen, hängt von den Kursereignissen ab
+    /// (ein großes Ereignis setzt den Basiswert auf Kurs · 100). Gemessen über 40 Seeds wachsen 56–64 %
+    /// der Basiswerte (mittlerer Faktor über vier Saisons 1,02–1,04) – im Rahmen der Streuung; das Kursmodell ist
+    /// unabhängig vom Verbrauch aus <c>FinanceRandom</c> (Zuschauer, Werbung). Die Probe je Seed prüft
     /// deshalb Kurse, Verlauf und Buch; das Wachstum prüft <see cref="MultiSeason_BaseValuesGrow_AcrossSeeds"/> über zwölf Seeds.
     /// </summary>
     [Theory]
@@ -200,18 +200,16 @@ public class BoerseStartTests
     public void MultiSeason_FourChanges_PassiveAndActiveManager(int seed) => RunStockProbe(seed);
 
     /// <summary>
-    /// R8-A02: Über zwölf Seeds wachsen mindestens 40 % der Basiswerte (erwartet 55–65 %, Messung #260). Robust gegen
+    /// Über zwölf Seeds wachsen mindestens 40 % der Basiswerte (erwartet 55–65 %, Messung). Robust gegen
     /// geänderten Zufallsverbrauch, weil die Summe geprüft wird und nicht ein einzelner Lauf.
     /// </summary>
     [Fact]
     public void MultiSeason_BaseValuesGrow_AcrossSeeds()
     {
-        // Fixlauf kader-rest nach Rebase auf main 1d83cc0 (R15-E2 = C): Seeds 25–36 statt 1–12 – mit kader-rest und dem Spielplan über
-        // die Satzfolge wachsen bei 1–12 nur 17 von 48 (35 %; kader-rest auf 3cd9169: 22, main 1d83cc0: 30), bei 25–36 26 von 48;
-        // über 1–48 90 von 192 (47 %, main 110 = 57 %). Die Börse liest nur die Zufallsquelle (FinanceStocks.Advance), eine Ursache
-        // im Spielkern ist nicht gefunden; die Abweichung zur Messung #260 steht im PR #791.
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): Seeds 37–48 statt 25–36 – mit Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und dem
-        // Tageslauf 0x07169 im gemeinsamen Strom wachsen bei 25–36 nur 18 von 48 (37,5 %); 1–12, 13–24 und 37–48 erfüllen die Grenze.
+        // Seeds 37–48: Die Börse liest nur die Zufallsquelle (FinanceStocks.Advance); mit Pool (Datei 0x29896), Starttendenz
+        // (Datei 0x42E6B), Spielplan über die Satzfolge und dem Tageslauf 0x07169 im gemeinsamen Strom wachsen bei 1–12 nur
+        // 17 von 48 Basiswerten (35 %) und bei 25–36 nur 18 von 48 (37,5 %); 13–24 und 37–48 erfüllen die Grenze von 40 %.
+        // Eine Ursache im Spielkern ist nicht gefunden, die Probe hängt an den Seeds.
         var results = Enumerable.Range(37, 12).Select(RunStockProbe).ToList();
         var grown = results.Sum(r => r.Grown);
         var total = results.Sum(r => r.Total);
@@ -249,7 +247,7 @@ public class BoerseStartTests
                     Assert.Equal(Stock.HistoryLength, s.History.Count);
                     Assert.Equal(s.Price, s.History[^1]);
                     // Kurs 0 ist möglich: der Tag beginnt mit mindestens 10, Ereignisse ziehen bis zu v/2 + 10 + 1 ab
-                    // (FinanceStocks.Advance, wie 0x5799F–0x57C50); seit #730 (abgleich-fix, anderer Zufallsverbrauch) bei Saat 8.
+                    // (FinanceStocks.Advance, wie 0x5799F–0x57C50); bei Saat 8 tritt das auf.
                     Assert.InRange(s.Price, 0, StockMarket.SplitAbove);
                     Assert.True(s.Base > 0);
                 });
@@ -261,7 +259,7 @@ public class BoerseStartTests
             {
                 var h = holdings[i];
                 var count = h.Count / 2;
-                // Integration Runde 11 (geld Teil 4, #436): Verkauf abzüglich 1,5 % Gebühr, Kaufpreis des Rests in ganzen
+                // Verkauf abzüglich 1,5 % Gebühr, Kaufpreis des Rests in ganzen
                 // Prozent wie em.exe Datei 0x5915F–0x5952D.
                 var value = (long)count * game.Stocks.Stocks[i].Price;
                 var rest = h.PurchaseCost * ((h.Count - count) * 100L / h.Count) / 100;
@@ -279,7 +277,7 @@ public class BoerseStartTests
     }
 
     /// <summary>
-    /// Entscheidung Nutzer (#188): Die Börse rechnet einmal je Kalendertag nach dem Tagesabschluss des letzten Managers –
+    /// Die Börse rechnet einmal je Kalendertag nach dem Tagesabschluss des letzten Managers –
     /// auch mit mehreren menschlichen Managern (das Original rechnet je Manager einen Börsentag, em.exe 0x3ED4A).
     /// </summary>
     [Fact]

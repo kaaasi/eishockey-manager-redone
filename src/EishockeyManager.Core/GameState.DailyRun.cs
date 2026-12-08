@@ -1,8 +1,8 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Tagesablauf 0x07169 des Originals (Training, Markt, Verträge eines Managers), Listenwechsel 0x494EF im Hauptweg (#678) und die
-/// Sommerpause des Saisonwechsels (#688, R688-03).
+/// Tagesablauf 0x07169 des Originals (Training, Markt, Verträge eines Managers), Listenwechsel 0x494EF im Hauptweg und die
+/// Sommerpause des Saisonwechsels.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Selbst nachgelesen (<c>tools/reverse-engineering/disasm.py gamedata/em.exe 0x551F0 0x552E0</c>, <c>… 0x07169 0x07C12</c>,
@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 ///   0x55253–0x55288 den Stand ≡ 0 oder ≡ 4 (mod 7) (Zähler + 3 ≡ 0); nur dann Talentsuche 0x06FA5, Wanderung 0x9D1B und je Manager
 ///   (DGROUP 0xA70E = 0 … Zahl − 1) 0x07169 (Datei 0x552A6), am Stand ≡ 0 danach der Stadionbau 0x3D316 (Datei 0x552C3). Erst
 ///   danach folgen am Tag e die Neuaufstellungen der Tage mit Ereignis und die Managerzüge mit den Menüs. Im Remake ist das der
-///   Tageswechsel <c>OnDayOpen(e)</c>, den die Zeitleiste vor dem Halt rechnet (#688, R688-04): Takt an den Tagen e ≡ 3, 6 (mod 7),
+///   Tageswechsel <c>OnDayOpen(e)</c>, den die Zeitleiste vor dem Halt rechnet: Takt an den Tagen e ≡ 3, 6 (mod 7),
 ///   Mittwoch und Samstag (Tag 0 = Sonntag), jeweils vor deren Menüs.</item>
 /// <item>0x07169 für Manager i: nur bei i = 0 (Datei 0x0718F–0x07197) je Markt-Platz Markt-Verfall (0x071BB), Lösen der Sperre
 ///   (0x071CC) und Gebotsverfall (0x07215–0x0726A); für jeden Manager je Markt-Platz mit Pool +0x1A = i die Heilung 0x07C12 (0x072CB)
@@ -24,7 +24,7 @@ namespace EishockeyManager.Core;
 ///   Managerzug der Listenwechsel 0x494EF (Schleife Datei 0x54E3F–0x54EF4, Wurf 0x54E65–0x54E7C random(0, Zahl + 2) = 0) vor dem
 ///   Hauptmenü 0x44E22 (0x54EB2). Tage mit Tagesbyte 0 (9 gilt als 0) oder 255 springen bei Datei 0x54D5C/0x54D65 nach 0x55073;
 ///   die WM-Schleife (Datei 0x55570–0x55740) und Modus 1 (Datei 0x54D38) rufen den Listenwechsel nicht. Weiterer Aufrufer von
-///   0x494EF: nur der Spielstart (Datei 0x437D5, Aufruf 0x43A9F); der Saisonwechsel behält die Liste (R688-05).</item>
+/// 0x494EF: nur der Spielstart (Datei 0x437D5, Aufruf 0x43A9F); der Saisonwechsel behält die Liste.</item>
 /// <item>Sommerpause (Datei 0x56476–0x56598): nach dem Saisonende zählt Datei 0x564BC den Zähler weiter, dann je Kalendertag (Datum
 ///   + 1, Datei 0x564DB) je Manager der Stadionbau bei Zähler ≡ 0 (Datei 0x564F5–0x5650D), der Tagesabschluss 0x3ED01 (0x56512) und
 ///   die Heilung 0x07C12 je Kaderplatz (0x5653C), danach Zähler + 1 (0x56566) – bis das Datum der 9. September ist (Tag DGROUP
@@ -54,12 +54,12 @@ public sealed partial class GameState
     private void MainPathDailyRun(int day) => MainPathDailyRunAndBuild(day, stadiumWeek: false);
 
     /// <summary>
-    /// Hauptweg: am Takttag 0x07169 je Manager in Managerreihenfolge (Datei 0x55298–0x552D3), auch für entlassene Manager (#688,
-    /// R688-06): Markt-Teil (bei Platz 0 Verfall, Lösen der Sperre und Gebotsverfall) wie im Original. [APPROX] Kaderplätze und
+    /// Hauptweg: am Takttag 0x07169 je Manager in Managerreihenfolge (Datei 0x55298–0x552D3), auch für entlassene Manager:
+    /// Markt-Teil (bei Platz 0 Verfall, Lösen der Sperre und Gebotsverfall) wie im Original. [APPROX] Kaderplätze und
     /// Training hat ein entlassener Manager im Remake nicht mehr (er hat keinen Verein).
     /// <para>
     /// <paramref name="stadiumWeek"/>: Stadionbau 0x3D316 fällig (<see cref="AdvanceMainPathFinance"/>). [ORIGINAL] je Manager direkt
-    /// nach seinem 0x07169 (Datei 0x552A6–0x552C3, tagesabschluss/hauptweg.py Teil 1; Spur tagesabschluss Teil 2).
+    /// nach seinem 0x07169 (Datei 0x552A6–0x552C3, tagesabschluss/hauptweg.py).
     /// </para>
     /// </summary>
     private void MainPathDailyRunAndBuild(int day, bool stadiumWeek)
@@ -67,7 +67,7 @@ public sealed partial class GameState
         TrainedUntil = (Season, day);
         if (!IsDailyRunDay(day))
         {
-            // Nur mit Ladeversatz möglich (Finanztag = Tag + 1); dann ohne Tageslauf wie vor Teil 2.
+            // Nur mit Ladeversatz möglich (Finanztag = Tag + 1); dann läuft ohne Tageslauf nur die Wochenfinanz.
             if (stadiumWeek)
                 WeeklyFinances();
             return;
@@ -96,16 +96,14 @@ public sealed partial class GameState
     /// <summary>
     /// Markt-Teil von 0x07169: für Manager 0 der Markt-Verfall (Datei 0x071BB, <see cref="MarketDecayAbove"/>), dann Heilung der
     /// eigenen Markt-Plätze (Datei 0x072CB), Gebotsverfall und Angebotswurf (<see cref="TransferMarket.CatchUpManagerDay"/>: Verfall
-    /// nur Manager 0, Wurf nur auf seine Plätze). [ORIGINAL] Spur zufallsstrom (A521, N3 = B): Das Lösen der Sperre nach
+    /// nur Manager 0, Wurf nur auf seine Plätze). [ORIGINAL] (A521): Das Lösen der Sperre nach
     /// abgelehntem Gebot steht hier, im Lauf von Manager 0 direkt nach dem Verfall je Markt-Platz, und zieht random(0, 2) nur für
     /// gesperrte Plätze aus dem gemeinsamen Strom <see cref="Random"/> (Datei 0x071CC–0x07202, Aufruf 0x071EC). [ORIGINAL] T03/A829
-    /// (Spur saison-geld; docs/archiv/analyse/re-abweichungen.md T03): Verfall, Sperre und Gebotsverfall stehen je Markt-Platz in einer
+    /// (docs/archiv/analyse/re-abweichungen.md T03): Verfall, Sperre und Gebotsverfall stehen je Markt-Platz in einer
     /// Schleife (Datei 0x0719F–0x0727C, nur Manager 0, Datei 0x0718F); <c>random(0, 3)</c> (Datei 0x07215) fällt für jeden Platz,
-    /// erst danach prüft das Original das offene Gebot (Datei 0x07227–0x07247) und löscht es bei 0. Bis Runde 25 erst Verfall und
-    /// Sperren aller Plätze, dann ein Wurf je Gebot. Danach je Manager Heilung und Angebotswurf seiner Plätze (zweite Schleife ab
-    /// Datei 0x0727C, <see cref="TransferMarket.CatchUpManagerDay"/>). [ORIGINAL] A499 (Spur national Teil 2): Der Verfall hat keine Untergrenze
-    /// (Datei 0x071BB–0x071C8: nur <c>cmp +0x13, 0x38</c>, dann −10), also 47 … 56 nach einem Abzug (vorher als Näherung Untergrenze 50,
-    /// R14NT4N-03); Beleg FILE18 → FILE48 (57–59 → 47–49).
+    /// erst danach prüft das Original das offene Gebot (Datei 0x07227–0x07247) und löscht es bei 0. Danach je Manager Heilung und Angebotswurf seiner Plätze (zweite Schleife ab
+    /// Datei 0x0727C, <see cref="TransferMarket.CatchUpManagerDay"/>). [ORIGINAL] A499: Der Verfall hat keine Untergrenze
+    /// (Datei 0x071BB–0x071C8: nur <c>cmp +0x13, 0x38</c>, dann −10), also 47 … 56 nach einem Abzug; Beleg FILE18 → FILE48 (57–59 → 47–49).
     /// </summary>
     internal void DailyRunMarket(int day, Manager manager)
     {
@@ -119,7 +117,7 @@ public sealed partial class GameState
                     foreach (var bid in TransferMarket.Bids.Where(b => b.Listing == listing).ToList())
                         TransferMarket.Decline(bid);
             }
-        // #688 (R688-07): [ORIGINAL] Heilung je Markt-Platz mit Pool +0x1A = Manager vor dessen Angebotswurf (Datei 0x072A0–0x072CB).
+        // [ORIGINAL] Heilung je Markt-Platz mit Pool +0x1A = Manager vor dessen Angebotswurf (Datei 0x072A0–0x072CB).
         if (!manager.Dismissed && PlayerInjuries.IsHealingDay(Counter(day)))
             foreach (var listing in TransferMarket.OwnListingsOutsideSquad(Clubs[manager.ClubIndex]))
                 PlayerInjuries.Heal(listing.Player);
@@ -129,7 +127,7 @@ public sealed partial class GameState
     /// <summary>
     /// Kaderteil von 0x07169 (Datei 0x07AF2–0x07C07) für einen Manager im Verein: Heilung je Kaderplatz (0x07C12 an Tagen mit Zähler
     /// ≡ 0 mod 7, danach die Neuaufstellung, Datei 0x07C77), Training mit Kosten ([ORIGINAL] 46E:0C89, je Kaderplatz 0x0659C), Tendenz
-    /// (<see cref="AdvanceTrend"/>), am Ende die Aufstellungsautomatik (Datei 0x07C07). [ORIGINAL] Spur zufallsstrom (A524, N3 = B):
+    /// (<see cref="AdvanceTrend"/>), am Ende die Aufstellungsautomatik (Datei 0x07C07). [ORIGINAL] (A524):
     /// je Kaderplatz verschränkt Heilung (Datei 0x07B4E), Training (Datei 0x07B5E → 0x0659C) und Tendenz (Datei 0x07B64–0x07BFC,
     /// Wurf 0x07B77), Training und Tendenz aus dem gemeinsamen Strom <see cref="Random"/>; Kosten des Trainings einmal je Lauf
     /// (<see cref="FinanceCategory.Training"/>). Die Neuaufstellung nach einer Heilung folgt wie bisher nach der Schleife.
@@ -199,11 +197,11 @@ public sealed partial class GameState
         Managers.Where(m => !m.Dismissed).Select(m => Clubs[m.ClubIndex]).Distinct();
 
     /// <summary>
-    /// Tendenz eines Kaderplatzes im Tagesablauf (#688, R688-07, Inventur A134). [ORIGINAL] Datei 0x07B64–0x07BFC: t = +0x0E; mit
+    /// Tendenz eines Kaderplatzes im Tagesablauf (Inventur A134). [ORIGINAL] Datei 0x07B64–0x07BFC: t = +0x0E; mit
     /// random(0, 3) ≠ 0 (0x07B77) wird t um (+0x14 &gt;&gt; 4) &amp; 7 erhöht (Bit 7 gesetzt) bzw. erniedrigt; das untere Halbbyte von
     /// +0x14 zählt um eins herunter (Bytearithmetik, Datei 0x07BB1–0x07BC8). Erreicht es 0, zieht 0x4907A Wert und Steuerbyte neu
     /// (Datei 0x07BD4, <see cref="Player.RollTrend"/>); sonst wird t auf 30 … 68 begrenzt (0x4BD35, Datei 0x07BEA) und geschrieben.
-    /// Zufall im Tageslauf aus dem gemeinsamen Strom (Spur zufallsstrom A524, <see cref="ManagerSquadRun"/>). [APPROX] Plätze ohne
+    /// Zufall im Tageslauf aus dem gemeinsamen Strom (A524, <see cref="ManagerSquadRun"/>). [APPROX] Plätze ohne
     /// bekannten Wert oder ohne Steuerbyte (0: ältere Spielstände) behalten ihre Stufe und ziehen nicht – im Original hat jeder
     /// Kaderplatz beide Werte (0x4907A).
     /// </summary>
@@ -232,9 +230,9 @@ public sealed partial class GameState
     /// Hauptweg, Tage mit Ereignis vor den Managerzügen: je Satz die Neuaufstellung (Datei 0x54D68–0x54DBA; 0x426BC bei 0x54D9E, nur
     /// mit „automatisch aufstellen“, <see cref="Club.ApplyAutoLineup"/>). [ORIGINAL] Satz 5 (Bundestrainer, nur bei 0x9EDA &lt; 0x3F,
     /// Datei 0x54D76–0x54D82): Neuaufstellung mit der gesicherten Einstellung (Datei 0x54D8C–0x54D9E) und 0x952C(5, 0) (Datei 0x54DAA,
-    /// <see cref="UpdateNationalTeamValues"/>), ebenfalls vor den Menüs (#699 Punkt 3); nach den Menüs folgt nur 0x952C(5, 1)
+    /// <see cref="UpdateNationalTeamValues"/>), ebenfalls vor den Menüs; nach den Menüs folgt nur 0x952C(5, 1)
     /// (<c>OnDayNationalTeam</c>). Einen Bundestrainer gibt es im Hauptweg nur in Tests (Ernennung erst am 13. April, danach
-    /// WM-Schleife). [ORIGINAL] #748: 0x952C(Satz, 0) der Managersätze (Datei 0x54DAA in derselben Schleife) schreibt die Felder
+    /// WM-Schleife). [ORIGINAL] 0x952C(Satz, 0) der Managersätze (Datei 0x54DAA in derselben Schleife) schreibt die Felder
     /// 0x18–0x1D der Managervereine aus der Aufstellung (<see cref="UpdateManagerTeamValues"/>).
     /// </summary>
     private void MainPathEventDayLineups(int day)
@@ -251,7 +249,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Teamwerte der Managervereine aus ihrer Aufstellung (#748). [ORIGINAL] 0x952C(m, Modus) für m &lt; [0x386] (Managersatz mit
+    /// Teamwerte der Managervereine aus ihrer Aufstellung. [ORIGINAL] 0x952C(m, Modus) für m &lt; [0x386] (Managersatz mit
     /// Verein, Vereinsbyte ≤ 0x95, Datei 0x0954C) schreibt die Vereinsfelder 0x18–0x1D ohne weitere Bedingung aus Reihe 0–2 der
     /// Aufstellung, leere und nicht eingesetzte Plätze zählen 0 (<see cref="MatchEngine.ClubLineupTeamValues"/>); der Modus wirkt nur
     /// auf den Managerwert, den
@@ -259,7 +257,7 @@ public sealed partial class GameState
     /// 0x54DAA) und nach den Zügen vor den Spielen (Datei 0x54FBF, <see cref="OnDayNationalTeam"/>). Beleg: In allen Ständen mit
     /// „automatisch aufstellen“ stehen die Felder genau auf diesen Werten (FILE02/03/05/13/14/16A/17/24/25/36/37,
     /// <c>AbgleichFixLineupTests</c>). Die Wanderung (Datei 0x55292) bewegt sie bis zum nächsten Tag mit Ereignis wie bei allen Vereinen.
-    /// Dazu das Verlassen der Vereinsaufstellung (Datei 0x41506–0x4151A, <see cref="OnLineupLeft"/>, A858). Nicht im Modus „nur Weltkugel“ (#747: dort trägt
+    /// Dazu das Verlassen der Vereinsaufstellung (Datei 0x41506–0x4151A, <see cref="OnLineupLeft"/>, A858). Nicht im Modus „nur Weltkugel“ (dort trägt
     /// der Satz des Managervereins das Land). Je Manager <see cref="WriteLineupTeamValues"/> (dort der Hinweis auf noch nicht
     /// gezogene Teamwerte).
     /// </summary>
@@ -270,19 +268,18 @@ public sealed partial class GameState
         foreach (var manager in ActiveManagers)
         {
             if (manager.ClubIndex is >= 0 and < NationalTeams.First)
-                WriteLineupTeamValues(Clubs[manager.ClubIndex]); // eine Rechnung mit dem Hinzufügen (Review #870 P3-3)
+                WriteLineupTeamValues(Clubs[manager.ClubIndex]); // eine Rechnung mit dem Hinzufügen
         }
     }
 
     /// <summary>
-    /// Ereignis „Vereinsaufstellung verlassen“ (A858, Spur zusehen-rest Teil 3). [ORIGINAL] Am Ende der Aufstellung 0x40364
+    /// Ereignis „Vereinsaufstellung verlassen“ (A858). [ORIGINAL] Am Ende der Aufstellung 0x40364
     /// (Datei 0x41513–0x4151A: <c>push 0</c>, <c>push [0xA70E]</c>, <c>call 0x28:0x146C</c>) ruft das Original 0x952C für den
     /// Manager am Zug ohne Bedingung – derselbe Aufruf wie beim Bundestrainer (<see cref="OnNationalLineupLeft"/>). Die Felder
     /// 0x18–0x1D des Managervereins stehen danach auf den Werten der neuen Aufstellung (<see cref="UpdateManagerTeamValues"/>).
     /// Beleg DOSBox `a093`: FILE71 → FILE72 nur Reihentausch bei EC HEDOS MÜNCHEN ohne Spiel, Felder 68 70 69 69 55 48 →
     /// 69 70 69 70 55 48 (Kondition A/S, Technik A/S, Form A/S) – genau die Rechnung aus der getauschten Aufstellung
-    /// (<c>ZusehenRestAufstellungTests</c>). Der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung (B31 = A, Nutzer
-    /// 24.11.2026); hat die Wanderung 0x9D1B die Felder seit dem letzten Tag mit Ereignis bewegt, setzt das Verlassen sie zurück.
+    /// (<c>ZusehenRestAufstellungTests</c>). Der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung; hat die Wanderung 0x9D1B die Felder seit dem letzten Tag mit Ereignis bewegt, setzt das Verlassen sie zurück.
     /// Das bloße Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
     public void OnLineupLeft(Club club)
@@ -297,7 +294,7 @@ public sealed partial class GameState
     /// Hauptweg: an Tagen mit Ereignis je Managerzug der Wurf des Listenwechsels (<see cref="IsListChangeDay"/>), hier im
     /// Tageswechsel die Würfe bis zum Zug des ersten aktiven Managers. [ORIGINAL] Datei 0x54E3F–0x54EF4: je Platz 0 … [0x386] − 1
     /// der Wurf (Datei 0x54E65–0x54E7C), dann dessen Menü (Datei 0x54EB2); der Wurf von Manager i fällt also nach dem Menü von
-    /// Manager i − 1 (#699 Punkt 1). Die übrigen Würfe: beim Weitergeben des Zugs (<see cref="RollListChangesThrough"/>, aus
+    /// Manager i − 1. Die übrigen Würfe: beim Weitergeben des Zugs (<see cref="RollListChangesThrough"/>, aus
     /// <c>PassTurn</c>), nach dem letzten Zug bzw. an Tagen ohne Halt vor den Spielen (<see cref="MainPathRemainingListChanges"/>).
     /// [APPROX] Entlassene Manager (nur ältere Spielstände) würfeln mit dem Zug des nächsten aktiven Managers bzw. vor den Spielen.
     /// </summary>
@@ -351,7 +348,7 @@ public sealed partial class GameState
     public const int SummerBreakEndMonth = 9, SummerBreakEndDay = 9;
 
     /// <summary>
-    /// Tageszähler, den das Saisonende 0x26F20 setzt (#688, R688S-01). [ORIGINAL] Datei 0x26F55: <c>mov word [0x3B7], 0xE9</c> = 233
+    /// Tageszähler, den das Saisonende 0x26F20 setzt. [ORIGINAL] Datei 0x26F55: <c>mov word [0x3B7], 0xE9</c> = 233
     /// (= 30. April über 0x367B1; Fenster „Saisonende“ zeigt „Montag, 30. April“, DOSBox-Bild <c>file46_2</c>). Die WM-Schleife endet
     /// davor mit dem Tagesabschluss zum Zähler <see cref="DayCounter.Of"/>(<see cref="SeasonCalendar.SeasonEnd"/>) = 232 (29. April,
     /// Datei 0x55670–0x5569F; danach steht der Spielplan auf Markierung 255 und Datei 0x55724–0x55743 geht ohne weiteren Tag zum
@@ -360,7 +357,7 @@ public sealed partial class GameState
     public const int SeasonEndCounter = 233;
 
     /// <summary>
-    /// Tageszähler der Sommerpause, je Kalendertag vom 1. Mai bis zum 9. September (#688, R688-03/R688S-01). [ORIGINAL] Nach dem
+    /// Tageszähler der Sommerpause, je Kalendertag vom 1. Mai bis zum 9. September. [ORIGINAL] Nach dem
     /// Saisonende (<see cref="SeasonEndCounter"/> = 233) zählt Datei 0x564BC einmal weiter, die Schleife Datei 0x564D2–0x56593
     /// rechnet dann je Datum mit dem Zähler (0x367B1 bei 0x564DB) und zählt danach weiter (Datei 0x56566), bis der Tag 9. September
     /// gerechnet ist (Datei 0x5657A–0x56593). Ergebnis: 234 … 365 für den 1. Mai bis 9. September, 132 Tage mit vier
@@ -381,7 +378,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Sommerpause des Saisonwechsels (#688, R688-03; Nutzer 09.11.2026: wie im Original). [ORIGINAL] Datei 0x564D2–0x56593 je
+    /// Sommerpause des Saisonwechsels (wie im Original). [ORIGINAL] Datei 0x564D2–0x56593 je
     /// Kalendertag vom 1. Mai bis 9. September (<see cref="SummerBreakCounters"/>), je Manager:
     /// <list type="number">
     /// <item>bei Zähler ≡ 0 (mod 7) der Stadionbau 0x3D316 (Datei 0x564F5–0x5650D; <see cref="WeeklyFinances"/>),</item>
@@ -392,7 +389,7 @@ public sealed partial class GameState
     /// <item>die Heilung 0x07C12 je Kaderplatz (Datei 0x5653C; prüft selbst Zähler ≡ 0).</item>
     /// </list>
     /// Keine Werbebewertung 0x3F833 (nur Hauptweg und WM-Schleife), keine Talentsuche, keine Jugendteams, keine Spiele, kein Training.
-    /// [ORIGINAL] Kein Tagesabschluss für den 30. April (R688S-01, Review #691 berichtigt): Die WM-Schleife schließt zuletzt den
+    /// [ORIGINAL] Kein Tagesabschluss für den 30. April (berichtigt): Die WM-Schleife schließt zuletzt den
     /// 29. April ab (Zähler 232, Datei 0x55670–0x5569F; im Remake <c>OpenDay(231)</c> der Zeitleiste), das Saisonende 0x26F20 setzt
     /// den Zähler auf 233 (<see cref="SeasonEndCounter"/>) und 0x564BC zählt vor der Schleife auf 234 = 1. Mai. Der
     /// April-Monatsabschluss (0x3F02C prüft Tag = Monatslänge) fällt damit im Original jedes Jahr aus: elf Monatsabschlüsse je
@@ -400,12 +397,12 @@ public sealed partial class GameState
     /// 603.307 DM unter FILE44 + Prämie) bucht den April nur, weil FILE44 im Menü des Markierungstags gesichert ist (Datei 0x55350,
     /// nach dem Tageswechsel 0x55204): Nach dem Laden läuft dieser Tageswechsel erneut (Datei 0x54D41 → 0x55073 → 0x55204, Zähler
     /// 218 = 15. April, Bild <c>file46_1</c>), die WM-Schleife steht dann einen Tag später und schließt zuletzt den 30. April ab.
-    /// Der HOK-Import spielt diese Eigenheit des Ladens nach (Entscheidung Nutzer 09.11.2026, C; <c>GameState.LoadQuirk.cs</c>).
+    /// Der HOK-Import spielt diese Eigenheit des Ladens nach (<c>GameState.LoadQuirk.cs</c>).
     /// [ORIGINAL] A526 (docs/archiv/analyse/re-abweichungen.md F08, f08_sommerpause.py): je Kalendertag (0x367B1) und je Manager verschränkt
     /// Bau, Tagesabschluss und Heilung, dann der nächste Manager; die Bücher führen die Beträge in der neuen Saison (Datei 0x56476
     /// zählt die Saison vor der Schleife weiter, 3 → 4 vor der ersten Buchung). [APPROX] Die Börse rechnet wie im Hauptweg einmal
-    /// je Tag nach dem letzten Manager (Entscheidung #188).
-    /// [ORIGINAL] Auch im Modus „nur Weltkugel“ (Schleife ohne Modusprüfung, Aufruf 0x56512; #732, abgleich-rest Teil 3):
+    /// je Tag nach dem letzten Manager.
+    /// [ORIGINAL] Auch im Modus „nur Weltkugel“ (Schleife ohne Modusprüfung, Aufruf 0x56512):
     /// Satz 0 bucht Gehälter, Unterhalt, Zinsen usw. (FILE20 → FILE21: 500.000 → −1.530.327 DM).
     /// </summary>
     private void RunSummerBreak()

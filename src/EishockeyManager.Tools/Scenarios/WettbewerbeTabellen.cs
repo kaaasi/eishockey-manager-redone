@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 1: Tabellenansicht (em.exe 0x4F78D) nach dem 1. Spieltag der zweiten Saison zum
+/// Tabellenansicht (em.exe 0x4F78D) nach dem 1. Spieltag der zweiten Saison zum
 /// Pixelvergleich mit <c>folge06_02238</c> („TABELLE Gesamt 1.Spieltag“, 2. Liga, Berliner SC nach dem Aufstieg).
 /// Prüft Titelzahl nach dem Saisonwechsel (0x4F986) und den Aufbau; Namen und Werte hängen am Spielverlauf.
 /// </summary>

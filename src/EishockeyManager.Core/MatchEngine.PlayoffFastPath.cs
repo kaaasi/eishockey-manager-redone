@@ -3,7 +3,7 @@ namespace EishockeyManager.Core;
 public static partial class MatchEngine
 {
     /// <summary>
-    /// #925 (A873): true, wenn die Play-off-Paarung die erste gerechnete ihres Termins ist und noch eine andere offene Paarung der
+    /// A873: true, wenn die Play-off-Paarung die erste gerechnete ihres Termins ist und noch eine andere offene Paarung der
     /// Runde aussteht. [ORIGINAL] Die Zeile 2 (DGROUP 0x5C4B + 64) steht zu Beginn eines Termins auf 0:0 (0x317B2); 0x32AA3
     /// findet nach der ersten gerechneten Paarung die noch nicht gerechneten als Gleichstand und markiert sie (+ 30, danach kein
     /// Gleichstand mehr) – ebenso nach einer Paarung der Minutenschleife (Datei 0x37211). Offen = Serie nicht entschieden

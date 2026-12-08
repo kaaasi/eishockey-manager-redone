@@ -21,7 +21,7 @@ public class StadiumScreenTests
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
 
-        // ▲ nimmt eine höhere Stufe nur an, wenn das Konto die Kosten deckt (em.exe Datei 0x3E107–0x3E137, Spur geld Teil 1).
+        // ▲ nimmt eine höhere Stufe nur an, wenn das Konto die Kosten deckt (em.exe Datei 0x3E107–0x3E137).
         me.Money = 1_000_000;
         d.Click(50, 65);
         Click(d, StadiumScreen.LevelUp);
@@ -50,7 +50,7 @@ public class StadiumScreenTests
         Assert.Equal(640_000, quote.Cost);
         Click(d, StadiumScreen.YesButton);
         Assert.True(stadium.IsUnderConstruction(StadiumProject.Feature, StadiumFeature.Kuehlanlage));
-        // Rabatt 0–10 % (Spur geld, Teil 1, em.exe Datei 0x3E1FE ff.)
+        // Rabatt 0–10 % (em.exe Datei 0x3E1FE ff.)
         Assert.Equal(5_000_000 - quote.DiscountedCost, me.Money);
 
         // Projekt im Bau: keine Auswahl; anderes Projekt parallel wählbar
@@ -67,7 +67,7 @@ public class StadiumScreenTests
         Assert.False(stadium.IsUnderConstruction(StadiumProject.Feature, StadiumFeature.Bowlingbahn));
         Click(d, StadiumScreen.FeatureRow((int)StadiumFeature.Bowlingbahn));
         Assert.Null(screen.Selected);
-        // Kurzmeldung 0x3DE9F (0x0C0B8) ohne Knopf; sie schließt nach 75 Takten von selbst (Integration R12, UM-4)
+        // Kurzmeldung 0x3DE9F (0x0C0B8) ohne Knopf; sie schließt nach 75 Takten von selbst (UM-4)
         var notice = Assert.IsType<ShortMessage>(screen.Message.Short);
         Assert.Equal(("Die Baufirma", "ist noch beleidigt..."), (notice.Line1, notice.Line2));
         d.Frames(notice.TotalFrames);
@@ -83,7 +83,7 @@ public class StadiumScreenTests
         Assert.IsType<MainMenuScreen>(d.Host.Current);
     }
     /// <summary>
-    /// Pixelprobe G7 (Spur geld Teil 3): rechter Block gegen DOSBox-Bild <c>file15_2_stadion</c> (FILE15.HOK, Eintritt 12 DM,
+    /// Pixelprobe G7: rechter Block gegen DOSBox-Bild <c>file15_2_stadion</c> (FILE15.HOK, Eintritt 12 DM,
     /// Konto 650.000 DM; nur im privaten Referenz-Repo). Gemessene Spalten: Beschriftung ab x = 213, Doppelpunkt x = 267,
     /// Sitz-/Stehplatz- und Eintrittswerte ab x = 271, Konto-Betrag endet bei x = 310; Zeile „Eintritt“ beginnt in y = 190.
     /// </summary>

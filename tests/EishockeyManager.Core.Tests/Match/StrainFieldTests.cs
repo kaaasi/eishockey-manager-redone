@@ -4,8 +4,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Runde 12, Teil 2 (A184): Belastung (Kaderplatz +0x13) als eigenes Feld <see cref="Player.Strain"/>
-/// statt 150 − Energie. Befund vorher (Base af907c5): Die Belastung war aus der Energie abgeleitet und auf 50 … 150 gekappt;
+/// A184: Belastung (Kaderplatz +0x13) als eigenes Feld <see cref="Player.Strain"/>
+/// statt 150 − Energie. Zuvor war die Belastung aus der Energie abgeleitet und auf 50 … 150 gekappt;
 /// die Spielminute zog lrandom(0, 4 + (Kondition &gt; Technik)), verwarf aber das Ergebnis (Datei 0x8C82 „inc byte
 /// [es:bx+0x13]“ fehlte); nach dem Spiel gab es keine Grenzen (Datei 0x549A2); „WM Vorbereitung“ setzte die Energie statt der
 /// Belastung auf 70 (Datei 0x3BB51 schreibt 0x5DD6 = Kaderplatz 0x5DC3 + 0x13).
@@ -29,7 +29,7 @@ public class StrainFieldTests
     /// <summary>
     /// [ORIGINAL] Trainingswirkung 0x659C liest +0x13 ohne Grenzen (Datei 0x6623) und schreibt Belastung − Erholung, danach
     /// 50 … 150 (Datei 0x6B08–0x6B2A). Standardplan: Erholung 0 → eine Belastung von 30 wird 50, eine von 127 bleibt. Die Grenze
-    /// 0x4BD56 liest das Byte vorzeichenbehaftet (<c>cbw</c>, #730, abgleich-fix): 140 gilt als −116 und wird 50 (vorher 140).
+    /// 0x4BD56 liest das Byte vorzeichenbehaftet (<c>cbw</c>): 140 gilt als −116 und wird 50.
     /// </summary>
     [Theory]
     [InlineData(30, 50)]
@@ -62,7 +62,7 @@ public class StrainFieldTests
     /// Regressionstest (vorher rot): In den Spielen des Managervereins steigt die Belastung der Eingesetzten (Datei 0x8C82),
     /// nach jedem Spiel liegt sie für alle Spieler des Vereins in 50 … 150 (Datei 0x549A2–0x549BB) – auch für einen nicht
     /// eingesetzten Spieler, der vorher außerhalb lag. Computervereine bleiben unberührt. Der Bankspieler (220) steht nach dem
-    /// Spiel auf 150 und fällt beim folgenden Training auf 50 (150 vorzeichenbehaftet −106, #730, abgleich-fix; vorher 150).
+    /// Spiel auf 150 und fällt beim folgenden Training auf 50 (150 vorzeichenbehaftet −106).
     /// </summary>
     [Fact]
     public void ManagedMatches_RaiseStrain_ClampAfterMatch()

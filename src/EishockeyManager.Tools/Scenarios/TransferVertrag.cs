@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur transfer-original-vertrag (Runde 8, Welle 3): Pixelvergleich des Verhandlungsfensters (0x4A1DB, Vorlage
+/// Pixelvergleich des Verhandlungsfensters (0x4A1DB, Vorlage
 /// <c>oberflaeche_1030</c>: SCHMEISSER, 19 Jahre, 2 Jahre, 1.500 DM, keine Versicherung) und der Transferliste (0x465F1,
 /// Vorlage <c>oberflaeche_1102</c>: die sechs Spieler des Videos, Maus auf LAPORTE „aus FRANKREICH“). Die Spieler werden mit
 /// den im Bild lesbaren Werten nachgebaut; die Liste wird dafür im Ablauf (nicht im Spiel) über Reflexion ersetzt.
@@ -41,7 +41,7 @@ internal static class TransferVertrag
         d.Press(Key.Escape);
         d.Press(Key.Escape);
 
-        // Transferliste wie im Video (Preise exakt nach Teil 1, TransferOriginalTests.Price_MatchesVideo_Exactly)
+        // Transferliste wie im Video (Preise exakt TransferOriginalTests.Price_MatchesVideo_Exactly)
         var france = game.Clubs.First(c => c.Name == "FRANKREICH");
         var donor = game.Clubs.First(c => c.Index != club.Index && c.League is not null);
         var video = new (string Name, PlayerRole Role, int C, int T, int F, int Age, PlayerTrend Trend, Club From)[]

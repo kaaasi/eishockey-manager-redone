@@ -10,7 +10,7 @@ public readonly record struct ShortMessageText(string Line1, string Line2)
 }
 
 /// <summary>
-/// Bausteine der Kurzmeldungen, deren Aufrufer im Remake in fremden Bildschirmen sitzen (Spur ui-meldungen, Teil 3, UM-4;
+/// Bausteine der Kurzmeldungen, deren Aufrufer im Remake in fremden Bildschirmen sitzen (UM-4;
 /// Aufrufer von Datei 0x0C0B8 nach <c>docs/archiv/analyse/re-runde-12.md</c> „UM-4“). Anschluss an die Aufrufer in der Integration
 /// (Liste im PR); die Aufrufer zeigen sie mit <c>TeamUi.MessageBox.ShowShort(text.Line1, text.Line2)</c> oder
 /// <see cref="ShortMessageText.Create"/>. Alle: ohne Knopf und ohne Eingabe, 75 Takte (Zeile 1 beginnt nie mit „Auto-“).
@@ -40,14 +40,14 @@ public static class ShortMessageTexts
 
     /// <summary>
     /// [ORIGINAL] Datei 0x40EF7, DGROUP 0x1231/0x1235: Torhüter in die Torhüterreihe, wenn Reihe 1 schon sechs Feldspieler und
-    /// keinen Torhüter hat. Aufrufer: Vereinsaufstellung (<c>LineupScreen</c>, <c>LineupResult.SixSkaters</c>, #939 A937) und
+    /// keinen Torhüter hat. Aufrufer: Vereinsaufstellung (<c>LineupScreen</c>, <c>LineupResult.SixSkaters</c> A937) und
     /// Nationalaufstellung (<c>NationalLineupScreen</c>, A875).
     /// </summary>
     public static readonly ShortMessageText SixSkaters = new("Schon 6 Feldspieler", "auf dem Eis !");
 
     /// <summary>
     /// [ORIGINAL] Datei 0x414C6, DGROUP 0x50A7/0x50AC: Spieler in die gewählte Reihe, Abwehr- und Sturmhälfte voll. Aufrufer:
-    /// Aufstellung des Nationalteams (<c>NationalLineupScreen</c>, A010, Spur nationalteam Runde 13); die Vereinsaufstellung
+    /// Aufstellung des Nationalteams (<c>NationalLineupScreen</c>, A010); die Vereinsaufstellung
     /// wählt im Remake weiter den Platz selbst (<c>LineupSlot</c>).
     /// </summary>
     public static readonly ShortMessageText NoRoom = new("Kein", "Platz mehr !");

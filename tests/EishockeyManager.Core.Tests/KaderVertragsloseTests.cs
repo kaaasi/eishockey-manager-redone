@@ -6,13 +6,13 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader, Teil 3 (R204, #699 Punkt 4, R15-D4 = A „wie im Original“): Ein Spieler, dessen Vertrag in einem Managerverein
+/// („wie im Original“): Ein Spieler, dessen Vertrag in einem Managerverein
 /// endet, kommt nicht auf die Transferliste. [ORIGINAL] Vertragsende ohne Verlängerung („… kehrt Ihnen den Rücken“, Datei
 /// 0x27DE3–0x27E9D) gibt nur den Kaderplatz frei (0x108:0x48 = Datei 0x425B6, schreibt Pool +0x1A nicht); der Listenwechsel
 /// 0x494EF zieht nur Poolplätze mit Besitzer 6. Beleg FILE44 → FILE46: KJELLBERG (Pool 196) ist in FILE46 weder im Kader noch auf
 /// der Liste, Pool +0x1A bleibt 0 (Manager). Vorher rot: Das Remake setzte solche Spieler beim Saisonwechsel zusätzlich auf die
 /// freien der zehn Listenplätze (Preis 0, „verpflichtbar“).
-/// Fixlauf nach Review #741 (R15-E3 = C, Nutzer 10.11.2026): Der Spieler ist wie im Original ganz verloren – weder im Kader noch
+/// Der Spieler ist wie im Original ganz verloren – weder im Kader noch
 /// vertragslos (vorher rot: <see cref="TransferMarket.FreeAgents"/> enthielt ihn, Computervereine konnten ihn ziehen); sein
 /// Poolplatz bleibt vergeben (Pool +0x1A = Manager, FILE46 KJELLBERG Pool 196).
 /// </summary>
@@ -61,7 +61,7 @@ public class KaderVertragsloseTests
             Assert.DoesNotContain(game.TransferMarket.Listings, l => l.Player == player);
             Assert.All(game.TransferMarket.Listings, l => Assert.True(l.FromPool || l.Seller is not null, l.Player.Name));
         }
-        // Auch die Kader-KI der Computervereine findet ihn nicht mehr (R15-E3 = C).
+        // Auch die Kader-KI der Computervereine findet ihn nicht mehr.
         for (var i = 0; i < 4; i++)
         {
             LifecycleRegressionTests.FinishSeason(game);
@@ -70,7 +70,7 @@ public class KaderVertragsloseTests
         AssertLost(game, player);
     }
 
-    /// <summary>R15-E3 = C: weder in einem Kader noch vertragslos, im Ruhestand oder sonst im Spiel.</summary>
+    /// <summary>weder in einem Kader noch vertragslos, im Ruhestand oder sonst im Spiel.</summary>
     private static void AssertLost(GameState game, Player player)
     {
         Assert.DoesNotContain(player, game.TransferMarket.FreeAgents);
@@ -84,7 +84,7 @@ public class KaderVertragsloseTests
     /// der Verhandlung (KJELLBERG geht, Bild <c>file46_4</c>) ist die Liste genau die von FILE46 – kein Vertragsloser darauf.
     /// </summary>
     /// <remarks>
-    /// Saatunabhängig (PR #727 beim Nachziehen von <c>main</c>, Nutzer R15-E2 = C, wie N2 in
+    /// Saatunabhängig (beim Nachziehen von <c>main</c>, Nutzer wie N2 in
     /// <c>MainPathDayTests.File44_SeasonChange_KeepsListLikeFile46</c>): Geprüft wird der Saisonwechsel ohne Tag 0.
     /// Tag 0 würfelt den Listenwechsel ([ORIGINAL] Datei 0x54E65); ob der Wurf bei Saat 4711 trifft, hängt am Verbrauch des
     /// Zufallsstroms und ist nicht Teil von R204. „Abbruch“ wie in der Oberfläche über <see cref="GameState.CancelRenewal"/>.
@@ -107,7 +107,7 @@ public class KaderVertragsloseTests
     }
 
     /// <summary>
-    /// Regressionstest R15-E3 = C am Original-Stand FILE44 → FILE46: KJELLBERG ist nach dem Saisonwechsel ganz verloren (in FILE46
+    /// Regressionstest am Original-Stand FILE44 → FILE46: KJELLBERG ist nach dem Saisonwechsel ganz verloren (in FILE46
     /// in keinem Kader, nicht vertragslos), sein Poolplatz 196 bleibt vergeben (Pool +0x1A = 0, Manager) mit Alter wie in FILE46
     /// (32 → 33). Vorher rot: KJELLBERG vertragslos, Platz 196 frei und umbenannt.
     /// </summary>
@@ -136,7 +136,7 @@ public class KaderVertragsloseTests
     /// <summary>
     /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel ab FILE44, passiv („Abbruch“ in jeder Verhandlung, alle Spieler mit
     /// Vertragsende gehen) und aktiv (alle verlängert). An jedem Spieltag und nach jedem Wechsel steht kein Vertragsloser auf der
-    /// Liste; jeder Spieler, der den Managerverein bei Vertragsende verlassen hat, ist ganz verloren (R15-E3 = C) und taucht in
+    /// Liste; jeder Spieler, der den Managerverein bei Vertragsende verlassen hat, ist ganz verloren und taucht in
     /// keinem Kader wieder auf.
     /// </summary>
     [GameDataTheory]

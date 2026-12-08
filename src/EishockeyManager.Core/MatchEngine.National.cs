@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Nationalteams in der Minutenrechnung (Spur wettbewerbe-spiel, Teil 3; <c>docs/spielberechnung.md</c> §20).</summary>
+/// <summary>Nationalteams in der Minutenrechnung (<c>docs/spielberechnung.md</c> §20).</summary>
 public static partial class MatchEngine
 {
     /// <summary>
@@ -10,17 +10,17 @@ public static partial class MatchEngine
     ///   Vereinsplatzes 52–63, Lader Datei 0x2F0CC–0x2F120 ohne Streuung). Reihen, Energie und Abschlüsse wie bei jedem
     ///   Verein (0x977F, 0x368B1).</item>
     /// <item>[ORIGINAL] Länder ohne Manager (Vereinsfeld 0x16 = 0, auch Deutschland ohne Bundestrainer): Einsatz und
-    ///   Angriff aus der Automatik der Spielvorbereitung 0x8365 „ohne Blick auf die Modi“ (R8-B04).</item>
+    ///   Angriff aus der Automatik der Spielvorbereitung 0x8365 „ohne Blick auf die Modi“.</item>
     /// <item>[ORIGINAL] Land des Bundestrainers (0x16 = 6): Managerverein mit Kader (<see cref="NationalSquad"/>), Taktik
     ///   des Nationalteams (<see cref="GameState.NationalTactics"/>; Einsatz 0x977F/0x98F8, Taktik 0x939A, Reihenwechsel
-    ///   0x8EF2), Strafspieler aus dem Kader (0x378C5, R8W3I-06), unter 8 fitten Kaderspielern keine Strafen (0x358FF).
-    ///   [ORIGINAL] Managerwert der Strafen (A084, Spur wettbewerbe-rest): <see cref="NationalPenaltyManagerValue"/>.</item>
-    /// <item>[ORIGINAL] Satz des Bundestrainers (Manager 5, A424/A097, Spur national Teil 1; <see cref="NationalCoach.ManagerRecord"/>):
+    ///   0x8EF2), Strafspieler aus dem Kader (0x378C5), unter 8 fitten Kaderspielern keine Strafen (0x358FF).
+    ///   [ORIGINAL] Managerwert der Strafen (A084): <see cref="NationalPenaltyManagerValue"/>.</item>
+    /// <item>[ORIGINAL] Satz des Bundestrainers (Manager 5, A424/A097; <see cref="NationalCoach.ManagerRecord"/>):
     ///   Verletzungen 0x38B8F mit Satz 5 (Datei 0x38BE3–0x38BF0: nur mit Verein DGROUP 0x9EDA ≤ 0x3F, also im Amt; nach den
     ///   Vereinsmanagern), eigener Managerwert DGROUP 0x974B + 5 · 0x1AF aus 0x952C mit Manager 5 (<see cref="NationalManagerValue"/>)
     ///   und die Zähler der Über-/Unterzahl im Satz 5 (<see cref="NationalCoach.PowerPlayCounts"/>, Vereinsfeld 0x16 = 6).
     ///   [ORIGINAL] Verletzt wird der Kaderplatz in Satz 5 (DGROUP 0x5DC3 + 5 · 0x618, Datei 0x38D18–0x38D2C), der beim
-    ///   Saisonwechsel entfällt (Datei 0x557B0; eigener Platz seit Teil 3, A412).</item>
+    /// Saisonwechsel entfällt (Datei 0x557B0; eigener Platz A412).</item>
     /// <item>[ORIGINAL] Einsatz 0x26 und Angriff 0x2C setzt die Spielvorbereitung 0x8365 auch für Länder (A494,
     ///   <see cref="PrepareNationalMatch"/>); hier stehen die eigenen Werte beim Stand 0:0.</item>
     /// </list>
@@ -68,23 +68,23 @@ public static partial class MatchEngine
     /// Managerwert des Bundestrainers (A424). [ORIGINAL] 0x952C mit Manager 5 schreibt DGROUP 0x974B + 5 · 0x1AF wie für jeden
     /// Manager (<see cref="ManagedTeamValues"/>: clamp(d / 5 + 20, 0, 40), bei weniger als neun aufgestellten und eingesetzten
     /// Kaderplätzen 100, Datei 0x9690–0x96A8). [APPROX] Wie bei den Vereinen aus dem Stand des Spiels gerechnet (zwischen
-    /// Tageslauf und Spiel ändert sich die Aufstellung nicht; R8W3I-05).
+    /// Tageslauf und Spiel ändert sich die Aufstellung nicht).
     /// </summary>
     public static int NationalManagerValue(LiveSquad squad) =>
         ManagedTeamValues(squad, nineOrMore: OriginalMinutes.LineupPlayers(squad) >= GameState.MinimumPlayers).ManagerValue;
 
     /// <summary>
-    /// Spielvorbereitung 0x8365 eines Länderspiels (A494, Spur national Teil 1). [ORIGINAL] Der Spieltagsablauf 0x36B5D ruft
+    /// Spielvorbereitung 0x8365 eines Länderspiels (A494). [ORIGINAL] Der Spieltagsablauf 0x36B5D ruft
     /// 0x8365 für jede Paarung der Wettbewerbe (Datei 0x36F27 Heim, 0x36F5A Gast; WM-Gruppe, WM-Endrunde und
     /// Freundschaftsspiel 0x30365 laufen über 0x36B5D) und nimmt Länder nicht aus – Ablauf wie bei den Vereinen
-    /// (<see cref="PrepareMatch"/>, #772/#784):
+    /// (<see cref="PrepareMatch"/>):
     /// <list type="number">
     /// <item>Stärke 0x368B1 beider Länder mit dem stehenden Einsatz 0x26 aus ihrem letzten Spiel
     ///   (<see cref="GameState.NationalMatchStrength"/>; Datei 0x9C66), zuerst Gast, dann Heim; der Gast vergleicht danach mit
     ///   dem schon geschriebenen Einsatz des Heimlandes.</item>
     /// <item>Ohne Bundestrainer (Vereinsfeld 0x16 = 0) oder bei Einsatz „AUTOM.“: 0x26 = Grundwert (60 bzw. 40); Angriff „AUTOM.“
     ///   bzw. ohne Bundestrainer: die Bits 4–6 von 0x2C bleiben aus dem letzten Spiel (<see cref="Tactics.MatchAttack"/>).</item>
-    /// <item>Zeile der Automatik für die Anzeige „AUTOM.“ (<see cref="Tactics.RecordAutoLine"/>, #192).</item>
+    /// <item>Zeile der Automatik für die Anzeige „AUTOM.“ (<see cref="Tactics.RecordAutoLine"/>).</item>
     /// </list>
     /// Beleg: DOSBox FILE18 → FILE19 (Freundschaftsspiel DEUTSCHLAND – SCHWEDEN, Sätze 54 und 59: 0x2D = 40 bzw. 60, Zuschläge und
     /// Angriffszeilen wie oben; Test <c>NationalTeil1Tests.File18_FriendlyAgainstSweden_PreparesBothNationsLikeFile19</c>).
@@ -181,7 +181,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Aufstellung des Bundestrainers nach dem Eingriff im Spiel in den Spielkader übernehmen (A455, Spur national Teil 4; Gegenstück
+    /// Aufstellung des Bundestrainers nach dem Eingriff im Spiel in den Spielkader übernehmen (A455; Gegenstück
     /// zu <see cref="LiveLineup.Apply"/>). [ORIGINAL] Aufstellung und Minutenrechnung schreiben dieselben Kaderplätze des Satzes 5
     /// (DGROUP 0x5DC3 + 5 · 0x618); nach der Rückkehr zählt 0x5434C die Feldspieler des Vereins des Satzes
     /// (DGROUP 0x966F + 5 · 0x1AF = 0x9EDA, also des Landes) neu (Datei 0x5438D–0x54419 → 0x38A36). Platz +0x15 und eingesetzt
@@ -205,13 +205,13 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Zähler nach einem WM-Spiel des Landes des Bundestrainers (A628, Spur national Teil 2). [ORIGINAL] Der WM-Lauf 0x30E7B setzt den
+    /// Zähler nach einem WM-Spiel des Landes des Bundestrainers (A628). [ORIGINAL] Der WM-Lauf 0x30E7B setzt den
     /// Torindex DGROUP 0xD0BF = 0 (Datei 0x30EA6) und rechnet ab mit Wettbewerb 8 (Datei 0x30F5F/0x31025); die Abrechnung 0x544C0
     /// zählt am Kaderplatz des Satzes 5 (DGROUP 0x5DC3 + 5 · 0x618) Spiele in +0x08/+0x20 (Europapokal, Datei 0x5494C–0x5499E), das
     /// Poolfeld Spiele +0x1C nur bei Wettbewerb 0 (Datei 0x5492E–0x54948), Tore in +0x03/+0x22 (Datei 0x542F4–0x54333), Strafen in +0
     /// bzw. +1 des Platzes aus 0x378C5 (Datei 0x35B7D–0x35B8E). Die Vereinsplätze der Spieler bleiben unberührt; am Spieler selbst
     /// (Poolfelder) zählen nur Tore +0x1B (Datei 0x542C1–0x542F0) und Vorlagen +0x1F (Datei 0x5424E–0x5427A).
-    /// [ORIGINAL] Seit Teil 3 (A412) führt das Remake den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
+    /// [ORIGINAL] Das Remake führt (A412) den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
     /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen, Gegentore und
     /// Minuten des Torhüters am Spieler im Verein/Pool (Poolfelder +0x1F). [APPROX] Das Spielerfeld Tore +0x1B führt das Remake nicht
     /// getrennt (siehe <c>CreditLineup</c>); Gegentore stehen im Remake am Spieler (Poolfeld +0x1B des Torhüters nicht gelesen).

@@ -4,15 +4,15 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-spiel, Runde 12, Teil 1: Serien der Pokal- und Play-off-Spiele (R11A-01) und Neuzählung der
-/// Feldspieler 0x38A36 (WS-04, Review #468).
+/// Serien der Pokal- und Play-off-Spiele und Neuzählung der
+/// Feldspieler 0x38A36 (WS-04).
 /// </summary>
 public class SeriesSkaterRecountTests
 {
-    // ---- R11A-01: Serien nur aus Liga (Code 7) und WM-Gruppe (Code 8) ------------------------------------------------
+    // ---- Serien nur aus Liga (Code 7) und WM-Gruppe (Code 8) ------------------------------------------------
 
     /// <summary>
-    /// R11A-01 (Review #478): Die Lücke „Serien der Pokal-/Play-off-Spiele“ besteht im Original nicht. [ORIGINAL] Die
+    /// Die Lücke „Serien der Pokal-/Play-off-Spiele“ besteht im Original nicht. [ORIGINAL] Die
     /// Ergebniseintragung 0x50283 schreibt nach der Begegnungstabelle (Datei 0x502CC–0x5030B) alles Weitere – Tabellenfelder,
     /// Serien Datei 0x50443–0x50AB4, Tagesform – nur bei Wettbewerbscode DGROUP 0xD0C2 = 7 oder 8; sonst Sprung ans
     /// Funktionsende (Datei 0x5030D–0x5031B → 0x50B41). Die Codes setzen: Liga 7 (Datei 0x35EC4), WM-Gruppe 8 (0x30F53),

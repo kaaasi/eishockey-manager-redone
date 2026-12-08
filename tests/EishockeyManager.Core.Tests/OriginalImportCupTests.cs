@@ -4,8 +4,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-import, Teil 4c (E14-4 = A): DEB-Pokal, Europapokal und WM kommen aus dem HOK statt aus dem Nachspielen. Zuordnung
-/// aus em.exe (0x341AB, 0x3489D, 0x34B76, 0x30427): Feldkarte <c>docs/formate/spielstand-original.md</c>, „Pokale und WM (Teil 4c)“.
+/// (E14-4 = A): DEB-Pokal, Europapokal und WM kommen aus dem HOK statt aus dem Nachspielen. Zuordnung
+/// aus em.exe (0x341AB, 0x3489D, 0x34B76, 0x30427): Feldkarte <c>docs/formate/spielstand-original.md</c>, „Pokale und WM “.
 /// </summary>
 public sealed class OriginalImportCupTests
 {

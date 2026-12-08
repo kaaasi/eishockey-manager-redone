@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>
-/// Die sechs Lampen der Infoleiste im Hauptmenü (Spur pixel-verein, Befund PV-03). Sie sind Warnlampen des Managers
+/// Die sechs Lampen der Infoleiste im Hauptmenü (Befund PV-03). Sie sind Warnlampen des Managers
 /// am Zug, keine Anzeige, welcher Manager schon bestätigt hat.
 /// </summary>
 /// <remarks>
@@ -92,7 +92,7 @@ public static class MenuLamps
     /// <summary>
     /// Freie Werbefläche: sieben Banden, Trikot, Fernsehen und jede freigegebene Eistafel.
     /// [ORIGINAL] em.exe Datei 0x42C09–0x42C1E (Fläche 9 nur mit Überdachung HALLE) und 0x42C20–0x42C35 (Fläche 10 nur
-    /// mit Kühlanlage MEGAFROST) – jede Tafel mit eigener Freigabe und eigenem Vertrag (Review-Befund R6-R01).
+    /// mit Kühlanlage MEGAFROST) – jede Tafel mit eigener Freigabe und eigenem Vertrag.
     /// </summary>
     private static bool FreeAdSpace(ManagerFinance finance)
     {

@@ -24,7 +24,7 @@ public enum TalentSearchStart
 /// </summary>
 /// <remarks>
 /// Belege: <c>docs/archiv/analyse/re-rest.md</c> „Basis 0x46E – Talentsuche“ und <c>docs/finanzen-rekonstruktion.md</c>
-/// „Talentsuche (Spur geld, Teil 6)“. Bis Teil 6 gab es Rabatt nach Jugendförderung, 4 Wochen, Chance nach Jugendplatz und
+/// „Talentsuche“. Das Remake kennt keinen Rabatt nach Jugendförderung, keine 4 Wochen, keine Chance nach Jugendplatz und keine
 /// Grenze 30 – nichts davon steht im Original; der „Spion“ im Fenster „Jugendteams“ entfällt (A328: die Texte nutzt nur
 /// 0x465F1).
 /// </remarks>
@@ -69,7 +69,7 @@ public static class TalentScout
     /// Tage, an denen der Zähler sinkt: Tageszähler 0x3B7 ≡ 0 oder 4 (mod 7). [ORIGINAL] Tageslauf 0x54C9F ruft 0x06FA5 an Datei
     /// 0x5528A unter derselben Bedingung wie die kleine Wanderung der Teamwerte (Datei 0x55253–0x5528A,
     /// <see cref="MatchEngine.IsDriftDay"/>), nach dem Weiterzählen bei Datei 0x55204: im Tageslauf des Remake-Tags
-    /// <paramref name="day"/> also Zähler <see cref="DayCounter.Of"/>(day) = day + 1 (#675, Review #674 R14NT4-03).
+    /// <paramref name="day"/> also Zähler <see cref="DayCounter.Of"/>(day) = day + 1 (NT4-03).
     /// </summary>
     public static bool IsTick(int day) => MatchEngine.IsDriftDay(DayCounter.Of(day));
 
@@ -83,8 +83,7 @@ public static class TalentScout
     public static string[] Message(TalentSearchStart result) => result switch
     {
         // [ORIGINAL] Nach dem Start keine Meldung: Datei 0x46A14–0x46A38 übermalt nur die Stelle des Knopfs (0x30:0x800) und
-        // zeichnet die Kontozeile neu (0x463CC); Spur kader-rest, Teil 2 (A244). Bis Runde 17 als Näherung „Ihr 'Spion' geht auf
-        // Talentsuche.“ Eine leere Meldung öffnet kein Fenster (MessageBox.Visible).
+        // zeichnet die Kontozeile neu (0x463CC) (A244). Eine leere Meldung öffnet kein Fenster (MessageBox.Visible).
         TalentSearchStart.Started => [],
         // [APPROX] Nur für den Anschluss im Remake; das Original zeigt den Knopf bei laufender Suche nicht (siehe Enum).
         TalentSearchStart.AlreadyRunning => ["Ihr 'Spion' ist schon", "auf Talentsuche."],

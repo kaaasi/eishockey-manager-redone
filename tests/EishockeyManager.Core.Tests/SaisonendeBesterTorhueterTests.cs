@@ -4,9 +4,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #1100 (Spur saisonende, Teil 3; Entscheidung Nutzer E1 = C): Einzelprämien „bester Torhüter“ und „Topscorer“ über die Plätze
+/// Einzelprämien „bester Torhüter“ und „Topscorer“ über die Plätze
 /// des Spielerpools wie em.exe 0x25E30 (Index 1–199, Verein Pool +0x1D, Torhüter ab 400 Minuten nach Gegentorquote). Aufnahme
-/// A667 (Referenz-Repo PR #44, Bild <c>file85_03</c>): Fenster „Ereignisse“ von ES WEIßWASSER (Manager 1) zeigt Zwangsabstieg,
+/// A667 (Referenz-Repo Bild <c>file85_03</c>): Fenster „Ereignisse“ von ES WEIßWASSER (Manager 1) zeigt Zwangsabstieg,
 /// bester Torhüter und Topscorer, „Erhaltene Prämien: 200.000 DM“. Bester Torhüter der 2. Liga ist DIETZSCH (Pool 12, Verein
 /// ES WEIßWASSER, ohne Kaderplatz; 2640 Minuten, 103 Gegentore), Nachbildung <c>a1100_bester_torhueter.py</c>.
 /// </summary>
@@ -62,7 +62,7 @@ public class SaisonendeBesterTorhueterTests
         var setup = new GameSetup();
         foreach (var club in new[] { 5, 14 })
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
-        // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 8 statt 7 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 7 steht in Saison 3 (Verein 14, Oberliga, keine Ligaabweichung) zum Zeitpunkt der Prämie (SeasonEndSinglePremiums) niemand in TopScorer(Oberliga), nach FinishSeason – nach der Jugend am Saisonende (YouthJoined, Datei 0x2728C) – aber POOLSPIELER 76 (Verein 14, 11 Tore): die Probe liest die Rangliste in einem späteren Zustand als das Ereignis (Testfehler oder Verdacht, dass die Jugend Werte eines Poolplatzes übernimmt; R1173 P3-3, nicht Teil dieser Spur); 8 ohne diesen Fall. Die Probe hängt an der Saat.
+        // Saat 8 statt 7 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 7 steht in Saison 3 (Verein 14, Oberliga, keine Ligaabweichung) zum Zeitpunkt der Prämie (SeasonEndSinglePremiums) niemand in TopScorer(Oberliga), nach FinishSeason – nach der Jugend am Saisonende (YouthJoined, Datei 0x2728C) – aber POOLSPIELER 76 (Verein 14, 11 Tore): die Probe liest die Rangliste in einem späteren Zustand als das Ereignis (Testfehler oder Verdacht, dass die Jugend Werte eines Poolplatzes übernimmt; R1173 P3-3, nicht Teil dieser Spur); 8 ohne diesen Fall. Die Probe hängt an der Saat.
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 8);
         for (var season = 0; season < 4; season++)
         {

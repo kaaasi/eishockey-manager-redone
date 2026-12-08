@@ -1,14 +1,14 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Markierung zum Zusehen je Verein (Spur zusehen, Teil 1; F018, A445): Vereinsfeld 0x34 Bits 6–7 (die unteren sechs Bits sind
+/// Markierung zum Zusehen je Verein (F018, A445): Vereinsfeld 0x34 Bits 6–7 (die unteren sechs Bits sind
 /// die Logonummer).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Modus 0 = nicht markiert, 1 = Tore melden, 2 = Live-Anzeige (Symbole kb\4 (19 | 36 + 11 · Modus), Datei
 ///   0x4C10A–0x4C14A). Modus 2 (Bit 7) gibt der Paarung eine Reihe der Live-Anzeige (Spielabrechnung Datei 0x54BF7–0x54C23,
 ///   <see cref="LiveScoreboard"/>); der Abschluss 0xA484 prüft beide Bits (<c>test 0xC0</c>, Datei 0xABD7/0xABEE) für die
 ///   Tormeldung der Paarungen ohne Reihe.</item>
-/// <item>[ORIGINAL] Tormeldung der Paarungen ohne Reihe (Datei 0xABB4–0xAD71, Spur zusehen-rest A832): Kern
+/// <item>[ORIGINAL] Tormeldung der Paarungen ohne Reihe (Datei 0xABB4–0xAD71 A832): Kern
 ///   <see cref="MatchEngine.NoticeTarget"/>, Anzeige <c>LiveGoalNotice</c> (dort die Näherung der Reihenfolge).</item>
 /// <item>[ORIGINAL] Der Lader 0x2EF1B setzt die Bits beim Laden der Datenbank auf 0 (Datei 0x2EFA8): ein neuer
 ///   <see cref="Club"/> beginnt mit Modus 0.</item>
@@ -123,7 +123,7 @@ public sealed partial class GameState
     }
     /// <summary>
     /// Sicherung des Schalters „WM-Spiele“ (Option 12, DGROUP 0x229) während der WM mit Bundestrainer: DGROUP 0x22C (Spur
-    /// zusehen, Teil 2, A541); null = keine Sicherung offen.
+    /// zusehen, A541); null = keine Sicherung offen.
     /// </summary>
     /// <remarks>
     /// [ORIGINAL] Tagesfunktion 0x54C9F, Eintritt in die WM-Schleife Datei 0x553FF (13. April bzw. Modus 1 über 0x54D38): Datei
@@ -131,7 +131,7 @@ public sealed partial class GameState
     /// Schalter auf 1 (Datei 0x5545F); nach dem letzten Schleifentag stellt Datei 0x55757–0x5575A ihn zurück, bevor das Amt endet
     /// (0x5580E). Die Schleife 0x55570–0x55740 springt nach 0x55570 zurück und, wenn sich der Tagescode im Menü ändert (Laden), mit
     /// 0x555B4 und 0x5566D (<c>jmp 0x54EDC</c>) zum „nächsten Manager“ der Tagesschleife – von dort ist 0x5541F wieder erreichbar;
-    /// im normalen Ablauf bis zum Ende der WM läuft die Sicherung je Saison genau einmal, die Rückstellung wirkt (Review #907 P3-1). Der HOK-Block 0x0A5D7 (16 Byte ab 0x21D) enthält 0x22C.
+    /// im normalen Ablauf bis zum Ende der WM läuft die Sicherung je Saison genau einmal, die Rückstellung wirkt. Der HOK-Block 0x0A5D7 (16 Byte ab 0x21D) enthält 0x22C.
     /// [APPROX] Das Remake sichert erst bei der Ernennung (<see cref="AppointNationalCoach"/>): Ohne Ernennung gibt es in der
     /// Schleife kein Menü, in dem der Schalter sich ändern könnte – Sicherung und Rückstellung sind dann wirkungslos.
     /// </remarks>
@@ -159,7 +159,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Schalter „WM-Spiele“ (Option 12) im Optionsbildschirm umschalten (Spur zusehen, Teil 2, A295). [ORIGINAL] Datei
+    /// Schalter „WM-Spiele“ (Option 12) im Optionsbildschirm umschalten (A295). [ORIGINAL] Datei
     /// 0x2D3CA–0x2D402: nach dem <c>xor 1</c> ruft das Original, wenn der Verein des Managers am Zug (Managersatz +0x14, DGROUP
     /// 0x966F + 0x1AF · m) nicht Deutschland (DGROUP 0x6AC = 56) ist, 0x0AE2B(Deutschland, 1, 2 · neuer Wert): Einschalten markiert
     /// Deutschland für die Live-Anzeige (mit Verdrängen), Ausschalten nimmt die Markierung weg. Der Bundestrainer an seinem Zug

@@ -5,11 +5,11 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur start-lader (Runde 21): Lader der Teamwerte 0x2EF1B beim Spielstart statt beim ersten Spiel.
+/// Lader der Teamwerte 0x2EF1B beim Spielstart statt beim ersten Spiel.
 /// [ORIGINAL] em.exe Datei 0x439BB <c>call 0xE0:0x75</c> in 0x437D5 vor der Spielvorbereitung 0x28165 (Datei 0x43A61); in deren
 /// Managerschleife 0x952C(m, 0) nach der Aufstellung (Datei 0x2A073); danach die Wanderung des Spielstarts Modus 10 (Datei 0x43A73)
 /// vor der Europapokal-Tabelle 0x341AB (Datei 0x43A8C). Beim Laden (AL ≠ 0, Datei 0x43A6E) keine Wanderung, die Vereinssätze des
-/// Spielstands gelten. Jeder Test war vor der Spur rot: Bis zum ersten Spiel waren alle Teamwerte <c>null</c>.
+/// Spielstands gelten. Jeder Test war vor der Bis zum ersten Spiel waren alle Teamwerte <c>null</c>.
 /// </summary>
 public class StartLaderTests
 {
@@ -137,7 +137,7 @@ public class StartLaderTests
     /// erst danach wandert alles (Datei 0x43A73). Kondition und Technik weichen von der Aufstellung höchstens um einen Schritt der
     /// großen Wanderung ab (s − 1 … s + 1 mit s = −6 … 12) oder liegen auf einer Liga-Grenze. Der Aufruf von
     /// <c>UpdateManagerTeamValues</c> in <c>StartGame</c> bildet nur die Reihenfolge des Originals ab (äquivalente Mutation: Die
-    /// Tageseröffnung <c>OpenStartDay</c> überschreibt die Werte wieder, Review #903 P3-2); der Test prüft den Wertebereich nach der
+    /// Tageseröffnung <c>OpenStartDay</c> überschreibt die Werte wieder); der Test prüft den Wertebereich nach der
     /// Wanderung, nicht die Reihenfolge.
     /// </summary>
     [Fact]
@@ -164,7 +164,7 @@ public class StartLaderTests
     }
 
     /// <summary>
-    /// Review #903 P3-3 (#902): Platztausch beim Spielstart – nach <c>Club.SwapStartSlot</c> tragen beide Plätze die Laderwerte
+    /// Platztausch beim Spielstart – nach <c>Club.SwapStartSlot</c> tragen beide Plätze die Laderwerte
     /// (und die Stärke) ihres Platzes, die Vereine tauschen sie (Datei 0x36169: Werte des Laders stehen schon im Vereinssatz).
     /// </summary>
     [Fact]

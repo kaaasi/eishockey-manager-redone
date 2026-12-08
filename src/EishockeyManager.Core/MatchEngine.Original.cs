@@ -14,9 +14,8 @@ public readonly record struct PartValues(int Condition, int Technique, int Form)
 public readonly record struct MatchSide(int Strength, int Skaters = OriginalMatch.FullStrength, int AttackLevel = 0, bool GoaliePulled = false);
 
 /// <summary>
-/// Rechenteil der Spielberechnung des Originals ohne Anzeige (Spur spielberechnung, Teil 1).
-/// Fundstellen und Ablauf: <c>docs/spielberechnung.md</c>. Angeschlossen über <see cref="MatchEngine.PlayWithEvents"/>
-/// (Teil 3).
+/// Rechenteil der Spielberechnung des Originals ohne Anzeige.
+/// Fundstellen und Ablauf: <c>docs/spielberechnung.md</c>. Angeschlossen über <see cref="MatchEngine.PlayWithEvents"/>.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -129,7 +128,7 @@ public static class OriginalMatch
     {
         var wm = worldCup ? 1 : 0;
         // [ORIGINAL] 0x9F92–0xA019: Angriffszuschlag 0–2 = max(0, lrandom(Angriff, 7) − 5); lrandom (Datei 0xBFD5) bekommt
-        // das Angriffsbitfeld als untere und 7 als obere Grenze (Review-Befund R7-02, #200).
+        // das Angriffsbitfeld als untere und 7 als obere Grenze.
         var bonusHome = Math.Max(0, Rnd(random, home.AttackLevel, 7) - 5);
         var bonusAway = Math.Max(0, Rnd(random, away.AttackLevel, 7) - 5);
         var sh = home.Strength;
@@ -216,7 +215,7 @@ public static class OriginalMatch
     /// Ist der erste Platz der Strafbank frei, wird es bei lrandom(0, 15) = 0 eine 5-Minuten-Strafe.
     /// Einsatz = Vereinsfeld 0x26, beim Managerverein + Managerwert 0x974B − 20, begrenzt auf 0 … 100.
     /// [ORIGINAL] Die drei lrandom-Züge folgen unmittelbar aufeinander und hängen über den Zyklus der Folge zusammen
-    /// (<see cref="LRandomCycle"/>, #773, Beleg DOSBox `runde-17`, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §2): die 5 Minuten kommen
+    /// (<see cref="LRandomCycle"/>, Beleg DOSBox `runde-17`, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §2): die 5 Minuten kommen
     /// mit der Häufigkeit des Zyklus je Weg (Einsatz 40: 12,55 % aller Strafen statt 1/16). Der Zug bleibt einer aus
     /// <paramref name="random"/> (gleiche Zahl von Zügen wie vorher); [APPROX] Lage im Zyklus gleichverteilt.
     /// </summary>

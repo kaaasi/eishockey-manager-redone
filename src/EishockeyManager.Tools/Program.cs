@@ -34,11 +34,11 @@ try
             EishockeyManager.Tools.Scenarios.ScenarioRunner.Run(
                 GameData.Locate(args.ElementAtOrDefault(1)), args.ElementAtOrDefault(2) ?? "screens", args.Skip(3).ToList());
             return 0;
-        case "hok" when args.ElementAtOrDefault(1) == "export": // Spur hok-export (Runde 15)
+        case "hok" when args.ElementAtOrDefault(1) == "export": //
             return EishockeyManager.Tools.HokExport.Run(args.Skip(2).ToList());
         case "hok":
             return EishockeyManager.Tools.HokDump.Run(args.Skip(1).ToList());
-        case "abgleich": return EishockeyManager.Tools.HokCompare.Run(args.Skip(1).ToList()); // Spur abgleich-original
+        case "abgleich": return EishockeyManager.Tools.HokCompare.Run(args.Skip(1).ToList()); //
         default:
             Console.WriteLine("""
                 emtool – Werkzeug für die Originaldateien des Eishockey Managers

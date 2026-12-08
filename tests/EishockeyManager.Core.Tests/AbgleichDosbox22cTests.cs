@@ -4,12 +4,12 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-dosbox-22c, Teil 1 (Runde 29, R29-E3 = C): DOSBox-Aufnahme `runde-22` Sitzung 2, FILE77 → FILE78 (Referenz-Repo
-/// PR #47). FILE77 (14.04.1994, Markierungstag) importieren, bis zum Saisonende spielen, Saisonwechsel mit allen angebotenen
+/// DOSBox-Aufnahme `runde-22` Sitzung 2, FILE77 → FILE78 (Referenz-Repo): FILE77 (14.04.1994, Markierungstag) importieren, bis zum
+/// Saisonende spielen, Saisonwechsel mit allen angebotenen
 /// Verlängerungen (wie der Nutzer) – Vergleich mit FILE78 (10.09.1994) über <c>tools/reverse-engineering/abgleich/r22s2_kader.py</c>
 /// und <c>r22s2_pool.py</c>, Bilder <c>file78_09…18</c>. Bericht <c>docs/analyse/abgleich-dosbox-22c.md</c>.
-/// Teil 1: Punkte, in denen das Remake schon wie das Original rechnet (A629 = X). Teil 2: die Abweichungen N1 (Pooltalent beim
-/// Umbenennen) und N2 (Kaderplatz 30 im Import), Umsetzung nach R29-E3 = C (Leitstelle, PR #1158).
+/// Erster Block: Punkte, in denen das Remake schon wie das Original rechnet (A629). Zweiter Block: die Abweichungen N1 (Pooltalent
+/// beim Umbenennen) und N2 (Kaderplatz 30 im Import).
 /// </summary>
 public class AbgleichDosbox22cTests
 {
@@ -78,7 +78,7 @@ public class AbgleichDosbox22cTests
         Assert.DoesNotContain(loth, ClubOf(game, 1).Players);
         Assert.False(loth.OnLoan);
         Assert.Null(loth.Loan);
-        // Letzter Platz hinter ABSTREITER; seit N2 (Teil 2) wie FILE78 Platz 21.
+        // Letzter Platz hinter ABSTREITER; seit N2 wie FILE78 Platz 21.
         Assert.Same(loth, lender.Players[^1]);
         Assert.Equal(21, lender.Players.IndexOf(loth));
         Assert.True(lender.Players.IndexOf(Named(lender, "ABSTREITER")) < lender.Players.IndexOf(loth));
@@ -149,7 +149,7 @@ public class AbgleichDosbox22cTests
     }
 
     /// <summary>
-    /// #1164 (Review 2026-12-02-abgleich-dosbox-22c P3-2): Talent 0 auch an Plätzen, die das Remake nicht umbenennt. [ORIGINAL]
+    /// Talent 0 auch an Plätzen, die das Remake nicht umbenennt. [ORIGINAL]
     /// 0x5ACA0 bearbeitet jeden freien Platz ohne Manager (Datei 0x5AD22–0x5AD6E) und kopiert den Datenbanksatz immer ganz
     /// (Datei 0x5AED6–0x5AEFC), also Talent 0 – auch wenn das Remake den Spieler behält ([APPROX], A217/A861: Spieler mit Laufbahn,
     /// Alter ab <see cref="SquadRules.CareerEndMin"/> nie im Tausch). Probe: alle freien Ligaplätze bekommen Alter 36 (nach dem
@@ -198,7 +198,7 @@ public class AbgleichDosbox22cTests
     }
 
     /// <summary>
-    /// Teil 3, Mehrsaisonprobe (4 Saisonwechsel ab FILE77, passiv und aktiv): Nach jedem Wechsel haben alle freien Poolplätze
+    /// Mehrsaisonprobe (4 Saisonwechsel ab FILE77, passiv und aktiv): Nach jedem Wechsel haben alle freien Poolplätze
     /// Talent 0 (N1), kein Spieler ist namenlos und kein Managerkader hat mehr als 29 Spieler (N2); der Export ins Original und
     /// der Reimport behalten Kadergröße und Namen. Aktiv kauft Manager 0 ab der zweiten Saison je
     /// Saison einen Poolspieler aus einem umbenannten Platz vom Markt; er hat Talent 0 (Marktplätze bleiben über den Wechsel stehen und behalten ihr
@@ -240,10 +240,10 @@ public class AbgleichDosbox22cTests
                 foreach (var p in game.PendingRenewals(m).ToArray())
                     game.NegotiateRenewal(m, p, 1, p.MonthlySalary, false, true);
 
-            // A1050 (Runde 29, R29-E4 = B, R15-E2 = C): Ein Platz, dessen Spieler im Managerkader die Laufbahn beendet (Ruhestand bei
+            // A1050: Ein Platz, dessen Spieler im Managerkader die Laufbahn beendet (Ruhestand bei
             // Vertragsende, Sportinvalide), wird mit Besitzer 6 neu angelegt und behält Talent und Verein (Datei 0x27942–0x279D6, A631);
             // 0x5ACA0 benennt nur Plätze um, deren Verein (+0x1D) kein Managerverein ist (TransferMarket.Rename). Rückschaltprobe:
-            // src/ von a94c3b4 + dieser Test → grün; neuer Code ohne den Filter → rot (Platz 100, Verein 12).
+            // der alte Code ist mit diesem Test grün; neuer Code ohne den Filter → rot (Platz 100, Verein 12).
             Assert.All(game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && !game.IsClubManaged(s.Club)),
                 s => Assert.Equal(0, s.Player.Talent));
             freeAfterChange = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Index).ToHashSet();

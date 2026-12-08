@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur live-seiten-rest (Rest S04): Aufstiegsrunde und Europapokal als Seiten im Spielablauf (0x31CD5 mit Merker „im Spiel“).
+/// (Rest S04): Aufstiegsrunde und Europapokal als Seiten im Spielablauf (0x31CD5 mit Merker „im Spiel“).
 /// Europapokal mit den Ständen der Videobilder (Seiten im Spielablauf, <c>docs/analyse/live-spieltag.md</c> §11):
 /// <c>eisbaeren_f51_03346</c> (Gruppe 2 nach Minute 60 des dritten Termins), <c>eisbaeren_f58_01323</c> (Endrunde nach Minute 60
 /// des vierten Endrundentermins); Aufstiegsrunde aus einem gerechneten Spielstand am ersten Gruppenspieltag nach Minute 20.

@@ -14,7 +14,7 @@ public enum ReportKind
 }
 
 /// <summary>
-/// Spielstand-Optionen des Originals (Spur optionen-wirkung, Teil 1). [ORIGINAL] Optionsbildschirm Datei 0x2CD1C, Zustand
+/// Spielstand-Optionen des Originals. [ORIGINAL] Optionsbildschirm Datei 0x2CD1C, Zustand
 /// DGROUP 0x21D…0x229 (Index 0–12) und 0x262 (Spielgeschwindigkeit), Anfangswerte aus der Datei (DGROUP 0x21D = Datei
 /// 0x16FED): alle 0 außer Index 10 (DEB-Pokal) = 1, Spielgeschwindigkeit 70. Belege und Leser:
 /// <c>docs/reverse-engineering.md</c>, „Spielmodus-Optionen 0x2CD1C“ und „Wirkung der Spielstand-Optionen“.
@@ -24,7 +24,7 @@ public enum ReportKind
 /// <see cref="ShowDebCup"/>, <see cref="ShowEuropeanCup"/> und <see cref="ShowWorldCup"/> sowie die Felder „Ergebnisse“
 /// der Meldungsmatrix (Index 1/4/7, <see cref="ReportKind.Results"/>) – mittelbar über den Weg der Spiele ohne Managerverein
 /// (Pokale, Play-offs und Aufstiegsrunde; <see cref="CupMatchUsesMinuteLoop"/>): Minutenschleife oder schneller Weg, damit
-/// auch anderer Zufallsverbrauch (#351).
+/// auch anderer Zufallsverbrauch.
 /// </para>
 /// <para>
 /// [APPROX] Nicht geführt: Index 13 (Hintergrundgrafik, DGROUP 0x22A) und 14 (Scrolling, je Manager DGROUP 0x120 + Manager,
@@ -72,11 +72,11 @@ public sealed class GameOptions
     public bool ShowWorldCup { get; set; }
 
     /// <summary>
-    /// Zusatzeinstellung „Ganzer Tag“ (Spur saison Teil 4, #349, Entscheidung R14-D4 = A): Spielt an einem Tag ein Managerverein,
+    /// Zusatzeinstellung „Ganzer Tag“: Spielt an einem Tag ein Managerverein,
     /// rechnet der Spieltag <b>alle</b> Paarungen von Pokal, Play-offs und Aufstiegsrunde in der Minutenschleife.
     /// [ORIGINAL] Merker „Managerverein spielt“ je Spieltag (Datei 0x36FEA–0x3700B: DGROUP 0xA729 + m für m = 0…5, dann
     /// <c>cmp [bp-5],0 / jnz 0x37088</c> bei 0x37028, vor den Wettbewerbsprüfungen 0x3702E–0x37085). [APPROX] Der Teil „auch
-    /// die WM-Endrunde“ ist nur aus dem Aufrufmuster geschlossen (Erreichen von 0x36B5D aus 0x31017, R9S-07, #358). Vorgabe aus: Das Remake
+    /// die WM-Endrunde“ ist nur aus dem Aufrufmuster geschlossen (Erreichen von 0x36B5D aus 0x31017). Vorgabe aus: Das Remake
     /// entscheidet je Paarung (<see cref="CupMatchUsesMinuteLoop"/>); eingeschaltet ändern sich Ergebnisse und Zufallsverbrauch
     /// der Spiele ohne Manager. Kein Schalter des Originals (nicht in der Optionsmatrix 0x2CD1C).
     /// </summary>
@@ -123,8 +123,8 @@ public sealed class GameOptions
     /// die Minutenschleife mit Anzeige (0x37088), sonst der schnelle Weg 0x3731F. Die WM-Endrunde (Code 10) prüft keinen
     /// Schalter (immer schnell, Aufrufer). Liga: ohne Bedeutung (<c>false</c>; die Liga rechnet immer Minute für Minute).
     /// <para>
-    /// Aufrufer: <c>MatchEngine.PlayWithEvents</c> (<c>MatchEngine.Live.cs</c>), angeschlossen in der Integration Runde 9;
-    /// Play-offs nach Entscheidung Nutzer 01.11.2026 (#351).
+    /// Aufrufer: <c>MatchEngine.PlayWithEvents</c> (<c>MatchEngine.Live.cs</c>); der Schalter wirkt auch in den
+    /// Play-offs.
     /// </para>
     /// </summary>
     public bool CupMatchUsesMinuteLoop(MatchCompetition competition) => competition switch
@@ -138,7 +138,7 @@ public sealed class GameOptions
     public void SetMatchSpeed(int speed) => MatchSpeed = Math.Clamp(speed / 10 * 10, 0, MaxMatchSpeed);
 }
 
-/// <summary>Spielstand – Spur optionen-wirkung: Zugriff auf die Spielstand-Optionen.</summary>
+/// <summary>Spielstand – Zugriff auf die Spielstand-Optionen.</summary>
 public sealed partial class GameState
 {
     /// <summary>Spielstand-Optionen (Optionsbildschirm 0x2CD1C), gespeichert mit der Spielvorbereitung.</summary>

@@ -12,10 +12,10 @@ public sealed partial class GameState
     ///   4 Markt, 6 frei), +0x1D Verein (Satzplatz, 0xFF keiner), +0x1F Vorlagen bzw. beim Torhüter Spielminuten.</item>
     /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
-    /// <item>[ORIGINAL] Spur pool (#743): Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
+    /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
     ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19, +0x1E und
     ///   Kaderplatz +0x02, +0x1B bleiben 0 (ungedeutet).</item>
-    /// <item>[ORIGINAL] #1160 (Spur saisonende, Review 2026-12-02 P2-1): Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
+    /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42).
     ///   [APPROX] Im Managerkader bleiben sie 0: das Original kopiert dort erst in 0x25E30 die Ligatore (Datei 0x25E6E), der Import
     ///   liest sie aus dem Kaderplatz.</item>
@@ -38,7 +38,7 @@ public sealed partial class GameState
             var owner = slot.Owner switch
             {
                 PoolOwner.Market => OriginalImport.PoolOwnerMarket,
-                // Spur pool, Teil 3: ohne Spieler im Managerkader der gemerkte Manager (verloren, „nur Weltkugel“), sonst 6.
+                // ohne Spieler im Managerkader der gemerkte Manager (verloren, „nur Weltkugel“), sonst 6.
                 PoolOwner.Taken => (byte)(ManagerOf(slot.Player) is { } holder ? LoanPoolOwner(slot.Player, holder)
                     : slot.Manager is >= 0 and < 4 ? slot.Manager : 6),
                 _ => (byte)6,
@@ -52,7 +52,7 @@ public sealed partial class GameState
         var marketTwins = TransferMarket.Pool
             .Where(s => s.Owner == PoolOwner.Market && indexOf.Any(e => e.Value == s.Index && !ReferenceEquals(e.Key, s.Player)))
             .Select(s => s.Index).ToHashSet();
-        // #732: Kader von Satz 0 auch im Modus „nur Weltkugel“ (Gegenstück zum Import, Rundreise FILE18–FILE20, FILE47–FILE49A).
+        // Kader von Satz 0 auch im Modus „nur Weltkugel“ (Gegenstück zum Import, Rundreise FILE18–FILE20, FILE47–FILE49A).
         for (var m = 0; m < Managers.Count; m++)
         {
             var club = Clubs[Managers[m].ClubIndex];
@@ -93,13 +93,13 @@ public sealed partial class GameState
 
     /// <summary>
     /// Poolindex je Spieler (Pool des Transfermarkts, Satz 1–199). [ORIGINAL] Die Spieler der Managervereine stehen im Pool (Besitzer =
-    /// Manager, FILE01/05: 25 vergeben); im Remake seit Spur pool (#743) ebenso (<see cref="TransferMarket.SeatManagerSquads"/>; A411,
-    /// #1085: auch im Modus „nur Weltkugel“, der Ersatzweg für Kaderspieler ohne Poolplatz samt A848 ist entfallen), jeder Index gehört
-    /// genau einem Spieler (R727P-04). Einzige Ausnahme: ein Kaderspieler, dessen Poolsatz gleichen Namens und gleicher Art
+    /// Manager, FILE01/05: 25 vergeben); im Remake ebenso (<see cref="TransferMarket.SeatManagerSquads"/>; A411,
+    /// auch im Modus „nur Weltkugel“, der Ersatzweg für Kaderspieler ohne Poolplatz samt A848 ist entfallen), jeder Index gehört
+    /// genau einem Spieler. Einzige Ausnahme: ein Kaderspieler, dessen Poolsatz gleichen Namens und gleicher Art
     /// im Original auf dem Markt blieb (Import, FILE41 Kaderplatz 24 → Pool 179, Besitzer 4) – derselbe Spieler, der Kaderplatz verweist
     /// auf diesen Satz, der Satz bleibt Marktsatz. [APPROX] Ein Kaderspieler ohne Platz (nur denkbar, wenn beim Laden eines Altstands
-    /// kein Ligaplatz seiner Art frei war, und für Stände im Modus „nur Weltkugel“ mit Schema 65, die vor Runde 28 gesichert wurden: ihr
-    /// Kader von Satz 0 steht nicht im Pool, R1095-01) entfällt im Export.
+    /// kein Ligaplatz seiner Art frei war, und für Stände im Modus „nur Weltkugel“ mit Schema 65, in denen der
+    /// Kader von Satz 0 nicht im Pool steht) entfällt im Export.
     /// </summary>
     private Dictionary<Player, int> PoolIndices()
     {
@@ -116,7 +116,7 @@ public sealed partial class GameState
                 if (twin is not null && !map.Any(e => e.Value == twin.Index && club.Players.Contains(e.Key)))
                     map[p] = twin.Index;
             }
-        // A412 (Spur national Teil 3): Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
+        // A412: Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
         if (NationalCoach is { } coach)
             foreach (var member in coach.Squad)
                 if (map.TryGetValue(member.Source, out var index))
@@ -125,7 +125,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Pool-Besitzer +0x1A eines Spielers im Kader von Manager <paramref name="holder"/>. [ORIGINAL] A629 (Runde 23, FILE76): ein an
+    /// Pool-Besitzer +0x1A eines Spielers im Kader von Manager <paramref name="holder"/>. [ORIGINAL] A629 (FILE76): ein an
     /// einen Mitmanager geliehener Spieler gehört weiter dem Verleiher (Pool 100: +0x1A = 0, +0x1D = Verein des Entleihers); die
     /// Rückkehr am Saisonende richtet sich nach diesem Besitzer (Datei 0x27547–0x27665). [APPROX] Leihe von einem Computerverein:
     /// Besitzer = Entleiher (nicht aufgenommen).
@@ -156,8 +156,8 @@ public sealed partial class GameState
     {
         var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
         // [ORIGINAL] Namen aus der Datenbank kopiert das Original roh (Ö meist 0x99, BRANNSTRÖM als 0x5C; FILE01); andere Namen in der
-        // Schreibweise der Stände (OriginalSaveWriter.Encode). Review 2026-11-10 B2.
-        // Das ganze Feld schreiben (Name, Endnull, Rest 0), sonst bleibt ein vorher hier geschriebener Name stehen (R727P-04).
+        // Schreibweise der Stände (OriginalSaveWriter.Encode).
+        // Das ganze Feld schreiben (Name, Endnull, Rest 0), sonst bleibt ein vorher hier geschriebener Name stehen.
         e[..0x12].Clear();
         if (names.TryGetValue(p.Name, out var raw))
             raw.AsSpan(0, Math.Min(raw.Length, 0x11)).CopyTo(e);
@@ -165,10 +165,10 @@ public sealed partial class GameState
             OriginalSaveWriter.Name(p.Name, 0x12).CopyTo(e);
         e[0x12] = OriginalExport.Byte(p.Talent);
         e[0x14] = OriginalExport.Byte(p.Age);
-        // [ORIGINAL] Pool +0x15/+0x16 = Poolwerte (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714; Spur kaderplatz-werte).
+        // [ORIGINAL] Pool +0x15/+0x16 = Poolwerte (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714).
         e[0x15] = OriginalExport.Byte(p.PoolStrengths.Condition);
         e[0x16] = OriginalExport.Byte(p.PoolStrengths.Technique);
-        e[0x17] = OriginalExport.Byte(p.PoolForm ?? p.Form); // A066 (kader-rest)
+        e[0x17] = OriginalExport.Byte(p.PoolForm ?? p.Form); // A066
         e[0x18] = OriginalExport.Byte(p.RoleValue); // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
         e[0x1A] = owner;
         e[0x1D] = (byte)clubSlot;
@@ -177,7 +177,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// #1160: Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele (je ein Byte) eines Poolplatzes ohne Managerkader; Umkehrung von
+    /// Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele (je ein Byte) eines Poolplatzes ohne Managerkader; Umkehrung von
     /// <c>ApplyPoolStatistics</c>. Die Vorlagen bzw. Minuten (+0x1F) schreibt <see cref="WritePoolEntry"/>.
     /// </summary>
     private static void WritePoolStatistics(byte[] pool, int index, Player p)

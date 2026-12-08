@@ -6,7 +6,7 @@ namespace EishockeyManager.Core;
 /// <remarks>
 /// Belege aus em.exe (Overlay „Statistik/DEB-Pokal-Auslosung“, Dateioffsets):
 /// <list type="bullet">
-/// <item>[ORIGINAL] Teilnehmerzahl je Runde 32, 16, 8, 4, 2, 1 (DGROUP 0x3B1); 15 Termine im Kalender = 5 Runden × 3.</item>
+/// <item>[ORIGINAL] Teilnehmerzahl je 16, 8, 4, 2, 1 (DGROUP 0x3B1); 15 Termine im Kalender = 5 Runden × 3.</item>
 /// <item>[ORIGINAL] Auslosung 0x341AB: Die Vereine aller Manager bekommen zuerst zufällige Plätze 0–31; die übrigen
 ///   Plätze der Reihe nach mit zufälligen Ligavereinen (Datenbank 0–35 = DGROUP 0x7CB) ohne Doppelte. Paarung =
 ///   Plätze 2k und 2k+1 (links/rechts in der Auslosung).</item>
@@ -160,7 +160,7 @@ public sealed partial class DebCup : ISeasonCompetition
         var (round, number) = date;
 
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
-        // S01 (Spur live-verschraenkt Teil 2b): [ORIGINAL] Pokalzeile 0 – je Minute alle Paarungen des Termins in Platzfolge
+        // [ORIGINAL] Pokalzeile 0 – je Minute alle Paarungen des Termins in Platzfolge
         // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); jede Paarung wird eingetragen, sobald sie gerechnet ist.
         var ties = _rounds[round].Where(t => t.PlaysGame(number)).ToList();
         var matches = new KnockoutMatch[ties.Count];
@@ -175,7 +175,7 @@ public sealed partial class DebCup : ISeasonCompetition
         var played = matches.ToList();
         game.SettleCupMatches(played, importance: 1); // gemeinsame Spielabrechnung, genau einmal je Spiel
         // [ORIGINAL] 0x34B76 trägt jedes gespielte Spiel über 0x50283 ein (Datei 0x34C5C, Endstand ohne Marke:
-        // 0x34C06–0x34C2A zieht 30 ab, solange das Heimbyte > 29) – Begegnungstabelle (Spur wettbewerbe-spiel, Teil 2).
+        // 0x34C06–0x34C2A zieht 30 ab, solange das Heimbyte > 29) – Begegnungstabelle.
         game.RecordMeetings(played);
 
         if (played.Count > 0)

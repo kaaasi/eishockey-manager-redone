@@ -80,7 +80,7 @@ public sealed record PromotionRoundPage(IReadOnlyList<PromotionPairing> Pairings
 /// <remarks>
 /// [ORIGINAL] Gruppen-Bildschirm Datei 0x31CD5 (Stub 0xE8:0x6B, wie <see cref="EuropeanCupScreen"/>) mit Wettbewerb 1 und Gruppe
 /// Liga − 1, aufgerufen aus Seite 1 des Seitenwählers (Datei 0x3AB05–0x3AB40, <see cref="LeaguePairingsPages"/>). Vermessen an
-/// <c>folge06_01257</c> (mit Ergebnissen) und <c>folge07_03307</c> (vor dem ersten Spiel; Ablauf <c>pixel-aufstieg</c>):
+/// <c>folge06_01257</c> (mit Ergebnissen) und <c>folge07_03307</c> (vor dem ersten Spiel):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Fenster, Paarungen, Ergebnisse, Tabelle und Knopfrahmen wie beim Europapokal (<see cref="EuropeanCupScreen"/>).</item>
 /// <item>[ORIGINAL] Titel DGROUP 0x705 + 4 · 1 „Aufstieg“ + „  “ (DGROUP 0x4E4A) + Gruppe + 1 (Mindestbreite 2, DGROUP 0x374 = 2)
@@ -104,7 +104,7 @@ public sealed record PromotionRoundPage(IReadOnlyList<PromotionPairing> Pairings
 ///   0x128:0x2A; Rechtsklick oder Taste → Hauptmenü; andere Linksklicks bewirken nichts.</item>
 /// <item>[ORIGINAL] Termine: <see cref="RelegationGroup.DateIndices"/>. Das Original zählt die Gruppentage als Play-Off-Termine
 ///   mit Rest 0 oder 2 je Fünferblock (Datei 0x322F4–0x32324: 0, 2, 5, 7, 10, 12 → 6.2., 10.2., 20.2., 25.2., 22.3., 29.3. wie in
-///   <c>folge07_03307</c>); der Spielkern folgt dem seit Spur wettbewerbe-rest (#790, A142).</item>
+/// <c>folge07_03307</c>); der Spielkern folgt dem (A142).</item>
 /// </list>
 /// </remarks>
 public sealed class PromotionRoundScreen : Screen

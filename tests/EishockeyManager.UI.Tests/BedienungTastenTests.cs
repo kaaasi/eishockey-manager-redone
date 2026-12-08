@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur bedienung, B11 (= A, Nutzer 24.11.2026): „Jede Taste schließt“ wie im Original, Escape und rechte Maustaste bleiben als
+/// B11 (= A): „Jede Taste schließt“ wie im Original, Escape und rechte Maustaste bleiben als
 /// Komfort. Fair-Play-Tabelle (Datei 0x2A5DD) und Bestenliste (Datei 0x5DBD8) warten in 0x38:0x118 (Datei 0xB908) nur auf ein
 /// Mausereignis (DGROUP 0x5A16 = 1 oder 3), nicht auf Tasten; die Vereinsstatistik schließt wie die Fair-Play-Tabelle.
 /// Vorher rot: jede Taste schloss.

@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// #874 (Runde 20, Spur pruefung-karte Teil 3; Gesamtreview Runde 19, PR #873): Eintragung und Darstellung der Bestenliste am
+/// Eintragung und Darstellung der Bestenliste am
 /// Spielende im Modus „nur Weltkugel“. Vorlage DOSBox `runde-17` FILE54 (Dauer „eine Saison“, Manager „Spieler“, Deutschland
 /// Vierter der WM): Bild <c>file54_4</c> zeigt als einzigen Eintrag auf Platz 1 „Spieler – DEUTSCHLAND – 5“ ohne Titelspalte,
 /// danach „Das wars…“ (<c>file54_5</c>; <c>docs/archiv/analyse/abgleich-dosbox.md</c> §3.3).
@@ -106,7 +106,7 @@ public sealed class HighscoreWeltkugelSpielendeTests : IDisposable
             return (byte[])d.Surface.Pixels.Clone();
         }
 
-        // Review #881 P3-4: Schriftfarbe der Zeile wie im Original (file54_4: Farbe 10), nicht die der Sitzung (7).
+        // Schriftfarbe der Zeile wie im Original (file54_4: Farbe 10), nicht die der Sitzung (7).
         int Count(byte[] pixels, byte color)
         {
             var n = 0;

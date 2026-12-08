@@ -5,10 +5,10 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>live-rechtsklick</c> Teil 2 (#1086, A678): Rechtsklick im Spiel ohne Art-Prüfung. [ORIGINAL] Art-Prüfung nur für die linke
+/// A678: Rechtsklick im Spiel ohne Art-Prüfung. [ORIGINAL] Art-Prüfung nur für die linke
 /// Taste (Datei 0x40E63–0x40EB9), rechts im Spiel Aufstellweg 0x41273 (Datei 0x40F35–0x40F42) mit Rollengruppe 0x04180 (Datei
 /// 0x412A1–0x412C2) und +0x15 nach der Zelle (Datei 0x41569–0x415AB). Beleg <c>tools/reverse-engineering/abgleich/a899_spiel.py</c>
-/// Teil 1. Vorher (rot): alle Fälle mit fremder Art → <see cref="LineupResult.WrongRole"/> („Der darf da nicht rein !“).
+/// (erster Abschnitt). Vorher (rot): alle Fälle mit fremder Art → <see cref="LineupResult.WrongRole"/> („Der darf da nicht rein !“).
 /// </summary>
 public class RechtsklickImSpielTests
 {
@@ -88,7 +88,7 @@ public class RechtsklickImSpielTests
     }
 
     /// <summary>
-    /// #1111 P3-1: Tor leer, der sechste Platz ist schon belegt (erster Verteidiger per Rechtsklick, Reihe 1 voll): ein zweiter
+    /// Tor leer, der sechste Platz ist schon belegt (erster Verteidiger per Rechtsklick, Reihe 1 voll): ein zweiter
     /// Verteidiger bekommt „Kein / Platz mehr !“ und überschreibt den sechsten Feldspieler nicht ([APPROX] A1038).
     /// </summary>
     [Fact]
@@ -109,7 +109,7 @@ public class RechtsklickImSpielTests
     }
 
     /// <summary>
-    /// #1111 P3-2: Reihe 1 mit Lücke, der Verteidiger steht per Rechtsklick in der Torzelle des Gitters; ein Linksklick in Reihe 1
+    /// Reihe 1 mit Lücke, der Verteidiger steht per Rechtsklick in der Torzelle des Gitters; ein Linksklick in Reihe 1
     /// öffnet Zelle 5 nicht (Datei 0x413C9–0x414B4: nur bei leerer Torzelle) – „Kein / Platz mehr !“.
     /// </summary>
     [Fact]
@@ -272,7 +272,7 @@ public class RechtsklickImSpielTests
         int? line = Lineup.GoalkeeperLine;
 
         Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(defender, ref line, right: true));
-        Assert.Equal(cupBefore + 1, defender.CupGames); // #1111 P3-3: sofort nach dem Klick (Datei 0x415B7), nicht erst durch Apply
+        Assert.Equal(cupBefore + 1, defender.CupGames); // sofort nach dem Klick (Datei 0x415B7), nicht erst durch Apply
         LiveLineup.Apply(team, club);
 
         Assert.Equal(cupBefore + 1, defender.CupGames);
@@ -335,7 +335,7 @@ public class RechtsklickImSpielTests
 }
 
 /// <summary>
-/// A678 mit Originaldaten: DOSBox Runde 22 S7 Nr. 4, FILE89 → FILE90 (KÖLNER EC, Pokalspiel). [ORIGINAL] MAYR (Verteidiger, Platz 4) per
+/// A678 mit Originaldaten: DOSBox Nr. 4, FILE89 → FILE90 (KÖLNER EC, Pokalspiel). [ORIGINAL] MAYR (Verteidiger, Platz 4) per
 /// Rechtsklick ins Tor („TW 4“, Bild <c>file90_3</c>): Pokal 0 → 1, +0x15 0 → 1, „hat gespielt“ (<c>abgleich/a899_zaehler.py</c>).
 /// </summary>
 public class RechtsklickImSpielOriginalTests

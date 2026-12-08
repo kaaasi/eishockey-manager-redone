@@ -3,8 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nationalteam-2 (Runde 8, Welle 3): Restbefunde der Nationalteam-Taktik aus dem Integrationsreview Runde 8
-/// (`docs/archiv/reviews/runde-8/2026-10-31-integration-runde-8.md`, R8-B03 und R8-B04).
+/// Nationalteam-Taktik: Heimspiel-Zweig der Spielvorbereitung und Automatik ohne Bundestrainer.
 /// </summary>
 public class NationalTacticsLineTests
 {
@@ -25,7 +24,7 @@ public class NationalTacticsLineTests
             : [];
 
     /// <summary>
-    /// R8-B03: Heimspiel-Zweig der Spielvorbereitung (0x8365 je Paarung, Datei 0x36F27/0x36F5A). Bei jedem WM-Gruppenspiel
+    /// Heimspiel-Zweig der Spielvorbereitung (0x8365 je Paarung, Datei 0x36F27/0x36F5A). Bei jedem WM-Gruppenspiel
     /// Deutschlands steht danach unter „AUTOM.“ die Zeile aus Sicht Deutschlands (eigene Stärke zuerst) – auch bei
     /// Heimspielen. Geprüft wird nur, wo sich die erwartete Zeile von der vorherigen unterscheidet, damit ein fehlender
     /// Heimzweig auffällt. Mutation „Heimzweig aus“ bzw. „Stärken vertauscht“ macht den Test rot.
@@ -44,9 +43,9 @@ public class NationalTacticsLineTests
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
-                // Spur national Teil 1 (A494): [ORIGINAL] Die Vorbereitung liest die Vereinsfelder, die der Tageslauf vor den Spielen
+                // A494: [ORIGINAL] Die Vorbereitung liest die Vereinsfelder, die der Tageslauf vor den Spielen
                 // mit 0x952C(5) schreibt (hier vorweggenommen, ohne Zufall), und den stehenden Einsatz 0x26; als Gast vergleicht
-                // Deutschland mit dem schon geschriebenen Grundwert des Heimlandes (#784, Datei 0x36F27 vor 0x36F5A).
+                // Deutschland mit dem schon geschriebenen Grundwert des Heimlandes (Datei 0x36F27 vor 0x36F5A).
                 game.UpdateNationalTeamValues();
                 var nations = Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
                 var strengths = nations.ToDictionary(c => c, game.NationalMatchStrength);
@@ -81,7 +80,7 @@ public class NationalTacticsLineTests
     }
 
     /// <summary>
-    /// R8-B04: Ohne Bundestrainer schreibt die Automatik immer, gleich welcher Modus in der Taktik steht.
+    /// Ohne Bundestrainer schreibt die Automatik immer, gleich welcher Modus in der Taktik steht.
     /// [ORIGINAL] Datei 0x8421–0x842F: Vereinsfeld 0x16 = 0 (kein Manager) → Einsatz- und Angriffszeile werden ohne
     /// Blick auf die Modi geschrieben (0x8443, 0x8496). Für Deutschland setzt die Tagesfunktion das Feld am Tagesende auf 0
     /// (Datei 0x5540E, Satz 0x3D Bytes ab DGROUP 0x9657, Land DGROUP 0x6AC) und nur bei der Ernennung auf 6 (Manager 5,
@@ -90,9 +89,8 @@ public class NationalTacticsLineTests
     [Fact]
     public void VacantNationalTeam_RecordsAutoLine_RegardlessOfModes()
     {
-        // wettbewerbe-komplett Teil 3 (Mehrsaisonproben robust): vorher wurde über sechs Seeds ein Lauf gesucht, in dem der
-        // Bundesligist des Managers nicht unter die ersten fünf kam. Ein Oberligist (Verein 30) kann in der ersten Saison nie
-        // ernannt werden (0x34769 durchsucht nur die ersten fünf der 1. Liga) – die Vorbedingung hängt nicht mehr am Zufall.
+        // Ein Oberligist (Verein 30) kann in der ersten Saison nie
+        // ernannt werden (0x34769 durchsucht nur die ersten fünf der 1. Liga) – die Vorbedingung hängt nicht am Zufall.
         foreach (var (seed, club) in new[] { (3, 30), (7, 30) })
         {
             var game = GameModeTests.Create(seed, true, true, club); // Modus 4, passiver Manager eines Oberligisten
@@ -118,7 +116,8 @@ public class NationalTacticsLineTests
         }
     }
 
-    /// <summary>Gegenprobe zu R8-B04: Mit Bundestrainer bleibt „SEMI“ unberührt (0x8437–0x8441, Modus des Managers).</summary>
+    /// <summary>Gegenprobe zur Automatik ohne Bundestrainer: Mit Bundestrainer bleibt „SEMI“ unberührt (0x8437–0x8441, Modus
+    /// des Managers).</summary>
     [Fact]
     public void Coach_Semi_KeepsShownLine()
     {

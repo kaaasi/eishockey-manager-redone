@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur zusehen, Teil 1 (A286, A752): dritter Knopf des Gegner-/Vereinsfensters, Markierung zum Zusehen (em.exe Datei 0x4D78A,
+/// (A286, A752): dritter Knopf des Gegner-/Vereinsfensters, Markierung zum Zusehen (em.exe Datei 0x4D78A,
 /// Klick Datei 0x4E440–0x4E46A → 0x0AE2B). Vorher fehlte der Knopf ganz; ein Klick auf (250 | 220) bewirkte nichts.
 /// </summary>
 public class WatchButtonTests
@@ -101,7 +101,7 @@ public class WatchButtonTests
     }
 
     /// <summary>
-    /// Review #907 P3-4 (#902): feste Sollwerte der Symbolraster (Datei 0x4C110–0x4C13A: x = 19, y = 36 + 11 · Modus, 12 × 10); der
+    /// feste Sollwerte der Symbolraster (Datei 0x4C110–0x4C13A: x = 19, y = 36 + 11 · Modus, 12 × 10); der
     /// Vergleich in <see cref="AssertSymbol"/> liest dieselbe Funktion und hielte die Konstante nicht fest.
     /// </summary>
     [Fact]

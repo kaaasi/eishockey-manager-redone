@@ -3,8 +3,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-original-vertrag</c>: Vertragsverhandlung 0x4A1DB, Annahme 0x49A3B, Sperren nach gescheiterter Verhandlung
-/// (Kaderplatz +0x18) und nach abgelehntem Gebot (+0x1A), Reihenfolge Geld/Unfair (R8-C02), Zugfolge der Werbebewertung (SW-01).
+/// Vertragsverhandlung 0x4A1DB, Annahme 0x49A3B, Sperren nach gescheiterter Verhandlung
+/// (Kaderplatz +0x18) und nach abgelehntem Gebot (+0x1A), Reihenfolge Geld/Unfair, Zugfolge der Werbebewertung (SW-01).
 /// Zufallsabhängige Regeln werden mit einem Zwillings-Zufallsstrom nachgerechnet, der die Züge unabhängig vom Code nachzieht.
 /// </summary>
 public class TransferOriginalVertragTests
@@ -119,7 +119,7 @@ public class TransferOriginalVertragTests
 
     /// <summary>
     /// Gesperrt: Eingaben werden mit „ist im Moment nicht verhandlungsbereit.“ abgewiesen (0x4A704), ohne neue Sperre; die
-    /// Sperre zählt je Tagesablauf 0x07169 herunter (0x76F6; im Hauptweg an den Takttagen, #678). „Mach' ich!“ ohne Eingaben ändert nichts und gelingt (0x4ABFA).
+    /// Sperre zählt je Tagesablauf 0x07169 herunter (0x76F6; im Hauptweg an den Takttagen). „Mach' ich!“ ohne Eingaben ändert nichts und gelingt (0x4ABFA).
     /// </summary>
     [Fact]
     public void Lock_RefusesInput_AndCountsDownDaily()
@@ -132,7 +132,7 @@ public class TransferOriginalVertragTests
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 0, 0, insured: true, false));
         Assert.True(p.Insured);
 
-        // #678: 0x76F6 liegt im Tagesablauf 0x07169, der im Hauptweg nur an den Takttagen läuft (GameState.IsDailyRunDay).
+        // 0x76F6 liegt im Tagesablauf 0x07169, der im Hauptweg nur an den Takttagen läuft (GameState.IsDailyRunDay).
         var from = game.FinanceDay;
         while (Enumerable.Range(from + 1, game.FinanceDay - from).Count(GameState.IsDailyRunDay) < 3)
             game.Continue();
@@ -290,7 +290,7 @@ public class TransferOriginalVertragTests
     }
 
     /// <summary>
-    /// R8-C02: Beim Gebot an einen anderen Manager prüft das Original das Geld (0x474F0) vor der Unfair-Grenze (0x47546).
+    /// Beim Gebot an einen anderen Manager prüft das Original das Geld (0x474F0) vor der Unfair-Grenze (0x47546).
     /// Vorher rot: unfair und zu wenig Geld meldete „unfair“.
     /// </summary>
     [Fact]
@@ -356,7 +356,7 @@ public class TransferOriginalVertragTests
     /// im letzten Vertragsjahr (eigene Laufzeit 2–5, Gehalt um die Forderung) und bietet für den ersten Markt-Spieler 80 %.
     /// Sperren bleiben 0–18, der Kader bleibt gültig, Spielstand bleibt speicherbar; zwei gleiche Läufe sind gleich. Das Konto
     /// prüft die Probe nicht: Die Geldsperre (10 Mio. je Tag) hält den aktiven Manager im Amt; ohne sie kauft er sich in den
-    /// Dispo (80 % täglich, Abstieg nach Saison 2, Gehälter über dem Eintritt, Dispozinsen 0x3ED4F; R9S-05, #353).
+    /// Dispo (80 % täglich, Abstieg nach Saison 2, Gehälter über dem Eintritt, Dispozinsen 0x3ED4F).
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -374,7 +374,7 @@ public class TransferOriginalVertragTests
                 for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 500);
-                    // Integration Runde 9 (Leitstelle): keine Entlassung – die Probe prüft Sperren und Wiederholbarkeit, nicht das
+                    // keine Entlassung – die Probe prüft Sperren und Wiederholbarkeit, nicht das
                     // Konto. Auf dem integrierten Stand kauft der aktive Manager sich bis 1996 über die Entlassungsgrenze
                     // (Phase GameOver am letzten Tag, StartNextSeason scheiterte).
                     manager.Money = Math.Max(manager.Money, 10_000_000);

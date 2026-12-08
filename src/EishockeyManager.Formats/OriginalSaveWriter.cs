@@ -3,7 +3,7 @@ using System.Text;
 namespace EishockeyManager.Formats;
 
 /// <summary>
-/// Baut einen Original-Spielstand <c>*.HOK</c> von Grund auf (Spur hok-export, Runde 15, Teil 1): alle Blöcke des
+/// Baut einen Original-Spielstand <c>*.HOK</c> von Grund auf: alle Blöcke des
 /// <see cref="OriginalSaveGame.Layout"/> mit Nullbytes vorbelegt, Klartextkopf aus den Feldern unten, Verschlüsselung und
 /// beide Prüfsummen wie die Sicherungsroutine (<see cref="OriginalSavePatcher.Encode(ReadOnlySpan{byte}, Func{string, byte[]})"/>).
 /// Gegenstück zu <see cref="OriginalSaveGame.Read"/>; welche Felder belegt werden, entscheidet der Aufrufer (Spielkern,
@@ -52,8 +52,7 @@ public sealed class OriginalSaveWriter
     /// Leitet Spielstand-ID, Füllbyte und Startschlüssel aus dem Inhalt ab (SHA-256 über Kopf ohne diese drei Felder und alle Blöcke
     /// im Klartext). Das Original würfelt sie beim Sichern (Datei 0x5BB51, 0x5BC07, 0x5BBF8) und weist das Laden einer ID ab, die in
     /// derselben Sitzung schon geladen oder gesichert wurde („Keinen heutigen Spielstand laden !“, Datei 0x5C572). [APPROX] Aus dem
-    /// Inhalt statt gewürfelt, damit der Export wiederholbar bleibt und verschiedene Stände verschiedene IDs tragen (Review
-    /// 2026-11-10 B4); ID im Bereich der Original-Stände (16 Bit 0x8000–0xFFFF, vorzeichenerweitert).
+    /// Inhalt statt gewürfelt, damit der Export wiederholbar bleibt und verschiedene Stände verschiedene IDs tragen; ID im Bereich der Original-Stände (16 Bit 0x8000–0xFFFF, vorzeichenerweitert).
     /// </summary>
     public void DeriveFromContent()
     {
@@ -117,7 +116,7 @@ public sealed class OriginalSaveWriter
     /// <summary>
     /// Text in der Schreibweise der Spielstände und der Datenbank <c>kb\23</c>: wie <see cref="GameText.Encode"/>, aber Ö als
     /// CP437 0x99. [ORIGINAL] Datenbank und alle Stände FILE01–FILE49A schreiben Ö als 0x99 (N\x99TZEL, K\x99LNER EC; 0x5C kommt in
-    /// keinem Namen vor), Ä/Ü/ß als <c>[ ] ~</c>; das Original zeigt 0x5C als Rückstrich (Bild <c>export01_2</c>, Review 2026-11-10 B2).
+    /// keinem Namen vor), Ä/Ü/ß als <c>[ ] ~</c>; das Original zeigt 0x5C als Rückstrich (Bild <c>export01_2</c>).
     /// [APPROX] Kleine Umlaute wie <see cref="GameText.Encode"/> (<c>{ | }</c>): in keinem Namen der Datenbank und der Stände belegt.
     /// </summary>
     public static byte[] Encode(string text)

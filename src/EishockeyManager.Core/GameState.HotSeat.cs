@@ -1,13 +1,13 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Hot-Seat (Befund R2-06): Bereitschaftsphase vor jeder Tagesverarbeitung. Jeder aktive (nicht entlassene)
+/// Hot-Seat: Bereitschaftsphase vor jeder Tagesverarbeitung. Jeder aktive (nicht entlassene)
 /// Manager ist je Tag genau einmal am Zug und bestätigt mit „und tschüß…“ (<see cref="Continue"/>).
 /// Erst die Bestätigung des letzten noch offenen Managers spielt den Tag – genau einmal.
 /// Infoleiste: Lampe rot = noch nicht bereit (am Zug bzw. noch dran), grün = bereit.
 /// </summary>
 /// <remarks>
-/// [ORIGINAL] A057 (Runde 23, DOSBox-Aufnahme runde-22 Sitzung 1): Ein neuer Tag beginnt beim ersten Manager, danach in
+/// [ORIGINAL] A057 (DOSBox-Aufnahme runde-22 Sitzung 1): Ein neuer Tag beginnt beim ersten Manager, danach in
 /// Setup-Reihenfolge – zwei Manager, an drei Spieltagen Spieler1 → Spieler2; FILE76 im Zug von Spieler2 gesichert
 /// (DGROUP 0xA70E = 1). [APPROX] Mit entlassenem ersten Manager (beginnt beim ersten aktiven) nicht aufgenommen.
 /// </remarks>
@@ -50,7 +50,7 @@ public sealed partial class GameState
             var next = (CurrentManager + step) % Managers.Count;
             if (!Managers[next].Dismissed && !_readyManagers.Contains(Managers[next]))
             {
-                // #699 Punkt 1: Wurf des Listenwechsels von Manager i nach dem Menü von Manager i − 1 (Datei 0x54E3F–0x54EF4)
+                // Wurf des Listenwechsels von Manager i nach dem Menü von Manager i − 1 (Datei 0x54E3F–0x54EF4)
                 if (next > CurrentManager)
                     RollListChangesThrough(CurrentManager, next);
                 CurrentManager = next;
@@ -63,10 +63,9 @@ public sealed partial class GameState
 
     /// <summary>
     /// [ORIGINAL] Beginn des Managerzugs Datei 0x44E22: Aufruf Datei 0x450C6 der Neuaufstellung 0x426BC (Stub 0x108:0x4D)
-    /// für den Manager am Zug – nur mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>;
-    /// Integration Runde 11, Anschluss aus wettbewerbe-spiel Teil 8). Der Aufbau des Menüs stellt bei jeder Rückkehr erneut auf
+    /// für den Manager am Zug – nur mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>). Der Aufbau des Menüs stellt bei jeder Rückkehr erneut auf
     /// (<see cref="OnMainMenu"/>). [ORIGINAL] Funktionsanfang 0x44E3F: Faktor der Gehaltsforderung je Managerzug
-    /// (<see cref="DrawContractTurnFactor"/>, Spur ui-meldungen Teil 4, E4 = B).
+    /// (<see cref="DrawContractTurnFactor"/>).
     /// </summary>
     private void BeginManagerTurn()
     {

@@ -4,7 +4,7 @@ using Xunit;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielberechnung, Teil 2: Minutenrechnung des Originals (<see cref="OriginalMinutes"/>, <see cref="PenaltyBox"/>),
+/// Minutenrechnung des Originals (<see cref="OriginalMinutes"/>, <see cref="PenaltyBox"/>),
 /// Fundstellen in docs/spielberechnung.md §4, §6 und §9.
 /// </summary>
 public class SpielberechnungMinutenTests
@@ -139,7 +139,7 @@ public class SpielberechnungMinutenTests
         var club = Team();
         var opponent = Team();
         var events = new List<MatchEvent>();
-        // Eigene Strafe: lrandom(0, 12) = 0, Platz 0 frei: 5-Minuten-Zug 1000 (≥ 122 von 1.202, LRandomCycle, #773) → 2 Minuten;
+        // Eigene Strafe: lrandom(0, 12) = 0, Platz 0 frei: 5-Minuten-Zug 1000 (≥ 122 von 1.202, LRandomCycle) → 2 Minuten;
         // Kette lrandom(0, 3) = 0; Gegner: lrandom(0, 12) = 5, lrandom(0, 50) = 0 → Strafe, 5-Minuten-Zug 0 → 5 Minuten (kein
         // weiteres Glied).
         var random = new ScriptedRandom(0, 1000, 0, 5, 0, 0);

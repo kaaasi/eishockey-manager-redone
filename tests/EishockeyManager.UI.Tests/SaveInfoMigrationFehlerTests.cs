@@ -4,9 +4,9 @@ using EishockeyManager.UI.Screens.SaveLoad;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Befund R25-G1 (Issue #1026): Die Spielstand-Info (Rechtsklick im Laden-Dialog) liest Remake-Stände über <c>SaveGame.Load</c>.
-/// Ein Stand mit falsch typisiertem Feld ergibt „kein Spielstand“ (null), keine Ausnahme. Seit Runde 27 (keine Migrationen) mit
-/// Schema 65 durch den Reader bzw. mit Schema 64 in die Versionsmeldung.
+/// Befund (Issue): Die Spielstand-Info (Rechtsklick im Laden-Dialog) liest Remake-Stände über <c>SaveGame.Load</c>.
+/// Ein Stand mit falsch typisiertem Feld ergibt „kein Spielstand“ (null), keine Ausnahme. Es gibt keine Migrationen: Schema 65 geht
+/// durch den Reader, Schema 64 in die Versionsmeldung.
 /// </summary>
 public class SaveInfoMigrationFehlerTests
 {

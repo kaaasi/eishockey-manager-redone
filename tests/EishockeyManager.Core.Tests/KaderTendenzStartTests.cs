@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader, Teil 2 (A134, Folge R688N-02): Tendenz +0x0E und Steuerbyte +0x14 der Managerkader beim Spielstart. [ORIGINAL] Der
+/// (A134, Folge): Tendenz +0x0E und Steuerbyte +0x14 der Managerkader beim Spielstart. [ORIGINAL] Der
 /// Spielstart legt jeden Kaderplatz über 0x42CB1 an (Datei 0x29996), das nach der Energie 0x4907A ruft (Datei 0x42E6B); erst danach
 /// stehen Wert(Preis) und Wert(Gehalt) (Datei 0x29EB4), die die Tendenz lesen. Vorher hatte im Remake kein Startkader Wert oder
 /// Steuerbyte, die Tendenz je Takt (0x07B64) wirkte in einem neuen Spiel auf keinen Managerspieler.
@@ -27,7 +27,7 @@ public class KaderTendenzStartTests
         return NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed);
     }
 
-    /// <summary>Regressionstest (vorher rot: 0 von 25 Plätzen mit Wert und Steuerbyte, R688N-02).</summary>
+    /// <summary>Regressionstest (vorher rot: 0 von 25 Plätzen mit Wert und Steuerbyte).</summary>
     [Fact]
     public void NewGame_ManagerSquad_HasTrendAndControl_SalaryReadsIt()
     {

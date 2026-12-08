@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur torszene-dauer, Teil 2 (A472, <c>docs/analyse/torszene-dauer.md</c> §10): Darstellung 2 über einen DEB-Pokaltag der
+/// (A472, <c>docs/analyse/torszene-dauer.md</c> §10): Darstellung 2 über einen DEB-Pokaltag der
 /// Managerpaarung mit Toren und Penaltyschießen. Bilder: Eis nach dem Aufbau (Minute 1), stehendes Eis nach der ersten Szene,
 /// Ankündigung des Penaltyschießens, Eis des Penaltyschießens nach dem ersten Schuss, Endergebnis. Der Gleichstand vor
 /// Minute 60 ist gesetzt (Aufbau für das Penaltyschießen); es gibt kein Videobild mit Darstellung 2 (Index

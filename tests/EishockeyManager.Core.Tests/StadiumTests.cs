@@ -13,7 +13,7 @@ public class StadiumTests
     }
 
     /// <summary>
-    /// Kosten je Stufe nach em.exe DGROUP 0xC0 (Spur geld, Teil 1). Vorher galt „Straße 1.200.000 DM“ aus dem Video und eine
+    /// Kosten je Stufe nach em.exe DGROUP 0xC0. Vorher galt „Straße 1.200.000 DM“ aus dem Video und eine
     /// steigende Stufe n · erster Schritt; die Tabelle des Originals ist linear und nennt für die Verkehrsanbindung
     /// 1.300.000 DM (Abweichung zum Video offen, re-geld.md).
     /// </summary>
@@ -29,7 +29,7 @@ public class StadiumTests
         Assert.Equal(cost, stadium.Cost(StadiumProject.Feature, feature, stadium.Level(feature) + 1));
     }
 
-    /// <summary>Mehrere Stufen auf einmal: (Ziel − jetzt) · K (Spur geld, Teil 1; vorher 1 + 2 + 3 Schritte).</summary>
+    /// <summary>Mehrere Stufen auf einmal: (Ziel − jetzt) · K (vorher 1 + 2 + 3 Schritte).</summary>
     [Fact]
     public void Offer_SkippingLevelsAddsUpSteps()
     {
@@ -45,10 +45,10 @@ public class StadiumTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
-        // Seit Spur geld Teil 1 nur mit Konto ≥ Kosten (em.exe Datei 0x3E107); das Startkonto reicht nicht für jeden Ausbau.
+        // nur mit Konto ≥ Kosten (em.exe Datei 0x3E107); das Startkonto reicht nicht für jeden Ausbau.
         me.Money = 5_000_000;
 
-        // Zustand „MITTEL“ eine Stufe höher. Spur geld Teil 1: Bauzeit 5–8 (± 2) Wochen statt Gastronomie (17–24 Wochen,
+        // Zustand „MITTEL“ eine Stufe höher. Bauzeit 5–8 (± 2) Wochen statt Gastronomie (17–24 Wochen,
         // länger als die Hauptrunde ab Spielbeginn).
         var target = stadium.Level(StadiumFeature.Zustand) + 1;
         var quote = game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, target)!;
@@ -57,7 +57,7 @@ public class StadiumTests
         Assert.Equal(-quote.DiscountedCost, game.Finance(me).Book.Current(FinanceCategory.Bau));
         Assert.False(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, target)); // schon im Bau
 
-        // Seit Spur geld Teil 1 parallel (vorher erst nach dem Ende der ersten Baustelle).
+        // parallel (vorher erst nach dem Ende der ersten Baustelle).
         var seats = stadium.Seats;
         Assert.True(game.StartConstruction(me, StadiumProject.Sitzplaetze, default, 2));
         for (var i = 0; i < 80 && stadium.Constructions.Any(); i++)

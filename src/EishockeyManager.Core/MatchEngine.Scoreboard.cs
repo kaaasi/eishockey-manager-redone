@@ -9,7 +9,7 @@ namespace EishockeyManager.Core;
 public readonly record struct ScoreboardChance(int Minute, int Side, bool Goal, string? Shooter = null, string? Assist = null);
 
 /// <summary>
-/// Tormeldung einer Paarung ohne Anzeigereihe (Spur zusehen-rest, A832): Minute, Vereine und Spielstand nach dem Tor.
+/// Tormeldung einer Paarung ohne Anzeigereihe (A832): Minute, Vereine und Spielstand nach dem Tor.
 /// </summary>
 public readonly record struct GoalNotice(int Minute, int HomeClub, int AwayClub, int HomeGoals, int AwayGoals);
 
@@ -17,7 +17,7 @@ public readonly record struct GoalNotice(int Minute, int HomeClub, int AwayClub,
 public readonly record struct ScoreboardPenalty(int Minute, int Side, int Minutes);
 
 /// <summary>
-/// Eine Reihe der Live-Anzeige (Spur livespiel-kern, Teil A1; <c>docs/archiv/analyse/re-livespiel.md</c> §2): eine Paarung mit
+/// Eine Reihe der Live-Anzeige (Teil A1; <c>docs/archiv/analyse/re-livespiel.md</c> §2): eine Paarung mit
 /// ihren Drittelzählern.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Chancen je Drittel und Seite DGROUP 0xA839 + 14p + 2k + s: die Torszene 0x53C57 zählt bei Art 0
@@ -121,7 +121,7 @@ public sealed partial class LiveScoreboardRow
 }
 
 /// <summary>
-/// Reihenliste der Live-Anzeige eines Spieltagsablaufs (Spur livespiel-kern, Teil A1).
+/// Reihenliste der Live-Anzeige eines Spieltagsablaufs (Teil A1).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Der Spieltagsablauf 0x36B5D löscht vor den Spielen die Reihenliste (DGROUP 0xA75C + p = 0, 0x233 + 2p =
 ///   0xFF, 0xA88D + p = 0xFF, Datei 0x36B8E–0x36BC6), die Zahl der Reihen DGROUP 0xA762 = 0 und die Drittelzähler.</item>
@@ -132,8 +132,8 @@ public sealed partial class LiveScoreboardRow
 ///   im Spieltagsablauf; 0x5353C zeichnet sie in dieser Reihenfolge (y = 4 + 45p, Datei 0x536A9).</item>
 /// <item>[ORIGINAL] Zum Zusehen markiert (Bit 7) ist ein Verein im Modus 2 der Markierung <see cref="Club.WatchMode"/>
 ///   (Schalter 0x0AE2B, <see cref="GameState.SetWatchMode"/>): Spielstart und neuer Manager markieren den Managerverein, die
-///   Ernennung zum Bundestrainer das eigene Land, der dritte Knopf des Vereinsfensters schaltet um (Spur zusehen, Teil 1).</item>
-/// <item>[ORIGINAL] A840 (Spur zusehen-rest, Teil 2): Die Regeln der Managerpaarung (<see cref="MatchRules.ManagerMatch"/>:
+///   Ernennung zum Bundestrainer das eigene Land, der dritte Knopf des Vereinsfensters schaltet um.</item>
+/// <item>[ORIGINAL] A840: Die Regeln der Managerpaarung (<see cref="MatchRules.ManagerMatch"/>:
 ///   Energie 0x87F7, Seitentausch, 0x80CB, Reihenwechsel 0x8EF2, Taktik 0x939A, Eingriff, Torschützen 0x541D9) hängen an
 ///   der Reihe: 0x52B91 sucht den Verein in den fünf Paaren 0x233/0x234 (Merker [bp-0xF] Datei 0x37E7B Liga, 0x38277
 ///   Pokal). Ein markierter Verein ohne Manager bekommt also mit der Reihe auch die Managerregeln (beide Vereine der
@@ -180,7 +180,7 @@ public sealed class LiveScoreboard
     public LiveScoreboardRow? RowOf(int club) => rows.FirstOrDefault(r => r.HomeClub == club || r.AwayClub == club);
 
     /// <summary>
-    /// Tormeldungen der markierten Paarungen ohne Reihe in der Reihenfolge der Tore (Spur zusehen-rest, A832; siehe
+    /// Tormeldungen der markierten Paarungen ohne Reihe in der Reihenfolge der Tore (A832; siehe
     /// <see cref="MatchEngine.NoticeTarget"/>); gelten nur mit <see cref="Active"/>. Darstellungszustand wie die Reihen.
     /// </summary>
     public IReadOnlyList<GoalNotice> Notices => notices;
@@ -234,7 +234,7 @@ public static partial class MatchEngine
             : club;
 
     /// <summary>
-    /// Spiel mit Anzeigezustand: Chancen über <see cref="OriginalMinutes.GoalScene"/> zählen, Züge der Anzeige nach R18-D3
+    /// Spiel mit Anzeigezustand: Chancen über <see cref="OriginalMinutes.GoalScene"/> zählen, Züge der Anzeige 
     /// (<c>MatchEngine.GoalScene.cs</c>), am Ende Strafminuten übernehmen.
     /// </summary>
     internal static MatchReport PlayWithScoreboard(LiveScoreboardRow? row, Func<MatchReport> play, GameOptions? options = null,
@@ -268,7 +268,7 @@ internal sealed record GoalNoticeTarget(LiveScoreboard Board, int HomeClub, int 
 public static partial class MatchEngine
 {
     /// <summary>
-    /// Ziel der Tormeldung einer Paarung (Spur zusehen-rest, A832). [ORIGINAL] Abschluss 0xA484, Datei 0xAB47–0xABF5: Steht die
+    /// Ziel der Tormeldung einer Paarung (A832). [ORIGINAL] Abschluss 0xA484, Datei 0xAB47–0xABF5: Steht die
     /// Paarung nicht in der Reihenliste (Byte [bp−9] = 0x1E), meldet sie ein Tor nur, wenn an diesem Spieltag die Live-Anzeige
     /// läuft (DGROUP 0x5A56 ≠ 0, Datei 0xABB4) und Heim- oder Gastverein zum Zusehen markiert ist (Vereinsfeld 0x34
     /// <c>test 0xC0</c>, Modus ≠ 0, Datei 0xABD7/0xABEE). 0x5A56 setzt die Spielabrechnung 0x544C0, die für alle Paarungen vor
@@ -301,7 +301,7 @@ public static partial class OriginalMinutes
 public sealed partial class GameState
 {
     /// <summary>
-    /// Reihenliste der Live-Anzeige des letzten Spieltagsablaufs (Spur livespiel-kern, A1); null vor dem ersten Spiel.
+    /// Reihenliste der Live-Anzeige des letzten Spieltagsablaufs; null vor dem ersten Spiel.
     /// Darstellungszustand, nicht im Spielstand.
     /// </summary>
     public LiveScoreboard? LiveScoreboard => MatchEngine.CurrentScoreboard(this);

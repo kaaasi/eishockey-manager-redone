@@ -7,8 +7,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur nutzer-befunde, #834: Eisflächenwerbung. Nutzerprobe (main 01ed8a5, neues Spiel in der Oberliga ohne Halle): die
-/// gesperrte Eistafel wurde rot gerahmt, ließ sich blättern und zeigte „Info“, aber weder Logo noch Angebotstext. Das Original
+/// Eisflächenwerbung. In einem neuen Spiel in der Oberliga ohne Halle darf die gesperrte Eistafel weder rot gerahmt sein
+/// noch sich blättern lassen oder „Info“ zeigen. Das Original
 /// sperrt die Tafel ganz (em.exe 0x2B56A–0x2B5D3, 0x2B6D6–0x2B70E) und trifft nur die Tafel selbst (0x2B3C9).
 /// </summary>
 public class AdvertisingIceBoardTests

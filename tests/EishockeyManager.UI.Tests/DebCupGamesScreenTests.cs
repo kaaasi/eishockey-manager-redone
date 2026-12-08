@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// R4-01 (#108): „Tabelle DEB-Pokal“ zeigt die Übersicht „DEB-Pokalspiele“ (em.exe Datei 0x32E23), nicht die Auslosung –
+/// „Tabelle DEB-Pokal“ zeigt die Übersicht „DEB-Pokalspiele“ (em.exe Datei 0x32E23), nicht die Auslosung –
 /// Paarungen der laufenden Runde nach Spielklassen, Ergebnisse der gespielten Termine.
 /// </summary>
 public class DebCupGamesScreenTests
@@ -55,7 +55,7 @@ public class DebCupGamesScreenTests
         Assert.Equal(before, StateFingerprint.Of(game));
     }
 
-    /// <summary>Regression R4-01: Ergebnisse eines gespielten Pokaltermins stehen in der Übersicht und auf dem Bildschirm.</summary>
+    /// <summary>Regression Ergebnisse eines gespielten Pokaltermins stehen in der Übersicht und auf dem Bildschirm.</summary>
     [GameDataFact]
     public void PlayedDate_ResultsAppearInOverview()
     {

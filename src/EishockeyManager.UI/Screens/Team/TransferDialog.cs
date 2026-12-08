@@ -45,7 +45,7 @@ public sealed class TransferDialog
     /// Angebotsfenster 0x491F9 (unaufgefordertes Angebot). [ORIGINAL] Rahmen über 0x490DE mit y = 0 und Höhe 0x47: x 2 … 0xA8,
     /// y 0x1C … 0x63 (wie die Vertragsverhandlung beim Kauf, <see cref="ContractDialog.Top"/>, nur 4 Pixel höher). Wie
     /// <see cref="BuyBox"/> (gleicher Aufruf 0xB155 mit x 2 … 0xA8, `file40_08`) und das Verhandlungsfenster (`file46_3`) beginnt der
-    /// Rahmen bei x 2, Breite 165; der Schatten reicht bis x 0xA8 (Review R14KS-08; vorher x 1, Breite 166). [APPROX] Kein
+    /// Rahmen bei x 2, Breite 165; der Schatten reicht bis x 0xA8 (vorher x 1, Breite 166). [APPROX] Kein
     /// DOSBox-Bild dieses Fensters.
     /// </summary>
     public static readonly Rect OfferBox = new(2, 29, 165, 71);
@@ -118,8 +118,8 @@ public sealed class TransferDialog
     public SponsorSubsidyOffer? Subsidy { get; private init; }
 
     /// <summary>
-    /// Frage an den verkaufenden Manager (Spur kader-transfer, Teil 4, A258). [ORIGINAL] Datei 0x47655–0x47743: „Nehmen Sie das
-    /// Angebot (Betrag DM)“ / „für Name an ?“, Knöpfe „Na gut.“ / „Nein !“. Fragefenster als Baustein 0x4C246 (<see cref="OriginalDialog"/>, Integration Runde 11, ui-meldungen)
+    /// Frage an den verkaufenden Manager (A258). [ORIGINAL] Datei 0x47655–0x47743: „Nehmen Sie das
+    /// Angebot (Betrag DM)“ / „für Name an ?“, Knöpfe „Na gut.“ / „Nein !“. Fragefenster als Baustein 0x4C246 (<see cref="OriginalDialog"/>)
     /// mit dem Namen des gefragten Managers als Überschrift. [APPROX] Kein Videobeleg.
     /// </summary>
     public static TransferDialog ForSeller(SellerQuestion question) => new(DialogKind.Seller)
@@ -237,7 +237,7 @@ public sealed class TransferDialog
                 break;
         }
 
-        // Kauf und Leihe haben im Original keine Knöpfe (R14UR-01): nichts bei (0 | 0) zeichnen
+        // Kauf und Leihe haben im Original keine Knöpfe: nichts bei (0 | 0) zeichnen
         if (IsBuyOrLoan) return;
         TeamUi.DialogButton(s, a, ConfirmButton.X, ConfirmButton.Y, ConfirmText);
         TeamUi.DialogButton(s, a, CancelButton.X, CancelButton.Y, CancelText);
@@ -271,7 +271,7 @@ public sealed class TransferDialog
 
     /// <summary>
     /// Fragefenster der Talentsuche („LetsShow“, Video ca. 11:15), des Sponsorzuschusses und der Frage an den Verkäufer als Baustein
-    /// <see cref="OriginalDialog"/> (Integration Runde 11, ui-meldungen, A376, A378, A379). [ORIGINAL] Aufbau und Lage der Frage
+    /// <see cref="OriginalDialog"/> (A376, A378, A379). [ORIGINAL] Aufbau und Lage der Frage
     /// 0x4C246 (<c>re-meldungen.md</c> §C): „?“-Felder bei x 83 und 212, y 112, untere Linie einfarbig, Knöpfe 94/164 | 166.
     /// </summary>
     private void DrawQuestion(Surface s, Assets a) => AsDialog(Title).Draw(s, a);

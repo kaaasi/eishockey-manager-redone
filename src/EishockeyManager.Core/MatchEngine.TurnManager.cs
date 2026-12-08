@@ -20,7 +20,7 @@ namespace EishockeyManager.Core;
 /// Managerwert 100 heißt „weniger als neun Spieler“ (0x952C, im Tageslauf vor den Spielen für jeden Manager). Wirksam nur mit
 /// mehreren Managern: steht [0xA70E] auf einem Manager, der heute nicht spielfähig ist (z. B. Manager 0 nach einem Gast ohne
 /// Manager), gibt es in dieser Minute keine Verletzung.
-/// [ORIGINAL] A912 (#1103): Das Land des Bundestrainers (Vereinsfeld 0x16 = 6) setzt [0xA70E] = 5; dessen Managerwert rechnet der
+/// [ORIGINAL] A912: Das Land des Bundestrainers (Vereinsfeld 0x16 = 6) setzt [0xA70E] = 5; dessen Managerwert rechnet der
 /// Tageslauf mit 0x952C(5, 0), solange ein Bundestrainer ernannt ist (Datei 0x54D76–0x54DAA, DGROUP 0x9EDA &lt; 0x3F).
 /// [APPROX] Das Remake hält den Merker je Spielstand, Tag und Wettbewerb (ein Spieltagsablauf). DGROUP 0x1DB (zweite Bedingung
 /// der Live-Anzeige, „Durchlauf ohne Halt“) ist im Remake stets 0 – mit 0x1DB = 0 gleich (A912, E).
@@ -41,7 +41,7 @@ public sealed class TurnManagerRegister
 
     /// <summary>
     /// Live-Anzeige am Spieltag (DGROUP 0x5A56): die Verletzung setzt den Merker dann nicht. Im Minutenschritt setzt
-    /// <see cref="LiveMatchDay.Begin"/> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs (R26-G1).
+    /// <see cref="LiveMatchDay.Begin"/> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs.
     /// </summary>
     public bool LiveDisplay { get; internal set; }
 
@@ -80,7 +80,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// [ORIGINAL] DGROUP 0x974B + 0x1AF · m aus 0x952C (wie der Wert der Strafen, <see cref="LiveTeamOf"/>); ohne Satz 0 (A082).
-    /// A912 (#1103): Satz 5 = Wert des Bundestrainers (0x952C(5, 0) im Tageslauf, Datei 0x54D76–0x54DAA;
+    /// A912: Satz 5 = Wert des Bundestrainers (0x952C(5, 0) im Tageslauf, Datei 0x54D76–0x54DAA;
     /// <see cref="NationalManagerValue"/>), ohne Bundestrainer 0.
     /// </summary>
     private static int StoredManagerValue(GameState game, int manager)

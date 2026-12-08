@@ -4,8 +4,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-a667, Fortsetzung 1 (#1099, Entscheidung R28-E1 = A): Fenster „Saisonende“ mit doppeltem Platz in der
-/// Aufstiegsrunde zeigt Sätze wie das Original. Aufnahme A667 (Referenz-Repo PR #44, FILE84 → FILE85, Bild `file85_01`):
+/// Fortsetzung 1: Fenster „Saisonende“ mit doppeltem Platz in der
+/// Aufstiegsrunde zeigt Sätze wie das Original. Aufnahme A667 (Referenz-Repo FILE84 → FILE85, Bild `file85_01`):
 /// Spalte Bundesliga grün zweimal ES WEIßWASSER, Spalte Zweite Liga rot KÖLNER EC und EC BAD NAUHEIM, grün EC BAD NAUHEIM und
 /// EV FÜSSEN, Spalte Oberliga rot EC KASSEL und SC MEMMINGEN (docs/analyse/abgleich-a667.md).
 /// </summary>
@@ -84,7 +84,7 @@ public class SaisonendeDoppelterPlatzOriginalTests
     }
 
     /// <summary>
-    /// #1111 P3-1 (Probe aus Review #1113): doppelter Platz in beiden Gruppen mit demselben Zweitligisten (Weißwasser) – Zweig Oberliga
+    /// P3-1 (Probe): doppelter Platz in beiden Gruppen mit demselben Zweitligisten (Weißwasser) – Zweig Oberliga
     /// von <c>ShownSlotsOfLowerLeague</c> bildet über den Satz der 2. Liga nach Gruppe 0 ab. [ORIGINAL] nur aus dem Disassembly
     /// (Datei 0x56339–0x5636D), ohne DOSBox-Beleg. Mutation „<c>m.Club</c> ohne Abbildung“ → [Kassel, Weisswasser] statt [Kassel, Nauheim].
     /// </summary>

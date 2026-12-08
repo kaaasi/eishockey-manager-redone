@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur pixel-verein (Runde 6): Vereins- und Kachelbildschirme im Zustand der neuen Referenzbilder
+/// Vereins- und Kachelbildschirme im Zustand der neuen Referenzbilder
 /// (Reihe „Eishockey Manager EM“, Folge 1: Manager „Kingsday d.2“ mit dem Berliner SC, Saisonbeginn 1993).
 /// Bildnamen nennen das Vorlagebild (<c>docs/referenz-videos.md</c>).
 /// </summary>
@@ -89,7 +89,7 @@ internal static class PixelVerein
         {
             if (guard > 400 || game.Phase is not (Core.SeasonPhase.Running or Core.SeasonPhase.ClubSeasonOver))
                 throw new InvalidOperationException("Kein Zug des Bundestrainers erreicht.");
-            // [APPROX] Ohne Bundestrainer läuft der Zug nie an (wie in bundestrainer-modus4, R14NT-03): ernennen am ersten WM-Tag.
+            // [APPROX] Ohne Bundestrainer läuft der Zug nie an (wie in bundestrainer-modus4): ernennen am ersten WM-Tag.
             if (game.CurrentDay == Core.SeasonCalendar.ClubSeasonEnd + 1 && game.NationalCoach is null)
                 game.AppointNationalCoach(game.Managers[0]);
             d.PlayMatchDay();

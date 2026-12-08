@@ -20,7 +20,7 @@ public class FinanceScreenTests
     private static void Press(ScreenDriver d, Rect r) => d.Click(r.X + 2, r.Y + 2);
 
     /// <summary>
-    /// Kauf und Verkauf nach em.exe (Spur geld Teil 5, G4): Klick links in den Streifen wählt „kaufen“ (keine Vorgabe),
+    /// Kauf und Verkauf nach em.exe: Klick links in den Streifen wählt „kaufen“ (keine Vorgabe),
     /// Klick auf den Balken setzt Pixel · q (Datei 0x590E0), „+“/„−“ ändern um 1 Stück, Klick in die Buchungszeile bucht.
     /// Rechts ist die Vorgabe der ganze Bestand (Datei 0x5974E).
     /// </summary>
@@ -112,7 +112,7 @@ public class FinanceScreenTests
     }
 
     /// <summary>
-    /// Befund NB-02 (#206): Auch Bank und Mitmanager werden erst per Klick gewählt (em.exe 0x59B2D–0x59BF2, nur bei
+    /// Befund NB-02: Auch Bank und Mitmanager werden erst per Klick gewählt (em.exe 0x59B2D–0x59BF2, nur bei
     /// gedrückter linker Maustaste), Überfahren ändert die Auswahl nicht.
     /// </summary>
     [GameDataFact]
@@ -145,7 +145,7 @@ public class FinanceScreenTests
     public void FinanceBook_OpensFromBookButtonAndCloses()
     {
         var (d, screen) = Open();
-        // #840 (R15-E2 = C): das Finanzbuch öffnet der eigene Knopf, nicht mehr das Bankbild (Original: Klick wählt nur die Bank).
+        // das Finanzbuch öffnet der eigene Knopf, nicht mehr das Bankbild (Original: Klick wählt nur die Bank).
         d.Click(FinanceScreen.BookButton.X + 5, FinanceScreen.BookButton.Y + 5);
         Assert.IsType<FinanceBookScreen>(d.Host.Current);
         d.Click(10, 10);

@@ -8,11 +8,11 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// </summary>
 /// <remarks>
 /// Aufbau aus em.exe (Bildschirmfunktion 0x128:0x39, Datei 0x4E8A3; Aufruf über den Seitenwähler 0xF8:0x3E, Seite 7).
-/// Der Aufbau stammt aus der Disassemblierung und ist seit Runde 6 an Videobildern bestätigt (Spur pixel-wettbewerbe, Ablauf
-/// <c>pixel-paarungen</c>; Kennzahlen in <c>docs/wettbewerbe.md</c>): [ORIGINAL] Fenster, Kopfzeile, Knöpfe und Zeilen wie unten
+/// Der Aufbau stammt aus der Disassemblierung und ist an Videobildern bestätigt (Kennzahlen in
+/// <c>docs/wettbewerbe.md</c>): [ORIGINAL] Fenster, Kopfzeile, Knöpfe und Zeilen wie unten
 /// gegen <c>folge06_01256</c> (Oberliga), <c>folge17_02406</c> (Zweite Liga), <c>folge21_02149</c> (Bundesliga); die Zeilen auch gegen
 /// das gleiche Fenster ohne Knöpfe im Spielablauf („60.MINUTE“, <c>duell_s2a_01138</c>, <c>eisbaeren_f14_01518</c>,
-/// <c>eisbaeren_f40_01833</c>; Ansicht mit Minute, Spur live-verschraenkt Teil 3b, siehe <see cref="LiveHeader"/>).
+/// <c>eisbaeren_f40_01833</c>; Ansicht mit Minute, siehe <see cref="LiveHeader"/>).
 /// <list type="bullet">
 /// <item>[ORIGINAL] Fenster (4 | 15) 312 × 152 orange; drei Knöpfe (Rahmen 48 × 38) bei x = 30 / 140 / 250, y = 180.</item>
 /// <item>[ORIGINAL] Pfeile aus kb\4 (29 × 9, Quelle (19 | 104) links, (19 | 125) rechts; gedrückt y + 10) bei (40 | 195) und
@@ -32,8 +32,8 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   gerundet), rechts von x = 160 der Gast; gibt es sie, öffnet das Vereinsfenster 0x128:0x2A (<see cref="ClubInfoWindow"/>).
 ///   [APPROX] Die weiteren Argumente (Lage y &gt; 140, Wert 1) wertet das Fenster des Remakes nicht aus.</item>
 /// <item>[ORIGINAL] Spielplan aus dem Spielkern nach der Satzfolge der Liga (<see cref="Schedule.ForSlots"/>, Datei 0x4E7C7, Tabelle
-///   DGROUP 0x2DC; A113, Spur wettbewerbe-rest #790).</item>
-/// <item>[ORIGINAL] Die Stärkewerte (cs:0x26, Felder 0x18–0x1D / 6, A282, PR #792) kommen aus <see cref="StrengthTable"/> (dort markiert).</item>
+/// DGROUP 0x2DC; A113).</item>
+/// <item>[ORIGINAL] Die Stärkewerte (cs:0x26, Felder 0x18–0x1D / 6, A282) kommen aus <see cref="StrengthTable"/> (dort markiert).</item>
 /// </list>
 /// </remarks>
 /// <summary>Eine Begegnung der Seite: Vereine, Platz und Stärke beider, Ergebnis (null = nicht gespielt).</summary>

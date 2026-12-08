@@ -8,8 +8,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur livespiel-ui-2, B2 (L2/L4/L5): Live-Bildschirm und Reporter (<c>Screens/Live/</c>, <c>docs/archiv/analyse/re-livespiel.md</c>
-/// §15). Vor dem Teil rot: es gab keinen Live-Bildschirm (Build-Fehler), „Tag weiter“ zeigte für die Managerpaarung nur
+/// Live-Bildschirm und Reporter (<c>Screens/Live/</c>, <c>docs/archiv/analyse/re-livespiel.md</c>
+/// §15). Vorher rot: es gab keinen Live-Bildschirm (Build-Fehler), „Tag weiter“ zeigte für die Managerpaarung nur
 /// „Spiele laufen“.
 /// </summary>
 public sealed class LiveGameReporterUiTests
@@ -61,7 +61,7 @@ public sealed class LiveGameReporterUiTests
 
     /// <summary>
     /// Pause n (0x130EE): n / 3 mit Vorzeichen, als vorzeichenloses Wort Ticks. n = 0, −1, −2 → keine Pause; n = −3, −4
-    /// (Geschwindigkeit 66 … 69 mit Zwinkern, #823) → 0xFFFF Ticks (A448, live-verschraenkt Teil 4; vorher als „keine Pause“
+    /// (Geschwindigkeit 66 … 69 mit Zwinkern) → 0xFFFF Ticks (A448; vorher als „keine Pause“
     /// genähert). Solche Geschwindigkeiten setzt der Regler nicht (nur Zehner).
     /// </summary>
     [Fact]
@@ -87,10 +87,9 @@ public sealed class LiveGameReporterUiTests
     [GameDataFact]
     public void MatchDayThroughLiveScreen_EqualsWithoutDisplay()
     {
-        // Spur wettbewerbe-regeln Fixlauf Rebase auf main f7f0410 (Runde 22, R15-E2 = C): Saat 1994 statt 1993 – bei 1993 trifft am ersten
+        // Saat 1994: Bei 1993 trifft am ersten
         // Ligatag eine neue Nachricht ein; der Aufbau des Hauptmenüs nimmt das Kennzeichen (GameState.OnMainMenu), der Vergleichslauf
-        // ohne Anzeige hält davor (Manager._newMessage true/false). 1994, 1996, 1997 ohne Nachricht, 1995 mit. Rückschaltprobe: src/ von
-        // f7f0410 mit Saat 1994 ebenfalls grün – die Probe hängt an der Saat.
+        // ohne Anzeige hält davor (Manager._newMessage true/false). 1994, 1996, 1997 ohne Nachricht, 1995 mit. Die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame();
         var game = d.Host.Game!;
@@ -141,7 +140,7 @@ public sealed class LiveGameReporterUiTests
             d.PlayMatchDay();
             reference.Continue();
             Assert.IsType<MainMenuScreen>(d.Host.Current);
-            // Runde 21, Spur zufallsstrom Teil 4 (R15-E2 = C): Mit den Finanzwürfen im gemeinsamen Strom (anderer Zufallsverlauf) kommt
+            // Mit den Finanzwürfen im gemeinsamen Strom (anderer Zufallsverlauf) kommt
             // bei dieser Saat am ersten Tag eine Nachricht; der Aufbau des Hauptmenüs nimmt das Kennzeichen „neue Nachricht“ zurück
             // (GameState.OnMainMenu, Datei 0x44E22). Der Vergleichsstand ohne Anzeige ruft dasselbe Ereignis – vorher fiel der
             // Unterschied nicht auf, weil keine Nachricht kam. Rückschaltprobe: alter Code + dieser Test → grün (Aussage unverändert).
@@ -295,7 +294,7 @@ public sealed class LiveGameReporterUiTests
     }
 
     /// <summary>
-    /// R830-01 (Review #831): Schritte, die vor der Managerpaarung in der Liste von <see cref="GameState.Continue"/> stehen
+    /// Schritte, die vor der Managerpaarung in der Liste von <see cref="GameState.Continue"/> stehen
     /// (hier <c>BannerStep(149, "Play-Off / Aufstiegsrunden")</c> aus <c>PlayPlayoffDay</c>), erscheinen auch mit Live-Spiel
     /// vor dem Live-Bildschirm – wie ohne Live-Spiel vor „Spiele laufen“. Vor dem Fix rot: die Folge war
     /// Banner → Live → MatchDay → Banner (Ankündigung der Play-offs nach deren erstem Spiel).
@@ -306,22 +305,9 @@ public sealed class LiveGameReporterUiTests
         var d = FlowTests.CreateDriver();
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "LIVE", Head = 0, ClubIndex = 42 });
-        // Saat 1994 (bis Spur start-lader 1993): Mit dem Lader beim Spielstart (Datei 0x439BB) erreicht Verein 42 bei Saat 1993 die
-        // Play-offs nicht (nächster Spieltag 216); die Probe braucht einen Play-off-Tag 149 mit Managerspiel.
-        // Runde 21, Spur teamwert-aufstellung (A080, R21-D2 = A): Saat 1995 statt 1994 – mit der Spielvorbereitung aus den
-        // Vereinsfeldern (Datei 0x097F3–0x0984F, anderer Zufallsverlauf) erreicht Verein 42 bei 1994 (und 1996, 1998) die Play-offs
-        // nicht (nächster Spieltag 216); 1995, 1997, 1999–2002 haben den Play-off-Tag 149. Die Probe hängt an der Saat.
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): Saat 1995 statt 1994 – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
-        // bei Saat 1994 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216); 1993, 1995, 1997 erfüllen die Vorbedingung.
-        // Runde 21, Spur zufallsstrom Teil 3 Spielstart (R21-D2 = A, nach Rebase auf zusehen): Saat 1996 statt 1995 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 1995 und 1999 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216); 1996–1998 erfüllen die Vorbedingung. Die Probe hängt an der Saat.
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): Saat 1997 statt 1996 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 1996 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216), 1994, 1995, 1997, 1999, 2000 erfüllen die Vorbedingung.
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): Saat 1996 statt 1997 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; bei Saat 1997 erreicht Verein 42 die Play-offs nicht, unter 1993–2000 erfüllen 1996, 1998, 1999 die Vorbedingung.
-        // Runde 22, Spur wettbewerbe-regeln Teil 2 (R15-E2 = C): Saat 1995 statt 1996 – Jugend nach den Menüs vor den Ligaspielen (A384/A670, Datei 0x55003–0x5502C), andere Lage der Würfe ab dem ersten Ligaspieltag; bei Saat 1996 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216), unter 1990–2005 erfüllen 1995, 1997, 1999, 2001–2005 die Vorbedingung. Rückschaltprobe: alter Code mit Saat 1995 ebenfalls grün.
-        // Runde 25, Spur saison-geld Teil 1 (T03, R21-D2 = A, R15-E2 = C): Saat 1996 statt 1995 – der Markt-Takt würfelt random(0, 3) je Markt-Platz
-        // (A829, Datei 0x07215), anderer Zufallsverlauf ab dem ersten Takttag; bei Saat 1995 erreicht Verein 42 die Play-offs nicht
-        // (nächster Spieltag 216), unter 1990–2005 erfüllen 1991, 1993, 1996, 1997, 2001–2003, 2005 die Vorbedingung. Die Probe hängt an der Saat.
-        // Spur tagesabschluss Teil 2 (Runde 26, R26-E1 = B, R21-D2 = A, R15-E2 = C): Saat 1997 statt 1996 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 1996 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216), unter 1990–2003 erfüllen 1990, 1994, 1995, 1997, 1998, 2002, 2003 die Vorbedingung. Die Probe hängt an der Saat.
-        // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): Saat 1995 statt 1997 – die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 1997 erreicht Verein 42 die Play-offs nicht (nächster Spieltag 216), unter 1990, 1993–1995, 1997–1999, 2002 erfüllen 1993, 1995, 1998, 1999 die Vorbedingung. Die Probe hängt an der Saat.
+        // Saat 1995: Die Probe braucht einen Play-off-Tag 149 mit Managerspiel von Verein 42. Ob Verein 42 die Play-offs erreicht,
+        // hängt am gesamten Zufallsverlauf (alle Würfe kommen aus dem gemeinsamen Strom, siehe <c>DebCupDrawFlowTests</c>): bei Saat 1997
+        // erreicht er sie nicht (nächster Spieltag 216), bei 1995 gilt die Vorbedingung. Die Probe hängt an der Saat.
         var game = NewGame.Create(d.Host.Assets.Database, setup, 1995);
         d.Host.Game = game;
         d.Host.Show(new MainMenuScreen(d.Host));
@@ -331,7 +317,7 @@ public sealed class LiveGameReporterUiTests
             Assert.True(i < 200);
             d.PlayMatchDay();
         }
-        Assert.Equal(149, game.Day); // Fundort des Reviews: Continue Nr. 55, erster Play-off-Tag
+        Assert.Equal(149, game.Day); // Fundort: Continue Nr. 55, erster Play-off-Tag
 
         var sequence = new List<string>();
         string? last = null;
@@ -367,7 +353,7 @@ public sealed class LiveGameReporterUiTests
     }
 
     /// <summary>
-    /// R830-02 (Review #831): Mit zwei Managern stellt der Klick auf Kopf/Logo des Managers, der nicht am Zug ist, während des
+    /// Mit zwei Managern stellt der Klick auf Kopf/Logo des Managers, der nicht am Zug ist, während des
     /// Eingriffs <see cref="GameState.CurrentManager"/> auf ihn um und bei der Rückkehr zurück ([ORIGINAL] DGROUP 0xA70E, Datei
     /// 0x5434C/0x5438D–0x54419). Mit einem Manager ändert sich der Wert nie; die Rückstellung war deshalb ungetestet.
     /// </summary>

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 2 (S01: A450, A555; <c>docs/analyse/live-spieltag.md</c>): Am Ligaspieltag zeigt der
+/// (S01: A450, A555; <c>docs/analyse/live-spieltag.md</c>): Am Ligaspieltag zeigt der
 /// Live-Bildschirm alle Managerpaarungen von Minute 1 an und rechnet sie Minute für Minute gleichzeitig ([ORIGINAL] 0x544C0
 /// vor den Minuten, Minutenschleife 0x37A62 über alle Paarungen, Tafel 0x52BD6 je Minute für alle Reihen). Vor dem Teil rot:
 /// die zweite Managerpaarung erschien erst nach dem Ende der ersten (eine Reihe).
@@ -36,7 +36,7 @@ public sealed class LiveVerschraenktUiTests
             else if (d.Host.Current is LiveMatchScreen screen && screen.Session.Day?.Matches[0].Competition == MatchCompetition.League)
                 live = screen;
             else if (d.Host.Current is LiveMatchScreen)
-                d.Press(Key.Escape); // andere Termine überspringen (Enter/Escape, #205)
+                d.Press(Key.Escape); // andere Termine überspringen (Enter/Escape)
             else
                 d.Frame();
         }

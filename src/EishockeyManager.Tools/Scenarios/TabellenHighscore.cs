@@ -6,12 +6,12 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spur tabellen-highscore: Pokaltabellen (Hauptmenü → Tabellen) und Bestenliste.</summary>
+/// <summary>Pokaltabellen (Hauptmenü → Tabellen) und Bestenliste.</summary>
 internal static class TabellenHighscore
 {
     /// <summary>
     /// „Tabelle Europapokal“: gleicher Bildschirm wie bei den Paarungen (em.exe 0x45829 ff.), zu Saisonbeginn und nach
-    /// den ersten Terminen. „Tabelle DEB-Pokal“ zeigt die Übersicht „DEB-Pokalspiele“ (Datei 0x32E23, Issue #108) vor und
+    /// den ersten Terminen. „Tabelle DEB-Pokal“ zeigt die Übersicht „DEB-Pokalspiele“ (Datei 0x32E23, Issue) vor und
     /// nach dem ersten Pokaltermin.
     /// </summary>
     [Scenario("tabellen-pokale")]

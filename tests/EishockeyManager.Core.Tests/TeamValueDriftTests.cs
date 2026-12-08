@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielberechnung-komplett, Teil 1 (#204): Wanderung der Teamwerte em.exe 0x9D1B. Im Original bleiben die Teamwerte
+/// Wanderung der Teamwerte em.exe 0x9D1B. Im Original bleiben die Teamwerte
 /// der Computervereine nicht fest: Spielstart und Saisonwechsel ziehen sie mit großem Schritt in die Grenzen ihrer Liga
 /// (DGROUP 0x125: 69 … 94, 39 … 73, 15 … 43), der Tageslauf bewegt sie zweimal je Woche mit kleinem Schritt (1 … 99).
 /// Belegt an den Videos der Reihe `folgen` (Stärken und Paarungen über 13 Saisons, docs/spielberechnung.md §15).
@@ -30,7 +30,7 @@ public sealed class TeamValueDriftTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Regressionstest #204 (vor der Spur rot: die Teamwerte blieben nach dem Lader fest, Datenbank ± 10 %).
+    /// Regressionstest (vor der die Teamwerte blieben nach dem Lader fest, Datenbank ± 10 %).
     /// [ORIGINAL] 0x43A73 → 0x9D1B(10): nach dem Spielstart liegen Kondition und Technik jedes Vereins in den Grenzen seiner
     /// Liga, die Form in 45 … 55.
     /// </summary>
@@ -38,7 +38,7 @@ public sealed class TeamValueDriftTests(ITestOutputHelper output)
     public void GameStart_DriftsIntoLeagueBounds()
     {
         var game = Game();
-        // #688 (R688-04): Nach dem ersten Spieltag hat der Tageswechsel des Halttags schon die kleine Wanderung gerechnet (vor
+        // Nach dem ersten Spieltag hat der Tageswechsel des Halttags schon die kleine Wanderung gerechnet (vor
         // dem Menü wie im Original); geprüft wird deshalb direkt die Wanderung des Spielstarts.
         MatchEngine.EnsureTeamValues(game);
         var outside = 0;
@@ -61,9 +61,9 @@ public sealed class TeamValueDriftTests(ITestOutputHelper output)
         TestSeason.PlayMatchDay(game);
         var before = game.Clubs.ToDictionary(c => c.Index, c => c.TeamValues!.Value);
         RngTwinProbeTests.Run(game, active: false, changes: 1);
-        // Runde 20 (#872, R15-E2 = C): ohne Managerverein. Dessen Felder 0x18–0x1D schreibt 0x952C aus der Aufstellung (#748,
-        // GameState.UpdateManagerTeamValues, Datei 0x54DAA), nicht die Wanderung; mit den Reihen aus dem Vorspiel lag VEREIN 2 bei
-        // Saat 3 mit Sturm-Kondition 68 knapp unter der Bundesliga-Grenze 69 (vorher zufällig darin).
+        // ohne Managerverein. Dessen Felder 0x18–0x1D schreibt 0x952C aus der Aufstellung
+        // (GameState.UpdateManagerTeamValues, Datei 0x54DAA), nicht die Wanderung; mit den Reihen aus dem Vorspiel liegt VEREIN 2 bei
+        // Saat 3 mit Sturm-Kondition 68 knapp unter der Bundesliga-Grenze 69.
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
         foreach (var club in game.Clubs.Where(c => c.Index < NationalTeams.First && c.Players.Count > 0 && !managed.Contains(c.Index)))
         {
@@ -111,7 +111,7 @@ public sealed class TeamValueDriftTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Saisonverteilung gegen das Video (#204, Abnahme 2), Originaldaten, Managerverein 42 aktiv, 12 Seeds × 4 Saisons.
+    /// Saisonverteilung gegen das Video (Abnahme 2), Originaldaten, Managerverein 42 aktiv, 12 Seeds × 4 Saisons.
     /// Video (Reihe `folgen`, 18 Saisons in zwei Spielen): acht Meister, Düsseldorf und Köln zusammen 5 von 18, Meister mit
     /// Datenbankstärke ≤ 72 (Freiburg, Schwenningen, Nürnberg) 8 von 18. Vor der Spur: Düsseldorf und Köln 33 von 48, nie ein
     /// Meister unter 82 (docs/spielberechnung.md §13).

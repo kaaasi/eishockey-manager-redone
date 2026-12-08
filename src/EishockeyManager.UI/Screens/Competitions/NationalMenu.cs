@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
-/// Hauptmenü des Bundestrainers und Kachelsperren nach Spielmodus (Spur wettbewerbe-weltkugel).
+/// Hauptmenü des Bundestrainers und Kachelsperren nach Spielmodus.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Sperrtabelle DGROUP 0x5159: 7 Reihen (große Kacheln) × 6 Plätze, 1 = gesperrt; 42 Bytes für den Verein
@@ -23,7 +23,7 @@ public static class NationalMenu
     /// „Highscore“ (Platz 6 der Reihe Manager) steht nicht in dieser Liste: Das Original überschreibt den Platz beim
     /// Aufbau (Datei 0x45020–0x4504A) mit „DGROUP 0x256 = 0 oder (Zug Manager 5 und Modus 4)“, siehe
     /// <see cref="CoachHighscoreLocked"/>.
-    /// Videobeleg Modus 4 (Spur pixel-verein, Pixelvergleich mit `pixel-verein-bundestrainer`): Reihen Manager
+    /// Videobeleg Modus 4: Reihen Manager
     /// `eisbaeren_f24_00049`, Mannschaft `_00051`, Statistiken `_00053`, Tabellen `_00057` – gleiche Sperren wie hier.
     /// </summary>
     public static readonly IReadOnlySet<string> CoachTiles = new HashSet<string>(StringComparer.Ordinal)
@@ -66,14 +66,14 @@ public static class NationalMenu
         if (game.NationalCoachMenu && tile.Name == "Highscore")
             return CoachHighscoreLocked(game);
         if (game.NationalCoachMenu)
-            // [ORIGINAL] Nach der Ernennung sind die Mannschaftskacheln offen, auch vor der Kaderwahl (A284, Spur nationalteam
-            // Runde 13; DOSBox `file11_03`, FILE11). Ein Menü „vor der Ernennung“ gibt es im Original nicht (Datei 0x54D19,
+            // [ORIGINAL] Nach der Ernennung sind die Mannschaftskacheln offen, auch vor der Kaderwahl (A284
+            // DOSBox `file11_03`, FILE11). Ein Menü „vor der Ernennung“ gibt es im Original nicht (Datei 0x54D19,
             // 0x55587); der Zweig mit NationalCoach = null ist nur ein Wächter des Remakes.
             // [ORIGINAL] Ab dem ersten gespielten WM-Termin sind „Transfer“ und „Training“ gesperrt (Datei 0x4509E–0x450A4,
-            // DGROUP 0x518C/0x518D = WM-Stufe 0x7AE; DOSBox `file19_26`; #580, Spur nationalteam Runde 14).
+            // DGROUP 0x518C/0x518D = WM-Stufe 0x7AE; DOSBox `file19_26`).
             return !CoachTiles.Contains(tile.Name) || (game.NationalCoach is null && NeedsCoach.Contains(tile.Name))
                 || (game.NationalSquadLocked && tile.Name is "Transfer" or "Training");
-        return (game.Mode == GameMode.ClubOnly && WorldTiles.Contains(tile.Name)) || TileLocks.IsLocked(game, tile); // Sperren der Spielvorbereitung (Spur tabellen-highscore)
+        return (game.Mode == GameMode.ClubOnly && WorldTiles.Contains(tile.Name)) || TileLocks.IsLocked(game, tile); // Sperren der Spielvorbereitung
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public static class NationalMenu
         {
             "Transfer" => new NationalSquadScreen(host, back),
             "Training" => new FriendliesScreen(host, back),
-            // [ORIGINAL] Gleiche Bildschirme wie beim Verein, aber mit dem WM-Kader (Datei 0x48E28, Spur nationalteam-2).
+            // [ORIGINAL] Gleiche Bildschirme wie beim Verein, aber mit dem WM-Kader (Datei 0x48E28).
             "Aufstellung" => new NationalLineupScreen(host, back),
             "Taktik" => NationalLineupScreen.Tactics(host, back),
             _ => null,

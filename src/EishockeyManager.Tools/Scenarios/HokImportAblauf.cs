@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur hok-import, Teil 3: Original-Spielstände im Laden-Dialog importieren, Hauptmenü danach – Vergleich mit den
+/// Original-Spielstände im Laden-Dialog importieren, Hauptmenü danach – Vergleich mit den
 /// DOSBox-Bildern des Referenz-Repos (<c>original/spielstaende/bilder/file05_1_hauptmenue.png</c>,
 /// <c>file29_4_hauptmenue.png</c>, <c>kaputt_mogelguru.png</c>). Spielstände aus <c>EM_SAVEGAMES</c> oder
 /// <c>spielstaende</c> neben dem aufgelösten Ordner <c>gamedata</c>; sie werden in einen Zwischenordner kopiert.

@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur <c>aufstellung</c>, Teil 2 K07 (4), A971/A972 im Bildschirm: Kennzeichen „sechster Platz offen“ ist Zustand des
+/// K07 (4), A971/A972 im Bildschirm: Kennzeichen „sechster Platz offen“ ist Zustand des
 /// Aufstellungsbildschirms (<see cref="LineupScreen.Grid"/>, Beleg <c>k07_sechster.py</c> Fälle a und d).
 /// </summary>
 public sealed class AufstellungK07GridScreenTests

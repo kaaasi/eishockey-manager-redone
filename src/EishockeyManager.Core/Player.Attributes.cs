@@ -74,14 +74,14 @@ public sealed partial class Player
     /// Spielminute + 1 bei lrandom(0, 4 + (Kondition &gt; Technik)) = 0 (Datei 0x8C82, Byte), nach dem Spiel eines
     /// Managervereins 50 … 150 (Datei 0x549A2–0x549BB), „WM Vorbereitung“ 70 (Datei 0x3BB51), Transferliste − 10 über 56
     /// (Datei 0x71BB). Leser: Spielvorbereitung 0x84D7 (101 − Belastung/8), Trainingswirkung 0x659C, Spalte E der Listen
-    /// (Belastung · 10 / 15, Datei 0x4235E), Hinweiszeile „Erschöpfung“ (Datei 0x41B29). A184, Runde 12.
+    /// (Belastung · 10 / 15, Datei 0x4235E), Hinweiszeile „Erschöpfung“ (Datei 0x41B29). A184.
     /// </summary>
     public int Strain { get; set; } = TrainingRules.DefaultStrain;
 
     /// <summary>
     /// Energie 0–100 des Remakes, aus der Belastung abgeleitet (150 − <see cref="Strain"/>). [APPROX] Übergang bis die
     /// Aufrufer in fremden Dateien (Anzeigen, neue Kaderplätze) die Belastung direkt lesen und schreiben (A184, Liste im
-    /// PR der Spur wettbewerbe-spiel Teil 2); wird nicht gespeichert.
+    /// PR der); wird nicht gespeichert.
     /// </summary>
     public int Energy
     {
@@ -106,7 +106,7 @@ public sealed partial class Player
 
     /// <summary>
     /// Gegentore als Torhüter. [ORIGINAL] Beim Torhüter zählt das Original im Spielerfeld 0x1B (bei Feldspielern die
-    /// Tore) die Gegentore, Torhüter-Rangliste Datei 0x25FC7 (Spur spielberechnung, docs/spielberechnung.md).
+    /// Tore) die Gegentore, Torhüter-Rangliste Datei 0x25FC7 (docs/spielberechnung.md).
     /// </summary>
     public int GoalsAgainst { get; set; }
 
@@ -127,7 +127,7 @@ public sealed partial class Player
 
     /// <summary>
     /// Stufe der Tendenz („Fallend.“, „Konstant.“, „Steigend.“). Eine Stufe, die nicht zu <see cref="TrendScore"/> passt, löscht
-    /// den Wert (von Hand gesetzte Stufe gilt, Spur kader-transfer, Teil 4).
+    /// den Wert (von Hand gesetzte Stufe gilt).
     /// </summary>
     public PlayerTrend Trend
     {

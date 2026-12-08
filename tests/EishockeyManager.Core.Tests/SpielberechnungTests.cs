@@ -5,7 +5,7 @@ using Xunit;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur spielberechnung, Teil 1: Rechenteil des Originals ohne Anzeige (<see cref="OriginalMatch"/>,
+/// Rechenteil des Originals ohne Anzeige (<see cref="OriginalMatch"/>,
 /// <see cref="MatchStatistics"/>), Fundstellen in docs/spielberechnung.md. Die Ablauftests geben die Zufallszüge vor
 /// und prüfen Reihenfolge und Grenzen der Züge gegen den Ablauf in em.exe.
 /// </summary>
@@ -32,7 +32,7 @@ public class SpielberechnungTests
     [Fact]
     public void FullResult_EqualTeams_FollowsTheOriginalDrawOrder()
     {
-        // d = 0: Angriffszuschläge lrandom(0,7) ×2 (Angriff 0 = untere Grenze, R7-02 #200; gezogen 0 → Zuschlag 0), Heim random(1,2), Zweig d ≤ 0: Heim + random(1,3), x/y = random(1,2),
+        // d = 0: Angriffszuschläge lrandom(0,7) ×2 (Angriff 0 = untere Grenze, gezogen 0 → Zuschlag 0), Heim random(1,2), Zweig d ≤ 0: Heim + random(1,3), x/y = random(1,2),
         // Gast + x; dann zwei Münzwürfe (0 → Heim; 1 und random(0,0) = 0 → Gast).
         var random = new ScriptedRandom(0, 0, 1, 2, 1, 2, 0, 1, 0);
         var result = OriginalMatch.FullResult(new MatchSide(150), new MatchSide(150), worldCup: false, playoff: false, random);
@@ -158,7 +158,7 @@ public class SpielberechnungTests
     public void PenaltyMinutes_FollowsTheOriginalRoll()
     {
         Assert.Equal(0, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(3, 7)));
-        // #773 (abgleich-dosbox): der 5-Minuten-Zug ist ein Zug über die Häufigkeiten des lrandom-Zyklus
+        // Der 5-Minuten-Zug ist ein Zug über die Häufigkeiten des lrandom-Zyklus
         // (LRandomCycle.FiveMinuteOdds, Weg d2 bei Einsatz 60: 53 von 268) – 200 ≥ 53 → 2 Minuten.
         Assert.Equal(2, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(3, 0, 200)));
         Assert.Equal(5, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(0, 0)));

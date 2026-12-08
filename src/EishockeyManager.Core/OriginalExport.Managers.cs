@@ -16,7 +16,7 @@ public sealed partial class GameState
     ///   +0x173 Werbebewertung, +0x177 Über-/Unterzahl, +0x18F Konto, +0x19B Darlehen (Eintrag 4 = Bank).</item>
     /// <item>[ORIGINAL] +0xE9: 1 bei „eine Saison, ein Manager“ (Datei 0x29CFA–0x29D23), sonst 30 (re-runde-14.md U15-c).</item>
     /// <item>[ORIGINAL] Managerkopf DGROUP 0x178 + m (das zeigt das Hauptmenü) und als Kopie +0x13 (an allen Ständen gleich; unbenutzte
-    ///   Sätze 2, 3, 4, 0, 0 wie FILE01); Beleg Bilder gegen kb\0, Review 2026-11-10 B3. Ungedeutet und nach FILE01 vorbelegt: +0xE5 = 16,
+    ///   Sätze 2, 3, 4, 0, 0 wie FILE01); Beleg Bilder gegen kb\0. Ungedeutet und nach FILE01 vorbelegt: +0xE5 = 16,
     ///   +0xE6 = 1 (Stände 1–3), +0xE7/+0xE8/+0xEA = 30; Satz 4/5 +0x14 = 0xFD, Satz 5 +0xEB = 50 ohne Bundestrainer.</item>
     /// <item>[APPROX] Bankseite (Satz 4, Eintrag m) = Gegenbuchung des Bankeintrags von Manager m (FILE08: −2.103.000 / +2.103.000);
     ///   Managerdarlehen: Schuldner Eintrag Gläubiger negativ, Gläubiger Eintrag Schuldner positiv (an keinem Stand belegt).</item>
@@ -50,7 +50,7 @@ public sealed partial class GameState
             int F(int o) => ManagerField(m, o);
             OriginalSaveWriter.Name(manager.Name).CopyTo(rec, F(0));
             rec[F(0x13)] = (byte)manager.Head; // [ORIGINAL] Kopie des Kopfs 0x178 + m (an allen Ständen gleich)
-            w.Block("0178")[m] = (byte)manager.Head; // [ORIGINAL] Kopf, den das Hauptmenü zeigt (Review 2026-11-10 B3)
+            w.Block("0178")[m] = (byte)manager.Head; // [ORIGINAL] Kopf, den das Hauptmenü zeigt
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];
             rec[F(OriginalSaveGame.ManagerTicketPriceField)] = OriginalExport.Byte(f.Stadium.TicketPrice);
             rec[F(0xE5)] = 16;
@@ -117,13 +117,13 @@ public sealed partial class GameState
             }
         }
         // [ORIGINAL] Ein Darlehensfeld je Paar, gespiegelt (Buchung Datei 0x591E2–0x5932B: eigenes Feld ± v, das des anderen ∓ v):
-        // der Saldo je Partner (ManagerLoanNet). Spur kader-rest, Teil 3 (A196); vorher je Kredit geschrieben, Kredite in beide
+        // der Saldo je Partner (ManagerLoanNet). (A196); vorher je Kredit geschrieben, Kredite in beide
         // Richtungen überschrieben einander.
         for (var a = 0; a < Managers.Count && a < OriginalImport.MarketRecord; a++)
             for (var b = 0; b < Managers.Count && b < OriginalImport.MarketRecord; b++)
                 if (a != b)
                     OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), OriginalExport.Thirds(ManagerLoanNet(a, b)));
-        // [ORIGINAL] A402 (Runde 23): Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
+        // [ORIGINAL] A402: Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
         // Sparbuch +300.000, FILE08 Kredit −2.103.000, Drittel-DM). [APPROX] Summe über die Manager: belegt ist nur je ein Manager
         // mit Bankeintrag.
         OriginalExport.Write32(rec, ManagerField(OriginalImport.MarketRecord, 0x18F), Math.Clamp(bankAccount, int.MinValue, int.MaxValue));

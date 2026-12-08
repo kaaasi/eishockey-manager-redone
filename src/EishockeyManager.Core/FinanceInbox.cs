@@ -7,7 +7,7 @@ public enum MessageKind
     Info,
 
     /// <summary>
-    /// „Möchten Sie den Vertrag mit … verlängern ?“ – Ja/Nein. Nur noch in Spielständen vor Schema 7: Seit #133 kommt die
+    /// „Möchten Sie den Vertrag mit … verlängern ?“ – Ja/Nein. Nur noch in Spielständen vor Schema 7: kommt die
     /// Frage im Werbebildschirm (<see cref="GameState.OpenRenewal"/>), der Posteingang meldet nur den Verhandlungstisch.
     /// </summary>
     SponsorRenewal,
@@ -29,7 +29,7 @@ public sealed class Message
     /// [ORIGINAL] Nachrichten ohne Spieler (Art Bit 3, Datei 0x4B56A) tragen im oberen Halbbyte von <c>+0</c> eine Restlaufzeit,
     /// die der Tageslauf herunterzählt (Datei 0x54F07–0x54F87): bei 0 ist der Platz frei. Anfangswert 3 (<c>or 0x30</c>).
     /// Fragen (<see cref="IsQuestion"/>) und Nachrichten zu einem Spieler (<see cref="Player"/>) altern nicht.
-    /// Das Feld „gelesen“ je Nachricht gibt es im Original nicht (Entscheidung Nutzer D8 = A, #537).
+    /// Das Feld „gelesen“ je Nachricht gibt es im Original nicht.
     /// </summary>
     public int DaysLeft { get; internal set; } = GameState.MessageLifetimeDays;
 
@@ -91,7 +91,7 @@ public sealed partial class GameState
             return null;
         message.Season = Season;
         Finance(manager).Inbox.Add(message);
-        manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6, Spur ui-meldungen Teil 4)
+        manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)
         return message;
     }
 
@@ -107,7 +107,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Kreditanfrage an einen Mitmanager: er bekommt sie in den Posteingang (verfällt nach einer Woche).
-    /// Nur für den späteren Netzwerkmodus (Entscheidung Nutzer E2, docs/archiv/analyse/re-geld.md); im lokalen Spiel holt der
+    /// Nur für den späteren Netzwerkmodus (docs/archiv/analyse/re-geld.md); im lokalen Spiel holt der
     /// Bildschirm Finanzen das Geld wie im Original sofort (<see cref="BorrowFromManager"/>, em.exe Datei 0x59269 ff.).
     /// </summary>
     public Message? RequestLoan(int borrower, int lender, long amount)
@@ -147,7 +147,7 @@ public sealed partial class GameState
                     ads.Contracts.Add(new SponsorContract
                     {
                         Kind = old.Kind, Sponsor = old.Sponsor, Boards = old.Boards,
-                        MonthlyAmount = old.MonthlyAmount, MonthsLeft = old.OptionMonths > 0 ? old.OptionMonths : 12, // Verlängerungsoption des Vertrags (Spur finanzen-2)
+                        MonthlyAmount = old.MonthlyAmount, MonthsLeft = old.OptionMonths > 0 ? old.OptionMonths : 12, // Verlängerungsoption des Vertrags
                     });
                 break;
             case MessageKind.LoanRequest:

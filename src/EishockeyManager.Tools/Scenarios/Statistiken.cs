@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur statistiken (Runde 8, #135): Statistiken → Spieler (em.exe 0x25E30) und Fairplay (0x2A1E0) zu Saisonbeginn und
+/// Statistiken → Spieler (em.exe 0x25E30) und Fairplay (0x2A1E0) zu Saisonbeginn und
 /// nach zehn Spieltagen. Vergleich mit den Fundstellen in <c>docs/referenz-videos.md</c> (Spielerstatistik, Fairplay).
 /// </summary>
 internal static class Statistiken

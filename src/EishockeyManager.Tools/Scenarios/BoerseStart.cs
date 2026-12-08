@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur boerse-start (#169): Bildschirm Finanzen zu Spielbeginn. Vergleich mit <c>folge01_00510</c> (nur im privaten
+/// Bildschirm Finanzen zu Spielbeginn. Vergleich mit <c>folge01_00510</c> (nur im privaten
 /// Referenz-Repo): Kennzahl und Vorgehen in <c>docs/finanzen-rekonstruktion.md</c>, Abschnitt „Börse“.
 /// </summary>
 internal static class BoerseStart

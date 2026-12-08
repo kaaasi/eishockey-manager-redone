@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-start, Teil 2c (Runde 14): A380 – ein eigener Spieler auf der Transferliste verlässt den Kader
+/// A380 – ein eigener Spieler auf der Transferliste verlässt den Kader
 /// (re-runde-14, FILE40 → FILE41; em.exe Datei 0x46FDD–0x470DE), Zurückziehen (0x477A9), Gehalt (0x3E8DC) und Rückkehr am
 /// Saisonende (A091/A380, FILE44 → FILE46).
 /// </summary>
@@ -162,9 +162,8 @@ public class OwnPlayerListingTests
     [InlineData(true)]
     public void FourSeasonChanges_ListedPlayersReturn_NoDuplicates(bool active)
     {
-        // Fixlauf wettbewerbe-rest nach Rebase auf main 3cd9169 (R15-E2 = C): Saat 6 statt 5 – mit #784 und dem Spielplan über die
-        // Satzfolge (A113, Datei 0x4E7C7) ist bei 5 der Transfermarkt in einer späteren Saison voll (Offer → MarketFull), die
-        // Vorbedingung der Probe fehlt; 1–4, 6–10 grün. Rückschaltprobe: alter Code mit Saat 6 ebenfalls grün – die Probe hängt an der Saat.
+        // Saat 6: Mit dem Spielplan über die Satzfolge (A113, Datei 0x4E7C7) ist bei 5 der Transfermarkt in einer späteren
+        // Saison voll (Offer → MarketFull), die Vorbedingung der Probe fehlt; 1–4, 6–10 erfüllen sie. Die Probe hängt an der Saat.
         var (game, manager, club) = Create(6);
         for (var season = 0; season < 4; season++)
         {
@@ -182,7 +181,7 @@ public class OwnPlayerListingTests
             for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
-                manager.Money = Math.Max(manager.Money, 5_000_000); // #688 (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Rückkehr von der Liste, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
+                manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Rückkehr von der Liste, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
                 game.Continue();
                 MessageLog.For(game).Collect(game);
                 TestSeason.KeepSquad(game, manager, extendExpired: true);

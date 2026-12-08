@@ -4,33 +4,31 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nationalteam, Runde 14, Teil 1: Reihenfolge von 0x952C (Länderwerte des Bundestrainers) und der kleinen Wanderung im
-/// Tageslauf 0x54C9F (#594, R13IN-01) und Länderwerte über den Saisonwechsel (#595, R13IN-02 zu R13RD-04).
+/// Reihenfolge von 0x952C (Länderwerte des Bundestrainers) und der kleinen Wanderung im
+/// Tageslauf 0x54C9F und Länderwerte über den Saisonwechsel.
 /// </summary>
 public class NationalValuesDayOrderTests
 {
-    // ---- #594 ----------------------------------------------------------------------------------------------------
+    // ---- ----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// #594: Regressionstest (vorher rot: die Form Deutschlands nach einem Wandertag war die der Aufstellung).
+    /// Regressionstest (vorher rot: die Form Deutschlands nach einem Wandertag war die der Aufstellung).
     /// [ORIGINAL] Tagesfunktion 0x54C9F: 0x952C(Manager 5, 1) bei Datei 0x54F9C–0x54FBF, danach ohne Sprung aus dem Bereich die
     /// kleine Wanderung 0x9D1B(1) bei Datei 0x5525A–0x55292 (Tageszähler ≡ 0 oder 4 mod 7). Die Wanderung würfelt die Form
     /// 0x1C/0x1D aller Plätze einschließlich der Nationalteams neu, Kondition und Technik der Nationalteams (0x18–0x1B) bleiben.
     /// Modus 4 (Fahne und Weltkugel), Wandertag ohne WM-Spiel: Form gewürfelt (45 … 55), Kondition/Technik aus der Aufstellung.
     /// An einem Tag ohne Wanderung bleibt die Form der Aufstellung.
-    /// Review #662 (R14NT-01): Die Reihenfolge ist belegt, mit Bundestrainer aber im Original nicht erreichbar (vor dem 13. April
+    /// Die Reihenfolge ist belegt, mit Bundestrainer aber im Original nicht erreichbar (vor dem 13. April
     /// gibt es keinen, danach rechnet die WM-Schleife). Der Test ernennt deshalb künstlich zu Saisonbeginn und prüft nur den
     /// Hauptweg der Vereinssaison bis zum 13. April; die WM nach einer echten Ernennung prüft
     /// <see cref="Mode4_AfterRealAppointment_DriftDayWorldCupDate_UsesLineupForm"/>.
-    /// R688N-03 (Nachprüfung #688): Die Gegenprobe (Takt nach 0x952C desselben Tages) wird nur sichtbar, wenn das Training des
-    /// Takts die Länderwerte ändert – mit Saat 3 nicht. Gegenprobe am Head mit den Saaten 3, 5, 7, 9, 11, 13, 17, 19, 23, 29, 31:
-    /// rot für 7, 9, 11, 13, 17, 19, 23; daher vier rot werdende Saaten neben 3.
-    /// Spur tagesablauf (#699 Punkt 3, Entscheidung Nutzer R15-E1 = A): An Tagen mit Ereignis stellt der Tageswechsel vor den
+    /// Der Test läuft über mehrere Saaten, weil eine umgekehrte Reihenfolge (Takt nach 0x952C desselben Tages) nur sichtbar
+    /// wird, wenn das Training des Takts die Länderwerte ändert – mit Saat 3 ist das nicht der Fall.
+    /// An Tagen mit Ereignis stellt der Tageswechsel vor den
     /// Menüs Satz 5 neu auf und ruft 0x952C(5, 0) (Datei 0x54D76–0x54DAA, nach der Wanderung Datei 0x5525A–0x55292 des
     /// Tageswechsels; 0x952C schreibt 0x18–0x1D mit beiden Merkern, Datei 0x09672 → 0x096E6 → 0x09749/0x09771). Ein Halttag ist ein
-    /// Spieltag des Managers und damit ein Tag mit Ereignis: Dort gilt jetzt die Form der Aufstellung, auch am Wandertag (vorher:
-    /// gewürfelte Form, weil die Neuaufstellung erst nach den Menüs lag). Rückschaltprobe: Teil 3 zurück (alte Reihenfolge) → der
-    /// alte Test grün, dieser rot. #725 R725-03: Halttage ohne Ereignis gibt es im Hauptweg nicht (Halt = Spieltag des Managers);
+    /// Spieltag des Managers und damit ein Tag mit Ereignis: Dort gilt die Form der Aufstellung, auch am Wandertag (die
+    /// Neuaufstellung liegt vor den Menüs, nicht danach). Halttage ohne Ereignis gibt es im Hauptweg nicht (Halt = Spieltag des Managers);
     /// die gewürfelte Form der Wanderung zwischen zwei Halten sichert <see cref="Day_MainPath_SmallDrift_RollsFormOfAllSlotsBetweenHalts"/>.
     /// </summary>
     [Theory]
@@ -59,7 +57,7 @@ public class NationalValuesDayOrderTests
                     p.Form = 1;
             game.Continue();
             Assert.Equal(SeasonPhase.Running, game.Phase);
-            // RunDays hält vor dem Spieltag h des Managers. #688 (R688-04/-08): Der Tageswechsel zu h (Takt 0x07169, Wanderung) ist
+            // RunDays hält vor dem Spieltag h des Managers. Der Tageswechsel zu h (Takt 0x07169, Wanderung) ist
             // wie im Original schon gerechnet, 0x952C(5, 1) (Datei 0x54F9C, nach den Menüs) zuletzt am Vortag.
             var halt = game.CurrentDay;
             var last = halt - 1;
@@ -71,7 +69,7 @@ public class NationalValuesDayOrderTests
             var values = germany.TeamValues!.Value;
             if (game.IsListChangeDay(halt))
             {
-                // #699 Punkt 3: Neuaufstellung und 0x952C(5, 0) nach Takt und Wanderung, vor dem Menü – Werte der Aufstellung des
+                // Neuaufstellung und 0x952C(5, 0) nach Takt und Wanderung, vor dem Menü – Werte der Aufstellung des
                 // Halttags (Form 1 der gestörten Spieler ist durch die Neuaufstellung ersetzt).
                 Assert.Equal((defense.Condition, defense.Technique, attack.Condition, attack.Technique),
                     game.NationalRatings(NationalTeams.Germany));
@@ -83,7 +81,7 @@ public class NationalValuesDayOrderTests
                 continue;
             }
 
-            // #725 R725-03: Ein Halttag ist ein Spieltag des Managers und damit immer ein Tag mit Ereignis (Tagesbyte ∉ {0, 9, 255},
+            // Ein Halttag ist ein Spieltag des Managers und damit immer ein Tag mit Ereignis (Tagesbyte ∉ {0, 9, 255},
             // Datei 0x54D4C–0x54D65); der frühere Zweig „Halttag ohne Ereignis“ war tot (Assert.Fail dort → grün). Die kleine
             // Wanderung des Hauptwegs prüft Day_MainPath_SmallDrift_RollsFormOfAllSlotsBetweenHalts (Mutante N33).
             Assert.Fail($"Halttag {halt} ohne Ereignis – im Hauptweg nicht erwartet");
@@ -92,11 +90,11 @@ public class NationalValuesDayOrderTests
     }
 
     /// <summary>
-    /// #725 R725-03, Mutante N33 (kleine Wanderung im Hauptweg auslassen): [ORIGINAL] Der Tageswechsel des Hauptwegs würfelt an Tagen
+    /// Mutante N33 (kleine Wanderung im Hauptweg auslassen): [ORIGINAL] Der Tageswechsel des Hauptwegs würfelt an Tagen
     /// mit Zähler ≡ 0 oder 4 (mod 7) die Form 0x1C/0x1D aller Plätze einschließlich der Nationalteams neu (0x9D1B(1), Datei
     /// 0x5525A–0x55292; MatchEngine.DriftTeamValues). Ein Nationalteam ohne Bundestrainer (Index 52) und ein Computerverein
     /// bekommen vor jedem Weiterschalten die Form 1; nach dem Halt ist sie genau dann gewürfelt (45 … 55), wenn zwischen den
-    /// beiden Halten ein Wandertag lag, sonst unverändert 1. Gegenprobe N33 (Aufruf in OpenClubSeasonDay ausgelassen) → rot.
+    /// beiden Halten ein Wandertag lag, sonst unverändert 1. Ohne den Aufruf in OpenClubSeasonDay wird der Test rot.
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -121,7 +119,7 @@ public class NationalValuesDayOrderTests
             var halt = game.CurrentDay;
             if (game.Phase != SeasonPhase.Running || halt > SeasonCalendar.ClubSeasonEnd || sentinels.Count < 2)
                 continue;
-            // Tageswechsel previous + 1 … halt laufen vor dem Halt (OpenDay, #688 R688-04).
+            // Tageswechsel previous + 1 … halt laufen vor dem Halt (OpenDay).
             var drift = Enumerable.Range(previous + 1, halt - previous).Any(GameState.IsDailyRunDay);
             foreach (var club in sentinels)
             {
@@ -142,14 +140,14 @@ public class NationalValuesDayOrderTests
         Assert.True(driftSeen && plainSeen, $"Halt nach Wandertag {driftSeen}, Halt ohne Wandertag {plainSeen}");
     }
 
-    // ---- R688-08 (#755): Takt vor 0x952C ---------------------------------------------------------------------------
+    // ---- Takt vor 0x952C ---------------------------------------------------------------------------
 
     /// <summary>
-    /// #755 (R688-08, Hinweis R753): [ORIGINAL] Im Tageswechsel des Hauptwegs läuft der Takt 0x07169 mit dem Training 0x0659C
+    /// [ORIGINAL] Im Tageswechsel des Hauptwegs läuft der Takt 0x07169 mit dem Training 0x0659C
     /// (Datei 0x552A6, 0x07B5E) vor der Neuaufstellung und 0x952C(Satz, 0) der Tage mit Ereignis (Datei 0x54D41–0x54DAA, nach
     /// 0x55204–0x552D3). Am Halt (Spieltag, also Tag mit Ereignis) stehen die Felder 0x18–0x1D des Managervereins und Deutschlands
     /// deshalb auf den Werten der Aufstellung nach dem Training desselben Tags. Der frühere Prüfzweig in
-    /// <see cref="Day_MainPathOnly_NationalValuesBeforeDrift_EventDayHaltShowsLineupForm"/> war tot (R725-03); dieser Test prüft
+    /// <see cref="Day_MainPathOnly_NationalValuesBeforeDrift_EventDayHaltShowsLineupForm"/> war tot; dieser Test prüft
     /// nur Halte, an denen der Takt die Werte der Aufgestellten geändert hat (sonst wäre er leer). Gegenprobe: Takt hinter die
     /// Neuaufstellung (<c>MainPathDailyRun</c> nach <c>MainPathEventDayLineups</c> in <c>OpenClubSeasonDay</c>) → rot.
     /// </summary>
@@ -170,7 +168,7 @@ public class NationalValuesDayOrderTests
         static int[] Snapshot(IEnumerable<Player> players) =>
             players.SelectMany(p => new[] { p.Condition, p.Technique }).ToArray();
 
-        // A412 (Spur national Teil 3, R15-E2 = C): [ORIGINAL] Der WM-Kader ist ein eigener Satz 5, den das Training 0x0659C nicht
+        // A412: [ORIGINAL] Der WM-Kader ist ein eigener Satz 5, den das Training 0x0659C nicht
         // erreicht (Takt 0x07169 je Manager m < DGROUP [0x386], Datei 0x07172) – die Werte der Aufgestellten ändert der Takt nicht mehr,
         // die Länderwerte bleiben die der letzten 0x952C-Rechnung. Vorher (ein Wertesatz je Spieler) prüfte der Test hier auch
         // Halte, an denen das Vereinstraining die Nationalspieler änderte; mit altem Code wäre „Nationalteam unverändert“ rot.
@@ -203,7 +201,7 @@ public class NationalValuesDayOrderTests
         Assert.True(clubChecked >= 3 && nationHalts >= 3, $"Halte mit Training: Verein {clubChecked}, Nationalteam {nationHalts}");
     }
 
-    // ---- R14NT-01/02: WM-Schleife des Originals nach der Ernennung ------------------------------------------------
+    // ---- /02: WM-Schleife des Originals nach der Ernennung ------------------------------------------------
 
     /// <summary>
     /// Modus 4 mit echter Ernennung: Verein 2 spielt mit Höchstwerten (Vorbedingung Tabellenplatz wie
@@ -231,13 +229,12 @@ public class NationalValuesDayOrderTests
     }
 
     /// <summary>
-    /// R14NT-01 (P1): Regressionstest (vorher rot: Form Deutschlands an Wandertagen der WM gewürfelt, 45 … 55).
+    /// Regressionstest (vorher rot: Form Deutschlands an Wandertagen der WM gewürfelt, 45 … 55).
     /// [ORIGINAL] Nach der Ernennung (Datei 0x55482/0x55485) läuft die WM in der Schleife Datei 0x55570–0x55740: je WM-Tag
     /// Menü des Bundestrainers, 0x37F/0x380 und 0x426BC (Datei 0x55599–0x555CA), 0x952C(5, 0) (Datei 0x555D6), dann die
     /// WM-Spiele 0x30E7B(1) (Datei 0x555F3). Die kleine Wanderung 0x9D1B ruft die Schleife nicht (einziger Aufruf hinter
     /// 0x555D6 bei Datei 0x56448, Saisonwechsel). Also spielt Deutschland auch an den WM-Tagen, deren Tageslauf im Hauptweg
-    /// gewandert hätte, mit der Form der Aufstellung: Zähler 0x3B7 = Tag + 1 ≡ 0/4 (mod 7), Tage 216, 220, 230 (#675, Review #674;
-    /// vorher mit dem Remake-Tag 224/228).
+    /// gewandert hätte, mit der Form der Aufstellung: Zähler 0x3B7 = Tag + 1 ≡ 0/4 (mod 7), Tage 216, 220, 230.
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -263,21 +260,21 @@ public class NationalValuesDayOrderTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe zu R14NT-01/02 (AGENTS.md §5: 4 Saisonwechsel, passiver und aktiver Manager), Modus 4: Verein 2 je Saison
+    /// Mehrsaisonprobe (AGENTS.md §5: 4 Saisonwechsel, passiver und aktiver Manager), Modus 4: Verein 2 je Saison
     /// mit Höchstwerten (Vorbedingung Ernennung). Je Saison echte Ernennung am 13. April, WM vollständig (Stufe 7, Weltmeister),
     /// keine Wanderung in der WM-Schleife: passiv (WM-Kader leer, nichts schreibt die Länderwerte) bleibt die Form Deutschlands über
     /// alle WM-Tage einer Saison gleich; aktiv (Kader „auto“, Aufstellung in Saison 0 geleert, Form 1) liegt sie an jedem WM-Tag
     /// unter 45. Speichern/Laden bleibt stabil.
     /// </summary>
     [Theory]
-    // Runde 29, Spur saisonende Teil 3 (#1100, E1 = C; R21-D2 = A, R15-E2 = C): passiv Saat 4 statt 3 – die Poolspieler der
-    // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 3 wird
-    // Verein 2 in Saison 0 nicht ernannt (Vorbedingung), unter 1–6 scheitern nur 2 und 3. Die Probe hängt an der Saat.
-    // Runde 29, Spur a1050-kaderlauf (R29-E4 = B; R21-D2 = A, R15-E2 = C): Saat 5 statt 4 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; passiv wird Verein 2 bei 4 in Saison 3 nicht ernannt (Vorbedingung), 5 ja. Die Probe hängt an der Saat.
+    // Die Probe hängt an der Saat, weil Verein 2 trotz Höchstwerten in jeder Saison ernannt werden muss (Vorbedingung). Der
+    // Zufallsverlauf hängt an den Poolspielern der Computervereine (0x5028/0x4DB6, Würfe aus dem gemeinsamen Strom) und an der
+    // Poolschleife des Saisonendes (random(37, 42) auch für jeden Kaderplatz des Managers am Zug, Datei 0x27897; Laufbahnende
+    // bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Passiv wird Verein 2 bei Saat 4 in Saison 3 nicht ernannt, bei
+    // Saat 5 schon.
     [InlineData(false, 5)]
-    // Runde 17, Spur wettbewerbe-rest Teil 3 (A113/A142, R15-E2 = C): aktiv Saat 4 statt 3 – mit dem Spielplan über die Satzfolge (Datei 0x4E7C7) landet Verein 2 bei Saat 3
-    // in Saison 2 trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung, Vorbedingung). Saaten 1–24: nur 3, 7, 9
-    // scheitern. Rückschaltprobe: alter Code mit Saat 4 ebenfalls grün – die Probe hängt an der Saat, die Prüfung bleibt.
+    // Aktiv gilt Saat 4: Mit dem Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7) landet Verein 2 bei Saat 3 in Saison 2
+    // trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung).
     [InlineData(true, 4)]
     public void Mode4_FourSeasonChanges_WorldCupLoopEverySeason(bool active, int seed)
     {
@@ -348,7 +345,7 @@ public class NationalValuesDayOrderTests
     }
 
     /// <summary>
-    /// R14NT-02 (P2): Regressionstest (vorher rot: der Tageslauf stellte am WM-Tag nach dem Zug des Bundestrainers neu auf,
+    /// Regressionstest (vorher rot: der Tageslauf stellte am WM-Tag nach dem Zug des Bundestrainers neu auf,
     /// Datei 0x54D41–0x54DAA des Hauptwegs; am Tag 216 spielte Deutschland mit Abwehrform 20 statt 1). [ORIGINAL] In der
     /// WM-Schleife stellt nach dem Menü nur 0x426BC bei Datei 0x555CA auf, mit 0x37F = 0 also wirkungslos: Es spielt die
     /// Aufstellung, die der Bundestrainer zuletzt gesehen hat, auch wenn sich Spielerwerte danach ändern.
@@ -367,7 +364,7 @@ public class NationalValuesDayOrderTests
         var seen = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         foreach (var p in seen.OfType<Player>())
             p.Form = 1; // nach dem Menü: eine neue Automatik nähme jetzt andere Spieler
-        // Spur national Teil 3 (A412): Werte der gesehenen Aufstellung vor dem Spieltag; eine Verletzung im WM-Spiel trifft jetzt den
+        // A412: Werte der gesehenen Aufstellung vor dem Spieltag; eine Verletzung im WM-Spiel trifft jetzt den
         // eigenen Kaderplatz und änderte die Rechnung danach (die Nominierung zieht 0x42CB1-Würfe, andere Spielverläufe).
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
         game.Continue();
@@ -377,15 +374,15 @@ public class NationalValuesDayOrderTests
     }
 
     /// <summary>
-    /// #716 R14G4-06 (Gegenprobe N25): Spätere WM-Termine laufen über Schritt (a) der WM-Schleife (<c>WorldCupLoopStepA</c>,
+    /// Spätere WM-Termine laufen über Schritt (a) der WM-Schleife (<c>WorldCupLoopStepA</c>,
     /// 0x952C(5, 1) nach dem Menü, Datei 0x555D6), nicht über den Eintrittstag. Am zweiten Zug des Bundestrainers nach dem Menü
     /// die Form der Aufgestellten auf 100 setzen: Nach dem Weiterschalten trägt Deutschland die Form dieser Aufstellung.
     /// Gegenprobe: <c>UpdateNationalTeamValues()</c> nur in <c>WorldCupLoopStepA</c> ausgelassen → rot.
     /// </summary>
     [Theory]
-    // Spur live-verschraenkt Teil 2b (Runde 26, S01, R21-D2 = A, R15-E2 = C): Saat 4 statt 3 – die WM-Gruppentermine rechnen je
-    // Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); bei Saat 3 verletzt sich jetzt ein Aufgestellter im
-    // WM-Spiel (2 Spiele) und fällt aus den Teamwerten, unter 3–8 nur dort. Vorbedingung, Rückschaltprobe siehe PR #1032.
+    // Die Probe hängt an der Saat: Die WM-Gruppentermine rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E,
+    // MatchEngine.PlayDate); bei Saat 3 verletzt sich ein Aufgestellter im WM-Spiel (2 Spiele) und fällt aus den Teamwerten
+    // (Vorbedingung).
     [InlineData(4)]
     [InlineData(11)]
     public void Mode4_LaterWorldCupDay_StepA_UsesLineupForm(int seed)
@@ -412,12 +409,12 @@ public class NationalValuesDayOrderTests
         Assert.Equal((defense.Form, attack.Form), (germany.TeamValues!.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
     }
 
-    // ---- #595 ----------------------------------------------------------------------------------------------------
+    // ---- ----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// #595 (R13RD-04): [ORIGINAL] DOSBox FILE20 → FILE21 (Saisonwechsel): Felder 0x18–0x1B Deutschlands bleiben, die Form
-    /// 0x1C/0x1D wird wie bei allen Plätzen neu gewürfelt (große Wanderung 0x56448, Modus 10). Ablauf aus dem Review
-    /// (docs/archiv/reviews/runde-13/2026-11-04-integration-nationalteam-r13.md, Abschnitt 3): „nur Weltkugel“, nur ein Stürmer 88/96/57 →
+    /// [ORIGINAL] DOSBox FILE20 → FILE21 (Saisonwechsel): Felder 0x18–0x1B Deutschlands bleiben, die Form
+    /// 0x1C/0x1D wird wie bei allen Plätzen neu gewürfelt (große Wanderung 0x56448, Modus 10). Ablauf:
+    /// „nur Weltkugel“, nur ein Stürmer 88/96/57 →
     /// (0, 0, 9, 10); nach <c>StartNextSeason</c> weiter (0, 0, 9, 10), Form 45 … 55. Der erste Tag nach der neuen Ernennung
     /// (Kader leer) schreibt nichts ([APPROX] in <c>UpdateNationalTeamValues</c>).
     /// </summary>
@@ -455,7 +452,7 @@ public class NationalValuesDayOrderTests
         game.Continue(); // Sprung zum ersten WM-Termin und Ernennung; der Tag ist noch nicht gerechnet
         Assert.NotNull(game.NationalCoach);
         Assert.Empty(game.NationalCoach!.Squad);
-        // R14NT-06: den ersten WM-Tag mit Bundestrainer und leerem Kader wirklich rechnen (vorher hielt der Test vorher an).
+        // den ersten WM-Tag mit Bundestrainer und leerem Kader wirklich rechnen (vorher hielt der Test vorher an).
         var firstDay = game.CurrentDay;
         Assert.Equal(GameState.FirstWorldCupDay, firstDay);
         game.Continue();
@@ -464,10 +461,10 @@ public class NationalValuesDayOrderTests
         Assert.Equal((0, 0, 9, 10), game.NationalRatings(NationalTeams.Germany));
         Assert.Equal(form, (germany.TeamValues.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
     }
-    // ---- Teil 2: Nebenbefunde #580 -------------------------------------------------------------------------------
+    // ---- Nebenbefunde -------------------------------------------------------------------------------
 
     /// <summary>
-    /// #580/#623: Regressionstest (vorher rot: Handaufnahme hängte hinten an). [ORIGINAL] Klick in „Spieler in WM-Kader“
+    /// Regressionstest (vorher rot: Handaufnahme hängte hinten an). [ORIGINAL] Klick in „Spieler in WM-Kader“
     /// (Datei 0x3C97A) → 0x3CABF → 0x42CB1 (Datei 0x3CB09, Grenze 0x1D = 29, Manager 5): erster Platz, dessen Spielerart größer
     /// als die des Neuen ist (wie <see cref="PlayerFactory.InsertSlot"/>). Stürmer, Verteidiger, Torhüter, Verteidiger → T, V, V, S.
     /// </summary>
@@ -483,7 +480,7 @@ public class NationalValuesDayOrderTests
         var (f, d1, g, d2) = (Pick(PlayerRole.Forward), Pick(PlayerRole.Defender), Pick(PlayerRole.Goalkeeper), Pick(PlayerRole.Defender, 1));
         foreach (var p in new[] { f, d1, g, d2 })
             Assert.Equal(NominationResult.Added, game.ToggleNomination(p));
-        // A412 (Spur national Teil 3): eigene Kaderplätze des Satzes 5, Vergleich über den Spieler im Verein/Pool.
+        // A412: eigene Kaderplätze des Satzes 5, Vergleich über den Spieler im Verein/Pool.
         Assert.Equal([g, d1, d2, f], coach.Squad.Select(m => m.Source));
 
         // Entlassen und wieder aufnehmen: wieder hinter dem letzten seiner Art.
@@ -493,7 +490,7 @@ public class NationalValuesDayOrderTests
     }
 
     /// <summary>
-    /// #580: [ORIGINAL] Aufbau des Hauptmenüs (Datei 0x4509E–0x450A4): im Zug des Bundestrainers Sperrbytes DGROUP 0x518C/0x518D
+    /// [ORIGINAL] Aufbau des Hauptmenüs (Datei 0x4509E–0x450A4): im Zug des Bundestrainers Sperrbytes DGROUP 0x518C/0x518D
     /// (Tabelle 0x5159 + 42, Reihe Mannschaft, Plätze 4 und 5 = „Transfer“, „Training“) = WM-Stufe DGROUP 0x7AE (gespielte
     /// WM-Termine; 0 bei der Anmeldung, Datei 0x30E89, + 1 je Termin außer dem Finale, Datei 0x311C8/0x31152). DOSBox `file19_26` (20.04.1994).
     /// </summary>
@@ -513,7 +510,7 @@ public class NationalValuesDayOrderTests
             Assert.True(guard < 50);
             game.Continue();
         }
-        // R14NT-04: [ORIGINAL] Der Finaltermin zählt nicht (Datei 0x31152 überspringt 0x311C8): nach dem Finale 7, nicht 8.
+        // [ORIGINAL] Der Finaltermin zählt nicht (Datei 0x31152 überspringt 0x311C8): nach dem Finale 7, nicht 8.
         Assert.NotNull(game.WorldCup!.Winner);
         Assert.Equal(7, game.WorldCupStage);
         game.StartNextSeason();

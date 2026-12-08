@@ -13,11 +13,11 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] +0x26–0x2B/+0x35–0x3A: Anzeige „AUTOM.“ des Nationalteams (Spielvorbereitung 0x8365; FILE19).
     ///   [APPROX] Für die übrigen Vereine rechnet das Original die Zuschläge +0x27–0x2B/+0x35–0x3A vor jedem Spiel neu; der Export
     ///   schreibt 0 (Stand FILE01).</item>
-    /// <item>[ORIGINAL] +0x26 Einsatz und +0x2C Bits 4–6 Angriff des letzten Spiels der Vereine mit Kader (#804, <see cref="Tactics.MatchEffort"/>);
+    /// <item>[ORIGINAL] +0x26 Einsatz und +0x2C Bits 4–6 Angriff des letzten Spiels der Vereine mit Kader (<see cref="Tactics.MatchEffort"/>);
     ///   [APPROX] +0x2D = +0x26.</item>
     /// <item>[ORIGINAL] +0x34 Logo (<see cref="DatabaseClub.LogoNumber"/>, beim Managerverein + 0x80; FILE01: KÖLNER EC 0x8C) und
     ///   +0x3B/+0x3C Farbcode (<c>kb\23</c> 0x0000, niederes Byte zuerst), an FILE01–FILE41 gegen die Datenbank geprüft; Name, Logo
-    ///   und Farbcode aus dem Satz der Kennung (<see cref="ClubIdentity"/>, nach einem Platztausch der eingetauschte Verein, #857).
+    /// und Farbcode aus dem Satz der Kennung (<see cref="ClubIdentity"/>, nach einem Platztausch der eingetauschte Verein).
     ///   [APPROX] +0x1E (45–55, ab Satz 64 nach dem ersten Tag 90) und +0x1F–0x25 (ab dem ersten Tag 90) ungedeutet.</item>
     /// </list>
     /// </summary>
@@ -31,7 +31,7 @@ public sealed partial class GameState
         {
             var at = slotOf[club.Index] * OriginalSaveGame.ClubRecordLength;
             var r = records.AsSpan(at, OriginalSaveGame.ClubRecordLength);
-            // #857: nach einem Platztausch (neuer Manager) trägt der Satz die Kennung des eingetauschten Vereins.
+            // nach einem Platztausch (neuer Manager) trägt der Satz die Kennung des eingetauschten Vereins.
             var identity = database is null ? club.Index : ClubIdentity.Of(database, club);
             var worldName = WorldOnly && club.Index == Managers[0].ClubIndex;
             var name = worldName ? Clubs[nation].Name : club.Name;
@@ -42,7 +42,7 @@ public sealed partial class GameState
             r[0x16] = (byte)(managerOf.TryGetValue(club.Index, out var m) ? m + 1
                 : NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
             // [ORIGINAL] 0x18–0x1B absolut (Lader 0x2EF1B, Wanderung 0x9D1B); das Remake führt die Abweichung vom Datenbankwert, der
-            // Export schreibt Datenbankwert + Abweichung wie MatchEngine.ClubFieldValues (Review 2026-11-10 B1, Gegenstück #729).
+            // Export schreibt Datenbankwert + Abweichung wie MatchEngine.ClubFieldValues (Gegenstück).
             if (club.TeamValues is { } v)
             {
                 var (defense, attack) = MatchEngine.ClubFieldValues(club);
@@ -56,13 +56,13 @@ public sealed partial class GameState
             }
             if (!TransferMarket.IsNationalTeam(club) && !(WorldOnly && club.Index == Managers[0].ClubIndex))
             {
-                // #804: [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues).
+                // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues).
                 // [APPROX] 0x2D (Grundwert der Automatik, 0x8365) führt das Remake nicht; der Export schreibt 0x26 – im Original gleich,
                 // außer beim Gegner einer Managerpaarung (0x939A ändert 0x26 je Minute; FILE03 55/40, FILE53 60/40). Die übrigen
                 // Bits von 0x2C (Modus 0–2, Bit 3, Favorit Bit 7) schreibt die Spielvorbereitung vor jedem Spiel neu (Datei 0x84EB).
                 r[0x26] = r[0x2D] = OriginalExport.Byte(club.Tactics.MatchEffort);
                 r[0x2C] = (byte)(club.Tactics.MatchAttack << 4);
-                // #872: [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 des letzten Spiels (Squad.Tactics.Lines.cs); Minuten 0x2F/0x31 setzt
+                // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 des letzten Spiels (Squad.Tactics.Lines.cs); Minuten 0x2F/0x31 setzt
                 // die Spielvorbereitung 0x84D7 auf 0 (Datei 0x853F), der Export lässt sie 0.
                 r[0x2E] = (byte)club.Tactics.MatchDefenseLine;
                 r[0x30] = (byte)club.Tactics.MatchAttackLine;

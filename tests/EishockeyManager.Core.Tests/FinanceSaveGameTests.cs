@@ -4,14 +4,14 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur finanzen-2 ↔ speichern: neue Finanzfelder im Spielstand (Schema 2) und Migration von Schema 1.
+/// Neue Finanzfelder im Spielstand (Schema 2) und Migration von Schema 1.
 /// </summary>
 public class FinanceSaveGameTests
 {
     /// <summary>
-    /// Werbeangebote werden seit finanzen-2 einzeln ersetzt und entfernt. Die Reihenfolge der Angebote muss danach
+    /// Werbeangebote werden einzeln ersetzt und entfernt. Die Reihenfolge der Angebote muss danach
     /// nur vom Inhalt abhängen (nach Partner), sonst schreibt ein geladener Zwilling eine andere Datei
-    /// (Zwillingsprobe nach dem Rebase auf #71 rot).
+    /// (die Zwillingsprobe schlägt sonst an).
     /// </summary>
     [Fact]
     public void SponsorOffers_StayOrderedByPartner_AfterRefreshes()

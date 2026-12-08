@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// ui-rest Teil 4 (R12U-03, #539): Gegenprobe zu „Zeichnen ändert nichts“ im Hauptmenü. Der Test in
+/// Gegenprobe zu „Zeichnen ändert nichts“ im Hauptmenü. Der Test in
 /// <c>MainMenuEventUiTests</c> nimmt den Abdruck erst, nachdem Kennzeichen und Aufstellung schon bereinigt sind; ein Ereignis im
 /// Zeichnen bliebe dort unsichtbar. Hier wird <b>nach</b> dem Aufbau ein Kennzeichen gesetzt und die Aufstellung lückig gemacht:
 /// Zeichnen darf beides nicht anfassen (<c>OnMainMenu</c> in <c>Draw</c> löschte das Kennzeichen und füllte die Lücke).

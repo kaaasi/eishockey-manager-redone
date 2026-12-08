@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4d (Review R14HI-01, PR #670): Play-offs und Aufstiegsrunden aus dem HOK statt aus
+/// Import eines Original-Spielstands, Teil 4d: Play-offs und Aufstiegsrunden aus dem HOK statt aus
 /// dem Nachspielen. Zuordnung aus em.exe (Overlay 0xE8; Datei-Offsets):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Play-off-Plätze DGROUP 0x5D3B (= <c>5CFB</c>+0x40, 24 Plätze): Setzung 0x319AC–0x319D4 schreibt Platz 2i = 0x5CCB[i]
@@ -12,7 +12,7 @@ namespace EishockeyManager.Core;
 ///   der Runde DGROUP 0xCCA3 (0–4; 5 nach dem Endspiel), Anfang der Runde DGROUP 0xCFFA (0, 8, 12).</item>
 /// <item>[ORIGINAL] Spiele DGROUP 0xCCB2 + 14 · Spiel + Platz (0x3173A–0x317AE), Tore des Heimbytes + 30 je Marke (Schleife
 ///   0x31622–0x31631 zieht sie vor der Wertung ab), 100 = nicht ausgetragen (0x31800). Sieger nach Toren; Gleichstand zählt für den
-///   Gast (0x3166E „jnc“ → 0xCCA5). Siege DGROUP 0xCCA4 + Platz. Siegbyte 0x14 (0x3168B–0x316BF, R14HN-02): Hat
+///   Gast (0x3166E „jnc“ → 0xCCA5). Siege DGROUP 0xCCA4 + Platz. Siegbyte 0x14 (0x3168B–0x316BF): Hat
 ///   beim fünften Termin (<c>CCA3</c> = 4) der Gast dieses Termins mehr als zwei Siege, stehen seine Siege danach als 0x14, und
 ///   0x316C9 tauscht die Paarung – auch wenn die Serie schon vorher entschieden war (FILE22: Endspiel 3:0 für Köln, Spiele 4/5 = 100,
 ///   <c>CCA4[12]</c> = 0x14; ebenso Viertelfinale 0/1). Der Sieger steht damit auf Platz 2k. Nach jedem der ersten vier Spiele tauschen Heim und Gast samt Siegen und bisherigen Spielen (0x31505, Aufruf
@@ -22,7 +22,7 @@ namespace EishockeyManager.Core;
 ///   Liga, 0x30511), Paarungen <c>CED8</c> und Tore <c>CDB8</c> + 0x48 + 0x24 · Gruppe + 6 · Termin (zwei Paare, drittes Paar
 ///   Füllwert), Punkte <c>CD58</c>, Tore <c>CD28</c>, Gegentore <c>CCF8</c> und Platzliste <c>CD88</c> je + 12 + 6 · Gruppe + Platz.</item>
 /// </list>
-/// [ORIGINAL] Marken (+30) der Play-off-Spiele (A612, Spur hok-play-off-marken): <see cref="PlayoffSeries.Marks"/> = Torbyte div 30
+/// [ORIGINAL] Marken (+30) der Play-off-Spiele (A612): <see cref="PlayoffSeries.Marks"/> = Torbyte div 30
 /// beider Vereine (nur eines trägt sie: nach dem Spiel schiebt 0x31701–0x31734 sie mit dem Tausch 0x31505 auf das Byte des Gastes,
 /// ohne Tausch im fünften Spiel bleiben sie beim Heimverein); Tore modulo 30. Bedeutung siehe <see cref="PlayoffSeries.Marks"/>;
 /// an FILE22/FILE44 eine Marke an jedem Spiel der ersten offenen Paarung einer Runde (Zusatzwurf des schnellen Wegs), zwei bei
@@ -103,7 +103,7 @@ public sealed partial class GameState
 public sealed partial class Playoffs
 {
     /// <summary>
-    /// Play-offs aus dem HOK (siehe <see cref="OriginalImport"/>, Teil 4d): Runden 0 … DGROUP 0x7B0 aus den Plätzen 0x5D3B, Spiele aus
+    /// Play-offs aus dem HOK (siehe <see cref="OriginalImport"/>): Runden 0 … DGROUP 0x7B0 aus den Plätzen 0x5D3B, Spiele aus
     /// 0xCCB2. Paarung (2k, 2k + 1) steht in Setzreihenfolge; in der laufenden Runde ist sie nach ungerader Spielzahl getauscht
     /// (0x31505), im fertigen Endspiel bei Siegbyte 0x14 (Gast des fünften Termins mit drei Siegen).
     /// </summary>
@@ -120,7 +120,7 @@ public sealed partial class Playoffs
         var expectedFirst = playoffs._rounds[0].Select(s => (s.HomeClub, s.AwayClub)).ToList();
         playoffs._rounds.Clear();
         // Plätze der Paarungen je Runde in Platzfolge wie Playoffs.Rounds; Prepare paart eine noch offene Runde nach Tabelle DGROUP
-        // 0x144 wie das Original (1–8 gegen 3–6, 2–7 gegen 4–5, Heimrecht beim kleineren Platz; #676).
+        // 0x144 wie das Original (1–8 gegen 3–6, 2–7 gegen 4–5, Heimrecht beim kleineren Platz).
         int[][] pairSlots = [[0, 2, 4, 6], [8, 10], [12]];
         for (var r = 0; r <= round; r++)
         {
@@ -165,7 +165,7 @@ public sealed partial class RelegationGroup
     }
 
     /// <summary>
-    /// Aufstiegsrunde <paramref name="group"/> (0 Bundesliga/2. Liga, 1 = 2. Liga/Oberliga) aus dem HOK (Teil 4d): Teilnehmer
+    /// Aufstiegsrunde <paramref name="group"/> (0 Bundesliga/2. Liga, 1 = 2. Liga/Oberliga) aus dem HOK: Teilnehmer
     /// DGROUP 0xCFFC + 4 · Gruppe, Paarungen und Tore je Termin, gespielte Termine aus der Punktsumme (zwei Punkte je Spiel).
     /// </summary>
     internal static RelegationGroup ImportOriginal(OriginalSaveGame save, int[] clubOf, League upper, int group)

@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spur saisonwechsel, Teil 1 (S-K1, S-K2, #166): Austausch der Oberliga mit den Vereinen ohne Liga wie em.exe
+/// Austausch der Oberliga mit den Vereinen ohne Liga wie em.exe
 /// (Tauschgruppe 2, Datei 0x56238–0x5636D).
 /// </summary>
 /// <remarks>
@@ -41,7 +41,7 @@ public sealed partial class GameState
     /// leitet sie hier ab: aus den Vereinen der ersten Saison, bei mehreren gewählten Vereinen ohne Liga werden gewählte und
     /// Verdrängte beide aufsteigend nach Vereinsindex gepaart. Bei einem Manager ist die Paarung eindeutig; bei mehreren
     /// kann nur die Platzzuordnung (nicht die Menge der Verdrängten) vom Original abweichen – das beeinflusst allein, welcher
-    /// Verein auf Platz 36–41 (Nachrücker-Kandidaten) liegt. Ein eigenes Schemafeld lohnt dafür nicht (#600).
+    /// Verein auf Platz 36–41 (Nachrücker-Kandidaten) liegt. Ein eigenes Schemafeld lohnt dafür nicht.
     /// </remarks>
     public IReadOnlyList<int> OutsidePlaces()
     {
@@ -77,13 +77,13 @@ public sealed partial class GameState
     /// [ORIGINAL] Datei 0x56238–0x56284: aus = Platzliste 0x5CCB + 24 + 11 − k (k = 0 Letzter, k = 1 Vorletzter), ein =
     /// Verein auf Platz random(36, 41), neu gewürfelt, solange der Zug dem vorigen gleicht. Datei 0x562C6–0x5636D: Gehört der
     /// Absteiger einem Manager, tauscht em.exe zweimal – der Verein bleibt in der Oberliga, der gezogene Verein bleibt draußen,
-    /// der Platz wird nicht nachbesetzt (DOSBox-Beleg #389: Krefelder EV bleibt als Letzter, nur ein Verein rückt nach). Die
+    /// der Platz wird nicht nachbesetzt (DOSBox-Beleg Krefelder EV bleibt als Letzter, nur ein Verein rückt nach). Die
     /// Listen enthalten das Paar trotzdem; das Remake trägt den Managerverein dafür als Absteiger und als Nachrücker ein
     /// (Fenster „Saisonende“ zeigt ihn grün in der Spalte Oberliga, `file13_14`). Gezogen wird auch für dieses Paar.
     /// [APPROX] Wie bisher zählen alle Manager, auch entlassene; ob em.exe deren Vereinsfeld +0x16 löscht, ist nicht gelesen.
-    /// [ORIGINAL] T03/A661 (Spur saison-geld): gezogen am 29. April aus <see cref="FinishSeason"/> nach dem Zwangsabstieg, mit
+    /// [ORIGINAL] T03/A661: gezogen am 29. April aus <see cref="FinishSeason"/> nach dem Zwangsabstieg, mit
     /// <c>random(36, 41)</c> aus dem gemeinsamen Strom (<see cref="TransferRules.Random16"/>; Datei 0x56275, Aufruf
-    /// <c>0x38:0x847</c>). Bis Runde 25 schon am 13. April (Ende der Vereinssaison) mit <c>Random.Next(6)</c>.
+    /// <c>0x38:0x847</c>). April (Ende der Vereinssaison) mit <c>Random.Next(6)</c>.
     /// </remarks>
     private void ExchangeOberliga(IReadOnlyList<int> oberligaTable, SeasonRecord record)
     {
@@ -106,7 +106,7 @@ public sealed partial class GameState
     /// Ereignisse, nach denen die Saisonprämie berechnet wird: ohne Aufstieg, wenn der Verein in der Oberliga geblieben ist.
     /// </summary>
     /// <remarks>[ORIGINAL] Aufstiegsprämie nur mit Bit 0x01 ohne Bit 0x02 (Datei 0x270A8–0x27124; DOSBox-Beleg `file13_15`: nur
-    /// 100.000 DM Fair-Play-Prämie, nichts für den Aufstieg). <c>FinancePremiums.cs</c> gehört der Spur geld, deshalb hier.</remarks>
+    /// 100.000 DM Fair-Play-Prämie, nichts für den Aufstieg). <c>FinancePremiums.cs</c> gehört der deshalb hier.</remarks>
     public static IReadOnlyCollection<SeasonEvent> PremiumEvents(SeasonRecord record, int club, IReadOnlyCollection<SeasonEvent> events) =>
         KeptInOberliga(record, club) ? events.Where(e => e != SeasonEvent.Promotion).ToList() : events;
 
@@ -118,7 +118,7 @@ public sealed partial class GameState
     /// 0x5CCB, in der ein beim Spielstart getauschter Managerverein den Platz seines Tauschpartners einnimmt; sonst <c>null</c>.
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] A671 (Spur weltkugel-satz0): Beim Spielstart steht die Platzliste in Vereinsreihenfolge (0x2F1A2; Bundesliga mit
+    /// [ORIGINAL] A671: Beim Spielstart steht die Platzliste in Vereinsreihenfolge (0x2F1A2; Bundesliga mit
     /// Tausch der Plätze 1 und 3, Datei 0x43A08), die Mischung 0x43A17 (Tausch 0x36169 mit Schalter 1) behält dabei die Vereine der
     /// Liste. Der Platztausch des Managervereins (Datei 0x29CF2, 0x36169(v, r, 0x80)) lässt die Liste dagegen stehen: Der gewählte
     /// Verein steht danach dort, wo der Verdrängte stand. Ohne Ligaspiele (Modus 1) sortiert 0x50B45 nie, die Liste ist am
@@ -128,8 +128,7 @@ public sealed partial class GameState
     /// seinem Index (Platz 1) – das zählt nur bei vollem Gleichstand, im Modus 1 also immer; deshalb hier.
     /// [APPROX] Das Remake hält die Paare (gewählter Verein, Verdrängter) nicht fest: abgeleitet wie <see cref="OutsidePlaces"/> aus
     /// der Liga der Vereine (gewählt = Verein außerhalb seiner Herkunftsliga, Verdrängter = Herkunftsverein außerhalb der Liga,
-    /// beide aufsteigend gepaart); dieselbe Ableitung gilt in der ersten Saison aller Modi (<see cref="FirstSeasonPlaceList"/>,
-    /// #1108). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
+    /// beide aufsteigend gepaart); dieselbe Ableitung gilt in der ersten Saison aller Modi (<see cref="FirstSeasonPlaceList"/>). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
     /// Stand behält seine gepatchte Platzliste nicht (FILE92: Managersatz auf Platz 12 statt 11 – beide Plätze lösen A671 aus,
     /// nur die Reihenfolge der zwei Züge 0x56275 tauscht). Importe ab der zweiten Saison ohne Rückblick gelten wie die erste.
     /// </remarks>
@@ -137,11 +136,11 @@ public sealed partial class GameState
         WorldOnly ? FirstSeasonPlaceList(league) : null;
 
     /// <summary>
-    /// Platzliste DGROUP 0x5CCB ohne Rückblick auf die Vorsaison (#1108): Vereinsreihenfolge, Bundesliga mit Tausch 1/3, ein beim
+    /// Platzliste DGROUP 0x5CCB ohne Rückblick auf die Vorsaison: Vereinsreihenfolge, Bundesliga mit Tausch 1/3, ein beim
     /// Spielstart getauschter Managerverein auf dem Platz des Verdrängten; <c>null</c>, sobald die Vorsaison in <c>History</c> steht.
     /// Gleiche Ableitung wie <see cref="WorldOnlyStartTable"/> (alle Modi). Die Grenze „erste Saison“ zieht nur
     /// <see cref="LeagueTable"/> (Startordnung); <see cref="WorldOnlyStartTable"/> gilt auch für Importe ab der zweiten Saison
-    /// (Review R28 P2-1, #1118: FILE93, Managerverein auf Oberliga-Platz 12).
+    /// (FILE93, Managerverein auf Oberliga-Platz 12).
     /// </summary>
     internal IReadOnlyList<int>? FirstSeasonPlaceList(League league)
     {

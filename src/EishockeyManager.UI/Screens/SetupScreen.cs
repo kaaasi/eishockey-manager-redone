@@ -10,7 +10,7 @@ namespace EishockeyManager.UI.Screens;
 /// Rechts Spielmodus (Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM), Spiel-Level, Spiel-Dauer, Start-Liga, Start-Stärke,
 /// unten Notizbuch (Laden) und „Los jetzt!“.
 /// <para>
-/// Hinzufügen-Modus (Kachel „Neuer“ im laufenden Spiel, #841; Kern <see cref="GameState.AddManager"/>): oben die Manager des
+/// Hinzufügen-Modus (Kachel „Neuer“ im laufenden Spiel; Kern <see cref="GameState.AddManager"/>): oben die Manager des
 /// Spiels (ohne Wirkung beim Klick), darunter die neuen. [ORIGINAL] em.exe 0x28165 mit DGROUP 0x386 &gt; 0, Aufruf aus dem
 /// Hauptmenü Datei 0x45755: Klicks auf die vorhandenen Manager führen nach Datei 0x297D0 zurück in die Schleife
 /// (Datei 0x286AD–0x286D7), die rechte Seite nimmt keinen Klick an (Datei 0x286DA–0x286E0), „Los jetzt!“ richtet nur die neuen
@@ -135,7 +135,7 @@ public sealed class SetupScreen : Screen
         {
             // [APPROX] Im Hinzufügen-Modus verlässt das Original die Vorbereitung nur über „Los jetzt!“ (ohne neue Manager ohne
             // Wirkung, Datei 0x297CA); Escape führt hier ohne Änderung ins Hauptmenü zurück
-            // (Komfort, bleibt nach B11 = A, Nutzer 24.11.2026).
+            // (Komfort, bleibt).
             Host.Show(_back ?? new TitleScreen(Host));
             return;
         }
@@ -175,7 +175,7 @@ public sealed class SetupScreen : Screen
             return;
         }
 
-        // Spielmodus (Spur wettbewerbe-weltkugel): Die Fahne bleibt bei mehreren Managern gesperrt (GameSetup).
+        // Spielmodus: Die Fahne bleibt bei mehreren Managern gesperrt (GameSetup).
         if (input.Clicked(ModeFlagHit))
             _setup.ToggleClubCompetitions();
         else if (input.Clicked(ModeGlobeHit))
@@ -225,7 +225,7 @@ public sealed class SetupScreen : Screen
         var rows = _setup.Managers.Where(m => m.Name.Length > 0 || m.Head >= 0 || m.ClubIndex is not null).ToList();
         if (rows.Any(m => m.Name.Length == 0 || m.Head < 0 || m.ClubIndex is null))
             return;
-        // Alle Zeilen zusammen: der Kern prüft alle vor der ersten Änderung (Review P1-1). Lehnt er ab, bleibt der Klick wie
+        // Alle Zeilen zusammen: der Kern prüft alle vor der ersten Änderung. Lehnt er ab, bleibt der Klick wie
         // im Original ohne Wirkung (kein Absturz, Spiel unverändert).
         try
         {
@@ -262,11 +262,11 @@ public sealed class SetupScreen : Screen
         }
 
         Host.Game = NewGame.Create(Assets.Database, _setup, _seed);
-        // [ORIGINAL] #195: Im Modus „nur Weltkugel“ läuft nach „Los jetzt!“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung
+        // [ORIGINAL] Im Modus „nur Weltkugel“ läuft nach „Los jetzt!“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung
         // 0x54CEE zum WM-Termin, Ernennung), das Hauptmenü 0x44E22 kommt erst am Tagesende (0x555A3) – DOSBox 06.
         if (Host.Game.WorldOnly)
             Host.Game.Continue();
-        // [ORIGINAL] Datei 0x43A8C: die Auslosung der ersten DEB-Pokal-Runde läuft mit Anzeige vor dem Hauptmenü (Spur debpokal-auslosung)
+        // [ORIGINAL] Datei 0x43A8C: die Auslosung der ersten DEB-Pokal-Runde läuft mit Anzeige vor dem Hauptmenü
         Host.Show(Competitions.DebCupDrawFlow.AtSeasonStart(Host, new MainMenuScreen(Host)));
     }
 
@@ -350,7 +350,7 @@ public sealed class SetupScreen : Screen
     }
 
     /// <summary>
-    /// [ORIGINAL] Datei 0x28030 (R-K5, #549): Seite p zeigt die Vereinssätze 12 · p … 12 · p + 11 in Satzfolge; der Aufrufer
+    /// [ORIGINAL] Datei 0x28030: Seite p zeigt die Vereinssätze 12 · p … 12 · p + 11 in Satzfolge; der Aufrufer
     /// blättert zyklisch (Datei 0x28E4B). Die Sätze sind beim Öffnen schon gemischt (Ligamischung Datei 0x43A17 vor der
     /// Spielvorbereitung Datei 0x43A61): Seiten 0–2 = Vereine der Liga in der Startmischung, Seite 3 (ohne Liga) in
     /// Datenbankfolge. Belege `oberflaeche_0128`/`_0133` (Seite 0/1 permutiert), `_0136` (Seite 3, Zelle 8 = HEC Bonn = DB 44),
@@ -469,7 +469,7 @@ public sealed class SetupScreen : Screen
                 s.Outline(HeadCell(h), Colors.Red);
         }
         // [ORIGINAL] em.exe Datei 0x28CF8–0x28D43: 0x30:0x885 mit x 188 … 319, Grundlinie 214 und 222, Farbe 0, ohne
-        // Schatten (Spur pixel-verein, Vorlage speedrun_t1_00056).
+        // Schatten (Vorlage speedrun_t1_00056).
         Competitions.CompetitionWidgets.Centered(s, Assets.Mini, HintX1, HintX2, 214, "Suchen Sie sich einen", Colors.Black, null);
         Competitions.CompetitionWidgets.Centered(s, Assets.Mini, HintX1, HintX2, 222, "passenden Kopf aus.", Colors.Black, null);
     }
@@ -501,7 +501,7 @@ public sealed class SetupScreen : Screen
 
 /// <summary>
 /// Anmeldung im Hauptmenü (Manager → Neuer): Spielvorbereitung im Hinzufügen-Modus. [ORIGINAL] Datei 0x4574B–0x4576D
-/// (Aufruf 0x28165 mit Argument 0); vorher öffnete die Kachel den Posteingang (A319, #841), der jetzt über die
+/// (Aufruf 0x28165 mit Argument 0); vorher öffnete die Kachel den Posteingang (A319), der jetzt über die
 /// Nachrichtenleiste erreichbar ist.
 /// </summary>
 internal static class SetupMenuEntries

@@ -2,7 +2,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spur ui-meldungen, Teil 2: Tabellenkurve der Infoleiste und Infofile (versteckter Klick auf 319 | 0).</summary>
+/// <summary>Tabellenkurve der Infoleiste und Infofile (versteckter Klick auf 319 | 0).</summary>
 internal static class InfofileKurve
 {
     [Scenario("infofile-kurve")]

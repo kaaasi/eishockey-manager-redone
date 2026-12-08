@@ -9,7 +9,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur transfer-vertraege-komplett, Teil 1: Pixelvergleich der neuen Lagen des Verhandlungsfensters.
+/// Pixelvergleich der neuen Lagen des Verhandlungsfensters.
 /// 1. Nach einem angenommenen Kauf (0x4786A, y = 0) über der Transferliste, Vorlage <c>karriere_01924</c>: RUSSLER, 25 Jahre,
 ///    4 Jahre, 5.125 DM, keine Versicherung, Zeiger auf „Mach' ich!“.
 /// 2. Am Saisonende nach „Erhaltene Prämien“ (0x27D91, Zeile &lt; 12 → y = 80), Vorlage <c>karriere_03555</c>: A.ONNEN,

@@ -21,13 +21,13 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         Assert.Equal(0x16e360L / 3, GameState.CupWinnerPremium);
         Assert.Equal(0xdbba0L / 3, GameState.PromotionPremium(League.Oberliga));
         Assert.Equal(0x493e0L / 3, GameState.SinglePremium);
-        // Spur statistiken (#135): Torhüter (0x271A9), Topscorer (0x271EF) und Fair-Play (0x2723C) buchen je 0x493E0 Drittel.
+        // Torhüter (0x271A9), Topscorer (0x271EF) und Fair-Play (0x2723C) buchen je 0x493E0 Drittel.
         foreach (var at in new[] { 0x271a9, 0x271ef, 0x2723c })
             Assert.Equal(new byte[] { 0x81, 0x87, 0x89, 0xe2, 0xe0, 0x93 }, executable[at..(at + 6)]);
     }
 
     [Theory]
-    // Unabhängige Nachprüfung (Runde 5): keine Tabellen- und keine Meisterprämie (em.exe 0x55CD3 = DEB-Pokalsieger,
+    // Keine Tabellen- und keine Meisterprämie (em.exe 0x55CD3 = DEB-Pokalsieger,
     // 0x2723C = Fair-Play-Wertung; Karriere-Video „1. Platz der Zweite Liga, Prämien: keine“).
     [InlineData(League.Bundesliga, 1, false, false, 0)]
     [InlineData(League.Bundesliga, 3, false, true, 0)]
@@ -59,10 +59,10 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         if (promoted) record.PromotedInto[(League)((int)league - 1)].Add(index);
         while (game.Phase == SeasonPhase.ClubSeasonOver) game.Continue();
         // Das DEB-Pokalfinale liegt nach dem Ligaende und setzt seinen Titel erst in der Schleife oben. Seit der
-        // Spielberechnung des Originals (Runde 7, R7-02) gewinnt der Oberligaverein 24 mit diesem Seed den Pokal; dessen
+        // Spielberechnung des Originals gewinnt der Oberligaverein 24 mit diesem Seed den Pokal; dessen
         // Prämie (eigener Test) wird hier ausdrücklich herausgerechnet, geprüft bleibt Tabelle/Titel/Aufstieg.
         var cup = record.Titles.GetValueOrDefault(Title.CupWinner, -1) == index ? GameState.CupWinnerPremium : 0;
-        // Spur statistiken (#135): Einzelprämien (bester Torhüter, Topscorer, Fair-Play der eigenen Liga) hängen an den
+        // Einzelprämien (bester Torhüter, Topscorer, Fair-Play der eigenen Liga) hängen an den
         // Ranglisten des 29. April, nicht an Tabelle oder Titel; sie werden wie der Pokal herausgerechnet (eigene Tests in
         // StatistikenPraemienTests).
         cup += GameState.SinglePremium * record.Managers.Single().Events.Count(e =>
@@ -78,7 +78,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         + game.CupMatches.Count(r => r.Home == club);
 
     /// <summary>
-    /// Mehrsaisonprobe (Spur finanzen-2): vier Saisonwechsel, passiv und aktiv, Oberliga und Bundesliga, drei Seeds,
+    /// Mehrsaisonprobe: vier Saisonwechsel, passiv und aktiv, Oberliga und Bundesliga, drei Seeds,
     /// mit Originaldaten. Sollspanne je Kategorie und daraus der Kontokorridor, siehe <see cref="AssertEnvelope"/>.
     /// </summary>
     [GameDataTheory]
@@ -139,13 +139,13 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Integration Runde 11 (Entscheidung Nutzer 02.11.2026, C): Spielregel, getrennt von der Kontoprobe. Ein rein passiver
-    /// Bundesliga-Manager (25 Spieler nach A170, kader-transfer Teil 1; keine Verlängerung, keine Werbung, kein Nachkauf) verliert
+    /// Spielregel, getrennt von der Kontoprobe. Ein rein passiver
+    /// Bundesliga-Manager (25 Spieler nach A170; keine Verlängerung, keine Werbung, kein Nachkauf) verliert
     /// Spieler an jedem Saisonende, wird nicht mehr spielfähig und zahlt Strafen („Weniger als neun Spieler“).
     /// </summary>
     /// <remarks>
-    /// #678 (Tagestakt 0x07169 im Hauptweg): Saat 3 → 5. #688 (Sommerpause wie im Original, Nutzer 09.11.2026): Die Sommerpause bucht
-    /// vier weitere Monatsabschlüsse ohne Spiele (Ende Mai bis August; R688S-01: kein April-Abschluss). #688 (R688S-03): Die
+    /// Der Tagestakt 0x07169 im Hauptweg hat die Saat von 3 auf 5 verschoben. Die Sommerpause bucht (wie im Original)
+    /// vier weitere Monatsabschlüsse ohne Spiele (Ende Mai bis August; kein April-Abschluss). Die
     /// Remake-Regel „Entlassung nach acht Wochen unter −1,5 Mio. DM“ ist entfernt – em.exe kennt keine Entlassung wegen Schulden
     /// (<c>SeasonDismissal.cs</c>). Vorher scheiterte der Manager bei allen Saaten in Saison 2 an dieser Regel; jetzt spielt er vier
     /// Saisons mit tiefen Schulden, steigt am 29. April zwangsweise ab (Konto &lt; −666.667 DM, Datei 0x55F22) und wird nie entlassen;
@@ -189,8 +189,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
     /// <item>Passiv: Unterhalt und Gehälter genau sieben Monatsabschlüsse (Konstanten aus em.exe bzw. Vertragsgehälter),
     ///   alle übrigen Kategorien 0. Damit liegt der Saisonsaldo in einem geschlossenen Korridor.</item>
     /// <item>Aktiv: alle übrigen Kategorien höchstens 0, also Saisonsaldo höchstens Eintritt + Sponsoren + Prämien (Obergrenzen).</item>
-    /// <item>Konto = Startkonto + Summe des Finanzbuchs nach jedem Schritt; keine Entlassung, jede Saison endet regulär (#352).
-    ///   #688 (R688S-03): Eine Entlassung wegen Schulden gibt es nicht mehr (im Original nicht vorhanden); der passive
+    /// <item>Konto = Startkonto + Summe des Finanzbuchs nach jedem Schritt; keine Entlassung, jede Saison endet regulär.
+    ///   Eine Entlassung wegen Schulden gibt es nicht mehr (im Original nicht vorhanden); der passive
     ///   Bundesliga-Manager ohne Werbung läuft mit Schulden vier Saisons durch (Zwangsabstieg am 29. April wie im Original,
     ///   Konto gesetzt bleibt auf die Oberliga-Regel beschränkt).</item>
     /// </list>
@@ -214,17 +214,17 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
             long cumulative = 0, previousCumulative = 0;
             var summerBook = new long[FinanceBook.CategoryCount];
             long summerTotal = 0;
-            // Spur transfer-vertraege-komplett: Ablöse für Spieler, die am Saisonende gehen (0x27DF3), steht im Buch der neuen Saison.
+            // Ablöse für Spieler, die am Saisonende gehen (0x27DF3), steht im Buch der neuen Saison.
             long compensation = 0;
             long lowest = long.MaxValue, highest = long.MinValue;
-            // Teil 5 (transfer-vertraege-komplett): Zinsen für ein negatives Konto am Ende der Vorsaison stehen im Buch der neuen
+            // Zinsen für ein negatives Konto am Ende der Vorsaison stehen im Buch der neuen
             // Saison, auch wenn die Ablöse beim Saisonwechsel das Konto wieder ins Plus bringt (Seed 17, Saison 4).
             long previousSeasonEnd = manager.Money;
-            // #351 (Leitstelle): Der Zinslauf des letzten Monats der Vorsaison wird erst am Monatsletzten gebucht, also im Buch
+            // Der Zinslauf des letzten Monats der Vorsaison wird erst am Monatsletzten gebucht, also im Buch
             // der neuen Saison (0x3F02C). Deshalb zählen die Tagesstände der letzten 31 Tage der Vorsaison mit (vorher nur der
             // Endstand; Seed 3, Originaldaten, Bundesliga passiv: im April negativ, am Saisonende positiv).
             var recentBalances = new Queue<long>();
-            long neutral = 0; // Spur saisonwechsel, Teil 1: Konto gesetzt statt gebucht (siehe unten)
+            long neutral = 0; // Konto gesetzt statt gebucht (siehe unten)
             for (var year = 0; year < 4; year++)
             {
                 var club = game.Clubs[manager.ClubIndex];
@@ -232,7 +232,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 var moneyAtStart = manager.Money;
                 var stadium = game.Finance(manager).Stadium;
                 var costLeague = game.Finance(manager).CostLeague;
-                // Spur tagesabschluss Teil 2 (R26-E1 = B, R15-E2 = C): Die Stadionschäden 0x3CFA0 (Datei 0x3D330) senken Stufen und
+                // Die Stadionschäden 0x3CFA0 (Datei 0x3D330) senken Stufen und
                 // Plätze im Lauf der Saison, also auch den Unterhalt. Die Spanne des Unterhalts folgt dem kleinsten und größten
                 // Stadion nach jedem Schritt (ohne Schaden und Ausbau wie bisher genau der Unterhalt des Startstadions).
                 long upkeepMin = ExpectedUpkeepThirds(stadium), upkeepMax = upkeepMin;
@@ -267,7 +267,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                             if (offer is not null) game.AcceptOffer(manager, slot, offer.Sponsor);
                         }
                     }
-                    // Spur saison-geld Teil 2 (F06/A888, R15-E2 = C): Monatseinnahme je Vertrag, bei Banden Betrag · Felder ([ORIGINAL] 0x3E657).
+                    // A888: Monatseinnahme je Vertrag, bei Banden Betrag · Felder ([ORIGINAL] 0x3E657).
                     maxContracts = Math.Max(maxContracts, game.Ads(manager).MonthlyIncome);
                     maxRoster = Math.Max(maxRoster, club.Players.Count);
                     var price = stadium.TicketPrice;
@@ -279,7 +279,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     maxRoster = Math.Max(maxRoster, club.Players.Count);
                     minRoster = Math.Min(minRoster, club.Players.Count);
                     var book = game.Finance(manager).Book;
-                    // Spur saisonwechsel, Teil 1 (S-K1, Datei 0x562D8): Bleibt der Verein als Letzter oder Vorletzter in der Oberliga,
+                    // Datei 0x562D8: Bleibt der Verein als Letzter oder Vorletzter in der Oberliga,
                     // setzt em.exe das Konto am 29. April auf 400.000 DM, ohne Buchung; danach kommen nur noch die Prämien. Die
                     // neutrale Differenz zählt getrennt vom Finanzbuch (passive Oberligaprobe: Verein 24 endet unten).
                     if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.History.Count > year
@@ -301,11 +301,11 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                         recentBalances.Dequeue();
                     highest = Math.Max(highest, manager.Money);
                 }
-                // #352 (R9S-04, Spur geld Teil 7): kein Ausweg bei Entlassung – jede Saison muss regulär enden. Integration Runde 11
-                // (Entscheidung Nutzer 02.11.2026, C): Seit A170 (kader-transfer Teil 1, 25 Spieler in der Bundesliga) ginge ein rein
+                // Kein Ausweg bei Entlassung – jede Saison muss regulär enden.
+                // Seit A170 (25 Spieler in der Bundesliga) ginge ein rein
                 // passiver Manager ohne Verlängerungen in Saison 3–4 an „Weniger als neun Spieler“ unter; deshalb hält die Probe den
-                // passiven Kader spielfähig (unten, nach dem Saisonwechsel). #688 (R688S-03): Die frühere Ausnahme „Entlassung nach der
-                // Schuldenregel“ (Seeds der passiven Bundesliga, Review #468 WS-02, D4 = A) entfällt mit der Regel – em.exe kennt keine
+                // passiven Kader spielfähig (unten, nach dem Saisonwechsel). Die frühere Ausnahme „Entlassung nach der
+                // Schuldenregel“ (Seeds der passiven Bundesliga) entfällt mit der Regel – em.exe kennt keine
                 // Entlassung wegen Schulden; der passive Bundesliga-Manager läuft jetzt mit Schulden durch und steigt am 29. April
                 // zwangsweise ab (Zwangsabstieg, Kostenstufe und Kader der Folgesaison ändern sich, die Spannen folgen ihnen je Saison).
                 Assert.True(game.Phase == SeasonPhase.SeasonOver,
@@ -315,8 +315,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 output.WriteLine($"seed={seed}; club={club.Name}; start={league}; active={active}; year={year + 1}; league={club.League}; roster={roster}; begin={moneyAtStart}; end={manager.Money}; homeGames={settledHomeGames}; "
                     + string.Join("; ", Enum.GetValues<FinanceCategory>().Select(c => $"{c}={finance.Current(c)}")));
 
-                // #688 (Sommerpause wie im Original, Nutzer 09.11.2026): Das Buch der Saison beginnt mit den Buchungen der Sommerpause
-                // (vier Monatsabschlüsse Ende Mai bis August, Zinsen, Werbung; Datei 0x564D2–0x56593; R688S-01: kein April-Abschluss)
+                // Sommerpause wie im Original: Das Buch der Saison beginnt mit den Buchungen der Sommerpause
+                // (vier Monatsabschlüsse Ende Mai bis August, Zinsen, Werbung; Datei 0x564D2–0x56593; kein April-Abschluss)
                 // und der Ablöse; die Spannen unten gelten für die sieben Monatsabschlüsse der Spielzeit (30. September bis 31. März),
                 // also ohne diesen Anfangsstand (geprüft nach StartNextSeason).
                 long InSeason(FinanceCategory category) => finance.Current(category) - summerBook[(int)category];
@@ -337,7 +337,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     Assert.True(sponsors >= minSponsors, $"Sponsoren {sponsors} unter {minSponsors}");
                     Assert.InRange(InSeason(FinanceCategory.Unterhalt), -MonthEnds * FixedPerMonth(upkeepMax), -MonthEnds * FixedPerMonth(upkeepMin));
                     Assert.Equal(-MonthEnds * wagesPerMonth, InSeason(FinanceCategory.Gehaelter));
-                    // Spur heimspiel-statistik (#136): Mit gehaltenem Kader rutscht der passive Oberligist ab Saison 3 ins Minus;
+                    // Mit gehaltenem Kader rutscht der passive Oberligist ab Saison 3 ins Minus;
                     // dann fallen Überziehungszinsen an (0x3ED4F: 10 % des negativen Kontos je Monat, höchstens zwölf Monate).
                     var interest = InSeason(FinanceCategory.Zinsen);
                     Assert.InRange(interest, seasonLowest < 0 ? 12 * (seasonLowest / 10 - 1) : 0, 0);
@@ -358,20 +358,20 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 }
 
                 cumulative += finance.CurrentTotal;
-                // Spur heimspiel-statistik (#136): Der passive Manager verlängert die angebotenen Verträge erst nach dem
+                // Der passive Manager verlängert die angebotenen Verträge erst nach dem
                 // letzten Monatsabschluss (Gehälter der Saison bleiben fest), sonst ist sein Kader ab Saison 3 leer und
                 // „Weniger als neun Spieler“ (200.000 DM je Spiel) führt zur Entlassung.
                 if (!active)
                     TestSeason.KeepSquad(game, manager);
                 var upkeepBeforeSummer = ExpectedUpkeepThirds(stadium);
-                // A1050 (Runde 29, R29-E4 = B, R15-E2 = C): Sportinvalide (+0x0D = 0xFF) verlassen am Saisonende den Kader (em.exe
-                // 0x26F20, Datei 0x27722–0x2792C); vorher blieben sie für immer. Rückschaltprobe: src/ von a94c3b4 + dieser Test → grün,
-                // neuer Code ohne diese Zeile → rot (Kader 24 statt 25–27).
+                // A1050: Sportinvalide (+0x0D = 0xFF) verlassen am Saisonende den Kader (em.exe
+                // 0x26F20, Datei 0x27722–0x2792C); sie bleiben nicht für immer im Kader. Ohne diese Zeile
+                // bliebe der Kader bei 24 statt 25–27.
                 var invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent);
                 game.StartNextSeason();
                 var summerWages = FinanceRules.MonthlyWages(game, club); // Kader der Sommerpause, vor dem Auffüllen unten
-                // Integration Runde 11 (Entscheidung Nutzer, C): Kader des passiven Managers zu Saisonbeginn spielfähig halten
-                // (vertragslose Spieler zum Preis 0, keine Buchung; der Kauf würfelt den Sponsorzuschuss aus der Hauptquelle, KT-02,
+                // Kader des passiven Managers zu Saisonbeginn spielfähig halten
+                // (vertragslose Spieler zum Preis 0, keine Buchung; der Kauf würfelt den Sponsorzuschuss aus der Hauptquelle,
                 // das Angebot wird verworfen); Gehälter der neuen Saison werden erst danach
                 // gemessen.
                 if (!active)
@@ -381,7 +381,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 Assert.True(compensation >= 0);
                 Assert.Equal(cumulative - previousCumulative, finance.PreviousTotal);
                 previousCumulative = cumulative;
-                // #688: Sommerpause wie im Original (Datei 0x564D2–0x56593): vier Monatsabschlüsse (Ende Mai bis August; R688S-01: der
+                // Sommerpause wie im Original (Datei 0x564D2–0x56593): vier Monatsabschlüsse (Ende Mai bis August; der
                 // 30. April hat im Original keinen Tagesabschluss, Datei 0x26F55 setzt den Zähler auf 233, die Schleife beginnt mit 234 =
                 // 1. Mai) mit Gehältern, Unterhalt und Grundeinnahmen; keine Spiele, keine Prämien, kein Eintritt.
                 summerBook = [.. Enum.GetValues<FinanceCategory>().Select(c => finance.Current(c))];
@@ -396,14 +396,14 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                         -4 * SummerFixed(ExpectedUpkeepThirds(stadium)));
                 Assert.Equal(0, finance.Current(FinanceCategory.Eintritt));
                 Assert.Equal(0, finance.Current(FinanceCategory.Praemien));
-                // Spur kader (#698): ab 1995 bis zu zwei Junioren je Saisonende (0x26F20).
+                // Ab 1995 bis zu zwei Junioren je Saisonende (0x26F20).
                 if (active) Assert.InRange(club.Players.Count, roster - invalids, roster + SeasonEndYouth.MaxCount);
             }
             output.WriteLine($"seed={seed}; start={league}; active={active}; lowest={lowest}; highest={highest}; end={manager.Money}");
             Assert.False(manager.Dismissed, "Manager entlassen");
-            // KT-01 (Review #463, Entscheidung Nutzer C): passive Bundesliga ausgenommen (25 Spieler, kein Werbevertrag: Konto
+            // Passive Bundesliga ausgenommen (25 Spieler, kein Werbevertrag: Konto
             // zeitweise tief im Minus); sonst bleibt das Konto über −1,5 Mio. DM (Plausibilitätsgrenze der Probe, keine Spielregel mehr).
-            // Runde 20 (#872, R15-E2 = C): passive Oberliga −2 Mio. DM. Mit den Reihen aus dem Vorspiel sinkt Saat 41 (ESC WOLFSBURG,
+            // Für die passive Oberliga gilt −2 Mio. DM: Mit den Reihen aus dem Vorspiel sinkt Saat 41 (ESC WOLFSBURG,
             // ohne Verlängerung und Werbung) in Saison 4 auf −1.639.310 DM (alter Code −200.808; Saaten 3 und 17 −167.063 bzw.
             // +61.731): weniger Eintritt in den Saisons 3–4 und Zinsen; kein Fehler der Buchung, nur ein anderer Spielverlauf.
             if (active)
@@ -412,6 +412,6 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 Assert.True(lowest > -2_000_000, $"Konto unter −2 Mio. DM: {lowest}");
             Assert.True(lowest >= -FinanceRules.BalanceLimit, $"Konto unter der Grenze des Originals: {lowest}");
         }
-        // WS-02 / #688 (R688S-03): Die Mehrsaisonprobe ist für alle Seeds und alle vier Fälle über vier Saisons erbracht.
+        // Die Mehrsaisonprobe ist für alle Seeds und alle vier Fälle über vier Saisons erbracht.
     }
 }

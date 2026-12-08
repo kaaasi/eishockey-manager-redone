@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-rest (Runde 17), Teil 2 – Transfermarkt: A253 (Verkaufszweig Datei 0x46DD8 und 0x46FD4–0x470DE ohne
+/// – Transfermarkt: A253 (Verkaufszweig Datei 0x46DD8 und 0x46FD4–0x470DE ohne
 /// Mindestbesetzung je Art), F089 (Besitzzählung 0x3CCEB auch beim Kauf, 0x42CF7–0x42D44, mit eigenen Spielern auf dem Markt),
 /// A244 (nach dem Start der Talentsuche keine Meldung, 0x46A14–0x46A38).
 /// </summary>
@@ -12,7 +12,7 @@ public class OwnListingLimitTests
 {
     private static (GameState Game, Manager Manager, Club Club, TransferMarket Market) NewGame()
     {
-        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Spur start-lader, Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
+        var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var manager = game.ActiveManager;
         return (game, manager, game.Clubs[manager.ClubIndex], game.TransferMarket);
     }
@@ -139,7 +139,7 @@ public class OwnListingLimitTests
     }
 
     /// <summary>
-    /// Review #799 P3-2 (F089): Auch der Vertrag nach angenommenem Gebot prüft die Besitzgrenze (0x42CB1 sucht einen freien Platz
+    /// F089: Auch der Vertrag nach angenommenem Gebot prüft die Besitzgrenze (0x42CB1 sucht einen freien Platz
     /// unter den 29 Besitzplätzen, eigene Markt-Plätze zählen mit). Rückmutation in Transfer.Purchase.cs auf
     /// <c>Players.Count &gt;= MaxSquad</c> → Vertrag kommt zustande → rot.
     /// </summary>
@@ -159,7 +159,7 @@ public class OwnListingLimitTests
     }
 
     /// <summary>
-    /// Review #799 P3-2 (F089): Die Antwort „Na gut.“ des verkaufenden Managers prüft die Besitzgrenze des Bieters erneut
+    /// F089: Die Antwort „Na gut.“ des verkaufenden Managers prüft die Besitzgrenze des Bieters erneut
     /// (<c>[APPROX]</c> Zwischenprüfung, siehe <see cref="TransferMarket.AnswerSeller"/>). Rückmutation in
     /// Transfer.SellerQuestion.cs auf <c>Players.Count &gt;= MaxSquad</c> → Transfer schließt ab → rot.
     /// </summary>

@@ -4,7 +4,7 @@ using Xunit;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 1: Startordnung der Ligatabelle ab der zweiten Saison (em.exe behält die Platzliste
+/// Startordnung der Ligatabelle ab der zweiten Saison (em.exe behält die Platzliste
 /// DGROUP 0x5CCB, Auf-/Abstieg tauscht Vereinsindizes über 0x36169) und Tore modulo 30 in den Gruppentabellen (0x30906).
 /// </summary>
 public class LeagueStartOrderTests

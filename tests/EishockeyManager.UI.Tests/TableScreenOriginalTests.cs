@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur tabellen-original-2: Tabellenansicht nach em.exe 0x4F78D, vermessen am Video „Die Oberfläche von EM“ 13:07
+/// Tabellenansicht nach em.exe 0x4F78D, vermessen am Video „Die Oberfläche von EM“ 13:07
 /// (<c>oberflaeche_1307</c>) und folge21_02711.
 /// </summary>
 public class TableScreenOriginalTests

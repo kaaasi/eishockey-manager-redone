@@ -5,7 +5,7 @@ using EishockeyManager.Tools;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-fix (#732): Saisonwechsel im Modus „nur Weltkugel“. [ORIGINAL] Die Managerschleife von 0x26F20 beginnt bei
+/// Saisonwechsel im Modus „nur Weltkugel“. [ORIGINAL] Die Managerschleife von 0x26F20 beginnt bei
 /// [0x386] · ([0xD0B9] = 1) (Datei 0x26F2F–0x26F4C) und springt bei 0x26FAD auf die Abfrage 0x279F1 – im Modus 1 läuft sie also
 /// nie: kein Altern der Poolplätze (0x274A7), kein Herunterzählen der Laufzeit (0x27500), keine Jugend (0x2728C). Beleg FILE20 →
 /// FILE21: Kader des Managersatzes 0 mit Alter und Laufzeit unverändert, alle 199 Poolplätze mit gleichem Alter +0x14.

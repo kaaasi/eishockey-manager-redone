@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// A808 (Spur wettbewerbe-regeln, Teil-V; Entscheidung Leitstelle 22.11.2026): Strafbank-Stand eines Spielers in der laufenden
+/// A808 (Teil-V): Strafbank-Stand eines Spielers in der laufenden
 /// Paarung als Abfrage für die Aufstellung im Spiel.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Jede Strafe eines Feldspielers setzt Kaderplatz +0x0A = 0, Status +0x09 Bit 0 und +0x0D = Strafcode &amp; 7,

@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Runde 3, Spur „kader“: R2-11 (Vertragsende ohne Vorwarnung) und R2-12 (Kader-KI der Computervereine).
+/// Kaderlebenslauf: Vertragsende ohne Vorwarnung und Kader-KI der Computervereine.
 /// </summary>
 public class SquadLifecycleTests
 {
@@ -29,11 +29,11 @@ public class SquadLifecycleTests
         .Where(m => m.Season == game.Season && m.Lines.Length > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal))
         .ToArray();
 
-    // ---- R2-11 -------------------------------------------------------------------------------------
+    // ---- -------------------------------------------------------------------------------------
 
     /// <summary>
-    /// R2-11 (P1): Vorher verlor ein passiver Manager zu Beginn der dritten Saison alle Spieler, ohne dass irgendeine
-    /// Nachricht im Posteingang stand. Spur kader-transfer, Teil 7 (Tagesablauf 0x07169): Ein Teil der Spieler im letzten
+    /// Vorher verlor ein passiver Manager zu Beginn der dritten Saison alle Spieler, ohne dass irgendeine
+    /// Nachricht im Posteingang stand. (Tagesablauf 0x07169): Ein Teil der Spieler im letzten
     /// Vertragsjahr meldet sich mit einem Angebot oder der Ruhestandsmeldung (höchstens einmal, ohne Frist); wer sich nicht
     /// meldet, kommt in die Verhandlung am Saisonende (0x27D05) – gewarnt wird also jeder.
     /// </summary>
@@ -46,7 +46,7 @@ public class SquadLifecycleTests
         var expiring = OwnClub(game).Players.Where(p => p.ContractYears == 1 && !p.OnLoan).ToArray();
         Assert.Equal(OwnClub(game).Players.Count, expiring.Length); // alle Startverträge laufen jetzt aus
 
-        // Spur nationalteam Teil 4 (Nachprüfung #681, R14NT4N-01): Gezählt wird jeder Spieler, der in der Saison eine Meldung hatte.
+        // Gezählt wird jeder Spieler, der in der Saison eine Meldung hatte.
         // Am Saisonende allein zu zählen hing am Zufall: Offene Angebote verfallen je Tag mit random(0, 5) = 0 (Datei 0x0767A),
         // und mit dem Tageslauf des Hauptwegs am 14. April waren in dieser Saat beide letzten Angebote bis zum Saisonende verfallen.
         var everAnnounced = new HashSet<Player>();
@@ -55,7 +55,7 @@ public class SquadLifecycleTests
         foreach (var p in expiring)
         {
             var messages = ContractMessages(game, p);
-            Assert.InRange(messages.Length, 0, 6); // Angebote verfallen und kommen neu (Runde 12, U4)
+            Assert.InRange(messages.Length, 0, 6); // Angebote verfallen und kommen neu
             if (messages.Length == 0)
             {
                 Assert.Equal(ContractNotice.None, p.Notice);
@@ -65,7 +65,7 @@ public class SquadLifecycleTests
             var text = string.Join(" ", messages[0].Lines);
             Assert.True(text.Contains("bietet Ihnen an, von 1 auf") && text.EndsWith("Jahre zu verlängern.")
                 || text.EndsWith("kündigt an, daß er seinen Vertrag nicht mehr verlängern wird."), text);
-            // Ein Angebot kann inzwischen verfallen sein (Runde 12, U4): dann steht keine Ankündigung mehr am Spieler.
+            // Ein Angebot kann inzwischen verfallen sein: dann steht keine Ankündigung mehr am Spieler.
             if (!text.Contains("bietet Ihnen an"))
                 Assert.NotEqual(ContractNotice.None, p.Notice);
         }
@@ -75,7 +75,7 @@ public class SquadLifecycleTests
             p => Assert.True(GameState.IsRenewalPending(p), p.Name));
     }
 
-    /// <summary>R2-11: Nach dem Angebot lässt sich der Vertrag verlängern; der Spieler bleibt über den Saisonwechsel.</summary>
+    /// <summary>Nach dem Angebot lässt sich der Vertrag verlängern; der Spieler bleibt über den Saisonwechsel.</summary>
     [Fact]
     public void R211_OfferedPlayer_CanBeExtended_AndStaysAfterSeasonChange()
     {
@@ -107,7 +107,7 @@ public class SquadLifecycleTests
         Assert.All(OwnClub(game).Players, p => Assert.Equal(ContractNotice.None, p.Notice));
     }
 
-    /// <summary>R2-11: Wer abgesagt hat oder aufhört, ist nicht verhandlungsbereit (Meldungen aus em.exe).</summary>
+    /// <summary>Wer abgesagt hat oder aufhört, ist nicht verhandlungsbereit (Meldungen aus em.exe).</summary>
     [Fact]
     public void R211_RefusingOrRetiringPlayer_CannotBeExtended()
     {
@@ -124,14 +124,14 @@ public class SquadLifecycleTests
         Assert.Equal(900, p.MonthlySalary);
     }
 
-    // ---- R2-12 und Mehrsaisonprobe ----------------------------------------------------------------
+    // ---- und Mehrsaisonprobe ----------------------------------------------------------------
 
     /// <summary>Mindestbesetzung eines Computerkaders (wie beim Spielstart): Torhüter, Verteidiger, Stürmer.</summary>
     private static readonly (PlayerRole Role, int Minimum)[] Minimum =
         [(PlayerRole.Goalkeeper, 2), (PlayerRole.Defender, 8), (PlayerRole.Forward, 10)];
 
     /// <summary>
-    /// Mehrsaisonprobe (Pflicht seit Runde 3): sechs Saisonwechsel, passiver und aktiver Manager.
+    /// Mehrsaisonprobe (Pflicht): sechs Saisonwechsel, passiver und aktiver Manager.
     /// Vorher: Computerkader blieben mit denselben Spielern bestehen und alterten unbegrenzt (keine Talente, kein
     /// Ruhestand, Verlängerung immer – [APPROX]-Überbrückung aus Welle B).
     /// </summary>
@@ -143,7 +143,7 @@ public class SquadLifecycleTests
     public void MultiSeason_SixChanges_ComputerSquadsStayPlayable(bool active, int seed) =>
         RunProbe(TestGames.Create(seed), active, changes: 6);
 
-    /// <summary>Dieselbe Probe mit der Originaldatenbank (Verein 42 wie in den Reviews).</summary>
+    /// <summary>Dieselbe Probe mit der Originaldatenbank (Verein 42).</summary>
     [GameDataTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -167,9 +167,9 @@ public class SquadLifecycleTests
         {
             PlaySeason(game, active ? () => ExtendOffers(game) : null);
             var expiring = OwnClub(game).Players.Where(p => p.ContractYears == 1 && !p.OnLoan).ToArray();
-            // Spur kader-transfer, Teil 7 (0x07169): höchstens eine Ankündigung, ohne Frist; die übrigen gehen in die Verhandlung
+            // (0x07169): höchstens eine Ankündigung, ohne Frist; die übrigen gehen in die Verhandlung
             // am Saisonende (0x27D05).
-            // Runde 12, U4 (0x0767A): Ein Angebot verfällt und kann neu kommen – mehrere Angebote sind möglich, die Ruhestandsmeldung
+            // U4 (0x0767A): Ein Angebot verfällt und kann neu kommen – mehrere Angebote sind möglich, die Ruhestandsmeldung
             // aber höchstens einmal.
             foreach (var p in expiring)
                 Assert.True(ContractMessages(game, p).Count(m => !string.Join(" ", m.Lines).Contains("bietet Ihnen an", StringComparison.Ordinal)) <= 1,
@@ -177,15 +177,15 @@ public class SquadLifecycleTests
 
             var expiringManaged = game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players)
                 .Where(p => p.ContractYears <= 1 && p.Loan is null).ToHashSet();
-            // Spur abgleich-fix (#736, R15-E2 = C): Ein freier Poolspieler ohne Spiel, dessen Platz beim Umbenennen einen freien
+            // Ein freier Poolspieler ohne Spiel, dessen Platz beim Umbenennen einen freien
             // Datenbanknamen bekommt, entfällt (TransferMarket.Rename, [APPROX] „der alte Spieler entfällt“). Seit die Managerkader
             // ergänzte Plätze mit Datenbanknamen der Vereine 0–35 füllen, werden solche Namen frei, wenn ein passiver Manager seine
-            // Spieler bei Vertragsende verliert (R15-E3); vorher hießen die Ergänzungen „SPIELER n“.
+            // Spieler bei Vertragsende verliert; vorher hießen die Ergänzungen „SPIELER n“.
             var renamable = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s.Player.Games == 0)
                 .Select(s => s.Player).ToHashSet();
             game.StartNextSeason();
 
-            // Kein Spieler verloren oder doppelt: Kader, Pool und Laufbahnende zusammen. Spur kader (R15-E3 = C): geändert – wer einen
+            // Kein Spieler verloren oder doppelt: Kader, Pool und Laufbahnende zusammen. geändert – wer einen
             // Managerkader bei Vertragsende verlässt, ist wie im Original ganz verloren (Datei 0x27DE3–0x27E9D); vorher vertragslos.
             var all = AllPlayers(game).ToArray();
             Assert.Equal(all.Length, all.Distinct().Count());
@@ -203,9 +203,9 @@ public class SquadLifecycleTests
                 foreach (var p in club.Players)
                     Assert.Empty(PlayerFactory.Validate(club, p));
             }
-            // Runde 12, U5 (Datei 0x2787A): Laufbahnende bei Alter > random(37, 42) – bis 42 möglich, älter nie.
+            // U5 (Datei 0x2787A): Laufbahnende bei Alter > random(37, 42) – bis 42 möglich, älter nie.
             Assert.All(computer.SelectMany(c => c.Players), p => Assert.InRange(p.Age, PlayerFactory.TalentMinAge, 42));
-            // Spur kader-transfer, Teil 7 (0x0754D): Im Managerkader kündigen Feldspieler ab 36, Torhüter ab 42 (Technik über
+            // (0x0754D): Im Managerkader kündigen Feldspieler ab 36, Torhüter ab 42 (Technik über
             // Kondition später) den Ruhestand an und hören erst bei Vertragsende auf – ältere Spieler sind dort möglich.
             Assert.All(OwnClub(game).Players, p => Assert.InRange(p.Age, PlayerFactory.TalentMinAge, 45));
             Assert.InRange(game.TransferMarket.FreeAgents.Count(), 0, TransferMarket.MaxFreeAgents);
@@ -215,7 +215,7 @@ public class SquadLifecycleTests
             if (active)
                 SignFreeAgents(game);
             else if (change >= 2)
-                // passiv: alle Startverträge enden nach zwei Jahren (angekündigt); danach nur Junioren vom Saisonende (#698, 0x26F20).
+                // passiv: alle Startverträge enden nach zwei Jahren (angekündigt); danach nur Junioren vom Saisonende (0x26F20).
                 Assert.DoesNotContain(OwnClub(game).Players, managerPlayers.Contains);
         }
 
@@ -225,13 +225,13 @@ public class SquadLifecycleTests
         Assert.True(ages.Count(a => a <= 23) >= ages.Length / 10, "kaum junge Spieler");
         Assert.True(ages.Count(a => a >= 38) <= ages.Length / 10, "zu viele alte Spieler");
         foreach (var club in computer)
-            Assert.InRange(club.Players.Average(p => p.Age), 21.0, 33.0); // Runde 12, U5: Spieler bleiben bis 42
+            Assert.InRange(club.Players.Average(p => p.Age), 21.0, 33.0); // Spieler bleiben bis 42
         Assert.NotEmpty(game.RetiredPlayers);
         Assert.True(known.Count > startPlayers.Length, "keine Neuzugänge aus Talenten");
         Assert.Contains(startPlayers, p => p.Age >= 32 && game.RetiredPlayers.Contains(p));
         if (active)
         {
-            // Runde 12 (Integrationsfehler Kaderprobe): Der Markt ist zum Saisonstart oft leer – U4 verwirft Angebote, U5 lässt
+            // Der Markt ist zum Saisonstart oft leer – U4 verwirft Angebote, U5 lässt
             // Spieler länger spielen, und der Listenwechsel kommt erst im Tagesablauf (0x54E65, je Tag mit Wahrscheinlichkeit
             // 1/(Managerzahl + 2)). Ein echter Spieler kauft in den ersten Tagen nach; die Probe tut es über die Zeitleiste.
             // Das Original verbietet einen kleinen Kader nicht (nur „Weniger als neun Spieler!“, 0x5447D), die Grenze 18 bleibt.
@@ -246,7 +246,7 @@ public class SquadLifecycleTests
         _ = managerPlayers;
     }
 
-    // Teil 5 (transfer-vertraege-komplett): auch der Spielerpool – beim Saisonwechsel tauscht er Spieler mit den Computerkadern.
+    // Auch der Spielerpool gehört dazu – beim Saisonwechsel tauscht er Spieler mit den Computerkadern.
     private static IEnumerable<Player> AllPlayers(GameState game) =>
         game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
             .Concat(game.TransferMarket.PoolPlayers);
@@ -266,7 +266,7 @@ public class SquadLifecycleTests
         while (OwnClub(game).Players.Count < 20
                && game.TransferMarket.Listings.FirstOrDefault(l => l.IsFreeAgent) is { } listing)
             Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, 0, loan: false));
-        // Teil 5 (0x494EF): Vertragslose anderer Vereine stehen nicht mehr auf der Liste; der aktive Manager kauft dann
+        // Vertragslose anderer Vereine stehen nicht mehr auf der Liste (0x494EF); der aktive Manager kauft dann
         // Poolspieler bis 30 Jahre (Poolspieler altern im Original ohne Laufbahnende, 0x274A7) über 130 % des Listenpreises
         // (immer angenommen, 0x4991D).
         while (OwnClub(game).Players.Count < 20
@@ -276,7 +276,7 @@ public class SquadLifecycleTests
             Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, pool, pool.Price * 135 / 100, loan: false));
             pool.Player.ContractYears = 2; // wie die Startverträge; die Ankündigungsprobe bleibt bei den übrigen Spielern
         }
-        // #351 (Leitstelle): Ob genug Poolspieler bis 30 auf der Liste stehen, hängt am Zufall des Listenwechsels; mit dem
+        // Ob genug Poolspieler bis 30 auf der Liste stehen, hängt am Zufall des Listenwechsels; mit dem
         // geänderten Verlauf (Play-offs ohne Manager über den schnellen Weg) fehlten nach sechs Wechseln (Seed 3) Spieler.
         // Dann auch Poolspieler bis 32 kaufen (Altersgrenze 36 der Probe) – Vorbedingung ist ein voller Kader des aktiven Managers.
         while (OwnClub(game).Players.Count < 20
@@ -286,7 +286,7 @@ public class SquadLifecycleTests
             Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, older, older.Price * 135 / 100, loan: false));
             older.Player.ContractYears = 2;
         }
-        // Runde 12, U5: Poolspieler enden nun bei Alter > random(37, 42); fehlt auch dann ein Spieler bis 32, kommen ältere in Frage.
+        // Poolspieler enden nun bei Alter > random(37, 42); fehlt auch dann ein Spieler bis 32, kommen ältere in Frage.
         while (OwnClub(game).Players.Count < 20
                && game.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 42) is { } oldest)
         {

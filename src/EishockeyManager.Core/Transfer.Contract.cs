@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Vertragsverhandlung nach em.exe Overlay 0x118 (Spur <c>transfer-original-vertrag</c>): Dialog 0x4A1DB (Stubeintrag
+/// Vertragsverhandlung nach em.exe Overlay 0x118: Dialog 0x4A1DB (Stubeintrag
 /// 0x118:0x75), Annahme 0x49A3B, Sperre Kaderplatz +0x18. Beträge in <b>Drittel-DM</b> wie im Original (Kaderplatz +0x28);
 /// 32-Bit-Arithmetik wie LXMUL/LDIV (Werte bleiben hier weit unter dem Überlauf). Fundstellen: <c>docs/transfer.md</c>.
 /// </summary>
@@ -29,7 +29,7 @@ public static class ContractRules
     /// Managerzugs, Datei 0x44E3F); U = (Jahre − 1) · 100 + Rest; W = (U / 6 + 122) · 8 / 10 (LXLSH 3, Datei 0x4A8F8);
     /// S = S · (W + 4) / 100; nach dem Saisonende zusätzlich S = S · (152 − Alter) / 100 (Datei 0x4A974). Vor dem Saisonende
     /// ist die Forderung nie kleiner als das bisherige Gehalt (0x4A9B3); nach dem Saisonende steht in +0x28 an dieser Stelle
-    /// schon die Forderung selbst (0x4A9A1), die Untergrenze wirkt nicht (R8W3I-02, #270).
+    /// schon die Forderung selbst (0x4A9A1), die Untergrenze wirkt nicht (R8W3I-02).
     /// <para>Das Alter liest das Original aus Kaderplatz 3 des Managers statt aus dem verhandelten Spieler (Register DI
     /// steht nach der Zeichenschleife 0x4A3D3–0x4A407 auf 3, Datei 0x4A93F); der Aufrufer übergibt dieses Alter.</para>
     /// <para>Nach dem Saisonende schreibt das Original die Forderung und die Laufzeit sofort in den Kaderplatz (0x4A9A1);
@@ -115,8 +115,8 @@ public sealed partial class GameState
 {
     /// <summary>
     /// Faktor der Gehaltsforderung (DGROUP 0xE1A4) des laufenden Managerzugs. [ORIGINAL] Gezogen zu Beginn jedes Managerzugs
-    /// (Datei 0x44E3F, <see cref="BeginManagerTurn"/>; Spur ui-meldungen Teil 4, E4 = B). Der erste Tag eines neuen Spiels zieht
-    /// ihn in <see cref="NewGame.Create"/> (R12U-04). [APPROX] Solange in einem älteren
+    /// (Datei 0x44E3F, <see cref="BeginManagerTurn"/>). Der erste Tag eines neuen Spiels zieht
+    /// ihn in <see cref="NewGame.Create"/>. [APPROX] Solange in einem älteren
     /// Spielstand noch nicht gezogen wurde, gilt der frühere, je Saison und Tag abgeleitete Wert. Rein (zieht nichts).
     /// </summary>
     public int ContractTurnFactor => _contractTurnFactor != 0 ? _contractTurnFactor
@@ -131,7 +131,7 @@ public sealed partial class GameState
     public bool AfterSeasonEnd => Phase == SeasonPhase.SeasonOver || HasPendingRenewals;
 
     /// <summary>
-    /// Restanteil der Saison für die Gehaltsrechnung (nächster Spieltag = gespielte + 1). [ORIGINAL] A206 (#899 P3-2): Während der
+    /// Restanteil der Saison für die Gehaltsrechnung (nächster Spieltag = gespielte + 1). [ORIGINAL] A206: Während der
     /// Verhandlungen am Saisonende steht der nächste Spieltag je Liga auf 1 (Schleife Datei 0x5613E für Liga 0–2, Aufruf des Fensters
     /// 0x5645D; Rücksetzung auf 0 erst für Liga 3–7, Datei 0x565E0), der Rest also bei 98 statt −2 (Spieltag 45; Rest aus DGROUP
     /// 0x7A9 + Liga, Datei 0x4A851–0x4A8A6). In der Phase <see cref="SeasonPhase.SeasonOver"/> davor gilt noch der Zähler der letzten
@@ -141,8 +141,8 @@ public sealed partial class GameState
         Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : PlayedMatchDays + 1);
 
     /// <summary>
-    /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6; #678, R688-09): Verhandlungssperren der Spieler des Managers zählen um eins
-    /// herunter. Gerufen aus <see cref="AnnounceContractEnds"/>. Die Sperren nach abgelehnten Geboten löst seit Spur zufallsstrom
+    /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6): Verhandlungssperren der Spieler des Managers zählen um eins
+    /// herunter. Gerufen aus <see cref="AnnounceContractEnds"/>. Die Sperren nach abgelehnten Geboten löst 
     /// (A521) der Markt-Teil des Laufs an der Stelle des Originals (<see cref="DailyRunMarket"/>, Datei 0x071CC).
     /// </summary>
     private void AdvanceNegotiationLocks(Manager? only = null)

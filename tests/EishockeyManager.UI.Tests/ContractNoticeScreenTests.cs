@@ -4,10 +4,10 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>R2-11 über die echte Ansicht „Verträge“: angekündigte Absage bzw. Ruhestand verhindert die Verhandlung.</summary>
+/// <summary>Über die echte Ansicht „Verträge“: angekündigte Absage bzw. Ruhestand verhindert die Verhandlung.</summary>
 public class ContractNoticeScreenTests
 {
-    // Spur ui-rest, Runde 17, Teil 2 (A363, R15-E2 = C): Der Fall Refused steht jetzt in RefusedPlayer_OpensDialog_FieldReportsNotWilling –
+    // A363: Der Fall Refused steht in RefusedPlayer_OpensDialog_FieldReportsNotWilling –
     // das Original meldet beim Anklicken der Zeile nur Leihe und Ruhestand (Datei 0x4015D–0x401D3), die Sperre erst im Dialog (0x4A692).
     [GameDataTheory]
     [InlineData(ContractNotice.Retiring, NegotiationResult.Retiring)]

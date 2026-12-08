@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Einsatz und Angriff eines Vereins nach seinem letzten Spiel (#772, Spur abgleich-rest).
+/// Einsatz und Angriff eines Vereins nach seinem letzten Spiel.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Vereinsfeld 0x26 (Einsatz) und Vereinsfeld 0x2C Bits 4–6 (Angriff) bleiben im Vereinssatz zwischen den Spielen

@@ -29,7 +29,7 @@ public sealed record StadiumDamage(int Project, int Places)
     };
 }
 
-/// <summary>Wöchentliche Stadionschäden des Originals (em.exe Datei 0x3CFA0, Spur tagesabschluss Teil 2, R26-E1 = B).</summary>
+/// <summary>Wöchentliche Stadionschäden des Originals (em.exe Datei 0x3CFA0).</summary>
 public static class StadiumDamageRules
 {
     internal static readonly System.Globalization.NumberFormatInfo Thousands = new() { NumberGroupSeparator = "." };

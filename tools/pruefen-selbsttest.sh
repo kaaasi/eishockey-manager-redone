@@ -99,5 +99,18 @@ for lim in "" 30s; do
   if [ "$aufrufe" -ge 2 ] && [ "$aufrufe" -eq "$gut" ]; then echo "ok: Hängeschutz ($erwartet) in $aufrufe von $aufrufe Testaufrufen"
   else echo "FEHLER: Hängeschutz ($erwartet): $gut von $aufrufe Testaufrufen"; cat "$TMP/args.txt"; fehler=1; fi
 done
+# Kommentarprüfung: sauberer Baum besteht, eingefügter Verweis schlägt an, Spielrunde und Adresse bleiben erlaubt.
+mkdir -p "$TMP/k/src" "$TMP/k/tests"
+printf '// Pokal: Runde 1 und Runde 0x5CF3 (A667), Runde 3 wie Runde 1 (Viertelfinale), Runde 0: Plätze 0, 2\nvar s = "Spur x // #1234 kader-rest Teil 4";\n' > "$TMP/k/src/a.cs"
+if python3 -I "$ROOT/tools/kommentarpruefung.py" "$TMP/k" > /dev/null; then echo "ok: Kommentarprüfung: Spielrunde, Adresse, Zeichenkette erlaubt"
+else echo "FEHLER: Kommentarprüfung meldet erlaubte Kommentare"; fehler=1; fi
+for verweis in "// Spur kader-rest Teil 2" "/// seit Runde 27 entfallen" "// Review #1182 P3-6" "// siehe #1234" \
+  "// Teil 4 (U8): x" "// (ui-rest) y" "// R14NT4-01 z" "// Entscheidung Leitstelle L1" "// (unabhängige Nachprüfung)" \
+  "// Runde 27 (aufraeumen-migration): q" "/// Rebase auf main 9d9ae39" "// Nutzer 24.11.2026, B11 = A" "// kader-start: Faktor" "// aus dem Review"; do
+  printf '%s\n' "$verweis" > "$TMP/k/tests/b.cs"
+  if python3 -I "$ROOT/tools/kommentarpruefung.py" "$TMP/k" > /dev/null; then echo "FEHLER: Kommentarprüfung übersieht '$verweis'"; fehler=1
+  else echo "ok: Kommentarprüfung erkennt '$verweis'"; fi
+done
+python3 -I "$ROOT/tools/kommentarpruefung.py" "$ROOT" > /dev/null && echo "ok: Kommentarprüfung: Repo sauber" || { echo "FEHLER: Kommentarprüfung am Repo"; fehler=1; }
 rm -rf "$TMP"
 exit $fehler

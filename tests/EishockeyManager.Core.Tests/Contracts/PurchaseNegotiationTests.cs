@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>transfer-vertraege-komplett</c>, Teil 1: Kauf mit anschließender Vertragsverhandlung (em.exe Datei 0x4781B–0x47874,
+/// Kauf mit anschließender Vertragsverhandlung (em.exe Datei 0x4781B–0x47874,
 /// Aufruf 0x4786A) und Verhandlung ausgelaufener Verträge am Saisonende (0x27D05–0x27EE4). Vorher rot: Der Kauf schloss ohne
 /// Verhandlung ab, ausgelaufene Verträge endeten ohne Rückfrage und ohne Ablöse.
 /// </summary>
@@ -29,11 +29,11 @@ public class PurchaseNegotiationTests
             game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
         Assert.NotNull(purchase);
         Assert.Equal(10_000_000, manager.Money);
-        Assert.DoesNotContain(p, game.Clubs.SelectMany(c => c.Players)); // Poolspieler (Teil 5, 0x494EF)
+        Assert.DoesNotContain(p, game.Clubs.SelectMany(c => c.Players)); // Poolspieler (0x494EF)
         Assert.DoesNotContain(p, club.Players);
         Assert.Contains(listing, game.TransferMarket.Listings);
-        Assert.Equal(Contracts.PurchaseYears, purchase.Years); // 0x42CB1: +0x0B = 1 (Teil 2)
-        Assert.Equal(Contracts.ValueSalary(game, manager, p), purchase.Salary); // 0x42F11 (Teil 2)
+        Assert.Equal(Contracts.PurchaseYears, purchase.Years); // 0x42CB1: +0x0B = 1
+        Assert.Equal(Contracts.ValueSalary(game, manager, p), purchase.Salary); // 0x42F11
 
         // „Mach' ich!“ mit 3 Jahren zur Forderung im Feld (0x4ABF4: angenommen ohne Zufall)
         var salary = Contracts.DemandAfterYears(game, manager, p, 3, purchase.Salary)!.Value;
@@ -56,7 +56,7 @@ public class PurchaseNegotiationTests
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
         game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase);
-        var stream = game.Random.Capture(); // Spur zufallsstrom Teil 4: der Wurf Datei 0x4AD3E kommt aus dem gemeinsamen Strom
+        var stream = game.Random.Capture(); // der Wurf Datei 0x4AD3E kommt aus dem gemeinsamen Strom
         Assert.Equal(NegotiationResult.TooLong, game.TransferMarket.Sign(game, purchase!, 5, 0, false, false));
         Assert.NotEqual(stream, game.Random.Capture());
         Assert.DoesNotContain(p, club.Players);
@@ -84,10 +84,10 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
-        var demand = Contracts.ValueSalary(game, manager, p); // Wechselgehalt Wert(Gehalt), 0x42F11 (Teil 2)
+        var demand = Contracts.ValueSalary(game, manager, p); // Wechselgehalt Wert(Gehalt), 0x42F11
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));
         Assert.Contains(p, club.Players);
-        Assert.Equal(Contracts.PurchaseYears, p.ContractYears); // 0x42CB1: +0x0B = 1 (Teil 2)
+        Assert.Equal(Contracts.PurchaseYears, p.ContractYears); // 0x42CB1: +0x0B = 1
         Assert.Equal(demand, p.MonthlySalary);
     }
 
@@ -136,8 +136,7 @@ public class PurchaseNegotiationTests
         Assert.Equal(1, Contracts.CurrentYears(p));
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level);
         Assert.Equal(value * (147 - p.Age) / 100 / 3, p.MonthlySalary);
-        // Runde 22, einzelpunkte A206 (R15-E2 = C): nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), vorher 45 → −2.
-        // Rückschaltprobe: alter Code + dieser Test → rot.
+        // A206: nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), nicht 45 → −2.
         Assert.Equal(98, game.ContractSeasonRemaining);
     }
 
@@ -195,7 +194,7 @@ public class PurchaseNegotiationTests
                 break;
         }
         Assert.DoesNotContain(p, club.Players);
-        // Spur kader (R15-E3 = C): geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
+        // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
         Assert.DoesNotContain(p, game.TransferMarket.FreeAgents);
         Assert.DoesNotContain(p, game.AllPlayers);
@@ -219,7 +218,7 @@ public class PurchaseNegotiationTests
         var (game, manager, club, p) = SeasonEnd();
         game.StartNextSeason();
         Assert.DoesNotContain(p, club.Players);
-        // Spur kader (R15-E3 = C): geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
+        // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
         Assert.DoesNotContain(p, game.TransferMarket.FreeAgents);
         Assert.DoesNotContain(p, game.AllPlayers);
@@ -288,7 +287,7 @@ public class PurchaseNegotiationTests
             var all = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
                 .ToList();
             Assert.Equal(all.Count, all.Distinct().Count());
-            // Spur kader (R15-E3 = C): geändert – verloren gehen nur Spieler, die den eigenen Kader bei Vertragsende verlassen
+            // geändert – verloren gehen nur Spieler, die den eigenen Kader bei Vertragsende verlassen
             // (wie im Original, Datei 0x27DE3–0x27E9D); vorher „kein Spieler verloren“.
             Assert.All(before.Except(all), p => Assert.Contains(p, squadBefore));
         }

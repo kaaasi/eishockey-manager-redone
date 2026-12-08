@@ -3,12 +3,12 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur re-reste (Runde 23, Teil 2): #925 (b) im DEB-Pokal. Lesung und ausführbare Belege in <c>docs/archiv/analyse/re-reste-23.md</c> §1.
+/// Zusatzwurf und Markenzahl im DEB-Pokal. Lesung und ausführbare Belege in <c>docs/archiv/analyse/re-reste-23.md</c> §1.
 /// </summary>
 public class DebCupFastPathTests
 {
     /// <summary>
-    /// #925 (b), schneller Weg im DEB-Pokal (rot vor dem Fix: nie ein Gleichstand): [ORIGINAL] 0x32AA3 markiert auch die Zeile 0
+    /// Schneller Weg im DEB-Pokal (rot vor dem Fix: nie ein Gleichstand): [ORIGINAL] 0x32AA3 markiert auch die Zeile 0
     /// (0x32AF4 <c>cmp byte [bp+0x6],0x1</c>, Heimbyte + 30 bei 0x32B9D), der Vergleich 0x37748 ist deshalb nie gleich – genau ein
     /// Wurf random(0, 2) je Seite, bei x = y (1/3) bleibt der Gleichstand stehen. Ohne <c>debCup</c> (WM-Endrunde) wie bisher bis
     /// ungleich.
@@ -40,7 +40,7 @@ public class DebCupFastPathTests
     }
 
     /// <summary>
-    /// #925 (b) (rot vor dem Fix: Sieger Gast, eine Marke): [ORIGINAL] Nach dem Wurf des schnellen Wegs trägt das Heimbyte zwei
+    /// Wertung nach dem Wurf (rot vor dem Fix: Sieger Gast, eine Marke): [ORIGINAL] Nach dem Wurf des schnellen Wegs trägt das Heimbyte zwei
     /// Marken (0x32B9D und 0x3775D, FILE44 D014 „40 04“ = 4:4 mit zwei Marken); die Wertung 0x34C76 (<c>cmp al,[bx+0x5c4c]; jnc</c>)
     /// zählt Heim ≥ Gast für den Platz 2k, den Heimverein des Spiels. Wurf 1:1 nach 3:3 → 4:4, Sieger Heim, zwei Marken; Wurf 2:0 →
     /// 5:3, Sieger Heim, zwei Marken; Wurf 0:1 → 3:4, Sieger Gast, zwei Marken. Der Minutenweg (Penaltyschießen 0x3901B) behält eine
@@ -68,7 +68,7 @@ public class DebCupFastPathTests
 
         var minute = CupMatch.FromReport(1, home, away,
             new MatchReport { HomeGoals = 3, AwayGoals = 3, ShootoutHomeWins = true, ShootoutGoals = (3, 2) }, debCup: true);
-        // C07 (Runde 25, wettbewerbe-anzeige, R15-E2 = C): [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07); vorher umgekehrt.
+        // C07: [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07); vorher umgekehrt.
         Assert.Equal((6, 5, (int?)home.Index, 2), (minute.Match.HomeGoals, minute.Match.AwayGoals, minute.Match.PenaltyWinner, minute.Marks));
 
         var playoff = CupMatch.FromReport(1, home, away, Fast((1, 1), false));
@@ -76,7 +76,7 @@ public class DebCupFastPathTests
     }
 
     /// <summary>
-    /// #925 (b), Anschluss: Ein DEB-Pokalspiel ohne Managerverein über den schnellen Weg (Anzeigeschalter DGROUP 0x227 aus) liefert
+    /// Ein DEB-Pokalspiel ohne Managerverein über den schnellen Weg (Anzeigeschalter DGROUP 0x227 aus) liefert
     /// einen Bericht mit <see cref="MatchReport.FastCupPath"/>, Zusatztoren 0 … 2 je Seite und – über die Saaten – auch stehende
     /// Gleichstände; <see cref="CupMatch.FromReport"/> (Weg von <see cref="CupMatch.Play"/>) wertet sie für den Heimverein mit zwei
     /// Marken (rot vor dem Fix: nie ein Gleichstand).
@@ -112,7 +112,7 @@ public class DebCupFastPathTests
     }
 
     /// <summary>
-    /// RR-01 (Review #965, Fixlauf; rot vorher: kein Wurf bei ungleichem Ergebnis): [ORIGINAL] Steht hinter der gerechneten
+    /// Rot vorher: kein Wurf bei ungleichem Ergebnis. [ORIGINAL] Steht hinter der gerechneten
     /// DEB-Pokalpaarung noch eine offene Paarung des Termins (0:0 in DGROUP 0x5C4B), meldet 0x32AA3 „Gleichstand“ (0x32B23 bzw.
     /// 0x32B3F–0x32B5A) und 0x376F0 würfelt auch für ein ungleiches Ergebnis random(0, 2) je Seite, bis Heim + x ≠ Gast + y
     /// (0x37724–0x37748); eine Marke (0x3775D), Sieger nach der Summe (0x34C76). Ohne offene Paarung dahinter bleibt das ungleiche
@@ -151,7 +151,7 @@ public class DebCupFastPathTests
     }
 
     /// <summary>
-    /// RR-01: <see cref="CupMatch.FromReport"/> trägt im DEB-Pokal (schneller Weg) auch ein ungleiches Ergebnis mit Zusatztoren:
+    /// <see cref="CupMatch.FromReport"/> trägt im DEB-Pokal (schneller Weg) auch ein ungleiches Ergebnis mit Zusatztoren:
     /// Endstand = Ergebnis + Wurf, eine Marke (0x3775D), Sieger nach der Summe (0x34C76; 3:1 mit Wurf 0:2 → 3:3 zählt für den
     /// Heimverein, 2:1 mit Wurf 0:2 → 2:3 kippt zum Gast). Ohne <c>debCup</c> bleibt ein ungleiches Ergebnis ohne Marke.
     /// </summary>
@@ -177,7 +177,7 @@ public class DebCupFastPathTests
     }
 
     /// <summary>
-    /// RR-01, Anschluss: Zwei (und mehr) Paarungen an einem DEB-Pokaltermin. [ORIGINAL] Die Markierung 0x32AA3 erkennt eine offene
+    /// Zwei (und mehr) Paarungen an einem DEB-Pokaltermin. [ORIGINAL] Die Markierung 0x32AA3 erkennt eine offene
     /// Paarung nur zweimal (0:0 → 30:0 → 60:0, Vergleiche 0x32B23 und 0x32B3F): Zusatzwurf für die erste und zweite gerechnete
     /// Paarung mit offener Paarung dahinter, nicht für die dritte und nicht für die letzte offene. Eine entschiedene Paarung
     /// (D014-Byte 100, 0x32B71) zählt nicht als offen.

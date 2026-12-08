@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// A1027 (fix/penalty-darstellung-0, R26-E3 = A; <c>tools/reverse-engineering/live/torszene_dauer.py</c> Teil H): Penaltyschießen
+/// A1027 (fix/penalty-darstellung-0; <c>tools/reverse-engineering/live/torszene_dauer.py</c> Teil H): Penaltyschießen
 /// einer zugesehenen Paarung mit Darstellung 0. Vor dem Fix rot: zwischen Ankündigung und Endergebnis nur die Pause 50, ohne
 /// Schüsse (<see cref="LiveMatchScreen.ShootoutScore"/> fehlte – Build-Fehler).
 /// </summary>

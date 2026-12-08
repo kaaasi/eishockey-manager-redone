@@ -7,13 +7,13 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Laden/Sichern-Dialog und automatisches Speichern (Spur speichern-dialog). Dateinamen und Ordner sind synthetisch,
+/// Laden/Sichern-Dialog und automatisches Speichern. Dateinamen und Ordner sind synthetisch,
 /// die Spielstände entstehen aus dem Spiel mit Originaldaten.
 /// </summary>
 public class SaveLoadScreenTests : IDisposable
 {
     /// <summary>
-    /// #1149: Test, der Linux-sysfs (<c>/sys/kernel</c>) braucht: ohne Linux oder ohne den Ordner echtes „Skipped“ statt
+    /// Test, der Linux-sysfs (<c>/sys/kernel</c>) braucht: ohne Linux oder ohne den Ordner echtes „Skipped“ statt
     /// stillem Bestehen (AGENTS.md §5, Muster <c>GameDataFact</c>); CI und Arbeitsumgebung sind Linux und führen ihn aus.
     /// </summary>
     private sealed class LinuxSysfsFactAttribute : FactAttribute
@@ -78,7 +78,7 @@ public class SaveLoadScreenTests : IDisposable
     }
 
     /// <summary>
-    /// #1129: Ordner ohne Schreibrecht anlegen → <see cref="IOException"/> (Meldung „Fehler beim Dateizugriff !“), keine
+    /// Ordner ohne Schreibrecht anlegen → <see cref="IOException"/> (Meldung „Fehler beim Dateizugriff !“), keine
     /// <see cref="UnauthorizedAccessException"/>. <c>/sys/kernel</c> verweigert das Anlegen auch dem Superuser (EPERM).
     /// </summary>
     [LinuxSysfsFact]
@@ -180,7 +180,7 @@ public class SaveLoadScreenTests : IDisposable
         var rect = SaveLoadScreen.EntryRect(index / SaveLoadScreen.RowsPerColumn, index % SaveLoadScreen.RowsPerColumn);
         d.RightClick(rect.X + 3, rect.Y + 3);
         // em.exe Datei 0x5E5ED–0x5E667: Taste 3 auf einem Eintrag zeigt nur die Spielstand-Info (0x5B661),
-        // das Namensfeld [bp+6] bleibt unverändert, der Dialog bleibt offen (R9I-F1, #326).
+        // das Namensfeld [bp+6] bleibt unverändert, der Dialog bleibt offen.
         var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
         Assert.Equal(before, screen.FileName);
         Assert.NotEqual("RECHTS", screen.FileName);
@@ -223,13 +223,13 @@ public class SaveLoadScreenTests : IDisposable
             Assert.NotEmpty(screen.MessageLines);
             Assert.Same(game, d.Host.Game);
             Assert.Equal(before, Fingerprint(d));
-            d.Press(Key.Enter); // Enter schließt die Meldung nicht (nur Linksklick, Datei 0x4C246, E3 Runde 12)
+            d.Press(Key.Enter); // Enter schließt die Meldung nicht (nur Linksklick, Datei 0x4C246)
             Assert.NotEmpty(screen.MessageLines);
-            if (name == "neuer") // fremde Version: Kurzmeldung 0x5C559, schließt von selbst (Integration R12, UM-4)
+            if (name == "neuer") // fremde Version: Kurzmeldung 0x5C559, schließt von selbst (UM-4)
                 d.Frames(ShortMessage.FramesFor(ShortMessage.Duration(ShortMessageTexts.WrongVersion.Line1)));
             else
                 for (var page = 0; page < 3 && screen.MessageLines.Count > 0; page++)
-                    d.CloseMessage(); // mehr als vier Zeilen: Seiten zu je vier Zeilen (UM-3, Runde 12)
+                    d.CloseMessage(); // mehr als vier Zeilen: Seiten zu je vier Zeilen (UM-3)
             Assert.Empty(screen.MessageLines);
             d.Press(Key.Escape);
             Assert.IsType<MainMenuScreen>(d.Host.Current);
@@ -388,7 +388,7 @@ public class SaveLoadScreenTests : IDisposable
         {
             if (game.Phase == SeasonPhase.SeasonOver)
                 game.StartNextSeason();
-            SquadKeeper.KeepSquads(game, extendExpired: true); // Spur heimspiel-statistik (#136): sonst ab Saison 3 entlassen (R12K-03)
+            SquadKeeper.KeepSquads(game, extendExpired: true); // sonst ab Saison 3 entlassen
             if (AutoSave.OnMainMenu(d.Host))
             {
                 writes++;

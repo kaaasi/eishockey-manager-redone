@@ -66,7 +66,7 @@ public static class DebCupDrawFlow
 ///   abgeleiteten Quelle: Paarungen und alle späteren Ergebnisse sind mit und ohne Anzeige gleich.</item>
 /// <item>[APPROX] Tempo ein Platz je <see cref="RevealFrames"/> Bilder (Video 3:50–3:53 etwa ein Platz je Sekunde); Klick oder
 ///   Taste deckt alle übrigen auf (Original: DGROUP 0x5A16, 0x34A88). Die rollende Kugel des Originals fehlt.</item>
-/// <item>[APPROX] Tasten im Fragefenster: Enter wie „Aber klar“ (keine Leertaste, Entscheidung Nutzer 31.10.2026, #205), Escape und rechte Maustaste wie „Kein
+/// <item>[APPROX] Tasten im Fragefenster: Enter wie „Aber klar“ (keine Leertaste), Escape und rechte Maustaste wie „Kein
 ///   Gedanke“ (Tastenbelegung von 0x120:0x7A nicht geprüft).</item>
 /// </list>
 /// </remarks>
@@ -172,7 +172,7 @@ public sealed class DebCupDrawLiveScreen : Screen
     }
 
     /// <summary>
-    /// Fragefenster als Baustein <see cref="OriginalDialog"/> (Integration Runde 11, ui-meldungen, A270, A273). [ORIGINAL] Aufbau
+    /// Fragefenster als Baustein <see cref="OriginalDialog"/> (A270, A273). [ORIGINAL] Aufbau
     /// und Lage der Frage 0x4C246 (<c>re-meldungen.md</c> §C); Überschrift „An Alle:“ (<see cref="DialogTitle"/>, Video 3:40–3:46).
     /// </summary>
     private void DrawQuestion(Surface s, Assets a) => Dialog().Draw(s, a);

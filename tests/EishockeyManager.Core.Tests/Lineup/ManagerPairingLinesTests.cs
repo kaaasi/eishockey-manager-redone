@@ -6,9 +6,9 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// #730 (Spur abgleich-dosbox, Teil 1): Reihenwahl der Managerpaarung ohne Mausklick gegen die DOSBox-Aufnahme `runde-17`
+/// Reihenwahl der Managerpaarung ohne Mausklick gegen die DOSBox-Aufnahme `runde-17`
 /// (FILE02 → FILE50, 1. Spieltag KÖLNER EC – SC PREUSSEN BERLIN). Bericht: <c>docs/archiv/analyse/abgleich-dosbox.md</c> §1.
-/// Runde 19 (Spur abgleich-dosbox-19, Teil 1): dazu Spieltag 2 (FILE50 → FILE61, EC RATINGEN – KÖLNER EC) und Spieltag 3
+/// dazu Spieltag 2 (FILE50 → FILE61, EC RATINGEN – KÖLNER EC) und Spieltag 3
 /// (FILE61 → FILE63, KÖLNER EC – ESV KAUFBEUREN) aus der Aufnahme `runde-19`, Bericht dort §4.
 /// </summary>
 /// <remarks>
@@ -92,7 +92,7 @@ public class ManagerPairingLinesTests(ITestOutputHelper output)
     ];
 
     /// <summary>
-    /// Beleg #730: Ohne Mausklick liegt jede Kennzahl des Originals in der Verteilung des Remakes über 200 Saaten (mindestens
+    /// Beleg Ohne Mausklick liegt jede Kennzahl des Originals in der Verteilung des Remakes über 200 Saaten (mindestens
     /// zwei Saaten, also 1 %, auf jeder Seite des Originalwerts). Eine Reihenwahl, die eine Reihe deutlich mehr spielen lässt
     /// (Verdacht aus FILE02→03: Reihen 1/2 kippen über 127), oder ein anderer Wechselrhythmus macht den Fall rot.
     /// </summary>
@@ -103,7 +103,7 @@ public class ManagerPairingLinesTests(ITestOutputHelper output)
     /// <summary>
     /// Wie <see cref="File50_LinesWithoutClick_WithinRemakeSpread"/> für Spieltag 2 (Köln auswärts). Die drei Anfangsminuten
     /// Köln Sturm Reihe 3 (Reihe auf dem Eis bleibt aus dem Vorspiel stehen, belastung.md §2, Datei 0x84D7) spielt das Remake seit
-    /// #872 (Runde 20) nach: Reihen 0x2E/0x30 aus FILE50 (<see cref="ReiheBeiSpielbeginnTests"/>).
+    /// nach: Reihen 0x2E/0x30 aus FILE50 (<see cref="ReiheBeiSpielbeginnTests"/>).
     /// </summary>
     [GameDataFact]
     public void File61_LinesWithoutClick_WithinRemakeSpread() =>

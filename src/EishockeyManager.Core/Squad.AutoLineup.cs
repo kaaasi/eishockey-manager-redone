@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Automatische Aufstellung des Originals (A068, A165, A169; <c>docs/archiv/analyse/re-nachtrag.md</c> §3, Review #446).
+/// Automatische Aufstellung des Originals (A068, A165, A169; <c>docs/archiv/analyse/re-nachtrag.md</c> §3).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -19,7 +19,7 @@ namespace EishockeyManager.Core;
 ///   0x4285C–0x4296A). Als Feldspieler zählt der erste freie Torhüter mit −1 (nie gewählt), jeder weitere mit 1
 ///   (Datei 0x42913–0x4292C); ist der erste übersprungen, endet die Suche, sobald die Ausgangsrolle wieder erreicht ist.</item>
 /// <item>[ORIGINAL] Kaderplätze in der Reihenfolge von <see cref="Club.Players"/> (A091, wie <see cref="LiveSquad.Create"/>):
-///   Kauf nach Spielerart einsortiert (R13GN-01), Verkauf rückt auf, Saisonwechsel unverändert (Datei 0x42D55, 0x425B6; FILE05/FILE07/FILE26,
+///   Kauf nach Spielerart einsortiert, Verkauf rückt auf, Saisonwechsel unverändert (Datei 0x42D55, 0x425B6; FILE05/FILE07/FILE26,
 ///   FILE22/FILE23). Die Platzfolge entscheidet den Gleichstand in Datei 0x42838 (FILE05 Reihe 3: LALA vor HANEMANN und
 ///   H.STEIGER, alle Wert 68; FILE07: DAFFNER auf Platz 25 verdrängt LALA).</item>
 /// <item>[ORIGINAL] A672: Ein Feldspieler aus der Torhütersuche (kein Torhüter frei) bekommt +0x15 = 1 und steht damit in der
@@ -182,7 +182,7 @@ public sealed partial class Club
     /// <summary>
     /// Datei 0x426BC: mit der Einstellung neu aufstellen (<see cref="AutoLineupRule"/>); ohne sie bleibt alles, wie es ist.
     /// Die Nr. (A091, <see cref="RenumberPlayers"/>) bleibt unberührt: Sie folgt dem Kaderplatz bei Kauf und Abgang; Stände aus
-    /// der Zeit der freien Rückennummern nummeriert das Laden um (Schema 38 → 39, R13G-01/#613, #606).
+    /// der Zeit der freien Rückennummern nummeriert das Laden um (Schema 38 → 39).
     /// </summary>
     public bool ApplyAutoLineup()
     {

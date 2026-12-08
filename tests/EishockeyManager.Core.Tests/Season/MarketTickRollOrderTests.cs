@@ -4,8 +4,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saison-geld, Teil 1 (T03: A661, A829, A843, A935; Beleg docs/archiv/analyse/re-abweichungen.md T03): Zeitpunkt und Reihenfolge
-/// der Würfe im Markt-Takt und am Saisonwechsel wie em.exe. Vor der Spur rot: Gebotsverfall nur je Gebot, Oberliga-Zug am
+/// (T03: A661, A829, A843, A935; Beleg docs/archiv/analyse/re-abweichungen.md T03): Zeitpunkt und Reihenfolge
+/// der Würfe im Markt-Takt und am Saisonwechsel wie em.exe. Vor der Gebotsverfall nur je Gebot, Oberliga-Zug am
 /// 13. April, große Wanderung erst in <see cref="GameState.StartNextSeason"/> nach der Mischung.
 /// </summary>
 public class MarketTickRollOrderTests
@@ -243,7 +243,7 @@ public class MarketTickRollOrderTests
     }
 
     /// <summary>
-    /// #1019 (Review saison-geld SG-02, T03): Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
+    /// Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
     /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="GameState.SeasonEndCheckpoint.Drift"/> und
     /// <see cref="GameState.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und der Strom rückt weiter; von dort bis
     /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht er genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>).

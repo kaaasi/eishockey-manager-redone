@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 2: Gegner-Fenster 0x128:0x2A aus WM-Tabelle, WM-Paarungen und WM-Statistik. Vorlagen:
+/// Gegner-Fenster 0x128:0x2A aus WM-Tabelle, WM-Paarungen und WM-Statistik. Vorlagen:
 /// DOSBox <c>nur-weltkugel/14–16</c> (vor der WM) und Video <c>bundestrainer_00610</c>/<c>_00658</c> (während der WM).
 /// </summary>
 internal static class WettbewerbeGegnerFenster

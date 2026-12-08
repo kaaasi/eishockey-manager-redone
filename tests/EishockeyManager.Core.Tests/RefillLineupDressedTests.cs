@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Regressionstest (Befund aus #437, <c>ClubDressedTests.MultiSeason_DressedAndTactics(active: True, seed: 3)</c>,
+/// Regressionstest (Befund <c>ClubDressedTests.MultiSeason_DressedAndTactics(active: True, seed: 3)</c>,
 /// „23 Eingesetzte“): nach einer Verletzung stellte <see cref="PlayerInjuries.RefillLineup"/> einen nicht eingesetzten
 /// Spieler auf, der Verletzte blieb eingesetzt – bei Auswahl von Hand mehr als 22 Eingesetzte.
 /// [ORIGINAL] Datei 0x5C50 (Verletzung 0x05B1A, Spiel und Training): der Verletzte verliert +0x0A (eingesetzt);
@@ -29,7 +29,7 @@ public class RefillLineupDressedTests
                 club.Players.Add(p);
             }
         }
-        // Teil 8 (A068): neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC).
+        // A068: neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC).
         club.ApplyAutoLineup();
         Assert.Equal(Club.MaxDressed, club.DressedCount);
         return (game, club);
@@ -72,7 +72,7 @@ public class RefillLineupDressedTests
         Assert.False(club.IsDressed(injured));
         Assert.True(club.DressedCount <= Club.MaxDressed, $"{club.DressedCount} Eingesetzte");
         Assert.All(club.Lineup.Players, p => Assert.True(club.IsDressed(p)));
-        // #738 (abgleich-fix, R15-E2 = C): Ohne „automatisch aufstellen“ rückt niemand nach – auch kein eingesetzter Reservist
+        // Ohne „automatisch aufstellen“ rückt niemand nach – auch kein eingesetzter Reservist
         // ([ORIGINAL] 0x426BC endet ohne Einstellung sofort, Datei 0x426C4–0x426E4; FILE44 → FILE46 KÖLN 11 Aufgestellte).
         Assert.Null(club.Lineup[slot]);
         Assert.All(reserves, r => Assert.False(club.Lineup.Contains(r)));

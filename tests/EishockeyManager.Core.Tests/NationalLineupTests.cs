@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur nationalteam-2: Aufstellung und Taktik des Nationalteams.
+/// Aufstellung und Taktik des Nationalteams.
 /// Befund vorher: Das Nationalteam hatte weder Aufstellung noch Taktik; es spielte immer mit der Automatik aus
 /// <see cref="NationalCoach.Lineup"/>, die Kacheln zeigten den Platzhalter.
 /// </summary>
@@ -44,7 +44,7 @@ public class NationalLineupTests
         var coach = Nominated(game);
 
         coach.AutoFormation();
-        // Spur national Teil 1 (A494): [ORIGINAL] Die Stärke vor dem Spiel liest die Vereinsfelder des Landes, die 0x952C beim
+        // A494: [ORIGINAL] Die Stärke vor dem Spiel liest die Vereinsfelder des Landes, die 0x952C beim
         // Verlassen der Aufstellung schreibt (Datei 0x41506; im Spiel davor der Tageslauf 0x54F9C/0x555D6).
         game.OnNationalLineupLeft();
         var auto = game.NationalMatchStrength(NationalTeams.Germany);
@@ -81,7 +81,7 @@ public class NationalLineupTests
         var game = Create();
         var coach = Nominated(game);
         coach.AutoFormation();
-        // Spur national Teil 1 (A494): [ORIGINAL] Die Taktik wirkt nicht mehr auf die Stärke vor dem Spiel (stehender Einsatz 0x26,
+        // A494: [ORIGINAL] Die Taktik wirkt nicht mehr auf die Stärke vor dem Spiel (stehender Einsatz 0x26,
         // Datei 0x9C66), sondern in der Minutenrechnung (Einsatz der Taktik, 0x98F8) – dort prüft der Test weiter.
         int Strength()
         {
@@ -97,7 +97,7 @@ public class NationalLineupTests
                 coach.Tactics.SetEffort(b, r, 0);
             coach.Tactics.SetEffort(b, ScoreSituation.Base, Tactics.MaxEffort);
         }
-        // Spur wettbewerbe-spiel, Teil 3 (A014): [ORIGINAL] kein Zuschlag mehr (vorher + 2), der Einsatz 100 statt 80 der
+        // A014: [ORIGINAL] kein Zuschlag mehr (vorher + 2), der Einsatz 100 statt 80 der
         // Automatik wirkt über die Kondition (0x98F8: Kondition − (100 − Einsatz · Kondition / 100) / 4).
         Assert.True(Strength() > before);
         Assert.Equal(field, game.NationalMatchStrength(NationalTeams.Germany));
@@ -205,10 +205,9 @@ public class NationalLineupTests
     /// Abnahme (4): Mehrsaisonprobe Modus 1 („nur Weltkugel“), 4 Saisonwechsel, passiver und aktiver Bundestrainer.
     /// Der aktive stellt jede Saison selbst auf (schwächster Torhüter, Reihe 4 besetzt, Taktik geändert): Länderspiele
     /// zählen nur für seine Reihen 1–3 und den Torhüter; zum Saisonwechsel endet das Amt samt Aufstellung.
-    /// Spur weltkugel-satz0 Teil 2 (A408 #1084, R21-D2 = A, R15-E2 = C): Saat 21 statt 19 – Schritt (c) trainiert Satz 0 auch im
+    /// A408: Saat 21 – Schritt (c) trainiert Satz 0 auch im
     /// Modus 1 und zieht dafür aus dem gemeinsamen Strom; bei Saat 19 ergibt die geänderte Aufstellung in einer Saison zufällig
     /// dieselbe Stärke wie die Automatik (207), die Probe hängt an der Saat. Saaten 11, 13, 17, 21, 23, 29 treffen nicht.
-    /// Rückschaltprobe: src/ von Teil 1 (7d2d88a) + Saat 19 → grün, mit Teil 2 → rot.
     /// </summary>
     [Theory]
     [InlineData(false, 7)]
@@ -217,7 +216,7 @@ public class NationalLineupTests
     public void WorldOnly_MultiSeason_WithChangedFormation(bool active, int seed)
     {
         var game = GameModeTests.Create(seed, false, true, 5);
-        var account = new ClubAccountProbe(game, game.Managers[0]); // #732: Vereinskonto nur über das Finanzbuch
+        var account = new ClubAccountProbe(game, game.Managers[0]); // Vereinskonto nur über das Finanzbuch
         for (var change = 0; change <= 4; change++)
         {
             Assert.Null(game.NationalCoach);
@@ -230,7 +229,7 @@ public class NationalLineupTests
             {
                 game.AutoNominate();
                 coach.AutoFormation();
-                // #192: Die Taktik gehört zum Nationalteam und bleibt über den Saisonwechsel stehen (Spur nationalteam).
+                // Die Taktik gehört zum Nationalteam und bleibt über den Saisonwechsel stehen.
                 Assert.Equal(change == 0 ? TacticMode.Auto : TacticMode.Manual, coach.Tactics.EffortMode);
                 coach.Tactics.EffortMode = TacticMode.Auto;
                 game.OnNationalLineupLeft();
@@ -256,7 +255,7 @@ public class NationalLineupTests
             Assert.Same(coach, game.NationalCoach);
             if (caps is not null)
             {
-                // Spur national Teil 1 (A424): [ORIGINAL] Spieler des Bundestrainers verletzen sich im Spiel (0x38B8F mit Satz 5); ein
+                // A424: [ORIGINAL] Spieler des Bundestrainers verletzen sich im Spiel (0x38B8F mit Satz 5); ein
                 // Verletzter fällt aus der Aufstellung des Spiels (Lineup) und zählt danach keine Länderspiele mehr.
                 var formation = coach.Rows.Where(p => coach.Formation.FindSlot(p) is { } slot
                     && (slot.Role == PlayerRole.Goalkeeper || slot.Block < NationalCoach.Lines)).ToHashSet(); // Reihen 1–3 und Torhüter

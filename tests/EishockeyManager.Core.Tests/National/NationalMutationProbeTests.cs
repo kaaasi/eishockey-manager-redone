@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur pruefung-karte (Runde 22, #938 P3-2, Review #937): Gegenproben zur Spur national, die bei den Mutationen M6–M8 grün blieben.
+/// Gegenproben zur die bei den Mutationen M6–M8 grün blieben.
 /// </summary>
 public class NationalMutationProbeTests
 {
@@ -50,7 +50,7 @@ public class NationalMutationProbeTests
 
     /// <summary>
     /// M8: Der Import übernimmt die Zähler der Über-/Unterzahl des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter): FILE19
-    /// `1,0,0,1,3,5`, FILE20 `1,0,0,90,3,5` (Beleg Review #937 P3-1). Mutation: Import der Zähler verworfen → rot.
+    /// `1,0,0,1,3,5`, FILE20 `1,0,0,90,3,5` (Beleg). Mutation: Import der Zähler verworfen → rot.
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE19.HOK", new[] { 1, 0, 0, 1, 3, 5 })]

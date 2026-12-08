@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-transfer</c>, Teil 5 (Inventur A226, P2 Nr. 5): Spielerwert am Saisonende. Das Original setzt vor der
+/// A226: Spielerwert am Saisonende. Das Original setzt vor der
 /// Vertragsverhandlung (Datei 0x27B64 ff.) nur Strafen, Tore und die Saisonspiele zurück (Datei 0x27A0C–0x27AA8: Kaderplatz
 /// +0x00, +0x01, +0x03–+0x05, +0x06–+0x08), nicht die Spiele beim jetzigen Verein (+0x1C/+0x1E/+0x20, nur erhöht in
 /// Datei 0x41622 und 0x5499E, Gewicht 50/20/30 im Spielerwert). Vorher rot: Das Remake setzte die Spiele mit den übrigen
@@ -82,7 +82,7 @@ public class SeasonEndGamesForClubTests
         var (game, manager, club, p) = SeasonEnd();
         var games = p.SeasonGames(CompetitionSlot.League); // A135
         game.StartNextSeasonWithRenewals();
-        // #716 R14G5-01: Spielzähler unabhängig prüfen; Gegenprobe Q43 Übertrag der Vereinsspiele beim Saisonwechsel auslassen
+        // Spielzähler unabhängig prüfen; Gegenprobe Q43: Übertrag der Vereinsspiele beim Saisonwechsel auslassen
         // (CarryGamesForClub) → 0 statt der Ligaspiele → rot
         Assert.True(games > 10, $"zu wenige Spiele: {games}");
         Assert.Equal(games, p.GamesForClub);

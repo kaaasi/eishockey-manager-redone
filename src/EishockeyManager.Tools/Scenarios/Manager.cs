@@ -15,7 +15,7 @@ internal static class ManagerScenarios
         d.Move(1, 239); d.Save("01_finanzen_start");
 
         // Herrenhäuser wählen, links „kaufen“, Balken und „+“, buchen
-        d.Click(20, 115); // Auswahl erst per Klick (#206)
+        d.Click(20, 115); // Auswahl erst per Klick
         d.Save("02_herrenhaeuser_gewaehlt");
         d.Click(90, 92); d.Save("03_hinweis_kaufen");
         d.Click(158 - 40, 93);
@@ -97,7 +97,7 @@ internal static class ManagerScenarios
         d.Click(YouthScreen.Bar(1).Right - 1, YouthScreen.Bar(1).Y + 4);
         d.Click(YouthScreen.Bar(2).X + 35, YouthScreen.Bar(2).Y + 4);
         d.Move(1, 239); d.Save("02_foerderung");
-        // Spur geld Teil 6: kein „Spion“ mehr im Jugendfenster (A328, nur Transferliste 0x465F1).
+        // kein „Spion“ mehr im Jugendfenster (A328, nur Transferliste 0x465F1).
         d.Press(Key.Escape);
         for (var md = 0; md < 30; md++) d.PlayMatchDay();
         d.OpenTile("Jugend"); d.Move(1, 239); d.Save("03_nach_30_spieltagen");
@@ -115,7 +115,7 @@ internal static class ManagerScenarios
         var ads = game.Ads(me);
         ads.Offers[Core.AdSlotKind.Trikot][5] = new Core.SponsorOffer(Core.AdSlotKind.Trikot, 5, 1, 1, 9_000);
         game.AcceptOffer(me, new Core.AdSlot(Core.AdSlotKind.Trikot), 5);
-        // Bauzeit nach em.exe 10–19 Wochen (Spur geld, Teil 1): spielen, bis die Meldung da ist.
+        // Bauzeit nach em.exe 10–19 Wochen: spielen, bis die Meldung da ist.
         for (var md = 0; md < 10 || (stadium.Constructions.Any() && md < 60); md++) d.PlayMatchDay();
         d.Move(1, 1); d.Save("02_leiste_nachricht");
         d.Click(NewsBar.ScrollDown.X + 5, NewsBar.ScrollDown.Y + 5); d.Move(1, 1); d.Save("03_leiste_weiter");

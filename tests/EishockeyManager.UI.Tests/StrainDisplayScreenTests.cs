@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur pruefung-karte Teil 1 (Runde 18): #805 (R801-02, Inventur A370) – Erschöpfung in der Hinweiszeile und im
+/// (Inventur A370) – Erschöpfung in der Hinweiszeile und im
 /// Spielerdaten-Fenster aus der Belastung (Kaderplatz +0x13, <see cref="Player.Strain"/>, 50 … 150) nach em.exe.
 /// </summary>
 public class StrainDisplayScreenTests
@@ -37,14 +37,14 @@ public class StrainDisplayScreenTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Spielerdaten 0x041AC, vierter Balken (Versätze 0xA1C–0xA60, Aufruf der Balkenroutine 0xAC9 bei 0xA63, #819): Länge = (100 − +0x13) · 94 / 100
+    /// [ORIGINAL] Spielerdaten 0x041AC, vierter Balken (Versätze 0xA1C–0xA60, Aufruf der Balkenroutine 0xAC9 bei 0xA63): Länge = (100 − +0x13) · 94 / 100
     /// (lange Multiplikation 0x3CA, Division 0x47C), im Balken auf 1 … 94 begrenzt (0xBBA–0xBC7). Frisch (50) → 47 Pixel,
     /// ab Belastung 99 → 1 Pixel. Vorher (Strain − 50, 0…100) als Prozent · 94 / 99, also umgekehrt (frisch → 1, erschöpft → 94).
     /// </summary>
     [Theory]
     [InlineData(50, 47)]
     [InlineData(60, 37)]
-    [InlineData(66, 31)] // #818: Divisor 100 (bei 99 wären es 32)
+    [InlineData(66, 31)] // Divisor 100 (bei 99 wären es 32)
     [InlineData(80, 18)]
     [InlineData(98, 1)]
     [InlineData(100, 1)]
@@ -53,7 +53,7 @@ public class StrainDisplayScreenTests
         Assert.Equal(pixels, PlayerInfoPopup.ExhaustionBarPixels(Skater(strain)));
 
     /// <summary>
-    /// #817 (R813 P3-1): Der Zeichenweg (<see cref="PlayerInfoPopup.Draw"/> über <see cref="PlayerInfoPopup.BarPixelLengths"/>)
+    /// (R813 P3-1): Der Zeichenweg (<see cref="PlayerInfoPopup.Draw"/> über <see cref="PlayerInfoPopup.BarPixelLengths"/>)
     /// nutzt für den vierten Balken die Länge nach 0x041AC, nicht die Prozentskala der anderen Balken. Erwartete Werte
     /// unabhängig von <see cref="PlayerInfoPopup.ExhaustionBarPixels"/> ausgeschrieben.
     /// </summary>

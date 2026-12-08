@@ -64,7 +64,7 @@ public static class TeamUi
 
     /// <summary>
     /// Obere und linke Kante der Dialoge. [ORIGINAL] (36 | 44 | 48) = Index 1 (gleich 34), DOSBox `file40_08`, `file46_3`
-    /// (vorher Weiß, nach dem Video geschätzt, R14UR-04 / #663).
+    /// (nach dem Video geschätzt).
     /// </summary>
     public const byte DialogLight = 1;
 
@@ -82,7 +82,7 @@ public static class TeamUi
     /// unten und rechts eine dunkle (<see cref="DialogDark"/>), dazu 2 px Schlagschatten. Nicht der kb\2-Rahmen der großen Fenster.
     /// [ORIGINAL] Die Ecken links oben, rechts oben und links unten haben die Füllfarbe, die Ecke rechts unten ist schwarz
     /// (Index 0); Kauffenster (2 | 29)–(166 | 71) in `file40_08`, Vertragsfenster in `file46_3`.
-    /// [ORIGINAL] Der Schatten ist einfarbig Index 6 (bis auf die drei äußeren Ecken in Füllfarbe, R14N-01), auch über Listentext und Linien, kein Abdunkeln (DOSBox-Sitzung 2,
+    /// [ORIGINAL] Der Schatten ist einfarbig Index 6 (bis auf die drei äußeren Ecken in Füllfarbe), auch über Listentext und Linien, kein Abdunkeln (DOSBox-Sitzung 2,
     /// `file40_12` gegen `file40_13`: 460 von 464 Pixeln Index 6; A374).
     /// </summary>
     public static void DialogFrame(Surface s, Rect r)
@@ -91,7 +91,7 @@ public static class TeamUi
         s.Fill(new Rect(r.X + r.W, r.Y + 2, 2, r.H), DialogShadow);
         // [ORIGINAL] Die drei äußeren Schattenecken haben die Füllfarbe (20 | 28 | 32) = Index 4: Kauffenster (168 | 31), (4 | 73),
         // (168 | 73) in `file40_08`, `file40_09`, `file35_2`; Vertragsfenster (168 | 31), (4 | 97), (168 | 97) in `file46_3`,
-        // `file40_12`, `file35_3` (R14N-01).
+        // `file40_12`, `file35_3`.
         s.Set(r.X + r.W + 1, r.Y + 2, DialogFill);
         s.Set(r.X + 2, r.Y + r.H + 1, DialogFill);
         s.Set(r.X + r.W + 1, r.Y + r.H + 1, DialogFill);
@@ -207,7 +207,7 @@ public static class TeamUi
 
 /// <summary>
 /// Meldungsfenster über einem Bildschirm (z. B. „Der darf da nicht rein !“) als Baustein <see cref="OriginalDialog"/>
-/// (Integration Runde 11, ui-meldungen, A375, M-K3).
+/// (A375).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -221,7 +221,7 @@ public static class TeamUi
 ///   „Die Firma … nicht verlängern.“ Datei 0x2B873, Spielmodus „Neuer Spielmodus:“ 0x2D502, Vertragsmeldungen 0x401CB/0x4A6F9 ff.,
 ///   Spielstand 0x5A88A. Mit drei oder vier Zeilen zeigen beide Knöpfe daher „Na gut.“.</item>
 /// <item>[ORIGINAL] Eingabe nur per Linksklick (0x4C246 wertet nur Mausereignis 1 aus); Taste, Texteingabe und rechte Maustaste
-///   werden verbraucht, schließen aber nicht (E3, Entscheidung Nutzer 03.11.2026, C; abschaltbarer Komfort erst nach v1.0,
+/// werden verbraucht, schließen aber nicht (abschaltbarer Komfort erst nach v1.0,
 ///   <c>docs/anforderungen/zusatzfunktionen.md</c> Abschnitt C).</item>
 /// <item>[APPROX] Mehr als vier Zeilen kennt 0x4C246 nicht; solche Meldungen gibt es nur im Remake (Spielstand-Fehler mit Dateiname
 ///   und Fehlertext). Sie erscheinen im Fenster des Originals in Seiten zu je vier Zeilen, jede Seite schließt per Linksklick.</item>

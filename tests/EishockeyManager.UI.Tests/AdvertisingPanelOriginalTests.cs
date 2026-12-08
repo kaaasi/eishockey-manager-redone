@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur finanzen-rest, Teil 2: Angebots- und Vertragsfeld des Werbebildschirms gegen em.exe 0x2A9AD (Aufrufe 0x2B633
+/// Angebots- und Vertragsfeld des Werbebildschirms gegen em.exe 0x2A9AD (Aufrufe 0x2B633
 /// mit Vertrag, 0x2BE95 mit Angebot) und den Bildschirmaufbau 0x2B268–0x2B320.
 /// </summary>
 public class AdvertisingPanelOriginalTests

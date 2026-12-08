@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saison, Teil 4 (#349, R14-D4 = A): Merker „Managerverein spielt“ je Spieltag (em.exe Datei 0x36FEA–0x3700B, Sprung bei
+/// Merker „Managerverein spielt“ je Spieltag (em.exe Datei 0x36FEA–0x3700B, Sprung bei
 /// 0x37028 vor den Wettbewerbsprüfungen 0x3702E–0x37085) als Einstellung <see cref="GameOptions.ManagerDayMinuteLoop"/>;
 /// Vorgabe aus = Remake-Verhalten (Entscheidung je Paarung).
 /// </summary>
@@ -79,8 +79,8 @@ public class SaisonManagerTagTests
     public void ManagerPlaysCupDay_OptionOn_AllPairingsUseMinuteLoop_RandomDiffers()
     {
         const Competition kind = Competition.DebCup;
-        // R14S-01/-02: Rot am Head 194f387 – der Merker wurde je Paarung neu gebildet und kippte, sobald das Spiel des Managers
-        // gerechnet war (13 von 16 Paarungen am Tag 12 liefen im schnellen Weg). Bundesligist Köln (5), DEB-Pokal-Schalter aus.
+        // Der Merker wird einmal je Tag gebildet und darf nicht kippen, sobald das Spiel des Managers
+        // gerechnet ist (sonst liefen 13 von 16 Paarungen am Tag 12 im schnellen Weg). Bundesligist Köln (5), DEB-Pokal-Schalter aus.
         var off = Create(seed: 5, option: false, 5);
         var on = Create(seed: 5, option: true, 5);
         var (fastOff, loopOff, dayOff) = CountManagerCupDay(off, kind);
@@ -95,7 +95,7 @@ public class SaisonManagerTagTests
     [Fact]
     public void NoManagerInvolved_OptionDoesNothing_SameRandom()
     {
-        // R14S-02: Pokal-/Play-off-Tag, an dem KEIN Managerverein spielt (Köln ist ausgeschieden bzw. nicht dabei), mit
+        // Pokal-/Play-off-Tag, an dem KEIN Managerverein spielt (Köln ist ausgeschieden bzw. nicht dabei), mit
         // eingeschalteter Option: derselbe Zustand, einmal aus, einmal an → gleiche Zufallsfolge und gleich viele Paarungen im
         // schnellen Weg. Mutation „Bedingung Managerverein spielt entfernt“ (Option allein schaltet die Minutenschleife) macht
         // den Lauf „an“ minutenweise → rot. Zwei Klone desselben Zustands, damit frühere Unterschiede nichts verfälschen.

@@ -3,8 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Review-Befunde der Integration Runde 7 (<c>docs/archiv/reviews/runde-7/2026-10-30-integration-runde-7.md</c>), unabhängig von den
-/// Konstanten des Produktcodes.
+/// Prüfung des Angriffsbonus unabhängig von den Konstanten des Produktcodes.
 /// </summary>
 public class AttackBonusTests
 {
@@ -25,7 +24,7 @@ public class AttackBonusTests
     }
 
     /// <summary>
-    /// R7-02 (#200): [ORIGINAL] em.exe Datei 0x9F92–0xA019 ruft lrandom (Datei 0xBFD5, 0x99F:0x7E5) mit
+    /// [ORIGINAL] em.exe Datei 0x9F92–0xA019 ruft lrandom (Datei 0xBFD5, 0x99F:0x7E5) mit
     /// (Angriff, 7) – das Angriffsbitfeld ist die untere, 7 die obere Grenze. Vorher zog das Remake random(0, Angriff).
     /// </summary>
     [Fact]
@@ -37,7 +36,7 @@ public class AttackBonusTests
         Assert.Equal((3, 7), random.Calls[1]);
     }
 
-    /// <summary>R7-02: Bei Angriff 7 ist der Zuschlag immer 2 (lrandom(7, 7) − 5), bei Angriff 0 höchstens 2.</summary>
+    /// <summary>Bei Angriff 7 ist der Zuschlag immer 2 (lrandom(7, 7) − 5), bei Angriff 0 höchstens 2.</summary>
     [Theory]
     [InlineData(7, 2, 2)]
     [InlineData(5, 0, 2)]

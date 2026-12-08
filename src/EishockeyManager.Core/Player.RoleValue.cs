@@ -11,7 +11,7 @@ public sealed partial class Player
     private int _roleValue = NoRoleValue;
 
     /// <summary>
-    /// Rollenwert Pool +0x18 (Aufräumkonzept K11, Spur saison-geld Teil 3). [ORIGINAL] Datei 0x5B3BB–0x5B49D: einmal beim
+    /// Rollenwert Pool +0x18 (Aufräumkonzept K11). [ORIGINAL] Datei 0x5B3BB–0x5B49D: einmal beim
     /// Poolaufbau je Poolplatz gewürfelt (Torhüter 0, Verteidiger 25 + random(0, 16), Stürmer 75 + random(0, 16);
     /// <see cref="TransferPoolRules.RollRoleValue"/>) und danach nie geändert – der Wert gehört dem Poolplatz (ein neuer Spieler
     /// des Platzes übernimmt ihn, <see cref="PoolSlot.Player"/>). Leser: Torschützen und Vorlagen Datei 0x5077–0x52CB

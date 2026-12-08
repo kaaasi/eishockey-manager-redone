@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>
-/// Kachelsperren des Vereinsmenüs, die das Original beim Aufbau des Hauptmenüs aus der Spielvorbereitung ableitet
-/// (Spur tabellen-highscore). Die Sperren des Bundestrainers und des Spielmodus „nur Fahne“ stehen in
+/// Kachelsperren des Vereinsmenüs, die das Original beim Aufbau des Hauptmenüs aus der Spielvorbereitung ableitet.
+/// Die Sperren des Bundestrainers und des Spielmodus „nur Fahne“ stehen in
 /// <see cref="Competitions.NationalMenu"/>.
 /// </summary>
 /// <remarks>

@@ -4,12 +4,12 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-regeln (Runde 22): Spielrechnung, Wertung und Live-Einzelregeln. Je Befund ein Test mit Fundstelle in em.exe.
+/// Spielrechnung, Wertung und Live-Einzelregeln. Je Befund ein Test mit Fundstelle in em.exe.
 /// </summary>
 public class MatchRulesTests
 {
     /// <summary>
-    /// #897: [ORIGINAL] Gegentore des Managertorhüters nur im Ligaspiel – 0xA3F7 bricht bei Wettbewerbscode DGROUP 0xD0C2 ≠ 7
+    /// [ORIGINAL] Gegentore des Managertorhüters nur im Ligaspiel – 0xA3F7 bricht bei Wettbewerbscode DGROUP 0xD0C2 ≠ 7
     /// ab (Datei 0x0A3FD–0x0A402). Vorher zählte <c>CreditLineup</c> in jedem Wettbewerb.
     /// </summary>
     [Theory]
@@ -141,7 +141,7 @@ public class MatchRulesTests
     }
 
     /// <summary>
-    /// #945 P3-2 (Review #944): Das Löschen des Bits 3 beim Spielbeginn (Datei 0x84C7) hängt nicht an <c>KeepMatchFields</c>:
+    /// Das Löschen des Bits 3 beim Spielbeginn (Datei 0x84C7) hängt nicht an <c>KeepMatchFields</c>:
     /// <c>StartMatchAfterPulledGoalie</c> setzt Abwehrreihe 2 und löscht das Bit – auch ohne Spielende dazwischen. Mutation
     /// „<c>_goaliePulledAtEnd = false;</c> entfernt“ muss rot werden.
     /// </summary>
@@ -162,7 +162,7 @@ public class MatchRulesTests
     }
 
     /// <summary>
-    /// #945 P3-1 (Review #944, rot vor dem Fix: 3:3): Bleibt der Gleichstand nach dem einen Zusatzwurf der Play-offs (x = y), bleiben
+    /// Regressionstest (vorher rot: 3:3): Bleibt der Gleichstand nach dem einen Zusatzwurf der Play-offs (x = y), bleiben
     /// die Zusatztore im Endstand (0x376F0–0x377A3 schreibt Heim + x + 30 und Gast + y, Datei 0x3775D–0x3779F); das Spiel zählt für
     /// den Gast (0x3166E). Wurf 2:2 nach 3:3 → Endstand 5:5, Sieger Gast, eine Marke.
     /// </summary>
@@ -175,14 +175,15 @@ public class MatchRulesTests
         var (match, marks) = CupMatch.FromReport(1, home, away,
             new MatchReport { HomeGoals = 3, AwayGoals = 3, ShootoutHomeWins = false, ShootoutGoals = (2, 2) });
 
-        // C07 (Runde 25, wettbewerbe-anzeige, R15-E2 = C): [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07); vorher umgekehrt.
+        // C07: [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg
+        // c07_marken.py, re-abweichungen C07); vorher umgekehrt.
         Assert.Equal((5, 5, (int?)away.Index, 2), (match.HomeGoals, match.AwayGoals, match.PenaltyWinner, marks));
     }
 
     /// <summary>
-    /// #925 (A873), schneller Weg der Play-offs: [ORIGINAL] bei eigenem Gleichstand genau ein Zusatzwurf random(0, 2) je Seite
+    /// A873, schneller Weg der Play-offs: [ORIGINAL] bei eigenem Gleichstand genau ein Zusatzwurf random(0, 2) je Seite
     /// (Vergleich 0x37748 mit Marke), der Gleichstand kann bleiben und zählt für den Gast (0x3166E); ohne <c>debCup</c> (WM-Endrunde)
-    /// würfelt der Pokalweg weiter bis ungleich (DEB-Pokal seit Spur re-reste Teil 2 wie die Play-offs, <c>DebCupFastPathTests</c>). Vorher
+    /// würfelt der Pokalweg weiter bis ungleich (DEB-Pokal wie die Play-offs, <c>DebCupFastPathTests</c>). Vorher
     /// würfelten auch die Play-offs bis ungleich.
     /// </summary>
     [Fact]
@@ -209,7 +210,7 @@ public class MatchRulesTests
     }
 
     /// <summary>
-    /// #925 (A873): [ORIGINAL] Die erste gerechnete Play-off-Paarung eines Termins würfelt auch bei klarem Ergebnis dazu, weil
+    /// A873: [ORIGINAL] Die erste gerechnete Play-off-Paarung eines Termins würfelt auch bei klarem Ergebnis dazu, weil
     /// 0x32AA3 die noch nicht gerechneten (0:0) als Gleichstand meldet (Datei 0x376E1–0x377A3); die Zusatztore zählen, bis ungleich.
     /// </summary>
     [Fact]
@@ -236,7 +237,7 @@ public class MatchRulesTests
         Assert.True(changed > clear / 2);
     }
 
-    /// <summary>#925 (A873): Nur die erste Paarung eines Play-off-Termins bekommt den Zusatzwurf (Reihenfolge der Plätze).</summary>
+    /// <summary>A873: Nur die erste Paarung eines Play-off-Termins bekommt den Zusatzwurf (Reihenfolge der Plätze).</summary>
     [Fact]
     public void FirstPlayoffPairingOfDate_OnlyBeforeAnyGameOfTheDate()
     {

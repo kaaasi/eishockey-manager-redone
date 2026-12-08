@@ -221,7 +221,7 @@ public static class TrainingRules
     public const int MinStrain = 50, MaxStrain = 150;
 
     /// <summary>
-    /// Belastung eines Spielers ohne Kaderplatz. [ORIGINAL] Spur kaderplatz-werte (A690): Jeder neue Kaderplatz zieht
+    /// Belastung eines Spielers ohne Kaderplatz. [ORIGINAL] (A690): Jeder neue Kaderplatz zieht
     /// random(80, 120) (Datei 0x42E4C–0x42E5E; Markt, Kauf, Start, Talent, neuer Manager), gelesen wird +0x13 nur am Kaderplatz.
     /// [APPROX] Platzhalter 150 (frühere Energie 0) für Spieler ohne Kaderplatz, den keine Regel liest.
     /// </summary>
@@ -229,7 +229,6 @@ public static class TrainingRules
 
     /// <summary>
     /// Belastung (Kaderplatz +0x13) wie das Training sie liest: das Byte ohne Begrenzung. [ORIGINAL] Datei 0x6623.
-    /// Bis Runde 11 war das 150 − Energie (A184).
     /// </summary>
     public static int Fatigue(Player p) => p.Strain;
 
@@ -333,7 +332,7 @@ public static class TrainingRules
             changes[effect] = Round((int)(acc[effect] * 100 / Norm[effect, group]), false, random);
         }
 
-        // Review #927 R923-01: nur der Kaderplatz (+0x10/+0x11), der Poolsatz bleibt (Player.SetSlotStrengths).
+        // Nur der Kaderplatz (+0x10/+0x11) ändert sich, der Poolsatz bleibt (Player.SetSlotStrengths).
         p.SetSlotStrengths(Player.Clamp(p.Condition + changes[0]), Player.Clamp(p.Technique + changes[1]));
         if (group != 0)
         {
@@ -343,7 +342,7 @@ public static class TrainingRules
 
         var recovery = Round((int)(energy * 100 / EnergyNorm[group]) * 2, true, random);
         // [ORIGINAL] Datei 0x6B08–0x6B1A: Belastung − Erholung (Byte), dann 50 … 150 über Datei 0x4BD56, die das Byte mit cbw
-        // vorzeichenbehaftet liest: ein Ergebnis ab 128 wird 50 (#730, FILE02→FILE03: MENDE, HOCK, SIKORA 115–120 → 50).
+        // vorzeichenbehaftet liest: ein Ergebnis ab 128 wird 50 (FILE02→FILE03: MENDE, HOCK, SIKORA 115–120 → 50).
         p.Strain = Math.Clamp((int)(sbyte)(byte)(fatigue - recovery), MinStrain, MaxStrain);
 
         return new TrainingOutcome(changes[0], changes[1], changes[2], changes[3], recovery, bonus);
@@ -400,10 +399,10 @@ public sealed partial class Player
     /// <summary>
     /// Unterzahl: unteres Halbbyte von Kaderplatz +0x19 (0–15), vom Training verändert, wirkt in der Abwehr in Unterzahl.
     /// [ORIGINAL] Startwerte und Schreiber siehe <see cref="HiddenSkills"/> (docs/archiv/analyse/re-nachtrag.md Abschnitt 6).
-    /// [ORIGINAL] Spur kaderplatz-werte (A691): Jeder Eintritt in einen Kaderplatz schreibt den Wert (Startwurf bzw. 0 beim Kauf,
+    /// [ORIGINAL] (A691): Jeder Eintritt in einen Kaderplatz schreibt den Wert (Startwurf bzw. 0 beim Kauf,
     /// <see cref="Player.ApplyNewSlot"/>); gelesen wird er nur am Kaderplatz (Spiel Datei 0x09A32–0x09AE5, Training 0x06AA4–0x06B01).
     /// [APPROX] Platzhalter 7 für Spieler ohne Kaderplatz (Computervereine, freie Poolplätze), den keine Regel liest, und für
-    /// Spielstände vor Teil 7.
+    /// ältere Spielstände ohne dieses Feld.
     /// </summary>
     public int HiddenSkill1 { get; set; } = 7;
 
@@ -423,8 +422,8 @@ public sealed partial class GameState
     public (int Season, int Day) TrainedUntil { get; private set; } = (FirstSeason, 0);
 
     /// <summary>
-    /// Trainingstage des Hauptwegs: die Takttage des Tageszählers (<see cref="IsDailyRunDay"/>, #678), im Tageswechsel
-    /// <c>OnDayOpen(day)</c> vor dem Menü (#688) Mittwoch und Samstag. [ORIGINAL] Training 0x0659C nur in 0x07169 (Datei 0x07B5E), das der Hauptweg
+    /// Trainingstage des Hauptwegs: die Takttage des Tageszählers (<see cref="IsDailyRunDay"/>), im Tageswechsel
+    /// <c>OnDayOpen(day)</c> vor dem Menü Mittwoch und Samstag. [ORIGINAL] Training 0x0659C nur in 0x07169 (Datei 0x07B5E), das der Hauptweg
     /// bei Zähler 0x3B7 ≡ 0/4 (mod 7) ruft (Datei 0x55253–0x552A6); vorher als Näherung Mittwoch und Sonntag.
     /// </summary>
     public static bool IsTrainingDay(int day) => IsDailyRunDay(day);

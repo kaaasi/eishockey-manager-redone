@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur zufallsstrom, Mehrsaisonprobe (AGENTS.md §5; die Spur berührt Kader, Geld und Saisonwechsel): vier Saisonwechsel mit
+/// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel mit
 /// zwei Managern, Manager 0 passiv, Manager 1 je nach Lauf passiv oder aktiv (verlängert Verträge). Ein Zwilling aus derselben
 /// Saat wird alle 40 Schritte gespeichert und neu geladen. Weil Tendenz, Faktor je Zug, Verträge, Angebote, Pool, Talentsuche,
 /// Stadionangebot und der Spielstart nur noch aus dem gemeinsamen Strom <see cref="GameState.Random"/> ziehen, der im Spielstand
@@ -60,7 +60,7 @@ public class SharedStreamMultiSeasonTests
             {
                 var squad = game.Clubs[manager.ClubIndex].Players;
                 if (active && manager == game.Managers[1])
-                    Assert.NotEmpty(squad); // der passive Kader schwindet mit den auslaufenden Startverträgen (R12K-03)
+                    Assert.NotEmpty(squad); // der passive Kader schwindet mit den auslaufenden Startverträgen
                 // jeder Kaderplatz trägt Tendenz und Steuerbyte aus dem Strom (Zähler 1–13) und ein Gehalt
                 Assert.All(squad, p => Assert.InRange(p.TrendControl & 0x0F, 1, 13));
                 Assert.All(squad, p => Assert.True(p.MonthlySalary > 0, p.Name));

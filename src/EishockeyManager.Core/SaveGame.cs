@@ -15,7 +15,7 @@ public sealed record SaveLoadResult(GameState? Game, string? Error)
     /// <summary>
     /// Kennung stimmt, die Version aber nicht (Schema fehlt, ist neuer oder älter als <see cref="SaveGame.SchemaVersion"/>). [ORIGINAL] Gegenstück zu em.exe
     /// Datei 0x5C3E3: „KRON_0.99“ stimmt, die folgenden 4 Byte sind nicht „EH0“ → Kurzmeldung 0x5C559 statt Meldungsfenster
-    /// (Integration Runde 12, Anschluss ui-meldungen Teil 3, UM-4).
+    /// (UM-4).
     /// </summary>
     public bool WrongVersion { get; init; }
 }
@@ -27,7 +27,7 @@ public sealed record SaveLoadResult(GameState? Game, string? Error)
 public sealed record FieldProbe(IReadOnlyList<string> WrittenFields, string? ReaderError);
 
 /// <summary>
-/// Eigenes Spielstandformat (Spur „speichern“, Teil „format“; Beschreibung in <c>docs/formate/spielstand.md</c>).
+/// Eigenes Spielstandformat (Beschreibung in <c>docs/formate/spielstand.md</c>).
 /// <para>
 /// Gesichert wird der <b>gesamte</b> Zustand: jedes Instanzfeld von <see cref="GameState"/> und aller daran hängenden
 /// Zustandsklassen aus Core und Formats. Spieler werden über ihre ID (<see cref="Player.Id"/>), Vereine und Manager
@@ -45,8 +45,7 @@ public static partial class SaveGame
     public const string Identifier = "EISHOCKEY-MANAGER-REDONE-SPIELSTAND";
 
     /// <summary>
-    /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert (Runde 27, Aufräumkonzept A1 = B,
-    /// R27-D2 = B); der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
+    /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert; der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
     /// </summary>
     public const int SchemaVersion = 65;
 

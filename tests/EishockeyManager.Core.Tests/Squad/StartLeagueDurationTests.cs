@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur <c>kader-start</c>, Runde 13, Teil 2: Regler der Spielvorbereitung (U15-b) und Start-Liga für alle Manager (L1).
+/// Regler der Spielvorbereitung (U15-b) und Start-Liga für alle Manager (L1).
 /// Belege: <c>docs/archiv/analyse/re-runde-13.md</c>, Abschnitt U15-b; em.exe Datei 0x2890A–0x2891C.
 /// </summary>
 public class StartLeagueDurationTests
@@ -68,8 +68,9 @@ public class StartLeagueDurationTests
     }
 
     /// <summary>
-    /// Level und Start-Stärke sind von der Sperre nicht betroffen. Angepasst in Spur kader-regeln (R15-E2 = C, A054/A518): Sie sind
-    /// ein Wert für das Spiel ([ORIGINAL] DGROUP 0x118/0x11B, Datei 0x2890A) und lassen sich wie die Start-Liga auch ohne Manager
+    /// Level und Start-Stärke sind von der Sperre nicht betroffen: Sie sind
+    /// ein Wert für das Spiel ([ORIGINAL] DGROUP 0x118/0x11B, Datei 0x2890A; A054/A518) und lassen sich wie die Start-Liga
+    /// auch ohne Manager
     /// verstellen (vorher: ohne Manager kein Schritt).
     /// </summary>
     [Fact]
@@ -88,7 +89,7 @@ public class StartLeagueDurationTests
     }
 
     /// <summary>
-    /// L1 (#567): Die Start-Liga ist ein Wert für alle Manager (DGROUP 0x11A). Verstellen wirkt auf alle, die Sperre prüft
+    /// Die Start-Liga ist ein Wert für alle Manager (DGROUP 0x11A). Verstellen wirkt auf alle, die Sperre prüft
     /// diesen einen Wert. Vorher hatte jeder Manager eine eigene Start-Liga.
     /// </summary>
     [Fact]

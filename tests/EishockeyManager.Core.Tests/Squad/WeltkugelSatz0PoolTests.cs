@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur weltkugel-satz0, Teil 1 (#1085, A411): Im Modus „nur Weltkugel“ führt das Original den Startkader von Satz 0 im Pool wie in
+/// A411: Im Modus „nur Weltkugel“ führt das Original den Startkader von Satz 0 im Pool wie in
 /// den anderen Modi. [ORIGINAL] FILE18, FILE19, FILE54, FILE80 (alle Modus 1): die 25 Plätze von Satz 0 verweisen auf Pool 2–3,
 /// 22–31, 98–110, Besitzer 0 (<c>tools/reverse-engineering/abgleich/a411_pool_satz0.py</c>); der Poolaufbau 0x5AF50 legt die
 /// Kaderplätze der Manager (Datei 0x5B0BB–0x5B2BE) ohne Modusabfrage an (die einzigen Zugriffe auf DGROUP 0xD0B9 im Poolaufbau,

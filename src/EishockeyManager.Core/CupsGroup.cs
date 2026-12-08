@@ -11,8 +11,8 @@ namespace EishockeyManager.Core;
 /// Rundenzahl je Wettbewerb DGROUP 0x4DD8 (5 bzw. 3), bei Vierergruppen doppelt (Hin- und Rückrunde).
 /// [ORIGINAL] Rückrunde: gleiche Paarungen mit getauschtem Heimrecht. Die Gruppenpläne entstehen in Datei 0x30427 über die
 /// Spielplanfunktion Datei 0x4E7C7 (Aufruf Datei 0x3068B mit n = 4 bzw. 6, Spieltag 1 … DGROUP 0x4DD8 + 3 · (Wettbewerb > 0),
-/// Schleife Datei 0x3071D–0x30744); für Spieltag d ≥ n zieht sie n − 1 ab und tauscht das Heimrecht (re-nachtrag.md §4,
-/// Spur wettbewerbe-rest Teil 3). Video: zweiter Termin in derselben Zeile.
+/// Schleife Datei 0x3071D–0x30744); für Spieltag d ≥ n zieht sie n − 1 ab und tauscht das Heimrecht (re-nachtrag.md §4).
+/// Video: zweiter Termin in derselben Zeile.
 /// </remarks>
 public sealed class CupGroup(int number, IReadOnlyList<int> teams)
 {
@@ -110,7 +110,7 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
     public IReadOnlyList<KnockoutMatch> Play(int round, int day, GameState game, Random random)
     {
         var clubs = game.Clubs;
-        // S01 (Spur live-verschraenkt Teil 2b): [ORIGINAL] je Minute alle Paarungen der Gruppe (0x37A62 Pokalzeile 1,
+        // [ORIGINAL] je Minute alle Paarungen der Gruppe (0x37A62 Pokalzeile 1,
         // MatchEngine.PlayDate). [APPROX] Zwei Gruppen eines Termins rechnet das Original in einer Schleife; der Ablauf
         // (CupsEurope.cs) ruft sie je Gruppe.
         var pairings = Pairings(round).ToList();

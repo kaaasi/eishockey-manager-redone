@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur geld, Teil 4 (G3, A033): Kreditrahmen der Bank, Grenze zwischen Managern und Börsengebühr nach em.exe
+/// Kreditrahmen der Bank, Grenze zwischen Managern und Börsengebühr nach em.exe (G3, A033)
 /// (docs/archiv/analyse/re-geld.md, „Datei 0x58409 – Betragsbalken“, Höchstwerte Datei 0x596C2–0x59A12, Buchung Datei
 /// 0x5915F–0x5952D).
 /// </summary>
@@ -51,8 +51,8 @@ public class FinanceBankBoerseTests
         Assert.Equal(1_000_000, game.LoanAmount(lender: 0, borrower: 1));
         Assert.Equal(0, game.PayToManager(from: 0, to: 1, 10_000));
 
-        // Bernd schuldet Anna 1 Mio.: seine Schuld erhöht die Grenze nicht (Abzug nur bei Darlehensfeld > 0, Datei 0x59924;
-        // Teil 5 berichtigt den Sollwert 2 Mio. aus Teil 4) – er zahlt höchstens 1 Mio., das tilgt die Schuld.
+        // Bernd schuldet Anna 1 Mio.: seine Schuld erhöht die Grenze nicht (Abzug nur bei Darlehensfeld > 0, Datei 0x59924);
+        // er zahlt deshalb höchstens 1 Mio. statt 2 Mio., das tilgt die Schuld.
         Assert.Equal(1_000_000, game.MaxLendToManager(1, 0));
         Assert.Equal(1_000_000, game.PayToManager(from: 1, to: 0, 3_000_000));
         Assert.Equal(0, game.LoanAmount(lender: 0, borrower: 1));
@@ -74,8 +74,8 @@ public class FinanceBankBoerseTests
         Assert.Equal(0, game.MaxBorrowFromManager(0, 1));
         Assert.Equal(0, game.LendBetweenManagers(lender: 1, borrower: 0, 10_000));
 
-        // Teil 5 (Datei 0x59872–0x598DC): leeres Konto des anderen sperrt nur neues Leihen; die eigene Forderung (Bernd an
-        // Anna 1 Mio.) bleibt einziehbar – Sollwert 0 aus Teil 4 deshalb auf 1 Mio. geändert.
+        // Datei 0x59872–0x598DC: leeres Konto des anderen sperrt nur neues Leihen; die eigene Forderung (Bernd an
+        // Anna 1 Mio.) bleibt einziehbar – der Sollwert ist deshalb 1 Mio. statt 0.
         b.Money = 0;
         a.Money = 0;
         Assert.Equal(1_000_000, game.MaxBorrowFromManager(1, 0));

@@ -5,16 +5,15 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur pruefung-karte Teil 2 (Runde 16): gesammelte P3 aus den Reviews der Runde.
+/// Sammlung weiterer Proben zu Pool, Kader und Leihe.
 /// </summary>
 public class SquadLossLoanReturnTests
 {
     /// <summary>
-    /// #780 (R765N-01, <c>docs/archiv/reviews/runde-16/2026-11-11-pool-nachpruefung.md</c>): Export eines neuen Spiels im Modus „nur Weltkugel“.
-    /// Der Kader von Satz 0 steht seit A411 (#1085, Spur weltkugel-satz0) wie im Original im Pool
+    /// Export eines neuen Spiels im Modus „nur Weltkugel“.
+    /// Der Kader von Satz 0 steht seit A411 wie im Original im Pool
     /// (<see cref="TransferMarket.SeatManagerSquads"/>), der Export schreibt die Plätze wie FILE01/FILE18 (Torhüter 2–3, Verteidiger
-    /// 22–31, Stürmer 98–110, Besitzer 0). Bis Runde 27 vergab der Export sie über den Ersatzweg <c>AddUnseatedSquadPlayers</c>
-    /// ([APPROX], entfallen); vorher rot mit dessen Mutation: alle 25 Kaderplätze mit Poolindex 0.
+    /// 22–31, Stürmer 98–110, Besitzer 0).
     /// </summary>
     [GameDataFact]
     public void WorldOnly_NewGame_Export_SquadOfRecord0OnFile01Slots()
@@ -24,13 +23,12 @@ public class SquadLossLoanReturnTests
         setup.AddManager(new ManagerSetup { Name = "Joerg", Head = 6, ClubIndex = 2 });
         Assert.True(setup.ToggleClubCompetitions());
         Assert.Equal(GameMode.WorldOnly, setup.Mode);
-        // Saat 2 (bis Spur start-lader 5): Mit dem Lader beim Spielstart (Datei 0x439BB) verschiebt sich der Zufall; bei Saat 5 steht
-        // dann Poolplatz 27 auf dem Markt, den AddUnseatedSquadPlayers ([APPROX]) überspringt (22–26, 28–32). Etwa jede zweite Saat
-        // trifft das – Restlücke im PR der Spur, nicht Gegenstand dieses Tests.
-        // Runde 21, Spur zufallsstrom Teil 1 (R21-D2 = A): Saat 1 statt 2 – der Pool des Spielstarts zieht aus dem gemeinsamen Strom (Datei 0x29896);
-        // bei Saat 2 steht dann Poolplatz 3 auf dem Markt (dieselbe Restlücke wie oben), Saaten 1, 5, 6 treffen nicht.
-        // Runde 21, Spur zufallsstrom Teil 3 Spielstart (R21-D2 = A, nach Rebase auf zusehen): Saat 2 statt 1 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 1, 4, 7 steht einer der Poolplätze des Kaders auf dem Markt (dieselbe Restlücke wie oben), 2, 3, 5, 6 treffen nicht. Die Probe hängt an der Saat.
-        // Runde 21, Spur zufallsstrom Teil 4 (R21-D2 = A, R15-E2 = C): Saat 3 statt 2 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 2 steht Poolplatz 3 auf dem Markt (dieselbe Restlücke wie oben), 3, 4, 6, 8 treffen nicht.
+        // Saat 3: Mit dem Lader beim Spielstart (Datei 0x439BB) verschiebt sich der Zufall; der Spielstart zieht in der Reihenfolge
+        // des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl
+        // Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung, Pool des Spielstarts
+        // Datei 0x29896, Pokalauslosungen Datei 0x298B1, 0x43A8C). Bei manchen Saaten steht ein Poolplatz des Kaders auf dem
+        // Markt, den AddUnseatedSquadPlayers ([APPROX]) überspringt; Saat 3 trifft das nicht. Etwa jede zweite Saat trifft es –
+        // Restlücke, nicht Gegenstand dieses Tests. Die Probe hängt an der Saat.
         var game = NewGame.Create(ClubDatabase.Parse(raw), setup, 3);
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         var squad = game.Clubs[game.Managers[0].ClubIndex].Players;
@@ -50,13 +48,13 @@ public class SquadLossLoanReturnTests
     }
 
     /// <summary>
-    /// #778 (R766-P3-3, <c>docs/archiv/reviews/runde-16/2026-11-11-abgleich-rest.md</c>): Der Kaderverlust ohne <c>extendExpired</c> ist kein
+    /// Der Kaderverlust ohne <c>extendExpired</c> ist kein
     /// Fehler. Es gehen nur Spieler, deren Vertrag am Saisonende ausläuft: Verlängert wird im Lauf
     /// der Saison nur, wer sich meldet ([ORIGINAL] Datei 0x076FA–0x07951, je Takt random(0, Grenze) = 0 und random(0, 3) = 0); die
     /// übrigen kommen in die Verhandlung am Saisonende (Datei 0x27B64/0x27D05), die <see cref="GameState.StartNextSeason"/> ohne
     /// Oberfläche wie „Abbruch“ abschließt (Spieler geht). Die Manager der Probe kaufen nicht nach, also schrumpft der Kader; die
-    /// übrigen Mehrsaisonproben halten ihn deshalb mit <c>extendExpired</c>. Runde 27 (aufraeumen-migration): Aufbau wie die
-    /// entfallene Schema-22-Fixture (synthetische Datenbank, Saat 22, Vereine 2 und 14), aber neu begonnen statt geladen.
+    /// übrigen Mehrsaisonproben halten ihn deshalb mit <c>extendExpired</c>. Der Aufbau entspricht der
+    /// früheren Schema-22-Fixture (synthetische Datenbank, Saat 22, Vereine 2 und 14), aber neu begonnen statt geladen.
     /// </summary>
     [Fact]
     public void TwoManagers_SquadLoss_OnlyExpiringContracts()
@@ -93,7 +91,7 @@ public class SquadLossLoanReturnTests
     }
 
     /// <summary>
-    /// #776 (R765-02, <c>docs/archiv/reviews/runde-16/2026-11-11-pool.md</c>): Leihe Manager → Manager mit einem Leihjahr. [ORIGINAL] Saisonende
+    /// Leihe Manager → Manager mit einem Leihjahr. [ORIGINAL] Saisonende
     /// 0x26F20: Laufzeit +0x0B heruntergezählt (Datei 0x27500), dann bei Besitzer &lt; 4 Kopie des Leih-Kaderplatzes (0x34 Byte,
     /// 0x48:0x2BD4, Datei 0x27597–0x275D2) in den Kader des Stammmanagers – also mit Laufzeit 0; danach die Verhandlungen über alle
     /// Kaderplätze (Schleife ab Datei 0x27B64). Der Spieler steht deshalb wieder beim Stammverein, Verhandlung offen, Poolplatz

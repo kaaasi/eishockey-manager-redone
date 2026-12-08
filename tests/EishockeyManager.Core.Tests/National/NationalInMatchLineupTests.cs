@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur national, Teil 4 (Runde 22, A455): Eingriff beim Nationalteam im Live-Spiel – Regeln „im Spiel“ der Aufstellung des
+/// A455: Eingriff beim Nationalteam im Live-Spiel – Regeln „im Spiel“ der Aufstellung des
 /// Satzes 5 (<c>CupsNational.Lineup.InMatch.cs</c>), Übernahme in den Spielkader (<see cref="MatchEngine.ApplyNationalLineup"/>)
 /// und die Markierung zum Zusehen am Länderspiel (<c>CupsNational.GameState.cs</c>, <c>RatedNation</c>). Den Klick selbst prüft
 /// <c>EishockeyManager.UI.Tests.NationalInMatchLineupTests</c>.

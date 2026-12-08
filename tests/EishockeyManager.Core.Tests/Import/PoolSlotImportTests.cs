@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur abgleich-fix, Teil 3 (Start und Import): Befunde aus dem Abgleich gegen die Spielstandpaare des Originals
+/// (Start und Import): Befunde aus dem Abgleich gegen die Spielstandpaare des Originals
 /// (<c>OriginalPairsTests</c>), je Issue ein Regressionstest am Original-Spielstand.
 /// </summary>
 public class PoolSlotImportTests
@@ -13,7 +13,7 @@ public class PoolSlotImportTests
         OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))), ClubDatabase.Load(TestGameData.Load()), seed);
 
     /// <summary>
-    /// #749: Poolplatz eines nach Vertragsende verlorenen Spielers (R15-E3 = C) bleibt im Import vergeben. [ORIGINAL] FILE46 Pool 196
+    /// Poolplatz eines nach Vertragsende verlorenen Spielers bleibt im Import vergeben. [ORIGINAL] FILE46 Pool 196
     /// KJELLBERG: +0x1A = 0 (Manager 0), weder im Kader noch auf dem Markt; der Listenwechsel 0x494EF zieht nur Besitzer 6.
     /// Vorher rot: Der Import führte den Platz als frei (Besitzer &lt; Managerzahl, aber kein Kaderspieler).
     /// </summary>
@@ -33,10 +33,10 @@ public class PoolSlotImportTests
     }
 
     /// <summary>
-    /// #747: Import „nur Weltkugel“ (FILE18, Bundestrainer, Managerverein EV LANDSHUT trägt das Land): Das erste Spiel darf die
+    /// Import „nur Weltkugel“ (FILE18, Bundestrainer, Managerverein EV LANDSHUT trägt das Land): Das erste Spiel darf die
     /// importierten Teamwerte nicht neu würfeln. [ORIGINAL] FILE48 hat dieselben Teamwerte wie FILE18 (gleicher Tag 218). Vorher rot:
     /// <see cref="MatchEngine.EnsureTeamValues"/> sah die leeren Werte des Managervereins und zog alle neu (große Wanderung).
-    /// Spur weltkugel-satz0 (A671): Der Managerverein übernimmt Kondition und Technik seines Satzes (FILE18 Satz 7: 82/81/81/80,
+    /// A671: Der Managerverein übernimmt Kondition und Technik seines Satzes (FILE18 Satz 7: 82/81/81/80,
     /// Grundeinnahmen 0x3E657 ohne Modusprüfung, Beleg FILE92 → FILE93); bis dahin blieben sie leer.
     /// </summary>
     [GameDataFact]

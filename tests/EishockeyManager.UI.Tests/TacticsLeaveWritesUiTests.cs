@@ -7,12 +7,12 @@ using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Spur wettbewerbe-regeln (Runde 22): Anschluss der Kernereignisse an die Bildschirme.</summary>
+/// <summary>Anschluss der Kernereignisse an die Bildschirme.</summary>
 public class TacticsLeaveWritesUiTests
 {
     /// <summary>
     /// A553: [ORIGINAL] Verlassen des Taktikbildschirms ruft 0x48E62 (Aufruf Datei 0x48E19): Vereinsfeld 0x26 = Grundwert +
-    /// „Unentschieden“ (Datei 0x4902B–0x4903E), Angriff bleibt – ohne Bedingung, auch ohne Änderung (B31 = A, A959; vorher hier
+    /// „Unentschieden“ (Datei 0x4902B–0x4903E), Angriff bleibt – ohne Bedingung, auch ohne Änderung (A959; vorher hier
     /// „nur nach einer Änderung“). Das bloße Öffnen ändert nichts (AGENTS.md §4, PassiveScreenTests).
     /// </summary>
     [GameDataFact]

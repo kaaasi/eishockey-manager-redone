@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Spur wettbewerbe-komplett Teil 2 (Nationalteam), UI-Teil.
+/// Weltmeisterschaft des Nationalteams, UI-Teil.
 /// </summary>
 public class NationalTeamWorldCupUiTests
 {
@@ -36,7 +36,7 @@ public class NationalTeamWorldCupUiTests
     }
 
     /// <summary>
-    /// R8-D02: Grenzwert der Bundestrainer-Warnung. [ORIGINAL] Datei 0x454C2–0x454D8: Bundestrainer am Zug (DGROUP 0xA70E = 5), Kaderzahl aus 0x120:0x66, `cmp al,0xA; jnc` – ab 10 Spielern
+    /// Grenzwert der Bundestrainer-Warnung. [ORIGINAL] Datei 0x454C2–0x454D8: Bundestrainer am Zug (DGROUP 0xA70E = 5), Kaderzahl aus 0x120:0x66, `cmp al,0xA; jnc` – ab 10 Spielern
     /// geht der Tag weiter, mit 9 erscheint die Warnung. Fängt die Mutation `&lt; CoachMinPlayers − 1` (9 bliebe ohne Warnung)
     /// und `&lt;= CoachMinPlayers` (10 bekäme eine Warnung).
     /// </summary>
@@ -46,9 +46,9 @@ public class NationalTeamWorldCupUiTests
     public void CoachWarning_Boundary(int players, bool warning)
     {
         var game = Synthetic();
-        // Integration Runde 9: Bundestrainer ausdrücklich ernennen. Vorher hing die Ernennung am Tabellenplatz (Top 5 am
+        // Bundestrainer ausdrücklich ernennen. Vorher hing die Ernennung am Tabellenplatz (Top 5 am
         // Markierungstag, CupsNationalMode.OnNationalMarkerDay) und damit am Zufallsverbrauch; mit dem Spielerpool
-        // (transfer-vertraege-komplett Teil 5) endete die Saison ohne Bundestrainer-Zug. Geprüft wird hier nur die Warnung.
+        // endete die Saison ohne Bundestrainer-Zug. Geprüft wird hier nur die Warnung.
         game.AppointNationalCoach(game.Managers[0]);
         PlayToNationalTurn(game);
         game.AutoNominate();
@@ -74,16 +74,16 @@ public class NationalTeamWorldCupUiTests
         }
         else
         {
-            // Spur nationalteam Runde 13 (A028): Der Bundestrainer ist an jedem WM-Tag am Zug, auch wenn Deutschland nicht
+            // A028: Der Bundestrainer ist an jedem WM-Tag am Zug, auch wenn Deutschland nicht
             // spielt („Spielfrei“); dann gibt es keine Spiele zu zeigen und das Menü kommt sofort wieder – geprüft wird der Tag.
             Assert.True(game.CurrentDay > day);
-            // #620 (R13GN-03): Halt am nächsten WM-Tag, ob Deutschland spielt oder nicht (A028) – vorher blieb der Zweig auch
+            // Halt am nächsten WM-Tag, ob Deutschland spielt oder nicht (A028) – vorher blieb der Zweig auch
             // mit der alten Regel „nur an Spieltagen Deutschlands“ grün.
             var next = Enumerable.Range(day + 1, SeasonCalendar.SeasonEnd - day)
                 .First(t => SeasonCalendar.Events(t).HasFlag(DayEvents.WorldCup));
             Assert.Equal(next, game.CurrentDay);
 
-            // #703 R701-02: Der nächste WM-Tag ist hier ein Spieltag Deutschlands; die Zeile darüber bliebe auch mit der alten
+            // Der nächste WM-Tag ist hier ein Spieltag Deutschlands; die Zeile darüber bliebe auch mit der alten
             // Regel grün. Deshalb den Zug des Bundestrainers selbst prüfen: am Spieltag Deutschlands und am ersten WM-Tag, an dem
             // Deutschland spielfrei ist (nach dem Ausscheiden). Gegenprobe NationalCoachPlaysOn „… && MatchOn(day,
             // NationalCoach.Nation) is not null“ → rot (die Zeitleiste läuft über die spielfreien WM-Tage bis zum Saisonende);

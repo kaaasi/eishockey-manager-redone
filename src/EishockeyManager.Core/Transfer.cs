@@ -24,7 +24,7 @@ public sealed class TransferListing
 
     /// <summary>
     /// Spieler aus dem Spielerpool (<see cref="TransferMarket.Pool"/>), nicht aus einem Kader; <see cref="From"/> ist der
-    /// Poolverein (+0x1D). [ORIGINAL] Listenwechsel 0x494EF (Spur transfer-vertraege-komplett, Teil 5).
+    /// Poolverein (+0x1D). [ORIGINAL] Listenwechsel 0x494EF.
     /// </summary>
     public bool FromPool { get; init; }
 
@@ -93,19 +93,19 @@ public enum TransferResult
 
     /// <summary>
     /// Der verkaufende Manager wird gefragt („Nehmen Sie das Angebot (…) für … an ?“, Datei 0x47655–0x47743); Antwort mit
-    /// <see cref="TransferMarket.AnswerSeller"/>. Spur kader-transfer, Teil 4 (A258).
+    /// <see cref="TransferMarket.AnswerSeller"/>. (A258).
     /// </summary>
     SellerAsked,
 
     /// <summary>
     /// „Dieser Spieler hört / am Saisonende auf.“ (DGROUP 0x12BD, Kurzmeldung 0x0C0B8). [ORIGINAL] Datei 0x46DD8: „Verkaufen“ eines
-    /// Spielers mit Kaderplatz +0x18 Bit 0x80 (<see cref="ContractNotice.Retiring"/>). Spur kader-rest, Teil 2 (A253).
+    /// Spielers mit Kaderplatz +0x18 Bit 0x80 (<see cref="ContractNotice.Retiring"/>). (A253).
     /// </summary>
     Retiring,
 
     /// <summary>
     /// „Dieser Spieler ist / nur ausgeliehen.“ (DGROUP 0x11F1, Kurzmeldung 0x0C0B8). [ORIGINAL] Datei 0x47040–0x470E4: Pool +0x1A
-    /// ist nicht der Manager (geliehener Spieler). Spur kader-rest, Teil 2 (A253).
+    /// ist nicht der Manager (geliehener Spieler). (A253).
     /// </summary>
     OnlyLoaned,
 }
@@ -118,7 +118,7 @@ public enum TransferResult
 /// Leihgebühr = Kaufpreis / 3 (Datei 0x462EB). Preis, Annahme eines Gebots, Unfair-Grenze, Tageswurf und Höhe der Angebote
 /// für eigene Spieler nach Ov 0x118 (<see cref="TransferRules"/>, <c>docs/transfer.md</c>); Wechsel der Liste aus dem
 /// Spielerpool nach 0x494EF (<see cref="ChangeList"/>), im Zug jedes Managers an Tagen mit Ereignis (<see cref="ListChangeTurn"/>,
-/// 0x54E71; #678) mit bietendem Verein nach 0x059B8.
+/// 0x54E71) mit bietendem Verein nach 0x059B8.
 /// Ein verkaufender Manager wird gefragt (<see cref="AnswerSeller"/>, 0x47655–0x47743); [APPROX] ohne Oberfläche
 /// (<see cref="Buy"/>) eine simulierte Antwort.
 /// </remarks>
@@ -132,7 +132,7 @@ public sealed partial class TransferMarket
     /// (<see cref="Club.MaxDressed"/>). [ORIGINAL] 0xF8:0x75 ist die Besitzzählung Datei 0x3CCEB (<see cref="GameState.OwnedPlayers"/>:
     /// eigener Kader, verliehene und eigene Spieler auf dem Markt); sie entfällt, wenn der Verein des Spielers (Pool +0x1D) der
     /// des Managers (Managersatz +0x14) ist (Datei 0x42CF7–0x42D1C). Ohne freien der 29 Plätze bricht 0x42CB1 ebenfalls ab
-    /// (0x7F). Spur kader-rest, Teil 2 (F089); <see cref="IsSquadFull"/>.
+    /// (0x7F; F089), siehe <see cref="IsSquadFull"/>.
     /// </summary>
     public const int MaxSquad = 29;
     public const int MaxOwnListings = 3;
@@ -147,7 +147,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Mindestbestand je Art, den ein Computerverein für einen Verkauf behält. [APPROX] Nur für Computervereine (im Original ohne
     /// Kaderplätze). Für Managervereine gibt es keine Grenze: Der Verkaufszweig Datei 0x46FD4–0x470DE prüft nur Ruhestand
-    /// (0x46DD8), drei eigene Markt-Plätze (0x47027), Besitz (0x47040) und den vollen Markt (0x42CB1); Spur kader-rest, Teil 2 (A253).
+    /// (0x46DD8), drei eigene Markt-Plätze (0x47027), Besitz (0x47040) und den vollen Markt (0x42CB1) (A253).
     /// </summary>
     public const int MinGoalkeepers = 2, MinDefenders = 4, MinForwards = 6;
 
@@ -178,13 +178,13 @@ public sealed partial class TransferMarket
 
     /// <summary>
     /// Neue Saison: Gebote verwerfen, Pool fortschreiben (<see cref="StartPoolSeason"/>), auf die Ligen umverteilen
-    /// (<see cref="DistributePoolAtSeasonChange"/>). #688 (R688-05): [ORIGINAL] Die Markt-Plätze bleiben: Der Saisonwechsel
+    /// (<see cref="DistributePoolAtSeasonChange"/>). [ORIGINAL] Die Markt-Plätze bleiben: Der Saisonwechsel
     /// (Datei 0x563AF–0x565A7) ruft den Listenwechsel 0x494EF nicht (Aufrufer nur Spielstart Datei 0x43A9F und Hauptweg 0x54E7C);
     /// Belege FILE44 (14.04.1994) → FILE46/FILE44A (10.09.1994) und FILE22 → FILE23: Liste gleich, Alter + 1, nur der eigene
     /// HOHENADL ist in den Kader zurückgekehrt (<see cref="ReturnListedPlayers"/>, vorher im Saisonhaken der Manager). Vorher
     /// als Näherung neue Liste per <see cref="ChangeList"/>.
     /// [ORIGINAL] Vertragslose stehen nicht auf der Liste (R204, siehe unten); wer bei Vertragsende einen Managerverein verlässt,
-    /// ist ganz verloren (R15-E3 = C, <see cref="GameState"/> Leave in Transfer.SeasonEnd.cs; Pool +0x1A bleibt Manager).
+    /// ist ganz verloren (<see cref="GameState"/> Leave in Transfer.SeasonEnd.cs; Pool +0x1A bleibt Manager).
     /// [APPROX] Neue Listing-Identitäten (eine noch gehaltene Referenz aus der Vorsaison ist ungültig), Spieltag des Eintrags 0;
     /// Sperren nach abgelehnten Geboten bleiben am Platz. Die Spieler der Markt-Plätze sind im Remake die Poolspieler selbst: Sie
     /// altern mit dem Pool, Umbenennen und Laufbahnende treffen nur freie Plätze.
@@ -212,13 +212,12 @@ public sealed partial class TransferMarket
                 FromPool = true,
                 RejectedBy = listing.RejectedBy,
             });
-        // [ORIGINAL] R204 (Spur kader, Teil 3; R15-D4 = A, R15-E3 = C): Vertragslose kommen nicht auf die Liste. Vertragsende in
+        // [ORIGINAL] R204: Vertragslose kommen nicht auf die Liste. Vertragsende in
         // einem Managerverein (Datei 0x27DE3–0x27E9D) gibt nur den Kaderplatz frei (0x108:0x48 = Datei 0x425B6, ohne Pool +0x1A);
         // der Spieler ist ganz verloren, der Listenwechsel zieht nur Besitzer 6. Beleg FILE44 → FILE46: KJELLBERG weder im Kader
-        // noch auf der Liste, Pool +0x1A = 0. Bis Runde 15 setzte das Remake sie zusätzlich auf die freien der zehn Plätze und
-        // ließ sie vertragslos (Näherung, inzwischen behoben: R204, R15-E3 = C).
+        // noch auf der Liste, Pool +0x1A = 0.
         StartPoolSeason(game, game.Random);
-        // [ORIGINAL] 0x07C7E nach den neuen Namen (Spur kader-transfer, Teil 5); Teil des Tageslaufs 0x54C9F, den es im Modus
+        // [ORIGINAL] 0x07C7E nach den neuen Namen; Teil des Tageslaufs 0x54C9F, den es im Modus
         // „nur Weltkugel“ nicht gibt (0x54CEE).
         if (!game.WorldOnly)
             DistributePoolAtSeasonChange(game, game.Random);
@@ -254,18 +253,17 @@ public sealed partial class TransferMarket
         UpdatedDay = game.PlayedMatchDays;
         if (_pool.Count == 0)
             BuildPool(game, random, TransferPoolLayout.Original, new HashSet<string>());
-        // Spur pool (#743): Startkader in ihre Poolplätze (Datei 0x5B0BB–0x5B2BE); Import: keine vorgemerkt. A411 (#1085): auch im
+        // Startkader in ihre Poolplätze (Datei 0x5B0BB–0x5B2BE); Import: keine vorgemerkt. A411: auch im
         // Modus „nur Weltkugel“ (BuildPool).
         SeatManagerSquads(game);
-        DistributePoolAtStart(game, random); // [ORIGINAL] 0x057E3 vor dem ersten Listenwechsel (Spur kader-transfer, Teil 5)
+        DistributePoolAtStart(game, random); // [ORIGINAL] 0x057E3 vor dem ersten Listenwechsel
         ChangeList(game, random);
     }
 
     /// <summary>
-    /// Markt des Spielstarts (Spur zufallsstrom, Teil 3; N3 = B) aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der
+    /// Markt des Spielstarts aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der
     /// Stelle des Originals nach Spielvorbereitung und Wanderung: [ORIGINAL] Datei 0x43A83 → 0x057E3
-    /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). Vorher eigene Quelle vor der
-    /// Wanderung. [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C; Teil 4:
+    /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C;
     /// <see cref="GameState.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
     /// </summary>
     /// <param name="afterDistribution">Schritt zwischen Verteilen und erstem Listenwechsel (Spielstart: DEB-Pokal auslosen).</param>
@@ -308,7 +306,7 @@ public sealed partial class TransferMarket
     /// „Schon 29 Mann / im Team.“ beim Kauf oder bei der Leihe eines Spielers aus <paramref name="playerClub"/>. [ORIGINAL]
     /// „Kaderplatz anlegen“ Datei 0x42CB1 mit Grenze 0x1D: Ist der Verein des Spielers (Pool +0x1D) nicht der des Managers
     /// (Datei 0x42CF7–0x42D1C), bricht ein Besitz von mehr als 28 Spielern ab (0xF8:0x75 = 0x3CCEB, Datei 0x42D1E–0x42D44,
-    /// <see cref="GameState.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. Spur kader-rest, Teil 2 (F089).
+    /// <see cref="GameState.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
     /// </summary>
     public static bool IsSquadFull(GameState game, Manager manager, Club playerClub)
     {
@@ -368,7 +366,7 @@ public sealed partial class TransferMarket
     /// <see cref="TransferRules.Accepts"/> (Listenpreis, bei Leihe / 3), abgelehnt → Sperre <see cref="TransferListing.RejectedBy"/>
     /// (0x472F4); wie im Original fällt die Annahme vor der Geldprüfung (0x472C8 vor 0x474F0). Von einem anderen Manager
     /// erst die Geldprüfung, dann die Unfair-Grenze <see cref="TransferRules.IsFair"/> auf dem frischen Wert (0x474F0 vor
-    /// 0x47546, R8-C02). [APPROX] Ohne Oberfläche ersetzt eine simulierte Antwort die Frage an den verkaufenden Manager
+    /// 0x47546). [APPROX] Ohne Oberfläche ersetzt eine simulierte Antwort die Frage an den verkaufenden Manager
     /// (Original 0x47655–0x47743, im Remake <see cref="AnswerSeller"/>): ab dem geforderten Betrag sicher, darunter bis 85 %
     /// mit sinkender Wahrscheinlichkeit; abgelehnt sperrt wie „Nein !“. Vertragslose Spieler (Ablöse 0) kommen immer.
     /// </summary>
@@ -476,7 +474,7 @@ public sealed partial class TransferMarket
         if (!loan)
         {
             // [ORIGINAL] Datei 0x477E7: der neue Kaderplatz (0x42CB1) zieht Belastung und Tendenz vor der Verhandlung 0x4786A
-            // (Spur kaderplatz-werte, A674); Startgehalt (0x42F11) und Verhandlung rechnen an diesem Platz (Wert 0x4A0A7; A951).
+            // (A674); Startgehalt (0x42F11) und Verhandlung rechnen an diesem Platz (Wert 0x4A0A7; A951).
             var start = SquadSlotRules.Roll(game.Random);
             purchase = new TransferPurchase(listing, manager, offer, Contracts.PurchaseYears, 0) { NewSlot = start };
             purchase = purchase with { Salary = Contracts.ValueSalary(game, purchase) };
@@ -489,10 +487,10 @@ public sealed partial class TransferMarket
     private SponsorSubsidyOffer? Complete(GameState game, TransferListing listing, Manager manager, long offer, bool loan,
         SlotStart? newSlot = null)
     {
-        // [ORIGINAL] Spur kaderplatz-werte (A674, A545): Kauf 0x477E7 legt einen neuen Kaderplatz an (0x42CB1). Ohne Leihe bleibt er
+        // [ORIGINAL] (A674, A545): Kauf 0x477E7 legt einen neuen Kaderplatz an (0x42CB1). Ohne Leihe bleibt er
         // (Über-/Unterzahl 0, Belastung und Tendenz neu, Zähler aus dem Pool; vom Manager mit Strafen und Verletzung, 0x4787D–0x478CB);
         // bei der Leihe kopiert 0x47907 den Markt-Platz darüber, verbraucht ist der Zufall (Belastung, Tendenz); das Leihgehalt des
-        // neuen Platzes bleibt (Datei 0x4783A, 0x47929; Spur kader-regeln A118, Contracts.LoanSalary).
+        // neuen Platzes bleibt (Datei 0x4783A, 0x47929 A118, Contracts.LoanSalary).
         var start = newSlot ?? SquadSlotRules.Roll(game.Random);
         var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, game.Random) : 0;
         if (!loan)
@@ -543,12 +541,11 @@ public sealed partial class TransferMarket
     /// auf). Der Pool-Satz behält Besitzer = Manager und Verein (+0x1D). Beleg FILE40 → FILE41 (HOHENADL, re-runde-14 A380).
     /// [ORIGINAL] Listenpreis = +0x2C des Kaderplatzes (<see cref="Player.PurchasePrice"/>, mit dem Platz kopiert, Datei 0x470C4):
     /// HOHENADL FILE40 Kaderplatz +0x2C = 316.000 DM → FILE41 Markt-Platz 316.000 DM, Bild <c>file40_04</c> „316.000 DM (K)“,
-    /// Leihgebühr „105.333 DM (L)“ = Preis / 3. [APPROX] Ohne Kaufpreis (0, Altstände vor kader-transfer) der Preis aus dem
+    /// Leihgebühr „105.333 DM (L)“ = Preis / 3. [APPROX] Ohne Kaufpreis (0, Altstände) der Preis aus dem
     /// Spielerwert (<see cref="Price"/>).
-    /// [ORIGINAL] Reihenfolge der Prüfungen (Spur kader-rest, Teil 2, A253): Ruhestand +0x18 Bit 0x80 (Datei 0x46DD8,
+    /// [ORIGINAL] Reihenfolge der Prüfungen (A253): Ruhestand +0x18 Bit 0x80 (Datei 0x46DD8,
     /// <see cref="TransferResult.Retiring"/>), drei eigene Markt-Plätze (0x47027), Besitz Pool +0x1A (0x47040,
-    /// <see cref="TransferResult.OnlyLoaned"/>), voller Markt (0x42CB1). Eine Mindestbesetzung je Art gibt es nicht (bis Runde 17
-    /// als Näherung 2/4/6 wie <see cref="CanLeave"/>). Der Zweig mit Kaderplatz +0x09 Bit 0x40 (Datei 0x46E04, Angebot für den
+    /// <see cref="TransferResult.OnlyLoaned"/>), voller Markt (0x42CB1). Eine Mindestbesetzung je Art gibt es nicht. Der Zweig mit Kaderplatz +0x09 Bit 0x40 (Datei 0x46E04, Angebot für den
     /// Spieler) gehört zu <c>Transfer.Unsolicited.cs</c>.
     /// </summary>
     public TransferResult Offer(GameState game, Manager manager, Player player)
@@ -619,7 +616,7 @@ public sealed partial class TransferMarket
     /// Gutschrift beim Annehmen eines Gebots für einen eigenen Spieler auf dem Markt (Kaderplatz +0x09 Bit 0x80).
     /// [ORIGINAL] Datei 0x49332–0x49371 (Angebotsfenster 0x491F9 mit Argument 0, Aufruf 0x473FF), danach 0x4748A: Angebot −
     /// Angebot / 7 · Restlaufzeit (+0x0B) in Drittel-DM (<see cref="UnsolicitedOfferRules.MarketTransferFeeThirds"/>); das
-    /// Fenster zeigt diesen Rest als „ABLÖSESUMME“. Entscheidung Nutzer 01.11.2026.
+    /// Fenster zeigt diesen Rest als „ABLÖSESUMME“.
     /// </summary>
     public static long TransferFee(TransferBid bid) =>
         UnsolicitedOfferRules.MarketTransferFeeThirds(TransferRules.Thirds(bid.Amount), bid.Listing.Player.ContractYears) / 3;

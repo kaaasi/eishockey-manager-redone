@@ -1,7 +1,7 @@
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>
-/// Tabellenkurve im Nachrichtenfeld der Infoleiste (Spur ui-meldungen, Teil 2, M-K6): Platz nach jedem Spieltag, oben =
+/// Tabellenkurve im Nachrichtenfeld der Infoleiste: Platz nach jedem Spieltag, oben =
 /// Platz 1, rechts daneben der aktuelle Platz mit Punkt.
 /// </summary>
 /// <remarks>

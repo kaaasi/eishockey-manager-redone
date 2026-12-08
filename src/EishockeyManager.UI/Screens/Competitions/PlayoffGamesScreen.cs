@@ -98,7 +98,7 @@ public sealed record PlayoffOverview(IReadOnlyList<PlayoffSection> Sections, int
 /// <remarks>
 /// [ORIGINAL] Dieselbe Bildschirmfunktion wie „DEB-Pokalspiele“ und „WM-Endrundenspiele“ (Datei 0x32E23, Stub 0xE8:0x75) mit
 /// Wettbewerb 2, aufgerufen aus Seite 1 des Seitenwählers (Datei 0x3AA90, <see cref="LeaguePairingsPages"/>). Vermessen an
-/// <c>folge21_02150</c>, <c>folge23_02017</c> (Spur ui-rest, Ablauf <c>pixel-playoff</c>):
+/// <c>folge21_02150</c>, <c>folge23_02017</c>:
 /// <list type="bullet">
 /// <item>[ORIGINAL] Titel DGROUP 0xCD0 + 4 · 2 „Play-Off Spiele“, Knopftext DGROUP 0x650 + 4 · 2 „Liga“; Pokalbild kb\36 Quelle
 ///   (0 | 0) (Datei 0x33112–0x3312F: [bp−0xC] = 0 für Wettbewerb 2).</item>

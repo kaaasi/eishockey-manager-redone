@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur live-verschraenkt, Teil 2 (S01: A442, A450, A547, A766; <c>docs/analyse/live-spieltag.md</c>): Ein Ligaspieltag rechnet
+/// (S01: A442, A450, A547, A766; <c>docs/analyse/live-spieltag.md</c>): Ein Ligaspieltag rechnet
 /// alle Paarungen aller Ligen in einer Minutenschleife ([ORIGINAL] 0x37A62, Datei 0x37DB7–0x380CD: Ligen 0 → 2, je Liga die
 /// Paarungen des Spieltags; Nachbildung <c>tools/reverse-engineering/live/minutenschleife.py</c> Fall 1).
 /// </summary>
@@ -174,7 +174,7 @@ public sealed class LiveVerschraenktTests
         string.Join(";", day.Matches.Select(m => $"{m.Report.HomeGoals}:{m.Report.AwayGoals}:{m.Report.ShootoutGoals}:{m.Report.ShootoutHomeWins}"));
 
     /// <summary>
-    /// P3-1 (#1041, Review #1032): [ORIGINAL] 0x32AA3 nach 0x37A62: das Penaltyschießen (0x3901B nach Minute 70, Datei 0x3728B)
+    /// P3-1: [ORIGINAL] 0x32AA3 nach 0x37A62: das Penaltyschießen (0x3901B nach Minute 70, Datei 0x3728B)
     /// beginnt erst, nachdem **alle** Paarungen die Minute 70 gerechnet haben; die Penaltywürfe ziehen aus demselben Zufallsstrom wie
     /// die Minuten. Orakel von Hand mit gemeinsamem Zufallsstrom: erst alle <c>Play(70)</c>, dann alle <c>Complete</c>; die
     /// Gegenprobe (jede Paarung sofort abschließen) ergibt andere Schützen und muss sich unterscheiden (Empfindlichkeit). Rot bei der

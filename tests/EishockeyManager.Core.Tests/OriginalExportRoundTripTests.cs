@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur hok-export, Teil 2 (Rundreise): (1) jeder Original-Stand FILE01–FILE49A → Import → Export gleicht dem Klartext des
+/// Rundreise: (1) jeder Original-Stand FILE01–FILE49A → Import → Export gleicht dem Klartext des
 /// Originals bis auf die Felder in <see cref="Allowed"/> (Feldkarte: neu berechnet, Status N/U, Rundung, ungedeutet); (2) Remake →
 /// HOK → Remake → HOK ohne Abweichung, auch über vier Saisonwechsel mit passivem und aktivem Manager (Mehrsaisonprobe).
 /// </summary>
@@ -31,7 +31,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Erlaubte Abweichung: Block, Bereich im Satz (Versatz mod Satzlänge), Bedingung, Begründung. <paramref name="Records"/> bindet die
-    /// Regel an Satznummern (Versatz / Satzlänge), <paramref name="If"/> an eine Bedingung je Satz (Review 2026-11-10 B5: keine Regel
+    /// Regel an Satznummern (Versatz / Satzlänge), <paramref name="If"/> an eine Bedingung je Satz (keine Regel
     /// breiter als ihre Begründung).
     /// </summary>
     private sealed record Rule(string Block, int Record, int From, int To, string Reason, When When = When.Always,
@@ -98,7 +98,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Felder, die der Export nicht wie das Original schreiben kann. Jede Zeile nennt den Grund; die Liste ist die Abnahme von
-    /// Teil 2 („nur Abweichungen in Feldern, die die Feldkarte als neu berechnet führt“).
+    /// („nur Abweichungen in Feldern, die die Feldkarte als neu berechnet führt“).
     /// </summary>
     private static readonly Rule[] Allowed =
     [
@@ -125,7 +125,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Managersatz
         new("965B", 0x1AF, 0xF0, 0xF0, "ungedeutet"),
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
-        // A402 (Runde 23): Satz 4 (Bank) +0x18F schreibt der Export als Summe der Bankeinträge – die Regel deckt nur die übrigen Sätze.
+        // A402: Satz 4 (Bank) +0x18F schreibt der Export als Summe der Bankeinträge – die Regel deckt nur die übrigen Sätze.
         new("965B", 0x1AF, 0x18F, 0x192, "Konto: Rundung Drittel-DM → DM (Regel 4)", Records: [0, 1, 2, 3, 5]),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
@@ -133,15 +133,15 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:9657", 0x3D, 0x26, 0x3A, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365) und ungedeutete Bytes"),
         // Pool und Kaderplätze
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
-        // Spur national Teil 3 (A412, R15-E2 = C): Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
-        // eigene Kaderplätze führt (Import schreibt dessen Werte nicht mehr in den Poolspieler) und Spur kaderplatz-werte die Poolwerte
-        // getrennt hält, geben alle Stände die Grundwerte unverändert aus (0 Treffer, tote Regel nach B5).
-        // Spur saison-geld Teil 3 (K11, R15-E2 = C): Regel „+0x18 Rollenwert, das Remake führt nur die Art“ entfällt – Import und Export
+        // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
+        // eigene Kaderplätze führt (Import schreibt dessen Werte nicht mehr in den Poolspieler) und die Poolwerte
+        // getrennt hält, geben alle Stände die Grundwerte unverändert aus (0 Treffer, die Regel wäre tot).
+        // Regel „+0x18 Rollenwert, das Remake führt nur die Art“ entfällt – Import und Export
         // führen den Rollenwert als Feld (Player.RoleValue, Datei 0x5B3BB–0x5B49D), alle Stände geben ihn unverändert aus (0 Treffer).
-        // Spur pool (#743, Teil 3, R727N2-01): Besitzer +0x1A nicht mehr in der Regel – vorher deckte 0x19–0x1C ihn mit ab, ein falscher
+        // Besitzer +0x1A nicht mehr in der Regel – vorher deckte 0x19–0x1C ihn mit ab, ein falscher
         // Besitzer (Marktzwilling, verlorener Spieler, „nur Weltkugel“) blieb unbemerkt.
         new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
-        // #1160 (Spur saisonende, Review 2026-12-02 P2-1): Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
+        // Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
         // Export zurück (ApplyPoolStatistics); offen bleibt der Managerkader (0x25E30 kopiert die Ligatore erst für die Rangliste).
         new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele der Managerspieler (Kopie aus dem Kaderplatz, Datei 0x25E6E)", If: ManagerSquadPool),
         // [APPROX] Ein gelisteter Spieler hat im Original zwei Wertesätze: Pool (zählt nach der Listung weiter bzw. steht nach dem
@@ -150,23 +150,23 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele gelisteter Spieler: Pool und Marktplatz getrennt, Remake nur ein Wertesatz",
             If: MarketPool),
         new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten (Land) bzw. ohne übernommenen Kader"),
-        // #1100 (Spur saisonende, E1 = C): Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
+        // Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
         // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
-        // R727P-04: Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
+        // Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
         // vom Verdrängen eines fremden Poolsatzes durch einen Kaderspieler, dessen zweiter Poolsatz gleichen Namens auf dem Markt steht.
         new("far:8253", 33, 0x00, 0x11, "Name: Reste eines früheren Namens hinter dem Nullbyte (Export schreibt Nullbytes)", If: BehindPoolName),
-        // A093 (kaderplatz-werte, Teil 2): +0x02 = eingespielte Reihe (Player.PlayedLine); Satz 5 schreibt der Export nicht.
+        // A093 (kaderplatz-werte): +0x02 = eingespielte Reihe (Player.PlayedLine); Satz 5 schreibt der Export nicht.
         new("5DC3", 0x34, 0x02, 0x02, "Nationalkader: eingespielte Reihe des Satzes 5 (Restlücke) und ungenutzte Plätze",
             If: (stand, slot, at) => NationalSlots.Contains(slot) || UnusedSlot(stand, slot, at)),
         new("5DC3", 0x34, 0x1A, 0x1B, "ungedeutet (Kaderplatz; Markt: Sperre)"),
-        // Spur hok-import-werte: Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
+        // Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
         // in ungenutzten Plätzen, der Vereinswert der Tore im Nationalkader.
         new("5DC3", 0x34, 0x22, 0x27, "ungenutzte Kaderplätze: Reste der Vereinszähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlot),
         new("5DC3", 0x34, 0x22, 0x27, "Nationalkader: Vereinswert der Tore (Satz 5) schreibt der Export nicht (Restlücke)", Records: NationalSlots),
-        // A607 (Spur hok-import-werte): Gehalt der Marktplätze übernimmt der Import; offen bleiben Satz 5 und ungenutzte Marktplätze.
+        // A607: Gehalt der Marktplätze übernimmt der Import; offen bleiben Satz 5 und ungenutzte Marktplätze.
         new("5DC3", 0x34, 0x28, 0x2F, "Nationalkader: Gehalt; Rundung Drittel-DM; ungenutzte Marktplätze (Reste)",
             If: (stand, slot, at) => slot / SlotsPerRecord != OriginalImport.MarketRecord || UnusedSlot(stand, slot, at)),
-        // #738 (abgleich-fix, R15-E2 = C): Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
+        // Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
         // Spieler nicht mehr auf (Reihe ohne eingesetzt zählt im Original weder im Spiel noch für 0x952C); ihre Reihe deckt +0x15 unten.
         new("5DC3", 0x34, 0x10, 0x14, "Werte im Nationalkader: ein Wertesatz je Spieler (Feldkarte, Teil 4b)"),
         new("5DC3", 0x34, 0x0E, 0x0E, "Tendenzwert 0 (nicht gesetzt) übernimmt die Stufe des Nachspielens"),
@@ -200,14 +200,14 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x16, 0x17, "Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen (Import liest beide nur mit Kennzeichen)"),
         new("5DC3", 0x34, 0x19, 0x19, "verdeckte Werte der Marktplätze: ein Wertesatz je Spieler"),
         new("5DC3", 0x34, 0x09, 0x0D, "Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart", When.LaterSeason),
-        // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). #732 (abgleich-rest Teil 3): Kader von Satz 0 mit Import und Export
+        // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). Kader von Satz 0 mit Import und Export
         // wie in den übrigen Modi; die Regel „Kader des Managervereins“ (0x00–0x33 aller Kaderplätze) entfällt und mit ihr die beiden
         // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“. Übrig bleibt, was
         // sie am Nationalkader (Satz 5) mitgedeckt hat:
         new("5DC3", 0x34, 0x0B, 0x0C, "Nationalkader im Modus „nur Weltkugel“: Vertrags- und Leihbyte des Satzes 5 schreibt der Export nicht (Restlücke)", When.WorldOnly, Records: NationalSlots),
         new("5DC3", 0x34, 0x01, 0x08, "Nationalkader im Modus „nur Weltkugel“: Tor- und Spielzähler des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
         new("5DC3", 0x34, 0x20, 0x20, "Nationalkader im Modus „nur Weltkugel“: Spiele je Wettbewerb des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
-        // Spur weltkugel-satz0 (A671): Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
+        // A671: Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
         // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
         new("965B", 0x1AF, 0x177, 0x182, "Über-/Unterzahl des Nationalteams (Satz 5; Remake führt sie nur je Manager)", When.WorldOnly),
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
@@ -220,9 +220,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Stände, die (1) nicht prüft: im Menü des Markierungstags gesichert – der Import lässt den Tageswechsel nach dem Laden erneut
-    /// laufen (Ladeeigenheit, GameState.LoadQuirk.cs; Nutzer 09.11.2026 C), Börse, Zähler und Zinsen stehen danach einen Tag weiter.
-    /// Statt des Feldvergleichs prüft (1) für sie den erneuten Import des Exports (#1128, Spur hok-rundreise; FILE84A = FILE44
-    /// gepatcht, Referenz-PR #44).
+    /// laufen (Ladeeigenheit, GameState.LoadQuirk.cs), Börse, Zähler und Zinsen stehen danach einen Tag weiter.
+    /// Statt des Feldvergleichs prüft (1) für sie den erneuten Import des Exports (FILE84A = FILE44
+    /// gepatcht).
     /// </summary>
     private static readonly HashSet<string> Skipped = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
 
@@ -261,7 +261,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// R727N2-01 (Spur pool, Teil 3, #743): Der gekaufte VALLIERE steht in FILE41/43/43A/44 auf Kaderplatz 24 mit Poolindex 179, der
+    /// Der gekaufte VALLIERE steht in FILE41/43/43A/44 auf Kaderplatz 24 mit Poolindex 179, der
     /// Poolsatz 179 bleibt Marktsatz (Besitzer 4). Der Export behält beides; ohne die Marktzwilling-Regel in
     /// <c>GameState.WriteSquadsAndPool</c> schrieb er Besitzer 0 (Mutation `marketTwins` → rot, vorher von der Regel 0x19–0x1C
     /// verdeckt).
@@ -287,7 +287,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// #1160 (Review 2026-12-02 P2-1): Gegentore bzw. Tore (+0x1B) und Spiele (+0x1C) der Poolplätze ohne Managerkader überstehen die
+    /// Gegentore bzw. Tore (+0x1B) und Spiele (+0x1C) der Poolplätze ohne Managerkader überstehen die
     /// HOK-Rundreise. [ORIGINAL] FILE84 Pool 12 DIETZSCH (frei, ES WEIßWASSER): 103 Gegentore, 42 Spiele, 2640 Minuten – bester
     /// Torhüter der 2. Liga vor DE RAAF (221 Gegentore, 38 Spiele). Vorher schrieb der Export +0x1B/+0x1C als 0: nach Export und
     /// Import standen beide mit 0 Gegentoren und 0 Spielen, DE RAAF auf Platz 1.
@@ -314,7 +314,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// B5 (Review 2026-11-10): Trefferzahl je Regel über alle Stände; eine Regel ohne Treffer ist tot (zu breit gebunden oder überholt)
+    /// Trefferzahl je Regel über alle Stände; eine Regel ohne Treffer ist tot (zu breit gebunden oder überholt)
     /// und macht den Test rot.
     /// </summary>
     [GameDataFact]
@@ -344,8 +344,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         Assert.True(exported.ChecksumsValid);
         if (Skipped.Contains(file))
         {
-            // #1128: Der Export ist wieder importierbar (vorher „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“). #1145
-            // (Nutzer 01.12.2026, E2 = A): Wie im Original zählt das erneute Laden einen Tag weiter (Versatz 2, 16. April); der Tag des
+            // Der Export ist importierbar (ein früherer Fehler lautete „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“).
+            // Wie im Original zählt das erneute Laden einen Tag weiter (Versatz 2, 16. April); der Tag des
             // Remakes bleibt 216. Das Konto ist darum nicht verglichen (Tagesabschluss des 16. April).
             Assert.True(OriginalImport.SavedOnMarkerDay(original));
             var again = GameState.ImportOriginal(exported, database, Seed);

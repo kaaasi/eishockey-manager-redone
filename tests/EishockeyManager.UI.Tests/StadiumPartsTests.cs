@@ -41,7 +41,7 @@ public class StadiumPartsTests
                         var dy = e.DestY + y;
                         if (dx >= Surface.Width || dy >= StadiumScreen.ImageHeight)
                             continue;
-                        // #716 R14G4-02: fester Sollwert 0xC0 (Datei 0x3D92D, mov al, 0xC0) statt StadiumScreen.PartMask;
+                        // Fester Sollwert 0xC0 (Datei 0x3D92D, mov al, 0xC0) statt StadiumScreen.PartMask;
                         // Gegenprobe PartMask = 0x00 → rot.
                         var expected = src == 0xC0 ? back.Pixels[dy * back.Width + dx] : src;
                         if (d.Surface.Pixels[dy * Surface.Width + dx] != expected)
@@ -102,7 +102,7 @@ public class StadiumPartsTests
         Assert.Equal(OriginalDialogKind.Question, dialog.Kind);
         Assert.Equal(me.Name, dialog.Title);
         Assert.Equal("Möchten Sie Ihr Stadion ausbauen ?", dialog.Line1);
-        // R14UR-03: „Rabatt:“ + Zahl Breite 2 + „#“ (Prozentzeichen der Schrift), „Bauzeit: ca. “ + Zahl Breite 2 + „ Wochen“
+        // „Rabatt:“ + Zahl Breite 2 + „#“ (Prozentzeichen der Schrift), „Bauzeit: ca. “ + Zahl Breite 2 + „ Wochen“
         Assert.Equal("Rabatt:" + EishockeyManager.UI.Screens.Statistics.ClubStatisticsScreen.Number(screen.Quote!.Discount, 2, false) + "#", dialog.Line2);
         Assert.Equal("Bauzeit: ca. " + EishockeyManager.UI.Screens.Statistics.ClubStatisticsScreen.Number(screen.Quote.Weeks, 2, false) + " Wochen", dialog.Line3);
         Assert.Equal(("Ja.", "Nein."), (dialog.LeftText, dialog.RightText));
@@ -110,7 +110,7 @@ public class StadiumPartsTests
         // Klick daneben und rechte Maustaste lassen die Frage offen (nur Knöpfe antworten)
         d.Click(5, 5);
         Assert.True(screen.AsksConfirmation);
-        // R14UR-09: die rechte Maustaste schließt die Frage nicht – weder daneben noch auf „Ja.“ oder „Nein.“
+        // die rechte Maustaste schließt die Frage nicht – weder daneben noch auf „Ja.“ oder „Nein.“
         d.RightClick(5, 5);
         d.RightClick(StadiumScreen.YesButton.X + 5, StadiumScreen.YesButton.Y + 3);
         d.RightClick(StadiumScreen.NoButton.X + 5, StadiumScreen.NoButton.Y + 3);
@@ -127,7 +127,7 @@ public class StadiumPartsTests
     }
 
     /// <summary>
-    /// R14UR-03 / R14UR-08: Ausbau-Frage gegen DOSBox `file43_5` (Rabatt 6, 8 Wochen): je Pixelzeile der beiden Textbänder
+    /// / Ausbau-Frage gegen DOSBox `file43_5` (Rabatt 6, 8 Wochen): je Pixelzeile der beiden Textbänder
     /// Anzahl der Schriftpixel und äußerste x-Werte (Mitte 157, Zahlen mit unsichtbarer Auffüllung), Knopfkanten bei x 95 / 165.
     /// </summary>
     [GameDataFact]
@@ -171,7 +171,7 @@ public class StadiumPartsTests
     }
 
     /// <summary>
-    /// R14UR-06: Trefferflächen nach em.exe 0x3DB83–0x3DC4B – Stufe-1-Eintrag der Teile-Tabelle, Grenzen einschließlich
+    /// Trefferflächen nach em.exe 0x3DB83–0x3DC4B – Stufe-1-Eintrag der Teile-Tabelle, Grenzen einschließlich
     /// (Ziel … Ziel + Größe), Folge Verkehr, Gastronomie, Bowling, Überdachung, Kino; der erste Treffer gewinnt.
     /// </summary>
     [Theory]

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur taktik-verein, Befund (c) aus #103: Die Vereinsaufstellung kannte die Grenze von 22 Eingesetzten nicht
+/// Befund (c) aus Die Vereinsaufstellung kannte die Grenze von 22 Eingesetzten nicht
 /// (im Original derselbe Code wie beim Nationalteam, Datei 0x40E2A–0x40E61). Dazu Migration 4 → 5 und Mehrsaisonprobe.
 /// </summary>
 public class ClubDressedTests
@@ -17,7 +17,7 @@ public class ClubDressedTests
     }
 
     /// <summary>
-    /// Holt einsatzfähige Spieler eines Computervereins, bis der Kader <paramref name="size"/> Spieler hat. Teil 8 (A068):
+    /// Holt einsatzfähige Spieler eines Computervereins, bis der Kader <paramref name="size"/> Spieler hat (A068):
     /// danach stellt der Verein neu auf wie das Original nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC); die
     /// Eingesetzten der automatischen Aufstellung stehen seitdem fest und wachsen nicht mehr von selbst mit dem Kader.
     /// </summary>
@@ -61,7 +61,7 @@ public class ClubDressedTests
         var game = Create();
         var club = game.Clubs[2];
         GrowSquad(game, club, 27);
-        // Spur kader-start: Der eigene Kader ist zu Spielbeginn stärker als die zugeholten Spieler; nicht eingesetzt
+        // Der eigene Kader ist zu Spielbeginn stärker als die zugeholten Spieler; nicht eingesetzt
         // bleibt dann ein zugeholter Verteidiger statt eines Stürmers. Daher Platz im vierten Block nach Spielerart.
         var outside = club.Players.First(p => !club.IsDressed(p) && p.Role != PlayerRole.Goalkeeper);
         var slot = outside.Role == PlayerRole.Forward ? LineupSlot.Forward(3, 0) : LineupSlot.Defender(3, 0);
@@ -164,7 +164,7 @@ public class ClubDressedTests
                     Check();
             }
             Check();
-            // Runde 11 (A178/A182): kein Stärkezuschlag mehr; die eigene Taktik bleibt nur beim aktiven Manager stehen.
+            // A178/A182: kein Stärkezuschlag mehr; die eigene Taktik bleibt nur beim aktiven Manager stehen.
             Assert.All(others, c => Assert.Equal(TacticMode.Auto, c.Tactics.EffortMode));
             Assert.Equal(active ? Tactics.MaxEffort : 80, club.Tactics.EffectiveEffort(0, 0));
 

@@ -4,8 +4,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur saison-geld Teil 2 (Runde 25): F06 (A888, Banden je Feld) und F08 (A512 Baufirmen, A526 Sommerpause je Manager,
-/// A509 Bau ohne Ziel). Belege: docs/archiv/analyse/re-abweichungen.md Abschnitte F06 und F08. Gegen den Stand eaf8621 rot.
+/// F06 (A888, Banden je Feld) und F08 (A512 Baufirmen, A526 Sommerpause je Manager,
+/// A509 Bau ohne Ziel). Belege: docs/archiv/analyse/re-abweichungen.md Abschnitte F06 und F08. Gegen den alten Stand rot.
 /// </summary>
 public class BoardContractConstructionTests
 {
@@ -119,7 +119,7 @@ public class BoardContractConstructionTests
 
     /// <summary>
     /// [ORIGINAL] Sommerschleife Datei 0x564D2–0x56593 (f08_sommerpause.py): je Tag und je Manager verschränkt – Baufirmen, Werbeangebote
-    /// und Talentsuche von Manager 0, dann dieselben von Manager 1, danach die Börse (einmal je Tag, #188). Orakel am 15. Mai (Angebotstag)
+    /// und Talentsuche von Manager 0, dann dieselben von Manager 1, danach die Börse (einmal je Tag). Orakel am 15. Mai (Angebotstag)
     /// aus den Einzelteilen in dieser Folge; vorher erst die Baufirmen aller, dann die Angebote aller.
     /// </summary>
     [Fact]
@@ -191,13 +191,10 @@ public class BoardContractConstructionTests
     {
         (string Print, long Sponsors, int MultiField) Run()
         {
-            // Startwert 8 statt 7 seit Spur tagesabschluss (#1018): Der Tagesabschluss je Manager verschiebt den Strom; mit 7 kam
-            // aktiv zufällig kein Vertrag über mehrere Felder mehr zustande (Zusicherung unten).
-            // Fixlauf live-verschraenkt, Rebase auf main 9d9ae39 (Runde 26, R21-D2 = A, R15-E2 = C): Saat 9 statt 8 – verschränkte
-            // Liga- und Pokaltermine (0x37A62, #1032) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330, #1034) zusammen
-            // ergeben einen anderen Zufallsverlauf als jede Änderung allein; bei 8 schließt der aktive Manager keinen Bandenvertrag
-            // über mehrere Felder (Vorbedingung), 9 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von
-            // 5d491e5 (alter Head) + Saat 9 grün. Die Probe hängt an der Saat.
+            // Startwert 9: Der Tagesabschluss je Manager, verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je
+            // Manager (0x3CFA0, Datei 0x3D330) ergeben zusammen einen anderen Zufallsverlauf als jede Änderung allein; bei 8
+            // schließt der aktive Manager keinen Bandenvertrag über mehrere Felder (Vorbedingung, Zusicherung unten), bei 9
+            // dagegen passiv und aktiv. Die Probe hängt an der Saat.
             var game = TwoManagers(9);
             var me = game.Managers[0];
             long sponsors = 0;

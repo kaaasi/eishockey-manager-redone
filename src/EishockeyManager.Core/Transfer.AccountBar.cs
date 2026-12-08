@@ -16,7 +16,7 @@ public sealed partial class GameState
     /// jedem anderen Manager und der Bank (Forderungen samt Sparbuch); Saldo = Konto + Anlagen − Schulden.
     /// [ORIGINAL] Anlagen Datei 0x46464–0x46500: Σ Stückzahl · Kurs, dazu für jeden Satz i = 0–4 außer dem eigenen −Feld(i, ich),
     /// wenn negativ – das gespiegelte Darlehensfeld, also der positive Saldo je Partner wie bei <see cref="TotalDebts"/>
-    /// (Spur kader-rest, Teil 3, A196).
+    /// (A196).
     /// </summary>
     public TransferAccountBar TransferAccount(Manager manager)
     {

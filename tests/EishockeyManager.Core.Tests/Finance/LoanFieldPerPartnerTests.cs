@@ -5,7 +5,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spur kader-rest (Runde 17), Teil 3 – A196: „Schulden gesamt“ (0x57768) und die Kontoleiste der Transferliste (0x463CC) lesen je
+/// – A196: „Schulden gesamt“ (0x57768) und die Kontoleiste der Transferliste (0x463CC) lesen je
 /// Partner ein gespiegeltes Darlehensfeld (Managersatz +0x19B + 4 · i). Probe: Export in das Originalformat, dort nach dem Code
 /// des Originals gerechnet, gleich den Werten des Remakes.
 /// </summary>
