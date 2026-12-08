@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Statistics;
 
 /// <summary>
-/// „Früher“ (Statistiken → Früher): Verlauf des Managers am Zug über alle Saisons – Diagramme für Europacup,
+/// „Verein“ (Statistiken → Verein): Verlauf des Managers am Zug über alle Saisons – Diagramme für Europacup,
 /// DEB-Pokal und Liga, darunter die Saison im Klartext. Zeigt nur vorhandenen Zustand; die Pfeile blättern.
 /// </summary>
 /// <remarks>

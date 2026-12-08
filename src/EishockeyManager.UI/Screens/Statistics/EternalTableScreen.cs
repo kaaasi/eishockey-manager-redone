@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Statistics;
 
 /// <summary>
-/// „Ewige Tabelle“ (Statistiken → Totale): Punkte und Titel aller Vereine über alle Saisons, darunter die Ewige
+/// „Ewige Tabelle“ (Statistiken → Früher): Punkte und Titel aller Vereine über alle Saisons, darunter die Ewige
 /// Bilanz des Managers am Zug. Zeigt nur vorhandenen Zustand; die Pfeile verschieben die Liste.
 /// </summary>
 /// <remarks>
@@ -133,12 +133,22 @@ public sealed class EternalTableScreen : Screen
     }
 }
 
-/// <summary>Anmeldung im Hauptmenü: Statistiken → Totale (Ewige Tabelle) und Früher.</summary>
+/// <summary>
+/// Anmeldung im Hauptmenü: Statistiken → Früher (Ewige Tabelle). [ORIGINAL] Menüsprung Datei 0x457E1, Index 1 → 0x2E356;
+/// Handbuch S. 32–33.
+/// </summary>
+internal static class EternalTableMenuEntries
+{
+    [MenuEntry("Früher")]
+    private static Screen Open(ScreenHost host, Screen back) => new EternalTableScreen(host, back);
+}
+
+/// <summary>
+/// Anmeldung im Hauptmenü: Statistiken → Verein (Verlauf). [ORIGINAL] Menüsprung Datei 0x457E1, Index 2 → 0x2C1EE;
+/// Handbuch S. 32–33.
+/// </summary>
 internal static class HistoryMenuEntries
 {
-    [MenuEntry("Totale")]
-    private static Screen Eternal(ScreenHost host, Screen back) => new EternalTableScreen(host, back);
-
-    [MenuEntry("Früher")]
-    private static Screen History(ScreenHost host, Screen back) => new HistoryScreen(host, back);
+    [MenuEntry("Verein")]
+    private static Screen Open(ScreenHost host, Screen back) => new HistoryScreen(host, back);
 }

@@ -38,7 +38,7 @@ public sealed class EternalEntry
     public int EuropeanCupWins { get; set; }
 }
 
-/// <summary>Abschneiden in der Liga für „Früher“ (em.exe kodiert Platz &lt; 50, 0x33–0x35 = Play-Off-Aus, 0x80 = Meister).</summary>
+/// <summary>Abschneiden in der Liga für den Verlauf (Statistiken → Verein) (em.exe kodiert Platz &lt; 50, 0x33–0x35 = Play-Off-Aus, 0x80 = Meister).</summary>
 public enum LeagueOutcome
 {
     Rank,
@@ -48,7 +48,7 @@ public enum LeagueOutcome
     GermanChampion,
 }
 
-/// <summary>Ergebnis eines Pokals für „Früher“.</summary>
+/// <summary>Ergebnis eines Pokals für den Verlauf (Statistiken → Verein).</summary>
 public enum CupOutcome
 {
     NotParticipating,
@@ -56,7 +56,7 @@ public enum CupOutcome
     Winner,
 }
 
-/// <summary>Eine Saison eines Managers für „Früher“: Verein, Liga, Platz, DEB-Pokal, Europapokal.</summary>
+/// <summary>Eine Saison eines Managers für den Verlauf (Statistiken → Verein): Verein, Liga, Platz, DEB-Pokal, Europapokal.</summary>
 public sealed record ManagerSeasonHistory(
     int Season, int Club, League League, int Rank, LeagueOutcome LeagueOutcome,
     CupOutcome Deb, int DebRound, CupOutcome Europe, bool EuropeFinalRound);
@@ -129,7 +129,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Saisonende (29. April): Ewige Tabelle, Ewige Bilanz der Manager und „Früher“ fortschreiben. Wird aus
+    /// Saisonende (29. April): Ewige Tabelle, Ewige Bilanz der Manager und den Verlauf fortschreiben. Wird aus
     /// <see cref="FinishSeason"/> nach dem Zwangsabstieg aufgerufen (vorher aus
     /// <c>GameState.Integration.cs</c> davor); ein zweiter Aufruf in derselben Saison ändert nichts.
     /// </summary>

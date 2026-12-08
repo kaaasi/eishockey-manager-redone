@@ -67,7 +67,7 @@ public sealed record InnerMove(League Lower, int Slot, int Club);
 /// <summary>Abschneiden eines Managers in einer Saison (Fenster „Saisonende“).</summary>
 public sealed record ManagerSeasonResult(int Manager, int Club, League League, int Rank, long Premium, IReadOnlyList<SeasonEvent> Events);
 
-/// <summary>Ergebnis einer abgeschlossenen Saison – Grundlage für „Saisonende“ und die Statistik „Früher“.</summary>
+/// <summary>Ergebnis einer abgeschlossenen Saison – Grundlage für „Saisonende“ und den Verlauf (Statistiken → Verein).</summary>
 public sealed class SeasonRecord
 {
     public required int Season { get; init; }

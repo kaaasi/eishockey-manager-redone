@@ -178,21 +178,21 @@ Fortgeschrieben genau einmal je Saison am 29. April (Anschluss in `GameState.Int
 | Ewige Tabelle je Saison: Ligaplatz p (0-basiert) → 12 − p, dazu 40 (Bundesliga) bzw. 20 (2. Liga); ohne Liga 0; Meister +15, als Bundesligist +10; Erster einer unteren Liga +3; DEB-Pokalsieger +25; Europacupsieger +40 | 0x5667A; Video 16:38 (Berliner SC 5, Mannheim 52, Düsseldorf 116 nach einer Saison) |
 | Titelzähler Meister, DEB-Pokal, Europapokal je Verein | 0x2E730 (Vereinsstruktur 0x82A3 + 80 · Verein) |
 | Ewige Bilanz des Managers: Punkte, Tore, Siege, Niederlagen, Unentschieden aus den Ligaspielen, zu Hause/auswärts | Managerstruktur 0x9796 ff.; Video 16:38 (44 Spiele nach einer Saison) |
-| „Früher“: je Saison Liga (Platz bzw. Play-Off-Aus 0x33–0x35 bzw. Meister 0x80), DEB-Pokal-Runde/SIEGER, Europacup Gruppe/Endrunde/SIEGER/Nicht im Wettbewerb | 0x2C099, 0x2C9D6 |
-| `[APPROX]` 48 statt 42 Vereine in der Ewigen Tabelle | – |
+| Verlauf (Kachel „Verein“): je Saison Liga (Platz bzw. Play-Off-Aus 0x33–0x35 bzw. Meister 0x80), DEB-Pokal-Runde/SIEGER, Europacup Gruppe/Endrunde/SIEGER/Nicht im Wettbewerb | 0x2C099, 0x2C9D6 |
+| 42 Vereine in der Ewigen Tabelle (Strukturindex 0–41, A197); die Plätze 42–47 fehlen | `archiv/analyse/re-saisonwechsel.md` §3, DOSBox-Beleg; `Core/StatisticsHistory.cs` |
 
 ### Bildschirme
 
-- **„Ewige Tabelle“** (Statistiken → Totale, `UI/Screens/Statistics/EternalTableScreen.cs`): Funktion 0x2E356.
+- **„Ewige Tabelle“** (Statistiken → Früher, `UI/Screens/Statistics/EternalTableScreen.cs`): Funktion 0x2E356.
   Fenster (50 \| 23) 9 × 6 und (50 \| 154) 9 × 4, Pokale kb\36, Pfeile kb\4 (20 \| 0) bei (165 \| 30), Liste über Zwischenbild
   (Zeile 6 + 6 n) mit Ausschnitt nach (57 \| 58), unten Bilanz des Managers am Zug. Pixelvergleich gegen `oberflaeche_1638`
   (Listen- und Wertebereiche maskiert): mittlere Abweichung 7,2, 1,2 % > 40.
-- **„Früher“** (`HistoryScreen.cs`): Funktion 0x2C1EE. Drei Diagrammfenster mit Achsen (Farbe 6) und Textfeld; rote
+- **Verlauf** (Statistiken → Verein, `HistoryScreen.cs`): Funktion 0x2C1EE. Drei Diagrammfenster mit Achsen (Farbe 6) und Textfeld; rote
   Markierung der angezeigten Saison (Farbe 16). Pixelvergleich gegen `oberflaeche_1652` (Text maskiert): 5,9, 1,1 % > 40.
   `[APPROX]` Balkenhöhen und -farbe.
 
-„Spieler“, „Fairplay“ und „Verein“ sind umgesetzt (Abschnitte der Spuren `statistiken` und `statistiken-verein` unten);
-„WM-Statistik“ gehört zur Spur `nationalteam`. Nur die Über-/Unterzahl-Zähler im Bildschirm „Verein“ warten noch auf den
+„Spieler“, „Fairplay“ und „Totale“ (Serien) sind umgesetzt (Abschnitte der Spuren `statistiken` und `statistiken-verein` unten);
+„WM-Statistik“ gehört zur Spur `nationalteam`. Nur die Über-/Unterzahl-Zähler im Bildschirm „Totale“ warten noch auf den
 Anschluss in der Minutenrechnung (Spur `spielstaerke-manager`).
 
 ## Statistiken Spieler und Fairplay, Einzelprämien (Spur `statistiken`, Runde 8)
@@ -203,7 +203,7 @@ Einzelprämien), `UI/Screens/Statistics/PlayerStatisticsScreen.cs`, `FairplayScr
 
 | Regel | Fundstelle |
 |---|---|
-| Menü Statistiken: Sprungtabelle cs:0x2927 der Hauptmenüschleife – 0x2D5AE, 0x2E356 (Totale), 0x2C1EE (Früher), 0x25E30(0) **Spieler**, 0x2A1E0(1) **Fairplay**, 0x3ADE1 (WM-Statistik). Für „Verein“ bleibt damit **0x2D5AE** („!Serien“, „(noch keine...)“, Zuschauerschnitt 0x2DB79) – nicht 0x4D385 | Datei 0x457E1–0x45821 |
+| Menü Statistiken: Sprungtabelle cs:0x2927 der Hauptmenüschleife – 0x2D5AE **Totale** (Serien: „!Serien“, „(noch keine...)“, Zuschauerschnitt 0x2DB79 – nicht 0x4D385), 0x2E356 **Früher** (Ewige Tabelle), 0x2C1EE **Verein** (Verlauf), 0x25E30(0) **Spieler**, 0x2A1E0(1) **Fairplay**, 0x3ADE1 (WM-Statistik); Kachelfolge im DOSBox-Lauf `statistik-kacheln` bestätigt (`analyse/dosbox-belege-1194-1195.md`) | Datei 0x457E1–0x45821 |
 | Rangliste: Torhüter ab 400 Minuten nach −(Gegentore · 6000 / Minuten), Feldspieler nach Toren, Vorlagen oder beiden; Austauschsortierung, bei Gleichstand weniger Spiele vorn | 0x25F4E–0x26145 |
 | Aufnahme: nur Vereine der Liga des Managers; Feldspieler ab 2 Scorerpunkten, Torhüter ab 399 Minuten; höchstens 12 Feldspieler und 3 Torhüter; Ansicht „Manager“ blendet andere Vereine aus, der Platz bleibt | 0x26365–0x26994 |
 | Strafminuten je Verein nur am Ligaspieltag (Code 7), Rücksetzen nach den Prämien | 0x35967, 0x5647A |
@@ -213,9 +213,9 @@ Einzelprämien), `UI/Screens/Statistics/PlayerStatisticsScreen.cs`, `FairplayScr
 | Knöpfe nie gedrückt (0x4BFF2: Zustand immer 0), Ansichtsknöpfe „LIGA“/„MANAGER“ (DGROUP 0x974/0x978), Text Mini Farbe 29, Schatten 1, Grundlinie y + 7 (Spur `statistiken-verein`, am Video bestätigt) | 0x4C154–0x4C188 |
 | Klick auf einen Spieler, der im Kader eines Managers steht, öffnet das Spielerdaten-Fenster für diesen Manager (Spur `statistiken-verein`) | 0x26B13–0x26BF5 |
 
-Pixelvergleich und Bildschirm „Verein“: Abschnitt der Spur `statistiken-verein` unten.
+Pixelvergleich und Bildschirm „Totale“ (Serien): Abschnitt der Spur `statistiken-verein` unten.
 
-## Statistik „Verein“, Pixelvergleich der Statistik-Bildschirme (Spur `statistiken-verein`, Runde 8, Welle 3)
+## Statistik Serien (Kachel „Totale“), Pixelvergleich der Statistik-Bildschirme (Spur `statistiken-verein`, Runde 8, Welle 3)
 
 Umsetzung: `Core/StatisticsClub.cs` (Serien, Rekorde, Über-/Unterzahl, Torquoten, Benötigter Schnitt, Schulden),
 `UI/Screens/Statistics/ClubStatisticsScreen.cs`; Ablauf `statistiken-verein` in `Tools/Scenarios/StatistikenVerein.cs`.

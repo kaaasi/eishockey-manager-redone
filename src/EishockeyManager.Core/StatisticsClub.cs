@@ -87,7 +87,7 @@ public sealed partial class GameState
     }
 }
 
-/// <summary>Zeilen der Serien im Bildschirm „Verein“ (Texte DGROUP 0xADC, Einträge 1–7).</summary>
+/// <summary>Zeilen der Serien im Bildschirm „Totale“ (Texte DGROUP 0xADC, Einträge 1–7).</summary>
 public enum SeriesKind
 {
     Won = 0,
@@ -262,7 +262,7 @@ public static class PowerPlay
     }
 }
 
-/// <summary>Werte des Bildschirms „Verein“ für einen Manager (alles nur gelesen).</summary>
+/// <summary>Werte des Bildschirms „Totale“ für einen Manager (alles nur gelesen).</summary>
 public sealed partial class GameState
 {
     /// <summary>
@@ -350,7 +350,7 @@ public sealed partial class GameState
 public sealed partial class ManagerFinance
 {
     /// <summary>
-    /// Zuschauerstatistik nur lesen (Bildschirm „Verein“): ohne angelegte Statistik eine leere, ohne sie im Zustand
+    /// Zuschauerstatistik nur lesen (Bildschirm „Totale“): ohne angelegte Statistik eine leere, ohne sie im Zustand
     /// anzulegen (<see cref="HomeStatistics"/> legt sie beim ersten Zugriff an).
     /// </summary>
     public StadiumStatistics HomeStatisticsReadOnly => _homeStatistics ?? new StadiumStatistics();

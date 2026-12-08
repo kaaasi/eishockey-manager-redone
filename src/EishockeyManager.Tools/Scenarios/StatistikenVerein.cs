@@ -42,7 +42,7 @@ internal static class StatistikenVerein
 
     private static void Verein(ScreenDriver d, string prefix)
     {
-        d.OpenTile("Verein");
+        d.OpenTile("Totale");
         d.Move(300, 230); d.Save(prefix + "_verein");
         d.Press(Key.Escape);
     }

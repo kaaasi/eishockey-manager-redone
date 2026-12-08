@@ -52,7 +52,7 @@ public class ChampionPhotoHistoryBarsTests
         Assert.Equal([(12, 29, (byte)30)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Winner }, 30));
     }
 
-    /// <summary>Bildschirm „Früher“: Meisterbalken bis y 101 in Farbe 30 (vorher Farbe 7 und 72 Pixel hoch).</summary>
+    /// <summary>Verlauf (Kachel „Verein“): Meisterbalken bis y 101 in Farbe 30 (vorher Farbe 7 und 72 Pixel hoch).</summary>
     [GameDataFact]
     public void HistoryScreen_DrawsChampionBarInColor30()
     {
@@ -63,7 +63,7 @@ public class ChampionPhotoHistoryBarsTests
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var map = (Dictionary<int, List<ManagerSeasonHistory>>)field.GetValue(game)!;
         map[game.CurrentManager] = [Season(League.Bundesliga, 1, LeagueOutcome.GermanChampion) with { Club = game.ActiveManager.ClubIndex }];
-        d.OpenTile("Früher");
+        d.OpenTile("Verein");
         d.Frame();
         Assert.IsType<HistoryScreen>(d.Host.Current);
         byte At(int x, int y) => d.Surface.Pixels[y * Surface.Width + x];

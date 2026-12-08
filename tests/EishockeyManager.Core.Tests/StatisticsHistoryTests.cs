@@ -2,7 +2,7 @@ using EishockeyManager.Core;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Ewige Tabelle, Ewige Bilanz und „Früher“.</summary>
+/// <summary>Ewige Tabelle, Ewige Bilanz und Verlauf.</summary>
 public class StatisticsHistoryTests
 {
     private static GameState Create(int seed, params int[] clubs)
@@ -95,7 +95,7 @@ public class StatisticsHistoryTests
 
     /// <summary>
     /// Mehrsaisonprobe: fünf Saisons = vier Saisonwechsel, passiver und aktiver Manager im Hot-Seat.
-    /// Die Ewige Tabelle wächst je Saison genau um die Formelpunkte, jede Saison steht genau einmal in „Früher“,
+    /// Die Ewige Tabelle wächst je Saison genau um die Formelpunkte, jede Saison steht genau einmal im Verlauf,
     /// die Ewige Bilanz zählt 44 Ligaspiele je Saison – auch wenn der aktive Manager zwischendurch Geld bewegt.
     /// </summary>
     [Fact]

@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Statistics;
 
 /// <summary>
-/// Statistiken → Verein: Serien, Über-/Unterzahl, Zuschauer, Finanzen und Einnahmen/Ausgaben je Monat des Managers am
+/// Statistiken → Totale: Serien, Über-/Unterzahl, Zuschauer, Finanzen und Einnahmen/Ausgaben je Monat des Managers am
 /// Zug. Zeigt nur vorhandenen Zustand; jeder Klick oder jede Taste schließt.
 /// </summary>
 /// <remarks>
@@ -393,8 +393,12 @@ public sealed class ClubStatisticsScreen : Screen
     }
 }
 
+/// <summary>
+/// Anmeldung im Hauptmenü: Statistiken → Totale (Serien). [ORIGINAL] Menüsprung Datei 0x457E1, Index 0 → 0x2D5AE;
+/// Handbuch S. 32–33.
+/// </summary>
 internal static class ClubStatisticsMenuEntries
 {
-    [MenuEntry("Verein")]
+    [MenuEntry("Totale")]
     private static Screen Open(ScreenHost host, Screen back) => new ClubStatisticsScreen(host, back);
 }

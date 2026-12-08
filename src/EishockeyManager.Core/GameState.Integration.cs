@@ -105,7 +105,7 @@ public sealed partial class GameState
         // Den Stadionbau des Tages rechnet MainPathDailyRunAndBuild je Manager nach 0x07169 (Datei 0x552C3).
         var stadiumWeek = AdvanceMainPathFinance(day);
 
-        // Ewige Tabelle, Ewige Bilanz und „Früher“ schreibt
+        // Ewige Tabelle, Ewige Bilanz und Verlauf schreibt
         // FinishSeason nach Zwangsabstieg und Austausch fort (em.exe Datei 0x563AF).
 
         // Kleine Wanderung der Teamwerte zweimal je Woche (0x5525A–0x55292): Datei 0x55204 zählt DGROUP 0x3B7 nach den Spielen des Vortags weiter, Talentsuche, Wanderung und
