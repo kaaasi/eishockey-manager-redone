@@ -63,6 +63,8 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | `handbuch` | Nachtrag (parallel) | Abgleich Handbuch ↔ Remake | Opus 5.5, Review Sonnet 5.5 | Abgleich mit Code und em.exe, wenig Fehldeutung |
 | `dosbox-belege` | Nachtrag 2 | Belege #1194/#1195 per DOSBox-Skript, lokale Session JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | Skript erweitern, Original bedienen |
 | `statistik-tabelle` | Nachtrag 2, nach `dosbox-belege` | #1194 Kacheln, #1195 Tabelle nach dem Spieltag | Opus 5.5, Erstreview Sonnet 5.5 | Ablauf nach dem Spieltag, em.exe |
+| `dosbox-d-reste` | Nachtrag 3 | Belege offene D-Einträge und Handbuch-Punkte 1.3, lokale Session | Opus 5.5, Review Sonnet 5.5 | Stände herstellen, Original bedienen |
+| `dosbox-pixel` | Nachtrag 3, nach `dosbox-d-reste` | Bildschirmfotos aller Bildschirme (lokal), Pixelabgleich K (Cloud) | Opus 5.5, Review Sonnet 5.5 | viele Bildschirme, Bewertung je Abweichung |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
 Plan-Review Sonnet 5.5.
@@ -178,6 +180,46 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** rote Tests zuerst (Kachel öffnet falschen Bildschirm; Schalter ohne Wirkung), Bildschirmfotos gegen die Belege,
   `[ORIGINAL]` mit Fundstelle; Erstreview mit allen drei Läufen.
 - **Status:** Go Nutzer 08.12.2026; Start nach Merge von `dosbox-belege`.
+
+### Spur `dosbox-d-reste` – offene D-Einträge und Handbuch-Punkte im Original belegen (Nachtrag 08.12.2026)
+
+- **Entscheidung Nutzer 08.12.2026:** DOSBox-Gruppen 1 (offene D), 2 (Handbuch 1.3) und 4 (Pixel K) in Runde 30, Gruppe 3
+  (Verlaufsvergleich N Tage) bleibt in Runde 31 (P1/P3).
+- **Ort:** lokale Claude-Code-Session auf JK-NUC6CAY (`tools/dosbox/ablauf.ps1`, feste DOS-Uhr), Start durch den Nutzer mit dem
+  Kurzaufruf unten; Bilder und Stände legt die Session selbst im Referenz-Repo ab und mergt sie (Nutzer 08.12.2026).
+- **Teile:** 1. Offene D aus `docs/analyse/restliste-v1.md` („offen nach v1.0“): A625 (Sperre im HOK), A706 (29er-Kader mit
+  gelistetem Spieler über den Saisonwechsel), A1050 (Kaderlauf am Saisonwechsel, `hok dump` vorher/nachher), A095 (Reihenwechsel
+  mit vierter Reihe, Modus 2/3), A128, A131, A132, A629, A630 (Talente, Leihende); je Eintrag Ausgangsstand (ggf.
+  `emtool hok patch`), Ablaufdatei, Ergebnis, Vorschlag Klasse (X/V/K/E). 2. Offene Punkte `docs/analyse/handbuch-abgleich.md`
+  1.3: H-A9, H-A15, H-B15/H-D18, H-C1, H-D17 (H-A4/H-A13/H-A18 nur, wenn ohne Zusatzaufwand). 3. Bericht
+  `docs/analyse/dosbox-d-reste.md` (ohne Bilder); je belegter Abweichung ein Issue (Label `dosbox`), kein Code.
+- **Dateien:** `tools/dosbox/` (Ablaufdateien, ggf. Erweiterungen), `docs/analyse/dosbox-d-reste.md`.
+- **Abnahme:** je Eintrag Laufbeleg und Bild im Referenz-Repo oder begründet „nicht herstellbar“; Ergebnis eindeutig; keine
+  Originaldaten im Code-Repo. Umsetzung belegter Abweichungen als Plan-Nachtrag nach Entscheidung des Nutzers.
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur: `dosbox-d-reste`. Agent: Claude Code
+  > (lokal, JK-NUC6CAY). Besonderheiten: Klone unter `C:\Github-Repos\`, Originaldaten aus dem Referenz-Klon; Software nur nach
+  > Rückfrage installieren; Rückfragen an den Nutzer erlaubt. Bilder und erzeugte Spielstände legst du selbst im Referenz-Repo ab
+  > und mergst sie selbst (Branch `daten/dosbox-d-reste`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo.
+
+- **Status:** Go Nutzer 08.12.2026 (Opus 5.5).
+
+### Spur `dosbox-pixel` – Pixelabgleich der Darstellung mit DOSBox-Bildern (Nachtrag 08.12.2026, nach `dosbox-d-reste`)
+
+- **Ziel:** Klasse K (Darstellung, `[APPROX]`) gegen pixelgenaue Bilder des Originals statt verschobener Videobilder prüfen.
+- **Teile:** 1. (lokal, JK-NUC6CAY) Ablauf „alle Bildschirme“ aus einem festen Stand (z. B. FILE85): jede Kachel und Unterseite
+  des Hauptmenüs, Spieltag mit Ergebnissen und Tabelle, Saisonende-Fenster soweit herstellbar; Bilder mit Namensliste
+  (Bildschirm ↔ Datei) ins Referenz-Repo (selbst mergen). 2. (Cloud, geplanter Lauf) Remake aus demselben Stand per HOK-Import
+  und `emtool screens` rendern, je Bildschirm pixelweise vergleichen (Palette 6 Bit), Abweichungen den K-Einträgen der
+  Markerliste zuordnen; Bericht `docs/analyse/dosbox-pixel.md` mit Tabelle Bildschirm/Abweichung/K-ID/Vorschlag; Issues nur für
+  sichtbare Abweichungen, kein Code.
+- **Dateien:** Teil 1 `tools/dosbox/` (Ablaufdatei), Teil 2 `docs/analyse/dosbox-pixel.md`, ggf. neues Szenario in
+  `src/EishockeyManager.Tools/Scenarios/` (eigene Datei) und ein Vergleichsskript unter `tools/`.
+- **Abnahme:** Liste aller aufgenommenen Bildschirme; je Bildschirm Ergebnis „pixelgleich“ oder Abweichung mit Fundstelle; keine
+  Originalbilder im Code-Repo.
+- **Kurzaufruf Teil 1 (lokal, Opus 5.5):** wie `dosbox-d-reste`, Spur `dosbox-pixel`, Branch `daten/dosbox-pixel`.
+- **Status:** Go Nutzer 08.12.2026 (Opus 5.5); Teil 2 legt die Leitstelle nach Teil 1 als geplanten Lauf an.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
