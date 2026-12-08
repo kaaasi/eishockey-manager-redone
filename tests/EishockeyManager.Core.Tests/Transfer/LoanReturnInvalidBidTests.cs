@@ -55,7 +55,7 @@ public class LoanReturnInvalidBidTests
     [Fact]
     public void PR3502_BidThatBecameInvalid_IsRejectedWithResultAndRemoved()
     {
-        // A380 (kader-start): Der Spieler auf der Liste verlässt den Kader, die Mindestbesetzung greift schon beim
+        // A380: Der Spieler auf der Liste verlässt den Kader, die Mindestbesetzung greift schon beim
         // Aufsetzen. Ungültig wird ein Gebot nun, wenn der verkaufende Manager den Verein gewechselt hat.
         var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var market = game.TransferMarket;

@@ -117,7 +117,7 @@ public static class TeamRecords
 /// Vereinsfenster (<c>ClubInfoWindow</c>; Anschluss). [ORIGINAL] Pokal-, Play-off-
 ///   und Aufstiegsrundenspiele schreiben keine Rekorde (wie die Serien): 0x50283 prüft den Wettbewerbscode DGROUP 0xD0C2 nur auf
 ///   7 und 8 (Datei 0x5030D–0x5031B), DEB-Pokal ist 6 (0x35E7C), Play-offs und Aufstiegsrunden 1 (0x31AB7); Probe
-/// <c>ClubRecordsSeasonTests</c> (ui-rest). [APPROX] Bilanzzeichen der Vereine werden nicht als Teamsatz geführt: das
+/// <c>ClubRecordsSeasonTests</c>. [APPROX] Bilanzzeichen der Vereine werden nicht als Teamsatz geführt: das
 ///   Vereinsfenster rechnet sie aus den Ligaergebnissen (<see cref="Results"/>) – dieselbe Spielmenge wie der Teamsatz (Code 7,
 /// Beleg <c>b15_gegnerfenster.py</c> B16, kein Widerspruch zu A753); offen bleibt nur der Zeitpunkt des
 ///   Leerens (re-abweichungen B15/B16).</item>

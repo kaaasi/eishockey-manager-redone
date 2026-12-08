@@ -11,7 +11,7 @@ namespace EishockeyManager.UI.Screens;
 /// 3. Banner und Meisterfotos der übrigen Tage (z. B. „Deutscher Meister“), die DEB-Pokal-Auslosung nach dem dritten
 ///    Termin einer Runde (<see cref="Competitions.DebCupDrawFlow"/>),
 /// 4. zurück ins Hauptmenü – oder am 29. April der Bildschirm „Saisonende“.
-/// Klick, Enter oder die Vorspultaste oben rechts überspringen (keine Leertaste 31.10.2026).
+/// Klick, Enter oder die Vorspultaste oben rechts überspringen; die Leertaste tut es nicht.
 /// <para>
 /// Live-Spiel: Mit einer <see cref="LiveSession"/> läuft „Tag weiter“ als <see cref="LiveSession"/>. Hält der
 /// Spielkern an einer Managerpaarung mit Anzeigereihe, zeigt der Bildschirm das Banner ihres Wettbewerbs und dann den

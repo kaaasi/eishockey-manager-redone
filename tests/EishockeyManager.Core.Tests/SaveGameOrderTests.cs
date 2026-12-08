@@ -12,7 +12,7 @@ namespace EishockeyManager.Core.Tests;
 public class SaveGameOrderTests
 {
     /// <summary>
-    /// Gegenbeispiel aus dem Review: Eintrag entfernen, speichern, laden, Eintrag wieder einfügen. Das Original
+    /// Gegenbeispiel: Eintrag entfernen, speichern, laden, Eintrag wieder einfügen. Das Original
     /// hat den alten Platz wiederverwendet, das geladene Wörterbuch nicht. Beide müssen trotzdem gleich spielen.
     /// </summary>
     [Theory]

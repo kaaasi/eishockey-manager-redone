@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (Anschluss aus wettbewerbe-spiel): Ein Eingriff in der Aufstellung schaltet die Einstellung
+/// Ein Eingriff in der Aufstellung schaltet die Einstellung
 /// „automatisch aufstellen“ ab und meldet das einmal (em.exe Datei 0x40ADE, DGROUP 0x124D).
 /// </summary>
 public class LineupAutoDisabledMessageTests
@@ -27,7 +27,7 @@ public class LineupAutoDisabledMessageTests
         Assert.False(club.AutoLineupEnabled);
         Assert.Equal(["Auto-Aufstellung", "ist deaktiviert !"], screen.MessageLines);
 
-        d.Frames(100); // (ui-meldungen): Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
+        d.Frames(100); // Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
         Assert.Empty(screen.MessageLines);
         var slot2 = LineupSlot.Defender(0, 1);
         var b2 = LineupScreen.SlotButton(slot2);

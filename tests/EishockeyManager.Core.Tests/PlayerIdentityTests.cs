@@ -18,7 +18,7 @@ public class PlayerIdentityTests
         var players = game.Clubs.SelectMany(c => c.Players).ToArray();
         Assert.NotEmpty(players);
         Assert.Equal(Enumerable.Range(1, players.Length), players.Select(p => p.Id));
-        // Teil 5: danach die Plätze des Spielerpools in Indexreihenfolge. ohne die Plätze des Managerkaders,
+        // Danach die Plätze des Spielerpools in Indexreihenfolge, ohne die Plätze des Managerkaders,
         // deren Spieler schon eine ID aus dem Kader haben (Datei 0x5B0BB–0x5B2BE, Kader im Pool).
         var own = game.TransferMarket.Pool.Where(s => s.Player.Id > players.Length).ToArray();
         Assert.Equal(TransferPoolRules.Size - 1 - game.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken), own.Length);

@@ -4,9 +4,9 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// wöchentliche Stadionschäden 0x3CFA0, aufgerufen zuerst im Stadionbau 0x3D316
+/// Wöchentliche Stadionschäden 0x3CFA0, aufgerufen zuerst im Stadionbau 0x3D316
 /// (Datei 0x3D330), im Hauptweg je Manager nach dessen Tageslauf 0x07169 (Datei 0x552A6–0x552C3). Beleg:
-/// tools/reverse-engineering/tagesabschluss/stadionschaeden.py (Fälle 1–8) und hauptweg.py Teil 1. Gegen 36323e2 rot.
+/// tools/reverse-engineering/tagesabschluss/stadionschaeden.py (Fälle 1–8) und hauptweg.py.
 /// </summary>
 public class TagesabschlussStadionTests
 {
@@ -332,8 +332,9 @@ public class TagesabschlussStadionTests
 
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiv/aktiv, zwei Manager, Geld), Level 5: Schäden treten auf (Stufe oder Plätze sinken ohne
-    /// Bau, mit Meldung, soweit der Nachrichtenspeicher Platz hat), Plätze bleiben ≥ 0, zwei gleiche Läufe ergeben denselben Abdruck und dieselben Kontostände. Vor Teil 2
-    /// sank nie etwas (0x3CFA0 fehlte).
+    /// Bau, mit Meldung, soweit der Nachrichtenspeicher Platz hat), Plätze bleiben ≥ 0, zwei gleiche Läufe ergeben denselben
+    /// Abdruck und dieselben Kontostände.
+    /// Vorher sank nie etwas (0x3CFA0 fehlte).
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -342,11 +343,9 @@ public class TagesabschlussStadionTests
     {
         (string Print, long[] Money, int Damages, int Messages) Run()
         {
-            // live-verschraenkt, Rebase auf main 9d9ae39: Saat 24 statt 23 –
-            // verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330)
-            // zusammen ergeben einen anderen Zufallsverlauf als jede Änderung allein; bei 23 treten im aktiven Lauf nur 3 Schäden
-            // auf (mindestens 4), 24 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) + Saat 24 passiv rot (Test erst
-            //). Die Probe hängt an der Saat.
+            // Saat 24: verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330)
+            // ergeben zusammen einen anderen Zufallsverlauf als jede Änderung allein; bei 23 treten im aktiven Lauf nur 3 Schäden
+            // auf (mindestens 4 nötig), bei 24 treten sie passiv und aktiv auf. Die Probe hängt an der Saat.
             var game = TwoManagers(24, level: 5);
             var last = game.Managers.Select(m => Snapshot(game, m)).ToArray();
             var seen = new HashSet<Message>(ReferenceEqualityComparer.Instance);

@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (S-K6-Rest, docs/archiv/analyse/re-runde-13.md): Die Satzfolge der nächsten Saison
+/// S-K6-Rest (docs/archiv/analyse/re-runde-13.md): Die Satzfolge der nächsten Saison
 /// entsteht am 29. April vor dem Fenster „Saisonende“ (em.exe Datei 0x5644E vor 0x5645D) und wird gespeichert (Schema 38);
 /// die Fair-Play-Prämie wertet die Liga der nächsten Saison in dieser Folge (Datei 0x2A1E0 über DGROUP 0x9746, Datei 0x56409).
 /// </summary>
@@ -13,7 +13,7 @@ public class NextSeasonSlotOrderTests
     {
         var setup = new GameSetup { Duration = GameDuration.Unbegrenzt, EuropeAndWorldCup = true };
         for (var i = 0; i < clubs.Length; i++)
-            setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = clubs[i], StartLeague = (League)(clubs[0] / 12) }); // kader-start U15-a (L13)
+            setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = clubs[i], StartLeague = (League)(clubs[0] / 12) }); // U15-a (L13)
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
@@ -95,7 +95,7 @@ public class NextSeasonSlotOrderTests
 
     /// <summary>
     /// Die Bildung am 29. April zieht ihre Tausche aus dem gemeinsamen Strom: genau 3 · 55 · 2 Würfe random(0, 11).
-    /// vorher „zieht keinen Zufall“ (Startwert aus dem
+    /// Vorher „zieht keinen Zufall“ (Startwert aus dem
     /// Stromzustand ohne Zug, <c>SlotSeed</c>). [ORIGINAL] Datei 0x36013/0x3602E: zwei Würfe je Tausch, 55 Tausche je Liga
     /// (Datei 0x35FD2), aufgerufen am 29. April bei Datei 0x5644E. Rückschaltprobe: alter Code + dieser Test → rot (Zustand
     /// unverändert).

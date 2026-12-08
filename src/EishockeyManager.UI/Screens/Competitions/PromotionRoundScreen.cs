@@ -80,7 +80,7 @@ public sealed record PromotionRoundPage(IReadOnlyList<PromotionPairing> Pairings
 /// <remarks>
 /// [ORIGINAL] Gruppen-Bildschirm Datei 0x31CD5 (Stub 0xE8:0x6B, wie <see cref="EuropeanCupScreen"/>) mit Wettbewerb 1 und Gruppe
 /// Liga − 1, aufgerufen aus Seite 1 des Seitenwählers (Datei 0x3AB05–0x3AB40, <see cref="LeaguePairingsPages"/>). Vermessen an
-/// <c>folge06_01257</c> (mit Ergebnissen) und <c>folge07_03307</c> (vor dem ersten Spiel; Ablauf <c>pixel-aufstieg</c>):
+/// <c>folge06_01257</c> (mit Ergebnissen) und <c>folge07_03307</c> (vor dem ersten Spiel):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Fenster, Paarungen, Ergebnisse, Tabelle und Knopfrahmen wie beim Europapokal (<see cref="EuropeanCupScreen"/>).</item>
 /// <item>[ORIGINAL] Titel DGROUP 0x705 + 4 · 1 „Aufstieg“ + „  “ (DGROUP 0x4E4A) + Gruppe + 1 (Mindestbreite 2, DGROUP 0x374 = 2)

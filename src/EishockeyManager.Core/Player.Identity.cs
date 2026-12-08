@@ -33,7 +33,7 @@ public sealed partial class GameState
         foreach (var club in Clubs)
             foreach (var player in club.Players)
                 AssignPlayerId(player);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Player.Id == 0)) // Teil 5: Spielerpool; ohne Managerkader
+        foreach (var slot in TransferMarket.Pool.Where(s => s.Player.Id == 0)) // Spielerpool; ohne Managerkader
             AssignPlayerId(slot.Player);
     }
 

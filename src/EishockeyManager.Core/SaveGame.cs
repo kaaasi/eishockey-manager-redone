@@ -45,8 +45,7 @@ public static partial class SaveGame
     public const string Identifier = "EISHOCKEY-MANAGER-REDONE-SPIELSTAND";
 
     /// <summary>
-    /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert (Aufräumkonzept 
-    ///); der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
+    /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert; der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
     /// </summary>
     public const int SchemaVersion = 65;
 

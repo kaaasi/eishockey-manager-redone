@@ -3,10 +3,10 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 3 (A174 02.11.2026): Computervereine spielen ohne
-/// Kaderbezug. [ORIGINAL] 0x977F liest für Computervereine (und Managervereine außerhalb der Managerpaarung) nur die
-/// Vereinsfelder 0x18–0x1D; das Original führt für Computervereine keine Spieler (docs/spielberechnung.md §7, §12, §15).
-/// Befund vorher (Base 3ddabf7 + D4): <see cref="MatchEngine.TeamValue(Club)"/> verschob die Datenbankstärke eines
+/// A174: Computervereine spielen ohne Kaderbezug. [ORIGINAL] 0x977F liest für Computervereine (und Managervereine außerhalb
+/// der Managerpaarung) nur die Vereinsfelder 0x18–0x1D; das Original führt für Computervereine keine Spieler
+/// (docs/spielberechnung.md §7, §12, §15).
+/// Vorher: <see cref="MatchEngine.TeamValue(Club)"/> verschob die Datenbankstärke eines
 /// Computervereins um die Veränderung seiner Remake-Aufstellung gegenüber dem Spielbeginn (<c>ReferenceRating</c>) – eine
 /// Verletzung oder ein Verkauf beim Computerverein änderte dessen Spielstärke, im Original nicht.
 /// </summary>
@@ -60,10 +60,9 @@ public class ComputerClubWithoutLineupTests
 
     /// <summary>
     /// Managervereine behalten ihren Bezug zur Aufstellung: Gegenprobe, dass die Unterscheidung nicht alle Vereine trifft.
-    /// A544: Der Teamwert folgt der Aufstellung über die Vereinsfelder 0x18–0x1B,
+    /// Der Teamwert (A544) folgt der Aufstellung über die Vereinsfelder 0x18–0x1B,
     /// die 0x952C an Tagen mit Ereignis schreibt (Datei 0x54DAA/0x54FBF, <c>GameState.UpdateManagerTeamValues</c>), nicht mehr
-    /// sofort über eine eigene Bewertung. Rückschaltprobe: MatchEngine.Live.cs von f3490bd mit der Zeile „unverändert bis zum
-    /// Schreiben“ rot (dort sinkt der Wert sofort).
+    /// sofort über eine eigene Bewertung.
     /// </summary>
     [Fact]
     public void ManagedClub_TeamValue_FollowsLineup()
@@ -101,7 +100,7 @@ public class ComputerClubWithoutLineupTests
                     TestSquadKeeper.KeepPlayable(game, manager);
                 }
                 else
-                    manager.Money = Math.Max(manager.Money, 5_000_000); // (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Computervereine, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
+                    manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Computervereine, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
                 game.Continue();
                 foreach (var club in game.Clubs.Where(c => c.Players.Count > 0 && !MatchEngine.IsManaged(game, c)))
                 {

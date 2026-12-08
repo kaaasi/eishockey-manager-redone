@@ -35,9 +35,9 @@ public static class NewsBar
         var box = Of(game);
         var newest = inbox.Count > 0 ? inbox[^1] : null;
         var oldest = inbox.Count > 0 ? inbox[0] : null;
-        // Hinweis aus Review Fällt an einem Tag eine Meldung weg und kommt eine neue hinzu, bleibt die Anzahl gleich, der
+        // Fällt an einem Tag eine Meldung weg und kommt eine neue hinzu, bleibt die Anzahl gleich, der
         // Index zeigte aber auf eine andere Nachricht. Deshalb gilt auch eine andere neueste bzw. älteste Nachricht als „Speicher
-        // geändert“ (ui-rest).
+        // geändert“.
         if (box.Value < 0 || box.Value >= inbox.Count || box.Count != inbox.Count
             || !ReferenceEquals(box.Newest, newest) || !ReferenceEquals(box.Oldest, oldest))
         {

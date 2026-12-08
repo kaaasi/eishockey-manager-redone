@@ -4,8 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befunde aus dem Review <c>docs/archiv/reviews/runde-14/2026-11-09-integration-kader-start-r14.md</c>
-/// (Speichern mit gelistetem Spieler Saisonzähler und Heilung gelisteter Spieler).
+/// Speichern mit gelistetem Spieler sowie Saisonzähler und Heilung gelisteter Spieler.
 /// </summary>
 public class ListedPlayerSaveLoadTests
 {
@@ -95,7 +94,7 @@ public class ListedPlayerSaveLoadTests
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
         p.InjuredGames = 2;
 
-        // Merge (NT4-03): Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also die
+        // Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also die
         // Tageslauf-Tage 6, 13 … statt 7, 14 …. Früher über den Heilweg GameState.HealInjuries ohne Aufrufer (K4); jetzt der
         // Tageslauf über die Zeitleiste (DailyRunMarket heilt den Markt-Platz des Managers; der Spieler steht außerhalb des Kaders).
         Assert.DoesNotContain(p, club.Players);
@@ -107,7 +106,7 @@ public class ListedPlayerSaveLoadTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe mit Speichern und Laden (AGENTS.md §5): vier Saisonwechsel, passiv und aktiv (je Saison zwei
+    /// Mehrsaisonprobe mit Speichern und Laden: vier Saisonwechsel, passiv und aktiv (je Saison zwei
     /// Spieler auf die Liste, einer davon zurückgezogen); in jeder Saison mitten in der Saison und am Saisonende sichern und laden.
     /// </summary>
     [Theory]
@@ -115,8 +114,7 @@ public class ListedPlayerSaveLoadTests
     [InlineData(true)]
     public void FourSeasonChanges_WithListedPlayers_SaveAndLoadEachSeason(bool active)
     {
-        // wettbewerbe-rest nach Rebase auf main 3cd9169: Saat 6 statt 5 wie OwnPlayerListingTests (Markt voll
-        // bei 5, MarketFull). Rückschaltprobe: alter Code mit Saat 6 ebenfalls grün – die Probe hängt an der Saat.
+        // Saat 6 wie in OwnPlayerListingTests (bei 5 ist der Markt voll, MarketFull). Die Probe hängt an der Saat.
         var (game, manager, club) = Create(6);
         var index = game.Managers.ToList().IndexOf(manager);
         for (var season = 0; season < 4; season++)
@@ -133,7 +131,7 @@ public class ListedPlayerSaveLoadTests
             for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
-                manager.Money = Math.Max(manager.Money, 5_000_000); // (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Markt und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
+                manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Markt und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
                 game.Continue();
                 MessageLog.For(game).Collect(game);
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
@@ -149,7 +147,7 @@ public class ListedPlayerSaveLoadTests
     }
 
     /// <summary>
-    /// R14NT4-05: Markt-Teil des Tageslaufs 0x07169 für einen Manager ohne Listenwechsel (Datei 0x07169 ruft 0x494EF nicht auf);
+    /// Markt-Teil des Tageslaufs 0x07169 für einen Manager ohne Listenwechsel (Datei 0x07169 ruft 0x494EF nicht auf);
     /// Angebote nur auf die Markt-Plätze dieses Managers.
     /// </summary>
     [Fact]

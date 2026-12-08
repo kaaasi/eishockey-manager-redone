@@ -15,16 +15,16 @@ namespace EishockeyManager.Core;
 /// </para>
 /// <para>
 /// [APPROX] Was das HOK nicht oder nicht belegt führt (Feldkarte Status N/U) und was der Import noch nicht übernimmt
-/// (Teil 4a übernimmt Börse, Werbung, Training, Taktik, Serien, Darlehen in <c>OriginalImport.ManagerAreas.cs</c>, <c>.Finance.cs</c>,
-/// <c>.Tactics.cs</c> und <c>.Records.cs</c>, Teil 4b Pool und
-/// Markt, Nationalkader und Nachrichten in <c>OriginalImport.Market.cs</c>, <c>.National.cs</c>, <c>.Messages.cs</c>, Teil 4c
+/// (Übernommen werden Börse, Werbung, Training, Taktik, Serien, Darlehen in <c>OriginalImport.ManagerAreas.cs</c>, <c>.Finance.cs</c>,
+/// <c>.Tactics.cs</c> und <c>.Records.cs</c>, Pool und
+/// Markt, Nationalkader und Nachrichten in <c>OriginalImport.Market.cs</c>, <c>.National.cs</c>, <c>.Messages.cs</c>,
 /// Pokale und WM in <c>OriginalImport.Cups.cs</c>), ergibt sich aus dem Nachspielen: es ist
 /// ein gültiger Remake-Zustand am selben Tag, aber nicht der des Originals. Zufall aus neuer Saat (Regel 6).
 /// </para>
 /// </summary>
 public static partial class OriginalImport
 {
-    /// <summary>Länge des Vereinsnamens im Vereinssatz (far:9657 + 0x00). [ORIGINAL] wie Teil 1 (Regel 1, FILE05–FILE29).</summary>
+    /// <summary>Länge des Vereinsnamens im Vereinssatz (far:9657 + 0x00). [ORIGINAL] Beleg FILE05–FILE29.</summary>
     public const int ClubNameLength = 0x16;
 
     /// <summary>Plätze je Ligaabschnitt im Ergebnisblock 0xA0CB: 44 Spieltage × 6 Paarungen × 2 Tore.</summary>
@@ -167,7 +167,7 @@ public sealed partial class GameState
         game.ReplayTo(save);
         game.ApplyOriginal(save, clubOf, database);
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
-            game.ReopenMarkerDayAfterLoad(offset); // 09.11.2026 (C) (01.12.2026): wie im Original
+            game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
         return game;
     }
 
@@ -369,12 +369,12 @@ public sealed partial class GameState
             // Gehalt und Preis (FILE20/FILE21 `emtool hok dump`: 25 Plätze, Werte über den Saisonwechsel unverändert).
             ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, foreigners, squadPlayers);
         }
-        ApplyOriginalRest(save, clubOf); // Teil 4a (OriginalImport.ManagerAreas.cs)
-        var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers, foreigners); // Teil 4b (OriginalImport.Market.cs)
-        ApplyNationalSquad(save, clubOf, pool, squadPlayers); // Teil 4b (OriginalImport.National.cs)
-        ApplyMessages(save, pool); // Teil 4b (OriginalImport.Messages.cs)
-        ApplyCups(save, clubOf); // Teil 4c (OriginalImport.Cups.cs)
-        ApplyPostseason(save, clubOf); // Teil 4d (OriginalImport.Playoffs.cs)
+        ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
+        var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers, foreigners); // (OriginalImport.Market.cs)
+        ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
+        ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
+        ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
+        ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         var current = save.Block("A70E")[0];
@@ -403,8 +403,8 @@ public sealed partial class GameState
             club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
             if (WorldOnly && IsClubManaged(club.Index))
             {
-                // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens,
-                // sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:
+                // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
+                // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:
                 // Kondition und Technik 0x18–0x1B aber schon – die Grundeinnahmen des Monatsabschlusses lesen sie ohne Modusprüfung
                 // (0x3E657), die Wanderung am 29. April bewegt sie (Datei 0x56448). Beleg FILE92 → FILE93: Satz 28/28/28/28 →
                 // 21/21/21/23, Grundeinnahmen 5 · 20 · 86 Drittel je Monat (a671_konto.py); die Datenbankstärke
@@ -483,7 +483,7 @@ public sealed partial class GameState
     /// Teil 4b: Ein Spieler, den der Manager auf die Transferliste gesetzt hat, steht im Original nicht mehr im Kadersatz,
     /// sondern im Marktsatz 4 (Pool-Besitzer = Manager; Feldbelege L7, FILE40 → FILE41). Seit A380 gilt das auch im Remake
     /// (<see cref="TransferMarket.Offer"/>): Der Spieler wird übernommen, steht aber nicht im Kader, nicht in der Aufstellung und
-    /// nicht unter den Eingesetzten (+0x0A = 0, Datei 0x47093); das Angebot legt <c>ApplyPoolAndMarket</c> an (Leitstelle
+    /// nicht unter den Eingesetzten (+0x0A = 0, Datei 0x47093); das Angebot legt <c>ApplyPoolAndMarket</c> an (Beispiele
     /// FILE26 HOCK, FILE41 HOHENADL). <paramref name="squadPlayers"/> erhält je Poolindex den Spieler.
     /// </summary>
     private void ApplySquad(OriginalSaveGame save, Club club, int record, int[] clubOf, HashSet<string> foreigners,
@@ -538,8 +538,8 @@ public sealed partial class GameState
         // Aufstellung: Reihe 1–3 (+0x15, Bit 0x80 Sturm), Torhüter mit Reihe 1; Plätze in Kaderfolge.
         var used = new Dictionary<(int Block, PlayerRole Role), int>();
         // [ORIGINAL] +0x15 bestimmt den Platz, nicht die Rolle (Ausweichrollen der Automatik, Datei 0x42838; Lineup.Place): Sturm
-        // nach Bit 0x80, sonst Verteidigung – ein Torhüter mit Reihe 1 ohne Bit auf den freien Torhüterplatz. 
-        // (Rundreise, vier Saisonwechsel passiv: Stürmer M.RAUBAL in der Verteidigung).
+        // nach Bit 0x80, sonst Verteidigung – ein Torhüter mit Reihe 1 ohne Bit auf den freien Torhüterplatz
+        // (Beleg Rundreise, vier Saisonwechsel passiv: Stürmer M.RAUBAL in der Verteidigung).
         foreach (var (player, line, forward, dressed) in players)
         {
             // [ORIGINAL] Eine Reihe ohne eingesetzt (+0x0A = 0, Handbetrieb nach Verletzung oder Abgang) zählt weder im Spiel
@@ -555,7 +555,7 @@ public sealed partial class GameState
             if (target is { } t)
                 club.Lineup.Place(t, player);
         }
-        // (Rundreise): Eingesetzte genau wie +0x0A – erst die von der Automatik zusätzlich Eingesetzten herausnehmen,
+        // Eingesetzte genau wie +0x0A – erst die von der Automatik zusätzlich Eingesetzten herausnehmen,
         // sonst ist die Zahl schon voll (22) und der Ersatz des HOK käme nicht hinein. Die Einstellung „automatisch aufstellen“
         // setzt danach ApplyTactics aus 0x375 (OriginalImport.Tactics.cs).
         foreach (var (player, _, _, dressed) in players)
@@ -594,7 +594,7 @@ public sealed partial class GameState
         p.Condition = slot[0x10];
         p.Technique = slot[0x11];
         p.Form = slot[0x12];
-        p.PoolForm = entry[0x17] != slot[0x12] ? entry[0x17] : null; // A066 (kader-rest): Poolform nach einer Verletzung
+        p.PoolForm = entry[0x17] != slot[0x12] ? entry[0x17] : null; // A066: Poolform nach einer Verletzung
         // A714 (kaderplatz-werte): Poolwerte nach der Drift, wenn sie vom Kaderplatz abweichen.
         p.PoolCondition = entry[0x15] != slot[0x10] ? entry[0x15] : null;
         p.PoolTechnique = entry[0x16] != slot[0x11] ? entry[0x16] : null;

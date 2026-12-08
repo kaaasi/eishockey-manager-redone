@@ -35,7 +35,7 @@ public sealed class FinanceScreen : Screen
     public static readonly Rect BankPicture = new(21, 4, 66, 49);
 
     /// <summary>
-    /// Knopf „Buch“ zum Finanzbuch (Nutzerwunsch 13.11.2026). [APPROX] Remake-Erweiterung ohne Vorbild: freie Fläche links
+    /// Knopf „Buch“ zum Finanzbuch. [APPROX] Remake-Erweiterung ohne Vorbild: freie Fläche links
     /// unter dem Bankkasten, außerhalb von Bank-Klickfeld (y &lt; 54) und Streifen (y 73–100), Baustein <see cref="SmallButton"/>.
     /// </summary>
     public static readonly Rect BookButton = new(4, 58, 30, Widgets.ButtonHeight);
@@ -514,9 +514,9 @@ public sealed class FinanceScreen : Screen
 
     /// <summary>
     /// [ORIGINAL] Klick auf eine Aktie setzt den Ausschnitt sofort (em.exe 0x59C6B–0x59C8F, innerhalb der Klickauswahl ab
-    /// 0x59B2D): Versatz = Kurs in Drittel-DM − 130, die Aktie liegt dann auf der mittleren Zeile. 
-    /// (30.10.2026): sofort wie im Original, nicht langsam nach dem Video; Befund NB-02: erst beim Klick,
-    /// nicht schon beim Überfahren (Deutung berichtigt).
+    /// 0x59B2D): Versatz = Kurs in Drittel-DM − 130, die Aktie liegt dann auf der mittleren Zeile.
+    /// Der Ausschnitt springt sofort wie im Original, nicht langsam nach dem Video, und erst beim Klick,
+    /// nicht schon beim Überfahren.
     /// </summary>
     private int StockOffset(int stock) => Game.Stocks.Stocks[stock].Price * 3 - ChartCanvas.H;
 

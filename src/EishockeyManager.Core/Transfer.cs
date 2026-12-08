@@ -132,7 +132,7 @@ public sealed partial class TransferMarket
     /// (<see cref="Club.MaxDressed"/>). [ORIGINAL] 0xF8:0x75 ist die Besitzzählung Datei 0x3CCEB (<see cref="GameState.OwnedPlayers"/>:
     /// eigener Kader, verliehene und eigene Spieler auf dem Markt); sie entfällt, wenn der Verein des Spielers (Pool +0x1D) der
     /// des Managers (Managersatz +0x14) ist (Datei 0x42CF7–0x42D1C). Ohne freien der 29 Plätze bricht 0x42CB1 ebenfalls ab
-    /// (0x7F). (F089); <see cref="IsSquadFull"/>.
+    /// (0x7F; F089), siehe <see cref="IsSquadFull"/>.
     /// </summary>
     public const int MaxSquad = 29;
     public const int MaxOwnListings = 3;
@@ -263,8 +263,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Markt des Spielstarts aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der
     /// Stelle des Originals nach Spielvorbereitung und Wanderung: [ORIGINAL] Datei 0x43A83 → 0x057E3
-    /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). Vorher eigene Quelle vor der
-    /// Wanderung. [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C; Teil 4:
+    /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C;
     /// <see cref="GameState.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
     /// </summary>
     /// <param name="afterDistribution">Schritt zwischen Verteilen und erstem Listenwechsel (Spielstart: DEB-Pokal auslosen).</param>
@@ -542,7 +541,7 @@ public sealed partial class TransferMarket
     /// auf). Der Pool-Satz behält Besitzer = Manager und Verein (+0x1D). Beleg FILE40 → FILE41 (HOHENADL, re-runde-14 A380).
     /// [ORIGINAL] Listenpreis = +0x2C des Kaderplatzes (<see cref="Player.PurchasePrice"/>, mit dem Platz kopiert, Datei 0x470C4):
     /// HOHENADL FILE40 Kaderplatz +0x2C = 316.000 DM → FILE41 Markt-Platz 316.000 DM, Bild <c>file40_04</c> „316.000 DM (K)“,
-    /// Leihgebühr „105.333 DM (L)“ = Preis / 3. [APPROX] Ohne Kaufpreis (0, Altstände vor kader-transfer) der Preis aus dem
+    /// Leihgebühr „105.333 DM (L)“ = Preis / 3. [APPROX] Ohne Kaufpreis (0, Altstände) der Preis aus dem
     /// Spielerwert (<see cref="Price"/>).
     /// [ORIGINAL] Reihenfolge der Prüfungen (A253): Ruhestand +0x18 Bit 0x80 (Datei 0x46DD8,
     /// <see cref="TransferResult.Retiring"/>), drei eigene Markt-Plätze (0x47027), Besitz Pool +0x1A (0x47040,
@@ -617,7 +616,7 @@ public sealed partial class TransferMarket
     /// Gutschrift beim Annehmen eines Gebots für einen eigenen Spieler auf dem Markt (Kaderplatz +0x09 Bit 0x80).
     /// [ORIGINAL] Datei 0x49332–0x49371 (Angebotsfenster 0x491F9 mit Argument 0, Aufruf 0x473FF), danach 0x4748A: Angebot −
     /// Angebot / 7 · Restlaufzeit (+0x0B) in Drittel-DM (<see cref="UnsolicitedOfferRules.MarketTransferFeeThirds"/>); das
-    /// Fenster zeigt diesen Rest als „ABLÖSESUMME“. 01.11.2026.
+    /// Fenster zeigt diesen Rest als „ABLÖSESUMME“.
     /// </summary>
     public static long TransferFee(TransferBid bid) =>
         UnsolicitedOfferRules.MarketTransferFeeThirds(TransferRules.Thirds(bid.Amount), bid.Listing.Player.ContractYears) / 3;

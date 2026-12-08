@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Finanzdaten eines Managers (Paket „manager“). Weitere Teile in eigenen Finance*-Dateien.</summary>
+/// <summary>Finanzdaten eines Managers. Weitere Teile in eigenen Finance*-Dateien.</summary>
 public sealed partial class ManagerFinance
 {
     public FinanceBook Book { get; } = new();
@@ -135,8 +135,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Gemeinsamer Kern des Tageswechsels der Finanzen. <paramref name="clubDay"/>: Tageslauf des Hauptwegs mit Talentsuche
-    /// (0x06FA5, Datei 0x5528A); false für die WM-Schleife (Datei 0x55570–0x55740 ruft sie nicht, 
-    /// R14NT4-02/-07). Die Jugendteams rechnet <c>ProcessDayCore</c> nach den Menüs (A384/A670). Sonst gleich, damit beide Wege nicht auseinanderlaufen.
+    /// (0x06FA5, Datei 0x5528A); false für die WM-Schleife (Datei 0x55570–0x55740 ruft sie nicht). Die Jugendteams rechnet <c>ProcessDayCore</c> nach den Menüs (A384/A670). Sonst gleich, damit beide Wege nicht auseinanderlaufen.
     /// </summary>
     internal void AdvanceFinance(int day, bool clubDay) => AdvanceFinance(day, clubDay, deferLastStadiumWeek: false);
 
@@ -199,7 +198,7 @@ public sealed partial class GameState
         return stadiumWeekDue;
     }
 
-    /// <summary>Saisonwechsel für das Paket „saison“: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
+    /// <summary>Saisonwechsel für die neue Saison: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
     public void StartFinanceSeason()
     {
         foreach (var manager in Managers)
@@ -232,7 +231,7 @@ public sealed partial class GameState
     /// Tagesabschluss 0x3ED01 eines Managers ([ORIGINAL] Datei 0x3ED01–0x3F184, tagesabschluss/hauptweg.py): Baufirmen (11 Würfe,
     /// Datei 0x3ED20), Zinskonto, Werbeangebote mit Preis der Talentsuche (Monatsletzter, Monatsmitte; 0x3FB47, Datei 0x3EEB2/0x3EEC7),
     /// am 1. die Restlaufzeiten der Werbeverträge (0x3EF52), am Monatsletzten der Monatsabschluss (0x3F02C). Der Börsentag 0x5784A
-    /// (Datei 0x3ED4A) läuft im Remake einmal je Tag nach dem letzten Manager (30.10.2026). Aufrufer:
+    /// (Datei 0x3ED4A) läuft im Remake einmal je Tag nach dem letzten Manager. Aufrufer:
     /// Hauptweg und WM-Schleife (<see cref="AdvanceFinance"/>), Sommerpause (<see cref="RunSummerDay"/>).
     /// </summary>
     private void DayClose(DateOnly date, int i)

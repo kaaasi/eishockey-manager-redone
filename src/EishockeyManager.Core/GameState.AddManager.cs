@@ -75,7 +75,7 @@ public sealed partial class GameState
     /// <para>Zufall (A464): Vereinswahl, Kader, Platztausch und Startwerte ziehen aus dem gemeinsamen
     /// Strom <see cref="Random"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
     /// je Kaderplatz Poolindex, 0x42CB1 mit Energie und Tendenz, +0x19, Alter; dann Platztausch; dann je Platz Kondition, Technik,
-    /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe. Teil 4 (A464 Rest): Die
+    /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe (A464): Die
     /// Werbeangebote des Neuen (<see cref="RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
     /// 0x2A061, nach Preis und Gehalt und vor den Teamwerten Datei 0x2A073) ziehen aus demselben Strom.</para>
     /// </summary>
@@ -177,7 +177,7 @@ public sealed partial class GameState
     /// DOSBox `runde-19` FILE64 → FILE65: EC HANNOVER auf Satz 4 mit 81/81/79/80/56/51 aus der Aufstellung statt 75/71/71/75/54/47
     /// der EISBÄREN BERLIN; <c>docs/archiv/analyse/abgleich-dosbox.md</c> §6). Auch der Weg der Tage mit Ereignis
     /// (<see cref="UpdateManagerTeamValues"/>) rechnet hierüber.
-    /// (A519) stehen die Teamwerte ab dem Spielstart (Lader Datei 0x439BB), die Rechnung läuft also wie im
+    /// Mit dem Lader (A519) stehen die Teamwerte ab dem Spielstart (Lader Datei 0x439BB), die Rechnung läuft also wie im
     /// Original (Datei 0x2A073, 0x54DAA) auch vor dem ersten Spiel; beim Spielstart ruft sie <c>MatchEngine.StartGame</c>.
     /// [APPROX] Ohne Teamwerte (nur Spielstände vor Schema 12, <c>MatchEngine.EnsureTeamValues</c>) nichts, um den Zug der
     /// Teamwerte nicht vorzuziehen.

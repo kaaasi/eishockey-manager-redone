@@ -4,8 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Start-Liga ohne Manager und Einsortieren bei der Talentsuche
-///.
+/// Start-Liga ohne Manager und Einsortieren bei der Talentsuche.
 /// </summary>
 public class StartLeagueWithoutManagersTests
 {

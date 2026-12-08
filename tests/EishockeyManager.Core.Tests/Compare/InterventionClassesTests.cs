@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// FILE13→14 ist durch den Zustand der DOSBox-Sitzung belastet (5 Eingesetzte nach dem Laden,
-/// `file13_2`; frisch geladen voll aufgestellt, Probe des Nutzers 11.11.2026). Konto und aufstellungsabhängige Felder des
+/// `file13_2`; frisch geladen voll aufgestellt). Konto und aufstellungsabhängige Felder des
 /// Managervereins sind darum Eingriff (<see cref="HokCompareClasses.Interventions"/>), nicht Remake-Fehler; die Belastung bleibt
 /// verglichen.
 /// </summary>

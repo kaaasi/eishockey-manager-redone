@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Serien der Pokal- und Play-off-Spiele und Neuzählung der
+/// Serien der Pokal- und Play-off-Spiele und Neuzählung der
 /// Feldspieler 0x38A36 (WS-04).
 /// </summary>
 public class SeriesSkaterRecountTests

@@ -140,7 +140,7 @@ internal enum RightClickPlacement
 /// das Mausereignis 3 an der Art-Prüfung „Der darf da / nicht rein !“ vorbei (nur Ereignis 1, Datei 0x40E63–0x40EB9) in den Aufstellweg
 /// 0x41273 (Datei 0x40F35–0x40F42). Dort zählt nur die Rollengruppe 0x04180 (Datei 0x412A1–0x412C2), und 0x41533 schreibt +0x15 nach
 /// der Zelle (Datei 0x41569–0x415AB: Torreihe 1, sonst Reihe + 1, Sturmzellen 0–2 mit Bit 7). Beleg
-/// <c>tools/reverse-engineering/abgleich/a899_spiel.py</c> Teil 1 und <c>a899_tor.py</c>; DOSBox Nr. 4 (FILE89 → FILE90,
+/// <c>tools/reverse-engineering/abgleich/a899_spiel.py</c> und <c>a899_tor.py</c>; DOSBox Nr. 4 (FILE89 → FILE90,
 /// MAYR „TW 4“, Bild <c>file90_3</c>).
 /// <list type="bullet">
 /// <item>Feldspieler in die Torhüterreihe: Stürmer still nichts; Verteidiger in die Torzelle <c>[bp−0x2A]</c>, falls frei, sonst
@@ -201,7 +201,7 @@ public sealed partial class Lineup
 }
 
 /// <summary>
-/// A678, Teil 3: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt den Verteidiger, den die rechte Taste in die
+/// A678: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt den Verteidiger, den die rechte Taste in die
 /// Torhüterreihe stellt, in die Torzelle <c>[bp−0x2A]</c> des Gitters (Datei 0x41569–0x415AB; DOSBox Nr. 4, Bild
 /// <c>file90_3</c>: „TW 4“). Die Zelle ist damit belegt – ein Torhüter danach (linke Taste) bekommt „Kein / Platz mehr !“, Zelle 5
 /// öffnet nicht (Datei 0x413C9–0x414B4: Torzelle leer) –, bis der nächste Aufbau (Datei 0x40478) Feldspieler nach +0x15 in die

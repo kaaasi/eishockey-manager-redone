@@ -227,7 +227,7 @@ public class PoolSlotTests
     /// Mehrsaisonprobe (AGENTS.md §5, vier Saisonwechsel, passiver und aktiver Manager): Verlorene Pool-Spieler (Besitzer „vergeben“,
     /// in keinem Verein) altern in jedem Saisonwechsel genau um ein Jahr (A391, Datei 0x274A7), die Verletzung außerhalb des Spiels
     /// (A864) tritt im Tageslauf auf, der Pool behält über alle Wechsel seine Plätze ohne doppelte Spieler.
-    /// Rückschaltprobe: src/ von ce658d4 → rot (Alter bleibt stehen, keine Meldung „Verletzung außerhalb des Spieles:“).
+    /// Ohne die Änderung bliebe das Alter stehen und die Meldung „Verletzung außerhalb des Spieles:“ fehlte.
     /// </summary>
     [Theory]
     [InlineData(false)]

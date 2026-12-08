@@ -4,7 +4,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Teil „Zuschauer“: Formel aus em.exe 0x3F185 (Belege: docs/finanzen-rekonstruktion.md).
-/// Gegen den Stand 5f8e02a rot (dort Nachfrage × Faktoren, Gastronomie-Einnahme).
+/// Geprüft wird die Rechnung aus Nachfrage, Faktoren und Gastronomie-Einnahme.
 /// </summary>
 public class SpectatorTests
 {

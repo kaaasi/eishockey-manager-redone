@@ -54,7 +54,7 @@ public class BedienungHauptmenueTests
     }
 
     /// <summary>
-    /// B12 / Befund (BD-01): Vereins- und Gegnername in der Infoleiste öffnen ihr Fenster nur mit links (Datei
+    /// B12 (BD-01): Vereins- und Gegnername in der Infoleiste öffnen ihr Fenster nur mit links (Datei
     /// 0x45375–0x453DF, nur linke Maustaste DGROUP 0x5A16 = 1). Rückschaltprobe: <c>Clicked</c> → <c>Clicked || RightClicked</c> macht rot.
     /// </summary>
     [GameDataFact]
@@ -73,7 +73,7 @@ public class BedienungHauptmenueTests
         Assert.True(menu.InfoWindows.Visible); // Gegenprobe: links öffnet
     }
 
-    /// <summary>Escape wählt als Komfort weiter ab (B11 = A).</summary>
+    /// <summary>Escape wählt als Komfort weiter ab.</summary>
     [GameDataFact]
     public void Escape_StillDeselects()
     {

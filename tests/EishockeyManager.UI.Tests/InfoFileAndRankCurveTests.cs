@@ -97,7 +97,7 @@ public class InfoFileAndRankCurveTests
     }
 
     /// <summary>
-    /// (ui-meldungen). Vorher: Endet die Datei nach „#“ oder genau nach der 27. Zeile, ließ <c>Layout</c> die
+    /// Endet die Datei nach „#“ oder genau nach der 27. Zeile, ließ <c>Layout</c> die
     /// leere Schlussseite weg; das Original beginnt nach jedem Seitenende eine neue Seite und zeigt am Dateiende „TASTE!“ (§D Schritt 4).
     /// </summary>
     [Theory]
@@ -159,7 +159,7 @@ public class InfoFileAndRankCurveTests
     public void ClickOnHiddenField_OpensInfoFile_PagesThenBack_WithoutChangingGame()
     {
         var d = MainMenu();
-        // (ui-meldungen): Zustandsreinheit über den Abdruck des ganzen Spielzustands statt nur des Datums.
+        // Zustandsreinheit über den Abdruck des ganzen Spielzustands statt nur des Datums.
         var before = StateFingerprint.Of(d.Host.Game!);
         d.Click(319, 0);
         var screen = Assert.IsType<InfoFileScreen>(d.Host.Current);

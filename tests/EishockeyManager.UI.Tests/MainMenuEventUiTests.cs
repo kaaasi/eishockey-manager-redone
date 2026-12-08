@@ -49,7 +49,7 @@ public class MainMenuEventUiTests
         Assert.False(game.ActiveManager.HasNewMessage);
 
         var before = StateFingerprint.Of(game);
-        d.Frame(); // erstes Zeichnen der Leiste (setzt seit Integration R12 auch „gelesen“ nicht mehr, NewsBar.Draw)
+        d.Frame(); // erstes Zeichnen der Leiste (NewsBar.Draw setzt auch „gelesen“ nicht)
         for (var i = 0; i < 3; i++)
             d.Move(10 + i, 10);
         var after = StateFingerprint.Of(game);

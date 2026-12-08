@@ -3,10 +3,10 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// ui-rest Teil 2: Vereinsrekorde aus Pokal- und Play-off-Spielen. [ORIGINAL] 0x50283 springt nach der Begegnungstabelle
+/// Vereinsrekorde aus Pokal- und Play-off-Spielen. [ORIGINAL] 0x50283 springt nach der Begegnungstabelle
 /// (Datei 0x5030D–0x5031B: <c>cmp [0xD0C2], 7 / 8</c>, sonst Ende) ans Ende, bevor die Rekorde geschrieben werden (0x503A4 ff.);
 /// der Wettbewerbscode ist beim DEB-Pokal 6 (Datei 0x35E7C), bei Play-offs und Aufstiegsrunden 1 (0x31AB7), bei der Liga 7
-/// (0x35EC4). Pokal- und Play-off-Spiele tragen also keine Rekorde ein; vorher war das nur als <c>[APPROX]</c> vermerkt.
+/// (0x35EC4). Pokal- und Play-off-Spiele tragen also keine Rekorde ein.
 /// </summary>
 public class ClubRecordsSeasonTests
 {

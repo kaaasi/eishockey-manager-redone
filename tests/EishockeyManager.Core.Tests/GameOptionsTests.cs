@@ -2,7 +2,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Spielstand-Optionen des Optionsbildschirms 0x2CD1C (<see cref="GameOptions"/>).
+/// Spielstand-Optionen des Optionsbildschirms 0x2CD1C (<see cref="GameOptions"/>).
 /// Belege: <c>docs/reverse-engineering.md</c>, „Wirkung der Spielstand-Optionen“.
 /// </summary>
 public class GameOptionsTests

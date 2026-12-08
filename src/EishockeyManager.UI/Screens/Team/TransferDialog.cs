@@ -119,7 +119,7 @@ public sealed class TransferDialog
 
     /// <summary>
     /// Frage an den verkaufenden Manager (A258). [ORIGINAL] Datei 0x47655–0x47743: „Nehmen Sie das
-    /// Angebot (Betrag DM)“ / „für Name an ?“, Knöpfe „Na gut.“ / „Nein !“. Fragefenster als Baustein 0x4C246 (<see cref="OriginalDialog"/>, ui-meldungen)
+    /// Angebot (Betrag DM)“ / „für Name an ?“, Knöpfe „Na gut.“ / „Nein !“. Fragefenster als Baustein 0x4C246 (<see cref="OriginalDialog"/>)
     /// mit dem Namen des gefragten Managers als Überschrift. [APPROX] Kein Videobeleg.
     /// </summary>
     public static TransferDialog ForSeller(SellerQuestion question) => new(DialogKind.Seller)
@@ -271,7 +271,7 @@ public sealed class TransferDialog
 
     /// <summary>
     /// Fragefenster der Talentsuche („LetsShow“, Video ca. 11:15), des Sponsorzuschusses und der Frage an den Verkäufer als Baustein
-    /// <see cref="OriginalDialog"/> (ui-meldungen, A376, A378, A379). [ORIGINAL] Aufbau und Lage der Frage
+    /// <see cref="OriginalDialog"/> (A376, A378, A379). [ORIGINAL] Aufbau und Lage der Frage
     /// 0x4C246 (<c>re-meldungen.md</c> §C): „?“-Felder bei x 83 und 212, y 112, untere Linie einfarbig, Knöpfe 94/164 | 166.
     /// </summary>
     private void DrawQuestion(Surface s, Assets a) => AsDialog(Title).Draw(s, a);

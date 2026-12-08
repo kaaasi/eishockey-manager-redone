@@ -84,7 +84,7 @@ public class EinzelpunkteBedienungTests
 
     /// <summary>
     /// A582/P3-1 des Reviews, em.exe 0x2AC5A–0x2AC82: Bei Laufzeit 0 und Option hat „! Option !“ Vorrang vor „Kündbar.“ (der
-    /// Kündbar-Zweig 0x2AC84 wird übersprungen). Vorher zeigte das Remake „Kündbar.“. Rückschaltprobe: AdvertisingScreen.cs von 32aadc4 → rot.
+    /// Kündbar-Zweig 0x2AC84 wird übersprungen). Das Remake darf dort nicht „Kündbar.“ zeigen.
     /// </summary>
     [GameDataFact]
     public void ExpiredOptionContract_ShowsOption_NotKuendbar()

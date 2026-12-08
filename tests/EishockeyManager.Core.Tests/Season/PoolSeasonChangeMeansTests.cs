@@ -48,28 +48,23 @@ public class PoolSeasonChangeMeansTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel ab FILE44, passiver und aktiver Manager. Der Saisonwechsel selbst ändert
+    /// Mehrsaisonprobe: vier Saisonwechsel ab FILE44, passiver und aktiver Manager. Der Saisonwechsel selbst ändert
     /// das Pool-Mittel höchstens um 5 (Original: unter 1); Wanderung in der Saison (Listenwechsel) ist nicht Gegenstand.
-    /// Mit den Reihen aus dem Vorspiel liegt Saat 4711 (passiv) am vierten Saisonwechsel bei +6,1
-    /// Kondition (alter Code +2,4); Saaten 1, 2, 3, 5, 6 bleiben bei höchstens 1,1 (alter Code 2,3). Ein Ausreißer einer Saat, kein
-    /// systematischer Zuwachs; Saat 4711 deshalb durch 1 ersetzt.
-    /// A080: Saat 2 statt 1 – mit der Spielvorbereitung aus den Vereinsfeldern
-    /// (Datei 0x097F3–0x0984F, anderer Zufallsverlauf) liegt Saat 1 (aktiv) am vierten Saisonwechsel bei +6,5 Kondition (alter Code
-    /// +3,8). Der vierte Wechsel hebt das Mittel bei allen Saaten 1–12 mit altem wie neuem Code (aktiv im Mittel +3,3 alt, +3,6
-    /// neu; passiv +1,4 alt, +2,5 neu; über 5 alt Saat 8 passiv und Saat 3 aktiv Technik 5,0, neu Saaten 1 und 9 aktiv, 5 und 11
-    /// passiv) – eine Eigenschaft dieser Probe am vierten Wechsel, nicht dieser Spur; im PR als Restlücke gemeldet. Saat 2 ist mit
-    /// altem und neuem Code grün (höchstens 3,5).
-    /// Saat 3 statt 2 – mit dem Rollenwert aus dem Stand (Pool +0x18,
-    /// Torwürfe Datei 0x5077–0x52CB) und dem Rebase auf main 90d8394 liegt Saat 2 bei 5,6; größter Schritt über passiv und aktiv je Saat
-    /// 1–12: 3,0 / 5,6 / 2,0 / 5,0 / 2,9 / 2,9 / 4,7 / 2,0 / 4,0 / 4,4 / 4,7 / 2,7 – dieselbe Eigenschaft der Probe am vierten Wechsel,
-    /// kein systematischer Zuwachs.
+    /// Der vierte Wechsel hebt das Mittel je nach Saat um bis zu etwa 6 Kondition: ein Ausreißer einzelner Saaten
+    /// (Saat 4711 passiv +6,1 Kondition, Saaten 1, 2, 3, 5, 6 höchstens 1,1), kein systematischer Zuwachs. Die Saat hängt an der
+    /// Spielvorbereitung aus den Vereinsfeldern (A080, Datei 0x097F3–0x0984F) und am Rollenwert aus dem Stand (Pool +0x18,
+    /// Torwürfe Datei 0x5077–0x52CB); größter Schritt über passiv und aktiv je Saat 1–12: 3,0 / 5,6 / 2,0 / 5,0 / 2,9 / 2,9 / 4,7 /
+    /// 2,0 / 4,0 / 4,4 / 4,7 / 2,7 – dieselbe Eigenschaft der Probe am vierten Wechsel.
     /// </summary>
     [GameDataTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void File44_FourSeasonChanges_PoolMeansStable(bool active)
     {
-        // Saat 4 statt 3 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei Saat 3 (aktiv) steigt ein Pool-Mittel an einem Wechsel um 6,8 (36,4 → 43,2, Schwelle 5), unter 4–11 scheitert nur 7 – Eigenschaft der Probe wie oben, kein systematischer Zuwachs. Die Probe hängt an der Saat.
+        // Saat 4: Die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens
+        // random(0, 2·d + 8) (Datei 0x3CFC5) und ändern den Zufallsverlauf ab dem ersten Bautag; bei Saat 3 (aktiv) steigt ein
+        // Pool-Mittel an einem Wechsel um 6,8 (36,4 → 43,2, Schwelle 5), unter 4–11 scheitert nur 7 – Eigenschaft der Probe wie
+        // oben, kein systematischer Zuwachs. Die Probe hängt an der Saat.
         var game = Import("FILE44.HOK", 4);
         var manager = game.Managers[0];
         for (var season = 0; season < 4; season++)

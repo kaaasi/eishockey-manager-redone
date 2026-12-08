@@ -17,7 +17,7 @@ public class ClubDressedTests
     }
 
     /// <summary>
-    /// Holt einsatzfähige Spieler eines Computervereins, bis der Kader <paramref name="size"/> Spieler hat. Teil 8 (A068):
+    /// Holt einsatzfähige Spieler eines Computervereins, bis der Kader <paramref name="size"/> Spieler hat (A068):
     /// danach stellt der Verein neu auf wie das Original nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC); die
     /// Eingesetzten der automatischen Aufstellung stehen seitdem fest und wachsen nicht mehr von selbst mit dem Kader.
     /// </summary>
@@ -164,7 +164,7 @@ public class ClubDressedTests
                     Check();
             }
             Check();
-            // (A178/A182): kein Stärkezuschlag mehr; die eigene Taktik bleibt nur beim aktiven Manager stehen.
+            // A178/A182: kein Stärkezuschlag mehr; die eigene Taktik bleibt nur beim aktiven Manager stehen.
             Assert.All(others, c => Assert.Equal(TacticMode.Auto, c.Tactics.EffortMode));
             Assert.Equal(active ? Tactics.MaxEffort : 80, club.Tactics.EffectiveEffort(0, 0));
 

@@ -4,8 +4,8 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Strafen in der Managerpaarung (R8W3I-03 bis -06) und die Testlücke
-/// <c>Forfeit_LeagueMatch_UpdatesDayForm</c> (Teil von R8W3I-10). Fundstellen: <c>docs/spielberechnung.md</c> §13, §16.
+/// Strafen in der Managerpaarung und die Testlücke
+/// <c>Forfeit_LeagueMatch_UpdatesDayForm</c>. Fundstellen: <c>docs/spielberechnung.md</c> §13, §16.
 /// </summary>
 public class ManagerPairingPenaltyTests
 {
@@ -154,7 +154,7 @@ public class ManagerPairingPenaltyTests
             var game = TestGames.Create(seed);
             MatchEngine.EnsureTeamValues(game);
             var club = game.Clubs[game.Managers[0].ClubIndex];
-            // Teil 8 (A068): weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
+            // A068: weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
             club.AutoLineupEnabled = false;
             foreach (var p in club.Lineup.Players.Skip(8).ToList())
                 club.Lineup.Remove(p);

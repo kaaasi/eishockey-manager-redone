@@ -5,9 +5,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (E14-4 = A): Spielerpool far:8253, Transfermarkt (Kaderplätze 5DC3 Satz 4), Nationalkader
+/// Spielerpool far:8253, Transfermarkt (Kaderplätze 5DC3 Satz 4), Nationalkader
 /// (Satz 5, Taktik des Bundestrainers) und Nachrichten D294 kommen aus dem HOK statt aus dem Nachspielen. Werte je Feld:
-/// Feldkarte in <c>docs/formate/spielstand-original.md</c>, Abschnitt „Pool, Markt, Nationalkader, Nachrichten “.
+/// Feldkarte in <c>docs/formate/spielstand-original.md</c>, Abschnitt „Pool, Markt, Nationalkader, Nachrichten“ (4b).
 /// </summary>
 public sealed class OriginalImportPoolTests
 {
@@ -80,7 +80,7 @@ public sealed class OriginalImportPoolTests
 
     /// <summary>
     /// FILE41: HOHENADL (Pool 28, Besitzer 0) steht auf dem Markt-Platz 7 – Angebot des Managers, Spieler nur auf dem Markt-Platz,
-    /// nicht im Kader (Feldbelege L7, A380; vorher blieb er im Kader); der Rest des aufgerückten Satzes (Platz 11 mit
+    /// nicht im Kader (Feldbelege L7, A380); der Rest des aufgerückten Satzes (Platz 11 mit
     /// Poolindex 0) ist kein Eintrag.
     /// </summary>
     [GameDataFact]
@@ -102,7 +102,7 @@ public sealed class OriginalImportPoolTests
     }
 
     /// <summary>
-    /// Jeder Name nur einmal im Spiel (01.11.2026): Poolnamen stehen in keinem Computerkader, die Kader
+    /// Jeder Name kommt nur einmal im Spiel vor: Poolnamen stehen in keinem Computerkader, die Kader
     /// behalten die Mindestbesetzung, IDs und Verweise sind gültig; danach ein Spieltag über die Zeitleiste.
     /// </summary>
     [GameDataTheory]
@@ -155,8 +155,8 @@ public sealed class OriginalImportPoolTests
         }
         Assert.Equal("HEISS", coach.Formation.Goalkeeper?.Name);
         Assert.Equal(new[] { "ZERWESZ", "JOORIS" }, coach.Formation.Block(0).Where(p => p.Role == PlayerRole.Forward).Select(p => p.Name).Take(2));
-        // KÜNAST (Besitzer 0, Kader des Managers) und MERK (Markt) sind dieselben Spieler wie im Pool bzw. auf der Liste. A412 (Spur
-        // national): Der Kaderplatz des Satzes 5 ist eine eigene Kopie, sein Spieler im Verein/Pool (Source) steht auf der Liste.
+        // KÜNAST (Besitzer 0, Kader des Managers) und MERK (Markt) sind dieselben Spieler wie im Pool bzw. auf der Liste.
+        // A412: Der Kaderplatz des Satzes 5 ist eine eigene Kopie, sein Spieler im Verein/Pool (Source) steht auf der Liste.
         Assert.Contains(game.TransferMarket.Listings, l => l.Player == coach.Squad[1].Source);
         Assert.NotSame(coach.Squad[1].Source, coach.Squad[1].Player);
         Assert.Empty(game.ValidatePlayerIdentity());
@@ -170,7 +170,7 @@ public sealed class OriginalImportPoolTests
 
     /// <summary>
     /// Nachrichten D294 (24 × 0x71): FILE20 zwei Meldungen an Manager 0 mit Text aus dem Satz (+3, Zeilen mit „^“), Restlaufzeit
-    /// oberes Halbbyte +0 = 3, Tag +1; FILE05 ohne Nachricht (die Meldung aus dem Nachspielen entfällt, Sichtvergleich).
+    /// oberes Halbbyte +0 = 3, Tag +1; FILE05 ohne Nachricht (die Meldung aus dem Nachspielen entfällt, Sichtvergleich der Aufnahmen).
     /// </summary>
     [GameDataFact]
     public void Import_MessagesFromOriginal()

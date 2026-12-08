@@ -4,9 +4,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// („alle Stellen“): Die übrigen eigenen Zufallsquellen entfallen, die Stellen ziehen aus dem
+/// Die übrigen eigenen Zufallsquellen entfallen („alle Stellen“), die Stellen ziehen aus dem
 /// gemeinsamen Strom <see cref="GameState.Random"/> an der Stelle des Originals. Jede Probe rechnet die Würfe mit einer Kopie des
-/// Stroms nach (Fundstellen in em.exe). Vor Teil 4 rot: gezogen wurde aus <c>CupRandom</c> (Saat aus einem Wurf des Stroms nach
+/// Stroms nach (Fundstellen in em.exe). Vorher rot: gezogen wurde aus <c>CupRandom</c> (Saat aus einem Wurf des Stroms nach
 /// der Spielvorbereitung, ohne Gegenstück) bzw. <c>ContractRandom</c> und <c>FinanceRandom</c> (Saat aus Saison und Managern).
 /// </summary>
 public class SharedStreamOtherSourcesTests
@@ -142,7 +142,7 @@ public class SharedStreamOtherSourcesTests
     /// <summary>
     /// Saisonwechsel: Wettbewerbe in der Reihenfolge des Originals – WM (Datei 0x565F6, ohne Würfe), Europapokal (Datei 0x565FF),
     /// DEB-Pokal (Datei 0x56609) – aus dem gemeinsamen Strom. Vorher DEB-Pokal vor Europapokal aus <c>CupRandom</c>.
-    /// Angepasst (A825): Die Länder mischt 0x35EDD schon am 29. April (Datei 0x5644E,
+    /// Angepasst für A825: Die Länder mischt 0x35EDD schon am 29. April (Datei 0x5644E,
     /// <see cref="WorldCup.MixForNextSeason"/>); vorher erwartete dieser Test die 40 Würfe hier ([APPROX] des Remakes).
     /// </summary>
     [Fact]
@@ -196,7 +196,7 @@ public class SharedStreamOtherSourcesTests
         // Datei 0x07215) ergeben 7 zusätzliche Würfe zufällig dieselben Ergebnisse des DEB-Pokaltags; die Probe hängt an der Zahl.
         // Würfe 9 statt 8 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 8 zusätzlichen Würfen fällt der DEB-Pokaltag zufällig gleich aus. Rückschaltprobe. Die Probe hängt an der Zahl.
+        // ersten Ligaspieltag; mit 8 zusätzlichen Würfen fällt der DEB-Pokaltag zufällig gleich aus. Die Probe hängt an der Zahl.
         for (var i = 0; i < 9; i++)
             _ = b.Random.Next();
         a.Continue();

@@ -23,7 +23,7 @@ public sealed partial class GameState
     /// <summary>
     /// [ORIGINAL] Taktik des Managervereins: Modi DGROUP 0xA6FB (Einsatz), 0xA707 (Angriff), 0xA701 (Reihenwechsel) je Manager; Werte
     /// 0xCAE9 + 0x30 · Manager (Einsatz, Block · 6 + Spielstand) und + 0x18 (Angriff); Minuten 0xCC43 + 8 · Manager + 4 · Teil + Reihe
-    /// (Teil 0 Abwehr, 1 Sturm; re-geld.md); „automatisch aufstellen“ 0x375 + 2 · Manager (re-runde-14.md, Taktik 375h).
+    /// (Feld 0 Abwehr, 1 Sturm; re-geld.md); „automatisch aufstellen“ 0x375 + 2 · Manager (re-runde-14.md, Taktik 375h).
     /// FILE24/FILE40: Block 0 trägt die Werte der Automatik, Blöcke 1–3 stehen auf 0.
     /// </summary>
     private void ApplyTactics(OriginalSaveGame save, Club club, int m)

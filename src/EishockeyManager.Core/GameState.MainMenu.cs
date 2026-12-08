@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Spielstand – (03.11.2026): Kennzeichen „neue Nachricht“ je Manager.
+/// Spielstand: Kennzeichen „neue Nachricht“ je Manager.
 /// </summary>
 public sealed partial class Manager
 {
@@ -26,7 +26,7 @@ public sealed partial class Manager
 
 /// <summary>
 /// Spielstand – was das Hauptmenü des Originals beim Aufbau am Spielzustand ändert
-/// (Hauptmenü Datei 0x44E22, Prüfung <c>docs/archiv/analyse/re-runde-12.md</c> E4). Nach Entscheidung als Ereignis im Spielkern:
+/// (Hauptmenü Datei 0x44E22, Prüfung <c>docs/archiv/analyse/re-runde-12.md</c> E4). Es geschieht als Ereignis im Spielkern:
 /// Der Zug beginnt in <see cref="BeginManagerTurn"/> (Funktionsanfang 0x44E22), jeder Aufbau des Menüs meldet sich über
 /// <see cref="OnMainMenu"/> (Datei 0x44FBD); der Bildschirm zeichnet nur.
 /// </summary>
@@ -46,9 +46,8 @@ public sealed partial class GameState
 
     /// <summary>
     /// Erster Managerzug eines neuen Spiels. [ORIGINAL] Der erste Menüaufbau beginnt am Funktionsanfang 0x44E22 und zieht
-    /// (Aufruf 0x38:0x847 bei 0x44E3F) den Faktor der Gehaltsforderung wie jeder Zug; im Remake lief bisher nur
-    /// <see cref="BeginManagerTurn"/> aus
-    /// <see cref="StartTurns"/> und <see cref="PassTurn"/>, der erste Tag eines neuen Spiels nutzte den abgeleiteten Ersatzwert.
+    /// (Aufruf 0x38:0x847 bei 0x44E3F) den Faktor der Gehaltsforderung wie jeder Zug; <see cref="BeginManagerTurn"/> läuft sonst nur aus
+    /// <see cref="StartTurns"/> und <see cref="PassTurn"/>, der erste Tag eines neuen Spiels nutzte dann den abgeleiteten Ersatzwert.
     /// Zieht nur diesen einen Wurf aus <see cref="Random"/> (keine Aufstellung: die macht der erste Aufbau des Menüs).
     /// </summary>
     internal void BeginFirstTurn()

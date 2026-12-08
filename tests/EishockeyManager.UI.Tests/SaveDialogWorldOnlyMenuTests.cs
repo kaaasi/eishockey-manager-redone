@@ -7,9 +7,9 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Welle C: Laden/Sichern-Dialog und automatisches Speichern im
-/// Spielmodus „nur Weltkugel“ mit Menü des Bundestrainers. Keine der beiden Spuren
-/// kannte die andere; geprüft wird das Zusammenspiel über die Oberfläche.
+/// Laden/Sichern-Dialog und automatisches Speichern im
+/// Spielmodus „nur Weltkugel“ mit Menü des Bundestrainers;
+/// geprüft wird das Zusammenspiel über die Oberfläche.
 /// </summary>
 public class SaveDialogWorldOnlyMenuTests : IDisposable
 {
@@ -108,7 +108,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
     }
 
     /// <summary>
-    /// (Review Integration Welle C, Issue): Im Hot-Seat bleibt beim Weitergeben an den nächsten
+    /// Im Hot-Seat bleibt beim Weitergeben an den nächsten
     /// Manager das Hauptmenü stehen. Auch dieser neue Zug ist ein Hauptmenü-Aufruf (em.exe 0x44E49–0x44E69: Prüfung auf 10
     /// vor der Erhöhung, für jeden Manager). Zwei sonst gleiche Abläufe – einmal mit Kachelbesuch nach jedem Zug, einmal
     /// ohne – müssen zur selben Zeit dieselben automatischen Spielstände schreiben.

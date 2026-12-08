@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Screens.Competitions;
 
 /// <summary>
-/// Aufstellung des Nationalteams (Menü des Bundestrainers → Mannschaft → Aufstellung)..
+/// Aufstellung des Nationalteams (Menü des Bundestrainers → Mannschaft → Aufstellung).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Derselbe Bildschirm wie beim Verein (em.exe 0x108:0x2a, Datei 0x40364, Aufruf aus dem Menü mit
@@ -18,7 +18,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// einen Block bzw. den Torhüterkasten wählt die Reihe (Nummer in Farbe 0x10), Klick auf einen Spieler der Liste setzt ihn
 /// auf den ersten freien Platz seiner Art in dieser Reihe oder nimmt einen Aufgestellten heraus; Linksklick auf einen belegten
 /// Platzknopf leert ihn (der Spieler ist danach nicht mehr eingesetzt), Rechtsklick außerhalb der Listenzeilen – auch auf
-/// einen Platz – verlässt den Bildschirm (Hinweis). Tasten A und C wie beim
+/// einen Platz – verlässt den Bildschirm. Tasten A und C wie beim
 /// Verein. [ORIGINAL] B13 (A757): Rechtsklick auf einen Namen öffnet die Spielerinfo des WM-Kaderplatzes (Datei
 /// 0x4084E–0x40872, 0x041AC); Escape führt wie der Rechtsklick außerhalb der Liste zurück.
 /// </para>
@@ -332,7 +332,7 @@ public sealed class NationalLineupScreen : Screen
     /// <summary>
     /// Text der Statuszeile wie beim Verein; NR ist hier die Platznummer im WM-Kader. [ORIGINAL] Listenzeilen über die
     /// Hinweiszeile em.exe 0x41683 (<see cref="PlayerHintLine"/>): Der Bildschirm ist derselbe wie beim Verein (Datei
-    /// 0x40364, siehe Klasse), also auch der Aufruf 0x40845 mit Ursprung 7 | 29, Maske 0xF0C7, Rand 0xE9 (R8W3-06). Das
+    /// 0x40364, siehe Klasse), also auch der Aufruf 0x40845 mit Ursprung 7 | 29, Maske 0xF0C7, Rand 0xE9. Das
     /// Spielerdaten-Fenster (0x041AC) öffnet die rechte Maustaste auf einen Namen (B13, <see cref="ShowPlayerData"/>).
     /// </summary>
     private string? HoverText(NationalCoach coach, IReadOnlyList<Player> rows)

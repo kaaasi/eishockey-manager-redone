@@ -67,7 +67,7 @@ public sealed partial class GameState
         TrainedUntil = (Season, day);
         if (!IsDailyRunDay(day))
         {
-            // Nur mit Ladeversatz möglich (Finanztag = Tag + 1); dann ohne Tageslauf wie vor Teil 2.
+            // Nur mit Ladeversatz möglich (Finanztag = Tag + 1); dann läuft ohne Tageslauf nur die Wochenfinanz.
             if (stadiumWeek)
                 WeeklyFinances();
             return;
@@ -103,8 +103,7 @@ public sealed partial class GameState
     /// Schleife (Datei 0x0719F–0x0727C, nur Manager 0, Datei 0x0718F); <c>random(0, 3)</c> (Datei 0x07215) fällt für jeden Platz,
     /// erst danach prüft das Original das offene Gebot (Datei 0x07227–0x07247) und löscht es bei 0. Danach je Manager Heilung und Angebotswurf seiner Plätze (zweite Schleife ab
     /// Datei 0x0727C, <see cref="TransferMarket.CatchUpManagerDay"/>). [ORIGINAL] A499: Der Verfall hat keine Untergrenze
-    /// (Datei 0x071BB–0x071C8: nur <c>cmp +0x13, 0x38</c>, dann −10), also 47 … 56 nach einem Abzug (vorher als Näherung Untergrenze 50,
-    /// R14NT4N-03); Beleg FILE18 → FILE48 (57–59 → 47–49).
+    /// (Datei 0x071BB–0x071C8: nur <c>cmp +0x13, 0x38</c>, dann −10), also 47 … 56 nach einem Abzug; Beleg FILE18 → FILE48 (57–59 → 47–49).
     /// </summary>
     internal void DailyRunMarket(int day, Manager manager)
     {
@@ -280,8 +279,7 @@ public sealed partial class GameState
     /// 0x18–0x1D des Managervereins stehen danach auf den Werten der neuen Aufstellung (<see cref="UpdateManagerTeamValues"/>).
     /// Beleg DOSBox `a093`: FILE71 → FILE72 nur Reihentausch bei EC HEDOS MÜNCHEN ohne Spiel, Felder 68 70 69 69 55 48 →
     /// 69 70 69 70 55 48 (Kondition A/S, Technik A/S, Form A/S) – genau die Rechnung aus der getauschten Aufstellung
-    /// (<c>ZusehenRestAufstellungTests</c>). Der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung (Nutzer
-    /// 24.11.2026); hat die Wanderung 0x9D1B die Felder seit dem letzten Tag mit Ereignis bewegt, setzt das Verlassen sie zurück.
+    /// (<c>ZusehenRestAufstellungTests</c>). Der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung; hat die Wanderung 0x9D1B die Felder seit dem letzten Tag mit Ereignis bewegt, setzt das Verlassen sie zurück.
     /// Das bloße Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
     public void OnLineupLeft(Club club)
@@ -399,7 +397,7 @@ public sealed partial class GameState
     /// 603.307 DM unter FILE44 + Prämie) bucht den April nur, weil FILE44 im Menü des Markierungstags gesichert ist (Datei 0x55350,
     /// nach dem Tageswechsel 0x55204): Nach dem Laden läuft dieser Tageswechsel erneut (Datei 0x54D41 → 0x55073 → 0x55204, Zähler
     /// 218 = 15. April, Bild <c>file46_1</c>), die WM-Schleife steht dann einen Tag später und schließt zuletzt den 30. April ab.
-    /// Der HOK-Import spielt diese Eigenheit des Ladens nach (09.11.2026, C; <c>GameState.LoadQuirk.cs</c>).
+    /// Der HOK-Import spielt diese Eigenheit des Ladens nach (<c>GameState.LoadQuirk.cs</c>).
     /// [ORIGINAL] A526 (docs/archiv/analyse/re-abweichungen.md F08, f08_sommerpause.py): je Kalendertag (0x367B1) und je Manager verschränkt
     /// Bau, Tagesabschluss und Heilung, dann der nächste Manager; die Bücher führen die Beträge in der neuen Saison (Datei 0x56476
     /// zählt die Saison vor der Schleife weiter, 3 → 4 vor der ersten Buchung). [APPROX] Die Börse rechnet wie im Hauptweg einmal

@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Statistics;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 2 (A357): Balken und Markierung der Vereinshistorie nach DOSBox-Sitzung 2, <c>file14_5</c>.</summary>
+/// <summary>A357: Balken und Markierung der Vereinshistorie nach DOSBox-Sitzung 2, <c>file14_5</c>.</summary>
 public class HistoryBarsDosboxTests
 {
     [GameDataFact]

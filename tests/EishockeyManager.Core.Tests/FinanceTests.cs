@@ -78,7 +78,7 @@ public class FinanceTests
             Assert.Equal(Stock.HistoryLength, s.History.Count);
             Assert.Equal(s.Price, s.History[^1]);
         });
-        // Startkurse sind seit boerse-start wie im Original ausgewürfelt (BoerseStartTests), nicht mehr fest.
+        // Startkurse sind wie im Original ausgewürfelt (BoerseStartTests), nicht mehr fest.
     }
 
     [Fact]

@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Unabhängige Nachprüfung der Finanzformeln gegen em.exe und das Karriere-Video.
-/// Belege und Ergebnistabelle: docs/finanzen-rekonstruktion.md, Abschnitt „Unabhängige Nachprüfung“.
+/// Gegenprobe der Finanzformeln gegen em.exe und das Karriere-Video, unabhängig von der Umsetzung.
+/// Belege und Ergebnistabelle: docs/finanzen-rekonstruktion.md (Abschnitt zur unabhängigen Prüfung).
 /// </summary>
 public class FinanceFormulaCrossCheckTests
 {

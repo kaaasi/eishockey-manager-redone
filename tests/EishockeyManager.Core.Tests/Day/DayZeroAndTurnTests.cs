@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (Punkte 1–3): Tag 0 mit Tagesabschluss vor dem ersten Menü, Listenwechsel-Wurf je Managerzug
+/// Tag 0 mit Tagesabschluss vor dem ersten Menü, Listenwechsel-Wurf je Managerzug
 /// und Neuaufstellung des Bundestrainers am Tag mit Ereignis vor den Menüs.
 /// </summary>
 /// <remarks>
@@ -29,7 +29,7 @@ public sealed class DayZeroAndTurnTests
     private static GameState Reload(GameState game) => SaveGame.Load(SaveGame.Save(game)).Game!;
 
     /// <summary>
-    /// Teil 1: Ein neues Spiel steht im ersten Menü schon nach dem Tageswechsel zu Tag 0 (Zähler 1, FILE01: 0x3B7 = 1); der
+    /// Ein neues Spiel steht im ersten Menü schon nach dem Tageswechsel zu Tag 0 (Zähler 1, FILE01: 0x3B7 = 1); der
     /// Finanztag ist 0. Vorher rot: <see cref="GameState.DayOpened"/> = false, Finanztag −1 (Tageswechsel erst nach dem Menü).
     /// </summary>
     [Theory]
@@ -44,7 +44,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 1: Der Tagesabschluss 0x3ED01 rechnet auch für Tag 0 (10. September) das Zinskonto: (1 % Sparbuch) · 3 / (30 + 1)
+    /// Der Tagesabschluss 0x3ED01 rechnet auch für Tag 0 (10. September) das Zinskonto: (1 % Sparbuch) · 3 / (30 + 1)
     /// Drittel-DM (Datei 0x3ED4F–0x3EE6B). Vorher rot: an Finanztag 0 kein Tagesabschluss (Zinskonto 0).
     /// </summary>
     [Fact]
@@ -91,7 +91,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe Teil 1 (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv, zwei Manager): Nach jedem Saisonwechsel steht das
+    /// Mehrsaisonprobe (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv, zwei Manager): Nach jedem Saisonwechsel steht das
     /// erste Menü nach dem Tageswechsel zu Tag 0 (Zähler 1, Finanztag 0, Werbebewertung des Tagesabschlusses 0x3F833); Speichern
     /// und Laden im ersten Menü sind bytegleich und rechnen Tag 0 kein zweites Mal; der erste „Tag weiter“ spielt Tag 0 und
     /// öffnet den nächsten Tag. Vorher rot: Tag 0 nach dem Saisonwechsel nicht geöffnet, Finanztag −1.
@@ -211,10 +211,10 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 2: Im Hot-Seat würfelt das Original den Listenwechsel von Manager 1 erst nach dem Menü von Manager 0 (Datei
+    /// Im Hot-Seat würfelt das Original den Listenwechsel von Manager 1 erst nach dem Menü von Manager 0 (Datei
     /// 0x54E3F–0x54EF4: Wurf 0x54E65–0x54E7C, dann Menü 0x54EB2, dann der nächste Manager). Das Weitergeben des Zugs zieht also
-    /// genau diesen Wurf und den Faktor des neuen Zugs (Datei 0x44E3F A533) aus der Hauptquelle. Prüfung: Stand im Menü von Manager 0 sichern, Zug weitergeben; der geladene Stand mit
-    /// einem Wurf von Hand muss dieselbe Hauptquelle und dieselbe Transferliste haben. Vorher rot: alle Würfe vor dem ersten Menü,
+    /// genau diesen Wurf und den Faktor des neuen Zugs (Datei 0x44E3F, A533) aus der Hauptquelle. Prüfung: Stand im Menü von
+    /// Manager 0 sichern, Zug weitergeben; der geladene Stand mit einem Wurf von Hand muss dieselbe Hauptquelle und dieselbe Transferliste haben. Vorher rot: alle Würfe vor dem ersten Menü,
     /// das Weitergeben zieht nichts.
     /// </summary>
     [Theory]
@@ -264,7 +264,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Teil 3: Am Tag mit Ereignis stellt der Tageswechsel den Bundestrainer (Satz 5) vor den Menüs mit der gesicherten
+    /// Am Tag mit Ereignis stellt der Tageswechsel den Bundestrainer (Satz 5) vor den Menüs mit der gesicherten
     /// Einstellung neu auf (Datei 0x54D68–0x54DBA: 0x426BC bei 0x54D9E, 0x952C(5, 0) bei 0x54DAA), nach den Menüs nicht mehr
     /// (Datei 0x54F9C–0x54FBF: nur 0x952C(5, 1)). Vorher rot: Neuaufstellung erst nach den Menüs (<c>OnDayNationalTeam</c>).
     /// </summary>
@@ -295,11 +295,11 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Abnahme Teil 1 mit Originaldaten: Neustarts im ersten Menü (FILE01, FILE10, FILE27: Zähler 0x3B7 = 1) und der erste Tag einer
+    /// Abnahme mit Originaldaten: Neustarts im ersten Menü (FILE01, FILE10, FILE27: Zähler 0x3B7 = 1) und der erste Tag einer
     /// Folgesaison (FILE14) importieren mit geöffnetem Tag 0 und Finanztag 0; die Werbebewertung des HOK (Managersatz +0x173) ist
     /// die des Tagesabschlusses 0x3F833 zu Tag 0 (Datei 0x55230).
-    /// kein Regressionstest, sondern Beleg der Lesart des Zählers (0x3B7 = 1 im ersten Menü = Tag 0 geöffnet). Der Test ist
-    /// auch ohne Teil 1 grün (Rückschaltprobe im Review), weil der Import Zinskonto und Bewertung aus dem HOK setzt
+    /// Kein Regressionstest, sondern Beleg der Lesart des Zählers (0x3B7 = 1 im ersten Menü = Tag 0 geöffnet). Der Test ist
+    /// auch ohne den Tagesabschluss zu Tag 0 grün (Rückschaltprobe), weil der Import Zinskonto und Bewertung aus dem HOK setzt
     /// (<c>ApplyOriginal</c> nach <c>BeginFirstTurn</c>). Den Code sichern die synthetischen Tests oben.
     /// </summary>
     [GameDataTheory]
@@ -324,8 +324,8 @@ public sealed class DayZeroAndTurnTests
     /// reiner Eintritt (237.354 DM = 13.962 Zuschauer zu 17 DM; bis zum Monatsletzten bucht der Tagesabschluss kein Zinskonto,
     /// HOK 0x02A0 = 0). Das Remake bucht auf demselben Weg nur Eintritt und hält das Zinskonto auf 0. [APPROX] Die Zuschauerzahl
     /// hängt vom Zufall ab (FinanceRandom: kein bitgenauer Modus), deshalb kein exakter Kontovergleich.
-    /// kein Regressionstest für Tag 0 – FILE02 hat Sparbuch 0, das Zinskonto bleibt auch ohne Tagesabschluss zu Tag 0 bei 0;
-    /// der Test belegt nur die Lesart (bis zum Monatsletzten nur Eintritt) und ist auch ohne Teil 1 grün.
+    /// Kein Regressionstest für Tag 0 – FILE02 hat Sparbuch 0, das Zinskonto bleibt auch ohne Tagesabschluss zu Tag 0 bei 0;
+    /// der Test belegt nur die Lesart (bis zum Monatsletzten nur Eintritt) und ist auch ohne den Tagesabschluss zu Tag 0 grün.
     /// </summary>
     [GameDataFact]
     public void Original_File02ToFile03_OnlyGateReceipts()

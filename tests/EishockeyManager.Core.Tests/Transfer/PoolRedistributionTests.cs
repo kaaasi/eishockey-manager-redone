@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 5: Poolumverteilung (Inventur M-K7, M-K8, F002–F004, F013–F015; P2 Nr. 6). Spielstart Datei
+/// Poolumverteilung (M-K7, M-K8, F002–F004, F013–F015). Spielstart Datei
 /// 0x057E3, Saisonwechsel 0x07C7E, Soll je Liga und Drift 0x05521/0x054D9, Zielverein 0x07EF1. Vorher rot: Die Poolspieler
 /// behielten die Vereine aus der Namensvergabe (zufällig 1. und 2. Liga), die Poolwerte wanderten nie.
 /// </summary>

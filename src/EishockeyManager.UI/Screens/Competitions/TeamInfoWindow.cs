@@ -31,7 +31,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>[ORIGINAL] Die Ergebnisse stehen nur, wenn das Land nicht Deutschland und nicht der Verein des Managers ist; Platz der
 ///   Liste: Bundestrainer am Zug → 0, sonst die Managernummer. Reihenfolge: ungerade Plätze, dann gerade, je bis zum ersten
 ///   leeren; „hi:lo“, durch „,“ getrennt.</item>
-/// <item>[ORIGINAL] Dritter Knopf (Markierung zum Zusehen, Datei 0x4D78A–0x4D7D8): Knopfbild bei (243 | 215), statt
+/// <item>[ORIGINAL] Dritter Knopf (Markierung zum Zusehen; Datei 0x4D78A–0x4D7D8): Knopfbild bei (243 | 215), statt
 ///   Text das Zeichen Modus + 1, das 0x4BFF2 als Symbol 12 × 10 aus kb\4 (19 | 36 + 11 · Modus) nach (x + 23 | y + 1) setzt
 ///   (Datei 0x4C10A–0x4C14A; Bild DGROUP 0xC12F = kb\4, geladen Datei 0x438B5). Klick schaltet 0 → 1 → 2 → 0 über 0x0AE2B
 ///   (<see cref="GameState.ToggleWatch"/>, Datei 0x4E440–0x4E46F). Belegt an <c>eisbaeren_f24_00046</c> (Modus 0) und
@@ -42,10 +42,9 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   Liste der Knopfplätze DGROUP 0xE1B6 (Zeichen 1–3 nach dem Klick) ist Darstellung und entfällt.</item>
 /// <item>[ORIGINAL] Gesicht neben der Flagge (A287): 0x51AAF zeichnet es mit den Bilanzzeichen bei (0xF9 | 0x59) (Datei
 ///   0x4D59E–0x4D5C6, <see cref="FormMood"/>); „0x110:0x5C“ (Datei 0x4D588) ist die Tabellenkurve 0x445E0, für Länder ohne
-///   Wirkung. Beleg <c>b15_gegnerfenster.py</c> Teil 1.</item>
+///   Wirkung. Beleg <c>b15_gegnerfenster.py</c>.</item>
 /// <item>[ORIGINAL] „Tore / Spiel“ (A288) aus 0xE0:0x70 = Datei 0x2ECA0 (Teamsatz +0x19/+0x1A Tore, +0x1D/+0x1E Gegentore,
-///   +0x21/+0x22 Spiele, Seite 2 = Summe), Format wie <see cref="Average"/> (205 von 205 gleich, <c>b15_gegnerfenster.py</c>
-///).</item>
+///   +0x21/+0x22 Spiele, Seite 2 = Summe), Format wie <see cref="Average"/> (205 von 205 gleich, <c>b15_gegnerfenster.py</c>).</item>
 /// </list>
 /// </remarks>
 public sealed class TeamInfoWindow
@@ -189,7 +188,7 @@ public sealed class TeamInfoWindow
 
     /// <summary>
     /// [ORIGINAL] Gesicht neben der Flagge (A287, Datei 0x51AAF): Stimmung 2 + Siege − Niederlagen über die acht Bilanzzeichen,
-    /// erst danach auf 1 … 3 begrenzt; 1 rot, 2 gelb, 3 grün. Beleg <c>b15_gegnerfenster.py</c> Teil 1 („s-------“ grün,
+    /// erst danach auf 1 … 3 begrenzt; 1 rot, 2 gelb, 3 grün. Beleg <c>b15_gegnerfenster.py</c> („s-------“ grün,
     /// „nnnnnsss“ rot, „ssssnnnn“ gelb). Vorher immer gelb.
     /// </summary>
     public static Widgets.Mood FormMood(IReadOnlyList<int> form)

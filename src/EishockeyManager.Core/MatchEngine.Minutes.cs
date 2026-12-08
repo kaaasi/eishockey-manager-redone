@@ -243,8 +243,8 @@ public sealed class LiveTeam
     public LiveSquad? Squad { get; init; }
 
     /// <summary>
-    /// Kader nur für die Spielerwahl der Strafen (0x378C5), wenn <see cref="Squad"/> fehlt. Seit Teil 3 der Spur
-    /// wettbewerbe-spiel spielt das Nationalteam des Bundestrainers mit <see cref="Squad"/> (R8W3I-06). [ORIGINAL] 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0, also auch für das
+    /// Kader nur für die Spielerwahl der Strafen (0x378C5), wenn <see cref="Squad"/> fehlt. Das Nationalteam des Bundestrainers
+    /// spielt mit <see cref="Squad"/>. [ORIGINAL] 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0, also auch für das
     /// Nationalteam (Manager 5, Kaderplätze DGROUP 0x5DC3 + 5 · 0x618).
     /// </summary>
     public LiveSquad? PenaltySquad { get; init; }
@@ -420,7 +420,7 @@ public static partial class OriginalMinutes
         if (club.PenaltyPlayers is not null)
         {
             // [ORIGINAL] 0x35B26–0x35C17: Spieler 0x378C5; keiner (100) → 0x35B33 `cmp [bp-0x1],0x64` → 0x3583B: Rückgabe 0
-            // ohne Anzeige (0x130:0x48 an 0x35C73) und ohne Kettenstrafe (R8W3I-04). Strafbank, Feldspieler und
+            // ohne Anzeige (0x130:0x48 an 0x35C73) und ohne Kettenstrafe. Strafbank, Feldspieler und
             // Strafminuten des Vereins sind da schon gesetzt (0x35941–0x35986). Ein Torhüter bleibt auf dem Eis und bekommt
             // keine Strafe angerechnet; ein Feldspieler geht vom Eis (+0x0A = 0) bis zum Freiwerden.
             player = PenalizedPlayer(club, random);
@@ -498,7 +498,7 @@ public static partial class OriginalMinutes
         // Verlängerung: Heimergebnis mit Marke ≥ 10 (siehe Shot).
         var mark = minute > 60 ? 30 : 0;
         // [ORIGINAL] 0x37E2D/0x37E62: Spielstand einmal je Minute in lokale Variablen ([bp-0xd]/[bp-0xe]); die Tore dieser
-        // Minute ändern sie nicht, 0x80CB und 0x939A bekommen den Stand davor (R8W3I-01).
+        // Minute ändern sie nicht, 0x80CB und 0x939A bekommen den Stand davor.
         var (homeBefore, awayBefore) = (report.HomeGoals, report.AwayGoals);
         if ((flags & 1) != 0)
             Score(home, away, 0, h, a, minute, rules, report, mark, random);
@@ -574,7 +574,7 @@ public static partial class OriginalMinutes
                 report.AwayGoals++;
             GoalScored(home, away, side, homeSkaters, awaySkaters);
         }
-        // (A1/A4): [ORIGINAL] Torszene 0x53C57 bei Paarung mit Anzeigereihe (Datei 0xAB47–0xAB90).
+        // A1/A4: [ORIGINAL] Torszene 0x53C57 bei Paarung mit Anzeigereihe (Datei 0xAB47–0xAB90).
         if (!aborted)
             GoalScene(minute, side, goal, shooter, random);
         // A832: [ORIGINAL] Tormeldung der Paarung ohne Reihe (Datei 0xAB47–0xAB4B → 0xABB4).
@@ -631,7 +631,7 @@ public static partial class OriginalMinutes
     /// 0x34C76 (<c>cmp al,[bx+0x5c4c]; jnc</c>) zählt Heim ≥ Gast für den Heimverein (<see cref="CupMatch.FromReport"/>).
     /// Vorher würfelte das Remake im DEB-Pokal bis ungleich (A003). Europapokal und WM-Endrunde (Zeilen 2/3 in 0x32AA3 nicht
     /// gelesen) wie bisher: bis ungleich, eine Marke.
-    /// Ungleiches Ergebnis im DEB-Pokal mit <paramref name="debExtraRoll"/> (RR-01; <see cref="MatchEngine.DebCupExtraRoll"/>):
+    /// Ungleiches Ergebnis im DEB-Pokal mit <paramref name="debExtraRoll"/> (<see cref="MatchEngine.DebCupExtraRoll"/>):
     /// [ORIGINAL] 0x32AA3 meldet auch eine noch offene Paarung des Termins (0:0 bzw. 30:0) als Gleichstand, 0x376F0 würfelt dann
     /// für die eben gerechnete Paarung bis Heim + x ≠ Gast + y (0x37724–0x37748, Heimbyte ohne Marke), 0x3775D setzt eine Marke;
     /// <c>Shootout</c> mit <c>Tie</c> = Heimtore und <c>AwayBeforeRoll</c> = Gasttore vor dem Wurf (<see cref="CupMatch.FromReport"/>:
@@ -700,7 +700,7 @@ public static partial class OriginalMinutes
             y = OriginalMatch.Rnd(random, 0, 2);
         }
         // [ORIGINAL] DEB-Pokal, eigener Gleichstand: ein Wurf, das Heimbyte trägt die Marke aus 0x32B9D; ungleiches
-        // Ergebnis mit Zusatzwurf (RR-01): Heimbyte ohne Marke, 0x37748 schleift bis Heim + x ≠ Gast + y.
+        // Ergebnis mit Zusatzwurf: Heimbyte ohne Marke, 0x37748 schleift bis Heim + x ≠ Gast + y.
         while (h + x == g + y && !(debCup && h == g));
         return (h + x, g + y, true, h, g);
     }

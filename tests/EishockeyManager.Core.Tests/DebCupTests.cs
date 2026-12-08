@@ -4,7 +4,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// DEB-Pokal über <see cref="ISeasonCompetition"/>.
-/// Befund vorher (main cc26bde): <see cref="GameState.Competitions"/> blieb leer – über <see cref="GameState.Continue"/>
+/// Zuvor blieb <see cref="GameState.Competitions"/> leer – über <see cref="GameState.Continue"/>
 /// gab es nie ein Pokalspiel, am Saisonende fehlte der DEB-Pokalsieger („Wer weiß...“), obwohl „DEB-Pokal an“ eingestellt war.
 /// </summary>
 public class DebCupTests
@@ -169,7 +169,7 @@ public class DebCupTests
     [Fact]
     public void LeagueResults_DoNotDependOnCupSetting()
     {
-        // Spielberechnung Teil 3: Pokalspiele eines Managervereins koppeln Liga und Pokal über den Kader (Verletzungen
+        // Pokalspiele eines Managervereins koppeln Liga und Pokal über den Kader (Verletzungen
         // 0x38B8F, Tore als Gewicht des Schützen 0x386D1) – wie im Original. Die eigene Zufallsquelle wird deshalb bis zum
         // ersten Pokalspiel des Managervereins geprüft; bis dahin müssen Pokalspiele ohne Manager stattgefunden haben.
         const int club = 2;
@@ -198,17 +198,12 @@ public class DebCupTests
     [Fact]
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 8 statt 7 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; die Probe setzt gleichbleibende Plätze voraus (Testaufbau 9 Sitz-,
-        // 0 Stehplätze); bei 7 sperrt ein Stadionschaden die Sitzplätze (Sperre mindestens 100, Datei 0x3D083), Kapazität am
-        // Saisonende 0 bei 2691 gebuchtem Eintritt; 8 ohne Sperre. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5
-        // (alter Head) + Saat 8 grün. Die Probe hängt an der Saat.
-        // Saat 9 statt 8 – die Poolspieler der Computervereine
-        // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 8 sperrt ein
-        // Stadionschaden die Sitzplätze (Kapazität 0 bei gebuchtem Eintritt), unter 8–13 erfüllen 9–11 die Vorbedingung. Die Probe
-        // hängt an der Saat.
-        // Saat 10 statt 9 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 sperrt ein Stadionschaden die Sitzplätze des aktiven Managers (Kapazität 0 bei gebuchtem Eintritt), 10 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
+        // Die Probe hängt an der Saat (Saat 10): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
+        // Manager (0x3CFA0, Datei 0x3D330), die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte
+        // (0x5028/0x4DB6), und die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am
+        // Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Probe setzt gleichbleibende
+        // Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze); bei Saat 9 sperrt ein Stadionschaden die Sitzplätze des aktiven
+        // Managers (Sperre mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt), Saat 10 erfüllt die Vorbedingung.
         var game = Create(10, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];

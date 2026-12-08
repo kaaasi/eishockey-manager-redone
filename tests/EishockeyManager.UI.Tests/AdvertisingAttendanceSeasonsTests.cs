@@ -7,9 +7,9 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Werbebewertung und Monatsletzter, Zuschauerstatistik (Spur
-/// heimspiel-statistik), Statusbit 0x40 und die vermessenen Bildschirme (Spuren pixel-verein,
-/// pixel-wettbewerbe) zusammen über zwei Saisons im Modus 4 über die Oberfläche.
+/// Werbebewertung und Monatsletzter, Zuschauerstatistik,
+/// Statusbit 0x40 und die vermessenen Bildschirme
+/// zusammen über zwei Saisons im Modus 4 über die Oberfläche.
 /// </summary>
 public class AdvertisingAttendanceSeasonsTests : IDisposable
 {

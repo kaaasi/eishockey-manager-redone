@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Saisonende-Abgang aus re-runde-14 Sitzung 4 (FILE44 → FILE46) – Leihende A115
-/// (Datei 0x27547–0x27665, R14RD2-03), Saisonzähler A088 (Datei 0x27A0C–0x27AA8), Zahlen des Saisonendes (Prämie, Gehalt,
+/// (Datei 0x27547–0x27665), Saisonzähler A088 (Datei 0x27A0C–0x27AA8), Zahlen des Saisonendes (Prämie, Gehalt,
 /// Ablöse) und der Listenpreis eigener Markt-Plätze (FILE40 → FILE41, Datei 0x470C4).
 /// </summary>
 public class SeasonEndLoanReturnTests
@@ -79,7 +79,7 @@ public class SeasonEndLoanReturnTests
     }
 
     /// <summary>
-    /// [ORIGINAL] A115 (R14RD2-03): Leihe zwischen Managern – Rückkehr mit einer Kopie des Leih-Kaderplatzes (0x48:0x2BD4 alt → neu):
+    /// [ORIGINAL] A115: Leihe zwischen Managern – Rückkehr mit einer Kopie des Leih-Kaderplatzes (0x48:0x2BD4 alt → neu):
     /// Laufzeit heruntergezählt, Gehalt und Versicherung aus der Leihe, nicht der Stammvertrag; nach Spielerart einsortiert.
     /// </summary>
     [Fact]
@@ -137,7 +137,7 @@ public class SeasonEndLoanReturnTests
         Assert.DoesNotContain(p, borrower.Players);
         Assert.False(p.OnLoan);
         Assert.Equal(0, p.ContractYears);
-        // R14G4-05: Ablöse beim Verleiher gebucht; Gegenprobe Computer-/Managerverleiher in Player.Contract.cs umkehren
+        // Ablöse beim Verleiher gebucht; Gegenprobe Computer-/Managerverleiher in Player.Contract.cs umkehren
         // (frei ohne Ablöse) → rot
         Assert.True(game.Finance(game.Managers[0]).Book.Current(FinanceCategory.Transfers) > 0, "keine Ablöse an Verleiher gebucht");
     }

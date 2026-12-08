@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Rest von Teil 2: Start- und Wechselgehalt = Wert(Gehalt) (0x118:0x70 Art 1).
+/// Start- und Wechselgehalt = Wert(Gehalt) (0x118:0x70 Art 1).
 /// [ORIGINAL] Spielstart Datei 0x29EE4 (nur Kaderplätze der Manager), Kauf über den neuen Kaderplatz 0x42CB1 (0x42F11, ohne
 /// Leihe). Vorher rot: Startgehalt und Gehalt beim Kauf waren die Forderung des Remakes (<see cref="Contracts.Demand"/>).
 /// </summary>

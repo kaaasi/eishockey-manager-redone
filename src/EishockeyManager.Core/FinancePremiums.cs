@@ -40,7 +40,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Prämien nach tatsächlichen Ereignissen, gemeinsam genau einmal über Book gebucht. Deutscher Meister und
-    /// Europapokalsieg bringen im Original kein Geld (unabhängige Nachprüfung); je Einzelprämie (bester Torhüter,
+    /// Europapokalsieg bringen im Original kein Geld; je Einzelprämie (bester Torhüter,
     /// Topscorer, Fair-Play) <see cref="SinglePremium"/>.
     /// </summary>
     public static long SeasonPremium(League league, int rank, IReadOnlyCollection<SeasonEvent> events)

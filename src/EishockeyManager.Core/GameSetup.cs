@@ -53,7 +53,7 @@ public sealed class ManagerSetup
     public int Level { get; set; } = 3;
 
     /// <summary>
-    /// Start-Liga. [ORIGINAL] Ein Wert für alle Manager (DGROUP 0x11A, Entscheidung L1); die Spielvorbereitung setzt ihn
+    /// Start-Liga. [ORIGINAL] Ein Wert für alle Manager (DGROUP 0x11A); die Spielvorbereitung setzt ihn
     /// über <see cref="GameSetup.StartLeague"/> für alle gleich. Je Manager geführt bleibt er für ältere Spielstände
     /// und Tests, die Manager einzeln anlegen. Der Spielstart liest ihn je Manager (Tausch in die Start-Liga U15-a,
     /// <see cref="NewGame.PlaceInStartLeague"/>; Zufallsverein; Kadergröße) – bei gleichem Wert für alle wie im Original.
@@ -130,7 +130,7 @@ public sealed class GameSetup
 
     /// <summary>
     /// Start-Liga, ein Wert für alle Manager. [ORIGINAL] DGROUP 0x11A (Regler 2 der Spielvorbereitung, Setup-Werte
-    /// 0x118–0x11B; README FILE09 „Start-Liga gilt für alle Manager“; Entscheidung Leitstelle L1). Das Remake führt
+    /// 0x118–0x11B; README FILE09 „Start-Liga gilt für alle Manager“). Das Remake führt
     /// den Wert weiter in <see cref="ManagerSetup.StartLeague"/> (Spielstände, Tests); gelesen wird der Wert von
     /// Manager 0, das Setzen gilt für alle. Ohne Manager gilt der in <see cref="GameSetup"/> selbst geführte Wert
     /// ([ORIGINAL] Vorgabe 0 = Bundesliga; einstellbar vor dem ersten Manager); <see cref="AddManager"/>

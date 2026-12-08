@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// (S-K3): Zwangsabstieg wegen Schulden wie em.exe (Datei 0x55F17–0x560DB, Statusbit 0x04) und
+/// Zwangsabstieg wegen Schulden wie em.exe (Datei 0x55F17–0x560DB, Statusbit 0x04) und
 /// Austausch der Aufstiegsrunden über die Gruppentabelle (Datei 0x56157–0x5636D).
 /// </summary>
 /// <remarks>
@@ -73,7 +73,7 @@ public sealed partial class GameState
     /// beide in Paarreihenfolge.
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] Datei 0x56157–0x56235 (Teil 1 der): je Paar der nächste Verein der unteren Liga
+    /// [ORIGINAL] Datei 0x56157–0x56235: je Paar der nächste Verein der unteren Liga
     /// unter den Plätzen 1–2 (Zeiger [bp−4]) und der nächste Verein der oberen Liga unter den Plätzen 3–4 (Zeiger [bp−5]);
     /// fehlt einer, endet die Gruppe. Datei 0x5636D tauscht die beiden Vereinsplätze (0x36169). Ohne Zwangsabstieg ist das „die
     /// ersten beiden spielen oben“. [ORIGINAL] (K3, Disassembly Datei 0x56157–0x56235, Tausch 0x5636D mit call 0x36169, ohne DOSBox-Beleg) Mit Zwangsabstieg kann derselbe Platz zweimal vorkommen
@@ -171,9 +171,9 @@ public sealed partial class GameState
         }
         // [ORIGINAL] em.exe leert am 29. April alle Auf-/Absteigerlisten (Datei 0x560EB–0x5612E) und füllt sie im Austausch
         // aller Gruppen aus den Gruppentabellen dieses Tages (Datei 0x56137–0x563A4; re-saisonwechsel.md §1 Schritte 5–7).
-        // Integrationsfehler R12: Vorher wurden nur die Gruppen mit Zwangsabsteiger neu eingetragen; die Gruppe
-        // Bundesliga/2. Liga behielt die Listen vom 13. April, während ResolveDoubleMoves ihre Tabelle vom 29. April nahm.
-        // Wich die Tabelle ab, ging ein Bundesligist in die Oberliga, ohne als Absteiger gezählt zu sein (Ligen 11/13/12).
+        // Es werden alle Gruppen neu eingetragen, nicht nur die mit Zwangsabsteiger; sonst behielte die Gruppe
+        // Bundesliga/2. Liga die Listen vom 13. April, während ResolveDoubleMoves ihre Tabelle vom 29. April nähme.
+        // Wich die Tabelle ab, ginge ein Bundesligist in die Oberliga, ohne als Absteiger gezählt zu sein (Ligen 11/13/12).
         // Ohne Zwangsabsteiger bleibt alles beim 13. April (gleiche Tabelle, solange die Ergebnisse unverändert sind).
         if (counts.Count > 0)
             foreach (var group in RelegationGroups.Where(g => tables.ContainsKey(g.Upper)))

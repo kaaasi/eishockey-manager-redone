@@ -29,7 +29,7 @@ public class RefillLineupDressedTests
                 club.Players.Add(p);
             }
         }
-        // Teil 8 (A068): neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC).
+        // A068: neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC).
         club.ApplyAutoLineup();
         Assert.Equal(Club.MaxDressed, club.DressedCount);
         return (game, club);
@@ -72,7 +72,7 @@ public class RefillLineupDressedTests
         Assert.False(club.IsDressed(injured));
         Assert.True(club.DressedCount <= Club.MaxDressed, $"{club.DressedCount} Eingesetzte");
         Assert.All(club.Lineup.Players, p => Assert.True(club.IsDressed(p)));
-        // (abgleich-fix): Ohne „automatisch aufstellen“ rückt niemand nach – auch kein eingesetzter Reservist
+        // Ohne „automatisch aufstellen“ rückt niemand nach – auch kein eingesetzter Reservist
         // ([ORIGINAL] 0x426BC endet ohne Einstellung sofort, Datei 0x426C4–0x426E4; FILE44 → FILE46 KÖLN 11 Aufgestellte).
         Assert.Null(club.Lineup[slot]);
         Assert.All(reserves, r => Assert.False(club.Lineup.Contains(r)));

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Sechster Feldspielerplatz, Teil 3 (A875, Rest A490): sechster Feldspielerplatz in der Nationalaufstellung
+/// Sechster Feldspielerplatz (A875, Rest A490): sechster Feldspielerplatz in der Nationalaufstellung
 /// (Satz 5, gleicher Bildschirm 0x40364 wie beim Verein: Datei 0x40EC4–0x40EFF, 0x413C9–0x414B4) und Mehrsaisonprobe des Vereins.
 /// Synthetisch, ohne Originaldaten.
 /// </summary>
@@ -96,20 +96,13 @@ public class SixthSkaterNationalTests
     [InlineData(true)]
     public void MultiSeason_SixthSkaterLineupStaysConsistent(bool active)
     {
-        // Saat 10 statt 23 – Pokal-, Play-off- und WM-Termine
-        // rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), anderer Zufallsverlauf ab dem ersten
-        // Pokaltermin; bei 23 spielt der aktive Verein in Saison 3 nie ohne Torhüter (Vorbedingung), unter 7–16, 23–26 erfüllen 9, 10,
-        // 11, 12, 14, 16 sie. Rückschaltprobe. Die Probe hängt an der Saat.
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 14 statt 10 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; bei 10 spielt der aktive Verein in Saison 4 nie ohne Torhüter
-        // (Vorbedingung), 11–13 ebenfalls nicht, 14 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) + Saat 14 aktiv rot,
-        // src/ von 5d491e5 (alter Head) + Saat 14 grün. Die Probe hängt an der Saat.
-        // Saat 9 statt 14 – die Poolspieler der
-        // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 14
-        // spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), unter 9–12, 14–16 erfüllen nur 9 und 10 sie passiv und
-        // aktiv. Die Probe hängt an der Saat.
-        // Saat 10 statt 9 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 9 spielt der aktive Verein in Saison 4 nie ohne Torhüter (Vorbedingung), 10 passiv und aktiv. Die Probe hängt an der Saat.
+        // Die Probe hängt an der Saat (Saat 10): Pokal-, Play-off- und WM-Termine rechnen je Minute alle Paarungen
+        // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), Liga- und Pokaltermine laufen verschränkt (0x37A62) mit
+        // Stadionschäden je Manager (0x3CFA0, Datei 0x3D330), die Poolspieler der Computervereine bekommen nach dem Spieltag
+        // ihre Werte (0x5028/0x4DB6), und die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des
+        // Managers am Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Vorbedingung
+        // verlangt, dass der aktive Verein in Saison 4 nie ohne Torhüter spielt; Saat 9 erfüllt sie nicht, Saat 10 erfüllt sie
+        // passiv und aktiv.
         var game = TestGames.Create(10);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];

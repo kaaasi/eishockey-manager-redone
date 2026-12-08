@@ -5,8 +5,8 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Einzelprämien des Saisonendes – bester Torhüter, Topscorer und Fair-Play-Erster
-/// der eigenen Liga je 100.000 DM über <see cref="GameState.Book"/> (em.exe 0x27184–0x2725D). Gegen Base 10eb6c5 rot:
-/// dort zahlte das Remake keine Einzelprämie.
+/// der eigenen Liga je 100.000 DM über <see cref="GameState.Book"/> (em.exe 0x27184–0x2725D). Ohne diese
+/// Buchung bliebe die Einzelprämie aus.
 /// </summary>
 public class StatistikenPraemienTests
 {
@@ -50,7 +50,7 @@ public class StatistikenPraemienTests
                 other.GoalsAgainst = 1;
     }
 
-    /// <summary>Regressionstest (nur Schnittstellen der Base, deshalb auch gegen 10eb6c5 übersetzbar und dort rot).</summary>
+    /// <summary>Regressionstest (nur bereits vorhandene Schnittstellen, deshalb auch gegen den alten Stand übersetzbar und dort rot).</summary>
     [Fact]
     public void OwnTopScorerAndBestGoalie_EachEarn100000()
     {
@@ -86,7 +86,7 @@ public class StatistikenPraemienTests
     [Fact]
     public void OtherClubLeads_NoSinglePremium()
     {
-        var game = AtClubSeasonOver(5, 13); // kader-start U15-a/R-K5 (L13): Saat 3 → 4 (auf main mit S-K6-c) (Tageszähler 0x3B7, anderer Zufallsverlauf): 4 → 13, Vorbedingung Verein 5 Erster der Satzfolge der neuen Liga
+        var game = AtClubSeasonOver(5, 13); // U15-a/R-K5 (L13): Saat 3 → 4 (mit S-K6-c); Tageszähler 0x3B7 (anderer Zufallsverlauf): 4 → 13, Vorbedingung Verein 5 Erster der Satzfolge der neuen Liga
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var rival = game.Clubs[6];
         MakeOwnPlayersBest(game, rival);
@@ -97,7 +97,7 @@ public class StatistikenPraemienTests
         // Bei Gleichstand entscheidet die am 29. April gemischte Satzfolge der neuen Liga (S-K6-c, Zufall). Mit der neuen
         // Halbfinal-Paarung verbraucht die Saison andere Zufallszahlen, die Mischung stellt dann Verein 6 vor 5; der Rivale hat
         // deshalb eine Minute mehr, damit Fair-Play eindeutig beim Manager bleibt.
-        // Nach dem Merge von main (Saat 13) erneut geprüft: mit Rivale 0 weiter rot (Gleichstand), mit 1 grün.
+        // Mit Saat 13 erneut geprüft: mit Rivale 0 weiter rot (Gleichstand), mit 1 grün.
         rival.LeaguePenaltyMinutes = 1;
         club.LeaguePenaltyMinutes = 0;
         FinishSeason(game);
@@ -162,7 +162,7 @@ public class StatistikenPraemienTests
             foreach (var result in record.Managers)
             {
                 var manager = game.Managers[result.Manager];
-                // (S-K6-c): Fair-Play über die Liga der nächsten Saison (SeasonFlow.FairPlay.cs).
+                // S-K6-c: Fair-Play über die Liga der nächsten Saison (SeasonFlow.FairPlay.cs).
                 var single = expected[result.Manager];
                 // Sieger unabhängig von FairPlayPremiumWinner – wenigste Strafminuten in der Liga der nächsten
                 // Saison, bei Gleichstand der erste in der am 29. April gebildeten Satzfolge.

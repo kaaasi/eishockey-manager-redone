@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 4: WM-Schleife des Originals (Datei 0x55570–0x55740) für alle Spielarten
+/// WM-Schleife des Originals (Datei 0x55570–0x55740) für alle Spielarten
 /// mit Vereinssaison – auch ohne Bundestrainer (Modus 2, Modus 4 ohne Manager unter den ersten fünf).
 /// </summary>
 /// <remarks>
@@ -17,15 +17,15 @@ namespace EishockeyManager.Core.Tests;
 ///   an einem WM-Spieltag also Manager 0, sonst 5 (Datei 0x55581/0x555BC), und 0x07169 endet bei 0xA70E ≥ Zahl der Manager
 ///   sofort (Datei 0x07172–0x0717B → 0x07C0C). Der Zähler steht an den Spielen von Tag d auf d + 1 (<see cref="DayCounter"/>;
 ///   FILE18 14.04.1994 = Tag 216: 217), geprüft wird vor dem Weiterzählen (Datei 0x55670). Im WM-Zeitraum (Tage 216–230,
-///   Zähler 217–231) trifft das die WM-Tage 216, 220 und 230 (Zähler 217, 221, 231; R14NT4-01).</item>
+///   Zähler 217–231) trifft das die WM-Tage 216, 220 und 230 (Zähler 217, 221, 231).</item>
 /// <item>Datei 0x55670–0x55721: nächster Tag, je Manager 0x3ED01 (Tagesabschluss), 0x3F833 (Werbebewertung), am Zähler ≡ 0
 ///   (mod 7) 0x3D316 (Stadionbau), je Kaderplatz 0x07C12 (Heilung bei Zähler ≡ 0 mod 7). Keine Wanderung 0x9D1B, keine Talentsuche 0x06FA5,
 ///   kein Listenwechsel 0x494EF (Datei 0x54E71 nur im Hauptweg).</item>
 /// </list>
-/// Nachprüfung (R14NT4N-01): Der erste Tageslauf nach dem 13. April (Remake <c>OnDayManager(216)</c>, Wechsel nach den
+/// Der erste Tageslauf nach dem 13. April (Remake <c>OnDayManager(216)</c>, Wechsel nach den
 /// Spielen des Tages mit Markierung 255, Zähler 217) ist im Original noch Hauptweg (Datei 0x55204–0x552D3: Talentsuche 0x06FA5,
 /// kleine Wanderung 0x9D1B, 0x07169 je Manager, Stadionbau), erst Datei 0x552D5 führt in die Schleife. Im WM-Zeitraum also
-/// genau eine Wanderung und ein Schritt der Talentsuche (217 ≡ 0 mod 7), danach keine mehr. auch 0x07169 je Manager
+/// genau eine Wanderung und ein Schritt der Talentsuche (217 ≡ 0 mod 7), danach keine mehr. Dazu läuft 0x07169 je Manager
 /// (Training, Markt-Verfall) nach der Takttag-Regel des Hauptwegs, ohne Listenwechsel.
 /// </remarks>
 public class WorldCupLoopAllModesTests
@@ -103,8 +103,9 @@ public class WorldCupLoopAllModesTests
     }
 
     /// <summary>
-    /// Bis zum Bildschirm „Saisonende“ spielen. Liefert die Teamwerte der Ligavereine vor dem letzten Schritt (29. April): T03/A843/A935 – die große Wanderung des Saisonwechsels (Datei 0x56448, vor der Mischung 0x5644E)
-    /// läuft am 29. April in FinishSeason, also vor diesem Halt; sie gehört nicht zur WM-Schleife.
+    /// Bis zum Bildschirm „Saisonende“ spielen. Liefert die Teamwerte der Ligavereine vor dem letzten Schritt (29. April).
+    /// A843/A935: Die große Wanderung des Saisonwechsels (Datei 0x56448, vor der Mischung 0x5644E) läuft am 29. April in
+    /// FinishSeason, also vor diesem Halt; sie gehört nicht zur WM-Schleife.
     /// </summary>
     private static (string TeamValues, bool FormsCleared) PlayToSeasonOver(GameState game, Action<GameState>? eachTurn = null,
         (string TeamValues, bool FormsCleared)? start = null)
@@ -131,11 +132,11 @@ public class WorldCupLoopAllModesTests
         game.Clubs.Where(c => c.League is not null && c.TeamValues is not null).All(c => c.TeamValues!.Value.DefenseForm == 0);
 
     /// <summary>
-    /// (1), Modus 2 („nur Fahne“): Regressionstest (vorher rot: Training an den Trainingstagen, Listenwechsel und
+    /// Modus 2 („nur Fahne“): Regressionstest (vorher rot: Training an den Trainingstagen, Listenwechsel und
     /// Wanderung bis zum 29. April). [ORIGINAL] Datei 0x553FF → 0x554CF: Ohne Ernennung (Modus 2, Datei 0x55436) würfelt das
     /// Original die Werte Deutschlands und läuft dann ebenfalls in die Schleife 0x55570. Ohne WM-Spiele bleibt DGROUP 0xA70E = 5,
     /// 0x07169 tut also nichts: kein Training, kein Markt, keine Aufstellungsautomatik; keine Wanderung in der Schleife.
-    /// R14NT4N-01 (vorher rot: Formen der Ligavereine blieben 0): Der Tageslauf von Tag 216 (Zähler 217) ist
+    /// Zusätzlich (vorher rot: Formen der Ligavereine blieben 0): Der Tageslauf von Tag 216 (Zähler 217) ist
     /// noch Hauptweg mit einer Wanderung (Datei 0x55292). Dass es bei dieser einen bleibt, prüft
     /// <see cref="Mode4_Coach_TrainingOnlyAfterWorldCupDriftDays"/> (dort hält die Zeitleiste hinter Tag 216). Training am
     /// Tag 216 nur im Hauptweg-Takt (ein Training je Manager); kein Listenwechsel (im Original übersprungen, Datei 0x54E71).
@@ -160,7 +161,7 @@ public class WorldCupLoopAllModesTests
 
         // Der Hauptweg-Tageswechsel zu Tag 216 (Zähler 217 ≡ 0) ruft 0x07169 je Manager (Datei 0x552A6): ein Training und ein
         // Markt-Verfall wie im Original vor dem Menü des 14. April, also vor diesem Fenster; danach (ohne WM-Spiele)
-        // keins mehr. Gegenprobe: Takt nach dem Halt (Stand) → je ein Training und ein Verfall im Fenster.
+        // keins mehr. Gegenprobe: Takt nach dem Halt → je ein Training und ein Verfall im Fenster.
         Assert.All(before.TrainingDelta(game), d => Assert.Equal(0, d));
         Assert.Equal(before.Listings, game.TransferMarket.Listings.Select(l => l.Player));
         Assert.Empty(game.TransferMarket.Bids);
@@ -170,11 +171,11 @@ public class WorldCupLoopAllModesTests
     }
 
     /// <summary>
-    /// (1), Modus 4 ohne Bundestrainer (zwei Manager in der 2. Liga): Regressionstest (vorher rot: beide trainierten an den
+    /// Modus 4 ohne Bundestrainer (zwei Manager in der 2. Liga): Regressionstest (vorher rot: beide trainierten an den
     /// Trainingstagen, die Wanderung lief). [ORIGINAL] Ohne Manager unter den ersten fünf (Datei 0x55440–0x554BF) keine Ernennung,
     /// dieselbe Schleife; an den WM-Spieltagen 216, 220 und 230 (Zähler 217, 221, 231 ≡ 0/4 mod 7) läuft nach den Spielen 0x07169
     /// für Manager 0 (DGROUP 0xA70E = 0 aus 0x36B5D), also dreimal sein Training und der Markt-Verfall (Datei 0x071BB) und keins
-    /// für Manager 1 (R14NT4-01: vorher zweimal an 224/228).
+    /// für Manager 1 (vorher zweimal an 224/228).
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -195,22 +196,22 @@ public class WorldCupLoopAllModesTests
 
         // Der Takt des Hauptweg-Tageswechsels zu Tag 216 (Zähler 217 ≡ 0, je ein Training beider Manager und ein Verfall) liegt
         // wie im Original vor dem Menü des 14. April, also vor diesem Fenster. Gegenprobe: Takt nach dem Halt
-        // (Stand) → [−4, −1], 4.
+        // → [−4, −1], 4.
         Assert.Equal([-3 * before.TrainingCost[0], 0], before.TrainingDelta(game));
         Assert.Equal(Decayed(strains, 3), ListingStrains(game));
-        Assert.Equal(before.Listings, game.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel (R14NT4-05)
-        Assert.True(end.FormsCleared); // R14NT4N-01: die eine Wanderung (Tag 216) liegt vor dem Halt; 29. April: Saisonwechsel
+        Assert.Equal(before.Listings, game.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel
+        Assert.True(end.FormsCleared); // Die eine Wanderung (Tag 216) liegt vor dem Halt; 29. April: Saisonwechsel
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
         Assert.NotNull(game.WorldCup!.Winner);
     }
 
     /// <summary>
-    /// (2), Modus 4 mit Bundestrainer (Manager 0 ernannt): Regressionstest (vorher rot: Training an den Trainingstagen des
+    /// Modus 4 mit Bundestrainer (Manager 0 ernannt): Regressionstest (vorher rot: Training an den Trainingstagen des
     /// Remakes). [ORIGINAL] Wie ohne Bundestrainer: 0x07169 nur nach den WM-Spielen der Tage 216, 220 und 230 (Datei 0x5565C,
-    /// Zähler 217, 221, 231; R14NT4-01).
+    /// Zähler 217, 221, 231).
     /// [APPROX] Manager 0 auch dann, wenn die letzte Strafe des Spieltags Deutschland traf (0x35818 schreibt dann 0xA70E :=
     /// Feld +0x16 − 1 = 5, Datei 0x35AB8–0x35AC6; 0x07169 täte nichts).
-    /// R14NT4N-01 (vorher rot: Teamwerte über den Tag 216 unverändert): genau eine Wanderung, im Tageslauf von
+    /// Zusätzlich (vorher rot: Teamwerte über den Tag 216 unverändert): genau eine Wanderung, im Tageslauf von
     /// Tag 216 (Hauptweg, Zähler 217, Datei 0x55292), danach bleiben die Teamwerte der Ligavereine bis zum Saisonende gleich.
     /// </summary>
     [Theory]
@@ -226,7 +227,7 @@ public class WorldCupLoopAllModesTests
         var skipped = new HashSet<int>();
         Action<GameState> nominate = g =>
         {
-            // /3 (A498): wie in den Mehrsaisonproben unten – Tage, an denen Schritt (c) wegen der letzten
+            // A498: wie in den Mehrsaisonproben unten – Tage, an denen Schritt (c) wegen der letzten
             // Strafe beim Land des Bundestrainers entfällt; seit den Zufallswürfen von 0x42CB1 trifft das hier ein.
             if (g.WorldCupLastPenaltyCoachDay is > 0 and var d && g.CurrentDay > d && MatchEngine.IsDriftDay(g.Counter(d)))
                 skipped.Add(d);
@@ -243,15 +244,16 @@ public class WorldCupLoopAllModesTests
             skipped.Add(last); // A498: letzter WM-Tag, sein Schritt (c) liegt im Tageswechsel zum 29. April
 
         Assert.Equal([-(3 - skipped.Count) * before.TrainingCost[0]], before.TrainingDelta(game)); // Takt von Tag 216 vor dem Fenster
-        Assert.Equal(afterEntry, end.TeamValues); // vor dem 29. April (Wanderung des Saisonwechsels, T03)
+        Assert.Equal(afterEntry, end.TeamValues); // vor dem 29. April (Wanderung des Saisonwechsels)
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
     }
 
     /// <summary>
-    /// Mehrsaisonprobe zu (AGENTS.md §5: 4 Saisonwechsel, passiver und aktiver Manager), Modus 4 mit zwei Managern: Manager
+    /// Mehrsaisonprobe (AGENTS.md §5: 4 Saisonwechsel, passiver und aktiver Manager), Modus 4 mit zwei Managern: Manager
     /// 0 bei Verein 2 (aktiv mit Höchstwerten, dann meist Bundestrainer), Manager 1 in der 2. Liga (nie Bundestrainer). In jeder
-    /// Saison: WM vollständig, im WM-Zeitraum genau drei Trainings von Manager 0 (Tage 216, 220, 230; R14NT4-01) und keins von Manager 1, eine Wanderung der
-    /// Ligavereine im Hauptweg-Tageslauf von Tag 216 (R14NT4N-01; mit Bundestrainer: danach keine mehr); Speichern/Laden stabil.
+    /// Saison: WM vollständig, im WM-Zeitraum genau drei Trainings von Manager 0 (Tage 216, 220, 230) und keins von Manager 1,
+    /// eine Wanderung der
+    /// Ligavereine im Hauptweg-Tageslauf von Tag 216 (mit Bundestrainer: danach keine mehr); Speichern/Laden stabil.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -299,7 +301,7 @@ public class WorldCupLoopAllModesTests
             // A498: [ORIGINAL] Traf die letzte Strafe eines WM-Tags das Land des Bundestrainers,
             // entfällt (c) für Manager 0 (Datei 0x35AB8 → 0xA70E = 5, 0x07172); vorher immer drei Läufe.
             Assert.Equal([-(3 - skipped.Count) * before.TrainingCost[0], 0], before.TrainingDelta(game));
-            Assert.True(end.FormsCleared); // bis vor den 29. April (Wanderung des Saisonwechsels, T03)
+            Assert.True(end.FormsCleared); // bis vor den 29. April (Wanderung des Saisonwechsels)
             if (hasCoach)
                 Assert.Equal(afterEntry, end.TeamValues);
             Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
@@ -314,12 +316,13 @@ public class WorldCupLoopAllModesTests
 
     /// <summary>
     /// „Nur Weltkugel“ über eine WM, Automatik an und aus (Regressionsschutz). Der Modus läuft im Original durch dieselbe Schleife
-    /// (Datei 0x54D38 → 0x553FF → 0x55570, R14NT4-04). Mit Automatik stellt jedes Menü des Bundestrainers neu auf, ohne (Aufstellung
+    /// (Datei 0x54D38 → 0x553FF → 0x55570). Mit Automatik stellt jedes Menü des Bundestrainers neu auf, ohne (Aufstellung
     /// im ersten Zug geleert) bleibt sie über alle Termine leer; die WM endet mit Stufe 7.
     /// A408: [ORIGINAL] Schritt (c) trainiert Satz 0 auch im Modus 1 und zieht die
-    /// Trainingskosten 0x97EE vom Konto (Datei 0x07AF2, 0x07169 ohne Modusabfrage; <c>a408_tageslauf_modus1.py</c>). Im Original-Konto
-    /// FILE19 → FILE20 bleibt das Konto unverändert (dort sind die Kosten 0x97EE = 0, der Plan
-    /// dieses Tests kostet). Erwartet: je Lauf von (c) einmal die Kosten des Plans, mindestens ein Lauf (A498 kann einzelne Läufe streichen).
+    /// Trainingskosten 0x97EE vom Konto (Datei 0x07AF2, 0x07169 ohne Modusabfrage; <c>a408_tageslauf_modus1.py</c>). Im Original
+    /// (Konto FILE19 → FILE20) bleibt das Konto unverändert, weil dort die Kosten 0x97EE = 0 sind; der Plan
+    /// dieses Tests kostet dagegen. Erwartet: je Lauf von (c) einmal die Kosten des Plans, mindestens ein Lauf (A498 kann
+    /// einzelne Läufe streichen).
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -358,7 +361,7 @@ public class WorldCupLoopAllModesTests
         Assert.True(booked > 0 && booked % cost == 0, $"Trainingskosten {booked} bei {cost} je Lauf");
     }
 
-    // ---- (R14NT4-01 … -05): Tageszähler 0x3B7, Markt-Verfall, Heilung, Talentsuche ------------------------------
+    // ---- Tageszähler 0x3B7, Markt-Verfall, Heilung, Talentsuche ------------------------------
 
     /// <summary>Belastung (Kaderplatz +0x13) der Marktspieler in Listenreihenfolge.</summary>
     private static int[] ListingStrains(GameState game) => [.. game.TransferMarket.Listings.Select(l => l.Player.Strain)];
@@ -381,7 +384,7 @@ public class WorldCupLoopAllModesTests
         [.. strains.Select(s => Enumerable.Range(0, runs).Aggregate(s, (v, _) => v > 0x38 ? v - 10 : v))];
 
     /// <summary>
-    /// R14NT4-01/-04: Regressionstest (vorher rot: kein Markt-Verfall, 0x07169 erst nach den Spielen der Tage 224
+    /// Regressionstest (vorher rot: kein Markt-Verfall, 0x07169 erst nach den Spielen der Tage 224
     /// und 228; „nur Weltkugel“ ganz ohne Schleifentag). Muster der Original-Spielstände (Modus 1, <c>emtool hok dump</c>):
     /// FILE18 (14.04., Zähler 217) → FILE48 (16.04., 219): alle Marktspieler E −6/−7 = −10 roh, eine Ausführung nach den Spielen
     /// von Tag 216; FILE19 (217) → FILE20 (28.04., 231): zwei Ausführungen (Zähler 217, 221), die dritte (231) erst nach dem
@@ -417,7 +420,7 @@ public class WorldCupLoopAllModesTests
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
             TopUp(game);
-            // /3 (A498): Tage, an denen Schritt (c) wegen der letzten Strafe beim Land des Bundestrainers
+            // A498: Tage, an denen Schritt (c) wegen der letzten Strafe beim Land des Bundestrainers
             // entfällt (Datei 0x35AB8 → 0xA70E = 5, 0x07172); seit den Zufallswürfen von 0x42CB1 trifft das hier ein.
             if (game.WorldCupLastPenaltyCoachDay is > 0 and var lastPenaltyDay && game.CurrentDay > lastPenaltyDay
                 && MatchEngine.IsDriftDay(game.Counter(lastPenaltyDay)))
@@ -433,16 +436,16 @@ public class WorldCupLoopAllModesTests
 
         // Ohne „nur Weltkugel“ läuft der Hauptweg-Takt zu Tag 216 (Zähler 217 ≡ 0, Verfall von Manager 0, Datei
         // 0x552A6) wie im Original vor dem Menü des 14.04., in dem FILE18 gesichert ist – der Halt hier entspricht FILE18 in beiden
-        // Modi. Gegenprobe: Takt nach dem Halt (Stand) → ohne „nur Weltkugel“ 2, 3, 4.
+        // Modi. Gegenprobe: Takt nach dem Halt → ohne „nur Weltkugel“ 2, 3, 4.
         Assert.Equal(Decayed(strains, 1 - skippedBefore[218]), seen[218]); // FILE18 → FILE48
         Assert.Equal(Decayed(strains, 2 - skippedBefore[230]), seen[230]); // FILE19 → FILE20
         Assert.Equal(Decayed(strains, 3 - skipped.Count), ListingStrains(game));
-        Assert.Equal(players, game.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel 0x494EF (R14NT4-05)
+        Assert.Equal(players, game.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel 0x494EF
     }
 
     /// <summary>
-    /// R14NT4N-03, angepasst (A499): [ORIGINAL] Der Markt-Verfall hat keine
-    /// Untergrenze (roh 57–59 → 47–49, Datei 0x071BB–0x071C8; FILE18 → FILE48). Vorher [APPROX] Untergrenze 50 (Erwartung 50, 50, 50).
+    /// A499: [ORIGINAL] Der Markt-Verfall hat keine
+    /// Untergrenze (roh 57–59 → 47–49, Datei 0x071BB–0x071C8; FILE18 → FILE48).
     /// Startwerte 57, 58, 59 fallen einmal und bleiben dann stehen (≤ 0x38). Die übrigen (120) fallen je Ausführung von Schritt (c);
     /// seit A498 entfällt (c) an Tagen, deren letzte Strafe das Land des Bundestrainers traf – deshalb 90 … 110 statt genau 90.
     /// </summary>
@@ -469,7 +472,7 @@ public class WorldCupLoopAllModesTests
     }
 
     /// <summary>
-    /// R14NT4N-02: Modus 1 („nur Weltkugel“) heilt in Schritt (d) der Schleife (Datei 0x556D2–0x55712), aber
+    /// Modus 1 („nur Weltkugel“) heilt in Schritt (d) der Schleife (Datei 0x556D2–0x55712), aber
     /// erst nach dem ersten WM-Tag: Der Sprung Datei 0x54CF7–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag. Heiltage also
     /// die Tage 223 und 230 (Zähler 224, 231), nicht Tag 216 (Zähler 217). Regressionstest für die Mutationen „Heilung in
     /// <c>OnDayWorldOnlyLoop</c> entfernt“ (4) und „ab dem ersten WM-Tag“ (1), beide vorher grün. Spieler eines Vereins der
@@ -496,7 +499,7 @@ public class WorldCupLoopAllModesTests
     }
 
     /// <summary>
-    /// R14NT4-01 (Heilung): Regressionstest (vorher rot: Heilung an den Remake-Tagen ≡ 0 mod 7). [ORIGINAL] 0x07C12 heilt bei
+    /// Heilung: Regressionstest (vorher rot: Heilung an den Remake-Tagen ≡ 0 mod 7). [ORIGINAL] 0x07C12 heilt bei
     /// (Zähler 0x3B7 − [0x6AF]) ≡ 0 (mod 7); [0x6AF] ist 0 (DGROUP-Startwert, Datei 0x16DD0 + 0x6AF; nur Leser 0x07C3B,
     /// 0x43A93, 0x565A7, die den Zähler zum Spiel- und Saisonstart auf [0x6AF] setzen). Schritt (d) heilt nach dem Weiterzählen
     /// (Remake-Tage 216, 223, 230: Zähler 217, 224, 231), Schritt (c) für den Kader von Manager 0 vor dem Weiterzählen nach den
@@ -522,9 +525,9 @@ public class WorldCupLoopAllModesTests
     }
 
     /// <summary>
-    /// R14NT4-02: Regressionstest (Mutation M5 – Talentsuche 0x06FA5 und Jugend 0x39DEC in der Schleife – blieb
+    /// Regressionstest (Mutation M5 – Talentsuche 0x06FA5 und Jugend 0x39DEC in der Schleife – blieb
     /// grün). [ORIGINAL] 0x06FA5 hat nur den Aufrufer Datei 0x5528A im Hauptweg, in 0x55570–0x55740 kein Aufruf: Eine laufende
-    /// Suche zählt in der Schleife nicht herunter, mit und ohne Bundestrainer. R14NT4N-01 (vorher rot: 3):
+    /// Suche zählt in der Schleife nicht herunter, mit und ohne Bundestrainer. Zusätzlich (vorher rot: 3):
     /// Der Tageslauf von Tag 216 ist noch Hauptweg, Zähler 217 ≡ 0 (mod 7) → genau ein Schritt. Dieser Schritt liegt
     /// wie im Original vor dem Menü des 14. April, also vor dem Setzen hier; im Fenster bleibt die Suche stehen (3 → 3). Den Schritt
     /// am Tag 216 prüft <see cref="MainPath_TalentSearchTicks_FollowDayCounter"/> (Takttage bis 60) nicht; er folgt derselben Regel.
@@ -555,7 +558,7 @@ public class WorldCupLoopAllModesTests
     }
 
     /// <summary>
-    /// (R14NT4-03): Regressionstest (vorher rot: Takttage des Hauptwegs mit dem Remake-Tag, 0, 4, 7, 11, 14, 18 …).
+    /// Regressionstest (vorher rot: Takttage des Hauptwegs mit dem Remake-Tag, 0, 4, 7, 11, 14, 18 …).
     /// [ORIGINAL] Datei 0x55204 zählt DGROUP 0x3B7 nach den Spielen weiter, Talentsuche 0x06FA5, Wanderung 0x9D1B und 0x07169
     /// (Datei 0x55253–0x552D3) prüfen den neuen Wert ≡ 0/4 (mod 7). Im Tageslauf <c>OnDayManager(e)</c> ist das Zähler e + 1:
     /// Takt an den Tagen 3, 6, 10, 13, 17, 20 … FILE24 (Tag 14, Zähler 15) → FILE25 (Tag 17, 18): ein Takt (Markt-Verfall

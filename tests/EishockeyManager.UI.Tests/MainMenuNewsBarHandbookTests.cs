@@ -46,7 +46,7 @@ public class MainMenuNewsBarHandbookTests
         d.StartNewGame();
         var game = d.Host.Game!;
         game.Notify(game.ActiveManager, "Verletzung außerhalb des Spiels:", "A.BRESAGK (Oberschenkelzerrung)");
-        d.Host.Current!.Enter(); // Menü neu aufbauen (im Spiel kommt die Nachricht mit dem Tagesablauf; ui-meldungen 0x4527C)
+        d.Host.Current!.Enter(); // Menü neu aufbauen (im Spiel kommt die Nachricht mit dem Tagesablauf; 0x4527C)
         d.Move(1, 1);
         Assert.False(BarAreaEqualsBackground(d), "neue Nachricht zeigt die Leiste");
 
@@ -71,7 +71,7 @@ public class MainMenuNewsBarHandbookTests
 
     /// <summary>
     /// Handbuchfrage („PASSWORTABFRAGE“, em.exe Datei 0x4CD46; Aufrufe 0x34DB7, 0x4387B, 0x566AC): Das Remake übernimmt
-    /// sie nicht (30.10.2026). Das Original fragt beim Spielstart mit Wahrscheinlichkeit 1/3 und
+    /// sie nicht. Das Original fragt beim Spielstart mit Wahrscheinlichkeit 1/3 und
     /// bleibt nach zwei falschen Antworten hängen; hier laufen Spielstart und die ersten Spieltage ohne Abfrage durch.
     /// </summary>
     [GameDataFact]

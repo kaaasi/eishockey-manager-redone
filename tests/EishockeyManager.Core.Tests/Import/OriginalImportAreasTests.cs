@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (E14-4 = A): Bereiche, die der Import bisher aus dem Nachspielen nahm, kommen aus dem HOK – Börse,
+/// Bereiche, die der Import bisher aus dem Nachspielen nahm, kommen aus dem HOK – Börse,
 /// Werbung, Training, Taktik, Serien und Rekorde, Strafminuten und Platzfelder, Über-/Unterzahl, Darlehen, Nationalkonto.
 /// Werte je Feld: Feldkarte in <c>docs/formate/spielstand-original.md</c>.
 /// </summary>
@@ -145,7 +145,7 @@ public sealed class OriginalImportAreasTests
     /// Platzfeld 2 (Spieltag 3) des Satzes 0 an FILE03 im Speicher von 9 auf 10 gesetzt: Der Import übernimmt den HOK-Wert,
     /// nicht den nachgespielten.
     /// </summary>
-    // R14G3-01: abweichender HOK-Wert; Gegenprobe StoreRankSlot im Import auslassen → 9 statt 10 → rot
+    // Abweichender HOK-Wert; ohne StoreRankSlot im Import käme 9 statt 10 heraus.
     [GameDataFact]
     public void Import_RankSlotTakenFromHok()
     {
@@ -189,7 +189,7 @@ public sealed class OriginalImportAreasTests
         Assert.Equal([2, 3], board.Boards);
         var shirt = sponsoring.ContractAt(new AdSlot(AdSlotKind.Trikot))!;
         Assert.Equal((1, 50_000L, 5, 0), (shirt.Sponsor, shirt.MonthlyAmount, shirt.MonthsLeft, shirt.OptionMonths));
-        // (F06/A888): [ORIGINAL] 0x3E657 zählt +0 aller Felder (Datei 0x3E70C–0x3E734), die Bande über
+        // A888: [ORIGINAL] 0x3E657 zählt +0 aller Felder (Datei 0x3E70C–0x3E734), die Bande über
         // zwei Felder also zweimal 20.000 (vorher 70.000).
         Assert.Equal(90_000L, sponsoring.MonthlyIncome);
     }

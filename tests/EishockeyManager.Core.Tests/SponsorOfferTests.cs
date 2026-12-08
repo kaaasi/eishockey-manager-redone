@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil „Werbung“: Angebotsformel, Laufzeiten, Bewertung und Angebotsrhythmus aus em.exe
-/// (0x3FB47, 0x3F833, 0x3EE6B). Gegen den Stand 5f8e02a rot (dort Spannen je Fläche × Ligafaktor, monatlich).
+/// Werbung: Angebotsformel, Laufzeiten, Bewertung und Angebotsrhythmus aus em.exe
+/// (0x3FB47, 0x3F833, 0x3EE6B).
 /// </summary>
 public class SponsorOfferTests
 {
@@ -68,12 +68,12 @@ public class SponsorOfferTests
         Assert.True(bundesliga > oberliga, $"Bundesliga {bundesliga} ≤ Oberliga {oberliga}");
         Assert.InRange(bundesliga, 30, 100);
         // Die Bereiche allein ließen eine vertauschte Liga im Schlussterm 10 · (2 − Liga) (Datei 0x3FAC5–0x3FB2E)
-        // grün. Festgehaltene Werte des Heads für diesen Aufbau (Saat 3, Verein 24 Oberliga, Verein 2 Bundesliga); Gegenprobe
+        // grün. Festgehaltene Werte für diesen Aufbau (Saat 3, Verein 24 Oberliga, Verein 2 Bundesliga); Gegenprobe
         // `10 * (2 - tier)` → `10 * tier` in SponsorRating.Finish → rot. Die Herleitung je Summand prüft SponsorBewertungTests.
         Assert.Equal((14, 69), (oberliga, bundesliga));
     }
 
-    /// <summary>Oberliga-Verein 24, Level 3, Seed 3, ohne Kader und ohne Titel (Reproduktion aus Review F67-01, #75).</summary>
+    /// <summary>Oberliga-Verein 24, Level 3, Seed 3, ohne Kader und ohne Titel.</summary>
     private static (GameState Game, Manager Manager) EmptyOberligaClub(bool debCup)
     {
         var setup = new GameSetup { DebCup = debCup };
@@ -104,7 +104,7 @@ public class SponsorOfferTests
     }
 
     /// <summary>
-    /// #75, Gegenprobe: Solange [0x5CF3] = 0 ist (kein DEB-Pokal ausgelost – hier: Spielmodus ohne Pokal), bleibt der
+    /// Gegenprobe: Solange [0x5CF3] = 0 ist (kein DEB-Pokal ausgelost – hier: Spielmodus ohne Pokal), bleibt der
     /// Startwert 2 und der Term 32 · (2 − 2) = 0: S = 126, Bewertung 126 / 12 · 85 / 100 = 8.
     /// </summary>
     [Fact]
@@ -123,9 +123,9 @@ public class SponsorOfferTests
     private static bool IsLastDay(DateOnly date) => date.Day == DateTime.DaysInMonth(date.Year, date.Month);
 
     /// <summary>
-    /// #77/[ORIGINAL] 0x3EE6B erneuert die Angebote am Monatsletzten **und** zur Monatsmitte (Tag ⌊Monatslänge / 2⌋),
+    /// [ORIGINAL] 0x3EE6B erneuert die Angebote am Monatsletzten **und** zur Monatsmitte (Tag ⌊Monatslänge / 2⌋),
     /// an keinem anderen Tag. Beobachtet wird der Austausch vorhandener Angebote (Inhalt, nicht nur die Anzahl)
-    /// mit festem Seed: Partner 0 wird bei jeder Erneuerung neu gewürfelt. Gegen 5f8e02a (nur monatlich) rot.
+    /// mit festem Seed: Partner 0 wird bei jeder Erneuerung neu gewürfelt.
     /// </summary>
     [Fact]
     public void Offers_RefreshOnLastDayAndMidMonth_NotEveryDay()

@@ -65,9 +65,9 @@ public class SeasonEndStatusUiTests
         d.Frame();
         var count = result.Events.Count + 1;
         // Einzelprämien (Torhüter, Topscorer, Fair-Play) stehen nach dem Weltkugel-Symbol ([ORIGINAL] 0x2717F) – das Symbol
-        // ist also das letzte vor ihnen, nicht unbedingt das letzte überhaupt (spielstaerke-manager-2: der Managerverein
+        // ist also das letzte vor ihnen, nicht unbedingt das letzte überhaupt (der Managerverein
         // bekam in diesem Lauf die Fair-Play-Prämie).
-        // Ui-rest Teil 2: Lage nach dem Raster 0x06CA6 (linksbündig ab 76, fünf je Zeile) statt mittig;
+        // Lage nach dem Raster 0x06CA6 (linksbündig ab 76, fünf je Zeile) statt mittig;
         // das Symbol steht 3 Pixel im Rahmen aus kb\13 (144 | 0) (0x06CDF).
         var x = Enumerable.Range(0, count).Select(SymbolX)
             .FirstOrDefault(px => Differing(d, icons, SeasonEndSummaryScreen.TopFiveIcon, px) == 0, SymbolX(count - 1));

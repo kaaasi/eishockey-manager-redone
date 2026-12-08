@@ -109,8 +109,8 @@ public class MeetingHistoryTests
     }
 
     /// <summary>
-    /// Begegnungstabelle (Infoleiste, optionen-wirkung) und Kopf-an-Kopf-Liste (Gegner-Fenster,
-    /// wettbewerbe-komplett) sind im Original dieselbe Tabelle DGROUP 0xAB7B mit einem Schreiber 0x4F5A8. Ligaspiele und
+    /// Begegnungstabelle (Infoleiste) und Kopf-an-Kopf-Liste (Gegner-Fenster)
+    /// sind im Original dieselbe Tabelle DGROUP 0xAB7B mit einem Schreiber 0x4F5A8. Ligaspiele und
     /// Länderspiele landen deshalb im selben Speicher und sind in beiden Ansichten sichtbar.
     /// </summary>
     [Fact]

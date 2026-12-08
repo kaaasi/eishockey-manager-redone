@@ -131,8 +131,7 @@ public sealed class LiveMatch
 }
 
 /// <summary>
-/// Minutenschritt im Spielkern (Teil A5, 13.11.2026;
-/// <c>docs/archiv/analyse/re-livespiel.md</c> §13 A5). Damit Eingriffe aus dem Live-Bildschirm während
+/// Minutenschritt im Spielkern (<c>docs/archiv/analyse/re-livespiel.md</c> §13 A5). Damit Eingriffe aus dem Live-Bildschirm während
 /// des Spiels wirken, rechnet der Kern die Paarungen eines Spieltags Minute für Minute auf Befehl.
 /// <list type="number">
 /// <item><see cref="Begin"/>: [ORIGINAL] 0x36B5D bereitet erst alle Paarungen vor (Spielabrechnung 0x544C0 je Paarung, Datei

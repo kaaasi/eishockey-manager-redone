@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 4: Kaderbefunde aus <c>docs/archiv/analyse/re-runde-13.md</c>, Sitzung 2 und 3.
+/// Kaderbefunde zu Rückennummern, Einsortierung und Aufstellungsfolge:
 /// <list type="bullet">
 /// <item>A091: Nr. = Kaderplatz + 1; Verkauf rückt auf, Kauf nach Spielerart einsortiert (Stürmer hinten); Auto-Aufstellung und Spiel in Kaderplatzfolge
 ///   (vorher kleinste freie Rückennummer und Folge Rolle/Nummer).</item>

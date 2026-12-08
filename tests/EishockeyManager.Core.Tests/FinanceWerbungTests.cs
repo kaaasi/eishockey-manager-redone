@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Regressionstests zu den Befunden der unabhängigen Finanz-Nachprüfung
+/// Regressionstests zu den Finanzbefunden
 /// NP-01 (Werbebewertung 0x3F833), NP-02 (Werbeflächen, Angebote, Vertragsende) und NP-03
 /// (Monatsabschluss am Monatsletzten).
 /// </summary>
@@ -190,7 +190,6 @@ public class FinanceWerbungTests
     /// Der Angebotsbetrag nutzt die gespeicherte Bewertung (Feld 0x97CE), sie wird nicht neu berechnet.
     /// Bewertung 1 statt 0 – bei 0 ist der Betrag 0, und ein Angebot mit Betrag 0
     /// gilt wie im Original als keins ([ORIGINAL] 0x3FB47 Datei 0x3FC73, Werbebildschirm Datei 0x2B96A; WerbeangebotBetragNullTests).
-    /// Rückschaltprobe: src/ von 6597a53 + dieser Test → rot (Angebot über 0 DM bei Bewertung 0).
     /// </summary>
     [Fact]
     public void Offers_UseStoredRating()

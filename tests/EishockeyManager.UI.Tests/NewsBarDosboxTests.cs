@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 2 (A321): Nachrichtenleiste nach DOSBox-Sitzung 2, <c>file37a_1</c> (HEDOS interessiert an SCHIFFL).</summary>
+/// <summary>A321: Nachrichtenleiste nach DOSBox-Sitzung 2, <c>file37a_1</c> (HEDOS interessiert an SCHIFFL).</summary>
 public class NewsBarDosboxTests
 {
     private static (int First, int Last)? Rows(Surface s, int x0, int x1, int y0, int y1)

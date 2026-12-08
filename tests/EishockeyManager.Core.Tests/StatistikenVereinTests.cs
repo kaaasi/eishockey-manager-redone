@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Werte des Bildschirms „Verein“ (em.exe 0x2D5AE) – Serien (0x50283,
 /// 0x50CDB), Über-/Unterzahl (0xAA2C, 0x2D9D9, 0x5588E), Torquoten (0x2ECA0), Benötigter Schnitt (0x3EB30) und Schulden
-/// (0x57768). Gegen Base 99fa995 rot (Serien, Rekorde, Zähler und Werte fehlten). Dazu (Strafminuten im Ligaspiel).
+/// (0x57768). Geprüft werden Serien, Rekorde, Zähler und Werte; dazu die Strafminuten im Ligaspiel.
 /// </summary>
 public class StatistikenVereinTests
 {
@@ -238,8 +238,8 @@ public class StatistikenVereinTests
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                // (+ wettbewerbe-spiel): Kader spielfähig halten (TestSquadKeeper) – mit den Regeln aus
-                // kader-transfer schrumpfte der passive Kader in Saison 4 auf 9 (8 aufgestellt), alle Spiele 0:2 ohne Minutenrechnung.
+                // Kader spielfähig halten (TestSquadKeeper): Ohne das schrumpft der passive Kader in Saison 4 auf 9 Spieler
+                // (8 aufgestellt), und alle Spiele enden 0:2 ohne Minutenrechnung.
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (manager.Money < 2_000_000)
                     manager.Money = 2_000_000;
@@ -262,7 +262,7 @@ public class StatistikenVereinTests
                 Series.Enter(expected[r.Home], r.HomeGoals, r.AwayGoals, home: true);
                 Series.Enter(expected[r.Away], r.AwayGoals, r.HomeGoals, home: false);
             }
-            // Spielberechnung Teil 4: die Minutenrechnung zählt jetzt selbst (vorher blieb der passive Manager bei 0).
+            // Die Minutenrechnung zählt selbst mit: Der passive Manager bleibt nicht bei 0.
             Assert.True(manager.PowerPlayCounts.Sum() > 0);
             if (active)
                 Assert.True(manager.PowerPlayCounts[0] > 0);

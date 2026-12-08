@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (Fortsetzung 1): A713 und A945. Belege im Bericht
+/// A713 und A945. Belege im Bericht
 /// <c>docs/analyse/re-d-reste.md</c> und in <c>tools/reverse-engineering/abweichungen/a713_poolgruppen.py</c> bzw.
 /// <c>a945_verlorener_platz.py</c>.
 /// </summary>
@@ -104,7 +104,7 @@ public class ReDRestePoolTests
     }
 
     /// <summary>
-    /// A945, Teil 1: Der Platz eines nach Vertragsende verlorenen Spielers (Besitzer bleibt Manager) wird bei
+    /// A945: Der Platz eines nach Vertragsende verlorenen Spielers (Besitzer bleibt Manager) wird bei
     /// Alter &gt; random(37, 42) neu angelegt. [ORIGINAL] Schleifenkopf Datei 0x2769E–0x27732: kein Kaderplatz (0x4C6B6 liefert
     /// Null) → 0x2787A, Neuanlage Datei 0x27947–0x279D6 ohne Schreiben des Besitzers +0x1A (<c>a945_verlorener_platz.py</c>:
     /// Platz 7, Besitzer 0). Rot vorher: Alter 46.
@@ -134,8 +134,8 @@ public class ReDRestePoolTests
     }
 
     /// <summary>
-    /// A945, Teil 2: Plätze auf der Transferliste (Besitzer 4) werden <b>nicht</b> neu angelegt. [ORIGINAL] 0x4C6B6 sucht
-    /// den Kaderplatz auch im Markt-Satz 4 (<c>docs/archiv/analyse/re-rest.md</c>); der Schleifenkopf vergleicht dessen Satz mit
+    /// A945: Plätze auf der Transferliste (Besitzer 4) werden <b>nicht</b> neu angelegt. [ORIGINAL] 0x4C6B6 sucht
+    /// den Kaderplatz auch im Markt-Satz 4; der Schleifenkopf vergleicht dessen Satz mit
     /// DGROUP 0xA70E und überspringt den Platz (Datei 0x2770C–0x27714; <c>a945_verlorener_platz.py</c>, dritter Lauf: Platz 9 mit
     /// Kaderplatz in Satz 4 bleibt Alter 45, 198 Würfe). Die Liste bleibt über den Saisonwechsel stehen. Gegenprobe zum
     /// Vorschlag (dort ohne Kaderplatz nachgebildet): das Remake war hier schon gleich.
@@ -159,7 +159,7 @@ public class ReDRestePoolTests
     }
 
     /// <summary>
-    /// A945, Teil 3: Der Wurf Alter &gt; random(37, 42) fällt im Zug jedes Managers. [ORIGINAL] Die Schleife Datei
+    /// A945: Der Wurf Alter &gt; random(37, 42) fällt im Zug jedes Managers. [ORIGINAL] Die Schleife Datei
     /// 0x2769E–0x279EA liegt in der Managerschleife von 0x26F20 (Datei 0x279ED–0x279FA bis [0x386]); das Altern 0x274A7 nur bei
     /// Manager 0 (<c>a945_verlorener_platz.py</c>: 199 Würfe je Zug). Mit zwei Managern und Alter 38 endet die Laufbahn mit
     /// 1 − (5/6)² ≈ 0,31 statt 1/6. Rot vorher: 84 von 420 ≈ 0,20.

@@ -79,8 +79,8 @@ public class SaisonManagerTagTests
     public void ManagerPlaysCupDay_OptionOn_AllPairingsUseMinuteLoop_RandomDiffers()
     {
         const Competition kind = Competition.DebCup;
-        // Rot am Head 194f387 – der Merker wurde je Paarung neu gebildet und kippte, sobald das Spiel des Managers
-        // gerechnet war (13 von 16 Paarungen am Tag 12 liefen im schnellen Weg). Bundesligist Köln (5), DEB-Pokal-Schalter aus.
+        // Der Merker wird einmal je Tag gebildet und darf nicht kippen, sobald das Spiel des Managers
+        // gerechnet ist (sonst liefen 13 von 16 Paarungen am Tag 12 im schnellen Weg). Bundesligist Köln (5), DEB-Pokal-Schalter aus.
         var off = Create(seed: 5, option: false, 5);
         var on = Create(seed: 5, option: true, 5);
         var (fastOff, loopOff, dayOff) = CountManagerCupDay(off, kind);

@@ -4,9 +4,9 @@ using EishockeyManager.Tools.Scenarios;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Rauchtest der Bildschirmfoto-Abläufe (<c>emtool screens</c>, Aufräumkonzept U14/): Jeder Ablauf läuft einmal bis zum
-/// Ende durch und schreibt mindestens ein Bild. So fällt ein gebrochener Ablauf sofort auf (auf <c>69e9c40</c> waren es zwei).
-/// (P3 aus Gesamtreview): Zusätzlich muss die Bildzahl je Ablauf stimmen; ein verlorenes <c>d.Save(…)</c> in der Mitte
+/// Rauchtest der Bildschirmfoto-Abläufe (<c>emtool screens</c>): Jeder Ablauf läuft einmal bis zum
+/// Ende durch und schreibt mindestens ein Bild. So fällt ein gebrochener Ablauf sofort auf.
+/// Zusätzlich muss die Bildzahl je Ablauf stimmen; ein verlorenes <c>d.Save(…)</c> in der Mitte
 /// eines Ablaufs (z. B. <c>02_saisonende_karriere_03555</c> in <c>transfer-vertrag-kauf-saisonende</c>) fällt so auf. Ein neuer
 /// Ablauf ohne Eintrag in <see cref="ExpectedImages"/> braucht mindestens ein Bild; Zahl hier eintragen, sobald der Ablauf steht.
 /// Braucht die Originaldateien, läuft also nur im Lauf mit Daten.

@@ -243,7 +243,7 @@ public class BildschirmeFreipruefungTests
         var opened = 0;
         foreach (var tile in EishockeyManager.UI.Screens.Competitions.NationalMenu.CoachTiles)
         {
-            // R14G2-01: Zustand vor dem Fabrikaufruf sichern und auch Kacheln prüfen, für die Open null liefert;
+            // Zustand vor dem Fabrikaufruf sichern und auch Kacheln prüfen, für die Open null liefert;
             // Gegenprobe in NationalMenu.Open vor „return tile switch“ für „Aufstellung“ game.ActiveManager.Money++ → rot.
             var bytes = SaveGame.Save(game);
             var print = StateFingerprint.Of(game);

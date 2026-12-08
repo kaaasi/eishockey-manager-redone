@@ -4,8 +4,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// DOSBox-Aufnahme `runde-22` Sitzung 1 (Referenz-Repo, FILE75/FILE76). Teil 1 belegt, was
-/// Original und Remake schon gleich behandeln; Teil 2 behebt die Abweichungen aus dem Bericht
+/// DOSBox-Aufnahme `runde-22` Sitzung 1 (Referenz-Repo, FILE75/FILE76). Der erste Abschnitt belegt, was
+/// Original und Remake schon gleich behandeln; der zweite behebt die Abweichungen aus dem Bericht
 /// <c>docs/archiv/analyse/abgleich-dosbox-22.md</c> (je ein Regressionstest unten).
 /// </summary>
 public class DosboxImportSavingsLoanTests
@@ -67,7 +67,7 @@ public class DosboxImportSavingsLoanTests
     }
 
     /// <summary>
-    /// A065 (Grundlage für): Vor dem ersten Spieltag steht das Tabellenfeld DGROUP 0x8288 + 0x50 · Satz (das die
+    /// A065: Vor dem ersten Spieltag steht das Tabellenfeld DGROUP 0x8288 + 0x50 · Satz (das die
     /// Bestenliste 0x5D2DA liest) bei allen 36 Ligavereinen auf 0 (FILE75, neues Spiel); der Import übernimmt es.
     /// </summary>
     [GameDataFact]

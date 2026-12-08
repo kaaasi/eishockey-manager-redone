@@ -110,13 +110,13 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.Equal(0, Assert.IsType<EuropeanCupScreen>(table(host, menu)).View);
         Assert.Equal(0, Assert.IsType<EuropeanCupScreen>(pairings(host, menu)).View);
     }
-    // ---- Teil 2: B15/B16 Gegner- und Vereinsfenster ------------------------------------------------------------------
+    // ---- B15/B16: Gegner- und Vereinsfenster ------------------------------------------------------------------
 
     private static int[] Form(string signs) => [.. signs.Select(c => c switch { 's' => 3, 'u' => 2, 'n' => 1, _ => 0 })];
 
     /// <summary>
     /// B15 (A287): [ORIGINAL] Gesicht 0x51AAF – Stimmung 2 + Siege − Niederlagen über die acht Bilanzzeichen, erst danach auf
-    /// 1 … 3 begrenzt. Erwartete Werte aus <c>b15_gegnerfenster.py</c> Teil 1 (re-abweichungen B15/B16). Vorher immer gelb.
+    /// 1 … 3 begrenzt. Erwartete Werte aus <c>b15_gegnerfenster.py</c> (re-abweichungen B15/B16).
     /// </summary>
     [Theory]
     [InlineData("--------", Widgets.Mood.Same)]
@@ -278,7 +278,7 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.NotEqual(0, Diff());
     }
 
-    // ---- Teil 3: C07 Klick auf einen Verein ---------------------------------------------------------------------------
+    // ---- C07: Klick auf einen Verein ---------------------------------------------------------------------------
 
     private static InputState LeftAt(int x, int y) => new() { MouseX = x, MouseY = y, LeftClick = true };
 

@@ -4,10 +4,10 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-///, Tageslauf und Managerzug: Lösen der Transfersperre (A521), Tendenz im Tageslauf (A524),
+/// Tageslauf und Managerzug: Lösen der Transfersperre (A521), Tendenz im Tageslauf (A524),
 /// Faktor je Managerzug (A533) ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der Stelle des Originals; die
-/// Quellen <c>TrendRandom</c> und <c>TurnRandom</c> entfallen (Rest von A725, Spielstand Schema 53). Vor der gezogen
-/// wurde aus <c>ContractRandom</c>, <c>TrendRandom</c> und <c>TurnRandom</c>.
+/// Quellen <c>TrendRandom</c> und <c>TurnRandom</c> entfallen (Rest von A725, Spielstand Schema 53). Zuvor wurde
+/// aus <c>ContractRandom</c>, <c>TrendRandom</c> und <c>TurnRandom</c>.
 /// </summary>
 public class SharedStreamDailyRunTests
 {

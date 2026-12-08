@@ -5,7 +5,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Levelumfang und Regler der Spielvorbereitung gegen die Originalbytes (Befund „Levelgrenze“, Folgereview 26.10.2026).
+/// Levelumfang und Regler der Spielvorbereitung gegen die Originalbytes.
 /// </summary>
 public class SetupLevelTests
 {

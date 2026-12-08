@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (Anschluss aus wettbewerbe-spiel): Beim Verlassen der Transferliste stellt das Original mit
+/// Beim Verlassen der Transferliste stellt das Original mit
 /// der Einstellung „automatisch aufstellen“ neu auf (em.exe Datei 0x47BB5 in 0x465F1); Öffnen allein ändert nichts.
 /// </summary>
 public class TransferAutoLineupTests

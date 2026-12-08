@@ -4,12 +4,12 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// DOSBox-Aufnahme `runde-22` Sitzung 2, FILE77 → FILE78 (Referenz-Repo
-///). FILE77 (14.04.1994, Markierungstag) importieren, bis zum Saisonende spielen, Saisonwechsel mit allen angebotenen
+/// DOSBox-Aufnahme `runde-22` Sitzung 2, FILE77 → FILE78 (Referenz-Repo): FILE77 (14.04.1994, Markierungstag) importieren, bis zum
+/// Saisonende spielen, Saisonwechsel mit allen angebotenen
 /// Verlängerungen (wie der Nutzer) – Vergleich mit FILE78 (10.09.1994) über <c>tools/reverse-engineering/abgleich/r22s2_kader.py</c>
 /// und <c>r22s2_pool.py</c>, Bilder <c>file78_09…18</c>. Bericht <c>docs/analyse/abgleich-dosbox-22c.md</c>.
-/// Teil 1: Punkte, in denen das Remake schon wie das Original rechnet (A629 = X). Teil 2: die Abweichungen N1 (Pooltalent beim
-/// Umbenennen) und N2 (Kaderplatz 30 im Import), Umsetzung.
+/// Erster Block: Punkte, in denen das Remake schon wie das Original rechnet (A629). Zweiter Block: die Abweichungen N1 (Pooltalent
+/// beim Umbenennen) und N2 (Kaderplatz 30 im Import).
 /// </summary>
 public class AbgleichDosbox22cTests
 {
@@ -243,7 +243,7 @@ public class AbgleichDosbox22cTests
             // A1050: Ein Platz, dessen Spieler im Managerkader die Laufbahn beendet (Ruhestand bei
             // Vertragsende, Sportinvalide), wird mit Besitzer 6 neu angelegt und behält Talent und Verein (Datei 0x27942–0x279D6, A631);
             // 0x5ACA0 benennt nur Plätze um, deren Verein (+0x1D) kein Managerverein ist (TransferMarket.Rename). Rückschaltprobe:
-            // src/ von a94c3b4 + dieser Test → grün; neuer Code ohne den Filter → rot (Platz 100, Verein 12).
+            // der alte Code ist mit diesem Test grün; neuer Code ohne den Filter → rot (Platz 100, Verein 12).
             Assert.All(game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && !game.IsClubManaged(s.Club)),
                 s => Assert.Equal(0, s.Player.Talent));
             freeAfterChange = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Index).ToHashSet();

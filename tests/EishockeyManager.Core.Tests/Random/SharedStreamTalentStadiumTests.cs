@@ -7,8 +7,8 @@ namespace EishockeyManager.Core.Tests;
 /// Talent (A388), Stadionausbau (A510), versteckte Werte (A675, A676), neuer Manager (A464,
 /// Kader und Tendenz) ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>; die Wanderung der Teamwerte (A107) geht
 /// in der Satzfolge des Originals. Jede Probe rechnet die Folge der Würfe mit einer Kopie des Stroms nach (Fundstellen in
-/// em.exe). Vor der gezogen wurde aus <c>FinanceRandom</c>, <c>TrendRandom</c> bzw. einer aus dem Strom abgeleiteten
-/// Quelle, die Wanderung ging nach Vereinsindex.
+/// em.exe). Früher wurde aus <c>FinanceRandom</c>, <c>TrendRandom</c> bzw. einer aus dem Strom abgeleiteten
+/// Quelle gezogen und die Wanderung ging nach Vereinsindex; beides ist rot, wenn es so zurückkehrt.
 /// </summary>
 public class SharedStreamTalentStadiumTests
 {
@@ -191,7 +191,7 @@ public class SharedStreamTalentStadiumTests
         _ = R(sim, 18, 25);
         var s = R(sim, 40, 92);
         _ = R(sim, s - 5, s + 5);
-        _ = R(sim, s - 5, s + 5); // A631 (kader-regeln): Form und Talent bleiben die des Pooleintrags (Datei 0x27947–0x279D6)
+        _ = R(sim, s - 5, s + 5); // A631: Form und Talent bleiben die des Pooleintrags (Datei 0x27947–0x279D6)
 
         var p = PlayerFactory.CreateRenewal(game, new Player { Name = "NEU", Role = PlayerRole.Forward }, "NEU", game.Random);
 

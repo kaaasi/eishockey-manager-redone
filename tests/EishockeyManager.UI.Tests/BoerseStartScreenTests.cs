@@ -131,7 +131,7 @@ public class BoerseStartScreenTests
     }
 
     /// <summary>
-    /// Review-Befund HB-01: Nur ein Linksklick in die Logospalte (x &lt; 47, em.exe 0x59BF2) wählt eine Aktie; ein
+    /// Nur ein Linksklick in die Logospalte (x &lt; 47, em.exe 0x59BF2) wählt eine Aktie; ein
     /// Klick ins Infofeld daneben und ein Rechtsklick auf die Logospalte (0x59B2D: nur Ereignis 1) ändern nichts.
     /// </summary>
     [GameDataFact]

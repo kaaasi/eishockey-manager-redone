@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Nachträge.
+/// Nachträge zu Poolruhestand und Kaderhalten der Testhilfe.
 /// </summary>
 public class PoolRetirementKeepSquadTests
 {
@@ -14,7 +14,7 @@ public class PoolRetirementKeepSquadTests
     [InlineData(3)]
     // Saat 13 statt 11 – mit den 5-Minuten-Strafen nach dem
     // lrandom-Zyklus (LRandomCycle) gehen bei Saat 11 drei der zehn Plätze in der Saison weg (7 frei, Saaten 3/12–17: 9–10).
-    // Rückschaltprobe: MatchEngine.Original.cs von 5367ba8 mit Saat 13 ebenfalls grün – die Probe hängt an der Saat.
+    // Rückschaltprobe: das alte MatchEngine.Original.cs mit Saat 13 ebenfalls grün – die Probe hängt an der Saat.
     [InlineData(13)]
     public void FreePoolSlotAtAge60_RetiresAndGetsYoungSuccessorInSameSlot(int seed)
     {
@@ -30,7 +30,7 @@ public class PoolRetirementKeepSquadTests
 
         SquadLifecycleTests.PlaySeason(game);
         // Nur Plätze, die am Saisonende noch frei sind: Ein Platz kann in der Saison an den Markt und in einen Kader gehen
-        // (abgleich-fix, anderer Zufallsverbrauch: einer von zehn bei Saat 11).
+        // (anderer Zufallsverbrauch: einer von zehn bei Saat 11).
         slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList();
         Assert.True(slots.Count >= 8, $"nur {slots.Count} Plätze frei");
         game.StartNextSeason();

@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Competitions;
 namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
-/// Live-Bildschirm (B2; <c>docs/archiv/analyse/re-livespiel.md</c> §1, §4, §5, §15): Aufbau 0x5353C,
+/// Live-Bildschirm (<c>docs/archiv/analyse/re-livespiel.md</c> §1, §4, §5, §15): Aufbau 0x5353C,
 /// Anzeigetafel 0x52BD6 je Reihe, Spieluhr 0x51E90, Lampe und Reporter 0x52520. Der Bildschirm treibt die Minuten nur über
 /// den Minutenschritt des Spielkerns (<see cref="LiveSession.Step"/> → <see cref="LiveMatchDay.Step"/>); Zeit vergeht damit
 /// innerhalb von <see cref="GameState.Continue"/>, das auf dem Thread der Sitzung wartet.
@@ -19,7 +19,7 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   erreicht. n = −1, −2 ergeben 0 (keine Pause), n = −3, −4 ergeben 0xFFFF Ticks (≈ 1 Stunde). Solche Werte kommen im
 ///   Original nicht vor: Der Regler setzt nur Zehner (Datei 0x2CD1C, <see cref="GameOptions.SetMatchSpeed"/>), die Lampe 70.</item>
 /// <item>[APPROX] Enter oder Escape rechnen die restlichen Minuten ohne Anzeige (wie die Vorspultaste in
-/// <see cref="MatchDayScreen"/> 31.10.2026).</item>
+///   <see cref="MatchDayScreen"/>).</item>
 /// <item>[ORIGINAL] Leertaste (S05, Datei 0x37CFA–0x37D89): nach Zwinkern und Pause der Minute n die Spielmodus-Optionen
 ///   0x2CD1C (<see cref="GameOptionsScreen"/>; davor Sicherung zurück, danach neu sichern und Lampe aus,
 ///   <see cref="LiveClock.BeforeOptions"/>/<see cref="LiveClock.AfterOptions"/>), dann ist Minute n für keine Paarung gerechnet
@@ -31,7 +31,7 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   Pokalzeilen Datei 0x380D0–0x3853E).</item>
 /// <item>[ORIGINAL] Nach jedem Drittel (Minute 20, 40, 60, 65, 70) und nach dem Penaltyschießen die Seiten des Seitenwählers
 ///   0x3A88A mit Minute und laufenden Ständen (S04, <see cref="LivePages"/>, <see cref="LivePageScreens"/>).</item>
-/// <item>[ORIGINAL] Torszene je Chance vor der Reporter-Meldung (0x53C57 → 0x567C8 vor 0x541D9/0x52520 C3,
+/// <item>[ORIGINAL] Torszene je Chance vor der Reporter-Meldung (0x53C57 → 0x567C8 vor 0x541D9/0x52520,
 ///   <see cref="GoalSceneCall"/>): Pause 30, Abspieler <see cref="GoalSceneScreen"/> mit der Szene des Spielkerns, Pause 20,
 ///   „r“/„w“ wiederholt bis zu dreimal.</item>
 /// <item>[ORIGINAL] Darstellung 2 „Dauer-Eisfeld“ (A472, <c>docs/analyse/torszene-dauer.md</c> §10
@@ -556,7 +556,7 @@ public sealed class LiveMatchScreen : Screen
     /// Aufstellung bzw. Taktik mit Kennwert „im Spiel“ (0x48E28). Das Remake setzt dafür <see cref="GameState.CurrentManager"/>
     /// und stellt ihn bei der Rückkehr zurück (<see cref="EndIntervention"/>).
     /// [ORIGINAL] Das Land des Bundestrainers (Vereinsfeld 0x16 = 6, Datei 0x38E5F–0x38EC8 und 0x38FC0–0x38FED) öffnet über
-    /// 0x5434C mit Manager 5 Aufstellung bzw. Taktik des Nationalteams (A455; 
+    /// 0x5434C mit Manager 5 Aufstellung bzw. Taktik des Nationalteams (A455,
     /// <see cref="LiveIntervention.OpenNational"/>); aktiver Manager ist im Remake der Manager, der Bundestrainer ist.
     /// </summary>
     private void BeginIntervention(LiveTeam team, Club club, InterventionMode mode)

@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// kader-start nach dem Merge (hok-import): Der Import der Original-Stände füllt die Felder der
+/// Der Import der Original-Stände füllt die Felder der
 /// Schemas 42/43 (Start-Liga ohne Manager, Tabellenfeld A046, Zähler je Wettbewerb A135) aus dem HOK.
 /// </summary>
 public class StartLeagueCountersImportTests

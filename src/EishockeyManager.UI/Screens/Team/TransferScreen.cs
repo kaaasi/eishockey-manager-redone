@@ -86,8 +86,8 @@ public sealed class TransferScreen : Screen
     /// <summary>
     /// Texte der Transferliste, die das Original über die Kurzmeldung 0x0C0B8 zeigt (ohne Knopf, schließt von selbst):
     /// [ORIGINAL] Datei 0x46A4D „genug Geld“, 0x47106 „Schon 3 Spieler auf“, 0x472EC und 0x47AAE „wurde abgelehnt“, 0x47A80 „findet nicht
-    /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1) und 0x42CE3 „Schon 11 Mann auf“ (Integration
-    /// ui-meldungen). [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, ausgeliehen, Vertrag) gehen im Original
+    /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1) und 0x42CE3 „Schon 11 Mann auf“.
+    /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, ausgeliehen, Vertrag) gehen im Original
     /// nicht über 0x0C0B8; sie bleiben Meldungsfenster mit Klick. Der Aufruf 0x46DEF („Dieser Spieler hört am Saisonende auf.“) hat im Remake
     /// keine Entsprechung.
     /// </summary>
@@ -154,7 +154,7 @@ public sealed class TransferScreen : Screen
         var x = input.MouseX;
         var y = input.MouseY;
         // [ORIGINAL] em.exe Datei 0x468C1: Der Knopf „Talent“ wertet nur aus, solange keine Suche läuft (Zähler 0);
-        // sonst fällt der Klick durch (Anschluss aus geld).
+        // sonst fällt der Klick durch.
         if (TalentButton.Contains(x, y) && Game.Finance(Manager).TalentSearch is null)
         {
             _dialog = TransferDialog.ForTalent(Game.TalentSearchPrice(Manager));
@@ -230,8 +230,7 @@ public sealed class TransferScreen : Screen
 
     /// <summary>
     /// [ORIGINAL] Ende der Transferliste Datei 0x465F1 (Datei 0x47BB5): vor der Rückkehr Neuaufstellung 0x426BC (Stub
-    /// 0x108:0x4D) mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>, 
-    /// Anschluss aus wettbewerbe-spiel).
+    /// 0x108:0x4D) mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>).
     /// </summary>
     private void Leave()
     {
@@ -489,7 +488,7 @@ public sealed class TransferScreen : Screen
     /// <summary>
     /// Leiste unten: Kontostand, Schulden, Anlagen, Saldo. [ORIGINAL] Werte nach Datei 0x463CC
     /// (<see cref="GameState.TransferAccount"/>, A381). [ORIGINAL] Beschriftung bei
-    /// x = 3 + 65 · k, Grundlinie 0xE5 = 229 (Datei 0x46533–0x4657A; oberste Zeile y 225, `file40_03`/`file40_04`, R14KS9-03),
+    /// x = 3 + 65 · k, Grundlinie 0xE5 = 229 (Datei 0x46533–0x4657A; oberste Zeile y 225, `file40_03`/`file40_04`),
     /// Betrag Grundlinie 0xEC = 236 (Datei 0x465B3–0x465CA). [APPROX] Das Original zeichnet den Betrag bei derselben x wie die
     /// Beschriftung; im Bild `file40_04` beginnt er 1 (Kontostand, Saldo) bzw. 5 Pixel (Schulden, Anlagen) weiter rechts – die
     /// Einrückung kommt aus der Zahlformatierung (Datei 0x46582–0x465AB, nicht gelesen). Das Remake rückt wie bisher fest ein.

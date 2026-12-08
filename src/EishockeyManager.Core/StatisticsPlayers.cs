@@ -29,8 +29,8 @@ public sealed record PlayerRankingEntry(Player Player, Club Club, int Rank)
 }
 
 /// <summary>
-/// Ranglisten der Spieler (Statistiken → Spieler) und die Einzelprämien „Topscorer“ und „bester Torhüter“
-///. [ORIGINAL] em.exe Ov 0xC8, Funktion Datei 0x25E30 (<c>0xC8:0x20</c>, Argument 0 =
+/// Ranglisten der Spieler (Statistiken → Spieler) und die Einzelprämien „Topscorer“ und „bester Torhüter“.
+/// [ORIGINAL] em.exe Ov 0xC8, Funktion Datei 0x25E30 (<c>0xC8:0x20</c>, Argument 0 =
 /// Bildschirm, 1 = nur Kennungen für das Saisonende 0x5576E):
 /// <list type="number">
 /// <item>Schlüssel je Spieler des Pools (Datei 0x25F64–0x260B6): Torhüter (Spielerfeld 0x18 = 0) mit mehr als 399

@@ -135,13 +135,13 @@ public sealed class PoolDatabaseName
 }
 
 /// <summary>
-/// Regeln des Spielerpools und des Listenwechsels nach em.exe (01.11.2026). Fundstellen in <c>docs/transfer.md</c>, Abschnitt „Teil 5“.
+/// Regeln des Spielerpools und des Listenwechsels nach em.exe. Fundstellen in <c>docs/transfer.md</c>.
 /// </summary>
 /// <remarks>
 /// Das Original verwaltet nur diese 200 Spieler im Detail (Managerkader und Transfermarkt); Computervereine haben keine
 /// Spieler. Der Transfermarkt zieht deshalb aus dem Pool, nicht aus Vereinskadern. Das Remake behält seine Kader der
 /// Computervereine (Statistik, Kader-KI), nimmt die Datenbankspieler des Pools aber vor dem Aufbau heraus
-/// (<see cref="TransferMarket.ReservePool"/> 01.11.2026): jeder Name steht nur einmal im Spiel.
+/// (<see cref="TransferMarket.ReservePool"/>): jeder Name steht nur einmal im Spiel.
 /// Unterschieden werden Spieler ohnehin über ihre ID (<see cref="Player.Id"/>).
 /// </remarks>
 public static class TransferPoolRules
@@ -311,7 +311,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Spielstart, vor dem Aufbau der Kader (<see cref="SquadSetup.Initialize"/>): Datenbankspieler festhalten, den Pool
     /// bauen (<see cref="BuildPool"/>) und die so vergebenen Datenbankspieler aus den Kadern der Computervereine nehmen.
-    /// 01.11.2026 (Vorschlag 1): jeder Name steht nur einmal im Spiel, wie im Original, wo Computervereine
+    /// Jeder Name steht nur einmal im Spiel, wie im Original, wo Computervereine
     /// keine Spieler haben. Fehlende Plätze ergänzt der Kaderaufbau wie bisher. [ORIGINAL] (A212): Der Pool
     /// zieht aus dem gemeinsamen Strom <see cref="GameState.Random"/> (Poolaufbau 0x5AF50, Aufruf Datei 0x29896 in der
     /// Spielvorbereitung 0x28165). Der Spielstart selbst nutzt <see cref="ReserveStartPool"/> (Kaderplätze der Manager im
@@ -320,7 +320,7 @@ public sealed partial class TransferMarket
     /// </summary>
     /// <param name="managerSlots">Plätze der Managerkader vormerken (<see cref="BuildPool"/>). Der Import
     /// (<see cref="SquadSetup.Initialize"/> mit <c>forImport</c>) ersetzt Pool und Managerkader aus dem Spielstand und baut den
-    /// Pool des Nachspielens ohne sie – wie vor dieser Spur, damit die Ersatzspieler der Computerkader gleich bleiben.</param>
+    /// Pool des Nachspielens ohne sie – damit die Ersatzspieler der Computerkader gleich bleiben.</param>
     public void ReservePool(GameState game, TransferPoolLayout? layout = null, bool managerSlots = true)
     {
         ArgumentNullException.ThrowIfNull(game);
@@ -481,7 +481,7 @@ public sealed partial class TransferMarket
     /// 0x42CB1 mit Laufzeit 2 (Datei 0x5B1CD: Belastung random(80, 120) Datei 0x42E4C, Tendenz und Steuerbyte Datei 0x42E6B →
     /// 0x4907A); Alter random(19, 31) (Datei 0x5B1F5); +0x19 = random(3, 12) · 16 + random(3, 12) (Datei 0x5B218, 0x5B245).
     /// [APPROX] Der gezogene Datenbankspieler verlässt den Kader seines Computervereins (im Original hat der keine Spieler; jeder
-    /// Name nur einmal im Spiel 01.11.2026); ohne freien Namen heißt der Platz „SPIELER n“.
+    /// Name nur einmal im Spiel); ohne freien Namen heißt der Platz „SPIELER n“.
     /// </summary>
     private void RollStartSquads(GameState game, Random random, TransferPoolLayout layout,
         Dictionary<(int Club, int Slot), string> names, HashSet<string> held)
@@ -678,7 +678,7 @@ public sealed partial class TransferMarket
     /// random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (ein Torhütername); leerer Name → neuer
     /// Versuch; Name schon an einem anderen Platz der Art → neuer Versuch; dann Name und +0x1D = c. Gerufen in der
     /// Spielvorbereitung (nur Art 0, 0x2A0B5) und beim Saisonwechsel (Art 0, dann Art 1, 0x56467).
-    /// [APPROX] Jeder Name nur einmal im Spiel (01.11.2026):
+    /// [APPROX] Jeder Name nur einmal im Spiel:
     /// <list type="bullet">
     /// <item>Steht der Datenbankspieler im Kader eines Computervereins und hat er die Art des Platzes, tauschen Pool und Kader:
     ///   Er wird Poolspieler (mit den Werten des Platzes, der bisherige bekommt die des Kaderplatzes), der bisherige
@@ -812,7 +812,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Saisonwechsel des Pools. [ORIGINAL] Saisonende 0x274A7: Alter +0x14 aller Poolplätze + 1; danach Laufbahnende und
     /// Neuanlage im selben Platz (<see cref="GameState.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
-    /// (01.11.2026: Originaltreue; Verjüngung beim Umbenennen ist als Erweiterung nach v1.0 vorgemerkt,
+    /// (Originaltreue; Verjüngung beim Umbenennen ist als Erweiterung nach v1.0 vorgemerkt,
     /// <c>docs/anforderungen/zusatzfunktionen.md</c>); Datei 0x56467/0x56470: neue Namen der freien Plätze (Art 0, dann Art 1).
     /// [APPROX] Vergebene Plätze, deren Spieler nicht mehr in einem Managerkader steht, bekommen einen neuen Spieler mit den
     /// Werten des alten (im Original wird der Platz beim Verkauf wieder frei); der alte bleibt, wo er ist, und behält seinen

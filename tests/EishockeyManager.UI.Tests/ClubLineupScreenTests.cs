@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 6 (E14-7): Vereinsaufstellung wie im Original (derselbe Bildschirm wie beim Nationalteam,
+/// Vereinsaufstellung wie im Original (derselbe Bildschirm wie beim Nationalteam,
 /// em.exe Datei 0x40364). A364: Spalte NR nur bei eingesetzten Spielern (Datei 0x42027–0x42031, DOSBox <c>file34_3</c>).
 /// Reihenlogik wie A010: Auswahl nach Reihe (Datei 0x40890–0x40943), Klick auf einen Spieler der Liste (Datei 0x40D8D–0x414C6),
 /// Klick auf einen Platz (Datei 0x40AA3–0x40D65), Rechtsklick außerhalb der Liste (Datei 0x40D6B–0x40D78).

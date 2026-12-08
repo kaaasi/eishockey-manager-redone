@@ -15,8 +15,7 @@ public readonly record struct MatchSide(int Strength, int Skaters = OriginalMatc
 
 /// <summary>
 /// Rechenteil der Spielberechnung des Originals ohne Anzeige.
-/// Fundstellen und Ablauf: <c>docs/spielberechnung.md</c>. Angeschlossen über <see cref="MatchEngine.PlayWithEvents"/>
-///.
+/// Fundstellen und Ablauf: <c>docs/spielberechnung.md</c>. Angeschlossen über <see cref="MatchEngine.PlayWithEvents"/>.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

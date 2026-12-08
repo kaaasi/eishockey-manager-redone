@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-///. Teil 1: Nationalteam/Länder (A008/A110, A084, A024).
+/// Nationalteam und Länder (A008/A110, A084, A024).
 /// </summary>
 public class FriendlyMatchRulesTests
 {
@@ -177,7 +177,7 @@ public class FriendlyMatchRulesTests
         Assert.True(game.NationalPanelLineValue(coach.Nation, 1, attack: false) > 0);
     }
 
-    // ---- Teil 2: Europapokal und Liga-Code --------------------------------------------------------------------------
+    // ---- Europapokal und Liga-Code --------------------------------------------------------------------------
 
     /// <summary>
     /// A077: [ORIGINAL] Penaltyschießen im Minutenweg nur mit K.-o.-Merker (Datei 0x371F0 → 0x32AA3, Zeilen 0/2/3 der Masken

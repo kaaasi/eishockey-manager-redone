@@ -29,7 +29,7 @@ public sealed partial class GameState
             PrepareTraining(manager);
         }
 
-        // Paket „wettbewerbe“: DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
+        // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
         InitializeCompetitions();
 
         // Managervereine zum Zusehen markieren (Datei 0x298EA, GameState.Watch.cs).
@@ -56,7 +56,7 @@ public sealed partial class GameState
         if (!WorldOnly)
             OpenClubSeasonDay(day);
         else
-            OpenWorldOnlyLoopDay(day); // R14NT4-04: auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
+            OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
     }
 
     /// <summary>Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden.</summary>
@@ -64,8 +64,8 @@ public sealed partial class GameState
     {
         // A009: Länderwerte aus der Aufstellung des Bundestrainers (0x952C mit Manager 5,
         // Tageslauf Datei 0x54F9C–0x54FBF und nach dem Menü an WM-Tagen Datei 0x555D6) – vor der Ernennung des Tages wie im
-        // Original (Ernennung erst nach dem Tag, Datei 0x553A2). nach den Menüs, also nach dem Takt des Tages
-        // (OnDayOpen) wie im Original; nach der Ernennung im Modus 4 nur noch in der WM-Schleife.
+        // Original (Ernennung erst nach dem Tag, Datei 0x553A2): Die Berechnung folgt nach den Menüs, also nach dem Takt des Tages
+        // (OnDayOpen), wie im Original; nach der Ernennung im Modus 4 nur noch in der WM-Schleife.
         if (WorldOnly)
             UpdateNationalTeamValues(); // Modus 1: Schritt (a) der Schleife ([APPROX] vor dem ersten WM-Tag kein Tageslauf im Original)
         else if (InWorldCupLoop(day))
@@ -77,8 +77,7 @@ public sealed partial class GameState
             // Ereignis liegt vor den Menüs (A009, Datei 0x54D41–0x54DAA; MainPathEventDayLineups).
             OnDayNationalTeam();
 
-        // Paket „wettbewerbe“: an den Tagen mit Markierung 255 im Modus 4 den Bundestrainer ernennen (Spur
-        // bundestrainer-modus4), dann die Werte Deutschlands ohne Bundestrainer neu auswürfeln.
+        // An den Tagen mit Markierung 255 im Modus 4 den Bundestrainer ernennen, dann die Werte Deutschlands ohne Bundestrainer neu auswürfeln.
         if (day is SeasonCalendar.ClubSeasonEnd or SeasonCalendar.SeasonEnd)
             OnNationalMarkerDay();
     }
@@ -92,25 +91,24 @@ public sealed partial class GameState
         // Nach dem 13. April läuft im Original jeder Tag in
         // der WM-Schleife (Datei 0x55570–0x55740, siehe CupsNational.WorldCupLoop.cs) – mit und ohne Bundestrainer: eigener
         // Tagesabschluss, kein Training und kein Markt außer nach den WM-Spielen der Tage ≡ 0/4, keine kleine Wanderung, kein
-        // 0x952C des Hauptwegs, keine Neuaufstellung „Tag mit Ereignis“. Ausgenommen der erste Tag (R14NT4N-01, unten).
+        // 0x952C des Hauptwegs, keine Neuaufstellung „Tag mit Ereignis“. Ausgenommen der erste Tag (siehe unten).
         if (InWorldCupLoop(day))
         {
             OpenWorldCupLoopDay(day);
             return;
         }
-        // Nachprüfung (R14NT4N-01): Der Tageswechsel nach den Spielen des 13. April (Zähler 217) gehört im Original noch
+        // Der Tageswechsel nach den Spielen des 13. April (Zähler 217) gehört im Original noch
         // zum Hauptweg (Datei 0x55204–0x552D3), erst danach beginnt die Schleife (Datei 0x552D5); siehe OnDayWorldCupEntry.
 
         // Finanzen: Tages-, Wochen- und Monatswechsel bis einschließlich heute. [ORIGINAL] Tagesabschluss 0x3ED01/0x3F833 je
         // Manager direkt nach dem Weiterzählen (Datei 0x5522B/0x55230), vor dem Takt.
-        // den Stadionbau des Tages rechnet MainPathDailyRunAndBuild je Manager nach 0x07169 (Datei 0x552C3).
+        // Den Stadionbau des Tages rechnet MainPathDailyRunAndBuild je Manager nach 0x07169 (Datei 0x552C3).
         var stadiumWeek = AdvanceMainPathFinance(day);
 
-        // Paket „wettbewerbe“: Ewige Tabelle, Ewige Bilanz und „Früher“ schreibt (S-K4)
+        // Ewige Tabelle, Ewige Bilanz und „Früher“ schreibt
         // FinishSeason nach Zwangsabstieg und Austausch fort (em.exe Datei 0x563AF).
 
-        // kleine Wanderung der Teamwerte zweimal je Woche (0x5525A–0x55292). (Review
-        // R14NT4-03): Datei 0x55204 zählt DGROUP 0x3B7 nach den Spielen des Vortags weiter, Talentsuche, Wanderung und
+        // Kleine Wanderung der Teamwerte zweimal je Woche (0x5525A–0x55292): Datei 0x55204 zählt DGROUP 0x3B7 nach den Spielen des Vortags weiter, Talentsuche, Wanderung und
         // 0x07169 (Datei 0x55253–0x552D3) prüfen den neuen Stand = Tag + 1 (DayCounter); ebenso TalentScout.IsTick und die
         // Heilung (PlayerInjuries.IsHealingDay).
         if (MatchEngine.IsDriftDay(DayCounter.Of(day)))
@@ -135,7 +133,7 @@ public sealed partial class GameState
     /// <summary>Neue Saison: Finanzbuch umstellen, Tageszähler der Finanzen zurücksetzen.</summary>
     partial void OnNewSeasonManager()
     {
-        EndLoadCounterOffset(); // Teil 5 pruefung-karte: Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
+        EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
         StartStadiumStatisticsSeason(); // (0x55A86)
         // (A091/A380): nicht verkaufte eigene Spieler von der Transferliste zurück in den Kader,
@@ -157,7 +155,7 @@ public sealed partial class GameState
     partial void OnNewSeasonTeam()
     {
         StartSquadSeason();
-        // („Sommerpause wie im Original berechnen“): Sommerpause zwischen Saisonende und erstem Tag
+        // Sommerpause wie im Original berechnet: zwischen Saisonende und erstem Tag
         // (Datei 0x564D2–0x56593) nach dem Saisonende der Kader (0x26F20, Datei 0x5645D) und vor den Werbeangeboten des
         // Saisonbeginns (0x3FB47, Datei 0x56650): je Kalendertag Stadionbau, Tagesabschluss 0x3ED01 und Heilung.
         RunSummerBreak();

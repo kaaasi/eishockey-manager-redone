@@ -27,7 +27,7 @@ public static class NewGame
     /// [APPROX] Ohne Gegenstück im Original und deshalb außerhalb des Stroms: die Kader der Computervereine (eigene Quelle aus der
     /// Saat, <see cref="SquadSetup.FinishStartSquads"/>) und die Ligamischung vor der Spielvorbereitung (aus der Saat abgeleitet, weil
     /// die Vereinsauswahl sie vor dem Spielstart zeigt, <see cref="StartOrder"/>). Die Zufallswahl eines Vereins (ohne Gegenstück)
-    /// zieht vor dem Pool aus dem Strom (<see cref="AssignClubs"/>). Teil 4: Europapokal (Datei 0x298B1, nach dem Pool) und
+    /// zieht vor dem Pool aus dem Strom (<see cref="AssignClubs"/>). Europapokal (Datei 0x298B1, nach dem Pool) und
     /// DEB-Pokal (Datei 0x43A8C, zwischen 0x057E3 und 0x494EF) losen an den Stellen des Originals aus dem Strom; die Länderreihenfolge
     /// der WM gehört zur Mischung vor der Spielvorbereitung (<see cref="GameState.InitializeCompetitions"/>). Werbeangebote je
     /// Manager in der Managerschleife (Datei 0x2A03B–0x2A061), 90 Börsentage nach dem ersten Listenwechsel (Datei 0x43AD5).
@@ -111,7 +111,7 @@ public static class NewGame
             // [ORIGINAL] Die Managerschleife fragt den Modus nicht ab (Datei 0x29B57–0x2A0A3, kein Zugriff auf DGROUP 0xD0B9):
             // auch „nur Weltkugel“ zieht die Startwerte aus dem gemeinsamen Strom.
             game.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
-            // Teil 4 (A464 Rest): [ORIGINAL] Werbebewertung 0x3F833 (Datei 0x2A03B) und Werbeangebote 0x3FB47 (Datei 0x2A061) je
+            // A464: [ORIGINAL] Werbebewertung 0x3F833 (Datei 0x2A03B) und Werbeangebote 0x3FB47 (Datei 0x2A061) je
             // Manager nach Preis und Gehalt, vor den Teamwerten (Datei 0x2A073).
             observer?.Invoke(StartStep.Offers, game);
             game.RenewOffers(managers[i]);
@@ -126,7 +126,7 @@ public static class NewGame
         foreach (var league in Enum.GetValues<League>())
             schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
-        SquadSetup.FinishStartSquads(game, seed); // Paket „mannschaft“: Computerkader, Rückennummern, Aufstellung
+        SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
         GameState.s_startDrawsAtOriginalPlace = true;
         try
@@ -151,7 +151,7 @@ public static class NewGame
         observer?.Invoke(StartStep.Stocks, game);
         game.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
         observer?.Invoke(StartStep.Turn, game);
-        game.BeginFirstTurn(); // ui-rest Teil 4: Faktor des ersten Managerzugs (0x44E3F)
+        game.BeginFirstTurn(); // Faktor des ersten Managerzugs (0x44E3F)
         observer?.Invoke(StartStep.Done, game);
         return game;
     }
@@ -234,7 +234,7 @@ public static class NewGame
             .Select((m, i) => new Manager
             {
                 Name = m.Name, Head = m.Head, ClubIndex = assigned[i], Level = m.Level,
-                Money = FinanceRules.StartMoney(m.Level), // [ORIGINAL] 0x29BD5 (#78)
+                Money = FinanceRules.StartMoney(m.Level), // [ORIGINAL] 0x29BD5
             })
             .ToList();
     }
@@ -370,8 +370,8 @@ public static class NewGame
 public sealed partial class Club
 {
     /// <summary>
-    /// Platztausch beim Spielstart (U15-a): Stärke und Teamwerte bleiben am Platz, also tauschen die beiden Vereine sie (Spur
-    /// start-lader: auch die Werte des Laders, die beim Tausch 0x36169 schon im Vereinssatz stehen). Name, Logo und Spieler
+    /// Platztausch beim Spielstart (U15-a): Stärke und Teamwerte bleiben am Platz, also tauschen die beiden Vereine sie
+    /// (auch die Werte des Laders, die beim Tausch 0x36169 schon im Vereinssatz stehen). Name, Logo und Spieler
     /// bleiben beim Verein; die Liga tauscht <see cref="NewGame.PlaceInStartLeague"/>.
     /// </summary>
     internal static void SwapStartSlot(Club a, Club b)

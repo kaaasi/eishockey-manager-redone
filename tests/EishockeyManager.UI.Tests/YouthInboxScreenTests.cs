@@ -54,7 +54,7 @@ public class YouthInboxScreenTests
         var game = d.Host.Game!;
         var me = game.ActiveManager;
         var message = game.Notify(me, "Testmeldung", "zweite Zeile")!;
-        d.Host.Current!.Enter(); // Menü neu aufbauen: das Kennzeichen „neue Nachricht“ zeigt die Leiste (ui-meldungen 0x4527C)
+        d.Host.Current!.Enter(); // Menü neu aufbauen: das Kennzeichen „neue Nachricht“ zeigt die Leiste (0x4527C)
         Assert.Equal(0, NewsBar.Shown(game));
         d.Frame();
         // Zeichnen der Leiste ändert nichts (AGENTS.md §4); kein Feld „gelesen“

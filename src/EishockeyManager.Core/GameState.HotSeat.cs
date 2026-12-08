@@ -63,8 +63,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// [ORIGINAL] Beginn des Managerzugs Datei 0x44E22: Aufruf Datei 0x450C6 der Neuaufstellung 0x426BC (Stub 0x108:0x4D)
-    /// für den Manager am Zug – nur mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>;
-    /// Anschluss aus wettbewerbe-spiel). Der Aufbau des Menüs stellt bei jeder Rückkehr erneut auf
+    /// für den Manager am Zug – nur mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>). Der Aufbau des Menüs stellt bei jeder Rückkehr erneut auf
     /// (<see cref="OnMainMenu"/>). [ORIGINAL] Funktionsanfang 0x44E3F: Faktor der Gehaltsforderung je Managerzug
     /// (<see cref="DrawContractTurnFactor"/>).
     /// </summary>

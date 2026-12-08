@@ -24,7 +24,7 @@ public class HeimspielStatistikTests
     /// <summary>Lässt nur <paramref name="count"/> verfügbare Spieler in der Aufstellung.</summary>
     private static void KeepInLineup(Club club, int count)
     {
-        // Teil 8 (A068): weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
+        // A068: weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
         club.AutoLineupEnabled = false;
         foreach (var player in club.Lineup.Players.Skip(count).ToList())
             club.Lineup.Remove(player);
@@ -273,7 +273,7 @@ public class HeimspielStatistikTests
                 else
                     game.Continue();
                 MessageLog.For(game).Collect(game);
-                // Spielberechnung Teil 5: Der Tageslauf heilt Verletzte (0x7C12) vor der Prüfung 0x36DC5 desselben
+                // Der Tageslauf heilt Verletzte (0x7C12) vor der Prüfung 0x36DC5 desselben
                 // Tages; ein vorher nicht spielfähiger Verein kann am Spieltag wieder spielen. Mit dem geänderten
                 // Zufallsverbrauch (Penaltyschießen 0x3901B) kommt das hier vor: nur zählen, was auch danach nicht spielfähig ist.
                 foreach (var manager in game.Managers)
@@ -291,8 +291,7 @@ public class HeimspielStatistikTests
                         penaltyHomeGames[manager] += step.Count(r => r.Home == manager.ClubIndex);
                     // [ORIGINAL] 0x544C0: Die Abrechnung läuft über die Manager in Indexreihenfolge und endet bei der ersten
                     // Strafe – ist der Gast ein nicht spielfähiger Managerverein mit kleinerem Index, bekommt der Heimverein
-                    // weder Eintritt noch Statistik. Begründete Änderung (Wanderung der Teamwerte): Mit dem geänderten
-                    // Zufallsverlauf steigt der aktive Verein in Saison 4 in die Bundesliga auf und trifft auf den Verein
+                    // weder Eintritt noch Statistik. Mit der Wanderung der Teamwerte steigt der aktive Verein in Saison 4 in die Bundesliga auf und trifft auf den Verein
                     // des passiven Managers, der ohne Kader 2:0 verliert; vorher kam diese Paarung nicht vor.
                     else
                         penaltyHomeGames[manager] += step.Count(r => r.Home == manager.ClubIndex && game.Managers
@@ -317,7 +316,7 @@ public class HeimspielStatistikTests
                     Assert.InRange(stats.Average!.Value, stats.Minimum, stats.Record);
                     Assert.True(stats.Record <= game.Finance(manager).Stadium.Capacity);
                 }
-                // Nachrichtenspeicher wie im Original (pixel-marker): eine Meldung im Lauf mehrerer Tage ohne Zug kann vor der
+                // Nachrichtenspeicher wie im Original: eine Meldung im Lauf mehrerer Tage ohne Zug kann vor der
                 // Beobachtung wieder aus dem Speicher laufen (3 Tage, Datei 0x54F07); die Strafen im Finanzbuch zählen vollständig.
                 var messages = Messages(manager) - messagesBefore[manager];
                 var fines = -game.Finance(manager).Book.Current(FinanceCategory.Strafen) / 200_000L;

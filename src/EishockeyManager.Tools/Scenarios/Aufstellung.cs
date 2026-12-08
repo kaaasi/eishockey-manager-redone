@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.Tools.Scenarios;
 
 /// <summary>
-/// Teil 6: Vereinsaufstellung mit nicht eingesetzten Spielern (A364, NR leer; Vergleich DOSBox
+/// Vereinsaufstellung mit nicht eingesetzten Spielern (A364, NR leer; Vergleich DOSBox
 /// <c>file34_3</c>) und gewählter Reihe (A010, Nummer in Farbe 0x10).
 /// </summary>
 internal static class AufstellungScenarios

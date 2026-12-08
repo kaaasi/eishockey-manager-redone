@@ -8,8 +8,8 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// </summary>
 /// <remarks>
 /// Aufbau aus em.exe (Bildschirmfunktion 0x128:0x39, Datei 0x4E8A3; Aufruf über den Seitenwähler 0xF8:0x3E, Seite 7).
-/// Der Aufbau stammt aus der Disassemblierung und ist an Videobildern bestätigt (Ablauf
-/// <c>pixel-paarungen</c>; Kennzahlen in <c>docs/wettbewerbe.md</c>): [ORIGINAL] Fenster, Kopfzeile, Knöpfe und Zeilen wie unten
+/// Der Aufbau stammt aus der Disassemblierung und ist an Videobildern bestätigt (Kennzahlen in
+/// <c>docs/wettbewerbe.md</c>): [ORIGINAL] Fenster, Kopfzeile, Knöpfe und Zeilen wie unten
 /// gegen <c>folge06_01256</c> (Oberliga), <c>folge17_02406</c> (Zweite Liga), <c>folge21_02149</c> (Bundesliga); die Zeilen auch gegen
 /// das gleiche Fenster ohne Knöpfe im Spielablauf („60.MINUTE“, <c>duell_s2a_01138</c>, <c>eisbaeren_f14_01518</c>,
 /// <c>eisbaeren_f40_01833</c>; Ansicht mit Minute, siehe <see cref="LiveHeader"/>).

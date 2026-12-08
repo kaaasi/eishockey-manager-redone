@@ -19,8 +19,7 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   DGROUP 0x5C4B/0x5C4C vor den Schüssen auf 0). Mindestbreite DGROUP 0x374 = 1: mit Darstellung 0 baut Datei 0x39421 den
 ///   Live-Bildschirm 0x5353C auf, dessen Grafiklader 0xC17D 0x374 = 1 setzt (Datei 0x0C1A1); [APPROX] mit Darstellung 1/2
 ///   (eigenes Eis, T7) nicht verfolgt.</item>
-/// <item>Die Schüsse dazwischen (Datei 0x3941A–0x39588) zeigt <see cref="LiveMatchScreen"/>: mit Darstellung 1/2 auf eigenem Eis
-///, [ORIGINAL] mit Darstellung 0 auf dem Live-Bildschirm mit den Treffern in der Tafel der
+/// <item>Die Schüsse dazwischen (Datei 0x3941A–0x39588) zeigt <see cref="LiveMatchScreen"/>: mit Darstellung 1/2 auf eigenem Eis, [ORIGINAL] mit Darstellung 0 auf dem Live-Bildschirm mit den Treffern in der Tafel der
 ///   Paarung, Pause 80 je Schuss (A1027, Datei 0x3941A, 0x394D3, 0x394FB).</item>
 /// </list>
 /// </summary>
@@ -71,8 +70,7 @@ public sealed class LivePenaltyScreen : Screen
 
     public override void Update(InputState input)
     {
-        // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [APPROX] Escape als Komfort des Remakes (wie 
-        //).
+        // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [APPROX] Escape als Komfort des Remakes (wie im Hauptmenü).
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }

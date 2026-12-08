@@ -17,7 +17,7 @@ public class TransferViewButtonsScreenTests
         var market = game.TransferMarket;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        // A380 (kader-start): Mindestbesetzung greift beim Aufsetzen; sechs Verteidiger erlauben zwei Markt-Plätze.
+        // A380: Mindestbesetzung greift beim Aufsetzen; sechs Verteidiger erlauben zwei Markt-Plätze.
         foreach (var extra in club.Players.Where(p => p.Role == PlayerRole.Defender).Skip(6).ToArray())
         {
             club.Players.Remove(extra);
@@ -54,7 +54,7 @@ public class TransferViewButtonsScreenTests
         Assert.True(screen.Message.Visible, "Keine Rückmeldung zum abgelehnten Gebot");
         Assert.Equal(TransferMarket.Message(TransferResult.Impossible), screen.Message.Lines);
         Assert.Null(screen.Dialog); // nicht kommentarlos dasselbe Gebot erneut
-        d.Frames(100); // (ui-meldungen): Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
+        d.Frames(100); // Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
         Assert.False(screen.Message.Visible);
         Assert.Null(screen.Dialog);
         Assert.DoesNotContain(bids[1], market.Bids);

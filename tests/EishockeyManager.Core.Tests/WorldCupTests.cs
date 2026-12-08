@@ -103,21 +103,11 @@ public class WorldCupTests
     [Fact]
     public void Continue_AfterClubSeason_RunsThroughWorldCupToSeasonEnd()
     {
-        // pool auf main 846e515: Saat 4 statt 3 – und wird der Manager bei Saat 3 (und 1)
-        // Bundestrainer und spielt die WM, der Zug des Bundestrainers hält dann vor dem Saisonende (PassNationalTurn). Die Probe
-        // hängt an der Saat, nicht an der Änderung; Saaten 2, 4–10 ohne Ernennung.
-        // wettbewerbe-rest nach Rebase auf main 3cd9169: Saat 6 statt 4 – und dem Spielplan über die
-        // Satzfolge (A113, Datei 0x4E7C7) wird der Manager bei 4 Bundestrainer (Phase bleibt ClubSeasonOver); Saaten 1, 6, 8, 9 ohne
-        // Ernennung. Rückschaltprobe: alter Code mit Saat 6 ebenfalls grün – die Probe hängt an der Saat.
-        // Saat 8 statt 6 – mit den 5-Minuten-Strafen nach dem
-        // lrandom-Zyklus (LRandomCycle) wird der Manager bei 6 (und 2) Bundestrainer; Saaten 1, 3–5, 7–12 ohne Ernennung.
-        // Rückschaltprobe: MatchEngine.Original.cs von 5367ba8 mit Saat 8 ebenfalls grün – die Probe hängt an der Saat.
-        // A080: Saat 4 statt 8 – mit der Spielvorbereitung aus den Vereinsfeldern
-        // des Managervereins (Datei 0x097F3–0x0984F, anderer Einsatz der Automatik, anderer Zufallsverlauf) wird der Manager bei 8
-        // (und 2, 10, 11, 15) Bundestrainer; Saaten 1, 3–7, 9, 12–14, 16 ohne Ernennung. Die Probe hängt an der Saat.
-        // Saat 6 statt 4 – /A838 (Play-off-Zusatzwurf, Startreihe)
-        // anderer Zufallsverlauf, der Manager wird bei 4 (und 7, 8, 13, 15) Bundestrainer; Saaten 1–3, 5, 6, 9–12, 14, 16 ohne
-        // Ernennung. Die Probe hängt an der Saat. Rückschaltprobe: alter Code mit Saat 6 ebenfalls grün.
+        // Die Probe hängt an der Saat (Saat 6), nicht an einer einzelnen Regel: Der Manager wird bei dieser Saat Bundestrainer
+        // und spielt die WM, der Zug des Bundestrainers hält dann vor dem Saisonende (PassNationalTurn; Phase bleibt
+        // ClubSeasonOver). Die Saat hängt am Spielplan über die Satzfolge (A113, Datei 0x4E7C7), an den 5-Minuten-Strafen nach
+        // dem lrandom-Zyklus (LRandomCycle), an der Spielvorbereitung aus den Vereinsfeldern des Managervereins (A080, Datei
+        // 0x097F3–0x0984F; anderer Einsatz der Automatik) und an A838 (Play-off-Zusatzwurf, Startreihe).
         var game = Create(6, true, 30);
         while (game.Phase == SeasonPhase.Running)
             game.Continue();
@@ -140,7 +130,7 @@ public class WorldCupTests
     [Fact]
     public void LeagueResults_DoNotDependOnWorldCup()
     {
-        // Spielberechnung Teil 3: Pokalspiele eines Managervereins koppeln Liga und Pokal über den Kader (Verletzungen
+        // Pokalspiele eines Managervereins koppeln Liga und Pokal über den Kader (Verletzungen
         // 0x38B8F, Tore als Gewicht des Schützen 0x386D1) – wie im Original. Die eigene Zufallsquelle wird deshalb bis zum
         // ersten Pokalspiel des Managervereins geprüft; bis dahin müssen Pokalspiele ohne Manager stattgefunden haben.
         const int club = 2;
@@ -169,12 +159,10 @@ public class WorldCupTests
     [Fact]
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 10 statt 9 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; die Probe setzt gleichbleibende Plätze voraus (Testaufbau 9 Sitz-,
-        // 0 Stehplätze); bei 9 sperrt ein Stadionschaden die Sitzplätze (Sperre mindestens 100, Datei 0x3D083), Kapazität am
-        // Saisonende 0 bei 1872 gebuchtem Eintritt; 10 ohne Sperre. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5
-        // (alter Head) + Saat 10 grün. Die Probe hängt an der Saat.
+        // Die Probe hängt an der Saat (Saat 10): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
+        // Manager (0x3CFA0, Datei 0x3D330); die Probe setzt gleichbleibende Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze).
+        // Bei Saat 9 sperrt ein Stadionschaden die Sitzplätze (Sperre mindestens 100, Datei 0x3D083), die Kapazität am
+        // Saisonende ist 0 bei 1872 gebuchtem Eintritt; Saat 10 läuft ohne Sperre.
         var game = Create(10, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];

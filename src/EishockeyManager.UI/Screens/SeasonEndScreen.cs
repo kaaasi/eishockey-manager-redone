@@ -112,8 +112,7 @@ public sealed class SeasonEndScreen : Screen
             var top = new List<(string Mark, byte Color, int Club)>();
             if (league == League.Bundesliga && Record.Titles.TryGetValue(Title.GermanChampion, out var champion))
                 top.Add((Circle, ArrowBlue, champion));
-            // [ORIGINAL] Doppelwechsel und doppelter Platz: Satz statt Verein (D5, `file16_8`;
-            // /A667, `file85_01`: ES WEIßWASSER zweimal grün, EC BAD NAUHEIM rot und grün).
+            // [ORIGINAL] Doppelwechsel und doppelter Platz: Satz statt Verein (`file16_8`; A667, `file85_01`: ES WEIßWASSER zweimal grün, EC BAD NAUHEIM rot und grün).
             top.AddRange(GameState.ShownRelegatedInto(Record, league).Select(c => (ArrowDown, ArrowRed, c)));
             DrawRows(s, x, TopRowY, top);
             DrawRows(s, x, BottomRowY, GameState.ShownPromotedInto(Record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());

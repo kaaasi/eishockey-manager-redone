@@ -67,7 +67,7 @@ public sealed partial class GameState
     ///   aufgerückten Satzes (FILE41 Platz 11) und kein Eintrag; Vertragslose (Preis 0) sind an keinem Stand belegt und gelten
     ///   wie Poolangebote.</item>
     /// <item>[APPROX] Gleichnamige Spieler gleicher Art aus dem Pool des Nachspielens behalten Objekt und ID. Jeder Name nur
-    /// einmal im Spiel (01.11.2026): ein Poolname im Kader eines Computervereins weicht dort einem nicht
+    /// einmal im Spiel: ein Poolname im Kader eines Computervereins weicht dort einem nicht
     ///   mehr gebrauchten Poolspieler des Nachspielens gleicher Art (wie der Tausch beim Umbenennen), sonst einem neuen Spieler mit
     ///   seinen Werten und einem freien Datenbanknamen; die Kader behalten ihre Größe.</item>
     /// <item>[ORIGINAL] A607: Gehalt +0x28 (Drittel-DM) des Marktplatzes übernimmt der Import wie
@@ -103,7 +103,7 @@ public sealed partial class GameState
                          ?? Clubs[Managers[owner].ClubIndex].Players.FirstOrDefault(p => p.Name == name && p.Role == role);
                 // [ORIGINAL] Besitzer 0–3 ohne Kader- und Marktplatz ist ein nach Vertragsende verlorener Spieler
                 // (Datei 0x27DE3–0x27E9D schreibt +0x1A nicht zurück); der Platz bleibt vergeben, 0x494EF zieht nur Besitzer 6
-                // (FILE46 Pool 196 KJELLBERG). auch im Modus „nur Weltkugel“ (Kader von Satz 0 übernommen, ApplySquad).
+                // (FILE46 Pool 196 KJELLBERG). Das gilt auch im Modus „nur Weltkugel“ (Kader von Satz 0 übernommen, ApplySquad).
                 taken = true;
             }
             if (player is null)

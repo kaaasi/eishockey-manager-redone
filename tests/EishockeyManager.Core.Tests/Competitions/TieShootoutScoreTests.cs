@@ -6,9 +6,9 @@ namespace EishockeyManager.Core.Tests;
 /// Pokal- und WM-Gleichstand (Inventur P2 Nr. 3; A003, A032, A275, A277). Fundstellen:
 /// <c>docs/spielberechnung.md</c> §3 (schneller Weg 0x376F0–0x377A3) und §19 (Penaltyschießen 0x3901B, Endstand
 /// 0x39770–0x397B3), Marken der Verlängerung 0x38402.
-/// Befund vorher (main 7332a0f): Ein Pokal- oder WM-K.-o.-Spiel mit Penaltyschießen stand als Gleichstand mit getrenntem
-/// Sieger im Spiel; das Original schreibt den Endstand (Gleichstand + Penaltytore) mit einer Marke + 30. Ein in der
-/// Verlängerung entschiedenes Spiel bekam keine Marke (Original: zwei Punkte, Video eisbaeren_f44_01330 „4: 3..“).
+/// Ein Pokal- oder WM-K.-o.-Spiel mit Penaltyschießen darf nicht als Gleichstand mit getrenntem Sieger im Spiel stehen: Das
+/// Original schreibt den Endstand (Gleichstand + Penaltytore) mit einer Marke + 30. Ein in der Verlängerung entschiedenes
+/// Spiel bekommt keine Marke (Original: zwei Punkte, Video eisbaeren_f44_01330 „4: 3..“).
 /// </summary>
 public class TieShootoutScoreTests
 {
@@ -33,24 +33,23 @@ public class TieShootoutScoreTests
     /// <summary>
     /// Regressionstest (vorher rot): Nach dem Penaltyschießen steht der Endstand (Gleichstand + Tore). [ORIGINAL] Minutenweg
     /// 0x39789/0x397B3: Gleichstand + Penaltytore 2 … 5, ungleich, eine Marke. Schneller Weg 0x37761: Heim = h + random(0, 2) + 30,
-    /// Gast = g + random(0, 2) – (<c>docs/archiv/analyse/re-reste-23.md</c> §1) genau ein Wurf mit zwei
-    /// Marken (0x32B9D, 0x3775D); ein stehender Gleichstand zählt für den Heimverein (0x34C76). Vorher verlangte der Test auch dort
-    /// „bis ungleich“ und eine Marke (Rückschaltprobe: alter Code → rot, Marke 1 statt 2). RR-01:
+    /// Gast = g + random(0, 2) – genau ein Wurf mit zwei
+    /// Marken (<c>docs/archiv/analyse/re-reste-23.md</c> §1) (0x32B9D, 0x3775D); ein stehender Gleichstand zählt für den Heimverein (0x34C76). Vorher verlangte der Test auch dort
+    /// „bis ungleich“ und eine Marke (Rückschaltprobe: alter Code → rot, Marke 1 statt 2). Dazu kommt:
     /// eine ungleiche Paarung mit offener Paarung dahinter bekommt den Zusatzwurf mit einer Marke (0x32B23/0x32B3F → 0x376F0,
     /// 0x3775D; <c>MatchEngine.DebCupExtraRoll</c>) – im schnellen Weg sind deshalb Marken 0, 1 und 2 möglich; Marke 1 nur ungleich
-    /// mit Sieger = Penaltysieger (Rückschaltprobe: alter Code + dieser Test → grün, da nur gelockert; RR-01 prüft <c>DebCupFastPathTests</c>).
+    /// mit Sieger = Penaltysieger (Rückschaltprobe: alter Code + dieser Test → grün, da nur gelockert; die Umsetzung prüft <c>DebCupFastPathTests</c>).
     /// </summary>
     [Theory]
-    // wettbewerbe-rest nach Rebase auf main 3cd9169: Minutenweg mit Saat 4 statt 5 – und dem Spielplan
-    // über die Satzfolge (A113, Datei 0x4E7C7) gibt es bei 5 kein Penaltyschießen (Vorbedingung); 1, 4, 7–10, 12 grün.
-    // Rückschaltprobe: alter Code mit Saat 4 ebenfalls grün – die Probe hängt an der Saat.
-    // Minutenweg mit Saat 7 statt 4 – die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5), anderer Zufallsverlauf ab dem ersten Bautag; bei 4 gibt es kein Penaltyschießen (Vorbedingung), unter 1–3, 5–10, 12 erfüllen 1–3, 5, 7–9 sie. Die Probe hängt an der Saat.
+    // Minutenweg mit Saat 7: Mit dem Spielplan über die Satzfolge (A113, Datei 0x4E7C7) gibt es bei 5 kein Penaltyschießen
+    // (Vorbedingung); die Probe hängt an der Saat. Die wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag mindestens random(0, 2·d + 8) (Datei 0x3CFC5) und ändern den Zufallsverlauf ab dem ersten Bautag; bei Saat 4 gibt es
+    // kein Penaltyschießen (Vorbedingung), unter 1–3, 5–10, 12 erfüllen 1–3, 5, 7–9 sie.
     [InlineData(7, true)]
     [InlineData(11, true)]
-    // schneller Weg mit Saat 4 statt 5 – die Poolspieler der
+    // Schneller Weg mit Saat 4: Die Poolspieler der
     // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 5 gibt es
     // kein Penaltyschießen (Vorbedingung), unter 1–6, 8–10, 12 erfüllen alle außer 5 und 6 sie. Die Probe hängt an der Saat.
-    [InlineData(4, false)] // Saat wieder 5 – die Änderung 5 → 4 (L13) war nicht nötig
+    [InlineData(4, false)]
     public void DebCup_NoMatchEndsLevel_ShootoutInFinalScore(int seed, bool minuteLoop)
     {
         var game = SeasonWithCups(seed);
@@ -61,7 +60,7 @@ public class TieShootoutScoreTests
         Assert.NotEmpty(games);
         var withMarks = cup.Rounds.SelectMany(r => r).SelectMany(t => t.Games.Select((m, i) => (Match: m, Marks: t.MarksOf(i)))).ToList();
         // Spiele des Managervereins laufen auch ohne Anzeigeschalter durch die Minutenschleife (Vereinsfeld 0x16, MatchEngine.Live);
-        // die Prüfungen des schnellen Wegs gelten nur für die übrigen (RR-01: der geänderte Zufallsstrom brachte bei Saat 5
+        // die Prüfungen des schnellen Wegs gelten nur für die übrigen (bei Saat 5 gibt es
         // ein Verlängerungstor des Managervereins, Marke 2 ohne Penaltysieger).
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         var fast = withMarks.Where(x => minuteLoop || !(managerClubs.Contains(x.Match.Home) || managerClubs.Contains(x.Match.Away))).ToList();
@@ -72,8 +71,8 @@ public class TieShootoutScoreTests
             Assert.All(withMarks.Where(x => x.Match.HomeGoals == x.Match.AwayGoals),
                 x => Assert.Equal((2, x.Match.Home), (x.Marks, x.Match.Winner)));
         // Minutenweg: Marke 2 Penaltyschießen, 1 Tor in der Verlängerung (C07); schneller Weg: 2 (Wurf bei Gleichstand) oder 1 (Wurf einer
-        // ungleichen Paarung mit offener Paarung dahinter, RR-01 – Endstand ungleich).
-        // C07 (wettbewerbe-anzeige): [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07); vorher umgekehrt.
+        // ungleichen Paarung mit offener Paarung dahinter – Endstand ungleich).
+        // C07: [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07).
         var expectedMarks = 2;
         if (!minuteLoop)
             Assert.All(fast.Where(x => x.Marks == 1),
@@ -106,7 +105,7 @@ public class TieShootoutScoreTests
                     var m = wm.Knockout[stage][i];
                     Assert.NotEqual(m.HomeGoals, m.AwayGoals);
                     var marks = wm.MarksOf(stage, i);
-                    // C07 (wettbewerbe-anzeige): [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07); vorher umgekehrt.
+                    // C07: [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07).
                     Assert.Equal(m.PenaltyWinner is null ? 0 : 2, marks);
                     if (marks == 2)
                     {
@@ -132,7 +131,7 @@ public class TieShootoutScoreTests
         var regular = CupMatch.FromReport(1, home, away, new MatchReport { HomeGoals = 3, AwayGoals = 1 });
         Assert.Equal((3, 1, 0, (int?)null), (regular.Match.HomeGoals, regular.Match.AwayGoals, regular.Marks, regular.Match.PenaltyWinner));
 
-        // C07 (wettbewerbe-anzeige): [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07); vorher umgekehrt.
+        // C07: [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07).
         var overtime = CupMatch.FromReport(1, home, away, new MatchReport { HomeGoals = 3, AwayGoals = 4, Overtime = true });
         Assert.Equal((3, 4, 1, (int?)null), (overtime.Match.HomeGoals, overtime.Match.AwayGoals, overtime.Marks, overtime.Match.PenaltyWinner));
 
@@ -148,7 +147,7 @@ public class TieShootoutScoreTests
 
     /// <summary>
     /// Schneller Weg: Der Bericht trägt die Zusatztore random(0, 2) als <see cref="MatchReport.ShootoutGoals"/>; der Spielstand
-    /// des Berichts bleibt der Gleichstand (Spielerzähler nur für echte Tore). darf der Wurf im
+    /// des Berichts bleibt der Gleichstand (Spielerzähler nur für echte Tore). Im schnellen Weg darf der Wurf im
     /// DEB-Pokal gleich bleiben (x = y, <c>ShootoutHomeWins</c> = false, Wertung für den Heimverein in <see cref="CupMatch.FromReport"/>);
     /// vorher verlangte der Test x ≠ y (Rückschaltprobe: alter Code → grün, da bis ungleich; die Umsetzung prüft <c>DebCupFastPathTests</c>).
     /// </summary>

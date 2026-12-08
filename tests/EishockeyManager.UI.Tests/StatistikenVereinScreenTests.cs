@@ -10,8 +10,8 @@ namespace EishockeyManager.UI.Tests;
 
 /// <summary>
 /// Bildschirm „Verein“ (em.exe 0x2D5AE), Knöpfe der Ranglisten (0x4BFF2) und
-/// Spielerdaten-Fenster aus Ranglisten (0x26B13) und Aufstellung (0x400E9). Gegen Base 99fa995 rot: „Verein“ war ein
-/// Platzhalter, die Knöpfe zeigten „Liga“/„Manager“ und waren gedrückt, kein Aufruf des Spielerdaten-Fensters.
+/// Spielerdaten-Fenster aus Ranglisten (0x26B13) und Aufstellung (0x400E9). „Verein“ ist kein
+/// Platzhalter, die Knöpfe zeigen nicht „Liga“/„Manager“ und sind nicht gedrückt, und das Spielerdaten-Fenster wird aufgerufen.
 /// </summary>
 public class StatistikenVereinScreenTests
 {

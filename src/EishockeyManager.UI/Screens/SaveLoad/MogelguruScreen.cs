@@ -1,8 +1,7 @@
 namespace EishockeyManager.UI.Screens.SaveLoad;
 
 /// <summary>
-/// „Der kleine Mogelguru verabscheut Ihre Taten !“ – Bildschirm beim Laden eines Original-Spielstands mit falscher Prüfsumme
-///.
+/// „Der kleine Mogelguru verabscheut Ihre Taten !“ – Bildschirm beim Laden eines Original-Spielstands mit falscher Prüfsumme.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Texte em.exe DGROUP 0x2664 („SOLLTE ES IHNEN ETWA PASSIERT SEIN, DAß SIE OHNE JEGLICHE“), 0x269A („BÖSE ABSICHT

@@ -30,18 +30,17 @@ public class WeltkugelDosboxTests
             setup.ToggleClubCompetitions();
         if (mode == GameMode.ClubOnly)
             setup.ToggleEuropeAndWorldCup();
-        // kader-start U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung „Verein 2, stark“ nach dem Starttausch. 
-        // 22 → 24 – mit dem Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf) wird der Manager bei Saat 22
-        // und 23 im Modus 4 in vier Saisons nie Bundestrainer (MultiSeason_ActiveCoach_FirstFriendlySetsEnergy). Die Probe hängt an
-        // der Saat.
-        // 24 → 25 – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
-        // bei Saat 24 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer (25, 26, 28 erfüllen die Vorbedingung, 27 nicht).
-        // Spielstart (nach Rebase auf zusehen): 25 → 26 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 25, 27, 29 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer; 26 und 28 erfüllen die Vorbedingung. Die Probe hängt an der Saat.
-        // 26 → 28 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 26 wird der Manager im Modus 4 in vier Saisons nie Bundestrainer, unter 24–30 erfüllt nur 28 die Vorbedingung.
+        // Die Saat 28 ist so gewählt, dass der Manager im Modus 4 in vier Saisons Bundestrainer wird (Vorbedingung
+        // „Verein 2, stark“ nach dem Starttausch; Probe MultiSeason_ActiveCoach_FirstFriendlySetsEnergy). Unter den
+        // Saaten 24–30 erfüllt nur 28 die Vorbedingung. Sie hängt an der Folge der Ziehungen aus dem gemeinsamen
+        // Zufallsstrom (Lader beim Spielstart Datei 0x439BB, Pool Datei 0x29896, Starttendenz Datei 0x42E6B,
+        // Tageslauf 0x07169 Datei 0x07402–0x07AEF, Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE,
+        // Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4, Markt Datei 0x43A83, Pokalauslosungen Datei 0x298B1 und
+        // 0x43A8C sowie Pokalspiele); ändert sich eine davon, ist die Saat neu zu suchen.
         var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 28);
         Assert.Equal(mode, game.Mode);
-        // (R8W3I-01): Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
-        // (spielstaerke-manager-2, 0x98F8: Managerverein spielt sonst mit den Werten seiner Spieler).
+        // Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
+        // (0x98F8: Managerverein spielt sonst mit den Werten seiner Spieler).
         ManagedSquads.PlayAtDatabaseStrength(game);
         return game;
     }
@@ -196,9 +195,9 @@ public class WeltkugelDosboxTests
     /// <summary>
     /// DOSBox <c>25</c> → <c>45</c>: Vor den Freundschaftsspielen Energie 56–79, nach drei Spielen bei allen 46.
     /// [ORIGINAL] Datei 0x3BB51 (<c>mov byte [bx+0x5DD6],0x46</c>, Schleife über 29 Plätze ab 0x3BB22): Das Öffnen von
-    /// „WM Vorbereitung“ setzt die Energie aller belegten Kaderplätze auf 70. [APPROX] Entscheidung des Nutzers
-    /// (30.10.2026): Das Remake setzt sie beim ersten Freundschaftsspiel der Saison, weil Bildschirme beim
-    /// Öffnen nichts ändern. (A184, wettbewerbe-spiel): Das Byte 0x5DD6 − 0x5DC3 = +0x13 ist die Belastung,
+    /// „WM Vorbereitung“ setzt die Energie aller belegten Kaderplätze auf 70. [APPROX]
+    /// Das Remake setzt sie beim ersten Freundschaftsspiel der Saison, weil Bildschirme beim
+    /// Öffnen nichts ändern. A184: Das Byte 0x5DD6 − 0x5DC3 = +0x13 ist die Belastung,
     /// keine Energie; die Spalte E zeigt Belastung · 10 / 15 (Datei 0x4235E), also 70 → 46 – kein Abzug je Spiel.
     /// </summary>
     [Fact]

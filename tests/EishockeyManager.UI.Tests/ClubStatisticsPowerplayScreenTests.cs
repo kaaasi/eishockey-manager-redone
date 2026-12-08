@@ -5,9 +5,9 @@ using EishockeyManager.UI.Screens.Statistics;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (Inventur P2 Nr. 16, A349): Die Über-/Unterzahl-Zähler der Vereinsstatistik kommen aus
+/// A349: Die Über-/Unterzahl-Zähler der Vereinsstatistik kommen aus
 /// der Minutenrechnung (0xA939–0xA9A2, 0xAA2C–0xAAEF, 0x35A84/0x35B18; <c>docs/spielberechnung.md</c> §18) über die
-/// Zeitleiste. Anschlussprüfung: schon vor Teil 4 grün, veraltet war nur der Kommentar des Bildschirms.
+/// Zeitleiste.
 /// </summary>
 public class ClubStatisticsPowerplayScreenTests
 {

@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Statistics;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 1: Info-Fenster aus „Stärken“ (em.exe Datei 0x51A02–0x51A59 → 0x4D385).</summary>
+/// <summary>Info-Fenster aus „Stärken“ (em.exe Datei 0x51A02–0x51A59 → 0x4D385).</summary>
 public class StrengthInfoWindowTests
 {
     [Theory]

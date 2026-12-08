@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.ManagerArea;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 1: Pfeile im Stadion über <see cref="ArrowPair"/> (em.exe Dateien 0x3DD89, 0x3E0BC).</summary>
+/// <summary>Pfeile im Stadion über <see cref="ArrowPair"/> (em.exe Dateien 0x3DD89, 0x3E0BC).</summary>
 public class StadiumArrowTests
 {
     [GameDataFact]
@@ -62,7 +62,7 @@ public class StadiumArrowTests
     }
 }
 
-/// <summary>ui-rest Teil 3 (G7): Tabelle „Bau“ im Stadion (em.exe Datei 0x3D45F, Modus 1; Umschalten Datei 0x3DB5B).</summary>
+/// <summary>Tabelle „Bau“ im Stadion (em.exe Datei 0x3D45F, Modus 1; Umschalten Datei 0x3DB5B).</summary>
 public class StadiumBuildTableTests
 {
     [GameDataFact]

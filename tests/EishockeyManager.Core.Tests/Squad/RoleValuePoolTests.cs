@@ -5,9 +5,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Aufräumkonzept K11 (Rollenwert Pool +0x18 als ein Feld für Export und Torwürfe) und K13
-/// (eine Platzwahl für Spielstart und Hinzufügen, Datei 0x29C3B–0x29CF7). Belege: docs/archiv/analyse/re-abweichungen.md K11/K13,
-/// <c>k11_rollenwert.py</c>, <c>k13_platzwahl.py</c>. K11-Tests gegen den Stand 3910fd6 rot (Export 30/70, Torwürfe 33/83 fest).
+/// Rollenwert im Pool (+0x18) als ein Feld für Export und Torwürfe sowie eine gemeinsame Platzwahl für Spielstart und
+/// Hinzufügen (Datei 0x29C3B–0x29CF7). Belege: docs/archiv/analyse/re-abweichungen.md K11/K13, <c>k11_rollenwert.py</c>,
+/// <c>k13_platzwahl.py</c>. Die Rollenwert-Tests schlagen bei festen Werten fehl (Export 30/70, Torwürfe 33/83).
 /// </summary>
 public class RoleValuePoolTests
 {

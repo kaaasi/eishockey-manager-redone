@@ -46,7 +46,7 @@ public class SeasonFlowTests
         // A066: Saat 1 statt 3 – mit der Poolform (Verletzung senkt die angezeigte Form nicht mehr)
         // wird Verein 17 bei Saat 3 Zweiter (Saaten 1–8: Platz 2–7, Platz 2 nur bei 3 und 7). Die Probe hängt an der Saat.
         var game = Create(clubIndex: 17, seed: 1);
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         while (!game.RegularSeasonOver)
             game.Continue();
         var tables = game.FinalTables();
@@ -166,7 +166,7 @@ public class SeasonFlowTests
         // Stärkster Verein der Oberliga (Index 24) wird mit diesem Startwert Erster → Aufstiegsrunde.
         // Ohne DEB-Pokal: dessen Termine im März/April (Halbfinale, Endspiel) wären sonst weitere Haltepunkte.
         var game = Create(clubIndex: 24, seed: 5, debCup: false);
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         while (!game.RegularSeasonOver)
             game.Continue();
         var group = game.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);

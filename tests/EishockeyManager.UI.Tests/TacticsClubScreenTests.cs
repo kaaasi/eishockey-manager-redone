@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (Befunde) an den Vereinsbildschirmen mit Originaldaten: Farbe von „Eingesetzt“,
+/// Prüfungen an den Vereinsbildschirmen mit Originaldaten: Farbe von „Eingesetzt“,
 /// Grenze von 22 Eingesetzten, Taktik nur bei „SEMI“ änderbar.
 /// </summary>
 public class TacticsClubScreenTests
@@ -62,7 +62,7 @@ public class TacticsClubScreenTests
                 club.Players.Add(p);
             }
         }
-        // Teil 8 (A068): neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC); die Eingesetzten
+        // A068: neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC); die Eingesetzten
         // der automatischen Aufstellung stehen fest und wachsen nicht von selbst mit dem Kader.
         club.ApplyAutoLineup();
         d.OpenTile("Aufstellung");
@@ -70,7 +70,7 @@ public class TacticsClubScreenTests
         int RowY(Player p) => LineupScreen.FirstRowY + rows.IndexOf(p) * LineupScreen.RowPitch + 2;
 
         // Ein Spieler außerhalb der 22 Eingesetzten der automatischen Aufstellung (0x426BC).
-        // R14G4-08: fester Sollwert 22 (Datei 0x40E4D, Vergleich mit 0x16) statt Club.MaxDressed; Gegenprobe Konstante 23 → rot.
+        // Fester Sollwert 22 (Datei 0x40E4D, Vergleich mit 0x16) statt Club.MaxDressed; Gegenprobe Konstante 23 → rot.
         Assert.Equal(22, club.DressedCount);
         var outside = club.Players.First(p => p.Available && !club.IsDressed(p) && p.Role != PlayerRole.Goalkeeper);
         var slot = outside.Role == PlayerRole.Forward ? LineupSlot.Forward(3, 0) : LineupSlot.Defender(3, 0);
@@ -80,13 +80,13 @@ public class TacticsClubScreenTests
         d.Click(block.X + 3, block.Y + 5);
         d.Click(60, RowY(outside));
         Assert.Null(club.Lineup[slot]);
-        d.Frames(200); // erst „ist deaktiviert !“ (Datei 0x40DE4), dann „Schon 22 Mann“ – beide schließen von selbst (ui-meldungen): Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
+        d.Frames(200); // erst „ist deaktiviert !“ (Datei 0x40DE4), dann „Schon 22 Mann“ – beide sind Kurzmeldungen 0x0C0B8 ohne Knopf und schließen von selbst (Klick wirkt nicht)
 
         // Rechtsklick (außerhalb der Namensspalte) nimmt einen Reservisten heraus (Datei 0x40F59; vorher Linksklick).
         var reserve = club.Dressed.First(p => !club.Lineup.Contains(p) && p != outside);
         d.RightClick(150, RowY(reserve));
         Assert.False(club.IsDressed(reserve));
-        // (ui-meldungen): Der Eingriff schaltet die automatische Aufstellung ab und meldet das als Kurzmeldung
+        // Der Eingriff schaltet die automatische Aufstellung ab und meldet das als Kurzmeldung
         // (Datei 0x40ADE -> 0x0C0B8); sie nimmt keine Eingabe an, bis sie von selbst schließt.
         d.Frames(100);
         d.Click(60, RowY(outside)); // Reihe 4 bleibt gewählt: erster freier Platz seiner Art (Datei 0x412A1)
@@ -126,7 +126,7 @@ public class TacticsClubScreenTests
     }
 
     /// <summary>
-    /// A373 (RD1-01): Modusknöpfe: untere Hälfte = nächster Wert, obere = voriger, an den Enden kein Umlauf
+    /// A373: Modusknöpfe: untere Hälfte = nächster Wert, obere = voriger, an den Enden kein Umlauf
     /// (em.exe Datei 0x487A8–0x487B8, 0x48BD2–0x48C25).
     /// </summary>
     [GameDataFact]
@@ -152,7 +152,7 @@ public class TacticsClubScreenTests
     }
 
     /// <summary>
-    /// / A373: Pfeil oben links – untere Hälfte = nächster Wert, obere = voriger, kein Umlauf. einzelpunkte
+    /// A373: Pfeil oben links – untere Hälfte = nächster Wert, obere = voriger, kein Umlauf.
     /// A673/A681: Der Knopf ist der Schalter „automatisch aufstellen“ (Datei 0x47CA0: Knopf 0 → DGROUP 0x375 + 2 · m,
     /// Werte „AUTOM.“, „MANUELL“), nicht das tote Feld <c>Tactics.Goalie</c>. Rückschaltprobe: alter Code + dieser Test → rot.
     /// </summary>

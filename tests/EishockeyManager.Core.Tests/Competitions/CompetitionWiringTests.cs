@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Anschlüsse, die laut Plan die Leitstelle setzt.
+/// Anschlüsse der Wettbewerbe an den Spielzustand (Verdrahtung).
 /// </summary>
 public class CompetitionWiringTests
 {
@@ -134,8 +134,8 @@ public class CompetitionWiringTests
     /// <summary>
     /// R8W3I-12: [ORIGINAL] 0x4A81B–0x4A9A1 rechnet und schreibt Forderung und Laufzeit ohne Levelabfrage; erst
     /// 0x4A9DB (DGROUP 0xED8 = 0, Level 5) entscheidet, ob das Gehaltsfeld gefüllt wird. Nach dem Saisonende gilt also auch
-    /// auf Level 5 die eingegebene Laufzeit als bisherige und die Forderung als bisheriges Gehalt. Gegenbeispiel aus der
-    /// Nachprüfung: 3 Jahre und 2.300 DM, Eingabe 2 Jahre und 23.000 DM – vorher „zu kurz“ auf Level 5.
+    /// auf Level 5 die eingegebene Laufzeit als bisherige und die Forderung als bisheriges Gehalt. Gegenbeispiel:
+    /// 3 Jahre und 2.300 DM, Eingabe 2 Jahre und 23.000 DM – ergab fälschlich „zu kurz“ auf Level 5.
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -153,10 +153,10 @@ public class CompetitionWiringTests
         p.ContractYears = 3;
         p.MonthlySalary = 2_300;
         Assert.Equal(level >= 5, Contracts.DemandAfterYears(game, manager, p, 2) is null); // Feld nur bis Level 4 gefüllt
-        // (Play-offs ohne Manager über den schnellen Weg): Mit dem anderen Zufallsverlauf liegt die Forderung auf Level 5
+        // Mit dem schnellen Weg der Play-offs ohne Manager und dem anderen Zufallsverlauf liegt die Forderung auf Level 5
         // bei 23.041 DM (Level 3: 19.768 DM); ein Gebot von 23.000 DM fiel an den Zufallszug (0x4A9A1). Angenommen wird ein Gebot
         // von 99.900 DM sicher über ContractRules.Accepts (weit über der Forderung); der Zweig years == current && salary >=
-        // currentSalary in Contracts.Decide ist dafür nicht nötig (KT-04, Review Mutation dieses Zweigs bleibt grün).
+        // currentSalary in Contracts.Decide ist dafür nicht nötig (KT-04: Eine Mutation dieses Zweigs bliebe grün).
         // Ohne Zurückschreiben der Laufzeit lautet das Ergebnis TooShort (PSW-03); geprüft wird also genau das
         // Zurückschreiben.
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 2, 99_900, false, demandFilled: false));

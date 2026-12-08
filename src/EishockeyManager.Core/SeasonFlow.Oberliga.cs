@@ -128,8 +128,7 @@ public sealed partial class GameState
     /// seinem Index (Platz 1) – das zählt nur bei vollem Gleichstand, im Modus 1 also immer; deshalb hier.
     /// [APPROX] Das Remake hält die Paare (gewählter Verein, Verdrängter) nicht fest: abgeleitet wie <see cref="OutsidePlaces"/> aus
     /// der Liga der Vereine (gewählt = Verein außerhalb seiner Herkunftsliga, Verdrängter = Herkunftsverein außerhalb der Liga,
-    /// beide aufsteigend gepaart); dieselbe Ableitung gilt in der ersten Saison aller Modi (<see cref="FirstSeasonPlaceList"/>,
-    ///). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
+    /// beide aufsteigend gepaart); dieselbe Ableitung gilt in der ersten Saison aller Modi (<see cref="FirstSeasonPlaceList"/>). Ein Tausch innerhalb der Liga (Start-Liga Bundesliga, U15-c) bleibt unsichtbar; ein importierter
     /// Stand behält seine gepatchte Platzliste nicht (FILE92: Managersatz auf Platz 12 statt 11 – beide Plätze lösen A671 aus,
     /// nur die Reihenfolge der zwei Züge 0x56275 tauscht). Importe ab der zweiten Saison ohne Rückblick gelten wie die erste.
     /// </remarks>

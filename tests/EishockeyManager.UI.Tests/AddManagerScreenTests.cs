@@ -44,7 +44,7 @@ public class AddManagerScreenTests
     public void NewTile_AddsManager_WhoTakesTheNextTurn() => AddsManagerViaSetup(reload: false);
 
     /// <summary>
-    /// Review P1-1 (2026-11-14): nach dem Laden eines Spielstands warf „Los jetzt!“ (Managerliste des Lesers war ein Array).
+    /// Nach dem Laden eines Spielstands warf „Los jetzt!“ (Managerliste des Lesers war ein Array).
     /// </summary>
     [GameDataFact]
     public void NewTile_AfterLoad_AddsManager() => AddsManagerViaSetup(reload: true);

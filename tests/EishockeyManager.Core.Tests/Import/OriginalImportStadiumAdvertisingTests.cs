@@ -5,9 +5,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befunde des Reviews zu (<c>docs/archiv/reviews/runde-14/2026-11-09-integration-hok-import-r14.md</c>): 
-/// (laufende Stadionausbauten) (Werbevertrag mit Betrag, der nicht durch 3 teilbar ist) (Zeilen der Feldkarte
-/// mit Status B/A, die der Import nicht übernahm).
+/// Import von Originalständen: laufende Stadionausbauten, Werbeverträge mit einem Betrag, der nicht durch 3 teilbar ist, und
+/// Zeilen der Feldkarte mit Status B/A, die der Import nicht übernahm.
 /// </summary>
 public sealed class OriginalImportStadiumAdvertisingTests
 {
@@ -308,7 +307,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// „automatisch aufstellen“ (berichtigt abgleich-fix): nach dem Laden gilt der gesicherte Wert
+    /// „automatisch aufstellen“ (M09): nach dem Laden gilt der gesicherte Wert
     /// DGROUP 0x376 + 2 · m. FILE32/FILE33 haben 0/1 (im gesicherten Zug auf Handbetrieb geschaltet, Sicherung noch 1), FILE05 1/1.
     /// [ORIGINAL] Nach dem Laden von FILE32 zeigt die Taktik oben links „AUTOM.“ (Bild <c>file33_01</c>; vor dem Sichern
     /// „MANUELL“, <c>file32_1</c>): Laden setzt den Tageslauf am Schleifenkopf fort und holt 0x375 := 0x376 zurück (Datei 0x54CC2,

@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (Anschluss aus kader-transfer Teil 2 in wettbewerbe-spiel, A368/A369): [ORIGINAL] Datei 0x05B1A schreibt
+/// (A368/A369) [ORIGINAL] Datei 0x05B1A schreibt
 /// die gezogene Verletzungsart in den Kaderplatz (+0x17); das Remake führt sie in <see cref="Player.InjuryKind"/>.
 /// </summary>
 public class MatchEngineInjuryKindTests

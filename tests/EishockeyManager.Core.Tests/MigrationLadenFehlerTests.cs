@@ -4,9 +4,10 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Befund (Issue <c>docs/archiv/reviews/runde-25/2026-11-25-gesamtreview-runde-25.md</c>): Eine Datei mit falsch typisiertem
+/// Eine Datei mit falsch typisiertem
 /// Feld darf beim Laden keine Ausnahme werfen, sondern muss das Fehlerergebnis liefern (wie fremde Dateien oder neuere
-/// Versionen). Es gibt keine Migrationen mehr: Die Proben laufen mit Schema 65 durch den Reader, die Probe mit Schema 64 endet in der Versionsmeldung.
+/// Versionen). Es gibt keine Migrationen mehr: Die Proben laufen mit Schema 65 durch den Reader,
+/// die Probe mit Schema 64 endet in der Versionsmeldung.
 /// </summary>
 public class MigrationLadenFehlerTests
 {
@@ -14,7 +15,7 @@ public class MigrationLadenFehlerTests
 
     public static TheoryData<string> BrokenOldSaves() => new()
     {
-        // Probe aus dem Review: ClubIndex als Zeichenkette (früher Migration 63 → 64).
+        // Probe: ClubIndex als Zeichenkette.
         $$"""{{{Head}},"schema":65,"manager":[{"ClubIndex":"x"}]}""",
         // ClubIndex als Kommazahl bzw. außerhalb von int.
         $$"""{{{Head}},"schema":65,"manager":[{"ClubIndex":1.5}]}""",

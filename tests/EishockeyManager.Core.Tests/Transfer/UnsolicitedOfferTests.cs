@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 3: unaufgeforderte Angebote für Spieler im Kader eines Managers (Kaderplatz
+/// Unaufgeforderte Angebote für Spieler im Kader eines Managers (Kaderplatz
 /// +0x09 Bit 0x40, Tagesablauf 0x07972–0x07AEF, Bieter 0x059B8, Höhe beim Anklicken 0x46E0E, Verkauf 0x46F3C). Vorher rot:
 /// Das Remake kannte Angebote nur für Spieler auf der Transferliste.
 /// </summary>
@@ -153,12 +153,12 @@ public class UnsolicitedOfferTests
     {
         // Saat 24 statt 23 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 23 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 25 statt 24 – verschränkte
+        // ersten Ligaspieltag; mit 23 ist die Vorbedingung verfehlt. Die Probe hängt an der Saat.
+        // Saat 25 statt 24 – verschränkte
         // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 24 kommt in vier Saisons kein unaufgefordertes Angebot (passiv
-        // und aktiv, Vorbedingung), 25 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5 (alter Head) + Saat 25
-        // grün. Die Probe hängt an der Saat.
+        // und aktiv, Vorbedingung), 25 ja. Rückschaltprobe: der alte Code mit Saat 25
+        // ebenfalls grün. Die Probe hängt an der Saat.
         var game = TestGames.Create(25);
         var offers = 0;
         for (var change = 0; change < 4; change++)

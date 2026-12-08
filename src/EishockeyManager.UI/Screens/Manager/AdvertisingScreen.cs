@@ -40,7 +40,7 @@ public sealed class AdvertisingScreen : Screen
     public static Rect IceBoardHit(int i) => new(269, 91 + 35 * i, 35, 35);
 
     /// <summary>
-    /// Ja/Nein der Verlängerungsfrage. [ORIGINAL] Lage der Knöpfe der Frage 0x4C246 (ui-meldungen, A304, A308);
+    /// Ja/Nein der Verlängerungsfrage. [ORIGINAL] Lage der Knöpfe der Frage 0x4C246 (A304, A308);
     /// [APPROX] Beschriftung „Ja“/„Nein“ (die Texte, die der Aufrufer als Zeile 4/5 übergibt, sind nicht belegt).
     /// </summary>
     public static Rect YesButton => OriginalDialog.LeftButton;

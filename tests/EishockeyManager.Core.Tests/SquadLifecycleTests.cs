@@ -32,7 +32,7 @@ public class SquadLifecycleTests
     // ---- -------------------------------------------------------------------------------------
 
     /// <summary>
-    /// (P1): Vorher verlor ein passiver Manager zu Beginn der dritten Saison alle Spieler, ohne dass irgendeine
+    /// Vorher verlor ein passiver Manager zu Beginn der dritten Saison alle Spieler, ohne dass irgendeine
     /// Nachricht im Posteingang stand. (Tagesablauf 0x07169): Ein Teil der Spieler im letzten
     /// Vertragsjahr meldet sich mit einem Angebot oder der Ruhestandsmeldung (höchstens einmal, ohne Frist); wer sich nicht
     /// meldet, kommt in die Verhandlung am Saisonende (0x27D05) – gewarnt wird also jeder.
@@ -46,7 +46,7 @@ public class SquadLifecycleTests
         var expiring = OwnClub(game).Players.Where(p => p.ContractYears == 1 && !p.OnLoan).ToArray();
         Assert.Equal(OwnClub(game).Players.Count, expiring.Length); // alle Startverträge laufen jetzt aus
 
-        // (R14NT4N-01): Gezählt wird jeder Spieler, der in der Saison eine Meldung hatte.
+        // Gezählt wird jeder Spieler, der in der Saison eine Meldung hatte.
         // Am Saisonende allein zu zählen hing am Zufall: Offene Angebote verfallen je Tag mit random(0, 5) = 0 (Datei 0x0767A),
         // und mit dem Tageslauf des Hauptwegs am 14. April waren in dieser Saat beide letzten Angebote bis zum Saisonende verfallen.
         var everAnnounced = new HashSet<Player>();
@@ -143,7 +143,7 @@ public class SquadLifecycleTests
     public void MultiSeason_SixChanges_ComputerSquadsStayPlayable(bool active, int seed) =>
         RunProbe(TestGames.Create(seed), active, changes: 6);
 
-    /// <summary>Dieselbe Probe mit der Originaldatenbank (Verein 42 wie in den Reviews).</summary>
+    /// <summary>Dieselbe Probe mit der Originaldatenbank (Verein 42).</summary>
     [GameDataTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -231,7 +231,7 @@ public class SquadLifecycleTests
         Assert.Contains(startPlayers, p => p.Age >= 32 && game.RetiredPlayers.Contains(p));
         if (active)
         {
-            // (Integrationsfehler Kaderprobe): Der Markt ist zum Saisonstart oft leer – U4 verwirft Angebote, U5 lässt
+            // Der Markt ist zum Saisonstart oft leer – U4 verwirft Angebote, U5 lässt
             // Spieler länger spielen, und der Listenwechsel kommt erst im Tagesablauf (0x54E65, je Tag mit Wahrscheinlichkeit
             // 1/(Managerzahl + 2)). Ein echter Spieler kauft in den ersten Tagen nach; die Probe tut es über die Zeitleiste.
             // Das Original verbietet einen kleinen Kader nicht (nur „Weniger als neun Spieler!“, 0x5447D), die Grenze 18 bleibt.
@@ -246,7 +246,7 @@ public class SquadLifecycleTests
         _ = managerPlayers;
     }
 
-    // Teil 5 (transfer-vertraege-komplett): auch der Spielerpool – beim Saisonwechsel tauscht er Spieler mit den Computerkadern.
+    // Auch der Spielerpool gehört dazu – beim Saisonwechsel tauscht er Spieler mit den Computerkadern.
     private static IEnumerable<Player> AllPlayers(GameState game) =>
         game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
             .Concat(game.TransferMarket.PoolPlayers);
@@ -266,7 +266,7 @@ public class SquadLifecycleTests
         while (OwnClub(game).Players.Count < 20
                && game.TransferMarket.Listings.FirstOrDefault(l => l.IsFreeAgent) is { } listing)
             Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, 0, loan: false));
-        // Teil 5 (0x494EF): Vertragslose anderer Vereine stehen nicht mehr auf der Liste; der aktive Manager kauft dann
+        // Vertragslose anderer Vereine stehen nicht mehr auf der Liste (0x494EF); der aktive Manager kauft dann
         // Poolspieler bis 30 Jahre (Poolspieler altern im Original ohne Laufbahnende, 0x274A7) über 130 % des Listenpreises
         // (immer angenommen, 0x4991D).
         while (OwnClub(game).Players.Count < 20

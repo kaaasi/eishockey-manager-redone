@@ -24,53 +24,10 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // kader-rest nach Rebase auf main 1d83cc0 (A130): Saat 4 statt 5 – mit der Startbelastung 80–120 (Datei
-        // 0x42E4C) und dem Spielplan über die Satzfolge bekommt Manager 1 bei Saat 5 keine Prämie (Rang 3); unter 1–16 haben beide
-        // Manager nur bei 4, 10, 16 eine Prämie. Die Probe hängt an der Saat.
-        // Saat 10 statt 4 – mit den 5-Minuten-Strafen nach dem
-        // lrandom-Zyklus (LRandomCycle) bekommt Manager 1 bei Saat 4 keine Prämie; unter 1–16 haben beide Manager bei 2, 7, 9–13
-        // und 15 eine Prämie. Rückschaltprobe: MatchEngine.Original.cs von 5367ba8 mit Saat 10 ebenfalls grün – die Probe hängt an
-        // der Saat.
-        // Saat 11 statt 10 – mit den Reihen aus dem Vorspiel (0x2E/0x30,
-        // Datei 0x84EB–0x857D) wird Manager 0 bei Saat 10 Fünfter ohne Prämie; unter 1–16 haben beide Manager bei 1, 4, 5, 7–9, 11,
-        // 13 und 15 eine Prämie. Mit altem Code ist Saat 11 ebenfalls grün – die Probe hängt an der Saat.
-        // Saat 8 statt 11 – mit dem Lader beim Spielstart (Datei 0x439BB, anderer
-        // Zufallsverlauf) hat unter 1–5, 7–16 nur bei Saat 8 auch Manager 1 eine Prämie. Die Probe hängt an der Saat.
-        // A080: Saat 4 statt 8 – mit der Spielvorbereitung aus den Vereinsfeldern
-        // des Managervereins (Datei 0x097F3–0x0984F, anderer Einsatz der Automatik, anderer Zufallsverlauf) bekommt Manager 0 bei
-        // Saat 8 keine Prämie (Rang 4); unter 1–16 haben beide Manager bei 4, 6, 7, 9, 14 und 16 eine Prämie. Die Probe hängt an
-        // der Saat.
-        // (A541, Rebase auf teamwert-aufstellung): Saat 6 statt 4 – die Ernennung zum
-        // Bundestrainer im Saisonverlauf schaltet „WM-Spiele“ ein (Datei 0x5545F), die WM-Gruppenspiele laufen durch die
-        // Minutenschleife (Datei 0x3702E, anderer Zufallsverlauf); bei Saat 4 bekommt Manager 1 keine Prämie. Unter 1–16 haben
-        // beide Manager bei 6, 7, 14 und 16 eine Prämie. Rückschaltprobe: ohne „Options.ShowWorldCup = true“ in
-        // GameState.ShowWorldCupForNationalCoach hat Saat 4 wieder beide Prämien; Saat 6 ist auch dort grün – die Probe hängt an
-        // der Saat.
-        // Teile 2 und 3 (nach Rebase auf teamwert-aufstellung): Saat 5 statt 4 – mit Wanderung
-        // in Satzfolge (Datei 0x9D1B), Tendenz im Tageslauf (Datei 0x07B77) und Faktor je Managerzug (Datei 0x44E3F) im gemeinsamen
-        // Strom wird Manager 1 bei Saat 4 Fünfter ohne Prämie; unter 1–16 haben beide Manager bei 5, 8 und 15 eine Prämie. Die Probe
-        // hängt an der Saat.
-        // Saat 2 statt 5 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 5 bekommt Manager 1 keine Prämie, unter 1–10 haben beide Manager bei 2 und 8 eine Prämie. Die Probe hängt an der Saat.
-        // A093: Saat 3 statt 2 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 2 bekommt ein Manager keine Prämie, unter 1–16 haben beide Manager bei 1, 3, 4, 6, 8
-        // und 11 eine Prämie. Rückschaltprobe: src/ von faa64d2 mit Saat 3 rot (eine Prämie fehlt) – die Probe hängt an der Saat.
-        // Saat 7 statt 3 – Markt-Takt random(0, 3) je Markt-Platz (A829, Datei 0x07215),
-        // anderer Zufallsverlauf; bei Saat 3 bekommt Manager 0 keine Prämie, unter 1–15 erfüllen 7, 8, 10–14 die Vorbedingung.
-        // Saat 1 statt 7 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 7 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        // Saat 2 statt 1 – Pokal-, Play-off- und WM-Termine
-        // rechnen je Minute alle Paarungen des Termins (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), anderer Zufallsverlauf ab
-        // dem ersten Pokaltermin; mit 1 ist die Vorbedingung verfehlt, unter 1–15 erfüllen 2, 3, 6, 7, 9–15 sie. Rückschaltprobe siehe
-        //. Die Probe hängt an der Saat.
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 3 statt 2 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; bei 2 bekommt der zweite Manager (Platz 5) keine Prämie, die Probe
-        // prüft dann nichts; 3 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5 (alter Head) + Saat 3 grün. Die
-        // Probe hängt an der Saat.
-        // Saat 10 statt 3 – Ranglisten und Einzelprämien über den Pool
-        // (0x25E30), dessen Spieler der Computervereine nach dem Spieltag ihre Werte bekommen (0x5028/0x4DB6, zusätzliche Würfe
-        // aus dem gemeinsamen Strom); bei 3 bekommt kein Manager eine Prämie, unter 1–10 haben beide nur bei 10 eine.
-        // Rückschaltprobe: src/ des Heads vor Teil 3 mit Saat 10 –. Die Probe hängt an der Saat.
+        // Saat 10: Die Probe braucht beide Manager mit Prämie am Saisonende. Ob das zutrifft, hängt am gesamten Zufallsverlauf
+        // (Ranglisten und Einzelprämien über den Pool 0x25E30, dessen Spieler der Computervereine nach dem Spieltag ihre Werte
+        // bekommen: 0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom). Bei Saat 3 bekommt kein Manager eine Prämie,
+        // unter 1–10 haben beide nur bei 10 eine. Die Probe hängt an der Saat.
         var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 10);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
@@ -90,8 +47,8 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Saat 4 statt 5 – Einzelprämien über den Pool, anderer Zufallsverlauf
-        // (0x5028/0x4DB6); bei 5 keine Prämie, unter 1–8 erfüllen 1, 4 und 8 die Vorbedingung. Die Probe hängt an der Saat.
+        // Saat 4: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf;
+        // bei 5 keine Prämie, unter 1–8 erfüllen 1, 4 und 8 die Vorbedingung. Die Probe hängt an der Saat.
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 4);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);

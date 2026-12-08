@@ -168,7 +168,7 @@ public sealed partial class GameState
         // [ORIGINAL] Pool +0x15/+0x16 = Poolwerte (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714).
         e[0x15] = OriginalExport.Byte(p.PoolStrengths.Condition);
         e[0x16] = OriginalExport.Byte(p.PoolStrengths.Technique);
-        e[0x17] = OriginalExport.Byte(p.PoolForm ?? p.Form); // A066 (kader-rest)
+        e[0x17] = OriginalExport.Byte(p.PoolForm ?? p.Form); // A066
         e[0x18] = OriginalExport.Byte(p.RoleValue); // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
         e[0x1A] = owner;
         e[0x1D] = (byte)clubSlot;

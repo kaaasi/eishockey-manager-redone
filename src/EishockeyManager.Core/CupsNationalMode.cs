@@ -99,8 +99,7 @@ public sealed partial class GameState
     /// <summary>
     /// Ist der Bundestrainer an diesem Tag am Zug? Hält die Zeitleiste an – im Modus „nur Weltkugel“ und im Modus 4 (Zug
     /// des Bundestrainers). [ORIGINAL] An jedem WM-Tag (Ereignis 0x10), solange es einen Bundestrainer gibt – auch wenn
-    /// Deutschland ausgeschieden ist oder an dem Tag nicht spielt; das Menü zeigt dann „Spielfrei“ (A028
-    ///): Datei 0x5557F–0x555A3 ruft das Hauptmenü 0x44E22 bei DGROUP 0x9EDA ≠ 0xFD und Tagesereignis ≠ 0 und fragt
+    /// Deutschland ausgeschieden ist oder an dem Tag nicht spielt; das Menü zeigt dann „Spielfrei“ (A028): Datei 0x5557F–0x555A3 ruft das Hauptmenü 0x44E22 bei DGROUP 0x9EDA ≠ 0xFD und Tagesereignis ≠ 0 und fragt
     /// das Spiel der eigenen Mannschaft nicht ab; DOSBox `file19_28` (24.04.1994 „Spielfrei“), `file20_02`, `file20_04`
     /// (Deutschland Gruppe 1 Platz 6). Nach dem letzten WM-Tag
     /// folgt der Saisonwechsel ohne Halt (`file21_02` → `file21_03`).

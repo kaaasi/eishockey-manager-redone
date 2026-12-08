@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (03.11.2026): was das Hauptmenü des Originals beim Aufbau ändert, als
-/// Ereignis im Spielkern (<see cref="GameState.OnMainMenu"/>, Hauptmenü Datei 0x44E22, Prüfung <c>docs/archiv/analyse/re-runde-12.md</c> E4).
+/// Was das Hauptmenü des Originals beim Aufbau ändert, ist ein
+/// Ereignis im Spielkern (<see cref="GameState.OnMainMenu"/>, Hauptmenü Datei 0x44E22, Beleg <c>docs/archiv/analyse/re-runde-12.md</c>).
 /// </summary>
 public class MainMenuEventTests
 {
@@ -127,7 +127,7 @@ public class MainMenuEventTests
     }
 }
 
-/// <summary>ui-rest Teil 4: Der erste Managerzug eines neuen Spiels zieht den Faktor (Datei 0x44E3F).</summary>
+/// <summary>Der erste Managerzug eines neuen Spiels zieht den Faktor (Datei 0x44E3F).</summary>
 public class FirstTurnFactorTests
 {
     /// <summary>

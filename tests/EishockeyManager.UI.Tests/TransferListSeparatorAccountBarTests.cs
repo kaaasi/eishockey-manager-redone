@@ -5,8 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 2: Transferliste nach DOSBox-Sitzung 2 (Länge der Trennlinien, R14KS9-03
-/// Beschriftung der Kontoleiste).
+/// Transferliste nach DOSBox-Sitzung 2 (Länge der Trennlinien, Beschriftung der Kontoleiste).
 /// </summary>
 public class TransferListSeparatorAccountBarTests
 {
@@ -84,7 +83,7 @@ public class TransferListSeparatorAccountBarTests
     }
 
     /// <summary>
-    /// R14KS9-03: Beschriftung der Kontoleiste auf Grundlinie 0xE5 = 229 (oberste Zeile y 225) bei x = 3 + 65 · k (Datei
+    /// Beschriftung der Kontoleiste auf Grundlinie 0xE5 = 229 (oberste Zeile y 225) bei x = 3 + 65 · k (Datei
     /// 0x46533–0x4657A; `file40_03`/`file40_04`: „Anlagen“ ab x 133). Vorher rot: oberste Zeile y 226, „Anlagen“ ab x 132.
     /// </summary>
     [GameDataFact]

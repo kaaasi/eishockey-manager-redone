@@ -5,8 +5,8 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Nachprüfung (<c>docs/archiv/reviews/runde-14/2026-11-09-tagestakt-hauptweg-sommerpause.md</c>): Regressionstests zu
-///.
+/// Regressionstests zur Sommerpause ab dem 1. Mai, zur Leihe aus dem HOK-Import und zum Zwangsabstieg ohne Entlassung wegen
+/// Schulden.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Selbst nachgelesen (<c>tools/reverse-engineering/disasm.py gamedata/em.exe …</c>): WM-Schleife Datei 0x55570–0x55740
@@ -14,7 +14,7 @@ namespace EishockeyManager.Core.Tests;
 /// 0x3B7 auf 233 (Datei 0x26F55), Sommerschleife Datei 0x564BC–0x56593 ab Zähler 234 = 1. Mai; Leihe Kaderplatz +0x0C = Verein + 0x80
 /// (Datei 0x47920–0x47925); alle Leser des Kontos (DGROUP 0x97EA + 0x1AF · Manager): Vergleiche nur in „Verein“ (0x2E20C), Stadionaufbau
 /// (0x3E11A), Stadionauftrag (0x3EADB), Sollzinsen (0x3EE05), Kauf (0x42A8F), Zwangsabstieg (0x55F22–0x55F34), Börse
-/// (0x596F2/0x597A6/0x598EA) und Kontogrenze ±500.000.000 Drittel im Monatsabschluss (0x3F10E–0x3F165; R688S2-01) – keine
+/// (0x596F2/0x597A6/0x598EA) und Kontogrenze ±500.000.000 Drittel im Monatsabschluss (0x3F10E–0x3F165) – keine
 /// Entlassung wegen Schulden.
 /// </remarks>
 public class SummerBreakCountersTests
@@ -57,7 +57,7 @@ public class SummerBreakCountersTests
     }
 
     /// <summary>
-    /// und Ladeeigenheit (09.11.2026: C) am Original-Stand: FILE44
+    /// Sommerpause und Ladeeigenheit des Markierungstags am Original-Stand: FILE44
     /// (14.04.1994, 18.027.183 DM) ist im Menü des Markierungstags gesichert (Datei 0x55350, nach dem Tageswechsel 0x55204). Nach dem
     /// Laden läuft dieser Tageswechsel erneut (Zähler 218 = „Sonntag, 15. April“, Bild <c>file46_1</c>, Konto unverändert), die
     /// WM-Schleife steht einen Zähler höher und schließt zuletzt den 30. April ab – mit dem April-Abschluss des 25er-Kaders, vor dem
@@ -103,7 +103,7 @@ public class SummerBreakCountersTests
     // ---- Leihe aus dem HOK-Import ------------------------------------------------------------------------------
 
     /// <summary>
-    /// (A115) am Original-Stand: FILE44 VALLIERE ist geliehen (Kaderplatz +0x0C = 0xB9: Vereinssatz 57 des Spielstands, ein
+    /// Leihe (A115) am Original-Stand: FILE44 VALLIERE ist geliehen (Kaderplatz +0x0C = 0xB9: Vereinssatz 57 des Spielstands, ein
     /// Land; Pool +0x1A = 4).
     /// Regressionstest (vorher rot: <c>OnLoan</c> false, VALLIERE ging am Saisonende über <c>Leave</c> gegen 130.500 DM Ablöse).
     /// [ORIGINAL] FILE46: VALLIERE weder im Kader noch im Markt (Pool +0x1A = 6, Datei 0x275FF), nur die Ablöse für KJELLBERG

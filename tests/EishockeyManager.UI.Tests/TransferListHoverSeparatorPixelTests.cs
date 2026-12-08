@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 4: Pixelvergleich der Transferliste. Der Eintrag unter der Maus wird im
+/// Pixelvergleich der Transferliste. Der Eintrag unter der Maus wird im
 /// Original durch dunkelrote Trennlinien über und unter dem Eintrag markiert (`oberflaeche_1100`, `oberflaeche_1102`). Vorher
 /// rot: Das Remake zeichnete eine hellrote Linie (17) eine Zeile über dem Namen, die Trennlinien blieben hell (93).
 /// </summary>

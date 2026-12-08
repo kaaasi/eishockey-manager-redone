@@ -19,7 +19,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Regressionstest (vor der der Lader wurde nicht nachgebildet, alle Vereine spielten mit Teamwert ohne
+    /// Regressionstest (vorher rot: der Lader wurde nicht nachgebildet, alle Vereine spielten mit Teamwert ohne
     /// Streuung, Form 50 und Tagesform 50). [ORIGINAL] 0x2EF1B: Kondition/Technik v ± v/10, Form 45 … 55, Tagesform 47 … 53.
     /// </summary>
     [Fact]
@@ -58,8 +58,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Das Original lädt einmal (Lader 0x2EF1B); danach wandern Kondition, Technik und Form (0x9D1B, Spur
-    /// spielberechnung-komplett – vorher hieß der Test „…KeptAcrossSeasons“ und prüfte feste Werte). Die Werte werden
+    /// Das Original lädt einmal (Lader 0x2EF1B); danach wandern Kondition, Technik und Form (0x9D1B). Die Werte werden
     /// beim Spielstart gezogen (Datei 0x439BB; bis dahin beim ersten Spiel), nicht neu geladen: Der Lader
     /// läuft nur einmal.
     /// </summary>
@@ -99,9 +98,9 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
     /// <summary>
     /// Managervereine: Reihenwerte im Original aus den Spielern (0x98F8); die Vereinsfelder 0x18–0x1D trägt die Mannschaft wie jeder
     /// Verein, dazu die Tagesform.
-    /// A080: vorher (Teamwert, Teamwert, 50). [ORIGINAL] 0x977F liest für einen
+    /// A080: Der Test erwartete vorher (Teamwert, Teamwert, 50). [ORIGINAL] 0x977F liest für einen
     /// Managerverein ohne Eintrag in DGROUP 0x233 die Vereinsfelder 0x18/0x1A/0x1C + Teil (Datei 0x097FD–0x0983D), also mit
-    /// Abweichung und Form. Rückschaltprobe: MatchEngine.Live.cs von f3490bd mit diesen Werten rot (69/69/50 statt 67/71/46).
+    /// Abweichung und Form (67/71/46 statt 69/69/50).
     /// </summary>
     [Fact]
     public void LiveTeam_ManagedClub_UsesClubFieldsAndDayForm()
@@ -171,7 +170,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Mehrsaisonprobe Modus 1, 2 und 4 (Abnahme 3), passiv und aktiv: vier Saisonwechsel. Seit der Wanderung 0x9D1B
+    /// Mehrsaisonprobe Modus 1, 2 und 4, passiv und aktiv: vier Saisonwechsel. Seit der Wanderung 0x9D1B
     /// bleiben die Teamwerte nicht gleich: Kondition und Technik liegen stets in 1 … 99 (Lader bis 101 bis zur ersten
     /// Wanderung), direkt nach jedem Saisonwechsel in den Grenzen der Liga, die Form in 45 … 55, die Tagesform in 47 … 53;
     /// Europapokal-Gegner bleiben gleich. Die Abdrücke stehen in
@@ -205,7 +204,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
                     Assert.Equal(first[c.Index], v with { DayForm = 0 });
                     continue;
                 }
-                // (abgleich-fix): Die Felder der Managervereine schreibt 0x952C an Tagen mit Ereignis aus der
+                // Die Felder der Managervereine schreibt 0x952C an Tagen mit Ereignis aus der
                 // Aufstellung (Form und Werte der Spieler, z. B. FILE14 KREFELD Form 19/12) – keine Grenzen der Wanderung.
                 if (g.Managers.Any(m => m.ClubIndex == c.Index) && !g.WorldOnly)
                     continue;
@@ -252,8 +251,8 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Saisonverteilung (Abnahme 2): Meister über 12 Seeds × 4 Saisons mit Originaldaten, Managerverein 42 (Oberliga)
-    /// aktiv, wie die Nachprüfung (vorher Düsseldorf 21 von 48). Ausgabe für den PR; geprüft wird nur, dass die
+    /// Saisonverteilung: Meister über 12 Seeds × 4 Saisons mit Originaldaten, Managerverein 42 (Oberliga)
+    /// aktiv. Ausgabe zur Einordnung; geprüft wird nur, dass die
     /// Titel streuen. Ergebnis und Einordnung: <c>docs/spielberechnung.md</c> §12.
     /// </summary>
     [GameDataFact]

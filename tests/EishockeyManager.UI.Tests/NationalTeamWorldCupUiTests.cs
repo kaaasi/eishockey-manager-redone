@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (Nationalteam), UI-Teil.
+/// Weltmeisterschaft des Nationalteams, UI-Teil.
 /// </summary>
 public class NationalTeamWorldCupUiTests
 {
@@ -48,7 +48,7 @@ public class NationalTeamWorldCupUiTests
         var game = Synthetic();
         // Bundestrainer ausdrücklich ernennen. Vorher hing die Ernennung am Tabellenplatz (Top 5 am
         // Markierungstag, CupsNationalMode.OnNationalMarkerDay) und damit am Zufallsverbrauch; mit dem Spielerpool
-        // (transfer-vertraege-komplett) endete die Saison ohne Bundestrainer-Zug. Geprüft wird hier nur die Warnung.
+        // endete die Saison ohne Bundestrainer-Zug. Geprüft wird hier nur die Warnung.
         game.AppointNationalCoach(game.Managers[0]);
         PlayToNationalTurn(game);
         game.AutoNominate();

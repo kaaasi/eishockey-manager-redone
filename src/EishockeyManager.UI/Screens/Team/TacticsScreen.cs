@@ -193,7 +193,7 @@ public sealed class TacticsScreen : Screen
     /// <summary>
     /// Modusknöpfe: <paramref name="delta"/> = −1 für die obere Hälfte (voriger Wert), +1 für die untere (nächster Wert); an den
     /// Enden bleibt der Wert stehen, kein Umlauf. [ORIGINAL] em.exe Datei 0x487A8–0x487B8 (untere Hälfte), 0x48BD2–0x48C25
-    /// (Schritt +1 bzw. −1, Grenzen 0 … Anzahl − 1); DOSBox-Sitzung 2 (A373RD1-01). Die Zahlenpfeile (Datei
+    /// (Schritt +1 bzw. −1, Grenzen 0 … Anzahl − 1); DOSBox-Sitzung 2 (A373). Die Zahlenpfeile (Datei
     /// 0x489AB ff.) zählen dagegen mit der oberen Hälfte hoch (flag = 0: +1 bis Maximum) – unverändert.
     /// </summary>
     internal static T Next<T>(T value, int delta) where T : struct, Enum

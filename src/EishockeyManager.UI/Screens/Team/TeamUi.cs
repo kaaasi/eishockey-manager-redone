@@ -64,7 +64,7 @@ public static class TeamUi
 
     /// <summary>
     /// Obere und linke Kante der Dialoge. [ORIGINAL] (36 | 44 | 48) = Index 1 (gleich 34), DOSBox `file40_08`, `file46_3`
-    /// (vorher Weiß, nach dem Video geschätzt).
+    /// (nach dem Video geschätzt).
     /// </summary>
     public const byte DialogLight = 1;
 
@@ -207,7 +207,7 @@ public static class TeamUi
 
 /// <summary>
 /// Meldungsfenster über einem Bildschirm (z. B. „Der darf da nicht rein !“) als Baustein <see cref="OriginalDialog"/>
-/// (ui-meldungen, A375).
+/// (A375).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -221,7 +221,7 @@ public static class TeamUi
 ///   „Die Firma … nicht verlängern.“ Datei 0x2B873, Spielmodus „Neuer Spielmodus:“ 0x2D502, Vertragsmeldungen 0x401CB/0x4A6F9 ff.,
 ///   Spielstand 0x5A88A. Mit drei oder vier Zeilen zeigen beide Knöpfe daher „Na gut.“.</item>
 /// <item>[ORIGINAL] Eingabe nur per Linksklick (0x4C246 wertet nur Mausereignis 1 aus); Taste, Texteingabe und rechte Maustaste
-/// werden verbraucht, schließen aber nicht (E3 03.11.2026, C; abschaltbarer Komfort erst nach v1.0,
+/// werden verbraucht, schließen aber nicht (abschaltbarer Komfort erst nach v1.0,
 ///   <c>docs/anforderungen/zusatzfunktionen.md</c> Abschnitt C).</item>
 /// <item>[APPROX] Mehr als vier Zeilen kennt 0x4C246 nicht; solche Meldungen gibt es nur im Remake (Spielstand-Fehler mit Dateiname
 ///   und Fehlertext). Sie erscheinen im Fenster des Originals in Seiten zu je vier Zeilen, jede Seite schließt per Linksklick.</item>

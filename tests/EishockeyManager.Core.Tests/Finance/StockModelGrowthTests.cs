@@ -15,12 +15,12 @@ public class StockModelGrowthTests
     /// unabhängigen Zufallsfolgen. Die Probe im Spiel (<see cref="BoerseStartTests.MultiSeason_BaseValuesGrow_AcrossSeeds"/>)
     /// zieht keine unabhängigen Stichproben: <see cref="GameState.FinanceRandom"/> hängt nur an Saison und Managern, nicht an der
     /// Saat des Spiels – alle Saaten starten die Börse mit denselben Kursen (1993: Basiswerte 6448/11273/13864/17455) und
-    /// unterscheiden sich nur in der Verschränkung mit den übrigen Finanzzügen. Gemessen am Stand e947eb5: im Spiel 406 von 768
+    /// unterscheiden sich nur in der Verschränkung mit den übrigen Finanzzügen. Gemessen wurde: im Spiel 406 von 768
     /// (Saaten 1–192: 47 %, 57 %, 51 %, 56 % je 48), Kursmodell ab diesem Startstand 60,0 % (1500 Folgen), ab dem Programmstart
     /// 62,5 % (4000 Folgen, 4 · 231 Tage). Hier: 1000 Folgen ab dem Programmstart.
     /// <para>
-    /// Das frühere Fenster 55–70 % hielt auch ein Drittel der Rate (1/10.000 je Tag) für richtig. Gemessen am
-    /// Stand 5367ba8 mit veränderter Rate r je 10.000 und Tag (0x57854–0x57897, Original r = 3), Anteil gewachsen /
+    /// Ein Fenster von 55–70 % ließe auch ein Drittel der Rate (1/10.000 je Tag) als richtig durchgehen. Gemessen wurde
+    /// mit veränderter Rate r je 10.000 und Tag (0x57854–0x57897, Original r = 3), Anteil gewachsen /
     /// Median ln(Basis Ende / Basis Anfang): r = 0: 43,9 % / −0,001; r = 1: 56,0 % / 0,056; r = 2: 58,0 % / 0,142;
     /// r = 3: 63,0 % / 0,236; r = 4: 66,4 % / 0,330; r = 6: 75,0 % / 0,496. Der Median folgt der Rate deutlich (ohne
     /// Kursereignisse 924 · ln 1,0003 = 0,277; die Neusetzungen des Basiswerts drücken ihn); das Fenster 0,19–0,28 trennt

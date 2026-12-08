@@ -50,7 +50,7 @@ public class HotSeatUiTests
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         Assert.Equal(1, game.PlayedMatchDays);
         Assert.Equal(0, game.CurrentManager);
-        // Teil 2 (A332): Nach dem ersten Tag kann eine offene Meldung zu einem eigenen Spieler
+        // A332: Nach dem ersten Tag kann eine offene Meldung zu einem eigenen Spieler
         // (Angebot, Verlängerung) Lampe 1 rot schalten ([ORIGINAL] Pool +0x1E, Datei 0x42AC9–0x42BD2); sie folgt dieser Meldung.
         var manager = game.ActiveManager;
         AssertStartLamps(d, MenuLamps.OpenMessage(game, manager, game.Clubs[manager.ClubIndex]));

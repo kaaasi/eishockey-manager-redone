@@ -73,7 +73,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Ein Spieltag mit Minutenweg über alle Paarungen eines Termins (S01; 
+    /// Ein Spieltag mit Minutenweg über alle Paarungen eines Termins (S01;
     /// <c>docs/analyse/live-spieltag.md</c>): [ORIGINAL] 0x36B5D bereitet alle Paarungen vor und ruft die Minutenschleife 0x37A62
     /// je Drittel für alle Paarungen zugleich – Minute für Minute jede Paarung in der Reihenfolge der Vorgabe, alle aus dem
     /// gemeinsamen Zufall (Liga Datei 0x37DB7–0x380CD: Ligen 0 → 2, je Liga die Paarungen des Spieltags). Mit eingesetztem Treiber
@@ -101,8 +101,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Ein Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- oder WM-Termin (Entscheidung
-    /// Leitstelle 25.11.2026 zu). [ORIGINAL] Mit Minutenweg rechnet 0x37A62 je Minute alle Paarungen der Pokalzeile in
+    /// Ein Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- oder WM-Termin. [ORIGINAL] Mit Minutenweg rechnet 0x37A62 je Minute alle Paarungen der Pokalzeile in
     /// Paarungsreihenfolge (Datei 0x380D0–0x3853E, ab 0xCFF8[Zeile] bis 0xFF) aus dem gemeinsamen Zufall: diese Paarungen laufen
     /// über <see cref="PlayMatchDay"/> (ein Treiberaufruf je Termin). Paarungen des schnellen Wegs (<see cref="FastCupPath"/>) und
     /// Spielwertungen rechnet <see cref="PlayWithEvents"/> einzeln, jede sofort mit Meldung an <paramref name="played"/> – die

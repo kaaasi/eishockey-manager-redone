@@ -10,8 +10,8 @@ public sealed partial class Manager
 }
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4a: Bereiche, die Teil 2 noch aus dem
-/// Nachspielen übernahm. Hier: Managerdarlehen und Sparbuch, Nationalkonto, Börse, Werbung, Trainingsplan, Taktik und
+/// Import eines Original-Spielstands: Bereiche, die nicht aus dem
+/// Nachspielen stammen. Hier: Managerdarlehen und Sparbuch, Nationalkonto, Börse, Werbung, Trainingsplan, Taktik und
 /// „automatisch aufstellen“, Serien, Rekorde und Kopf-an-Kopf-Liste, Strafminuten und Platzfelder, Über-/Unterzahl,
 /// Talentsuche, Kennzeichen „neue Nachricht“. Fundstellen je Feld in der Feldkarte (<c>docs/formate/spielstand-original.md</c>).
 /// </summary>

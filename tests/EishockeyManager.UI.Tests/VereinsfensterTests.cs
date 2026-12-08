@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (UM-2): Vereinsfenster, Vereinszweig von em.exe Datei 0x4D385 (<c>docs/archiv/analyse/re-runde-12.md</c>
+/// Vereinsfenster, Vereinszweig von em.exe Datei 0x4D385 (<c>docs/archiv/analyse/re-runde-12.md</c>
 /// „UM-2“). Vorher gab es im Remake kein Vereinsfenster: Ein Klick auf den Vereins- oder Gegnernamen der Infoleiste tat nichts.
 /// </summary>
 public class VereinsfensterTests
@@ -172,7 +172,7 @@ public class VereinsfensterTests
         d.PlayMatchDay();
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
         var game = d.Host.Game!;
-        d.Frame(); // [APPROX] bis Teil 4 (E4) setzt schon das Zeichnen der Nachrichtenleiste „gelesen“ – vorher abwarten
+        d.Frame(); // [APPROX] erst den Aufbau des Hauptmenüs und das Zeichnen der Nachrichtenleiste abwarten, dann den Abdruck nehmen
         var before = StateFingerprint.Of(game);
         d.Click(272, 26);
         d.Frame();

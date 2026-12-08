@@ -7,8 +7,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (R8W3I-10, Testlücke): springt Modus 1 schon mit „Los jetzt!“ zum ersten
-/// WM-Termin; der Weg „Hauptmenü vor der Ernennung“ (<see cref="WorldOnlyMenuTests"/> vor 50495d6) gibt es nur noch bei
+/// Modus 1 springt schon mit „Los jetzt!“ zum ersten
+/// WM-Termin; der Weg „Hauptmenü vor der Ernennung“ (<see cref="WorldOnlyMenuTests"/>) gibt es nur noch bei
 /// alten Spielständen von Tag 0. Dort bleiben WM-Kader und „WM Vorbereitung“ gesperrt ([APPROX] in
 /// <see cref="NationalMenu.IsLocked"/>), Öffnen und Überfahren ändern nichts, „und tschüß…“ holt den Sprung nach.
 /// </summary>

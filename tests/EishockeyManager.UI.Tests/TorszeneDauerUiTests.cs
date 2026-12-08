@@ -9,8 +9,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (A472,; <c>docs/analyse/torszene-dauer.md</c> §10 T1–T8): Darstellung 2 zeigt den Spieltag
-/// durchgehend auf dem Eisfeld. Vor dem Teil rot: der Spieltag lief auch mit Darstellung 2 über den Live-Bildschirm mit Reporter,
+/// Dauer-Eisfeld (A472, S02; <c>docs/analyse/torszene-dauer.md</c> §10 T1–T8): Darstellung 2 zeigt den Spieltag
+/// durchgehend auf dem Eisfeld. Vorher rot: der Spieltag lief auch mit Darstellung 2 über den Live-Bildschirm mit Reporter,
 /// Pausen und Seiten (<see cref="LiveMatchScreen.MessagesShown"/> nicht leer, <c>RinksBuilt</c> fehlte – Build-Fehler), und das
 /// Penaltyschießen zeigte keine Schüsse.
 /// </summary>
@@ -280,7 +280,7 @@ public sealed class TorszeneDauerUiTests
     }
 
     /// <summary>
-    /// Review torszene-dauer R1: [ORIGINAL] Datei 0x2D349–0x2D35D – im Optionen-Bildschirm wird Darstellung 2 bei DGROUP 0x5A56 ≠ 0
+    /// [ORIGINAL] Datei 0x2D349–0x2D35D – im Optionen-Bildschirm wird Darstellung 2 bei DGROUP 0x5A56 ≠ 0
     /// sofort 0; während eines Live-Spieltags ist 0x5A56 = 1. Aus dem Live-Bildschirm (Leertaste, Darstellung 1) springt der Schalter
     /// also auf 0, und der Spielkern zieht weiter Strafgründe. Vor dem Fix rot: Darstellung 2 und
     /// <see cref="OriginalMinutes.PermanentRink"/> mitten im Spieltag. Gegenprobe: aus dem Hauptmenü bleibt Darstellung 2 erreichbar.
@@ -311,7 +311,7 @@ public sealed class TorszeneDauerUiTests
     }
 
     /// <summary>
-    /// Review torszene-dauer R2 (M4), T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei
+    /// T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei
     /// 0x38DA2–0x38DAA) – der Klick auf das Wappen des Managervereins öffnet keine Aufstellung. Gegenprobe Darstellung 1: derselbe
     /// Klick öffnet sie (Datei 0x38FC0–0x38FED).
     /// </summary>
@@ -341,7 +341,7 @@ public sealed class TorszeneDauerUiTests
     }
 
     /// <summary>
-    /// Review torszene-dauer R2 (M5), T5: DEB-Pokaltag mit Darstellung 2, ein nicht gezeigtes Spiel endet im Penaltyschießen, die
+    /// T5: DEB-Pokaltag mit Darstellung 2, ein nicht gezeigtes Spiel endet im Penaltyschießen, die
     /// Managerpaarung nicht. [ORIGINAL] Datei 0x37297–0x372AC ruft den Seitenwähler, mit noch stehendem Eis (DGROUP 0x5A55 = 1)
     /// liefert er keine Seite (Datei 0x3A9E5) – trotz „DEB-Pokal zeigen“. Aufbau: Gleichstand der übrigen Paarungen, Führung der
     /// Managerpaarung ab Minute 50 (Vorbedingung).
@@ -410,7 +410,7 @@ public sealed class TorszeneDauerUiTests
     }
 
     /// <summary>
-    /// Review torszene-dauer R2 (M7), T3: [ORIGINAL] Modus 2 lädt nichts (Datei 0x5680A) – die Torszenen auf dem stehenden Eis
+    /// T3: [ORIGINAL] Modus 2 lädt nichts (Datei 0x5680A) – die Torszenen auf dem stehenden Eis
     /// nutzen dessen Hallenstufe, mit zwei Managern also 2 (Datei 0x568A9–0x568B6), nicht die Zuschauerstufe der Paarung.
     /// Aufbau: Startwert mit mindestens einer Szene, deren Zuschauerstufe ≠ 2 ist (sonst prüft der Test nichts).
     /// </summary>

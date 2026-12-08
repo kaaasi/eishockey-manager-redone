@@ -8,7 +8,7 @@ namespace EishockeyManager.UI.Tests;
 
 /// <summary>
 /// Statistiken → Spieler (em.exe 0x25E30) und Fairplay (0x2A1E0), Symbole der
-/// Einzelprämien im Fenster „Saisonende“. Gegen Base 10eb6c5 rot: „Spieler“ und „Fairplay“ waren Platzhalter.
+/// Einzelprämien im Fenster „Saisonende“. „Spieler“ und „Fairplay“ sind keine Platzhalter.
 /// </summary>
 public class StatistikenScreenTests
 {

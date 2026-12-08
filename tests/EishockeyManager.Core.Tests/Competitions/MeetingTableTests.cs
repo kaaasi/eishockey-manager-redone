@@ -10,9 +10,9 @@ namespace EishockeyManager.Core.Tests;
 /// Datei 0x3091C), WM-Endrunde 0x30E7B (Datei 0x3108B, Code 10) und Freundschaftsspiel 0x30365 (Datei 0x303BA, Code 0xD).
 /// Europapokal (Wettbewerb 2 und 3 in 0x30852) ruft 0x50283 nicht. Pokal- und Play-off-Ergebnisse gehen ohne Marken
 /// (je − 30 im Heimbyte, Datei 0x34C06–0x34C2A, 0x31622–0x31631, 0x31052–0x31061) ein.
-/// Befund vorher (Kopf 38accc1): nur Liga- und Länderspiele; DEB-Pokal-Spiele fehlten in Infoleiste und Gegner-Fenster;
-/// Länderspiele Deutschlands kamen über einen eigenen Zweig (<c>EnterNationalResult</c>), der Bundestrainer-Zweig von
-/// <c>RecordMeeting</c> verlangte einen ernannten Bundestrainer und war ungetestet.
+/// Die Tabelle nimmt Liga-, Länder- und DEB-Pokal-Spiele auf, damit Infoleiste und Gegner-Fenster auch Pokalspiele zeigen.
+/// Länderspiele Deutschlands laufen über einen eigenen Zweig (<c>EnterNationalResult</c>); der Bundestrainer-Zweig von
+/// <c>RecordMeeting</c> setzt einen ernannten Bundestrainer voraus und wird hier eigens geprüft.
 /// </summary>
 public class MeetingTableTests
 {
@@ -104,8 +104,8 @@ public class MeetingTableTests
 
     /// <summary>
     /// K.-o.-Spiele (Play-offs, Aufstiegsrunden) über <see cref="GameState.RecordMeetings"/>: jedes Spiel einmal, Heim- und
-    /// Gastsicht wie 0x50283. Den Aufruf aus dem Play-off-Tag (<c>SeasonFlow.cs</c>) setzt die
-    /// Leitstelle in der Integration.
+    /// Gastsicht wie 0x50283. Der Aufruf aus dem Play-off-Tag steht
+    /// in <c>SeasonFlow.cs</c>.
     /// </summary>
     [Fact]
     public void RecordMeetings_EachGameOnce_FromBothViews()

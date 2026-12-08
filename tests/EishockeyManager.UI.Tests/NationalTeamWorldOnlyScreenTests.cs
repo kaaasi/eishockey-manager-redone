@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-///. Bildnamen beziehen sich auf `dosbox/nur-weltkugel/` im Referenz-Repo.
+/// Bildnamen beziehen sich auf `dosbox/nur-weltkugel/` im Referenz-Repo.
 /// </summary>
 public class NationalTeamWorldOnlyScreenTests
 {
@@ -51,7 +51,7 @@ public class NationalTeamWorldOnlyScreenTests
         Assert.Equal(500_000, game.Managers[0].Money);
     }
     /// <summary>
-    /// R8W3-06: Die Hinweiszeile der Nationalaufstellung ist die Hinweiszeile 0x41683 der Vereinsaufstellung (gleicher
+    /// Die Hinweiszeile der Nationalaufstellung ist die Hinweiszeile 0x41683 der Vereinsaufstellung (gleicher
     /// Bildschirm Datei 0x40364, Aufruf 0x40845). Vorher stand dort eine genäherte Liste („Spiele gesamt (Liga und Pokal)“
     /// usw.) ohne Reihe, Erschöpfung und Stärke. Geprüft wird das Band der Statuszeile gegen <see cref="PlayerHintLine"/>
     /// für die Spalten NR, Art, Stärke, Status und Tendenz; Überfahren ändert nichts.

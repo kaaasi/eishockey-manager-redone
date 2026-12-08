@@ -3,8 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Restbefunde der Nationalteam-Taktik aus dem Integrationsreview 
-/// (`docs/archiv/reviews/runde-8/2026-10-31-integration-runde-8.md`).
+/// Nationalteam-Taktik: Heimspiel-Zweig der Spielvorbereitung und Automatik ohne Bundestrainer.
 /// </summary>
 public class NationalTacticsLineTests
 {
@@ -90,9 +89,8 @@ public class NationalTacticsLineTests
     [Fact]
     public void VacantNationalTeam_RecordsAutoLine_RegardlessOfModes()
     {
-        // wettbewerbe-komplett Teil 3 (Mehrsaisonproben robust): vorher wurde über sechs Seeds ein Lauf gesucht, in dem der
-        // Bundesligist des Managers nicht unter die ersten fünf kam. Ein Oberligist (Verein 30) kann in der ersten Saison nie
-        // ernannt werden (0x34769 durchsucht nur die ersten fünf der 1. Liga) – die Vorbedingung hängt nicht mehr am Zufall.
+        // Ein Oberligist (Verein 30) kann in der ersten Saison nie
+        // ernannt werden (0x34769 durchsucht nur die ersten fünf der 1. Liga) – die Vorbedingung hängt nicht am Zufall.
         foreach (var (seed, club) in new[] { (3, 30), (7, 30) })
         {
             var game = GameModeTests.Create(seed, true, true, club); // Modus 4, passiver Manager eines Oberligisten
@@ -118,7 +116,8 @@ public class NationalTacticsLineTests
         }
     }
 
-    /// <summary>Gegenprobe zu Mit Bundestrainer bleibt „SEMI“ unberührt (0x8437–0x8441, Modus des Managers).</summary>
+    /// <summary>Gegenprobe zur Automatik ohne Bundestrainer: Mit Bundestrainer bleibt „SEMI“ unberührt (0x8437–0x8441, Modus
+    /// des Managers).</summary>
     [Fact]
     public void Coach_Semi_KeepsShownLine()
     {

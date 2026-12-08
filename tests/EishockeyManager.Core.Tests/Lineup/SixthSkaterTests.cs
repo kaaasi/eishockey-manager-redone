@@ -6,7 +6,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Sechster Feldspielerplatz, Teil 1 (A937, Rest A683): sechster Feldspielerplatz in Reihe 1 ohne Torhüter.
+/// Sechster Feldspielerplatz (A937, Rest A683): sechster Feldspielerplatz in Reihe 1 ohne Torhüter.
 /// [ORIGINAL] em.exe Datei 0x413C9–0x414B4 (Platz öffnen), 0x412CF–0x412DB (Abwehrhälfte mit drei Zellen), 0x40EC4–0x40EFF
 /// („Schon 6 Feldspieler“), 0x40B95/0x41043 (Nachrücken), Gitteraufbau 0x40478–0x404FD. Synthetisch, ohne Originaldaten.
 /// </summary>

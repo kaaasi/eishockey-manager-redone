@@ -12,13 +12,12 @@ namespace EishockeyManager.Core;
 ///   Original die Werte Deutschlands (Datei 0x554D9–0x5556D, <see cref="RerollNationalRatings"/>) und läuft danach
 ///   <b>in dieselbe Schleife</b> Datei 0x55570–0x55740 – im Modus 2 („nur Fahne“) genauso wie im Modus 4 ohne Ernennung.
 ///   Der Modus 1 („nur Weltkugel“) springt schon am Saisonanfang dorthin (Datei 0x54CEE–0x54D38: Zähler bis zum ersten WM-Tag
-/// weiter, Datei 0x54CF7, dann 0x553FF) und läuft ab dem ersten WM-Tag ebenso durch die Schleife (R14NT4-04;
-///   <see cref="OpenWorldOnlyLoopDay"/>).</item>
+/// weiter, Datei 0x54CF7, dann 0x553FF) und läuft ab dem ersten WM-Tag ebenso durch die Schleife (<see cref="OpenWorldOnlyLoopDay"/>).</item>
 /// <item>Ein Tag der Schleife: (a) nur mit Bundestrainer und Tagesbyte ≠ 0 sein Menü, 0x37F/0x380 und 0x952C(5, 0) (Datei
 ///   0x55587–0x555D6, <see cref="NationalCoach"/>); (b) Modus ≠ 2 und Tagesbyte ≠ 0: WM-Spiele 0x30E7B(1) (Datei 0x555DD–0x555F3);
 ///   (c) Tageszähler DGROUP 0x3B7 ≡ 0 oder 4 (mod 7), geprüft vor dem Weiterzählen: Tagesablauf 0x07169 (Datei 0x5561A–0x5565C,
 ///   siehe <see cref="WorldCupLoopDailyRun"/>). Der Zähler steht an den Spielen von Tag d auf d + 1 (<see cref="DayCounter"/>),
-///   (c) trifft also die WM-Tage 216, 220 und 230 (Zähler 217, 221, 231; R14NT4-01);
+///   (c) trifft also die WM-Tage 216, 220 und 230 (Zähler 217, 221, 231);
 ///   (d) nächster Tag (Datei 0x55670 zählt weiter), je Manager 0x3ED01 und 0x3F833 (Datei 0x5569A–0x556B1), am Zähler ≡ 0
 ///   (mod 7) 0x3D316 (Datei 0x556B5–0x556CD), je Kaderplatz des Managers 0x07C12 (Datei 0x556D2–0x55712); Tagesbyte 0x10 oder
 ///   0 → nächster Schleifentag (Datei 0x55724–0x55740), 255 → Saisonwechsel.</item>
@@ -33,14 +32,14 @@ public sealed partial class GameState
     /// Läuft der Tag in der WM-Schleife des Originals? [ORIGINAL] Alle Tage nach dem Tag mit Markierung 255 (13. April) bis zum
     /// Saisonwechsel, in jeder Spielart mit Vereinssaison und unabhängig von der Ernennung (siehe Klassenkommentar) –
     /// ohne den ersten: Dessen Tageslauf (Wechsel nach den Spielen des 13. April) rechnet noch der Hauptweg
-    /// (<see cref="IsWorldCupEntryDay"/>, R14NT4N-01). Der Modus 1 hat seinen eigenen Anschluss (<see cref="OpenWorldOnlyLoopDay"/>).
+    /// (<see cref="IsWorldCupEntryDay"/>). Der Modus 1 hat seinen eigenen Anschluss (<see cref="OpenWorldOnlyLoopDay"/>).
     /// </summary>
     private bool InWorldCupLoop(int day) => !WorldOnly && day > SeasonCalendar.ClubSeasonEnd + 1;
 
     /// <summary>
     /// Erster Tag nach dem 13. April (Tag <see cref="SeasonCalendar.ClubSeasonEnd"/> + 1) in den Spielarten mit Vereinssaison:
     /// Sein Tageslauf ist im Remake der Tageswechsel nach den Spielen des Tages mit Markierung 255, Zähler
-    /// <see cref="DayCounter.Of"/>(day) = 217 (R14NT4N-01).
+    /// <see cref="DayCounter.Of"/>(day) = 217.
     /// </summary>
     /// <remarks>
     /// [ORIGINAL] Selbst nachgelesen (<c>disasm.py gamedata/em.exe 0x54D41 0x55300</c>): Markierung 255 springt bei Datei 0x54D65
@@ -105,15 +104,14 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Modus 1 („nur Weltkugel“) ab dem ersten WM-Tag: dieselbe Schleife (Datei 0x54D38 → 0x553FF → 0x55570, 
-    /// R14NT4-04), Tageswechsel vor dem Menü des Tages <paramref name="day"/>; Schritt (a) folgt nach dem Menü
+    /// Modus 1 („nur Weltkugel“) ab dem ersten WM-Tag: dieselbe Schleife (Datei 0x54D38 → 0x553FF → 0x55570),
+    /// Tageswechsel vor dem Menü des Tages <paramref name="day"/>; Schritt (a) folgt nach dem Menü
     /// (<c>OnDayManager</c>).
     /// <list type="bullet">
     /// <item>[ORIGINAL] Schritt (c) des Vortags mit dem Markt-Verfall wie in den übrigen Modi (<see cref="WorldCupLoopStepC"/>);
     ///   Beleg FILE18 → FILE48 und FILE19 → FILE20 (siehe dort).</item>
     /// <item>[ORIGINAL] Schritt (d): Tagesabschluss 0x3ED01/0x3F833 je Manager ohne Modusprüfung (Datei 0x5568B–0x5569F) samt
-    /// Stadionbau 0x3D316 am Zähler ≡ 0 (<see cref="AdvanceFinance"/> mit <c>clubDay: false</c>, abgleich-rest 
-    ///) – Satz 0 bucht also auch im Modus 1 (FILE19 → FILE20 ohne Monatsletzten: Konto 500.000 DM unverändert; FILE20 →
+    /// Stadionbau 0x3D316 am Zähler ≡ 0 (<see cref="AdvanceFinance"/> mit <c>clubDay: false</c>) – Satz 0 bucht also auch im Modus 1 (FILE19 → FILE20 ohne Monatsletzten: Konto 500.000 DM unverändert; FILE20 →
     ///   FILE21 −2.030.327 DM). Heilung 0x07C12 (Datei 0x556D2–0x55712) je Kaderplatz der Manager wie in den übrigen Modi
     /// (<see cref="HealManagerSquads"/>, A497 vorher alle Spieler), der WM-Kader nie
     ///   (<see cref="HoldsWorldCupInjury"/>); [APPROX] Spieler ohne Kaderplatz eines Managers wie dort (<see cref="HealUnmanaged"/>).</item>
@@ -182,7 +180,7 @@ public sealed partial class GameState
     /// <summary>
     /// Behält der Spieler seine Verletzung (A497)? [ORIGINAL] Die Heilung 0x07C12 hat nur die Aufrufer 0x07169
     /// und die WM-Schleife (Datei 0x55683–0x5571F), beide je Manager m &lt; DGROUP [0x386] (Datei 0x07172) – den Satz 5 des
-    /// Bundestrainers (WM-Kader) heilt nie jemand, seine Verletzungen aus den WM-Spielen bleiben. [ORIGINAL] Seit Teil 3 (A412) ist
+    /// Bundestrainers (WM-Kader) heilt nie jemand, seine Verletzungen aus den WM-Spielen bleiben. [ORIGINAL] Im Remake (A412) ist
     /// der Satz 5 ein eigener Kaderplatz, den keine Heilschleife erreicht; der Spieler im Verein heilt wie jeder Kaderplatz. Die
     /// Prüfung trifft nur noch einen Kaderplatz des Satzes 5 (Schutz, falls ein Ablauf ihn heilen will).
     /// </summary>
@@ -215,13 +213,11 @@ public sealed partial class GameState
     ///   0x07C0C). Also wirkt (c) nur nach WM-Spielen und nur für Manager 0; an den übrigen Tagen mit Zähler ≡ 0/4 (Tage 223 und
     ///   227, ohne WM-Spiele) nichts.</item>
     /// <item>[ORIGINAL] Mit Bundestrainer: Traf die letzte Strafe des Spieltags sein Land (Feld +0x16 = 6 nach Datei 0x55494),
-    /// bleibt 0xA70E = 5 und (c) wirkungslos (A498; <see cref="NoteWorldCupPenalties"/>; vorher als Näherung
-    ///   immer Manager 0).</item>
+    /// bleibt 0xA70E = 5 und (c) wirkungslos (A498; <see cref="NoteWorldCupPenalties"/>).</item>
     /// <item>[ORIGINAL] Markt (nur Manager 0, Datei 0x0718F–0x071CC): Belastung +0x13 der Marktspieler über 0x38 sinkt um 10
     ///   (<see cref="MarketDecayAbove"/>). Belege (Modus 1, <c>emtool hok dump</c>): FILE18 (Zähler 217) → FILE48 (219) alle
     ///   Marktspieler E −6/−7 (eine Ausführung), FILE19 (217) → FILE20 (231) E −13/−14 (zwei), Liste gleich. Kein Listenwechsel
-    ///   (0x494EF hat nur die Aufrufer 0x437D5 und 0x54E7C im Hauptweg). [ORIGINAL] Ohne Untergrenze (57–59 → 47–49; A499, Spur
-    /// national vorher als Näherung Untergrenze 50): bis <see cref="MinMarketStrain"/>.</item>
+    ///   (0x494EF hat nur die Aufrufer 0x437D5 und 0x54E7C im Hauptweg). [ORIGINAL] Ohne Untergrenze (57–59 → 47–49; A499): bis <see cref="MinMarketStrain"/>.</item>
     /// <item>Inhalt für Manager 0 (auch im Modus 1, A408): Heilung seiner Kaderplätze (Datei 0x07B4E → 0x07C12 mit dem Zähler der Spiele,
     ///   <see cref="PlayerInjuries.IsHealingDay"/>), danach je Platz das Training (Datei 0x07B5E → 0x0659C,
     ///   <see cref="TrainingRules.Apply"/>, Kosten wie im Tageslauf), Tendenz (Datei 0x07B64–0x07BFC),

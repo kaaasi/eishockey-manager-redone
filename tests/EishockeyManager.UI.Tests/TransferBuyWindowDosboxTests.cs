@@ -4,7 +4,7 @@ using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 2 (A377, A374): Kauffenster nach DOSBox-Sitzung 2, <c>file40_08</c>.</summary>
+/// <summary>A377, A374: Kauffenster nach DOSBox-Sitzung 2, <c>file40_08</c>.</summary>
 public class TransferBuyWindowDosboxTests
 {
     [GameDataFact]
@@ -37,7 +37,7 @@ public class TransferBuyWindowDosboxTests
         Assert.Equal(29, At(100, 71));
         Assert.Equal(4, At(100, 70));
         Assert.Equal(6, At(100, 72));
-        // die drei äußeren Schattenecken (168 | 31), (4 | 73), (168 | 73) in Füllfarbe Index 4 = (20 | 28 | 32), `file40_08`,
+        // Die drei äußeren Schattenecken (168 | 31), (4 | 73), (168 | 73) in Füllfarbe Index 4 = (20 | 28 | 32), `file40_08`,
         // `file40_09`; daneben Schatten.
         Assert.Equal(4, At(168, 31));
         Assert.Equal(4, At(4, 73));

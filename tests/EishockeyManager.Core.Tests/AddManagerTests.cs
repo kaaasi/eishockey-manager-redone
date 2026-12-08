@@ -115,7 +115,7 @@ public class AddManagerTests
         Assert.Throws<ArgumentException>(() => game.AddManager(new ManagerSetup { Name = "", ClubIndex = 8 }));
         Assert.Single(game.Managers);
 
-        // (Teil 1 und A464): Der Platztausch der Neuen (Datei 0x29C3B) zieht aus dem
+        // A464: Der Platztausch der Neuen (Datei 0x29C3B) zieht aus dem
         // gemeinsamen Strom; welchen Platz ein Neuer übernimmt, hängt damit vom Stand des Stroms ab (mit festen Vereinen 8, 9, 10 war
         // je nach Stand einer schon vergeben, „nicht wählbar“). Die Neuen nehmen deshalb den jeweils ersten freien Verein. Geprüft
         // wird die Sperre bei vier Managern, nicht der Verein.
@@ -199,7 +199,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P1-1 (2026-11-14): neues Spiel → sichern → laden → Manager hinzufügen → Spieltage → sichern/laden bytegleich.
+    /// Neues Spiel → sichern → laden → Manager hinzufügen → Spieltage → sichern/laden bytegleich.
     /// Der Spielstandleser legte die Managerliste als Array an; <see cref="GameState.AddManager"/> warf danach und hatte
     /// <c>Setup.Managers</c> schon verlängert.
     /// </summary>
@@ -228,7 +228,7 @@ public class AddManagerTests
         Assert.Equal(3, loaded.Setup.Managers.Count);
     }
 
-    /// <summary>Wie oben mit Originaldaten (Probe des Reviews: 1 Manager, Verein 2, Seed 5; Neuer Verein 7).</summary>
+    /// <summary>Wie oben mit Originaldaten (1 Manager, Verein 2, Seed 5; Neuer Verein 7).</summary>
     [GameDataFact]
     public void AddManager_AfterLoad_OriginalData_SaveLoadIsByteIdentical()
     {
@@ -248,7 +248,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P1-1: Abgelehntes Hinzufügen ändert nichts (alle Prüfungen vor der ersten Änderung); <c>Setup.Managers</c> und
+    /// Abgelehntes Hinzufügen ändert nichts (alle Prüfungen vor der ersten Änderung); <c>Setup.Managers</c> und
     /// <c>Managers</c> bleiben gleich lang, auch im geladenen Spiel.
     /// </summary>
     [Fact]
@@ -267,7 +267,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P1-1: Mehrere Zeilen der Spielvorbereitung („Los jetzt!“) werden erst alle geprüft, dann alle angelegt;
+    /// Mehrere Zeilen der Spielvorbereitung („Los jetzt!“) werden erst alle geprüft, dann alle angelegt;
     /// scheitert eine, bleibt das Spiel unverändert.
     /// </summary>
     [Fact]
@@ -290,7 +290,7 @@ public class AddManagerTests
     }
 
     /// <summary>
-    /// Review P3-1: Werbeangebote und Tendenz des Neuen ziehen aus <see cref="GameState.FinanceRandom"/> und
+    /// Werbeangebote und Tendenz des Neuen ziehen aus <see cref="GameState.FinanceRandom"/> und
     /// <see cref="GameState.TrendRandom"/> ([APPROX] in <see cref="GameState.AddManager"/>); gleiche Spiele bleiben nach dem
     /// Hinzufügen gleich, auch über weitere Tage.
     /// </summary>

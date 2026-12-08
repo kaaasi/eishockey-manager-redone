@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Kauf mit anschließender Vertragsverhandlung (em.exe Datei 0x4781B–0x47874,
+/// Kauf mit anschließender Vertragsverhandlung (em.exe Datei 0x4781B–0x47874,
 /// Aufruf 0x4786A) und Verhandlung ausgelaufener Verträge am Saisonende (0x27D05–0x27EE4). Vorher rot: Der Kauf schloss ohne
 /// Verhandlung ab, ausgelaufene Verträge endeten ohne Rückfrage und ohne Ablöse.
 /// </summary>
@@ -136,8 +136,7 @@ public class PurchaseNegotiationTests
         Assert.Equal(1, Contracts.CurrentYears(p));
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level);
         Assert.Equal(value * (147 - p.Age) / 100 / 3, p.MonthlySalary);
-        // einzelpunkte A206: nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), vorher 45 → −2.
-        // Rückschaltprobe: alter Code + dieser Test → rot.
+        // A206: nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), nicht 45 → −2.
         Assert.Equal(98, game.ContractSeasonRemaining);
     }
 

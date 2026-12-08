@@ -325,8 +325,8 @@ public static partial class MatchEngine
     /// <summary>
     /// Teamwerte aus einer Aufstellung (z. B. Nationalteam des Bundestrainers): wie <see cref="ManagedTeamValues"/>
     /// über einen Kader aus den Spielern der Aufstellung. [ORIGINAL] 0x952C mit Manager 5 (Bundestrainer) schreibt die
-    /// Vereinsfelder 0x18–0x1D des Nationalteams; Aufruf nach Freundschaftsspielen (0x555D6) – den Anschluss in
-    /// <c>Core/CupsNational*.cs</c> setzt die Leitstelle.
+    /// Vereinsfelder 0x18–0x1D des Nationalteams; Aufruf nach Freundschaftsspielen (0x555D6) – den Aufruf enthält
+    /// <c>Core/CupsNational*.cs</c>.
     /// </summary>
     public static (PartValues Defense, PartValues Attack, int ManagerValue) LineupTeamValues(Lineup lineup)
     {
@@ -620,12 +620,12 @@ public static partial class OriginalMinutes
         return (index[0], index[1]);
     }
 
-    /// <summary>[ORIGINAL] 0x37A30: höchstens 150 Züge der Spielerwahl 0x378C5 (R8W3I-03).</summary>
+    /// <summary>[ORIGINAL] 0x37A30: höchstens 150 Züge der Spielerwahl 0x378C5.</summary>
     public const int MaxPenaltyDraws = 150;
 
     /// <summary>
     /// Bestrafter Spieler eines Managervereins bzw. des Nationalteams des Bundestrainers. [ORIGINAL] Datei 0x378C5:
-    /// n = Kaderplätze − 1, unter 5 keiner. Höchstens 150 Versuche (R8W3I-03: der Zähler [bp-0xb] wird vor jedem Zug
+    /// n = Kaderplätze − 1, unter 5 keiner. Höchstens 150 Versuche (der Zähler [bp-0xb] wird vor jedem Zug
     /// geprüft, 0x378ED springt zur Prüfung 0x37A2A, `cmp al,0x96; jnc` an 0x37A30 vor dem Zug 0x378FC): Platz
     /// random(0, n); eingesetzt und aufgestellt, in der Managerpaarung (Reihenliste 0x52B91) nur auf dem Eis (Reihe = Reihe des Teils; Schalter
     /// DGROUP 0x4E80 [ORIGINAL] immer aus: ohne Schreiber, Startwert 0, Datei 0x16DD0 + 0x4E80; Leser Datei 0x3797F, 0x379C7, 0x379E3); Technik &lt; Kondition → mit random(0, 10) &gt; 3, sonst &gt; 7; ein Torhüter bleibt mit

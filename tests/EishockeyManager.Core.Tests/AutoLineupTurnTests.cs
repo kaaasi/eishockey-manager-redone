@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (Anschluss aus wettbewerbe-spiel): Zu Beginn jedes Managerzugs stellt das Original mit der
+/// Zu Beginn jedes Managerzugs stellt das Original mit der
 /// Einstellung „automatisch aufstellen“ neu auf (em.exe Datei 0x44E22, Aufruf Datei 0x450C6 von 0x426BC).
 /// </summary>
 public class AutoLineupTurnTests

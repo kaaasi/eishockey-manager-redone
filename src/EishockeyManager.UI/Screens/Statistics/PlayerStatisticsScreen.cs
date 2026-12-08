@@ -44,7 +44,7 @@ public enum PlayerStatisticsView
 ///   Spieler im Kader eines Managers steht: Zeile = (y − erste Grundlinie + 4) / 7 des Blocks, dessen erste Grundlinie − 5
 ///   über y liegt (x wird nicht geprüft); das Fenster öffnet für diesen Manager (DGROUP 0xA70E vorübergehend gesetzt),
 ///   Sichtbarkeit nach <see cref="Team.PlayerDataContext.Create"/>. Feld „Kaufpreis“ = Kaderplatz +0x2C
-/// (<see cref="Team.PlayerDataWindow.PurchasePrice"/>; Anschluss aus kader-transfer A360).</item>
+/// (<see cref="Team.PlayerDataWindow.PurchasePrice"/>, A360).</item>
 /// </list>
 /// </remarks>
 public sealed class PlayerStatisticsScreen : Screen

@@ -6,7 +6,7 @@ using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>Teil 2: Nebenbefunde im Menü des Bundestrainers.</summary>
+/// <summary>Nebenbefunde im Menü des Bundestrainers.</summary>
 public class NationalCoachMenuUiTests
 {
     private static MenuTile Tile(string name) => MenuTiles.Small.SelectMany(r => r).Single(t => t.Name == name);
@@ -71,7 +71,7 @@ public class NationalCoachMenuUiTests
     /// A293 (Sitzung 5RD2-02): Regressionstest (vorher rot: „Paarungen → WM“ begann immer mit Gruppe 1).
     /// [ORIGINAL] Im Zug des Bundestrainers öffnet die Kachel nach den fünf Gruppenterminen (WM-Stufe 5, Datei 0x44B15–0x44B1C)
     /// „WM-Endrundenspiele“ (DOSBox `file49_7`); „Gruppe“ führt zu „Gruppe 1   5.Spieltag“ (`file49_8`). Davor die Gruppenseite.
-    /// Review nur bei Stufe = 5 und nur beim ersten Aufbau eines Zugs (Datei 0x45961 → 0x44FBD umgeht
+    /// Das gilt nur bei Stufe = 5 und nur beim ersten Aufbau eines Zugs (Datei 0x45961 → 0x44FBD umgeht
     /// 0x44A48); sonst die gemerkte Seite (Datei 0x458A2–0x458BB). Bei Stufe 6 also die zuletzt gezeigte Gruppe.
     /// </summary>
     [Fact]
@@ -103,7 +103,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// Gegenbeispiel (4) aus Review Regressionstest (vorher rot: wieder die Endrunde). Stufe 5, erster Aufbau →
+    /// Regressionstest (vorher rot: wieder die Endrunde). Stufe 5, erster Aufbau →
     /// Endrunde; „Gruppe“ → „Gruppe 1   5.Spieltag“; Rückkehr ins Hauptmenü (<c>OnMainMenu(isReturn: true)</c>) und die Kachel
     /// erneut → [ORIGINAL] die gemerkte Gruppenseite (Datei 0x45961 → 0x44FBD umgeht 0x44A48, Datei 0x458A2–0x458BB).
     /// Die gemerkte Seite ist Zustand der Oberfläche: Spielstand und Spielzustand bleiben unberührt.
@@ -137,7 +137,7 @@ public class NationalCoachMenuUiTests
     /// Regressionstest für das Rücksetzen der gemerkten WM-Seite beim Saisonwechsel (Mutation M5a –
     /// Zeile in <c>WorldCupPairingsPages.Of</c> auskommentiert – macht ihn rot: die Kachel zeigte in der neuen Saison Gruppe 2).
     /// [ORIGINAL] Datei 0x5649D–0x564BA: Der Saisonwechsel kopiert die Startwerte 0x5128 … 0x512C nach 0x5123 … 0x5127, die Seite
-    /// der Kachel „WM“ ist danach wieder Gruppe 1. Ablauf aus der Nachprüfung: „nur Weltkugel“, „WM“, „Gruppe 2“, Kachel erneut →
+    /// der Kachel „WM“ ist danach wieder Gruppe 1. Ablauf: „nur Weltkugel“, „WM“, „Gruppe 2“, Kachel erneut →
     /// Gruppe 2; Saisonende, <c>StartNextSeason</c>, <c>Continue</c>, Kachel → Gruppe 1.
     /// </summary>
     [Fact]
@@ -215,7 +215,7 @@ public class NationalCoachMenuUiTests
     }
 
     /// <summary>
-    /// R14NT4-06: Regressionstest (Mutation U5 – Bedingung nie wahr – blieb grün). [ORIGINAL] Datei 0x40ACF–0x40AF3
+    /// Regressionstest gegen die Mutation „Bedingung nie wahr“. [ORIGINAL] Datei 0x40ACF–0x40AF3
     /// schaltet „automatisch aufstellen“ ab, Datei 0x40B37–0x40B5D: ein Verletzter oder Gesperrter mit Restdauer (+0x0D ≠ 0,
     /// +0x09 &amp; 3 ≠ 0) bleibt auf dem Platz, Meldung „Spieler ist“ / „noch gesperrt !“ (DGROUP 0x1255/0x1251).
     /// </summary>

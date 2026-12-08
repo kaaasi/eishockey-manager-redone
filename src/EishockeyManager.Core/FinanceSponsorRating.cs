@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Bewertung eines Vereins für die Werbepartner, 0–100 (korrigiert in finanzen-werbung).
+/// Bewertung eines Vereins für die Werbepartner, 0–100.
 /// [ORIGINAL] em.exe Datei 0x3F833–0x3FB46 (Einsprung 0x100:0x57, Manager-Feld 0x97CE):
 /// <code>
 /// S  = (2 − StartLiga) · (80 · M + 170)

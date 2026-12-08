@@ -21,8 +21,8 @@ public class WithoutManagerFastPathTests
     {
         // A107: jeder Lauf auf einem frischen Spielstand. Das Spiel schreibt in den Spielstand
         // (Tagesform, Zähler); ein zweiter Lauf auf demselben Stand startet damit nicht vom selben Ausgangsstand wie der erste, der
-        // Vergleich „gleicher Schalter, gleiche Folge“ gilt nur für gleiche Ausgangsstände. Die Base-Fassung (ein Spielstand für
-        // beide Läufe) ist auf dem Head ebenfalls grün; die Umstellung ist nicht nötig, sondern sauberer.
+        // Vergleich „gleicher Schalter, gleiche Folge“ gilt nur für gleiche Ausgangsstände.
+        // Ein gemeinsamer Spielstand für beide Läufe würde ebenfalls bestehen; getrennte Spielstände sind nur sauberer.
         int NextAfterMatch(bool display)
         {
             var game = TestGames.Create(3);
@@ -69,7 +69,7 @@ public class WithoutManagerFastPathTests
     }
 
     /// <summary>
-    /// (01.11.2026): Play-offs und Aufstiegsrunde (Wettbewerbscode 1) ohne Managerverein
+    /// Play-offs und Aufstiegsrunde (Wettbewerbscode 1) ohne Managerverein
     /// nehmen den schnellen Weg 0x3731F, außer ein Feld „Ergebnisse“ der Meldungsmatrix (DGROUP 0x21E/0x221/0x224) ist an –
     /// dann die Minutenschleife (em.exe Datei 0x37058–0x37085). Voreingestellt ist die Matrix aus.
     /// </summary>

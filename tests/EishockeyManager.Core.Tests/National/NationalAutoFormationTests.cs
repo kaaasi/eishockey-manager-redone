@@ -4,10 +4,10 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 4 (U8, A013; <c>docs/archiv/analyse/re-nachtrag.md</c> §3.4): Die Auto-Aufstellung des
+/// U8, A013: Die Auto-Aufstellung des
 /// Nationalteams („A“) folgt derselben Regel wie beim Verein. [ORIGINAL] Satz 5 ruft Datei 0x426BC/0x42838 wie ein Verein
-/// (Einstellung DGROUP 0x37F; Aufrufe Datei 0x3B4C6, 0x54D84). Befund vorher (Base 270d4a0): <see cref="NationalCoach.AutoFormation"/>
-/// stellte nach dem Spielwert mit Energie auf (<see cref="Lineup.AutoFill"/>) und setzte den Rest nach Kondition + Technik +
+/// (Einstellung DGROUP 0x37F; Aufrufe Datei 0x3B4C6, 0x54D84). Zuvor stellte <see cref="NationalCoach.AutoFormation"/>
+/// nach dem Spielwert mit Energie auf (<see cref="Lineup.AutoFill"/>) und setzte den Rest nach Kondition + Technik +
 /// Form ein – andere Auswahl als 0x42838 (Wert (K + T + F) / 3, Gleichstand späterer Platz, Ausweichrollen, Ersatz reihum).
 /// </summary>
 public class NationalAutoFormationTests

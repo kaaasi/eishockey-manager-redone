@@ -31,7 +31,7 @@ public class TransferTests
     [Fact]
     public void NewGame_ListingsComeFromThePool()
     {
-        // Teil 5 (0x494EF): Die Liste kommt aus dem Spielerpool, nicht aus Kadern; im Mittel 6–7 Plätze (Video 6).
+        // 0x494EF: Die Liste kommt aus dem Spielerpool, nicht aus Kadern; im Mittel 6–7 Plätze (Video 6).
         var game = TestGames.Create();
         var market = game.TransferMarket;
         Assert.InRange(market.Listings.Count, 1, TransferPoolRules.MarketSlots);
@@ -61,7 +61,7 @@ public class TransferTests
         Assert.DoesNotContain(listing, game.TransferMarket.Listings);
         Assert.Equal(money - offer, manager.Money);
         Assert.False(listing.Player.OnLoan);
-        Assert.Equal(Contracts.PurchaseYears, listing.Player.ContractYears); // 1 Jahr (0x42CB1, transfer-vertraege-komplett)
+        Assert.Equal(Contracts.PurchaseYears, listing.Player.ContractYears); // 1 Jahr (0x42CB1)
         Assert.DoesNotContain(club.Players, p => p != listing.Player && p.Number == listing.Player.Number);
     }
 
@@ -135,7 +135,7 @@ public class TransferTests
         var bid = Assert.Single(market.Bids);
         market.RollBid(game, bid); // A731: Höhe fällt erst beim Anklicken
         var money = manager.Money;
-        var fee = TransferMarket.TransferFee(bid); // Teil 5: 0x49332, Restlaufzeit vor dem Wechsel
+        var fee = TransferMarket.TransferFee(bid); // 0x49332: Restlaufzeit vor dem Wechsel
         market.Accept(game, bid);
         Assert.DoesNotContain(player, club.Players);
         Assert.Contains(player, bid.Buyer.Players);

@@ -121,12 +121,11 @@ public sealed partial class GameState
     public List<Player> RetiredPlayers { get; } = [];
 
     /// <summary>
-    /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Spur
-    /// zufallsstrom, Teil 4: Die frühere Quelle <c>ContractRandom</c> ist für alle Stellen mit Gegenstück im Original
-    /// entfernt – Verhandlung (Datei 0x49A3B, 0x4AD3E), unaufgefordertes Angebot (Datei 0x46E0E) und Ablöse am Saisonende (Datei
+    /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Für alle Stellen mit Gegenstück im Original gibt es keine eigene
+    /// Quelle – Verhandlung (Datei 0x49A3B, 0x4AD3E), unaufgefordertes Angebot (Datei 0x46E0E) und Ablöse am Saisonende (Datei
     /// 0x27DE3) ziehen aus <see cref="Random"/>. [APPROX] Die Kader der Computervereine haben im Original kein Gegenstück (dort
     /// gibt es nur Teamwerte und den Spielerpool); ihre Würfe bleiben deshalb außerhalb des gemeinsamen Stroms, damit er nur Würfe
-    /// des Originals trägt (Leitstelle 17.11.2026, wie <see cref="SquadSetup.ComputerSquadSource"/>). Das Feld behält seinen Namen
+    /// des Originals trägt (wie <see cref="SquadSetup.ComputerSquadSource"/>). Das Feld behält seinen Namen
     /// (kein Wechsel im Spielstand).
     /// </summary>
     internal GameRandom ComputerSquadRandom

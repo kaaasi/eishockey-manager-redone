@@ -44,13 +44,14 @@ public class SeasonEndStatusTests
     [Fact]
     public void Full_ManagerInTopFive_GetsStatusBit_OtherNot()
     {
-        // Spielstart (nach Rebase auf zusehen): Saat 4 statt 3 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 3 steht Verein 8 unter den ersten fünf und Verein 2 nicht (Vorbedingung); 4–10 erfüllen sie. Die Probe hängt an der Saat.
-        // Saat 5 statt 4 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 4 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(5, true, true, 8, 2); // Saat wieder 3 – die Änderung 3 → 4 (L13) war nicht nötig
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
-        // Spielberechnung Teil 3 (Verletzungen 0x38B8F) schwächt die Kader: Verein 2 mit Spielerwerten 99 (wie PlayAtTopStrength).
+        // Saat 5: Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im
+        // Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei
+        // 0x43A83 nach der Wanderung), und der Ligaspieltag rechnet je Minute alle Paarungen aus dem gemeinsamen Zufall
+        // (0x37A62, docs/analyse/live-spieltag.md). Saat 5 erfüllt die Vorbedingung (Verein 2 unter den ersten fünf, Verein 8
+        // nicht); bei Saat 4 ist sie verfehlt. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(5, true, true, 8, 2);
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
+        // Verletzungen (0x38B8F) schwächen die Kader: Verein 2 mit Spielerwerten 99 (wie PlayAtTopStrength).
         foreach (var p in game.Clubs[2].Players)
             (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
@@ -66,42 +67,19 @@ public class SeasonEndStatusTests
     [Fact]
     public void Full_EveryManagerInTopFive_GetsStatusBit()
     {
-        // Spielstart (nach Rebase auf zusehen): Saat 69 statt 24 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4), anderer Zufallsverlauf; unter 24–90 stehen nur bei 69, 83 und 86 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
-        // Saat 72 statt 69 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; unter 60–72 stehen nur bei 72 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
-        // Saat 77 statt 72 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; unter 60–77 stehen nur bei 77 beide Managervereine unter den ersten fünf.
-        // A093: Saat 81 statt 77 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; unter 77–81 stehen nur bei 81 beide Managervereine unter den ersten fünf (weiter 88, 92).
-        // Rückschaltprobe: src/ von faa64d2 mit Saat 81 ebenfalls grün – die Probe hängt an der Saat.
-        // Saat 88 statt 81 – die Jugend läuft nach den Menüs vor den
-        // Ligaspielen (A384/A670, Datei 0x55003–0x5502C), andere Lage der Würfe ab dem ersten Ligaspieltag; unter 81–92 stehen nur bei
-        // 88 und 92 beide Managervereine unter den ersten fünf. Rückschaltprobe: alter Code mit Saat 88 ebenfalls grün.
-        // Rebase auf main f7f0410: Saat 92 statt 88 – mit den Strömen von kader-regeln, transfer-pool und
-        // einzelpunkte stehen bei 88 (und 89–91, 93–96) nicht beide Managervereine unter den ersten fünf. Rückschaltprobe: src/ von f7f0410
-        // mit Saat 92 ebenfalls grün – die Probe hängt an der Saat.
-        // Saat 101 statt 92 – Markt-Takt random(0, 3) je Markt-Platz (A829, Datei
-        // 0x07215), Oberliga-Zug und Wanderung am 29. April ändern den Zufallsverlauf ab dem ersten Takttag; unter 92–159 stehen nur
-        // bei 101, 116, 117, 125, 128, 133 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat (Vorbedingung
-        // ausdrücklich geprüft).
-        // (F08 A512/A526): Saat 122 statt 101 – die Baufirmen ziehen im
-        // Tagesabschluss 11 Würfe je Manager (Datei 0x3ED19–0x3ED48), die Sommerpause läuft je Manager verschränkt (0x564D2–0x56593);
-        // unter 101–140 stehen nur bei 122, 125, 128, 133 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
-        // (SG-01): Saat 125 statt 122 – Tagesabschluss 0x3ED01 und
-        // Werbebewertung 0x3F833 je Manager verschränkt (Datei 0x55217–0x55251), Talentsuche danach (Datei 0x5528A); unter 122–140
-        // stehen nur bei 125, 128, 133 beide Managervereine unter den ersten fünf. Rückschaltprobe: src/ von 56b7f7c mit Saat 125
-        // ebenfalls grün – die Probe hängt an der Saat.
-        // Saat 101 statt 122 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 122 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        // Saat 116 statt 101 – Pokal-, Play-off- und WM-Termine
-        // rechnen je Minute alle Paarungen des Termins (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), anderer Zufallsverlauf ab
-        // dem ersten Pokaltermin; unter 95–159 stehen nur bei 116, 117, 125, 128, 133, 156 beide Managervereine unter den ersten fünf.
-        // Rückschaltprobe. Die Probe hängt an der Saat.
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 122 statt 116 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; bei 116 stehen nicht beide Managervereine (2, 1) unter den ersten
-        // fünf (0, 3, 6, 5, 4; Vorbedingung), 117–121 ebenfalls nicht, 122 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/
-        // von 5d491e5 (alter Head) + Saat 122 rot (Vorbedingung). Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(122, true, true, 2, 1); // kader-start U15-a/R-K5 (L13): Saat 3 → 17 (Tageszähler 0x3B7, anderer Zufallsverlauf): 17 → 56 (Tagestakt 0x07169): 56 → 71 (Gast nach dem Heimverein, Saaten 71–83 ohne Vorbedingung): 71 → 84, Vorbedingung beide unter den ersten fünf (Lader beim Spielstart, Datei 0x439BB, anderer Zufallsverlauf): 84 → 24
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        // Saat 122: Der Zufallsverlauf hängt an vielen Quellen im gemeinsamen Strom: Spielstart (Platzwahl Datei 0x29C91 nach dem
+        // Pool, Startwerte Datei 0x29DA4), Pokalauslosungen (Datei 0x298B1, 0x43A8C), Werbung, Börse, Zuschauer, Talentsuche, Jugend
+        // und Baufirmen (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), die Spielabrechnung 0x544C0
+        // (A093: vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4), Datei 0x548A8–0x548E7), die Jugend vor den
+        // Ligaspielen (A384/A670, Datei 0x55003–0x5502C), der Markt-Takt random(0, 3) je Markt-Platz (A829, Datei 0x07215),
+        // die Baufirmen im Tagesabschluss (A512/A526: 11 Würfe je Manager, Datei 0x3ED19–0x3ED48; Sommerpause je Manager
+        // verschränkt 0x564D2–0x56593), Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager verschränkt (Datei
+        // 0x55217–0x55251) mit der Talentsuche danach (Datei 0x5528A), die Minutenrechnung aller Liga- und Pokaltermine
+        // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate) und die Stadionschäden je Manager (0x3CFA0, Datei 0x3D330).
+        // Alle zusammen ergeben einen anderen Verlauf als jede Quelle allein; bei Saat 116 und 117–121 stehen nicht beide
+        // Managervereine (2, 1) unter den ersten fünf (Vorbedingung), bei 122 ja. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(122, true, true, 2, 1);
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
         var top = TopFive(record);
@@ -117,11 +95,11 @@ public class SeasonEndStatusTests
     [Fact]
     public void ClubOnly_ManagerInTopFive_NoStatusBit()
     {
-        // Saat 10 statt 9 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 9 ist Verein 2 nicht unter den ersten fünf, unter 7–16 bei 10, 11, 16. Die Probe hängt an der Saat.
-        // Saat 11 statt 10 – anderer Zufallsverlauf ab dem ersten Takttag
-        // (A829, Datei 0x07215); unter 10–59 steht Verein 2 bei 11, 13, 16, 17, 28 … unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(11, true, false, 2); // kader-start U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung nach dem Starttausch (Teamwerte bleiben am Platz) (Lader beim Spielstart, Datei 0x439BB, anderer Zufallsverlauf): 22 → 9
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        // Saat 11: Pokalauslosungen (Datei 0x298B1, 0x43A8C), Pokalspiele und der Markt-Takt (A829, Datei 0x07215) ziehen aus dem
+        // gemeinsamen Strom; bei Saat 9 ist Verein 2 nicht unter den ersten fünf, unter 10–59 steht er bei 11, 13, 16, 17, 28 …
+        // unter den ersten fünf. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(11, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
         Assert.Equal(GameMode.ClubOnly, game.Mode);
@@ -135,7 +113,7 @@ public class SeasonEndStatusTests
     public void Full_TopFiveOfOtherLeague_NoStatusBit()
     {
         var game = GameModeTests.Create(3, true, true, 14, 30);
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
         foreach (var result in record.Managers)
@@ -147,9 +125,10 @@ public class SeasonEndStatusTests
     [Fact]
     public void StatusBit_DoesNotChangeStoredEventsOrPremium()
     {
-        // Saat 6 statt 5 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 5 tritt das Bit nicht auf, unter 3–10 bei 3, 6, 8, 9. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(6, true, true, 2, 1); // (Tageszähler 0x3B7, anderer Zufallsverlauf): Saat 3 → 5, Vorbedingung Bit
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        // Saat 6: Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom; bei Saat 5 tritt
+        // das Bit nicht auf, unter 3–10 bei 3, 6, 8, 9. Die Probe hängt an der Saat (Tageszähler 0x3B7).
+        var game = GameModeTests.Create(6, true, true, 2, 1); // Vorbedingung: Bit tritt auf
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
         foreach (var result in record.Managers)
@@ -172,8 +151,8 @@ public class SeasonEndStatusTests
     public void MultiSeason_StatusBitFollowsTopFive(bool flag, bool globe, bool active, int seed)
     {
         var game = GameModeTests.Create(seed, flag, globe, 2, 30);
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
-        // wettbewerbe-spiel, Teil 7 (+0x19 gewürfelt): Mit Datenbankstärke stand Verein 2 bei Seed 3/11 in keiner Saison mehr
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
+        // Wegen der gewürfelten Startwerte (+0x19) stand Verein 2 mit Datenbankstärke bei Seed 3/11 in keiner Saison mehr
         // unter den ersten fünf (60 Seeds, eine Saison: 48 statt 50 von 60, Mittel Platz 4,28 statt 4,18 – Streuung, keine
         // Schwächung). Vorbedingung deshalb wie in den Einzelfällen über Spielerwerte 99 für Manager 0.
         ManagedSquads.PlayAtTopStrength(game, 0);
@@ -207,13 +186,14 @@ public class SeasonEndStatusTests
     [Fact]
     public void SaveLoad_StatusBitIsDerivedFromSavedData()
     {
-        // Spielstart (nach Rebase auf zusehen): Saat 4 statt 3 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 3 steht Verein 8 unter den ersten fünf und Verein 2 nicht (Vorbedingung); 4–10 erfüllen sie. Die Probe hängt an der Saat.
-        // Saat 5 statt 4 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 4 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(5, true, true, 8, 2); // Saat wieder 3 – die Änderung 3 → 4 (L13) war nicht nötig
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
-        // Spielberechnung Teil 3 (Verletzungen 0x38B8F) schwächt die Kader: Verein 2 mit Spielerwerten 99 (wie PlayAtTopStrength).
+        // Saat 5: Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im
+        // Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei
+        // 0x43A83 nach der Wanderung), und der Ligaspieltag rechnet je Minute alle Paarungen aus dem gemeinsamen Zufall
+        // (0x37A62, docs/analyse/live-spieltag.md). Saat 5 erfüllt die Vorbedingung (Verein 2 unter den ersten fünf, Verein 8
+        // nicht); bei Saat 4 ist sie verfehlt. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(5, true, true, 8, 2);
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
+        // Verletzungen (0x38B8F) schwächen die Kader: Verein 2 mit Spielerwerten 99 (wie PlayAtTopStrength).
         foreach (var p in game.Clubs[2].Players)
             (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
@@ -241,7 +221,7 @@ public class SeasonEndStatusTests
     public void WorldOnly_MultiSeason_NoStatusBit_HighscoreKeyStays30000(bool active, int seed)
     {
         var game = GameModeTests.Create(seed, false, true, 5);
-        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (spielstaerke-manager-2, 0x98F8)
+        ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         for (var change = 0; change <= 4; change++)
         {
             Assert.Equal(HighscoreRules.WorldOnlyKey, HighscoreRules.Key(game.Setup));

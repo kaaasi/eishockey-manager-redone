@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Regressionstest zu (Folgereview 26.10.2026): Die Monatsabrechnung bucht die tatsächlichen Vertragsgehälter
+/// Regressionstest: Die Monatsabrechnung bucht die tatsächlichen Vertragsgehälter
 /// und Versicherungsprämien – nicht die Pauschalformel. Die erwarteten Beträge werden hier aus den Einzelverträgen
 /// summiert, nicht über dieselbe Funktion wie die Abrechnung.
 /// </summary>

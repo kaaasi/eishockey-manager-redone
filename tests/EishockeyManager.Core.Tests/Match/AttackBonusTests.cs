@@ -3,8 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Review-Befunde der (<c>docs/archiv/reviews/runde-7/2026-10-30-integration-runde-7.md</c>), unabhängig von den
-/// Konstanten des Produktcodes.
+/// Prüfung des Angriffsbonus unabhängig von den Konstanten des Produktcodes.
 /// </summary>
 public class AttackBonusTests
 {

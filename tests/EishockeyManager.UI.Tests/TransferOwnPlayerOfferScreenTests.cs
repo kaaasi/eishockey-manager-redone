@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 3 über die Oberfläche: Anklicken eines Spielers mit unaufgefordertem Angebot
+/// Über die Oberfläche: Anklicken eines Spielers mit unaufgefordertem Angebot
 /// im eigenen Kader der Transferliste öffnet das Angebotsfenster 0x491F9 („Behalten“ / „Verkaufen“, Ablösesumme „keine“);
 /// Knöpfe unter der gedrückten Maustaste erscheinen gedrückt (0x4BEBD).
 /// </summary>

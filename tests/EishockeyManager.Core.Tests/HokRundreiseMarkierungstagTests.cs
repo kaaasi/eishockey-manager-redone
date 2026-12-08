@@ -7,8 +7,8 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// HOK-Export eines im Menü des Markierungstags gesicherten Stands (FILE44, FILE84A: Zähler
-/// 217, Tagesindex 216) nach dem Import. Probe (Review <c>docs/reviews/2026-12-01-abschluss-laden-speichern.md</c> P2-1):
-/// Import → Export → Import scheiterte mit „Tagesindex 217 (DGROUP 0xA969) vor Zähler 218 außerhalb des 13. April“.
+/// 217, Tagesindex 216) nach dem Import. Probe:
+/// Import → Export → Import scheiterte vorher mit „Tagesindex 217 (DGROUP 0xA969) vor Zähler 218 außerhalb des 13. April“.
 /// </summary>
 public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
 {
@@ -45,7 +45,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Abnahme Import → Export → Import gelingt für FILE18 und FILE92 (Stände ohne Markierungstag); Datum, Zählerstand und
+    /// Abnahme: Import → Export → Import gelingt für FILE18 und FILE92 (Stände ohne Markierungstag); Datum, Zählerstand und
     /// Konto bleiben, und ab dem zweiten Import ist die Rundreise ein Fixpunkt (Export und Spielstand des Remakes byte-gleich). Der
     /// erste Import gleicht dem zweiten nicht byte-weise: Der Import holt bekannte Felder nicht zurück (Feldkarte,
     /// OriginalExportRoundTripTests.KnownLoss). FILE44/FILE84A: <see cref="Reimport_AfterMarkerDayLoad_CountsOnEachLoad_LikeFile84B"/>.
@@ -105,7 +105,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// [ORIGINAL], Regressionstest (vorher rot: Versatz 0, Tag 217, „Sonntag, 15. April“): FILE84 und
+    /// [ORIGINAL] Regressionstest (vorher rot: Versatz 0, Tag 217, „Sonntag, 15. April“): FILE84 und
     /// FILE84B sind nach dem Laden eines Markierungstag-Stands gesichert (Datum 15.04.1994, Zähler 218, Tagesindex 216 = Zähler − 2).
     /// Index 216 trägt weiter die Markierung 255, das Original zählt beim Laden erneut weiter (Datei 0x54D41 → 0x55073 → 0x55204,
     /// GameState.LoadQuirk.cs): Zähler 219, „Montag, 16. April“; der Tag des Remakes bleibt der Index 216, Versatz 2.
@@ -129,7 +129,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     /// <summary>
     /// [ORIGINAL] Beleg <c>original/spielstaende/bilder/file85_02.png</c>: FILE84 geladen und bis zum Saisonwechsel gespielt →
     /// „Saisonende“ am „Montag, 1. Mai 1994“ (vorher rot: Finanztag 231, 29. April). FILE44 (Versatz 1) bleibt beim 30. April
-    /// (<c>file46_2</c>). (vorher rot: „Dienstag, 1. Mai 1994“): ganze Datumszeile des Fensters
+    /// (<c>file46_2</c>). Geprüft wird die ganze Datumszeile (vorher rot: „Dienstag, 1. Mai 1994“) des Fensters
     /// (<c>game.DateText</c>); der Wochentag kommt aus dem Zähler 233 des Saisonendes (Datei 0x26F55), wie <c>export44_2</c> und
     /// <c>export84_2</c> (Pflichtprobe EXPORT44/EXPORT84, Referenz-Repo).
     /// </summary>
@@ -235,7 +235,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Mehrsaisonprobe zu Versatz 2 von FILE84 übersteht Speichern und Laden des Remakes und endet beim Saisonwechsel
+    /// Mehrsaisonprobe: Versatz 2 von FILE84 übersteht Speichern und Laden des Remakes und endet beim Saisonwechsel
     /// (Datei 0x26F55); danach vier Saisonwechsel ohne Versatz, passiv und aktiv (je Saison ein Stadionauftrag).
     /// </summary>
     [GameDataTheory]

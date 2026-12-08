@@ -141,8 +141,7 @@ public sealed partial class GameState
     /// Tageslauf des Nationalteams in der Vereinssaison (aus <c>OnDayManager</c> nach den Menüs): die Länderwerte
     /// 0x952C(5, 1) (Datei 0x54F9C–0x54FBF, <see cref="UpdateNationalTeamValues"/>). Die Neuaufstellung an Tagen mit Ereignis
     /// (Datei 0x54D41–0x54DAA) liegt im Tageswechsel vor den Menüs (<c>MainPathEventDayLineups</c>).
-    /// Nur der Hauptweg: Nach dem 13. April nimmt im Original die WM-Schleife den Tag (<see cref="OpenWorldCupLoopDay"/>,
-    /// /02).
+    /// Nur der Hauptweg: Nach dem 13. April nimmt im Original die WM-Schleife den Tag (<see cref="OpenWorldCupLoopDay"/>).
     /// </summary>
     private void OnDayNationalTeam()
     {

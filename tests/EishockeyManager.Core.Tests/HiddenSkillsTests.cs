@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Kaderplatz +0x19 (A185, A186), docs/archiv/analyse/re-nachtrag.md Abschnitt 6.
-/// Rot vor Teil 7: alle Spieler hatten 7/7 (Vorgabe in <c>Squad.Training.cs</c>).
+/// Ohne die verdeckten Werte hatten alle Spieler 7/7 (Vorgabe in <c>Squad.Training.cs</c>).
 /// </summary>
 public class HiddenSkillsTests
 {
@@ -100,7 +100,7 @@ public class HiddenSkillsTests
     }
 
     /// <summary>
-    /// RN-1: [ORIGINAL] Datei 0x3CB2C – der Kader des Nationalteams hat 0x77. Länderspiele rechnen mit 7/7, nicht mit den
+    /// [ORIGINAL] Datei 0x3CB2C – der Kader des Nationalteams hat 0x77. Länderspiele rechnen mit 7/7, nicht mit den
     /// Vereinswerten der Spieler; der Vereinswert bleibt unverändert.
     /// </summary>
     [Theory]

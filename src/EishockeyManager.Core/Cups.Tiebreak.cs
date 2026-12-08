@@ -15,8 +15,8 @@ namespace EishockeyManager.Core;
 ///   ein Wurf, Endstand h + x : g + y mit zwei Marken; bleibt es gleich (x = y), zählt die Wertung 0x34C76
 ///   (<c>cmp al,[bx+0x5c4c]; jnc</c>: Heim ≥ Gast → Sieg Platz 2k = Heimverein) das Spiel für den Heimverein. Beleg FILE44
 ///   D014: Endspiel 4:4 und 3:3 mit je zwei Marken ohne Managerverein.</item>
-/// <item>[ORIGINAL] Schneller Weg im DEB-Pokal, ungleiches Ergebnis mit offener Paarung dahinter (RR-01, 
-///   <see cref="MatchEngine.DebCupExtraRoll"/>): 0x32AA3 meldet die offene Paarung (0:0 → 30:0 → 60:0, 0x32B23/0x32B3F) als
+/// <item>[ORIGINAL] Schneller Weg im DEB-Pokal, ungleiches Ergebnis mit offener Paarung dahinter
+///   (<see cref="MatchEngine.DebCupExtraRoll"/>): 0x32AA3 meldet die offene Paarung (0:0 → 30:0 → 60:0, 0x32B23/0x32B3F) als
 ///   Gleichstand, 0x376F0 würfelt bis Heim + x ≠ Gast + y (0x37724–0x37748), 0x3775D eine Marke; Sieger nach der Summe (0x34C76).
 ///   Nur die ersten beiden gerechneten Paarungen eines Termins (60:0 erkennt die Markierung nicht mehr).</item>
 /// <item>[ORIGINAL] Minutenweg (C07, A098/A482; Beleg <c>c07_marken.py</c>, re-abweichungen C07): 0x32AA3 markiert nach Minute 60 bei
@@ -49,8 +49,8 @@ public static class CupMatch
     /// Endstand und Marken aus dem Spielbericht (C07): 0 = reguläre Spielzeit (oder Spielwertung), 1 = in der Verlängerung
     /// entschieden (Minutenweg), 2 = Penaltyschießen (Endstand = Gleichstand + Penaltytore) bzw. Zusatzwurf des schnellen Wegs
     /// (<see cref="MatchReport.FastCupPath"/>) bei eigenem Gleichstand; im DEB-Pokal (<paramref name="debCup"/>) zählt dort ein
-    /// stehender Gleichstand für den Heimverein (0x34C76). Zusatzwurf des DEB-Pokals bei ungleichem Ergebnis (RR-01,
-    /// <see cref="MatchEngine.DebCupExtraRoll"/>): Endstand = Ergebnis + Wurf, eine Marke, Sieger nach der Summe.
+    /// stehender Gleichstand für den Heimverein (0x34C76). Zusatzwurf des DEB-Pokals bei ungleichem Ergebnis
+    /// (<see cref="MatchEngine.DebCupExtraRoll"/>): Endstand = Ergebnis + Wurf, eine Marke, Sieger nach der Summe.
     /// </summary>
     public static (KnockoutMatch Match, int Marks) FromReport(int day, Club home, Club away, MatchReport report,
         bool debCup = false)
@@ -59,7 +59,7 @@ public static class CupMatch
         var (hg, ag) = (report.HomeGoals, report.AwayGoals);
         if (debFastPath && !report.Forfeit && hg != ag && report.ShootoutGoals is { } roll)
         {
-            // RR-01: [ORIGINAL] Zusatzwurf für eine ungleiche Paarung, hinter der am Termin noch eine offene steht
+            // [ORIGINAL] Zusatzwurf für eine ungleiche Paarung, hinter der am Termin noch eine offene steht
             // (0x32AA3 meldet 0:0 bzw. 30:0 als Gleichstand, 0x376F0 würfelt bis Heim + x ≠ Gast + y, 0x3775D eine Marke); der
             // Sieger folgt der Summe (0x34C76 nach Abzug der Marke, 0x34C06–0x34C2A) und kann kippen.
             var (sumHome, sumAway) = (hg + roll.Home, ag + roll.Away);

@@ -10,8 +10,8 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (ui-meldungen): Aufrufer in fremden Dateien auf die Bausteine <see cref="OriginalDialog"/> (Datei 0x4C246)
-/// und <see cref="ShortMessage"/> (Datei 0x0C0B8) umgestellt – Lage nach <c>docs/archiv/analyse/re-meldungen.md</c> §B/§C (Symbolfelder
+/// Aufrufer in fremden Dateien nutzen die Bausteine <see cref="OriginalDialog"/> (Datei 0x4C246)
+/// und <see cref="ShortMessage"/> (Datei 0x0C0B8) – Lage nach <c>docs/archiv/analyse/re-meldungen.md</c> §B/§C (Symbolfelder
 /// bei x 83/212, y 112; Fenster ab 75 | 107; Knöpfe 94/164 | 166). Gegenbeispiele (vorher): „?“-Felder bei 82/84 | 110–111 mit
 /// Lichtkante, eigene Rahmen, Meldungen mit Klick zu schließen.
 /// </summary>
@@ -137,7 +137,7 @@ public class OriginalDialogCallersTests
     [Fact]
     public void MessageBox_MoreThanFourLines_ShowsSecondPage_ThenCloses()
     {
-        // (ui-meldungen UM-3): Seiten zu vier Zeilen im Fenster 0x4C246 statt des früheren Rahmens.
+        // Seiten zu vier Zeilen im Fenster 0x4C246 statt des früheren Rahmens.
         var box = new MessageBox();
         box.Show("a", "b", "c", "d", "e");
         Assert.True(box.Visible);
@@ -257,7 +257,7 @@ public class OriginalDialogCallersTests
     [InlineData(TransferResult.Impossible)]
     public void TransferScreen_ShortMessages(TransferResult result) => Assert.True(TransferScreen.IsShortMessage(result));
 
-    /// <summary>MU-02: Die Sperre in der Aufstellung ist eine Kurzmeldung (0x0C0B8). Text seit E2:
+    /// <summary>MU-02: Die Sperre in der Aufstellung ist eine Kurzmeldung (0x0C0B8). Text:
     /// Listenklick → „Spieler ist“ / „Gesperrt.“ (Datei 0x40E01); „noch gesperrt !“ gehört zum Klick auf den Platz (0x40B55).</summary>
     [GameDataFact]
     public void Lineup_Suspended_IsShortMessage()

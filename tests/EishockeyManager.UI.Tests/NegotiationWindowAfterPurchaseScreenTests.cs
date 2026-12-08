@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 1 über die Oberfläche: Verhandlungsfenster nach einem angenommenen Kauf
+/// Über die Oberfläche: Verhandlungsfenster nach einem angenommenen Kauf
 /// (em.exe 0x4786A, y = 0) und Verhandlungen ausgelaufener Verträge nach „Erhaltene Prämien“ (0x26F20, 0x27D91).
 /// </summary>
 public class NegotiationWindowAfterPurchaseScreenTests

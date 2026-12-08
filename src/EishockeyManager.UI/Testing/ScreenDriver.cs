@@ -83,14 +83,14 @@ public sealed class ScreenDriver
         if (clubIndex is { } club)
         {
             Click(150, 60);
-            // kader-start (R-K5, L13): die Vereinsauswahl zeigt die Startmischung – Seite und Zelle beim Bildschirm erfragen.
+            // Die Vereinsauswahl zeigt die Startmischung – Seite und Zelle beim Bildschirm erfragen.
             var (page, slot) = (Host.Current as SetupScreen ?? throw new InvalidOperationException("Keine Spielvorbereitung."))
                 .CellOf(club);
             for (var p = 0; p < page; p++)
                 Wheel(-1);
             var c = SetupScreen.ClubCell(slot);
             Click(c.X + 5, c.Y + 5);
-            // kader-start (U15-a, L13): Start-Liga = Liga des Vereins (ohne Liga: Oberliga), damit er dort bleibt (Datei 0x29C3B).
+            // Start-Liga = Liga des Vereins (ohne Liga: Oberliga), damit er dort bleibt (Datei 0x29C3B).
             for (var l = 0; l < (int)(Core.NewGame.DatabaseLeague(club) ?? Core.League.Oberliga); l++)
                 Click(SetupScreen.ArrowDown(2).X + 5, SetupScreen.ArrowDown(2).Y + 3);
         }
@@ -179,7 +179,7 @@ public sealed class ScreenDriver
     /// <summary>
     /// Einen Schritt weiter, wo immer man steht: im Hauptmenü <see cref="NextDay"/>, sonst Enter (Spieltag,
     /// Meldungen, Auslosung …). Für Schleifen, die viele Tage durchlaufen. Die Leertaste hat im Remake keine
-    /// Weiter-Funktion mehr (31.10.2026).
+    /// Weiter-Funktion.
     /// </summary>
     public void Advance()
     {

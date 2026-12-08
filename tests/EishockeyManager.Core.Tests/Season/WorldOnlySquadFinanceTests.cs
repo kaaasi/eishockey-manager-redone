@@ -12,7 +12,7 @@ namespace EishockeyManager.Core.Tests;
 /// −1.530.327 DM, `emtool hok dump`): Monatsabschlüsse April bis August mit den Gehältern des Kaders von Satz 0.
 /// </summary>
 /// <remarks>
-/// Teil 4 (Rest): Tag 0 im Modus „nur Weltkugel“. [ORIGINAL] Spielbeginn und Saisonwechsel springen im
+/// Tag 0 im Modus „nur Weltkugel“. [ORIGINAL] Spielbeginn und Saisonwechsel springen im
 /// Modus 1 ohne Tageslauf zum ersten WM-Tag (Datei 0x54CEE–0x54D38: Zähler weiter, dann 0x553FF → Schleife 0x55570); der Halt
 /// dort ist der gesicherte Stand (FILE11, FILE21), dessen Tageswechsel als gerechnet gilt (Import: <c>DayOpened</c> = true). Zu
 /// rechnen gibt es an diesem Tag nichts (<c>OpenWorldOnlyLoopDay</c> erst ab dem Tag danach).
@@ -60,7 +60,7 @@ public class WorldOnlySquadFinanceTests
         HokCompare.Import(OriginalImportTests.OriginalSave(file + ".HOK"), ClubDatabase.Load(TestGameData.Load()), seed);
 
     /// <summary>
-    /// Regressionstest (rot vor Teil 3: Remake 500.000 DM, Gehalt und Preis neu bewertet): FILE20 → FILE21 trifft das Konto des
+    /// Regressionstest (vorher rot: Remake 500.000 DM, Gehalt und Preis neu bewertet): FILE20 → FILE21 trifft das Konto des
     /// Originals auf 1 % der Änderung (gemessen: −1.532.012 zu −1.530.327 DM bei allen Saaten), Gehalt und Preis des Kaders von
     /// Satz 0 bleiben wie im Original stehen (der Import übernimmt den Kader, statt den Vereinskader neu zu bewerten).
     /// </summary>

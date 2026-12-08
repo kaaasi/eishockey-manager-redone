@@ -58,8 +58,7 @@ public sealed class LiveSession : ILiveMatchDriver
     public HashSet<(int Day, MatchCompetition Competition)> LiveDays { get; } = [];
 
     /// <summary>
-    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="GameState.StepsSoFar"/>, Kopie beim Halt;
-    ///); ohne Halt leer.
+    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="GameState.StepsSoFar"/>, Kopie beim Halt); ohne Halt leer.
     /// </summary>
     public IReadOnlyList<SeasonStep> StepsBeforeDay { get; private set; } = [];
 

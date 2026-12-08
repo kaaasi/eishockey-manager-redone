@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Taktik des Nationalteams ohne Startwert (nationalteam-2): Paarungsansicht WM.</summary>
+/// <summary>Taktik des Nationalteams ohne Startwert: Paarungsansicht WM.</summary>
 internal static class Nationalteam
 {
     /// <summary>

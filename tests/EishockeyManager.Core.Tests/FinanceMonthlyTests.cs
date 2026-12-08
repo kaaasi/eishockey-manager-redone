@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Teil „Monatsabschluss“: Grundeinnahmen, Grundausgaben, Stadionunterhalt, Startstadion und
 /// Zinslauf gegen die Werte aus em.exe und den Referenzbildern (Belege: docs/finanzen-rekonstruktion.md).
-/// Gegen den Stand 5f8e02a rot (dort Pauschalen je Liga).
+/// Das Original rechnet die Werte je Verein, nicht als Pauschale je Liga.
 /// </summary>
 public class FinanceMonthlyTests
 {

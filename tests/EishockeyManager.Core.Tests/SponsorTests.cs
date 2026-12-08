@@ -82,7 +82,7 @@ public class SponsorTests
     [Fact]
     public void Offers_AtStartForEveryPartner_WithinTheOriginalEnvelope()
     {
-        // /finanzen-werbung: Bei einem Spiel über eine Saison bekommt beim Spielstart jede Art und jeder
+        // Bei einem Spiel über eine Saison bekommt beim Spielstart jede Art und jeder
         // Partner ein Angebot ohne Würfeln (em.exe 0x2A051); Beträge liegen zwischen den Grenzen der Angebotsformel
         // (0x3FC1A) für die beim Start gespeicherte Bewertung (0x97CE).
         // Im ersten Menü ist der Tageswechsel zu Tag 0 gerechnet; dessen Tagesabschluss

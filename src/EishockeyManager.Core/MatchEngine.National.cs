@@ -13,7 +13,7 @@ public static partial class MatchEngine
     ///   Angriff aus der Automatik der Spielvorbereitung 0x8365 „ohne Blick auf die Modi“.</item>
     /// <item>[ORIGINAL] Land des Bundestrainers (0x16 = 6): Managerverein mit Kader (<see cref="NationalSquad"/>), Taktik
     ///   des Nationalteams (<see cref="GameState.NationalTactics"/>; Einsatz 0x977F/0x98F8, Taktik 0x939A, Reihenwechsel
-    ///   0x8EF2), Strafspieler aus dem Kader (0x378C5, R8W3I-06), unter 8 fitten Kaderspielern keine Strafen (0x358FF).
+    ///   0x8EF2), Strafspieler aus dem Kader (0x378C5), unter 8 fitten Kaderspielern keine Strafen (0x358FF).
     ///   [ORIGINAL] Managerwert der Strafen (A084): <see cref="NationalPenaltyManagerValue"/>.</item>
     /// <item>[ORIGINAL] Satz des Bundestrainers (Manager 5, A424/A097; <see cref="NationalCoach.ManagerRecord"/>):
     ///   Verletzungen 0x38B8F mit Satz 5 (Datei 0x38BE3–0x38BF0: nur mit Verein DGROUP 0x9EDA ≤ 0x3F, also im Amt; nach den
@@ -68,7 +68,7 @@ public static partial class MatchEngine
     /// Managerwert des Bundestrainers (A424). [ORIGINAL] 0x952C mit Manager 5 schreibt DGROUP 0x974B + 5 · 0x1AF wie für jeden
     /// Manager (<see cref="ManagedTeamValues"/>: clamp(d / 5 + 20, 0, 40), bei weniger als neun aufgestellten und eingesetzten
     /// Kaderplätzen 100, Datei 0x9690–0x96A8). [APPROX] Wie bei den Vereinen aus dem Stand des Spiels gerechnet (zwischen
-    /// Tageslauf und Spiel ändert sich die Aufstellung nicht; R8W3I-05).
+    /// Tageslauf und Spiel ändert sich die Aufstellung nicht).
     /// </summary>
     public static int NationalManagerValue(LiveSquad squad) =>
         ManagedTeamValues(squad, nineOrMore: OriginalMinutes.LineupPlayers(squad) >= GameState.MinimumPlayers).ManagerValue;
@@ -77,7 +77,7 @@ public static partial class MatchEngine
     /// Spielvorbereitung 0x8365 eines Länderspiels (A494). [ORIGINAL] Der Spieltagsablauf 0x36B5D ruft
     /// 0x8365 für jede Paarung der Wettbewerbe (Datei 0x36F27 Heim, 0x36F5A Gast; WM-Gruppe, WM-Endrunde und
     /// Freundschaftsspiel 0x30365 laufen über 0x36B5D) und nimmt Länder nicht aus – Ablauf wie bei den Vereinen
-    /// (<see cref="PrepareMatch"/>/):
+    /// (<see cref="PrepareMatch"/>):
     /// <list type="number">
     /// <item>Stärke 0x368B1 beider Länder mit dem stehenden Einsatz 0x26 aus ihrem letzten Spiel
     ///   (<see cref="GameState.NationalMatchStrength"/>; Datei 0x9C66), zuerst Gast, dann Heim; der Gast vergleicht danach mit
@@ -211,7 +211,7 @@ public static partial class MatchEngine
     /// Poolfeld Spiele +0x1C nur bei Wettbewerb 0 (Datei 0x5492E–0x54948), Tore in +0x03/+0x22 (Datei 0x542F4–0x54333), Strafen in +0
     /// bzw. +1 des Platzes aus 0x378C5 (Datei 0x35B7D–0x35B8E). Die Vereinsplätze der Spieler bleiben unberührt; am Spieler selbst
     /// (Poolfelder) zählen nur Tore +0x1B (Datei 0x542C1–0x542F0) und Vorlagen +0x1F (Datei 0x5424E–0x5427A).
-    /// [ORIGINAL] Seit Teil 3 (A412) führt das Remake den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
+    /// [ORIGINAL] Das Remake führt (A412) den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
     /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen, Gegentore und
     /// Minuten des Torhüters am Spieler im Verein/Pool (Poolfelder +0x1F). [APPROX] Das Spielerfeld Tore +0x1B führt das Remake nicht
     /// getrennt (siehe <c>CreditLineup</c>); Gegentore stehen im Remake am Spieler (Poolfeld +0x1B des Torhüters nicht gelesen).

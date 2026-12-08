@@ -52,8 +52,7 @@ public sealed class OriginalSaveWriter
     /// Leitet Spielstand-ID, Füllbyte und Startschlüssel aus dem Inhalt ab (SHA-256 über Kopf ohne diese drei Felder und alle Blöcke
     /// im Klartext). Das Original würfelt sie beim Sichern (Datei 0x5BB51, 0x5BC07, 0x5BBF8) und weist das Laden einer ID ab, die in
     /// derselben Sitzung schon geladen oder gesichert wurde („Keinen heutigen Spielstand laden !“, Datei 0x5C572). [APPROX] Aus dem
-    /// Inhalt statt gewürfelt, damit der Export wiederholbar bleibt und verschiedene Stände verschiedene IDs tragen (Review
-    /// 2026-11-10 B4); ID im Bereich der Original-Stände (16 Bit 0x8000–0xFFFF, vorzeichenerweitert).
+    /// Inhalt statt gewürfelt, damit der Export wiederholbar bleibt und verschiedene Stände verschiedene IDs tragen; ID im Bereich der Original-Stände (16 Bit 0x8000–0xFFFF, vorzeichenerweitert).
     /// </summary>
     public void DeriveFromContent()
     {

@@ -172,8 +172,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
     {
         var (save, database) = Load(file);
         var game = GameState.ImportOriginal(save, database, Seed);
-        // R14G3-02: Spieldauer aufheben und vier echte Wechsel auch passiv fordern; Gegenprobe StartNextSeason → GameOver
-        // ohne Wechsel → rot
+        // Spieldauer aufheben und vier echte Wechsel auch passiv fordern; ohne Wechsel endete StartNextSeason in GameOver.
         output.WriteLine($"{file}: Spieldauer im Stand {game.Setup.Duration}");
         game.Setup.Duration = GameDuration.Unbegrenzt;
         var start = game.Season;

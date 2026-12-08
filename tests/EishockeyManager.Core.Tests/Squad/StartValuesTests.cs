@@ -116,8 +116,8 @@ public class StartValuesTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (Abnahme 3): stärkste Startbasis (Bundesliga, Oberes Drittel = 87) und schwächste (Oberliga,
-    /// Abstiegskampf = 21), je passiv und aktiv über vier Saisonwechsel mit den Prüfungen der 
+    /// Mehrsaisonprobe: stärkste Startbasis (Bundesliga, Oberes Drittel = 87) und schwächste (Oberliga,
+    /// Abstiegskampf = 21), je passiv und aktiv über vier Saisonwechsel mit den Prüfungen auf Kader-Integrität
     /// (kein Spieler verloren oder doppelt, Verträge angekündigt). Die geänderten Abdrücke stehen in
     /// <see cref="RngTwinProbeTests"/>.
     /// </summary>
@@ -176,7 +176,8 @@ public class StartValuesTests
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "T", Level = level, StartLeague = league, StartStrength = strength });
-        // Teil 2: Seed 9 → 12 (anderer Zufallsverlauf ohne Verein 2 als Zufallswahl; bei Seed 9/10 bleibt der aktive Manager unter 18 Spielern).
+        // Seed 12 statt 9: anderer Zufallsverlauf ohne Verein 2 als Zufallswahl; bei Seed 9/10 bleibt der aktive Manager unter
+        // 18 Spielern.
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed: 12);
     }
 }

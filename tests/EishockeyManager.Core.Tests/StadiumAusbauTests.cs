@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (Inventur A041–A043, A047, F090): Stadionausbau nach em.exe Datei 0x3D7F8 (Ausbau im
+/// Inventur A041–A043, A047, F090: Stadionausbau nach em.exe Datei 0x3D7F8 (Ausbau im
 /// Stadionbildschirm) und Datei 0x3D316 (wöchentlicher Baufortschritt), Belege in docs/archiv/analyse/re-geld.md „Stadion“.
 /// Die ersten vier Tests nutzen nur die bisherige Schnittstelle (StartConstruction, Finanzbuch, Stufen) und waren auf dem
 /// Base-Stand rot.
@@ -45,19 +45,12 @@ public class StadiumAusbauTests
     [Fact]
     public void SeveralProjects_BuildInParallel()
     {
-        // Saat 4 statt 3 – mit der Spielvorbereitung 0x8365 ist bei Saat 3 der Nachrichtenspeicher (24 Plätze,
-        // [ORIGINAL] FinanceInbox.Post) voll, als der Zustand fertig wird; die Meldung fällt wie im Original weg. Rückschaltprobe:
-        // alter Code mit Saat 4 rot (dort ist der Speicher voll) – die Probe hängt an der Saat, nicht an.
-        // (A113/A142): Saat 3 statt 4 – mit dem Spielplan über die Satzfolge (Datei 0x4E7C7) ist bei Saat 4 der Speicher
-        // wieder voll (zwei Meldungen); Saaten 1–24: 2 oder 3 Meldungen. Rückschaltprobe: alter Code mit Saat 3 rot (dort ist
-        // der Speicher voll, siehe oben) – die Probe hängt an der Saat.
-        // kader-rest nach Rebase auf main 1d83cc0 (A130): Saat 2 statt 3 – mit der Startbelastung 80–120 (Datei
-        // 0x42E4C) ist bei Saat 3 der Speicher wieder voll (zwei Meldungen); Saaten 1–24: 13 von 24 mit drei Meldungen. Die Probe hängt
-        // an der Saat.
-        // Saat 1 statt 2 – mit dem Lader beim Spielstart (Datei 0x439BB) ist bei Saat 2 der
-        // Speicher wieder voll (zwei Meldungen); Saaten 1–12: 9 von 12 mit drei Meldungen. Die Probe hängt an der Saat.
-        // Saat 2 statt 1 – Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem gemeinsamen Strom;
-        // bei Saat 1 ist der Speicher wieder voll (zwei Meldungen), Saaten 2–6 mit drei Meldungen. Die Probe hängt an der Saat.
+        // Saat 2: Der Nachrichtenspeicher (24 Plätze, [ORIGINAL] FinanceInbox.Post) ist voll, wenn ein Zustand fertig wird; die
+        // Meldung fällt dann wie im Original weg. Die Füllung hängt am Zufallsverlauf: Spielvorbereitung 0x8365, Spielplan über
+        // die Satzfolge (A113/A142, Datei 0x4E7C7), Startbelastung 80–120 (A130, Datei 0x42E4C), Lader beim Spielstart (Datei
+        // 0x439BB), Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz
+        // (Datei 0x42E6B) im gemeinsamen Strom. Bei Saat 1 ist der Speicher voll (zwei Meldungen), bei Saaten 2–6 gibt es drei
+        // Meldungen. Die Probe hängt an der Saat.
         var game = TestGames.Create(2);
         var me = game.ActiveManager;
         me.Money = Rich;
@@ -290,14 +283,14 @@ public class StadiumAusbauTests
                 if (active)
                     built += StartAffordable(game, me, ref started);
                 game.Continue();
-                MessageLog.For(game).Collect(game); // der Nachrichtenspeicher räumt nach drei Tagen (R-K6)
-                // (+ wettbewerbe-spiel): Endet der Verein als Letzter oder Vorletzter in der Oberliga, setzt
-                // em.exe das Konto am 29. April auf 400.000 DM, ohne Buchung (S-K1, Datei 0x562D8; Seed 5 passiv/aktiv in Saison
+                MessageLog.For(game).Collect(game); // der Nachrichtenspeicher räumt nach drei Tagen
+                // Endet der Verein als Letzter oder Vorletzter in der Oberliga, setzt
+                // em.exe das Konto am 29. April auf 400.000 DM, ohne Buchung (Datei 0x562D8; Seed 5 passiv/aktiv in Saison
                 // 4). Die neutrale Differenz zählt außerhalb des Finanzbuchs.
                 if (!keptSet && game.Phase is SeasonPhase.SeasonOver && game.History.Count > year
                     && GameState.KeptInOberliga(game.History[^1], me.ClubIndex))
                 {
-                    // WS-05: wie FinanceCalibrationTests – Konto = 400.000 DM + Prämien des 29. April ff.
+                    // Wie FinanceCalibrationTests – Konto = 400.000 DM + Prämien des 29. April ff.
                     Assert.Equal(GameState.OberligaKeptMoney + game.Finance(me).Book.Current(FinanceCategory.Praemien), me.Money);
                     cumulative += me.Money - (startMoney + cumulative + game.Finance(me).Book.CurrentTotal);
                     keptSet = true;
@@ -322,7 +315,7 @@ public class StadiumAusbauTests
         if (active)
         {
             Assert.True(started >= 5, $"nur {started} Ausbauten");
-            // Der Nachrichtenspeicher räumt nach drei Tagen (pixel-marker): Eine Meldung, die in einem Lauf mehrerer Tage ohne
+            // Der Nachrichtenspeicher räumt nach drei Tagen: Eine Meldung, die in einem Lauf mehrerer Tage ohne
             // Zug entsteht, kann vor der Beobachtung verschwinden – nie mehr Meldungen als fertige Projekte.
             Assert.InRange(reports, 1, started - stadium.Constructions.Count());
         }

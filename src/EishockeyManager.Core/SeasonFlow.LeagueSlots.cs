@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// (S-K6 03.11.2026 = A): Satzfolge der Vereine je Liga wie em.exe.
+/// Satzfolge der Vereine je Liga wie em.exe.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Ligamischung Datei 0x35EDD (Ov 0xF0, Stub 0xF0:0x43; docs/archiv/analyse/re-runde-12.md, „S-K6“), aufgerufen beim
@@ -14,8 +14,7 @@ namespace EishockeyManager.Core;
 /// der Liga-Spielplan (Datei 0x4E7C7, A113; GameState.Spielplan.cs).
 /// Zufallsquelle: Das Original zieht aus lrandom (Datei 0xBFD5, <c>0x38:0x7E5</c>; Datei 0x36013/0x3602E: lrandom(b, b + 11)),
 /// einem eigenen Generator x = (16 · x + 167) mod 4.000.000, dessen Zustand (DGROUP 0xE017) nicht im Spielstand steht
-/// (docs/archiv/analyse/re-runde-13.md). (eigene Zufallsquellen auf
-/// <see cref="GameState.Random"/>): Die 3 · 55 Tausche ziehen je zwei Würfe random(0, 11) aus dem gemeinsamen Strom, am 29. April
+/// (docs/archiv/analyse/re-runde-13.md). Das Remake nutzt den gemeinsamen Strom <see cref="GameState.Random"/>: Die 3 · 55 Tausche ziehen je zwei Würfe random(0, 11) aus dem gemeinsamen Strom, am 29. April
 /// an der Stelle der Mischung (Datei 0x5644E), nach den 40 Würfen der Länder (A825, Datei 0x35EE3–0x35FC9).
 /// [APPROX] lrandom ist nicht nachgebaut (Folge nicht zugexakt). [ORIGINAL] Die Teamwert-Wanderung
 /// zieht unmittelbar davor (Datei 0x56448, <see cref="DriftSeasonEnd"/>).

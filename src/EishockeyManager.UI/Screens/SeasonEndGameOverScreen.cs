@@ -4,7 +4,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Spielende nach der gewählten Spieldauer oder – nur noch bei ausgeschiedenen Managern älterer Spielstände – Entlassung
-/// („hat Sie wegen der hohen Schulden“). Das Spiel selbst entlässt nicht mehr (R688S2-02).
+/// („hat Sie wegen der hohen Schulden“). Das Spiel selbst entlässt nicht mehr.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

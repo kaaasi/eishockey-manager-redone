@@ -62,7 +62,7 @@ public class MatchInjuryTests
         var kind = PlayerInjuries.Inflict(player, inMatch: true, difficulty: 2, random);
         Assert.Equal(2, kind);
         // A066: 0x05B34–0x05B7C senkt die Form im Pool (+0x17), nicht die des Kaderplatzes (FILE24
-        // STEFAN 52 / 42). Rückschaltprobe: MatchEngine.Injuries.cs von e1476e6 → Form 38, PoolForm null (rot).
+        // STEFAN 52 / 42).
         Assert.Equal(50, player.Form);
         Assert.Equal(38, player.PoolForm);
         Assert.Equal(3, player.InjuredGames);
@@ -96,8 +96,8 @@ public class MatchInjuryTests
         var b = club.Players[1];
         a.InjuredGames = 2;
         b.InjuredGames = PlayerInjuries.Permanent;
-        // (R14NT4-03): Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also Remake-Tage 6, 13, 20, 27.
-        // Früher über den Heilweg GameState.HealInjuries ohne Aufrufer ab Tag 12 (K4); jetzt der Tageslauf über die Zeitleiste
+        // Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also Remake-Tage 6, 13, 20, 27.
+        // Der Tageslauf über die Zeitleiste heilt
         // ab Spielbeginn: nach dem ersten Heiltag (6) eine Woche weniger, nach dem zweiten (13) geheilt.
         TestSeason.RunThroughDay(game, 6);
         Assert.True(game.Day < 13, $"Tag {game.Day}");
@@ -216,8 +216,8 @@ public class MatchInjuryTests
         {
             // A080: Aufstellung je Spiel statt einmal vor allen sechs – mit der
             // Spielvorbereitung aus den Vereinsfeldern (Datei 0x097F3, anderer Einsatz, anderer Zufallsverlauf) ändert sich die
-            // Aufstellung bei Saat 3 zwischen den Spielen (Torschütze des fünften Spiels steht in Block 2, eingesetzt). Die Probe hing an
-            // der Saat; mit MatchEngine.Live.cs von f3490bd ist sie so ebenfalls grün.
+            // Aufstellung bei Saat 3 zwischen den Spielen (Torschütze des fünften Spiels steht in Block 2, eingesetzt). Die Probe hängt
+            // an der Saat.
             var lineup = club.Lineup.Players.ToHashSet();
             var opponent = game.Clubs[(club.Index + 1 + round) % 12];
             var before = club.Players.Sum(p => p.Goals);

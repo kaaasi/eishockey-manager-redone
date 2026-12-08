@@ -13,7 +13,7 @@ public sealed partial class GameState
     /// Ihnen … DM“ (DGROUP 0x134D–0x1359); bei Laufbahnende (+0x0D = 0xFF, Saisonende 0x2772B–0x277DE) · 60 und „NAME ist
     /// invalide.“ (0x135D). Ohne Versicherung (+0x30 = 0) keine Zahlung (0x752D, 0x38D46). [APPROX] Das Original schreibt den
     /// Betrag ohne Buchungsaufruf aufs Konto (0x7147); hier als Einnahme der Kategorie Versicherung gebucht.
-    /// Anschluss: Verletzungen gibt es im Remake noch nicht (spielberechnung-komplett, Teil 3: Spiel 0x38D6A, Tagesablauf 0x7542).
+    /// Anschluss im Original: Spiel 0x38D6A, Tagesablauf 0x7542.
     /// </summary>
     /// <returns>gezahlter Betrag in DM, 0 ohne Versicherung.</returns>
     public long PayInsurance(Manager manager, Player p, bool careerEnd)

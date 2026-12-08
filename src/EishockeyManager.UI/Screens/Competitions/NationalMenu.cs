@@ -23,7 +23,7 @@ public static class NationalMenu
     /// „Highscore“ (Platz 6 der Reihe Manager) steht nicht in dieser Liste: Das Original überschreibt den Platz beim
     /// Aufbau (Datei 0x45020–0x4504A) mit „DGROUP 0x256 = 0 oder (Zug Manager 5 und Modus 4)“, siehe
     /// <see cref="CoachHighscoreLocked"/>.
-    /// Videobeleg Modus 4 (Pixelvergleich mit `pixel-verein-bundestrainer`): Reihen Manager
+    /// Videobeleg Modus 4: Reihen Manager
     /// `eisbaeren_f24_00049`, Mannschaft `_00051`, Statistiken `_00053`, Tabellen `_00057` – gleiche Sperren wie hier.
     /// </summary>
     public static readonly IReadOnlySet<string> CoachTiles = new HashSet<string>(StringComparer.Ordinal)

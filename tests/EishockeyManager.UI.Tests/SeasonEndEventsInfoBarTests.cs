@@ -25,11 +25,10 @@ public class SeasonEndEventsInfoBarTests
         // bei Saat 1994 bekommt der Manager keine Prämie, 1993, 1995, 1996 erfüllen die Vorbedingung.
         // Saat 1994 statt 1995 – Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom statt aus FinanceRandom (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), anderer Zufallsverlauf ab dem Spielstart; bei Saat 1995 bekommt der Manager keine Prämie, unter 1993–1998 erfüllen 1994 und 1998 die Vorbedingung.
         // A093: Saat 1995 statt 1994 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 1994 bekommt der Manager keine Prämie, unter 1990–2005 erfüllen alle außer 1992–1994,
-        // 2003 und 2004 die Vorbedingung. Rückschaltprobe: src/ von faa64d2 mit Saat 1995 rot (keine Prämie) – die Probe
-        // hängt an der Saat.
+        // 2003 und 2004 die Vorbedingung. Mit Saat 1995 bliebe die Prämie aus – der Test hängt an der Saat.
         // (A864, A391): Saat 1993 statt 1995 – Verletzung außerhalb des Spiels (Datei
         // 0x07462–0x07548) verschiebt den Zufallsverlauf; bei Saat 1995 bekommt der Manager keine Prämie, bei 1993 erfüllt er die
-        // Vorbedingung. Rückschaltprobe: src/ von ce658d4 mit Saat 1993 rot (alter Verlauf) – die Probe hängt an der Saat.
+        // Vorbedingung. Der Test hängt an der Saat.
         // Saat 1994 statt 1993 – Markt-Takt random(0, 3) je Markt-Platz (A829, Datei
         // 0x07215), anderer Zufallsverlauf ab dem ersten Takttag; bei Saat 1993 bekommt der Manager keine Prämie, unter 1990–2001 erfüllen
         // 1990–1992, 1994, 1996, 1998, 1999, 2001 die Vorbedingung. Die Probe hängt an der Saat.

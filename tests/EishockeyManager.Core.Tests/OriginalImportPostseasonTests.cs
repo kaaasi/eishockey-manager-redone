@@ -5,9 +5,9 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (<c>docs/archiv/reviews/runde-14/2026-11-09-integration-hok-import-r14.md</c>): Play-offs und
-/// Aufstiegsrunden kommen aus dem HOK (DGROUP 0x5D3B, 0xCCA3, 0xCCA4, 0xCCB2 bzw. 0xCFF4, 0xCED8, 0xCDB8, 0xCD88, 0xCD58) statt aus
-/// dem Nachspielen. Gegenbeispiele des Reviews: FILE44 (Platzliste 3 2 0 1), FILE44 → Saisonwechsel = Ligen wie FILE46,
+/// Play-offs und Aufstiegsrunden kommen aus dem HOK (DGROUP 0x5D3B, 0xCCA3, 0xCCA4, 0xCCB2 bzw. 0xCFF4, 0xCED8, 0xCDB8,
+/// 0xCD88, 0xCD58) statt aus
+/// dem Nachspielen. Gegenbeispiele: FILE44 (Platzliste 3 2 0 1), FILE44 → Saisonwechsel = Ligen wie FILE46,
 /// FILE22 → Saisonwechsel = FILE23.
 /// </summary>
 public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
@@ -67,7 +67,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
         var results = save.Block("CCB2");
         Assert.Equal(3, playoffs.Rounds.Count);
         Assert.Equal(clubOf[save.Block("D0E6")[0]], playoffs.Champion);
-        // Plätze der Paarungen je Runde in Platzfolge (wie Playoffs.Rounds; vorher [0, 4, 2, 6] für die alte Paarung).
+        // Plätze der Paarungen je Runde in Platzfolge (wie Playoffs.Rounds).
         int[][] pairSlots = [[0, 2, 4, 6], [8, 10], [12]];
         var all = new List<KnockoutMatch>();
         for (var round = 0; round < 3; round++)
@@ -187,7 +187,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Mehrsaisonprobe nach dem Import aller Original-Stände (Auftrag Schritt 9): vier Saisonwechsel mit
+    /// Mehrsaisonprobe nach dem Import aller Original-Stände: vier Saisonwechsel mit
     /// aktiven Managern (Konto mindestens 2 Mio. DM, Kader gehalten) ohne Ausnahme, Spielerkennungen gültig, Ligen zu je zwölf
     /// Vereinen. Stände mit Spieldauer „eine Saison“ enden vorher (GameOver).
     /// </summary>
@@ -223,7 +223,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
                         Assert.Equal(GameState.ClubsPerLeague, game.Clubs.Count(c => c.League == league));
             }
             output.WriteLine($"{Path.GetFileName(path)}: {start} → {game.Season}, {changes} Wechsel, {game.Phase}, Dauer {game.Setup.Duration}");
-            // R14G4-04: GameOver nur, wenn die Spieldauer des Stands erreicht ist, sonst vier echte Wechsel; Gegenprobe
+            // GameOver nur, wenn die Spieldauer des Stands erreicht ist, sonst vier echte Wechsel; Gegenprobe
             // StartNextSeason → GameOver ohne Wechsel → rot
             if (game.Phase == SeasonPhase.GameOver)
                 Assert.True(game.SeasonLimit is { } limit && game.History.Count >= limit,
@@ -234,7 +234,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// R14G4-03: Teilnehmer und Ergebnisse je Stand gegen die HOK-Felder – Aufstiegsrunden (0xCFFC, gespielte Termine
+    /// Teilnehmer und Ergebnisse je Stand gegen die HOK-Felder – Aufstiegsrunden (0xCFFC, gespielte Termine
     /// 0xCED8/0xCDB8), Play-offs (Plätze 0x5D3B je Runde, Tore 0xCCB2 der laufenden Runde, Siege 0xCCA4). Gegenprobe Aufruf
     /// ApplyPostseason(save, clubOf) auslassen → nachgespielte Teilnehmer/Ergebnisse → rot.
     /// </summary>

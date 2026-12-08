@@ -19,7 +19,7 @@ VERBOTEN = re.compile(
     r"|\bR[0-9]*[A-Z]+[0-9]*-[A-Z]*[0-9]"  # Prüf-IDs wie R14NT4-01
     r"|\bR[0-9]+-[A-Z][0-9]"  # Entscheidungs-IDs wie R15-E4
     r"|\bReview [0-9]{4}-|\b(?:seit|bis|vor|ab|Seit|Bis|Vor|Ab|Stand|Neu in) Runde [0-9]+(?![0-9x])"
-    r"|(?<![\w/.-])(?:" + SPUREN + r")(?:-[a-z0-9äöü]+)+"  # Spurnamen wie kader-rest
+    r"|(?<![\w/.-])(?:" + SPUREN + r")(?:-[a-z0-9äöü]+)+(?![a-z0-9äöü-]|\.md)"  # Spurnamen wie kader-rest
     r"|\bTeil [0-9]+\b"  # Teil 4 einer Spur
     r"|Entscheidung (?:Leitstelle|Nutzer)|\bLeitstelle\b|Nachprüfung|\bRebase auf\b|\bFixlauf\b|\bMerge mit main\b"
     r"|\bRunde [0-9]+ \((?:[a-z]+-)"  # Projektrunde mit Spurname
@@ -27,6 +27,7 @@ VERBOTEN = re.compile(
     r"|\b(?:Nutzer|Integration|Review) R?[0-9]{1,2}\b|\bNutzer [0-9]{1,2}\.[0-9]{1,2}\."
     r"|\b[0-9]{1,2}\.[0-9]{1,2}\.2026\b"  # Datum eines Projektbeschlusses
     r"|\bReview\b"
+    r"|(?<![\w`])`?(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,10}`?(?![\w])"  # Commit-Kennung wie 5f8e02a
 )
 
 
@@ -55,7 +56,7 @@ def main() -> int:
     for ordner in ("src", "tests"):
         for datei in sorted((wurzel / ordner).rglob("*.cs")):
             for nr, zeile in enumerate(datei.read_text(encoding="utf-8-sig").splitlines(), 1):
-                k = kommentar(zeile)
+                k = re.sub(r"<c>[^<]*</c>", "", kommentar(zeile))  # Code-Bezeichner (Ablaufnamen) sind erlaubt
                 if k and VERBOTEN.search(k):
                     print(f"{datei.relative_to(wurzel)}:{nr}: {k.strip()[:140]}")
                     treffer += 1

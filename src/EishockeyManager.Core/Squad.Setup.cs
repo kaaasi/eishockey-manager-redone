@@ -66,7 +66,7 @@ public static class SquadSetup
     {
         var random = ComputerSquadSource(seed);
         // Spielerpool vor den Kadern; seine Datenbankspieler fehlen dann den
-        // Computervereinen (jeder Name nur einmal 01.11.2026). (A212): gemeinsamer Strom.
+        // Computervereinen (jeder Name nur einmal; A212: gemeinsamer Strom).
         game.TransferMarket.ReservePool(game, managerSlots: !forImport); // Import ohne Managerplätze
         var startLeague = StartLeagues(game);
         var startBase = startLeague.ToDictionary(e => e.Key, e => StartBase(e.Value.League, e.Value.Strength));

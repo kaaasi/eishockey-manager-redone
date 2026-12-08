@@ -13,8 +13,8 @@ namespace EishockeyManager.Core;
 public sealed record TransferPurchase(TransferListing Listing, Manager Buyer, long Offer, int Years, int Salary)
 {
     /// <summary>
-    /// Zufallswerte des neuen Kaderplatzes, gezogen beim Annehmen vor der Verhandlung ([ORIGINAL] Datei 0x477E7 → 0x42CB1 vor 0x4786A;
-    ///). Null: beim Abschluss ziehen.
+    /// Zufallswerte des neuen Kaderplatzes, gezogen beim Annehmen vor der Verhandlung ([ORIGINAL] Datei 0x477E7 → 0x42CB1 vor 0x4786A).
+    /// Null: beim Abschluss ziehen.
     /// </summary>
     public SlotStart? NewSlot { get; init; }
 

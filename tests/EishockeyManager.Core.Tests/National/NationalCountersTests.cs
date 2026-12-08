@@ -3,9 +3,9 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Review-Befund Spiele des Nationalteams (Freundschaftsspiel, WM) zählen Spiele, Tore, Vorlagen, Strafen
+/// Spiele des Nationalteams (Freundschaftsspiel, WM) zählen Spiele, Tore, Vorlagen, Strafen
 /// und Torhüterwerte bei den Spielern der Aufstellung des Bundestrainers – wie bei einem Managerverein.
-/// Gegenprobe aus dem Review: vorher blieben alle Kadersummen 0.
+/// Ohne die Zählung blieben alle Kadersummen 0.
 /// </summary>
 public class NationalCountersTests
 {

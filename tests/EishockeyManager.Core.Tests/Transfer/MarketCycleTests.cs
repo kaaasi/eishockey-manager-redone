@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 4: Transfermarkt-Takt (Inventur A256, A257, A381, F109; P2 Nr. 4).
+/// Transfermarkt-Takt (Inventur A256, A257, A381, F109; P2 Nr. 4).
 /// Listenwechsel und Angebotswurf täglich (em.exe 0x54E71, 0x072DD), bietender Verein nach 0x059B8, Kontoleiste nach 0x463CC.
 /// Vorher rot: Der Markt lief nur je gespieltem Ligaspieltag, der Bieter war ein beliebiger Ligaverein, die Leiste zeigte
 /// Schulden und Anlagen fest 0 DM.
@@ -42,7 +42,8 @@ public class MarketCycleTests
     /// Ligaspieltage / 4 (alter Takt: 44 Würfe, im Mittel 11 Wechsel).
     /// </summary>
     /// <remarks>
-    /// Die Zahl der Halte hängt am Spielverlauf (Saaten 1–40: 11–27); deshalb Mittel über zwölf Saaten (13.11.2026 gemessen: Saaten 1–12 je 14–23, Mittel 18,7; Anteil Wechsel je Halt 0,27)
+    /// Die Zahl der Halte hängt am Spielverlauf (Saaten 1–40: 11–27); deshalb Mittel über zwölf Saaten (Saaten 1–12 je 14–23,
+    /// Mittel 18,7; Anteil Wechsel je Halt 0,27)
     /// gegen die Regel: Mittel über 15 und Anteil je Halt nahe 1/4. Rückschaltprobe: Wurf nur an jedem zweiten Wechseltag → Mittel 10,4, rot.
     /// </remarks>
     [Fact]
@@ -78,7 +79,7 @@ public class MarketCycleTests
     /// Spielerstärke (|Δ| &lt; random(2, 10) in den ersten 100 Versuchen).
     /// </summary>
     [Theory]
-    [InlineData(4)] // 3: mit dem Lader beim Spielstart (Datei 0x439BB) stehen dort schon 10 Spieler auf dem Markt
+    [InlineData(4)] // Saat 4: bei Saat 3 stehen mit dem Lader beim Spielstart (Datei 0x439BB) schon 10 Spieler auf dem Markt
     [InlineData(7)]
     [InlineData(11)]
     public void MarketBidder_FollowsOriginal(int seed)
@@ -153,7 +154,7 @@ public class MarketCycleTests
     [InlineData(true)]
     public void MultiSeason_FourChanges_DailyMarket(bool active)
     {
-        // pool auf main 846e515: Saat 14 statt 21 – und hält Saat 21 nur 19 Wechsel (Saaten
+        // Saat 14 statt 21 – bei Saat 21 hält der Test nur 19 Wechsel (Saaten
         // 1–30: 13–27, über 22 nur 11, 14, 17). Wie oben: die Probe hängt an der Saat, die Grenze bleibt.
         var game = TestGames.Create(14);
         var manager = game.ActiveManager;

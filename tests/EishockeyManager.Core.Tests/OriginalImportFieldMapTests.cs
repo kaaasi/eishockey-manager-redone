@@ -67,7 +67,7 @@ public partial class OriginalImportFieldMapTests
     /// genannte Block muss im Importcode (<c>Core/OriginalImport*.cs</c>, Kopf: <c>Formats/OriginalSaveHeader.cs</c>) gelesen werden –
     /// als <c>Block("…")</c> bzw. als Zeichenkette – und jeder Versatz <c>+0x…</c> der Quelle als Hexzahl im Importcode vorkommen.
     /// Vorher führte die Karte z. B. `D0C1`, `CD58`, `0387` und `965B+0x117` als belegt, ohne dass ein Import sie las.
-    /// Nachprüfung Kommentare zählen nicht (<see cref="StripComments"/>); vorher erfüllte ein Versatz, der nur im Kommentar
+    /// Kommentare zählen nicht (<see cref="StripComments"/>); vorher erfüllte ein Versatz, der nur im Kommentar
     /// über der Codezeile stand (0x117/0x128 bei <c>ImportConstruction</c>), die Prüfung auch ohne die Codezeile.
     /// </summary>
     [Fact]

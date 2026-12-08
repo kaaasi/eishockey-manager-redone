@@ -105,7 +105,7 @@ public class ManagerClubLineupFieldsTests
     [InlineData(9)]
     // A864: Saat 2 → 4. Mit Saat 2 verletzt der neue Wurf außerhalb des
     // Spiels (Datei 0x07462–0x07548) im Tageslauf einen Aufgestellten: „Expected 11, Actual 10“, die Lücke hat FILE46 nicht. Das
-    // ist ein Zufallsfeld, kein Fehler der Aufstellung; Saat 4 zieht ihn nicht. Rückschaltprobe: src/ von ce658d4 + Saat 2 → grün.
+    // ist ein Zufallsfeld, kein Fehler der Aufstellung; Saat 4 zieht ihn nicht.
     [InlineData(4)]
     [InlineData(7)]
     [InlineData(77)]

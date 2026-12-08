@@ -96,7 +96,7 @@ public sealed partial class GameState
         if (RegularSeasonOver)
             return false;
         // Stabil nach Liga sortiert: Die Aufzählungsreihenfolge eines Wörterbuchs hängt von früheren Entnahmen ab und
-        // wäre nach Sichern und Laden eine andere, hier bestimmt sie aber den Zufallsverbrauch (Befund S71-02, #80).
+        // wäre nach Sichern und Laden eine andere, hier bestimmt sie aber den Zufallsverbrauch.
         // [ORIGINAL] alle Paarungen aller Ligen in einer Minutenschleife (0x37A62, Ligen 0 → 2).
         var fixtures = new List<(League League, int Number, int Home, int Away)>();
         foreach (var (league, days) in Schedules.OrderBy(s => s.Key))
@@ -116,12 +116,12 @@ public sealed partial class GameState
                 Results.Add(new MatchResult(league, number, home, away, hg, ag));
                 CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
                 RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
-                EnterLeagueRecords(home, away, hg, ag); // Integration R12 (ui-meldungen): Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)
+                EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)
             }
         }
         UpdateSeriesRecords(); // Rekordserien der Manager (StatisticsClub.cs, 0x50CDB)
         PlayedMatchDays++;
-        SettleFinances(Results.Where(r => r.MatchDay == PlayedMatchDays)); // Paket „manager“ (GameState.Manager.cs)
+        SettleFinances(Results.Where(r => r.MatchDay == PlayedMatchDays)); // (GameState.Manager.cs)
         return true;
     }
 

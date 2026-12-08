@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Ladeeigenheit des Markierungstags (09.11.2026, C: wie im Original): Versatz des
+/// Ladeeigenheit des Markierungstags wie im Original: Versatz des
 /// Tageszählers DGROUP 0x3B7 gegen den Tag des Remakes bis zum Saisonwechsel.
 /// </summary>
 /// <remarks>

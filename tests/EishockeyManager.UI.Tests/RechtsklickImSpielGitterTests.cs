@@ -8,7 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 3 (A678): Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt einen
+/// A678: Anzeige im Live-Gitter. [ORIGINAL] Der Aufstellweg 0x41273 legt einen
 /// Verteidiger, den die rechte Taste in die Torhüterreihe stellt, in die Torzelle <c>[bp−0x2A]</c> des Gitters (Bild
 /// <c>file90_3</c>: „TW 4“, MAYR „IM TEAM“). Die Zelle ist damit belegt (ein Torhüter danach links → „Kein / Platz mehr !“), bis der
 /// nächste Aufbau (Datei 0x40478) ihn nach +0x15 = 1 in die Abwehrhälfte der Reihe 1 ordnet (Bild <c>file90_4</c>).

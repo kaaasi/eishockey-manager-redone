@@ -7,7 +7,7 @@ using EishockeyManager.UI.Screens.Live;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 3 S07 (A874): Länderspiele des Bundestrainers zählen wie beim Verein beim Spielbeginn (Abrechnung
+/// S07 (A874): Länderspiele des Bundestrainers zählen wie beim Verein beim Spielbeginn (Abrechnung
 /// 0x544C0 vor den Minuten am Satz 5, Datei 0x54910–0x5499E) und beim Aufstellen im Spiel sofort (Datei 0x415B7–0x41622), am
 /// Spielende nicht erneut. WM: Feld Europapokal (+0x08/+0x20, Wettbewerb 8).
 /// </summary>

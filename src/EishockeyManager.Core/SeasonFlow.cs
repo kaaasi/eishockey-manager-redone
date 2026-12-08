@@ -153,7 +153,7 @@ public sealed partial class GameState
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
         if (SkipToWorldCup())
         {
-            // [ORIGINAL] Rest (abgleich-rest): Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
+            // [ORIGINAL] Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
             // dort ist der gesicherte Stand (FILE11, FILE21), sein Tageswechsel gilt als gerechnet. OpenWorldOnlyLoopDay rechnet an
             // diesem Tag nichts (Schritte (c)/(d) erst ab dem Tag danach).
             OpenDay(CurrentDay);
@@ -181,7 +181,7 @@ public sealed partial class GameState
     // ---- Anschlusspunkte für andere Pakete (in deren eigener partial-Datei implementieren) -------------
 
     /// <summary>
-    /// Paket „manager“: jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden. Der Tageswechsel
+    /// Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden. Der Tageswechsel
     /// davor läuft in <see cref="OnDayOpen"/>.
     /// </summary>
     partial void OnDayManager(int day);
@@ -223,10 +223,10 @@ public sealed partial class GameState
             OpenDay(0);
     }
 
-    /// <summary>Paket „manager“: neue Saison hat begonnen (Finanzbuch, Stadion …).</summary>
+    /// <summary>Neue Saison hat begonnen (Finanzbuch, Stadion …).</summary>
     partial void OnNewSeasonManager();
 
-    /// <summary>Paket „mannschaft“: neue Saison hat begonnen (Alter, Verträge, Talente …).</summary>
+    /// <summary>Neue Saison hat begonnen (Alter, Verträge, Talente …).</summary>
     partial void OnNewSeasonTeam();
 
     /// <summary>
@@ -346,10 +346,10 @@ public sealed partial class GameState
         var playoffGames = Playoffs.PlayDate(index, day, this, Random);
         PlayoffResults.AddRange(playoffGames);
         var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, this, Random)).ToList();
-        SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung (Paket „wirtschaft“)
+        SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
-        // Wettbewerb 1); Anschluss aus wettbewerbe-spiel Teil 2 (A111).
+        // Wettbewerb 1) (A111).
         RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
             RecordMeeting(g.Home, g.Away, g.HomeGoals, g.AwayGoals);
@@ -451,9 +451,9 @@ public sealed partial class GameState
             Core.WorldCup.MixThrows(Random);
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, this);
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
-        // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht seit Spur
-        // wettbewerbe-regeln Teil 2 3 · 55 · 2 Würfe aus dem gemeinsamen Strom (vorher abgeleitete Quelle SlotSeed, die
-        // Länder standen deshalb dahinter).
+        // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht
+        // 3 · 55 · 2 Würfe aus dem gemeinsamen Strom (die Länder stehen deshalb
+        // dahinter).
         PrepareNextLeagueSlots(record);
 
         // Im Modus „nur Weltkugel“ führt kein Manager einen Verein durch die Saison –
@@ -474,7 +474,7 @@ public sealed partial class GameState
             var league = club.League ?? League.Oberliga;
             var rank = record.FinalTables[league].ToList().IndexOf(club.Index) + 1;
             var events = new List<SeasonEvent>();
-            // [ORIGINAL] (K3, Datei 0x56287–0x56334; DOSBox-Beleg `file16_9`, Teil 5 D3) Bit 0x04 unterdrückt beide Pfeile, Symbol 0.
+            // [ORIGINAL] (K3, Datei 0x56287–0x56334; DOSBox-Beleg `file16_9`) Bit 0x04 unterdrückt beide Pfeile, Symbol 0.
             if (forced.Contains(i))
                 events.Add(SeasonEvent.ForcedRelegation);
             else if (record.PromotedInto.Values.Any(l => l.Contains(club.Index)))
@@ -514,7 +514,7 @@ public sealed partial class GameState
             if (premiumEvents.Contains(SeasonEvent.Promotion))
                 MarkContractsCancellable(manager);
             if (premium > 0)
-                Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“ (Paket „wirtschaft“)
+                Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
             // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
             events.AddRange(SeasonEndYouthEvents(manager));
             record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));

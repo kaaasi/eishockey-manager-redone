@@ -6,7 +6,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>ui-rest Teil 1: Pfeile der Werbung über <see cref="ArrowPair"/> (em.exe Datei 0x2BA72).</summary>
+/// <summary>Pfeile der Werbung über <see cref="ArrowPair"/> (em.exe Datei 0x2BA72).</summary>
 public class AdvertisingArrowTests
 {
     private static (ScreenDriver D, AdvertisingScreen Screen) Open()

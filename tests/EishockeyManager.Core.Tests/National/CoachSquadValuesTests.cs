@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Kader und Werte des Bundestrainers nach der DOSBox-Aufnahme `runde-12`
+/// Kader und Werte des Bundestrainers nach der DOSBox-Aufnahme `runde-12`
 /// (<c>docs/archiv/analyse/re-runde-13.md</c>, Sitzung 1: A009, A010, A023, A085).
 /// </summary>
 public class CoachSquadValuesTests
@@ -148,7 +148,7 @@ public class CoachSquadValuesTests
     /// <summary>
     /// A010: Regressionstest. [ORIGINAL] Volle Reihe → „Kein / Platz mehr !“, keine Verdrängung (DOSBox `file19_08`: RESERVE-
     /// Verteidiger RYAN bei voller Reihe 1). Formation und Zahl der Eingesetzten bleiben, der Reservist bleibt Reservist.
-    /// Angepasst (A490): Bei voller Abwehrhälfte weicht das Original in die Sturmhälfte aus
+    /// A490: Bei voller Abwehrhälfte weicht das Original in die Sturmhälfte aus
     /// (Datei 0x414D3–0x414ED); „voll“ heißt deshalb beide Hälften, mit Torhüter (ohne Torhüter öffnet Reihe 1 einen sechsten
     /// Platz, Datei 0x413DD). Vorher war nur die Abwehrhälfte besetzt.
     /// </summary>

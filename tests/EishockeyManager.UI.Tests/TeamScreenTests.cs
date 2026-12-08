@@ -29,7 +29,7 @@ public class TeamScreenTests
         d.Frames(100); // „Auto-Aufstellung / ist deaktiviert !“ (Datei 0x40ADE) schließt von selbst
         d.Click(60, LineupScreen.FirstRowY + row * LineupScreen.RowPitch + 2);
         Assert.Same(reserveGoalie, club.Lineup.Goalkeeper);
-        d.Frames(100); // (ui-meldungen): Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
+        d.Frames(100); // Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
 
         // Stürmer in die Torhüterreihe: „Der darf da / nicht rein !“, Aufstellung unverändert (Datei 0x40E8F–0x40EB9)
         var forward = rows.First(p => p.Role == PlayerRole.Forward && !club.Lineup.Contains(p));
@@ -38,7 +38,7 @@ public class TeamScreenTests
         d.Click(60, LineupScreen.FirstRowY + rows.IndexOf(forward) * LineupScreen.RowPitch + 2);
         Assert.Same(reserveGoalie, club.Lineup.Goalkeeper);
         Assert.False(club.Lineup.Contains(forward));
-        d.Frames(100); // (ui-meldungen): Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
+        d.Frames(100); // Kurzmeldung 0x0C0B8 ohne Knopf, schließt von selbst (Klick wirkt nicht)
 
         // Linksklick leert (Datei 0x40CF8), Esc geht zurück ins Hauptmenü
         d.Click(defenderSlot.X + 5, defenderSlot.Y + 5);
@@ -86,7 +86,7 @@ public class TeamScreenTests
         var screen = Assert.IsType<TacticsScreen>(d.Host.Current);
         var t = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex].Tactics;
 
-        // Feld bei AUTOM. gesperrt (Startwert 0, A180 kader-start vorher 60)
+        // Feld bei AUTOM. gesperrt (Startwert 0, A180)
         var grund = TacticsScreen.SituationArrows(ScoreSituation.Base, attack: false);
         d.Click(grund.X + 4, grund.Y + 2);
         Assert.Equal(0, t.Effort(0, ScoreSituation.Base));
@@ -126,15 +126,11 @@ public class TeamScreenTests
     [GameDataFact]
     public void Transfer_InfoBuySellAndTalent()
     {
-        // Saat 1994: Mit dem Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf) bietet der
-        // Sponsor bei Saat 1993 nach dem Kauf einen Zuschuss an (0x063BE, etwa jeder siebte Kauf) – das Fenster stünde vor dem
-        // Verkauf. Die Probe hängt an der Saat.
-        // Saat 1995 statt 1994 – Pool (Datei 0x29896), Starttendenz (Datei 0x42E6B) und der Tageslauf 0x07169 (Datei 0x07402–0x07AEF) ziehen aus dem gemeinsamen Strom, anderer Zufallsverlauf;
-        // bei Saat 1994 bietet der Sponsor nach dem Kauf einen Zuschuss an (wie oben), 1993, 1995, 1996 nicht.
-        // Saat 1996 statt 1995 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 1995 bietet der Sponsor nach dem Kauf einen Zuschuss an (wie oben), 1993, 1994, 1996–1998 nicht.
-        // (F08 A512): Saat 1997 statt 1996 – die Baufirmen ziehen im Tagesabschluss
-        // 11 Würfe je Manager (Datei 0x3ED19–0x3ED48), anderer Zufallsverlauf ab Tag 0; bei Saat 1996 bietet der Sponsor nach dem Kauf
-        // einen Zuschuss an (wie oben), 1993–1995, 1997, 1998 nicht.
+        // Saat 1997: Nach dem Kauf bietet der Sponsor hier keinen Zuschuss an (A512, 0x063BE, etwa jeder siebte
+        // Kauf); sonst stünde das Fenster vor dem Verkauf. Von den Saaten 1993–1998 bietet nur 1996 einen an. Das
+        // hängt am gemeinsamen Zufallsstrom (Lader beim Spielstart Datei 0x439BB, Pool Datei 0x29896, Starttendenz
+        // Datei 0x42E6B, Tageslauf 0x07169 Datei 0x07402–0x07AEF, Pokalauslosungen Datei 0x298B1 und 0x43A8C,
+        // Baufirmen im Tagesabschluss mit 11 Würfen je Manager Datei 0x3ED19–0x3ED48); die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1997);
         d.StartNewGame();
         d.OpenTile("Transfer");
@@ -151,8 +147,8 @@ public class TeamScreenTests
         d.Click(PlayerInfoPopup.AhaButton.X + 5, PlayerInfoPopup.AhaButton.Y + 5);
         Assert.False(screen.Info.Visible);
 
-        // Kaufen: Betrag eingeben. Über 130 % des Preises nimmt der Computermarkt immer an (em.exe 0x4991D, Spur
-        // transfer-original; zum geforderten Preis nur mit Wahrscheinlichkeit).
+        // Kaufen: Betrag eingeben. Über 130 % des Preises nimmt der Computermarkt immer an (em.exe 0x4991D;
+        // zum geforderten Preis nur mit Wahrscheinlichkeit).
         manager.Money = 2_000_000;
         var buy = TransferScreen.EntryBuy(0);
         d.Click(buy.X + 5, buy.Y + 2);

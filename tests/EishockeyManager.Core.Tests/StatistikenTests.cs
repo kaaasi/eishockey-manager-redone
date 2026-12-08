@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Ranglisten „Die besten …“ (em.exe 0x25E30), Fair-Play-Tabelle (0x2A1E0) und die
 /// Strafminuten der Ligaspiele (0x35967). Belege in <c>StatisticsPlayers.cs</c> und <c>StatisticsClub.cs</c>.
-/// Gegen Base 10eb6c5 rot (Ranglisten, Fair-Play und Strafminutenzähler fehlten).
+/// Geprüft werden Ranglisten, Fair-Play-Tabelle und Strafminutenzähler.
 /// </summary>
 public class StatistikenTests
 {

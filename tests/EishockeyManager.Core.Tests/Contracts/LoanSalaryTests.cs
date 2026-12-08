@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 2: Gehalt geliehener Spieler (A118) und Forderung aus Stärke und Talent nur noch für
+/// Gehalt geliehener Spieler (A118) und Forderung aus Stärke und Talent nur noch für
 /// Computervereine (A120). [ORIGINAL] Leihe Datei 0x477E7 → 0x42CB1 mit Argument 99: +0x28 = Wert(Gehalt) · random(90, 115) / 100
 /// (Datei 0x42F11–0x42F65), gesichert Datei 0x4783A, nach der Kopie des Markt-Platzes (0x47907) zurückgeschrieben (0x47929–0x47933).
 /// </summary>

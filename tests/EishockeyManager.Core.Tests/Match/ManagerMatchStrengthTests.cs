@@ -29,8 +29,6 @@ public class ManagerMatchStrengthTests
         return s;
     }
 
-    // ---- ------------------------------------------------------------------------------------------------
-
     /// <summary>
     /// Zugfolge des Laders 0x2EF1B genau nachgerechnet (ein Zusatzzug zwischen Kondition und Technik fiel bisher nur
     /// in Abdrucktests auf). Je Verein: Tagesform, dann je Teil Kondition (2 Züge), Technik (2 Züge), Form.
@@ -73,7 +71,7 @@ public class ManagerMatchStrengthTests
             var game = TestGames.Create(seed);
             MatchEngine.EnsureTeamValues(game);
             var club = game.Clubs[game.Managers[0].ClubIndex];
-            // Teil 8 (A068): weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
+            // A068: weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
             club.AutoLineupEnabled = false;
             foreach (var p in club.Lineup.Players.Skip(8).ToList())
                 club.Lineup.Remove(p);
@@ -255,7 +253,7 @@ public class ManagerMatchStrengthTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Modus 4: Minuten-Vorgabe, Reihen mit Vorgabe 0 werden übersprungen. (G6): gezählt wird gegen
+    /// [ORIGINAL] Modus 4: Minuten-Vorgabe, Reihen mit Vorgabe 0 werden übersprungen. Gezählt wird gegen
     /// die umgerechneten Werte (2/0/1/0 → 3/2/3/0, Datei 0x48E62), vorher gegen die Minuten.
     /// </summary>
     [Fact]
@@ -393,13 +391,13 @@ public class ManagerMatchStrengthTests
     [InlineData(true)]
     public void FourSeasonChanges_ManagedMatchesPlausible(bool active)
     {
-        // (Tageszähler 0x3B7, anderer Zufallsverlauf): Saat 3 → 4. Mit Saat 3 ein 21:0 gegen Verein 2 bei vollständiger
+        // Tageszähler 0x3B7 (anderer Zufallsverlauf): Saat 3 → 4. Mit Saat 3 ein 21:0 gegen Verein 2 bei vollständiger
         // Aufstellung samt Torhüter (Belastung im Mittel 130), also kein fehlender Torhüter; Saat 4 bleibt unter 20 Toren.
         // A101: Penaltyschießen der markierten Managervereine Schuss für Schuss, anderer
         // Zufallsverlauf; mit Saat 4 ein Spiel mit 20 Toren (aktiv). Saat 4 → 5; alter Code mit Saat 5 ebenfalls grün (geprüft).
         // Saat 6 statt 5 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 5 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
+        // ersten Ligaspieltag; mit 5 ist die Vorbedingung verfehlt. Die Probe hängt an der Saat.
         var game = GameModeTests.Create(6, true, true, 2, 30);
         long goals = 0, games = 0, maxGoals = 0;
         RngTwinProbeTests.Run(game, active, beforeChange: g =>

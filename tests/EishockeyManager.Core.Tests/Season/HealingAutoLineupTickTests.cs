@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 2: gesammelte P3 aus den Reviews (R688S2-03).
+/// Heilung und automatische Aufstellung am Takttag des Hauptwegs.
 /// </summary>
 public class HealingAutoLineupTickTests
 {
@@ -13,7 +13,7 @@ public class HealingAutoLineupTickTests
     private static IEnumerable<int> DaysBetween(int from, int to) => Enumerable.Range(from + 1, Math.Max(0, to - from));
 
     /// <summary>
-    /// (Rückmutation 3): Ein verletzter eigener Spieler auf der Transferliste (außerhalb des Kaders) heilt im Hauptweg am
+    /// Ein verletzter eigener Spieler auf der Transferliste (außerhalb des Kaders) heilt im Hauptweg am
     /// Takttag mit Zähler ≡ 0 (mod 7) über den Markt-Teil von 0x07169 (Datei 0x072A0–0x072CB). Rot ohne die Heilung in
     /// <c>DailyRunMarket</c>: <c>HealUnmanaged</c> lässt Managervereine aus.
     /// </summary>
@@ -42,7 +42,7 @@ public class HealingAutoLineupTickTests
     }
 
     /// <summary>
-    /// (Rückmutationen 1 und 2): Mit „automatisch aufstellen“ stellt der Hauptweg nur am Takttag (Ende von 0x07169, Datei
+    /// Mit „automatisch aufstellen“ stellt der Hauptweg nur am Takttag (Ende von 0x07169, Datei
     /// 0x07C07) und an Tagen mit Ereignis (Datei 0x54D9E) neu auf. Über <c>Continue()</c> ist das nicht sichtbar (jeder Halt ist ein
     /// Tag mit Ereignis), daher ruft der Test die beiden Schritte des Tageswechsels direkt auf: Takt bzw. Ereignistag stellen die
     /// gestörte Aufstellung wieder her, andere Tage lassen sie stehen. Rot, wenn täglich aufgestellt wird bzw. die Neuaufstellung

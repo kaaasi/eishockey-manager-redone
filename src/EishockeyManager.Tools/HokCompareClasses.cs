@@ -207,12 +207,12 @@ public static class HokCompareClasses
         Set(Random, "Tactics._shownAutoAttack", "Tactics._shownAutoEffort");
         // Vereinsfelder 0x26 und 0x2C Bits 4–6 nach dem letzten Spiel; der Import liest sie nicht.
         Set(Random, "Tactics._matchAttack", "Tactics._matchEffort");
-        // (pruefung-karte): Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel (Reihenwechsel je Minute, Zufall).
+        // Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel (Reihenwechsel je Minute, Zufall).
         Set(Random, "Tactics._matchAttackLine", "Tactics._matchDefenseLine");
-        // A838 (wettbewerbe-regeln): 0x2C Bit 3 nach dem letzten Spiel (Torhüter herausgenommen, Zufall); Import liest es nicht.
+        // A838: 0x2C Bit 3 nach dem letzten Spiel (Torhüter herausgenommen, Zufall); Import liest es nicht.
         Set(Random, "Tactics._goaliePulledAtEnd");
         // Markierung zum Zusehen far:9657+0x34 Bits 6–7; Feldkarte U (der Import liest sie nicht).
-        Set(NotInHok, "Club.WatchMode", "GameState._worldCupOptionBackup"); // Teil 2: DGROUP 0x22C (021D+15), Feldkarte U
+        Set(NotInHok, "Club.WatchMode", "GameState._worldCupOptionBackup"); // DGROUP 0x22C (021D+15), Feldkarte U
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
         // A936: 0x375 + 2 · m am Manager; gleich dem Wert des Vereins.

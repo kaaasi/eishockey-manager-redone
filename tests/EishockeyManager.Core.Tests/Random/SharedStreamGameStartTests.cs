@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Rest von Teil 3 (A558): Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen
+/// A558: Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen
 /// Strom <see cref="GameState.Random"/> – Poolaufbau 0x5AF50 mit den Kaderplätzen der Manager (Datei 0x5B0BB–0x5B2BE),
 /// Managerschleife der Spielvorbereitung (Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4–0x29EF7), Nationalspieler (Datei
 /// 0x2A0B5), Markt nach der Wanderung (Datei 0x43A83, 0x43A9F). Jede Probe rechnet die Würfe ab der Grenze eines Schritts mit einer
@@ -170,7 +170,7 @@ public class SharedStreamGameStartTests
         var earlier = new List<int>();
         foreach (var (club, index) in new[] { 2, 14 }.Select((c, i) => (c, i)))
         {
-            // Teil 4 (A464 Rest): Nach Preis und Gehalt zieht jeder Manager seine Werbeangebote (Datei 0x2A03B–0x2A061) – der
+            // A464: Nach Preis und Gehalt zieht jeder Manager seine Werbeangebote (Datei 0x2A03B–0x2A061) – der
             // nächste Durchlauf beginnt nach ihnen.
             if (index > 0)
                 sim = GameRandom.FromState(Offers(steps)[index - 1].After);
@@ -231,7 +231,8 @@ public class SharedStreamGameStartTests
     }
 
     /// <summary>
-    /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) nichts aus dem Strom (Teil 4: auch keine Saat einer Pokalquelle mehr): keine Mischung vor dem Spielplan
+    /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) nichts aus dem Strom (auch keine Saat einer
+    /// Pokalquelle mehr): keine Mischung vor dem Spielplan
     /// (das Original mischt dort nicht), Computerkader aus der eigenen Quelle (ohne Gegenstück), Tendenz und +0x19 nicht ein
     /// zweites Mal. Der Markt (Datei 0x43A83 → 0x057E3, Datei 0x43A9F → 0x494EF) zieht nach der Wanderung aus dem Strom.
     /// </summary>

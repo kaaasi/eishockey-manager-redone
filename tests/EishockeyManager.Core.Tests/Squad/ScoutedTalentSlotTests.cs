@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 4: Kaderplatz aus Talentsuche und Jugend (A827), leere Datenbankplätze im Kaderaufbau
+/// Kaderplatz aus Talentsuche und Jugend (A827), leere Datenbankplätze im Kaderaufbau
 /// (A394), Nachfolger eines Ruheständlers im Pool (A631).
 /// </summary>
 public class ScoutedTalentSlotTests

@@ -24,7 +24,7 @@ public enum TalentSearchStart
 /// </summary>
 /// <remarks>
 /// Belege: <c>docs/archiv/analyse/re-rest.md</c> „Basis 0x46E – Talentsuche“ und <c>docs/finanzen-rekonstruktion.md</c>
-/// „Talentsuche“. Bis Teil 6 gab es Rabatt nach Jugendförderung, 4 Wochen, Chance nach Jugendplatz und
+/// „Talentsuche“. Das Remake kennt keinen Rabatt nach Jugendförderung, keine 4 Wochen, keine Chance nach Jugendplatz und keine
 /// Grenze 30 – nichts davon steht im Original; der „Spion“ im Fenster „Jugendteams“ entfällt (A328: die Texte nutzt nur
 /// 0x465F1).
 /// </remarks>

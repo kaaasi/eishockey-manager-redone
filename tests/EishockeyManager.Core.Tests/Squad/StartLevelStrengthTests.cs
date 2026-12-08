@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Teil 1: Spiel-Level und Start-Stärke sind ein Wert je Spiel, nicht je Manager
+/// Spiel-Level und Start-Stärke sind ein Wert je Spiel, nicht je Manager
 /// (A054, A518, A060, A462). [ORIGINAL] Setup-Werte DGROUP 0x118–0x11B, em.exe Datei 0x2890A <c>add [bx+0x118], al</c> (ein
 /// Befehl für alle vier Regler, unabhängig vom Manager), Datei 0x2988D–0x29893 <c>0xED8 = 5 − [0x118]</c>.
 /// </summary>

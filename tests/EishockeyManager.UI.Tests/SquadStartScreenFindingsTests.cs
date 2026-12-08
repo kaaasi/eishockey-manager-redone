@@ -8,8 +8,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Oberflächen-Befunde aus den Reviews <c>2026-11-09-integration-kader-start-r14.md</c>
-/// und <c>2026-11-09-integration-ui-rest-r14-nachpruefung.md</c>.
+/// Oberfläche der Transfer- und Verhandlungsfenster: Schattenecken, Trennlinien, Kontoleiste und gedrückte Knöpfe.
 /// </summary>
 public class SquadStartScreenFindingsTests
 {
@@ -25,7 +24,7 @@ public class SquadStartScreenFindingsTests
         var s = new Surface();
         s.Clear(200);
         TeamUi.DialogFrame(s, new Rect(2, 29, 165, 67));
-        // R14G4-07: fester Sollwert Index 4 (file46_3) statt TeamUi.DialogFill; Gegenprobe DialogFill 4 → 5 → rot.
+        // Fester Sollwert Index 4 (file46_3) statt TeamUi.DialogFill; Gegenprobe DialogFill 4 → 5 → rot.
         Assert.Equal(4, At(s, 168, 31));
         Assert.Equal(4, At(s, 4, 97));
         Assert.Equal(4, At(s, 168, 97));
@@ -38,7 +37,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// (M45): Trennlinie des Verhandlungsfensters x 6–163, Doppelpunkte x 76 (`file46_3`: Linie y 43 in 164 von 165 Pixeln
+    /// M45: Trennlinie des Verhandlungsfensters x 6–163, Doppelpunkte x 76 (`file46_3`: Linie y 43 in 164 von 165 Pixeln
     /// gleich).
     /// </summary>
     [GameDataFact]
@@ -161,7 +160,7 @@ public class SquadStartScreenFindingsTests
     }
 
     /// <summary>
-    /// (M43): In der Kaderliste der Transferliste steht kein „*“ mehr – auch nicht bei einem Altstand vor A380, in dem der
+    /// M43: In der Kaderliste der Transferliste steht kein „*“ mehr – auch nicht bei einem Altstand vor A380, in dem der
     /// Spieler auf der Liste noch im Kader steht (Migration lässt ihn dort, <c>OwnListingsOutsideSquad</c> zählt ihn nicht).
     /// </summary>
     [GameDataFact]

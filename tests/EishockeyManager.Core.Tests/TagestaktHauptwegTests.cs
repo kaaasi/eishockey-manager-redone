@@ -5,7 +5,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// / (Fix <c>fix/tagestakt-hauptweg</c>): Tagesablauf 0x07169 im Hauptweg nur an den Takttagen des
+/// Tagesablauf 0x07169 im Hauptweg nur an den Takttagen des
 /// Tageszählers DGROUP 0x3B7, Listenwechsel 0x494EF nur in den Managerzügen der Tage mit Ereignis, Stadionbau 0x3D316 am Zähler ≡ 0.
 /// </summary>
 /// <remarks>
@@ -146,9 +146,9 @@ public class TagestaktHauptwegTests
     }
 
     /// <summary>
-    /// Nachprüfung (R14KS9-01): <see cref="TransferMarket.CatchUpManagerDay"/> mit zwei Managern. Der Lauf von Manager 1 löscht
+    /// <see cref="TransferMarket.CatchUpManagerDay"/> mit zwei Managern. Der Lauf von Manager 1 löscht
     /// keine Gebote (Gebotsverfall nur Manager 0, Datei 0x0718F–0x07197) und würfelt nur auf seine eigenen Markt-Plätze
-    /// (Datei 0x072A0–0x072BE). Absicherung (schon grün, Befund betraf fehlende Abdeckung).
+    /// (Datei 0x072A0–0x072BE). Absicherung einer bisher fehlenden Abdeckung.
     /// </summary>
     [Fact]
     public void CatchUpManagerDay_TwoManagers_SecondNeitherExpiresNorBidsOnForeignListings()
@@ -173,7 +173,7 @@ public class TagestaktHauptwegTests
         }
         Assert.Contains(game.TransferMarket.Bids, b => b.Listing.Player == p1);
 
-        // Gegenprobe: Der Lauf von Manager 0 lässt Gebote verfallen (random(0, 3) = 0). (T03/A829): Der
+        // Gegenprobe: Der Lauf von Manager 0 lässt Gebote verfallen (random(0, 3) = 0). A829: Der
         // Verfall steht in der ersten Schleife von 0x07169 je Markt-Platz (Datei 0x07215–0x0726A,
         // GameState.DailyRunMarket), nicht mehr im Angebotsteil CatchUpManagerDay.
         for (var i = 0; i < 100 && game.TransferMarket.Bids.Contains(bid0); i++)
@@ -193,20 +193,11 @@ public class TagestaktHauptwegTests
     public void WorldCupLoop_StepC_MarketAndContractsOnlyManagerZero()
     {
         var bidSeen = false;
-        // Saaten 5/7 statt 3/11 – mit der Spielvorbereitung 0x8365 ist bei 3 und 11 der Transfermarkt nach der
-        // Vereinssaison voll (Offer → MarketFull), die Vorbedingung der Probe fehlt. Rückschaltprobe: alter Code mit 5/7 grün (nur Saatwechsel).
-        // wettbewerbe-rest nach Rebase auf main 3cd9169: Saaten 2/4 statt 5/7 – und dem Spielplan über
-        // die Satzfolge (A113, Datei 0x4E7C7) fehlt bei 5 und 7 die Vorbedingung (kein Angebot auf den Markt-Platz von Manager 0 in
-        // der WM-Schleife); unter 1–12 erfüllen 2, 4, 6, 8, 10, 12. Rückschaltprobe: alter Code mit 2/4 ebenfalls grün – die Probe hängt an der Saat.
-        // kader-rest nach Rebase auf main 1d83cc0 (A130): Saaten 8/10 statt 2/4 – mit der Startbelastung 80–120
-        // (Datei 0x42E4C) fehlt bei 2 und 4 dieselbe Vorbedingung; unter 1–16 erfüllen 7, 8, 10–14. Die Probe hängt an der Saat.
-        // (A672, A665): Saaten 3/4 statt 8/10 – der Feldspieler im Tor (Datei 0x42718) und der
-        // Platztausch ändern den Zufallsverbrauch; bei 8 und 10 fehlt dieselbe Vorbedingung. Unter 1–16 erfüllen 1, 3, 4, 7, 9, 11, 14, 15.
-        // Rebase auf main 21f341a: Saaten 5/6 statt 3/4 – mit dem Zufallsverlauf nach A665/A582 fehlt bei 3 und 4 dieselbe
-        // Vorbedingung (kein Angebot auf den Markt-Platz von Manager 0 in der WM-Schleife); unter 1–16 erfüllen einzeln 5, 6, 8, 14, 15. Rückschaltprobe: src/ von 21f341a mit 5/6 ebenfalls grün (nur Saatwechsel) – die Probe hängt an der Saat.
-        // (SG-01): Saaten 4/6 statt 5/6 – mit dem Tagesabschluss je Manager (Datei
-        // 0x55217–0x55251) fehlt bei 5 dieselbe Vorbedingung (Markt nach der Vereinssaison voll); unter 1–16 erfüllen einzeln 1–4, 6,
-        // 8, 9, 13–16. Rückschaltprobe: src/ von 56b7f7c mit 4/6 grün (nur Saatwechsel) – die Probe hängt an der Saat.
+        // Saaten 4/6: Die Probe braucht einen Lauf, in dem der Transfermarkt nach der Vereinssaison nicht voll ist (sonst Offer
+        // → MarketFull) und in der WM-Schleife ein Angebot auf den Markt-Platz von Manager 0 fällt. Diese Vorbedingung hängt am
+        // Zufallsverlauf (Spielvorbereitung 0x8365, Satzfolge A113 Datei 0x4E7C7, Startbelastung 80–120 Datei 0x42E4C,
+        // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251) und
+        // ist unter den Saaten 1–16 nur bei 1–4, 6, 8, 9 und 13–16 erfüllt; die Probe hängt an der Saat.
         foreach (var seed in new[] { 4, 6 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
@@ -251,7 +242,7 @@ public class TagestaktHauptwegTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe zu / (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv), Modus 2 („nur Fahne“, keine WM-Spiele, also
+    /// Mehrsaisonprobe (AGENTS.md §5: 4 Saisonwechsel, passiv und aktiv), Modus 2 („nur Fahne“, keine WM-Spiele, also
     /// kein Schritt (c)), zwei Manager: Je Saison trainiert jeder Manager genau an den Takttagen bis einschließlich Tag 216
     /// (Eintrittstag, Zähler 217), danach nicht mehr; Speichern/Laden bytegleich, Spieler eindeutig. Aktiv: Kader gehalten, je
     /// Saison ein eigener Spieler auf dem Markt.

@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Teil 5 über die Oberfläche: Ein Gebot für einen eigenen Spieler auf dem Markt
+/// Über die Oberfläche: Ein Gebot für einen eigenen Spieler auf dem Markt
 /// erscheint im Angebotsfenster 0x491F9 mit Argument 0 (Aufruf 0x473FF): „Behalten“ / „Verkaufen“, unter „ABLÖSESUMME :“ der
 /// Rest Angebot − Angebot / 7 · Restlaufzeit (0x49332), der beim Verkauf gutgeschrieben wird. Vorher eine Rückfrage mit vollem
 /// Betrag.

@@ -187,7 +187,7 @@ public sealed class MainMenuScreen : Screen
 
         // [ORIGINAL] B12 (A296): Die rechte Taste wirkt im Hauptmenü wie die linke und wählt nicht ab (Datei 0x45483–0x4551E;
         // Rechtsklick auf eine leere Fläche lässt die Auswahl stehen). Nur Gegner-/Vereinsname und Infofile (oben) sind links.
-        // [APPROX] Escape wählt als Komfort des Remakes ab (B11 = A, Nutzer 24.11.2026).
+        // [APPROX] Escape wählt als Komfort des Remakes ab.
         if (input.Pressed(Key.Escape))
         {
             _selectedBig = -1;
@@ -365,7 +365,7 @@ public sealed class MainMenuScreen : Screen
 
         // Symbole: Wettbewerb, Heim/Auswärts, bisherige Begegnungen, Kontostand
         // WM-Spiel des Bundestrainers: Weltkugel auch nach der Vereinssaison (Modus 4) und kein Heim-/Auswärtssymbol
-        // (PV-04; Videos bundestrainer_00030, eisbaeren_f24_00039).
+        // (Videos bundestrainer_00030, eisbaeren_f24_00039).
         var worldCup = next?.Competition == Competition.WorldCup;
         s.Blit(sheet, worldCup ? SeasonInfo.IconSource(Competition.WorldCup) : SeasonInfo.CompetitionIcon(game, next?.Competition), 111, 35);
         if (next is { } n && !worldCup)

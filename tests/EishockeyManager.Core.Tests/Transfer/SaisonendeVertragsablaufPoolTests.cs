@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// Vertragsablauf im Managerkader und Neuanlage des Poolplatzes (A945) in
 /// <b>derselben</b> Saison. [ORIGINAL] 0x26F20: Die Poolschleife (Datei 0x2769E–0x279EA, je Managerzug) läuft vor den
 /// Verhandlungen (Schleife ab Datei 0x27B64); der Spieler steht dabei noch auf seinem Kaderplatz und wird nicht neu angelegt.
-/// em.exe-Gegenprobe im Review (<c>a945_verlorener_platz.py</c> mit Kaderplatz ohne Ruhestandsbit): Alter 43, Besitzer 0.
+/// em.exe-Gegenprobe (<c>a945_verlorener_platz.py</c> mit Kaderplatz ohne Ruhestandsbit): Alter 43, Besitzer 0.
 /// </summary>
 public class SaisonendeVertragsablaufPoolTests
 {

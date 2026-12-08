@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (SW-01): Ein Zweitligist mit Zwangsabstieg, der zugleich über die Aufstiegsrunde
+/// Ein Zweitligist mit Zwangsabstieg, der zugleich über die Aufstiegsrunde
 /// in die Bundesliga aufsteigt. Vorher stand er in <see cref="SeasonRecord.PromotedInto"/> der Bundesliga und in
 /// <see cref="SeasonRecord.RelegatedInto"/> der Oberliga; die Ligen hatten 12/13/11 Vereine, die Folgesaison brach ab.
 /// </summary>
@@ -69,10 +69,10 @@ public class SaisonwechselDoppelwechselTests
     [Fact]
     public void ForcedFromSecondLeague_PromotedInRelegationRound_StaysUp_PartnerDropsTwoLeagues()
     {
-        // Gegenbeispiel aus dem Review (SW-01): seed 1, Manager auf Verein 12, alle 2.-Liga-Spiele gewonnen, Konto ab
+        // Gegenbeispiel: seed 1, Manager auf Verein 12, alle 2.-Liga-Spiele gewonnen, Konto ab
         // 13. April −700.000 DM. Verein 12 gewinnt die Aufstiegsrunde und wird zugleich zwangsweise abgestiegen.
         var game = SaisonwechselZwangsabstiegTests.Create(seed: 1, clubs: Club);
-        // (geld + saisonwechsel + kader-transfer): Mit dem integrierten Zufallsverlauf gewinnt Verein 12 die
+        // Mit dem integrierten Zufallsverlauf gewinnt Verein 12 die
         // Aufstiegsrunde nicht mehr von selbst (Verein 14); die Rundenspiele werden deshalb wie in der Mehrsaisonprobe festgelegt.
         var record = PlaySeason(game, _ => -700_000, winner: Club, winRound: true);
 
@@ -85,8 +85,8 @@ public class SaisonwechselDoppelwechselTests
         Assert.DoesNotContain(Club, record.RelegatedInto[League.Oberliga]);
         AssertEachClubMovesOnce(record);
         var partner = Assert.Single(record.RelegatedInto[League.Oberliga], c => game.Clubs[c].League == League.Bundesliga);
-        // SW-05: Partner ist der Bundesligist, der mit Verein 12 tauscht (gleicher Paarindex in der
-        // Gruppentabelle Bundesliga/2. Liga), nicht irgendein Absteiger. Seit der ist Verein 12 hier das
+        // Partner ist der Bundesligist, der mit Verein 12 tauscht (gleicher Paarindex in der
+        // Gruppentabelle Bundesliga/2. Liga), nicht irgendein Absteiger. Verein 12 ist hier das
         // erste Paar; den Paarindex prüft DoubleMove_PartnerHasSamePairIndex (zweites Paar).
         var places = game.RelegationGroups.Single(g => g.Upper == League.Bundesliga).Table(game.Clubs).Select(r => r.Club.Index).ToArray();
         var pair = places.Take(2).Where(c => game.Clubs[c].League != League.Bundesliga).ToList().IndexOf(Club);
@@ -138,7 +138,7 @@ public class SaisonwechselDoppelwechselTests
         Assert.True(doubleMoves >= 3, $"Doppelfall nur {doubleMoves}-mal");
     }
 
-    // ---- SW-06: Partner über die Platzabbildung des ersten Tauschs ----------------------------------------------
+    // ---- Partner über die Platzabbildung des ersten Tauschs ----------------------------------------------
     // Synthetisch: Vereine 0–11 Bundesliga, 12–23 2. Liga. Listen wie nach dem Zwangsabstieg (RecordRelegationGroup).
 
     private static bool IsBundesliga(int club) => club < 12;

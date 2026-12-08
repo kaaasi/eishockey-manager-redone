@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>kleine Befunde der Liste V, je Befund eine Fundstelle in em.exe.</summary>
+/// <summary>Kleine Befunde der Liste V, je Befund eine Fundstelle in em.exe.</summary>
 public class SquadDetailRulesTests
 {
     /// <summary>
@@ -51,7 +51,7 @@ public class SquadDetailRulesTests
 
         Assert.Null(club.Lineup.Goalkeeper);
         var squad = LiveSquad.Create(club, 1, null);
-        // (feldspieler-sechs): Der Feldspieler im Tor ist im Original ein dritter Spieler der Abwehrhälfte in Reihe 1
+        // Der Feldspieler im Tor ist im Original ein dritter Spieler der Abwehrhälfte in Reihe 1
         // (Gitter Datei 0x40478–0x404D7) und steht jetzt auf dem sechsten Feldspielerplatz statt ohne Platz.
         var standIn = Assert.Single(squad.Players, p => p.Position == 1 && !p.Goalie && club.Lineup.FindSlot(p.Player) is not null
             && club.Lineup.Block(0).All(b => !ReferenceEquals(b, p.Player)));
@@ -153,7 +153,7 @@ public class SquadDetailRulesTests
     }
 
     /// <summary>
-    /// (Verdacht, beantwortet): Das Original nimmt den Zweig 0x56238 nur bei freiem Statusbit 0x04 (Zwangsabstieg). Das Remake
+    /// Verdacht, beantwortet: Das Original nimmt den Zweig 0x56238 nur bei freiem Statusbit 0x04 (Zwangsabstieg). Das Remake
     /// prüft das Bit nicht, weil es im Zweig nie gesetzt sein kann: Im Modus „nur Weltkugel“ gibt es keinen Zwangsabstieg
     /// (<c>ApplyForcedRelegation</c> endet dort sofort), und Oberligisten steigen nie zwangsweise ab (Ligaprüfung davor). Selbst mit
     /// tiefen Schulden bleibt das Ergebnis gleich: Konto 400.000 DM, kein Zwangsabstiegsereignis.
@@ -230,7 +230,7 @@ public class SquadDetailRulesTests
 
         ads.Offers[AdSlotKind.Bande] = new() { [5] = new SponsorOffer(AdSlotKind.Bande, 5, 12, 1, 700) };
         Assert.NotNull(game.AcceptOffer(manager, new AdSlot(AdSlotKind.Bande, 1), 5));
-        // (F06/A888): [ORIGINAL] das Angebot geht in das erste freie oder kündbare Feld ab Feld 0
+        // F06/A888: [ORIGINAL] das Angebot geht in das erste freie oder kündbare Feld ab Feld 0
         // (Datei 0x2BAD9, 0x2BADE–0x2BB6D), nicht in das angeklickte Feld 1: Feld 0 ist überschrieben, Feld 1 gehört weiter dem
         // kündbaren Vertrag, Feld 2 dem festen.
         Assert.Equal(5, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 0))!.Sponsor);
@@ -254,7 +254,7 @@ public class SquadDetailRulesTests
         var ads = game.Ads(game.Managers[0]);
         ads.Contracts.Clear();
         // Mindestens 13 Restmonate: Verträge mit 6 Monaten laufen bis zum Saisonende aus, dann ist die Liste leer und der Test prüft nichts
-        // (Rückmutation MarkContractsCancellable → {} wird rot).
+        // (die Rückmutation MarkContractsCancellable → {} wird rot).
         ads.Contracts.Add(Contract(AdSlotKind.Trikot, 1, [], monthsLeft: 60));
         ads.Contracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], monthsLeft: 60));
 

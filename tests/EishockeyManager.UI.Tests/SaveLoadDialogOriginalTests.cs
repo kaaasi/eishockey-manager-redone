@@ -6,10 +6,10 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// (L6): Speichern-Dialog wie im Original (A338, A339; <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6,
+/// Speichern-Dialog wie im Original (A338, A339; <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6,
 /// 2-05.3/.4). Blättern nur über das Pfeilpaar (150 | 169)/(174 | 169), Schritt 48, kein „SEITE:“, weder Mausrad
 /// noch Tasten; Spielstand-Info (em.exe Datei 0x5B661) nur solange die rechte Taste gehalten wird; roter Marker unter der Maus.
-/// Der Pixelvergleich mit <c>a338_*</c> aus dem Referenz-Repo läuft lokal (Ablauf <c>speichern-original</c>, Zahlen im PR),
+/// Der Pixelvergleich mit <c>a338_*</c> aus dem Referenz-Repo läuft lokal,
 /// die Bilder selbst gehören nie ins Code-Repo.
 /// </summary>
 public sealed class SaveLoadDialogOriginalTests : IDisposable
@@ -111,7 +111,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
         Assert.Equal(2, Assert.IsType<SaveLoadScreen>(two.Host.Current).PageCount);
         Assert.Equal(single, Crop(two.Surface, region));
 
-        // R14G4-01: der Vergleich zweier Seitenzahlen sieht ein konstantes Label („SEITE: 1“) nicht. Unabhängig davon muss
+        // Der Vergleich zweier Seitenzahlen sieht ein konstantes Label („SEITE: 1“) nicht. Unabhängig davon muss
         // der Ausschnitt rechts vom Ende der Verzeichniszeile (Text + 1 Pixel Schatten) leere Panelfläche sein: eine einzige
         // Farbe bis vor den rechten Rahmen (ab x 308, Panel 24 + 288 − 4). Gegenprobe: in DrawPanel konstant „SEITE: 1“ im
         // Ausschnitt zeichnen → rot.

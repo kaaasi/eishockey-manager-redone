@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (Rundreise): (1) jeder Original-Stand FILE01–FILE49A → Import → Export gleicht dem Klartext des
+/// Rundreise: (1) jeder Original-Stand FILE01–FILE49A → Import → Export gleicht dem Klartext des
 /// Originals bis auf die Felder in <see cref="Allowed"/> (Feldkarte: neu berechnet, Status N/U, Rundung, ungedeutet); (2) Remake →
 /// HOK → Remake → HOK ohne Abweichung, auch über vier Saisonwechsel mit passivem und aktivem Manager (Mehrsaisonprobe).
 /// </summary>
@@ -98,7 +98,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Felder, die der Export nicht wie das Original schreiben kann. Jede Zeile nennt den Grund; die Liste ist die Abnahme von
-    /// Teil 2 („nur Abweichungen in Feldern, die die Feldkarte als neu berechnet führt“).
+    /// („nur Abweichungen in Feldern, die die Feldkarte als neu berechnet führt“).
     /// </summary>
     private static readonly Rule[] Allowed =
     [
@@ -135,10 +135,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
         // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
         // eigene Kaderplätze führt (Import schreibt dessen Werte nicht mehr in den Poolspieler) und die Poolwerte
-        // getrennt hält, geben alle Stände die Grundwerte unverändert aus (0 Treffer, tote Regel nach B5).
+        // getrennt hält, geben alle Stände die Grundwerte unverändert aus (0 Treffer, die Regel wäre tot).
         // Regel „+0x18 Rollenwert, das Remake führt nur die Art“ entfällt – Import und Export
         // führen den Rollenwert als Feld (Player.RoleValue, Datei 0x5B3BB–0x5B49D), alle Stände geben ihn unverändert aus (0 Treffer).
-        // (R727N2-01): Besitzer +0x1A nicht mehr in der Regel – vorher deckte 0x19–0x1C ihn mit ab, ein falscher
+        // Besitzer +0x1A nicht mehr in der Regel – vorher deckte 0x19–0x1C ihn mit ab, ein falscher
         // Besitzer (Marktzwilling, verlorener Spieler, „nur Weltkugel“) blieb unbemerkt.
         new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
         // Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
@@ -166,7 +166,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // A607: Gehalt der Marktplätze übernimmt der Import; offen bleiben Satz 5 und ungenutzte Marktplätze.
         new("5DC3", 0x34, 0x28, 0x2F, "Nationalkader: Gehalt; Rundung Drittel-DM; ungenutzte Marktplätze (Reste)",
             If: (stand, slot, at) => slot / SlotsPerRecord != OriginalImport.MarketRecord || UnusedSlot(stand, slot, at)),
-        // (abgleich-fix): Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
+        // Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
         // Spieler nicht mehr auf (Reihe ohne eingesetzt zählt im Original weder im Spiel noch für 0x952C); ihre Reihe deckt +0x15 unten.
         new("5DC3", 0x34, 0x10, 0x14, "Werte im Nationalkader: ein Wertesatz je Spieler (Feldkarte, Teil 4b)"),
         new("5DC3", 0x34, 0x0E, 0x0E, "Tendenzwert 0 (nicht gesetzt) übernimmt die Stufe des Nachspielens"),
@@ -200,7 +200,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x16, 0x17, "Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen (Import liest beide nur mit Kennzeichen)"),
         new("5DC3", 0x34, 0x19, 0x19, "verdeckte Werte der Marktplätze: ein Wertesatz je Spieler"),
         new("5DC3", 0x34, 0x09, 0x0D, "Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart", When.LaterSeason),
-        // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). (abgleich-rest): Kader von Satz 0 mit Import und Export
+        // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). Kader von Satz 0 mit Import und Export
         // wie in den übrigen Modi; die Regel „Kader des Managervereins“ (0x00–0x33 aller Kaderplätze) entfällt und mit ihr die beiden
         // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“. Übrig bleibt, was
         // sie am Nationalkader (Satz 5) mitgedeckt hat:
@@ -220,9 +220,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Stände, die (1) nicht prüft: im Menü des Markierungstags gesichert – der Import lässt den Tageswechsel nach dem Laden erneut
-    /// laufen (Ladeeigenheit, GameState.LoadQuirk.cs C), Börse, Zähler und Zinsen stehen danach einen Tag weiter.
+    /// laufen (Ladeeigenheit, GameState.LoadQuirk.cs), Börse, Zähler und Zinsen stehen danach einen Tag weiter.
     /// Statt des Feldvergleichs prüft (1) für sie den erneuten Import des Exports (FILE84A = FILE44
-    /// gepatcht, Referenz-).
+    /// gepatcht).
     /// </summary>
     private static readonly HashSet<string> Skipped = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
 
@@ -261,7 +261,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// R727N2-01: Der gekaufte VALLIERE steht in FILE41/43/43A/44 auf Kaderplatz 24 mit Poolindex 179, der
+    /// Der gekaufte VALLIERE steht in FILE41/43/43A/44 auf Kaderplatz 24 mit Poolindex 179, der
     /// Poolsatz 179 bleibt Marktsatz (Besitzer 4). Der Export behält beides; ohne die Marktzwilling-Regel in
     /// <c>GameState.WriteSquadsAndPool</c> schrieb er Besitzer 0 (Mutation `marketTwins` → rot, vorher von der Regel 0x19–0x1C
     /// verdeckt).
@@ -344,7 +344,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         Assert.True(exported.ChecksumsValid);
         if (Skipped.Contains(file))
         {
-            // Der Export ist wieder importierbar (vorher „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“). 
+            // Der Export ist importierbar (ein früherer Fehler lautete „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“).
             // Wie im Original zählt das erneute Laden einen Tag weiter (Versatz 2, 16. April); der Tag des
             // Remakes bleibt 216. Das Konto ist darum nicht verglichen (Tagesabschluss des 16. April).
             Assert.True(OriginalImport.SavedOnMarkerDay(original));

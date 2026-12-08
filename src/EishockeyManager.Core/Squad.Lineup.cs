@@ -391,15 +391,14 @@ public sealed partial class Lineup
 /// <item>[ORIGINAL] Höchstens 22 eingesetzt; ein weiterer wird beim Aufstellen oder Einsetzen abgewiesen
 ///   („Schon 22 Mann / im Team !“, Datei 0x40E2A–0x40E61). Aufstellen setzt ein (Datei 0x415B2), Platz leeren nimmt
 ///   heraus (Datei 0x40CF8–0x40D0D); Rechtsklick nimmt einen eingesetzten, nicht aufgestellten Spieler heraus und setzt einen
-///   nicht eingesetzten ein (Datei 0x40F35–0x40F59, 0x411FE). Linksklick: Auswahl nach Reihe (<see cref="ClickPlayer"/>, A010;
-/// Teil 6 – bis dahin nahm der Linksklick einen Reservisten heraus).</item>
+///   nicht eingesetzten ein (Datei 0x40F35–0x40F59, 0x411FE). Linksklick: Auswahl nach Reihe (<see cref="ClickPlayer"/>, A010).</item>
 /// <item>[ORIGINAL] A166: Beim Spielstart (Datei 0x28165), am Ende der Transferliste (Datei 0x47BB5), im Tageslauf (Datei
 ///   0x7C07) und am Spieltag (Datei 0x54D9E/0x5530B) setzt Datei 0x426BC die Eingesetzten (<see cref="AutoLineupRule"/>;
 ///   nachgerechnet gegen FILE01, FILE05, FILE07, FILE16A, FILE22–FILE28, Regressionstest mit dem Kader aus FILE05/FILE07/FILE26).
 ///   Ohne Einstellung endet 0x426BC sofort (DGROUP 0x375 − 1 = 0xFF, Datei 0x426C4–0x426E4) und lässt +0x0A stehen.
 ///   [APPROX] Bis zum ersten Lauf gelten im Remake die Aufgestellten und die Ersatzrunde von 0x426BC (Datei 0x427C0–0x4282C,
-///   <see cref="AutoDressed"/>) – ein Rückfall für Stände ohne gespeicherte Eingesetzte, nicht der Weg ohne Einstellung
-///. Bei Managervereinen läuft 0x426BC schon beim Spielstart. Computervereine haben im Original keine Kaderplätze und damit kein
+///   <see cref="AutoDressed"/>) – ein Rückfall für Stände ohne gespeicherte Eingesetzte, nicht der Weg ohne Einstellung.
+///   Bei Managervereinen läuft 0x426BC schon beim Spielstart. Computervereine haben im Original keine Kaderplätze und damit kein
 ///   +0x0A; für sie ist „eingesetzt“ nur ein Remake-Wert.</item>
 /// <item>[ORIGINAL] A167: Ein neuer Kaderplatz entsteht leer (Datei 0x42E3A löscht 0x34 Byte, also +0x0A = 0 und +0x15 = 0);
 ///   eingesetzt wird der neue Spieler nur durch die Auto-Aufstellung beim Verlassen der Transferliste (Datei 0x47BB5, FILE07:
@@ -513,7 +512,7 @@ public sealed partial class Club
 
     /// <summary>
     /// Einstellung ein und sofort neu aufstellen (Datei 0x426BC, <see cref="AutoLineupRule"/>); die Kurzform für Spielaufbau, Skripte
-    /// und Tests. [ORIGINAL] A681 (Teil-V A673): Der Weg des Originals ist der Taktikbildschirm, es gibt keine Taste „A“ in der
+    /// und Tests. [ORIGINAL] A681 (A673): Der Weg des Originals ist der Taktikbildschirm, es gibt keine Taste „A“ in der
     /// Aufstellung – Knopf 0 schaltet um (<see cref="SetAutoLineup"/>), beim Verlassen folgt die Neuaufstellung
     /// (<see cref="CloseTactics"/>; Datei 0x47CA0, 0x48E62 Schritt 5, <c>docs/archiv/analyse/re-geld.md</c>).
     /// </summary>
@@ -555,7 +554,7 @@ public sealed partial class Club
     /// (Verletzung 0x05B1A): der Verletzte verliert +0x0A (nicht mehr eingesetzt). Datei 0x426BC setzt höchstens 22 ein
     /// (Zähler [bp-9] ab 1, Vergleich mit 0x17 bei 0x427C0/0x4282C). [ORIGINAL] A189: Mit der Einstellung „automatisch
     /// aufstellen“ stellt 0x426BC nach dem Spieltag ganz neu auf (Datei 0x54D8C–0x54D9E, 0x552F9–0x5530B; FILE24
-    /// „Eingesetzt: 22“, <see cref="ApplyAutoLineup"/>). [ORIGINAL] (abgleich-fix): Ohne die Einstellung endet 0x426BC sofort
+    /// „Eingesetzt: 22“, <see cref="ApplyAutoLineup"/>). [ORIGINAL] Ohne die Einstellung endet 0x426BC sofort
     /// (Datei 0x426C4–0x426E4), und im Verletzungsweg schreibt sonst niemand +0x15 (Schreiber nur 0x426BC, Oberfläche, Transfer,
     /// Saisonwechsel): Die Lücke bleibt, niemand rückt nach. Beleg FILE44 → FILE46 (KÖLN, Handbetrieb): 11 Aufgestellte im
     /// Original. Der Verletzte verliert „eingesetzt“ (Datei 0x5C50); das Remake nimmt ihn zudem aus seinem Platz (Modellabweichung

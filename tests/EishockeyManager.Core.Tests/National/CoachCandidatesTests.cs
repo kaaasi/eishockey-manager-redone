@@ -19,7 +19,8 @@ public class CoachCandidatesTests
 
     /// <summary>
     /// A020: [ORIGINAL] Datei 0x3C5C9–0x3C5D0: Die Liste „Spieler in WM-Kader“ läuft über die Poolplätze 1 … 0xB3 in Poolfolge;
-    /// Ausländer (Pool +0x13 ≠ 0) lassen sich nicht aufnehmen. Rot vor Teil 3: alle deutschen Spieler der Ligavereine (auch die nur im
+    /// Ausländer (Pool +0x13 ≠ 0) lassen sich nicht aufnehmen. Vorher rot: alle deutschen Spieler der Ligavereine (auch die
+    /// nur im
     /// Remake geführten Computerkader) nach Stärke sortiert.
     /// </summary>
     [Fact]
@@ -41,7 +42,7 @@ public class CoachCandidatesTests
 
     /// <summary>
     /// A487: [ORIGINAL] Datei 0x3CC01, strikter Vergleich Datei 0x3CCBA–0x3CCC4: Bei gleicher Summe gewinnt der zuerst durchsuchte
-    /// Poolplatz. Zwei Stürmer gleicher Summe, der frühere Poolplatz hat die höhere ID: Rot vor Teil 3 (Gleichstand nach ID).
+    /// Poolplatz. Zwei Stürmer gleicher Summe, der frühere Poolplatz hat die höhere ID: Vorher rot (Gleichstand nach ID).
     /// </summary>
     [Fact]
     public void AutoNominate_TieGoesToEarlierPoolSlot()
@@ -60,7 +61,7 @@ public class CoachCandidatesTests
 
     /// <summary>
     /// A493: [ORIGINAL] Datei 0x554CF–0x55570: Ohne Bundestrainer würfelt der Tag mit Markierung 255 je Abwehr/Sturm Kondition
-    /// +0x18 + i, Technik +0x1A + i und Form +0x1C + i des Landes (random(45, 55)). Rot vor Teil 3: die Form wurde verworfen.
+    /// +0x18 + i, Technik +0x1A + i und Form +0x1C + i des Landes (random(45, 55)). Vorher rot: die Form wurde verworfen.
     /// </summary>
     [Fact]
     public void Reroll_WritesGermanForm()
@@ -85,7 +86,7 @@ public class CoachCandidatesTests
     /// <summary>
     /// A412: [ORIGINAL] 0x3CABF → 0x42CB1 legt für jeden Aufgenommenen einen eigenen Kaderplatz im Satz 5 an (Werte aus dem Pool
     /// +0x15–0x17, Belastung random(80, 120), Vertrag 1, Tore 0). Bonus und Belastung der Freundschaftsspiele treffen nur diesen Platz;
-    /// der Spieler im Verein bzw. Pool bleibt, der Platz entfällt am Saisonende. Rot vor Teil 3: der Bonus erhöhte die Werte des
+    /// der Spieler im Verein bzw. Pool bleibt, der Platz entfällt am Saisonende. Vorher rot: der Bonus erhöhte die Werte des
     /// Spielers selbst.
     /// </summary>
     [Fact]
@@ -131,15 +132,14 @@ public class CoachCandidatesTests
     /// <summary>
     /// A412: Eine Verletzung im WM-Spiel trifft den Kaderplatz des Satzes 5 (Datei 0x38D18–0x38D2C), nicht den Spieler im Verein; WM-Spiele
     /// zählen am Platz im Europapokal-Feld (+0x08, Datei 0x5494C–0x5499E). Über die WM bleiben die Spieler im Verein/Pool unverletzt und ohne
-    /// Spiele (Modus „nur Weltkugel“, keine Vereinsspiele). Rot vor Teil 3: dieselben Spieler.
+    /// Spiele (Modus „nur Weltkugel“, keine Vereinsspiele). Vorher rot: dieselben Spieler.
     /// </summary>
     [Fact]
     public void WorldCup_InjuriesAndGamesHitTheSlot()
     {
         var injuredSeen = false;
-        // (F08 A512/A526): 29 und 41 statt 17 und 19 – mit 11 Würfen der Baufirmen
-        // je Manager und Tag (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause trifft unter 7–43 nur bei 29 und 41 eine Verletzung
-        // den WM-Kader. Die Probe hängt an der Saat.
+        // A512/A526: Mit 11 Würfen der Baufirmen je Manager und Tag (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause
+        // trifft unter den Saaten 7–43 nur bei 29 und 41 eine Verletzung den WM-Kader. Die Probe hängt an der Saat.
         foreach (var seed in new[] { 7, 11, 13, 29, 41 })
         {
             var (game, coach) = WorldOnlyCoach(seed);
@@ -162,7 +162,7 @@ public class CoachCandidatesTests
 
     /// <summary>
     /// A412 (HOK-Import): [ORIGINAL] FILE18 (Modus „nur Weltkugel“): Die Plätze des Satzes 5 tragen eigene Werte; KÜNAST steht in
-    /// Satz 0 (Kader des Managers, 82/80/53) und in Satz 5 (FILE18 79/81/53, A023). Rot vor Teil 3: die Werte des Satzes 5
+    /// Satz 0 (Kader des Managers, 82/80/53) und in Satz 5 (FILE18 79/81/53, A023). Vorher rot: die Werte des Satzes 5
     /// galten auch für den Spieler aus Satz 0.
     /// </summary>
     [GameDataFact]

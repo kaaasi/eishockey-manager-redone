@@ -7,8 +7,8 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Halbfinale und Endspiel der Play-offs nach Tabelle DGROUP 0x144 (Datei 0x16DD0 + 0x144,
 /// Schreiber 0x31BFF–0x31C07): Sieger von Platz 0 → 8, 4 → 9, 2 → 10, 6 → 11, also 1–8 gegen 3–6 und 2–7 gegen 4–5, Heimrecht in
-/// Spiel 1 beim kleineren Platz. Dazu die Nachprüfung (laufende Play-off-Runde, teilweise gespielte Aufstiegsrunde) und
-/// die Importfälle (A380: eigener Spieler auf dem Markt steht nicht im Kader; R14KS9-01: Überträge ab der zweiten Saison).
+/// Spiel 1 beim kleineren Platz. Dazu laufende Play-off-Runde, teilweise gespielte Aufstiegsrunde und
+/// die Importfälle (A380: eigener Spieler auf dem Markt steht nicht im Kader; Überträge ab der zweiten Saison).
 /// </summary>
 public sealed class PlayoffSemifinalTests
 {
@@ -67,33 +67,12 @@ public sealed class PlayoffSemifinalTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "PASSIV", Head = 0, ClubIndex = 30 });
         setup.Managers.Add(new ManagerSetup { Name = "AKTIV", Head = 1, ClubIndex = 6 });
-        // Saat 7 → 8. Jugend am Saisonende, Startkader-Tendenz
-        // (A134) und ändern zusammen mit Tag 0 die Zufallsfolge; mit Saat 7 hat dann in fünf Saisons kein schlechter Platzierter
-        // Heimrecht (die Probe deckt den Fall nicht mehr ab, die Paarungsregel bleibt grün). Rückschaltprobe: Quellen von main → Saat 7
-        // und 8 grün.
-        // Saat 8 → 9. Mit der Spielvorbereitung 0x8365 hat bei Saat 8 in fünf Saisons
-        // kein schlechter Platzierter Heimrecht (gleicher Grund wie oben). Rückschaltprobe: siehe PR.
-        // Saat 9 → 11. Mit dem Lader beim Spielstart (Datei 0x439BB) hat bei Saat 9 in fünf
-        // Saisons kein schlechter Platzierter Heimrecht (gleicher Grund wie oben; Saat 10: 1 Fall, 11: 4 Fälle).
-        // (A109, A424, A494, A551): Saat 11 → 10. Länderspiele mit Spielvorbereitung 0x8365 und stehendem Einsatz 0x26, Tagesform nach WM-Gruppenterminen, Verletzungen und Belastung im Satz 5 ändern den Zufallsverbrauch ab der ersten WM; bei Saat 11 hat in fünf
-        // Saisons kein schlechter Platzierter Heimrecht (gleicher Grund wie oben; Saat 9, 11, 13 ohne, 8, 10, 12, 14, 15 mit Fall).
-        // Rebase auf main f7f0410: Saat 10 → 8. Bei Saat 10 (auch 11, 12) hat in fünf Saisons kein
-        // schlechter Platzierter Heimrecht (gleicher Grund wie oben; 8, 13, 14, 15 mit Fall). Rückschaltprobe: src/ von f7f0410 mit Saat 8 grün.
-        // (F08 A512/A526): Saat 8 → 9. Mit 11 Würfen der Baufirmen je Manager und Tag
-        // (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause hat bei Saat 8 in fünf Saisons kein schlechter Platzierter Heimrecht
-        // (gleicher Grund wie oben; 9, 10, 11, 14, 15 mit Fall, 12, 13 ohne).
-        // (SG-01): Saat 9 → 10. Mit dem Tagesabschluss je Manager (Datei
-        // 0x55217–0x55251) und der Talentsuche danach (Datei 0x5528A) hat bei Saat 9 in fünf Saisons kein schlechter Platzierter
-        // Heimrecht (gleicher Grund wie oben; 8, 10–15 mit Fall, 9, 16 ohne). Rückschaltprobe: src/ von 56b7f7c mit Saat 10 grün.
-        // Saat 10 statt 9 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 9 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        // live-verschraenkt, Rebase auf main 9d9ae39: Saat 11 statt 10 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; bei 10 hat in fünf Saisons kein schlechter Platzierter Heimrecht
-        // (Vorbedingung), 11 ja. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von 5d491e5 (alter Head) + Saat 11 grün. Die
-        // Probe hängt an der Saat.
-        // Saat 12 statt 11 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 11 hat in fünf Saisons kein schlechter Platzierter Heimrecht (Vorbedingung), 12 ja. Die Probe hängt an der Saat.
+        // Saat 12: Die Probe braucht einen Lauf, in dem in fünf Saisons ein schlechter Platzierter Heimrecht hat. Das hängt am
+        // Zufallsverlauf (Jugend am Saisonende, Startkader-Tendenz A134, Spielvorbereitung 0x8365, Lader beim Spielstart Datei
+        // 0x439BB, Länderspiele A109/A424/A494/A551, 11 Würfe der Baufirmen je Manager und Tag Datei 0x3ED19–0x3ED48,
+        // Tagesabschluss je Manager Datei 0x55217–0x55251, Talentsuche Datei 0x5528A, Ligaspieltag je Minute 0x37A62,
+        // Stadionschäden 0x3CFA0 und die Poolschleife des Saisonendes mit random(37, 42) je Kaderplatz des Managers am Zug
+        // Datei 0x27897); bei anderen Saaten (zum Beispiel 11) fehlt der Fall. Die Probe hängt an der Saat.
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 12);
         var active = game.Managers[1];
         var upsets = 0;
@@ -273,7 +252,7 @@ public sealed class PlayoffSemifinalTests
     }
 
     /// <summary>
-    /// (A380) im Import: Ein eigener Spieler auf dem Markt-Platz (Satz 4, Pool +0x1A = Manager) steht nur dort, nicht im Kader –
+    /// A380 im Import: Ein eigener Spieler auf dem Markt-Platz (Satz 4, Pool +0x1A = Manager) steht nur dort, nicht im Kader –
     /// wie nach „Verkaufen“ im Remake (<see cref="TransferMarket.Offer"/>). FILE41: HOHENADL (Markt-Platz 7), FILE26: HOCK.
     /// Der Kader hat genau die belegten Plätze des Managersatzes.
     /// </summary>
@@ -296,7 +275,7 @@ public sealed class PlayoffSemifinalTests
     }
 
     /// <summary>
-    /// R14KS9-01 (Import-Teil): Überträge je Wettbewerb (<c>+0x1C</c> − <c>+0x06</c>, <c>+0x1E</c> − <c>+0x07</c>, …) an allen
+    /// Import: Überträge je Wettbewerb (<c>+0x1C</c> − <c>+0x06</c>, <c>+0x1E</c> − <c>+0x07</c>, …) an allen
     /// Ständen mit Managerkader; mindestens ein Stand ab der zweiten Saison hat einen Pokalübertrag (+0x1E &gt; +0x07), sonst bliebe
     /// <c>ClubCupGamesCarry = 0</c> (Mutation I3) unbemerkt. Europapokal: an keinem Stand belegt (nur 0x5494C–0x5499E).
     /// </summary>
@@ -352,7 +331,7 @@ public sealed class PlayoffSemifinalTests
         return 0;
     }
 
-    // [ORIGINAL] belegt sind nur die Plätze 0–28 mit Poolindex +0x0F ≠ 0
+    // [ORIGINAL] Belegt sind nur die Plätze 0–28 mit Poolindex +0x0F ≠ 0
     // (Grenze 0x1D von 0x42CB1, Datei 0x42D6E–0x42DA1); FILE77/78 Satz 0 Platz 29 trägt nur +0x0A = 1.
     private static List<byte[]> OccupiedSlots(OriginalSaveGame save, int record) =>
         Enumerable.Range(0, TransferMarket.MaxSquad)

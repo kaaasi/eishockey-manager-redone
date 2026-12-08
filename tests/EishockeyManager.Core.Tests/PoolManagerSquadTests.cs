@@ -82,7 +82,7 @@ public class PoolManagerSquadTests
     }
 
     /// <summary>
-    /// Teil 3: Export eines Remake-Spiels ohne Ersatzregel – jeder Kaderplatz eines Managers verweist auf den Poolsatz seines
+    /// Export eines Remake-Spiels ohne Ersatzregel – jeder Kaderplatz eines Managers verweist auf den Poolsatz seines
     /// Spielers (Name, Besitzer = Manager), kein freier Poolspieler weicht. Vorher bekamen alle 25 Startkaderspieler einen freien
     /// Ligaplatz, dessen Poolspieler im Export entfiel.
     /// </summary>
@@ -109,7 +109,7 @@ public class PoolManagerSquadTests
     }
 
     /// <summary>
-    /// Teil 3: Vertragsende im Managerkader – der Spieler ist verloren, sein Platz bleibt vergeben und gehört dem Manager
+    /// Vertragsende im Managerkader – der Spieler ist verloren, sein Platz bleibt vergeben und gehört dem Manager
     /// ([ORIGINAL] Datei 0x27DE3–0x27E9D lässt Pool +0x1A stehen, FILE44 → FILE46 KJELLBERG Pool 196 +0x1A = 0); Sichern/Laden behält
     /// ihn. Vorher schrieb der Export für einen solchen Platz 6.
     /// </summary>

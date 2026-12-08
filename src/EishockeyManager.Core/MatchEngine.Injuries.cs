@@ -34,8 +34,7 @@ public static class PlayerInjuries
     ///   = 0 für immer (0xFF).</item>
     /// <item>Status verletzt (+0x09 | 2), Art (+0x17), nicht eingesetzt (+0x0A = 0).</item>
     /// </list>
-    /// [ORIGINAL] Datei 0x05B1A schreibt die Art in den Kaderplatz (+0x17, <see cref="Player.InjuryKind"/>; Anschluss aus
-    /// kader-transfer) und die Restdauer in Wochen nach +0x0D (<see cref="Player.InjuredGames"/>,
+    /// [ORIGINAL] Datei 0x05B1A schreibt die Art in den Kaderplatz (+0x17, <see cref="Player.InjuryKind"/>) und die Restdauer in Wochen nach +0x0D (<see cref="Player.InjuredGames"/>,
     /// trotz des Namens Wochen: Heilung je 7. Tag, <see cref="IsHealingDay"/>). Die Form ist die des Pools (+0x17,
     /// <see cref="Player.PoolForm"/>), nicht die des Kaderplatzes (A066, vorher sank die angezeigte Form).
     /// </summary>
@@ -80,7 +79,7 @@ public static class PlayerInjuries
     /// <summary>
     /// Aufstellung nach Verletzung oder Heilung außerhalb der Spiele. [ORIGINAL] Nach jeder Heilung (0x7C77) sowie täglich
     /// für Verletzte und Gesperrte (0x7621) ruft das Original 0x426BC (Stub 0x14B7:0x4D): ist die Einstellung DGROUP 0x375 +
-    /// 2 · Manager gesetzt, stellt es die Kaderplätze des Managers neu auf (+0x0A, +0x15 über 0x42838; Teil 8:
+    /// 2 · Manager gesetzt, stellt es die Kaderplätze des Managers neu auf (+0x0A, +0x15 über 0x42838;
     /// <see cref="Club.ApplyAutoLineup"/>, <see cref="AutoLineupRule"/>). Ohne die Einstellung nimmt das Remake Verletzte
     /// heraus und lässt die Lücke wie das Original ([ORIGINAL] 0x426BC endet sofort, Datei 0x426C4–0x426E4). Eingesetzt (+0x0A) und die
     /// Grenze von 22: <see cref="Club.RefillLineup"/>. Nach einem Spiel: <see cref="AfterMatch"/>.
@@ -144,7 +143,7 @@ public static partial class OriginalMinutes
     ///   DGROUP 0x4E80 [ORIGINAL] immer aus: ohne Schreiber, Startwert 0, Datei 0x16DD0 + 0x4E80; Leser Datei 0x3797F) → Spieler 0x378C5 (<see cref="PenalizedPlayer"/>; keiner → nächster Manager).</item>
     /// <item>Ereignis 4 (0x130:0x7F = 0x53C57 → 0x5411E): Verletzung 0x05B1A mit Schalter Spiel
     ///   (<see cref="PlayerInjuries.Inflict"/>), der Spieler geht vom Eis (+0x0A = 0). Versicherte Spieler: Zahlung 0x07089
-    /// (Kaderplatz +0x30 · 4 an den Manager) – Anschluss, hier nicht.</item>
+    /// (Kaderplatz +0x30 · 4 an den Manager) – nicht Teil dieser Methode.</item>
     /// </list>
     /// </summary>
     public static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, Random random)

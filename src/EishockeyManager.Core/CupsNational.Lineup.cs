@@ -322,8 +322,7 @@ public sealed partial class NationalCoach
     /// (<see cref="AutoLineupRule.Apply"/>; Einstellung DGROUP 0x37F, Aufrufe Datei 0x3B4C6 und im Tageslauf 0x54D84,
     /// <c>docs/archiv/analyse/re-nachtrag.md</c> §3.4): alle verlieren „eingesetzt“, dann Torhüter, Abwehr und Sturm nach
     /// (Kondition + Technik + Form) / 3, Ersatz reihum bis 22. Kaderplätze in der Reihenfolge der Liste (<see cref="Rows"/>,
-    /// nach Art sortiert wie Datei 0x42D46). Teil 4 (U8); vorher Spielwert mit Energie
-    /// (<see cref="Core.Lineup.AutoFill"/>) und Rest nach Kondition + Technik + Form.
+    /// nach Art sortiert wie Datei 0x42D46).
     /// [APPROX] Innerhalb eines Blocks nach Rückennummer des Vereins sortiert (wie beim Verein,
     /// <see cref="Core.Lineup.SortBlocksByNumber"/>). Wann die Einstellung wirkt, steht in <c>CupsNational.AutoLineup.cs</c> (A009).
     /// [ORIGINAL] A492: Eine Taste „A“ gibt es in der Nationalaufstellung nicht; die Einstellung schaltet allein der Knopf im

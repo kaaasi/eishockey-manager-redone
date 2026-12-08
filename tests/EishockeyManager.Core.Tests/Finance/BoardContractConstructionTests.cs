@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// F06 (A888, Banden je Feld) und F08 (A512 Baufirmen, A526 Sommerpause je Manager,
-/// A509 Bau ohne Ziel). Belege: docs/archiv/analyse/re-abweichungen.md Abschnitte F06 und F08. Gegen den Stand eaf8621 rot.
+/// A509 Bau ohne Ziel). Belege: docs/archiv/analyse/re-abweichungen.md Abschnitte F06 und F08. Gegen den alten Stand rot.
 /// </summary>
 public class BoardContractConstructionTests
 {
@@ -191,13 +191,10 @@ public class BoardContractConstructionTests
     {
         (string Print, long Sponsors, int MultiField) Run()
         {
-            // Startwert 8 statt 7 seit Der Tagesabschluss je Manager verschiebt den Strom; mit 7 kam
-            // aktiv zufällig kein Vertrag über mehrere Felder mehr zustande (Zusicherung unten).
-            // live-verschraenkt, Rebase auf main 9d9ae39: Saat 9 statt 8 – verschränkte
-            // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen
-            // ergeben einen anderen Zufallsverlauf als jede Änderung allein; bei 8 schließt der aktive Manager keinen Bandenvertrag
-            // über mehrere Felder (Vorbedingung), 9 passiv und aktiv. Rückschaltprobe: src/ von 9d9ae39 (main) bzw. src/ von
-            // 5d491e5 (alter Head) + Saat 9 grün. Die Probe hängt an der Saat.
+            // Startwert 9: Der Tagesabschluss je Manager, verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je
+            // Manager (0x3CFA0, Datei 0x3D330) ergeben zusammen einen anderen Zufallsverlauf als jede Änderung allein; bei 8
+            // schließt der aktive Manager keinen Bandenvertrag über mehrere Felder (Vorbedingung, Zusicherung unten), bei 9
+            // dagegen passiv und aktiv. Die Probe hängt an der Saat.
             var game = TwoManagers(9);
             var me = game.Managers[0];
             long sponsors = 0;

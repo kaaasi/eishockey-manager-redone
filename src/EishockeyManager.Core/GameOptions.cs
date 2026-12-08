@@ -123,8 +123,8 @@ public sealed class GameOptions
     /// die Minutenschleife mit Anzeige (0x37088), sonst der schnelle Weg 0x3731F. Die WM-Endrunde (Code 10) prüft keinen
     /// Schalter (immer schnell, Aufrufer). Liga: ohne Bedeutung (<c>false</c>; die Liga rechnet immer Minute für Minute).
     /// <para>
-    /// Aufrufer: <c>MatchEngine.PlayWithEvents</c> (<c>MatchEngine.Live.cs</c>), angeschlossen in der 
-    /// Play-offs 01.11.2026.
+    /// Aufrufer: <c>MatchEngine.PlayWithEvents</c> (<c>MatchEngine.Live.cs</c>); der Schalter wirkt auch in den
+    /// Play-offs.
     /// </para>
     /// </summary>
     public bool CupMatchUsesMinuteLoop(MatchCompetition competition) => competition switch

@@ -28,12 +28,10 @@ public class SaveGameTests
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
-    // Schema 11: Börse (9 → 10) und Torhüterzähler (10 → 11). Schema 12 Taktik des
-    // Nationalteams, 13 Club.LeaguePenaltyMinutes und SeasonEvent BestGoalie/TopScorer/FairPlay
-    //, 14 Teamwerte des Laders. 15 Club.SeriesCurrent,
-    // Manager.SeriesRecords und Manager.PowerPlayCounts, 16 Platzierungen der Weltmeisterschaften
-    //, 17 Verhandlungs- und Gebotssperre. 18 Rekorde,
-    // Kopf-an-Kopf-Liste und Bilanz der Länder (Gegner-Fenster).
+    // Schema 11: Börse (9 → 10) und Torhüterzähler (10 → 11); 12 Taktik des Nationalteams;
+    // 13 Club.LeaguePenaltyMinutes und SeasonEvent BestGoalie/TopScorer/FairPlay; 14 Teamwerte des Laders;
+    // 15 Club.SeriesCurrent, Manager.SeriesRecords und Manager.PowerPlayCounts; 16 Platzierungen der Weltmeisterschaften;
+    // 17 Verhandlungs- und Gebotssperre; 18 Rekorde, Kopf-an-Kopf-Liste und Bilanz der Länder (Gegner-Fenster).
     // 19 Spielstand-Optionen GameSetup.Options.
     // 20 Versicherungsprämie und Abschluss je Spieler, 21 unaufgefordertes Angebot
     // je Spieler, 22 Spielerpool des Transfermarkts.
@@ -53,19 +51,18 @@ public class SaveGameTests
     // 38 Satzfolge der nächsten Saison GameState._nextLeagueSlots (S-K6-a).
     // 39 ohne neues Feld: Nr. = Kaderplatz + 1 für alle Vereine beim Laden; Abdruck unverändert.
     // 40 GameOptions.ManagerDayMinuteLoop.
-    // 41 NationalCoach._autoLineup/_autoLineupSaved/_turnOpen und GameState._nationalAutoLineupSaved (A009;
-    // Abdruck neu: Felder aus nationalteam kommen zu denen aus saison 40 hinzu).
-    // 42 GameSetup._startLeague: Start-Liga ohne Manager (vorläufig 40).
-    // 43 Club._tableRank (A046) und Tore/Spiele je Wettbewerb am Player (A135) Teil 2b (vorläufig 41).
+    // 41 NationalCoach._autoLineup/_autoLineupSaved/_turnOpen und GameState._nationalAutoLineupSaved (A009).
+    // 42 GameSetup._startLeague: Start-Liga ohne Manager.
+    // 43 Club._tableRank (A046) und Tore/Spiele je Wettbewerb am Player (A135).
     // 44 PlayoffSeries.HomeClub/AwayClub statt HigherSeed/LowerSeed (Abdruck neu nur durch die Umbenennung),
     // dazu Viertelfinale älterer Stände in Platzfolge (Migration ohne neues Feld).
     // 45 GameState.DayOpened: Tageswechsel vor dem Halt.
     // 46 Manager.DebtDays entfällt: keine Entlassung wegen Schulden (im Original nicht vorhanden).
-    // 47 GameState.LoadCounterOffset: Ladeeigenheit des Markierungstags beim HOK-Import (pruefung-karte C).
+    // 47 GameState.LoadCounterOffset: Ladeeigenheit des Markierungstags beim HOK-Import.
     // 48 Tactics._matchEffort/_matchAttack: Vereinsfelder 0x26/0x2C nach dem letzten Spiel.
     // 49 PoolSlot.Manager (Besitzer verlorener Plätze) und Managerkader im Spielerpool, Schritt nach dem Laden.
-    // 50 Player.PoolForm: Form im Spielerpool nach einer Verletzung (A066; vorläufig, Leitstelle nummeriert);
-    // GameState._seasonEndYouthPending: Jugend am Saisonende nachholen (kader-rest Ereignissymbol 9).
+    // 50 Player.PoolForm: Form im Spielerpool nach einer Verletzung (A066; vorläufig);
+    // GameState._seasonEndYouthPending: Jugend am Saisonende nachholen (Ereignissymbol 9).
     // 51 Tactics._matchDefenseLine/_matchAttackLine: Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel.
     // 52 Club.WatchMode: Markierung zum Zusehen, Vereinsfeld 0x34 Bits 6–7.
     //    GameState._worldCupOptionBackup: Sicherung 0x22C des Schalters „WM-Spiele“ (A541).
@@ -74,18 +71,18 @@ public class SaveGameTests
     // 55 Player.PoolCondition/PoolTechnique: Poolwerte +0x15/+0x16 neben dem Kaderplatz (A714; vorläufig).
     //    Player.PlayedLine: eingespielte Reihe, Kaderplatz +0x02 (A093; dieselbe Migration).
     // 56 PlayoffSeries.Marks: Marken der Play-off-Spiele (A612; vorläufig).
-    // 57 NationalCoach.PowerPlayCounts: Über-/Unterzahl-Zähler des Satzes 5 (A097; Schema 57 nach hok-play-off-marken);
+    // 57 NationalCoach.PowerPlayCounts: Über-/Unterzahl-Zähler des Satzes 5 (A097);
     // GameState._worldCupLastPenaltyCoachDay: WM-Tag der letzten Strafe beim Land des Bundestrainers (A498),
     // WorldCup._nextOrder: am 29. April gemischte Länderreihenfolge (A825),
     // NationalSquadMember.Source: Spieler im Verein/Pool zum eigenen Kaderplatz des Satzes 5 (A412).
-    // 58 GameSetup._level/_startStrength: Level und Start-Stärke ein Wert je Spiel (A054/A518; Schema 58 nach national).
-    // 59 Manager.OneSeasonFlag (A847, Managerbyte 0x9744) und Lineup.GoalieStandIn (A672, Feldspieler im Tor) (Schema 59 nach kader-regeln).
+    // 58 GameSetup._level/_startStrength: Level und Start-Stärke ein Wert je Spiel (A054/A518).
+    // 59 Manager.OneSeasonFlag (A847, Managerbyte 0x9744) und Lineup.GoalieStandIn (A672, Feldspieler im Tor).
     // 60 SponsorContract.Cancellable: „Kündbar.“ nach Aufstieg, Bit 0x80 der Option (A582).
     // 61 SeasonRecord.InnerMoves: Platztausch innerhalb der unteren Liga einer Aufstiegsrunde (A665).
     // 62 Tactics._goaliePulledAtEnd: Vereinsfeld 0x2C Bit 3 nach dem letzten Spiel (A838).
     // GameState._youthOfDayDone: Jugend des Tages im alten Stand schon gerechnet (A384/A670; dieselbe Migration).
     // 63 Lineup._goalieStandIn → Lineup._sixthSkater: sechster Feldspielerplatz (A937; vorläufig).
-    // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939): K07.
+    // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939) (K07).
     // 65 Player._roleValue: Rollenwert Pool +0x18.
     private const string ExpectedSchemaFingerprint = "E9EBA812A531D94D";
 

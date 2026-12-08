@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Regressionstest zu (Folgereview 26.10.2026): Jeder Zugangspfad in einen Kader liefert einen vollständigen
+/// Regressionstest: Jeder Zugangspfad in einen Kader liefert einen vollständigen
 /// Spieler – Alter, im Kader eindeutige Rückennummer, gültige Werte, Energie und Vertrag.
 /// Die Prüfung steht bewusst hier im Test und nicht nur in <see cref="PlayerFactory.Validate"/>,
 /// damit der Test die Fabrik nicht mit ihrer eigenen Regel abnimmt.
@@ -76,24 +76,19 @@ public class PlayerFactoryTests
     }
 
     [Fact]
-    public void TalentSearch_TalentIsComplete() // „Spion“ der Transferliste (Teil 6: Talent aus dem Pool)
+    public void TalentSearch_TalentIsComplete() // „Spion“ der Transferliste (Talent aus dem Pool)
     {
         var successes = 0;
-        // kader-rest nach Rebase auf main 1d83cc0 (A130): Saat 4 statt 3 (Vorgabe) – mit der Startbelastung 80–120
-        // (Datei 0x42E4C) und dem Spielplan über die Satzfolge bleiben bei Saat 3 alle 15 Suchen erfolglos (Saaten 1–20: nur 3, 11,
-        // 12, 19 ohne Erfolg). Die Probe hängt an der Saat.
-        // A093: Saat 5 statt 4 – die Spielabrechnung 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7) aus dem gemeinsamen Strom, anderer Zufallsverlauf ab dem ersten Managerspiel; bei Saat 4 läuft eine
-        // Suche über das Saisonende (Continue im Saisonende), unter 1–24 nur bei 4 nicht. Rückschaltprobe: src/ von faa64d2 mit Saat 5
-        // ebenfalls grün – die Probe hängt an der Saat.
-        // Rebase auf main 4a3a724 (A864/A391): Saat 1 statt 5 – die Verletzung außerhalb
-        // des Spiels (Datei 0x07462–0x07548) und die Alterung verlorener Pool-Spieler ändern den Zufallsverlauf; bei Saat 5 läuft eine
-        // Suche über das Saisonende (Continue im Saisonende), bei Saat 1 nicht. Rückschaltprobe: src/ von ce658d4 + Saat 5 → grün
-        // (alter Zufallsverlauf). Die Probe hängt an der Saat.
+        // Die Probe hängt an der Saat (Saat 1): Startbelastung 80–120 (A130, Datei 0x42E4C), Spielplan über die Satzfolge,
+        // Spielabrechnung 0x544C0 mit random(0, 4) je Kaderplatz vor jedem Spiel eines Managervereins (A093, Datei
+        // 0x548A8–0x548E7), Verletzung außerhalb des Spiels (A864, Datei 0x07462–0x07548) und Alterung verlorener Pool-Spieler
+        // (A391) bestimmen den Zufallsverlauf. Bei anderen Saaten bleiben entweder alle 15 Suchen erfolglos oder eine Suche
+        // läuft über das Saisonende (Continue im Saisonende); Saat 1 vermeidet beides.
         var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         // Die Finanz-Zufallsquelle hängt nicht vom Spielstand-Seed ab: mehrere Suchen in einem Spiel statt mehrerer Spiele.
-        // (geld + saisonwechsel + kader-transfer): Mit dem integrierten Zufallsverlauf endet die erste
+        // Mit dem Zufallsverlauf des gemeinsamen Stroms endet die erste
         // Saison nach fünf erfolglosen Suchen (Erfolg je Suche 1 : SuccessDie). Die Probe geht deshalb über das Saisonende hinaus
         // in die nächste Saison, statt nach der ersten Saison aufzuhören.
         for (var search = 0; search < 15 && successes == 0; search++)

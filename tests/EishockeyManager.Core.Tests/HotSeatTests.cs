@@ -65,7 +65,7 @@ public class HotSeatTests
         }
     }
 
-    /// <summary>Gegenbeispiel aus dem Review: zwei Manager, fünfmal Continue() → aktiver Manager blieb immer 0.</summary>
+    /// <summary>Gegenbeispiel: zwei Manager, fünfmal Continue() → aktiver Manager blieb immer 0.</summary>
     [Fact]
     public void ReviewCounterexample_TwoManagers_FiveContinues()
     {

@@ -5,10 +5,10 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// Zentrale Erzeugung vollständiger Spieler für alle Zugangspfade in einen Kader: Spielstart
 /// (<see cref="SquadSetup"/>), Transfermarkt (<see cref="TransferMarket"/>), Talentsuche
-/// (<see cref="TalentScout"/>, „Spion“ der Transferliste, <see cref="ApplyScoutedTalentValues"/>) und – für das Paket „lebenszyklus“ – neue Talente zum Saisonwechsel.
+/// (<see cref="TalentScout"/>, „Spion“ der Transferliste, <see cref="ApplyScoutedTalentValues"/>) und neue Talente zum Saisonwechsel.
 /// </summary>
 /// <remarks>
-/// Vertrag (Folgereview 26.10.2026): Ein Spieler, der über <see cref="Join"/> in einen Kader kommt, hat
+/// Vertrag: Ein Spieler, der über <see cref="Join"/> in einen Kader kommt, hat
 /// ein Alter, eine im Kader eindeutige Rückennummer, gültige Werte (1–99), Talent 0–9, Energie 1–100 sowie
 /// Vertragslaufzeit und Gehalt (<see cref="Validate"/>). Werte und Zufallsfolgen der bisherigen Pfade sind
 /// unverändert übernommen, damit bestehende Spielstände und Bildschirmfotos gleich bleiben.

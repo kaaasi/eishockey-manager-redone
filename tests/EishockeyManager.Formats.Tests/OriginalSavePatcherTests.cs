@@ -160,7 +160,7 @@ public class OriginalSavePatcherTests
         }
     }
 
-    // ---- Teil 2 hok-patch-tabellen (Option A): startliga und ligaplaetze ----
+    // ---- Tabellenpatch: startliga und ligaplaetze ----
 
     [Fact]
     public void Patch_Startliga_SetsOnlyRegulator0x11A()
@@ -265,7 +265,7 @@ public class OriginalSavePatcherTests
             OriginalSaveGame.Read(OriginalSavePatcher.Patch(mid, [C("ligaplaetze", "0:0,1,2,3,5,4,6,7,8,9,10,11")])).LeaguePlaces(0));
     }
 
-    // ---- Fortsetzung 3 hok-patch-tabellen (Weg C): tausch wie 0x36169(v, r, 0x80) ----
+    // ---- Tabellenpatch: tausch wie 0x36169(v, r, 0x80) ----
 
     /// <summary>
     /// Regressionstest (auf Base: „Unbekanntes Feld „tausch““): Vereinssatz 0x00–0x16, 0x34, 0x3B–0x3C beider Sätze, Pool +0x1D

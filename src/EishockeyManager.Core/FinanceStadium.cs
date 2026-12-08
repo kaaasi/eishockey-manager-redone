@@ -74,7 +74,7 @@ public sealed class Stadium
     /// <summary>[ORIGINAL] Datei 0x3DEB4–0x3DF1E: Plätze in Schritten zu 500, Sitz- und Stehplätze zusammen höchstens 25.000.</summary>
     public const int PlaceStep = 500;
     public const int MaxPlaces = 25_000;
-    /// <summary>[ORIGINAL] em.exe 0x3DDB8–0x3DDC5: neuer Preis nur bei 9 &lt; Preis &lt; 31 (unabhängige Nachprüfung).</summary>
+    /// <summary>[ORIGINAL] em.exe 0x3DDB8–0x3DDC5: neuer Preis nur bei 9 &lt; Preis &lt; 31.</summary>
     public const int MinTicketPrice = 10;
     public const int MaxTicketPrice = 30;
 
@@ -122,8 +122,7 @@ public sealed class Stadium
     /// Startstadion je Liga. [ORIGINAL] Spielstart em.exe 0x29F77 ff.: 3.000 − 500 × Liga Sitzplätze, 4.500 − 1.000 × Liga
     /// Stehplätze (Liga 0 = Bundesliga); Überdachung 2 − Liga, Anzeigetafel/Kühlanlage/Verkehrsanbindung nur in der
     /// Bundesliga, Gastronomie (Imbißbude) in Bundesliga und 2. Liga, Zustand MITTEL. Video (Oberliga): 2.000/2.500.
-    /// [ORIGINAL] 0x29FB3–0x29FCD: Bei einem Spiel über eine Saison (Spielende 1994) +1.200 Sitz- und +2.500 Stehplätze
-    /// (unabhängige Nachprüfung).
+    /// [ORIGINAL] 0x29FB3–0x29FCD: Bei einem Spiel über eine Saison (Spielende 1994) +1.200 Sitz- und +2.500 Stehplätze.
     /// </summary>
     public static Stadium ForLeague(League? league, bool oneSeasonGame = false)
     {
@@ -404,7 +403,7 @@ public static class SpectatorRules
         var tiny = false;
         if (z < Rnd(150, 200))
         {
-            // [ORIGINAL] 0x3F63C–0x3F65B: geteilt wird nur bei teuren Karten (unabhängige Nachprüfung).
+            // [ORIGINAL] 0x3F63C–0x3F65B: geteilt wird nur bei teuren Karten.
             if (16 + 3 * (2 - homeLeague) < halfPrice3)
             {
                 z /= Rnd(2, 5);
@@ -498,8 +497,7 @@ public sealed partial class GameState
     /// <summary>
     /// Antwort auf „Möchten Sie Ihr Stadion ausbauen ?“. Ja: Merker aus, Konto −= Kosten nach Rabatt, Restwochen =
     /// w + random(0, 4) − 2, Ziel eintragen. Nein: keine Baustelle, die Baufirma bleibt beleidigt.
-    /// [ORIGINAL] Datei 0x3E389–0x3E47F (Ja) und 0x3E482 (Nein). Buchung im Finanzbuch „Bau“ nach Entscheidung E1
-    /// (re-geld.md); [APPROX] das Original zieht den Betrag ohne Kategorie direkt vom Konto ab – Kontostand und Saldo gleich.
+    /// [ORIGINAL] Datei 0x3E389–0x3E47F (Ja) und 0x3E482 (Nein). Buchung im Finanzbuch „Bau“ (re-geld.md); [APPROX] das Original zieht den Betrag ohne Kategorie direkt vom Konto ab – Kontostand und Saldo gleich.
     /// Liefert false, wenn sich der Stand seit dem Angebot geändert hat (Projekt nicht mehr frei oder Kosten anders);
     /// das Konto wird hier nicht mehr geprüft. [ORIGINAL] Datei 0x3E389 ff. zieht bei „Ja“ ohne erneute Kontoprüfung ab (die
     /// Prüfung steht nur am Angebot, 0x3E107); im Bildschirm ist die Rückfrage modal, das Konto ändert sich dazwischen nicht.

@@ -31,7 +31,7 @@ public class LifecycleRegressionTests
     {
         // Vorbedingung: der Markt ist am Saisonende nicht voll, das eigene Angebot also möglich. Ob er voll ist, hängt am
         // Zufallsverbrauch der Spielberechnung (Seeds wurden dafür schon zweimal verschoben); deshalb der erste
-        // Seed, bei dem Platz ist (spielstaerke-manager-2: Managerpaarungen ziehen je Minute zusätzlich).
+        // Seed, bei dem Platz ist (Managerpaarungen ziehen je Minute zusätzlich).
         GameState game = null!;
         for (var seed = 1; seed <= 20; seed++)
         {
@@ -51,10 +51,9 @@ public class LifecycleRegressionTests
         Assert.Equal(players, game.Clubs[game.ActiveManager.ClubIndex].Players);
     }
 
-    // geändert – vorher „bleibt als Vertragsloser verpflichtbar“ (Remake-Ergänzung, Liste
-    // zum Preis 0). Wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46 KJELLBERG) steht er nicht auf der Liste; Belege und
-    // Mehrsaisonprobe in KaderVertragsloseTests. geändert – vorher „wird vertragslos“; wie im Original ist er
-    // ganz verloren (weder vertragslos noch in einem Kader).
+    // Ein Spieler mit abgelaufenem Vertrag ist wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46 KJELLBERG) ganz
+    // verloren: weder vertragslos noch in einem Kader, und er steht nicht auf der Liste (kein Vertragsloser zum Preis 0).
+    // Belege und Mehrsaisonprobe in KaderVertragsloseTests.
     [Fact]
     public void R204_ExpiredPlayerIsLostAndNotListed()
     {
@@ -114,7 +113,7 @@ public class LifecycleRegressionTests
 
         Assert.Equal(28, staying.Age);
         Assert.Equal(2, staying.ContractYears);
-        Assert.Equal(5, staying.NegotiationLock); // R8W3I-09 (transfer-vertraege-komplett): Sperre bleibt, 0x274E8–0x27539
+        Assert.Equal(5, staying.NegotiationLock); // Sperre bleibt, 0x274E8–0x27539
         Assert.Equal(28, leaving.Age);
         Assert.Equal(0, leaving.ContractYears);
         Assert.DoesNotContain(leaving, club.Players);
@@ -140,11 +139,11 @@ public class LifecycleRegressionTests
 
         game.StartNextSeason();
 
-        // A115 (re-runde-14 FILE44 → FILE46 VALLIERE): Leihe vom Markt endet frei (Pool +0x1A = 6,
-        // Datei 0x275FF), nicht mit dem Stammvertrag beim Herkunftsverein (bis dahin R204).
+        // A115 (FILE44 → FILE46 VALLIERE): Leihe vom Markt endet frei (Pool +0x1A = 6,
+        // Datei 0x275FF), nicht mit dem Stammvertrag beim Herkunftsverein.
         Assert.False(player.OnLoan);
         Assert.Equal(28, player.Age);
-        // so streng wie der alte R204-Test (genau ein Ort, eine Nummer) – jetzt bei den Vertragslosen statt im
+        // Der Spieler steht an genau einem Ort mit einer Nummer: bei den Vertragslosen, nicht im
         // Kader des Herkunftsvereins, ohne Vertrag.
         Assert.Equal((0, 0, false), (player.ContractYears, player.MonthlySalary, player.Insured));
         Assert.DoesNotContain(player, borrower.Players);

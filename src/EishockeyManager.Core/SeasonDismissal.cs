@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// 0x2E20C), Prüfung im Stadionaufbau (0x3E11A), Stadionauftrag (0x3EADB), Sollzinsen im Tagesabschluss (0x3EE05), Kauf
 /// (0x42A8F), Zwangsabstieg am 29. April (0x55F22–0x55F34, <see cref="GameState.BelowForcedRelegationLimit"/>), Börse
 /// (0x596F2/0x597A6/0x598EA) und die Kontogrenze ±500.000.000 Drittel im Monatsabschluss (0x3F10E–0x3F165,
-/// <see cref="FinanceRules.BalanceLimit"/>; Liste nach R688S2-01 ergänzt); keiner setzt ein Statusbit. Das Spielende hängt nur
+/// <see cref="FinanceRules.BalanceLimit"/>); keiner setzt ein Statusbit. Das Spielende hängt nur
 /// am Endjahr (DGROUP 0x5A14, Datei 0x5641A–0x56444). Schulden führen also zum Zwangsabstieg (<c>SeasonFlow.Zwangsabstieg.cs</c>),
 /// nie zur Entlassung.
 /// </remarks>

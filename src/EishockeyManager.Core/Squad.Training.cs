@@ -332,7 +332,7 @@ public static class TrainingRules
             changes[effect] = Round((int)(acc[effect] * 100 / Norm[effect, group]), false, random);
         }
 
-        // -01: nur der Kaderplatz (+0x10/+0x11), der Poolsatz bleibt (Player.SetSlotStrengths).
+        // Nur der Kaderplatz (+0x10/+0x11) ändert sich, der Poolsatz bleibt (Player.SetSlotStrengths).
         p.SetSlotStrengths(Player.Clamp(p.Condition + changes[0]), Player.Clamp(p.Technique + changes[1]));
         if (group != 0)
         {
@@ -402,7 +402,7 @@ public sealed partial class Player
     /// [ORIGINAL] (A691): Jeder Eintritt in einen Kaderplatz schreibt den Wert (Startwurf bzw. 0 beim Kauf,
     /// <see cref="Player.ApplyNewSlot"/>); gelesen wird er nur am Kaderplatz (Spiel Datei 0x09A32–0x09AE5, Training 0x06AA4–0x06B01).
     /// [APPROX] Platzhalter 7 für Spieler ohne Kaderplatz (Computervereine, freie Poolplätze), den keine Regel liest, und für
-    /// Spielstände vor Teil 7.
+    /// ältere Spielstände ohne dieses Feld.
     /// </summary>
     public int HiddenSkill1 { get; set; } = 7;
 

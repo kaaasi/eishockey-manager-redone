@@ -144,7 +144,7 @@ public sealed partial class GameState
                 player.UnsolicitedOffer = null;
                 RemoveMessagesOf(player);
             }
-            // [ORIGINAL] R8W3I-09: Das Saisonende 0x26F20 lässt die Sperre +0x18 stehen (0x274E8–0x27539); nur der Durchlauf ohne
+            // [ORIGINAL] Das Saisonende 0x26F20 lässt die Sperre +0x18 stehen (0x274E8–0x27539); nur der Durchlauf ohne
             // Halt (DGROUP 0x1DB, gibt es im Remake nicht) setzt sie bei 0x27534 auf 0. Sie zählt im Tagesablauf weiter herunter.
             var notice = player.Notice;
             player.Notice = ContractNotice.None;
@@ -152,7 +152,7 @@ public sealed partial class GameState
             var owner = club;
             if (player.Loan is { } loan)
             {
-                // A115 (re-runde-14, R14RD2-03): Saisonschleife 0x26F20, Datei 0x27547–0x27665. [ORIGINAL] Pool +0x1A (Besitzer)
+                // A115: Saisonschleife 0x26F20, Datei 0x27547–0x27665. [ORIGINAL] Pool +0x1A (Besitzer)
                 // ≥ 4 – Leihe vom Markt, also von einem Computerverein – → +0x1A = 6, der Spieler ist frei (Datei 0x275FF, Platz
                 // frei 0x27628; FILE44 → FILE46 VALLIERE, Pool 179 +0x1A 4 → 6, weder im Kader noch im Markt). Besitzer < 4 – ein
                 // Manager – → neuer Kaderplatz bei ihm (0x42CB1, nach Spielerart) mit einer Kopie des Leih-Kaderplatzes (0x34 Byte,
@@ -195,7 +195,7 @@ public sealed partial class GameState
                 continue;
             }
             // A231: Das Ruhestand-Bit +0x18 & 0x80 bleibt über den Saisonwechsel stehen (0x26F20
-            // setzt +0x18 nicht zurück, R8W3I-09); der Spieler hört erst bei Vertragsende auf (Datei 0x2787A).
+            // setzt +0x18 nicht zurück); der Spieler hört erst bei Vertragsende auf (Datei 0x2787A).
             if (notice == ContractNotice.Retiring && player.ContractYears > 0 && managed.Contains(owner.Index))
                 player.Notice = ContractNotice.Retiring;
             if (player.ContractYears == 0 && owner == club && renewers.TryGetValue(owner.Index, out var renewer))
@@ -518,7 +518,7 @@ public static class Contracts
 
     /// <summary>
     /// Forderung in DM unabhängig vom Level. [ORIGINAL] 0x4A81B–0x4A9A1 rechnet ohne Levelabfrage (einzige Abfrage von
-    /// DGROUP 0xED8 in 0x4A9DB, nur für das Füllen des Feldes; R8W3I-12). [APPROX] R8W3I-08: Das Original rechnet und
+    /// DGROUP 0xED8 in 0x4A9DB, nur für das Füllen des Feldes). [APPROX] Das Original rechnet und
     /// speichert Drittel-DM; das Remake speichert ganze DM und rundet die Forderung (und die Vergleichsforderung aus dem
     /// bisherigen Gehalt) ab – bis 2/3 DM je Monat.
     /// </summary>
@@ -584,7 +584,7 @@ public static class Contracts
     {
         if (salary < 0 || years < 0)
             return (NegotiationResult.Unfair, 0, 0);
-        // [ORIGINAL] 0x4A9A1 (R8W3I-02 R8W3I-12): Nach dem Saisonende schreibt der Dialog Forderung und Laufzeit
+        // [ORIGINAL] 0x4A9A1: Nach dem Saisonende schreibt der Dialog Forderung und Laufzeit
         // auf jedem Level sofort in den Kaderplatz; „Mach' ich!“ vergleicht danach mit diesen Werten (0x4ABD1–0x4AC75).
         // [ORIGINAL] 0x4AD3E→0x4AD54: Bei Ablehnung und Abbruch stellt das Original die beim Öffnen gesicherten Werte zurück
         // (0x4A239–0x4A25F) – das Remake ändert den Spieler dann gar nicht.

@@ -9,7 +9,7 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-///. Aufräumkonzept K2: [ORIGINAL] Die Strafbank-Abfrage der Aufstellung im Spiel (Datei 0x40DAF–0x40E27)
+/// [ORIGINAL] Die Strafbank-Abfrage der Aufstellung im Spiel (Datei 0x40DAF–0x40E27)
 /// gilt für den Bundestrainer wie für einen Verein (Beleg `k2_strafbank_bundestrainer.py`, Status 1 → „Spieler ist“ / „Gesperrt.“).
 /// Vorher (rot): der Klick nahm den Spieler heraus. B13 (A757): Rechtsklick in die Namensspalte öffnet die Spielerdaten des
 /// WM-Kaderplatzes (Beleg `b13_nationalaufstellung_rechtsklick.py`); vorher (rot): der Spieler wurde eingesetzt.
