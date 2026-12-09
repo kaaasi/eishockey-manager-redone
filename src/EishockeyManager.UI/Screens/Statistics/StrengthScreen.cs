@@ -128,7 +128,11 @@ public sealed class StrengthScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Flow, 61, 248, 19, Title, 10, 28);
         s.HLine(43, 25, 261 - 43 + 1, Colors.Black);
 
+        // [ORIGINAL] H-D17, Datei 0x515CD–0x51607: gelb (0x18), wenn das Vereinsfeld eines Managersatzes oder des Satzes 5
+        // (Bundestrainer; im Amt Deutschland, sonst 0xFD, Datei 0x5580E) das Team der Zeile ist; DOSBox-Beleg FILE80.
         var managers = Host.Game?.Managers.Select(m => m.ClubIndex).ToHashSet() ?? [];
+        if (Host.Game?.NationalCoach is not null)
+            managers.Add(NationalTeams.Germany);
         var rows = Rows;
         const string gap = "            ";
         for (var n = 0; n < rows.Count; n++)
