@@ -44,7 +44,8 @@ Alle Bildschirme lassen sich ohne Fenster als PNG erzeugen: `ehm-tools screensho
 ### Setup (`kb\150`)
 * Links bis zu vier Manager (Hot-Seat): Kopf (5,40+51·i), Name/Verein (44,…), Logo (137,…).
   Kopf anklicken = nächster Kopf (rechts = vorheriger), Namensfeld = Name tippen, Logo = nächster Verein der gewählten
-  Liga/Stärke (rechts = Liste aller Vereine), leeres Feld = weiterer Manager, Rechtsklick aufs Namensfeld = entfernen.
+  Liga/Stärke (rechts = Liste aller Vereine), leeres Feld = weiterer Manager, Rechtsklick auf Kopf oder Logo = entfernen (nicht aufs Namensfeld; em.exe
+  0x28A8F–0x28B95, Handbuch S. 12).
 * Rechts: **Spielmodus** (DEB-Pokal an/aus, Europapokal + WM an/aus), **Spiel-Level** (Schwierigkeit 0–3),
   **Spiel-Dauer** (1, 3, 5 Saisons oder unbegrenzt), **Start-Liga**, **Start-Stärke** (oberes Drittel, Mittelfeld,
   Abstiegskampf) – jeweils mit ▲▼ (y = 79, 107, 135, 163) oder Klick ins Feld. Level, Liga und Stärke gelten je Manager.
