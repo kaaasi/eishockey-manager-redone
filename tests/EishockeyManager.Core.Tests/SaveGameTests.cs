@@ -321,6 +321,18 @@ public class SaveGameTests
         Assert.Equal(before, SaveGame.Save(running));
     }
 
+    /// <summary>
+    /// Die Datei ist auf jedem Betriebssystem byte-gleich: Zeilenende immer „\n“, nicht <see cref="Environment.NewLine"/>
+    /// („\r\n“ unter Windows).
+    /// </summary>
+    [Fact]
+    public void SavedFile_UsesLineFeedOnEveryPlatform()
+    {
+        var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
+        Assert.Contains("\n", text);
+        Assert.DoesNotContain("\r", text);
+    }
+
     /// <summary>„$type“ darf nur Zustandsklassen aus Core und Formats nennen, nie fremde Typen.</summary>
     [Fact]
     public void ForeignTypeName_IsRejected()

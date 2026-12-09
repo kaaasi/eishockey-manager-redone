@@ -243,7 +243,7 @@ Plan-Review Sonnet 5.5.
   > (lokal, JK-NUC6CAY). Besonderheiten: eigener Arbeitsordner per `git worktree` (z. B. `C:\Github-Repos\em-windows-tests`),
   > Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
 
-- **Status:** Go Nutzer 08.12.2026 (Sonnet 5.5).
+- **Status:** Go Nutzer 08.12.2026 (Sonnet 5.5). PR #1212 bereit zum Erstreview (08.12.2026): Windows `--schnell` 4308/0/1; Ablösesumme und Spielstand-Zeilenende im Spielcode korrigiert, übrige Tests kultur- und dateisystemunabhängig, `pruefen.sh` erzwingt englische Ausgabe.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 

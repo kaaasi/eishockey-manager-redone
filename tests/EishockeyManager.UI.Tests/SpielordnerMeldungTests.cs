@@ -132,7 +132,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
     {
         var parent = Path.Combine(_temp, "eltern");
         Directory.CreateDirectory(parent);
-        var inner = Folder("eltern/gamedata", kb: "kb");
+        var inner = Folder(Path.Combine("eltern", "gamedata"), kb: "kb");
         var notice = Notice();
         notice.Offer(parent);
         Assert.Equal(inner, notice.Chosen?.RootDirectory);

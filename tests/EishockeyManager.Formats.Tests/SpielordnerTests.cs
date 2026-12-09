@@ -9,8 +9,22 @@ namespace EishockeyManager.Formats.Tests;
 public sealed class SpielordnerTests : IDisposable
 {
     private readonly string _temp = Path.Combine(Path.GetTempPath(), "em-spielordner-" + Guid.NewGuid().ToString("N"));
+    private readonly bool _caseSensitive;
 
-    public SpielordnerTests() => Directory.CreateDirectory(_temp);
+    public SpielordnerTests()
+    {
+        Directory.CreateDirectory(_temp);
+        // Windows und macOS unterscheiden Groß- und Kleinschreibung meist nicht: dort findet schon der Name in der
+        // angefragten Schreibweise die Datei, und GameData gibt ihn so zurück.
+        _caseSensitive = !Directory.Exists(_temp.ToUpperInvariant());
+    }
+
+    /// <summary>Gleicher Pfad; ohne Unterscheidung der Schreibweise im Dateisystem genügt dieselbe Datei in anderer Schreibweise.</summary>
+    private void AssertPath(string expected, string actual)
+    {
+        Assert.Equal(expected, actual, ignoreCase: !_caseSensitive);
+        Assert.True(File.Exists(actual) || Directory.Exists(actual), $"{actual} fehlt");
+    }
 
     public void Dispose() => Directory.Delete(_temp, true);
 
@@ -34,11 +48,11 @@ public sealed class SpielordnerTests : IDisposable
 
         var game = new GameData(root);
 
-        Assert.Equal(Path.Combine(root, "KB"), game.GraphicsDirectory);
-        Assert.Equal(Path.Combine(root, "KB", "21.VGA"), game.GraphicsPath(21));
-        Assert.Equal(Path.Combine(root, "KB", "7.vga"), game.GraphicsPath(7));
-        Assert.Equal(Path.Combine(root, "EM.EXE"), game.FilePath("em.exe"));
-        Assert.Equal(Path.Combine(root, "TORE", "ANZAHL"), game.GoalScenePath("anzahl"));
+        AssertPath(Path.Combine(root, "KB"), game.GraphicsDirectory);
+        AssertPath(Path.Combine(root, "KB", "21.VGA"), game.GraphicsPath(21));
+        AssertPath(Path.Combine(root, "KB", "7.vga"), game.GraphicsPath(7));
+        AssertPath(Path.Combine(root, "EM.EXE"), game.FilePath("em.exe"));
+        AssertPath(Path.Combine(root, "TORE", "ANZAHL"), game.GoalScenePath("anzahl"));
         Assert.Equal([7, 21], game.GraphicsNumbers());
     }
 
@@ -74,8 +88,8 @@ public sealed class SpielordnerTests : IDisposable
     public void ChosenParentFolderFindsGamedataBelow()
     {
         var parent = Path.Combine(_temp, "eltern");
-        Folder("eltern/GAMEDATA", "KB", "TORE", "EM.EXE");
-        Assert.Equal(Path.Combine(parent, "GAMEDATA"), GameFolderSearch.FindGameFolder(parent));
+        Folder(Path.Combine("eltern", "GAMEDATA"), "KB", "TORE", "EM.EXE");
+        AssertPath(Path.Combine(parent, "GAMEDATA"), GameFolderSearch.FindGameFolder(parent)!);
     }
 
     [Fact]

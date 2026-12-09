@@ -28,6 +28,7 @@ public static partial class SaveGame
         using (var json = new Utf8JsonWriter(buffer, new JsonWriterOptions
                {
                    Indented = true,
+                   NewLine = "\n", // Remake-Format: byte-gleich auf jedem System (sonst „\r\n“ unter Windows)
                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
                    SkipValidation = false,
                }))
