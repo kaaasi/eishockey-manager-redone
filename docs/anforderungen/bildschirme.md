@@ -103,10 +103,10 @@ Alle Bildschirme lassen sich ohne Fenster als PNG erzeugen: `ehm-tools screensho
 * **Tabelle:** Fenster (5,38,309×150), „TABELLE Gesamt 38.Spieltag“, Spalten PL. TD VEREIN BILANZ S-U-N PUNKTE TORE
   TORDIFF.; Knöpfe Heim / Gesamt / Auswärts bei y = 162. Punkte nach der 2-Punkte-Regel als Plus:Minus („65:11“),
   Bilanz = letzte acht Spiele (klein = Heim, groß = Auswärts; em.exe 0x50283/0x4F4F4, Spur `tabellen-original`), TD = Tendenz.
-* **Verein:** Serien G/H/A (aktuell und Rekord), Über-/Unterzahl, Zuschauer (Schnitt, benötigter Schnitt, Rekord,
+* **Totale:** Serien G/H/A (aktuell und Rekord), Über-/Unterzahl, Zuschauer (Schnitt, benötigter Schnitt, Rekord,
   Minuskulisse, Verlauf), Finanzen, Einnahmen/Ausgaben pro Monat.
-* **Spieler:** Scorer, Torschützen, Vorlagen, Torhüter, Strafen. **Fairplay**, **Früher** (Chronik und Karriere),
-  **Totale** (ewige Tabelle), **Highscore**.
+* **Spieler:** Scorer, Torschützen, Vorlagen, Torhüter, Strafen. **Fairplay**, **Verein** (Verlauf: Chronik und Karriere),
+  **Früher** (ewige Tabelle), **Highscore** (Kachelfolge: em.exe 0x457E1, Handbuch S. 32–33).
 ### Spiel
 * Anzeigetafel aus `kb\19`: Strafbank mit laufenden Strafen, „2 min.“, Zuschauer, Logos, Uhr aus den Ziffern `kb\38`,
   Drittelergebnisse, Tore und Schüsse senkrecht in den roten/grünen Feldern; unten Energie der Reihen, Reporter, Ticker.

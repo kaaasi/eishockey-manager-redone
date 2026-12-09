@@ -152,6 +152,8 @@ public sealed class ScreenDriver
     {
         if (MessageOpen)
             CloseMessage();
+        else if (Host.Current is TableScreen { AfterMatchDay: true })
+            RightClick(160, 120); // Tabelle nach dem Spieltag schließt nur per Rechtsklick (0x501B6)
         else
             Press(Key.Enter);
     }

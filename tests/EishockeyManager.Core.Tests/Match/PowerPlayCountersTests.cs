@@ -166,7 +166,7 @@ public class PowerPlayCountersTests
     }
 
     /// <summary>
-    /// Anschluss: Eine Saison mit Manager füllt seine Zähler (Bildschirm „Verein“). Vorher blieben
+    /// Anschluss: Eine Saison mit Manager füllt seine Zähler (Bildschirm „Totale“). Vorher blieben
     /// alle sechs Werte 0. Die Zähler ziehen keinen Zufall, Ergebnisse und Abdrücke bleiben gleich.
     /// </summary>
     [Fact]

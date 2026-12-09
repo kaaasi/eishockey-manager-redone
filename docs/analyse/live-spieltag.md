@@ -156,7 +156,8 @@ Lage aus den Zeichenaufrufen 0x0B6A5/0x0B651).
   | 3 Europapokal | Schalter 11 und Index 0 | Schalter 11 |
   | 8 WM-Gruppen, 10 WM-Endrunde | Schalter 12 und Index 0 | Schalter 12 |
 
-  „Tabelle“ (Zeile 2) zeigt im Spiel keine Seite. Mit dauerhaftem Eisfeld (DGROUP 0x5A55 = 1: Darstellung 2 mit Anzeige, Datei
+  „Tabelle“ (Zeile 2) zeigt im Spiel keine Seite; erst nach der Minutenschleife des Ligaspieltags die Tabellen je Liga
+  (Datei 0x37841–0x378A4, `Core/MatchDayTables.cs`). Mit dauerhaftem Eisfeld (DGROUP 0x5A55 = 1: Darstellung 2 mit Anzeige, Datei
   0x37112/0x37227) erscheint keine Seite (die Live-Tore werden trotzdem abgelegt). Mit den Anfangswerten (nur DEB-Pokal an)
   erscheint also genau „DEB-Pokalspiele“ ab Minute 60.
 - **Live-Tore** (F068): Play-off kopiert DGROUP 0x5C8B/0x5C8C → 0xCCB2 + 14 · Spiel (Datei 0x3AA30–0x3AA84), Aufstiegsrunde,

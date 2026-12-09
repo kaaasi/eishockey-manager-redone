@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Werte des Bildschirms „Verein“ (em.exe 0x2D5AE) – Serien (0x50283,
+/// Werte des Bildschirms „Totale“ (em.exe 0x2D5AE) – Serien (0x50283,
 /// 0x50CDB), Über-/Unterzahl (0xAA2C, 0x2D9D9, 0x5588E), Torquoten (0x2ECA0), Benötigter Schnitt (0x3EB30) und Schulden
 /// (0x57768). Geprüft werden Serien, Rekorde, Zähler und Werte; dazu die Strafminuten im Ligaspiel.
 /// </summary>

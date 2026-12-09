@@ -1,0 +1,165 @@
+using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
+using EishockeyManager.UI.Screens;
+using EishockeyManager.UI.Screens.Competitions;
+using EishockeyManager.UI.Screens.Live;
+using EishockeyManager.UI.Testing;
+
+namespace EishockeyManager.UI.Tests;
+
+/// <summary>
+/// Tabelle nach dem Spieltag (Schalter „Tabelle“ der Meldungsmatrix). [ORIGINAL] em.exe Datei 0x37841–0x378A4, Tabelle
+/// 0x4F78D mit Parameter 0; Seitenfolge im Original per DOSBox belegt (<c>docs/analyse/dosbox-belege-1194-1195.md</c>, Bilder
+/// <c>file85_skript_et_1…7</c>): erst alle Ergebnisseiten, dann alle Tabellen, je 1. Liga → 2. Liga → Oberliga.
+/// </summary>
+public class TabelleNachSpieltagTests
+{
+    /// <summary>Eine Seite des Ablaufs nach „Tag weiter“: Art und Liga.</summary>
+    private sealed record Page(string Kind, League League, string? Title = null);
+
+    /// <summary>
+    /// „Tag weiter“ bis zum Hauptmenü; jede neu erscheinende Ergebnis- oder Tabellenseite wird festgehalten. Das Live-Spiel läuft
+    /// Bild für Bild (Enter würde es samt Seiten überspringen), Seiten und Halt nach Minute 60 schalten per Rechtsklick weiter.
+    /// </summary>
+    private static List<Page> PlayDayAndRecordPages(ScreenDriver d)
+    {
+        var pages = new List<Page>();
+        Screen? last = null;
+        d.NextDay();
+        for (var guard = 0; d.Host.Current is not MainMenuScreen; guard++)
+        {
+            Assert.True(guard < 200_000, $"kein Hauptmenü, Bildschirm {d.Host.Current?.GetType().Name}");
+            var current = d.Host.Current;
+            if (!ReferenceEquals(current, last))
+            {
+                switch (current)
+                {
+                    case LeaguePairingsScreen p:
+                        pages.Add(new Page("Ergebnisse", p.League));
+                        break;
+                    case TableScreen t:
+                        d.Frame();
+                        pages.Add(new Page("Tabelle", t.League, t.AfterMatchDay ? "nach Spieltag" : "Menü"));
+                        break;
+                }
+                last = current;
+            }
+            switch (current)
+            {
+                case TableScreen { AfterMatchDay: true } or LeaguePairingsScreen or LiveMatchScreen { WaitingForClick: true }:
+                    d.RightClick(160, 120);
+                    break;
+                case LiveMatchScreen:
+                    d.Frame();
+                    break;
+                default:
+                    d.Press(Key.Enter);
+                    break;
+            }
+        }
+        return pages;
+    }
+
+    private static readonly League[] AllLeagues = [League.Bundesliga, League.ZweiteLiga, League.Oberliga];
+
+    /// <summary>
+    /// Regressionstest: Mit „Tabelle“ an zeigte das Remake nach dem Spieltag keine Tabelle (Schalter ohne Leser). Jetzt
+    /// folgen den Ergebnisseiten aller Ligen die Tabellen aller Ligen, je Liga 0 → 2 (Lauf <c>spieltag-ergebnisse-tabelle</c>).
+    /// </summary>
+    [GameDataFact]
+    public void ResultsAndTables_AllResultsFirst_ThenAllTables()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.Game!;
+        foreach (var league in AllLeagues)
+        {
+            game.Options.ToggleReport(ReportKind.Results, league);
+            game.Options.ToggleReport(ReportKind.Table, league);
+        }
+
+        var pages = PlayDayAndRecordPages(d);
+
+        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(
+            [.. AllLeagues.Select(l => new Page("Ergebnisse", l)), .. AllLeagues.Select(l => new Page("Tabelle", l, "nach Spieltag"))],
+            pages);
+    }
+
+    /// <summary>Nur „Tabelle“ an: drei Tabellen (Lauf <c>spieltag-tabelle</c>); nur 2. Liga: eine (Lauf <c>spieltag-tabelle-2liga</c>).</summary>
+    [GameDataFact]
+    public void TablesOnly_PerLeagueSwitch()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.Game!;
+        foreach (var league in AllLeagues)
+            game.Options.ToggleReport(ReportKind.Table, league);
+        Assert.Equal(AllLeagues.Select(l => new Page("Tabelle", l, "nach Spieltag")), PlayDayAndRecordPages(d));
+
+        game.Options.ToggleReport(ReportKind.Table, League.Bundesliga);
+        game.Options.ToggleReport(ReportKind.Table, League.Oberliga);
+        Assert.Equal([new Page("Tabelle", League.ZweiteLiga, "nach Spieltag")], PlayDayAndRecordPages(d));
+
+        game.Options.ToggleReport(ReportKind.Table, League.ZweiteLiga);
+        Assert.Empty(PlayDayAndRecordPages(d));
+    }
+
+    /// <summary>
+    /// Tabellenseite nach dem Spieltag: Titel „TABELLE Gesamt 1.Spieltag“ (Titelzahl = gespielter Spieltag, 0x4F986 mit Parameter
+    /// 0); Linksklick lässt sie stehen, erst der Rechtsklick schaltet weiter (0x501B6, DOSBox: Linksklick an (294 | 53)).
+    /// Öffnen und Zeichnen ändern keinen Zustand.
+    /// </summary>
+    [GameDataFact]
+    public void TablePage_TitleAndRightClickOnly()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.Game!;
+        game.Options.ToggleReport(ReportKind.Table, League.Bundesliga);
+        d.NextDay();
+        for (var guard = 0; d.Host.Current is not TableScreen; guard++)
+        {
+            Assert.True(guard < d.MatchDayFrameLimit);
+            Assert.IsNotType<MainMenuScreen>(d.Host.Current);
+            d.Press(Key.Enter);
+        }
+        var table = Assert.IsType<TableScreen>(d.Host.Current);
+        Assert.True(table.AfterMatchDay);
+        Assert.Equal(League.Bundesliga, table.League);
+        Assert.Equal("   TABELLE Gesamt 1.Spieltag", TableScreen.Title(TableView.Gesamt, 1));
+        Assert.Equal(1, game.PlayedMatchDays);
+
+        var before = StateFingerprint.Of(game);
+        d.Frame();
+        d.Click(294, 53);
+        d.Click(2, 2); // außerhalb des Fensters
+        d.Press(Key.Enter);
+        Assert.Same(table, d.Host.Current);
+        Assert.Equal(before, StateFingerprint.Of(game));
+
+        d.RightClick(160, 120);
+        Assert.NotSame(table, d.Host.Current);
+        for (var guard = 0; d.Host.Current is not MainMenuScreen; guard++)
+        {
+            Assert.True(guard < d.MatchDayFrameLimit);
+            Assert.IsNotType<TableScreen>(d.Host.Current);
+            d.Press(Key.Enter);
+        }
+    }
+
+    /// <summary>Der Spieltag-Treiber der Tests schaltet die Tabelle per Rechtsklick weiter (<see cref="ScreenDriver.PlayMatchDay"/>).</summary>
+    [GameDataFact]
+    public void Driver_PlayMatchDay_PassesTables()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.Game!;
+        foreach (var league in AllLeagues)
+            game.Options.ToggleReport(ReportKind.Table, league);
+        d.PlayMatchDay();
+        d.PlayMatchDay();
+        Assert.Equal(2, game.PlayedMatchDays);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+    }
+}

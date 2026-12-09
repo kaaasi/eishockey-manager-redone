@@ -9,8 +9,8 @@ using EishockeyManager.UI.Screens.Team;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// Bildschirm „Verein“ (em.exe 0x2D5AE), Knöpfe der Ranglisten (0x4BFF2) und
-/// Spielerdaten-Fenster aus Ranglisten (0x26B13) und Aufstellung (0x400E9). „Verein“ ist kein
+/// Bildschirm „Totale“ (em.exe 0x2D5AE), Knöpfe der Ranglisten (0x4BFF2) und
+/// Spielerdaten-Fenster aus Ranglisten (0x26B13) und Aufstellung (0x400E9). „Totale“ ist kein
 /// Platzhalter, die Knöpfe zeigen nicht „Liga“/„Manager“ und sind nicht gedrückt, und das Spielerdaten-Fenster wird aufgerufen.
 /// </summary>
 public class StatistikenVereinScreenTests
@@ -207,7 +207,7 @@ public class StatistikenVereinScreenTests
         Assert.Equal(dressed, club.IsDressed(rows[1])); // kein Einsetzen
     }
 
-    /// <summary>Bildschirm „Verein“ über die Kachel; Öffnen und Zeichnen ändern nichts.</summary>
+    /// <summary>Bildschirm „Totale“ (Serien) über die Kachel (Menüsprung 0x457E1 Index 0); Öffnen und Zeichnen ändern nichts.</summary>
     [GameDataFact]
     public void Tile_OpensClubStatistics_StateUnchanged()
     {
@@ -219,7 +219,7 @@ public class StatistikenVereinScreenTests
         if (d.Host.Current is not MainMenuScreen)
             d.Host.Show(new MainMenuScreen(d.Host));
         var before = StateFingerprint.Of(game);
-        d.OpenTile("Verein");
+        d.OpenTile("Totale");
         d.Frame();
         Assert.IsType<ClubStatisticsScreen>(d.Host.Current);
         Assert.Contains(game.Clubs[game.ActiveManager.ClubIndex].SeriesCurrent, v => v > 0);

@@ -299,6 +299,8 @@ public sealed partial class GameState
         {
             PlayNextMatchDay();
             steps.Add(new MatchesStep(day, Competition.League, ManagerInvolved: true));
+            if (LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
+                steps.Add(tables);
             if (RegularSeasonOver)
                 StartPlayoffs();
         }
@@ -435,7 +437,7 @@ public sealed partial class GameState
         if (record.LeftOberliga.Count == 0)
             ExchangeOberliga(record.FinalTables[League.Oberliga], record);
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
-        // (StatisticsHistory.cs). Ewige Bilanz und „Früher“ hängen nicht am Austausch.
+        // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
         RecordSeasonStatistics();
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, this);
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor

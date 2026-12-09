@@ -5,7 +5,7 @@ using EishockeyManager.UI.Screens.Statistics;
 
 namespace EishockeyManager.UI.Tests;
 
-/// <summary>„Ewige Tabelle“ (Totale) und „Früher“.</summary>
+/// <summary>„Ewige Tabelle“ (Kachel „Früher“) und Verlauf (Kachel „Verein“), Menüsprung 0x457E1 Index 1 und 2.</summary>
 public class StatisticsScreenTests
 {
     /// <summary>[ORIGINAL] Texte aus em.exe (0x2C099, 0x2C9D6), Beispiel aus dem Video (16:52).</summary>
@@ -21,7 +21,7 @@ public class StatisticsScreenTests
         Assert.Equal("Play-Off HALBFINALE", HistoryScreen.Lines(video with { LeagueOutcome = LeagueOutcome.PlayoffSemiFinal })[0].Text);
     }
 
-    /// <summary>Regressionstest: „Totale“ und „Früher“ waren Platzhalter; jetzt echte Bildschirme, zustandsrein.</summary>
+    /// <summary>Regressionstest: Ewige Tabelle und Verlauf waren Platzhalter; jetzt echte Bildschirme, zustandsrein.</summary>
     [GameDataFact]
     public void Tiles_OpenRealScreens_StateUnchanged()
     {
@@ -30,7 +30,7 @@ public class StatisticsScreenTests
         var game = d.Host.Game!;
         var before = StateFingerprint.Of(game);
 
-        d.OpenTile("Totale");
+        d.OpenTile("Früher");
         d.Frame();
         var eternal = Assert.IsType<EternalTableScreen>(d.Host.Current);
         d.Press(Key.Down);
@@ -39,7 +39,7 @@ public class StatisticsScreenTests
         Assert.Equal(0, eternal.Scroll);
         FlowTests.ReturnToMainMenu(d);
 
-        d.OpenTile("Früher");
+        d.OpenTile("Verein");
         d.Frame();
         Assert.IsType<HistoryScreen>(d.Host.Current);
         FlowTests.ReturnToMainMenu(d);
@@ -47,7 +47,7 @@ public class StatisticsScreenTests
         Assert.Equal(before, StateFingerprint.Of(game));
     }
 
-    /// <summary>Nach der ersten Saison: Ewige Tabelle mit Punkten, „Früher“ mit einem Eintrag; Öffnen ändert nichts.</summary>
+    /// <summary>Nach der ersten Saison: Ewige Tabelle mit Punkten, Verlauf mit einem Eintrag; Öffnen ändert nichts.</summary>
     [GameDataFact]
     public void AfterFirstSeason_ScreensShowRecordedSeason()
     {
@@ -68,12 +68,12 @@ public class StatisticsScreenTests
         Assert.True(game.EternalTable[0].Points > 0);
         var before = StateFingerprint.Of(game);
 
-        d.OpenTile("Totale");
+        d.OpenTile("Früher");
         for (var i = 0; i < 60; i++)
             d.Press(Key.Down);
         Assert.Equal(game.EternalTable.Count - EternalTableScreen.VisibleRows, Assert.IsType<EternalTableScreen>(d.Host.Current).Scroll);
         FlowTests.ReturnToMainMenu(d);
-        d.OpenTile("Früher");
+        d.OpenTile("Verein");
         Assert.Equal(0, Assert.IsType<HistoryScreen>(d.Host.Current).Index);
         FlowTests.ReturnToMainMenu(d);
 

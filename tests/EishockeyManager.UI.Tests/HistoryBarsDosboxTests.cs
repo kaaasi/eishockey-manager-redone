@@ -22,7 +22,7 @@ public class HistoryBarsDosboxTests
             new ManagerSeasonHistory(1993, game.ActiveManager.ClubIndex, League.Oberliga, 12, LeagueOutcome.Rank,
                 CupOutcome.Eliminated, 0, CupOutcome.NotParticipating, false),
         ];
-        d.OpenTile("Früher");
+        d.OpenTile("Verein");
         d.Frame();
         Assert.IsType<HistoryScreen>(d.Host.Current);
         Assert.Equal("12. Platz der Oberliga", HistoryScreen.Lines(map[game.CurrentManager][0])[0].Text); // `file14_5`
