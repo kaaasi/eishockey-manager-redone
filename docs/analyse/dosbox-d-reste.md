@@ -67,7 +67,7 @@ Stand 08.12.2026. Lokale Claude-Code-Session (Opus 5.5) auf JK-NUC6CAY, Windows 
 
 ## A1050 – Kaderlauf am Saisonwechsel
 
-- **Ausgangsstand und Ablauf:** wie A706, Variante A.
+- **Ausgangsstand und Ablauf:** `A706.HOK` (Variante A), Ablauf `saisonwechsel-sichern`, Ergebnis `A706N.HOK`.
 - **Ergebnis:** `emtool abgleich A706 A706N`:
   - 49.768 Zeilen, davon 10.871 deterministische Felder.
   - Abweichungen gibt es nur bei Augsburg (A706-Fall), bei `PoolSpieler` und beim Mittel der Kondition (Nebenbefund).
@@ -76,11 +76,16 @@ Stand 08.12.2026. Lokale Claude-Code-Session (Opus 5.5) auf JK-NUC6CAY, Windows 
 
 ## A629 – Leihende
 
+- **Ausgangsstand:** `A706.HOK` (Variante A, LOTH ist verliehen), Ergebnis `A706N.HOK`; derselbe Lauf wie bei A1050.
+
 LOTH (Leihe von Manager 0) geht in Variante A am Saisonwechsel an EV LANDSHUT zurück, wie im Remake. Klasse X. Der
 Export-Teil war schon erledigt.
 
 ## A128, A131, A132, A630 – Talente der Computervereine
 
+- **Ausgangsstand:** derselbe Lauf wie bei A1050 (`A706.HOK` → `A706N.HOK`, `emtool abgleich A706 A706N`); es gab keinen eigenen Lauf.
+  Zahlen zu „im Rahmen der Zufallsprüfung“ liegen nicht vor; die Aussage stützt sich nur auf den Abgleich ohne
+  deterministische Abweichung bei Pool und Computerkader.
 - **Ergebnis:** Pool und Computerkader nach dem Saisonwechsel weichen im Abgleich nicht deterministisch ab. Die Talentwerte
   sind zufallsabhängig und liegen innerhalb der Toleranz.
 - **Grenze:** Alter, Talent und Namensbildung einzelner neuer Talente lassen sich ohne den Original-Zufall (P1, Runde 31)
@@ -90,6 +95,8 @@ Export-Teil war schon erledigt.
 ## A095 – Reihenwechsel mit vierter Reihe, Modus 2/3
 
 Nicht herstellbar mit vertretbarem Aufwand.
+
+- **Ausgangsstand:** keiner. Es gab keinen Lauf, weder mit Spielstand noch mit `-OhneLaden`.
 
 - **Was der Beleg bräuchte:** ein Managerspiel mit vier besetzten Reihen und Reihenmodus 2 oder 3 sowie die Reihenzahl je
   Spielminute.
@@ -114,6 +121,7 @@ Nicht herstellbar mit vertretbarem Aufwand.
 
 ## H-A15 – Europacup im Ein-Jahr-Spiel
 
+- **Ausgangsstand:** keiner (kein eigener Lauf). Geprüft wurden `em.exe` und die vorhandenen Stände im Referenz-Repo.
 - **Beleg ohne eigenen Lauf:**
   - `em.exe` 0x29D28–0x29D7F tauscht den Managerverein auf Startplatz 0.
   - Der EC-Teilnehmer ist fest Vereinsindex 2 (0x346D5), nicht Startplatz 0.

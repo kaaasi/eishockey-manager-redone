@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Spielt im Original (EM.EXE in DOSBox Staging) nach dem Laden eines *.HOK-Spielstands eine Schrittliste ab: Klicks, Warten,
   Bildschirmfotos, Seitenfolgen.
@@ -15,6 +15,7 @@
 [CmdletBinding()]
 param(
     # Spielstand *.HOK (DOS-Name 8.3); entfällt mit -OhneLaden
+    [string]$SaveGame = '',
     # Name einer Datei unter tools/dosbox/ablaeufe/ (ohne .txt) oder Pfad einer Ablaufdatei
     [Parameter(Mandatory)] [string]$Ablauf,
     [string]$GameData = 'C:\Github-Repos\eishockey-manager-referenz\original\gamedata',
