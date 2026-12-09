@@ -272,7 +272,9 @@ Plan-Review Sonnet 5.5.
   Referenz-Repo (`original/spielstaende/bilder/`, Referenz-PR #52); Mehrsaisonprobe für Teil 1; Erstreview mit allen drei Läufen.
 - **Kurzaufruf (geplanter Lauf, Opus 5.5):** Spurstart nach `docs/vorlagen/spur-start.md`, Spur `d-reste-umsetzung`, mit
   Zugriffsabsatz.
-- **Status:** Go Nutzer 09.12.2026 (Opus 5.5); Start nach Merge von `dosbox-d-reste` (#1213).
+- **Status:** Go Nutzer 09.12.2026 (Opus 5.5). Alle fünf Teile in Lauf 1 umgesetzt (09.12.2026, Claude Code Opus 5.5), PR #1228
+  wartet auf das Erstreview. Abweichung vom Plan bei Teil 4: Grün (12) für Guthaben mit umgesetzt, weil em.exe 0x57E1A–0x57E68
+  dieselbe Vorzeichenregel wie die Übersicht belegt (im Bild nicht hergestellt).
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
