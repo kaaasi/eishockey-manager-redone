@@ -66,6 +66,7 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | `dosbox-d-reste` | Nachtrag 3 | Belege offene D-Einträge und Handbuch-Punkte 1.3, lokale Session | Opus 5.5, Review Sonnet 5.5 | Stände herstellen, Original bedienen |
 | `dosbox-pixel` | Nachtrag 3, nach `dosbox-d-reste` | Bildschirmfotos aller Bildschirme (lokal), Pixelabgleich K (Cloud) | Opus 5.5, Review Sonnet 5.5 | viele Bildschirme, Bewertung je Abweichung |
 | `windows-tests` | Nachtrag 4, parallel | Testfehler unter Windows de-DE (#1191) und Groß-/Kleinschreibung, lokale Session | Sonnet 5.5, Erstreview Sonnet 5.5 | Tests und Skript, mechanisch |
+| `d-reste-umsetzung` | Nachtrag 5, nach `dosbox-d-reste` | #1215–#1218 umsetzen, Marker aus `dosbox-d-reste` umstellen | Opus 5.5, Erstreview Sonnet 5.5 | Saisonwechsel und Bedienung |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
 Plan-Review Sonnet 5.5.
@@ -244,6 +245,24 @@ Plan-Review Sonnet 5.5.
   > Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
 
 - **Status:** Go Nutzer 08.12.2026 (Sonnet 5.5). PR #1212 bereit zum Erstreview (08.12.2026): Windows `--schnell` 4308/0/1; Ablösesumme und Spielstand-Zeilenende im Spielcode korrigiert, übrige Tests kultur- und dateisystemunabhängig, `pruefen.sh` erzwingt englische Ausgabe.
+
+### Spur `d-reste-umsetzung` – belegte Abweichungen aus `dosbox-d-reste` umsetzen (Nachtrag 09.12.2026, E3 = B)
+
+- **Entscheidung Nutzer 09.12.2026:** E3 = B – #1215 bis #1218 und die Markerumstellung noch in Runde 30; #1219
+  (Pool-Kondition 146 im Original, 85–87 im Remake) nach Runde 31, weil die Ursache mit dem Original-Zufall (P1) zusammenhängen
+  kann.
+- **Teile:** 1. #1215 (A706, V): gelisteter Rückkehrer bei vollem Kader wird wie im Original einsortiert (letzter Platz rutscht
+  auf Platz 30) statt vertragslos (`Core/Transfer.Listed.cs`, Saisonwechsel); Mehrsaisonprobe. 2. #1216 (H-A9, V): Manager in der
+  Spielvorbereitung per Rechtsklick auf Porträt oder Wappenfeld entfernen, nicht auf den Namen (`UI/Screens/SetupScreen.cs`).
+  3. #1217 (H-C1, K): Schuld beim Bankkredit rot (`UI/Screens/Manager/FinanceScreen.cs`). 4. #1218 (H-D17, K): Deutschland in
+  „Stärken Länderteams“ gelb, wenn ein Manager Bundestrainer ist (`UI/Screens/Statistics/StrengthScreen.cs`). 5. Marker nach
+  `docs/analyse/dosbox-d-reste.md`: A625, A1050, A629 → `[ORIGINAL]` mit Fundstelle (DOSBox-Beleg), A128/A131/A132/A630 als E
+  begründen, A095 bleibt D; kein `markerliste.py --write` (Generatorlauf erst vor v1.0).
+- **Dateien:** die genannten Dateien und ihre Tests, `Core/OriginalImport.cs` (nur Marker A625), Kommentare an den Markerstellen;
+  gemeinsame Dateien nur minimal mit Begründung.
+- **Abnahme:** je Teil roter Test zuerst; Bildschirmfotos für Teil 2–4 gegen die Belege im Referenz-Repo
+  (`original/spielstaende/bilder/`, Referenz-PR #52); Mehrsaisonprobe für Teil 1; Erstreview mit allen drei Läufen.
+- **Status:** Go Nutzer 09.12.2026 (Opus 5.5); Start nach Merge von `dosbox-d-reste` (#1213).
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
