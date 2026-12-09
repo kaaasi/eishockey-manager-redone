@@ -207,7 +207,10 @@ Plan-Review Sonnet 5.5.
   > Rückfrage installieren; Rückfragen an den Nutzer erlaubt. Bilder und erzeugte Spielstände legst du selbst im Referenz-Repo ab
   > und mergst sie selbst (Branch `daten/dosbox-d-reste`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo.
 
-- **Status:** Go Nutzer 08.12.2026 (Opus 5.5).
+- **Status:** Go Nutzer 08.12.2026 (Opus 5.5). Umsetzung fertig 08.12.2026 (lokal, Claude Code Opus 5.5), PR #1213 wartet auf das
+  Review. Bericht `docs/analyse/dosbox-d-reste.md`, Belege kaaasi/eishockey-manager-referenz#52. Abweichungen #1215 (A706),
+  #1216 (H-A9), #1217 (H-C1), #1218 (H-D17), #1219 (P3 Pool-Kondition); A625, A1050, A629 X; A128/A131/A132/A630 E; A095 nicht
+  herstellbar (P2-Harness).
 
 ### Spur `dosbox-pixel` – Pixelabgleich der Darstellung mit DOSBox-Bildern (Nachtrag 08.12.2026, nach `dosbox-d-reste`)
 

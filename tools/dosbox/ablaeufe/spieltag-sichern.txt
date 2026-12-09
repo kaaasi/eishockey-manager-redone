@@ -1,0 +1,7 @@
+﻿# Einen Spieltag spielen und danach sichern (A625: steht nach einem Spiel eine Sperre im Spielstand?).
+# In FILE85 ist Manager 0 schon fertig: ein Klick aufs Vereinslogo von Manager 1 startet den Tag.
+foto hauptmenue_vorher
+klick 294 53           # Vereinslogo: Tag weiter
+film tagesablauf 180   # Managerspiele (Live) ohne Eingabe, bis das Bild ruhig steht
+seiten tag 40          # Seiten nach dem Spieltag bis zum Hauptmenü
+sichern nach_spieltag  # Stand nach dem Spieltag als nach_spieltag.HOK

@@ -1,0 +1,17 @@
+﻿# Saisonwechsel aus einem Stand am letzten Saisontag (FILE77 bzw. daraus gepatcht), beide Manager im Hot-Seat, Manager 0 am Zug.
+# Ende: Hauptmenü des ersten Managers am 10. September, Stand als nach_wechsel.HOK (Vergleich vorher/nachher mit hok dump).
+# Fragen unterwegs: Pokal-Auslosung live? → „Kein Gedanke“. Auslaufende Verträge erzeugen Verhandlungsfenster, die dieser
+# Ablauf nicht bedient: im Ausgangsstand Laufzeiten ≥ 2 setzen.
+foto hauptmenue_vorher
+klick 294 53           # Manager 0: Tag weiter
+film zug 60
+klick 294 53           # Manager 1: der erste Klick schließt die Meldung
+pause 2000
+klick 294 53           # Manager 1: Tag weiter → Saisonwechsel
+film wechsel 300
+seiten wechsel_a 5     # Weltmeister, Saisonende, Ereignisse beider Manager, Pokal-Auslosung mit Frage
+foto frage_pokal
+klick 190 171          # „Kein Gedanke“
+film auslosung 120
+seiten wechsel_b 8     # bis zum Hauptmenü der neuen Saison
+sichern nach_wechsel
