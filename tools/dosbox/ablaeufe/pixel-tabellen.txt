@@ -1,0 +1,29 @@
+# Pixelabgleich: große Kachel „Tabellen“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick in
+# die Bildmitte bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+klick 275 108          # „Tabellen“
+ruhe
+foto kachel_tabellen
+klick 27 220          # tabelle_1liga
+seiten tabelle_1liga 8
+klick 275 108
+ruhe
+klick 80 220          # tabelle_2liga
+seiten tabelle_2liga 8
+klick 275 108
+ruhe
+klick 133 220          # tabelle_oberliga
+seiten tabelle_oberliga 8
+klick 275 108
+ruhe
+klick 186 220          # tabelle_debpokal
+seiten tabelle_debpokal 8
+klick 275 108
+ruhe
+klick 239 220          # tabelle_europapokal
+seiten tabelle_europapokal 8
+klick 275 108
+ruhe
+klick 292 220          # tabelle_wm
+seiten tabelle_wm 8

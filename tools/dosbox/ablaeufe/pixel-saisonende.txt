@@ -1,0 +1,29 @@
+# Pixelabgleich: Saisonende-Fenster aus einem Stand am letzten Saisontag (A706.HOK: Hot-Seat, Manager 0 am Zug,
+# Laufzeiten ≥ 2, damit keine Verhandlungsfenster kommen). Wie saisonwechsel-sichern bis zur Pokalfrage, ohne Sichern.
+# Feste Schritte statt „seiten“: zwischen den Fenstern steht kurz ein leerer Hintergrund still; ein Rechtsklick in diesem
+# Zwischenbild schließt das nächste Fenster ungesehen (Probe 10.12.2026). Deshalb nach jedem Rechtsklick 2,5 s warten.
+foto hauptmenue_vorher
+klick 294 53           # Manager 0: Tag weiter
+film zug 60
+foto zug_spieler2      # Hauptmenü des zweiten Managers mit Nachricht
+klick 294 53           # Manager 1: der erste Klick schließt die Nachricht
+pause 2000
+klick 294 53           # Manager 1: Tag weiter → Saisonwechsel
+film wechsel 300
+foto saisonende_weltmeister
+rechts 160 120
+pause 2500
+ruhe
+foto saisonende_uebersicht
+rechts 160 120
+pause 2500
+ruhe
+foto saisonende_ereignisse_spieler1
+rechts 160 120
+pause 2500
+ruhe
+foto saisonende_ereignisse_spieler2
+rechts 160 120
+pause 2500
+ruhe
+foto saisonende_frage_pokal

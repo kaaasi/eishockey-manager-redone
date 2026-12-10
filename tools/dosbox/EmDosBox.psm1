@@ -175,7 +175,9 @@ $script:Screens = [ordered]@{
     Handbuchfrage   = @(@(2, 2, 0x000000), @(3, 100, 0x4E0708), @(160, 40, 0x81A6CE))
     Spielvorbereitung = @(@(2, 2, 0x6185A7), @(160, 4, 0x9DC4F1), @(200, 60, 0xB3EDF6), @(10, 60, 0x81A6CE))
     Laden           = @(@(2, 2, 0x2E4F6B), @(160, 4, 0xE5EDFF), @(160, 180, 0x5F3305), @(100, 60, 0x416382))
-    Hauptmenue      = @(@(2, 2, 0x65A2FC), @(160, 4, 0xF2FBFF), @(12, 90, 0xB3EDF6), @(12, 150, 0xB3EDF6))   # Kacheln Manager, Paarungen
+    # Rand links, Lücke zwischen den Kacheln, Linie über den kleinen Kacheln: unabhängig davon, welche große Kachel gewählt
+    # (gelb umrandet) ist (Probe 10.12.2026).
+    Hauptmenue      = @(@(2, 2, 0x65A2FC), @(160, 4, 0xF2FBFF), @(3, 100, 0x2E4F6B), @(158, 140, 0x658DB1), @(160, 198, 0xE5EDFF))
 }
 
 function Test-EmColor([int]$Argb, [int]$Rgb, [int]$Tol = 16) {

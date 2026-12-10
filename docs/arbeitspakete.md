@@ -226,7 +226,9 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** Liste aller aufgenommenen Bildschirme; je Bildschirm Ergebnis „pixelgleich“ oder Abweichung mit Fundstelle; keine
   Originalbilder im Code-Repo.
 - **Kurzaufruf Teil 1 (lokal, Opus 5.5):** wie `dosbox-d-reste`, Spur `dosbox-pixel`, Branch `daten/dosbox-pixel`.
-- **Status:** Go Nutzer 08.12.2026 (Opus 5.5); Teil 2 legt die Leitstelle nach Teil 1 als geplanten Lauf an.
+- **Status:** Go Nutzer 08.12.2026 (Opus 5.5); beide Teile lokal (Nutzer 08.12.2026). Fertig 10.12.2026, PR #1230: 60 DOSBox-Bilder
+  (kaaasi/eishockey-manager-referenz#53), Remake-Szenarien `pixel-*`, `tools/pixelvergleich.py`, Bericht
+  `docs/analyse/dosbox-pixel.md`; 8 Bilder pixelgleich, Abweichungen #1231–#1241 (Label `dosbox`).
 ### Spur `windows-tests` – Testfehler unter Windows beheben (Nachtrag 08.12.2026)
 
 - **Anlass:** Unter Windows (de-DE, JK-NUC6CAY) scheitern 12 Tests unabhängig von den Spuren: 9 aus #1191 (Spracheinstellung),

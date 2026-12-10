@@ -1,0 +1,21 @@
+# Pixelabgleich: große Kachel „Stärken“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick in
+# die Bildmitte bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+klick 121 168          # „Stärken“
+ruhe
+foto kachel_staerken
+klick 27 220          # staerken_1liga
+seiten staerken_1liga 8
+klick 121 168
+ruhe
+klick 80 220          # staerken_2liga
+seiten staerken_2liga 8
+klick 121 168
+ruhe
+klick 133 220          # staerken_oberliga
+seiten staerken_oberliga 8
+klick 121 168
+ruhe
+klick 186 220          # staerken_laender
+seiten staerken_laender 8

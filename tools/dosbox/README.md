@@ -84,10 +84,16 @@ Vorhandene Abläufe:
 | `spieltag-tabelle-2liga` | nur „Tabelle“ der 2. Liga an |
 | `spieltag-sichern` | „Tag weiter“, Tagesablauf, Seitenfolge, dann `sichern nach_spieltag` |
 | `saisonwechsel-sichern` | Stand am Saisonende (Hot-Seat, Manager 0 am Zug): Saisonwechsel, Pokalfrage „Kein Gedanke“, `sichern nach_wechsel`; nur für Stände ohne Vertragsverhandlungen (Laufzeiten ≥ 2) |
+| `pixel-manager`, `pixel-mannschaft`, `pixel-statistiken`, `pixel-tabellen`, `pixel-paarungen`, `pixel-staerken`, `pixel-gemischtes` | Pixelabgleich (FILE85): je große Kachel alle kleinen Kacheln, jede Seite ein Foto, zurück per Rechtsklick (Bildmitte; „Mannschaft“ unter der Liste bei 120 \| 232, „Neuer“ über „Los jetzt!“); `pixel-manager` fotografiert zuerst das Hauptmenü, `pixel-gemischtes` zuletzt die Frage von „und tschüß…“. Gegenstück im Remake: Szenario `pixel-file85`, Vergleich `tools/pixelvergleich.py`, Bericht `docs/analyse/dosbox-pixel.md` |
+| `pixel-saisonende` | Saisonende-Fenster aus A706 (wie `saisonwechsel-sichern` bis zur Pokalfrage, ohne Sichern), feste Schritte mit 2,5 s Pause nach jedem Rechtsklick |
 
 Die Spieltagsabläufe klicken das Vereinslogo **einmal**: Sie sind für Stände gedacht, in denen danach der Tag läuft (z. B.
 FILE85, Manager 1 am Zug, Manager 0 schon fertig). Bei Hot-Seat-Ständen, in denen noch ein Manager abgeben muss, vor `film`
 ein weiteres `klick 294 53` und `warte Hauptmenue` einfügen.
+
+Ein Rechtsklick in die Ecke unten rechts verlässt nicht jeden Bildschirm (im Stadion schaltet er die Anzeige um), einer auf
+eine Spielerzeile nicht die Aufstellung; zwischen zwei Fenstern steht manchmal kurz ein leerer Hintergrund still, ein
+Rechtsklick darin schließt das nächste Fenster ungesehen (dann `pause` vor `ruhe`).
 
 Nach Spielen und Zwischenbildschirmen geht der **erste Klick** im Hauptmenü oft verloren (Kachel oder Logo ohne Wirkung).
 `sichern` wiederholt Kachel und Knopf deshalb bis zu fünfmal, bis der Dialog „Laden“ erkannt ist; eigene Abläufe klicken in

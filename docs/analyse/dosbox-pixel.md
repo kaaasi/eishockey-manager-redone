@@ -1,0 +1,101 @@
+# Pixelabgleich der Bildschirme mit DOSBox-Bildern (Spur `dosbox-pixel`, 10.12.2026)
+
+Ziel: Darstellung (Klasse K, `[APPROX]`) gegen pixelgenaue Bilder des Originals prüfen statt gegen verschobene Videobilder.
+Beide Teile lokal auf JK-NUC6CAY (Claude Code, Nutzer 08.12.2026). Keine Originalbilder in diesem Repo (Regel 2.1).
+
+## Vorgehen
+
+1. **Original:** `tools/dosbox/ablauf.ps1` (DOSBox Staging 0.83.1, feste DOS-Uhr 09/10/1993 08:00:10, kein Klicken von Hand),
+   Abläufe `tools/dosbox/ablaeufe/pixel-*.txt` je große Kachel, dazu `spieltag-ergebnisse-tabelle` und `pixel-saisonende`.
+   Stand FILE85 (Sonntag 10.09.1994, vor dem 1. Spieltag, NeuerSpieler/ES WEISSWASSER am Zug; Manager 0 Joerg/KÖLNER EC hat
+   schon abgegeben), Saisonende aus A706. 60 Bilder 320 × 240 im Referenz-Repo
+   (`original/spielstaende/bilder/pixel_*.png`, Namensliste mit Ablauf und SHA-256 in `original/spielstaende/README.md`,
+   kaaasi/eishockey-manager-referenz#53).
+2. **Remake:** `emtool screens <gamedata> <ziel> pixel-file85 pixel-file85-spieltag pixel-a706-saisonende`
+   (`src/EishockeyManager.Tools/Scenarios/PixelAbgleich.cs`): Stand über den Laden-Dialog importieren, dieselben Klicks an
+   denselben Spielkoordinaten, Bild erst, wenn es 60 Bilder lang ruhig ist, Zeiger unten rechts wie im DOSBox-Foto.
+   Spielstände aus `EM_SAVEGAMES` (hier `C:\Github-Repos\eishockey-manager-referenz\original\spielstaende`).
+3. **Vergleich:** `tools/pixelvergleich.py <original> <remake>` (nur Standardbibliothek): Farben je Kanal auf 6 Bit,
+   abweichende Pixel, Bereiche im Raster 8 × 8; Pixel (319 | 239) (Zeigerspitze im DOSBox-Foto) zählt nicht. Je Bereich
+   zusätzlich geprüft, ob eine Verschiebung um bis zu ±6 Pixel ihn erklärt, und Original/Remake vergrößert gesichtet.
+
+**Änderungen an den DOSBox-Werkzeugen:** Erkennung „Hauptmenü“ an Punkten, die nicht von der gewählten großen Kachel abhängen
+(vorher scheiterte sie, sobald die Kachel „Manager“ gelb umrandet war). Rechtsklick in die Ecke unten rechts schaltet im
+Stadion die Anzeige um; die Abläufe verlassen deshalb per Rechtsklick in die Bildmitte, „Mannschaft“ unter der Liste
+(Rechtsklick auf eine Spielerzeile verlässt die Aufstellung nicht, Datei 0x40D6B), „Neuer“ über „Los jetzt!“. Zwischen den
+Saisonende-Fenstern steht kurz ein leerer Hintergrund still: ein Rechtsklick darin schließt das nächste Fenster ungesehen,
+`pixel-saisonende` wartet deshalb nach jedem Rechtsklick 2,5 s.
+
+**Grenzen:** Ergebnisse, Oberliga-Aufsteiger und andere Zufallswerte unterscheiden sich auch zwischen zwei Original-Läufen mit
+derselben DOS-Uhr (Übersicht Saisonende: einmal Weiden/Königsbrunn, einmal Straubing/Miesbach) und sind keine Abweichung.
+Laden/Sichern: Verzeichnis und Dateiname sind nicht vergleichbar. Unterseiten, die nur per Linksklick im Bildschirm
+erreichbar sind (z. B. Spieler-Statistik andere Kategorie, Werbung im Vertragsmodus), sind nicht aufgenommen.
+
+## Ergebnis je Bildschirm
+
+Pixel = abweichende Pixel (6 Bit) von 76 800. „gleich“ = pixelgleich.
+
+| Bildschirm (Datei `pixel_…`) | Pixel | Ergebnis | Fundstelle (x, y) | K-ID | Issue |
+|---|---:|---|---|---|---|
+| hauptmenue, kachel_manager … kachel_gemischtes (7) | 3360 | nur Infoleiste: Kopfzeile ohne Schatten, linke Rahmenkante; Kachelreihen und Auswahlrahmen gleich | 0–319, 21–76 | – | #1231 |
+| finanzen | 9263 | Kurskästen (8,8,8) gegen 9–13; Knopf „Buch“ (Remake); Kurslinien (Verlauf) | 47–141, 104–236; 4–33, 58–69 | A314/A317 (Linie) | #1241 |
+| werbung | 621 | „Saldo :“ ohne Abstand; Textfarbe (0,1,9) statt 0 | 95–302, 219–232 | – | #1241 |
+| stadion | 2076 | Beschriftung „Verkehrsanb.:“, Lage der Werte in der Textleiste | 0–319, 168–239 | – | #1241 |
+| jugend | 4528 | Achse ohne Teilstriche; „n.Platz m.Liga“ farbig statt dunkel schattiert | 31–270, 25–135 | A329, A330 | #1241 |
+| neuer | 38 | Spalte x = 307 der Pfeilfelder | 307, 82–174 | – | #1241 |
+| highscore | 550 | Zeilenhintergrund (32,52,56) gegen (20,40,48); Punkte 1516/904 gegen 1511/843 | 56–271, 150–165 | A870; Punkte A061 (E) | #1241 |
+| aufstellung | 3891 | Zahlenspalten und Kopf 1 px links (Rest 0 nach Verschiebung) | 97–164, 29–159; 6–57, 19–25 | – | #1232 |
+| taktik | 6580 | Taktikwerte 0 statt 40/20/20/15/20/0 bzw. 0/4/5/6/7/4; Reiter 2–4 abgeblendet | 151–304, 78–196; 182–280, 36–49 | – | #1237, #1233 |
+| vertraege | 2996 | Zahlenspalten 1 px links (Rest 0) | 86–258, 29–159 | – | #1232 |
+| transfer | 4038 | linke Liste 1 px links; Markierung „T“ rot im Original; Kontoleiste | 83–152, 19–159; 181–183, 40–76; 0–106, 209–239 | A820 (Kontoleiste) | #1232, #1241 |
+| training | 29 | Linie y = 238 | 56–84, 238 | – | #1241 |
+| totale | 60 | Umlautpunkte „Ö“; „0 DM“ rund 5 px rechts | 231–234, 42–43; 222–243, 199–203 | – | #1241 |
+| frueher (Ewige Tabelle) | 4583 | Remake alle Werte 0; Liga/Markierung von KÖLNER EC statt ES WEISSWASSER | 65–254, 58–220 | – | #1236 |
+| verein | 1657 | Remake ohne Vorsaison („Im ersten Jahr …“), ohne Balken | 46–250, 0–229 | – | #1236 |
+| spieler | 982 | Remake zeigt drei Scorer vor dem 1. Spieltag; Knopfkanten | 43–267, 50–68; 54–268, 182–206 | – | #1238, #1233 |
+| fairplay | 0 | gleich | – | – | – |
+| wm_statistik | 828 | Remake 0 P. ohne Flaggen der letzten WM | 33–83, 37–106 | – | #1236 |
+| tabelle_1liga/2liga/oberliga | 4219/4273/4260 | Zeilenfarbe (48,60,56) gegen Weiß; Reihenfolge bei Gleichstand; Knopfreihe | 33–298, 69–150; 30–290, 164–175 | A508 (Reihenfolge) | #1234, #1235, #1233 |
+| tabelle_debpokal / paarungen_debpokal | 163 / 163 | Datum „22.9.“ 2 px rechts | 150–181, 41–48 | – | #1241 |
+| tabelle_europapokal / paarungen_europapokal | 0 / 0 | gleich | – | – | – |
+| tabelle_wm | 5132 | Flaggenrahmen, Linien | 26–293, 6–222 | – | #1241 |
+| paarungen_1liga/2liga/oberliga | 3489/3267/3344 | Heimvereine 1 px links; Kopf „1.Spieltag 10.9.“ rund 6 px links; Platzangaben (Gleichstand) | 31–135, 24–156; 149–259, 24–32 | A508 (Platz) | #1232, #1241, #1235 |
+| paarungen_wm | 1 | ein Pixel | 292, 33 | – | – |
+| staerken_1liga/2liga | 305 / 305 | nur Knopfreihe (Beschriftung 2 px links, Kanten schwarz, abgeblendet) | 43–259, 212–223 | – | #1233 |
+| staerken_oberliga | 631 | Knopfreihe; Reihenfolge bei 45/45 (Wolfsburg/Kassel) | 63–257, 30–53 | A508 | #1233, #1235 |
+| staerken_laender | 623 | Knopfreihe; Reihenfolge gleich starker Länder | 59–255, 105–128 | – | #1233, #1235 |
+| laden / sichern | 1545 / 1647 | Titelschatten schwarz statt grau, 1 px; „.“/„..“ fehlen; Verzeichnis nicht vergleichbar | 120–207, 14–34; 48–87, 56–74 | – | #1241 |
+| einstellungen (auch spieltag_einstellungen_*) | 805 | RAM-Zeile fehlt, Knopf „Gerät“, „Ganzer Tag“ (Remake-Erweiterungen) | 62–155, 12–17; 4–41, 222–233; 221–277, 221–230 | A295, A469, A516 (alle E) | – |
+| tschuess | 14366 | Infoleiste; Kachelreihe „Gemischtes“ verschwindet im Remake | 3–319, 183–239 | – (A783 nur Eingabe) | #1231, #1241 |
+| spieltag_seite1–3 (Ergebnisse) | 2840/2570/2739 | Ergebnisse (Zufall); Heimvereine 1 px links; Platzangaben (Gleichstand) | 28–207, 42–156 | – | #1232, #1235 |
+| spieltag_seite4–6 (Tabellen) | 4480/4476/4283 | wie Tabellen vor dem Spieltag, dazu Ergebnisse (Zufall) | 30–298, 69–175 | A508 | #1234, #1235 |
+| saisonende_hauptmenue_vorher | 3255 | Infoleiste | 0–319, 21–76 | – | #1231 |
+| saisonende_zug_spieler2 | 4572 | Infoleiste; Nachricht „TEV MIESBACH ist an BURKHARD interessiert.“ fehlt im Remake | 3–316, 207–238 | – (A608) | #1239 |
+| saisonende_weltmeister | 0 | gleich | – | – | – |
+| saisonende_uebersicht | 3083 | Fensteroberkante und Titel 1 px tiefer (Rest 0); Oberliga-Aufsteiger (Zufall) | 4–315, 1–45 | – | #1241 |
+| saisonende_ereignisse_spieler1/2 | 4397/4420 | Infoleiste; Kontostand Spieler1 745.479 DM (Original) gegen 745.474 DM | 0–319, 4–76 | – (A195?) | #1231, #1240 |
+| saisonende_frage_pokal | 0 | gleich | – | – | – |
+
+**Ablauf (kein Bild):** FILE85: Im Original läuft der Spieltag nach einem Klick auf das Vereinslogo, im Remake kommt nach dem
+Import erst Manager 0 an die Reihe (#1239). Das Szenario klickt deshalb ein zweites Mal (Bild `remake_zug_manager0`).
+
+## Zusammenfassung
+
+- **Pixelgleich (8 Bilder):** Fairplay, Tabelle/Paarungen Europapokal, Weltmeister, Pokalfrage, dazu Paarungen WM bis auf
+  1 Pixel; Kachelreihen und Auswahlrahmen des Hauptmenüs abseits der Infoleiste.
+- **Darstellung (K):** Infoleiste ohne Schatten (#1231), Spalten 1 px links (#1232), Knopfreihen (#1233), Tabellenfarbe
+  (#1234), Sammelbefund (#1241, enthält A329/A330, A870).
+- **Inhalt nach HOK-Import (eher V, sichtbar):** Reihenfolge bei Gleichstand (#1235, A508), Verlaufswerte (#1236), Taktikwerte
+  (#1237), Scorer (#1238), Zugfolge/Nachricht (#1239), Kontostand (#1240).
+- **Erwartet (E):** A295, A469, A516 (Einstellungen), A061 (Highscore-Punkte), Finanzen-Knopf „Buch“ (Remake-Erweiterung).
+
+## Wiederholen
+
+```powershell
+foreach ($g in 'manager','mannschaft','statistiken','tabellen','paarungen','staerken','gemischtes') { powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\ablauf.ps1 -Ablauf "pixel-$g" -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\FILE85.HOK -OutDir "$env:LOCALAPPDATA\em-dosbox\pixel\$g" }
+```
+
+```bash
+EM_SAVEGAMES=<referenz>/original/spielstaende dotnet run --project src/EishockeyManager.Tools -- screens gamedata <ziel> pixel-file85 pixel-file85-spieltag pixel-a706-saisonende
+tools/pixelvergleich.py <referenz>/original/spielstaende/bilder <ziel-mit-allen-pixel_*.png> --muster 'pixel_*.png' --maske <ordner>
+```

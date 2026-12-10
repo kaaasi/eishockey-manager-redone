@@ -1,0 +1,20 @@
+# Pixelabgleich: große Kachel „Gemischtes“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick in
+# die Bildmitte bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+klick 198 168          # „Gemischtes“
+ruhe
+foto kachel_gemischtes
+klick 27 220          # laden
+seiten laden 8
+klick 198 168
+ruhe
+klick 80 220          # sichern
+seiten sichern 8
+klick 198 168
+ruhe
+klick 133 220          # einstellungen
+seiten einstellungen 8
+klick 275 168          # „und tschüß…“: Frage „Spiel beenden“ (letzter Schritt)
+ruhe
+foto tschuess

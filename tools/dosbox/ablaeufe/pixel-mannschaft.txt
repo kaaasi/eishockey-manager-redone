@@ -1,0 +1,25 @@
+# Pixelabgleich: große Kachel „Mannschaft“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick unter
+# die Liste (120 | 232; ein Rechtsklick auf eine Spielerzeile verlässt die Aufstellung nicht, Datei 0x40D6B) bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+klick 121 108          # „Mannschaft“
+ruhe
+foto kachel_mannschaft
+klick 27 220          # aufstellung
+seiten aufstellung 8 rechts 120 232
+klick 121 108
+ruhe
+klick 80 220          # taktik
+seiten taktik 8 rechts 120 232
+klick 121 108
+ruhe
+klick 133 220          # vertraege
+seiten vertraege 8 rechts 120 232
+klick 121 108
+ruhe
+klick 186 220          # transfer
+seiten transfer 8 rechts 120 232
+klick 121 108
+ruhe
+klick 239 220          # training
+seiten training 8 rechts 120 232
