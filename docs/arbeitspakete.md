@@ -295,7 +295,7 @@ Plan-Review Sonnet 5.5.
 - **Abnahme:** je Issue roter Test zuerst (Pixeltest gegen synthetische Erwartung oder Bildschirmfoto-Test); Pixelzahlen je Bild
   vorher/nachher im PR, keine neue Abweichung in bisher gleichen Bildern; `[ORIGINAL]` mit Fundstelle; Erstreview mit allen drei
   Läufen.
-- **Status:** Go Nutzer 10.12.2026 (Opus 5.5).
+- **Status:** Go Nutzer 10.12.2026 (Opus 5.5). In Arbeit seit 10.12.2026 (Claude Code, Lauf 1, Teil 1), Branch `paket/pixel-darstellung`.
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
