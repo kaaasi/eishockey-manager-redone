@@ -1,3 +1,5 @@
+using EishockeyManager.Formats;
+
 namespace EishockeyManager.Core;
 
 /// <summary>
@@ -45,7 +47,13 @@ public sealed partial class TransferMarket
     /// (HOHENADL, Platz 11 vor dem ersten Stürmer). Das Remake gibt die Spieler im Saisonhaken der Manager vor dem Übertrag der
     /// Spiele und dem Löschen der Saisonzähler zurück (wie das Original: Löschen erst ab Datei 0x27A0C); sie
     /// laufen dann wie alle Kaderspieler durch den Kaderwechsel (Altern, Laufzeit − 1, Verhandlung bei Laufzeit 0).
-    /// [APPROX] Volle Kader (29) behalten den Spieler nicht: er wird vertragslos wie bei der Leihrückkehr ohne freie Nummer.
+    /// A706: [ORIGINAL] Die Rückkehr prüft den Besitz nicht: 0x42CB1 überspringt die Zählung 0x3CCEB, wenn Pool +0x1D der
+    /// Managerverein ist (Datei 0x42CF7–0x42D1C), und die Rückgabe von 0x27578 wird nicht geprüft. Die Platzsuche läuft über
+    /// die ersten 29 Plätze (Grenze 0x1D, Datei 0x42D55–0x42DA1); ab dem gefundenen Platz rücken die Plätze bis Index 29, dem 30.
+    /// Platz des Satzes (0x618 / 0x34), nach (Datei 0x42DCD–0x42E22). Bei 29 Spielern steht der letzte danach auf dem 30. Platz;
+    /// DOSBox-Beleg A706B → A706BN (BURKHARD auf Platz 14, SOLBACH auf dem 30. Platz, Aufstellung mit 30 Zeilen).
+    /// [APPROX] Ist auch der 30. Platz belegt, überschreibt das Original ihn; sein Spieler bleibt im Pool dem Manager zugeordnet,
+    /// ohne Kaderplatz. Das Remake macht ihn vertragslos wie bei der Leihrückkehr ohne freie Nummer (nicht im Original geprüft).
     /// </summary>
     internal void ReturnListedPlayers(GameState game)
     {
@@ -54,20 +62,25 @@ public sealed partial class TransferMarket
             {
                 Unlist(listing);
                 var p = listing.Player;
-                if (club.Players.Count >= MaxSquad)
-                {
-                    p.ContractYears = 0;
-                    p.MonthlySalary = 0;
-                    p.Insured = false;
-                    p.InsuranceLocked = false;
-                    Release(club, p);
-                    continue;
-                }
                 p.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
-                PlayerFactory.InsertSlot(club, p, managerSquad: true);
+                var at = club.Players.FindIndex(q => q.Role > p.Role);
+                club.Players.Insert(at is >= 0 and < MaxSquad ? at : Math.Min(club.Players.Count, MaxSquad), p);
+                if (club.Players.Count > SquadSlots)
+                {
+                    var lost = club.Players[SquadSlots];
+                    lost.ContractYears = 0;
+                    lost.MonthlySalary = 0;
+                    lost.Insured = false;
+                    lost.InsuranceLocked = false;
+                    club.RemovePlayer(lost);
+                    Release(club, lost);
+                }
                 club.RenumberPlayers();
             }
     }
+
+    /// <summary>Plätze eines Kadersatzes im Spielstand (0x618 / 0x34 = 30); belegt werden regulär nur <see cref="MaxSquad"/>.</summary>
+    public const int SquadSlots = OriginalSaveGame.SquadSlotsPerManager;
 }
 
 public static partial class FinanceRules

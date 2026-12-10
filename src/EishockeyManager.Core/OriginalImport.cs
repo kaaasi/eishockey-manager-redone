@@ -494,10 +494,12 @@ public sealed partial class GameState
         var old = club.Players.ToList();
         var players = new List<(Player Player, int Line, bool Forward, bool Dressed)>();
         var lastLines = new Dictionary<Player, int>();
-        // [ORIGINAL] N2: Der Satz hat 30 Plätze (0x618 / 0x34), gelesen und belegt werden nur
-        // 29 (Grenze 0x1D von 0x42CB1, Suche über +0x0F ≠ 0, Datei 0x42D6E–0x42DA1). FILE77/78 Satz 0 Platz 29: nur +0x0A = 1,
-        // Poolindex 0 – kein Spieler (sonst ein namenloser Torhüter, der am Saisonende verlängert wird).
-        var places = Enumerable.Range(0, TransferMarket.MaxSquad)
+        // [ORIGINAL] N2: Der Satz hat 30 Plätze (0x618 / 0x34). Regulär belegt 0x42CB1 nur 29 (Grenze 0x1D, Suche über
+        // +0x0F ≠ 0, Datei 0x42D6E–0x42DA1); das Einsortieren schiebt den letzten aber bis auf Index 29 (A706, Rückkehr von der
+        // Liste bei 29 Spielern, A706BN: SOLBACH). Gelesen werden deshalb alle 30, belegt ist ein Platz nur mit Poolindex ≠ 0:
+        // FILE77/78 Satz 0 und A706N Satz 1 Platz 29 haben dort einen Rest mit Poolindex 0 – kein Spieler (sonst ein namenloser
+        // Torhüter, der am Saisonende verlängert wird).
+        var places = Enumerable.Range(0, OriginalSaveGame.SquadSlotsPerManager)
             .Select(i => (Offset: record * 0x618 + i * OriginalSaveGame.SquadSlotLength, Listed: false))
             .Where(o => squad[o.Offset + 0x0F] != 0)
             .Concat(Enumerable.Range(0, OriginalSaveGame.SquadSlotsPerManager)
@@ -645,7 +647,10 @@ public sealed partial class GameState
         p.InjuredGames = (slot[0x09] & 0x02) != 0 ? slot[0x0D] : 0;
         if (p.InjuredGames > 0)
             p.InjuryKind = slot[0x17];
-        p.SuspendedGames = 0; // [APPROX] Feldkarte U
+        // [ORIGINAL] A625: Das Original führt im Spielstand keine Spielsperre. Bit 0 von Kaderplatz +0x09 setzt nur Datei 0x35C03
+        // und löschen Datei 0x35796, 0x55164, 0x551E1 und 0x07C73 – eine Laufzeitmarke, beim Sichern immer 0 (alle 97 Stände des
+        // Referenz-Repos; DOSBox FILE85 → F85TAG, alle 54 belegten Plätze 0). Der Import setzt die Sperre deshalb auf 0.
+        p.SuspendedGames = 0;
         p.ContractYears = slot[0x0B];
         // [ORIGINAL] Kaderplatz +0x18 (docs/transfer.md): Bit 0x80 „wird sich mit Ablauf des Vertrages zur Ruhe setzen“ (Test bei 0x4A6C7 im Zweig ab 0x4A692),
         // > 99 Angebot des Spielers „von 1 auf n Jahre“ mit n = +0x18 − 100 (0x4A3AF; Saisonende 0x27D05 schreibt 101), sonst

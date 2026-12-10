@@ -147,7 +147,10 @@ public sealed class SetupScreen : Screen
             var i = _game is null ? _setup.ManagerRowFor(row) : row - Existing;
             if (i < _setup.Managers.Count)
             {
-                if (input.RightClicked(NameArea(row)))
+                // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
+                // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
+                // dieselben wie beim Linksklick auf Kopf und Wappen.
+                if (input.RightClicked(HeadArea(row)) || input.RightClicked(LogoArea(row)))
                 {
                     _setup.Managers.RemoveAt(i);
                     _selected = Math.Min(_selected, _setup.Managers.Count - 1);

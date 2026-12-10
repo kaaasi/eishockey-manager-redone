@@ -138,7 +138,6 @@ public sealed class FinanceScreen : Screen
     /// orange), dieselben wie die Oberkante der Linien im Kursverlauf. Vorher aus dem Video geschätzt (15, 151, 105, 59).
     /// </summary>
     public static readonly byte[] StockColors = [14, 22, 17, 9];
-    private const byte TextColor = 212;
 
     /// <summary>[ORIGINAL] Farbe von Hinweis und Betrag (Datei 0x58586, 0x59A91: 0x1E).</summary>
     public const byte BarTextColor = 30;
@@ -625,8 +624,11 @@ public sealed class FinanceScreen : Screen
     {
         var mini = Assets.Mini;
         var bank = Game.Finance(Me).Bank;
-        s.TextCentered(mini, CaptionCenter(0), CaptionY1, ManagerText.Money(bank.Balance), TextColor);
-        s.TextCentered(mini, CaptionCenter(0), CaptionY2, ManagerText.Money(bank.MonthlyInterest) + "/M.", TextColor);
+        // [ORIGINAL] H-C1, em.exe 0x57CFB (Datei 0x57E1A–0x57E68): Betrag und Monatszins je Kasten in der Farbe nach Vorzeichen
+        // wie die Übersicht (SummaryValueColor), ohne Schatten; DOSBox-Beleg FILE08 (Bankschuld rot).
+        s.TextCentered(mini, CaptionCenter(0), CaptionY1, ManagerText.Money(bank.Balance), SummaryValueColor(bank.Balance));
+        s.TextCentered(mini, CaptionCenter(0), CaptionY2, ManagerText.Money(bank.MonthlyInterest) + "/M.",
+            SummaryValueColor(bank.MonthlyInterest));
 
         var partners = Partners;
         for (var i = 0; i < partners.Count; i++)
@@ -637,9 +639,9 @@ public sealed class FinanceScreen : Screen
             s.Blit(Assets.Image(0), new Rect(src.X + 1, src.Y + 1, head.W, head.H), head.X, head.Y);
             var self = Game.CurrentManager;
             var balance = Game.LoanAmount(self, partners[i]) - Game.LoanAmount(partners[i], self);
-            s.TextCentered(mini, CaptionCenter(i + 1), CaptionY1, ManagerText.Money(balance), TextColor);
-            s.TextCentered(mini, CaptionCenter(i + 1), CaptionY2,
-                ManagerText.Money(Game.ManagerLoanInterest(self, partners[i])) + "/M.", TextColor);
+            var interest = Game.ManagerLoanInterest(self, partners[i]);
+            s.TextCentered(mini, CaptionCenter(i + 1), CaptionY1, ManagerText.Money(balance), SummaryValueColor(balance));
+            s.TextCentered(mini, CaptionCenter(i + 1), CaptionY2, ManagerText.Money(interest) + "/M.", SummaryValueColor(interest));
         }
     }
 
