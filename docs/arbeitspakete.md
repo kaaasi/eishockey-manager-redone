@@ -67,6 +67,7 @@ deren Spuren als Plan-Nachtrag vor `kommentare`. Integration in der Reihenfolge 
 | `dosbox-pixel` | Nachtrag 3, nach `dosbox-d-reste` | Bildschirmfotos aller Bildschirme (lokal), Pixelabgleich K (Cloud) | Opus 5.5, Review Sonnet 5.5 | viele Bildschirme, Bewertung je Abweichung |
 | `windows-tests` | Nachtrag 4, parallel | Testfehler unter Windows de-DE (#1191) und Groß-/Kleinschreibung, lokale Session | Sonnet 5.5, Erstreview Sonnet 5.5 | Tests und Skript, mechanisch |
 | `d-reste-umsetzung` | Nachtrag 5, nach `dosbox-d-reste` | #1215–#1218 umsetzen, Marker aus `dosbox-d-reste` umstellen | Opus 5.5, Erstreview Sonnet 5.5 | Saisonwechsel und Bedienung |
+| `pixel-darstellung` | Nachtrag 6, nach `dosbox-pixel` | #1231–#1234, #1241 (Darstellung aus dem Pixelabgleich) | Opus 5.5, Erstreview Sonnet 5.5 | Pixelarbeit mit Bildvergleich |
 | Nutzerbefunde 0.9 | Nachtrag | Sammel-Issue | je Spur (Nachtrag) | – |
 
 Plan-Review Sonnet 5.5.
@@ -277,6 +278,24 @@ Plan-Review Sonnet 5.5.
 - **Status:** Go Nutzer 09.12.2026 (Opus 5.5). Alle fünf Teile in Lauf 1 umgesetzt (09.12.2026, Claude Code Opus 5.5), PR #1228
   wartet auf das Erstreview. Abweichung vom Plan bei Teil 4: Grün (12) für Guthaben mit umgesetzt, weil em.exe 0x57E1A–0x57E68
   dieselbe Vorzeichenregel wie die Übersicht belegt (im Bild nicht hergestellt).
+
+### Spur `pixel-darstellung` – Darstellungsabweichungen aus dem Pixelabgleich (Nachtrag 10.12.2026, E4 = B)
+
+- **Entscheidung Nutzer 10.12.2026:** E4 = B – Darstellung (#1231 Infoleiste, #1232 Zahlenspalten, #1233 Knopfreihen, #1234
+  Vereinszeilen, #1241 Sammelbefund) in Runde 30; Regeln und HOK-Import (#1235–#1240) mit P1/P3 in Runde 31.
+- **Grundlage:** Bericht `docs/analyse/dosbox-pixel.md`, Szenarien `src/EishockeyManager.Tools/Scenarios/PixelAbgleich.cs`,
+  Vergleich `tools/pixelvergleich.py`, Originalbilder im Referenz-Repo (`pixel_*.png`, Referenz-PR #53).
+- **Teile:** 1. gemeinsame Bausteine zuerst (#1231 Infoleiste, #1233 Knopfreihen; Fundstellen em.exe); 2. Listen und Tabellen
+  (#1232 Spalten, #1234 Zeilenfarben); 3. Einzelpunkte aus #1241. Je Teil Vorher/Nachher-Zahlen von `pixelvergleich.py` für die
+  betroffenen Bilder; Unterschiede durch abweichenden Spielstand (#1235–#1240) nicht anfassen, sondern im Bericht ausweisen.
+- **Dateien:** betroffene Bildschirme in `src/EishockeyManager.UI/Screens/`, `src/EishockeyManager.UI/Widgets.cs` (gemeinsame
+  Datei, nur für #1231/#1233, Begründung im PR), Tests dazu, Abschnitt „Ergebnis nach Umsetzung“ in `docs/analyse/dosbox-pixel.md`
+  (dort auch die Zählung pixelgleicher Bilder korrigieren: 5 plus 1 Bild mit 1 Pixel, Review #1242).
+- **Läufe:** Branch `paket/pixel-darstellung`, ein PR; Lauf 1 Teil 1, Fortsetzungen Teile 2 und 3 (höchstens 3).
+- **Abnahme:** je Issue roter Test zuerst (Pixeltest gegen synthetische Erwartung oder Bildschirmfoto-Test); Pixelzahlen je Bild
+  vorher/nachher im PR, keine neue Abweichung in bisher gleichen Bildern; `[ORIGINAL]` mit Fundstelle; Erstreview mit allen drei
+  Läufen.
+- **Status:** Go Nutzer 10.12.2026 (Opus 5.5).
 
 ### Spur `kommentare` – Keine Prozesshistorie im Code (Welle 2, P4)
 
