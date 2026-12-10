@@ -1,0 +1,33 @@
+# Pixelabgleich: große Kachel „Manager“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick in
+# die Bildmitte bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+foto hauptmenue
+klick 44 108          # „Manager“
+ruhe
+foto kachel_manager
+klick 27 220          # finanzen
+seiten finanzen 8
+klick 44 108
+ruhe
+klick 80 220          # werbung
+seiten werbung 8
+klick 44 108
+ruhe
+klick 133 220          # stadion
+seiten stadion 8
+klick 44 108
+ruhe
+klick 186 220          # jugend
+seiten jugend 8
+klick 44 108
+ruhe
+klick 239 220          # Neuer: Spielvorbereitung (Manager hinzufügen), Rechtsklick ohne Wirkung
+ruhe
+foto neuer_01
+klick 262 212          # „Los jetzt!“ ohne neuen Manager zurück
+warte Hauptmenue
+klick 44 108
+ruhe
+klick 292 220          # highscore
+seiten highscore 8

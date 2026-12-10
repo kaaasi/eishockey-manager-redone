@@ -1,0 +1,29 @@
+# Pixelabgleich: große Kachel „Statistiken“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick in
+# die Bildmitte bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+klick 198 108          # „Statistiken“
+ruhe
+foto kachel_statistiken
+klick 27 220          # totale
+seiten totale 8
+klick 198 108
+ruhe
+klick 80 220          # frueher
+seiten frueher 8
+klick 198 108
+ruhe
+klick 133 220          # verein
+seiten verein 8
+klick 198 108
+ruhe
+klick 186 220          # spieler
+seiten spieler 8
+klick 198 108
+ruhe
+klick 239 220          # fairplay
+seiten fairplay 8
+klick 198 108
+ruhe
+klick 292 220          # wm_statistik
+seiten wm_statistik 8

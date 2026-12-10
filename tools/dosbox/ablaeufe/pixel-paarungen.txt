@@ -1,0 +1,29 @@
+# Pixelabgleich: große Kachel „Paarungen“ mit allen kleinen Kacheln. Je kleiner Kachel Seitenfolge per Rechtsklick in
+# die Bildmitte bis zum Hauptmenü; jede Seite ein Bildschirmfoto.
+# Große Kacheln x = 8 + 77 · (i mod 4), y = 80 + 60 · (i div 4); kleine Kacheln x = 3 + 53 · i, y = 201 (je Mitte).
+warte Hauptmenue
+klick 44 168          # „Paarungen“
+ruhe
+foto kachel_paarungen
+klick 27 220          # paarungen_1liga
+seiten paarungen_1liga 8
+klick 44 168
+ruhe
+klick 80 220          # paarungen_2liga
+seiten paarungen_2liga 8
+klick 44 168
+ruhe
+klick 133 220          # paarungen_oberliga
+seiten paarungen_oberliga 8
+klick 44 168
+ruhe
+klick 186 220          # paarungen_debpokal
+seiten paarungen_debpokal 8
+klick 44 168
+ruhe
+klick 239 220          # paarungen_europapokal
+seiten paarungen_europapokal 8
+klick 44 168
+ruhe
+klick 292 220          # paarungen_wm
+seiten paarungen_wm 8
