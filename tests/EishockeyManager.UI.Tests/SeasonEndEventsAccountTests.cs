@@ -112,8 +112,10 @@ public class SeasonEndEventsAccountTests
     private static byte[] MoneyRow(Surface s)
     {
         var bytes = new List<byte>();
+        // Bis x 225: rechts davon stehen im Hauptmenü die Warnlampen, die das Fenster „Saisonende“ nicht zeigt (0x43E21 zeichnet
+        // sie nicht, pixel_saisonende_ereignisse_spieler1).
         for (var y = 62; y <= 70; y++)
-            for (var x = 130; x < 240; x++)
+            for (var x = 130; x < 226; x++)
                 bytes.Add(s.Pixels[y * Surface.Width + x]);
         return [.. bytes];
     }

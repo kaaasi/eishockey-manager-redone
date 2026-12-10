@@ -15,8 +15,9 @@ public sealed class TableScreen : Screen
     public static readonly Rect Window = new(4, 38, 312, 152);
     public const int FirstRowY = 69;
     public const int RowPitch = 7;
+    // [ORIGINAL] Datei 0x4F85A–0x4F899: Knöpfe bei x = 30 + 102 · i, y 164.
     private const int ButtonY = 164;
-    private static readonly int[] ButtonX = [31, 133, 234];
+    private static readonly int[] ButtonX = [30, 132, 234];
     private static readonly string[] ButtonText = ["Heim", "Gesamt", "Auswärts"];
 
     private readonly League _league;
@@ -106,7 +107,7 @@ public sealed class TableScreen : Screen
         }
 
         for (var i = 0; i < 3; i++)
-            Widgets.Button(s, Assets, ButtonX[i], ButtonY, ButtonText[i], pressed: (int)_view == i);
+            Widgets.Button(s, Assets, ButtonX[i], ButtonY, ButtonText[i]); // [ORIGINAL] alle ungedrückt (pixel_tabelle_*)
     }
 
     /// <summary>Titel wie 0x4F78D (Belege in <see cref="Draw"/>).</summary>

@@ -240,12 +240,11 @@ public sealed class TacticsScreen : Screen
         for (var b = 0; b < Tactics.Blocks; b++)
         {
             var r = BlockTab(b);
-            TeamUi.StretchedButton(s, Assets, r);
-            var label = (b + 1).ToString();
-            if (b == _block)
-                s.TextCentered(Assets.Mini, r.X + r.W / 2 + 2, r.Y + 3, label, Colors.White);
-            else
-                TeamUi.LabelCentered(s, Assets, r.X + r.W / 2 + 2, r.Y + 3, label, TeamUi.TabTextColor, TeamUi.TabTextShadow);
+            // [ORIGINAL] pixel_taktik: Reiter als erhabener Kasten in der Form von 0x43C38 mit Kante und Füllung = Hintergrund 4,
+            // (X + 2 | 38)–(X + 23 | 49); Beschriftung des gewählten Reiters Farbe 0x1E, der anderen 0x1D, Schatten 2.
+            RaisedBox.Draw(s, r.X + 2, 38, r.X + 23, 49, 4, 4);
+            TeamUi.LabelCentered(s, Assets, r.X + r.W / 2 + 2, r.Y + 3, (b + 1).ToString(),
+                b == _block ? TeamUi.TabTextColorSelected : TeamUi.TabTextColor, TeamUi.TabTextShadow);
         }
         s.Blit(Assets.Image(9), new Rect(114, 0, 57, 24), 152, 54);
         s.Blit(Assets.Image(9), new Rect(171, 0, 57, 24), 248, 54);

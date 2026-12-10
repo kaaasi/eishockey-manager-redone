@@ -66,12 +66,30 @@ public static class Widgets
     public const int ButtonWidth = 57;
     public const int ButtonHeight = 12;
 
-    /// <summary>Grauer Knopf aus kb\2 (57 × 12), normal oder gedrückt, mit mittig gesetzter Beschriftung.</summary>
+    /// <summary>
+    /// [ORIGINAL] Grauer Knopf 0x4BFF2 (Overlay 0x120): kb\2 (17 | 179 + 12 · Zustand), 57 × 12, normal oder gedrückt (Datei
+    /// 0x4C05E–0x4C08C); die vier Eckpunkte (x, y), (x + 56, y), (x, y + 11), (x + 56, y + 11) bleiben Hintergrund (vorher gelesen,
+    /// danach zurückgeschrieben, Datei 0x4C004–0x4C0FF). Beschriftung in Schrift Mini zentriert zwischen x und x + 59 auf der
+    /// Grundlinie y + 7, Farbe 0x1D mit Schatten 1, gedrückt nicht versetzt (Datei 0x4C154–0x4C188).
+    /// </summary>
     public static void Button(Surface s, Assets a, int x, int y, string text, bool pressed = false)
     {
+        Span<byte> corners = stackalloc byte[4];
+        for (var i = 0; i < 4; i++)
+            corners[i] = Pixel(s, x + i / 2 * 56, y + i % 2 * 11);
         s.Blit(a.Image(2), new Rect(17, pressed ? 191 : 179, ButtonWidth, ButtonHeight), x, y);
-        s.TextCentered(a.Mini, x + ButtonWidth / 2 + (pressed ? 1 : 0), y + 4 + (pressed ? 1 : 0), text, 1);
+        for (var i = 0; i < 4; i++)
+            s.Set(x + i / 2 * 56, y + i % 2 * 11, corners[i]);
+        Screens.Competitions.CompetitionWidgets.Centered(s, a.Mini, x, x + 59, y + 7, text, ButtonTextColor, ButtonTextShadow);
     }
+
+    /// <summary>Beschriftung der grauen Knöpfe (0x4BFF2): Farbe 0x1D, Schatten 1.</summary>
+    public const byte ButtonTextColor = 0x1D;
+
+    public const byte ButtonTextShadow = 1;
+
+    private static byte Pixel(Surface s, int x, int y) =>
+        (uint)x < Surface.Width && (uint)y < Surface.Height ? s.Pixels[y * Surface.Width + x] : (byte)0;
 
     public static Rect ButtonRect(int x, int y) => new(x, y, ButtonWidth, ButtonHeight);
 
