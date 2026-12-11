@@ -130,7 +130,13 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `docs/formate/spielstand-original.md` (Abschnitt „Zufallszustand“ ergänzt `zufall-kern`).
 - **Abnahme:** Skript läuft mit `gamedata/em.exe` und gibt Zugliste und Handbuchfrage aus; jede Zeile der Zugkarte mit Datei-Adresse;
   offene Stellen als „unbelegt“ markiert (keine Lesart ohne Nachbildung, §5 Punkt 7); Review Sonnet 5.5.
-- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+- **Status:** Review, PR #1254. Teile 1, 3, 4, 5 fertig (Generatoren im Interpreter belegt; N6: alle fünf Stellen ziehen
+  im Original aus dem gemeinsamen Strom, an eine Benutzerwahl gebunden; #1219 ist ein Messartefakt). Teil 2: „Spielstand
+  geladen“ fertig (rand t₂ + 3 Züge, lrandom k + 370), Spielstart Reihenfolge fertig; im Interpreter gegen das Remake belegt:
+  Wanderung 0x9D1B (608 lrandom-Züge), Poolverteilung 0x057E3, DEB-Pokal-Auslosung 0x341AB, Börsentag; offen 0x494EF und die
+  Züge vor `srand` Nr. 3. Teil 3 fertig: CSV mit berechneten Grenzen als Ausdruck und struktureller Bedingung,
+  Tagesreihenfolge 0x54C9F (statisch gelesen; Zugzahlen der Unterfunktionen außer Interpreter-Belegen unbelegt).
+  Alle Teile bearbeitet, Restlücken als „unbelegt“ im Bericht; Review offen.
 
 ### Spur `hok-bytegleich` – Bytevergleich und Rundreise (Welle 1, P3)
 
