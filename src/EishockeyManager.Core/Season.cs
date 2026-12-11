@@ -273,6 +273,9 @@ public static class LeagueTable
     /// </summary>
     private static List<int> StartOrder(GameState game, League league, List<int> order)
     {
+        // Platzliste 0x5CCB eines vor dem ersten Spieltag gesicherten HOK (GameState.ImportedPlaceList).
+        if (game.ImportedPlaceList(league) is { } imported && imported.Count == order.Count && imported.All(order.Contains))
+            return imported.ToList();
         if (game.Season > GameState.FirstSeason
             && game.History.LastOrDefault(r => r.Season == game.Season - 1) is { } previous)
             return SuccessorOrder(previous, league, order);

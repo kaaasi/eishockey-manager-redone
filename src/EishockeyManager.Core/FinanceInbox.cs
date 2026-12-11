@@ -168,7 +168,9 @@ public sealed partial class GameState
                     m.Done = true;
             // [APPROX] Das Original löscht die offene Meldung an den Stellen, die das Angebot beenden (Verkauf, Verfall, Saisonende,
             // Datei 0x4B270); das Remake setzt Angebote an mehreren Stellen zurück und räumt hier täglich nach.
-            inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered);
+            // Offen bleibt auch die Meldung zu einem Gebot für einen eigenen Spieler auf dem Markt (Pool +0x1E, Datei 0x073C2).
+            inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered
+                && !TransferMarket.Bids.Any(b => b.Listing.Player == p));
             // [ORIGINAL] Tageslauf Datei 0x54F07–0x54F87: Meldungen ohne Spieler zählen herunter, bei 0 wird der Platz frei.
             foreach (var m in inbox.Where(m => m.Player is null && !m.IsQuestion))
                 m.DaysLeft--;

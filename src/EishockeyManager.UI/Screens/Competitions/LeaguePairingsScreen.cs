@@ -246,7 +246,12 @@ public sealed class LeaguePairingsScreen : Screen
             var played = Math.Max(game.PlayedMatchDays, 0);
             var table = LeagueTable.Compute(game, League, TableView.Gesamt, played);
             var strength = StrengthTable.Compute(game, game.LeagueClubs(League), StrengthView.Gesamt);
-            int Rank(int club) => table.FirstOrDefault(r => r.Club.Index == club)?.Rank ?? 0;
+            // [ORIGINAL] Vor dem ersten Spieltag nennt das Original das gespeicherte Tabellenfeld DGROUP 0x8288 + 0x50 · Satz + 1
+            // (Platz der Vorsaison, Neulinge 0 → „1. Platz“). Probe FILE85 `pixel_paarungen_oberliga`: TEV MIESBACH und REV
+            // BREMERHAVEN je „1. Platz“, SC MEMMINGEN „12. Platz“.
+            int Rank(int club) => played == 0 && game.Clubs[club] is var c && c.League == League
+                ? c.StoredTableRank + 1
+                : table.FirstOrDefault(r => r.Club.Index == club)?.Rank ?? 0;
             int Strength(int club) => strength.FirstOrDefault(r => r.Club.Index == club)?.Average ?? 0;
             var rows = Pairings.Select(p => new PairingRow(p.Home, p.Away, Rank(p.Home), Strength(p.Home), Rank(p.Away), Strength(p.Away),
                 IsPlayed && ResultOf(p.Home, p.Away) is { } m ? (m.HomeGoals, m.AwayGoals) : null)).ToList();

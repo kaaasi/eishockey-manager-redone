@@ -218,6 +218,7 @@ public sealed partial class GameState
         WriteClubRecords(w, slotOf, database, clubDatabase);
         WriteLeague(w, slotOf);
         WriteManagers(w, slotOf);
+        WriteEternalStatistics(w, slotOf);
         WriteSquadsAndPool(w, slotOf, clubDatabase);
         WriteOriginalRest(w, slotOf);
         WriteCupsAndPostseason(w, slotOf);

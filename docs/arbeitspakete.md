@@ -152,7 +152,14 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Tests dazu; Anzeige nur, wo ein Import-Befund es verlangt (Ewige Tabelle: Hervorhebung, im PR begründen). Kein Zufall (`Rng*`).
 - **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
   Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
-- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+- **Status:** in Arbeit (PR #1255, Claude Code). Teil 1 fertig (`emtool hok diff`). Teil 2: #1237 (Anzeige „AUTOM.“ aus dem
+  Vereinssatz), #1239 (Zugfolge, offene Gebote samt Meldung A706), #1238 (Statistik der Poolangebote aus dem Poolsatz), #1235
+  Tabelle (Platzliste 0x5CCB, Schema 66) fertig; #1219 (Pool-Mittel der Belastung aus `emtool abgleich`) erledigt; #1236 (Ewige
+  Tabelle, Bilanz, Saisonverlauf, WM-Platzfolgen; `pixel_frueher`, `pixel_verein`, `pixel_wm_statistik` pixelgleich) und #1235
+  (Stärken in Satzfolge mit Tauschsortierung, Platz in den Paarungen aus 0x8288) fertig. Teil 3 fertig: Regeln `8257 +0x4D–0x4E`,
+  `965B +0x18–0xE3`, `965B +0xFE–0x159` (Zuschauerverlauf der Vorsaison), `0387`, `D0E6`, `0388` (Titelträger der Vorsaison)
+  abgebaut, `8257` „Tabellensätze der Vorsaison“ auf Sätze ohne Liga begrenzt; Rest an `hok-felder` (Liste in PR #1255). Spur
+  fertig – Review.
 
 ### Spur `dosbox-verlauf` – Verlaufsvergleich Original/Remake (Welle 1 und 4, P9-Ausbau, lokal JK-NUC6CAY)
 

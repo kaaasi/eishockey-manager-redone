@@ -11,6 +11,7 @@ using EishockeyManager.Formats;
 //   emtool hok patch <vorlage> <ziel> feld=wert …   veränderten Spielstand fürs Original erzeugen
 //   emtool hok import <hok> <ziel>              Original-Spielstand als Remake-Spielstand (*.ems) importieren
 //   emtool hok export <spielstand> <ziel.hok>   Remake-Spielstand als Original-Spielstand *.HOK exportieren
+//   emtool hok diff <a.hok> <b.hok>             zwei Original-Spielstände feldweise vergleichen (Rückgabe 0/1)
 
 var command = args.Length > 0 ? args[0].ToLowerInvariant() : "help";
 
@@ -52,6 +53,7 @@ try
                   emtool hok patch <vorlage> <ziel> feld=wert …
                   emtool hok import <hok> <ziel> [--gamedata ordner] [--seed n] [--force]
                   emtool hok export <spielstand> <ziel.hok> [--gamedata ordner] [--seed n] [--force]
+                  emtool hok diff <a.hok> <b.hok> [--toleranz datei] [--alle]
 
                 Ohne Spielordner wird nach einem Ordner "gamedata" gesucht.
                 """);

@@ -84,14 +84,25 @@ public sealed partial class GameState
     /// <summary>Saison, für die die Statistik zuletzt fortgeschrieben wurde (Schutz gegen doppelte Buchung).</summary>
     public int StatisticsRecordedSeason { get; private set; } = -1;
 
-    /// <summary>Ewige Tabelle der Vereine auf den Plätzen 0–41, sortiert nach Punkten (stabil nach Vereinsindex).</summary>
+    /// <summary>
+    /// Ewige Tabelle der Vereine auf den Satzplätzen 0–41 (ohne die Plätze, die nie in die Oberliga nachrücken), sortiert nach Punkten.
+    /// [ORIGINAL] em.exe Datei 0x2E36B–0x2E428: Liste der Satzplätze in Satzfolge, dann Tauschsortierung (für jede Stelle i
+    /// jede spätere Stelle j: mehr Punkte → tauschen). Bei Gleichstand ist die Folge daher nicht stabil (FILE85: ES WEIßWASSER,
+    /// Satz 8, vor KREFELDER EV, Satz 3, beide 52 Punkte).
+    /// </summary>
     public IReadOnlyList<EternalEntry> EternalTable
     {
         get
         {
             var neverPromoted = OutsidePlaces().Skip(OutsideDrawPlaces).ToHashSet();
-            return Enumerable.Range(0, NewGame.SelectableClubs).Where(c => !neverPromoted.Contains(c)).Select(Eternal)
-                .OrderByDescending(e => e.Points).ThenBy(e => e.Club).ToList();
+            var clubs = Enumerable.Range(0, NewGame.SelectableClubs).Where(c => !neverPromoted.Contains(c)).ToList();
+            var order = ClubRecordOrder().Where(clubs.Contains).ToList();
+            var list = order.Concat(clubs.Except(order)).Select(Eternal).ToArray();
+            for (var i = 0; i < list.Length - 1; i++)
+                for (var j = i; j < list.Length; j++)
+                    if (list[j].Points > list[i].Points)
+                        (list[i], list[j]) = (list[j], list[i]);
+            return list;
         }
     }
 

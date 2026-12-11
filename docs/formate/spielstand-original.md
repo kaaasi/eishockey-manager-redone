@@ -270,6 +270,20 @@ Kader; Datum und Spieltag müssen vom Nutzer zusammenpassend gewählt werden (FI
 (−26229, −20251, −27317), obwohl die Notiz zu `0x5BB51` `random(0..0x8FFF)+1` nennt – die Formel ist offen. Der Patcher
 würfelt daher im beobachteten Bereich; das Original vergleicht die ID nur mit seiner Liste (`0x5C572`).
 
+## Zwei Stände vergleichen: `emtool hok diff`
+
+`emtool hok diff <a.hok> <b.hok> [--toleranz <datei>] [--alle]` vergleicht zwei Original-Spielstände feldweise: Klartextkopf und
+alle entschlüsselten Blöcke. Je abweichendes Feld eine Zeile mit Block, Satz, Versatz im Satz, Feldname und beiden Werten
+(Zahl- und Textfelder als Ganzes), z. B. `965B Managersätze, Satz 1 +0x18F–0x192 Konto (Drittel-DM): 3000 → 3003`. Die Namen
+kommen aus `src/EishockeyManager.Tools/HokCompareFields.cs` (Auszug dieser Feldkarte: Kopf, Manager-, Vereins-, Tabellen-, Pool-
+und Kaderplatzsätze, Werbung, Ergebnisse; übrige Blöcke mit dem Blocknamen der Tabelle oben, Bytes ohne Feld als „ungedeutet“).
+Rückgabe 0 ohne Abweichung außerhalb der Toleranz, 1 mit Abweichung, 2 bei falschem Aufruf oder unlesbarer Datei.
+
+Nicht verglichen: Spielstand-ID, Füllbyte und Startschlüssel (würfelt jedes Sichern neu), Prüfsummen (eine falsche meldet der
+Befehl als Fehler) und Kopfeinträge hinter der Managerzahl (Stapelreste). Toleranzdatei: je Zeile
+`<block> [+<von>[-<bis>]] [satz=<n>[,<n>…]] [# Grund]`, Versatz relativ zum Satz bei Blöcken mit Satzaufbau, ohne Bereich der
+ganze Block, Blockname `Kopf` für den Klartextkopf. Mit `--alle` stehen tolerierte Felder mit „(toleriert)“ in der Ausgabe.
+
 ## Kader, Spieler, Training, Taktik (an FILE05 belegt)
 
 **FILE05** = FILE03 unverändert neu gesichert (Klartext identisch). Abgleich mit den Bildern „Mannschaft“, „Aufstellung“,
@@ -449,7 +463,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 65) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 66) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -525,12 +539,15 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.TransferMarket` | B | `5DC3` Satz 4, `far:8253` | Zeilen `TransferMarket` |
 | `GameState._contractRandom` | N | – | null (Quelle der Computerkader `ComputerSquadRandom`, wird bei Bedarf gebildet) |
 | `GameState._contractTurnFactor` | N | – | 0 = im Zug neu ziehen |
-| `GameState._eternal` | U | `AB7B`? | Ewige Tabelle: Ort nicht belegt; leer |
+| `GameState._eternal` | B | `8257` | Ewige Tabelle der Satzplätze 0–41: Punkte Doppelwort DGROUP 0x82A3 + 0x50 · Satz, Titel 0x8257 + 0x50 · Satz + k (Meister, DEB-Pokal, Europapokal); em.exe Datei 0x2E356, Fortschreibung 0x567A9; FILE85: ESV KAUFBEUREN 100, 1/1/0 |
 | `GameState._germanyRatings` | U | – | null (neu berechnet beim nächsten Länderspiel) |
 | `GameState._headToHead` | B | `AB7B+0x000` | DGROUP 0xAB7B + 0x280 · m + 10 · Verein: im Original **4** Manager-Plätze (0xA00 Byte), im Remake 6; Plätze 4–5 leer |
 | `GameState._leagueSlots` | A | `far:9657` | Regel 2 |
-| `GameState._managerBalance` | U | – | leer (Bilanz Manager gegen Manager) |
-| `GameState._managerHistory` | N | – | leer |
+| `GameState._importedPlaceList` | B | `5CCB` | Platzliste je Liga, nur bei nächstem Spieltag 1 (`07A9`); Ausgangsreihenfolge der Tabelle bei Gleichstand (#1235) |
+| `GameState._importedPlaceListSeason` | A | `03BD` | Saison des Imports (`GameState.Season`); die Liste gilt nur in ihr |
+| `GameState._importedTitleHoldersSeason` | A | `03BD` | Saison des Imports (`GameState.Season`); die Titelträger gelten nur in ihr |
+| `GameState._managerBalance` | B | `965B+0x13B` | Ewige Bilanz: Wortpaare Heim/Auswärts +0x13B Punkte+, +0x13F Tore, +0x143 Gegentore, +0x147 Punkte−, +0x14B Spiele, +0x14F Siege, +0x153 Niederlagen, +0x157 Unentschieden (Datei 0x2E7C7, Fortschreibung am Saisonende 0x558A5); FILE85 Manager 1: 74:14, 229:103 |
+| `GameState._managerHistory` | B | `965B+0x18` | Saisonverlauf, 50 Einträge zu 4 Byte (Liga-Code, Liga-Stufe, DEB-Pokal, Europapokal), Eintrag = Saisonzähler `03BD` (ab 50 rückend, Datei 0x55AE1–0x55DBD); Ligabyte 0xFF = leer. `[APPROX]` Verein der Saison = heutiger Verein |
 | `GameState._nationalForm` | U | – | Vorgabe wie neues Spiel |
 | `GameState._nationalAutoLineupSaved` | B | `0375+11` | DGROUP 0x380 zwischen zwei Ämtern (A009, Schema 41); gleiche Quelle wie `NationalCoach._autoLineupSaved` |
 | `GameState._nationalTurn` | A | `A70E` | `A70E` = 5 |
@@ -542,7 +559,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._teamRecordOpponents` | B | `AB7B+0xF94` | DGROUP 0xBB0F + 8 · Verein + Art (64 Vereine) |
 | `GameState._teamRecords` | B | `AB7B+0x1194` | DGROUP 0xBD0F + 0x10 · Verein + 2 · Art |
 | `GameState._vacantNationalTactics` | A | `far:9657+0x26`, `A6FB+5`, `CAE9` (+0x30 · 5) | ohne Bundestrainer: Modi und Werte des Satzes 5, Anzeige „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B, +0x35–0x3A) |
-| `GameState._worldCupRankings` | U | – | leer |
+| `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
 | `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); Export unverändert nicht geschrieben |
 
@@ -632,7 +649,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `StadiumStatistics.Record` | B | `965B+0x187` | Rekord (0x97E2) |
 | `StadiumStatistics.RecordOpponent` | B | `965B+0x114` | Gegner (0x976F), Regel 1 |
 | `StadiumStatistics.Total` | B | `965B+0x183` | Summe (0x97DE) |
-| `StadiumStatistics._curve` | B | `965B+0xFE` | Zuschauer / 1000 je Heimspiel (0x9759 + n, 22 Plätze), nur die ersten `+0xED` Werte (der Rest ist Vorsaison) |
+| `StadiumStatistics._curve` | B | `965B+0xFE` | Zuschauer / 1000 je Heimspiel (0x9759 + n, 22 Plätze): die ersten `+0xED` Werte der laufenden Saison, dahinter die der Vorsaison (0x55A86 setzt nur den Zähler zurück); Import bis zum letzten Wert ≠ 0, Export alle |
 | `YouthTeam.Funding` | B | `A075+9` | Förderung (DGROUP 0xA078 + 6 + Mannschaft), Stufe × Schritt |
 | `YouthTeam.Kind` | A | `A075` | Platz in der Dreiergruppe (Schüler, Jugend, Junioren) |
 | `YouthTeam.League` | B | `A075+6` | Liga (0xA078 + 3 + Mannschaft) |
@@ -804,9 +821,9 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `PoolDatabaseName.Club` | N | – | Remake-Zuordnung Datenbankname ↔ Pool: aus den Poolnamen neu bilden |
 | `PoolDatabaseName.Name` | N | – | wie `Club` |
 | `PoolDatabaseName.Slot` | N | – | wie `Club` |
-| `TransferBid.Amount` | U | – | offene Gebote nicht belegt; leer |
-| `TransferBid.Buyer` | U | – | leer |
-| `TransferBid.Listing` | U | – | leer |
+| `TransferBid.Amount` | N | – | Höhe würfelt erst das Anklicken (em.exe Datei 0x47347, A731); 0 |
+| `TransferBid.Buyer` | B | `5DC3+0x16` (Satz 4) | bei `+0x09` Bit 0x80 eines Marktplatzes mit Pool `+0x1A` = Manager (Tageswurf Datei 0x07355–0x0736E, Regel 1); A706 BURKHARD, `+0x16` = 40 TEV MIESBACH (#1239) |
+| `TransferBid.Listing` | B | `5DC3+0x09` (Satz 4) | Marktplatz des Managers mit `+0x09` Bit 0x80 |
 | `TransferListing.From` | B | `far:8253+0x1D` | Verein des Poolspielers (Regel 1) |
 | `TransferListing.FromPool` | A | `5DC3+0x0F` | Marktplatz mit Pool-Spieler, nicht aus einem Managerkader |
 | `TransferListing.IsFreeAgent` | A | `5DC3+0x0B` | Vertrag 0 und Preis 0 |
@@ -857,12 +874,13 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `CupGroup.Number` | A | `CFFC` | Gruppe aus dem Satzindex (DGROUP 0xCFF4 + 8 · Wettbewerb + 4 · Gruppe) |
 | `CupGroup.Results` | B | `CED8`, `CDB8` | Paarungen und Tore der Gruppe |
 | `CupGroup.Teams` | B | `CFFC` | DGROUP 0xCFF4 + 8 · Wettbewerb + 4 · Gruppe (im HOK ab 0xCFFC, Wettbewerb 1–3) |
-| `DebCup.Winner` | B | `0387` | nach dem Endspiel (0x34ED6); vorher hält 0x387 den Vorjahressieger, den das Remake nur in `History` führt (N) → null |
+| `DebCup.Winner` | B | `0387` | nach dem Endspiel (0x34ED6); vorher hält 0x387 den Vorjahressieger → null, der Import übernimmt ihn in `GameState._importedTitleHolders` (`PreviousTitleHolder`, solange `History` leer ist) |
 | `DebCup._draw` | B | `5CFB` | Auslosung |
 | `DebCup._rounds` | B | `5CF3`, `CFFC` | Runde und Spiele |
 | `EuropeanCup.FinalRound` | A | `CFFC` (+16) | ab dem siebten Termin `07A9+6` |
 | `EuropeanCup.GermanEntrants` | B | `A776` | deutsche Teilnehmer (FILE22/23) |
-| `EuropeanCup.Winner` | B | `0388` | nach dem zwölften Termin (0x314D6); vorher Vorjahressieger wie `DebCup.Winner` → null |
+| `EuropeanCup.Winner` | B | `0388` | nach dem zwölften Termin (0x314D6); vorher Vorjahressieger wie `DebCup.Winner` → null, übernommen in `_importedTitleHolders` |
+| `GameState._importedTitleHolders` | B | `0387`, `D0E6`, `0388` | Titelträger aus dem Import (Saison `_importedTitleHoldersSeason`): Export vor dem Endspiel und deutsche Europapokal-Teilnehmer (`EuropeanCup.Entrants`), solange `History` leer ist |
 | `EuropeanCup._draw` | A | `CFFC+8` | Teilnehmer DGROUP 0xD004 (Teil 4c); `A763` (18 Byte) ungedeutet |
 | `EuropeanCup._groups` | A | `CFFC` (+8), `CED8` | Gruppen aus 0xCFF4 und Paarungen |
 | `WorldCup.Ranking` | A | `5CFB` (+0x60) | aus den K.-o.-Plätzen DGROUP 0x5D5B nach dem letzten Termin und den Gruppenfünften/-sechsten |
@@ -923,20 +941,20 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `ManagerSeasonResult.Manager` | N | – | wie `SeasonRecord` |
 | `ManagerSeasonResult.Premium` | N | – | wie `SeasonRecord` |
 | `ManagerSeasonResult.Rank` | N | – | wie `SeasonRecord` |
-| `ManagerSeasonHistory.Club` | N | – | Verlauf beginnt mit dem Import |
-| `ManagerSeasonHistory.Deb` | N | – | wie `Club` |
-| `ManagerSeasonHistory.DebRound` | N | – | wie `Club` |
-| `ManagerSeasonHistory.Europe` | N | – | wie `Club` |
-| `ManagerSeasonHistory.EuropeFinalRound` | N | – | wie `Club` |
-| `ManagerSeasonHistory.League` | N | – | wie `Club` |
-| `ManagerSeasonHistory.LeagueOutcome` | N | – | wie `Club` |
-| `ManagerSeasonHistory.Rank` | N | – | wie `Club` |
-| `ManagerSeasonHistory.Season` | N | – | wie `Club` |
-| `EternalEntry.Championships` | U | – | wie `GameState._eternal` |
-| `EternalEntry.Club` | U | – | wie `GameState._eternal` |
-| `EternalEntry.CupWins` | U | – | wie `GameState._eternal` |
-| `EternalEntry.EuropeanCupWins` | U | – | wie `GameState._eternal` |
-| `EternalEntry.Points` | U | – | wie `GameState._eternal` |
+| `ManagerSeasonHistory.Club` | N | – | nicht im Eintrag; der Import setzt den heutigen Verein des Managers |
+| `ManagerSeasonHistory.Deb` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.DebRound` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.Europe` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.EuropeFinalRound` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.League` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.LeagueOutcome` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.Rank` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.Season` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `EternalEntry.Championships` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.Club` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.CupWins` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.EuropeanCupWins` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.Points` | B | `8257` | wie `GameState._eternal` |
 
 ### Import im Spielkern (Teil 2)
 
@@ -965,8 +983,7 @@ FILE37A, FILE40. Das Remake rechnet den Plan nach dem Import über die Satzfolge
 **Noch nicht übernommen** (Stand aus dem Nachspielen nach Remake-Regeln, `[APPROX]`): frühere DEB-Pokal-Runden (das Original
 führt nur die laufende), Auslosung Europapokal `A763`. Teil 4a–4d übernehmen die übrigen Bereiche (Abschnitte unten). Weiter offen aus Teil 1: Pokalzeilen `5C4B`,
 `A89A`, Ewige Tabelle, Managerkopf, Leihe; Zählung des Bundestrainer-Satzes. Ohne Entsprechung im Remake (Status N/U, Review
-R14HI-04): Vorjahres-Titelträger `0387`/`0388`/`D0E6` vor dem jeweiligen Endspiel (das Remake führt sie nur in `History`, die
-leer bleibt), Marken (+30) der Play-off-Spiele in `CCB2`, Wertebonus der Freundschaftsspiele, Kosten je Nationalteam `026C`
+R14HI-04): Marken (+30) der Play-off-Spiele in `CCB2`, Wertebonus der Freundschaftsspiele, Kosten je Nationalteam `026C`
 (im Remake Formel), offene Meldung je Poolspieler `far:8253+0x1E` (Nachrichten kommen aus `D294`), Platzliste `CD88` (ergibt
 sich aus der Tabelle, geprüft).
 
@@ -1003,7 +1020,7 @@ unteren Halbbyte (FILE03: Feld 2 = Platz in der Tabelle `5CCB` nach dem 3. Spiel
 | Bereich | HOK | Import | Beleg |
 |---|---|---|---|
 | Pool | `far:8253` + 33 · i, i = 1–199 | Name, Talent, Alter, Grundwerte `+0x15`–`+0x17`, Art aus `+0x18`, Verein `+0x1D` (Regel 1); Besitzer `+0x1A` 0–3 → vergeben (derselbe Spieler wie im Managerkader), 4 → Markt, sonst frei | FILE05: 25 vergeben, 7 Markt; Besitzer an allen Ständen nur 0, 1, 4, 6 |
-| Transferliste | `5DC3` Satz 4 in Platzfolge | `+0x0F` Poolindex, Preis `+0x2C` / 3, Sperre `+0x1A`, Werte `+0x10`–`+0x14`, `+0x19`; Besitzer 4 → Poolangebot (Herkunft = Poolverein), 0–3 → Angebot des Managers, Spieler nur auf dem Markt-Platz, nicht im Kader (A380, #676); Poolindex 0 = Rest des aufgerückten Satzes, kein Eintrag `[APPROX]` | FILE05 (KÜNAST 435.000 DM … D.HEGEN), FILE41 (HOHENADL Platz 7, Besitzer 0, 316.000 DM; Platz 11 mit Index 0) |
+| Transferliste | `5DC3` Satz 4 in Platzfolge | `+0x0F` Poolindex, Preis `+0x2C` / 3, Sperre `+0x1A`, Werte `+0x10`–`+0x14`, `+0x19`; Besitzer 4 → Poolangebot (Herkunft = Poolverein), 0–3 → Angebot des Managers, Spieler nur auf dem Markt-Platz, nicht im Kader (A380, #676); Poolindex 0 = Rest des aufgerückten Satzes, kein Eintrag `[APPROX]`; Poolangebote: Saisonstatistik aus dem Poolsatz (`+0x1B`/`+0x1C`/`+0x1F`, Rangliste 0x25E30), Vereinswerte `+0x1C`–`+0x27` aus dem Marktplatz, dessen Saisonzähler `+0x03`–`+0x08` nach dem Saisonwechsel die Vorsaison tragen `[APPROX]` (ein Wertesatz; #1238) | FILE05 (KÜNAST 435.000 DM … D.HEGEN), FILE41 (HOHENADL Platz 7, Besitzer 0, 316.000 DM; Platz 11 mit Index 0) |
 | Managerkader | `5DC3` Satz m + Marktplätze mit Besitzer m | Angebote des Managers folgen hinter den eigenen Plätzen | FILE40 → FILE41 (L7) |
 | Nationalkader | `5DC3` Satz 5 (29 Plätze) | Poolindex → Spieler; eigener Kaderplatz mit Werten `+0x10`–`+0x13`, Zählern und Verletzung (A412); Reihe `+0x15` (Bit 0x80 Sturm), eingesetzt `+0x0A`; Bundestrainer aus dem Nachspielen `[APPROX]` (`D0BA` an allen Ständen 0) | FILE18–FILE20, FILE47–FILE49A (Pool `+0x1D` der Nominierten = Land 54) |
 | Taktik Bundestrainer | `A6FB`/`A707`/`A701` + 5, `CAE9` + 0xF0, `CC43` + 0x28 | wie Teil 4a | FILE18 |
@@ -1011,7 +1028,8 @@ unteren Halbbyte (FILE03: Feld 2 = Platz in der Tabelle `5CCB` nach dem 3. Spiel
 
 Jeder Name nur einmal (Entscheidung Nutzer 01.11.2026): Poolnamen weichen in den Computerkadern einem nicht mehr gebrauchten
 Poolspieler des Nachspielens gleicher Art, sonst einem neuen Spieler mit den Werten des alten und einem freien Datenbanknamen
-`[APPROX]`; Gebote und Vertragslose des Nachspielens entfallen (Feldkarte U). Gleichnamige Poolspieler gleicher Art aus dem
+`[APPROX]`; Gebote und Vertragslose des Nachspielens entfallen (Feldkarte U); offene Gebote kommen aus dem Marktplatz (`+0x09`
+Bit 0x80, `+0x16`). Gleichnamige Poolspieler gleicher Art aus dem
 Nachspielen behalten Objekt und ID.
 
 ### Pokale und WM (Teil 4c)

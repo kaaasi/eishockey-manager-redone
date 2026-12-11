@@ -25,10 +25,17 @@ public sealed class StadiumStatistics
     /// <summary>[ORIGINAL] Startwert der Minuskulisse (0x29C35, 0x55ADB: 0x1869F).</summary>
     public const int InitialMinimum = 99_999;
 
+    /// <summary>
+    /// Verlaufsplätze 0x9759 + n: die ersten <see cref="Games"/> Werte gehören zur laufenden Saison, dahinter stehen die Werte der
+    /// Vorsaison, bis ein neues Heimspiel den Platz überschreibt ([ORIGINAL] 0x55A86–0x55ADB setzt nur den Zähler zurück).
+    /// </summary>
     private readonly List<int> _curve = [];
 
     /// <summary>Zuschauer / 1000 je Heimspiel der Saison, in Spielreihenfolge.</summary>
-    public IReadOnlyList<int> Curve => _curve;
+    public IReadOnlyList<int> Curve => _curve.Count == Games ? _curve : _curve.Take(Games).ToList();
+
+    /// <summary>Alle Verlaufsplätze samt der Werte der Vorsaison dahinter (Export 965B+0xFE).</summary>
+    internal IReadOnlyList<int> Slots => _curve;
 
     /// <summary>Heimspiele der Saison (Zähler 0x9748).</summary>
     public int Games { get; private set; }
@@ -54,7 +61,10 @@ public sealed class StadiumStatistics
     /// <summary>Ein Ligaheimspiel eintragen. [ORIGINAL] 0x54664–0x54760.</summary>
     public void Add(int spectators, int opponent)
     {
-        _curve.Add(spectators / 1000);
+        if (Games < _curve.Count)
+            _curve[Games] = spectators / 1000;
+        else
+            _curve.Add(spectators / 1000);
         Total += spectators;
         if (Record <= spectators)
         {
@@ -70,8 +80,8 @@ public sealed class StadiumStatistics
     }
 
     /// <summary>
-    /// Statistik aus einem Original-Spielstand: Zähler 0x9748, Kurve 0x9759 + n (nur die ersten
-    /// <paramref name="games"/> Werte, der Rest ist Rest der Vorsaison), Summe, Rekord und Minuskulisse mit Gegnern (Vereinsindex).
+    /// Statistik aus einem Original-Spielstand: Zähler 0x9748, Kurve 0x9759 + n (die ersten <paramref name="games"/> Werte der
+    /// laufenden Saison, dahinter die der Vorsaison), Summe, Rekord und Minuskulisse mit Gegnern (Vereinsindex).
     /// </summary>
     internal void Import(int games, IEnumerable<int> curve, long total, int record, int recordOpponent, int minimum, int minimumOpponent)
     {
@@ -85,10 +95,9 @@ public sealed class StadiumStatistics
         MinimumOpponent = minimumOpponent;
     }
 
-    /// <summary>Saisonwechsel. [ORIGINAL] 0x55A86–0x55ADB; die Gegner bleiben wie im Original stehen.</summary>
+    /// <summary>Saisonwechsel. [ORIGINAL] 0x55A86–0x55ADB; die Gegner und die Verlaufswerte bleiben wie im Original stehen.</summary>
     public void NewSeason()
     {
-        _curve.Clear();
         Games = 0;
         Total = 0;
         Record = 0;

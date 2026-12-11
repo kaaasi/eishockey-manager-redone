@@ -67,7 +67,7 @@ des Schemas.
 
 - **Prüfung vor dem Lesen:** zuerst `kennung`, dann `schema`. Fremde Datei → „Die Datei ist kein Spielstand dieses
   Spiels.“; höhere Version → „Der Spielstand stammt aus einer neueren Version …“. Ältere Versionen sind seit Runde 27 (A1 = B,
-  R27-D2 = B) nicht mehr ladbar: Es gibt keine Migrationen, nur das aktuelle Schema (`SaveGame.SchemaVersion`, Schema 65).
+  R27-D2 = B) nicht mehr ladbar: Es gibt keine Migrationen, nur das aktuelle Schema (`SaveGame.SchemaVersion`, Schema 66).
 - **Felder:** alle Instanzfelder (auch `private`, auch geerbte aus Core/Formats), nach Name sortiert. Rückfelder
   automatischer Eigenschaften heißen wie die Eigenschaft (`Age`), andere Felder wie im Code (`_eternal`).
   Beim Laden muss jedes Feld vorhanden und keines unbekannt sein – sonst Meldung „beschädigt“.
@@ -107,7 +107,7 @@ kennt den Hash zur aktuellen Version. Wer ein Zustandsfeld hinzufügt, umbenennt
 `SaveGame.CoverageProbe()` – jedes Feld, das der Writer nicht schreibt oder der Reader nicht zurückliest. Die Probe
 schreibt für **jeden** erreichbaren Typ ein leeres Objekt, auch für Typen, die in keinem Beispielspielstand vorkommen (#81).
 
-**Migrationen (Verlauf bis Runde 26, historisch):** Der Code enthält sie nicht mehr (A1 = B, R27-D2 = B: nur Schema 65 ist ladbar); die Tabelle bleibt als Herkunft der Felder. Dateinamen `SaveGame.Migration*.cs` bestehen nicht mehr.
+**Migrationen (Verlauf bis Runde 26, historisch):** Der Code enthält sie nicht mehr (A1 = B, R27-D2 = B: nur das aktuelle Schema ist ladbar); die Tabelle bleibt als Herkunft der Felder. Dateinamen `SaveGame.Migration*.cs` bestehen nicht mehr.
 
 | Von → nach | Anlass | Änderung |
 |---|---|---|

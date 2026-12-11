@@ -62,8 +62,8 @@ public sealed partial class GameState
             // Zuschauerstatistik (Datei 0x54664–0x54760); Gegner als Satzplatz, „noch keiner“ (−1) → Satz 0 wie beim Spielstart.
             var stats = f.HomeStatisticsForExport; // ohne die Statistik anzulegen (Export ändert den Spielstand nicht)
             rec[F(0xED)] = OriginalExport.Byte(stats.Games);
-            for (var i = 0; i < Math.Min(stats.Curve.Count, 22); i++)
-                rec[F(0xFE) + i] = OriginalExport.Byte(stats.Curve[i]);
+            for (var i = 0; i < Math.Min(stats.Slots.Count, 22); i++)
+                rec[F(0xFE) + i] = OriginalExport.Byte(stats.Slots[i]);
             rec[F(0x114)] = (byte)(stats.RecordOpponent >= 0 ? slotOf[stats.RecordOpponent] : 0);
             rec[F(0x115)] = (byte)(stats.MinimumOpponent >= 0 ? slotOf[stats.MinimumOpponent] : 0);
             OriginalExport.Write32(rec, F(0x183), stats.Total);

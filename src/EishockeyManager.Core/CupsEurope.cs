@@ -77,12 +77,14 @@ public sealed partial class EuropeanCup : ISeasonCompetition
     private IReadOnlyList<CupGroup> GroupsOn(int date) =>
         date < GroupDates ? _groups : FinalRound is { } final ? [final] : [];
 
-    /// <summary>Deutscher Meister und Europacupsieger der Vorsaison (zu Spielbeginn die Werte des Originals).</summary>
+    /// <summary>
+    /// Deutscher Meister und Europacupsieger der Vorsaison (zu Spielbeginn die Werte des Originals, nach einem HOK-Import vor der
+    /// Auslosung dessen Titelbytes 0xD0E6/0x388; <see cref="GameState.PreviousTitleHolder"/>).
+    /// </summary>
     public static IReadOnlyList<int> Entrants(GameState game)
     {
-        var last = game.History.Count > 0 ? game.History[^1] : null;
-        var champion = last?.Titles.GetValueOrDefault(Core.Title.GermanChampion, InitialChampion) ?? InitialChampion;
-        var holder = last?.Titles.GetValueOrDefault(Core.Title.EuropeanCupWinner, InitialWinner) ?? InitialWinner;
+        var champion = game.PreviousTitleHolder(Core.Title.GermanChampion, InitialChampion);
+        var holder = game.PreviousTitleHolder(Core.Title.EuropeanCupWinner, InitialWinner);
         var list = new List<int> { champion };
         if (holder < FirstOpponent && holder != champion)
             list.Add(holder);

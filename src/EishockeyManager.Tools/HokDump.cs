@@ -16,9 +16,11 @@ internal static class HokDump
             return HokPatch.Run(args.Skip(1).ToList());
         if (args.Count >= 1 && args[0].Equals("import", StringComparison.OrdinalIgnoreCase))
             return HokImport.Run(args.Skip(1).ToList());
+        if (args.Count >= 1 && args[0].Equals("diff", StringComparison.OrdinalIgnoreCase))
+            return HokDiff.Run(args.Skip(1).ToList());
         if (args.Count < 2 || !args[0].Equals("dump", StringComparison.OrdinalIgnoreCase))
         {
-            Console.Error.WriteLine("Aufruf: emtool hok dump <datei> [block …] | emtool hok patch <vorlage> <ziel> feld=wert … | emtool hok import <hok> <ziel>");
+            Console.Error.WriteLine("Aufruf: emtool hok dump <datei> [block …] | emtool hok patch <vorlage> <ziel> feld=wert … | emtool hok import <hok> <ziel> | emtool hok diff <a.hok> <b.hok>");
             return 1;
         }
 

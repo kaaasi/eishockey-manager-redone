@@ -45,7 +45,8 @@ public class ChampionPhotoHistoryBarsTests
         var h = Season(League.Bundesliga, 9);
         Assert.Equal([(70, 75, (byte)27)], HistoryScreen.Bars(1, h with { DebRound = 1 }, 76));
         Assert.Equal([(58, 75, (byte)30)], HistoryScreen.Bars(1, h with { Deb = CupOutcome.Winner, DebRound = 5 }, 76));
-        Assert.Empty(HistoryScreen.Bars(1, h with { Deb = CupOutcome.NotParticipating }, 76));
+        // [ORIGINAL] „nicht im Wettbewerb“ (0x1E): 90 Pixel über die Achse hinaus (FILE85 `pixel_verein`, x = 77–78, y = 0–75).
+        Assert.Equal([(76 - 90, 75, (byte)27)], HistoryScreen.Bars(1, h with { Deb = CupOutcome.NotParticipating }, 76));
         Assert.Empty(HistoryScreen.Bars(0, h, 30));
         Assert.Equal([(27, 29, (byte)27)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Eliminated }, 30));
         Assert.Equal([(24, 29, (byte)27)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Eliminated, EuropeFinalRound = true }, 30));

@@ -375,6 +375,8 @@ public sealed partial class GameState
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
+        ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)
+        ApplyTitleHolders(save, clubOf); // (OriginalImport.Titles.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         var current = save.Block("A70E")[0];
@@ -382,15 +384,29 @@ public sealed partial class GameState
         {
             CurrentManager = current;
             BeginManagerTurn();
+            MarkEarlierManagersReady(current);
         }
         ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
+    }
+
+    /// <summary>
+    /// Zugstand eines geladenen Original-Spielstands: Ein Tag beginnt beim ersten aktiven Manager und folgt der Setup-Reihenfolge
+    /// (A057), also haben alle aktiven Manager vor dem Manager am Zug (DGROUP 0xA70E) schon abgegeben. [ORIGINAL] FILE85 (Manager 1
+    /// am Zug): ein Klick auf das Vereinslogo spielt den Tag, Manager 0 kommt erst am nächsten Tag (docs/analyse/dosbox-pixel.md, „Ablauf“).
+    /// </summary>
+    private void MarkEarlierManagersReady(int current)
+    {
+        _readyManagers.Clear();
+        for (var i = 0; i < current; i++)
+            if (!Managers[i].Dismissed)
+                _readyManagers.Add(Managers[i]);
     }
 
     /// <summary>
     /// Teamwerte far:9657 + 0x17 … 0x1D aller Vereinssätze (Feldkarte „ClubTeamValues“). Kondition und Technik 0x18–0x1B stehen im
     /// Original absolut, das Remake führt die Abweichung vom Datenbankwert (<see cref="MatchEngine.ClubFieldValues"/>): Import
     /// Originalwert − <see cref="MatchEngine.ComputerTeamValue"/> (Gegenstück zum Export). Dazu Einsatz und
-    /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6).
+    /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6) und die Anzeige „AUTOM.“ (+0x2D, +0x27–0x2B, +0x35–0x3A).
     /// </summary>
     private void ApplyTeamValues(OriginalSaveGame save, int[] clubOf)
     {
@@ -417,6 +433,10 @@ public sealed partial class GameState
             if (!TransferMarket.IsNationalTeam(club))
             {
                 club.Tactics.RecordMatchFields(r[0x26], (r[0x2C] >> 4) & 7);
+                // [ORIGINAL] Anzeige „AUTOM.“: Grundwert +0x2D (der Taktikbildschirm holt ihn beim Öffnen nach +0x26 zurück, Datei
+                // 0x48003, und sichert ihn beim Verlassen, Datei 0x48650), Zuschläge +0x27–0x2B, Angriff +0x35–0x3A (0x8365).
+                ReadOnlySpan<byte> shownEffort = [r[0x2D], r[0x27], r[0x28], r[0x29], r[0x2A], r[0x2B]];
+                club.Tactics.ImportAutoLine(shownEffort, r.Slice(0x35, Tactics.Situations));
                 // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 bleiben zwischen den Spielen stehen (Squad.Tactics.Lines.cs).
                 club.Tactics.RecordMatchLines(r[0x2E], r[0x30]);
             }
@@ -453,9 +473,13 @@ public sealed partial class GameState
         // Heimspiel der ersten Saison.
         var homeGames = Math.Min((int)record[0xED], 22);
         var neverPlayedAtHome = homeGames == 0 && OriginalImport.Season(save) == FirstSeason;
+        // [ORIGINAL] Hinter den Heimspielen der Saison stehen die Werte der Vorsaison (0x55A86 setzt nur den Zähler zurück; FILE46:
+        // 0 Heimspiele, Verlauf 7, 6, 5, 7, …); übernommen bis zum letzten Wert ≠ 0.
         var curve = new List<int>();
-        for (var i = 0; i < homeGames; i++)
+        for (var i = 0; i < 22; i++)
             curve.Add(record[0xFE + i]);
+        while (curve.Count > homeGames && curve[^1] == 0)
+            curve.RemoveAt(curve.Count - 1);
         int recordOpponent = record[0x114], minimumOpponent = record[0x115];
         finance.HomeStatistics.Import(homeGames, curve,
             BinaryPrimitives.ReadInt32LittleEndian(record[0x183..]), BinaryPrimitives.ReadInt32LittleEndian(record[0x187..]),

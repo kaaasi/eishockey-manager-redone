@@ -42,18 +42,6 @@ public class OriginalPairsTests
         int? RemakeMax = null);
 
     /// <summary>
-    /// Kein Originalfeld, kein Befund: Die Belastung steht im Original nur am Kaderplatz (+0x13), der Pool hat keine; der Import
-    /// setzt für Poolspieler die Vorgabe 150, das Remake zieht beim Saisonwechsel 80–120 (Begründung am Eintrag).
-    /// </summary>
-    private const int NoOriginalField = 0;
-
-    /// <summary>
-    /// Saisonwechsel: Pool-Mittel Kondition/Technik stimmen (Werte bleiben beim Umbenennen am Platz);
-    /// Belastung ohne Originalfeld. Tag 0 stimmt.
-    /// </summary>
-    private static readonly Known[] SeasonStart = [new("Invariante.PoolMittel.Strain", NoOriginalField)];
-
-    /// <summary>
     /// Zufall, kein Befund: wöchentliche Stadionschäden 0x3CFA0 (Datei 0x3D330; je Woche und
     /// Manager etwa 1 % bei Level 3) – über eine Sommerpause bei manchen Saaten eine Stufe oder Plätze weniger als im Original.
     /// </summary>
@@ -104,8 +92,6 @@ public class OriginalPairsTests
             // Stadionstufe (Managers[0] _levels[4] 2 → 1) – dasselbe Zufallsmuster wie StadiumDamage bei FILE20→21 und FILE44→46, kein neu
             // eingetragener Originalwert.
             ["FILE02→FILE03"] = [StrainSawtooth("5 KÖLNER EC"), .. StadiumDamage,
-                // Zufall: Pool-Mittel der Belastung über zehn Saaten 143–146, nur Saat 1 bei 136,7 (anderer Zufallsverlauf).
-                new("Invariante.PoolMittel.Strain", Chance, Optional: true),
                 // Zufall: Wanderung der Teamwerte des Leerplatzes nur Saat 3 (12 → −4).
                 new("Clubs[51 LEER4].TeamValues.AttackCondition", Chance, Optional: true),
                 // Zufall: Mit Pokalen und Finanzen im gemeinsamen Strom fallen bis zur Wanderung andere Würfe; Leerplatz LEER4 liegt
@@ -125,7 +111,7 @@ public class OriginalPairsTests
                 // Abwehr-Kondition außerhalb (Original −9, Remake 9) – Wanderung wie LEER4 oben, kein neu eingetragener Originalwert.
                 new("Clubs[13 ESC FRANKFURT].TeamValues.DefenseCondition", Chance, Optional: true)],
             // Konto, Automatik, Teamwerte und verdeckte Werte KREFELD: Eingriff/Sitzungszustand (HokCompareClasses.Interventions).
-            ["FILE13→FILE14"] = [.. SeasonStart,
+            ["FILE13→FILE14"] = [
                 // Gegenrichtung: KUHNEKATH (Original 96, Remake 50–51) nur bei 5 von 6 Saaten (nicht 1; Pflicht über
                 // die Saaten in Strain_DeviatesAtMostSeeds_DriftGuard), J.MEYER
                 // (118, Remake 50–77) nicht bei allen → beide Sägezahn; Anteil der Handaufstellung (Eingriff) nicht getrennt.
@@ -144,7 +130,7 @@ public class OriginalPairsTests
                 new("Clubs[23 ES WEIßWASSER].TeamValues.DefenseCondition", Chance, Optional: true)],
             // Zufall: 200.000 DM Einzelprämien im Original (file16_9), im Remake bei keiner Saat; mit ihnen
             // im Bereich (SeasonChangeMoneyDeviationTests.File16A_MoneyDeviation_ComesFromSinglePremiums).
-            ["FILE16A→FILE17"] = [.. SeasonStart, new("Managers[0].Money", Chance, Optional: true),
+            ["FILE16A→FILE17"] = [new("Managers[0].Money", Chance, Optional: true),
                 // ZIMMERMANN (Original 50, Remake 97–122, 39 von 40 Saaten) nur Sägezahn, der Bereich über die Saaten im
                 // Drift-Wächter Strain_DeviatesAtMostSeeds_DriftGuard; ebenso A.RAUBAL (5 von 6, nicht 2) und
                 // Gegenrichtung PYLE (Original 120, Remake 87–115, 3 von 6) im Sägezahn, ebenso TRAVNICEK, NOACK, BLAZYCEK, DOLL,
@@ -175,11 +161,11 @@ public class OriginalPairsTests
             // WorldOnlySeasonChangeTests); Gehalt, Preis und Konto stimmen durch den Import des Kaders von Satz 0 und den
             // Tagesabschluss für Satz 0 in Sommerpause und WM-Schleife (WorldOnlySquadFinanceTests). Teamwerte des
             // Managervereins (Original leer) sind auch im Remake leer.
-            ["FILE20→FILE21"] = [.. SeasonStart, .. StadiumDamage,
+            ["FILE20→FILE21"] = [.. StadiumDamage,
                 // Form und Belastung der Spieler, die zugleich im Nationalkader stehen (je nach Saat andere, Remake Belastung 70).
                 new($"{Landshut}.Players[*].Form", NationalValueSet, Optional: true),
                 new($"{Landshut}.Players[*].Strain", NationalValueSet, Optional: true)],
-            ["FILE22→FILE23"] = [.. SeasonStart],
+            ["FILE22→FILE23"] = [],
             // „automatisch aufstellen“: Der Import liest das gesicherte Byte 0x376 (FILE24 `00 01`).
             ["FILE24→FILE25"] = [StrainSawtooth("5 KÖLNER EC")],
             ["FILE30→FILE31"] = [],
@@ -197,7 +183,7 @@ public class OriginalPairsTests
             ["FILE39→FILE40"] = [StrainSawtooth("5 KÖLNER EC")],
             // Formwerte KÖLN stimmen (Handbetrieb ohne Nachrücken, Import ohne Reihenspieler ohne
             // „eingesetzt“). Platz 196 KJELLBERG stimmt (Import: Besitzer Manager ohne Kader = vergeben).
-            ["FILE44→FILE46"] = [.. SeasonStart, .. StadiumDamage,
+            ["FILE44→FILE46"] = [.. StadiumDamage,
                 // Zufall: Die Poolspieler der Computervereine bekommen nach
                 // dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei Prüfsaat 1 liegt die
                 // Abwehrtechnik von KÖLN außerhalb (Remake −89, Original −24) – Zufall der Aufstellung wie FILE38→39, kein neu

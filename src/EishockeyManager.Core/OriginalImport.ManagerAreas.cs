@@ -42,6 +42,7 @@ public sealed partial class GameState
         ApplyNationalAccount(records);
         ApplyStocks(save);
         ApplyTeamTables(save, clubOf);
+        ApplyEternalStatistics(save, clubOf);
         ApplyWatches(save, clubOf);
     }
 
