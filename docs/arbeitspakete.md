@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, R31-D1 = A, übrige Entscheidungen offen)
+## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, Entscheidungen 11.12.2026, Go offen)
 
 Runde 30 abgeschlossen am 11.12.2026: [archiv/runde-30.md](archiv/runde-30.md). Auftrag und Entscheidungen:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md), R30-D1 = C (alle Punkte P1–P9 vor v1.0), R30-D2 = A (Original-Zufall
@@ -62,6 +62,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - C) Fester Startwert je Import. + reproduzierbar; − nie gleich mit dem Original.
   - D) Zustand aus dem Inhalt des HOK (Prüfsumme). + ohne Uhr reproduzierbar; − ebenfalls nie gleich mit dem Original.
   - **Empfehlung A:** nur so ist der Verlaufsvergleich (P9-Ausbau, P2) zugexakt; ein Remake-Spielstand sichert den Zustand selbst.
+  - **Entscheidung Nutzer 11.12.2026: A.**
 - **R31-D3 – Drittel-DM (#1240, Konto/Werbung/Gehalt in der Rundreise).** N1 = B (Runde 20) führt Beträge in ganzen DM; das
   Original rechnet in Drittel-DM. Folge: 5 DM Abweichung nach einer Saison (#1240), mehrere Rundungsregeln in der Rundreise.
   - A) Intern Drittel-DM wie im Original, Anzeige wie im Original (N1 = B nur für die Anzeige). + bytegleich, Verlauf ohne
@@ -71,6 +72,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - D) Entscheidung nach dem Verlaufsvergleich (`dosbox-verlauf` Teil 2), wenn die Größe der Abweichung bekannt ist. + Entscheidung
     mit Daten; − Rundreise bleibt bis dahin mit Rundungsregeln.
   - **Empfehlung A:** Ziel der Runden 31/32 ist Zug- und Bytegleichheit; B und C lassen bekannte Abweichungen dauerhaft stehen.
+  - **Entscheidung Nutzer 11.12.2026: A.**
 - **R31-D4 – Ungedeutete Bytes und Reste in der Rundreise (P3).** Viele erlaubte Abweichungen sind keine Spielwerte (Reste
   gelöschter Nachrichten, Füllbytes, ungedeutete Felder).
   - A) Rohblock: der Import merkt sich ungedeutete Bytes und Reste, der Export schreibt sie zurück. + sofort bytegleich; − die
@@ -80,14 +82,17 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
     begründete Rundungs- oder Plattformfälle. + bytegleich, Aufwand dort, wo es zählt; − zwei Wege im Import.
   - D) Regelliste bleibt, nur der Diff-Befehl kommt. + billig; − Abnahme P3 („bytegleich“) nicht erfüllt.
   - **Empfehlung C.**
+  - **Entscheidung Nutzer 11.12.2026: B** (abweichend von der Empfehlung): jedes Feld deuten, Regelliste auf null; Reste und
+    Füllbytes bildet das Remake so nach, wie das Original sie hinterlässt. Folge im Zuschnitt: eigene Spur `hok-felder` (Welle 3).
 - **R31-D5 – Gesamtreview am Rundenende.**
   - A) Risikoorientiert durch ChatGPT wie bisher (`prozess/anhang.md` C). B) Eng: nur Zufall-Umbau, Import/Export und
     Drittel-DM. C) Keins; der Verlaufsvergleich mit dem Original ersetzt es. D) Erst nach Runde 32 zusammen mit P2.
   - **Empfehlung B:** die Runde ändert vor allem Zufall und Spielstand; der Verlaufsvergleich deckt nur geladene Stände ab.
+  - **Entscheidung Nutzer 11.12.2026: B.**
 
-**Folge (nach Empfehlung):** Welle 1 `re-zufall`, `hok-bytegleich`, `dosbox-verlauf` Teil 1 parallel (Dateien disjunkt).
+**Folge:** Welle 1 `re-zufall`, `hok-bytegleich`, `dosbox-verlauf` Teil 1 parallel (Dateien disjunkt).
 Welle 2 nach Merge von `re-zufall` und `hok-bytegleich`: `zufall-kern` und `drittel-dm` parallel (Dateigrenzen unten; Schema:
-`drittel-dm` zuerst mergen). Welle 3 `zufall-regeln`. Welle 4 `dosbox-verlauf` Teil 2 (lokal) und `p3-reste`. Integration in der
+`drittel-dm` zuerst mergen). Welle 3 `zufall-regeln` und `hok-felder` parallel (Dateien disjunkt). Welle 4 `dosbox-verlauf` Teil 2 (lokal) und `p3-reste`. Integration in der
 Reihenfolge der Fertigstellung (`prozess/anhang.md` F). Ohne Go startet keine Spur.
 
 | Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
@@ -96,8 +101,9 @@ Reihenfolge der Fertigstellung (`prozess/anhang.md` F). Ohne Go startet keine Sp
 | `hok-bytegleich` | 1 | P3: Diff-Befehl, #1235–#1239, Rundreise bytegleich | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Feldkarte |
 | `dosbox-verlauf` | 1 (Teil 1), 4 (Teil 2) | P9-Ausbau, #1198, lokale Session JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | Original bedienen, Skripte |
 | `zufall-kern` | 2 | P1 Teil A | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge |
-| `drittel-dm` | 2 (nur bei D3 = A/C) | #1240, Beträge in Drittel-DM | Opus 5.5, Erstreview Opus 5.5 | Finanzen, Saisonwechsel |
+| `drittel-dm` | 2 | #1240, Beträge in Drittel-DM | Opus 5.5, Erstreview Opus 5.5 | Finanzen, Saisonwechsel |
 | `zufall-regeln` | 3 | P1 Teil B, #1219 | Opus 5.5, Erstreview Opus 5.5 | Spielregeln, Zugfolge |
+| `hok-felder` | 3 | P3 Rest (D4 = B): alle Regeln der Rundreise deuten | Opus 5.5, Erstreview Opus 5.5 | Disassembly, Laden/Speichern |
 | `p3-reste` | 4 | #1187, #1189, #1203, #1221, #1249 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
 
 Plan-Review Sonnet 5.5. Gesamtreview (D5): ChatGPT GPT-6.2 Sol (stärkstes verfügbares Modell für lange Diffs), ergänzend
@@ -126,13 +132,12 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Teile:** 1. `emtool hok diff <a.hok> <b.hok> [--toleranz <datei>]`: feldweise mit Namen aus der Feldkarte, Rückgabe 0/1,
   synthetischer Test. 2. Importlücken (V, Belege #1230): #1236 (Ewige Tabelle, Vereinsgeschichte, WM-Statistik; Hervorhebung des
   Managers am Zug), #1237 (Taktikwerte), #1238 (Scorer vor dem ersten Spieltag), #1239 (Zugstand und offene Nachrichten),
-  #1235 (Ordnung bei Gleichstand aus den Platzfeldern, A508; em.exe lesen). 3. Rundreise nach D4: Regeln in `Allowed` abbauen,
-  ausgenommene Stände (FILE22, FILE44, FILE84A) einbeziehen oder begründen; verbleibende Regeln nur Drittel-DM (bis `drittel-dm`)
-  und belegte Plattformfälle.
+  #1235 (Ordnung bei Gleichstand aus den Platzfeldern, A508; em.exe lesen). 3. Regeln in `Allowed`, die Spielwerte betreffen
+  (Vorsaison, Tabellen, Kader, Nachrichten), deuten und abbauen; Rest an `hok-felder`.
 - **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Datei für den Rohblock in Core,
   `src/EishockeyManager.Tools/` (`HokDump.cs`, `HokCompare.cs`, neue Datei für `diff`), `docs/formate/spielstand-original.md`,
   Tests dazu; Anzeige nur, wo ein Import-Befund es verlangt (Ewige Tabelle: Hervorhebung, im PR begründen). Kein Zufall (`Rng*`).
-- **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` außer begründeten Regeln; Diff-Befehl mit Test;
+- **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
   Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
 - **Status:** offen, wartet auf Go.
 
@@ -172,16 +177,16 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Mehrsaisonprobe; `--schnell`.
 - **Status:** offen, wartet auf Go und Welle 1.
 
-### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, nur bei R31-D3 = A oder C)
+### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 
 - **Teile:** 1. Beleg der Rechenstellen (Konto, Buchungen, Werbung, Gehalt, Zinsen) und Anzeige-Rundung des Originals; #1240
-  nachstellen (roter Test mit A706). 2. Umbau nach D3. 3. Rundungsregeln der Rundreise entfernen.
+  nachstellen (roter Test mit A706). 2. Umbau: intern Drittel-DM wie im Original, Anzeige wie im Original. 3. Rundungsregeln der Rundreise entfernen.
 - **Dateien:** Finanz- und Vertragsdateien in Core (`Finance*.cs`, `Player.Contract.cs`, `Transfer.Contract.cs` nur
   Beträge), Export/Import der Beträge, Anzeige der Beträge in UI; keine `Rng*`- und `MatchEngine*`-Dateien. Begründete Berührungen
   im PR.
 - **Abnahme:** #1240 rot → grün, Mehrsaisonprobe (passiv und aktiv), Bildschirmfotos Finanzen unverändert bis auf belegte Ziffern;
   `--schnell`.
-- **Status:** offen, wartet auf D3 und Welle 1.
+- **Status:** offen, wartet auf Go und Welle 1.
 
 ### Spur `zufall-regeln` – Original-Zufall, Regeln (Welle 3, P1 Teil B)
 
@@ -191,6 +196,18 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Dateien:** Zugstellen außerhalb des Kerns in `src/EishockeyManager.Core/` (Transfer, Saison, Cups, National, Finanzen,
   Highscore), genannte UI-Dateien; Tests dazu.
 - **Abnahme:** keine Verwendung von `System.Random` mehr in Core und UI-Spielregeln; Protokolltests; Mehrsaisonprobe; `--schnell`.
+- **Status:** offen, wartet auf Go und Welle 2.
+
+### Spur `hok-felder` – Rundreise bytegleich, alle Felder gedeutet (Welle 3, P3 Rest, R31-D4 = B)
+
+- **Teile:** 1. Ungedeutete Felder der Regelliste in em.exe deuten (Beleg: Nachbildung über die Bytes von em.exe), Feldkarte
+  ergänzen. 2. Reste und Füllbytes (gelöschte Nachrichten, Pokalrunden, ungenutzte Kaderplätze, Namensreste) wie im Original
+  nachbilden. 3. Ausgenommene Stände (FILE22, FILE44, FILE84A) einbeziehen; `Allowed` leer.
+- **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Dateien für nachgebildete Reste in Core,
+  `docs/formate/spielstand-original.md`, `tests/EishockeyManager.Core.Tests/OriginalExportRoundTripTests.cs` und Tests dazu;
+  keine Zugstellen (`zufall-regeln`).
+- **Abnahme:** Rundreise HOK → Remake → HOK bytegleich für alle Stände in `original/spielstaende/`; `--schnell`. Reicht die Zahl der
+  Fortsetzungen nicht, Rest dem Nutzer vorlegen.
 - **Status:** offen, wartet auf Go und Welle 2.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 4)
