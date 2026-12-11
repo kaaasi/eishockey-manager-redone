@@ -216,7 +216,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   UI; keine `Rng*`- und `MatchEngine*`-Dateien, keine Zugstellen. Begründete Berührungen im PR.
 - **Abnahme:** #1240 rot → grün, Mehrsaisonprobe (passiv und aktiv), Bildschirmfotos Finanzen unverändert bis auf belegte Ziffern;
   `--schnell`.
-- **Status:** Teil 1 fertig (11.12.2026, PR folgt im Abschnitt; Beleg `analyse/drittel-dm.md`, Tageszins einmal geteilt); Teile 2–3 offen.
+- **Status:** Teil 1 fertig (11.12.2026, #1267; Beleg `analyse/drittel-dm.md`, Tageszins einmal geteilt); Teile 2–3 offen.
 
 ### Spur `zufall-regeln` – Original-Zufall, Regeln (Welle 3, P1 Teil B)
 
