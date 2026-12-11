@@ -86,7 +86,9 @@ public class SaveGameTests
     // 65 Player._roleValue: Rollenwert Pool +0x18.
     // 66 GameState._importedPlaceList/_importedPlaceListSeason: Platzliste 0x5CCB des HOK-Imports vor dem ersten Spieltag;
     //    GameState._importedTitleHolders/_importedTitleHoldersSeason: Titelträger 0x387/0xD0E6/0x388 des HOK-Imports.
-    private const string ExpectedSchemaFingerprint = "7175D338E7867F1C";
+    // 67 Beträge in Drittel-DM (Felder …Thirds): Konto, Finanzbuch, Gehalt, Versicherung, Werbung, Bank, Manager-Kredite,
+    //    Kaufpreis der Aktien.
+    private const string ExpectedSchemaFingerprint = "9594B64BE34F3EDB";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

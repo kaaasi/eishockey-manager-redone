@@ -622,11 +622,11 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `ManagerFinance.TalentSearch` | B | `965B+0xEC` | Restzähler; 0 → null |
 | `ManagerFinance.Youth` | B | `A075` | 0x15 Byte je Manager; Zeilen `YouthTeam` |
 | `ManagerFinance._homeStatistics` | B | `965B+0xED` | Zeilen `StadiumStatistics` |
-| `BankAccount.Credit` | B | `965B+0x19B` (+4 · 4 = +0x1AB) | Darlehen Bank (i = 4), Vorzeichen umkehren, / 3 (FILE08) |
-| `BankAccount.Savings` | A | `965B+0x19B` (+4 · 4 = +0x1AB) | positiver Bankeintrag (i = 4) / 3 `[APPROX]` (an keinem Stand belegt; Saldo wie im Remake Sparbuch − Kredit) |
+| `BankAccount.CreditThirds` | B | `965B+0x19B` (+4 · 4 = +0x1AB) | Darlehen Bank (i = 4), Vorzeichen umkehren, Drittel-DM roh (FILE08) |
+| `BankAccount.SavingsThirds` | A | `965B+0x19B` (+4 · 4 = +0x1AB) | positiver Bankeintrag (i = 4), Drittel-DM roh `[APPROX]` (an keinem Stand belegt; Saldo wie im Remake Sparbuch − Kredit) |
 | `FinanceBook._current` | N | – | 0 |
 | `FinanceBook._previous` | N | – | 0 |
-| `ManagerLoan.Amount` | B | `965B+0x19B` | Betrag / 3 |
+| `ManagerLoan.AmountThirds` | B | `965B+0x19B` | Betrag, Drittel-DM roh |
 | `ManagerLoan.Borrower` | B | `965B+0x19B` | Satz mit negativem Eintrag |
 | `ManagerLoan.Lender` | B | `965B+0x19B` | Index i des Eintrags |
 
@@ -690,7 +690,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `Stock.Name` | A | `D0F4` | feste Namen des Originals (Remake `FinanceStocks`) |
 | `Stock.Price` | B | `D0F4` (+0x48 · i + 0x46) | letztes Wort des Verlaufs (0xD13A) / 3 |
 | `StockHolding.Count` | B | `D214+4` | Stückzahl (32 · m + 8 · i) |
-| `StockHolding.PurchaseCost` | B | `D214+0` | Kaufpreis / 3 |
+| `StockHolding.PurchaseCostThirds` | B | `D214+0` | Kaufpreis, Drittel-DM roh |
 | `Message.Amount` | U | `D294` | Kreditwunsch: Feld im Satz nicht belegt; 0 |
 | `Message.Borrower` | U | `D294` | Kreditwunsch: nicht belegt |
 | `Message.Contract` | N | – | null (nur Spielstände vor Schema 7) |

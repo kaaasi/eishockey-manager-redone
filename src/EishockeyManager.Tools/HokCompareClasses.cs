@@ -179,14 +179,14 @@ public static class HokCompareClasses
         // ---- Manager, ManagerFinance -------------------------------------------------------------------------------
         Set(Exact, "Manager.ClubIndex", "Manager.FinanceData", "Manager.Level", "Manager.Name", "Manager.Training",
             "ManagerFinance.Bank", "ManagerFinance.Holdings", "ManagerFinance.Sponsoring", "ManagerFinance.Stadium",
-            "ManagerFinance.TalentSearch", "ManagerFinance.Youth", "BankAccount.Credit", "BankAccount.Savings",
-            "ManagerLoan.Amount", "ManagerLoan.Borrower", "ManagerLoan.Lender",
+            "ManagerFinance.TalentSearch", "ManagerFinance.Youth", "BankAccount.CreditThirds", "BankAccount.SavingsThirds",
+            "ManagerLoan.AmountThirds", "ManagerLoan.Borrower", "ManagerLoan.Lender",
             "Stadium.Seats", "Stadium.SeatsTarget", "Stadium.Standing", "Stadium.StandingTarget", "Stadium.TicketPrice",
             "Stadium._levels", "Stadium._targets", "Stadium._weeksLeft",
             "YouthTeam.Funding", "YouthTeam.Kind", "TrainingPlan.PriceIndex", "TrainingPlan._units", "TalentSearch.TicksLeft",
             "SponsorContract.Boards", "SponsorContract.Cancellable", "SponsorContract.Kind", "SponsorContract.MonthlyAmountThirds", "SponsorContract.MonthsLeft",
             "SponsorContract.OptionMonths", "SponsorContract.SignedRating", "SponsorContract.Sponsor",
-            "StockHolding.Count", "StockHolding.PurchaseCost", "Stock.Name");
+            "StockHolding.Count", "StockHolding.PurchaseCostThirds", "Stock.Name");
         Set(InSeason, "ManagerFinance.CostLeague", "YouthTeam.League");
         Set(Money, "Manager.MoneyThirds");
         Set(Random, "Manager.PowerPlayCounts", "Manager.SeriesRecords", "Manager._newMessage",

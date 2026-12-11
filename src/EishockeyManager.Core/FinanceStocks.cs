@@ -44,8 +44,17 @@ public sealed class StockHolding
 {
     public int Count { get; set; }
 
-    /// <summary>Summe der Kaufpreise des aktuellen Bestands („Kauf:“).</summary>
-    public long PurchaseCost { get; set; }
+    /// <summary>
+    /// Summe der Kaufpreise des aktuellen Bestands in Drittel-DM. [ORIGINAL] DGROUP 0xD214 + 32 · Manager + 8 · Aktie, +0, 32 Bit.
+    /// </summary>
+    public long PurchaseCostThirds { get; set; }
+
+    /// <summary>Summe der Kaufpreise in DM („Kauf:“, <see cref="PurchaseCostThirds"/> / 3); Setzen nimmt ganze DM.</summary>
+    public long PurchaseCost
+    {
+        get => FinanceRules.ToMarks(PurchaseCostThirds);
+        set => PurchaseCostThirds = value * FinanceRules.ThirdsPerMark;
+    }
 }
 
 /// <summary>Börse mit vier Aktien.</summary>
@@ -202,12 +211,12 @@ public sealed partial class GameState
         count = (int)Math.Min(count, MaxStockPurchase(manager, stockIndex));
         if (count <= 0)
             return 0;
-        var value = (long)count * stock.Price;
-        var cost = value + FinanceRules.StockFee(value);
+        var value = (long)count * stock.Price * FinanceRules.ThirdsPerMark;
+        var cost = value + FinanceRules.StockFeeThirds(value);
         var holding = Finance(manager).Holdings[stockIndex];
         holding.Count += count;
-        holding.PurchaseCost += cost;
-        manager.MoneyThirds -= cost * FinanceRules.ThirdsPerMark;
+        holding.PurchaseCostThirds += cost;
+        manager.MoneyThirds -= cost;
         return count;
     }
 
@@ -223,19 +232,20 @@ public sealed partial class GameState
         count = Math.Min(count, holding.Count);
         if (count <= 0)
             return 0;
-        var value = (long)count * stock.Price;
-        var revenue = value - FinanceRules.StockFee(value);
-        var rest = holding.PurchaseCost * ((holding.Count - count) * 100L / holding.Count) / 100;
-        var cost = holding.PurchaseCost - rest;
+        // [ORIGINAL] Beträge in Drittel-DM (Kurs · 3, Gebühr und Kaufpreis-Anteil auf Drittel abgeschnitten).
+        var value = (long)count * stock.Price * FinanceRules.ThirdsPerMark;
+        var revenue = value - FinanceRules.StockFeeThirds(value);
+        var rest = holding.PurchaseCostThirds * ((holding.Count - count) * 100L / holding.Count) / 100;
+        var cost = holding.PurchaseCostThirds - rest;
         holding.Count -= count;
-        holding.PurchaseCost = rest;
-        manager.MoneyThirds += cost * FinanceRules.ThirdsPerMark; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht Book
-        Book(manager, FinanceCategory.Aktien, revenue - cost);
+        holding.PurchaseCostThirds = rest;
+        manager.MoneyThirds += cost; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht BookThirds
+        BookThirds(manager, FinanceCategory.Aktien, revenue - cost);
         return count;
     }
 
     /// <summary>Summe der Kaufpreise aller Aktien eines Managers.</summary>
-    public long DepotPurchaseCost(Manager manager) => Finance(manager).Holdings.Sum(h => h.PurchaseCost);
+    public long DepotPurchaseCost(Manager manager) => FinanceRules.ToMarks(Finance(manager).Holdings.Sum(h => h.PurchaseCostThirds));
 
     /// <summary>Aktueller Wert aller Aktien eines Managers.</summary>
     public long DepotValue(Manager manager) =>

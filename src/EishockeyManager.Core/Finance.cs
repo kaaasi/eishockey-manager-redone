@@ -109,10 +109,13 @@ public static partial class FinanceRules
     public const long StockFeePerMille = 15;
 
     /// <summary>
-    /// Börsengebühr für einen Umsatz <paramref name="value"/> in DM. [APPROX] Das Original rechnet in Drittel-DM
-    /// (⌊3w · 15 / 1000⌋); das Remake führt ganze DM und verwirft den Drittel-Rest (⌊⌊3w · 15 / 1000⌋ / 3⌋ = ⌊w · 15 / 1000⌋).
+    /// Börsengebühr in DM für einen Umsatz <paramref name="value"/> in DM, wie sie die Anzeige zeigt
+    /// (⌊⌊3w · 15 / 1000⌋ / 3⌋ = ⌊w · 15 / 1000⌋); gebucht wird <see cref="StockFeeThirds"/>.
     /// </summary>
     public static long StockFee(long value) => value * StockFeePerMille / 1000;
+
+    /// <summary>Börsengebühr in Drittel-DM. [ORIGINAL] em.exe Datei 0x5915F–0x5952D: w · 15 / 1000 auf den Drittel-Umsatz.</summary>
+    public static long StockFeeThirds(long valueThirds) => valueThirds * StockFeePerMille / 1000;
 
     /// <summary>
     /// Monatliche Gehälter eines Vereins: Summe der Vertragsgehälter (<see cref="Player.MonthlySalary"/>, Bildschirm

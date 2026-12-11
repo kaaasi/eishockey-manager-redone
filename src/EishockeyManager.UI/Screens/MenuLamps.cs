@@ -52,10 +52,10 @@ public static class MenuLamps
         var finance = manager.FinanceData;
         red[0] = !Complete(club.Lineup);
         red[1] = OpenMessage(game, manager, club);
-        red[2] = manager.Money < 0 && finance is { } f2 && (f2.Bank.Balance > 0 || f2.Holdings.Any(h => h.Count != 0));
+        red[2] = manager.MoneyThirds < 0 && finance is { } f2 && (f2.Bank.BalanceThirds > 0 || f2.Holdings.Any(h => h.Count != 0));
         red[3] = manager.Training.RawCostPerTrainingDay != 0;
         red[4] = finance is { } f4 && FreeAdSpace(f4);
-        red[5] = finance is { } f5 && DepotValue(game, f5) < f5.Holdings.Sum(h => h.PurchaseCost);
+        red[5] = finance is { } f5 && DepotValue(game, f5) * FinanceRules.ThirdsPerMark < f5.Holdings.Sum(h => h.PurchaseCostThirds);
         return red;
     }
 

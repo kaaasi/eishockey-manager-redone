@@ -234,7 +234,7 @@ public class BoerseStartTests
             active.Money = Math.Max(active.Money, 1_000_000);
             for (var i = 0; i < 4; i++)
                 Assert.True(game.BuyStock(active, i, 50) > 0);
-            var trading = game.Finance(active).Book.Current(FinanceCategory.Aktien);
+            var trading = game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien);
 
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
@@ -260,13 +260,13 @@ public class BoerseStartTests
                 var h = holdings[i];
                 var count = h.Count / 2;
                 // Verkauf abzüglich 1,5 % Gebühr, Kaufpreis des Rests in ganzen
-                // Prozent wie em.exe Datei 0x5915F–0x5952D.
-                var value = (long)count * game.Stocks.Stocks[i].Price;
-                var rest = h.PurchaseCost * ((h.Count - count) * 100L / h.Count) / 100;
-                expected += value - FinanceRules.StockFee(value) - (h.PurchaseCost - rest);
+                // Prozent wie em.exe Datei 0x5915F–0x5952D, alles in Drittel-DM.
+                var value = (long)count * game.Stocks.Stocks[i].Price * 3;
+                var rest = h.PurchaseCostThirds * ((h.Count - count) * 100L / h.Count) / 100;
+                expected += value - FinanceRules.StockFeeThirds(value) - (h.PurchaseCostThirds - rest);
                 Assert.Equal(count, game.SellStock(active, i, count));
             }
-            Assert.Equal(trading + expected, game.Finance(active).Book.Current(FinanceCategory.Aktien));
+            Assert.Equal(trading + expected, game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien));
             Assert.All(game.Finance(passive).Holdings, h => Assert.Equal(0, h.Count));
             game.StartNextSeason();
         }

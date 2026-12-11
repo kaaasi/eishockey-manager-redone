@@ -38,14 +38,14 @@ public sealed partial class GameState
     private void ApplyLoans(int m, ReadOnlySpan<byte> record)
     {
         var bank = Finance(Managers[m]).Bank;
-        var balance = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * 4)..]) / 3L;
-        bank.Credit = Math.Max(0, -balance);
-        bank.Savings = Math.Max(0, balance);
+        long balance = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * 4)..]);
+        bank.CreditThirds = Math.Max(0, -balance);
+        bank.SavingsThirds = Math.Max(0, balance);
         for (var lender = 0; lender < Managers.Count; lender++)
         {
             var value = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * lender)..]);
             if (lender != m && value < 0)
-                ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, Amount = -value / 3L });
+                ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
         }
     }
 
@@ -90,7 +90,7 @@ public sealed partial class GameState
         var holdings = Finance(Managers[m]).Holdings;
         for (var i = 0; i < holdings.Length; i++)
         {
-            holdings[i].PurchaseCost = BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan(32 * m + 8 * i)) / 3;
+            holdings[i].PurchaseCostThirds = BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan(32 * m + 8 * i));
             holdings[i].Count = BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan(32 * m + 8 * i + 4));
         }
     }

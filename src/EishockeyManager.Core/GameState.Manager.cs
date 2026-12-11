@@ -84,8 +84,8 @@ public sealed partial class GameState
     /// Anzeige „Einnahmen“ (Werbung, Statistik): Grundeinnahmen, Werbeverträge, Zinsertrag auf Forderungen.
     /// [ORIGINAL] em.exe 0x3E657 mit Flag 1.
     /// </summary>
-    public long MonthlyIncome(Manager manager) =>
-        MonthlyBaseIncome(manager) + SponsorIncome(manager) + MonthlyReceivableInterest(manager);
+    public long MonthlyIncome(Manager manager) => FinanceRules.ToMarks(
+        MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds + MonthlyReceivableInterestThirds(manager));
 
     /// <summary>
     /// Anzeige „Ausgaben“: Grundausgaben, Gehälter, Versicherungen, Stadionunterhalt, Jugendförderung, 8,5 Trainingstage
@@ -94,13 +94,14 @@ public sealed partial class GameState
     /// </summary>
     public long MonthlyExpenses(Manager manager)
     {
+        // [ORIGINAL] Summe in Drittel-DM, die Anzeige teilt einmal durch 3 (0x99F:0x02D8).
         var club = Clubs[manager.ClubIndex];
-        var training = FinanceRules.ToMarks(FinanceRules.MonthlyTrainingExpenseThirds(manager.Training.RawCostPerTrainingDay));
-        var expenses = MonthlyBaseExpenses(manager) + FinanceRules.MonthlyWages(this, club) + FinanceRules.MonthlyInsurance(this, club)
-            + Finance(manager).Stadium.MonthlyUpkeep + RecurringExpenses(manager)
-            + training + MonthlyDebtInterest(manager)
-            + (manager.Money < 0 ? -manager.Money / 10 : 0);
-        return Math.Max(0, expenses);
+        var expenses = MonthlyBaseExpensesThirds(manager) + FinanceRules.MonthlyWagesThirds(this, club)
+            + FinanceRules.MonthlyInsuranceThirds(this, club) + Finance(manager).Stadium.MonthlyUpkeepThirds
+            + RecurringExpenses(manager) * FinanceRules.ThirdsPerMark
+            + FinanceRules.MonthlyTrainingExpenseThirds(manager.Training.RawCostPerTrainingDay) + MonthlyDebtInterestThirds(manager)
+            + (manager.MoneyThirds < 0 ? -manager.MoneyThirds / 10 : 0);
+        return FinanceRules.ToMarks(Math.Max(0, expenses));
     }
 
     /// <summary>
@@ -269,7 +270,6 @@ public sealed partial class GameState
     }
 
     // Erweiterungspunkte für weitere Teile des Pakets (Werbung, Stadionbau, Jugend …).
-    private long SponsorIncome(Manager manager) => Finance(manager).Sponsoring.MonthlyIncome;
     private long RecurringExpenses(Manager manager) => Finance(manager).YouthFunding;
     /// <summary>
     /// Stadionbau 0x3D316 eines Managers: zuerst die Stadionschäden 0x3CFA0 (Datei 0x3D330, <see cref="WeeklyStadiumDamage"/>),

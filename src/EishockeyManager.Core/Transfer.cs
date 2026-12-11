@@ -618,8 +618,11 @@ public sealed partial class TransferMarket
     /// Angebot / 7 · Restlaufzeit (+0x0B) in Drittel-DM (<see cref="UnsolicitedOfferRules.MarketTransferFeeThirds"/>); das
     /// Fenster zeigt diesen Rest als „ABLÖSESUMME“.
     /// </summary>
-    public static long TransferFee(TransferBid bid) =>
-        UnsolicitedOfferRules.MarketTransferFeeThirds(TransferRules.Thirds(bid.Amount), bid.Listing.Player.ContractYears) / 3;
+    public static long TransferFee(TransferBid bid) => FinanceRules.ToMarks(TransferFeeThirds(bid));
+
+    /// <summary><see cref="TransferFee"/> in Drittel-DM, wie sie gutgeschrieben wird.</summary>
+    public static long TransferFeeThirds(TransferBid bid) =>
+        UnsolicitedOfferRules.MarketTransferFeeThirds(TransferRules.Thirds(bid.Amount), bid.Listing.Player.ContractYears);
 
     /// <summary>
     /// Gebot annehmen: Spieler wechselt, der Manager erhält die Ablöse (<see cref="TransferFee"/>). Liefert <see cref="TransferResult.Impossible"/>,
@@ -643,7 +646,7 @@ public sealed partial class TransferMarket
         }
         // [ORIGINAL] Datei 0x47483: Teamwerte des bietenden Vereins steigen (0x58DC), vor der Gutschrift 0x4748A.
         game.StrengthenBuyer(bid.Buyer, bid.Listing.Player);
-        game.Book(seller, FinanceCategory.Transfers, TransferFee(bid));
+        game.BookThirds(seller, FinanceCategory.Transfers, TransferFeeThirds(bid));
         Move(bid.Listing, bid.Buyer, loan: false, managerSquad: false); // Bieter ist nie ein Managerverein (oben)
         return TransferResult.Accepted;
     }

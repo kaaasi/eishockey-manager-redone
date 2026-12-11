@@ -25,11 +25,13 @@ public sealed partial class GameState
         {
             if (i == me)
                 continue;
-            var loan = LoanAmount(me, i) - LoanAmount(i, me);
+            var loan = LoanAmountThirds(me, i) - LoanAmountThirds(i, me);
             sum += loan;
             interest += loan * 25 / 1000;
         }
-        var balance = Finance(manager).Bank.Balance;
-        return new FinanceOverviewValues(sum, interest, balance, balance * (balance < 0 ? 4 : 1) / 100);
+        // [ORIGINAL] Felder und Zinsen in Drittel-DM, die Anzeige teilt je Zeile durch 3 (0x99F:0x02D8).
+        var balance = Finance(manager).Bank.BalanceThirds;
+        return new FinanceOverviewValues(FinanceRules.ToMarks(sum), FinanceRules.ToMarks(interest), FinanceRules.ToMarks(balance),
+            FinanceRules.ToMarks(balance * (balance < 0 ? 4 : 1) / 100));
     }
 }

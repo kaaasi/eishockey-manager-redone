@@ -40,6 +40,33 @@ public class InterestAccrualSingleDivisionTests
     }
 
     /// <summary>
+    /// Synthetisch: Bankkredit 1.034 DM = 3.102 Drittel, 4 % auf die Drittel abgeschnitten (Datei 0x3ED8C–0x3EE37):
+    /// 3.102 · 4 / 100 = 124; Tag 0 (30 + 1): −124 / 31 = −4 Drittel. In ganzen DM gerechnet (1.034 · 4 / 100 = 41, · 3 = 123)
+    /// wären es −3.
+    /// </summary>
+    [Fact]
+    public void DailyAccrual_BankCreditPercentOnThirds()
+    {
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "A", ClubIndex = 2 });
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
+        var manager = game.Managers[0];
+        var finance = game.Finance(manager);
+        game.ManagerLoans.Clear();
+        finance.Bank.Savings = 0;
+        finance.Bank.Credit = 1_034;
+        manager.Money = 1_000_000;
+        game.FinanceDay = -1;
+        finance.InterestAccrualThirds = 0;
+        finance.ManagerLoanAccrualThirds = 0;
+
+        game.AdvanceFinanceTo(0);
+
+        Assert.Equal(-(3_102 * 4 / 100) / 31, finance.InterestAccrualThirds);
+        Assert.Equal(-4, finance.InterestAccrualThirds);
+    }
+
+    /// <summary>
     /// A706 bis zum Saisonwechsel (30. April, Monatsabschluss), Spieler1 (EV LANDSHUT): Zinskonto im HOK 4.200 Drittel, dazu
     /// 16 Tagesabschlüsse (15.–30. April) zu (2.100 + 1.000) · 3 / 31 = 300 Drittel → 9.000 Drittel = 3.000 DM gebucht
     /// (Zinsen + Manager-Kredite). Getrennt geteilt waren es 16 · 299 → 2.994 DM.

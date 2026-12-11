@@ -137,9 +137,9 @@ public sealed partial class GameState
         var club = Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
         var value = PlayerValueOf(p, club, PlayerValueKind.Price, Random, manager.Level); // Gemeinsamer Strom
-        var compensation = RenewalCompensation(value);
-        if (compensation > 0)
-            Book(manager, FinanceCategory.Transfers, compensation);
+        var compensationThirds = value / 2;
+        if (compensationThirds > 0)
+            BookThirds(manager, FinanceCategory.Transfers, compensationThirds);
         club.RemovePlayer(p);
         if (TransferMarket.ListingOf(p) is { } listing)
             TransferMarket.Unlist(listing); // Altstand vor A380: Spieler noch im Kader
@@ -157,7 +157,7 @@ public sealed partial class GameState
         // vergeben (TransferMarket.StartPoolSeason). Einstellung nach v1.0: das bisherige Remake-Verhalten (vertragslos, für
         // Computervereine verfügbar) als Option.
         p.UnsolicitedOffer = null;
-        return new ContractRenewal(p, false, compensation);
+        return new ContractRenewal(p, false, RenewalCompensation(value));
     }
 
     /// <summary>

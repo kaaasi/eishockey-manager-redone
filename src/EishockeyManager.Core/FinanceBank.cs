@@ -3,14 +3,34 @@ namespace EishockeyManager.Core;
 /// <summary>Bankverbindung eines Managers: Kredit und Sparbuch (Bildschirm Finanzen, Kasten „BANK“).</summary>
 public sealed class BankAccount
 {
-    /// <summary>Offener Kredit (positiv = Schulden bei der Bank).</summary>
-    public long Credit { get; set; }
+    /// <summary>
+    /// Offener Kredit in Drittel-DM (positiv = Schulden bei der Bank). [ORIGINAL] Darlehensliste 965B+0x19B + 4 · 4, negativer
+    /// Saldo, 32 Bit Drittel-DM.
+    /// </summary>
+    public long CreditThirds { get; set; }
 
-    /// <summary>Guthaben auf dem Sparbuch.</summary>
-    public long Savings { get; set; }
+    /// <summary>Guthaben auf dem Sparbuch in Drittel-DM ([ORIGINAL] positiver Saldo desselben Felds).</summary>
+    public long SavingsThirds { get; set; }
 
-    /// <summary>Saldo bei der Bank: Sparbuch minus Kredit (Anzeige unter dem Bankbild).</summary>
-    public long Balance => Savings - Credit;
+    /// <summary>Offener Kredit in DM (<see cref="CreditThirds"/> / 3, gegen null abgeschnitten); Setzen nimmt ganze DM.</summary>
+    public long Credit
+    {
+        get => FinanceRules.ToMarks(CreditThirds);
+        set => CreditThirds = value * FinanceRules.ThirdsPerMark;
+    }
+
+    /// <summary>Sparbuch in DM (<see cref="SavingsThirds"/> / 3); Setzen nimmt ganze DM.</summary>
+    public long Savings
+    {
+        get => FinanceRules.ToMarks(SavingsThirds);
+        set => SavingsThirds = value * FinanceRules.ThirdsPerMark;
+    }
+
+    /// <summary>Saldo bei der Bank in Drittel-DM: Sparbuch minus Kredit ([ORIGINAL] ein Feld, 965B+0x19B + 4 · 4).</summary>
+    public long BalanceThirds => SavingsThirds - CreditThirds;
+
+    /// <summary>Saldo bei der Bank in DM (Anzeige unter dem Bankbild, <see cref="BalanceThirds"/> / 3).</summary>
+    public long Balance => FinanceRules.ToMarks(BalanceThirds);
 
     /// <summary>
     /// Zinsen pro Monat: positiv = Einnahme (Sparbuch), negativ = Ausgabe (Kredit). Gebucht werden sie über das
@@ -25,7 +45,16 @@ public sealed class ManagerLoan
 {
     public required int Lender { get; init; }
     public required int Borrower { get; init; }
-    public long Amount { get; set; }
+
+    /// <summary>Offener Betrag in Drittel-DM ([ORIGINAL] Darlehensliste 965B+0x19B + 4 · i, 32 Bit Drittel-DM).</summary>
+    public long AmountThirds { get; set; }
+
+    /// <summary>Offener Betrag in DM (<see cref="AmountThirds"/> / 3); Setzen nimmt ganze DM.</summary>
+    public long Amount
+    {
+        get => FinanceRules.ToMarks(AmountThirds);
+        set => AmountThirds = value * FinanceRules.ThirdsPerMark;
+    }
 }
 
 public sealed partial class GameState
@@ -42,13 +71,16 @@ public sealed partial class GameState
         amount = Math.Min(amount, MaxWithdrawal(manager));
         if (amount <= 0)
             return 0;
+        // [ORIGINAL] Eingabe in DM, gerechnet in Drittel-DM (Betrag · 3 auf Bankfeld und Konto, Datei 0x59269 ff.).
         var bank = Finance(manager).Bank;
-        var fromSavings = Math.Min(amount, bank.Savings);
-        var fromCredit = Math.Max(0, Math.Min(amount - fromSavings, FinanceRules.CreditLimit - bank.Credit));
-        bank.Savings -= fromSavings;
-        bank.Credit += fromCredit;
-        manager.MoneyThirds += (fromSavings + fromCredit) * FinanceRules.ThirdsPerMark;
-        return fromSavings + fromCredit;
+        var thirds = amount * FinanceRules.ThirdsPerMark;
+        var fromSavings = Math.Min(thirds, bank.SavingsThirds);
+        var fromCredit = Math.Max(0, Math.Min(thirds - fromSavings,
+            FinanceRules.CreditLimit * FinanceRules.ThirdsPerMark - bank.CreditThirds));
+        bank.SavingsThirds -= fromSavings;
+        bank.CreditThirds += fromCredit;
+        manager.MoneyThirds += fromSavings + fromCredit;
+        return FinanceRules.ToMarks(fromSavings + fromCredit);
     }
 
     /// <summary>
@@ -61,10 +93,11 @@ public sealed partial class GameState
         if (amount <= 0)
             return 0;
         var bank = Finance(manager).Bank;
-        var repay = Math.Min(amount, bank.Credit);
-        bank.Credit -= repay;
-        bank.Savings += amount - repay;
-        manager.MoneyThirds -= amount * FinanceRules.ThirdsPerMark;
+        var thirds = amount * FinanceRules.ThirdsPerMark;
+        var repay = Math.Min(thirds, bank.CreditThirds);
+        bank.CreditThirds -= repay;
+        bank.SavingsThirds += thirds - repay;
+        manager.MoneyThirds -= thirds;
         return amount;
     }
 
@@ -75,8 +108,9 @@ public sealed partial class GameState
     /// </summary>
     public long MaxWithdrawal(Manager manager)
     {
-        var balance = Finance(manager).Bank.Balance;
-        return Math.Max(0, Math.Max(FinanceRules.CreditLimit - Math.Max(0, -balance), balance));
+        var balance = Finance(manager).Bank.BalanceThirds;
+        return FinanceRules.ToMarks(Math.Max(0,
+            Math.Max(FinanceRules.CreditLimit * FinanceRules.ThirdsPerMark - Math.Max(0, -balance), balance)));
     }
 
     /// <summary>
@@ -102,7 +136,10 @@ public sealed partial class GameState
     }
 
     /// <summary>Forderung von <paramref name="self"/> an <paramref name="other"/> minus Schuld bei ihm (Darlehensfeld im Original).</summary>
-    public long ManagerLoanNet(int self, int other) => LoanAmount(self, other) - LoanAmount(other, self);
+    public long ManagerLoanNet(int self, int other) => FinanceRules.ToMarks(ManagerLoanNetThirds(self, other));
+
+    /// <summary><see cref="ManagerLoanNet"/> in Drittel-DM.</summary>
+    public long ManagerLoanNetThirds(int self, int other) => LoanAmountThirds(self, other) - LoanAmountThirds(other, self);
 
     /// <summary>
     /// Höchstbetrag, den <paramref name="self"/> an <paramref name="other"/> zahlen kann (Tilgung und neue Forderung).
@@ -150,22 +187,31 @@ public sealed partial class GameState
     }
 
     /// <summary>Offener Betrag, den <paramref name="borrower"/> dem <paramref name="lender"/> schuldet.</summary>
-    public long LoanAmount(int lender, int borrower) =>
-        ManagerLoans.Where(l => l.Lender == lender && l.Borrower == borrower).Sum(l => l.Amount);
+    public long LoanAmount(int lender, int borrower) => FinanceRules.ToMarks(LoanAmountThirds(lender, borrower));
+
+    /// <summary><see cref="LoanAmount"/> in Drittel-DM.</summary>
+    public long LoanAmountThirds(int lender, int borrower) =>
+        ManagerLoans.Where(l => l.Lender == lender && l.Borrower == borrower).Sum(l => l.AmountThirds);
+
+    /// <summary>Forderungen eines Managers an andere Manager in Drittel-DM.</summary>
+    public long ManagerReceivablesThirds(Manager manager)
+    {
+        var index = IndexOf(manager);
+        return ManagerLoans.Where(l => l.Lender == index).Sum(l => l.AmountThirds);
+    }
+
+    /// <summary>Schulden eines Managers bei anderen Managern in Drittel-DM.</summary>
+    public long ManagerDebtsThirds(Manager manager)
+    {
+        var index = IndexOf(manager);
+        return ManagerLoans.Where(l => l.Borrower == index).Sum(l => l.AmountThirds);
+    }
 
     /// <summary>Forderungen eines Managers an andere Manager.</summary>
-    public long ManagerReceivables(Manager manager)
-    {
-        var index = IndexOf(manager);
-        return ManagerLoans.Where(l => l.Lender == index).Sum(l => l.Amount);
-    }
+    public long ManagerReceivables(Manager manager) => FinanceRules.ToMarks(ManagerReceivablesThirds(manager));
 
     /// <summary>Schulden eines Managers bei anderen Managern.</summary>
-    public long ManagerDebts(Manager manager)
-    {
-        var index = IndexOf(manager);
-        return ManagerLoans.Where(l => l.Borrower == index).Sum(l => l.Amount);
-    }
+    public long ManagerDebts(Manager manager) => FinanceRules.ToMarks(ManagerDebtsThirds(manager));
 
     /// <summary>
     /// Geld an einen anderen Manager geben: zuerst eigene Schulden bei ihm tilgen, den Rest verleihen.
@@ -202,15 +248,17 @@ public sealed partial class GameState
     /// </summary>
     private void ShiftLoan(int payer, int payee, long amount)
     {
-        Managers[payer].MoneyThirds -= amount * FinanceRules.ThirdsPerMark;
-        Managers[payee].MoneyThirds += amount * FinanceRules.ThirdsPerMark;
+        // [ORIGINAL] Eingabe in DM, Konten und Darlehensfelder in Drittel-DM (Datei 0x59184–0x5932B).
+        amount *= FinanceRules.ThirdsPerMark;
+        Managers[payer].MoneyThirds -= amount;
+        Managers[payee].MoneyThirds += amount;
         var debt = ManagerLoans.FirstOrDefault(l => l.Lender == payee && l.Borrower == payer);
         if (debt is not null)
         {
-            var repaid = Math.Min(amount, debt.Amount);
-            debt.Amount -= repaid;
+            var repaid = Math.Min(amount, debt.AmountThirds);
+            debt.AmountThirds -= repaid;
             amount -= repaid;
-            if (debt.Amount == 0)
+            if (debt.AmountThirds == 0)
                 ManagerLoans.Remove(debt);
         }
         if (amount <= 0)
@@ -218,7 +266,7 @@ public sealed partial class GameState
         var claim = ManagerLoans.FirstOrDefault(l => l.Lender == payer && l.Borrower == payee);
         if (claim is null)
             ManagerLoans.Add(claim = new ManagerLoan { Lender = payer, Borrower = payee });
-        claim.Amount += amount;
+        claim.AmountThirds += amount;
     }
 
     /// <summary>Zinsen pro Monat zwischen zwei Managern aus Sicht von <paramref name="self"/> (positiv = Einnahme).</summary>
@@ -229,9 +277,7 @@ public sealed partial class GameState
     /// <summary>Forderungen des Managers an andere Manager minus seine Schulden bei ihnen.</summary>
     public long ManagerLoanBalance(Manager manager)
     {
-        var index = IndexOf(manager);
-        return ManagerLoans.Where(l => l.Lender == index).Sum(l => l.Amount)
-             - ManagerLoans.Where(l => l.Borrower == index).Sum(l => l.Amount);
+        return FinanceRules.ToMarks(ManagerReceivablesThirds(manager) - ManagerDebtsThirds(manager));
     }
 
     /// <summary>

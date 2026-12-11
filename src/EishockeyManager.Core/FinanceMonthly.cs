@@ -128,23 +128,23 @@ public sealed partial class GameState
     /// Zinsertrag auf Forderungen pro Monat in DM, wie die Anzeige „Einnahmen“: 2,5 % auf Manager-Kredite,
     /// 1 % auf das Sparbuch. [ORIGINAL] 0x3E73B ff. (Flag 1).
     /// </summary>
-    public long MonthlyReceivableInterest(Manager manager)
-    {
-        var index = IndexOf(manager);
-        var managers = ManagerLoans.Where(l => l.Lender == index).Sum(l => l.Amount);
-        return managers * 25 / 1000 + Finance(manager).Bank.Savings * 10 / 1000;
-    }
+    public long MonthlyReceivableInterest(Manager manager) => FinanceRules.ToMarks(MonthlyReceivableInterestThirds(manager));
+
+    /// <summary><see cref="MonthlyReceivableInterest"/> in Drittel-DM (Prozente auf die Drittel-Beträge, abgeschnitten).</summary>
+    public long MonthlyReceivableInterestThirds(Manager manager) =>
+        ManagerLoans.Where(l => l.Lender == IndexOf(manager)).Sum(l => l.AmountThirds * 25 / 1000)
+        + Finance(manager).Bank.SavingsThirds * 10 / 1000;
 
     /// <summary>
     /// Kreditzinsen pro Monat in DM, wie die Anzeige „Ausgaben“: 4 % Bankkredit, 2,5 % Manager-Kredite.
     /// [ORIGINAL] 0x57768 (Modus 1) mit 0x57C64.
     /// </summary>
-    public long MonthlyDebtInterest(Manager manager)
-    {
-        var index = IndexOf(manager);
-        var managers = ManagerLoans.Where(l => l.Borrower == index).Sum(l => l.Amount);
-        return managers * 25 / 1000 + Finance(manager).Bank.Credit * 4 / 100;
-    }
+    public long MonthlyDebtInterest(Manager manager) => FinanceRules.ToMarks(MonthlyDebtInterestThirds(manager));
+
+    /// <summary><see cref="MonthlyDebtInterest"/> in Drittel-DM (Prozente auf die Drittel-Beträge, abgeschnitten).</summary>
+    public long MonthlyDebtInterestThirds(Manager manager) =>
+        ManagerLoans.Where(l => l.Borrower == IndexOf(manager)).Sum(l => l.AmountThirds * 25 / 1000)
+        + Finance(manager).Bank.CreditThirds * 4 / 100;
 
     /// <summary>
     /// Täglicher Zinslauf eines Managers (Teil des Tagesabschlusses 0x3ED01 je Manager, <see cref="DayClose"/>): (Zinsertrag
@@ -157,17 +157,16 @@ public sealed partial class GameState
         {
             var manager = Managers[i];
             var finance = Finance(manager);
-            var receivables = ManagerLoans.Where(l => l.Lender == i).Sum(l => l.Amount) * 2 / 100;
-            var managerDebts = ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.Amount) * 25 / 1000;
-            var bank = finance.Bank.Savings * 1 / 100 - finance.Bank.Credit * 4 / 100;
+            // [ORIGINAL] Prozente auf die Drittel-DM-Einträge der Darlehensliste, je Eintrag abgeschnitten (Datei 0x3ED8C–0x3EE37).
+            var receivables = ManagerLoans.Where(l => l.Lender == i).Sum(l => l.AmountThirds * 2 / 100);
+            var managerDebts = ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.AmountThirds * 25 / 1000);
+            var bank = finance.Bank.SavingsThirds * 1 / 100 - finance.Bank.CreditThirds * 4 / 100;
             var overdraftThirds = manager.MoneyThirds < 0 ? manager.MoneyThirds / 10 : 0;
             // [ORIGINAL] Eine Summe über alle Teile ([bp-4]), einmal geteilt (Datei 0x3EE52, Aufruf 0x227C), nach DGROUP 0x2A0.
-            // [APPROX] Forderungen, Bank und Kredite stehen noch in ganzen DM; ihre Prozente werden in DM gebildet und mal 3 genommen.
-            finance.InterestAccrualThirds +=
-                ((receivables - managerDebts + bank) * FinanceRules.ThirdsPerMark + overdraftThirds) / days;
+            finance.InterestAccrualThirds += (receivables - managerDebts + bank + overdraftThirds) / days;
             // [APPROX] Das Original führt nur das eine Zinskonto; den Anteil der Manager-Kredite (Finanzbuch „Manager-Kredite“)
             // trennt das Remake für die Anzeige mit eigener Teilung ab.
-            finance.ManagerLoanAccrualThirds += (receivables - managerDebts) * FinanceRules.ThirdsPerMark / days;
+            finance.ManagerLoanAccrualThirds += (receivables - managerDebts) / days;
         }
     }
 

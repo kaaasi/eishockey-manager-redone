@@ -102,3 +102,23 @@ je Tag und A706 → 3.000 DM Zinsen (beide vorher rot: 299 bzw. 2.994, Rückscha
   Transfer (Preis, Gebote, Ablöse, Leihgebühr, Abfindung); Gehaltsforderung der Verhandlung (`ComputedDemand`); Prämien,
   Freundschaftsspiele, Jugend, Talentsuche, Nationalkonto, Eintritt; Anzeige „Einnahmen/Ausgaben“ als Summe in Drittel
   (`MonthlyIncome`, `MonthlyExpenses`, `StatisticsClub`); Eingaben in DM je Dialog belegen. Danach Teil 3.
+
+### Stand Teil 2, Schritt 2 (Fortsetzung 2)
+
+- **In Drittel-DM umgestellt:** Bank (`BankAccount.CreditThirds`/`SavingsThirds`, Saldo `BalanceThirds`; Ein- und Auszahlung
+  rechnen Eingabe · 3, Höchstbetrag 6.000.000 Drittel), Manager-Kredite (`ManagerLoan.AmountThirds`, `ShiftLoan` in Drittel),
+  Tageszins ganz in Drittel (Prozente je Darlehenseintrag und auf Sparbuch/Kredit in Drittel, abgeschnitten, Datei
+  0x3ED8C–0x3EE37; das `[APPROX]` „Forderungen in DM“ entfällt), Börse (`StockHolding.PurchaseCostThirds`, Gebühr
+  `StockFeeThirds` = Drittel-Umsatz · 15 / 1000, Verkauf bucht Gewinn/Verlust in Drittel), Ablöse beim Annehmen eines Gebots
+  (`TransferFeeThirds`, Datei 0x49332–0x49371), Abfindung am Saisonende (Wert / 2 in Drittel, 0x27DE3), Trainingskosten je
+  Trainingstag (Feld 0x97EE roh). Anzeigen als Drittelsumme mit einmal `/ 3`: „Einnahmen“/„Ausgaben“ (`MonthlyIncome`,
+  `MonthlyExpenses`), Zinszeilen (`MonthlyReceivableInterest`, `MonthlyDebtInterest`), Finanzübersicht Zeilen 3/4/6/7,
+  „SCHULDEN GESAMT“, Kontoleiste der Transferliste (Forderungen), Lampen „Konto im Minus“ und „Aktien unter Kaufpreis“
+  (Vergleich in Drittel). Import/Export roh.
+- **In DM exakt (keine Umstellung nötig):** alle Beträge sind Vielfache von 3 Drittel, ganze DM verlieren nichts –
+  Gebote und unaufgeforderte Angebote (`… / 30000 · 300`), Sponsorzuschuss (`· 300 / 3`), Kaufpreis-Eingaben, Talentsuche
+  (60.000 + 10.000 · k DM), Freundschaftsspiele (DGROUP 0x26C, alle durch 3 teilbar), Etat und Konto des Nationalteams,
+  Jugendförderung (Schritte zu 500 DM), Stadionbau (Vielfache von 10.000 DM), Strafen, Kurse (`(ushort)(v · 3) / 3`).
+- **Offen (Fortsetzung 3):** Gehaltsforderung der Verhandlung (`ComputedDemand` `/ 3`, `NegotiateTerms` und
+  `TransferPurchase.Salary` in DM; die gefüllte Forderung ist kein Vielfaches von 3), Leihgebühr und Leihgehalt prüfen, Eintritt
+  (Kartenpreis-Einheit belegen), Prämien (Beträge belegen); danach Teil 3.
