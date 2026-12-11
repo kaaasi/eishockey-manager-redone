@@ -156,8 +156,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Vereinssatz), #1239 (Zugfolge, offene Gebote samt Meldung A706), #1238 (Statistik der Poolangebote aus dem Poolsatz), #1235
   Tabelle (Platzliste 0x5CCB, Schema 66) fertig; #1219 (Pool-Mittel der Belastung aus `emtool abgleich`) erledigt; #1236 (Ewige
   Tabelle, Bilanz, Saisonverlauf, WM-Platzfolgen; `pixel_frueher`, `pixel_verein`, `pixel_wm_statistik` pixelgleich) und #1235
-  (Stärken in Satzfolge mit Tauschsortierung, Platz in den Paarungen aus 0x8288) fertig. Teil 3: Regeln `8257 +0x4D–0x4E`,
-  `965B +0x18–0xE3` abgebaut, `965B +0xFE–0x159` auf `+0x13A` verkürzt; Rest offen.
+  (Stärken in Satzfolge mit Tauschsortierung, Platz in den Paarungen aus 0x8288) fertig. Teil 3 fertig: Regeln `8257 +0x4D–0x4E`,
+  `965B +0x18–0xE3`, `965B +0xFE–0x159` (Zuschauerverlauf der Vorsaison), `0387`, `D0E6`, `0388` (Titelträger der Vorsaison)
+  abgebaut, `8257` „Tabellensätze der Vorsaison“ auf Sätze ohne Liga begrenzt; Rest an `hok-felder` (Liste in PR #1255). Spur
+  fertig – Review.
 
 ### Spur `dosbox-verlauf` – Verlaufsvergleich Original/Remake (Welle 1 und 4, P9-Ausbau, lokal JK-NUC6CAY)
 
