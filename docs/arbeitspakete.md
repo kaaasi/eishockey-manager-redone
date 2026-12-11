@@ -91,8 +91,12 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - **Entscheidung Nutzer 11.12.2026: B.**
 
 **Folge:** Welle 1 `re-zufall`, `hok-bytegleich`, `dosbox-verlauf` Teil 1 parallel (Dateien disjunkt).
-Welle 2 nach Merge von `re-zufall` und `hok-bytegleich`: `zufall-kern` und `drittel-dm` parallel (Dateigrenzen unten; Schema:
-`drittel-dm` zuerst mergen). Welle 3 `zufall-regeln` und `hok-felder` parallel (Dateien disjunkt). Welle 4 `dosbox-verlauf` Teil 2 (lokal) und `p3-reste`. Integration in der
+Welle 2 nach Merge von `re-zufall` und `hok-bytegleich`: `zufall-kern` und `drittel-dm` parallel; `zufall-kern` ändert keine
+Finanz-, Vertrags- oder Transferdateien (Übergang über eine Schnittstelle vom Typ `Random`, siehe Spur), `drittel-dm` keine
+Zugstellen. **Merge-Folge:** `drittel-dm` zuerst; danach rebased `zufall-kern` (Fixlauf ohne Befund) und erzeugt Abdrücke und
+Mehrsaison-Sollwerte am neuen Head neu. **Schemawechsel:** jede Spur, die gespeicherten Zustand ändert (`hok-bytegleich` bei neuen
+Importfeldern, `drittel-dm`, `zufall-kern`, `hok-felder`), mergt nacheinander und nimmt nach dem Rebase die nächste freie Nummer
+(`prozess/anhang.md` F); in Welle 3 mergt `hok-felder` vor `zufall-regeln`, wenn beide das Schema ändern. Welle 3 `zufall-regeln` und `hok-felder` parallel (Dateien disjunkt). Welle 4 `dosbox-verlauf` Teil 2 (lokal) und `p3-reste`. Integration in der
 Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 11.12.2026** für alle Spuren von Runde 31 samt Folgeläufen, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
 | Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
@@ -120,9 +124,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `re-abdeckung.md`), Bereich, Bedingung, zugehöriger Remake-Stelle; Reihenfolge der Züge innerhalb eines Tages (Tagesablauf,
   Spiele, Transfer, Saisonwechsel). 4. **N6-Quellen** A061, A271, A274, A438, A452: gemeinsamer Strom oder eigene Quelle im
   Original (R30-D2 = A). 5. **#1219:** Fundstelle der Pool-Kondition (Strain) am Saisonwechsel, Vorschlag.
-- **Dateien:** `docs/analyse/zufall-zugkarte.md` (neu), `tools/reverse-engineering/zufall/` (neu, Nachbildung über die Bytes von
-  em.exe mit Ausgabe), Ergänzungen in `docs/re-abdeckung.md` und `docs/formate/spielstand-original.md` (Abschnitt
-  „Zufallszustand“).
+- **Dateien:** `docs/analyse/zufall-zugkarte.md` (neu), `docs/analyse/zufall-zugkarte.csv` (neu, maschinenlesbar für die
+  Protokolltests: Adresse, Funktion, Bereich, Generator, Remake-Stelle; keine Originalbytes), `tools/reverse-engineering/zufall/`
+  (neu, Nachbildung über die Bytes von em.exe mit Ausgabe), Ergänzungen in `docs/re-abdeckung.md`. Nicht
+  `docs/formate/spielstand-original.md` (Abschnitt „Zufallszustand“ ergänzt `zufall-kern`).
 - **Abnahme:** Skript läuft mit `gamedata/em.exe` und gibt Zugliste und Handbuchfrage aus; jede Zeile der Zugkarte mit Datei-Adresse;
   offene Stellen als „unbelegt“ markiert (keine Lesart ohne Nachbildung, §5 Punkt 7); Review Sonnet 5.5.
 - **Status:** Go 11.12.2026, Start nach Merge des Plans.
@@ -134,8 +139,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Managers am Zug), #1237 (Taktikwerte), #1238 (Scorer vor dem ersten Spieltag), #1239 (Zugstand und offene Nachrichten),
   #1235 (Ordnung bei Gleichstand aus den Platzfeldern, A508; em.exe lesen). 3. Regeln in `Allowed`, die Spielwerte betreffen
   (Vorsaison, Tabellen, Kader, Nachrichten), deuten und abbauen; Rest an `hok-felder`.
-- **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Datei für den Rohblock in Core,
-  `src/EishockeyManager.Tools/` (`HokDump.cs`, `HokCompare.cs`, neue Datei für `diff`), `docs/formate/spielstand-original.md`,
+- **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Dateien für importierte Werte in Core
+  (`SaveGame*.cs` nur bei neuen gespeicherten Feldern, Schema siehe Folge), `src/EishockeyManager.Tools/` (`HokDump.cs`,
+  `HokCompare.cs`, neue Datei für `diff`, Aufruf in `Program.cs`/`HokArgs.cs` minimal), `docs/formate/spielstand-original.md`
+  (Feldkarte, nicht Abschnitt „Zufallszustand“),
   Tests dazu; Anzeige nur, wo ein Import-Befund es verlangt (Ewige Tabelle: Hervorhebung, im PR begründen). Kein Zufall (`Rng*`).
 - **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
   Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
@@ -168,22 +175,26 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Teile:** 1. Generatoren `rand`/`random(n)`/lrandom als eigene Klassen nach der Zugkarte, Zustand im Spielstand (neue
   Schemanummer), Zugprotokoll mit Bereichsnamen (`Draws.Scope("…")`, nur Test/Debug, ohne Verbrauch). 2. Startzustand nach D2
   (Spielstart, HOK-Import, `emtool`/Tests mit fester Uhr); A560. 3. Spielkern: `MatchEngine*` und Live-Spiel ziehen aus den
-  Original-Strömen, `LRandomCycle` entfällt. 4. `GameRandom` und `System.Random` aus dem Kern entfernt (Prüfung im Test), Abdrücke
-  des Kerns neu.
+  Original-Strömen, `LRandomCycle` entfällt. 4. `GameRandom` aus `MatchEngine*`, Live-Spiel, Spielstart und Import entfernt (Prüfung
+  im Test für diese Dateien); übrige Zugstellen ziehen über eine Übergangsschnittstelle vom Typ `Random` aus dem Original-Strom,
+  ohne dass ihre Dateien geändert werden (Ablösung in `zufall-regeln`). Abdrücke nach dem Rebase auf `drittel-dm` neu.
 - **Dateien:** `src/EishockeyManager.Core/Rng*.cs`, neue Dateien für Generatoren und Protokoll, `MatchEngine*.cs`, `LiveClock.cs`,
-  `NewGame.cs`, `SaveGame*.cs` (Zustand), `OriginalImport.cs` (nur Startzustand), `UI/Screens/Live/LiveMatchScreen.cs` (A452);
-  Rng-/Match-Tests. Übrige Zugstellen nur Signaturanpassung (Typ), kein Umordnen der Züge.
-- **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge; Protokolltest;
+  `NewGame.cs`, `SaveGame*.cs` (Zustand), `OriginalImport.cs` (nur Startzustand), `UI/Screens/Live/LiveMatchScreen.cs` und
+  `LiveReporter.cs` (A452, Zwinkern), `src/EishockeyManager.Tools/HokExport.cs` und `HokArgs.cs` (feste Uhrzeit statt `--seed`),
+  `docs/formate/spielstand-original.md` (nur Abschnitt „Zufallszustand“); Rng-/Match-Tests und Abdrücke. Keine Finanz-, Vertrags-,
+  Transfer- oder `Player*`-Dateien.
+- **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge (`[GameDataFact]`
+  gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
   Mehrsaisonprobe; `--schnell`.
 - **Status:** Go 11.12.2026, wartet auf Welle 1.
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 
 - **Teile:** 1. Beleg der Rechenstellen (Konto, Buchungen, Werbung, Gehalt, Zinsen) und Anzeige-Rundung des Originals; #1240
-  nachstellen (roter Test mit A706). 2. Umbau: intern Drittel-DM wie im Original, Anzeige wie im Original. 3. Rundungsregeln der Rundreise entfernen.
+  nachstellen (roter Test mit A706). 2. Umbau: intern Drittel-DM wie im Original, Anzeige wie im Original; neue Schemanummer. 3. Rundungsregeln der Rundreise entfernen.
 - **Dateien:** Finanz- und Vertragsdateien in Core (`Finance*.cs`, `Player.Contract.cs`, `Transfer.Contract.cs` nur
-  Beträge), Export/Import der Beträge, Anzeige der Beträge in UI; keine `Rng*`- und `MatchEngine*`-Dateien. Begründete Berührungen
-  im PR.
+  Beträge), `Transfer*.cs` und `Player*.cs` nur Beträge, `SaveGame*.cs` (Schema), Export/Import der Beträge, Anzeige der Beträge in
+  UI; keine `Rng*`- und `MatchEngine*`-Dateien, keine Zugstellen. Begründete Berührungen im PR.
 - **Abnahme:** #1240 rot → grün, Mehrsaisonprobe (passiv und aktiv), Bildschirmfotos Finanzen unverändert bis auf belegte Ziffern;
   `--schnell`.
 - **Status:** Go 11.12.2026, wartet auf Welle 1.
@@ -192,10 +203,12 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 
 - **Teile:** 1. Tagesablauf und Transfer/Kader. 2. Saisonwechsel, Wettbewerbe, Nationalteam, Finanzen; #1219 nach Fundstelle aus
   `re-zufall`. 3. N6-Quellen und `new Random(…)` in `Highscore.cs`, `PlayerDataWindow.cs`, `DebCupDrawLive.cs` nach der Zugkarte;
-  Zugreihenfolge eines Tages gegen die Zugkarte (Protokolltest über einen Spieltag und einen Saisonwechsel); Abdrücke neu.
+  Zugreihenfolge eines Tages gegen `analyse/zufall-zugkarte.csv` (Protokolltest über einen Spieltag und einen Saisonwechsel);
+  Übergangsschnittstelle aus `zufall-kern` entfernt; Abdrücke neu.
 - **Dateien:** Zugstellen außerhalb des Kerns in `src/EishockeyManager.Core/` (Transfer, Saison, Cups, National, Finanzen,
   Highscore), genannte UI-Dateien; Tests dazu.
-- **Abnahme:** keine Verwendung von `System.Random` mehr in Core und UI-Spielregeln; Protokolltests; Mehrsaisonprobe; `--schnell`.
+- **Abnahme:** keine Verwendung von `System.Random`/`GameRandom` mehr in Core und UI-Spielregeln (Prüfung im Test); Protokolltests;
+  Mehrsaisonprobe; `--schnell`.
 - **Status:** Go 11.12.2026, wartet auf Welle 2.
 
 ### Spur `hok-felder` – Rundreise bytegleich, alle Felder gedeutet (Welle 3, P3 Rest, R31-D4 = B)
