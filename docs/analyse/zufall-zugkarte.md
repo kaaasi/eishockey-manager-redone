@@ -90,7 +90,7 @@ Reihenfolge der Aufrufe, die einen Generator erreichen (Datei; Aufrufbaum `zugka
 | 7 | 0x43A79 | `srand(time(0))` Nr. 3 | rand neu | – |
 | 8 | 0x43A83 | Poolverteilung 0x057E3 | rand | 2 · 199 + 1 + Rückholung, datenabhängig (unten) |
 | 9 | 0x43A8C | DEB-Pokal-Auslosung 0x341AB(0, 0) | rand | Wiederholungen bei belegtem Platz bzw. Doppelten, mit „live“ zusätzlich die Aufdeckreihenfolge (unten) |
-| 10 | 0x43A9F | Listenwechsel 0x494EF | rand | datenabhängig, offen |
+| 10 | 0x43A9F | Listenwechsel 0x494EF | rand | datenabhängig; Aufbau statisch gelesen (unten), im Interpreter unbelegt |
 | 11 | 0x43AD7 | Börsentag 0x5784A × 90 | rand | je Tag datenabhängig; Reihenfolge = `FinanceStocks.Advance` (Interpreter, unten) |
 | 12 | 0x43B00 | 0x57480 | – | 0 |
 | 13 | 0x43B09 | Hauptschleife 0x54C9F | beide | Teil 3 |
@@ -109,6 +109,16 @@ die nicht ziehen (Pfad aus `zugkarte.py --pfad`), sind durch Platzhalter ersetzt
 | Wanderung 0x9D1B(Modus) | `MatchEngine.DriftTeamValues` | lrandom; Modus ≠ 1 (Spielstart, Saisonwechsel: 10): je Verein i < [0x6AD] = 52 genau 8 (r, Schritt, 2 × Kondition, 2 × (Wurf + Technik)), je Platz i < [0x6AD] + 12 drei Formzüge → **8 · 52 + 3 · 64 = 608**; Modus 1 (Tageslauf): je Verein 6 + Anzahl der Würfe = 0, dazu 192 | 0 Abweichungen; Grenzen 0x34FD5(i) / 2 (Plätze < [0x7C1] Bundesliga, < [0x7C2] 2. Liga, sonst 15 … 43) und Begrenzung 0x4BD35 aus Overlay 232/288 mitgeführt |
 | Poolverteilung 0x057E3 | `TransferMarket.DistributePoolAtStart` mit `PoolQuotas`, `NextPoolClub`, `PoolBidder` | rand; Drift 2 · 199 (`random(1, 7)` je +0x15/+0x16), `random(5, 15)` Durchgänge, je Versuch `random(1, 179)` und je Bieter 0x059B8 Paare `random(0, 42)`/`random(2, 10 · t)`; 0x07EF1 zieht hier nie (Liga ≤ 2) | 0 Abweichungen (auch Pool, Zielvereine, Zähler DGROUP 0x48FB); 0x07F6B und Kaderzählung 0x4BE17 ziehen nicht (Platzhalter) |
 | DEB-Pokal-Auslosung 0x341AB(0, 0) | `DebCup.DrawFirstRound` | rand; je Manager `random(0, 31)` bis freier Platz, je übrigem Platz `random(0, [0x7CB] = 35)` bis kein Doppelter; mit „live“ (DGROUP 0xE068, Frage in 0x33B83) je Platz `random(0, 31)` bis ein noch nicht gezeigter (A271/A274) | 0 Abweichungen in Zugzahl, Zustand und Plätzen DGROUP 0x5CFB; das Remake zieht den Verein als `Next(36)` über die Ligavereine (ein Zug wie das Original) |
+
+**Listenwechsel 0x494EF – statisch gelesen, unbelegt** (Ablauf wie `TransferMarket.ChangeList`): n = 10 − Managerplätze der
+Liste (Satz 4, DGROUP 0x7632 + 0x34 · k, frei nach 0x425B6); n-mal `random(0, 9)` für den Listenplatz – gehört er einem Manager,
+nur dieser Zug. Sonst je Versuch `random(1, 179)`, `random(0, 5)` und bei 0 `random(180, 199)`, bis Besitzer +0x1A = 6; nach 1.500
+Versuchen endet die Funktion sofort (Datei 0x4962A, DGROUP 0xA70E bleibt dann 4). Danach Form `random(45, 55)`; bei einem
+Managerverein Ersatzverein `random([0x7C6 + 2g], [0x7C7 + 2g])` bis kein Managerverein; Grundstärken 0x4981E (bis zu 4 Züge),
+Kaderplatz 0x42CB1 (0x42E54, 0x4907A mit 4 Zügen, 0x42F34; Bedingungen offen), Preis und Gehalt 0x49D36 (Zug nur bei +0x09
+Bit 7), +0x19 = `random(3, 12)` · 16 | `random(3, 12)`. Für die Prüfung im Interpreter fehlen die Aufrufe über fünf Overlays
+(0x108, 0x118, 0x120, 0x128, 0xE8, 0xF8) und eine Übertragung von `ChangeList` samt `DrawIndex`, `StandIn`,
+`RollMarketStrengths`, `RollSlotFields` und 0x49D36.
 
 Die Prüfung erkennt Verfälschungen: vertauschte Bedingung beim Technikwurf (0x9D1B), `≤` statt `<` im Bieter, Auslandsgrenze 3
 statt 4, Grenze 299 statt 300 (0x057E3), Vereinsbereich 0 … 34 oder fehlende Aufdeckreihenfolge (0x341AB) liefern Abweichungen.
