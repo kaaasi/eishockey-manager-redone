@@ -45,7 +45,7 @@ class Cpu:
                       ip=0)
         self.cf = self.zf = self.sf = self.of = self.df = 0
         self.int_hook = int_hook
-        self.call_hook = call_hook  # (seg, off) of a far/near call target -> True if handled
+        self.call_hook = call_hook  # (seg, off) of a far/near call target -> True if handled, (seg, off) to redirect a far call
         self.steps = 0
         self.trace: list[tuple[int, int]] = []
 
@@ -189,9 +189,10 @@ class Cpu:
         return self.r["ax"], self.r["dx"]
 
     def run(self, max_steps):
+        limit = self.steps + max_steps   # per call; self.steps counts all instructions
         while (self.r["cs"], self.r["ip"]) != RET_MAGIC:
             self.steps += 1
-            if self.steps > max_steps:
+            if self.steps > limit:
                 raise CpuError("step limit")
             self.step()
 
@@ -299,6 +300,10 @@ class Cpu:
             mod, reg, rm, ea = self.modrm(seg_override)
             r[self.SREG[reg & 3]] = self.rm_get(ea, rm, 1)
             return
+        if op == 0x8F:  # pop r/m16
+            mod, reg, rm, ea = self.modrm(seg_override)
+            self.rm_set(ea, rm, 1, self.pop())
+            return
         if op == 0x8D:
             mod, reg, rm, ea = self.modrm(seg_override)
             self.set16(reg, ea[1])
@@ -322,7 +327,11 @@ class Cpu:
             seg = self.fetchw()
             self.push(r["cs"])
             self.push(r["ip"])
-            if self.call_hook and self.call_hook(self, seg, off):
+            res = self.call_hook(self, seg, off) if self.call_hook else False
+            if isinstance(res, tuple):     # hook redirects the call (overlay stub -> loaded code)
+                r["cs"], r["ip"] = res
+                return
+            if res:
                 r["ip"] = self.pop()
                 r["cs"] = self.pop()
                 return

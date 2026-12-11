@@ -2,7 +2,7 @@
 """Call sites of the random number generators in em.exe (track `re-zufall`, part 3 of the draw map).
 
 Usage:
-    python3 tools/reverse-engineering/zufall/zugkarte.py <em.exe> [--csv <datei>] [--pfad 0x437D5]
+    python3 tools/reverse-engineering/zufall/zugkarte.py <em.exe> [--csv <datei>] [--pfad 0x437D5] [--fenster]
 
 Lists every direct call of rand (file 0x24DF), random(lo, hi) (0xC037), lrandom(lo, hi) (0xBFD5), the lrandom warm-up
 (0x25AF9) and srand(time(0)) (0x25B31) with the enclosing function (function map of funktionskarte.py), its region
@@ -10,7 +10,10 @@ the constant arguments pushed right before the call ("?" = computed at run time)
 name the enclosing function. Without --csv the list is printed as CSV to stdout.
 
 --pfad <function> prints the call tree below a function restricted to callees that reach a generator through direct
-calls (indirect calls through pointers are not followed; the fatal error handler 0x25B4A is cut off).
+calls (indirect calls through pointers are not followed; the fatal error handler 0x25B4A is cut off; window 0xB155 never
+draws and is left out).
+
+--fenster lists every call of window 0xB155 with its pushed arguments; it draws only with style bits 0x02 and 0x08.
 
 Only addresses and numbers are printed, no code bytes.
 """
@@ -29,6 +32,10 @@ import funktionskarte as fk  # noqa: E402
 GENERATORS = {0x024DF: "rand", 0x0C037: "random", 0x0BFD5: "lrandom", 0x25AF9: "lrandom-aufwaermen",
               0x25B31: "srand-time"}
 CUT = {0x25B4A}  # fatal error handler: ends the program, its draws never matter
+# Window 0xB155 draws random(0, 2) only with style bits 0x02 and 0x08; all 65 direct calls push a constant style of 0..3
+# and no far pointer to it exists, so the draw at 0xB398 never runs (--fenster lists the calls).
+WINDOW = 0x0B155
+SILENT = {WINDOW}
 
 PUSH_IMM = re.compile(r"^push (?:word |byte )?(?:\+)?(-?0x[0-9a-f]+|\d+)$")
 MOV_IMM = re.compile(r"^mov (ax|al|dx|cx|bx),(-?0x[0-9a-f]+|\d+)$")
@@ -81,6 +88,7 @@ def main() -> int:
     ap.add_argument("--repo", default=str(HERE.parents[2]))
     ap.add_argument("--csv")
     ap.add_argument("--pfad", type=lambda v: int(v, 0))
+    ap.add_argument("--fenster", action="store_true", help="Aufrufe des Fensters 0xB155 mit Stil (Bit 0x08 zieht)")
     a = ap.parse_args()
     exe = Path(a.exe).read_bytes()
     an = fk.Analyzer(exe)
@@ -108,6 +116,12 @@ def main() -> int:
             if caller is None:
                 continue
             edges.setdefault(caller.start, []).append((addr, tgt))
+            if a.fenster and tgt == WINDOW:
+                args = arguments(code, i, 8)
+                style = args[7]
+                draws = "?" if style == "?" else ("ja" if int(style) & 0x0A == 0x0A else "nein")
+                print(f"0x{addr:05X} Funktion 0x{caller.start:05X} x={args[2]} y={args[3]} b={args[4]} h={args[5]} "
+                      f"Stil={style} zieht={draws}")
             if tgt in GENERATORS:
                 gen = GENERATORS[tgt]
                 n = {"random": 2, "lrandom": 4}.get(gen, 0)
@@ -121,6 +135,8 @@ def main() -> int:
                 rows.append(dict(adresse=f"0x{addr:05X}", funktion=f"0x{caller.start:05X}", bereich=region_name(r),
                                  status=caller.status, generator=gen, lo=args[0] if args else "",
                                  hi=args[1] if len(args) > 1 else "", remake=remake_files(caller)))
+    if a.fenster:
+        return 0
     if a.pfad is not None:
         print_tree(a.pfad, edges, an)
         return 0
@@ -158,7 +174,7 @@ def reaching(edges) -> set[int]:
     while changed:
         changed = False
         for f, cs in edges.items():
-            if f in reach or f in CUT:
+            if f in reach or f in CUT or f in SILENT:
                 continue
             if any(t in reach for _, t in cs):
                 reach.add(f)

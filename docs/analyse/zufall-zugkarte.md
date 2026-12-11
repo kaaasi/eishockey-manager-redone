@@ -2,7 +2,8 @@
 
 Grundlage für P1 (Original-Zufall ersetzt `GameRandom`, R30-D2 = A; Startzustand R31-D2 = A). Alle Adressen sind Dateioffsets in
 `em.exe` (DGROUP = Datei 0x16DD0, Segment 0x14FD), Werte in DGROUP als „DGROUP 0x…“. Nachbildung und Belege:
-[tools/reverse-engineering/zufall/](../../tools/reverse-engineering/zufall/README.md). Stand: Teil 1 fertig, Teil 2 vorläufig.
+[tools/reverse-engineering/zufall/](../../tools/reverse-engineering/zufall/README.md). Stand: Teile 1, 4 und 5 fertig; Teil 2 für
+„Spielstand geladen“ fertig, für „Spielstart“ Reihenfolge fertig und Zugzahlen teilweise; Teil 3 begonnen.
 
 ## Teil 1 – Generatoren
 
@@ -20,54 +21,96 @@ lrandom mit 1.000 Aufrufen inkl. Bereichen > 536 mit 32-Bit-Überlauf, time(0) a
 
 - **Anfangswerte im Programmbild:** rand-Zustand 1 (DGROUP 0x5984), lrandom-Zustand 0 (DGROUP 0xE017). Nur `lrandom` selbst
   schreibt DGROUP 0xE017 (Querverweise 0xBFE0–0xC020); kein `srand` setzt ihn zurück.
-- **Aufwärmen 0x25AF9:** `random(100, 300)` Aufrufe von `lrandom(0, 1)`, Ergebnisse verworfen. Damit hängt der lrandom-Strom am
+- **Aufwärmen 0x25AF9:** `random(100, 300)` Aufrufe von `lrandom(0, 1)`, Ergebnisse verworfen (im Interpreter aus den
+  Overlay-Bytes belegt, `pruefen`). Damit hängt der lrandom-Strom am
   rand-Strom (einzige Kopplung). Aufrufer: Startfunktion 0x437D5 (nach dem zweiten `srand`), 0x37A62.
 - **`srand(time(0))` 0x25B31** ist die einzige Aufrufstelle von `srand`. Sie nimmt die unteren 16 Bit von `time(0)`: der rand-Strom
   hat nach jedem `srand` nur 65.536 mögliche Anfangszustände.
 - **`random(n)` von Borland** (Makro) kommt im Spielcode nicht vor: `rand()` hat genau einen Aufrufer (0xC037).
 
-## Teil 2 – Startpfad (vorläufig)
+## Teil 2 – Startpfad
 
 Startfunktion 0x437D5 (Overlay 0x110, Einsprung 0x7F). Die Startfunktion ruft `srand(time(0))` **dreimal**:
 
 | Nr | Stelle | Danach | Bedeutung |
 |---|---|---|---|
-| 1 | 0x43858 | `random(0, 2)` 0x43864; bei 0 Handbuchfrage 0x4CD46 (höchstens zwei Versuche) | Programmstart |
-| 2 | 0x439F5 | Aufwärmen 0x25AF9, 0x35EDD (lrandom), `random(0, 0x8FFF)` zweimal 0x43A2D/0x43A42 → Langwort DGROUP 0x2C4 (`(a << 16) + b + 1`), Spielvorbereitung 0x28165 | nach Titelbild und Vorspann; Uhrzeit hängt an der Dauer bis dorthin |
-| 3 | 0x43A79 | nur wenn 0x28165 0 liefert (neues Spiel): 0x9D1B (lrandom), 0x57E3, 0x341AB, 0x494EF, 0x5784A ×90 | Spielstart |
+| 1 | 0x43858 | `random(0, 2)` 0x43864; bei 0 Handbuchfrage 0x4CD46 (höchstens zwei Versuche); Titel 0x2EF1B | Programmstart |
+| 2 | 0x439F5 | siehe „Bis zur Spielvorbereitung“ | nach Titelbild und Vorspann; Uhrzeit hängt an der Dauer bis dorthin |
+| 3 | 0x43A79 | nur wenn 0x28165 0 liefert (neues Spiel), siehe „Spielstart“ | Ende der Spielvorbereitung |
 
-Danach (beide Wege): 0x57480, 0x54C9F. Ein geladener Stand (0x28165 ≠ 0) überspringt `srand` Nr. 3. Der rand-Zustand nach dem
-Laden hängt also an der Uhrzeit von `srand` Nr. 2 und an allen Zügen bis zum Ende des Ladens; der lrandom-Zustand an `srand` Nr. 2
-(Aufwärmen) und den lrandom-Zügen danach. Zwischen `srand` Nr. 1 und Nr. 2 verbrauchte rand-Züge wirken nicht weiter.
+Züge zwischen `srand` Nr. 1 und Nr. 2 (Handbuchfrage, 0x2EF1B) wirken nicht weiter: beide Generatoren werden danach neu
+bestimmt (rand durch `srand`, lrandom zieht vor Nr. 2 nicht).
 
-**Handbuchfrage 0x4CD46:** `pos = random(0, 7)`, `eintrag = random(0, 27)`, dann je übrigen Knopf (0…7 ohne `pos`)
-`random(0, 27)`, bis der Wert in keinem der acht Felder des lokalen Feldes (bp−0xA) steht. Felder oberhalb des aktuellen Knopfes
-sind dabei **nicht** belegt (Stapelinhalt früherer Aufrufe): ein Zufallstreffer darauf erzwingt einen weiteren Zug (unbelegt, im
-Skript als „kein Treffer“ angenommen).
+**Bis zur Spielvorbereitung** (Aufrufe der Startfunktion in Reihenfolge, Datei 0x439F5–0x43A61; `zugkarte.py --pfad 0x437D5`):
 
-**Beleg mit DOSBox (Probe `analyse/dosbox-probe.md`):** `time 08:00:00` stellt die DOS-Uhr auf 07:59:59,91; time(0) liest damit
-die Sekunde davor. `zufall.py start` sagt voraus:
-
-| DOS-Uhr (`time`) | time(0) | `random(0, 2)` | Vorhersage | Probe |
+| Stelle | Aufruf | rand | lrandom | Beleg |
 |---|---|---|---|---|
-| 08:00:00 | 747662399 | 0 | Frage Seite 10 – Zeile 9 – Wort 4 („Regel“) | dieselbe Frage in 4 Starts ✔ |
-| 08:00:10 | 747662409 | 1 | keine Frage | keine Frage in 5 Starts ✔ |
-| 08:00:20 | 747662419 | 0 | Frage (Seite 13 – Zeile 10 – Wort 5) | Frage ✔ (Seite nicht notiert) |
+| 0x439F5 | `srand(time(0))` Nr. 2 | Zustand = time(0) & 0xFFFF | – | Teil 1 |
+| 0x439FA | Aufwärmen 0x25AF9 | 1 (`random(100, 300)` = k) | k | Interpreter (Overlay 0xC0) |
+| 0x43A05, 0x43A1C, 0x43A21 | 0x43714, 0x346D5, 0x34F7D | – | – | erreichen keinen Generator |
+| 0x43A17 | Länder- und Ligamischung 0x35EDD | – | **370**: 20 × 2 Länder (`lrandom([0x6AD], [0x6AD] + 11)`), 3 Gruppen × 55 × 2 (`lrandom([0x7C0+g], [0x7C0+g] + [0x7B1+g] − 1)`), feste Zahl | Interpreter (Overlay 0xF0, Tauschhilfe 0x36169 übersprungen: zieht nicht) |
+| 0x43A2D, 0x43A42 | `random(0, 0x8FFF)` zweimal → **Sitzungskennung DGROUP 0x2C4** | 2 | – | Interpreter (Datei 0x43A26–0x43A5E) |
+| 0x43A61 | Spielvorbereitung 0x28165 | siehe unten | – | – |
 
-Die Knopffolge der Frage im Video (`folge23_02308`: Regel, Legen, Bereiche, **Rechts**, Seine, Probieren, Kopie, Bild; Frage
-mitten im Spiel, Zustand also beliebig) entsteht genau aus dem rand-Zustand 0x676B154E (bzw. 0xE76B154E) nach dem Zug für
-`pos` – gefunden durch Suche über alle 2³² Zustände mit der Regel oben (zwei Wiederholungszüge, kein Stapeltreffer). Das belegt
-Reihenfolge und Wiederholungsregel der Knopfzüge.
+**Sitzungskennung DGROUP 0x2C4** (Herkunft von A353/A870): Der Code meint `(random(0, 0x8FFF) << 16) + random(0, 0x8FFF) + 1`,
+verschiebt aber das 16-Bit-Ergebnis mit `shl ax, cl` um cl = 16 – übrig bleibt 0, der erste Zug geht verloren. 0x8FFF ist als
+`int` negativ (−28.673), `random` vertauscht die Grenzen und zieht aus −28.673 … 0; `cwd` erweitert mit Vorzeichen. Die Kennung
+ist damit −28.672 … 1 (Langwort), `zufall.py` `session_id`.
 
-**Fenster 0xB155 zieht:** mit Kennbit 0x08 im Stilparameter (`[bp+0x14]`) ruft das Fenster `random(0, 2)` (Datei 0xB398) und
-verwirft das Ergebnis. Jedes solche Fenster verbraucht also einen rand-Zug – auch in der Spielvorbereitung und im Laden-Dialog.
-Welche Fenster das Bit setzen, klärt Teil 3.
+**Spielvorbereitung 0x28165:** Sie liefert 1 nach erfolgreichem Laden (Datei 0x28F51), sonst 0 (Datei 0x2A0BB). Nur zwei ihrer
+Aufrufe erreichen einen Generator, beide im Zweig „neues Spiel“ bzw. „Manager hinzufügen“ (siehe „Spielstart“). Der Lader
+0x5C3E3 erreicht keinen Generator; die Fenster der Spielvorbereitung ziehen nicht (Fenster 0xB155, Teil 3).
 
-Offen in Teil 2: Züge in 0x35EDD, 0x28165 (inkl. Laden 0x5C3E3), 0x9D1B, 0x57E3, 0x341AB, 0x494EF, 0x5784A, 0x57480, 0x54C9F
-einzeln; Uhrzeit von `srand` Nr. 2 und Nr. 3 relativ zum Programmstart (DOSBox-Probe mit fester Uhr nötig, Wiederholung je
-Klickzeitpunkt).
+### Spielstand geladen
+
+Nach dem Laden folgen in der Startfunktion nur 0x57480 (zieht nicht) und die Hauptschleife 0x54C9F (Datei 0x43B00/0x43B09).
+Beim Eintritt in die Hauptschleife gilt damit, abhängig nur von der Uhrzeit t₂ von `srand` Nr. 2:
+
+- **rand:** `srand(t₂ & 0xFFFF)`, dann genau **3 Züge** (Aufwärmzahl, zwei Züge der Sitzungskennung).
+- **lrandom:** Startwert 0, dann **k + 370 Züge** (k = Aufwärmzahl). Der Zustand hängt nicht von den Grenzen ab.
+- Ausgabe: `zufall.py <em.exe> laden --seed <t₂ & 0xFFFF>` (Zustände, Kennung, die nächsten rand-Werte).
+
+Der Spielstand speichert keinen Zufallszustand (Abschnitt „Zufallszustand“ ergänzt `zufall-kern`). Offen ist nur t₂ relativ zum
+Programmstart (lokale Session `dosbox-verlauf`, PR #1256).
+
+### Spielstart (neues Spiel)
+
+Reihenfolge der Aufrufe, die einen Generator erreichen (Datei; Aufrufbaum `zugkarte.py --pfad`):
+
+| Schritt | Stelle | Funktion | Strom | Zugzahl |
+|---|---|---|---|---|
+| 1 | 0x29896 | Startkader und Pool 0x5AF50 (Ligen, Namen, Werte) | rand | datenabhängig (Wiederholungen bis gültig), offen |
+| 2 | 0x298A3 | Wettbewerbe 0x30E7B(0) | – | 0: mit Argument 0 nur 0x30427(0) (Datei 0x30ED1), das 0x341AB nur mit Argument 2 ruft (Datei 0x30458) |
+| 3 | 0x2993A–0x29A5E | nur „Manager hinzufügen“: Kaderplätze aus dem Pool | rand | datenabhängig (höchstens 1000 Versuche je Platz) |
+| 4 | 0x29B57–0x2A0A3 | Managerschleife: Platzwahl 0x29C91, Startwerte 0x29D3B–0x29E18, Spielerwert 0x49D36 (zieht nur bei +0x09 Bit 7), Werbebewertung 0x3F833, Angebote 0x3FB47 | rand | datenabhängig; Reihenfolge wie `NewGame.Create` (Review Runde 21) |
+| 5 | 0x2A0B5 | 0x5ACA0, nur bei `[bp−0x64]` = 0 (Datei 0x2A0AC) | rand | offen |
+| 6 | 0x43A73 | kleine Wanderung 0x9D1B(10) | lrandom | datenabhängig, offen |
+| 7 | 0x43A79 | `srand(time(0))` Nr. 3 | rand neu | – |
+| 8 | 0x43A83 | Poolverteilung 0x057E3 | rand | datenabhängig, offen |
+| 9 | 0x43A8C | Auslosung 0x341AB(0, 0) | rand | datenabhängig (Wiederholungen), offen |
+| 10 | 0x43A9F | Listenwechsel 0x494EF | rand | datenabhängig, offen |
+| 11 | 0x43AD7 | Börsentag 0x5784A × 90 | rand | je Tag datenabhängig; Reihenfolge = `FinanceStocks.Advance` (Interpreter, unten) |
+| 12 | 0x43B00 | 0x57480 | – | 0 |
+| 13 | 0x43B09 | Hauptschleife 0x54C9F | beide | Teil 3 |
+
+Folgerungen: Schritte 1–5 bestimmen den Spielstand (Kader, Pool, Werte) aus dem rand-Zustand „t₂ + 3 Züge“; ihre Züge wirken
+nach `srand` Nr. 3 nicht weiter. Schritt 6 verschiebt nur lrandom. Ab Schritt 7 hängt rand an der Uhrzeit t₃ (Ende der
+Spielvorbereitung, Benutzereingabe) – sie ist von t₂ unabhängig.
+
+**Börsentag 0x5784A im Interpreter:** `pruefen` führt die Overlay-Bytes (Overlay 0x138) mit den Startkursen der Startfunktion
+(Datei 0x43AA4: Basiswert / 50) 400 Tage lang aus und vergleicht je Tag Kurswort, Basiswert, Restdauer, Tendenz, Zugzahl und
+rand-Zustand mit einer wörtlichen Übertragung von `FinanceStocks.Advance` (`zufall.py` `stock_day`): 0 Abweichungen. Die
+Reihenfolge der Börsenzüge im Remake ist damit belegt.
 
 ## Teil 3 – Zugkarte (begonnen)
+
+**Fenster 0xB155 zieht nie.** Mit den Stilbits 0x02 (Kachelhintergrund) und 0x08 zöge das Fenster je innerer Kachel eines
+Kachelrasters (Breite w, Höhe h in Kacheln) einen verworfenen `random(0, 2)` (Datei 0xB38B–0xB39E, (w − 2) · h Züge). Alle 65
+direkten Aufrufe übergeben aber einen festen Stil 0 … 3 (Bit 0x08 nie gesetzt), und es gibt keinen Fernzeiger auf das Fenster
+(`zugkarte.py` `SILENT`). Der Zug in 0xB398 ist toter Code; `--pfad` blendet das Fenster aus.
+
+**Indirekte Aufrufe:** Zeigeraufrufe gibt es nur in der Bibliothek (Grafik, Overlay-Verwaltung, Datei 0x1E00–0x15EC0); der
+Treffer 0x425AE liegt in einer Sprungtabelle (Daten). Die direkten Aufrufbäume sind damit vollständig.
 
 [zufall-zugkarte.csv](zufall-zugkarte.csv) listet jede direkte Aufrufstelle eines Generators (327: `random` 249, `lrandom` 72,
 `rand` 1, Aufwärmen 2, `srand(time(0))` 3), erzeugt mit `tools/reverse-engineering/zufall/zugkarte.py <em.exe> --csv …`.
@@ -77,3 +120,34 @@ unter einer Funktion bis zu den Generatoren (nur direkte Aufrufe; der Fehlerabbr
 
 Noch offen: Bedingung je Zug, berechnete Grenzen, Fenster mit Kennbit 0x08, Reihenfolge der Züge eines Tages
 (Tagesablauf, Spiele, Transfer, Saisonwechsel), indirekte Aufrufe über Zeiger.
+
+## Teil 4 – N6-Quellen
+
+Frage (R30-D2 = A): zieht die Stelle im Original aus dem gemeinsamen Strom oder aus einer eigenen Quelle? Das Original hat nur
+zwei Zustände (rand DGROUP 0x5984, lrandom DGROUP 0xE017), beide programmweit; jede Stelle unten zieht aus einem davon.
+
+| Marker | Remake | Original | Bedingung im Original |
+|---|---|---|---|
+| A061 | Bestenliste: Spielerwerte und Bewertung mit festen Strömen | **gemeinsamer rand-Strom**: Kachel „Highscore“ 0x45773 → 0x5D90D → je Manager Eintrag 0x5D4C2 → Punkte 0x5D04F → Werbebewertung 0x3F833 (`random` 0x3F8F3, 0x3F909, 0x3F996, 0x3FA76, 0x3FAB9) und Spielerwert 0x49D36 (0x4A0F9, nur bei Kaderplatz +0x09 Bit 7) | DGROUP 0x256 ≠ 0 (Bestenliste aktiv, Datei 0x5D915); das bloße Öffnen verbraucht Züge |
+| A271, A274 | DEB-Pokal-Auslosung live: Aufdeckreihenfolge aus eigener Quelle | **gemeinsamer rand-Strom**: 0x341AB, 32 Plätze, je Platz `random(0, 31)` bis ein freier Platz kommt (Datei 0x3452C–0x345A3); Endspiel 0x349E3 | DEB-Pokal (Argument 0) und DGROUP 0xE068 ≠ 0 (Antwort „live“, gesetzt 0x33E54); ohne „live“ kein Zug |
+| A438, A452 | Zwinkern aus eigenem lrandom je Spielstand | **gemeinsamer lrandom-Strom** DGROUP 0xE017 (programmweit, nur 0xBFD5 schreibt ihn): `lrandom(0, 4)` je Minute (Datei 0x37C8C), dieselbe Folge wie die Spielrechnung 0x87F7, 0x9F5C, 0xA484, 0x35818 | Live-Anzeige (`[bp+0x10]` ≠ 0), DGROUP 0x1DB = 0, Geschwindigkeit DGROUP 0x262 < 70 (Datei 0x37C6B–0x37C7F) |
+
+Alle fünf sind im Original also an eine Benutzerwahl gebunden (Bestenliste öffnen, Auslosung live ansehen, Spiel live ansehen)
+und verschieben danach alle folgenden Züge. Originalgetreu heißt: der Zug fällt genau dann an, wenn der Bildschirm die Wahl
+auslöst – das widerspricht der Bildschirmregel (AGENTS.md §4) und braucht eine Entscheidung des Nutzers (N6).
+
+## Teil 5 – #1219 Pool-Kondition am Saisonwechsel
+
+**Ergebnis: keine Fundstelle in em.exe, der Befund ist ein Messartefakt.**
+
+- Ein Poolsatz (`far:8253`, 33 Byte) hat kein Energie-/Belastungsfeld; Belastung („Strain“) gibt es nur am Kaderplatz `+0x13`
+  (`formate/spielstand-original.md`). In em.exe schreiben `+0x13` nur: Training 0x06B0F (Grenzen 50/150 über 0x4BD56),
+  Marktverfall 0x071C8 (> 56 → −10), Spielrechnung 0x08C82 (+1), neuer Kaderplatz 0x42E5E (`random(80, 120)`) und die Grenzen
+  nach dem Spiel 0x549AC/0x549BB (50/150). Keine dieser Stellen gehört zum Saisonwechsel der Poolspieler.
+- Der Import setzt `Strain` nur für Marktplätze aus dem Kaderplatz (`OriginalImport.Market.cs`, `ApplySlot`); freie
+  Poolspieler behalten den Vorgabewert 150 (`Player.Strain = TrainingRules.DefaultStrain`). „Original 146,3“ ist damit im
+  Wesentlichen dieser Vorgabewert, „Remake 85–87“ der Wert, den das Remake beim Durchlauf durch Computerkader setzt
+  (`Transfer.Pool.cs`, 70 bzw. `random(80, 120)`).
+- **Vorschlag:** `Invariante.PoolMittel.Strain` aus dem Abgleich nehmen oder nur über Marktplätze bilden (`HokCompare.cs`,
+  Spur `hok-bytegleich`); #1219 ohne Codeänderung am Spiel schließen.
+
