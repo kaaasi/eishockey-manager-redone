@@ -84,6 +84,12 @@ public sealed partial class GameState
             var s = squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
             WriteSlot(s, listing.Player, index, slotOf, null);
             s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
+            // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
+            if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
+            {
+                s[0x09] |= 0x80;
+                s[0x16] = (byte)slotOf[bid.Buyer.Index];
+            }
             BitConverter.GetBytes((int)Math.Min(listing.Price * 3, int.MaxValue)).CopyTo(s[0x2C..]);
             if (listing.Seller is { } seller && Managers.ToList().IndexOf(seller) is var m and >= 0)
                 pool[index * OriginalSaveGame.PoolRecordLength + 0x1A] = (byte)m;

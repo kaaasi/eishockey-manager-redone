@@ -35,16 +35,18 @@ public static partial class OriginalImport
 public sealed partial class TransferMarket
 {
     /// <summary>
-    /// Übernahme aus dem Import: Pool und Liste ersetzen die des Nachspielens. Gebote und Vertragslose verwirft der
-    /// Import (im HOK nicht belegt, Feldkarte U); der Stand gilt als am Tag <paramref name="playedMatchDays"/> fortgeschrieben.
+    /// Übernahme aus dem Import: Pool, Liste und offene Gebote ersetzen die des Nachspielens. Vertragslose verwirft der Import (im
+    /// HOK nicht belegt, Feldkarte U); der Stand gilt als am Tag <paramref name="playedMatchDays"/> fortgeschrieben.
     /// </summary>
-    internal void ImportOriginal(IEnumerable<PoolSlot> pool, IEnumerable<TransferListing> listings, int playedMatchDays)
+    internal void ImportOriginal(IEnumerable<PoolSlot> pool, IEnumerable<TransferListing> listings, IEnumerable<TransferBid> bids,
+        int playedMatchDays)
     {
         _pool.Clear();
         _pool.AddRange(pool);
         _listings.Clear();
         _listings.AddRange(listings);
         _bids.Clear();
+        _bids.AddRange(bids);
         _freeAgents.Clear();
         UpdatedDay = playedMatchDays;
     }
@@ -76,6 +78,10 @@ public sealed partial class GameState
     ///   Der neue Platz hat +0x0B = 0 (0x42CB1), 0xFF steht nur nach dem Herunterzählen aller Plätze am Saisonende (Datei 0x27500;
     ///   FILE14, FILE23, FILE44A, FILE46), ein Vertrag ist das nicht. Preis +0x2C steht im Angebot
     ///   (<see cref="TransferListing.Price"/>), nicht im Spieler.</item>
+    /// <item>[ORIGINAL] Offenes Gebot für einen eigenen Spieler auf dem Markt: Marktplatz mit Pool +0x1A = Manager, +0x09 Bit 0x80
+    ///   und Verein in +0x16 (Tageswurf Datei 0x07355–0x0736E, Bieter 0x238:0x1838; Satznummer wie +0x16 im Kader, Regel 1). Die Höhe
+    ///   würfelt erst das Anklicken (Datei 0x47347, <see cref="TransferMarket.RollBid"/>), das HOK führt sie nicht. A706: BURKHARD,
+    ///   Marktplatz 0, +0x09 = 0x80, +0x16 = 40 (TEV MIESBACH), Meldung im Nachrichtenspeicher (Pool +0x1E).</item>
     /// <item>[APPROX] Verein +0x1D außerhalb der 150 Sätze → Verein 0 (an keinem Stand beobachtet).</item>
     /// </list>
     /// </summary>
@@ -137,6 +143,7 @@ public sealed partial class GameState
         }
 
         var listings = new List<TransferListing>();
+        var bids = new List<TransferBid>();
         for (var k = 0; k < OriginalSaveGame.SquadSlotsPerManager; k++)
         {
             var s = OriginalImport.SquadSlot(save, OriginalImport.MarketRecord, k);
@@ -162,11 +169,16 @@ public sealed partial class GameState
             else if (slot.Owner == PoolOwner.Taken && e[0x1A] < Managers.Count
                      && Clubs[Managers[e[0x1A]].ClubIndex] is var own
                      && (squadPlayers.GetValueOrDefault(index) == slot.Player || own.Players.Contains(slot.Player)))
-                listings.Add(new TransferListing
+            {
+                var listing = new TransferListing
                 {
                     Player = slot.Player, From = own, Price = price, Seller = Managers[e[0x1A]], ListedDay = PlayedMatchDays,
                     RejectedBy = s[0x1A],
-                });
+                };
+                listings.Add(listing);
+                if ((s[0x09] & 0x80) != 0 && s[0x16] < clubOf.Length && Clubs[clubOf[s[0x16]]] is var buyer && buyer != own)
+                    bids.Add(new TransferBid(listing, buyer));
+            }
         }
 
         // Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens.
@@ -209,7 +221,7 @@ public sealed partial class GameState
             if (removed.Count > 0)
                 club.Lineup.FillGaps(club.Players);
         }
-        market.ImportOriginal(slots, listings, PlayedMatchDays);
+        market.ImportOriginal(slots, listings, bids, PlayedMatchDays);
         return players;
     }
 

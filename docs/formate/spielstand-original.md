@@ -818,9 +818,9 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `PoolDatabaseName.Club` | N | – | Remake-Zuordnung Datenbankname ↔ Pool: aus den Poolnamen neu bilden |
 | `PoolDatabaseName.Name` | N | – | wie `Club` |
 | `PoolDatabaseName.Slot` | N | – | wie `Club` |
-| `TransferBid.Amount` | U | – | offene Gebote nicht belegt; leer |
-| `TransferBid.Buyer` | U | – | leer |
-| `TransferBid.Listing` | U | – | leer |
+| `TransferBid.Amount` | N | – | Höhe würfelt erst das Anklicken (em.exe Datei 0x47347, A731); 0 |
+| `TransferBid.Buyer` | B | `5DC3+0x16` (Satz 4) | bei `+0x09` Bit 0x80 eines Marktplatzes mit Pool `+0x1A` = Manager (Tageswurf Datei 0x07355–0x0736E, Regel 1); A706 BURKHARD, `+0x16` = 40 TEV MIESBACH (#1239) |
+| `TransferBid.Listing` | B | Satz 4 | Marktplatz des Managers mit `+0x09` Bit 0x80 |
 | `TransferListing.From` | B | `far:8253+0x1D` | Verein des Poolspielers (Regel 1) |
 | `TransferListing.FromPool` | A | `5DC3+0x0F` | Marktplatz mit Pool-Spieler, nicht aus einem Managerkader |
 | `TransferListing.IsFreeAgent` | A | `5DC3+0x0B` | Vertrag 0 und Preis 0 |
@@ -1025,7 +1025,8 @@ unteren Halbbyte (FILE03: Feld 2 = Platz in der Tabelle `5CCB` nach dem 3. Spiel
 
 Jeder Name nur einmal (Entscheidung Nutzer 01.11.2026): Poolnamen weichen in den Computerkadern einem nicht mehr gebrauchten
 Poolspieler des Nachspielens gleicher Art, sonst einem neuen Spieler mit den Werten des alten und einem freien Datenbanknamen
-`[APPROX]`; Gebote und Vertragslose des Nachspielens entfallen (Feldkarte U). Gleichnamige Poolspieler gleicher Art aus dem
+`[APPROX]`; Gebote und Vertragslose des Nachspielens entfallen (Feldkarte U); offene Gebote kommen aus dem Marktplatz (`+0x09`
+Bit 0x80, `+0x16`). Gleichnamige Poolspieler gleicher Art aus dem
 Nachspielen behalten Objekt und ID.
 
 ### Pokale und WM (Teil 4c)
