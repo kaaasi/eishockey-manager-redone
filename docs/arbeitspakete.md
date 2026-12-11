@@ -130,7 +130,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `docs/formate/spielstand-original.md` (Abschnitt „Zufallszustand“ ergänzt `zufall-kern`).
 - **Abnahme:** Skript läuft mit `gamedata/em.exe` und gibt Zugliste und Handbuchfrage aus; jede Zeile der Zugkarte mit Datei-Adresse;
   offene Stellen als „unbelegt“ markiert (keine Lesart ohne Nachbildung, §5 Punkt 7); Review Sonnet 5.5.
-- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+- **Status:** in Arbeit, PR #1254 (Draft). Teil 1 fertig (Generatoren im Interpreter aus em.exe belegt, Handbuchfrage der
+  DOSBox-Probe vorhergesagt); Teil 2 vorläufig, Teil 3 begonnen (Aufrufstellen-CSV).
 
 ### Spur `hok-bytegleich` – Bytevergleich und Rundreise (Welle 1, P3)
 
