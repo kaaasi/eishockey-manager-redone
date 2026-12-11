@@ -270,6 +270,20 @@ Kader; Datum und Spieltag müssen vom Nutzer zusammenpassend gewählt werden (FI
 (−26229, −20251, −27317), obwohl die Notiz zu `0x5BB51` `random(0..0x8FFF)+1` nennt – die Formel ist offen. Der Patcher
 würfelt daher im beobachteten Bereich; das Original vergleicht die ID nur mit seiner Liste (`0x5C572`).
 
+## Zwei Stände vergleichen: `emtool hok diff`
+
+`emtool hok diff <a.hok> <b.hok> [--toleranz <datei>] [--alle]` vergleicht zwei Original-Spielstände feldweise: Klartextkopf und
+alle entschlüsselten Blöcke. Je abweichendes Feld eine Zeile mit Block, Satz, Versatz im Satz, Feldname und beiden Werten
+(Zahl- und Textfelder als Ganzes), z. B. `965B Managersätze, Satz 1 +0x18F–0x192 Konto (Drittel-DM): 3000 → 3003`. Die Namen
+kommen aus `src/EishockeyManager.Tools/HokCompareFields.cs` (Auszug dieser Feldkarte: Kopf, Manager-, Vereins-, Tabellen-, Pool-
+und Kaderplatzsätze, Werbung, Ergebnisse; übrige Blöcke mit dem Blocknamen der Tabelle oben, Bytes ohne Feld als „ungedeutet“).
+Rückgabe 0 ohne Abweichung außerhalb der Toleranz, 1 mit Abweichung, 2 bei falschem Aufruf oder unlesbarer Datei.
+
+Nicht verglichen: Spielstand-ID, Füllbyte und Startschlüssel (würfelt jedes Sichern neu), Prüfsummen (eine falsche meldet der
+Befehl als Fehler) und Kopfeinträge hinter der Managerzahl (Stapelreste). Toleranzdatei: je Zeile
+`<block> [+<von>[-<bis>]] [satz=<n>[,<n>…]] [# Grund]`, Versatz relativ zum Satz bei Blöcken mit Satzaufbau, ohne Bereich der
+ganze Block, Blockname `Kopf` für den Klartextkopf. Mit `--alle` stehen tolerierte Felder mit „(toleriert)“ in der Ausgabe.
+
 ## Kader, Spieler, Training, Taktik (an FILE05 belegt)
 
 **FILE05** = FILE03 unverändert neu gesichert (Klartext identisch). Abgleich mit den Bildern „Mannschaft“, „Aufstellung“,
