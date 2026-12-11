@@ -86,7 +86,8 @@ Dokumentieren, ob nur Codelesen oder auch Ausführung am nachgewiesenen Checkout
   `git ls-remote https://github.com/kaaasi/eishockey-manager-referenz HEAD` erfolgreich – sonst keinen Lauf anlegen und dem Nutzer
   melden (Fehlermeldung von `add_repo` bzw. `ls-remote`). Jeder Startaufruf enthält den Zugriffsabsatz aus `spur-start.md`.
 - **Name (Nutzer 11.11.2026):** jeder geplante Lauf heißt `EM R<runde> <Name>`, z. B. `EM R16 Spur pool – Fortsetzung 1`,
-  `EM R16 Erstreview #765 pool` – auch Reviews, Fixläufe und Nachprüfungen.
+  `EM R16 Erstreview #765 pool` – auch Reviews, Fixläufe und Nachprüfungen; ebenso Spuren und lokale Sessions auf dem Rechner des
+  Nutzers (Nutzer 10.12.2026).
 - **Modell:** nach dem Anlegen mit `update_trigger` setzen, wenn es von Opus abweicht – nur auf ausdrücklichen Wunsch des Nutzers
   (z. B. bestätigter Plan bzw. Go mit Modell) oder für Mechanisches nach `zusammenarbeit.md` §5 „Modellwahl“ (Nutzer 09.11.2026).
 - **`spur-wartet` durchsehen:** Läufe legen keine Aufgaben an (R15-E4). „Fortsetzung anlegen – Leitstelle“ heißt, die Aufgabe mit
