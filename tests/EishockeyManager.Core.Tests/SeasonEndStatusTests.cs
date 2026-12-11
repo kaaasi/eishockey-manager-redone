@@ -79,7 +79,7 @@ public class SeasonEndStatusTests
         // Alle zusammen ergeben einen anderen Verlauf als jede Quelle allein; bei Saat 116 und 117–121 stehen nicht beide
         // Managervereine (2, 1) unter den ersten fünf (Vorbedingung), bei 122 ja. Die Probe hängt an der Saat.
         // Saat 23 statt 122 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–23 stehen nur bei 23 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(23, true, true, 2, 1);
+        var game = GameModeTests.Create(1, true, true, 2, 1); // Übrige Zugstellen aus rand (anderer Zufallsverlauf): 23 → 1.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
@@ -100,7 +100,7 @@ public class SeasonEndStatusTests
         // gemeinsamen Strom; bei Saat 9 ist Verein 2 nicht unter den ersten fünf, unter 10–59 steht er bei 11, 13, 16, 17, 28 …
         // unter den ersten fünf. Die Probe hängt an der Saat.
         // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 steht Verein 2 erst bei 3 unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(3, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf
+        var game = GameModeTests.Create(2, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf; übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];

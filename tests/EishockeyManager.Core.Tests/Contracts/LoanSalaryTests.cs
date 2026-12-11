@@ -83,8 +83,8 @@ public class LoanSalaryTests
     public void Loan_RandomConsumptionUnchanged()
     {
         var (game, manager, _, listing) = Market(3);
-        var plain = GameRandom.FromState(game.Random.Capture());
-        var withSalary = GameRandom.FromState(game.Random.Capture());
+        var plain = OriginalStreamRandom.FromState(game.Random.Capture());
+        var withSalary = OriginalStreamRandom.FromState(game.Random.Capture());
         _ = SquadSlotRules.Roll(plain);
         SquadSlotRules.ConsumeLoanSalary(plain);
         _ = SquadSlotRules.Roll(withSalary);

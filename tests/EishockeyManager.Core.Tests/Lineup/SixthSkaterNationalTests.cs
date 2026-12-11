@@ -50,7 +50,7 @@ public class SixthSkaterNationalTests
     [Fact]
     public void NationalClick_GoalieWhileSixthOpen_SixSkatersMessage()
     {
-        var (_, coach) = CoachWithoutGoalie();
+        var (_, coach) = CoachWithoutGoalie(1); // Saat 1: Kader ohne volle Reihen (bei 5 „Kader voll“); die Probe hängt an der Saat
         int? line = 0;
         Assert.Equal(LineupResult.Assigned, coach.ClickPlayer(Free(coach, PlayerRole.Defender), ref line, right: false));
         var goalie = Free(coach, PlayerRole.Goalkeeper);

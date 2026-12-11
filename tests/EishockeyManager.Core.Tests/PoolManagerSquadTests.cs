@@ -13,12 +13,14 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class PoolManagerSquadTests
 {
-    private static GameState Create(params (int Club, League League)[] managers)
+    private static GameState Create(params (int Club, League League)[] managers) => Create(1, managers);
+
+    private static GameState Create(int seed, params (int Club, League League)[] managers)
     {
         var setup = new GameSetup();
         foreach (var (club, league) in managers)
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club, StartLeague = league });
-        return NewGame.Create(TestGames.CreateDatabase(), setup, 1);
+        return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
     private static int[] Range(int first, int count) => Enumerable.Range(first, count).ToArray();
@@ -116,7 +118,7 @@ public class PoolManagerSquadTests
     [Fact]
     public void ContractEnd_LostPlayer_SlotKeepsManager()
     {
-        var game = Create((5, League.Bundesliga));
+        var game = Create(2, (5, League.Bundesliga)); // Saat 2: Vorbedingung des Vertragsendes erfüllt; die Probe hängt an der Saat
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
             p.ContractYears = 3;

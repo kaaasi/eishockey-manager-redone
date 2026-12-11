@@ -153,6 +153,20 @@ public sealed class OriginalStreamRandom : Random
     /// <summary>Die Ströme, aus denen gezogen wird.</summary>
     public OriginalRandom Source { get; }
 
+    /// <summary>Neue, unabhängige Ströme im Zustand <paramref name="state"/> (Nachrechnen einer Zugfolge).</summary>
+    public static OriginalStreamRandom FromState(OriginalRandomState state)
+    {
+        var source = new OriginalRandom();
+        source.Restore(state);
+        return source.AsRandom();
+    }
+
+    /// <summary>Zustand beider Ströme (<see cref="OriginalRandom.Capture"/>).</summary>
+    public OriginalRandomState Capture() => Source.Capture();
+
+    /// <summary>Setzt beide Ströme zurück (<see cref="OriginalRandom.Restore"/>).</summary>
+    public void Restore(OriginalRandomState state) => Source.Restore(state);
+
     /// <summary><c>rand()</c> (0 … 32.767).</summary>
     public override int Next() => Source.Rand.Rand();
 

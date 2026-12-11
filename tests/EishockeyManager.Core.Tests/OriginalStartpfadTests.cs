@@ -147,14 +147,18 @@ public class OriginalStartpfadTests
     /// <summary>
     /// [ORIGINAL] Nach dem Laden eines HOK stehen beide Ströme wie im Original nach dem Startpfad (Lader 0x5C3E3 zieht nicht);
     /// das Nachspielen des Imports verbraucht nichts davon. Ab Startwert 0x6C4C: rand 0x38787F0B, lrandom 3.204.375
-    /// (analyse/dosbox-verlauf.md).
+    /// (analyse/dosbox-verlauf.md). A706 ist am Markierungstag gesichert (Versatz 1): der zweite Tageswechsel nach dem Laden
+    /// (Datei 0x54D41, <c>ReopenMarkerDayAfterLoad</c>) gehört zur Hauptschleife und zieht danach aus rand; lrandom bleibt.
     /// </summary>
     [GameDataFact]
     public void Import_ZustandWieNachDemLaden()
     {
-        var game = GameState.ImportOriginal(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("A706.HOK"))),
-            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 0x6C4C);
-        Assert.Equal(new OriginalRandomState(0x38787F0B, 3_204_375), game.OriginalRandom.Capture());
+        var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("A706.HOK")));
+        Assert.Equal(1, OriginalImport.MarkerDayLoadOffset(save));
+        var game = GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 0x6C4C);
+        Assert.Equal(3_204_375, game.OriginalRandom.LRandom.State);
+        Assert.NotEqual(0x38787F0Bu, game.OriginalRandom.Rand.State);
+        Assert.Equal(new OriginalRandomState(0x1AD75E94, 3_204_375), game.OriginalRandom.Capture());
         Assert.Null(GameState.s_startMix);
     }
 

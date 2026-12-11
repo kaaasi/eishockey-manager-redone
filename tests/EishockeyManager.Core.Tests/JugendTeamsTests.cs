@@ -276,9 +276,9 @@ public class JugendTeamsTests
     //   Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem Kader des Remakes).
     // - Die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897);
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6).
-    // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
+    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string ExpectedActive =
-        "0:Schueler:2/11/64;0:Jugend:3/6/62;0:Junioren:2/11/61;1:Schueler:1/11/74;1:Jugend:2/11/71;1:Junioren:1/11/70;2:Schueler:1/6/80;2:Jugend:1/11/79;2:Junioren:1/6/78;3:Schueler:1/6/84;3:Jugend:1/6/84;3:Junioren:1/6/81";
+        "0:Schueler:2/11/62;0:Jugend:2/11/59;0:Junioren:2/11/65;1:Schueler:1/12/72;1:Jugend:2/6/72;1:Junioren:1/11/75;2:Schueler:1/6/80;2:Jugend:1/11/81;2:Junioren:1/6/82;3:Schueler:1/6/85;3:Jugend:1/6/84;3:Junioren:1/6/82";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -291,7 +291,7 @@ public class JugendTeamsTests
     //   Saisonwechsel mit ablaufendem Vertrag. Ein Angebot mit Betrag 0 ändert den Wert nicht.
     // - A945: Ab Wechsel 2 würfelt die Neuanlage bei Alter > random(37, 42) auch für die Plätze nach Vertragsende verlorener
     //   Spieler (kein Kaderplatz, Datei 0x2770C–0x27717), die der passive Manager hier hat.
-    // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
+    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/66;0:Jugend:2/2/70;0:Junioren:2/2/65;1:Schueler:3/2/55;1:Jugend:2/6/56;1:Junioren:2/6/55;2:Schueler:3/6/46;2:Jugend:3/2/47;2:Junioren:3/2/48;3:Schueler:3/6/41;3:Jugend:3/6/42;3:Junioren:3/6/43";
+        "0:Schueler:2/2/66;0:Jugend:2/2/69;0:Junioren:2/2/69;1:Schueler:2/6/54;1:Jugend:2/6/56;1:Junioren:3/2/55;2:Schueler:3/2/44;2:Jugend:2/6/45;2:Junioren:3/6/46;3:Schueler:3/6/42;3:Jugend:3/2/42;3:Junioren:3/6/42";
 }

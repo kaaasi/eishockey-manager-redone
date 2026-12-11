@@ -20,7 +20,7 @@ public class SharedStreamTalentStadiumTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
 
@@ -114,7 +114,7 @@ public class SharedStreamTalentStadiumTests
         Assert.NotEqual(order.Select(c => c.Index).Order(), order.Select(c => c.Index)); // Saat 3: Startmischung ≠ Indexfolge
         Assert.Equal(game.Clubs.Where(c => c.Index <= NationalTeams.Last).Select(c => c.Index).Order(), order.Select(c => c.Index).Order());
 
-        var before = game.Random.Capture();
+        var before = game.OriginalRandom.Rand.State;
         var sim = new LRandom(game.OriginalRandom.LRandom.State);
         var expected = new Dictionary<int, ClubTeamValues>();
         foreach (var club in order)
@@ -142,7 +142,7 @@ public class SharedStreamTalentStadiumTests
         MatchEngine.DriftTeamValues(game, TeamValueDrift.Weekly);
 
         Assert.Equal(sim.State, game.OriginalRandom.LRandom.State);
-        Assert.Equal(before, game.Random.Capture()); // [ORIGINAL] nur lrandom, kein rand-Zug
+        Assert.Equal(before, game.OriginalRandom.Rand.State); // [ORIGINAL] nur lrandom, kein rand-Zug
         Assert.All(order, club => Assert.Equal(expected[club.Index], club.TeamValues));
     }
 

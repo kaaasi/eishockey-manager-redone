@@ -89,6 +89,7 @@ public class SaveGameTests
     // 67 Beträge in Drittel-DM (Felder …Thirds): Konto, Finanzbuch, Gehalt, Versicherung, Werbung, Bank, Manager-Kredite,
     //    Kaufpreis der Aktien.
     // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
+    //    GameState.Random entfällt (zieht aus dem rand-Strom).
     private const string ExpectedSchemaFingerprint = "TBD";
 
     // ---------- Abnahme 3: Roundtrip ----------

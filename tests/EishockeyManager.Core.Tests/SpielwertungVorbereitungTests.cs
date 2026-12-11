@@ -22,7 +22,7 @@ public class SpielwertungVorbereitungTests
         return game;
     }
 
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     /// <summary>
     /// Manager 0 hat den Heimverein, der Gastverein von Manager 1 ist nicht spielfähig: Manager 0 zieht Zuschauer und Reihen vor

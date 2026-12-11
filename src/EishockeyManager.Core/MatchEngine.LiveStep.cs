@@ -149,8 +149,8 @@ public sealed class LiveMatch
 /// zwei Schritten wirken ab der nächsten Minute: die gerechnete Minute ist abgeschlossen, die nächste liest den neuen Wert
 /// ([ORIGINAL] Datei 0x38ECD–0x38FBE schreibt die Vereinsfelder, gelesen wird erst in der nächsten Rechnung, §10).
 /// <para>
-/// Zufall: Jede Paarung zieht aus dem <see cref="LiveFixture.Random"/> ihrer Vorgabe; der gemeinsame Strom
-/// <see cref="GameState.Random"/> steht dabei für die Original-Ströme (<see cref="GameState.OriginalRandom"/>). Mit einem eigenen Generator je Paarung
+/// Zufall: Jede Paarung zieht aus dem <see cref="LiveFixture.Random"/> ihrer Vorgabe, im Spiel aus den Original-Strömen
+/// (<see cref="GameState.OriginalRandom"/>, <see cref="OriginalStreamRandom"/>). Mit einem eigenen Generator je Paarung
 /// liefert der Minutenschritt ohne Eingriff dieselben Ergebnisse wie <see cref="MatchEngine.PlayWithEvents"/> mit diesem
 /// Generator. Teilen sich Paarungen einen Generator, ziehen sie in der verschränkten Reihenfolge des Originals (0x37A62: Minute
 /// für Minute alle Paarungen, <c>docs/analyse/live-spieltag.md</c>); so rechnet der Ligaspieltag

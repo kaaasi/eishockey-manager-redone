@@ -90,7 +90,11 @@ genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.St
   des HOK verbraucht nichts davon. Die zwei Züge vor dem Hauptmenü bei gesetztem Ereignisbyte (0x54E71, 0x44E3F) gehören zur
   Hauptschleife.
 - **Neues Spiel:** Startpfad, dann `srand(time(0))` Nr. 3 (Datei 0x43A79) nach der Wanderung `[APPROX]` mit der Uhrzeit von Nr. 2
-  (t₃ = Ende der Spielvorbereitung ist nicht gemessen).
+  (t₃ = Ende der Spielvorbereitung ist nicht gemessen). Die Teamwerte des Laders 0x2EF1B zieht ein eigener rand-Strom ab
+  `srand` Nr. 1 und `random(0, 2)` (`[APPROX]` t₁ = t₂, ohne Handbuchfrage); alle Züge der Spielvorbereitung kommen aus dem
+  rand-Strom von `GameState.OriginalRandom`.
+- **Übrige Zugstellen:** `GameState.Random` ist kein eigener Generator mehr, sondern eine Übergangsschnittstelle vom Typ `Random`
+  auf den rand-Strom (`OriginalStreamRandom`); sie hat keinen Zustand im Spielstand (Feld entfällt in Schema 67).
 
 ## Blöcke im verschlüsselten Strom
 
@@ -545,7 +549,6 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.PlayedMatchDays` | A | `07A9` | nächster Spieltag der Bundesliga − 1 |
 | `GameState.PlayoffResults` | A | `CCB2`, `5CFB+0x40` | alle Spiele der Serien (Teil 4d), Tage aus dem Play-off-Kalender |
 | `GameState.Playoffs` | A | `5CFB+0x40`, `07A9+7`, `CCA3`, `CCA4`, `CCB2` | ab Ende der Hauptrunde: Plätze DGROUP 0x5D3B (0–7, 8–11, 12–13), Runde 0x7B0, Spiel der Runde 0xCCA3, Spiele 0xCCB2 (Teil 4d) |
-| `GameState.Random` | N | – | neue Saat (Regel 6) |
 | `GameState.RankSlotsRecorded` | A | `07A9` | = `PlayedMatchDays` (Platzfelder DGROUP 0x828B sind geschrieben) |
 | `GameState.RelegationGroups` | A | `CFFC`, `CED8+0x48`, `CDB8+0x48`, `CD58+12` | Wettbewerb 1 der Gruppentabellen: Teilnehmer `CFFC`+4 · Gruppe, Paarungen/Tore ab 0xCF20/0xCE00, gespielte Termine aus der Punktsumme; Platzliste `CD88`+12 ergibt sich aus der Tabelle (geprüft, OriginalImportPostseasonTests) |
 | `GameState.Results` | A | `A0CB` | Tore je Liga · 0x210 + Spieltag · 12 + Paarung; Vereine aus dem Spielplan (siehe `Schedules`) |

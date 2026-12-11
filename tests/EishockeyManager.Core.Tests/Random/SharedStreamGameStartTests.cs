@@ -15,11 +15,11 @@ namespace EishockeyManager.Core.Tests;
 public class SharedStreamGameStartTests
 {
     /// <summary>Strom je Manager vor (Offers) und nach (ManagerDone) seinen Werbeangeboten (Datei 0x2A03B–0x2A061).</summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, List<(RngState Before, RngState After)>> s_offers = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, List<(OriginalRandomState Before, OriginalRandomState After)>> s_offers = new();
 
-    private static List<(RngState Before, RngState After)> Offers(Steps steps) => s_offers.GetOrCreateValue(steps);
+    private static List<(OriginalRandomState Before, OriginalRandomState After)> Offers(Steps steps) => s_offers.GetOrCreateValue(steps);
 
-    private sealed record Steps(Dictionary<NewGame.StartStep, RngState> Stream,
+    private sealed record Steps(Dictionary<NewGame.StartStep, OriginalRandomState> Stream,
         Dictionary<NewGame.StartStep, List<(int Strain, int Trend, int Control, int Age, int Over, int Under, int Condition, int Technique, int Form)>> Squads);
 
     private static (GameState Game, Steps Steps) Create(int seed, GameDuration duration, params int[] clubs) =>
@@ -61,7 +61,7 @@ public class SharedStreamGameStartTests
     {
         var (game, steps) = Create(3, GameDuration.Unbegrenzt, 2, 14);
         var layout = TransferPoolLayout.Original;
-        var sim = GameRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
+        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
         for (var i = 1; i < layout.Size; i++)
             TransferPoolRules.RollStartValues(new Player { Name = "", Role = layout.RoleOf(i) }, sim);
         var expected = new List<(int, int, int, int, int, int)>();
@@ -110,7 +110,7 @@ public class SharedStreamGameStartTests
         var (game, steps) = Create(database, 3, GameDuration.Unbegrenzt, cologne);
         var names = game.TransferMarket.DatabaseNames.ToDictionary(n => (n.Club, n.Slot), n => n.Name);
         var layout = TransferPoolLayout.Original;
-        var sim = GameRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
+        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
         for (var i = 1; i < layout.Size; i++)
             TransferPoolRules.RollStartValues(new Player { Name = "", Role = layout.RoleOf(i) }, sim);
         int[] bounds = [0, 2, 12, 25];
@@ -163,7 +163,7 @@ public class SharedStreamGameStartTests
     {
         const int seed = 3;
         var (game, steps) = Create(seed, GameDuration.Unbegrenzt, 2, 14);
-        var sim = GameRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
+        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
         var places = NewGame.StartOrder(seed);
         var start = SquadSetup.StartBase(League.Bundesliga, StartStrength.Mittelfeld);
         var expected = new List<(int, int, int)>();
@@ -173,7 +173,7 @@ public class SharedStreamGameStartTests
             // A464: Nach Preis und Gehalt zieht jeder Manager seine Werbeangebote (Datei 0x2A03B–0x2A061) – der
             // nächste Durchlauf beginnt nach ihnen.
             if (index > 0)
-                sim = GameRandom.FromState(Offers(steps)[index - 1].After);
+                sim = OriginalStreamRandom.FromState(Offers(steps)[index - 1].After);
             int r;
             do
                 r = sim.Next(12);
@@ -209,7 +209,7 @@ public class SharedStreamGameStartTests
     {
         const int seed = 5;
         var (game, steps) = Create(seed, GameDuration.EineSaison, 2);
-        var sim = GameRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
+        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
         int r;
         do
             r = sim.Next(12);
@@ -234,7 +234,7 @@ public class SharedStreamGameStartTests
     /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) und in ihr nichts aus dem Strom (auch keine Saat einer
     /// Pokalquelle mehr): keine Mischung vor dem Spielplan
     /// (das Original mischt dort nicht), Computerkader aus der eigenen Quelle (ohne Gegenstück), Tendenz und +0x19 nicht ein
-    /// zweites Mal. Die Wanderung zieht lrandom. Der Markt (Datei 0x43A83 → 0x057E3, Datei 0x43A9F → 0x494EF) zieht nach der
+    /// zweites Mal. Die Wanderung zieht lrandom, danach setzt <c>srand</c> Nr. 3 rand neu. Der Markt (Datei 0x43A83 → 0x057E3, Datei 0x43A9F → 0x494EF) zieht nach der
     /// Wanderung aus dem Strom.
     /// </summary>
     [Fact]
@@ -243,8 +243,9 @@ public class SharedStreamGameStartTests
         var (game, steps) = Create(3, GameDuration.Unbegrenzt, 2, 14);
 
         Assert.Equal(steps.Stream[NewGame.StartStep.Rest], steps.Stream[NewGame.StartStep.Drift]);
-        // [ORIGINAL] Die Wanderung 0x9D1B zieht nur lrandom (GameState.OriginalRandom), nicht aus diesem Strom.
-        Assert.Equal(steps.Stream[NewGame.StartStep.Drift], steps.Stream[NewGame.StartStep.Market]);
+        // [ORIGINAL] Die Wanderung 0x9D1B zieht nur lrandom; danach srand(time(0)) Nr. 3 (Datei 0x43A79, Saat 3).
+        Assert.NotEqual(steps.Stream[NewGame.StartStep.Drift].LRandom, steps.Stream[NewGame.StartStep.Market].LRandom);
+        Assert.Equal(3L, (long)steps.Stream[NewGame.StartStep.Market].Rand);
         Assert.NotEqual(steps.Stream[NewGame.StartStep.Market], steps.Stream[NewGame.StartStep.Turn]);
         Assert.NotEmpty(game.TransferMarket.Listings);
     }

@@ -18,7 +18,7 @@ public class MarketTickRollOrderTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     /// <summary>Spielt bis <paramref name="until"/> erfüllt ist (Manager behalten Kader und Geld, der Test prüft den Ablauf).</summary>
     private static void PlayUntil(GameState game, Func<GameState, bool> until)
@@ -261,7 +261,7 @@ public class MarketTickRollOrderTests
         var seen = new List<GameState.SeasonEndCheckpoint>();
         List<ClubTeamValues?>? beforeDrift = null;
         int? driftStart = null;
-        GameRandom? afterDrift = null;
+        OriginalStreamRandom? afterDrift = null;
         GameState.SeasonEndObserver = (step, g) =>
         {
             seen.Add(step);

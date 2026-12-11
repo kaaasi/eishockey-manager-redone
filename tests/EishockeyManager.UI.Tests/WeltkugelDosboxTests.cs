@@ -16,7 +16,7 @@ public class WeltkugelDosboxTests
     private static readonly MenuTile HighscoreTile = MenuTiles.Small[0][5];
 
     /// <summary>Spiel auf synthetischer Datenbank (ohne Originaldaten) im Modus 1, 2 oder 4.</summary>
-    private static GameState Synthetic(GameMode mode)
+    private static GameState Synthetic(GameMode mode, int seed = 3)
     {
         var data = new byte[Formats.ClubDatabase.FileLength];
         for (var i = 0; i < Formats.ClubDatabase.ClubsWithSquad; i++)
@@ -39,7 +39,7 @@ public class WeltkugelDosboxTests
         // 0x43A8C sowie Pokalspiele); ändert sich eine davon, ist die Saat neu zu suchen.
         // Saat 3 statt 28 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 28 wird der Manager nicht in vier Saisons Bundestrainer, unter 1–40 erfüllen 3, 5, 7, 8 … die
         // Vorbedingung.
-        var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 3);
+        var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, seed);
         Assert.Equal(mode, game.Mode);
         // Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
         // (0x98F8: Managerverein spielt sonst mit den Werten seiner Spieler).
@@ -326,7 +326,8 @@ public class WeltkugelDosboxTests
     [InlineData(GameMode.Full)]
     public void MultiSeason_ActiveCoach_FirstFriendlySetsEnergy(GameMode mode)
     {
-        var game = Synthetic(mode);
+        // Modus 4 mit Saat 2: bei 3 wird der Manager in keiner Saison Bundestrainer (alle Zugstellen aus den Original-Strömen).
+        var game = Synthetic(mode, mode == GameMode.Full ? 2 : 3);
         var first = game.Season;
         var seasonsWithFriendly = new HashSet<int>();
         for (var guard = 0; game.Season < first + 4; guard++)

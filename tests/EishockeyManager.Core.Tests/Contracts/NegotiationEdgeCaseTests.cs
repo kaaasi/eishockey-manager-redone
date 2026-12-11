@@ -57,7 +57,7 @@ public class NegotiationEdgeCaseTests
 
         Assert.Equal((2, 4_000, 0), (p.ContractYears, p.MonthlySalary, p.NegotiationLock));
         Assert.Equal(money, manager.Money);
-        Assert.Equal(GameRandom.FromState(state).Next(), game.Random.Next()); // kein Zug verbraucht
+        Assert.Equal(OriginalStreamRandom.FromState(state).Next(), game.Random.Next()); // kein Zug verbraucht
         Assert.Equal(["Dieser Betrag ist", "nicht erlaubt (unfair) !"], Contracts.Message(NegotiationResult.Unfair, p));
     }
 

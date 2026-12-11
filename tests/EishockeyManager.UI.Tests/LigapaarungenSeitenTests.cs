@@ -13,7 +13,7 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class LigapaarungenSeitenTests
 {
-    private static GameState Synthetic()
+    private static GameState Synthetic(int seed = 3)
     {
         var data = new byte[Formats.ClubDatabase.FileLength];
         for (var i = 0; i < Formats.ClubDatabase.ClubsWithSquad; i++)
@@ -26,7 +26,7 @@ public class LigapaarungenSeitenTests
         // Saat 3: Bei Saat 2 läuft der Schritt nach der Hauptrunde bis hinter das erste Spiel der Aufstiegsrunde (Vorbedingung
         // verfehlt), bei 3 nicht. Welche Saat passt, hängt am gesamten Zufallsverlauf (Würfe aus dem gemeinsamen Strom, etwa
         // verschränkte Liga- und Pokaltermine 0x37A62 und Stadionschäden je Manager 0x3CFA0, Datei 0x3D330); die Probe hängt an der Saat.
-        return NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 3);
+        return NewGame.Create(Formats.ClubDatabase.Parse(data), setup, seed);
     }
 
     private static InputState Click(int x, int y) => new() { MouseX = x, MouseY = y, LeftClick = true };
@@ -246,7 +246,7 @@ public class LigapaarungenSeitenTests
     [Fact]
     public void PromotionPage_ShowsDatesBeforeGames_AndResultsAfter()
     {
-        var game = Synthetic();
+        var game = Synthetic(1); // Saat 1: Vorbedingung wie oben (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
         PlayRegularSeason(game);
         var group = game.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);
         var page = PromotionRoundPage.Of(game, group);

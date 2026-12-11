@@ -185,7 +185,7 @@ public class ComputerClubTransferEffectsTests
             var player = game.Clubs[a.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
             Assert.Equal(TransferResult.Accepted, market.Offer(game, a, player));
             var listing = market.ListingOf(player)!;
-            var twin = GameRandom.FromState(game.Random.Capture());
+            var twin = OriginalStreamRandom.FromState(game.Random.Capture());
             // kaderplatz-werte: der neue Kaderplatz der Leihe zieht Belastung, Tendenz und Leihgehalt (0x477E7 → 0x42CB1).
             _ = SquadSlotRules.Roll(twin);
             SquadSlotRules.ConsumeLoanSalary(twin);

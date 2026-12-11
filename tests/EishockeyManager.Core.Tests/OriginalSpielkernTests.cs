@@ -4,7 +4,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Spielkern aus den Original-Strömen: die Spielrechnung (<c>MatchEngine*</c>) zieht <c>random(lo, hi)</c> aus rand und
-/// <c>lrandom(lo, hi)</c> aus lrandom (<see cref="GameState.OriginalRandom"/>), nicht aus <see cref="GameState.Random"/>;
+/// <c>lrandom(lo, hi)</c> aus lrandom (<see cref="GameState.OriginalRandom"/>);
 /// Aufwärmen 0x25AF9 vor jedem Drittel (Datei 0x37A8C–0x37A92).
 /// </summary>
 public class OriginalSpielkernTests
@@ -15,7 +15,7 @@ public class OriginalSpielkernTests
 
     /// <summary>
     /// Die Spielrechnung zieht aus den Original-Strömen. Die Spielabrechnung 0x544C0 der Managervereine (Zuschauer, Reihen;
-    /// <c>MatchGate.cs</c>) zieht noch aus <see cref="GameState.Random"/>, sie ist keine Datei des Spielkerns.
+    /// <c>MatchGate.cs</c>) zieht über die Übergangsschnittstelle <see cref="GameState.Random"/> ebenfalls aus rand.
     /// </summary>
     [Fact]
     public void Ligaspieltag_ZiehtAusDenOriginalStroemen()
@@ -58,25 +58,26 @@ public class OriginalSpielkernTests
     public void EigenerGenerator_LaesstOriginalStroemeUnberuehrt()
     {
         var game = TestGames.Create(3);
-        var original = game.OriginalRandom.Capture();
+        var lrandom = game.OriginalRandom.LRandom.State;
         var own = new Random(5);
         var fixtures = FirstLeagueDay(game).Select(f => f with { Random = own }).ToList();
 
         MatchEngine.PlayMatchDay(game, fixtures);
 
-        Assert.Equal(original, game.OriginalRandom.Capture());
+        // Die Spielabrechnung 0x544C0 (MatchGate.cs) zieht rand über GameState.Random; lrandom zieht nur die Spielrechnung.
+        Assert.Equal(lrandom, game.OriginalRandom.LRandom.State);
     }
 
     [Fact]
     public void Wanderung_ZiehtNurLRandom()
     {
         var game = TestGames.Create(3);
-        var before = game.Random.Capture();
+        var before = game.OriginalRandom.Rand.State;
         using var log = Draws.Record();
 
         MatchEngine.DriftTeamValues(game, TeamValueDrift.Weekly);
 
-        Assert.Equal(before, game.Random.Capture());
+        Assert.Equal(before, game.OriginalRandom.Rand.State);
         Assert.NotEmpty(log.Entries);
         Assert.All(log.Entries, e => Assert.Equal(DrawSource.LRandom, e.Source));
     }

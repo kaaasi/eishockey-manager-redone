@@ -104,7 +104,7 @@ public class TransferOriginalVertragTests
     public void Negotiate_TooLongAndTooShort_FailAndLock()
     {
         var (game, manager, _, p) = Setup();
-        var twin = GameRandom.FromState(game.Random.Capture());
+        var twin = OriginalStreamRandom.FromState(game.Random.Capture());
 
         Assert.Equal(NegotiationResult.TooLong, Contracts.Negotiate(game, manager, p, 5, 0, false, false));
         Assert.Equal(R(twin, 10, 18), p.NegotiationLock);
@@ -212,7 +212,7 @@ public class TransferOriginalVertragTests
             var (game, manager, club, p) = Setup(seed);
             var value = SalaryValue(game, club, p, manager.Level);
             var offer = value * (100 + seed * 2) / 300; // 102–180 % des Werts um die Grenze (Rest 98 %, 3 Jahre: W = 127)
-            var twin = GameRandom.FromState(game.Random.Capture());
+            var twin = OriginalStreamRandom.FromState(game.Random.Capture());
             var expected = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.ContractSeasonRemaining, false,
                 p.Age, twin);
             var result = Contracts.Negotiate(game, manager, p, 3, offer, false, demandFilled: false);

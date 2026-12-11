@@ -28,7 +28,7 @@ public class SeasonEndEventsAccountTests
         // (Ranglisten und Einzelprämien über den Pool 0x25E30, dessen Spieler der Computervereine nach dem Spieltag ihre Werte
         // bekommen: 0x5028/0x4DB6; Spielrechnung aus den Original-Strömen). Unter 1–22 haben beide Manager nur bei 12 eine
         // Prämie. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 12);
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 6); // Saat 6 statt 12: alle Zugstellen aus den Original-Strömen
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));

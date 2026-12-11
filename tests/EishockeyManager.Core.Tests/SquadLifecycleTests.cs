@@ -79,7 +79,7 @@ public class SquadLifecycleTests
     [Fact]
     public void R211_OfferedPlayer_CanBeExtended_AndStaysAfterSeasonChange()
     {
-        var game = TestGames.Create();
+        var game = TestGames.Create(1); // Saat 1: ein Verlängerungsangebot liegt vor; die Probe hängt an der Saat
         PlaySeason(game);
         game.StartNextSeason();
         var extended = new Dictionary<Player, int>();

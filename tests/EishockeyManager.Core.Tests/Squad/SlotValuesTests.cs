@@ -9,7 +9,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SlotValuesTests
 {
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     private static (GameState Game, Manager Manager, Club Club, TransferMarket Market, TransferListing Listing) MarketGame()
     {

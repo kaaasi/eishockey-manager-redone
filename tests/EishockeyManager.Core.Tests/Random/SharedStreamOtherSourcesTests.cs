@@ -11,7 +11,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SharedStreamOtherSourcesTests
 {
-    private sealed record Steps(Dictionary<NewGame.StartStep, RngState> Stream, Dictionary<int, int> StrengthAtEuropeDraw);
+    private sealed record Steps(Dictionary<NewGame.StartStep, OriginalRandomState> Stream, Dictionary<int, int> StrengthAtEuropeDraw);
 
     private static (GameState Game, Steps Steps) Create(int seed, Action<GameSetup>? configure, params int[] clubs)
     {
@@ -91,7 +91,7 @@ public class SharedStreamOtherSourcesTests
     public void GameStart_EuropeanCup_DrawnAfterPoolBeforeManagers()
     {
         var (game, steps) = Create(3, null, 2, 14);
-        var sim = GameRandom.FromState(steps.Stream[NewGame.StartStep.EuropeanCup]);
+        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.EuropeanCup]);
         var expected = SimulateEuropeDraw(sim, steps.StrengthAtEuropeDraw, game.Clubs.Count, [EuropeanCup.InitialChampion]);
 
         Assert.Equal(expected, game.EuropeanCup!.Draw);
@@ -107,7 +107,7 @@ public class SharedStreamOtherSourcesTests
     public void GameStart_DebCup_DrawnBetweenPoolDistributionAndFirstListing()
     {
         var (game, steps) = Create(3, null, 2, 14);
-        var sim = GameRandom.FromState(steps.Stream[NewGame.StartStep.DebCup]);
+        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.DebCup]);
         var expected = SimulateDebDraw(sim, game);
 
         Assert.Equal(expected, game.DebCup!.Draw);
@@ -151,7 +151,7 @@ public class SharedStreamOtherSourcesTests
         var (game, _) = Create(5, null, 2);
         game.WorldCup!.MixForNextSeason(new GameRandom(1)); // Stand nach dem 29. April (eigene Quelle: der Strom hier bleibt)
         var strength = game.Clubs.Where(c => c.Index >= EuropeanCup.FirstOpponent).ToDictionary(c => c.Index, c => SpectatorRules.Strength(game, c));
-        var sim = GameRandom.FromState(game.Random.Capture());
+        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
         var order = game.WorldCup.NextOrder!.ToList();
         var europe = SimulateEuropeDraw(sim, strength, game.Clubs.Count, EuropeanCup.Entrants(game));
         var deb = SimulateDebDraw(sim, game);
@@ -187,8 +187,8 @@ public class SharedStreamOtherSourcesTests
             throw new InvalidOperationException("Kein Pokaltag gefunden.");
         }
 
-        var (a, _) = Create(3, null, 2);
-        var (b, _) = Create(3, null, 2);
+        var (a, _) = Create(4, null, 2);
+        var (b, _) = Create(4, null, 2);
         ToCupDay(a, kind);
         ToCupDay(b, kind);
         Assert.Equal(a.OriginalRandom.Capture(), b.OriginalRandom.Capture());
@@ -220,7 +220,7 @@ public class SharedStreamOtherSourcesTests
         p.ContractYears = 2;
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level);
         var offer = Math.Max(1, value / 30); // weit unter dem Wert: 0x49A3B lehnt nach seinen Würfen ab
-        var sim = GameRandom.FromState(game.Random.Capture());
+        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
         var computer = game.ComputerSquadRandom.Capture();
         var accepted = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.ContractSeasonRemaining, false, p.Age, sim);
 
@@ -246,7 +246,7 @@ public class SharedStreamOtherSourcesTests
         var p = club.Players.First(x => x.Role == Formats.PlayerRole.Forward);
         var buyer = game.Clubs[20];
         p.UnsolicitedOffer = buyer;
-        var sim = GameRandom.FromState(game.Random.Capture());
+        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
         var computer = game.ComputerSquadRandom.Capture();
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level);
         var expected = UnsolicitedOfferRules.AmountThirds(value, false, sim) / 3;
@@ -255,7 +255,7 @@ public class SharedStreamOtherSourcesTests
 
         Assert.Equal(expected, offer!.Amount);
         Assert.Equal(sim.Capture(), game.Random.Capture());
-        Assert.NotEqual(GameRandom.FromState(sim.Capture()).Next(), GameRandom.FromState(computer).Next()); // Probe: zwei verschiedene Folgen
+        Assert.NotEqual(OriginalStreamRandom.FromState(sim.Capture()).Next(), GameRandom.FromState(computer).Next()); // Probe: zwei verschiedene Folgen
         Assert.Equal(computer, game.ComputerSquadRandom.Capture());
     }
 
@@ -292,7 +292,7 @@ public class SharedStreamOtherSourcesTests
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Trainer", Head = 0, ClubIndex = 2 });
-        RngState? after = null, atNationals = null;
+        OriginalRandomState? after = null, atNationals = null;
         var rating = -1;
         List<(AdSlotKind, int, int, int, long, int)>? expected = null, actual = null;
         NewGame.Create(TestGames.CreateDatabase(), setup, 3, (step, g) =>
@@ -300,7 +300,7 @@ public class SharedStreamOtherSourcesTests
             if (step == NewGame.StartStep.Offers)
             {
                 Assert.All(g.Clubs[2].Players, p => Assert.True(p.MonthlySalary > 0)); // nach Preis und Gehalt (Datei 0x29EE4)
-                var sim = GameRandom.FromState(g.Random.Capture());
+                var sim = OriginalStreamRandom.FromState(g.Random.Capture());
                 rating = SponsorRating.Compute(g, g.Managers[0], sim);
                 expected = SimulateOffers(sim, rating);
                 after = sim.Capture();
@@ -328,7 +328,7 @@ public class SharedStreamOtherSourcesTests
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Trainer", Head = 0, ClubIndex = 2 });
-        RngState? before = null, atTurn = null;
+        OriginalRandomState? before = null, atTurn = null;
         List<(long Base, int Price)>? actual = null;
         NewGame.Create(TestGames.CreateDatabase(), setup, 3, (step, g) =>
         {
@@ -340,7 +340,7 @@ public class SharedStreamOtherSourcesTests
                 actual = g.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
             }
         });
-        var sim = GameRandom.FromState(before!);
+        var sim = OriginalStreamRandom.FromState(before!.Value);
         var expected = StockMarket.Create(sim);
 
         Assert.Equal(expected.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList(), actual);
@@ -358,7 +358,7 @@ public class SharedStreamOtherSourcesTests
         var (game, _) = Create(3, null, 2);
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
-        var sim = GameRandom.FromState(game.Random.Capture());
+        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
         var ticks = R(sim, TalentScout.MinTicks, TalentScout.MaxTicks);
         if (R(sim, 0, 3) == 0)
             ticks += TalentScout.ExtraTicks;
@@ -378,7 +378,7 @@ public class SharedStreamOtherSourcesTests
     {
         var (a, _) = Create(3, null, 2);
         var (b, _) = Create(3, null, 2);
-        var sim = GameRandom.FromState(b.Random.Capture());
+        var sim = OriginalStreamRandom.FromState(b.Random.Capture());
         b.Stocks.Advance(sim);
 
         a.AdvanceStocks();

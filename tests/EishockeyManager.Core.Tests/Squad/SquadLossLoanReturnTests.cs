@@ -62,7 +62,7 @@ public class SquadLossLoanReturnTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Aktiv", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "Passiv", Head = 1, ClubIndex = 14 });
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 22);
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1); // Saat 1 statt 22 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
         var lost = 0;
         for (var change = 0; change < 4; change++)
         {

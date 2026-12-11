@@ -12,7 +12,7 @@ public static class NewGame
 
     /// <summary>
     /// Spielstart in der Reihenfolge des Originals – alle Würfe mit Gegenstück im Original aus
-    /// dem gemeinsamen Strom <see cref="GameState.Random"/>:
+    /// dem rand-Strom des Originals (<see cref="GameState.OriginalRandom"/>):
     /// <list type="number">
     /// <item>[ORIGINAL] Lader 0x2EF1B (Datei 0x439BB), Ligamischung (Datei 0x43A17, <see cref="StartOrder"/>).</item>
     /// <item>[ORIGINAL] Spielvorbereitung 0x28165, neues Spiel: Poolaufbau 0x5AF50 (Aufruf Datei 0x29896) samt den Kaderplätzen der
@@ -33,14 +33,20 @@ public static class NewGame
     /// Manager in der Managerschleife (Datei 0x2A03B–0x2A061), 90 Börsentage nach dem ersten Listenwechsel (Datei 0x43AD5).
     /// </summary>
     /// <param name="seed"><c>time(0)</c> beim Programmstart (<see cref="OriginalClock"/>): Startwert der Original-Ströme (untere 16 Bit)
-    /// und Saat von <see cref="GameState.Random"/>.</param>
+    /// und Saat der Computerkader (<see cref="SquadSetup.FinishStartSquads"/>).</param>
     /// <param name="observer">Nur Tests: wird an den Grenzen der Schritte gerufen (Strom und Zustand dort).</param>
     internal static GameState Create(ClubDatabase database, GameSetup setup, int seed, Action<StartStep, GameState>? observer)
     {
-        var random = new GameRandom(seed);
+        // [ORIGINAL] Lader 0x2EF1B beim Titelbild nach srand(time(0)) Nr. 1 (Datei 0x43858) und random(0, 2) (Datei 0x43864);
+        // [APPROX] Uhrzeit t₁ = t₂ und ohne die Züge der Handbuchfrage (0x4CD46): beide hängen an der Dauer der Eingaben.
+        var title = new OriginalRandom();
+        title.Rand.Seed(seed);
+        title.Rand.Next(0, 2);
         // [ORIGINAL] Startpfad bis zur Spielvorbereitung (Datei 0x439F5–0x43A5E): beide Original-Ströme ab srand(time(0)) Nr. 2.
+        // Alle Züge der Spielvorbereitung kommen aus dem rand-Strom (analyse/zufall-zugkarte.md „Spielstart“, Schritte 1–5).
         var original = new OriginalRandom();
         var startMix = original.StartProgram(seed);
+        var random = original.AsRandom();
 
         var clubs = database.Clubs.Select(c =>
         {
@@ -62,7 +68,7 @@ public static class NewGame
             return club;
         }).ToList();
         // A106: [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
-        MatchEngine.LoadTeamValues(clubs, random, database.Clubs
+        MatchEngine.LoadTeamValues(clubs, title.AsRandom(), database.Clubs
             .Where(c => c.Strengths.Defense == c.Strength && c.Strengths.Attack != 0).ToDictionary(c => c.Index, c => (int)c.Strengths.Attack)); // A105/A836
 
         var places = startMix.Places.ToArray(); // R-K5: Ligamischung vor der Spielvorbereitung (Datei 0x43A17)
@@ -76,7 +82,6 @@ public static class NewGame
             Clubs = clubs,
             Managers = managers,
             Schedules = schedules,
-            Random = random,
             OriginalRandom = original,
         };
 
@@ -265,8 +270,8 @@ public static class NewGame
     /// [ORIGINAL] Europapokal-Zeile 1 beim Spielstart: Die Tabelle DGROUP 0x5CFB ist noch leer (Startwert 0, DGROUP 0x5CF4 = 0
     /// → 64 Einträge 0), gefüllt wird sie erst nach der Spielvorbereitung (0x341AB über Datei 0x43A8C). Der Filter trifft
     /// also genau **Platz 0**, nicht den Deutschen Meister (U15-c, <c>docs/archiv/analyse/re-runde-14.md</c>; FILE01/09/10: kein
-    /// Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem gemeinsamen Strom
-    /// <see cref="GameState.Random"/> an der Stelle des Originals – in der Managerschleife nach dem Pool (Datei 0x29C91).
+    /// Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem
+    /// rand-Strom (<see cref="GameState.OriginalRandom"/>) an der Stelle des Originals – in der Managerschleife nach dem Pool (Datei 0x29C91).
     /// </summary>
     /// <returns>Tauschpartner (auch der Verein selbst bei r = v) oder null, wenn der Verein bleibt.</returns>
     internal static int? PlaceInStartLeague(IReadOnlyList<Club> clubs, int club, League league,

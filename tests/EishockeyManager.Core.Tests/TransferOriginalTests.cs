@@ -47,7 +47,7 @@ public class TransferOriginalTests
             manager.Money = 10_000_000;
             var listing = game.TransferMarket.Listings[0];
             var offer = listing.Price * 8 / 10;
-            var twin = GameRandom.FromState(game.Random.Capture());
+            var twin = OriginalStreamRandom.FromState(game.Random.Capture());
             var expected = TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(offer), false, twin);
             if (expected)
             {
