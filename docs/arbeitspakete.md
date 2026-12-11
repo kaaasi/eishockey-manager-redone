@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, Entscheidungen offen)
+## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, R31-D1 = A, übrige Entscheidungen offen)
 
 Runde 30 abgeschlossen am 11.12.2026: [archiv/runde-30.md](archiv/runde-30.md). Auftrag und Entscheidungen:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md), R30-D1 = C (alle Punkte P1–P9 vor v1.0), R30-D2 = A (Original-Zufall
@@ -52,6 +52,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
     innerhalb eines Tages, Integrationsaufwand.
   - D) In Runde 31 nur `zufall-kern`, Rest in Runde 32 vor P2. + kleinere Runde; − verschiebt P2 und den Verlaufsvergleich.
   - **Empfehlung A:** Zugfolge eines Tages bleibt in einer Hand, Reviews bleiben prüfbar.
+  - **Entscheidung Nutzer 11.12.2026: A.**
 - **R31-D2 – Zufallszustand nach dem Laden eines HOK und beim Spielstart.** Das HOK enthält keinen Zustand; im Original hängt er
   an der Uhr beim Programmstart und an den Zügen bis zum Laden (u. a. Handbuchfrage, die das Remake nicht zeigt).
   - A) Wie im Original: Startzustand aus DOS-Datum und -Uhrzeit (Standard: Uhr des Rechners; `emtool` und Tests mit fester
