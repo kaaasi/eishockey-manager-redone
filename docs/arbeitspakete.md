@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Planung offen)
+## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, Entscheidungen und Go 11.12.2026)
 
 Runde 30 abgeschlossen am 11.12.2026: [archiv/runde-30.md](archiv/runde-30.md). Auftrag und Entscheidungen:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md), R30-D1 = C (alle Punkte P1–P9 vor v1.0), R30-D2 = A (Original-Zufall
@@ -18,6 +18,217 @@ veröffentlichen).
 **Inhalt Runde 31 (R30-D5 = A):** P1 Original-Zufall (inkl. N6-Quellen A061, A271, A274, A438, A452), P3 Bytevergleich HOK
 (Rundreise, Diff-Befehl), P9-Ausbau (Verlaufsvergleich Original/Remake über N Tage mit fester DOS-Uhr; #1198; DOSBox übernimmt
 die Systemzeit des Hosts, notfalls DOSBox Staging). Dazu die Befunde aus dem Pixelabgleich #1235–#1240 und #1219 (Pool-Kondition).
+
+**Ausgangslage (Base `main` `1bf7987`):** `GameRandom` (Knuth-Nachbau von `System.Random`, `Core/Rng.cs`) wird in 12 Core-Dateien
+erzeugt oder gesichert, rund 140 Zugstellen in 70 Core-Dateien; `LRandomCycle` ersetzt lrandom-Folgen durch Häufigkeiten
+(`[APPROX]`); weitere `new Random(…)` in `Highscore.cs`, `PlayerDataWindow.cs`, `DebCupDrawLive.cs`. Das HOK enthält **keinen**
+Zufallszustand (`formate/spielstand-original.md` „Zufallszustand“); das Original ruft `srand(time(0))` nur beim Programmstart
+(Datei 0x25B31, Zustand DGROUP 0x5984), lrandom hat einen eigenen Langwort-Zustand (DGROUP 0xE017). Mit fester DOS-Uhr startet
+das Original reproduzierbar (`analyse/dosbox-probe.md`: 08:00:00 gibt immer dieselbe Handbuchfrage). Die Rundreise HOK → Remake →
+HOK erlaubt noch 72 Abweichungsregeln (`OriginalExportRoundTripTests.Allowed`; ungedeutete Bytes, Reste, Drittel-DM-Rundung,
+Vorsaisonwerte), drei Stände sind ausgenommen.
+
+**Regeln der Runde:** wie Runde 30 (Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits,
+höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach `prozess/zusammenarbeit.md`
+§5 Punkt 7, kein Code aus OpenEM, keine Originaldaten oder Bilder im Code-Repo, kein `markerliste.py --write`). Zusätzlich:
+
+- **Spielstände** dürfen bis v1.0 inkompatibel werden (R30-D1 = C); neue Schemanummer ohne Migration, Spuren mit Schemawechsel
+  nacheinander mergen (`prozess/anhang.md` F).
+- **Abdrücke** (`RngTwinProbeTests`, Mehrsaison-Sollwerte) ändern sich mit dem Zufall vollständig: Begründung einmal im PR, nicht
+  im Code (`AGENTS.md` §2 Nr. 8); jede neue Sollzahl stammt aus einem Lauf am Head, nie aus dem Kopf.
+- **Zugreihenfolge:** jeder Zug im Code mit `[ORIGINAL]` und Fundstelle aus der Zugkarte (`re-zufall`) oder `[APPROX]` mit Grund.
+- Neue Befunde ohne P0/P1 als P3-Issue an `p3-reste`; P0/P1 oder Verhaltensänderung erst nach Vorlage beim Nutzer.
+
+**Entscheidungen für den Nutzer** (Problem, Möglichkeiten, Empfehlung):
+
+- **R31-D1 – Zuschnitt P1.** P1 berührt rund 140 Zugstellen; eine Spur hat höchstens drei Fortsetzungen, parallele Spuren
+  kollidieren in den Abdrücken und im gemeinsamen Strom.
+  - A) Zwei Spuren nacheinander: `zufall-kern` (Generatoren, Zustand, Protokoll, Spielstart/Import, Spielkern), dann
+    `zufall-regeln` (Tagesablauf, Transfer/Kader, Saison, Wettbewerbe, Finanzen, Nationalteam, N6-Quellen). + je Spur überschaubar,
+    Kern früh geprüft; − zwei Erstreviews, Abdrücke zweimal neu.
+  - B) Eine Spur mit fünf Teilen. + ein Review, Abdrücke einmal; − drei Fortsetzungen reichen wahrscheinlich nicht, später Review
+    eines sehr großen Diffs.
+  - C) `zufall-kern`, danach drei Bereichsspuren parallel. + schneller; − Konflikte in gemeinsamen Tests und in der Zugfolge
+    innerhalb eines Tages, Integrationsaufwand.
+  - D) In Runde 31 nur `zufall-kern`, Rest in Runde 32 vor P2. + kleinere Runde; − verschiebt P2 und den Verlaufsvergleich.
+  - **Empfehlung A:** Zugfolge eines Tages bleibt in einer Hand, Reviews bleiben prüfbar.
+  - **Entscheidung Nutzer 11.12.2026: A.**
+- **R31-D2 – Zufallszustand nach dem Laden eines HOK und beim Spielstart.** Das HOK enthält keinen Zustand; im Original hängt er
+  an der Uhr beim Programmstart und an den Zügen bis zum Laden (u. a. Handbuchfrage, die das Remake nicht zeigt).
+  - A) Wie im Original: Startzustand aus DOS-Datum und -Uhrzeit (Standard: Uhr des Rechners; `emtool` und Tests mit fester
+    Uhrzeit), die Züge bis zum Laden bzw. Spielstart nach der Zugkarte verbrauchen – auch die der Handbuchfrage, ohne Anzeige.
+    + Verlaufsvergleich mit DOSBox möglich, A560 wird `[ORIGINAL]`; − Züge vor dem Laden müssen vollständig belegt sein.
+  - B) Wie A, aber ohne die Züge der Handbuchfrage. + einfacher; − Original und Remake laufen ab dem ersten Zug auseinander.
+  - C) Fester Startwert je Import. + reproduzierbar; − nie gleich mit dem Original.
+  - D) Zustand aus dem Inhalt des HOK (Prüfsumme). + ohne Uhr reproduzierbar; − ebenfalls nie gleich mit dem Original.
+  - **Empfehlung A:** nur so ist der Verlaufsvergleich (P9-Ausbau, P2) zugexakt; ein Remake-Spielstand sichert den Zustand selbst.
+  - **Entscheidung Nutzer 11.12.2026: A.**
+- **R31-D3 – Drittel-DM (#1240, Konto/Werbung/Gehalt in der Rundreise).** N1 = B (Runde 20) führt Beträge in ganzen DM; das
+  Original rechnet in Drittel-DM. Folge: 5 DM Abweichung nach einer Saison (#1240), mehrere Rundungsregeln in der Rundreise.
+  - A) Intern Drittel-DM wie im Original, Anzeige wie im Original (N1 = B nur für die Anzeige). + bytegleich, Verlauf ohne
+    Rundungsrauschen; − Umbau aller Beträge und Buchungen (eigene Spur `drittel-dm`).
+  - B) Ganze DM bleiben; Diff und Verlaufsvergleich tolerieren Rundung. + kein Umbau; − Konten driften, Verlauf nie exakt.
+  - C) Nur Konto und Verträge führen einen Drittel-Rest. + kleiner; − zwei Rechenarten nebeneinander.
+  - D) Entscheidung nach dem Verlaufsvergleich (`dosbox-verlauf` Teil 2), wenn die Größe der Abweichung bekannt ist. + Entscheidung
+    mit Daten; − Rundreise bleibt bis dahin mit Rundungsregeln.
+  - **Empfehlung A:** Ziel der Runden 31/32 ist Zug- und Bytegleichheit; B und C lassen bekannte Abweichungen dauerhaft stehen.
+  - **Entscheidung Nutzer 11.12.2026: A.**
+- **R31-D4 – Ungedeutete Bytes und Reste in der Rundreise (P3).** Viele erlaubte Abweichungen sind keine Spielwerte (Reste
+  gelöschter Nachrichten, Füllbytes, ungedeutete Felder).
+  - A) Rohblock: der Import merkt sich ungedeutete Bytes und Reste, der Export schreibt sie zurück. + sofort bytegleich; − die
+    Rohbytes veralten im Spiel, sagen nichts über Regeln.
+  - B) Jedes Feld in em.exe deuten, Regelliste auf null. + vollständig; − sehr teuer, viele Felder ohne Spielwirkung.
+  - C) Felder mit Spielwirkung oder Anzeige deuten (u. a. #1235–#1239), Reste und Füllbytes per Rohblock; Regelliste nur noch für
+    begründete Rundungs- oder Plattformfälle. + bytegleich, Aufwand dort, wo es zählt; − zwei Wege im Import.
+  - D) Regelliste bleibt, nur der Diff-Befehl kommt. + billig; − Abnahme P3 („bytegleich“) nicht erfüllt.
+  - **Empfehlung C.**
+  - **Entscheidung Nutzer 11.12.2026: B** (abweichend von der Empfehlung): jedes Feld deuten, Regelliste auf null; Reste und
+    Füllbytes bildet das Remake so nach, wie das Original sie hinterlässt. Folge im Zuschnitt: eigene Spur `hok-felder` (Welle 3).
+- **R31-D5 – Gesamtreview am Rundenende.**
+  - A) Risikoorientiert durch ChatGPT wie bisher (`prozess/anhang.md` C). B) Eng: nur Zufall-Umbau, Import/Export und
+    Drittel-DM. C) Keins; der Verlaufsvergleich mit dem Original ersetzt es. D) Erst nach Runde 32 zusammen mit P2.
+  - **Empfehlung B:** die Runde ändert vor allem Zufall und Spielstand; der Verlaufsvergleich deckt nur geladene Stände ab.
+  - **Entscheidung Nutzer 11.12.2026: B.**
+
+**Folge:** Welle 1 `re-zufall`, `hok-bytegleich`, `dosbox-verlauf` Teil 1 parallel (Dateien disjunkt).
+Welle 2 nach Merge von `re-zufall` und `hok-bytegleich`: `zufall-kern` und `drittel-dm` parallel; `zufall-kern` ändert keine
+Finanz-, Vertrags- oder Transferdateien (Übergang über eine Schnittstelle vom Typ `Random`, siehe Spur), `drittel-dm` keine
+Zugstellen. **Merge-Folge:** `drittel-dm` zuerst; danach rebased `zufall-kern` (Fixlauf ohne Befund) und erzeugt Abdrücke und
+Mehrsaison-Sollwerte am neuen Head neu. **Schemawechsel:** jede Spur, die gespeicherten Zustand ändert (`hok-bytegleich` bei neuen
+Importfeldern, `drittel-dm`, `zufall-kern`, `hok-felder`), mergt nacheinander und nimmt nach dem Rebase die nächste freie Nummer
+(`prozess/anhang.md` F); in Welle 3 mergt `hok-felder` vor `zufall-regeln`, wenn beide das Schema ändern. Welle 3 `zufall-regeln` und `hok-felder` parallel (Dateien disjunkt). Welle 4 `dosbox-verlauf` Teil 2 (lokal) und `p3-reste`. Integration in der
+Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 11.12.2026** für alle Spuren von Runde 31 samt Folgeläufen, Modelle wie in der Tabelle; Start nach Merge des Plans.
+
+| Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
+|---|---|---|---|---|
+| `re-zufall` | 1 | Zugkarte em.exe, Startzustand, N6-Quellen, #1219 Fundstelle | Opus 5.5, Review Sonnet 5.5 | Disassembly, Nachbildung als Beleg |
+| `hok-bytegleich` | 1 | P3: Diff-Befehl, #1235–#1239, Rundreise bytegleich | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Feldkarte |
+| `dosbox-verlauf` | 1 (Teil 1), 4 (Teil 2) | P9-Ausbau, #1198, lokale Session JK-NUC6CAY | Opus 5.5, Review Sonnet 5.5 | Original bedienen, Skripte |
+| `zufall-kern` | 2 | P1 Teil A | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge |
+| `drittel-dm` | 2 | #1240, Beträge in Drittel-DM | Opus 5.5, Erstreview Opus 5.5 | Finanzen, Saisonwechsel |
+| `zufall-regeln` | 3 | P1 Teil B, #1219 | Opus 5.5, Erstreview Opus 5.5 | Spielregeln, Zugfolge |
+| `hok-felder` | 3 | P3 Rest (D4 = B): alle Regeln der Rundreise deuten | Opus 5.5, Erstreview Opus 5.5 | Disassembly, Laden/Speichern |
+| `p3-reste` | 4 | #1187, #1189, #1203, #1221, #1249 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
+
+Plan-Review Sonnet 5.5. Gesamtreview (D5): ChatGPT GPT-6.2 Sol (stärkstes verfügbares Modell für lange Diffs), ergänzend
+Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
+
+### Spur `re-zufall` – Zugkarte des Originals (Welle 1, P1 Grundlage)
+
+- **Ziel:** belegte Grundlage für P1, keine Code-Änderung am Spiel.
+- **Teile:** 1. **Generatoren:** Borland `rand`/`srand` (Datei 0x24DF/0x24CE, Zustand DGROUP 0x5984), `random(n)` des Originals
+  (Formel), lrandom (Datei 0xBFD5, DGROUP 0xE017: Startwert und wo er gesetzt wird); `time(0)` aus DOS-Datum/-Uhrzeit (Zeitzone der
+  Borland-Laufzeit). 2. **Startpfad:** alle Züge von `srand` (Datei 0x25B31) bis „Spielstand geladen“ bzw. „Spielstart“ (Titel,
+  Handbuchfrage, Spielvorbereitung, Ligamischung A560). Beleg: Nachbildung sagt die Handbuchfrage für 08:00:00 aus
+  `analyse/dosbox-probe.md` voraus. 3. **Zugkarte:** jede Aufrufstelle von rand/random/lrandom mit Funktion (Funktionskarte
+  `re-abdeckung.md`), Bereich, Bedingung, zugehöriger Remake-Stelle; Reihenfolge der Züge innerhalb eines Tages (Tagesablauf,
+  Spiele, Transfer, Saisonwechsel). 4. **N6-Quellen** A061, A271, A274, A438, A452: gemeinsamer Strom oder eigene Quelle im
+  Original (R30-D2 = A). 5. **#1219:** Fundstelle der Pool-Kondition (Strain) am Saisonwechsel, Vorschlag.
+- **Dateien:** `docs/analyse/zufall-zugkarte.md` (neu), `docs/analyse/zufall-zugkarte.csv` (neu, maschinenlesbar für die
+  Protokolltests: Adresse, Funktion, Bereich, Generator, Remake-Stelle; keine Originalbytes), `tools/reverse-engineering/zufall/`
+  (neu, Nachbildung über die Bytes von em.exe mit Ausgabe), Ergänzungen in `docs/re-abdeckung.md`. Nicht
+  `docs/formate/spielstand-original.md` (Abschnitt „Zufallszustand“ ergänzt `zufall-kern`).
+- **Abnahme:** Skript läuft mit `gamedata/em.exe` und gibt Zugliste und Handbuchfrage aus; jede Zeile der Zugkarte mit Datei-Adresse;
+  offene Stellen als „unbelegt“ markiert (keine Lesart ohne Nachbildung, §5 Punkt 7); Review Sonnet 5.5.
+- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+
+### Spur `hok-bytegleich` – Bytevergleich und Rundreise (Welle 1, P3)
+
+- **Teile:** 1. `emtool hok diff <a.hok> <b.hok> [--toleranz <datei>]`: feldweise mit Namen aus der Feldkarte, Rückgabe 0/1,
+  synthetischer Test. 2. Importlücken (V, Belege #1230): #1236 (Ewige Tabelle, Vereinsgeschichte, WM-Statistik; Hervorhebung des
+  Managers am Zug), #1237 (Taktikwerte), #1238 (Scorer vor dem ersten Spieltag), #1239 (Zugstand und offene Nachrichten),
+  #1235 (Ordnung bei Gleichstand aus den Platzfeldern, A508; em.exe lesen). 3. Regeln in `Allowed`, die Spielwerte betreffen
+  (Vorsaison, Tabellen, Kader, Nachrichten), deuten und abbauen; Rest an `hok-felder`.
+- **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Dateien für importierte Werte in Core
+  (`SaveGame*.cs` nur bei neuen gespeicherten Feldern, Schema siehe Folge), `src/EishockeyManager.Tools/` (`HokDump.cs`,
+  `HokCompare.cs`, neue Datei für `diff`, Aufruf in `Program.cs`/`HokArgs.cs` minimal), `docs/formate/spielstand-original.md`
+  (Feldkarte, nicht Abschnitt „Zufallszustand“),
+  Tests dazu; Anzeige nur, wo ein Import-Befund es verlangt (Ewige Tabelle: Hervorhebung, im PR begründen). Kein Zufall (`Rng*`).
+- **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
+  Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
+- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+
+### Spur `dosbox-verlauf` – Verlaufsvergleich Original/Remake (Welle 1 und 4, P9-Ausbau, lokal JK-NUC6CAY)
+
+- **Teile:** 1. (Welle 1) #1198 B1/B2/B4; Handbuchfrage: automatisch nächste Uhrzeit (+10 s) statt Neustart, Uhrzeit im Protokoll;
+  Ablauf `tage-sichern N`: Stand mit fester Uhr laden, N Tage weiter, nach jedem Tag sichern; Folge FILE-Stände mit Startuhr
+  im Referenz-Repo `original/spielstaende/verlauf/` (selbst ablegen und mergen). 2. (Welle 4, nach `zufall-regeln`) Remake lädt
+  denselben Stand mit derselben Startuhr, spielt N Tage, Export je Tag, `emtool hok diff` gegen das Original; Bericht erster
+  abweichender Tag/Feld/Zug (Zugprotokoll), Abweichungen als Issues für Runde 32.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md` (neu); Szenario in `src/EishockeyManager.Tools/Scenarios/` nur
+  in Teil 2.
+- **Abnahme:** Teil 1: Folge über mindestens 7 Tage aus zwei Läufen mit gleicher Uhr bytegleich (Wiederholbarkeit); Teil 2: Bericht
+  mit Diff je Tag; Review Sonnet 5.5.
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > EM R31 dosbox-verlauf – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur:
+  > `dosbox-verlauf`. Agent: Claude Code (lokal, JK-NUC6CAY). Zuerst in beiden Klonen unter `C:\Github-Repos\`
+  > (`eishockey-manager-redone`, `eishockey-manager-referenz`) `git fetch origin` und `main` auf `origin/main` bringen (nur ohne
+  > lokale Änderungen, sonst Rückfrage). Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen
+  > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
+  > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: nur Teil 1.
+
+- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+
+### Spur `zufall-kern` – Original-Zufall, Kern (Welle 2, P1 Teil A, R31-D1 = A)
+
+- **Teile:** 1. Generatoren `rand`/`random(n)`/lrandom als eigene Klassen nach der Zugkarte, Zustand im Spielstand (neue
+  Schemanummer), Zugprotokoll mit Bereichsnamen (`Draws.Scope("…")`, nur Test/Debug, ohne Verbrauch). 2. Startzustand nach D2
+  (Spielstart, HOK-Import, `emtool`/Tests mit fester Uhr); A560. 3. Spielkern: `MatchEngine*` und Live-Spiel ziehen aus den
+  Original-Strömen, `LRandomCycle` entfällt. 4. `GameRandom` aus `MatchEngine*`, Live-Spiel, Spielstart und Import entfernt (Prüfung
+  im Test für diese Dateien); übrige Zugstellen ziehen über eine Übergangsschnittstelle vom Typ `Random` aus dem Original-Strom,
+  ohne dass ihre Dateien geändert werden (Ablösung in `zufall-regeln`). Abdrücke nach dem Rebase auf `drittel-dm` neu.
+- **Dateien:** `src/EishockeyManager.Core/Rng*.cs`, neue Dateien für Generatoren und Protokoll, `MatchEngine*.cs`, `LiveClock.cs`,
+  `NewGame.cs`, `SaveGame*.cs` (Zustand), `OriginalImport.cs` (nur Startzustand), `UI/Screens/Live/LiveMatchScreen.cs` und
+  `LiveReporter.cs` (A452, Zwinkern), `src/EishockeyManager.Tools/HokExport.cs` und `HokArgs.cs` (feste Uhrzeit statt `--seed`),
+  `docs/formate/spielstand-original.md` (nur Abschnitt „Zufallszustand“); Rng-/Match-Tests und Abdrücke. Keine Finanz-, Vertrags-,
+  Transfer- oder `Player*`-Dateien.
+- **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge (`[GameDataFact]`
+  gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
+  Mehrsaisonprobe; `--schnell`.
+- **Status:** Go 11.12.2026, wartet auf Welle 1.
+
+### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
+
+- **Teile:** 1. Beleg der Rechenstellen (Konto, Buchungen, Werbung, Gehalt, Zinsen) und Anzeige-Rundung des Originals; #1240
+  nachstellen (roter Test mit A706). 2. Umbau: intern Drittel-DM wie im Original, Anzeige wie im Original; neue Schemanummer. 3. Rundungsregeln der Rundreise entfernen.
+- **Dateien:** Finanz- und Vertragsdateien in Core (`Finance*.cs`, `Player.Contract.cs`, `Transfer.Contract.cs` nur
+  Beträge), `Transfer*.cs` und `Player*.cs` nur Beträge, `SaveGame*.cs` (Schema), Export/Import der Beträge, Anzeige der Beträge in
+  UI; keine `Rng*`- und `MatchEngine*`-Dateien, keine Zugstellen. Begründete Berührungen im PR.
+- **Abnahme:** #1240 rot → grün, Mehrsaisonprobe (passiv und aktiv), Bildschirmfotos Finanzen unverändert bis auf belegte Ziffern;
+  `--schnell`.
+- **Status:** Go 11.12.2026, wartet auf Welle 1.
+
+### Spur `zufall-regeln` – Original-Zufall, Regeln (Welle 3, P1 Teil B)
+
+- **Teile:** 1. Tagesablauf und Transfer/Kader. 2. Saisonwechsel, Wettbewerbe, Nationalteam, Finanzen; #1219 nach Fundstelle aus
+  `re-zufall`. 3. N6-Quellen und `new Random(…)` in `Highscore.cs`, `PlayerDataWindow.cs`, `DebCupDrawLive.cs` nach der Zugkarte;
+  Zugreihenfolge eines Tages gegen `analyse/zufall-zugkarte.csv` (Protokolltest über einen Spieltag und einen Saisonwechsel);
+  Übergangsschnittstelle aus `zufall-kern` entfernt; Abdrücke neu.
+- **Dateien:** Zugstellen außerhalb des Kerns in `src/EishockeyManager.Core/` (Transfer, Saison, Cups, National, Finanzen,
+  Highscore), genannte UI-Dateien; Tests dazu.
+- **Abnahme:** keine Verwendung von `System.Random`/`GameRandom` mehr in Core und UI-Spielregeln (Prüfung im Test); Protokolltests;
+  Mehrsaisonprobe; `--schnell`.
+- **Status:** Go 11.12.2026, wartet auf Welle 2.
+
+### Spur `hok-felder` – Rundreise bytegleich, alle Felder gedeutet (Welle 3, P3 Rest, R31-D4 = B)
+
+- **Teile:** 1. Ungedeutete Felder der Regelliste in em.exe deuten (Beleg: Nachbildung über die Bytes von em.exe), Feldkarte
+  ergänzen. 2. Reste und Füllbytes (gelöschte Nachrichten, Pokalrunden, ungenutzte Kaderplätze, Namensreste) wie im Original
+  nachbilden. 3. Ausgenommene Stände (FILE22, FILE44, FILE84A) einbeziehen; `Allowed` leer.
+- **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Dateien für nachgebildete Reste in Core,
+  `docs/formate/spielstand-original.md`, `tests/EishockeyManager.Core.Tests/OriginalExportRoundTripTests.cs` und Tests dazu;
+  keine Zugstellen (`zufall-regeln`).
+- **Abnahme:** Rundreise HOK → Remake → HOK bytegleich für alle Stände in `original/spielstaende/`; `--schnell`. Reicht die Zahl der
+  Fortsetzungen nicht, Rest dem Nutzer vorlegen.
+- **Status:** Go 11.12.2026, wartet auf Welle 2.
+
+### Spur `p3-reste` – gesammelte P3 (Welle 4)
+
+- **Inhalt:** #1187, #1189, #1203, #1221, #1249 und neue P3 der Runde (nicht #1176, #1196, #1247, #1248: Runde 35).
+- **Dateien:** je Issue; gemeinsame Dateien nur minimal.
+- **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
+- **Status:** Go 11.12.2026, wartet auf Welle 3.
 
 **Ausblick (R30-D5 = A):** Runde 32 P2 (Emulator-Abgleich), Runde 33 P8, Runde 34 P5, Runde 35 P7, #1176, #1196, #1247, #1248,
 Generatorlauf, Abschluss, Testversion 0.91 (Release nur Windows); ab Runde 36 Befunde des Nutzers aus 0.91, dann v1.0.
