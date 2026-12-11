@@ -539,14 +539,14 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.TransferMarket` | B | `5DC3` Satz 4, `far:8253` | Zeilen `TransferMarket` |
 | `GameState._contractRandom` | N | – | null (Quelle der Computerkader `ComputerSquadRandom`, wird bei Bedarf gebildet) |
 | `GameState._contractTurnFactor` | N | – | 0 = im Zug neu ziehen |
-| `GameState._eternal` | U | `AB7B`? | Ewige Tabelle: Ort nicht belegt; leer |
+| `GameState._eternal` | B | `8257` | Ewige Tabelle der Satzplätze 0–41: Punkte Doppelwort DGROUP 0x82A3 + 0x50 · Satz, Titel 0x8257 + 0x50 · Satz + k (Meister, DEB-Pokal, Europapokal); em.exe Datei 0x2E356, Fortschreibung 0x567A9; FILE85: ESV KAUFBEUREN 100, 1/1/0 |
 | `GameState._germanyRatings` | U | – | null (neu berechnet beim nächsten Länderspiel) |
 | `GameState._headToHead` | B | `AB7B+0x000` | DGROUP 0xAB7B + 0x280 · m + 10 · Verein: im Original **4** Manager-Plätze (0xA00 Byte), im Remake 6; Plätze 4–5 leer |
 | `GameState._leagueSlots` | A | `far:9657` | Regel 2 |
 | `GameState._importedPlaceList` | B | `5CCB` | Platzliste je Liga, nur bei nächstem Spieltag 1 (`07A9`); Ausgangsreihenfolge der Tabelle bei Gleichstand (#1235) |
 | `GameState._importedPlaceListSeason` | A | `03BD` | Saison des Imports (`GameState.Season`); die Liste gilt nur in ihr |
-| `GameState._managerBalance` | U | – | leer (Bilanz Manager gegen Manager) |
-| `GameState._managerHistory` | N | – | leer |
+| `GameState._managerBalance` | B | `965B+0x13B` | Ewige Bilanz: Wortpaare Heim/Auswärts +0x13B Punkte+, +0x13F Tore, +0x143 Gegentore, +0x147 Punkte−, +0x14B Spiele, +0x14F Siege, +0x153 Niederlagen, +0x157 Unentschieden (Datei 0x2E7C7, Fortschreibung am Saisonende 0x558A5); FILE85 Manager 1: 74:14, 229:103 |
+| `GameState._managerHistory` | B | `965B+0x18` | Saisonverlauf, 50 Einträge zu 4 Byte (Liga-Code, Liga-Stufe, DEB-Pokal, Europapokal), Eintrag = Saisonzähler `03BD` (ab 50 rückend, Datei 0x55AE1–0x55DBD); Ligabyte 0xFF = leer. `[APPROX]` Verein der Saison = heutiger Verein |
 | `GameState._nationalForm` | U | – | Vorgabe wie neues Spiel |
 | `GameState._nationalAutoLineupSaved` | B | `0375+11` | DGROUP 0x380 zwischen zwei Ämtern (A009, Schema 41); gleiche Quelle wie `NationalCoach._autoLineupSaved` |
 | `GameState._nationalTurn` | A | `A70E` | `A70E` = 5 |
@@ -558,7 +558,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._teamRecordOpponents` | B | `AB7B+0xF94` | DGROUP 0xBB0F + 8 · Verein + Art (64 Vereine) |
 | `GameState._teamRecords` | B | `AB7B+0x1194` | DGROUP 0xBD0F + 0x10 · Verein + 2 · Art |
 | `GameState._vacantNationalTactics` | A | `far:9657+0x26`, `A6FB+5`, `CAE9` (+0x30 · 5) | ohne Bundestrainer: Modi und Werte des Satzes 5, Anzeige „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B, +0x35–0x3A) |
-| `GameState._worldCupRankings` | U | – | leer |
+| `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
 | `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); Export unverändert nicht geschrieben |
 
@@ -939,20 +939,20 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `ManagerSeasonResult.Manager` | N | – | wie `SeasonRecord` |
 | `ManagerSeasonResult.Premium` | N | – | wie `SeasonRecord` |
 | `ManagerSeasonResult.Rank` | N | – | wie `SeasonRecord` |
-| `ManagerSeasonHistory.Club` | N | – | Verlauf beginnt mit dem Import |
-| `ManagerSeasonHistory.Deb` | N | – | wie `Club` |
-| `ManagerSeasonHistory.DebRound` | N | – | wie `Club` |
-| `ManagerSeasonHistory.Europe` | N | – | wie `Club` |
-| `ManagerSeasonHistory.EuropeFinalRound` | N | – | wie `Club` |
-| `ManagerSeasonHistory.League` | N | – | wie `Club` |
-| `ManagerSeasonHistory.LeagueOutcome` | N | – | wie `Club` |
-| `ManagerSeasonHistory.Rank` | N | – | wie `Club` |
-| `ManagerSeasonHistory.Season` | N | – | wie `Club` |
-| `EternalEntry.Championships` | U | – | wie `GameState._eternal` |
-| `EternalEntry.Club` | U | – | wie `GameState._eternal` |
-| `EternalEntry.CupWins` | U | – | wie `GameState._eternal` |
-| `EternalEntry.EuropeanCupWins` | U | – | wie `GameState._eternal` |
-| `EternalEntry.Points` | U | – | wie `GameState._eternal` |
+| `ManagerSeasonHistory.Club` | N | – | nicht im Eintrag; der Import setzt den heutigen Verein des Managers |
+| `ManagerSeasonHistory.Deb` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.DebRound` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.Europe` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.EuropeFinalRound` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.League` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.LeagueOutcome` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.Rank` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `ManagerSeasonHistory.Season` | B | `965B+0x18` | wie `GameState._managerHistory` |
+| `EternalEntry.Championships` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.Club` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.CupWins` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.EuropeanCupWins` | B | `8257` | wie `GameState._eternal` |
+| `EternalEntry.Points` | B | `8257` | wie `GameState._eternal` |
 
 ### Import im Spielkern (Teil 2)
 

@@ -100,4 +100,29 @@ public sealed class HokImportEwigeTabelleTests
             Assert.Equal(original.Block("965B").AsSpan(at, 4).ToArray(), exported.Block("965B").AsSpan(at, 4).ToArray());
         }
     }
+
+    /// <summary>
+    /// [ORIGINAL] FILE85: WM-Platzfolgen DGROUP 0x828B + 0x50 · Satz der Länder (Datei 0x3B22F). Eine WM: RUSSLAND 8 P., SCHWEDEN 7,
+    /// KANADA 6, DEUTSCHLAND 5, FINNLAND 4, SCHWEIZ 3, TSCHECHEI 2, NORWEGEN 1 (Original `pixel_wm_statistik`); das Remake zeigte
+    /// überall 0 P. Der Export schreibt die Folge zurück.
+    /// </summary>
+    [GameDataFact]
+    public void File85_WorldCupRankings_FromNationRecords()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE85.HOK")));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var ranking = Assert.Single(game.WorldCupRankings);
+        Assert.Equal(["RUSSLAND", "SCHWEDEN", "KANADA", "DEUTSCHLAND", "FINNLAND", "SCHWEIZ", "TSCHECHEI", "NORWEGEN"],
+            ranking.Take(8).Select(c => game.Clubs[c].Name));
+        Assert.Equal(8, game.WorldCupPoints(ranking[0]));
+
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        for (var slot = NationalTeams.First; slot < NationalTeams.First + WorldCup.Teams; slot++)
+        {
+            var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot);
+            Assert.Equal(original.Block("8257").AsSpan(at, GameState.MaxWorldCupRankings).ToArray(),
+                exported.Block("8257").AsSpan(at, GameState.MaxWorldCupRankings).ToArray());
+        }
+    }
 }

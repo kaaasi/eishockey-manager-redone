@@ -22,6 +22,12 @@ public static partial class OriginalImport
 
     /// <summary>Eintrag ohne Saison (Ligabyte 0xFF).</summary>
     public const byte HistoryEmpty = 0xFF;
+
+    /// <summary>WM-Platzfolge eines Landes: Bytes DGROUP 0x828B + 0x50 · Satz (0 beendet die Folge), höchstens 16 WMs.</summary>
+    public const int WorldCupPlacesField = 0x828B;
+
+    /// <summary>Platz der Länder, die keinen der Plätze 1–8 erreichen (em.exe Datei 0x31266–0x31291).</summary>
+    public const byte WorldCupUnplaced = 11;
 }
 
 /// <summary>
@@ -76,6 +82,33 @@ public sealed partial class GameState
                 _managerBalance[m] = (Side(0), Side(1));
         }
         ApplyManagerHistory(save);
+        ApplyWorldCupRankings(save, clubOf);
+    }
+
+    /// <summary>
+    /// Platzierungen der bisherigen Weltmeisterschaften (WM-Statistik) aus den Ländersätzen 52–63.
+    /// <list type="bullet">
+    /// <item>[ORIGINAL] Je Land Bytefolge ab DGROUP 0x828B + 0x50 · Satz (Satz +0x34 im Block 0x8257, dieselben Bytes wie die
+    ///   Platzfelder der Vereine), Byte k = Platz in WM k, 0 beendet die Folge (Datei 0x3B22F–0x3B245); Plätze 1–8 aus den
+    ///   Platzierungsspielen, sonst 11 (Datei 0x311CF–0x31351).</item>
+    /// <item>[ORIGINAL] FILE85: eine WM – RUSSLAND 1, SCHWEDEN 2, KANADA 3, DEUTSCHLAND 4, FINNLAND 5, SCHWEIZ 6, TSCHECHEI 7,
+    ///   NORWEGEN 8, übrige 11 (Original `pixel_wm_statistik`: 8 P. … 1 P.).</item>
+    /// <item>[APPROX] Die Reihenfolge der Länder mit Platz 11 führt das Original nicht; das Remake ordnet sie nach Satzplatz (sie
+    ///   zählen nirgends).</item>
+    /// </list>
+    /// </summary>
+    private void ApplyWorldCupRankings(OriginalSaveGame save, int[] clubOf)
+    {
+        var table = save.Block("8257");
+        var nations = Enumerable.Range(NationalTeams.First, WorldCup.Teams)
+            .Where(slot => slot < clubOf.Length && clubOf[slot] < Clubs.Count).ToList();
+        if (nations.Count != WorldCup.Teams)
+            return;
+        byte Place(int slot, int k) => table[OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot) + k];
+        var count = nations.Max(slot => Enumerable.Range(0, MaxWorldCupRankings).TakeWhile(k => Place(slot, k) != 0).Count());
+        _worldCupRankings.Clear();
+        for (var k = 0; k < count; k++)
+            _worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
     }
 
     /// <summary>
@@ -152,6 +185,18 @@ public sealed partial class GameState
             table[titles] = OriginalExport.Byte(entry.Championships);
             table[titles + 1] = OriginalExport.Byte(entry.CupWins);
             table[titles + 2] = OriginalExport.Byte(entry.EuropeanCupWins);
+        }
+
+        // WM-Platzfolgen der Länder (Gegenstück zu ApplyWorldCupRankings), über die Platzfelder des Satzes geschrieben.
+        foreach (var nation in Enumerable.Range(NationalTeams.First, WorldCup.Teams).Where(c => c < slotOf.Length && slotOf[c] < OriginalImport.TeamSlots))
+        {
+            var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slotOf[nation]);
+            for (var k = 0; k < MaxWorldCupRankings; k++)
+            {
+                var place = k < _worldCupRankings.Count ? WorldCupPlace(k, nation) : 0;
+                table[at + k] = k >= _worldCupRankings.Count ? (byte)0
+                    : place is >= 1 and <= 8 ? (byte)place : OriginalImport.WorldCupUnplaced;
+            }
         }
 
         var records = w.Block("965B");
