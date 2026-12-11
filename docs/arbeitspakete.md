@@ -205,7 +205,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge (`[GameDataFact]`
   gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
   Mehrsaisonprobe; `--schnell`.
-- **Status:** Go 11.12.2026, wartet auf Welle 1.
+- **Status:** in Arbeit (Claude Code, geplanter Lauf), Teil 1 begonnen 11.12.2026.
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 
