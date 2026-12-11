@@ -37,6 +37,19 @@ public sealed partial class GameState
     }
 
     /// <summary>
+    /// Zugstand eines geladenen Original-Spielstands: Ein Tag beginnt beim ersten aktiven Manager und folgt der Setup-Reihenfolge
+    /// (A057), also haben alle aktiven Manager vor dem Manager am Zug (DGROUP 0xA70E) schon abgegeben. [ORIGINAL] FILE85 (Manager 1
+    /// am Zug): ein Klick auf das Vereinslogo spielt den Tag, Manager 0 kommt erst am nächsten Tag (docs/analyse/dosbox-pixel.md, „Ablauf“).
+    /// </summary>
+    internal void MarkEarlierManagersReady(int current)
+    {
+        _readyManagers.Clear();
+        for (var i = 0; i < current; i++)
+            if (!Managers[i].Dismissed)
+                _readyManagers.Add(Managers[i]);
+    }
+
+    /// <summary>
     /// Bestätigung des Managers am Zug. Liefert true, wenn der Zug nur weitergegeben wurde (Tag noch nicht spielen),
     /// false, wenn alle aktiven Manager bereit sind und der Tag gespielt werden soll.
     /// </summary>

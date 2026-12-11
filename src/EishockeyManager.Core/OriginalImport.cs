@@ -382,6 +382,7 @@ public sealed partial class GameState
         {
             CurrentManager = current;
             BeginManagerTurn();
+            MarkEarlierManagersReady(current);
         }
         ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
     }
