@@ -873,12 +873,13 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `CupGroup.Number` | A | `CFFC` | Gruppe aus dem Satzindex (DGROUP 0xCFF4 + 8 · Wettbewerb + 4 · Gruppe) |
 | `CupGroup.Results` | B | `CED8`, `CDB8` | Paarungen und Tore der Gruppe |
 | `CupGroup.Teams` | B | `CFFC` | DGROUP 0xCFF4 + 8 · Wettbewerb + 4 · Gruppe (im HOK ab 0xCFFC, Wettbewerb 1–3) |
-| `DebCup.Winner` | B | `0387` | nach dem Endspiel (0x34ED6); vorher hält 0x387 den Vorjahressieger, den das Remake nur in `History` führt (N) → null |
+| `DebCup.Winner` | B | `0387` | nach dem Endspiel (0x34ED6); vorher hält 0x387 den Vorjahressieger → null, der Import übernimmt ihn in `GameState._importedTitleHolders` (`PreviousTitleHolder`, solange `History` leer ist) |
 | `DebCup._draw` | B | `5CFB` | Auslosung |
 | `DebCup._rounds` | B | `5CF3`, `CFFC` | Runde und Spiele |
 | `EuropeanCup.FinalRound` | A | `CFFC` (+16) | ab dem siebten Termin `07A9+6` |
 | `EuropeanCup.GermanEntrants` | B | `A776` | deutsche Teilnehmer (FILE22/23) |
-| `EuropeanCup.Winner` | B | `0388` | nach dem zwölften Termin (0x314D6); vorher Vorjahressieger wie `DebCup.Winner` → null |
+| `EuropeanCup.Winner` | B | `0388` | nach dem zwölften Termin (0x314D6); vorher Vorjahressieger wie `DebCup.Winner` → null, übernommen in `_importedTitleHolders` |
+| `GameState._importedTitleHolders` | B | `0387`, `D0E6`, `0388` | Titelträger aus dem Import (Saison `_importedTitleHoldersSeason`): Export vor dem Endspiel und deutsche Europapokal-Teilnehmer (`EuropeanCup.Entrants`), solange `History` leer ist |
 | `EuropeanCup._draw` | A | `CFFC+8` | Teilnehmer DGROUP 0xD004 (Teil 4c); `A763` (18 Byte) ungedeutet |
 | `EuropeanCup._groups` | A | `CFFC` (+8), `CED8` | Gruppen aus 0xCFF4 und Paarungen |
 | `WorldCup.Ranking` | A | `5CFB` (+0x60) | aus den K.-o.-Plätzen DGROUP 0x5D5B nach dem letzten Termin und den Gruppenfünften/-sechsten |
@@ -981,8 +982,7 @@ FILE37A, FILE40. Das Remake rechnet den Plan nach dem Import über die Satzfolge
 **Noch nicht übernommen** (Stand aus dem Nachspielen nach Remake-Regeln, `[APPROX]`): frühere DEB-Pokal-Runden (das Original
 führt nur die laufende), Auslosung Europapokal `A763`. Teil 4a–4d übernehmen die übrigen Bereiche (Abschnitte unten). Weiter offen aus Teil 1: Pokalzeilen `5C4B`,
 `A89A`, Ewige Tabelle, Managerkopf, Leihe; Zählung des Bundestrainer-Satzes. Ohne Entsprechung im Remake (Status N/U, Review
-R14HI-04): Vorjahres-Titelträger `0387`/`0388`/`D0E6` vor dem jeweiligen Endspiel (das Remake führt sie nur in `History`, die
-leer bleibt), Marken (+30) der Play-off-Spiele in `CCB2`, Wertebonus der Freundschaftsspiele, Kosten je Nationalteam `026C`
+R14HI-04): Marken (+30) der Play-off-Spiele in `CCB2`, Wertebonus der Freundschaftsspiele, Kosten je Nationalteam `026C`
 (im Remake Formel), offene Meldung je Poolspieler `far:8253+0x1E` (Nachrichten kommen aus `D294`), Platzliste `CD88` (ergibt
 sich aus der Tabelle, geprüft).
 

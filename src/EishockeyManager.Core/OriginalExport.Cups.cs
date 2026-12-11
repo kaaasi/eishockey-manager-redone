@@ -22,12 +22,11 @@ public sealed partial class GameState
 
     /// <summary>
     /// Titelträger 0x387 (DEB-Pokal), 0xD0E6 (Meister), 0x388 (Europapokal): nach dem Endspiel der Sieger, vorher der Vorjahressieger
-    /// (<see cref="History"/>, zu Spielbeginn die Werte des Originals); Pokale, Europapokal, WM, Play-offs und Aufstiegsrunden.
+    /// (<see cref="PreviousTitleHolder"/>); Pokale, Europapokal, WM, Play-offs und Aufstiegsrunden.
     /// </summary>
     private void WriteCupsAndPostseason(OriginalSaveWriter w, int[] slotOf)
     {
-        var last = History.Count > 0 ? History[^1] : null;
-        int Holder(Title title, int initial) => last?.Titles.GetValueOrDefault(title, initial) ?? initial;
+        int Holder(Title title, int initial) => PreviousTitleHolder(title, initial);
         w.Block("0387")[0] = (byte)slotOf[DebCup?.Winner ?? Holder(Title.CupWinner, InitialDebCupWinner)];
         w.Block("D0E6")[0] = (byte)slotOf[Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
         w.Block("0388")[0] = (byte)slotOf[EuropeanCup?.Winner ?? Holder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner)];

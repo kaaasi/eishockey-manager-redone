@@ -84,8 +84,9 @@ public class SaveGameTests
     // 63 Lineup._goalieStandIn → Lineup._sixthSkater: sechster Feldspielerplatz (A937; vorläufig).
     // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939) (K07).
     // 65 Player._roleValue: Rollenwert Pool +0x18.
-    // 66 GameState._importedPlaceList/_importedPlaceListSeason: Platzliste 0x5CCB des HOK-Imports vor dem ersten Spieltag.
-    private const string ExpectedSchemaFingerprint = "CE754076119D6397";
+    // 66 GameState._importedPlaceList/_importedPlaceListSeason: Platzliste 0x5CCB des HOK-Imports vor dem ersten Spieltag;
+    //    GameState._importedTitleHolders/_importedTitleHoldersSeason: Titelträger 0x387/0xD0E6/0x388 des HOK-Imports.
+    private const string ExpectedSchemaFingerprint = "226616DED68BC56C";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

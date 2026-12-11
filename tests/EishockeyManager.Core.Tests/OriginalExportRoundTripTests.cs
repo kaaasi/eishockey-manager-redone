@@ -114,8 +114,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("0375", 0, 0, 11, "„automatisch aufstellen“ gesichert 0x376 + 2 · m: das Remake führt einen Wert (Feldkarte Club._autoLineup)"),
         new("07A9", 0, 4, 4, "ungedeutet (0x7AD, laufende Pokalrunde?)"),
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
-        new("0387", 0, 0, 0, "Vorjahressieger DEB-Pokal nur in History (Feldkarte N, R14HI-04)"),
-        new("D0E6", 0, 0, 0, "Vorjahresmeister nur in History (Feldkarte N)"),
         new("5CCB", 0, 0, 35, "Tabellenfolge bei Gleichstand (vor dem ersten Spieltag Startordnung bzw. Vorsaison, LeagueTable.StartOrder)"),
         new("5D7B", 0, 0, 35, "Paarungen nach Saisonende bzw. in gepatchten Ständen (FILE13/FILE16: Datum ohne Spieltag)"),
         // Länder: Satzfolge ohne WM-Objekt nicht im Remake
@@ -193,7 +191,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("D0D3", 0, 0, 7, "Freundschaftsspiele: Satzfolge der Länder"),
         new("D0CB", 0, 0, 7, "Freundschaftsspiele"),
         new("D0C3", 0, 0, 7, "Freundschaftsspiele"),
-        new("0388", 0, 0, 0, "Vorjahressieger Europapokal nur in History (Feldkarte N)", When.LaterSeason),
         new("038B", 0, 0, 0, "ungedeutet (ab dem ersten Saisonende 1)"),
         new("5DC3", 0x34, 0x03, 0x08, "ungenutzte Kadersätze und Marktplätze: Reste der Tor- und Spielzähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlotOrMarket),
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
@@ -215,6 +212,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("8257", 0x50, 0x00, 0x4F, "Tabellensätze der Vorsaison (Sicherung, Bilanz, Platzfelder, Tabellenfeld)", When.NewSeason),
         // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).
         new("965B", 0x1AF, 0xFE, 0x13A, "Zuschauerkurve der Vorsaison", When.LaterSeason),
+        // Regeln „Vorjahressieger DEB-Pokal/Europapokal, Vorjahresmeister nur in History“ (0387, D0E6, 0388) entfallen: der Import
+        // übernimmt die drei Titelbytes (GameState.PreviousTitleHolder, HokImportTitelTests).
         // Regel „+0x4D–0x4E ungedeutet (Wort hinter den Strafminuten)“ entfällt: +0x4C–0x4F sind die Ewigen Punkte (DGROUP 0x82A3,
         // em.exe Datei 0x2E3AE), Import und Export übernehmen sie (HokImportEwigeTabelleTests).
     ];
