@@ -235,9 +235,11 @@ public static class HokCompare
         var pool = game.TransferMarket.PoolPlayers.ToList();
         yield return new HokCompareEntry("Invariante.PoolSpieler", "Invariante.PoolSpieler", pool.Count.ToString(CultureInfo.InvariantCulture));
         foreach (var (name, value) in new (string, Func<Player, int>)[]
-                 { ("Talent", p => p.Talent), ("Technique", p => p.Technique), ("Condition", p => p.Condition), ("Strain", p => p.Strain) })
+                 { ("Talent", p => p.Talent), ("Technique", p => p.Technique), ("Condition", p => p.Condition) })
             yield return new HokCompareEntry($"Invariante.PoolMittel.{name}", "Invariante.PoolMittel",
                 (pool.Count == 0 ? 0 : pool.Average(value)).ToString("0.#", CultureInfo.InvariantCulture));
+        // [ORIGINAL] Kein Mittel der Belastung: Der Poolsatz (far:8253, 33 Byte) hat kein Belastungsfeld, Belastung steht nur am
+        // Kaderplatz +0x13 (freie Poolspieler tragen die Vorgabe des Imports); über die Marktplätze hängt sie vom Listenwechsel ab.
         yield return new HokCompareEntry("Invariante.Vereine", "Invariante.Vereine", game.Clubs.Count.ToString(CultureInfo.InvariantCulture));
         foreach (var (manager, index) in game.Managers.Select((m, i) => (m, i)))
         {
