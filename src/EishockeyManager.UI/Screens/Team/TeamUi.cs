@@ -141,8 +141,9 @@ public static class TeamUi
     /// <summary>Wert in einem abgeschalteten Feld (Video: „0“ kaum sichtbar).</summary>
     public const byte InactiveValueColor = 3;
 
-    /// <summary>Nicht gewählte Reiter: dunkle Schrift (6) mit hellem Schatten (2); der gewählte ist weiß.</summary>
-    public const byte TabTextColor = 6;
+    /// <summary>[ORIGINAL] Reiter der Taktik (pixel_taktik): Schrift 0x1D, der gewählte 0x1E, Schatten 2.</summary>
+    public const byte TabTextColor = 0x1D;
+    public const byte TabTextColorSelected = 0x1E;
     public const byte TabTextShadow = 2;
 
     /// <summary>Pfeilpaar ▲▼ aus kb\4 (10 × 17), z. B. neben den Modus-Knöpfen der Taktik.</summary>

@@ -15,8 +15,9 @@ public sealed class TableScreen : Screen
     public static readonly Rect Window = new(4, 38, 312, 152);
     public const int FirstRowY = 69;
     public const int RowPitch = 7;
+    // [ORIGINAL] Datei 0x4F85A–0x4F899: Knöpfe bei x = 30 + 102 · i, y 164.
     private const int ButtonY = 164;
-    private static readonly int[] ButtonX = [31, 133, 234];
+    private static readonly int[] ButtonX = [30, 132, 234];
     private static readonly string[] ButtonText = ["Heim", "Gesamt", "Auswärts"];
 
     private readonly League _league;
@@ -90,10 +91,10 @@ public sealed class TableScreen : Screen
         var rows = LeagueTable.Compute(game, _league, _view, matchDay);
         foreach (var row in rows)
         {
-            // [ORIGINAL] Zeile i auf Grundlinie 73 + 7 i; Farbe 30, Vereine der Manager 24; Platz „n.“ (Mindestbreite 2)
+            // [ORIGINAL] Zeile i auf Grundlinie 73 + 7 i; Farbe 30 (Datei 0x4FB9D), Vereine der Manager 24 (0x4FBD2); Platz „n.“ (Mindestbreite 2)
             // ab x = 10 in Farbe 8, Name ab x = 0x21, Bilanz ab x = 0x75, Zahlen als ein Text ab x = 0xA6.
             var baseline = FirstRowY + 4 + (row.Rank - 1) * RowPitch;
-            var color = own.Contains(row.Club.Index) ? Colors.Yellow : Colors.White;
+            var color = own.Contains(row.Club.Index) ? Colors.Yellow : Colors.TileBackground;
             CompetitionWidgets.Left(s, mini, 10, baseline, CompetitionWidgets.Number(row.Rank, 2) + ".", 8);
 
             var mood = row.PreviousRank == 0 || row.PreviousRank == row.Rank ? Widgets.Mood.Same
@@ -106,7 +107,7 @@ public sealed class TableScreen : Screen
         }
 
         for (var i = 0; i < 3; i++)
-            Widgets.Button(s, Assets, ButtonX[i], ButtonY, ButtonText[i], pressed: (int)_view == i);
+            Widgets.Button(s, Assets, ButtonX[i], ButtonY, ButtonText[i]); // [ORIGINAL] alle ungedrückt (pixel_tabelle_*)
     }
 
     /// <summary>Titel wie 0x4F78D (Belege in <see cref="Draw"/>).</summary>

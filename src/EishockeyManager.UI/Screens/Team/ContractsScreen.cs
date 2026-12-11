@@ -313,16 +313,21 @@ public sealed class ContractsScreen : Screen
                 TeamUi.HoverRow(s, 6, y, 254, RowPitch);
             s.Text(mini, 7, y, p.RoleShort, c);
             s.Text(mini, 25, y, p.Name, c);
-            s.TextRight(mini, 91, y, p.Games.ToString(), c);
+            // [ORIGINAL] Rechte Kanten der Zahlenspalten vermessen an DOSBox `pixel_vertraege`; „-“ der Torhüter steht 1 Pixel
+            // links der Ziffernkante.
+            s.TextRight(mini, 92, y, p.Games.ToString(), c);
             s.TextRight(mini, 106, y, p.Strength.ToString(), c);
-            s.TextRight(mini, 117, y, p.Role == PlayerRole.Goalkeeper ? "-" : p.Goals.ToString(), c);
+            if (p.Role == PlayerRole.Goalkeeper)
+                s.TextRight(mini, 117, y, "-", c);
+            else
+                s.TextRight(mini, 118, y, p.Goals.ToString(), c);
             s.Text(mini, 123, y, TeamUi.StatusText(club.StatusOf(p)), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).
-            s.TextRight(mini, 169, y, TrainingRules.ExhaustionDisplay(p).ToString(),
+            s.TextRight(mini, 170, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
             s.Text(mini, 177, y, _picture?[i].Contract ?? ContractText(p), c);
-            s.TextRight(mini, 259, y, $"{_picture?[i].Salary ?? p.MonthlySalary} DM", c);
+            s.TextRight(mini, 260, y, $"{_picture?[i].Salary ?? p.MonthlySalary} DM", c);
         }
 
         _dialog?.Draw(s, Assets);

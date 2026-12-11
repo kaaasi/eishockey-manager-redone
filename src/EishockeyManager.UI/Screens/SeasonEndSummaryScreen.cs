@@ -155,6 +155,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         _menu.InfoMoney = result is not null && !Game.NationalCoachMenu && Game.CurrentManager == result.Manager
             ? Game.ActiveManager.Money - result.Premium
             : null;
+        _menu.SeasonEndInfoBar = true;
         try
         {
             _menu.Draw(s);
@@ -162,13 +163,16 @@ public sealed class SeasonEndSummaryScreen : Screen
         finally
         {
             _menu.InfoMoney = null;
+            _menu.SeasonEndInfoBar = false;
         }
 
-        // Titelleiste durch „Saisonende“ ersetzen, Kacheln ausblenden (nur Sternenhintergrund)
+        // Titelleiste durch „Saisonende“ ersetzen, Kacheln ausblenden (nur Sternenhintergrund). [ORIGINAL] Mit Heim-Wert 0xFE
+        // lässt 0x43E21 die Titelleiste kb\20 (320 × 22) weg (Datei 0x43E83): auch Zeile 21 ist Hintergrund.
         var background = Assets.Image(MainMenuScreen.Background);
-        s.Blit(background, new Rect(0, 0, Surface.Width, 21), 0, 0);
+        s.Blit(background, new Rect(0, 0, Surface.Width, 22), 0, 0);
         s.Blit(background, new Rect(0, 77, Surface.Width, Surface.Height - 77), 0, 77);
-        Widgets.ShadowText(s, Assets.Bold, 160, 4, "Saisonende", Colors.White, 0);
+        // [ORIGINAL] Datei 0x26DAA–0x26DDE: Schrift 1, „Saisonende“ zentriert x 0–319 auf der Grundlinie 19, Farbe 0x1E, Schatten 0.
+        Competitions.CompetitionWidgets.Centered(s, Assets.Bold, 0, 319, 19, "Saisonende", 0x1E, 0);
 
         // [ORIGINAL] 0x26D9A (Datei 0x26DE6–0x26E66): Fenster, Schrift 2, „Ereignisse“ zentriert x 0–321 auf der Grundlinie 89,
         // Farbe 0x0A, Schatten 0x1C; Linie (13 | 91)–(306 | 91) Farbe 7 (0x0B7B5).

@@ -17,7 +17,7 @@ public sealed class TransferScreen : Screen
 {
     public static readonly Rect SquadWindow = new(1, 14, 168, 209);
     public static readonly Rect ListWindow = new(175, 14, 144, 209);
-    public const int HeaderY = 20;
+    public const int HeaderY = 19; // [ORIGINAL] vermessen an DOSBox `pixel_transfer`
     public const int FirstRowY = 29;
     public const int RowPitch = 6;
     public const int StatusY = 213;
@@ -377,8 +377,8 @@ public sealed class TransferScreen : Screen
         s.Text(mini, 97, HeaderY, "STÄRKEN", h);
         s.Text(mini, 134, HeaderY, "TO", h);
         s.Text(mini, 147, HeaderY, "E", h);
-        s.HLine(6, 25, 147, TeamUi.LineColor);
-        s.HLine(6, 209, 147, TeamUi.LineColor);
+        s.HLine(7, 25, 146, TeamUi.LineColor); // [ORIGINAL] x 7–152 (`pixel_transfer`)
+        s.HLine(7, 209, 146, TeamUi.LineColor);
 
         var rows = TeamUi.Rows(club);
         var hover = _dialog is null && !_info.Visible && SquadWindow.Contains(_mouseX, _mouseY) ? SquadRowAt(_mouseY) : -1;
@@ -391,14 +391,19 @@ public sealed class TransferScreen : Screen
                 TeamUi.HoverRow(s, 6, y, 158, RowPitch);
             s.Text(mini, 7, y, p.RoleShort, c);
             s.Text(mini, 25, y, p.Name, c); // A380: Spieler auf der Transferliste stehen nicht im Kader (kein „*“)
-            s.TextRight(mini, 90, y, p.Games.ToString(), c);
-            s.TextRight(mini, 104, y, p.Condition.ToString(), c);
-            s.TextRight(mini, 116, y, p.Technique.ToString(), c);
-            s.TextRight(mini, 128, y, p.Form.ToString(), c);
-            s.TextRight(mini, 139, y, p.Role == PlayerRole.Goalkeeper ? "-" : p.Goals.ToString(), c);
+            // [ORIGINAL] Rechte Kanten der Zahlenspalten vermessen an DOSBox `pixel_transfer`; „-“ der Torhüter steht 1 Pixel
+            // links der Ziffernkante.
+            s.TextRight(mini, 92, y, p.Games.ToString(), c);
+            s.TextRight(mini, 106, y, p.Condition.ToString(), c);
+            s.TextRight(mini, 118, y, p.Technique.ToString(), c);
+            s.TextRight(mini, 130, y, p.Form.ToString(), c);
+            if (p.Role == PlayerRole.Goalkeeper)
+                s.TextRight(mini, 141, y, "-", c);
+            else
+                s.TextRight(mini, 142, y, p.Goals.ToString(), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).
-            s.TextRight(mini, 152, y, TrainingRules.ExhaustionDisplay(p).ToString(),
+            s.TextRight(mini, 154, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
         }
 

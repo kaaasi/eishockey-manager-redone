@@ -136,6 +136,13 @@ public sealed class MainMenuScreen : Screen
     /// </summary>
     public long? InfoMoney { get; set; }
 
+    /// <summary>
+    /// Infoleiste des Fensters „Saisonende – Ereignisse“ (0x26D9A ruft 0x43E21 mit Wettbewerb, Gegner und Heim 0xFE): nur die
+    /// Achsen der Tabellenkurve, keine Warnlampen (die zeichnet die Hauptmenüschleife, nicht 0x43E21). Gesetzt nur für die Dauer
+    /// eines Zeichnens (<see cref="SeasonEndSummaryScreen"/>).
+    /// </summary>
+    public bool SeasonEndInfoBar { get; set; }
+
     public int SelectedBigTile
     {
         get => _selectedBig;
@@ -334,17 +341,35 @@ public sealed class MainMenuScreen : Screen
         var mini = Assets.Mini;
         var sheet = Assets.Image(TileSheet);
 
-        Widgets.Frame(s, Assets, InfoBar, FrameStyle.Gray, Colors.PanelFill, 3);
+        // [ORIGINAL] Rahmen aus Linien, kein kb\2-Rahmen (Datei 0x43EB5–0x43F9B): Füllung (2 | 22)–(317 | 74) Farbe 2, oben und
+        // links (x 1) Farbe 7, unten (y 75) und rechts (x 318) Farbe 3, Schatten (y 76, x 319) Farbe 0x1D. Zeile 21, Spalte 0
+        // und die Ecken bleiben Hintergrund.
+        s.Fill(new Rect(2, 22, 316, 53), Colors.PanelFill);
+        s.HLine(2, 22, 316, 7);
+        s.VLine(1, 23, 52, 7);
+        s.HLine(2, 75, 316, 3);
+        s.VLine(318, 23, 52, 3);
+        s.HLine(3, 76, 317, 0x1D);
+        s.VLine(319, 24, 52, 0x1D);
 
-        s.Text(mini, 6, 25, game.DateText, Colors.Yellow);
-        s.TextCentered(mini, 168, 25, manager.Name, Colors.Yellow);
-        s.TextCentered(mini, 272, 25, club.Name, Colors.Yellow);
+        // [ORIGINAL] Kopfzeile Datei 0x444D9–0x4456B, Text 0x902:0x885 auf Grundlinie 29 in Farbe 0x18 mit Schatten 0: Datum ab
+        // x 6, Manager zwischen 108 und 229, Verein zwischen 232 und 313.
+        CompetitionWidgets.Centered(s, mini, 6, 0, 29, InfoBarDate(game.DateText), Colors.Yellow, 0, left: true);
+        CompetitionWidgets.Centered(s, mini, 108, 229, 29, manager.Name, Colors.Yellow, 0);
+        CompetitionWidgets.Centered(s, mini, 232, 313, 29, club.Name, Colors.Yellow, 0);
 
         // Nachrichtenfeld
-        Raised(s, new Rect(3, 32, 103, 41));
+        RaisedBox.Draw(s, 6, 35, 107, 74, 1, Colors.PanelFill);
         // Datum und „n.Spieltag“ beziehen sich auf den nächsten Termin (siehe docs/saison.md)
         var next = game.UpcomingMatch(team);
-        if (game.NationalCoachMenu)
+        if (SeasonEndInfoBar)
+        {
+            // [ORIGINAL] Bild pixel_saisonende_ereignisse_spieler1/2: Achsen ohne Kurve und ohne „Vor dem ersten Spieltag.“ –
+            // 0x445E0 zeichnet die Achsen immer (Datei 0x4460D–0x44663), die Kurve erst ab zwei Einträgen (DGROUP 0x7A9, Datei
+            // 0x4466D), den Text nicht bei Gegner 0xFE (Datei 0x44A0F).
+            RankCurve.DrawAxes(s);
+        }
+        else if (game.NationalCoachMenu)
         {
             // [ORIGINAL] B18/A302: Die Tabellenkurve 0x445E0 zeichnet nichts, sobald einer der beiden ein Land ist (Index ≥ DGROUP
             // 0x6AD); die Infoleiste übergibt beim Bundestrainer das Land 52 → leeres Feld, auch ohne Achsen
@@ -374,31 +399,36 @@ public sealed class MainMenuScreen : Screen
         s.Blit(sheet, new Rect(27, 231, 27, 11), 111, 61);
 
         // Gegner und bisherige Begegnungen: (InfoBarTexts.cs, em.exe 0x43E21).
-        s.TextCentered(mini, 184, 38, next?.Opponent.Name ?? InfoBarTexts.NoMatchText(game), Colors.White);
-        s.TextCentered(mini, 184, 51, InfoBarTexts.MeetingsText(game, next?.Opponent.Index, mini), Colors.White);
-        s.TextCentered(mini, 184, 64, GameState.FormatMoney(InfoMoney ?? NationalMenu.Money(game)), Colors.White);
+        // [ORIGINAL] Text 0x902:0x885 zwischen x 138 und 230 auf den Grundlinien 42, 55 und 68, Farbe 7 mit Schatten 0
+        // (Datei 0x44138–0x44157, 0x4436B–0x4438B, 0x443D6–0x443F5).
+        CompetitionWidgets.Centered(s, mini, 138, 230, 42, next?.Opponent.Name ?? InfoBarTexts.NoMatchText(game), Colors.White, 0);
+        CompetitionWidgets.Centered(s, mini, 138, 230, 55, InfoBarTexts.MeetingsText(game, next?.Opponent.Index, mini), Colors.White, 0);
+        CompetitionWidgets.Centered(s, mini, 138, 230, 68, GameState.FormatMoney(InfoMoney ?? NationalMenu.Money(game)), Colors.White, 0);
 
         // Warnlampen des Managers am Zug (PV-03; Regeln und Belege in MenuLamps).
-        var lamps = MenuLamps.Red(game);
-        for (var i = 0; i < MenuLamps.Count; i++)
-            Widgets.Lamp(s, Assets, MenuLamps.X, MenuLamps.Y(i), red: lamps[i]);
+        if (!SeasonEndInfoBar)
+        {
+            var lamps = MenuLamps.Red(game);
+            for (var i = 0; i < MenuLamps.Count; i++)
+                Widgets.Lamp(s, Assets, MenuLamps.X, MenuLamps.Y(i), red: lamps[i]);
+        }
 
-        Raised(s, new Rect(231, 32, 42, 42));
+        RaisedBox.Draw(s, 234, 35, 274, 75, 0xFF, 0);
         // [ORIGINAL] Datei 0x44431–0x4445F: Kopf 38 × 38 nach (233 | 34), ohne den dunklen Zellrand aus kb\0.
         var head = Widgets.HeadSource(manager.Head);
         s.Blit(Assets.Image(0), new Rect(head.X + 1, head.Y + 1, HeadSize, HeadSize), HeadPosition.X, HeadPosition.Y);
-        Raised(s, new Rect(274, 32, 41, 42));
+        RaisedBox.Draw(s, 276, 35, 316, 75, 0xFF, 0);
         Widgets.Logo(s, Assets, club.LogoGraphic, 275, 34);
     }
 
-    /// <summary>Erhabener Kasten wie im Original: oben/links hell, unten/rechts dunkel mit Schatten.</summary>
-    private static void Raised(Surface s, Rect r)
+    /// <summary>
+    /// [ORIGINAL] Datum der Infoleiste: 0x43B1F hängt das Jahr ohne Leerzeichen an den Monat, die Zahlenausgabe füllt es auf fünf
+    /// Stellen auf (DGROUP 0x374 = 5, Datei 0x43BC1; Füllzeichen unsichtbar, so breit wie „0“). Der Kern trennt mit zwei
+    /// Leerzeichen.
+    /// </summary>
+    internal static string InfoBarDate(string dateText)
     {
-        s.HLine(r.X, r.Y, r.W, 1);
-        s.VLine(r.X, r.Y, r.H, 1);
-        s.HLine(r.X, r.Bottom - 1, r.W, 241);
-        s.VLine(r.Right - 1, r.Y, r.H, 241);
-        s.HLine(r.X + 1, r.Bottom, r.W, 6);
-        s.VLine(r.Right, r.Y + 1, r.H, 6);
+        var split = dateText.LastIndexOf("  ", StringComparison.Ordinal);
+        return split < 0 ? dateText : dateText[..split] + CompetitionWidgets.FigureSpace + dateText[(split + 2)..];
     }
 }

@@ -180,6 +180,13 @@ public sealed class DebCupGamesScreen : Screen
         return (Math.Max(h, 2) + 1, (217 - 19 * h) / 2);
     }
 
+    /// <summary>
+    /// [ORIGINAL] Datumszeile Datei 0x3322E–0x3331B: Rundenname aus DGROUP 0xB5C (alle außer „“ mit Leerzeichen am Ende), „   “
+    /// (DGROUP 0x4E67, Datei 0x332C6), Tag und Monat.
+    /// </summary>
+    public static string DateHeading(string roundName, int day, int month) =>
+        (roundName.Length > 0 ? roundName + " " : "") + $"   {day}.{month}.";
+
     /// <summary>Überschrift einer Gruppe, wie sie gezeichnet wird (Großbuchstaben).</summary>
     public static string GroupHeading(DebCupGroup group) => group.Title.ToUpperInvariant();
 
@@ -259,7 +266,7 @@ public sealed class DebCupGamesScreen : Screen
         else if (overview.NextDay is { } day)
         {
             var date = SeasonCalendar.LayoutDate(day);
-            heading += $"    {date.Day}.{date.Month}.";
+            heading = DateHeading(heading, date.Day, date.Month);
         }
         CompetitionWidgets.Centered(s, Assets.Flow, 0, 319, y + 34, heading, Colors.TileBackground, Colors.Black);
 

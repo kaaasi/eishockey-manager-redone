@@ -231,12 +231,8 @@ public sealed class PlayerStatisticsScreen : Screen
         _info.Draw(s, Assets);
     }
 
-    /// <summary>[ORIGINAL] Knopf 0x4BFF2 mit Zustand 0 (Datei 0x4C154–0x4C188).</summary>
-    private void DrawButton(Surface s, int x, int y, string text)
-    {
-        s.Blit(Assets.Image(2), new Rect(17, 179, Widgets.ButtonWidth, Widgets.ButtonHeight), x, y);
-        CompetitionWidgets.Centered(s, Assets.Mini, x, x + 59, y + 7, text, 29, 1);
-    }
+    /// <summary>[ORIGINAL] Knopf 0x4BFF2 mit Zustand 0 (<see cref="Widgets.Button"/>, Eckpunkte bleiben Hintergrund).</summary>
+    private void DrawButton(Surface s, int x, int y, string text) => Widgets.Button(s, Assets, x, y, text);
 }
 
 /// <summary>Anmeldung im Hauptmenü: Statistiken → Spieler und Fairplay.</summary>

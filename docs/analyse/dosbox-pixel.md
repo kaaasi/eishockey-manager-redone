@@ -81,8 +81,8 @@ Import erst Manager 0 an die Reihe (#1239). Das Szenario klickt deshalb ein zwei
 
 ## Zusammenfassung
 
-- **Pixelgleich (8 Bilder):** Fairplay, Tabelle/Paarungen Europapokal, Weltmeister, Pokalfrage, dazu Paarungen WM bis auf
-  1 Pixel; Kachelreihen und Auswahlrahmen des Hauptmenüs abseits der Infoleiste.
+- **Pixelgleich (5 Bilder, dazu 1 Bild mit 1 Pixel):** Fairplay, Tabelle/Paarungen Europapokal, Weltmeister, Pokalfrage,
+  dazu Paarungen WM bis auf 1 Pixel (Zählung berichtigt, Review #1242); Kachelreihen und Auswahlrahmen des Hauptmenüs abseits der Infoleiste.
 - **Darstellung (K):** Infoleiste ohne Schatten (#1231), Spalten 1 px links (#1232), Knopfreihen (#1233), Tabellenfarbe
   (#1234), Sammelbefund (#1241, enthält A329/A330, A870).
 - **Inhalt nach HOK-Import (eher V, sichtbar):** Reihenfolge bei Gleichstand (#1235, A508), Verlaufswerte (#1236), Taktikwerte
@@ -99,3 +99,122 @@ foreach ($g in 'manager','mannschaft','statistiken','tabellen','paarungen','stae
 EM_SAVEGAMES=<referenz>/original/spielstaende dotnet run --project src/EishockeyManager.Tools -- screens gamedata <ziel> pixel-file85 pixel-file85-spieltag pixel-a706-saisonende
 tools/pixelvergleich.py <referenz>/original/spielstaende/bilder <ziel-mit-allen-pixel_*.png> --muster 'pixel_*.png' --maske <ordner>
 ```
+
+## Ergebnis nach Umsetzung (Spur `pixel-darstellung`)
+
+Gleicher Ablauf wie oben (Cloud, Linux; Spielstände aus dem Referenz-Repo). „vorher“ = Spalte „Pixel“ dieses Berichts (identisch
+mit einem Lauf auf Base `de14b4a`, außer Laden/Sichern: dort steht ein zufälliger Verzeichnisname in der Zeile y 188–193; ohne
+diese Zeile vorher wie nachher 757 bzw. 859 Pixel). Kein Bild steigt.
+
+### Teil 1 – Infoleiste (#1231) und Knopfreihen (#1233)
+
+- **Infoleiste** (`MainMenuScreen.DrawInfoBar`): Rahmen aus Linien statt kb\2-Rahmen (em.exe Datei 0x43EB5–0x43F9B), erhabene
+  Kästen nach 0x43C38 (neuer Baustein `UI/RaisedBox.cs`), Texte mit Schatten 0 über 0x902:0x885 (Datei 0x444D9–0x4456B,
+  0x44138–0x443F5), Jahr mit Ziffernbreite statt zweier Leerzeichen (0x43B1F, DGROUP 0x374 = 5). Hauptmenü und alle sieben
+  Kachelbilder pixelgleich.
+- **Saisonende – Ereignisse** (`SeasonEndSummaryScreen`): 0x43E21 mit 0xFE ohne Titelleiste (Zeile 21 Hintergrund), ohne
+  Warnlampen, Achsen der Tabellenkurve; Titel „Saisonende“ Farbe 0x1E (Datei 0x26DAA–0x26DDE). Spieler 2 pixelgleich, Spieler 1
+  bis auf den Kontostand (#1240).
+- **Knöpfe** (`Widgets.Button` = 0x4BFF2): Eckpunkte bleiben Hintergrund, Beschriftung Farbe 0x1D mit Schatten 1, zentriert
+  zwischen x und x + 59, gedrückt nicht versetzt. Tabellen: x = 30 + 102 · i, alle ungedrückt (Datei 0x4F85A–0x4F899).
+  Spieler-Statistik nutzt denselben Knopf. Taktik-Reiter als erhabener Kasten (Form 0x43C38, Kante und Füllung 4), Schrift 0x1D,
+  gewählt 0x1E, Schatten 2 (vermessen an `pixel_taktik`). Stärken 1./2. Liga pixelgleich.
+- **Offen aus #1231:** Tabellenkurve (Linienverlauf, Lage der Platzzahl; 28 Pixel in `saisonende_hauptmenue_vorher`, rund
+  57 in `saisonende_zug_spieler2`), `RankCurve` ist `[APPROX]`. Dieselbe Datumsformatierung zeigt der Posteingang
+  (`InboxScreen`, ohne Bild). „und tschüß“: Rest ist die Kachelreihe (#1241, Teil 3).
+
+### Teil 2 – Zahlenspalten (#1232) und Zeilenfarbe (#1234)
+
+- **Ursache #1232:** nicht `Surface.TextRight`/`TextCentered` (unverändert), sondern einzelne Ankerwerte. Aufstellung, Verträge,
+  Transfer: rechte Kanten je Spalte an den Bildern vermessen (NR und 5m der Aufstellung, Stärke der Verträge stimmten schon), „-“
+  der Torhüter 1 Pixel links der Ziffernkante; Kopfzeile der Aufstellung 1 Pixel rechts, Linien x 7–232 auf y 25/209; Transfer
+  Kopfzeile y 19, Linien ab x 7. Ligapaarungen: Heimverein zentriert zwischen 0 und 0xA0 (Datei 0x4ED24), nicht 159.
+- **#1234:** Tabellenzeilen Farbe 0x1E (Datei 0x4FB9D), Vereine der Manager 0x18 (0x4FBD2); vorher Farbe 7.
+- **Rest:** Aufstellung 271 Pixel (Blockknöpfe rechts, Ziffern in den Knöpfen), Transfer 454 (Transferliste rechts, Knopfreihe
+  unten), Tabellen und Seiten 4–6 nach dem Spieltag: Reihenfolge bei Gleichstand (#1235); Paarungen: Platzzahlen (#1235).
+
+### Teil 3 – Einzelpunkte (#1241)
+
+- **Kopfzeile Ligapaarungen:** Spieltag mit der Mindestbreite DGROUP 0x374 vom vorigen Zeichnen, aus dem Hauptmenü 5
+  (Infoleiste 0x43BC1), nach dem Blättern 2/1 (Datei 0x4EEA4/0x4EB4F); vorher immer 1/2.
+- **DEB-Pokal (Paarungen, Tabelle):** Rundenname mit eigenem Leerzeichen + „   “ (DGROUP 0x4E67, Datei 0x332C6); ohne Namen
+  (ab der zweiten Saison) nur drei Leerzeichen. Beide Bilder pixelgleich.
+- **Saisonende-Übersicht:** Fenster y 1–209, Linien x 11–307 auf y 27/129, Wappen ab y 34 (vermessen). Rest: Auf-/Absteiger
+  Oberliga (Spielstand, #1235 ff.).
+- **Werbung:** Summenzeilen nach Datei 0x2AED2–0x2AFF7/0x2A5F5 (Farbe 0, „:“ bei 0x89, Beträge rechtsbündig bis 0xC6, Saldo
+  linksbündig ab 0xFE). Pixelgleich.
+- **Laden/Sichern:** Titel zentriert 0x5C … 0xEA, Grundlinie 0x1D, Schatten 1 (Datei 0x5BA46/0x5C448). Ohne die Zeile mit dem
+  Zufallsnamen: Laden 757 → 424, Sichern 859 → 335. Rest: Verzeichnisliste („.“/„..“, zur Entscheidung im PR), Infofeld.
+- **Stadion:** Bezeichnungen ab x 1, „:“ bei x 55 (deckt den Punkt von „Verkehrsanb.“). Rest: Hintergrund der Tribüne.
+- **Finanzen:** Aktienfelder mit 0x30:0x800 in Farbe 8 gefüllt (Datei 0x581EE). Rest: Knopf „Buch“ (Remake-Erweiterung),
+  Abstände in den Aktientexten, Partnerfelder.
+- **Nicht umgesetzt:** WM-Tabelle (Flaggenrahmen), Jugend (A329/A330), Highscore (A870, Sitzungskennung), Totale („0 DM“:
+  DGROUP 0x374 an der Stelle nicht verfolgt; „Ö“), Neuer (Spalte x 307), Training (Zeile y 238); Verhaltenspunkte „und tschüß“ und
+  „.“/„..“ zur Entscheidung im PR.
+
+| Bild `pixel_…` | vorher | nach Teil 1 | Teil 1 | nach Teil 2/3 | Teil 2/3 |
+|---|---:|---:|---|---:|---|
+| aufstellung | 3891 | 3891 |  | 271 | #1232 |
+| einstellungen | 805 | 805 |  | 805 |  |
+| fairplay | 0 | 0 (gleich) |  | 0 (gleich) |  |
+| finanzen | 9263 | 9263 |  | 2569 | #1241 |
+| frueher | 4583 | 4583 |  | 4583 |  |
+| hauptmenue | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| highscore | 550 | 550 |  | 550 |  |
+| jugend | 4528 | 4528 |  | 4528 |  |
+| kachel_gemischtes | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| kachel_manager | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| kachel_mannschaft | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| kachel_paarungen | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| kachel_staerken | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| kachel_statistiken | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| kachel_tabellen | 3360 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| laden | 1545 | 1541 | Verzeichniszeile (Zufallsname) | 1205 | #1241 (Zeile y 188–193 Zufallsname) |
+| neuer | 38 | 38 |  | 38 |  |
+| paarungen_1liga | 3489 | 3489 |  | 115 | #1232, #1241 |
+| paarungen_2liga | 3267 | 3267 |  | 132 | #1232, #1241 |
+| paarungen_debpokal | 163 | 163 |  | 0 (gleich) | #1241 |
+| paarungen_europapokal | 0 | 0 (gleich) |  | 0 (gleich) |  |
+| paarungen_oberliga | 3344 | 3344 |  | 104 | #1232, #1241 |
+| paarungen_wm | 1 | 1 |  | 1 |  |
+| saisonende_ereignisse_spieler1 | 4397 | 16 | #1231 | 16 |  |
+| saisonende_ereignisse_spieler2 | 4420 | 0 (gleich) | #1231 | 0 (gleich) |  |
+| saisonende_frage_pokal | 0 | 0 (gleich) |  | 0 (gleich) |  |
+| saisonende_hauptmenue_vorher | 3255 | 28 | #1231 | 28 |  |
+| saisonende_uebersicht | 3083 | 3083 |  | 475 | #1241 |
+| saisonende_weltmeister | 0 | 0 (gleich) |  | 0 (gleich) |  |
+| saisonende_zug_spieler2 | 4572 | 1306 | #1231 | 1306 |  |
+| sichern | 1647 | 1643 | Verzeichniszeile (Zufallsname) | 1116 | #1241 (Zeile y 188–193 Zufallsname) |
+| spieler | 982 | 962 | #1233 | 962 |  |
+| spieltag_einstellungen_nachher | 805 | 805 |  | 805 |  |
+| spieltag_einstellungen_vorher | 805 | 805 |  | 805 |  |
+| spieltag_seite1 | 2840 | 2840 |  | 352 | #1232 |
+| spieltag_seite2 | 2570 | 2570 |  | 264 | #1232 |
+| spieltag_seite3 | 2739 | 2739 |  | 319 | #1232 |
+| spieltag_seite4 | 4480 | 3862 | #1233 | 2024 | #1234 |
+| spieltag_seite5 | 4476 | 3858 | #1233 | 2073 | #1234 |
+| spieltag_seite6 | 4283 | 3665 | #1233 | 1551 | #1234 |
+| stadion | 2076 | 2076 |  | 1488 | #1241 |
+| staerken_1liga | 305 | 0 (gleich) | #1233 | 0 (gleich) |  |
+| staerken_2liga | 305 | 0 (gleich) | #1233 | 0 (gleich) |  |
+| staerken_laender | 623 | 318 | #1233 | 318 |  |
+| staerken_oberliga | 631 | 326 | #1233 | 326 |  |
+| tabelle_1liga | 4219 | 3601 | #1233 | 1568 | #1234 |
+| tabelle_2liga | 4273 | 3655 | #1233 | 1741 | #1234 |
+| tabelle_debpokal | 163 | 163 |  | 0 (gleich) | #1241 |
+| tabelle_europapokal | 0 | 0 (gleich) |  | 0 (gleich) |  |
+| tabelle_oberliga | 4260 | 3642 | #1233 | 1536 | #1234 |
+| tabelle_wm | 5132 | 5002 | #1233 | 5002 |  |
+| taktik | 6580 | 5879 | #1233 | 5879 |  |
+| totale | 60 | 60 |  | 60 |  |
+| training | 29 | 29 |  | 29 |  |
+| transfer | 4038 | 4038 |  | 454 | #1232 |
+| tschuess | 14366 | 11006 | #1231 | 11006 |  |
+| verein | 1657 | 1657 |  | 1657 |  |
+| vertraege | 2996 | 2996 |  | 0 (gleich) | #1232 |
+| werbung | 621 | 621 |  | 0 (gleich) | #1241 |
+| wm_statistik | 828 | 828 |  | 828 |  |
+| **Summe** | 160863 | 109542 | | 58889 | |
+
+Pixelgleich nach Teil 1: 16 Bilder (vorher 5), nach Teil 2/3: 20 Bilder, dazu Paarungen WM mit 1 Pixel. Kein Bild steigt
+(Laden/Sichern ohne Zufallszeile, siehe oben).
