@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(65, SaveGame.SchemaVersion);
+        Assert.Equal(66, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -84,7 +84,8 @@ public class SaveGameTests
     // 63 Lineup._goalieStandIn → Lineup._sixthSkater: sechster Feldspielerplatz (A937; vorläufig).
     // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939) (K07).
     // 65 Player._roleValue: Rollenwert Pool +0x18.
-    private const string ExpectedSchemaFingerprint = "E9EBA812A531D94D";
+    // 66 GameState._importedPlaceList/_importedPlaceListSeason: Platzliste 0x5CCB des HOK-Imports vor dem ersten Spieltag.
+    private const string ExpectedSchemaFingerprint = "CE754076119D6397";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -266,11 +267,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 64
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 65 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 65
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 66 lädt.
     /// </summary>
     [Fact]
-    public void Schema64_CanNoLongerBeLoaded()
+    public void Schema65_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -281,7 +282,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 64 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal("Spielstände mit Schema 65 können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 
