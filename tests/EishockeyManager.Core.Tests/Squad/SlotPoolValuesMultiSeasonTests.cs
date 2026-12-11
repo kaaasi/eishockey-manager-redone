@@ -26,7 +26,7 @@ public class SlotPoolValuesMultiSeasonTests
     [Fact]
     public void Training_KeepsPoolValues_AlsoWhenEqualToSlot()
     {
-        var game = TestGames.Create(4);
+        var game = TestGames.Create(1); // Saat 1: gleicher und trainierter Platz vorhanden (Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen); die Probe hängt an der Saat
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var before = club.Players.Select(p => (p, Slot: (p.Condition, p.Technique), Pool: p.PoolStrengths,
             Equal: p.PoolCondition is null || p.PoolTechnique is null)).ToList();
@@ -116,8 +116,9 @@ public class SlotPoolValuesMultiSeasonTests
         // (random(37, 42) auch für jeden Kaderplatz des Managers am Zug, Datei 0x27897; Laufbahnende bei Vertragsende und
         // Sportinvalide Datei 0x278AB–0x279D6). Die Probe braucht eine Saat, bei der der passive Manager nach vier Wechseln noch
         // einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist (Vorbedingung): Saat 19 erfüllt beides,
-        // Saat 17 nicht (kein abweichender Poolwert passiv), Saat 18 nicht (aktiver Kader leer). Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 19);
+        // Saat 17 nicht (kein abweichender Poolwert passiv), Saat 18 nicht (aktiver Kader leer). Mit der Spielrechnung aus den
+        // Original-Strömen erfüllt Saat 1 beides. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 1);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

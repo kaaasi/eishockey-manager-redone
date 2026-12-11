@@ -22,7 +22,7 @@ namespace EishockeyManager.Core.Tests;
 /// <item>Spielberechnung des Originals (<c>MatchEngine.PlayWithEvents</c>): Minutenzüge, Lader der Teamwerte 0x2EF1B und
 ///   Wanderung 0x9D1B, Spielvorbereitung 0x8365 mit Heim- vor Gastverein, Werte der Managerspieler 0x98F8 und Vereinsfelder
 ///   0x18–0x1D (0x977F, 0x952C, A080), Energie 0x87F7, Reihenwechsel 0x8EF2/0x80CB, Strafspieler 0x378C5, Verletzungszug
-///   0x38B8F, Schützenwahl 0x386D1, Penaltyschießen 0x3901B, 5-Minuten-Strafe mit lrandom-Zyklus (Datei 0xBFD5), Ligaspieltag
+///   0x38B8F, Schützenwahl 0x386D1, Penaltyschießen 0x3901B, 5-Minuten-Strafe aus lrandom (Datei 0xBFD5), Ligaspieltag
 ///   und weitere Termine je Minute für alle Paarungen (0x37A62, Datei 0x37DB7–0x3853E), Minutenweg der Pokalspiele ohne Manager
 ///   (0x3702E), schneller Weg der Play-offs 0x3731F, Spielwertung 0x36DC5.</item>
 /// <item>Finanzen: Zuschauerformel 0x3F63C, Saisonprämien 0x55CD3/0x2723C und Einzelprämien 0x27184, Werbebewertung mit Ø-Platz
@@ -48,11 +48,12 @@ public class RngTwinProbeTests
     private const int SeasonChanges = 4;
 
     [Theory]
-    // Sollwerte neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
-    [InlineData(false, 3, "2747921D57B6C702")]
-    [InlineData(true, 3, "3ADAD48865A032A4")]
-    [InlineData(false, 11, "A70A8588C1CB9563")]
-    [InlineData(true, 11, "7A16CA7DE6129051")]
+    // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
+    // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen.
+    [InlineData(false, 3, "898F8C23D3F04371")]
+    [InlineData(true, 3, "145932944920968E")]
+    [InlineData(false, 11, "EDDB910D0F7303EC")]
+    [InlineData(true, 11, "D1831E94AEA3170B")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -60,9 +61,10 @@ public class RngTwinProbeTests
     }
 
     [GameDataTheory]
-    // Sollwerte neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
-    [InlineData(false, "395B8709A583BEF0")]
-    [InlineData(true, "349183C08D7F2ABA")]
+    // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
+    // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen.
+    [InlineData(false, "D72D5F9FB55389E4")]
+    [InlineData(true, "DFFF345764FF1C1B")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

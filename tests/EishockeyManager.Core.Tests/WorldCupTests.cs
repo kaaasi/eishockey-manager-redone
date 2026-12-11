@@ -106,7 +106,7 @@ public class WorldCupTests
         // Die Probe hängt an der Saat (Saat 6), nicht an einer einzelnen Regel: Der Manager wird bei dieser Saat Bundestrainer
         // und spielt die WM, der Zug des Bundestrainers hält dann vor dem Saisonende (PassNationalTurn; Phase bleibt
         // ClubSeasonOver). Die Saat hängt am Spielplan über die Satzfolge (A113, Datei 0x4E7C7), an den 5-Minuten-Strafen nach
-        // dem lrandom-Zyklus (LRandomCycle), an der Spielvorbereitung aus den Vereinsfeldern des Managervereins (A080, Datei
+        // dem lrandom-Zyklus (Datei 0xBFD5), an der Spielvorbereitung aus den Vereinsfeldern des Managervereins (A080, Datei
         // 0x097F3–0x0984F; anderer Einsatz der Automatik) und an A838 (Play-off-Zusatzwurf, Startreihe).
         // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 wird der Manager Bundestrainer und spielt die WM (Phase bleibt ClubSeasonOver), 1 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
         var game = Create(1, true, 30);

@@ -148,7 +148,7 @@ public class SeasonEndStatusTests
     [Theory]
     [InlineData(true, true, false, 3)]
     [InlineData(true, true, true, 3)]
-    [InlineData(true, true, true, 11)]
+    [InlineData(true, true, true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; bei 11 ohne Saison mit Bit (Vorbedingung)
     [InlineData(true, false, false, 3)]
     [InlineData(true, false, true, 11)]
     public void MultiSeason_StatusBitFollowsTopFive(bool flag, bool globe, bool active, int seed)

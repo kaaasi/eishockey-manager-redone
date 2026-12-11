@@ -230,7 +230,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Penaltyschießen der Play-offs mit Manager (0x3901B) folgen dem Original. Die Belastung (+0x13) + 1 in Managerpaarungen
     // (Datei 0x8C82) und die Grenzen nach dem Spiel (0x549A2) bestimmen die Kaderenergie (A184). Der Managerverein wird täglich
     // automatisch aufgestellt (0x426BC), die Feldspieler werden neu gezählt (0x38A36; A068, A089/A070). Die 5-Minuten-Strafe
-    // folgt der Häufigkeit des lrandom-Zyklus (LRandomCycle; Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander),
+    // folgt der Häufigkeit des lrandom-Zyklus (lrandom-Strom, Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander),
     // die Reihen auf dem Eis bleiben aus dem Vorspiel stehen (Vereinsfelder 0x2E/0x30, Datei 0x84EB–0x857D). Die Spielabrechnung
     // 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7, eingespielte Reihe
     // +0x02); bei Level 4/5 kostet Spielen außerhalb der eingespielten Reihe 10 Technik (Datei 0x09A65; A093). Die Poolspieler
@@ -286,5 +286,5 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Menüs (A384/A670), Ligamischung aus dem Strom (A101, A677, A553).
     // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
     private const string Reference =
-        "1993: DEB 5, DM 2, Tab 15377 | 1994: DEB 2, DM 2, Tab 16080 | 1995: DEB 16, DM 10, Tab 15629 | 1996: DEB 3, DM 3, Tab 15355";
+        "1993: DEB 2, DM 1, Tab 15464 | 1994: DEB 1, DM 1, Tab 15882 | 1995: DEB 6, DM 1, Tab 15790 | 1996: DEB 6, DM 9, Tab 14979";
 }

@@ -466,7 +466,7 @@ public class GameModeTests
     // Rückschaltprobe: Player.Factory.cs/Squad.Setup.cs/MatchEngine.Injuries.cs ohne die Änderung → Werte davor.
     // Zusammen mit den Kaderregeln ergibt sich ein neuer gemeinsamer Stand. Rückschaltprobe: ohne die Kaderregeln rot.
     // 5-Minuten-Strafe: neu – 5-Minuten-Strafe mit der Häufigkeit des lrandom-Zyklus
-    // (LRandomCycle; Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander: 12,55 % statt 1/16 bei Einsatz 40); andere
+    // (lrandom-Strom, Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander: 12,55 % statt 1/16 bei Einsatz 40); andere
     // Strafen, Ergebnisse und Zufallsverlauf ab dem ersten Spiel. Rückschaltprobe: MatchEngine.Original.cs ohne die Änderung → alte Werte.
     // Reihen auf dem Eis: neu – die Reihen auf dem Eis bleiben aus dem Vorspiel stehen
     // (Vereinsfelder 0x2E/0x30, Spielvorbereitung 0x84D7 setzt sie nicht zurück, Datei 0x84EB–0x857D); andere Reihenstärken,
@@ -535,7 +535,7 @@ public class GameModeTests
     // Originalsollwert, nur interner Abdruck. Rückschaltprobe: ohne die Änderung alte Werte.
     // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=17,GermanChampion=3,EuropeanCupWinner=2|1000000,400000|WorldChampion=54,CupWinner=17,GermanChampion=0,EuropeanCupWinner=2|2244842,400000|WorldChampion=53,CupWinner=4,GermanChampion=10,EuropeanCupWinner=0|2795250,500000|WorldChampion=53,CupWinner=4,GermanChampion=10,EuropeanCupWinner=10|2761849,500000|WorldChampion=54,CupWinner=1,GermanChampion=1,EuropeanCupWinner=10|2568846,500000|R272579315";
+        "WorldChampion=54,CupWinner=16,GermanChampion=10,EuropeanCupWinner=2|1000000,400000|WorldChampion=54,CupWinner=3,GermanChampion=10,EuropeanCupWinner=10|2311115,400000|WorldChampion=52,CupWinner=5,GermanChampion=5,EuropeanCupWinner=10|2166966,400000|WorldChampion=63,CupWinner=8,GermanChampion=5,EuropeanCupWinner=5|2332517,400000|WorldChampion=57,CupWinner=19,GermanChampion=8,EuropeanCupWinner=5|2378358,400000|R1403477766";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

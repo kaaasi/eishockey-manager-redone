@@ -48,7 +48,7 @@ public class ScoutedTalentSlotTests
         var (target, hit) = (-1, 0);
         for (var advance = 0; target < 0; advance++)
         {
-            Assert.True(advance < 2_000, "kein Stromstand gefunden");
+            Assert.True(advance < 20_000, "kein Stromstand gefunden");
             var sim = Copy(game.Random);
             var seen = new HashSet<int>();
             var n = 0;

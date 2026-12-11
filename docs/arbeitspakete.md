@@ -206,7 +206,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
   Mehrsaisonprobe; `--schnell`.
 - **Status:** in Arbeit (PR #1266, Draft). Teil 1 fertig 11.12.2026 (Generatoren, Schema 67, Zugprotokoll); Teil 2 fertig
-  11.12.2026 (Uhr, Startpfad, Länder- und Ligamischung aus lrandom, HOK-Import, `--uhr`; A560); Teile 3–4 offen.
+  11.12.2026 (Uhr, Startpfad, Länder- und Ligamischung aus lrandom, HOK-Import, `--uhr`; A560); Teil 3 fertig 11.12.2026
+  (Spielkern aus rand/lrandom, Aufwärmen je Drittel, `LRandomCycle` entfällt); Teil 4 offen.
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 

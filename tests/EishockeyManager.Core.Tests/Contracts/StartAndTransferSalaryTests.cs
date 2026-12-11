@@ -146,7 +146,7 @@ public class StartAndTransferSalaryTests
 
     private static (GameState Game, Manager Manager, Club Club, TransferListing Listing) Market()
     {
-        var game = TestGames.Create(3);
+        var game = TestGames.Create(1); // Saat 1: Tendenz am neuen Platz wie am Markt-Platz (Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen); die Probe hängt an der Saat
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
         var club = game.Clubs[manager.ClubIndex];

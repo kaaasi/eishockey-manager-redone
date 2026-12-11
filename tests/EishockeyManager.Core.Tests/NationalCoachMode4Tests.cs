@@ -232,7 +232,7 @@ public class NationalCoachMode4Tests
     [Theory]
     [InlineData(false, 3)]
     [InlineData(true, 3)]
-    [InlineData(true, 11)]
+    [InlineData(true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; bei 11 ohne Bundestrainer (Vorbedingung)
     public void Mode4_MultiSeason_PassiveAndActive(bool active, int seed)
     {
         var game = GameModeTests.Create(seed, true, true, 2, 30);

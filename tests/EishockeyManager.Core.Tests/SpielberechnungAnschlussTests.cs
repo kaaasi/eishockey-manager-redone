@@ -245,7 +245,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - A130, A066: Startbelastung der Managerkader random(80, 120) wie jeder neue Kaderplatz (Datei 0x42E4C–0x42E5E) statt
     //   Energie 50–80, und die Verletzung senkt die Poolform statt der Form des Kaderplatzes (Datei 0x05B34); andere
     //   Spielstärke, Ergebnisse und Zufallsverlauf ab dem ersten Spiel bzw. der ersten Verletzung.
-    // - 5-Minuten-Strafe mit der Häufigkeit des lrandom-Zyklus (LRandomCycle; Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar
+    // - 5-Minuten-Strafe mit der Häufigkeit des lrandom-Zyklus (lrandom-Strom, Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar
     //   hintereinander: 12,55 % statt 1/16 bei Einsatz 40); andere Strafen, Ergebnisse und Zufallsverlauf ab dem ersten Spiel.
     // - Die Reihen auf dem Eis bleiben aus dem Vorspiel stehen (Vereinsfelder 0x2E/0x30, Spielvorbereitung 0x84D7 setzt sie
     //   nicht zurück, Datei 0x84EB–0x857D); andere Reihenstärken, Ergebnisse und Zufallsverlauf ab dem zweiten Managerspiel.
@@ -312,8 +312,8 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
     // Sollwerte neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
-    [InlineData(false, "EA84B6F5AB515D9A")]
-    [InlineData(true, "1FEB98BF778FBEEA")]
+    [InlineData(false, "A8223B0C0CD9ECFF")]
+    [InlineData(true, "341C4E7ADEAB3F25")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -382,7 +382,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Saison 3, Haupt- und Pokalquelle).
     // - Konto von Satz 0: Der Tagesabschluss läuft im Modus 1 in Sommerpause und WM-Schleife wie im Original (Datei 0x56512,
     //   0x5569A); ohne ihn (RunSummerBreak und OpenWorldOnlyLoopDay) ergibt sich ein anderer Wert.
-    // - 5-Minuten-Strafe mit der Häufigkeit des lrandom-Zyklus (LRandomCycle; Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar
+    // - 5-Minuten-Strafe mit der Häufigkeit des lrandom-Zyklus (lrandom-Strom, Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar
     //   hintereinander: 12,55 % statt 1/16 bei Einsatz 40); andere Strafen, Ergebnisse und Zufallsverlauf ab dem ersten Spiel.
     // - A106/A108: Lader 0x2EF1B beim Spielstart als erste Züge der Hauptquelle (Datei 0x439BB vor der Spielvorbereitung
     //   0x43A61), Teamwerte der Managervereine aus der Aufstellung (Datei 0x2A073) und Wanderung des Spielstarts (Datei
@@ -429,7 +429,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
     // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
     private const string WorldOnlyReference =
-        "WorldChampion=54|500000|WorldChampion=63|-1517932|WorldChampion=54|-4524677|WorldChampion=63|-9181112|WorldChampion=54|-16400005|R938542642";
+        "WorldChampion=52|500000|WorldChampion=52|-1521886|WorldChampion=63|-4538503|WorldChampion=60|-9212941|WorldChampion=55|-16453371|R988700449";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem
