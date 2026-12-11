@@ -205,7 +205,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge (`[GameDataFact]`
   gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
   Mehrsaisonprobe; `--schnell`.
-- **Status:** in Arbeit (PR #1266, Draft). Teil 1 fertig 11.12.2026 (Generatoren, Schema 67, Zugprotokoll); Teile 2–4 offen.
+- **Status:** in Arbeit (PR #1266, Draft). Teil 1 fertig 11.12.2026 (Generatoren, Schema 67, Zugprotokoll); Teil 2 fertig
+  11.12.2026 (Uhr, Startpfad, Länder- und Ligamischung aus lrandom, HOK-Import, `--uhr`; A560); Teile 3–4 offen.
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 
