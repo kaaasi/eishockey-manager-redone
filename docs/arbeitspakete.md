@@ -198,6 +198,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `LiveReporter.cs` (A452, Zwinkern), `src/EishockeyManager.Tools/HokExport.cs` und `HokArgs.cs` (feste Uhrzeit statt `--seed`),
   `docs/formate/spielstand-original.md` (nur Abschnitt „Zufallszustand“); Rng-/Match-Tests und Abdrücke. Keine Finanz-, Vertrags-,
   Transfer- oder `Player*`-Dateien.
+- **Hinweise aus Welle 1:** Startpfad und Uhr: `analyse/zufall-zugkarte.md` (rand = srand(t₂) + 3 Züge bis zur Hauptschleife) und
+  `analyse/dosbox-verlauf.md` (t₂ = Startuhr + 2 s); bis zum Hauptmenü kommen zwei Züge hinzu (0x54E71, 0x44E3F), aber nur bei
+  Ereignisbyte ∉ {0, 0xFF} – die Zugzahl nach dem Laden ist nicht konstant (#1260 Befund 1). t₃ (neues Spiel) ist offen: Spielstart
+  mit `[APPROX]`. Schema: nächste freie Nummer nach 66.
 - **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge (`[GameDataFact]`
   gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
   Mehrsaisonprobe; `--schnell`.
