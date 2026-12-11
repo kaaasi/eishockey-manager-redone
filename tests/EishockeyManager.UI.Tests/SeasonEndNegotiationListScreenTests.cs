@@ -132,9 +132,9 @@ public class SeasonEndNegotiationListScreenTests
         var expected = new Surface();
         var c = TeamUi.RoleColor(p.Role);
         expected.Text(d.Host.Assets.Mini, 177, y, contract, c);
-        expected.TextRight(d.Host.Assets.Mini, 259, y, salary, c);
+        expected.TextRight(d.Host.Assets.Mini, 260, y, salary, c); // rechte Kante wie DOSBox `pixel_vertraege`
         for (var yy = y; yy < y + 5; yy++)
-            for (var x = 170; x < 260; x++)
+            for (var x = 170; x < 261; x++)
                 Assert.Equal(expected.Pixels[yy * Surface.Width + x] == c, d.Surface.Pixels[yy * Surface.Width + x] == c);
     }
 

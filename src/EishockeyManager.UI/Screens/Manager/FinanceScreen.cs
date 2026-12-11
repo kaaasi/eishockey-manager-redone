@@ -681,6 +681,11 @@ public sealed class FinanceScreen : Screen
         var holding = Game.Finance(Me).Holdings[i];
         var color = StockColors[i];
         var y = StockTextY(i);
+        // [ORIGINAL] Datei 0x581EE–0x5823F: Feld je Aktie mit 0x30:0x800 gefüllt, Farbe 8, (47 | 104 + 34 i + (i > 1)) bis
+        // (127 | 132 + 34 i + (i = 3)).
+        var top = 0x68 + 34 * i + (i > 1 ? 1 : 0);
+        var bottom = 0x84 + 34 * i + (i == 3 ? 1 : 0);
+        s.Fill(new Rect(0x2F, top, 0x7F - 0x2F + 1, bottom - top + 1), 8);
         s.Text(mini, StockTextX, y, $"Kurs: {ManagerText.Money(stock.Price)}", color);
         s.Text(mini, StockTextX, y + StockLinePitch, $"Zahl: {ManagerText.Pieces(holding.Count)}", color);
         s.Text(mini, StockTextX, y + 2 * StockLinePitch, $"Kauf:{ManagerText.Money(holding.PurchaseCost)}", color);

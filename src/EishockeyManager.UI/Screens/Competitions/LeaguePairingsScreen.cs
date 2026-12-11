@@ -20,7 +20,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>[ORIGINAL] Kopfzeile (Flow, 5 … 313, Grundlinie 30, Farbe 10, Schatten 28): Liga + drei Leerzeichen + Spieltag
 ///   (Mindestbreite 2, wenn der zuvor gezeichnete Tag ein gespielter war) + „.Spieltag  “ + Datum „t.m.“. Linien
 ///   (13 … 303 | 34) Farbe 7 und (14 … 304 | 35) Farbe 1, Streifen (8 | 23) … (310 | 33) Farbe 4, Körper (12 | 35) … (306 | 157) Farbe 4.</item>
-/// <item>[ORIGINAL] Zeile k = 0 … 5, y = 48 + 20 k: Heimverein (Flow, zentriert 0 … 159, Farbe 30), „-“ bei x = 156 (Farbe 7),
+/// <item>[ORIGINAL] Zeile k = 0 … 5, y = 48 + 20 k: Heimverein (Flow, zentriert 0 … 160, Datei 0x4ED24; Farbe 30), „-“ bei x = 156 (Farbe 7),
 ///   Gast (zentriert 160 … 319, Farbe 1), Vereine der Manager Farbe 24; darunter (Mini, Grundlinie y + 7, Farbe 8)
 ///   „n. Platz, Stärke m“ des Heimvereins und des Gasts; Ergebnis (Flow, Grundlinie y + 9, Farbe 7, zentriert) „g:g“ oder „--:--“.</item>
 /// <item>[ORIGINAL] Startspieltag = gespielte + 1 (über das Ende hinaus: 1); links zurück (vor 1 → letzter), rechts vor (nach dem
@@ -63,6 +63,14 @@ public sealed class LeaguePairingsScreen : Screen
 
     /// <summary>Angezeigter Spieltag (1-basiert).</summary>
     public int Day { get; private set; }
+
+    /// <summary>
+    /// [ORIGINAL] Mindestbreite DGROUP 0x374 für den Spieltag der Kopfzeile: der Wert vom vorigen Zeichnen. Beim Öffnen aus dem
+    /// Hauptmenü 5 (Infoleiste, Datei 0x43BC1; vermessen an DOSBox <c>pixel_paarungen_*</c>: „1.Spieltag“ vier Ziffernbreiten weiter
+    /// rechts), nach dem Blättern 2, wenn die vorige Seite Ergebnisse gezeichnet hat (Datei 0x4EEA4), sonst 1 (Datum, Datei
+    /// 0x4EB4F). [APPROX] Nach der Rückkehr von „Play-Off Spiele“/„Aufstieg“ ebenfalls 5; deren Zeichnen ist nicht verfolgt.
+    /// </summary>
+    private int _dayWidth = 5;
 
     public LeaguePairingsScreen(ScreenHost host, Screen back, League league) : base(host)
     {
@@ -110,10 +118,13 @@ public sealed class LeaguePairingsScreen : Screen
     public bool IsPlayed => Host.Game is { } g && Day <= g.PlayedMatchDays;
 
     /// <summary>Kopfzeile: „Bundesliga   x.Spieltag  d.m.“.</summary>
-    public string Header(bool previousWasPlayed)
+    public string Header(bool previousWasPlayed) => Header(previousWasPlayed ? 2 : 1);
+
+    /// <summary>Kopfzeile mit Mindestbreite <paramref name="dayWidth"/> des Spieltags.</summary>
+    public string Header(int dayWidth)
     {
         var date = Host.Game is { } g && Day <= g.MatchDayDates.Count ? SeasonCalendar.LayoutDate(g.MatchDayDates[Day - 1]) : default;
-        return SeasonInfo.LeagueName(League) + "   " + CompetitionWidgets.Number(Day, previousWasPlayed ? 2 : 1)
+        return SeasonInfo.LeagueName(League) + "   " + CompetitionWidgets.Number(Day, dayWidth)
             + ".Spieltag  " + date.Day + "." + date.Month + ".";
     }
 
@@ -152,6 +163,8 @@ public sealed class LeaguePairingsScreen : Screen
         }
         if (Count == 0)
             return;
+        if (input.Clicked(Buttons[0]) || input.Clicked(Buttons[2]))
+            _dayWidth = IsPlayed ? 2 : 1;
         if (input.Clicked(Buttons[0]))
             Day = Day <= 1 ? Count : Day - 1;
         else if (input.Clicked(Buttons[2]))
@@ -194,7 +207,7 @@ public sealed class LeaguePairingsScreen : Screen
         s.HLine(13, 34, 303 - 13 + 1, 7);
         s.HLine(14, 35, 304 - 14 + 1, 1);
         s.Fill(new Rect(8, 23, 310 - 8 + 1, 33 - 23 + 1), 4);
-        CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 30, _fixed?.Header ?? Header(IsPlayed), 10, 28);
+        CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 30, _fixed?.Header ?? Header(_dayWidth), 10, 28);
         s.Fill(new Rect(12, 35, 306 - 12 + 1, 157 - 35 + 1), 4);
 
         if (Host.Game is not { } game || Page is not { } page)
@@ -208,10 +221,10 @@ public sealed class LeaguePairingsScreen : Screen
         {
             var y = FirstBaseline + RowPitch * k;
             var row = page.Rows[k];
-            CompetitionWidgets.Centered(s, Assets.Flow, 0, 159, y, game.Clubs[row.Home].Name, Color(row.Home, Colors.TileBackground), null);
+            CompetitionWidgets.Centered(s, Assets.Flow, 0, 160, y, game.Clubs[row.Home].Name, Color(row.Home, Colors.TileBackground), null);
             CompetitionWidgets.Left(s, Assets.Flow, 156, y, "-", 7);
             CompetitionWidgets.Centered(s, Assets.Flow, 160, 319, y, game.Clubs[row.Away].Name, Color(row.Away, 1), null);
-            CompetitionWidgets.Centered(s, Assets.Mini, 0, 159, y + 7, Info(row.HomeRank, row.HomeStrength), 8, null);
+            CompetitionWidgets.Centered(s, Assets.Mini, 0, 160, y + 7, Info(row.HomeRank, row.HomeStrength), 8, null);
             CompetitionWidgets.Centered(s, Assets.Mini, 160, 319, y + 7, Info(row.AwayRank, row.AwayStrength), 8, null);
             var text = row.Result is { } r
                 ? CompetitionWidgets.Number(r.Home, 2) + ":" + CompetitionWidgets.Number(r.Away, 2)
@@ -237,7 +250,7 @@ public sealed class LeaguePairingsScreen : Screen
             int Strength(int club) => strength.FirstOrDefault(r => r.Club.Index == club)?.Average ?? 0;
             var rows = Pairings.Select(p => new PairingRow(p.Home, p.Away, Rank(p.Home), Strength(p.Home), Rank(p.Away), Strength(p.Away),
                 IsPlayed && ResultOf(p.Home, p.Away) is { } m ? (m.HomeGoals, m.AwayGoals) : null)).ToList();
-            return new PairingsPage(Header(IsPlayed), rows);
+            return new PairingsPage(Header(_dayWidth), rows);
         }
     }
 }

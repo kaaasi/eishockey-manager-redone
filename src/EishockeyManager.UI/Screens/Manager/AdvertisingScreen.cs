@@ -87,8 +87,6 @@ public sealed class AdvertisingScreen : Screen
 
     // ---- Farben (Palette von kb\151) -------------------------------------------------------
 
-    private const byte TextColor = 144;
-
     /// <summary>[ORIGINAL] 0x30:0x885 in 0x2A9AD mit Farbe 0, ohne Schatten (0xFF).</summary>
     private const byte PanelTextColor = 0;
 
@@ -476,12 +474,22 @@ public sealed class AdvertisingScreen : Screen
         s.HLine(90, 213, 221, LineColor);
         var income = Game.MonthlyIncome(Me);
         var expenses = Game.MonthlyExpenses(Me);
-        s.Text(mini, 95, 219, "Einnahmen:", TextColor);
-        s.TextRight(mini, 197, 219, GameState.FormatMoney(income), TextColor);
-        s.Text(mini, 95, 227, "Ausgaben :", TextColor);
-        s.TextRight(mini, 197, 227, GameState.FormatMoney(expenses), TextColor);
-        s.Text(mini, 219, 223, "Saldo  :", TextColor);
-        s.TextRight(mini, 297, 223, GameState.FormatMoney(income - expenses), TextColor);
+        // [ORIGINAL] Datei 0x2AED2–0x2AFF7, alle Texte Farbe 0 ohne Schatten: „Einnahmen“/„Ausgaben“ ab x 95 (Grundlinie 223/231),
+        // Hilfsfunktion Datei 0x2A5F5: „:“ ab x 0x89, Betrag + „ DM“ rechtsbündig bis x 0xC6; „Saldo  :“ ab x 0xDB und der Saldo
+        // linksbündig ab x 0xFE (Grundlinie 227). [APPROX] Die Mindestbreite DGROUP 0x374 = 7 der Geldausgabe (Datei 0x2AEFC)
+        // ist nicht nachgebaut; sie verschiebt nur kurze linksbündige Saldi.
+        Line(95, 223, "Einnahmen", income);
+        Line(95, 231, "Ausgaben", expenses);
+        Competitions.CompetitionWidgets.Left(s, mini, 0xDB, 227, "Saldo  :", PanelTextColor);
+        Competitions.CompetitionWidgets.Left(s, mini, 0xFE, 227, GameState.FormatMoney(income - expenses), PanelTextColor);
+
+        void Line(int x, int baseline, string label, long amount)
+        {
+            Competitions.CompetitionWidgets.Left(s, mini, x, baseline, label, PanelTextColor);
+            Competitions.CompetitionWidgets.Left(s, mini, 0x89, baseline, ":", PanelTextColor);
+            var text = GameState.FormatMoney(amount);
+            Competitions.CompetitionWidgets.Left(s, mini, 0xC6 - mini.Measure(text), baseline, text, PanelTextColor);
+        }
     }
 
     private void DrawInfo(Surface s, Sponsor company)

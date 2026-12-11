@@ -315,18 +315,19 @@ public sealed class LineupScreen : Screen
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange);
 
         const byte h = TeamUi.HeaderColor;
-        s.Text(mini, 6, HeaderY, "NR", h);
-        s.Text(mini, 18, HeaderY, "ART", h);
-        s.Text(mini, 38, HeaderY, "NAME", h);
+        // [ORIGINAL] Kopfzeile und Linien vermessen an DOSBox `pixel_aufstellung` (Linien x 7–232, y 25 und 209).
+        s.Text(mini, 7, HeaderY, "NR", h);
+        s.Text(mini, 19, HeaderY, "ART", h);
+        s.Text(mini, 39, HeaderY, "NAME", h);
         s.Text(mini, 95, HeaderY, "SP", h);
         s.Text(mini, 109, HeaderY, "STÄRKEN", h);
         s.Text(mini, 146, HeaderY, "TO", h);
         s.Text(mini, 159, HeaderY, "2m", h);
         s.Text(mini, 172, HeaderY, "5m", h);
-        s.Text(mini, 186, HeaderY, "STATUS", h);
+        s.Text(mini, 187, HeaderY, "STATUS", h);
         s.Text(mini, 227, HeaderY, "E", h);
-        s.HLine(6, HeaderBaseline + 2, 227, TeamUi.LineColor);
-        s.HLine(6, 210, 227, TeamUi.LineColor);
+        s.HLine(7, HeaderBaseline + 2, 226, TeamUi.LineColor);
+        s.HLine(7, 209, 226, TeamUi.LineColor);
 
         var rows = TeamUi.Rows(club);
         var dressed = club.Dressed.ToHashSet();
@@ -343,18 +344,23 @@ public sealed class LineupScreen : Screen
                 s.TextRight(mini, 17, y, p.Number.ToString(), c);
             s.Text(mini, 18, y, p.RoleShort, c);
             s.Text(mini, 36, y, p.Name, c);
-            s.TextRight(mini, 102, y, p.Games.ToString(), c);
-            s.TextRight(mini, 116, y, p.Condition.ToString(), c);
-            s.TextRight(mini, 128, y, p.Technique.ToString(), c);
-            s.TextRight(mini, 140, y, p.Form.ToString(), c);
-            s.TextRight(mini, 152, y, p.Role == PlayerRole.Goalkeeper ? "-" : p.Goals.ToString(), c);
-            s.TextRight(mini, 165, y, p.Penalties2.ToString(), c);
+            // [ORIGINAL] Rechte Kanten der Zahlenspalten vermessen an DOSBox `pixel_aufstellung`; „-“ der Torhüter steht
+            // 1 Pixel links der Ziffernkante.
+            s.TextRight(mini, 103, y, p.Games.ToString(), c);
+            s.TextRight(mini, 117, y, p.Condition.ToString(), c);
+            s.TextRight(mini, 129, y, p.Technique.ToString(), c);
+            s.TextRight(mini, 141, y, p.Form.ToString(), c);
+            if (p.Role == PlayerRole.Goalkeeper)
+                s.TextRight(mini, 152, y, "-", c);
+            else
+                s.TextRight(mini, 153, y, p.Goals.ToString(), c);
+            s.TextRight(mini, 166, y, p.Penalties2.ToString(), c);
             s.TextRight(mini, 178, y, p.Penalties5.ToString(), c);
             if (dressed.Contains(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
                 s.Text(mini, 185, y, TeamUi.StatusText(club.StatusOf(p)), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).
-            s.TextRight(mini, 231, y, TrainingRules.ExhaustionDisplay(p).ToString(),
+            s.TextRight(mini, 232, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
         }
         TeamUi.StatusLine(s, Assets, 131, StatusY, HoverText(rows));

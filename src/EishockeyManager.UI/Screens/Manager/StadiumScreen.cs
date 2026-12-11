@@ -18,7 +18,9 @@ public sealed class StadiumScreen : Screen
 
     /// <summary>Zeile i der Liste links (Überdachung … Bowlingbahn), Abstand 7 Pixel.</summary>
     public static Rect FeatureRow(int i) => new(0, 172 + 7 * i, 190, 7);
-    private const int ListColonX = 57;
+    // [ORIGINAL] Bezeichnung ab x 1, „:“ bei x 55 (deckt den Punkt von „Verkehrsanb.“), vermessen an DOSBox `pixel_stadion`.
+    private const int ListLabelX = 1;
+    private const int ListColonX = 55;
     private const int ListValueX = 59;
 
     /// <summary>[ORIGINAL] Maus-y, oberhalb derer die rechte Taste nicht umschaltet (Datei 0x3DB62: <c>cmp si, 0xA7</c>, „größer“).</summary>
@@ -376,7 +378,7 @@ public sealed class StadiumScreen : Screen
         for (var i = 0; i < Stadium.FeatureCount; i++)
         {
             var y = FeatureRow(i).Y + 1;
-            s.Text(mini, 0, y, Stadium.Features[i].Label, LabelColor);
+            s.Text(mini, ListLabelX, y, Stadium.Features[i].Label, LabelColor);
             s.Text(mini, ListColonX, y, ":", LabelColor);
             s.Text(mini, ListValueX, y, FeatureValue(Stadium, (StadiumFeature)i, _showBuild), _showBuild ? BuildValueColor : ValueColor);
         }

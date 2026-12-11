@@ -10,7 +10,9 @@ namespace EishockeyManager.UI.Screens;
 /// </summary>
 public sealed class SeasonEndScreen : Screen
 {
-    public static readonly Rect Window = new(4, 2, 312, 208);
+    // [ORIGINAL] Fenster y 1–209, Linien x 11–307 auf y 27 und 129, Wappen ab y 34, vermessen an DOSBox
+    // `pixel_saisonende_uebersicht`.
+    public static readonly Rect Window = new(4, 1, 312, 209);
     public static readonly int[] TitleColumns = [42, 122, 202, 282];
     // [ORIGINAL] em.exe Datei 0x4CCB4 (R-K2): Zeichen bei x = 100 · Liga + 20, Vereinsname bei x = 100 · Liga + 28, Schatten Farbe 0.
     public static readonly int[] LeagueColumns = [20, 120, 220];
@@ -74,7 +76,7 @@ public sealed class SeasonEndScreen : Screen
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange, WindowFill);
         // [ORIGINAL] Titel bei (159 | 9), Wettbewerbsnamen bei x + 1, Zeilen 47/55: Bildvergleich mit file85_01, Farben 7/30 pixelgleich.
         Widgets.ShadowText(s, Assets.Bold, 159, 9, "Saisonende", HeadingColor, Shadow);
-        Line(s, 28);
+        Line(s, 27);
         Line(s, 129);
 
         var sheet = Assets.Image(MainMenuScreen.TileSheet);
@@ -88,7 +90,7 @@ public sealed class SeasonEndScreen : Screen
                 Title.GermanChampion => SeasonInfo.IconSource(Competition.League),
                 _ => SeasonInfo.IconSource(Competition.EuropeanCup),
             };
-            s.Blit(sheet, icon, x - 7, 35);
+            s.Blit(sheet, icon, x - 7, 34);
             var (l1, l2) = TitleLabels[i];
             Widgets.ShadowText(s, flow, x + 1, 47, l1, SubheadingColor, Shadow);
             if (l2.Length > 0)
@@ -131,5 +133,5 @@ public sealed class SeasonEndScreen : Screen
         }
     }
 
-    private static void Line(Surface s, int y) => s.HLine(12, y, 296, LineColor);
+    private static void Line(Surface s, int y) => s.HLine(11, y, 297, LineColor);
 }
