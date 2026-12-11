@@ -56,9 +56,9 @@ public class ClubMatchFieldsImportExportTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Original → Import → Export: Einsatz 0x26 und Angriffsbits 0x2C (4–6) aller Vereinssätze 0–51 kommen unverändert zurück;
-    /// 0x2D (Grundwert der Automatik) schreibt der Export wie 0x26 (<c>[APPROX]</c>, siehe <c>WriteClubRecords</c>) – im Original
-    /// gleich, außer beim Gegner einer Managerpaarung, dessen 0x26 je Minute 0x939A ändert (FILE03: 55/40, FILE44: keiner).
+    /// Original → Import → Export: Einsatz 0x26, Angriffsbits 0x2C (4–6) und 0x2D (Grundwert der Automatik, Anzeige „AUTOM.“,
+    /// Taktikbildschirm Datei 0x48003) aller Vereinssätze 0–51 kommen unverändert zurück – auch beim Gegner einer Managerpaarung,
+    /// dessen 0x26 je Minute 0x939A ändert (FILE03: 55/40). Vorher schrieb der Export 0x2D wie 0x26.
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE03.HOK")]
@@ -77,7 +77,7 @@ public class ClubMatchFieldsImportExportTests(ITestOutputHelper output)
         {
             var o = Record(original, slot);
             var e = Record(exported, slot);
-            if ((o[0x26], Attack(o)) != (e[0x26], Attack(e)) || e[0x2D] != e[0x26])
+            if ((o[0x26], Attack(o), o[0x2D]) != (e[0x26], Attack(e), e[0x2D]))
                 wrong.Add($"Satz {slot}: {e[0x26]}/{Attack(e)}/{e[0x2D]} statt {o[0x26]}/{Attack(o)}/{o[0x2D]}");
             baseDiffers += o[0x2D] != o[0x26] ? 1 : 0;
         }
