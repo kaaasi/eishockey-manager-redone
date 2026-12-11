@@ -207,7 +207,9 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Mehrsaisonprobe; `--schnell`.
 - **Status:** in Arbeit (PR #1266, Draft). Teil 1 fertig 11.12.2026 (Generatoren, Schema 67, Zugprotokoll); Teil 2 fertig
   11.12.2026 (Uhr, Startpfad, Länder- und Ligamischung aus lrandom, HOK-Import, `--uhr`; A560); Teil 3 fertig 11.12.2026
-  (Spielkern aus rand/lrandom, Aufwärmen je Drittel, `LRandomCycle` entfällt); Teil 4 offen.
+  (Spielkern aus rand/lrandom, Aufwärmen je Drittel, `LRandomCycle` entfällt); Teil 4 fertig 11.12.2026 (`GameRandom` aus
+  Spielkern, Spielstart und Import entfernt, `GameState.Random` als Übergangsschnittstelle auf rand); Spur fertig – Review.
+  Rebase auf `drittel-dm`, Schemanummer und Abdrücke: eigener Fixlauf nach dem Merge von #1267.
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 
