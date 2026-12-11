@@ -35,6 +35,63 @@ public static class EmWin {
 }
 "@
 
+# --- Speicher des Originals lesen (nur lesen) ----------------------------------------------------------------------
+# Sucht im Adressraum von DOSBox den Datenbereich DGROUP von EM.EXE an der Kennung der Borland-Laufzeit (DGROUP + 4) und
+# liest Werte daraus. Die Kennung steht auch in Kopien der Datei (Dateipuffer); die liefert die Funktion ebenfalls, der
+# Aufrufer unterscheidet an den Werten (im Programmbild der Datei ist z. B. DGROUP 0x2C4 = 0).
+
+Add-Type @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public static class EmMem {
+  [StructLayout(LayoutKind.Sequential)] struct MBI { public IntPtr Base, AllocBase; public uint AllocProtect; public IntPtr Size; public uint State, Protect, Type; }
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32.dll")] static extern IntPtr VirtualQueryEx(IntPtr h, IntPtr addr, out MBI mbi, IntPtr len);
+  [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr h, IntPtr addr, byte[] buf, IntPtr n, out IntPtr read);
+  // Liefert je Fundstelle der Kennung die Bytes ab DGROUP 0 (Länge len).
+  public static List<byte[]> FindDgroup(int pid, byte[] sig, int sigOffset, int len) {
+    var hits = new List<byte[]>();
+    IntPtr h = OpenProcess(0x0410, false, pid);   // QUERY_INFORMATION | VM_READ
+    if (h == IntPtr.Zero) throw new InvalidOperationException("OpenProcess gescheitert");
+    try {
+      long addr = 0; MBI m;
+      while (VirtualQueryEx(h, new IntPtr(addr), out m, new IntPtr(Marshal.SizeOf(typeof(MBI)))) != IntPtr.Zero) {
+        long size = m.Size.ToInt64();
+        if (m.State == 0x1000 && (m.Protect & 0x04) != 0 && size < (1L << 30)) {   // MEM_COMMIT, PAGE_READWRITE
+          var buf = new byte[size]; IntPtr got;
+          if (ReadProcessMemory(h, m.Base, buf, new IntPtr(size), out got)) {
+            int n = (int)got.ToInt64();
+            for (int i = sigOffset; i + sig.Length <= n; i++) {
+              if (buf[i] != sig[0]) continue;
+              int k = 1; while (k < sig.Length && buf[i + k] == sig[k]) k++;
+              if (k < sig.Length) continue;
+              int start = i - sigOffset; var dg = new byte[len];
+              Array.Copy(buf, start, dg, 0, Math.Min(len, n - start));
+              hits.Add(dg);
+            }
+          }
+        }
+        addr = m.Base.ToInt64() + size;
+      }
+    } finally { CloseHandle(h); }
+    return hits;
+  }
+}
+"@
+
+# Werte aus DGROUP: je Fundstelle ein Objekt mit den Langwörtern an den Offsets (vorzeichenbehaftet und als Hex).
+function Read-EmDgroup([int]$ProcessId, [int[]]$Offsets) {
+    $sig = [Text.Encoding]::ASCII.GetBytes('Borland C++ - Copyright 1991 Borland Intl.')
+    $len = ($Offsets | Measure-Object -Maximum).Maximum + 4
+    foreach ($dg in [EmMem]::FindDgroup($ProcessId, $sig, 4, $len)) {
+        $o = [ordered]@{}
+        foreach ($off in $Offsets) { $o[('0x{0:X}' -f $off)] = [BitConverter]::ToInt32($dg, $off) }
+        [pscustomobject]$o
+    }
+}
+
 # --- Fenster und Bild ---------------------------------------------------------------------------------------------
 
 Add-Type -ReferencedAssemblies System.Drawing @"
@@ -334,7 +391,9 @@ function Start-EmGame {
         [Parameter(Mandatory)] [string]$DosBox, [Parameter(Mandatory)] [string]$Run,
         [string]$DosDate = '', [string]$DosTime = '', [hashtable]$State = @{}, [scriptblock]$Log = { param($t) Write-Host $t },
         # Ohne Laden: zurück in der Spielvorbereitung (Maus geeicht), z. B. für Abläufe eines neuen Spiels.
-        [switch]$NoLoad
+        [switch]$NoLoad,
+        # Wartezeit zwischen erkanntem Titelbild und Klick (ms); verschiebt srand Nr. 2 (docs/analyse/dosbox-verlauf.md).
+        [int]$TitleDelayMs = 500
     )
     $name = if ($NoLoad) { '' } else { [IO.Path]::GetFileName($SaveGame) }
     if (-not $NoLoad -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
@@ -369,8 +428,9 @@ function Start-EmGame {
     $s = Wait-EmScreen $h @('Titel', 'Handbuchfrage') 40
     if ($s -eq 'Handbuchfrage') { return $null }
     & $Log 'Titelbild'
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Milliseconds $TitleDelayMs
     Assert-EmFocus
+    & $Log 'Klick aufs Titelbild'
     [EmWin]::Button($false, $false); Start-Sleep -Milliseconds 150; [EmWin]::Button($false, $true)
 
     $s = Wait-EmScreen $h @('Handbuchfrage', 'Spielvorbereitung') 30

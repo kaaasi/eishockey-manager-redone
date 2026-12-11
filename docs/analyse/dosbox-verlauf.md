@@ -74,6 +74,49 @@ die Zugkarte (`re-zufall`). Die Spielstand-ID ändert sich bei jedem Sichern (�
   (`Startuhr: …`) und in `startuhr.txt`, im Verlauf je Tag in `verlauf.txt`. Mit 08:00:10 kam in allen 29 DOSBox-Starts dieser
   Sitzung keine Frage.
 
+## Uhrzeit von srand (Zusatzauftrag für `re-zufall`, #1254)
+
+Frage: Welche Sekunde liest `time(0)` bei `srand` Nr. 2 (Datei 0x439F5, nach Titelbild und Vorspann), relativ zur gesetzten
+DOS-Startuhr? Weg: indirekt über die Zustände der Generatoren. `tools/dosbox/srand-probe.ps1` lädt FILE52 wie `tage-sichern`
+und liest im Hauptmenü DGROUP 0x2C4, 0x5984 (rand) und 0xE017 (lrandom) aus dem Speicher von DOSBox (nur `ReadProcessMemory`;
+DGROUP gefunden an der Kennung der Borland-Laufzeit bei DGROUP + 4, genau eine Fundstelle mit Laufzeitwerten). Ausgewertet mit
+der Nachbildung `zufall.py` auf `paket/re-zufall` (Head `9c3a672`): rand-Zustand mit dem Borland-LCG rückwärts bis zum ersten
+Zustand < 0x10000 (`srand` setzt das obere Wort 0), diesen Startwert gegen `time(0)` der Sekunden ab der Startuhr; Gegenprobe:
+der aus demselben Startwert vorhergesagte lrandom-Zustand (Aufwärmen k + 370 Züge der Mischung) muss DGROUP 0xE017 sein.
+
+Startuhr `09/10/1993 08:00:10`, Zeiten in Wanduhr-Sekunden ab dem Start von DOSBox (Titelbild erkannt / Klick):
+
+| Läufe | Pause am Titel | Titelbild | Klick | rand 0x5984 | Startwert (5 Züge zurück) | `time(0)` | lrandom 0xE017 = Vorhersage |
+|---|---:|---|---|---|---|---|---|
+| 5 | 0,5 s | 4,4–6,2 s | 4,9–6,8 s | `0xB7F391E9` | `0x6C4C` (Aufwärmen 255) | Startuhr **+2 s** | 3.204.375 ja |
+| 1 | 3,0 s | 4,5 s | 7,6 s | `0x0A7F2E33` | `0x6C4E` (139) | +4 s | 1.576.983 ja |
+| 2 | 3,0 s | 4,3–4,4 s | 7,3–7,4 s | `0xB3C4FC58` | `0x6C4F` (284) | +5 s | 326.423 ja |
+| 3 | 6,0 s | 4,2–4,3 s | 10,3 s | `0x065098A2` | `0x6C51` (173) | +7 s | 1.493.271 ja |
+
+Ergebnisse:
+
+1. **Abstand Start → `srand` Nr. 2:** mit der Standardfolge (Klick 0,5 s nach dem erkannten Titelbild) in 5 von 5 Läufen
+   **Startuhr + 2 s** (gleicher rand- und lrandom-Zustand), obwohl das Titelbild nach 4,4 bis 6,2 s Wanduhr erschien. Die Sekunde
+   folgt dem Klick, gerechnet ab dem Titelbild: ≈ 1,5 s + Pause (0,5 → 2, 3,0 → 4 bzw. 5, 6,0 → 7). Die Ladezeit von DOSBox
+   selbst geht nicht ein (die DOS-Uhr läuft erst ab der Autoexec). Die Läufe von `tage-sichern` (29 Starts, alle Stände bytegleich)
+   passen dazu.
+2. **Festnageln:** Der Zeitpunkt hängt an der emulierten Zeit zwischen Titelbild und Klick; die Klickpause legt ihn fest.
+   Mit 3,0 s lag der Klick an einer Sekundengrenze (einmal +4, zweimal +5), mit 0,5 s und 6,0 s nicht. Empfehlung: Standard
+   0,5 s beibehalten (`Start-EmGame -TitleDelayMs`) und den Startwert je Lauf mit `srand-probe.ps1` bzw. `Read-EmDgroup` prüfen;
+   für FILE52 und Startuhr 08:00:10 gilt **Startwert 0x6C4C = `time(0)` von 08:00:12**. Für Teil 2 heißt das: das Remake startet
+   den Zufall nach dem Laden aus `srand(time(08:00:12))`, nicht aus der Startuhr selbst.
+3. **Züge nach dem Laden:** Zwischen `srand` Nr. 2 und dem Hauptmenü liegen **5** rand-Züge, nicht 3 wie in der Zugkarte
+   („Spielstand geladen“: Aufwärmzahl, zwei Züge der Sitzungskennung) – zwei Züge mehr zwischen Laden und Hauptmenü, unbelegt wo
+   (Lader, Hauptschleife bis zum ersten Menü). Der lrandom-Zustand stimmt mit k + 370 Zügen genau (kein weiterer lrandom-Zug).
+4. **Sitzungskennung:** Im Hauptmenü nach dem Laden steht in DGROUP 0x2C4 die Spielstand-ID des geladenen HOK (−22259 = FILE52,
+   `hok dump`), nicht die gezogene Kennung (vorhergesagt −14216): Das Laden überschreibt sie. Ein danach gesicherter Stand trägt
+   wieder eine andere ID (TAG01: −25525); woher, ist offen.
+5. **`srand` Nr. 3 (neues Spiel):** nicht gemessen. Es gibt noch keinen Ablauf durch die Spielvorbereitung bis zum Spielstart;
+   nach der Zugkarte liegt Nr. 3 am Ende der Spielvorbereitung, also hinter den Eingaben des Spielers – die Sekunde hängt an deren
+   Dauer und lässt sich mit demselben Weg (Speicher im ersten Hauptmenü, rand rückwärts) messen, sobald ein solcher Ablauf da ist.
+
+Rohdaten: Tabelle oben (keine Originalbytes; Zustände sind Laufzeitwerte), Protokolle nur lokal.
+
 ## Hinweise für Teil 2
 
 - Hot-Seat-Stände brauchen einen eigenen Tagesablauf (je weiterem Manager `klick 294 53`, `warte Hauptmenue`), `-Ablauf`.

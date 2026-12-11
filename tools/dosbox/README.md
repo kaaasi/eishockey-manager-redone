@@ -128,6 +128,14 @@ Protokoll und Bildern des Tages. `-Vergleich` (Ordner oder `verlauf.txt` eines f
 Bytegleichheit (Rückgabe 1 bei Abweichung). Weitere Parameter wie `ablauf.ps1`; `-Ablauf` ersetzt den Tagesablauf (z. B. für
 Hot-Seat-Stände, er muss mit `sichern tag` enden). Ein Tag dauert rund 1,5 min. Bericht: `docs/analyse/dosbox-verlauf.md`.
 
+## Zufallszustand lesen (`srand-probe.ps1`)
+
+Lädt den Stand wie die Pflichtprobe und liest im Hauptmenü DGROUP 0x2C4, 0x5984 (rand) und 0xE017 (lrandom) aus dem Speicher
+von DOSBox (`Read-EmDgroup`, nur lesen; DGROUP an der Kennung der Borland-Laufzeit bei DGROUP + 4). `-Laeufe n`,
+`-TitelPausen 500,3000` (Pause zwischen erkanntem Titelbild und Klick in ms), `-OhneLaden` (Werte in der Spielvorbereitung).
+Ergebnis `srand.txt`; Auswertung (Sekunde von `srand` Nr. 2) mit `tools/reverse-engineering/zufall/zufall.py`, Bericht
+`docs/analyse/dosbox-verlauf.md`, Abschnitt „Uhrzeit von srand“.
+
 ## Ergebnis
 
 Im Ergebnisordner:
