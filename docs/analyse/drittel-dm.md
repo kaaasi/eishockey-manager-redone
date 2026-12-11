@@ -122,3 +122,25 @@ je Tag und A706 → 3.000 DM Zinsen (beide vorher rot: 299 bzw. 2.994, Rückscha
 - **Offen (Fortsetzung 3):** Gehaltsforderung der Verhandlung (`ComputedDemand` `/ 3`, `NegotiateTerms` und
   `TransferPurchase.Salary` in DM; die gefüllte Forderung ist kein Vielfaches von 3), Leihgebühr und Leihgehalt prüfen, Eintritt
   (Kartenpreis-Einheit belegen), Prämien (Beträge belegen); danach Teil 3.
+
+### Stand Teil 2, Schritt 3 (Fortsetzung 3)
+
+- **Gehaltsforderung der Verhandlung in Drittel-DM:** `ComputedDemandThirds` liefert die Forderung ungeteilt
+  (0x4A81B–0x4A9A1); `NegotiateTerms` führt das Gehaltsfeld des Dialogs in Drittel – Eingabe = DM · 3, gefüllte Forderung
+  ungeteilt (0x4A9DB) – und vergleicht bzw. übernimmt in Drittel (0x4AB66–0x4AD7A, `Player.MonthlySalaryThirds`); Verlängerung
+  und Kauf gleich. Als gefüllt gilt das Feld nur, wenn das übergebene Gehalt der angezeigten Forderung (Drittel / 3) gleicht; ein anderes Gehalt steht als DM · 3 im Feld. Folge: nach dem Saisonende ist die selbst eingetippte, angezeigte Forderung (DM · 3) kleiner als die
+  Forderung in +0x28, wenn diese kein Vielfaches von 3 ist; dann entscheidet 0x49A3B (Zufall) statt „gleich oder besser“.
+  Tests `DrittelVerhandlungTests` (vorher rot: 64.626 statt 64.627 Drittel bzw. kein Zug).
+- **Exakt in DM (keine Umstellung):** Start-, Pool-, Kauf- und Talentgehalt (Wert(Gehalt) ist ein Vielfaches von 300 Drittel,
+  80 % und 60 % davon ebenso), Leihgehalt (300·k · random(90, 115) / 100 = 3·k·r), Versicherungsprämie (Wert / 2), Leihgebühr
+  (Anzeige Preis / 3 / 3 = Drittel / 9 wie das Original; gebucht wird das Gebot), Eintritt (Datei 0x3F7DE–0x3F824:
+  Zuschauer · Preis · [0x79D] / [0x7A1] = 3 · z · p Drittel), Prämien (Konstanten in Drittel, z. B. 1.500.000 bei 0x55CD3).
+
+## Rundreise (Teil 3)
+
+- Regel `C313 +0–3` „Werbeangebote: Rundung Drittel-DM“ entfernt. Übrig blieben 30 Treffer in FILE09, FILE29–FILE31: Beträge
+  der Art Fernsehen in den Plätzen 5–9 hinter den fünf Sendern, die der Import nicht übernimmt (kein Rundungsfall); dafür eine
+  enge Regel mit Bedingung „Platz ≥ Länge der Partnerliste“ (Deutung in `hok-felder`).
+- Regel `5DC3 +0x28–0x2F` von „alle Sätze außer Markt“ auf Nationalkader (Satz 5) und ungenutzte Plätze verengt, „Rundung
+  Drittel-DM“ aus der Begründung entfernt: Gehalt und Preis der Managerkader stimmen an allen Ständen.
+- Die Bankregel `965B +0x19B` hatte schon nach Schritt 2 keine Treffer mehr (nicht in der Liste).

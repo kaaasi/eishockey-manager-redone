@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Rundreise: (1) jeder Original-Stand FILE01–FILE49A → Import → Export gleicht dem Klartext des
-/// Originals bis auf die Felder in <see cref="Allowed"/> (Feldkarte: neu berechnet, Status N/U, Rundung, ungedeutet); (2) Remake →
+/// Originals bis auf die Felder in <see cref="Allowed"/> (Feldkarte: neu berechnet, Status N/U, ungedeutet); (2) Remake →
 /// HOK → Remake → HOK ohne Abweichung, auch über vier Saisonwechsel mit passivem und aktivem Manager (Mehrsaisonprobe).
 /// </summary>
 public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
@@ -160,8 +160,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x22, 0x27, "ungenutzte Kaderplätze: Reste der Vereinszähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlot),
         new("5DC3", 0x34, 0x22, 0x27, "Nationalkader: Vereinswert der Tore (Satz 5) schreibt der Export nicht (Restlücke)", Records: NationalSlots),
         // A607: Gehalt der Marktplätze übernimmt der Import; offen bleiben Satz 5 und ungenutzte Marktplätze.
-        new("5DC3", 0x34, 0x28, 0x2F, "Nationalkader: Gehalt; Rundung Drittel-DM; ungenutzte Marktplätze (Reste)",
-            If: (stand, slot, at) => slot / SlotsPerRecord != OriginalImport.MarketRecord || UnusedSlot(stand, slot, at)),
+        new("5DC3", 0x34, 0x28, 0x2F, "Nationalkader: Gehalt; ungenutzte Marktplätze (Reste)",
+            If: (stand, slot, at) => NationalSlots.Contains(slot) || UnusedSlot(stand, slot, at)),
         // Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
         // Spieler nicht mehr auf (Reihe ohne eingesetzt zählt im Original weder im Spiel noch für 0x952C); ihre Reihe deckt +0x15 unten.
         new("5DC3", 0x34, 0x10, 0x14, "Werte im Nationalkader: ein Wertesatz je Spieler (Feldkarte, Teil 4b)"),
@@ -180,7 +180,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("CFF8", 0, 0, 3, "ungedeutet"),
         new("5C4B", 0, 0, 0x7F, "Pokaltore des laufenden Tages (Reste)"),
         // Rest
-        new("C313", 10, 0, 3, "Werbeangebote: Rundung Drittel-DM"),
+        // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Übrig sind
+        // Beträge in Plätzen hinter der Partnerliste der Art (Fernsehen: 5 Sender, Plätze 5–9; FILE09, FILE29–FILE31).
+        new("C313", 10, 0, 3, "Werbeangebote hinter der Partnerliste der Art (Fernsehen Platz 5–9): übernimmt der Import nicht",
+            If: (stand, offer, at) => offer % 10 >= Sponsor.For(OriginalImport.OfferKind(offer / 10 % 5)).Length),
         new("C313", 10, 4, 9, "Werbeangebote mit Betrag 0 gelten als gelöscht (Import)"),
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
         new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),
