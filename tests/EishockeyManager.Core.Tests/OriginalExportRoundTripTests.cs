@@ -213,7 +213,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
         // Folgesaison vor dem ersten Spieltag
         new("8257", 0x50, 0x00, 0x4F, "Tabellensätze der Vorsaison (Sicherung, Bilanz, Platzfelder, Tabellenfeld)", When.NewSeason),
-        new("965B", 0x1AF, 0x18, 0xE3, "Saisonverlauf der Vorsaisons (Highscore, Feldkarte N History)", When.LaterSeason),
+        // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).
         new("965B", 0x1AF, 0xFE, 0x13A, "Zuschauerkurve der Vorsaison", When.LaterSeason),
         // Regel „+0x4D–0x4E ungedeutet (Wort hinter den Strafminuten)“ entfällt: +0x4C–0x4F sind die Ewigen Punkte (DGROUP 0x82A3,
         // em.exe Datei 0x2E3AE), Import und Export übernehmen sie (HokImportEwigeTabelleTests).

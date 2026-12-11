@@ -18,7 +18,7 @@ namespace EishockeyManager.UI.Screens.Statistics;
 /// <item>[ORIGINAL] Textfeld: Füllfläche (32 | 205) … (217 | 229) Farbe 4; Jahr (Mini, Farbe 30) bei x = 40, Grundlinie
 ///   211; ab x = 66 drei Zeilen (211, 219, 227): „n. Platz der Liga“ / „Play-Off VIERTELFINALE …“ / „Deutscher Meister“,
 ///   „DEB-Pokal: Runde“ / „SIEGER“, „Europacup: Gruppe / Endrunde / SIEGER / Nicht im Wettbewerb“; Farbe 11,
-///   Titel 7. Ohne Saison: „Im ersten Jahr gibt's hier noch keine Einträge...“.</item>
+///   Titel 7; alle mit Schatten Farbe 0. Ohne Saison: „Im ersten Jahr gibt's hier noch keine Einträge...“.</item>
 /// <item>[ORIGINAL] Balken je Saison (3 Pixel Abstand, 2 Pixel breit ab Achse + 2) aus den Saisonbytes des Managers (Schreiber
 ///   Datei 0x55B36–0x55DBD, Bildschirm 0x2C1EE, Füllungen 0x0B620; Abweichung B28, Beleg
 ///   <c>tools/reverse-engineering/abweichungen/b28_historie_balken.py</c>): siehe <see cref="Bars"/>. Unter jeder Achse eine rote
@@ -81,7 +81,9 @@ public sealed class HistoryScreen : Screen
         {
             CupOutcome.Winner => ("DEB-Pokal: SIEGER", (byte)7),
             CupOutcome.Eliminated => ("DEB-Pokal: " + DebCup.RoundNames[h.DebRound] + " ", (byte)11),
-            _ => ("DEB-Pokal: ", (byte)11),
+            // [ORIGINAL] 0x1E & 7 = 6 wählt Eintrag 6 der Rundentabelle DGROUP 0xB5C, den Text „DEB-Pokal“ (Datei 0x2CA71–0x2CA89;
+            // Probe FILE85 `pixel_verein`: „DEB-Pokal: DEB-Pokal“).
+            _ => ("DEB-Pokal: DEB-Pokal", (byte)11),
         };
         var europe = h.Europe switch
         {
@@ -134,10 +136,12 @@ public sealed class HistoryScreen : Screen
         }
         s.Blit(Assets.Image(4), new Rect(20, 0, 9, 17), 242, 208);
         var season = seasons[Index];
-        CompetitionWidgets.Left(s, mini, 40, 211, CompetitionWidgets.Number(season.Season, 5), Colors.TileBackground);
+        // [ORIGINAL] Jahr und Zeilen mit Schatten Farbe 0 (Datei 0x2C94D–0x2C987, 0x2C9E9–0x2CA09, 0x2CA95–0x2CAB5; Probe FILE85
+        // `pixel_verein`).
+        CompetitionWidgets.Centered(s, mini, 40, 40, 211, CompetitionWidgets.Number(season.Season, 5), Colors.TileBackground, 0, left: true);
         var lines = Lines(season);
         for (var k = 0; k < 3; k++)
-            CompetitionWidgets.Left(s, mini, 66, 211 + 8 * k, lines[k].Text, lines[k].Color);
+            CompetitionWidgets.Centered(s, mini, 66, 66, 211 + 8 * k, lines[k].Text, lines[k].Color, 0, left: true);
     }
 
     /// <summary>
@@ -190,9 +194,10 @@ public sealed class HistoryScreen : Screen
     ///   v = 1: alle drei Blöcke voll in Farbe 30. Beispiele (Achse 173): v = 6 → 148–172/29, 124–148/22, 111–124/23.</item>
     /// <item>[ORIGINAL] DEB-Pokal: 3 · Byte Pixel Farbe 27, Sieger 18 Pixel Farbe 30.</item>
     /// <item>[ORIGINAL] Europacup: nur bei Bit 3–6 ≠ 0, 3 · (Byte &amp; 7) Pixel Farbe 27, Sieger 18 Pixel Farbe 30.</item>
-    /// <item>Byte 0 bzw. Runde 0 ergibt im Original eine umgekehrte Füllung (y1 = y2 + 1), hier kein Balken.
-    ///   [APPROX] DEB-Pokal „nicht im Wettbewerb“ (0x1E) zeichnet hier keinen Balken; das Original würde 90 Pixel über die
-    ///   Achse hinaus füllen (Nachbildung y1 = −14), der Fall ist im Spiel nicht beobachtet.</item>
+    /// <item>Byte 0 bzw. Runde 0 ergibt im Original eine umgekehrte Füllung (y1 = y2 + 1), hier kein Balken.</item>
+    /// <item>[ORIGINAL] DEB-Pokal „nicht im Wettbewerb“ (0x1E): 3 · 30 = 90 Pixel Farbe 27 über die Achse hinaus, oben am
+    ///   Bildrand abgeschnitten (y = 0 … Achse − 1). Probe FILE85 `pixel_verein` (Manager in der 2. Liga): Strich x = 77–78,
+    ///   y = 0–75 quer durch das Europacup-Fenster.</item>
     /// </list>
     /// </summary>
     public static IReadOnlyList<(int Y1, int Y2, byte Color)> Bars(int graph, ManagerSeasonHistory h, int bottom)
@@ -210,8 +215,6 @@ public sealed class HistoryScreen : Screen
                     bars.Add((bottom - 3 * (europe & 7), bottom - 1, BarColorNormal(0)));
                 break;
             case 1:
-                if (h.Deb == CupOutcome.NotParticipating)
-                    break;
                 if ((deb & 0x80) != 0)
                     bars.Add((bottom - 18, bottom - 1, TitleColor));
                 else if (deb > 0)

@@ -16,6 +16,12 @@ public static partial class OriginalImport
 
     /// <summary>Plätze der Ewigen Tabelle: Satzplätze 0–41 (em.exe Datei 0x2E382, 0x2E78D).</summary>
     public const int EternalSlots = 42;
+
+    /// <summary>Saisonverlauf im Managersatz: 50 Einträge zu 4 Byte ab 965B+0x18 (Liga, Liga-Stufe, DEB-Pokal, Europapokal).</summary>
+    public const int HistoryOffset = 0x18, HistoryEntries = 50;
+
+    /// <summary>Eintrag ohne Saison (Ligabyte 0xFF).</summary>
+    public const byte HistoryEmpty = 0xFF;
 }
 
 /// <summary>
@@ -69,9 +75,70 @@ public sealed partial class GameState
             if (record.AsSpan().IndexOfAnyExcept((byte)0) >= 0)
                 _managerBalance[m] = (Side(0), Side(1));
         }
+        ApplyManagerHistory(save);
     }
 
-    /// <summary>Gegenstück zu <see cref="ApplyEternalStatistics"/>: Ewige Punkte und Titel der Satzplätze 0–41, Bilanz je Manager.</summary>
+    /// <summary>
+    /// Saisonverlauf je Manager (Statistiken → Verein) aus dem Managersatz.
+    /// <list type="bullet">
+    /// <item>[ORIGINAL] Schreiber am Saisonende Datei 0x55AE1–0x55DBD: Eintrag i = Saisonzähler DGROUP 0x3BD (ab 50 Saisons rücken
+    ///   die Einträge um eins nach vorn und der neue steht auf 49), je 4 Byte ab 965B+0x18: +0 Platz + DGROUP 0x7C0[Liga] bzw.
+    ///   Play-off-Stufe 0x33–0x35, Meister Bit 7; +1 Liga-Stufe 965B+0xEB (0 Bundesliga, 1 2. Liga, 2 Oberliga); +2 DEB-Pokal
+    ///   (Runde, Sieger Bit 7, 0x1E nicht im Wettbewerb); +3 Europapokal (8 + Stufe, 0x8D Sieger, 0 nicht im Wettbewerb).</item>
+    /// <item>[ORIGINAL] FILE85 Manager 1: 0x0D 0x01 0x1E 0x00 = „1993 1. Platz der Zweite Liga“, DEB-Pokal nicht im Wettbewerb.</item>
+    /// <item>[APPROX] Der Verein einer Saison steht nicht im Eintrag; das Remake setzt den heutigen Verein des Managers. Rang bei
+    ///   Meister und Play-off-Aus 0 (die Anzeige nennt dort keinen Platz). Einträge mit Ligabyte 0xFF (Manager kam später dazu)
+    ///   entfallen.</item>
+    /// </list>
+    /// </summary>
+    private void ApplyManagerHistory(OriginalSaveGame save)
+    {
+        var records = save.Block("965B");
+        var completed = Season - FirstSeason;
+        var count = Math.Min(completed, OriginalImport.HistoryEntries);
+        _managerHistory.Clear();
+        for (var m = 0; m < Managers.Count; m++)
+        {
+            var list = new List<ManagerSeasonHistory>();
+            for (var i = 0; i < count; i++)
+            {
+                var at = m * OriginalSaveGame.ManagerRecordLength + OriginalImport.HistoryOffset + 4 * i;
+                if (records[at] == OriginalImport.HistoryEmpty)
+                    continue;
+                list.Add(HistoryEntry(FirstSeason + completed - count + i, Managers[m].ClubIndex, records.AsSpan(at, 4)));
+            }
+            if (list.Count > 0)
+                _managerHistory[m] = list;
+        }
+    }
+
+    private static ManagerSeasonHistory HistoryEntry(int season, int club, ReadOnlySpan<byte> code)
+    {
+        var league = (League)Math.Clamp((int)code[1], 0, 2);
+        var outcome = (code[0] & 0x80) != 0 ? LeagueOutcome.GermanChampion : code[0] switch
+        {
+            0x33 => LeagueOutcome.PlayoffQuarterFinal,
+            0x34 => LeagueOutcome.PlayoffSemiFinal,
+            0x35 => LeagueOutcome.PlayoffFinal,
+            _ => LeagueOutcome.Rank,
+        };
+        var rank = outcome == LeagueOutcome.Rank ? code[0] - 12 * (int)league : 0;
+        var deb = code[2] == SeasonCodes.DebNotParticipating ? CupOutcome.NotParticipating
+            : (code[2] & 0x80) != 0 ? CupOutcome.Winner : CupOutcome.Eliminated;
+        var debRound = deb == CupOutcome.NotParticipating ? 0 : Math.Max(0, (code[2] & 0x7F) - 1);
+        var europe = code[3] switch
+        {
+            0 => CupOutcome.NotParticipating,
+            SeasonCodes.EuropeWinner => CupOutcome.Winner,
+            _ => CupOutcome.Eliminated,
+        };
+        return new ManagerSeasonHistory(season, club, league, rank, outcome, deb, debRound, europe, europe == CupOutcome.Eliminated && code[3] - 8 >= 2);
+    }
+
+    /// <summary>
+    /// Gegenstück zu <see cref="ApplyEternalStatistics"/>: Ewige Punkte und Titel der Satzplätze 0–41, Saisonverlauf und Bilanz je
+    /// Manager.
+    /// </summary>
     private void WriteEternalStatistics(OriginalSaveWriter w, int[] slotOf)
     {
         var table = w.Block("8257");
@@ -88,6 +155,25 @@ public sealed partial class GameState
         }
 
         var records = w.Block("965B");
+        foreach (var (m, list) in _managerHistory)
+        {
+            if (m >= Managers.Count)
+                continue;
+            var completed = Season - FirstSeason;
+            var count = Math.Min(completed, OriginalImport.HistoryEntries);
+            foreach (var h in list)
+            {
+                var i = h.Season - (FirstSeason + completed - count);
+                if (i < 0 || i >= count)
+                    continue;
+                var codes = SeasonCodes.Of(h);
+                var at = m * OriginalSaveGame.ManagerRecordLength + OriginalImport.HistoryOffset + 4 * i;
+                records[at] = codes.League;
+                records[at + 1] = (byte)h.League;
+                records[at + 2] = codes.Deb;
+                records[at + 3] = codes.Europe;
+            }
+        }
         foreach (var (m, (home, away)) in _managerBalance)
         {
             if (m >= Managers.Count)

@@ -74,4 +74,30 @@ public sealed class HokImportEwigeTabelleTests
             Assert.Equal(original.Block("965B").AsSpan(at, 0x20).ToArray(), exported.Block("965B").AsSpan(at, 0x20).ToArray());
         }
     }
+
+    /// <summary>
+    /// [ORIGINAL] FILE85: Saisonverlauf 965B+0x18 (Datei 0x55AE1–0x55DBD). Manager 1: 0x0D 0x01 0x1E 0x00 = „1993 1. Platz der
+    /// Zweite Liga“, DEB-Pokal nicht im Wettbewerb, Europacup nicht im Wettbewerb (Original `pixel_verein`); Manager 0: 0x0C 0x00
+    /// 0x03 0x00 = 12. Platz der Bundesliga, DEB-Pokal Runde 3. Das Remake zeigte „Im ersten Jahr gibt's hier noch keine
+    /// Einträge…“. Der Export schreibt die Bytes zurück.
+    /// </summary>
+    [GameDataFact]
+    public void File85_ManagerHistory_FromManagerRecord()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE85.HOK")));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var h = Assert.Single(game.ManagerHistory(1));
+        Assert.Equal((1993, League.ZweiteLiga, 1, LeagueOutcome.Rank, CupOutcome.NotParticipating, CupOutcome.NotParticipating),
+            (h.Season, h.League, h.Rank, h.LeagueOutcome, h.Deb, h.Europe));
+        var first = Assert.Single(game.ManagerHistory(0));
+        Assert.Equal((League.Bundesliga, 12, CupOutcome.Eliminated, 2), (first.League, first.Rank, first.Deb, first.DebRound));
+
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        for (var m = 0; m < 2; m++)
+        {
+            var at = m * OriginalSaveGame.ManagerRecordLength + OriginalImport.HistoryOffset;
+            Assert.Equal(original.Block("965B").AsSpan(at, 4).ToArray(), exported.Block("965B").AsSpan(at, 4).ToArray());
+        }
+    }
 }

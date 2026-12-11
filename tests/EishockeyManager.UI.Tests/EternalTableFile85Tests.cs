@@ -59,4 +59,34 @@ public class EternalTableFile85Tests
                     colors.Add(pixels[y * 320 + x]);
         Assert.Equal([Colors.Yellow], colors);
     }
+    /// <summary>
+    /// Regressionstest „Verein“ (Datei 0x2C1EE) nach dem Import von FILE85: Text „DEB-Pokal: DEB-Pokal“ (Code 0x1E, Eintrag 6 der
+    /// Rundentabelle DGROUP 0xB5C), Schatten Farbe 0 unter Jahr und Zeilen, DEB-Balken 90 Pixel Farbe 27 bis zum Bildrand
+    /// (Original `pixel_verein`: x = 77–78, y = 0–75). Vorher „Im ersten Jahr gibt's hier noch keine Einträge…“.
+    /// </summary>
+    [GameDataFact]
+    public void File85_History_AsInOriginal()
+    {
+        var d = FlowTests.CreateDriver();
+        var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE85.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
+        var game = result.Game ?? throw new InvalidOperationException(result.Error);
+        d.Host.Game = game;
+        var season = Assert.Single(game.ManagerHistory(game.CurrentManager));
+        Assert.Equal(["1. Platz der Zweite Liga", "DEB-Pokal: DEB-Pokal", "Europacup: Nicht im Wettbewerb"],
+            HistoryScreen.Lines(season).Select(l => l.Text));
+        d.Host.Show(new HistoryScreen(d.Host, new MainMenuScreen(d.Host)));
+        d.Move(5, 120);
+        var pixels = d.Surface.Pixels;
+        for (var y = 0; y < 76; y++)
+        {
+            Assert.Equal(27, pixels[y * 320 + 77]);
+            Assert.Equal(27, pixels[y * 320 + 78]);
+        }
+        var shadow = 0;
+        for (var y = 205; y < 230; y++)
+            for (var x = 40; x < 200; x++)
+                if (pixels[y * 320 + x] == 0)
+                    shadow++;
+        Assert.True(shadow > 300, $"{shadow} Schattenpixel");
+    }
 }
