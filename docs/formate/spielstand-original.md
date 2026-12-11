@@ -648,7 +648,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `StadiumStatistics.Record` | B | `965B+0x187` | Rekord (0x97E2) |
 | `StadiumStatistics.RecordOpponent` | B | `965B+0x114` | Gegner (0x976F), Regel 1 |
 | `StadiumStatistics.Total` | B | `965B+0x183` | Summe (0x97DE) |
-| `StadiumStatistics._curve` | B | `965B+0xFE` | Zuschauer / 1000 je Heimspiel (0x9759 + n, 22 Plätze), nur die ersten `+0xED` Werte (der Rest ist Vorsaison) |
+| `StadiumStatistics._curve` | B | `965B+0xFE` | Zuschauer / 1000 je Heimspiel (0x9759 + n, 22 Plätze): die ersten `+0xED` Werte der laufenden Saison, dahinter die der Vorsaison (0x55A86 setzt nur den Zähler zurück); Import bis zum letzten Wert ≠ 0, Export alle |
 | `YouthTeam.Funding` | B | `A075+9` | Förderung (DGROUP 0xA078 + 6 + Mannschaft), Stufe × Schritt |
 | `YouthTeam.Kind` | A | `A075` | Platz in der Dreiergruppe (Schüler, Jugend, Junioren) |
 | `YouthTeam.League` | B | `A075+6` | Liga (0xA078 + 3 + Mannschaft) |

@@ -210,8 +210,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
         // Folgesaison vor dem ersten Spieltag
         new("8257", 0x50, 0x00, 0x4F, "Tabellensätze der Vorsaison (Sicherung, Bilanz, Platzfelder, Tabellenfeld)", When.NewSeason),
+        // Regel „+0xFE–0x13A Zuschauerkurve der Vorsaison“ (LaterSeason) entfällt: StadiumStatistics behält die Verlaufswerte über den
+        // Saisonwechsel wie das Original (0x55A86), Import und Export übernehmen alle 22 Plätze (HokImportZuschauerkurveTests).
         // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).
-        new("965B", 0x1AF, 0xFE, 0x13A, "Zuschauerkurve der Vorsaison", When.LaterSeason),
         // Regeln „Vorjahressieger DEB-Pokal/Europapokal, Vorjahresmeister nur in History“ (0387, D0E6, 0388) entfallen: der Import
         // übernimmt die drei Titelbytes (GameState.PreviousTitleHolder, HokImportTitelTests).
         // Regel „+0x4D–0x4E ungedeutet (Wort hinter den Strafminuten)“ entfällt: +0x4C–0x4F sind die Ewigen Punkte (DGROUP 0x82A3,

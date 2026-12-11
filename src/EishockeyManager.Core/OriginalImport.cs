@@ -473,9 +473,13 @@ public sealed partial class GameState
         // Heimspiel der ersten Saison.
         var homeGames = Math.Min((int)record[0xED], 22);
         var neverPlayedAtHome = homeGames == 0 && OriginalImport.Season(save) == FirstSeason;
+        // [ORIGINAL] Hinter den Heimspielen der Saison stehen die Werte der Vorsaison (0x55A86 setzt nur den Zähler zurück; FILE46:
+        // 0 Heimspiele, Verlauf 7, 6, 5, 7, …); übernommen bis zum letzten Wert ≠ 0.
         var curve = new List<int>();
-        for (var i = 0; i < homeGames; i++)
+        for (var i = 0; i < 22; i++)
             curve.Add(record[0xFE + i]);
+        while (curve.Count > homeGames && curve[^1] == 0)
+            curve.RemoveAt(curve.Count - 1);
         int recordOpponent = record[0x114], minimumOpponent = record[0x115];
         finance.HomeStatistics.Import(homeGames, curve,
             BinaryPrimitives.ReadInt32LittleEndian(record[0x183..]), BinaryPrimitives.ReadInt32LittleEndian(record[0x187..]),
