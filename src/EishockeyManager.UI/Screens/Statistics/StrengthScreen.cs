@@ -67,10 +67,13 @@ public sealed class StrengthScreen : Screen
         {
             if (Host.Game is not { } game)
                 return [];
+            // [ORIGINAL] Ausgangsfolge = Satzfolge der Liga (DGROUP 0x7C0 + Liga ff.) bzw. der Länder (Sätze 52–63 in WM-Folge),
+            // dann Tauschsortierung (Datei 0x51429–0x515A1).
             var clubs = _league is { } league
-                ? game.LeagueClubs(league)
-                : game.Clubs.Where(c => c.Index is >= NationalTeams.First and <= NationalTeams.Last);
-            return StrengthTable.Compute(game, clubs, View);
+                ? game.LeagueSlots(league).Select(i => game.Clubs[i])
+                : (game.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
+                    .Where(i => i < game.Clubs.Count).Select(i => game.Clubs[i]);
+            return StrengthTable.Compute(game, clubs, View, exchangeSort: true);
         }
     }
 

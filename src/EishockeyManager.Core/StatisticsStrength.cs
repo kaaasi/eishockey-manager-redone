@@ -45,7 +45,13 @@ public sealed record StrengthRow(Club Club, int Condition, int Technique, int Fo
 /// </remarks>
 public static class StrengthTable
 {
-    public static IReadOnlyList<StrengthRow> Compute(GameState game, IEnumerable<Club> clubs, StrengthView view)
+    /// <summary>
+    /// Zeilen der Stärken-Ansicht absteigend nach Summe. Mit <paramref name="exchangeSort"/> wie das Original (Datei 0x51429–0x515A1):
+    /// Liste in der Folge von <paramref name="clubs"/> (dort die Satzfolge), dann für jede Stelle i jede spätere Stelle j: größere
+    /// Summe → tauschen; bei Gleichstand nicht stabil (FILE85 Oberliga: ESC WOLFSBURG vor EC KASSEL, beide 45). Ohne den Schalter
+    /// stabil nach der Folge von <paramref name="clubs"/>.
+    /// </summary>
+    public static IReadOnlyList<StrengthRow> Compute(GameState game, IEnumerable<Club> clubs, StrengthView view, bool exchangeSort = false)
     {
         var rows = new List<(StrengthRow Row, int Order)>();
         var order = 0;
@@ -68,7 +74,14 @@ public static class StrengthTable
             var trend = Math.Clamp(MatchEngine.TeamValuesOf(club).DayForm, MatchEngine.DayFormMin, MatchEngine.DayFormMax);
             rows.Add((new StrengthRow(club, Clamp(c / div), Clamp(t / div), Clamp(f / div), sum / 3 / div, sum, trend), order++));
         }
-        return rows.OrderByDescending(r => r.Row.Sum).ThenBy(r => r.Order).Select(r => r.Row).ToList();
+        if (!exchangeSort)
+            return rows.OrderByDescending(r => r.Row.Sum).ThenBy(r => r.Order).Select(r => r.Row).ToList();
+        var list = rows.Select(r => r.Row).ToArray();
+        for (var i = 0; i < list.Length - 1; i++)
+            for (var j = i + 1; j < list.Length; j++)
+                if (list[i].Sum < list[j].Sum)
+                    (list[i], list[j]) = (list[j], list[i]);
+        return list;
     }
 
     private static int Clamp(int v) => Math.Clamp(v, 0, 99);
