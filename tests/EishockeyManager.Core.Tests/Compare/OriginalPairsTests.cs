@@ -130,7 +130,7 @@ public class OriginalPairsTests
                 new("Clubs[23 ES WEIßWASSER].TeamValues.DefenseCondition", Chance, Optional: true)],
             // Zufall: 200.000 DM Einzelprämien im Original (file16_9), im Remake bei keiner Saat; mit ihnen
             // im Bereich (SeasonChangeMoneyDeviationTests.File16A_MoneyDeviation_ComesFromSinglePremiums).
-            ["FILE16A→FILE17"] = [new("Managers[0].Money", Chance, Optional: true),
+            ["FILE16A→FILE17"] = [new("Managers[0].MoneyThirds", Chance, Optional: true),
                 // ZIMMERMANN (Original 50, Remake 97–122, 39 von 40 Saaten) nur Sägezahn, der Bereich über die Saaten im
                 // Drift-Wächter Strain_DeviatesAtMostSeeds_DriftGuard; ebenso A.RAUBAL (5 von 6, nicht 2) und
                 // Gegenrichtung PYLE (Original 120, Remake 87–115, 3 von 6) im Sägezahn, ebenso TRAVNICEK, NOACK, BLAZYCEK, DOLL,
@@ -324,7 +324,7 @@ public class OriginalPairsTests
         money = Row(HokCompare.Rows(target, start, crossesSeason: true, [], before));
         Assert.True(money.Deviation, money.ToString());
 
-        static HokCompareRow Row(IEnumerable<HokCompareRow> rows) => rows.Single(r => r.Path == "Managers[0].Money");
+        static HokCompareRow Row(IEnumerable<HokCompareRow> rows) => rows.Single(r => r.Path == "Managers[0].MoneyThirds");
     }
 
     private static HokCompareReport Compare(string a, string b, int seed) =>

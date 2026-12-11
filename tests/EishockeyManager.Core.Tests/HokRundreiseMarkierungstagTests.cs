@@ -172,8 +172,8 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
 
     /// <summary>
     /// [ORIGINAL] Pflichtprobe EXPORT84 (<c>export84_2</c>: Saisonende „−1.554.918 DM“, 12. Platz, keine Prämie; vorher rot:
-    /// −1.554.709): Konto am Saisonende wie nach dem Laden von FILE84 (<c>file85_02</c>). Die 1 DM Abstand ist die bekannte
-    /// Drittel-Rundung (FILE44/<c>file46_2</c>, EXPORT44/<c>export44_2</c>).
+    /// −1.554.709): Konto am Saisonende wie nach dem Laden von FILE84 (<c>file85_02</c>). Mit Beträgen in Drittel-DM genau
+    /// (in ganzen DM lag das Remake 1 DM daneben: −1.554.917).
     /// </summary>
     [GameDataTheory]
     [InlineData("EXPORT84.HOK")]
@@ -185,7 +185,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         var result = game.History[^1].Managers[0];
         output.WriteLine($"{file}: {game.Managers[0].Money - result.Premium} DM, Platz {result.Rank}");
         Assert.Equal((12, 0L), (result.Rank, result.Premium));
-        Assert.Equal(-1_554_917, game.Managers[0].Money - result.Premium);
+        Assert.Equal(-1_554_918, game.Managers[0].Money - result.Premium);
     }
 
     /// <summary>

@@ -71,7 +71,18 @@ public sealed record Sponsor(string Name, bool IsTelevision, string InfoTitle, s
 /// (0 = keine): nach Ablauf bittet der Partner an den Verhandlungstisch. <paramref name="Rating"/> = Bewertung des
 /// Vereins beim Angebot ([ORIGINAL] Feld +8 = W / 10, 0x3FDA4); sie entscheidet später über die Verlängerung.
 /// </summary>
-public sealed record SponsorOffer(AdSlotKind Kind, int Sponsor, int Months, int Boards, long MonthlyAmount, int OptionMonths = 0, int Rating = 0);
+public sealed record SponsorOffer(AdSlotKind Kind, int Sponsor, int Months, int Boards, long MonthlyAmount, int OptionMonths = 0, int Rating = 0)
+{
+    /// <summary>Monatsbetrag in Drittel-DM ([ORIGINAL] Angebotsfeld +0, 32 Bit, 0x3FB47); der Konstruktor nimmt ganze DM.</summary>
+    public long MonthlyAmountThirds { get; init; } = MonthlyAmount * FinanceRules.ThirdsPerMark;
+
+    /// <summary>Monatsbetrag in DM wie die Anzeige des Originals (<see cref="MonthlyAmountThirds"/> / 3).</summary>
+    public long MonthlyAmount
+    {
+        get => FinanceRules.ToMarks(MonthlyAmountThirds);
+        init => MonthlyAmountThirds = value * FinanceRules.ThirdsPerMark;
+    }
+}
 
 /// <summary>Laufender Werbevertrag.</summary>
 public sealed class SponsorContract
@@ -84,12 +95,23 @@ public sealed class SponsorContract
 
     /// <summary>
     /// Monatsbetrag – bei Banden je Feld. [ORIGINAL] F06/A888 (Datei 0x2BAD4–0x2BB80, docs/archiv/analyse/re-abweichungen.md F06): Jede
-    /// Bande ist ein eigener Satz mit dem Betrag des Angebots; ein Vertrag über n Banden bringt n · Betrag.
+    /// Bande ist ein eigener Satz mit dem Betrag des Angebots; ein Vertrag über n Banden bringt n · Betrag. Einheit Drittel-DM
+    /// (Vertragsfeld +0, 32 Bit).
     /// </summary>
-    public required long MonthlyAmount { get; init; }
+    public long MonthlyAmountThirds { get; init; }
 
-    /// <summary>Monatseinnahme des Vertrags: Betrag · Zahl der Felder (Banden), sonst Betrag. [ORIGINAL] 0x3E657 (Datei 0x3E70C–0x3E734).</summary>
-    public long MonthlyIncome => MonthlyAmount * (Kind == AdSlotKind.Bande ? Boards.Length : 1);
+    /// <summary>Monatsbetrag in DM wie die Anzeige des Originals (<see cref="MonthlyAmountThirds"/> / 3); Setzen nimmt ganze DM.</summary>
+    public long MonthlyAmount
+    {
+        get => FinanceRules.ToMarks(MonthlyAmountThirds);
+        init => MonthlyAmountThirds = value * FinanceRules.ThirdsPerMark;
+    }
+
+    /// <summary>Monatseinnahme des Vertrags in Drittel-DM: Betrag · Zahl der Felder (Banden), sonst Betrag. [ORIGINAL] 0x3E657 (Datei 0x3E70C–0x3E734).</summary>
+    public long MonthlyIncomeThirds => MonthlyAmountThirds * (Kind == AdSlotKind.Bande ? Boards.Length : 1);
+
+    /// <summary>Monatseinnahme des Vertrags in DM.</summary>
+    public long MonthlyIncome => FinanceRules.ToMarks(MonthlyIncomeThirds);
 
     public int MonthsLeft { get; set; }
 
@@ -122,7 +144,10 @@ public sealed class Sponsoring
     public Dictionary<AdSlotKind, Dictionary<int, SponsorOffer>> Offers { get; } = [];
 
     /// <summary>[ORIGINAL] 0x3E657: Summe +0 aller elf Felder (Datei 0x3E70C–0x3E734), bei Banden also Betrag je Feld (F06/A888).</summary>
-    public long MonthlyIncome => Contracts.Sum(c => c.MonthlyIncome);
+    public long MonthlyIncome => FinanceRules.ToMarks(MonthlyIncomeThirds);
+
+    /// <summary>Summe der Monatseinnahmen aller Verträge in Drittel-DM.</summary>
+    public long MonthlyIncomeThirds => Contracts.Sum(c => c.MonthlyIncomeThirds);
 
     public SponsorContract? ContractAt(AdSlot slot) => Contracts.FirstOrDefault(c => c.Covers(slot));
 
@@ -292,7 +317,7 @@ public sealed partial class GameState
                     offers.Remove(p);
                     continue;
                 }
-                offers[p] = new SponsorOffer(kind, p, months, boards, FinanceRules.ToMarks(amount), option, rating);
+                offers[p] = new SponsorOffer(kind, p, months, boards, 0, option, rating) { MonthlyAmountThirds = amount };
             }
             // Nach Partner geordnet neu aufbauen: Die Reihenfolge eines Dictionary hängt sonst von früheren
             // Entnahmen ab (wiederverwendete Plätze) und wäre nach Sichern und Laden eine andere.
@@ -359,7 +384,7 @@ public sealed partial class GameState
             Kind = slot.Kind,
             Sponsor = sponsor,
             Boards = boards,
-            MonthlyAmount = offer.MonthlyAmount,
+            MonthlyAmountThirds = offer.MonthlyAmountThirds,
             MonthsLeft = offer.Months,
             OptionMonths = offer.OptionMonths,
             SignedRating = offer.Rating,
@@ -380,7 +405,7 @@ public sealed partial class GameState
                 continue;
             sponsoring.Contracts.Add(new SponsorContract
             {
-                Kind = old.Kind, Sponsor = old.Sponsor, Boards = rest, MonthlyAmount = old.MonthlyAmount, MonthsLeft = old.MonthsLeft,
+                Kind = old.Kind, Sponsor = old.Sponsor, Boards = rest, MonthlyAmountThirds = old.MonthlyAmountThirds, MonthsLeft = old.MonthsLeft,
                 OptionMonths = old.OptionMonths, SignedRating = old.SignedRating, Cancellable = true,
             });
         }
@@ -398,14 +423,13 @@ public sealed partial class GameState
 
     /// <summary>
     /// Monatsletzter: Werbeeinnahmen aller Verträge buchen ([ORIGINAL] 0x3E70C in den Einnahmen des Monatsabschlusses
-    /// 0x3F02C), auch abgelaufener Verträge mit Option, solange nicht verhandelt wurde.
-    /// [APPROX] Das Original summiert in Drittel-DM; das Remake führt die Beträge in DM (Rundung ≤ 1 DM je Vertrag).
+    /// 0x3F02C), auch abgelaufener Verträge mit Option, solange nicht verhandelt wurde; Summe in Drittel-DM wie im Original.
     /// </summary>
     private void BookSponsoring(Manager manager)
     {
-        var income = Finance(manager).Sponsoring.MonthlyIncome;
+        var income = Finance(manager).Sponsoring.MonthlyIncomeThirds;
         if (income != 0)
-            Book(manager, FinanceCategory.Sponsoren, income);
+            BookThirds(manager, FinanceCategory.Sponsoren, income);
     }
 
     /// <summary>

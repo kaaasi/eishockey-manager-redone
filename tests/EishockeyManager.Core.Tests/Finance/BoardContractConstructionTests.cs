@@ -209,7 +209,7 @@ public class BoardContractConstructionTests
                 var boards = ads.Contracts.Where(c => c.Kind == AdSlotKind.Bande).SelectMany(c => c.Boards).ToList();
                 Assert.Equal(boards.Count, boards.Distinct().Count());
                 Assert.All(boards, b => Assert.InRange(b, 0, Sponsoring.BoardCount - 1));
-                Assert.Equal(ads.Contracts.Sum(c => c.MonthlyAmount * Math.Max(1, c.Boards.Length)), ads.MonthlyIncome);
+                Assert.Equal(ads.Contracts.Sum(c => c.MonthlyAmountThirds * Math.Max(1, c.Boards.Length)), ads.MonthlyIncomeThirds);
             }, beforeChange: g => sponsors += g.Finance(me).Book.Current(FinanceCategory.Sponsoren));
             return (print, sponsors, multiField);
         }

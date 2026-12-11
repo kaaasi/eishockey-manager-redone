@@ -214,7 +214,7 @@ public class SponsorBewertungTests
         var game = TestGames.Create(seed: 6);
         var me = game.ActiveManager;
         me.Money = 20_000_000;
-        var startMoney = me.Money;
+        var startMoney = me.MoneyThirds; // Drittel-DM wie cumulative und neutral
         long cumulative = 0;
         long neutral = 0;
         var signed = 0;
@@ -230,8 +230,8 @@ public class SponsorBewertungTests
                     signed += SignBest(game, me);
                 // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Bewertung und
                 // Einnahmen – Konto halten (neutral, ohne Buchung), sonst Entlassung nach der Schuldenregel.
-                var topUp = Math.Max(0, 5_000_000 - me.Money);
-                me.Money += topUp;
+                var topUp = Math.Max(0, 5_000_000 * 3 - me.MoneyThirds);
+                me.MoneyThirds += topUp;
                 neutral += topUp;
                 game.Continue();
                 // Bleibt der Verein als Letzter oder Vorletzter in
@@ -240,11 +240,11 @@ public class SponsorBewertungTests
                 if (!keptSet && game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.History.Count > year
                     && GameState.KeptInOberliga(game.History[^1], club.Index))
                 {
-                    Assert.Equal(GameState.OberligaKeptMoney + game.Finance(me).Book.Current(FinanceCategory.Praemien), me.Money);
-                    neutral += me.Money - (startMoney + cumulative + neutral + game.Finance(me).Book.CurrentTotal);
+                    Assert.Equal(GameState.OberligaKeptMoney * 3 + game.Finance(me).Book.CurrentThirds(FinanceCategory.Praemien), me.MoneyThirds);
+                    neutral += me.MoneyThirds - (startMoney + cumulative + neutral + game.Finance(me).Book.CurrentTotalThirds);
                     keptSet = true;
                 }
-                Assert.Equal(startMoney + cumulative + neutral + game.Finance(me).Book.CurrentTotal, me.Money);
+                Assert.Equal(startMoney + cumulative + neutral + game.Finance(me).Book.CurrentTotalThirds, me.MoneyThirds);
                 Assert.InRange(game.Finance(me).SponsorRating, 0, 100);
                 var sum = 4 * club.Strength + (club.TeamValues is { } v ? v.DefenseCondition + v.AttackCondition + v.DefenseTechnique + v.AttackTechnique : 0);
                 Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.MonthlyBaseIncome(me));
@@ -257,7 +257,7 @@ public class SponsorBewertungTests
                     Assert.Equal(previous[n - 1] - 1, game.RankSlot(club, n - 1));
             }
             previous = game.RankHistory(club.Index).ToList();
-            cumulative += game.Finance(me).Book.CurrentTotal;
+            cumulative += game.Finance(me).Book.CurrentTotalThirds;
             TestSeason.KeepSquad(game, me);
             game.StartNextSeason();
         }

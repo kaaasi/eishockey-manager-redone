@@ -95,8 +95,8 @@ public sealed partial class GameState
         p.Notice = ContractNotice.Offered;
         p.NoticeYears = 1;
         p.ContractYears = 0;
-        // [ORIGINAL] +0x28 in Drittel-DM; [APPROX] das Remake führt Gehälter in DM (ganze DM: R8W3I-08).
-        p.MonthlySalary = Math.Max(Contracts.MinSalary, RenewalSalaryThirds(manager, p) / 3);
+        // [ORIGINAL] +0x28 in Drittel-DM.
+        p.MonthlySalaryThirds = Math.Max(Contracts.MinSalary * FinanceRules.ThirdsPerMark, RenewalSalaryThirds(manager, p));
     }
 
     /// <summary>

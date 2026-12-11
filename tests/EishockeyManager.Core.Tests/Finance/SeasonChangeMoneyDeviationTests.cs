@@ -33,11 +33,11 @@ public class SeasonChangeMoneyDeviationTests
         Assert.True(with <= without * 2 / 3 && with <= range * 1.25, $"mit Ursache {with:F0} (ohne {without:F0}, Bereich {range:F0})");
     }
 
-    /// <summary>Median des Abstands Remake − Original des Kontos über <see cref="Seeds"/> (Name aus der Zeit des Mittels).</summary>
+    /// <summary>Median des Abstands Remake − Original des Kontos in DM über <see cref="Seeds"/> (Name aus der Zeit des Mittels).</summary>
     private static double MeanDistance(string a, string b, Action<GameState>? prepare = null, Action<GameState>? atSeasonOver = null)
     {
         var d = Seeds.Select(seed => MoneyRow(a, b, seed, prepare, atSeasonOver))
-            .Select(r => (double)Math.Abs(long.Parse(r.Remake!) - long.Parse(r.Original!))).Order().ToArray();
+            .Select(r => (double)Math.Abs(long.Parse(r.Remake!) - long.Parse(r.Original!)) / FinanceRules.ThirdsPerMark).Order().ToArray(); // Drittel → DM
         return d.Length % 2 == 1 ? d[d.Length / 2] : (d[d.Length / 2 - 1] + d[d.Length / 2]) / 2;
     }
 
@@ -73,7 +73,7 @@ public class SeasonChangeMoneyDeviationTests
         prepare?.Invoke(start);
         var before = HokCompare.Values(start);
         PlayTo(start, target, atSeasonOver);
-        return HokCompare.Rows(target, start, crossesSeason: true, [], before).Single(r => r.Path == "Managers[0].Money");
+        return HokCompare.Rows(target, start, crossesSeason: true, [], before).Single(r => r.Path == "Managers[0].MoneyThirds");
     }
 
     /// <summary>

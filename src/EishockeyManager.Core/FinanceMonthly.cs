@@ -2,8 +2,8 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Monatliche Grundeinnahmen und Grundausgaben nach dem Original (Belege in
-/// <c>docs/finanzen-rekonstruktion.md</c>). Das Original rechnet in Drittel-DM; hier wird jede Position in
-/// Drittel-DM gebildet und erst zum Buchen durch 3 geteilt (abgeschnitten wie die Anzeige des Originals).
+/// <c>docs/finanzen-rekonstruktion.md</c>). Das Original rechnet in Drittel-DM; die Positionen werden in Drittel-DM
+/// gebildet und gebucht (<see cref="GameState.BookThirds"/>), DM nur für die Anzeige (abgeschnitten wie im Original).
 /// </summary>
 public static partial class FinanceRules
 {
@@ -14,8 +14,10 @@ public static partial class FinanceRules
     /// Startkonto in DM. [ORIGINAL] em.exe 0x29BD5: 1.200.000 + 150.000 · (5 − Level) Drittel
     /// = 400.000 + 50.000 · (5 − Level) DM (Karriere-Video Level 3: 500.000 DM, UI-Video Level 5: 400.000 DM).
     /// </summary>
-    public static long StartMoney(int level) =>
-        ToMarks(1_200_000L + 150_000L * (ManagerSetup.LevelCount - 1 - level));
+    public static long StartMoney(int level) => ToMarks(StartMoneyThirds(level));
+
+    /// <summary>Startkonto in Drittel-DM. [ORIGINAL] em.exe 0x29BD5: 1.200.000 + 150.000 · (5 − Level).</summary>
+    public static long StartMoneyThirds(int level) => 1_200_000L + 150_000L * (ManagerSetup.LevelCount - 1 - level);
 
     /// <summary>
     /// [ORIGINAL] em.exe Datei 0x3E819 ff.: Sockel der Monatsausgaben 130.000 Drittel minus 10.000 je Stufe
@@ -76,7 +78,10 @@ public static partial class FinanceRules
     /// Grenze des Kontostands in DM. [ORIGINAL] em.exe 0x3F10E–0x3F165: am Monatsabschluss auf ±500.000.000 Drittel
     /// begrenzt.
     /// </summary>
-    public const long BalanceLimit = 500_000_000L / ThirdsPerMark;
+    public const long BalanceLimit = BalanceLimitThirds / ThirdsPerMark;
+
+    /// <summary>Grenze des Kontostands in Drittel-DM. [ORIGINAL] em.exe 0x3F10E–0x3F165.</summary>
+    public const long BalanceLimitThirds = 500_000_000L;
 }
 
 public sealed partial class ManagerFinance
@@ -103,15 +108,21 @@ public sealed partial class GameState
     private static int PaidPlayers(Club club) => club.Players.Count;
 
     /// <summary>Grundeinnahmen des Monats in DM (Teamwerte × Spielerzahl). [ORIGINAL] 0x3E657.</summary>
-    public long MonthlyBaseIncome(Manager manager)
+    public long MonthlyBaseIncome(Manager manager) => FinanceRules.ToMarks(MonthlyBaseIncomeThirds(manager));
+
+    /// <summary>Grundeinnahmen des Monats in Drittel-DM. [ORIGINAL] 0x3E657.</summary>
+    public long MonthlyBaseIncomeThirds(Manager manager)
     {
         var club = Clubs[manager.ClubIndex];
-        return FinanceRules.ToMarks(FinanceRules.MonthlyBaseIncomeThirds(PaidPlayers(club), FinanceRules.TeamValueSum(this, club)));
+        return FinanceRules.MonthlyBaseIncomeThirds(PaidPlayers(club), FinanceRules.TeamValueSum(this, club));
     }
 
     /// <summary>Grundausgaben des Monats in DM (Level, Start-Liga). [ORIGINAL] 0x3E811.</summary>
-    public long MonthlyBaseExpenses(Manager manager) =>
-        FinanceRules.ToMarks(FinanceRules.MonthlyBaseExpenseThirds(manager.Level, Finance(manager).CostLeague));
+    public long MonthlyBaseExpenses(Manager manager) => FinanceRules.ToMarks(MonthlyBaseExpensesThirds(manager));
+
+    /// <summary>Grundausgaben des Monats in Drittel-DM. [ORIGINAL] 0x3E811.</summary>
+    public long MonthlyBaseExpensesThirds(Manager manager) =>
+        FinanceRules.MonthlyBaseExpenseThirds(manager.Level, Finance(manager).CostLeague);
 
     /// <summary>
     /// Zinsertrag auf Forderungen pro Monat in DM, wie die Anzeige „Einnahmen“: 2,5 % auf Manager-Kredite,
@@ -149,9 +160,11 @@ public sealed partial class GameState
             var receivables = ManagerLoans.Where(l => l.Lender == i).Sum(l => l.Amount) * 2 / 100;
             var managerDebts = ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.Amount) * 25 / 1000;
             var bank = finance.Bank.Savings * 1 / 100 - finance.Bank.Credit * 4 / 100;
-            var overdraft = manager.Money < 0 ? manager.Money / 10 : 0;
+            var overdraftThirds = manager.MoneyThirds < 0 ? manager.MoneyThirds / 10 : 0;
             // [ORIGINAL] Eine Summe über alle Teile ([bp-4]), einmal geteilt (Datei 0x3EE52, Aufruf 0x227C), nach DGROUP 0x2A0.
-            finance.InterestAccrualThirds += (receivables - managerDebts + bank + overdraft) * FinanceRules.ThirdsPerMark / days;
+            // [APPROX] Forderungen, Bank und Kredite stehen noch in ganzen DM; ihre Prozente werden in DM gebildet und mal 3 genommen.
+            finance.InterestAccrualThirds +=
+                ((receivables - managerDebts + bank) * FinanceRules.ThirdsPerMark + overdraftThirds) / days;
             // [APPROX] Das Original führt nur das eine Zinskonto; den Anteil der Manager-Kredite (Finanzbuch „Manager-Kredite“)
             // trennt das Remake für die Anzeige mit eigener Teilung ab.
             finance.ManagerLoanAccrualThirds += (receivables - managerDebts) * FinanceRules.ThirdsPerMark / days;
@@ -162,15 +175,15 @@ public sealed partial class GameState
     private void BookAccruedInterest(Manager manager)
     {
         var finance = Finance(manager);
-        var total = FinanceRules.ToMarks(finance.InterestAccrualThirds);
-        var managers = FinanceRules.ToMarks(finance.ManagerLoanAccrualThirds);
+        var total = finance.InterestAccrualThirds;
+        var managers = finance.ManagerLoanAccrualThirds;
         if (managers != 0)
-            Book(manager, FinanceCategory.ManagerKredite, managers);
+            BookThirds(manager, FinanceCategory.ManagerKredite, managers);
         if (total - managers != 0)
-            Book(manager, FinanceCategory.Zinsen, total - managers);
+            BookThirds(manager, FinanceCategory.Zinsen, total - managers);
         finance.InterestAccrualThirds = 0;
         finance.ManagerLoanAccrualThirds = 0;
         // [ORIGINAL] 0x3F10E: Begrenzung nach Einnahmen, Ausgaben und Zinsen; keine Buchung (kein Aufwand/Ertrag).
-        manager.Money = Math.Clamp(manager.Money, -FinanceRules.BalanceLimit, FinanceRules.BalanceLimit);
+        manager.MoneyThirds = Math.Clamp(manager.MoneyThirds, -FinanceRules.BalanceLimitThirds, FinanceRules.BalanceLimitThirds);
     }
 }

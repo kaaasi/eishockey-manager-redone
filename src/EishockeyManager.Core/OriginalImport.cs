@@ -217,7 +217,7 @@ public sealed partial class GameState
             managers.Add(new Manager
             {
                 Name = name, Head = head, ClubIndex = club, Level = setup.Managers[m].Level,
-                Money = FinanceRules.StartMoney(setup.Managers[m].Level),
+                MoneyThirds = FinanceRules.StartMoneyThirds(setup.Managers[m].Level),
             });
         }
         ApplyOptions(save, setup.Options);
@@ -448,7 +448,7 @@ public sealed partial class GameState
     private void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
     {
         var manager = Managers[m];
-        manager.Money = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]) / 3; // Regel 4: Drittel-DM
+        manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
@@ -685,11 +685,11 @@ public sealed partial class GameState
             : (ContractNotice.None, 0, (int)notice);
         p.HiddenSkill1 = slot[0x19] & 0x0F;
         p.HiddenSkill2 = slot[0x19] >> 4;
-        p.MonthlySalary = BinaryPrimitives.ReadInt32LittleEndian(slot[0x28..]) / 3;
+        p.MonthlySalaryThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x28..]);
         var price = BinaryPrimitives.ReadUInt32LittleEndian(slot[0x2C..]);
         p.InsuranceLocked = (price & 0x8000_0000) != 0;
         p.PurchasePrice = (price & 0x7FFF_FFFF) / 3;
-        p.InsurancePremium = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]) / 3;
+        p.InsurancePremiumThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]);
         p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? Clubs[clubOf[slot[0x16]]] : null;
         // A115: Leihe. [ORIGINAL] Kaderplatz +0x0C = Verein + 0x80 (Datei 0x47920–0x47925 bei der Leihe, 0 sonst;
         // Prüfung „… ist leider von <Verein> nur ausgeliehen“ Datei 0x4A692, docs/transfer.md), Pool +0x1A bleibt beim Verleiher

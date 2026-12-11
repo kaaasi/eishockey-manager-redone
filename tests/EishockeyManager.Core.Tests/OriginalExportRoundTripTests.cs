@@ -123,8 +123,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Managersatz
         new("965B", 0x1AF, 0xF0, 0xF0, "ungedeutet"),
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
-        // A402: Satz 4 (Bank) +0x18F schreibt der Export als Summe der Bankeinträge – die Regel deckt nur die übrigen Sätze.
-        new("965B", 0x1AF, 0x18F, 0x192, "Konto: Rundung Drittel-DM → DM (Regel 4)", Records: [0, 1, 2, 3, 5]),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
         new("far:9657", 0x3D, 0x1E, 0x25, "ungedeutet (Zufallswert 45–55, Folgebytes)"),
@@ -183,7 +181,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5C4B", 0, 0, 0x7F, "Pokaltore des laufenden Tages (Reste)"),
         // Rest
         new("C313", 10, 0, 3, "Werbeangebote: Rundung Drittel-DM"),
-        new("C15B", 10, 0, 3, "Werbeverträge: Rundung Drittel-DM (FILE76: 34.468 → 11.489 DM → 34.467)"),
         new("C313", 10, 4, 9, "Werbeangebote mit Betrag 0 gelten als gelöscht (Import)"),
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
         new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),

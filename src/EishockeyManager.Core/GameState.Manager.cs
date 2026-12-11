@@ -69,11 +69,15 @@ public sealed partial class GameState
         return Clubs[manager.ClubIndex].League ?? League.Oberliga;
     }
 
-    /// <summary>Bucht einen Betrag auf das Konto und ins Finanzbuch.</summary>
-    public void Book(Manager manager, FinanceCategory category, long amount)
+    /// <summary>Bucht einen Betrag in ganzen DM auf das Konto und ins Finanzbuch.</summary>
+    public void Book(Manager manager, FinanceCategory category, long amount) =>
+        BookThirds(manager, category, amount * FinanceRules.ThirdsPerMark);
+
+    /// <summary>Bucht einen Betrag in Drittel-DM auf das Konto und ins Finanzbuch (Einheit des Originals).</summary>
+    public void BookThirds(Manager manager, FinanceCategory category, long thirds)
     {
-        manager.Money += amount;
-        Finance(manager).Book.Add(category, amount);
+        manager.MoneyThirds += thirds;
+        Finance(manager).Book.AddThirds(category, thirds);
     }
 
     /// <summary>
@@ -251,14 +255,14 @@ public sealed partial class GameState
     {
         {
             var club = Clubs[manager.ClubIndex];
-            Book(manager, FinanceCategory.Gehaelter, -FinanceRules.MonthlyWages(this, club)); // A380: samt eigener Transferliste
-            var insurance = FinanceRules.MonthlyInsurance(this, club);
+            BookThirds(manager, FinanceCategory.Gehaelter, -FinanceRules.MonthlyWagesThirds(this, club)); // A380: samt eigener Transferliste
+            var insurance = FinanceRules.MonthlyInsuranceThirds(this, club);
             if (insurance > 0)
-                Book(manager, FinanceCategory.Versicherung, -insurance);
+                BookThirds(manager, FinanceCategory.Versicherung, -insurance);
             // [ORIGINAL] Monatsabschluss 0x3F02C: Grundausgaben und Stadionunterhalt (Finanzbuch „Unterhalt“),
             // Grundeinnahmen („Sponsoren“), danach das Zinskonto des Tagesabschlusses.
-            Book(manager, FinanceCategory.Unterhalt, -(MonthlyBaseExpenses(manager) + Finance(manager).Stadium.MonthlyUpkeep));
-            Book(manager, FinanceCategory.Sponsoren, MonthlyBaseIncome(manager));
+            BookThirds(manager, FinanceCategory.Unterhalt, -(MonthlyBaseExpensesThirds(manager) + Finance(manager).Stadium.MonthlyUpkeepThirds));
+            BookThirds(manager, FinanceCategory.Sponsoren, MonthlyBaseIncomeThirds(manager));
             MonthlyManagerFinances(manager);
             BookAccruedInterest(manager);
         }

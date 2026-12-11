@@ -234,7 +234,7 @@ public static class NewGame
             .Select((m, i) => new Manager
             {
                 Name = m.Name, Head = m.Head, ClubIndex = assigned[i], Level = m.Level,
-                Money = FinanceRules.StartMoney(m.Level), // [ORIGINAL] 0x29BD5
+                MoneyThirds = FinanceRules.StartMoneyThirds(m.Level), // [ORIGINAL] 0x29BD5
             })
             .ToList();
     }

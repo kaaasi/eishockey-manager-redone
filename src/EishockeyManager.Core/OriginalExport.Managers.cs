@@ -93,7 +93,7 @@ public sealed partial class GameState
             OriginalExport.Write16(rec, F(0x173), f.SponsorRating);
             for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
                 OriginalExport.Write16(rec, F(0x177 + 2 * k), manager.PowerPlayCounts[k]);
-            OriginalExport.Write32(rec, F(OriginalSaveGame.ManagerAccountField), OriginalExport.Thirds(manager.Money));
+            OriginalExport.Write32(rec, F(OriginalSaveGame.ManagerAccountField), manager.MoneyThirds);
 
             // Darlehen +0x19B + 4 · i (i = 0–3 Manager, 4 Bank), negativ = Schuld, Drittel-DM.
             var bank = OriginalExport.Thirds(f.Bank.Balance);

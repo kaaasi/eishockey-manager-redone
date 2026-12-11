@@ -83,3 +83,22 @@ je Tag und A706 → 3.000 DM Zinsen (beide vorher rot: 299 bzw. 2.994, Rückscha
   migriert (R30-D1 = C).
 - **Keine Zugstellen:** Zufallszüge bleiben unverändert; wo ein Zug einen DM-Betrag erhält (`BidAmountThirds`, Werbeangebot),
   bleibt der Zug, nur die Umrechnung entfällt.
+
+### Stand Teil 2, Schritt 1 (Fortsetzung 1)
+
+- **Entscheidung Form:** Speicherfeld `…Thirds` (Drittel-DM, wird gesichert) und daneben eine DM-Sicht ohne eigenes Feld
+  (`get` = Drittel / 3 gegen null abgeschnitten, `set` = DM · 3). So bleiben Anzeige, Eingaben und die über 500 Testleser von
+  `Manager.Money` unverändert; Rechnungen im Spielkern ändern das Drittel-Feld. Lesen-ändern-schreiben über die DM-Sicht
+  (`Money += x`) würde den Drittel-Rest verwerfen und ist im Spielkern nicht mehr vorhanden.
+- **In Drittel-DM umgestellt:** Konto (`Manager.MoneyThirds`), Finanzbuch (`FinanceBook` führt Drittel, `Current` zeigt DM,
+  `CurrentThirds` roh), Buchen (`GameState.BookThirds`; `Book` nimmt DM), Monatsabschluss (Gehälter, Versicherung,
+  Grundausgaben + Unterhalt, Grundeinnahmen, Werbung, Zinskonto, Begrenzung ±500.000.000 Drittel), Gehalt und
+  Versicherungsprämie (`Player.MonthlySalaryThirds`, `InsurancePremiumThirds`; Vertragsverlängerung am Saisonende speichert
+  `RenewalSalaryThirds` ungeteilt), Werbeverträge und -angebote (`MonthlyAmountThirds`), Versicherungsleistung,
+  Überziehungsanteil des Tageszinses. Import und Export übernehmen diese Rohwerte ohne `/ 3` bzw. `* 3`. Schema 67.
+- **Ergebnis:** A706 → **745.479 DM** (2.236.439 Drittel) wie das Original; EXPORT84/FILE84 Saisonende **−1.554.918 DM** wie
+  `export84_2` (vorher −1.554.917); FILE92→93 bucht Unterhalt, Gehälter und Grundeinnahmen in Drittel genau.
+- **Offen für Schritt 2:** Bank, Sparbuch, Manager-Kredite und deren Zinsanteile; Börse (Kurse, Einstand, Gebühr A501);
+  Transfer (Preis, Gebote, Ablöse, Leihgebühr, Abfindung); Gehaltsforderung der Verhandlung (`ComputedDemand`); Prämien,
+  Freundschaftsspiele, Jugend, Talentsuche, Nationalkonto, Eintritt; Anzeige „Einnahmen/Ausgaben“ als Summe in Drittel
+  (`MonthlyIncome`, `MonthlyExpenses`, `StatisticsClub`); Eingaben in DM je Dialog belegen. Danach Teil 3.

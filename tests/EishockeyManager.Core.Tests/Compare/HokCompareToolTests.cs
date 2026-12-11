@@ -59,7 +59,7 @@ public class HokCompareToolTests
         me.Money = original.ActiveManager.Money * 2;
         rows = HokCompare.Rows(original, remake, crossesSeason: false, ["Managers[0].FinanceData.Stadium.*"]);
         deviation = Assert.Single(rows, r => r.Deviation);
-        Assert.Equal("Managers[0].Money", deviation.Path);
+        Assert.Equal("Managers[0].MoneyThirds", deviation.Path);
         Assert.Equal(HokCompareClass.Random, deviation.Class);
         Assert.Equal(HokCompareClass.Intervention, rows.Single(r => r.Path == "Managers[0].FinanceData.Stadium.TicketPrice").Class);
     }
@@ -74,19 +74,19 @@ public class HokCompareToolTests
         var original = TestGames.Create(seed: 13);
         var remake = TestGames.Create(seed: 13);
         original.ActiveManager.Money = 10_000_000;
-        var start = new Dictionary<string, string?> { ["Managers[0].Money"] = "12000000" };
+        var start = new Dictionary<string, string?> { ["Managers[0].MoneyThirds"] = "36000000" }; // Drittel-DM: 12 Mio. DM
 
         HokCompareRow Money(long remakeMoney)
         {
             remake.ActiveManager.Money = remakeMoney;
-            return HokCompare.Rows(original, remake, crossesSeason: false, [], start).Single(r => r.Path == "Managers[0].Money");
+            return HokCompare.Rows(original, remake, crossesSeason: false, [], start).Single(r => r.Path == "Managers[0].MoneyThirds");
         }
 
         Assert.False(Money(10_200_000).Deviation); // Original −2 Mio., Remake −1,8 Mio.: 10 % der Veränderung
         var row = Money(10_300_000);              // ±25 % des Kontostands hätten 2,5 Mio. erlaubt
         Assert.True(row.Deviation);
-        Assert.Contains("seit a: Original −2000000, Remake −1700000", row.Note);
-        start["Managers[0].Money"] = "10000000";  // keine Veränderung: fester Deckel 50.000 DM
+        Assert.Contains("seit a: Original −6000000, Remake −5100000", row.Note); // Drittel-DM
+        start["Managers[0].MoneyThirds"] = "30000000";  // keine Veränderung: fester Deckel 50.000 DM = 150.000 Drittel
         Assert.False(Money(10_050_000).Deviation);
         Assert.True(Money(10_050_001).Deviation);
     }

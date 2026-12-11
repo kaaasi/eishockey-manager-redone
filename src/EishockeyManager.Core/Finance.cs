@@ -27,7 +27,10 @@ public enum FinanceCategory
     Praemien,
 }
 
-/// <summary>Einnahmen und Ausgaben je Kategorie für die laufende und die vorige Saison.</summary>
+/// <summary>
+/// Einnahmen und Ausgaben je Kategorie für die laufende und die vorige Saison, geführt in Drittel-DM wie das Konto
+/// (<see cref="Manager.MoneyThirds"/>); die DM-Werte sind abgeschnitten wie die Anzeige des Originals.
+/// </summary>
 public sealed class FinanceBook
 {
     public static readonly int CategoryCount = Enum.GetValues<FinanceCategory>().Length;
@@ -35,16 +38,28 @@ public sealed class FinanceBook
     private long[] _current = new long[CategoryCount];
     private long[] _previous = new long[CategoryCount];
 
-    /// <summary>Saldo einer Kategorie (positiv = Einnahme) in der laufenden Saison.</summary>
-    public long Current(FinanceCategory category) => _current[(int)category];
+    /// <summary>Saldo einer Kategorie (positiv = Einnahme) in der laufenden Saison, in DM.</summary>
+    public long Current(FinanceCategory category) => FinanceRules.ToMarks(_current[(int)category]);
 
-    /// <summary>Saldo einer Kategorie in der vorigen Saison.</summary>
-    public long Previous(FinanceCategory category) => _previous[(int)category];
+    /// <summary>Saldo einer Kategorie in der vorigen Saison, in DM.</summary>
+    public long Previous(FinanceCategory category) => FinanceRules.ToMarks(_previous[(int)category]);
 
-    public long CurrentTotal => _current.Sum();
-    public long PreviousTotal => _previous.Sum();
+    /// <summary>Saldo einer Kategorie in der laufenden Saison, in Drittel-DM.</summary>
+    public long CurrentThirds(FinanceCategory category) => _current[(int)category];
 
-    public void Add(FinanceCategory category, long amount) => _current[(int)category] += amount;
+    /// <summary>Saldo einer Kategorie in der vorigen Saison, in Drittel-DM.</summary>
+    public long PreviousThirds(FinanceCategory category) => _previous[(int)category];
+
+    public long CurrentTotal => FinanceRules.ToMarks(CurrentTotalThirds);
+    public long PreviousTotal => FinanceRules.ToMarks(PreviousTotalThirds);
+    public long CurrentTotalThirds => _current.Sum();
+    public long PreviousTotalThirds => _previous.Sum();
+
+    /// <summary>Bucht <paramref name="thirds"/> Drittel-DM in die laufende Saison.</summary>
+    public void AddThirds(FinanceCategory category, long thirds) => _current[(int)category] += thirds;
+
+    /// <summary>Bucht ganze DM in die laufende Saison.</summary>
+    public void Add(FinanceCategory category, long amount) => AddThirds(category, amount * FinanceRules.ThirdsPerMark);
 
     /// <summary>Saisonwechsel: laufende Saison wird zur vorigen.</summary>
     public void NewSeason()
@@ -104,8 +119,14 @@ public static partial class FinanceRules
     /// „Verträge“). [ORIGINAL] em.exe 0x3E8DC: Summe über die Spieler des Managers, ohne Kader also 0 – die
     /// frühere Ersatzpauschale für leere Kader gibt es im Original nicht.
     /// </summary>
-    public static long MonthlyWages(Club club) => club.Players.Sum(p => (long)p.MonthlySalary);
+    public static long MonthlyWages(Club club) => ToMarks(MonthlyWagesThirds(club));
+
+    /// <summary>Monatliche Gehälter eines Vereins in Drittel-DM (Kaderplatz +0x28).</summary>
+    public static long MonthlyWagesThirds(Club club) => club.Players.Sum(p => (long)p.MonthlySalaryThirds);
 
     /// <summary>Monatliche Versicherungsprämien der Verträge (Finanzbuch „Versicherung“, getrennt von den Gehältern).</summary>
-    public static long MonthlyInsurance(Club club) => club.Players.Sum(p => (long)Contracts.InsurancePremium(p));
+    public static long MonthlyInsurance(Club club) => ToMarks(MonthlyInsuranceThirds(club));
+
+    /// <summary>Monatliche Versicherungsprämien in Drittel-DM (Kaderplatz +0x30).</summary>
+    public static long MonthlyInsuranceThirds(Club club) => club.Players.Sum(p => (long)p.InsurancePremiumThirds);
 }

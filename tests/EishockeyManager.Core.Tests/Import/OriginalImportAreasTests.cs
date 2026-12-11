@@ -175,7 +175,7 @@ public sealed class OriginalImportAreasTests
         var sponsoring = game.Finance(game.Managers[0]).Sponsoring;
 
         var bande = sponsoring.OfferFrom(AdSlotKind.Bande, 0);
-        Assert.Equal(new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 51652 / 3, 0, 68), bande);
+        Assert.Equal(new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 0, 0, 68) { MonthlyAmountThirds = 51652 }, bande);
         Assert.Equal([0, 1, 2], sponsoring.Offers[AdSlotKind.Bande].Keys.Order());
         Assert.Equal([0, 4, 6], sponsoring.Offers[AdSlotKind.Trikot].Keys.Order());
         Assert.Equal([0, 1], sponsoring.Offers[AdSlotKind.Fernsehen].Keys.Order());

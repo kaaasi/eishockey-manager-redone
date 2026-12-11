@@ -44,7 +44,7 @@ public sealed partial class GameState
             foreach (var area in areas)
             {
                 var at = 0x6E * m + 10 * area;
-                OriginalExport.Write32(contracts, at, OriginalExport.Thirds(c.MonthlyAmount));
+                OriginalExport.Write32(contracts, at, c.MonthlyAmountThirds);
                 contracts[at + 4] = OriginalExport.Byte(number);
                 contracts[at + 5] = OriginalExport.Byte(c.MonthsLeft);
                 contracts[at + 6] = (byte)(OriginalExport.Byte(c.OptionMonths & 0x7F) | (c.Cancellable ? 0x80 : 0)); // [ORIGINAL] Bit 0x80 = „Kündbar.“ (0x2713F)
@@ -64,7 +64,7 @@ public sealed partial class GameState
                 if (p is < 0 or >= 10)
                     continue;
                 var at = 0x1F4 * m + 0x64 * k + 10 * p;
-                OriginalExport.Write32(offers, at, OriginalExport.Thirds(o.MonthlyAmount));
+                OriginalExport.Write32(offers, at, o.MonthlyAmountThirds);
                 offers[at + 4] = OriginalExport.Byte(o.Boards);
                 offers[at + 5] = OriginalExport.Byte(o.Months);
                 offers[at + 6] = OriginalExport.Byte(o.OptionMonths);

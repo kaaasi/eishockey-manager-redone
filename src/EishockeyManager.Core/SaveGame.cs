@@ -47,7 +47,7 @@ public static partial class SaveGame
     /// <summary>
     /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert; der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
     /// </summary>
-    public const int SchemaVersion = 66;
+    public const int SchemaVersion = 67;
 
     /// <summary>Dateiendung der eigenen Spielstände.</summary>
     public const string FileExtension = ".ems";

@@ -51,21 +51,22 @@ public class InterestAccrualSingleDivisionTests
         var finance = game.Finance(game.Managers[0]);
         Assert.Equal(4_200, BitConverter.ToInt32(save.Block("02A0"), 0));
 
-        Assert.Equal((4_200 + 16 * 300) / FinanceRules.ThirdsPerMark,
-            finance.Book.Current(FinanceCategory.Zinsen) + finance.Book.Current(FinanceCategory.ManagerKredite));
+        Assert.Equal(4_200 + 16 * 300,
+            finance.Book.CurrentThirds(FinanceCategory.Zinsen) + finance.Book.CurrentThirds(FinanceCategory.ManagerKredite));
     }
 
     /// <summary>
     /// Kontostand A706 zum Saisonwechsel: Das Original zeigt im Fenster „Ereignisse“ 745.479 DM
     /// (<c>pixel_saisonende_ereignisse_spieler1</c>, Referenz-Repo). In Drittel-DM: Konto 2.849.568 − Gehälter 470.700 − Grundausgaben
     /// und Unterhalt 273.350 + Grundeinnahmen 27.195 + Werbung 94.726 + Zinskonto 9.000 = 2.236.439 → 745.479 DM (Anzeige / 3).
-    /// In ganzen DM rundet das Remake Unterhalt (91.116⅔ → 91.116) und Werbung (31.575⅓ → 31.575) je für sich und kommt auf 745.480.
+    /// In ganzen DM rundete das Remake Unterhalt (91.116⅔ → 91.116) und Werbung (31.575⅓ → 31.575) je für sich und kam auf 745.480.
     /// </summary>
-    [GameDataFact(Skip = "rot, solange Beträge in ganzen DM geführt werden: Remake 745.480 DM")]
+    [GameDataFact]
     public void A706_SeasonEnd_MoneyMatchesOriginal()
     {
         var (game, _) = RunA706ToSeasonEnd();
 
+        Assert.Equal(2_236_439, game.Managers[0].MoneyThirds);
         Assert.Equal(745_479, game.Managers[0].Money);
     }
 

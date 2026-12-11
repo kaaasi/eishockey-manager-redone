@@ -31,15 +31,32 @@ public sealed partial class Player
     /// <summary>Restlaufzeit des Vertrags in Saisons („2 Jahre“). 0 = Vertrag läuft zum Saisonende aus.</summary>
     public int ContractYears { get; set; }
 
-    /// <summary>Monatliches Gehalt in DM (Spalte WERT, „Monatliches Gehalt des Spielers“).</summary>
-    public int MonthlySalary { get; set; }
+    /// <summary>Monatliches Gehalt in Drittel-DM ([ORIGINAL] Kaderplatz +0x28, 32 Bit).</summary>
+    public int MonthlySalaryThirds { get; set; }
 
     /// <summary>
-    /// Versicherungsprämie in DM je Monat (Kaderplatz +0x30, im Original Drittel-DM); 0 = nicht versichert. [ORIGINAL] Im
-    /// Verhandlungsfenster Wert(Gehalt) / 2 (Datei 0x4AA9C, <see cref="Contracts.InsuranceOffer"/>); monatlich mit den Gehältern
-    /// abgerechnet (0x3E8DC); Leistung bei Verletzungen <see cref="GameState.PayInsurance"/>.
+    /// Monatliches Gehalt in DM (Spalte WERT, „Monatliches Gehalt des Spielers“): <see cref="MonthlySalaryThirds"/> / 3 wie die
+    /// Anzeige des Originals; Setzen nimmt ganze DM.
     /// </summary>
-    public int InsurancePremium { get; set; }
+    public int MonthlySalary
+    {
+        get => MonthlySalaryThirds / FinanceRules.ThirdsPerMark;
+        set => MonthlySalaryThirds = checked(value * FinanceRules.ThirdsPerMark);
+    }
+
+    /// <summary>
+    /// Versicherungsprämie in Drittel-DM je Monat ([ORIGINAL] Kaderplatz +0x30); 0 = nicht versichert. Im Verhandlungsfenster
+    /// Wert(Gehalt) / 2 (Datei 0x4AA9C, <see cref="Contracts.InsuranceOffer"/>); monatlich mit den Gehältern abgerechnet
+    /// (0x3E8DC); Leistung bei Verletzungen <see cref="GameState.PayInsurance"/>.
+    /// </summary>
+    public int InsurancePremiumThirds { get; set; }
+
+    /// <summary>Versicherungsprämie in DM (<see cref="InsurancePremiumThirds"/> / 3); Setzen nimmt ganze DM.</summary>
+    public int InsurancePremium
+    {
+        get => InsurancePremiumThirds / FinanceRules.ThirdsPerMark;
+        set => InsurancePremiumThirds = checked(value * FinanceRules.ThirdsPerMark);
+    }
 
     /// <summary>
     /// Kaderplatz +0x2C Bit 31: Versicherung im Verhandlungsfenster abgeschlossen. [ORIGINAL] Datei 0x4AB73–0x4AB8D setzt das Bit

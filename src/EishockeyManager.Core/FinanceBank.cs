@@ -47,7 +47,7 @@ public sealed partial class GameState
         var fromCredit = Math.Max(0, Math.Min(amount - fromSavings, FinanceRules.CreditLimit - bank.Credit));
         bank.Savings -= fromSavings;
         bank.Credit += fromCredit;
-        manager.Money += fromSavings + fromCredit;
+        manager.MoneyThirds += (fromSavings + fromCredit) * FinanceRules.ThirdsPerMark;
         return fromSavings + fromCredit;
     }
 
@@ -64,7 +64,7 @@ public sealed partial class GameState
         var repay = Math.Min(amount, bank.Credit);
         bank.Credit -= repay;
         bank.Savings += amount - repay;
-        manager.Money -= amount;
+        manager.MoneyThirds -= amount * FinanceRules.ThirdsPerMark;
         return amount;
     }
 
@@ -202,8 +202,8 @@ public sealed partial class GameState
     /// </summary>
     private void ShiftLoan(int payer, int payee, long amount)
     {
-        Managers[payer].Money -= amount;
-        Managers[payee].Money += amount;
+        Managers[payer].MoneyThirds -= amount * FinanceRules.ThirdsPerMark;
+        Managers[payee].MoneyThirds += amount * FinanceRules.ThirdsPerMark;
         var debt = ManagerLoans.FirstOrDefault(l => l.Lender == payee && l.Borrower == payer);
         if (debt is not null)
         {

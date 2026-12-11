@@ -136,7 +136,7 @@ public sealed partial class GameState
                 Kind = OriginalImport.AreaKind(area),
                 Sponsor = c[7],
                 Boards = [],
-                MonthlyAmount = amount / 3,
+                MonthlyAmountThirds = amount,
                 MonthsLeft = c[5],
                 OptionMonths = c[6] & 0x7F, Cancellable = (c[6] & 0x80) != 0,
                 SignedRating = c[8],
@@ -151,7 +151,7 @@ public sealed partial class GameState
             var areas = boards[keys[i]];
             sponsoring.Contracts[i] = new SponsorContract
             {
-                Kind = contract.Kind, Sponsor = contract.Sponsor, Boards = areas.ToArray(), MonthlyAmount = contract.MonthlyAmount,
+                Kind = contract.Kind, Sponsor = contract.Sponsor, Boards = areas.ToArray(), MonthlyAmountThirds = contract.MonthlyAmountThirds,
                 MonthsLeft = contract.MonthsLeft, OptionMonths = contract.OptionMonths, SignedRating = contract.SignedRating,
                 Cancellable = contract.Cancellable,
             };
@@ -170,7 +170,7 @@ public sealed partial class GameState
                 // [ORIGINAL] Betrag 0 = kein Angebot, auch wenn +4…+8 gesetzt sind (0x3FB47 schreibt sie bei Bewertung 0,
                 // Löschen Datei 0x3FDB5 leert nur +0…+3; Werbebildschirm Datei 0x2B96A–0x2B972 prüft nur den Betrag).
                 if (amount != 0)
-                    byPartner[p] = new SponsorOffer(kind, p, o[5], o[4], amount / 3, o[6], o[8]);
+                    byPartner[p] = new SponsorOffer(kind, p, o[5], o[4], 0, o[6], o[8]) { MonthlyAmountThirds = amount };
             }
             sponsoring.Offers[kind] = byPartner;
         }

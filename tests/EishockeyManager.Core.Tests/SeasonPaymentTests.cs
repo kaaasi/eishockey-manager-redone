@@ -97,7 +97,7 @@ public class SeasonPaymentTests
                 var book = game.Finance(manager).Book;
                 Assert.Equal(result.Premium, book.Current(FinanceCategory.Praemien));
                 // passiver Manager: keine neutralen Umbuchungen, also Kontostand = Start + Finanzbuch
-                Assert.Equal(FinanceRules.StartMoney(manager.Level) + book.CurrentTotal, manager.Money);
+                Assert.Equal(FinanceRules.StartMoneyThirds(manager.Level) + book.CurrentTotalThirds, manager.MoneyThirds);
                 premiums += result.Premium;
             }
 

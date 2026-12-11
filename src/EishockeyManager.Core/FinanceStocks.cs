@@ -207,7 +207,7 @@ public sealed partial class GameState
         var holding = Finance(manager).Holdings[stockIndex];
         holding.Count += count;
         holding.PurchaseCost += cost;
-        manager.Money -= cost;
+        manager.MoneyThirds -= cost * FinanceRules.ThirdsPerMark;
         return count;
     }
 
@@ -229,7 +229,7 @@ public sealed partial class GameState
         var cost = holding.PurchaseCost - rest;
         holding.Count -= count;
         holding.PurchaseCost = rest;
-        manager.Money += cost; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht Book
+        manager.MoneyThirds += cost * FinanceRules.ThirdsPerMark; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht Book
         Book(manager, FinanceCategory.Aktien, revenue - cost);
         return count;
     }

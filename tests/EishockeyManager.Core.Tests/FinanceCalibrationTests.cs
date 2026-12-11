@@ -224,7 +224,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
             // der neuen Saison (0x3F02C). Deshalb zählen die Tagesstände der letzten 31 Tage der Vorsaison mit (vorher nur der
             // Endstand; Seed 3, Originaldaten, Bundesliga passiv: im April negativ, am Saisonende positiv).
             var recentBalances = new Queue<long>();
-            long neutral = 0; // Konto gesetzt statt gebucht (siehe unten)
+            long neutral = 0; // Konto gesetzt statt gebucht (siehe unten); wie cumulative in Drittel-DM
             for (var year = 0; year < 4; year++)
             {
                 var club = game.Clubs[manager.ClubIndex];
@@ -236,9 +236,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 // Plätze im Lauf der Saison, also auch den Unterhalt. Die Spanne des Unterhalts folgt dem kleinsten und größten
                 // Stadion nach jedem Schritt (ohne Schaden und Ausbau wie bisher genau der Unterhalt des Startstadions).
                 long upkeepMin = ExpectedUpkeepThirds(stadium), upkeepMax = upkeepMin;
-                long FixedPerMonth(long upkeep) => FinanceRules.ToMarks(ExpectedBaseExpenseThirds(manager.Level, costLeague))
-                                                   + FinanceRules.ToMarks(upkeep);
-                var wagesPerMonth = club.Players.Sum(p => (long)p.MonthlySalary);
+                long FixedPerMonthThirds(long upkeep) => ExpectedBaseExpenseThirds(manager.Level, costLeague) + upkeep;
+                var wagesPerMonthThirds = club.Players.Sum(p => (long)p.MonthlySalaryThirds);
                 long minTickets = 0, maxTickets = 0;
                 var settledHomeGames = 0;
                 var maxRoster = roster;
@@ -285,11 +284,11 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.History.Count > year
                         && GameState.KeptInOberliga(game.History[^1], manager.ClubIndex) && !keptSet)
                     {
-                        Assert.Equal(GameState.OberligaKeptMoney + book.Current(FinanceCategory.Praemien), manager.Money);
-                        neutral += manager.Money - (FinanceRules.StartMoney(manager.Level) + cumulative + neutral + book.CurrentTotal);
+                        Assert.Equal(GameState.OberligaKeptMoney * 3 + book.CurrentThirds(FinanceCategory.Praemien), manager.MoneyThirds);
+                        neutral += manager.MoneyThirds - (FinanceRules.StartMoneyThirds(manager.Level) + cumulative + neutral + book.CurrentTotalThirds);
                         keptSet = true;
                     }
-                    Assert.Equal(FinanceRules.StartMoney(manager.Level) + cumulative + neutral + book.CurrentTotal, manager.Money);
+                    Assert.Equal(FinanceRules.StartMoneyThirds(manager.Level) + cumulative + neutral + book.CurrentTotalThirds, manager.MoneyThirds);
                     var homeGames = HomeGames(game, manager.ClubIndex);
                     minTickets += (homeGames - settledHomeGames) * 50L * price;
                     maxTickets += (homeGames - settledHomeGames) * (long)capacity * price;
@@ -319,7 +318,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 // (vier Monatsabschlüsse Ende Mai bis August, Zinsen, Werbung; Datei 0x564D2–0x56593; kein April-Abschluss)
                 // und der Ablöse; die Spannen unten gelten für die sieben Monatsabschlüsse der Spielzeit (30. September bis 31. März),
                 // also ohne diesen Anfangsstand (geprüft nach StartNextSeason).
-                long InSeason(FinanceCategory category) => finance.Current(category) - summerBook[(int)category];
+                long InSeasonThirds(FinanceCategory category) => finance.CurrentThirds(category) - summerBook[(int)category];
+                long InSeason(FinanceCategory category) => FinanceRules.ToMarks(InSeasonThirds(category));
                 // Sollspanne je Kategorie aus den Originalformeln:
                 var tickets = InSeason(FinanceCategory.Eintritt);
                 Assert.InRange(tickets, minTickets, maxTickets);
@@ -335,8 +335,9 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     Assert.Equal(0, maxContracts);
                     var minSponsors = MonthEnds * FinanceRules.ToMarks(5L * minRoster * 4);
                     Assert.True(sponsors >= minSponsors, $"Sponsoren {sponsors} unter {minSponsors}");
-                    Assert.InRange(InSeason(FinanceCategory.Unterhalt), -MonthEnds * FixedPerMonth(upkeepMax), -MonthEnds * FixedPerMonth(upkeepMin));
-                    Assert.Equal(-MonthEnds * wagesPerMonth, InSeason(FinanceCategory.Gehaelter));
+                    Assert.InRange(InSeasonThirds(FinanceCategory.Unterhalt), -MonthEnds * FixedPerMonthThirds(upkeepMax),
+                        -MonthEnds * FixedPerMonthThirds(upkeepMin));
+                    Assert.Equal(-MonthEnds * wagesPerMonthThirds, InSeasonThirds(FinanceCategory.Gehaelter));
                     // Mit gehaltenem Kader rutscht der passive Oberligist ab Saison 3 ins Minus;
                     // dann fallen Überziehungszinsen an (0x3ED4F: 10 % des negativen Kontos je Monat, höchstens zwölf Monate).
                     var interest = InSeason(FinanceCategory.Zinsen);
@@ -345,19 +346,19 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                         Assert.True(InSeason(category) == 0,
                             $"{category} = {InSeason(category)} beim passiven Manager");
                     // Kontokorridor der Saison aus den Spannen oben.
-                    Assert.InRange(total - interest, minTickets + minSponsors - MonthEnds * (FixedPerMonth(upkeepMax) + wagesPerMonth),
-                        maxTickets + maxSponsors + PossiblePremiums.Max() - MonthEnds * (FixedPerMonth(upkeepMin) + wagesPerMonth));
+                    Assert.InRange(total - interest, minTickets + minSponsors - MonthEnds * FinanceRules.ToMarks(FixedPerMonthThirds(upkeepMax) + wagesPerMonthThirds) - MonthEnds,
+                        maxTickets + maxSponsors + PossiblePremiums.Max() - MonthEnds * FinanceRules.ToMarks(FixedPerMonthThirds(upkeepMin) + wagesPerMonthThirds) + MonthEnds);
                 }
                 else
                 {
-                    Assert.True(InSeason(FinanceCategory.Unterhalt) <= -MonthEnds * FixedPerMonth(upkeepMin), "Unterhalt nach Ausbau nicht kleiner");
+                    Assert.True(InSeasonThirds(FinanceCategory.Unterhalt) <= -MonthEnds * FixedPerMonthThirds(upkeepMin), "Unterhalt nach Ausbau nicht kleiner");
                     foreach (var category in Enum.GetValues<FinanceCategory>().Except([FinanceCategory.Eintritt, FinanceCategory.Sponsoren, FinanceCategory.Praemien]))
                         Assert.True(InSeason(category) - 0 <= 0,
                             $"{category} = {InSeason(category)} beim aktiven Manager");
                     Assert.True(total <= maxTickets + maxSponsors + premiums, $"Saisonsaldo {total} über dem Korridor");
                 }
 
-                cumulative += finance.CurrentTotal;
+                cumulative += finance.CurrentTotalThirds;
                 // Der passive Manager verlängert die angebotenen Verträge erst nach dem
                 // letzten Monatsabschluss (Gehälter der Saison bleiben fest), sonst ist sein Kader ab Saison 3 leer und
                 // „Weniger als neun Spieler“ (200.000 DM je Spiel) führt zur Entlassung.
@@ -369,7 +370,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 // bliebe der Kader bei 24 statt 25–27.
                 var invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent);
                 game.StartNextSeason();
-                var summerWages = FinanceRules.MonthlyWages(game, club); // Kader der Sommerpause, vor dem Auffüllen unten
+                var summerWages = FinanceRules.MonthlyWagesThirds(game, club); // Kader der Sommerpause, vor dem Auffüllen unten
                 // Kader des passiven Managers zu Saisonbeginn spielfähig halten
                 // (vertragslose Spieler zum Preis 0, keine Buchung; der Kauf würfelt den Sponsorzuschuss aus der Hauptquelle,
                 // das Angebot wird verworfen); Gehälter der neuen Saison werden erst danach
@@ -379,20 +380,19 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 Assert.Equal(1994 + year, game.Season);
                 compensation = finance.Current(FinanceCategory.Transfers);
                 Assert.True(compensation >= 0);
-                Assert.Equal(cumulative - previousCumulative, finance.PreviousTotal);
+                Assert.Equal(cumulative - previousCumulative, finance.PreviousTotalThirds);
                 previousCumulative = cumulative;
                 // Sommerpause wie im Original (Datei 0x564D2–0x56593): vier Monatsabschlüsse (Ende Mai bis August; der
                 // 30. April hat im Original keinen Tagesabschluss, Datei 0x26F55 setzt den Zähler auf 233, die Schleife beginnt mit 234 =
                 // 1. Mai) mit Gehältern, Unterhalt und Grundeinnahmen; keine Spiele, keine Prämien, kein Eintritt.
-                summerBook = [.. Enum.GetValues<FinanceCategory>().Select(c => finance.Current(c))];
+                summerBook = [.. Enum.GetValues<FinanceCategory>().Select(c => finance.CurrentThirds(c))];
                 summerTotal = finance.CurrentTotal;
-                Assert.Equal(-4 * summerWages, finance.Current(FinanceCategory.Gehaelter));
-                long SummerFixed(long upkeep) => FinanceRules.ToMarks(ExpectedBaseExpenseThirds(manager.Level, game.Finance(manager).CostLeague))
-                                                 + FinanceRules.ToMarks(upkeep);
+                Assert.Equal(-4 * summerWages, finance.CurrentThirds(FinanceCategory.Gehaelter));
+                long SummerFixed(long upkeep) => ExpectedBaseExpenseThirds(manager.Level, game.Finance(manager).CostLeague) + upkeep;
                 if (active)
                     Assert.True(finance.Current(FinanceCategory.Unterhalt) < 0, "Unterhalt der Sommerpause"); // Ausbau kann im Sommer fertig werden
                 else // Stadionschäden der Sommerpause (Datei 0x564F5–0x5650D → 0x3D316 → 0x3CFA0): zwischen Stand vor und nach ihr
-                    Assert.InRange(finance.Current(FinanceCategory.Unterhalt), -4 * SummerFixed(upkeepBeforeSummer),
+                    Assert.InRange(finance.CurrentThirds(FinanceCategory.Unterhalt), -4 * SummerFixed(upkeepBeforeSummer),
                         -4 * SummerFixed(ExpectedUpkeepThirds(stadium)));
                 Assert.Equal(0, finance.Current(FinanceCategory.Eintritt));
                 Assert.Equal(0, finance.Current(FinanceCategory.Praemien));

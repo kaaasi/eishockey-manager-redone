@@ -90,10 +90,16 @@ public static partial class FinanceRules
     /// Summe +0x28 (Gehalt) und +0x30 über die Kaderplätze des Managers und über die Markt-Plätze (Satz 4) mit Pool +0x1A =
     /// Manager – der Spieler auf der Liste kostet weiter sein Gehalt (A380).
     /// </summary>
-    public static long MonthlyWages(GameState game, Club club) =>
-        MonthlyWages(club) + game.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.MonthlySalary);
+    public static long MonthlyWages(GameState game, Club club) => ToMarks(MonthlyWagesThirds(game, club));
+
+    /// <summary>Wie <see cref="MonthlyWages(GameState, Club)"/> in Drittel-DM.</summary>
+    public static long MonthlyWagesThirds(GameState game, Club club) =>
+        MonthlyWagesThirds(club) + game.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.MonthlySalaryThirds);
 
     /// <summary>Monatliche Versicherungsprämien wie <see cref="MonthlyWages(GameState, Club)"/> (Kaderplätze und eigene Markt-Plätze).</summary>
-    public static long MonthlyInsurance(GameState game, Club club) =>
-        MonthlyInsurance(club) + game.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)Contracts.InsurancePremium(l.Player));
+    public static long MonthlyInsurance(GameState game, Club club) => ToMarks(MonthlyInsuranceThirds(game, club));
+
+    /// <summary>Wie <see cref="MonthlyInsurance(GameState, Club)"/> in Drittel-DM.</summary>
+    public static long MonthlyInsuranceThirds(GameState game, Club club) =>
+        MonthlyInsuranceThirds(club) + game.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.InsurancePremiumThirds);
 }

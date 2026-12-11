@@ -46,10 +46,10 @@ public class WeltkugelSatz0KontoTests
         Assert.True(GameState.KeptInOberliga(record, manager.ClubIndex));
         Assert.Equal(League.Oberliga, club.League);
         var book = game.Finance(manager).Book;
-        Assert.Equal(-4 * 19_800, book.Current(FinanceCategory.Gehaelter));
-        Assert.Equal(-4 * FinanceRules.ToMarks(90_200 + 69_600), book.Current(FinanceCategory.Unterhalt));
-        Assert.Equal(4 * FinanceRules.ToMarks(5 * 20 * FinanceRules.TeamValueSum(game, club)), book.Current(FinanceCategory.Sponsoren));
-        Assert.Equal(GameState.OberligaKeptMoney + book.CurrentTotal, manager.Money);
+        Assert.Equal(-4 * 59_400, book.CurrentThirds(FinanceCategory.Gehaelter));
+        Assert.Equal(-4 * (90_200 + 69_600), book.CurrentThirds(FinanceCategory.Unterhalt));
+        Assert.Equal(4 * 5 * 20 * FinanceRules.TeamValueSum(game, club), book.CurrentThirds(FinanceCategory.Sponsoren));
+        Assert.Equal(GameState.OberligaKeptMoney * 3 + book.CurrentTotalThirds, manager.MoneyThirds);
         Assert.Equal(119_200, target.Managers[0].Money);
         Assert.InRange(manager.Money - target.Managers[0].Money, -280_800 / 50, 280_800 / 50);
     }

@@ -73,8 +73,9 @@ public static class HokCompareClasses
     /// [APPROX] Kontostand: Abstand zum Original höchstens 50.000 DM oder 10 % der Veränderung des Originals seit Stand a (der größere
     /// Wert). Gemessen über elf Paare und sechs Saaten: höchstens 33.000 DM bzw. 9 % (ohne die Befunde). Die Gegenprobe
     /// „Gehälter fehlen“ (FILE22→23, rund 790.000 DM) ist rot; der frühere Bereich ±25 % des Kontostands b war es nicht.
+    /// Der Kontostand steht in Drittel-DM, die Grenze also bei 150.000 Drittel.
     /// </summary>
-    private static readonly HokCompareRule Money = new(HokCompareClass.Random, "Bereich seit a", 50_000, 0.10, FromStart: true);
+    private static readonly HokCompareRule Money = new(HokCompareClass.Random, "Bereich seit a", 150_000, 0.10, FromStart: true);
 
     /// <summary>
     /// [APPROX] Kondition/Technik der Teamwerte (Abweichung vom Datenbankwert): ±15 innerhalb einer Saison, ±35 über einen
@@ -183,18 +184,18 @@ public static class HokCompareClasses
             "Stadium.Seats", "Stadium.SeatsTarget", "Stadium.Standing", "Stadium.StandingTarget", "Stadium.TicketPrice",
             "Stadium._levels", "Stadium._targets", "Stadium._weeksLeft",
             "YouthTeam.Funding", "YouthTeam.Kind", "TrainingPlan.PriceIndex", "TrainingPlan._units", "TalentSearch.TicksLeft",
-            "SponsorContract.Boards", "SponsorContract.Cancellable", "SponsorContract.Kind", "SponsorContract.MonthlyAmount", "SponsorContract.MonthsLeft",
+            "SponsorContract.Boards", "SponsorContract.Cancellable", "SponsorContract.Kind", "SponsorContract.MonthlyAmountThirds", "SponsorContract.MonthsLeft",
             "SponsorContract.OptionMonths", "SponsorContract.SignedRating", "SponsorContract.Sponsor",
             "StockHolding.Count", "StockHolding.PurchaseCost", "Stock.Name");
         Set(InSeason, "ManagerFinance.CostLeague", "YouthTeam.League");
-        Set(Money, "Manager.Money");
+        Set(Money, "Manager.MoneyThirds");
         Set(Random, "Manager.PowerPlayCounts", "Manager.SeriesRecords", "Manager._newMessage",
             "ManagerFinance.Inbox", "ManagerFinance.InterestAccrualThirds", "ManagerFinance.SponsorRating",
             "ManagerFinance.TalentPrice", "ManagerFinance._homeStatistics",
             "StadiumStatistics.Games", "StadiumStatistics.Minimum", "StadiumStatistics.MinimumOpponent", "StadiumStatistics.Record",
             "StadiumStatistics.RecordOpponent", "StadiumStatistics.Total", "StadiumStatistics._curve",
             "YouthTeam.Rank", "YouthTeam.Strength", "Sponsoring.Contracts", "Sponsoring.Offers",
-            "SponsorOffer.Boards", "SponsorOffer.Kind", "SponsorOffer.MonthlyAmount", "SponsorOffer.Months",
+            "SponsorOffer.Boards", "SponsorOffer.Kind", "SponsorOffer.MonthlyAmountThirds", "SponsorOffer.Months",
             "SponsorOffer.OptionMonths", "SponsorOffer.Rating", "SponsorOffer.Sponsor",
             "StockMarket.Stocks", "Stock.Base", "Stock.Countdown", "Stock.Direction", "Stock.History");
         Set(Random, "Stock.Price");
@@ -230,7 +231,7 @@ public static class HokCompareClasses
 
         // ---- Spieler (nur Managerkader, Markt, Pool, Nationalkader) -------------------------------------------------
         Set(Exact, "Player.Age", "Player.ContractYears", "Player.InsuranceLocked",
-            "Player.InsurancePremium", "Player.IsForeigner", "Player.Loan", "Player.MonthlySalary", "Player.Name",
+            "Player.InsurancePremiumThirds", "Player.IsForeigner", "Player.Loan", "Player.MonthlySalaryThirds", "Player.Name",
             "Player.NegotiationLock", "Player.Notice", "Player.NoticeYears", "Player.Number", "Player.OnLoan",
             "Player.PurchasePrice", "Player.Role", "Player._roleValue"); // K11: Pool +0x18, fest am Poolplatz (Datei 0x5B3BB–0x5B49D)
         Set(Random, "Player.Assists", "Player.ClubGamesCarry", "Player.ClubCupGamesCarry", "Player.ClubEuropeGamesCarry",
@@ -287,7 +288,7 @@ public static class HokCompareClasses
         // 0x5C3E3/0x5B9DD). Folgen der Handaufstellung: Konto (Strafen 0:2 und 200.000 DM je Spiel mit weniger als neun,
         // Platz 12; mit dieser Aufstellung im Bereich, AbgleichFixMoneyTests), Automatik, Teamwerte und verdeckte Werte des
         // Managervereins. Die Belastung der Spieler bleibt verglichen.
-        ["FILE13→FILE14"] = ["Managers[0].Money", "Clubs[6 KREFELDER EV]._autoLineup", "Managers[0].AutoLineupEnabled", "Clubs[6 KREFELDER EV].TeamValues.*",
+        ["FILE13→FILE14"] = ["Managers[0].MoneyThirds", "Clubs[6 KREFELDER EV]._autoLineup", "Managers[0].AutoLineupEnabled", "Clubs[6 KREFELDER EV].TeamValues.*",
             "Clubs[6 KREFELDER EV].Players[*].HiddenSkill*"],
         // FILE46: „Saisonende und Vertragsverhandlung am 30.04.1994 mit Nichtverlängerung von KJELLBERG“.
         ["FILE44→FILE46"] = ["Clubs[*].Players[KJELLBERG]*", "Clubs[*].Players.Count", "Clubs[*].Lineup*"],

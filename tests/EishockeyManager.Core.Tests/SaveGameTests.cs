@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(66, SaveGame.SchemaVersion);
+        Assert.Equal(67, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -86,7 +86,7 @@ public class SaveGameTests
     // 65 Player._roleValue: Rollenwert Pool +0x18.
     // 66 GameState._importedPlaceList/_importedPlaceListSeason: Platzliste 0x5CCB des HOK-Imports vor dem ersten Spieltag;
     //    GameState._importedTitleHolders/_importedTitleHoldersSeason: Titelträger 0x387/0xD0E6/0x388 des HOK-Imports.
-    private const string ExpectedSchemaFingerprint = "226616DED68BC56C";
+    private const string ExpectedSchemaFingerprint = "7175D338E7867F1C";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -268,11 +268,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 65
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 66 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 66
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 67 lädt.
     /// </summary>
     [Fact]
-    public void Schema65_CanNoLongerBeLoaded()
+    public void Schema66_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -283,7 +283,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 65 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal("Spielstände mit Schema 66 können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 

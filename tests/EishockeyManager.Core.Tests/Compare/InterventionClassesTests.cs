@@ -22,7 +22,7 @@ public class InterventionClassesTests
         HokCompareRow Row(string path) => report.Rows.Single(r => r.Path == path);
         foreach (var path in new[]
                  {
-                     "Managers[0].Money", "Clubs[6 KREFELDER EV]._autoLineup", "Clubs[6 KREFELDER EV].TeamValues.AttackForm",
+                     "Managers[0].MoneyThirds", "Clubs[6 KREFELDER EV]._autoLineup", "Clubs[6 KREFELDER EV].TeamValues.AttackForm",
                      "Clubs[6 KREFELDER EV].TeamValues.DefenseTechnique",
                  })
         {
