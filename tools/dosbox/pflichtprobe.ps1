@@ -18,9 +18,10 @@ param(
     [string]$GameData = 'C:\Github-Repos\eishockey-manager-referenz\original\gamedata',
     [string]$OutDir = (Join-Path $env:LOCALAPPDATA ('em-dosbox\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [string]$DosBox = (Join-Path $env:LOCALAPPDATA 'Programs\DOSBox Staging\dosbox.exe'),
-    # DOS-Datum und -Uhrzeit beim Start (MM/TT/JJJJ, hh:mm:ss); leer = Systemzeit des Rechners.
-    [string]$DosDate = '',
-    [string]$DosTime = '',
+    # DOS-Datum und -Uhrzeit beim Start (MM/TT/JJJJ, hh:mm:ss); leer = Systemzeit des Rechners. Feste Uhr = gleicher
+    # Zufallsstart des Originals in jedem Lauf (docs/analyse/dosbox-probe.md); 08:00:10 ohne Handbuchfrage erprobt.
+    [string]$DosDate = '09/10/1993',
+    [string]$DosTime = '08:00:10',
     [int]$MaxAttempts = 5
 )
 
@@ -30,6 +31,7 @@ Import-Module (Join-Path $PSScriptRoot 'EmDosBox.psm1') -Force
 $name = [IO.Path]::GetFileName($SaveGame)
 if ($name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
 foreach ($p in $SaveGame, $DosBox, (Join-Path $GameData 'em.exe')) { if (-not (Test-Path $p)) { throw "Nicht gefunden: $p" } }
+Assert-EmStartValues $DosDate $DosTime @($GameData, $OutDir)
 
 $total = [Diagnostics.Stopwatch]::StartNew()
 New-Item -ItemType Directory -Force $OutDir | Out-Null
@@ -50,8 +52,11 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $result; $attempt++) {
         if (-not $game) {
             Save-EmWindowImage $state.Window (Join-Path $OutDir "handbuchfrage_lauf$attempt.png")
             Write-Step 'Handbuchfrage – Neustart'
+            if ($DosTime) { $DosTime = Get-EmNextDosTime $DosTime; Write-Step "DOS-Uhr jetzt $DosTime" }
             continue
         }
+        Write-Step (Format-EmStartClock $DosDate $DosTime $attempt)
+        Set-Content -Encoding ascii (Join-Path $OutDir 'startuhr.txt') ("$DosDate $DosTime").Trim()
         $target = Join-Path $OutDir ([IO.Path]::GetFileNameWithoutExtension($name).ToLowerInvariant() + '_hauptmenue.png')
         Save-EmShot $game.Window $game.Captures $target
         Save-EmWindowImage $game.Window (Join-Path $OutDir 'fenster_hauptmenue.png')

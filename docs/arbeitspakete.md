@@ -168,7 +168,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: nur Teil 1.
 
-- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+- **Status:** Teil 1 fertig 11.12.2026 (#1256, Review offen): FILE52 über 8 Tage aus zwei Läufen bytegleich, Stände in
+  `original/spielstaende/verlauf/file52/` (Referenz-Repo #54, gemergt), Bericht `analyse/dosbox-verlauf.md`. Teil 2 offen (Welle 4).
 
 ### Spur `zufall-kern` – Original-Zufall, Kern (Welle 2, P1 Teil A, R31-D1 = A)
 

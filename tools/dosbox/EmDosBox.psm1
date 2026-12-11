@@ -1,5 +1,5 @@
 ﻿# Steuerung des Originals (EM.EXE) in DOSBox Staging unter Windows: Fenster, Maus, Tasten, Bilder.
-# Enthält keine Originaldaten. Aufruf über pflichtprobe.ps1; Anleitung in README.md.
+# Enthält keine Originaldaten. Aufruf über pflichtprobe.ps1, ablauf.ps1 und tage-sichern.ps1; Anleitung in README.md.
 
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.Drawing
@@ -113,6 +113,15 @@ function Save-EmWindowImage([IntPtr]$Window, [string]$Path) {
 
 $script:Scale = $null   # Host-Zähler je Spielpixel (x, y)
 $script:Pos = $null     # vermutete Spielposition des Zeigers
+$script:Window = [IntPtr]::Zero   # DOSBox-Fenster des laufenden Starts (Start-EmGame); Ziel jeder Eingabe
+
+# SendInput geht an das Fenster im Vordergrund: vor jedem Klick und jeder Taste prüfen, dass es DOSBox ist. Sonst landen
+# Eingaben in einem anderen Programm; der Lauf bricht mit Meldung ab.
+function Assert-EmFocus {
+    if ($script:Window -ne [IntPtr]::Zero -and [EmWin]::GetForegroundWindow() -ne $script:Window) {
+        throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)'
+    }
+}
 
 function Move-EmRaw([int]$Dx, [int]$Dy) {
     # in kleinen Schritten, damit DOSBox nichts verschluckt
@@ -162,6 +171,7 @@ function Move-EmPointer([int]$X, [int]$Y) {
 
 function Invoke-EmClick([int]$X, [int]$Y, [switch]$Right, [int]$HoldMs = 150) {
     Move-EmPointer $X $Y
+    Assert-EmFocus
     [EmWin]::Button($Right.IsPresent, $false); Start-Sleep -Milliseconds $HoldMs
     [EmWin]::Button($Right.IsPresent, $true); Start-Sleep -Milliseconds 200
 }
@@ -178,6 +188,10 @@ $script:Screens = [ordered]@{
     # Rand links, Lücke zwischen den Kacheln, Linie über den kleinen Kacheln: unabhängig davon, welche große Kachel gewählt
     # (gelb umrandet) ist (Probe 10.12.2026).
     Hauptmenue      = @(@(2, 2, 0x65A2FC), @(160, 4, 0xF2FBFF), @(3, 100, 0x2E4F6B), @(158, 140, 0x658DB1), @(160, 198, 0xE5EDFF))
+    # Frage mit zwei Fragezeichen-Feldern und zwei Knöpfen, rechts die Verneinung: „DEB-Pokal-Auslosung live verfolgen?“
+    # (Aber klar / Kein Gedanke; Probe 11.12.2026, FILE52 am 7. Tag), „und tschüß…“ (Leider ja / Kein Gedanke), Angebot im
+    # Transfermarkt (Na gut / Nein!). Gegenprobe an den Rohbildern des Referenz-Repos: nur solche Fragen.
+    Frage           = @(@(92, 124, 0x618231), @(228, 124, 0x618231), @(130, 108, 0xF3C271))
 }
 
 function Test-EmColor([int]$Argb, [int]$Rgb, [int]$Tol = 16) {
@@ -231,6 +245,7 @@ function Find-EmSaveRows([int[]]$Frame) {
 # --- Tasten ---------------------------------------------------------------------------------------------------------
 
 function Send-EmKey([uint16]$Scan, [switch]$Extended, [uint16[]]$With = @()) {
+    Assert-EmFocus
     foreach ($m in $With) { [EmWin]::Key($m, $false, $false); Start-Sleep -Milliseconds 40 }
     [EmWin]::Key($Scan, $Extended.IsPresent, $false); Start-Sleep -Milliseconds 80
     [EmWin]::Key($Scan, $Extended.IsPresent, $true); Start-Sleep -Milliseconds 40
@@ -278,6 +293,38 @@ function Save-EmShot([IntPtr]$Window, [string]$CaptureDir, [string]$Target, [swi
 
 # --- Start und Laden ------------------------------------------------------------------------------------------------
 
+# Prüft DOS-Datum (MM/TT/JJJJ), DOS-Uhrzeit (hh:mm:ss) und Pfade, bevor sie in die Autoexec geschrieben werden: nur gültige
+# Werte im festen Muster, in Pfaden keine Anführungszeichen und keine Zeilenumbrüche (sonst entstünden zusätzliche Befehle).
+# Leere Uhr/leeres Datum bedeuten „Uhr des Rechners“.
+function Assert-EmStartValues([string]$DosDate = '', [string]$DosTime = '', [string[]]$Paths = @()) {
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    $none = [Globalization.DateTimeStyles]::None
+    $d = [datetime]::MinValue
+    if ($DosDate -and -not ($DosDate -match '^\d{2}/\d{2}/\d{4}$' -and [datetime]::TryParseExact($DosDate, 'MM/dd/yyyy', $inv, $none, [ref]$d))) {
+        throw "DOS-Datum ungültig (erwartet MM/TT/JJJJ): '$DosDate'"
+    }
+    if ($DosTime -and -not ($DosTime -match '^\d{2}:\d{2}:\d{2}$' -and [datetime]::TryParseExact($DosTime, 'HH:mm:ss', $inv, $none, [ref]$d))) {
+        throw "DOS-Uhrzeit ungültig (erwartet hh:mm:ss): '$DosTime'"
+    }
+    foreach ($p in $Paths) {
+        if ($p -match '["\r\n]') { throw "Pfad mit Anführungszeichen oder Zeilenumbruch: '$p'" }
+    }
+}
+
+# Nächste DOS-Uhrzeit nach einer Handbuchfrage: 10 s später. Gleiche Uhr ergäbe dieselbe Frage (Zufallsstart aus der
+# DOS-Uhr, docs/analyse/dosbox-probe.md); ohne feste Uhr bleibt sie leer.
+function Get-EmNextDosTime([string]$DosTime) {
+    if (-not $DosTime) { return '' }
+    ([datetime]::ParseExact($DosTime, 'HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)).AddSeconds(10).ToString('HH:mm:ss')
+}
+
+# Protokollzeile mit der DOS-Uhr des erfolgreichen Starts (nach eventuellen Sprüngen über Handbuchfragen).
+function Format-EmStartClock([string]$DosDate, [string]$DosTime, [int]$Attempt) {
+    $d = if ($DosDate) { $DosDate } else { 'Datum des Rechners' }
+    $t = if ($DosTime) { $DosTime } else { 'Uhr des Rechners' }
+    "Startuhr: $d $t (Lauf $Attempt)"
+}
+
 # Startet DOSBox mit EM.EXE und lädt den Spielstand bis zum Hauptmenü. Ergebnis: Objekt mit Proc, Window, Run, Captures
 # oder $null bei Handbuchfrage (Aufrufer startet neu). Bei Fehlern wirft die Funktion; Prozess und Fenster stehen dann in
 # $State.Proc und $State.Window, damit der Aufrufer ein Fensterbild sichern und DOSBox beenden kann.
@@ -291,6 +338,8 @@ function Start-EmGame {
     )
     $name = if ($NoLoad) { '' } else { [IO.Path]::GetFileName($SaveGame) }
     if (-not $NoLoad -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
+    Assert-EmStartValues $DosDate $DosTime @($GameData, $Run)
+    $script:Window = [IntPtr]::Zero
     New-Item -ItemType Directory -Force "$Run\C", "$Run\D", "$Run\bilder" | Out-Null
     Copy-Item -Recurse "$GameData\*" "$Run\C\"
     if (-not $NoLoad) { Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())" }
@@ -313,6 +362,7 @@ function Start-EmGame {
     $h = $proc.MainWindowHandle
     if ($h -eq 0) { throw 'DOSBox-Fenster erscheint nicht' }
     $State.Window = $h
+    $script:Window = $h
 
     # [Beleg] Die Handbuchfrage kommt beim Programmstart mit Wahrscheinlichkeit 1/3 (docs/reverse-engineering.md,
     # „Kopierschutz“), je nach Lauf vor oder nach dem Titelbild. Sie wird nicht beantwortet: Rückgabe $null, Neustart.
@@ -320,7 +370,7 @@ function Start-EmGame {
     if ($s -eq 'Handbuchfrage') { return $null }
     & $Log 'Titelbild'
     Start-Sleep -Milliseconds 500
-    if ([EmWin]::GetForegroundWindow() -ne $h) { throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)' }
+    Assert-EmFocus
     [EmWin]::Button($false, $false); Start-Sleep -Milliseconds 150; [EmWin]::Button($false, $true)
 
     $s = Wait-EmScreen $h @('Handbuchfrage', 'Spielvorbereitung') 30
