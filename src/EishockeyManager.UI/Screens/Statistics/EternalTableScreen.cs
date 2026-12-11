@@ -16,10 +16,12 @@ namespace EishockeyManager.UI.Screens.Statistics;
 ///   Bildlauf-Pfeile kb\4 (20 | 0, 9 × 17) bei (165 | 30).</item>
 /// <item>[ORIGINAL] Liste in einem Zwischenbild (Farbe 4): Zeile n Grundlinie 6 + 6 n, „n. Name“ (Mini) bei x = 9,
 ///   Punkte x = 105 (Mindestbreite 5), Titel x = 137 + 24 k (Mindestbreite 2); Farbe 30, Vereine der Manager 24.
-///   Sichtbar: Ausschnitt (2 | 2 + 6 · Bildlauf), 200 × 72, bei (57 | 58) – zwölf Zeilen.</item>
+///   Sichtbar: Ausschnitt (0 | 2 + 6 · Bildlauf), 200 × 72, bei (57 | 58) – zwölf Zeilen (Datei 0x2EAC4–0x2EAF0;
+///   Probe FILE85 `pixel_frueher`).</item>
 /// <item>[ORIGINAL] Unten: „Name (Platz.),“ + Punkte (Mindestbreite 5) + „ P.“ (Flow, zentriert 67 … 252, Grundlinie 167);
 ///   Kopf „GESAMT … HEIM … AUSWÄRTS“ (118 | 183), Zeilen PUNKTE, TORE, SIEGE, NIEDERLAGEN, UNENTSCH. bei
-///   (62 | 192 + 7 k) in Farbe 24, Werte bei x = 110 + 52 Spalte (Mindestbreite 4) in Farbe 30 (Video).</item>
+///   (62 | 192 + 7 k) in Farbe 24, Werte (Mindestbreite 4) in Farbe 24: Paare „a:b“ (PUNKTE, TORE) bei x = 110 + 52 Spalte, Einzelwerte
+///   bei x = 120 + 52 Spalte (Datei 0x2E950–0x2E98A; Probe FILE85 `pixel_frueher`).</item>
 /// <item>[APPROX] Bildlauf je Klick eine Zeile (Schrittweite im Original nicht gelesen).</item>
 /// </list>
 /// </remarks>
@@ -96,7 +98,7 @@ public sealed class EternalTableScreen : Screen
             for (var k = 0; k < 3; k++)
                 CompetitionWidgets.Left(buffer, mini, 137 + 24 * k, y, CompetitionWidgets.Number(titles[k], 2), color);
         }
-        s.Blit(buffer.Pixels, Surface.Width, new Rect(2, 2, 200, 72), 57, 58);
+        s.Blit(buffer.Pixels, Surface.Width, new Rect(0, 2, 200, 72), 57, 58);
     }
 
     private void DrawBalance(Surface s, GameState game)
@@ -127,7 +129,7 @@ public sealed class EternalTableScreen : Screen
                     3 => N(b.Losses),
                     _ => N(b.Draws),
                 };
-                CompetitionWidgets.Left(s, mini, 110 + 52 * c, y, text, Colors.TileBackground);
+                CompetitionWidgets.Left(s, mini, (k < 2 ? 110 : 120) + 52 * c, y, text, Colors.Yellow);
             }
         }
     }
