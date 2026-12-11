@@ -209,7 +209,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("965B", 0x1AF, 0x177, 0x182, "Über-/Unterzahl des Nationalteams (Satz 5; Remake führt sie nur je Manager)", When.WorldOnly),
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
         // Folgesaison vor dem ersten Spieltag
-        new("8257", 0x50, 0x00, 0x4F, "Tabellensätze der Vorsaison (Sicherung, Bilanz, Platzfelder, Tabellenfeld)", When.NewSeason),
+        // Tabellensätze der Ligavereine stimmen vor dem ersten Spieltag (Bilanz 0, Ewige Werte, Platzfolgen übernommen); übrig bleiben
+        // Reste der Vorsaison in Sätzen ohne Liga (FILE17 Satz 36: Punkte und Tore auswärts).
+        new("8257", 0x50, 0x00, 0x4F, "Sätze ohne Liga (36–63): Bilanzreste der Vorsaison", When.NewSeason,
+            Records: [.. Enumerable.Range(3 * GameState.ClubsPerLeague, 64 - 3 * GameState.ClubsPerLeague)]),
         // Regel „+0xFE–0x13A Zuschauerkurve der Vorsaison“ (LaterSeason) entfällt: StadiumStatistics behält die Verlaufswerte über den
         // Saisonwechsel wie das Original (0x55A86), Import und Export übernehmen alle 22 Plätze (HokImportZuschauerkurveTests).
         // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).
