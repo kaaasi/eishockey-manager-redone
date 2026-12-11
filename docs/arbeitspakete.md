@@ -211,6 +211,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 
 - **Teile:** 1. Tagesablauf und Transfer/Kader. 2. Saisonwechsel, Wettbewerbe, Nationalteam, Finanzen; #1219 nach Fundstelle aus
   `re-zufall`. 3. N6-Quellen und `new Random(…)` in `Highscore.cs`, `PlayerDataWindow.cs`, `DebCupDrawLive.cs` nach der Zugkarte;
+  #1261 (Meldung beim Gebot für eigene Marktspieler, em.exe 0x07355–0x073C2/0x073AB; Nutzer 11.12.2026: in dieser Spur) in Teil 1;
   Zugreihenfolge eines Tages gegen `analyse/zufall-zugkarte.csv` (Protokolltest über einen Spieltag und einen Saisonwechsel);
   Übergangsschnittstelle aus `zufall-kern` entfernt; Abdrücke neu.
 - **Dateien:** Zugstellen außerhalb des Kerns in `src/EishockeyManager.Core/` (Transfer, Saison, Cups, National, Finanzen,
