@@ -21,8 +21,9 @@ public readonly record struct MatchSide(int Strength, int Skaters = OriginalMatc
 /// <list type="bullet">
 /// <item>[ORIGINAL] Zwei Zufallsfunktionen: <c>random(a, b)</c> (C-<c>rand</c>, Datei 0xC037) und eine eigene Folge
 ///   (Datei 0xBFD5, x = (16·x + 167) mod 4.000.000). Beide liefern a … b einschließlich.</item>
-/// <item>[APPROX] Das Remake zieht beide aus einem <see cref="Random"/>; Reihenfolge und Grenzen der Züge sind die des
-///   Originals, die Zahlenfolge nicht.</item>
+/// <item>[ORIGINAL] Im Spiel ziehen sie aus den beiden Strömen des Spielstands (<see cref="GameState.OriginalRandom"/> über
+///   <see cref="OriginalStreamRandom"/>): <see cref="Rnd"/> aus rand, <see cref="LRnd"/> aus lrandom. Mit einem anderen
+///   <see cref="Random"/> (Tests) ziehen beide aus diesem.</item>
 /// </list>
 /// </remarks>
 public static class OriginalMatch
@@ -36,8 +37,15 @@ public static class OriginalMatch
     /// <summary>[ORIGINAL] Gewichte Abwehr/Sturm in Prozent je Modus 0–2 (DGROUP 0x4E99: 85/15, 50/50, 25/75).</summary>
     public static readonly int[,] PartWeights = { { 85, 15 }, { 50, 50 }, { 25, 75 } };
 
-    /// <summary>Original-<c>random(a, b)</c> mit beiden Grenzen inklusive.</summary>
+    /// <summary>Original-<c>random(a, b)</c> (Datei 0xC037) mit beiden Grenzen inklusive.</summary>
     internal static int Rnd(Random random, int min, int max) => random.Next(min, max + 1);
+
+    /// <summary>
+    /// Original-<c>lrandom(a, b)</c> (Datei 0xBFD5) mit beiden Grenzen inklusive: aus dem lrandom-Strom, wenn
+    /// <paramref name="random"/> die Original-Ströme sind (<see cref="OriginalStreamRandom"/>), sonst wie <see cref="Rnd"/>.
+    /// </summary>
+    internal static int LRnd(Random random, int min, int max) =>
+        random is OriginalStreamRandom streams ? streams.Source.LRandom.Next(min, max) : random.Next(min, max + 1);
 
     /// <summary>
     /// Werte eines Mannschaftsteils in einer Reihe für einen Verein ohne Manager (bzw. ohne Live-Aufstellung).
@@ -110,12 +118,12 @@ public static class OriginalMatch
         var flags = 0;
         for (var i = 0; i < h; i++)
         {
-            if (Rnd(random, 1, 20) == 1)
+            if (LRnd(random, 1, 20) == 1)
                 flags = 1;
         }
         for (var i = 0; i < a; i++)
         {
-            if (Rnd(random, 1, 20) == 1)
+            if (LRnd(random, 1, 20) == 1)
                 flags += 2;
         }
         return flags;
@@ -129,38 +137,38 @@ public static class OriginalMatch
         var wm = worldCup ? 1 : 0;
         // [ORIGINAL] 0x9F92–0xA019: Angriffszuschlag 0–2 = max(0, lrandom(Angriff, 7) − 5); lrandom (Datei 0xBFD5) bekommt
         // das Angriffsbitfeld als untere und 7 als obere Grenze.
-        var bonusHome = Math.Max(0, Rnd(random, home.AttackLevel, 7) - 5);
-        var bonusAway = Math.Max(0, Rnd(random, away.AttackLevel, 7) - 5);
+        var bonusHome = Math.Max(0, LRnd(random, home.AttackLevel, 7) - 5);
+        var bonusAway = Math.Max(0, LRnd(random, away.AttackLevel, 7) - 5);
         var sh = home.Strength;
         var sa = away.Strength;
         var d = sh / 3 - sa / 3;
-        var ga = worldCup && d < 19 ? Rnd(random, 1, 2) : 0;
-        var gh = d > -19 ? Rnd(random, 1, 2) : 0;
+        var ga = worldCup && d < 19 ? LRnd(random, 1, 2) : 0;
+        var gh = d > -19 ? LRnd(random, 1, 2) : 0;
         if (d > 0)
         {
             var limit = d > 19 ? 5 : ChanceLimit[d];
-            var x = Rnd(random, 1, limit);
-            var y = Rnd(random, 1, limit);
-            gh += d > 8 && Rnd(random, 0, 2) == 0 ? BetterOf(x, y, random) : x;
+            var x = LRnd(random, 1, limit);
+            var y = LRnd(random, 1, limit);
+            gh += d > 8 && LRnd(random, 0, 2) == 0 ? BetterOf(x, y, random) : x;
             if (d < 25)
-                ga += Rnd(random, 1, 2);
+                ga += LRnd(random, 1, 2);
         }
         else
         {
             d = -d;
             var limit = d > 19 ? d / 5 : ChanceLimit[d];
             if (d < 25)
-                gh += Rnd(random, 1, 3 - wm);
-            var x = Rnd(random, 1, limit);
-            var y = Rnd(random, 1, limit);
-            ga += d > 8 && Rnd(random, 0, 3 - wm) == 0 ? BetterOf(x, y, random) : x;
+                gh += LRnd(random, 1, 3 - wm);
+            var x = LRnd(random, 1, limit);
+            var y = LRnd(random, 1, limit);
+            ga += d > 8 && LRnd(random, 0, 3 - wm) == 0 ? BetterOf(x, y, random) : x;
         }
         // 0xA233–0xA298: je ein Punkt, der Angriffszuschlag des Gegners erhöht die eigene Chance nicht, sondern die des Gegners
-        if (Rnd(random, 0, 1) == 0 || Rnd(random, 0, bonusHome) == 0)
+        if (LRnd(random, 0, 1) == 0 || LRnd(random, 0, bonusHome) == 0)
             gh++;
         else
             ga++;
-        if (Rnd(random, 0, 1) == 0 || Rnd(random, 0, bonusAway) == 0)
+        if (LRnd(random, 0, 1) == 0 || LRnd(random, 0, bonusAway) == 0)
             ga++;
         else
             gh++;
@@ -214,21 +222,18 @@ public static class OriginalMatch
     /// Strafe, wenn lrandom(0, 12) = 0 oder lrandom(0, 110 − Einsatz) = 0 (der zweite Zug nur, wenn der erste nicht 0 ist).
     /// Ist der erste Platz der Strafbank frei, wird es bei lrandom(0, 15) = 0 eine 5-Minuten-Strafe.
     /// Einsatz = Vereinsfeld 0x26, beim Managerverein + Managerwert 0x974B − 20, begrenzt auf 0 … 100.
-    /// [ORIGINAL] Die drei lrandom-Züge folgen unmittelbar aufeinander und hängen über den Zyklus der Folge zusammen
-    /// (<see cref="LRandomCycle"/>, Beleg DOSBox `runde-17`, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §2): die 5 Minuten kommen
-    /// mit der Häufigkeit des Zyklus je Weg (Einsatz 40: 12,55 % aller Strafen statt 1/16). Der Zug bleibt einer aus
-    /// <paramref name="random"/> (gleiche Zahl von Zügen wie vorher); [APPROX] Lage im Zyklus gleichverteilt.
+    /// [ORIGINAL] Die drei Züge folgen im lrandom-Strom unmittelbar aufeinander; über dessen Zyklus hängen sie zusammen
+    /// (Beleg DOSBox `runde-17`, <c>docs/archiv/analyse/abgleich-dosbox.md</c> §2: 5 Minuten bei Einsatz 40 in 12,55 % aller
+    /// Strafen statt 1/16) – das ergibt sich aus dem Strom selbst.
     /// </summary>
     /// <returns>0 (keine Strafe), 2 oder 5 Minuten.</returns>
     public static int PenaltyMinutes(int effort, bool firstBoxSlotFree, Random random)
     {
         effort = Math.Clamp(effort, 0, 100);
-        var firstDraw = Rnd(random, 0, 12) == 0;
-        if (!firstDraw && Rnd(random, 0, 110 - effort) != 0)
+        if (LRnd(random, 0, 12) != 0 && LRnd(random, 0, 110 - effort) != 0)
             return 0;
         if (!firstBoxSlotFree)
             return 2;
-        var (total, five) = LRandomCycle.FiveMinuteOdds(effort, firstDraw);
-        return Rnd(random, 0, total - 1) < five ? 5 : 2;
+        return LRnd(random, 0, 15) == 0 ? 5 : 2;
     }
 }

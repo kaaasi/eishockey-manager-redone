@@ -114,33 +114,35 @@ public class SharedStreamTalentStadiumTests
         Assert.NotEqual(order.Select(c => c.Index).Order(), order.Select(c => c.Index)); // Saat 3: Startmischung ≠ Indexfolge
         Assert.Equal(game.Clubs.Where(c => c.Index <= NationalTeams.Last).Select(c => c.Index).Order(), order.Select(c => c.Index).Order());
 
-        var sim = Copy(game.Random);
+        var before = game.Random.Capture();
+        var sim = new LRandom(game.OriginalRandom.LRandom.State);
         var expected = new Dictionary<int, ClubTeamValues>();
         foreach (var club in order)
         {
             var v = club.TeamValues!.Value;
             if (club.Index < NationalTeams.First)
             {
-                var r = OriginalMatch.Rnd(sim, 0, 2);
-                var step = OriginalMatch.Rnd(sim, 0, 2 * r + 2) - 2;
+                var r = sim.Next(0, 2);
+                var step = sim.Next(0, 2 * r + 2) - 2;
                 int Move(int deviation) =>
-                    Math.Clamp(club.Strength + deviation + OriginalMatch.Rnd(sim, step - 1, step + 1), 1, 99) - club.Strength;
+                    Math.Clamp(club.Strength + deviation + sim.Next(step - 1, step + 1), 1, 99) - club.Strength;
                 int Keep(int deviation) => Math.Clamp(club.Strength + deviation, 1, 99) - club.Strength;
                 var dc = Move(v.DefenseCondition);
                 var ac = Move(v.AttackCondition);
-                var dt = OriginalMatch.Rnd(sim, 0, 2) == 0 ? Move(v.DefenseTechnique) : Keep(v.DefenseTechnique);
-                var at = OriginalMatch.Rnd(sim, 0, 2) == 0 ? Move(v.AttackTechnique) : Keep(v.AttackTechnique);
+                var dt = sim.Next(0, 2) == 0 ? Move(v.DefenseTechnique) : Keep(v.DefenseTechnique);
+                var at = sim.Next(0, 2) == 0 ? Move(v.AttackTechnique) : Keep(v.AttackTechnique);
                 v = v with { DefenseCondition = dc, AttackCondition = ac, DefenseTechnique = dt, AttackTechnique = at };
             }
-            var df = OriginalMatch.Rnd(sim, 45, 55);
-            var af = OriginalMatch.Rnd(sim, 45, 55);
-            _ = OriginalMatch.Rnd(sim, 45, 55);
+            var df = sim.Next(45, 55);
+            var af = sim.Next(45, 55);
+            _ = sim.Next(45, 55);
             expected[club.Index] = v with { DefenseForm = df, AttackForm = af };
         }
 
         MatchEngine.DriftTeamValues(game, TeamValueDrift.Weekly);
 
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.State, game.OriginalRandom.LRandom.State);
+        Assert.Equal(before, game.Random.Capture()); // [ORIGINAL] nur lrandom, kein rand-Zug
         Assert.All(order, club => Assert.Equal(expected[club.Index], club.TeamValues));
     }
 

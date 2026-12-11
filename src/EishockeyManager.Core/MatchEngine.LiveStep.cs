@@ -149,7 +149,8 @@ public sealed class LiveMatch
 /// zwei Schritten wirken ab der nächsten Minute: die gerechnete Minute ist abgeschlossen, die nächste liest den neuen Wert
 /// ([ORIGINAL] Datei 0x38ECD–0x38FBE schreibt die Vereinsfelder, gelesen wird erst in der nächsten Rechnung, §10).
 /// <para>
-/// Zufall: Jede Paarung zieht aus dem <see cref="LiveFixture.Random"/> ihrer Vorgabe. Mit einem eigenen Generator je Paarung
+/// Zufall: Jede Paarung zieht aus dem <see cref="LiveFixture.Random"/> ihrer Vorgabe; der gemeinsame Strom
+/// <see cref="GameState.Random"/> steht dabei für die Original-Ströme (<see cref="GameState.OriginalRandom"/>). Mit einem eigenen Generator je Paarung
 /// liefert der Minutenschritt ohne Eingriff dieselben Ergebnisse wie <see cref="MatchEngine.PlayWithEvents"/> mit diesem
 /// Generator. Teilen sich Paarungen einen Generator, ziehen sie in der verschränkten Reihenfolge des Originals (0x37A62: Minute
 /// für Minute alle Paarungen, <c>docs/analyse/live-spieltag.md</c>); so rechnet der Ligaspieltag
@@ -230,6 +231,8 @@ public sealed class LiveMatchDay
         if (ended || !Running || Minute >= LastMinute)
             return false;
         Minute++;
+        using var scope = Draws.Scope("Minutenschleife");
+        WarmUp();
         var completed = new List<LiveMatch>();
         foreach (var match in matches)
         {
@@ -256,6 +259,8 @@ public sealed class LiveMatchDay
         if (ended || !Running || Minute >= LastMinute)
             return false;
         Minute++;
+        using var scope = Draws.Scope("Minutenschleife");
+        WarmUp();
         var completed = new List<LiveMatch>();
         foreach (var match in matches)
         {
@@ -267,6 +272,17 @@ public sealed class LiveMatchDay
         return true;
     }
 
+
+    /// <summary>
+    /// Aufwärmen am Anfang eines Drittels (Minute 1, 21, 41) einmal für den ganzen Termin, vor der ersten Paarung
+    /// (<see cref="OriginalMinutes.WarmUp"/>; auch wenn die Minute mit der Leertaste übersprungen wird, die Schleife 0x37A62
+    /// wird trotzdem betreten).
+    /// </summary>
+    private void WarmUp()
+    {
+        if (Minute is 1 or 21 or 41 && matches.FirstOrDefault(m => m.Running) is { } first)
+            OriginalMinutes.WarmUp(Minute, first.Setup.Random);
+    }
 
     /// <summary>
     /// Rechnet die restlichen Minuten und schließt alle Paarungen in ihrer Reihenfolge ab (wie

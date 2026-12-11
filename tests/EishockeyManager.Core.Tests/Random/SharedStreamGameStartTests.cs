@@ -231,10 +231,11 @@ public class SharedStreamGameStartTests
     }
 
     /// <summary>
-    /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) nichts aus dem Strom (auch keine Saat einer
+    /// Nach der Spielvorbereitung zieht bis zur Wanderung (Datei 0x43A73) und in ihr nichts aus dem Strom (auch keine Saat einer
     /// Pokalquelle mehr): keine Mischung vor dem Spielplan
     /// (das Original mischt dort nicht), Computerkader aus der eigenen Quelle (ohne Gegenstück), Tendenz und +0x19 nicht ein
-    /// zweites Mal. Der Markt (Datei 0x43A83 → 0x057E3, Datei 0x43A9F → 0x494EF) zieht nach der Wanderung aus dem Strom.
+    /// zweites Mal. Die Wanderung zieht lrandom. Der Markt (Datei 0x43A83 → 0x057E3, Datei 0x43A9F → 0x494EF) zieht nach der
+    /// Wanderung aus dem Strom.
     /// </summary>
     [Fact]
     public void AfterSetup_NothingDrawsBeforeDrift_MarketDrawsAfterIt()
@@ -242,7 +243,8 @@ public class SharedStreamGameStartTests
         var (game, steps) = Create(3, GameDuration.Unbegrenzt, 2, 14);
 
         Assert.Equal(steps.Stream[NewGame.StartStep.Rest], steps.Stream[NewGame.StartStep.Drift]);
-        Assert.NotEqual(steps.Stream[NewGame.StartStep.Drift], steps.Stream[NewGame.StartStep.Market]);
+        // [ORIGINAL] Die Wanderung 0x9D1B zieht nur lrandom (GameState.OriginalRandom), nicht aus diesem Strom.
+        Assert.Equal(steps.Stream[NewGame.StartStep.Drift], steps.Stream[NewGame.StartStep.Market]);
         Assert.NotEqual(steps.Stream[NewGame.StartStep.Market], steps.Stream[NewGame.StartStep.Turn]);
         Assert.NotEmpty(game.TransferMarket.Listings);
     }

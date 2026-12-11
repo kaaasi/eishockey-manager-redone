@@ -62,6 +62,7 @@ public static partial class MatchEngine
     public static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
         bool knockOut, Random random)
     {
+        random = game.MatchRandom(random);
         // Vorbereitung und Abschluss gemeinsam mit dem Minutenschritt (MatchEngine.LiveStep.cs),
         // herausgelöst ohne Verhaltensänderung (gleiche Züge in gleicher Reihenfolge).
         if (PlayWithDriver(game, home, away, competition, knockOut, random) is { } live)
@@ -125,6 +126,7 @@ public static partial class MatchEngine
     internal static MatchSetup BeginMatch(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut,
         Random random)
     {
+        random = game.MatchRandom(random);
         EnsureTeamValues(game);
         // A838: [ORIGINAL] 0x84D7(0) zu Spieltagsbeginn (Datei 0x36C4F) vor der Vorbereitung 0x8365 (Datei 0x36D12, auch vor
         // der Spielwertung 0x544C0): Abwehrreihe 2 nach einem Spielende ohne Torhüter (Squad.Tactics.GoaliePulled.cs).

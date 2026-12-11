@@ -39,4 +39,11 @@ public sealed partial class GameState
         _contractRandom = snapshot.ComputerSquads is { } contract ? GameRandom.FromState(contract) : null;
         OriginalRandom.Restore(snapshot.Original);
     }
+
+    /// <summary>
+    /// Zufall der Spielrechnung (<c>MatchEngine*</c>, Live-Spiel): steht <paramref name="random"/> für den gemeinsamen Strom
+    /// <see cref="Random"/>, ziehen die Spiele aus den Original-Strömen (<see cref="OriginalRandom"/>, rand für
+    /// <c>random(lo, hi)</c>, lrandom über <see cref="OriginalMatch.LRnd"/>); ein eigener Generator (Tests, Szenarien) bleibt.
+    /// </summary>
+    internal Random MatchRandom(Random random) => ReferenceEquals(random, Random) ? OriginalRandom.AsRandom() : random;
 }

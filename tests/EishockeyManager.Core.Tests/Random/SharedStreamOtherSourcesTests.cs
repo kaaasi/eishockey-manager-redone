@@ -165,8 +165,8 @@ public class SharedStreamOtherSourcesTests
     }
 
     /// <summary>
-    /// Pokalspiele ziehen aus dem gemeinsamen Strom: Ein Wurf mehr vor dem Pokaltag gibt andere Ergebnisse. Vorher (eigene Quelle
-    /// <c>CupRandom</c>) blieben sie gleich.
+    /// Pokalspiele ziehen aus dem gemeinsamen Strom (Spielrechnung aus den Original-Strömen): Ein lrandom-Zug mehr vor dem
+    /// Pokaltag gibt andere Ergebnisse. Vorher (eigene Quelle <c>CupRandom</c>) blieben sie gleich.
     /// </summary>
     [Theory]
     [InlineData(Competition.DebCup)]
@@ -191,14 +191,9 @@ public class SharedStreamOtherSourcesTests
         var (b, _) = Create(3, null, 2);
         ToCupDay(a, kind);
         ToCupDay(b, kind);
-        Assert.Equal(a.Random.Capture(), b.Random.Capture());
-        // 8 statt 7 Würfe – mit dem Markt-Takt random(0, 3) je Markt-Platz (A829,
-        // Datei 0x07215) ergeben 7 zusätzliche Würfe zufällig dieselben Ergebnisse des DEB-Pokaltags; die Probe hängt an der Zahl.
-        // Würfe 9 statt 8 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 8 zusätzlichen Würfen fällt der DEB-Pokaltag zufällig gleich aus. Die Probe hängt an der Zahl.
-        for (var i = 0; i < 9; i++)
-            _ = b.Random.Next();
+        Assert.Equal(a.OriginalRandom.Capture(), b.OriginalRandom.Capture());
+        // [ORIGINAL] Die Spielrechnung zieht aus lrandom (0x9F5C, 0xA484, 0x35818; schneller Weg 0x3731F): ein Zug mehr dort.
+        _ = b.OriginalRandom.LRandom.Next(0, 1);
         a.Continue();
         b.Continue();
 

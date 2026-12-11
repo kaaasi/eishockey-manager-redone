@@ -245,7 +245,7 @@ public class MarketTickRollOrderTests
     /// <summary>
     /// Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
     /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="GameState.SeasonEndCheckpoint.Drift"/> und
-    /// <see cref="GameState.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und der Strom rückt weiter; von dort bis
+    /// <see cref="GameState.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
     /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht er genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>).
     /// Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot.
     /// </summary>
@@ -260,7 +260,7 @@ public class MarketTickRollOrderTests
         Assert.Equal(mode == GameMode.Full, game.WorldCup is not null);
         var seen = new List<GameState.SeasonEndCheckpoint>();
         List<ClubTeamValues?>? beforeDrift = null;
-        RngState? driftStart = null;
+        int? driftStart = null;
         GameRandom? afterDrift = null;
         GameState.SeasonEndObserver = (step, g) =>
         {
@@ -269,13 +269,13 @@ public class MarketTickRollOrderTests
             {
                 case GameState.SeasonEndCheckpoint.Drift:
                     beforeDrift = g.Clubs.Select(c => c.TeamValues).ToList();
-                    driftStart = g.Random.Capture();
+                    driftStart = g.OriginalRandom.LRandom.State;
                     break;
                 case GameState.SeasonEndCheckpoint.NationMix:
                     var drifted = g.Clubs.Where(c => c.Index < NewGame.SelectableClubs && c.TeamValues is not null)
                         .Count(c => beforeDrift![c.Index] != c.TeamValues);
                     Assert.True(drifted > 40, $"vor den Länderwürfen erst {drifted} Vereine gewandert");
-                    Assert.NotEqual(driftStart, g.Random.Capture());
+                    Assert.NotEqual(driftStart, g.OriginalRandom.LRandom.State); // [ORIGINAL] die Wanderung 0x9D1B zieht lrandom
                     afterDrift = Copy(g.Random);
                     break;
                 case GameState.SeasonEndCheckpoint.LeagueMix:

@@ -139,3 +139,61 @@ public sealed partial class OriginalRandom
         LRandom.Restore(state.LRandom);
     }
 }
+
+/// <summary>
+/// Die beiden Original-Ströme hinter der Schnittstelle <see cref="Random"/>, für Regeln, die noch einen <see cref="Random"/>
+/// erwarten. <see cref="Next(int, int)"/> ist <c>random(lo, hi − 1)</c> aus dem rand-Strom (<see cref="BorlandRandom.Next"/>);
+/// Zugstellen, die im Original <c>lrandom</c> rufen, ziehen über <see cref="OriginalMatch.LRnd"/> aus <see cref="Source"/>.
+/// Ein leerer Bereich (<c>hi ≤ lo</c>) zieht wie <c>random(lo, lo)</c> einen Zug und liefert <c>lo</c>.
+/// </summary>
+public sealed class OriginalStreamRandom : Random
+{
+    internal OriginalStreamRandom(OriginalRandom source) : base(0) => Source = source;
+
+    /// <summary>Die Ströme, aus denen gezogen wird.</summary>
+    public OriginalRandom Source { get; }
+
+    /// <summary><c>rand()</c> (0 … 32.767).</summary>
+    public override int Next() => Source.Rand.Rand();
+
+    /// <summary><c>random(0, max − 1)</c>.</summary>
+    public override int Next(int maxValue) => Next(0, maxValue);
+
+    /// <summary><c>random(min, max − 1)</c>.</summary>
+    public override int Next(int minValue, int maxValue) => Source.Rand.Next(minValue, Math.Max(minValue, maxValue - 1));
+
+    /// <summary><c>rand() / 32.768</c>.</summary>
+    public override double NextDouble() => Sample();
+
+    protected override double Sample() => Source.Rand.Rand() / 32_768.0;
+
+    public override long NextInt64() => Next();
+
+    public override long NextInt64(long maxValue) => NextInt64(0, maxValue);
+
+    public override long NextInt64(long minValue, long maxValue) =>
+        maxValue - minValue <= short.MaxValue ? Next((int)minValue, (int)maxValue)
+        : throw new NotSupportedException("random(lo, hi) des Originals rechnet mit 16 Bit.");
+
+    public override float NextSingle() => (float)Sample();
+
+    public override void NextBytes(byte[] buffer) => NextBytes(buffer.AsSpan());
+
+    public override void NextBytes(Span<byte> buffer)
+    {
+        for (var i = 0; i < buffer.Length; i++)
+            buffer[i] = (byte)Source.Rand.Next(0, 255);
+    }
+}
+
+public sealed partial class OriginalRandom
+{
+    // Statisch statt Instanzfeld: Instanzfelder gehören zum Spielstand (SaveGame.Fields).
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<OriginalRandom, OriginalStreamRandom> Adapters = new();
+
+    /// <summary>
+    /// Beide Ströme als <see cref="Random"/> (siehe <see cref="OriginalStreamRandom"/>); immer dieselbe Instanz. Methode statt
+    /// Eigenschaft, damit der Spielstand sie nicht als Feld führt.
+    /// </summary>
+    public OriginalStreamRandom AsRandom() => Adapters.GetValue(this, source => new OriginalStreamRandom(source));
+}
