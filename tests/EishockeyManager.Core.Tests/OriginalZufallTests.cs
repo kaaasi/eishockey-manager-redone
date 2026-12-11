@@ -46,7 +46,6 @@ public class OriginalZufallTests
         var original = new OriginalRandom();
         Assert.Equal(1u, original.Rand.State);
         Assert.Equal(0, original.LRandom.State);
-        Assert.Equal(new OriginalRandomState(1, 0), TestGames.Create().OriginalRandom.Capture());
     }
 
     [Theory]

@@ -48,10 +48,11 @@ public class RngTwinProbeTests
     private const int SeasonChanges = 4;
 
     [Theory]
-    [InlineData(false, 3, "25D1507B5DEC9E4A")]
-    [InlineData(true, 3, "B8742F28D399617B")]
-    [InlineData(false, 11, "EBC22474A6A7F5F7")]
-    [InlineData(true, 11, "DF144D65C2543EEA")]
+    // Sollwerte neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
+    [InlineData(false, 3, "2747921D57B6C702")]
+    [InlineData(true, 3, "3ADAD48865A032A4")]
+    [InlineData(false, 11, "A70A8588C1CB9563")]
+    [InlineData(true, 11, "7A16CA7DE6129051")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -59,8 +60,9 @@ public class RngTwinProbeTests
     }
 
     [GameDataTheory]
-    [InlineData(false, "7565D2117E53DFBC")]
-    [InlineData(true, "D20FD74A9E28018D")]
+    // Sollwerte neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
+    [InlineData(false, "395B8709A583BEF0")]
+    [InlineData(true, "349183C08D7F2ABA")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

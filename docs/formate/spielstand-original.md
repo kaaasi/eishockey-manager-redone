@@ -78,9 +78,19 @@ ihn (analyse/zufall-zugkarte.md Teil 1).
 **Remake (Schema 68):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
 `random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Rng.Original.cs`) und sichert ihren Zustand im
 Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
-genau dort fort. Ein neuer Stand beginnt mit den Anfangswerten des Programmbilds (rand 1, lrandom 0). Nach R31-D2 = A bildet sich
-der Startzustand beim Spielstart und nach dem HOK-Import wie im Original aus DOS-Datum und -Uhrzeit und den Zügen bis zur
-Hauptschleife (analyse/zufall-zugkarte.md Teil 2); bis das umgesetzt ist, gelten die Anfangswerte.
+genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.Start.cs`):
+
+- **Uhr:** `OriginalClock.Time` bildet `time(0)` der Bibliothek nach (EST, US-Sommerzeit); der Startwert eines Spiels ist dieser
+  Wert (`NewGame.Create`, `GameState.ImportOriginal`: Parameter `seed`). Spielvorbereitung: Uhr des Rechners; `emtool hok export
+  --neu … --uhr JJJJ-MM-TTThh:mm:ss` und Tests: feste Uhrzeit bzw. fester Wert. `srand` nimmt nur die unteren 16 Bit.
+- **Startpfad** (`OriginalRandom.StartProgram`, wie analyse/zufall-zugkarte.md „Bis zur Spielvorbereitung“): `srand`, Aufwärmen,
+  Länder- und Ligamischung (370 lrandom-Züge; Ligen → `NewGame.StartOrder`, Länder → erste WM), Sitzungskennung. Die Züge vor
+  `srand` Nr. 2 (Handbuchfrage) wirken nicht weiter und entfallen.
+- **HOK-Import:** Zustand danach wie nach dem Laden im Original (rand t₂ + 3 Züge, lrandom k + 370); das Nachspielen bis zum Tag
+  des HOK verbraucht nichts davon. Die zwei Züge vor dem Hauptmenü bei gesetztem Ereignisbyte (0x54E71, 0x44E3F) gehören zur
+  Hauptschleife.
+- **Neues Spiel:** Startpfad, dann `srand(time(0))` Nr. 3 (Datei 0x43A79) nach der Wanderung `[APPROX]` mit der Uhrzeit von Nr. 2
+  (t₃ = Ende der Spielvorbereitung ist nicht gemessen).
 
 ## Blöcke im verschlüsselten Strom
 

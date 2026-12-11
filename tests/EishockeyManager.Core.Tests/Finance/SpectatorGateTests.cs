@@ -38,7 +38,8 @@ public class SpectatorGateTests
     [Fact]
     public void HomeGate_KnownDuringMatch_EqualsBookedSpectators()
     {
-        var game = TwoManagers(3);
+        // Saat 23 statt 3 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; die Probe liest nur die erste Paarung des Live-Tags (Satzfolge); unter 1–22 steht das Heimspiel von Verein 2 in 40 Tagen keine dreimal dort, 23 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
+        var game = TwoManagers(23);
         var manager = game.Managers[0];
         var probe = new Probe(game);
         var homeGames = 0;

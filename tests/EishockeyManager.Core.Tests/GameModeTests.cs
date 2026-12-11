@@ -533,8 +533,9 @@ public class GameModeTests
     // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
     // Originalsollwert, nur interner Abdruck. Rückschaltprobe: ohne die Änderung alte Werte.
+    // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
     internal const string Mode4Reference =
-        "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=3,GermanChampion=1,EuropeanCupWinner=0|2330450,400000|WorldChampion=52,CupWinner=3,GermanChampion=17,EuropeanCupWinner=1|2041613,500000|WorldChampion=53,CupWinner=8,GermanChampion=13,EuropeanCupWinner=17|1877670,500000|WorldChampion=63,CupWinner=13,GermanChampion=6,EuropeanCupWinner=13|1859452,500000|R1769381137";
+        "WorldChampion=52,CupWinner=17,GermanChampion=3,EuropeanCupWinner=2|1000000,400000|WorldChampion=54,CupWinner=17,GermanChampion=0,EuropeanCupWinner=2|2244842,400000|WorldChampion=53,CupWinner=4,GermanChampion=10,EuropeanCupWinner=0|2795250,500000|WorldChampion=53,CupWinner=4,GermanChampion=10,EuropeanCupWinner=10|2761849,500000|WorldChampion=54,CupWinner=1,GermanChampion=1,EuropeanCupWinner=10|2568846,500000|R272579315";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

@@ -78,7 +78,8 @@ public class SeasonEndStatusTests
         // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate) und die Stadionschäden je Manager (0x3CFA0, Datei 0x3D330).
         // Alle zusammen ergeben einen anderen Verlauf als jede Quelle allein; bei Saat 116 und 117–121 stehen nicht beide
         // Managervereine (2, 1) unter den ersten fünf (Vorbedingung), bei 122 ja. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(122, true, true, 2, 1);
+        // Saat 23 statt 122 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–23 stehen nur bei 23 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(23, true, true, 2, 1);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
@@ -98,7 +99,8 @@ public class SeasonEndStatusTests
         // Saat 11: Pokalauslosungen (Datei 0x298B1, 0x43A8C), Pokalspiele und der Markt-Takt (A829, Datei 0x07215) ziehen aus dem
         // gemeinsamen Strom; bei Saat 9 ist Verein 2 nicht unter den ersten fünf, unter 10–59 steht er bei 11, 13, 16, 17, 28 …
         // unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(11, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf
+        // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 steht Verein 2 erst bei 3 unter den ersten fünf. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(3, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];
@@ -127,7 +129,8 @@ public class SeasonEndStatusTests
     {
         // Saat 6: Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom; bei Saat 5 tritt
         // das Bit nicht auf, unter 3–10 bei 3, 6, 8, 9. Die Probe hängt an der Saat (Tageszähler 0x3B7).
-        var game = GameModeTests.Create(6, true, true, 2, 1); // Vorbedingung: Bit tritt auf
+        // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 tritt das Bit nicht auf, bei 1 ja. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(1, true, true, 2, 1); // Vorbedingung: Bit tritt auf
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.History[^1];

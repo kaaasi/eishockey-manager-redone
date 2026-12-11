@@ -51,7 +51,8 @@ public class StadiumAusbauTests
         // 0x439BB), Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz
         // (Datei 0x42E6B) im gemeinsamen Strom. Bei Saat 1 ist der Speicher voll (zwei Meldungen), bei Saaten 2–6 gibt es drei
         // Meldungen. Die Probe hängt an der Saat.
-        var game = TestGames.Create(2);
+        // Saat 1 statt 2 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 2 kommt nur eine Fertigmeldung an, bei 1 drei. Die Probe hängt an der Saat.
+        var game = TestGames.Create(1);
         var me = game.ActiveManager;
         me.Money = Rich;
         var stadium = game.Finance(me).Stadium;

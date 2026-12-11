@@ -30,14 +30,16 @@ public class WeltkugelDosboxTests
             setup.ToggleClubCompetitions();
         if (mode == GameMode.ClubOnly)
             setup.ToggleEuropeAndWorldCup();
-        // Die Saat 28 ist so gewählt, dass der Manager im Modus 4 in vier Saisons Bundestrainer wird (Vorbedingung
-        // „Verein 2, stark“ nach dem Starttausch; Probe MultiSeason_ActiveCoach_FirstFriendlySetsEnergy). Unter den
-        // Saaten 24–30 erfüllt nur 28 die Vorbedingung. Sie hängt an der Folge der Ziehungen aus dem gemeinsamen
+        // Die Saat ist so gewählt, dass der Manager im Modus 4 in vier Saisons Bundestrainer wird (Vorbedingung
+        // „Verein 2, stark“ nach dem Starttausch; Probe MultiSeason_ActiveCoach_FirstFriendlySetsEnergy).
+        // Sie hängt an der Folge der Ziehungen aus dem gemeinsamen
         // Zufallsstrom (Lader beim Spielstart Datei 0x439BB, Pool Datei 0x29896, Starttendenz Datei 0x42E6B,
         // Tageslauf 0x07169 Datei 0x07402–0x07AEF, Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE,
         // Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4, Markt Datei 0x43A83, Pokalauslosungen Datei 0x298B1 und
         // 0x43A8C sowie Pokalspiele); ändert sich eine davon, ist die Saat neu zu suchen.
-        var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 28);
+        // Saat 3 statt 28 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 28 wird der Manager nicht in vier Saisons Bundestrainer, unter 1–40 erfüllen 3, 5, 7, 8 … die
+        // Vorbedingung.
+        var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, 3);
         Assert.Equal(mode, game.Mode);
         // Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
         // (0x98F8: Managerverein spielt sonst mit den Werten seiner Spieler).

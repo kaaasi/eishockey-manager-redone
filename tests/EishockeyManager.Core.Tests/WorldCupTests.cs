@@ -108,7 +108,8 @@ public class WorldCupTests
         // ClubSeasonOver). Die Saat hängt am Spielplan über die Satzfolge (A113, Datei 0x4E7C7), an den 5-Minuten-Strafen nach
         // dem lrandom-Zyklus (LRandomCycle), an der Spielvorbereitung aus den Vereinsfeldern des Managervereins (A080, Datei
         // 0x097F3–0x0984F; anderer Einsatz der Automatik) und an A838 (Play-off-Zusatzwurf, Startreihe).
-        var game = Create(6, true, 30);
+        // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 wird der Manager Bundestrainer und spielt die WM (Phase bleibt ClubSeasonOver), 1 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
+        var game = Create(1, true, 30);
         while (game.Phase == SeasonPhase.Running)
             game.Continue();
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);

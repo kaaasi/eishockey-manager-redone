@@ -284,6 +284,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag random(0, 2·d + 8) (Datei 0x3CFC5) und
     // bei 0 je Projekt weiter; Stufen und Plätze können sinken. Weitere Regeln: A873, A838, A105/A836, A071, Jugend nach den
     // Menüs (A384/A670), Ligamischung aus dem Strom (A101, A677, A553).
+    // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
     private const string Reference =
-        "1993: DEB 1, DM 1, Tab 15663 | 1994: DEB 8, DM 1, Tab 15805 | 1995: DEB 9, DM 9, Tab 15560 | 1996: DEB 0, DM 1, Tab 15338";
+        "1993: DEB 5, DM 2, Tab 15377 | 1994: DEB 2, DM 2, Tab 16080 | 1995: DEB 16, DM 10, Tab 15629 | 1996: DEB 3, DM 3, Tab 15355";
 }

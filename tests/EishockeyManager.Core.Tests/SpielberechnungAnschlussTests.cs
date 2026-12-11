@@ -311,8 +311,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897),
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
-    [InlineData(false, "2D3E51E5A521D733")]
-    [InlineData(true, "B9D827B2FA89CA9A")]
+    // Sollwerte neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
+    [InlineData(false, "EA84B6F5AB515D9A")]
+    [InlineData(true, "1FEB98BF778FBEEA")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -426,8 +427,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   und Konten.
     // - Der Spielstart zieht die Startwerte von Satz 0 auch im Modus 1 aus dem gemeinsamen Strom (Managerschleife Datei
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
+    // Sollwert neu: Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17).
     private const string WorldOnlyReference =
-        "WorldChampion=52|500000|WorldChampion=52|-1498793|WorldChampion=52|-4474045|WorldChampion=54|-9083225|WorldChampion=52|-16227361|R1895433647";
+        "WorldChampion=54|500000|WorldChampion=63|-1517932|WorldChampion=54|-4524677|WorldChampion=63|-9181112|WorldChampion=54|-16400005|R938542642";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

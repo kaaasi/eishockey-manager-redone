@@ -104,7 +104,7 @@ public readonly record struct OriginalRandomState(uint Rand, int LRandom);
 /// <c>lrandom</c> (DGROUP 0xE017). Weitere Quellen hat em.exe nicht (analyse/zufall-zugkarte.md „N6-Quellen“). Der Spielstand des
 /// Originals sichert keinen der beiden (formate/spielstand-original.md „Zufallszustand“); das Remake sichert beide.
 /// </summary>
-public sealed class OriginalRandom
+public sealed partial class OriginalRandom
 {
     /// <summary>[ORIGINAL] Grenzen der Aufwärmzahl in 0x25AF9.</summary>
     public const int WarmUpMin = 100, WarmUpMax = 300;
