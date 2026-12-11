@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, Entscheidungen 11.12.2026, Go offen)
+## Aktuelle Runde: Runde 31 – Original-Zufall, Bytevergleich, P9-Ausbau (Plan 11.12.2026, Entscheidungen und Go 11.12.2026)
 
 Runde 30 abgeschlossen am 11.12.2026: [archiv/runde-30.md](archiv/runde-30.md). Auftrag und Entscheidungen:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md), R30-D1 = C (alle Punkte P1–P9 vor v1.0), R30-D2 = A (Original-Zufall
@@ -93,7 +93,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
 **Folge:** Welle 1 `re-zufall`, `hok-bytegleich`, `dosbox-verlauf` Teil 1 parallel (Dateien disjunkt).
 Welle 2 nach Merge von `re-zufall` und `hok-bytegleich`: `zufall-kern` und `drittel-dm` parallel (Dateigrenzen unten; Schema:
 `drittel-dm` zuerst mergen). Welle 3 `zufall-regeln` und `hok-felder` parallel (Dateien disjunkt). Welle 4 `dosbox-verlauf` Teil 2 (lokal) und `p3-reste`. Integration in der
-Reihenfolge der Fertigstellung (`prozess/anhang.md` F). Ohne Go startet keine Spur.
+Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 11.12.2026** für alle Spuren von Runde 31 samt Folgeläufen, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
 | Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
 |---|---|---|---|---|
@@ -125,7 +125,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   „Zufallszustand“).
 - **Abnahme:** Skript läuft mit `gamedata/em.exe` und gibt Zugliste und Handbuchfrage aus; jede Zeile der Zugkarte mit Datei-Adresse;
   offene Stellen als „unbelegt“ markiert (keine Lesart ohne Nachbildung, §5 Punkt 7); Review Sonnet 5.5.
-- **Status:** offen, wartet auf Go.
+- **Status:** Go 11.12.2026, Start nach Merge des Plans.
 
 ### Spur `hok-bytegleich` – Bytevergleich und Rundreise (Welle 1, P3)
 
@@ -139,7 +139,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Tests dazu; Anzeige nur, wo ein Import-Befund es verlangt (Ewige Tabelle: Hervorhebung, im PR begründen). Kein Zufall (`Rng*`).
 - **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
   Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
-- **Status:** offen, wartet auf Go.
+- **Status:** Go 11.12.2026, Start nach Merge des Plans.
 
 ### Spur `dosbox-verlauf` – Verlaufsvergleich Original/Remake (Welle 1 und 4, P9-Ausbau, lokal JK-NUC6CAY)
 
@@ -161,7 +161,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: nur Teil 1.
 
-- **Status:** offen, wartet auf Go.
+- **Status:** Go 11.12.2026, Start nach Merge des Plans.
 
 ### Spur `zufall-kern` – Original-Zufall, Kern (Welle 2, P1 Teil A, R31-D1 = A)
 
@@ -175,7 +175,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Rng-/Match-Tests. Übrige Zugstellen nur Signaturanpassung (Typ), kein Umordnen der Züge.
 - **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge; Protokolltest;
   Mehrsaisonprobe; `--schnell`.
-- **Status:** offen, wartet auf Go und Welle 1.
+- **Status:** Go 11.12.2026, wartet auf Welle 1.
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 
@@ -186,7 +186,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   im PR.
 - **Abnahme:** #1240 rot → grün, Mehrsaisonprobe (passiv und aktiv), Bildschirmfotos Finanzen unverändert bis auf belegte Ziffern;
   `--schnell`.
-- **Status:** offen, wartet auf Go und Welle 1.
+- **Status:** Go 11.12.2026, wartet auf Welle 1.
 
 ### Spur `zufall-regeln` – Original-Zufall, Regeln (Welle 3, P1 Teil B)
 
@@ -196,7 +196,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Dateien:** Zugstellen außerhalb des Kerns in `src/EishockeyManager.Core/` (Transfer, Saison, Cups, National, Finanzen,
   Highscore), genannte UI-Dateien; Tests dazu.
 - **Abnahme:** keine Verwendung von `System.Random` mehr in Core und UI-Spielregeln; Protokolltests; Mehrsaisonprobe; `--schnell`.
-- **Status:** offen, wartet auf Go und Welle 2.
+- **Status:** Go 11.12.2026, wartet auf Welle 2.
 
 ### Spur `hok-felder` – Rundreise bytegleich, alle Felder gedeutet (Welle 3, P3 Rest, R31-D4 = B)
 
@@ -208,14 +208,14 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   keine Zugstellen (`zufall-regeln`).
 - **Abnahme:** Rundreise HOK → Remake → HOK bytegleich für alle Stände in `original/spielstaende/`; `--schnell`. Reicht die Zahl der
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
-- **Status:** offen, wartet auf Go und Welle 2.
+- **Status:** Go 11.12.2026, wartet auf Welle 2.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 4)
 
 - **Inhalt:** #1187, #1189, #1203, #1221, #1249 und neue P3 der Runde (nicht #1176, #1196, #1247, #1248: Runde 35).
 - **Dateien:** je Issue; gemeinsame Dateien nur minimal.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** offen, wartet auf Go und Welle 3.
+- **Status:** Go 11.12.2026, wartet auf Welle 3.
 
 **Ausblick (R30-D5 = A):** Runde 32 P2 (Emulator-Abgleich), Runde 33 P8, Runde 34 P5, Runde 35 P7, #1176, #1196, #1247, #1248,
 Generatorlauf, Abschluss, Testversion 0.91 (Release nur Windows); ab Runde 36 Befunde des Nutzers aus 0.91, dann v1.0.
