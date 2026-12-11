@@ -157,6 +157,12 @@ public sealed partial class GameState
             {
                 var p = slot.Player;
                 ApplySlot(p, s, e, clubOf, club: null); // A607: Gehalt +0x28 aus dem Marktplatz
+                // [ORIGINAL] Rangliste und Gutschrift nach dem Spieltag führen den Poolsatz (+0x1B/+0x1C/+0x1F, Datei 0x25E30,
+                // 0x5028); die Zähler des Marktplatzes bleiben nach dem Saisonwechsel auf der Vorsaison stehen (FILE85 JOORIS +0x03 = 19,
+                // Pool 0, Statistik im Original leer). [APPROX] Das Remake führt einen Wertesatz: die Statistik des Poolsatzes; die
+                // Vereinswerte (+0x1C–0x27) bleiben die des Marktplatzes, die Überträge gleichen den Unterschied aus.
+                ApplyPoolStatistics(p, e);
+                KeepMarketClubCounters(p, s);
                 p.ContractYears = 0; // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
                 p.PurchasePrice = 0;
                 p.InsurancePremium = 0;
@@ -223,6 +229,22 @@ public sealed partial class GameState
         }
         market.ImportOriginal(slots, listings, bids, PlayedMatchDays);
         return players;
+    }
+
+    /// <summary>
+    /// Vereinswerte eines Marktplatzes (+0x1C/+0x1E/+0x20 Spiele, +0x22/+0x24/+0x26 Tore, Wort) bei Saisonwerten aus dem Poolsatz:
+    /// Übertrag = Vereinswert − Saisonwert, damit Anzeige und Export den Vereinswert des Marktplatzes behalten.
+    /// </summary>
+    private static void KeepMarketClubCounters(Player p, ReadOnlySpan<byte> slot)
+    {
+        p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - (p.Games - p.CupGames - p.EuropeGames);
+        p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - p.CupGames;
+        p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - p.EuropeGames;
+        if (p.Role == PlayerRole.Goalkeeper)
+            return;
+        p.ClubGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - (p.Goals - p.CupGoals - p.EuropeGoals);
+        p.ClubCupGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - p.CupGoals;
+        p.ClubEuropeGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - p.EuropeGoals;
     }
 
     /// <summary>

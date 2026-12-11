@@ -820,7 +820,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `PoolDatabaseName.Slot` | N | – | wie `Club` |
 | `TransferBid.Amount` | N | – | Höhe würfelt erst das Anklicken (em.exe Datei 0x47347, A731); 0 |
 | `TransferBid.Buyer` | B | `5DC3+0x16` (Satz 4) | bei `+0x09` Bit 0x80 eines Marktplatzes mit Pool `+0x1A` = Manager (Tageswurf Datei 0x07355–0x0736E, Regel 1); A706 BURKHARD, `+0x16` = 40 TEV MIESBACH (#1239) |
-| `TransferBid.Listing` | B | Satz 4 | Marktplatz des Managers mit `+0x09` Bit 0x80 |
+| `TransferBid.Listing` | B | `5DC3+0x09` (Satz 4) | Marktplatz des Managers mit `+0x09` Bit 0x80 |
 | `TransferListing.From` | B | `far:8253+0x1D` | Verein des Poolspielers (Regel 1) |
 | `TransferListing.FromPool` | A | `5DC3+0x0F` | Marktplatz mit Pool-Spieler, nicht aus einem Managerkader |
 | `TransferListing.IsFreeAgent` | A | `5DC3+0x0B` | Vertrag 0 und Preis 0 |
@@ -1017,7 +1017,7 @@ unteren Halbbyte (FILE03: Feld 2 = Platz in der Tabelle `5CCB` nach dem 3. Spiel
 | Bereich | HOK | Import | Beleg |
 |---|---|---|---|
 | Pool | `far:8253` + 33 · i, i = 1–199 | Name, Talent, Alter, Grundwerte `+0x15`–`+0x17`, Art aus `+0x18`, Verein `+0x1D` (Regel 1); Besitzer `+0x1A` 0–3 → vergeben (derselbe Spieler wie im Managerkader), 4 → Markt, sonst frei | FILE05: 25 vergeben, 7 Markt; Besitzer an allen Ständen nur 0, 1, 4, 6 |
-| Transferliste | `5DC3` Satz 4 in Platzfolge | `+0x0F` Poolindex, Preis `+0x2C` / 3, Sperre `+0x1A`, Werte `+0x10`–`+0x14`, `+0x19`; Besitzer 4 → Poolangebot (Herkunft = Poolverein), 0–3 → Angebot des Managers, Spieler nur auf dem Markt-Platz, nicht im Kader (A380, #676); Poolindex 0 = Rest des aufgerückten Satzes, kein Eintrag `[APPROX]` | FILE05 (KÜNAST 435.000 DM … D.HEGEN), FILE41 (HOHENADL Platz 7, Besitzer 0, 316.000 DM; Platz 11 mit Index 0) |
+| Transferliste | `5DC3` Satz 4 in Platzfolge | `+0x0F` Poolindex, Preis `+0x2C` / 3, Sperre `+0x1A`, Werte `+0x10`–`+0x14`, `+0x19`; Besitzer 4 → Poolangebot (Herkunft = Poolverein), 0–3 → Angebot des Managers, Spieler nur auf dem Markt-Platz, nicht im Kader (A380, #676); Poolindex 0 = Rest des aufgerückten Satzes, kein Eintrag `[APPROX]`; Poolangebote: Saisonstatistik aus dem Poolsatz (`+0x1B`/`+0x1C`/`+0x1F`, Rangliste 0x25E30), Vereinswerte `+0x1C`–`+0x27` aus dem Marktplatz, dessen Saisonzähler `+0x03`–`+0x08` nach dem Saisonwechsel die Vorsaison tragen `[APPROX]` (ein Wertesatz; #1238) | FILE05 (KÜNAST 435.000 DM … D.HEGEN), FILE41 (HOHENADL Platz 7, Besitzer 0, 316.000 DM; Platz 11 mit Index 0) |
 | Managerkader | `5DC3` Satz m + Marktplätze mit Besitzer m | Angebote des Managers folgen hinter den eigenen Plätzen | FILE40 → FILE41 (L7) |
 | Nationalkader | `5DC3` Satz 5 (29 Plätze) | Poolindex → Spieler; eigener Kaderplatz mit Werten `+0x10`–`+0x13`, Zählern und Verletzung (A412); Reihe `+0x15` (Bit 0x80 Sturm), eingesetzt `+0x0A`; Bundestrainer aus dem Nachspielen `[APPROX]` (`D0BA` an allen Ständen 0) | FILE18–FILE20, FILE47–FILE49A (Pool `+0x1D` der Nominierten = Land 54) |
 | Taktik Bundestrainer | `A6FB`/`A707`/`A701` + 5, `CAE9` + 0xF0, `CC43` + 0x28 | wie Teil 4a | FILE18 |
