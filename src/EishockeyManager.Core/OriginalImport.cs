@@ -388,6 +388,19 @@ public sealed partial class GameState
     }
 
     /// <summary>
+    /// Zugstand eines geladenen Original-Spielstands: Ein Tag beginnt beim ersten aktiven Manager und folgt der Setup-Reihenfolge
+    /// (A057), also haben alle aktiven Manager vor dem Manager am Zug (DGROUP 0xA70E) schon abgegeben. [ORIGINAL] FILE85 (Manager 1
+    /// am Zug): ein Klick auf das Vereinslogo spielt den Tag, Manager 0 kommt erst am nächsten Tag (docs/analyse/dosbox-pixel.md, „Ablauf“).
+    /// </summary>
+    private void MarkEarlierManagersReady(int current)
+    {
+        _readyManagers.Clear();
+        for (var i = 0; i < current; i++)
+            if (!Managers[i].Dismissed)
+                _readyManagers.Add(Managers[i]);
+    }
+
+    /// <summary>
     /// Teamwerte far:9657 + 0x17 … 0x1D aller Vereinssätze (Feldkarte „ClubTeamValues“). Kondition und Technik 0x18–0x1B stehen im
     /// Original absolut, das Remake führt die Abweichung vom Datenbankwert (<see cref="MatchEngine.ClubFieldValues"/>): Import
     /// Originalwert − <see cref="MatchEngine.ComputerTeamValue"/> (Gegenstück zum Export). Dazu Einsatz und

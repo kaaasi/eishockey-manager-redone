@@ -152,7 +152,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Tests dazu; Anzeige nur, wo ein Import-Befund es verlangt (Ewige Tabelle: Hervorhebung, im PR begründen). Kein Zufall (`Rng*`).
 - **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
   Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
-- **Status:** Go 11.12.2026, Start nach Merge des Plans.
+- **Status:** in Arbeit (PR #1255, Claude Code). Teil 1 fertig (`emtool hok diff`). Teil 2: #1237 (Anzeige „AUTOM.“ aus dem
+  Vereinssatz) fertig, #1239 Zugfolge fertig; offen #1239 Interessenten-Nachricht (A706), #1238, #1236, #1235. Teil 3 offen.
 
 ### Spur `dosbox-verlauf` – Verlaufsvergleich Original/Remake (Welle 1 und 4, P9-Ausbau, lokal JK-NUC6CAY)
 
