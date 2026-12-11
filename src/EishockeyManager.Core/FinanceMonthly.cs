@@ -150,10 +150,11 @@ public sealed partial class GameState
             var managerDebts = ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.Amount) * 25 / 1000;
             var bank = finance.Bank.Savings * 1 / 100 - finance.Bank.Credit * 4 / 100;
             var overdraft = manager.Money < 0 ? manager.Money / 10 : 0;
-            var managerPart = (receivables - managerDebts) * FinanceRules.ThirdsPerMark / days;
-            var bankPart = (bank + overdraft) * FinanceRules.ThirdsPerMark / days;
-            finance.ManagerLoanAccrualThirds += managerPart;
-            finance.InterestAccrualThirds += managerPart + bankPart;
+            // [ORIGINAL] Eine Summe über alle Teile ([bp-4]), einmal geteilt (Datei 0x3EE52, Aufruf 0x227C), nach DGROUP 0x2A0.
+            finance.InterestAccrualThirds += (receivables - managerDebts + bank + overdraft) * FinanceRules.ThirdsPerMark / days;
+            // [APPROX] Das Original führt nur das eine Zinskonto; den Anteil der Manager-Kredite (Finanzbuch „Manager-Kredite“)
+            // trennt das Remake für die Anzeige mit eigener Teilung ab.
+            finance.ManagerLoanAccrualThirds += (receivables - managerDebts) * FinanceRules.ThirdsPerMark / days;
         }
     }
 
