@@ -192,6 +192,7 @@ class Original:
         self.far_calls: list[tuple[int, int]] = []
         self.heap = HEAP_SEG
         self.region, self.skip = 0, set()
+        self.far_redirect: dict = {}  # far call -> copy of an overlay (load_overlay) or stand-in function
 
     def _int(self, c: cpu.Cpu, n: int) -> bool:
         ah = c.r["ax"] >> 8
@@ -207,6 +208,9 @@ class Original:
 
     def _call(self, c: cpu.Cpu, seg, off):
         if seg is None and c.r["cs"] == FRAGMENT_SEG and self.region + off in self.skip:
+            stand_in = self.skip[self.region + off] if isinstance(self.skip, dict) else None
+            if stand_in:
+                stand_in(c)
             return True   # near call of the copied overlay that draws nothing (zugkarte.py), skipped
         if seg is None and c.r["cs"] == 0 and off == 0x160D:   # getenv("TZ") -> NULL (no TZ in DOSBox)
             c.r["ax"] = c.r["dx"] = 0
@@ -219,12 +223,31 @@ class Original:
                 return True
             if (seg, off) == (0x38, 0x70A):          # far free (file 0xBEFA): nothing to do
                 return True
+            if callable(self.far_redirect.get((seg, off))):   # stand-in (screen, input), draws nothing
+                self.far_redirect[(seg, off)](c)
+                return True
             if seg not in OVERLAY_SEGMENTS:
                 raise cpu.CpuError(f"Fernaufruf {seg:#x}:{off:#x} aus Overlay-Code ohne Zuordnung")
             target = (OVERLAY_SEGMENTS[seg], off)
             self.far_calls.append(target)
             return target
+        if seg is not None:
+            self.far_calls.append((seg, off))
+            target = self.far_redirect.get((seg, off), False)
+            if callable(target):   # stand-in for a callee that draws nothing (sets ax itself)
+                target(c)
+                return True
+            return target
         return False
+
+    def load_overlay(self, region: int, size: int, seg: int, stubs: dict[tuple[int, int], int]) -> None:
+        """Copy an overlay (file `region`, `size` bytes) to segment `seg` and send far calls of base code through
+        its stubs there: `stubs` maps a stub (segment, offset) to the file address of the overlay function. Only for
+        overlay functions without far calls of their own."""
+        lin = seg * 16
+        self.mem[lin:lin + size] = self.exe[region:region + size]
+        for stub, target in stubs.items():
+            self.far_redirect[stub] = (seg, target - region)
 
     def fragment(self, start: int, end: int) -> None:
         """Run the overlay bytes file start..end (straight-line code, far calls only into OVERLAY_SEGMENTS)."""
@@ -237,9 +260,10 @@ class Original:
         """Run function `func` of the overlay starting at file `region` (copied with its offsets, near calls work).
 
         `skip`: file addresses of near callees that draw nothing and need run-time data (far pointers into loaded
-        tables that are null in the program image); they return at once.
+        tables that are null in the program image); they return at once. As a dict, a value other than None is a
+        stand-in called with the cpu first (e.g. to set a flag the screen would set).
         """
-        self.region, self.skip = region, set(skip)
+        self.region, self.skip = region, (dict(skip) if isinstance(skip, dict) else set(skip))
         lin = FRAGMENT_SEG * 16
         self.mem[lin:lin + size] = self.exe[region:region + size]
         return self.c.call_far(FRAGMENT_SEG, func - region, [a & 0xFFFF for a in args])
@@ -376,6 +400,14 @@ def cmd_pruefen(exe: bytes, n: int) -> int:
                     print(f"Abweichung Börsentag seed={seed} Tag {day}: {o2.count_calls(RANDOM)} Züge statt {k}, "
                           f"{stock_state(o2)} statt {model}")
                 break
+    # functions of the game start after the game preparation (ablauf.py)
+    import ablauf
+    for check in ablauf.CHECKS:
+        c, f, msgs = check(exe, max(4, n // 5), rng)
+        checks += c
+        fails += f
+        for msg in msgs:
+            print(msg)
     # lrandom
     orig.set_dg(0xE017, 0, 4)
     lr = LRandom(0)

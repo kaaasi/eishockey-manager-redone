@@ -132,8 +132,9 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   offene Stellen als „unbelegt“ markiert (keine Lesart ohne Nachbildung, §5 Punkt 7); Review Sonnet 5.5.
 - **Status:** in Arbeit, PR #1254 (Draft). Teile 1, 4, 5 fertig (Generatoren im Interpreter belegt; N6: alle fünf Stellen ziehen
   im Original aus dem gemeinsamen Strom, an eine Benutzerwahl gebunden; #1219 ist ein Messartefakt). Teil 2: „Spielstand
-  geladen“ fertig (rand t₂ + 3 Züge, lrandom k + 370), Spielstart Reihenfolge fertig, Zugzahlen von sechs Funktionen offen;
-  Teil 3 begonnen (Aufrufstellen-CSV, Fenster 0xB155 zieht nie).
+  geladen“ fertig (rand t₂ + 3 Züge, lrandom k + 370), Spielstart Reihenfolge fertig; im Interpreter gegen das Remake belegt:
+  Wanderung 0x9D1B (608 lrandom-Züge), Poolverteilung 0x057E3, DEB-Pokal-Auslosung 0x341AB, Börsentag; offen 0x494EF und die
+  Züge vor `srand` Nr. 3. Teil 3 begonnen (Aufrufstellen-CSV, Fenster 0xB155 zieht nie).
 
 ### Spur `hok-bytegleich` – Bytevergleich und Rundreise (Welle 1, P3)
 

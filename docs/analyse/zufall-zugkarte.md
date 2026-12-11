@@ -3,7 +3,8 @@
 Grundlage für P1 (Original-Zufall ersetzt `GameRandom`, R30-D2 = A; Startzustand R31-D2 = A). Alle Adressen sind Dateioffsets in
 `em.exe` (DGROUP = Datei 0x16DD0, Segment 0x14FD), Werte in DGROUP als „DGROUP 0x…“. Nachbildung und Belege:
 [tools/reverse-engineering/zufall/](../../tools/reverse-engineering/zufall/README.md). Stand: Teile 1, 4 und 5 fertig; Teil 2 für
-„Spielstand geladen“ fertig, für „Spielstart“ Reihenfolge fertig und Zugzahlen teilweise; Teil 3 begonnen.
+„Spielstand geladen“ fertig, für „Spielstart“ Reihenfolge fertig, Zugzahlen ab der Spielvorbereitung bis auf den Listenwechsel
+0x494EF im Interpreter belegt (Schritte 6, 8, 9, 11); Teil 3 begonnen.
 
 ## Teil 1 – Generatoren
 
@@ -81,13 +82,14 @@ Reihenfolge der Aufrufe, die einen Generator erreichen (Datei; Aufrufbaum `zugka
 |---|---|---|---|---|
 | 1 | 0x29896 | Startkader und Pool 0x5AF50 (Ligen, Namen, Werte) | rand | datenabhängig (Wiederholungen bis gültig), offen |
 | 2 | 0x298A3 | Wettbewerbe 0x30E7B(0) | – | 0: mit Argument 0 nur 0x30427(0) (Datei 0x30ED1), das 0x341AB nur mit Argument 2 ruft (Datei 0x30458) |
+| 2a | 0x298B1 | Europapokal 0x3139F(0) → 0x30427(2) → 0x341AB(1, 0) (`NewGame.Create`, `DrawStartEuropeanCup`) | rand | datenabhängig (Wiederholungen bei Doppelten, `random(0, 3)` je Verein mit Wert < 70 über 0x4D316), unbelegt |
 | 3 | 0x2993A–0x29A5E | nur „Manager hinzufügen“: Kaderplätze aus dem Pool | rand | datenabhängig (höchstens 1000 Versuche je Platz) |
 | 4 | 0x29B57–0x2A0A3 | Managerschleife: Platzwahl 0x29C91, Startwerte 0x29D3B–0x29E18, Spielerwert 0x49D36 (zieht nur bei +0x09 Bit 7), Werbebewertung 0x3F833, Angebote 0x3FB47 | rand | datenabhängig; Reihenfolge wie `NewGame.Create` (Review Runde 21) |
 | 5 | 0x2A0B5 | 0x5ACA0, nur bei `[bp−0x64]` = 0 (Datei 0x2A0AC) | rand | offen |
-| 6 | 0x43A73 | kleine Wanderung 0x9D1B(10) | lrandom | datenabhängig, offen |
+| 6 | 0x43A73 | Wanderung 0x9D1B(10) | lrandom | **608** fest (unten) |
 | 7 | 0x43A79 | `srand(time(0))` Nr. 3 | rand neu | – |
-| 8 | 0x43A83 | Poolverteilung 0x057E3 | rand | datenabhängig, offen |
-| 9 | 0x43A8C | Auslosung 0x341AB(0, 0) | rand | datenabhängig (Wiederholungen), offen |
+| 8 | 0x43A83 | Poolverteilung 0x057E3 | rand | 2 · 199 + 1 + Rückholung, datenabhängig (unten) |
+| 9 | 0x43A8C | DEB-Pokal-Auslosung 0x341AB(0, 0) | rand | Wiederholungen bei belegtem Platz bzw. Doppelten, mit „live“ zusätzlich die Aufdeckreihenfolge (unten) |
 | 10 | 0x43A9F | Listenwechsel 0x494EF | rand | datenabhängig, offen |
 | 11 | 0x43AD7 | Börsentag 0x5784A × 90 | rand | je Tag datenabhängig; Reihenfolge = `FinanceStocks.Advance` (Interpreter, unten) |
 | 12 | 0x43B00 | 0x57480 | – | 0 |
@@ -96,6 +98,22 @@ Reihenfolge der Aufrufe, die einen Generator erreichen (Datei; Aufrufbaum `zugka
 Folgerungen: Schritte 1–5 bestimmen den Spielstand (Kader, Pool, Werte) aus dem rand-Zustand „t₂ + 3 Züge“; ihre Züge wirken
 nach `srand` Nr. 3 nicht weiter. Schritt 6 verschiebt nur lrandom. Ab Schritt 7 hängt rand an der Uhrzeit t₃ (Ende der
 Spielvorbereitung, Benutzereingabe) – sie ist von t₂ unabhängig.
+
+**Funktionen ab der Spielvorbereitung im Interpreter** (`ablauf.py`, Teil von `zufall.py pruefen`): Die Funktion läuft aus den
+Bytes von em.exe auf zufälligen synthetischen Tabellen (Vereine, Pool, Manager); verglichen werden Zugzahl, Zustand des
+Generators und alle geschriebenen Felder mit einer wörtlichen Übertragung der Remake-Stelle. Bildschirm- und Eingabeaufrufe,
+die nicht ziehen (Pfad aus `zugkarte.py --pfad`), sind durch Platzhalter ersetzt.
+
+| Funktion | Remake-Stelle | Zugzahl (Strom) | Ergebnis |
+|---|---|---|---|
+| Wanderung 0x9D1B(Modus) | `MatchEngine.DriftTeamValues` | lrandom; Modus ≠ 1 (Spielstart, Saisonwechsel: 10): je Verein i < [0x6AD] = 52 genau 8 (r, Schritt, 2 × Kondition, 2 × (Wurf + Technik)), je Platz i < [0x6AD] + 12 drei Formzüge → **8 · 52 + 3 · 64 = 608**; Modus 1 (Tageslauf): je Verein 6 + Anzahl der Würfe = 0, dazu 192 | 0 Abweichungen; Grenzen 0x34FD5(i) / 2 (Plätze < [0x7C1] Bundesliga, < [0x7C2] 2. Liga, sonst 15 … 43) und Begrenzung 0x4BD35 aus Overlay 232/288 mitgeführt |
+| Poolverteilung 0x057E3 | `TransferMarket.DistributePoolAtStart` mit `PoolQuotas`, `NextPoolClub`, `PoolBidder` | rand; Drift 2 · 199 (`random(1, 7)` je +0x15/+0x16), `random(5, 15)` Durchgänge, je Versuch `random(1, 179)` und je Bieter 0x059B8 Paare `random(0, 42)`/`random(2, 10 · t)`; 0x07EF1 zieht hier nie (Liga ≤ 2) | 0 Abweichungen (auch Pool, Zielvereine, Zähler DGROUP 0x48FB); 0x07F6B und Kaderzählung 0x4BE17 ziehen nicht (Platzhalter) |
+| DEB-Pokal-Auslosung 0x341AB(0, 0) | `DebCup.DrawFirstRound` | rand; je Manager `random(0, 31)` bis freier Platz, je übrigem Platz `random(0, [0x7CB] = 35)` bis kein Doppelter; mit „live“ (DGROUP 0xE068, Frage in 0x33B83) je Platz `random(0, 31)` bis ein noch nicht gezeigter (A271/A274) | 0 Abweichungen in Zugzahl, Zustand und Plätzen DGROUP 0x5CFB; das Remake zieht den Verein als `Next(36)` über die Ligavereine (ein Zug wie das Original) |
+
+Die Prüfung erkennt Verfälschungen: vertauschte Bedingung beim Technikwurf (0x9D1B), `≤` statt `<` im Bieter, Auslandsgrenze 3
+statt 4, Grenze 299 statt 300 (0x057E3), Vereinsbereich 0 … 34 oder fehlende Aufdeckreihenfolge (0x341AB) liefern Abweichungen.
+Nicht unterscheidbar sind Änderungen ohne Wirkung auf die Daten (zweite Prüfung auf Managervereine in 0x341AB: die Vereine
+stehen dann schon auf ihren Plätzen).
 
 **Börsentag 0x5784A im Interpreter:** `pruefen` führt die Overlay-Bytes (Overlay 0x138) mit den Startkursen der Startfunktion
 (Datei 0x43AA4: Basiswert / 50) 400 Tage lang aus und vergleicht je Tag Kurswort, Basiswert, Restdauer, Tendenz, Zugzahl und
