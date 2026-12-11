@@ -72,7 +72,15 @@ Bestätigt an allen drei Dateien. Gegenüber der früheren Notiz in `dateiformat
 Der Zustand von Borland `rand` (DGROUP `0x5984`, 32 Bit) liegt in **keinem** gesicherten Block. Beleg zusätzlich:
 FILE01 → FILE02 unterscheiden sich im Klartext nur im Eintritt, obwohl beim Sichern drei Zufallszahlen gezogen werden.
 Nach dem Laden setzt das Original also mit dem laufenden Generator fort; ein Import kann keinen Originalzustand
-übernehmen.
+übernehmen. Dasselbe gilt für den eigenen Zustand von `lrandom` (DGROUP `0xE017`, Langwort): nur `lrandom` selbst schreibt
+ihn (analyse/zufall-zugkarte.md Teil 1).
+
+**Remake (Schema 68):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
+`random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Rng.Original.cs`) und sichert ihren Zustand im
+Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
+genau dort fort. Ein neuer Stand beginnt mit den Anfangswerten des Programmbilds (rand 1, lrandom 0). Nach R31-D2 = A bildet sich
+der Startzustand beim Spielstart und nach dem HOK-Import wie im Original aus DOS-Datum und -Uhrzeit und den Zügen bis zur
+Hauptschleife (analyse/zufall-zugkarte.md Teil 2); bis das umgesetzt ist, gelten die Anfangswerte.
 
 ## Blöcke im verschlüsselten Strom
 
@@ -522,6 +530,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.NationalBudget` | N | – | DGROUP 0x29C liegt in keinem Block: Startwert `NationalCoach.FirstBudget` |
 | `GameState.NationalCoach` | A | `far:9657+0x16` (Satz `06AC`), `965B+0xEB` (Satz 5) | Amt, wenn der Vereinssatz des Landes +0x16 = 6 ist (0x55494, Amtsende 0x55752); Manager aus Satz 5 +0xEB, Land `06AC` (Regel 1). `D0BA` ist nur das Kennzeichen „Ernennung steht an“ (0x54D19 → 1, 0x554BA → 0) |
 | `GameState.NextPlayerId` | A | `far:8253` | höchste vergebene ID + 1 (Regel 3) |
+| `GameState.OriginalRandom` | N | – | Zustand der Original-Ströme (Zeilen „Zufallsströme“ unten) |
 | `GameState.Phase` | A | `03B7`, `0118` | aus dem Nachspielen bis `03B7` − 1: Running, ClubSeasonOver ab dem 14. April; GameOver (Dauer `0118`+1) erreicht kein importierbarer Stand (Saisonende liegt vor dem Import) |
 | `GameState.PlayedMatchDays` | A | `07A9` | nächster Spieltag der Bundesliga − 1 |
 | `GameState.PlayoffResults` | A | `CCB2`, `5CFB+0x40` | alle Spiele der Serien (Teil 4d), Tage aus dem Play-off-Kalender |
@@ -562,6 +571,17 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
 | `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); Export unverändert nicht geschrieben |
+
+### Zufallsströme des Originals
+
+Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Remake sichert beide Ströme in `GameState.OriginalRandom`.
+
+| Feld | S | HOK-Quelle | Import |
+|---|---|---|---|
+| `OriginalRandom.Rand` | N | – | Strom `rand`/`random` (Zeile `BorlandRandom.State`) |
+| `OriginalRandom.LRandom` | N | – | Strom `lrandom` (Zeile `LRandom.State`) |
+| `BorlandRandom.State` | N | – | DGROUP 0x5984, nicht im HOK; Startzustand nach R31-D2 (Abschnitt „Zufallszustand“) |
+| `LRandom.State` | N | – | DGROUP 0xE017, nicht im HOK; Startzustand nach R31-D2 (Abschnitt „Zufallszustand“) |
 
 ### GameSetup, GameOptions, ManagerSetup
 

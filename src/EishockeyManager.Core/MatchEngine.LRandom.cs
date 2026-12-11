@@ -80,22 +80,3 @@ public static class LRandomCycle
     public static (int Total, int Five) FiveMinuteOdds(int effort, bool firstDraw) =>
         PenaltyOdds.Value[Math.Clamp(effort, 0, 100), firstDraw ? 0 : 1];
 }
-
-/// <summary>
-/// [ORIGINAL] lrandom des Originals als fortlaufender Generator (Datei 0xBFD5, <c>38h:7E5h</c>): Langwort-Zustand x (DGROUP
-/// 0xE017/0xE019, Anfangswert 0). Schritt und Ergebnis kommen aus <see cref="LRandomCycle"/> – die Folge ist nur dort
-/// nachgebaut. Eigener Generator getrennt vom Spielzufall (Zwinkern der Live-Anzeige).
-/// </summary>
-public sealed class LRandom(int state = 0)
-{
-    /// <summary>[ORIGINAL] Modul 0x3D0900 = 4 000 000 (<see cref="LRandomCycle.Modulus"/>).</summary>
-    public const int Modulus = LRandomCycle.Modulus;
-
-    public int State { get; private set; } = state;
-
-    public int Next(int min, int max)
-    {
-        State = LRandomCycle.Step(State);
-        return LRandomCycle.Value(State, min, max);
-    }
-}

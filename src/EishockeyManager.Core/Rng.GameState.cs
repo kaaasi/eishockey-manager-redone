@@ -3,15 +3,22 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// Zustand aller Zufallsquellen eines Spielstands. Die verzögert erzeugte Quelle der Computerkader ist <c>null</c>, solange
 /// sie noch nicht erzeugt wurde – sie wird dann beim ersten Zugriff wie bisher aus dem Saison-Seed gebildet.
+/// <paramref name="Original"/> ist der Zustand der beiden Original-Ströme (<see cref="GameState.OriginalRandom"/>).
 /// </summary>
-public sealed record RngSnapshot(RngState Random, RngState? ComputerSquads);
+public sealed record RngSnapshot(RngState Random, RngState? ComputerSquads, OriginalRandomState Original);
 
 /// <summary>Spielstand: Sichern und Wiederherstellen der Zufallsquellen.</summary>
 public sealed partial class GameState
 {
-    /// <summary>Kopie des Zustands von <see cref="Random"/> und <see cref="ComputerSquadRandom"/>. Erzeugt keine noch nicht erzeugte Quelle (zustandsrein).</summary>
+    /// <summary>
+    /// [ORIGINAL] Die beiden Zufallsströme des Originals (<c>rand</c>/<c>random</c> und <c>lrandom</c>), im Spielstand gesichert.
+    /// Ein neuer Spielstand beginnt mit den Anfangswerten des Programmbilds (rand 1, lrandom 0).
+    /// </summary>
+    public OriginalRandom OriginalRandom { get; init; } = new();
+
+    /// <summary>Kopie des Zustands von <see cref="Random"/>, <see cref="ComputerSquadRandom"/> und <see cref="OriginalRandom"/>. Erzeugt keine noch nicht erzeugte Quelle (zustandsrein).</summary>
     public RngSnapshot CaptureRng() =>
-        new(Random.Capture(), _contractRandom?.Capture());
+        new(Random.Capture(), _contractRandom?.Capture(), OriginalRandom.Capture());
 
     /// <summary>
     /// Setzt alle Zufallsquellen auf den gesicherten Zustand. <see cref="Random"/> wird an Ort und Stelle
@@ -22,5 +29,6 @@ public sealed partial class GameState
         ArgumentNullException.ThrowIfNull(snapshot);
         Random.Restore(snapshot.Random);
         _contractRandom = snapshot.ComputerSquads is { } contract ? GameRandom.FromState(contract) : null;
+        OriginalRandom.Restore(snapshot.Original);
     }
 }

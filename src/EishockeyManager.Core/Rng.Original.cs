@@ -1,0 +1,141 @@
+namespace EishockeyManager.Core;
+
+/// <summary>
+/// [ORIGINAL] <c>rand()</c>/<c>srand()</c> der Borland-C-Bibliothek in em.exe (Datei 0x24DF/0x24CE, Zustand DGROUP 0x5984,
+/// Langwort) und die Hilfsfunktion des Spiels <c>random(lo, hi)</c> (Datei 0xC037), die als einzige <c>rand()</c> ruft
+/// (analyse/zufall-zugkarte.md „Generatoren“, im 8086-Interpreter gegen die Bytes von em.exe geprüft).
+/// </summary>
+public sealed class BorlandRandom
+{
+    /// <summary>[ORIGINAL] Multiplikator der linearen Kongruenz (Datei 0x24DF).</summary>
+    public const uint Multiplier = 0x015A_4E35;
+
+    /// <summary>[ORIGINAL] Anfangswert im Programmbild: DGROUP 0x5984 = 1.</summary>
+    public BorlandRandom() => State = 1;
+
+    /// <summary>Neuer Generator mit gegebenem Zustand (Spielstand, Tests).</summary>
+    public BorlandRandom(uint state) => State = state;
+
+    /// <summary>Zustand DGROUP 0x5984 (32 Bit).</summary>
+    public uint State { get; private set; }
+
+    /// <summary>[ORIGINAL] <c>srand(s)</c> (Datei 0x24CE): Zustand = s, nur die unteren 16 Bit, oberes Wort 0.</summary>
+    public void Seed(int seed) => State = (ushort)seed;
+
+    /// <summary>Setzt den Zustand (Spielstand, Abbild); zieht nicht.</summary>
+    public void Restore(uint state) => State = state;
+
+    /// <summary>[ORIGINAL] <c>rand()</c>: Zustand = Zustand · 0x015A4E35 + 1 (mod 2³²), Ergebnis Bits 16–30 (0 … 32.767).</summary>
+    public int Rand()
+    {
+        var value = Step();
+        Draws.Note(DrawSource.Rand, 0, 0x7FFF, value);
+        return value;
+    }
+
+    /// <summary>
+    /// [ORIGINAL] <c>random(lo, hi)</c> (Datei 0xC037), beide Grenzen einschließlich. Die Grenzen sind <c>int</c> (16 Bit,
+    /// vorzeichenbehaftet): größere Werte laufen wie im Original über (0x8FFF ist −28.673). Bei <c>hi &lt; lo</c> werden sie
+    /// vertauscht; Ergebnis <c>rand() % (hi − lo + 1) + lo</c> mit 16-Bit-<c>idiv</c> (Rest mit dem Vorzeichen von
+    /// <c>rand()</c>, also ≥ 0; Divisor als Betrag).
+    /// </summary>
+    public int Next(int low, int high)
+    {
+        var lo = (short)low;
+        var hi = (short)high;
+        if (hi < lo)
+            (lo, hi) = (hi, lo);
+        var raw = Step();
+        var span = Math.Abs((int)(short)(hi + 1 - lo));
+        var value = (int)(short)(raw % span + lo);
+        Draws.Note(DrawSource.Rand, (short)low, (short)high, value);
+        return value;
+    }
+
+    private int Step()
+    {
+        State = unchecked(State * Multiplier + 1);
+        return (int)((State >> 16) & 0x7FFF);
+    }
+}
+
+/// <summary>
+/// [ORIGINAL] <c>lrandom(lo, hi)</c> des Spiels (Datei 0xBFD5, <c>0x99F:0x7E5</c>) mit eigenem Langwort-Zustand DGROUP 0xE017
+/// (Anfangswert 0, nur diese Funktion schreibt ihn; analyse/zufall-zugkarte.md „Generatoren“). Schritt x = (16 · x + 0xA7) mod
+/// 4.000.000; Ergebnis (x · (hi − lo + 1)) / 4.000.000 + lo. Das Produkt ist wie im Original 32 Bit vorzeichenbehaftet (LXMUL
+/// 0x21CA, LDIV 0x227C, LMOD 0x228B): ab einer Spanne von 537 kann es überlaufen und das Ergebnis unter <c>lo</c> fallen.
+/// </summary>
+public sealed class LRandom
+{
+    /// <summary>[ORIGINAL] Modul 0x3D0900 = 4.000.000 (Datei 0xBFD8/0xBFDB).</summary>
+    public const int Modulus = 4_000_000;
+
+    /// <summary>[ORIGINAL] Anfangswert im Programmbild: DGROUP 0xE017 = 0.</summary>
+    public LRandom() : this(0)
+    {
+    }
+
+    /// <summary>Neuer Generator mit gegebenem Zustand (Spielstand, Tests).</summary>
+    public LRandom(int state) => State = state;
+
+    /// <summary>Zustand DGROUP 0xE017 (Langwort).</summary>
+    public int State { get; private set; }
+
+    /// <summary>Setzt den Zustand (Spielstand, Abbild); zieht nicht.</summary>
+    public void Restore(int state) => State = state;
+
+    /// <summary>[ORIGINAL] Ein Zug, <paramref name="min"/> … <paramref name="max"/> (Langwörter) einschließlich.</summary>
+    public int Next(int min, int max)
+    {
+        // Datei 0xBFE0–0xBFFF: (x << 4) + 0xA7, Rest der vorzeichenbehafteten Division (LMOD).
+        State = unchecked((State << 4) + 0xA7) % Modulus;
+        // Datei 0xC002–0xC036: LXMUL liefert die unteren 32 Bit, LDIV teilt vorzeichenbehaftet (Rundung gegen null).
+        var value = unchecked(unchecked(State * (max - min + 1)) / Modulus + min);
+        Draws.Note(DrawSource.LRandom, min, max, value);
+        return value;
+    }
+}
+
+/// <summary>Gesicherter Zustand beider Original-Ströme (für Abbilder ohne Zufallsverbrauch).</summary>
+public readonly record struct OriginalRandomState(uint Rand, int LRandom);
+
+/// <summary>
+/// [ORIGINAL] Die beiden programmweiten Zufallsströme des Originals: <c>rand</c>/<c>random</c> (DGROUP 0x5984) und
+/// <c>lrandom</c> (DGROUP 0xE017). Weitere Quellen hat em.exe nicht (analyse/zufall-zugkarte.md „N6-Quellen“). Der Spielstand des
+/// Originals sichert keinen der beiden (formate/spielstand-original.md „Zufallszustand“); das Remake sichert beide.
+/// </summary>
+public sealed class OriginalRandom
+{
+    /// <summary>[ORIGINAL] Grenzen der Aufwärmzahl in 0x25AF9.</summary>
+    public const int WarmUpMin = 100, WarmUpMax = 300;
+
+    /// <summary>Strom von <c>rand</c>/<c>random(lo, hi)</c>.</summary>
+    public BorlandRandom Rand { get; private init; } = new();
+
+    /// <summary>Strom von <c>lrandom(lo, hi)</c>.</summary>
+    public LRandom LRandom { get; private init; } = new();
+
+    /// <summary>
+    /// [ORIGINAL] Aufwärmen 0x25AF9: k = <c>random(100, 300)</c>, dann k verworfene Züge <c>lrandom(0, 1)</c> – die einzige
+    /// Kopplung der beiden Ströme (Aufrufer: Startfunktion 0x439FA nach <c>srand</c> Nr. 2, Minutenschleife 0x37A92).
+    /// Liefert k.
+    /// </summary>
+    public int WarmUp()
+    {
+        using var scope = Draws.Scope("Aufwärmen");
+        var count = Rand.Next(WarmUpMin, WarmUpMax);
+        for (var i = 0; i < count; i++)
+            LRandom.Next(0, 1);
+        return count;
+    }
+
+    /// <summary>Kopie des Zustands beider Ströme (zieht nicht).</summary>
+    public OriginalRandomState Capture() => new(Rand.State, LRandom.State);
+
+    /// <summary>Setzt beide Ströme auf den gesicherten Zustand.</summary>
+    public void Restore(OriginalRandomState state)
+    {
+        Rand.Restore(state.Rand);
+        LRandom.Restore(state.LRandom);
+    }
+}

@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(67, SaveGame.SchemaVersion);
+        Assert.Equal(68, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -88,7 +88,8 @@ public class SaveGameTests
     //    GameState._importedTitleHolders/_importedTitleHoldersSeason: Titelträger 0x387/0xD0E6/0x388 des HOK-Imports.
     // 67 Beträge in Drittel-DM (Felder …Thirds): Konto, Finanzbuch, Gehalt, Versicherung, Werbung, Bank, Manager-Kredite,
     //    Kaufpreis der Aktien.
-    private const string ExpectedSchemaFingerprint = "9594B64BE34F3EDB";
+    // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
+    private const string ExpectedSchemaFingerprint = "TBD";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -270,11 +271,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 66
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 67 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 67
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 68 lädt.
     /// </summary>
     [Fact]
-    public void Schema66_CanNoLongerBeLoaded()
+    public void Schema67_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -285,7 +286,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 66 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal("Spielstände mit Schema 67 können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 
