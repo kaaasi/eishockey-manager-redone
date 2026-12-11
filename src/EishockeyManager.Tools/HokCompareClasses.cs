@@ -124,6 +124,8 @@ public static class HokCompareClasses
             "GameState.NextPlayerId",
             // Merker des Remakes „Saisonstatistik schon gebucht“: das HOK führt keine Saisonhistorie (History N), der Import setzt −1.
             "GameState.StatisticsRecordedSeason",
+            // Ausgangsreihenfolge der Tabelle aus einem Import vor dem ersten Spieltag: wirkt nur über die Tabelle (verglichen).
+            "GameState._importedPlaceList", "GameState._importedPlaceListSeason",
             "GameSetup.DebCup", "GameOptions.ManagerDayMinuteLoop", "ManagerSetup.Head",
             "Manager.Dismissed", "Manager.Head",
             "ManagerFinance.Book", "ManagerFinance.LastHomeGame", "ManagerFinance.ManagerLoanAccrualThirds",

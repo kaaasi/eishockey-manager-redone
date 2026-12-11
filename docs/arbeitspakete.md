@@ -153,7 +153,9 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Abnahme:** Regelliste kleiner, jede abgebaute Regel mit Test; Diff-Befehl mit Test;
   Bildschirmfotos `pixel-file85` für #1236–#1238 gegen die Originalbilder (`tools/pixelvergleich.py`); `--schnell`.
 - **Status:** in Arbeit (PR #1255, Claude Code). Teil 1 fertig (`emtool hok diff`). Teil 2: #1237 (Anzeige „AUTOM.“ aus dem
-  Vereinssatz) fertig, #1239 Zugfolge fertig; offen #1239 Interessenten-Nachricht (A706), #1238, #1236, #1235. Teil 3 offen.
+  Vereinssatz), #1239 (Zugfolge, offene Gebote samt Meldung A706), #1238 (Statistik der Poolangebote aus dem Poolsatz), #1235
+  Tabelle (Platzliste 0x5CCB, Schema 66) fertig; #1219 (Pool-Mittel der Belastung aus `emtool abgleich`) erledigt; offen #1236,
+  #1235 Stärken-Ansicht. Teil 3 offen.
 
 ### Spur `dosbox-verlauf` – Verlaufsvergleich Original/Remake (Welle 1 und 4, P9-Ausbau, lokal JK-NUC6CAY)
 
