@@ -4,7 +4,8 @@ Grundlage für P1 (Original-Zufall ersetzt `GameRandom`, R30-D2 = A; Startzustan
 `em.exe` (DGROUP = Datei 0x16DD0, Segment 0x14FD), Werte in DGROUP als „DGROUP 0x…“. Nachbildung und Belege:
 [tools/reverse-engineering/zufall/](../../tools/reverse-engineering/zufall/README.md). Stand: Teile 1, 4 und 5 fertig; Teil 2 für
 „Spielstand geladen“ fertig, für „Spielstart“ Reihenfolge fertig, Zugzahlen ab der Spielvorbereitung bis auf den Listenwechsel
-0x494EF im Interpreter belegt (Schritte 6, 8, 9, 11); Teil 3 begonnen.
+0x494EF im Interpreter belegt (Schritte 6, 8, 9, 11); Teil 3 fertig (Aufrufstellen mit Grenzen und Bedingung, Tagesreihenfolge
+statisch gelesen; offen siehe dort).
 
 ## Teil 1 – Generatoren
 
@@ -130,7 +131,7 @@ stehen dann schon auf ihren Plätzen).
 rand-Zustand mit einer wörtlichen Übertragung von `FinanceStocks.Advance` (`zufall.py` `stock_day`): 0 Abweichungen. Die
 Reihenfolge der Börsenzüge im Remake ist damit belegt.
 
-## Teil 3 – Zugkarte (begonnen)
+## Teil 3 – Zugkarte
 
 **Fenster 0xB155 zieht nie.** Mit den Stilbits 0x02 (Kachelhintergrund) und 0x08 zöge das Fenster je innerer Kachel eines
 Kachelrasters (Breite w, Höhe h in Kacheln) einen verworfenen `random(0, 2)` (Datei 0xB38B–0xB39E, (w − 2) · h Züge). Alle 65
@@ -140,14 +141,63 @@ direkten Aufrufe übergeben aber einen festen Stil 0 … 3 (Bit 0x08 nie gesetzt
 **Indirekte Aufrufe:** Zeigeraufrufe gibt es nur in der Bibliothek (Grafik, Overlay-Verwaltung, Datei 0x1E00–0x15EC0); der
 Treffer 0x425AE liegt in einer Sprungtabelle (Daten). Die direkten Aufrufbäume sind damit vollständig.
 
+### Aufrufstellen (CSV)
+
 [zufall-zugkarte.csv](zufall-zugkarte.csv) listet jede direkte Aufrufstelle eines Generators (327: `random` 249, `lrandom` 72,
 `rand` 1, Aufwärmen 2, `srand(time(0))` 3), erzeugt mit `tools/reverse-engineering/zufall/zugkarte.py <em.exe> --csv …`.
-Spalten: Adresse, umgebende Funktion (Funktionskarte), Bereich, Abdeckungsstatus der Funktion, Generator, konstante Grenzen
-(`?` = zur Laufzeit berechnet), Remake-Dateien, deren Kommentare die Funktion nennen. `--pfad 0x437D5` zeigt den Aufrufbaum
-unter einer Funktion bis zu den Generatoren (nur direkte Aufrufe; der Fehlerabbruch 0x25B4A ist abgeschnitten).
+Spalten:
 
-Noch offen: Bedingung je Zug, berechnete Grenzen, Fenster mit Kennbit 0x08, Reihenfolge der Züge eines Tages
-(Tagesablauf, Spiele, Transfer, Saisonwechsel), indirekte Aufrufe über Zeiger.
+| Spalte | Inhalt |
+|---|---|
+| `adresse`, `funktion`, `bereich`, `status` | Aufrufstelle, umgebende Funktion (Funktionskarte), Basis-Segment oder Overlay, Abdeckungsstatus der Funktion |
+| `generator` | `random`, `lrandom`, `rand`, `lrandom-aufwaermen`, `srand-time` |
+| `lo`, `hi` | konstante Grenzen; `?` = zur Laufzeit berechnet |
+| `ausdruck` | nur bei `?`: Herkunft der Grenzen als `lo; hi` aus dem geradlinigen Code vor dem Aufruf, z. B. `0; b[0x386]+2` (`b[…]` = Byte, `[…]` = Wort, `[bp−…]` = lokale Variable, `[bp+…]` = Argument; bei `lrandom` das untere Wort, wenn das obere 0 oder dessen Vorzeichen ist). 54 von 98 berechneten Grenzpaaren sind so aufgelöst; `?` bleibt, wo der Wert über einen Sprung, einen Aufruf oder eine nicht verfolgte Rechnung (Division, Maske) kommt. |
+| `bedingung` | Struktur in der umgebenden Funktion: `immer` = jeder Weg vom Eintritt bis zum Rücksprung oder zum ersten Rückwärtssprung führt über die Stelle (Zug bei jedem Aufruf bzw. jedem Durchlauf), sonst `bedingt`; `, Schleife` = Stelle liegt auf einem Zyklus. Verteilung: `immer` 30, `immer, Schleife` 6, `bedingt` 77, `bedingt, Schleife` 214. Schleifen mit fester Anzahl zählen als `bedingt` (der Test am Schleifenende wird nicht ausgewertet). |
+| `remake` | Remake-Dateien, deren Kommentare die Funktion nennen |
+
+Die inhaltliche Bedingung (welcher Wert, welche Spielsituation) steht für die Tagesfunktion unten, für den Startpfad in Teil 2 und
+für die N6-Stellen in Teil 4; für die übrigen Stellen ist sie in den Fachdokumenten (`spielberechnung.md`, `transfer.md`,
+`finanzen-rekonstruktion.md`, `wettbewerbe.md`) beschrieben und hier nicht wiederholt. `--pfad 0x437D5` zeigt den Aufrufbaum
+unter einer Funktion bis zu den Generatoren (nur direkte Aufrufe; der Fehlerabbruch 0x25B4A ist abgeschnitten), `--stufen
+0x54C9F` die direkten Aufrufe einer Funktion in Adressfolge mit Bedingung und Zahl der Zugstellen darunter.
+
+### Reihenfolge der Züge eines Tages (Tagesfunktion 0x54C9F)
+
+0x54C9F (Ov 0x130, gerufen von der Startfunktion 0x437D5) kehrt nie zurück: jeder Durchlauf ab Datei 0x54CEE ist ein Tag T
+(DGROUP 0xA969), der Sprung 0x56672 beginnt den nächsten. e = Ereignisbyte DGROUP 0x828 + T (9 zählt wie 0), M = Zahl der
+Manager (DGROUP 0x386), Manager 5 = Bundestrainer (nur bei DGROUP 0x9EDA < 0x3F). Statisch gelesen mit `zugkarte.py --stufen
+0x54C9F` und dem Disassembly; Zugzahlen der Unterfunktionen sind datenabhängig und – außer den unten genannten – im
+Interpreter **unbelegt**. Ein Zug kommt aus dem rand-Strom, wenn nicht `lrandom` dasteht.
+
+| # | Stelle (Datei) | Bedingung | Aufruf | Zugstellen darunter | Remake (`tagesablauf.md`) |
+|---|---|---|---|---|---|
+| 0 | 0x54CD3 | einmal, nur Spielstart (Argument 0, nicht nach dem Laden; 0x54CC2) | Werbebewertung 0x3F833 für DGROUP 0xA70E | random 6 | `NewGame`/`GameState.AddManager` |
+| 1 | 0x54CEE–0x54D38 | Modus 1 (DGROUP 0xD0B9 = 1): Sprung bis e = 0x10, weiter bei 0x553FF | 0x3CA06(5) nur im Durchlauf ohne Halt (DGROUP 0x1DB ≠ 0) | random 7 | `CupsNational.WorldCupLoop.cs` |
+| 2 | 0x54D68–0x54DBA | e ∉ {0, 0xFF}: je Manager (und Manager 5) | Neuaufstellung 0x426BC, Teamwerte 0x952C(m, 0) | – (ziehen nicht) | `MainPathEventDayLineups` |
+| 3 | 0x54E71 | e ∉ {0, 0xFF}: je Manager vor seinem Menü | `random(0, M + 2)`; = 0 → Listenwechsel 0x494EF | random 1 + 19 | `MainPathListChanges`, `PassTurn` |
+| 4 | 0x54EB2 | e ∉ {0, 0xFF} und (e & 7 ≠ 0 oder Kennung `[bp−0x1A]`): Hauptmenü 0x44E22(T) je Manager | beim Aufbau immer `random(85, 115)` (0x44E3F, DGROUP 0xE1A4); jeder 10. Aufbau mit Manager 0 sichert (0x44E55 → 0x5B9DD: `random(0, 0x8FFF)` × 2, `random(0, 255)` × 2); alle übrigen Züge nur durch Kacheln und Eingaben | random 1 (+ 4) + Benutzer | `GameState.OnMainMenu`, `AutoSave` |
+| 5 | 0x54FBF | e ∉ {0, 0xFF}: je Manager (und Manager 5) | 0x952C(m, 1) | – | `OnDayManager` |
+| 6 | 0x5501C | e & 7 ≠ 0: je Manager | Jugend 0x39DEC | random 10 | `SeasonFlow.YouthAfterMenus.cs` |
+| 7 | 0x55039 / 0x5504D / 0x5505D / 0x5506D | e & 7 ≠ 0 / e = 0x08 / e = 0x20 / e = 0x40 | Spieltag 0x35EA4(e & 7) bzw. 0x35E4C(1), Europapokal 0x3139F(1), Play-offs 0x31934(1); 0x35EA4 ruft immer den Spieltag 0x36B5D | je Aufruf dieselben Zugstellen: random 59, lrandom 61, Aufwärmen 0x37A92 | `SeasonFlow.ProcessDay` |
+| 8 | 0x550A0–0x55202 | alle Tage | 0x35540 je Manager, 0x4BE17 | – | – |
+| 9 | 0x55204 | alle Tage (Schritte 2–7 nur bei e ∉ {0, 0xFF}) | Tageszähler DGROUP 0x3B7 + 1 | – | `DayCounter` |
+| 10 | 0x5522B, 0x55230 | je Manager | Tagesabschluss 0x3ED01 (`random(0, 10)` 0x3ED20, Börsentag 0x5784A, Angebote 0x3FB47 …), Werbebewertung 0x3F833 | random 31 + 6 | `OnDayOpen` (Finanzen) |
+| 11 | 0x5528A, 0x55292 | Zähler ≡ 0 oder 4 (mod 7) | Talentsuche 0x06FA5, Wanderung 0x9D1B(1) | random 18; lrandom 6 | `MainPathDailyRun` |
+| 12 | 0x552A6, 0x552C3 | wie 11, je Manager; 0x3D316 nur bei Zähler ≡ 0 (mod 7) | Tagesablauf 0x07169 (Markt, Verträge, Training …), Stadion 0x3D316 | random 32; random 9 | `MainPathDailyRun` |
+| 13 | 0x552E3–0x553A0 | e = 0xFF (Saisonende-Tag): je Manager | 0x426BC, 0x952C(m, 0), Hauptmenü 0x44E22(0xFF) wie Schritt 4 | wie 4 | `SeasonFlow` |
+| 14 | 0x553FF–0x55740 | Modus 1, WM-Tage (e = 0x10) und nach Schritt 13 | WM-Schleife: Länderwerte Deutschlands bei DGROUP 0x9EDA = 0xFD je Teil `random(84, 94)`, `random(79, 89)`, `random(45, 55)` (0x554FD–0x55557, 2 Teile); Hauptmenü für Manager 5 (0x555A3, DGROUP 0x9EDA ≠ 0xFD und e ≠ 0); Wettbewerbe 0x30E7B (e ≠ 0, nicht Modus 2); dann je Tag wie 10–12 (0x5565C, 0x5569A, 0x5569F, 0x556CD) | random 6 + wie 4, 7, 10–12 | `CupsNational.WorldCupLoop.cs` |
+| 15 | 0x55752–0x56660 | Saisonwechsel | Ranglisten 0x25E30 je Manager, Oberliga-Zufallsverein `random(b[bp−3], b[bp−3] + 5)` (0x56275), 0x5667A, Highscore 0x5D90D, Wanderung 0x9D1B(10) (608 lrandom, Teil 2), Mischung 0x35EDD (lrandom 4), Saisonende 0x26F20, 0x5ACA0 × 2, Sommerpause je Tag 0x3D316/0x3ED01, Wettbewerbe 0x30E7B/0x3139F/0x341AB, Umverteilung 0x07C7E, 0x5D90D, Werbeangebote 0x3FB47 | siehe `--stufen` | `GameState.RunSummerBreak`, `SeasonFlow` |
+| 16 | 0x56665–0x56672 | alle übrigen Tage | T + 1, 0x367B1(0), nächster Durchlauf | – | – |
+
+Im Interpreter belegt (Teil 2): Wanderung 0x9D1B in beiden Modi (Modus 1 = Schritt 11), Börsentag 0x5784A (in Schritt 10),
+DEB-Pokal-Auslosung 0x341AB (Schritt 15). **Unbelegt:** Zugzahlen von 0x3F833, 0x39DEC, 0x36B5D (Spiel), 0x3ED01 außer dem
+Börsentag, 0x06FA5, 0x07169, 0x3D316, 0x494EF, der WM-Schleife und des Saisonwechsels außer 0x9D1B/0x341AB. Die Reihenfolge
+der Schritte stimmt mit `tagesablauf.md` überein (Menüs vor den Spielen; Takt nach dem Tagesabschluss); ob das Remake innerhalb
+der Schritte dieselbe Zugfolge hat, prüft `zufall-regeln` mit den Protokolltests.
+
+Noch offen: inhaltliche Bedingung der Stellen außerhalb von Startpfad, Tagesfunktion und N6 (siehe Fachdokumente), 44
+Grenzpaare ohne verfolgbare Herkunft (`ausdruck` mit `?`).
 
 ## Teil 4 – N6-Quellen
 
