@@ -390,7 +390,7 @@ public sealed partial class GameState
     /// Teamwerte far:9657 + 0x17 … 0x1D aller Vereinssätze (Feldkarte „ClubTeamValues“). Kondition und Technik 0x18–0x1B stehen im
     /// Original absolut, das Remake führt die Abweichung vom Datenbankwert (<see cref="MatchEngine.ClubFieldValues"/>): Import
     /// Originalwert − <see cref="MatchEngine.ComputerTeamValue"/> (Gegenstück zum Export). Dazu Einsatz und
-    /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6).
+    /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6) und die Anzeige „AUTOM.“ (+0x2D, +0x27–0x2B, +0x35–0x3A).
     /// </summary>
     private void ApplyTeamValues(OriginalSaveGame save, int[] clubOf)
     {
@@ -417,6 +417,10 @@ public sealed partial class GameState
             if (!TransferMarket.IsNationalTeam(club))
             {
                 club.Tactics.RecordMatchFields(r[0x26], (r[0x2C] >> 4) & 7);
+                // [ORIGINAL] Anzeige „AUTOM.“: Grundwert +0x2D (der Taktikbildschirm holt ihn beim Öffnen nach +0x26 zurück, Datei
+                // 0x48003, und sichert ihn beim Verlassen, Datei 0x48650), Zuschläge +0x27–0x2B, Angriff +0x35–0x3A (0x8365).
+                ReadOnlySpan<byte> shownEffort = [r[0x2D], r[0x27], r[0x28], r[0x29], r[0x2A], r[0x2B]];
+                club.Tactics.ImportAutoLine(shownEffort, r.Slice(0x35, Tactics.Situations));
                 // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 bleiben zwischen den Spielen stehen (Squad.Tactics.Lines.cs).
                 club.Tactics.RecordMatchLines(r[0x2E], r[0x30]);
             }
