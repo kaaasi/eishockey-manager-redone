@@ -545,6 +545,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._leagueSlots` | A | `far:9657` | Regel 2 |
 | `GameState._importedPlaceList` | B | `5CCB` | Platzliste je Liga, nur bei nächstem Spieltag 1 (`07A9`); Ausgangsreihenfolge der Tabelle bei Gleichstand (#1235) |
 | `GameState._importedPlaceListSeason` | A | `03BD` | Saison des Imports (`GameState.Season`); die Liste gilt nur in ihr |
+| `GameState._importedTitleHoldersSeason` | A | `03BD` | Saison des Imports (`GameState.Season`); die Titelträger gelten nur in ihr |
 | `GameState._managerBalance` | B | `965B+0x13B` | Ewige Bilanz: Wortpaare Heim/Auswärts +0x13B Punkte+, +0x13F Tore, +0x143 Gegentore, +0x147 Punkte−, +0x14B Spiele, +0x14F Siege, +0x153 Niederlagen, +0x157 Unentschieden (Datei 0x2E7C7, Fortschreibung am Saisonende 0x558A5); FILE85 Manager 1: 74:14, 229:103 |
 | `GameState._managerHistory` | B | `965B+0x18` | Saisonverlauf, 50 Einträge zu 4 Byte (Liga-Code, Liga-Stufe, DEB-Pokal, Europapokal), Eintrag = Saisonzähler `03BD` (ab 50 rückend, Datei 0x55AE1–0x55DBD); Ligabyte 0xFF = leer. `[APPROX]` Verein der Saison = heutiger Verein |
 | `GameState._nationalForm` | U | – | Vorgabe wie neues Spiel |
