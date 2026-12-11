@@ -26,8 +26,16 @@ Optionen:
 | Parameter | Bedeutung |
 |---|---|
 | `-OutDir` | Ergebnisordner (Standard `%LOCALAPPDATA%\em-dosbox\<Zeitstempel>`) |
-| `-DosDate MM/TT/JJJJ`, `-DosTime hh:mm:ss` | DOS-Datum und -Uhrzeit beim Start festlegen (sonst Uhr des Rechners). Gleiche Uhrzeit → gleicher Zufallsstart des Originals (Bericht). |
-| `-MaxAttempts` | Neustarts bei Handbuchfrage (Standard 5) |
+| `-DosDate MM/TT/JJJJ`, `-DosTime hh:mm:ss` | DOS-Datum und -Uhrzeit beim Start, Standard `09/10/1993 08:00:10` (leer: `-DosDate '' -DosTime ''` = Uhr des Rechners). Gleiche Uhrzeit → gleicher Zufallsstart des Originals (Bericht). Nur genau diese Muster; Datum, Uhrzeit und Pfade mit Anführungszeichen oder Zeilenumbruch lehnen die Skripte vor dem Start ab. |
+| `-MaxAttempts` | Neustarts bei Handbuchfrage (Standard 5); jeder Neustart nimmt die DOS-Uhr 10 s später (gleiche Uhr ergäbe dieselbe Frage) |
+
+Die DOS-Uhr des gelungenen Starts steht im Protokoll (`Startuhr: …`) und in `startuhr.txt` im Ergebnisordner. Vor jedem Klick und
+jeder Taste prüfen die Skripte, dass DOSBox vorn ist; sonst Abbruch mit „Fokus verloren“.
+
+**Datum nach dem Laden:** Das Hauptmenü zeigt das Datum des Spielstands (`hok dump`). Ausnahme: ein im Menü des
+Markierungstags gesicherter Stand (Tagesindex DGROUP 0xA969 trägt die Markierung 255, z. B. EXPORT44/FILE44 vom 15.04.1994) – dort
+zählt das Original beim Laden einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, `Core/GameState.LoadQuirk.cs`), das
+Hauptmenü zeigt den 16. April. Pflichtproben mit solchen Ständen erwarten also `hok dump` + 1 Tag.
 | `-GameData`, `-DosBox` | Pfade, falls abweichend |
 
 Rückgabe 0 = Bildschirmfoto liegt vor, 1 = gescheitert (Grund im Protokoll, Fensterbild `fehler_lauf<n>.png`).
@@ -70,7 +78,7 @@ Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in 
 | `pause MS` | feste Wartezeit |
 | `taste HEX` | Taste per Scancode (z. B. `1C` = Eingabe) |
 | `foto NAME` | DOSBox-Bildschirmfoto als `NAME.png` (Zeiger vorher aus dem Bild) |
-| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind |
+| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“) |
 | `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
 | `sichern NAME` | im Hauptmenü „Laden/Sichern“ → Platz D → „Ach bitte!“, gesicherten Stand als `NAME.HOK` in den Ausgabeordner kopieren |
 
@@ -85,6 +93,7 @@ Vorhandene Abläufe:
 | `spieltag-sichern` | „Tag weiter“, Tagesablauf, Seitenfolge, dann `sichern nach_spieltag` |
 | `saisonwechsel-sichern` | Stand am Saisonende (Hot-Seat, Manager 0 am Zug): Saisonwechsel, Pokalfrage „Kein Gedanke“, `sichern nach_wechsel`; nur für Stände ohne Vertragsverhandlungen (Laufzeiten ≥ 2) |
 | `pixel-manager`, `pixel-mannschaft`, `pixel-statistiken`, `pixel-tabellen`, `pixel-paarungen`, `pixel-staerken`, `pixel-gemischtes` | Pixelabgleich (FILE85): je große Kachel alle kleinen Kacheln, jede Seite ein Foto, zurück per Rechtsklick (Bildmitte; „Mannschaft“ unter der Liste bei 120 \| 232, „Neuer“ über „Los jetzt!“); `pixel-manager` fotografiert zuerst das Hauptmenü, `pixel-gemischtes` zuletzt die Frage von „und tschüß…“. Gegenstück im Remake: Szenario `pixel-file85`, Vergleich `tools/pixelvergleich.py`, Bericht `docs/analyse/dosbox-pixel.md` |
+| `tag-sichern` | „Tag weiter“, Tagesablauf, Seiten, `sichern tag`: ein Tag von `tage-sichern.ps1` (Stände mit einem Manager) |
 | `pixel-saisonende` | Saisonende-Fenster aus A706 (wie `saisonwechsel-sichern` bis zur Pokalfrage, ohne Sichern), feste Schritte mit 2,5 s Pause nach jedem Rechtsklick |
 
 Die Spieltagsabläufe klicken das Vereinslogo **einmal**: Sie sind für Stände gedacht, in denen danach der Tag läuft (z. B.
@@ -102,6 +111,30 @@ solchen Fällen doppelt oder prüfen mit `warte`.
 Ergebnis im Ausgabeordner: Bilder der Schritte, `protokoll.txt`, `lauf<n>\` (Arbeitsordner). Klickziele des Hauptmenüs:
 große Kacheln `x = 8 + 77 · (i mod 4)`, `y = 80 + 60 · (i div 4)`, 72 × 57; kleine Kacheln `x = 3 + 53 · i`, `y = 201`, 48 × 38;
 Vereinslogo („Tag weiter“) (275 | 34), 38 × 38.
+
+## Verlauf über N Tage (`tage-sichern.ps1`)
+
+Lädt einen Stand mit fester DOS-Uhr, spielt einen Tag, sichert – und das N-mal. Weil das Original nach dem Sichern nicht
+weiterspielen lässt, ist jeder Tag ein eigener DOSBox-Start (`ablauf.ps1 -Ablauf tag-sichern`) mit dem Stand des Vortags und
+derselben DOS-Uhr; der Zufall des Originals startet also an jedem Tag gleich (Startwert aus der Uhr, Züge bis zum Laden).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\tage-sichern.ps1 -Tage 7 -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\FILE52.HOK -OutDir $env:LOCALAPPDATA\em-dosbox\verlauf-a
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\tage-sichern.ps1 -Tage 7 -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\FILE52.HOK -OutDir $env:LOCALAPPDATA\em-dosbox\verlauf-b -Vergleich $env:LOCALAPPDATA\em-dosbox\verlauf-a
+```
+
+Ergebnis: `TAG01.HOK` … `TAGnn.HOK`, `verlauf.txt` (Ausgangsstand, DOS-Uhr, je Tag Datei, SHA-256 und Startuhr), `tagNN\` mit
+Protokoll und Bildern des Tages. `-Vergleich` (Ordner oder `verlauf.txt` eines früheren Laufs) prüft am Ende die Stände auf
+Bytegleichheit (Rückgabe 1 bei Abweichung). Weitere Parameter wie `ablauf.ps1`; `-Ablauf` ersetzt den Tagesablauf (z. B. für
+Hot-Seat-Stände, er muss mit `sichern tag` enden). Ein Tag dauert rund 1,5 min. Bericht: `docs/analyse/dosbox-verlauf.md`.
+
+## Zufallszustand lesen (`srand-probe.ps1`)
+
+Lädt den Stand wie die Pflichtprobe und liest im Hauptmenü DGROUP 0x2C4, 0x5984 (rand) und 0xE017 (lrandom) aus dem Speicher
+von DOSBox (`Read-EmDgroup`, nur lesen; DGROUP an der Kennung der Borland-Laufzeit bei DGROUP + 4). `-Laeufe n`,
+`-TitelPausen 500,3000` (Pause zwischen erkanntem Titelbild und Klick in ms), `-OhneLaden` (Werte in der Spielvorbereitung).
+Ergebnis `srand.txt`; Auswertung (Sekunde von `srand` Nr. 2) mit `tools/reverse-engineering/zufall/zufall.py`, Bericht
+`docs/analyse/dosbox-verlauf.md`, Abschnitt „Uhrzeit von srand“.
 
 ## Ergebnis
 

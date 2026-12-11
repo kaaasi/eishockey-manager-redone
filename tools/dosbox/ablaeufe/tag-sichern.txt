@@ -1,0 +1,7 @@
+# Ein Tag weiter und sichern: Baustein von tage-sichern.ps1 (Verlauf über N Tage). Für Stände mit einem Manager bzw. in
+# denen nach dem Klick des Managers am Zug der Tag läuft (bei Hot-Seat vor „film“ je weiterem Manager „klick 294 53“ und
+# „warte Hauptmenue“ einfügen und als eigenen Ablauf mit -Ablauf übergeben).
+klick 294 53       # Vereinslogo: Tag weiter
+film tagesablauf 300
+seiten tag 40      # Seiten nach dem Tag bis zum Hauptmenü
+sichern tag        # Stand als tag.HOK; danach lässt das Original nicht weiterspielen

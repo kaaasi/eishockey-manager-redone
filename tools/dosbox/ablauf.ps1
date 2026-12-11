@@ -37,6 +37,7 @@ if (-not $OhneLaden -and -not $SaveGame) { throw '-SaveGame fehlt (oder -OhneLad
 foreach ($p in @($SaveGame | Where-Object { $_ }) + @($DosBox, (Join-Path $GameData 'em.exe'), $file)) {
     if (-not (Test-Path $p)) { throw "Nicht gefunden: $p" }
 }
+Assert-EmStartValues $DosDate $DosTime @($GameData, $OutDir)
 
 # Schrittliste lesen und vorab prüfen (Tippfehler sollen nicht erst nach dem Laden auffallen).
 $known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1 }
@@ -68,11 +69,21 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
     for ($i = 1; $i -le $Max; $i++) {
         $target = Join-Path $OutDir ('{0}_{1:D2}.png' -f $Name, $i)
         Save-EmShot $Game.Window $Game.Captures $target
-        $screen = Get-EmScreen (Get-EmFrame $Game.Window)   # frisches Bild: das ruhige kann noch aus einer Blende stammen
+        $shown = Get-EmFrame $Game.Window   # frisches Bild: das ruhige kann noch aus einer Blende stammen; Zeiger in der Ecke
+        $screen = Get-EmScreen $shown
         Write-Step ("Seite {0}: {1}{2}" -f $i, [IO.Path]::GetFileName($target), $(if ($screen) { " ($screen)" } else { '' }))
         if ($screen -eq 'Hauptmenue') { return }
-        Invoke-EmClick $X $Y -Right:($Button -eq 'rechts')
-        $frame = Wait-EmStable $Game.Window 120 -Unlike $frame
+        if ($screen -eq 'Frage') {
+            # Eine Frage wartet auf einen Knopf; der rechte verneint („Kein Gedanke“, „Nein!“): Pokal-Auslosung läuft dann
+            # ohne Live-Anzeige und ohne weitere Eingabe weiter.
+            Write-Step 'Frage: rechter Knopf (Verneinung)'
+            Invoke-EmClick 190 171 -HoldMs 200
+        }
+        else { Invoke-EmClick $X $Y -Right:($Button -eq 'rechts') }
+        # Zeiger zurück in die Ecke, dann genügt eine kleine Änderung als „neue Seite“: Die Pokalseite einer Verlängerung
+        # („65. Minute“) unterscheidet sich von der vorigen nur in Minute und Ergebnissen (Probe 11.12.2026).
+        Move-EmPointer 319 239
+        $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20
     }
     Write-Step "Seitenfolge nach $Max Seiten abgebrochen (Hauptmenü nicht erreicht)"
 }
@@ -158,17 +169,15 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
         if (-not $game) {
             Save-EmWindowImage $state.Window (Join-Path $OutDir "handbuchfrage_lauf$attempt.png")
             Write-Step 'Handbuchfrage – Neustart'
-            if ($DosTime -match '^(\d+):(\d+):(\d+)$') {
-                # gleiche Uhr ergäbe dieselbe Frage: 10 s später versuchen
-                $DosTime = ([datetime]::ParseExact($DosTime, 'HH:mm:ss', $null)).AddSeconds(10).ToString('HH:mm:ss')
-                Write-Step "DOS-Uhr jetzt $DosTime"
-            }
+            if ($DosTime) { $DosTime = Get-EmNextDosTime $DosTime; Write-Step "DOS-Uhr jetzt $DosTime" }
             continue
         }
+        Write-Step (Format-EmStartClock $DosDate $DosTime $attempt)
+        Set-Content -Encoding ascii (Join-Path $OutDir 'startuhr.txt') ("$DosDate $DosTime").Trim()
         foreach ($s in $steps) {
             $a = $s.Args
             Write-Step ("Schritt {0}: {1} {2}" -f $s.Line, $s.Cmd, ($a -join ' '))
-            if ([EmWin]::GetForegroundWindow() -ne $game.Window) { throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)' }
+            Assert-EmFocus
             switch ($s.Cmd) {
                 'klick'  { Invoke-EmClick ([int]$a[0]) ([int]$a[1]) -HoldMs 200 }
                 'rechts' { Invoke-EmClick ([int]$a[0]) ([int]$a[1]) -Right -HoldMs 200 }

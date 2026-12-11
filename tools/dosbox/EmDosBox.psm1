@@ -1,5 +1,5 @@
 ﻿# Steuerung des Originals (EM.EXE) in DOSBox Staging unter Windows: Fenster, Maus, Tasten, Bilder.
-# Enthält keine Originaldaten. Aufruf über pflichtprobe.ps1; Anleitung in README.md.
+# Enthält keine Originaldaten. Aufruf über pflichtprobe.ps1, ablauf.ps1 und tage-sichern.ps1; Anleitung in README.md.
 
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.Drawing
@@ -34,6 +34,63 @@ public static class EmWin {
   }
 }
 "@
+
+# --- Speicher des Originals lesen (nur lesen) ----------------------------------------------------------------------
+# Sucht im Adressraum von DOSBox den Datenbereich DGROUP von EM.EXE an der Kennung der Borland-Laufzeit (DGROUP + 4) und
+# liest Werte daraus. Die Kennung steht auch in Kopien der Datei (Dateipuffer); die liefert die Funktion ebenfalls, der
+# Aufrufer unterscheidet an den Werten (im Programmbild der Datei ist z. B. DGROUP 0x2C4 = 0).
+
+Add-Type @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public static class EmMem {
+  [StructLayout(LayoutKind.Sequential)] struct MBI { public IntPtr Base, AllocBase; public uint AllocProtect; public IntPtr Size; public uint State, Protect, Type; }
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32.dll")] static extern IntPtr VirtualQueryEx(IntPtr h, IntPtr addr, out MBI mbi, IntPtr len);
+  [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr h, IntPtr addr, byte[] buf, IntPtr n, out IntPtr read);
+  // Liefert je Fundstelle der Kennung die Bytes ab DGROUP 0 (Länge len).
+  public static List<byte[]> FindDgroup(int pid, byte[] sig, int sigOffset, int len) {
+    var hits = new List<byte[]>();
+    IntPtr h = OpenProcess(0x0410, false, pid);   // QUERY_INFORMATION | VM_READ
+    if (h == IntPtr.Zero) throw new InvalidOperationException("OpenProcess gescheitert");
+    try {
+      long addr = 0; MBI m;
+      while (VirtualQueryEx(h, new IntPtr(addr), out m, new IntPtr(Marshal.SizeOf(typeof(MBI)))) != IntPtr.Zero) {
+        long size = m.Size.ToInt64();
+        if (m.State == 0x1000 && (m.Protect & 0x04) != 0 && size < (1L << 30)) {   // MEM_COMMIT, PAGE_READWRITE
+          var buf = new byte[size]; IntPtr got;
+          if (ReadProcessMemory(h, m.Base, buf, new IntPtr(size), out got)) {
+            int n = (int)got.ToInt64();
+            for (int i = sigOffset; i + sig.Length <= n; i++) {
+              if (buf[i] != sig[0]) continue;
+              int k = 1; while (k < sig.Length && buf[i + k] == sig[k]) k++;
+              if (k < sig.Length) continue;
+              int start = i - sigOffset; var dg = new byte[len];
+              Array.Copy(buf, start, dg, 0, Math.Min(len, n - start));
+              hits.Add(dg);
+            }
+          }
+        }
+        addr = m.Base.ToInt64() + size;
+      }
+    } finally { CloseHandle(h); }
+    return hits;
+  }
+}
+"@
+
+# Werte aus DGROUP: je Fundstelle ein Objekt mit den Langwörtern an den Offsets (vorzeichenbehaftet und als Hex).
+function Read-EmDgroup([int]$ProcessId, [int[]]$Offsets) {
+    $sig = [Text.Encoding]::ASCII.GetBytes('Borland C++ - Copyright 1991 Borland Intl.')
+    $len = ($Offsets | Measure-Object -Maximum).Maximum + 4
+    foreach ($dg in [EmMem]::FindDgroup($ProcessId, $sig, 4, $len)) {
+        $o = [ordered]@{}
+        foreach ($off in $Offsets) { $o[('0x{0:X}' -f $off)] = [BitConverter]::ToInt32($dg, $off) }
+        [pscustomobject]$o
+    }
+}
 
 # --- Fenster und Bild ---------------------------------------------------------------------------------------------
 
@@ -113,6 +170,15 @@ function Save-EmWindowImage([IntPtr]$Window, [string]$Path) {
 
 $script:Scale = $null   # Host-Zähler je Spielpixel (x, y)
 $script:Pos = $null     # vermutete Spielposition des Zeigers
+$script:Window = [IntPtr]::Zero   # DOSBox-Fenster des laufenden Starts (Start-EmGame); Ziel jeder Eingabe
+
+# SendInput geht an das Fenster im Vordergrund: vor jedem Klick und jeder Taste prüfen, dass es DOSBox ist. Sonst landen
+# Eingaben in einem anderen Programm; der Lauf bricht mit Meldung ab.
+function Assert-EmFocus {
+    if ($script:Window -ne [IntPtr]::Zero -and [EmWin]::GetForegroundWindow() -ne $script:Window) {
+        throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)'
+    }
+}
 
 function Move-EmRaw([int]$Dx, [int]$Dy) {
     # in kleinen Schritten, damit DOSBox nichts verschluckt
@@ -162,6 +228,7 @@ function Move-EmPointer([int]$X, [int]$Y) {
 
 function Invoke-EmClick([int]$X, [int]$Y, [switch]$Right, [int]$HoldMs = 150) {
     Move-EmPointer $X $Y
+    Assert-EmFocus
     [EmWin]::Button($Right.IsPresent, $false); Start-Sleep -Milliseconds $HoldMs
     [EmWin]::Button($Right.IsPresent, $true); Start-Sleep -Milliseconds 200
 }
@@ -178,6 +245,10 @@ $script:Screens = [ordered]@{
     # Rand links, Lücke zwischen den Kacheln, Linie über den kleinen Kacheln: unabhängig davon, welche große Kachel gewählt
     # (gelb umrandet) ist (Probe 10.12.2026).
     Hauptmenue      = @(@(2, 2, 0x65A2FC), @(160, 4, 0xF2FBFF), @(3, 100, 0x2E4F6B), @(158, 140, 0x658DB1), @(160, 198, 0xE5EDFF))
+    # Frage mit zwei Fragezeichen-Feldern und zwei Knöpfen, rechts die Verneinung: „DEB-Pokal-Auslosung live verfolgen?“
+    # (Aber klar / Kein Gedanke; Probe 11.12.2026, FILE52 am 7. Tag), „und tschüß…“ (Leider ja / Kein Gedanke), Angebot im
+    # Transfermarkt (Na gut / Nein!). Gegenprobe an den Rohbildern des Referenz-Repos: nur solche Fragen.
+    Frage           = @(@(92, 124, 0x618231), @(228, 124, 0x618231), @(130, 108, 0xF3C271))
 }
 
 function Test-EmColor([int]$Argb, [int]$Rgb, [int]$Tol = 16) {
@@ -231,6 +302,7 @@ function Find-EmSaveRows([int[]]$Frame) {
 # --- Tasten ---------------------------------------------------------------------------------------------------------
 
 function Send-EmKey([uint16]$Scan, [switch]$Extended, [uint16[]]$With = @()) {
+    Assert-EmFocus
     foreach ($m in $With) { [EmWin]::Key($m, $false, $false); Start-Sleep -Milliseconds 40 }
     [EmWin]::Key($Scan, $Extended.IsPresent, $false); Start-Sleep -Milliseconds 80
     [EmWin]::Key($Scan, $Extended.IsPresent, $true); Start-Sleep -Milliseconds 40
@@ -278,6 +350,38 @@ function Save-EmShot([IntPtr]$Window, [string]$CaptureDir, [string]$Target, [swi
 
 # --- Start und Laden ------------------------------------------------------------------------------------------------
 
+# Prüft DOS-Datum (MM/TT/JJJJ), DOS-Uhrzeit (hh:mm:ss) und Pfade, bevor sie in die Autoexec geschrieben werden: nur gültige
+# Werte im festen Muster, in Pfaden keine Anführungszeichen und keine Zeilenumbrüche (sonst entstünden zusätzliche Befehle).
+# Leere Uhr/leeres Datum bedeuten „Uhr des Rechners“.
+function Assert-EmStartValues([string]$DosDate = '', [string]$DosTime = '', [string[]]$Paths = @()) {
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    $none = [Globalization.DateTimeStyles]::None
+    $d = [datetime]::MinValue
+    if ($DosDate -and -not ($DosDate -match '^\d{2}/\d{2}/\d{4}$' -and [datetime]::TryParseExact($DosDate, 'MM/dd/yyyy', $inv, $none, [ref]$d))) {
+        throw "DOS-Datum ungültig (erwartet MM/TT/JJJJ): '$DosDate'"
+    }
+    if ($DosTime -and -not ($DosTime -match '^\d{2}:\d{2}:\d{2}$' -and [datetime]::TryParseExact($DosTime, 'HH:mm:ss', $inv, $none, [ref]$d))) {
+        throw "DOS-Uhrzeit ungültig (erwartet hh:mm:ss): '$DosTime'"
+    }
+    foreach ($p in $Paths) {
+        if ($p -match '["\r\n]') { throw "Pfad mit Anführungszeichen oder Zeilenumbruch: '$p'" }
+    }
+}
+
+# Nächste DOS-Uhrzeit nach einer Handbuchfrage: 10 s später. Gleiche Uhr ergäbe dieselbe Frage (Zufallsstart aus der
+# DOS-Uhr, docs/analyse/dosbox-probe.md); ohne feste Uhr bleibt sie leer.
+function Get-EmNextDosTime([string]$DosTime) {
+    if (-not $DosTime) { return '' }
+    ([datetime]::ParseExact($DosTime, 'HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)).AddSeconds(10).ToString('HH:mm:ss')
+}
+
+# Protokollzeile mit der DOS-Uhr des erfolgreichen Starts (nach eventuellen Sprüngen über Handbuchfragen).
+function Format-EmStartClock([string]$DosDate, [string]$DosTime, [int]$Attempt) {
+    $d = if ($DosDate) { $DosDate } else { 'Datum des Rechners' }
+    $t = if ($DosTime) { $DosTime } else { 'Uhr des Rechners' }
+    "Startuhr: $d $t (Lauf $Attempt)"
+}
+
 # Startet DOSBox mit EM.EXE und lädt den Spielstand bis zum Hauptmenü. Ergebnis: Objekt mit Proc, Window, Run, Captures
 # oder $null bei Handbuchfrage (Aufrufer startet neu). Bei Fehlern wirft die Funktion; Prozess und Fenster stehen dann in
 # $State.Proc und $State.Window, damit der Aufrufer ein Fensterbild sichern und DOSBox beenden kann.
@@ -287,10 +391,14 @@ function Start-EmGame {
         [Parameter(Mandatory)] [string]$DosBox, [Parameter(Mandatory)] [string]$Run,
         [string]$DosDate = '', [string]$DosTime = '', [hashtable]$State = @{}, [scriptblock]$Log = { param($t) Write-Host $t },
         # Ohne Laden: zurück in der Spielvorbereitung (Maus geeicht), z. B. für Abläufe eines neuen Spiels.
-        [switch]$NoLoad
+        [switch]$NoLoad,
+        # Wartezeit zwischen erkanntem Titelbild und Klick (ms); verschiebt srand Nr. 2 (docs/analyse/dosbox-verlauf.md).
+        [int]$TitleDelayMs = 500
     )
     $name = if ($NoLoad) { '' } else { [IO.Path]::GetFileName($SaveGame) }
     if (-not $NoLoad -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
+    Assert-EmStartValues $DosDate $DosTime @($GameData, $Run)
+    $script:Window = [IntPtr]::Zero
     New-Item -ItemType Directory -Force "$Run\C", "$Run\D", "$Run\bilder" | Out-Null
     Copy-Item -Recurse "$GameData\*" "$Run\C\"
     if (-not $NoLoad) { Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())" }
@@ -313,14 +421,16 @@ function Start-EmGame {
     $h = $proc.MainWindowHandle
     if ($h -eq 0) { throw 'DOSBox-Fenster erscheint nicht' }
     $State.Window = $h
+    $script:Window = $h
 
     # [Beleg] Die Handbuchfrage kommt beim Programmstart mit Wahrscheinlichkeit 1/3 (docs/reverse-engineering.md,
     # „Kopierschutz“), je nach Lauf vor oder nach dem Titelbild. Sie wird nicht beantwortet: Rückgabe $null, Neustart.
     $s = Wait-EmScreen $h @('Titel', 'Handbuchfrage') 40
     if ($s -eq 'Handbuchfrage') { return $null }
     & $Log 'Titelbild'
-    Start-Sleep -Milliseconds 500
-    if ([EmWin]::GetForegroundWindow() -ne $h) { throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)' }
+    Start-Sleep -Milliseconds $TitleDelayMs
+    Assert-EmFocus
+    & $Log 'Klick aufs Titelbild'
     [EmWin]::Button($false, $false); Start-Sleep -Milliseconds 150; [EmWin]::Button($false, $true)
 
     $s = Wait-EmScreen $h @('Handbuchfrage', 'Spielvorbereitung') 30
