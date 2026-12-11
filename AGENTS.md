@@ -39,7 +39,7 @@ danach Erweiterungen. **Sprache:** Deutsch in Doku, Kommentaren und Commit-Nachr
 | .NET-SDK | Version aus `global.json` (10.0.402, `latestPatch`), jede Quelle; ohne Microsoft-Server: Release `claude-werkzeuge` (`tools/claude/setup-workspace.sh`, braucht `gh`). |
 | NuGet-Pakete | `dotnet restore EishockeyManager.slnx` über nuget.org; ohne Zugang Offline-Spiegel im selben Release (`nuget-packages.tar.gz`). Versionen fest (`.github/scripts/versionen_pruefen.py`). |
 | Originaldateien | Privates Repo [`kaaasi/eishockey-manager-referenz`](https://github.com/kaaasi/eishockey-manager-referenz): DOS-ZIP `original/Eishockey-Manager_DOS_DE.zip`, entpackt `original/gamedata/`; Verknüpfung nach `gamedata/`: [docs/originaldateien.md](docs/originaldateien.md). Ohne Leserechte eigene Kopie der DOS-Version (sonst beim Nutzer anfragen). |
-| Referenzbilder | Referenz-Repo (Spuren und Reviews nur lesen; ablegen nur Leitstelle und Nutzer per PR), `tools/claude/fetch-reference.sh`, Index `docs/referenz-videos.md`. |
+| Referenzbilder | Referenz-Repo (Spuren und Reviews nur lesen; ablegen Leitstelle und Nutzer per PR, lokale Sessions auf dem Rechner des Nutzers legen selbst ab und mergen, `docs/vorlagen/spur-start.md`), `tools/claude/fetch-reference.sh`, Index `docs/referenz-videos.md`. |
 
 Prüfen: `tools/pruefen.sh --schnell` (Build + Tests). Scheitern Build, Tests, Fetch oder GitHub-Schreibaktionen an der Umgebung
 (kein `dotnet`, kein Netz, VSTest-Socket gesperrt, Freigabe abgelehnt): [docs/prozess/umgebung.md](docs/prozess/umgebung.md).

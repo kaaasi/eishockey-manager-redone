@@ -81,7 +81,9 @@ Import erst Manager 0 an die Reihe (#1239). Das Szenario klickt deshalb ein zwei
 
 ## Zusammenfassung
 
-- **Pixelgleich (5 Bilder, dazu 1 Bild mit 1 Pixel):** Fairplay, Tabelle/Paarungen Europapokal, Weltmeister, Pokalfrage,
+- **Stand nach `pixel-darstellung` (PR #1245, 11.12.2026):** 20 von 60 Bildern pixelgleich, abweichende Pixel 160 853 → 58 895
+  (mit der Schwankung von Laden/Sichern, y 188–193); Tabelle vorher/nachher unten.
+- **Pixelgleich vor `pixel-darstellung` (5 Bilder, dazu 1 Bild mit 1 Pixel):** Fairplay, Tabelle/Paarungen Europapokal, Weltmeister, Pokalfrage,
   dazu Paarungen WM bis auf 1 Pixel (Zählung berichtigt, Review #1242); Kachelreihen und Auswahlrahmen des Hauptmenüs abseits der Infoleiste.
 - **Darstellung (K):** Infoleiste ohne Schatten (#1231), Spalten 1 px links (#1232), Knopfreihen (#1233), Tabellenfarbe
   (#1234), Sammelbefund (#1241, enthält A329/A330, A870).
