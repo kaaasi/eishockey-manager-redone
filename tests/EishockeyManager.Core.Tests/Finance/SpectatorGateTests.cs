@@ -38,9 +38,10 @@ public class SpectatorGateTests
     [Fact]
     public void HomeGate_KnownDuringMatch_EqualsBookedSpectators()
     {
-        // Saat 11: die Probe liest nur die erste Paarung des Live-Tags (Satzfolge); unter 1–11 steht das Heimspiel von Verein 2
-        // in 40 Tagen nur bei 11 dreimal dort (Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen). Die Probe hängt an der Saat.
-        var game = TwoManagers(11);
+        // Saat 187: die Probe liest nur die erste Paarung des Live-Tags (Satzfolge); unter 1–186 steht das Heimspiel von Verein 2
+        // in 40 Schritten bei keiner Saat dreimal dort, erst bei 187 (Spielrechnung (MatchEngine*), Wanderung 0x9D1B und
+        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E aus den Original-Strömen). Die Probe hängt an der Saat.
+        var game = TwoManagers(187);
         var manager = game.Managers[0];
         var probe = new Probe(game);
         var homeGames = 0;

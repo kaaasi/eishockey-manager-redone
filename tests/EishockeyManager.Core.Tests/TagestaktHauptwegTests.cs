@@ -193,12 +193,13 @@ public class TagestaktHauptwegTests
     public void WorldCupLoop_StepC_MarketAndContractsOnlyManagerZero()
     {
         var bidSeen = false;
-        // Saaten 4/6: Die Probe braucht einen Lauf, in dem der Transfermarkt nach der Vereinssaison nicht voll ist (sonst Offer
+        // Saaten 3/6: Die Probe braucht einen Lauf, in dem der Transfermarkt nach der Vereinssaison nicht voll ist (sonst Offer
         // → MarketFull) und in der WM-Schleife ein Angebot auf den Markt-Platz von Manager 0 fällt. Diese Vorbedingung hängt am
         // Zufallsverlauf (Spielvorbereitung 0x8365, Satzfolge A113 Datei 0x4E7C7, Startbelastung 80–120 Datei 0x42E4C,
-        // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251) und
-        // ist unter den Saaten 1–16 nur bei 1–4, 6, 8, 9 und 13–16 erfüllt; die Probe hängt an der Saat.
-        foreach (var seed in new[] { 4, 6 })
+        // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251,
+        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E) und ist unter den Saaten 1–16 nur bei 2, 3, 6–8 und
+        // 10–16 erfüllt (bei 4 Offer → MarketFull); die Probe hängt an der Saat.
+        foreach (var seed in new[] { 3, 6 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
             var game = GameModeTests.Create(seed, true, true, 2, second);

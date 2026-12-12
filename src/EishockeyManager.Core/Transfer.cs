@@ -289,7 +289,7 @@ public sealed partial class TransferMarket
         foreach (var listing in _listings.Where(l => l.Seller == seller).ToList())
         {
             var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
-            if (!TransferRules.BidRoll(value, random) || _bids.Any(b => b.Listing == listing))
+            if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
                 continue;
             var index = UnsolicitedOfferRules.Bidder(listing.Player.Strength, foreign: false, game.BidderStrength,
                 random);
@@ -297,8 +297,27 @@ public sealed partial class TransferMarket
                 continue;
             var buyer = game.Clubs.First(c => c.Index == index);
             _bids.Add(new TransferBid(listing, buyer)); // Höhe erst beim Anklicken (RollBid, A731)
+            // [ORIGINAL] Datei 0x07372–0x073C2: Meldung Art 1 „<Verein> ist an <Spieler> interessiert.“ über 0x4B2F6 (Aufruf
+            // 0x073AB, dieselben Argumente wie beim unaufgeforderten Angebot 0x07ACC) an den Manager am Zug, ihre Nummer in Pool +0x1E.
+            game.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
         }
     }
+
+    /// <summary>
+    /// [APPROX] Simulierte Antwort eines verkaufenden Managers ohne Oberfläche (<see cref="Buy"/>): Anteil des geforderten
+    /// Betrags, ab dem er annimmt (Mitte zwischen 85 % und 100 %). Kein Zufall, damit der gemeinsame Strom nur Züge des
+    /// Originals trägt.
+    /// </summary>
+    public const double SimulatedSellerShare = 0.925;
+
+    /// <summary>
+    /// Offene Meldung zum Spieler des Markt-Platzes? [ORIGINAL] Datei 0x07341–0x07353: Pool +0x1E ≠ 0 (Nummer der offenen
+    /// Nachricht, 0x4B2F6/0x4B270) verhindert ein weiteres Angebot. Das Remake prüft zusätzlich das offene Gebot selbst (ein
+    /// Gebot ohne Meldung entsteht, wenn der Nachrichtenspeicher voll war; dann ist +0x1E im Original 0 und es würde neu geboten).
+    /// [APPROX] Im vollen Speicher bleibt das erste Gebot stehen, statt überschrieben zu werden.
+    /// </summary>
+    private bool HasOpenNotice(GameState game, TransferListing listing) =>
+        game.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
 
     private static bool IsManaged(GameState game, Club club) => game.IsClubManaged(club.Index);
 
@@ -367,8 +386,9 @@ public sealed partial class TransferMarket
     /// (0x472F4); wie im Original fällt die Annahme vor der Geldprüfung (0x472C8 vor 0x474F0). Von einem anderen Manager
     /// erst die Geldprüfung, dann die Unfair-Grenze <see cref="TransferRules.IsFair"/> auf dem frischen Wert (0x474F0 vor
     /// 0x47546). [APPROX] Ohne Oberfläche ersetzt eine simulierte Antwort die Frage an den verkaufenden Manager
-    /// (Original 0x47655–0x47743, im Remake <see cref="AnswerSeller"/>): ab dem geforderten Betrag sicher, darunter bis 85 %
-    /// mit sinkender Wahrscheinlichkeit; abgelehnt sperrt wie „Nein !“. Vertragslose Spieler (Ablöse 0) kommen immer.
+    /// (Original 0x47655–0x47743, im Remake <see cref="AnswerSeller"/>): angenommen ab <see cref="SimulatedSellerShare"/> des
+    /// geforderten Betrags, ohne Zufall (die Antwort eines Managers zieht im Original nicht); abgelehnt sperrt wie „Nein !“.
+    /// Vertragslose Spieler (Ablöse 0) kommen immer.
     /// </summary>
     public TransferResult Buy(GameState game, Manager manager, TransferListing listing, long offer, bool loan)
     {
@@ -444,7 +464,7 @@ public sealed partial class TransferMarket
                 return TransferResult.SellerAsked;
             }
             var ratio = asked == 0 ? 1 : offer / (double)asked;
-            if (ratio < 1 && (ratio <= 0.85 || game.Random.NextDouble() >= (ratio - 0.85) / 0.15))
+            if (ratio < SimulatedSellerShare)
             {
                 Lock(game, listing, manager);
                 return TransferResult.Rejected;
@@ -634,6 +654,8 @@ public sealed partial class TransferMarket
         if (!_bids.Any(open => ReferenceEquals(open, bid)))
             return TransferResult.Impossible;
         RollBid(game, bid); // [APPROX] Aufrufer ohne Anklicken (Tests, Werkzeuge): Wurf erst hier
+        // [ORIGINAL] Datei 0x4740B–0x47428: nach der Antwort im Angebotsfenster Bit 0x80 aus und offene Meldung weg (0x4B270).
+        game.RemoveMessagesOf(bid.Listing.Player);
         if (bid.Amount <= 0
             || bid.Listing.Seller is not { } seller || !IsCurrentListing(game, bid.Listing)
             || !game.Clubs.Contains(bid.Buyer) || bid.Buyer == bid.Listing.From
@@ -685,8 +707,16 @@ public sealed partial class TransferMarket
         bid.Amount = TransferRules.BidAmountThirds(withOffer, random) / 3;
     }
 
-    /// <summary>Gebot ablehnen.</summary>
-    public void Decline(TransferBid bid) => _bids.Remove(bid);
+    /// <summary>
+    /// Gebot ablehnen. [ORIGINAL] Datei 0x4740B–0x47428: wie beim Annehmen fallen Bit 0x80 und die offene Meldung des Spielers
+    /// (0x4B270).
+    /// </summary>
+    public void Decline(GameState game, TransferBid bid)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (_bids.Remove(bid))
+            game.RemoveMessagesOf(bid.Listing.Player);
+    }
 
     /// <summary>Text der Meldung zum Ergebnis.</summary>
     public static string[] Message(TransferResult result) => result switch

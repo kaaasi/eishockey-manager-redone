@@ -238,7 +238,13 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `GameState.Random`: Spielabrechnung 0x544C0 (`MatchGate.cs`), Tagesform der WM-Gruppen (`CupsWorld.cs`), Lader 0x2EF1B.
 - **Abnahme:** keine Verwendung von `System.Random`/`GameRandom` mehr in Core und UI-Spielregeln (Prüfung im Test); Protokolltests;
   Mehrsaisonprobe; `--schnell`.
-- **Status:** Go 11.12.2026, wartet auf Welle 2.
+- **Status:** in Arbeit (PR #1274). Teil 1 fertig 12.12.2026: Meldung beim Gebot auf eigene Marktspieler (#1261, 0x073AB),
+  Datumswurf random(0, 3) jeder Nachricht (0x4B33E), `ContractTurnFactor` ohne `GameRandom`, simulierte Verkäuferantwort ohne
+  Zufall; Abdrücke und Proben-Saaten neu. #1219 war schon geschlossen (Messartefakt, keine Codeänderung). Teil 2 fertig
+  12.12.2026: Gruppenwertung zieht ab 30 Tore 30 ab (#1268, 0x30906; Tabelle, WM-Begegnung und Tagesform, Aufstiegsrunde),
+  Länder- und Ligamischung am Saisonwechsel aus lrandom (0x35EDD), Gehalt am Saisonende ohne eigene Quelle. Spielabrechnung
+  0x544C0, Tagesform 0x4F527 und Lader 0x2EF1B ziehen schon aus dem richtigen Strom (nur Schnittstelle, Teil 3);
+  `ComputerSquadRandom` und `ComputerSquadSource` (ohne Gegenstück im Original, Spielstand) mit dem Typ `Random` in Teil 3.
 
 ### Spur `hok-felder` – Rundreise bytegleich, alle Felder gedeutet (Welle 3, P3 Rest, R31-D4 = B)
 

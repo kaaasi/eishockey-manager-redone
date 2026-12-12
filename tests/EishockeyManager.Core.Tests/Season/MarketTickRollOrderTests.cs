@@ -246,8 +246,9 @@ public class MarketTickRollOrderTests
     /// Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
     /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="GameState.SeasonEndCheckpoint.Drift"/> und
     /// <see cref="GameState.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
-    /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht er genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>).
-    /// Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot.
+    /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht lrandom genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>,
+    /// Datei 0x35F02/0x35F1D), rand nichts. Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot; mit den Würfen
+    /// aus rand (vorher) ebenfalls.
     /// </summary>
     [Theory]
     [InlineData(GameMode.ClubOnly)]
@@ -261,7 +262,7 @@ public class MarketTickRollOrderTests
         var seen = new List<GameState.SeasonEndCheckpoint>();
         List<ClubTeamValues?>? beforeDrift = null;
         int? driftStart = null;
-        OriginalStreamRandom? afterDrift = null;
+        OriginalRandomState? afterDrift = null;
         GameState.SeasonEndObserver = (step, g) =>
         {
             seen.Add(step);
@@ -276,11 +277,12 @@ public class MarketTickRollOrderTests
                         .Count(c => beforeDrift![c.Index] != c.TeamValues);
                     Assert.True(drifted > 40, $"vor den Länderwürfen erst {drifted} Vereine gewandert");
                     Assert.NotEqual(driftStart, g.OriginalRandom.LRandom.State); // [ORIGINAL] die Wanderung 0x9D1B zieht lrandom
-                    afterDrift = Copy(g.Random);
+                    afterDrift = g.OriginalRandom.Capture();
                     break;
                 case GameState.SeasonEndCheckpoint.LeagueMix:
-                    WorldCup.MixThrows(afterDrift!);
-                    Assert.Equal(afterDrift!.Capture(), g.Random.Capture());
+                    var expected = new LRandom(afterDrift!.Value.LRandom);
+                    WorldCup.MixThrows(expected);
+                    Assert.Equal(afterDrift.Value with { LRandom = expected.State }, g.OriginalRandom.Capture());
                     break;
             }
         };

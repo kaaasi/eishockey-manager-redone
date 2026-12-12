@@ -80,7 +80,8 @@ public class SquadLossLoanReturnTests
             foreach (var (m, players) in before)
             {
                 var after = game.Clubs[m.ClubIndex].Players.ToHashSet(ReferenceEqualityComparer.Instance);
-                foreach (var gone in players.Where(p => !after.Contains(p)))
+                // Sportinvalide gehen unabhängig von der Laufzeit (Poolschleife des Saisonendes, Datei 0x278AB–0x279D6, A1050).
+                foreach (var gone in players.Where(p => !after.Contains(p) && p.InjuredGames != PlayerInjuries.Permanent))
                 {
                     Assert.True(expiring.Contains(gone), $"Saisonwechsel {change + 1}: {gone.Name} ging mit Laufzeit {gone.ContractYears}");
                     lost++;

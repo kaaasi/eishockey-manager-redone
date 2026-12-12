@@ -285,6 +285,8 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // bei 0 je Projekt weiter; Stufen und Plätze können sinken. Weitere Regeln: A873, A838, A105/A836, A071, Jugend nach den
     // Menüs (A384/A670), Ligamischung aus dem Strom (A101, A677, A553).
     // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // Nachrichten: Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen
+    // Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht.
     private const string Reference =
-        "1993: DEB 8, DM 2, Tab 15525 | 1994: DEB 2, DM 2, Tab 15506 | 1995: DEB 10, DM 0, Tab 15459 | 1996: DEB 6, DM 0, Tab 15173";
+        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 3, DM 5, Tab 15568 | 1995: DEB 1, DM 5, Tab 15351 | 1996: DEB 11, DM 11, Tab 15817";
 }

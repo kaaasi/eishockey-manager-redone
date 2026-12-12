@@ -196,8 +196,9 @@ public class A1050KaderlaufTests
         var invalidSlot = SlotOf(game, invalid);
         before = game.Random.Capture();
         game.RenewAgedPoolPlayer(invalidSlot, turn: 0);
-        // ohne random(37, 42): nur die vier Würfe der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
-        Assert.Equal(4, Draws(before, game.Random.Capture()));
+        // ohne random(37, 42): der Datumswurf der Meldung Art 6 (0x4B2F6 über Datei 0x2790B, Wurf 0x4B33E) und die vier Würfe
+        // der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
+        Assert.Equal(5, Draws(before, game.Random.Capture()));
         Assert.DoesNotContain(invalid, club.Players);
     }
 
@@ -229,8 +230,10 @@ public class A1050KaderlaufTests
     /// angekündigtem Ruhestand mehr im Kader, kein Spieler zweimal im Pool und kein Angebot ist offen.
     /// </summary>
     [Theory]
-    [InlineData(1)]
-    [InlineData(3)] // Saat 3 statt 2 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+    // Saaten 2 und 3 statt 1 und 4 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 und 4 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt.
+    // Unter 1–16 scheitern 1, 4 und 12. Die Probe hängt an der Saat.
+    [InlineData(2)]
+    [InlineData(3)]
     public void FourSeasonChanges_PassiveAndActive(int seed)
     {
         var game = Create(seed, 5, 6);

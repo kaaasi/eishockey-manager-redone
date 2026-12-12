@@ -394,9 +394,9 @@ public static class Contracts
     {
         var club = game.Clubs[manager.ClubIndex];
         if (purchase?.NewSlot is not { } start)
-            return game.PlayerValueOf(p, club, PlayerValueKind.Salary, NoRandom, manager.Level);
+            return game.SalaryValueOf(p, club, manager.Level);
         var inputs = PlayerValue.NewSlotInputs(p, start, club, manager.Level);
-        return PlayerValue.Compute(inputs, PlayerValueKind.Salary, (a, b) => NoRandom.Next(a, b + 1));
+        return PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 
     /// <summary>
@@ -412,7 +412,7 @@ public static class Contracts
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
-        long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, NoRandom, manager.Level);
+        long thirds = game.SalaryValueOf(p, club, manager.Level);
         thirds = thirds * TransferRules.Random16(random, LoanSalaryMinPercent, LoanSalaryMaxPercent) / 100;
         return (int)Math.Max(MinSalary, thirds / 3);
     }

@@ -313,13 +313,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
     // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.Random aus dem rand-Strom; bei 5 bis 7
     // liegen die Vorlagen einer Saison knapp über den Spielertoren (Plausibilitätsprüfung unten). Die Probe hängt an der Saat.
-    [InlineData(false, "1018D4F1C2756409")]
-    [InlineData(true, "67D7E0BC966F5C7D")]
+    // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen Marktspieler
+    //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
+    //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
+    //   und 15 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "C07E1BE4F92C6EB0")]
+    [InlineData(true, "192CE2F5ADEF2DAA")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 6);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,
@@ -430,7 +434,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
     // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string WorldOnlyReference =
-        "WorldChampion=55|500000|WorldChampion=54|-1543494|WorldChampion=52|-4593220|WorldChampion=52|-9321246|WorldChampion=55|-16646071|R8399";
+        "WorldChampion=55|500000|WorldChampion=63|-1543494|WorldChampion=63|-4596870|WorldChampion=53|-9323633|WorldChampion=54|-16647669|R3312";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

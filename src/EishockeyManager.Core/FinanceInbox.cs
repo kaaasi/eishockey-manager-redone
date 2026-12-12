@@ -78,15 +78,37 @@ public sealed partial class GameState
     /// <summary>Belegte Plätze des gemeinsamen Nachrichtenspeichers.</summary>
     public int MessagesStored => Managers.Sum(m => Finance(m).Inbox.Count);
 
-    /// <summary>Legt eine Meldung ab; null, wenn der Nachrichtenspeicher voll ist (<see cref="MessageCapacity"/>).</summary>
-    public Message? Notify(Manager manager, params string[] lines) => Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines });
+    /// <summary>
+    /// Legt eine Meldung ab (Nachricht anlegen 0x4B2F6 mit Datumswurf, <see cref="RollMessageDate"/>); null, wenn der
+    /// Nachrichtenspeicher voll ist (<see cref="MessageCapacity"/>).
+    /// </summary>
+    public Message? Notify(Manager manager, params string[] lines) =>
+        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines }, dated: true);
 
     /// <summary>Meldung zu einem Poolspieler (Angebot): bleibt, bis <see cref="RemoveMessagesOf"/> sie löscht.</summary>
     public Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines, Player = player });
+        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines, Player = player }, dated: true);
 
-    private Message? Post(Manager manager, Message message)
+    /// <summary>
+    /// Meldung, die im Original nicht über 0x4B2F6 entsteht und deshalb keinen Datumswurf zieht (z. B. „nicht spielfähig“,
+    /// Datei 0x54462 → 0x4BCCC).
+    /// </summary>
+    internal Message? NotifyUndated(Manager manager, params string[] lines) =>
+        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines }, dated: false);
+
+    /// <summary>
+    /// [ORIGINAL] Datumswurf beim Anlegen einer Nachricht: 0x4B2F6 zieht als Erstes <c>random(0, 3)</c> (Datei 0x4B33E, Zugkarte
+    /// „immer“, auch wenn der Speicher danach voll ist, Datei 0x4B544) und datiert die Nachricht um so viele Tage zurück
+    /// (Datei 0x4B345–0x4B393). Aufrufer: Tagesablauf 0x07169, Saisonende 0x26F20 und über 0x4B2BA Talentsuche 0x06FA5,
+    /// Versicherung 0x07089, Stadionschäden 0x3CFA0, Stadionbau 0x3D316, Tagesabschluss 0x3ED01.
+    /// [APPROX] Das Remake zieht den Wurf, datiert die Nachricht aber auf den heutigen Tag (Anzeige im Posteingang unverändert).
+    /// </summary>
+    private void RollMessageDate() => _ = TransferRules.Random16(Random, 0, 3);
+
+    private Message? Post(Manager manager, Message message, bool dated)
     {
+        if (dated)
+            RollMessageDate();
         if (MessagesStored >= MessageCapacity)
             return null;
         message.Season = Season;
@@ -105,6 +127,10 @@ public sealed partial class GameState
             Finance(manager).Inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
     }
 
+    /// <summary>Liegt eine Nachricht zu diesem Spieler vor? [ORIGINAL] Pool +0x1E ≠ 0 (Nummer der offenen Meldung, 0x4B2F6).</summary>
+    public bool HasMessageAbout(Player player) =>
+        Managers.Any(m => Finance(m).Inbox.Any(x => ReferenceEquals(x.Player, player)));
+
     /// <summary>
     /// Kreditanfrage an einen Mitmanager: er bekommt sie in den Posteingang (verfällt nach einer Woche).
     /// Nur für den späteren Netzwerkmodus (docs/archiv/analyse/re-geld.md); im lokalen Spiel holt der
@@ -122,7 +148,7 @@ public sealed partial class GameState
             Lines = [$"{Managers[borrower].Name} möchte sich {FormatMoney(amount)} leihen.", "Geld verleihen (2.5%) ?"],
             Borrower = borrower,
             Amount = amount,
-        });
+        }, dated: false);
     }
 
     /// <summary>Beantwortet eine Frage im Posteingang. Liefert false, wenn es nichts (mehr) zu beantworten gibt.</summary>
