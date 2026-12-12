@@ -159,7 +159,8 @@ public class UnsolicitedOfferTests
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 24 kommt in vier Saisons kein unaufgefordertes Angebot (passiv
         // und aktiv, Vorbedingung), 25 ja. Rückschaltprobe: der alte Code mit Saat 25
         // ebenfalls grün. Die Probe hängt an der Saat.
-        var game = TestGames.Create(25);
+        // Saat 6 statt 25 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 25 kommt in vier Saisons kein Angebot (passiv und aktiv). Die Probe hängt an der Saat.
+        var game = TestGames.Create(6);
         var offers = 0;
         for (var change = 0; change < 4; change++)
         {
