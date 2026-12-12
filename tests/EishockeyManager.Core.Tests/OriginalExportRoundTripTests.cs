@@ -166,7 +166,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("CCF8", 0, 0, 0x2F, "Gruppentabelle je Platz/Teilnehmer nicht belegt"),
         new("CFFC", 0, 0, 0x17, "Teilnehmer abgeschlossener Gruppen"),
         new("CCA4", 0, 0, 0x0D, "Siegbyte 0x14 und Siege abgeschlossener Runden"),
-        new("5C4B", 0, 0, 0x7F, "Pokaltore des laufenden Tages (Reste)"),
+        // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und
+        // GameState.WorldCupRow.cs (Freundschaftsspiel).
         // Rest
         // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Übrig sind
         // Beträge in Plätzen hinter der Partnerliste der Art (Fernsehen: 5 Sender, Plätze 5–9; FILE09, FILE29–FILE31).

@@ -20,7 +20,8 @@ public sealed class HokRestfelderTests
     /// Europapokal, FILE11 DEB-Pokal), 0x5CF5 = 0 statt 3 nach den ersten Play-offs (FILE14, FILE22); 0x7AD = 1 statt 0 in der
     /// zweiten Saison ohne DEB-Pokal (FILE21). 0xA8A0 = Monat statt Monat des letzten Tageslaufs (FILE13/FILE16: 0 statt 8), 0xCFFB = 0 statt
     /// 0x10 nach dem Halbfinale der WM (FILE20), Freundschaftsspiele des letzten Amts 0 statt Deutschland – Schweden 2:1 (FILE21), Zug 0xA70E/0xA70D
-    /// = 0 statt 5 im Modus „nur Weltkugel“ (FILE11, FILE21), Über-/Unterzahl des Satzes 5 (+0x177) 0 statt 1,0,0,90,3,5 (FILE20, FILE21).
+    /// = 0 statt 5 im Modus „nur Weltkugel“ (FILE11, FILE21), Über-/Unterzahl des Satzes 5 (+0x177) 0 statt 1,0,0,90,3,5 (FILE20, FILE21), Zeile 3 von 0x5C4B 0 statt
+    /// Freundschaftsspiel 2:1 (FILE19) bzw. Tore der K.-o.-Termine (FILE20).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -40,6 +41,7 @@ public sealed class HokRestfelderTests
     [InlineData("FILE16.HOK")]
     [InlineData("FILE20.HOK")]
     [InlineData("FILE48.HOK")]
+    [InlineData("FILE19.HOK")]
     public void Export_KeepsInterpretedFields(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
@@ -61,6 +63,7 @@ public sealed class HokRestfelderTests
         Assert.Equal(original.Block("A70D")[0], exported.Block("A70D")[0]);
         foreach (var block in new[] { "D0DB", "D0D3", "D0CB", "D0C3" })
             Assert.Equal(Convert.ToHexString(original.Block(block)), Convert.ToHexString(exported.Block(block)));
+        Assert.Equal(Convert.ToHexString(original.Block("5C4B")), Convert.ToHexString(exported.Block("5C4B")));
         var record5 = OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177;
         Assert.Equal(Convert.ToHexString(original.Block("965B").AsSpan(record5, 12)), Convert.ToHexString(exported.Block("965B").AsSpan(record5, 12)));
     }
@@ -183,5 +186,22 @@ public sealed class HokRestfelderTests
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
         Assert.Equal(90, loaded.NationalPowerPlayCounts[3]);
         Assert.Equal(90, loaded.AppointNationalCoach(loaded.Managers[0]).PowerPlayCounts[3]);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Das Freundschaftsspiel lässt seine Tore in DGROUP 0x5CAB/0x5CAC stehen (0x30365); die Anmeldung der WM zum
+    /// Saisonbeginn leert sie (0x30427).
+    /// </summary>
+    [Fact]
+    public void FriendlyRow_KeptUntilCleared()
+    {
+        var game = TestGames.Create();
+        var coach = game.AppointNationalCoach(game.Managers[0]);
+        game.NationalAccount = 10_000_000;
+        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(NationalTeams.Germany + 1, home: true));
+        Assert.Equal(coach.Friendlies[^1], game.FriendlyRow);
+        Assert.Equal(coach.Friendlies[^1], SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyRow);
+        game.StartNationalSeason();
+        Assert.Null(game.FriendlyRow);
     }
 }

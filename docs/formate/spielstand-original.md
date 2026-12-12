@@ -182,7 +182,7 @@ Datei-Offsets gelten für jede Datei (feste Länge). Prüfsummen bei `0x08F09` (
 | `0x08F8C` | `5CF3` | 8 | Pokalrunde je Wettbewerb: +0 DEB-Pokal 1–5, +1 Europapokal (Auslosung 0x341AB: 1, alle Modi), +2 = 3 ab den ersten Play-offs (0x31934, Datei 0x3196A, nie gelöscht), +3 = 3 (Gruppenauslosung 0x30427); Export `OriginalExport.Cups.cs` |
 | `0x08F94` | `5CF0` | 3 |  |
 | `0x08F97` | `5CCB` | 36 | Tabelle: Vereinsindex je Liga × 12 + Platz |
-| `0x08FBB` | `5C4B` | 128 | Pokaltore des laufenden Tages (nach dem Eintragen gelöscht) |
+| `0x08FBB` | `5C4B` | 128 | Pokaltore des laufenden Tages (nach dem Eintragen gelöscht); Zeile 3 (`0x5CAB`) behält die Tore der WM-K.-o.-Termine (Sieger vorn, Marken +30 beim Sieger) bzw. vor dem ersten WM-Termin des letzten Freundschaftsspiels (0x30365); geleert von 0x30427 (WM-/Europapokal-Anmeldung, Beginn der Play-offs). Import und Export: `WorldCup`, `GameState._friendlyRow` (Schema 69) |
 | `0x0903B` | `07A9` | 8 | 0x7A9–0x7AB nächster Spieltag je Liga; 0x7AE WM-Termine, 0x7AF Europapokal-Termine, 0x7B0 Play-off-Runde (0–2) |
 | `0x09043` | `AB7B` | 5524 | Kopf-an-Kopf (+0), Serien (+0xA00), Rekordserien Manager (+0xF40), Rekordgegner (+0xF94), Rekorde (+0x1194) |
 | `0x0A5D7` | `021D` | 16 | Wettbewerbsschalter (0x227 DEB-Pokal) |
@@ -928,7 +928,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `WorldCup.Winner` | U | – | Weltmeister: Ort nicht belegt; aus dem Endspiel |
 | `WorldCup._groups` | A | `far:9657`, `CED8` | Gruppe g = Sätze 52 + 6g … (Regel 1), Paarungen wie Europapokal (Wettbewerb 0) |
 | `WorldCup._knockout` | A | `5CFB` (+0x60 = Wettbewerb 3) | Paare ab DGROUP 0x5D5B |
-| `WorldCup._knockoutMarks` | U | – | Tore und Marken der WM-K.-o.-Spiele nicht im HOK (`5C4B` nach jedem Termin leer); Import 1:0, Marke 0 `[APPROX]` |
+| `WorldCup._knockoutMarks` | B | `5C4B+0x60` | Tore und Marken der WM-K.-o.-Spiele: Zeile 3, Platz 8 · Termin + 2 · Spiel, Sieger vorn, +30 je Marke im Torbyte des Siegers (0x30E7B, Datei 0x31045–0x3119B) |
 | `WorldCup._order` | U | – | Auslosungsfolge: nicht belegt; Indexfolge |
 | `WorldCup._nextOrder` | N | – | null: am 29. April gemischte Folge der nächsten Saison (0x35EDD, Datei 0x5644E; A825, Schema 55); ein HOK nach dem 29. April führt die Sätze schon getauscht |
 | `WorldCup._slots` | U | – | leer bis zur Auslosung |

@@ -325,6 +325,7 @@ public sealed partial class GameState
         foreach (var p in lineup.Players)
             coach.CountCap(p);
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
+        FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
         EnterNationalResult(homeClub, awayClub, hg, ag, NationalMatchKind.Friendly); // 0x50283, Code 0xD (Datei 0x303BA)
         // A009: [ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht neu (kein Aufrufer
         // von 0x952C im Overlay 0xF8, Datei 0x3BF9B/0x3C05E; DOSBox FILE18 → FILE19: Werte von Verein 54 unverändert trotz
@@ -373,6 +374,7 @@ public sealed partial class GameState
         }
         NationalCoach = null;
         _nationalTurn = false;
+        ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (GameState.WorldCupRow.cs)
     }
 
     /// <summary>Nach der WM: Etat für die nächste Saison aus dem Platz des eigenen Landes (Datei 0x31293 ff.).</summary>

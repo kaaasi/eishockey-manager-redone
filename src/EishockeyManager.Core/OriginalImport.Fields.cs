@@ -33,6 +33,13 @@ public sealed partial class GameState
             SetTacticsBlockOfTurn(turn, blocks[turn]);
         // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (GameState.MatchDayFields.cs).
         DayRunMonth = save.Block("A8A0")[0];
+        // [ORIGINAL] DGROUP 0x5CAB/0x5CAC vor dem ersten WM-Termin: Tore des letzten Freundschaftsspiels (GameState.WorldCupRow.cs).
+        var row = save.Block("5C4B");
+        var slots = OriginalImport.CupSlots(save, 3);
+        FriendlyRow = save.Block("07A9")[5] == 0 && (row[0x60] | row[0x61]) != 0
+            ? new FriendlyMatch(slots[0] < clubOf.Length ? clubOf[slots[0]] : 0, slots[1] < clubOf.Length ? clubOf[slots[1]] : 0,
+                row[0x60], row[0x61], 0)
+            : null;
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (Manager.HokFields.cs).
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)

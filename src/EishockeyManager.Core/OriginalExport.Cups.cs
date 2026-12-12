@@ -63,6 +63,11 @@ public sealed partial class GameState
         DebCup?.ExportOriginal(w, slotOf, this);
         EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
         WorldCup?.ExportOriginal(w, slotOf, Clubs);
+        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
+        {
+            w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
+            w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
+        }
         if (!WorldOnly && Playoffs is { } playoffs)
             playoffs.ExportOriginal(w, slotOf);
         for (var g = 0; g < Math.Min(RelegationGroups.Count, 2); g++)
@@ -268,7 +273,7 @@ public sealed partial class WorldCup
 {
     /// <summary>
     /// Gruppen (Wettbewerb 0, Gruppe g = Sätze 52 + 6g, also <see cref="Order"/>), Paarungen/Tore 0xCED8/0xCDB8 + 0x24 · g, Termine
-    /// 0x7AE, K.-o.-Plätze 0x5D5B (24 wie <c>_slots</c>). [APPROX] Tore der K.-o.-Spiele führt das HOK nicht.
+    /// 0x7AE, K.-o.-Plätze 0x5D5B (24 wie <c>_slots</c>), Tore der K.-o.-Spiele in Zeile 3 von 0x5C4B.
     /// </summary>
     internal void ExportOriginal(OriginalSaveWriter w, int[] slotOf, IReadOnlyList<Club> clubs)
     {
@@ -289,6 +294,19 @@ public sealed partial class WorldCup
         var slots = w.Block("5CFB");
         for (var i = 0; i < _slots.Length; i++)
             slots[0x60 + i] = _slots[i] is { } c ? (byte)slotOf[c] : OriginalImport.CupSlotEnd;
+        // [ORIGINAL] Tore der K.-o.-Termine in Zeile 3 (DGROUP 0x5CAB + 8 · Termin + 2 · Spiel): 0x30E7B trägt sie ein, tauscht bei
+        // Gastsieg Tore und Plätze (Sieger vorn, Datei 0x310A6–0x310FA) und schiebt die Marken (+30) ins Torbyte des Siegers
+        // (Datei 0x31100–0x31137); vor dem Endspiel leert es die Plätze des nächsten Termins (Datei 0x3119B). FILE20 nach dem
+        // Halbfinale: 5:3 4:3 5:2 8:1 | 37:4 66:5 4:0 5:4.
+        var row = w.Block("5C4B");
+        for (var stage = 0; stage < _knockout.Count; stage++)
+            for (var k = 0; k < _knockout[stage].Count && k < 4; k++)
+            {
+                var m = _knockout[stage][k];
+                var (winner, loser) = m.Winner == m.Home ? (m.HomeGoals, m.AwayGoals) : (m.AwayGoals, m.HomeGoals);
+                row[0x60 + 8 * stage + 2 * k] = (byte)(winner + 30 * MarksOf(stage, k));
+                row[0x60 + 8 * stage + 2 * k + 1] = (byte)loser;
+            }
     }
 }
 
