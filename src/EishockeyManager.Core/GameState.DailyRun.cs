@@ -113,9 +113,10 @@ public sealed partial class GameState
                 if (listing.Player.Strain > MarketDecayAbove)
                     listing.Player.Strain -= MarketDecay;
                 TransferMarket.ReleaseBidLock(listing, Random);
-                if (TransferRules.Random16(Random, 0, 3) == 0)
+                // [ORIGINAL] Datei 0x07227–0x0726A: nur mit offener Meldung (Pool +0x1E ≠ 0) fallen Gebot und Meldung (0x4B270).
+                if (TransferRules.Random16(Random, 0, 3) == 0 && HasMessageAbout(listing.Player))
                     foreach (var bid in TransferMarket.Bids.Where(b => b.Listing == listing).ToList())
-                        TransferMarket.Decline(bid);
+                        TransferMarket.Decline(this, bid);
             }
         // [ORIGINAL] Heilung je Markt-Platz mit Pool +0x1A = Manager vor dessen Angebotswurf (Datei 0x072A0–0x072CB).
         if (!manager.Dismissed && PlayerInjuries.IsHealingDay(Counter(day)))
