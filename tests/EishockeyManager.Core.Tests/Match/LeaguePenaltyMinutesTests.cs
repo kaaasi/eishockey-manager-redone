@@ -88,7 +88,7 @@ public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
         {
             var streams = new OriginalRandom();
             streams.LRandom.Restore(state);
-            var minutes = OriginalMatch.PenaltyMinutes(effort, firstBoxSlotFree: true, streams.AsRandom());
+            var minutes = OriginalMatch.PenaltyMinutes(effort, firstBoxSlotFree: true, streams);
             if (minutes > 0)
                 penalties++;
             if (minutes == 5)

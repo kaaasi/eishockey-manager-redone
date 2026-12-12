@@ -43,7 +43,7 @@ public class GameModeTests
                 break;
             game.StartNextSeason();
         }
-        parts.Add($"R{game.Random.Next()}"); // CupRandom entfällt
+        parts.Add($"R{game.OriginalRandom.Next()}"); // CupRandom entfällt
         return string.Join("|", parts);
     }
 
@@ -533,7 +533,7 @@ public class GameModeTests
     // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
     // Originalsollwert, nur interner Abdruck. Rückschaltprobe: ohne die Änderung alte Werte.
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // Sollwert neu: übrige Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom des Originals.
     // Nachrichten: neu – jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf
     // einen Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Kein
     // Originalsollwert, nur interner Abdruck.

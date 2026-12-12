@@ -155,12 +155,12 @@ public sealed class ZusehenWatchTests
         var opponents = game.Clubs.Where(c => c.Index != 2 && c.League == managed.League).ToList();
         game.ToggleWatch(opponents[0]);
         game.ToggleWatch(opponents[0]);
-        MatchEngine.PlayWithEvents(game, opponents[0], opponents[1], MatchCompetition.League, knockOut: false, new Random(1));
+        MatchEngine.PlayWithEvents(game, opponents[0], opponents[1], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         var row = Assert.Single(game.LiveScoreboard!.Rows);
         Assert.Equal((opponents[0].Index, opponents[1].Index), (row.HomeClub, row.AwayClub));
 
         Assert.Equal(0, game.ToggleWatch(managed)); // 2 → 0
-        MatchEngine.PlayWithEvents(game, managed, opponents[2], MatchCompetition.League, knockOut: false, new Random(2));
+        MatchEngine.PlayWithEvents(game, managed, opponents[2], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(2));
         Assert.Single(game.LiveScoreboard!.Rows);
         Assert.Null(game.LiveScoreboard.RowOf(managed.Index));
     }

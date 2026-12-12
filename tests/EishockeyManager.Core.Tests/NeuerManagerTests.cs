@@ -224,8 +224,8 @@ public class NeuerManagerTests
 
         Assert.Equal(a.AddManager(Newcomer()).ClubIndex, b.AddManager(Newcomer()).ClubIndex);
         Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
-        Assert.NotEqual(c.Random.Capture(), a.Random.Capture());
-        Assert.Equal(b.Random.Next(), a.Random.Next());
+        Assert.NotEqual(c.OriginalRandom.Capture(), a.OriginalRandom.Capture());
+        Assert.Equal(b.OriginalRandom.Next(), a.OriginalRandom.Next());
     }
 
     /// <summary>Originaldaten: Verein der 2. Liga (SV BAYREUTH, 23) kommt in Saison 1 dazu und spielt in der Bundesliga.</summary>

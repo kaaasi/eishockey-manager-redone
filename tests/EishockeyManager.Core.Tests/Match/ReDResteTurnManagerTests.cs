@@ -35,7 +35,7 @@ public class ReDResteTurnManagerTests
     {
         var (_, team, register) = NationTeam(appoint: true);
         Assert.Equal(NationalCoach.ManagerRecord, team.ManagerSlot);
-        OriginalMinutes.DrainEnergy(team, new Random(1));
+        OriginalMinutes.DrainEnergy(team, OriginalRandom.FromSeed(1));
         Assert.Equal(5, register.Manager);
     }
 
@@ -45,7 +45,7 @@ public class ReDResteTurnManagerTests
     {
         var (_, team, register) = NationTeam(appoint: false);
         Assert.Null(team.ManagerSlot);
-        OriginalMinutes.DrainEnergy(team, new Random(1));
+        OriginalMinutes.DrainEnergy(team, OriginalRandom.FromSeed(1));
         Assert.Equal(0, register.Manager);
     }
 

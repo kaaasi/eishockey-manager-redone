@@ -127,7 +127,7 @@ public class RngTwinProbeTests
     internal static string Fingerprint(GameState game)
     {
         var sb = Dump(game);
-        sb.Append(game.Random.Next()).Append('|')
+        sb.Append(game.OriginalRandom.Next()).Append('|')
           .Append(game.ComputerSquadRandom.Next());
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16];
     }

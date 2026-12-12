@@ -110,11 +110,11 @@ public class BoardContractConstructionTests
     {
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
-        var replica = OriginalStreamRandom.FromState(game.Random.Capture());
+        var replica = OriginalRandom.FromState(game.OriginalRandom.Capture());
         Call(game, "ForgiveBuilders", me);
         for (var p = 0; p < Stadium.ProjectCount; p++)
             SquadSetup.Between(replica, 0, 10);
-        Assert.Equal(replica.Next(), game.Random.Next());
+        Assert.Equal(replica.Next(), game.OriginalRandom.Next());
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public class BoardContractConstructionTests
                 oracle.Ads(oracle.Managers[i]).Offers[AdSlotKind.Bande].Values.Select(o => o.MonthlyAmount),
                 game.Ads(game.Managers[i]).Offers[AdSlotKind.Bande].Values.Select(o => o.MonthlyAmount));
         }
-        Assert.Equal(oracle.Random.Next(), game.Random.Next());
+        Assert.Equal(oracle.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
 
     /// <summary>

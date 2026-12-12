@@ -152,7 +152,7 @@ public class ManagerPairingLinesTests(ITestOutputHelper output)
         MatchEngine.PrepareMatch(game, home, away, homeTeam, awayTeam);
         var rules = new MatchRules(ManagerMatch: true);
         var report = new MatchReport();
-        var random = new Random(seed);
+        var random = OriginalRandom.FromSeed(seed);
         var lines = new System.Text.StringBuilder[4];
         for (var i = 0; i < 4; i++)
             lines[i] = new System.Text.StringBuilder();

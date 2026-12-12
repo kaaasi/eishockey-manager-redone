@@ -11,7 +11,7 @@ namespace EishockeyManager.Core.Tests;
 public class PowerPlayCountersTests
 {
     /// <summary>Liefert vorgegebene Werte (geprüft gegen die Grenzen), danach immer das Minimum.</summary>
-    private sealed class ScriptedRandom(params int[] values) : Random(0)
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
 

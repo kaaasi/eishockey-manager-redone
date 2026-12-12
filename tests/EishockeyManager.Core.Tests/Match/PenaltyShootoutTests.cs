@@ -9,7 +9,7 @@ namespace EishockeyManager.Core.Tests;
 public class PenaltyShootoutTests
 {
     /// <summary>Liefert vorgegebene Werte (geprüft gegen die Grenzen) und merkt sich die Grenzen jedes Zugs.</summary>
-    private sealed class ScriptedRandom(params int[] values) : Random(0)
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -55,7 +55,7 @@ public class PenaltyShootoutTests
         {
             var opponent = game.Clubs[(club.Index + 1 + seed % 11) % 12];
             var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.DebCup, knockOut: true,
-                new Random(seed));
+                OriginalRandom.FromSeed(seed));
             if (report.HomeGoals != report.AwayGoals)
             {
                 Assert.Null(report.ShootoutGoals);
@@ -82,7 +82,7 @@ public class PenaltyShootoutTests
         for (var seed = 0; seed < 40; seed++)
         {
             var report = MatchEngine.PlayWithEvents(game, club, game.Clubs[(club.Index + 1) % 12], MatchCompetition.League,
-                knockOut: false, new Random(seed));
+                knockOut: false, OriginalRandom.FromSeed(seed));
             Assert.Null(report.ShootoutGoals);
             Assert.Null(report.ShootoutHomeWins);
         }

@@ -35,7 +35,7 @@ public class WithoutManagerFastPathTests
                 case MatchCompetition.EuropeanCup: game.Options.ShowEuropeanCup = display; break;
                 default: game.Options.ShowWorldCup = display; break;
             }
-            var random = new Random(7);
+            var random = OriginalRandom.FromSeed(7);
             MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], competition, knockOut: false, random);
             return random.Next();
         }
@@ -60,7 +60,7 @@ public class WithoutManagerFastPathTests
             var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
             var clubs = game.Clubs.Where(c => c.Index < 12 && !managed.Contains(c.Index)).Take(2).ToList();
             game.Options.ShowWorldCup = display;
-            var random = new Random(7);
+            var random = OriginalRandom.FromSeed(7);
             MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], MatchCompetition.WorldCup, knockOut: true, random);
             return random.Next();
         }
@@ -91,7 +91,7 @@ public class WithoutManagerFastPathTests
         {
             OriginalMinutes.FastCupCalls = 0;
             OriginalMinutes.MinuteLoopCalls = 0;
-            MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], competition, knockOut, new Random(7));
+            MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], competition, knockOut, OriginalRandom.FromSeed(7));
             return (OriginalMinutes.FastCupCalls, OriginalMinutes.MinuteLoopCalls);
         }
 

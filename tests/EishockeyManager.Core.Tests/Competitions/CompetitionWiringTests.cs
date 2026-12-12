@@ -77,7 +77,7 @@ public class CompetitionWiringTests
             var home = new LiveTeam { Defense = new(99, 99, 99), Attack = new(99, 99, 99), Energy = 90, Effort = 60 };
             var away = new LiveTeam { Defense = new(1, 1, 1), Attack = new(1, 1, 1), Energy = 90, Effort = 60 };
             var report = new MatchReport { HomeGoals = 1, AwayGoals = 2 };
-            OriginalMinutes.PlayMinute(home, away, new MatchRules(ManagerMatch: true), 59, 60, report, new Random(seed));
+            OriginalMinutes.PlayMinute(home, away, new MatchRules(ManagerMatch: true), 59, 60, report, OriginalRandom.FromSeed(seed));
             if (report.HomeGoals != 2 || report.AwayGoals != 2)
                 continue;
             equalized++;
@@ -131,7 +131,7 @@ public class CompetitionWiringTests
         var q = players[1];
         q.ContractYears = 3;
         var demandQ = Contracts.DemandAfterYears(game, manager, q, 2)!.Value;
-        var twin = OriginalStreamRandom.FromState(game.Random.Capture());
+        var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
         Assert.Equal(NegotiationResult.NotInterested, Contracts.Negotiate(game, manager, q, 2, demandQ - 1, false, demandFilled: false));
         Assert.Equal(SquadSetup.Between(twin, 10, 18), q.NegotiationLock); // nur der Zug der Sperre (0x4AD3E)
     }

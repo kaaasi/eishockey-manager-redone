@@ -17,7 +17,7 @@ public sealed class LiveTastenTests
         return Core.NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static LiveMatchDay Begin(GameState game, Random random, bool knockOut) =>
+    private static LiveMatchDay Begin(GameState game, RandomSource random, bool knockOut) =>
         LiveMatchDay.Begin(game, Enumerable.Range(0, 6)
             .Select(i => new LiveFixture(game.Clubs[2 * i], game.Clubs[2 * i + 1], MatchCompetition.League, knockOut, random)));
 
@@ -25,8 +25,8 @@ public sealed class LiveTastenTests
     [Fact]
     public void Skip_NoPairingComputed_NoRandomDrawn()
     {
-        var randomA = new Random(7);
-        var randomB = new Random(7);
+        var randomA = OriginalRandom.FromSeed(7);
+        var randomB = OriginalRandom.FromSeed(7);
         var a = Begin(NewGame(3), randomA, knockOut: false);
         Begin(NewGame(3), randomB, knockOut: false);
         for (var m = 1; m <= 4; m++)
@@ -50,7 +50,7 @@ public sealed class LiveTastenTests
         var found = false;
         for (var seed = 0; seed < 40 && !found; seed++)
         {
-            var day = Begin(NewGame(seed), new Random(seed), knockOut: true);
+            var day = Begin(NewGame(seed), OriginalRandom.FromSeed(seed), knockOut: true);
             while (day.Minute < 59)
                 day.Step();
             if (day.Matches.All(m => m.Report.HomeGoals != m.Report.AwayGoals))

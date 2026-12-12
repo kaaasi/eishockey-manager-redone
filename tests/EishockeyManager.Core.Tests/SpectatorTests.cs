@@ -9,17 +9,15 @@ namespace EishockeyManager.Core.Tests;
 public class SpectatorTests
 {
     /// <summary>random(a, b) liefert immer die untere Grenze – macht die Formel von Hand nachrechenbar.</summary>
-    private sealed class MinRandom : Random
+    private sealed class MinRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
-        public override double NextDouble() => 0;
     }
 
     /// <summary>random(a, b) liefert immer die obere Grenze.</summary>
-    private sealed class MaxRandom : Random
+    private sealed class MaxRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => maxValue - 1;
-        public override double NextDouble() => 0.999;
     }
 
     [Fact]
@@ -106,7 +104,7 @@ public class SpectatorTests
     [Fact]
     public void Attendance_StaysBetweenFiftyAndCapacity()
     {
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         var stadium = Stadium.ForLeague(League.ZweiteLiga);
         for (var i = 0; i < 2000; i++)
         {

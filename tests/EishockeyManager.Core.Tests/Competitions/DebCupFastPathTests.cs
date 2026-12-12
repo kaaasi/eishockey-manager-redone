@@ -20,10 +20,10 @@ public class DebCupFastPathTests
         int stayed = 0, rolled = 0;
         for (var seed = 0; seed < 3000; seed++)
         {
-            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: false, new Random(seed));
+            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: false, OriginalRandom.FromSeed(seed));
             if (plain.Home != plain.Away)
                 continue;
-            var deb = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, new Random(seed),
+            var deb = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, OriginalRandom.FromSeed(seed),
                 debCup: true);
             Assert.True(deb.Shootout);
             Assert.Equal(plain.Home, deb.Tie);
@@ -32,7 +32,7 @@ public class DebCupFastPathTests
             rolled++;
             if (deb.Home == deb.Away)
                 stayed++;
-            var other = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, new Random(seed));
+            var other = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, OriginalRandom.FromSeed(seed));
             Assert.NotEqual(other.Home, other.Away);
         }
         Assert.True(rolled > 50);
@@ -95,7 +95,7 @@ public class DebCupFastPathTests
         int shootouts = 0, stayed = 0;
         for (var seed = 0; seed < 400 && stayed < 3; seed++)
         {
-            var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, OriginalRandom.FromSeed(seed));
             Assert.True(report.FastCupPath);
             if (report.ShootoutGoals is not { } goals)
                 continue;
@@ -129,18 +129,18 @@ public class DebCupFastPathTests
         int clear = 0, changed = 0;
         for (var seed = 0; seed < 2000; seed++)
         {
-            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, new Random(seed),
+            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, OriginalRandom.FromSeed(seed),
                 debCup: true);
             if (plain.Shootout)
             {
                 var tieRoll = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true,
-                    new Random(seed), debCup: true, debExtraRoll: true);
+                    OriginalRandom.FromSeed(seed), debCup: true, debExtraRoll: true);
                 Assert.Equal(plain, tieRoll); // eigener Gleichstand: wie ohne offene Paarung dahinter
                 continue;
             }
             clear++;
             Assert.NotEqual(plain.Home, plain.Away);
-            var extra = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, new Random(seed),
+            var extra = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, OriginalRandom.FromSeed(seed),
                 debCup: true, debExtraRoll: true);
             Assert.True(extra.Shootout);
             Assert.Equal((plain.Home, plain.Away), (extra.Tie, extra.AwayBeforeRoll));
@@ -231,7 +231,7 @@ public class DebCupFastPathTests
         var rolledClear = 0;
         for (var seed = 0; seed < 200 && rolledClear < 3; seed++)
         {
-            var report = MatchEngine.PlayWithEvents(game, Home(first), Away(first), MatchCompetition.DebCup, knockOut: true, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, Home(first), Away(first), MatchCompetition.DebCup, knockOut: true, OriginalRandom.FromSeed(seed));
             Assert.True(report.FastCupPath);
             if (report.HomeGoals == report.AwayGoals || report.ShootoutGoals is not { } goals)
                 continue;

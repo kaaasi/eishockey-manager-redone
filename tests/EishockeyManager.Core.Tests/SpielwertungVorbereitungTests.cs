@@ -22,7 +22,7 @@ public class SpielwertungVorbereitungTests
         return game;
     }
 
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
     /// <summary>
     /// Manager 0 hat den Heimverein, der Gastverein von Manager 1 ist nicht spielfähig: Manager 0 zieht Zuschauer und Reihen vor
@@ -38,7 +38,7 @@ public class SpielwertungVorbereitungTests
         foreach (var p in home.Players)
             p.PlayedLine = 0;
 
-        var twin = Copy(game.Random);
+        var twin = Copy(game.OriginalRandom);
         var tableMatchDay = game.PlayedMatchDays + 1;
         var spectators = game.Spectators(home, away, game.Finance(m0).Stadium, tableMatchDay, twin, 0, m0.Level);
         var players = home.Players.ToList();
@@ -48,17 +48,17 @@ public class SpielwertungVorbereitungTests
                     : 0)
             .ToList();
 
-        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(1));
+        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
         Assert.Equal((2, 0), (report.HomeGoals, report.AwayGoals));
-        Assert.Equal(twin.Capture(), game.Random.Capture());
+        Assert.Equal(twin.Capture(), game.OriginalRandom.Capture());
         Assert.Equal(expectedLines, players.Select(p => p.PlayedLine).ToList());
         Assert.Contains(expectedLines, l => l != 0);
 
         var (money0, money1) = (m0.Money, m1.Money);
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         game.SettleHomeMatch(home.Index, away.Index, tableMatchDay, 0, leagueMatch: true);
-        Assert.Equal(state, game.Random.Capture()); // vorbereitet: die Abrechnung zieht nicht mehr
+        Assert.Equal(state, game.OriginalRandom.Capture()); // vorbereitet: die Abrechnung zieht nicht mehr
         Assert.Equal((long)spectators * game.Finance(m0).Stadium.TicketPrice, m0.Money - money0);
         Assert.Equal(-GameState.ShortHandedPenalty, m1.Money - money1);
         Assert.Equal(game.GateCounts.Prepared, game.GateCounts.Settled);
@@ -79,15 +79,15 @@ public class SpielwertungVorbereitungTests
         var (first, second) = (game.Clubs[m0.ClubIndex], game.Clubs[m1.ClubIndex]);
         first.ForfeitsMatch = true;
         var (home, away) = firstManagerAway ? (second, first) : (first, second);
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
 
-        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(1));
+        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
-        Assert.Equal(state, game.Random.Capture());
+        Assert.Equal(state, game.OriginalRandom.Capture());
 
         var (money0, money1) = (m0.Money, m1.Money);
         game.SettleHomeMatch(home.Index, away.Index, game.PlayedMatchDays + 1, 0, leagueMatch: true);
-        Assert.Equal(state, game.Random.Capture());
+        Assert.Equal(state, game.OriginalRandom.Capture());
         Assert.Equal(-GameState.ShortHandedPenalty, m0.Money - money0);
         Assert.Equal(0, m1.Money - money1);
         Assert.Equal(0, game.UnsettledGates);
@@ -120,7 +120,7 @@ public class SpielwertungVorbereitungTests
         var homeBefore = home.Players.ToDictionary(p => p, p => (p.Games, p.CupGames, p.EuropeGames));
         var awayBefore = away.Players.Select(p => (p.Games, p.CupGames, p.EuropeGames)).ToList();
 
-        var report = MatchEngine.PlayWithEvents(game, home, away, competition, knockOut: false, new Random(1));
+        var report = MatchEngine.PlayWithEvents(game, home, away, competition, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
 
         var cup = competition == MatchCompetition.DebCup ? 1 : 0;
@@ -159,7 +159,7 @@ public class SpielwertungVorbereitungTests
         var homeBefore = home.Players.ToDictionary(p => p, p => (p.Games, p.CupGames, p.EuropeGames));
         var awayBefore = away.Players.Select(p => (p.Games, p.CupGames, p.EuropeGames)).ToList();
 
-        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.EuropeanCup, knockOut: false, new Random(1));
+        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.EuropeanCup, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
 
         foreach (var p in home.Players)
@@ -192,7 +192,7 @@ public class SpielwertungVorbereitungTests
             p.Strain = 10;
         var before = players.Select(p => p.Games).ToList();
 
-        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(1));
+        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
         Assert.Equal(before, players.Select(p => p.Games).ToList());
         Assert.All(players, p => Assert.Equal(10, p.Strain));

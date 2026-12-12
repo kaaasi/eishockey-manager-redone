@@ -48,8 +48,8 @@ public sealed partial class GameState
         if (manager.Money <= price)
             return TalentSearchStart.NotEnoughMoney;
         Book(manager, FinanceCategory.Talentsuche, -price);
-        var ticks = TransferRules.Random16(Random, TalentScout.MinTicks, TalentScout.MaxTicks);
-        if (TransferRules.Random16(Random, 0, 3) == 0)
+        var ticks = TransferRules.Random16(OriginalRandom, TalentScout.MinTicks, TalentScout.MaxTicks);
+        if (TransferRules.Random16(OriginalRandom, 0, 3) == 0)
             ticks += TalentScout.ExtraTicks;
         finance.TalentSearch = new TalentSearch { TicksLeft = ticks };
         return TalentSearchStart.Started;
@@ -62,10 +62,10 @@ public sealed partial class GameState
     /// </summary>
     private void RollTalentSearchPrice(Manager manager)
     {
-        if (TransferRules.Random16(Random, 0, 1) == 0)
+        if (TransferRules.Random16(OriginalRandom, 0, 1) == 0)
             return;
         Finance(manager).TalentPrice = TalentScout.PriceBase
-            + TalentScout.PriceStep * TransferRules.Random16(Random, 0, TalentScout.PriceSteps);
+            + TalentScout.PriceStep * TransferRules.Random16(OriginalRandom, 0, TalentScout.PriceSteps);
     }
 
     /// <summary>
@@ -86,12 +86,12 @@ public sealed partial class GameState
             if (finance.TalentSearch is not { } search || --search.TicksLeft > 0)
                 continue;
             finance.TalentSearch = null;
-            if (TransferRules.Random16(Random, 0, TalentScout.SuccessDie(manager.Level)) != 0)
+            if (TransferRules.Random16(OriginalRandom, 0, TalentScout.SuccessDie(manager.Level)) != 0)
             {
                 Notify(manager, "Ihr Talentspäher gibt die", "Suche ohne Erfolg auf... Pech...");
                 continue;
             }
-            var s = TransferRules.Random16(Random, TalentScout.MinStrength, TalentScout.MaxStrength);
+            var s = TransferRules.Random16(OriginalRandom, TalentScout.MinStrength, TalentScout.MaxStrength);
             if (JoinScoutedTalent(manager, s) is not null)
                 Notify(manager, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.");
         }
@@ -122,7 +122,7 @@ public sealed partial class GameState
     /// random(3, 12) · 16 + random(3, 12); Gehalt +0x28 = Wert(Gehalt) · 80 / 100; Preis +0x2C = Wert(Preis); Laufzeit +0x0B =
     /// random(2, 3). Name, Talent (+0x12) und Rolle bleiben die des Poolspielers.
     /// (A388, A675): Alle Würfe der Funktion ziehen in dieser Reihenfolge aus dem gemeinsamen Strom
-    /// <see cref="Random"/> – Poolindex (Datei 0x06DAE), Alter, Form, Technik, Kondition (0x06DE9–0x06E62), Energie und
+    /// <see cref="OriginalRandom"/> – Poolindex (Datei 0x06DAE), Alter, Form, Technik, Kondition (0x06DE9–0x06E62), Energie und
     /// Tendenz in 0x42CB1 (Aufruf Datei 0x06EB9; 0x42E4C, 0x42E6B → 0x4907A), +0x19 (0x06F02, 0x06F16), Laufzeit (0x06F80).
     /// A827: [ORIGINAL] +0x28 = Wert(Gehalt) · Prozent / 100 (Datei 0x06F27–0x06F5A, 0x14C7:0x70 Art 1), dann
     /// +0x2C = Wert(Preis) (Datei 0x06F5E–0x06F74, Art 0; <see cref="Player.PurchasePrice"/>, Listenpreis beim Verkauf); beide
@@ -141,7 +141,7 @@ public sealed partial class GameState
     {
         if (OwnedPlayers(manager) >= TalentScout.MaxOwned)
             return null;
-        var random = Random; // [ORIGINAL] ein Generator (0x99F:0x847) für alle Würfe von 0x06D7F, siehe oben
+        var random = OriginalRandom; // [ORIGINAL] ein Generator (0x99F:0x847) für alle Würfe von 0x06D7F, siehe oben
         var club = Clubs[manager.ClubIndex];
         var slot = DrawFreePoolSlot(random);
         var p = slot?.Player ?? NewTalent(random);
@@ -189,7 +189,7 @@ public sealed partial class GameState
     public List<Player> JoinSeasonEndYouth(Manager manager, int aprilYear)
     {
         var joined = new List<Player>();
-        var random = Random;
+        var random = OriginalRandom;
         var count = TransferRules.Random16(random, 0, SeasonEndYouth.MaxCount);
         if (TransferRules.Random16(random, 0, 1) != 0)
             count = 0;
@@ -208,7 +208,7 @@ public sealed partial class GameState
     public List<Player> JoinSeasonEndYouth(int aprilYear) =>
         ActiveManagers.SelectMany(m => JoinSeasonEndYouth(m, aprilYear)).ToList();
 
-    private PoolSlot? DrawFreePoolSlot(Random random)
+    private PoolSlot? DrawFreePoolSlot(RandomSource random)
     {
         var pool = TransferMarket.Pool;
         if (pool.Count == 0)
@@ -227,7 +227,7 @@ public sealed partial class GameState
         }
     }
 
-    private Player NewTalent(Random random)
+    private Player NewTalent(RandomSource random)
     {
         var role = (PlayerRole)TransferRules.Random16(random, 0, 2);
         var name = PlayerFactory.TalentName(Clubs.SelectMany(c => c.Players).ToList(), random);

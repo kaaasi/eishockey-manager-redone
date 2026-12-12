@@ -34,7 +34,7 @@ public class A1050KaderlaufTests
     /// <summary>Anzahl der Würfe aus dem gemeinsamen Strom zwischen zwei Zuständen (höchstens 50).</summary>
     private static int Draws(OriginalRandomState from, OriginalRandomState to)
     {
-        var r = OriginalStreamRandom.FromState(from);
+        var r = OriginalRandom.FromState(from);
         for (var n = 0; n <= 50; n++)
         {
             if (r.Capture().Equals(to))
@@ -171,9 +171,9 @@ public class A1050KaderlaufTests
         (p.Age, p.ContractYears, p.Notice) = (25, 2, ContractNotice.None);
         var slot = SlotOf(game, p);
 
-        var before = game.Random.Capture();
+        var before = game.OriginalRandom.Capture();
         game.RenewAgedPoolPlayer(slot);
-        Assert.Equal(1, Draws(before, game.Random.Capture()));
+        Assert.Equal(1, Draws(before, game.OriginalRandom.Capture()));
         Assert.Same(p, slot.Player);
         Assert.Contains(p, club.Players);
     }
@@ -187,18 +187,18 @@ public class A1050KaderlaufTests
         var p = Regular(game, club);
         var slot = SlotOf(game, p);
 
-        var before = game.Random.Capture();
+        var before = game.OriginalRandom.Capture();
         game.RenewAgedPoolPlayer(slot, turn: 1);
-        Assert.Equal(0, Draws(before, game.Random.Capture()));
+        Assert.Equal(0, Draws(before, game.OriginalRandom.Capture()));
 
         var invalid = Regular(game, club, 1);
         invalid.InjuredGames = PlayerInjuries.Permanent;
         var invalidSlot = SlotOf(game, invalid);
-        before = game.Random.Capture();
+        before = game.OriginalRandom.Capture();
         game.RenewAgedPoolPlayer(invalidSlot, turn: 0);
         // ohne random(37, 42): der Datumswurf der Meldung Art 6 (0x4B2F6 über Datei 0x2790B, Wurf 0x4B33E) und die vier Würfe
         // der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
-        Assert.Equal(5, Draws(before, game.Random.Capture()));
+        Assert.Equal(5, Draws(before, game.OriginalRandom.Capture()));
         Assert.DoesNotContain(invalid, club.Players);
     }
 

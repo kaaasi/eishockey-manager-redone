@@ -132,7 +132,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             StartSeason(game, null);
         }
         else
-            StartSeason(game, game.Random);
+            StartSeason(game, order => Mix(order, game.OriginalRandom));
     }
 
     /// <summary>
@@ -176,8 +176,8 @@ public sealed partial class WorldCup : ISeasonCompetition
         }
     }
 
-    /// <param name="mix">Quelle der Länderreihenfolge (<see cref="Mix"/>); null beim Saisonwechsel (schon am 29. April gemischt).</param>
-    internal void StartSeason(GameState game, Random? mix)
+    /// <param name="mix">Mischung der Länderreihenfolge; null beim Saisonwechsel (schon am 29. April gemischt).</param>
+    internal void StartSeason(GameState game, Action<IList<int>>? mix)
     {
         _groups.Clear();
         _knockout.Clear();
@@ -185,8 +185,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         Array.Fill(_slots, null);
         Winner = null;
         Ranking = [];
-        if (mix is not null)
-            Mix(_order, mix);
+        mix?.Invoke(_order);
         _groups.Add(new CupGroup(1, _order.Take(GroupSize).ToList()));
         _groups.Add(new CupGroup(2, _order.Skip(GroupSize).ToList()));
         game.StartNationalSeason();
@@ -220,8 +219,26 @@ public sealed partial class WorldCup : ISeasonCompetition
         return null;
     }
 
-    /// <summary>Wie <see cref="Mix(IList{int}, LRandom)"/> mit festgehaltenen Zügen des Startpfads (<see cref="OriginalStartMix.CountrySource"/>).</summary>
-    public static void Mix(IList<int> order, Random random)
+    /// <summary>
+    /// Wie <see cref="Mix(IList{int}, LRandom)"/> mit festgehaltenen Zügen des Startpfads (<see cref="OriginalStartMix.CountryDraws"/>,
+    /// schon um den ersten Ländersatz verschoben): je Tausch zwei Plätze; zieht nichts.
+    /// </summary>
+    public static void Mix(IList<int> order, IReadOnlyList<int> draws)
+    {
+        if (draws.Count < Swaps * 2)
+            throw new ArgumentException($"Die Mischung braucht {Swaps * 2} Züge, nicht {draws.Count}.", nameof(draws));
+        for (var n = 0; n < Swaps; n++)
+        {
+            var a = draws[2 * n];
+            var b = draws[2 * n + 1];
+            if ((uint)a >= order.Count || (uint)b >= order.Count)
+                throw new ArgumentOutOfRangeException(nameof(draws), $"Festgehaltener Zug außerhalb 0 … {order.Count - 1}.");
+            (order[a], order[b]) = (order[b], order[a]);
+        }
+    }
+
+    /// <summary>[APPROX] Mischung ohne Vormischung vom 29. April (siehe <see cref="StartSeason(GameState)"/>) aus dem rand-Strom.</summary>
+    private static void Mix(IList<int> order, RandomSource random)
     {
         for (var n = 0; n < Swaps; n++)
         {
@@ -239,7 +256,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         var date = DateIndex(day);
         if (date < 0 || Winner is not null)
             return;
-        var random = game.Random; // Gemeinsamer Strom
+        var random = game.OriginalRandom; // Gemeinsamer Strom
         game.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (GameState.WorldCupRow.cs)
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins

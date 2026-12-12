@@ -30,14 +30,14 @@ public static partial class OriginalMinutes
     ///   Gleichstand + Penaltytore).</item>
     /// </list>
     /// Im Zweig mit Bit 7 je Schuss die Torszene 0x130:0x7F (Datei 0x394C5; Szenenwahl und Schüsse siehe
-    /// <see cref="Shootout(Random, bool, MatchReport, GameOptions)"/>). [APPROX] Das Remake führt die Penaltytore getrennt
+    /// <see cref="Shootout(RandomSource, bool, MatchReport, GameOptions)"/>). [APPROX] Das Remake führt die Penaltytore getrennt
     /// (<see cref="MatchReport.ShootoutGoals"/>), der Spielstand bleibt der Gleichstand.
     /// </summary>
     /// <param name="watched">Heim- oder Gastverein zum Zusehen markiert (<see cref="Club.WatchedLive"/>).</param>
-    public static (int Home, int Away) Shootout(Random random, bool watched = false) => Shootout(random, watched, null, null);
+    public static (int Home, int Away) Shootout(RandomSource random, bool watched = false) => Shootout(random, watched, null, null);
 
     /// <summary>
-    /// Penaltyschießen wie <see cref="Shootout(Random, bool)"/>; im Zweig mit Anzeige die Schüsse an <paramref name="report"/>
+    /// Penaltyschießen wie <see cref="Shootout(RandomSource, bool)"/>; im Zweig mit Anzeige die Schüsse an <paramref name="report"/>
     /// (<see cref="ShootoutShots"/>). A472/T7 (<c>docs/analyse/torszene-dauer.md</c> §6):
     /// [ORIGINAL] Je Schuss ruft 0x3901B die Torszene 0x53C57 mit Art = Treffer, Penalty-Kennzeichen 1 und Minute 0x78
     /// (Datei 0x39479–0x394C5). Mit Darstellung <c>[0x226]</c> ≠ 0 läuft sie auf dem eigenen Eis des Penaltyschießens
@@ -46,7 +46,7 @@ public static partial class OriginalMinutes
     /// random(2, Penalty)). [APPROX] Der Torschütze 0x541D9 (Art 0/1, ohne Bedingung) zieht im Original danach weiter; das
     /// Remake zieht dort wie bisher nichts.
     /// </summary>
-    public static (int Home, int Away) Shootout(Random random, bool watched, MatchReport? report, GameOptions? options)
+    public static (int Home, int Away) Shootout(RandomSource random, bool watched, MatchReport? report, GameOptions? options)
     {
         var first = OriginalMatch.Rnd(random, 0, 1);
         int home, away;
@@ -68,7 +68,7 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>Schussfolge des Zweigs mit Anzeige (A101, siehe <see cref="Shootout"/>).</summary>
-    private static (int Home, int Away) ShotByShot(Random random, int first, List<ShootoutShot> shots, bool scenes)
+    private static (int Home, int Away) ShotByShot(RandomSource random, int first, List<ShootoutShot> shots, bool scenes)
     {
         var goals = new int[2];
         var side = first;

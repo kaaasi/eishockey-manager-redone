@@ -120,7 +120,7 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
 
 
     /// <summary>Spielt Runde <paramref name="round"/>: Unentschieden sind möglich (Gruppenspiel, kein Penaltyschießen).</summary>
-    public IReadOnlyList<KnockoutMatch> Play(int round, int day, GameState game, Random random)
+    public IReadOnlyList<KnockoutMatch> Play(int round, int day, GameState game, RandomSource random)
     {
         var clubs = game.Clubs;
         // [ORIGINAL] je Minute alle Paarungen der Gruppe (0x37A62 Pokalzeile 1,

@@ -196,16 +196,15 @@ public class MarketCycleTests
     }
 
     /// <summary>random(a, b) liefert immer a.</summary>
-    private sealed class Lowest : Random
+    private sealed class Lowest : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
         public override int Next(int maxValue) => 0;
         public override int Next() => 0;
-        public override double NextDouble() => 0;
     }
 
     /// <summary>random(a, b) liefert der Reihe nach die vorgegebenen Werte und merkt sich die Grenzen.</summary>
-    private sealed class Sequence(params int[] values) : Random
+    private sealed class Sequence(params int[] values) : RandomSource
     {
         private int _next;
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -216,7 +215,6 @@ public class MarketCycleTests
         }
         public override int Next(int maxValue) => Next(0, maxValue);
         public override int Next() => Next(0, int.MaxValue);
-        public override double NextDouble() => 0;
     }
 
     /// <summary>

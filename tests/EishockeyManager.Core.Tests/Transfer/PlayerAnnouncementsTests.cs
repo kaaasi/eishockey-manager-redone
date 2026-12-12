@@ -10,12 +10,11 @@ namespace EishockeyManager.Core.Tests;
 public class PlayerAnnouncementsTests
 {
     /// <summary>random(a, b) = a.</summary>
-    private sealed class Lowest : Random
+    private sealed class Lowest : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
         public override int Next(int maxValue) => 0;
         public override int Next() => 0;
-        public override double NextDouble() => 0;
     }
 
     private static Player Skater(int age, int condition = 50, int technique = 50) =>

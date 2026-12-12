@@ -40,7 +40,7 @@ public class StrainFieldTests
         var p = P(PlayerRole.Defender, before);
         var plan = new TrainingPlan();
         plan.Prepare(2);
-        var outcome = TrainingRules.Apply(p, plan, 2, new Random(1));
+        var outcome = TrainingRules.Apply(p, plan, 2, OriginalRandom.FromSeed(1));
         Assert.Equal(0, outcome.Recovery);
         Assert.Equal(after, p.Strain);
     }
@@ -98,7 +98,7 @@ public class StrainFieldTests
         var bench = club.Players.Where(p => !club.Lineup.Players.Contains(p)).Take(2).ToArray();
         bench[0].Strain = 220;
         bench[1].Strain = 10;
-        var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, new Random(5));
+        var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(5));
         Assert.False(report.Forfeit);
         Assert.Equal(150, bench[0].Strain);
         Assert.Equal(50, bench[1].Strain);

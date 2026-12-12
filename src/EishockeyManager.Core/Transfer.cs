@@ -216,11 +216,11 @@ public sealed partial class TransferMarket
         // einem Managerverein (Datei 0x27DE3–0x27E9D) gibt nur den Kaderplatz frei (0x108:0x48 = Datei 0x425B6, ohne Pool +0x1A);
         // der Spieler ist ganz verloren, der Listenwechsel zieht nur Besitzer 6. Beleg FILE44 → FILE46: KJELLBERG weder im Kader
         // noch auf der Liste, Pool +0x1A = 0.
-        StartPoolSeason(game, game.Random);
+        StartPoolSeason(game, game.OriginalRandom);
         // [ORIGINAL] 0x07C7E nach den neuen Namen; Teil des Tageslaufs 0x54C9F, den es im Modus
         // „nur Weltkugel“ nicht gibt (0x54CEE).
         if (!game.WorldOnly)
-            DistributePoolAtSeasonChange(game, game.Random);
+            DistributePoolAtSeasonChange(game, game.OriginalRandom);
     }
 
     internal void Release(Club from, Player player)
@@ -246,7 +246,7 @@ public sealed partial class TransferMarket
     /// (<see cref="DistributePoolAtStart"/>), dann der Listenwechsel des ersten Saisonstarts
     /// (<see cref="ChangeList"/>; im Mittel 6–7 Spieler, Video 6, FILE05 7).
     /// </summary>
-    public void Initialize(GameState game, Random random)
+    public void Initialize(GameState game, RandomSource random)
     {
         _listings.Clear();
         _bids.Clear();
@@ -261,7 +261,7 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>
-    /// Markt des Spielstarts aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der
+    /// Markt des Spielstarts aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>, an der
     /// Stelle des Originals nach Spielvorbereitung und Wanderung: [ORIGINAL] Datei 0x43A83 → 0x057E3
     /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C;
     /// <see cref="GameState.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
@@ -272,9 +272,9 @@ public sealed partial class TransferMarket
         _listings.Clear();
         _bids.Clear();
         UpdatedDay = game.PlayedMatchDays;
-        DistributePoolAtStart(game, game.Random);
+        DistributePoolAtStart(game, game.OriginalRandom);
         afterDistribution?.Invoke();
-        ChangeList(game, game.Random);
+        ChangeList(game, game.OriginalRandom);
     }
 
     /// <summary>
@@ -284,7 +284,7 @@ public sealed partial class TransferMarket
     /// erst beim Anklicken gewürfelt (<see cref="RollBid"/>, 0x47347, A731). Den Verfall offener Gebote würfelt der Tagesablauf je
     /// Markt-Platz (<c>GameState.DailyRunMarket</c>, Datei 0x07215–0x0726A, T03/A829).
     /// </summary>
-    private void AdvanceBids(GameState game, Random random, Manager seller)
+    private void AdvanceBids(GameState game, RandomSource random, Manager seller)
     {
         foreach (var listing in _listings.Where(l => l.Seller == seller).ToList())
         {
@@ -367,14 +367,14 @@ public sealed partial class TransferMarket
     /// Manager löst das Original nie (der Vergleich nutzt die Managernummer 0 des Zugs). Der Test 0x07209 (<c>test +0x1A, 0</c>)
     /// ist wirkungslos.
     /// </summary>
-    public void ReleaseBidLocks(Random random)
+    public void ReleaseBidLocks(RandomSource random)
     {
         foreach (var listing in _listings)
             ReleaseBidLock(listing, random);
     }
 
     /// <summary>Sperrwurf eines Markt-Platzes wie <see cref="ReleaseBidLocks"/> (Datei 0x071CC–0x07202).</summary>
-    internal static void ReleaseBidLock(TransferListing listing, Random random)
+    internal static void ReleaseBidLock(TransferListing listing, RandomSource random)
     {
         if ((listing.RejectedBy & 0x7F) == 1 && TransferRules.Random16(random, 0, 2) == 0)
             listing.RejectedBy ^= 1;
@@ -455,7 +455,7 @@ public sealed partial class TransferMarket
         {
             if (offer > manager.Money)
                 return TransferResult.NotEnoughMoney;
-            var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, game.Random);
+            var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, game.OriginalRandom);
             if (!TransferRules.IsFair(value, TransferRules.Thirds(offer), loan))
                 return TransferResult.Unfair;
             if (askSeller)
@@ -471,7 +471,7 @@ public sealed partial class TransferMarket
             }
         }
         else if (!listing.IsFreeAgent
-                 && !TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(offer), loan, game.Random))
+                 && !TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(offer), loan, game.OriginalRandom))
         {
             Lock(game, listing, manager);
             return TransferResult.Rejected;
@@ -495,7 +495,7 @@ public sealed partial class TransferMarket
         {
             // [ORIGINAL] Datei 0x477E7: der neue Kaderplatz (0x42CB1) zieht Belastung und Tendenz vor der Verhandlung 0x4786A
             // (A674); Startgehalt (0x42F11) und Verhandlung rechnen an diesem Platz (Wert 0x4A0A7; A951).
-            var start = SquadSlotRules.Roll(game.Random);
+            var start = SquadSlotRules.Roll(game.OriginalRandom);
             purchase = new TransferPurchase(listing, manager, offer, Contracts.PurchaseYears, 0) { NewSlot = start };
             purchase = purchase with { Salary = Contracts.ValueSalary(game, purchase) };
             return TransferResult.Accepted;
@@ -512,8 +512,8 @@ public sealed partial class TransferMarket
         // bei der Leihe kopiert 0x47907 den Markt-Platz darüber, verbraucht ist der Zufall (Belastung, Tendenz); das Leihgehalt des
         // neuen Platzes bleibt (Datei 0x4783A, 0x47929 A118, Contracts.LoanSalary).
         var lastImage = LastMarketSlotImage(game); // Markt-Platz 10 vor dem neuen Kaderplatz (Transfer.MarketResidue.cs)
-        var start = newSlot ?? SquadSlotRules.Roll(game.Random);
-        var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, game.Random) : 0;
+        var start = newSlot ?? SquadSlotRules.Roll(game.OriginalRandom);
+        var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, game.OriginalRandom) : 0;
         if (!loan)
             listing.Player.ApplyNewSlot(start, fromManager: listing.Seller is not null);
         game.Book(manager, FinanceCategory.Transfers, -offer);
@@ -706,7 +706,7 @@ public sealed partial class TransferMarket
     {
         if (bid.IsRolled || !_bids.Any(open => ReferenceEquals(open, bid)))
             return;
-        var random = game.Random;
+        var random = game.OriginalRandom;
         var withOffer = PlayerValue.Compute(PlayerValue.Inputs(bid.Listing.Player, bid.Listing.From, bid.Buyer),
             PlayerValueKind.Price, (a, b) => TransferRules.Random16(random, a, b));
         bid.Amount = TransferRules.BidAmountThirds(withOffer, random) / 3;

@@ -136,7 +136,7 @@ public sealed partial class GameState
     {
         var club = Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
-        var value = PlayerValueOf(p, club, PlayerValueKind.Price, Random, manager.Level); // Gemeinsamer Strom
+        var value = PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level); // Gemeinsamer Strom
         var compensationThirds = value / 2;
         if (compensationThirds > 0)
             BookThirds(manager, FinanceCategory.Transfers, compensationThirds);

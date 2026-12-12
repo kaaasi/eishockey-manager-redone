@@ -51,8 +51,8 @@ public class RoleValuePoolTests
     public void RollRoleValue_DrawsOnlyForSkaters()
     {
         var layout = TransferPoolLayout.Original;
-        var a = new GameRandom(5);
-        var b = new GameRandom(5);
+        var a = OriginalRandom.FromSeed(5);
+        var b = OriginalRandom.FromSeed(5);
         for (var i = 1; i < layout.Size; i++)
         {
             var value = TransferPoolRules.RollRoleValue(layout, i, a);
@@ -92,7 +92,7 @@ public class RoleValuePoolTests
     {
         static double Rate(int? roleValue)
         {
-            var random = new Random(4);
+            var random = OriginalRandom.FromSeed(4);
             var players = new List<Player>();
             for (var i = 0; i < 2; i++)
             {
@@ -170,7 +170,7 @@ public class RoleValuePoolTests
     }
 
     /// <summary>Würfe nach Vorgabe (wie <c>k13_platzwahl.py</c>); prüft die Grenzen random(a, b).</summary>
-    private sealed class Scripted(int lo, int hi, params int[] rolls) : Random
+    private sealed class Scripted(int lo, int hi, params int[] rolls) : RandomSource
     {
         private readonly Queue<int> _rolls = new(rolls);
 
@@ -230,7 +230,7 @@ public class RoleValuePoolTests
         var hits = new HashSet<int>();
         for (var s = 0; s < 400; s++)
         {
-            var partner = game.DrawStartLeaguePlace(top[5], new HashSet<int>(), new Random(s));
+            var partner = game.DrawStartLeaguePlace(top[5], new HashSet<int>(), OriginalRandom.FromSeed(s));
             Assert.NotNull(partner);
             hits.Add(partner!.Value);
         }

@@ -101,7 +101,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     public void Knockout_AlwaysHasWinner_ShootoutKept(int home, int away)
     {
         var game = Game();
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         int ties = 0, overtimeGoals = 0;
         for (var i = 0; i < 400; i++)
         {
@@ -311,7 +311,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897),
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
-    // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.Random aus dem rand-Strom; bei 5 bis 7
+    // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom; bei 5 bis 7
     // liegen die Vorlagen einer Saison knapp über den Spielertoren (Plausibilitätsprüfung unten). Die Probe hängt an der Saat.
     // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen Marktspieler
     //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
@@ -432,7 +432,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   und Konten.
     // - Der Spielstart zieht die Startwerte von Satz 0 auch im Modus 1 aus dem gemeinsamen Strom (Managerschleife Datei
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // Sollwert neu: übrige Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom des Originals.
     private const string WorldOnlyReference =
         "WorldChampion=55|500000|WorldChampion=63|-1543494|WorldChampion=63|-4596870|WorldChampion=53|-9323633|WorldChampion=54|-16647669|R3312";
 

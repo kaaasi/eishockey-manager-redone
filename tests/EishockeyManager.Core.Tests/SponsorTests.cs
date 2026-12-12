@@ -127,12 +127,12 @@ public class SponsorTests
         }
     }
 
-    private sealed class MinRandom : Random
+    private sealed class MinRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
     }
 
-    private sealed class MaxRandom : Random
+    private sealed class MaxRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => maxValue - 1;
     }

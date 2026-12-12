@@ -255,7 +255,7 @@ public sealed partial class GameState
     /// <c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 2).
     /// <paramref name="random"/> wird nur beim Preis eines Spielers mit Angebot benutzt.
     /// </summary>
-    public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, Random random, int level = 3)
+    public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, RandomSource random, int level = 3)
     {
         var offer = TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
         var inputs = PlayerValue.Inputs(player, club, offer, level);

@@ -193,7 +193,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
                 return (p.Home, p.Away, Expected: (home, away), Old: (home, home));
             })
             .First(p => p.Expected != p.Old);
-        MatchEngine.PlayWithEvents(game, pair.Home, pair.Away, MatchCompetition.League, knockOut: false, new Random(3));
+        MatchEngine.PlayWithEvents(game, pair.Home, pair.Away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(3));
         Assert.Equal(pair.Expected, (pair.Home.Tactics.MatchEffort, pair.Away.Tactics.MatchEffort));
         Assert.Equal((5, 5), (pair.Home.Tactics.MatchAttack, pair.Away.Tactics.MatchAttack));
 

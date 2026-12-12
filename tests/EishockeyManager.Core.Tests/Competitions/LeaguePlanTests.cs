@@ -97,7 +97,7 @@ public class LeaguePlanTests
     public void RelegationGroup_UsesFourTeamTableInParticipantOrder()
     {
         int[] t = [10, 11, 12, 13];
-        var group = new RelegationGroup(League.Bundesliga, t, new Random(7));
+        var group = new RelegationGroup(League.Bundesliga, t, OriginalRandom.FromSeed(7));
         string Day(int r) => string.Join(" ", group.Rounds[r].Matches.Select(m => $"{(char)('a' + Array.IndexOf(t, m.Home))}{(char)('a' + Array.IndexOf(t, m.Away))}"));
 
         Assert.Equal(6, group.Rounds.Count);

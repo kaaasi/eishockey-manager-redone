@@ -81,7 +81,7 @@ public sealed partial class DebCup : ISeasonCompetition
     /// <summary>Erste Runde: Manager-Vereine auf zufällige Plätze, Rest zufällig aus den Ligavereinen.</summary>
     private void DrawFirstRound(GameState game)
     {
-        var random = game.Random;
+        var random = game.OriginalRandom;
         var slots = new int?[Teams];
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
         foreach (var club in managerClubs.Take(Teams))
@@ -110,7 +110,7 @@ public sealed partial class DebCup : ISeasonCompetition
     private void DrawNextRound(GameState game)
     {
         var winners = _rounds[^1].Select(t => t.Winner!.Value).ToList();
-        var random = game.Random;
+        var random = game.OriginalRandom;
         for (var i = 0; i < DrawSwaps; i++)
         {
             var a = random.Next(1, winners.Count + 1) - 1; // random(1, n) − 1
@@ -165,7 +165,7 @@ public sealed partial class DebCup : ISeasonCompetition
         var ties = _rounds[round].Where(t => t.PlaysGame(number)).ToList();
         var matches = new KnockoutMatch[ties.Count];
         MatchEngine.PlayDate(game, [.. ties.Select(t => CupTie.Pairing(t, number)).Select(p =>
-            new LiveFixture(game.Clubs[p.Home], game.Clubs[p.Away], MatchCompetition.DebCup, true, game.Random))], (i, report) =>
+            new LiveFixture(game.Clubs[p.Home], game.Clubs[p.Away], MatchCompetition.DebCup, true, game.OriginalRandom))], (i, report) =>
         {
             var (home, away) = CupTie.Pairing(ties[i], number);
             var (match, marks) = CupMatch.FromReport(day, game.Clubs[home], game.Clubs[away], report, debCup: true);

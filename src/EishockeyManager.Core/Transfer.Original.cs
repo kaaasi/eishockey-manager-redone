@@ -12,7 +12,7 @@ public static class TransferRules
     /// getauscht, Ergebnis rand() mod (hi + 1 − lo) + lo (16 Bit). Aufrufer übergeben teils abgeschnittene 32-Bit-Werte
     /// (z. B. Wert / 10 bei 0x47379). Für gewöhnliche Grenzen wie <see cref="SquadSetup.Between"/>.
     /// </summary>
-    public static int Random16(Random random, int a, int b)
+    public static int Random16(RandomSource random, int a, int b)
     {
         short lo = unchecked((short)a), hi = unchecked((short)b);
         if (hi < lo)
@@ -32,7 +32,7 @@ public static class TransferRules
     /// </summary>
     /// <param name="priceThirds">Listenpreis in Drittel-DM (+0x2C).</param>
     /// <param name="offerThirds">Gebot in Drittel-DM.</param>
-    public static bool Accepts(int priceThirds, int offerThirds, bool loan, Random random)
+    public static bool Accepts(int priceThirds, int offerThirds, bool loan, RandomSource random)
     {
         var price = priceThirds & 0x7FFF_FFFF;
         if (loan)
@@ -64,7 +64,7 @@ public static class TransferRules
     /// DGROUP 0x4860 (random(0, 3) = 0 → sofort) entfällt: 0x4860 wird von keinem Code beschrieben und ist in em.exe 0.
     /// </summary>
     /// <returns>true, wenn die beiden Würfe ein Angebot erlauben (die offene Meldung prüft der Aufrufer danach).</returns>
-    public static bool BidRoll(int valueThirds, Random random)
+    public static bool BidRoll(int valueThirds, RandomSource random)
     {
         var w = unchecked((short)(valueThirds / 10_000));
         if (Random16(random, 0, 180) >= w)
@@ -78,7 +78,7 @@ public static class TransferRules
     /// · random(95, 100) / 100 bzw. · 1,6), dann V + random(V / 20, V / 10) − V / 15 (Grenzen als 16-Bit-Wörter), dann
     /// · random(85, 115) / 30000 · 300. Ergebnis in Drittel-DM, Vielfaches von 300 (100 DM).
     /// </summary>
-    public static int BidAmountThirds(int valueThirds, Random random)
+    public static int BidAmountThirds(int valueThirds, RandomSource random)
     {
         var v = valueThirds;
         var r = Random16(random, v / 20, v / 10);

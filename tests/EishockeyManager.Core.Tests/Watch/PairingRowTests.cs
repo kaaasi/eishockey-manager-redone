@@ -18,7 +18,7 @@ public sealed class PairingRowTests
     private static MatchRules Play(GameState game, Club home, Club away)
     {
         MatchEngine.LastRules = null;
-        MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(5));
+        MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(5));
         return Assert.IsType<MatchRules>(MatchEngine.LastRules);
     }
 
@@ -87,7 +87,7 @@ public sealed class PairingRowTests
             for (var seed = 0; seed < 300; seed++)
             {
                 var team = MatchEngine.LiveTeamOf(game, club, opponent, managed: true, managerMatch);
-                if (OriginalMinutes.PenalizedPlayer(team, new Random(seed)) is { } p && team.Line(p.Part) != p.Line)
+                if (OriginalMinutes.PenalizedPlayer(team, OriginalRandom.FromSeed(seed)) is { } p && team.Line(p.Part) != p.Line)
                     count++;
             }
             return count;
@@ -111,7 +111,7 @@ public sealed class PairingRowTests
             var club = game.Clubs[game.Managers[0].ClubIndex];
             game.SetWatchMode(club, evict: true, GameState.WatchOff);
             var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
-            var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
             Assert.False(MatchEngine.LastRules!.Value.ManagerMatch);
             Assert.All(report.Events.Where(e => e.Kind == MatchEventKind.Goal), e => Assert.Null(e.Player));
             goals += report.HomeGoals;

@@ -83,10 +83,11 @@ public sealed partial class GameState
     {
         RegisterCompetitions();
         // [ORIGINAL] Datei 0x298A3 → 0x30E7B(0): keine Würfe. Die eigene Quelle CupRandom ist
-        // entfernt – Auslosungen und Pokalspiele ziehen aus Random.
+        // entfernt – Auslosungen und Pokalspiele ziehen aus OriginalRandom.
         // [ORIGINAL] Die Länder mischt 0x35EDD vor der Spielvorbereitung (Datei 0x43A17, mit der Ligamischung NewGame.StartOrder):
         // Züge aus dem Startpfad (OriginalRandom.StartProgram), ohne einen Strom weiterzuschalten.
-        WorldCup?.StartSeason(this, (s_startMix ?? throw new InvalidOperationException("Startpfad fehlt (s_startMix).")).CountrySource());
+        var startMix = s_startMix ?? throw new InvalidOperationException("Startpfad fehlt (s_startMix).");
+        WorldCup?.StartSeason(this, order => WorldCup.Mix(order, startMix.CountryDraws));
         if (!s_startDrawsAtOriginalPlace)
         {
             DrawEuropeanCup();

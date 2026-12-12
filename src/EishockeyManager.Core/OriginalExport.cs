@@ -16,7 +16,7 @@ namespace EishockeyManager.Core;
 /// <item>[APPROX] Was die Feldkarte als N/U führt oder an keinem Stand gedeutet ist, schreibt der Export als Vorgabe des
 ///   Spielstarts (Werte, die an allen Ständen FILE01–FILE49A gleich sind) oder als 0; Einzelheiten je Feld im Code.</item>
 /// </list>
-/// Der Export verändert den Spielstand nicht (reine Abfrage, keine Zufallszüge aus <see cref="GameState.Random"/>).
+/// Der Export verändert den Spielstand nicht (reine Abfrage, keine Zufallszüge aus <see cref="GameState.OriginalRandom"/>).
 /// </summary>
 public static partial class OriginalExport
 {

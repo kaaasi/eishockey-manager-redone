@@ -49,7 +49,7 @@ public static partial class MatchEngine
     /// eine Anzeigereihe bekommt; sonst null (dann rechnet <see cref="PlayWithEvents"/> wie bisher).
     /// </summary>
     private static MatchReport? PlayWithDriver(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut,
-        Random random)
+        RandomSource random)
     {
         if (liveDriver is not { } driver || (!home.WatchedLive && !away.WatchedLive))
             return null;

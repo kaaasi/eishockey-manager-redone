@@ -104,7 +104,7 @@ public readonly record struct OriginalRandomState(uint Rand, int LRandom);
 /// <c>lrandom</c> (DGROUP 0xE017). Weitere Quellen hat em.exe nicht (analyse/zufall-zugkarte.md „N6-Quellen“). Der Spielstand des
 /// Originals sichert keinen der beiden (formate/spielstand-original.md „Zufallszustand“); das Remake sichert beide.
 /// </summary>
-public sealed partial class OriginalRandom
+public sealed partial class OriginalRandom : RandomSource
 {
     /// <summary>[ORIGINAL] Grenzen der Aufwärmzahl in 0x25AF9.</summary>
     public const int WarmUpMin = 100, WarmUpMax = 300;
@@ -129,6 +129,35 @@ public sealed partial class OriginalRandom
         return count;
     }
 
+    /// <summary>
+    /// Neue, unabhängige Ströme im Zustand <paramref name="rand"/> (rand, DGROUP 0x5984) und <paramref name="lrandom"/>
+    /// (DGROUP 0xE017) – für Tests, Nachrechnen einer Zugfolge und Quellen ohne Gegenstück im Original.
+    /// </summary>
+    public static OriginalRandom FromState(uint rand, int lrandom = 0)
+    {
+        var source = new OriginalRandom();
+        source.Restore(new OriginalRandomState(rand, lrandom));
+        return source;
+    }
+
+    /// <summary>Neue, unabhängige Ströme mit rand-Zustand <paramref name="seed"/> (32 Bit) und lrandom 0 (Tests, eigene Quellen).</summary>
+    public static OriginalRandom FromSeed(int seed) => FromState(unchecked((uint)seed));
+
+    /// <summary>Neue, unabhängige Ströme im gesicherten Zustand <paramref name="state"/>.</summary>
+    public static OriginalRandom FromState(OriginalRandomState state) => FromState(state.Rand, state.LRandom);
+
+    /// <summary>[ORIGINAL] <c>rand()</c> (0 … 32.767) aus dem rand-Strom.</summary>
+    public override int Next() => Rand.Rand();
+
+    /// <summary>
+    /// <c>random(min, max − 1)</c> aus dem rand-Strom (<see cref="BorlandRandom.Next"/>). Ein leerer Bereich (<c>max ≤ min</c>)
+    /// zieht wie <c>random(min, min)</c> einen Zug und liefert <c>min</c>.
+    /// </summary>
+    public override int Next(int minValue, int maxValue) => Rand.Next(minValue, Math.Max(minValue, maxValue - 1));
+
+    /// <summary><c>lrandom(min, max)</c> aus dem lrandom-Strom (<see cref="LRandom"/>).</summary>
+    public override int LNext(int min, int max) => LRandom.Next(min, max);
+
     /// <summary>Kopie des Zustands beider Ströme (zieht nicht).</summary>
     public OriginalRandomState Capture() => new(Rand.State, LRandom.State);
 
@@ -138,76 +167,4 @@ public sealed partial class OriginalRandom
         Rand.Restore(state.Rand);
         LRandom.Restore(state.LRandom);
     }
-}
-
-/// <summary>
-/// Die beiden Original-Ströme hinter der Schnittstelle <see cref="Random"/>, für Regeln, die noch einen <see cref="Random"/>
-/// erwarten. <see cref="Next(int, int)"/> ist <c>random(lo, hi − 1)</c> aus dem rand-Strom (<see cref="BorlandRandom.Next"/>);
-/// Zugstellen, die im Original <c>lrandom</c> rufen, ziehen über <see cref="OriginalMatch.LRnd"/> aus <see cref="Source"/>.
-/// Ein leerer Bereich (<c>hi ≤ lo</c>) zieht wie <c>random(lo, lo)</c> einen Zug und liefert <c>lo</c>.
-/// </summary>
-public sealed class OriginalStreamRandom : Random
-{
-    internal OriginalStreamRandom(OriginalRandom source) : base(0) => Source = source;
-
-    /// <summary>Die Ströme, aus denen gezogen wird.</summary>
-    public OriginalRandom Source { get; }
-
-    /// <summary>Neue, unabhängige Ströme im Zustand <paramref name="state"/> (Nachrechnen einer Zugfolge).</summary>
-    public static OriginalStreamRandom FromState(OriginalRandomState state)
-    {
-        var source = new OriginalRandom();
-        source.Restore(state);
-        return source.AsRandom();
-    }
-
-    /// <summary>Zustand beider Ströme (<see cref="OriginalRandom.Capture"/>).</summary>
-    public OriginalRandomState Capture() => Source.Capture();
-
-    /// <summary>Setzt beide Ströme zurück (<see cref="OriginalRandom.Restore"/>).</summary>
-    public void Restore(OriginalRandomState state) => Source.Restore(state);
-
-    /// <summary><c>rand()</c> (0 … 32.767).</summary>
-    public override int Next() => Source.Rand.Rand();
-
-    /// <summary><c>random(0, max − 1)</c>.</summary>
-    public override int Next(int maxValue) => Next(0, maxValue);
-
-    /// <summary><c>random(min, max − 1)</c>.</summary>
-    public override int Next(int minValue, int maxValue) => Source.Rand.Next(minValue, Math.Max(minValue, maxValue - 1));
-
-    /// <summary><c>rand() / 32.768</c>.</summary>
-    public override double NextDouble() => Sample();
-
-    protected override double Sample() => Source.Rand.Rand() / 32_768.0;
-
-    public override long NextInt64() => Next();
-
-    public override long NextInt64(long maxValue) => NextInt64(0, maxValue);
-
-    public override long NextInt64(long minValue, long maxValue) =>
-        maxValue - minValue <= short.MaxValue ? Next((int)minValue, (int)maxValue)
-        : throw new NotSupportedException("random(lo, hi) des Originals rechnet mit 16 Bit.");
-
-    public override float NextSingle() => (float)Sample();
-
-    public override void NextBytes(byte[] buffer) => NextBytes(buffer.AsSpan());
-
-    public override void NextBytes(Span<byte> buffer)
-    {
-        for (var i = 0; i < buffer.Length; i++)
-            buffer[i] = (byte)Source.Rand.Next(0, 255);
-    }
-}
-
-public sealed partial class OriginalRandom
-{
-    // Statisch statt Instanzfeld: Instanzfelder gehören zum Spielstand (SaveGame.Fields).
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<OriginalRandom, OriginalStreamRandom> Adapters = new();
-
-    /// <summary>
-    /// Beide Ströme als <see cref="Random"/> (siehe <see cref="OriginalStreamRandom"/>); immer dieselbe Instanz. Methode statt
-    /// Eigenschaft, damit der Spielstand sie nicht als Feld führt.
-    /// </summary>
-    public OriginalStreamRandom AsRandom() => Adapters.GetValue(this, source => new OriginalStreamRandom(source));
 }

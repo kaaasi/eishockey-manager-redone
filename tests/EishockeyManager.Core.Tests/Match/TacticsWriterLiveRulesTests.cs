@@ -115,8 +115,8 @@ public class TacticsWriterLiveRulesTests
         var below = 0;
         for (var seed = 0; seed < 200; seed++)
         {
-            var actual = OriginalMinutes.Shootout(new Random(seed), watched: true);
-            var r = new Random(seed);
+            var actual = OriginalMinutes.Shootout(OriginalRandom.FromSeed(seed), watched: true);
+            var r = OriginalRandom.FromSeed(seed);
             var first = r.Next(0, 2);
             var goals = new int[2];
             var shots = new int[2];
@@ -144,8 +144,8 @@ public class TacticsWriterLiveRulesTests
     {
         for (var seed = 0; seed < 50; seed++)
         {
-            var actual = OriginalMinutes.Shootout(new Random(seed));
-            var r = new Random(seed);
+            var actual = OriginalMinutes.Shootout(OriginalRandom.FromSeed(seed));
+            var r = OriginalRandom.FromSeed(seed);
             r.Next(0, 2);
             int h, a;
             do
@@ -173,7 +173,7 @@ public class TacticsWriterLiveRulesTests
         var league = game.Clubs[managed].League!.Value;
         var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         MatchEngine.PlayWithEvents(game, game.Clubs[home], game.Clubs[away], MatchCompetition.League, knockOut: false,
-            new GameRandom(3));
+            OriginalRandom.FromSeed(3));
         var row = game.LiveScoreboard!.RowOf(managed)!;
         var side = home == managed ? 0 : 1;
         var own = row.ChanceList.Where(c => c.Side == side && c.Minute <= 60).ToList();
@@ -192,7 +192,7 @@ public class TacticsWriterLiveRulesTests
         var league = game.Clubs[managed].League!.Value;
         var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], competition,
-            KnockOut: false, new GameRandom(7))]);
+            KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 10; i++)
             day.Step();
         var club = game.Clubs[managed];
@@ -261,7 +261,7 @@ public class TacticsWriterLiveRulesTests
             var league = game.Clubs[managed].League!.Value;
             var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
             var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.League,
-                KnockOut: false, new GameRandom(seed))]);
+                KnockOut: false, OriginalRandom.FromSeed(seed))]);
             var team = day.MatchOf(managed)!.TeamOf(managed)!;
             while (day.Running && day.Minute < 60)
             {

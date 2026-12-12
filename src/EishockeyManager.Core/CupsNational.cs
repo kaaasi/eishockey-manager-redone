@@ -161,7 +161,7 @@ public sealed partial class NationalCoach
     /// </summary>
     /// <param name="roll">random(0, 50), im Original vor dem Spiel gezogen.</param>
     /// <param name="random">Quelle für random(1, x) nach dem Spiel.</param>
-    public static (int X, int Bonus) FriendlyBonus(long costDm, int roll, bool home, int ownGoals, int opponentGoals, Random random)
+    public static (int X, int Bonus) FriendlyBonus(long costDm, int roll, bool home, int ownGoals, int opponentGoals, RandomSource random)
     {
         var x = (int)((costDm * 3 / 2000 + roll) / 50);
         var b = ownGoals - opponentGoals;

@@ -20,7 +20,7 @@ public class MatchCountBeforeMinutesTests
         var league = club.League!.Value;
         var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], competition,
-            KnockOut: false, new GameRandom(7))]);
+            KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 10; i++)
             day.Step();
         club.AutoLineupEnabled = false;

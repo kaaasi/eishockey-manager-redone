@@ -325,7 +325,7 @@ public sealed partial class GameState
         {
             var top = tables[upper];
             var bottom = tables[upper + 1];
-            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], Random));
+            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], OriginalRandom));
         }
     }
 
@@ -347,9 +347,9 @@ public sealed partial class GameState
         bool Involves(int home, int away) => managerClubs.Contains(home) || managerClubs.Contains(away);
 
         var hadChampion = Playoffs.Champion is not null;
-        var playoffGames = Playoffs.PlayDate(index, day, this, Random);
+        var playoffGames = Playoffs.PlayDate(index, day, this, OriginalRandom);
         PlayoffResults.AddRange(playoffGames);
-        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, this, Random)).ToList();
+        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, this, OriginalRandom)).ToList();
         SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,

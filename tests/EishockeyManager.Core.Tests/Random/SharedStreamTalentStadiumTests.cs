@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Talent (A388), Stadionausbau (A510), versteckte Werte (A675, A676), neuer Manager (A464,
-/// Kader und Tendenz) ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>; die Wanderung der Teamwerte (A107) geht
+/// Kader und Tendenz) ziehen aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>; die Wanderung der Teamwerte (A107) geht
 /// in der Satzfolge des Originals. Jede Probe rechnet die Folge der Würfe mit einer Kopie des Stroms nach (Fundstellen in
 /// em.exe). Früher wurde aus <c>FinanceRandom</c>, <c>TrendRandom</c> bzw. einer aus dem Strom abgeleiteten
 /// Quelle gezogen und die Wanderung ging nach Vereinsindex; beides ist rot, wenn es so zurückkehrt.
@@ -20,11 +20,11 @@ public class SharedStreamTalentStadiumTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
-    private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
+    private static int R(RandomSource random, int a, int b) => TransferRules.Random16(random, a, b);
 
-    private static (int Score, int Control) Trend(Random random)
+    private static (int Score, int Control) Trend(RandomSource random)
     {
         var score = R(random, 35, 65);
         var control = R(random, 1, 13);
@@ -44,7 +44,7 @@ public class SharedStreamTalentStadiumTests
     {
         var game = Create(3);
         var manager = game.Managers[0];
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         const int s = 60;
         var last = game.TransferMarket.PoolLayout.LeagueLast;
         PoolSlot? slot = null;
@@ -71,7 +71,7 @@ public class SharedStreamTalentStadiumTests
         Assert.Equal((score, control), (p.TrendScore, p.TrendControl));
         Assert.Equal((over, under), (p.HiddenSkill2, p.HiddenSkill1));
         Assert.Equal(years, p.ContractYears);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -84,18 +84,18 @@ public class SharedStreamTalentStadiumTests
         var game = Create(3);
         var manager = game.Managers[0];
         manager.Money = 50_000_000;
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         var (weeks, discount) = Stadium.DrawOffer(sim, StadiumProject.Feature, StadiumFeature.Kino);
 
         var quote = game.QuoteConstruction(manager, StadiumProject.Feature, StadiumFeature.Kino, 1);
 
         Assert.NotNull(quote);
         Assert.Equal((weeks, discount), (quote.Weeks, quote.Discount));
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
 
         _ = Stadium.DrawWeeksLeft(sim, weeks);
         Assert.True(game.AnswerConstruction(manager, quote, accept: true));
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -156,8 +156,8 @@ public class SharedStreamTalentStadiumTests
     public void AddManager_SquadDrawsFromSharedStream()
     {
         var game = Create(3);
-        var before = game.Random.Capture();
-        var sim = Copy(game.Random);
+        var before = game.OriginalRandom.Capture();
+        var sim = Copy(game.OriginalRandom);
         PoolSlot? slot = null;
         while (slot is null)
         {
@@ -178,7 +178,7 @@ public class SharedStreamTalentStadiumTests
         Assert.Contains(first, game.Clubs[manager.ClubIndex].Players);
         Assert.Equal((score, control), (first.TrendScore, first.TrendControl));
         Assert.Equal((over, under, age), (first.HiddenSkill2, first.HiddenSkill1, first.Age));
-        Assert.NotEqual(before, game.Random.Capture());
+        Assert.NotEqual(before, game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -189,15 +189,15 @@ public class SharedStreamTalentStadiumTests
     public void PlayersWithoutManagerSlot_DoNotRollHiddenSkills()
     {
         var game = Create(3);
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         _ = R(sim, 18, 25);
         var s = R(sim, 40, 92);
         _ = R(sim, s - 5, s + 5);
         _ = R(sim, s - 5, s + 5); // A631: Form und Talent bleiben die des Pooleintrags (Datei 0x27947–0x279D6)
 
-        var p = PlayerFactory.CreateRenewal(game, new Player { Name = "NEU", Role = PlayerRole.Forward }, "NEU", game.Random);
+        var p = PlayerFactory.CreateRenewal(game, new Player { Name = "NEU", Role = PlayerRole.Forward }, "NEU", game.OriginalRandom);
 
         Assert.Equal((HiddenSkills.NationalTeam, HiddenSkills.NationalTeam), (p.HiddenSkill2, p.HiddenSkill1));
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 }

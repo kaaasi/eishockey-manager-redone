@@ -17,7 +17,7 @@ public class MatchEngineInjuryKindTests
     {
         var player = new Player { Name = "X", Role = PlayerRole.Forward, Age = 25, Form = 60 };
         Assert.Equal(InjuryKinds.Unknown, player.InjuryKind);
-        var kind = PlayerInjuries.Inflict(player, inMatch, difficulty: 2, new Random(seed));
+        var kind = PlayerInjuries.Inflict(player, inMatch, difficulty: 2, OriginalRandom.FromSeed(seed));
         Assert.Equal(kind, player.InjuryKind);
         Assert.NotNull(player.InjuryName);
     }

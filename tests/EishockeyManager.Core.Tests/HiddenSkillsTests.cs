@@ -60,7 +60,7 @@ public class HiddenSkillsTests
                 talents.Add(game.JoinScoutedTalent(game.Managers[0], 50)!);
         }
         Assert.Equal((HiddenSkills.NationalTeam, HiddenSkills.NationalTeam), HiddenSkills.ForMatch(
-            PlayerFactory.CreateTalent(TestGames.Create(3), "T", PlayerRole.Forward, 50, new Random(5)), nationalTeam: false));
+            PlayerFactory.CreateTalent(TestGames.Create(3), "T", PlayerRole.Forward, 50, OriginalRandom.FromSeed(5)), nationalTeam: false));
         Assert.All(talents, p =>
         {
             Assert.InRange(p.HiddenSkill1, HiddenSkills.StartMin, HiddenSkills.StartMax);
@@ -77,7 +77,7 @@ public class HiddenSkillsTests
     public void MarketListing_UsesDrawnValues()
     {
         var game = TestGames.Create(3);
-        game.TransferMarket.ChangeList(game, new GameRandom(11));
+        game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(11));
         var market = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market).Select(s => s.Player).ToList();
         Assert.NotEmpty(market);
         Assert.All(market, p =>
@@ -93,8 +93,8 @@ public class HiddenSkillsTests
     public void Roll_UpperNibbleFirst()
     {
         var p = new Player { Name = "X", Role = PlayerRole.Forward };
-        var check = new GameRandom(9);
-        HiddenSkills.Roll(p, new GameRandom(9));
+        var check = OriginalRandom.FromSeed(9);
+        HiddenSkills.Roll(p, OriginalRandom.FromSeed(9));
         Assert.Equal(TransferRules.Random16(check, 3, 12), p.HiddenSkill2);
         Assert.Equal(TransferRules.Random16(check, 3, 12), p.HiddenSkill1);
     }

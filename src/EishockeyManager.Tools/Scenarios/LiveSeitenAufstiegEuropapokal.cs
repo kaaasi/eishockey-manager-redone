@@ -87,7 +87,7 @@ internal static class LiveSeitenAufstiegEuropapokal
         if (group is null)
             throw new InvalidOperationException("kein Spielstand am ersten Gruppenspieltag");
         back = new MainMenuScreen(d.Host);
-        var random = new Random(1);
+        var random = OriginalRandom.FromState(1);
         var day = LiveMatchDay.Begin(game, group.Rounds[0].Matches.Select(m =>
             new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], MatchCompetition.Relegation, false, random)).ToList());
         while (day.Minute < 20 && day.Step())

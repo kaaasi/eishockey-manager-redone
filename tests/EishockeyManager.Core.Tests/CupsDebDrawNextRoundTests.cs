@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// gezielte Probe für die Auslosung der DEB-Pokalrunden 2–5 (<c>CupsDeb.DrawNextRound</c>, em.exe Datei
 /// 0x3489D): Sieger in Paarungsreihenfolge, dann <see cref="DebCup.DrawSwaps"/> Vertauschungen mit <c>random(1, n) − 1</c> aus dem
 /// gemeinsamen Strom. Vorher schützten nur Abdrücke (<c>RngTwinProbeTests</c> u. a.) die Quelle: Die Mutation <c>new
-/// GameRandom(1)</c> statt <c>game.Random</c> ließ <c>SharedStreamOtherSourcesTests</c> grün.
+/// GameRandom(1)</c> statt <c>game.OriginalRandom</c> ließ <c>SharedStreamOtherSourcesTests</c> grün.
 /// </summary>
 public class CupsDebDrawNextRoundTests
 {
@@ -25,9 +25,9 @@ public class CupsDebDrawNextRoundTests
         var rounds = (List<List<CupTie>>)typeof(DebCup).GetField("_rounds", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(deb)!;
         rounds.RemoveAt(1);
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         var winners = rounds[^1].Select(t => t.Winner!.Value).ToList();
-        var sim = OriginalStreamRandom.FromState(state);
+        var sim = OriginalRandom.FromState(state);
         for (var i = 0; i < DebCup.DrawSwaps; i++)
         {
             var a = sim.Next(1, winners.Count + 1) - 1;
@@ -39,6 +39,6 @@ public class CupsDebDrawNextRoundTests
 
         Assert.Equal(2, deb.Rounds.Count);
         Assert.Equal(winners, deb.Draw);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 }

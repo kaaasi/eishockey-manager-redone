@@ -41,7 +41,7 @@ public class PoolRedistributionTests
     [Fact]
     public void Drift_StaysWithinThreeAndBounds()
     {
-        var random = new GameRandom(5);
+        var random = OriginalRandom.FromSeed(5);
         var seen = new HashSet<int>();
         for (var i = 0; i < 500; i++)
         {
@@ -66,7 +66,7 @@ public class PoolRedistributionTests
         var bundesliga = game.LeagueClubs(League.Bundesliga).OrderBy(c => c.Index).Select(c => c.Index).ToList();
         var expected = new[] { 0, 0, 1, 1, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(p => bundesliga[p]).ToList();
         // Spielstart hat den Zähler schon bewegt: bis zum Anfang der Folge weiterdrehen.
-        var random = new GameRandom(1);
+        var random = OriginalRandom.FromSeed(1);
         var first = new List<int>();
         for (var i = 0; i < 60; i++)
             first.Add(market.NextPoolClub(game, 0, random));
@@ -202,8 +202,8 @@ public class PoolRedistributionTests
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
         Assert.Equal(saved, SaveGame.Save(loaded.Game!));
-        var a = Enumerable.Range(0, 20).Select(_ => game.TransferMarket.NextPoolClub(game, 0, new GameRandom(0))).ToList();
-        var b = Enumerable.Range(0, 20).Select(_ => loaded.Game!.TransferMarket.NextPoolClub(loaded.Game!, 0, new GameRandom(0))).ToList();
+        var a = Enumerable.Range(0, 20).Select(_ => game.TransferMarket.NextPoolClub(game, 0, OriginalRandom.FromSeed(0))).ToList();
+        var b = Enumerable.Range(0, 20).Select(_ => loaded.Game!.TransferMarket.NextPoolClub(loaded.Game!, 0, OriginalRandom.FromSeed(0))).ToList();
         Assert.Equal(a, b);
     }
 }

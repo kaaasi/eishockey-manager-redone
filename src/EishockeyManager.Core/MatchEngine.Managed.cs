@@ -367,7 +367,7 @@ public static partial class OriginalMinutes
     /// kleinere Rate (<c>AbgleichDosboxStrainHitsTests</c>). Gelesene Stellen wie hier (Datei 0x8B31–0x8C82, 0x8DF8,
     /// 0x37E03–0x37FB7, lrandom 0xBFD5).
     /// </remarks>
-    public static void DrainEnergy(LiveTeam team, Random random)
+    public static void DrainEnergy(LiveTeam team, RandomSource random)
     {
         // A071: [ORIGINAL] Datei 0x08830–0x08A3E: [0xA70E] = Vereinsfeld 0x16 (− 1 bei einem Manager).
         if (team.TurnManager is { } turn)
@@ -445,10 +445,10 @@ public static partial class OriginalMinutes
                 team.SetLineEnergy(part, line, sums[part, line] / 3);
     }
 
-    private static int Bonus(int condition, Random random) =>
+    private static int Bonus(int condition, RandomSource random) =>
         OriginalMatch.LRnd(random, 0, 4) == 0 && condition > OriginalMatch.LRnd(random, 0, 100) ? 1 : 0;
 
-    private static int Drain(int effort, int minutes, Random random)
+    private static int Drain(int effort, int minutes, RandomSource random)
     {
         var d = (OriginalMatch.LRnd(random, 0, effort) + 75) / 40 + 1;
         d += minutes >= OriginalMatch.LRnd(random, 0, 5) ? 4 : 0;
@@ -632,7 +632,7 @@ public static partial class OriginalMinutes
     /// random(0, 2) ≠ 0 verschont.
     /// </summary>
     /// <returns>Der Kaderplatz oder null (Original 100).</returns>
-    public static LivePlayer? PenalizedPlayer(LiveTeam team, Random random)
+    public static LivePlayer? PenalizedPlayer(LiveTeam team, RandomSource random)
     {
         if (team.PenaltyPlayers is not { } squad)
             return null;

@@ -9,7 +9,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SlotValuesTests
 {
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
     private static (GameState Game, Manager Manager, Club Club, TransferMarket Market, TransferListing Listing) MarketGame()
     {
@@ -42,7 +42,7 @@ public class SlotValuesTests
         p.CupGoals = 2;
         var marketTrend = (p.TrendScore, p.TrendControl);
 
-        var twin = Copy(game.Random);
+        var twin = Copy(game.OriginalRandom);
         Assert.True(TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(listing.Price * 2), false, twin));
         var expected = SquadSlotRules.Roll(twin); // nach der Annahme 0x4991D, vor der Verhandlung
         Assert.Equal(TransferResult.Accepted, market.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
@@ -70,7 +70,7 @@ public class SlotValuesTests
         var p = listing.Player;
         (p.HiddenSkill1, p.HiddenSkill2) = (9, 11);
         var strain = p.Strain;
-        var check = Copy(game.Random);
+        var check = Copy(game.OriginalRandom);
 
         Assert.Equal(TransferResult.Accepted, market.Bid(game, manager, listing, listing.LoanFee * 3, loan: true, out var purchase));
         Assert.Null(purchase);
@@ -82,7 +82,7 @@ public class SlotValuesTests
         _ = SquadSlotRules.Roll(check);
         SquadSlotRules.ConsumeLoanSalary(check);
         _ = ComputerClubTransferRules.SponsorSubsidy(listing.LoanFee * 3, check); // Zuschuss 0x47A34 nach dem Abzug
-        Assert.Equal(check.Next(), Copy(game.Random).Next());
+        Assert.Equal(check.Next(), Copy(game.OriginalRandom).Next());
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public class SlotValuesTests
         var squad = club.Players.Select(p => (p, p.Condition, p.Technique, Pool: p.PoolStrengths)).ToList();
         var market = game.TransferMarket;
 
-        _ = market.PoolQuotas(game, game.Random);
+        _ = market.PoolQuotas(game, game.OriginalRandom);
 
         Assert.All(squad, s => Assert.Equal((s.Condition, s.Technique), (s.p.Condition, s.p.Technique)));
         Assert.Contains(squad, s => s.p.PoolCondition is not null || s.p.PoolTechnique is not null);

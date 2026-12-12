@@ -89,11 +89,11 @@ public class AddManagerTests
     public void AddManager_DrawsFromSharedStream()
     {
         var game = MidSeason();
-        var before = game.Random.Capture();
+        var before = game.OriginalRandom.Capture();
 
         game.AddManager(Newcomer());
 
-        Assert.NotEqual(before, game.Random.Capture());
+        Assert.NotEqual(before, game.OriginalRandom.Capture());
     }
 
     [Fact]

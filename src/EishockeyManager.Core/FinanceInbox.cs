@@ -103,7 +103,7 @@ public sealed partial class GameState
     /// Versicherung 0x07089, Stadionschäden 0x3CFA0, Stadionbau 0x3D316, Tagesabschluss 0x3ED01.
     /// [APPROX] Das Remake zieht den Wurf, datiert die Nachricht aber auf den heutigen Tag (Anzeige im Posteingang unverändert).
     /// </summary>
-    private void RollMessageDate() => _ = TransferRules.Random16(Random, 0, 3);
+    private void RollMessageDate() => _ = TransferRules.Random16(OriginalRandom, 0, 3);
 
     private Message? Post(Manager manager, Message message, bool dated)
     {

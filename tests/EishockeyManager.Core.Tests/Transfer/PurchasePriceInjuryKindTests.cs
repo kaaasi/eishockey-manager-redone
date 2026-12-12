@@ -37,7 +37,7 @@ public class PurchasePriceInjuryKindTests
             p => Assert.Equal(0, p.PurchasePrice));
 
         var twin = NewGame.Create(TestGames.CreateDatabase(), setup, 11);
-        Assert.Equal(twin.Random.Next(), game.Random.Next());
+        Assert.Equal(twin.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
 
     /// <summary>Kauf: +0x2C = angenommenes Gebot (0x4781B), nicht der Listenpreis.</summary>
@@ -269,7 +269,7 @@ public class PurchasePriceInjuryKindTests
             : throw new FileNotFoundException($"Original-Spielstand {name} fehlt in {folder} (Ordner per EM_SAVEGAMES angeben).");
     }
 
-    private sealed class NoDraw : Random
+    private sealed class NoDraw : RandomSource
     {
         public override int Next(int minValue, int maxValue) => throw new InvalidOperationException("Zufall gezogen");
 

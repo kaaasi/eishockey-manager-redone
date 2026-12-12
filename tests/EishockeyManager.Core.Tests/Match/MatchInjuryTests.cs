@@ -10,7 +10,7 @@ namespace EishockeyManager.Core.Tests;
 public class MatchInjuryTests
 {
     /// <summary>Liefert vorgegebene Werte (geprüft gegen die Grenzen) und merkt sich die Grenzen jedes Zugs.</summary>
-    private sealed class ScriptedRandom(params int[] values) : Random(0)
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -24,14 +24,16 @@ public class MatchInjuryTests
         }
     }
 
-    private sealed class CountingRandom(int seed) : Random(seed)
+    private sealed class CountingRandom(int seed) : RandomSource
     {
+        private readonly OriginalRandom _inner = OriginalRandom.FromSeed(seed);
+
         public List<(int Min, int Max)> Calls { get; } = [];
 
         public override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
-            return base.Next(minValue, maxValue);
+            return _inner.Next(minValue, maxValue);
         }
     }
 
@@ -128,7 +130,7 @@ public class MatchInjuryTests
         {
             var t = new LiveTeam { Squad = Squad(), Managed = true, InjuryManager = 0, ManagerValue = 25 };
             var report = new MatchReport();
-            OriginalMinutes.Injuries(t, new LiveTeam(), 5, report, new Random(seed));
+            OriginalMinutes.Injuries(t, new LiveTeam(), 5, report, OriginalRandom.FromSeed(seed));
             foreach (var e in report.Events)
             {
                 injured++;
@@ -223,7 +225,7 @@ public class MatchInjuryTests
             var before = club.Players.Sum(p => p.Goals);
             var assists = club.Players.Sum(p => p.Assists);
             var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.DebCup, knockOut: false,
-                new Random(round));
+                OriginalRandom.FromSeed(round));
             var side = 0;
             var own = report.Events.Where(e => e.Kind == MatchEventKind.Goal && e.Side == side).ToList();
             Assert.Equal(report.HomeGoals, own.Count);

@@ -10,7 +10,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class InjuryPoolFormTests
 {
-    private sealed class ScriptedRandom(params int[] values) : Random(0)
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
 
@@ -100,7 +100,7 @@ public class InjuryPoolFormTests
         TransferPoolRules.RollPoolForm(player, new ScriptedRandom(47));
         Assert.Equal(47, player.Form);
         Assert.Null(player.PoolForm);
-        TransferPoolRules.RollSlotFields(player, new Random(1));
+        TransferPoolRules.RollSlotFields(player, OriginalRandom.FromSeed(1));
         Assert.Equal(47, player.Form);
     }
 

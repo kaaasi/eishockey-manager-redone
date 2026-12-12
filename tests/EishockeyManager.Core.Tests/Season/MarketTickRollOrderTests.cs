@@ -18,7 +18,7 @@ public class MarketTickRollOrderTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
     /// <summary>Spielt bis <paramref name="until"/> erfüllt ist (Manager behalten Kader und Geld, der Test prüft den Ablauf).</summary>
     private static void PlayUntil(GameState game, Func<GameState, bool> until)
@@ -51,13 +51,13 @@ public class MarketTickRollOrderTests
         Assert.Empty(game.TransferMarket.Bids);
         Assert.All(game.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & 0x7F));
         Assert.True(game.TransferMarket.Listings.Count >= 3);
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         foreach (var _ in game.TransferMarket.Listings)
             TransferRules.Random16(sim, 0, 3);
 
         game.DailyRunMarket(day, game.Managers[0]);
 
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -86,7 +86,7 @@ public class MarketTickRollOrderTests
             free[0].RejectedBy = 0x81;
             withBid.First().RejectedBy = 0x81;
 
-            var sim = Copy(game.Random);
+            var sim = Copy(game.OriginalRandom);
             var expectedLocks = new List<int>();
             var expectedBids = new List<TransferListing>();
             foreach (var listing in listings)
@@ -101,7 +101,7 @@ public class MarketTickRollOrderTests
 
             Assert.Equal(expectedLocks, listings.Select(l => l.RejectedBy).ToList());
             Assert.Equal(expectedBids.ToHashSet(), game.TransferMarket.Bids.Select(b => b.Listing).ToHashSet());
-            Assert.Equal(sim.Capture(), game.Random.Capture());
+            Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
             checkedRuns++;
         }
         Assert.True(checkedRuns >= 3, $"nur {checkedRuns} Aufbauten mit zwei Geboten");

@@ -103,7 +103,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         GermanEntrants = Entrants(game);
 
         // Aus dem gemeinsamen Strom (vorher CupRandom).
-        var random = game.Random;
+        var random = game.OriginalRandom;
         for (var slot = 0; slot < Teams; slot++)
         {
             int club;
@@ -148,7 +148,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         var date = DateIndex(day);
         if (date < 0 || Winner is not null)
             return;
-        var played = GroupsOn(date).SelectMany(g => g.Play(date % GroupDates, day, game, game.Random)).ToList();
+        var played = GroupsOn(date).SelectMany(g => g.Play(date % GroupDates, day, game, game.OriginalRandom)).ToList();
         game.SettleCupMatches(played, importance: SpectatorRules.EuropeanCupImportance(date)); //
 
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();

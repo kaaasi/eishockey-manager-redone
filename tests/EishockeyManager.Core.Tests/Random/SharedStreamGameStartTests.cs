@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// A558: Der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen
-/// Strom <see cref="GameState.Random"/> – Poolaufbau 0x5AF50 mit den Kaderplätzen der Manager (Datei 0x5B0BB–0x5B2BE),
+/// Strom <see cref="GameState.OriginalRandom"/> – Poolaufbau 0x5AF50 mit den Kaderplätzen der Manager (Datei 0x5B0BB–0x5B2BE),
 /// Managerschleife der Spielvorbereitung (Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4–0x29EF7), Nationalspieler (Datei
 /// 0x2A0B5), Markt nach der Wanderung (Datei 0x43A83, 0x43A9F). Jede Probe rechnet die Würfe ab der Grenze eines Schritts mit einer
 /// Kopie des Stroms nach. Vor dem Umbau: Platzwahl vor dem Pool, Belastung, Alter, Startwerte und Markt aus einer eigenen Quelle
@@ -33,11 +33,11 @@ public class SharedStreamGameStartTests
         var steps = new Steps([], []);
         var game = NewGame.Create(database, setup, seed, (step, g) =>
         {
-            steps.Stream[step] = g.Random.Capture();
+            steps.Stream[step] = g.OriginalRandom.Capture();
             if (step == NewGame.StartStep.Offers)
-                Offers(steps).Add((g.Random.Capture(), default!));
+                Offers(steps).Add((g.OriginalRandom.Capture(), default!));
             else if (step == NewGame.StartStep.ManagerDone)
-                Offers(steps)[^1] = (Offers(steps)[^1].Before, g.Random.Capture());
+                Offers(steps)[^1] = (Offers(steps)[^1].Before, g.OriginalRandom.Capture());
             steps.Squads[step] = g.Managers.SelectMany(m => g.Clubs[m.ClubIndex].Players)
                 .Select(p => (p.Strain, p.TrendScore, p.TrendControl, p.Age, p.HiddenSkill2, p.HiddenSkill1, p.Condition, p.Technique, p.Form))
                 .ToList();
@@ -45,7 +45,7 @@ public class SharedStreamGameStartTests
         return (game, steps);
     }
 
-    private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
+    private static int R(RandomSource random, int a, int b) => TransferRules.Random16(random, a, b);
 
     /// <summary>
     /// Poolaufbau 0x5AF50 (Aufruf Datei 0x29896): Startwerte je Index (Datei 0x5AFB2–0x5B0B6), dann je Manager und Kaderplatz
@@ -61,7 +61,7 @@ public class SharedStreamGameStartTests
     {
         var (game, steps) = Create(3, GameDuration.Unbegrenzt, 2, 14);
         var layout = TransferPoolLayout.Original;
-        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
+        var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
         for (var i = 1; i < layout.Size; i++)
             TransferPoolRules.RollStartValues(new Player { Name = "", Role = layout.RoleOf(i) }, sim);
         var expected = new List<(int, int, int, int, int, int)>();
@@ -110,7 +110,7 @@ public class SharedStreamGameStartTests
         var (game, steps) = Create(database, 3, GameDuration.Unbegrenzt, cologne);
         var names = game.TransferMarket.DatabaseNames.ToDictionary(n => (n.Club, n.Slot), n => n.Name);
         var layout = TransferPoolLayout.Original;
-        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
+        var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
         for (var i = 1; i < layout.Size; i++)
             TransferPoolRules.RollStartValues(new Player { Name = "", Role = layout.RoleOf(i) }, sim);
         int[] bounds = [0, 2, 12, 25];
@@ -163,7 +163,7 @@ public class SharedStreamGameStartTests
     {
         const int seed = 3;
         var (game, steps) = Create(seed, GameDuration.Unbegrenzt, 2, 14);
-        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
+        var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
         var places = NewGame.StartOrder(seed);
         var start = SquadSetup.StartBase(League.Bundesliga, StartStrength.Mittelfeld);
         var expected = new List<(int, int, int)>();
@@ -173,7 +173,7 @@ public class SharedStreamGameStartTests
             // A464: Nach Preis und Gehalt zieht jeder Manager seine Werbeangebote (Datei 0x2A03B–0x2A061) – der
             // nächste Durchlauf beginnt nach ihnen.
             if (index > 0)
-                sim = OriginalStreamRandom.FromState(Offers(steps)[index - 1].After);
+                sim = OriginalRandom.FromState(Offers(steps)[index - 1].After);
             int r;
             do
                 r = sim.Next(12);
@@ -209,7 +209,7 @@ public class SharedStreamGameStartTests
     {
         const int seed = 5;
         var (game, steps) = Create(seed, GameDuration.EineSaison, 2);
-        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
+        var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
         int r;
         do
             r = sim.Next(12);
@@ -262,7 +262,7 @@ public class SharedStreamGameStartTests
         var (a, _) = Create(3, GameDuration.Unbegrenzt, 2);
         var (b, _) = Create(3, GameDuration.Unbegrenzt, 2);
         Assert.Equal(Listed(a), Listed(b));
-        _ = b.Random.Next();
+        _ = b.OriginalRandom.Next();
         a.TransferMarket.OpenStartMarket(a);
         b.TransferMarket.OpenStartMarket(b);
         Assert.NotEqual(Listed(a), Listed(b));

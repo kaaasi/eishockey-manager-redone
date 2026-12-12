@@ -28,7 +28,7 @@ public class SquadDetailRulesTests
         club.Lineup.Place(LineupSlot.Goalkeeper, other);
         var opponent = game.Clubs.First(c => c.League == club.League && c != club);
 
-        var random = new Random(3);
+        var random = OriginalRandom.FromSeed(3);
         for (var i = 0; i < 200; i++)
             MatchEngine.CreditPlayers(game, club, opponent, MatchCompetition.League, new MatchReport { HomeGoals = 1, AwayGoals = 3 }, random);
 

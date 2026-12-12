@@ -78,7 +78,7 @@ public class SaisonwechselProbenTests
         {
             OriginalMinutes.FastCupCalls = 0;
             OriginalMinutes.MinuteLoopCalls = 0;
-            MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], competition, knockOut, new Random(7));
+            MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], competition, knockOut, OriginalRandom.FromSeed(7));
             Assert.Equal(1, OriginalMinutes.FastCupCalls + Math.Min(1, OriginalMinutes.MinuteLoopCalls)); // genau ein Weg
             return OriginalMinutes.MinuteLoopCalls > 0;
         }

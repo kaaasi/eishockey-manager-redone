@@ -14,7 +14,7 @@ namespace EishockeyManager.Core;
 /// Leihe oder beim Zurückziehen des eigenen Angebots darüber (Datei 0x478CF–0x47907) – beim Kauf ist der Wert danach 0 (FILE05 →
 /// FILE07: DAFFNER Markt 0xCA → 0). Länderspiele rechnen mit 7/7 (<see cref="ForMatch"/>), ohne den Vereinswert zu ändern.
 /// (A675, A676): Jeder Startwurf zieht an der Stelle des Originals aus dem gemeinsamen Strom
-/// <see cref="GameState.Random"/> – Spielstart je Kaderplatz nach 0x42CB1 (Datei 0x299BF, 0x299D3;
+/// <see cref="GameState.OriginalRandom"/> – Spielstart je Kaderplatz nach 0x42CB1 (Datei 0x299BF, 0x299D3;
 /// <see cref="GameState.ApplyStartSalaries"/>), Talent Datei 0x06F02/0x06F16 (<see cref="GameState.JoinScoutedTalent(Manager, int, int)"/>),
 /// Markt Datei 0x497C7 (<see cref="TransferPoolRules.RollSlotFields"/>). Die frühere eigene Quelle (aus dem Zustand des Stroms
 /// abgeleitet) entfällt; neue Spieler ohne Kaderplatz eines Managers (Nachwuchs der Computervereine, Neuanlage im Pool) würfeln
@@ -34,7 +34,7 @@ public static class HiddenSkills
     /// <summary>
     /// Startwurf eines Kaderplatzes: erst Überzahl (oberes Halbbyte), dann Unterzahl. [ORIGINAL] Datei 0x299B7–0x299F4.
     /// </summary>
-    public static void Roll(Player p, Random random)
+    public static void Roll(Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
         p.HiddenSkill2 = TransferRules.Random16(random, StartMin, StartMax);

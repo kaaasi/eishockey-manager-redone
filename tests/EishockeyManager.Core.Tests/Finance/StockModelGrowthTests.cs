@@ -34,7 +34,7 @@ public class StockModelGrowthTests
         var logGrowth = new List<double>();
         for (var seed = 1; seed <= 1000; seed++)
         {
-            var random = new GameRandom(seed);
+            var random = OriginalRandom.FromSeed(seed);
             var market = StockMarket.Create(random);
             var bases = market.Stocks.Select(s => s.Base).ToArray();
             for (var day = 0; day < 4 * DaysPerSeason; day++)

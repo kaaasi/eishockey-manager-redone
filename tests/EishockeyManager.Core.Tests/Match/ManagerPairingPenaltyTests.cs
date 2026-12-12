@@ -10,14 +10,16 @@ namespace EishockeyManager.Core.Tests;
 public class ManagerPairingPenaltyTests
 {
     /// <summary>Zählt die Zufallszüge (alle Züge der Spielberechnung laufen über <c>Next(min, max)</c>).</summary>
-    private sealed class CountingRandom(int seed) : Random(seed)
+    private sealed class CountingRandom(int seed) : RandomSource
     {
+        private readonly OriginalRandom _inner = OriginalRandom.FromSeed(seed);
+
         public int Calls { get; private set; }
 
         public override int Next(int minValue, int maxValue)
         {
             Calls++;
-            return base.Next(minValue, maxValue);
+            return _inner.Next(minValue, maxValue);
         }
     }
 
@@ -63,7 +65,7 @@ public class ManagerPairingPenaltyTests
             var club = new LiveTeam { Squad = Squad(dressed: false), Managed = true, Effort = 100 };
             var opponent = new LiveTeam { Effort = 100 };
             var events = new List<MatchEvent>();
-            OriginalMinutes.Penalty(club, opponent, 0, 10, chained: false, events, new Random(seed));
+            OriginalMinutes.Penalty(club, opponent, 0, 10, chained: false, events, OriginalRandom.FromSeed(seed));
             if (club.PenaltyMinutes == 0)
                 continue;
             found = true;
@@ -129,7 +131,7 @@ public class ManagerPairingPenaltyTests
         {
             var t = MatchEngine.LiveTeamOf(game, nation, other, managed: true, managerMatch: true);
             var events = new List<MatchEvent>();
-            OriginalMinutes.Penalty(t, new LiveTeam(), 0, 10, chained: true, events, new Random(seed));
+            OriginalMinutes.Penalty(t, new LiveTeam(), 0, 10, chained: true, events, OriginalRandom.FromSeed(seed));
             foreach (var e in events.Where(e => e.Player is not null))
             {
                 picked++;

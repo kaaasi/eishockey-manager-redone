@@ -85,7 +85,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         var opponent = game.Clubs.First(c => c != club && c.Players.Count > 0 && c.League == club.League);
         Assert.Equal(TacticMode.Auto, club.Tactics.EffortMode);
 
-        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, new Random(1));
+        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
 
         var team = setup.HomeTeam;
         Assert.NotNull(team.Squad);
@@ -117,7 +117,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         var awayFields = MatchEngine.LiveTeamOf(game, opponent, club, managed: false, managerMatch: false);
         MatchEngine.PrepareMatch(game, club, opponent, homeFields, awayFields);
 
-        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, new Random(1));
+        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
 
         Assert.NotNull(setup.HomeTeam.Squad);
         Assert.Equal(homeFields.TacticsStrength, setup.HomeTeam.TacticsStrength);
@@ -179,7 +179,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         Assert.Null(fields.Squad);
         Assert.True(fromFields - fromPlayers > 5, $"Felder {fromFields}, Spieler {fromPlayers}");
 
-        var match = MatchEngine.BeginMatch(game, opponent, club, MatchCompetition.League, knockOut: false, new Random(1));
+        var match = MatchEngine.BeginMatch(game, opponent, club, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
 
         Assert.Equal(fromFields, match.HomeTeam.TacticsOpponentStrength);
         Assert.Equal(fromFields, match.AwayTeam.TacticsStrength);

@@ -37,8 +37,8 @@ public class ManagerMatchStrengthTests
     public void Loader_DrawSequence_Exact()
     {
         var game = TestGames.Create(3);
-        var state = game.Random;
-        var check = OriginalStreamRandom.FromState(state.Capture());
+        var state = game.OriginalRandom;
+        var check = OriginalRandom.FromState(state.Capture());
         MatchEngine.LoadTeamValues(game);
         int R(int a, int b) => check.Next(a, b + 1);
         foreach (var club in game.Clubs.OrderBy(c => c.Index))
@@ -162,9 +162,9 @@ public class ManagerMatchStrengthTests
     public void DrainEnergy_ComputerLines()
     {
         var team = new LiveTeam { Defense = new(70, 70, 50), Attack = new(70, 70, 50), Energy = 80, Effort = 60 };
-        var random = new Random(5);
+        var random = OriginalRandom.FromSeed(5);
         OriginalMinutes.DrainEnergy(team, random);
-        var check = new Random(5);
+        var check = OriginalRandom.FromSeed(5);
         int R(int a, int b) => check.Next(a, b + 1);
         for (var part = 0; part < 2; part++)
         {
@@ -193,7 +193,7 @@ public class ManagerMatchStrengthTests
     {
         var squad = Squad(energy: 95);
         var team = new LiveTeam { Squad = squad, Managed = true, Effort = 60, Energy = 90 };
-        OriginalMinutes.DrainEnergy(team, new Random(1));
+        OriginalMinutes.DrainEnergy(team, OriginalRandom.FromSeed(1));
         var d0 = squad.Players[1].Energy + squad.Players[2].Energy;
         Assert.Equal((90 + d0) / 3, team.LineEnergy(0, 0));
         Assert.Equal(squad.Players.Skip(3).Take(3).Sum(p => p.Energy) / 3, team.LineEnergy(1, 0));
@@ -320,13 +320,13 @@ public class ManagerMatchStrengthTests
         var team = new LiveTeam { Squad = squad, Managed = true };
         for (var seed = 0; seed < 200; seed++)
         {
-            var p = OriginalMinutes.PenalizedPlayer(team, new Random(seed));
+            var p = OriginalMinutes.PenalizedPlayer(team, OriginalRandom.FromSeed(seed));
             if (p is not null)
                 Assert.Equal(0, p.Line);
         }
         var small = new LiveSquad();
         small.Players.AddRange(squad.Players.Take(5));
-        Assert.Null(OriginalMinutes.PenalizedPlayer(new LiveTeam { Squad = small }, new Random(1)));
+        Assert.Null(OriginalMinutes.PenalizedPlayer(new LiveTeam { Squad = small }, OriginalRandom.FromSeed(1)));
     }
 
     /// <summary>[ORIGINAL] 0x35BFD/0x35691: Der bestrafte Feldspieler geht vom Eis und kommt beim Freiwerden zurück.</summary>
@@ -339,7 +339,7 @@ public class ManagerMatchStrengthTests
             var team = new LiveTeam { Squad = squad, Managed = true, Effort = 100, PenaltyManagerValue = 40 };
             var opponent = new LiveTeam { Effort = 0 };
             var events = new List<MatchEvent>();
-            if (OriginalMinutes.Penalty(team, opponent, 0, 1, chained: true, events, new Random(seed)) == 0)
+            if (OriginalMinutes.Penalty(team, opponent, 0, 1, chained: true, events, OriginalRandom.FromSeed(seed)) == 0)
                 continue;
             var e = Assert.Single(events);
             if (e.Player is null)

@@ -56,11 +56,11 @@ public static partial class MatchEngine
     /// </list>
     /// Ein Unentschieden im K.-o.-Spiel nach Verlängerung bleibt im Bericht stehen; den Sieger des Penaltyschießens liefern
     /// beide Wege in <see cref="MatchReport.ShootoutHomeWins"/> (schneller Weg 0x376F0, Minutenweg 0x3901B,
-    /// <see cref="OriginalMinutes.Shootout"/>); <see cref="KnockoutMatch.Play(GameState, int, Club, Club, MatchCompetition, Random)"/>
+    /// <see cref="OriginalMinutes.Shootout"/>); <see cref="KnockoutMatch.Play(GameState, int, Club, Club, MatchCompetition, RandomSource)"/>
     /// übernimmt ihn.
     /// </summary>
     public static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
-        bool knockOut, Random random)
+        bool knockOut, RandomSource random)
     {
         // Vorbereitung und Abschluss gemeinsam mit dem Minutenschritt (MatchEngine.LiveStep.cs),
         // herausgelöst ohne Verhaltensänderung (gleiche Züge in gleicher Reihenfolge).
@@ -85,7 +85,7 @@ public static partial class MatchEngine
         public required Club Away { get; init; }
         public required MatchCompetition Competition { get; init; }
         public required bool KnockOut { get; init; }
-        public required Random Random { get; init; }
+        public required RandomSource Random { get; init; }
         public LiveTeam HomeTeam { get; init; } = null!;
         public LiveTeam AwayTeam { get; init; } = null!;
         public MatchRules Rules { get; init; }
@@ -123,7 +123,7 @@ public static partial class MatchEngine
 
     /// <summary>Gemeinsame Vorbereitung von <see cref="PlayWithEvents"/> und Minutenschritt (bis vor die Minutenschleife).</summary>
     internal static MatchSetup BeginMatch(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut,
-        Random random)
+        RandomSource random)
     {
         EnsureTeamValues(game);
         // A838: [ORIGINAL] 0x84D7(0) zu Spieltagsbeginn (Datei 0x36C4F) vor der Vorbereitung 0x8365 (Datei 0x36D12, auch vor
@@ -305,7 +305,7 @@ public static partial class MatchEngine
     internal static MatchRules? LastRules;
 
     /// <summary>[ORIGINAL] Tabellenrechnung 0x50283 → 0x4F527: Tagesform beider Vereine nach einem Ligaspiel.</summary>
-    private static void AfterMatch(Club home, Club away, MatchCompetition competition, MatchReport report, Random random)
+    private static void AfterMatch(Club home, Club away, MatchCompetition competition, MatchReport report, RandomSource random)
     {
         if (competition != MatchCompetition.League)
             return;
@@ -325,7 +325,7 @@ public static partial class MatchEngine
     ///   [ORIGINAL] Der Lader 0x2EF1B setzt sie beim Programmstart aus den Stärkebytes der Datenbank
     ///   (v − random(0, v/10) + random(0, v/10), <see cref="LoadTeamValues(GameState)"/>), danach wandern sie
     ///   (<see cref="DriftTeamValues"/>). [ORIGINAL] A836: der Sturm aus Byte 1 (weicht nur bei den Europapokal-Gegnern ab; im
-    ///   Lader als Abweichung von Byte 0 gezogen, <see cref="LoadTeamValues(IEnumerable{Club}, Random, IReadOnlyDictionary{int, int})"/>).</item>
+    ///   Lader als Abweichung von Byte 0 gezogen, <see cref="LoadTeamValues(IEnumerable{Club}, RandomSource, IReadOnlyDictionary{int, int})"/>).</item>
     /// <item>Form 0x1C/0x1D: [ORIGINAL] random(45, 55), Europapokal-Gegner (Index &gt; 64) 5 weniger, aus dem Lader.
     ///   Tagesform 0x17: [ORIGINAL] random(47, 53) aus dem Lader, nach Ligaspielen nachgeführt (<see cref="UpdateDayForm"/>).</item>
     /// <item>Einsatz 0x26 und Angriff 0x2C: hier vorläufig Automatik bzw. eigene Taktik beim Stand 0:0 gegen den Teamwert;
@@ -480,7 +480,7 @@ public static partial class MatchEngine
     /// <param name="homeTeam">Spielkader des Spiels (A677: Kennzeichen „hat gespielt“, <see cref="LivePlayer.Played"/>); ohne
     /// ihn zählt die Aufstellung am Spielende.</param>
     /// <param name="awayTeam">wie <paramref name="homeTeam"/>.</param>
-    public static void CreditPlayers(GameState game, Club home, Club away, MatchCompetition competition, MatchReport report, Random random,
+    public static void CreditPlayers(GameState game, Club home, Club away, MatchCompetition competition, MatchReport report, RandomSource random,
         LiveTeam? homeTeam = null, LiveTeam? awayTeam = null)
     {
         Credit(game, home, report.HomeGoals, report.AwayGoals, 0, competition, report, random, homeTeam);
@@ -488,7 +488,7 @@ public static partial class MatchEngine
     }
 
     private static void Credit(GameState game, Club club, int goals, int against, int side, MatchCompetition competition,
-        MatchReport report, Random random, LiveTeam? team)
+        MatchReport report, RandomSource random, LiveTeam? team)
     {
         // Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
         // Aufstellung des Bundestrainers wie ein Managerverein ([ORIGINAL] Ereignisse im Spiel 0x541D9/0x35818; die

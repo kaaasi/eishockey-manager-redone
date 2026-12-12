@@ -367,9 +367,11 @@ public static class HighscoreRules
 
         // Vermögen in Drittel: Konto, Aktien, Forderungen, Bank (Sparbuch − Kredit), Darlehen an/von Managern, halbe Spielerwerte
         var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;
-        // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet). Eigener fester Zufallsstrom
-        // (nur Spieler mit Angebot ziehen), damit die Anzeige den Spielzustand nicht verändert.
-        var valueRandom = new Random(club.Index);
+        // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
+        // [APPROX] A061: Das Original zieht hier und in der Werbebewertung aus dem gemeinsamen rand-Strom
+        // (analyse/zufall-zugkarte.md Teil 4); das Remake rechnet mit eigenen festen Strömen je Verein (nur Spieler mit Angebot
+        // ziehen), damit die Anzeige den Spielzustand nicht verändert.
+        var valueRandom = OriginalRandom.FromState((uint)club.Index);
         var wealth = marks * FinanceRules.ThirdsPerMark
             + club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
 
@@ -396,7 +398,7 @@ public static class HighscoreRules
 
         return new HighscoreInputs
         {
-            Rating = SponsorRating.Compute(game, m, new Random(club.Index)),
+            Rating = SponsorRating.Compute(game, m, OriginalRandom.FromState((uint)club.Index)),
             StadiumLevels = Enumerable.Range(0, 9).Select(i => i < Stadium.FeatureCount ? finance.Stadium.Level((StadiumFeature)i) : 0).ToArray(),
             Seats = finance.Stadium.Seats,
             Standing = finance.Stadium.Standing,

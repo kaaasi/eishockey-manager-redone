@@ -55,7 +55,7 @@ public sealed partial class TransferMarket
             checked(purchase.Salary * FinanceRules.ThirdsPerMark), years, salary, demandFilled, purchase);
         if (result != NegotiationResult.Accepted)
         {
-            _ = ContractRules.LockDays(game.Random); // Wurf Datei 0x4AD3E aus dem gemeinsamen Strom
+            _ = ContractRules.LockDays(game.OriginalRandom); // Wurf Datei 0x4AD3E aus dem gemeinsamen Strom
             return result;
         }
         subsidy = Complete(game, listing, manager, purchase.Offer, loan: false, purchase.NewSlot);

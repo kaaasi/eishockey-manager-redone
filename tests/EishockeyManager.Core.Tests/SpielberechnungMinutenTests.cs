@@ -9,7 +9,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SpielberechnungMinutenTests
 {
-    private sealed class ScriptedRandom(params int[] values) : Random
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -165,7 +165,7 @@ public class SpielberechnungMinutenTests
     [Fact]
     public void Play_EventsAreConsistent_AndInTheRangeOfIceHockey()
     {
-        var random = new Random(17);
+        var random = OriginalRandom.FromSeed(17);
         const int matches = 2000;
         int goals = 0, home = 0, penaltyMinutes = 0, draws = 0;
         for (var i = 0; i < matches; i++)
@@ -196,7 +196,7 @@ public class SpielberechnungMinutenTests
     [Fact]
     public void Play_KnockOut_OvertimeOnlyAfterADraw()
     {
-        var random = new Random(23);
+        var random = OriginalRandom.FromSeed(23);
         var overtimes = 0;
         for (var i = 0; i < 500; i++)
         {
@@ -218,7 +218,7 @@ public class SpielberechnungMinutenTests
     [Fact]
     public void Play_StrongerTeamWinsMoreOften()
     {
-        var random = new Random(29);
+        var random = OriginalRandom.FromSeed(29);
         int strongWins = 0, weakWins = 0;
         for (var i = 0; i < 1000; i++)
         {
@@ -245,7 +245,7 @@ public class SpielberechnungMinutenTests
     [Fact]
     public void FastCupResult_StrongerTeamUsuallyAhead_NoDrawInKnockOut()
     {
-        var random = new Random(31);
+        var random = OriginalRandom.FromSeed(31);
         int strong = 0, weak = 0;
         for (var i = 0; i < 2000; i++)
         {

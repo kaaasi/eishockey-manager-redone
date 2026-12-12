@@ -12,7 +12,7 @@ namespace EishockeyManager.Core.Tests;
 public class SpielberechnungTests
 {
     /// <summary>Liefert vorgegebene Züge und prüft, dass jeder in den verlangten Grenzen liegt.</summary>
-    private sealed class ScriptedRandom(params int[] values) : Random
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -63,7 +63,7 @@ public class SpielberechnungTests
         Assert.Equal((3, 2), OriginalMatch.FullResult(new MatchSide(150), new MatchSide(150), false, playoff: true, new ScriptedRandom(even)));
 
         // Ohne Stärke (keine Aufstellung): 0 Tore, der Gegner bekommt 9, wenn er über 20 hat.
-        var r = new Random(1);
+        var r = OriginalRandom.FromSeed(1);
         Assert.Equal((0, 9), OriginalMatch.FullResult(new MatchSide(0), new MatchSide(100), false, false, r));
         Assert.Equal((9, 0), OriginalMatch.FullResult(new MatchSide(100), new MatchSide(0), false, false, r));
     }
@@ -71,7 +71,7 @@ public class SpielberechnungTests
     [Fact]
     public void FullResult_Distribution_IsInTheRangeOfIceHockey()
     {
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         long home = 0, away = 0, homeWins = 0;
         const int games = 20_000;
         for (var i = 0; i < games; i++)
@@ -92,7 +92,7 @@ public class SpielberechnungTests
     [Fact]
     public void FullResult_StrongerTeamScoresMore()
     {
-        var random = new Random(3);
+        var random = OriginalRandom.FromSeed(3);
         long strong = 0, weak = 0;
         for (var i = 0; i < 5_000; i++)
         {
@@ -117,7 +117,7 @@ public class SpielberechnungTests
     [Fact]
     public void MinuteChances_PerMinuteRate_FollowsTheBudget()
     {
-        var random = new Random(11);
+        var random = OriginalRandom.FromSeed(11);
         int home = 0, away = 0;
         const int minutes = 60_000;
         for (var m = 0; m < minutes; m++)
@@ -170,7 +170,7 @@ public class SpielberechnungTests
         Assert.Equal([(0, 12), (0, 50)], calls.Calls);
 
         // Je Minute 1/13 + 12/13 · 1/51 ≈ 9,5 % bei Einsatz 60.
-        var random = new Random(5);
+        var random = OriginalRandom.FromSeed(5);
         var hits = 0;
         for (var i = 0; i < 100_000; i++)
             hits += OriginalMatch.PenaltyMinutes(60, true, random) > 0 ? 1 : 0;
@@ -192,7 +192,7 @@ public class SpielberechnungTests
     [Fact]
     public void CreditSkaters_EventsAreConsistentWithTheScore()
     {
-        var random = new Random(9);
+        var random = OriginalRandom.FromSeed(9);
         for (var game = 0; game < 2_000; game++)
         {
             var players = Squad(2, 8, 12);
@@ -211,7 +211,7 @@ public class SpielberechnungTests
     [Fact]
     public void CreditSkaters_CreditsAboutFourFifthsOfTheGoals_MostlyToForwards()
     {
-        var random = new Random(2);
+        var random = OriginalRandom.FromSeed(2);
         var players = Squad(2, 8, 12);
         const int games = 4_000;
         for (var g = 0; g < games; g++)
@@ -243,7 +243,7 @@ public class SpielberechnungTests
     [Fact]
     public void CreditGoalies_SumsUpToGoalsAgainstAndSixtyMinutes()
     {
-        var random = new Random(4);
+        var random = OriginalRandom.FromSeed(4);
         var goalies = Squad(3, 0, 0);
         var against = 0;
         for (var g = 0; g < 40; g++)

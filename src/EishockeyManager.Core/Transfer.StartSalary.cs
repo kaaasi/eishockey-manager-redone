@@ -4,7 +4,7 @@ public sealed partial class GameState
 {
     /// <summary>
     /// Startwerte, Preis und Gehalt der Kaderplätze eines Managers (Spielstart und neuer Manager) aus dem gemeinsamen Strom
-    /// <see cref="Random"/>. [ORIGINAL] Managerschleife der Spielvorbereitung nach dem
+    /// <see cref="OriginalRandom"/>. [ORIGINAL] Managerschleife der Spielvorbereitung nach dem
     /// Platztausch, Datei 0x29DA4–0x29EF7 mit Basis DGROUP 0x4B42 [Start-Liga · 3 + Start-Stärke]
     /// (<see cref="SquadSetup.StartBase"/>): je Kaderplatz drei Würfe random(Basis − 2, Basis + 2) (Datei 0x29E00) – der erste ist
     /// die Kondition (Kaderplatz +0x10, Pool +0x15), der zweite die Technik (+0x11, Pool +0x16), der dritte wird verworfen –, dann
@@ -12,9 +12,9 @@ public sealed partial class GameState
     /// (Datei 0x29EE4), die keinen Zufall ziehen (Art 1 bzw. Art 0 ohne Angebot, 0x4A0F9). Computervereine haben im Original kein
     /// Gehaltsfeld; ihr Gehalt bleibt <see cref="Contracts.BaseSalary"/>.
     /// </summary>
-    internal void RollStartValues(Manager manager, int startBase) => RollStartValues(manager, startBase, Random);
+    internal void RollStartValues(Manager manager, int startBase) => RollStartValues(manager, startBase, OriginalRandom);
 
-    internal void RollStartValues(Manager manager, int startBase, Random random)
+    internal void RollStartValues(Manager manager, int startBase, RandomSource random)
     {
         foreach (var p in Clubs[manager.ClubIndex].Players)
         {
@@ -46,8 +46,8 @@ public sealed partial class GameState
                 {
                     // A134: [ORIGINAL] 0x42CB1 ruft nach der Energie 0x4907A (Datei 0x42E6B): Tendenz +0x0E = random(35, 65),
                     // Steuerbyte +0x14; A676: danach +0x19 = random(3, 12) · 16 + random(3, 12).
-                    p.RollTrend(Random);
-                    HiddenSkills.Roll(p, Random);
+                    p.RollTrend(OriginalRandom);
+                    HiddenSkills.Roll(p, OriginalRandom);
                 }
                 // [ORIGINAL] 0x29EB4 vor 0x29EE4: erst +0x2C = Wert(Preis), dann +0x28 = Wert(Gehalt).
                 p.PurchasePrice = Contracts.ValuePrice(this, manager, p);

@@ -20,20 +20,20 @@ public static class UnsolicitedOfferRules
     /// Tageswurf je Kaderplatz. [ORIGINAL] Datei 0x079DE–0x07A54 (Schalter DGROUP 0x4860 = 0): w = Wert(Preis) / 10000;
     /// random(0, 200) &lt; w, dann random(0, 450) = 0. Der zweite Wurf fällt nur nach dem ersten.
     /// </summary>
-    public static bool Roll(int valueThirds, Random random) =>
+    public static bool Roll(int valueThirds, RandomSource random) =>
         TransferRules.Random16(random, 0, 200) < valueThirds / 10000 && TransferRules.Random16(random, 0, 450) == 0;
 
     /// <summary>
     /// Bietet ein Europapokal-Gegner? [ORIGINAL] Datei 0x07A61–0x07A7E: w &gt; 90 und random(0, 10) = 0 (der Wurf nur bei w &gt; 90).
     /// </summary>
-    public static bool Foreign(int valueThirds, Random random) =>
+    public static bool Foreign(int valueThirds, RandomSource random) =>
         valueThirds / 10000 > 90 && TransferRules.Random16(random, 0, 10) == 0;
 
     /// <summary>
     /// Höhe des Angebots, gewürfelt beim Anklicken. [ORIGINAL] Datei 0x46E0E–0x46E84: V = Wert(Preis);
     /// V · random(87, 125) bzw. bei einem Verein &gt; 0x3F V · random(112, 155), / 30000 · 300 (also volle 100 DM).
     /// </summary>
-    public static int AmountThirds(int valueThirds, bool foreignBuyer, Random random)
+    public static int AmountThirds(int valueThirds, bool foreignBuyer, RandomSource random)
     {
         var factor = foreignBuyer ? TransferRules.Random16(random, 112, 155) : TransferRules.Random16(random, 87, 125);
         return unchecked(valueThirds * factor) / 30000 * 300;
@@ -57,7 +57,7 @@ public static class UnsolicitedOfferRules
     /// eines fremden Pooleintrags; das Remake nimmt die Stärke des Spielers selbst (<see cref="Player.Strength"/>).
     /// Ohne passenden Verein im Bereich (synthetische Spielstände) liefert das Remake nach 10.000 Versuchen −1.
     /// </summary>
-    public static int Bidder(int playerStrength, bool foreign, Func<int, int?> clubStrength, Random random)
+    public static int Bidder(int playerStrength, bool foreign, Func<int, int?> clubStrength, RandomSource random)
     {
         var (lo, hi) = foreign ? (FirstForeignClub, 149) : (0, 42);
         var tolerance = 1;
@@ -98,7 +98,7 @@ public sealed partial class GameState
     /// ohne offene Meldung des Spielers (Pool +0x1E) → +0x09 |= 0x40, Verein nach <see cref="UnsolicitedOfferRules.Bidder"/>
     /// und die Meldung „… ist an … interessiert.“ (0x14CF:0x39, Vorlage DGROUP 0x29B7).
     /// [APPROX] „Offene Meldung“ = noch nicht angeklicktes Angebot; Rücktritt = Ankündigung <see cref="ContractNotice.Retiring"/>.
-    /// [ORIGINAL] (A248, A726): Würfe aus dem gemeinsamen Strom <see cref="Random"/> – zweite Schleife
+    /// [ORIGINAL] (A248, A726): Würfe aus dem gemeinsamen Strom <see cref="OriginalRandom"/> – zweite Schleife
     /// über die Kaderplätze des Managers nach den Verträgen (Datei 0x07996–0x07AEF: Wert 0x079EC, random 0x07A1E, 0x07A34, 0x07A6E,
     /// Verein 0x07A85), gerufen aus <see cref="AnnounceContractEnds"/>. Der Verfall offener Angebote liegt in der ersten Schleife
     /// (<see cref="ExpireUnsolicitedOffer"/>).
@@ -115,11 +115,11 @@ public sealed partial class GameState
             {
                 if (p.OnLoan || p.Notice == ContractNotice.Retiring)
                     continue;
-                var value = PlayerValueOf(p, club, PlayerValueKind.Price, Random, manager.Level);
-                if (!UnsolicitedOfferRules.Roll(value, Random) || p.UnsolicitedOffer is not null)
+                var value = PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
+                if (!UnsolicitedOfferRules.Roll(value, OriginalRandom) || p.UnsolicitedOffer is not null)
                     continue;
-                var foreign = UnsolicitedOfferRules.Foreign(value, Random);
-                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, Random);
+                var foreign = UnsolicitedOfferRules.Foreign(value, OriginalRandom);
+                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, OriginalRandom);
                 if (buyer < 0)
                     continue;
                 p.UnsolicitedOffer = Clubs.First(c => c.Index == buyer);
@@ -132,11 +132,11 @@ public sealed partial class GameState
     /// <summary>
     /// Verfall eines offenen unaufgeforderten Angebots im Tagesablauf. [ORIGINAL] Datei 0x07626–0x07673: random(0, 3) fällt für
     /// jeden Kaderplatz (0x0762D); nur bei 0 und offenem Angebot (+0x09 &gt; 0x1F, Meldung Pool +0x1E) werden +0x09 Bit 0x40 und
-    /// die Meldung gelöscht (0x4B270). (A248): Wurf aus <see cref="Random"/>, auch ohne offenes Angebot.
+    /// die Meldung gelöscht (0x4B270). (A248): Wurf aus <see cref="OriginalRandom"/>, auch ohne offenes Angebot.
     /// </summary>
     private void ExpireUnsolicitedOffer(Player p)
     {
-        if (TransferRules.Random16(Random, 0, 3) != 0 || p.UnsolicitedOffer is null)
+        if (TransferRules.Random16(OriginalRandom, 0, 3) != 0 || p.UnsolicitedOffer is null)
             return;
         p.UnsolicitedOffer = null;
         RemoveMessagesOf(p);
@@ -152,7 +152,7 @@ public sealed partial class GameState
     /// Anklicken eines Spielers mit Angebot im eigenen Kader der Transferliste. [ORIGINAL] Datei 0x46E04–0x46ED2: Höhe nach
     /// <see cref="UnsolicitedOfferRules.AmountThirds"/>, Bit 0x40 und die Meldung werden vor der Antwort gelöscht – das Angebot
     /// verfällt also auch bei „Behalten“. Liefert null ohne Angebot. [ORIGINAL]: Wert(Preis) und
-    /// Faktor (Datei 0x46E0E–0x46E84) aus dem gemeinsamen Strom <see cref="Random"/> (vorher ContractRandom).
+    /// Faktor (Datei 0x46E0E–0x46E84) aus dem gemeinsamen Strom <see cref="OriginalRandom"/> (vorher ContractRandom).
     /// </summary>
     public UnsolicitedOffer? OpenUnsolicitedOffer(Manager manager, Player player)
     {
@@ -160,9 +160,9 @@ public sealed partial class GameState
         if (player.UnsolicitedOffer is not { } buyer || !club.Players.Contains(player))
             return null;
         player.UnsolicitedOffer = null;
-        var value = PlayerValueOf(player, club, PlayerValueKind.Price, Random, manager.Level);
+        var value = PlayerValueOf(player, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
         var amount = UnsolicitedOfferRules.AmountThirds(value, buyer.Index >= UnsolicitedOfferRules.FirstForeignClub,
-            Random) / 3;
+            OriginalRandom) / 3;
         return new UnsolicitedOffer(manager, player, buyer, amount);
     }
 

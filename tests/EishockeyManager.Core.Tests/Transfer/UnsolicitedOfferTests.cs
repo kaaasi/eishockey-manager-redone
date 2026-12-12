@@ -10,7 +10,7 @@ namespace EishockeyManager.Core.Tests;
 public class UnsolicitedOfferTests
 {
     /// <summary>random(lo, hi) liefert der Reihe nach die angegebenen Werte (Next(n) = Wert − lo).</summary>
-    private sealed class Script(params int[] values) : Random
+    private sealed class Script(params int[] values) : RandomSource
     {
         private readonly Queue<int> _values = new(values);
         public int Draws { get; private set; }

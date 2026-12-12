@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Die übrigen eigenen Zufallsquellen entfallen („alle Stellen“), die Stellen ziehen aus dem
-/// gemeinsamen Strom <see cref="GameState.Random"/> an der Stelle des Originals. Jede Probe rechnet die Würfe mit einer Kopie des
+/// gemeinsamen Strom <see cref="GameState.OriginalRandom"/> an der Stelle des Originals. Jede Probe rechnet die Würfe mit einer Kopie des
 /// Stroms nach (Fundstellen in em.exe). Vorher rot: gezogen wurde aus <c>CupRandom</c> (Saat aus einem Wurf des Stroms nach
 /// der Spielvorbereitung, ohne Gegenstück) bzw. <c>ContractRandom</c> und <c>FinanceRandom</c> (Saat aus Saison und Managern).
 /// </summary>
@@ -22,7 +22,7 @@ public class SharedStreamOtherSourcesTests
         var steps = new Steps([], []);
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed, (step, g) =>
         {
-            steps.Stream[step] = g.Random.Capture();
+            steps.Stream[step] = g.OriginalRandom.Capture();
             if (step == NewGame.StartStep.EuropeanCup)
                 foreach (var club in g.Clubs.Where(c => c.Index >= EuropeanCup.FirstOpponent))
                     steps.StrengthAtEuropeDraw[club.Index] = SpectatorRules.Strength(g, club);
@@ -31,7 +31,7 @@ public class SharedStreamOtherSourcesTests
     }
 
     /// <summary>Auslosung 0x341AB(1, 0) nachgerechnet: Datei 0x343C9 (Verein), 0x34401–0x3441C (schwach), 0x3441E–0x344D0 (doppelt), 0x345DD (deutsche Teilnehmer).</summary>
-    private static List<int> SimulateEuropeDraw(Random sim, IReadOnlyDictionary<int, int> strength, int clubCount, IReadOnlyList<int> germans)
+    private static List<int> SimulateEuropeDraw(RandomSource sim, IReadOnlyDictionary<int, int> strength, int clubCount, IReadOnlyList<int> germans)
     {
         var draw = new List<int>();
         for (var slot = 0; slot < EuropeanCup.Teams; slot++)
@@ -58,7 +58,7 @@ public class SharedStreamOtherSourcesTests
     }
 
     /// <summary>Auslosung 0x341AB(0, 0) nachgerechnet: Managerplätze Datei 0x342D7, Vereine Datei 0x343C9 (random(0, DGROUP 0x7CB)).</summary>
-    private static List<int> SimulateDebDraw(Random sim, GameState game)
+    private static List<int> SimulateDebDraw(RandomSource sim, GameState game)
     {
         var slots = new int?[DebCup.Teams];
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
@@ -91,7 +91,7 @@ public class SharedStreamOtherSourcesTests
     public void GameStart_EuropeanCup_DrawnAfterPoolBeforeManagers()
     {
         var (game, steps) = Create(3, null, 2, 14);
-        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.EuropeanCup]);
+        var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.EuropeanCup]);
         var expected = SimulateEuropeDraw(sim, steps.StrengthAtEuropeDraw, game.Clubs.Count, [EuropeanCup.InitialChampion]);
 
         Assert.Equal(expected, game.EuropeanCup!.Draw);
@@ -107,7 +107,7 @@ public class SharedStreamOtherSourcesTests
     public void GameStart_DebCup_DrawnBetweenPoolDistributionAndFirstListing()
     {
         var (game, steps) = Create(3, null, 2, 14);
-        var sim = OriginalStreamRandom.FromState(steps.Stream[NewGame.StartStep.DebCup]);
+        var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.DebCup]);
         var expected = SimulateDebDraw(sim, game);
 
         Assert.Equal(expected, game.DebCup!.Draw);
@@ -136,7 +136,7 @@ public class SharedStreamOtherSourcesTests
         Assert.NotEqual(b.Stream[NewGame.StartStep.DebCup], b.Stream[NewGame.StartStep.Listing]);
         foreach (var step in a.Stream.Keys)
             Assert.Equal(a.Stream[step], b.Stream[step]);
-        Assert.Equal(on.Random.Capture(), off.Random.Capture());
+        Assert.Equal(on.OriginalRandom.Capture(), off.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public class SharedStreamOtherSourcesTests
         var (game, _) = Create(5, null, 2);
         game.WorldCup!.MixForNextSeason(new LRandom(1)); // Stand nach dem 29. April (lrandom, eigene Quelle: der rand-Strom bleibt)
         var strength = game.Clubs.Where(c => c.Index >= EuropeanCup.FirstOpponent).ToDictionary(c => c.Index, c => SpectatorRules.Strength(game, c));
-        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
+        var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var order = game.WorldCup.NextOrder!.ToList();
         var europe = SimulateEuropeDraw(sim, strength, game.Clubs.Count, EuropeanCup.Entrants(game));
         var deb = SimulateDebDraw(sim, game);
@@ -161,7 +161,7 @@ public class SharedStreamOtherSourcesTests
         Assert.Equal(order, game.WorldCup.Order);
         Assert.Equal(europe, game.EuropeanCup!.Draw);
         Assert.Equal(deb, game.DebCup!.Draw);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -203,7 +203,7 @@ public class SharedStreamOtherSourcesTests
 
     // ---- ContractRandom ----------------------------------------------------------------------------------------------
 
-    private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
+    private static int R(RandomSource random, int a, int b) => TransferRules.Random16(random, a, b);
 
     /// <summary>
     /// Verhandlung „Mach' ich!“ (Datei 0x4AB66): Annahme 0x49A3B (random(85, 115), random(W − 6, W + 4)) und Sperre random(10, 18)
@@ -218,9 +218,9 @@ public class SharedStreamOtherSourcesTests
         var club = game.Clubs[manager.ClubIndex];
         var p = club.Players.First(x => x.Role == Formats.PlayerRole.Forward);
         p.ContractYears = 2;
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level);
+        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var offer = Math.Max(1, value / 30); // weit unter dem Wert: 0x49A3B lehnt nach seinen Würfen ab
-        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
+        var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var computer = game.ComputerSquadRandom.Capture();
         var accepted = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.ContractSeasonRemaining, false, p.Age, sim);
 
@@ -229,7 +229,7 @@ public class SharedStreamOtherSourcesTests
         Assert.False(accepted);
         Assert.Equal(NegotiationResult.NotInterested, result);
         Assert.Equal(R(sim, 10, 18), p.NegotiationLock);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
         Assert.Equal(computer, game.ComputerSquadRandom.Capture());
     }
 
@@ -246,7 +246,7 @@ public class SharedStreamOtherSourcesTests
         var p = club.Players.First(x => x.Role == Formats.PlayerRole.Forward);
         var buyer = game.Clubs[20];
         p.UnsolicitedOffer = buyer;
-        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
+        var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var computer = game.ComputerSquadRandom.Capture();
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level);
         var expected = UnsolicitedOfferRules.AmountThirds(value, false, sim) / 3;
@@ -254,15 +254,15 @@ public class SharedStreamOtherSourcesTests
         var offer = game.OpenUnsolicitedOffer(manager, p);
 
         Assert.Equal(expected, offer!.Amount);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
-        Assert.NotEqual(OriginalStreamRandom.FromState(sim.Capture()).Next(), GameRandom.FromState(computer).Next()); // Probe: zwei verschiedene Folgen
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
+        Assert.NotEqual(OriginalRandom.FromState(sim.Capture()).Next(), OriginalRandom.FromState(computer).Next()); // Probe: zwei verschiedene Folgen
         Assert.Equal(computer, game.ComputerSquadRandom.Capture());
     }
 
     // ---- FinanceRandom, A464 Rest -------------------------------------------------------------------------------------
 
     /// <summary>Werbeangebote 0x3FB47 nachgerechnet (Würfe in der Reihenfolge von <see cref="GameState.RefreshSponsorOffers"/>).</summary>
-    private static List<(AdSlotKind Kind, int Partner, int Months, int Boards, long Amount, int Option)> SimulateOffers(Random sim, int rating)
+    private static List<(AdSlotKind Kind, int Partner, int Months, int Boards, long Amount, int Option)> SimulateOffers(RandomSource sim, int rating)
     {
         var offers = new List<(AdSlotKind, int, int, int, long, int)>();
         var w = 10 * rating;
@@ -300,14 +300,14 @@ public class SharedStreamOtherSourcesTests
             if (step == NewGame.StartStep.Offers)
             {
                 Assert.All(g.Clubs[2].Players, p => Assert.True(p.MonthlySalary > 0)); // nach Preis und Gehalt (Datei 0x29EE4)
-                var sim = OriginalStreamRandom.FromState(g.Random.Capture());
+                var sim = OriginalRandom.FromState(g.OriginalRandom.Capture());
                 rating = SponsorRating.Compute(g, g.Managers[0], sim);
                 expected = SimulateOffers(sim, rating);
                 after = sim.Capture();
             }
             else if (step == NewGame.StartStep.Nationals)
             {
-                atNationals = g.Random.Capture();
+                atNationals = g.OriginalRandom.Capture();
                 actual = g.Ads(g.Managers[0]).Offers.SelectMany(k => k.Value.Values)
                     .Select(o => (o.Kind, o.Sponsor, o.Months, o.Boards, o.MonthlyAmount, o.OptionMonths)).ToList();
                 Assert.Equal(rating, g.Finance(g.Managers[0]).SponsorRating);
@@ -333,14 +333,14 @@ public class SharedStreamOtherSourcesTests
         NewGame.Create(TestGames.CreateDatabase(), setup, 3, (step, g) =>
         {
             if (step == NewGame.StartStep.Stocks)
-                before = g.Random.Capture();
+                before = g.OriginalRandom.Capture();
             else if (step == NewGame.StartStep.Turn)
             {
-                atTurn = g.Random.Capture();
+                atTurn = g.OriginalRandom.Capture();
                 actual = g.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
             }
         });
-        var sim = OriginalStreamRandom.FromState(before!.Value);
+        var sim = OriginalRandom.FromState(before!.Value);
         var expected = StockMarket.Create(sim);
 
         Assert.Equal(expected.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList(), actual);
@@ -358,7 +358,7 @@ public class SharedStreamOtherSourcesTests
         var (game, _) = Create(3, null, 2);
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
-        var sim = OriginalStreamRandom.FromState(game.Random.Capture());
+        var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var ticks = R(sim, TalentScout.MinTicks, TalentScout.MaxTicks);
         if (R(sim, 0, 3) == 0)
             ticks += TalentScout.ExtraTicks;
@@ -366,7 +366,7 @@ public class SharedStreamOtherSourcesTests
         Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(manager));
 
         Assert.Equal(ticks, game.Finance(manager).TalentSearch!.TicksLeft);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -378,14 +378,14 @@ public class SharedStreamOtherSourcesTests
     {
         var (a, _) = Create(3, null, 2);
         var (b, _) = Create(3, null, 2);
-        var sim = OriginalStreamRandom.FromState(b.Random.Capture());
+        var sim = OriginalRandom.FromState(b.OriginalRandom.Capture());
         b.Stocks.Advance(sim);
 
         a.AdvanceStocks();
 
         Assert.Equal(b.Stocks.Stocks.Select(k => k.Price), a.Stocks.Stocks.Select(k => k.Price));
-        Assert.Equal(sim.Capture(), a.Random.Capture());
-        Assert.NotEqual(b.Random.Capture(), a.Random.Capture());
+        Assert.Equal(sim.Capture(), a.OriginalRandom.Capture());
+        Assert.NotEqual(b.OriginalRandom.Capture(), a.OriginalRandom.Capture());
     }
 
     private static readonly string[] RemovedFields = ["_cupRandom", "_financeRandom"];

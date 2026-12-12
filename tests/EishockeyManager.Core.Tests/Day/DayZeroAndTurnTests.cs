@@ -238,7 +238,7 @@ public sealed class DayZeroAndTurnTests
         // eigenen Quelle TurnRandom. Das Weitergeben zieht also zwei Würfe in dieser Reihenfolge.
         probe.DrawContractTurnFactor();
 
-        Assert.Equal(probe.Random.Next(), game.Random.Next());
+        Assert.Equal(probe.OriginalRandom.Next(), game.OriginalRandom.Next());
         Assert.Equal(probe.TransferMarket.Listings.Select(l => l.Player.Id), game.TransferMarket.Listings.Select(l => l.Player.Id));
     }
 
@@ -260,7 +260,7 @@ public sealed class DayZeroAndTurnTests
         }
         Assert.Equal(a.CurrentDay, b.CurrentDay);
         Assert.Equal(a.CurrentManager, b.CurrentManager);
-        Assert.Equal(a.Random.Next(), b.Random.Next());
+        Assert.Equal(a.OriginalRandom.Next(), b.OriginalRandom.Next());
     }
 
     /// <summary>

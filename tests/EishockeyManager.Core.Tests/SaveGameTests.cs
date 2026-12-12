@@ -387,7 +387,7 @@ public class SaveGameTests
         var count = Positions(JsonNode.Parse(text)!).Count;
         Assert.True(count > 1000, $"nur {count} Stellen");
 
-        var random = new Random(79);
+        var random = OriginalRandom.FromSeed(79);
         var rejected = 0;
         foreach (var index in Enumerable.Range(0, 150).Select(_ => random.Next(count)).Distinct())
         {
@@ -476,7 +476,7 @@ public class SaveGameTests
     {
         var game = TestGames.Create();
         var own = game.Clubs[game.Managers[0].ClubIndex];
-        own.Players.Add(PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, new Random(1)));
+        own.Players.Add(PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1)));
         Assert.Throws<InvalidOperationException>(() => SaveGame.Save(game));
     }
 

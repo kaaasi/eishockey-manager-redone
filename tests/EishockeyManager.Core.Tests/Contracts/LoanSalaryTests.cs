@@ -35,7 +35,7 @@ public class LoanSalaryTests
         var (game, manager, club, listing) = Market(seed);
         var p = listing.Player;
         var fee = listing.LoanFee * 2;
-        long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new GameRandom(1), manager.Level);
+        long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
         Assert.True(thirds > 0);
 
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Bid(game, manager, listing, fee, loan: true, out _));
@@ -61,11 +61,11 @@ public class LoanSalaryTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var p = club.Players.First(x => x.Role == PlayerRole.Defender);
-        long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new GameRandom(1), manager.Level);
+        long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
         for (var seed = 1; seed <= 40; seed++)
         {
-            var random = new GameRandom(seed);
-            var probe = new GameRandom(seed);
+            var random = OriginalRandom.FromSeed(seed);
+            var probe = OriginalRandom.FromSeed(seed);
             var factor = TransferRules.Random16(probe, 90, 115);
 
             var salary = Contracts.LoanSalary(game, manager, p, random);
@@ -83,8 +83,8 @@ public class LoanSalaryTests
     public void Loan_RandomConsumptionUnchanged()
     {
         var (game, manager, _, listing) = Market(3);
-        var plain = OriginalStreamRandom.FromState(game.Random.Capture());
-        var withSalary = OriginalStreamRandom.FromState(game.Random.Capture());
+        var plain = OriginalRandom.FromState(game.OriginalRandom.Capture());
+        var withSalary = OriginalRandom.FromState(game.OriginalRandom.Capture());
         _ = SquadSlotRules.Roll(plain);
         SquadSlotRules.ConsumeLoanSalary(plain);
         _ = SquadSlotRules.Roll(withSalary);
@@ -141,7 +141,7 @@ public class LoanSalaryTests
                     && market.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null && l.From.Index != manager.ClubIndex) is { } listing)
                 {
                     var p = listing.Player;
-                    long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new GameRandom(1), manager.Level);
+                    long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
                     if (market.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _) == TransferResult.Accepted)
                     {
                         loans++;

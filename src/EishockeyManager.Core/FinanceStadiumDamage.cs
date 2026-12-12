@@ -53,7 +53,7 @@ public static class StadiumDamageRules
     /// </list>
     /// Kosten bucht der Schaden nicht; eine laufende Baustelle setzt bei Fertigstellung die Zielstufe bzw. Zielplätze (0x3D316).
     /// </remarks>
-    public static StadiumDamage? Draw(Stadium stadium, Random random, int levelValue, int league)
+    public static StadiumDamage? Draw(Stadium stadium, RandomSource random, int levelValue, int league)
     {
         ArgumentNullException.ThrowIfNull(stadium);
         if (SquadSetup.Between(random, 0, 2 * levelValue + 8) != 0)
@@ -105,7 +105,7 @@ public sealed partial class GameState
     /// </summary>
     private void WeeklyStadiumDamage(Manager manager)
     {
-        var damage = StadiumDamageRules.Draw(Finance(manager).Stadium, Random, TrainingRules.LevelValue(manager.Level),
+        var damage = StadiumDamageRules.Draw(Finance(manager).Stadium, OriginalRandom, TrainingRules.LevelValue(manager.Level),
             (int)Finance(manager).CostLeague);
         if (damage is not null)
             Notify(manager, damage.Lines);

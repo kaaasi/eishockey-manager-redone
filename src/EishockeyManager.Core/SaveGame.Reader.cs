@@ -243,10 +243,6 @@ public static partial class SaveGame
 
             switch (kind)
             {
-                case Kind.Random:
-                    var seed = Property(element, "seed").EnumerateArray().Select(e => e.GetInt32()).ToArray();
-                    return Register(GameRandom.FromState(new RngState(seed, Property(element, "next").GetInt32(),
-                        Property(element, "nextP").GetInt32())));
                 case Kind.Array or Kind.ReadOnlySequence when declared.IsArray || IsReadOnly(declared) && !Growable(declared):
                 {
                     var elementType = Arguments(declared)[0];

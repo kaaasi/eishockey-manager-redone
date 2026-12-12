@@ -45,7 +45,7 @@ public static class PlayerFactory
     /// Wechsel zu einem Manager übernimmt sie (PlayerFactory.Join).
     /// Die Reihenfolge der Zufallszahlen ist festgelegt (Alter, Talent, Kondition, Technik, Form, Energie bzw. Belastung).
     /// </summary>
-    public static void RollSquadValues(Player p, int teamCondition, int teamTechnique, Random random, bool managed = false)
+    public static void RollSquadValues(Player p, int teamCondition, int teamTechnique, RandomSource random, bool managed = false)
     {
         p.Age = SquadSetup.Between(random, SquadSetup.MinAge, SquadSetup.MaxAge);
         p.Talent = SquadSetup.Between(random, 0, 9);
@@ -63,7 +63,7 @@ public static class PlayerFactory
     /// <summary>
     /// Neues Talent (noch in keinem Kader). Anschließend mit <see cref="Join"/> aufnehmen.
     /// </summary>
-    public static Player CreateTalent(string name, PlayerRole role, int clubStrength, Random random)
+    public static Player CreateTalent(string name, PlayerRole role, int clubStrength, RandomSource random)
     {
         var p = new Player { Name = name, Role = role };
         ApplyTalentValues(p, clubStrength, random);
@@ -80,7 +80,7 @@ public static class PlayerFactory
     /// Energie <see cref="TalentEnergy"/> und Tendenz steigend sind ergänzt (gehören im Original zum Kaderplatz).
     /// </summary>
     /// <param name="name">Name des Nachfolgers: im Pool der des Eintrags; Computerkader des Remakes ziehen einen neuen.</param>
-    public static Player CreateRenewal(GameState game, Player old, string name, Random random)
+    public static Player CreateRenewal(GameState game, Player old, string name, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(old);
@@ -98,7 +98,7 @@ public static class PlayerFactory
     }
 
     /// <summary>Neues Talent für den laufenden Spielstand: wie oben, zusätzlich mit neuer Spieler-ID.</summary>
-    public static Player CreateTalent(GameState game, string name, PlayerRole role, int clubStrength, Random random)
+    public static Player CreateTalent(GameState game, string name, PlayerRole role, int clubStrength, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(game);
         var p = CreateTalent(name, role, clubStrength, random);
@@ -111,7 +111,7 @@ public static class PlayerFactory
     /// Kondition und Technik 2–8 unter dem Basiswert des Vereins, Form 45–60, Energie 80, Tendenz steigend.
     /// Spielstatistik, Verletzung und Sperre beginnen bei 0.
     /// </summary>
-    public static void ApplyTalentValues(Player p, int clubStrength, Random random)
+    public static void ApplyTalentValues(Player p, int clubStrength, RandomSource random)
     {
         p.Age = SquadSetup.Between(random, TalentMinAge, TalentMaxAge);
         p.Talent = SquadSetup.Between(random, TalentMinTalent, TalentMaxTalent);
@@ -132,7 +132,7 @@ public static class PlayerFactory
     /// random(s − 5, s + 1) – in dieser Reihenfolge. Talent, Name und Rolle bleiben (Poolspieler). Die Talentsuche der
     /// Computervereine (<see cref="ApplyTalentValues"/>) ist davon nicht berührt.
     /// </summary>
-    public static void ApplyScoutedTalentValues(Player p, int s, Random random)
+    public static void ApplyScoutedTalentValues(Player p, int s, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
         p.Age = TransferRules.Random16(random, ScoutedMinAge, ScoutedMaxAge);
@@ -151,7 +151,7 @@ public static class PlayerFactory
     /// nur einen Teil (Originaldatenbank: nur Nachnamen), wird der Name eines zufälligen Spielers übernommen –
     /// er kann dann doppelt vorkommen (unverändert aus dem bisherigen Jugendpfad, offen).
     /// </summary>
-    public static string TalentName(IReadOnlyList<Player> all, Random random)
+    public static string TalentName(IReadOnlyList<Player> all, RandomSource random)
     {
         if (all.Count == 0)
             return "TALENT";

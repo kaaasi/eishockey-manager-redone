@@ -47,7 +47,7 @@ public class TransferOriginalTests
             manager.Money = 10_000_000;
             var listing = game.TransferMarket.Listings[0];
             var offer = listing.Price * 8 / 10;
-            var twin = OriginalStreamRandom.FromState(game.Random.Capture());
+            var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
             var expected = TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(offer), false, twin);
             if (expected)
             {
@@ -58,7 +58,7 @@ public class TransferOriginalTests
             var result = game.TransferMarket.Buy(game, manager, listing, offer, loan: false);
 
             Assert.Equal(expected ? TransferResult.Accepted : TransferResult.Rejected, result);
-            Assert.Equal(twin.Capture(), game.Random.Capture());
+            Assert.Equal(twin.Capture(), game.OriginalRandom.Capture());
             if (expected)
                 accepted++;
         }
@@ -71,13 +71,13 @@ public class TransferOriginalTests
         const int price = 900_000; // 300.000 DM
         for (var seed = 0; seed < 200; seed++)
         {
-            Assert.False(TransferRules.Accepts(price, price * 74 / 100, false, new Random(seed))); // unter 75 % nie
-            Assert.True(TransferRules.Accepts(price, price * 131 / 100, false, new Random(seed))); // über 130 % immer
-            Assert.True(TransferRules.Accepts(price, price / 3 * 131 / 100, true, new Random(seed))); // Leihe: Preis / 3
-            Assert.False(TransferRules.Accepts(price, price / 3 * 74 / 100, true, new Random(seed)));
+            Assert.False(TransferRules.Accepts(price, price * 74 / 100, false, OriginalRandom.FromSeed(seed))); // unter 75 % nie
+            Assert.True(TransferRules.Accepts(price, price * 131 / 100, false, OriginalRandom.FromSeed(seed))); // über 130 % immer
+            Assert.True(TransferRules.Accepts(price, price / 3 * 131 / 100, true, OriginalRandom.FromSeed(seed))); // Leihe: Preis / 3
+            Assert.False(TransferRules.Accepts(price, price / 3 * 74 / 100, true, OriginalRandom.FromSeed(seed)));
         }
         // Bit 31 (+0x2C) zählt nicht zum Preis.
-        Assert.True(TransferRules.Accepts(price | int.MinValue, price * 131 / 100, false, new Random(1)));
+        Assert.True(TransferRules.Accepts(price | int.MinValue, price * 131 / 100, false, OriginalRandom.FromSeed(1)));
     }
 
     /// <summary>Zugfolge 0x4991D: random(75, 85), random(110, 130), random(70, 120) – nur so weit wie nötig.</summary>
@@ -89,8 +89,8 @@ public class TransferOriginalTests
         {
             foreach (var offer in new[] { 650_000, 720_000, 800_000, 900_000, 1_050_000, 1_150_000, 1_200_000 })
             {
-                var r = new Random(seed);
-                var twin = new Random(seed);
+                var r = OriginalRandom.FromSeed(seed);
+                var twin = OriginalRandom.FromSeed(seed);
                 var actual = TransferRules.Accepts(price, offer, false, r);
                 bool expected;
                 if (price * SquadSetup.Between(twin, 75, 85) / 100 > offer)
@@ -144,14 +144,14 @@ public class TransferOriginalTests
         {
             foreach (var value in new[] { 0, 90_000, 600_000, 1_305_000, 3_000_000 })
             {
-                var r = new Random(seed);
-                var twin = new Random(seed);
+                var r = OriginalRandom.FromSeed(seed);
+                var twin = OriginalRandom.FromSeed(seed);
                 var expected = SquadSetup.Between(twin, 0, 180) < value / 10_000 && SquadSetup.Between(twin, 0, 2) != 0;
                 Assert.Equal(expected, TransferRules.BidRoll(value, r));
                 Assert.Equal(twin.Next(), r.Next());
             }
         }
-        Assert.False(TransferRules.BidRoll(9_999, new Random(5)));
+        Assert.False(TransferRules.BidRoll(9_999, OriginalRandom.FromSeed(5)));
     }
 
     /// <summary>
@@ -164,15 +164,15 @@ public class TransferOriginalTests
         for (var seed = 0; seed < 300; seed++)
         {
             var v = 300_000;
-            var twin = new Random(seed);
+            var twin = OriginalRandom.FromSeed(seed);
             var a = v + (SquadSetup.Between(twin, v / 20, v / 10) - v / 15);
             var expected = a * SquadSetup.Between(twin, 85, 115) / 30_000 * 300;
-            Assert.Equal(expected, TransferRules.BidAmountThirds(v, new Random(seed)));
+            Assert.Equal(expected, TransferRules.BidAmountThirds(v, OriginalRandom.FromSeed(seed)));
             Assert.Equal(0, expected % 300);
         }
         // V = 1.305.000: V/10 = 130.500 → Wort −572, V/20 = 65.250 → Wort −286; random(−572, −286).
         for (var seed = 0; seed < 50; seed++)
-            Assert.InRange(TransferRules.Random16(new Random(seed), 65_250, 130_500), -572, -286);
+            Assert.InRange(TransferRules.Random16(OriginalRandom.FromSeed(seed), 65_250, 130_500), -572, -286);
     }
 
     [Fact]
@@ -180,10 +180,10 @@ public class TransferOriginalTests
     {
         for (var seed = 0; seed < 50; seed++)
         {
-            Assert.InRange(TransferRules.Random16(new Random(seed), 100, 95), 95, 100);
-            Assert.Equal(SquadSetup.Between(new Random(seed), 75, 85), TransferRules.Random16(new Random(seed), 75, 85));
+            Assert.InRange(TransferRules.Random16(OriginalRandom.FromSeed(seed), 100, 95), 95, 100);
+            Assert.Equal(SquadSetup.Between(OriginalRandom.FromSeed(seed), 75, 85), TransferRules.Random16(OriginalRandom.FromSeed(seed), 75, 85));
             // Spanne über 32767 (idiv mit negativem Teiler im Original)
-            Assert.InRange(TransferRules.Random16(new Random(seed), -20_000, 20_000), -20_000, 20_000);
+            Assert.InRange(TransferRules.Random16(OriginalRandom.FromSeed(seed), -20_000, 20_000), -20_000, 20_000);
         }
     }
 

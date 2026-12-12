@@ -20,9 +20,9 @@ public class TransferOriginalVertragTests
     }
 
     private static int SalaryValue(GameState game, Club club, Player p, int level = 3) =>
-        game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), level);
+        game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), level);
 
-    private static int R(Random random, int a, int b) => SquadSetup.Between(random, Math.Min(a, b), Math.Max(a, b));
+    private static int R(RandomSource random, int a, int b) => SquadSetup.Between(random, Math.Min(a, b), Math.Max(a, b));
 
     /// <summary>
     /// Forderung 0x4A81B–0x4A9F2, von Hand nachgerechnet: Wert 9.000 Drittel, Faktor 100, Rest 100 %, 2 Jahre:
@@ -58,8 +58,8 @@ public class TransferOriginalVertragTests
         var accepted = 0;
         for (var seed = 1; seed <= 200; seed++)
         {
-            var random = new GameRandom(seed);
-            var twin = GameRandom.FromState(random.Capture());
+            var random = OriginalRandom.FromSeed(seed);
+            var twin = OriginalRandom.FromState(random.Capture());
             var salary = 6_000 + seed * 60;
             const int value = 9_000, remaining = 50, years = 3, age = 29;
 
@@ -86,7 +86,7 @@ public class TransferOriginalVertragTests
     [Fact]
     public void Accepts_ShortCuts_DrawNothing()
     {
-        var random = new GameRandom(5);
+        var random = OriginalRandom.FromSeed(5);
         var state = random.Capture();
         Assert.True(ContractRules.Accepts(2, 3_000, 2, 3_003, 9_000, 50, false, 25, random));
         Assert.False(ContractRules.Accepts(2, 3_000, 2, 2_997, 9_000, 50, false, 25, random));
@@ -104,7 +104,7 @@ public class TransferOriginalVertragTests
     public void Negotiate_TooLongAndTooShort_FailAndLock()
     {
         var (game, manager, _, p) = Setup();
-        var twin = OriginalStreamRandom.FromState(game.Random.Capture());
+        var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
 
         Assert.Equal(NegotiationResult.TooLong, Contracts.Negotiate(game, manager, p, 5, 0, false, false));
         Assert.Equal(R(twin, 10, 18), p.NegotiationLock);
@@ -187,9 +187,9 @@ public class TransferOriginalVertragTests
         Assert.InRange(game.ContractTurnFactor, 85, 115);
         Assert.Equal(game.ContractTurnFactor, game.ContractTurnFactor); // rein
 
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 3, demand!.Value, false, demandFilled: true));
-        Assert.Equal(state, game.Random.Capture());
+        Assert.Equal(state, game.OriginalRandom.Capture());
         Assert.Equal((3, demand.Value), (p.ContractYears, p.MonthlySalary));
 
         var setup = new GameSetup();
@@ -212,14 +212,14 @@ public class TransferOriginalVertragTests
             var (game, manager, club, p) = Setup(seed);
             var value = SalaryValue(game, club, p, manager.Level);
             var offer = value * (100 + seed * 2) / 300; // 102–180 % des Werts um die Grenze (Rest 98 %, 3 Jahre: W = 127)
-            var twin = OriginalStreamRandom.FromState(game.Random.Capture());
+            var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
             var expected = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.ContractSeasonRemaining, false,
                 p.Age, twin);
             var result = Contracts.Negotiate(game, manager, p, 3, offer, false, demandFilled: false);
             if (!expected)
                 Assert.Equal(R(twin, 10, 18), p.NegotiationLock);
             Assert.Equal(expected ? NegotiationResult.Accepted : NegotiationResult.NotInterested, result);
-            Assert.Equal(twin.Capture(), game.Random.Capture());
+            Assert.Equal(twin.Capture(), game.OriginalRandom.Capture());
             results.Add(result);
         }
         Assert.Equal(2, results.Count);
@@ -258,9 +258,9 @@ public class TransferOriginalVertragTests
         Assert.Equal(TransferResult.Rejected, game.TransferMarket.Buy(game, manager, listing, listing.Price / 2, false));
         Assert.Equal(0x81, listing.RejectedBy);
         Assert.True(TransferMarket.IsLocked(game, manager, listing));
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         Assert.Equal(TransferResult.AlreadyRejected, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));
-        Assert.Equal(state, game.Random.Capture());
+        Assert.Equal(state, game.OriginalRandom.Capture());
         Assert.Equal(["Angebot wurde", "bereits abgelehnt."], TransferMarket.Message(TransferResult.AlreadyRejected));
     }
 
@@ -280,8 +280,8 @@ public class TransferOriginalVertragTests
         for (var seed = 1; seed < 30; seed++)
         {
             listings[0].RejectedBy = 0x81;
-            var random = new GameRandom(seed);
-            var twin = GameRandom.FromState(random.Capture());
+            var random = OriginalRandom.FromSeed(seed);
+            var twin = OriginalRandom.FromState(random.Capture());
             market.ReleaseBidLocks(random);
             Assert.Equal(R(twin, 0, 2) == 0 ? 0x80 : 0x81, listings[0].RejectedBy);
             Assert.Equal(twin.Capture(), random.Capture());
@@ -325,7 +325,7 @@ public class TransferOriginalVertragTests
         foreach (var pl in club.Players)
             (pl.Goals, pl.Games) = (30, 500);
 
-        var twin = new Random(11);
+        var twin = OriginalRandom.FromSeed(11);
         var finance = game.Finance(manager);
         var tier = (int)finance.CostLeague;
         var p = game.CurrentParticipation(club.Index);
@@ -346,7 +346,7 @@ public class TransferOriginalVertragTests
         }
         s += (long)SquadSetup.Between(twin, 20, 50) * stars + 3L * SponsorRating.StadiumWorth(finance.Stadium);
 
-        var random = new Random(11);
+        var random = OriginalRandom.FromSeed(11);
         Assert.Equal(SponsorRating.Finish(s, tier), SponsorRating.Compute(game, manager, random));
         Assert.Equal(twin.Next(), random.Next()); // gleiche Zahl an Zügen
     }
@@ -368,7 +368,7 @@ public class TransferOriginalVertragTests
             var game = TestGames.Create(7);
             var manager = game.Managers[0];
             var log = new List<string>();
-            var rng = new Random(3);
+            var rng = OriginalRandom.FromSeed(3);
             for (var season = 0; season < 4; season++)
             {
                 for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)

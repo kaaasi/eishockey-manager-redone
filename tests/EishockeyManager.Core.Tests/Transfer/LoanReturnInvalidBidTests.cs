@@ -21,7 +21,7 @@ public class LoanReturnInvalidBidTests
         player.ContractYears = 1;
         Assert.Equal(TransferResult.Accepted,
             game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
-        var random = new Random(1);
+        var random = OriginalRandom.FromSeed(1);
         while (origin.Players.Count < PlayerFactory.MaxNumber)
         {
             var talent = PlayerFactory.CreateTalent("TALENT", PlayerRole.Forward, 50, random);

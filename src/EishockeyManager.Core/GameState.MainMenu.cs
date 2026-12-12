@@ -39,16 +39,16 @@ public sealed partial class GameState
     /// [ORIGINAL] Am Funktionsanfang des Hauptmenüs (Datei 0x44E22; Zufallsaufruf 0x44E3F, Schreiben 0x44E46), einmal je
     /// Managerzug: DGROUP 0xE1A4 = random(0x55, 0x73).
     /// Nach dem Laden (Einstieg Datei 0x44E6D) wird nicht neu gezogen. (A533): Der Wurf kommt aus dem
-    /// gemeinsamen Strom <see cref="Random"/> (0x0C037 über 0x38:0x847), nur am Zuganfang (<see cref="BeginManagerTurn"/>,
+    /// gemeinsamen Strom <see cref="OriginalRandom"/> (0x0C037 über 0x38:0x847), nur am Zuganfang (<see cref="BeginManagerTurn"/>,
     /// <see cref="BeginFirstTurn"/>) – nie beim Aufbau oder Zeichnen des Menüs (<see cref="OnMainMenu"/> zieht nichts).
     /// </summary>
-    internal void DrawContractTurnFactor() => _contractTurnFactor = ContractRules.TurnFactor(Random);
+    internal void DrawContractTurnFactor() => _contractTurnFactor = ContractRules.TurnFactor(OriginalRandom);
 
     /// <summary>
     /// Erster Managerzug eines neuen Spiels. [ORIGINAL] Der erste Menüaufbau beginnt am Funktionsanfang 0x44E22 und zieht
     /// (Aufruf 0x38:0x847 bei 0x44E3F) den Faktor der Gehaltsforderung wie jeder Zug; <see cref="BeginManagerTurn"/> läuft sonst nur aus
     /// <see cref="StartTurns"/> und <see cref="PassTurn"/>, der erste Tag eines neuen Spiels nutzte dann den abgeleiteten Ersatzwert.
-    /// Zieht nur diesen einen Wurf aus <see cref="Random"/> (keine Aufstellung: die macht der erste Aufbau des Menüs).
+    /// Zieht nur diesen einen Wurf aus <see cref="OriginalRandom"/> (keine Aufstellung: die macht der erste Aufbau des Menüs).
     /// </summary>
     internal void BeginFirstTurn()
     {

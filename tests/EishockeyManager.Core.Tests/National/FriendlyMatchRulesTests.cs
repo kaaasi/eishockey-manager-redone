@@ -73,7 +73,7 @@ public class FriendlyMatchRulesTests
         OriginalMinutes.FastCupCalls = 0;
         OriginalMinutes.MinuteLoopCalls = 0;
         MatchEngine.PlayWithEvents(game, Nation(game, 54), Nation(game, 55), MatchCompetition.Friendly, knockOut: false,
-            new Random(5));
+            OriginalRandom.FromSeed(5));
         Assert.Equal(1, OriginalMinutes.FastCupCalls);
         Assert.Equal(0, OriginalMinutes.MinuteLoopCalls);
         Assert.False(MatchEngine.LastRules!.Value.WorldCup);
@@ -198,7 +198,7 @@ public class FriendlyMatchRulesTests
         for (var seed = 0; seed < 300 && ties < 5; seed++)
         {
             OriginalMinutes.MinuteLoopCalls = 0;
-            var report = MatchEngine.PlayWithEvents(game, game.Clubs[3], game.Clubs[4], competition, knockOut, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, game.Clubs[3], game.Clubs[4], competition, knockOut, OriginalRandom.FromSeed(seed));
             if (report.HomeGoals != report.AwayGoals)
                 continue;
             ties++;
@@ -256,9 +256,9 @@ public class FriendlyMatchRulesTests
         var away = new Club { Index = index, Name = "GAST", Strength = 70, TeamValues = new ClubTeamValues(0, 0, 0, 0, 50, 50, 50) };
         Assert.Null(away.League);
         var stadium = new Stadium { Seats = 15_000, Standing = 15_000, TicketPrice = 12 };
-        var actual = game.Spectators(home, away, stadium, 1, new Random(7));
+        var actual = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
         var expected = SpectatorRules.Compute(stadium, SpectatorRules.Strength(game, home), SpectatorRules.Strength(game, away),
-            0, 0, 0, expectedCode, 0, ManagerSetup.LevelCount - 1 - 3, new Random(7));
+            0, 0, 0, expectedCode, 0, ManagerSetup.LevelCount - 1 - 3, OriginalRandom.FromSeed(7));
         Assert.Equal(expected, actual);
     }
 }

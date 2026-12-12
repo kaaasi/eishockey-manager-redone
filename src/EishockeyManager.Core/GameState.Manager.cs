@@ -33,19 +33,19 @@ public sealed partial class GameState
 
     /// <summary>
     /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
-    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="Random"/>. [ORIGINAL] Das
+    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. [ORIGINAL] Das
     /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
     /// <see cref="CreateStartStocks"/>). [APPROX] Ohne diesen Schritt (Import eines Originalspielstands, von Hand gebaute
     /// Spielstände) entsteht die Börse beim ersten Zugriff aus dem Strom.
     /// </summary>
     public StockMarket Stocks
     {
-        get => _stocks ??= StockMarket.Create(Random);
+        get => _stocks ??= StockMarket.Create(OriginalRandom);
         set => _stocks = value;
     }
 
     /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
-    internal void CreateStartStocks() => _stocks = StockMarket.Create(Random);
+    internal void CreateStartStocks() => _stocks = StockMarket.Create(OriginalRandom);
 
     /// <summary>Finanzdaten eines Managers (beim ersten Zugriff angelegt).</summary>
     public ManagerFinance Finance(Manager manager) =>

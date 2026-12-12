@@ -63,14 +63,14 @@ public static class SponsorRating
     /// Anzahl der Star-Spieler, höchstens 4. [ORIGINAL] 0x3F9B8–0x3FAA9: Ø = Σ(Wert / 5500) / Spielerzahl; je Spieler
     /// (mit eigenem Zug random(35, 55)) Star, wenn Wert / 7000 > Ø · random(35, 55) / 10 (32 Bit ohne Vorzeichen).
     /// </summary>
-    public static int StarCount(IReadOnlyList<long> valuesThirds, Random random) =>
+    public static int StarCount(IReadOnlyList<long> valuesThirds, RandomSource random) =>
         StarCount(valuesThirds, i => valuesThirds[i], random);
 
     /// <summary>
-    /// Wie <see cref="StarCount(IReadOnlyList{long}, Random)"/>, der Wert der zweiten Schleife wird aber je Spieler neu bestimmt
+    /// Wie <see cref="StarCount(IReadOnlyList{long}, RandomSource)"/>, der Wert der zweiten Schleife wird aber je Spieler neu bestimmt
     /// (<paramref name="secondPass"/>, vor random(35, 55) – Reihenfolge wie 0x3FA56/0x3FA76).
     /// </summary>
-    public static int StarCount(IReadOnlyList<long> firstPass, Func<int, long> secondPass, Random random)
+    public static int StarCount(IReadOnlyList<long> firstPass, Func<int, long> secondPass, RandomSource random)
     {
         if (firstPass.Count == 0)
             return 0;
@@ -129,12 +129,12 @@ public static class SponsorRating
 
     /// <param name="randomSource">Zufallsstrom; ohne Angabe der des Spielstands. Anzeigen (Highscore) übergeben einen eigenen Strom,
     /// damit das Öffnen eines Bildschirms den Spielzustand nicht verändert.</param>
-    public static int Compute(GameState game, Manager manager, Random? randomSource = null)
+    public static int Compute(GameState game, Manager manager, RandomSource? randomSource = null)
     {
         var club = game.Clubs[manager.ClubIndex];
         var finance = game.Finance(manager);
         var tier = (int)finance.CostLeague;
-        var random = randomSource ?? game.Random;
+        var random = randomSource ?? game.OriginalRandom;
 
         var p = game.CurrentParticipation(club.Index);
         var s = CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound);

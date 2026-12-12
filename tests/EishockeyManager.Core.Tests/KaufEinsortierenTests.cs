@@ -156,7 +156,7 @@ public class KaufEinsortierenTests
         var listing = Goalkeeper();
         for (var i = 0; i < 50 && listing is null; i++)
         {
-            game.TransferMarket.ChangeList(game, game.Random);
+            game.TransferMarket.ChangeList(game, game.OriginalRandom);
             listing = Goalkeeper();
         }
         Assert.NotNull(listing);

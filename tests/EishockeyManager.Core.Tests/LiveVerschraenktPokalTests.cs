@@ -104,7 +104,7 @@ public sealed class LiveVerschraenktPokalTests
     {
         var game = NewGame(1, 4);
         game.Options.ShowDebCup = false; // Anzeigeschalter aus: Paarungen ohne Manager nehmen den schnellen Weg 0x3731F
-        var random = new Random(1);
+        var random = OriginalRandom.FromSeed(1);
         var clubs = new[] { (10, 11), (2, 12), (13, 14), (4, 15) };
         var fixtures = clubs.Select(c => new LiveFixture(game.Clubs[c.Item1], game.Clubs[c.Item2], MatchCompetition.DebCup, true,
             random)).ToList();

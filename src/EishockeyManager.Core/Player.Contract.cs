@@ -357,7 +357,7 @@ public static class Contracts
     /// Gehalt bei Spielbeginn für Kaderplätze der Computervereine: die Forderung des Spielers. Kaderplätze der Manager bekommen
     /// danach <see cref="ValueSalary"/> (<see cref="GameState.ApplyStartSalaries"/>).
     /// </summary>
-    public static int BaseSalary(Player p, Random random) => Demand(p);
+    public static int BaseSalary(Player p, RandomSource random) => Demand(p);
 
     /// <summary>
     /// Start- und Wechselgehalt eines Kaderplatzes des Managers in DM: Wert(Gehalt) (0x118:0x70 Art 1) im Verein des Managers.
@@ -407,7 +407,7 @@ public static class Contracts
     /// Gehalt zurück. Zieht genau einen Wurf aus <paramref name="random"/>. [APPROX] Ganze DM (Drittel abgerundet, mindestens
     /// <see cref="MinSalary"/>); Eingänge von Wert(Gehalt) wie bei <see cref="ValueSalary"/>.
     /// </summary>
-    public static int LoanSalary(GameState game, Manager manager, Player p, Random random)
+    public static int LoanSalary(GameState game, Manager manager, Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
@@ -433,7 +433,11 @@ public static class Contracts
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
-        return game.PlayerValueOf(p, club, PlayerValueKind.Price, NoRandom, manager.Level) / 3;
+        var noDraw = new OriginalRandom();
+        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, noDraw, manager.Level) / 3;
+        if (noDraw.Capture() != new OriginalRandomState(1, 0))
+            throw new InvalidOperationException("Der Startpreis nach 0x118:0x70 Art 0 zieht keinen Zufall.");
+        return value;
     }
 
     /// <summary>Monatliche Versicherungsprämie eines Spielers (Kaderplatz +0x30, <see cref="Player.InsurancePremium"/>).</summary>
@@ -551,8 +555,6 @@ public static class Contracts
             game.AfterSeasonEnd, age, currentSalaryThirds);
     }
 
-    private static readonly Random NoRandom = new NoDrawRandom();
-
     /// <summary>
     /// „Mach' ich!“ im Verhandlungsdialog. [ORIGINAL] Datei 0x4AB66–0x4AD7A: mehr als 4 Jahre → <see cref="NegotiationResult.TooLong"/>;
     /// steht die vom Dialog gefüllte Forderung im Gehaltsfeld (<paramref name="demandFilled"/>, nur nach Eingabe der Laufzeit
@@ -560,7 +562,7 @@ public static class Contracts
     /// Gehalt; kürzere Laufzeit → <see cref="NegotiationResult.TooShort"/>; sonst entscheidet 0x49A3B
     /// (<see cref="ContractRules.Accepts"/>), abgelehnt → <see cref="NegotiationResult.NotInterested"/>. Scheitert die
     /// Verhandlung, ist der Spieler random(10, 18) Tage gesperrt (0x4AD3E). [ORIGINAL]: Würfe der
-    /// Annahme (Datei 0x49A3B–0x49D35) und der Sperre (Datei 0x4AD3E) aus dem gemeinsamen Strom <see cref="GameState.Random"/>
+    /// Annahme (Datei 0x49A3B–0x49D35) und der Sperre (Datei 0x4AD3E) aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>
     /// (vorher ContractRandom).
     /// </summary>
     /// <param name="years">eingegebene Laufzeit, 0 = nicht eingegeben.</param>
@@ -586,7 +588,7 @@ public static class Contracts
             p.MonthlySalaryThirds = newSalaryThirds;
         }
         else
-            p.NegotiationLock = ContractRules.LockDays(game.Random);
+            p.NegotiationLock = ContractRules.LockDays(game.OriginalRandom);
         return result;
     }
 
@@ -649,7 +651,7 @@ public static class Contracts
             return NegotiationResult.Accepted;
         var value = SalaryThirds(game, manager, p, purchase);
         return ContractRules.Accepts(current, currentSalaryThirds, y, s, value, game.ContractSeasonRemaining,
-            game.AfterSeasonEnd, p.Age, game.Random)
+            game.AfterSeasonEnd, p.Age, game.OriginalRandom)
             ? NegotiationResult.Accepted
             : NegotiationResult.NotInterested;
     }
@@ -666,19 +668,4 @@ public static class Contracts
         NegotiationResult.Accepted => [],
         _ => ["Dieser Betrag ist", "nicht erlaubt (unfair) !"],
     };
-
-    /// <summary>Spielerwert Art 1 zieht keinen Zufall; jeder Zug wäre ein Fehler.</summary>
-    private sealed class NoDrawRandom : Random
-    {
-        public override int Next(int minValue, int maxValue) =>
-            throw new InvalidOperationException("Das Gehalt nach 0x118:0x70 zieht keinen Zufall.");
-
-        public override int Next() => throw new InvalidOperationException("Das Gehalt nach 0x118:0x70 zieht keinen Zufall.");
-
-        public override int Next(int maxValue) =>
-            throw new InvalidOperationException("Das Gehalt nach 0x118:0x70 zieht keinen Zufall.");
-
-        public override double NextDouble() =>
-            throw new InvalidOperationException("Das Gehalt nach 0x118:0x70 zieht keinen Zufall.");
-    }
 }

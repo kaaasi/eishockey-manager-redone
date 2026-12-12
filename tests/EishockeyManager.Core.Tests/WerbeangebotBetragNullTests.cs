@@ -49,7 +49,7 @@ public class WerbeangebotBetragNullTests
         b.Finance(b.ActiveManager).SponsorRating = 0;
         a.RefreshSponsorOffers(a.ActiveManager, noDice: false);
         // Gegenrechnung: dieselben Würfe in der Reihenfolge von 0x3FB47 ohne Angebot.
-        var r = b.Random;
+        var r = b.OriginalRandom;
         foreach (var kind in Enum.GetValues<AdSlotKind>())
         {
             for (var p = 0; p < Sponsor.For(kind).Length; p++)
@@ -65,6 +65,6 @@ public class WerbeangebotBetragNullTests
                 SponsorRules.Duration(r);
             }
         }
-        Assert.Equal(b.Random.Next(), a.Random.Next());
+        Assert.Equal(b.OriginalRandom.Next(), a.OriginalRandom.Next());
     }
 }

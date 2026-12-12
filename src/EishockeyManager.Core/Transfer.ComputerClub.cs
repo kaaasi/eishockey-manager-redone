@@ -24,7 +24,7 @@ public static class ComputerClubTransferRules
     /// <param name="values">Teamwerte des Käufers (Abweichungen vom Datenbankwert).</param>
     /// <param name="clubStrength">Datenbankwert des Käufers (<see cref="Club.Strength"/>).</param>
     /// <param name="playerStrength">Stärke des Spielers (<see cref="Player.Strength"/>).</param>
-    public static ClubTeamValues StrengthenBuyer(ClubTeamValues values, int clubStrength, int playerStrength, Random random)
+    public static ClubTeamValues StrengthenBuyer(ClubTeamValues values, int clubStrength, int playerStrength, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
         var sum = 4 * clubStrength + values.DefenseCondition + values.AttackCondition
@@ -55,7 +55,7 @@ public static class ComputerClubTransferRules
     /// mit „Aber immer!“ / „Lieber nicht.“ (0x4C246), bei Ja Konto + Z. Liefert den Zuschuss in DM oder null.
     /// </summary>
     /// <param name="paid">Gezahlter Betrag in DM.</param>
-    public static long? SponsorSubsidy(long paid, Random random)
+    public static long? SponsorSubsidy(long paid, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
         if (TransferRules.Random16(random, 0, 6) != 0)
@@ -81,7 +81,7 @@ public sealed partial class TransferMarket
     {
         if (listing.Seller is not null)
             return null;
-        return ComputerClubTransferRules.SponsorSubsidy(paid, game.Random) is { } amount
+        return ComputerClubTransferRules.SponsorSubsidy(paid, game.OriginalRandom) is { } amount
             ? new SponsorSubsidyOffer(manager, amount)
             : null;
     }
@@ -112,6 +112,6 @@ public sealed partial class GameState
     {
         if (buyer.TeamValues is not { } values)
             return;
-        buyer.TeamValues = ComputerClubTransferRules.StrengthenBuyer(values, buyer.Strength, player.Strength, Random);
+        buyer.TeamValues = ComputerClubTransferRules.StrengthenBuyer(values, buyer.Strength, player.Strength, OriginalRandom);
     }
 }

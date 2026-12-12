@@ -46,7 +46,7 @@ public static class NewGame
         // Alle Züge der Spielvorbereitung kommen aus dem rand-Strom (analyse/zufall-zugkarte.md „Spielstart“, Schritte 1–5).
         var original = new OriginalRandom();
         var startMix = original.StartProgram(seed);
-        var random = original.AsRandom();
+        var random = original;
 
         var clubs = database.Clubs.Select(c =>
         {
@@ -68,7 +68,7 @@ public static class NewGame
             return club;
         }).ToList();
         // A106: [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
-        MatchEngine.LoadTeamValues(clubs, title.AsRandom(), database.Clubs
+        MatchEngine.LoadTeamValues(clubs, title, database.Clubs
             .Where(c => c.Strengths.Defense == c.Strength && c.Strengths.Attack != 0).ToDictionary(c => c.Index, c => (int)c.Strengths.Attack)); // A105/A836
 
         var places = startMix.Places.ToArray(); // R-K5: Ligamischung vor der Spielvorbereitung (Datei 0x43A17)
@@ -212,7 +212,7 @@ public static class NewGame
     /// </summary>
     /// <param name="places">Satzfolge Platz → Verein (48 Einträge, <see cref="StartOrder"/>). Ohne Angabe gilt die Indexfolge.</param>
     /// <exception cref="ArgumentException">Fester Verein außerhalb 0–47 oder von zwei Managern gewählt.</exception>
-    public static List<Manager> AssignClubs(IReadOnlyList<Club> clubs, GameSetup setup, Random random, int[]? places = null)
+    public static List<Manager> AssignClubs(IReadOnlyList<Club> clubs, GameSetup setup, RandomSource random, int[]? places = null)
     {
         places ??= Enumerable.Range(0, SelectableClubs).ToArray();
         var reserved = new HashSet<int>();
@@ -275,7 +275,7 @@ public static class NewGame
     /// </summary>
     /// <returns>Tauschpartner (auch der Verein selbst bei r = v) oder null, wenn der Verein bleibt.</returns>
     internal static int? PlaceInStartLeague(IReadOnlyList<Club> clubs, int club, League league,
-        IReadOnlySet<int> earlierManagers, Random random, int[] places)
+        IReadOnlySet<int> earlierManagers, RandomSource random, int[] places)
     {
         var own = clubs[club];
         var ownPlace = Array.IndexOf(places, club);
@@ -357,7 +357,7 @@ public static class NewGame
     /// Ist das Drittel voll vergeben, wird aus der ganzen Liga gewählt.
     /// </summary>
     public static int PickRandomClub(IReadOnlyList<Club> clubs, League league, StartStrength strength,
-        IReadOnlySet<int> taken, Random random)
+        IReadOnlySet<int> taken, RandomSource random)
     {
         var sorted = clubs.Where(c => c.League == league).OrderByDescending(c => c.Strength).ToList();
         var third = sorted.Count / 3;

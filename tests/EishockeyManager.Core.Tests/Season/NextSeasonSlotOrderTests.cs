@@ -81,15 +81,15 @@ public class NextSeasonSlotOrderTests
                 Assert.Equal(NextMembers(game, league), next[league].Order());
             }
             // Zufall zwischen 29. April und Saisonstart; ohne Übernahme der Folge würde sie neu gemischt (anderer Seed).
-            game.Random.Next(1_000_000);
-            var random = game.Random.Capture();
+            game.OriginalRandom.Next(1_000_000);
+            var random = game.OriginalRandom.Capture();
             game.StartNextSeason();
             foreach (var league in Enum.GetValues<League>())
             {
                 Assert.Equal(next[league], game.LeagueSlots(league));
                 Assert.Empty(game.NextLeagueSlots(league));
             }
-            Assert.NotEqual(random, game.Random.Capture()); // Spielpläne ziehen weiter Zufall, die Mischung nicht (siehe unten)
+            Assert.NotEqual(random, game.OriginalRandom.Capture()); // Spielpläne ziehen weiter Zufall, die Mischung nicht (siehe unten)
         }
     }
 

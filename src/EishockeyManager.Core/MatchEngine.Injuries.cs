@@ -40,7 +40,7 @@ public static class PlayerInjuries
     /// </summary>
     /// <param name="difficulty">„5 − Level“ des Managers (DGROUP 0xED8).</param>
     /// <returns>Gezogene Art 0 … 27.</returns>
-    public static int Inflict(Player player, bool inMatch, int difficulty, Random random)
+    public static int Inflict(Player player, bool inMatch, int difficulty, RandomSource random)
     {
         var poolForm = player.PoolForm ?? player.Form;
         if (poolForm > 20)
@@ -146,7 +146,7 @@ public static partial class OriginalMinutes
     /// (Kaderplatz +0x30 · 4 an den Manager) – nicht Teil dieser Methode.</item>
     /// </list>
     /// </summary>
-    public static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, Random random)
+    public static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, RandomSource random)
     {
         MatchEngine.RecountSkaters(home);
         MatchEngine.RecountSkaters(away);
@@ -187,7 +187,7 @@ public static partial class OriginalMinutes
     /// 0x1B in Wettbewerb 0, Kaderplatz +0x22/+0x03 je Wettbewerb DGROUP 0xD0BF).
     /// </summary>
     /// <returns>Schütze und Vorlage oder null (kein Kader, zu wenige Spieler).</returns>
-    public static (LivePlayer Scorer, LivePlayer Assist)? ScoringPlayers(LiveTeam team, bool goal, Random random)
+    public static (LivePlayer Scorer, LivePlayer Assist)? ScoringPlayers(LiveTeam team, bool goal, RandomSource random)
     {
         if (team.PenaltyPlayers is not { } squad || LineupPlayers(squad) < MinimumLineupForScorers)
             return null;
@@ -213,7 +213,7 @@ public static partial class OriginalMinutes
     /// </list>
     /// [ORIGINAL] Tore (+0x03, Wettbewerb 0) = Tore der Saison (<see cref="Player.Goals"/>) samt den Toren dieses Spiels; Zähler je Wettbewerb DGROUP 0xD0BF (A135).
     /// </summary>
-    public static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, Random random)
+    public static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, RandomSource random)
     {
         var n = squad.Players.Count - 1;
         var v = assist ? 1 : 0;

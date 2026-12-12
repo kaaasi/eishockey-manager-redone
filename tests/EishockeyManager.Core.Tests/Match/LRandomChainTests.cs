@@ -38,7 +38,7 @@ public class LRandomChainTests
 
     /// <summary>
     /// Strafminuten aus dem Strom: [ORIGINAL] Datei 0x358B7–0x3592D, drei lrandom-Züge unmittelbar hintereinander
-    /// (<see cref="OriginalMatch.PenaltyMinutes"/> über <see cref="OriginalStreamRandom"/>). Über den Zyklus wie im DOSBox-Beleg
+    /// (<see cref="OriginalMatch.PenaltyMinutes"/> über <see cref="OriginalRandom"/>). Über den Zyklus wie im DOSBox-Beleg
     /// `runde-17` (<c>docs/archiv/analyse/abgleich-dosbox.md</c> §2): erster Weg 122 von 1.202 Lagen 5 Minuten, zweiter Weg bei
     /// Einsatz 40 53 von 192 – zusammen 12,55 % statt 1/16.
     /// </summary>
@@ -50,7 +50,7 @@ public class LRandomChainTests
         {
             var streams = new OriginalRandom();
             streams.LRandom.Restore(start);
-            var minutes = OriginalMatch.PenaltyMinutes(40, firstBoxSlotFree: true, streams.AsRandom());
+            var minutes = OriginalMatch.PenaltyMinutes(40, firstBoxSlotFree: true, streams);
             if (minutes == 0)
                 continue;
             total++;
