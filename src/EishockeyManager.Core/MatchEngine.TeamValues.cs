@@ -117,7 +117,7 @@ public static partial class MatchEngine
     ///   + lrandom(s − 1, s + 1). Begrenzt mit 0x120:0x52 auf die Liga-Grenzen DGROUP 0x125 (69 … 94, 39 … 73, 15 … 43)
     ///   bzw. bei Modus 1 auf 1 … 99.</item>
     /// <item>Alle Plätze einschließlich der Nationalteams: Form 0x1C + k = lrandom(45, 55) für k = 0, 1, 2 (die Schleife
-    ///   läuft bis k &lt; 3 und überschreibt auch Feld 0x1E; im Remake nur gezogen).</item>
+    ///   läuft bis k &lt; 3 und überschreibt auch Feld 0x1E, die Energie der ersten Abwehrreihe, Club.LineEnergy.cs).</item>
     /// </list>
     /// Aufrufe: Spielstart Modus 10 (0x43A73, nach der Ligamischung und der Spielvorbereitung), Saisonwechsel Modus 10
     /// (0x56448, nach Auf- und Abstieg), Tageslauf 0x54C9F Modus 1 an Tagen mit Tageszähler 0x3B7 ≡ 0 oder 4 (mod 7)
@@ -160,7 +160,7 @@ public static partial class MatchEngine
             }
             var df = OriginalMatch.LRnd(random, 45, 55);
             var af = OriginalMatch.LRnd(random, 45, 55);
-            _ = OriginalMatch.LRnd(random, 45, 55); // Feld 0x1E (siehe oben)
+            club.SetStoredLineEnergy(0, OriginalMatch.LRnd(random, 45, 55)); // Feld 0x1E (siehe oben, Club.LineEnergy.cs)
             club.TeamValues = v with { DefenseForm = df, AttackForm = af };
         }
     }

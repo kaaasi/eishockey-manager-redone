@@ -17,7 +17,7 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] +0x34 Logo (<see cref="DatabaseClub.LogoNumber"/>, beim Managerverein + 0x80; FILE01: KÖLNER EC 0x8C) und
     ///   +0x3B/+0x3C Farbcode (<c>kb\23</c> 0x0000, niederes Byte zuerst), an FILE01–FILE41 gegen die Datenbank geprüft; Name, Logo
     /// und Farbcode aus dem Satz der Kennung (<see cref="ClubIdentity"/>, nach einem Platztausch der eingetauschte Verein).
-    ///   [APPROX] +0x1E (45–55, ab Satz 64 nach dem ersten Tag 90) und +0x1F–0x25 (ab dem ersten Tag 90) ungedeutet.</item>
+    ///   [ORIGINAL] +0x1E–0x25 Energie der Reihen (<see cref="Club.StoredLineEnergy"/>; 0x1E zugleich dritter Formwurf der Wanderung).</item>
     /// </list>
     /// </summary>
     private void WriteClubRecords(OriginalSaveWriter w, int[] slotOf, ClubDatabase? database, byte[]? raw)
@@ -77,9 +77,9 @@ public sealed partial class GameState
                 r[0x2E] = (byte)club.Tactics.MatchDefenseLine;
                 r[0x30] = (byte)club.Tactics.MatchAttackLine;
             }
-            r[0x1E] = 50; // [APPROX] ungedeutet (FILE01: 45–55)
-            if (CurrentDay > 0 || Season > FirstSeason)
-                r.Slice(0x1F, 7).Fill(90); // [APPROX] ungedeutet, ab dem ersten Tag an fast allen Sätzen 90
+            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Club.LineEnergy.cs).
+            for (var i = 0; i < Club.LineEnergyFields; i++)
+                r[0x1E + i] = (byte)club.StoredLineEnergy(i);
             if (database is not null && identity < database.Clubs.Count)
             {
                 var db = database[identity];

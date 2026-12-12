@@ -1,0 +1,32 @@
+using EishockeyManager.Formats;
+
+namespace EishockeyManager.Core;
+
+/// <summary>Import der in em.exe gedeuteten Restfelder (Gegenstück <c>OriginalExport.Fields.cs</c>).</summary>
+public sealed partial class GameState
+{
+    /// <summary>
+    /// Restfelder: [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (<c>GameState.MatchDayFields.cs</c>); 0xFF bleibt
+    /// leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
+    /// </summary>
+    private void ApplyInterpretedFields(OriginalSaveGame save, int[] clubOf)
+    {
+        var rows = save.Block("A88D");
+        for (var p = 0; p < rows.Length; p++)
+            SetShownRowHome(p, rows[p] switch
+            {
+                0xFF => ShownRowEmpty,
+                var slot when slot < clubOf.Length => clubOf[slot],
+                _ => ShownRowEmpty,
+            });
+        if (rows.AsSpan().IndexOfAnyExcept((byte)0) < 0)
+            for (var p = 0; p < rows.Length; p++)
+                SetShownRowHome(p, ShownRowNeverSet);
+        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (GameState.MatchDayFields.cs).
+        WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
+        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (GameState.MatchDayFields.cs).
+        var blocks = save.Block("CAE3");
+        for (var turn = 0; turn < blocks.Length; turn++)
+            SetTacticsBlockOfTurn(turn, blocks[turn]);
+    }
+}

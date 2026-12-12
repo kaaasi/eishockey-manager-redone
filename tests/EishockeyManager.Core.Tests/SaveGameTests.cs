@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(68, SaveGame.SchemaVersion);
+        Assert.Equal(69, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -89,8 +89,9 @@ public class SaveGameTests
     // 67 Beträge in Drittel-DM (Felder …Thirds): Konto, Finanzbuch, Gehalt, Versicherung, Werbung, Bank, Manager-Kredite,
     //    Kaufpreis der Aktien.
     // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
+    // 69 Club._lineEnergy (Vereinsfelder 0x1E–0x25), GameState._shownRowHome (0xA88D), _tacticsBlock (0xCAE3), _worldCupOptionSaved (0x22C).
     //    GameState.Random entfällt (zieht aus dem rand-Strom).
-    private const string ExpectedSchemaFingerprint = "3D9FB95DE7DE6569";
+    private const string ExpectedSchemaFingerprint = "9B485FAD41D3B70C";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -272,11 +273,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 67
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 68 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 68
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 69 lädt.
     /// </summary>
     [Fact]
-    public void Schema67_CanNoLongerBeLoaded()
+    public void Schema68_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -287,7 +288,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 67 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal("Spielstände mit Schema 68 können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 

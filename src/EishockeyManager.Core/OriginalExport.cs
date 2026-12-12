@@ -224,6 +224,7 @@ public sealed partial class GameState
         WriteCupsAndPostseason(w, slotOf);
         WriteNational(w, slotOf);
         WriteMessages(w);
+        WriteInterpretedFields(w, slotOf); // (OriginalExport.Fields.cs)
     }
 
     // ---- Kopf, Setup, Datum, Optionen ------------------------------------------------------------------------------

@@ -1,0 +1,67 @@
+using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
+
+namespace EishockeyManager.Core.Tests;
+
+/// <summary>
+/// Gedeutete Restfelder des HOK (<c>OriginalImport.Fields.cs</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
+/// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C.
+/// </summary>
+public sealed class HokRestfelderTests
+{
+    private const int Seed = 4711;
+
+    /// <summary>
+    /// [ORIGINAL] Vorher schrieb der Export 0xA88D–0xA890 = 0 (FILE03: Original 02 FF FF FF, FILE76: 0C 11 FF FF), 0xCAE3 = 0
+    /// (FILE33: Manager 0 Block 1) und 0x22C nicht (FILE18: 1).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE01.HOK")]
+    [InlineData("FILE03.HOK")]
+    [InlineData("FILE14.HOK")]
+    [InlineData("FILE18.HOK")]
+    [InlineData("FILE33.HOK")]
+    [InlineData("FILE76.HOK")]
+    public void Export_KeepsRowsTacticsBlockAndWorldCupByte(string file)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        Assert.Equal(Convert.ToHexString(original.Block("A88D")), Convert.ToHexString(exported.Block("A88D")));
+        Assert.Equal(Convert.ToHexString(original.Block("CAE3")), Convert.ToHexString(exported.Block("CAE3")));
+        Assert.Equal(original.Block("021D")[0x22C - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Spielstart: 0xA88D = 0. Der Spieltagsablauf 0x36B5D setzt die vier Bytes auf 0xFF, die Live-Anzeige trägt den
+    /// Heimverein der Reihe ein (Managerverein zum Zusehen markiert, eine Reihe).
+    /// </summary>
+    [Fact]
+    public void MatchDay_RecordsHomeClubOfRow()
+    {
+        var game = TestGames.Create();
+        for (var p = 0; p < 4; p++)
+            Assert.Equal(GameState.ShownRowNeverSet, game.ShownRowHome(p));
+        TestSeason.PlayMatchDay(game);
+        var row = Assert.Single(game.LiveScoreboard!.Rows);
+        Assert.Equal(row.HomeClub, game.ShownRowHome(0));
+        for (var p = 1; p < 4; p++)
+            Assert.Equal(GameState.ShownRowEmpty, game.ShownRowHome(p));
+        var saved = SaveGame.Load(SaveGame.Save(game)).Game!;
+        Assert.Equal(row.HomeClub, saved.ShownRowHome(0));
+    }
+
+    /// <summary>[ORIGINAL] Der Block des Taktikbildschirms gilt je Zug (Manager am Zug bzw. Bundestrainer) und bleibt im Spielstand.</summary>
+    [Fact]
+    public void TacticsBlock_IsKeptPerTurn()
+    {
+        var game = TestGames.Create();
+        Assert.Equal(0, game.TacticsBlock(national: false));
+        game.SetTacticsBlock(national: false, 2);
+        game.SetTacticsBlock(national: true, 1);
+        var saved = SaveGame.Load(SaveGame.Save(game)).Game!;
+        Assert.Equal(2, saved.TacticsBlock(national: false));
+        Assert.Equal(1, saved.TacticsBlock(national: true));
+    }
+}

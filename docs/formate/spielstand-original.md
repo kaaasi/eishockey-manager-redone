@@ -485,7 +485,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 68) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 69) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -583,7 +583,10 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._vacantNationalTactics` | A | `far:9657+0x26`, `A6FB+5`, `CAE9` (+0x30 · 5) | ohne Bundestrainer: Modi und Werte des Satzes 5, Anzeige „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B, +0x35–0x3A) |
 | `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
-| `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); Export unverändert nicht geschrieben |
+| `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); das Byte selbst schreibt der Export aus `GameState._worldCupOptionSaved` |
+| `GameState._worldCupOptionSaved` | B | `021D+15` | DGROUP 0x22C als Byte (Schema 69): 0x5541F schreibt 0x229 dorthin, gelöscht wird es nie (FILE18–FILE21, FILE47/FILE48: 1 nach der WM); Import und Export (`OriginalImport.Fields.cs`, `GameState.MatchDayFields.cs`) |
+| `GameState._shownRowHome` | B | `A88D` | DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe p (0x5353C, Datei 0x53830), 0xFF nach Beginn des Spieltagsablaufs 0x36B5D, 0 vor dem ersten (Schema 69, `GameState.MatchDayFields.cs`) |
+| `GameState._tacticsBlock` | B | `CAE3` | DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Datei 0x4832A liest, 0x48570 schreibt; Schema 69) |
 
 ### Zufallsströme des Originals
 
@@ -754,6 +757,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Club.Tactics` | B | `A6FB`, `A707`, `A701`, `CAE9` | Zeilen `Tactics` (Managervereine); sonst Automatik |
 | `Club.TeamValues` | B | `far:9657+0x17` | Zeilen `ClubTeamValues` |
 | `Club._autoLineup` | B | `0375+0` | 0x375 + 2 · m (aktuell); 0x376 + 2 · m sichert den Wert über die Spiele des Tages (re-runde-14.md, Taktik 375h) |
+| `Club._lineEnergy` | B | `far:9657+0x1E` | Energie der Reihen 0x1E + 4 · Teil + Reihe (Schema 69): 0 beim Spielstart, 90 nach 0x84D7(0) zu Beginn jedes Spieltagsablaufs 0x36B5D (Datei 0x36C4F), in Managerpaarungen die Energie nach dem Spiel; 0x1E zugleich dritter Formwurf der Wanderung 0x9D1B (Datei 0x09F31); am Vereinsplatz wie die Teamwerte (`Club.LineEnergy.cs`) |
 | `Club._dressed` | A | `5DC3+0x0A` | IDs der Spieler mit `+0x0A` = 1 |
 | `Club._dressedByHand` | A | `0375` | nicht „automatisch aufstellen“ |
 | `Club._rankSlots` | B | `8257` | DGROUP 0x828B + 0x50 · Satz, 44 Halbbytes |

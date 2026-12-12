@@ -103,10 +103,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     private static readonly Rule[] Allowed =
     [
         // Kopf und Zähler
-        new("A88D", 0, 0, 3, "ungedeutet (ändert sich mit dem Spieltag)"),
-        new("CAE3", 0, 0, 5, "ungedeutet"),
         new("CC73", 0, 0, 0x2F, "Minuten-Vorgabe umgerechnet: Umrechnung aus 0xCC43 nicht belegt"),
-        new("021D", 0, 15, 15, "ungedeutet (nur Weltkugel)"),
         new("A8A0", 0, 0, 0, "ungedeutet (meist der Monat)"),
         new("A70E", 0, 0, 0, "Zug des Bundestrainers: Import setzt Manager 0 (Feldkarte, OriginalImport.ApplyOriginal)"),
         new("A70D", 0, 0, 0, "Zug des Bundestrainers: 0xA70D = 0xA70E (Runde 23, abgleich-dosbox-22), Import setzt Manager 0",
@@ -125,7 +122,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
-        new("far:9657", 0x3D, 0x1E, 0x25, "ungedeutet (Zufallswert 45–55, Folgebytes)"),
         new("far:9657", 0x3D, 0x26, 0x3A, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365) und ungedeutete Bytes"),
         // Pool und Kaderplätze
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
