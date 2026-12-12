@@ -90,9 +90,10 @@ public class SaveGameTests
     //    Kaufpreis der Aktien.
     // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
     // 69 Club._lineEnergy (Vereinsfelder 0x1E–0x25), GameState._shownRowHome (0xA88D), _tacticsBlock (0xCAE3), _worldCupOptionSaved (0x22C), _debCupRunnerUp (0x38B), Manager._storedManagerValue (965B+0xF0), GameState._dayRunMonth (0xA8A0),
-    //    _friendlyResidue (0xD0DB ff.), _nationalPowerPlayResidue (Satz 5 +0x177), _friendlyRow (0x5CAB).
+    //    _friendlyResidue (0xD0DB ff.), _nationalPowerPlayResidue (Satz 5 +0x177), _friendlyRow (0x5CAB),
+    //    TransferMarket._marketResidue (Markt-Plätze hinter der Liste).
     //    GameState.Random entfällt (zieht aus dem rand-Strom).
-    private const string ExpectedSchemaFingerprint = "AE71BBFD634D76B5";
+    private const string ExpectedSchemaFingerprint = "7D65B1A03C8BDB9D";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

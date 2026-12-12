@@ -880,6 +880,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `TransferMarket._databaseNames` | N | – | neu bilden |
 | `TransferMarket._freeAgents` | U | – | leer |
 | `TransferMarket._listings` | B | `5DC3` | Satz 4 (FILE05: 7 Plätze) |
+| `TransferMarket._marketResidue` | B | `5DC3` | Satz 4, Plätze ohne Poolindex (`+0x0F` = 0) bis Platz 10: Rest des zuletzt aufgerückten Platzes. em.exe 0x425B6 (Freigabe, letzter Platz 10) verschiebt die Plätze dahinter und setzt nur `+0x0F` des letzten auf 0 (Datei 0x4263C–0x426B2); FILE41 Platz 10, FILE43 Plätze 8–10, FILE44A/FILE46 Plätze 7–10 |
 | `TransferMarket._pool` | B | `far:8253` | 200 Sätze |
 | `TransferMarket._poolTurnBundesliga` | N | – | DGROUP 0x48FB liegt in keinem Block: 0 (wie nach Programmstart) |
 | `TransferMarket._poolTurnOberliga` | N | – | wie oben (0x48FD) |

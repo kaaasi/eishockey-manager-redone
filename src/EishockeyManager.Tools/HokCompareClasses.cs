@@ -223,9 +223,9 @@ public static class HokCompareClasses
         // Restfelder (OriginalImport.Fields.cs): Energie der Reihen 0x1E–0x25 (Managerpaarung, Zufall), Anzeigereihen DGROUP
         // 0xA88D, Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C, DEB-Pokal-Finalist DGROUP 0x38B, Monat DGROUP 0xA8A0, Freundschaftsspiele früherer Ämter DGROUP 0xD0DB ff.,
         // Managerwert 965B+0xF0 (aus der Aufstellung wie die Teamwerte), Über-/Unterzahl des Satzes 5 ohne Amt (Spielverlauf),
-        // Tore des letzten Freundschaftsspiels DGROUP 0x5CAB.
+        // Tore des letzten Freundschaftsspiels DGROUP 0x5CAB, Reste freigegebener Markt-Plätze (folgen den Angeboten).
         Set(Random, "Club._lineEnergy", "GameState._shownRowHome", "GameState._debCupRunnerUp", "Manager._storedManagerValue",
-            "GameState._friendlyResidue", "GameState._nationalPowerPlayResidue", "GameState._friendlyRow");
+            "GameState._friendlyResidue", "GameState._nationalPowerPlayResidue", "GameState._friendlyRow", "TransferMarket._marketResidue");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
