@@ -179,7 +179,7 @@ Datei-Offsets gelten für jede Datei (feste Länge). Prüfsummen bei `0x08F09` (
 | `0x08EF7` | `A763` | 18 |  |
 | `0x08F0A` | `A75A` | 2 |  |
 | `0x08F0C` | `5CFB` | 128 | Pokalplätze 32 · Wettbewerb (0 DEB-Pokal; +0x60 K.-o.-Plätze WM bzw. Endrunde/Aufstiegsrunde) |
-| `0x08F8C` | `5CF3` | 8 | Pokalrunde je Wettbewerb (DEB-Pokal 1–5) |
+| `0x08F8C` | `5CF3` | 8 | Pokalrunde je Wettbewerb: +0 DEB-Pokal 1–5, +1 Europapokal (Auslosung 0x341AB: 1, alle Modi), +2 = 3 ab den ersten Play-offs (0x31934, Datei 0x3196A, nie gelöscht), +3 = 3 (Gruppenauslosung 0x30427); Export `OriginalExport.Cups.cs` |
 | `0x08F94` | `5CF0` | 3 |  |
 | `0x08F97` | `5CCB` | 36 | Tabelle: Vereinsindex je Liga × 12 + Platz |
 | `0x08FBB` | `5C4B` | 128 | Pokaltore des laufenden Tages (nach dem Eintragen gelöscht) |

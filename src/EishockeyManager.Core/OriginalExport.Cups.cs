@@ -41,13 +41,25 @@ public sealed partial class GameState
                 w.Block("CED8")[0x90 + 0x24 * g + 6 * d + 4] = 61;
                 w.Block("CED8")[0x90 + 0x24 * g + 6 * d + 5] = 63;
             }
-        w.Block("5CF3")[3] = 3; // [APPROX] DGROUP 0x5CF6: an allen Ständen 3
+        // [ORIGINAL] Runde je Wettbewerb DGROUP 0x5CF3: Die Auslosung 0x341AB setzt die Runde des Wettbewerbs auf 1 (Datei 0x346B3),
+        // in allen Spielmodi beim Spielstart und im Saisonwechsel – auch ohne Pokalspiele im Remake (Modus „nur Weltkugel“: DEB-Pokal
+        // 1, FILE11, FILE93; Europapokal an allen Ständen 1, FILE10/FILE29 „nur Fahne“). Die Rundenzahl des DEB-Pokals schreibt
+        // DebCup.ExportOriginal. 0x5CF5 = 3 setzt nur der Beginn der Play-offs 0x31934(0) (Datei 0x3196A) und löscht niemand: ab den
+        // ersten Play-offs 3 (FILE22, FILE44 nach der Hauptrunde, FILE14/FILE17 Folgesaison), ohne Vereinssaison 0 (FILE93).
+        // 0x5CF6 = 3 setzt jede Gruppenauslosung 0x30427 (Datei 0x3042E), also schon beim Spielstart.
+        w.Block("5CF3")[0] = 1;
+        w.Block("5CF3")[1] = 1;
+        w.Block("5CF3")[2] = (byte)(!WorldOnly && (Season > FirstSeason || Playoffs is not null) ? 3 : 0);
+        w.Block("5CF3")[3] = 3;
         foreach (var at in new[] { 24, 30 })
         {
             w.Block("CD88")[at + 4] = 4;
             w.Block("CD88")[at + 5] = 5;
         }
-        w.Block("07A9")[4] = 1;
+        // [ORIGINAL] DGROUP 0x7AD: Kopie der DEB-Pokalrunde, die nur 0x3489D schreibt (Datei 0x348E2); der Saisonwechsel setzt sie auf
+        // 0 (FILE14, FILE21, FILE93), der Spielstart auf 1. Ohne DEB-Pokal im Remake (Modus „nur Weltkugel“) bleibt es dabei; sonst
+        // DebCup.ExportOriginal.
+        w.Block("07A9")[4] = (byte)(Season > FirstSeason ? 0 : 1);
         DebCup?.ExportOriginal(w, slotOf, this);
         EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
         WorldCup?.ExportOriginal(w, slotOf, Clubs);
@@ -224,8 +236,6 @@ public sealed partial class EuropeanCup
         var teams = w.Block("CFFC");
         for (var i = 0; i < _draw.Count && i < 8; i++)
             teams[8 + i] = w.Block("5CFB")[0x20 + i] = (byte)slotOf[_draw[i]]; // [ORIGINAL] Auslosung auch in 0x5D1B (FILE01)
-        if (_draw.Count > 0)
-            w.Block("5CF3")[1] = 1;
         var dates = 0;
         for (var g = 0; g < _groups.Count && g < 2; g++)
         {

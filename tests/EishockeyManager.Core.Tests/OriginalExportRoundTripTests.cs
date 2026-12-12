@@ -109,7 +109,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("A70D", 0, 0, 0, "Zug des Bundestrainers: 0xA70D = 0xA70E (Runde 23, abgleich-dosbox-22), Import setzt Manager 0",
             If: (stand, _, _) => stand.Original.Block("A70E")[0] == OriginalImport.NationalRecord),
         new("0375", 0, 0, 11, "„automatisch aufstellen“ gesichert 0x376 + 2 · m: das Remake führt einen Wert (Feldkarte Club._autoLineup)"),
-        new("07A9", 0, 4, 4, "ungedeutet (0x7AD, laufende Pokalrunde?)"),
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
         new("5CCB", 0, 0, 35, "Tabellenfolge bei Gleichstand (vor dem ersten Spieltag Startordnung bzw. Vorsaison, LeagueTable.StartOrder)"),
         new("5D7B", 0, 0, 35, "Paarungen nach Saisonende bzw. in gepatchten Ständen (FILE13/FILE16: Datum ohne Spieltag)"),
@@ -163,7 +162,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x0E, 0x0E, "Tendenzwert 0 (nicht gesetzt) übernimmt die Stufe des Nachspielens"),
         // Pokale
         new("5CFB", 0, 0, 0x7F, "Reste älterer Pokalrunden hinter 0xFF (0x3489D) und K.-o.-Plätze vor dem fünften WM-Termin"),
-        new("5CF3", 0, 0, 7, "Runde ungenutzter Wettbewerbe"),
         new("CED8", 0, 0, 0x11F, "Füllpaare und Paarungen außerhalb laufender Gruppen"),
         new("CDB8", 0, 0, 0x11F, "Tore nicht ausgetragener Termine"),
         new("CD88", 0, 0, 0x2F, "Platzliste außerhalb laufender Gruppen"),

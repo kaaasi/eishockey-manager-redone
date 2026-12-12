@@ -16,7 +16,9 @@ public sealed class HokRestfelderTests
     /// [ORIGINAL] Vorher schrieb der Export 0xA88D–0xA890 = 0 (FILE03: Original 02 FF FF FF, FILE76: 0C 11 FF FF), 0xCAE3 = 0
     /// (FILE33: Manager 0 Block 1), 0x22C nicht (FILE18: 1) und 0x38B = 0 (FILE44A, FILE46: Satz 1, Unterlegener des
     /// DEB-Pokal-Endspiels) und
-    /// den Managerwert 965B+0xF0 = 0 (FILE03 17, FILE14 100, FILE38 13).
+    /// den Managerwert 965B+0xF0 = 0 (FILE03 17, FILE14 100, FILE38 13). Runden 0x5CF3: ohne Pokal im Remake 0 statt 1 (FILE10
+    /// Europapokal, FILE11 DEB-Pokal), 0x5CF5 = 0 statt 3 nach den ersten Play-offs (FILE14, FILE22); 0x7AD = 1 statt 0 in der
+    /// zweiten Saison ohne DEB-Pokal (FILE21).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -29,6 +31,10 @@ public sealed class HokRestfelderTests
     [InlineData("FILE46.HOK")]
     [InlineData("FILE14.HOK")]
     [InlineData("FILE38.HOK")]
+    [InlineData("FILE10.HOK")]
+    [InlineData("FILE11.HOK")]
+    [InlineData("FILE21.HOK")]
+    [InlineData("FILE22.HOK")]
     public void Export_KeepsRowsTacticsBlockAndWorldCupByte(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
@@ -42,6 +48,8 @@ public sealed class HokRestfelderTests
         for (var m = 0; m < 6; m++)
             Assert.Equal(original.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0],
                 exported.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0]);
+        Assert.Equal(Convert.ToHexString(original.Block("5CF3")), Convert.ToHexString(exported.Block("5CF3")));
+        Assert.Equal(original.Block("07A9")[4], exported.Block("07A9")[4]);
     }
 
     /// <summary>
