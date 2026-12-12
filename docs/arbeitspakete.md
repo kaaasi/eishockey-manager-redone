@@ -232,6 +232,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Übergangsschnittstelle aus `zufall-kern` entfernt; Abdrücke neu.
 - **Dateien:** Zugstellen außerhalb des Kerns in `src/EishockeyManager.Core/` (Transfer, Saison, Cups, National, Finanzen,
   Highscore), genannte UI-Dateien; Tests dazu.
+- **Hinweise aus Welle 2:** P3 aus dem Erstreview `zufall-kern` (#1272: Grenzen der Übergangsschnittstelle, Prüfung „Vorlagen ≤
+  Tore“ nur Vereinsspiele, Strafminuten-Spanne wieder enger); Liga-Strafminuten FILE02→03 Mittel 1.350 gegen 1.447 (Zugfolge
+  prüfen); nach dem Laden zwei rand-Züge bis zum Hauptmenü bei Ereignisbyte ∉ {0, 0xFF} (0x54E71, 0x44E3F; #1260); noch aus
+  `GameState.Random`: Spielabrechnung 0x544C0 (`MatchGate.cs`), Tagesform der WM-Gruppen (`CupsWorld.cs`), Lader 0x2EF1B.
 - **Abnahme:** keine Verwendung von `System.Random`/`GameRandom` mehr in Core und UI-Spielregeln (Prüfung im Test); Protokolltests;
   Mehrsaisonprobe; `--schnell`.
 - **Status:** Go 11.12.2026, wartet auf Welle 2.
@@ -244,6 +248,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, `OriginalExport*.cs`, neue Dateien für nachgebildete Reste in Core,
   `docs/formate/spielstand-original.md`, `tests/EishockeyManager.Core.Tests/OriginalExportRoundTripTests.cs` und Tests dazu;
   keine Zugstellen (`zufall-regeln`).
+- **Hinweise aus Welle 1/2:** Rest-Regeln laut PR #1255 („Rest an `hok-felder`“); C313 Fernseh-Angebote Platz 5–9 (FILE09,
+  FILE29–31) aus #1267; Satzfolge der Plätze ohne Liga (Satz 36–41) nach dem Saisonwechsel, Mischung 0x5644E (#1264 P3-2).
 - **Abnahme:** Rundreise HOK → Remake → HOK bytegleich für alle Stände in `original/spielstaende/`; `--schnell`. Reicht die Zahl der
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
 - **Status:** Go 11.12.2026, wartet auf Welle 2.
