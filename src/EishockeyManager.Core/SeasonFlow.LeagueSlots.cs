@@ -6,17 +6,15 @@ namespace EishockeyManager.Core;
 /// <remarks>
 /// [ORIGINAL] Ligamischung Datei 0x35EDD (Ov 0xF0, Stub 0xF0:0x43; docs/archiv/analyse/re-runde-12.md, „S-K6“), aufgerufen beim
 /// Spielstart (Datei 0x43A17) und im Saisonwechsel (Datei 0x5644E, nach Auf- und Abstieg): je Liga 55-mal zwei Plätze
-/// random(b, b + 11) tauschen (auch denselben Platz; Datei 0x35FD2–0x3613F). Der Tausch 0x36169 mit Schalter 1 bewegt den
+/// lrandom(b, b + 11) tauschen (auch denselben Platz; Datei 0x35FD2–0x3613F). Der Tausch 0x36169 mit Schalter 1 bewegt den
 /// ganzen Vereinssatz; die Platzliste DGROUP 0x5CCB (Tabellenfolge) behält dabei ihre Vereine. Die Vereine bleiben in ihrer
 /// Liga, nur ihre Satzplätze wechseln. Beleg FILE13 → FILE14: Indizes in allen drei Ligen permutiert.
 /// Das Remake behält feste Vereinsindizes und führt die Satzfolge als eigene Liste (<see cref="LeagueSlots"/>); was im
 /// Original nach Satzplatz innerhalb der Liga geht (Fair-Play-Folge 0x2A1E0, A194), richtet sich danach – auch
 /// der Liga-Spielplan (Datei 0x4E7C7, A113; GameState.Spielplan.cs).
-/// Zufallsquelle: Das Original zieht aus lrandom (Datei 0xBFD5, <c>0x38:0x7E5</c>; Datei 0x36013/0x3602E: lrandom(b, b + 11)),
-/// einem eigenen Generator x = (16 · x + 167) mod 4.000.000, dessen Zustand (DGROUP 0xE017) nicht im Spielstand steht
-/// (docs/archiv/analyse/re-runde-13.md). Das Remake nutzt den gemeinsamen Strom <see cref="GameState.Random"/>: Die 3 · 55 Tausche ziehen je zwei Würfe random(0, 11) aus dem gemeinsamen Strom, am 29. April
-/// an der Stelle der Mischung (Datei 0x5644E), nach den 40 Würfen der Länder (A825, Datei 0x35EE3–0x35FC9).
-/// [APPROX] lrandom ist nicht nachgebaut (Folge nicht zugexakt). [ORIGINAL] Die Teamwert-Wanderung
+/// Zufallsquelle: [ORIGINAL] lrandom (Datei 0xBFD5; Datei 0x36013/0x3602E: lrandom(b, b + 11)), der Langwort-Strom
+/// <see cref="OriginalRandom.LRandom"/> (DGROUP 0xE017); am 29. April an der Stelle der Mischung (Datei 0x5644E), nach den 40
+/// Würfen der Länder (A825, Datei 0x35EE3–0x35FC9). [ORIGINAL] Die Teamwert-Wanderung
 /// zieht unmittelbar davor (Datei 0x56448, <see cref="DriftSeasonEnd"/>).
 /// [ORIGINAL] Zeitpunkt (S-K6-a, re-runde-13.md): em.exe mischt am 29. April
 /// nach Auf- und Abstieg, Ewiger Tabelle und Teamwert-Wanderung, vor dem Fenster „Saisonende“ mit den Prämien (Datei 0x5644E
@@ -241,9 +239,9 @@ public sealed partial class GameState
             var b = league * ClubsPerLeague;
             for (var n = 0; n < LeagueSlotSwaps; n++)
             {
-                // [ORIGINAL] Datei 0x36013/0x3602E: zwei Würfe random(b, b + 11), dann Tausch 0x36169 (auch derselbe Platz).
-                var x = b + Random.Next(ClubsPerLeague);
-                var y = b + Random.Next(ClubsPerLeague);
+                // [ORIGINAL] Datei 0x36013/0x3602E: zwei Würfe lrandom(b, b + 11), dann Tausch 0x36169 (auch derselbe Platz).
+                var x = OriginalRandom.LRandom.Next(b, b + ClubsPerLeague - 1);
+                var y = OriginalRandom.LRandom.Next(b, b + ClubsPerLeague - 1);
                 (slots[x], slots[y]) = (slots[y], slots[x]);
             }
         }
