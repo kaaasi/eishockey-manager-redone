@@ -351,10 +351,10 @@ public sealed partial class GameState
         SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
-        // Wettbewerb 1) (A111).
+        // Wettbewerb 1, Tore wie die Tabelle über CupGroup.TableGoals) (A111).
         RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
-            RecordMeeting(g.Home, g.Away, g.HomeGoals, g.AwayGoals);
+            RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
 
         var playoffInvolved = playoffGames.Any(g => Involves(g.Home, g.Away));
         var relegationInvolved = relegationGames.Any(g => Involves(g.Home, g.Away));

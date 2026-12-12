@@ -246,15 +246,18 @@ public sealed partial class WorldCup : ISeasonCompetition
                 var match = new KnockoutMatch(day, home, away, hg, ag);
                 group.Results.Add(match);
                 played.Add(match);
-                game.EnterNationalResult(home, away, hg, ag, NationalMatchKind.WorldCupGroup); // 0x50283, Code 8
+                // [ORIGINAL] 0x30852 trägt die Tore wie die Tabelle ein (Marke +30 abgezogen, CupGroup.TableGoals).
+                game.EnterNationalResult(home, away, CupGroup.TableGoals(hg), CupGroup.TableGoals(ag),
+                    NationalMatchKind.WorldCupGroup); // 0x50283, Code 8
             }
             // A109: [ORIGINAL] Nach allen Spielen des Termins (0x36B5D, Datei 0x30F65) trägt 0x30852
             // (Datei 0x30F7E, Schleife Gruppe, Paarung) jedes Ergebnis über 0x50283 mit Code 8 ein; dort Tagesform 0x4F527 des
             // Heimlandes (Datei 0x50586), dann des Gastes (Datei 0x5059F). Die WM-Endrunde (Code 10) führt sie nicht nach.
             foreach (var m in played)
             {
-                MatchEngine.UpdateDayForm(game.Clubs[m.Home], m.HomeGoals - m.AwayGoals, random);
-                MatchEngine.UpdateDayForm(game.Clubs[m.Away], m.AwayGoals - m.HomeGoals, random);
+                var (homeGoals, awayGoals) = (CupGroup.TableGoals(m.HomeGoals), CupGroup.TableGoals(m.AwayGoals));
+                MatchEngine.UpdateDayForm(game.Clubs[m.Home], homeGoals - awayGoals, random);
+                MatchEngine.UpdateDayForm(game.Clubs[m.Away], awayGoals - homeGoals, random);
             }
             if (date == GroupDates - 1)
             {

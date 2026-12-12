@@ -862,10 +862,12 @@ Teil 1 (Tabellen), Disassembly `ndisasm -b 16`, Dateiadressen.
   (`analyse/dosbox-belege-1194-1195.md`). 0x4FA49/0x50215
   begrenzen 0x7A9 für die Sortierung auf 0x7B6 − 1 = 43 (0x50B45 läuft nur bis 0x7A9 − 1 ≤ 43) und stellen den Wert danach
   wieder her; ohne Wirkung auf die Anzeige.
-* **Tore modulo 30** 0x30906/0x30916: `while (x > 29) x −= 30` für beide Tore (DGROUP 0x5CAC ff.) vor 0x303D9. Die Marke +30
-  setzt nur das Penaltyschießen im K.-o.-Spiel; Gruppenspiele (WM, Europapokal, Aufstiegsrunde) spielen im Remake ohne
-  K.-o. (`knockOut: false`), ihre Ergebnisse bleiben unter 30 (Mehrsaisonprobe `LeagueStartOrderTests`). Keine
-  Abweichung, keine Änderung nötig.
+* **Tore modulo 30** 0x30906/0x30916: `while (x > 29) x −= 30` für beide Tore (DGROUP 0x5CAC ff.) vor 0x303D9 (Tabelle, Datei
+  0x30BE7–0x30BF0) und 0x50283 (Begegnung, Tagesform; nur Wettbewerb 0 und 1, Datei 0x30922–0x30942); das Rohergebnis steht
+  vorher in DGROUP 0xCDB8 ff. Gruppenspiele können über 29 Tore hinaus laufen: die Torsperre 0xA6DA/0xA78F springt nach
+  0xA83E, dort trifft jeder Abschluss ins leere Tor (`LiveTeam.OpenNet`). Remake: `CupGroup.TableGoals` in
+  `CupGroup.Standings` (WM, Europapokal, Aufstiegsrunde), bei den WM-Gruppenergebnissen (`EnterNationalResult`, Tagesform)
+  und den Begegnungen der Aufstiegsrunde (#1268; vorher als „keine Abweichung“ geführt).
 
 * **Videobeleg Startordnung** `folge06_02238` (Karriere-Reihe, zweite Saison, „TABELLE Gesamt 1.Spieltag“, 2. Liga mit dem
   Aufsteiger Berliner SC): Kölner EC, Augsburger EV, EA Kempten, EC Bad Nauheim stehen in vollem Gleichstand (1:1, 2:2) auf
