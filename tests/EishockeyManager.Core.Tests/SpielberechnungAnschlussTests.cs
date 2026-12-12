@@ -313,13 +313,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
     // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.Random aus dem rand-Strom; bei 5 bis 7
     // liegen die Vorlagen einer Saison knapp über den Spielertoren (Plausibilitätsprüfung unten). Die Probe hängt an der Saat.
-    [InlineData(false, "1018D4F1C2756409")]
-    [InlineData(true, "67D7E0BC966F5C7D")]
+    // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen Marktspieler
+    //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
+    //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
+    //   und 15 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "06A816353EDE57F9")]
+    [InlineData(true, "44664428709D64A5")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 6);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,

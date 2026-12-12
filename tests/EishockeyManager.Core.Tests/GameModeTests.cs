@@ -534,8 +534,11 @@ public class GameModeTests
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
     // Originalsollwert, nur interner Abdruck. Rückschaltprobe: ohne die Änderung alte Werte.
     // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // Nachrichten: neu – jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf
+    // einen Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Kein
+    // Originalsollwert, nur interner Abdruck.
     internal const string Mode4Reference =
-        "WorldChampion=54,CupWinner=21,GermanChampion=0,EuropeanCupWinner=2|1154458,400000|WorldChampion=63,CupWinner=1,GermanChampion=1,EuropeanCupWinner=0|2710263,400000|WorldChampion=52,CupWinner=0,GermanChampion=0,EuropeanCupWinner=1|2581055,500000|WorldChampion=63,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2433012,400000|WorldChampion=52,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2169778,400000|R9552";
+        "WorldChampion=53,CupWinner=19,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=8,GermanChampion=0,EuropeanCupWinner=0|1751786,400000|WorldChampion=55,CupWinner=6,GermanChampion=13,EuropeanCupWinner=0|1073442,400000|WorldChampion=60,CupWinner=9,GermanChampion=4,EuropeanCupWinner=13|1477269,500000|WorldChampion=52,CupWinner=0,GermanChampion=0,EuropeanCupWinner=4|1401740,400000|R22916";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

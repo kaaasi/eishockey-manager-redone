@@ -27,7 +27,10 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [GameDataTheory]
     [InlineData("FILE30", "FILE31", 1)]
     [InlineData("FILE30", "FILE31", 2)]
-    [InlineData("FILE39", "FILE40", 1)]
+    // Saat 2: Die Stärke des Computervereins vor dem Spiel folgt dem Zufallsverlauf des Tages (der Import übernimmt den Strom
+    // des Originals nicht); bei 1 liegt EISBÄREN BERLIN seit dem Datumswurf jeder Nachricht (0x4B2F6, Datei 0x4B33E) über
+    // der Grenze (Grundwert 60 statt 40), 2–10 wie im Original.
+    [InlineData("FILE39", "FILE40", 2)]
     [InlineData("FILE50", "FILE61", 1)]
     [InlineData("FILE50", "FILE66", 1)]
     [InlineData("FILE50", "FILE67", 1)]

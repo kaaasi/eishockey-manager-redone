@@ -195,8 +195,9 @@ public sealed class HokPlayOffMarkenTests
     }
 
     /// <summary>
-    /// Eigene Spiele: Marken aus dem Spielbericht – zwei, wenn das Spiel nach 60 Minuten unentschieden stand (Penaltysieger bzw.
-    /// Verlängerung), sonst 0; je Spiel genau ein Eintrag.
+    /// Eigene Spiele: Marken aus dem Spielbericht – zwei, wenn das Spiel nach 60 Minuten unentschieden stand und erst im
+    /// Penaltyschießen entschieden wurde, eine bei einem Tor in der Verlängerung (Minutenweg, Datei 0x381FF–0x3824B, 0x38402),
+    /// sonst 0; je Spiel genau ein Eintrag.
     /// </summary>
     [Fact]
     public void PlayDate_RecordsMarksPerGame()
@@ -216,7 +217,7 @@ public sealed class HokPlayOffMarkenTests
             Assert.Equal(s.Games.Count, s.Marks.Count);
             for (var g = 0; g < s.Games.Count; g++)
             {
-                Assert.Contains(s.Marks[g], new[] { 0, PlayoffSeries.TieMarks });
+                Assert.Contains(s.Marks[g], new[] { 0, 1, PlayoffSeries.TieMarks });
                 if (s.Games[g].HomeGoals == s.Games[g].AwayGoals)
                     Assert.Equal(PlayoffSeries.TieMarks, s.Marks[g]);
             }

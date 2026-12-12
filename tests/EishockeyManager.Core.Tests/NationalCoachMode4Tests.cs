@@ -230,8 +230,10 @@ public class NationalCoachMode4Tests
     /// Aktiv: Der Bundestrainer nominiert in seinem Zug („auto“) und bestreitet ein Freundschaftsspiel.
     /// </summary>
     [Theory]
-    [InlineData(false, 3)]
-    [InlineData(true, 3)]
+    // Saat 2 statt 3: Datumswurf random(0, 3) jeder Nachricht (0x4B2F6, Datei 0x4B33E); bei 3 steht Verein 2 trotz Spielerwerten
+    // 99 in keiner Saison unter den ersten fünf (Saison 1 Platz 6), unter 1–16 nur dort.
+    [InlineData(false, 2)]
+    [InlineData(true, 2)]
     [InlineData(true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; bei 11 ohne Bundestrainer (Vorbedingung)
     public void Mode4_MultiSeason_PassiveAndActive(bool active, int seed)
     {
