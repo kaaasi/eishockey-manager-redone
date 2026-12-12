@@ -57,7 +57,7 @@ public sealed partial class GameState
     /// </summary>
     public int RenewalSalaryThirds(Manager manager, Player p)
     {
-        var value = PlayerValueOf(p, Clubs[manager.ClubIndex], PlayerValueKind.Salary, NoValueRandom, manager.Level);
+        var value = SalaryValueOf(p, Clubs[manager.ClubIndex], manager.Level);
         return RenewalSalaryThirds(value, p.Age);
     }
 
@@ -217,8 +217,6 @@ public sealed partial class GameState
 
     // Nur für die Dauer von StartNextSeasonWithRenewals gesetzt; statisch, damit es kein Spielstandsfeld ist.
     [ThreadStatic] private static bool s_deferRenewals;
-
-    private static readonly Random NoValueRandom = new GameRandom(0);
 
     /// <summary>
     /// Saisonwechsel, vor dem Zurücksetzen der Saisonzähler: Die Spiele der abgelaufenen Saison gehen in die Spiele beim jetzigen
