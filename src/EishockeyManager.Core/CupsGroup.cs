@@ -84,8 +84,8 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
             {
                 if (!rows.TryGetValue(home, out var h) || !rows.TryGetValue(away, out var a))
                     continue;
-                h.AddResult(homeGoals, awayGoals, true);
-                a.AddResult(awayGoals, homeGoals, false);
+                h.AddResult(TableGoals(homeGoals), TableGoals(awayGoals), true);
+                a.AddResult(TableGoals(awayGoals), TableGoals(homeGoals), false);
             }
             LeagueTable.ExchangeSort(order, (b, a) => Displaces(rows[b], rows[a]));
         }
@@ -93,6 +93,19 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
         for (var i = 0; i < list.Count; i++)
             list[i].Rank = i + 1;
         return list;
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Tore, wie 0x30852 sie wertet (Datei 0x308FE–0x3091A): <c>while (x &gt; 29) x −= 30</c> für beide Tore, bevor
+    /// 0x303D9 die Tabelle führt (Datei 0x30BE7–0x30BF0) und 0x50283 die Begegnung einträgt (Wettbewerb 0 und 1, Datei
+    /// 0x30922–0x30942). Ab 30 Toren ist das Byte die Marke +30; die Torsperre bei 29 (0xA6DA) hält das leere Tor nicht auf
+    /// (0xA83E), ein Gruppenspiel kann also über 29 hinaus laufen. Das gespeicherte Ergebnis (DGROUP 0xCDB8) bleibt roh.
+    /// </summary>
+    public static int TableGoals(int goals)
+    {
+        while (goals > 29)
+            goals -= 30;
+        return goals;
     }
 
     /// <summary>[ORIGINAL] Vergleich von 0x30852 (Datei 0x30CB6–0x30D91): verdrängt <paramref name="b"/> (späterer Platz) <paramref name="a"/>?</summary>
