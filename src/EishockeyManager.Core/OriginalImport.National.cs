@@ -74,8 +74,10 @@ public sealed partial class GameState
             if (index == 0 || !pool.TryGetValue(index, out var player) || coach.Contains(player))
                 continue;
             var e = OriginalImport.PoolEntry(save, index);
-            var club = Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
-                       ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
+            // [ORIGINAL] Satz 5 +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1); Pool +0x1D zeigt beim Nominierten das Land.
+            var club = (s[0x0C] & 0x80) != 0 && (s[0x0C] & 0x7F) < clubOf.Length ? clubOf[s[0x0C] & 0x7F]
+                : Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
+                  ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
             // A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
             // Spieler im Verein bzw. Pool behält seine Werte.
             var slot = player.CopyForNationalSlot();

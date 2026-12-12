@@ -204,4 +204,34 @@ public sealed class HokRestfelderTests
         game.StartNationalSeason();
         Assert.Null(game.FriendlyRow);
     }
+
+    /// <summary>
+    /// [ORIGINAL] Satz 5 ist ein Kaderplatz wie bei den Vereinen (Zähler, eingespielte Reihe, Vertrag, Gehalt), +0x0C = 0x80 + Satz des
+    /// Vereins. Vorher schrieb der Export nur Poolindex, Werte, Reihe und „eingesetzt“ (FILE18: +0x0B, +0x0C, +0x0E, +0x14, +0x19,
+    /// +0x28/+0x29 je Platz 0; FILE19: Tore +0x22, eingespielte Reihe +0x02). Offen: +0x1A/+0x1B (ungedeutet) und +0x15 eines nicht
+    /// aufgestellten Stürmers (FILE19 Platz 25).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE18.HOK")]
+    [InlineData("FILE19.HOK")]
+    [InlineData("FILE20.HOK")]
+    [InlineData("FILE47.HOK")]
+    [InlineData("FILE48.HOK")]
+    [InlineData("FILE49.HOK")]
+    public void Export_WritesNationalSquadSlots(string file)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        for (var k = 0; k < NationalCoach.MaxSquad; k++)
+        {
+            var at = OriginalImport.NationalRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength;
+            var a = original.Block("5DC3").AsSpan(at, OriginalSaveGame.SquadSlotLength);
+            var b = exported.Block("5DC3").AsSpan(at, OriginalSaveGame.SquadSlotLength);
+            for (var i = 0; i < OriginalSaveGame.SquadSlotLength; i++)
+                if (i is not (0x15 or 0x1A or 0x1B))
+                    Assert.True(a[i] == b[i], $"Platz {k} +0x{i:X2}: Original {a[i]}, Export {b[i]}");
+        }
+    }
 }

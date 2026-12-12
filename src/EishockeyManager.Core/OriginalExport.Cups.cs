@@ -128,11 +128,15 @@ public sealed partial class GameState
         var squad = w.Block("5DC3");
         var pool = w.Block("far:8253");
         var k = 0;
-        foreach (var player in coach.Squad.Select(s => s.Player))
+        foreach (var (player, club) in coach.Squad)
         {
             if (k >= NationalCoach.MaxSquad || !indexOf.TryGetValue(player, out var index))
                 continue;
             var s = squad.AsSpan(OriginalImport.NationalRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
+            // [ORIGINAL] Satz 5 ist ein eigener Kaderplatz mit Zählern, Vertrag und Werten wie bei den Vereinen (A412, ApplySlot).
+            WriteSlot(s, player, index, slotOf, club: null);
+            // [ORIGINAL] +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1).
+            s[0x0C] = (byte)(0x80 | (slotOf[club] & 0x7F));
             s[0x0F] = (byte)index;
             s[0x10] = OriginalExport.Byte(player.Condition);
             s[0x11] = OriginalExport.Byte(player.Technique);

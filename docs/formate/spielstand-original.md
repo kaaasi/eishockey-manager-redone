@@ -956,8 +956,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `NationalCoach._dressed` | A | `5DC3+0x0A` | Satz 5 |
 | `NationalCoach._friendlies` | B | `D0C1`, `D0DB`, `D0D3`, `D0CB`, `D0C3` | Zahl, je Spiel Heim, Gast, Heimtore, Gasttore (0x3C248–0x3C288; FILE19 Deutschland – Schweden 2:1) |
 | `NationalCoach._squad` | B | `5DC3` | Satz 5 |
-| `NationalSquadMember.Club` | B | `far:8253+0x1D` | Verein des Spielers |
-| `NationalSquadMember.Player` | B | `5DC3` | Satz 5: eigener Kaderplatz (Werte `+0x10`–`+0x13`, Zähler, Verletzung; A412, Schema 57) |
+| `NationalSquadMember.Club` | B | `5DC3+0x0C` | Satz 5 +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1); ohne Bit 0x80 Verein des Spielers bzw. Pool `+0x1D` |
+| `NationalSquadMember.Player` | B | `5DC3` | Satz 5: eigener Kaderplatz (Werte `+0x10`–`+0x13`, Zähler, Verletzung; A412, Schema 57); der Export schreibt ihn wie einen Vereinsplatz (`WriteSlot`), offen `+0x1A`/`+0x1B` |
 | `NationalSquadMember.Source` | B | `5DC3+0x0F` | Satz 5, Poolindex → Spieler im Verein bzw. Pool (A412) |
 | `FriendlyMatch.Away` | B | `D0D3` | Gast (Satzplatz, Regel 1; 0x3C260) |
 | `FriendlyMatch.AwayGoals` | B | `D0C3` | Gasttore (0x3C284, unteres Byte des Ergebnisses von 0x30365) |
