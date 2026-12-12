@@ -192,7 +192,7 @@ public sealed partial class GameState
         // und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Export_IsPure).
         if (Clubs.Any(c => c.TeamValues is null))
         {
-            var random = Random.Capture();
+            var random = OriginalRandom.Capture();
             var before = Clubs.Select(c => c.TeamValues).ToArray();
             try
             {
@@ -201,7 +201,7 @@ public sealed partial class GameState
             }
             finally
             {
-                Random.Restore(random);
+                OriginalRandom.Restore(random);
                 for (var i = 0; i < Clubs.Count; i++)
                     Clubs[i].TeamValues = before[i];
             }

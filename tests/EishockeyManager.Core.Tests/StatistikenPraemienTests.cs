@@ -86,7 +86,8 @@ public class StatistikenPraemienTests
     [Fact]
     public void OtherClubLeads_NoSinglePremium()
     {
-        var game = AtClubSeasonOver(5, 13); // U15-a/R-K5 (L13): Saat 3 → 4 (mit S-K6-c); Tageszähler 0x3B7 (anderer Zufallsverlauf): 4 → 13, Vorbedingung Verein 5 Erster der Satzfolge der neuen Liga
+        // Saat 1 statt 13 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 13 bekommt der Managerverein die Torjägerprämie (Vorbedingung „anderer Verein führt“ verletzt), bei 1 nicht. Die Probe hängt an der Saat.
+        var game = AtClubSeasonOver(5, 1); // U15-a/R-K5 (L13): Saat 3 → 4 (mit S-K6-c); Tageszähler 0x3B7 (anderer Zufallsverlauf): 4 → 13, Vorbedingung Verein 5 Erster der Satzfolge der neuen Liga
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var rival = game.Clubs[6];
         MakeOwnPlayersBest(game, rival);

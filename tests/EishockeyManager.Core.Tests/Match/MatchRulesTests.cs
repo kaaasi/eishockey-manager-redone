@@ -264,7 +264,7 @@ public class MatchRulesTests
         Assert.Equal(firstManagerShortHanded, game.IsShortHanded(game.Clubs[2]));
         var (own, opponent) = (game.Clubs[3], game.Clubs[6]);
         var injuries = 0;
-        for (var seed = 0; seed < 150; seed++)
+        for (var seed = 0; seed < 300; seed++)
         {
             foreach (var p in own.Players)
                 p.InjuredGames = 0;
@@ -286,7 +286,7 @@ public class MatchRulesTests
     {
         var normal = InjuriesOfSecondManager(firstManagerShortHanded: false);
         var blocked = InjuriesOfSecondManager(firstManagerShortHanded: true);
-        Assert.True(normal >= 6, $"{normal}");
+        Assert.True(normal >= 6, $"{normal} gegen {blocked}");
         Assert.True(blocked * 3 < normal, $"{blocked} gegen {normal}");
     }
 

@@ -57,14 +57,14 @@ public static partial class MatchEngine
     /// [ORIGINAL] Zeitpunkt (A106): einmal beim Programmstart, Datei 0x439BB <c>call 0xE0:0x75</c> in 0x437D5,
     /// vor der Spielvorbereitung 0x28165 (Datei 0x43A61); danach wandern Kondition, Technik und Form mit
     /// <see cref="DriftTeamValues"/> (Spielstart, Saisonwechsel, zweimal je Woche; <c>docs/spielberechnung.md</c> §15). Das
-    /// Remake zieht sie deshalb in <see cref="NewGame.Create"/> als erste Züge aus <see cref="GameState.Random"/>, vor der
+    /// Remake zieht sie deshalb in <see cref="NewGame.Create"/> aus dem rand-Strom nach <c>srand</c> Nr. 1, vor der
     /// Vereinswahl (<see cref="StartGame"/> schließt den Spielstart ab). Beim Laden eines Spielstands gibt 0x28165 AL ≠ 0 zurück,
     /// Datei 0x43A6E springt über die Wanderung des Spielstarts nach 0x43AE2: die Werte des Laders werden durch die gesicherten
     /// Vereinssätze ersetzt (Spielstände des Remakes ab Schema 12 führen <see cref="Club.TeamValues"/>; HOK-Import 0x18–0x1D).
     /// [APPROX] Ältere Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/> ziehen sie
     /// weiterhin beim ersten Bedarf (<see cref="EnsureTeamValues"/>).
     /// </summary>
-    public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.Random);
+    public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom.AsRandom());
 
     /// <summary>Lader 0x2EF1B über eine Vereinsliste (siehe <see cref="LoadTeamValues(GameState)"/>), für den Programmstart vor
     /// dem Aufbau des Spielstands (<see cref="NewGame.Create"/>).</summary>
@@ -137,7 +137,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static void DriftTeamValues(GameState game, TeamValueDrift drift, IReadOnlyList<Club> order, Func<Club, League?> leagueOf)
     {
-        var random = game.Random;
+        var random = game.OriginalRandom.AsRandom();
         var mode = (int)drift;
         var b = drift == TeamValueDrift.Season ? 3 : 1;
         foreach (var club in order)
@@ -147,20 +147,20 @@ public static partial class MatchEngine
             if (club.Index < NationalTeams.First)
             {
                 var (min, max) = drift == TeamValueDrift.Season ? DriftBounds(leagueOf(club)) : (1, 99);
-                var r = OriginalMatch.Rnd(random, 0, 2 * mode);
-                var step = OriginalMatch.Rnd(random, 0, 2 * r + 2 * b) - (mode + b);
+                var r = OriginalMatch.LRnd(random, 0, 2 * mode);
+                var step = OriginalMatch.LRnd(random, 0, 2 * r + 2 * b) - (mode + b);
                 int Move(int deviation) =>
-                    Math.Clamp(club.Strength + deviation + OriginalMatch.Rnd(random, step - 1, step + 1), min, max) - club.Strength;
+                    Math.Clamp(club.Strength + deviation + OriginalMatch.LRnd(random, step - 1, step + 1), min, max) - club.Strength;
                 int Clamp(int deviation) => Math.Clamp(club.Strength + deviation, min, max) - club.Strength;
                 var dc = Move(v.DefenseCondition);
                 var ac = Move(v.AttackCondition);
-                var dt = OriginalMatch.Rnd(random, 0, 2) == 0 || drift == TeamValueDrift.Season ? Move(v.DefenseTechnique) : Clamp(v.DefenseTechnique);
-                var at = OriginalMatch.Rnd(random, 0, 2) == 0 || drift == TeamValueDrift.Season ? Move(v.AttackTechnique) : Clamp(v.AttackTechnique);
+                var dt = OriginalMatch.LRnd(random, 0, 2) == 0 || drift == TeamValueDrift.Season ? Move(v.DefenseTechnique) : Clamp(v.DefenseTechnique);
+                var at = OriginalMatch.LRnd(random, 0, 2) == 0 || drift == TeamValueDrift.Season ? Move(v.AttackTechnique) : Clamp(v.AttackTechnique);
                 v = v with { DefenseCondition = dc, AttackCondition = ac, DefenseTechnique = dt, AttackTechnique = at };
             }
-            var df = OriginalMatch.Rnd(random, 45, 55);
-            var af = OriginalMatch.Rnd(random, 45, 55);
-            _ = OriginalMatch.Rnd(random, 45, 55); // Feld 0x1E (siehe oben)
+            var df = OriginalMatch.LRnd(random, 45, 55);
+            var af = OriginalMatch.LRnd(random, 45, 55);
+            _ = OriginalMatch.LRnd(random, 45, 55); // Feld 0x1E (siehe oben)
             club.TeamValues = v with { DefenseForm = df, AttackForm = af };
         }
     }

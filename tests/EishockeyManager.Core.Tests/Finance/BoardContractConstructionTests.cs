@@ -110,7 +110,7 @@ public class BoardContractConstructionTests
     {
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
-        var replica = GameRandom.FromState(game.Random.Capture());
+        var replica = OriginalStreamRandom.FromState(game.Random.Capture());
         Call(game, "ForgiveBuilders", me);
         for (var p = 0; p < Stadium.ProjectCount; p++)
             SquadSetup.Between(replica, 0, 10);

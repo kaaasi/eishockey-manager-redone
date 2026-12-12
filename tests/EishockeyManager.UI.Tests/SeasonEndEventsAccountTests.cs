@@ -24,11 +24,11 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Saat 10: Die Probe braucht beide Manager mit Prämie am Saisonende. Ob das zutrifft, hängt am gesamten Zufallsverlauf
+        // Saat 12: Die Probe braucht beide Manager mit Prämie am Saisonende. Ob das zutrifft, hängt am gesamten Zufallsverlauf
         // (Ranglisten und Einzelprämien über den Pool 0x25E30, dessen Spieler der Computervereine nach dem Spieltag ihre Werte
-        // bekommen: 0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom). Bei Saat 3 bekommt kein Manager eine Prämie,
-        // unter 1–10 haben beide nur bei 10 eine. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 10);
+        // bekommen: 0x5028/0x4DB6; Spielrechnung aus den Original-Strömen). Unter 1–22 haben beide Manager nur bei 12 eine
+        // Prämie. Die Probe hängt an der Saat.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 6); // Saat 6 statt 12: alle Zugstellen aus den Original-Strömen
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
@@ -47,9 +47,9 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Saat 4: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf;
-        // bei 5 keine Prämie, unter 1–8 erfüllen 1, 4 und 8 die Vorbedingung. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 4);
+        // Saat 2: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf; unter 1–22 erfüllen 2, 4, 6, 9, 12,
+        // 15 und 22 die Vorbedingung. Die Probe hängt an der Saat.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 2);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);
         var result = game.History[^1].Managers[0];

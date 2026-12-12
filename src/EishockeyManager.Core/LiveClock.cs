@@ -30,7 +30,8 @@ public readonly record struct LiveMinute(bool Wink, int PauseUnits, int Ticks);
 /// <item>Zwinkerzufall: [ORIGINAL] lrandom (Datei 0xBFD5): x = (16 · x + 0xA7) mod 4 000 000 (Langwort, Zustand DGROUP
 ///   0xE017/0xE019, Anfangswert 0), Ergebnis x · (b − a + 1) / 4 000 000 + a (<see cref="LRandom"/>). [APPROX] Im Original
 ///   teilt sich das Zwinkern den Zustand mit der Spielrechnung (lrandom auch in 0x87F7, 0x9F5C, 0xA484, 0x35818); das
-/// Remake zieht die Spielrechnung aus <see cref="GameState.Random"/> und hält das Zwinkern getrennt, damit die Anzeige keinen Spielwert verschiebt.</item>
+/// Remake zieht die Spielrechnung aus <see cref="GameState.OriginalRandom"/> und hält das Zwinkern getrennt, damit die Anzeige
+/// keinen Spielwert verschiebt (Zufall der Darstellung außerhalb des Stroms).</item>
 /// <item>Messwert DOSBox `runde-19` (Sitzung 2, DOSBox 0.74-3, `cycles=fixed 3000`, FILE05, 
 ///   <c>docs/archiv/analyse/abgleich-dosbox.md</c> §5): Geschwindigkeit 70 (acht Pinguine bzw. Lampe) 15,9 bzw. 20 s für 60 Minuten –
 ///   reine Rechen- und Zeichenzeit, ≈ 1/3 s je Minute; Geschwindigkeit 0 (ein Pinguin) „eine Sekunde je Minute“ zwischen den

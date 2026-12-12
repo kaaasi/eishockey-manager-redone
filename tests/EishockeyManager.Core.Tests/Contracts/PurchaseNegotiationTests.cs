@@ -22,7 +22,9 @@ public class PurchaseNegotiationTests
     [Fact]
     public void Purchase_AcceptedBid_WaitsForContract()
     {
-        var (game, manager, club, listing) = Market();
+        // Saat 2: der erste Marktspieler bekommt am neuen Kaderplatz dieselbe Tendenz wie am Markt-Platz (Wert(Gehalt) gleich;
+        // alle Zugstellen aus den Original-Strömen). Die Probe hängt an der Saat.
+        var (game, manager, club, listing) = Market(2);
         var p = listing.Player;
         var from = listing.From;
         Assert.Equal(TransferResult.Accepted,
@@ -82,7 +84,9 @@ public class PurchaseNegotiationTests
     [Fact]
     public void Buy_WithoutInput_SignsBaseContract()
     {
-        var (game, manager, club, listing) = Market();
+        // Saat 2: der erste Marktspieler bekommt am neuen Kaderplatz dieselbe Tendenz wie am Markt-Platz (Wert(Gehalt) gleich;
+        // alle Zugstellen aus den Original-Strömen). Die Probe hängt an der Saat.
+        var (game, manager, club, listing) = Market(2);
         var p = listing.Player;
         var demand = Contracts.ValueSalary(game, manager, p); // Wechselgehalt Wert(Gehalt), 0x42F11
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));

@@ -157,7 +157,11 @@ public class TieShootoutScoreTests
         var game = TestGames.Create(3);
         game.Options.ShowDebCup = false; // schneller Weg 0x3731F
         MatchEngine.EnsureTeamValues(game);
-        var (home, away) = (game.Clubs[4], game.Clubs[5]);
+        // Zwei Vereine ohne gemeinsame Begegnung in der laufenden DEB-Pokal-Runde: sonst würfelt der schnelle Weg bei offener
+        // Paarung bis ungleich (0x32AA3/0x376F0, MatchEngine.DebCupExtraRoll), und welche Vereine sich treffen, hängt am Strom.
+        var (home, away) = Enumerable.Range(4, 20).Select(i => (game.Clubs[i], game.Clubs[i + 1]))
+            .First(p => game.DebCup is not { CurrentRound: >= 0 } cup
+                || !cup.Rounds[cup.CurrentRound].Any(t => t.Involves(p.Item1.Index) && t.Involves(p.Item2.Index)));
         var ties = 0;
         for (var seed = 0; seed < 400; seed++)
         {

@@ -19,7 +19,7 @@ public class SharedStreamDailyRunTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     /// <summary>
     /// A521: 0x07169 im Lauf von Manager 0 (Datei 0x0718F), je Markt-Platz nach dem Verfall: ist allein Manager 0 gesperrt

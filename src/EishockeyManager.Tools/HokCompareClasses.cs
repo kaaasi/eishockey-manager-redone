@@ -116,7 +116,9 @@ public static class HokCompareClasses
         // ---- Feldkarte N/U (Stand Schema 47) und Remake-eigener Zustand ----------------------------------------------
         Set(NotInHok,
             "GameState.CurrentRecord", "GameState.History", "GameState.NationalBookings", "GameState.NationalBudget",
-            "GameState.Random", "GameState.RetiredPlayers", "GameState._contractRandom", "GameState._contractTurnFactor",
+            "GameState.RetiredPlayers", "GameState._contractRandom", "GameState._contractTurnFactor",
+            // Zufallsströme des Originals (DGROUP 0x5984, 0xE017): nicht im HOK (Abschnitt „Zufallszustand“).
+            "GameState.OriginalRandom", "OriginalRandom.Rand", "OriginalRandom.LRandom", "BorlandRandom.State", "LRandom.State",
             "GameState._eternal", "GameState._germanyRatings",
             "GameState._managerBalance", "GameState._managerHistory", "GameState._nationalForm", "GameState._nextLeagueSlots",
             "GameState._readyManagers", "GameState._seasonEndYouthPending", "GameState._youthOfDayDone",

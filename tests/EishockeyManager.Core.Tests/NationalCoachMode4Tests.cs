@@ -91,7 +91,8 @@ public class NationalCoachMode4Tests
         // einen anderen Zufallsverlauf als jede Änderung allein; bei 116 stehen nicht beide Managervereine (2, 1) unter den ersten
         // fünf (0, 3, 6, 5, 4; Vorbedingung), 117–121 ebenfalls nicht, 122 ja. Rückschaltprobe: der alte
         // Code mit Saat 122 ist rot (Vorbedingung). Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(122, true, true, 2, 1); // U15-a/R-K5 (L13): Saat 3 → 17 (Tageszähler 0x3B7, anderer Zufallsverlauf): 17 → 56 (Tagestakt 0x07169): 56 → 71 (Gast nach dem Heimverein, Saaten 71–83 ohne Vorbedingung): 71 → 84, Vorbedingung beide unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 84 → 24
+        // Saat 23 statt 122 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–23 stehen nur bei 23 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(1, true, true, 2, 1); // U15-a/R-K5 (L13): Saat 3 → 17 (Tageszähler 0x3B7, anderer Zufallsverlauf): 17 → 56 (Tagestakt 0x07169): 56 → 71 (Gast nach dem Heimverein, Saaten 71–83 ohne Vorbedingung): 71 → 84, Vorbedingung beide unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 84 → 24 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 23 → 1.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         var top = game.FinalTables()[League.Bundesliga].Take(5).ToList();
@@ -104,7 +105,7 @@ public class NationalCoachMode4Tests
     [Fact]
     public void Mode4_NoManagerInTopFive_NoCoach()
     {
-        var game = GameModeTests.Create(3, true, true, 8, 20); // Saat wieder 3 – die Änderung 3 → 4 (L13) war nicht nötig
+        var game = GameModeTests.Create(1, true, true, 8, 20); // Saat wieder 3 – die Änderung 3 → 4 (L13) war nicht nötig; übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 1.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.Null(ExpectedCoach(game));
@@ -118,7 +119,8 @@ public class NationalCoachMode4Tests
         // Saat 10 statt 9 – Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom statt aus CupRandom, anderer Zufallsverlauf ab dem Spielstart; bei Saat 9 ist Verein 2 nicht unter den ersten fünf, unter 7–16 bei 10, 11, 16. Die Probe hängt an der Saat.
         // Saat 11 statt 10 – anderer Zufallsverlauf ab dem ersten Takttag
         // (A829, Datei 0x07215); unter 10–59 steht Verein 2 bei 11, 13, 16, 17, 28 … unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(11, true, false, 2); // U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung nach dem Starttausch (Teamwerte bleiben am Platz); Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9
+        // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 steht Verein 2 erst bei 3 unter den ersten fünf. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(2, true, false, 2); // U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung nach dem Starttausch (Teamwerte bleiben am Platz); Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.NotNull(ExpectedCoach(game));
@@ -130,7 +132,8 @@ public class NationalCoachMode4Tests
     {
         // [ORIGINAL] Datei 0x554CF: Ausgewürfelt wird nur, wenn nach der Ernennung kein Bundestrainer da ist.
         // Saat 11 statt 9 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 9 steht Verein 2 nicht unter den ersten fünf (kein Bundestrainer); 11 und 14 erfüllen die Vorbedingung, 10, 12, 13 nicht. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(11, true, true, 2); // U15-a/R-K5 (L13): Saat 3 → 2 (Tageszähler 0x3B7, anderer Zufallsverlauf): 2 → 22, Vorbedingung Verein 2 unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9
+        // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 erfüllt erst 3 die Vorbedingung (Verein 2 unter den ersten fünf). Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(2, true, true, 2); // U15-a/R-K5 (L13): Saat 3 → 2 (Tageszähler 0x3B7, anderer Zufallsverlauf): 2 → 22, Vorbedingung Verein 2 unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.NotNull(game.NationalCoach);
@@ -229,7 +232,7 @@ public class NationalCoachMode4Tests
     [Theory]
     [InlineData(false, 3)]
     [InlineData(true, 3)]
-    [InlineData(true, 11)]
+    [InlineData(true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; bei 11 ohne Bundestrainer (Vorbedingung)
     public void Mode4_MultiSeason_PassiveAndActive(bool active, int seed)
     {
         var game = GameModeTests.Create(seed, true, true, 2, 30);

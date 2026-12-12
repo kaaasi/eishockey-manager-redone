@@ -308,7 +308,7 @@ public sealed class LiveGameReporterUiTests
         // Saat 1995: Die Probe braucht einen Play-off-Tag 149 mit Managerspiel von Verein 42. Ob Verein 42 die Play-offs erreicht,
         // hängt am gesamten Zufallsverlauf (alle Würfe kommen aus dem gemeinsamen Strom, siehe <c>DebCupDrawFlowTests</c>): bei Saat 1997
         // erreicht er sie nicht (nächster Spieltag 216), bei 1995 gilt die Vorbedingung. Die Probe hängt an der Saat.
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 1995);
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 1991); // Saat 1991 statt 1995: alle Zugstellen aus den Original-Strömen
         d.Host.Game = game;
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();

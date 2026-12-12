@@ -50,7 +50,7 @@ public class SixthSkaterNationalTests
     [Fact]
     public void NationalClick_GoalieWhileSixthOpen_SixSkatersMessage()
     {
-        var (_, coach) = CoachWithoutGoalie();
+        var (_, coach) = CoachWithoutGoalie(1); // Saat 1: Kader ohne volle Reihen (bei 5 „Kader voll“); die Probe hängt an der Saat
         int? line = 0;
         Assert.Equal(LineupResult.Assigned, coach.ClickPlayer(Free(coach, PlayerRole.Defender), ref line, right: false));
         var goalie = Free(coach, PlayerRole.Goalkeeper);
@@ -103,7 +103,8 @@ public class SixthSkaterNationalTests
         // Managers am Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Vorbedingung
         // verlangt, dass der aktive Verein in Saison 4 nie ohne Torhüter spielt; Saat 9 erfüllt sie nicht, Saat 10 erfüllt sie
         // passiv und aktiv.
-        var game = TestGames.Create(10);
+        // Saat 3 statt 10 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 10 spielt der aktive Verein in Saison 4 nie ohne Torhüter; 3 erfüllt die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(3);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

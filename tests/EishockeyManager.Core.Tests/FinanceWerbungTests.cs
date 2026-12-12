@@ -225,12 +225,13 @@ public class FinanceWerbungTests
         game.Finance(me).Inbox.Clear();
 
         var start = game.FinanceDay;
-        var sponsors = game.Finance(me).Book.Current(FinanceCategory.Sponsoren);
+        // In Drittel-DM verglichen: Buchsumme und Grundeinnahme runden getrennt auf volle DM ab.
+        var sponsors = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren);
         game.AdvanceFinanceTo(DayOf(9, 29));
-        Assert.Equal(sponsors, game.Finance(me).Book.Current(FinanceCategory.Sponsoren));
+        Assert.Equal(sponsors, game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren));
         game.AdvanceFinanceTo(DayOf(9, 30));
-        var september = game.Finance(me).Book.Current(FinanceCategory.Sponsoren) - sponsors - game.MonthlyBaseIncome(me);
-        Assert.Equal(15_000, september);
+        var september = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren) - sponsors - game.MonthlyBaseIncomeThirds(me);
+        Assert.Equal(15_000 * FinanceRules.ThirdsPerMark, september);
         game.AdvanceFinanceTo(DayOf(10, 1));
         Assert.Equal((1, 1), (shirt.MonthsLeft, tv.MonthsLeft));
         game.AdvanceFinanceTo(DayOf(11, 1));
@@ -242,9 +243,10 @@ public class FinanceWerbungTests
         Assert.Equal(MessageKind.Info, message.Kind);
         Assert.Equal(["Ein Werbepartner mit Verlängerungsoption", "bittet Sie an den Verhandlungstisch."], message.Lines);
 
-        var beforeNovember = game.Finance(me).Book.Current(FinanceCategory.Sponsoren);
+        var beforeNovember = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren);
         game.AdvanceFinanceTo(DayOf(11, 30));
-        Assert.Equal(6_000 + game.MonthlyBaseIncome(me), game.Finance(me).Book.Current(FinanceCategory.Sponsoren) - beforeNovember);
+        Assert.Equal(6_000 * FinanceRules.ThirdsPerMark + game.MonthlyBaseIncomeThirds(me),
+            game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren) - beforeNovember);
         Assert.True(start < DayOf(9, 29));
         Assert.Equal(DayOf(1, 31) + 1, DayOf(2, 1));
     }

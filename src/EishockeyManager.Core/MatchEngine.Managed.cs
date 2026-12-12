@@ -426,7 +426,7 @@ public static partial class OriginalMinutes
                 // P3-3 nicht belegt (docs/archiv/analyse/re-reste-23.md §2): Zug, Bedingung und Byte-Zähler stimmen mit
                 // 0x8C53–0x8C82 überein; die Messung FILE19 → FILE20 (JOORIS 76 nach fünf WM-Spielen) erklärt die Rücksetzung aller
                 // belegten Plätze des Satzes 5 auf 70 beim Aufbau von „WM Vorbereitung“ (0x3BB20–0x3BB5A, A883 Klasse E).
-                if (OriginalMatch.Rnd(random, 0, 4 + (p.Player.Condition > p.Player.Technique ? 1 : 0)) == 0)
+                if (OriginalMatch.LRnd(random, 0, 4 + (p.Player.Condition > p.Player.Technique ? 1 : 0)) == 0)
                     p.Player.Strain = (p.Player.Strain + 1) & 0xFF;
                 p.Energy = Math.Clamp(p.Energy - Drain(team.Effort, minutes, random), 1, 99);
             }
@@ -446,13 +446,13 @@ public static partial class OriginalMinutes
     }
 
     private static int Bonus(int condition, Random random) =>
-        OriginalMatch.Rnd(random, 0, 4) == 0 && condition > OriginalMatch.Rnd(random, 0, 100) ? 1 : 0;
+        OriginalMatch.LRnd(random, 0, 4) == 0 && condition > OriginalMatch.LRnd(random, 0, 100) ? 1 : 0;
 
     private static int Drain(int effort, int minutes, Random random)
     {
-        var d = (OriginalMatch.Rnd(random, 0, effort) + 75) / 40 + 1;
-        d += minutes >= OriginalMatch.Rnd(random, 0, 5) ? 4 : 0;
-        d += minutes > OriginalMatch.Rnd(random, 5, 15) ? 8 : 0;
+        var d = (OriginalMatch.LRnd(random, 0, effort) + 75) / 40 + 1;
+        d += minutes >= OriginalMatch.LRnd(random, 0, 5) ? 4 : 0;
+        d += minutes > OriginalMatch.LRnd(random, 5, 15) ? 8 : 0;
         return d;
     }
 

@@ -69,7 +69,7 @@ public class PlayedLineValuesTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         foreach (var p in club.Players)
             p.PlayedLine = 9;
-        var twin = GameRandom.FromState(game.Random.Capture());
+        var twin = OriginalStreamRandom.FromState(game.Random.Capture());
         var expected = club.Players.Select(p =>
         {
             if (TransferRules.Random16(twin, 0, 4) != 0)

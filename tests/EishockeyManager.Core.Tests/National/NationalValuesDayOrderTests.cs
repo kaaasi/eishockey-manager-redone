@@ -275,7 +275,9 @@ public class NationalValuesDayOrderTests
     [InlineData(false, 5)]
     // Aktiv gilt Saat 4: Mit dem Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7) landet Verein 2 bei Saat 3 in Saison 2
     // trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung).
-    [InlineData(true, 4)]
+    // Saat 1 statt 4 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 4 gibt es in Saison 2 keine Ernennung, 1 erfüllt die Vorbedingung.
+    // Saat 2 statt 1 – alle übrigen Zugstellen ziehen aus dem rand-Strom; bei 1 gibt es in Saison 3 keine Ernennung.
+    [InlineData(true, 2)]
     public void Mode4_FourSeasonChanges_WorldCupLoopEverySeason(bool active, int seed)
     {
         var game = GameModeTests.Create(seed, true, true, 2);

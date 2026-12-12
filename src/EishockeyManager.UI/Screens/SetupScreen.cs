@@ -83,7 +83,7 @@ public sealed class SetupScreen : Screen
 
     public SetupScreen(ScreenHost host) : base(host)
     {
-        _seed = host.Seed ?? Environment.TickCount;
+        _seed = host.Seed ?? OriginalClock.Now(); // time(0) beim Programmstart (Startpfad, OriginalRandom.StartProgram)
         _places = NewGame.StartOrder(_seed);
     }
 

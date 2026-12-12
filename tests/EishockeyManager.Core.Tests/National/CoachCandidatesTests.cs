@@ -70,7 +70,7 @@ public class CoachCandidatesTests
         var germany = game.Clubs[NationalTeams.Germany];
         MatchEngine.EnsureTeamValues(game);
         germany.TeamValues = MatchEngine.TeamValuesOf(germany) with { DefenseForm = 0, AttackForm = 0 };
-        var copy = GameRandom.FromState(game.Random.Capture());
+        var copy = OriginalStreamRandom.FromState(game.Random.Capture());
         game.RerollNationalRatings();
         int[] form = new int[2];
         for (var i = 0; i < 2; i++)

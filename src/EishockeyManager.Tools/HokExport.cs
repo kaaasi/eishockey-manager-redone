@@ -11,8 +11,9 @@ namespace EishockeyManager.Tools;
 /// <para>
 /// Prüfhilfe für die DOSBox-Probe: <c>--neu &lt;name&gt; &lt;vereinsindex&gt;</c> statt des Spielstands legt ein neues
 /// Remake-Spiel an (Level 3, Dauer ∞, Mittelfeld; ein Manager, Kopf <c>--kopf n</c>), spielt mit <c>--spieltage n</c> n Ligaspieltage über
-/// <see cref="GameState.Continue"/> und exportiert dann; <c>--ems datei</c> schreibt den Remake-Stand daneben; <c>--seed n</c> ist die Saat
-/// des neuen Spiels (Vorgabe 1993).
+/// <see cref="GameState.Continue"/> und exportiert dann; <c>--ems datei</c> schreibt den Remake-Stand daneben; <c>--uhr</c> gibt DOS-Datum und
+/// -Uhrzeit beim Programmstart (Startpfad der Original-Ströme, <see cref="OriginalClock"/>), <c>--seed n</c> stattdessen direkt
+/// <c>time(0)</c> (Vorgabe 1993).
 /// </para>
 /// Spielstand-ID, Füllbyte und Startschlüssel folgen aus dem Inhalt (<see cref="OriginalSaveWriter.DeriveFromContent"/>).
 /// </summary>
@@ -20,7 +21,7 @@ internal static class HokExport
 {
     private const string Usage =
         "Aufruf: emtool hok export <spielstand> <ziel.hok> [--gamedata ordner] [--force]\n" +
-        "        emtool hok export --neu <name> <vereinsindex> <ziel.hok> [--spieltage n] [--kopf n] [--ems datei] [--gamedata ordner] [--seed n] [--force]";
+        "        emtool hok export --neu <name> <vereinsindex> <ziel.hok> [--spieltage n] [--kopf n] [--ems datei] [--gamedata ordner] [--uhr JJJJ-MM-TTThh:mm:ss | --seed n] [--force]";
 
     public static int Run(IReadOnlyList<string> args)
     {
@@ -39,6 +40,7 @@ internal static class HokExport
                 {
                     case "--gamedata": gameData = HokArgs.Next(args, ref i); break;
                     case "--seed": seed = int.Parse(HokArgs.Next(args, ref i)); break;
+                    case "--uhr": seed = HokArgs.Clock(HokArgs.Next(args, ref i)); break;
                     case "--force": force = true; break;
                     case "--spieltage": matchDays = int.Parse(HokArgs.Next(args, ref i)); break;
                     case "--ems": ems = HokArgs.Next(args, ref i); break;
@@ -98,7 +100,7 @@ internal static class HokExport
             Console.WriteLine($"Exportiert: → {target} ({bytes.Length} Byte, Prüfsummen gültig)");
             Console.WriteLine($"  {game.DateText}, Saison {game.Season}, Spieltag {game.PlayedMatchDays + 1}, Manager {game.Managers.Count}, " +
                               $"„{manager.Name}“ ({game.Clubs[manager.ClubIndex].Name}), Konto {manager.Money} DM, " +
-                              $"Spielstand-ID {check.SaveId}" + (newName is null ? "" : $", Saat {seed}"));
+                              $"Spielstand-ID {check.SaveId}" + (newName is null ? "" : $", Saat {seed} (srand {seed & 0xFFFF})"));
             if (ems is not null)
                 Console.WriteLine($"  Remake-Stand: {ems}");
             return 0;

@@ -153,7 +153,9 @@ public sealed partial class GameState
     /// <summary>
     /// Baut aus einem Original-Spielstand einen gültigen Spielstand des Remakes (siehe <see cref="OriginalImport"/>).
     /// </summary>
-    /// <param name="seed">Saat für alle Zufallsquellen (Regel 6: das HOK führt keinen Generatorzustand).</param>
+    /// <param name="seed"><c>time(0)</c> beim Programmstart (<see cref="OriginalClock"/>): Startwert der Original-Ströme wie beim Laden
+    /// im Original (<see cref="OriginalRandom.StartProgram"/>) und Saat der Kaderquelle (Regel 6: das HOK führt keinen
+    /// Generatorzustand).</param>
     public static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed)
     {
         ArgumentNullException.ThrowIfNull(save);
@@ -164,8 +166,12 @@ public sealed partial class GameState
             throw new InvalidDataException($"Zahl der Manager {managerCount} (DGROUP 0x386) ungültig.");
 
         var game = CreateImported(save, database, clubOf, managerCount, seed);
+        var loaded = game.OriginalRandom.Capture();
         game.ReplayTo(save);
         game.ApplyOriginal(save, clubOf, database);
+        // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
+        // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
+        game.OriginalRandom.Restore(loaded);
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
         return game;
@@ -175,7 +181,12 @@ public sealed partial class GameState
 
     private static GameState CreateImported(OriginalSaveGame save, ClubDatabase database, int[] clubOf, int managerCount, int seed)
     {
-        var random = new GameRandom(seed);
+        // [ORIGINAL] Laden im Original: Startpfad bis zur Spielvorbereitung (srand(time(0)) Nr. 2, Aufwärmen, Mischung, Sitzungskennung);
+        // der Lader 0x5C3E3 zieht nicht, das HOK sichert keinen Zufallszustand (analyse/zufall-zugkarte.md „Spielstand geladen“).
+        // Die Mischung überschreibt der Import mit den Sätzen des HOK.
+        var original = new OriginalRandom();
+        var startMix = original.StartProgram(seed);
+        var loaded = original.Capture();
         var setupBlock = save.Block("0118");
         var mode = OriginalImport.Mode(save);
         var setup = new GameSetup
@@ -260,14 +271,24 @@ public sealed partial class GameState
             Clubs = clubs,
             Managers = managers,
             Schedules = schedules,
-            Random = random,
+            OriginalRandom = original,
         };
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
         game.AssignStartPlayerIds();
-        game.InitializeManagerSystems();
+        s_startMix = startMix;
+        try
+        {
+            game.InitializeManagerSystems();
+        }
+        finally
+        {
+            s_startMix = null;
+        }
         game.InitializeLeagueSlots(clubOf.Take(4 * ClubsPerLeague).ToList());
         game.BeginFirstTurn();
+        // Der Aufbau ist ein Hilfsmittel des Imports und zieht im Original nicht (Lader 0x5C3E3): Ströme wie nach dem Startpfad.
+        original.Restore(loaded);
         return game;
     }
 

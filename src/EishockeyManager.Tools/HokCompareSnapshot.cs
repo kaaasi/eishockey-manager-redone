@@ -150,7 +150,7 @@ public static class HokCompareSnapshot
                 case Manager m when field != "GameState.Managers":
                     Add(path, field, $"Manager {game.Managers.ToList().IndexOf(m)}");
                     return;
-                case Random:
+                case Random or OriginalRandom:
                     return; // Generatorzustand: nicht im HOK (Feldkarte Regel 6)
                 case string or Enum:
                     Add(path, field, Scalar(value));

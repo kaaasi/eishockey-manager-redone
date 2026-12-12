@@ -19,7 +19,7 @@ public class SharedStreamTransferTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
 
@@ -33,9 +33,8 @@ public class SharedStreamTransferTests
     [Fact]
     public void DailyRun_ContractsAndOffers_DrawFromSharedStreamInOriginalOrder()
     {
-        // A512: Saat 4 – die Baufirmen ziehen im Tagesabschluss 11 Würfe je Manager
-        // (Datei 0x3ED19–0x3ED48), mit Saat 3 träfe jetzt der Verletzungswurf.
-        var game = Create(4, 2, 15);
+        // Saat 1: der Verletzungswurf trifft nicht, kein Angebot (Probe unten).
+        var game = Create(1, 2, 15);
         foreach (var manager in game.Managers)
             foreach (var p in game.Clubs[manager.ClubIndex].Players)
             {
@@ -68,7 +67,7 @@ public class SharedStreamTransferTests
                 if (R(sim, 0, 200) < w && R(sim, 0, 450) == 0)
                     rolled++;
             }
-            Assert.Equal(0, rolled); // Saat 4: kein Angebot, die Folge endet je Platz nach den Würfen oben
+            Assert.Equal(0, rolled); // Saat 1: kein Angebot, die Folge endet je Platz nach den Würfen oben
 
             game.AnnounceContractEnds(game.CurrentDay, manager);
             Assert.Equal(sim.Capture(), game.Random.Capture());

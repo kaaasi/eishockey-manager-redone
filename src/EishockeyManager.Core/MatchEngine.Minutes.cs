@@ -363,16 +363,16 @@ public static partial class OriginalMinutes
     {
         var wm = worldCup ? 1 : 0;
         var sum = homeDefensive + awayOffensive + awayDefensive + homeOffensive;
-        var weak = OriginalMatch.Rnd(random, 550, 850) > sum ? 1 : 0;
+        var weak = OriginalMatch.LRnd(random, 550, 850) > sum ? 1 : 0;
         if (minute > 60 && homeScore < 10)
             return false;
         var goal = false;
         if (!awayShoots)
         {
-            if (!GoalCap(homeScore) && OriginalMatch.Rnd(random, 0, 2 * weak + 4) > 1)
+            if (!GoalCap(homeScore) && OriginalMatch.LRnd(random, 0, 2 * weak + 4) > 1)
                 goal = Finish((homeOffensive - awayDefensive) / 3, weak, random);
         }
-        else if (!GoalCap(awayScore) && OriginalMatch.Rnd(random, 0, 3 * wm + 2 * weak + 1) > wm)
+        else if (!GoalCap(awayScore) && OriginalMatch.LRnd(random, 0, 3 * wm + 2 * weak + 1) > wm)
         {
             goal = Finish((awayOffensive - homeDefensive) / 3, weak, random);
         }
@@ -382,8 +382,8 @@ public static partial class OriginalMinutes
     private static bool Finish(int d, int weak, Random random)
     {
         if (d >= 0)
-            return OriginalMatch.Rnd(random, 0, (d >> 2) + weak + 2) != 0;
-        return OriginalMatch.Rnd(random, 0, -d / 4 + 1) == 0 || OriginalMatch.Rnd(random, 0, 6 - weak) == 0;
+            return OriginalMatch.LRnd(random, 0, (d >> 2) + weak + 2) != 0;
+        return OriginalMatch.LRnd(random, 0, -d / 4 + 1) == 0 || OriginalMatch.LRnd(random, 0, 6 - weak) == 0;
     }
 
     /// <summary>
@@ -413,7 +413,7 @@ public static partial class OriginalMinutes
             turn.Manager = club.ManagerSlot ?? 0;
         club.Box.Add(count, minutes == 5 ? 13 : 2);
         club.PenaltyMinutes += minutes;
-        var chain = !chained && OriginalMatch.Rnd(random, 0, 3) == 0 && count == 0;
+        var chain = !chained && OriginalMatch.LRnd(random, 0, 3) == 0 && count == 0;
         // [ORIGINAL] 0x35A26–0x35B22: Über-/Unterzahl zählen, vor der Spielerwahl (docs/spielberechnung.md §18).
         var counted = CountPowerPlayStart(club, opponent);
         LivePlayer? player = null;
@@ -478,8 +478,21 @@ public static partial class OriginalMinutes
             RecoverEnergy(home);
             RecoverEnergy(away);
         }
+        using var scope = Draws.Scope("Minutenschleife");
+        WarmUp(from, random);
         for (var minute = from; minute <= to; minute++)
             PlayMinute(home, away, rules, minute, to, report, random);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x37A8C–0x37A92: vor der Minutenschleife eines Drittels mit Anfang unter 60 (also vor Minute 1, 21 und
+    /// 41, nicht vor der Verlängerung) Aufwärmen 0x25AF9 (<see cref="OriginalRandom.WarmUp"/>) – einmal je Aufruf von 0x37A62,
+    /// also einmal für alle Paarungen des Termins. Nur mit den Original-Strömen.
+    /// </summary>
+    internal static void WarmUp(int periodStart, Random random)
+    {
+        if (periodStart < 60 && random is OriginalStreamRandom streams)
+            streams.Source.WarmUp();
     }
 
     /// <summary>Eine Spielminute einer Paarung ohne Manager (Reihenfolge der Züge wie im Original).</summary>
@@ -651,25 +664,25 @@ public static partial class OriginalMinutes
             (h, g) = OriginalMatch.FullResult(home, away, worldCup, playoff, random);
             if (!worldCup)
             {
-                if (OriginalMatch.Rnd(random, 0, 3) == 0 || (si < di && OriginalMatch.Rnd(random, 0, 2) != 0))
-                    h -= OriginalMatch.Rnd(random, 0, h);
-                if (OriginalMatch.Rnd(random, 0, 3) == 0 || (si < di && OriginalMatch.Rnd(random, 0, 1) != 0))
-                    g += OriginalMatch.Rnd(random, 0, 4);
+                if (OriginalMatch.LRnd(random, 0, 3) == 0 || (si < di && OriginalMatch.LRnd(random, 0, 2) != 0))
+                    h -= OriginalMatch.LRnd(random, 0, h);
+                if (OriginalMatch.LRnd(random, 0, 3) == 0 || (si < di && OriginalMatch.LRnd(random, 0, 1) != 0))
+                    g += OriginalMatch.LRnd(random, 0, 4);
             }
             else
             {
-                if (OriginalMatch.Rnd(random, 0, 3) == 0 || (si < di && OriginalMatch.Rnd(random, 0, 2) != 0))
+                if (OriginalMatch.LRnd(random, 0, 3) == 0 || (si < di && OriginalMatch.LRnd(random, 0, 2) != 0))
                 {
-                    h -= OriginalMatch.Rnd(random, 0, h);
-                    h += OriginalMatch.Rnd(random, 0, h);
+                    h -= OriginalMatch.LRnd(random, 0, h);
+                    h += OriginalMatch.LRnd(random, 0, h);
                 }
-                if (OriginalMatch.Rnd(random, 0, 3) == 0 || (si > di && OriginalMatch.Rnd(random, 0, 1) != 0))
+                if (OriginalMatch.LRnd(random, 0, 3) == 0 || (si > di && OriginalMatch.LRnd(random, 0, 1) != 0))
                 {
-                    h += OriginalMatch.Rnd(random, 0, h);
-                    h -= OriginalMatch.Rnd(random, 0, h);
+                    h += OriginalMatch.LRnd(random, 0, h);
+                    h -= OriginalMatch.LRnd(random, 0, h);
                 }
             }
-            if (OriginalMatch.Rnd(random, 0, k) == 0)
+            if (OriginalMatch.LRnd(random, 0, k) == 0)
                 break;
             if (h <= g && si > di)
                 continue;

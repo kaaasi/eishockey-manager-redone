@@ -6,38 +6,66 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class LRandomChainTests
 {
-    /// <summary>
-    /// (R814 P3-2): Der Generator der Live-Anzeige (<see cref="LRandom"/>) und der Zyklus der Strafwürfe
-    /// (<see cref="LRandomCycle"/>) sind dieselbe Folge (Datei 0xBFD5); nach zwei Schritten liegt der Zustand im Zyklus.
-    /// </summary>
-    [Fact]
-    public void LRandom_FollowsCycleStepAndValue()
+    /// <summary>Alle Zustände des Zyklus der lrandom-Folge (15.625; nach zwei Schritten ab 0 liegt der Zustand darin).</summary>
+    private static readonly Lazy<int[]> Cycle = new(() =>
     {
         var r = new LRandom();
-        var x = 0;
-        var ranges = new[] { (0, 12), (0, 15), (1, 20), (550, 850), (0, 3) };
-        for (var i = 0; i < 2000; i++)
+        r.Next(0, 1);
+        r.Next(0, 1);
+        var start = r.State;
+        var states = new List<int>();
+        do
         {
-            var (min, max) = ranges[i % ranges.Length];
-            x = LRandomCycle.Step(x);
-            Assert.Equal(LRandomCycle.Value(x, min, max), r.Next(min, max));
-            Assert.Equal(x, r.State);
+            states.Add(r.State);
+            r.Next(0, 1);
         }
-        Assert.Equal(LRandomCycle.Modulus, LRandom.Modulus);
-        Assert.Contains(r.State, LRandomCycle.Cycle);
+        while (r.State != start);
+        return [.. states];
+    });
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0xBFD5: x = (16 · x + 167) mod 4.000.000 läuft nach zwei Schritten auf einem Zyklus von 15.625
+    /// Zuständen (16 gerade, modulo 5^6 umkehrbar).
+    /// </summary>
+    [Fact]
+    public void LRandom_LaeuftAufZyklus()
+    {
+        Assert.Equal(15_625, Cycle.Value.Length);
+        var r = new LRandom(Cycle.Value[^1]);
+        r.Next(0, 1);
+        Assert.Equal(Cycle.Value[0], r.State);
+    }
+
+    /// <summary>
+    /// Strafminuten aus dem Strom: [ORIGINAL] Datei 0x358B7–0x3592D, drei lrandom-Züge unmittelbar hintereinander
+    /// (<see cref="OriginalMatch.PenaltyMinutes"/> über <see cref="OriginalStreamRandom"/>). Über den Zyklus wie im DOSBox-Beleg
+    /// `runde-17` (<c>docs/archiv/analyse/abgleich-dosbox.md</c> §2): erster Weg 122 von 1.202 Lagen 5 Minuten, zweiter Weg bei
+    /// Einsatz 40 53 von 192 – zusammen 12,55 % statt 1/16.
+    /// </summary>
+    [Fact]
+    public void Strafminuten_FuenfMinutenWieImZyklus()
+    {
+        int five = 0, total = 0;
+        foreach (var start in Cycle.Value)
+        {
+            var streams = new OriginalRandom();
+            streams.LRandom.Restore(start);
+            var minutes = OriginalMatch.PenaltyMinutes(40, firstBoxSlotFree: true, streams.AsRandom());
+            if (minutes == 0)
+                continue;
+            total++;
+            five += minutes == 5 ? 1 : 0;
+        }
+        Assert.Equal((122 + 53, 1202 + 192), (five, total));
     }
 
     private static (int Hit, int Total) CountOverCycle(Func<Func<int, int, int>, bool?> trial)
     {
         int hit = 0, total = 0;
-        foreach (var start in LRandomCycle.Cycle)
+        foreach (var start in Cycle.Value)
         {
-            var x = start;
-            var result = trial((min, max) =>
-            {
-                x = LRandomCycle.Step(x);
-                return LRandomCycle.Value(x, min, max);
-            });
+            var r = new LRandom(start);
+            var result = trial(r.Next);
             if (result is null)
                 continue;
             total++;
@@ -50,8 +78,7 @@ public class LRandomChainTests
     /// (R812 P3-3), Kette: [ORIGINAL] Datei 0x358B7–0x35A0D: nach der Strafe d3 = lrandom(0, 15), dann ohne Zug dazwischen
     /// der Kettenzug lrandom(0, 3) = 0 und im Aufruf 0x35C8B für den Gegner wieder d1 = lrandom(0, 12), d2 = lrandom(0, 110 − Einsatz).
     /// Über den Zyklus folgt einer Kette bei Einsatz 40 in 41 von 360 Lagen eine Strafe (11,4 % statt 9,0 % unabhängig).
-    /// Je Strafe sind das 2,9 statt 2,25 % Kettenstrafen, also etwa +0,7 % Strafen insgesamt – das Remake zieht unabhängig
-    /// ([APPROX], kein Fix, Begründung im Bericht §2.5).
+    /// Je Strafe sind das 2,9 statt 2,25 % Kettenstrafen; das Remake zieht wie das Original aus dem Strom.
     /// </summary>
     [Fact]
     public void Chain_PenaltyAfterChainDraw_OverCycle()

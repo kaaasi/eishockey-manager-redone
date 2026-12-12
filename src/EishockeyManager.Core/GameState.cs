@@ -85,8 +85,11 @@ public sealed partial class GameState
 
     public bool RegularSeasonOver => PlayedMatchDays >= LeagueMatchDays;
 
-    /// <summary>Zufallsquelle des Spielstands.</summary>
-    public GameRandom Random { get; init; } = new();
+    /// <summary>
+    /// Übergangsschnittstelle für Regeln, die noch einen <see cref="System.Random"/> erwarten: zieht aus dem rand-Strom des
+    /// Originals (<see cref="OriginalRandom"/>, <see cref="OriginalStreamRandom"/>); kein eigener Zustand im Spielstand.
+    /// </summary>
+    public OriginalStreamRandom Random => OriginalRandom.AsRandom();
 
     /// <summary>Welcher Manager gerade am Zug ist.</summary>
     public int CurrentManager { get; set; }

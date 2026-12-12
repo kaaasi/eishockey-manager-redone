@@ -79,7 +79,10 @@ public class LeagueStartOrderTests
     {
         // Mehrsaisonprobe: vor jedem Saisonwechsel Paare in Tabellenreihenfolge und Gruppentore unter 30 (0x30906/0x30916
         // ziehen 30 ab, die Marke kommt im Remake nicht vor); nach jedem Wechsel Startordnung = Platzliste der Vorsaison.
-        var game = TestGames.Create(3);
+        // Saat 1: bei Saat 3 endet das WM-Gruppenspiel 1993 (Länder 55 gegen 56) mit der Spielrechnung aus den Original-Strömen
+        // 31:0 – echte Tore über die Sperre bei 29 (0xA6DA) hinweg ins leere Tor, keine Marke; unter 1–12 nur bei 3. Die Probe
+        // hängt an der Saat.
+        var game = TestGames.Create(1);
         var checkedSeasons = 0;
         SeasonRecord? last = null;
         RngTwinProbeTests.Run(game, active, beforeChange: g =>

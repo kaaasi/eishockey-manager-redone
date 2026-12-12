@@ -38,7 +38,7 @@ public class ManagerMatchStrengthTests
     {
         var game = TestGames.Create(3);
         var state = game.Random;
-        var check = GameRandom.FromState(state.Capture());
+        var check = OriginalStreamRandom.FromState(state.Capture());
         MatchEngine.LoadTeamValues(game);
         int R(int a, int b) => check.Next(a, b + 1);
         foreach (var club in game.Clubs.OrderBy(c => c.Index))

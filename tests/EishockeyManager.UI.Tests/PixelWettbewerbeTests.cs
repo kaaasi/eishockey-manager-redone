@@ -158,7 +158,7 @@ public class PixelWettbewerbeTests
         // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 1993,
         // 1995 und 1996 steht im ersten Viertelfinale der Gast links bzw. eine Marke hinter dem Ergebnis, das die Probe unten als
         // „Heim:Gast“ ohne Marke nachzeichnet (Vorbedingung). Die Probe hängt an der Saat.
-        var d = FlowTests.CreateDriver(1994);
+        var d = FlowTests.CreateDriver(1991); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
         d.StartNewGame();
         var game = d.Host.Game!;
         for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)

@@ -110,7 +110,7 @@ public class NextSeasonSlotOrderTests
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var record = game.History[^1];
         prepare.Invoke(game, [record]);
-        var expected = GameRandom.FromState(before);
+        var expected = OriginalStreamRandom.FromState(before);
         for (var n = 0; n < 3 * GameState.LeagueSlotSwaps * 2; n++)
             expected.Next(GameState.ClubsPerLeague);
         Assert.Equal(expected.Capture(), game.Random.Capture());

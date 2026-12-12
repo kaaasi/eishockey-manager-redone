@@ -34,7 +34,8 @@ public class StartLaderTests
         game.Clubs.Where(c => filter(c) && game.Managers.All(m => m.ClubIndex != c.Index)).ToList();
 
     /// <summary>A106: Nach dem Spielstart haben alle Vereine Teamwerte; die Gegner des Europapokals (wandern nicht, tauschen
-    /// nicht) stehen genau auf den ersten Zügen des Laders aus der Hauptquelle.</summary>
+    /// nicht) stehen genau auf den Zügen des Laders aus rand nach <c>srand</c> Nr. 1 und <c>random(0, 2)</c> (Datei 0x43858,
+    /// 0x43864; t₁ = t₂).</summary>
     [Fact]
     public void A106_NewGame_LoaderRunsAtStart_FirstDrawsOfMainSource()
     {
@@ -43,7 +44,10 @@ public class StartLaderTests
 
         var database = TestGames.CreateDatabase();
         var copies = game.Clubs.Select(c => new Club { Index = c.Index, Name = c.Name, Strength = database.Clubs[c.Index].Strength }).ToList();
-        MatchEngine.LoadTeamValues(copies, new GameRandom(5));
+        var title = new OriginalRandom();
+        title.Rand.Seed(5);
+        title.Rand.Next(0, 2);
+        MatchEngine.LoadTeamValues(copies, title.AsRandom());
         Assert.All(game.Clubs.Where(c => c.Index > NationalTeams.Last),
             c => Assert.Equal(copies[c.Index].TeamValues, c.TeamValues));
     }

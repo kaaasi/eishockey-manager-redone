@@ -12,7 +12,7 @@ public static class NewGame
 
     /// <summary>
     /// Spielstart in der Reihenfolge des Originals – alle Würfe mit Gegenstück im Original aus
-    /// dem gemeinsamen Strom <see cref="GameState.Random"/>:
+    /// dem rand-Strom des Originals (<see cref="GameState.OriginalRandom"/>):
     /// <list type="number">
     /// <item>[ORIGINAL] Lader 0x2EF1B (Datei 0x439BB), Ligamischung (Datei 0x43A17, <see cref="StartOrder"/>).</item>
     /// <item>[ORIGINAL] Spielvorbereitung 0x28165, neues Spiel: Poolaufbau 0x5AF50 (Aufruf Datei 0x29896) samt den Kaderplätzen der
@@ -25,17 +25,28 @@ public static class NewGame
     ///   0x057E3), erster Listenwechsel (Datei 0x43A9F → 0x494EF; <see cref="TransferMarket.OpenStartMarket"/>).</item>
     /// </list>
     /// [APPROX] Ohne Gegenstück im Original und deshalb außerhalb des Stroms: die Kader der Computervereine (eigene Quelle aus der
-    /// Saat, <see cref="SquadSetup.FinishStartSquads"/>) und die Ligamischung vor der Spielvorbereitung (aus der Saat abgeleitet, weil
-    /// die Vereinsauswahl sie vor dem Spielstart zeigt, <see cref="StartOrder"/>). Die Zufallswahl eines Vereins (ohne Gegenstück)
+    /// Saat, <see cref="SquadSetup.FinishStartSquads"/>). Länder- und Ligamischung vor der Spielvorbereitung ziehen wie im Original
+    /// aus lrandom nach <c>srand(time(0))</c> Nr. 2 (<see cref="OriginalRandom.StartProgram"/>, <see cref="StartOrder"/>). Die Zufallswahl eines Vereins (ohne Gegenstück)
     /// zieht vor dem Pool aus dem Strom (<see cref="AssignClubs"/>). Europapokal (Datei 0x298B1, nach dem Pool) und
     /// DEB-Pokal (Datei 0x43A8C, zwischen 0x057E3 und 0x494EF) losen an den Stellen des Originals aus dem Strom; die Länderreihenfolge
     /// der WM gehört zur Mischung vor der Spielvorbereitung (<see cref="GameState.InitializeCompetitions"/>). Werbeangebote je
     /// Manager in der Managerschleife (Datei 0x2A03B–0x2A061), 90 Börsentage nach dem ersten Listenwechsel (Datei 0x43AD5).
     /// </summary>
+    /// <param name="seed"><c>time(0)</c> beim Programmstart (<see cref="OriginalClock"/>): Startwert der Original-Ströme (untere 16 Bit)
+    /// und Saat der Computerkader (<see cref="SquadSetup.FinishStartSquads"/>).</param>
     /// <param name="observer">Nur Tests: wird an den Grenzen der Schritte gerufen (Strom und Zustand dort).</param>
     internal static GameState Create(ClubDatabase database, GameSetup setup, int seed, Action<StartStep, GameState>? observer)
     {
-        var random = new GameRandom(seed);
+        // [ORIGINAL] Lader 0x2EF1B beim Titelbild nach srand(time(0)) Nr. 1 (Datei 0x43858) und random(0, 2) (Datei 0x43864);
+        // [APPROX] Uhrzeit t₁ = t₂ und ohne die Züge der Handbuchfrage (0x4CD46): beide hängen an der Dauer der Eingaben.
+        var title = new OriginalRandom();
+        title.Rand.Seed(seed);
+        title.Rand.Next(0, 2);
+        // [ORIGINAL] Startpfad bis zur Spielvorbereitung (Datei 0x439F5–0x43A5E): beide Original-Ströme ab srand(time(0)) Nr. 2.
+        // Alle Züge der Spielvorbereitung kommen aus dem rand-Strom (analyse/zufall-zugkarte.md „Spielstart“, Schritte 1–5).
+        var original = new OriginalRandom();
+        var startMix = original.StartProgram(seed);
+        var random = original.AsRandom();
 
         var clubs = database.Clubs.Select(c =>
         {
@@ -57,10 +68,10 @@ public static class NewGame
             return club;
         }).ToList();
         // A106: [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
-        MatchEngine.LoadTeamValues(clubs, random, database.Clubs
+        MatchEngine.LoadTeamValues(clubs, title.AsRandom(), database.Clubs
             .Where(c => c.Strengths.Defense == c.Strength && c.Strengths.Attack != 0).ToDictionary(c => c.Index, c => (int)c.Strengths.Attack)); // A105/A836
 
-        var places = StartOrder(seed); // R-K5: Ligamischung vor der Spielvorbereitung (Datei 0x43A17)
+        var places = startMix.Places.ToArray(); // R-K5: Ligamischung vor der Spielvorbereitung (Datei 0x43A17)
         var managers = AssignClubs(clubs, setup, random, places);
         foreach (var manager in managers)
             manager.OneSeasonFlag = OneSeasonSingleManager(setup); // [ORIGINAL] A847: Datei 0x29D23
@@ -71,7 +82,7 @@ public static class NewGame
             Clubs = clubs,
             Managers = managers,
             Schedules = schedules,
-            Random = random,
+            OriginalRandom = original,
         };
 
         observer?.Invoke(StartStep.Pool, game);
@@ -129,6 +140,7 @@ public static class NewGame
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
         GameState.s_startDrawsAtOriginalPlace = true;
+        GameState.s_startMix = startMix;
         try
         {
             game.InitializeManagerSystems();
@@ -136,10 +148,14 @@ public static class NewGame
         finally
         {
             GameState.s_startDrawsAtOriginalPlace = false;
+            GameState.s_startMix = null;
         }
         game.InitializeLeagueSlots(places); // S-K6/R-K5: Satzfolge = Startmischung mit den Plätzen nach dem Managertausch
         observer?.Invoke(StartStep.Drift, game);
         MatchEngine.StartGame(game); // Teamwerte der Managervereine (0x2A073), Wanderung des Spielstarts (0x43A73)
+        // [ORIGINAL] srand(time(0)) Nr. 3 (Datei 0x43A79) nach der Wanderung, vor dem Verteilen des Pools. [APPROX] Uhrzeit t₃:
+        // Ende der Spielvorbereitung nach den Eingaben des Spielers, im Remake nicht gemessen; es nimmt die Uhrzeit von Nr. 2.
+        game.OriginalRandom.Rand.Seed(seed);
         observer?.Invoke(StartStep.Market, game);
         // Datei 0x43A83 (0x057E3), 0x43A8C (0x341AB(0, 0): DEB-Pokal), 0x43A9F (0x494EF)
         game.TransferMarket.OpenStartMarket(game, () =>
@@ -254,8 +270,8 @@ public static class NewGame
     /// [ORIGINAL] Europapokal-Zeile 1 beim Spielstart: Die Tabelle DGROUP 0x5CFB ist noch leer (Startwert 0, DGROUP 0x5CF4 = 0
     /// → 64 Einträge 0), gefüllt wird sie erst nach der Spielvorbereitung (0x341AB über Datei 0x43A8C). Der Filter trifft
     /// also genau **Platz 0**, nicht den Deutschen Meister (U15-c, <c>docs/archiv/analyse/re-runde-14.md</c>; FILE01/09/10: kein
-    /// Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem gemeinsamen Strom
-    /// <see cref="GameState.Random"/> an der Stelle des Originals – in der Managerschleife nach dem Pool (Datei 0x29C91).
+    /// Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem
+    /// rand-Strom (<see cref="GameState.OriginalRandom"/>) an der Stelle des Originals – in der Managerschleife nach dem Pool (Datei 0x29C91).
     /// </summary>
     /// <returns>Tauschpartner (auch der Verein selbst bei r = v) oder null, wenn der Verein bleibt.</returns>
     internal static int? PlaceInStartLeague(IReadOnlyList<Club> clubs, int club, League league,
@@ -307,32 +323,17 @@ public static class NewGame
 
     /// <summary>
     /// Satzfolge Platz → Verein beim Programmstart: Ligamischung 0x35EDD vor der Spielvorbereitung, je Liga 0–2
-    /// 55 Tausche zweier Plätze random(b, b + 11) (auch derselbe Platz); Plätze 36–47 (ohne Liga) bleiben in Datenbankfolge.
+    /// 55 Tausche zweier Plätze lrandom(b, b + 11) (auch derselbe Platz); Plätze 36–47 (ohne Liga) bleiben in Datenbankfolge.
     /// Die Vereinsauswahl zeigt auf Seite p die Plätze 12 · p … 12 · p + 11 dieser Folge (Datei 0x28030), der Spielstart
     /// übernimmt sie als Satzfolge der Ligen (<see cref="GameState.LeagueSlots"/>).
     /// [ORIGINAL] em.exe Datei 0x43A17 (Aufruf 0x35EDD) vor Datei 0x43A61 (Spielvorbereitung 0x28165), danach keine weitere
     /// Mischung bis zum Hauptmenü (Datei 0x43A66–0x43B40); Belege <c>oberflaeche_0128/_0133/_0136</c>, FILE01/10/27/28
-    /// (<c>docs/archiv/analyse/re-runde-13.md</c>, R-K5); Tauschschleife Datei 0x35FD2–0x3613F.
-    /// [APPROX] Zufallsquelle: Das Original zieht nach srand(time) (Datei 0x439F5) aus dem gemeinsamen Zufall; das Remake
-    /// leitet die Mischung aus dem Spielstart-Seed ab, ohne <see cref="GameState.Random"/> weiterzuschalten. Dieselbe Saat
-    /// gibt in der Spielvorbereitung und beim Spielstart dieselbe Folge (der Bildschirm würfelt nichts).
+    /// (<c>docs/archiv/analyse/re-runde-13.md</c>, R-K5); Tauschschleife Datei 0x35FD2–0x3613F. Zufall: Startpfad ab
+    /// <c>srand(time(0))</c> Nr. 2 (Datei 0x439F5, <see cref="OriginalRandom.StartProgram"/>); <paramref name="seed"/> ist
+    /// <c>time(0)</c> dieses Aufrufs (<see cref="OriginalClock"/>), von dem nur die unteren 16 Bit wirken. Die Spielvorbereitung
+    /// zeigt die Folge, bevor der Spielstart sie zieht; beide rechnen sie aus derselben Uhrzeit (der Bildschirm zieht nichts).
     /// </summary>
-    public static int[] StartOrder(int seed)
-    {
-        var places = Enumerable.Range(0, SelectableClubs).ToArray();
-        var random = new GameRandom(unchecked(seed * 7919 + 0x35EDD) & int.MaxValue);
-        for (var league = 0; league < 3; league++)
-        {
-            var b = league * LeagueSize;
-            for (var n = 0; n < GameState.LeagueSlotSwaps; n++)
-            {
-                var x = b + random.Next(LeagueSize);
-                var y = b + random.Next(LeagueSize);
-                (places[x], places[y]) = (places[y], places[x]);
-            }
-        }
-        return places;
-    }
+    public static int[] StartOrder(int seed) => [.. new OriginalRandom().StartProgram(seed).Places];
 
     /// <summary>
     /// Liga eines Vereins laut Datenbank (Index 0–11 Bundesliga, 12–23 2. Liga, 24–35 Oberliga, sonst ohne Liga) – die

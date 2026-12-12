@@ -158,9 +158,11 @@ public class SpielberechnungTests
     public void PenaltyMinutes_FollowsTheOriginalRoll()
     {
         Assert.Equal(0, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(3, 7)));
-        // Der 5-Minuten-Zug ist ein Zug über die Häufigkeiten des lrandom-Zyklus
-        // (LRandomCycle.FiveMinuteOdds, Weg d2 bei Einsatz 60: 53 von 268) – 200 ≥ 53 → 2 Minuten.
-        Assert.Equal(2, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(3, 0, 200)));
+        // 5 Minuten bei lrandom(0, 15) = 0 (Datei 0x35921), sonst 2.
+        Assert.Equal(2, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(3, 0, 7)));
+        var five = new ScriptedRandom(3, 0, 0);
+        Assert.Equal(5, OriginalMatch.PenaltyMinutes(60, true, five));
+        Assert.Equal([(0, 12), (0, 50), (0, 15)], five.Calls);
         Assert.Equal(5, OriginalMatch.PenaltyMinutes(60, true, new ScriptedRandom(0, 0)));
         Assert.Equal(2, OriginalMatch.PenaltyMinutes(60, false, new ScriptedRandom(0)));
         var calls = new ScriptedRandom(1, 1);

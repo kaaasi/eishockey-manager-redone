@@ -26,7 +26,7 @@ public class WeltkugelSatz0KontoTests
     /// Änderung des Originals (280.800 DM), Konto = 400.000 DM + Buchungen.
     /// </summary>
     [GameDataTheory]
-    [InlineData(1)]
+    [InlineData(6)] // Saat 1 mit der Spielrechnung aus den Original-Strömen außerhalb der Spanne (6.400 DM)
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(77)]

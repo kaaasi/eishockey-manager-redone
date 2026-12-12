@@ -204,7 +204,7 @@ public sealed class HokPlayOffMarkenTests
         // Saat 8 statt 7 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
         // ersten Ligaspieltag; mit 7 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), Setup(), 8);
+        var game = NewGame.Create(TestGames.CreateDatabase(), Setup(), 2); // Saat 2 statt 8 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
         TestSeason.PlayRegularSeason(game);
         for (var guard = 0; game.Playoffs is null || game.Playoffs.Rounds.Count < 2; guard++)
         {

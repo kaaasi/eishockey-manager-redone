@@ -72,7 +72,29 @@ Bestätigt an allen drei Dateien. Gegenüber der früheren Notiz in `dateiformat
 Der Zustand von Borland `rand` (DGROUP `0x5984`, 32 Bit) liegt in **keinem** gesicherten Block. Beleg zusätzlich:
 FILE01 → FILE02 unterscheiden sich im Klartext nur im Eintritt, obwohl beim Sichern drei Zufallszahlen gezogen werden.
 Nach dem Laden setzt das Original also mit dem laufenden Generator fort; ein Import kann keinen Originalzustand
-übernehmen.
+übernehmen. Dasselbe gilt für den eigenen Zustand von `lrandom` (DGROUP `0xE017`, Langwort): nur `lrandom` selbst schreibt
+ihn (analyse/zufall-zugkarte.md Teil 1).
+
+**Remake (Schema 68):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
+`random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Rng.Original.cs`) und sichert ihren Zustand im
+Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
+genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.Start.cs`):
+
+- **Uhr:** `OriginalClock.Time` bildet `time(0)` der Bibliothek nach (EST, US-Sommerzeit); der Startwert eines Spiels ist dieser
+  Wert (`NewGame.Create`, `GameState.ImportOriginal`: Parameter `seed`). Spielvorbereitung: Uhr des Rechners; `emtool hok export
+  --neu … --uhr JJJJ-MM-TTThh:mm:ss` und Tests: feste Uhrzeit bzw. fester Wert. `srand` nimmt nur die unteren 16 Bit.
+- **Startpfad** (`OriginalRandom.StartProgram`, wie analyse/zufall-zugkarte.md „Bis zur Spielvorbereitung“): `srand`, Aufwärmen,
+  Länder- und Ligamischung (370 lrandom-Züge; Ligen → `NewGame.StartOrder`, Länder → erste WM), Sitzungskennung. Die Züge vor
+  `srand` Nr. 2 (Handbuchfrage) wirken nicht weiter und entfallen.
+- **HOK-Import:** Zustand danach wie nach dem Laden im Original (rand t₂ + 3 Züge, lrandom k + 370); das Nachspielen bis zum Tag
+  des HOK verbraucht nichts davon. Die zwei Züge vor dem Hauptmenü bei gesetztem Ereignisbyte (0x54E71, 0x44E3F) gehören zur
+  Hauptschleife.
+- **Neues Spiel:** Startpfad, dann `srand(time(0))` Nr. 3 (Datei 0x43A79) nach der Wanderung `[APPROX]` mit der Uhrzeit von Nr. 2
+  (t₃ = Ende der Spielvorbereitung ist nicht gemessen). Die Teamwerte des Laders 0x2EF1B zieht ein eigener rand-Strom ab
+  `srand` Nr. 1 und `random(0, 2)` (`[APPROX]` t₁ = t₂, ohne Handbuchfrage); alle Züge der Spielvorbereitung kommen aus dem
+  rand-Strom von `GameState.OriginalRandom`.
+- **Übrige Zugstellen:** `GameState.Random` ist kein eigener Generator mehr, sondern eine Übergangsschnittstelle vom Typ `Random`
+  auf den rand-Strom (`OriginalStreamRandom`); sie hat keinen Zustand im Spielstand (Feld entfällt in Schema 68).
 
 ## Blöcke im verschlüsselten Strom
 
@@ -463,7 +485,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 67) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 68) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -522,11 +544,11 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.NationalBudget` | N | – | DGROUP 0x29C liegt in keinem Block: Startwert `NationalCoach.FirstBudget` |
 | `GameState.NationalCoach` | A | `far:9657+0x16` (Satz `06AC`), `965B+0xEB` (Satz 5) | Amt, wenn der Vereinssatz des Landes +0x16 = 6 ist (0x55494, Amtsende 0x55752); Manager aus Satz 5 +0xEB, Land `06AC` (Regel 1). `D0BA` ist nur das Kennzeichen „Ernennung steht an“ (0x54D19 → 1, 0x554BA → 0) |
 | `GameState.NextPlayerId` | A | `far:8253` | höchste vergebene ID + 1 (Regel 3) |
+| `GameState.OriginalRandom` | N | – | Zustand der Original-Ströme (Zeilen „Zufallsströme“ unten) |
 | `GameState.Phase` | A | `03B7`, `0118` | aus dem Nachspielen bis `03B7` − 1: Running, ClubSeasonOver ab dem 14. April; GameOver (Dauer `0118`+1) erreicht kein importierbarer Stand (Saisonende liegt vor dem Import) |
 | `GameState.PlayedMatchDays` | A | `07A9` | nächster Spieltag der Bundesliga − 1 |
 | `GameState.PlayoffResults` | A | `CCB2`, `5CFB+0x40` | alle Spiele der Serien (Teil 4d), Tage aus dem Play-off-Kalender |
 | `GameState.Playoffs` | A | `5CFB+0x40`, `07A9+7`, `CCA3`, `CCA4`, `CCB2` | ab Ende der Hauptrunde: Plätze DGROUP 0x5D3B (0–7, 8–11, 12–13), Runde 0x7B0, Spiel der Runde 0xCCA3, Spiele 0xCCB2 (Teil 4d) |
-| `GameState.Random` | N | – | neue Saat (Regel 6) |
 | `GameState.RankSlotsRecorded` | A | `07A9` | = `PlayedMatchDays` (Platzfelder DGROUP 0x828B sind geschrieben) |
 | `GameState.RelegationGroups` | A | `CFFC`, `CED8+0x48`, `CDB8+0x48`, `CD58+12` | Wettbewerb 1 der Gruppentabellen: Teilnehmer `CFFC`+4 · Gruppe, Paarungen/Tore ab 0xCF20/0xCE00, gespielte Termine aus der Punktsumme; Platzliste `CD88`+12 ergibt sich aus der Tabelle (geprüft, OriginalImportPostseasonTests) |
 | `GameState.Results` | A | `A0CB` | Tore je Liga · 0x210 + Spieltag · 12 + Paarung; Vereine aus dem Spielplan (siehe `Schedules`) |
@@ -562,6 +584,17 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
 | `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); Export unverändert nicht geschrieben |
+
+### Zufallsströme des Originals
+
+Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Remake sichert beide Ströme in `GameState.OriginalRandom`.
+
+| Feld | S | HOK-Quelle | Import |
+|---|---|---|---|
+| `OriginalRandom.Rand` | N | – | Strom `rand`/`random` (Zeile `BorlandRandom.State`) |
+| `OriginalRandom.LRandom` | N | – | Strom `lrandom` (Zeile `LRandom.State`) |
+| `BorlandRandom.State` | N | – | DGROUP 0x5984, nicht im HOK; Startzustand nach R31-D2 (Abschnitt „Zufallszustand“) |
+| `LRandom.State` | N | – | DGROUP 0xE017, nicht im HOK; Startzustand nach R31-D2 (Abschnitt „Zufallszustand“) |
 
 ### GameSetup, GameOptions, ManagerSetup
 

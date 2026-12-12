@@ -27,7 +27,7 @@ public class CupsDebDrawNextRoundTests
         rounds.RemoveAt(1);
         var state = game.Random.Capture();
         var winners = rounds[^1].Select(t => t.Winner!.Value).ToList();
-        var sim = GameRandom.FromState(state);
+        var sim = OriginalStreamRandom.FromState(state);
         for (var i = 0; i < DebCup.DrawSwaps; i++)
         {
             var a = sim.Next(1, winners.Count + 1) - 1;

@@ -84,10 +84,9 @@ public sealed partial class GameState
         RegisterCompetitions();
         // [ORIGINAL] Datei 0x298A3 → 0x30E7B(0): keine Würfe. Die eigene Quelle CupRandom ist
         // entfernt – Auslosungen und Pokalspiele ziehen aus Random.
-        // [APPROX] Beim Spielstart mischt das Original die Länder in 0x35EDD vor der Spielvorbereitung (Datei 0x43A17, zusammen
-        // mit der Ligamischung NewGame.StartOrder, die die Vereinsauswahl schon zeigt; AGENTS.md §4): Das Remake leitet diese eine
-        // Mischung aus dem Zustand des Stroms ab, ohne ihn weiterzuschalten.
-        WorldCup?.StartSeason(this, new GameRandom(StartMixSeed()));
+        // [ORIGINAL] Die Länder mischt 0x35EDD vor der Spielvorbereitung (Datei 0x43A17, mit der Ligamischung NewGame.StartOrder):
+        // Züge aus dem Startpfad (OriginalRandom.StartProgram), ohne einen Strom weiterzuschalten.
+        WorldCup?.StartSeason(this, (s_startMix ?? throw new InvalidOperationException("Startpfad fehlt (s_startMix).")).CountrySource());
         if (!s_startDrawsAtOriginalPlace)
         {
             DrawEuropeanCup();
@@ -111,16 +110,6 @@ public sealed partial class GameState
         foreach (var competition in Competitions)
             if (competition is not (Core.DebCup or Core.EuropeanCup or Core.WorldCup))
                 competition.StartSeason(this);
-    }
-
-    /// <summary>Startwert der WM-Mischung des Spielstarts aus dem Zustand von <see cref="Random"/>; schaltet ihn nicht weiter.</summary>
-    private int StartMixSeed()
-    {
-        var state = Random.Capture();
-        var hash = unchecked(0x35EDD + state.Next * 31 + state.NextP);
-        foreach (var value in state.SeedArray)
-            hash = unchecked(hash * 31 + value);
-        return hash & int.MaxValue;
     }
 
     /// <summary>

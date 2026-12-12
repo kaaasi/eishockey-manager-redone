@@ -10,7 +10,7 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class ScoutedTalentSlotTests
 {
-    private static GameRandom Copy(GameRandom random) => GameRandom.FromState(random.Capture());
+    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
 
     private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
 
@@ -48,7 +48,7 @@ public class ScoutedTalentSlotTests
         var (target, hit) = (-1, 0);
         for (var advance = 0; target < 0; advance++)
         {
-            Assert.True(advance < 2_000, "kein Stromstand gefunden");
+            Assert.True(advance < 20_000, "kein Stromstand gefunden");
             var sim = Copy(game.Random);
             var seen = new HashSet<int>();
             var n = 0;

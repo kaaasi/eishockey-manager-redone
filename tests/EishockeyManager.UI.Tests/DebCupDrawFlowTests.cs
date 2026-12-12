@@ -230,7 +230,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Penaltyschießen der Play-offs mit Manager (0x3901B) folgen dem Original. Die Belastung (+0x13) + 1 in Managerpaarungen
     // (Datei 0x8C82) und die Grenzen nach dem Spiel (0x549A2) bestimmen die Kaderenergie (A184). Der Managerverein wird täglich
     // automatisch aufgestellt (0x426BC), die Feldspieler werden neu gezählt (0x38A36; A068, A089/A070). Die 5-Minuten-Strafe
-    // folgt der Häufigkeit des lrandom-Zyklus (LRandomCycle; Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander),
+    // folgt der Häufigkeit des lrandom-Zyklus (lrandom-Strom, Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander),
     // die Reihen auf dem Eis bleiben aus dem Vorspiel stehen (Vereinsfelder 0x2E/0x30, Datei 0x84EB–0x857D). Die Spielabrechnung
     // 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7, eingespielte Reihe
     // +0x02); bei Level 4/5 kostet Spielen außerhalb der eingespielten Reihe 10 Technik (Datei 0x09A65; A093). Die Poolspieler
@@ -284,6 +284,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag random(0, 2·d + 8) (Datei 0x3CFC5) und
     // bei 0 je Projekt weiter; Stufen und Plätze können sinken. Weitere Regeln: A873, A838, A105/A836, A071, Jugend nach den
     // Menüs (A384/A670), Ligamischung aus dem Strom (A101, A677, A553).
+    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string Reference =
-        "1993: DEB 1, DM 1, Tab 15663 | 1994: DEB 8, DM 1, Tab 15805 | 1995: DEB 9, DM 9, Tab 15560 | 1996: DEB 0, DM 1, Tab 15338";
+        "1993: DEB 8, DM 2, Tab 15525 | 1994: DEB 2, DM 2, Tab 15506 | 1995: DEB 10, DM 0, Tab 15459 | 1996: DEB 6, DM 0, Tab 15173";
 }
