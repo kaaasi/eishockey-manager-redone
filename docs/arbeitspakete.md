@@ -253,7 +253,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Abnahme:** Rundreise HOK → Remake → HOK bytegleich für alle Stände in `original/spielstaende/`; `--schnell`. Reicht die Zahl der
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
 - **Status:** in Arbeit (PR #1275, Claude Code). Teil 1 begonnen: Vereinsfelder 0x1E–0x25 (Energie der Reihen), DGROUP 0xA88D
-  (Anzeigereihen), 0xCAE3 (Block des Taktikbildschirms), 0x22C gedeutet, nachgebildet und aus `Allowed` entfernt (Schema 69).
+  (Anzeigereihen), 0xCAE3 (Block des Taktikbildschirms), 0x22C, 0x38B (DEB-Pokal-Finalist) gedeutet, nachgebildet und aus `Allowed` entfernt (Schema 69).
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 4)
 

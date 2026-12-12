@@ -87,3 +87,30 @@ public sealed partial class GameState
         set => _worldCupOptionSaved = value;
     }
 }
+
+/// <summary>Unterlegener des letzten DEB-Pokal-Endspiels (DGROUP 0x38B).</summary>
+/// <remarks>
+/// [ORIGINAL] Die Pokalrunde 0x34B76 schreibt nach dem Endspiel den Sieger nach DGROUP 0x387 und den anderen Verein der Paarung nach
+/// 0x38B (Datei 0x34ED9/0x34EDF; Paarung aus 0x5CFB/0x5CFC). Sonst schreibt niemand 0x38B: vor dem ersten
+/// Endspiel 0, danach der Verein bis zum nächsten Endspiel (FILE44A, FILE44B, FILE46: Satz 1).
+/// </remarks>
+public sealed partial class GameState
+{
+    /// <summary>Kein Endspiel seit dem Spielstart (Byte 0).</summary>
+    internal const int NoDebCupFinal = -1;
+
+    private int _debCupRunnerUp = NoDebCupFinal;
+
+    /// <summary>Vereinsindex des Unterlegenen im letzten DEB-Pokal-Endspiel oder <see cref="NoDebCupFinal"/>.</summary>
+    internal int DebCupRunnerUp
+    {
+        get => _debCupRunnerUp;
+        set => _debCupRunnerUp = value;
+    }
+
+    internal void RecordDebCupFinal(CupTie final)
+    {
+        if (final.Winner is { } winner)
+            _debCupRunnerUp = winner == final.First ? final.Second : final.First;
+    }
+}

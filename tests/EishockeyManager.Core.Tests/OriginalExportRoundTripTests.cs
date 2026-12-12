@@ -187,7 +187,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("D0D3", 0, 0, 7, "Freundschaftsspiele: Satzfolge der Länder"),
         new("D0CB", 0, 0, 7, "Freundschaftsspiele"),
         new("D0C3", 0, 0, 7, "Freundschaftsspiele"),
-        new("038B", 0, 0, 0, "ungedeutet (ab dem ersten Saisonende 1)"),
         new("5DC3", 0x34, 0x03, 0x08, "ungenutzte Kadersätze und Marktplätze: Reste der Tor- und Spielzähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlotOrMarket),
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
         new("5DC3", 0x34, 0x16, 0x17, "Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen (Import liest beide nur mit Kennzeichen)"),

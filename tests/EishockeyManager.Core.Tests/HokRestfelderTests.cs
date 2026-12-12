@@ -5,7 +5,8 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Gedeutete Restfelder des HOK (<c>OriginalImport.Fields.cs</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
-/// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C.
+/// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C,
+/// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B.
 /// </summary>
 public sealed class HokRestfelderTests
 {
@@ -13,7 +14,8 @@ public sealed class HokRestfelderTests
 
     /// <summary>
     /// [ORIGINAL] Vorher schrieb der Export 0xA88D–0xA890 = 0 (FILE03: Original 02 FF FF FF, FILE76: 0C 11 FF FF), 0xCAE3 = 0
-    /// (FILE33: Manager 0 Block 1) und 0x22C nicht (FILE18: 1).
+    /// (FILE33: Manager 0 Block 1), 0x22C nicht (FILE18: 1) und 0x38B = 0 (FILE44A, FILE46: Satz 1, Unterlegener des
+    /// DEB-Pokal-Endspiels).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -22,6 +24,8 @@ public sealed class HokRestfelderTests
     [InlineData("FILE18.HOK")]
     [InlineData("FILE33.HOK")]
     [InlineData("FILE76.HOK")]
+    [InlineData("FILE44A.HOK")]
+    [InlineData("FILE46.HOK")]
     public void Export_KeepsRowsTacticsBlockAndWorldCupByte(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
@@ -31,6 +35,7 @@ public sealed class HokRestfelderTests
         Assert.Equal(Convert.ToHexString(original.Block("A88D")), Convert.ToHexString(exported.Block("A88D")));
         Assert.Equal(Convert.ToHexString(original.Block("CAE3")), Convert.ToHexString(exported.Block("CAE3")));
         Assert.Equal(original.Block("021D")[0x22C - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
+        Assert.Equal(original.Block("038B")[0], exported.Block("038B")[0]);
     }
 
     /// <summary>
@@ -63,5 +68,19 @@ public sealed class HokRestfelderTests
         var saved = SaveGame.Load(SaveGame.Save(game)).Game!;
         Assert.Equal(2, saved.TacticsBlock(national: false));
         Assert.Equal(1, saved.TacticsBlock(national: true));
+    }
+
+    /// <summary>[ORIGINAL] Nach dem Endspiel steht der andere Verein der Paarung in DGROUP 0x38B (0x34B76, Datei 0x34EDF).</summary>
+    [Fact]
+    public void DebCupFinal_RecordsRunnerUp()
+    {
+        var game = TestGames.Create();
+        Assert.Equal(GameState.NoDebCupFinal, game.DebCupRunnerUp);
+        var final = new CupTie(4, 9);
+        final.Games.Add(new KnockoutMatch(0, 9, 4, 1, 3));
+        final.Games.Add(new KnockoutMatch(0, 4, 9, 5, 2));
+        game.RecordDebCupFinal(final);
+        Assert.Equal(9, game.DebCupRunnerUp);
+        Assert.Equal(9, SaveGame.Load(SaveGame.Save(game)).Game!.DebCupRunnerUp);
     }
 }

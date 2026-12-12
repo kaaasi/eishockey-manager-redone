@@ -18,6 +18,8 @@ public sealed partial class GameState
             };
         // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (GameState.MatchDayFields.cs).
         w.Block("021D")[0x22C - 0x21D] = (byte)(WorldCupOptionSaved ? 1 : 0);
+        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (GameState.MatchDayFields.cs).
+        w.Block("038B")[0] = DebCupRunnerUp == NoDebCupFinal ? (byte)0 : (byte)slotOf[DebCupRunnerUp];
         // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (GameState.MatchDayFields.cs).
         var blocks = w.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)

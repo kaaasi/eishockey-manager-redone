@@ -24,6 +24,9 @@ public sealed partial class GameState
                 SetShownRowHome(p, ShownRowNeverSet);
         // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (GameState.MatchDayFields.cs).
         WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
+        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (GameState.MatchDayFields.cs).
+        var runnerUp = save.Block("038B")[0];
+        DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? NoDebCupFinal : clubOf[runnerUp];
         // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (GameState.MatchDayFields.cs).
         var blocks = save.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
