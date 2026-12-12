@@ -89,9 +89,10 @@ public class SaveGameTests
     // 67 Beträge in Drittel-DM (Felder …Thirds): Konto, Finanzbuch, Gehalt, Versicherung, Werbung, Bank, Manager-Kredite,
     //    Kaufpreis der Aktien.
     // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
-    // 69 Club._lineEnergy (Vereinsfelder 0x1E–0x25), GameState._shownRowHome (0xA88D), _tacticsBlock (0xCAE3), _worldCupOptionSaved (0x22C), _debCupRunnerUp (0x38B), Manager._storedManagerValue (965B+0xF0), GameState._dayRunMonth (0xA8A0).
+    // 69 Club._lineEnergy (Vereinsfelder 0x1E–0x25), GameState._shownRowHome (0xA88D), _tacticsBlock (0xCAE3), _worldCupOptionSaved (0x22C), _debCupRunnerUp (0x38B), Manager._storedManagerValue (965B+0xF0), GameState._dayRunMonth (0xA8A0),
+    //    _friendlyResidue (0xD0DB ff.).
     //    GameState.Random entfällt (zieht aus dem rand-Strom).
-    private const string ExpectedSchemaFingerprint = "9018C993454E0D28";
+    private const string ExpectedSchemaFingerprint = "26A7995DAA4D5ADA";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

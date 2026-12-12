@@ -365,7 +365,10 @@ public sealed partial class GameState
         TakeNationalTacticsFromCoach();
         RestoreWorldCupOption(); // A541: [ORIGINAL] Datei 0x55757–0x5575A vor dem Amtsende 0x5580E
         if (NationalCoach is { } coach)
+        {
             _nationalAutoLineupSaved = coach.SavedAutoLineup;
+            KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (GameState.FriendlyResidue.cs)
+        }
         NationalCoach = null;
         _nationalTurn = false;
     }

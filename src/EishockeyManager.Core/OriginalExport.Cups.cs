@@ -98,6 +98,10 @@ public sealed partial class GameState
             WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
         w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(_nationalAutoLineupSaved ? 1 : 0);
         w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
+        // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (GameState.FriendlyResidue.cs); das laufende Amt überschreibt sie.
+        for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
+            if (FriendlyResidue(i) is { } old)
+                WriteFriendly(w, slotOf, i, old);
         if (NationalCoach is not { } coach)
             return;
         rec[national + 0x14] = (byte)slotOf[coach.Nation];
@@ -110,12 +114,7 @@ public sealed partial class GameState
         var friendlies = coach.Friendlies.Take(NationalCoach.MaxFriendlies).ToList();
         w.Block("D0C1")[0] = (byte)friendlies.Count;
         for (var i = 0; i < friendlies.Count && i < 8; i++)
-        {
-            w.Block("D0DB")[i] = (byte)slotOf[friendlies[i].Home];
-            w.Block("D0D3")[i] = (byte)slotOf[friendlies[i].Away];
-            w.Block("D0CB")[i] = OriginalExport.Byte(friendlies[i].HomeGoals);
-            w.Block("D0C3")[i] = OriginalExport.Byte(friendlies[i].AwayGoals);
-        }
+            WriteFriendly(w, slotOf, i, friendlies[i]);
 
         var indexOf = PoolIndices();
         var squad = w.Block("5DC3");
@@ -145,6 +144,15 @@ public sealed partial class GameState
     /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
     /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
     /// </summary>
+    /// <summary>[ORIGINAL] Freundschaftsspiel auf Platz <paramref name="i"/>: Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB, Gasttore 0xD0C3.</summary>
+    private static void WriteFriendly(OriginalSaveWriter w, int[] slotOf, int i, FriendlyMatch match)
+    {
+        w.Block("D0DB")[i] = (byte)slotOf[match.Home];
+        w.Block("D0D3")[i] = (byte)slotOf[match.Away];
+        w.Block("D0CB")[i] = OriginalExport.Byte(match.HomeGoals);
+        w.Block("D0C3")[i] = OriginalExport.Byte(match.AwayGoals);
+    }
+
     private void WriteMessages(OriginalSaveWriter w)
     {
         var block = w.Block("D294");
@@ -269,6 +277,10 @@ public sealed partial class WorldCup
         }
         dates += _knockout.Count;
         w.Block("07A9")[5] = (byte)dates;
+        // [ORIGINAL] DGROUP 0xCFFB: Anfang der laufenden K.-o.-Runde in 0x5D5B. Die Anmeldung von WM und Europapokal setzt es auf 0
+        // (Datei 0x30EC8, 0x313D8), jede K.-o.-Runde der WM vor dem Endspiel (0x7AE = 5, 6) zählt es um 8 weiter (Datei 0x311C5);
+        // FILE20 nach dem Halbfinale: 0x10.
+        w.Block("CFF8")[3] = (byte)(8 * Math.Clamp(dates - GroupDates, 0, 2));
         if (_groups.Count == 0)
             return;
         var slots = w.Block("5CFB");

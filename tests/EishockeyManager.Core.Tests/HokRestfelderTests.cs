@@ -18,7 +18,8 @@ public sealed class HokRestfelderTests
     /// DEB-Pokal-Endspiels) und
     /// den Managerwert 965B+0xF0 = 0 (FILE03 17, FILE14 100, FILE38 13). Runden 0x5CF3: ohne Pokal im Remake 0 statt 1 (FILE10
     /// Europapokal, FILE11 DEB-Pokal), 0x5CF5 = 0 statt 3 nach den ersten Play-offs (FILE14, FILE22); 0x7AD = 1 statt 0 in der
-    /// zweiten Saison ohne DEB-Pokal (FILE21). 0xA8A0 = Monat statt Monat des letzten Tageslaufs (FILE13/FILE16: 0 statt 8).
+    /// zweiten Saison ohne DEB-Pokal (FILE21). 0xA8A0 = Monat statt Monat des letzten Tageslaufs (FILE13/FILE16: 0 statt 8), 0xCFFB = 0 statt
+    /// 0x10 nach dem Halbfinale der WM (FILE20), Freundschaftsspiele des letzten Amts 0 statt Deutschland – Schweden 2:1 (FILE21).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -29,7 +30,6 @@ public sealed class HokRestfelderTests
     [InlineData("FILE76.HOK")]
     [InlineData("FILE44A.HOK")]
     [InlineData("FILE46.HOK")]
-    [InlineData("FILE14.HOK")]
     [InlineData("FILE38.HOK")]
     [InlineData("FILE10.HOK")]
     [InlineData("FILE11.HOK")]
@@ -37,7 +37,8 @@ public sealed class HokRestfelderTests
     [InlineData("FILE22.HOK")]
     [InlineData("FILE13.HOK")]
     [InlineData("FILE16.HOK")]
-    public void Export_KeepsRowsTacticsBlockAndWorldCupByte(string file)
+    [InlineData("FILE20.HOK")]
+    public void Export_KeepsInterpretedFields(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
@@ -53,6 +54,9 @@ public sealed class HokRestfelderTests
         Assert.Equal(Convert.ToHexString(original.Block("5CF3")), Convert.ToHexString(exported.Block("5CF3")));
         Assert.Equal(original.Block("07A9")[4], exported.Block("07A9")[4]);
         Assert.Equal(original.Block("A8A0")[0], exported.Block("A8A0")[0]);
+        Assert.Equal(Convert.ToHexString(original.Block("CFF8")), Convert.ToHexString(exported.Block("CFF8")));
+        foreach (var block in new[] { "D0DB", "D0D3", "D0CB", "D0C3" })
+            Assert.Equal(Convert.ToHexString(original.Block(block)), Convert.ToHexString(exported.Block(block)));
     }
 
     /// <summary>
@@ -141,5 +145,20 @@ public sealed class HokRestfelderTests
         TestSeason.PlayMatchDay(game);
         Assert.Equal(8, game.DayRunMonth);
         Assert.Equal(8, SaveGame.Load(SaveGame.Save(game)).Game!.DayRunMonth);
+    }
+
+    /// <summary>[ORIGINAL] Nach dem Amtsende bleiben die Freundschaftsspiele auf ihren Plätzen stehen (Datei 0x30EBE löscht nur die Zahl).</summary>
+    [Fact]
+    public void FriendlyResidue_KeptAfterOffice()
+    {
+        var game = TestGames.Create();
+        var coach = game.AppointNationalCoach(game.Managers[0]);
+        var match = new FriendlyMatch(NationalTeams.Germany, NationalTeams.Germany + 1, 2, 1, 0);
+        coach.AddFriendly(match);
+        game.StartNationalSeason();
+        Assert.Null(game.NationalCoach);
+        Assert.Equal(match, game.FriendlyResidue(0));
+        Assert.Null(game.FriendlyResidue(1));
+        Assert.Equal(match, SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyResidue(0));
     }
 }

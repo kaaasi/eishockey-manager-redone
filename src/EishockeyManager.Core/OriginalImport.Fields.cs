@@ -36,6 +36,6 @@ public sealed partial class GameState
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (Manager.HokFields.cs).
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)
-            Managers[m].StoredManagerValue = records[m * OriginalSaveGame.ManagerRecordLength + Manager.StoredManagerValueField];
+            Managers[m].StoredManagerValue = records[m * OriginalSaveGame.ManagerRecordLength + 0xF0];
     }
 }

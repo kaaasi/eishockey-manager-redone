@@ -169,7 +169,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("CCF8", 0, 0, 0x2F, "Gruppentabelle je Platz/Teilnehmer nicht belegt"),
         new("CFFC", 0, 0, 0x17, "Teilnehmer abgeschlossener Gruppen"),
         new("CCA4", 0, 0, 0x0D, "Siegbyte 0x14 und Siege abgeschlossener Runden"),
-        new("CFF8", 0, 0, 3, "ungedeutet"),
         new("5C4B", 0, 0, 0x7F, "Pokaltore des laufenden Tages (Reste)"),
         // Rest
         // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Übrig sind
@@ -179,10 +178,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("C313", 10, 4, 9, "Werbeangebote mit Betrag 0 gelten als gelöscht (Import)"),
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
         new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),
-        new("D0DB", 0, 0, 7, "Freundschaftsspiele: Satzfolge der Länder"),
-        new("D0D3", 0, 0, 7, "Freundschaftsspiele: Satzfolge der Länder"),
-        new("D0CB", 0, 0, 7, "Freundschaftsspiele"),
-        new("D0C3", 0, 0, 7, "Freundschaftsspiele"),
         new("5DC3", 0x34, 0x03, 0x08, "ungenutzte Kadersätze und Marktplätze: Reste der Tor- und Spielzähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlotOrMarket),
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
         new("5DC3", 0x34, 0x16, 0x17, "Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen (Import liest beide nur mit Kennzeichen)"),

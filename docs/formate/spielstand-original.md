@@ -587,6 +587,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._worldCupOptionSaved` | B | `021D+15` | DGROUP 0x22C als Byte (Schema 69): 0x5541F schreibt 0x229 dorthin, gelöscht wird es nie (FILE18–FILE21, FILE47/FILE48: 1 nach der WM); Import und Export (`OriginalImport.Fields.cs`, `GameState.MatchDayFields.cs`) |
 | `GameState._shownRowHome` | B | `A88D` | DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe p (0x5353C, Datei 0x53830), 0xFF nach Beginn des Spieltagsablaufs 0x36B5D, 0 vor dem ersten (Schema 69, `GameState.MatchDayFields.cs`) |
 | `GameState._debCupRunnerUp` | B | `038B` | DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (0x34B76, Datei 0x34EDF; Schema 69); 0 vor dem ersten Endspiel |
+| `GameState._friendlyResidue` | B | `D0DB`, `D0D3`, `D0CB`, `D0C3` | Freundschaftsspiele früherer Ämter je Platz: 0x30E7B(0) setzt nur die Zahl `D0C1` auf 0 (Datei 0x30EBE), die Plätze bleiben (FILE21: Deutschland – Schweden 2:1 aus FILE19; Schema 69, `GameState.FriendlyResidue.cs`) |
 | `GameState._dayRunMonth` | B | `A8A0` | DGROUP 0xA8A0: Monat (0-basiert) des letzten Tageslaufs (Datei 0x54D3E, 0x55573, 0x564D5; Schema 69, `GameState.MatchDayFields.cs`); in den gepatchten Ständen FILE13/FILE16 der Monat vor dem Verschieben |
 | `GameState._tacticsBlock` | B | `CAE3` | DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Datei 0x4832A liest, 0x48570 schreibt; Schema 69) |
 

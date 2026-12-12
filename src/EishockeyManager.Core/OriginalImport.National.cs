@@ -32,6 +32,16 @@ public sealed partial class GameState
         // [APPROX] Der Zug gilt als nicht offen (wie nach der Migration 40 → 41): Es zählt der gesicherte Wert 0x380.
         _nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
         ApplyNationalCoachOffice(save, clubOf);
+        // [ORIGINAL] Plätze der Freundschaftsspiele hinter der Zahl DGROUP 0xD0C1 bzw. ohne Amt: Reste früherer Ämter
+        // (GameState.FriendlyResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
+        int count = NationalCoach is null ? 0 : save.Block("D0C1")[0];
+        for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
+        {
+            int home = save.Block("D0DB")[i], away = save.Block("D0D3")[i], homeGoals = save.Block("D0CB")[i], awayGoals = save.Block("D0C3")[i];
+            SetFriendlyResidue(i, i < count || (home | away | homeGoals | awayGoals) == 0 || home >= clubOf.Length || away >= clubOf.Length
+                ? null
+                : new FriendlyMatch(clubOf[home], clubOf[away], homeGoals, awayGoals, 0));
+        }
         var nationRecord = save.Block("far:9657").AsSpan(save.Block("06AC")[0] * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
         if (NationalCoach is not { } coach)
         {

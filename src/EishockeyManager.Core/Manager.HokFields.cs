@@ -21,9 +21,9 @@ public sealed partial class Manager
     private int _storedManagerValue;
 
     /// <summary>Managerwert, den der letzte Tageslauf nach den Zügen gespeichert hat (0 vor dem ersten).</summary>
-    public int StoredManagerValue
+    internal int StoredManagerValue
     {
         get => _storedManagerValue;
-        internal set => _storedManagerValue = value & 0xFF;
+        set => _storedManagerValue = value & 0xFF;
     }
 }
