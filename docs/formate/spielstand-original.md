@@ -634,6 +634,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Manager.ClubIndex` | B | `965B+0x14` | Regel 1 |
 | `Manager.Dismissed` | U | `965B+0xF3` | Statusbyte, Bit für „entlassen“ nicht belegt; false (seit Schema 46 setzt es kein Weg des Spiels mehr, #688 R688S-03) |
 | `Manager.FinanceData` | B | `965B` | Zeilen `ManagerFinance` |
+| `Manager._storedManagerValue` | B | `965B+0xF0` | DGROUP 0x974B + 0x1AF · m: Managerwert, den 0x952C nur mit Schalter 1 schreibt (Tageslauf nach den Zügen, Datei 0x54FBF; 100 bei weniger als neun Spielern, sonst clamp(d / 5 + 20, 0, 40)); Spielstart 0 (Schema 69, `Manager.HokFields.cs`). `[APPROX]` Aufruf aus den Ligapaarungen im Spielablauf (Datei 0x4F1D5) nicht nachgebildet |
 | `Manager.Head` | B | `0178+m` | wie `ManagerSetup.Head` |
 | `Manager.Level` | B | `0118+0` | Level |
 | `Manager.OneSeasonFlag` | U | `965B+0xE9` | Managerbyte DGROUP 0x9744 + 0x1AF · m, viertes Pokalbyte der Bestenliste (A847, Datei 0x29D23/0x5D351; Spur `einzelpunkte`, Schema 56); der Import liest es noch nicht: false `[APPROX]` |

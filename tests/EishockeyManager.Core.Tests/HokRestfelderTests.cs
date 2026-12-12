@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Gedeutete Restfelder des HOK (<c>OriginalImport.Fields.cs</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
 /// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C,
-/// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B.
+/// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B, Managerwert 965B+0xF0 (<c>Manager.HokFields.cs</c>).
 /// </summary>
 public sealed class HokRestfelderTests
 {
@@ -15,7 +15,8 @@ public sealed class HokRestfelderTests
     /// <summary>
     /// [ORIGINAL] Vorher schrieb der Export 0xA88D–0xA890 = 0 (FILE03: Original 02 FF FF FF, FILE76: 0C 11 FF FF), 0xCAE3 = 0
     /// (FILE33: Manager 0 Block 1), 0x22C nicht (FILE18: 1) und 0x38B = 0 (FILE44A, FILE46: Satz 1, Unterlegener des
-    /// DEB-Pokal-Endspiels).
+    /// DEB-Pokal-Endspiels) und
+    /// den Managerwert 965B+0xF0 = 0 (FILE03 17, FILE14 100, FILE38 13).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -26,6 +27,8 @@ public sealed class HokRestfelderTests
     [InlineData("FILE76.HOK")]
     [InlineData("FILE44A.HOK")]
     [InlineData("FILE46.HOK")]
+    [InlineData("FILE14.HOK")]
+    [InlineData("FILE38.HOK")]
     public void Export_KeepsRowsTacticsBlockAndWorldCupByte(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
@@ -36,6 +39,9 @@ public sealed class HokRestfelderTests
         Assert.Equal(Convert.ToHexString(original.Block("CAE3")), Convert.ToHexString(exported.Block("CAE3")));
         Assert.Equal(original.Block("021D")[0x22C - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
         Assert.Equal(original.Block("038B")[0], exported.Block("038B")[0]);
+        for (var m = 0; m < 6; m++)
+            Assert.Equal(original.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0],
+                exported.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0]);
     }
 
     /// <summary>
@@ -82,5 +88,35 @@ public sealed class HokRestfelderTests
         game.RecordDebCupFinal(final);
         Assert.Equal(9, game.DebCupRunnerUp);
         Assert.Equal(9, SaveGame.Load(SaveGame.Save(game)).Game!.DebCupRunnerUp);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Den Managerwert DGROUP 0x974B schreibt nur 0x952C mit Schalter 1 (Tageslauf nach den Zügen, Datei 0x54FBF);
+    /// Schalter 0 (Tag mit Ereignis vor den Zügen, Verlassen der Aufstellung) lässt ihn stehen. Spielstart: 0.
+    /// </summary>
+    [Fact]
+    public void ManagerValue_StoredOnlyBySwitchOne()
+    {
+        var game = TestGames.Create();
+        var manager = game.Managers[0];
+        var club = game.Clubs[manager.ClubIndex];
+        Assert.Equal(0, manager.StoredManagerValue);
+        game.UpdateManagerTeamValues();
+        Assert.Equal(0, manager.StoredManagerValue);
+        game.UpdateManagerTeamValues(storeManagerValue: true);
+        var expected = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null), nineOrMore: !game.IsShortHanded(club)).ManagerValue;
+        Assert.Equal(expected, manager.StoredManagerValue);
+        Assert.InRange(manager.StoredManagerValue, 1, 40);
+        Assert.Equal(expected, SaveGame.Load(SaveGame.Save(game)).Game!.Managers[0].StoredManagerValue);
+    }
+
+    /// <summary>[ORIGINAL] Der Tageslauf schreibt den Managerwert an Tagen mit Ereignis (Datei 0x54FA1–0x54FC4).</summary>
+    [Fact]
+    public void ManagerValue_WrittenByDailyRun()
+    {
+        var game = TestGames.Create();
+        for (var i = 0; i < 3 && game.Managers[0].StoredManagerValue == 0; i++)
+            TestSeason.PlayMatchDay(game);
+        Assert.NotEqual(0, game.Managers[0].StoredManagerValue);
     }
 }

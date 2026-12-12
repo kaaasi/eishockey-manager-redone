@@ -118,7 +118,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("026C", 0, 0, 0x2F, "Kosten je Satz der Länder: Satzfolge ohne WM"),
         new("8257", 0x50, 0x49, 0x49, "Wert je Land (+0x49, Weltrangliste?) ungedeutet, Feldkarte _worldCupRankings U"),
         // Managersatz
-        new("965B", 0x1AF, 0xF0, 0xF0, "ungedeutet"),
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
