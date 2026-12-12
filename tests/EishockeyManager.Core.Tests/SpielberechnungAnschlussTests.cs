@@ -317,8 +317,8 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
     //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
     //   und 15 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "06A816353EDE57F9")]
-    [InlineData(true, "44664428709D64A5")]
+    [InlineData(false, "C07E1BE4F92C6EB0")]
+    [InlineData(true, "192CE2F5ADEF2DAA")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -434,7 +434,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
     // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string WorldOnlyReference =
-        "WorldChampion=55|500000|WorldChampion=54|-1543494|WorldChampion=52|-4593220|WorldChampion=52|-9321246|WorldChampion=55|-16646071|R8399";
+        "WorldChampion=55|500000|WorldChampion=63|-1543494|WorldChampion=63|-4596870|WorldChampion=53|-9323633|WorldChampion=54|-16647669|R3312";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

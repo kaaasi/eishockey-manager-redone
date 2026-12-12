@@ -280,7 +280,7 @@ public class JugendTeamsTests
     //   Marktspieler des Managers legt eine Meldung an (Datei 0x073AB).
     // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string ExpectedActive =
-        "0:Schueler:2/11/60;0:Jugend:2/11/63;0:Junioren:2/11/66;1:Schueler:1/12/72;1:Jugend:1/12/70;1:Junioren:1/11/71;2:Schueler:1/6/80;2:Jugend:1/6/76;2:Junioren:1/6/75;3:Schueler:1/6/85;3:Jugend:1/6/82;3:Junioren:1/6/79";
+        "0:Schueler:2/11/60;0:Jugend:2/11/63;0:Junioren:2/11/66;1:Schueler:1/11/72;1:Jugend:1/11/72;1:Junioren:1/11/74;2:Schueler:1/6/77;2:Jugend:1/6/77;2:Junioren:1/6/81;3:Schueler:1/6/84;3:Jugend:1/6/82;3:Junioren:1/6/82";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -297,5 +297,5 @@ public class JugendTeamsTests
     //   Marktspieler des Managers legt eine Meldung an (Datei 0x073AB).
     // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/70;0:Jugend:2/2/69;0:Junioren:1/6/71;1:Schueler:2/6/65;1:Jugend:2/6/63;1:Junioren:2/2/59;2:Schueler:3/2/55;2:Jugend:3/2/51;2:Junioren:3/2/48;3:Schueler:3/6/45;3:Jugend:3/6/43;3:Junioren:3/6/41";
+        "0:Schueler:2/2/70;0:Jugend:2/2/69;0:Junioren:1/6/71;1:Schueler:2/6/58;1:Jugend:3/2/57;1:Junioren:2/2/56;2:Schueler:3/2/53;2:Jugend:3/6/48;2:Junioren:3/2/47;3:Schueler:3/6/46;3:Jugend:3/6/46;3:Junioren:3/6/44";
 }

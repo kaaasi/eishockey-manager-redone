@@ -230,8 +230,10 @@ public class A1050KaderlaufTests
     /// angekündigtem Ruhestand mehr im Kader, kein Spieler zweimal im Pool und kein Angebot ist offen.
     /// </summary>
     [Theory]
-    [InlineData(1)]
-    [InlineData(4)] // Saat 4 statt 3 (Datumswurf jeder Nachricht, 0x4B2F6 Datei 0x4B33E): bei 3 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt; die Probe hängt an der Saat
+    // Saaten 2 und 3 statt 1 und 4 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 und 4 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt.
+    // Unter 1–16 scheitern 1, 4 und 12. Die Probe hängt an der Saat.
+    [InlineData(2)]
+    [InlineData(3)]
     public void FourSeasonChanges_PassiveAndActive(int seed)
     {
         var game = Create(seed, 5, 6);

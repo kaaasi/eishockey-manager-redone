@@ -538,7 +538,7 @@ public class GameModeTests
     // einen Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Kein
     // Originalsollwert, nur interner Abdruck.
     internal const string Mode4Reference =
-        "WorldChampion=53,CupWinner=19,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=8,GermanChampion=0,EuropeanCupWinner=0|1751786,400000|WorldChampion=55,CupWinner=6,GermanChampion=13,EuropeanCupWinner=0|1073442,400000|WorldChampion=60,CupWinner=9,GermanChampion=4,EuropeanCupWinner=13|1477269,500000|WorldChampion=52,CupWinner=0,GermanChampion=0,EuropeanCupWinner=4|1401740,400000|R22916";
+        "WorldChampion=53,CupWinner=19,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=52,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|1792607,400000|WorldChampion=54,CupWinner=4,GermanChampion=1,EuropeanCupWinner=0|1801374,400000|WorldChampion=52,CupWinner=4,GermanChampion=9,EuropeanCupWinner=1|1380203,500000|WorldChampion=52,CupWinner=1,GermanChampion=0,EuropeanCupWinner=1|1411245,500000|R16005";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

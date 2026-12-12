@@ -84,7 +84,8 @@ public class PlayerFactoryTests
         // 0x548A8–0x548E7), Verletzung außerhalb des Spiels (A864, Datei 0x07462–0x07548) und Alterung verlorener Pool-Spieler
         // (A391) bestimmen den Zufallsverlauf. Bei anderen Saaten bleiben entweder alle 15 Suchen erfolglos oder eine Suche
         // läuft über das Saisonende (Continue im Saisonende); Saat 1 vermeidet beides.
-        var game = TestGames.Create(1);
+        // Saat 2 statt 1 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 bleiben alle 15 Suchen erfolglos. Die Probe hängt an der Saat.
+        var game = TestGames.Create(2);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         // Die Finanz-Zufallsquelle hängt nicht vom Spielstand-Seed ab: mehrere Suchen in einem Spiel statt mehrerer Spiele.

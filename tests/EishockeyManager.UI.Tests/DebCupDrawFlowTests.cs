@@ -288,5 +288,5 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Nachrichten: Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen
     // Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht.
     private const string Reference =
-        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 2, DM 8, Tab 15528 | 1995: DEB 11, DM 1, Tab 15324 | 1996: DEB 16, DM 21, Tab 15499";
+        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 3, DM 5, Tab 15568 | 1995: DEB 1, DM 5, Tab 15351 | 1996: DEB 11, DM 11, Tab 15817";
 }

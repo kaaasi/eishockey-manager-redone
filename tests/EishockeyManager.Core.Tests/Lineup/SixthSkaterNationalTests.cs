@@ -107,7 +107,9 @@ public class SixthSkaterNationalTests
         // Saat 2 statt 3 – jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), anderer
         // Zufallsverlauf ab der ersten Nachricht; bei 3 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen
         // 2, 4, 6, 7, 10–12 und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(2);
+        // Saat 6 statt 2 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 2 spielt der aktive Verein in Saison 3 nie ohne Torhüter. Unter 1–16 erfüllen 6, 11, 15
+        // und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(6);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

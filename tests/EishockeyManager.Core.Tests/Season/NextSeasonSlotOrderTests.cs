@@ -94,26 +94,25 @@ public class NextSeasonSlotOrderTests
     }
 
     /// <summary>
-    /// Die Bildung am 29. April zieht ihre Tausche aus dem gemeinsamen Strom: genau 3 · 55 · 2 Würfe random(0, 11).
-    /// Vorher „zieht keinen Zufall“ (Startwert aus dem
-    /// Stromzustand ohne Zug, <c>SlotSeed</c>). [ORIGINAL] Datei 0x36013/0x3602E: zwei Würfe je Tausch, 55 Tausche je Liga
-    /// (Datei 0x35FD2), aufgerufen am 29. April bei Datei 0x5644E. Rückschaltprobe: alter Code + dieser Test → rot (Zustand
-    /// unverändert).
+    /// Die Bildung am 29. April zieht ihre Tausche aus lrandom: genau 3 · 55 · 2 Würfe lrandom(b, b + 11), rand bleibt.
+    /// [ORIGINAL] Datei 0x36013/0x3602E (lrandom 0xBFD5): zwei Würfe je Tausch, 55 Tausche je Liga (Datei 0x35FD2), aufgerufen am
+    /// 29. April bei Datei 0x5644E. Rückschaltprobe: Würfe aus rand (vorher) + dieser Test → rot.
     /// </summary>
     [Fact]
-    public void Preparing_NextSlots_DrawsTheSwapsFromGameRandom()
+    public void Preparing_NextSlots_DrawsTheSwapsFromLRandom()
     {
         var game = Create(seed: 9, 5);
         PlayToSeasonEnd(game);
-        var before = game.Random.Capture();
+        var before = game.OriginalRandom.Capture();
         var prepare = typeof(GameState).GetMethod("PrepareNextLeagueSlots",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var record = game.History[^1];
         prepare.Invoke(game, [record]);
-        var expected = OriginalStreamRandom.FromState(before);
-        for (var n = 0; n < 3 * GameState.LeagueSlotSwaps * 2; n++)
-            expected.Next(GameState.ClubsPerLeague);
-        Assert.Equal(expected.Capture(), game.Random.Capture());
+        var expected = new LRandom(before.LRandom);
+        for (var league = 0; league < 3; league++)
+            for (var n = 0; n < 2 * GameState.LeagueSlotSwaps; n++)
+                expected.Next(league * GameState.ClubsPerLeague, league * GameState.ClubsPerLeague + GameState.ClubsPerLeague - 1);
+        Assert.Equal(before with { LRandom = expected.State }, game.OriginalRandom.Capture());
         foreach (var league in Enum.GetValues<League>())
             Assert.Equal(GameState.ClubsPerLeague, game.NextLeagueSlots(league).Count);
     }
