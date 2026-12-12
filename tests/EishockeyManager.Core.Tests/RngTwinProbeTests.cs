@@ -41,6 +41,8 @@ namespace EishockeyManager.Core.Tests;
 ///   Takttagen des Hauptwegs, Nationalteams mit eigenen Teamwerten (A011), Land des Bundestrainers (A541, Datei 0x5545F),
 ///   Spielstart in der Reihenfolge des Originals aus dem gemeinsamen Strom (Datei 0x5B0BB–0x5B2BE, 0x29C91, 0x29DA4,
 ///   0x43A83/0x43A9F).</item>
+/// <item>Nachrichten: Datumswurf random(0, 3) beim Anlegen jeder Nachricht (0x4B2F6, Datei 0x4B33E), Meldung beim Gebot auf
+///   einen Marktspieler des Managers (Datei 0x073AB), Verfall des Gebots nur mit offener Meldung (Datei 0x07227–0x0726A).</item>
 /// </list>
 /// </remarks>
 public class RngTwinProbeTests
@@ -50,10 +52,10 @@ public class RngTwinProbeTests
     [Theory]
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen.
-    [InlineData(false, 3, "E5DFB1BB08D8D13E")]
-    [InlineData(true, 3, "6953602A0488CD23")]
-    [InlineData(false, 11, "AB7EA576E7C1F257")]
-    [InlineData(true, 11, "50553406BBA38595")]
+    [InlineData(false, 3, "FDC40076AEEE155F")]
+    [InlineData(true, 3, "6F164120AE6F267E")]
+    [InlineData(false, 11, "824A93459680AF2A")]
+    [InlineData(true, 11, "9B61E5A1870D5266")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -63,8 +65,8 @@ public class RngTwinProbeTests
     [GameDataTheory]
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen.
-    [InlineData(false, "D2839C86ECEBC40E")]
-    [InlineData(true, "816AB6C2C1437D5B")]
+    [InlineData(false, "BA9C1D650DD56E6D")]
+    [InlineData(true, "708559F97D6598DC")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

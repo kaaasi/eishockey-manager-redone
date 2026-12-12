@@ -146,8 +146,10 @@ public class SeasonEndStatusTests
     /// Verein unter den ersten fünf der Abschlusstabelle der 1. Liga steht – in Modus 4 immer, in Modus 2 nie.
     /// </summary>
     [Theory]
-    [InlineData(true, true, false, 3)]
-    [InlineData(true, true, true, 3)]
+    // Saat 2 statt 3 (Weltkugel): Datumswurf random(0, 3) jeder Nachricht (0x4B2F6, Datei 0x4B33E); bei 3 steht Verein 2 in
+    // keiner Saison unter den ersten fünf (Vorbedingung), unter 1–16 nur dort.
+    [InlineData(true, true, false, 2)]
+    [InlineData(true, true, true, 2)]
     [InlineData(true, true, true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; bei 11 ohne Saison mit Bit (Vorbedingung)
     [InlineData(true, false, false, 3)]
     [InlineData(true, false, true, 11)]

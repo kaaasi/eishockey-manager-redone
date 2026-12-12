@@ -231,7 +231,7 @@ public class A1050KaderlaufTests
     /// </summary>
     [Theory]
     [InlineData(1)]
-    [InlineData(3)] // Saat 3 statt 2 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+    [InlineData(4)] // Saat 4 statt 3 (Datumswurf jeder Nachricht, 0x4B2F6 Datei 0x4B33E): bei 3 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt; die Probe hängt an der Saat
     public void FourSeasonChanges_PassiveAndActive(int seed)
     {
         var game = Create(seed, 5, 6);
