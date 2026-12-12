@@ -224,7 +224,7 @@ public sealed partial class GameState
 
     private void PenalizeShortHanded(Manager manager)
     {
-        Notify(manager, ShortHandedMessage);
+        NotifyUndated(manager, ShortHandedMessage); // [ORIGINAL] 0x4BCCC zieht nicht (kein Datumswurf)
         Book(manager, FinanceCategory.Strafen, -ShortHandedPenalty);
     }
 

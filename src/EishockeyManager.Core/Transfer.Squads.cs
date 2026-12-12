@@ -403,8 +403,8 @@ public sealed partial class GameState
     ///   Der Nachfolger trägt den Namen des alten: das Umbenennen danach (0x5ACA0, <see cref="TransferMarket.StartPoolSeason"/>)
     ///   überspringt die Plätze eines Managervereins (<c>IsManaged</c>; Test <c>AbgleichDosbox22cTests</c>).</item>
     /// </list>
-    /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). [APPROX] Der Wurf random(0, 3) für das
-    /// Datum der Nachricht in 0x4B2F6 (Datei 0x4B33E) entfällt wie bei allen Meldungen des Remakes.
+    /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). Den Wurf random(0, 3) für das Datum
+    /// der Nachricht (Datei 0x4B33E) zieht <see cref="Notify"/> (<see cref="RollMessageDate"/>).
     /// </summary>
     private void RunSquadPlace(PoolSlot slot, Manager manager)
     {

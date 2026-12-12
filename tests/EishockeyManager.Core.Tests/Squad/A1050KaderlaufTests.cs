@@ -196,8 +196,9 @@ public class A1050KaderlaufTests
         var invalidSlot = SlotOf(game, invalid);
         before = game.Random.Capture();
         game.RenewAgedPoolPlayer(invalidSlot, turn: 0);
-        // ohne random(37, 42): nur die vier Würfe der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
-        Assert.Equal(4, Draws(before, game.Random.Capture()));
+        // ohne random(37, 42): der Datumswurf der Meldung Art 6 (0x4B2F6 über Datei 0x2790B, Wurf 0x4B33E) und die vier Würfe
+        // der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
+        Assert.Equal(5, Draws(before, game.Random.Capture()));
         Assert.DoesNotContain(invalid, club.Players);
     }
 

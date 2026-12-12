@@ -353,7 +353,7 @@ public sealed class TransferScreen : Screen
             Market.Withdraw(d.Listing); // „Behalten“
         else if (d.Kind == TransferDialog.DialogKind.Bid)
         {
-            Market.Decline(d.Bid!);
+            Market.Decline(Game, d.Bid!);
         }
         else if (d.Kind == TransferDialog.DialogKind.Subsidy)
             AnswerSubsidy(d.Subsidy!, accept: false);

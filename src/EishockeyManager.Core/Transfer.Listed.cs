@@ -62,6 +62,7 @@ public sealed partial class TransferMarket
             {
                 Unlist(listing);
                 var p = listing.Player;
+                game.RemoveMessagesOf(p); // [ORIGINAL] offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
                 p.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
                 var at = club.Players.FindIndex(q => q.Role > p.Role);
                 club.Players.Insert(at is >= 0 and < MaxSquad ? at : Math.Min(club.Players.Count, MaxSquad), p);
