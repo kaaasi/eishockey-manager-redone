@@ -31,6 +31,8 @@ public sealed partial class GameState
         var blocks = save.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
             SetTacticsBlockOfTurn(turn, blocks[turn]);
+        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (GameState.MatchDayFields.cs).
+        DayRunMonth = save.Block("A8A0")[0];
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (Manager.HokFields.cs).
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)

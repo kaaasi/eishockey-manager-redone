@@ -104,7 +104,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     [
         // Kopf und Zähler
         new("CC73", 0, 0, 0x2F, "Minuten-Vorgabe umgerechnet: Umrechnung aus 0xCC43 nicht belegt"),
-        new("A8A0", 0, 0, 0, "ungedeutet (meist der Monat)"),
         new("A70E", 0, 0, 0, "Zug des Bundestrainers: Import setzt Manager 0 (Feldkarte, OriginalImport.ApplyOriginal)"),
         new("A70D", 0, 0, 0, "Zug des Bundestrainers: 0xA70D = 0xA70E (Runde 23, abgleich-dosbox-22), Import setzt Manager 0",
             If: (stand, _, _) => stand.Original.Block("A70E")[0] == OriginalImport.NationalRecord),

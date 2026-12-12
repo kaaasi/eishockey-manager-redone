@@ -18,7 +18,7 @@ public sealed class HokRestfelderTests
     /// DEB-Pokal-Endspiels) und
     /// den Managerwert 965B+0xF0 = 0 (FILE03 17, FILE14 100, FILE38 13). Runden 0x5CF3: ohne Pokal im Remake 0 statt 1 (FILE10
     /// Europapokal, FILE11 DEB-Pokal), 0x5CF5 = 0 statt 3 nach den ersten Play-offs (FILE14, FILE22); 0x7AD = 1 statt 0 in der
-    /// zweiten Saison ohne DEB-Pokal (FILE21).
+    /// zweiten Saison ohne DEB-Pokal (FILE21). 0xA8A0 = Monat statt Monat des letzten Tageslaufs (FILE13/FILE16: 0 statt 8).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -35,6 +35,8 @@ public sealed class HokRestfelderTests
     [InlineData("FILE11.HOK")]
     [InlineData("FILE21.HOK")]
     [InlineData("FILE22.HOK")]
+    [InlineData("FILE13.HOK")]
+    [InlineData("FILE16.HOK")]
     public void Export_KeepsRowsTacticsBlockAndWorldCupByte(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
@@ -50,6 +52,7 @@ public sealed class HokRestfelderTests
                 exported.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0]);
         Assert.Equal(Convert.ToHexString(original.Block("5CF3")), Convert.ToHexString(exported.Block("5CF3")));
         Assert.Equal(original.Block("07A9")[4], exported.Block("07A9")[4]);
+        Assert.Equal(original.Block("A8A0")[0], exported.Block("A8A0")[0]);
     }
 
     /// <summary>
@@ -126,5 +129,17 @@ public sealed class HokRestfelderTests
         for (var i = 0; i < 3 && game.Managers[0].StoredManagerValue == 0; i++)
             TestSeason.PlayMatchDay(game);
         Assert.NotEqual(0, game.Managers[0].StoredManagerValue);
+    }
+
+    /// <summary>[ORIGINAL] Jeder Tageswechsel setzt DGROUP 0xA8A0 auf den Monat des Tags (Datei 0x54D3E).</summary>
+    [Fact]
+    public void DayRun_RecordsMonth()
+    {
+        var game = TestGames.Create();
+        Assert.Equal(8, game.DayRunMonth); // Spielstart im September
+        game.DayRunMonth = 3;
+        TestSeason.PlayMatchDay(game);
+        Assert.Equal(8, game.DayRunMonth);
+        Assert.Equal(8, SaveGame.Load(SaveGame.Save(game)).Game!.DayRunMonth);
     }
 }

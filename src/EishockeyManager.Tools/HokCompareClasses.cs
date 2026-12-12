@@ -221,10 +221,10 @@ public static class HokCompareClasses
         // Markierung zum Zusehen far:9657+0x34 Bits 6–7; Feldkarte U (der Import liest sie nicht).
         Set(NotInHok, "Club.WatchMode", "GameState._worldCupOptionBackup"); // DGROUP 0x22C (021D+15), Feldkarte U
         // Restfelder (OriginalImport.Fields.cs): Energie der Reihen 0x1E–0x25 (Managerpaarung, Zufall), Anzeigereihen DGROUP
-        // 0xA88D, Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C, DEB-Pokal-Finalist DGROUP 0x38B,
+        // 0xA88D, Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C, DEB-Pokal-Finalist DGROUP 0x38B, Monat DGROUP 0xA8A0,
         // Managerwert 965B+0xF0 (aus der Aufstellung wie die Teamwerte).
         Set(Random, "Club._lineEnergy", "GameState._shownRowHome", "GameState._debCupRunnerUp", "Manager._storedManagerValue");
-        Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved");
+        Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
         // A936: 0x375 + 2 · m am Manager; gleich dem Wert des Vereins.

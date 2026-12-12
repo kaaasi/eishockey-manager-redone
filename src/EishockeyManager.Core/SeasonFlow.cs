@@ -206,6 +206,7 @@ public sealed partial class GameState
         if (DayOpened)
             return;
         DayOpened = true;
+        RecordDayRunMonth(day); // DGROUP 0xA8A0 (GameState.MatchDayFields.cs)
         OnDayOpen(day);
     }
 

@@ -274,8 +274,8 @@ public sealed partial class GameState
         OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - Math.Min(LoadCounterOffset, 1));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
-        // [APPROX] DGROUP 0xA8A0: an den Ständen meist der Monat (0-basiert, FILE16A 1, FILE36 10, FILE44 3), Ende Januar 8 (FILE13).
-        w.Block("A8A0")[0] = (byte)(date.Month - 1);
+        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (GameState.MatchDayFields.cs).
+        w.Block("A8A0")[0] = (byte)DayRunMonth;
 
         // [ORIGINAL] Optionen DGROUP 0x21D–0x229 (Berichte 0–8, Livemodus 9, Pokalanzeigen 10–12) und Tempo 0x262.
         var switches = w.Block("021D");

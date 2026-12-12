@@ -114,3 +114,26 @@ public sealed partial class GameState
             _debCupRunnerUp = winner == final.First ? final.Second : final.First;
     }
 }
+
+/// <summary>Monat des letzten Tageslaufs (DGROUP 0xA8A0).</summary>
+/// <remarks>
+/// [ORIGINAL] Der Tageslauf 0x54C9F kopiert den Monat DGROUP 0x5A1C (0-basiert) nach 0xA8A0: im Hauptweg zu Beginn (Datei 0x54D3E),
+/// in der WM-Schleife (Datei 0x55573) und nach dem Weiterzählen des Tageszählers (Datei 0x564D5); sonst schreibt niemand das Byte.
+/// In den Ständen aus dem Spiel ist es darum der Monat des Spieltags (FILE16A 1, FILE36 10, FILE44 3). Die mit
+/// <c>emtool hok patch</c> verschobenen Stände FILE13 und FILE16 tragen noch den Monat vor dem Verschieben (8, Datum Januar);
+/// der Import übernimmt das Byte, der nächste Tageswechsel setzt es wie das Original neu.
+/// </remarks>
+public sealed partial class GameState
+{
+    private int _dayRunMonth;
+
+    /// <summary>Byte DGROUP 0xA8A0: Monat (0–11) beim letzten Tageslauf.</summary>
+    internal int DayRunMonth
+    {
+        get => _dayRunMonth;
+        set => _dayRunMonth = value;
+    }
+
+    /// <summary>[ORIGINAL] Tageslauf zum Tag <paramref name="day"/>: 0xA8A0 = Monat des Tags (siehe Klasse).</summary>
+    internal void RecordDayRunMonth(int day) => _dayRunMonth = SeasonCalendar.LayoutDate(FinanceTarget(day)).Month - 1;
+}
