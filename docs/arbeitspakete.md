@@ -282,6 +282,7 @@ Spielstände selbst im Referenz-Repo ablegen und mergen (`docs/vorlagen/spur-sta
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Runde 35 (Nutzer 11.12.2026):** #1196 (Europapokal-Symbol am Saisonende), #1247 („und tschüß“, E5 = C), #1248 („.“/„..“
   beim Laden/Sichern, E6 = D).
+  Zusätzlich eigene RE-Spur „Zweigabdeckung von em.exe“ (#1276, Nutzer 12.12.2026; Abdeckung je Zweig statt je Funktion, Opus 5.5).
 - **Mit dem Original-Zufall (P1, N6 = A, Nutzer 16.11.2026):** eigene Zufallsquellen der Darstellung (A061, A271, A274, A438,
   A452) erneut prüfen.
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
