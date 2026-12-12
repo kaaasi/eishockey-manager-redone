@@ -205,11 +205,12 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 - **Abnahme:** Nachbildung aus `re-zufall` und C#-Generator liefern für drei Uhrzeiten dieselben ersten 1.000 Züge (`[GameDataFact]`
   gegen das Skript bzw. synthetisch gegen dessen festgehaltene Ausgabe); Protokolltest;
   Mehrsaisonprobe; `--schnell`.
-- **Status:** in Arbeit (PR #1266, Draft). Teil 1 fertig 11.12.2026 (Generatoren, Schema 67, Zugprotokoll); Teil 2 fertig
+- **Status:** Review (PR #1266). Teil 1 fertig 11.12.2026 (Generatoren, Schema 67 → nach Rebase 68, Zugprotokoll); Teil 2 fertig
   11.12.2026 (Uhr, Startpfad, Länder- und Ligamischung aus lrandom, HOK-Import, `--uhr`; A560); Teil 3 fertig 11.12.2026
   (Spielkern aus rand/lrandom, Aufwärmen je Drittel, `LRandomCycle` entfällt); Teil 4 fertig 11.12.2026 (`GameRandom` aus
   Spielkern, Spielstart und Import entfernt, `GameState.Random` als Übergangsschnittstelle auf rand); Spur fertig – Review.
-  Rebase auf `drittel-dm`, Schemanummer und Abdrücke: eigener Fixlauf nach dem Merge von #1267.
+  Fixlauf 12.12.2026: auf `main` nach #1267 rebased, Schema 68, Abdrücke und Mehrsaison-Sollwerte neu; zwei Finanztests
+  vergleichen in Drittel-DM (DM-Abrundung je Summe hing am Zufallsverlauf).
 
 ### Spur `drittel-dm` – Beträge in Drittel-DM (Welle 2, R31-D3 = A)
 

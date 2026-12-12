@@ -90,7 +90,7 @@ public class SaveGameTests
     //    Kaufpreis der Aktien.
     // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
     //    GameState.Random entfällt (zieht aus dem rand-Strom).
-    private const string ExpectedSchemaFingerprint = "TBD";
+    private const string ExpectedSchemaFingerprint = "3D9FB95DE7DE6569";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

@@ -50,10 +50,10 @@ public class RngTwinProbeTests
     [Theory]
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen.
-    [InlineData(false, 3, "61E20462608BEBE3")]
-    [InlineData(true, 3, "BDD444799E6C8603")]
-    [InlineData(false, 11, "AC2372FED5D856CD")]
-    [InlineData(true, 11, "6A4D7EB501FBACCC")]
+    [InlineData(false, 3, "E5DFB1BB08D8D13E")]
+    [InlineData(true, 3, "6953602A0488CD23")]
+    [InlineData(false, 11, "AB7EA576E7C1F257")]
+    [InlineData(true, 11, "50553406BBA38595")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -63,8 +63,8 @@ public class RngTwinProbeTests
     [GameDataTheory]
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen.
-    [InlineData(false, "7839500015F0700F")]
-    [InlineData(true, "DE1B83BD9453BEA8")]
+    [InlineData(false, "D2839C86ECEBC40E")]
+    [InlineData(true, "816AB6C2C1437D5B")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

@@ -92,7 +92,8 @@ public class FinanceTests
         Assert.True(book.Current(FinanceCategory.Eintritt) > 0);
         Assert.True(book.Current(FinanceCategory.Gehaelter) < 0);
         Assert.True(book.Current(FinanceCategory.Unterhalt) < 0);
-        Assert.Equal(FinanceRules.StartMoney(m.Level) + book.CurrentTotal, m.Money);
+        // In Drittel-DM verglichen: Konto und Finanzbuch runden getrennt auf volle DM ab.
+        Assert.Equal(FinanceRules.StartMoneyThirds(m.Level) + book.CurrentTotalThirds, m.MoneyThirds);
         // Kein Absturz in den Ruin und keine Geldschwemme innerhalb einer Hauptrunde
         Assert.InRange(m.Money, -1_500_000, 3_000_000);
         Assert.NotNull(game.Finance(m).LastHomeGame);

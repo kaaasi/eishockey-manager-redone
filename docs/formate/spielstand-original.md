@@ -94,7 +94,7 @@ genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.St
   `srand` Nr. 1 und `random(0, 2)` (`[APPROX]` t₁ = t₂, ohne Handbuchfrage); alle Züge der Spielvorbereitung kommen aus dem
   rand-Strom von `GameState.OriginalRandom`.
 - **Übrige Zugstellen:** `GameState.Random` ist kein eigener Generator mehr, sondern eine Übergangsschnittstelle vom Typ `Random`
-  auf den rand-Strom (`OriginalStreamRandom`); sie hat keinen Zustand im Spielstand (Feld entfällt in Schema 67).
+  auf den rand-Strom (`OriginalStreamRandom`); sie hat keinen Zustand im Spielstand (Feld entfällt in Schema 68).
 
 ## Blöcke im verschlüsselten Strom
 
@@ -485,7 +485,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 67) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 68) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
