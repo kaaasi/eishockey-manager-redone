@@ -32,6 +32,12 @@ public sealed partial class GameState
         // [APPROX] Der Zug gilt als nicht offen (wie nach der Migration 40 → 41): Es zählt der gesicherte Wert 0x380.
         _nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
         ApplyNationalCoachOffice(save, clubOf);
+        // [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 auch ohne Amt (GameState.NationalPowerPlay.cs).
+        var record5 = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177);
+        Span<int> residue = stackalloc int[PowerPlay.Count];
+        for (var k = 0; k < residue.Length; k++)
+            residue[k] = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(record5[(2 * k)..]);
+        SetNationalPowerPlayResidue(residue);
         // [ORIGINAL] Plätze der Freundschaftsspiele hinter der Zahl DGROUP 0xD0C1 bzw. ohne Amt: Reste früherer Ämter
         // (GameState.FriendlyResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
         int count = NationalCoach is null ? 0 : save.Block("D0C1")[0];

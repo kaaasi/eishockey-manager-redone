@@ -102,6 +102,9 @@ public sealed partial class GameState
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
             if (FriendlyResidue(i) is { } old)
                 WriteFriendly(w, slotOf, i, old);
+        // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (GameState.NationalPowerPlay.cs).
+        for (var kind = 0; kind < PowerPlay.Count; kind++)
+            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, NationalPowerPlayCounts[kind]);
         if (NationalCoach is not { } coach)
             return;
         rec[national + 0x14] = (byte)slotOf[coach.Nation];

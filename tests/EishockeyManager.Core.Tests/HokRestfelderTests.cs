@@ -20,7 +20,7 @@ public sealed class HokRestfelderTests
     /// Europapokal, FILE11 DEB-Pokal), 0x5CF5 = 0 statt 3 nach den ersten Play-offs (FILE14, FILE22); 0x7AD = 1 statt 0 in der
     /// zweiten Saison ohne DEB-Pokal (FILE21). 0xA8A0 = Monat statt Monat des letzten Tageslaufs (FILE13/FILE16: 0 statt 8), 0xCFFB = 0 statt
     /// 0x10 nach dem Halbfinale der WM (FILE20), Freundschaftsspiele des letzten Amts 0 statt Deutschland – Schweden 2:1 (FILE21), Zug 0xA70E/0xA70D
-    /// = 0 statt 5 im Modus „nur Weltkugel“ (FILE11, FILE21).
+    /// = 0 statt 5 im Modus „nur Weltkugel“ (FILE11, FILE21), Über-/Unterzahl des Satzes 5 (+0x177) 0 statt 1,0,0,90,3,5 (FILE20, FILE21).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -39,6 +39,7 @@ public sealed class HokRestfelderTests
     [InlineData("FILE13.HOK")]
     [InlineData("FILE16.HOK")]
     [InlineData("FILE20.HOK")]
+    [InlineData("FILE48.HOK")]
     public void Export_KeepsInterpretedFields(string file)
     {
         var raw = OriginalExportTests.RawDatabase();
@@ -60,6 +61,8 @@ public sealed class HokRestfelderTests
         Assert.Equal(original.Block("A70D")[0], exported.Block("A70D")[0]);
         foreach (var block in new[] { "D0DB", "D0D3", "D0CB", "D0C3" })
             Assert.Equal(Convert.ToHexString(original.Block(block)), Convert.ToHexString(exported.Block(block)));
+        var record5 = OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177;
+        Assert.Equal(Convert.ToHexString(original.Block("965B").AsSpan(record5, 12)), Convert.ToHexString(exported.Block("965B").AsSpan(record5, 12)));
     }
 
     /// <summary>
@@ -163,5 +166,22 @@ public sealed class HokRestfelderTests
         Assert.Equal(match, game.FriendlyResidue(0));
         Assert.Null(game.FriendlyResidue(1));
         Assert.Equal(match, SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyResidue(0));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Die Über-/Unterzahl-Zähler des Satzes 5 überdauern Amtsende und Ernennung (FILE20 → FILE21: 1,0,0,90,3,5);
+    /// vorher begann jedes Amt bei 0.
+    /// </summary>
+    [Fact]
+    public void NationalPowerPlay_KeptAcrossOffices()
+    {
+        var game = TestGames.Create();
+        var coach = game.AppointNationalCoach(game.Managers[0]);
+        coach.PowerPlayCounts[3] = 90;
+        game.StartNationalSeason();
+        Assert.Equal(90, game.NationalPowerPlayCounts[3]);
+        var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
+        Assert.Equal(90, loaded.NationalPowerPlayCounts[3]);
+        Assert.Equal(90, loaded.AppointNationalCoach(loaded.Managers[0]).PowerPlayCounts[3]);
     }
 }

@@ -156,6 +156,7 @@ public sealed partial class GameState
             SetWatchMode(Clubs[NationalTeams.Germany], evict: true, WatchLive); // [ORIGINAL] Datei 0x55457
         ShowWorldCupForNationalCoach(); // A541: [ORIGINAL] Datei 0x5541F/0x5545F
         NationalCoach.TakeOverAutoLineup(_nationalAutoLineupSaved); // A009: DGROUP 0x37F/0x380 überdauern das Amt
+        HandNationalPowerPlayToCoach(NationalCoach); // Satz 5 +0x177 (GameState.NationalPowerPlay.cs)
         HandNationalTacticsToCoach(NationalCoach);
         BookNational(NationalBookingKind.Budget, NationalBudget);
         return NationalCoach;
@@ -368,6 +369,7 @@ public sealed partial class GameState
         {
             _nationalAutoLineupSaved = coach.SavedAutoLineup;
             KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (GameState.FriendlyResidue.cs)
+            KeepNationalPowerPlay(coach); // Satz 5 +0x177 (GameState.NationalPowerPlay.cs)
         }
         NationalCoach = null;
         _nationalTurn = false;

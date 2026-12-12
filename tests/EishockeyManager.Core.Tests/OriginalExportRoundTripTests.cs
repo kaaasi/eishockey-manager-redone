@@ -189,7 +189,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x20, 0x20, "Nationalkader im Modus „nur Weltkugel“: Spiele je Wettbewerb des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
         // A671: Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
         // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
-        new("965B", 0x1AF, 0x177, 0x182, "Über-/Unterzahl des Nationalteams (Satz 5; Remake führt sie nur je Manager)", When.WorldOnly),
+        // Regel „Über-/Unterzahl des Nationalteams (Satz 5)“ entfällt: Import und Export übernehmen die Zähler auch ohne Amt
+        // (GameState.NationalPowerPlay.cs).
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
         // Folgesaison vor dem ersten Spieltag
         // Tabellensätze der Ligavereine stimmen vor dem ersten Spieltag (Bilanz 0, Ewige Werte, Platzfolgen übernommen); übrig bleiben
