@@ -69,19 +69,23 @@ public sealed partial class GameState
         return Clubs[manager.ClubIndex].League ?? League.Oberliga;
     }
 
-    /// <summary>Bucht einen Betrag auf das Konto und ins Finanzbuch.</summary>
-    public void Book(Manager manager, FinanceCategory category, long amount)
+    /// <summary>Bucht einen Betrag in ganzen DM auf das Konto und ins Finanzbuch.</summary>
+    public void Book(Manager manager, FinanceCategory category, long amount) =>
+        BookThirds(manager, category, amount * FinanceRules.ThirdsPerMark);
+
+    /// <summary>Bucht einen Betrag in Drittel-DM auf das Konto und ins Finanzbuch (Einheit des Originals).</summary>
+    public void BookThirds(Manager manager, FinanceCategory category, long thirds)
     {
-        manager.Money += amount;
-        Finance(manager).Book.Add(category, amount);
+        manager.MoneyThirds += thirds;
+        Finance(manager).Book.AddThirds(category, thirds);
     }
 
     /// <summary>
     /// Anzeige „Einnahmen“ (Werbung, Statistik): Grundeinnahmen, Werbeverträge, Zinsertrag auf Forderungen.
     /// [ORIGINAL] em.exe 0x3E657 mit Flag 1.
     /// </summary>
-    public long MonthlyIncome(Manager manager) =>
-        MonthlyBaseIncome(manager) + SponsorIncome(manager) + MonthlyReceivableInterest(manager);
+    public long MonthlyIncome(Manager manager) => FinanceRules.ToMarks(
+        MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds + MonthlyReceivableInterestThirds(manager));
 
     /// <summary>
     /// Anzeige „Ausgaben“: Grundausgaben, Gehälter, Versicherungen, Stadionunterhalt, Jugendförderung, 8,5 Trainingstage
@@ -90,13 +94,14 @@ public sealed partial class GameState
     /// </summary>
     public long MonthlyExpenses(Manager manager)
     {
+        // [ORIGINAL] Summe in Drittel-DM, die Anzeige teilt einmal durch 3 (0x99F:0x02D8).
         var club = Clubs[manager.ClubIndex];
-        var training = FinanceRules.ToMarks(FinanceRules.MonthlyTrainingExpenseThirds(manager.Training.RawCostPerTrainingDay));
-        var expenses = MonthlyBaseExpenses(manager) + FinanceRules.MonthlyWages(this, club) + FinanceRules.MonthlyInsurance(this, club)
-            + Finance(manager).Stadium.MonthlyUpkeep + RecurringExpenses(manager)
-            + training + MonthlyDebtInterest(manager)
-            + (manager.Money < 0 ? -manager.Money / 10 : 0);
-        return Math.Max(0, expenses);
+        var expenses = MonthlyBaseExpensesThirds(manager) + FinanceRules.MonthlyWagesThirds(this, club)
+            + FinanceRules.MonthlyInsuranceThirds(this, club) + Finance(manager).Stadium.MonthlyUpkeepThirds
+            + RecurringExpenses(manager) * FinanceRules.ThirdsPerMark
+            + FinanceRules.MonthlyTrainingExpenseThirds(manager.Training.RawCostPerTrainingDay) + MonthlyDebtInterestThirds(manager)
+            + (manager.MoneyThirds < 0 ? -manager.MoneyThirds / 10 : 0);
+        return FinanceRules.ToMarks(Math.Max(0, expenses));
     }
 
     /// <summary>
@@ -251,21 +256,20 @@ public sealed partial class GameState
     {
         {
             var club = Clubs[manager.ClubIndex];
-            Book(manager, FinanceCategory.Gehaelter, -FinanceRules.MonthlyWages(this, club)); // A380: samt eigener Transferliste
-            var insurance = FinanceRules.MonthlyInsurance(this, club);
+            BookThirds(manager, FinanceCategory.Gehaelter, -FinanceRules.MonthlyWagesThirds(this, club)); // A380: samt eigener Transferliste
+            var insurance = FinanceRules.MonthlyInsuranceThirds(this, club);
             if (insurance > 0)
-                Book(manager, FinanceCategory.Versicherung, -insurance);
+                BookThirds(manager, FinanceCategory.Versicherung, -insurance);
             // [ORIGINAL] Monatsabschluss 0x3F02C: Grundausgaben und Stadionunterhalt (Finanzbuch „Unterhalt“),
             // Grundeinnahmen („Sponsoren“), danach das Zinskonto des Tagesabschlusses.
-            Book(manager, FinanceCategory.Unterhalt, -(MonthlyBaseExpenses(manager) + Finance(manager).Stadium.MonthlyUpkeep));
-            Book(manager, FinanceCategory.Sponsoren, MonthlyBaseIncome(manager));
+            BookThirds(manager, FinanceCategory.Unterhalt, -(MonthlyBaseExpensesThirds(manager) + Finance(manager).Stadium.MonthlyUpkeepThirds));
+            BookThirds(manager, FinanceCategory.Sponsoren, MonthlyBaseIncomeThirds(manager));
             MonthlyManagerFinances(manager);
             BookAccruedInterest(manager);
         }
     }
 
     // Erweiterungspunkte für weitere Teile des Pakets (Werbung, Stadionbau, Jugend …).
-    private long SponsorIncome(Manager manager) => Finance(manager).Sponsoring.MonthlyIncome;
     private long RecurringExpenses(Manager manager) => Finance(manager).YouthFunding;
     /// <summary>
     /// Stadionbau 0x3D316 eines Managers: zuerst die Stadionschäden 0x3CFA0 (Datei 0x3D330, <see cref="WeeklyStadiumDamage"/>),

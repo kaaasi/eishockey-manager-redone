@@ -125,7 +125,7 @@ public class FinanceBankBoerseTests
         m.Money = 0;
 
         Assert.Equal(1, game.SellStock(m, 0, 1));
-        Assert.Equal(300 - 4, m.Money);                 // 300 · 15 / 1000 = 4 (ganzzahlig)
+        Assert.Equal((900 - 13) / 3, m.Money);          // Drittel-DM: 900 · 15 / 1000 = 13 (ganzzahlig), 887 / 3 = 295
         Assert.Equal(2, holding.Count);
         Assert.Equal(660, holding.PurchaseCost);        // ⌊2 · 100 / 3⌋ = 66 %
         Assert.Equal(296 - 340, game.Finance(m).Book.Current(FinanceCategory.Aktien));
@@ -163,16 +163,16 @@ public class FinanceBankBoerseTests
             game.PayToManager(from: 1, to: 0, 5_000_000);
             Assert.Equal(FinanceRules.ManagerLoanLimit, game.ManagerLoanNet(1, 0));
 
-            var before = active.Money;
+            var before = active.MoneyThirds;
             long paid = 0;
             for (var i = 0; i < 4; i++)
             {
-                var value = 50L * game.Stocks.Stocks[i].Price;
+                var value = 50L * game.Stocks.Stocks[i].Price * 3; // Drittel-DM
                 Assert.Equal(50, game.BuyStock(active, i, 50));
                 paid += value + value * 15 / 1000;
             }
-            Assert.Equal(before - paid, active.Money);
-            var trading = game.Finance(active).Book.Current(FinanceCategory.Aktien);
+            Assert.Equal(before - paid, active.MoneyThirds);
+            var trading = game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien);
 
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
@@ -190,13 +190,13 @@ public class FinanceBankBoerseTests
             {
                 var h = holdings[i];
                 var count = h.Count / 2;
-                var value = (long)count * game.Stocks.Stocks[i].Price;
-                var rest = h.PurchaseCost * ((h.Count - count) * 100L / h.Count) / 100;
-                expected += value - value * 15 / 1000 - (h.PurchaseCost - rest);
+                var value = (long)count * game.Stocks.Stocks[i].Price * 3; // Drittel-DM
+                var rest = h.PurchaseCostThirds * ((h.Count - count) * 100L / h.Count) / 100;
+                expected += value - value * 15 / 1000 - (h.PurchaseCostThirds - rest);
                 Assert.Equal(count, game.SellStock(active, i, count));
-                Assert.Equal(rest, h.PurchaseCost);
+                Assert.Equal(rest, h.PurchaseCostThirds);
             }
-            Assert.Equal(trading + expected, game.Finance(active).Book.Current(FinanceCategory.Aktien));
+            Assert.Equal(trading + expected, game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien));
             Assert.All(game.Finance(passive).Holdings, h => Assert.Equal(0, h.Count));
 
             // Kredit zurück, damit die nächste Saison wieder den vollen Rahmen prüft; Forderung tilgt der passive.

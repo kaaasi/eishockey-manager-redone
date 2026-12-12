@@ -33,10 +33,21 @@ public sealed partial class Manager
     public required int Level { get; init; }
 
     /// <summary>
-    /// Kontostand in DM. Ein neues Spiel setzt das Startkonto je Level (<see cref="FinanceRules.StartMoney"/>);
-    /// der Vorgabewert gilt nur für von Hand angelegte Manager.
+    /// Kontostand in Drittel-DM. [ORIGINAL] Managerfeld 965B+0x18F, 32 Bit, Einheit ein Drittel DM (Ausgabe 0x99F:0x02D8
+    /// teilt durch 3). Ein neues Spiel setzt das Startkonto je Level (<see cref="FinanceRules.StartMoneyThirds"/>); der
+    /// Vorgabewert gilt nur für von Hand angelegte Manager.
     /// </summary>
-    public long Money { get; set; } = GameState.StartMoney;
+    public long MoneyThirds { get; set; } = GameState.StartMoney * FinanceRules.ThirdsPerMark;
+
+    /// <summary>
+    /// Kontostand in DM wie die Anzeige des Originals (<see cref="MoneyThirds"/> / 3, gegen null abgeschnitten). Setzen
+    /// schreibt ganze DM; Rechnungen im Spielkern ändern <see cref="MoneyThirds"/>, damit kein Drittel-Rest verloren geht.
+    /// </summary>
+    public long Money
+    {
+        get => FinanceRules.ToMarks(MoneyThirds);
+        set => MoneyThirds = value * FinanceRules.ThirdsPerMark;
+    }
 }
 
 /// <summary>Ein Spieltag: Paarungen (Heim, Gast) als Vereinsindizes.</summary>

@@ -140,7 +140,7 @@ public sealed partial class GameState
         var manager = new Manager
         {
             Name = setup.Name, Head = Math.Max(0, setup.Head), ClubIndex = clubIndex, Level = setup.Level,
-            Money = FinanceRules.StartMoney(setup.Level), // [ORIGINAL] Datei 0x29BD5
+            MoneyThirds = FinanceRules.StartMoneyThirds(setup.Level), // [ORIGINAL] Datei 0x29BD5
         };
         managers.Add(manager);
 

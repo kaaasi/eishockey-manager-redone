@@ -63,8 +63,8 @@ public class FinanceTests
         stock.Price = 110;
         Assert.Equal(1_100, game.DepotValue(m));
         Assert.Equal(4, game.SellStock(m, 0, 4));
-        // Erlös 440 − 6 = 434; Kaufpreis des Rests 1.015 · 60 / 100 = 609, abgegangen 406.
-        Assert.Equal(434 - 406, game.Finance(m).Book.Current(FinanceCategory.Aktien));
+        // In Drittel-DM: Erlös 1.320 − 19 = 1.301; Kaufpreis des Rests 3.045 · 60 / 100 = 1.827, abgegangen 1.218; 83 / 3 = 27.
+        Assert.Equal((1_301 - 1_218) / 3, game.Finance(m).Book.Current(FinanceCategory.Aktien));
         Assert.Equal(6, game.Finance(m).Holdings[0].Count);
     }
 

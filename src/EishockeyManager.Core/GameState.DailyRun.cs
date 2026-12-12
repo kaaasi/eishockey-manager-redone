@@ -137,7 +137,7 @@ public sealed partial class GameState
         var club = Clubs[manager.ClubIndex];
         var healing = PlayerInjuries.IsHealingDay(Counter(day));
         var plan = PrepareTraining(manager);
-        Book(manager, FinanceCategory.Training, -plan.CostPerTrainingDay);
+        BookThirds(manager, FinanceCategory.Training, -plan.RawCostPerTrainingDay); // [ORIGINAL] Feld 0x97EE in Drittel-DM
         var healed = false;
         foreach (var p in club.Players)
         {

@@ -19,7 +19,7 @@ public sealed partial class GameState
             var holdings = w.Block("D214");
             for (var i = 0; i < f.Holdings.Length; i++)
             {
-                OriginalExport.Write32(holdings, 32 * m + 8 * i, OriginalExport.Thirds(f.Holdings[i].PurchaseCost));
+                OriginalExport.Write32(holdings, 32 * m + 8 * i, f.Holdings[i].PurchaseCostThirds);
                 OriginalExport.Write32(holdings, 32 * m + 8 * i + 4, f.Holdings[i].Count);
             }
             WriteSponsoring(w, m, f.Sponsoring, ref contractNumber);

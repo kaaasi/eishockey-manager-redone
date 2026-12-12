@@ -147,7 +147,7 @@ public sealed partial class GameState
                     ads.Contracts.Add(new SponsorContract
                     {
                         Kind = old.Kind, Sponsor = old.Sponsor, Boards = old.Boards,
-                        MonthlyAmount = old.MonthlyAmount, MonthsLeft = old.OptionMonths > 0 ? old.OptionMonths : 12, // Verlängerungsoption des Vertrags
+                        MonthlyAmountThirds = old.MonthlyAmountThirds, MonthsLeft = old.OptionMonths > 0 ? old.OptionMonths : 12, // Verlängerungsoption des Vertrags
                     });
                 break;
             case MessageKind.LoanRequest:

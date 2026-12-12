@@ -534,7 +534,7 @@ public class GameModeTests
     // gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Kein
     // Originalsollwert, nur interner Abdruck. Rückschaltprobe: ohne die Änderung alte Werte.
     internal const string Mode4Reference =
-        "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=3,GermanChampion=1,EuropeanCupWinner=0|2330455,400000|WorldChampion=52,CupWinner=3,GermanChampion=17,EuropeanCupWinner=1|2041625,500000|WorldChampion=53,CupWinner=8,GermanChampion=13,EuropeanCupWinner=17|1877691,500000|WorldChampion=63,CupWinner=13,GermanChampion=6,EuropeanCupWinner=13|1859479,500000|R1769381137";
+        "WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=55,CupWinner=3,GermanChampion=1,EuropeanCupWinner=0|2330450,400000|WorldChampion=52,CupWinner=3,GermanChampion=17,EuropeanCupWinner=1|2041613,500000|WorldChampion=53,CupWinner=8,GermanChampion=13,EuropeanCupWinner=17|1877670,500000|WorldChampion=63,CupWinner=13,GermanChampion=6,EuropeanCupWinner=13|1859452,500000|R1769381137";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

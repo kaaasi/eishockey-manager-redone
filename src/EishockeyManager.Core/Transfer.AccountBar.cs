@@ -24,8 +24,8 @@ public sealed partial class GameState
         long claims = 0;
         for (var partner = 0; partner < Managers.Count; partner++)
             if (partner != index)
-                claims += Math.Max(0, LoanAmount(index, partner) - LoanAmount(partner, index));
-        claims += Math.Max(0, Finance(manager).Bank.Balance);
-        return new TransferAccountBar(manager.Money, TotalDebts(manager), DepotValue(manager) + claims);
+                claims += Math.Max(0, LoanAmountThirds(index, partner) - LoanAmountThirds(partner, index));
+        claims += Math.Max(0, Finance(manager).Bank.BalanceThirds);
+        return new TransferAccountBar(manager.Money, TotalDebts(manager), DepotValue(manager) + FinanceRules.ToMarks(claims));
     }
 }

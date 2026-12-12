@@ -102,7 +102,8 @@ public class CompetitionWiringTests
     /// <summary>
     /// R8W3I-02: Nach dem Saisonende gilt die eingegebene Laufzeit als bisherige (0x4A9A1 schreibt +0x0B), eine kürzere
     /// Laufzeit ist also nicht „kürzer“ (0x4AC75); ein Gehalt unter der Forderung lehnt 0x49A3B ohne Zufallszug ab
-    /// (gleiche Laufzeit, weniger Gehalt). Vorher: <see cref="NegotiationResult.TooShort"/> bzw. Wurf über Accepts.
+    /// (gleiche Laufzeit, weniger Gehalt). Vorher: <see cref="NegotiationResult.TooShort"/> bzw. Wurf über Accepts. Die
+    /// gefüllte Forderung übernimmt „Mach' ich!“ in Drittel-DM.
     /// </summary>
     [Fact]
     public void Negotiate_AfterSeason_UsesWrittenDemandAndYears()
@@ -119,9 +120,13 @@ public class CompetitionWiringTests
         p.ContractYears = 3;
         var demand = Contracts.DemandAfterYears(game, manager, p, 2);
         Assert.NotNull(demand);
-        Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 2, demand!.Value, false, demandFilled: false));
+        // Forderung in Drittel-DM (0x4A9A1): das Feld hält sie ungeteilt, „Mach' ich!“ übernimmt sie unverändert.
+        var demandThirds = ContractRules.DemandThirds(Contracts.ValueSalary(game, manager, p) * 3, game.ContractTurnFactor,
+            game.ContractSeasonRemaining, 2, true, club.Players[3].Age, p.MonthlySalaryThirds);
+        Assert.Equal(demandThirds / 3, demand);
+        Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 2, demand!.Value, false, demandFilled: true));
         Assert.Equal(2, p.ContractYears);
-        Assert.Equal(demand.Value, p.MonthlySalary);
+        Assert.Equal(demandThirds, p.MonthlySalaryThirds);
 
         var q = players[1];
         q.ContractYears = 3;

@@ -304,8 +304,9 @@ public class SquadDetailRulesTests
 
         var v = game.FinanceOverviewLoans(me);
         Assert.Equal(50_000 - 30_100, v.ManagerLoans);
-        Assert.Equal(50_000 * 25 / 1000 + (-30_100) * 25 / 1000, v.ManagerInterest); // 1.250 − 752 (−752,5 abgeschnitten)
-        Assert.Equal(498, v.ManagerInterest);
+        // In Drittel-DM: 150.000 · 25 / 1000 = 3.750, −90.300 · 25 / 1000 = −2.257 (−2.257,5 abgeschnitten); 1.493 / 3 = 497.
+        Assert.Equal((150_000 * 25 / 1000 + (-90_300) * 25 / 1000) / 3, v.ManagerInterest);
+        Assert.Equal(497, v.ManagerInterest);
     }
 
     /// <summary>

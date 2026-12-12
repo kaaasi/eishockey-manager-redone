@@ -48,10 +48,10 @@ public class RngTwinProbeTests
     private const int SeasonChanges = 4;
 
     [Theory]
-    [InlineData(false, 3, "DB2456B1E79B3EB3")]
-    [InlineData(true, 3, "F00F4A22237A02B0")]
-    [InlineData(false, 11, "F80D924EB0E4A1CE")]
-    [InlineData(true, 11, "FD787A66B47DE87F")]
+    [InlineData(false, 3, "25D1507B5DEC9E4A")]
+    [InlineData(true, 3, "B8742F28D399617B")]
+    [InlineData(false, 11, "EBC22474A6A7F5F7")]
+    [InlineData(true, 11, "DF144D65C2543EEA")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -59,8 +59,8 @@ public class RngTwinProbeTests
     }
 
     [GameDataTheory]
-    [InlineData(false, "02ADFDA4BE36F0CA")]
-    [InlineData(true, "945F9F50EECC5A61")]
+    [InlineData(false, "7565D2117E53DFBC")]
+    [InlineData(true, "D20FD74A9E28018D")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -165,7 +165,7 @@ public class RngTwinProbeTests
     // die Abdrücke vergleichbar bleiben; die Spielwirkung (Reihen der Live-Anzeige) prüft ZusehenWatchTests.
     // Manager.OneSeasonFlag (A847, Managerbyte 0x9744, nur Bestenliste) steht nicht im Abdruck.
     private static readonly HashSet<string> Excluded =
-        ["Id", "DressedCount", "LeaguePenaltyMinutes", "InsurancePremium", "InsuranceLocked", "PurchasePrice", "InjuryKind",
+        ["Id", "DressedCount", "LeaguePenaltyMinutes", "InsurancePremiumThirds", "InsuranceLocked", "PurchasePrice", "InjuryKind",
          "InjuryName", "HasNewMessage", "WatchMode", "WatchedLive", "OneSeasonFlag"];
 
     /// <summary>

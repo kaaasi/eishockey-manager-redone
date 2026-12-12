@@ -20,10 +20,11 @@ public sealed partial class GameState
     {
         ArgumentNullException.ThrowIfNull(manager);
         ArgumentNullException.ThrowIfNull(p);
-        if (p.InsurancePremium <= 0)
+        if (p.InsurancePremiumThirds <= 0)
             return 0;
-        var amount = (long)p.InsurancePremium * (careerEnd ? Contracts.CareerEndPayoutFactor : Contracts.InjuryPayoutFactor);
-        Book(manager, FinanceCategory.Versicherung, amount);
+        var thirds = (long)p.InsurancePremiumThirds * (careerEnd ? Contracts.CareerEndPayoutFactor : Contracts.InjuryPayoutFactor);
+        BookThirds(manager, FinanceCategory.Versicherung, thirds);
+        var amount = FinanceRules.ToMarks(thirds);
         Notify(manager, InsuranceMessage(p, amount, careerEnd));
         return amount;
     }

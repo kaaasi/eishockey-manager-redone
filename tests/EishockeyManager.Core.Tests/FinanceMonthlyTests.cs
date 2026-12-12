@@ -150,7 +150,7 @@ public class FinanceMonthlyTests
         Assert.Equal(-(expectedBase + 23_200), book.Current(FinanceCategory.Unterhalt) - unterhaltBefore);
         Assert.Equal(-23_200, book.Current(FinanceCategory.Gehaelter) - gehaelterBefore);
         Assert.Equal(expectedIncome + game.Ads(me).MonthlyIncome, book.Current(FinanceCategory.Sponsoren) - sponsorenBefore);
-        Assert.Equal(FinanceRules.StartMoney(me.Level) + book.CurrentTotal, me.Money);
+        Assert.Equal(FinanceRules.StartMoneyThirds(me.Level) + book.CurrentTotalThirds, me.MoneyThirds);
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public class FinanceMonthlyTests
         var booked = zinsenBefore - book.Current(FinanceCategory.Zinsen);
         var perDay = 23_360L * 3 / (DateTime.DaysInMonth(last.Year, last.Month) + 1);
         Assert.Equal(perDay * elapsedDays / 3, booked);
-        Assert.Equal(FinanceRules.StartMoney(me.Level) + book.CurrentTotal, me.Money);
+        Assert.Equal(FinanceRules.StartMoneyThirds(me.Level) + book.CurrentTotalThirds, me.MoneyThirds);
     }
 
     [Fact]

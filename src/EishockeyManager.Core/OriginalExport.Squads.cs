@@ -251,9 +251,9 @@ public sealed partial class GameState
         if (CurrentDay > 0 || Season > FirstSeason)
             s[0x1B] = 90; // [APPROX] +0x1A/+0x1B ungedeutet: nach dem ersten Tag meist 0/90, sonst 0x80/Wert (FILE05, FILE41)
         s[0x19] = (byte)((p.HiddenSkill1 & 0x0F) | ((p.HiddenSkill2 & 0x0F) << 4));
-        BitConverter.GetBytes((int)Math.Min(p.MonthlySalary * 3L, int.MaxValue)).CopyTo(s[0x28..]);
+        BitConverter.GetBytes(p.MonthlySalaryThirds).CopyTo(s[0x28..]);
         var price = (uint)Math.Min(p.PurchasePrice * 3L, 0x7FFF_FFFF) | (p.InsuranceLocked ? 0x8000_0000u : 0);
         BitConverter.GetBytes(price).CopyTo(s[0x2C..]);
-        BitConverter.GetBytes((int)Math.Min(p.InsurancePremium * 3L, int.MaxValue)).CopyTo(s[0x30..]);
+        BitConverter.GetBytes(p.InsurancePremiumThirds).CopyTo(s[0x30..]);
     }
 }

@@ -463,7 +463,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 66) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 67) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -601,7 +601,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `Manager.Level` | B | `0118+0` | Level |
 | `Manager.OneSeasonFlag` | U | `965B+0xE9` | Managerbyte DGROUP 0x9744 + 0x1AF · m, viertes Pokalbyte der Bestenliste (A847, Datei 0x29D23/0x5D351; Spur `einzelpunkte`, Schema 56); der Import liest es noch nicht: false `[APPROX]` |
 | `Manager.AutoLineupEnabled` | B | `0375+0` | „automatisch aufstellen“ des Managers: 0x375 + 2 · m (A936, Datei 0x426C4–0x426E4; Spur `aufstellung`, Schema 64); der Import liest 0x376 + 2 · m wie `Club._autoLineup` |
-| `Manager.Money` | B | `965B+0x18F` | Konto / 3 |
+| `Manager.MoneyThirds` | B | `965B+0x18F` | Konto in Drittel-DM (roh) |
 | `Manager.Name` | B | `965B+0x00` | Name |
 | `Manager.PowerPlayCounts` | B | `965B+0x177` | sechs Wörter (DGROUP 0x97D2 + 2 · k) |
 | `Manager.SeriesRecords` | B | `AB7B+0xF40` | DGROUP 0xBABB + 0x15 · m (4 Manager) |
@@ -622,11 +622,11 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `ManagerFinance.TalentSearch` | B | `965B+0xEC` | Restzähler; 0 → null |
 | `ManagerFinance.Youth` | B | `A075` | 0x15 Byte je Manager; Zeilen `YouthTeam` |
 | `ManagerFinance._homeStatistics` | B | `965B+0xED` | Zeilen `StadiumStatistics` |
-| `BankAccount.Credit` | B | `965B+0x19B` (+4 · 4 = +0x1AB) | Darlehen Bank (i = 4), Vorzeichen umkehren, / 3 (FILE08) |
-| `BankAccount.Savings` | A | `965B+0x19B` (+4 · 4 = +0x1AB) | positiver Bankeintrag (i = 4) / 3 `[APPROX]` (an keinem Stand belegt; Saldo wie im Remake Sparbuch − Kredit) |
+| `BankAccount.CreditThirds` | B | `965B+0x19B` (+4 · 4 = +0x1AB) | Darlehen Bank (i = 4), Vorzeichen umkehren, Drittel-DM roh (FILE08) |
+| `BankAccount.SavingsThirds` | A | `965B+0x19B` (+4 · 4 = +0x1AB) | positiver Bankeintrag (i = 4), Drittel-DM roh `[APPROX]` (an keinem Stand belegt; Saldo wie im Remake Sparbuch − Kredit) |
 | `FinanceBook._current` | N | – | 0 |
 | `FinanceBook._previous` | N | – | 0 |
-| `ManagerLoan.Amount` | B | `965B+0x19B` | Betrag / 3 |
+| `ManagerLoan.AmountThirds` | B | `965B+0x19B` | Betrag, Drittel-DM roh |
 | `ManagerLoan.Borrower` | B | `965B+0x19B` | Satz mit negativem Eintrag |
 | `ManagerLoan.Lender` | B | `965B+0x19B` | Index i des Eintrags |
 
@@ -670,14 +670,14 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `SponsorContract.Boards` | A | `C15B` | Bandenflächen 0–6 desselben Partners |
 | `SponsorContract.Cancellable` | B | `C15B+6` | Bit 0x80 „Kündbar.“ (A582, Datei 0x2713F; Spur `einzelpunkte`, Schema 58) |
 | `SponsorContract.Kind` | A | `C15B` | Flächenindex: 0–6 Bande, 7 Trikot, 8 Fernsehen, 9/10 Eis |
-| `SponsorContract.MonthlyAmount` | B | `C15B+0` | Betrag / 3 |
+| `SponsorContract.MonthlyAmountThirds` | B | `C15B+0` | Betrag in Drittel-DM (roh) |
 | `SponsorContract.MonthsLeft` | B | `C15B+5` | Restmonate |
 | `SponsorContract.OptionMonths` | B | `C15B+6` | Option (Bits 0–6) |
 | `SponsorContract.SignedRating` | B | `C15B+8` | Bewertung beim Angebot |
 | `SponsorContract.Sponsor` | B | `C15B+4` | Partner |
 | `SponsorOffer.Boards` | B | `C313+4` | Banden |
 | `SponsorOffer.Kind` | A | `C313` | Art aus dem Satzindex |
-| `SponsorOffer.MonthlyAmount` | B | `C313+0` | Betrag / 3 |
+| `SponsorOffer.MonthlyAmountThirds` | B | `C313+0` | Betrag in Drittel-DM (roh) |
 | `SponsorOffer.Months` | B | `C313+5` | Laufzeit |
 | `SponsorOffer.OptionMonths` | B | `C313+6` | Option |
 | `SponsorOffer.Rating` | B | `C313+8` | Bewertung (W / 10) |
@@ -690,7 +690,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `Stock.Name` | A | `D0F4` | feste Namen des Originals (Remake `FinanceStocks`) |
 | `Stock.Price` | B | `D0F4` (+0x48 · i + 0x46) | letztes Wort des Verlaufs (0xD13A) / 3 |
 | `StockHolding.Count` | B | `D214+4` | Stückzahl (32 · m + 8 · i) |
-| `StockHolding.PurchaseCost` | B | `D214+0` | Kaufpreis / 3 |
+| `StockHolding.PurchaseCostThirds` | B | `D214+0` | Kaufpreis, Drittel-DM roh |
 | `Message.Amount` | U | `D294` | Kreditwunsch: Feld im Satz nicht belegt; 0 |
 | `Message.Borrower` | U | `D294` | Kreditwunsch: nicht belegt |
 | `Message.Contract` | N | – | null (nur Spielstände vor Schema 7) |
@@ -786,10 +786,10 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `Player.InjuredGames` | B | `5DC3+0x0D` | Restdauer bei `+0x09` Bit 0x02 |
 | `Player.InjuryKind` | B | `5DC3+0x17` | Art 0–27 |
 | `Player.InsuranceLocked` | B | `5DC3+0x2C` | Bit 31 |
-| `Player.InsurancePremium` | B | `5DC3+0x30` | Prämie / 3 |
+| `Player.InsurancePremiumThirds` | B | `5DC3+0x30` | Prämie in Drittel-DM (roh) |
 | `Player.IsForeigner` | A | `far:8253+0x00` | Ausländerliste der Datenbank nach Namen |
 | `Player.Loan` | B | `5DC3+0x0C` | Leihe: `+0x0C` = Vereinssatz + 0x80 (em.exe `0x47920–0x47925`), Verleiher über die Vereinsabbildung; Laufzeit/Gehalt/Versicherung aus dem Leih-Kaderplatz (`[APPROX]`, Stammvertrag nicht belegt); sonst null (#688 R688S-02, A115: FILE44 VALLIERE `0xB9`, Pool `+0x1A` 4) |
-| `Player.MonthlySalary` | B | `5DC3+0x28` | Gehalt / 3 |
+| `Player.MonthlySalaryThirds` | B | `5DC3+0x28` | Gehalt in Drittel-DM (roh) |
 | `Player.Name` | B | `far:8253+0x00` | Name (17 Zeichen) |
 | `Player.NegotiationLock` | B | `5DC3+0x18` | Tage |
 | `Player.Notice` | B | `5DC3+0x18` | Bit 0x80 → Retiring (Test 0x4A6C7, R14HN-03), > 99 → Offered (Angebot des Spielers, 0x4A3AF; Saisonende 0x27D05 = 101), sonst None (Sperre, siehe `NegotiationLock`) |

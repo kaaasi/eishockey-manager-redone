@@ -376,9 +376,9 @@ public sealed class ClubStatisticsScreen : Screen
         var stats = game.Finance(manager).HomeStatisticsReadOnly;
         foreach (var (x, top) in AudienceBars(stats.Curve, stats.Games, game.RequiredAverage(manager)))
             s.VLine(x, top, 144 - top + 1, 4);
-        foreach (var (x, color) in AccountBar(manager.Money * 3))
+        foreach (var (x, color) in AccountBar(manager.MoneyThirds))
             s.VLine(x, 179, 10, color);
-        foreach (var (x, color) in DebtBar(game.TotalDebts(manager) * 3, manager.Money * 3))
+        foreach (var (x, color) in DebtBar(game.TotalDebts(manager) * 3, manager.MoneyThirds))
             s.VLine(x, 206, 10, color);
     }
 

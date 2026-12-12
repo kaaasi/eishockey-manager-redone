@@ -49,8 +49,10 @@ public class FinanceScreenTests
         Assert.Equal(count, screen.Amount);
         Press(d, FinanceScreen.LeftArrow);
         Assert.Equal(count, game.Finance(me).Holdings[1].Count);
-        var cost = count * price + FinanceRules.StockFee(count * price);   // Gebühr 1,5 % (em.exe Datei 0x5915F ff.)
-        Assert.Equal(FinanceRules.StartMoney(me.Level) - cost, me.Money);
+        // Gebühr 1,5 % auf den Umsatz in Drittel-DM (em.exe Datei 0x5915F ff.).
+        var value = 3L * count * price;
+        var cost = value + FinanceRules.StockFeeThirds(value);
+        Assert.Equal(FinanceRules.StartMoneyThirds(me.Level) - cost, me.MoneyThirds);
         Assert.Equal(FinanceScreen.SelectionKind.None, screen.Selected.Kind); // nach der Buchung ist nichts gewählt
         Assert.Null(screen.ActiveSide);
 
@@ -61,7 +63,7 @@ public class FinanceScreenTests
         Assert.Equal(count, screen.Amount);
         Press(d, FinanceScreen.RightArrow);
         Assert.Equal(0, game.Finance(me).Holdings[1].Count);
-        Assert.Equal(FinanceRules.StartMoney(me.Level) - cost + count * price - FinanceRules.StockFee(count * price), me.Money);
+        Assert.Equal(FinanceRules.StartMoneyThirds(me.Level) - cost + value - FinanceRules.StockFeeThirds(value), me.MoneyThirds);
     }
 
     /// <summary>Bank: rechts einzahlen mit „+“ in 1.000-DM-Schritten, links holen mit der Vorgabe Sparbuch (Datei 0x59872).</summary>

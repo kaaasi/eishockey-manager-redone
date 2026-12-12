@@ -319,12 +319,12 @@ public class TransferOriginalTests
         {
             foreach (var bid in market.Bids.Where(b => b.Listing.Seller == manager).ToList())
             {
-                var before = manager.Money;
+                var before = manager.MoneyThirds;
                 market.RollBid(game, bid); // A731: Höhe fällt erst beim Anklicken
-                var fee = TransferMarket.TransferFee(bid); // vor dem Wechsel: Restlaufzeit des Verkäufers
+                var fee = TransferMarket.TransferFeeThirds(bid); // vor dem Wechsel: Restlaufzeit des Verkäufers
                 if (market.Accept(game, bid) == TransferResult.Accepted)
                 {
-                    Assert.Equal(before + fee, manager.Money); // Gutschrift nach 0x49332
+                    Assert.Equal(before + fee, manager.MoneyThirds); // Gutschrift nach 0x49332 in Drittel-DM
                     sold++;
                 }
             }

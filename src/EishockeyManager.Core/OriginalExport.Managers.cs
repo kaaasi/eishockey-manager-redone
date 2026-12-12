@@ -93,10 +93,10 @@ public sealed partial class GameState
             OriginalExport.Write16(rec, F(0x173), f.SponsorRating);
             for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
                 OriginalExport.Write16(rec, F(0x177 + 2 * k), manager.PowerPlayCounts[k]);
-            OriginalExport.Write32(rec, F(OriginalSaveGame.ManagerAccountField), OriginalExport.Thirds(manager.Money));
+            OriginalExport.Write32(rec, F(OriginalSaveGame.ManagerAccountField), manager.MoneyThirds);
 
             // Darlehen +0x19B + 4 · i (i = 0–3 Manager, 4 Bank), negativ = Schuld, Drittel-DM.
-            var bank = OriginalExport.Thirds(f.Bank.Balance);
+            var bank = f.Bank.BalanceThirds;
             OriginalExport.Write32(rec, F(0x19B + 4 * 4), bank);
             OriginalExport.Write32(rec, ManagerField(OriginalImport.MarketRecord, 0x19B + 4 * m), -bank);
             bankAccount += bank;
@@ -122,7 +122,7 @@ public sealed partial class GameState
         for (var a = 0; a < Managers.Count && a < OriginalImport.MarketRecord; a++)
             for (var b = 0; b < Managers.Count && b < OriginalImport.MarketRecord; b++)
                 if (a != b)
-                    OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), OriginalExport.Thirds(ManagerLoanNet(a, b)));
+                    OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), ManagerLoanNetThirds(a, b));
         // [ORIGINAL] A402: Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
         // Sparbuch +300.000, FILE08 Kredit −2.103.000, Drittel-DM). [APPROX] Summe über die Manager: belegt ist nur je ein Manager
         // mit Bankeintrag.

@@ -638,7 +638,7 @@ public sealed class FinanceScreen : Screen
             var src = Widgets.HeadSource(other.Head);
             s.Blit(Assets.Image(0), new Rect(src.X + 1, src.Y + 1, head.W, head.H), head.X, head.Y);
             var self = Game.CurrentManager;
-            var balance = Game.LoanAmount(self, partners[i]) - Game.LoanAmount(partners[i], self);
+            var balance = Game.ManagerLoanNet(self, partners[i]);
             var interest = Game.ManagerLoanInterest(self, partners[i]);
             s.TextCentered(mini, CaptionCenter(i + 1), CaptionY1, ManagerText.Money(balance), SummaryValueColor(balance));
             s.TextCentered(mini, CaptionCenter(i + 1), CaptionY2, ManagerText.Money(interest) + "/M.", SummaryValueColor(interest));

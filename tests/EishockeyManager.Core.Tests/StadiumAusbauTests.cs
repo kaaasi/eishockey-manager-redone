@@ -271,7 +271,7 @@ public class StadiumAusbauTests
         var stadium = game.Finance(me).Stadium;
         long cumulative = 0;
         var started = 0;
-        var startMoney = me.Money;
+        var startMoney = me.MoneyThirds; // Drittel-DM wie cumulative
         var levels = Enumerable.Range(0, Stadium.FeatureCount).Select(i => stadium.Level((StadiumFeature)i)).ToArray();
         for (var year = 0; year < 4; year++)
         {
@@ -291,11 +291,11 @@ public class StadiumAusbauTests
                     && GameState.KeptInOberliga(game.History[^1], me.ClubIndex))
                 {
                     // Wie FinanceCalibrationTests – Konto = 400.000 DM + Prämien des 29. April ff.
-                    Assert.Equal(GameState.OberligaKeptMoney + game.Finance(me).Book.Current(FinanceCategory.Praemien), me.Money);
-                    cumulative += me.Money - (startMoney + cumulative + game.Finance(me).Book.CurrentTotal);
+                    Assert.Equal(GameState.OberligaKeptMoney * 3 + game.Finance(me).Book.CurrentThirds(FinanceCategory.Praemien), me.MoneyThirds);
+                    cumulative += me.MoneyThirds - (startMoney + cumulative + game.Finance(me).Book.CurrentTotalThirds);
                     keptSet = true;
                 }
-                Assert.Equal(startMoney + cumulative + game.Finance(me).Book.CurrentTotal, me.Money);
+                Assert.Equal(startMoney + cumulative + game.Finance(me).Book.CurrentTotalThirds, me.MoneyThirds);
                 for (var i = 0; i < Stadium.FeatureCount; i++)
                 {
                     // Die Stadionschäden 0x3CFA0 senken eine Stufe um eins
@@ -307,7 +307,7 @@ public class StadiumAusbauTests
             }
             Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
             Assert.Equal(-built, game.Finance(me).Book.Current(FinanceCategory.Bau));
-            cumulative += game.Finance(me).Book.CurrentTotal;
+            cumulative += game.Finance(me).Book.CurrentTotalThirds;
             TestSeason.KeepSquad(game, me);
             game.StartNextSeason();
         }

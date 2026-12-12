@@ -341,9 +341,9 @@ public sealed partial class GameState
         long debts = 0;
         for (var partner = 0; partner < Managers.Count; partner++)
             if (partner != index)
-                debts += Math.Max(0, LoanAmount(partner, index) - LoanAmount(index, partner));
-        debts += Math.Max(0, -Finance(manager).Bank.Balance);
-        return debts;
+                debts += Math.Max(0, LoanAmountThirds(partner, index) - LoanAmountThirds(index, partner));
+        debts += Math.Max(0, -Finance(manager).Bank.BalanceThirds);
+        return FinanceRules.ToMarks(debts); // [ORIGINAL] Summe der Drittel-DM-Felder, Anzeige / 3
     }
 }
 

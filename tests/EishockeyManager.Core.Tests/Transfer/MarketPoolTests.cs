@@ -432,12 +432,12 @@ public class MarketPoolTests
                 {
                     foreach (var bid in market.Bids.Where(b => b.Listing.Seller == manager).ToList())
                     {
-                        var before = manager.Money;
+                        var before = manager.MoneyThirds;
                         market.RollBid(game, bid); // A731: Höhe fällt erst beim Anklicken
-                        var fee = TransferMarket.TransferFee(bid);
+                        var fee = TransferMarket.TransferFeeThirds(bid);
                         if (market.Accept(game, bid) == TransferResult.Accepted)
                         {
-                            Assert.Equal(before + fee, manager.Money);
+                            Assert.Equal(before + fee, manager.MoneyThirds);
                             sold++;
                         }
                     }

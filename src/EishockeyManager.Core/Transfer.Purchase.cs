@@ -51,8 +51,8 @@ public sealed partial class TransferMarket
             || purchase.Offer > manager.Money || IsSquadFull(game, manager, listing.From))
             return NegotiationResult.Unfair;
         // [ORIGINAL] Datei 0x4786A: der Dialog 0x4A1DB rechnet am neuen Kaderplatz (Wert 0x4A0A7; A951).
-        var (result, newYears, newSalary) = Contracts.NegotiateTerms(game, manager, listing.Player, purchase.Years,
-            purchase.Salary, years, salary, demandFilled, purchase);
+        var (result, newYears, newSalaryThirds) = Contracts.NegotiateTerms(game, manager, listing.Player, purchase.Years,
+            checked(purchase.Salary * FinanceRules.ThirdsPerMark), years, salary, demandFilled, purchase);
         if (result != NegotiationResult.Accepted)
         {
             _ = ContractRules.LockDays(game.Random); // Wurf Datei 0x4AD3E aus dem gemeinsamen Strom
@@ -62,7 +62,7 @@ public sealed partial class TransferMarket
         var p = listing.Player;
         p.ContractYears = newYears;
         Contracts.ApplyInsurance(game, manager, p, insured, accepted: true, lockOnFailure: false);
-        p.MonthlySalary = newSalary;
+        p.MonthlySalaryThirds = newSalaryThirds;
         return result;
     }
 
