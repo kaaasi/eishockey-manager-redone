@@ -254,8 +254,8 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
 - **Status:** in Arbeit (PR #1275, Claude Code). Teil 1 begonnen: Vereinsfelder 0x1E–0x25 (Energie der Reihen), DGROUP 0xA88D
   (Anzeigereihen), 0xCAE3 (Block des Taktikbildschirms), 0x22C, 0x38B (DEB-Pokal-Finalist), Managerwert 965B+0xF0, Pokalrunden 0x5CF3/0x7AD, Monat 0xA8A0, 0xCFFB,
-  Freundschaftsspiele früherer Ämter (0xD0DB ff.) und Zug 0xA70E/0xA70D im Modus 1 gedeutet, nachgebildet und aus `Allowed` entfernt
-  (Schema 69; 64 → 48 Regeln).
+  Freundschaftsspiele früherer Ämter (0xD0DB ff.), Zug 0xA70E/0xA70D im Modus 1, Über-/Unterzahl des Satzes 5, Zeile 0x5CAB
+  (WM-K.-o., Freundschaftsspiel) und Satz 5 der Kaderplätze gedeutet, nachgebildet und aus `Allowed` entfernt (Schema 69; 64 → 41 Regeln).
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 4)
 
