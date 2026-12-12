@@ -379,6 +379,7 @@ public sealed partial class Club
     {
         (StrengthField(a), StrengthField(b)) = (b.Strength, a.Strength);
         (a.TeamValues, b.TeamValues) = (b.TeamValues, a.TeamValues);
+        SwapLineEnergy(a, b);
     }
 }
 

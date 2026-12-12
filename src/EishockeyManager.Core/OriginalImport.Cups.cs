@@ -186,7 +186,8 @@ public sealed partial class WorldCup
     /// Reihenfolge, Gruppen, Ergebnisse und K.-o.-Plätze aus dem HOK. [ORIGINAL] Gruppe g = Plätze 52 + 6g … (Satz, Regel 1;
     /// die Tausche 0x35EDD vertauschen die Sätze), Paarungen und Tore ab DGROUP 0xCED8/0xCDB8 + 0x24 · g, Termine 0x7AE, K.-o.-Plätze
     /// DGROUP 0x5D5B (24 Plätze wie <c>_slots</c>; FILE20: nach Halbfinale).
-    /// [APPROX] Tore der K.-o.-Spiele sichert das HOK nicht (0x5C4B ist nach jedem Termin leer): Sieger 1:0, Marke 0.
+    /// [ORIGINAL] Tore der K.-o.-Spiele in Zeile 3 von 0x5C4B (DGROUP 0x5CAB + 2 · Platz): Sieger vorn, Marken (+30) im Torbyte des
+    /// Siegers (<c>ExportOriginal</c>).
     /// </summary>
     internal void ImportOriginal(OriginalSaveGame save, int[] clubOf, IReadOnlyList<Club> clubs)
     {
@@ -220,20 +221,32 @@ public sealed partial class WorldCup
             _slots[2 * k + 1] = b[3 - k];
         }
         var saved = OriginalImport.CupSlots(save, 3);
+        var row = save.Block("5C4B").AsSpan(0x60);
         for (var stage = 0; stage < Math.Min(dates - GroupDates, 3); stage++)
         {
             var pairs = KnockoutPairings(stage);
             var games = new List<KnockoutMatch>();
+            var stageMarks = new List<int>();
             for (var k = 0; k < pairs.Count; k++)
             {
                 var (home, away) = pairs[k];
                 var winner = saved[8 * stage + 2 * k] < clubOf.Length ? clubOf[saved[8 * stage + 2 * k]] : -1;
                 if (winner != home && winner != away)
                     throw new InvalidDataException($"WM-K.-o. Termin {stage + 1}, Spiel {k + 1}: Sieger nicht in der Paarung.");
-                games.Add(new KnockoutMatch(days[GroupDates + stage], home, away, winner == home ? 1 : 0, winner == home ? 0 : 1));
+                int winnerByte = row[8 * stage + 2 * k], loserGoals = row[8 * stage + 2 * k + 1], marks = 0;
+                while (winnerByte > 29) // [ORIGINAL] Abzug je Marke wie Datei 0x31052–0x31061
+                {
+                    winnerByte -= 30;
+                    marks++;
+                }
+                var (homeGoals, awayGoals) = winner == home ? (winnerByte, loserGoals) : (loserGoals, winnerByte);
+                // Gleichstand mit Sieger (Penaltyschießen ohne Tordifferenz): Sieger nennen.
+                games.Add(new KnockoutMatch(days[GroupDates + stage], home, away, homeGoals, awayGoals,
+                    homeGoals == awayGoals ? winner : null));
+                stageMarks.Add(marks);
             }
             _knockout.Add(games);
-            _knockoutMarks.Add(games.Select(_ => 0).ToList());
+            _knockoutMarks.Add(stageMarks);
             for (var k = 0; k < 4; k++)
             {
                 _slots[8 * stage + 2 * k] = games[k].Winner;

@@ -60,7 +60,7 @@ public sealed partial class TransferMarket
         foreach (var club in game.Clubs)
             foreach (var listing in OwnListingsOutsideSquad(club).ToList())
             {
-                Unlist(listing);
+                Unlist(listing, game);
                 var p = listing.Player;
                 p.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
                 var at = club.Players.FindIndex(q => q.Role > p.Role);

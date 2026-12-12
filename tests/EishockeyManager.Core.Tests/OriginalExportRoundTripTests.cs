@@ -82,10 +82,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         return false;
     }
 
-    /// <summary>Kaderplätze des Nationalkaders (Satz 5) im Block 5DC3.</summary>
-    private static readonly int[] NationalSlots =
-        [.. Enumerable.Range(OriginalImport.NationalRecord * SlotsPerRecord, SlotsPerRecord)];
-
     /// <summary>Byte hinter dem Nullbyte des Namens im Original: Rest eines früheren, längeren Namens („SPIELER 1136“ o. ä.).</summary>
     private static bool BehindPoolName(Stand stand, int record, int at) =>
         at > NameBytes(stand.Original.Block("far:8253").AsSpan(record * OriginalSaveGame.PoolRecordLength, 0x12)).Length;
@@ -103,16 +99,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     private static readonly Rule[] Allowed =
     [
         // Kopf und Zähler
-        new("A88D", 0, 0, 3, "ungedeutet (ändert sich mit dem Spieltag)"),
-        new("CAE3", 0, 0, 5, "ungedeutet"),
         new("CC73", 0, 0, 0x2F, "Minuten-Vorgabe umgerechnet: Umrechnung aus 0xCC43 nicht belegt"),
-        new("021D", 0, 15, 15, "ungedeutet (nur Weltkugel)"),
-        new("A8A0", 0, 0, 0, "ungedeutet (meist der Monat)"),
-        new("A70E", 0, 0, 0, "Zug des Bundestrainers: Import setzt Manager 0 (Feldkarte, OriginalImport.ApplyOriginal)"),
-        new("A70D", 0, 0, 0, "Zug des Bundestrainers: 0xA70D = 0xA70E (Runde 23, abgleich-dosbox-22), Import setzt Manager 0",
-            If: (stand, _, _) => stand.Original.Block("A70E")[0] == OriginalImport.NationalRecord),
         new("0375", 0, 0, 11, "„automatisch aufstellen“ gesichert 0x376 + 2 · m: das Remake führt einen Wert (Feldkarte Club._autoLineup)"),
-        new("07A9", 0, 4, 4, "ungedeutet (0x7AD, laufende Pokalrunde?)"),
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
         new("5CCB", 0, 0, 35, "Tabellenfolge bei Gleichstand (vor dem ersten Spieltag Startordnung bzw. Vorsaison, LeagueTable.StartOrder)"),
         new("5D7B", 0, 0, 35, "Paarungen nach Saisonende bzw. in gepatchten Ständen (FILE13/FILE16: Datum ohne Spieltag)"),
@@ -121,11 +109,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("026C", 0, 0, 0x2F, "Kosten je Satz der Länder: Satzfolge ohne WM"),
         new("8257", 0x50, 0x49, 0x49, "Wert je Land (+0x49, Weltrangliste?) ungedeutet, Feldkarte _worldCupRankings U"),
         // Managersatz
-        new("965B", 0x1AF, 0xF0, 0xF0, "ungedeutet"),
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
-        new("far:9657", 0x3D, 0x1E, 0x25, "ungedeutet (Zufallswert 45–55, Folgebytes)"),
         new("far:9657", 0x3D, 0x26, 0x3A, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365) und ungedeutete Bytes"),
         // Pool und Kaderplätze
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
@@ -151,24 +137,20 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
         // vom Verdrängen eines fremden Poolsatzes durch einen Kaderspieler, dessen zweiter Poolsatz gleichen Namens auf dem Markt steht.
         new("far:8253", 33, 0x00, 0x11, "Name: Reste eines früheren Namens hinter dem Nullbyte (Export schreibt Nullbytes)", If: BehindPoolName),
-        // A093 (kaderplatz-werte): +0x02 = eingespielte Reihe (Player.PlayedLine); Satz 5 schreibt der Export nicht.
-        new("5DC3", 0x34, 0x02, 0x02, "Nationalkader: eingespielte Reihe des Satzes 5 (Restlücke) und ungenutzte Plätze",
-            If: (stand, slot, at) => NationalSlots.Contains(slot) || UnusedSlot(stand, slot, at)),
+        // Regeln „Nationalkader: eingespielte Reihe, Vereinswert der Tore“ und im Modus „nur Weltkugel“ „Vertrags- und Leihbyte, Tor- und
+        // Spielzähler, Spiele je Wettbewerb des Satzes 5“ entfallen: der Export schreibt Satz 5 wie einen Vereinsplatz (WriteSlot),
+        // +0x0C = 0x80 + Satz des Vereins (OriginalExport.Cups.cs).
         new("5DC3", 0x34, 0x1A, 0x1B, "ungedeutet (Kaderplatz; Markt: Sperre)"),
         // Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
         // in ungenutzten Plätzen, der Vereinswert der Tore im Nationalkader.
         new("5DC3", 0x34, 0x22, 0x27, "ungenutzte Kaderplätze: Reste der Vereinszähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlot),
-        new("5DC3", 0x34, 0x22, 0x27, "Nationalkader: Vereinswert der Tore (Satz 5) schreibt der Export nicht (Restlücke)", Records: NationalSlots),
-        // A607: Gehalt der Marktplätze übernimmt der Import; offen bleiben Satz 5 und ungenutzte Marktplätze.
-        new("5DC3", 0x34, 0x28, 0x2F, "Nationalkader: Gehalt; ungenutzte Marktplätze (Reste)",
-            If: (stand, slot, at) => NationalSlots.Contains(slot) || UnusedSlot(stand, slot, at)),
         // Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
         // Spieler nicht mehr auf (Reihe ohne eingesetzt zählt im Original weder im Spiel noch für 0x952C); ihre Reihe deckt +0x15 unten.
-        new("5DC3", 0x34, 0x10, 0x14, "Werte im Nationalkader: ein Wertesatz je Spieler (Feldkarte, Teil 4b)"),
-        new("5DC3", 0x34, 0x0E, 0x0E, "Tendenzwert 0 (nicht gesetzt) übernimmt die Stufe des Nachspielens"),
+        // Regeln „ungenutzte Marktplätze: Reste“ (+0x28–0x2F, +0x10–0x14), „Tendenzwert 0“ (+0x0E) und „verdeckte Werte der
+        // Marktplätze“ (+0x19) entfallen: ihre Treffer waren die Reste freigegebener Markt-Plätze hinter der Liste (0x425B6 mit
+        // letztem Platz 10), die Import und Export übernehmen (Transfer.MarketResidue.cs).
         // Pokale
         new("5CFB", 0, 0, 0x7F, "Reste älterer Pokalrunden hinter 0xFF (0x3489D) und K.-o.-Plätze vor dem fünften WM-Termin"),
-        new("5CF3", 0, 0, 7, "Runde ungenutzter Wettbewerbe"),
         new("CED8", 0, 0, 0x11F, "Füllpaare und Paarungen außerhalb laufender Gruppen"),
         new("CDB8", 0, 0, 0x11F, "Tore nicht ausgetragener Termine"),
         new("CD88", 0, 0, 0x2F, "Platzliste außerhalb laufender Gruppen"),
@@ -177,8 +159,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("CCF8", 0, 0, 0x2F, "Gruppentabelle je Platz/Teilnehmer nicht belegt"),
         new("CFFC", 0, 0, 0x17, "Teilnehmer abgeschlossener Gruppen"),
         new("CCA4", 0, 0, 0x0D, "Siegbyte 0x14 und Siege abgeschlossener Runden"),
-        new("CFF8", 0, 0, 3, "ungedeutet"),
-        new("5C4B", 0, 0, 0x7F, "Pokaltore des laufenden Tages (Reste)"),
+        // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und
+        // GameState.WorldCupRow.cs (Freundschaftsspiel).
         // Rest
         // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Übrig sind
         // Beträge in Plätzen hinter der Partnerliste der Art (Fernsehen: 5 Sender, Plätze 5–9; FILE09, FILE29–FILE31).
@@ -187,26 +169,18 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("C313", 10, 4, 9, "Werbeangebote mit Betrag 0 gelten als gelöscht (Import)"),
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
         new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),
-        new("D0DB", 0, 0, 7, "Freundschaftsspiele: Satzfolge der Länder"),
-        new("D0D3", 0, 0, 7, "Freundschaftsspiele: Satzfolge der Länder"),
-        new("D0CB", 0, 0, 7, "Freundschaftsspiele"),
-        new("D0C3", 0, 0, 7, "Freundschaftsspiele"),
-        new("038B", 0, 0, 0, "ungedeutet (ab dem ersten Saisonende 1)"),
         new("5DC3", 0x34, 0x03, 0x08, "ungenutzte Kadersätze und Marktplätze: Reste der Tor- und Spielzähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlotOrMarket),
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
         new("5DC3", 0x34, 0x16, 0x17, "Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen (Import liest beide nur mit Kennzeichen)"),
-        new("5DC3", 0x34, 0x19, 0x19, "verdeckte Werte der Marktplätze: ein Wertesatz je Spieler"),
         new("5DC3", 0x34, 0x09, 0x0D, "Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart", When.LaterSeason),
         // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). Kader von Satz 0 mit Import und Export
         // wie in den übrigen Modi; die Regel „Kader des Managervereins“ (0x00–0x33 aller Kaderplätze) entfällt und mit ihr die beiden
-        // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“. Übrig bleibt, was
-        // sie am Nationalkader (Satz 5) mitgedeckt hat:
-        new("5DC3", 0x34, 0x0B, 0x0C, "Nationalkader im Modus „nur Weltkugel“: Vertrags- und Leihbyte des Satzes 5 schreibt der Export nicht (Restlücke)", When.WorldOnly, Records: NationalSlots),
-        new("5DC3", 0x34, 0x01, 0x08, "Nationalkader im Modus „nur Weltkugel“: Tor- und Spielzähler des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
-        new("5DC3", 0x34, 0x20, 0x20, "Nationalkader im Modus „nur Weltkugel“: Spiele je Wettbewerb des Satzes 5 (WM-Spiele, Restlücke)", When.WorldOnly, Records: NationalSlots),
+        // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“; was
+        // sie am Nationalkader (Satz 5) mitgedeckt hat, schreibt der Export (OriginalExport.Cups.cs).
         // A671: Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
         // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
-        new("965B", 0x1AF, 0x177, 0x182, "Über-/Unterzahl des Nationalteams (Satz 5; Remake führt sie nur je Manager)", When.WorldOnly),
+        // Regel „Über-/Unterzahl des Nationalteams (Satz 5)“ entfällt: Import und Export übernehmen die Zähler auch ohne Amt
+        // (GameState.NationalPowerPlay.cs).
         new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
         // Folgesaison vor dem ersten Spieltag
         // Tabellensätze der Ligavereine stimmen vor dem ersten Spieltag (Bilanz 0, Ewige Werte, Platzfolgen übernommen); übrig bleiben

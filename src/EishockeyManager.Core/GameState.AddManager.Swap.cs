@@ -162,6 +162,7 @@ public sealed partial class Club
         (StrengthField(a), StrengthField(b)) = (b.Strength, a.Strength);
         (a.League, b.League) = (b.League, a.League);
         (a.TeamValues, b.TeamValues) = (b.TeamValues, a.TeamValues);
+        SwapLineEnergy(a, b);
         (a._tableRank, b._tableRank) = (b._tableRank, a._tableRank);
         (a.LeaguePenaltyMinutes, b.LeaguePenaltyMinutes) = (b.LeaguePenaltyMinutes, a.LeaguePenaltyMinutes);
         SwapContents(a._rankSlots, b._rankSlots);

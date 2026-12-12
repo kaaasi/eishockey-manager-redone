@@ -81,20 +81,42 @@ public sealed partial class GameState
                 break;
             if (!indexOf.TryGetValue(listing.Player, out var index))
                 continue;
-            var s = squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
-            WriteSlot(s, listing.Player, index, slotOf, null);
-            s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
-            // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
-            if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
-            {
-                s[0x09] |= 0x80;
-                s[0x16] = (byte)slotOf[bid.Buyer.Index];
-            }
-            BitConverter.GetBytes((int)Math.Min(listing.Price * 3, int.MaxValue)).CopyTo(s[0x2C..]);
+            WriteMarketSlot(squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
+                OriginalSaveGame.SquadSlotLength), listing, index, slotOf);
             if (listing.Seller is { } seller && Managers.ToList().IndexOf(seller) is var m and >= 0)
                 pool[index * OriginalSaveGame.PoolRecordLength + 0x1A] = (byte)m;
             k++;
         }
+        // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, Transfer.MarketResidue.cs).
+        for (; k <= TransferMarket.LastMarketSlot; k++)
+            TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
+                OriginalSaveGame.SquadSlotLength));
+    }
+
+    /// <summary>Markt-Platz eines Angebots (Satz 4): Kaderplatz des Spielers, +0x1A Sperre, offenes Gebot, +0x2C Preis.</summary>
+    private void WriteMarketSlot(Span<byte> s, TransferListing listing, int index, int[] slotOf)
+    {
+        WriteSlot(s, listing.Player, index, slotOf, null);
+        s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
+        // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
+        if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
+        {
+            s[0x09] |= 0x80;
+            s[0x16] = (byte)slotOf[bid.Buyer.Index];
+        }
+        BitConverter.GetBytes((int)Math.Min(listing.Price * 3, int.MaxValue)).CopyTo(s[0x2C..]);
+    }
+
+    /// <summary>
+    /// Bild des Markt-Platzes eines Angebots, wie der Export ihn schreibt; Rest beim Freigeben (Transfer.MarketResidue.cs).
+    /// Ohne Poolplatz bleibt es leer.
+    /// </summary>
+    internal byte[] MarketSlotImage(TransferListing listing)
+    {
+        var s = new byte[OriginalSaveGame.SquadSlotLength];
+        if (PoolIndices().TryGetValue(listing.Player, out var index))
+            WriteMarketSlot(s, listing, index, OriginalExport.Slots(this));
+        return s;
     }
 
     /// <summary>

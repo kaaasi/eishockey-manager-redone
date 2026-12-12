@@ -261,14 +261,21 @@ public sealed partial class GameState
     /// der Satz des Managervereins das Land). Je Manager <see cref="WriteLineupTeamValues"/> (dort der Hinweis auf noch nicht
     /// gezogene Teamwerte).
     /// </summary>
-    internal void UpdateManagerTeamValues()
+    internal void UpdateManagerTeamValues(bool storeManagerValue = false)
     {
         if (WorldOnly)
             return;
         foreach (var manager in ActiveManagers)
         {
             if (manager.ClubIndex is >= 0 and < NationalTeams.First)
-                WriteLineupTeamValues(Clubs[manager.ClubIndex]); // eine Rechnung mit dem Hinzufügen
+            {
+                var club = Clubs[manager.ClubIndex];
+                WriteLineupTeamValues(club); // eine Rechnung mit dem Hinzufügen
+                // [ORIGINAL] Schalter 1 (Datei 0x54FBF): auch der Managerwert DGROUP 0x974B (Manager.HokFields.cs).
+                if (storeManagerValue)
+                    manager.StoredManagerValue = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null),
+                        nineOrMore: !IsShortHanded(club)).ManagerValue;
+            }
         }
     }
 

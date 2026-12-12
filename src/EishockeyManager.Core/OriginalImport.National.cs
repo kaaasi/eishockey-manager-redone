@@ -32,6 +32,22 @@ public sealed partial class GameState
         // [APPROX] Der Zug gilt als nicht offen (wie nach der Migration 40 → 41): Es zählt der gesicherte Wert 0x380.
         _nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
         ApplyNationalCoachOffice(save, clubOf);
+        // [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 auch ohne Amt (GameState.NationalPowerPlay.cs).
+        var record5 = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177);
+        Span<int> residue = stackalloc int[PowerPlay.Count];
+        for (var k = 0; k < residue.Length; k++)
+            residue[k] = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(record5[(2 * k)..]);
+        SetNationalPowerPlayResidue(residue);
+        // [ORIGINAL] Plätze der Freundschaftsspiele hinter der Zahl DGROUP 0xD0C1 bzw. ohne Amt: Reste früherer Ämter
+        // (GameState.FriendlyResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
+        int count = NationalCoach is null ? 0 : save.Block("D0C1")[0];
+        for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
+        {
+            int home = save.Block("D0DB")[i], away = save.Block("D0D3")[i], homeGoals = save.Block("D0CB")[i], awayGoals = save.Block("D0C3")[i];
+            SetFriendlyResidue(i, i < count || (home | away | homeGoals | awayGoals) == 0 || home >= clubOf.Length || away >= clubOf.Length
+                ? null
+                : new FriendlyMatch(clubOf[home], clubOf[away], homeGoals, awayGoals, 0));
+        }
         var nationRecord = save.Block("far:9657").AsSpan(save.Block("06AC")[0] * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
         if (NationalCoach is not { } coach)
         {
@@ -58,8 +74,10 @@ public sealed partial class GameState
             if (index == 0 || !pool.TryGetValue(index, out var player) || coach.Contains(player))
                 continue;
             var e = OriginalImport.PoolEntry(save, index);
-            var club = Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
-                       ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
+            // [ORIGINAL] Satz 5 +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1); Pool +0x1D zeigt beim Nominierten das Land.
+            var club = (s[0x0C] & 0x80) != 0 && (s[0x0C] & 0x7F) < clubOf.Length ? clubOf[s[0x0C] & 0x7F]
+                : Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
+                  ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
             // A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
             // Spieler im Verein bzw. Pool behält seine Werte.
             var slot = player.CopyForNationalSlot();

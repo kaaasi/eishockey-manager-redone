@@ -192,6 +192,7 @@ public sealed partial class DebCup : ISeasonCompetition
         else
         {
             Winner = _rounds[round][0].Winner;
+            game.RecordDebCupFinal(_rounds[round][0]); // DGROUP 0x38B (GameState.MatchDayFields.cs)
             steps.Add(new TrophyStep(day, Core.Title.CupWinner, Winner!.Value));
         }
     }

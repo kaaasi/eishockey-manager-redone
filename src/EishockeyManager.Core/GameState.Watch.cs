@@ -141,6 +141,7 @@ public sealed partial class GameState
     internal void ShowWorldCupForNationalCoach()
     {
         _worldCupOptionBackup ??= Options.ShowWorldCup;
+        _worldCupOptionSaved = _worldCupOptionBackup.Value; // DGROUP 0x22C bleibt nach der Rückstellung stehen (GameState.MatchDayFields.cs)
         Options.ShowWorldCup = true;
     }
 

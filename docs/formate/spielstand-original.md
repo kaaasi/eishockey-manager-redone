@@ -179,10 +179,10 @@ Datei-Offsets gelten für jede Datei (feste Länge). Prüfsummen bei `0x08F09` (
 | `0x08EF7` | `A763` | 18 |  |
 | `0x08F0A` | `A75A` | 2 |  |
 | `0x08F0C` | `5CFB` | 128 | Pokalplätze 32 · Wettbewerb (0 DEB-Pokal; +0x60 K.-o.-Plätze WM bzw. Endrunde/Aufstiegsrunde) |
-| `0x08F8C` | `5CF3` | 8 | Pokalrunde je Wettbewerb (DEB-Pokal 1–5) |
+| `0x08F8C` | `5CF3` | 8 | Pokalrunde je Wettbewerb: +0 DEB-Pokal 1–5, +1 Europapokal (Auslosung 0x341AB: 1, alle Modi), +2 = 3 ab den ersten Play-offs (0x31934, Datei 0x3196A, nie gelöscht), +3 = 3 (Gruppenauslosung 0x30427); Export `OriginalExport.Cups.cs` |
 | `0x08F94` | `5CF0` | 3 |  |
 | `0x08F97` | `5CCB` | 36 | Tabelle: Vereinsindex je Liga × 12 + Platz |
-| `0x08FBB` | `5C4B` | 128 | Pokaltore des laufenden Tages (nach dem Eintragen gelöscht) |
+| `0x08FBB` | `5C4B` | 128 | Pokaltore des laufenden Tages (nach dem Eintragen gelöscht); Zeile 3 (`0x5CAB`) behält die Tore der WM-K.-o.-Termine (Sieger vorn, Marken +30 beim Sieger) bzw. vor dem ersten WM-Termin des letzten Freundschaftsspiels (0x30365); geleert von 0x30427 (WM-/Europapokal-Anmeldung, Beginn der Play-offs). Import und Export: `WorldCup`, `GameState._friendlyRow` (Schema 69) |
 | `0x0903B` | `07A9` | 8 | 0x7A9–0x7AB nächster Spieltag je Liga; 0x7AE WM-Termine, 0x7AF Europapokal-Termine, 0x7B0 Play-off-Runde (0–2) |
 | `0x09043` | `AB7B` | 5524 | Kopf-an-Kopf (+0), Serien (+0xA00), Rekordserien Manager (+0xF40), Rekordgegner (+0xF94), Rekorde (+0x1194) |
 | `0x0A5D7` | `021D` | 16 | Wettbewerbsschalter (0x227 DEB-Pokal) |
@@ -485,7 +485,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 68) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 69) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -531,7 +531,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.Clubs` | B | `far:9657` (150 Sätze) | 150 Vereine aus der Datenbank, Werte je Satz nach Regel 1 |
 | `GameState.Competitions` | A | `5CFB`, `CED8`, `A776`, `07A9+6` | DEB-Pokal, Europapokal, WM aus den Wettbewerbsblöcken (Zeilen der Wettbewerbe unten) |
 | `GameState.CurrentDay` | A | `03B7` | `03B7 − 1` (Regel 5) |
-| `GameState.CurrentManager` | B | `A70E` | Manager am Zug; 5 = Bundestrainer → `_nationalTurn` |
+| `GameState.CurrentManager` | B | `A70E` | Manager am Zug; 5 = Bundestrainer → `_nationalTurn`; Export im Modus „nur Weltkugel“ mit Bundestrainer 5 (Tagesende 0x555A3; FILE11, FILE18–FILE21) |
 | `GameState.CurrentRecord` | N | `Kopf` – | null (Import nur in der laufenden Saison); nach `03B7` > 232 aus Tabellen neu bilden `[APPROX]` |
 | `GameState.DayOpened` | A | `03B7` | true: Das HOK ist im Menü nach dem Tageswechsel zum Tag `03B7` − 1 gesichert (Tagesabschluss, Takt, Listenwechsel; #688, R688-04) |
 | `GameState.FinanceDay` | A | `03B7` | `CurrentDay` (Tagesabschluss zum gesicherten Tag ist gebucht, #688; vorher `CurrentDay − 1`); am Markierungstag `CurrentDay + 1` (zweiter Tageswechsel, Ladeeigenheit) |
@@ -583,7 +583,15 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._vacantNationalTactics` | A | `far:9657+0x26`, `A6FB+5`, `CAE9` (+0x30 · 5) | ohne Bundestrainer: Modi und Werte des Satzes 5, Anzeige „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B, +0x35–0x3A) |
 | `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
-| `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); Export unverändert nicht geschrieben |
+| `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); das Byte selbst schreibt der Export aus `GameState._worldCupOptionSaved` |
+| `GameState._worldCupOptionSaved` | B | `021D+15` | DGROUP 0x22C als Byte (Schema 69): 0x5541F schreibt 0x229 dorthin, gelöscht wird es nie (FILE18–FILE21, FILE47/FILE48: 1 nach der WM); Import und Export (`OriginalImport.Fields.cs`, `GameState.MatchDayFields.cs`) |
+| `GameState._shownRowHome` | B | `A88D` | DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe p (0x5353C, Datei 0x53830), 0xFF nach Beginn des Spieltagsablaufs 0x36B5D, 0 vor dem ersten (Schema 69, `GameState.MatchDayFields.cs`) |
+| `GameState._debCupRunnerUp` | B | `038B` | DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (0x34B76, Datei 0x34EDF; Schema 69); 0 vor dem ersten Endspiel |
+| `GameState._friendlyResidue` | B | `D0DB`, `D0D3`, `D0CB`, `D0C3` | Freundschaftsspiele früherer Ämter je Platz: 0x30E7B(0) setzt nur die Zahl `D0C1` auf 0 (Datei 0x30EBE), die Plätze bleiben (FILE21: Deutschland – Schweden 2:1 aus FILE19; Schema 69, `GameState.FriendlyResidue.cs`) |
+| `GameState._nationalPowerPlayResidue` | B | `965B+0x177` | Satz 5: Über-/Unterzahl-Zähler ohne Amt; weder Ernennung (Datei 0x55440 ff.) noch Saisonwechsel (Datei 0x5588E leert nur den Satz des Managers am Zug) leeren sie (FILE20 → FILE21; Schema 69, `GameState.NationalPowerPlay.cs`) |
+| `GameState._friendlyRow` | B | `5C4B+0x60` | Tore des letzten Freundschaftsspiels auf Platz 0/1 der Zeile 3 (0x30365), bis 0x30427 (WM-/Europapokal-Anmeldung, Beginn der Play-offs) oder ein WM-Termin sie überschreibt (FILE19: 2:1; Schema 69, `GameState.WorldCupRow.cs`) |
+| `GameState._dayRunMonth` | B | `A8A0` | DGROUP 0xA8A0: Monat (0-basiert) des letzten Tageslaufs (Datei 0x54D3E, 0x55573, 0x564D5; Schema 69, `GameState.MatchDayFields.cs`); in den gepatchten Ständen FILE13/FILE16 der Monat vor dem Verschieben |
+| `GameState._tacticsBlock` | B | `CAE3` | DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Datei 0x4832A liest, 0x48570 schreibt; Schema 69) |
 
 ### Zufallsströme des Originals
 
@@ -630,6 +638,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Manager.ClubIndex` | B | `965B+0x14` | Regel 1 |
 | `Manager.Dismissed` | U | `965B+0xF3` | Statusbyte, Bit für „entlassen“ nicht belegt; false (seit Schema 46 setzt es kein Weg des Spiels mehr, #688 R688S-03) |
 | `Manager.FinanceData` | B | `965B` | Zeilen `ManagerFinance` |
+| `Manager._storedManagerValue` | B | `965B+0xF0` | DGROUP 0x974B + 0x1AF · m: Managerwert, den 0x952C nur mit Schalter 1 schreibt (Tageslauf nach den Zügen, Datei 0x54FBF; 100 bei weniger als neun Spielern, sonst clamp(d / 5 + 20, 0, 40)); Spielstart 0 (Schema 69, `Manager.HokFields.cs`). `[APPROX]` Aufruf aus den Ligapaarungen im Spielablauf (Datei 0x4F1D5) nicht nachgebildet |
 | `Manager.Head` | B | `0178+m` | wie `ManagerSetup.Head` |
 | `Manager.Level` | B | `0118+0` | Level |
 | `Manager.OneSeasonFlag` | U | `965B+0xE9` | Managerbyte DGROUP 0x9744 + 0x1AF · m, viertes Pokalbyte der Bestenliste (A847, Datei 0x29D23/0x5D351; Spur `einzelpunkte`, Schema 56); der Import liest es noch nicht: false `[APPROX]` |
@@ -754,6 +763,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Club.Tactics` | B | `A6FB`, `A707`, `A701`, `CAE9` | Zeilen `Tactics` (Managervereine); sonst Automatik |
 | `Club.TeamValues` | B | `far:9657+0x17` | Zeilen `ClubTeamValues` |
 | `Club._autoLineup` | B | `0375+0` | 0x375 + 2 · m (aktuell); 0x376 + 2 · m sichert den Wert über die Spiele des Tages (re-runde-14.md, Taktik 375h) |
+| `Club._lineEnergy` | B | `far:9657+0x1E` | Energie der Reihen 0x1E + 4 · Teil + Reihe (Schema 69): 0 beim Spielstart, 90 nach 0x84D7(0) zu Beginn jedes Spieltagsablaufs 0x36B5D (Datei 0x36C4F), in Managerpaarungen die Energie nach dem Spiel; 0x1E zugleich dritter Formwurf der Wanderung 0x9D1B (Datei 0x09F31); am Vereinsplatz wie die Teamwerte (`Club.LineEnergy.cs`) |
 | `Club._dressed` | A | `5DC3+0x0A` | IDs der Spieler mit `+0x0A` = 1 |
 | `Club._dressedByHand` | A | `0375` | nicht „automatisch aufstellen“ |
 | `Club._rankSlots` | B | `8257` | DGROUP 0x828B + 0x50 · Satz, 44 Halbbytes |
@@ -870,6 +880,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `TransferMarket._databaseNames` | N | – | neu bilden |
 | `TransferMarket._freeAgents` | U | – | leer |
 | `TransferMarket._listings` | B | `5DC3` | Satz 4 (FILE05: 7 Plätze) |
+| `TransferMarket._marketResidue` | B | `5DC3` | Satz 4, Plätze ohne Poolindex (`+0x0F` = 0) bis Platz 10: Rest des zuletzt aufgerückten Platzes. em.exe 0x425B6 (Freigabe, letzter Platz 10) verschiebt die Plätze dahinter und setzt nur `+0x0F` des letzten auf 0 (Datei 0x4263C–0x426B2); FILE41 Platz 10, FILE43 Plätze 8–10, FILE44A/FILE46 Plätze 7–10 |
 | `TransferMarket._pool` | B | `far:8253` | 200 Sätze |
 | `TransferMarket._poolTurnBundesliga` | N | – | DGROUP 0x48FB liegt in keinem Block: 0 (wie nach Programmstart) |
 | `TransferMarket._poolTurnOberliga` | N | – | wie oben (0x48FD) |
@@ -920,7 +931,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `WorldCup.Winner` | U | – | Weltmeister: Ort nicht belegt; aus dem Endspiel |
 | `WorldCup._groups` | A | `far:9657`, `CED8` | Gruppe g = Sätze 52 + 6g … (Regel 1), Paarungen wie Europapokal (Wettbewerb 0) |
 | `WorldCup._knockout` | A | `5CFB` (+0x60 = Wettbewerb 3) | Paare ab DGROUP 0x5D5B |
-| `WorldCup._knockoutMarks` | U | – | Tore und Marken der WM-K.-o.-Spiele nicht im HOK (`5C4B` nach jedem Termin leer); Import 1:0, Marke 0 `[APPROX]` |
+| `WorldCup._knockoutMarks` | B | `5C4B+0x60` | Tore und Marken der WM-K.-o.-Spiele: Zeile 3, Platz 8 · Termin + 2 · Spiel, Sieger vorn, +30 je Marke im Torbyte des Siegers (0x30E7B, Datei 0x31045–0x3119B) |
 | `WorldCup._order` | U | – | Auslosungsfolge: nicht belegt; Indexfolge |
 | `WorldCup._nextOrder` | N | – | null: am 29. April gemischte Folge der nächsten Saison (0x35EDD, Datei 0x5644E; A825, Schema 55); ein HOK nach dem 29. April führt die Sätze schon getauscht |
 | `WorldCup._slots` | U | – | leer bis zur Auslosung |
@@ -941,13 +952,13 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `NationalCoach._turnOpen` | N | – | Zugzustand des Bundestrainers liegt nicht im Spielstand; Import `false`, der nächste Menüaufbau beginnt den Zug |
 | `NationalCoach.Manager` | B | `965B+0xEB` | Satz 5 (0x554B1); `D0BA` ist an allen Ständen 0 (Kennzeichen, siehe `GameState.NationalCoach`) |
 | `NationalCoach.Nation` | B | `06AC` | Land (Regel 1) |
-| `NationalCoach.PowerPlayCounts` | B | `965B+0x177` | Satz 5: sechs Wörter (DGROUP 0x97D2 + 5 · 0x1AF + 2 · k), Zähler des Landes mit Vereinsfeld 0x16 = 6 (A097, Schema 57) |
+| `NationalCoach.PowerPlayCounts` | B | `965B+0x177` | Satz 5: sechs Wörter (DGROUP 0x97D2 + 5 · 0x1AF + 2 · k), Zähler des Landes mit Vereinsfeld 0x16 = 6 (A097, Schema 57); ohne Amt `GameState._nationalPowerPlayResidue` (weder Ernennung noch Saisonwechsel leeren den Satz 5, FILE20 → FILE21), Import und Export auch ohne Amt (Schema 69) |
 | `NationalCoach.Tactics` | B | `A6FB+5` | Modi und Werte des Satzes 5 (`A707+5`, `CAE9+0xF0`) |
 | `NationalCoach._dressed` | A | `5DC3+0x0A` | Satz 5 |
 | `NationalCoach._friendlies` | B | `D0C1`, `D0DB`, `D0D3`, `D0CB`, `D0C3` | Zahl, je Spiel Heim, Gast, Heimtore, Gasttore (0x3C248–0x3C288; FILE19 Deutschland – Schweden 2:1) |
 | `NationalCoach._squad` | B | `5DC3` | Satz 5 |
-| `NationalSquadMember.Club` | B | `far:8253+0x1D` | Verein des Spielers |
-| `NationalSquadMember.Player` | B | `5DC3` | Satz 5: eigener Kaderplatz (Werte `+0x10`–`+0x13`, Zähler, Verletzung; A412, Schema 57) |
+| `NationalSquadMember.Club` | B | `5DC3+0x0C` | Satz 5 +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1); ohne Bit 0x80 Verein des Spielers bzw. Pool `+0x1D` |
+| `NationalSquadMember.Player` | B | `5DC3` | Satz 5: eigener Kaderplatz (Werte `+0x10`–`+0x13`, Zähler, Verletzung; A412, Schema 57); der Export schreibt ihn wie einen Vereinsplatz (`WriteSlot`), offen `+0x1A`/`+0x1B` |
 | `NationalSquadMember.Source` | B | `5DC3+0x0F` | Satz 5, Poolindex → Spieler im Verein bzw. Pool (A412) |
 | `FriendlyMatch.Away` | B | `D0D3` | Gast (Satzplatz, Regel 1; 0x3C260) |
 | `FriendlyMatch.AwayGoals` | B | `D0C3` | Gasttore (0x3C284, unteres Byte des Ergebnisses von 0x30365) |
