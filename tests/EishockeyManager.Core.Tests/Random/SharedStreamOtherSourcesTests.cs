@@ -149,7 +149,7 @@ public class SharedStreamOtherSourcesTests
     public void SeasonStart_Cups_DrawInOriginalOrderFromSharedStream()
     {
         var (game, _) = Create(5, null, 2);
-        game.WorldCup!.MixForNextSeason(new GameRandom(1)); // Stand nach dem 29. April (eigene Quelle: der Strom hier bleibt)
+        game.WorldCup!.MixForNextSeason(new LRandom(1)); // Stand nach dem 29. April (lrandom, eigene Quelle: der rand-Strom bleibt)
         var strength = game.Clubs.Where(c => c.Index >= EuropeanCup.FirstOpponent).ToDictionary(c => c.Index, c => SpectatorRules.Strength(game, c));
         var sim = OriginalStreamRandom.FromState(game.Random.Capture());
         var order = game.WorldCup.NextOrder!.ToList();
