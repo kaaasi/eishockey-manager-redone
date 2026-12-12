@@ -531,7 +531,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.Clubs` | B | `far:9657` (150 Sätze) | 150 Vereine aus der Datenbank, Werte je Satz nach Regel 1 |
 | `GameState.Competitions` | A | `5CFB`, `CED8`, `A776`, `07A9+6` | DEB-Pokal, Europapokal, WM aus den Wettbewerbsblöcken (Zeilen der Wettbewerbe unten) |
 | `GameState.CurrentDay` | A | `03B7` | `03B7 − 1` (Regel 5) |
-| `GameState.CurrentManager` | B | `A70E` | Manager am Zug; 5 = Bundestrainer → `_nationalTurn` |
+| `GameState.CurrentManager` | B | `A70E` | Manager am Zug; 5 = Bundestrainer → `_nationalTurn`; Export im Modus „nur Weltkugel“ mit Bundestrainer 5 (Tagesende 0x555A3; FILE11, FILE18–FILE21) |
 | `GameState.CurrentRecord` | N | `Kopf` – | null (Import nur in der laufenden Saison); nach `03B7` > 232 aus Tabellen neu bilden `[APPROX]` |
 | `GameState.DayOpened` | A | `03B7` | true: Das HOK ist im Menü nach dem Tageswechsel zum Tag `03B7` − 1 gesichert (Tagesabschluss, Takt, Listenwechsel; #688, R688-04) |
 | `GameState.FinanceDay` | A | `03B7` | `CurrentDay` (Tagesabschluss zum gesicherten Tag ist gebucht, #688; vorher `CurrentDay − 1`); am Markierungstag `CurrentDay + 1` (zweiter Tageswechsel, Ladeeigenheit) |

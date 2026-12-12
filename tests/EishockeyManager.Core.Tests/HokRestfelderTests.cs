@@ -19,7 +19,8 @@ public sealed class HokRestfelderTests
     /// den Managerwert 965B+0xF0 = 0 (FILE03 17, FILE14 100, FILE38 13). Runden 0x5CF3: ohne Pokal im Remake 0 statt 1 (FILE10
     /// Europapokal, FILE11 DEB-Pokal), 0x5CF5 = 0 statt 3 nach den ersten Play-offs (FILE14, FILE22); 0x7AD = 1 statt 0 in der
     /// zweiten Saison ohne DEB-Pokal (FILE21). 0xA8A0 = Monat statt Monat des letzten Tageslaufs (FILE13/FILE16: 0 statt 8), 0xCFFB = 0 statt
-    /// 0x10 nach dem Halbfinale der WM (FILE20), Freundschaftsspiele des letzten Amts 0 statt Deutschland – Schweden 2:1 (FILE21).
+    /// 0x10 nach dem Halbfinale der WM (FILE20), Freundschaftsspiele des letzten Amts 0 statt Deutschland – Schweden 2:1 (FILE21), Zug 0xA70E/0xA70D
+    /// = 0 statt 5 im Modus „nur Weltkugel“ (FILE11, FILE21).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE01.HOK")]
@@ -55,6 +56,8 @@ public sealed class HokRestfelderTests
         Assert.Equal(original.Block("07A9")[4], exported.Block("07A9")[4]);
         Assert.Equal(original.Block("A8A0")[0], exported.Block("A8A0")[0]);
         Assert.Equal(Convert.ToHexString(original.Block("CFF8")), Convert.ToHexString(exported.Block("CFF8")));
+        Assert.Equal(original.Block("A70E")[0], exported.Block("A70E")[0]);
+        Assert.Equal(original.Block("A70D")[0], exported.Block("A70D")[0]);
         foreach (var block in new[] { "D0DB", "D0D3", "D0CB", "D0C3" })
             Assert.Equal(Convert.ToHexString(original.Block(block)), Convert.ToHexString(exported.Block(block)));
     }
