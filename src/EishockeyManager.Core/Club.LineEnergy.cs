@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Energie der Reihen im Vereinssatz (Vereinsfelder 0x1E–0x25: 0x1E + 4 · Teil + Reihe, Teil 0 Abwehr, 1 Sturm, Reihe 0–3).
+/// Energie der Reihen im Vereinssatz (Vereinsfelder 0x1E–0x25: 0x1E + 4 · Teil + Reihe; Abwehr = Teil null, Sturm = eins; Reihe 0–3).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Die Bytes gehören zum Vereinsplatz und bleiben zwischen den Spielen stehen:
