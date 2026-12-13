@@ -409,6 +409,34 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Gehalt und Versicherungsprämie sind im HOK Drittel-DM (Kaderplatz +0x28, +0x30). Werte, die nicht durch 3 teilbar sind,
+    /// bleiben über Export und Import erhalten (kein Runden auf ganze DM); die Probe schützt Import und Export.
+    /// </summary>
+    [GameDataFact]
+    public void SalaryAndPremiumThirds_NotDivisibleByThree_SurviveRoundTrip()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var game = OriginalExportTests.NewGameForExport(database);
+        var club = game.Clubs[game.Managers[0].ClubIndex];
+        var expected = new List<(string Name, int Salary, int Premium)>();
+        var i = 0;
+        foreach (var p in club.Players)
+        {
+            p.MonthlySalaryThirds = 30_001 + 3 * i + i % 3;
+            p.InsurancePremiumThirds = i % 2 == 0 ? 0 : 1_000 + 3 * i + 1;
+            expected.Add((p.Name, p.MonthlySalaryThirds, p.InsurancePremiumThirds));
+            i++;
+        }
+        Assert.Contains(expected, e => e.Salary % 3 != 0);
+        Assert.Contains(expected, e => e.Premium % 3 != 0);
+        var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, Seed);
+        var actual = again.Clubs[again.Managers[0].ClubIndex].Players
+            .Select(p => (p.Name, p.MonthlySalaryThirds, p.InsurancePremiumThirds)).OrderBy(e => e).ToList();
+        Assert.Equal(expected.OrderBy(e => e).ToList(), actual);
+    }
+
+    /// <summary>
     /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel, passiver und aktiver Manager (Verträge verlängert); an jedem Saisonstart und
     /// am Ende der Hauptrunde ist die zweite Rundreise ohne Abweichung, und das Spiel läuft weiter.
     /// </summary>

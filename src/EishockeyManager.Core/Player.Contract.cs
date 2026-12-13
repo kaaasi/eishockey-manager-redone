@@ -445,8 +445,8 @@ public static class Contracts
 
     /// <summary>
     /// Prämie, die das Verhandlungsfenster beim Einschalten einträgt. [ORIGINAL] Datei 0x4AA9C–0x4AABF: Wert(Gehalt) (0x9D36 Art 1)
-    /// / 2, in Drittel-DM. [APPROX] Ganze DM (Datenmodell des Remakes, abgerundet; mindestens 1 DM, damit „versichert“ erhalten
-    /// bleibt). Rein, ohne Zufall.
+    /// / 2, in Drittel-DM (ein Vielfaches von 3, es wird nichts abgerundet). [APPROX] Mindestens 1 DM, damit „versichert“ erhalten
+    /// bleibt (das Original belegt den Fall Wert 0 nicht). Rein, ohne Zufall.
     /// </summary>
     public static int InsuranceOffer(GameState game, Manager manager, Player p)
     {
