@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4b: Spielerpool far:8253 und Transferliste
+/// Import eines Original-Spielstands: Spielerpool far:8253 und Transferliste
 /// (Kaderplätze DGROUP 0x5DC3, Satz 4). Fundstellen je Feld in der Feldkarte (<c>docs/formate/spielstand-original.md</c>,
 /// Abschnitt „Pool, Markt, Nationalkader, Nachrichten “).
 /// </summary>

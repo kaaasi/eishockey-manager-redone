@@ -448,7 +448,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
     /// <summary>
     /// Was der Import bekannt nicht zurückholt (Feldkarte): Managersatz +0xE6 (erreichte Pokalrunde; frühere DEB-Pokal-Runden kommen
-    /// nach dem Import aus dem Nachspielen, Teil 4c [APPROX]) und „eingesetzt“ (+0x0A) im Kader eines Managers mit gesperrtem Spieler
+    /// nach dem Import aus dem Nachspielen, [APPROX]) und „eingesetzt“ (+0x0A) im Kader eines Managers mit gesperrtem Spieler
     /// (Sperre: Feldkarte U; die Automatik setzt ihn nach dem Import ein und lässt dafür den letzten Ersatzspieler weg).
     /// </summary>
     private static bool KnownLoss(GameState game, string block, int offset)

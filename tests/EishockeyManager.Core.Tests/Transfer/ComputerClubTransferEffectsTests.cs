@@ -186,7 +186,7 @@ public class ComputerClubTransferEffectsTests
             Assert.Equal(TransferResult.Accepted, market.Offer(game, a, player));
             var listing = market.ListingOf(player)!;
             var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
-            // kaderplatz-werte: der neue Kaderplatz der Leihe zieht Belastung, Tendenz und Leihgehalt (0x477E7 → 0x42CB1).
+            // Der neue Kaderplatz der Leihe zieht Belastung, Tendenz und Leihgehalt (0x477E7 → 0x42CB1).
             _ = SquadSlotRules.Roll(twin);
             SquadSlotRules.ConsumeLoanSalary(twin);
             if (market.Bid(game, b, listing, listing.LoanFee, loan: true, out _, out var subsidy) == TransferResult.Accepted)
@@ -247,7 +247,7 @@ public class ComputerClubTransferEffectsTests
                     {
                         var buyer = bid.Buyer;
                         var before = buyer.TeamValues;
-                        // kaderplatz-werte: 0x47462 misst die Stärke am Kaderplatz; danach gelten die Poolwerte (0x474B1).
+                        // 0x47462 misst die Stärke am Kaderplatz; danach gelten die Poolwerte (0x474B1).
                         var strength = bid.Listing.Player.Strength;
                         if (market.Accept(game, bid) == TransferResult.Accepted)
                         {

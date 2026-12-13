@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4c: DEB-Pokal, Europapokal und WM aus dem HOK
+/// Import eines Original-Spielstands: DEB-Pokal, Europapokal und WM aus dem HOK
 /// statt aus dem Nachspielen. Zuordnung aus em.exe (Feldkarte <c>docs/formate/spielstand-original.md</c>, Abschnitt
 /// „Pokale und WM “):
 /// <list type="bullet">
@@ -55,7 +55,7 @@ public static partial class OriginalImport
 
 public sealed partial class GameState
 {
-    /// <summary>Teil 4c: Pokale und WM aus dem HOK; Wettbewerbe, die das Remake nicht führt (Spielmodus), entfallen.</summary>
+    /// <summary>Pokale und WM aus dem HOK; Wettbewerbe, die das Remake nicht führt (Spielmodus), entfallen.</summary>
     private void ApplyCups(OriginalSaveGame save, int[] clubOf)
     {
         DebCup?.ImportOriginal(save, clubOf);

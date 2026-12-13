@@ -20,7 +20,7 @@ VERBOTEN = re.compile(
     r"|\bR[0-9]+-[A-Z][0-9]"  # Entscheidungs-IDs wie R15-E4
     r"|\bReview [0-9]{4}-|\b(?:seit|bis|vor|ab|Seit|Bis|Vor|Ab|Stand|Neu in) Runde [0-9]+(?![0-9x])"
     r"|(?<![\w/.-])(?:" + SPUREN + r")(?:-[a-z0-9äöü]+)+(?![a-z0-9äöü-]|\.md)"  # Spurnamen wie kader-rest
-    r"|\bTeil [0-9]+\b"  # Teil 4 einer Spur
+    r"|\bTeil [0-9]+[a-z]?\b|\bkaderplatz-werte\b"  # Teil 4 einer Spur
     r"|Entscheidung (?:Leitstelle|Nutzer)|\bLeitstelle\b|Nachprüfung|\bRebase auf\b|\bFixlauf\b|\bMerge mit main\b"
     r"|\bRunde [0-9]+ \((?:[a-z]+-)"  # Projektrunde mit Spurname
     r"|\b[A-Z][0-9]{1,2} ?= ?[A-D]\b"  # Entscheidungs-ID wie E4 = B

@@ -109,7 +109,7 @@ public sealed class LiveSeitenUiTests
     }
 
     /// <summary>
-    /// Teil 3b: Ligaspieltag mit „Drittelpause 1.Liga“ und „Ergebnisse 1.Liga“ (Matrix 0 und 1): die Seite 7 0x4E8A3(Liga, 2,
+    /// Ligaspieltag mit „Drittelpause 1.Liga“ und „Ergebnisse 1.Liga“ (Matrix 0 und 1): die Seite 7 0x4E8A3(Liga, 2,
     /// Minute, 1) nach 20, 40 und 60 – Kopfzeile mit „n.MINUTE“, laufender Stand der Managerpaarung, ohne Knöpfe. Vor dem Teil rot:
     /// die Seite entfiel.
     /// </summary>
