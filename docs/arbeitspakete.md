@@ -278,7 +278,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   #1196, #1247, #1248 (Runde 35).
 - **Dateien:** je Issue; gemeinsame Dateien nur minimal.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** Go 11.12.2026, wartet auf Welle 3.
+- **Status:** Go 11.12.2026; Lauf 1 (PR #1286, Draft): erledigt #1203, #1249, #1259, #1270, #1272 (P3-1/P3-2), #1283, #1264 (P3-1),
+  #1189 (Ordnerwahl nebenläufig, Meldungszeile), #1284 bewertet (Tabelle bleibt, Begründung im Code). Offen: #1187 (Klickfläche des
+  Logos, Disassembly), #1221 (Pokal-/Play-off-Tage, DOSBox-Probe lokal), #1272 P3-3 (Spanne erst nach weiterer Zugablösung), #1189
+  Windows-Ordnerdialog (nicht prüfbar ohne Windows).
 
 **Ausblick (R30-D5 = A):** Runde 32 P2 (Emulator-Abgleich), Runde 33 P8, Runde 34 P5, Runde 35 P7, #1176, #1196, #1247, #1248,
 Generatorlauf, Abschluss, Testversion 0.91 (Release nur Windows); ab Runde 36 Befunde des Nutzers aus 0.91, dann v1.0.
