@@ -93,7 +93,7 @@ public class SaveGameTests
     //    _friendlyResidue (0xD0DB ff.), _nationalPowerPlayResidue (Satz 5 +0x177), _friendlyRow (0x5CAB),
     //    TransferMarket._marketResidue (Markt-Plätze hinter der Liste).
     // 70 GameState.Random entfällt; Computerkader-Ströme (ComputerSquadSource) aus OriginalRandom.
-    private const string ExpectedSchemaFingerprint = "TODO";
+    private const string ExpectedSchemaFingerprint = "2F001B3C7FCC04FF";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
