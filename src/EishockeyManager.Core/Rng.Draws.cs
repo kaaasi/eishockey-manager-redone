@@ -134,4 +134,10 @@ public static class DrawScopes
 
     /// <summary>Schritt 15: Saisonwechsel (Datei 0x55752–0x56660).</summary>
     public const string SeasonChange = "Saisonwechsel";
+
+    /// <summary>Unterbereich des Saisonwechsels: Oberliga-Austausch mit dem Zufallsverein <c>random(36, 41)</c> (Datei 0x56137–0x5636D, 0x56275).</summary>
+    public const string SeasonChangeExchange = "Oberliga-Austausch";
+
+    /// <summary>Unterbereich des Saisonwechsels: Länder- und Ligamischung 0x35EDD (Datei 0x5644E), Länder vor den Ligen.</summary>
+    public const string Mix = "Mischung";
 }

@@ -224,7 +224,7 @@ von `GameState.OriginalRandom` (Reporterzeile `[APPROX]` nach statt in der Minut
 0x56636–0x56661: je Manager am Zug 0x5D90D(1) für alle Manager, dann 0x3FB47(0)) ziehen die Einträge wie im Original aus dem
 rand-Strom; die Bewertung ist die des Managers am Zug (0x3F833 ohne Argument, schreibt 0x97CE) und gilt für dessen Angebote
 (`HighscoreRules.AddSeasonChangeEntries` in `GameState.StartSponsorSeason`; Ablage und Speichern in der Oberfläche ohne Zug). Protokolltest der Schritte 2–12 und des Saisonwechsels:
-`ZugprotokollTests` (Bereiche `DrawScopes`).
+`ZugprotokollTests` (Bereiche `DrawScopes`; im Saisonwechsel am 29. April die Teilschritte Oberliga-Austausch 0x56275, Wanderung, Mischung in dieser Folge).
 
 ## Teil 5 – #1219 Pool-Kondition am Saisonwechsel
 

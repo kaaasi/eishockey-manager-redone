@@ -441,7 +441,10 @@ public sealed partial class GameState
         // Beleg FILE92 → FILE93: Managerverein (Platz 12) bleibt auf Platz 12, EC BAD TÖLZ (Platz 11) geht, REV BREMERHAVEN rückt nach.
         // [APPROX] Spielstände aus der Zeit zwischen 13. und 29. April, die älter als diese Regel sind, haben schon gezogen: dann nicht erneut.
         if (record.LeftOberliga.Count == 0)
-            ExchangeOberliga(record.FinalTables[League.Oberliga], record);
+        {
+            using (Draws.Scope(DrawScopes.SeasonChangeExchange))
+                ExchangeOberliga(record.FinalTables[League.Oberliga], record);
+        }
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
         // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
         RecordSeasonStatistics();
@@ -449,19 +452,24 @@ public sealed partial class GameState
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
         // der Mischung (Datei 0x56448 vor 0x5644E), in der Satzfolge nach den Tauschen von Auf- und Absteigern
         // (SeasonFlow.LeagueSlots.cs, SeasonEndDriftOrder).
-        DriftSeasonEnd(record);
+        using (Draws.Scope(DrawScopes.Drift))
+            DriftSeasonEnd(record);
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, this);
         // A825: [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
-        if (WorldCup is { } worldCup)
-            worldCup.MixForNextSeason(OriginalRandom.LRandom);
-        else
-            Core.WorldCup.MixThrows(OriginalRandom.LRandom);
+        using (Draws.Scope(DrawScopes.Mix))
+        {
+            if (WorldCup is { } worldCup)
+                worldCup.MixForNextSeason(OriginalRandom.LRandom);
+            else
+                Core.WorldCup.MixThrows(OriginalRandom.LRandom);
+        }
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, this);
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
         // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht
         // 3 · 55 · 2 Würfe aus lrandom (die Länder stehen deshalb davor).
-        PrepareNextLeagueSlots(record);
+        using (Draws.Scope(DrawScopes.Mix))
+            PrepareNextLeagueSlots(record);
 
         // Im Modus „nur Weltkugel“ führt kein Manager einen Verein durch die Saison –
         // kein Platz, keine Prämie (Prämien gibt es nur aus der Vereinssaison).
