@@ -67,7 +67,9 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
   Original beim Aufbau des Hauptmenüs ändert (Kennzeichen „neue Nachricht“, Neuaufstellung mit „automatisch aufstellen“,
   Gehaltsfaktor je Managerzug; em.exe Datei 0x44E22), ist ein Ereignis im Spielkern: `GameState.OnMainMenu(manager, isReturn)` bzw.
   der Zuganfang in `GameState.HotSeat.cs`. Das Hauptmenü ruft es genau einmal je Aufbau auf und zeichnet nur (Nutzer E4 = B,
-  03.11.2026); keine weiteren Ausnahmen.
+  03.11.2026). Ebenso Ereignisse im Spielkern sind die Züge einer Benutzerwahl, die das Original aus dem gemeinsamen Zufall zieht:
+  Aufdecken der DEB-Pokal-Auslosung nach „Aber klar“ (`GameState.OnDebCupDrawLive`) und Zwinkern je live gezeigter Minute
+  (`LiveClock.ForGame`); Öffnen allein zieht nicht (Nutzer 13.12.2026). Keine weiteren Ausnahmen.
 - Neue Bildschirme für eine Menükachel ohne fremde Dateien anmelden (Name exakt wie in `Screens/MenuTiles.cs`):
 
   ```csharp
