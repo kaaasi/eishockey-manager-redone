@@ -228,7 +228,8 @@ public class NationalDayFormStrengthTests
 
     /// <summary>
     /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel im Modus „nur Weltkugel“, passiv (nur „auto“) und aktiv (dazu
-    /// Freundschaftsspiele). Je Saison ein neuer Satz 5 mit eigenen Zählern; Tagesform der Länder in 47 … 53, Einsatz 0x26 der
+    /// Freundschaftsspiele). Je Saison ein neues Amt; die Zähler des Satzes 5 laufen weiter (Ernennung und Saisonwechsel leeren sie
+    /// nicht, FILE20 → FILE21: 1,0,0,90,3,5); Tagesform der Länder in 47 … 53, Einsatz 0x26 der
     /// Länder in 0 … 100; Speichern und Laden behält Zähler und Einsatz.
     /// </summary>
     [Theory]
@@ -238,10 +239,11 @@ public class NationalDayFormStrengthTests
     {
         var game = CreateWorldOnly(seed: 17);
         var counted = 0;
+        var previous = new int[PowerPlay.Count];
         for (var change = 0; change < 4; change++)
         {
             var coach = Appoint(game);
-            Assert.All(coach.PowerPlayCounts, c => Assert.Equal(0, c));
+            Assert.Equal(previous, coach.PowerPlayCounts);
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
@@ -251,7 +253,8 @@ public class NationalDayFormStrengthTests
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
                 game.Continue();
             }
-            counted += coach.PowerPlayCounts.Sum();
+            counted += coach.PowerPlayCounts.Sum() - previous.Sum();
+            previous = [.. coach.PowerPlayCounts];
             foreach (var n in Nations)
             {
                 Assert.InRange(game.Clubs[n].TeamValues!.Value.DayForm, MatchEngine.DayFormMin, MatchEngine.DayFormMax);

@@ -142,7 +142,7 @@ public sealed partial class GameState
             BookThirds(manager, FinanceCategory.Transfers, compensationThirds);
         club.RemovePlayer(p);
         if (TransferMarket.ListingOf(p) is { } listing)
-            TransferMarket.Unlist(listing); // Altstand vor A380: Spieler noch im Kader
+            TransferMarket.Unlist(listing, this); // Altstand vor A380: Spieler noch im Kader
         TransferMarket.KeepLostSlot(p, Managers.ToList().IndexOf(manager)); // Pool +0x1A bleibt beim Manager
         p.ContractYears = 0;
         p.MonthlySalary = 0;

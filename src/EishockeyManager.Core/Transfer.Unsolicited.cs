@@ -179,7 +179,7 @@ public sealed partial class GameState
         if (!Managers.Contains(offer.Manager) || !club.Players.Contains(p) || p.OnLoan)
             return TransferResult.Impossible;
         if (TransferMarket.ListingOf(p) is { } listing)
-            TransferMarket.Unlist(listing); // Altstand vor A380: Spieler noch im Kader
+            TransferMarket.Unlist(listing, this); // Altstand vor A380: Spieler noch im Kader
         Book(offer.Manager, FinanceCategory.Transfers, offer.Amount);
         club.RemovePlayer(p);
         p.UnsolicitedOffer = null;

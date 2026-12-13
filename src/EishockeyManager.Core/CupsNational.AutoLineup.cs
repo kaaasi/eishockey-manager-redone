@@ -148,7 +148,7 @@ public sealed partial class GameState
         // [ORIGINAL] dieselbe Schleife Datei 0x54FA1–0x54FC4 ruft 0x952C(m, 1) erst für die Managersätze, dann für Satz 5;
         // nur an Tagen mit Ereignis (sonst Sprung Datei 0x54D5C an der Schleife vorbei).
         if (IsListChangeDay(Day))
-            UpdateManagerTeamValues();
+            UpdateManagerTeamValues(storeManagerValue: true);
         UpdateNationalTeamValues();
     }
 }

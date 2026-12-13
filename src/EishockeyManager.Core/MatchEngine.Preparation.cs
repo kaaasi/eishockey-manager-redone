@@ -80,6 +80,7 @@ public static partial class MatchEngine
     /// </summary>
     private static void KeepMatchFields(GameState game, Club club, LiveTeam team)
     {
+        game.Clubs[club.Index].KeepLineEnergy(team); // Vereinsfelder 0x1E–0x25 (Club.LineEnergy.cs)
         if (IsNation(club))
         {
             game.NationFieldTactics(club.Index).RecordMatchFields(team.Effort, team.AttackLevel);

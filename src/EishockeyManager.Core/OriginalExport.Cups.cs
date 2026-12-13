@@ -41,16 +41,33 @@ public sealed partial class GameState
                 w.Block("CED8")[0x90 + 0x24 * g + 6 * d + 4] = 61;
                 w.Block("CED8")[0x90 + 0x24 * g + 6 * d + 5] = 63;
             }
-        w.Block("5CF3")[3] = 3; // [APPROX] DGROUP 0x5CF6: an allen Ständen 3
+        // [ORIGINAL] Runde je Wettbewerb DGROUP 0x5CF3: Die Auslosung 0x341AB setzt die Runde des Wettbewerbs auf 1 (Datei 0x346B3),
+        // in allen Spielmodi beim Spielstart und im Saisonwechsel – auch ohne Pokalspiele im Remake (Modus „nur Weltkugel“: DEB-Pokal
+        // 1, FILE11, FILE93; Europapokal an allen Ständen 1, FILE10/FILE29 „nur Fahne“). Die Rundenzahl des DEB-Pokals schreibt
+        // DebCup.ExportOriginal. 0x5CF5 = 3 setzt nur der Beginn der Play-offs 0x31934(0) (Datei 0x3196A) und löscht niemand: ab den
+        // ersten Play-offs 3 (FILE22, FILE44 nach der Hauptrunde, FILE14/FILE17 Folgesaison), ohne Vereinssaison 0 (FILE93).
+        // 0x5CF6 = 3 setzt jede Gruppenauslosung 0x30427 (Datei 0x3042E), also schon beim Spielstart.
+        w.Block("5CF3")[0] = 1;
+        w.Block("5CF3")[1] = 1;
+        w.Block("5CF3")[2] = (byte)(!WorldOnly && (Season > FirstSeason || Playoffs is not null) ? 3 : 0);
+        w.Block("5CF3")[3] = 3;
         foreach (var at in new[] { 24, 30 })
         {
             w.Block("CD88")[at + 4] = 4;
             w.Block("CD88")[at + 5] = 5;
         }
-        w.Block("07A9")[4] = 1;
+        // [ORIGINAL] DGROUP 0x7AD: Kopie der DEB-Pokalrunde, die nur 0x3489D schreibt (Datei 0x348E2); der Saisonwechsel setzt sie auf
+        // 0 (FILE14, FILE21, FILE93), der Spielstart auf 1. Ohne DEB-Pokal im Remake (Modus „nur Weltkugel“) bleibt es dabei; sonst
+        // DebCup.ExportOriginal.
+        w.Block("07A9")[4] = (byte)(Season > FirstSeason ? 0 : 1);
         DebCup?.ExportOriginal(w, slotOf, this);
         EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
         WorldCup?.ExportOriginal(w, slotOf, Clubs);
+        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
+        {
+            w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
+            w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
+        }
         if (!WorldOnly && Playoffs is { } playoffs)
             playoffs.ExportOriginal(w, slotOf);
         for (var g = 0; g < Math.Min(RelegationGroups.Count, 2); g++)
@@ -86,6 +103,13 @@ public sealed partial class GameState
             WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
         w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(_nationalAutoLineupSaved ? 1 : 0);
         w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
+        // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (GameState.FriendlyResidue.cs); das laufende Amt überschreibt sie.
+        for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
+            if (FriendlyResidue(i) is { } old)
+                WriteFriendly(w, slotOf, i, old);
+        // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (GameState.NationalPowerPlay.cs).
+        for (var kind = 0; kind < PowerPlay.Count; kind++)
+            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, NationalPowerPlayCounts[kind]);
         if (NationalCoach is not { } coach)
             return;
         rec[national + 0x14] = (byte)slotOf[coach.Nation];
@@ -98,22 +122,21 @@ public sealed partial class GameState
         var friendlies = coach.Friendlies.Take(NationalCoach.MaxFriendlies).ToList();
         w.Block("D0C1")[0] = (byte)friendlies.Count;
         for (var i = 0; i < friendlies.Count && i < 8; i++)
-        {
-            w.Block("D0DB")[i] = (byte)slotOf[friendlies[i].Home];
-            w.Block("D0D3")[i] = (byte)slotOf[friendlies[i].Away];
-            w.Block("D0CB")[i] = OriginalExport.Byte(friendlies[i].HomeGoals);
-            w.Block("D0C3")[i] = OriginalExport.Byte(friendlies[i].AwayGoals);
-        }
+            WriteFriendly(w, slotOf, i, friendlies[i]);
 
         var indexOf = PoolIndices();
         var squad = w.Block("5DC3");
         var pool = w.Block("far:8253");
         var k = 0;
-        foreach (var player in coach.Squad.Select(s => s.Player))
+        foreach (var (player, club) in coach.Squad)
         {
             if (k >= NationalCoach.MaxSquad || !indexOf.TryGetValue(player, out var index))
                 continue;
             var s = squad.AsSpan(OriginalImport.NationalRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
+            // [ORIGINAL] Satz 5 ist ein eigener Kaderplatz mit Zählern, Vertrag und Werten wie bei den Vereinen (A412, ApplySlot).
+            WriteSlot(s, player, index, slotOf, club: null);
+            // [ORIGINAL] +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1).
+            s[0x0C] = (byte)(0x80 | (slotOf[club] & 0x7F));
             s[0x0F] = (byte)index;
             s[0x10] = OriginalExport.Byte(player.Condition);
             s[0x11] = OriginalExport.Byte(player.Technique);
@@ -133,6 +156,15 @@ public sealed partial class GameState
     /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
     /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
     /// </summary>
+    /// <summary>[ORIGINAL] Freundschaftsspiel auf Platz <paramref name="i"/>: Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB, Gasttore 0xD0C3.</summary>
+    private static void WriteFriendly(OriginalSaveWriter w, int[] slotOf, int i, FriendlyMatch match)
+    {
+        w.Block("D0DB")[i] = (byte)slotOf[match.Home];
+        w.Block("D0D3")[i] = (byte)slotOf[match.Away];
+        w.Block("D0CB")[i] = OriginalExport.Byte(match.HomeGoals);
+        w.Block("D0C3")[i] = OriginalExport.Byte(match.AwayGoals);
+    }
+
     private void WriteMessages(OriginalSaveWriter w)
     {
         var block = w.Block("D294");
@@ -224,8 +256,6 @@ public sealed partial class EuropeanCup
         var teams = w.Block("CFFC");
         for (var i = 0; i < _draw.Count && i < 8; i++)
             teams[8 + i] = w.Block("5CFB")[0x20 + i] = (byte)slotOf[_draw[i]]; // [ORIGINAL] Auslosung auch in 0x5D1B (FILE01)
-        if (_draw.Count > 0)
-            w.Block("5CF3")[1] = 1;
         var dates = 0;
         for (var g = 0; g < _groups.Count && g < 2; g++)
         {
@@ -247,7 +277,7 @@ public sealed partial class WorldCup
 {
     /// <summary>
     /// Gruppen (Wettbewerb 0, Gruppe g = Sätze 52 + 6g, also <see cref="Order"/>), Paarungen/Tore 0xCED8/0xCDB8 + 0x24 · g, Termine
-    /// 0x7AE, K.-o.-Plätze 0x5D5B (24 wie <c>_slots</c>). [APPROX] Tore der K.-o.-Spiele führt das HOK nicht.
+    /// 0x7AE, K.-o.-Plätze 0x5D5B (24 wie <c>_slots</c>), Tore der K.-o.-Spiele in Zeile 3 von 0x5C4B.
     /// </summary>
     internal void ExportOriginal(OriginalSaveWriter w, int[] slotOf, IReadOnlyList<Club> clubs)
     {
@@ -259,11 +289,28 @@ public sealed partial class WorldCup
         }
         dates += _knockout.Count;
         w.Block("07A9")[5] = (byte)dates;
+        // [ORIGINAL] DGROUP 0xCFFB: Anfang der laufenden K.-o.-Runde in 0x5D5B. Die Anmeldung von WM und Europapokal setzt es auf 0
+        // (Datei 0x30EC8, 0x313D8), jede K.-o.-Runde der WM vor dem Endspiel (0x7AE = 5, 6) zählt es um 8 weiter (Datei 0x311C5);
+        // FILE20 nach dem Halbfinale: 0x10.
+        w.Block("CFF8")[3] = (byte)(8 * Math.Clamp(dates - GroupDates, 0, 2));
         if (_groups.Count == 0)
             return;
         var slots = w.Block("5CFB");
         for (var i = 0; i < _slots.Length; i++)
             slots[0x60 + i] = _slots[i] is { } c ? (byte)slotOf[c] : OriginalImport.CupSlotEnd;
+        // [ORIGINAL] Tore der K.-o.-Termine in Zeile 3 (DGROUP 0x5CAB + 8 · Termin + 2 · Spiel): 0x30E7B trägt sie ein, tauscht bei
+        // Gastsieg Tore und Plätze (Sieger vorn, Datei 0x310A6–0x310FA) und schiebt die Marken (+30) ins Torbyte des Siegers
+        // (Datei 0x31100–0x31137); vor dem Endspiel leert es die Plätze des nächsten Termins (Datei 0x3119B). FILE20 nach dem
+        // Halbfinale: 5:3 4:3 5:2 8:1 | 37:4 66:5 4:0 5:4.
+        var row = w.Block("5C4B");
+        for (var stage = 0; stage < _knockout.Count; stage++)
+            for (var k = 0; k < _knockout[stage].Count && k < 4; k++)
+            {
+                var m = _knockout[stage][k];
+                var (winner, loser) = m.Winner == m.Home ? (m.HomeGoals, m.AwayGoals) : (m.AwayGoals, m.HomeGoals);
+                row[0x60 + 8 * stage + 2 * k] = (byte)(winner + 30 * MarksOf(stage, k));
+                row[0x60 + 8 * stage + 2 * k + 1] = (byte)loser;
+            }
     }
 }
 

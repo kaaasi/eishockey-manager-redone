@@ -225,6 +225,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         if (date < 0 || Winner is not null)
             return;
         var random = game.Random; // Gemeinsamer Strom
+        game.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (GameState.WorldCupRow.cs)
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
 

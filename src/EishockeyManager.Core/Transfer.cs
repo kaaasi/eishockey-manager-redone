@@ -491,6 +491,7 @@ public sealed partial class TransferMarket
         // (Über-/Unterzahl 0, Belastung und Tendenz neu, Zähler aus dem Pool; vom Manager mit Strafen und Verletzung, 0x4787D–0x478CB);
         // bei der Leihe kopiert 0x47907 den Markt-Platz darüber, verbraucht ist der Zufall (Belastung, Tendenz); das Leihgehalt des
         // neuen Platzes bleibt (Datei 0x4783A, 0x47929 A118, Contracts.LoanSalary).
+        var lastImage = LastMarketSlotImage(game); // Markt-Platz 10 vor dem neuen Kaderplatz (Transfer.MarketResidue.cs)
         var start = newSlot ?? SquadSlotRules.Roll(game.Random);
         var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, game.Random) : 0;
         if (!loan)
@@ -498,7 +499,7 @@ public sealed partial class TransferMarket
         game.Book(manager, FinanceCategory.Transfers, -offer);
         if (listing.Seller is { } seller)
             game.Book(seller, FinanceCategory.Transfers, offer);
-        Move(listing, game.Clubs[manager.ClubIndex], loan, managerSquad: true);
+        Move(game, listing, game.Clubs[manager.ClubIndex], loan, managerSquad: true, lastImage);
         if (loan)
             listing.Player.MonthlySalary = loanSalary;
         // [ORIGINAL] Datei 0x4781B–0x47833: +0x2C des neuen Kaderplatzes = Gebot (Kauf und Leihe), Bit 31 bleibt.
@@ -508,10 +509,12 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>Spieler wechselt vom bisherigen Verein in den Kader des Käufers.</summary>
-    private void Move(TransferListing listing, Club to, bool loan, bool managerSquad)
+    private void Move(GameState game, TransferListing listing, Club to, bool loan, bool managerSquad, byte[]? lastImage = null)
     {
         var p = listing.Player;
         var from = listing.From;
+        if (_listings.Contains(listing))
+            ShiftMarketResidue(game, lastImage);
         _listings.Remove(listing);
         _bids.RemoveAll(b => b.Listing == listing);
         if (listing.FromPool)
@@ -586,7 +589,7 @@ public sealed partial class TransferMarket
     /// (<see cref="TransferResult.SquadFull"/>, Meldung der Kaderplatz-Anlage 0x42CB1).
     /// Altstände (vor A380 noch im Kader) verlieren nur den Markt-Platz.
     /// </summary>
-    public TransferResult Withdraw(TransferListing listing)
+    public TransferResult Withdraw(TransferListing listing, GameState? game = null)
     {
         if (!_listings.Contains(listing) || listing.Seller is null)
             return TransferResult.Impossible;
@@ -598,13 +601,15 @@ public sealed partial class TransferMarket
             PlayerFactory.InsertSlot(club, listing.Player, managerSquad: true);
             club.RenumberPlayers();
         }
-        Unlist(listing);
+        Unlist(listing, game);
         return TransferResult.Accepted;
     }
 
     /// <summary>Entfernt einen Markt-Platz samt Geboten, ohne den Spieler zu bewegen.</summary>
-    internal void Unlist(TransferListing listing)
+    internal void Unlist(TransferListing listing, GameState? game)
     {
+        if (_listings.Contains(listing))
+            ShiftMarketResidue(game);
         _listings.Remove(listing);
         _bids.RemoveAll(b => b.Listing == listing);
     }
@@ -647,7 +652,7 @@ public sealed partial class TransferMarket
         // [ORIGINAL] Datei 0x47483: Teamwerte des bietenden Vereins steigen (0x58DC), vor der Gutschrift 0x4748A.
         game.StrengthenBuyer(bid.Buyer, bid.Listing.Player);
         game.BookThirds(seller, FinanceCategory.Transfers, TransferFeeThirds(bid));
-        Move(bid.Listing, bid.Buyer, loan: false, managerSquad: false); // Bieter ist nie ein Managerverein (oben)
+        Move(game, bid.Listing, bid.Buyer, loan: false, managerSquad: false); // Bieter ist nie ein Managerverein (oben)
         return TransferResult.Accepted;
     }
 

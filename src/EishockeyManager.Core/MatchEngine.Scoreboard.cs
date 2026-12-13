@@ -218,7 +218,10 @@ public static partial class MatchEngine
         }
         if (!WatchedLive(game, home) && !WatchedLive(game, away))
             return null;
-        return board.Add(home.Index, away.Index);
+        var row = board.Add(home.Index, away.Index);
+        if (row is not null)
+            game.RecordShownRow(board.Rows.Count - 1, home.Index); // DGROUP 0xA88D (GameState.MatchDayFields.cs)
+        return row;
     }
 
     /// <summary>

@@ -398,6 +398,7 @@ public sealed partial class GameState
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Titles.cs)
+        ApplyInterpretedFields(save, clubOf); // (OriginalImport.Fields.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         var current = save.Block("A70E")[0];
@@ -438,6 +439,9 @@ public sealed partial class GameState
             var club = Clubs[clubOf[slot]];
             var value = MatchEngine.ComputerTeamValue(club);
             club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
+            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Club.LineEnergy.cs).
+            for (var i = 0; i < Club.LineEnergyFields; i++)
+                club.SetStoredLineEnergy(i, r[0x1E + i]);
             if (WorldOnly && IsClubManaged(club.Index))
             {
                 // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens

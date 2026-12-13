@@ -146,7 +146,7 @@ public sealed partial class GameState
 
         SeatAddedSquad(Clubs[clubIndex], setup, random);
         SetWatchMode(Clubs[clubIndex], evict: true, WatchLive); // [ORIGINAL] Datei 0x29C1C vor dem Platztausch
-        TransferMarket.RemoveListingsOfAddedClub(Clubs[clubIndex]);
+        TransferMarket.RemoveListingsOfAddedClub(this, Clubs[clubIndex]);
 
         // [ORIGINAL] Datei 0x29C3B–0x29CF7 nach Kader und Markt, vor den Startwerten. Ausgeschlossen sind nur die Vereine der
         // Manager mit kleinerer Nummer (Datei 0x29C9B–0x29CC3); ein gewählter Verein einer späteren Zeile kann getroffen werden,
@@ -286,10 +286,10 @@ public sealed partial class TransferMarket
     /// der Platz freigegeben (0x425B6, Argumente 1, 10) und die Suche beginnt von vorn. Im Remake: Markt-Plätze vom Managerverein
     /// entfallen samt Geboten, ein Poolspieler wird wieder frei (wie <see cref="RemoveMarketSlot"/>).
     /// </summary>
-    internal void RemoveListingsOfAddedClub(Club club)
+    internal void RemoveListingsOfAddedClub(GameState game, Club club)
     {
         for (var k = _listings.Count - 1; k >= 0; k--)
             if (_listings[k].From == club && _listings[k].Seller is null)
-                RemoveMarketSlot(k);
+                RemoveMarketSlot(game, k);
     }
 }

@@ -59,7 +59,11 @@ public sealed class TacticsScreen : Screen
     private bool? _autoAtOpen;
     private int _block;
 
-    public TacticsScreen(ScreenHost host, Screen back) : base(host) => _back = back;
+    public TacticsScreen(ScreenHost host, Screen back) : base(host)
+    {
+        _back = back;
+        _block = Math.Clamp(host.Game?.TacticsBlock(false) ?? 0, 0, Tactics.Blocks - 1); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x4832A)
+    }
 
     /// <summary>Taktik eines anderen Teams (Nationalteam) mit eigenem Weg zur Aufstellung.</summary>
     public TacticsScreen(ScreenHost host, Screen back, Func<Tactics> tactics, Func<Screen> lineup, AutoLineupSwitch? auto = null)
@@ -68,6 +72,7 @@ public sealed class TacticsScreen : Screen
         _tactics = tactics;
         _lineup = lineup;
         _auto = auto;
+        _block = Math.Clamp(host.Game?.TacticsBlock(true) ?? 0, 0, Tactics.Blocks - 1);
     }
 
     /// <summary>
@@ -156,7 +161,10 @@ public sealed class TacticsScreen : Screen
 
         for (var b = 0; b < Tactics.Blocks; b++)
             if (BlockTab(b).Contains(x, y))
+            {
                 _block = b;
+                Host.Game?.SetTacticsBlock(_tactics is not null, b); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x48570)
+            }
 
         if (Step(GoalieArrows, x, y) is { } g)
             SetAutoSetting(Math.Clamp((AutoSetting ? 0 : 1) - g, 0, 1) == 0); // zwei Werte „AUTOM.“, „MANUELL“ (DGROUP 0x5306), kein Umlauf

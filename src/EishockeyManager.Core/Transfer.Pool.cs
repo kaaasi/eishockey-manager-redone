@@ -944,7 +944,7 @@ public sealed partial class TransferMarket
             if (IsHeld(_listings[k]))
                 held++;
             else
-                RemoveMarketSlot(k);
+                RemoveMarketSlot(game, k);
         }
 
         var n = TransferPoolRules.MarketSlots - held;
@@ -955,7 +955,7 @@ public sealed partial class TransferMarket
             {
                 if (IsHeld(_listings[cx]))
                     continue;
-                RemoveMarketSlot(cx);
+                RemoveMarketSlot(game, cx);
             }
 
             PoolSlot? slot = null;
@@ -1008,9 +1008,10 @@ public sealed partial class TransferMarket
     private static bool IsHeld(TransferListing listing) => listing.Seller is not null;
 
     /// <summary>Entfernt den Markt-Platz k (die folgenden rücken auf) und gibt einen Poolspieler frei.</summary>
-    private void RemoveMarketSlot(int k)
+    private void RemoveMarketSlot(GameState game, int k)
     {
         var listing = _listings[k];
+        ShiftMarketResidue(game);
         _listings.RemoveAt(k);
         _bids.RemoveAll(b => b.Listing == listing);
         if (listing.FromPool && SlotOf(listing.Player) is { Owner: PoolOwner.Market } slot)

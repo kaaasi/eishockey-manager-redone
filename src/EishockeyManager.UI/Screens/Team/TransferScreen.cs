@@ -182,7 +182,7 @@ public sealed class TransferScreen : Screen
                 {
                     if (Market.Bids.FirstOrDefault(b => b.Listing == l) is { } bid)
                         OpenBid(bid);
-                    else if (Market.Withdraw(l) is var back && back != TransferResult.Accepted)
+                    else if (Market.Withdraw(l, Game) is var back && back != TransferResult.Accepted)
                         Say(TransferMarket.Message(back));
                     return;
                 }
@@ -350,7 +350,7 @@ public sealed class TransferScreen : Screen
     {
         _dialog = null;
         if (d.Kind == TransferDialog.DialogKind.Sale && d.Listing is not null)
-            Market.Withdraw(d.Listing); // „Behalten“
+            Market.Withdraw(d.Listing, Game); // „Behalten“
         else if (d.Kind == TransferDialog.DialogKind.Bid)
         {
             Market.Decline(d.Bid!);
