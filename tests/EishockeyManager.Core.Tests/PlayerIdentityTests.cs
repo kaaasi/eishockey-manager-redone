@@ -50,7 +50,7 @@ public class PlayerIdentityTests
         Assert.Contains(game.ValidatePlayerIdentity(), m => m.Contains("mehrfach"));
         own.Players.Remove(twice);
 
-        var withoutId = PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, new Random(1));
+        var withoutId = PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1));
         own.Players.Add(withoutId);
         Assert.Contains(game.ValidatePlayerIdentity(), m => m.Contains("ungültige ID 0"));
         own.Players.Remove(withoutId);
@@ -67,7 +67,7 @@ public class PlayerIdentityTests
     {
         var game = TestGames.Create();
         var before = game.NextPlayerId;
-        var talent = PlayerFactory.CreateTalent(game, "TALENT", PlayerRole.Forward, 50, new Random(1));
+        var talent = PlayerFactory.CreateTalent(game, "TALENT", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1));
         Assert.Equal(before, talent.Id);
         Assert.Equal(before + 1, game.NextPlayerId);
     }

@@ -85,7 +85,7 @@ public class ReiheBeiSpielbeginnTests
         var seen = new HashSet<(int, int)>();
         for (var seed = 0; seed < 12; seed++)
         {
-            MatchEngine.PlayWithEvents(game, managed, opponent, MatchCompetition.League, knockOut: false, new Random(seed));
+            MatchEngine.PlayWithEvents(game, managed, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
             var lines = (managed.Tactics.MatchDefenseLine, managed.Tactics.MatchAttackLine);
             seen.Add(lines);
             Assert.InRange(lines.MatchDefenseLine, 0, 3);
@@ -97,7 +97,7 @@ public class ReiheBeiSpielbeginnTests
         Assert.Contains(seen, l => l != (0, 0));
 
         var before = (other.Tactics.MatchDefenseLine, other.Tactics.MatchAttackLine);
-        MatchEngine.PlayWithEvents(game, other, game.Clubs[5], MatchCompetition.League, knockOut: false, new Random(1));
+        MatchEngine.PlayWithEvents(game, other, game.Clubs[5], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.Equal(before, (other.Tactics.MatchDefenseLine, other.Tactics.MatchAttackLine));
     }
 

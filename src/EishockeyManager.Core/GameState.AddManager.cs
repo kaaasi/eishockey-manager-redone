@@ -73,7 +73,7 @@ public sealed partial class GameState
     /// 0x4575B–0x45761). Alle Prüfungen laufen vor der ersten Änderung; <c>Setup.Managers</c> und <see cref="Managers"/>
     /// bleiben gleich lang.
     /// <para>Zufall (A464): Vereinswahl, Kader, Platztausch und Startwerte ziehen aus dem gemeinsamen
-    /// Strom <see cref="Random"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
+    /// Strom <see cref="OriginalRandom"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
     /// je Kaderplatz Poolindex, 0x42CB1 mit Energie und Tendenz, +0x19, Alter; dann Platztausch; dann je Platz Kondition, Technik,
     /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe (A464): Die
     /// Werbeangebote des Neuen (<see cref="RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
@@ -130,7 +130,7 @@ public sealed partial class GameState
     {
         setup.Level = Setup.Level;
         setup.StartStrength = Setup.StartStrength;
-        var random = Random; // A464: gemeinsamer Strom, siehe AddManager
+        var random = OriginalRandom; // A464: gemeinsamer Strom, siehe AddManager
         var randomPick = setup.ClubIndex is null;
         var clubIndex = setup.ClubIndex ?? NewGame.PickRandomClub(Clubs, Setup.StartLeague, setup.StartStrength,
             Managers.Select(m => m.ClubIndex).Concat(reserved).ToHashSet(), random);
@@ -213,7 +213,7 @@ public sealed partial class GameState
     /// gezogenen, auch einen vergebenen); ist keiner frei, bleibt der Platz leer. Die Spieler des bisherigen Computerkaders
     /// verlassen das Spiel (im Original hat ein Computerverein keine Spieler).
     /// </summary>
-    private void SeatAddedSquad(Club club, ManagerSetup setup, Random random)
+    private void SeatAddedSquad(Club club, ManagerSetup setup, RandomSource random)
     {
         foreach (var old in club.Players.ToList())
             club.RemovePlayer(old);
@@ -251,7 +251,7 @@ public sealed partial class GameState
     /// Startwerte, Preis und Gehalt des Startkaders ([ORIGINAL] Datei 0x29DA4–0x29EF7, nach dem Platztausch; siehe
     /// <see cref="SeatAddedSquad"/>), dann Rückennummern und Aufstellung.
     /// </summary>
-    private void RollAddedStartValues(Manager manager, Club club, ManagerSetup setup, Random random)
+    private void RollAddedStartValues(Manager manager, Club club, ManagerSetup setup, RandomSource random)
     {
         // dieselbe Schleife wie beim Spielstart (Datei 0x29DA4–0x29EF7); der erste Wurf ist die
         // Kondition (+0x10), der zweite die Technik (+0x11) – vorher vertauscht.
@@ -260,7 +260,7 @@ public sealed partial class GameState
         club.Lineup.AutoFill(club.Players);
     }
 
-    private static PoolSlot? DrawFreeSlot(IReadOnlyList<PoolSlot> pool, PlayerRole role, int low, int high, Random random)
+    private static PoolSlot? DrawFreeSlot(IReadOnlyList<PoolSlot> pool, PlayerRole role, int low, int high, RandomSource random)
     {
         bool Free(PoolSlot s) => s.Owner == PoolOwner.Free && s.Player.Role == role && s.Index <= NationalFirstIndex - 1;
         for (var attempt = 0; attempt < 1000; attempt++)

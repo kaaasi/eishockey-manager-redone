@@ -28,7 +28,7 @@ public class ListedReturnFullSquadTests
     /// <summary>Füllt den Kader mit Stürmern (stehen hinter jedem Verteidiger) bis <paramref name="count"/>.</summary>
     private static void FillSquad(GameState game, Club club, int count)
     {
-        var random = new Random(club.Players.Count);
+        var random = OriginalRandom.FromSeed(club.Players.Count);
         for (var i = 0; club.Players.Count < count; i++)
         {
             var p = PlayerFactory.CreateTalent(game, $"FUELLER{i}", PlayerRole.Forward, 50, random);

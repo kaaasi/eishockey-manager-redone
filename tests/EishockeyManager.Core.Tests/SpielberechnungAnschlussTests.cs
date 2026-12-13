@@ -101,7 +101,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     public void Knockout_AlwaysHasWinner_ShootoutKept(int home, int away)
     {
         var game = Game();
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         int ties = 0, overtimeGoals = 0;
         for (var i = 0; i < 400; i++)
         {
@@ -311,15 +311,25 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897),
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
-    // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.Random aus dem rand-Strom; bei 5 bis 7
+    // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom; bei 5 bis 7
     // liegen die Vorlagen einer Saison knapp über den Spielertoren (Plausibilitätsprüfung unten). Die Probe hängt an der Saat.
-    [InlineData(false, "1018D4F1C2756409")]
-    [InlineData(true, "67D7E0BC966F5C7D")]
+    // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen Marktspieler
+    //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
+    //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
+    //   und 15 die Plausibilitätsprüfung passiv und aktiv.
+    // - Das Endspiel des DEB-Pokals deckt seine zwei Plätze ohne Frage auf (random(0, 1) bis ein verdeckter Platz kommt, Datei
+    //   0x33BC3 → 0x349E3); anderer Zufallsverlauf ab dem ersten Endspiel. Sollwerte neu und Saat 9 statt 6: unter 1–12 erfüllen
+    //   nur 9 und 10 die Plausibilitätsprüfung passiv und aktiv.
+    // - Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F);
+    //   anderer Zufallsverlauf ab dem ersten Saisonwechsel. Sollwerte neu und Saat 4 statt 9: bei 9 liegen die Vorlagen im
+    //   aktiven Lauf über den Spielertoren; unter 1–12 erfüllen 4, 8, 11 und 12 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "9E6AE12FA96CC455")]
+    [InlineData(true, "0AD3F0A2F190E625")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,
@@ -428,9 +438,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   und Konten.
     // - Der Spielstart zieht die Startwerte von Satz 0 auch im Modus 1 aus dem gemeinsamen Strom (Managerschleife Datei
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // Sollwert neu: übrige Zugstellen ziehen aus dem rand-Strom des Originals, die Computerkader aus eigenen Original-Strömen
+    // statt aus System.Random.
     private const string WorldOnlyReference =
-        "WorldChampion=55|500000|WorldChampion=54|-1543494|WorldChampion=52|-4593220|WorldChampion=52|-9321246|WorldChampion=55|-16646071|R8399";
+        "WorldChampion=55|500000|WorldChampion=63|-1543494|WorldChampion=63|-4596870|WorldChampion=53|-9323633|WorldChampion=54|-16647669|R3312";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

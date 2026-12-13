@@ -71,7 +71,7 @@ public class FinanceTests
     [Fact]
     public void Stocks_HistoryIsFilledAtStartAndEndsAtStartPrice()
     {
-        var market = StockMarket.Create(new Random(1));
+        var market = StockMarket.Create(OriginalRandom.FromSeed(1));
         Assert.Equal(4, market.Stocks.Count);
         Assert.All(market.Stocks, s =>
         {
@@ -135,9 +135,9 @@ public class FinanceTests
         var home = game.Clubs[2];
         var away = game.Clubs[3];
         stadium.TicketPrice = 8;
-        var cheap = game.Spectators(home, away, stadium, 1, new Random(1));
+        var cheap = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(1));
         stadium.TicketPrice = 30;
-        var expensive = game.Spectators(home, away, stadium, 1, new Random(1));
+        var expensive = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(1));
         Assert.True(cheap > expensive);
     }
 }

@@ -102,18 +102,19 @@ public sealed class GoalSceneCallTests
 
     /// <summary>
     /// Abnahme C3: Ganzer Spieltag mit Managerpaarung über den Live-Bildschirm, Torszenen an (Darstellung 1, jede Chance
-    /// mit Szene) ergibt denselben Spielstand wie <see cref="GameState.Continue"/> ohne Anzeige bei gleicher Darstellung
-    /// (der Kern zieht die Szenen nur bei Darstellung ≠ 0). Spielstand der Kopfzeile = Stand vor der Chance.
+    /// mit Szene). Spielstand der Kopfzeile = Stand vor der Chance. [ORIGINAL] Das Zwinkern je live gezeigter Minute zieht aus
+    /// dem gemeinsamen lrandom-Strom (Datei 0x37C8C), der Spielstand unterscheidet sich also von <see cref="GameState.Continue"/>
+    /// ohne Anzeige. Vorher rot: beide gleich (Zwinkern aus eigener Quelle).
     /// </summary>
     [GameDataFact]
-    public void MatchDayWithGoalScenes_EqualsWithoutDisplay()
+    public void MatchDayWithGoalScenes_WinkDrawsShiftState()
     {
         var run = PlayFirstDay(liveMode: 1, replays: 0);
         Assert.True(run.Chances > 0);
         Assert.Equal(run.Chances, run.Scenes);
         Assert.Equal(run.Scenes, run.Requests.Count);
         Assert.All(run.Requests, r => Assert.False(r.Continuous));
-        Assert.Equal(Reference(1), run.Save);
+        Assert.NotEqual(Reference(1), run.Save);
 
         // Kopfzeile: Tore steigen nur um die Tore der vorherigen Szenen.
         var (home, away) = (0, 0);
@@ -127,10 +128,10 @@ public sealed class GoalSceneCallTests
 
     /// <summary>
     /// Wiederholung: „r“ während der Szene → dieselbe Szene noch einmal, höchstens drei Abläufe je Chance
-    /// ([ORIGINAL] <c>DGROUP 0xCC35</c>, Datei 0x54055); Spielstand unverändert gleich ohne Anzeige.
+    /// ([ORIGINAL] <c>DGROUP 0xCC35</c>, Datei 0x54055); Spielstand gleich wie ohne Wiederholung.
     /// </summary>
     [GameDataFact]
-    public void Replay_AtMostThreeTimes_SameScene_EqualsWithoutDisplay()
+    public void Replay_AtMostThreeTimes_SameScene_EqualsWithoutReplay()
     {
         var once = PlayFirstDay(liveMode: 1, replays: 1);
         Assert.Equal(2 * once.Scenes, once.Requests.Count);
@@ -145,7 +146,7 @@ public sealed class GoalSceneCallTests
                 Assert.Equal(a.Scene.Frames.Select(f => (f.Camera, f.Puck, f.Sound)), b.Scene.Frames.Select(f => (f.Camera, f.Puck, f.Sound))); // dieselbe Szene
             }
         }
-        var reference = Reference(1);
+        var reference = PlayFirstDay(liveMode: 1, replays: 0).Save;
         Assert.Equal(reference, once.Save);
         Assert.Equal(reference, always.Save);
     }

@@ -21,9 +21,8 @@ public readonly record struct MatchSide(int Strength, int Skaters = OriginalMatc
 /// <list type="bullet">
 /// <item>[ORIGINAL] Zwei Zufallsfunktionen: <c>random(a, b)</c> (C-<c>rand</c>, Datei 0xC037) und eine eigene Folge
 ///   (Datei 0xBFD5, x = (16·x + 167) mod 4.000.000). Beide liefern a … b einschließlich.</item>
-/// <item>[ORIGINAL] Im Spiel ziehen sie aus den beiden Strömen des Spielstands (<see cref="GameState.OriginalRandom"/> über
-///   <see cref="OriginalStreamRandom"/>): <see cref="Rnd"/> aus rand, <see cref="LRnd"/> aus lrandom. Mit einem anderen
-///   <see cref="Random"/> (Tests) ziehen beide aus diesem.</item>
+/// <item>[ORIGINAL] Im Spiel ziehen sie aus den beiden Strömen des Spielstands (<see cref="GameState.OriginalRandom"/>):
+///   <see cref="Rnd"/> aus rand, <see cref="LRnd"/> aus lrandom. Tests geben Züge über eine eigene <see cref="RandomSource"/> vor.</item>
 /// </list>
 /// </remarks>
 public static class OriginalMatch
@@ -38,14 +37,12 @@ public static class OriginalMatch
     public static readonly int[,] PartWeights = { { 85, 15 }, { 50, 50 }, { 25, 75 } };
 
     /// <summary>Original-<c>random(a, b)</c> (Datei 0xC037) mit beiden Grenzen inklusive.</summary>
-    internal static int Rnd(Random random, int min, int max) => random.Next(min, max + 1);
+    internal static int Rnd(RandomSource random, int min, int max) => random.Next(min, max + 1);
 
     /// <summary>
-    /// Original-<c>lrandom(a, b)</c> (Datei 0xBFD5) mit beiden Grenzen inklusive: aus dem lrandom-Strom, wenn
-    /// <paramref name="random"/> die Original-Ströme sind (<see cref="OriginalStreamRandom"/>), sonst wie <see cref="Rnd"/>.
+    /// Original-<c>lrandom(a, b)</c> (Datei 0xBFD5) mit beiden Grenzen inklusive (<see cref="RandomSource.LNext"/>).
     /// </summary>
-    internal static int LRnd(Random random, int min, int max) =>
-        random is OriginalStreamRandom streams ? streams.Source.LRandom.Next(min, max) : random.Next(min, max + 1);
+    internal static int LRnd(RandomSource random, int min, int max) => random.LNext(min, max);
 
     /// <summary>
     /// Werte eines Mannschaftsteils in einer Reihe für einen Verein ohne Manager (bzw. ohne Live-Aufstellung).
@@ -96,7 +93,7 @@ public static class OriginalMatch
     }
 
     /// <summary>Endergebnis in einem Zug (schneller Weg des Spieltagsablaufs, Datei 0x3731F → 0x9F5C(…, 0, 60)).</summary>
-    public static (int Home, int Away) FullResult(MatchSide home, MatchSide away, bool worldCup, bool playoff, Random random)
+    public static (int Home, int Away) FullResult(MatchSide home, MatchSide away, bool worldCup, bool playoff, RandomSource random)
     {
         var (h, a) = Budget(home, away, 0, 60, worldCup, playoff, random);
         return (h, a);
@@ -107,7 +104,7 @@ public static class OriginalMatch
     /// <paramref name="periodEnd"/> ≠ 60: je Torbudget-Punkt mit 1/20 eine Chance. Beim Gast wird der Zähler je Treffer
     /// um 2 erhöht (Datei 0xA3E2) – zwei Treffer ergeben 4, das Bit 1 ist dann aus; übernommen wie im Original.
     /// </summary>
-    public static int MinuteChances(MatchSide home, MatchSide away, int minute, int periodEnd, bool worldCup, bool playoff, Random random)
+    public static int MinuteChances(MatchSide home, MatchSide away, int minute, int periodEnd, bool worldCup, bool playoff, RandomSource random)
     {
         var (h, a) = Budget(home, away, minute, periodEnd, worldCup, playoff, random);
         if (playoff || periodEnd > 60)
@@ -132,7 +129,7 @@ public static class OriginalMatch
     /// <summary>
     /// Torbudget beider Mannschaften. [ORIGINAL] Datei 0x9F5C–0xA35A (Ablauf in <c>docs/spielberechnung.md</c>).
     /// </summary>
-    private static (int Home, int Away) Budget(MatchSide home, MatchSide away, int from, int to, bool worldCup, bool playoff, Random random)
+    private static (int Home, int Away) Budget(MatchSide home, MatchSide away, int from, int to, bool worldCup, bool playoff, RandomSource random)
     {
         var wm = worldCup ? 1 : 0;
         // [ORIGINAL] 0x9F92–0xA019: Angriffszuschlag 0–2 = max(0, lrandom(Angriff, 7) − 5); lrandom (Datei 0xBFD5) bekommt
@@ -215,7 +212,7 @@ public static class OriginalMatch
     }
 
     /// <summary>[ORIGINAL] Datei 0x3688F: mit 1/2 der größere Wert, sonst der zweite.</summary>
-    private static int BetterOf(int x, int y, Random random) => Rnd(random, 0, 1) != 0 && x > y ? x : y;
+    private static int BetterOf(int x, int y, RandomSource random) => Rnd(random, 0, 1) != 0 && x > y ? x : y;
 
     /// <summary>
     /// Strafe in dieser Minute? [ORIGINAL] Datei 0x358B7–0x3592D (Aufruf jede Minute für jede Mannschaft, 0x3808E):
@@ -227,7 +224,7 @@ public static class OriginalMatch
     /// Strafen statt 1/16) – das ergibt sich aus dem Strom selbst.
     /// </summary>
     /// <returns>0 (keine Strafe), 2 oder 5 Minuten.</returns>
-    public static int PenaltyMinutes(int effort, bool firstBoxSlotFree, Random random)
+    public static int PenaltyMinutes(int effort, bool firstBoxSlotFree, RandomSource random)
     {
         effort = Math.Clamp(effort, 0, 100);
         if (LRnd(random, 0, 12) != 0 && LRnd(random, 0, 110 - effort) != 0)

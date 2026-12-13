@@ -174,7 +174,7 @@ public class SeasonEndLoanReturnTests
 
         Assert.Equal(33, p.Age);
         Assert.True(GameState.IsRenewalPending(p));
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new GameRandom(0), manager.Level);
+        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         Assert.Equal(Math.Max(Contracts.MinSalary, value * 114 / 100 / 3), p.MonthlySalary);
         Assert.Equal(before, game.SalaryBeforeRenewal(p));
     }

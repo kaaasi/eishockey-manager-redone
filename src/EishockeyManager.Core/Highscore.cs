@@ -230,7 +230,9 @@ public sealed class HighscoreInputs
 /// Weitere Näherungen des Remakes (je Eintrag dort markiert):
 /// <list type="bullet">
 /// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>) mit den Eingängen des Remakes (dort [APPROX]); die
-///   Bewertung und die Spielerwerte rechnen mit festen Zufallsströmen, damit das Öffnen des Bildschirms nichts verändert.</item>
+///   Bewertung und die Spielerwerte rechnen beim Öffnen und am Spielende mit festen Zufallsströmen, damit das Öffnen des
+///   Bildschirms nichts verändert (A061); beim Saisonwechsel ziehen sie wie im Original aus dem gemeinsamen Strom
+///   (<see cref="AddSeasonChangeEntries"/>).</item>
 /// <item>Der Europapokal-Stand (Gruppe 1, Endrunde 2) und die zwei weiteren Pokalbytes sind nicht abgebildet (das vierte, 0x9744 = 1
 ///   bei einem Manager im Spieljahr 1994, schon: <see cref="Manager.OneSeasonFlag"/>, A847); Meister-Kennzahl 0x80 | 0x35 statt der Play-Off-Stufe des Brackets.</item>
 /// </list>
@@ -272,8 +274,14 @@ public static class HighscoreRules
     /// <summary>Dateiname der Liste (ohne Ordner): <c>h.&lt;Schlüssel&gt;</c>.</summary>
     public static string FileName(int key) => $"h.{key}";
 
-    /// <summary>Eintrag, den der Manager <paramref name="manager"/> zum jetzigen Stand verdient.</summary>
-    public static HighscoreEntry Entry(GameState game, int manager, uint stamp)
+    /// <summary>Eintrag, den der Manager <paramref name="manager"/> zum jetzigen Stand verdient (Anzeige, eigene Ströme).</summary>
+    public static HighscoreEntry Entry(GameState game, int manager, uint stamp) => Entry(game, manager, stamp, null);
+
+    /// <summary>
+    /// Eintrag des Managers <paramref name="manager"/> ([ORIGINAL] 0x5D4C2); mit <paramref name="mover"/> aus dem gemeinsamen Strom
+    /// wie beim Saisonwechsel (<see cref="Inputs(GameState, int, Manager?)"/>).
+    /// </summary>
+    private static HighscoreEntry Entry(GameState game, int manager, uint stamp, Manager? mover)
     {
         var m = game.Managers[manager];
         if (game.WorldOnly)
@@ -286,7 +294,7 @@ public static class HighscoreRules
         var a = (byte)Math.Min(255, history.Count(h => h.LeagueOutcome == LeagueOutcome.GermanChampion));
         var b = (byte)Math.Min(255, history.Count(h => h.Deb == CupOutcome.Winner));
         var c = (byte)Math.Min(255, history.Count(h => h.Europe == CupOutcome.Winner));
-        var score = Score(game, manager) + 8 * a + 6 * b + 10 * c;
+        var score = Points(Inputs(game, manager, mover)) + 8 * a + 6 * b + 10 * c;
         // [APPROX] Begrenzung auf 1 … 32767; das Original rechnet die Gesamtpunkte als 16-Bit-Wert und läuft über.
         return new HighscoreEntry(m.Name, game.Clubs[m.ClubIndex].Name, a, b, c, (short)Math.Clamp(score, 1, short.MaxValue), stamp);
     }
@@ -358,18 +366,38 @@ public static class HighscoreRules
         return unchecked((short)(sum / 20));
     }
 
-    /// <summary>Rohwerte des Managers im jetzigen Spielstand.</summary>
-    public static HighscoreInputs Inputs(GameState game, int manager)
+    /// <summary>Rohwerte des Managers im jetzigen Spielstand, mit eigenen Strömen (Anzeige, siehe <see cref="Inputs(GameState, int, Manager?)"/>).</summary>
+    public static HighscoreInputs Inputs(GameState game, int manager) => Inputs(game, manager, null);
+
+    /// <summary>
+    /// Rohwerte des Managers <paramref name="manager"/>. Mit <paramref name="mover"/> wie beim Saisonwechsel des Originals: Bewertung
+    /// und Spielerwerte ziehen aus dem gemeinsamen rand-Strom, die Bewertung ist die des Managers am Zug und wird gespeichert.
+    /// </summary>
+    /// <param name="mover">
+    /// Manager am Zug (DGROUP 0xA70E) oder null für die Anzeige. [ORIGINAL] 0x5D04F ruft die Werbebewertung 0x3F833 ohne Argument
+    /// (Datei 0x5D069); sie rechnet für den Manager 0xA70E und schreibt dessen Feld 0x97CE (Datei 0x3FB3B), nicht für den Manager
+    /// des Eintrags.
+    /// </param>
+    private static HighscoreInputs Inputs(GameState game, int manager, Manager? mover)
     {
         var m = game.Managers[manager];
         var finance = game.Finance(m);
         var club = game.Clubs[m.ClubIndex];
 
+        // [ORIGINAL] Reihenfolge 0x5D04F: zuerst die Bewertung (Datei 0x5D069), dann die Spielerwerte (Datei 0x5D26C).
+        // [APPROX] A061, bewusste Abweichung: Das Original zieht auch beim Öffnen der Bestenliste
+        // (0x5D90D → 0x5D4C2 → 0x5D04F) in der Werbebewertung 0x3F833 und den Spielerwerten aus dem gemeinsamen rand-Strom
+        // (analyse/zufall-zugkarte.md, N6-Quellen); ohne <paramref name="mover"/> rechnet das Remake mit eigenen festen Strömen je
+        // Verein (nur Spieler mit Angebot ziehen) und speichert nichts, damit Öffnen den Spielzustand nicht ändert. Ebenso am
+        // Spielende (Datei 0x5642E), nach dem kein Zug mehr folgt.
+        var rating = mover is null
+            ? SponsorRating.Compute(game, m, OriginalRandom.FromState((uint)club.Index))
+            : game.UpdateSponsorRating(mover);
+
         // Vermögen in Drittel: Konto, Aktien, Forderungen, Bank (Sparbuch − Kredit), Darlehen an/von Managern, halbe Spielerwerte
         var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;
-        // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet). Eigener fester Zufallsstrom
-        // (nur Spieler mit Angebot ziehen), damit die Anzeige den Spielzustand nicht verändert.
-        var valueRandom = new Random(club.Index);
+        // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
+        RandomSource valueRandom = mover is null ? OriginalRandom.FromState((uint)club.Index) : game.OriginalRandom;
         var wealth = marks * FinanceRules.ThirdsPerMark
             + club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
 
@@ -396,7 +424,7 @@ public static class HighscoreRules
 
         return new HighscoreInputs
         {
-            Rating = SponsorRating.Compute(game, m, new Random(club.Index)),
+            Rating = rating,
             StadiumLevels = Enumerable.Range(0, 9).Select(i => i < Stadium.FeatureCount ? finance.Stadium.Level((StadiumFeature)i) : 0).ToArray(),
             Seats = finance.Stadium.Seats,
             Standing = finance.Stadium.Standing,
@@ -418,5 +446,19 @@ public static class HighscoreRules
     {
         for (var m = 0; m < game.Managers.Count; m++)
             table.Insert(Entry(game, m, stamp));
+    }
+
+    /// <summary>
+    /// Einträge des Saisonwechsels für den Manager am Zug <paramref name="mover"/>, als Ereignis im Spielkern. [ORIGINAL] Datei
+    /// 0x56636–0x56661: je Manager (DGROUP 0xA70E) zuerst 0x5D90D(1) – bei aktiver Bestenliste (DGROUP 0x256 ≠ 0, Datei 0x5D915)
+    /// je Manager ein Eintrag 0x5D4C2 und Einfügen 0x5D73D, ohne Anzeige (Datei 0x5D97A) –, danach die Werbeangebote 0x3FB47(0).
+    /// Ohne Bestenliste (<see cref="Key"/> = null) zieht nichts. Kennung 0; die Ablage setzt die der Sitzung.
+    /// </summary>
+    internal static void AddSeasonChangeEntries(GameState game, Manager mover, List<HighscoreEntry> entries)
+    {
+        if (Key(game.Setup) is null)
+            return;
+        for (var m = 0; m < game.Managers.Count; m++)
+            entries.Add(Entry(game, m, 0, mover));
     }
 }

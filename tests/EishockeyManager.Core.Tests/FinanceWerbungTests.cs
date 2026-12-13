@@ -9,12 +9,12 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class FinanceWerbungTests
 {
-    private sealed class MinRandom : Random
+    private sealed class MinRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
     }
 
-    private sealed class MaxRandom : Random
+    private sealed class MaxRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => maxValue - 1;
     }
@@ -74,13 +74,13 @@ public class FinanceWerbungTests
         var me = game.ActiveManager;
         Assert.Equal(League.ZweiteLiga, game.Clubs[me.ClubIndex].League);
         game.Clubs[me.ClubIndex].Players.Clear();
-        var plain = SponsorRating.Compute(game, me, new Random(1));
+        var plain = SponsorRating.Compute(game, me, OriginalRandom.FromSeed(1));
         // Ewige Tabelle hat keinen Setter: Eintrag wie nach drei Meisterschaften anlegen.
         var eternal = (Dictionary<int, EternalEntry>)typeof(GameState)
             .GetField("_eternal", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(game)!;
         eternal[me.ClubIndex] = new EternalEntry { Club = me.ClubIndex, Championships = 3, CupWins = 2, EuropeanCupWins = 1 };
         Assert.Equal(3, game.Eternal(me.ClubIndex).Championships);
-        Assert.Equal(plain, SponsorRating.Compute(game, me, new Random(1)));
+        Assert.Equal(plain, SponsorRating.Compute(game, me, OriginalRandom.FromSeed(1)));
     }
 
     /// <summary>

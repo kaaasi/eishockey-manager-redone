@@ -8,12 +8,12 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SponsorOfferTests
 {
-    private sealed class MinRandom : Random
+    private sealed class MinRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
     }
 
-    private sealed class MaxRandom : Random
+    private sealed class MaxRandom : RandomSource
     {
         public override int Next(int minValue, int maxValue) => maxValue - 1;
     }
@@ -38,7 +38,7 @@ public class SponsorOfferTests
     {
         Assert.Equal((12, 12), SponsorRules.Duration(new MinRandom()));
         Assert.Equal((24, 0), SponsorRules.Duration(new MaxRandom()));
-        var random = new Random(5);
+        var random = OriginalRandom.FromSeed(5);
         var samples = Enumerable.Range(0, 4000).Select(_ => SponsorRules.Duration(random)).ToList();
         Assert.All(samples, d => Assert.Contains(d.Months, new[] { 12, 24 }));
         Assert.All(samples.Where(d => d.Months == 24), d => Assert.Contains(d.OptionMonths, new[] { 0, 12 }));

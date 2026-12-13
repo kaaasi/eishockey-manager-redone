@@ -3,10 +3,9 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// Zustand aller Zufallsquellen eines Spielstands. Die verzögert erzeugte Quelle der Computerkader ist <c>null</c>, solange
 /// sie noch nicht erzeugt wurde – sie wird dann beim ersten Zugriff wie bisher aus dem Saison-Seed gebildet.
-/// <paramref name="Original"/> ist der Zustand der beiden Original-Ströme (<see cref="GameState.OriginalRandom"/>), aus denen auch
-/// <see cref="GameState.Random"/> zieht.
+/// <paramref name="Original"/> ist der Zustand der beiden Original-Ströme (<see cref="GameState.OriginalRandom"/>).
 /// </summary>
-public sealed record RngSnapshot(RngState? ComputerSquads, OriginalRandomState Original);
+public sealed record RngSnapshot(OriginalRandomState? ComputerSquads, OriginalRandomState Original);
 
 /// <summary>Spielstand: Sichern und Wiederherstellen der Zufallsquellen.</summary>
 public sealed partial class GameState
@@ -36,7 +35,7 @@ public sealed partial class GameState
     public void RestoreRng(RngSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        _contractRandom = snapshot.ComputerSquads is { } contract ? GameRandom.FromState(contract) : null;
+        _contractRandom = snapshot.ComputerSquads is { } contract ? OriginalRandom.FromState(contract) : null;
         OriginalRandom.Restore(snapshot.Original);
     }
 }

@@ -110,7 +110,7 @@ public class FinanceFormulaCrossCheckTests
     {
         var stadium = Stadium.ForLeague(League.Oberliga);
         stadium.TicketPrice = price;
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         for (var i = 0; i < 300; i++)
         {
             var z = SpectatorRules.Compute(stadium, strength, strength, rank, rank, 2, 2, 0, 2, random);

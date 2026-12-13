@@ -128,7 +128,7 @@ public class SpielerwertTests
         var m = game.Managers[0];
         var club = game.Clubs[m.ClubIndex];
         var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + game.Finance(m).Bank.Balance;
-        var players = club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, new Random(0), m.Level) / 2));
+        var players = club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level) / 2));
         Assert.Equal(marks * FinanceRules.ThirdsPerMark + players, HighscoreRules.Inputs(game, 0).Wealth);
     }
 
@@ -147,15 +147,15 @@ public class SpielerwertTests
         var p = game.CurrentParticipation(club.Index);
         foreach (var pl in club.Players) // Tore, Spiele und Strafen heben den Wert; der Kaufpreis des Remakes kennt sie nicht
             (pl.Goals, pl.Games, pl.Penalties5) = (50, 1000, 5);
-        var values = club.Players.Select(pl => (long)game.PlayerValueOf(pl, club, PlayerValueKind.Price, new Random(0), m.Level)).ToList();
+        var values = club.Players.Select(pl => (long)game.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
 
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound) + 12L * (11 - 6);
         s += SponsorRating.AverageValueScore(values);
         var stars = SponsorRating.StarCount(values, random);
         s += (long)SquadSetup.Between(random, 20, 50) * stars + 3L * SponsorRating.StadiumWorth(finance.Stadium);
 
-        Assert.Equal(SponsorRating.Finish(s, tier), SponsorRating.Compute(game, m, new Random(7)));
+        Assert.Equal(SponsorRating.Finish(s, tier), SponsorRating.Compute(game, m, OriginalRandom.FromSeed(7)));
     }
 
     /// <summary>
@@ -174,14 +174,14 @@ public class SpielerwertTests
         var bid = Assert.Single(game.TransferMarket.Bids);
         Assert.True(bid.Buyer.Index <= 63); // Ligaverein → Zufall
 
-        var a = new Random(9);
-        var b = new Random(9);
+        var a = OriginalRandom.FromSeed(9);
+        var b = OriginalRandom.FromSeed(9);
         game.PlayerValueOf(player, club, PlayerValueKind.Price, a);
         Assert.NotEqual(b.Next(), a.Next()); // ein Zug verbraucht
         var other = club.Players.First(p => p != player);
-        var c = new Random(9);
+        var c = OriginalRandom.FromSeed(9);
         game.PlayerValueOf(other, club, PlayerValueKind.Price, c);
-        Assert.Equal(new Random(9).Next(), c.Next()); // ohne Angebot kein Zug
+        Assert.Equal(OriginalRandom.FromSeed(9).Next(), c.Next()); // ohne Angebot kein Zug
     }
 
     /// <summary>
@@ -215,13 +215,13 @@ public class SpielerwertTests
                     var club = game.Clubs[m.ClubIndex];
                     foreach (var p in club.Players)
                     {
-                        var price = game.PlayerValueOf(p, club, PlayerValueKind.Price, new Random(1), m.Level);
-                        var salary = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(1), m.Level);
+                        var price = game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(1), m.Level);
+                        var salary = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), m.Level);
                         Assert.True(price > 0 && price % 3000 == 0, $"{p.Name}: {price}");
                         Assert.True(salary > 0 && salary % 300 == 0, $"{p.Name}: {salary}");
                         log.Add($"{p.Id}:{price}:{salary}");
                     }
-                    Assert.InRange(SponsorRating.Compute(game, m, new Random(1)), 0, 100);
+                    Assert.InRange(SponsorRating.Compute(game, m, OriginalRandom.FromSeed(1)), 0, 100);
                     Assert.True(HighscoreRules.Inputs(game, game.IndexOf(m)).Wealth != 0);
                     log.Add($"M{m.Money}");
                 }

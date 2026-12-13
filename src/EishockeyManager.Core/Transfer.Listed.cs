@@ -36,7 +36,7 @@ public sealed partial class TransferMarket
         ArgumentNullException.ThrowIfNull(manager);
         UpdatedDay = game.PlayedMatchDays;
         // Gebotsverfall je Markt-Platz schon in der ersten Schleife von 0x07169 (GameState.DailyRunMarket T03/A829).
-        AdvanceBids(game, game.Random, manager);
+        AdvanceBids(game, game.OriginalRandom, manager);
     }
 
     /// <summary>
@@ -62,6 +62,7 @@ public sealed partial class TransferMarket
             {
                 Unlist(listing, game);
                 var p = listing.Player;
+                game.RemoveMessagesOf(p); // [ORIGINAL] offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
                 p.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
                 var at = club.Players.FindIndex(q => q.Role > p.Role);
                 club.Players.Insert(at is >= 0 and < MaxSquad ? at : Math.Min(club.Players.Count, MaxSquad), p);

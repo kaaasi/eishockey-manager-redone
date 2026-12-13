@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests;
 public class DrawIndexTests
 {
     /// <summary>random(a, b) liefert der Reihe nach die vorgegebenen Werte und merkt sich die Grenzen.</summary>
-    private sealed class Sequence(params int[] values) : Random
+    private sealed class Sequence(params int[] values) : RandomSource
     {
         private int _next;
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -18,7 +18,6 @@ public class DrawIndexTests
         }
         public override int Next(int maxValue) => Next(0, maxValue);
         public override int Next() => Next(0, int.MaxValue);
-        public override double NextDouble() => 0;
     }
 
     /// <summary>

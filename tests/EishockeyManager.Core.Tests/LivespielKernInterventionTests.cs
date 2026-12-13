@@ -45,7 +45,7 @@ public sealed class LivespielKernInterventionTests
             {
                 var flags = OriginalMatch.MinuteChances(
                     new MatchSide(60, team.Box.Skaters, team.AttackLevel), new MatchSide(60, opponent.Box.Skaters, opponent.AttackLevel),
-                    10, 20, false, false, new Random(seed));
+                    10, 20, false, false, OriginalRandom.FromSeed(seed));
                 n += flags & 1;
             }
             return n;

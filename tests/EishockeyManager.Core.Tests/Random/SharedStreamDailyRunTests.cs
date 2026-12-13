@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Tageslauf und Managerzug: Lösen der Transfersperre (A521), Tendenz im Tageslauf (A524),
-/// Faktor je Managerzug (A533) ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>, an der Stelle des Originals; die
+/// Faktor je Managerzug (A533) ziehen aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>, an der Stelle des Originals; die
 /// Quellen <c>TrendRandom</c> und <c>TurnRandom</c> entfallen (Rest von A725, Spielstand Schema 53). Zuvor wurde
 /// aus <c>ContractRandom</c>, <c>TrendRandom</c> und <c>TurnRandom</c>.
 /// </summary>
@@ -19,7 +19,7 @@ public class SharedStreamDailyRunTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
     /// <summary>
     /// A521: 0x07169 im Lauf von Manager 0 (Datei 0x0718F), je Markt-Platz nach dem Verfall: ist allein Manager 0 gesperrt
@@ -35,18 +35,18 @@ public class SharedStreamDailyRunTests
         // (T03/A829): Ohne Sperre, ohne Gebote und ohne eigene Markt-Plätze zieht der Markt-Teil je
         // Platz random(0, 3) (Datei 0x07215, vor der Prüfung des Gebots Datei 0x07227) („zieht nichts“ ist widerlegt,
         // docs/archiv/analyse/re-abweichungen.md T03). Die Probe rechnet den Verfallswurf je Platz mit.
-        var plain = Copy(game.Random);
+        var plain = Copy(game.OriginalRandom);
         foreach (var _ in twin.TransferMarket.Listings)
             TransferRules.Random16(plain, 0, 3);
         twin.DailyRunMarket(day, twin.Managers[0]);
-        Assert.Equal(plain.Capture(), twin.Random.Capture());
+        Assert.Equal(plain.Capture(), twin.OriginalRandom.Capture());
 
         var locked = game.TransferMarket.Listings.Take(3).ToList();
         Assert.Equal(3, locked.Count);
         foreach (var listing in locked)
             listing.RejectedBy = 0x81;
         var contract = game.ComputerSquadRandom.Capture();
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         var expected = new List<int>();
         foreach (var listing in game.TransferMarket.Listings)
         {
@@ -58,7 +58,7 @@ public class SharedStreamDailyRunTests
         game.DailyRunMarket(day, manager);
 
         Assert.Equal(expected, locked.Select(l => l.RejectedBy).ToList());
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
 
         foreach (var listing in locked)
             listing.RejectedBy = 0x81;
@@ -83,8 +83,8 @@ public class SharedStreamDailyRunTests
         foreach (var p in twin.Clubs[other.ClubIndex].Players)
         {
             Assert.NotEqual(0, p.TrendControl); // Spielstart: jeder Kaderplatz hat Tendenz und Steuerbyte (0x4907A)
-            TrainingRules.Apply(p, plan, other.Level, twin.Random);
-            GameState.AdvanceTrend(p, twin.Random);
+            TrainingRules.Apply(p, plan, other.Level, twin.OriginalRandom);
+            GameState.AdvanceTrend(p, twin.OriginalRandom);
         }
 
         game.ManagerSquadRun(day, game.Managers[0]);
@@ -92,7 +92,7 @@ public class SharedStreamDailyRunTests
         static List<(int, int, int, int, int, int)> Values(GameState g) => g.Clubs[g.Managers[0].ClubIndex].Players
             .Select(p => (p.Condition, p.Technique, p.Form, p.Strain, p.TrendScore, p.TrendControl)).ToList();
         Assert.Equal(Values(twin), Values(game));
-        Assert.Equal(twin.Random.Capture(), game.Random.Capture());
+        Assert.Equal(twin.OriginalRandom.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -103,17 +103,17 @@ public class SharedStreamDailyRunTests
     public void TurnFactor_DrawnFromSharedStream_MenuBuildDrawsNothing()
     {
         var game = Create(3);
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         var expected = ContractRules.TurnFactor(sim);
 
         game.DrawContractTurnFactor();
 
         Assert.Equal(expected, game.ContractTurnFactor);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
 
         _ = game.OnMainMenu(game.Managers[0], isReturn: false);
         _ = game.OnMainMenu(game.Managers[0], isReturn: true);
         Assert.Equal(expected, game.ContractTurnFactor);
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 }

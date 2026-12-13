@@ -75,7 +75,7 @@ Nach dem Laden setzt das Original also mit dem laufenden Generator fort; ein Imp
 übernehmen. Dasselbe gilt für den eigenen Zustand von `lrandom` (DGROUP `0xE017`, Langwort): nur `lrandom` selbst schreibt
 ihn (analyse/zufall-zugkarte.md Teil 1).
 
-**Remake (Schema 68):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
+**Remake (Schema 70):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
 `random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Rng.Original.cs`) und sichert ihren Zustand im
 Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
 genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.Start.cs`):
@@ -93,8 +93,14 @@ genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.St
   (t₃ = Ende der Spielvorbereitung ist nicht gemessen). Die Teamwerte des Laders 0x2EF1B zieht ein eigener rand-Strom ab
   `srand` Nr. 1 und `random(0, 2)` (`[APPROX]` t₁ = t₂, ohne Handbuchfrage); alle Züge der Spielvorbereitung kommen aus dem
   rand-Strom von `GameState.OriginalRandom`.
-- **Übrige Zugstellen:** `GameState.Random` ist kein eigener Generator mehr, sondern eine Übergangsschnittstelle vom Typ `Random`
-  auf den rand-Strom (`OriginalStreamRandom`); sie hat keinen Zustand im Spielstand (Feld entfällt in Schema 68).
+- **Übrige Zugstellen:** ziehen über die abstrakte Klasse `RandomSource` (`Rng.Source.cs`: `Next(lo, hi)` = `random(lo, hi − 1)`,
+  `LNext(lo, hi)` = `lrandom(lo, hi)`), im Spiel immer `GameState.OriginalRandom`; Core und UI verwenden `System.Random` nicht
+  mehr (die frühere Übergangsschnittstelle `GameState.Random` entfällt, Schema 68). Ausnahme bis zur Entscheidung über die
+  Bildschirmstellen (analyse/zufall-zugkarte.md Teil 4): Bestenliste und Spielerdaten rechnen mit eigenen festen Strömen,
+  die DEB-Pokal-Auslosung live deckt mit `System.Random` auf.
+- **Computerkader** (ohne Gegenstück im Original): `GameState._contractRandom` ist seit Schema 70 ein eigenes `OriginalRandom`
+  (vorher `GameRandom`, der Generator von `System.Random`), Startkader aus `OriginalRandom.FromState(Saat · 7919 + 17)`; die
+  Züge stehen im Zugprotokoll unter dem Bereich „Computerkader“.
 
 ## Blöcke im verschlüsselten Strom
 
@@ -485,7 +491,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 69) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 70) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -559,7 +565,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState.StatisticsRecordedSeason` | A | `03BD` | Saison − 1 (Statistik der laufenden Saison noch offen) |
 | `GameState.TrainedUntil` | A | `03B7`, `03BD` | (Saison, `CurrentDay`) |
 | `GameState.TransferMarket` | B | `5DC3` Satz 4, `far:8253` | Zeilen `TransferMarket` |
-| `GameState._contractRandom` | N | – | null (Quelle der Computerkader `ComputerSquadRandom`, wird bei Bedarf gebildet) |
+| `GameState._contractRandom` | N | – | null (Quelle der Computerkader `ComputerSquadRandom`, `OriginalRandom` ohne Gegenstück im Original, wird bei Bedarf gebildet) |
 | `GameState._contractTurnFactor` | N | – | 0 = im Zug neu ziehen |
 | `GameState._eternal` | B | `8257` | Ewige Tabelle der Satzplätze 0–41: Punkte Doppelwort DGROUP 0x82A3 + 0x50 · Satz, Titel 0x8257 + 0x50 · Satz + k (Meister, DEB-Pokal, Europapokal); em.exe Datei 0x2E356, Fortschreibung 0x567A9; FILE85: ESV KAUFBEUREN 100, 1/1/0 |
 | `GameState._germanyRatings` | U | – | null (neu berechnet beim nächsten Länderspiel) |

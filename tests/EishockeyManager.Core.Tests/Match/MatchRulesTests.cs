@@ -27,7 +27,7 @@ public class MatchRulesTests
         var conceded = 0;
         for (var seed = 0; seed < 20; seed++)
         {
-            var report = MatchEngine.PlayWithEvents(game, opponent, own, competition, knockOut, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, opponent, own, competition, knockOut, OriginalRandom.FromSeed(seed));
             conceded += report.HomeGoals;
         }
         Assert.True(conceded > 0);
@@ -48,7 +48,7 @@ public class MatchRulesTests
         var own = game.Clubs[manager.ClubIndex];
         own.Tactics.LineChange = LineChangeMode.MinutesPreset;
         var opponent = game.Clubs[own.Index == 4 ? 5 : 4];
-        MatchEngine.PlayWithEvents(game, own, opponent, MatchCompetition.League, knockOut: false, new Random(1));
+        MatchEngine.PlayWithEvents(game, own, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         var team = MatchEngine.LiveTeamOf(game, own, opponent, managed: true, managerMatch: true);
         var counters = team.Squad!.MinuteCounters;
         Assert.Same(MatchEngine.MinuteCountersOf(manager), counters);
@@ -77,7 +77,7 @@ public class MatchRulesTests
         var (first, second) = (game.Clubs[game.Managers[0].ClubIndex], game.Clubs[game.Managers[1].ClubIndex]);
         first.ForfeitsMatch = second.ForfeitsMatch = true;
         var (home, away) = firstManagerAway ? (second, first) : (first, second);
-        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(1));
+        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
         Assert.Equal((homeGoals, awayGoals), (report.HomeGoals, report.AwayGoals));
     }
@@ -128,7 +128,7 @@ public class MatchRulesTests
         club.Tactics.RecordMatchLines(0, 1);
         club.Tactics.RecordGoaliePulled(true);
         other.Tactics.RecordMatchLines(0, 1);
-        MatchEngine.PlayWithEvents(game, club, other, MatchCompetition.League, knockOut: false, new Random(2));
+        MatchEngine.PlayWithEvents(game, club, other, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(2));
         // Paarung ohne Manager: Reihen bleiben stehen, also steht die Startreihe am Ende noch da.
         Assert.Equal(2, club.Tactics.MatchDefenseLine);
         Assert.False(club.Tactics.GoaliePulledAtEnd);
@@ -193,16 +193,16 @@ public class MatchRulesTests
         int stayed = 0, rolled = 0;
         for (var seed = 0; seed < 3000; seed++)
         {
-            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: false, new Random(seed));
+            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: false, OriginalRandom.FromSeed(seed));
             if (plain.Home != plain.Away)
                 continue;
-            var playoff = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: true, new Random(seed));
+            var playoff = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: true, OriginalRandom.FromSeed(seed));
             Assert.True(playoff.Shootout);
             Assert.Equal(plain.Home, playoff.Tie);
             rolled++;
             if (playoff.Home == playoff.Away)
                 stayed++;
-            var cup = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, new Random(seed));
+            var cup = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, false, knockOut: true, OriginalRandom.FromSeed(seed));
             Assert.NotEqual(cup.Home, cup.Away);
         }
         Assert.True(rolled > 50);
@@ -220,11 +220,11 @@ public class MatchRulesTests
         int changed = 0, clear = 0;
         for (var seed = 0; seed < 500; seed++)
         {
-            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: true, new Random(seed));
+            var plain = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: true, OriginalRandom.FromSeed(seed));
             if (plain.Shootout)
                 continue;
             clear++;
-            var extra = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: true, new Random(seed),
+            var extra = OriginalMinutes.FastCupResultWithTie(side, side, true, true, false, true, knockOut: true, OriginalRandom.FromSeed(seed),
                 playoffExtraRoll: true);
             Assert.False(extra.Shootout);
             Assert.NotEqual(extra.Home, extra.Away);
@@ -269,7 +269,7 @@ public class MatchRulesTests
             foreach (var p in own.Players)
                 p.InjuredGames = 0;
             own.AutoLineup();
-            var report = MatchEngine.PlayWithEvents(game, own, opponent, MatchCompetition.League, knockOut: false, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, own, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
             injuries += report.Events.Count(e => e.Kind == MatchEventKind.Injury);
         }
         return injuries;
@@ -307,16 +307,16 @@ public class MatchRulesTests
         var register = MatchEngine.TurnManagerOf(game, MatchCompetition.League, liveDisplay: false);
         h.TurnManager = a.TurnManager = register;
         register.Manager = 5;
-        OriginalMinutes.DrainEnergy(h, new Random(1));
+        OriginalMinutes.DrainEnergy(h, OriginalRandom.FromSeed(1));
         Assert.Equal(1, register.Manager);
-        OriginalMinutes.DrainEnergy(a, new Random(1));
+        OriginalMinutes.DrainEnergy(a, OriginalRandom.FromSeed(1));
         Assert.Equal(0, register.Manager);
         var penalties = 0;
         for (var seed = 0; seed < 400 && penalties == 0; seed++)
         {
             register.Manager = 0;
             var events = new List<MatchEvent>();
-            if (OriginalMinutes.Penalty(h, a, 0, 5, chained: true, events, new Random(seed)) > 0)
+            if (OriginalMinutes.Penalty(h, a, 0, 5, chained: true, events, OriginalRandom.FromSeed(seed)) > 0)
             {
                 penalties++;
                 Assert.Equal(1, register.Manager);

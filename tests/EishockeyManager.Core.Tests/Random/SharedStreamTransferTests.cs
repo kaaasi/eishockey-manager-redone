@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Transfer und Pool ziehen aus dem gemeinsamen Strom <see cref="GameState.Random"/>, in der
+/// Transfer und Pool ziehen aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>, in der
 /// Reihenfolge des Originals. Jede Probe rechnet die Folge der Würfe mit einer Kopie des Stroms nach (Fundstellen in em.exe) und
 /// vergleicht den Zustand danach; die früheren eigenen Quellen bleiben unberührt. Früher stand der gemeinsame Strom still und
 /// gezogen wurde aus <c>ContractRandom</c>, <c>TrendRandom</c> bzw. Quellen aus Saat, Saison und Tag.
@@ -19,9 +19,9 @@ public class SharedStreamTransferTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
-    private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
+    private static int R(RandomSource random, int a, int b) => TransferRules.Random16(random, a, b);
 
     /// <summary>
     /// A720, A248, A726: 0x07169 je Manager – erste Schleife über die Kaderplätze (Datei 0x07402–0x0795D): Ruhestand random(350, 450)
@@ -44,7 +44,7 @@ public class SharedStreamTransferTests
                 p.UnsolicitedOffer = null;
             }
         var contract = game.ComputerSquadRandom.Capture();
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         var rolled = 0;
         foreach (var manager in game.Managers)
         {
@@ -70,7 +70,7 @@ public class SharedStreamTransferTests
             Assert.Equal(0, rolled); // Saat 1: kein Angebot, die Folge endet je Platz nach den Würfen oben
 
             game.AnnounceContractEnds(game.CurrentDay, manager);
-            Assert.Equal(sim.Capture(), game.Random.Capture());
+            Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
         }
         Assert.Equal(contract, game.ComputerSquadRandom.Capture());
     }
@@ -99,7 +99,7 @@ public class SharedStreamTransferTests
             game.RollUnsolicitedOffers(manager);
             Assert.Same(buyer, player.UnsolicitedOffer);
 
-            var sim = Copy(game.Random);
+            var sim = Copy(game.OriginalRandom);
             R(sim, 350, 450);
             var expected = R(sim, 0, 3) == 0;
             game.AnnounceContractEnds(game.CurrentDay, manager);
@@ -118,7 +118,7 @@ public class SharedStreamTransferTests
     {
         var p = new Player { Name = "A", Role = PlayerRole.Forward };
         var twin = new Player { Name = "B", Role = PlayerRole.Forward };
-        var (random, sim) = (new GameRandom(5), new GameRandom(5));
+        var (random, sim) = (OriginalRandom.FromSeed(5), OriginalRandom.FromSeed(5));
         TransferPoolRules.RollSlotFields(p, random);
         var strain = R(sim, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
         twin.RollTrend(sim);
@@ -127,7 +127,7 @@ public class SharedStreamTransferTests
         var game = Create(3);
         var before = game.TransferMarket.Listings.Select(l => l.Player).ToHashSet();
         for (var i = 0; i < 20 && game.TransferMarket.Listings.All(l => before.Contains(l.Player)); i++)
-            game.TransferMarket.ChangeList(game, game.Random);
+            game.TransferMarket.ChangeList(game, game.OriginalRandom);
         Assert.Contains(game.TransferMarket.Listings, l => !before.Contains(l.Player) && l.Player.TrendScore != 0);
     }
 
@@ -142,12 +142,12 @@ public class SharedStreamTransferTests
     public void GameStart_SquadTrend_FromSharedStreamInSlotOrder()
     {
         var game = Create(3, 2, 15);
-        var untouched = game.Random.Capture();
+        var untouched = game.OriginalRandom.Capture();
         game.ApplyStartSalaries();
-        Assert.Equal(untouched, game.Random.Capture());
+        Assert.Equal(untouched, game.OriginalRandom.Capture());
         foreach (var p in game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players))
             p.TrendControl = 0;
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         var expected = new List<(int, int)>();
         var hidden = new List<(int, int)>();
         foreach (var manager in game.Managers)
@@ -168,7 +168,7 @@ public class SharedStreamTransferTests
             game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players).Select(p => (p.TrendScore, p.TrendControl)).ToList());
         Assert.Equal(hidden,
             game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players).Select(p => (p.HiddenSkill2, p.HiddenSkill1)).ToList());
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -184,11 +184,11 @@ public class SharedStreamTransferTests
 
         var (a, b) = (Create(3), Create(3));
         Assert.Equal(Pool(a), Pool(b));
-        var before = a.Random.Capture();
+        var before = a.OriginalRandom.Capture();
         var (marketA, marketB) = (new TransferMarket(), new TransferMarket());
         marketA.ReservePool(a);
-        Assert.NotEqual(before, a.Random.Capture());
-        _ = b.Random.Next();
+        Assert.NotEqual(before, a.OriginalRandom.Capture());
+        _ = b.OriginalRandom.Next();
         marketB.ReservePool(b);
         Assert.NotEqual(
             marketA.Pool.Select(s => (s.Player.Talent, s.Player.Condition, s.Player.Technique)).ToList(),
@@ -210,7 +210,7 @@ public class SharedStreamTransferTests
         var old = slot.Player;
         old.Age = 50; // über random(37, 42): hört immer auf
         var contract = game.ComputerSquadRandom.Capture();
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         R(sim, 37, 42);
         var (name, form, talent) = (old.Name, old.PoolForm ?? old.Form, old.Talent);
         var age = R(sim, 18, 25);
@@ -223,7 +223,7 @@ public class SharedStreamTransferTests
         var p = slot.Player;
         Assert.NotSame(old, p);
         Assert.Equal((name, age, condition, technique, form, talent), (p.Name, p.Age, p.Condition, p.Technique, p.Form, p.Talent));
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
         Assert.Equal(contract, game.ComputerSquadRandom.Capture());
     }
 }

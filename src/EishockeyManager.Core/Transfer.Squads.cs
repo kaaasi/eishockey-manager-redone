@@ -56,7 +56,7 @@ public static class SquadRules
     /// Alter &gt; random(37, 42) (<c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 1). Gilt für Computerspieler und Vertragslose;
     /// der Managerkader folgt der Ruhestandsmeldung (<see cref="RetirementRoll"/>).
     /// </summary>
-    public static bool CareerEnds(int age, Random random) => age > TransferRules.Random16(random, CareerEndMin, CareerEndMax);
+    public static bool CareerEnds(int age, RandomSource random) => age > TransferRules.Random16(random, CareerEndMin, CareerEndMax);
 
     /// <summary>
     /// Wurf je Takt „kündigt an, daß er seinen Vertrag nicht mehr verlängern wird“ (Kaderplatz +0x18 Bit 0x80). [ORIGINAL]
@@ -65,7 +65,7 @@ public static class SquadRules
     /// random(350, 450) &lt; v. Feldspieler unter 36 nie, Torhüter unter 42 nie (<c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 1).
     /// Der Wurf fällt immer; die Bedingungen (kein Bit 0x80, kein offenes Verlängerungsangebot +0x18 ≥ 100) prüft der Aufrufer.
     /// </summary>
-    public static bool RetirementRoll(Player p, Random random)
+    public static bool RetirementRoll(Player p, RandomSource random)
     {
         var c = p.Role == PlayerRole.Goalkeeper ? 85 : 100;
         if (p.Technique - p.Condition > 0)
@@ -115,7 +115,7 @@ public static class SquadRules
 
 public sealed partial class GameState
 {
-    private GameRandom? _contractRandom;
+    private OriginalRandom? _contractRandom;
 
     /// <summary>Spieler, die ihre Laufbahn beendet haben, in der Reihenfolge ihres Abschieds.</summary>
     public List<Player> RetiredPlayers { get; } = [];
@@ -123,16 +123,25 @@ public sealed partial class GameState
     /// <summary>
     /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Für alle Stellen mit Gegenstück im Original gibt es keine eigene
     /// Quelle – Verhandlung (Datei 0x49A3B, 0x4AD3E), unaufgefordertes Angebot (Datei 0x46E0E) und Ablöse am Saisonende (Datei
-    /// 0x27DE3) ziehen aus <see cref="Random"/>. [APPROX] Die Kader der Computervereine haben im Original kein Gegenstück (dort
+    /// 0x27DE3) ziehen aus <see cref="OriginalRandom"/>. [APPROX] Die Kader der Computervereine haben im Original kein Gegenstück (dort
     /// gibt es nur Teamwerte und den Spielerpool); ihre Würfe bleiben deshalb außerhalb des gemeinsamen Stroms, damit er nur Würfe
-    /// des Originals trägt (wie <see cref="SquadSetup.ComputerSquadSource"/>). Das Feld behält seinen Namen
-    /// (kein Wechsel im Spielstand).
+    /// des Originals trägt (wie <see cref="SquadSetup.ComputerSquadSource"/>): eigene Ströme vom Typ <see cref="OriginalRandom"/>,
+    /// rand-Zustand aus Saison und Managern. Ihre Züge stehen im Zugprotokoll unter <see cref="ComputerSquadScope"/>.
     /// </summary>
-    internal GameRandom ComputerSquadRandom
+    internal OriginalRandom ComputerSquadRandom
     {
-        get => _contractRandom ??= new GameRandom(unchecked(Season * 104_729 + Managers.Sum(m => m.ClubIndex * 37 + m.Head) + 5));
+        get => _contractRandom ??= OriginalRandom.FromState(
+            unchecked((uint)(Season * 104_729 + Managers.Sum(m => m.ClubIndex * 37 + m.Head) + 5)));
         init => _contractRandom = value;
     }
+
+    /// <summary>Bereich des Zugprotokolls für die Würfe ohne Gegenstück im Original (Computerkader, <see cref="ComputerSquadRandom"/>).</summary>
+    public const string ComputerSquadScope = "Computerkader";
+
+    /// <summary>
+    /// [APPROX] Ein Wurf mit Wahrscheinlichkeit <paramref name="chance"/> (Promille genau) aus <see cref="ComputerSquadRandom"/>.
+    /// </summary>
+    private bool ComputerSquadChance(double chance) => ComputerSquadRandom.Next(0, 1000) < (int)Math.Round(chance * 1000);
 
     /// <summary>
     /// Am Takttag (Zeitleiste) je Spieler des Managers. [ORIGINAL] Tagesablauf 0x07169 bis zum Saisonende (Zähler &lt; 233):
@@ -149,7 +158,7 @@ public sealed partial class GameState
     /// Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf von 0x07169 (Datei 0x0767A): Meldung gelöscht, Verhandlungssperre
     /// random(9, 17) Takte (zählt sie je Takt).
     /// [APPROX] „Offene Meldung“ (Pool +0x1E) = schon gemeldet (<see cref="Player.Notice"/> ≠ None).
-    /// [ORIGINAL] (A720, A248, A726): alle Würfe aus dem gemeinsamen Strom <see cref="Random"/> in der
+    /// [ORIGINAL] (A720, A248, A726): alle Würfe aus dem gemeinsamen Strom <see cref="OriginalRandom"/> in der
     /// Reihenfolge von 0x07169 – erst die Schleife über die Kaderplätze (Datei 0x07402–0x0795D), je Platz Ruhestand random(350, 450)
     /// (0x075CA), Verfall des unaufgeforderten Angebots random(0, 3) (0x0762D, der Wurf fällt für jeden Platz), Verfall des
     /// Verlängerungsangebots random(0, 5) und Sperre random(9, 17) (0x07692, 0x076B9), Verlängerungsangebot (0x0781E, 0x07833,
@@ -170,7 +179,7 @@ public sealed partial class GameState
             foreach (var p in club.Players.ToArray())
             {
                 RollInjuryOutsideMatch(day, manager, club, p); // A864: Datei 0x07462–0x07548, vor dem Ruhestandswurf
-                if (SquadRules.RetirementRoll(p, Random) && p.Notice is not (ContractNotice.Retiring or ContractNotice.Offered))
+                if (SquadRules.RetirementRoll(p, OriginalRandom) && p.Notice is not (ContractNotice.Retiring or ContractNotice.Offered))
                 {
                     p.Notice = ContractNotice.Retiring;
                     p.NoticeYears = 0;
@@ -178,23 +187,23 @@ public sealed partial class GameState
                 }
                 ExpireUnsolicitedOffer(p); // [ORIGINAL] Datei 0x07626–0x07673, zwischen Ruhestand und Verlängerungsangebot
                 // [ORIGINAL] Verfall eines Verlängerungsangebots (Datei 0x0767A–0x076E3): random(0, 5) = 0 → Sperre random(9, 17), Meldung weg.
-                if (p.Notice == ContractNotice.Offered && TransferRules.Random16(Random, 0, 5) == 0)
+                if (p.Notice == ContractNotice.Offered && TransferRules.Random16(OriginalRandom, 0, 5) == 0)
                 {
                     p.Notice = ContractNotice.None;
                     p.NoticeYears = 0;
                     RemoveMessagesOf(p); // [ORIGINAL] Datei 0x0767A–0x076E3 → 0x4B270
-                    p.NegotiationLock = TransferRules.Random16(Random, 9, 17);
+                    p.NegotiationLock = TransferRules.Random16(OriginalRandom, 9, 17);
                 }
                 if (p.OnLoan)
                     continue;
-                if (TransferRules.Random16(Random, 0, SquadRules.OfferLimit(p)) != 0
-                    || TransferRules.Random16(Random, 0, 3) != 0)
+                if (TransferRules.Random16(OriginalRandom, 0, SquadRules.OfferLimit(p)) != 0
+                    || TransferRules.Random16(OriginalRandom, 0, 3) != 0)
                     continue;
                 if (p.Notice != ContractNotice.None || p.ContractYears != 1)
                     continue;
                 p.Notice = ContractNotice.Offered;
                 p.NegotiationLock = 0; // [ORIGINAL] +0x18 = 100 + n ersetzt eine laufende Sperre (Datei 0x07951)
-                p.NoticeYears = SquadRules.OfferedYears(TransferRules.Random16(Random, 0, 100));
+                p.NoticeYears = SquadRules.OfferedYears(TransferRules.Random16(OriginalRandom, 0, 100));
                 NotifyClub(club, SquadRules.OfferText(p, p.NoticeYears), p);
             }
             RollUnsolicitedOffers(manager); // +0x09 Bit 0x40 (zweite Schleife, Datei 0x07996)
@@ -218,9 +227,9 @@ public sealed partial class GameState
             return;
         var x = Math.Max(0x28, 0x140 - 2 * p.Strain + (SeasonCalendar.Events(day) == DayEvents.None ? 0x32 : 0));
         var difficulty = TrainingRules.LevelValue(manager.Level);
-        if (TransferRules.Random16(Random, 0, 30 * difficulty + x + 100) != 0)
+        if (TransferRules.Random16(OriginalRandom, 0, 30 * difficulty + x + 100) != 0)
             return;
-        var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, Random);
+        var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, OriginalRandom);
         Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name} {InjuryKinds.Name(kind)}");
         PayInsurance(manager, p, careerEnd: false);
         PlayerInjuries.RefillLineup(club);
@@ -257,6 +266,7 @@ public sealed partial class GameState
     /// <summary>Saisonwechsel, Computerverein: Laufbahnende bei Alter &gt; random(37, 42) mit Nachfolger (U5), sonst auslaufende Verträge verlängern oder freigeben.</summary>
     private void ComputerContractDecision(Club owner, Club current, Player p)
     {
+        using var scope = Draws.Scope(ComputerSquadScope);
         if (SquadRules.CareerEnds(p.Age, ComputerSquadRandom))
         {
             current.RemovePlayer(p);
@@ -274,7 +284,7 @@ public sealed partial class GameState
         }
         if (p.ContractYears > 0)
             return;
-        if (ComputerSquadRandom.NextDouble() < SquadRules.ComputerExtendChance)
+        if (ComputerSquadChance(SquadRules.ComputerExtendChance))
         {
             p.ContractYears = SquadSetup.Between(ComputerSquadRandom, SquadRules.ComputerMinYears, SquadRules.ComputerMaxYears);
             p.MonthlySalary = Contracts.Demand(p);
@@ -287,6 +297,7 @@ public sealed partial class GameState
     /// </summary>
     private void RefillComputerSquads(IReadOnlyDictionary<Club, Dictionary<PlayerRole, int>> before)
     {
+        using var scope = Draws.Scope(ComputerSquadScope);
         var order = before.Keys.OrderBy(c => c.Index).ToList();
         for (var i = order.Count - 1; i > 0; i--)
         {
@@ -316,7 +327,7 @@ public sealed partial class GameState
                 .OrderBy(p => Math.Abs(p.Strength - level)).ThenBy(p => p.Name, StringComparer.Ordinal)
                 .Take(3).ToList();
             var years = SquadSetup.Between(ComputerSquadRandom, SquadRules.ComputerMinYears, SquadRules.ComputerMaxYears);
-            if (candidates.Count > 0 && ComputerSquadRandom.NextDouble() < SquadRules.FreeAgentShare)
+            if (candidates.Count > 0 && ComputerSquadChance(SquadRules.FreeAgentShare))
             {
                 var p = candidates[ComputerSquadRandom.Next(candidates.Count)];
                 TransferMarket.Sign(p);
@@ -338,7 +349,10 @@ public sealed partial class GameState
             p.Age++;
             p.NegotiationLock = 0;
             p.Notice = ContractNotice.None;
-            if (SquadRules.CareerEnds(p.Age, ComputerSquadRandom))
+            bool ends;
+            using (Draws.Scope(ComputerSquadScope))
+                ends = SquadRules.CareerEnds(p.Age, ComputerSquadRandom);
+            if (ends)
             {
                 TransferMarket.Sign(p);
                 Retire(null, p);
@@ -352,7 +366,7 @@ public sealed partial class GameState
     /// <see cref="TransferMarket.StartPoolSeason"/> nach dem Altern des Platzes. Spieler in einem Kader, bei den Vertragslosen
     /// (<see cref="AgeFreeAgents"/>) oder beim Bundestrainer überspringt das Remake. [ORIGINAL] (A721):
     /// Wurf random(37, 42) (Datei 0x27897) und Neuanlage (Alter 0x2794F, s 0x27972, Grundstärken 0x27985/0x279BF) aus dem
-    /// gemeinsamen Strom <see cref="Random"/>, je Platz in Poolfolge nach dem Altern. A631: [ORIGINAL] Name,
+    /// gemeinsamen Strom <see cref="OriginalRandom"/>, je Platz in Poolfolge nach dem Altern. A631: [ORIGINAL] Name,
     /// Talent und Form bleiben die des Platzes, kein weiterer Wurf (Datei 0x27947–0x279D6, <see cref="PlayerFactory.CreateRenewal"/>).
     /// [ORIGINAL] A945: auch der Platz eines verlorenen Spielers (Besitzer und Manager bleiben), nicht die Plätze der
     /// Transferliste (<see cref="TransferMarket.WithoutSquadPlace"/>); einmal je Manager.
@@ -370,11 +384,11 @@ public sealed partial class GameState
                 RunSquadPlace(slot, Managers[holder]);
             return;
         }
-        if (!TransferMarket.WithoutSquadPlace(this, slot) || !SquadRules.CareerEnds(old.Age, Random)
+        if (!TransferMarket.WithoutSquadPlace(this, slot) || !SquadRules.CareerEnds(old.Age, OriginalRandom)
             || Clubs.Any(c => c.Players.Contains(old)) || TransferMarket.FreeAgents.Contains(old)
             || NationalCoach?.Contains(old) == true)
             return;
-        var successor = PlayerFactory.CreateRenewal(this, old, old.Name, Random);
+        var successor = PlayerFactory.CreateRenewal(this, old, old.Name, OriginalRandom);
         Retire(null, old);
         slot.Player = successor;
     }
@@ -403,8 +417,8 @@ public sealed partial class GameState
     ///   Der Nachfolger trägt den Namen des alten: das Umbenennen danach (0x5ACA0, <see cref="TransferMarket.StartPoolSeason"/>)
     ///   überspringt die Plätze eines Managervereins (<c>IsManaged</c>; Test <c>AbgleichDosbox22cTests</c>).</item>
     /// </list>
-    /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). [APPROX] Der Wurf random(0, 3) für das
-    /// Datum der Nachricht in 0x4B2F6 (Datei 0x4B33E) entfällt wie bei allen Meldungen des Remakes.
+    /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). Den Wurf random(0, 3) für das Datum
+    /// der Nachricht (Datei 0x4B33E) zieht <see cref="Notify"/> (<see cref="RollMessageDate"/>).
     /// </summary>
     private void RunSquadPlace(PoolSlot slot, Manager manager)
     {
@@ -420,14 +434,14 @@ public sealed partial class GameState
         }
         else
         {
-            _ = SquadRules.CareerEnds(old.Age, Random);
+            _ = SquadRules.CareerEnds(old.Age, OriginalRandom);
             if (old.ContractYears != 0 || old.Notice != ContractNotice.Retiring || old.OnLoan)
                 return;
             Retire(club, old);
         }
         slot.Owner = PoolOwner.Free;
         slot.Manager = -1;
-        slot.Player = PlayerFactory.CreateRenewal(this, old, old.Name, Random);
+        slot.Player = PlayerFactory.CreateRenewal(this, old, old.Name, OriginalRandom);
     }
 
     /// <summary>

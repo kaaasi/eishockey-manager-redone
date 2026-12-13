@@ -55,7 +55,7 @@ public class SaisonwechselSatzfolgeTests
         var a = Create(seed: 11, 5);
         var b = Create(seed: 11, 5);
         Assert.Equal(a.LeagueSlots(League.Oberliga), b.LeagueSlots(League.Oberliga));
-        Assert.Equal(a.Random.Capture(), b.Random.Capture());
+        Assert.Equal(a.OriginalRandom.Capture(), b.OriginalRandom.Capture());
         // Andere Seeds mischen anders (nicht nur nach den Einstellungen).
         var c = Create(seed: 12, 5);
         Assert.Contains(Enum.GetValues<League>(), l => !a.LeagueSlots(l).SequenceEqual(c.LeagueSlots(l)));

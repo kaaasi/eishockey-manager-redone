@@ -10,9 +10,9 @@ namespace EishockeyManager.Core.Tests;
 public class NegotiationEdgeCaseTests
 {
     /// <summary>Zeichnet jeden Zufallszug als (min, max) auf und reicht ihn an einen festen Strom weiter.</summary>
-    private sealed class Recorder(int seed) : Random
+    private sealed class Recorder(int seed) : RandomSource
     {
-        private readonly Random _inner = new(seed);
+        private readonly OriginalRandom _inner = OriginalRandom.FromSeed(seed);
         public List<(int Min, int Max)> Calls { get; } = [];
 
         public override int Next(int minValue, int maxValue)
@@ -29,11 +29,6 @@ public class NegotiationEdgeCaseTests
             return _inner.Next();
         }
 
-        public override double NextDouble()
-        {
-            Calls.Add((-1, -1));
-            return _inner.NextDouble();
-        }
     }
 
     /// <summary>
@@ -50,14 +45,14 @@ public class NegotiationEdgeCaseTests
         var manager = game.Managers[0];
         var p = game.Clubs[manager.ClubIndex].Players.First(x => Contracts.Availability(game, x) is null);
         (p.ContractYears, p.MonthlySalary, p.NegotiationLock) = (2, 4_000, 0);
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         var money = manager.Money;
 
         Assert.Equal(NegotiationResult.Unfair, Contracts.Negotiate(game, manager, p, years, salary, p.Insured, demandFilled: false));
 
         Assert.Equal((2, 4_000, 0), (p.ContractYears, p.MonthlySalary, p.NegotiationLock));
         Assert.Equal(money, manager.Money);
-        Assert.Equal(OriginalStreamRandom.FromState(state).Next(), game.Random.Next()); // kein Zug verbraucht
+        Assert.Equal(OriginalRandom.FromState(state).Next(), game.OriginalRandom.Next()); // kein Zug verbraucht
         Assert.Equal(["Dieser Betrag ist", "nicht erlaubt (unfair) !"], Contracts.Message(NegotiationResult.Unfair, p));
     }
 

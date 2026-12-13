@@ -251,7 +251,8 @@ public sealed partial class GameState
         {
             OpenDay(day);
             DayOpened = false;
-            MainPathRemainingListChanges(day, turnsTaken);
+            using (Draws.Scope(DrawScopes.ListChange))
+                MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);
         }
         finally
@@ -279,7 +280,8 @@ public sealed partial class GameState
             }
             return;
         }
-        YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
+        using (Draws.Scope(DrawScopes.Youth))
+            YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
         MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
         ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
@@ -291,11 +293,13 @@ public sealed partial class GameState
         }
         if (day == SeasonCalendar.SeasonEnd)
         {
-            FinishSeason();
+            using (Draws.Scope(DrawScopes.SeasonChange))
+                FinishSeason();
             steps.Add(new SeasonEndStep(day));
             return;
         }
 
+        using var matchDay = Draws.Scope(DrawScopes.MatchDay);
         if (events.HasFlag(DayEvents.League) && !RegularSeasonOver)
         {
             PlayNextMatchDay();
@@ -325,7 +329,7 @@ public sealed partial class GameState
         {
             var top = tables[upper];
             var bottom = tables[upper + 1];
-            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], Random));
+            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], OriginalRandom));
         }
     }
 
@@ -347,16 +351,16 @@ public sealed partial class GameState
         bool Involves(int home, int away) => managerClubs.Contains(home) || managerClubs.Contains(away);
 
         var hadChampion = Playoffs.Champion is not null;
-        var playoffGames = Playoffs.PlayDate(index, day, this, Random);
+        var playoffGames = Playoffs.PlayDate(index, day, this, OriginalRandom);
         PlayoffResults.AddRange(playoffGames);
-        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, this, Random)).ToList();
+        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, this, OriginalRandom)).ToList();
         SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
-        // Wettbewerb 1) (A111).
+        // Wettbewerb 1, Tore wie die Tabelle über CupGroup.TableGoals) (A111).
         RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
-            RecordMeeting(g.Home, g.Away, g.HomeGoals, g.AwayGoals);
+            RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
 
         var playoffInvolved = playoffGames.Any(g => Involves(g.Home, g.Away));
         var relegationInvolved = relegationGames.Any(g => Involves(g.Home, g.Away));
@@ -448,16 +452,15 @@ public sealed partial class GameState
         DriftSeasonEnd(record);
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, this);
         // A825: [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
-        // aus dem gemeinsamen Strom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
+        // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         if (WorldCup is { } worldCup)
-            worldCup.MixForNextSeason(Random);
+            worldCup.MixForNextSeason(OriginalRandom.LRandom);
         else
-            Core.WorldCup.MixThrows(Random);
+            Core.WorldCup.MixThrows(OriginalRandom.LRandom);
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, this);
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
         // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht
-        // 3 · 55 · 2 Würfe aus dem gemeinsamen Strom (die Länder stehen deshalb
-        // dahinter).
+        // 3 · 55 · 2 Würfe aus lrandom (die Länder stehen deshalb davor).
         PrepareNextLeagueSlots(record);
 
         // Im Modus „nur Weltkugel“ führt kein Manager einen Verein durch die Saison –
@@ -551,6 +554,7 @@ public sealed partial class GameState
     {
         if (Phase != SeasonPhase.SeasonOver || CurrentRecord is not { } record)
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
+        using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
         ValidateSeasonSquads();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)

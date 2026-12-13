@@ -65,11 +65,11 @@ public class StrengthTableTests
     public void Compute_DoesNotChangeState()
     {
         var game = Create();
-        var random = game.Random.Next();
+        var random = game.OriginalRandom.Next();
         var again = TestGames.Create(seed: 4);
         foreach (var league in Enum.GetValues<League>())
             StrengthTable.Compute(game, game.LeagueClubs(league), StrengthView.Gesamt);
-        _ = again.Random.Next();
-        Assert.Equal(again.Random.Next(), game.Random.Next());
+        _ = again.OriginalRandom.Next();
+        Assert.Equal(again.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
 }

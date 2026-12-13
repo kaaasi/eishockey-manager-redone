@@ -34,7 +34,7 @@ public static class SquadSlotRules
     /// Zieht Belastung und Tendenz eines neuen Kaderplatzes. [ORIGINAL] Datei 0x42E4C–0x42E5E: random(80, 120); Datei 0x4907A:
     /// +0x0E = random(35, 65), +0x14 = random(1, 13) | random(1, 3) &lt;&lt; 4 | random(0, 1) &lt;&lt; 7 (<see cref="Player.RollTrend"/>).
     /// </summary>
-    public static SlotStart Roll(Random random)
+    public static SlotStart Roll(RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
         var strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
@@ -47,7 +47,7 @@ public static class SquadSlotRules
     /// (Zwillingsströme in Tests). Das Gehalt selbst bleibt nach der Kopie des Markt-Platzes erhalten (Datei 0x4783A, 0x47929) und
     /// entsteht in <see cref="Contracts.LoanSalary"/> (A118).
     /// </summary>
-    public static void ConsumeLoanSalary(Random random) => _ = TransferRules.Random16(random, 90, 115);
+    public static void ConsumeLoanSalary(RandomSource random) => _ = TransferRules.Random16(random, 90, 115);
 
     /// <summary>
     /// Eingespielte Reihe (Kaderplatz +0x02, A093) aller Kaderplätze eines Managers vor dem Spiel. [ORIGINAL] Spielabrechnung 0x544C0
@@ -58,7 +58,7 @@ public static class SquadSlotRules
     /// Fünftel der Plätze. [ORIGINAL] A939: Gelesen wird +0x15 jedes Platzes (<see cref="Club.SlotLine"/>): ein Verletzter, den das
     /// Remake aus der Aufstellung nimmt, spielt wie im Original seine alte Reihe ein (<see cref="Player.LastLine"/>).
     /// </summary>
-    public static void RollPlayedLines(Club club, Random random)
+    public static void RollPlayedLines(Club club, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(club);
         ArgumentNullException.ThrowIfNull(random);

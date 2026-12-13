@@ -36,7 +36,7 @@ public static class PoolDistributionRules
     public const int LastForeign = 150;
 
     /// <summary>Drift eines Poolwerts. [ORIGINAL] Datei 0x054D9: Wert + random(1, 7) − 4, begrenzt auf 30 … 99.</summary>
-    public static int Drift(int value, Random random) =>
+    public static int Drift(int value, RandomSource random) =>
         Math.Clamp((byte)value + TransferRules.Random16(random, 1, 7) - 4, DriftMin, DriftMax);
 
     /// <summary>
@@ -69,7 +69,7 @@ public sealed partial class TransferMarket
     /// Ligen mit Rest und landet in der letzten. Die Vereinslisten 0x07F6B werden nicht benutzt (F015). Die Prüfung auf das Jahr
     /// (DGROUP 0x5A18 = 0) greift im Spiel nie.
     /// </summary>
-    internal void DistributePoolAtStart(GameState game, Random random)
+    internal void DistributePoolAtStart(GameState game, RandomSource random)
     {
         if (_pool.Count == 0)
             return;
@@ -106,7 +106,7 @@ public sealed partial class TransferMarket
     /// `a713_poolgruppen.py`, Test `ReDRestePoolTests.A713_*`). Vergebene Plätze (Besitzer 0–3) sind Spieler im Kader eines
     /// Managers.
     /// </summary>
-    internal void DistributePoolAtSeasonChange(GameState game, Random random)
+    internal void DistributePoolAtSeasonChange(GameState game, RandomSource random)
     {
         if (_pool.Count == 0)
             return;
@@ -173,7 +173,7 @@ public sealed partial class TransferMarket
     /// [APPROX] Ohne passenden Verein (synthetische Datenbank) bleibt der Verein; nach 100.000 verworfenen Zügen endet die Schleife
     /// (im Original ohne Grenze).
     /// </summary>
-    internal int[] PoolQuotas(GameState game, Random random)
+    internal int[] PoolQuotas(GameState game, RandomSource random)
     {
         var layout = PoolLayout;
         var slots = new int[3];
@@ -224,7 +224,7 @@ public sealed partial class TransferMarket
     /// wieder 0); Managerverein → nächster Zählerwert. [APPROX] Platz in der Liga = Rang nach Vereinsindex (das Original ordnet die
     /// Sätze beim Ligawechsel um, 0x35EDD); Verein 150 gibt es im Remake nicht (149). Ohne freien Verein (synthetisch) der erste.
     /// </summary>
-    public int NextPoolClub(GameState game, int league, Random random)
+    public int NextPoolClub(GameState game, int league, RandomSource random)
     {
         if (league > 2)
             return Math.Min(TransferRules.Random16(random, PoolDistributionRules.FirstForeign, PoolDistributionRules.LastForeign),
@@ -282,7 +282,7 @@ public sealed partial class TransferMarket
     private static bool IsForeignPoolClub(int club) => club >= PoolDistributionRules.FirstForeign;
 
     /// <summary>Neuer Verein über 0x059B8 (Schalter 0: Vereine 0 … 42) mit der Stärke der Grundwerte +0x15 … +0x17.</summary>
-    private static int PoolBidder(GameState game, PoolSlot slot, Random random)
+    private static int PoolBidder(GameState game, PoolSlot slot, RandomSource random)
     {
         var club = UnsolicitedOfferRules.Bidder(slot.Player.Strength, foreign: false, game.BidderStrength, random);
         return club < 0 ? slot.Club : club;

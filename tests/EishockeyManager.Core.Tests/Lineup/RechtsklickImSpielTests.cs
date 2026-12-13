@@ -263,7 +263,7 @@ public class RechtsklickImSpielTests
         var league = club.League!.Value;
         var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.DebCup,
-            KnockOut: false, new GameRandom(7))]);
+            KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 5; i++)
             day.Step();
         var team = day.MatchOf(managed)!.TeamOf(managed)!;
@@ -355,7 +355,7 @@ public class RechtsklickImSpielOriginalTests
         club.Undress(heiss); // vor dem Spiel ausgesetzt (FILE90: HEISS +0x0A 1 → 0)
         var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(club, opponent, MatchCompetition.DebCup, KnockOut: true,
-            new GameRandom(7))]);
+            OriginalRandom.FromSeed(7))]);
         day.Step();
         var team = day.MatchOf(club.Index)!.TeamOf(club.Index)!;
         int? line = Lineup.GoalkeeperLine;

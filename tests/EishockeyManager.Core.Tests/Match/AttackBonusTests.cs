@@ -8,7 +8,7 @@ namespace EishockeyManager.Core.Tests;
 public class AttackBonusTests
 {
     /// <summary>Gibt je Aufruf die untere Grenze zurück und merkt sich die angeforderten inklusiven Grenzen.</summary>
-    private sealed class LowerBoundRandom : Random
+    private sealed class LowerBoundRandom : RandomSource
     {
         public List<(int Min, int Max)> Calls { get; } = [];
 
@@ -20,7 +20,6 @@ public class AttackBonusTests
 
         public override int Next(int maxValue) => Next(0, maxValue);
         public override int Next() => 0;
-        public override double NextDouble() => 0;
     }
 
     /// <summary>
@@ -45,7 +44,7 @@ public class AttackBonusTests
     {
         for (var seed = 0; seed < 200; seed++)
         {
-            var random = new Random(seed);
+            var random = OriginalRandom.FromSeed(seed);
             var draw = random.Next(attack, 8);
             var bonus = Math.Max(0, draw - 5);
             Assert.InRange(bonus, min, max);

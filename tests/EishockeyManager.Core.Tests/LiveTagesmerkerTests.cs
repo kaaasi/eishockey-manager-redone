@@ -40,7 +40,7 @@ public sealed class LiveTagesmerkerTests
         var game = TwoManagersFirstUnwatched(5);
         var a = game.Clubs[game.Managers[0].ClubIndex];
         var b = game.Clubs[game.Managers[1].ClubIndex];
-        var random = new Random(1);
+        var random = OriginalRandom.FromSeed(1);
         // Paarung von A zuerst (ohne Reihe), dann die von B (mit Reihe) – wie im Ligaablauf Ligen 0 → 2.
         var opponentA = game.Clubs.First(c => c.League == a.League && c != a && !c.WatchedLive);
         var opponentB = game.Clubs.First(c => c.League == b.League && c != b && !c.WatchedLive);
@@ -68,7 +68,7 @@ public sealed class LiveTagesmerkerTests
         game.ToggleWatch(game.Clubs[game.Managers[1].ClubIndex]);
         var a = game.Clubs[game.Managers[0].ClubIndex];
         var opponent = game.Clubs.First(c => c.League == a.League && c != a);
-        var day = LiveMatchDay.Begin(game, [new LiveFixture(a, opponent, MatchCompetition.League, false, new Random(1))]);
+        var day = LiveMatchDay.Begin(game, [new LiveFixture(a, opponent, MatchCompetition.League, false, OriginalRandom.FromSeed(1))]);
         Assert.False(day.Matches[0].Setup.DayActive);
         Assert.False(day.Matches[0].HomeTeam!.TurnManager!.LiveDisplay);
         day.Finish();
@@ -77,7 +77,7 @@ public sealed class LiveTagesmerkerTests
         rink.Options.LiveMode = GameOptions.PermanentRinkLiveMode;
         var ra = rink.Clubs[rink.Managers[0].ClubIndex];
         var rb = rink.Clubs[rink.Managers[1].ClubIndex];
-        var r = new Random(1);
+        var r = OriginalRandom.FromSeed(1);
         var rinkDay = LiveMatchDay.Begin(rink,
         [
             new LiveFixture(ra, rink.Clubs.First(c => c.League == ra.League && c != ra && !c.WatchedLive), MatchCompetition.League, false, r),

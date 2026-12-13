@@ -42,6 +42,24 @@ public class AbgleichDosbox22cTests
 
     private static Club ClubOf(GameState game, int manager) => game.Clubs[game.Managers[manager].ClubIndex];
 
+    /// <summary>
+    /// Spieler, die nach dem Import als Sportinvalide aus einem Managerkader gegangen sind. [ORIGINAL] Verletzung außerhalb des
+    /// Spiels (Tagesablauf 0x07169, Datei 0x07462–0x07548) ist ein Zufallsereignis; in der Aufnahme kam keins vor. Das Remake zieht
+    /// mit der festen Uhr des Imports einen anderen Strom als die Aufnahme (deren Uhr ist unbekannt) und kann eins treffen; der
+    /// Platz des Abgangs wird dann frei (Neuanlage im selben Poolplatz, Datei 0x27947).
+    /// </summary>
+    private static int SportInvalids(GameState game, int manager) => SportInvalidSlots(game, manager).Count;
+
+    /// <summary>Poolplätze der Sportinvaliden aus <see cref="SportInvalids"/> (Platz aus dem Import von FILE77).</summary>
+    private static List<int> SportInvalidSlots(GameState game, int manager)
+    {
+        var imported = OriginalImport.TryImport(File77(), ClubDatabase.Load(TestGameData.Load()), 1993).Game!;
+        var slots = ClubOf(imported, manager).Players
+            .ToDictionary(p => p.Id, p => imported.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, p)).Index);
+        return game.RetiredPlayers.Where(p => p.InjuredGames == PlayerInjuries.Permanent && slots.ContainsKey(p.Id))
+            .Select(p => slots[p.Id]).ToList();
+    }
+
     private static Player Named(Club club, string name) => club.Players.Single(p => p.Name == name);
 
     /// <summary>
@@ -80,7 +98,7 @@ public class AbgleichDosbox22cTests
         Assert.Null(loth.Loan);
         // Letzter Platz hinter ABSTREITER; seit N2 wie FILE78 Platz 21.
         Assert.Same(loth, lender.Players[^1]);
-        Assert.Equal(21, lender.Players.IndexOf(loth));
+        Assert.Equal(21 - SportInvalids(game, 0), lender.Players.IndexOf(loth));
         Assert.True(lender.Players.IndexOf(Named(lender, "ABSTREITER")) < lender.Players.IndexOf(loth));
         Assert.Equal((25, 1, 8174), (loth.Age, loth.ContractYears, loth.MonthlySalary));
         var slot = game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, loth));
@@ -108,7 +126,9 @@ public class AbgleichDosbox22cTests
         Assert.Equal([2599, 11040, 5828, 2898], new[] { "R.KRUEGER", "CURTH", "A.SCHNEIDER", "ZEMLICKA" }.Select(n => Named(club, n).MonthlySalary));
         // Pool wie FILE78: 22 + 28 vergeben, 5 Markt, 144 frei.
         var owners = game.TransferMarket.Pool.GroupBy(s => s.Owner).ToDictionary(g => g.Key, g => g.Count());
-        Assert.Equal((50, 5, 144), (owners[PoolOwner.Taken], owners[PoolOwner.Market], owners[PoolOwner.Free]));
+        var invalids = SportInvalids(game, 0) + SportInvalids(game, 1);
+        Assert.Equal((50 - invalids, 5, 144 + invalids),
+            (owners[PoolOwner.Taken], owners[PoolOwner.Market], owners[PoolOwner.Free]));
     }
 
     /// <summary>
@@ -126,7 +146,7 @@ public class AbgleichDosbox22cTests
         Assert.Equal(22, game.OwnedPlayers(game.Managers[0]));
 
         var changed = SeasonChangeAcceptingAll();
-        Assert.Equal(22, ClubOf(changed, 0).Players.Count);
+        Assert.Equal(22 - SportInvalids(changed, 0), ClubOf(changed, 0).Players.Count);
         Assert.DoesNotContain(changed.AllPlayers, p => p.Name.Length == 0);
     }
 
@@ -142,8 +162,10 @@ public class AbgleichDosbox22cTests
         Assert.Contains(before.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Player.Talent != 0);
         var game = SeasonChangeAcceptingAll();
         var free = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
-        Assert.Equal(144, free.Count);
-        Assert.All(free, s => Assert.Equal(0, s.Player.Talent));
+        var invalidSlots = SportInvalidSlots(game, 0).Concat(SportInvalidSlots(game, 1)).ToHashSet();
+        Assert.Equal(144 + invalidSlots.Count, free.Count);
+        // Der Platz eines Sportinvaliden ist in der Aufnahme nicht vorgekommen (Neuanlage am Managerverein, nicht umbenannt).
+        Assert.All(free.Where(s => !invalidSlots.Contains(s.Index)), s => Assert.Equal(0, s.Player.Talent));
         // Marktplätze (Besitzer 4) werden nicht umbenannt und behalten ihr Talent: FILE78 Platz 86 Talent 9 wie in FILE77.
         Assert.Equal((PoolOwner.Market, 9), (game.TransferMarket.Pool[85].Owner, game.TransferMarket.Pool[85].Player.Talent));
     }

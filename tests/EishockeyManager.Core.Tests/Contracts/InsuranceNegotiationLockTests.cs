@@ -169,11 +169,10 @@ public class InsuranceNegotiationLockTests
             Assert.All(club.Players, p => Assert.False(p.Insured));
     }
 
-    private sealed class NoDraw : Random
+    private sealed class NoDraw : RandomSource
     {
         public override int Next(int minValue, int maxValue) => throw new InvalidOperationException();
         public override int Next() => throw new InvalidOperationException();
         public override int Next(int maxValue) => throw new InvalidOperationException();
-        public override double NextDouble() => throw new InvalidOperationException();
     }
 }

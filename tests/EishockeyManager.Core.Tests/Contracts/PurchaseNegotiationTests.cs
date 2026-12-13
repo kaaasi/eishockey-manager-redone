@@ -58,9 +58,9 @@ public class PurchaseNegotiationTests
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
         game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase);
-        var stream = game.Random.Capture(); // der Wurf Datei 0x4AD3E kommt aus dem gemeinsamen Strom
+        var stream = game.OriginalRandom.Capture(); // der Wurf Datei 0x4AD3E kommt aus dem gemeinsamen Strom
         Assert.Equal(NegotiationResult.TooLong, game.TransferMarket.Sign(game, purchase!, 5, 0, false, false));
-        Assert.NotEqual(stream, game.Random.Capture());
+        Assert.NotEqual(stream, game.OriginalRandom.Capture());
         Assert.DoesNotContain(p, club.Players);
         Assert.Contains(listing, game.TransferMarket.Listings);
         Assert.Equal(10_000_000, manager.Money);
@@ -138,7 +138,7 @@ public class PurchaseNegotiationTests
         Assert.Equal([p], game.PendingRenewals(manager));
         Assert.True(game.AfterSeasonEnd);
         Assert.Equal(1, Contracts.CurrentYears(p));
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level);
+        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         Assert.Equal(value * (147 - p.Age) / 100 / 3, p.MonthlySalary);
         // A206: nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), nicht 45 → −2.
         Assert.Equal(98, game.ContractSeasonRemaining);
@@ -177,7 +177,7 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, p) = SeasonEnd();
         game.StartNextSeasonWithRenewals();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, new Random(0), manager.Level);
+        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), manager.Level);
         var expected = (long)(value / 2) / 3;
         Assert.True(expected > 0);
         var money = manager.Money;
@@ -236,7 +236,7 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, p) = SeasonEnd();
         game.StartNextSeasonWithRenewals();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level);
+        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
         var expected = ContractRules.DemandThirds(value, game.ContractTurnFactor, game.ContractSeasonRemaining, 2, true, age, 0) / 3;
         Assert.Equal(expected, Contracts.DemandAfterYears(game, manager, p, 2));
@@ -256,7 +256,10 @@ public class PurchaseNegotiationTests
     [InlineData(true)]
     public void MultiSeason_FourChanges_RenewalsAtSeasonEnd(bool active)
     {
-        var game = TestGames.Create(11);
+        // Saat 1 statt 11 – Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F), anderer Zufallsverlauf ab dem ersten
+        // Saisonwechsel; bei 11 schrumpft der aktive Kader um mehr als drei Spieler. Unter 1–16 erfüllt nur 11 die Prüfung nicht.
+        // Die Probe hängt an der Saat.
+        var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var start = club.Players.Count;

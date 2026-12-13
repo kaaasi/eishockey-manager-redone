@@ -101,3 +101,37 @@ public readonly struct DrawScope : IDisposable
 
     public void Dispose() => _log?.Leave();
 }
+
+/// <summary>
+/// Namen der Bereiche des Zugprotokolls an den Schritten der Tagesfunktion 0x54C9F (analyse/zufall-zugkarte.md, „Reihenfolge der
+/// Züge eines Tages“) und am Saisonwechsel. Die Nummer im Kommentar ist der Schritt dort.
+/// </summary>
+public static class DrawScopes
+{
+    /// <summary>Schritt 2: Neuaufstellung an Tagen mit Ereignis vor den Zügen (Datei 0x54D68–0x54DBA).</summary>
+    public const string Lineups = "Neuaufstellung";
+
+    /// <summary>Schritt 3: Wurf und Listenwechsel je Manager vor seinem Menü (Datei 0x54E71).</summary>
+    public const string ListChange = "Listenwechsel";
+
+    /// <summary>Schritt 4: Aufbau des Hauptmenüs am Zuganfang (Datei 0x44E3F).</summary>
+    public const string MainMenu = "Hauptmenü";
+
+    /// <summary>Schritt 6: Jugend 0x39DEC (Datei 0x5501C).</summary>
+    public const string Youth = "Jugend";
+
+    /// <summary>Schritt 7: Spiele des Tages (Datei 0x55039–0x5506D).</summary>
+    public const string MatchDay = "Spieltag";
+
+    /// <summary>Schritt 10: Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager (Datei 0x5522B, 0x55230).</summary>
+    public const string DayClose = "Tagesabschluss";
+
+    /// <summary>Schritt 11: Wanderung 0x9D1B(1) (Datei 0x55292).</summary>
+    public const string Drift = "Wanderung";
+
+    /// <summary>Schritt 12: Takt 0x07169 und Stadion 0x3D316 je Manager (Datei 0x552A6, 0x552C3).</summary>
+    public const string Tick = "Takt";
+
+    /// <summary>Schritt 15: Saisonwechsel (Datei 0x55752–0x56660).</summary>
+    public const string SeasonChange = "Saisonwechsel";
+}

@@ -276,9 +276,14 @@ public class JugendTeamsTests
     //   Vorlagen; zusätzliche Würfe aus dem gemeinsamen Strom vor dem Kader des Remakes).
     // - Die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897);
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6).
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen
+    //   Marktspieler des Managers legt eine Meldung an (Datei 0x073AB).
+    // Sollwert neu: übrige Zugstellen ziehen aus dem rand-Strom des Originals, die Computerkader aus eigenen Original-Strömen
+    // statt aus System.Random.
+    // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
+    // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     private const string ExpectedActive =
-        "0:Schueler:2/11/62;0:Jugend:2/11/59;0:Junioren:2/11/65;1:Schueler:1/12/72;1:Jugend:2/6/72;1:Junioren:1/11/75;2:Schueler:1/6/80;2:Jugend:1/11/81;2:Junioren:1/6/82;3:Schueler:1/6/85;3:Jugend:1/6/84;3:Junioren:1/6/82";
+        "0:Schueler:2/11/60;0:Jugend:2/11/63;0:Junioren:2/11/66;1:Schueler:2/6/66;1:Jugend:1/11/70;1:Junioren:1/11/75;2:Schueler:1/11/73;2:Jugend:1/6/77;2:Junioren:1/6/79;3:Schueler:1/6/79;3:Jugend:1/6/81;3:Junioren:1/6/82";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -291,7 +296,12 @@ public class JugendTeamsTests
     //   Saisonwechsel mit ablaufendem Vertrag. Ein Angebot mit Betrag 0 ändert den Wert nicht.
     // - A945: Ab Wechsel 2 würfelt die Neuanlage bei Alter > random(37, 42) auch für die Plätze nach Vertragsende verlorener
     //   Spieler (kein Kaderplatz, Datei 0x2770C–0x27717), die der passive Manager hier hat.
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen
+    //   Marktspieler des Managers legt eine Meldung an (Datei 0x073AB).
+    // Sollwert neu: übrige Zugstellen ziehen aus dem rand-Strom des Originals, die Computerkader aus eigenen Original-Strömen
+    // statt aus System.Random.
+    // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
+    // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/66;0:Jugend:2/2/69;0:Junioren:2/2/69;1:Schueler:2/6/54;1:Jugend:2/6/56;1:Junioren:3/2/55;2:Schueler:3/2/44;2:Jugend:2/6/45;2:Junioren:3/6/46;3:Schueler:3/6/42;3:Jugend:3/2/42;3:Junioren:3/6/42";
+        "0:Schueler:2/2/65;0:Jugend:2/2/71;0:Junioren:1/6/74;1:Schueler:3/2/51;1:Jugend:3/2/56;1:Junioren:1/6/65;2:Schueler:3/6/47;2:Jugend:3/6/48;2:Junioren:2/2/49;3:Schueler:3/6/43;3:Jugend:3/6/42;3:Junioren:3/2/42";
 }

@@ -38,10 +38,10 @@ public sealed class TorszeneDauerTests
         OriginalMinutes.Display = new LiveDisplay(row, DayActive: true, game.Options);
         try
         {
-            var random = new Random(7);
+            var random = OriginalRandom.FromSeed(7);
             OriginalMinutes.PenaltyReason(h, a, 0, 5, 2, random);
             Assert.Equal(expected, row.PenaltyReasons.Count);
-            var reference = new Random(7);
+            var reference = OriginalRandom.FromSeed(7);
             for (var i = 0; i < expected; i++)
                 reference.Next(0, GoalSceneSelection.ReasonCount);
             Assert.Equal(reference.Next(), random.Next()); // kein Zug mit Dauer-Eisfeld
@@ -62,7 +62,7 @@ public sealed class TorszeneDauerTests
     public void TurnManager_NoLiveDisplayOnPermanentRink(int liveMode, bool expected)
     {
         var game = OneManager(liveMode);
-        var match = MatchEngine.BeginMatch(game, game.Clubs[2], game.Clubs[3], MatchCompetition.League, knockOut: false, new Random(1));
+        var match = MatchEngine.BeginMatch(game, game.Clubs[2], game.Clubs[3], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.NotNull(match.Row); // Managerverein zum Zusehen markiert → Reihe, DGROUP 0x5A56 = 1 aus 0x544C0
         Assert.Equal(expected, match.HomeTeam!.TurnManager!.LiveDisplay);
     }
@@ -79,11 +79,11 @@ public sealed class TorszeneDauerTests
         {
             var report = new MatchReport();
             var options = new GameOptions { LiveMode = 1 };
-            var goals = OriginalMinutes.Shootout(new Random(seed), watched: true, report, options);
+            var goals = OriginalMinutes.Shootout(OriginalRandom.FromSeed(seed), watched: true, report, options);
             var shots = OriginalMinutes.ShootoutShots(report);
 
             // Nachbildung der Zugfolge.
-            var r = new Random(seed);
+            var r = OriginalRandom.FromSeed(seed);
             var side = r.Next(0, 2);
             var expected = new List<ShootoutShot>();
             var counts = GoalSceneSelection.OriginalCounts;
@@ -118,8 +118,8 @@ public sealed class TorszeneDauerTests
         for (var seed = 0; seed < 30; seed++)
         {
             var report = new MatchReport();
-            var goals = OriginalMinutes.Shootout(new Random(seed), watched: true, report, new GameOptions { LiveMode = 0 });
-            Assert.Equal(OriginalMinutes.Shootout(new Random(seed), watched: true), goals);
+            var goals = OriginalMinutes.Shootout(OriginalRandom.FromSeed(seed), watched: true, report, new GameOptions { LiveMode = 0 });
+            Assert.Equal(OriginalMinutes.Shootout(OriginalRandom.FromSeed(seed), watched: true), goals);
             var shots = OriginalMinutes.ShootoutShots(report);
             Assert.NotEmpty(shots);
             Assert.All(shots, s => Assert.Null(s.Scene));

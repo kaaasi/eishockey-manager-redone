@@ -18,7 +18,7 @@ public class MarketTickRollOrderTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
     /// <summary>Spielt bis <paramref name="until"/> erfüllt ist (Manager behalten Kader und Geld, der Test prüft den Ablauf).</summary>
     private static void PlayUntil(GameState game, Func<GameState, bool> until)
@@ -51,13 +51,13 @@ public class MarketTickRollOrderTests
         Assert.Empty(game.TransferMarket.Bids);
         Assert.All(game.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & 0x7F));
         Assert.True(game.TransferMarket.Listings.Count >= 3);
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         foreach (var _ in game.TransferMarket.Listings)
             TransferRules.Random16(sim, 0, 3);
 
         game.DailyRunMarket(day, game.Managers[0]);
 
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -86,7 +86,7 @@ public class MarketTickRollOrderTests
             free[0].RejectedBy = 0x81;
             withBid.First().RejectedBy = 0x81;
 
-            var sim = Copy(game.Random);
+            var sim = Copy(game.OriginalRandom);
             var expectedLocks = new List<int>();
             var expectedBids = new List<TransferListing>();
             foreach (var listing in listings)
@@ -101,7 +101,7 @@ public class MarketTickRollOrderTests
 
             Assert.Equal(expectedLocks, listings.Select(l => l.RejectedBy).ToList());
             Assert.Equal(expectedBids.ToHashSet(), game.TransferMarket.Bids.Select(b => b.Listing).ToHashSet());
-            Assert.Equal(sim.Capture(), game.Random.Capture());
+            Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
             checkedRuns++;
         }
         Assert.True(checkedRuns >= 3, $"nur {checkedRuns} Aufbauten mit zwei Geboten");
@@ -246,8 +246,9 @@ public class MarketTickRollOrderTests
     /// Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
     /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="GameState.SeasonEndCheckpoint.Drift"/> und
     /// <see cref="GameState.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
-    /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht er genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>).
-    /// Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot.
+    /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht lrandom genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>,
+    /// Datei 0x35F02/0x35F1D), rand nichts. Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot; mit den Würfen
+    /// aus rand (vorher) ebenfalls.
     /// </summary>
     [Theory]
     [InlineData(GameMode.ClubOnly)]
@@ -261,7 +262,7 @@ public class MarketTickRollOrderTests
         var seen = new List<GameState.SeasonEndCheckpoint>();
         List<ClubTeamValues?>? beforeDrift = null;
         int? driftStart = null;
-        OriginalStreamRandom? afterDrift = null;
+        OriginalRandomState? afterDrift = null;
         GameState.SeasonEndObserver = (step, g) =>
         {
             seen.Add(step);
@@ -276,11 +277,12 @@ public class MarketTickRollOrderTests
                         .Count(c => beforeDrift![c.Index] != c.TeamValues);
                     Assert.True(drifted > 40, $"vor den Länderwürfen erst {drifted} Vereine gewandert");
                     Assert.NotEqual(driftStart, g.OriginalRandom.LRandom.State); // [ORIGINAL] die Wanderung 0x9D1B zieht lrandom
-                    afterDrift = Copy(g.Random);
+                    afterDrift = g.OriginalRandom.Capture();
                     break;
                 case GameState.SeasonEndCheckpoint.LeagueMix:
-                    WorldCup.MixThrows(afterDrift!);
-                    Assert.Equal(afterDrift!.Capture(), g.Random.Capture());
+                    var expected = new LRandom(afterDrift!.Value.LRandom);
+                    WorldCup.MixThrows(expected);
+                    Assert.Equal(afterDrift.Value with { LRandom = expected.State }, g.OriginalRandom.Capture());
                     break;
             }
         };

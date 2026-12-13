@@ -127,7 +127,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
     {
         var club = new Club { Index = 3, Name = "X", Strength = 60, TeamValues = new ClubTeamValues(0, 0, 0, 0, 50, 50, start) };
         var seen = new HashSet<int>();
-        var random = new Random(1);
+        var random = OriginalRandom.FromSeed(1);
         for (var i = 0; i < 200; i++)
         {
             club.TeamValues = club.TeamValues!.Value with { DayForm = start };
@@ -150,9 +150,9 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
         var changed = false;
         for (var i = 0; i < 30 && !changed; i++)
         {
-            MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, new Random(i));
+            MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, OriginalRandom.FromSeed(i));
             Assert.Equal(before, (home.TeamValues, away.TeamValues));
-            MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(i));
+            MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(i));
             changed = before != (home.TeamValues, away.TeamValues);
         }
         Assert.True(changed);

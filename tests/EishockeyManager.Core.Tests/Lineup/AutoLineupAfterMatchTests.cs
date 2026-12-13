@@ -33,7 +33,7 @@ public class AutoLineupAfterMatchTests
         own.Lineup.Clear(slot); // Lücke ohne Eingriff über die Oberfläche (Einstellung bleibt an)
         Assert.True(own.AutoLineupEnabled);
 
-        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.League, new MatchReport { HomeGoals = 1 }, new Random(1));
+        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.League, new MatchReport { HomeGoals = 1 }, OriginalRandom.FromSeed(1));
 
         Assert.NotNull(own.Lineup[slot]);
     }
@@ -47,7 +47,7 @@ public class AutoLineupAfterMatchTests
         own.ClearLineupSlot(slot);
         Assert.False(own.AutoLineupEnabled);
 
-        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.League, new MatchReport { HomeGoals = 1 }, new Random(1));
+        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.League, new MatchReport { HomeGoals = 1 }, OriginalRandom.FromSeed(1));
 
         Assert.Null(own.Lineup[slot]);
     }
@@ -66,7 +66,7 @@ public class AutoLineupAfterMatchTests
         var report = new MatchReport { HomeGoals = 1 };
         report.Events.Add(new MatchEvent(10, 0, MatchEventKind.Goal, Player: scorer));
 
-        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.DebCup, report, new Random(1));
+        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.DebCup, report, OriginalRandom.FromSeed(1));
 
         Assert.Equal(1, scorer.Games);
         Assert.Equal(1, scorer.SeasonGames(CompetitionSlot.Cup));
@@ -90,7 +90,7 @@ public class AutoLineupAfterMatchTests
         var report = new MatchReport { HomeGoals = 1 };
         report.Events.Add(new MatchEvent(10, 0, MatchEventKind.Goal, Player: scorer));
 
-        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.EuropeanCup, report, new Random(1));
+        MatchEngine.CreditPlayers(game, own, other, MatchCompetition.EuropeanCup, report, OriginalRandom.FromSeed(1));
 
         Assert.Equal((1, 1), (scorer.SeasonGames(CompetitionSlot.Europe), scorer.SeasonGoals(CompetitionSlot.Europe)));
         Assert.Equal((0, 0), (scorer.CupGames, scorer.CupGoals));
@@ -141,9 +141,9 @@ public class AutoLineupAfterMatchTests
         var stadium = new Stadium { Seats = 15_000, Standing = 15_000, TicketPrice = 12 };
         Assert.All(game.Clubs, c => Assert.Equal(0, c.StoredTableRank));
 
-        var actual = game.Spectators(home, away, stadium, 1, new Random(7));
+        var actual = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
         var expected = SpectatorRules.Compute(stadium, SpectatorRules.Strength(game, home), SpectatorRules.Strength(game, away),
-            0, 0, 0, 0, 0, ManagerSetup.LevelCount - 1 - 3, new Random(7));
+            0, 0, 0, 0, 0, ManagerSetup.LevelCount - 1 - 3, OriginalRandom.FromSeed(7));
 
         Assert.Equal(expected, actual);
     }

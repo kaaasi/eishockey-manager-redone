@@ -58,9 +58,9 @@ public class FinanceLoanTests
     [Fact]
     public void Stocks_MoveCalmlyFromDayToDay()
     {
-        var market = StockMarket.Create(new Random(5));
+        var market = StockMarket.Create(OriginalRandom.FromSeed(5));
         for (var day = 0; day < 300; day++)
-            market.Advance(new Random(day));
+            market.Advance(OriginalRandom.FromSeed(day));
         Assert.All(market.Stocks, s =>
         {
             Assert.InRange(s.Price, 5, 999);

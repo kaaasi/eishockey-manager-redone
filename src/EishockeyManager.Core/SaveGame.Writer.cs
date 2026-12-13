@@ -208,15 +208,6 @@ public static partial class SaveGame
             json.WriteNumber("$id", id);
             switch (kind)
             {
-                case Kind.Random:
-                    var state = ((GameRandom)value).Capture();
-                    json.WriteNumber("next", state.Next);
-                    json.WriteNumber("nextP", state.NextP);
-                    json.WriteStartArray("seed");
-                    foreach (var number in state.SeedArray)
-                        json.WriteNumberValue(number);
-                    json.WriteEndArray();
-                    break;
                 case Kind.Array or Kind.List or Kind.HashSet or Kind.ReadOnlySequence:
                     WriteItems(value, Arguments(declared)[0]);
                     break;

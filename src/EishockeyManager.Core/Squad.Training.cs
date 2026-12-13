@@ -255,7 +255,7 @@ public static class TrainingRules
     /// <summary>
     /// Ein Trainingstag für einen Spieler. Liefert die Änderungen (für Tests und Anzeige).
     /// </summary>
-    public static TrainingOutcome Apply(Player p, TrainingPlan plan, int level, Random random)
+    public static TrainingOutcome Apply(Player p, TrainingPlan plan, int level, RandomSource random)
     {
         var group = Group(p.Role);
         var fatigue = Fatigue(p);
@@ -353,7 +353,7 @@ public static class TrainingRules
     /// begrenzt, Ergebnis ±1 mit Wahrscheinlichkeit Abweichung/101 (unter 3 nie). Mit: Abweichung auf ±100 begrenzt,
     /// Ergebnis Abweichung/5 (unter 3 → 0).
     /// </summary>
-    public static int Round(int value, bool energy, Random random)
+    public static int Round(int value, bool energy, RandomSource random)
     {
         var sign = 1;
         if (!energy)

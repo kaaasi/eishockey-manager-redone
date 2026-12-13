@@ -107,7 +107,7 @@ public sealed class LiveVerschraenktTests
         for (var seed = 0; seed < 40 && !found; seed++)
         {
             var game = NewGame(seed);
-            var random = new Random(seed);
+            var random = OriginalRandom.FromSeed(seed);
             var fixtures = Enumerable.Range(0, 6)
                 // K.-o.-Spiele über den Minutenweg (ohne schnellen Pokalweg 0x3731F, der nur die Pokalwettbewerbe betrifft)
                 .Select(i => new LiveFixture(game.Clubs[2 * i], game.Clubs[2 * i + 1], MatchCompetition.League, true, random))
@@ -138,7 +138,7 @@ public sealed class LiveVerschraenktTests
     private static (LiveMatchDay Day, GameState Game) KnockOutDayAt69(int seed)
     {
         var game = NewGame(seed);
-        var random = new Random(seed);
+        var random = OriginalRandom.FromSeed(seed);
         var fixtures = Enumerable.Range(0, 8)
             .Select(i => new LiveFixture(game.Clubs[2 * i], game.Clubs[2 * i + 1], MatchCompetition.League, true, random))
             .ToList();

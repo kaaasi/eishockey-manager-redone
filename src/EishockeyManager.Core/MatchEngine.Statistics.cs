@@ -43,7 +43,7 @@ public static class MatchStatistics
     /// Spieler, Computervereine haben dort nur ihre Transferspieler). Tore ohne Obergrenze 255.
     /// </summary>
     /// <param name="countGames">Spiele + 1 für alle (Computervereine); Managervereine zählen die Spiele selbst.</param>
-    public static void CreditSkaters(IReadOnlyList<Player> players, int goals, Random random, bool countGames = true)
+    public static void CreditSkaters(IReadOnlyList<Player> players, int goals, RandomSource random, bool countGames = true)
     {
         if (goals <= 0)
             return;
@@ -108,7 +108,7 @@ public static class MatchStatistics
     /// nicht über 255 steigt (übernommen).
     /// Reihenfolge: <see cref="GameState"/> übergibt die Torhüter in Poolreihenfolge (A104).
     /// </summary>
-    public static void CreditGoalies(IReadOnlyList<Player> goalies, int goalsAgainst, Random random)
+    public static void CreditGoalies(IReadOnlyList<Player> goalies, int goalsAgainst, RandomSource random)
     {
         var count = Math.Min(goalies.Count, MaxGoalies);
         if (count == 0)

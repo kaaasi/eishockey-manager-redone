@@ -57,7 +57,7 @@ public class TagesabschlussTests
                 for (var p = 0; p < Stadium.ProjectCount; p++)
                     g.Finance(m).Stadium.SetOffended(p, true);
         }
-        Assert.Equal(oracle.Random.Next(), game.Random.Next());
+        Assert.Equal(oracle.OriginalRandom.Next(), game.OriginalRandom.Next());
 
         game.AdvanceFinance(day, clubDay);
 
@@ -82,7 +82,7 @@ public class TagesabschlussTests
                 oracle.Ads(oracle.Managers[i]).Offers.SelectMany(k => k.Value.Values.Select(o => (k.Key, o.Sponsor, o.MonthlyAmount))),
                 game.Ads(game.Managers[i]).Offers.SelectMany(k => k.Value.Values.Select(o => (k.Key, o.Sponsor, o.MonthlyAmount))));
         }
-        Assert.Equal(oracle.Random.Next(), game.Random.Next());
+        Assert.Equal(oracle.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
 
     /// <summary>
@@ -116,7 +116,7 @@ public class TagesabschlussTests
 
         Assert.Null(game.Finance(game.Managers[1]).TalentSearch);
         Assert.Equal(oracle.Clubs[1].Players.Count, game.Clubs[1].Players.Count);
-        Assert.Equal(oracle.Random.Next(), game.Random.Next());
+        Assert.Equal(oracle.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
 
     /// <summary>

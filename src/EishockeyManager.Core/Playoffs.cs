@@ -11,15 +11,15 @@ public sealed record KnockoutMatch(int Day, int Home, int Away, int HomeGoals, i
     /// Spiel mit Sieger nach der Berechnung des Originals (<see cref="MatchEngine.PlayWithEvents"/>, mit Verlängerung und
     /// Penaltyschießen: Minutenweg [ORIGINAL] 0x3901B, schneller Weg der Pokale [ORIGINAL] 0x376F0).
     /// </summary>
-    public static KnockoutMatch Play(GameState game, int day, Club home, Club away, MatchCompetition competition, Random random) =>
+    public static KnockoutMatch Play(GameState game, int day, Club home, Club away, MatchCompetition competition, RandomSource random) =>
         PlayWithMarks(game, day, home, away, competition, random).Match;
 
     /// <summary>
-    /// Wie <see cref="Play(GameState, int, Club, Club, MatchCompetition, Random)"/>, dazu die Marken des Spiels für
+    /// Wie <see cref="Play(GameState, int, Club, Club, MatchCompetition, RandomSource)"/>, dazu die Marken des Spiels für
     /// <see cref="PlayoffSeries.Marks"/> (<see cref="PlayoffSeries.MarksFromReport"/>).
     /// </summary>
     public static (KnockoutMatch Match, int Marks) PlayWithMarks(GameState game, int day, Club home, Club away,
-        MatchCompetition competition, Random random)
+        MatchCompetition competition, RandomSource random)
     {
         var report = MatchEngine.PlayWithEvents(game, home, away, competition, knockOut: true, random);
         return FromReport(day, home, away, report);
@@ -185,7 +185,7 @@ public sealed partial class Playoffs
     }
 
     /// <summary>Spielt alle offenen Serien der Runde dieses Termins je ein Spiel weiter.</summary>
-    public IReadOnlyList<KnockoutMatch> PlayDate(int dateIndex, int day, GameState game, Random random)
+    public IReadOnlyList<KnockoutMatch> PlayDate(int dateIndex, int day, GameState game, RandomSource random)
     {
         var clubs = game.Clubs;
         var round = dateIndex / DatesPerRound;
@@ -238,7 +238,7 @@ public sealed partial class RelegationGroup
     /// [APPROX] Der Zufallszug des früheren Kreisverfahrens bleibt, damit die übrigen Spielverläufe unverändert bleiben;
     /// das Original würfelt hier nichts.
     /// </summary>
-    public RelegationGroup(League upper, IReadOnlyList<int> clubs, Random random)
+    public RelegationGroup(League upper, IReadOnlyList<int> clubs, RandomSource random)
     {
         Upper = upper;
         Clubs = clubs;
@@ -273,7 +273,7 @@ public sealed partial class RelegationGroup
         return null;
     }
 
-    public IReadOnlyList<MatchResult> PlayDate(int dateIndex, GameState game, Random random)
+    public IReadOnlyList<MatchResult> PlayDate(int dateIndex, GameState game, RandomSource random)
     {
         var clubs = game.Clubs;
         var round = RoundOn(dateIndex);

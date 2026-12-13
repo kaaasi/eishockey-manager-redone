@@ -42,7 +42,7 @@ public class SeasonEndGamesForClubTests
 
     /// <summary>Spielerwert mit den Zählern des Originals am Saisonende: Strafen und Tore 0, Spiele beim Verein erhalten.</summary>
     private static int ValueAtSeasonEnd(GameState game, Manager manager, Club club, Player p, int clubGames, PlayerValueKind kind,
-        Random random)
+        RandomSource random)
     {
         var inputs = PlayerValue.Inputs(p, club, null, manager.Level) with
         {
@@ -65,14 +65,14 @@ public class SeasonEndGamesForClubTests
         Assert.True(GameState.IsRenewalPending(p));
         Assert.Equal(0, p.Games); // Saisonspiele (+0x06) zurückgesetzt
         Assert.Equal(games, p.GamesForClub);
-        var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Salary, new Random(0));
-        var without = ValueAtSeasonEnd(game, manager, club, p, 0, PlayerValueKind.Salary, new Random(0));
+        var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Salary, OriginalRandom.FromSeed(0));
+        var without = ValueAtSeasonEnd(game, manager, club, p, 0, PlayerValueKind.Salary, OriginalRandom.FromSeed(0));
         // A135: +0x1C zählt nur noch Ligaspiele; bei rund 50 Spielen rundet der Gehaltsterm (Gewicht 7) auf 0.
         Assert.True(value >= without, "Spiele dürfen den Wert nicht senken");
-        Assert.True(ValueAtSeasonEnd(game, manager, club, p, 400, PlayerValueKind.Salary, new Random(0)) > without,
+        Assert.True(ValueAtSeasonEnd(game, manager, club, p, 400, PlayerValueKind.Salary, OriginalRandom.FromSeed(0)) > without,
             "Spiele müssen den Wert erhöhen");
         Assert.Equal(Math.Max(Contracts.MinSalary, value * (147 - p.Age) / 100 / 3), p.MonthlySalary);
-        Assert.Equal(value, game.PlayerValueOf(p, club, PlayerValueKind.Salary, new Random(0), manager.Level));
+        Assert.Equal(value, game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level));
     }
 
     /// <summary>[ORIGINAL] Datei 0x27DE3–0x27E1C: Ablöse = Wert(Preis) / 2 mit denselben Zählern.</summary>
@@ -87,7 +87,7 @@ public class SeasonEndGamesForClubTests
         Assert.True(games > 10, $"zu wenige Spiele: {games}");
         Assert.Equal(games, p.GamesForClub);
         // Der Preis zieht nur bei einem Angebot Zufall (0x49E1B); hier ohne Angebot.
-        var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Price, new Random(0));
+        var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Price, OriginalRandom.FromSeed(0));
         var outcome = game.CancelRenewal(manager, p)!;
         Assert.False(outcome.Stays);
         Assert.Equal((long)(value / 2) / 3, outcome.Compensation);

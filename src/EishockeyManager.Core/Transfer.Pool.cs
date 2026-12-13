@@ -164,7 +164,7 @@ public static class TransferPoolRules
     /// Form +0x17 = random(45, 55); +0x15 = b + 10 − random(0, 20); +0x19 = 0. Kondition = +0x15, Technik = +0x16
     /// (Kaderplatz +0x10/+0x11, kopiert in 0x42EC9–0x42EEB).
     /// </summary>
-    public static void RollStartValues(Player p, Random random)
+    public static void RollStartValues(Player p, RandomSource random)
     {
         p.Age = TransferRules.Random16(random, 18, 33);
         var b = TransferRules.Random16(random, 30, 89);
@@ -183,7 +183,7 @@ public static class TransferPoolRules
     /// Verteidiger 25 + random(0, 16), Stürmer 75 + random(0, 16); die Art folgt dem Index (<see cref="RoleOf"/>). Beleg
     /// <c>k11_rollenwert.py</c>. Gespeichert in <see cref="Player.RoleValue"/>.
     /// </summary>
-    public static int RollRoleValue(TransferPoolLayout layout, int index, Random random) => layout.RoleOf(index) switch
+    public static int RollRoleValue(TransferPoolLayout layout, int index, RandomSource random) => layout.RoleOf(index) switch
     {
         PlayerRole.Goalkeeper => 0,
         PlayerRole.Defender => DefenderRoleBase + TransferRules.Random16(random, 0, RoleValueSpread),
@@ -202,7 +202,7 @@ public static class TransferPoolRules
     /// (<see cref="MatchEngine.TeamValuesOf"/>, Speichermodell A842); ohne <paramref name="game"/> die Tabelle (A707,
     /// `docs/analyse/abgleich-dosbox-22b.md` Abschnitt A707, Nachbildung `a707_grundstaerken.py`).
     /// </summary>
-    public static void RollMarketStrengths(Player p, Club club, Random random, GameState? game = null)
+    public static void RollMarketStrengths(Player p, Club club, RandomSource random, GameState? game = null)
     {
         var national = club.Index is >= NationalTeams.First and <= NationalTeams.Last;
         var t = national ? 1 : 0;
@@ -229,11 +229,11 @@ public static class TransferPoolRules
     /// random(80, 120); 0x42E6B: Nachbearbeitung 0x118:0x4D = Datei 0x4907A (Tendenz und Steuerbyte, <see cref="Player.RollTrend"/>);
     /// Datei 0x497C7–0x49803: +0x19 = random(3, 12) · 16 + random(3, 12) (Über-/Unterzahl, <see cref="HiddenSkills"/>).
     /// A708: Energie, Tendenz und +0x19 ziehen in dieser Reihenfolge aus derselben Quelle
-    /// <paramref name="random"/> – im Spiel der gemeinsame Strom <see cref="GameState.Random"/> (Listenwechsel 0x494EF).
+    /// <paramref name="random"/> – im Spiel der gemeinsame Strom <see cref="GameState.OriginalRandom"/> (Listenwechsel 0x494EF).
     /// Der Markt-Platz ist ein neu angelegter Kaderplatz (<see cref="Player.ApplyNewSlot"/>):
     /// Strafen, Pokalzähler, Verletzung und +0x18 = 0, Liga-Tore/-Spiele aus dem Pool (A545).
     /// </summary>
-    public static void RollSlotFields(Player p, Random random)
+    public static void RollSlotFields(Player p, RandomSource random)
     {
         // [ORIGINAL] Belastung random(80, 120) (Datei 0x42E4C–0x42E5E; A184), dann 0x42E6B → 0x4907A (Tendenz);
         // A066: Kaderplatz +0x12 = Pool +0x17 (Datei 0x42EFF–0x42F06) – alles in 0x42CB1 (Squad.SlotValues.cs).
@@ -246,7 +246,7 @@ public static class TransferPoolRules
     /// (<see cref="RollSlotFields"/>, Datei 0x42EFF–0x42F06). Eine abweichende Poolform nach einer Verletzung
     /// (<see cref="Player.PoolForm"/>) wird dabei überschrieben.
     /// </summary>
-    public static void RollPoolForm(Player p, Random random)
+    public static void RollPoolForm(Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
         p.Form = TransferRules.Random16(random, 45, 55);
@@ -257,7 +257,7 @@ public static class TransferPoolRules
     /// Index eines Poolspielers für den Listenwechsel. [ORIGINAL] Datei 0x495D8–0x9628: random(1, 179), mit random(0, 5) = 0
     /// stattdessen random(180, 199) (Nationalspieler); bei anderer Poolgröße die Bereiche von <paramref name="layout"/>.
     /// </summary>
-    public static int DrawIndex(TransferPoolLayout layout, Random random)
+    public static int DrawIndex(TransferPoolLayout layout, RandomSource random)
     {
         var index = TransferRules.Random16(random, 1, layout.LeagueLast);
         if (TransferRules.Random16(random, 0, 5) == 0)
@@ -266,14 +266,14 @@ public static class TransferPoolRules
     }
 
     /// <summary>Index im Pool des Originals (<see cref="TransferPoolLayout.Original"/>).</summary>
-    public static int DrawIndex(Random random) => DrawIndex(TransferPoolLayout.Original, random);
+    public static int DrawIndex(RandomSource random) => DrawIndex(TransferPoolLayout.Original, random);
 
     /// <summary>
     /// Ersatzverein für die Grundstärken, wenn der Poolverein ein Managerverein ist. [ORIGINAL] Datei 0x96683–0x96EB: Liga l
     /// = erste Liga mit Start DGROUP 0x7C0[l] ≤ c &lt; Start + 12 (0x7B1), sonst 2; dann random(0x7C6[2l], 0x7C7[2l])
     /// (0 … 11, 12 … 23, 24 … 35), bis ein Verein ohne Manager getroffen ist. Der Poolverein (+0x1D) bleibt.
     /// </summary>
-    public static int StandIn(int club, Func<int, bool> managed, Random random)
+    public static int StandIn(int club, Func<int, bool> managed, RandomSource random)
     {
         var league = club is >= 0 and < 36 ? club / 12 : 2;
         for (var attempt = 0; attempt < 10_000; attempt++)
@@ -313,7 +313,7 @@ public sealed partial class TransferMarket
     /// bauen (<see cref="BuildPool"/>) und die so vergebenen Datenbankspieler aus den Kadern der Computervereine nehmen.
     /// Jeder Name steht nur einmal im Spiel, wie im Original, wo Computervereine
     /// keine Spieler haben. Fehlende Plätze ergänzt der Kaderaufbau wie bisher. [ORIGINAL] (A212): Der Pool
-    /// zieht aus dem gemeinsamen Strom <see cref="GameState.Random"/> (Poolaufbau 0x5AF50, Aufruf Datei 0x29896 in der
+    /// zieht aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/> (Poolaufbau 0x5AF50, Aufruf Datei 0x29896 in der
     /// Spielvorbereitung 0x28165). Der Spielstart selbst nutzt <see cref="ReserveStartPool"/> (Kaderplätze der Manager im
     /// Poolaufbau, Nationalspieler erst nach der Managerschleife). Spieler werden über
     /// ihre ID unterschieden; gleiche Namen bleiben möglich, wenn eine geänderte Datenbank sie enthält.
@@ -325,7 +325,7 @@ public sealed partial class TransferMarket
     {
         ArgumentNullException.ThrowIfNull(game);
         CaptureDatabaseNames(game);
-        BuildPool(game, game.Random, layout ?? TransferPoolLayout.Original, new HashSet<string>(), managerSlots);
+        BuildPool(game, game.OriginalRandom, layout ?? TransferPoolLayout.Original, new HashSet<string>(), managerSlots);
         RemovePoolNamesFromSquads(game, _ => true);
     }
 
@@ -333,7 +333,7 @@ public sealed partial class TransferMarket
     /// Spielstart: Pool wie <see cref="ReservePool"/>, aber in der Reihenfolge des Originals –
     /// [ORIGINAL] 0x5AF50 legt zwischen den Startwerten und den Talenten die Kaderplätze der Manager an (Datei 0x5B0BB–0x5B2BE,
     /// <see cref="RollStartSquads"/>); die Nationalspieler benennt erst <see cref="RenameStartNationals"/> nach der Managerschleife
-    /// (Datei 0x2A0B5). Alle Würfe aus dem gemeinsamen Strom <see cref="GameState.Random"/>.
+    /// (Datei 0x2A0B5). Alle Würfe aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>.
     /// </summary>
     /// <returns>Namen, die außerhalb des Pools vergeben sind (gezogene Namen leerer Kaderplätze).</returns>
     internal HashSet<string> ReserveStartPool(GameState game)
@@ -341,7 +341,7 @@ public sealed partial class TransferMarket
         ArgumentNullException.ThrowIfNull(game);
         CaptureDatabaseNames(game);
         var held = new HashSet<string>();
-        BuildPool(game, game.Random, TransferPoolLayout.Original, held, managerSlots: true, start: true);
+        BuildPool(game, game.OriginalRandom, TransferPoolLayout.Original, held, managerSlots: true, start: true);
         // Die Plätze der Nationalspieler tragen bis zum Benennen (RenameStartNationals) vorläufige Liganamen: deren Spieler
         // bleiben in ihren Kadern.
         var nationals = PoolLayout.NationalNaming.Start;
@@ -355,7 +355,7 @@ public sealed partial class TransferMarket
     /// </summary>
     internal void RenameStartNationals(GameState game, HashSet<string> held)
     {
-        Rename(game, nationals: true, game.Random, held, exchange: false);
+        Rename(game, nationals: true, game.OriginalRandom, held, exchange: false);
         AssignPoolIds(game);
         var nationals = PoolLayout.NationalNaming.Start;
         RemovePoolNamesFromSquads(game, s => s.Index >= nationals);
@@ -425,7 +425,7 @@ public sealed partial class TransferMarket
     /// Pool bauen. [ORIGINAL] Spielvorbereitung 0x5AF50 (66C3:0730): Startwerte je Index (<see cref="TransferPoolRules.RollStartValues"/>),
     /// dann je Index Talent +0x12 = random(0, 9) und für noch namenlose Plätze ein Datenbankname (0x5AAA0,
     /// <see cref="NameFromLeague"/>), dann die Rollenwerte (<see cref="TransferPoolRules.RollRoleValue"/>), zuletzt die
-    /// Nationalspieler (0x2A0B5 → 0x5ACA0 mit Art 0, <see cref="Rename(GameState, bool, Random, HashSet{string}, bool)"/>).
+    /// Nationalspieler (0x2A0B5 → 0x5ACA0 mit Art 0, <see cref="Rename(GameState, bool, RandomSource, HashSet{string}, bool)"/>).
     /// [ORIGINAL] Zwischen Startwerten und Talenten belegt 0x5AF50 je Manager und Art die Plätze der
     /// Managerkader (Datei 0x5B0BB–0x5B2BE, <see cref="ManagerSquadIndices"/>); das Benennen (0x5AAA0, 0x5ACA0) überspringt sie, sie
     /// gehören dem Manager. Hier werden sie als vergeben vorgemerkt (Platzhalter ohne Namen, Verein = Managerverein);
@@ -435,7 +435,7 @@ public sealed partial class TransferMarket
     /// </summary>
     /// <param name="start">Spielstart (<see cref="ReserveStartPool"/>): Kaderplätze der Manager an der Stelle des Originals
     /// anlegen und würfeln (<see cref="RollStartSquads"/>), Nationalspieler nicht benennen.</param>
-    internal void BuildPool(GameState game, Random random, TransferPoolLayout layout, HashSet<string> held, bool managerSlots = true,
+    internal void BuildPool(GameState game, RandomSource random, TransferPoolLayout layout, HashSet<string> held, bool managerSlots = true,
         bool start = false)
     {
         _pool.Clear();
@@ -483,7 +483,7 @@ public sealed partial class TransferMarket
     /// [APPROX] Der gezogene Datenbankspieler verlässt den Kader seines Computervereins (im Original hat der keine Spieler; jeder
     /// Name nur einmal im Spiel); ohne freien Namen heißt der Platz „SPIELER n“.
     /// </summary>
-    private void RollStartSquads(GameState game, Random random, TransferPoolLayout layout,
+    private void RollStartSquads(GameState game, RandomSource random, TransferPoolLayout layout,
         Dictionary<(int Club, int Slot), string> names, HashSet<string> held)
     {
         var placeholders = new SquadSetup.NameDraw(game);
@@ -618,7 +618,7 @@ public sealed partial class TransferMarket
     /// Versuch; danach +0x1D = c. [APPROX] Gibt es keinen freien Datenbanknamen dieser Art mehr (synthetische Datenbank,
     /// Spielstand vor), heißt der Platz „POOLSPIELER n“ und gehört dem n-ten Verein der Bundesliga ohne Manager.
     /// </summary>
-    private void NameFromLeague(GameState game, PoolSlot slot, int role, Random random,
+    private void NameFromLeague(GameState game, PoolSlot slot, int role, RandomSource random,
         Dictionary<(int Club, int Slot), string> names, HashSet<string> held)
     {
         if (DrawLeagueName(game, role, random, names, held) is { } drawn)
@@ -638,7 +638,7 @@ public sealed partial class TransferMarket
     /// Würfe von 0x5AAA0 (siehe <see cref="NameFromLeague"/>): freier Datenbankname der Art und sein Verein; null, wenn es keinen
     /// gibt (dann ohne Wurf).
     /// </summary>
-    private (string Name, int Club)? DrawLeagueName(GameState game, int role, Random random,
+    private (string Name, int Club)? DrawLeagueName(GameState game, int role, RandomSource random,
         Dictionary<(int Club, int Slot), string> names, HashSet<string> held)
     {
         bool Available(int c, int s) => NameAt(names, held, c, s) is { } n && _pool.All(o => o.Player.Name != n);
@@ -694,7 +694,7 @@ public sealed partial class TransferMarket
     /// Die Sonderprüfung gegen DGROUP 0x6AC (Startwert 56 = Deutschland, nur ohne Manager verworfen) ist nicht abgebildet –
     /// FILE05 zeigt einen Poolspieler Deutschlands.
     /// </summary>
-    private void Rename(GameState game, bool nationals, Random random, HashSet<string> held, bool exchange)
+    private void Rename(GameState game, bool nationals, RandomSource random, HashSet<string> held, bool exchange)
     {
         var layout = PoolLayout;
         var naming = layout.NationalNaming;
@@ -819,7 +819,7 @@ public sealed partial class TransferMarket
     /// Namen – der neue Platz wird beim Umbenennen neu benannt oder heißt „POOLSPIELER n“. [ORIGINAL] Ausnahme ist
     /// der Spieler nach Vertragsende ganz verloren, bleibt der Platz vergeben (Pool +0x1A = Manager, FILE46 KJELLBERG).
     /// </summary>
-    internal void StartPoolSeason(GameState game, Random random)
+    internal void StartPoolSeason(GameState game, RandomSource random)
     {
         if (_pool.Count == 0)
             return;
@@ -931,7 +931,7 @@ public sealed partial class TransferMarket
     /// Den Pool baut der Spielstart (<see cref="Initialize"/>, <see cref="NewGame.Create"/>) bzw. der Import; einen Rückfall für
     /// Spielstände ohne Pool gibt es nicht.
     /// </summary>
-    public void ChangeList(GameState game, Random random)
+    public void ChangeList(GameState game, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(game);
         var layout = PoolLayout;
@@ -1019,5 +1019,5 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>Täglicher Wurf des Listenwechsels. [ORIGINAL] Datei 0x54E65–0x54E7C: random(0, Managerzahl + 2) = 0.</summary>
-    public static bool ListChangeRoll(int managers, Random random) => TransferRules.Random16(random, 0, managers + 2) == 0;
+    public static bool ListChangeRoll(int managers, RandomSource random) => TransferRules.Random16(random, 0, managers + 2) == 0;
 }

@@ -472,7 +472,7 @@ public class MainPathDayTests
     [Fact]
     public void AdvanceTrend_ClampsAndRerollsAtZero()
     {
-        var random = new GameRandom(7);
+        var random = OriginalRandom.FromSeed(7);
         var p = new Player { Name = "T", Role = PlayerRole.Forward };
         for (var i = 0; i < 200; i++)
         {

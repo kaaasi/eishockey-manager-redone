@@ -101,7 +101,7 @@ public class StadiumAusbauTests
     [Fact]
     public void Draws_StayInOriginalRanges()
     {
-        var random = new GameRandom(11);
+        var random = OriginalRandom.FromSeed(11);
         var weeks = new HashSet<int>();
         var left = new HashSet<int>();
         var discounts = new int[11];
@@ -218,10 +218,10 @@ public class StadiumAusbauTests
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
         me.Money = 519_999;
-        var rng = game.Random.Capture(); // gemeinsamer Strom
+        var rng = game.OriginalRandom.Capture(); // gemeinsamer Strom
         Assert.Null(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
         Assert.False(stadium.IsOffended(StadiumProject.Feature, StadiumFeature.Kino));
-        Assert.Equal(rng, game.Random.Capture());
+        Assert.Equal(rng, game.OriginalRandom.Capture());
         me.Money = 520_000;
         Assert.NotNull(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
     }

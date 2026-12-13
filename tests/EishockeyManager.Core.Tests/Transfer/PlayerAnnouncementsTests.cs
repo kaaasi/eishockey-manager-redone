@@ -10,12 +10,11 @@ namespace EishockeyManager.Core.Tests;
 public class PlayerAnnouncementsTests
 {
     /// <summary>random(a, b) = a.</summary>
-    private sealed class Lowest : Random
+    private sealed class Lowest : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
         public override int Next(int maxValue) => 0;
         public override int Next() => 0;
-        public override double NextDouble() => 0;
     }
 
     private static Player Skater(int age, int condition = 50, int technique = 50) =>
@@ -137,11 +136,11 @@ public class PlayerAnnouncementsTests
     [Fact]
     public void Offer_OnlyLastYear_NoDeadline_NoRefusal()
     {
-        // Die Probe hängt an der Saat (Saat 7), die Grenzen bleiben: Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7),
+        // Die Probe hängt an der Saat (Saat 8), die Grenzen bleiben: Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7),
         // Startbelastung der Managerkader (A130), Spielabrechnung 0x544C0 mit random(0, 4) je Kaderplatz vor jedem Spiel eines
-        // Managervereins (Datei 0x548A8–0x548E7, A093) und A838 bestimmen den Zufallsverlauf; bei anderen Saaten melden sich
-        // zu wenige Spieler (Grenze 3).
-        var game = TestGames.Create(7);
+        // Managervereins (Datei 0x548A8–0x548E7, A093), A838 und der Datumswurf random(0, 3) jeder Nachricht (0x4B2F6, Datei
+        // 0x4B33E) bestimmen den Zufallsverlauf; unter 1–20 melden sich bei 7, 15, 17 und 20 zu wenige Spieler (Grenze 3).
+        var game = TestGames.Create(8);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var twoYears = club.Players.Where(p => p.Role == PlayerRole.Forward).Take(3).ToList();
         foreach (var p in club.Players)

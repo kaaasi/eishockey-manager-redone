@@ -11,7 +11,7 @@ namespace EishockeyManager.Core.Tests;
 public sealed class LivespielKernGoalSceneTests
 {
     /// <summary>Zufall mit vorgegebenen Werten; zählt die Züge und prüft die Grenzen (random(a, b) = Next(a, b + 1)).</summary>
-    private sealed class ScriptedRandom(params int[] values) : Random
+    private sealed class ScriptedRandom(params int[] values) : RandomSource
     {
         private int _next;
         public List<(int Min, int Max)> Calls { get; } = [];
@@ -84,7 +84,7 @@ public sealed class LivespielKernGoalSceneTests
         game.Options.MatchSpeed = speed;
         var home = game.Clubs[2];
         var away = game.Clubs.First(c => c.Index != 2 && c.League == home.League);
-        var random = new Random(seed);
+        var random = OriginalRandom.FromSeed(seed);
         var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, random);
         return (report, game, random.Next());
     }
@@ -133,7 +133,7 @@ public sealed class LivespielKernGoalSceneTests
             game.Options.LiveMode = liveMode;
             game.Options.MatchSpeed = speed;
             var clubs = game.Clubs.Where(c => c.Index != 2 && c.League == game.Clubs[2].League).Take(2).ToList();
-            var random = new Random(4);
+            var random = OriginalRandom.FromSeed(4);
             MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], MatchCompetition.League, knockOut: false, random);
             return random.Next();
         }

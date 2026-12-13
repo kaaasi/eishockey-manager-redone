@@ -26,7 +26,7 @@ internal static class LiveRechtsklick
         club.AutoLineupEnabled = false;
         club.Undress(club.Players.Single(p => p.Name == "HEISS"));
         var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
-        var day = LiveMatchDay.Begin(game, [new LiveFixture(club, opponent, MatchCompetition.DebCup, KnockOut: true, game.Random)]);
+        var day = LiveMatchDay.Begin(game, [new LiveFixture(club, opponent, MatchCompetition.DebCup, KnockOut: true, game.OriginalRandom)]);
         day.Step();
 
         var screen = new LineupScreen(d.Host, new MainMenuScreen(d.Host)) { InMatch = true };

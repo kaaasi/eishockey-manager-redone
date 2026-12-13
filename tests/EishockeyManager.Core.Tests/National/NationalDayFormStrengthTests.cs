@@ -191,7 +191,7 @@ public class NationalDayFormStrengthTests
     {
         var game = CreateWorldOnly(seed: 9);
         var coach = Appoint(game);
-        var random = new Random(1);
+        var random = OriginalRandom.FromSeed(1);
         var injured = 0;
         for (var tries = 0; tries < 20000 && injured == 0; tries++)
         {

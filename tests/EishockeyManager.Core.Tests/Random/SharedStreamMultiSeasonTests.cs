@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// Mehrsaisonprobe (AGENTS.md §5): vier Saisonwechsel mit
 /// zwei Managern, Manager 0 passiv, Manager 1 je nach Lauf passiv oder aktiv (verlängert Verträge). Ein Zwilling aus derselben
 /// Saat wird alle 40 Schritte gespeichert und neu geladen. Weil Tendenz, Faktor je Zug, Verträge, Angebote, Pool, Talentsuche,
-/// Stadionangebot und der Spielstart nur noch aus dem gemeinsamen Strom <see cref="GameState.Random"/> ziehen, der im Spielstand
+/// Stadionangebot und der Spielstart nur noch aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/> ziehen, der im Spielstand
 /// steht, bleiben beide Läufe an jedem Saisonwechsel bytegleich – eine Quelle außerhalb des Spielstands oder ein Wurf beim Laden
 /// würde sie trennen.
 /// </summary>
@@ -40,7 +40,7 @@ public class SharedStreamMultiSeasonTests
         var steps = 0;
         for (var change = 0; change < 4; change++)
         {
-            var before = game.Random.Capture();
+            var before = game.OriginalRandom.Capture();
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
@@ -53,8 +53,8 @@ public class SharedStreamMultiSeasonTests
                     twin = loaded.Game!;
                 }
             }
-            Assert.NotEqual(before, game.Random.Capture());
-            Assert.Equal(game.Random.Capture(), twin.Random.Capture());
+            Assert.NotEqual(before, game.OriginalRandom.Capture());
+            Assert.Equal(game.OriginalRandom.Capture(), twin.OriginalRandom.Capture());
             Assert.Equal(SaveGame.Save(game), SaveGame.Save(twin));
             foreach (var manager in game.Managers)
             {

@@ -98,7 +98,7 @@ public sealed partial class GameState
     /// eigenen Markt-Plätze (Datei 0x072CB), Gebotsverfall und Angebotswurf (<see cref="TransferMarket.CatchUpManagerDay"/>: Verfall
     /// nur Manager 0, Wurf nur auf seine Plätze). [ORIGINAL] (A521): Das Lösen der Sperre nach
     /// abgelehntem Gebot steht hier, im Lauf von Manager 0 direkt nach dem Verfall je Markt-Platz, und zieht random(0, 2) nur für
-    /// gesperrte Plätze aus dem gemeinsamen Strom <see cref="Random"/> (Datei 0x071CC–0x07202, Aufruf 0x071EC). [ORIGINAL] T03/A829
+    /// gesperrte Plätze aus dem gemeinsamen Strom <see cref="OriginalRandom"/> (Datei 0x071CC–0x07202, Aufruf 0x071EC). [ORIGINAL] T03/A829
     /// (docs/archiv/analyse/re-abweichungen.md T03): Verfall, Sperre und Gebotsverfall stehen je Markt-Platz in einer
     /// Schleife (Datei 0x0719F–0x0727C, nur Manager 0, Datei 0x0718F); <c>random(0, 3)</c> (Datei 0x07215) fällt für jeden Platz,
     /// erst danach prüft das Original das offene Gebot (Datei 0x07227–0x07247) und löscht es bei 0. Danach je Manager Heilung und Angebotswurf seiner Plätze (zweite Schleife ab
@@ -112,10 +112,11 @@ public sealed partial class GameState
             {
                 if (listing.Player.Strain > MarketDecayAbove)
                     listing.Player.Strain -= MarketDecay;
-                TransferMarket.ReleaseBidLock(listing, Random);
-                if (TransferRules.Random16(Random, 0, 3) == 0)
+                TransferMarket.ReleaseBidLock(listing, OriginalRandom);
+                // [ORIGINAL] Datei 0x07227–0x0726A: nur mit offener Meldung (Pool +0x1E ≠ 0) fallen Gebot und Meldung (0x4B270).
+                if (TransferRules.Random16(OriginalRandom, 0, 3) == 0 && HasMessageAbout(listing.Player))
                     foreach (var bid in TransferMarket.Bids.Where(b => b.Listing == listing).ToList())
-                        TransferMarket.Decline(bid);
+                        TransferMarket.Decline(this, bid);
             }
         // [ORIGINAL] Heilung je Markt-Platz mit Pool +0x1A = Manager vor dessen Angebotswurf (Datei 0x072A0–0x072CB).
         if (!manager.Dismissed && PlayerInjuries.IsHealingDay(Counter(day)))
@@ -129,7 +130,7 @@ public sealed partial class GameState
     /// ≡ 0 mod 7, danach die Neuaufstellung, Datei 0x07C77), Training mit Kosten ([ORIGINAL] 46E:0C89, je Kaderplatz 0x0659C), Tendenz
     /// (<see cref="AdvanceTrend"/>), am Ende die Aufstellungsautomatik (Datei 0x07C07). [ORIGINAL] (A524):
     /// je Kaderplatz verschränkt Heilung (Datei 0x07B4E), Training (Datei 0x07B5E → 0x0659C) und Tendenz (Datei 0x07B64–0x07BFC,
-    /// Wurf 0x07B77), Training und Tendenz aus dem gemeinsamen Strom <see cref="Random"/>; Kosten des Trainings einmal je Lauf
+    /// Wurf 0x07B77), Training und Tendenz aus dem gemeinsamen Strom <see cref="OriginalRandom"/>; Kosten des Trainings einmal je Lauf
     /// (<see cref="FinanceCategory.Training"/>). Die Neuaufstellung nach einer Heilung folgt wie bisher nach der Schleife.
     /// </summary>
     internal void ManagerSquadRun(int day, Manager manager)
@@ -143,8 +144,8 @@ public sealed partial class GameState
         {
             if (healing)
                 healed |= HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
-            TrainingRules.Apply(p, plan, manager.Level, Random);
-            AdvanceTrend(p, Random);
+            TrainingRules.Apply(p, plan, manager.Level, OriginalRandom);
+            AdvanceTrend(p, OriginalRandom);
         }
         if (healed)
             PlayerInjuries.RefillLineup(club);
@@ -205,7 +206,7 @@ public sealed partial class GameState
     /// bekannten Wert oder ohne Steuerbyte (0: ältere Spielstände) behalten ihre Stufe und ziehen nicht – im Original hat jeder
     /// Kaderplatz beide Werte (0x4907A).
     /// </summary>
-    public static void AdvanceTrend(Player p, Random random)
+    public static void AdvanceTrend(Player p, RandomSource random)
     {
         if (p.TrendScore == 0 || p.TrendControl == 0)
             return;
@@ -445,7 +446,7 @@ public sealed partial class TransferMarket
     {
         ArgumentNullException.ThrowIfNull(game);
         UpdatedDay = game.PlayedMatchDays;
-        if (ListChangeRoll(game.Managers.Count, game.Random))
-            ChangeList(game, game.Random);
+        if (ListChangeRoll(game.Managers.Count, game.OriginalRandom))
+            ChangeList(game, game.OriginalRandom);
     }
 }

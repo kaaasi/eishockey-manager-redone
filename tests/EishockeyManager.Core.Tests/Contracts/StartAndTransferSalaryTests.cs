@@ -42,7 +42,7 @@ public class StartAndTransferSalaryTests
     {
         var a = TestGames.Create(5);
         var b = TestGames.Create(5);
-        Assert.Equal(a.Random.Next(), b.Random.Next());
+        Assert.Equal(a.OriginalRandom.Next(), b.OriginalRandom.Next());
         var club = a.Clubs[a.ActiveManager.ClubIndex];
         Assert.Contains(club.Players, p => p.MonthlySalary != Contracts.Demand(p));
     }
@@ -211,11 +211,10 @@ public class StartAndTransferSalaryTests
             : throw new FileNotFoundException($"Original-Spielstand {name} fehlt in {folder} (Ordner per EM_SAVEGAMES angeben).");
     }
 
-    private sealed class NoDraw : Random
+    private sealed class NoDraw : RandomSource
     {
         public override int Next(int minValue, int maxValue) => throw new InvalidOperationException();
         public override int Next() => throw new InvalidOperationException();
         public override int Next(int maxValue) => throw new InvalidOperationException();
-        public override double NextDouble() => throw new InvalidOperationException();
     }
 }

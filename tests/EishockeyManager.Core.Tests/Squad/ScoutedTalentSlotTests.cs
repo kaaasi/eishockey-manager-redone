@@ -10,9 +10,9 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class ScoutedTalentSlotTests
 {
-    private static OriginalStreamRandom Copy(OriginalStreamRandom random) => OriginalStreamRandom.FromState(random.Capture());
+    private static OriginalRandom Copy(OriginalRandom random) => OriginalRandom.FromState(random.Capture());
 
-    private static int R(Random random, int a, int b) => TransferRules.Random16(random, a, b);
+    private static int R(RandomSource random, int a, int b) => TransferRules.Random16(random, a, b);
 
     /// <summary>
     /// A827: [ORIGINAL] 0x06D7F schreibt nach dem Gehalt +0x2C = Wert(Preis) (Datei 0x06F5E–0x06F74, 0x14C7:0x70 Art 0) – im
@@ -49,7 +49,7 @@ public class ScoutedTalentSlotTests
         for (var advance = 0; target < 0; advance++)
         {
             Assert.True(advance < 20_000, "kein Stromstand gefunden");
-            var sim = Copy(game.Random);
+            var sim = Copy(game.OriginalRandom);
             var seen = new HashSet<int>();
             var n = 0;
             int index;
@@ -61,12 +61,12 @@ public class ScoutedTalentSlotTests
             if (n > TalentAttemptsBefore)
                 (target, hit) = (index, n);
             else
-                _ = game.Random.Next();
+                _ = game.OriginalRandom.Next();
         }
         foreach (var slot in game.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last))
             slot.Owner = slot.Index == target ? PoolOwner.Free : PoolOwner.Taken;
         var expected = game.TransferMarket.Pool.First(s => s.Index == target).Player;
-        var after = Copy(game.Random);
+        var after = Copy(game.OriginalRandom);
         for (var n = 0; n < hit; n++)
             _ = R(after, 1, last);
         var age = R(after, PlayerFactory.ScoutedMinAge, PlayerFactory.ScoutedMaxAge); // erster Wurf nach der Suche (Datei 0x06DE1)
@@ -95,7 +95,7 @@ public class ScoutedTalentSlotTests
         old.Talent = 7;
         old.Form = 58;
         old.PoolForm = 47; // Pool +0x17 weicht von der Kaderform ab
-        var sim = Copy(game.Random);
+        var sim = Copy(game.OriginalRandom);
         _ = R(sim, 37, 42);
         var age = R(sim, 18, 25);
         var s = R(sim, 40, 92);
@@ -109,7 +109,7 @@ public class ScoutedTalentSlotTests
         Assert.Contains(old, game.RetiredPlayers);
         Assert.Equal((old.Name, old.Role, 7, 47), (p.Name, p.Role, p.Talent, p.Form));
         Assert.Equal((age, condition, technique), (p.Age, p.Condition, p.Technique));
-        Assert.Equal(sim.Capture(), game.Random.Capture());
+        Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 
     /// <summary>

@@ -1,0 +1,168 @@
+using EishockeyManager.Core;
+
+namespace EishockeyManager.Core.Tests;
+
+/// <summary>
+/// Protokolltest der Zugfolge gegen die Zugkarte (<c>docs/analyse/zufall-zugkarte.csv</c>, Abschnitt „Reihenfolge der Züge eines
+/// Tages“): Über Spieltage und einen Saisonwechsel fällt jeder Zug des gemeinsamen Stroms in einen Schritt der Tagesfunktion
+/// 0x54C9F (<see cref="DrawScopes"/>), die Schritte folgen innerhalb eines Tages der Reihenfolge des Originals, und jeder Zug hat
+/// Strom und Grenzen einer Zugstelle aus em.exe. Ausgenommen sind die Würfe der Computerkader (eigene Ströme ohne Gegenstück im
+/// Original, <see cref="GameState.ComputerSquadScope"/>).
+/// </summary>
+public class ZugprotokollTests
+{
+    /// <summary>Schritte eines Tages in der Reihenfolge des Originals; ein Tag beginnt mit dem Tagesabschluss (Schritt 10).</summary>
+    private static readonly string[] DayOrder =
+    [
+        DrawScopes.DayClose, DrawScopes.Drift, DrawScopes.Tick, DrawScopes.Lineups, DrawScopes.ListChange, DrawScopes.MainMenu,
+        DrawScopes.Youth, DrawScopes.MatchDay,
+    ];
+
+    [Fact]
+    public void Spieltage_ZuegeInDenSchrittenDerTagesfunktion_InDerReihenfolgeDesOriginals()
+    {
+        var game = TestGames.Create();
+        using var log = Draws.Record();
+        for (var i = 0; i < 6; i++)
+            TestSeason.PlayMatchDay(game);
+
+        var draws = WithoutComputerSquads(log.Entries);
+        Assert.NotEmpty(draws);
+        Assert.Empty(draws.Where(d => !DayOrder.Contains(Top(d))).Select(Describe).Distinct());
+        Assert.Contains(draws, d => Top(d) == DrawScopes.MatchDay);
+        Assert.Contains(draws, d => Top(d) == DrawScopes.DayClose);
+
+        var sequence = Collapse(draws.Select(Top));
+        for (var i = 1; i < sequence.Count; i++)
+        {
+            var before = Array.IndexOf(DayOrder, sequence[i - 1]);
+            var now = Array.IndexOf(DayOrder, sequence[i]);
+            Assert.True(now > before || sequence[i] == DrawScopes.DayClose,
+                $"{sequence[i]} nach {sequence[i - 1]} (Folge: {string.Join(" → ", sequence)})");
+        }
+        AssertAllInMap(draws);
+    }
+
+    [Fact]
+    public void Saisonwechsel_ZuegeHabenZugstellenDesOriginals()
+    {
+        var game = TestGames.Create();
+        for (var i = 0; i < 4000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
+        {
+            TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
+            game.Continue();
+        }
+        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+
+        using var log = Draws.Record();
+        game.StartNextSeason();
+
+        var draws = WithoutComputerSquads(log.Entries);
+        Assert.NotEmpty(draws);
+        Assert.All(draws, d => Assert.Equal(DrawScopes.SeasonChange, Top(d)));
+        AssertAllInMap(draws);
+    }
+
+    private static List<DrawRecord> WithoutComputerSquads(IEnumerable<DrawRecord> entries) =>
+        entries.Where(e => !e.Scope.Split('/').Contains(GameState.ComputerSquadScope)).ToList();
+
+    private static string Top(DrawRecord d) => d.Scope.Split('/')[0];
+
+    private static string Describe(DrawRecord d) => $"{d.Source}({d.Low}, {d.High}) in „{d.Scope}“";
+
+    private static List<string> Collapse(IEnumerable<string> scopes)
+    {
+        var list = new List<string>();
+        foreach (var s in scopes)
+            if (list.Count == 0 || list[^1] != s)
+                list.Add(s);
+        return list;
+    }
+
+    /// <summary>Jeder Zug passt zu einer Zugstelle der Karte (Strom, konstante Grenzen; „?“ = zur Laufzeit berechnet).</summary>
+    private static void AssertAllInMap(IEnumerable<DrawRecord> draws)
+    {
+        var map = MapRows();
+        var missing = draws
+            .Where(d => !map.Any(r => r.Source == d.Source && (r.Low is null || r.Low == d.Low) && (r.High is null || r.High == d.High)))
+            .Select(Describe)
+            .Distinct()
+            .ToList();
+        Assert.Empty(missing);
+    }
+
+    private static List<(DrawSource Source, int? Low, int? High)> MapRows()
+    {
+        var path = Path.Combine(RepositoryRoot(), "docs", "analyse", "zufall-zugkarte.csv");
+        var lines = File.ReadAllLines(path);
+        var header = SplitCsv(lines[0]);
+        int Col(string name) => Array.IndexOf(header, name);
+        var (generator, low, high) = (Col("generator"), Col("lo"), Col("hi"));
+        var rows = new List<(DrawSource, int?, int?)>();
+        foreach (var line in lines.Skip(1).Where(l => l.Length > 0))
+        {
+            var cells = SplitCsv(line);
+            static int? Bound(string text) => int.TryParse(text, out var v) ? v : null;
+            switch (cells[generator])
+            {
+                case "random":
+                    rows.Add((DrawSource.Rand, Bound(cells[low]), Bound(cells[high])));
+                    break;
+                case "rand":
+                    rows.Add((DrawSource.Rand, 0, 0x7FFF));
+                    break;
+                case "lrandom":
+                    rows.Add((DrawSource.LRandom, Bound(cells[low]), Bound(cells[high])));
+                    break;
+                case "lrandom-aufwaermen": // 0x25AF9: random(100, 300), dann lrandom(0, 1) je Zähler
+                    rows.Add((DrawSource.Rand, OriginalRandom.WarmUpMin, OriginalRandom.WarmUpMax));
+                    rows.Add((DrawSource.LRandom, 0, 1));
+                    break;
+            }
+        }
+        return rows;
+    }
+
+    private static string[] SplitCsv(string line)
+    {
+        var cells = new List<string>();
+        var cell = new System.Text.StringBuilder();
+        var quoted = false;
+        for (var i = 0; i < line.Length; i++)
+        {
+            var c = line[i];
+            if (c == '"')
+            {
+                if (quoted && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    cell.Append('"');
+                    i++;
+                }
+                else
+                {
+                    quoted = !quoted;
+                }
+            }
+            else if (c == ',' && !quoted)
+            {
+                cells.Add(cell.ToString());
+                cell.Clear();
+            }
+            else
+            {
+                cell.Append(c);
+            }
+        }
+        cells.Add(cell.ToString());
+        return [.. cells];
+    }
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "EishockeyManager.slnx")))
+            directory = directory.Parent;
+        Assert.NotNull(directory);
+        return directory.FullName;
+    }
+}

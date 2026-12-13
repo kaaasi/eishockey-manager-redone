@@ -95,7 +95,7 @@ public static class SquadSetup
     /// [APPROX] Eigene Zufallsquelle der Computerkader (aus der Saat abgeleitet): Im Original hat ein Computerverein keine
     /// Spieler, ihre Werte haben kein Gegenstück im gemeinsamen Strom und würden dessen Folge gegenüber dem Original verschieben.
     /// </summary>
-    private static Random ComputerSquadSource(int seed) => new(unchecked(seed * 7919 + 17));
+    private static OriginalRandom ComputerSquadSource(int seed) => OriginalRandom.FromState(unchecked((uint)(seed * 7919 + 17)));
 
     /// <summary>
     /// Spielstart, Schritt „Pool“: Poolaufbau mit den Kaderplätzen der Manager aus dem gemeinsamen
@@ -270,7 +270,7 @@ public static class SquadSetup
     /// Form random(40, 60), Basis aus <see cref="StartBase"/>. Die Werte je Spieler legt
     /// <see cref="PlayerFactory.RollSquadValues"/> fest (±2 um den übergebenen Teamwert, Form 40–60).
     /// </summary>
-    private static void RollValues(Club club, int? managedBase, Random random)
+    private static void RollValues(Club club, int? managedBase, RandomSource random)
     {
         var b = BaseValue(club.Strength);
         int Team() => b + Between(random, -b / 10, b / 10);
@@ -294,5 +294,5 @@ public static class SquadSetup
     }
 
     /// <summary>random(a, b) wie im Original: beide Grenzen inklusive. [ORIGINAL] 1058:0647</summary>
-    public static int Between(Random random, int min, int max) => random.Next(min, max + 1);
+    public static int Between(RandomSource random, int min, int max) => random.Next(min, max + 1);
 }

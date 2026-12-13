@@ -25,12 +25,12 @@ public readonly record struct PlayerDataContext(long MarketValue, bool SameClub,
     /// <summary>
     /// Zusammenstellung aus dem Spielzustand. Der Spielerwert wird nach 0x118:0x70 berechnet (<see cref="PlayerValueKind.Price"/>,
     /// Drittel-DM) und durch 3 geteilt (0x041AC, Adressen 0x82C–0x84D). Ändert den Spielzustand nicht: die Zufallszahl
-    /// (nur beim Preis eines Spielers mit Angebot) kommt aus einem festen Startwert. [APPROX] Das Original zieht dort die
+    /// (nur beim Preis eines Spielers mit Angebot) kommt aus eigenen Strömen mit festem Startwert. [APPROX] Das Original zieht dort die
     /// Zufallszahl des Spiels.
     /// </summary>
     public static PlayerDataContext Create(GameState game, Player player, Club? playerClub, Club ownClub, int level)
     {
-        var thirds = game.PlayerValueOf(player, playerClub, PlayerValueKind.Price, new Random(player.Id), level);
+        var thirds = game.PlayerValueOf(player, playerClub, PlayerValueKind.Price, OriginalRandom.FromState((uint)player.Id), level);
         var same = playerClub is not null && ReferenceEquals(playerClub, ownClub);
         return new PlayerDataContext(thirds / 3, same, TrainingRules.LevelValue(level));
     }

@@ -22,7 +22,7 @@ public class TrainingStrainClampTests
         var plan = new TrainingPlan();
         plan.Fill(TrainingKind.Weights); // Erholung −20 (TrainingTests.HardTraining_CostsEnergyAndBuildsCondition)
         var p = Defender(strain);
-        Assert.Equal(-20, TrainingRules.Apply(p, plan, 3, new Random(1)).Recovery);
+        Assert.Equal(-20, TrainingRules.Apply(p, plan, 3, OriginalRandom.FromSeed(1)).Recovery);
         return p.Strain;
     }
 

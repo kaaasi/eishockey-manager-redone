@@ -47,7 +47,7 @@ public class StartLaderTests
         var title = new OriginalRandom();
         title.Rand.Seed(5);
         title.Rand.Next(0, 2);
-        MatchEngine.LoadTeamValues(copies, title.AsRandom());
+        MatchEngine.LoadTeamValues(copies, title);
         Assert.All(game.Clubs.Where(c => c.Index > NationalTeams.Last),
             c => Assert.Equal(copies[c.Index].TeamValues, c.TeamValues));
     }

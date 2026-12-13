@@ -166,7 +166,7 @@ public sealed class Stadium
     /// Ziehungen des Angebots in der Reihenfolge des Originals: Bauzeit w = random(lo, hi), Rabatt r = random(0, 10), mit
     /// random(0, 2) = 0 dagegen 0 (Rabatt 0 in 1/3 + 2/3 · 1/11 der Fälle). [ORIGINAL] Datei 0x3E252–0x3E30B.
     /// </summary>
-    public static (int Weeks, int Discount) DrawOffer(Random random, StadiumProject project, StadiumFeature feature)
+    public static (int Weeks, int Discount) DrawOffer(RandomSource random, StadiumProject project, StadiumFeature feature)
     {
         var (lo, hi) = BuildTime(project, feature);
         var weeks = SquadSetup.Between(random, lo, hi);
@@ -177,7 +177,7 @@ public sealed class Stadium
     }
 
     /// <summary>Restwochen nach „Ja“: w + random(0, 4) − 2 (die angezeigte Zeit ist „ca.“). [ORIGINAL] Datei 0x3E3F4–0x3E3FB.</summary>
-    public static int DrawWeeksLeft(Random random, int weeks) => weeks + SquadSetup.Between(random, 0, 4) - 2;
+    public static int DrawWeeksLeft(RandomSource random, int weeks) => weeks + SquadSetup.Between(random, 0, 4) - 2;
 
     /// <summary>Projektnummer 0–10 wie im Original.</summary>
     public static int ProjectIndex(StadiumProject project, StadiumFeature feature) => project switch
@@ -362,7 +362,7 @@ public static class SpectatorRules
     /// (0x30F53/0x31017) → 0.
     /// </summary>
     public static int Compute(Stadium stadium, int homeStrength, int awayStrength, int homeRank, int awayRank,
-        int homeLeague, int awayLeague, int importance, int levelSteps, Random random)
+        int homeLeague, int awayLeague, int importance, int levelSteps, RandomSource random)
     {
         // [ORIGINAL] Datei 0xC037 (0x38:0x847 in finanzen-rekonstruktion.md): random(a, b) mit b < a tauscht die Grenzen (finanzen-rekonstruktion.md „Zufall“; Fall negativer Preisfaktor K).
         int Rnd(int a, int b) => a <= b ? SquadSetup.Between(random, a, b) : SquadSetup.Between(random, b, a);
@@ -468,7 +468,7 @@ public sealed partial class GameState
     /// <summary>
     /// Zuschauer eines Heimspiels nach der Formel des Originals (<see cref="SpectatorRules.Compute"/>).
     /// </summary>
-    public int Spectators(Club home, Club away, Stadium stadium, int matchDay, Random random, int importance = 0, int level = 3) =>
+    public int Spectators(Club home, Club away, Stadium stadium, int matchDay, RandomSource random, int importance = 0, int level = 3) =>
         SpectatorRules.Compute(stadium, SpectatorRules.Strength(this, home), SpectatorRules.Strength(this, away),
             TableRank(home, matchDay), TableRank(away, matchDay), LeagueCode(home), LeagueCode(away), importance,
             ManagerSetup.LevelCount - 1 - level, random);
@@ -482,14 +482,14 @@ public sealed partial class GameState
     /// [ORIGINAL] Datei 0x3E1FE ff.: w = random(lo, hi) einmal (nicht je Stufe), Merker DGROUP 0xCC09 = 1, Rabatt
     /// r = random(0, 10), danach mit random(0, 2) = 0 dagegen 0 – Reihenfolge der Ziehungen so.
     /// A510: Angebot (Datei 0x3E1FE ff.) und Restwochen der Antwort „Ja“ (Datei 0x3E389 ff.) ziehen
-    /// aus dem gemeinsamen Strom <see cref="Random"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
+    /// aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
     /// </summary>
     public StadiumQuote? QuoteConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target)
     {
         var stadium = Finance(manager).Stadium;
         if (!stadium.CanSelect(project, feature) || stadium.Cost(project, feature, target) is not { } cost || manager.Money < cost)
             return null;
-        var (weeks, discount) = Stadium.DrawOffer(Random, project, feature);
+        var (weeks, discount) = Stadium.DrawOffer(OriginalRandom, project, feature);
         stadium.SetOffended(Stadium.ProjectIndex(project, feature), true);
         return new StadiumQuote(project, feature, target, cost, weeks, discount);
     }
@@ -512,7 +512,7 @@ public sealed partial class GameState
             return false;
         stadium.SetOffended(project, false);
         Book(manager, FinanceCategory.Bau, -quote.DiscountedCost);
-        stadium.Begin(quote.Project, quote.Feature, quote.Target, Stadium.DrawWeeksLeft(Random, quote.Weeks));
+        stadium.Begin(quote.Project, quote.Feature, quote.Target, Stadium.DrawWeeksLeft(OriginalRandom, quote.Weeks));
         return true;
     }
 
@@ -531,7 +531,7 @@ public sealed partial class GameState
         var stadium = Finance(manager).Stadium;
         for (var p = 0; p < Stadium.ProjectCount; p++)
         {
-            if (SquadSetup.Between(Random, 0, 10) == 0)
+            if (SquadSetup.Between(OriginalRandom, 0, 10) == 0)
                 stadium.SetOffended(p, false);
         }
     }

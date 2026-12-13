@@ -69,7 +69,7 @@ public class PlayedLineValuesTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         foreach (var p in club.Players)
             p.PlayedLine = 9;
-        var twin = OriginalStreamRandom.FromState(game.Random.Capture());
+        var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var expected = club.Players.Select(p =>
         {
             if (TransferRules.Random16(twin, 0, 4) != 0)
@@ -77,10 +77,10 @@ public class PlayedLineValuesTests
             return club.Lineup.FindSlot(p) is { } s ? LiveSquad.PositionOf(s) & 0x7F : 0;
         }).ToList();
 
-        SquadSlotRules.RollPlayedLines(club, game.Random);
+        SquadSlotRules.RollPlayedLines(club, game.OriginalRandom);
 
         Assert.Equal(expected, club.Players.Select(p => p.PlayedLine).ToList());
-        Assert.Equal(twin.Capture(), game.Random.Capture());
+        Assert.Equal(twin.Capture(), game.OriginalRandom.Capture());
         Assert.Contains(expected, v => v != 9);
         Assert.Contains(club.Players, p => p.PlayedLine == 9);
     }

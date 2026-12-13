@@ -57,7 +57,7 @@ public sealed partial class GameState
     /// </summary>
     public int RenewalSalaryThirds(Manager manager, Player p)
     {
-        var value = PlayerValueOf(p, Clubs[manager.ClubIndex], PlayerValueKind.Salary, NoValueRandom, manager.Level);
+        var value = SalaryValueOf(p, Clubs[manager.ClubIndex], manager.Level);
         return RenewalSalaryThirds(value, p.Age);
     }
 
@@ -136,7 +136,7 @@ public sealed partial class GameState
     {
         var club = Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
-        var value = PlayerValueOf(p, club, PlayerValueKind.Price, Random, manager.Level); // Gemeinsamer Strom
+        var value = PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level); // Gemeinsamer Strom
         var compensationThirds = value / 2;
         if (compensationThirds > 0)
             BookThirds(manager, FinanceCategory.Transfers, compensationThirds);
@@ -217,8 +217,6 @@ public sealed partial class GameState
 
     // Nur für die Dauer von StartNextSeasonWithRenewals gesetzt; statisch, damit es kein Spielstandsfeld ist.
     [ThreadStatic] private static bool s_deferRenewals;
-
-    private static readonly Random NoValueRandom = new GameRandom(0);
 
     /// <summary>
     /// Saisonwechsel, vor dem Zurücksetzen der Saisonzähler: Die Spiele der abgelaufenen Saison gehen in die Spiele beim jetzigen

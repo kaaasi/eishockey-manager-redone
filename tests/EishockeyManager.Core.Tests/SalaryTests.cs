@@ -52,14 +52,16 @@ public class SalaryTests
 
         var wagesBefore = book.Current(FinanceCategory.Gehaelter);
         var insuranceBefore = book.Current(FinanceCategory.Versicherung);
-        var money = me.Money;
-        var totalBefore = book.CurrentTotal;
+        var money = me.MoneyThirds;
+        var totalBefore = book.CurrentTotalThirds;
 
         ContinueToNextMonth(game);
 
         Assert.Equal(-salaries, book.Current(FinanceCategory.Gehaelter) - wagesBefore);
         Assert.Equal(-insurance, book.Current(FinanceCategory.Versicherung) - insuranceBefore);
-        Assert.Equal(money + (book.CurrentTotal - totalBefore), me.Money); // Vermögen genau um die Buchungen verändert
+        // Vermögen genau um die Buchungen verändert; in Drittel-DM, denn Konto (positiv) und Buchsumme (negativ) schneiden beim
+        // Umrechnen in DM jeweils gegen null ab und können sich sonst um 1 DM unterscheiden.
+        Assert.Equal(money + (book.CurrentTotalThirds - totalBefore), me.MoneyThirds);
     }
 
     [Fact]

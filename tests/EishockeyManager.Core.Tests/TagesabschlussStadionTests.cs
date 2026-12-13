@@ -13,7 +13,7 @@ public class TagesabschlussStadionTests
     private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
 
     /// <summary>Antwortet random(a, b) aus einer Liste (int.MinValue = Untergrenze, int.MaxValue bzw. Listenende = Obergrenze).</summary>
-    private sealed class Scripted(params int[] answers) : Random
+    private sealed class Scripted(params int[] answers) : RandomSource
     {
         private readonly Queue<int> _answers = new(answers);
         public List<(int Lo, int Hi)> Calls { get; } = [];
@@ -219,7 +219,7 @@ public class TagesabschlussStadionTests
             Assert.Equal(oracle.Finance(oracle.Managers[i]).Inbox.Select(x => string.Join("|", x.Lines)),
                 game.Finance(game.Managers[i]).Inbox.Select(x => string.Join("|", x.Lines)));
         }
-        Assert.Equal(oracle.Random.Next(), game.Random.Next());
+        Assert.Equal(oracle.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
 
     private static string Signature(GameState game)
@@ -230,7 +230,7 @@ public class TagesabschlussStadionTests
             return $"{string.Join(",", snap.Levels)}/{snap.Seats}/{snap.Standing}/{m.Money}/"
                 + string.Join("|", game.Finance(m).Inbox.Select(x => string.Join("~", x.Lines)));
         });
-        return string.Join(";", parts) + "#" + game.Random.Next();
+        return string.Join(";", parts) + "#" + game.OriginalRandom.Next();
     }
 
     private static int BuildDay(Func<DateOnly, int, bool> extra) =>

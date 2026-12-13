@@ -64,13 +64,13 @@ public static partial class MatchEngine
     /// [APPROX] Ältere Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/> ziehen sie
     /// weiterhin beim ersten Bedarf (<see cref="EnsureTeamValues"/>).
     /// </summary>
-    public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom.AsRandom());
+    public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom);
 
     /// <summary>Lader 0x2EF1B über eine Vereinsliste (siehe <see cref="LoadTeamValues(GameState)"/>), für den Programmstart vor
     /// dem Aufbau des Spielstands (<see cref="NewGame.Create"/>).</summary>
     /// <param name="attackBytes">Datenbankbyte 1 (Sturm) je Vereinsindex (A105/A836); ohne Eintrag Byte 0 (auch bei Byte 1 = 0, das
     /// in kb\23.vga bei keinem Verein vorkommt – nur in Testdatenbanken ohne Byte 1).</param>
-    public static void LoadTeamValues(IEnumerable<Club> clubs, Random random, IReadOnlyDictionary<int, int>? attackBytes = null)
+    public static void LoadTeamValues(IEnumerable<Club> clubs, RandomSource random, IReadOnlyDictionary<int, int>? attackBytes = null)
     {
         foreach (var club in clubs.OrderBy(c => c.Index))
         {
@@ -137,7 +137,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static void DriftTeamValues(GameState game, TeamValueDrift drift, IReadOnlyList<Club> order, Func<Club, League?> leagueOf)
     {
-        var random = game.OriginalRandom.AsRandom();
+        var random = game.OriginalRandom;
         var mode = (int)drift;
         var b = drift == TeamValueDrift.Season ? 3 : 1;
         foreach (var club in order)
@@ -253,7 +253,7 @@ public static partial class MatchEngine
     /// r = random(0, 2 · |d|), 0x17 + r bei d &gt; 0, sonst − r; begrenzt auf 47 … 53 (0x120:0x52). WM-Gruppe: nach allen Spielen
     /// des Termins (A109, <c>WorldCup.PlayDay</c>).
     /// </summary>
-    public static void UpdateDayForm(Club club, int goalDifference, Random random)
+    public static void UpdateDayForm(Club club, int goalDifference, RandomSource random)
     {
         if (club.TeamValues is not { } values)
             return;

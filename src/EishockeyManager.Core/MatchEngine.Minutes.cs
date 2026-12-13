@@ -359,7 +359,7 @@ public static partial class OriginalMinutes
     /// </list>
     /// </summary>
     public static bool Shot(int homeDefensive, int homeOffensive, int awayDefensive, int awayOffensive, bool awayShoots,
-        int homeScore, int awayScore, int minute, bool worldCup, bool defenderOpenNet, Random random)
+        int homeScore, int awayScore, int minute, bool worldCup, bool defenderOpenNet, RandomSource random)
     {
         var wm = worldCup ? 1 : 0;
         var sum = homeDefensive + awayOffensive + awayDefensive + homeOffensive;
@@ -379,7 +379,7 @@ public static partial class OriginalMinutes
         return goal || defenderOpenNet;
     }
 
-    private static bool Finish(int d, int weak, Random random)
+    private static bool Finish(int d, int weak, RandomSource random)
     {
         if (d >= 0)
             return OriginalMatch.LRnd(random, 0, (d >> 2) + weak + 2) != 0;
@@ -399,7 +399,7 @@ public static partial class OriginalMinutes
     /// Datei 0x35873–0x358B4); Spieler aus 0x378C5 (<see cref="PenalizedPlayer"/>), Spielstrecke §13.
     /// </summary>
     /// <returns>Minuten der eigenen Strafe (0, 2 oder 5).</returns>
-    public static int Penalty(LiveTeam club, LiveTeam opponent, int side, int minute, bool chained, List<MatchEvent> events, Random random)
+    public static int Penalty(LiveTeam club, LiveTeam opponent, int side, int minute, bool chained, List<MatchEvent> events, RandomSource random)
     {
         var count = club.Box.Tick();
         if (count >= 2)
@@ -452,7 +452,7 @@ public static partial class OriginalMinutes
     /// Datei 0x37176–0x37295; nachgespielt in <c>c07_marken.py</c>); die Ergebnismarken (+ 30) des Originals bildet <see cref="CupMatch.FromReport"/> aus
     /// <see cref="MatchReport.Overtime"/> (C07, A098: Verlängerungstor eine, Penaltyschießen zwei).
     /// </summary>
-    public static MatchReport Play(LiveTeam home, LiveTeam away, MatchRules rules, Random random)
+    public static MatchReport Play(LiveTeam home, LiveTeam away, MatchRules rules, RandomSource random)
     {
         MinuteLoopCalls++;
         var report = new MatchReport();
@@ -470,7 +470,7 @@ public static partial class OriginalMinutes
         return report;
     }
 
-    private static void PlayPeriod(LiveTeam home, LiveTeam away, MatchRules rules, int from, int to, MatchReport report, Random random)
+    private static void PlayPeriod(LiveTeam home, LiveTeam away, MatchRules rules, int from, int to, MatchReport report, RandomSource random)
     {
         if (from != 1)
         {
@@ -487,16 +487,16 @@ public static partial class OriginalMinutes
     /// <summary>
     /// [ORIGINAL] Datei 0x37A8C–0x37A92: vor der Minutenschleife eines Drittels mit Anfang unter 60 (also vor Minute 1, 21 und
     /// 41, nicht vor der Verlängerung) Aufwärmen 0x25AF9 (<see cref="OriginalRandom.WarmUp"/>) – einmal je Aufruf von 0x37A62,
-    /// also einmal für alle Paarungen des Termins. Nur mit den Original-Strömen.
+    /// also einmal für alle Paarungen des Termins. Nur mit den Original-Strömen (nicht mit vorgegebenen Zügen in Tests).
     /// </summary>
-    internal static void WarmUp(int periodStart, Random random)
+    internal static void WarmUp(int periodStart, RandomSource random)
     {
-        if (periodStart < 60 && random is OriginalStreamRandom streams)
-            streams.Source.WarmUp();
+        if (periodStart < 60 && random is OriginalRandom streams)
+            streams.WarmUp();
     }
 
     /// <summary>Eine Spielminute einer Paarung ohne Manager (Reihenfolge der Züge wie im Original).</summary>
-    public static void PlayMinute(LiveTeam home, LiveTeam away, MatchRules rules, int minute, int periodEnd, MatchReport report, Random random)
+    public static void PlayMinute(LiveTeam home, LiveTeam away, MatchRules rules, int minute, int periodEnd, MatchReport report, RandomSource random)
     {
         // [ORIGINAL] 0x37ECF–0x37F06: hat einer der Vereine einen Manager (Vereinsfeld 0x16, nicht die Reihenliste – A840),
         // vor den Torchancen Verletzungen 0x38B8F.
@@ -569,7 +569,7 @@ public static partial class OriginalMinutes
     }
 
     private static void Score(LiveTeam home, LiveTeam away, int side, (int Normal, int Defensive, int Offensive) h,
-        (int Normal, int Defensive, int Offensive) a, int minute, MatchRules rules, MatchReport report, int mark, Random random)
+        (int Normal, int Defensive, int Offensive) a, int minute, MatchRules rules, MatchReport report, int mark, RandomSource random)
     {
         var defender = side == 0 ? away : home;
         var shooter = side == 0 ? home : away;
@@ -651,7 +651,7 @@ public static partial class OriginalMinutes
     /// Endstand = Summe, eine Marke, Sieger nach der Summe 0x34C76). Bei eigenem Gleichstand gilt <c>AwayBeforeRoll</c> = <c>Tie</c>.
     /// </summary>
     public static (int Home, int Away, bool Shootout, int Tie, int AwayBeforeRoll) FastCupResultWithTie(MatchSide home,
-        MatchSide away, bool homeIsClub, bool awayIsClub, bool worldCup, bool playoff, bool knockOut, Random random,
+        MatchSide away, bool homeIsClub, bool awayIsClub, bool worldCup, bool playoff, bool knockOut, RandomSource random,
         bool playoffExtraRoll = false, bool debCup = false, bool debExtraRoll = false)
     {
         FastCupCalls++;

@@ -45,7 +45,7 @@ public sealed partial class GameState
     {
         var slot = source.CopyForNationalSlot();
         AssignPlayerId(slot);
-        var random = Random;
+        var random = OriginalRandom;
         slot.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
         slot.RollTrend(random);
         _ = TransferRules.Random16(random, 90, 115);

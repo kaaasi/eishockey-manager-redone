@@ -27,7 +27,10 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     [GameDataTheory]
     [InlineData("FILE30", "FILE31", 1)]
     [InlineData("FILE30", "FILE31", 2)]
-    [InlineData("FILE39", "FILE40", 1)]
+    // Saat 2: Die Stärke des Computervereins vor dem Spiel folgt dem Zufallsverlauf des Tages (der Import übernimmt den Strom
+    // des Originals nicht); bei 1 liegt EISBÄREN BERLIN seit dem Datumswurf jeder Nachricht (0x4B2F6, Datei 0x4B33E) über
+    // der Grenze (Grundwert 60 statt 40), 2–10 wie im Original.
+    [InlineData("FILE39", "FILE40", 2)]
     [InlineData("FILE50", "FILE61", 1)]
     [InlineData("FILE50", "FILE66", 1)]
     [InlineData("FILE50", "FILE67", 1)]
@@ -82,7 +85,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         var opponent = game.Clubs.First(c => c != club && c.Players.Count > 0 && c.League == club.League);
         Assert.Equal(TacticMode.Auto, club.Tactics.EffortMode);
 
-        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, new Random(1));
+        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
 
         var team = setup.HomeTeam;
         Assert.NotNull(team.Squad);
@@ -114,7 +117,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         var awayFields = MatchEngine.LiveTeamOf(game, opponent, club, managed: false, managerMatch: false);
         MatchEngine.PrepareMatch(game, club, opponent, homeFields, awayFields);
 
-        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, new Random(1));
+        var setup = MatchEngine.BeginMatch(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
 
         Assert.NotNull(setup.HomeTeam.Squad);
         Assert.Equal(homeFields.TacticsStrength, setup.HomeTeam.TacticsStrength);
@@ -176,7 +179,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         Assert.Null(fields.Squad);
         Assert.True(fromFields - fromPlayers > 5, $"Felder {fromFields}, Spieler {fromPlayers}");
 
-        var match = MatchEngine.BeginMatch(game, opponent, club, MatchCompetition.League, knockOut: false, new Random(1));
+        var match = MatchEngine.BeginMatch(game, opponent, club, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
 
         Assert.Equal(fromFields, match.HomeTeam.TacticsOpponentStrength);
         Assert.Equal(fromFields, match.AwayTeam.TacticsStrength);

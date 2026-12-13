@@ -11,11 +11,11 @@ public class OriginalSpielkernTests
 {
     private static List<LiveFixture> FirstLeagueDay(GameState game) =>
         [.. game.Schedules.OrderBy(s => s.Key).SelectMany(s => s.Value[0].Matches.Select(m =>
-            new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], MatchCompetition.League, false, game.Random)))];
+            new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], MatchCompetition.League, false, game.OriginalRandom)))];
 
     /// <summary>
     /// Die Spielrechnung zieht aus den Original-Strömen. Die Spielabrechnung 0x544C0 der Managervereine (Zuschauer, Reihen;
-    /// <c>MatchGate.cs</c>) zieht über die Übergangsschnittstelle <see cref="GameState.Random"/> ebenfalls aus rand.
+    /// <c>MatchGate.cs</c>) zieht ebenfalls aus rand (<see cref="GameState.OriginalRandom"/>).
     /// </summary>
     [Fact]
     public void Ligaspieltag_ZiehtAusDenOriginalStroemen()
@@ -59,12 +59,12 @@ public class OriginalSpielkernTests
     {
         var game = TestGames.Create(3);
         var lrandom = game.OriginalRandom.LRandom.State;
-        var own = new Random(5);
+        var own = OriginalRandom.FromSeed(5);
         var fixtures = FirstLeagueDay(game).Select(f => f with { Random = own }).ToList();
 
         MatchEngine.PlayMatchDay(game, fixtures);
 
-        // Die Spielabrechnung 0x544C0 (MatchGate.cs) zieht rand über GameState.Random; lrandom zieht nur die Spielrechnung.
+        // Die Spielabrechnung 0x544C0 (MatchGate.cs) zieht rand über GameState.OriginalRandom; lrandom zieht nur die Spielrechnung.
         Assert.Equal(lrandom, game.OriginalRandom.LRandom.State);
     }
 
@@ -86,8 +86,8 @@ public class OriginalSpielkernTests
     public void StromAlsRandom_RandomUndLRandomGetrennt()
     {
         var streams = new OriginalRandom();
-        var random = streams.AsRandom();
-        Assert.Same(random, streams.AsRandom());
+        var random = streams;
+        Assert.Same(random, streams);
         var rand = new BorlandRandom();
         var lrandom = new LRandom();
 

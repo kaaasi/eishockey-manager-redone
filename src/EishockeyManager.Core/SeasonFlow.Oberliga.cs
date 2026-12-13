@@ -83,7 +83,7 @@ public sealed partial class GameState
     /// [APPROX] Wie bisher zählen alle Manager, auch entlassene; ob em.exe deren Vereinsfeld +0x16 löscht, ist nicht gelesen.
     /// [ORIGINAL] T03/A661: gezogen am 29. April aus <see cref="FinishSeason"/> nach dem Zwangsabstieg, mit
     /// <c>random(36, 41)</c> aus dem gemeinsamen Strom (<see cref="TransferRules.Random16"/>; Datei 0x56275, Aufruf
-    /// <c>0x38:0x847</c>). April (Ende der Vereinssaison) mit <c>Random.Next(6)</c>.
+    /// <c>0x38:0x847</c>). April (Ende der Vereinssaison) mit <c>OriginalRandom.Next(6)</c>.
     /// </remarks>
     private void ExchangeOberliga(IReadOnlyList<int> oberligaTable, SeasonRecord record)
     {
@@ -94,7 +94,7 @@ public sealed partial class GameState
         {
             var leaving = oberligaTable[oberligaTable.Count - 1 - k];
             int pick;
-            do pick = draw[TransferRules.Random16(Random, FirstOutsidePlace, FirstOutsidePlace + OutsideDrawPlaces - 1) - FirstOutsidePlace];
+            do pick = draw[TransferRules.Random16(OriginalRandom, FirstOutsidePlace, FirstOutsidePlace + OutsideDrawPlaces - 1) - FirstOutsidePlace];
             while (pick == previous);
             previous = pick;
             record.LeftOberliga.Add(leaving);

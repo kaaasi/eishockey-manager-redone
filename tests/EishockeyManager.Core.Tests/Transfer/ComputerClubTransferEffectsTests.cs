@@ -100,10 +100,10 @@ public class ComputerClubTransferEffectsTests
             return;
         var second = club.Players.First(p => p.Role == PlayerRole.Forward);
         var foreignBefore = foreign.TeamValues;
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, second, foreign, 10_000)));
         Assert.Equal(foreignBefore, foreign.TeamValues);
-        Assert.Equal(state, game.Random.Capture());
+        Assert.Equal(state, game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -119,11 +119,11 @@ public class ComputerClubTransferEffectsTests
         var buyer = game.Clubs.First(c => c.Index != manager.ClubIndex && c.Index < NationalTeams.First
             && game.Managers.All(m => m.ClubIndex != c.Index));
         buyer.TeamValues = null; // Altstand (vor Schema 12)
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
         Assert.Null(buyer.TeamValues);
-        Assert.Equal(state, game.Random.Capture());
+        Assert.Equal(state, game.OriginalRandom.Capture());
     }
 
     /// <summary>
@@ -185,14 +185,14 @@ public class ComputerClubTransferEffectsTests
             var player = game.Clubs[a.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
             Assert.Equal(TransferResult.Accepted, market.Offer(game, a, player));
             var listing = market.ListingOf(player)!;
-            var twin = OriginalStreamRandom.FromState(game.Random.Capture());
+            var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
             // kaderplatz-werte: der neue Kaderplatz der Leihe zieht Belastung, Tendenz und Leihgehalt (0x477E7 → 0x42CB1).
             _ = SquadSlotRules.Roll(twin);
             SquadSlotRules.ConsumeLoanSalary(twin);
             if (market.Bid(game, b, listing, listing.LoanFee, loan: true, out _, out var subsidy) == TransferResult.Accepted)
             {
                 Assert.Null(subsidy);
-                Assert.Equal(twin.Capture(), game.Random.Capture()); // kein Wurf random(0, 6)
+                Assert.Equal(twin.Capture(), game.OriginalRandom.Capture()); // kein Wurf random(0, 6)
                 return;
             }
         }
@@ -289,7 +289,7 @@ public class ComputerClubTransferEffectsTests
     }
 
     /// <summary>Zufall mit vorgegebenen Ergebnissen; prüft die Grenzen und merkt sich die Aufrufe (a, b) von random(a, b).</summary>
-    private sealed class Scripted(params int[] values) : Random
+    private sealed class Scripted(params int[] values) : RandomSource
     {
         private int _i;
 

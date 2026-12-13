@@ -57,7 +57,7 @@ public static class GoalSceneSelection
     /// <param name="penalty">Kennzeichen der Torszene (aus dem Abschluss 0xAB69 immer 0, nur das Penaltyschießen setzt es).</param>
     /// <param name="side">Seite der Chance (0 Heim, 1 Gast).</param>
     /// <param name="sixSkaters">Verein dieser Seite mit Feldspielern + belegten Strafbankplätzen = 6 (Datei 0x56B4D–0x56BA8).</param>
-    public static GoalSceneChoice Choose(bool goal, bool penalty, int side, bool sixSkaters, GoalSceneCounts counts, Random random)
+    public static GoalSceneChoice Choose(bool goal, bool penalty, int side, bool sixSkaters, GoalSceneCounts counts, RandomSource random)
     {
         var n = OriginalMatch.Rnd(random, 2, counts.Normal);
         if (OriginalMatch.Rnd(random, 0, goal ? GoalPenaltyRange : MissPenaltyRange) == 0)
@@ -77,7 +77,7 @@ public static class GoalSceneSelection
     }
 
     /// <summary>Strafgrund ([ORIGINAL] Datei 0x52A8E–0x52AA8): 5 Minuten → Index 5 ohne Zug, sonst random(0, 12).</summary>
-    public static int PenaltyReason(int minutes, Random random) =>
+    public static int PenaltyReason(int minutes, RandomSource random) =>
         minutes == 5 ? MajorPenaltyReason : OriginalMatch.Rnd(random, 0, ReasonCount - 1);
 }
 
@@ -105,7 +105,7 @@ public static partial class OriginalMinutes
     /// Verlängerung (0xA642–0xA650). A1: Drittelzähler (<see cref="LiveScoreboardRow.Chances"/>); A4: Szenenwahl bei
     /// Darstellung ≠ 0 (<see cref="GoalSceneSelection.Choose"/>).
     /// </summary>
-    internal static void GoalScene(int minute, int side, bool goal, LiveTeam shooter, Random random)
+    internal static void GoalScene(int minute, int side, bool goal, LiveTeam shooter, RandomSource random)
     {
         if (Display is not { Row: { } row } display)
             return;
@@ -156,7 +156,7 @@ public static partial class OriginalMinutes
     /// am Spieltag, Geschwindigkeit unter 70; 2 Minuten ziehen random(0, 12). Mit Dauer-Eisfeld kein Zug
     /// (<see cref="PermanentRink"/>).
     /// </summary>
-    internal static void PenaltyReason(LiveTeam club, LiveTeam opponent, int side, int minute, int minutes, Random random)
+    internal static void PenaltyReason(LiveTeam club, LiveTeam opponent, int side, int minute, int minutes, RandomSource random)
     {
         if (Display is not { DayActive: true, Options: { } options } display || (!club.Managed && !opponent.Managed)
             || options.MatchSpeed >= LiveClock.FastSpeed || PermanentRink(options))

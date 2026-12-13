@@ -71,12 +71,12 @@ public class TrainingTests
     [InlineData(100, -20)]
     [InlineData(20, -20)]
     public void Round_Energy(int value, int expected) =>
-        Assert.Equal(expected, TrainingRules.Round(value, energy: true, new Random(1)));
+        Assert.Equal(expected, TrainingRules.Round(value, energy: true, OriginalRandom.FromSeed(1)));
 
     [Fact]
     public void Round_Values_IsPlusMinusOneWithProbability()
     {
-        var random = new Random(5);
+        var random = OriginalRandom.FromSeed(5);
         Assert.All(Enumerable.Range(0, 200), _ => Assert.Equal(0, TrainingRules.Round(101, false, random)));
         var ups = Enumerable.Range(0, 10_000).Count(_ => TrainingRules.Round(200, false, random) == 1);
         Assert.InRange(ups, 1_800, 2_350); // 21/101 ≈ 20,8 %
@@ -87,7 +87,7 @@ public class TrainingTests
     public void FreeWeek_RecoversEnergyAndLosesSkills()
     {
         var plan = FreePlan();
-        var random = new Random(7);
+        var random = OriginalRandom.FromSeed(7);
         var players = Enumerable.Range(0, 400).Select(_ => NewPlayer(energy: 40)).ToList();
         var outcome = TrainingRules.Apply(players[0], plan, level: 3, random);
         Assert.Equal(20, outcome.Recovery);
@@ -103,7 +103,7 @@ public class TrainingTests
     {
         var plan = new TrainingPlan();
         plan.Prepare(level: 3); // Standardplan
-        var random = new Random(11);
+        var random = OriginalRandom.FromSeed(11);
         var players = Enumerable.Range(0, 400).Select(_ => NewPlayer(PlayerRole.Defender, energy: 40)).ToList();
         foreach (var p in players)
             Assert.InRange(TrainingRules.Apply(p, plan, 3, random).Recovery, -20, 5); // frei: +20
@@ -131,9 +131,9 @@ public class TrainingTests
     {
         var plan = new TrainingPlan();
         plan.Prepare(level: 3);
-        var without = TrainingRules.Apply(NewPlayer(), plan, 3, new Random(1)).Bonus;
+        var without = TrainingRules.Apply(NewPlayer(), plan, 3, OriginalRandom.FromSeed(1)).Bonus;
         plan[0, 3] = TrainingKind.Special;
-        var with = TrainingRules.Apply(NewPlayer(), plan, 3, new Random(1)).Bonus;
+        var with = TrainingRules.Apply(NewPlayer(), plan, 3, OriginalRandom.FromSeed(1)).Bonus;
         Assert.True(with > without);
     }
 
@@ -142,9 +142,9 @@ public class TrainingTests
     {
         var plan = new TrainingPlan();
         plan.Prepare(level: 3);
-        var before = TrainingRules.Apply(NewPlayer(), plan, 3, new Random(1)).Bonus;
+        var before = TrainingRules.Apply(NewPlayer(), plan, 3, OriginalRandom.FromSeed(1)).Bonus;
         plan[2, 3] = TrainingKind.Skating;
-        var after = TrainingRules.Apply(NewPlayer(), plan, 3, new Random(1)).Bonus;
+        var after = TrainingRules.Apply(NewPlayer(), plan, 3, OriginalRandom.FromSeed(1)).Bonus;
         Assert.Equal(-20, after - before);
     }
 
@@ -152,8 +152,8 @@ public class TrainingTests
     public void LowLevels_IgnoreThePlanning()
     {
         var plan = FreePlan();
-        Assert.Equal(0, TrainingRules.Apply(NewPlayer(), plan, level: 1, new Random(1)).Bonus);
-        Assert.NotEqual(0, TrainingRules.Apply(NewPlayer(), plan, level: 3, new Random(1)).Bonus);
+        Assert.Equal(0, TrainingRules.Apply(NewPlayer(), plan, level: 1, OriginalRandom.FromSeed(1)).Bonus);
+        Assert.NotEqual(0, TrainingRules.Apply(NewPlayer(), plan, level: 3, OriginalRandom.FromSeed(1)).Bonus);
     }
 
     [Fact]

@@ -68,7 +68,7 @@ public static class ContractRules
     /// Den Wert ruft das Original vor dem ersten Zug (0x49C0F); er zieht hier keinen Zufall (Art 1).
     /// </summary>
     public static bool Accepts(int currentYears, int currentSalaryThirds, int years, int salaryThirds, int salaryValueThirds,
-        int remaining, bool afterSeason, int age, Random random)
+        int remaining, bool afterSeason, int age, RandomSource random)
     {
         if (years == 0)
             years = currentYears;
@@ -105,10 +105,13 @@ public static class ContractRules
     /// der Tagesablauf zählt sie herunter (0x76F6), solange sie gilt und das Saisonende nicht erreicht ist, antwortet der
     /// Spieler „ist im Moment nicht verhandlungsbereit.“ (0x4A704).
     /// </summary>
-    public static int LockDays(Random random) => TransferRules.Random16(random, 10, 18);
+    public static int LockDays(RandomSource random) => TransferRules.Random16(random, 10, 18);
 
     /// <summary>Faktor DGROUP 0xE1A4: random(85, 115), gezogen zu Beginn jedes Managerzugs (Datei 0x44E3F).</summary>
-    public static int TurnFactor(Random random) => TransferRules.Random16(random, 85, 115);
+    public static int TurnFactor(RandomSource random) => TransferRules.Random16(random, 85, 115);
+
+    /// <summary>[APPROX] Mitte von <see cref="TurnFactor"/> für einen noch nicht gezogenen Faktor (kein Gegenstück im Original).</summary>
+    public const int NeutralTurnFactor = 100;
 }
 
 public sealed partial class GameState
@@ -116,12 +119,10 @@ public sealed partial class GameState
     /// <summary>
     /// Faktor der Gehaltsforderung (DGROUP 0xE1A4) des laufenden Managerzugs. [ORIGINAL] Gezogen zu Beginn jedes Managerzugs
     /// (Datei 0x44E3F, <see cref="BeginManagerTurn"/>). Der erste Tag eines neuen Spiels zieht
-    /// ihn in <see cref="NewGame.Create"/>. [APPROX] Solange in einem älteren
-    /// Spielstand noch nicht gezogen wurde, gilt der frühere, je Saison und Tag abgeleitete Wert. Rein (zieht nichts).
+    /// ihn in <see cref="NewGame.Create"/>. [APPROX] Solange noch kein Managerzug gezogen hat (Spielstand ohne Hauptmenü, Tests),
+    /// gilt die Mitte <see cref="ContractRules.NeutralTurnFactor"/>. Rein (zieht nichts).
     /// </summary>
-    public int ContractTurnFactor => _contractTurnFactor != 0 ? _contractTurnFactor
-        : ContractRules.TurnFactor(new GameRandom(unchecked(Season * 1_000_003 + CurrentDay * 7_919
-            + Managers.Sum(m => m.ClubIndex * 41 + m.Head) + 17)));
+    public int ContractTurnFactor => _contractTurnFactor != 0 ? _contractTurnFactor : ContractRules.NeutralTurnFactor;
 
     /// <summary>
     /// Nach dem Saisonende (Tageszähler 0x3B7 &gt; 232)? [ORIGINAL] Das Remake hat zwischen dem Bildschirm „Saisonende“ und

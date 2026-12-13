@@ -40,26 +40,38 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         Assert.Equal(DebCupDrawLiveScreen.Phase.Ask, screen.Current);
         Assert.Equal(DebCup.Teams, screen.Slots.Count);
         Assert.All(screen.Slots, s => Assert.Null(s)); // leere Streifen hinter der Frage (Video 3:40–3:46)
+        var before = StateFingerprint.Of(d.Host.Game!);
 
         d.Click(DebCupDrawLiveScreen.NoButton.X + 5, DebCupDrawLiveScreen.NoButton.Y + 3);
         Assert.IsType<MainMenuScreen>(d.Host.Current); // „Kein Gedanke“: keine Übersicht (0x33DB1 → 0x340C7)
+        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!)); // ohne „live“ kein Zug (DGROUP 0xE068 = 0)
     }
 
-    /// <summary>„Aber klar“: Plätze einzeln aufdecken, „TASTE DRÜCKEN“, Übersicht „DEB-Pokalspiele“, Hauptmenü.</summary>
+    /// <summary>
+    /// „Aber klar“: Plätze einzeln aufdecken, „TASTE DRÜCKEN“, Übersicht „DEB-Pokalspiele“, Hauptmenü. [ORIGINAL] Die Antwort
+    /// zieht die Aufdeckreihenfolge aus dem gemeinsamen rand-Strom (je Platz random(0, 31) bis ein verdeckter Platz kommt,
+    /// Datei 0x3452C–0x345A3); sonst ändert sich nichts. Vorher rot: Reihenfolge aus eigener Quelle, Strom unverändert.
+    /// </summary>
     [GameDataFact]
-    public void AnswerYes_RevealsSlotByslot_ThenGamesOverview_WithoutChangingState()
+    public void AnswerYes_RevealsSlotByslot_ThenGamesOverview_DrawsOnlyRevealOrder()
     {
         var d = StartStoppingAtDraw();
         var game = d.Host.Game!;
+        var start = game.OriginalRandom.Capture();
         var before = StateFingerprint.Of(game);
+        var expectedRandom = OriginalRandom.FromState(start);
+        var expected = DebCup.RevealOrder(expectedRandom, DebCup.Teams);
         var screen = Assert.IsType<DebCupDrawLiveScreen>(d.Host.Current);
+        Assert.Equal(before, StateFingerprint.Of(game)); // Öffnen zieht nicht
 
         d.Click(DebCupDrawLiveScreen.YesButton.X + 5, DebCupDrawLiveScreen.YesButton.Y + 3);
         Assert.Equal(DebCupDrawLiveScreen.Phase.Reveal, screen.Current);
+        Assert.Equal(expected, screen.Order);
+        Assert.Equal(expectedRandom.Capture(), game.OriginalRandom.Capture());
         for (var i = 0; i < DebCupDrawLiveScreen.RevealFrames; i++)
             d.Frame();
         Assert.Equal(1, screen.Revealed);
-        Assert.Single(screen.Slots, s => s is not null);
+        Assert.Equal(game.DebCup!.Draw[expected[0]], Assert.Single(screen.Slots, s => s is not null));
 
         d.Advance(); // deckt alle übrigen auf
         Assert.Equal(DebCupDrawLiveScreen.Phase.Done, screen.Current);
@@ -69,7 +81,9 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         Assert.IsType<DebCupGamesScreen>(d.Host.Current);
         d.Advance();
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(before, StateFingerprint.Of(game));
+        Assert.Equal(expectedRandom.Capture(), game.OriginalRandom.Capture());
+        game.OriginalRandom.Restore(start);
+        Assert.Equal(before, StateFingerprint.Of(game)); // außer dem Strom unverändert
     }
 
     /// <summary>
@@ -117,18 +131,21 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Abnahme (2)/(3): „Kein Gedanke“ überspringt nur die Anzeige – Paarungen und alle Ergebnisse der Saison sind mit und ohne
-    /// Live-Auslosung gleich (bis zum Hauptmenü der zweiten Saison samt deren Auslosung).
+    /// „Kein Gedanke“ überspringt die Anzeige ohne Zug, „Aber klar“ zieht die Aufdeckreihenfolge: Die Paarungen der ersten Runde
+    /// sind gleich, der Verlauf danach nicht (bis zum Hauptmenü der zweiten Saison). [ORIGINAL] Mit und ohne Anzeige laufen die
+    /// Spiele im Original verschieden (gemeinsamer rand-Strom, Datei 0x3452C). Vorher rot: beide Verläufe gleich.
     /// </summary>
     [GameDataFact]
-    public void PairingsAndResults_SameWithAndWithoutDisplay()
+    public void PairingsSame_CourseDiffers_WithAndWithoutDisplay()
     {
+        var first = new Dictionary<bool, string>();
         string Play(bool live)
         {
             var d = FlowTests.CreateDriver();
             d.StopAtDebCupDraw = true;
             d.StartNewGame();
             var game = d.Host.Game!;
+            first[live] = string.Join(",", game.DebCup!.Draw);
             for (var guard = 0; game.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
             {
                 Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
@@ -139,7 +156,8 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
 
         var withDisplay = Play(live: true);
         var without = Play(live: false);
-        Assert.True(withDisplay == without, StateFingerprint.FirstDifference(withDisplay, without));
+        Assert.Equal(first[false], first[true]);
+        Assert.NotEqual(without, withDisplay);
     }
 
     /// <summary>Saisonwechsel: die Auslosung der ersten Runde erscheint vor dem Hauptmenü der neuen Saison (0x56609).</summary>
@@ -165,13 +183,14 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
 
     /// <summary>
     /// Mehrsaisonprobe (Abnahme 4): vier Saisonwechsel über die Oberfläche, einmal mit Live-Auslosung, einmal ohne. Pokalsieger,
-    /// Meister und Abschlusstabellen je Saison sind gleich und entsprechen der Referenz. Der Manager hält seinen Kader
+    /// Meister und Abschlusstabellen je Saison entsprechen der jeweiligen Referenz (mit Anzeige zieht jedes Aufdecken aus dem
+    /// gemeinsamen Strom, die Verläufe unterscheiden sich). Der Manager hält seinen Kader
     /// (<see cref="SquadKeeper"/>), sonst wird er nach „Weniger als neun Spieler“ (200.000 DM je Spiel) in Saison 1995 entlassen
     /// und das Spiel endet. Der Kader des Berliner SC bekommt Kondition/Technik random(29, 33) (Oberliga, Mittelfeld) statt
     /// Teamwert ± 2 (em.exe 0x29DA4).
     /// </summary>
     [GameDataFact]
-    public void MultiSeason_CupResultsUnchanged_WithAndWithoutDisplay()
+    public void MultiSeason_CupResults_WithAndWithoutDisplay()
     {
         string Play(bool live)
         {
@@ -191,8 +210,9 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         var withDisplay = Play(live: true);
         var without = Play(live: false);
         output.WriteLine(withDisplay);
-        Assert.Equal(withDisplay, without);
-        Assert.Equal(Reference, withDisplay);
+        output.WriteLine(without);
+        Assert.Equal(ReferenceWithDisplay, withDisplay);
+        Assert.Equal(Reference, without);
     }
 
     /// <summary>Je Saison: Pokalsieger, Meister und eine Prüfsumme der Abschlusstabellen.</summary>
@@ -201,9 +221,9 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         $"Tab {r.FinalTables.Values.SelectMany(t => t).Select((c, i) => c * (i + 1)).Sum()}"));
 
     /// <summary>
-    /// Referenz: <see cref="Summary"/> eines Laufs über vier Saisonwechsel (nur Leertaste, Seed 1993). Kein Originalsollwert,
-    /// nur interner Abdruck: Jede Regel, die Würfe aus der gemeinsamen Hauptquelle verbraucht, verschiebt ihn. Mit und ohne
-    /// Anzeige ist er gleich.
+    /// Referenz: <see cref="Summary"/> eines Laufs über vier Saisonwechsel (Seed 1993, Auslosung mit „Kein Gedanke“). Kein
+    /// Originalsollwert, nur interner Abdruck: Jede Regel, die Würfe aus der gemeinsamen Hauptquelle verbraucht, verschiebt ihn.
+    /// <see cref="ReferenceWithDisplay"/>: derselbe Lauf mit „Aber klar“.
     /// </summary>
     // Regeln, die den Zufallsverbrauch und damit den Abdruck bestimmen (jeweils nach dem Original):
     //
@@ -284,7 +304,17 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // wöchentlichen Stadionschäden 0x3CFA0 (Datei 0x3D330) würfeln je Manager und Bautag random(0, 2·d + 8) (Datei 0x3CFC5) und
     // bei 0 je Projekt weiter; Stufen und Plätze können sinken. Weitere Regeln: A873, A838, A105/A836, A071, Jugend nach den
     // Menüs (A384/A670), Ligamischung aus dem Strom (A101, A677, A553).
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.Random aus dem rand-Strom des Originals.
+    // Sollwert neu: übrige Zugstellen ziehen aus dem rand-Strom des Originals, die Computerkader aus eigenen Original-Strömen
+    // statt aus System.Random.
+    // Nachrichten: Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen
+    // Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht.
+    // Auslosung: Das Endspiel deckt seine zwei Plätze ohne Frage auf, „Aber klar“ zieht die Aufdeckreihenfolge (Datei 0x3452C,
+    // 0x34A20, 0x349E3); anderer Zufallsverlauf ab der ersten angezeigten Auslosung bzw. dem ersten Endspiel.
+    // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
+    // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel (Saison 1993 unverändert).
+    private const string ReferenceWithDisplay =
+        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 7, DM 7, Tab 15624 | 1995: DEB 7, DM 6, Tab 15790 | 1996: DEB 2, DM 6, Tab 15218";
+
     private const string Reference =
-        "1993: DEB 8, DM 2, Tab 15525 | 1994: DEB 2, DM 2, Tab 15506 | 1995: DEB 10, DM 0, Tab 15459 | 1996: DEB 6, DM 0, Tab 15173";
+        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 11, DM 9, Tab 15667 | 1995: DEB 12, DM 12, Tab 16106 | 1996: DEB 9, DM 6, Tab 16265";
 }

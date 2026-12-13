@@ -24,11 +24,12 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Saat 12: Die Probe braucht beide Manager mit Prämie am Saisonende. Ob das zutrifft, hängt am gesamten Zufallsverlauf
+        // Saat 11: Die Probe braucht beide Manager mit Prämie am Saisonende. Ob das zutrifft, hängt am gesamten Zufallsverlauf
         // (Ranglisten und Einzelprämien über den Pool 0x25E30, dessen Spieler der Computervereine nach dem Spieltag ihre Werte
-        // bekommen: 0x5028/0x4DB6; Spielrechnung aus den Original-Strömen). Unter 1–22 haben beide Manager nur bei 12 eine
+        // bekommen: 0x5028/0x4DB6; Spielrechnung und Datumswurf random(0, 3) jeder Nachricht 0x4B2F6, Datei 0x4B33E, aus den
+        // Original-Strömen; Aufdecken des DEB-Pokal-Endspiels, Datei 0x349E3). Unter 1–18 haben beide Manager nur bei 11 eine
         // Prämie. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 6); // Saat 6 statt 12: alle Zugstellen aus den Original-Strömen
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 11);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
@@ -47,9 +48,9 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Saat 2: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf; unter 1–22 erfüllen 2, 4, 6, 9, 12,
-        // 15 und 22 die Vorbedingung. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 2);
+        // Saat 3: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf (auch am Aufdecken des DEB-Pokal-Endspiels,
+        // Datei 0x349E3); unter 1–18 erfüllen 3–7, 9, 11, 15, 16 und 18 die Vorbedingung. Die Probe hängt an der Saat.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 3);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);
         var result = game.History[^1].Managers[0];

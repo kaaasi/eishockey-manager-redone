@@ -71,14 +71,14 @@ public sealed partial class Player
     /// 0x42CB1 an 0x42E6B nach der Energie): +0x0E = random(35, 65); +0x14 = random(1, 13), dann | random(1, 3) &lt;&lt; 4, dann
     /// | random(0, 1) &lt;&lt; 7.
     /// </summary>
-    public void RollTrend(Random random)
+    public void RollTrend(RandomSource random)
     {
         var (score, control) = DrawTrend(random);
         SetTrendScore(score, control);
     }
 
     /// <summary>Zieht Tendenzwert und Steuerbyte wie <see cref="RollTrend"/>, ohne sie zu setzen (Kauf).</summary>
-    public static (int Score, int Control) DrawTrend(Random random)
+    public static (int Score, int Control) DrawTrend(RandomSource random)
     {
         var score = TransferRules.Random16(random, 35, 65);
         var control = TransferRules.Random16(random, 1, 13);

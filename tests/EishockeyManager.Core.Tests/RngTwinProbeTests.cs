@@ -41,6 +41,9 @@ namespace EishockeyManager.Core.Tests;
 ///   Takttagen des Hauptwegs, Nationalteams mit eigenen Teamwerten (A011), Land des Bundestrainers (A541, Datei 0x5545F),
 ///   Spielstart in der Reihenfolge des Originals aus dem gemeinsamen Strom (Datei 0x5B0BB–0x5B2BE, 0x29C91, 0x29DA4,
 ///   0x43A83/0x43A9F).</item>
+/// <item>Nachrichten: Datumswurf random(0, 3) beim Anlegen jeder Nachricht (0x4B2F6, Datei 0x4B33E), Meldung beim Gebot auf
+///   einen Marktspieler des Managers (Datei 0x073AB), Verfall des Gebots nur mit offener Meldung (Datei 0x07227–0x0726A).</item>
+/// <item>DEB-Pokal: Das Endspiel deckt seine zwei Plätze ohne Frage aus dem gemeinsamen Strom auf (Datei 0x33BC3 → 0x349E3).</item>
 /// </list>
 /// </remarks>
 public class RngTwinProbeTests
@@ -49,11 +52,12 @@ public class RngTwinProbeTests
 
     [Theory]
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
-    // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen.
-    [InlineData(false, 3, "E5DFB1BB08D8D13E")]
-    [InlineData(true, 3, "6953602A0488CD23")]
-    [InlineData(false, 11, "AB7EA576E7C1F257")]
-    [InlineData(true, 11, "50553406BBA38595")]
+    // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
+    // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
+    [InlineData(false, 3, "6D9E75CE4D7A1E0D")]
+    [InlineData(true, 3, "B17F51E1F2B75A5E")]
+    [InlineData(false, 11, "3C0DC691A9C7B968")]
+    [InlineData(true, 11, "BC9BEE8ED813BBF5")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -62,9 +66,10 @@ public class RngTwinProbeTests
 
     [GameDataTheory]
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
-    // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen.
-    [InlineData(false, "D2839C86ECEBC40E")]
-    [InlineData(true, "816AB6C2C1437D5B")]
+    // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
+    // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
+    [InlineData(false, "0E05879731A9E2B3")]
+    [InlineData(true, "536FB7742D5A484B")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -125,7 +130,7 @@ public class RngTwinProbeTests
     internal static string Fingerprint(GameState game)
     {
         var sb = Dump(game);
-        sb.Append(game.Random.Next()).Append('|')
+        sb.Append(game.OriginalRandom.Next()).Append('|')
           .Append(game.ComputerSquadRandom.Next());
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16];
     }

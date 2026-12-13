@@ -12,7 +12,7 @@ public class BoerseStartTests
     /// Zufallsquelle mit vorgegebenen Antworten: protokolliert jeden Aufruf von random(a, b) als (a, b) und antwortet
     /// aus der Liste bzw. mit der Regel.
     /// </summary>
-    private sealed class ScriptedRandom(Func<int, int, int> answer) : Random
+    private sealed class ScriptedRandom(Func<int, int, int> answer) : RandomSource
     {
         private readonly Queue<int>? _answers;
 
@@ -31,7 +31,6 @@ public class BoerseStartTests
 
         public override int Next() => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
         public override int Next(int maxValue) => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
-        public override double NextDouble() => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
     }
 
     /// <summary>Immer die obere Grenze: kein Kursereignis, Rauschen +1, Tendenz steigend für 9 Tage.</summary>
@@ -71,9 +70,9 @@ public class BoerseStartTests
     {
         // Vorher feste Startkurse 101 / 120 / 79 / 174 aus dem UI-Video. Im Original gewürfelt (FILE01: 84 / 119 / 135 /
         // 147, folge01: 98 / 96 / 134 / 126).
-        var starts = Enumerable.Range(0, 40).Select(seed => string.Join("/", StockMarket.Create(new Random(seed)).Stocks.Select(s => s.Price))).ToHashSet();
+        var starts = Enumerable.Range(0, 40).Select(seed => string.Join("/", StockMarket.Create(OriginalRandom.FromSeed(seed)).Stocks.Select(s => s.Price))).ToHashSet();
         Assert.True(starts.Count > 30, $"nur {starts.Count} verschiedene Startkurse");
-        var all = Enumerable.Range(0, 200).SelectMany(seed => StockMarket.Create(new Random(seed)).Stocks.Select(s => s.Price)).ToList();
+        var all = Enumerable.Range(0, 200).SelectMany(seed => StockMarket.Create(OriginalRandom.FromSeed(seed)).Stocks.Select(s => s.Price)).ToList();
         Assert.All(all, p => Assert.InRange(p, 1, StockMarket.SplitAbove));
     }
 

@@ -12,12 +12,11 @@ namespace EishockeyManager.Core.Tests;
 public class MarketPoolTests
 {
     /// <summary>random(a, b) liefert immer a (Next(min, max) = min).</summary>
-    private sealed class Lowest : Random
+    private sealed class Lowest : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
         public override int Next(int maxValue) => 0;
         public override int Next() => 0;
-        public override double NextDouble() => 0;
     }
 
     /// <summary>
@@ -332,7 +331,7 @@ public class MarketPoolTests
         foreach (var slot in game.TransferMarket.Pool.Where(s => s.Player.Id == 0))
             Assert.Fail("Poolspieler ohne ID");
         for (var k = 0; k < 20; k++)
-            game.TransferMarket.ChangeList(game, game.Random);
+            game.TransferMarket.ChangeList(game, game.OriginalRandom);
         Assert.Contains(game.TransferMarket.Listings, l => game.TransferMarket.Pool.Single(s => s.Player == l.Player).Index > 199);
         Assert.Empty(game.ValidatePlayerIdentity());
         var saved = SaveGame.Save(game);

@@ -39,7 +39,7 @@ public class KaufNeuerKaderplatzTests
     }
 
     private static int SalaryThirds(GameState game, Manager manager, Player p) =>
-        game.PlayerValueOf(p, game.Clubs[manager.ClubIndex], PlayerValueKind.Salary, new Random(0), manager.Level);
+        game.PlayerValueOf(p, game.Clubs[manager.ClubIndex], PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
 
     /// <summary>Wert(Gehalt) in Drittel-DM am neuen Kaderplatz: Zwillingsspiel, Kauf mit „Mach' ich!“ ohne Eingaben.</summary>
     private static int NewSlotSalaryThirds()

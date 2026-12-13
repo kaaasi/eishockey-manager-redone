@@ -189,7 +189,7 @@ public static class SponsorRules
     /// Monatsbetrag eines Angebots in Drittel-DM (0x3FC1A ff.): random(W·m, 13·(W·m/10)) × Faktor/10
     /// × (65 + 8·(p + 3·[Fernsehen])) × 6 / 100 × (110 − 20) / 100 mit W = 10 × Bewertung und m = random(20, 22).
     /// </summary>
-    public static long OfferAmountThirds(int rating, AdSlotKind kind, int partner, int m, Random random)
+    public static long OfferAmountThirds(int rating, AdSlotKind kind, int partner, int m, RandomSource random)
     {
         var wm = 10L * rating * m;
         long amount = SquadSetup.Between(random, (int)wm, (int)(13 * (wm / 10)));
@@ -200,7 +200,7 @@ public static class SponsorRules
     }
 
     /// <summary>Laufzeit 12 oder 24 Monate (0x3FD3C), Option mit 1/8: 12 × random(1, 3 − Laufzeit/12) Monate (0x3FD52).</summary>
-    public static (int Months, int OptionMonths) Duration(Random random)
+    public static (int Months, int OptionMonths) Duration(RandomSource random)
     {
         var years = SquadSetup.Between(random, 1, 2);
         var option = SquadSetup.Between(random, 0, 7) == 0 ? 12 * SquadSetup.Between(random, 1, 3 - years) : 0;
@@ -208,7 +208,7 @@ public static class SponsorRules
     }
 
     /// <summary>Bandenfelder: random(2, 3) mit Wahrscheinlichkeit 1/(m − 14), sonst 1 (0x3FD07).</summary>
-    public static int Boards(int m, Random random) =>
+    public static int Boards(int m, RandomSource random) =>
         SquadSetup.Between(random, 0, m - 15) == 0 ? SquadSetup.Between(random, 2, 3) : 1;
 
     /// <summary>
@@ -225,7 +225,7 @@ public static class SponsorRules
     /// Verlängerung eines Vertrags mit Option. [ORIGINAL] 0x2B773–0x2B7C3, beim Klick im Werbebildschirm:
     /// Frage nur bei random(90, 120) · Bewertung_alt / 100 &lt; Bewertung_neu, sonst Absage.
     /// </summary>
-    public static bool RenewalOffered(int signedRating, int currentRating, Random random) =>
+    public static bool RenewalOffered(int signedRating, int currentRating, RandomSource random) =>
         (long)SquadSetup.Between(random, 90, 120) * signedRating / 100 < currentRating;
 }
 
@@ -297,18 +297,18 @@ public sealed partial class GameState
             {
                 if (!noDice)
                 {
-                    if (SquadSetup.Between(Random, 0, 2 * p / 3) != 0)
+                    if (SquadSetup.Between(OriginalRandom, 0, 2 * p / 3) != 0)
                         continue;
-                    if (SquadSetup.Between(Random, 0, 5 - w / 200) != 0 && SquadSetup.Between(Random, 0, 4) <= p)
+                    if (SquadSetup.Between(OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(OriginalRandom, 0, 4) <= p)
                     {
                         offers.Remove(p);
                         continue;
                     }
                 }
-                var m = SquadSetup.Between(Random, 20, 22);
-                var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, Random);
-                var boards = kind == AdSlotKind.Bande ? SponsorRules.Boards(m, Random) : 1;
-                var (months, option) = SponsorRules.Duration(Random);
+                var m = SquadSetup.Between(OriginalRandom, 20, 22);
+                var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, OriginalRandom);
+                var boards = kind == AdSlotKind.Bande ? SponsorRules.Boards(m, OriginalRandom) : 1;
+                var (months, option) = SponsorRules.Duration(OriginalRandom);
                 // [ORIGINAL] Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
                 // Option; Werbebildschirm (Datei 0x2B96A–0x2B972) und Import zählen Betrag 0 als kein Angebot
                 // (a1146_angebot_betrag0.py). Die Würfe oben bleiben, das Angebot entfällt.
@@ -470,7 +470,7 @@ public sealed partial class GameState
         var sponsoring = Finance(manager).Sponsoring;
         if (!sponsoring.Contracts.Contains(contract) || !AwaitsRenewal(contract))
             return RenewalOutcome.None;
-        var factor = SquadSetup.Between(Random, 90, 120);
+        var factor = SquadSetup.Between(OriginalRandom, 90, 120);
         var current = UpdateSponsorRating(manager);
         if ((long)factor * contract.SignedRating / 100 < current)
             return RenewalOutcome.Question;

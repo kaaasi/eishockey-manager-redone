@@ -209,6 +209,6 @@ public class SixthSkaterInMatchTests
     private static MatchReport PlayAgainst(LiveTeam home, int seed)
     {
         var away = new LiveTeam { Defense = new(60, 60, 60), Attack = new(60, 60, 60), Energy = 90, Effort = 60 };
-        return OriginalMinutes.Play(home, away, new MatchRules(ManagerMatch: true), new Random(seed));
+        return OriginalMinutes.Play(home, away, new MatchRules(ManagerMatch: true), OriginalRandom.FromSeed(seed));
     }
 }

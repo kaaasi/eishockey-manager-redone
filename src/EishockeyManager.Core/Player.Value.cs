@@ -102,6 +102,10 @@ public static class PlayerValue
     /// <summary>Grundgehalt in Drittel-DM nach Spielklasse &gt;&gt; 1 (DGROUP 0x52C2, Dwords).</summary>
     private static readonly int[] BaseSalary = [2400, 1800, 990];
 
+    /// <summary>Quelle für Rechnungen ohne Zufall (Gehalt): jeder Zug wirft.</summary>
+    public static readonly Func<int, int, int> NoDraw = (_, _) =>
+        throw new InvalidOperationException("Das Gehalt nach 0x118:0x70 zieht keinen Zufall.");
+
     /// <summary>
     /// Die Originalrechnung. <paramref name="third"/> ist Bit 1 des Arguments (nur beim Preis wirksam);
     /// <paramref name="random"/> liefert random(a, b) mit beiden Grenzen inklusive.
@@ -251,10 +255,20 @@ public sealed partial class GameState
     /// <c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 2).
     /// <paramref name="random"/> wird nur beim Preis eines Spielers mit Angebot benutzt.
     /// </summary>
-    public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, Random random, int level = 3)
+    public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, RandomSource random, int level = 3)
     {
         var offer = TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
         var inputs = PlayerValue.Inputs(player, club, offer, level);
         return PlayerValue.Compute(inputs, kind, (a, b) => SquadSetup.Between(random, a, b));
+    }
+
+    /// <summary>
+    /// Gehalt (Art 1) eines Kaderspielers in Drittel-DM nach 0x118:0x70 wie <see cref="PlayerValueOf"/>. [ORIGINAL] Art 1 zieht
+    /// keinen Zufall (der einzige Zug 0x4A0F9 gehört zum Preis); ein Zug wäre ein Fehler (<see cref="PlayerValue.NoDraw"/>).
+    /// </summary>
+    public int SalaryValueOf(Player player, Club? club, int level = 3)
+    {
+        var offer = TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
+        return PlayerValue.Compute(PlayerValue.Inputs(player, club, offer, level), PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 }

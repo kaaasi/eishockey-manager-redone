@@ -9,10 +9,11 @@ namespace EishockeyManager.UI.Tests;
 
 /// <summary>
 /// (AGENTS.md §4): Seit die Würfe des Spielkerns aus dem gemeinsamen Strom
-/// <see cref="GameState.Random"/> kommen, würde jeder Wurf beim bloßen Öffnen eines Bildschirms den Spielverlauf verschieben.
+/// <see cref="GameState.OriginalRandom"/> kommen, würde jeder Wurf beim bloßen Öffnen eines Bildschirms den Spielverlauf verschieben.
 /// Die Probe öffnet und zeichnet jeden Bildschirm einer Menükachel für beide Manager, am Spielstart und nach einigen Spieltagen,
-/// und baut das Hauptmenü mehrfach auf: Der Strom steht danach unverändert. Der Zufall der Darstellung (A061, A271, A274, A438,
-/// A452) zieht nicht aus dem Strom.
+/// und baut das Hauptmenü mehrfach auf: Der Strom steht danach unverändert. Beim bloßen Öffnen zieht auch die Bestenliste (A061)
+/// nicht aus dem Strom (eigene Quelle, bewusste Abweichung). Auslosung live (A271, A274) und Zwinkern (A438, A452) ziehen wie im
+/// Original aus dem Strom, aber erst mit der Wahl bzw. der gezeigten Minute als Ereignis im Spielkern, nicht beim Öffnen.
 /// </summary>
 public class ScreensOpenNoRandomTests
 {
@@ -41,11 +42,11 @@ public class ScreensOpenNoRandomTests
             d.Host.Draw(d.Surface);
             foreach (var (tile, factory) in MenuEntries.All.OrderBy(e => e.Key))
             {
-                var before = game.Random.Capture();
+                var before = game.OriginalRandom.Capture();
                 d.Host.Show(factory(d.Host, menu));
                 d.Host.Draw(d.Surface);
                 d.Frames(2);
-                if (before != game.Random.Capture())
+                if (before != game.OriginalRandom.Capture())
                     drawn.Add($"{tile} (Manager {manager})");
                 d.Host.Show(menu);
                 game.CurrentManager = manager;
@@ -58,9 +59,9 @@ public class ScreensOpenNoRandomTests
     public void OpeningAllMenuTileScreens_DrawsNothingFromSharedStream()
     {
         var (d, game) = Start();
-        var start = game.Random.Capture();
+        var start = game.OriginalRandom.Capture();
         Assert.Empty(OpenAll(d, game));
-        Assert.Equal(start, game.Random.Capture()); // auch der wiederholte Aufbau des Hauptmenüs (OnMainMenu, Datei 0x44FBD) zieht nichts
+        Assert.Equal(start, game.OriginalRandom.Capture()); // auch der wiederholte Aufbau des Hauptmenüs (OnMainMenu, Datei 0x44FBD) zieht nichts
 
         game.CurrentManager = 0;
         d.Host.Show(new MainMenuScreen(d.Host));
@@ -69,9 +70,9 @@ public class ScreensOpenNoRandomTests
             SquadKeeper.KeepSquads(game);
             d.Advance();
         }
-        var later = game.Random.Capture();
+        var later = game.OriginalRandom.Capture();
         Assert.NotEqual(start, later); // die Zeitleiste zieht – nur sie
         Assert.Empty(OpenAll(d, game));
-        Assert.Equal(later, game.Random.Capture());
+        Assert.Equal(later, game.OriginalRandom.Capture());
     }
 }

@@ -38,11 +38,11 @@ public class DrittelVerhandlungTests
     public void Negotiate_AfterSeason_TypedDemandBelowThirds_IsDecidedByRoll()
     {
         var (game, manager, p, years, thirds) = FindDemandWithRemainder(afterSeason: true);
-        var state = game.Random.Capture();
+        var state = game.OriginalRandom.Capture();
 
         _ = Contracts.Negotiate(game, manager, p, years, thirds / 3, p.Insured, demandFilled: false);
 
-        Assert.NotEqual(state, game.Random.Capture()); // Züge der Annahme 0x49A3B
+        Assert.NotEqual(state, game.OriginalRandom.Capture()); // Züge der Annahme 0x49A3B
     }
 
     private static (GameState Game, Manager Manager, Player Player, int Years, int Thirds) FindDemandWithRemainder(

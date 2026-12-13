@@ -83,11 +83,7 @@ public static class OriginalClock
 /// paarweise getauscht.</param>
 /// <param name="Places">Satzfolge Platz → Verein der 48 wählbaren Vereine nach der Ligamischung.</param>
 /// <param name="SessionId">Sitzungskennung DGROUP 0x2C4 (−28.672 … 1).</param>
-public sealed record OriginalStartMix(int WarmUp, IReadOnlyList<int> CountryDraws, IReadOnlyList<int> Places, int SessionId)
-{
-    /// <summary>Die Länderzüge als Quelle für <see cref="WorldCup.Mix"/> (liefert sie der Reihe nach, zieht sonst nichts).</summary>
-    public Random CountrySource() => new ReplayRandom(CountryDraws);
-}
+public sealed record OriginalStartMix(int WarmUp, IReadOnlyList<int> CountryDraws, IReadOnlyList<int> Places, int SessionId);
 
 public sealed partial class OriginalRandom
 {
@@ -147,26 +143,4 @@ public sealed partial class OriginalRandom
         }
         return new OriginalStartMix(warmUp, countries, places, session);
     }
-}
-
-/// <summary>Liefert festgehaltene Züge der Reihe nach als <see cref="Random"/> (für Mischungen mit Übergangsschnittstelle).</summary>
-internal sealed class ReplayRandom(IReadOnlyList<int> values) : Random
-{
-    private int _next;
-
-    public override int Next(int minValue, int maxValue)
-    {
-        if (_next >= values.Count)
-            throw new InvalidOperationException("Keine festgehaltenen Züge mehr.");
-        var value = values[_next++];
-        if (value < minValue || value >= maxValue)
-            throw new InvalidOperationException($"Festgehaltener Zug {value} außerhalb {minValue} … {maxValue - 1}.");
-        return value;
-    }
-
-    public override int Next(int maxValue) => Next(0, maxValue);
-
-    public override int Next() => throw new NotSupportedException();
-
-    protected override double Sample() => throw new NotSupportedException();
 }

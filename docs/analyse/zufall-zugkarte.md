@@ -214,6 +214,18 @@ Alle fünf sind im Original also an eine Benutzerwahl gebunden (Bestenliste öff
 und verschieben danach alle folgenden Züge. Originalgetreu heißt: der Zug fällt genau dann an, wenn der Bildschirm die Wahl
 auslöst – das widerspricht der Bildschirmregel (AGENTS.md §4) und braucht eine Entscheidung des Nutzers (N6).
 
+**Umsetzung (R31-E1 = D, Nutzer 13.12.2026):** A271/A274 wie im Original: „Aber klar“ löst `GameState.OnDebCupDrawLive` aus
+(`DebCup.RevealOrder`, je Platz `random(0, n − 1)` bis ein verdeckter Platz kommt); das Endspiel (weniger als vier Plätze) deckt
+ohne Frage auf, sobald es ausgelost ist (`CupDrawStep.Reveal`), ohne Anzeigeschalter DEB-Pokal oder im Modus „nur Weltkugel“
+nicht (`GameState.DebCupDrawShown`). Zeitpunkt `[APPROX]`: im Original direkt hinter der Ziehung, im Remake mit der Antwort.
+A438/A452 wie im Original: `LiveClock.ForGame` zieht Zwinkern je live gezeigter Minute und je Reporterzeile aus dem lrandom-Strom
+von `GameState.OriginalRandom` (Reporterzeile `[APPROX]` nach statt in der Minutenrechnung). A061 bleibt beim Öffnen
+(Kachel, auch Spielende 0x5642E) eigene Quelle (`[APPROX]`, bewusste Abweichung, `Highscore.Inputs`). Beim Saisonwechsel (Datei
+0x56636–0x56661: je Manager am Zug 0x5D90D(1) für alle Manager, dann 0x3FB47(0)) ziehen die Einträge wie im Original aus dem
+rand-Strom; die Bewertung ist die des Managers am Zug (0x3F833 ohne Argument, schreibt 0x97CE) und gilt für dessen Angebote
+(`HighscoreRules.AddSeasonChangeEntries` in `GameState.StartSponsorSeason`; Ablage und Speichern in der Oberfläche ohne Zug). Protokolltest der Schritte 2–12 und des Saisonwechsels:
+`ZugprotokollTests` (Bereiche `DrawScopes`).
+
 ## Teil 5 – #1219 Pool-Kondition am Saisonwechsel
 
 **Ergebnis: keine Fundstelle in em.exe, der Befund ist ein Messartefakt.**

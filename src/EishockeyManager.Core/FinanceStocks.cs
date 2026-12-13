@@ -85,7 +85,7 @@ public sealed class StockMarket
     /// 90 Börsentage. Danach ist der ganze Verlauf (36 Tage) gefüllt; die Startkurse sind ausgewürfelt (FILE01:
     /// 84 / 119 / 135 / 147 DM, folge01: 98 / 96 / 134 / 126 DM).
     /// </summary>
-    public static StockMarket Create(Random random)
+    public static StockMarket Create(RandomSource random)
     {
         var market = new StockMarket
         {
@@ -101,7 +101,7 @@ public sealed class StockMarket
     /// Zufallszahlen wie im Original. <paramref name="split"/> erhält den Index jeder Aktie, die geteilt wurde (der
     /// Aufrufer verdoppelt die Stückzahlen der Manager).
     /// </summary>
-    public void Advance(Random random, Action<int>? split = null)
+    public void Advance(RandomSource random, Action<int>? split = null)
     {
         int Between(int min, int max) => SquadSetup.Between(random, Math.Min(min, max), Math.Max(min, max));
         int Sign() => Between(0, 1) * 2 - 1;
@@ -181,7 +181,7 @@ public sealed partial class GameState
     /// Stückzahlen aller Manager (0x57BD7–0x57C2E, Kaufpreise bleiben).
     /// </summary>
     public void AdvanceStocks() =>
-        Stocks.Advance(Random, i =>
+        Stocks.Advance(OriginalRandom, i =>
         {
             foreach (var manager in Managers)
                 Finance(manager).Holdings[i].Count *= 2;

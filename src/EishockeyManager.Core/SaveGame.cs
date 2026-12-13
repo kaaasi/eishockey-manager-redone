@@ -47,7 +47,7 @@ public static partial class SaveGame
     /// <summary>
     /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert; der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
     /// </summary>
-    public const int SchemaVersion = 69;
+    public const int SchemaVersion = 70;
 
     /// <summary>Dateiendung der eigenen Spielstände.</summary>
     public const string FileExtension = ".ems";
@@ -61,7 +61,7 @@ public static partial class SaveGame
     internal enum Kind
     {
         String, Bool, Integer, Floating, Enum, Nullable,
-        Player, Club, Manager, Game, Random,
+        Player, Club, Manager, Game,
         Array, Array2, List, Dictionary, HashSet,
         ReadOnlySequence, ReadOnlyMap,
         Object, Struct, Polymorphic,
@@ -82,7 +82,6 @@ public static partial class SaveGame
         if (type == typeof(Club)) return Kind.Club;
         if (type == typeof(Manager)) return Kind.Manager;
         if (type == typeof(GameState)) return Kind.Game;
-        if (type == typeof(GameRandom)) return Kind.Random;
         if (type.IsArray) return type.GetArrayRank() switch
         {
             1 => Kind.Array,
@@ -187,8 +186,7 @@ public static partial class SaveGame
 
     /// <summary>
     /// Abnahme 5 (Vollständigkeit): Prüft über die Typen – nicht über einen Beispielspielstand –, dass jedes Feld
-    /// von <see cref="GameState"/> und jeder erreichbaren Zustandsklasse gesichert werden kann. Ausgenommen ist nichts;
-    /// <see cref="GameRandom"/> wird über seinen Zustand (<see cref="RngState"/>) gesichert. Dazu schreibt und liest eine Probe
+    /// von <see cref="GameState"/> und jeder erreichbaren Zustandsklasse gesichert werden kann. Ausgenommen ist nichts. Dazu schreibt und liest eine Probe
     /// jedes Typs tatsächlich alle Feldnamen (#81, <see cref="CoverageProbe"/>). Leere Liste = vollständig.
     /// </summary>
     public static IReadOnlyList<string> CheckSchemaCoverage()

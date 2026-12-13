@@ -4,7 +4,7 @@ namespace EishockeyManager.Core;
 /// Eine Paarung für den Minutenschritt (<see cref="LiveMatchDay"/>): Vereine, Wettbewerb, K.-o.-Merker und der Zufall, aus
 /// dem diese Paarung zieht (wie das Argument von <see cref="MatchEngine.PlayWithEvents"/>).
 /// </summary>
-public readonly record struct LiveFixture(Club Home, Club Away, MatchCompetition Competition, bool KnockOut, Random Random);
+public readonly record struct LiveFixture(Club Home, Club Away, MatchCompetition Competition, bool KnockOut, RandomSource Random);
 
 /// <summary>Zustand einer Paarung im Minutenschritt.</summary>
 public sealed class LiveMatch
@@ -150,7 +150,7 @@ public sealed class LiveMatch
 /// ([ORIGINAL] Datei 0x38ECD–0x38FBE schreibt die Vereinsfelder, gelesen wird erst in der nächsten Rechnung, §10).
 /// <para>
 /// Zufall: Jede Paarung zieht aus dem <see cref="LiveFixture.Random"/> ihrer Vorgabe, im Spiel aus den Original-Strömen
-/// (<see cref="GameState.OriginalRandom"/>, <see cref="OriginalStreamRandom"/>). Mit einem eigenen Generator je Paarung
+/// (<see cref="GameState.OriginalRandom"/>). Mit einem eigenen Generator je Paarung
 /// liefert der Minutenschritt ohne Eingriff dieselben Ergebnisse wie <see cref="MatchEngine.PlayWithEvents"/> mit diesem
 /// Generator. Teilen sich Paarungen einen Generator, ziehen sie in der verschränkten Reihenfolge des Originals (0x37A62: Minute
 /// für Minute alle Paarungen, <c>docs/analyse/live-spieltag.md</c>); so rechnet der Ligaspieltag

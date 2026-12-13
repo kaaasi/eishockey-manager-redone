@@ -31,7 +31,7 @@ public sealed class LivespielKernScoreboardTests
         var game = Game(seed, 2);
         var home = game.Clubs[2];
         var away = game.Clubs.First(c => c.Index != 2 && c.League == home.League);
-        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, new Random(seed));
+        var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
 
         var board = Assert.IsType<LiveScoreboard>(game.LiveScoreboard);
         var row = Assert.Single(board.Rows);
@@ -74,7 +74,7 @@ public sealed class LivespielKernScoreboardTests
             var awayTeam = MatchEngine.LiveTeamOf(game, away, home, managed: false, managerMatch: true);
             var row = new LiveScoreboard(game.Season, game.Day, MatchCompetition.League).Add(home.Index, away.Index)!;
             var report = MatchEngine.PlayWithScoreboard(withRow ? row : null,
-                () => OriginalMinutes.Play(homeTeam, awayTeam, new MatchRules(ManagerMatch: true), new Random(11)));
+                () => OriginalMinutes.Play(homeTeam, awayTeam, new MatchRules(ManagerMatch: true), OriginalRandom.FromSeed(11)));
             return (report, row);
         }
 
@@ -131,7 +131,7 @@ public sealed class LivespielKernScoreboardTests
     {
         var game = Game(5, 2);
         var clubs = game.Clubs.Where(c => c.Index != 2 && c.League == game.Clubs[2].League).Take(2).ToList();
-        MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], MatchCompetition.League, knockOut: false, new Random(1));
+        MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.False(game.LiveScoreboard!.Active);
         Assert.Empty(game.LiveScoreboard.Rows);
     }

@@ -239,7 +239,7 @@ public class LigapaarungenSeitenTests
         Assert.Equal(playoffs.Champion, end.Sections[2].Rows[0].Left);
         Assert.Equal(playoffs.Rounds[1].Select(s => (s.HomeClub, s.AwayClub)), end.Sections[1].Rows.Select(r => (r.Left, r.Right)));
         foreach (var (row, series) in end.Sections[0].Rows.Zip(playoffs.Rounds[0]))
-            Assert.Equal(series.Games.Select(m => PlayoffOverview.ResultOf(m, series.HomeClub)), row.Results);
+            Assert.Equal(series.Games.Select((m, i) => PlayoffOverview.ResultOf(m, series.HomeClub, series.MarksOf(i))), row.Results); // Marken je Spiel (C07/A435)
     }
 
     /// <summary>Aufstiegsrunde: vor dem ersten Spiel Termine in der ersten Zeile jeder Runde, danach Ergebnisse links:rechts.</summary>

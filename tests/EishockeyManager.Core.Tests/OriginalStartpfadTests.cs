@@ -137,7 +137,7 @@ public class OriginalStartpfadTests
         var game = TestGames.Create(seed);
         var mix = new OriginalRandom().StartProgram(seed);
         var order = Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
-        WorldCup.Mix(order, mix.CountrySource());
+        WorldCup.Mix(order, mix.CountryDraws);
         Assert.NotNull(game.WorldCup);
         Assert.Equal(order, game.WorldCup.Order);
         Assert.Equal(mix.Places, NewGame.StartOrder(seed));
@@ -163,12 +163,11 @@ public class OriginalStartpfadTests
     }
 
     [Fact]
-    public void Uebergang_LiefertFesteZuegeUndPrueftGrenzen()
+    public void Mischung_FesteZuegePruefenAnzahlUndGrenzen()
     {
-        var replay = new OriginalStartMix(100, [3, 11], [], 0).CountrySource();
-        Assert.Equal(3, replay.Next(0, 12));
-        Assert.Throws<InvalidOperationException>(() => replay.Next(0, 11));
-        Assert.Throws<InvalidOperationException>(() => replay.Next(0, 12));
+        var order = Enumerable.Range(0, WorldCup.Teams).ToList();
+        Assert.Throws<ArgumentException>(() => WorldCup.Mix(order, [3, 11]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => WorldCup.Mix(order, [12, .. Enumerable.Repeat(0, 39)]));
     }
 
     private sealed class MixComparer : IEqualityComparer<OriginalStartMix>

@@ -33,19 +33,19 @@ public sealed partial class GameState
 
     /// <summary>
     /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
-    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="Random"/>. [ORIGINAL] Das
+    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. [ORIGINAL] Das
     /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
     /// <see cref="CreateStartStocks"/>). [APPROX] Ohne diesen Schritt (Import eines Originalspielstands, von Hand gebaute
     /// Spielstände) entsteht die Börse beim ersten Zugriff aus dem Strom.
     /// </summary>
     public StockMarket Stocks
     {
-        get => _stocks ??= StockMarket.Create(Random);
+        get => _stocks ??= StockMarket.Create(OriginalRandom);
         set => _stocks = value;
     }
 
     /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
-    internal void CreateStartStocks() => _stocks = StockMarket.Create(Random);
+    internal void CreateStartStocks() => _stocks = StockMarket.Create(OriginalRandom);
 
     /// <summary>Finanzdaten eines Managers (beim ersten Zugriff angelegt).</summary>
     public ManagerFinance Finance(Manager manager) =>
@@ -219,12 +219,30 @@ public sealed partial class GameState
     /// <summary>
     /// [ORIGINAL] 0x5664D: zu Saisonbeginn neue Werbeangebote (gewürfelt, gespeicherte Bewertung), nach der Sommerpause
     /// (Datei 0x56650 hinter der Schleife 0x564D2–0x56593, vorher in <see cref="StartFinanceSeason"/>).
+    /// [ORIGINAL] Datei 0x56636–0x56661: In derselben Managerschleife trägt 0x5D90D(1) vor den Angeboten jedes Managers alle
+    /// Manager in die Bestenliste ein (<see cref="HighscoreRules.AddSeasonChangeEntries"/>); die Bewertung, die das dabei
+    /// speichert, nehmen die Angebote dieses Managers.
     /// </summary>
     internal void StartSponsorSeason()
     {
+        var entries = new List<HighscoreEntry>();
         foreach (var manager in Managers)
+        {
+            HighscoreRules.AddSeasonChangeEntries(this, manager, entries);
             RefreshSponsorOffers(manager, noDice: false);
+        }
+        s_seasonChangeHighscore.AddOrUpdate(this, entries);
     }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameState, List<HighscoreEntry>> s_seasonChangeHighscore = new();
+
+    /// <summary>
+    /// Einträge in die Bestenliste beim letzten Saisonwechsel in der Reihenfolge des Originals (je Manager am Zug alle Manager),
+    /// Kennung 0. Die Oberfläche fügt sie in die Liste ein und speichert sie (Datei <c>high\h.&lt;Schlüssel&gt;</c>). Kein
+    /// Spielstandsfeld (außerhalb der Instanz abgelegt, damit Spielstand und Schema unberührt bleiben); nach dem Laden leer.
+    /// </summary>
+    public IReadOnlyList<HighscoreEntry> SeasonChangeHighscoreEntries =>
+        s_seasonChangeHighscore.TryGetValue(this, out var entries) ? entries : [];
 
     internal void WeeklyFinances()
     {

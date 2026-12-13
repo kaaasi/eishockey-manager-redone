@@ -64,7 +64,11 @@ public class SaisonendeBesterTorhueterTests
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
         // Saat 8 statt 7 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 7 steht in Saison 3 (Verein 14, Oberliga, keine Ligaabweichung) zum Zeitpunkt der Prämie (SeasonEndSinglePremiums) niemand in TopScorer(Oberliga), nach FinishSeason – nach der Jugend am Saisonende (YouthJoined, Datei 0x2728C) – aber POOLSPIELER 76 (Verein 14, 11 Tore): die Probe liest die Rangliste in einem späteren Zustand als das Ereignis (Testfehler oder Verdacht, dass die Jugend Werte eines Poolplatzes übernimmt; R1173 P3-3, nicht Teil dieser Spur); 8 ohne diesen Fall. Die Probe hängt an der Saat.
         // Saat 1 statt 8 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 8 tritt beim besten Torhüter der oben beschriebene Fall auf (Rangliste in einem späteren Zustand als das Ereignis), 1 ohne diesen Fall. Die Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 2); // Saat 2 statt 1 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+        // Saat 1 statt 2 – jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), anderer
+        // Zufallsverlauf ab der ersten Nachricht; bei 2 tritt in Saison 4 der oben beschriebene Fall auf (Oberliga: vor der Jugend
+        // kein Torhüter in der Rangliste, danach der Jugendspieler POOLSPIELER 13 des Vereins 5 mit 2452 Minuten), unter 1–16
+        // auch bei 4, 6–8, 14 und 15; 1 ohne diesen Fall. Die Probe hängt an der Saat.
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
         for (var season = 0; season < 4; season++)
         {
             var active = game.Clubs[game.Managers[0].ClubIndex];

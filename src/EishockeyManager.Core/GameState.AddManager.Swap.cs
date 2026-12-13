@@ -67,7 +67,7 @@ internal static class StartLeaguePlace
     /// <returns>Gezogener Satz oder null, wenn alle Sätze ausgeschlossen sind ([APPROX] das Original zöge endlos; mit 12 Sätzen je Liga
     /// und höchstens vier Managern nicht erreichbar).</returns>
     public static int? Draw(int first, int count, Func<int, int> clubAt, IReadOnlySet<int> earlierManagerClubs, IReadOnlyList<int> cupLine,
-        int cupRound, Random random)
+        int cupRound, RandomSource random)
     {
         bool Excluded(int record)
         {
@@ -93,7 +93,7 @@ public sealed partial class GameState
     /// Reine Abfrage bis auf den Zufall.
     /// </summary>
     /// <returns>Verein auf dem gezogenen Platz (auch <paramref name="club"/> selbst) oder null, wenn der Verein bleibt.</returns>
-    internal int? DrawStartLeaguePlace(int club, IReadOnlySet<int> earlierManagerClubs, Random random)
+    internal int? DrawStartLeaguePlace(int club, IReadOnlySet<int> earlierManagerClubs, RandomSource random)
     {
         var league = Setup.StartLeague;
         if (Clubs[club].League is { } own && StartLeaguePlace.Keeps(league, own, RecordOf(club, own)))

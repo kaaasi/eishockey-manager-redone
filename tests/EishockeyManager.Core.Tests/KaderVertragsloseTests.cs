@@ -57,7 +57,7 @@ public class KaderVertragsloseTests
         AssertNoFreeAgentListed(game);
         for (var i = 0; i < 50; i++)
         {
-            game.TransferMarket.ChangeList(game, game.Random);
+            game.TransferMarket.ChangeList(game, game.OriginalRandom);
             Assert.DoesNotContain(game.TransferMarket.Listings, l => l.Player == player);
             Assert.All(game.TransferMarket.Listings, l => Assert.True(l.FromPool || l.Seller is not null, l.Player.Name));
         }

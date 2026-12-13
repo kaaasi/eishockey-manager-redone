@@ -19,7 +19,7 @@ public class NationalCoachTests
     }
 
     /// <summary>Zufallsquelle mit fester Zahlenfolge (Werte innerhalb der verlangten Grenzen).</summary>
-    private sealed class Sequence(params int[] values) : Random
+    private sealed class Sequence(params int[] values) : RandomSource
     {
         private int _next;
 
@@ -267,7 +267,7 @@ public class NationalCoachTests
     {
         var order = Enumerable.Range(52, 12).ToList();
         // Tausch (0, 11), dann 19-mal (3, 3) – ändert nichts
-        WorldCup.Mix(order, new Sequence([0, 11, .. Enumerable.Repeat(3, 38)]));
+        WorldCup.Mix(order, [0, 11, .. Enumerable.Repeat(3, 38)]);
         Assert.Equal([63, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 52], order);
     }
 

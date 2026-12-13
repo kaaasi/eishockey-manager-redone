@@ -39,7 +39,7 @@ public static class CupMatch
 
     /// <summary>Spielt ein K.-o.-Spiel (<see cref="MatchEngine.PlayWithEvents"/>) und bildet Endstand und Marken.</summary>
     public static (KnockoutMatch Match, int Marks) Play(GameState game, int day, Club home, Club away,
-        MatchCompetition competition, Random random)
+        MatchCompetition competition, RandomSource random)
     {
         var report = MatchEngine.PlayWithEvents(game, home, away, competition, knockOut: true, random);
         return FromReport(day, home, away, report, debCup: competition == MatchCompetition.DebCup);

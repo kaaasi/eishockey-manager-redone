@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(69, SaveGame.SchemaVersion);
+        Assert.Equal(70, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -92,8 +92,8 @@ public class SaveGameTests
     // 69 Club._lineEnergy (Vereinsfelder 0x1E–0x25), GameState._shownRowHome (0xA88D), _tacticsBlock (0xCAE3), _worldCupOptionSaved (0x22C), _debCupRunnerUp (0x38B), Manager._storedManagerValue (965B+0xF0), GameState._dayRunMonth (0xA8A0),
     //    _friendlyResidue (0xD0DB ff.), _nationalPowerPlayResidue (Satz 5 +0x177), _friendlyRow (0x5CAB),
     //    TransferMarket._marketResidue (Markt-Plätze hinter der Liste).
-    //    GameState.Random entfällt (zieht aus dem rand-Strom).
-    private const string ExpectedSchemaFingerprint = "7D65B1A03C8BDB9D";
+    // 70 GameState.Random entfällt; Computerkader-Ströme (ComputerSquadSource) aus OriginalRandom.
+    private const string ExpectedSchemaFingerprint = "2F001B3C7FCC04FF";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -275,11 +275,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 68
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 69 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 69
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 70 lädt.
     /// </summary>
     [Fact]
-    public void Schema68_CanNoLongerBeLoaded()
+    public void Schema69_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -290,7 +290,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 68 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal("Spielstände mit Schema 69 können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 
@@ -387,7 +387,7 @@ public class SaveGameTests
         var count = Positions(JsonNode.Parse(text)!).Count;
         Assert.True(count > 1000, $"nur {count} Stellen");
 
-        var random = new Random(79);
+        var random = OriginalRandom.FromSeed(79);
         var rejected = 0;
         foreach (var index in Enumerable.Range(0, 150).Select(_ => random.Next(count)).Distinct())
         {
@@ -476,7 +476,7 @@ public class SaveGameTests
     {
         var game = TestGames.Create();
         var own = game.Clubs[game.Managers[0].ClubIndex];
-        own.Players.Add(PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, new Random(1)));
+        own.Players.Add(PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1)));
         Assert.Throws<InvalidOperationException>(() => SaveGame.Save(game));
     }
 

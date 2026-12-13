@@ -14,7 +14,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   WM-Gruppen 0x5644E und Bestenliste 0x56647); Runden 2–5 in 0x3489D, aufgerufen nach dem dritten Termin der
 ///   vorigen Runde (0x34F64).</item>
 /// <item>[ORIGINAL] Keine Anzeige ohne DEB-Pokal: Spielmodus „nur Weltkugel“ (DGROUP 0xD0B9 = 1) oder DEB-Pokal aus
-///   (DGROUP 0x227 = 0), Datei 0x33BAB.</item>
+///   (DGROUP 0x227 = 0), Datei 0x33BAB (<see cref="GameState.DebCupDrawShown"/>).</item>
 /// <item>[ORIGINAL] Weniger als vier Plätze (Endspiel): kein Fenster und keine Frage, die Auslosung gilt als „live“
 ///   (0x33BC3 → 0x33E54); am Ende folgt die Übersicht „DEB-Pokalspiele“ (0x340C7 → 0x32E23).</item>
 /// <item>[ORIGINAL] Im Durchlauf ohne Halt (DGROUP 0x1DB ≠ 0, 0x33D60) entfällt die Frage – das Remake hat diesen
@@ -24,11 +24,11 @@ namespace EishockeyManager.UI.Screens.Competitions;
 public static class DebCupDrawFlow
 {
     /// <summary>[ORIGINAL] Mindestzahl der Plätze für Fenster und Frage (Datei 0x33BC3: <c>cmp n, 4; jnc</c>).</summary>
-    public const int MinSlotsForWindow = 4;
+    public const int MinSlotsForWindow = DebCup.MinSlotsForQuestion;
 
     /// <summary>
     /// Bildschirm nach dem Ziehen der ersten Runde (Spielstart, Saisonwechsel) oder <paramref name="next"/>, wenn es keinen
-    /// DEB-Pokal gibt. Ändert nichts am Spielstand.
+    /// DEB-Pokal gibt oder die Auslosung nicht angezeigt wird. Ändert nichts am Spielstand.
     /// </summary>
     public static Screen AtSeasonStart(ScreenHost host, Screen next) =>
         host.Game?.DebCup is { CurrentRound: 0 } cup ? Create(host, 0, cup.Draw.ToList(), next) : next;
@@ -36,7 +36,7 @@ public static class DebCupDrawFlow
     /// <summary>Bildschirm für eine ausgeloste Runde (<see cref="CupDrawStep"/>); danach geht es zu <paramref name="next"/>.</summary>
     public static Screen Create(ScreenHost host, int round, IReadOnlyList<int> slots, Screen next)
     {
-        if (host.Game?.DebCup is null || slots.Count == 0)
+        if (host.Game is not { DebCupDrawShown: true } || slots.Count == 0)
             return next;
         if (slots.Count < MinSlotsForWindow)
             return new DebCupGamesScreen(host, next);
@@ -48,7 +48,8 @@ public static class DebCupDrawFlow
 /// „DEB-Pokal Auslosung“ mit der Frage an alle Manager, ob sie die Auslosung live verfolgen wollen.
 /// „Aber klar“: Plätze werden einzeln aufgedeckt, danach „TASTE DRÜCKEN“ und die Übersicht „DEB-Pokalspiele“.
 /// „Kein Gedanke“: zurück, ohne Anzeige und ohne Übersicht. Die Paarungen stehen vorher fest
-/// (<see cref="CupDrawStep.Slots"/> bzw. <see cref="DebCup.Draw"/>); der Bildschirm ändert nichts am Spielstand.
+/// (<see cref="CupDrawStep.Slots"/> bzw. <see cref="DebCup.Draw"/>). Öffnen ändert nichts am Spielstand; die Antwort
+/// „Aber klar“ löst das Ereignis <see cref="GameState.OnDebCupDrawLive"/> aus, das die Aufdeckreihenfolge zieht.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -61,9 +62,8 @@ public static class DebCupDrawFlow
 /// <item>[ORIGINAL] Antwort ≠ 0 → live (DGROUP 0xE068 = 1), sonst Fenster schließen ohne Übersicht (0x33DB1 → 0x340C7).</item>
 /// <item>[ORIGINAL] Live: Plätze in zufälliger Reihenfolge einzeln aufdecken (0x34521 ff., 0x349E3 ff.), danach „TASTE
 ///   DRÜCKEN“, Tastendruck, Übersicht „DEB-Pokalspiele“ (0x340C7: 0x34141 ff., 0x34188).</item>
-/// <item>[APPROX] Das Original zieht die Aufdeckreihenfolge mit random(0, n − 1) aus dem gemeinsamen Zufallsgenerator; mit
-///   und ohne Anzeige laufen die Spiele danach also verschieden. Hier kommt die Reihenfolge aus einer eigenen, aus der Ziehung
-///   abgeleiteten Quelle: Paarungen und alle späteren Ergebnisse sind mit und ohne Anzeige gleich.</item>
+/// <item>[ORIGINAL] Die Aufdeckreihenfolge kommt aus dem gemeinsamen rand-Strom (<see cref="DebCup.RevealOrder"/>, Datei
+///   0x3452C, 0x34A20); mit und ohne Anzeige laufen die Spiele danach also verschieden.</item>
 /// <item>[APPROX] Tempo ein Platz je <see cref="RevealFrames"/> Bilder (Video 3:50–3:53 etwa ein Platz je Sekunde); Klick oder
 ///   Taste deckt alle übrigen auf (Original: DGROUP 0x5A16, 0x34A88). Die rollende Kugel des Originals fehlt.</item>
 /// <item>[APPROX] Tasten im Fragefenster: Enter wie „Aber klar“ (keine Leertaste), Escape und rechte Maustaste wie „Kein
@@ -88,7 +88,7 @@ public sealed class DebCupDrawLiveScreen : Screen
 
     private readonly IReadOnlyList<int> _slots;
     private readonly Screen _next;
-    private readonly int[] _order;
+    private int[] _order = [];
     private int _frame;
 
     public DebCupDrawLiveScreen(ScreenHost host, int round, IReadOnlyList<int> slots, Screen next) : base(host)
@@ -96,7 +96,6 @@ public sealed class DebCupDrawLiveScreen : Screen
         Round = round;
         _slots = slots.ToList();
         _next = next;
-        _order = RevealOrder(round, _slots);
     }
 
     /// <summary>Runde der Auslosung (0 = Erste Runde).</summary>
@@ -119,20 +118,8 @@ public sealed class DebCupDrawLiveScreen : Screen
         }
     }
 
-    /// <summary>
-    /// [APPROX] Reihenfolge des Aufdeckens: Mischung aus einer eigenen Quelle, die nur von Runde und Ziehung abhängt
-    /// (gleiche Bildschirmfotos bei gleicher Ziehung, kein Eingriff in den gemeinsamen Strom <see cref="GameState.Random"/>).
-    /// </summary>
-    public static int[] RevealOrder(int round, IReadOnlyList<int> slots)
-    {
-        var seed = round;
-        foreach (var club in slots)
-            seed = unchecked(seed * 31 + club + 1);
-        var random = new System.Random(seed);
-        var order = Enumerable.Range(0, slots.Count).ToArray();
-        random.Shuffle(order);
-        return order;
-    }
+    /// <summary>Reihenfolge des Aufdeckens (Plätze), gezogen mit „Aber klar“ (<see cref="GameState.OnDebCupDrawLive"/>).</summary>
+    public IReadOnlyList<int> Order => _order;
 
     public override void Update(InputState input)
     {
@@ -142,7 +129,10 @@ public sealed class DebCupDrawLiveScreen : Screen
                 if (input.Clicked(NoButton) || input.RightClick || input.Pressed(Key.Escape))
                     Host.Show(_next);
                 else if (input.Clicked(YesButton) || input.Pressed(Key.Enter))
+                {
+                    _order = Host.Game!.OnDebCupDrawLive(_slots.Count);
                     Current = Phase.Reveal;
+                }
                 return;
 
             case Phase.Reveal:

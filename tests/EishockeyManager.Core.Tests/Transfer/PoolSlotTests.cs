@@ -80,7 +80,7 @@ public class PoolSlotTests
             var game = Create(seed);
             var pool = game.TransferMarket.Pool;
             var before = pool.Select(s => s.Club).ToArray();
-            game.TransferMarket.PoolQuotas(game, new Random(seed));
+            game.TransferMarket.PoolQuotas(game, OriginalRandom.FromSeed(seed));
             hit179 |= pool[178].Club != before[178];
             for (var i = 179; i < pool.Count; i++)
                 Assert.Equal(before[i], pool[i].Club); // Plätze 180 … 199
@@ -136,13 +136,13 @@ public class PoolSlotTests
         var game = Create(3);
         var level = game.ActiveManager.Level;
         for (var round = 0; round < 6; round++)
-            game.TransferMarket.ChangeList(game, game.Random);
+            game.TransferMarket.ChangeList(game, game.OriginalRandom);
         var listings = game.TransferMarket.Listings.Where(l => l.FromPool).ToList();
         Assert.NotEmpty(listings);
         foreach (var l in listings)
         {
             var expected = Math.Max(Contracts.MinSalary,
-                game.PlayerValueOf(l.Player, l.From, PlayerValueKind.Salary, new Random(1), level) / 3);
+                game.PlayerValueOf(l.Player, l.From, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), level) / 3);
             Assert.Equal(expected, l.Player.MonthlySalary);
             Assert.True(l.Player.MonthlySalary > 0);
             Assert.Equal(0, l.Player.ContractYears);
@@ -321,7 +321,7 @@ public class PoolSlotTests
         twice.TransferMarket.RollBid(twice, bidTwice);
         Assert.Equal(amount, bidTwice.Amount);
         Assert.Equal(bidOnce.Amount, bidTwice.Amount);
-        Assert.Equal(once.Random.Next(), twice.Random.Next());
+        Assert.Equal(once.OriginalRandom.Next(), twice.OriginalRandom.Next());
     }
 
     /// <summary>A731: Das Entstehen des Angebots verbraucht für die Höhe keinen Zufall (Strom wie ohne Wurf bis zum Anklicken).</summary>
@@ -330,7 +330,7 @@ public class PoolSlotTests
     {
         var (a, bidA) = WithBid(5);
         var (b, bidB) = WithBid(5);
-        Assert.Equal(a.Random.Next(), b.Random.Next()); // gleicher Stand ohne Anklicken
+        Assert.Equal(a.OriginalRandom.Next(), b.OriginalRandom.Next()); // gleicher Stand ohne Anklicken
         a.TransferMarket.RollBid(a, bidA);
         Assert.NotEqual(0, bidA.Amount);
         Assert.False(bidB.IsRolled);

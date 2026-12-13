@@ -13,21 +13,19 @@ public class OfferExpiryTests
     private const int MaxDays = 120;
 
     /// <summary>random(a, b) = a.</summary>
-    private sealed class Lowest : Random
+    private sealed class Lowest : RandomSource
     {
         public override int Next(int minValue, int maxValue) => minValue;
         public override int Next(int maxValue) => 0;
         public override int Next() => 0;
-        public override double NextDouble() => 0;
     }
 
     /// <summary>random(a, b) = b (obere Grenze eingeschlossen, wie bei <see cref="TransferRules.Random16"/>).</summary>
-    private sealed class Highest : Random
+    private sealed class Highest : RandomSource
     {
         public override int Next(int minValue, int maxValue) => maxValue - 1;
         public override int Next(int maxValue) => maxValue - 1;
         public override int Next() => int.MaxValue - 1;
-        public override double NextDouble() => 0.999;
     }
 
     private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];

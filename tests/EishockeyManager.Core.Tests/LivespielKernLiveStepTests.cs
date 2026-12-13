@@ -46,8 +46,8 @@ public sealed class LivespielKernLiveStepTests
             var a = NewGame();
             var b = NewGame();
             var (home, away) = FirstDay(a).First(m => m.Home == ManagedClub || m.Away == ManagedClub);
-            var ra = new GameRandom(seed);
-            var rb = new GameRandom(seed);
+            var ra = OriginalRandom.FromSeed(seed);
+            var rb = OriginalRandom.FromSeed(seed);
             var expected = MatchEngine.PlayWithEvents(a, a.Clubs[home], a.Clubs[away], competition, knockOut, ra);
             var day = LiveMatchDay.Begin(b, [new LiveFixture(b.Clubs[home], b.Clubs[away], competition, knockOut, rb)]);
             var steps = 0;
@@ -65,6 +65,20 @@ public sealed class LivespielKernLiveStepTests
     }
 
     /// <summary>
+    /// Eigener Zufall je Paarung für die Vergleiche „verschränkt = Paarung für Paarung“: beide Ströme einer Saat, aber ohne das
+    /// Aufwärmen am Drittelanfang (<see cref="OriginalRandom.WarmUp"/>). Das Aufwärmen gehört zum Termin (0x37A62, einmal für alle
+    /// Paarungen) und zöge im verschränkten Lauf nur aus dem Strom der ersten Paarung.
+    /// </summary>
+    private sealed class Own(int seed) : RandomSource
+    {
+        private readonly OriginalRandom _streams = OriginalRandom.FromSeed(seed);
+
+        public override int Next(int minValue, int maxValue) => _streams.Next(minValue, maxValue);
+
+        public override int LNext(int min, int max) => _streams.LNext(min, max);
+    }
+
+    /// <summary>
     /// Abnahme A5: ganzer Spieltag, je Minute alle Paarungen verschränkt (0x37A62), mit eigenem Zufall je Paarung = Paarung
     /// für Paarung über <see cref="MatchEngine.PlayWithEvents"/>; Anzeigereihe der Managerpaarung gleich.
     /// </summary>
@@ -78,9 +92,9 @@ public sealed class LivespielKernLiveStepTests
             var pairs = FirstDay(a);
             Assert.True(pairs.Count > 1);
             var expected = pairs.Select((p, i) => MatchEngine.PlayWithEvents(a, a.Clubs[p.Home], a.Clubs[p.Away],
-                MatchCompetition.League, knockOut: false, new GameRandom(100 * seed + i))).ToList();
+                MatchCompetition.League, knockOut: false, new Own(100 * seed + i))).ToList();
             var day = LiveMatchDay.Begin(b, pairs.Select((p, i) => new LiveFixture(b.Clubs[p.Home], b.Clubs[p.Away],
-                MatchCompetition.League, KnockOut: false, new GameRandom(100 * seed + i))));
+                MatchCompetition.League, KnockOut: false, new Own(100 * seed + i))));
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
@@ -137,9 +151,9 @@ public sealed class LivespielKernLiveStepTests
             var pairs = FirstDay(a);
             Assert.Contains(pairs, p => managedClubs.Contains(p.Home) || managedClubs.Contains(p.Away));
             var expected = pairs.Select((p, i) => MatchEngine.PlayWithEvents(a, a.Clubs[p.Home], a.Clubs[p.Away],
-                competition, knockOut, new GameRandom(100 * seed + i))).ToList();
+                competition, knockOut, new Own(100 * seed + i))).ToList();
             var day = LiveMatchDay.Begin(b, pairs.Select((p, i) => new LiveFixture(b.Clubs[p.Home], b.Clubs[p.Away],
-                competition, knockOut, new GameRandom(100 * seed + i))));
+                competition, knockOut, new Own(100 * seed + i))));
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
@@ -169,7 +183,7 @@ public sealed class LivespielKernLiveStepTests
     {
         var game = NewGame();
         var pairs = FirstDay(game);
-        var shared = new GameRandom(9);
+        var shared = OriginalRandom.FromSeed(9);
         var day = LiveMatchDay.Begin(game, pairs.Select(p => new LiveFixture(game.Clubs[p.Home], game.Clubs[p.Away],
             MatchCompetition.League, KnockOut: false, shared)));
         Assert.Equal(0, day.Minute);
@@ -232,7 +246,7 @@ public sealed class LivespielKernLiveStepTests
             var game = NewGame();
             var (home, away) = FirstDay(game).First(p => p.Home == ManagedClub || p.Away == ManagedClub);
             var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.League,
-                KnockOut: false, new GameRandom(seed))]);
+                KnockOut: false, OriginalRandom.FromSeed(seed))]);
             return (day, day.Matches[0]);
         }
     }
@@ -244,7 +258,7 @@ public sealed class LivespielKernLiveStepTests
         var game = NewGame();
         var (home, away) = FirstDay(game).First(p => p.Home == ManagedClub || p.Away == ManagedClub);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.League,
-            KnockOut: false, new GameRandom(1))]);
+            KnockOut: false, OriginalRandom.FromSeed(1))]);
         day.Step();
         var computer = day.Matches[0].TeamOf(home == ManagedClub ? away : home)!;
         Assert.False(MatchIntervention.SetEffort(computer, 0));

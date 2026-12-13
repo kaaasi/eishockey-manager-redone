@@ -216,12 +216,12 @@ public class WorldCupLoopWorldOnlyTests
     [Fact]
     public void MixThrows_DrawsFortyValues()
     {
-        var a = new GameRandom(5);
-        var b = new GameRandom(5);
+        var a = new LRandom(5);
+        var b = new LRandom(5);
         WorldCup.MixThrows(a);
         for (var i = 0; i < 2 * WorldCup.Swaps; i++)
-            b.Next(0, WorldCup.Teams);
-        Assert.Equal(b.Next(), a.Next());
+            b.Next(OriginalRandom.FirstCountry, OriginalRandom.FirstCountry + WorldCup.Teams - 1);
+        Assert.Equal(b.State, a.State);
     }
 
     /// <summary>

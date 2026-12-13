@@ -165,7 +165,7 @@ public class TieShootoutScoreTests
         var ties = 0;
         for (var seed = 0; seed < 400; seed++)
         {
-            var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, new Random(seed));
+            var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, OriginalRandom.FromSeed(seed));
             if (report.ShootoutHomeWins is null)
                 continue;
             ties++;
