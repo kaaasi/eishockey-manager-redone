@@ -118,8 +118,10 @@ public class SlotPoolValuesMultiSeasonTests
         // einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist (Vorbedingung): Saat 19 erfüllt beides,
         // Saat 17 nicht (kein abweichender Poolwert passiv), Saat 18 nicht (aktiver Kader leer). Mit der Spielrechnung aus den
         // Original-Strömen erfüllt Saat 1 beides, mit allen Zugstellen aus den Original-Strömen Saat 3, mit dem Aufdecken des
-        // DEB-Pokal-Endspiels (Datei 0x349E3) Saat 2. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 2);
+        // DEB-Pokal-Endspiels (Datei 0x349E3) Saat 2, mit der Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 →
+        // 0x5D90D) Saat 1 (bei 2 kein abweichender Poolwert passiv; unter 1–16 erfüllen 1, 7, 10, 11 und 16 die Vorbedingung).
+        // Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 1);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

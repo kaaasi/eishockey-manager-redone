@@ -310,9 +310,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht.
     // Auslosung: Das Endspiel deckt seine zwei Plätze ohne Frage auf, „Aber klar“ zieht die Aufdeckreihenfolge (Datei 0x3452C,
     // 0x34A20, 0x349E3); anderer Zufallsverlauf ab der ersten angezeigten Auslosung bzw. dem ersten Endspiel.
+    // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
+    // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel (Saison 1993 unverändert).
     private const string ReferenceWithDisplay =
-        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 7, DM 3, Tab 15698 | 1995: DEB 7, DM 3, Tab 15526 | 1996: DEB 19, DM 7, Tab 15168";
+        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 7, DM 7, Tab 15624 | 1995: DEB 7, DM 6, Tab 15790 | 1996: DEB 2, DM 6, Tab 15218";
 
     private const string Reference =
-        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 3, DM 9, Tab 15759 | 1995: DEB 11, DM 3, Tab 15539 | 1996: DEB 5, DM 3, Tab 16365";
+        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 11, DM 9, Tab 15667 | 1995: DEB 12, DM 12, Tab 16106 | 1996: DEB 9, DM 6, Tab 16265";
 }

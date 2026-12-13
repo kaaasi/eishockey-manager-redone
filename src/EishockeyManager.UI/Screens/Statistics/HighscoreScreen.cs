@@ -89,8 +89,9 @@ public sealed class HighscoreStore
     }
 
     /// <summary>
-    /// Trägt die Manager des laufenden Spiels ein und speichert. [ORIGINAL] Aufruf mit „nur eintragen“ bei jedem Saisonwechsel
-    /// (Datei 0x56647) und vor dem Anzeigen. Ohne Bestenliste (<see cref="HighscoreRules.Key"/> = null) geschieht nichts.
+    /// Trägt die Manager des laufenden Spiels ein und speichert. [ORIGINAL] Aufruf vor dem Anzeigen (Kachel, Spielende); den
+    /// Saisonwechsel trägt <see cref="RecordSeasonChange"/> ein. Ohne Bestenliste (<see cref="HighscoreRules.Key"/> = null)
+    /// geschieht nichts.
     /// </summary>
     public HighscoreTable? Record()
     {
@@ -98,6 +99,21 @@ public sealed class HighscoreStore
             return null;
         var table = Load(key);
         HighscoreRules.Update(table, game, SessionStamp);
+        Save(key, table);
+        return table;
+    }
+
+    /// <summary>
+    /// Fügt die Einträge des Saisonwechsels ein, die der Spielkern gerechnet hat (<see cref="GameState.SeasonChangeHighscoreEntries"/>,
+    /// [ORIGINAL] Datei 0x56647 → 0x5D90D(1)), mit der Kennung dieser Sitzung, und speichert. Zieht nichts.
+    /// </summary>
+    public HighscoreTable? RecordSeasonChange(IReadOnlyList<HighscoreEntry> entries)
+    {
+        if (_host.Game is not { } game || HighscoreRules.Key(game.Setup) is not { } key || entries.Count == 0)
+            return null;
+        var table = Load(key);
+        foreach (var entry in entries)
+            table.Insert(entry with { Stamp = SessionStamp });
         Save(key, table);
         return table;
     }

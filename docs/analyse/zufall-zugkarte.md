@@ -219,8 +219,11 @@ auslöst – das widerspricht der Bildschirmregel (AGENTS.md §4) und braucht ei
 ohne Frage auf, sobald es ausgelost ist (`CupDrawStep.Reveal`), ohne Anzeigeschalter DEB-Pokal oder im Modus „nur Weltkugel“
 nicht (`GameState.DebCupDrawShown`). Zeitpunkt `[APPROX]`: im Original direkt hinter der Ziehung, im Remake mit der Antwort.
 A438/A452 wie im Original: `LiveClock.ForGame` zieht Zwinkern je live gezeigter Minute und je Reporterzeile aus dem lrandom-Strom
-von `GameState.OriginalRandom` (Reporterzeile `[APPROX]` nach statt in der Minutenrechnung). A061 bleibt eigene Quelle
-(`[APPROX]`, bewusste Abweichung, `Highscore.Inputs`). Protokolltest der Schritte 2–12 und des Saisonwechsels:
+von `GameState.OriginalRandom` (Reporterzeile `[APPROX]` nach statt in der Minutenrechnung). A061 bleibt beim Öffnen
+(Kachel, auch Spielende 0x5642E) eigene Quelle (`[APPROX]`, bewusste Abweichung, `Highscore.Inputs`). Beim Saisonwechsel (Datei
+0x56636–0x56661: je Manager am Zug 0x5D90D(1) für alle Manager, dann 0x3FB47(0)) ziehen die Einträge wie im Original aus dem
+rand-Strom; die Bewertung ist die des Managers am Zug (0x3F833 ohne Argument, schreibt 0x97CE) und gilt für dessen Angebote
+(`HighscoreRules.AddSeasonChangeEntries` in `GameState.StartSponsorSeason`; Ablage und Speichern in der Oberfläche ohne Zug). Protokolltest der Schritte 2–12 und des Saisonwechsels:
 `ZugprotokollTests` (Bereiche `DrawScopes`).
 
 ## Teil 5 – #1219 Pool-Kondition am Saisonwechsel

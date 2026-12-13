@@ -126,10 +126,12 @@ public sealed class SeasonEndSummaryScreen : Screen
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
             return;
         }
-        Statistics.HighscoreStore.For(Host).Record(); // [ORIGINAL] Saisonwechsel: Manager in die Bestenliste eintragen (Datei 0x56647)
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
         Game.StartNextSeasonWithRenewals();
+        // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
+        // werden sie nur in die Liste eingefügt und gespeichert.
+        Statistics.HighscoreStore.For(Host).RecordSeasonChange(Game.SeasonChangeHighscoreEntries);
         Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
     }
 

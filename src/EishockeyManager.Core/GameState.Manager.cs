@@ -219,12 +219,30 @@ public sealed partial class GameState
     /// <summary>
     /// [ORIGINAL] 0x5664D: zu Saisonbeginn neue Werbeangebote (gewürfelt, gespeicherte Bewertung), nach der Sommerpause
     /// (Datei 0x56650 hinter der Schleife 0x564D2–0x56593, vorher in <see cref="StartFinanceSeason"/>).
+    /// [ORIGINAL] Datei 0x56636–0x56661: In derselben Managerschleife trägt 0x5D90D(1) vor den Angeboten jedes Managers alle
+    /// Manager in die Bestenliste ein (<see cref="HighscoreRules.AddSeasonChangeEntries"/>); die Bewertung, die das dabei
+    /// speichert, nehmen die Angebote dieses Managers.
     /// </summary>
     internal void StartSponsorSeason()
     {
+        var entries = new List<HighscoreEntry>();
         foreach (var manager in Managers)
+        {
+            HighscoreRules.AddSeasonChangeEntries(this, manager, entries);
             RefreshSponsorOffers(manager, noDice: false);
+        }
+        s_seasonChangeHighscore.AddOrUpdate(this, entries);
     }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameState, List<HighscoreEntry>> s_seasonChangeHighscore = new();
+
+    /// <summary>
+    /// Einträge in die Bestenliste beim letzten Saisonwechsel in der Reihenfolge des Originals (je Manager am Zug alle Manager),
+    /// Kennung 0. Die Oberfläche fügt sie in die Liste ein und speichert sie (Datei <c>high\h.&lt;Schlüssel&gt;</c>). Kein
+    /// Spielstandsfeld (außerhalb der Instanz abgelegt, damit Spielstand und Schema unberührt bleiben); nach dem Laden leer.
+    /// </summary>
+    public IReadOnlyList<HighscoreEntry> SeasonChangeHighscoreEntries =>
+        s_seasonChangeHighscore.TryGetValue(this, out var entries) ? entries : [];
 
     internal void WeeklyFinances()
     {

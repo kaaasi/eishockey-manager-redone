@@ -11,8 +11,9 @@ namespace EishockeyManager.UI.Tests;
 /// (AGENTS.md §4): Seit die Würfe des Spielkerns aus dem gemeinsamen Strom
 /// <see cref="GameState.OriginalRandom"/> kommen, würde jeder Wurf beim bloßen Öffnen eines Bildschirms den Spielverlauf verschieben.
 /// Die Probe öffnet und zeichnet jeden Bildschirm einer Menükachel für beide Manager, am Spielstart und nach einigen Spieltagen,
-/// und baut das Hauptmenü mehrfach auf: Der Strom steht danach unverändert. Der Zufall der Darstellung (A061, A271, A274, A438,
-/// A452) zieht nicht aus dem Strom.
+/// und baut das Hauptmenü mehrfach auf: Der Strom steht danach unverändert. Beim bloßen Öffnen zieht auch die Bestenliste (A061)
+/// nicht aus dem Strom (eigene Quelle, bewusste Abweichung). Auslosung live (A271, A274) und Zwinkern (A438, A452) ziehen wie im
+/// Original aus dem Strom, aber erst mit der Wahl bzw. der gezeigten Minute als Ereignis im Spielkern, nicht beim Öffnen.
 /// </summary>
 public class ScreensOpenNoRandomTests
 {
