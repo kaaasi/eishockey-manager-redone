@@ -115,6 +115,18 @@ public class OriginalZufallTests
         Assert.Equal(0xB7F391E9u, rand.State);
     }
 
+    /// <summary>Die Remake-Schnittstelle lehnt Grenzen außerhalb des 16-Bit-Bereichs ab, statt sie stumm abzuschneiden.</summary>
+    [Fact]
+    public void Next_GrenzenAusserhalbShort_Werfen()
+    {
+        var original = new OriginalRandom();
+        Assert.Equal(0, original.Next(0, 1)); // random(0, 0): ein Zug
+        Assert.InRange(original.Next(0, 32768), 0, 32767); // obere Grenze 32767 noch im Bereich
+        Assert.Throws<ArgumentOutOfRangeException>(() => original.Next(0, 32769));
+        Assert.Throws<ArgumentOutOfRangeException>(() => original.Next(-32769, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => original.Next(1_000_000));
+    }
+
     [Fact]
     public void Srand_NimmtNurDieUnteren16Bit()
     {

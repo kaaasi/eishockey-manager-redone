@@ -27,7 +27,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     {
         var game = Game();
         Assert.All(AllPlayers(game), p => Assert.Equal(0, p.Goals + p.Assists + p.Games + p.GoalieMinutes));
-        TestSeason.PlayMatchDay(game);
+        // Nur ein Vereinsspieltag: Länderspiele zählen Tore am Nationalkader und Vorlagen am Poolspieler (0x5424E, 0x542F4), dort gilt
+        // „Vorlagen ≤ Tore“ über alle Spieler nicht.
+        Assert.True(game.PlayNextMatchDay());
         var players = AllPlayers(game).ToList();
         Assert.True(players.Sum(p => p.Goals) > 0);
         Assert.True(players.Sum(p => p.GoalieMinutes) > 0);

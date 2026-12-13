@@ -30,6 +30,7 @@ public sealed class GameFolderNotice
     private readonly string _problem;
     private readonly Func<string?>? _picker;
     private readonly string? _rememberedFile;
+    private Task<string?>? _picking;
 
     /// <param name="problem">Meldung aus <see cref="GameData.TryLocate"/>.</param>
     /// <param name="picker">Ordnerwahl des Betriebssystems (null = nur Ablegen per Ziehen); gibt den Pfad oder null (Abbruch).</param>
@@ -50,14 +51,23 @@ public sealed class GameFolderNotice
     /// <summary>Hinweis zur letzten Wahl (z. B. „kein Unterverzeichnis kb“); null = keiner.</summary>
     public string? Error { get; private set; }
 
+    /// <summary>Die Ordnerwahl des Betriebssystems ist offen; das Fenster bleibt bedienbar (Beenden), die Wahl läuft nebenher.</summary>
+    public bool Picking => _picking is not null;
+
     public void Update(InputState input)
     {
         if (Chosen is not null || ExitRequested)
             return;
+        if (_picking is { IsCompleted: true } done)
+        {
+            _picking = null;
+            Offer(done.IsFaulted ? null : done.Result);
+            return;
+        }
         if (input.Pressed(Key.Escape) || input.Clicked(QuitRect))
             ExitRequested = true;
-        else if (_picker is not null && (input.Pressed(Key.Enter) || input.Clicked(ChooseRect)))
-            Offer(_picker());
+        else if (_picker is not null && _picking is null && (input.Pressed(Key.Enter) || input.Clicked(ChooseRect)))
+            _picking = Task.Run(_picker); // Dialog und Prüfung blockieren den Fensterthread nicht
     }
 
     /// <summary>Prüft einen vom Nutzer gewählten oder auf das Fenster gezogenen Pfad (null = Wahl abgebrochen).</summary>
@@ -125,10 +135,13 @@ public sealed class GameFolderNotice
                 Line(surface, line, ref y, Warning);
 
         if (_picker is not null)
-            DrawButton(surface, ChooseRect, "Ordner wählen", mouseX, mouseY);
+            DrawButton(surface, ChooseRect, Picking ? "Wahl läuft ..." : "Ordner wählen", mouseX, mouseY);
         DrawButton(surface, QuitRect, "Beenden", mouseX, mouseY);
-        EmergencyFont.Draw(surface, Left + 8, 214, "Alternativ: Variable EM_GAMEDATA, siehe README", Title);
+        EmergencyFont.Draw(surface, Left + 8, 214, AlternativeHint, Title);
     }
+
+    /// <summary>Letzte Zeile des Fensters; höchstens <see cref="TextWidth"/> Zeichen, sonst stößt sie an den Rahmen.</summary>
+    public const string AlternativeHint = "Oder: Variable EM_GAMEDATA, siehe README";
 
     private static void Line(Surface surface, string text, ref int y, byte color)
     {
