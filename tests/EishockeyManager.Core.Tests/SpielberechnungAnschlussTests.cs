@@ -317,13 +317,16 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
     //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
     //   und 15 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "9D09C3D7F0B6681E")]
-    [InlineData(true, "BDDD4ADEA4FC6285")]
+    // - Das Endspiel des DEB-Pokals deckt seine zwei Plätze ohne Frage auf (random(0, 1) bis ein verdeckter Platz kommt, Datei
+    //   0x33BC3 → 0x349E3); anderer Zufallsverlauf ab dem ersten Endspiel. Sollwerte neu und Saat 9 statt 6: unter 1–12 erfüllen
+    //   nur 9 und 10 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "2123D9C30A63C238")]
+    [InlineData(true, "6E1B4549375E4FA3")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 6);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 9);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,

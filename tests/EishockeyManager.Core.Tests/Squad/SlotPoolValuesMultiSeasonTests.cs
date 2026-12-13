@@ -117,8 +117,9 @@ public class SlotPoolValuesMultiSeasonTests
         // Sportinvalide Datei 0x278AB–0x279D6). Die Probe braucht eine Saat, bei der der passive Manager nach vier Wechseln noch
         // einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist (Vorbedingung): Saat 19 erfüllt beides,
         // Saat 17 nicht (kein abweichender Poolwert passiv), Saat 18 nicht (aktiver Kader leer). Mit der Spielrechnung aus den
-        // Original-Strömen erfüllt Saat 1 beides, mit allen Zugstellen aus den Original-Strömen Saat 3. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 3);
+        // Original-Strömen erfüllt Saat 1 beides, mit allen Zugstellen aus den Original-Strömen Saat 3, mit dem Aufdecken des
+        // DEB-Pokal-Endspiels (Datei 0x349E3) Saat 2. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 2);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

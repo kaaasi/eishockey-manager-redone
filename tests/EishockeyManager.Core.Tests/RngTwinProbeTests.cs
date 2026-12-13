@@ -43,6 +43,7 @@ namespace EishockeyManager.Core.Tests;
 ///   0x43A83/0x43A9F).</item>
 /// <item>Nachrichten: Datumswurf random(0, 3) beim Anlegen jeder Nachricht (0x4B2F6, Datei 0x4B33E), Meldung beim Gebot auf
 ///   einen Marktspieler des Managers (Datei 0x073AB), Verfall des Gebots nur mit offener Meldung (Datei 0x07227–0x0726A).</item>
+/// <item>DEB-Pokal: Das Endspiel deckt seine zwei Plätze ohne Frage aus dem gemeinsamen Strom auf (Datei 0x33BC3 → 0x349E3).</item>
 /// </list>
 /// </remarks>
 public class RngTwinProbeTests
@@ -53,10 +54,10 @@ public class RngTwinProbeTests
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random.
-    [InlineData(false, 3, "48AA822358C374D8")]
-    [InlineData(true, 3, "C4B0CC9D206376E7")]
-    [InlineData(false, 11, "0B658DCBBFBA152A")]
-    [InlineData(true, 11, "1EE1CB89F5ED24F0")]
+    [InlineData(false, 3, "6A3B0DF5920B0680")]
+    [InlineData(true, 3, "B983906717470826")]
+    [InlineData(false, 11, "7A8185C02B14DAA2")]
+    [InlineData(true, 11, "35F3CACA5E0C3B37")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -67,8 +68,8 @@ public class RngTwinProbeTests
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random.
-    [InlineData(false, "3874EE5F4C8E33C8")]
-    [InlineData(true, "39DD2DC5EB89E2E1")]
+    [InlineData(false, "34D80BB1FF6911D6")]
+    [InlineData(true, "35E0A98ACDFCCA94")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

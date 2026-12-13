@@ -82,10 +82,12 @@ public sealed class LiveGameReporterUiTests
 
     /// <summary>
     /// Abnahme B2 (Rundenplan 18): „Tag weiter“ mit Managerpaarung über den Live-Bildschirm (Geschwindigkeit 0, jede Minute
-    /// einzeln, Reporter, Klick nach Minute 60) ergibt denselben Spielstand wie <see cref="GameState.Continue"/> ohne Anzeige.
+    /// einzeln, Reporter, Klick nach Minute 60). [ORIGINAL] Zwinkern je Minute und je Reporterzeile zieht aus dem gemeinsamen
+    /// lrandom-Strom (Datei 0x37C8C, 0x52430): Der Spielstand unterscheidet sich von <see cref="GameState.Continue"/> ohne Anzeige,
+    /// und der lrandom-Zustand ist ein anderer. Vorher rot: beide gleich (Zwinkern aus eigener Quelle je Spielstand).
     /// </summary>
     [GameDataFact]
-    public void MatchDayThroughLiveScreen_EqualsWithoutDisplay()
+    public void MatchDayThroughLiveScreen_WinkDrawsShiftState()
     {
         // Saat 1994: Bei 1993 trifft am ersten
         // Ligatag eine neue Nachricht ein; der Aufbau des Hauptmenüs nimmt das Kennzeichen (GameState.OnMainMenu), der Vergleichslauf
@@ -120,7 +122,8 @@ public sealed class LiveGameReporterUiTests
                 d.Press(Key.Enter);
         }
         Assert.Contains(60, minutes);
-        Assert.Equal(SaveGame.Save(reference), SaveGame.Save(game));
+        Assert.NotEqual(reference.OriginalRandom.LRandom.State, game.OriginalRandom.LRandom.State);
+        Assert.NotEqual(SaveGame.Save(reference), SaveGame.Save(game));
         Assert.True(match.Session.Completed);
     }
 

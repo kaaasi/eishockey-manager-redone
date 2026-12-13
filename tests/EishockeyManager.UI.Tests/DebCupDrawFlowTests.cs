@@ -308,8 +308,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // statt aus System.Random.
     // Nachrichten: Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen
     // Marktspieler des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht.
-    private const string ReferenceWithDisplay = "TODO";
+    // Auslosung: Das Endspiel deckt seine zwei Plätze ohne Frage auf, „Aber klar“ zieht die Aufdeckreihenfolge (Datei 0x3452C,
+    // 0x34A20, 0x349E3); anderer Zufallsverlauf ab der ersten angezeigten Auslosung bzw. dem ersten Endspiel.
+    private const string ReferenceWithDisplay =
+        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 7, DM 3, Tab 15698 | 1995: DEB 7, DM 3, Tab 15526 | 1996: DEB 19, DM 7, Tab 15168";
 
     private const string Reference =
-        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 3, DM 5, Tab 15568 | 1995: DEB 5, DM 5, Tab 15494 | 1996: DEB 2, DM 2, Tab 15548";
+        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 3, DM 9, Tab 15759 | 1995: DEB 11, DM 3, Tab 15539 | 1996: DEB 5, DM 3, Tab 16365";
 }

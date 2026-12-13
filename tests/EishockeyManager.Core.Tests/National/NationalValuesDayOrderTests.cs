@@ -385,8 +385,8 @@ public class NationalValuesDayOrderTests
     [Theory]
     // Die Probe hängt an der Saat: Die WM-Gruppentermine rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E,
     // MatchEngine.PlayDate); bei Saat 3 verletzt sich ein Aufgestellter im WM-Spiel (2 Spiele) und fällt aus den Teamwerten
-    // (Vorbedingung).
-    [InlineData(4)]
+    // (Vorbedingung); mit dem Aufdecken des DEB-Pokal-Endspiels (Datei 0x349E3) ebenso bei Saat 4 und 9, daher Saat 5.
+    [InlineData(5)]
     [InlineData(11)]
     public void Mode4_LaterWorldCupDay_StepA_UsesLineupForm(int seed)
     {
