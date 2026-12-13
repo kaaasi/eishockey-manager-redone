@@ -140,8 +140,19 @@ public sealed partial class OriginalRandom : RandomSource
         return source;
     }
 
-    /// <summary>Neue, unabhängige Ströme mit rand-Zustand <paramref name="seed"/> (32 Bit) und lrandom 0 (Tests, eigene Quellen).</summary>
-    public static OriginalRandom FromSeed(int seed) => FromState(unchecked((uint)seed));
+    /// <summary>
+    /// Neue, unabhängige Ströme aus einer Saat (Tests, eigene Quellen ohne Gegenstück im Original). Beide Zustände werden aus
+    /// <paramref name="seed"/> gestreut (SplitMix64), damit benachbarte Saaten nicht fast gleiche erste Züge liefern und auch der
+    /// lrandom-Strom je Saat verschieden beginnt.
+    /// </summary>
+    public static OriginalRandom FromSeed(int seed)
+    {
+        var x = unchecked((ulong)(uint)seed + 0x9E37_79B9_7F4A_7C15UL);
+        x = unchecked((x ^ (x >> 30)) * 0xBF58_476D_1CE4_E5B9UL);
+        x = unchecked((x ^ (x >> 27)) * 0x94D0_49BB_1331_11EBUL);
+        x ^= x >> 31;
+        return FromState((uint)x, (int)((x >> 32) % LRandom.Modulus));
+    }
 
     /// <summary>Neue, unabhängige Ströme im gesicherten Zustand <paramref name="state"/>.</summary>
     public static OriginalRandom FromState(OriginalRandomState state) => FromState(state.Rand, state.LRandom);

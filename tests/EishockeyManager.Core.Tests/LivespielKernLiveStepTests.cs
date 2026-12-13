@@ -65,6 +65,20 @@ public sealed class LivespielKernLiveStepTests
     }
 
     /// <summary>
+    /// Eigener Zufall je Paarung für die Vergleiche „verschränkt = Paarung für Paarung“: beide Ströme einer Saat, aber ohne das
+    /// Aufwärmen am Drittelanfang (<see cref="OriginalRandom.WarmUp"/>). Das Aufwärmen gehört zum Termin (0x37A62, einmal für alle
+    /// Paarungen) und zöge im verschränkten Lauf nur aus dem Strom der ersten Paarung.
+    /// </summary>
+    private sealed class Own(int seed) : RandomSource
+    {
+        private readonly OriginalRandom _streams = OriginalRandom.FromSeed(seed);
+
+        public override int Next(int minValue, int maxValue) => _streams.Next(minValue, maxValue);
+
+        public override int LNext(int min, int max) => _streams.LNext(min, max);
+    }
+
+    /// <summary>
     /// Abnahme A5: ganzer Spieltag, je Minute alle Paarungen verschränkt (0x37A62), mit eigenem Zufall je Paarung = Paarung
     /// für Paarung über <see cref="MatchEngine.PlayWithEvents"/>; Anzeigereihe der Managerpaarung gleich.
     /// </summary>
@@ -78,9 +92,9 @@ public sealed class LivespielKernLiveStepTests
             var pairs = FirstDay(a);
             Assert.True(pairs.Count > 1);
             var expected = pairs.Select((p, i) => MatchEngine.PlayWithEvents(a, a.Clubs[p.Home], a.Clubs[p.Away],
-                MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(100 * seed + i))).ToList();
+                MatchCompetition.League, knockOut: false, new Own(100 * seed + i))).ToList();
             var day = LiveMatchDay.Begin(b, pairs.Select((p, i) => new LiveFixture(b.Clubs[p.Home], b.Clubs[p.Away],
-                MatchCompetition.League, KnockOut: false, OriginalRandom.FromSeed(100 * seed + i))));
+                MatchCompetition.League, KnockOut: false, new Own(100 * seed + i))));
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
@@ -137,9 +151,9 @@ public sealed class LivespielKernLiveStepTests
             var pairs = FirstDay(a);
             Assert.Contains(pairs, p => managedClubs.Contains(p.Home) || managedClubs.Contains(p.Away));
             var expected = pairs.Select((p, i) => MatchEngine.PlayWithEvents(a, a.Clubs[p.Home], a.Clubs[p.Away],
-                competition, knockOut, OriginalRandom.FromSeed(100 * seed + i))).ToList();
+                competition, knockOut, new Own(100 * seed + i))).ToList();
             var day = LiveMatchDay.Begin(b, pairs.Select((p, i) => new LiveFixture(b.Clubs[p.Home], b.Clubs[p.Away],
-                competition, knockOut, OriginalRandom.FromSeed(100 * seed + i))));
+                competition, knockOut, new Own(100 * seed + i))));
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));

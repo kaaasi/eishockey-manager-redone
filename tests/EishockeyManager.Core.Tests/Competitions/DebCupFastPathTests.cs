@@ -93,7 +93,7 @@ public class DebCupFastPathTests
             .First(p => game.DebCup is not { CurrentRound: >= 0 } cup
                 || !cup.Rounds[cup.CurrentRound].Any(t => t.Involves(p.Item1.Index) && t.Involves(p.Item2.Index)));
         int shootouts = 0, stayed = 0;
-        for (var seed = 0; seed < 400 && stayed < 3; seed++)
+        for (var seed = 0; seed < 2000 && stayed < 3; seed++)
         {
             var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.DebCup, knockOut: true, OriginalRandom.FromSeed(seed));
             Assert.True(report.FastCupPath);

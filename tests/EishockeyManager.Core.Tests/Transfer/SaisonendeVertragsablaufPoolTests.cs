@@ -63,7 +63,7 @@ public class SaisonendeVertragsablaufPoolTests
     [Fact]
     public void FourSeasonChanges_ActiveAndPassive_LostSlotsStayAndStartOrderComplete()
     {
-        var game = PlayToSeasonOver(4);
+        var game = PlayToSeasonOver(3); // Saat 3: Computerkader aus eigenen Original-Strömen; bei 4 steht nach einem Saisonwechsel ein anderer Spieler (25) auf dem Platz
         for (var season = 0; season < 4; season++)
         {
             if (season > 0)

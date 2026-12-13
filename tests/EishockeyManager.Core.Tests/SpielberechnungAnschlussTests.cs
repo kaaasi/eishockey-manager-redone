@@ -317,8 +317,8 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
     //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
     //   und 15 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "C07E1BE4F92C6EB0")]
-    [InlineData(true, "192CE2F5ADEF2DAA")]
+    [InlineData(false, "9D09C3D7F0B6681E")]
+    [InlineData(true, "BDDD4ADEA4FC6285")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -432,7 +432,8 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   und Konten.
     // - Der Spielstart zieht die Startwerte von Satz 0 auch im Modus 1 aus dem gemeinsamen Strom (Managerschleife Datei
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
-    // Sollwert neu: übrige Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom des Originals.
+    // Sollwert neu: übrige Zugstellen ziehen aus dem rand-Strom des Originals, die Computerkader aus eigenen Original-Strömen
+    // statt aus System.Random.
     private const string WorldOnlyReference =
         "WorldChampion=55|500000|WorldChampion=63|-1543494|WorldChampion=63|-4596870|WorldChampion=53|-9323633|WorldChampion=54|-16647669|R3312";
 

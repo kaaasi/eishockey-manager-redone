@@ -169,12 +169,13 @@ public class SpielberechnungTests
         OriginalMatch.PenaltyMinutes(60, true, calls);
         Assert.Equal([(0, 12), (0, 50)], calls.Calls);
 
-        // Je Minute 1/13 + 12/13 · 1/51 ≈ 9,5 % bei Einsatz 60.
+        // Je Minute 1/13 + 12/13 · 1/51 ≈ 9,5 % bei Einsatz 60 mit unabhängigen Zügen; zwei aufeinanderfolgende Züge von Borland
+        // rand() hängen zusammen (lineare Kongruenz), der Anteil liegt mit den Original-Strömen etwas darunter.
         var random = OriginalRandom.FromSeed(5);
         var hits = 0;
         for (var i = 0; i < 100_000; i++)
             hits += OriginalMatch.PenaltyMinutes(60, true, random) > 0 ? 1 : 0;
-        Assert.InRange(hits / 100_000.0, 0.090, 0.100);
+        Assert.InRange(hits / 100_000.0, 0.085, 0.100);
     }
 
     private static List<Player> Squad(int goalies, int defenders, int forwards)

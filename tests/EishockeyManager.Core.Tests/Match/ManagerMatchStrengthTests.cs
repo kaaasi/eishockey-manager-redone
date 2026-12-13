@@ -165,7 +165,7 @@ public class ManagerMatchStrengthTests
         var random = OriginalRandom.FromSeed(5);
         OriginalMinutes.DrainEnergy(team, random);
         var check = OriginalRandom.FromSeed(5);
-        int R(int a, int b) => check.Next(a, b + 1);
+        int R(int a, int b) => check.LNext(a, b);
         for (var part = 0; part < 2; part++)
         {
             for (var line = 0; line < 4; line++)

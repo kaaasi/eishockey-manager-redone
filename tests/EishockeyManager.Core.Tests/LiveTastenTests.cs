@@ -21,7 +21,10 @@ public sealed class LiveTastenTests
         LiveMatchDay.Begin(game, Enumerable.Range(0, 6)
             .Select(i => new LiveFixture(game.Clubs[2 * i], game.Clubs[2 * i + 1], MatchCompetition.League, knockOut, random)));
 
-    /// <summary>Übersprungene Minute: keine Ereignisse, kein Zufallszug, Minute und letzte Minute aller Paarungen weiter.</summary>
+    /// <summary>
+    /// Übersprungene Minute: keine Ereignisse, kein Zufallszug außer dem Aufwärmen vor Minute 1 (die Schleife 0x37A62 wird auch
+    /// beim Überspringen betreten, <see cref="OriginalRandom.WarmUp"/>), Minute und letzte Minute aller Paarungen weiter.
+    /// </summary>
     [Fact]
     public void Skip_NoPairingComputed_NoRandomDrawn()
     {
@@ -34,7 +37,8 @@ public sealed class LiveTastenTests
         Assert.Equal(4, a.Minute);
         Assert.All(a.Matches.Where(m => m.Stepped), m => Assert.Equal(4, m.LastMinute));
         Assert.All(a.Matches, m => Assert.Empty(m.Report.Events));
-        Assert.Equal(randomB.Next(), randomA.Next());
+        randomB.WarmUp();
+        Assert.Equal(randomB.Capture(), randomA.Capture());
         Assert.True(a.Step());
         Assert.Equal(5, a.Minute);
         a.Finish();
