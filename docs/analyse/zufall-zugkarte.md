@@ -233,7 +233,7 @@ rand-Strom; die Bewertung ist die des Managers am Zug (0x3F833 ohne Argument, sc
 - Ein Poolsatz (`far:8253`, 33 Byte) hat kein Energie-/Belastungsfeld; Belastung („Strain“) gibt es nur am Kaderplatz `+0x13`
   (`formate/spielstand-original.md`). In em.exe schreiben `+0x13` nur: Training 0x06B0F (Grenzen 50/150 über 0x4BD56),
   Marktverfall 0x071C8 (> 56 → −10), Spielrechnung 0x08C82 (+1), neuer Kaderplatz 0x42E5E (`random(80, 120)`) und die Grenzen
-  nach dem Spiel 0x549AC/0x549BB (50/150). Keine dieser Stellen gehört zum Saisonwechsel der Poolspieler.
+  nach dem Spiel 0x549AC/0x549BB (50/150). Keine dieser Stellen gehört zum Saisonwechsel der Poolspieler. Ein Lesezugriff auf den Poolsatz-Offset +0x13 (Vergleich `cmp` an 0x3C603) liest ein anderes Feld des Poolsatzes und schreibt nichts.
 - Der Import setzt `Strain` nur für Marktplätze aus dem Kaderplatz (`OriginalImport.Market.cs`, `ApplySlot`); freie
   Poolspieler behalten den Vorgabewert 150 (`Player.Strain = TrainingRules.DefaultStrain`). „Original 146,3“ ist damit im
   Wesentlichen dieser Vorgabewert, „Remake 85–87“ der Wert, den das Remake beim Durchlauf durch Computerkader setzt

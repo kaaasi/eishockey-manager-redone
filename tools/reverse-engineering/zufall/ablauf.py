@@ -16,6 +16,14 @@ import random as pyrandom
 import zufall as z
 
 # ------------------------------------------------------------------ team value drift 0x9D1B
+# Abbruchzaehler der Modellschleifen: ein verfaelschter Zufall (z. B. rand-Faktor falsch) darf `pruefen` nicht haengen lassen.
+MAX_DRAWS = 200_000
+
+
+class DrawLimit(RuntimeError):
+    """Eine Modellschleife zieht endlos; `pruefen` meldet das als Abweichung."""
+
+
 DRIFT = 0x09D1B          # base code 0x62C:0x1C5B, argument mode (!= 1 counts as 3)
 CLUBS_PTR = 0x9657       # DGROUP far pointer to the club records (0x3D bytes each)
 CLUB_SIZE = 0x3D
@@ -59,6 +67,8 @@ def drift_model(rows: list[list[int]], mode: int, clubs: int, league_of, bounds,
 
     def rnd(lo, hi):
         draws[0] += 1
+        if draws[0] > MAX_DRAWS:
+            raise DrawLimit(f"mehr als {MAX_DRAWS} Zuege in einer Modellfunktion")
         return lr.next(lo, hi)
 
     season = mode != 1                  # the original treats every mode != 1 as 3
@@ -150,6 +160,8 @@ def pool_model(pool: list[list[int]], managed: set[int], strength, squads: list[
 
     def rnd(lo, hi):
         draws[0] += 1
+        if draws[0] > MAX_DRAWS:
+            raise DrawLimit(f"mehr als {MAX_DRAWS} Zuege in einer Modellfunktion")
         return r.random(lo, hi)
 
     def bidder(place):
@@ -297,6 +309,8 @@ def cup_model(manager_clubs: list[int], last_club: int, live: bool, r: z.Borland
 
     def rnd(lo, hi):
         draws[0] += 1
+        if draws[0] > MAX_DRAWS:
+            raise DrawLimit(f"mehr als {MAX_DRAWS} Zuege in einer Modellfunktion")
         return r.random(lo, hi)
 
     slots: list[int | None] = [None] * 32
