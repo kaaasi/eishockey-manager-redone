@@ -273,7 +273,9 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 4)
 
-- **Inhalt:** #1187, #1189, #1203, #1221, #1249 und neue P3 der Runde (nicht #1176, #1196, #1247, #1248: Runde 35).
+- **Inhalt:** #1187, #1189, #1203, #1221, #1249 und die P3 der Runde: #1259, #1264 (nur P3-1; P3-2 an Runde 32 mit #1279),
+  #1270, #1272, #1283, #1284; aus #1260 nur, was nicht `dosbox-verlauf` Teil 2 übernimmt (Skript-Randfälle, README). Nicht #1176,
+  #1196, #1247, #1248 (Runde 35).
 - **Dateien:** je Issue; gemeinsame Dateien nur minimal.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
 - **Status:** Go 11.12.2026, wartet auf Welle 3.
