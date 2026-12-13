@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using EishockeyManager.Core;
 using EishockeyManager.UI.Screens.Competitions;
 
@@ -74,8 +73,6 @@ public sealed class LiveMatchScreen : Screen
     /// <summary>[ORIGINAL] Kopf bzw. Logo bei (96 | y) und (182 | y), 38 × 38 (Datei 0x53749, 0x538F4).</summary>
     public static int CrestX(int side) => side == 0 ? 96 : 182;
 
-    private static readonly ConditionalWeakTable<GameState, LRandom> WinkRandoms = new();
-
     private readonly LiveSession _session;
     private readonly Screen _back;
     private readonly LiveClock _clock;
@@ -89,10 +86,9 @@ public sealed class LiveMatchScreen : Screen
     {
         _session = session;
         _back = back;
-        // [APPROX] lrandom lebt im Original über das ganze Programm (DGROUP 0xE017); hier je Spielstand (Darstellungszustand).
-        var wink = WinkRandoms.GetValue(host.Game!, _ => new LRandom());
-        _clock = new LiveClock(host.Game!.Options, wink);
-        _reporter = new LiveReporter(host.Game!.Options, wink);
+        // [ORIGINAL] Zwinkern aus dem gemeinsamen lrandom-Strom (DGROUP 0xE017), gezogen erst je gezeigter Minute bzw. Meldung.
+        _clock = LiveClock.ForGame(host.Game!);
+        _reporter = new LiveReporter(host.Game!.Options, _clock.WinkRandom);
         _clock.BeginMatchDay(); // [ORIGINAL] Datei 0x36B65–0x36B77 (vor dem ersten Bild, auch wenn sofort übersprungen wird)
         // A472: [ORIGINAL] Datei 0x3710B: Darstellung 2 beim Beginn des Spieltagsablaufs (Optionen sind dann nicht erreichbar).
         PermanentRink = OriginalMinutes.PermanentRink(host.Game!.Options) && GoalSceneCall.Available(Assets);

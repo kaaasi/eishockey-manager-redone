@@ -75,7 +75,7 @@ Nach dem Laden setzt das Original also mit dem laufenden Generator fort; ein Imp
 übernehmen. Dasselbe gilt für den eigenen Zustand von `lrandom` (DGROUP `0xE017`, Langwort): nur `lrandom` selbst schreibt
 ihn (analyse/zufall-zugkarte.md Teil 1).
 
-**Remake (Schema 69):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
+**Remake (Schema 70):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
 `random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Rng.Original.cs`) und sichert ihren Zustand im
 Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
 genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.Start.cs`):
@@ -98,7 +98,7 @@ genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.St
   mehr (die frühere Übergangsschnittstelle `GameState.Random` entfällt, Schema 68). Ausnahme bis zur Entscheidung über die
   Bildschirmstellen (analyse/zufall-zugkarte.md Teil 4): Bestenliste und Spielerdaten rechnen mit eigenen festen Strömen,
   die DEB-Pokal-Auslosung live deckt mit `System.Random` auf.
-- **Computerkader** (ohne Gegenstück im Original): `GameState._contractRandom` ist seit Schema 69 ein eigenes `OriginalRandom`
+- **Computerkader** (ohne Gegenstück im Original): `GameState._contractRandom` ist seit Schema 70 ein eigenes `OriginalRandom`
   (vorher `GameRandom`, der Generator von `System.Random`), Startkader aus `OriginalRandom.FromState(Saat · 7919 + 17)`; die
   Züge stehen im Zugprotokoll unter dem Bereich „Computerkader“.
 
@@ -491,7 +491,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 69) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 70) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 

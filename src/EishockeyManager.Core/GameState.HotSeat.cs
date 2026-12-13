@@ -69,6 +69,7 @@ public sealed partial class GameState
     /// </summary>
     private void BeginManagerTurn()
     {
+        using var scope = Draws.Scope(DrawScopes.MainMenu);
         DrawContractTurnFactor();
         Clubs[ActiveManager.ClubIndex].ApplyAutoLineup();
         BeginNationalCoachTurn(); // A009 (L8): „nur Weltkugel“ – der Zug von Manager 0 ist der des Bundestrainers

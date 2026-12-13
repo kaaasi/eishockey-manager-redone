@@ -187,7 +187,9 @@ public sealed partial class DebCup : ISeasonCompetition
         if (round < RoundCount - 1)
         {
             DrawNextRound(game);
-            steps.Add(new CupDrawStep(day, Competition.DebCup, round + 1, _draw.ToList()));
+            // [ORIGINAL] Endspiel: ohne Frage „live“, die Plätze werden aufgedeckt (Datei 0x33BC3 → 0x33E54, 0x349E3; CupsDeb.Reveal.cs).
+            var reveal = _draw.Count < MinSlotsForQuestion && game.DebCupDrawShown ? RevealOrder(game.OriginalRandom, _draw.Count) : null;
+            steps.Add(new CupDrawStep(day, Competition.DebCup, round + 1, _draw.ToList()) { Reveal = reveal });
         }
         else
         {
@@ -208,4 +210,11 @@ public sealed partial class DebCup : ISeasonCompetition
 /// 0x43A8C und beim Saisonwechsel 0x56609), weitere Runden 0x3489D (Aufruf nach dem dritten Termin 0x34F64); beide rufen
 /// die Anzeige 0x33B83 vor dem Ziehen auf.
 /// </remarks>
-public sealed record CupDrawStep(int Day, Competition Competition, int Round, IReadOnlyList<int> Slots) : SeasonStep(Day);
+public sealed record CupDrawStep(int Day, Competition Competition, int Round, IReadOnlyList<int> Slots) : SeasonStep(Day)
+{
+    /// <summary>
+    /// Schon gezogene Aufdeckreihenfolge (Endspiel ohne Frage, <see cref="DebCup.RevealOrder"/>); null, wenn erst die Antwort im
+    /// Fragefenster entscheidet oder die Auslosung nicht angezeigt wird.
+    /// </summary>
+    public IReadOnlyList<int>? Reveal { get; init; }
+}

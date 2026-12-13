@@ -28,10 +28,10 @@ public readonly record struct LiveMinute(bool Wink, int PauseUnits, int Ticks);
 /// <item>[ORIGINAL] Nach Minute 60 bzw. 70 (Drittelende, Datei 0x3855F–0x38587): mit Live-Anzeige und Geschwindigkeit
 ///   &lt; 70 auf einen Mausklick warten (<see cref="WaitsForClick"/>); nach Minute 20, 40 und 65 nicht.</item>
 /// <item>Zwinkerzufall: [ORIGINAL] lrandom (Datei 0xBFD5): x = (16 · x + 0xA7) mod 4 000 000 (Langwort, Zustand DGROUP
-///   0xE017/0xE019, Anfangswert 0), Ergebnis x · (b − a + 1) / 4 000 000 + a (<see cref="LRandom"/>). [APPROX] Im Original
-///   teilt sich das Zwinkern den Zustand mit der Spielrechnung (lrandom auch in 0x87F7, 0x9F5C, 0xA484, 0x35818); das
-/// Remake zieht die Spielrechnung aus <see cref="GameState.OriginalRandom"/> und hält das Zwinkern getrennt, damit die Anzeige
-/// keinen Spielwert verschiebt (Zufall der Darstellung außerhalb des Stroms).</item>
+///   0xE017/0xE019, Anfangswert 0), Ergebnis x · (b − a + 1) / 4 000 000 + a (<see cref="LRandom"/>). [ORIGINAL] Das Zwinkern
+///   teilt sich den Zustand mit der Spielrechnung (lrandom auch in 0x87F7, 0x9F5C, 0xA484, 0x35818): Im Spiel ist
+///   <see cref="WinkRandom"/> der lrandom-Strom aus <see cref="GameState.OriginalRandom"/> (<see cref="ForGame"/>); eine live
+///   gezeigte Minute zieht also, eine ohne Anzeige nicht, und die Spielwerte danach unterscheiden sich wie im Original.</item>
 /// <item>Messwert DOSBox `runde-19` (Sitzung 2, DOSBox 0.74-3, `cycles=fixed 3000`, FILE05, 
 ///   <c>docs/archiv/analyse/abgleich-dosbox.md</c> §5): Geschwindigkeit 70 (acht Pinguine bzw. Lampe) 15,9 bzw. 20 s für 60 Minuten –
 ///   reine Rechen- und Zeichenzeit, ≈ 1/3 s je Minute; Geschwindigkeit 0 (ein Pinguin) „eine Sekunde je Minute“ zwischen den
@@ -60,6 +60,13 @@ public sealed class LiveClock
         this.options = options;
         WinkRandom = wink ?? new LRandom();
     }
+
+    /// <summary>
+    /// Ablaufmodell der Live-Anzeige eines Spielstands: Zwinkern aus dem gemeinsamen lrandom-Strom (DGROUP 0xE017,
+    /// <see cref="OriginalRandom.LRandom"/>). Gezogen wird nur in <see cref="Minute"/> bzw. <see cref="ReporterWinks"/>, also
+    /// während eine Minute live gezeigt wird – nicht beim Anlegen.
+    /// </summary>
+    public static LiveClock ForGame(GameState game) => new(game.Options, game.OriginalRandom.LRandom);
 
     /// <summary>Lampe „Schnelldurchlauf“ (DGROUP 0xE19A).</summary>
     public bool Lamp { get; private set; }
@@ -124,6 +131,13 @@ public sealed class LiveClock
         var units = (wink ? WinkPauseBase : PauseBase) - (options.MatchSpeed >> 1);
         return new LiveMinute(wink, units, units / UnitsPerTick);
     }
+
+    /// <summary>
+    /// [ORIGINAL] Zwinkern beim Sprechen einer Reporterzeile bzw. des Kopftexts: <c>lrandom(0, 1)</c> = 0 (0x52430, Datei
+    /// 0x52567–0x526DB). [APPROX] Im Original fällt der Zug innerhalb der Minutenrechnung; das Remake zeigt die Meldungen der
+    /// Minute nach ihrer Rechnung, der Zug kommt also nach den Zügen dieser Minute.
+    /// </summary>
+    public bool ReporterWinks() => WinkRandom.Next(0, 1) == 0;
 
     /// <summary>[ORIGINAL] Datei 0x3855F–0x38587: nach dem Drittel bis 60 bzw. 70 mit Anzeige und unter 70 auf einen Klick warten.</summary>
     public bool WaitsForClick(int periodEnd, bool display) =>

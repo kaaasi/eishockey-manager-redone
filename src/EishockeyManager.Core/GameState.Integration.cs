@@ -103,7 +103,9 @@ public sealed partial class GameState
         // Finanzen: Tages-, Wochen- und Monatswechsel bis einschließlich heute. [ORIGINAL] Tagesabschluss 0x3ED01/0x3F833 je
         // Manager direkt nach dem Weiterzählen (Datei 0x5522B/0x55230), vor dem Takt.
         // Den Stadionbau des Tages rechnet MainPathDailyRunAndBuild je Manager nach 0x07169 (Datei 0x552C3).
-        var stadiumWeek = AdvanceMainPathFinance(day);
+        bool stadiumWeek;
+        using (Draws.Scope(DrawScopes.DayClose))
+            stadiumWeek = AdvanceMainPathFinance(day);
 
         // Ewige Tabelle, Ewige Bilanz und Verlauf schreibt
         // FinishSeason nach Zwangsabstieg und Austausch fort (em.exe Datei 0x563AF).
@@ -112,22 +114,27 @@ public sealed partial class GameState
         // 0x07169 (Datei 0x55253–0x552D3) prüfen den neuen Stand = Tag + 1 (DayCounter); ebenso TalentScout.IsTick und die
         // Heilung (PlayerInjuries.IsHealingDay).
         if (MatchEngine.IsDriftDay(DayCounter.Of(day)))
-            MatchEngine.DriftTeamValues(this, TeamValueDrift.Weekly);
+            using (Draws.Scope(DrawScopes.Drift))
+                MatchEngine.DriftTeamValues(this, TeamValueDrift.Weekly);
 
         // Die Heilung der Managerkader und ihrer Markt-Plätze rechnet 0x07169 je Manager (MainPathDailyRun);
         // [APPROX] Spieler ohne Kaderplatz eines Managers (Computervereine, Vertragslose) heilen weiter am Heiltag.
-        HealUnmanaged(day);
+        using (Draws.Scope(DrawScopes.Tick))
+            HealUnmanaged(day);
 
         // Training, Markt (Verfall, Gebote, Angebote), Verträge, Heilung und Aufstellung nur am Takttag, je Manager
         // (0x07169, Datei 0x552A6; GameState.DailyRun.cs). Vorher als Näherung Training Mi/So, Markt und Verträge täglich.
-        MainPathDailyRunAndBuild(day, stadiumWeek);
+        using (Draws.Scope(DrawScopes.Tick))
+            MainPathDailyRunAndBuild(day, stadiumWeek);
 
         // An Tagen mit Ereignis vor den Zügen je Satz die Neuaufstellung (Datei 0x54D68–0x54DBA, 0x426BC bei
         // 0x54D9E). Vorher als Näherung täglich am Ende des Tageslaufs.
-        MainPathEventDayLineups(day);
+        using (Draws.Scope(DrawScopes.Lineups))
+            MainPathEventDayLineups(day);
 
         // Listenwechsel 0x494EF in den Managerzügen der Tage mit Ereignis (Datei 0x54E71; nicht am Eintrittstag).
-        MainPathListChanges(day);
+        using (Draws.Scope(DrawScopes.ListChange))
+            MainPathListChanges(day);
     }
 
     /// <summary>Neue Saison: Finanzbuch umstellen, Tageszähler der Finanzen zurücksetzen.</summary>

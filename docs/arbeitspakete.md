@@ -238,7 +238,7 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `GameState.Random`: Spielabrechnung 0x544C0 (`MatchGate.cs`), Tagesform der WM-Gruppen (`CupsWorld.cs`), Lader 0x2EF1B.
 - **Abnahme:** keine Verwendung von `System.Random`/`GameRandom` mehr in Core und UI-Spielregeln (Prüfung im Test); Protokolltests;
   Mehrsaisonprobe; `--schnell`.
-- **Status:** in Arbeit (PR #1274). Teil 1 fertig 12.12.2026: Meldung beim Gebot auf eigene Marktspieler (#1261, 0x073AB),
+- **Status:** fertig – Review (PR #1274). Teil 1 fertig 12.12.2026: Meldung beim Gebot auf eigene Marktspieler (#1261, 0x073AB),
   Datumswurf random(0, 3) jeder Nachricht (0x4B33E), `ContractTurnFactor` ohne `GameRandom`, simulierte Verkäuferantwort ohne
   Zufall; Abdrücke und Proben-Saaten neu. #1219 war schon geschlossen (Messartefakt, keine Codeänderung). Teil 2 fertig
   12.12.2026: Gruppenwertung zieht ab 30 Tore 30 ab (#1268, 0x30906; Tabelle, WM-Begegnung und Tagesform, Aufstiegsrunde),
@@ -247,8 +247,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
   `ComputerSquadRandom` und `ComputerSquadSource` (ohne Gegenstück im Original, Spielstand) mit dem Typ `Random` in Teil 3. Teil 3
   in Arbeit 13.12.2026: `System.Random`, `GameRandom`, `OriginalStreamRandom` und `GameState.Random` aus Core und UI entfernt
   (Zugstellen über `RandomSource`, im Spiel `GameState.OriginalRandom`; Prüfung im Test), Computerkader aus eigenen
-  Original-Strömen (Schema 69), Tests und Abdrücke neu. Offen: Protokolltest Spieltag/Saisonwechsel gegen die Zugkarte; N6-Stellen
-  (Bestenliste, Spielerdaten, Auslosung live) warten auf die Entscheidung des Nutzers.
+  Original-Strömen, Tests und Abdrücke neu. Teil 3 fertig 13.12.2026: Rebase nach `hok-felder`, Schema 70; N6 nach R31-E1 = D
+  (Auslosung live und Zwinkern aus dem gemeinsamen Strom als Kernereignis, Bestenliste eigene Quelle `[APPROX]`); Protokolltest
+  Spieltag/Saisonwechsel (`ZugprotokollTests`, Bereiche `DrawScopes`). Ergänzung `AGENTS.md` §4 (Ausnahme der Bildschirmregel)
+  steht aus – Leitstelle.
 
 ### Spur `hok-felder` – Rundreise bytegleich, alle Felder gedeutet (Welle 3, P3 Rest, R31-D4 = B)
 

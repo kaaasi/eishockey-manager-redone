@@ -251,7 +251,8 @@ public sealed partial class GameState
         {
             OpenDay(day);
             DayOpened = false;
-            MainPathRemainingListChanges(day, turnsTaken);
+            using (Draws.Scope(DrawScopes.ListChange))
+                MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);
         }
         finally
@@ -279,7 +280,8 @@ public sealed partial class GameState
             }
             return;
         }
-        YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
+        using (Draws.Scope(DrawScopes.Youth))
+            YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
         MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
         ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
@@ -291,11 +293,13 @@ public sealed partial class GameState
         }
         if (day == SeasonCalendar.SeasonEnd)
         {
-            FinishSeason();
+            using (Draws.Scope(DrawScopes.SeasonChange))
+                FinishSeason();
             steps.Add(new SeasonEndStep(day));
             return;
         }
 
+        using var matchDay = Draws.Scope(DrawScopes.MatchDay);
         if (events.HasFlag(DayEvents.League) && !RegularSeasonOver)
         {
             PlayNextMatchDay();
@@ -550,6 +554,7 @@ public sealed partial class GameState
     {
         if (Phase != SeasonPhase.SeasonOver || CurrentRecord is not { } record)
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
+        using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
         ValidateSeasonSquads();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)

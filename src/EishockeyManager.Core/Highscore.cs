@@ -368,9 +368,9 @@ public static class HighscoreRules
         // Vermögen in Drittel: Konto, Aktien, Forderungen, Bank (Sparbuch − Kredit), Darlehen an/von Managern, halbe Spielerwerte
         var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;
         // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
-        // [APPROX] A061: Das Original zieht hier und in der Werbebewertung aus dem gemeinsamen rand-Strom
-        // (analyse/zufall-zugkarte.md); das Remake rechnet mit eigenen festen Strömen je Verein (nur Spieler mit Angebot
-        // ziehen), damit die Anzeige den Spielzustand nicht verändert.
+        // [APPROX] A061, bewusste Abweichung: Das Original zieht beim Öffnen der Bestenliste (0x5D90D → 0x5D4C2 → 0x5D04F)
+        // hier und in der Werbebewertung 0x3F833 aus dem gemeinsamen rand-Strom (analyse/zufall-zugkarte.md Teil 4); das Remake
+        // rechnet mit eigenen festen Strömen je Verein (nur Spieler mit Angebot ziehen), damit Öffnen den Spielzustand nicht ändert.
         var valueRandom = OriginalRandom.FromState((uint)club.Index);
         var wealth = marks * FinanceRules.ThirdsPerMark
             + club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));

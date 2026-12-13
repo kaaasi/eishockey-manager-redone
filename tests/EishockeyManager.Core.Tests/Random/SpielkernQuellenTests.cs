@@ -49,21 +49,18 @@ public class SpielkernQuellenTests
 
     /// <summary>
     /// Wie <see cref="Core_ohneSystemRandom_Typen"/> im Quelltext: kein <c>new Random(…)</c>, <c>System.Random</c>,
-    /// <c>Random.Shared</c> oder <c>GameRandom</c> in <c>src/EishockeyManager.Core</c> und <c>src/EishockeyManager.UI</c>.
-    /// Ausgenommen ist nur die Aufdeckreihenfolge der DEB-Pokal-Auslosung live (A271/A274, <c>DebCupDrawLive.cs</c>): Im Original
-    /// zieht sie aus dem gemeinsamen rand-Strom, sobald der Spieler „live“ wählt (analyse/zufall-zugkarte.md); wie die
-    /// Bildschirmregel dort gilt, entscheidet der Nutzer.
+    /// <c>Random.Shared</c> oder <c>GameRandom</c> in <c>src/EishockeyManager.Core</c> und <c>src/EishockeyManager.UI</c>, ohne
+    /// Ausnahme. Vorher rot: die Aufdeckreihenfolge der DEB-Pokal-Auslosung live (A271/A274, <c>DebCupDrawLive.cs</c>) mischte
+    /// mit <c>new System.Random(seed)</c>.
     /// </summary>
     [Fact]
     public void CoreUndUi_ohneSystemRandom_Quelltext()
     {
         var root = RepositoryRoot();
-        var allowed = new HashSet<string>(StringComparer.Ordinal) { "DebCupDrawLive.cs" };
         var pattern = new Regex(@"\bGameRandom\b|\bSystem\.Random\b|\bRandom\.Shared\b|\bnew\s+Random\s*\(", RegexOptions.Compiled);
         var offenders = new[] { "EishockeyManager.Core", "EishockeyManager.UI" }
             .SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, "src", p), "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                        && !allowed.Contains(Path.GetFileName(f)))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (File: Path.GetFileName(f), Line: i + 1, Text: line.Trim())))
             .Where(l => !l.Text.StartsWith("//", StringComparison.Ordinal) && pattern.IsMatch(l.Text))
             .Select(l => $"{l.File}:{l.Line}: {l.Text}")
