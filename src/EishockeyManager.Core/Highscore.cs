@@ -369,7 +369,7 @@ public static class HighscoreRules
         var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;
         // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
         // [APPROX] A061: Das Original zieht hier und in der Werbebewertung aus dem gemeinsamen rand-Strom
-        // (analyse/zufall-zugkarte.md Teil 4); das Remake rechnet mit eigenen festen Strömen je Verein (nur Spieler mit Angebot
+        // (analyse/zufall-zugkarte.md); das Remake rechnet mit eigenen festen Strömen je Verein (nur Spieler mit Angebot
         // ziehen), damit die Anzeige den Spielzustand nicht verändert.
         var valueRandom = OriginalRandom.FromState((uint)club.Index);
         var wealth = marks * FinanceRules.ThirdsPerMark

@@ -51,7 +51,7 @@ public class SpielkernQuellenTests
     /// Wie <see cref="Core_ohneSystemRandom_Typen"/> im Quelltext: kein <c>new Random(…)</c>, <c>System.Random</c>,
     /// <c>Random.Shared</c> oder <c>GameRandom</c> in <c>src/EishockeyManager.Core</c> und <c>src/EishockeyManager.UI</c>.
     /// Ausgenommen ist nur die Aufdeckreihenfolge der DEB-Pokal-Auslosung live (A271/A274, <c>DebCupDrawLive.cs</c>): Im Original
-    /// zieht sie aus dem gemeinsamen rand-Strom, sobald der Spieler „live“ wählt (analyse/zufall-zugkarte.md Teil 4); wie die
+    /// zieht sie aus dem gemeinsamen rand-Strom, sobald der Spieler „live“ wählt (analyse/zufall-zugkarte.md); wie die
     /// Bildschirmregel dort gilt, entscheidet der Nutzer.
     /// </summary>
     [Fact]
