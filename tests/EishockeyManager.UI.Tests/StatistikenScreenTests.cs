@@ -149,7 +149,7 @@ public class StatistikenScreenTests
         (goalie.GoalsAgainst, goalie.GoalieMinutes) = (31, 845);
         var s = new PlayerRankingEntry(skater, game.Clubs[1], 1);
         var g = new PlayerRankingEntry(goalie, game.Clubs[1], 1);
-        const char f = UI.Screens.Competitions.CompetitionWidgets.FigureSpace;
+        const char f = UI.CompetitionWidgets.FigureSpace;
         Assert.Equal($"19({f}7/12)", PlayerStatisticsScreen.FirstColumn(s));
         Assert.Equal("0.46", PlayerStatisticsScreen.SecondColumn(s));
         Assert.Equal($"{f}31", PlayerStatisticsScreen.FirstColumn(g));
@@ -161,7 +161,7 @@ public class StatistikenScreenTests
     {
         var game = NewGame1();
         var row = new FairPlayRow(1, game.Clubs[3], 95, 8);
-        const char f = UI.Screens.Competitions.CompetitionWidgets.FigureSpace;
+        const char f = UI.CompetitionWidgets.FigureSpace;
         Assert.Equal("11.87 min.", FairplayScreen.PerGame(row));
         Assert.Equal($"{f}0.05 min.", FairplayScreen.PerGame(row with { PenaltyMinutes = 2, Games = 40 }));
         Assert.Equal(12, FairplayScreen.Table(game).Count);

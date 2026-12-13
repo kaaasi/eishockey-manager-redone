@@ -162,7 +162,7 @@ public sealed class PlayerInfoPopup
         {
             var r = Bar(i);
             // [ORIGINAL] Beschriftung zentriert um x + 0x2F, Grundlinie y + 1 = Balken − 2, Farbe 1, ohne Schatten (Datei 0x04C83–0x04CA8)
-            Competitions.CompetitionWidgets.Centered(s, mini, r.X + 0x2F, r.X + 0x2F, r.Y - 2, BarLabels[i], BarFrameColor, null);
+            CompetitionWidgets.Centered(s, mini, r.X + 0x2F, r.X + 0x2F, r.Y - 2, BarLabels[i], BarFrameColor, null);
             DrawBarPixels(s, r, lengths[i]);
         }
 

@@ -473,8 +473,8 @@ public sealed class SetupScreen : Screen
         }
         // [ORIGINAL] em.exe Datei 0x28CF8–0x28D43: 0x30:0x885 mit x 188 … 319, Grundlinie 214 und 222, Farbe 0, ohne
         // Schatten (Vorlage speedrun_t1_00056).
-        Competitions.CompetitionWidgets.Centered(s, Assets.Mini, HintX1, HintX2, 214, "Suchen Sie sich einen", Colors.Black, null);
-        Competitions.CompetitionWidgets.Centered(s, Assets.Mini, HintX1, HintX2, 222, "passenden Kopf aus.", Colors.Black, null);
+        CompetitionWidgets.Centered(s, Assets.Mini, HintX1, HintX2, 214, "Suchen Sie sich einen", Colors.Black, null);
+        CompetitionWidgets.Centered(s, Assets.Mini, HintX1, HintX2, 222, "passenden Kopf aus.", Colors.Black, null);
     }
 
     private void DrawClubPicker(Surface s)

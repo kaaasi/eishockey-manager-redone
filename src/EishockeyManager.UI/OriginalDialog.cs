@@ -160,13 +160,13 @@ public sealed class OriginalDialog
 
     /// <summary>
     /// Textzeile zentriert mit Schatten (1 Pixel rechts unten). Zahlen mit Mindestbreite enthalten
-    /// <see cref="Screens.Competitions.CompetitionWidgets.FigureSpace"/>: unsichtbar, so breit wie „0“ (`file43_5`).
+    /// <see cref="CompetitionWidgets.FigureSpace"/>: unsichtbar, so breit wie „0“ (`file43_5`).
     /// </summary>
     private static void DrawLine(Surface s, Assets a, int top, string text)
     {
-        var x = TitleCenter - Screens.Competitions.CompetitionWidgets.Width(a.Mini, text) / 2;
-        Screens.Competitions.CompetitionWidgets.Draw(s, a.Mini, x + 1, top + 1, text, Colors.Black);
-        Screens.Competitions.CompetitionWidgets.Draw(s, a.Mini, x, top, text, Colors.White);
+        var x = TitleCenter - CompetitionWidgets.Width(a.Mini, text) / 2;
+        CompetitionWidgets.Draw(s, a.Mini, x + 1, top + 1, text, Colors.Black);
+        CompetitionWidgets.Draw(s, a.Mini, x, top, text, Colors.White);
     }
 
     private void Symbol(Surface s, Assets a, Rect field)

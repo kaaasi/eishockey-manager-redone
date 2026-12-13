@@ -569,7 +569,7 @@ public sealed class SaveLoadScreen : Screen
         Widgets.Frame(s, Assets, TitleFrame, FrameStyle.Orange, Fill);
         // [ORIGINAL] Datei 0x5BA46 (Speichern) / 0x5C448 (Laden): 0x30:0x885 zentriert zwischen x 0x5C und 0xEA, Grundlinie 0x1D,
         // Farbe 7, Schatten 1.
-        Competitions.CompetitionWidgets.Centered(s, Assets.Bold, 0x5C, 0xEA, 0x1D,
+        CompetitionWidgets.Centered(s, Assets.Bold, 0x5C, 0xEA, 0x1D,
             Mode == SaveLoadMode.Load ? "Laden" : "Speichern", Colors.White, 1);
 
         Widgets.Frame(s, Assets, ListFrame, FrameStyle.Orange, Fill);

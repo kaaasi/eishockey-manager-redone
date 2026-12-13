@@ -80,7 +80,7 @@ public static class Widgets
         s.Blit(a.Image(2), new Rect(17, pressed ? 191 : 179, ButtonWidth, ButtonHeight), x, y);
         for (var i = 0; i < 4; i++)
             s.Set(x + i / 2 * 56, y + i % 2 * 11, corners[i]);
-        Screens.Competitions.CompetitionWidgets.Centered(s, a.Mini, x, x + 59, y + 7, text, ButtonTextColor, ButtonTextShadow);
+        CompetitionWidgets.Centered(s, a.Mini, x, x + 59, y + 7, text, ButtonTextColor, ButtonTextShadow);
     }
 
     /// <summary>Beschriftung der grauen Knöpfe (0x4BFF2): Farbe 0x1D, Schatten 1.</summary>

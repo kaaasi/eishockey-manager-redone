@@ -117,7 +117,7 @@ public class SpieleLaufenOriginalTests
                     maxYOfS = Math.Max(maxYOfS, y);
         Assert.Equal(80, maxYOfS);
         // zentriert x 0–319: x = 0 + 319 / 2 − Breite / 2 (0x0B6D9, beide Hälften abgerundet); Text ohne Rand rechts
-        var width = Screens.Competitions.CompetitionWidgets.Width(d.Host.Assets.Bold, "Spiele laufen");
+        var width = CompetitionWidgets.Width(d.Host.Assets.Bold, "Spiele laufen");
         Assert.Equal(319 / 2 - width / 2, minX);
         // Schatten Farbe 0 rechts unten neben der letzten Spalte des Texts
         var shadowFound = false;
