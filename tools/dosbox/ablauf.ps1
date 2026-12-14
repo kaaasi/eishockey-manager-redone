@@ -40,7 +40,7 @@ foreach ($p in @($SaveGame | Where-Object { $_ }) + @($DosBox, (Join-Path $GameD
 Assert-EmStartValues $DosDate $DosTime @($GameData, $OutDir)
 
 # Schrittliste lesen und vorab prüfen (Tippfehler sollen nicht erst nach dem Laden auffallen).
-$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1 }
+$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1; zustand = 1 }
 $steps = @()
 $n = 0
 foreach ($raw in Get-Content -Encoding UTF8 $file) {
@@ -192,6 +192,15 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
                 }
                 'film'   { Invoke-Film $game $a[0] ([int]$a[1]) }
                 'sichern' { Invoke-Save $game $a[0] }
+                'zustand' {
+                    # Nur lesen (ReadProcessMemory): Sitzungskennung, rand- und lrandom-Zustand wie srand-probe.ps1.
+                    $live = @(Read-EmDgroup $game.Proc.Id @(0x2C4, 0x5984, 0xE017) |
+                        Where-Object { -not ($_.'0x2C4' -eq 0 -and $_.'0x5984' -eq 1) })
+                    if ($live.Count -ne 1) { throw "DGROUP nicht eindeutig: $($live.Count) Fundstellen mit Laufzeitwerten" }
+                    $row = "{0}`t{1}`t0x{2:X8}`t{3}" -f $a[0], $live[0].'0x2C4', $live[0].'0x5984', $live[0].'0xE017'
+                    Add-Content -Encoding UTF8 (Join-Path $OutDir 'zustand.txt') $row
+                    Write-Step "Zustand: $row"
+                }
                 'seiten' {
                     $btn = if ($a.Count -gt 2) { $a[2] } else { 'rechts' }
                     $x = if ($a.Count -gt 4) { [int]$a[3] } else { 160 }

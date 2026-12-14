@@ -1,0 +1,9 @@
+# Zustand der Zufallsströme vor und nach einem Tag (Verlaufsvergleich, verlauf-remake.ps1): DGROUP 0x2C4, 0x5984 (rand) und
+# 0xE017 (lrandom) im Hauptmenü nach dem Laden und nach dem Tag, nur lesen; Ergebnis zustand.txt. Wie tag-sichern, ohne Sichern.
+zustand geladen
+klick 294 53       # Vereinslogo: Tag weiter
+film tagesablauf 300
+seiten tag 40      # Seiten nach dem Tag bis zum Hauptmenü
+warte Hauptmenue
+pause 1000
+zustand tag
