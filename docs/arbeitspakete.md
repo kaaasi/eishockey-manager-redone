@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 32 – Emulator-Abgleich P2 (Plan 14.12.2026, Entscheidungen 14.12.2026, Go ausstehend)
+## Aktuelle Runde: Runde 32 – Emulator-Abgleich P2 (Plan 14.12.2026, Entscheidungen und Go 14.12.2026)
 
 Runde 31 abgeschlossen am 14.12.2026: [archiv/runde-31.md](archiv/runde-31.md). Auftrag:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) P2 (R30-D5 = A: Runde 32 P2), R30-D4 = A (Harness außerhalb der
@@ -112,7 +112,8 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
 disjunkt). Welle 2 nach Merge von `dosbox-debug` (Code-PR und Mitschnitte im Referenz-Repo): `spiel-zuege`, `hok-felder-2`
 Teile 2–3, `approx-inventur`. Welle 3: `dosbox-verlauf` Teil 3 (lokal) und
 `p3-reste`. **Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
-sonst Reihenfolge der Fertigstellung (`prozess/anhang.md` F). Start erst nach Go des Nutzers und Merge des Plans.
+sonst Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 14.12.2026** für alle Spuren von Runde 32 samt
+Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
 | Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
 |---|---|---|---|---|
@@ -153,7 +154,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1).
 
-- **Status:** offen (Go ausstehend).
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Spur `laden-zuege` – Züge nach dem Laden (Welle 1, #1290)
 
@@ -163,7 +164,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, Zugstellen der beiden Schritte (nur Aufruf), Tests dazu. Nicht
   `OriginalExport*.cs`, keine Feldkarte.
 - **Abnahme:** Abnahme aus #1290; Rückschaltprobe; `--schnell`.
-- **Status:** offen (Go ausstehend).
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Spur `hok-felder-2` – Rundreise nach Spieltagen und Rest (Welle 1/2, #1294, #1279, R31-D4 = B)
 
@@ -176,7 +177,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   Reste, `formate/spielstand-original.md`, `OriginalExportRoundTripTests.cs` und Tests dazu).
 - **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
-- **Status:** offen (Go ausstehend).
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Spur `spiel-zuege` – Spieltag zugexakt (Welle 2, #1291–#1293)
 
@@ -188,7 +189,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   nicht `tools/dosbox/**`.
 - **Abnahme:** Zugfolge des Remakes gleich dem Mitschnitt für die Ligaspiele von Tag 1–8 und das Pokalspiel von Tag 5; Verlauf Tag 1–8 in
   `verlauf-tag` (Szenario) mit gleichen Zuständen, soweit in der Cloud messbar; Mehrsaisonprobe; Abdrücke neu; `--schnell`.
-- **Status:** offen (Go ausstehend).
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Spur `approx-inventur` – Liste aller `[APPROX]` (Welle 2, R32-D3 = B)
 
@@ -196,7 +197,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   2. Gruppierung nach Bereich, Vorschlag der Reihenfolge für spätere Runden (Bezug #1276).
 - **Dateien:** `docs/analyse/approx-inventur.md` und `.csv` (neu). Kein Code.
 - **Abnahme:** Zahl der Zeilen = Zahl der Marken am Base-Head (Skript im PR); Review Sonnet 5.5.
-- **Status:** offen (Go ausstehend).
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Spur `dosbox-verlauf` – Teil 3 Nachmessung (Welle 3, lokal JK-NUC6CAY)
 
@@ -204,14 +205,14 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   V-01–V-03; Bericht in `analyse/dosbox-verlauf.md`; Abweichungen als Issues.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, Szenario `verlauf-tag` (nur #1296 V-03).
 - **Abnahme:** Abnahme D4; Review Sonnet 5.5.
-- **Status:** offen (Go ausstehend); Kurzaufruf „Lokale Session“ nach Merge der Welle 2.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans); Kurzaufruf „Lokale Session“ nach Merge der Welle 2.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 3)
 
 - **Inhalt:** #1187, #1221, #1272 P3-3 und die P3 der Runde; #1189 und #1288 nur mit Windows-Probe (sonst lokale Session).
 - **Dateien:** je Issue; gemeinsame Dateien nur minimal.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** offen (Go ausstehend).
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
