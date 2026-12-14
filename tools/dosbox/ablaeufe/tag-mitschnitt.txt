@@ -1,0 +1,10 @@
+# Mitschnitt eines Tags im Debugger (ablauf.ps1 -Mitschnitt): Zustand der Zufallsströme im Hauptmenü nach dem Laden und nach
+# dem Tag (wie tag-zustand), danach sichern (Bytegleichheit mit dem Verlauf von tage-sichern.ps1 prüfen).
+zustand geladen
+klick 294 53       # Vereinslogo: Tag weiter
+film tagesablauf 300
+seiten tag 40      # Seiten nach dem Tag bis zum Hauptmenü
+warte Hauptmenue
+pause 1000
+zustand tag
+sichern tag

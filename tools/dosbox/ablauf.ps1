@@ -26,12 +26,17 @@ param(
     [string]$DosTime = '08:00:10',
     [int]$MaxAttempts = 5,
     # Nichts laden: die Schritte beginnen in der Spielvorbereitung (neues Spiel)
-    [switch]$OhneLaden
+    [switch]$OhneLaden,
+    # Zufallszüge im DOSBox-Debugger mitschneiden (mitschnitt.ps1): DOSBox mit Debugger, Ergebnis mitschnitt_lauf<n>.tsv
+    [switch]$Mitschnitt
 )
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'EmDosBox.psm1') -Force
 
+if ($Mitschnitt -and -not $PSBoundParameters.ContainsKey('DosBox')) {
+    $DosBox = Join-Path $env:LOCALAPPDATA 'Programs\DOSBox Staging\dosbox_with_debugger.exe'
+}
 $file = if (Test-Path $Ablauf) { $Ablauf } else { Join-Path $PSScriptRoot "ablaeufe\$Ablauf.txt" }
 if (-not $OhneLaden -and -not $SaveGame) { throw '-SaveGame fehlt (oder -OhneLaden angeben)' }
 foreach ($p in @($SaveGame | Where-Object { $_ }) + @($DosBox, (Join-Path $GameData 'em.exe'), $file)) {
@@ -98,6 +103,7 @@ function Invoke-Film($Game, [string]$Name, [int]$MaxSec, [int]$QuietSec = 4) {
     while ($sw.Elapsed.TotalSeconds -lt $MaxSec) {
         $cur = Get-EmFrame $Game.Window
         if ($prev -and (Compare-EmFrame $cur $prev) -gt 0) { $quiet.Restart() }
+        if (Test-EmBusy) { $quiet.Restart(); $sw.Restart() }
         if (-not $last -or (Compare-EmFrame $cur $last) -gt 3000) {
             $k++; Save-EmWindowImage $Game.Window (Join-Path $OutDir ('{0}_{1:D2}.png' -f $Name, $k)); $last = $cur
             $s = Get-EmScreen $cur
@@ -165,7 +171,17 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
     $state = @{}
     try {
         $game = Start-EmGame -SaveGame $SaveGame -GameData $GameData -DosBox $DosBox -Run (Join-Path $OutDir "lauf$attempt") `
-            -DosDate $DosDate -DosTime $DosTime -NoLoad:$OhneLaden -State $state -Log { param($t) Write-Step "Lauf ${attempt}: $t" }
+            -DosDate $DosDate -DosTime $DosTime -NoLoad:$OhneLaden -State $state -Log { param($t) Write-Step "Lauf ${attempt}: $t" } `
+            -Debugger:$Mitschnitt -DebuggerReady $(if ($Mitschnitt) { Join-Path $OutDir "mitschnitt_lauf$attempt.tsv.status" } else { '' }) `
+            -OnStart $(if ($Mitschnitt) { {
+                param($proc)
+                $tsv = Join-Path $OutDir "mitschnitt_lauf$attempt.tsv"
+                $state.Treiber = Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile',
+                    '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'mitschnitt.ps1'), '-DosPid', $proc.Id,
+                    '-Out', $tsv, '-EmExe', (Join-Path $GameData 'em.exe'))
+                Set-EmBusyFile "$tsv.status"
+                Write-Step "Mitschnitt: $tsv"
+            } } else { $null })
         if (-not $game) {
             Save-EmWindowImage $state.Window (Join-Path $OutDir "handbuchfrage_lauf$attempt.png")
             Write-Step 'Handbuchfrage – Neustart'
@@ -219,6 +235,10 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
     }
     finally {
         if ($state.Proc -and -not $state.Proc.HasExited) { Stop-Process -Id $state.Proc.Id -Force }
+        if ($state.Treiber) {
+            if (-not $state.Treiber.WaitForExit(30000)) { Stop-Process -Id $state.Treiber.Id -Force; Write-Step 'Mitschnitt-Treiber beendet (Zeit)' }
+            else { Write-Step "Mitschnitt-Treiber Rückgabe $($state.Treiber.ExitCode)" }
+        }
     }
 }
 

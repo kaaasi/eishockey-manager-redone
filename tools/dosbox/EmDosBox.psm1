@@ -22,9 +22,32 @@ public static class EmWin {
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  public static uint ProcessOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return p; }
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  // Sichtbares Fenster des Prozesses, dessen Titel nicht 'skip' ist (Debugger-Build: Spielfenster neben dem Debugger „PDCurses“).
+  public static IntPtr WindowOf(int pid, string skip) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p != (uint)pid || !IsWindowVisible(h)) return true;
+      var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256);
+      if (sb.Length == 0 || sb.ToString() == skip) return true;
+      found = h; return false;
+    }, IntPtr.Zero);
+    return found;
+  }
   static void Send(INPUT i) { SendInput(1, new[] { i }, Marshal.SizeOf(typeof(INPUT))); }
   public static void Key(ushort scan, bool ext, bool up) {
     INPUT k = new INPUT { type = 1 }; k.u.ki.scan = scan; k.u.ki.flags = 0x0008u | (ext ? 1u : 0u) | (up ? 2u : 0u); Send(k);
+  }
+  public static void VKey(ushort vk, ushort scan, bool up) {
+    INPUT k = new INPUT { type = 1 }; k.u.ki.vk = vk; k.u.ki.scan = scan; k.u.ki.flags = up ? 2u : 0u; Send(k);
   }
   public static void Button(bool right, bool up) {
     INPUT m = new INPUT { type = 0 }; m.u.mi.flags = right ? (up ? 0x10u : 0x08u) : (up ? 0x04u : 0x02u); Send(m);
@@ -151,6 +174,7 @@ function Get-EmWindowBitmap([IntPtr]$Window) {
 
 # Spielbild 320 × 240 aus dem Fensterbild (Mitte jedes Spielpixels abgetastet) als Feld von RGB-Werten.
 function Get-EmFrame([IntPtr]$Window) {
+    $Window = Resolve-EmWindow $Window
     $vp = Get-EmViewport $Window
     $wr = New-Object EmWin+RECT
     [EmWin]::GetWindowRect($Window, [ref]$wr) | Out-Null
@@ -170,15 +194,47 @@ function Save-EmWindowImage([IntPtr]$Window, [string]$Path) {
 
 $script:Scale = $null   # Host-Zähler je Spielpixel (x, y)
 $script:Pos = $null     # vermutete Spielposition des Zeigers
+$script:Game = $null
 $script:Window = [IntPtr]::Zero   # DOSBox-Fenster des laufenden Starts (Start-EmGame); Ziel jeder Eingabe
 
 # SendInput geht an das Fenster im Vordergrund: vor jedem Klick und jeder Taste prüfen, dass es DOSBox ist. Sonst landen
 # Eingaben in einem anderen Programm; der Lauf bricht mit Meldung ab.
+# Kennung des Spielfensters: Hat SDL es neu angelegt (Debugger-Build, Wechsel der Bildschirmart), das neue übernehmen.
+function Resolve-EmWindow([IntPtr]$Window) {
+    if ([EmWin]::IsWindow($Window) -or -not $script:Game -or $Window -ne $script:Game.Window) { return $Window }
+    $now = [EmWin]::WindowOf($script:Game.Proc.Id, 'PDCurses')
+    if ($now -eq [IntPtr]::Zero) { return $Window }
+    $script:Game.Window = $now; $script:Window = $now
+    return $now
+}
+
 function Assert-EmFocus {
     # Ohne Fenster (außerhalb von Start-EmGame) gibt es kein sicheres Ziel: abbrechen statt blind einzugeben.
     if ($script:Window -eq [IntPtr]::Zero) { throw 'Kein DOSBox-Fenster (Eingabe außerhalb von Start-EmGame)' }
-    if ([EmWin]::GetForegroundWindow() -ne $script:Window) {
-        throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)'
+    $fg = [EmWin]::GetForegroundWindow()
+    if ($fg -ne $script:Window -and $fg -ne [IntPtr]::Zero -and
+        [EmWin]::ProcessOf($fg) -eq [EmWin]::ProcessOf($script:Window)) {
+        # Debugger-Build: SDL legt das Spielfenster beim Wechsel der Bildschirmart neu an (neue Kennung), und das
+        # Debugger-Fenster desselben Prozesses kann sich nach vorn holen. Das sichtbare Spielfenster übernehmen.
+        $now = [EmWin]::WindowOf([EmWin]::ProcessOf($script:Window), 'PDCurses')
+        if ($now -ne [IntPtr]::Zero -and $now -ne $script:Window) {
+            $script:Window = $now
+            if ($script:Game) { $script:Game.Window = $now }
+        }
+        # Windows gibt den Vordergrund nur nach einer Eingabe ab: Alt tippen (geht an das Fenster desselben Prozesses vorn).
+        for ($i = 0; $i -lt 5 -and $fg -ne $script:Window; $i++) {
+            [EmWin]::VKey(0x12, 0x38, $false); [EmWin]::VKey(0x12, 0x38, $true)
+            [EmWin]::SetForegroundWindow($script:Window) | Out-Null; Start-Sleep -Milliseconds 150
+            $fg = [EmWin]::GetForegroundWindow()
+        }
+    }
+    if ($fg -ne $script:Window) {
+        $t = ''
+        if ($fg -ne [IntPtr]::Zero) {
+            $fp = Get-Process -Id ([EmWin]::ProcessOf($fg)) -ErrorAction SilentlyContinue
+            $t = " (vorn: Prozess $([EmWin]::ProcessOf($fg)) $($fp.ProcessName), Titel '$($fp.MainWindowTitle)')"
+        }
+        throw "DOSBox-Fenster ist nicht vorn (Fokus verloren)$t"
     }
 }
 
@@ -272,9 +328,22 @@ function Get-EmScreen([int[]]$Frame) {
 }
 
 # Wartet, bis einer der Bildschirme erscheint; gibt dessen Namen zurück oder wirft nach Ablauf.
+# Mitschnitt im Debugger (mitschnitt.ps1): Jeder Halt friert die Emulation ein, ein Tag läuft dann viele Minuten. Solange
+# der Treiber Halte meldet (Zähler in der Statusdatei ändert sich), gilt das Spiel als beschäftigt: Wartezeiten laufen nicht
+# ab und ein Bild gilt nicht als ruhig.
+$script:BusyFile = $null; $script:BusyCount = ''; $script:BusyAt = [Diagnostics.Stopwatch]::StartNew()
+function Set-EmBusyFile([string]$Path) { $script:BusyFile = $Path; $script:BusyCount = ''; $script:BusyAt.Restart() }
+function Test-EmBusy([double]$QuietSec = 2.0) {
+    if (-not $script:BusyFile) { return $false }
+    $c = try { [IO.File]::ReadAllText($script:BusyFile) } catch { $script:BusyCount }
+    if ($c -ne $script:BusyCount) { $script:BusyCount = $c; $script:BusyAt.Restart() }
+    return $script:BusyAt.Elapsed.TotalSeconds -lt $QuietSec
+}
+
 function Wait-EmScreen([IntPtr]$Window, [string[]]$Names, [int]$TimeoutSec = 30) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.Elapsed.TotalSeconds -lt $TimeoutSec) {
+        if (Test-EmBusy) { $sw.Restart() }
         $s = Get-EmScreen (Get-EmFrame $Window)
         if ($s -and $Names -contains $s) { return $s }
         Start-Sleep -Milliseconds 400
@@ -330,6 +399,7 @@ function Wait-EmStable([IntPtr]$Window, [int]$TimeoutSec = 30, [int[]]$Unlike = 
         Start-Sleep -Milliseconds $StepMs
         $cur = Get-EmFrame $Window
         $changed = ($null -eq $Unlike) -or ((Compare-EmFrame $cur $Unlike) -gt $MinDiff)
+        if (Test-EmBusy) { $sw.Restart(); $prev = $cur; continue }
         if ($changed -and (Compare-EmFrame $cur $prev) -eq 0) { return , $cur }
         $prev = $cur
     }
@@ -401,7 +471,11 @@ function Start-EmGame {
         # Ohne Laden: zurück in der Spielvorbereitung (Maus geeicht), z. B. für Abläufe eines neuen Spiels.
         [switch]$NoLoad,
         # Wartezeit zwischen erkanntem Titelbild und Klick (ms); verschiebt srand Nr. 2 (docs/analyse/dosbox-verlauf.md).
-        [int]$TitleDelayMs = 500
+        [int]$TitleDelayMs = 500,
+        # DOSBox mit Debugger (Spielfenster neben dem Debugger-Fenster): $OnStart bekommt den DOSBox-Prozess, sobald er läuft;
+        # Alt+Pause bricht nach dem Titelbild in den Debugger ein; weiter, sobald die Datei $DebuggerReady „laeuft“ meldet
+        # (mitschnitt.ps1).
+        [switch]$Debugger, [scriptblock]$OnStart = $null, [string]$DebuggerReady = ''
     )
     $name = if ($NoLoad) { '' } else { [IO.Path]::GetFileName($SaveGame) }
     if (-not $NoLoad -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
@@ -424,9 +498,16 @@ function Start-EmGame {
     & $Log 'DOSBox starten'
     $proc = Start-Process $DosBox -ArgumentList "--noprimaryconf --nolocalconf --conf `"$Run\em.conf`"" -PassThru
     $State.Proc = $proc
+    if ($OnStart) { & $OnStart $proc }
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    while ($proc.MainWindowHandle -eq 0 -and $sw.Elapsed.TotalSeconds -lt 20) { Start-Sleep -Milliseconds 200; $proc.Refresh() }
-    $h = $proc.MainWindowHandle
+    $h = [IntPtr]::Zero
+    while ($h -eq 0 -and $sw.Elapsed.TotalSeconds -lt 20) {
+        Start-Sleep -Milliseconds 200; $proc.Refresh()
+        $h = if ($Debugger) { [EmWin]::WindowOf($proc.Id, 'PDCurses') } else { $proc.MainWindowHandle }
+    }
+    if ($Debugger -and $h -ne 0) {
+        [EmWin]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 300
+    }
     if ($h -eq 0) { throw 'DOSBox-Fenster erscheint nicht' }
     $State.Window = $h
     $script:Window = $h
@@ -436,7 +517,31 @@ function Start-EmGame {
     $s = Wait-EmScreen $h @('Titel', 'Handbuchfrage') 40
     if ($s -eq 'Handbuchfrage') { return $null }
     & $Log 'Titelbild'
-    Start-Sleep -Milliseconds $TitleDelayMs
+    $delay = $TitleDelayMs
+    if ($Debugger -and $DebuggerReady) {
+        # Einbruch erst nach erkanntem Titelbild: im Halt steht die emulierte Zeit, der Abstand Titelbild → Klick (und damit
+        # srand Nr. 2) bleibt wie ohne Debugger. Früher eingebrochen, stünde das Titelbild beim Weiterlaufen schon und würde
+        # später erkannt (srand Nr. 2 eine Sekunde später).
+        Assert-EmFocus
+        # Alt+Pause; SDL erkennt Pause am Scancode 0x45, Alt am Scancode 0x38. Der Treiber erkennt den Halt (auch wenn er
+        # EM.EXE erst danach findet), setzt die Haltepunkte und läuft mit F5 weiter („laeuft“).
+        [EmWin]::VKey(0x12, 0x38, $false); [EmWin]::VKey(0x13, 0x45, $false); Start-Sleep -Milliseconds 80
+        [EmWin]::VKey(0x13, 0x45, $true); [EmWin]::VKey(0x12, 0x38, $true)
+        & $Log 'Debugger: Einbruch mit Alt+Pause'
+        $w = [Diagnostics.Stopwatch]::StartNew()
+        while ((Get-Content -Raw -ErrorAction SilentlyContinue $DebuggerReady) -ne 'laeuft') {
+            if ($w.Elapsed.TotalSeconds -gt 60) { throw 'Mitschnitt-Treiber setzt nach dem Einbruch nicht fort' }
+            Start-Sleep -Milliseconds 10
+        }
+        $resume = [Diagnostics.Stopwatch]::StartNew()
+        # Das Loslassen von Alt erreicht im Halt den DOS-Rechner nicht (BIOS 0x417 Bit 3 bliebe gesetzt): einmal Alt tippen.
+        [EmWin]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 100; Assert-EmFocus
+        [EmWin]::VKey(0x12, 0x38, $false); Start-Sleep -Milliseconds 60; [EmWin]::VKey(0x12, 0x38, $true)
+        & $Log 'Debugger: Haltepunkte gesetzt, Emulation läuft'
+        # Laufzeit vor dem Halt (≈ 0,1 s) und seit dem Weiterlaufen von der Pause abziehen.
+        $delay = [Math]::Max(0, $TitleDelayMs - 100 - [int]$resume.ElapsedMilliseconds)
+    }
+    Start-Sleep -Milliseconds $delay
     Assert-EmFocus
     & $Log 'Klick aufs Titelbild'
     [EmWin]::Button($false, $false); Start-Sleep -Milliseconds 150; [EmWin]::Button($false, $true)
@@ -465,7 +570,8 @@ function Start-EmGame {
 
     Wait-EmScreen $h @('Hauptmenue') 40 | Out-Null
     & $Log 'Hauptmenü'
-    [pscustomobject]@{ Proc = $proc; Window = $h; Run = $Run; Captures = "$Run\bilder"; Name = $name }
+    $script:Game = [pscustomobject]@{ Proc = $proc; Window = $h; Run = $Run; Captures = "$Run\bilder"; Name = $name }
+    $script:Game
 }
 
 Export-ModuleMember -Function *-Em*
