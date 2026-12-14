@@ -54,10 +54,11 @@ public class RngTwinProbeTests
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
-    [InlineData(false, 3, "6D9E75CE4D7A1E0D")]
-    [InlineData(true, 3, "B17F51E1F2B75A5E")]
-    [InlineData(false, 11, "3C0DC691A9C7B968")]
-    [InlineData(true, 11, "BC9BEE8ED813BBF5")]
+    // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
+    [InlineData(false, 3, "88D9956C5C0F63F7")]
+    [InlineData(true, 3, "68946E303221AFB4")]
+    [InlineData(false, 11, "A8ADDDFFEFA35B68")]
+    [InlineData(true, 11, "B40DD4504C72133F")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -68,8 +69,9 @@ public class RngTwinProbeTests
     // Sollwerte: Länder- und Ligamischung des Programmstarts aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17);
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
-    [InlineData(false, "0E05879731A9E2B3")]
-    [InlineData(true, "536FB7742D5A484B")]
+    // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
+    [InlineData(false, "50BC7BE6B3122E5F")]
+    [InlineData(true, "18A1BF99B43C8703")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

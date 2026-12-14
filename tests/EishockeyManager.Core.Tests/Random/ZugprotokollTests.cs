@@ -96,6 +96,37 @@ public class ZugprotokollTests
             d => Assert.Equal(DrawSource.LRandom, d.Source)); // 0x9D1B(10): 608 lrandom-Züge
     }
 
+    /// <summary>
+    /// Ende des Saisonwechsels (Zugkarte Schritt 15): em.exe schließt zuerst die Sommerpause ab (Tagesabschluss je Kalendertag,
+    /// Aufruf Datei 0x56512), lost dann den Europapokal (0x565FF) und den DEB-Pokal (0x56609) aus und trägt zuletzt je Manager die
+    /// Bestenliste ein und würfelt die Werbeangebote (0x56647, 0x56650). Belegt mit
+    /// <c>tools/reverse-engineering/abweichungen/f08_sommerpause.py</c> (Aufrufprotokoll bis 0x56669). Die Sommerpause zieht selbst
+    /// aus dem gemeinsamen Strom; früher ausgeloste Pokale bekämen andere Paarungen.
+    /// </summary>
+    [Fact]
+    public void Saisonwechsel_PokaleNachDerSommerpause_VorBestenlisteUndWerbung()
+    {
+        var game = TestGames.Create();
+        for (var i = 0; i < 4000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
+        {
+            TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
+            game.Continue();
+        }
+        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.NotNull(game.EuropeanCup);
+        Assert.NotNull(game.DebCup);
+
+        using var log = Draws.Record();
+        game.StartNextSeason();
+
+        string[] order = [DrawScopes.SummerBreak, DrawScopes.EuropeanCupDraw, DrawScopes.DebCupDraw, DrawScopes.HighscoreSponsors];
+        var sub = WithoutComputerSquads(log.Entries)
+            .Where(d => Top(d) == DrawScopes.SeasonChange && d.Scope.Contains('/'))
+            .Select(d => d.Scope.Split('/')[1])
+            .Where(order.Contains);
+        Assert.Equal(order, Collapse(sub));
+    }
+
     private static List<DrawRecord> WithoutComputerSquads(IEnumerable<DrawRecord> entries) =>
         entries.Where(e => !e.Scope.Split('/').Contains(GameState.ComputerSquadScope)).ToList();
 

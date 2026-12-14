@@ -166,6 +166,9 @@ public sealed partial class GameState
         // (Datei 0x564D2–0x56593) nach dem Saisonende der Kader (0x26F20, Datei 0x5645D) und vor den Werbeangeboten des
         // Saisonbeginns (0x3FB47, Datei 0x56650): je Kalendertag Stadionbau, Tagesabschluss 0x3ED01 und Heilung.
         RunSummerBreak();
+        // [ORIGINAL] Datei 0x565F6–0x56609: WM, Europapokal und DEB-Pokal beginnen nach der Sommerpause (Tagesabschluss Aufruf
+        // 0x56512) und vor Bestenliste und Werbung (0x56647, 0x56650); die Sommerpause zieht selbst aus dem gemeinsamen Strom.
+        StartCompetitionSeasons(); // (Cups.GameState.cs)
         StartSponsorSeason();
     }
 }

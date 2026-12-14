@@ -106,8 +106,10 @@ public sealed partial class GameState
     internal void StartCompetitionSeasons()
     {
         WorldCup?.StartSeason(this);
-        DrawEuropeanCup();
-        DrawDebCup();
+        using (Draws.Scope(DrawScopes.EuropeanCupDraw))
+            DrawEuropeanCup();
+        using (Draws.Scope(DrawScopes.DebCupDraw))
+            DrawDebCup();
         foreach (var competition in Competitions)
             if (competition is not (Core.DebCup or Core.EuropeanCup or Core.WorldCup))
                 competition.StartSeason(this);

@@ -279,7 +279,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // Saat 2 statt 51 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 51 hält der passive Manager zu wenige Schritte (Vorbedingung), 2 erfüllt sie passiv und aktiv. Die Probe hängt an der Saat.
         // Saat 4: Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; unter 1–6 erfüllen nur 4 und 6 die Vorbedingung passiv und aktiv (bei 2 passiv 139 Schritte). Die Probe hängt an der Saat.
         // Saat 3 statt 4: alle übrigen Zugstellen ziehen aus dem rand-Strom; bei 4 hält der passive Lauf nur 140 Schritte, 1 und 2 ebenfalls zu kurz.
-        var game = TestGames.Create(3);
+        // Saat 8 statt 3: Europapokal und DEB-Pokal losen nach der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609); bei 3 hält der
+        // passive Lauf nur 130 Schritte, unter 1–12 erreichen nur 8, 9 und 11 passiv und aktiv mehr als 200. Die Probe hängt an der Saat.
+        var game = TestGames.Create(8);
         var changes = 0;
         var steps = 0;
         var values = new HashSet<int>();

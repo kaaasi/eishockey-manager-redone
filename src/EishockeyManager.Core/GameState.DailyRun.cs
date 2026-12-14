@@ -415,6 +415,7 @@ public sealed partial class GameState
     /// </summary>
     private void RunSummerBreak()
     {
+        using var scope = Draws.Scope(DrawScopes.SummerBreak);
         foreach (var counter in SummerBreakCounters())
             RunSummerDay(counter);
     }
