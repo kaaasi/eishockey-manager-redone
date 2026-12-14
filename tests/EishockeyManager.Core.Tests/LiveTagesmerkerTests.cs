@@ -88,6 +88,14 @@ public sealed class LiveTagesmerkerTests
         rinkDay.Finish();
     }
 
+    /// <summary>
+    /// FILE09 mit Saat 26 ohne den Wiedereintritt in den Managerzug: Der festgehaltene Spielausgang 5:3 gehört zum Zufallsstrom ohne
+    /// Wurf 0x54E71 und Faktor 0x44E3F.
+    /// </summary>
+    private static GameState Load() =>
+        GameState.ImportOriginal(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE09.HOK"))),
+            ClubDatabase.Load(TestGameData.Load()), 26, resumeTurn: false);
+
     /// <summary>Treiber ohne Eingriff, der die Paarungen der Manager ohne Reihe mitschreibt.</summary>
     private sealed class Probe : ILiveMatchDriver
     {
@@ -115,7 +123,7 @@ public sealed class LiveTagesmerkerTests
     [GameDataFact]
     public void File09_UnwatchedManagerPairing_UsesDayValue()
     {
-        var game = OriginalImport.Load(OriginalImportTests.OriginalSave("FILE09.HOK"), ClubDatabase.Load(TestGameData.Load()), 26);
+        var game = Load();
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = 0;
         game.ToggleWatch(game.Clubs[game.Managers[0].ClubIndex]);
@@ -139,7 +147,7 @@ public sealed class LiveTagesmerkerTests
     {
         GameState Run(bool driver)
         {
-            var game = OriginalImport.Load(OriginalImportTests.OriginalSave("FILE09.HOK"), ClubDatabase.Load(TestGameData.Load()), 26);
+            var game = Load();
             game.Options.MatchSpeed = 60;
             game.Options.LiveMode = 0;
             game.ToggleWatch(game.Clubs[game.Managers[0].ClubIndex]);

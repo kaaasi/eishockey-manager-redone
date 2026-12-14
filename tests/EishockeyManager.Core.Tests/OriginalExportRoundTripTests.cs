@@ -277,7 +277,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         var database = ClubDatabase.Parse(raw);
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK")));
         var game = GameState.ImportOriginal(original, database, Seed);
-        var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, Seed);
+        var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, Seed, resumeTurn: false);
 
         static List<string> Goalies(GameState g) =>
             [.. PlayerStatistics.Ranking(g, League.ZweiteLiga, SkaterRanking.Scorer).Where(e => e.IsGoalie)
@@ -316,7 +316,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         var database = ClubDatabase.Parse(raw);
         var originalFile = File.ReadAllBytes(OriginalImportTests.OriginalSave(file));
         var original = OriginalSaveGame.Read(originalFile);
-        var game = GameState.ImportOriginal(original, database, Seed);
+        // Stand des HOK ohne den Wiedereintritt in den Managerzug (Wurf des Listenwechsels 0x54E71 kann die Liste ändern).
+        var game = GameState.ImportOriginal(original, database, Seed, resumeTurn: false);
         var exportedFile = OriginalExport.Export(game, raw);
         var exported = OriginalSaveGame.Read(exportedFile);
         Assert.True(exported.ChecksumsValid);
@@ -430,7 +431,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         }
         Assert.Contains(expected, e => e.Salary % 3 != 0);
         Assert.Contains(expected, e => e.Premium % 3 != 0);
-        var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, Seed);
+        var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, Seed, resumeTurn: false);
         var actual = again.Clubs[again.Managers[0].ClubIndex].Players
             .Select(p => (p.Name, p.MonthlySalaryThirds, p.InsurancePremiumThirds)).OrderBy(e => e).ToList();
         Assert.Equal(expected.OrderBy(e => e).ToList(), actual);
@@ -497,7 +498,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     {
         var first = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         Assert.True(first.ChecksumsValid);
-        var again = GameState.ImportOriginal(first, database, Seed);
+        var again = GameState.ImportOriginal(first, database, Seed, resumeTurn: false);
         var second = OriginalSaveGame.Read(OriginalExport.Export(again, raw));
         var diff = new List<string>();
         foreach (var (block, _, data) in first.Blocks)

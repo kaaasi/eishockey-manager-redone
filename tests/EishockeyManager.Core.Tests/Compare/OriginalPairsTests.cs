@@ -98,6 +98,10 @@ public class OriginalPairsTests
                 // bei den Saaten 3 und 77 in der Abwehr-Kondition außerhalb (Original 10, Remake −6) – dasselbe Zufallsmuster wie
                 // LEER4.AttackCondition oben, kein neu eingetragener Originalwert.
                 new("Clubs[51 LEER4].TeamValues.DefenseCondition", Chance, Optional: true),
+                // Zufall: Nach dem Laden ziehen Wurf des Listenwechsels (Datei 0x54E71) und Faktor des Menüs (Datei 0x44E3F) zwei
+                // rand-Züge; bei Saat 2 wandern dadurch die Konditionswerte von NÜRNBERG anders (Original −9/−13, Remake 7/7) – ein
+                // Wert der Wanderung wie LEER4 oben, kein Befund.
+                new("Clubs[19 EHC 80 NÜRNBERG].TeamValues.*Condition", Chance, Optional: true),
                 // Zufall (A384/A670): Mit der Jugend nach den Menüs (Datei
                 // 0x55003–0x5502C) fallen bis zur Wanderung andere Würfe; SC PREUSSEN BERLIN liegt bei Saat 4711 in der Sturm-Kondition
                 // außerhalb (Original 1, Remake −15) – Wanderung wie bei LEER4 oben, kein neu eingetragener Originalwert.
