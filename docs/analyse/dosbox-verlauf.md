@@ -13,6 +13,9 @@ acht Stände bytegleich (`tage-sichern.ps1 … -Vergleich verlauf-a` → „alle
 Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/` (`TAG01.HOK` … `TAG08.HOK`, `verlauf.txt`), Beschreibung mit
 SHA-256 in `original/spielstaende/README.md` (kaaasi/eishockey-manager-referenz#54, gemergt).
 
+„Tag“ heißt hier ein Klick auf „Tag weiter“: Das Original läuft dann bis zum nächsten **Ereignistag** (Spiel, Pokal, Monatsabschluss),
+nicht einen Kalendertag weiter – Abstände 3, 4, 3, 2, 2, 3, 4, 3 Tage, „nächster Spieltag“ laut `hok dump` 2, 3, 4, 5, 5, 5, 6, 7.
+
 | Tag | Stand | Datum (`hok dump`) | Konto Manager 0 | Seiten nach dem Tag |
 |---:|---|---|---:|---|
 | 1 | `TAG01.HOK` | 13.09.1993 | 500.000 DM | Hauptmenü |
@@ -60,7 +63,7 @@ die Zugkarte (`re-zufall`). Die Spielstand-ID ändert sich bei jedem Sichern (�
   gültige Uhrzeit) und die Pfade für die Autoexec (keine Anführungszeichen, keine Zeilenumbrüche) – in `Start-EmGame` und vorab in
   allen drei Skripten. Gegenprobe: `13/10/1993`, `8:00`, `25:00:00`, Datum mit Zeilenumbruch und Pfad mit `"` werden abgelehnt.
 - **B4 Datum nach dem Laden:** EXPORT44 (`hok dump` 15.04.1994, Hauptmenü 16.04.) ist ein im Menü des Markierungstags gesicherter
-  Stand: Der Lader zählt dort einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, Markierung 255 am Tagesindex DGROUP 0xA969;
+  Stand: Der Lader zählt dort einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, Markierung 0 oder 255 am Tagesindex DGROUP 0xA969, Prüfung 0x54D5F–0x54D65;
   im Remake `Core/GameState.LoadQuirk.cs`). Normale Stände zeigen das Datum des Spielstands – im Verlauf FILE52 zeigt das Hauptmenü
   nach jedem Tag das Datum, das `hok dump` für den danach gesicherten Stand liest (z. B. Tag 1: „Mittwoch, 13. Sept. 1993“ /
   13.09.1993). README: Pflichtproben mit Markierungstag-Ständen erwarten `hok dump` + 1 Tag.
@@ -86,7 +89,7 @@ der aus demselben Startwert vorhergesagte lrandom-Zustand (Aufwärmen k + 370 Z�
 
 Startuhr `09/10/1993 08:00:10`, Zeiten in Wanduhr-Sekunden ab dem Start von DOSBox (Titelbild erkannt / Klick):
 
-| Läufe | Pause am Titel | Titelbild | Klick | rand 0x5984 | Startwert (5 Züge zurück) | `time(0)` | lrandom 0xE017 = Vorhersage |
+| Anzahl Läufe | Pause am Titel | Titelbild | Klick | rand 0x5984 | Startwert (5 Züge zurück) | `time(0)` | lrandom 0xE017 = Vorhersage |
 |---|---:|---|---|---|---|---|---|
 | 5 | 0,5 s | 4,4–6,2 s | 4,9–6,8 s | `0xB7F391E9` | `0x6C4C` (Aufwärmen 255) | Startuhr **+2 s** | 3.204.375 ja |
 | 1 | 3,0 s | 4,5 s | 7,6 s | `0x0A7F2E33` | `0x6C4E` (139) | +4 s | 1.576.983 ja |
@@ -101,13 +104,18 @@ Ergebnisse:
    selbst geht nicht ein (die DOS-Uhr läuft erst ab der Autoexec). Die Läufe von `tage-sichern` (29 Starts, alle Stände bytegleich)
    passen dazu.
 2. **Festnageln:** Der Zeitpunkt hängt an der emulierten Zeit zwischen Titelbild und Klick; die Klickpause legt ihn fest.
-   Mit 3,0 s lag der Klick an einer Sekundengrenze (einmal +4, zweimal +5), mit 0,5 s und 6,0 s nicht. Empfehlung: Standard
-   0,5 s beibehalten (`Start-EmGame -TitleDelayMs`) und den Startwert je Lauf mit `srand-probe.ps1` bzw. `Read-EmDgroup` prüfen;
-   für FILE52 und Startuhr 08:00:10 gilt **Startwert 0x6C4C = `time(0)` von 08:00:12**. Für Teil 2 heißt das: das Remake startet
-   den Zufall nach dem Laden aus `srand(time(08:00:12))`, nicht aus der Startuhr selbst.
-3. **Züge nach dem Laden:** Zwischen `srand` Nr. 2 und dem Hauptmenü liegen **5** rand-Züge, nicht 3 wie in der Zugkarte
-   („Spielstand geladen“: Aufwärmzahl, zwei Züge der Sitzungskennung) – zwei Züge mehr zwischen Laden und Hauptmenü, unbelegt wo
-   (Lader, Hauptschleife bis zum ersten Menü). Der lrandom-Zustand stimmt mit k + 370 Zügen genau (kein weiterer lrandom-Zug).
+   Mit 3,0 s lag der Klick an einer Sekundengrenze (einmal +4, zweimal +5), mit 0,5 s und 6,0 s nicht. „+2 s“ gilt also nur für
+   den Vorgabewert 0,5 s (`Start-EmGame -TitleDelayMs`) und ist nachgerechnet, nicht erzwungen: unter Last kann die Sekunde
+   kippen (Grenzfall erst bei ≈ 3 s, die Näherung „≈ 1,5 s + Pause“ stimmt für 6,0 s nicht). Deshalb läuft `srand-probe.ps1` in
+   jeder Sitzung vor dem Vergleich (Teil 2: 2 von 2 Läufen `0xB7F391E9`, also +2 s). Für FILE52 und Startuhr 08:00:10 gilt
+   **Startwert 0x6C4C = `time(0)` von 08:00:12**: Das Remake startet den Zufall nach dem Laden aus `srand(time(08:00:12))`,
+   nicht aus der Startuhr selbst. Der eigentliche Beleg der Wiederholbarkeit bleibt die Bytegleichheit der Stände.
+3. **Züge nach dem Laden:** Zwischen `srand` Nr. 2 und dem Hauptmenü liegen **5** rand-Züge. Das widerspricht der Zugkarte nicht:
+   Sie nennt 3 Züge bis zum Eintritt in die Hauptschleife (Aufwärmzahl, zwei Züge der Sitzungskennung); bis zum Hauptmenü ziehen
+   die Tagesfunktion 0x54C9F je Manager `random(0, M + 2)` (Datei 0x54E71) und der Menüaufbau `random(85, 115)` (Datei 0x44E3F) –
+   beide nur bei Ereignisbyte ∉ {0, 0xFF} (`analyse/zufall-zugkarte.md`, „Reihenfolge der Züge eines Tages“, Schritte 3 und 4).
+   Bei Ständen mit Markierungstag entfallen die zwei Züge: **die Zugzahl nach dem Laden ist nicht konstant** (Hinweis für den
+   Import im Remake). Der lrandom-Zustand stimmt mit k + 370 Zügen genau (kein weiterer lrandom-Zug).
 4. **Sitzungskennung:** Im Hauptmenü nach dem Laden steht in DGROUP 0x2C4 die Spielstand-ID des geladenen HOK (−22259 = FILE52,
    `hok dump`), nicht die gezogene Kennung (vorhergesagt −14216): Das Laden überschreibt sie. Ein danach gesicherter Stand trägt
    wieder eine andere ID (TAG01: −25525); woher, ist offen.

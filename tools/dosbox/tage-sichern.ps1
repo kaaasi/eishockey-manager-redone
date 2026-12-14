@@ -68,8 +68,11 @@ $current = $SaveGame
 for ($day = 1; $day -le $Tage; $day++) {
     $dir = Join-Path $OutDir ('tag{0:D2}' -f $day)
     Write-Step ("Tag {0}: {1} laden" -f $day, [IO.Path]::GetFileName($current))
+    # Windows PowerShell 5.1 lässt leere Argumente an externe Programme weg („-DosDate -DosTime …“ scheitert dann): leer als "".
+    $date = if ($DosDate) { $DosDate } else { '""' }
+    $time = if ($DosTime) { $DosTime } else { '""' }
     & powershell -NoProfile -ExecutionPolicy Bypass -File $ablaufScript -Ablauf $Ablauf -SaveGame $current -OutDir $dir `
-        -GameData $GameData -DosBox $DosBox -DosDate $DosDate -DosTime $DosTime -MaxAttempts $MaxAttempts
+        -GameData $GameData -DosBox $DosBox -DosDate $date -DosTime $time -MaxAttempts $MaxAttempts
     $saved = Join-Path $dir 'tag.HOK'
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $saved)) {
         Write-Step ("Tag {0} gescheitert (Rückgabe {1}); Protokoll: {2}" -f $day, $LASTEXITCODE, (Join-Path $dir 'protokoll.txt'))

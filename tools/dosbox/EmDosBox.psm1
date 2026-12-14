@@ -175,7 +175,9 @@ $script:Window = [IntPtr]::Zero   # DOSBox-Fenster des laufenden Starts (Start-E
 # SendInput geht an das Fenster im Vordergrund: vor jedem Klick und jeder Taste prüfen, dass es DOSBox ist. Sonst landen
 # Eingaben in einem anderen Programm; der Lauf bricht mit Meldung ab.
 function Assert-EmFocus {
-    if ($script:Window -ne [IntPtr]::Zero -and [EmWin]::GetForegroundWindow() -ne $script:Window) {
+    # Ohne Fenster (außerhalb von Start-EmGame) gibt es kein sicheres Ziel: abbrechen statt blind einzugeben.
+    if ($script:Window -eq [IntPtr]::Zero) { throw 'Kein DOSBox-Fenster (Eingabe außerhalb von Start-EmGame)' }
+    if ([EmWin]::GetForegroundWindow() -ne $script:Window) {
         throw 'DOSBox-Fenster ist nicht vorn (Fokus verloren)'
     }
 }
@@ -227,6 +229,7 @@ function Move-EmPointer([int]$X, [int]$Y) {
 }
 
 function Invoke-EmClick([int]$X, [int]$Y, [switch]$Right, [int]$HoldMs = 150) {
+    Assert-EmFocus
     Move-EmPointer $X $Y
     Assert-EmFocus
     [EmWin]::Button($Right.IsPresent, $false); Start-Sleep -Milliseconds $HoldMs
@@ -357,10 +360,12 @@ function Assert-EmStartValues([string]$DosDate = '', [string]$DosTime = '', [str
     $inv = [Globalization.CultureInfo]::InvariantCulture
     $none = [Globalization.DateTimeStyles]::None
     $d = [datetime]::MinValue
-    if ($DosDate -and -not ($DosDate -match '^\d{2}/\d{2}/\d{4}$' -and [datetime]::TryParseExact($DosDate, 'MM/dd/yyyy', $inv, $none, [ref]$d))) {
-        throw "DOS-Datum ungültig (erwartet MM/TT/JJJJ): '$DosDate'"
+    # \z statt $: $ ließe ein abschließendes \n durch. DOS kennt nur die Jahre 1980–2099 (Befehl date, OriginalClock im Remake).
+    if ($DosDate -and -not ($DosDate -match '^\d{2}/\d{2}/\d{4}\z' -and [datetime]::TryParseExact($DosDate, 'MM/dd/yyyy', $inv, $none, [ref]$d) -and
+            $d.Year -ge 1980 -and $d.Year -le 2099)) {
+        throw "DOS-Datum ungültig (erwartet MM/TT/JJJJ, Jahr 1980–2099): '$DosDate'"
     }
-    if ($DosTime -and -not ($DosTime -match '^\d{2}:\d{2}:\d{2}$' -and [datetime]::TryParseExact($DosTime, 'HH:mm:ss', $inv, $none, [ref]$d))) {
+    if ($DosTime -and -not ($DosTime -match '^\d{2}:\d{2}:\d{2}\z' -and [datetime]::TryParseExact($DosTime, 'HH:mm:ss', $inv, $none, [ref]$d))) {
         throw "DOS-Uhrzeit ungültig (erwartet hh:mm:ss): '$DosTime'"
     }
     foreach ($p in $Paths) {
@@ -372,7 +377,10 @@ function Assert-EmStartValues([string]$DosDate = '', [string]$DosTime = '', [str
 # DOS-Uhr, docs/analyse/dosbox-probe.md); ohne feste Uhr bleibt sie leer.
 function Get-EmNextDosTime([string]$DosTime) {
     if (-not $DosTime) { return '' }
-    ([datetime]::ParseExact($DosTime, 'HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)).AddSeconds(10).ToString('HH:mm:ss')
+    $t = [datetime]::ParseExact($DosTime, 'HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)
+    # Das Datum bleibt beim Neustart gleich: über Mitternacht passten Uhr und Datum nicht mehr zusammen.
+    if ($t.AddSeconds(10).Date -ne $t.Date) { throw "DOS-Uhr $DosTime + 10 s geht über Mitternacht; früher starten oder Datum anpassen." }
+    $t.AddSeconds(10).ToString('HH:mm:ss')
 }
 
 # Protokollzeile mit der DOS-Uhr des erfolgreichen Starts (nach eventuellen Sprüngen über Handbuchfragen).
