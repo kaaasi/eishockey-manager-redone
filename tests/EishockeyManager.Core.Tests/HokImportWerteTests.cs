@@ -126,6 +126,7 @@ public sealed class HokImportWerteTests
     private static (OriginalSaveGame Save, GameState Game) Import(string file)
     {
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
-        return (save, GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), Seed));
+        // Stand des HOK ohne den Wiedereintritt in den Managerzug (Wurf des Listenwechsels 0x54E71 kann die Liste ändern).
+        return (save, GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), Seed, resumeTurn: false));
     }
 }

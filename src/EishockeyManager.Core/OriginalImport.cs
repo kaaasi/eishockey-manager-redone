@@ -156,7 +156,10 @@ public sealed partial class GameState
     /// <param name="seed"><c>time(0)</c> beim Programmstart (<see cref="OriginalClock"/>): Startwert der Original-Ströme wie beim Laden
     /// im Original (<see cref="OriginalRandom.StartProgram"/>) und Saat der Kaderquelle (Regel 6: das HOK führt keinen
     /// Generatorzustand).</param>
-    public static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed)
+    /// <param name="resumeTurn">Wiedereintritt in den Managerzug wie im Original (<see cref="ResumeTurnAfterLoad"/>: Wurf des
+    /// Listenwechsels und Faktor der Gehaltsforderung). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
+    /// und Feldvergleiche, die den gesicherten Stand selbst prüfen.</param>
+    public static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true)
     {
         ArgumentNullException.ThrowIfNull(save);
         ArgumentNullException.ThrowIfNull(database);
@@ -174,7 +177,48 @@ public sealed partial class GameState
         game.OriginalRandom.Restore(loaded);
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
+        else if (resumeTurn)
+            game.ResumeTurnAfterLoad();
         return game;
+    }
+
+    /// <summary>
+    /// Wiedereintritt in den Managerzug des gesicherten Tags nach dem Laden. [ORIGINAL] Der Lader 0x437D5 ruft die Tagesfunktion
+    /// 0x54C9F mit dem Rückgabewert 1 von 0x28165 (Datei 0x43B09); bei Ereignisbyte e ∉ {0, 0xFF} (9 zählt wie 0, Datei
+    /// 0x54D41–0x54D65) beginnt die Managerschleife Datei 0x54E3F beim gesicherten Manager am Zug (Datei 0x54E45: DGROUP 0xA70E =
+    /// <c>[bp−0x19]</c>, gemerkt bei Datei 0x54CAC) und zieht für ihn wie an jedem Tag mit Ereignis erst den Wurf des Listenwechsels
+    /// <c>random(0, M + 2)</c> (Datei 0x54E71, bei 0 Listenwechsel 0x494EF), dann im Menüaufbau 0x44E22 den Faktor der
+    /// Gehaltsforderung <c>random(85, 115)</c> (Datei 0x44E3F → DGROUP 0xE1A4). Gemessen an FILE52 und TAG01–TAG07 (ein Manager):
+    /// rand im Hauptmenü nach dem Laden = Startwert + 5 Züge (Referenz-Repo <c>original/spielstaende/verlauf/file52/original-zustand/
+    /// zustand.txt</c>). Die Würfe der Manager danach folgen beim Weitergeben des Zugs (<see cref="PassTurn"/>).
+    /// <para>
+    /// Das Menü baut das Original nur bei e &amp; 7 ≠ 0 oder mit Halt <c>[bp−0x1A]</c> auf (Datei 0x54E96–0x54EB2). Den Halt setzt die
+    /// Schleife Datei 0x54DBC–0x54E37, die für jedes e ∉ {0, 0xFF} und jeden Manager die Gegnersuche 0x44A48 aufruft (Ausnahmen
+    /// nur e = 0x40 bzw. 0x08 mit DGROUP 0xD0E5/0xD0E4 = 0 und 0xCCA3 ≠ 0); der Lauf nach dem Laden geht durch dieselbe Schleife.
+    /// [ORIGINAL] An reinen Europapokaltagen (0x20) liefert 0x44A48 im Zweig Datei 0x44CE2–0x44D6A den Halt, wenn ein
+    /// Managerverein in den Paarungen steht; der Import zieht dann den Faktor. [APPROX] An Tagen 0x08 und 0x40 gilt der Halt als
+    /// bestätigt (Schalter 0xD0E4/0xD0E5 nicht nachgebildet): Der Stand wurde in diesem Menü gesichert. Ohne Wirkung bleiben Neuaufstellung und Teamwerte Datei 0x54D68–0x54DBA (im HOK gesichert), der
+    /// Spielmodus „nur Weltkugel“ (Datei 0x54CEE) und die WM-Schleife (kein Tag mit Listenwechsel).
+    /// </para>
+    /// </summary>
+    private void ResumeTurnAfterLoad()
+    {
+        var day = CurrentDay;
+        if (WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
+            return;
+        using (Draws.Scope(DrawScopes.ListChange))
+            TransferMarket.ListChangeTurn(this);
+        var events = (byte)SeasonCalendar.Events(day);
+        var halt = events switch
+        {
+            (byte)DayEvents.DebCup or (byte)DayEvents.Playoffs => true,
+            (byte)DayEvents.EuropeanCup => ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null),
+            _ => false,
+        };
+        if ((events & (byte)DayEvents.League) == 0 && !halt)
+            return;
+        using (Draws.Scope(DrawScopes.MainMenu))
+            DrawContractTurnFactor();
     }
 
     // ---- (1) Spielstart ----------------------------------------------------------------------------------------
