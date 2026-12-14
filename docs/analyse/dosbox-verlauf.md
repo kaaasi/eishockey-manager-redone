@@ -1,8 +1,60 @@
 # Verlaufsvergleich Original/Remake mit fester DOS-Uhr (Runde 31, Spur `dosbox-verlauf`, P9-Ausbau)
 
-Stand 11.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Welle 1): Verlauf
-im Original per Skript sichern und Wiederholbarkeit belegen. Teil 2 (Remake gegen Original, Welle 4 nach `zufall-regeln`) folgt.
-Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+Stand 14.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Welle 1, 11.12.):
+Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Welle 4, 14.12.): Remake gegen Original, je Tag
+`emtool hok diff`. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+
+## Ergebnis Teil 2
+
+**Bericht mit Diff je Tag** über den Verlauf FILE52 (8 Ereignistage, Startuhr 09/10/1993 08:00:10, srand + 2 s), Remake `f09a6b1b`.
+Erste Abweichung: **beim Laden** – im Hauptmenü fehlen dem Remake zwei rand-Züge (#1290). Erste Abweichung im Spielstand: **Tag 1**,
+Kursverlauf und Tagesform (Folgen des rand-Stroms, #1291), Spielzähler (#1293); Ligaergebnisse erst an Tag 2 (#1292).
+
+Weg (`tools/dosbox/verlauf-remake.ps1`, Szenario `verlauf-tag`): Je Tag k lädt das Remake wie das Original `TAG(k−1)` (Tag 1:
+FILE52) im Laden-Dialog mit `time(0)` = Startuhr + 2 s, klickt einmal „Tag weiter“, sichert, `emtool hok export`, `emtool hok diff`
+gegen `TAGk`. Zusätzlich die Rundreise desselben Ausgangsstands ohne Tag: Felder, die schon dort abweichen, zählen nicht als
+Abweichung des Tags („neu“). Im Original liest `ablauf.ps1 -Ablauf tag-zustand` den Zustand von rand (DGROUP 0x5984) und lrandom
+(0xE017) im Hauptmenü nach dem Laden und nach dem Tag (nur lesen). Vorweg die srand-Probe dieser Sitzung: 2 von 2 Läufen
+`0xB7F391E9` (+ 2 s). **Unter Last kippte die Sekunde einmal** (Tag 2 der Zustandsmessung, während parallel gerechnet wurde:
+Startwert 0x6C4D = + 3 s); die Messung ist verworfen und wiederholt. Ein Durchlauf des Remakes über 8 Tage dauert rund 2 min.
+
+| Tag | Datum | abweichende Felder | davon neu | Rundreise | lrandom nach dem Tag | rand-Züge Original / Remake | Ligaergebnisse |
+|---:|---|---:|---:|---:|---|---:|---|
+| 1 | 13.09. | 287 | 271 | 17 | gleich | 1.706 / 3.632 | gleich |
+| 2 | 17.09. | 967 | 856 | 129 | Original + 36 | 2.571 / 4.346 | verschieden |
+| 3 | 20.09. | 410 | 286 | 137 | gleich | 1.951 / 3.967 | gleich |
+| 4 | 22.09. | 915 | 793 | 144 | Original − 119 | 1.588 / 3.659 | verschieden |
+| 5 | 24.09. | 567 | 454 | 145 | Original − 181 | 1.303 / 4.080 | – (DEB-Pokal: andere Sieger) |
+| 6 | 27.09. | 584 | 468 | 132 | Original + 202 | 1.922 / 3.696 | – |
+| 7 | 01.10. | 430 | 324 | 149 | gleich | 1.868 / 3.779 | gleich |
+| 8 | 04.10. | 311 | 179 | 152 | gleich | 1.458 / 3.441 | gleich |
+
+rand-Züge: vom Hauptmenü nach dem Laden bis zum Hauptmenü nach dem Tag, aus den Zuständen über den Borland-LCG gezählt (im
+Original ab 5, im Remake ab 3 Zügen nach `srand`). lrandom hat die Periode 15.625 (Schritt (16 x + 0xA7) mod 4.000.000 ab
+3.204.375); „gleich“ und die Abstände gelten modulo 15.625 – an den vier Tagen mit gleichen Ergebnissen ist ein Vielfaches davon
+unplausibel.
+
+Befunde (Issues für Runde 32):
+
+1. **Züge nach dem Laden (#1290, P2):** Remake `0x38787F0B` (3 Züge), Original `0xB7F391E9` (5 Züge); der Import setzt die Ströme
+   nach dem Nachspielen zurück und lässt 0x54E71/0x44E3F weg. An Tag 1 gleicht die Jugendschleife (`random(0, 8)` bis Bedingung)
+   den Versatz aus: mit `-Nachziehen 2` sind die Stände bytegleich mit dem Lauf ohne – Zufall, keine Regel.
+2. **rand-Überschuss (#1291, P1):** Das Remake zieht je Tag 1.775–2.777 rand-Züge mehr (Original 1.303–2.571). lrandom (Spielkern)
+   stimmt an den Tagen mit gleichen Ergebnissen genau; der Überschuss liegt in rand (Zugprotokoll: Bereich „Spieltag“ 2.900–3.700).
+   Folgen: Tagesform, Teamwerte, Kursverlauf, Werbeangebote, Kaderwerte weichen ab Tag 1 ab.
+3. **Spielergebnisse (#1292, P1):** Liga an Tag 2 und 4, DEB-Pokal an Tag 5, Poolstatistik an Tag 6.
+4. **Spielzähler (#1293, P2):** Pool `Spiele`/Tore/Vorlagen und Kader `Spiele je Wettbewerb` weichen auch bei gleichen Ergebnissen ab.
+5. **Rundreise nach Spieltagen (#1294, P2):** FILE52 (vor dem 1. Spieltag) 17 Felder, TAG01–07 129–152 (Vereinssätze +0x2F–0x33,
+   Angriff des letzten Spiels, Kader `Sperre (Markt)`, `+0x1B`).
+
+Modus `kette` (jeder Tag ab dem eigenen Export des Vortags): Rundreise des Remake-Exports 0–1 Felder, Abweichungen wachsen von 287
+(Tag 1) auf 2.114 (Tag 8) – erwartbar, solange die Tage einzeln abweichen; aussagekräftig ist der Modus `einzeln`.
+Das Konto des Managers (965B, Drittel-DM nach R31-D3 = A) stimmt an allen 8 Tagen; im Managersatz weichen nur Werbebewertung und
+Über-/Unterzahl-Zähler ab (Tage 2, 4–7).
+
+Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/` (kaaasi/eishockey-manager-referenz#55): `original-zustand/`
+(srand-Probe, Zustände je Tag), `remake-f09a6b1b/einzeln|kette/` (`vergleich.txt`, je Tag Export, Diffs, Zugprotokoll), dazu
+`lauf-b/` (Lauf B von Teil 1, bytegleich mit Lauf A – #1260 Befund 4).
 
 ## Ergebnis Teil 1
 
@@ -12,6 +64,9 @@ acht Stände bytegleich (`tage-sichern.ps1 … -Vergleich verlauf-a` → „alle
 
 Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/` (`TAG01.HOK` … `TAG08.HOK`, `verlauf.txt`), Beschreibung mit
 SHA-256 in `original/spielstaende/README.md` (kaaasi/eishockey-manager-referenz#54, gemergt).
+
+„Tag“ heißt hier ein Klick auf „Tag weiter“: Das Original läuft dann bis zum nächsten **Ereignistag** (Spiel, Pokal, Monatsabschluss),
+nicht einen Kalendertag weiter – Abstände 3, 4, 3, 2, 2, 3, 4, 3 Tage, „nächster Spieltag“ laut `hok dump` 2, 3, 4, 5, 5, 5, 6, 7.
 
 | Tag | Stand | Datum (`hok dump`) | Konto Manager 0 | Seiten nach dem Tag |
 |---:|---|---|---:|---|
@@ -60,7 +115,7 @@ die Zugkarte (`re-zufall`). Die Spielstand-ID ändert sich bei jedem Sichern (�
   gültige Uhrzeit) und die Pfade für die Autoexec (keine Anführungszeichen, keine Zeilenumbrüche) – in `Start-EmGame` und vorab in
   allen drei Skripten. Gegenprobe: `13/10/1993`, `8:00`, `25:00:00`, Datum mit Zeilenumbruch und Pfad mit `"` werden abgelehnt.
 - **B4 Datum nach dem Laden:** EXPORT44 (`hok dump` 15.04.1994, Hauptmenü 16.04.) ist ein im Menü des Markierungstags gesicherter
-  Stand: Der Lader zählt dort einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, Markierung 255 am Tagesindex DGROUP 0xA969;
+  Stand: Der Lader zählt dort einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, Markierung 0 oder 255 am Tagesindex DGROUP 0xA969, Prüfung 0x54D5F–0x54D65;
   im Remake `Core/GameState.LoadQuirk.cs`). Normale Stände zeigen das Datum des Spielstands – im Verlauf FILE52 zeigt das Hauptmenü
   nach jedem Tag das Datum, das `hok dump` für den danach gesicherten Stand liest (z. B. Tag 1: „Mittwoch, 13. Sept. 1993“ /
   13.09.1993). README: Pflichtproben mit Markierungstag-Ständen erwarten `hok dump` + 1 Tag.
@@ -86,7 +141,7 @@ der aus demselben Startwert vorhergesagte lrandom-Zustand (Aufwärmen k + 370 Z�
 
 Startuhr `09/10/1993 08:00:10`, Zeiten in Wanduhr-Sekunden ab dem Start von DOSBox (Titelbild erkannt / Klick):
 
-| Läufe | Pause am Titel | Titelbild | Klick | rand 0x5984 | Startwert (5 Züge zurück) | `time(0)` | lrandom 0xE017 = Vorhersage |
+| Anzahl Läufe | Pause am Titel | Titelbild | Klick | rand 0x5984 | Startwert (5 Züge zurück) | `time(0)` | lrandom 0xE017 = Vorhersage |
 |---|---:|---|---|---|---|---|---|
 | 5 | 0,5 s | 4,4–6,2 s | 4,9–6,8 s | `0xB7F391E9` | `0x6C4C` (Aufwärmen 255) | Startuhr **+2 s** | 3.204.375 ja |
 | 1 | 3,0 s | 4,5 s | 7,6 s | `0x0A7F2E33` | `0x6C4E` (139) | +4 s | 1.576.983 ja |
@@ -101,13 +156,18 @@ Ergebnisse:
    selbst geht nicht ein (die DOS-Uhr läuft erst ab der Autoexec). Die Läufe von `tage-sichern` (29 Starts, alle Stände bytegleich)
    passen dazu.
 2. **Festnageln:** Der Zeitpunkt hängt an der emulierten Zeit zwischen Titelbild und Klick; die Klickpause legt ihn fest.
-   Mit 3,0 s lag der Klick an einer Sekundengrenze (einmal +4, zweimal +5), mit 0,5 s und 6,0 s nicht. Empfehlung: Standard
-   0,5 s beibehalten (`Start-EmGame -TitleDelayMs`) und den Startwert je Lauf mit `srand-probe.ps1` bzw. `Read-EmDgroup` prüfen;
-   für FILE52 und Startuhr 08:00:10 gilt **Startwert 0x6C4C = `time(0)` von 08:00:12**. Für Teil 2 heißt das: das Remake startet
-   den Zufall nach dem Laden aus `srand(time(08:00:12))`, nicht aus der Startuhr selbst.
-3. **Züge nach dem Laden:** Zwischen `srand` Nr. 2 und dem Hauptmenü liegen **5** rand-Züge, nicht 3 wie in der Zugkarte
-   („Spielstand geladen“: Aufwärmzahl, zwei Züge der Sitzungskennung) – zwei Züge mehr zwischen Laden und Hauptmenü, unbelegt wo
-   (Lader, Hauptschleife bis zum ersten Menü). Der lrandom-Zustand stimmt mit k + 370 Zügen genau (kein weiterer lrandom-Zug).
+   Mit 3,0 s lag der Klick an einer Sekundengrenze (einmal +4, zweimal +5), mit 0,5 s und 6,0 s nicht. „+2 s“ gilt also nur für
+   den Vorgabewert 0,5 s (`Start-EmGame -TitleDelayMs`) und ist nachgerechnet, nicht erzwungen: unter Last kann die Sekunde
+   kippen (Grenzfall erst bei ≈ 3 s, die Näherung „≈ 1,5 s + Pause“ stimmt für 6,0 s nicht). Deshalb läuft `srand-probe.ps1` in
+   jeder Sitzung vor dem Vergleich (Teil 2: 2 von 2 Läufen `0xB7F391E9`, also +2 s). Für FILE52 und Startuhr 08:00:10 gilt
+   **Startwert 0x6C4C = `time(0)` von 08:00:12**: Das Remake startet den Zufall nach dem Laden aus `srand(time(08:00:12))`,
+   nicht aus der Startuhr selbst. Der eigentliche Beleg der Wiederholbarkeit bleibt die Bytegleichheit der Stände.
+3. **Züge nach dem Laden:** Zwischen `srand` Nr. 2 und dem Hauptmenü liegen **5** rand-Züge. Das widerspricht der Zugkarte nicht:
+   Sie nennt 3 Züge bis zum Eintritt in die Hauptschleife (Aufwärmzahl, zwei Züge der Sitzungskennung); bis zum Hauptmenü ziehen
+   die Tagesfunktion 0x54C9F je Manager `random(0, M + 2)` (Datei 0x54E71) und der Menüaufbau `random(85, 115)` (Datei 0x44E3F) –
+   beide nur bei Ereignisbyte ∉ {0, 0xFF} (`analyse/zufall-zugkarte.md`, „Reihenfolge der Züge eines Tages“, Schritte 3 und 4).
+   Bei Ständen mit Markierungstag entfallen die zwei Züge: **die Zugzahl nach dem Laden ist nicht konstant** (Hinweis für den
+   Import im Remake). Der lrandom-Zustand stimmt mit k + 370 Zügen genau (kein weiterer lrandom-Zug).
 4. **Sitzungskennung:** Im Hauptmenü nach dem Laden steht in DGROUP 0x2C4 die Spielstand-ID des geladenen HOK (−22259 = FILE52,
    `hok dump`), nicht die gezogene Kennung (vorhergesagt −14216): Das Laden überschreibt sie. Ein danach gesicherter Stand trägt
    wieder eine andere ID (TAG01: −25525); woher, ist offen.
@@ -117,16 +177,16 @@ Ergebnisse:
 
 Rohdaten: Tabelle oben (keine Originalbytes; Zustände sind Laufzeitwerte), Protokolle nur lokal.
 
-## Hinweise für Teil 2
+## Hinweise für weitere Verläufe
 
-- Hot-Seat-Stände brauchen einen eigenen Tagesablauf (je weiterem Manager `klick 294 53`, `warte Hauptmenue`), `-Ablauf`.
+- Hot-Seat-Stände brauchen einen eigenen Tagesablauf (je weiterem Manager `klick 294 53`, `warte Hauptmenue`), `-Ablauf`; das
+  Szenario `verlauf-tag` klickt nur einmal „Tag weiter“.
 - Vertragsverhandlungen, Saisonwechsel und andere Fenster mit Eingabe bedient `tag-sichern` nicht; der Verlauf FILE52 bleibt im
   September/Oktober 1993. Für längere Verläufe zuerst prüfen, welche Fragen kommen (Seitenfotos je Tag in `tagNN\`).
-- Vergleich je Tag: Remake lädt `TAG(k−1)` mit Startuhr 09/10/1993 08:00:10, spielt einen Tag, exportiert, `emtool hok diff` gegen
-  `TAGk`.
+- Je Sitzung zuerst `srand-probe.ps1`; Zustandsmessungen nicht parallel zu Rechenlast (Sekunde kippt).
 
 ## Laufbedingungen
 
 DOSBox Staging 0.83.1, 3000 Zyklen/ms, Fenster 4:3 Standardgröße, Windows PowerShell 5.1; Originaldaten
-`eishockey-manager-referenz` `original/gamedata`, `FILE52.HOK` (SHA-256 `899bf758…2aa6`); `emtool hok dump` mit .NET SDK 10.0.405.
+`eishockey-manager-referenz` `original/gamedata`, `FILE52.HOK` (SHA-256 `899bf758…2aa6`); `emtool` mit .NET SDK 10.0.405.
 Bilder und Stände nur lokal bzw. im Referenz-Repo (Regel 2.1).

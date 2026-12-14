@@ -183,7 +183,10 @@ Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
 
 - **Status:** Teil 1 fertig 11.12.2026 (#1256, Review offen): FILE52 über 8 Tage aus zwei Läufen bytegleich, Stände in
   `original/spielstaende/verlauf/file52/` (Referenz-Repo #54, gemergt), Bericht `analyse/dosbox-verlauf.md`; Zusatzauftrag
-  srand-Probe für `re-zufall`: `srand` Nr. 2 = Startuhr + 2 s (5/5 Läufe), Nr. 3 offen. Teil 2 offen (Welle 4).
+  srand-Probe für `re-zufall`: `srand` Nr. 2 = Startuhr + 2 s (5/5 Läufe), Nr. 3 offen. Teil 2 fertig 14.12.2026 (#1289):
+  `verlauf-remake.ps1` + Szenario `verlauf-tag`, Diff je Tag über FILE52/8 Tage, Zustände des Originals je Tag (Referenz-Repo #55);
+  erste Abweichung beim Laden (2 rand-Züge, #1290), rand-Überschuss je Tag (#1291), Ergebnisse Tag 2/4/5 (#1292), Spielzähler (#1293),
+  Rundreise nach Spieltagen (#1294); #1260 Befunde 1–7 erledigt. Spur fertig – Review.
 
 ### Spur `zufall-kern` – Original-Zufall, Kern (Welle 2, P1 Teil A, R31-D1 = A)
 

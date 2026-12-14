@@ -1,0 +1,121 @@
+using System.Globalization;
+using EishockeyManager.Core;
+using EishockeyManager.UI;
+using EishockeyManager.UI.Screens;
+using EishockeyManager.UI.Screens.Competitions;
+using EishockeyManager.UI.Screens.SaveLoad;
+using EishockeyManager.UI.Testing;
+
+namespace EishockeyManager.Tools.Scenarios;
+
+/// <summary>
+/// Ein Tag des Verlaufsvergleichs mit dem Original (<c>tools/dosbox/verlauf-remake.ps1</c>, Bericht
+/// <c>docs/analyse/dosbox-verlauf.md</c>): wie ein Tag von <c>tools/dosbox/tage-sichern.ps1</c> im Original – Programmstart mit
+/// fester DOS-Uhr, Original-Spielstand im Laden-Dialog importieren, einmal „Tag weiter“ bis zurück ins Hauptmenü, sichern.
+/// Ergebnis im Ausgabeordner des Ablaufs: <c>tag.ems</c> (Remake-Stand; <c>emtool hok export</c> macht daraus das HOK für
+/// <c>emtool hok diff</c>) und <c>zuege.txt</c> (Zustand der Ströme im Hauptmenü nach dem Laden, Zugprotokoll des Tags je Zug mit
+/// Strom, Grenzen, Ergebnis und Bereich).
+/// <para>
+/// Eingaben über Umgebungsvariablen (der Ablauf hat keine Argumente): <c>EM_VERLAUF_HOK</c> Ausgangsstand (ohne: FILE05.HOK aus dem Spielstandordner),
+/// <c>EM_VERLAUF_UHR</c> DOS-Startuhr <c>JJJJ-MM-TTThh:mm:ss</c> wie <c>emtool hok export --uhr</c> (ohne: 1993-10-13T08:00:10), <c>EM_VERLAUF_SRAND</c>
+/// Sekunden von der Startuhr bis <c>srand</c> Nr. 2 (Vorgabe 2: gemessen mit <c>tools/dosbox/srand-probe.ps1</c> bei 0,5 s
+/// Klickpause am Titelbild; die Probe läuft je Sitzung vorweg).
+/// </para>
+/// <para>
+/// Zur Fehlersuche: <c>EM_VERLAUF_NACHZIEHEN=n</c> stellt rand nach dem Laden um n Schritte des Borland-Generators weiter (z. B.
+/// 2, wenn im Remake die Züge zwischen Laden und Hauptmenü fehlen), damit der Vergleich die nächste Abweichung zeigt; die Werte
+/// dieser Züge wirken dann nicht. <c>EM_VERLAUF_OHNE_TAG=1</c> sichert direkt nach dem Laden (Rundreise auf demselben Weg).
+/// </para>
+/// </summary>
+internal static class Verlauf
+{
+    /// <summary>Höchstzahl der Eingaben bis zum Hauptmenü nach „Tag weiter“ (Abbruchzähler).</summary>
+    private const int StepLimit = 1000;
+
+    [Scenario("verlauf-tag")]
+    private static void Day(ScreenDriver d)
+    {
+        // Ohne Vorgabe (Rauchtest, emtool screens ohne Variablen) ein Tag ab FILE05.HOK mit fester Uhr.
+        var source = Environment.GetEnvironmentVariable("EM_VERLAUF_HOK") is { Length: > 0 } hok
+            ? hok
+            : Path.Combine(HokImportAblauf.SaveGamesFolder(d.Host.Assets.Game), "FILE05.HOK");
+        var clock = DateTime.ParseExact(
+            Environment.GetEnvironmentVariable("EM_VERLAUF_UHR") is { Length: > 0 } uhr ? uhr : "1993-10-13T08:00:10",
+            "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+        var offset = int.Parse(Environment.GetEnvironmentVariable("EM_VERLAUF_SRAND") is { Length: > 0 } s ? s : "2",
+            CultureInfo.InvariantCulture);
+        var target = d.OutputDirectory ?? throw new InvalidOperationException("Ablauf ohne Ausgabeordner.");
+        Directory.CreateDirectory(target);
+
+        // time(0) bei srand Nr. 2; der Import startet die Original-Ströme daraus (OriginalRandom.StartProgram).
+        d.Host.Seed = OriginalClock.Seed(clock.AddSeconds(offset));
+        var directory = Path.Combine(Path.GetTempPath(), "em-verlauf-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));
+            var context = SaveContext.For(d.Host);
+            context.Directory = directory;
+            context.AutoSaveOverride = false;
+
+            var title = new TitleScreen(d.Host);
+            d.Host.Show(title);
+            d.Host.Show(new SaveLoadScreen(d.Host, title, SaveLoadMode.Load));
+            d.Type("verlauf");
+            d.Press(Key.Enter);
+            if (d.Host.Current is not MainMenuScreen || d.Host.Game is not { } game)
+                throw new InvalidOperationException($"{source} nicht geladen (Bildschirm {d.Host.Current?.GetType().Name}).");
+            // Zustand im Hauptmenü nach dem Laden: gleich dem, den srand-probe.ps1 im Original aus DGROUP 0x5984/0xE017 liest. Erst
+            // ab hier protokolliert: der Import zieht für seinen Hilfsaufbau und setzt die Ströme danach zurück.
+            var atMenu = game.OriginalRandom.Capture();
+            var skip = Count("EM_VERLAUF_NACHZIEHEN");
+            if (skip > 0)
+            {
+                var state = atMenu.Rand;
+                for (var i = 0; i < skip; i++)
+                    state = unchecked(state * 0x015A4E35u + 1); // [ORIGINAL] Borland-LCG (rand 0x5984)
+                game.OriginalRandom.Restore(atMenu with { Rand = state });
+            }
+            var date = game.DateText;
+            using var log = Draws.Record();
+
+            if (Count("EM_VERLAUF_OHNE_TAG") == 0)
+                d.NextDay();
+            for (var steps = 0; d.Host.Current is not MainMenuScreen; steps++)
+            {
+                if (steps >= StepLimit)
+                    throw new TimeoutException($"Tag nach {steps} Eingaben nicht beendet ({d.Host.Current?.GetType().Name}).");
+                if (d.Host.Current is DebCupDrawLiveScreen)
+                    d.Press(Key.Escape); // „Kein Gedanke“ wie der rechte Knopf in tage-sichern.ps1
+                else
+                    d.Advance();
+            }
+
+            d.Save("01_hauptmenue");
+            File.WriteAllBytes(Path.Combine(target, "tag.ems"), SaveGame.Save(game));
+            using (var writer = new StreamWriter(Path.Combine(target, "zuege.txt")))
+            {
+                writer.WriteLine($"# {Path.GetFileName(source)}, Startuhr {clock:yyyy-MM-dd'T'HH:mm:ss}, srand +{offset} s, " +
+                                 $"nachgezogen {skip}, Saat {d.Host.Seed}, {date} → {game.DateText}");
+                writer.WriteLine($"# Hauptmenü nach dem Laden: rand 0x{atMenu.Rand:X8}, lrandom {atMenu.LRandom}; " +
+                                 $"nach dem Tag: rand 0x{game.OriginalRandom.Capture().Rand:X8}, lrandom {game.OriginalRandom.Capture().LRandom}");
+                writer.WriteLine("# Nr\tStrom\tvon\tbis\tErgebnis\tBereich");
+                for (var i = 0; i < log.Entries.Count; i++)
+                {
+                    var e = log.Entries[i];
+                    writer.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                        $"{i + 1}\t{(e.Source == DrawSource.Rand ? "rand" : "lrandom")}\t{e.Low}\t{e.High}\t{e.Value}\t{e.Scope}"));
+                }
+            }
+            Console.WriteLine($"  {date} → {game.DateText}; Hauptmenü nach dem Laden rand 0x{atMenu.Rand:X8}, lrandom {atMenu.LRandom}; " +
+                              $"Tag: {log.Count(DrawSource.Rand)} rand- und {log.Count(DrawSource.LRandom)} lrandom-Züge");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static int Count(string name) =>
+        Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? int.Parse(value, CultureInfo.InvariantCulture) : 0;
+}
