@@ -24,7 +24,7 @@ Rest der HOK-Rundreise #1279 (37 Regeln, Teil 3; R31-E2 = C) mit Hilfe des Emula
 (`tools/reverse-engineering/zufall/cpu.py`, 573 Zeilen, ohne Zusatzpakete): lädt das Programmbild von em.exe unverschoben, führt
 einzelne Funktionen samt Overlay-Code aus, Belege u. a. Wanderung 0x9D1B, Poolverteilung 0x057E3, DEB-Pokal-Auslosung 0x341AB,
 Spielerwert 0x49D36. Er kennt nur die bisher gebrauchte 8086-Teilmenge und keinen Spielstand im Speicher. Unbelegt sind die
-Zugzahlen des Spieltags 0x36B5D (59 random- und 61 lrandom-Stellen je Aufruf), von 0x3F833, 0x39DEC und 0x3ED01
+Zugzahlen des Spieltags 0x36B5D (im Aufrufbaum je Aufruf 59 random- und 61 lrandom-Aufrufstellen, davon direkt in 0x36B5D 2 bzw. 15), von 0x3F833, 0x39DEC und 0x3ED01
 (`analyse/zufall-zugkarte.md` Teil 3) – genau dort liegt der rand-Überschuss (#1291: Remake-Bereich „Spieltag“ 2.900–3.700 Züge,
 Original je ganzem Tag 1.300–2.600). Unicorn (GPLv2) ist in Cloud-Sitzungen nicht installierbar (Paketinstallation gesperrt).
 Im Code stehen 481 `[APPROX]` in 193 Dateien (111 in Core). Die Pakete des Releases enthalten Desktop und Tools
@@ -108,9 +108,11 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
     Remake mitmacht.
   - **Entscheidung Nutzer 14.12.2026: B** (mit D1 = D: Mitschnitt-Auswertung statt Harness, Spieltag-Züge, Import nach dem Laden).
 
-**Folge (Entscheidungen 14.12.2026):** Welle 1 `dosbox-debug` (lokal), `laden-zuege`, `hok-felder-2` Teil 1 parallel (Dateien
-disjunkt). Welle 2 nach Merge von `dosbox-debug` (Code-PR und Mitschnitte im Referenz-Repo): `spiel-zuege`, `hok-felder-2`
-Teile 2–3, `approx-inventur`. Welle 3: `dosbox-verlauf` Teil 3 (lokal) und
+**Folge (Entscheidungen 14.12.2026):** Welle 1 `dosbox-debug` (lokal), `laden-zuege`, `hok-felder-2` parallel; `dosbox-debug` ist
+zu beiden disjunkt, `laden-zuege` und `hok-felder-2` **teilen `OriginalImport.cs`** (`laden-zuege` nur dort, `hok-felder-2`
+auch die übrigen `OriginalImport*`/`OriginalExport*`): `laden-zuege` mergt zuerst, `hok-felder-2` rebaset danach (Fixlauf ohne
+Befund, falls nötig). Welle 2 nach Merge von `dosbox-debug` (Code-PR und Mitschnitte im Referenz-Repo): `spiel-zuege`,
+`hok-felder-3` (nach Merge von `hok-felder-2`), `approx-inventur`. Welle 3: `dosbox-verlauf` Teil 3 (lokal) und
 `p3-reste`. **Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
 sonst Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 14.12.2026** für alle Spuren von Runde 32 samt
 Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge des Plans.
@@ -119,8 +121,9 @@ Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge d
 |---|---|---|---|---|
 | `dosbox-debug` | 1 | P2 nach D1 = D: Debugger einrichten, Mitschnitt rand/lrandom je Aufrufstelle FILE52 Tag 1–8, Schreiber der #1279-Felder (lokal JK-NUC6CAY) | Opus 5.5, Review Opus 5.5 | Original bedienen, Disassembly, Grundlage aller Belege |
 | `laden-zuege` | 1 | #1290 Züge 0x54E71/0x44E3F nach dem Laden | Opus 5.5, Erstreview Opus 5.5 | Import, Zugfolge (klein) |
-| `hok-felder-2` | 1 (Teil 1), 2 (Teile 2–3) | #1294, #1279 Rest, #1264 P3-2 | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Disassembly |
-| `spiel-zuege` | 2 | #1291, #1292, #1293; Spiel-Engine `[APPROX]` | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge |
+| `hok-felder-2` | 1 | #1294 (Stände nach Spieltagen) | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Disassembly |
+| `hok-felder-3` | 2 | #1279 Rest, #1264 P3-2, FILE22/44/84A | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Schreiber aus Mitschnitt |
+| `spiel-zuege` | 2 | #1291, #1292, #1293: Zugfolge des ganzen Tags (Spieltag, Takt, Tagesabschluss, Jugend); Spiel-Engine `[APPROX]` | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge eines Tags in einer Hand |
 | `approx-inventur` | 2 | D3 = B: Liste aller `[APPROX]` | Opus 5.5, Review Sonnet 5.5 | Zuordnung zur Funktionskarte, Urteil |
 | `dosbox-verlauf` | 3 | Teil 3: Nachmessung FILE52, #1296 (lokal JK-NUC6CAY) | Opus 5.5, Review Sonnet 5.5 | Original bedienen, Bewertung |
 | `p3-reste` | 3 | #1187, #1189, #1221, #1272 P3-3, #1288 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
@@ -143,8 +146,9 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Dateien:** `tools/dosbox/**` (Debug-Abläufe, Filter- und Abgleich-Skript), `docs/analyse/dosbox-debug.md` (neu), Ergänzung
   Zugzahlen in `docs/analyse/zufall-zugkarte.md`/`.csv`. Mitschnitte und Stände nur im Referenz-Repo (selbst ablegen und mergen,
   Branch `daten/dosbox-debug`). Nicht `src/**`.
-- **Abnahme:** srand-Probe und TAG01 bytegleich; Mitschnitt Tag 1 vollständig (Zahl der rand-Züge = 1.706, lrandom wie in
-  `original-zustand/`), Tag 1–8 abgelegt; Schreiber je #1279-Regel oder „nicht geschrieben“ mit Beleg; Review Opus 5.5.
+- **Abnahme:** srand-Probe und TAG01 bytegleich; Mitschnitt Laden vollständig (5 rand-Züge von `srand` bis zum ersten Hauptmenü,
+  Zustand `0xB7F391E9`, #1290); Mitschnitt Tag 1 vollständig (1.706 rand-Züge vom Hauptmenü nach dem Laden bis zum Hauptmenü nach
+  dem Tag, Zählweise wie `analyse/dosbox-verlauf.md`; lrandom wie in `original-zustand/`), Tag 1–8 abgelegt; Schreiber je #1279-Regel oder „nicht geschrieben“ mit Beleg; Review Opus 5.5.
 - **Kurzaufruf (lokal, Opus 5.5):**
 
   > EM R32 dosbox-debug – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur:
@@ -161,32 +165,45 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Teile:** 1. Roter Test: Zustand nach dem Laden von FILE52 mit Uhr 08:00:12 = `0xB7F391E9`. 2. Tagesfunktion je Manager
   `random(0, M + 2)` (Datei 0x54E71) und Menüaufbau `random(85, 115)` (Datei 0x44E3F) bei Ereignisbyte ∉ {0, 0xFF} samt Wirkung
   (Listenwechsel, Gehaltsfaktor) wie im Original (`analyse/zufall-zugkarte.md` Schritte 3, 4); Markierungstag ohne die Züge.
-- **Dateien:** `src/EishockeyManager.Core/OriginalImport*.cs`, Zugstellen der beiden Schritte (nur Aufruf), Tests dazu. Nicht
-  `OriginalExport*.cs`, keine Feldkarte.
+- **Dateien:** `src/EishockeyManager.Core/OriginalImport.cs`, `GameState.DailyRun.cs` (`MainPathListChanges`/`RollListChanges`,
+  Wirkung Listenwechsel), `GameState.MainMenu.cs`/`GameState.HotSeat.cs` (Gehaltsfaktor des Zugs, nur wenn dort fehlend),
+  `GameState.Integration.cs` nur minimal und begründet (gemeinsame Datei), Tests dazu. Teil 1 klärt zuerst, ob die Wirkung schon
+  vorhanden ist und nur der Zug fehlt (dann nur `OriginalImport.cs`). Nicht `OriginalExport*.cs`, keine Feldkarte.
 - **Abnahme:** Abnahme aus #1290; Rückschaltprobe; `--schnell`.
 - **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
-### Spur `hok-felder-2` – Rundreise nach Spieltagen und Rest (Welle 1/2, #1294, #1279, R31-D4 = B)
+### Spur `hok-felder-2` – Rundreise nach Spieltagen (Welle 1, #1294, R31-D4 = B)
 
-- **Teile:** 1. (Welle 1) Stände nach Spieltagen in die Rundreise aufnehmen (TAG01–08 aus `original/spielstaende/verlauf/file52/`):
+- **Teile:** 1. Stände nach Spieltagen in die Rundreise aufnehmen (TAG01–08 aus `original/spielstaende/verlauf/file52/`):
   Vereinssätze 9657 +0x2F–0x33, Angriff des letzten Spiels, Kaderplätze `Sperre (Markt)` und `+0x1B`, Tabellensätze `Wert je
-  Land`; Spielerpool `Spiele` nur, soweit es Import/Export ist (Zählregel an `spiel-zuege`). 2. (Welle 2, nach Merge `dosbox-debug`)
-  restliche 37 Regeln mit den Schreibern aus `dosbox-debug` Teil 3 (Vorarbeit je Regel in #1275, #1279), #1264 P3-2. 3. FILE22, FILE44, FILE84A;
-  `Allowed` leer.
-- **Dateien:** wie `hok-felder` in Runde 31 (`OriginalImport*.cs` nach `laden-zuege`, `OriginalExport*.cs`, neue Core-Dateien für
-  Reste, `formate/spielstand-original.md`, `OriginalExportRoundTripTests.cs` und Tests dazu).
-- **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
-  Fortsetzungen nicht, Rest dem Nutzer vorlegen.
+  Land`; Spielerpool `Spiele` nur, soweit es Import/Export ist (Zählregel an `spiel-zuege`). Felder ohne Beleg in der Disassembly
+  bleiben in `Allowed` und gehen mit Liste an `hok-felder-3` (Schreiber aus `dosbox-debug`).
+- **Dateien:** wie `hok-felder` in Runde 31 (`OriginalImport*.cs` – nach `laden-zuege` rebasen –, `OriginalExport*.cs`, neue
+  Core-Dateien für Reste, `formate/spielstand-original.md`, `OriginalExportRoundTripTests.cs` und Tests dazu).
+- **Abnahme:** Rundreise TAG01–08 ohne neue Regeln für belegte Felder; Restliste in der Übergabe; `--schnell`. Eigener PR, Merge
+  vor `hok-felder-3`.
 - **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
-### Spur `spiel-zuege` – Spieltag zugexakt (Welle 2, #1291–#1293)
+### Spur `hok-felder-3` – Rest der Rundreise mit Schreibern aus dem Mitschnitt (Welle 2, #1279, R31-D4 = B)
+
+- **Teile:** 1. Restliche Regeln aus `Allowed` (37 aus Runde 31 und Rest von `hok-felder-2`) mit den Schreibern aus `dosbox-debug`
+  Teil 3 (Vorarbeit je Regel in #1275, #1279), #1264 P3-2. 2. FILE22, FILE44, FILE84A; `Allowed` leer.
+- **Dateien:** wie `hok-felder-2`; neuer Branch `paket/hok-felder-3` von `main` nach Merge von `hok-felder-2`.
+- **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
+  Fortsetzungen nicht, Rest dem Nutzer vorlegen.
+- **Status:** offen (Go 14.12.2026, Start nach Merge von `dosbox-debug` und `hok-felder-2`).
+
+### Spur `spiel-zuege` – Ereignistag zugexakt (Welle 2, #1291–#1293)
 
 - **Teile:** 1. Mitschnitt des Originals (`dosbox-debug`, je Aufrufstelle) gegen das Remake-Protokoll für Tag 1 und 2 von FILE52:
   erste abweichende Stelle je Bereich („Spieltag“, „Takt“, „Tagesabschluss“). 2. Remake-Zugfolge des Spieltags wie im Original (Minute, Torchance, Linienwechsel; `[APPROX]` → `[ORIGINAL]`
-  mit Test gegen die Zugfolge aus dem Mitschnitt). 3. Spielzähler (#1293): wer ein Spiel angerechnet bekommt (Kader, Pool, Reihen). 4. Tage 2, 4, 5, 6
+  mit Test gegen die Zugfolge aus dem Mitschnitt). 2b. Übrige Bereiche des Tags wie im Original: Takt (0x07169, Stadion 0x3D316),
+  Tagesabschluss (0x3ED01, Werbebewertung 0x3F833), Jugend (0x39DEC); Zugzahlen in der Zugkarte nachtragen. 3. Spielzähler (#1293): wer ein Spiel angerechnet bekommt (Kader, Pool, Reihen). 4. Tage 2, 4, 5, 6
   (#1292) gegen die Mitschnitte nachprüfen; fehlt ein Mitschnitt (Pokal, Play-off), Kurzaufruf „Lokale Session“.
-- **Dateien:** `src/EishockeyManager.Core/MatchEngine*`, Statistikzählung des Spiels, Tests dazu. Nicht `OriginalImport/Export*`,
-  nicht `tools/dosbox/**`.
+- **Dateien:** `src/EishockeyManager.Core/MatchEngine*`, Statistikzählung des Spiels, die Zugstellen der Bereiche Takt,
+  Tagesabschluss und Jugend (Remake-Stellen laut `analyse/zufall-zugkarte.csv`, Bereichsnamen in `Rng.Draws.cs`; nur Zugfolge und
+  deren unmittelbare Wirkung), `analyse/zufall-zugkarte.*` (Zugzahlen), Tests dazu. Nicht `OriginalImport/Export*`, nicht
+  `tools/dosbox/**`; gemeinsame Dateien nur minimal und begründet.
 - **Abnahme:** Zugfolge des Remakes gleich dem Mitschnitt für die Ligaspiele von Tag 1–8 und das Pokalspiel von Tag 5; Verlauf Tag 1–8 in
   `verlauf-tag` (Szenario) mit gleichen Zuständen, soweit in der Cloud messbar; Mehrsaisonprobe; Abdrücke neu; `--schnell`.
 - **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
