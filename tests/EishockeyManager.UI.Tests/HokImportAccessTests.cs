@@ -94,6 +94,39 @@ public sealed class HokImportAccessTests : IDisposable
         Assert.Contains("20. Sept.  1993", d.Host.Game!.DateText);
     }
 
+    /// <summary>
+    /// Ohne vorgegebene Saat (<see cref="ScreenHost.Seed"/> leer, Desktop-Standard) startet der Import beide Original-Ströme mit
+    /// <c>time(0)</c> der DOS-Uhr (<see cref="OriginalClock.Now"/>) wie beim neuen Spiel, nicht mit der Systemlaufzeit. Erwartet
+    /// wird ein Treffer unter den Uhrsekunden unmittelbar vor und nach Enter.
+    /// </summary>
+    [GameDataFact]
+    public void LoadDialog_ImportsHok_WithoutSeed_UsesDosClock()
+    {
+        Copy("FILE05.HOK");
+        var d = NewDriver();
+        d.Host.Seed = null;
+        var database = d.Host.Assets.Database;
+        d.OpenTile("Laden");
+        d.Type("file05");
+
+        var before = DateTime.Now;
+        d.Press(Key.Enter);
+        var after = DateTime.Now;
+
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        var actual = Saved(d.Host.Game!);
+        var candidates = new List<int>();
+        for (var t = before.AddTicks(-(before.Ticks % TimeSpan.TicksPerSecond)); t <= after; t = t.AddSeconds(1))
+            candidates.Add(OriginalClock.Seed(t));
+        var matches = candidates.Distinct().Count(seed =>
+        {
+            var expected = OriginalImport.Load(OriginalSave("FILE05.HOK"), database, seed);
+            expected.OnMainMenu(expected.ActiveManager, isReturn: false); // Aufbau des Hauptmenüs
+            return Saved(expected) == actual;
+        });
+        Assert.Equal(1, matches);
+    }
+
     [GameDataFact]
     public void LoadDialog_ImportsHok_ByClickTwice()
     {

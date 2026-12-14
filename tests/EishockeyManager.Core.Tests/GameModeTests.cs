@@ -540,8 +540,9 @@ public class GameModeTests
     // Originalsollwert, nur interner Abdruck.
     // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
     // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=19,GermanChampion=3,EuropeanCupWinner=2|1000000,400000|WorldChampion=63,CupWinner=3,GermanChampion=3,EuropeanCupWinner=2|1716175,400000|WorldChampion=54,CupWinner=6,GermanChampion=6,EuropeanCupWinner=3|1553195,400000|WorldChampion=55,CupWinner=12,GermanChampion=0,EuropeanCupWinner=6|1764972,500000|WorldChampion=54,CupWinner=22,GermanChampion=22,EuropeanCupWinner=0|1709525,400000|R18185";
+        "WorldChampion=52,CupWinner=19,GermanChampion=3,EuropeanCupWinner=2|1000000,400000|WorldChampion=63,CupWinner=3,GermanChampion=13,EuropeanCupWinner=3|1782055,400000|WorldChampion=53,CupWinner=6,GermanChampion=14,EuropeanCupWinner=3|2071182,400000|WorldChampion=52,CupWinner=13,GermanChampion=0,EuropeanCupWinner=14|2430777,500000|WorldChampion=54,CupWinner=6,GermanChampion=0,EuropeanCupWinner=0|2327795,400000|R5082";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

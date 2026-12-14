@@ -584,7 +584,7 @@ public sealed partial class GameState
         CurrentRecord = null;
         CurrentDay = 0;
         Phase = SeasonPhase.Running;
-        StartCompetitionSeasons(); // Reihenfolge des Originals, Datei 0x565F6–0x56609 (Cups.GameState.cs)
+        // Wettbewerbe (Datei 0x565F6–0x56609) beginnen erst nach der Sommerpause in OnNewSeasonTeam (GameState.Integration.cs).
         OnNewSeasonManager();
         OnNewSeasonTeam();
         // Tag 0 vor dem ersten Menü – mit Verhandlungen aus der Oberfläche erst nach diesen

@@ -325,13 +325,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F);
     //   anderer Zufallsverlauf ab dem ersten Saisonwechsel. Sollwerte neu und Saat 4 statt 9: bei 9 liegen die Vorlagen im
     //   aktiven Lauf über den Spielertoren; unter 1–12 erfüllen 4, 8, 11 und 12 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "9E6AE12FA96CC455")]
-    [InlineData(true, "0AD3F0A2F190E625")]
+    // - Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609),
+    //   vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Sollwerte neu und Saat 1
+    //   statt 4: bei 4 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1–12 erfüllen 1, 3, 8 und 12 die
+    //   Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "87ADB662FD020B19")]
+    [InlineData(true, "92D00B0A7B4C0D11")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,
@@ -442,8 +446,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   0x29B57–0x2A0A3 ohne Modusabfrage); anderer Zufallsverlauf ab dem Spielstart bei gleicher Verteilung.
     // Sollwert neu: übrige Zugstellen ziehen aus dem rand-Strom des Originals, die Computerkader aus eigenen Original-Strömen
     // statt aus System.Random.
+    // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Auch im Modus 1 zieht die Sommerpause vor der WM-Anmeldung
+    // (Datei 0x565F6).
     private const string WorldOnlyReference =
-        "WorldChampion=55|500000|WorldChampion=63|-1543494|WorldChampion=63|-4596870|WorldChampion=53|-9323633|WorldChampion=54|-16647669|R3312";
+        "WorldChampion=55|500000|WorldChampion=52|-1543494|WorldChampion=52|-4596870|WorldChampion=53|-9325667|WorldChampion=52|-16652466|R18989";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

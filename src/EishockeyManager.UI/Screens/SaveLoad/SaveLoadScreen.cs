@@ -453,7 +453,8 @@ public sealed class SaveLoadScreen : Screen
     /// Original-Spielstand importieren (<see cref="OriginalImport.TryImport"/>). Getippt gilt der
     /// Remake-Spielstand vor dem gleichnamigen HOK; ein Klick auf den HOK-Eintrag importiert ihn. Falsche Prüfsumme:
     /// „Der kleine Mogelguru“ (<see cref="MogelguruScreen"/>), es wird nichts geladen. [APPROX] Zufall: neue Saat
-    /// (Feldkarte Regel 6) – <see cref="ScreenHost.Seed"/>, sonst die Uhr wie beim neuen Spiel.
+    /// (Feldkarte Regel 6) – <see cref="ScreenHost.Seed"/>, sonst <c>time(0)</c> der DOS-Uhr
+    /// (<see cref="OriginalClock.Now"/>) wie beim neuen Spiel.
     /// </summary>
     private void Import(string path)
     {
@@ -469,7 +470,7 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
-        var result = OriginalImport.TryImport(data, Assets.Database, Host.Seed ?? Environment.TickCount);
+        var result = OriginalImport.TryImport(data, Assets.Database, Host.Seed ?? OriginalClock.Now()); // time(0) der DOS-Uhr wie beim neuen Spiel (OriginalRandom.StartProgram)
         if (result.ChecksumError)
         {
             Host.Show(new MogelguruScreen(Host, this));

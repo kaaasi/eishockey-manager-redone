@@ -143,4 +143,16 @@ public static class DrawScopes
 
     /// <summary>Unterbereich des Saisonwechsels: Ligamischung, zweiter Teil von 0x35EDD (Datei 0x36013 ff.), nach der Ländermischung.</summary>
     public const string LeagueMix = "Liga-Mischung";
+
+    /// <summary>Unterbereich des Saisonwechsels: Sommerpause, je Kalendertag Tagesabschluss 0x3ED01 je Manager (Datei 0x564D2–0x56593, Aufruf 0x56512).</summary>
+    public const string SummerBreak = "Sommerpause";
+
+    /// <summary>Unterbereich des Saisonwechsels: Auslosung des Europapokals 0x3139F(0) (Datei 0x565FF), nach der Sommerpause.</summary>
+    public const string EuropeanCupDraw = "Europapokal";
+
+    /// <summary>Unterbereich des Saisonwechsels: Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x56609), nach dem Europapokal.</summary>
+    public const string DebCupDraw = "DEB-Pokal";
+
+    /// <summary>Unterbereich des Saisonwechsels: Bestenliste 0x5D90D(1) und Werbeangebote 0x3FB47 je Manager (Datei 0x56636–0x56661), nach den Pokalen.</summary>
+    public const string HighscoreSponsors = "Bestenliste und Werbung";
 }

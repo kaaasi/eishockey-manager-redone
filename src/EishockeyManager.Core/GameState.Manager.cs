@@ -225,6 +225,7 @@ public sealed partial class GameState
     /// </summary>
     internal void StartSponsorSeason()
     {
+        using var scope = Draws.Scope(DrawScopes.HighscoreSponsors);
         var entries = new List<HighscoreEntry>();
         foreach (var manager in Managers)
         {

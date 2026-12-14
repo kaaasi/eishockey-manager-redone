@@ -312,9 +312,12 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // 0x34A20, 0x349E3); anderer Zufallsverlauf ab der ersten angezeigten Auslosung bzw. dem ersten Endspiel.
     // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
     // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel (Saison 1993 unverändert).
+    // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei
+    // 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); andere Paarungen ab dem ersten Saisonwechsel
+    // (Saison 1993 unverändert).
     private const string ReferenceWithDisplay =
-        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 7, DM 7, Tab 15624 | 1995: DEB 7, DM 6, Tab 15790 | 1996: DEB 2, DM 6, Tab 15218";
+        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 23, DM 6, Tab 15663 | 1995: DEB 6, DM 6, Tab 15558 | 1996: DEB 8, DM 6, Tab 15370";
 
     private const string Reference =
-        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 11, DM 9, Tab 15667 | 1995: DEB 12, DM 12, Tab 16106 | 1996: DEB 9, DM 6, Tab 16265";
+        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 6, DM 4, Tab 15804 | 1995: DEB 9, DM 9, Tab 15745 | 1996: DEB 3, DM 3, Tab 16072";
 }
