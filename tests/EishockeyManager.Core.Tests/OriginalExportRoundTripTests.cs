@@ -115,7 +115,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
-        new("far:9657", 0x3D, 0x26, 0x3A, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365) und ungedeutete Bytes"),
+        new("far:9657", 0x3D, 0x26, 0x2B, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365)"),
+        new("far:9657", 0x3D, 0x2D, 0x2D, "Automatik-Anzeige der Computervereine: Grundwert (0x8365)"),
+        new("far:9657", 0x3D, 0x34, 0x3A, "Automatik-Anzeige der Computervereine: Angriff (0x8365) und ungedeutete Bytes"),
+        new("far:9657", 0x3D, 0x2C, 0x33, "Vereinsfelder vom Spielende in den Sätzen der Länder (Remake führt sie nur für Vereine)"),
         // Pool und Kaderplätze
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
         // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
@@ -146,7 +149,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Regeln „Nationalkader: eingespielte Reihe, Vereinswert der Tore“ und im Modus „nur Weltkugel“ „Vertrags- und Leihbyte, Tor- und
         // Spielzähler, Spiele je Wettbewerb des Satzes 5“ entfallen: der Export schreibt Satz 5 wie einen Vereinsplatz (WriteSlot),
         // +0x0C = 0x80 + Satz des Vereins (OriginalExport.Cups.cs).
-        new("5DC3", 0x34, 0x1A, 0x1B, "ungedeutet (Kaderplatz; Markt: Sperre)"),
+
         // Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
         // in ungenutzten Plätzen, der Vereinswert der Tore im Nationalkader.
         new("5DC3", 0x34, 0x22, 0x27, "ungenutzte Kaderplätze: Reste der Vereinszähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlot),

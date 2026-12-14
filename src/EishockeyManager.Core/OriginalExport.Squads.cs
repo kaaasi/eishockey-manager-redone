@@ -13,8 +13,8 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
-    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19, +0x1E und
-    ///   Kaderplatz +0x02, +0x1B bleiben 0 (ungedeutet).</item>
+    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19 und +0x1E
+    ///   bleiben 0 (ungedeutet).</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
     ///   im Managerkader aus dem Kaderplatz (<see cref="WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
@@ -286,8 +286,10 @@ public sealed partial class GameState
             ContractNotice.Offered => OriginalExport.Byte(100 + p.NoticeYears),
             _ => OriginalExport.Byte(p.NegotiationLock),
         };
-        if (CurrentDay > 0 || Season > FirstSeason)
-            s[0x1B] = 90; // [APPROX] +0x1A/+0x1B ungedeutet: nach dem ersten Tag meist 0/90, sonst 0x80/Wert (FILE05, FILE41)
+        // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spiel (Player.MatchEnd.cs). [APPROX] Ohne festgehaltenes
+        // Spiel nach dem ersten Tag 90, sonst 0.
+        s[0x1A] = (byte)(p.PlayedLastMatch ? 0x80 : 0);
+        s[0x1B] = (byte)(p.MatchEnergy ?? (CurrentDay > 0 || Season > FirstSeason ? 90 : 0));
         s[0x19] = (byte)((p.HiddenSkill1 & 0x0F) | ((p.HiddenSkill2 & 0x0F) << 4));
         BitConverter.GetBytes(p.MonthlySalaryThirds).CopyTo(s[0x28..]);
         var price = (uint)Math.Min(p.PurchasePrice * 3L, 0x7FFF_FFFF) | (p.InsuranceLocked ? 0x8000_0000u : 0);

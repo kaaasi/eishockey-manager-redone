@@ -491,7 +491,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 70) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 71) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -792,7 +792,13 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Tactics._matchEffort` | U | `far:9657+0x26` | Einsatz nach dem letzten Spiel (#772); Ort belegt, Import liest ihn noch nicht (Stelle für `pool`), Vorgabe 0 |
 | `Tactics._matchAttackLine` | B | `far:9657+0x30` | Sturmreihe auf dem Eis nach dem letzten Spiel (#872, Schema 51); 0x84D7 setzt sie nicht zurück |
 | `Tactics._matchDefenseLine` | B | `far:9657+0x2E` | Abwehrreihe auf dem Eis nach dem letzten Spiel (#872, Schema 51) |
-| `Tactics._goaliePulledAtEnd` | U | `far:9657+0x2C` Bit 3 | Torhüter draußen am Ende des letzten Spiels (A838, Spur `wettbewerbe-regeln`, Schema 62; 0x84D7(0) setzt danach Abwehrreihe 2, Datei 0x857D). Ort belegt, der Import liest das Bit nicht: false |
+| `Tactics._goaliePulledAtEnd` | B | `far:9657+0x2C` Bit 3 | Torhüter draußen am Ende des letzten Spiels (A838, Spur `wettbewerbe-regeln`, Schema 62; 0x84D7(0) setzt danach Abwehrreihe 2, Datei 0x857D); Import und Export seit Schema 71 (Spur `hok-felder-2`) |
+| `Tactics._matchLineMode` | B | `far:9657+0x2C` Bits 0–2 | Linienwechsel-Modus am Spielende (0x80CB Datei 0x8272/0x8305, 0x8EF2 Datei 0x8F7F; 0x84D7(0) löscht ihn bei Computervereinen, Datei 0x8521; Schema 71) |
+| `Tactics._matchFavorite` | B | `far:9657+0x2C` Bit 7 | Favorit der letzten Vorbereitung 0x8365 (Datei 0x83D6–0x83EC; Schema 71) |
+| `Tactics._matchDefenseLineMinutes` | B | `far:9657+0x2F` | Minuten der Abwehrreihe auf dem Eis am Spielende (0x87F7 Datei 0x8924/0x8C3C, 0 bei 0x84D7(0) Datei 0x853F; Schema 71) |
+| `Tactics._matchAttackLineMinutes` | B | `far:9657+0x31` | Minuten der Sturmreihe auf dem Eis am Spielende (wie 0x2F; Schema 71) |
+| `Tactics._matchSkaters` | B | `far:9657+0x32` | Feldspieler auf dem Eis am Spielende (0x8365 setzt 5, Datei 0x84C2; Schema 71); 0 vor dem ersten Spiel |
+| `Tactics._matchPenaltyBox` | B | `far:9657+0x33` | Strafbank am Spielende (`PenaltyBox.State`; 0x8365 setzt 0, Datei 0x84CC; Schema 71) |
 | `Tactics._shownAutoAttack` | A | `far:9657+0x35` | nur Nationalteam: Vereinssatz +0x35–0x3A |
 | `Tactics._shownAutoEffort` | A | `far:9657+0x26` | nur Nationalteam: Vereinssatz +0x26–0x2B |
 | `Lineup._defenders` | A | `5DC3+0x15` | Reihe 1–3 ohne Sturm-Bit, Nationalteam Satz 5 |
@@ -824,6 +830,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.PoolCondition` | B | `far:8253+0x15` | nur wenn ≠ Kader `+0x10` (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714; neuer Kaderplatz übernimmt ihn, Datei 0x42EC9; Spur `kaderplatz-werte`, Schema 55) |
 | `Player.PoolTechnique` | B | `far:8253+0x16` | nur wenn ≠ Kader `+0x11` (wie `PoolCondition`; Datei 0x42EE4) |
 | `Player.LastLine` | B | `5DC3+0x15` | +0x15 außerhalb der Aufstellung (nicht Ausgewählte der Neuaufstellung, Verletzte; A939, Datei 0x42744–0x42777; Spur `aufstellung`, Schema 64); Aufgestellte 0 |
+| `Player._matchEnergy` | B | `5DC3+0x1B` | Energie vom letzten Spieltag (0x84D7(0) Datei 0x86B2–0x86EE, im Spiel 0x87F7; Schema 71); null = nicht festgehalten, Export dann 90 nach dem ersten Tag |
+| `Player._playedLastMatch` | B | `5DC3+0x1A` Bit 7 | „hat gespielt“ im letzten Spiel (0x544C0 Datei 0x54910–0x54929, 0x41533; Schema 71); im Marktplatz trägt `+0x1A` die Sperre |
 | `Player.PlayedLine` | B | `5DC3+0x02` | eingespielte Reihe (A093; Spur `kaderplatz-werte` Teil 2, Schema 55); Satz 5 (Nationalkader) nicht geführt |
 | `Player.Games` | B | `5DC3+0x06` | Summe `+0x06` … `+0x08` |
 | `Player.GoalieMinutes` | B | `far:8253+0x1F` | Torhüter |
@@ -1259,6 +1267,9 @@ liegt bei den genannten Spuren.
   der Aufstellung, A939). Migration: Wert des Vereins des Managers bzw. 0 (`SaveGame.Migration.Aufstellung.cs`).
 - Schema 65 (Runde 25, Spur `saison-geld`, K11, nach `aufstellung`): `Player._roleValue` (Rollenwert Pool +0x18). Migration: −1 (Mitte der
   Spanne je Art, `SaveGame.Migration.SaisonGeld.cs`).
+- Schema 71 (Runde 32, Spur `hok-felder-2`, #1294): Felder vom Spielende im Vereinssatz (`Tactics._matchLineMode`, `_matchFavorite`,
+  `_matchDefenseLineMinutes`, `_matchAttackLineMinutes`, `_matchSkaters`, `_matchPenaltyBox`: 0x2C Bits 0–2 und 7, 0x2F, 0x31–0x33) und
+  im Kaderplatz (`Player._matchEnergy`, `_playedLastMatch`: +0x1B, +0x1A Bit 7). Keine Migration (ältere Stände nicht ladbar).
 
 ### Zugang (Teil 3)
 
@@ -1309,7 +1320,8 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
   Bedingung gebunden (Poolname nur bei anderem Text bzw. hinter dem Nullbyte, Kopf `+0x13` nur im Bundestrainer-Satz); der Test
   `AllowedRules_EachCoversADifference` gibt die Treffer je Regel aus und wird rot bei einer Regel ohne Treffer. Der Kopf (Liga-Stufe,
   Weltkugel, Name, Vereinsname) wird byte-gleich verglichen.
-- **Rundreise (Teil 2, `OriginalExportRoundTripTests`):** (1) FILE01–FILE49A → Import → Export gleicht dem Klartext des Originals bis auf
+- **Rundreise (Teil 2, `OriginalExportRoundTripTests`):** (1) FILE01–FILE49A und die Stände nach Spieltagen (Verlauf FILE52 TAG01–08,
+  `verlauf/file52/`, Spur `hok-felder-2`) → Import → Export gleicht dem Klartext des Originals bis auf
   die Felder der Liste im Test (je Zeile Grund: ungedeutet, Feldkarte N/U, Rundung Drittel-DM, Satzfolge außerhalb der Ligen,
   Vorsaison, „nur Weltkugel“); FILE22/FILE44 (Ladeeigenheit des Markierungstags) prüft nur Lesbarkeit. (2) Remake → HOK → Remake →
   HOK ohne Abweichung (Spielstart, 3/22/44 Spieltage, zwei Manager, vier Saisonwechsel passiv und aktiv mit Play-offs und WM); bekannt
