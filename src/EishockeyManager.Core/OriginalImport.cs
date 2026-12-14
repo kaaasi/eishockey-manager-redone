@@ -192,10 +192,12 @@ public sealed partial class GameState
     /// rand im Hauptmenü nach dem Laden = Startwert + 5 Züge (Referenz-Repo <c>original/spielstaende/verlauf/file52/original-zustand/
     /// zustand.txt</c>). Die Würfe der Manager danach folgen beim Weitergeben des Zugs (<see cref="PassTurn"/>).
     /// <para>
-    /// Das Menü baut das Original nur bei e &amp; 7 ≠ 0 oder mit Halt auf (Datei 0x54E96–0x54EB2). [APPROX] Halt (Frage 0x44A48 an
-    /// Tagen 0x08 und 0x40, Datei 0x54DCE–0x54E26) gilt als bestätigt: Der Stand wurde in diesem Menü gesichert. An reinen
-    /// Europapokaltagen (0x20) fragt das Original nicht; dort zieht der Import keinen Faktor (Stand in diesem Menü nur über den
-    /// Bundestrainer erreichbar). Ohne Wirkung bleiben Neuaufstellung und Teamwerte Datei 0x54D68–0x54DBA (im HOK gesichert), der
+    /// Das Menü baut das Original nur bei e &amp; 7 ≠ 0 oder mit Halt <c>[bp−0x1A]</c> auf (Datei 0x54E96–0x54EB2). Den Halt setzt die
+    /// Schleife Datei 0x54DBC–0x54E37, die für jedes e ∉ {0, 0xFF} und jeden Manager die Gegnersuche 0x44A48 aufruft (Ausnahmen
+    /// nur e = 0x40 bzw. 0x08 mit DGROUP 0xD0E5/0xD0E4 = 0 und 0xCCA3 ≠ 0); der Lauf nach dem Laden geht durch dieselbe Schleife.
+    /// [ORIGINAL] An reinen Europapokaltagen (0x20) liefert 0x44A48 im Zweig Datei 0x44CE2–0x44D6A den Halt, wenn ein
+    /// Managerverein in den Paarungen steht; der Import zieht dann den Faktor. [APPROX] An Tagen 0x08 und 0x40 gilt der Halt als
+    /// bestätigt (Schalter 0xD0E4/0xD0E5 nicht nachgebildet): Der Stand wurde in diesem Menü gesichert. Ohne Wirkung bleiben Neuaufstellung und Teamwerte Datei 0x54D68–0x54DBA (im HOK gesichert), der
     /// Spielmodus „nur Weltkugel“ (Datei 0x54CEE) und die WM-Schleife (kein Tag mit Listenwechsel).
     /// </para>
     /// </summary>
@@ -207,7 +209,13 @@ public sealed partial class GameState
         using (Draws.Scope(DrawScopes.ListChange))
             TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
-        if ((events & (byte)DayEvents.League) == 0 && events is not ((byte)DayEvents.DebCup or (byte)DayEvents.Playoffs))
+        var halt = events switch
+        {
+            (byte)DayEvents.DebCup or (byte)DayEvents.Playoffs => true,
+            (byte)DayEvents.EuropeanCup => ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null),
+            _ => false,
+        };
+        if ((events & (byte)DayEvents.League) == 0 && !halt)
             return;
         using (Draws.Scope(DrawScopes.MainMenu))
             DrawContractTurnFactor();

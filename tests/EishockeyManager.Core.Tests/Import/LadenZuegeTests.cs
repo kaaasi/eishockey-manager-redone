@@ -72,6 +72,34 @@ public sealed class LadenZuegeTests
         Assert.Equal(new OriginalRandomState(0x1AD75E94, 3_204_375), game.OriginalRandom.Capture());
     }
 
+    /// <summary>
+    /// [ORIGINAL] An einem reinen Europapokaltag (Ereignisbyte 0x20) mit Spiel eines Managervereins liefert die Gegnersuche 0x44A48
+    /// im Zweig Datei 0x44CE2–0x44D6A den Halt (Schleife Datei 0x54DBC–0x54E37 → <c>[bp−0x1A]</c>); Datei 0x54E96 baut danach das
+    /// Menü 0x44E22 trotz e &amp; 7 = 0 auf und zieht den Faktor 0x44E3F. Nach dem Laden also 3 Züge des Startpfads, Wurf 0x54E71
+    /// und Faktor.
+    /// </summary>
+    [GameDataFact]
+    public void Import_EuropapokaltagMitManagerspiel_ZiehtFaktor()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var setup = new GameSetup();
+        setup.AddManager(new ManagerSetup { Name = "Joerg", Head = 6, ClubIndex = 2 });
+        var game = NewGame.Create(database, setup, 7);
+        for (var steps = 0; ; steps++)
+        {
+            Assert.True(steps < 200, "kein Europapokaltag mit Spiel des Managervereins erreicht");
+            if (SeasonCalendar.Events(game.CurrentDay) == DayEvents.EuropeanCup && game.ManagerPlaysOn(game.CurrentDay))
+                break;
+            game.Continue();
+        }
+
+        var save = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        var loaded = GameState.ImportOriginal(save, database, Seed);
+        Assert.True(loaded.IsListChangeDay(loaded.CurrentDay));
+        Assert.Equal(RandAfter(3 + 2), loaded.OriginalRandom.Rand.State);
+    }
+
     private static uint RandAfter(int draws)
     {
         var rand = new BorlandRandom();
