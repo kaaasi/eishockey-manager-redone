@@ -81,6 +81,10 @@ public static partial class MatchEngine
     private static void KeepMatchFields(GameState game, Club club, LiveTeam team)
     {
         game.Clubs[club.Index].KeepLineEnergy(team); // Vereinsfelder 0x1E–0x25 (Club.LineEnergy.cs)
+        // [ORIGINAL] Kaderplätze der Managervereine: „hat gespielt“ +0x1A Bit 7 und Energie +0x1B bleiben stehen (Player.MatchEnd.cs).
+        if ((team.Squad ?? team.PenaltySquad) is { } squad)
+            foreach (var p in squad.Players)
+                p.Player.RecordMatchSlot(p.Played, p.Energy);
         if (IsNation(club))
         {
             game.NationFieldTactics(club.Index).RecordMatchFields(team.Effort, team.AttackLevel);
@@ -89,5 +93,9 @@ public static partial class MatchEngine
         club.Tactics.RecordMatchFields(team.Effort, team.AttackLevel);
         club.Tactics.RecordMatchLines(team.DefenseLine, team.AttackLine);
         club.Tactics.RecordGoaliePulled(team.GoaliePulled); // A838: 0x2C Bit 3 bleibt stehen (Squad.Tactics.GoaliePulled.cs)
+        // [ORIGINAL] 0x2C Bits 0–2 und 7, Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 (Squad.Tactics.MatchEnd.cs); Favorit
+        // wie 0x8365 aus den beiden Stärken der Vorbereitung (Datei 0x83D6).
+        club.Tactics.RecordMatchEnd(team.LineMode, team.TacticsStrength >= team.TacticsOpponentStrength, team.OnIceMinutes[0],
+            team.OnIceMinutes[1], team.Box.Skaters, team.Box.State);
     }
 }

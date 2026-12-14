@@ -13,7 +13,7 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] +0x26–0x2B/+0x35–0x3A: Anzeige „AUTOM.“ des Nationalteams (Spielvorbereitung 0x8365; FILE19); bei den
     ///   übrigen Vereinen +0x2D, +0x27–0x2B und +0x35–0x3A (Taktikbildschirm Datei 0x48003/0x48650).</item>
     /// <item>[ORIGINAL] +0x26 Einsatz und +0x2C Bits 4–6 Angriff des letzten Spiels der Vereine mit Kader (<see cref="Tactics.MatchEffort"/>);
-    ///   [APPROX] +0x2D = +0x26.</item>
+    ///   [APPROX] +0x2D = +0x26. +0x2C Bits 0–3 und 7, +0x2F, +0x31–0x33 vom Spielende (<see cref="Tactics.MatchSkaters"/>).</item>
     /// <item>[ORIGINAL] +0x34 Logo (<see cref="DatabaseClub.LogoNumber"/>, beim Managerverein + 0x80; FILE01: KÖLNER EC 0x8C) und
     ///   +0x3B/+0x3C Farbcode (<c>kb\23</c> 0x0000, niederes Byte zuerst), an FILE01–FILE41 gegen die Datenbank geprüft; Name, Logo
     /// und Farbcode aus dem Satz der Kennung (<see cref="ClubIdentity"/>, nach einem Platztausch der eingetauschte Verein).
@@ -55,10 +55,11 @@ public sealed partial class GameState
             }
             if (!TransferMarket.IsNationalTeam(club) && !(WorldOnly && club.Index == Managers[0].ClubIndex))
             {
-                // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues). Die übrigen
-                // Bits von 0x2C (Modus 0–2, Bit 3, Favorit Bit 7) schreibt die Spielvorbereitung vor jedem Spiel neu (Datei 0x84EB).
+                // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
+                // Bits von 0x2C (Modus 0–2, Torhüter draußen Bit 3, Favorit Bit 7) vom Ende des letzten Spiels (Squad.Tactics.MatchEnd.cs).
                 r[0x26] = OriginalExport.Byte(club.Tactics.MatchEffort);
-                r[0x2C] = (byte)(club.Tactics.MatchAttack << 4);
+                r[0x2C] = (byte)((club.Tactics.MatchAttack << 4) | club.Tactics.MatchLineMode
+                                 | (club.Tactics.GoaliePulledAtEnd ? 0x08 : 0) | (club.Tactics.MatchFavorite ? 0x80 : 0));
                 // [ORIGINAL] Anzeige „AUTOM.“ (Gegenstück zu ApplyTeamValues): Grundwert 0x2D, Zuschläge 0x27–0x2B, Angriff 0x35–0x3A
                 // (0x8365; 0x26 weicht davon nur beim Gegner einer Managerpaarung ab, 0x939A ändert es je Minute: FILE03 55/40).
                 // [APPROX] Taktiken älterer Spielstände ohne diese Anzeige schreiben 0x26 nach 0x2D und Zuschläge 0.
@@ -72,10 +73,14 @@ public sealed partial class GameState
                 }
                 else
                     r[0x2D] = r[0x26];
-                // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 des letzten Spiels (Squad.Tactics.Lines.cs); Minuten 0x2F/0x31 setzt
-                // die Spielvorbereitung 0x84D7 auf 0 (Datei 0x853F), der Export lässt sie 0.
+                // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 und ihre Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 vom Ende
+                // des letzten Spiels (Squad.Tactics.Lines.cs, Squad.Tactics.MatchEnd.cs).
                 r[0x2E] = (byte)club.Tactics.MatchDefenseLine;
+                r[0x2F] = (byte)club.Tactics.MatchLineMinutes(0);
                 r[0x30] = (byte)club.Tactics.MatchAttackLine;
+                r[0x31] = (byte)club.Tactics.MatchLineMinutes(1);
+                r[0x32] = (byte)club.Tactics.MatchSkaters;
+                r[0x33] = (byte)club.Tactics.MatchPenaltyBox;
             }
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Club.LineEnergy.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)

@@ -66,6 +66,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     /// <summary>Poolplatz, auf den ein Kaderplatz eines Managers (Satz 0–3, +0x0F) im Original oder Export verweist.</summary>
     private static bool ManagerSquadPool(Stand stand, int record, int at) => ReferencedBy(stand, record, 0, 4);
 
+    /// <summary>Torhüter (Pool +0x18 = 0) auf einem Poolplatz, auf den ein Kaderplatz eines Managers verweist.</summary>
+    private static bool ManagerSquadGoalie(Stand stand, int record, int at) =>
+        ManagerSquadPool(stand, record, at) && stand.Original.Block("far:8253")[record * OriginalSaveGame.PoolRecordLength + 0x18] == 0;
+
     /// <summary>Poolplatz, auf den ein Platz des Transfermarkts (Satz 4, +0x0F) im Original oder Export verweist.</summary>
     private static bool MarketPool(Stand stand, int record, int at) =>
         ReferencedBy(stand, record, OriginalImport.MarketRecord, OriginalImport.MarketRecord + 1);
@@ -81,6 +85,27 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         }
         return false;
     }
+
+    /// <summary>Namen der Länder aus der Datenbank (Vereine <see cref="NationalTeams.First"/>–<see cref="NationalTeams.Last"/>).</summary>
+    private static readonly Lazy<HashSet<string>> CountryNames = new(() =>
+    {
+        var database = ClubDatabase.Parse(OriginalExportTests.RawDatabase());
+        return [.. Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).Select(i => database[i].Name)];
+    });
+
+    /// <summary>Manager des Vereinssatzes im Original (+0x16: 1–5 Manager, 6 Bundestrainer, sonst 0).</summary>
+    private static int ClubManager(Stand stand, int record) =>
+        stand.Original.Block("far:9657")[record * OriginalSaveGame.ClubRecordLength + 0x16];
+
+    /// <summary>Vereinssatz mit dem Namen eines Landes im Original, der keinem Manager gehört.</summary>
+    private static bool CountryRecord(Stand stand, int record, int at) =>
+        CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
+        && ClubManager(stand, record) is not (>= 1 and <= 5);
+
+    /// <summary>Satz des Managervereins mit dem Namen des Landes (Modus „nur Weltkugel“).</summary>
+    private static bool WorldOnlyManagerRecord(Stand stand, int record, int at) =>
+        CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
+        && ClubManager(stand, record) is >= 1 and <= 5;
 
     /// <summary>Byte hinter dem Nullbyte des Namens im Original: Rest eines früheren, längeren Namens („SPIELER 1136“ o. ä.).</summary>
     private static bool BehindPoolName(Stand stand, int record, int at) =>
@@ -107,12 +132,18 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Länder: Satzfolge ohne WM-Objekt nicht im Remake
         new("06AC", 0, 0, 0, "Satz des Landes: Satzfolge der Länder ohne WM (Feldkarte U)"),
         new("026C", 0, 0, 0x2F, "Kosten je Satz der Länder: Satzfolge ohne WM"),
-        new("8257", 0x50, 0x49, 0x49, "Wert je Land (+0x49, Weltrangliste?) ungedeutet, Feldkarte _worldCupRankings U"),
         // Managersatz
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
         // Vereinssätze
-        new("far:9657", 0x3D, 0x26, 0x3A, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365) und ungedeutete Bytes"),
+        new("far:9657", 0x3D, 0x26, 0x2B, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365)"),
+        new("far:9657", 0x3D, 0x2D, 0x2D, "Automatik-Anzeige der Computervereine: Grundwert (0x8365)"),
+        new("far:9657", 0x3D, 0x34, 0x3A, "Automatik-Anzeige der Computervereine: Angriff (0x8365) und ungedeutete Bytes"),
+        new("far:9657", 0x3D, 0x2C, 0x33, "Vereinsfelder vom Spielende in den Sätzen der Länder (Remake führt sie nur für Vereine)",
+            If: CountryRecord),
+        new("far:9657", 0x3D, 0x32, 0x32, "Feldspieler vom Spielende im Satz des Managervereins, der im Modus „nur Weltkugel“ "
+            + "den Namen des Landes trägt: Export überspringt den Satz (Herkunft des Werts 5 nicht belegt, Restlücke)",
+            When.WorldOnly, If: WorldOnlyManagerRecord),
         // Pool und Kaderplätze
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
         // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
@@ -125,7 +156,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
         // Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
         // Export zurück (ApplyPoolStatistics); offen bleibt der Managerkader (0x25E30 kopiert die Ligatore erst für die Rangliste).
-        new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele der Managerspieler (Kopie aus dem Kaderplatz, Datei 0x25E6E)", If: ManagerSquadPool),
+        // Spiele und Tore der Feldspieler im Managerkader schreibt der Export aus dem Kaderplatz (Datei 0x54948, 0x542F0); offen bleiben
+        // die Gegentore der Torhüter, die erst die Rangliste 0x25E30 kopiert (Datei 0x25E6E).
+        new("far:8253", 33, 0x1B, 0x1B, "Gegentore der Torhüter im Managerkader (Kopie nur in der Rangliste, Datei 0x25E6E)",
+            If: ManagerSquadGoalie),
         // [APPROX] Ein gelisteter Spieler hat im Original zwei Wertesätze: Pool (zählt nach der Listung weiter bzw. steht nach dem
         // Saisonwechsel auf 0) und Marktplatz (Satz 4). Das Remake führt einen (Import aus dem Marktplatz, ApplySlot) und schreibt ihn
         // in beide (FILE14, FILE34, FILE46: nur Marktplätze).
@@ -140,7 +174,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Regeln „Nationalkader: eingespielte Reihe, Vereinswert der Tore“ und im Modus „nur Weltkugel“ „Vertrags- und Leihbyte, Tor- und
         // Spielzähler, Spiele je Wettbewerb des Satzes 5“ entfallen: der Export schreibt Satz 5 wie einen Vereinsplatz (WriteSlot),
         // +0x0C = 0x80 + Satz des Vereins (OriginalExport.Cups.cs).
-        new("5DC3", 0x34, 0x1A, 0x1B, "ungedeutet (Kaderplatz; Markt: Sperre)"),
+
         // Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
         // in ungenutzten Plätzen, der Vereinswert der Tore im Nationalkader.
         new("5DC3", 0x34, 0x22, 0x27, "ungenutzte Kaderplätze: Reste der Vereinszähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlot),
@@ -216,6 +250,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
                      "FILE46", "FILE47", "FILE48", "FILE49", "FILE49A", "FILE75", "FILE76", "FILE84A",
                  })
             data.Add(file + ".HOK");
+        for (var day = 1; day <= 8; day++)
+            data.Add($"verlauf/file52/TAG{day:00}.HOK");
         return data;
     }
 

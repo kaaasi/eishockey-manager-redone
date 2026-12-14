@@ -508,6 +508,10 @@ public sealed partial class GameState
                 club.Tactics.ImportAutoLine(shownEffort, r.Slice(0x35, Tactics.Situations));
                 // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 bleiben zwischen den Spielen stehen (Squad.Tactics.Lines.cs).
                 club.Tactics.RecordMatchLines(r[0x2E], r[0x30]);
+                // [ORIGINAL] Torhüter draußen 0x2C Bit 3 (Squad.Tactics.GoaliePulled.cs) und die übrigen Felder vom Spielende: Modus
+                // 0x2C Bits 0–2, Favorit Bit 7, Minuten 0x2F/0x31, Feldspieler 0x32, Strafbank 0x33 (Squad.Tactics.MatchEnd.cs).
+                club.Tactics.RecordGoaliePulled((r[0x2C] & 0x08) != 0);
+                club.Tactics.RecordMatchEnd(r[0x2C] & 7, (r[0x2C] & 0x80) != 0, r[0x2F], r[0x31], r[0x32], r[0x33]);
             }
         }
     }
@@ -695,6 +699,9 @@ public sealed partial class GameState
         p.PoolTechnique = entry[0x16] != slot[0x11] ? entry[0x16] : null;
         p.Strain = slot[0x13];
         p.TrendControl = slot[0x14];
+        // [ORIGINAL] Kennzeichen „hat gespielt“ +0x1A Bit 7 und Energie +0x1B vom letzten Spiel (Player.MatchEnd.cs); im Marktplatz
+        // trägt +0x1A die Sperre, der Export schreibt dort die Sperre darüber.
+        p.RecordMatchSlot((slot[0x1A] & 0x80) != 0, slot[0x1B]);
         // [ORIGINAL] Tendenzwert Kaderplatz +0x0E (30 … 68, Start random(35, 65) Datei 0x4907A; Anzeige (Wert − 30) / 13, 0x41AE0 –
         // Player.Slot.cs); die Stufe folgt daraus. [APPROX] 0 (nicht gesetzt) lässt die Stufe des Nachspielens stehen.
         p.TrendScore = slot[0x0E];

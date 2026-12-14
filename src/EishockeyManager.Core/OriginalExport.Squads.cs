@@ -13,12 +13,11 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
-    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19, +0x1E und
-    ///   Kaderplatz +0x02, +0x1B bleiben 0 (ungedeutet).</item>
+    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19 und +0x1E
+    ///   bleiben 0 (ungedeutet).</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
-    ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42).
-    ///   [APPROX] Im Managerkader bleiben sie 0: das Original kopiert dort erst in 0x25E30 die Ligatore (Datei 0x25E6E), der Import
-    ///   liest sie aus dem Kaderplatz.</item>
+    ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
+    ///   im Managerkader aus dem Kaderplatz (<see cref="WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
     /// </list>
     /// </summary>
     private void WriteSquadsAndPool(OriginalSaveWriter w, int[] slotOf, byte[]? clubDatabase)
@@ -70,6 +69,8 @@ public sealed partial class GameState
                 var s = squad.AsSpan(at, OriginalSaveGame.SquadSlotLength);
                 s[0x0A] = (byte)(club.IsDressed(p) ? 1 : 0);
                 s[0x15] = (byte)club.SlotLine(p); // 0 Reserve, sonst Teil (Bit 7) und Reihe + 1; Feldspieler im Tor 1 (A672)
+                if (!marketTwins.Contains(index))
+                    WriteManagerPoolStatistics(pool, index, p, s);
             }
         }
 
@@ -215,6 +216,21 @@ public sealed partial class GameState
         e[0x1C] = OriginalExport.Byte(p.Games);
     }
 
+    /// <summary>
+    /// Pool +0x1B Tore und +0x1C Spiele eines Spielers im Managerkader. [ORIGINAL] Die Spielabrechnung 0x544C0 zählt je Spiel der
+    /// Liga (Wettbewerb 0) neben dem Kaderplatz +0x06 auch Pool +0x1C hoch (Datei 0x54937–0x54948), ein Tor zählt am Poolsatz +0x1B
+    /// (Datei 0x542AC–0x542F0, ebenfalls nur Wettbewerb 0); an allen Ständen FILE01–FILE93 und im Verlauf FILE52 TAG01–08 gleich Kaderplatz +0x06 bzw. +0x03 (Ligatore
+    /// der Feldspieler). [APPROX] Beim Torhüter bleibt +0x1B 0: Gegentore kopiert erst die Rangliste 0x25E30 (Datei 0x25E6E, gekappt
+    /// auf 99, FILE44/FILE84).
+    /// </summary>
+    private static void WriteManagerPoolStatistics(byte[] pool, int index, Player p, ReadOnlySpan<byte> slot)
+    {
+        var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
+        if (p.Role != PlayerRole.Goalkeeper)
+            e[0x1B] = slot[0x03];
+        e[0x1C] = slot[0x06];
+    }
+
     /// <summary>Kaderplatz (0x34 Byte) aus einem Spieler; Umkehrung von <c>ApplySlot</c>.</summary>
     private void WriteSlot(Span<byte> s, Player p, int poolIndex, int[] slotOf, Club? club)
     {
@@ -270,8 +286,10 @@ public sealed partial class GameState
             ContractNotice.Offered => OriginalExport.Byte(100 + p.NoticeYears),
             _ => OriginalExport.Byte(p.NegotiationLock),
         };
-        if (CurrentDay > 0 || Season > FirstSeason)
-            s[0x1B] = 90; // [APPROX] +0x1A/+0x1B ungedeutet: nach dem ersten Tag meist 0/90, sonst 0x80/Wert (FILE05, FILE41)
+        // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spiel (Player.MatchEnd.cs). [APPROX] Ohne festgehaltenes
+        // Spiel nach dem ersten Tag 90, sonst 0.
+        s[0x1A] = (byte)(p.PlayedLastMatch ? 0x80 : 0);
+        s[0x1B] = (byte)(p.MatchEnergy ?? (CurrentDay > 0 || Season > FirstSeason ? 90 : 0));
         s[0x19] = (byte)((p.HiddenSkill1 & 0x0F) | ((p.HiddenSkill2 & 0x0F) << 4));
         BitConverter.GetBytes(p.MonthlySalaryThirds).CopyTo(s[0x28..]);
         var price = (uint)Math.Min(p.PurchasePrice * 3L, 0x7FFF_FFFF) | (p.InsuranceLocked ? 0x8000_0000u : 0);

@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(70, SaveGame.SchemaVersion);
+        Assert.Equal(71, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -93,7 +93,9 @@ public class SaveGameTests
     //    _friendlyResidue (0xD0DB ff.), _nationalPowerPlayResidue (Satz 5 +0x177), _friendlyRow (0x5CAB),
     //    TransferMarket._marketResidue (Markt-Plätze hinter der Liste).
     // 70 GameState.Random entfällt; Computerkader-Ströme (ComputerSquadSource) aus OriginalRandom.
-    private const string ExpectedSchemaFingerprint = "2F001B3C7FCC04FF";
+    // 71 Felder vom Spielende: Tactics._matchLineMode, _matchFavorite, _matchDefenseLineMinutes, _matchAttackLineMinutes,
+    //    _matchSkaters, _matchPenaltyBox (Vereinssatz 0x2C, 0x2F, 0x31–0x33); Player._matchEnergy, _playedLastMatch (Kaderplatz +0x1A/+0x1B).
+    private const string ExpectedSchemaFingerprint = "BDF2467AC5A895C4";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -275,11 +277,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 69
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 70 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit der Vorgängerversion des Schemas
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit dem aktuellen Schema lädt.
     /// </summary>
     [Fact]
-    public void Schema69_CanNoLongerBeLoaded()
+    public void PreviousSchema_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -290,7 +292,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 69 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal($"Spielstände mit Schema {SaveGame.SchemaVersion - 1} können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 
