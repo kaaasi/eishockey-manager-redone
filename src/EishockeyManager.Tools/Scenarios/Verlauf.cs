@@ -16,8 +16,8 @@ namespace EishockeyManager.Tools.Scenarios;
 /// <c>emtool hok diff</c>) und <c>zuege.txt</c> (Zustand der Ströme im Hauptmenü nach dem Laden, Zugprotokoll des Tags je Zug mit
 /// Strom, Grenzen, Ergebnis und Bereich).
 /// <para>
-/// Eingaben über Umgebungsvariablen (der Ablauf hat keine Argumente): <c>EM_VERLAUF_HOK</c> Ausgangsstand,
-/// <c>EM_VERLAUF_UHR</c> DOS-Startuhr <c>JJJJ-MM-TTThh:mm:ss</c> wie <c>emtool hok export --uhr</c>, <c>EM_VERLAUF_SRAND</c>
+/// Eingaben über Umgebungsvariablen (der Ablauf hat keine Argumente): <c>EM_VERLAUF_HOK</c> Ausgangsstand (ohne: FILE05.HOK aus dem Spielstandordner),
+/// <c>EM_VERLAUF_UHR</c> DOS-Startuhr <c>JJJJ-MM-TTThh:mm:ss</c> wie <c>emtool hok export --uhr</c> (ohne: 1993-10-13T08:00:10), <c>EM_VERLAUF_SRAND</c>
 /// Sekunden von der Startuhr bis <c>srand</c> Nr. 2 (Vorgabe 2: gemessen mit <c>tools/dosbox/srand-probe.ps1</c> bei 0,5 s
 /// Klickpause am Titelbild; die Probe läuft je Sitzung vorweg).
 /// </para>
@@ -35,8 +35,13 @@ internal static class Verlauf
     [Scenario("verlauf-tag")]
     private static void Day(ScreenDriver d)
     {
-        var source = Required("EM_VERLAUF_HOK");
-        var clock = DateTime.ParseExact(Required("EM_VERLAUF_UHR"), "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+        // Ohne Vorgabe (Rauchtest, emtool screens ohne Variablen) ein Tag ab FILE05.HOK mit fester Uhr.
+        var source = Environment.GetEnvironmentVariable("EM_VERLAUF_HOK") is { Length: > 0 } hok
+            ? hok
+            : Path.Combine(HokImportAblauf.SaveGamesFolder(d.Host.Assets.Game), "FILE05.HOK");
+        var clock = DateTime.ParseExact(
+            Environment.GetEnvironmentVariable("EM_VERLAUF_UHR") is { Length: > 0 } uhr ? uhr : "1993-10-13T08:00:10",
+            "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
         var offset = int.Parse(Environment.GetEnvironmentVariable("EM_VERLAUF_SRAND") is { Length: > 0 } s ? s : "2",
             CultureInfo.InvariantCulture);
         var target = d.OutputDirectory ?? throw new InvalidOperationException("Ablauf ohne Ausgabeordner.");
@@ -86,6 +91,7 @@ internal static class Verlauf
                     d.Advance();
             }
 
+            d.Save("01_hauptmenue");
             File.WriteAllBytes(Path.Combine(target, "tag.ems"), SaveGame.Save(game));
             using (var writer = new StreamWriter(Path.Combine(target, "zuege.txt")))
             {
@@ -112,9 +118,4 @@ internal static class Verlauf
 
     private static int Count(string name) =>
         Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? int.Parse(value, CultureInfo.InvariantCulture) : 0;
-
-    private static string Required(string name) =>
-        Environment.GetEnvironmentVariable(name) is { Length: > 0 } value
-            ? value
-            : throw new InvalidOperationException($"Umgebungsvariable {name} fehlt.");
 }

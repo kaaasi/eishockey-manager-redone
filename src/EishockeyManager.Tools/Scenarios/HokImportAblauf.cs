@@ -49,7 +49,7 @@ internal static class HokImportAblauf
         }
     }
 
-    private static string SaveGamesFolder(GameData game)
+    internal static string SaveGamesFolder(GameData game)
     {
         var folder = Environment.GetEnvironmentVariable("EM_SAVEGAMES");
         if (!string.IsNullOrEmpty(folder))

@@ -91,6 +91,7 @@ public class ScenarioSmokeTests
         ["und-tschuess"] = 3,
         ["vereinsfenster"] = 2,
         ["vertraege"] = 6,
+        ["verlauf-tag"] = 1,
         ["weltkugel-dosbox"] = 2,
         ["weltkugel"] = 8,
         ["werbung-original"] = 4,
