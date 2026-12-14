@@ -8,16 +8,228 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 32 – Emulator-Abgleich P2 (Planung offen)
+## Aktuelle Runde: Runde 32 – Emulator-Abgleich P2 (Plan 14.12.2026, Entscheidungen und Go 14.12.2026)
 
 Runde 31 abgeschlossen am 14.12.2026: [archiv/runde-31.md](archiv/runde-31.md). Auftrag:
-[analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) (R30-D5 = A: Runde 32 P2).
+[analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) P2 (R30-D5 = A: Runde 32 P2), R30-D4 = A (Harness außerhalb der
+ausgelieferten Pakete).
 
 **Inhalt Runde 32:** P2 Emulator-Abgleich; als erster Auftrag die Abweichungen aus dem Verlaufsvergleich #1290–#1294 (R31-E3 = B:
 Züge nach dem Laden, doppelt so viele rand-Züge je Ereignistag, abweichende Spielergebnisse, Spielzähler, Rundreise nach Spieltag);
-Rest der HOK-Rundreise #1279 (37 Regeln, Teil 3; R31-E2 = C) mit Hilfe des Emulators; P3 #1296. Grundlage: Zugkarte
+Rest der HOK-Rundreise #1279 (37 Regeln, Teil 3; R31-E2 = C) mit Hilfe des Emulators (nach R32-D1 = D: DOSBox-Debugger); P3 #1296. Grundlage: Zugkarte
 (`analyse/zufall-zugkarte.*`), Verlauf FILE52 (`analyse/dosbox-verlauf.md`, Referenz-Repo `original/spielstaende/verlauf/`),
 `emtool hok diff`, Szenario `verlauf-tag`.
+
+**Ausgangslage (Base `main` `89b6f4d`):** Es gibt einen eigenen kleinen 8086-Interpreter in Python
+(`tools/reverse-engineering/zufall/cpu.py`, 573 Zeilen, ohne Zusatzpakete): lädt das Programmbild von em.exe unverschoben, führt
+einzelne Funktionen samt Overlay-Code aus, Belege u. a. Wanderung 0x9D1B, Poolverteilung 0x057E3, DEB-Pokal-Auslosung 0x341AB,
+Spielerwert 0x49D36. Er kennt nur die bisher gebrauchte 8086-Teilmenge und keinen Spielstand im Speicher. Unbelegt sind die
+Zugzahlen des Spieltags 0x36B5D (im Aufrufbaum je Aufruf 59 random- und 61 lrandom-Aufrufstellen, davon direkt in 0x36B5D 2 bzw. 15), von 0x3F833, 0x39DEC und 0x3ED01
+(`analyse/zufall-zugkarte.md` Teil 3) – genau dort liegt der rand-Überschuss (#1291: Remake-Bereich „Spieltag“ 2.900–3.700 Züge,
+Original je ganzem Tag 1.300–2.600). Unicorn (GPLv2) ist in Cloud-Sitzungen nicht installierbar (Paketinstallation gesperrt).
+Im Code stehen 481 `[APPROX]` in 193 Dateien (111 in Core). Die Pakete des Releases enthalten Desktop und Tools
+(`release.yml`), nicht die Testprojekte.
+
+**Regeln der Runde:** wie Runde 31 (Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits,
+höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach `prozess/zusammenarbeit.md`
+§5 Punkt 7, kein Code aus OpenEM, keine Originaldaten oder Bilder im Code-Repo, kein `markerliste.py --write`). Zusätzlich:
+
+- **Spielstände** dürfen bis v1.0 inkompatibel werden (R30-D1 = C); Spuren mit Schemawechsel nacheinander mergen, nach dem Rebase
+  nächste freie Nummer (`prozess/anhang.md` F).
+- **Abdrücke und Sollwerte** (`RngTwinProbeTests`, Mehrsaison) nur aus einem Lauf am Head; Begründung einmal im PR, nicht im Code.
+- **Mitschnitt als Beleg (R32-D1 = D):** Zugfolgen und Schreiber des Originals kommen aus Mitschnitten des DOSBox-Debuggers
+  (Spur `dosbox-debug`, Ablage im Referenz-Repo `original/spielstaende/verlauf/…/mitschnitt/`). Wer sie als Beleg nutzt, nennt
+  Datei, Tag, Aufrufstelle und Zug-Nummer; Mitschnitt schlägt Lesart (`zusammenarbeit.md` §5 Punkt 7). Cloud-Spuren lesen die
+  Mitschnitte nur; fehlt einer, Kurzaufruf „Lokale Session“ mit dem genauen Auftrag im Übergabekommentar, die Leitstelle gibt ihn
+  dem Nutzer.
+- **Lange Testläufe** bei Bedarf lokal auf JK-NUC6CAY (Nutzer 13.12.2026), ebenso per Kurzaufruf.
+- Neue Befunde ohne P0/P1 als P3-Issue an `p3-reste`; P0/P1 oder Verhaltensänderung erst nach Vorlage beim Nutzer.
+
+**Entscheidungen für den Nutzer** (Problem, Möglichkeiten, Empfehlung):
+
+- **R32-D1 – Form und Ort des Emulator-Harness.** P2 verlangt, eine Funktion aus der Funktionskarte mit gegebenem Speicher- und
+  Zufallszustand auszuführen und das Ergebnis neben die C#-Regel zu legen, als `[GameDataFact]`. Der vorhandene Interpreter ist
+  Python und kennt keinen Spielstand im Speicher.
+  - A) **C#-Interpreter als Testhilfe:** `cpu.py` als eigener Code nach C# übertragen (neues Testprojekt
+    `tests/EishockeyManager.Emulation.Tests`, nicht im Release), Speicherbild aus einem HOK (Feldkarte → DGROUP/far-Tabellen),
+    Haken für rand/lrandom (Zustand setzen, Zugprotokoll mit Aufrufstelle), Schreibhaken für Adressbereiche; Vergleichstests als
+    `[GameDataFact]` direkt gegen Core. + genau die Abnahme von P2, läuft in `tools/pruefen.sh`, keine Lizenzfrage, schnell;
+    − Portierung und Ausbau der Befehlsteilmenge (Overlays, Fernaufrufe) kosten einen Teil.
+  - B) **Python-Interpreter ausbauen**, er erzeugt Prüfvektoren (Eingang, Ausgang, Zugfolge) als Dateien im Referenz-Repo, C#-Tests
+    lesen sie. + baut auf Vorhandenem auf; − zwei Welten, Vektoren veralten, Python langsam (`pruefen --anzahl 300` > 8 min),
+    Tests hängen am Stand des Referenz-Repos.
+  - C) **Unicorn** (GPLv2) im Referenz-Repo (R30-D4 = A). + vollständiger x86, schnell; − nur lokal installierbar, Lizenz,
+    keine Tests im Code-Repo.
+  - D) **DOSBox-Debugger lokal** (Haltepunkte auf rand/lrandom, Aufrufer protokollieren) statt Funktionsemulator. + echte ganze
+    Tage ohne Speichernachbau; − nur lokal und von Hand, keine gezielten Zustände, keine Tests.
+  - **Empfehlung A:** nur A liefert dauerhafte Vergleichstests, die bei jeder späteren Änderung mitlaufen; der Python-Interpreter
+    bleibt Werkzeug für Erkundung.
+  - **Entscheidung Nutzer 14.12.2026: D** (abweichend von der Empfehlung). Folge: Spur `dosbox-debug` (lokal) statt `emu-kern`;
+    die Abnahme von P2 „Vergleichstest als `[GameDataFact]`“ entfällt in dieser Runde, der Vergleich läuft über Mitschnitte des
+    Originals gegen das Zugprotokoll des Remakes; die Spur nennt im Bericht, was ein späterer Harness (A) noch bringen würde.
+- **R32-D2 – Zuschnitt und Reihenfolge.** #1291–#1293 brauchen die Zugfolge des Originals je Aufrufstelle im Spieltag, die nur
+  der Emulator zuverlässig liefert; #1290 und #1294 gehen ohne ihn; #1279 Rest braucht Schreiber, die die Disassembly nicht findet.
+  - A) **Drei Wellen:** Welle 1 parallel `emu-kern` (Harness, Speicherbild, Zugprotokoll, erster Abgleich 0x36B5D),
+    `laden-zuege` (#1290), `hok-felder-2` Teil 1 (#1294 ohne Emulator); Welle 2 nach Merge von `emu-kern`: `spiel-zuege`
+    (#1291–#1293 am Spieltag mit Emulator), `hok-felder-2` Teile 2–3 (#1279 mit Schreibhaken), `approx-inventur` (siehe D3);
+    Welle 3 `dosbox-verlauf` Teil 3 (lokal, Nachmessung, #1296) und `p3-reste`. + Emulator früh, Befunde dort, wo er Belege
+    liefert; − `spiel-zuege` wartet auf das Erstreview von `emu-kern`.
+  - B) Verlaufsbefunde zuerst ohne Emulator (Disassembly + Zugprotokoll), Emulator parallel. + schneller Start; − #1291 ist ohne
+    Original-Zugfolge je Stelle kaum belegbar (59 Stellen, Zugzahl unbelegt), Gefahr von Lesarten statt Belegen.
+  - C) Eine Spur `emulator-abgleich` für alles nacheinander. + keine Konflikte; − drei Fortsetzungen reichen sicher nicht.
+  - D) Wie A, aber `spiel-zuege` startet schon in Welle 1 mit dem Python-Interpreter. + früher; − doppelte Arbeit, Belege
+    später nach C# umzuziehen.
+  - **Empfehlung A.**
+  - **Entscheidung Nutzer 14.12.2026: A,** mit D1 = D: `dosbox-debug` (lokal) ersetzt `emu-kern` in Welle 1.
+- **R32-D3 – Umfang `[APPROX]` → `[ORIGINAL]` in dieser Runde** (Ziel von P2; 481 Marken in 193 Dateien).
+  - A) Nur Spiel-Engine (Minute, Torchance, Linienwechsel) und die Züge des Tagesablaufs; übrige `[APPROX]` bei der nächsten
+    Berührung. + Runde bleibt beherrschbar; − kein Überblick, was der Emulator noch klären kann.
+  - B) A und eine **Inventur**: jede `[APPROX]`-Stelle mit Funktion der Funktionskarte, „emulatorprüfbar ja/nein“, Aufwand;
+    Ergebnis als Liste für spätere Runden und die Zweigabdeckung (#1276, Runde 35); Umstellung nur, wo der Vergleichstest in der
+    Spur nebenbei entsteht. + Grundlage für Planung; − ein zusätzlicher Lauf.
+  - C) A und zusätzlich die `[APPROX]` mit Geld, Kader und Saisonwechsel umstellen. + mehr Originaltreue jetzt; − Runde wird zu
+    groß, überschneidet sich mit P8 (Runde 33).
+  - D) Alle `[APPROX]` in dieser Runde. − nicht in einer Runde machbar.
+  - **Empfehlung B.**
+  - **Entscheidung Nutzer 14.12.2026: B** („emulatorprüfbar“ heißt nach D1 = D „per Mitschnitt oder Speicher-Haltepunkt prüfbar“).
+- **R32-D4 – Abnahme des Verlaufs.**
+  - A) Verlauf FILE52 über 8 Tage (Modus einzeln): rand- und lrandom-Zustand nach jedem Tag gleich, 0 neue Felder im Diff, Rundreise
+    TAG01–08 bytegleich; Reste nach Ausschöpfen der Fortsetzungen als Vorlage an den Nutzer. + messbares Ziel „zugexakt“; − kann
+    mehr als eine Runde brauchen.
+  - B) Nur Zufallszustände gleich, Feldreste als Issues. + sicher erreichbar; − Spielzähler und Felder bleiben offen.
+  - C) Nur die Tage mit gleichen Ligaergebnissen müssen feldgleich sein. − verdeckt #1292.
+  - D) A und zusätzlich ein zweiter Verlauf mit Saisonwechsel-Tag. + deckt Saisonwechsel ab; − neue DOSBox-Aufnahme, größer.
+  - **Empfehlung A;** D als erster Auftrag von Runde 33, falls A erreicht ist.
+  - **Entscheidung Nutzer 14.12.2026: A.**
+- **R32-D5 – Gesamtreview am Rundenende.**
+  - A) Risikoorientiert durch ChatGPT (`prozess/anhang.md` C). B) Eng: Emulator-Harness (Befehlstreue, Speicherbild), Spieltag-Züge,
+    Import nach dem Laden. C) Keins; der Verlaufsvergleich (D4) ersetzt es. D) Erst nach Runde 33 zusammen mit P8.
+  - **Empfehlung B:** der Verlaufsvergleich prüft nur FILE52; das Review prüft, ob der Harness nicht dieselben Fehler wie das
+    Remake mitmacht.
+  - **Entscheidung Nutzer 14.12.2026: B** (mit D1 = D: Mitschnitt-Auswertung statt Harness, Spieltag-Züge, Import nach dem Laden).
+
+**Folge (Entscheidungen 14.12.2026):** Welle 1 `dosbox-debug` (lokal), `laden-zuege`, `hok-felder-2` parallel; `dosbox-debug` ist
+zu beiden disjunkt, `laden-zuege` und `hok-felder-2` **teilen `OriginalImport.cs`** (`laden-zuege` nur dort, `hok-felder-2`
+auch die übrigen `OriginalImport*`/`OriginalExport*`): `laden-zuege` mergt zuerst, `hok-felder-2` rebaset danach (Fixlauf ohne
+Befund, falls nötig). Welle 2 nach Merge von `dosbox-debug` (Code-PR und Mitschnitte im Referenz-Repo): `spiel-zuege`,
+`hok-felder-3` (nach Merge von `hok-felder-2`), `approx-inventur`. Welle 3: `dosbox-verlauf` Teil 3 (lokal) und
+`p3-reste`. **Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
+sonst Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 14.12.2026** für alle Spuren von Runde 32 samt
+Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge des Plans.
+
+| Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
+|---|---|---|---|---|
+| `dosbox-debug` | 1 | P2 nach D1 = D: Debugger einrichten, Mitschnitt rand/lrandom je Aufrufstelle FILE52 Tag 1–8, Schreiber der #1279-Felder (lokal JK-NUC6CAY) | Opus 5.5, Review Opus 5.5 | Original bedienen, Disassembly, Grundlage aller Belege |
+| `laden-zuege` | 1 | #1290 Züge 0x54E71/0x44E3F nach dem Laden | Opus 5.5, Erstreview Opus 5.5 | Import, Zugfolge (klein) |
+| `hok-felder-2` | 1 | #1294 (Stände nach Spieltagen) | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Disassembly |
+| `hok-felder-3` | 2 | #1279 Rest, #1264 P3-2, FILE22/44/84A | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Schreiber aus Mitschnitt |
+| `spiel-zuege` | 2 | #1291, #1292, #1293: Zugfolge des ganzen Tags (Spieltag, Takt, Tagesabschluss, Jugend); Spiel-Engine `[APPROX]` | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge eines Tags in einer Hand |
+| `approx-inventur` | 2 | D3 = B: Liste aller `[APPROX]` | Opus 5.5, Review Sonnet 5.5 | Zuordnung zur Funktionskarte, Urteil |
+| `dosbox-verlauf` | 3 | Teil 3: Nachmessung FILE52, #1296 (lokal JK-NUC6CAY) | Opus 5.5, Review Sonnet 5.5 | Original bedienen, Bewertung |
+| `p3-reste` | 3 | #1187, #1189, #1221, #1272 P3-3, #1288 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
+
+Plan-Review Sonnet 5.5 (reiner Doku-PR). Gesamtreview (D5): ChatGPT GPT-6.2 Sol (stärkstes verfügbares Modell für lange Diffs
+und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
+
+### Spur `dosbox-debug` – Mitschnitte des Originals im DOSBox-Debugger (Welle 1, P2, R32-D1 = D, lokal JK-NUC6CAY)
+
+- **Ziel:** Zugfolge des Originals je Aufrufstelle und Schreiber von HOK-Feldern als Beleg für `spiel-zuege` und `hok-felder-2`.
+- **Teile:** 1. **Einrichten:** DOSBox mit Debugger (Debug-Build; prüfen, ob DOSBox Staging 0.83.1 einen mitbringt, sonst Build
+  nach Rückfrage installieren); feste Uhr wie `tools/dosbox` (Sekunde unter Last prüfen, srand-Probe vor jedem Mitschnitt).
+  Belegen, dass der Debugger dieselben Stände erzeugt wie Teil 1 von `dosbox-verlauf` (TAG01 bytegleich). 2. **Mitschnitt
+  rand/lrandom:** je Zug Generator, Ergebnis, Grenzen, Aufrufstelle (Datei-Adresse, Rücksprung vom Stapel), Bereich der Zugkarte;
+  automatisiert (Haltepunkt mit Protokoll oder Ablauf-Mitschnitt mit Filterskript), für das Laden von FILE52 und Tag 1–8 (Modus
+  einzeln). Zugzahlen je Funktion (0x36B5D, 0x3F833, 0x39DEC, 0x3ED01) in `analyse/zufall-zugkarte.md` belegen. 3. **Schreiber:**
+  Speicher-Haltepunkte auf die Felder der Regeln aus #1279 und #1294 (Liste in #1275, #1279), je Feld schreibende Stelle und
+  Bedingung. 4. **Abgleich-Skript:** Mitschnitt gegen das Zugprotokoll des Remakes (`zuege.txt`) – erste abweichende Stelle je
+  Bereich; Bericht in `docs/analyse/dosbox-debug.md` (neu), dazu was ein späterer Harness (D1 = A) zusätzlich brächte.
+- **Dateien:** `tools/dosbox/**` (Debug-Abläufe, Filter- und Abgleich-Skript), `docs/analyse/dosbox-debug.md` (neu), Ergänzung
+  Zugzahlen in `docs/analyse/zufall-zugkarte.md`/`.csv`. Mitschnitte und Stände nur im Referenz-Repo (selbst ablegen und mergen,
+  Branch `daten/dosbox-debug`). Nicht `src/**`.
+- **Abnahme:** srand-Probe und TAG01 bytegleich; Mitschnitt Laden vollständig (5 rand-Züge von `srand` bis zum ersten Hauptmenü,
+  Zustand `0xB7F391E9`, #1290); Mitschnitt Tag 1 vollständig (1.706 rand-Züge vom Hauptmenü nach dem Laden bis zum Hauptmenü nach
+  dem Tag, Zählweise wie `analyse/dosbox-verlauf.md`; lrandom wie in `original-zustand/`), Tag 1–8 abgelegt; Schreiber je #1279-Regel oder „nicht geschrieben“ mit Beleg; Review Opus 5.5.
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > EM R32 dosbox-debug – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur:
+  > `dosbox-debug`. Agent: Claude Code (lokal, JK-NUC6CAY). Zuerst in beiden Klonen unter `C:\Github-Repos\`
+  > (`eishockey-manager-redone`, `eishockey-manager-referenz`) `git fetch origin` und `main` auf `origin/main` bringen (nur ohne
+  > lokale Änderungen, sonst Rückfrage). Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen
+  > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
+  > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1).
+
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+
+### Spur `laden-zuege` – Züge nach dem Laden (Welle 1, #1290)
+
+- **Teile:** 1. Roter Test: Zustand nach dem Laden von FILE52 mit Uhr 08:00:12 = `0xB7F391E9`. 2. Tagesfunktion je Manager
+  `random(0, M + 2)` (Datei 0x54E71) und Menüaufbau `random(85, 115)` (Datei 0x44E3F) bei Ereignisbyte ∉ {0, 0xFF} samt Wirkung
+  (Listenwechsel, Gehaltsfaktor) wie im Original (`analyse/zufall-zugkarte.md` Schritte 3, 4); Markierungstag ohne die Züge.
+- **Dateien:** `src/EishockeyManager.Core/OriginalImport.cs`, `GameState.DailyRun.cs` (`MainPathListChanges`/`RollListChanges`,
+  Wirkung Listenwechsel), `GameState.MainMenu.cs`/`GameState.HotSeat.cs` (Gehaltsfaktor des Zugs, nur wenn dort fehlend),
+  `GameState.Integration.cs` nur minimal und begründet (gemeinsame Datei), Tests dazu. Teil 1 klärt zuerst, ob die Wirkung schon
+  vorhanden ist und nur der Zug fehlt (dann nur `OriginalImport.cs`). Nicht `OriginalExport*.cs`, keine Feldkarte.
+- **Abnahme:** Abnahme aus #1290; Rückschaltprobe; `--schnell`.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+
+### Spur `hok-felder-2` – Rundreise nach Spieltagen (Welle 1, #1294, R31-D4 = B)
+
+- **Teile:** 1. Stände nach Spieltagen in die Rundreise aufnehmen (TAG01–08 aus `original/spielstaende/verlauf/file52/`):
+  Vereinssätze 9657 +0x2F–0x33, Angriff des letzten Spiels, Kaderplätze `Sperre (Markt)` und `+0x1B`, Tabellensätze `Wert je
+  Land`; Spielerpool `Spiele` nur, soweit es Import/Export ist (Zählregel an `spiel-zuege`). Felder ohne Beleg in der Disassembly
+  bleiben in `Allowed` und gehen mit Liste an `hok-felder-3` (Schreiber aus `dosbox-debug`).
+- **Dateien:** wie `hok-felder` in Runde 31 (`OriginalImport*.cs` – nach `laden-zuege` rebasen –, `OriginalExport*.cs`, neue
+  Core-Dateien für Reste, `formate/spielstand-original.md`, `OriginalExportRoundTripTests.cs` und Tests dazu).
+- **Abnahme:** Rundreise TAG01–08 ohne neue Regeln für belegte Felder; Restliste in der Übergabe; `--schnell`. Eigener PR, Merge
+  vor `hok-felder-3`.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+
+### Spur `hok-felder-3` – Rest der Rundreise mit Schreibern aus dem Mitschnitt (Welle 2, #1279, R31-D4 = B)
+
+- **Teile:** 1. Restliche Regeln aus `Allowed` (37 aus Runde 31 und Rest von `hok-felder-2`) mit den Schreibern aus `dosbox-debug`
+  Teil 3 (Vorarbeit je Regel in #1275, #1279), #1264 P3-2. 2. FILE22, FILE44, FILE84A; `Allowed` leer.
+- **Dateien:** wie `hok-felder-2`; neuer Branch `paket/hok-felder-3` von `main` nach Merge von `hok-felder-2`.
+- **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
+  Fortsetzungen nicht, Rest dem Nutzer vorlegen.
+- **Status:** offen (Go 14.12.2026, Start nach Merge von `dosbox-debug` und `hok-felder-2`).
+
+### Spur `spiel-zuege` – Ereignistag zugexakt (Welle 2, #1291–#1293)
+
+- **Teile:** 1. Mitschnitt des Originals (`dosbox-debug`, je Aufrufstelle) gegen das Remake-Protokoll für Tag 1 und 2 von FILE52:
+  erste abweichende Stelle je Bereich („Spieltag“, „Takt“, „Tagesabschluss“). 2. Remake-Zugfolge des Spieltags wie im Original (Minute, Torchance, Linienwechsel; `[APPROX]` → `[ORIGINAL]`
+  mit Test gegen die Zugfolge aus dem Mitschnitt). 2b. Übrige Bereiche des Tags wie im Original: Takt (0x07169, Stadion 0x3D316),
+  Tagesabschluss (0x3ED01, Werbebewertung 0x3F833), Jugend (0x39DEC); Zugzahlen in der Zugkarte nachtragen. 3. Spielzähler (#1293): wer ein Spiel angerechnet bekommt (Kader, Pool, Reihen). 4. Tage 2, 4, 5, 6
+  (#1292) gegen die Mitschnitte nachprüfen; fehlt ein Mitschnitt (Pokal, Play-off), Kurzaufruf „Lokale Session“.
+- **Dateien:** `src/EishockeyManager.Core/MatchEngine*`, Statistikzählung des Spiels, die Zugstellen der Bereiche Takt,
+  Tagesabschluss und Jugend (Remake-Stellen laut `analyse/zufall-zugkarte.csv`, Bereichsnamen in `Rng.Draws.cs`; nur Zugfolge und
+  deren unmittelbare Wirkung), `analyse/zufall-zugkarte.*` (Zugzahlen), Tests dazu. Nicht `OriginalImport/Export*`, nicht
+  `tools/dosbox/**`; gemeinsame Dateien nur minimal und begründet.
+- **Abnahme:** Zugfolge des Remakes gleich dem Mitschnitt für die Ligaspiele von Tag 1–8 und das Pokalspiel von Tag 5; Verlauf Tag 1–8 in
+  `verlauf-tag` (Szenario) mit gleichen Zuständen, soweit in der Cloud messbar; Mehrsaisonprobe; Abdrücke neu; `--schnell`.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+
+### Spur `approx-inventur` – Liste aller `[APPROX]` (Welle 2, R32-D3 = B)
+
+- **Teile:** 1. Je `[APPROX]` in `src/**`: Datei/Zeile, Funktion der Funktionskarte, Grund, „per Mitschnitt/Haltepunkt prüfbar ja/nein“, Aufwand S/M/L.
+  2. Gruppierung nach Bereich, Vorschlag der Reihenfolge für spätere Runden (Bezug #1276).
+- **Dateien:** `docs/analyse/approx-inventur.md` und `.csv` (neu). Kein Code.
+- **Abnahme:** Zahl der Zeilen = Zahl der Marken am Base-Head (Skript im PR); Review Sonnet 5.5.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+
+### Spur `dosbox-verlauf` – Teil 3 Nachmessung (Welle 3, lokal JK-NUC6CAY)
+
+- **Teile:** 3. Verlauf FILE52 über 8 Tage gegen den neuen `main` messen (Modus einzeln), Werte statt Untergrenze („neu“), #1296
+  V-01–V-03; Bericht in `analyse/dosbox-verlauf.md`; Abweichungen als Issues.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, Szenario `verlauf-tag` (nur #1296 V-03).
+- **Abnahme:** Abnahme D4; Review Sonnet 5.5.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans); Kurzaufruf „Lokale Session“ nach Merge der Welle 2.
+
+### Spur `p3-reste` – gesammelte P3 (Welle 3)
+
+- **Inhalt:** #1187, #1221, #1272 P3-3 und die P3 der Runde; #1189 und #1288 nur mit Windows-Probe (sonst lokale Session).
+- **Dateien:** je Issue; gemeinsame Dateien nur minimal.
+- **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
+- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
