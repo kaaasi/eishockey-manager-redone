@@ -158,7 +158,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1).
 
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+- **Status:** in Arbeit (Claude Code lokal, JK-NUC6CAY, 14.12.2026), Teil 1 Einrichten.
 
 ### Spur `laden-zuege` – Züge nach dem Laden (Welle 1, #1290)
 
