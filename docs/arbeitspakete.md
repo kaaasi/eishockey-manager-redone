@@ -170,7 +170,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `GameState.Integration.cs` nur minimal und begründet (gemeinsame Datei), Tests dazu. Teil 1 klärt zuerst, ob die Wirkung schon
   vorhanden ist und nur der Zug fehlt (dann nur `OriginalImport.cs`). Nicht `OriginalExport*.cs`, keine Feldkarte.
 - **Abnahme:** Abnahme aus #1290; Rückschaltprobe; `--schnell`.
-- **Status:** in Arbeit (Claude Code, geplanter Lauf 14.12.2026, Teil 1).
+- **Status:** Teile 1–2 fertig, Review (PR #1303; Restfälle Markierungstag-Menü 0x55350, „nur Weltkugel“, WM-Schleife als P3 #1305).
 
 ### Spur `hok-felder-2` – Rundreise nach Spieltagen (Welle 1, #1294, R31-D4 = B)
 
