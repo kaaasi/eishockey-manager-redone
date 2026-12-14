@@ -1,8 +1,60 @@
 # Verlaufsvergleich Original/Remake mit fester DOS-Uhr (Runde 31, Spur `dosbox-verlauf`, P9-Ausbau)
 
-Stand 11.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Welle 1): Verlauf
-im Original per Skript sichern und Wiederholbarkeit belegen. Teil 2 (Remake gegen Original, Welle 4 nach `zufall-regeln`) folgt.
-Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+Stand 14.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Welle 1, 11.12.):
+Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Welle 4, 14.12.): Remake gegen Original, je Tag
+`emtool hok diff`. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+
+## Ergebnis Teil 2
+
+**Bericht mit Diff je Tag** über den Verlauf FILE52 (8 Ereignistage, Startuhr 09/10/1993 08:00:10, srand + 2 s), Remake `f09a6b1b`.
+Erste Abweichung: **beim Laden** – im Hauptmenü fehlen dem Remake zwei rand-Züge (#1290). Erste Abweichung im Spielstand: **Tag 1**,
+Kursverlauf und Tagesform (Folgen des rand-Stroms, #1291), Spielzähler (#1293); Ligaergebnisse erst an Tag 2 (#1292).
+
+Weg (`tools/dosbox/verlauf-remake.ps1`, Szenario `verlauf-tag`): Je Tag k lädt das Remake wie das Original `TAG(k−1)` (Tag 1:
+FILE52) im Laden-Dialog mit `time(0)` = Startuhr + 2 s, klickt einmal „Tag weiter“, sichert, `emtool hok export`, `emtool hok diff`
+gegen `TAGk`. Zusätzlich die Rundreise desselben Ausgangsstands ohne Tag: Felder, die schon dort abweichen, zählen nicht als
+Abweichung des Tags („neu“). Im Original liest `ablauf.ps1 -Ablauf tag-zustand` den Zustand von rand (DGROUP 0x5984) und lrandom
+(0xE017) im Hauptmenü nach dem Laden und nach dem Tag (nur lesen). Vorweg die srand-Probe dieser Sitzung: 2 von 2 Läufen
+`0xB7F391E9` (+ 2 s). **Unter Last kippte die Sekunde einmal** (Tag 2 der Zustandsmessung, während parallel gerechnet wurde:
+Startwert 0x6C4D = + 3 s); die Messung ist verworfen und wiederholt. Ein Durchlauf des Remakes über 8 Tage dauert rund 2 min.
+
+| Tag | Datum | abweichende Felder | davon neu | Rundreise | lrandom nach dem Tag | rand-Züge Original / Remake | Ligaergebnisse |
+|---:|---|---:|---:|---:|---|---:|---|
+| 1 | 13.09. | 287 | 271 | 17 | gleich | 1.706 / 3.632 | gleich |
+| 2 | 17.09. | 967 | 856 | 129 | Original + 36 | 2.571 / 4.346 | verschieden |
+| 3 | 20.09. | 410 | 286 | 137 | gleich | 1.951 / 3.967 | gleich |
+| 4 | 22.09. | 915 | 793 | 144 | Original − 119 | 1.588 / 3.659 | verschieden |
+| 5 | 24.09. | 567 | 454 | 145 | Original − 181 | 1.303 / 4.080 | – (DEB-Pokal: andere Sieger) |
+| 6 | 27.09. | 584 | 468 | 132 | Original + 202 | 1.922 / 3.696 | – |
+| 7 | 01.10. | 430 | 324 | 149 | gleich | 1.868 / 3.779 | gleich |
+| 8 | 04.10. | 311 | 179 | 152 | gleich | 1.458 / 3.441 | gleich |
+
+rand-Züge: vom Hauptmenü nach dem Laden bis zum Hauptmenü nach dem Tag, aus den Zuständen über den Borland-LCG gezählt (im
+Original ab 5, im Remake ab 3 Zügen nach `srand`). lrandom hat die Periode 15.625 (Schritt (16 x + 0xA7) mod 4.000.000 ab
+3.204.375); „gleich“ und die Abstände gelten modulo 15.625 – an den vier Tagen mit gleichen Ergebnissen ist ein Vielfaches davon
+unplausibel.
+
+Befunde (Issues für Runde 32):
+
+1. **Züge nach dem Laden (#1290, P2):** Remake `0x38787F0B` (3 Züge), Original `0xB7F391E9` (5 Züge); der Import setzt die Ströme
+   nach dem Nachspielen zurück und lässt 0x54E71/0x44E3F weg. An Tag 1 gleicht die Jugendschleife (`random(0, 8)` bis Bedingung)
+   den Versatz aus: mit `-Nachziehen 2` sind die Stände bytegleich mit dem Lauf ohne – Zufall, keine Regel.
+2. **rand-Überschuss (#1291, P1):** Das Remake zieht je Tag 1.775–2.777 rand-Züge mehr (Original 1.303–2.571). lrandom (Spielkern)
+   stimmt an den Tagen mit gleichen Ergebnissen genau; der Überschuss liegt in rand (Zugprotokoll: Bereich „Spieltag“ 2.900–3.700).
+   Folgen: Tagesform, Teamwerte, Kursverlauf, Werbeangebote, Kaderwerte weichen ab Tag 1 ab.
+3. **Spielergebnisse (#1292, P1):** Liga an Tag 2 und 4, DEB-Pokal an Tag 5, Poolstatistik an Tag 6.
+4. **Spielzähler (#1293, P2):** Pool `Spiele`/Tore/Vorlagen und Kader `Spiele je Wettbewerb` weichen auch bei gleichen Ergebnissen ab.
+5. **Rundreise nach Spieltagen (#1294, P2):** FILE52 (vor dem 1. Spieltag) 17 Felder, TAG01–07 129–152 (Vereinssätze +0x2F–0x33,
+   Angriff des letzten Spiels, Kader `Sperre (Markt)`, `+0x1B`).
+
+Modus `kette` (jeder Tag ab dem eigenen Export des Vortags): Rundreise des Remake-Exports 0–1 Felder, Abweichungen wachsen von 287
+(Tag 1) auf 2.114 (Tag 8) – erwartbar, solange die Tage einzeln abweichen; aussagekräftig ist der Modus `einzeln`.
+Das Konto des Managers (965B, Drittel-DM nach R31-D3 = A) stimmt an allen 8 Tagen; im Managersatz weichen nur Werbebewertung und
+Über-/Unterzahl-Zähler ab (Tage 2, 4–7).
+
+Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/` (kaaasi/eishockey-manager-referenz#55): `original-zustand/`
+(srand-Probe, Zustände je Tag), `remake-f09a6b1b/einzeln|kette/` (`vergleich.txt`, je Tag Export, Diffs, Zugprotokoll), dazu
+`lauf-b/` (Lauf B von Teil 1, bytegleich mit Lauf A – #1260 Befund 4).
 
 ## Ergebnis Teil 1
 
@@ -125,16 +177,16 @@ Ergebnisse:
 
 Rohdaten: Tabelle oben (keine Originalbytes; Zustände sind Laufzeitwerte), Protokolle nur lokal.
 
-## Hinweise für Teil 2
+## Hinweise für weitere Verläufe
 
-- Hot-Seat-Stände brauchen einen eigenen Tagesablauf (je weiterem Manager `klick 294 53`, `warte Hauptmenue`), `-Ablauf`.
+- Hot-Seat-Stände brauchen einen eigenen Tagesablauf (je weiterem Manager `klick 294 53`, `warte Hauptmenue`), `-Ablauf`; das
+  Szenario `verlauf-tag` klickt nur einmal „Tag weiter“.
 - Vertragsverhandlungen, Saisonwechsel und andere Fenster mit Eingabe bedient `tag-sichern` nicht; der Verlauf FILE52 bleibt im
   September/Oktober 1993. Für längere Verläufe zuerst prüfen, welche Fragen kommen (Seitenfotos je Tag in `tagNN\`).
-- Vergleich je Tag: Remake lädt `TAG(k−1)` mit Startuhr 09/10/1993 08:00:10, spielt einen Tag, exportiert, `emtool hok diff` gegen
-  `TAGk`.
+- Je Sitzung zuerst `srand-probe.ps1`; Zustandsmessungen nicht parallel zu Rechenlast (Sekunde kippt).
 
 ## Laufbedingungen
 
 DOSBox Staging 0.83.1, 3000 Zyklen/ms, Fenster 4:3 Standardgröße, Windows PowerShell 5.1; Originaldaten
-`eishockey-manager-referenz` `original/gamedata`, `FILE52.HOK` (SHA-256 `899bf758…2aa6`); `emtool hok dump` mit .NET SDK 10.0.405.
+`eishockey-manager-referenz` `original/gamedata`, `FILE52.HOK` (SHA-256 `899bf758…2aa6`); `emtool` mit .NET SDK 10.0.405.
 Bilder und Stände nur lokal bzw. im Referenz-Repo (Regel 2.1).
