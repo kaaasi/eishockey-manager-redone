@@ -240,6 +240,9 @@ public sealed partial class GameState
     /// Einträge in die Bestenliste beim letzten Saisonwechsel in der Reihenfolge des Originals (je Manager am Zug alle Manager),
     /// Kennung 0. Die Oberfläche fügt sie in die Liste ein und speichert sie (Datei <c>high\h.&lt;Schlüssel&gt;</c>). Kein
     /// Spielstandsfeld (außerhalb der Instanz abgelegt, damit Spielstand und Schema unberührt bleiben); nach dem Laden leer.
+    /// Ein Feld im Spielstand würde die Liste doppelt führen: Die Bestenliste ist eine eigene Datei des Originals (<c>high\h.&lt;Schlüssel&gt;</c>)
+    /// und gehört nicht zum Spielstand. Ein Rückruf bräuchte einen Eintrag je Oberfläche und verlöre die Einträge ohne Empfänger genauso;
+    /// die Liste hier bleibt bis zum nächsten Saisonwechsel lesbar und lässt sich ohne Oberfläche prüfen.
     /// </summary>
     public IReadOnlyList<HighscoreEntry> SeasonChangeHighscoreEntries =>
         s_seasonChangeHighscore.TryGetValue(this, out var entries) ? entries : [];

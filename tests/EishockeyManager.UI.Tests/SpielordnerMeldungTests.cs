@@ -76,12 +76,49 @@ public sealed class SpielordnerMeldungTests : IDisposable
         Assert.True(byButton.ExitRequested);
     }
 
+    /// <summary>Wartet, bis die nebenläufige Ordnerwahl übernommen ist (Update liest das Ergebnis im nächsten Bild).</summary>
+    private static void Settle(GameFolderNotice notice)
+    {
+        for (var i = 0; i < 2000 && notice.Picking; i++)
+        {
+            Thread.Sleep(1);
+            notice.Update(new InputState());
+        }
+        Assert.False(notice.Picking);
+    }
+
+    /// <summary>Die Ordnerwahl blockiert den Fensterthread nicht: Update kehrt zurück, solange die Wahl offen ist.</summary>
+    [Fact]
+    public void PickerRunsInBackground_UpdateReturnsWhilePickerIsOpen()
+    {
+        using var release = new ManualResetEventSlim();
+        var folder = Folder("DOS");
+        var notice = Notice(() =>
+        {
+            release.Wait();
+            return folder;
+        });
+        notice.Update(Click(40, 195));
+        Assert.True(notice.Picking);
+        notice.Update(new InputState());
+        Assert.Null(notice.Chosen);
+        release.Set();
+        Settle(notice);
+        Assert.NotNull(notice.Chosen);
+    }
+
+    /// <summary>Die letzte Zeile passt in die Textbreite des Fensters.</summary>
+    [Fact]
+    public void AlternativeHint_FitsTextWidth() =>
+        Assert.Single(GameFolderNotice.Wrap(GameFolderNotice.AlternativeHint));
+
     [Fact]
     public void PickerChoosesFolderAndRemembersItOnlyAfterRemember()
     {
         var folder = Folder("DOS");
         var notice = Notice(() => folder);
         notice.Update(Click(40, 195));
+        Settle(notice);
 
         Assert.NotNull(notice.Chosen);
         Assert.Equal(folder, notice.Chosen!.RootDirectory);
@@ -104,6 +141,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
         var input = new InputState();
         input.Keys.Add(Key.Enter);
         notice.Update(input);
+        Settle(notice);
 
         Assert.Equal(1, calls);
         Assert.Null(notice.Chosen);

@@ -805,14 +805,14 @@ public sealed class FinanceScreen : Screen
         var mini = Assets.Mini;
         // [ORIGINAL] Datei 0x57ED6–0x5818D: 15 Zeilen aus der Tabelle DGROUP 0xDF0, Beschriftung auf Grundlinie y + 2 (danach
         // y + 10), Betrag auf Grundlinie y (danach y + 8), Start y = 0x6B. Grundlinien damit 109, 117, 127, … 233.
-        void Label(int baseline, string text) => Competitions.CompetitionWidgets.Centered(s, mini, LabelX, LabelX, baseline, text,
+        void Label(int baseline, string text) => CompetitionWidgets.Centered(s, mini, LabelX, LabelX, baseline, text,
             SummaryLabelColor, SummaryLabelShadow, left: true);
         void Value(int baseline, long amount) =>
-            s.TextRight(mini, ValueRight, Competitions.CompetitionWidgets.Top(mini, baseline), ManagerText.Money(amount), SummaryValueColor(amount));
+            s.TextRight(mini, ValueRight, CompetitionWidgets.Top(mini, baseline), ManagerText.Money(amount), SummaryValueColor(amount));
 
         Label(109, "Kontostand:");
         // [APPROX] Lage des Kontostands zentriert wie im Video (5:40–6:20); das Original füllt die Zahl auf (DGROUP 0x374 = 9).
-        s.TextCentered(mini, 278, Competitions.CompetitionWidgets.Top(mini, 117), ManagerText.Money(Me.Money), SummaryValueColor(Me.Money));
+        s.TextCentered(mini, 278, CompetitionWidgets.Top(mini, 117), ManagerText.Money(Me.Money), SummaryValueColor(Me.Money));
         Label(127, "Untereinander:");
         // [ORIGINAL] Datei 0x57F96 / 0x57C64: Zeile 3 = Σ Darlehen mit den anderen Managern, Zeile 4 = Σ ihrer Monatszinsen,
         // Zeile 6 = Darlehen Bank (Saldo), Zeile 7 = Monatszins Bank. Vorher Forderungen/Schulden bzw. Sparbuch/Kredit.

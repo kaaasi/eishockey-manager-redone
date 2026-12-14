@@ -22,5 +22,10 @@ python3 tools/reverse-engineering/zufall/zufall.py $E folge --seed 0x6c3f --zueg
 python3 tools/reverse-engineering/zufall/zufall.py $E folge --seed 0x6c3f --lrandom      # lrandom(0, 1) nach dem Aufwärmen
 ```
 
+`pruefen` braucht bei der Vorgabe `--anzahl 300` mehr als 8 Minuten; als Schnellprobe `--anzahl 5` (rund 15 Sekunden, alle Teile mit wenigen Stichproben). Die Modellschleifen in `ablauf.py` brechen nach 200.000 Zügen ab (`MAX_DRAWS`) und melden das als
+Abweichung (Rückgabe 1), ein verfälschter Zufall lässt die Prüfung also nicht hängen; der Interpreter hat sein eigenes Befehlslimit je Aufruf.
+`--anzahl` und `--csv <datei>` stehen hinter dem Befehl, die Exe davor: `zufall.py <exe> pruefen --anzahl 20`,
+`zugkarte.py <exe> --csv <datei>`.
+
 `start` nimmt die mit `time hh:mm:ss` in DOSBox gesetzte Uhr; DOSBox liest sie eine Sekunde früher zurück (`--ohne-dosbox` nimmt die
 Uhrzeit unverändert). `folge` liefert die Vergleichswerte für die Abnahme von `zufall-kern` (erste 1.000 Züge je Uhrzeit).

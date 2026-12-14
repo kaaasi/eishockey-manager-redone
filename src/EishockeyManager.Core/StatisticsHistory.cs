@@ -110,6 +110,10 @@ public sealed partial class GameState
     public EternalEntry Eternal(int club) =>
         _eternal.TryGetValue(club, out var entry) ? entry : new EternalEntry { Club = club };
 
+    /// <summary>Eintrag eines Vereins zum Schreiben; legt ihn an, wenn er fehlt (Tests der Sortierung).</summary>
+    internal EternalEntry EternalEntryFor(int club) =>
+        _eternal.TryGetValue(club, out var entry) ? entry : _eternal[club] = new EternalEntry { Club = club };
+
     /// <summary>Ewige Bilanz eines Managers (Ligaspiele seines jeweiligen Vereins): zu Hause und auswärts.</summary>
     public (MatchBalance Home, MatchBalance Away) ManagerBalance(int manager) =>
         _managerBalance.TryGetValue(manager, out var b) ? b : (new MatchBalance(), new MatchBalance());

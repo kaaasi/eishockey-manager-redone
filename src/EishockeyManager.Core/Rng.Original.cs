@@ -164,7 +164,14 @@ public sealed partial class OriginalRandom : RandomSource
     /// <c>random(min, max − 1)</c> aus dem rand-Strom (<see cref="BorlandRandom.Next"/>). Ein leerer Bereich (<c>max ≤ min</c>)
     /// zieht wie <c>random(min, min)</c> einen Zug und liefert <c>min</c>.
     /// </summary>
-    public override int Next(int minValue, int maxValue) => Rand.Next(minValue, Math.Max(minValue, maxValue - 1));
+    public override int Next(int minValue, int maxValue)
+    {
+        // [ORIGINAL] random(lo, hi) rechnet mit 16-Bit-Argumenten; Grenzen außerhalb von short würde BorlandRandom.Next stumm abschneiden.
+        // Aufrufer des Remakes bleiben im short-Bereich, sonst ziehen sie eine andere Zahl als das Original.
+        if (minValue < short.MinValue || maxValue - 1 > short.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(maxValue), $"Grenzen {minValue} … {maxValue - 1} liegen außerhalb des 16-Bit-Bereichs von random(lo, hi).");
+        return Rand.Next(minValue, Math.Max(minValue, maxValue - 1));
+    }
 
     /// <summary><c>lrandom(min, max)</c> aus dem lrandom-Strom (<see cref="LRandom"/>).</summary>
     public override int LNext(int min, int max) => LRandom.Next(min, max);

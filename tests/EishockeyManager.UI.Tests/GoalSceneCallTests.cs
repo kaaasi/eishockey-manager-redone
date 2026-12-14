@@ -194,7 +194,7 @@ public sealed class GoalSceneCallTests
         Assert.Equal(15, GoalSceneCall.NationalText.Length);
         // [ORIGINAL] eisbaeren_f01_01150: „ZUSCHAUER“ ab x 44, Text ab x 8 → vierstellige Zahl ohne Tausenderpunkt.
         var flow = d.Host.Assets.Flow;
-        Assert.Equal(36, Screens.Competitions.CompetitionWidgets.Width(flow, "4335 "));
-        Assert.Equal(39, Screens.Competitions.CompetitionWidgets.Width(flow, "4.335 "));
+        Assert.Equal(36, CompetitionWidgets.Width(flow, "4335 "));
+        Assert.Equal(39, CompetitionWidgets.Width(flow, "4.335 "));
     }
 }

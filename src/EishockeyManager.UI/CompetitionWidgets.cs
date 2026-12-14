@@ -1,6 +1,6 @@
 using EishockeyManager.Formats;
 
-namespace EishockeyManager.UI.Screens.Competitions;
+namespace EishockeyManager.UI;
 
 /// <summary>Bausteine der Wettbewerbs-Bildschirme (Paket „wettbewerbe“).</summary>
 public static class CompetitionWidgets

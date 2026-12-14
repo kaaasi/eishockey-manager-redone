@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Import eines Original-Spielstands, Teil 4d: Play-offs und Aufstiegsrunden aus dem HOK statt aus
+/// Import eines Original-Spielstands: Play-offs und Aufstiegsrunden aus dem HOK statt aus
 /// dem Nachspielen. Zuordnung aus em.exe (Overlay 0xE8; Datei-Offsets):
 /// <list type="bullet">
 /// <item>[ORIGINAL] Play-off-Plätze DGROUP 0x5D3B (= <c>5CFB</c>+0x40, 24 Plätze): Setzung 0x319AC–0x319D4 schreibt Platz 2i = 0x5CCB[i]
@@ -64,7 +64,7 @@ public static partial class OriginalImport
 
 public sealed partial class GameState
 {
-    /// <summary>Teil 4d: Play-offs und Aufstiegsrunden aus dem HOK; ohne Vereinssaison (nur Weltkugel) oder vor dem Ende der Hauptrunde bleibt der Stand des Nachspielens.</summary>
+    /// <summary>Play-offs und Aufstiegsrunden aus dem HOK; ohne Vereinssaison (nur Weltkugel) oder vor dem Ende der Hauptrunde bleibt der Stand des Nachspielens.</summary>
     private void ApplyPostseason(OriginalSaveGame save, int[] clubOf)
     {
         if (WorldOnly || Playoffs is null)

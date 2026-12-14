@@ -91,7 +91,7 @@ public sealed partial class GameState
             if (manager.ClubIndex == home.Index)
                 spectators.Add((manager, Spectators(home, away, Finance(manager).Stadium, tableMatchDay, OriginalRandom, importance,
                     manager.Level)));
-            // A093 (kaderplatz-werte): [ORIGINAL] in derselben Managerrunde nach den Zuschauern (Datei 0x548A8).
+            // A093: [ORIGINAL] in derselben Managerrunde nach den Zuschauern (Datei 0x548A8).
             if (manager.ClubIndex == home.Index || manager.ClubIndex == away.Index)
                 SquadSlotRules.RollPlayedLines(Clubs[manager.ClubIndex], OriginalRandom);
         }

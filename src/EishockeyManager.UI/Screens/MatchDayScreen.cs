@@ -279,7 +279,7 @@ public sealed class MatchDayScreen : Screen
     /// </summary>
     public static void DrawRunning(Surface s, Assets assets, int minute)
     {
-        Competitions.CompetitionWidgets.Centered(s, assets.Bold, 0, 0x13F, RunningBaseline, "Spiele laufen", RunningTextColor,
+        CompetitionWidgets.Centered(s, assets.Bold, 0, 0x13F, RunningBaseline, "Spiele laufen", RunningTextColor,
             RunningShadow);
         var box = ProgressBox;
         s.Outline(box, ProgressFrameColor);

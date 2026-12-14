@@ -58,7 +58,7 @@ public class SeasonEndEventSymbolsScreenTests
     public void Window_AndPlaceText()
     {
         Assert.Equal(new Rect(4, 80, 312, 114), SeasonEndSummaryScreen.Window);
-        var fig = Screens.Competitions.CompetitionWidgets.FigureSpace;
+        var fig = CompetitionWidgets.FigureSpace;
         Assert.Equal($"{new string(fig, 3)}10. Platz der Bundesliga",
             SeasonEndSummaryScreen.PlaceText(new ManagerSeasonResult(0, 5, League.Bundesliga, 10, 100_000, [])));
         // [ORIGINAL] DGROUP 0x9EC: „Zweite Liga“ (file16_9), nicht „Zweiten Liga“.
@@ -75,12 +75,12 @@ public class SeasonEndEventSymbolsScreenTests
     {
         var d = FlowTests.CreateDriver();
         var flow = d.Host.Assets.Flow;
-        var text = Enumerable.Range(1, 40).Select(n => new string('l', n)).First(t => Screens.Competitions.CompetitionWidgets.Width(flow, t) % 2 == 1);
-        var width = Screens.Competitions.CompetitionWidgets.Width(flow, text);
+        var text = Enumerable.Range(1, 40).Select(n => new string('l', n)).First(t => CompetitionWidgets.Width(flow, t) % 2 == 1);
+        var width = CompetitionWidgets.Width(flow, text);
         var s = new Surface();
-        Screens.Competitions.CompetitionWidgets.Centered(s, flow, 0, 320, 50, text, Colors.White, null);
+        CompetitionWidgets.Centered(s, flow, 0, 320, 50, text, Colors.White, null);
         var expected = new Surface();
-        Screens.Competitions.CompetitionWidgets.Left(expected, flow, 160 - width / 2, 50, text, Colors.White);
+        CompetitionWidgets.Left(expected, flow, 160 - width / 2, 50, text, Colors.White);
         Assert.True(s.Pixels.AsSpan().SequenceEqual(expected.Pixels));
     }
 
@@ -229,7 +229,7 @@ public class SeasonEndEventSymbolsScreenTests
         var expected = new Surface();
         expected.Blit(d.Host.Assets.Image(MainMenuScreen.Background), 0, 0);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        Screens.Competitions.CompetitionWidgets.Centered(expected, d.Host.Assets.Flow, 0, 319, 10, club.Name, 0x1E, 0);
+        CompetitionWidgets.Centered(expected, d.Host.Assets.Flow, 0, 319, 10, club.Name, 0x1E, 0);
         var heading = Enumerable.Range(0, 13 * Surface.Width).Count(i => d.Surface.Pixels[i] == 0x1E);
         Assert.True(heading > 20, $"Vereinsname fehlt ({heading} Pixel in Farbe 0x1E)");
         Assert.True(Enumerable.Range(0, 13 * Surface.Width).All(i => d.Surface.Pixels[i] == expected.Pixels[i]));

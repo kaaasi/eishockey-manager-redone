@@ -102,12 +102,12 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     /// <summary>
     /// Zeile „n. Platz der …“: Die Platzzahl kommt aus der Zahlenausgabe 0x38:0x2C2 (Datei 0x2C10B in 0x2C099) mit der Mindestbreite
-    /// DGROUP 0x374; fehlende Stellen zählen beim Zentrieren mit der Breite der Ziffer 0 (<see cref="Competitions.CompetitionWidgets.Number"/>).
+    /// DGROUP 0x374; fehlende Stellen zählen beim Zentrieren mit der Breite der Ziffer 0 (<see cref="CompetitionWidgets.Number"/>).
     /// [APPROX] 0x26F20 setzt 0x374 nicht selbst; die Breite 5 ist der Wert, mit dem alle vier DOSBox-Bilder übereinstimmen
     /// (<c>file46_2</c> „10.“ pixelgleich, <c>file16_9</c>, <c>file13_15</c>, <c>file23_1</c>: Mitte der Zeile 11,5–15,5 Pixel rechts von 160).
     /// </summary>
     public static string PlaceText(ManagerSeasonResult result) =>
-        $"{Competitions.CompetitionWidgets.Number(result.Rank, PlaceWidth)}. Platz der {SeasonInfo.LeagueName(result.League)}";
+        $"{CompetitionWidgets.Number(result.Rank, PlaceWidth)}. Platz der {SeasonInfo.LeagueName(result.League)}";
 
     private static Rect Cell(int column, int row) => new(column * IconWidth, row * IconHeight, IconWidth, IconHeight);
 
@@ -174,13 +174,13 @@ public sealed class SeasonEndSummaryScreen : Screen
         s.Blit(background, new Rect(0, 0, Surface.Width, 22), 0, 0);
         s.Blit(background, new Rect(0, 77, Surface.Width, Surface.Height - 77), 0, 77);
         // [ORIGINAL] Datei 0x26DAA–0x26DDE: Schrift 1, „Saisonende“ zentriert x 0–319 auf der Grundlinie 19, Farbe 0x1E, Schatten 0.
-        Competitions.CompetitionWidgets.Centered(s, Assets.Bold, 0, 319, 19, "Saisonende", 0x1E, 0);
+        CompetitionWidgets.Centered(s, Assets.Bold, 0, 319, 19, "Saisonende", 0x1E, 0);
 
         // [ORIGINAL] 0x26D9A (Datei 0x26DE6–0x26E66): Fenster, Schrift 2, „Ereignisse“ zentriert x 0–321 auf der Grundlinie 89,
         // Farbe 0x0A, Schatten 0x1C; Linie (13 | 91)–(306 | 91) Farbe 7 (0x0B7B5).
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange, SeasonEndScreen.WindowFill);
         var flow = Assets.Flow;
-        Competitions.CompetitionWidgets.Centered(s, flow, 0, 321, 89, "Ereignisse", 0x0A, 0x1C);
+        CompetitionWidgets.Centered(s, flow, 0, 321, 89, "Ereignisse", 0x0A, 0x1C);
         s.HLine(13, 91, 294, Colors.White);
 
         if (result is null)
@@ -188,7 +188,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         var icons = Icons(Game, Record, result);
         if (icons.Count == 0)
             // [ORIGINAL] Datei 0x27326–0x27348: zentriert x 10–305, Grundlinie 100, Farbe 7, Schatten 0.
-            Competitions.CompetitionWidgets.Centered(s, flow, 10, 305, 100, "Keine besonderen Ereignisse...", Colors.White, 0);
+            CompetitionWidgets.Centered(s, flow, 10, 305, 100, "Keine besonderen Ereignisse...", Colors.White, 0);
         for (var i = 0; i < icons.Count; i++)
         {
             var (x, y) = EventSymbols.Position(i);
@@ -196,8 +196,8 @@ public sealed class SeasonEndSummaryScreen : Screen
         }
 
         // [ORIGINAL] Datei 0x2705F–0x2707D bzw. 0x273D1–0x273EF: zentriert x 0–320, Grundlinie 170 bzw. 180, Farbe 7, Schatten 0.
-        Competitions.CompetitionWidgets.Centered(s, flow, 0, 320, 170, PlaceText(result), Colors.White, 0);
+        CompetitionWidgets.Centered(s, flow, 0, 320, 170, PlaceText(result), Colors.White, 0);
         var premium = result.Premium > 0 ? GameState.FormatMoney(result.Premium) : "keine";
-        Competitions.CompetitionWidgets.Centered(s, flow, 0, 320, 180, $"Erhaltene Prämien: {premium}", Colors.White, 0);
+        CompetitionWidgets.Centered(s, flow, 0, 320, 180, $"Erhaltene Prämien: {premium}", Colors.White, 0);
     }
 }

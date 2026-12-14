@@ -392,7 +392,12 @@ def cmd_pruefen(exe: bytes, n: int) -> int:
         for day in range(400):
             o2.far_calls.clear()
             o2.overlay_function(*STOCK_OVL)
-            k = stock_day(model, py)
+            try:
+                k = stock_day(model, py)
+            except RuntimeError as err:
+                print(f"Abweichung Börsentag seed={seed} Tag {day}: {err}")
+                fails += 1
+                break
             checks += 1
             if o2.count_calls(RANDOM) != k or stock_state(o2) != model or o2.dg(0x5984, 4) != py.state:
                 fails += 1
@@ -403,7 +408,10 @@ def cmd_pruefen(exe: bytes, n: int) -> int:
     # functions of the game start after the game preparation (ablauf.py)
     import ablauf
     for check in ablauf.CHECKS:
-        c, f, msgs = check(exe, max(4, n // 5), rng)
+        try:
+            c, f, msgs = check(exe, max(4, n // 5), rng)
+        except (ablauf.DrawLimit, RuntimeError) as err:  # Modellschleife zieht endlos oder Interpreter ueberschreitet sein Limit
+            c, f, msgs = 1, 1, [f"Abweichung {getattr(check, '__name__', check)}: {err}"]
         checks += c
         fails += f
         for msg in msgs:
@@ -439,6 +447,9 @@ def cmd_pruefen(exe: bytes, n: int) -> int:
     return 1 if fails else 0
 
 
+MAX_LOOP = 100_000  # Abbruchzaehler fuer Schleifen, die der Zufall beenden muss (verfaelschter rand: Abweichung statt Haenger)
+
+
 def s16(v: int) -> int:
     v &= 0xFFFF
     return v - 0x10000 if v & 0x8000 else v
@@ -459,7 +470,7 @@ def manual_question(r: BorlandRand, exe: bytes, garbage: bytes | None = None) ->
     for i in range(8):
         if i == pos:
             continue
-        while True:
+        for tries in range(MAX_LOOP):
             v = r.random(0, 0x1B)
             draws.append((f"Knopf {i}", v))
             slots[i] = v
@@ -571,10 +582,12 @@ def stock_day(st: list[list[int]], r: BorlandRand) -> int:
         if s_[2] != 0:
             s_[2] -= 1
         if s_[2] == 0:
-            while True:
+            for tries in range(MAX_LOOP):
                 s_[3] = between(0, 2)
                 if s_[3] != 1:
                     break
+            else:
+                raise RuntimeError("Borsentag: Schleife ohne Ende (Zufall verfaelscht?)")
             s_[2] = between(2, 8 + (1 if s_[3] > 0 else 0))
         if between(0, 400 - 50 * i) == 0:
             amount = between(int(v / 5), int(v / 2))

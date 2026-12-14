@@ -529,7 +529,7 @@ public sealed partial class GameState
     /// <summary>
     /// Kader eines Managervereins aus den Kaderplätzen 5DC3 (Satz m) und dem Pool far:8253 (Feldkarte „Spieler“). Spieler mit
     /// gleichem Namen und gleicher Rolle behalten ihr Objekt (und ihre ID), damit Verweise des Nachspielens gültig bleiben.
-    /// Teil 4b: Ein Spieler, den der Manager auf die Transferliste gesetzt hat, steht im Original nicht mehr im Kadersatz,
+    /// Ein Spieler, den der Manager auf die Transferliste gesetzt hat, steht im Original nicht mehr im Kadersatz,
     /// sondern im Marktsatz 4 (Pool-Besitzer = Manager; Feldbelege L7, FILE40 → FILE41). Seit A380 gilt das auch im Remake
     /// (<see cref="TransferMarket.Offer"/>): Der Spieler wird übernommen, steht aber nicht im Kader, nicht in der Aufstellung und
     /// nicht unter den Eingesetzten (+0x0A = 0, Datei 0x47093); das Angebot legt <c>ApplyPoolAndMarket</c> an (Beispiele
@@ -646,7 +646,7 @@ public sealed partial class GameState
         p.Technique = slot[0x11];
         p.Form = slot[0x12];
         p.PoolForm = entry[0x17] != slot[0x12] ? entry[0x17] : null; // A066: Poolform nach einer Verletzung
-        // A714 (kaderplatz-werte): Poolwerte nach der Drift, wenn sie vom Kaderplatz abweichen.
+        // A714: Poolwerte nach der Drift, wenn sie vom Kaderplatz abweichen.
         p.PoolCondition = entry[0x15] != slot[0x10] ? entry[0x15] : null;
         p.PoolTechnique = entry[0x16] != slot[0x11] ? entry[0x16] : null;
         p.Strain = slot[0x13];
@@ -654,7 +654,7 @@ public sealed partial class GameState
         // [ORIGINAL] Tendenzwert Kaderplatz +0x0E (30 … 68, Start random(35, 65) Datei 0x4907A; Anzeige (Wert − 30) / 13, 0x41AE0 –
         // Player.Slot.cs); die Stufe folgt daraus. [APPROX] 0 (nicht gesetzt) lässt die Stufe des Nachspielens stehen.
         p.TrendScore = slot[0x0E];
-        p.PlayedLine = slot[0x02]; // A093 (kaderplatz-werte): eingespielte Reihe, Stand a093 FILE73/FILE74
+        p.PlayedLine = slot[0x02]; // A093: eingespielte Reihe, Stand a093 FILE73/FILE74
         if (p.TrendScore != 0)
             p.Trend = Player.TrendOf(p.TrendScore);
         p.Penalties5 = slot[0x00];

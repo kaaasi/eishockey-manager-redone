@@ -63,6 +63,39 @@ public class ZugprotokollTests
         AssertAllInMap(draws);
     }
 
+    /// <summary>
+    /// Reihenfolge innerhalb des Saisonwechsels am 29. April (Zugkarte Schritt 15): Zufallsverein und Tausch der Oberliga
+    /// (0x56275), Wanderung 0x9D1B(10), Mischung 0x35EDD (Länder vor den Ligen). Vertauschen zweier Teilschritte ändert die
+    /// Bereichsfolge und bricht den Test; die Zugzahlen sichern, dass die Bereiche den richtigen Teil enthalten.
+    /// </summary>
+    [Fact]
+    public void Saisonwechsel_TeilschritteInDerReihenfolgeDesOriginals()
+    {
+        var game = TestGames.Create();
+        using var log = Draws.Record();
+        for (var i = 0; i < 4000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
+        {
+            TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
+            game.Continue();
+        }
+        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+
+        var sub = WithoutComputerSquads(log.Entries)
+            .Where(d => Top(d) == DrawScopes.SeasonChange && d.Scope.Contains('/'))
+            .Select(d => d.Scope.Split('/')[1]);
+        Assert.Equal([DrawScopes.SeasonChangeExchange, DrawScopes.Drift, DrawScopes.CountryMix, DrawScopes.LeagueMix],
+            Collapse(sub));
+
+        List<DrawRecord> Of(string part) =>
+            WithoutComputerSquads(log.Entries).Where(d => d.Scope == $"{DrawScopes.SeasonChange}/{part}").ToList();
+        var (countries, leagues) = (Of(DrawScopes.CountryMix), Of(DrawScopes.LeagueMix));
+        Assert.All(countries.Concat(leagues), d => Assert.Equal(DrawSource.LRandom, d.Source)); // 0x35EDD zieht nur aus lrandom
+        Assert.Equal(40, countries.Count); // 0x35EE3–0x35FC9: 40 Würfe
+        Assert.Equal(3 * 55 * 2, leagues.Count); // 3 Ligen · 55 · 2 Würfe
+        Assert.All(WithoutComputerSquads(log.Entries).Where(d => d.Scope == $"{DrawScopes.SeasonChange}/{DrawScopes.Drift}"),
+            d => Assert.Equal(DrawSource.LRandom, d.Source)); // 0x9D1B(10): 608 lrandom-Züge
+    }
+
     private static List<DrawRecord> WithoutComputerSquads(IEnumerable<DrawRecord> entries) =>
         entries.Where(e => !e.Scope.Split('/').Contains(GameState.ComputerSquadScope)).ToList();
 

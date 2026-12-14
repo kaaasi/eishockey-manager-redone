@@ -442,7 +442,7 @@ public sealed class AdvertisingScreen : Screen
         DrawArrows(s);
 
         foreach (var text in PanelTexts())
-            Competitions.CompetitionWidgets.Centered(s, Assets.Mini, text.X, text.X, text.Baseline, text.Text, PanelTextColor, null, left: true);
+            CompetitionWidgets.Centered(s, Assets.Mini, text.X, text.X, text.Baseline, text.Text, PanelTextColor, null, left: true);
 
         if (CurrentOffer() is not null)
             Button(s, AcceptButton, "Annehmen");
@@ -480,15 +480,15 @@ public sealed class AdvertisingScreen : Screen
         // ist nicht nachgebaut; sie verschiebt nur kurze linksbündige Saldi.
         Line(95, 223, "Einnahmen", income);
         Line(95, 231, "Ausgaben", expenses);
-        Competitions.CompetitionWidgets.Left(s, mini, 0xDB, 227, "Saldo  :", PanelTextColor);
-        Competitions.CompetitionWidgets.Left(s, mini, 0xFE, 227, GameState.FormatMoney(income - expenses), PanelTextColor);
+        CompetitionWidgets.Left(s, mini, 0xDB, 227, "Saldo  :", PanelTextColor);
+        CompetitionWidgets.Left(s, mini, 0xFE, 227, GameState.FormatMoney(income - expenses), PanelTextColor);
 
         void Line(int x, int baseline, string label, long amount)
         {
-            Competitions.CompetitionWidgets.Left(s, mini, x, baseline, label, PanelTextColor);
-            Competitions.CompetitionWidgets.Left(s, mini, 0x89, baseline, ":", PanelTextColor);
+            CompetitionWidgets.Left(s, mini, x, baseline, label, PanelTextColor);
+            CompetitionWidgets.Left(s, mini, 0x89, baseline, ":", PanelTextColor);
             var text = GameState.FormatMoney(amount);
-            Competitions.CompetitionWidgets.Left(s, mini, 0xC6 - mini.Measure(text), baseline, text, PanelTextColor);
+            CompetitionWidgets.Left(s, mini, 0xC6 - mini.Measure(text), baseline, text, PanelTextColor);
         }
     }
 

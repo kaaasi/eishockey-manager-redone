@@ -351,7 +351,7 @@ public sealed class ContractsScreen : Screen
     /// </summary>
     private void DrawSeasonEndBackground(Surface s, Club club)
     {
-        Competitions.CompetitionWidgets.Centered(s, Assets.Flow, 0, 319, 10, club.Name, 0x1E, 0);
+        CompetitionWidgets.Centered(s, Assets.Flow, 0, 319, 10, club.Name, 0x1E, 0);
         Widgets.Frame(s, Assets, SeasonEndTile, FrameStyle.Orange);
         EventSymbols.Draw(s, Assets, EventSymbols.Source(EventSymbols.Contract), SeasonEndSymbolX, SeasonEndSymbolY);
     }

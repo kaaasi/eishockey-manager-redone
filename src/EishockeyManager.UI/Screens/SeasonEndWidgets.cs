@@ -53,8 +53,8 @@ public static class SeasonInfo
         // [ORIGINAL] em.exe Datei 0x35D5D (R-K3): Text zentriert, zuerst Farbe 0 auf Grundlinie 127, dann Farbe 11 auf 126 –
         // der Schatten liegt nur eine Zeile tiefer, nicht seitlich versetzt.
         var x = 160 - a.Bold.Measure(text) / 2;
-        s.Text(a.Bold, x, Competitions.CompetitionWidgets.Top(a.Bold, BannerBaseline + 1), text, 0);
-        s.Text(a.Bold, x, Competitions.CompetitionWidgets.Top(a.Bold, BannerBaseline), text, 11);
+        s.Text(a.Bold, x, CompetitionWidgets.Top(a.Bold, BannerBaseline + 1), text, 0);
+        s.Text(a.Bold, x, CompetitionWidgets.Top(a.Bold, BannerBaseline), text, 11);
     }
 
     /// <summary>Vereinsname zweizeilig wie auf dem Saisonende-Bildschirm: erstes Wort, dann der Rest.</summary>

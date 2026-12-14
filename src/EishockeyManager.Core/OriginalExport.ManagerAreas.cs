@@ -5,7 +5,7 @@ namespace EishockeyManager.Core;
 public sealed partial class GameState
 {
     /// <summary>
-    /// Umkehrung von Teil 4a des Imports (<c>OriginalImport.ManagerAreas.cs</c> ff.): Börse, Aktienbesitz, Werbung, Trainingsplan, Taktik und
+    /// Umkehrung des Managerbereich-Imports (<c>OriginalImport.ManagerAreas.cs</c> ff.): Börse, Aktienbesitz, Werbung, Trainingsplan, Taktik und
     /// „automatisch aufstellen“, Serien, Rekorde, Kopf-an-Kopf-Liste. Fundstellen wie dort.
     /// </summary>
     private void WriteOriginalRest(OriginalSaveWriter w, int[] slotOf)

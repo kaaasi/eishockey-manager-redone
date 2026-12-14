@@ -224,7 +224,7 @@ von `GameState.OriginalRandom` (Reporterzeile `[APPROX]` nach statt in der Minut
 0x56636–0x56661: je Manager am Zug 0x5D90D(1) für alle Manager, dann 0x3FB47(0)) ziehen die Einträge wie im Original aus dem
 rand-Strom; die Bewertung ist die des Managers am Zug (0x3F833 ohne Argument, schreibt 0x97CE) und gilt für dessen Angebote
 (`HighscoreRules.AddSeasonChangeEntries` in `GameState.StartSponsorSeason`; Ablage und Speichern in der Oberfläche ohne Zug). Protokolltest der Schritte 2–12 und des Saisonwechsels:
-`ZugprotokollTests` (Bereiche `DrawScopes`).
+`ZugprotokollTests` (Bereiche `DrawScopes`; im Saisonwechsel am 29. April die Teilschritte Oberliga-Austausch 0x56275, Wanderung, Mischung in dieser Folge).
 
 ## Teil 5 – #1219 Pool-Kondition am Saisonwechsel
 
@@ -233,7 +233,7 @@ rand-Strom; die Bewertung ist die des Managers am Zug (0x3F833 ohne Argument, sc
 - Ein Poolsatz (`far:8253`, 33 Byte) hat kein Energie-/Belastungsfeld; Belastung („Strain“) gibt es nur am Kaderplatz `+0x13`
   (`formate/spielstand-original.md`). In em.exe schreiben `+0x13` nur: Training 0x06B0F (Grenzen 50/150 über 0x4BD56),
   Marktverfall 0x071C8 (> 56 → −10), Spielrechnung 0x08C82 (+1), neuer Kaderplatz 0x42E5E (`random(80, 120)`) und die Grenzen
-  nach dem Spiel 0x549AC/0x549BB (50/150). Keine dieser Stellen gehört zum Saisonwechsel der Poolspieler.
+  nach dem Spiel 0x549AC/0x549BB (50/150). Keine dieser Stellen gehört zum Saisonwechsel der Poolspieler. Der Poolsatz-Offset +0x13 wird an 0x3C603 nur gelesen (`cmp byte [es:bx+0x13], 0` auf far:8253, Satzlänge 0x21); geschrieben wird er dort nicht.
 - Der Import setzt `Strain` nur für Marktplätze aus dem Kaderplatz (`OriginalImport.Market.cs`, `ApplySlot`); freie
   Poolspieler behalten den Vorgabewert 150 (`Player.Strain = TrainingRules.DefaultStrain`). „Original 146,3“ ist damit im
   Wesentlichen dieser Vorgabewert, „Remake 85–87“ der Wert, den das Remake beim Durchlauf durch Computerkader setzt
