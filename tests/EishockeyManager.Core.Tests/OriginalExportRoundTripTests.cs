@@ -86,6 +86,27 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         return false;
     }
 
+    /// <summary>Namen der Länder aus der Datenbank (Vereine <see cref="NationalTeams.First"/>–<see cref="NationalTeams.Last"/>).</summary>
+    private static readonly Lazy<HashSet<string>> CountryNames = new(() =>
+    {
+        var database = ClubDatabase.Parse(OriginalExportTests.RawDatabase());
+        return [.. Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).Select(i => database[i].Name)];
+    });
+
+    /// <summary>Manager des Vereinssatzes im Original (+0x16: 1–5 Manager, 6 Bundestrainer, sonst 0).</summary>
+    private static int ClubManager(Stand stand, int record) =>
+        stand.Original.Block("far:9657")[record * OriginalSaveGame.ClubRecordLength + 0x16];
+
+    /// <summary>Vereinssatz mit dem Namen eines Landes im Original, der keinem Manager gehört.</summary>
+    private static bool CountryRecord(Stand stand, int record, int at) =>
+        CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
+        && ClubManager(stand, record) is not (>= 1 and <= 5);
+
+    /// <summary>Satz des Managervereins mit dem Namen des Landes (Modus „nur Weltkugel“).</summary>
+    private static bool WorldOnlyManagerRecord(Stand stand, int record, int at) =>
+        CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
+        && ClubManager(stand, record) is >= 1 and <= 5;
+
     /// <summary>Byte hinter dem Nullbyte des Namens im Original: Rest eines früheren, längeren Namens („SPIELER 1136“ o. ä.).</summary>
     private static bool BehindPoolName(Stand stand, int record, int at) =>
         at > NameBytes(stand.Original.Block("far:8253").AsSpan(record * OriginalSaveGame.PoolRecordLength, 0x12)).Length;
@@ -118,7 +139,11 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:9657", 0x3D, 0x26, 0x2B, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365)"),
         new("far:9657", 0x3D, 0x2D, 0x2D, "Automatik-Anzeige der Computervereine: Grundwert (0x8365)"),
         new("far:9657", 0x3D, 0x34, 0x3A, "Automatik-Anzeige der Computervereine: Angriff (0x8365) und ungedeutete Bytes"),
-        new("far:9657", 0x3D, 0x2C, 0x33, "Vereinsfelder vom Spielende in den Sätzen der Länder (Remake führt sie nur für Vereine)"),
+        new("far:9657", 0x3D, 0x2C, 0x33, "Vereinsfelder vom Spielende in den Sätzen der Länder (Remake führt sie nur für Vereine)",
+            If: CountryRecord),
+        new("far:9657", 0x3D, 0x32, 0x32, "Feldspieler vom Spielende im Satz des Managervereins, der im Modus „nur Weltkugel“ "
+            + "den Namen des Landes trägt: Export überspringt den Satz (Herkunft des Werts 5 nicht belegt, Restlücke)",
+            When.WorldOnly, If: WorldOnlyManagerRecord),
         // Pool und Kaderplätze
         new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
         // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
