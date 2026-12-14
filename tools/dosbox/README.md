@@ -161,6 +161,40 @@ von DOSBox (`Read-EmDgroup`, nur lesen; DGROUP an der Kennung der Borland-Laufze
 Ergebnis `srand.txt`; Auswertung (Sekunde von `srand` Nr. 2) mit `tools/reverse-engineering/zufall/zufall.py`, Bericht
 `docs/analyse/dosbox-verlauf.md`, Abschnitt „Uhrzeit von srand“.
 
+## Mitschnitt im Debugger (`ablauf.ps1 -Mitschnitt`)
+
+Schneidet jeden Aufruf von `srand`, `random` und `lrandom` (Datei 0x24CE, 0xC037, 0xBFD5) im Original mit; Bericht
+`docs/analyse/dosbox-debug.md`.
+
+- **Voraussetzung:** DOSBox Staging 0.83.1 enthält `dosbox_with_debugger.exe` (Heavy-Debug-Build) im selben Ordner;
+  `-Mitschnitt` nimmt ihn statt `dosbox.exe`. Die Lage der Register im Build ist in `mitschnitt.ps1 -RegsOffset` fest
+  eingetragen (0x9B3C70, nur für diesen Build).
+- **Ablauf:** `ablauf.ps1` startet `mitschnitt.ps1` als eigenen Prozess. EM.EXE startet normal (nicht über `debug em.exe`:
+  das lädt EM.EXE 0x4C Paragraphen höher, gesicherte Stände trügen dann 17 andere Kopfbytes). Nach dem erkannten Titelbild
+  bricht Start-EmGame mit Alt+Pause in den Debugger ein; im Halt setzt der Treiber Haltepunkte auf `srand`, ab dem ersten
+  gesehenen `srand` (Nr. 2, Klick aufs Titelbild) auf `random` und `lrandom`, und läuft mit F5 weiter. Im Halt steht die
+  emulierte Zeit, `srand` Nr. 2 und alle Zustände bleiben wie ohne Debugger.
+- **Kosten:** rund 30 Halte je Sekunde; ein Spieltag (28.000 Halte) dauert 20 min. Während des Laufs Fenster nicht
+  bedienen; holt sich das Debugger-Fenster den Fokus oder legt SDL das Spielfenster neu an, übernimmt Start-EmGame das neue.
+- **Ergebnis:** `mitschnitt_lauf<n>.tsv`, eine Zeile je Halt (Rücksprung, Argumente, Zustände vor dem Zug, Codebytes,
+  BIOS-Uhr, Aufrufer über die BP-Kette). Ablauf für einen Tag: `ablaeufe/tag-mitschnitt.txt`.
+- **Schreiber:** `-Schreiber ablaeufe/schreiber-felder.txt` beobachtet zusätzlich die aufgeführten Bytes: der Treiber liest sie
+  bei laufender Emulation und schreibt bei jeder Änderung eine Zeile `schreibt_ohne_halt` mit CS:IP und Kette im Augenblick
+  des Erkennens (der schreibende Code oder kurz danach). Speicher-Haltepunkte (`BPM`, `mitschnitt.ps1 -WatchMitHalt`) halten
+  genau nach dem Befehl, bremsen den Debugger von DOSBox Staging 0.83.1 aber stark (sechs Felder: fast Stillstand).
+
+```powershell
+.\tools\dosbox\ablauf.ps1 -Ablauf tag-mitschnitt -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\FILE52.HOK -OutDir $env:TEMP\tag01 -Mitschnitt
+py -3 tools\dosbox\mitschnitt-auswerten.py <em.exe> $env:TEMP\tag01\mitschnitt_lauf1.tsv --von-rand 0xB7F391E9 --von-lrandom 3204375 --bis-rand 0x72D4A30F --zuege zuege-original.tsv
+py -3 tools\dosbox\zuege-abgleich.py zuege-original.tsv <remake>\einzeln\tag01\zuege.txt.gz
+```
+
+`mitschnitt-auswerten.py` bildet Rücksprünge auf Datei-Adressen ab (Overlays über die Codebytes), rechnet Ergebnisse nach,
+prüft die Ketten beider Ströme, ordnet jeden Zug einem Schritt der Tagesfunktion 0x54C9F zu und zählt Züge je Funktion
+(`--funktion`, Vorgabe 0x36B5D, 0x3F833, 0x39DEC, 0x3ED01). `zuege-abgleich.py` vergleicht je Bereich des Remakes die Folge
+(Strom, Grenzen) und die Ergebnisse. Mitschnitte enthalten Spielinhalt (Codebytes, Zustände): nur ins Referenz-Repo
+(`original/spielstaende/verlauf/file52/mitschnitt/`).
+
 ## Ergebnis
 
 Im Ergebnisordner:

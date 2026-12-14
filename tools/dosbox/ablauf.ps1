@@ -28,7 +28,9 @@ param(
     # Nichts laden: die Schritte beginnen in der Spielvorbereitung (neues Spiel)
     [switch]$OhneLaden,
     # Zufallszüge im DOSBox-Debugger mitschneiden (mitschnitt.ps1): DOSBox mit Debugger, Ergebnis mitschnitt_lauf<n>.tsv
-    [switch]$Mitschnitt
+    [switch]$Mitschnitt,
+    # mit -Mitschnitt: Speicher-Haltepunkte aus dieser Feldliste (mitschnitt.ps1 -Watch, z. B. ablaeufe/schreiber-felder.txt)
+    [string]$Schreiber = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -176,9 +178,10 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
             -OnStart $(if ($Mitschnitt) { {
                 param($proc)
                 $tsv = Join-Path $OutDir "mitschnitt_lauf$attempt.tsv"
-                $state.Treiber = Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile',
-                    '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'mitschnitt.ps1'), '-DosPid', $proc.Id,
-                    '-Out', $tsv, '-EmExe', (Join-Path $GameData 'em.exe'))
+                $targs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'mitschnitt.ps1'),
+                    '-DosPid', $proc.Id, '-Out', $tsv, '-EmExe', (Join-Path $GameData 'em.exe'))
+                if ($Schreiber) { $targs += @('-Watch', (Resolve-Path $Schreiber).Path) }
+                $state.Treiber = Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList $targs
                 Set-EmBusyFile "$tsv.status"
                 Write-Step "Mitschnitt: $tsv"
             } } else { $null })

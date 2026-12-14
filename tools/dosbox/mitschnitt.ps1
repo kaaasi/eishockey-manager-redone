@@ -36,7 +36,15 @@ param(
     # gesehen wird also srand Nr. 2 (srand(time(0)) beim Klick, Datei 0x439F5) als erster.
     [int]$AbSrand = 1,
     # zusätzlich rand selbst (einziger Aufrufer random; sonst über den Zustand geprüft)
-    [switch]$MitRand
+    [switch]$MitRand,
+    # Speicher-Haltepunkte (Schreiber): Datei mit einer Zeile je Byte „Name<TAB>Block<TAB>Satzlänge<TAB>Satz<TAB>Versatz“;
+    # Block = DGROUP-Adresse (0x5DC3) oder Fernzeiger in DGROUP (far:0x9657). Gelesen ab den Haltepunkten random/lrandom.
+    # Vorgabe: ohne Halt – der Treiber liest die Bytes bei laufender Emulation und notiert bei einer Änderung CS:IP und
+    # Aufrufkette im Augenblick des Erkennens (Schreiber oder kurz danach).
+    [string]$Watch = '',
+    # Speicher-Haltepunkte (BPM) statt Lesen: hält genau nach dem schreibenden Befehl, bremst den Debugger aber stark
+    # (DOSBox Staging 0.83.1: ein Feld rund zwölffach am Titelbild, sechs Felder fast Stillstand)
+    [switch]$WatchMitHalt
 )
 $ErrorActionPreference = 'Stop'
 
@@ -82,11 +90,36 @@ public static class EmTrace {
   static void Command(string s) { foreach (char ch in s) Char(ch); Vk(13, 0x1C); Thread.Sleep(50); }
   static void Run() { Vk(0x74, 0x3F); }   // F5
 
+  static Dictionary<string, string> ctxSeen = new Dictionary<string, string>();
+  // Aufrufer über die BP-Kette (Borland: [BP] alter BP, [BP+2] IP, [BP+4] CS des Rücksprungs, ferne Aufrufe); die Codebytes
+  // je Rücksprung einmal als „#c“-Zeile (wieder, wenn sich der Code an der Stelle geändert hat: Overlays).
+  static string[] Chain(Cpu c) {
+    var frames = new StringBuilder();
+    uint bp = c.Bp & 0xFFFF;
+    var bps = new StringBuilder(bp.ToString("X4"));
+    for (int k = 0; k < 8 && bp != 0; k++) {
+      var fr = Read(ram + c.Ss * 16L + bp, 6);
+      uint nbp = BitConverter.ToUInt16(fr, 0); ushort fip = BitConverter.ToUInt16(fr, 2), fcs = BitConverter.ToUInt16(fr, 4);
+      if (fcs == 0 || fip < 48) break;
+      var fctx = Read(ram + fcs * 16L + fip - 48, 64);
+      string key = String.Format("{0:X4}:{1:X4}", fcs, fip), hex = BitConverter.ToString(fctx).Replace("-", "");
+      string seen;
+      if (!ctxSeen.TryGetValue(key, out seen) || seen != hex) {
+        ctxSeen[key] = hex; Log.WriteLine("#c\t" + key + "\t" + hex.Substring(0, 96) + "\t" + hex.Substring(96));
+      }
+      if (k > 0) frames.Append(' ');
+      frames.Append(key);
+      if (nbp <= bp) break;
+      bp = nbp; bps.Append(' ').Append(bp.ToString("X4"));
+    }
+    return new[] { frames.ToString(), bps.ToString() };
+  }
+
   static void Say(string s) { Log.WriteLine("# " + DateTime.Now.ToString("HH:mm:ss.fff") + " " + s); Log.Flush(); }
 
   static void Status(string path, int nr) { try { File.WriteAllText(path, nr == -1 ? "bereit" : nr == -2 ? "laeuft" : nr.ToString()); } catch (IOException) { } }
 
-  public static int Trace(int pid, long regsOffset, byte[] exe, string outPath, int timeoutSec, int abSrand, bool mitRand) {
+  public static int Trace(int pid, long regsOffset, byte[] exe, string outPath, int timeoutSec, int abSrand, bool mitRand, string[] watch, bool watchHalt) {
     string status = outPath + ".status";
     var p = Process.GetProcessById(pid);
     proc = OpenProcess(0x0410, false, pid);
@@ -168,8 +201,24 @@ public static class EmTrace {
     var set = new bool[4];
     Command(String.Format("BP {0:X4}:{1:X4}", load, bpOff[0])); set[0] = true;
     int srands = 0; bool armed = false;
+    // Speicher-Haltepunkte: Adresse je Zeile; ein Fernzeiger wird beim Setzen gelesen (Speicher liegt dann schon).
+    int nw = watch.Length;
+    var wName = new string[nw]; var wLin = new long[nw]; var wVal = new byte[nw];
     Action arm = () => {
       for (int f = 1; f < 4; f++) if (f != 1 || mitRand) { Command(String.Format("BP {0:X4}:{1:X4}", load, bpOff[f])); set[f] = true; }
+      for (int w = 0; w < nw; w++) {
+        var t = watch[w].Split('\t');
+        long stride = Convert.ToInt64(t[2], 16), rec = Convert.ToInt64(t[3]), off = Convert.ToInt64(t[4], 16);
+        long seg, o;
+        if (t[1].StartsWith("far:")) {
+          var fp = Read(ram + dgroup * 16L + Convert.ToInt64(t[1].Substring(4), 16), 4);
+          seg = BitConverter.ToUInt16(fp, 2); o = BitConverter.ToUInt16(fp, 0);
+        } else { seg = dgroup; o = Convert.ToInt64(t[1], 16); }
+        long lin = seg * 16 + o + rec * stride + off;
+        wName[w] = t[0]; wLin[w] = lin; wVal[w] = Read(ram + lin, 1)[0];
+        if (watchHalt) Command(String.Format("BPM {0:X4}:{1:X4}", lin >> 4, lin & 0xF));
+        Say(String.Format((watchHalt ? "Speicher-Haltepunkt" : "Feld") + " {0}: {1:X4}:{2:X4} (linear {3:X5}), Wert {4:X2}", wName[w], lin >> 4, lin & 0xF, lin, wVal[w]));
+      }
       armed = true; Say("Haltepunkte random, lrandom" + (mitRand ? ", rand" : "") + " gesetzt");
     };
     if (abSrand <= 0) arm();
@@ -178,13 +227,47 @@ public static class EmTrace {
     Status(status, -2);   // „laeuft“: Start-EmGame setzt den Ablauf fort
     long linRand = dgroup * 16L + 0x5984, linL = dgroup * 16L + 0xE017;
     int nr = 0, resent = 0;
-    var ctxSeen = new System.Collections.Generic.Dictionary<string, string>();
     while (!p.HasExited && sw.Elapsed.TotalSeconds < timeoutSec) {
       Cpu c;
       try { c = Regs(); } catch (IOException) { break; }
       int hit = -1;
       long phys = c.CsPhys + (c.Ip & 0xFFFF);
       for (int f = 0; f < 4; f++) if (set[f] && phys == load * 16L + bpOff[f]) hit = f;
+      if (hit < 0 && armed && nw > 0) {
+        // Speicher-Haltepunkt: ein beobachtetes Byte hat sich geändert; der Debugger hält nach dem schreibenden Befehl.
+        var changed = new List<int>();
+        for (int w = 0; w < nw; w++) if (Read(ram + wLin[w], 1)[0] != wVal[w]) changed.Add(w);
+        if (changed.Count > 0) {
+          // Ohne Speicher-Haltepunkt: CS:IP und Aufrufkette im Augenblick des Erkennens (der Schreiber oder kurz danach).
+          Cpu c2 = c; bool halted = false;
+          if (watchHalt) { Thread.Sleep(40); c2 = Regs(); halted = c2.CsPhys == c.CsPhys && c2.Ip == c.Ip; }
+          var what = new StringBuilder();
+          for (int w = 0; w < nw; w++) {
+            byte v = Read(ram + wLin[w], 1)[0];
+            if (v == wVal[w]) continue;
+            if (what.Length > 0) what.Append(' ');
+            what.AppendFormat("{0}={1:X2}>{2:X2}", wName[w], wVal[w], v); wVal[w] = v;
+          }
+          nr++; Status(status, nr);
+          long cip = c2.CsPhys + (c2.Ip & 0xFFFF);
+          var wctx = Read(ram + cip - 48, 64);
+          var wch = Chain(c2);
+          Log.WriteLine(String.Format("{0}\t{1}\t{2}\t{3:X4}:{4:X4}\t{5}\t{6:X8}\t{7}\t{8}\t{9}\t{10}\t{11}\t{12}", nr, sw.ElapsedMilliseconds,
+            halted ? "schreibt" : "schreibt_ohne_halt", (cip >> 4) & 0xFFFF, cip & 0xF, what, U32(linRand), U32(linL),
+            BitConverter.ToString(wctx, 0, 48).Replace("-", ""), BitConverter.ToString(wctx, 48, 16).Replace("-", ""), U32(0x46C), wch[0], wch[1]));
+          if (halted) {
+            Run();
+            var ww = Stopwatch.StartNew();
+            while (!p.HasExited) {
+              Cpu d; try { d = Regs(); } catch (IOException) { break; }
+              if (d.CsPhys != c2.CsPhys || d.Ip != c2.Ip) break;
+              if (ww.ElapsedMilliseconds > 2000) { Run(); resent++; ww.Restart(); }
+              Thread.SpinWait(100);
+            }
+          }
+          continue;
+        }
+      }
       if (hit < 0) { Thread.SpinWait(200); continue; }
       uint rs = U32(linRand), ls = U32(linL);
       long ss = ram + c.Ss * 16L + (c.Sp & 0xFFFF);
@@ -196,28 +279,9 @@ public static class EmTrace {
       nr++;
       if (hit == 0) { srands++; if (!armed && srands >= abSrand) arm(); }
       Status(status, nr);
-      // Aufrufer über die BP-Kette (Borland: [BP] alter BP, [BP+2] IP, [BP+4] CS des Rücksprungs, ferne Aufrufe); die Codebytes
-      // je Rücksprung einmal als „#c“-Zeile (wieder, wenn sich der Code an der Stelle geändert hat: Overlays).
-      var frames = new StringBuilder();
-      uint bp = c.Bp & 0xFFFF;
-      var bps = new StringBuilder(bp.ToString("X4"));
-      for (int k = 0; k < 8 && bp != 0; k++) {
-        var fr = Read(ram + c.Ss * 16L + bp, 6);
-        uint nbp = BitConverter.ToUInt16(fr, 0); ushort fip = BitConverter.ToUInt16(fr, 2), fcs = BitConverter.ToUInt16(fr, 4);
-        if (fcs == 0 || fip < 48) break;
-        var fctx = Read(ram + fcs * 16L + fip - 48, 64);
-        string key = String.Format("{0:X4}:{1:X4}", fcs, fip), hex = BitConverter.ToString(fctx).Replace("-", "");
-        string seen;
-        if (!ctxSeen.TryGetValue(key, out seen) || seen != hex) {
-          ctxSeen[key] = hex; Log.WriteLine("#c\t" + key + "\t" + hex.Substring(0, 96) + "\t" + hex.Substring(96));
-        }
-        if (k > 0) frames.Append(' ');
-        frames.Append(key);
-        if (nbp <= bp) break;
-        bp = nbp; bps.Append(' ').Append(bp.ToString("X4"));
-      }
+      var ch = Chain(c);
       Log.WriteLine(String.Format("{0}\t{1}\t{2}\t{3:X4}:{4:X4}\t{5}\t{6:X8}\t{7}\t{8}\t{9}\t{10}\t{11}\t{12}", nr, sw.ElapsedMilliseconds, names[hit], rcs, rip,
-        args, rs, ls, BitConverter.ToString(ctx, 0, 48).Replace("-", ""), BitConverter.ToString(ctx, 48, 16).Replace("-", ""), U32(0x46C), frames, bps));
+        args, rs, ls, BitConverter.ToString(ctx, 0, 48).Replace("-", ""), BitConverter.ToString(ctx, 48, 16).Replace("-", ""), U32(0x46C), ch[0], ch[1]));
       Run();
       // Weiter, sobald IP den Haltepunkt verlassen hat oder sich der Zustand des Generators geändert hat.
       var wait = Stopwatch.StartNew();
@@ -238,4 +302,6 @@ public static class EmTrace {
 "@
 
 $exe = [IO.File]::ReadAllBytes($EmExe)
-exit [EmTrace]::Trace($DosPid, $RegsOffset, $exe, $Out, $TimeoutSec, $AbSrand, [bool]$MitRand)
+$watchLines = @()
+if ($Watch) { $watchLines = @(Get-Content -Encoding UTF8 $Watch | Where-Object { $_ -and -not $_.StartsWith('#') }) }
+exit [EmTrace]::Trace($DosPid, $RegsOffset, $exe, $Out, $TimeoutSec, $AbSrand, [bool]$MitRand, [string[]]$watchLines, [bool]$WatchMitHalt)

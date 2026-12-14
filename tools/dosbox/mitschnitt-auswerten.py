@@ -135,6 +135,7 @@ class Mapper:
 def read_trace(path: Path):
     load = None
     rows = []
+    writes = []
     ctx_now: dict[str, bytes] = {}   # Codebytes je Rücksprung CS:IP der Kette, zuletzt gesehen („#c“-Zeilen)
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         if line.startswith("#c\t"):
@@ -150,16 +151,22 @@ def read_trace(path: Path):
             continue
         t = line.split("\t")
         cs, ip = (int(x, 16) for x in t[3].split(":"))
+        kette = [(int(k[:4], 16), int(k[5:], 16), ctx_now.get(k)) for k in (t[10].split() if len(t) > 10 else [])]
+        if t[2].startswith("schreibt"):   # Speicher-Haltepunkt: CS:IP = Befehl nach dem schreibenden
+            writes.append({"nr": int(t[0]), "halt": t[2] == "schreibt", "cs": cs, "ip": ip, "was": t[4].split(),
+                           "rand": int(t[5], 16), "ctx": bytes.fromhex(t[7] + t[8]), "kette": kette,
+                           "bps": [int(x, 16) for x in t[11].split()] if len(t) > 11 else []})
+            continue
         rows.append({
             "nr": int(t[0]), "ms": int(t[1]), "fn": t[2], "cs": cs, "ip": ip,
             "args": [int(x, 16) for x in t[4].split()], "rand": int(t[5], 16), "lrandom": int(t[6]),
             "ctx": bytes.fromhex(t[7] + t[8]), "ret": len(t[7]) // 2,
-            "kette": [(int(k[:4], 16), int(k[5:], 16), ctx_now.get(k)) for k in (t[10].split() if len(t) > 10 else [])],
+            "kette": kette,
             "bps": [int(x, 16) for x in t[11].split()] if len(t) > 11 else [],
         })
     if load is None:
         raise SystemExit("Ladesegment fehlt im Mitschnitt")
-    return load, rows
+    return load, rows, writes
 
 
 def function_of(exe: bytes, site: int) -> int | None:
@@ -220,7 +227,7 @@ def main() -> int:
     a.funktion = a.funktion or [0x36B5D, 0x3F833, 0x39DEC, 0x3ED01]
 
     exe = a.exe.read_bytes()
-    load, rows = read_trace(a.trace)
+    load, rows, writes = read_trace(a.trace)
     # Doppelter Halt: selten meldet der Debugger denselben Aufruf zweimal (gleiche Funktion, gleicher Rücksprung, Zustand
     # unverändert, direkt hintereinander). Ein echter zweiter Zug hätte den Zustand weitergeschaltet.
     dup = [r["nr"] for p, r in zip(rows, rows[1:]) if p["fn"] == r["fn"] and p["cs"] == r["cs"] and p["ip"] == r["ip"]
@@ -407,6 +414,37 @@ def main() -> int:
                     per = sorted(Counter(calls.values()).items())
                     print(f"  {g:8} 0x{want:05X} {sum(calls.values()):6} {len(calls):4}   "
                           + ", ".join(f"{n}×{c}" for n, c in per))
+    if writes:
+        # Schreiber je Feld: Befehl nach dem Schreiben (Datei), Funktion, Schritt der Tagesfunktion über die Kette; Abschnitt
+        # über die Nummer (vor dem ersten bzw. nach dem letzten Zug des gewählten Abschnitts).
+        n0 = sel[0]["nr"] if sel else None
+        n1 = sel[-1]["nr"] if sel else None
+        per: dict[str, list] = {}
+        for w in writes:
+            f, how, _ = mapper.file_of(w["cs"], w["ip"], w["ctx"], 48)
+            fns = []
+            sites = [None if f is None else f]
+            for cs, ip, cx in w["kette"]:
+                ff = mapper.file_of(cs, ip, cx, 48)[0] if cx else None
+                sites.append(ff - 5 if ff is not None else None)
+            fns = [fn_of(x) if x is not None else None for x in sites]
+            st = next((sites[i] for i in range(len(sites)) if fns[i] == DAY_FN and sites[i] is not None), None)
+            step = day_step(st)[0] if st is not None else ""
+            phase = "" if n0 is None else ("vor" if w["nr"] < n0 else ("nach" if w["nr"] > n1 else "im Abschnitt"))
+            where = f"0x{f:05X}" if f is not None else (f"{w['cs']:04X}:{w['ip']:04X} (außerhalb em.exe)" if w["cs"] >= 0xA000
+                                                         else f"{w['cs']:04X}:{w['ip']:04X} ({how})")
+            for item in w["was"]:
+                name, ch = item.split("=")
+                per.setdefault(name, []).append((w["nr"], ch, where, f"0x{fns[0]:05X}" if fns[0] else "?", step, phase,
+                                                 "" if w["halt"] else " ohne Halt",
+                                                 " ".join("?" if x is None else f"0x{x:05X}" for x in sites[1:])))
+        print("Schreiber je Feld (Nr, alt>neu, Befehl danach, Funktion, Schritt, Abschnitt, Kette):")
+        for name in sorted(per):
+            print(f"  {name}: {len(per[name])} Schreibvorgänge")
+            seen = Counter((x[2], x[3], x[4], x[5]) for x in per[name])
+            for (where, fn, step, phase), n in seen.most_common():
+                ex = next(x for x in per[name] if (x[2], x[3], x[4], x[5]) == (where, fn, step, phase))
+                print(f"    {n:5}× nach {where} in {fn} {step or '-'} [{phase}] z. B. Nr {ex[0]} {ex[1]}{ex[6]}; Kette {ex[7]}")
     for e in errors[:20]:
         print("FEHLER " + e)
     if len(errors) > 20:

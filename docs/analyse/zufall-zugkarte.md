@@ -155,6 +155,7 @@ Spalten:
 | `ausdruck` | nur bei `?`: Herkunft der Grenzen als `lo; hi` aus dem geradlinigen Code vor dem Aufruf, z. B. `0; b[0x386]+2` (`b[…]` = Byte, `[…]` = Wort, `[bp−…]` = lokale Variable, `[bp+…]` = Argument; bei `lrandom` das untere Wort, wenn das obere 0 oder dessen Vorzeichen ist). 54 von 98 berechneten Grenzpaaren sind so aufgelöst; `?` bleibt, wo der Wert über einen Sprung, einen Aufruf oder eine nicht verfolgte Rechnung (Division, Maske) kommt. |
 | `bedingung` | Struktur in der umgebenden Funktion: `immer` = jeder Weg vom Eintritt bis zum Rücksprung oder zum ersten Rückwärtssprung führt über die Stelle (Zug bei jedem Aufruf bzw. jedem Durchlauf), sonst `bedingt`; `, Schleife` = Stelle liegt auf einem Zyklus. Verteilung: `immer` 30, `immer, Schleife` 6, `bedingt` 77, `bedingt, Schleife` 214. Schleifen mit fester Anzahl zählen als `bedingt` (der Test am Schleifenende wird nicht ausgewertet). |
 | `remake` | Remake-Dateien, deren Kommentare die Funktion nennen |
+| `dosbox_tag1_8` | Züge an der Stelle im DOSBox-Mitschnitt von FILE52, Tag 1 bis 8 (Modus einzeln, Hauptmenü → Hauptmenü), je Tag durch `/` getrennt; leer = an diesen Tagen kein Zug ([dosbox-debug.md](dosbox-debug.md)). Nachgetragen, `zugkarte.py` erzeugt die Spalte nicht. |
 
 Die inhaltliche Bedingung (welcher Wert, welche Spielsituation) steht für die Tagesfunktion unten, für den Startpfad in Teil 2 und
 für die N6-Stellen in Teil 4; für die übrigen Stellen ist sie in den Fachdokumenten (`spielberechnung.md`, `transfer.md`,
@@ -191,8 +192,19 @@ Interpreter **unbelegt**. Ein Zug kommt aus dem rand-Strom, wenn nicht `lrandom`
 | 16 | 0x56665–0x56672 | alle übrigen Tage | T + 1, 0x367B1(0), nächster Durchlauf | – | – |
 
 Im Interpreter belegt (Teil 2): Wanderung 0x9D1B in beiden Modi (Modus 1 = Schritt 11), Börsentag 0x5784A (in Schritt 10),
-DEB-Pokal-Auslosung 0x341AB (Schritt 15). **Unbelegt:** Zugzahlen von 0x3F833, 0x39DEC, 0x36B5D (Spiel), 0x3ED01 außer dem
-Börsentag, 0x06FA5, 0x07169, 0x3D316, 0x494EF, der WM-Schleife und des Saisonwechsels außer 0x9D1B/0x341AB. Die Reihenfolge
+DEB-Pokal-Auslosung 0x341AB (Schritt 15). **Im DOSBox-Mitschnitt belegt** (FILE52, Tag 1–8, [dosbox-debug.md](dosbox-debug.md)
+Abschnitt 2), Züge samt Unteraufrufen je Tag:
+
+| Funktion | Tag 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0x36B5D Spieltag, rand | 1.164 | 1.812 | 1.396 | 1.358 | 881 | 1.426 | 1.046 | 906 |
+| 0x36B5D Spieltag, lrandom | 25.260 | 25.606 | 25.666 | 25.301 | 22.069 | 23.100 | 24.973 | 25.447 |
+| 0x3F833 Werbebewertung (Vielfache von 29) | 87 | 116 | 87 | 58 | 58 | 87 | 116 | 87 |
+| 0x39DEC Jugend | 42 | 42 | 42 | 42 | – | – | 42 | 41 |
+| 0x3ED01 Tagesabschluss (2 Aufrufe) | 88 | 262 | 98 | 65 | 72 | 94 | 278 | 93 |
+
+Je Aufrufstelle: Spalte `dosbox_tag1_8` der CSV. **Unbelegt:** 0x06FA5, 0x07169, 0x3D316, 0x494EF außer an diesen Tagen, die
+WM-Schleife und der Saisonwechsel außer 0x9D1B/0x341AB. Die Reihenfolge
 der Schritte stimmt mit `tagesablauf.md` überein (Menüs vor den Spielen; Takt nach dem Tagesabschluss); ob das Remake innerhalb
 der Schritte dieselbe Zugfolge hat, prüft `zufall-regeln` mit den Protokolltests.
 
