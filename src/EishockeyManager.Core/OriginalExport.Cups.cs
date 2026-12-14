@@ -208,8 +208,15 @@ public sealed partial class DebCup
         w.Block("07A9")[4] = (byte)(game.Season > GameState.FirstSeason && game.CurrentDay < DayOf(0, 0) ? 0 : round);
         var ties = _rounds[^1];
         var played = ties.Count == 0 ? 0 : ties.Max(t => t.Games.Count);
-        var finished = ties.All(t => t.IsDecided);
+        // [ORIGINAL] Sind nach dem zweiten Termin alle Paarungen entschieden (jede 2:0), bleiben Spielzähler 2 und Siege bis zum
+        // dritten Termin stehen; der Termin 0x34B76 setzt DGROUP 0xD0E4 = 0 (Merker [bp-0xC] ohne offene Paarung, Datei 0x34F73),
+        // der dritte Termin rechnet dann kein Spiel (Datei 0x34BBD–0x34BCD) und lost aus. TAG06 (Verlauf FILE52): Zähler 2, Siege 2
+        // an jedem Siegerplatz, 0xD0E4 = 0; FILE25 (eine Paarung 1:1): 0xD0E4 = 1.
+        var decidedEarly = round < RoundCount && played is > 0 and < DatesPerRound && ties.All(t => t.IsDecided);
+        var finished = !decidedEarly && ties.All(t => t.IsDecided);
         var counter = finished ? 2 : played;
+        if (decidedEarly)
+            w.Block("D0E4")[0] = 0;
         var swapped = !finished && counter % 2 == 1;
         w.Block("D074")[0] = (byte)counter;
         var goals = w.Block("D014");

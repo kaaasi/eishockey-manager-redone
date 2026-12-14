@@ -66,6 +66,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     /// <summary>Poolplatz, auf den ein Kaderplatz eines Managers (Satz 0–3, +0x0F) im Original oder Export verweist.</summary>
     private static bool ManagerSquadPool(Stand stand, int record, int at) => ReferencedBy(stand, record, 0, 4);
 
+    /// <summary>Torhüter (Pool +0x18 = 0) auf einem Poolplatz, auf den ein Kaderplatz eines Managers verweist.</summary>
+    private static bool ManagerSquadGoalie(Stand stand, int record, int at) =>
+        ManagerSquadPool(stand, record, at) && stand.Original.Block("far:8253")[record * OriginalSaveGame.PoolRecordLength + 0x18] == 0;
+
     /// <summary>Poolplatz, auf den ein Platz des Transfermarkts (Satz 4, +0x0F) im Original oder Export verweist.</summary>
     private static bool MarketPool(Stand stand, int record, int at) =>
         ReferencedBy(stand, record, OriginalImport.MarketRecord, OriginalImport.MarketRecord + 1);
@@ -107,7 +111,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Länder: Satzfolge ohne WM-Objekt nicht im Remake
         new("06AC", 0, 0, 0, "Satz des Landes: Satzfolge der Länder ohne WM (Feldkarte U)"),
         new("026C", 0, 0, 0x2F, "Kosten je Satz der Länder: Satzfolge ohne WM"),
-        new("8257", 0x50, 0x49, 0x49, "Wert je Land (+0x49, Weltrangliste?) ungedeutet, Feldkarte _worldCupRankings U"),
         // Managersatz
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
@@ -125,7 +128,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
         // Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
         // Export zurück (ApplyPoolStatistics); offen bleibt der Managerkader (0x25E30 kopiert die Ligatore erst für die Rangliste).
-        new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele der Managerspieler (Kopie aus dem Kaderplatz, Datei 0x25E6E)", If: ManagerSquadPool),
+        // Spiele und Tore der Feldspieler im Managerkader schreibt der Export aus dem Kaderplatz (Datei 0x54948, 0x542F0); offen bleiben
+        // die Gegentore der Torhüter, die erst die Rangliste 0x25E30 kopiert (Datei 0x25E6E).
+        new("far:8253", 33, 0x1B, 0x1B, "Gegentore der Torhüter im Managerkader (Kopie nur in der Rangliste, Datei 0x25E6E)",
+            If: ManagerSquadGoalie),
         // [APPROX] Ein gelisteter Spieler hat im Original zwei Wertesätze: Pool (zählt nach der Listung weiter bzw. steht nach dem
         // Saisonwechsel auf 0) und Marktplatz (Satz 4). Das Remake führt einen (Import aus dem Marktplatz, ApplySlot) und schreibt ihn
         // in beide (FILE14, FILE34, FILE46: nur Marktplätze).
@@ -216,6 +222,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
                      "FILE46", "FILE47", "FILE48", "FILE49", "FILE49A", "FILE75", "FILE76", "FILE84A",
                  })
             data.Add(file + ".HOK");
+        for (var day = 1; day <= 8; day++)
+            data.Add($"verlauf/file52/TAG{day:00}.HOK");
         return data;
     }
 
