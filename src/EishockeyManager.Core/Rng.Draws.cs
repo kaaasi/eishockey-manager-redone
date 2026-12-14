@@ -138,6 +138,9 @@ public static class DrawScopes
     /// <summary>Unterbereich des Saisonwechsels: Oberliga-Austausch mit dem Zufallsverein <c>random(36, 41)</c> (Datei 0x56137–0x5636D, 0x56275).</summary>
     public const string SeasonChangeExchange = "Oberliga-Austausch";
 
-    /// <summary>Unterbereich des Saisonwechsels: Länder- und Ligamischung 0x35EDD (Datei 0x5644E), Länder vor den Ligen.</summary>
-    public const string Mix = "Mischung";
+    /// <summary>Unterbereich des Saisonwechsels: Ländermischung, erster Teil von 0x35EDD (Datei 0x5644E, 0x35EE3–0x35FC9), vor der Ligamischung.</summary>
+    public const string CountryMix = "Länder-Mischung";
+
+    /// <summary>Unterbereich des Saisonwechsels: Ligamischung, zweiter Teil von 0x35EDD (Datei 0x36013 ff.), nach der Ländermischung.</summary>
+    public const string LeagueMix = "Liga-Mischung";
 }

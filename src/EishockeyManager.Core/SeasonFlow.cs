@@ -457,7 +457,7 @@ public sealed partial class GameState
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, this);
         // A825: [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
-        using (Draws.Scope(DrawScopes.Mix))
+        using (Draws.Scope(DrawScopes.CountryMix))
         {
             if (WorldCup is { } worldCup)
                 worldCup.MixForNextSeason(OriginalRandom.LRandom);
@@ -468,7 +468,7 @@ public sealed partial class GameState
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
         // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht
         // 3 · 55 · 2 Würfe aus lrandom (die Länder stehen deshalb davor).
-        using (Draws.Scope(DrawScopes.Mix))
+        using (Draws.Scope(DrawScopes.LeagueMix))
             PrepareNextLeagueSlots(record);
 
         // Im Modus „nur Weltkugel“ führt kein Manager einen Verein durch die Saison –
