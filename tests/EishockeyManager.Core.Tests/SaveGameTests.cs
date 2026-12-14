@@ -277,11 +277,11 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit Schema 69
-    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit Schema 70 lädt.
+    /// Lader: Migrationen gibt es nicht mehr. Ein sonst vollständiger Spielstand mit der Vorgängerversion des Schemas
+    /// endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit dem aktuellen Schema lädt.
     /// </summary>
     [Fact]
-    public void Schema69_CanNoLongerBeLoaded()
+    public void PreviousSchema_CanNoLongerBeLoaded()
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
@@ -292,7 +292,7 @@ public class SaveGameTests
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal("Spielstände mit Schema 69 können nicht mehr geladen werden.", result.Error);
+        Assert.Equal($"Spielstände mit Schema {SaveGame.SchemaVersion - 1} können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 

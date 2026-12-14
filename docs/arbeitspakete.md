@@ -183,7 +183,8 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   Core-Dateien für Reste, `formate/spielstand-original.md`, `OriginalExportRoundTripTests.cs` und Tests dazu).
 - **Abnahme:** Rundreise TAG01–08 ohne neue Regeln für belegte Felder; Restliste in der Übergabe; `--schnell`. Eigener PR, Merge
   vor `hok-felder-3`.
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+- **Status:** Teil 1 fertig, PR #1304 (Review offen; vor dem Merge nach `laden-zuege` rebasen). Rundreise TAG01–08 bis auf
+  Regeln ohne Beleg; Schema 71. Restliste für `hok-felder-3` in der Übergabe von #1304.
 
 ### Spur `hok-felder-3` – Rest der Rundreise mit Schreibern aus dem Mitschnitt (Welle 2, #1279, R31-D4 = B)
 
