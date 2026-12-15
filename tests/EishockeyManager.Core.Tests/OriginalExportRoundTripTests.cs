@@ -50,27 +50,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>Namen der Länder aus der Datenbank (Vereine <see cref="NationalTeams.First"/>–<see cref="NationalTeams.Last"/>).</summary>
-    private static readonly Lazy<HashSet<string>> CountryNames = new(() =>
-    {
-        var database = ClubDatabase.Parse(OriginalExportTests.RawDatabase());
-        return [.. Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).Select(i => database[i].Name)];
-    });
-
-    /// <summary>Manager des Vereinssatzes im Original (+0x16: 1–5 Manager, 6 Bundestrainer, sonst 0).</summary>
-    private static int ClubManager(Stand stand, int record) =>
-        stand.Original.Block("far:9657")[record * OriginalSaveGame.ClubRecordLength + 0x16];
-
-    /// <summary>Vereinssatz mit dem Namen eines Landes im Original, der keinem Manager gehört.</summary>
-    private static bool CountryRecord(Stand stand, int record, int at) =>
-        CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
-        && ClubManager(stand, record) is not (>= 1 and <= 5);
-
-    /// <summary>Satz des Managervereins mit dem Namen des Landes (Modus „nur Weltkugel“).</summary>
-    private static bool WorldOnlyManagerRecord(Stand stand, int record, int at) =>
-        CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
-        && ClubManager(stand, record) is >= 1 and <= 5;
-
     private static ReadOnlySpan<byte> NameBytes(ReadOnlySpan<byte> field)
     {
         var end = field.IndexOf((byte)0);
@@ -97,14 +76,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Regel „+0x197–0x19A zuletzt berechnete Einnahmen“ entfällt: Import und Export übernehmen den Wert, das Remake rechnet ihn am
         // Monatsletzten (ManagerFinance.LastIncome.cs).
         // Vereinssätze
-        new("far:9657", 0x3D, 0x26, 0x2B, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365)"),
-        new("far:9657", 0x3D, 0x2D, 0x2D, "Automatik-Anzeige der Computervereine: Grundwert (0x8365)"),
-        new("far:9657", 0x3D, 0x34, 0x3A, "Automatik-Anzeige der Computervereine: Angriff (0x8365) und ungedeutete Bytes"),
-        new("far:9657", 0x3D, 0x2C, 0x33, "Vereinsfelder vom Spielende in den Sätzen der Länder (Remake führt sie nur für Vereine)",
-            If: CountryRecord),
-        new("far:9657", 0x3D, 0x32, 0x32, "Feldspieler vom Spielende im Satz des Managervereins, der im Modus „nur Weltkugel“ "
-            + "den Namen des Landes trägt: Export überspringt den Satz (Herkunft des Werts 5 nicht belegt, Restlücke)",
-            When.WorldOnly, If: WorldOnlyManagerRecord),
+        // Regeln „Automatik-Anzeige der Computervereine“ (+0x26–0x2B, +0x2D, +0x34–0x3A), „Vereinsfelder vom Spielende in den Sätzen
+        // der Länder“ (+0x2C–0x33) und „Feldspieler vom Spielende im Satz des Managervereins (nur Weltkugel)“ entfallen: ihre Treffer
+        // lagen in den Sätzen der Länder bzw. dem Satz des Managervereins im Modus „nur Weltkugel“, deren Felder vom letzten Spiel
+        // Import und Export führen (GameState.NationRecordResidue.cs); Logo-Bit 0x80 im Satz des Landes des Bundestrainers.
         // Pool und Kaderplätze
         // Regeln „+0x13 ungedeutet“, „+0x19 ungedeutet (Statistik der Poolspieler?)“ und „Name: Reste eines früheren Namens hinter
         // dem Nullbyte“ entfallen: Import und Export übernehmen die Bytes (GameState.PoolResidue.cs).

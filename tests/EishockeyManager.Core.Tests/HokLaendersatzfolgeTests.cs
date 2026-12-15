@@ -5,7 +5,8 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Satzfolge der Länder ohne WM und der Vereine ohne Liga (<c>GameState.NationSlots.cs</c>), Tabellensätze der Vereine ohne Liga
-/// (<c>GameState.TableResidue.cs</c>), Gegner der Rekorde ohne Wert (<c>GameState.RecordOpponentFill.cs</c>).
+/// (<c>GameState.TableResidue.cs</c>), Gegner der Rekorde ohne Wert (<c>GameState.RecordOpponentFill.cs</c>), Felder vom letzten
+/// Spiel in den Sätzen der Länder (<c>GameState.NationRecordResidue.cs</c>).
 /// </summary>
 public sealed class HokLaendersatzfolgeTests
 {
@@ -56,5 +57,29 @@ public sealed class HokLaendersatzfolgeTests
         var to = OriginalImport.TableField(0x825A, OriginalExport.GermanSlots);
         Assert.Equal(Convert.ToHexString(original.Block("8257").AsSpan(from, to - from)),
             Convert.ToHexString(exported.Block("8257").AsSpan(from, to - from)));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Sätze der Länder +0x26–0x3A vom letzten Länderspiel (FILE14 Satz 53: 3C … , +0x32 = 5), im Modus „nur Weltkugel“
+    /// auch der Satz des Managervereins (FILE18 Satz 7 +0x32 = 5) und Logo-Bit 0x80 im Satz des Landes des Bundestrainers (0xB2).
+    /// Vorher schrieb der Export dort 0 bzw. 0x32.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE14.HOK")]
+    [InlineData("FILE18.HOK")]
+    [InlineData("FILE20.HOK")]
+    [InlineData("FILE48.HOK")]
+    public void Export_KeepsNationRecordFields(string file)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, resumeTurn: false);
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        for (var slot = 0; slot < OriginalImport.TeamSlots; slot++)
+        {
+            var at = slot * OriginalSaveGame.ClubRecordLength;
+            Assert.Equal(Convert.ToHexString(original.Block("far:9657").AsSpan(at + 0x26, 0x15)),
+                Convert.ToHexString(exported.Block("far:9657").AsSpan(at + 0x26, 0x15)));
+        }
     }
 }

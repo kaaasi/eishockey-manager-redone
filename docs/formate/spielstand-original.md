@@ -589,6 +589,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._outsideSlotOrder` | B | `far:9657` (Sätze 36–47) | Satzfolge der deutschen Vereine ohne Liga aus dem importierten Stand; der Export setzt sie in dieser Folge (`GameState.NationSlots.cs`, Schema 72) |
 | `GameState._tableResidue` | B | `8257` (Sätze 36–63) | Tabellensatz je Verein ohne Liga bzw. Land aus dem importierten Stand (Werte der letzten Saison, WM-Gruppentabellen); der Export schreibt ihn unter Bilanz und Tabellenfeld (`GameState.TableResidue.cs`, Schema 72) |
 | `GameState._recordOpponentFill` | B | `AB7B+0xF94` | Gegnerbytes der Rekorde aus dem importierten Stand (Füllwert des Spielstarts, Gegner früherer Rekorde); der Export schreibt sie unter die Rekorde (`GameState.RecordOpponentFill.cs`, Schema 72) |
+| `GameState._nationRecordResidue` | B | `far:9657+0x26` (Sätze der Länder; „nur Weltkugel“: Managerverein) | Felder vom letzten Länderspiel +0x26–0x3A ohne Logo (Automatik-Zeile 0x8365, Spielende) je Land aus dem importierten Stand (`GameState.NationRecordResidue.cs`, Schema 72) |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `GameState.SquadResidue.cs`, Schema 72) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |

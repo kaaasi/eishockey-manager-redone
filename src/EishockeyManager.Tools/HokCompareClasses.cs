@@ -242,6 +242,8 @@ public static class HokCompareClasses
         // Stand (GameState.NationSlots.cs, GameState.TableResidue.cs, GameState.RecordOpponentFill.cs): die Umordnung beim
         // Saisonwechsel bildet das Remake nicht nach.
         Set(Random, "GameState._outsideSlotOrder", "GameState._tableResidue", "GameState._recordOpponentFill");
+        // Felder vom letzten Länderspiel in den Sätzen der Länder (GameState.NationRecordResidue.cs).
+        Set(Random, "GameState._nationRecordResidue");
         // Reste abgeschlossener Gruppen und Play-off-Runden (GameState.GroupResidue.cs).
         Set(Random, "GameState._groupResidue");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");

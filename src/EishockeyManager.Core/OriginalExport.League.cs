@@ -82,6 +82,8 @@ public sealed partial class GameState
                 r[0x32] = (byte)club.Tactics.MatchSkaters;
                 r[0x33] = (byte)club.Tactics.MatchPenaltyBox;
             }
+            else
+                WriteNationRecordResidue(r, club); // Felder vom letzten Länderspiel (GameState.NationRecordResidue.cs)
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Club.LineEnergy.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 r[0x1E + i] = (byte)club.StoredLineEnergy(i);
@@ -89,7 +91,7 @@ public sealed partial class GameState
             {
                 var db = database[identity];
                 if (identity < ClubDatabase.ClubsWithSquad && db.LogoNumber >= 0)
-                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) ? 0x80 : 0));
+                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (WorldOnly && club.Index == nation) ? 0x80 : 0));
                 r[0x3B] = (byte)db.ColorCode;
                 r[0x3C] = (byte)(db.ColorCode >> 8);
             }
