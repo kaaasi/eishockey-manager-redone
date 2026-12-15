@@ -59,8 +59,12 @@ public sealed class PenaltyBox
 
     /// <summary>
     /// [ORIGINAL] 0x35691(Verein, Platz, Zwang): Spieler zurück aufs Eis (Feldspieler + 1). Ohne Zwang (Gegentor) bleibt
-    /// eine markierte Strafe stehen; ist Platz 0 markiert oder Platz 1 belegt, wird stattdessen Platz 1 frei (so im
-    /// Original – auch wenn Platz 0 eine gewöhnliche Strafe ist).
+    /// eine markierte Strafe stehen; ist Platz 0 markiert oder Platz 1 belegt, wird stattdessen die Uhr von Platz 1 frei (so im
+    /// Original – auch wenn Platz 0 eine gewöhnliche Strafe ist). Der Spieler, der zurückkommt, ist dabei trotzdem der von
+    /// Platz 0: Die Funktion behält die Platznummer 0 (Datei 0x356D9 → 0x35706, `[bp+0x8]` unverändert), setzt den Satz
+    /// DGROUP 0xD095 + 6 · Manager von Platz 0 wieder ein und kopiert den von Platz 1 dorthin (Datei 0x35726–0x35806); der
+    /// Spieler von Platz 1 bleibt mit der Restzeit von Platz 0 draußen (Mitschnitt FILE52 Tag 6, Nr 2342: nach dem Gegentor
+    /// steht der zuerst bestrafte Verteidiger wieder auf dem Eis).
     /// </summary>
     public void Release(int slot, bool force)
     {
@@ -82,10 +86,11 @@ public sealed class PenaltyBox
         {
             if ((State & 0xF8) != 0 && !force)
             {
-                if ((State & 0xF0) == 0)
+                if ((State & 0xF0) == 0 || (State & 0x80) != 0)
                     return;
-                if (!ReleaseSlot1(force))
-                    return;
+                State &= 0x0F;
+                Return(0);
+                MoveOccupant();
                 Skaters++;
                 return;
             }
