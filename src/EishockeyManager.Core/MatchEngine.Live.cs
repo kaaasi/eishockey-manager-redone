@@ -555,11 +555,15 @@ public static partial class MatchEngine
             return;
         if (!IsManaged(game, club))
         {
+            // [ORIGINAL] Die Statistik der Poolspieler 0x18:0x114F ruft nur die Minutenschleife der Ligen (0x37A62 mit Ligamaske
+            // [bp+0x6], Datei 0x38592–0x385E0, in Minute 60 je Liga); die Pokalzeilen (Datei 0x3860D ff.) und der schnelle Weg
+            // haben keinen Aufruf. Mitschnitt FILE52 Tag 5 und 6 (K.-o.-Termine): kein Zug an 0x04E6E/0x05112.
+            if (competition != MatchCompetition.League)
+                return;
             // [ORIGINAL] 0x5028 schreibt die Werte den Poolspielern des Vereins gut (Gegentore
-            // 0x4DB6 nur in der Liga, dann Spiele, Tore, Vorlagen); Ranglisten und Einzelprämien lesen nur den Pool.
+            // 0x4DB6, dann Spiele, Tore, Vorlagen); Ranglisten und Einzelprämien lesen nur den Pool.
             var pool = PlayerStatistics.FreePoolPlayers(game, club);
-            if (competition == MatchCompetition.League)
-                MatchStatistics.CreditGoalies(pool.Where(p => p.Role == PlayerRole.Goalkeeper).ToList(), against, random);
+            MatchStatistics.CreditGoalies(pool.Where(p => p.Role == PlayerRole.Goalkeeper).ToList(), against, random);
             MatchStatistics.CreditSkaters(pool, goals, random);
             if (club.Players.Count == 0)
                 return;
@@ -571,8 +575,7 @@ public static partial class MatchEngine
             using (Draws.Pause())
             {
                 MatchStatistics.CreditSkaters(club.Players, goals, own);
-                if (competition == MatchCompetition.League)
-                    MatchStatistics.CreditGoalies(GoaliesOf(game, club), against, own);
+                MatchStatistics.CreditGoalies(GoaliesOf(game, club), against, own);
             }
             return;
         }
