@@ -169,6 +169,7 @@ public sealed partial class GameState
     private void WriteMessages(OriginalSaveWriter w)
     {
         var block = w.Block("D294");
+        var pool = w.Block("far:8253");
         var indexOf = PoolIndices();
         var k = 0;
         for (var m = 0; m < Managers.Count; m++)
@@ -181,6 +182,9 @@ public sealed partial class GameState
                 r[0] = (byte)(m | (withPlayer ? 0 : 8) | (Math.Clamp(message.DaysLeft, 1, 15) << 4));
                 r[1] = OriginalExport.Byte(message.Day + 1);
                 r[2] = (byte)(withPlayer ? indexOf[message.Player!] : 0);
+                // [ORIGINAL] Pool +0x1E = Nummer + 1 des Satzes, der den Spieler nennt (0x4B2F6 setzt, 0x4B270 löscht; FILE44 Pool 28).
+                if (withPlayer)
+                    pool[OriginalSaveGame.PoolRecordLength * indexOf[message.Player!] + 0x1E] = (byte)(k + 1);
                 var text = OriginalSaveWriter.Encode(string.Join("^", message.Lines)); // Ö = 0x99 wie FILE44 (B2)
                 text.AsSpan(0, Math.Min(text.Length, OriginalImport.MessageRecordLength - 4)).CopyTo(r[3..]);
                 k++;
@@ -336,7 +340,6 @@ public sealed partial class Playoffs
     /// Siege 0xCCA4 + Platz. In der laufenden Runde nach ungerader Spielzahl getauscht (0x31505).
     /// [ORIGINAL] Marken (+30, <see cref="PlayoffSeries.Marks"/>) im Torbyte des Gastes, im fünften Spiel ohne Seriensieg des Gastes
     /// beim Heimverein (0x31701–0x31734 schiebt sie mit dem Tausch 0x316C9, den das fünfte Spiel nur bei Siegbyte 0x14 macht).
-    /// [APPROX] Das Siegbyte 0x14 des fünften Termins schreibt der Export nicht.
     /// </summary>
     internal void ExportOriginal(OriginalSaveWriter w, int[] slotOf)
     {
@@ -359,14 +362,19 @@ public sealed partial class Playoffs
             {
                 var p = pairSlots[r][i];
                 var s = _rounds[r][i];
-                var swapped = open && game % 2 == 1;
+                // [ORIGINAL] Am fünften Termin (DGROUP 0xCCA3 = 4) setzt 0x315E9 bei mehr als zwei Siegen des Gastes dessen Siegbyte auf
+                // 0x14 und tauscht die Paarung samt Spielen und Siegen (Datei 0x316A3–0x316C9 → 0x31505) – auch bei vorher entschiedener
+                // Serie (FILE22: Endspiel 3:0 für den Gast, Siege danach 0x14/0). Der Import liest den Tausch nur im Endspiel.
+                var awayWinsFinal = !open && r == round && r == pairSlots.Length - 1 && s.Wins(s.AwayClub) >= PlayoffSeries.WinsNeeded;
+                var swapped = open ? game % 2 == 1 : awayWinsFinal;
                 var (a, b) = swapped ? (p + 1, p) : (p, p + 1);
                 slots[0x40 + a] = (byte)slotOf[s.HomeClub];
                 slots[0x40 + b] = (byte)slotOf[s.AwayClub];
-                if (r != round)
-                    continue;
-                wins[a] = (byte)s.Wins(s.HomeClub);
-                wins[b] = (byte)s.Wins(s.AwayClub);
+                if (r == round)
+                {
+                    wins[a] = (byte)s.Wins(s.HomeClub);
+                    wins[b] = awayWinsFinal ? OriginalImport.PlayoffAwayWinsMark : (byte)s.Wins(s.AwayClub);
+                }
                 for (var g = 0; g < DatesPerRound; g++)
                 {
                     if (g >= s.Games.Count)

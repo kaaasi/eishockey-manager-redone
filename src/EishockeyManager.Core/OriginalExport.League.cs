@@ -122,6 +122,7 @@ public sealed partial class GameState
         var order = w.Block("5CCB");
         var pairs = w.Block("5D7B");
         var balances = new Dictionary<int, string>();
+        var backupBalances = new Dictionary<int, string>();
         foreach (var league in Enum.GetValues<League>())
         {
             var plan = Schedules.GetValueOrDefault(league) ?? [];
@@ -158,6 +159,19 @@ public sealed partial class GameState
             var total = LeagueTable.Compute(this, league, TableView.Gesamt, played);
             var homeRows = LeagueTable.Compute(this, league, TableView.Heim, played).ToDictionary(r => r.Club.Index);
             var awayRows = LeagueTable.Compute(this, league, TableView.Auswaerts, played).ToDictionary(r => r.Club.Index);
+            // [ORIGINAL] Sicherung der Felder (0x4F325, Modus 1 von 0x50B45): Tagesbeginn 0x36CD3 und Hauptmenü 0x44EFD sichern
+            // aktuell → Sicherung, das Spielende 0x385C7 (Modus 0) stellt aus der Sicherung her und trägt den Spieltag ein. Ab DGROUP
+            // 0x7A9 = 45 kehrt 0x50B45 sofort zurück (Datei 0x50B4D–0x50B71): Nach dem letzten Spieltag hält die Sicherung den Stand
+            // davor (FILE22, FILE44, FILE77, FILE84A: alle 36 Ligasätze, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen).
+            var backupPlayed = played == plan.Count && played > 0 ? played - 1 : played;
+            var backupTotal = backupPlayed == played ? total
+                : LeagueTable.Compute(this, league, TableView.Gesamt, backupPlayed);
+            var backupHome = backupPlayed == played ? homeRows
+                : LeagueTable.Compute(this, league, TableView.Heim, backupPlayed).ToDictionary(r => r.Club.Index);
+            var backupAway = backupPlayed == played ? awayRows
+                : LeagueTable.Compute(this, league, TableView.Auswaerts, backupPlayed).ToDictionary(r => r.Club.Index);
+            foreach (var row in backupTotal)
+                backupBalances[row.Club.Index] = row.Balance;
             for (var i = 0; i < Math.Min(total.Count, ClubsPerLeague); i++)
                 order[ClubsPerLeague * (int)league + i] = (byte)slotOf[total[i].Club.Index];
             foreach (var row in total)
@@ -168,7 +182,9 @@ public sealed partial class GameState
                 var at = OriginalImport.TableField(0x825A, slotOf[row.Club.Index]);
                 for (var copy = 0; copy < 2; copy++)
                 {
-                    // Feld und Sicherung (Hauptmenü 0x44EFD sichert vor dem Sichern: Sicherung = Feld).
+                    // Feld und Sicherung (siehe oben).
+                    if (copy == 1)
+                        (h, a) = (backupHome[row.Club.Index], backupAway[row.Club.Index]);
                     table[at + 0x00 + 2 * copy] = OriginalExport.Byte(h.PointsPlus);
                     table[at + 0x01 + 2 * copy] = OriginalExport.Byte(a.PointsPlus);
                     table[at + 0x16 + 2 * copy] = OriginalExport.Byte(h.GoalsFor);
@@ -178,9 +194,12 @@ public sealed partial class GameState
                 }
                 // [ORIGINAL] Siege +0x26/+0x27, Niederlagen +0x2A/+0x2B; die Sicherung +0x28/+0x2C führt an allen Ständen nur das
                 // Heimfeld (+0x29/+0x2D = 0, FILE05, FILE41).
-                table[at + 0x26] = table[at + 0x28] = OriginalExport.Byte(h.Wins);
+                table[at + 0x28] = OriginalExport.Byte(h.Wins);
+                table[at + 0x2C] = OriginalExport.Byte(h.Losses);
+                (h, a) = (homeRows[row.Club.Index], awayRows[row.Club.Index]);
+                table[at + 0x26] = OriginalExport.Byte(h.Wins);
                 table[at + 0x27] = OriginalExport.Byte(a.Wins);
-                table[at + 0x2A] = table[at + 0x2C] = OriginalExport.Byte(h.Losses);
+                table[at + 0x2A] = OriginalExport.Byte(h.Losses);
                 table[at + 0x2B] = OriginalExport.Byte(a.Losses);
                 table[at + 0x1E] = OriginalExport.Byte(h.Games);
                 table[at + 0x1F] = OriginalExport.Byte(a.Games);
@@ -204,7 +223,10 @@ public sealed partial class GameState
             // [ORIGINAL] Sicherung der Bilanz: im ersten Jahr nur bei Ligavereinen, nach dem ersten Saisonwechsel in allen 64 Sätzen
             // (FILE01 gegen FILE44B).
             if (club.League is not null || Season > FirstSeason)
-                raw.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x0D));
+            {
+                var backup = backupBalances.TryGetValue(club.Index, out var b) ? GameText.Encode(b.PadLeft(LeagueTable.BalanceLength, '-')) : raw;
+                backup.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x0D));
+            }
             table[OriginalImport.TableField(0x8288, slot)] = OriginalExport.Byte(club.StoredTableRank);
             for (var i = 0; i < RankSlotCount; i++)
             {

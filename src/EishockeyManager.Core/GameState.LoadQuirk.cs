@@ -75,6 +75,14 @@ public sealed partial class GameState
         UpdateManagerTeamValues();
     }
 
+    /// <summary>
+    /// Im Menü des Markierungstags (14. April, Halt nach der Vereinssaison): [ORIGINAL] Der Tageswechsel 0x55204 hat den Zähler auf
+    /// 217 gezählt, der Tagesindex DGROUP 0xA969 zählt erst nach dem Menü 0x55350 (Datei 0x553A2) und steht beim Sichern auf 216
+    /// (FILE22, FILE44, FILE77). Nur in den Spielarten mit Vereinssaison; im Modus „nur Weltkugel“ sind Zähler und Index gleich
+    /// (FILE11, FILE18: 217/217).
+    /// </summary>
+    internal bool InMarkerDayMenu => !WorldOnly && CurrentDay == SeasonCalendar.ClubSeasonEnd + 1;
+
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>
     private void EndLoadCounterOffset() => LoadCounterOffset = 0;
 }

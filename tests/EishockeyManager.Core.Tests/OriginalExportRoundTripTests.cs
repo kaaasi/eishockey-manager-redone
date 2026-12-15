@@ -163,12 +163,11 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     ];
 
     /// <summary>
-    /// Stände, die (1) nicht prüft: im Menü des Markierungstags gesichert – der Import lässt den Tageswechsel nach dem Laden erneut
-    /// laufen (Ladeeigenheit, GameState.LoadQuirk.cs), Börse, Zähler und Zinsen stehen danach einen Tag weiter.
-    /// Statt des Feldvergleichs prüft (1) für sie den erneuten Import des Exports (FILE84A = FILE44
-    /// gepatcht).
+    /// Im Menü des Markierungstags gesicherte Stände (FILE22, FILE44, FILE84A = FILE44 gepatcht): (1) vergleicht sie wie alle anderen
+    /// ohne den Tageswechsel des Ladens (<c>resumeTurn: false</c>, GameState.LoadQuirk.cs). Dass der Export des geladenen Stands
+    /// (Tageswechsel gelaufen) wieder importierbar ist und einen Tag weiter zählt, prüft <see cref="MarkerDay_ExportAfterLoad_CountsOneDayOn"/>.
     /// </summary>
-    private static readonly HashSet<string> Skipped = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
+    private static readonly string[] MarkerDaySaves = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
 
     public static TheoryData<string> Saves()
     {
@@ -187,16 +186,38 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         return data;
     }
 
+    /// <summary>
+    /// Export nach dem Laden eines im Menü des Markierungstags gesicherten Stands: Er ist importierbar (ein früherer Fehler lautete
+    /// „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“). Wie im Original zählt das erneute Laden einen Tag weiter
+    /// (Versatz 2, 16. April); der Tag des Remakes bleibt 216.
+    /// </summary>
+    [GameDataTheory]
+    [MemberData(nameof(MarkerDayData))]
+    public void MarkerDay_ExportAfterLoad_CountsOneDayOn(string file)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
+        Assert.True(OriginalImport.SavedOnMarkerDay(original));
+        var game = GameState.ImportOriginal(original, database, Seed);
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        Assert.True(exported.ChecksumsValid);
+        var again = GameState.ImportOriginal(exported, database, Seed);
+        Assert.Equal(game.CurrentDay, again.CurrentDay);
+        Assert.Equal(game.LoadCounterOffset + 1, again.LoadCounterOffset);
+        Assert.Equal(game.Counter(game.CurrentDay) + 1, again.Counter(again.CurrentDay));
+        Assert.Equal(game.FinanceDay + 1, again.FinanceDay);
+    }
+
+    public static TheoryData<string> MarkerDayData() => new(MarkerDaySaves);
+
     /// <summary>(1) Original → Remake → HOK: jede Abweichung vom Klartext des Originals ist ein erlaubtes Feld.</summary>
     [GameDataTheory]
     [MemberData(nameof(Saves))]
     public void OriginalStand_ExportMatchesOriginal_ExceptAllowedFields(string file)
     {
         var hits = new Dictionary<Rule, int>();
-        var result = Compare(file, hits);
-        if (result is null)
-            return;
-        var (total, differing, uncovered) = result.Value;
+        var (total, differing, uncovered) = Compare(file, hits);
         output.WriteLine($"{file}: {total - differing} von {total} Byte gleich, {differing} in erlaubten Feldern");
         foreach (var (rule, count) in hits.OrderByDescending(h => h.Value))
             output.WriteLine($"  Regel {rule.Block} +0x{rule.From:X}–0x{rule.To:X} ({rule.Reason}): {count}");
@@ -277,31 +298,19 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         Assert.True(dead.Count == 0, $"Regeln ohne Treffer: {string.Join("; ", dead)}");
     }
 
-    /// <summary>Import und Export eines Original-Stands, Vergleich mit dem Klartext; <c>null</c> für <see cref="Skipped"/>.</summary>
-    private static (int Total, int Differing, List<string> Uncovered)? Compare(string file, Dictionary<Rule, int> hits)
+    /// <summary>Import und Export eines Original-Stands, Vergleich mit dem Klartext.</summary>
+    private static (int Total, int Differing, List<string> Uncovered) Compare(string file, Dictionary<Rule, int> hits)
     {
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
         var originalFile = File.ReadAllBytes(OriginalImportTests.OriginalSave(file));
         var original = OriginalSaveGame.Read(originalFile);
-        // Stand des HOK ohne den Wiedereintritt in den Managerzug (Wurf des Listenwechsels 0x54E71 kann die Liste ändern).
+        // Stand des HOK ohne den Wiedereintritt in den Managerzug (Wurf des Listenwechsels 0x54E71 kann die Liste ändern) und ohne den
+        // Tageswechsel nach dem Laden eines im Menü des Markierungstags gesicherten Stands (GameState.LoadQuirk.cs).
         var game = GameState.ImportOriginal(original, database, Seed, resumeTurn: false);
         var exportedFile = OriginalExport.Export(game, raw);
         var exported = OriginalSaveGame.Read(exportedFile);
         Assert.True(exported.ChecksumsValid);
-        if (Skipped.Contains(file))
-        {
-            // Der Export ist importierbar (ein früherer Fehler lautete „Tagesindex 217 … vor Zähler 218 außerhalb des 13. April“).
-            // Wie im Original zählt das erneute Laden einen Tag weiter (Versatz 2, 16. April); der Tag des
-            // Remakes bleibt 216. Das Konto ist darum nicht verglichen (Tagesabschluss des 16. April).
-            Assert.True(OriginalImport.SavedOnMarkerDay(original));
-            var again = GameState.ImportOriginal(exported, database, Seed);
-            Assert.Equal(game.CurrentDay, again.CurrentDay);
-            Assert.Equal(game.LoadCounterOffset + 1, again.LoadCounterOffset);
-            Assert.Equal(game.Counter(game.CurrentDay) + 1, again.Counter(again.CurrentDay));
-            Assert.Equal(game.FinanceDay + 1, again.FinanceDay);
-            return null;
-        }
         var flags = (OriginalImport.Mode(original) == GameMode.WorldOnly ? When.WorldOnly : When.Always)
                     | (OriginalImport.Season(original) > GameState.FirstSeason && OriginalImport.NextMatchDay(original, League.Bundesliga) == 1
                         ? When.NewSeason : When.Always)

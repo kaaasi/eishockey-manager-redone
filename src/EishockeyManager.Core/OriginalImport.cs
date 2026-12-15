@@ -157,7 +157,8 @@ public sealed partial class GameState
     /// im Original (<see cref="OriginalRandom.StartProgram"/>) und Saat der Kaderquelle (Regel 6: das HOK führt keinen
     /// Generatorzustand).</param>
     /// <param name="resumeTurn">Wiedereintritt in den Managerzug wie im Original (<see cref="ResumeTurnAfterLoad"/>: Wurf des
-    /// Listenwechsels und Faktor der Gehaltsforderung). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
+    /// Listenwechsels und Faktor der Gehaltsforderung) bzw. Tageswechsel nach dem Laden eines im Menü des Markierungstags gesicherten
+    /// Stands (<see cref="ReopenMarkerDayAfterLoad"/>). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
     /// und Feldvergleiche, die den gesicherten Stand selbst prüfen.</param>
     public static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true)
     {
@@ -175,9 +176,11 @@ public sealed partial class GameState
         // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
         // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
         game.OriginalRandom.Restore(loaded);
+        if (!resumeTurn)
+            return game;
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
-        else if (resumeTurn)
+        else
             game.ResumeTurnAfterLoad();
         return game;
     }
@@ -426,6 +429,7 @@ public sealed partial class GameState
         ApplyTeamValues(save, clubOf);
         KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (GameState.NationSlots.cs)
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (GameState.TableResidue.cs)
+        KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (GameState.HighscoreKey.cs)
         KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (GameState.NationRecordResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
@@ -530,6 +534,7 @@ public sealed partial class GameState
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
+        KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];

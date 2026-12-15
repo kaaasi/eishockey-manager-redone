@@ -246,6 +246,10 @@ public static class HokCompareClasses
         Set(Random, "GameState._nationRecordResidue");
         // Reste abgeschlossener Gruppen und Play-off-Runden (GameState.GroupResidue.cs).
         Set(Random, "GameState._groupResidue");
+        // Erreichte DEB-Pokalrunde 965B+0xE6 aus dem importierten Stand (GameState.DebCupReached.cs): folgt dem Pokal; Schlüssel der
+        // Bestenliste DGROUP 0x256 (GameState.HighscoreKey.cs): einmal gesetzt, gleich in beiden Ständen.
+        Set(Random, "GameState._debCupReachedResidue", "GameState._debCupReachedSeason");
+        Set(Exact, "GameState._importedHighscoreKey");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");

@@ -588,6 +588,9 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nationSlotOrder` | B | `06AC`, Vereinssätze 52–63 | Satzfolge der Länder ohne WM (Modus „nur Verein“) aus dem importierten Stand, sonst null (Indexfolge bzw. `WorldCup.Order`); `GameState.NationSlots.cs`, Schema 72 |
 | `GameState._outsideSlotOrder` | B | `far:9657` (Sätze 36–47) | Satzfolge der deutschen Vereine ohne Liga aus dem importierten Stand; der Export setzt sie in dieser Folge (`GameState.NationSlots.cs`, Schema 72) |
 | `GameState._tableResidue` | B | `8257` (Sätze 36–63) | Tabellensatz je Verein ohne Liga bzw. Land aus dem importierten Stand (Werte der letzten Saison, WM-Gruppentabellen); der Export schreibt ihn unter Bilanz und Tabellenfeld (`GameState.TableResidue.cs`, Schema 72) |
+| `GameState._debCupReachedResidue` | B | `965B+0xE6` | Erreichte DEB-Pokalrunde je Manager aus dem importierten Stand (0x34B76 schreibt 0x5CF3 + 1, Datei 0x34D8D); der Export schreibt den größeren Wert aus ihm und den Runden des Remakes (FILE44: 3; `GameState.DebCupReached.cs`, Schema 72) |
+| `GameState._debCupReachedSeason` | A | `03BD` | Saison des Imports; `_debCupReachedResidue` gilt nur in ihr |
+| `GameState._importedHighscoreKey` | B | `0256` | Schlüssel der Bestenliste aus dem importierten Stand (einmal gesetzt in der Spielvorbereitung, Datei 0x28A2C; FILE84A: 0x8D trotz geänderter Start-Liga; `GameState.HighscoreKey.cs`, Schema 72) |
 | `GameState._recordOpponentFill` | B | `AB7B+0xF94` | Gegnerbytes der Rekorde aus dem importierten Stand (Füllwert des Spielstarts, Gegner früherer Rekorde); der Export schreibt sie unter die Rekorde (`GameState.RecordOpponentFill.cs`, Schema 72) |
 | `GameState._nationRecordResidue` | B | `far:9657+0x26` (Sätze der Länder; „nur Weltkugel“: Managerverein) | Felder vom letzten Länderspiel +0x26–0x3A ohne Logo (Automatik-Zeile 0x8365, Spielende) je Land aus dem importierten Stand (`GameState.NationRecordResidue.cs`, Schema 72) |
 | `GameState._readyManagers` | N | – | leer |
@@ -1342,9 +1345,10 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
 - **Rundreise (Teil 2, `OriginalExportRoundTripTests`):** (1) FILE01–FILE49A und die Stände nach Spieltagen (Verlauf FILE52 TAG01–08,
   `verlauf/file52/`, Spur `hok-felder-2`) → Import → Export gleicht dem Klartext des Originals bis auf
   die Felder der Liste im Test (je Zeile Grund: ungedeutet, Feldkarte N/U, Rundung Drittel-DM, Satzfolge außerhalb der Ligen,
-  Vorsaison, „nur Weltkugel“); FILE22/FILE44 (Ladeeigenheit des Markierungstags) prüft nur Lesbarkeit. (2) Remake → HOK → Remake →
+  Vorsaison, „nur Weltkugel“); FILE22/FILE44/FILE84A (im Menü des Markierungstags gesichert) ohne den Tageswechsel des Ladens,
+  der Export nach dem Laden auf Lesbarkeit (`MarkerDay_ExportAfterLoad_CountsOneDayOn`). (2) Remake → HOK → Remake →
   HOK ohne Abweichung (Spielstart, 3/22/44 Spieltage, zwei Manager, vier Saisonwechsel passiv und aktiv mit Play-offs und WM); bekannt
-  verloren: erreichte Pokalrunde +0xE6 (frühere Pokalrunden aus dem Nachspielen), „eingesetzt“ bei gesperrtem Spieler (Sperre U),
+  verloren: „eingesetzt“ bei gesperrtem Spieler (Sperre U),
   ab Saison 2 Titel und Startordnung der Vorsaison (History N).
 - **Import, für die Rundreise angepasst:** Managerkopf aus `0178+m` (`OriginalImport.cs`); Teamwerte Originalwert − Datenbankwert
   (#729); Eingesetzte genau

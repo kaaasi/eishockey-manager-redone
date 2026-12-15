@@ -273,12 +273,13 @@ public sealed partial class GameState
         // (GameState.LoadQuirk.cs); das Original sichert dann Datum 15.04., Zähler 218, Index 216 – FILE84B (FILE84A geladen, „Neuer“,
         // gesichert; docs/vorlagen/dosbox-aufnahme.md Sitzung 5 A667). Vorher schrieb der Export Index 217 und Datum 14.04.; der
         // Import lehnte das ab. Mit Versatz 2 (Import von FILE84) bleibt der Index ebenso stehen (16.04., 219/216); jedes
-        // weitere Laden zählt den Zähler weiter, nicht den Index.
+        // weitere Laden zählt den Zähler weiter, nicht den Index. Ein im Menü des Markierungstags gesicherter Stand ohne dieses Laden
+        // (Remake am 14. April, Import ohne Tageswechsel) trägt ebenso Index 216 (InMarkerDayMenu, GameState.LoadQuirk.cs).
         OriginalExport.Write32(w.Block("5A20"), 0, date.Day);
         OriginalExport.Write32(w.Block("5A1C"), 0, date.Month - 1);
         OriginalExport.Write32(w.Block("5A18"), 0, year);
         OriginalExport.Write32(w.Block("03B7"), 0, Counter(CurrentDay));
-        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - Math.Min(LoadCounterOffset, 1));
+        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - (LoadCounterOffset > 0 || InMarkerDayMenu ? 1 : 0));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
         // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (GameState.MatchDayFields.cs).
@@ -300,8 +301,8 @@ public sealed partial class GameState
         w.Block("D0E4").AsSpan().Fill(1);
         new byte[] { 7, 6, 5, 4, 3, 2 }.CopyTo(w.Block("022D"), 0);
         new byte[] { 0xB0, 0xFF, 0xCE, 0xFF, 0x9C, 0xFF, 0xC4, 0xFF, 0x50, 0x00, 0x32, 0x00, 0x46, 0x00, 0x3C, 0x00 }.CopyTo(w.Block("0246"), 0);
-        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste).
-        OriginalExport.Write16(w.Block("0256"), 0, HighscoreRules.Key(Setup) ?? 0);
+        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; GameState.HighscoreKey.cs).
+        OriginalExport.Write16(w.Block("0256"), 0, ExportHighscoreKey);
         // [ORIGINAL] Konjunkturfaktor DGROUP 0x2C0 (an allen Ständen 110); Preisindex 0x2BC unten (Training).
         OriginalExport.Write32(w.Block("02C0"), 0, 110);
         // [ORIGINAL] DGROUP 0x178 + m: Managerkopf (WriteManagers), unbenutzte Plätze 0xFF (FILE01 06 FF FF FF, FILE09 03 0A FF FF).
