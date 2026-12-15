@@ -162,7 +162,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   1.706 rand-Züge Tag 1); Teil 3 Schreiber aller 36 Felder durch Lesen (Abschnitt und Funktion), genauer Befehl für
   9 Felder per Speicher-Haltepunkt (ein Feld je Lauf, 15.12.2026). Fortsetzung 2 (15.12.2026): verschobene Halte korrigiert
   (keine Aufrufstelle ohne Abbildung), Schreiber-Läufe Tag 2–8 (je bytegleich); 5CFB+00 im Tag an Tag 5–7, 965B[0]+197 an
-  Tag 7. Bericht [analyse/dosbox-debug.md](analyse/dosbox-debug.md).
+  Tag 7, Befehle per Speicher-Haltepunkt (0x34DD7, 0x34D30, 0x349C9; 0x3E805). Bericht [analyse/dosbox-debug.md](analyse/dosbox-debug.md).
 
 ### Spur `laden-zuege` – Züge nach dem Laden (Welle 1, #1290)
 
