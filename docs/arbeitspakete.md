@@ -210,7 +210,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Dateien:** wie `hok-felder-2`; neuer Branch `paket/hok-felder-3` von `main` nach Merge von `hok-felder-2`.
 - **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
-- **Status:** offen (Go 14.12.2026, Start nach Merge von `dosbox-debug` und `hok-felder-2`).
+- **Status:** Teil 1 in Arbeit (Draft-PR, Claude Code, geplanter Lauf).
 
 ### Spur `spiel-zuege` – Ereignistag zugexakt (Welle 2, #1291–#1293)
 
