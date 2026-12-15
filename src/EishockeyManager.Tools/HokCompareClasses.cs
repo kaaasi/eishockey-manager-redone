@@ -238,6 +238,8 @@ public static class HokCompareClasses
         Set(Exact, "Tactics._minuteQuotaSaved");
         // Satzfolge der Länder ohne WM aus dem importierten Stand (GameState.NationSlots.cs).
         Set(Exact, "GameState._nationSlotOrder");
+        // Reste abgeschlossener Gruppen und Play-off-Runden (GameState.GroupResidue.cs).
+        Set(Random, "GameState._groupResidue");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");

@@ -410,11 +410,10 @@ public sealed partial class RelegationGroup
             {
                 pairs[at + 2 * p] = (byte)slotOf[matches[p].Home];
                 pairs[at + 2 * p + 1] = (byte)slotOf[matches[p].Away];
-                if (Results.FirstOrDefault(r => r.MatchDay == d + 1 && r.Home == matches[p].Home && r.Away == matches[p].Away) is { } res)
-                {
-                    goals[at + 2 * p] = OriginalExport.Byte(res.HomeGoals);
-                    goals[at + 2 * p + 1] = OriginalExport.Byte(res.AwayGoals);
-                }
+                // [ORIGINAL] Tore nicht ausgetragener Termine 0 (Auslosung Datei 0x30786), kein Rest (GameState.GroupResidue.cs).
+                var res = Results.FirstOrDefault(r => r.MatchDay == d + 1 && r.Home == matches[p].Home && r.Away == matches[p].Away);
+                goals[at + 2 * p] = res is null ? (byte)0 : OriginalExport.Byte(res.HomeGoals);
+                goals[at + 2 * p + 1] = res is null ? (byte)0 : OriginalExport.Byte(res.AwayGoals);
             }
         }
         OriginalExportGroup.WriteTable(w, slotOf, 1, group, Clubs, Table(clubs));
@@ -438,11 +437,10 @@ internal static class OriginalExportGroup
                 pairs[at + 2 * p] = (byte)slotOf[plan[p].Home];
                 pairs[at + 2 * p + 1] = (byte)slotOf[plan[p].Away];
                 var index = d * plan.Count + p;
-                if (index < cup.Results.Count)
-                {
-                    goals[at + 2 * p] = OriginalExport.Byte(cup.Results[index].HomeGoals);
-                    goals[at + 2 * p + 1] = OriginalExport.Byte(cup.Results[index].AwayGoals);
-                }
+                // [ORIGINAL] Die Auslosung 0x30427 setzt die Tore aller Termine auf 0 (Datei 0x30786); unter einer laufenden Gruppe
+                // steht also kein Rest (GameState.GroupResidue.cs).
+                goals[at + 2 * p] = index < cup.Results.Count ? OriginalExport.Byte(cup.Results[index].HomeGoals) : (byte)0;
+                goals[at + 2 * p + 1] = index < cup.Results.Count ? OriginalExport.Byte(cup.Results[index].AwayGoals) : (byte)0;
             }
         }
         WriteTable(w, slotOf, competition, group, cup.Teams, cup.Table(clubs));

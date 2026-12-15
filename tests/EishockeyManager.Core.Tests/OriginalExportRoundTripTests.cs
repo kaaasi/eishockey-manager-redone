@@ -146,14 +146,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5CFB", 0, 0, 0x1F, "DEB-Pokal-Plätze im Modus „nur Weltkugel“ (das Remake führt dort keinen DEB-Pokal)", When.WorldOnly),
         new("5CFB", 0, 0x20, 0x5F, "Plätze des Europapokals (+0x20–0x27) und der Play-offs/Aufstiegsrunde (+0x40) außerhalb des laufenden Wettbewerbs"),
         new("5CFB", 0, 0x60, 0x7F, "K.-o.-Plätze der WM vor dem fünften WM-Termin"),
-        new("CED8", 0, 0, 0x11F, "Füllpaare und Paarungen außerhalb laufender Gruppen"),
-        new("CDB8", 0, 0, 0x11F, "Tore nicht ausgetragener Termine"),
-        new("CD88", 0, 0, 0x2F, "Platzliste außerhalb laufender Gruppen"),
-        new("CD58", 0, 0, 0x2F, "Gruppentabelle je Platz/Teilnehmer nicht belegt"),
-        new("CD28", 0, 0, 0x2F, "Gruppentabelle je Platz/Teilnehmer nicht belegt"),
-        new("CCF8", 0, 0, 0x2F, "Gruppentabelle je Platz/Teilnehmer nicht belegt"),
-        new("CFFC", 0, 0, 0x17, "Teilnehmer abgeschlossener Gruppen"),
-        new("CCA4", 0, 0, 0x0D, "Siegbyte 0x14 und Siege abgeschlossener Runden"),
+        // Regeln der Gruppentabellen (CED8, CDB8, CD88, CD58, CD28, CCF8, CFFC, CCA4: Reste abgeschlossener Gruppen und Runden)
+        // entfallen: Import und Export führen die Blöcke als Rest unter den laufenden Wettbewerben (GameState.GroupResidue.cs).
         // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und
         // GameState.WorldCupRow.cs (Freundschaftsspiel).
         // Rest

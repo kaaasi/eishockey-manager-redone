@@ -440,6 +440,7 @@ public sealed partial class GameState
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
+        KeepGroupResidue(save); // (GameState.GroupResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Titles.cs)

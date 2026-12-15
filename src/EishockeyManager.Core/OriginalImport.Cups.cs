@@ -55,6 +55,13 @@ public static partial class OriginalImport
 
 public sealed partial class GameState
 {
+    /// <summary>Gruppentabellen, deren Reste der Import festhält (GameState.GroupResidue.cs).</summary>
+    private static readonly string[] GroupResidueBlocks = ["CFFC", "CED8", "CDB8", "CD88", "CD58", "CD28", "CCF8", "CCA4"];
+
+    /// <summary>Import: Gruppentabellen festhalten (Reste abgeschlossener Gruppen, GameState.GroupResidue.cs).</summary>
+    private void KeepGroupResidue(OriginalSaveGame save) =>
+        _groupResidue = [.. GroupResidueBlocks.Select(name => save.Block(name).ToArray())];
+
     /// <summary>Pokale und WM aus dem HOK; Wettbewerbe, die das Remake nicht führt (Spielmodus), entfallen.</summary>
     private void ApplyCups(OriginalSaveGame save, int[] clubOf)
     {
