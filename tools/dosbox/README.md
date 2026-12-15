@@ -180,8 +180,14 @@ Schneidet jeden Aufruf von `srand`, `random` und `lrandom` (Datei 0x24CE, 0xC037
   BIOS-Uhr, Aufrufer über die BP-Kette). Ablauf für einen Tag: `ablaeufe/tag-mitschnitt.txt`.
 - **Schreiber:** `-Schreiber ablaeufe/schreiber-felder.txt` beobachtet zusätzlich die aufgeführten Bytes: der Treiber liest sie
   bei laufender Emulation und schreibt bei jeder Änderung eine Zeile `schreibt_ohne_halt` mit CS:IP und Kette im Augenblick
-  des Erkennens (der schreibende Code oder kurz danach). Speicher-Haltepunkte (`BPM`, `mitschnitt.ps1 -WatchMitHalt`) halten
-  genau nach dem Befehl, bremsen den Debugger von DOSBox Staging 0.83.1 aber stark (sechs Felder: fast Stillstand).
+  des Erkennens (der schreibende Code oder kurz danach). Den genauen Befehl liefert ein Speicher-Haltepunkt (`BPM`):
+  `-Schreiber <datei mit einem Feld> -SchreiberMitHalt` setzt ihn erst, wenn der Ablauf nach dem Laden das Hauptmenü erreicht
+  (Marke `mitschnitt_lauf<n>.tsv.watch`), beim nächsten Halt in `random`/`lrandom`. Ein früher gesetzter Haltepunkt bremst die
+  Startanimation, deren Zugzahl von der Zeit abhängt, und der Stand lädt falsch (Zustand nach dem Laden ≠ 0xB7F391E9). Nur ein
+  Feld je Lauf: schon sechs bremsen fast bis zum Stillstand. Mit `BPM` hält der Debugger nach F5 einen Befehl nach dem
+  Haltepunkt (`push bp`) noch einmal an und gelegentlich ohne Änderung des Felds; der Treiber setzt dann selbst fort (Zeile
+  „Halt ohne Änderung“). Einzelne lrandom-Halte gehen dabei verloren (Auswerter: „folgt nicht auf“); für Zugzahlen gilt nur ein
+  Lauf ohne `BPM`. Zustand nach dem Laden im Lauf prüfen (`zustand.txt`), sonst wiederholen.
 
 ```powershell
 .\tools\dosbox\ablauf.ps1 -Ablauf tag-mitschnitt -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\FILE52.HOK -OutDir $env:TEMP\tag01 -Mitschnitt

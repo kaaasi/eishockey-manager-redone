@@ -216,17 +216,29 @@ public static class EmTrace {
         } else { seg = dgroup; o = Convert.ToInt64(t[1], 16); }
         long lin = seg * 16 + o + rec * stride + off;
         wName[w] = t[0]; wLin[w] = lin; wVal[w] = Read(ram + lin, 1)[0];
-        if (watchHalt) Command(String.Format("BPM {0:X4}:{1:X4}", lin >> 4, lin & 0xF));
-        Say(String.Format((watchHalt ? "Speicher-Haltepunkt" : "Feld") + " {0}: {1:X4}:{2:X4} (linear {3:X5}), Wert {4:X2}", wName[w], lin >> 4, lin & 0xF, lin, wVal[w]));
+        Say(String.Format("Feld {0}: {1:X4}:{2:X4} (linear {3:X5}), Wert {4:X2}", wName[w], lin >> 4, lin & 0xF, lin, wVal[w]));
       }
       armed = true; Say("Haltepunkte random, lrandom" + (mitRand ? ", rand" : "") + " gesetzt");
     };
     if (abSrand <= 0) arm();
+    // Speicher-Haltepunkte bremsen die Emulation; vor dem Laden ändert das die Zahl der Züge in der zeitabhängigen
+    // Startanimation. Gesetzt werden sie daher erst im ersten Halt in random/lrandom, nachdem der Ablauf die Marke
+    // <Ausgabe>.watch angelegt hat (Hauptmenü nach dem Laden); bis dahin wird ohne Halt gelesen.
+    string watchMark = outPath + ".watch"; bool bpmSet = false;
+    try { File.Delete(watchMark); } catch (IOException) { }   // Marke eines früheren Versuchs
+    Action setBpm = () => {
+      for (int w = 0; w < nw; w++) {
+        Command(String.Format("BPM {0:X4}:{1:X4}", wLin[w] >> 4, wLin[w] & 0xF));
+        Say(String.Format("Speicher-Haltepunkt {0}: {1:X4}:{2:X4}, Wert {3:X2}", wName[w], wLin[w] >> 4, wLin[w] & 0xF, wVal[w]));
+      }
+      bpmSet = true;
+    };
     Log.WriteLine("nr\tms\tfunktion\truecksprung\targumente\trand_vorher\tlrandom_vorher\tcode_vor\tcode_ab\tbios_ticks\trahmen\tbp_kette");
     Run();
     Status(status, -2);   // „laeuft“: Start-EmGame setzt den Ablauf fort
     long linRand = dgroup * 16L + 0x5984, linL = dgroup * 16L + 0xE017;
-    int nr = 0, resent = 0;
+    int nr = 0, resent = 0, stray = 0;
+    Cpu idle = Regs(); var idleSw = Stopwatch.StartNew();
     while (!p.HasExited && sw.Elapsed.TotalSeconds < timeoutSec) {
       Cpu c;
       try { c = Regs(); } catch (IOException) { break; }
@@ -240,7 +252,7 @@ public static class EmTrace {
         if (changed.Count > 0) {
           // Ohne Speicher-Haltepunkt: CS:IP und Aufrufkette im Augenblick des Erkennens (der Schreiber oder kurz danach).
           Cpu c2 = c; bool halted = false;
-          if (watchHalt) { Thread.Sleep(40); c2 = Regs(); halted = c2.CsPhys == c.CsPhys && c2.Ip == c.Ip; }
+          if (watchHalt && bpmSet) { Thread.Sleep(40); c2 = Regs(); halted = c2.CsPhys == c.CsPhys && c2.Ip == c.Ip; }
           var what = new StringBuilder();
           for (int w = 0; w < nw; w++) {
             byte v = Read(ram + wLin[w], 1)[0];
@@ -268,6 +280,18 @@ public static class EmTrace {
           continue;
         }
       }
+      if (hit < 0 && bpmSet) {
+        // Halt ohne erkennbare Änderung eines Feldes (Speicher-Haltepunkt des Debuggers ohne Wertwechsel): notieren, weiter.
+        if (c.CsPhys != idle.CsPhys || c.Ip != idle.Ip || c.Sp != idle.Sp) { idle = c; idleSw.Restart(); }
+        else if (idleSw.ElapsedMilliseconds > 500) {
+          long sip = c.CsPhys + (c.Ip & 0xFFFF);
+          var sb = new StringBuilder();
+          for (int w = 0; w < nw; w++) sb.AppendFormat("{0}{1}={2:X2}", w > 0 ? " " : "", wName[w], Read(ram + wLin[w], 1)[0]);
+          Say(String.Format("Halt ohne Änderung bei {0:X4}:{1:X4} ({2}), Kette {3}", (sip >> 4) & 0xFFFF, sip & 0xF, sb, Chain(c)[0]));
+          stray++; Run(); idleSw.Restart();
+          if (stray > 200) { Say("zu viele Halte ohne Änderung, Speicher-Haltepunkt unbrauchbar"); break; }
+        }
+      }
       if (hit < 0) { Thread.SpinWait(200); continue; }
       uint rs = U32(linRand), ls = U32(linL);
       long ss = ram + c.Ss * 16L + (c.Sp & 0xFFFF);
@@ -279,6 +303,7 @@ public static class EmTrace {
       nr++;
       if (hit == 0) { srands++; if (!armed && srands >= abSrand) arm(); }
       Status(status, nr);
+      if (watchHalt && armed && !bpmSet && nw > 0 && hit >= 2 && File.Exists(watchMark)) setBpm();
       var ch = Chain(c);
       Log.WriteLine(String.Format("{0}\t{1}\t{2}\t{3:X4}:{4:X4}\t{5}\t{6:X8}\t{7}\t{8}\t{9}\t{10}\t{11}\t{12}", nr, sw.ElapsedMilliseconds, names[hit], rcs, rip,
         args, rs, ls, BitConverter.ToString(ctx, 0, 48).Replace("-", ""), BitConverter.ToString(ctx, 48, 16).Replace("-", ""), U32(0x46C), ch[0], ch[1]));
@@ -292,6 +317,19 @@ public static class EmTrace {
         if (hit == 3 ? U32(linL) != ls : U32(linRand) != rs) break;
         if (wait.ElapsedMilliseconds > 2000) { Run(); resent++; wait.Restart(); }
         Thread.SpinWait(100);
+      }
+      // Mit Speicher-Haltepunkt hält der Debugger nach dem Fortsetzen einen Befehl weiter (push bp) noch einmal an.
+      if (bpmSet) {
+        long next = c.CsPhys + (c.Ip & 0xFFFF) + 1;
+        var step = Stopwatch.StartNew(); var same = Stopwatch.StartNew(); long lastIp = -1;
+        while (!p.HasExited && step.ElapsedMilliseconds < 300) {
+          Cpu d; try { d = Regs(); } catch (IOException) { break; }
+          long ip = d.CsPhys + (d.Ip & 0xFFFF);
+          if (ip != next) break;
+          if (ip != lastIp) { lastIp = ip; same.Restart(); }
+          else if (same.ElapsedMilliseconds > 15) { Run(); break; }
+          Thread.SpinWait(100);
+        }
       }
     }
     Say(String.Format("Ende: {0} Halte, F5 wiederholt {1}, {2:F1} s", nr, resent, sw.Elapsed.TotalSeconds));

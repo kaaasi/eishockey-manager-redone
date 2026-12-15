@@ -159,8 +159,8 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1).
 
 - **Status:** Review offen (Claude Code lokal, JK-NUC6CAY, 14.12.2026): Teile 1, 2, 4 fertig (Laden und Tag 1–8 bytegleich,
-  1.706 rand-Züge Tag 1); Teil 3 Schreiber ohne Speicher-Haltepunkte (bremsen den Debugger zu stark), je Feld Abschnitt und
-  Funktion statt Befehl. Bericht [analyse/dosbox-debug.md](analyse/dosbox-debug.md).
+  1.706 rand-Züge Tag 1); Teil 3 Schreiber aller 36 Felder durch Lesen (Abschnitt und Funktion), genauer Befehl für
+  9 Felder per Speicher-Haltepunkt (ein Feld je Lauf, 15.12.2026). Bericht [analyse/dosbox-debug.md](analyse/dosbox-debug.md).
 
 ### Spur `laden-zuege` – Züge nach dem Laden (Welle 1, #1290)
 

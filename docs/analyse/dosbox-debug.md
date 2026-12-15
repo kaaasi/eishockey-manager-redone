@@ -97,7 +97,8 @@ Feldliste `tools/dosbox/ablaeufe/schreiber-felder.txt`: je Regel aus `OriginalEx
 Byte eines Satzes (36 Felder). Lauf: Tag 1 aus FILE52, Stand danach bytegleich mit TAG01; Auswertung
 `mitschnitt/tag01-schreiber/schreiber.txt` im Referenz-Repo.
 
-**Methode und Grenze.** Speicher-Haltepunkte (`BPM`) sind im Debugger von DOSBox Staging 0.83.1 nicht brauchbar: Schon ein Feld
+**Methode und Grenze.** Speicher-Haltepunkte (`BPM`) taugen im Debugger von DOSBox Staging 0.83.1 nur für ein Feld je Lauf,
+gesetzt erst nach dem Laden (siehe „Genauer Befehl“): Schon ein Feld
 bremst die Emulation am Titelbild etwa zwölffach, mit 6 Feldern stehen die BIOS-Ticks fast still (0–3 in 5 s), mit 18 oder 36
 bleibt das Spiel am Titelbild stehen. Ein Lauf mit einem Feld (CC73) lief durch und zeigt: CC73 wird nur beim Laden (DOS-
 Dateizugriff F140:0005, dann 0x29FF:0009) und beim Sichern geschrieben, im Tag nicht. Für alle 36 Felder liest der Treiber die
@@ -117,14 +118,36 @@ und beim Sichern zweimal in 0x5A894 (verschlüsseln, schreiben, zurück). Das si
 | 5DC3[0]+03 Kaderplatz | 0x10AAB in 0x1093B, 0x119E4/0x11994/0x119C1 in 0x11935, 0x11647 in 0x1160E; Kette 0x132E4 0x0B7F0 0x5343C 0x51EBE 0x53053 0x541C9 0x0AB90 0x37F54 | im Spiel je Ereignis um 1 hochgezählt (00 → 05) |
 | 5DC3[0]+1A Kaderplatz (Sperre) | beim Erkennen in `random` (0x0C037), Schreiber also im Aufrufer im Spieltag | einmal zu Beginn des Spieltags (00 → 80) |
 | 9657[0]+26 Automatik-Anzeige | 0x09CFB in 0x0977F, Kette 0x368FD (Spieltag 0x36B5D) | vor dem Spiel gesetzt (00 → 28), passt zu „vor jedem Spiel neu“ |
-| 9657[7]+32 Vereinssatz | 9× beim Erkennen in `lrandom` (Kette 0x3809C 0x37190 0x35ED3 0x55039), 3× in `random` (Kette 0x35B2A 0x35C89 … 0x37190), 0x38A00 in 0x388F6, 0x4BE6E in 0x4BE17 (Kette 0x4CE65, Schritt 8) | im Spiel wechselnd 04/05, danach einmal in Schritt 8 (0x4BE17) |
+| 9657[7]+32 Vereinssatz | 9× beim Erkennen in `lrandom` (Kette 0x3809C 0x37190 0x35ED3 0x55039), 3× in `random` (Kette 0x35B2A 0x35C89 … 0x37190), 0x38A00 in 0x388F6, 0x4BE6E in 0x4BE17 (Kette 0x4CE65) | im Spiel wechselnd 04/05; die Änderung bei 0x4BE17 ist laut Haltepunkt die letzte aus dem Spieltag, nur spät erkannt |
 | 5D7B+00 Paarungen | im Tag nicht; nach dem Tag 0x50D8D in 0x50B45 (Kette 0x44EFD, Hauptmenü), dann Sichern | beim Aufbau des Hauptmenüs nach dem Tag |
 | 026C+00, 06AC+00 Länder | nur vor dem Tag: 0x0BFD5/0x3672D/0x36169/0x036AB (Laden, Weltkugel-Start) | im Tag nicht |
 | 5CFB+00, CED8+00, AB7B+00, 965B[0]+F3/+197, 8257[0]/[52]+49, 8253[0]+19/+1B/+1D, 8253[3]+13, 8253[31]+06, C313[0]+04/[5]+00, D294[0]+10, CCA4, CDB8, 5DC3[0]+09/+15/+16/+22 | nur Laden und Sichern | im Tag nicht geschrieben |
 | CC73, 0375+01, CD88, CD58, CD28, CCF8, CFFC | keine bleibende Änderung beobachtet (CC73 mit Speicher-Haltepunkt: nur Laden/Sichern) | im Tag nicht geschrieben; ohne Halt nicht ausgeschlossen, dass eine sofort zurückgenommene Änderung fehlt |
 
-Offen: Tag 2–8 mit Feldliste (je Lauf rund 21 Minuten), genauer Befehl der Schreiber im Tag (Speicher-Haltepunkt auf je ein
-Feld je Lauf funktioniert, 9 Felder mit Schreiber im Tag = 9 Läufe).
+**Genauer Befehl (Speicher-Haltepunkt, ein Feld je Lauf).** Neun Läufe Tag 1 aus FILE52 mit `-SchreiberMitHalt`, je ein Feld:
+die sechs Felder mit Schreiber im Tag und die drei, die nur vor dem Tag (026C, 06AC) oder gar nicht (0375+01) geschrieben wurden.
+Der Haltepunkt wird erst im Hauptmenü nach dem Laden gesetzt; gesetzt vor dem Laden bremst er die zeitabhängige Startanimation,
+der Stand lädt dann falsch (Zustand 0x0EADC3C4 statt 0xB7F391E9, Tag weicht ab). Alle neun Läufe: Zustand nach dem Laden
+0xB7F391E9, Stand nach dem Tag bytegleich mit TAG01. „Befehl danach“ ist die Datei-Adresse nach dem schreibenden Befehl
+(Overlays über die Codebytes abgebildet). Mitschnitte und Auswertungen: `mitschnitt/tag01-einzel/<feld>/` im Referenz-Repo (referenz#57).
+
+| Feld | Schreiber im Tag (Befehl danach, Funktion) | Werte, Kette |
+|---|---|---|
+| 5CCB+00 | 2× 0x50FD2 in 0x50B45 | 0B → 04 → 02 (das Lesen sah nur 0B → 02) |
+| 5D7B+00 | 0x4E86B in 0x4E7C7 | 00 → 03 nach dem Tag beim Aufbau des Hauptmenüs (Lesen: Kette 0x44EFD) |
+| 5DC3[0]+03 | 5× 0x0A479 in 0x0A3F7, Schritt 7 Spieltag | 00 → 01 … → 05, Kette 0x0A9D0 0x37F54 0x37190 0x35ED3 0x55039 |
+| 5DC3[0]+1A | 0x5492E in 0x544C0 | 00 → 80 zu Beginn des Tags (Lesen erkannte es erst in `random`) |
+| 9657[0]+26 | 0x0847D in 0x08365 | 00 → 28 zu Beginn des Tags, Kette 0x36D12 0x35ED3 |
+| 9657[7]+32 | 7× 0x35945 in 0x35818, 7× 0x35726 in 0x35691, Schritt 7 Spieltag | 05 → 04 bzw. 04 → 05; Ketten 0x35C89 … 0x37190 und 0x355B3 0x35846 0x3809C 0x37190; danach keine Änderung mehr |
+| 026C+00, 06AC+00 | keiner | Haltepunkt ab Hauptmenü: nur Sichern (0x5A894) |
+| 0375+01 | keiner | nur Sichern (0x5A894); damit ist auch eine sofort zurückgenommene Änderung im Tag ausgeschlossen |
+
+Bei 5D7B, 5CCB und 5DC3+1A ist die BP-Kette am Halt leer (Funktion ohne eigenen Rahmen beim Schreiben oder Kette nicht
+lesbar). Mit Haltepunkt gehen einzelne lrandom-Halte verloren (0–11 je Lauf, Auswerter „folgt nicht auf“); die Zugzahlen gelten
+daher nur aus dem Lauf ohne Haltepunkt (Abschnitt 1).
+
+Offen: Tag 2–8 mit Feldliste (je Lauf rund 21 Minuten); Befehl der übrigen Felder, die nur beim Laden und Sichern geschrieben
+werden (je ein Lauf von rund 20 Minuten, für die Regeln ohne Nutzen).
 
 ## 5. Was ein Harness (D1 = A) zusätzlich brächte
 
@@ -135,6 +158,6 @@ Feld je Lauf funktioniert, 9 Felder mit Schreiber im Tag = 9 Läufe).
   ungestört; ein Harness liefe in der CI und als Test.
 - **Gleicher Zufallszustand wie im Remake:** Mit gesetztem Zustand ließen sich Ergebnisse statt nur Folgen vergleichen, solange
   #1290 offen ist.
-- **Schreiber je Befehl:** Speicher-Haltepunkte bremsen den Debugger stark (Abschnitt 4); ein Harness könnte jeden Schreib-
-  zugriff ohne Halt protokollieren.
+- **Schreiber je Befehl:** Speicher-Haltepunkte gehen nur für ein Feld je Lauf (rund 20 Minuten, Abschnitt 4); ein
+  Harness könnte jeden Schreibzugriff auf alle Felder in einem Lauf ohne Halt protokollieren.
 - **Was der Mitschnitt besser kann:** echte Abläufe samt Overlay-Verwaltung, Eingaben und Bildschirm ohne nachgebaute Umgebung.
