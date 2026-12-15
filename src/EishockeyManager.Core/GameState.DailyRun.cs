@@ -433,7 +433,6 @@ public sealed partial class GameState
             if (PlayerInjuries.IsHealingDay(counter) && !manager.Dismissed)
                 HealSquad(Clubs[manager.ClubIndex]);
         }
-        AdvanceStocks();
     }
 }
 

@@ -283,18 +283,57 @@ public static partial class MatchEngine
         }
     }
 
-    /// <summary>Gemeinsamer Abschluss: Vereinsfelder halten, Spielerzähler, Tagesform (Spielwertung ohne Vereinsfelder).</summary>
-    internal static MatchReport EndMatch(MatchSetup match)
+    /// <summary>
+    /// Gemeinsamer Abschluss einer einzelnen Paarung: Vereinsfelder halten, Tagesform, Spielerzähler (Spielwertung ohne
+    /// Vereinsfelder). Reihenfolge wie im Spieltag (<see cref="EndMatches"/>).
+    /// </summary>
+    internal static MatchReport EndMatch(MatchSetup match) => EndMatches([match])[0];
+
+    /// <summary>
+    /// Abschluss aller Paarungen eines Termins in ihrer Reihenfolge. [ORIGINAL] 0x36B5D rechnet nach der Minutenschleife je Liga
+    /// (Ligen 0 → 2) erst die Tabelle aller Paarungen der Liga (0x50CB1 → 0x50283 → Tagesform 0x4F527, Zug Datei 0x4F564),
+    /// danach die Statistik der Spieler dieser Paarungen (0x385E0 → 0x53C5 → 0x4DB6/0x5028); Mitschnitt FILE52 Tag 1
+    /// (<c>mitschnitt/tag01/zuege-original.tsv.gz</c>: Nr 26605–26616 an 0x4F564, ab Nr 26617 an 0x04E6E/0x05112, je Liga
+    /// wiederholt). Paarungen außerhalb der Liga schließen einzeln ab (Tagesform zieht dort nicht).
+    /// </summary>
+    internal static IReadOnlyList<MatchReport> EndMatches(IReadOnlyList<MatchSetup> matches)
     {
-        var report = match.Report ?? throw new InvalidOperationException("Paarung ist noch nicht fertig gerechnet.");
-        if (!match.Forfeit)
+        var reports = new List<MatchReport>(matches.Count);
+        foreach (var match in matches)
         {
-            KeepMatchFields(match.Game, match.Home, match.HomeTeam);
-            KeepMatchFields(match.Game, match.Away, match.AwayTeam);
+            var report = match.Report ?? throw new InvalidOperationException("Paarung ist noch nicht fertig gerechnet.");
+            if (!match.Forfeit)
+            {
+                KeepMatchFields(match.Game, match.Home, match.HomeTeam);
+                KeepMatchFields(match.Game, match.Away, match.AwayTeam);
+            }
+            reports.Add(report);
         }
-        CreditPlayers(match.Game, match.Home, match.Away, match.Competition, report, match.Random, match.HomeTeam, match.AwayTeam);
-        AfterMatch(match.Home, match.Away, match.Competition, report, match.Random);
-        return report;
+        for (var start = 0; start < matches.Count;)
+        {
+            var end = start + 1;
+            if (matches[start].Competition == MatchCompetition.League)
+            {
+                while (end < matches.Count && matches[end].Competition == MatchCompetition.League
+                       && matches[end].Home.League == matches[start].Home.League)
+                    end++;
+            }
+            using (Draws.Scope("Tabelle"))
+            {
+                for (var i = start; i < end; i++)
+                    AfterMatch(matches[i].Home, matches[i].Away, matches[i].Competition, reports[i], matches[i].Random);
+            }
+            using (Draws.Scope("Statistik"))
+            {
+                for (var i = start; i < end; i++)
+                {
+                    var m = matches[i];
+                    CreditPlayers(m.Game, m.Home, m.Away, m.Competition, reports[i], m.Random, m.HomeTeam, m.AwayTeam);
+                }
+            }
+            start = end;
+        }
+        return reports;
     }
 
     /// <summary>
@@ -515,16 +554,23 @@ public static partial class MatchEngine
         {
             // [ORIGINAL] 0x5028 schreibt die Werte den Poolspielern des Vereins gut (Gegentore
             // 0x4DB6 nur in der Liga, dann Spiele, Tore, Vorlagen); Ranglisten und Einzelprämien lesen nur den Pool.
-            // [APPROX] Die Datenbankkader des Remakes zählen danach zusätzlich wie bisher (Kader- und Spieleranzeigen).
             var pool = PlayerStatistics.FreePoolPlayers(game, club);
             if (competition == MatchCompetition.League)
                 MatchStatistics.CreditGoalies(pool.Where(p => p.Role == PlayerRole.Goalkeeper).ToList(), against, random);
             MatchStatistics.CreditSkaters(pool, goals, random);
             if (club.Players.Count == 0)
                 return;
-            MatchStatistics.CreditSkaters(club.Players, goals, random);
-            if (competition == MatchCompetition.League)
-                MatchStatistics.CreditGoalies(GoaliesOf(game, club), against, random);
+            // [APPROX] Die Datenbankkader des Remakes zählen danach zusätzlich (Kader- und Spieleranzeigen). Sie haben im Original
+            // kein Gegenstück; ihre Würfe kommen deshalb aus einer eigenen Quelle je Verein und Tag, nicht aus dem gemeinsamen
+            // Strom, und stehen nicht im Zugprotokoll (Mitschnitt FILE52 Tag 1: nach den Poolzügen eines Vereins folgt sofort
+            // 0x4DB6/0x5028 des nächsten).
+            var own = OriginalRandom.FromState(unchecked((uint)(game.Season * 104_729 + game.Day * 7_919 + club.Index * 31 + side)));
+            using (Draws.Pause())
+            {
+                MatchStatistics.CreditSkaters(club.Players, goals, own);
+                if (competition == MatchCompetition.League)
+                    MatchStatistics.CreditGoalies(GoaliesOf(game, club), against, own);
+            }
             return;
         }
         if (club.Players.Count == 0 || report.Forfeit)

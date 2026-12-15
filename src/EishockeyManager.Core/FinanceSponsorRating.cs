@@ -138,9 +138,14 @@ public static class SponsorRating
 
         var p = game.CurrentParticipation(club.Index);
         var s = CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound);
+        // [ORIGINAL] Die Faktoren 32, 47 und 12 holt das Original mit random(32, 32) (Datei 0x3F8F3), random(47, 47) (0x3F909) und
+        // random(12, 12) (0x3F996); jeder zieht einen Zug, auch ohne Pokalrunde (Mitschnitt FILE52 Tag 1–8: je Aufruf alle drei).
+        SquadSetup.Between(random, 32, 32);
+        SquadSetup.Between(random, 47, 47);
 
         // [ORIGINAL] 0x3F928–0x3F98E: Ø-Platz aus dem Platzverlauf der laufenden Saison (A036).
         s += 12L * (11 - game.SponsorAverageRank(club));
+        SquadSetup.Between(random, 12, 12);
 
         var players = club.Players.ToList();
         long Value(Player pl) => game.PlayerValueOf(pl, club, PlayerValueKind.Price, random, manager.Level);

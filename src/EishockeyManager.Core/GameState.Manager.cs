@@ -198,7 +198,6 @@ public sealed partial class GameState
                 else
                     WeeklyFinances();
             }
-            AdvanceStocks();
         }
         return stadiumWeekDue;
     }
@@ -258,13 +257,18 @@ public sealed partial class GameState
     /// Tagesabschluss 0x3ED01 eines Managers ([ORIGINAL] Datei 0x3ED01–0x3F184, tagesabschluss/hauptweg.py): Baufirmen (11 Würfe,
     /// Datei 0x3ED20), Zinskonto, Werbeangebote mit Preis der Talentsuche (Monatsletzter, Monatsmitte; 0x3FB47, Datei 0x3EEB2/0x3EEC7),
     /// am 1. die Restlaufzeiten der Werbeverträge (0x3EF52), am Monatsletzten der Monatsabschluss (0x3F02C). Der Börsentag 0x5784A
-    /// (Datei 0x3ED4A) läuft im Remake einmal je Tag nach dem letzten Manager. Aufrufer:
+    /// ruft das Original nach den Baufirmen (Datei 0x3ED4A) in jedem Tagesabschluss; im Remake nur in dem des letzten Managers,
+    /// also einmal je Kalendertag (Entscheidung des Nutzers, <c>docs/finanzen-rekonstruktion.md</c>), an derselben Stelle der
+    /// Zugfolge (mit einem Manager zugleich wie im Original; Mitschnitt FILE52 Tag 1: 0x579B2 nach den 11 Zügen 0x3ED20, vor
+    /// 0x3F8F3). Aufrufer:
     /// Hauptweg und WM-Schleife (<see cref="AdvanceFinance"/>), Sommerpause (<see cref="RunSummerDay"/>).
     /// </summary>
     private void DayClose(DateOnly date, int i)
     {
         var manager = Managers[i];
         ForgiveBuilders(manager);
+        if (i == Managers.Count - 1)
+            AdvanceStocks();
         AccrueDailyInterest(date, i);
         DailySponsorOffers(date, manager);
         if (date.Day == 1)

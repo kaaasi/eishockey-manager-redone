@@ -296,6 +296,6 @@ public sealed class LiveMatchDay
         {
         }
         ended = true;
-        return matches.Select(m => MatchEngine.EndMatch(m.Setup)).ToList();
+        return MatchEngine.EndMatches(matches.Select(m => m.Setup).ToList());
     }
 }
