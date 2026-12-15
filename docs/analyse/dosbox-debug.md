@@ -132,7 +132,7 @@ und beim Sichern zweimal in 0x5A894 (verschlüsseln, schreiben, zurück). Das si
 | 9657[7]+32 Vereinssatz | 9× beim Erkennen in `lrandom` (Kette 0x3809C 0x37190 0x35ED3 0x55039), 3× in `random` (Kette 0x35B2A 0x35C89 … 0x37190), 0x38A00 in 0x388F6, 0x4BE6E in 0x4BE17 (Kette 0x4CE65) | im Spiel wechselnd 04/05; die Änderung bei 0x4BE17 ist laut Haltepunkt die letzte aus dem Spieltag, nur spät erkannt |
 | 5D7B+00 Paarungen | im Tag nicht; nach dem Tag 0x50D8D in 0x50B45 (Kette 0x44EFD, Hauptmenü), dann Sichern | beim Aufbau des Hauptmenüs nach dem Tag |
 | 026C+00, 06AC+00 Länder | nur vor dem Tag: 0x0BFD5/0x3672D/0x36169/0x036AB (Laden, Weltkugel-Start) | im Tag nicht |
-| 5CFB+00, CED8+00, AB7B+00, 965B[0]+F3/+197, 8257[0]/[52]+49, 8253[0]+19/+1B/+1D, 8253[3]+13, 8253[31]+06, C313[0]+04/[5]+00, D294[0]+10, CCA4, CDB8, 5DC3[0]+09/+15/+16/+22 | nur Laden und Sichern | im Tag nicht geschrieben |
+| 5CFB+00, CED8+00, AB7B+00, 965B[0]+F3/+197, 8257[0]/[52]+49, 8253[0]+19/+1B/+1D, 8253[3]+13, 8253[31]+06, C313[0]+04/[5]+00, D294[0]+10, CCA4, CDB8, 5DC3[0]+09/+15/+16/+22 | an Tag 1 nur Laden und Sichern | an Tag 1 im Tag nicht geschrieben; 5CFB+00 und 965B[0]+197 an anderen Tagen doch (Tage 1–8 unten) |
 | CC73, 0375+01, CD88, CD58, CD28, CCF8, CFFC | keine bleibende Änderung beobachtet (CC73 mit Speicher-Haltepunkt: nur Laden/Sichern) | im Tag nicht geschrieben; ohne Halt nicht ausgeschlossen, dass eine sofort zurückgenommene Änderung fehlt |
 
 **Genauer Befehl (Speicher-Haltepunkt, ein Feld je Lauf).** Neun Läufe Tag 1 aus FILE52 mit `-SchreiberMitHalt`, je ein Feld:
@@ -157,8 +157,32 @@ Bei 5D7B, 5CCB und 5DC3+1A ist die BP-Kette am Halt leer (Funktion ohne eigenen 
 lesbar). Mit Haltepunkt gehen einzelne lrandom-Halte verloren (0–11 je Lauf, Auswerter „folgt nicht auf“); die Zugzahlen gelten
 daher nur aus dem Lauf ohne Haltepunkt (Abschnitt 1).
 
-Offen: Tag 2–8 mit Feldliste (je Lauf rund 21 Minuten); Befehl der übrigen Felder, die nur beim Laden und Sichern geschrieben
-werden (je ein Lauf von rund 20 Minuten, für die Regeln ohne Nutzen).
+**Tage 1–8 (Lesen, alle 36 Felder).** Je Tag ein Lauf aus dem Stand des Vortags (FILE52, TAG01 … TAG07) mit
+`-Mitschnitt -Schreiber ablaeufe/schreiber-felder.txt`; jeder Lauf: Zustand nach dem Laden 0xB7F391E9, Stand nach dem Tag
+bytegleich mit TAGkk, Zugzahlen im Abschnitt gleich dem Lauf ohne Feldliste (Abschnitt 1). Auswertungen
+`mitschnitt/tagNN-schreiber/schreiber.txt` im Referenz-Repo. „Im Tag“ heißt: zwischen Zustand nach dem Laden und Zustand nach
+dem Tag (Auswerter `[im Abschnitt]`); Laden (0x5A9AE, DOS-Lesen) und Sichern (0x5A894) sind ausgenommen. Wie bei Tag 1 ist die
+Stelle der Ort des Erkennens; bei 0x0BFD5/0x0C037 (`lrandom`/`random`) schrieb der Aufrufer.
+
+| Feld | Im Tag geschrieben an Tag | Beleg (Erkannt in Funktion, Nr, Werte; Kette) |
+|---|---|---|
+| 5CFB+00 | 5, 6, 7 | Tag 5: 0x34B76, Nr 23652, 18 → 1B; Tag 6: 0x0CC8E, Nr 25247, 1B → 18, Kette 0x34C5C; Tag 7: 0x0D085, Nr 26921, 18 → 1B, Kette 0x33BDF 0x348CF 0x34F62, dann in `random` Nr 26943, 1B → 1E, Kette 0x34F62. Jeweils gegen Ende des Abschnitts nach den Spielen. Tag 1–4 und 8 nicht; der Stand trägt den Wert weiter (TAG07 1E, Tag 8 unverändert). |
+| 965B[0]+197 | 7 | Tag 7: in `random` (0x0CC8E) Nr 27139, 00 → BD, Schritt 10 Tagesabschluss, Kette 0x3F861 0x55230 0x43B09. An den übrigen Tagen nur Laden und Sichern. |
+| 5CCB+00 | 1, 2, 7 | Tag 1/2: 0x50B45 (0B → 02, 02 → 0B); Tag 7: in `random`, Nr 26433, 0B → 06 |
+| 5DC3[0]+03 | 1, 3, 4, 7, 8 | je Spieltag um 1 bis 3 hochgezählt (Tag 8 bis 11); 0x1093B, 0x11935, 0x0FC33, 0x52BD6, 0x13187, 0x53234, 0x11283 |
+| 5DC3[0]+1A | 1 | in `random`, Nr 717, 00 → 80 (genau: 0x5492E in 0x544C0, oben) |
+| 8253[0]+1B | 3 | Tag 3: 0x52BD6 Nr 6608 (Schritt 7 Spieltag), 0x1093B Nr 20815; 00 → 01 → 02 |
+| 9657[0]+26 | 1, 2, 3, 4, 8 | jeweils zu Beginn des Tags (0x0977F, 0x0CC8E, 0x08365); Tag 3 im Spieltag 16× in `lrandom` |
+| 9657[7]+32 | 1–8 | jeden Tag im Spieltag (0x388F6, 0x4BE17, 0x35540, 0x04180 u. a., 04 ↔ 05) |
+| alle übrigen 26 Felder | keinem | 026C, 06AC, 5D7B, 5DC3[0]+09/+15/+16/+22, 8253[0]+19/+1D, 8253[31]+06, 8253[3]+13, 8257[0]+00, 8257[52]+49, 965B[0]+F3, AB7B, C313[0]+04, C313[5]+00, CCA4, CDB8, CED8, D294[0]+10, CD88, CFFC, CD28, CC73: an Tag 1–8 im Tag nicht geschrieben (ohne Halt: eine sofort zurückgenommene Änderung entgeht dem Lesen) |
+
+Nach dem Tag, vor dem Sichern (Aufbau des Hauptmenüs), schreibt das Original außerdem 5D7B+00 an Tag 1, 2, 3, 4 und 8 (Ketten
+0x44EFD bzw. 0x450EA; Tag 2 und 3 im Overlay ohne eindeutige Abbildung) und 8257[0]+00 an Tag 4 (00 → C8, Overlay ohne
+Abbildung). Im Schreiber-Lauf von Tag 5 bleibt ein lrandom-Halt ohne Aufrufstelle (Nr 20509, Stapel ohne Rücksprung, Grenzen
+(0,7) und (4,7) beide möglich; im Lauf ohne Feldliste 0x09FB9 `lrandom(0, 7)`); für die Felder ohne Bedeutung.
+
+Offen: genauer Befehl für 5CFB+00 (Tag 5–7) und 965B[0]+197 (Tag 7) per Speicher-Haltepunkt (`-SchreiberMitHalt`, je Lauf
+rund 20 Minuten).
 
 ## 5. Was ein Harness (D1 = A) zusätzlich brächte
 

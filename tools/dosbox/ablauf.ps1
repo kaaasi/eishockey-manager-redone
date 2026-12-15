@@ -85,8 +85,23 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
         if ($screen -eq 'Frage') {
             # Eine Frage wartet auf einen Knopf; der rechte verneint („Kein Gedanke“, „Nein!“): Pokal-Auslosung läuft dann
             # ohne Live-Anzeige und ohne weitere Eingabe weiter.
-            Write-Step 'Frage: rechter Knopf (Verneinung)'
-            Invoke-EmClick 190 171 -HoldMs 200
+            # Mit beobachteten Feldern (-Schreiber) läuft die Emulation langsamer und kann einen kurzen Klick verpassen:
+            # bleibt die Frage stehen, erneut und länger drücken.
+            $holds = 200, 800, 2000
+            for ($a = 0; $a -lt $holds.Count; $a++) {
+                Write-Step ('Frage: rechter Knopf (Verneinung){0}' -f $(if ($a) { ", Versuch $($a + 1)" } else { '' }))
+                Invoke-EmClick 190 171 -HoldMs $holds[$a]
+                Move-EmPointer 319 239
+                try { $frame = Wait-EmStable $Game.Window $(if ($a -lt $holds.Count - 1) { 30 } else { 120 }) -Unlike $shown -MinDiff 20; break }
+                catch {
+                    if ($a -eq $holds.Count - 1) { throw }
+                    # Hat sich das Bild schon geändert, kam der Klick an: nur weiter warten, nicht noch einmal klicken.
+                    if ((Compare-EmFrame (Get-EmFrame $Game.Window) $shown) -gt 20) {
+                        $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20; break
+                    }
+                }
+            }
+            continue
         }
         else { Invoke-EmClick $X $Y -Right:($Button -eq 'rechts') }
         # Zeiger zurück in die Ecke, dann genügt eine kleine Änderung als „neue Seite“: Die Pokalseite einer Verlängerung

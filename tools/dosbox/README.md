@@ -78,7 +78,7 @@ Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in 
 | `pause MS` | feste Wartezeit |
 | `taste HEX` | Taste per Scancode (z. B. `1C` = Eingabe) |
 | `foto NAME` | DOSBox-Bildschirmfoto als `NAME.png` (Zeiger vorher aus dem Bild) |
-| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“) |
+| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“); bleibt die Frage 30 s stehen (mit `-Schreiber` verpasst das Spiel einen kurzen Klick), drückt sie bis zu zweimal länger |
 | `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
 | `zustand NAME` | Sitzungskennung DGROUP 0x2C4, rand 0x5984 und lrandom 0xE017 aus dem Speicher von DOSBox lesen (nur lesen, wie `srand-probe.ps1`), Zeile `NAME` in `zustand.txt` |
 | `sichern NAME` | im Hauptmenü „Laden/Sichern“ → Platz D → „Ach bitte!“, gesicherten Stand als `NAME.HOK` in den Ausgabeordner kopieren |
