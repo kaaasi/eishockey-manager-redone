@@ -181,8 +181,21 @@ Nach dem Tag, vor dem Sichern (Aufbau des Hauptmenüs), schreibt das Original au
 Abbildung). Im Schreiber-Lauf von Tag 5 bleibt ein lrandom-Halt ohne Aufrufstelle (Nr 20509, Stapel ohne Rücksprung, Grenzen
 (0,7) und (4,7) beide möglich; im Lauf ohne Feldliste 0x09FB9 `lrandom(0, 7)`); für die Felder ohne Bedeutung.
 
-Offen: genauer Befehl für 5CFB+00 (Tag 5–7) und 965B[0]+197 (Tag 7) per Speicher-Haltepunkt (`-SchreiberMitHalt`, je Lauf
-rund 20 Minuten).
+Genauer Befehl per Speicher-Haltepunkt (`-SchreiberMitHalt`, ein Feld je Lauf, je aus `TAG(k-1).HOK`; alle vier Läufe:
+Zustand nach dem Laden 0xB7F391E9, `tag.HOK` bytegleich mit `TAGkk.HOK`). Der Halt kommt nach dem schreibenden Befehl; der
+Befehl ist aus den Codebytes davor gelesen:
+
+| Feld | Tag | Befehl (Datei) | Funktion | Was |
+|---|---|---|---|---|
+| 5CFB+00 | 5, 6 | 0x34DD7 `mov [bx+5CFB], dl` | 0x34B76 | 18 → 1B (Tag 5), 1B → 18 (Tag 6); `bl` = `[bp-3]`, `dl` = `[bp-0A]`, gleich danach `[bx+5CFC]` = `[bp-9]`: Paar 5CFB/5CFC je Eintrag neu gesetzt |
+| 5CFB+00 | 7 | 0x34D30 `mov [bx+5CFB], al` | 0x34B76 | 18 → 1B; `al` = `[bx+5CFC]` des Eintrags `[bp-3]` (nach `cmp byte [D074], 2` und `cmp byte [bx+D075], 2`), Tausch des Paars |
+| 5CFB+00 | 7 | 0x349C9 `mov [bx+5CFB], dl` | 0x3489D | 1B → 1E; Index `(arg << cl) + [bp-4]`, Tausch zweier Einträge einer Zeile nach dem `random`-Zug (Kette 0x34F62) |
+| 965B[0]+197 | 7 | 0x3E805 `mov [si+97F2], bx` | 0x3E657 | 00 → BD; Satz `[A70E]` × 0x1AF, Langwert `dx:bx` aus `[bp-2]:[bp-4]` (davor negativ → 0), Hochwort 0x3E801 `mov [si+97F4], dx`; Kette 0x3F09C |
+
+Daneben in allen vier Läufen nur Laden (0x5A9AE) und Sichern (0x5A894: Verschlüsseln und sofort zurück). Einzelne
+lrandom-Halte gehen mit Speicher-Haltepunkt verloren („folgt nicht auf“); die Zugzahlen stammen aus den Läufen ohne Haltepunkt.
+Ablage: [referenz#59](https://github.com/kaaasi/eishockey-manager-referenz/pull/59) (`tag05-bpm-5cfb`, `tag06-bpm-5cfb`,
+`tag07-bpm-5cfb`, `tag07-bpm-965b197`).
 
 ## 5. Was ein Harness (D1 = A) zusätzlich brächte
 
