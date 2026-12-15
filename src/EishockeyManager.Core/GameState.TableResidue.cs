@@ -36,6 +36,9 @@ public sealed partial class GameState
     {
         foreach (var (club, record) in _tableResidue)
             if (club < Clubs.Count && Clubs[club].League is null && slotOf[club] < OriginalImport.TeamSlots)
-                record.CopyTo(table, OriginalImport.TableField(0x825A, slotOf[club]));
+            {
+                var at = OriginalImport.TableField(0x825A, slotOf[club]);
+                record.AsSpan(0, Math.Min(record.Length, table.Length - at)).CopyTo(table.AsSpan(at));
+            }
     }
 }
