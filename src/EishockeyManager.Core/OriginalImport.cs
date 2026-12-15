@@ -444,6 +444,7 @@ public sealed partial class GameState
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Titles.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.Fields.cs)
         KeepPoolResidue(save.Block("far:8253")); // (GameState.PoolResidue.cs)
+        KeepSquadResidue(save.Block("5DC3")); // (GameState.SquadResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         var current = save.Block("A70E")[0];

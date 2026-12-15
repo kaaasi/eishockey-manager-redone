@@ -585,6 +585,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._poolResidue` | B | `far:8253` | Poolsätze des importierten Stands; der Export übernimmt daraus Bytes hinter dem Nullbyte des Namens, `+0x13` (Ausländerkennung, Kopie aus der Datenbank) und `+0x19` (Zähler der Nationalspieler, 0 bei neuem Spieler, Datei 0x279AE/0x5B096); `GameState.PoolResidue.cs`, Schema 72 |
 | `GameState._poolResidueKept` | B | `far:8253` | true nach dem Import; Remake-eigene Stände schreiben keine Reste (Schema 72) |
 | `GameState._readyManagers` | N | – | leer |
+| `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `GameState.SquadResidue.cs`, Schema 72) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
 | `GameState._youthOfDayDone` | N | – | false (nur Migration vor Schema 62 nach dem Tageswechsel eines Tages ab 1: Jugend des Tages schon gerechnet, Spur `wettbewerbe-regeln` Teil 2, A384/A670) |
 | `GameState._stocks` | B | `D0F4`, `01FD`, `A891`, `A895` | Zeilen `Stock` |
@@ -894,6 +895,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `TransferListing.Player` | B | `5DC3+0x0F` | Satz 4, Poolindex |
 | `TransferListing.Price` | B | `5DC3+0x2C` | Satz 4, Preis / 3 |
 | `TransferListing.RejectedBy` | B | `5DC3+0x1A` | Satz 4: Bit 0x80 und 1 << Manager |
+| `TransferListing.SlotGames` | B | `5DC3+0x06` | Satz 4 eines Poolangebots: Spiele vom Listen (0x42CB1 kopiert Pool +0x1C, Datei 0x42EAE); der Poolsatz zählt weiter (`Transfer.MarketCounters.cs`, Schema 72); −1 = wie der Spieler |
+| `TransferListing.SlotGoals` | B | `5DC3+0x03` | wie `SlotGames`, Tore bzw. Gegentore (Pool +0x1B, Datei 0x42E93) |
 | `TransferListing.Seller` | U | – | null (vom Manager angebotene Spieler: Kennung nicht belegt) |
 | `TransferMarket.UpdatedDay` | A | `07A9` | = `PlayedMatchDays` |
 | `TransferMarket._bids` | U | – | leer |

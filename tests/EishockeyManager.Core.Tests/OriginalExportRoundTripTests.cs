@@ -50,42 +50,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>Kaderplatz ohne Spieler (Poolindex +0x0F = 0) im Original oder Export, oder Platz im Marktsatz (Satz 4).</summary>
-    private static bool UnusedSlotOrMarket(Stand stand, int slot, int at) =>
-        slot / SlotsPerRecord == OriginalImport.MarketRecord
-        || stand.Original.Block("5DC3")[slot * OriginalSaveGame.SquadSlotLength + 0x0F] == 0
-        || stand.Exported.Block("5DC3")[slot * OriginalSaveGame.SquadSlotLength + 0x0F] == 0;
-
-    /// <summary>Kaderplatz ohne Spieler (Poolindex +0x0F = 0) im Original oder Export.</summary>
-    private static bool UnusedSlot(Stand stand, int slot, int at) =>
-        stand.Original.Block("5DC3")[slot * OriginalSaveGame.SquadSlotLength + 0x0F] == 0
-        || stand.Exported.Block("5DC3")[slot * OriginalSaveGame.SquadSlotLength + 0x0F] == 0;
-
-    private const int SlotsPerRecord = 0x618 / OriginalSaveGame.SquadSlotLength;
-
-    /// <summary>Poolplatz, auf den ein Kaderplatz eines Managers (Satz 0–3, +0x0F) im Original oder Export verweist.</summary>
-    private static bool ManagerSquadPool(Stand stand, int record, int at) => ReferencedBy(stand, record, 0, 4);
-
-    /// <summary>Torhüter (Pool +0x18 = 0) auf einem Poolplatz, auf den ein Kaderplatz eines Managers verweist.</summary>
-    private static bool ManagerSquadGoalie(Stand stand, int record, int at) =>
-        ManagerSquadPool(stand, record, at) && stand.Original.Block("far:8253")[record * OriginalSaveGame.PoolRecordLength + 0x18] == 0;
-
-    /// <summary>Poolplatz, auf den ein Platz des Transfermarkts (Satz 4, +0x0F) im Original oder Export verweist.</summary>
-    private static bool MarketPool(Stand stand, int record, int at) =>
-        ReferencedBy(stand, record, OriginalImport.MarketRecord, OriginalImport.MarketRecord + 1);
-
-    private static bool ReferencedBy(Stand stand, int record, int fromRecord, int toRecord)
-    {
-        foreach (var save in new[] { stand.Original, stand.Exported })
-        {
-            var squad = save.Block("5DC3");
-            for (var slot = fromRecord * SlotsPerRecord; slot < toRecord * SlotsPerRecord; slot++)
-                if (squad[slot * OriginalSaveGame.SquadSlotLength + 0x0F] == record)
-                    return true;
-        }
-        return false;
-    }
-
     /// <summary>Namen der Länder aus der Datenbank (Vereine <see cref="NationalTeams.First"/>–<see cref="NationalTeams.Last"/>).</summary>
     private static readonly Lazy<HashSet<string>> CountryNames = new(() =>
     {
@@ -155,13 +119,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Export zurück (ApplyPoolStatistics); offen bleibt der Managerkader (0x25E30 kopiert die Ligatore erst für die Rangliste).
         // Spiele und Tore der Feldspieler im Managerkader schreibt der Export aus dem Kaderplatz (Datei 0x54948, 0x542F0); offen bleiben
         // die Gegentore der Torhüter, die erst die Rangliste 0x25E30 kopiert (Datei 0x25E6E).
-        new("far:8253", 33, 0x1B, 0x1B, "Gegentore der Torhüter im Managerkader (Kopie nur in der Rangliste, Datei 0x25E6E)",
-            If: ManagerSquadGoalie),
-        // [APPROX] Ein gelisteter Spieler hat im Original zwei Wertesätze: Pool (zählt nach der Listung weiter bzw. steht nach dem
-        // Saisonwechsel auf 0) und Marktplatz (Satz 4). Das Remake führt einen (Import aus dem Marktplatz, ApplySlot) und schreibt ihn
-        // in beide (FILE14, FILE34, FILE46: nur Marktplätze).
-        new("far:8253", 33, 0x1B, 0x1C, "Tore/Spiele gelisteter Spieler: Pool und Marktplatz getrennt, Remake nur ein Wertesatz",
-            If: MarketPool),
+        // Regeln „Gegentore der Torhüter im Managerkader“, „Tore/Spiele gelisteter Spieler“ und „ungenutzte Kaderplätze und
+        // Marktplätze: Reste der Zähler“ (+0x03–0x08, +0x22–0x27) entfallen: Satz 0 und die Gegentore der Torhüter aus dem importierten
+        // Stand (GameState.PoolResidue.cs), Zähler des Markt-Platzes vom Listen (Transfer.MarketCounters.cs), freie Kaderplätze
+        // (GameState.SquadResidue.cs).
         new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten (Land) bzw. ohne übernommenen Kader"),
         // Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
         // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
@@ -173,7 +134,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
 
         // Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
         // in ungenutzten Plätzen, der Vereinswert der Tore im Nationalkader.
-        new("5DC3", 0x34, 0x22, 0x27, "ungenutzte Kaderplätze: Reste der Vereinszähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlot),
         // Regel „+0x0A, aufgestellt, aber nicht eingesetzt“ entfällt – der Import stellt solche
         // Spieler nicht mehr auf (Reihe ohne eingesetzt zählt im Original weder im Spiel noch für 0x952C); ihre Reihe deckt +0x15 unten.
         // Regeln „ungenutzte Marktplätze: Reste“ (+0x28–0x2F, +0x10–0x14), „Tendenzwert 0“ (+0x0E) und „verdeckte Werte der
@@ -197,7 +157,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Bytes der Plätze ohne Angebot als Rest (Sponsoring.OfferResidue.cs).
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
         new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),
-        new("5DC3", 0x34, 0x03, 0x08, "ungenutzte Kadersätze und Marktplätze: Reste der Tor- und Spielzähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlotOrMarket),
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
         new("5DC3", 0x34, 0x16, 0x17, "Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen (Import liest beide nur mit Kennzeichen)"),
         new("5DC3", 0x34, 0x09, 0x0D, "Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart", When.LaterSeason),

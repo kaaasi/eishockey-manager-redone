@@ -993,6 +993,8 @@ public sealed partial class TransferMarket
                 Price = Price(p),
                 ListedDay = game.PlayedMatchDays,
                 FromPool = true,
+                SlotGoals = MarketSlotGoals(p),
+                SlotGames = MarketSlotGames(p),
             });
         }
     }

@@ -172,6 +172,7 @@ public sealed partial class GameState
                 listings.Add(new TransferListing
                 {
                     Player = p, From = Clubs[slot.Club], Price = price, ListedDay = PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
+                    SlotGoals = s[0x03], SlotGames = s[0x06], // Zähler vom Listen (Transfer.MarketCounters.cs)
                 });
             }
             else if (slot.Owner == PoolOwner.Taken && e[0x1A] < Managers.Count
