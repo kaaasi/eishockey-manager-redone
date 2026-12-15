@@ -212,9 +212,10 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `tools/dosbox/**`; gemeinsame Dateien nur minimal und begründet.
 - **Abnahme:** Zugfolge des Remakes gleich dem Mitschnitt für die Ligaspiele von Tag 1–8 und das Pokalspiel von Tag 5; Verlauf Tag 1–8 in
   `verlauf-tag` (Szenario) mit gleichen Zuständen, soweit in der Cloud messbar; Mehrsaisonprobe; Abdrücke neu; `--schnell`.
-- **Status:** in Arbeit, Draft-PR #1314 (Claude Code, 15.12.2026): Teil 1 fertig ([analyse/spiel-zuege.md](analyse/spiel-zuege.md));
-  Teile 2/2b für FILE52 Tag 1–4, 7 und 8 erreicht (rand und lrandom samt Ergebnissen gleich dem Mitschnitt), offen Tag 5
-  (Pokal) und 6 (Energie 0x87F7); P3 #1315; Fortsetzung 1 angefordert.
+- **Status:** in Arbeit, Draft-PR #1314 (Claude Code, 15./16.12.2026): Teil 1 fertig ([analyse/spiel-zuege.md](analyse/spiel-zuege.md));
+  Teile 2/2b/4 für FILE52 Tag 1–8 erreicht (rand und lrandom samt Ergebnissen gleich dem Mitschnitt, auch Pokal Tag 5 und
+  K.-o.-Tag 6); Teil 3 Pool gleich, offen Kaderzähler Satz 1/4 und Tageszustand nach K.-o.-Terminen; P3 #1315;
+  Fortsetzung 2 angefordert.
 
 ### Spur `approx-inventur` – Liste aller `[APPROX]` (Welle 2, R32-D3 = B)
 

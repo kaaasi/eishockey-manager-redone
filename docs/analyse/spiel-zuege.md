@@ -53,3 +53,18 @@ Keine in FILE52 Tag 1–8. Zwischenstände der Fortsetzung 1 (gelöst, Zeilen ob
 - Tag 6, lrandom Zug 1.588 (0x08BBE): nach dem Gegentor mit zwei Strafen kam im Remake der Spieler von Platz 1 zurück.
 - Tag 5 und 6, lrandom Zug 22.028 bzw. 22.979 (0x09FB9): Remake spielte nach dem Verlängerungstor weiter.
 - Tag 6, rand Zug 1.466 (0x3ED20): Remake zog die Poolstatistik auch am K.-o.-Termin.
+
+## Spielzähler und Tageszustand (Teil 3, #1293)
+
+`emtool hok diff` des Remake-Tags (aus dem Original-Stand des Vortags, `verlauf-tag` + `hok export`) gegen `TAGnn.HOK`, ohne die
+Felder der Rundreise. Stand Fortsetzung 1:
+
+- Spielerpool: Spiele, Tore, Vorlagen und Torhüterminuten an allen acht Tagen gleich bis auf Tag 3 (Pool 0 Tore 2 → 0).
+  Behoben: Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D aus 0x37F8B).
+- Offen, Kaderplätze Satz 4 (Transfermarkt): Spiele +0x06/+0x1C (Tag 1–4, 7, 8) und Tore (Tag 1, 8) 0 → 1 – die Marktplätze
+  des Remakes teilen den Spieler mit dem Datenbankkader, dessen Werte (eigene Quelle) der Export schreibt; im Original sind sie
+  eine Kopie.
+- Offen, Kaderplätze Satz 1 (kein Manager): Tag 3 Platz 18/24 Tore 0 → 1 im Original – vermutlich 0x541D9 „erster Satz mit
+  diesem Verein“ über einen alten Satz; dazu Pool 0 (Tag 3).
+- Offen, Tageszustand nach K.-o.-Terminen (Tag 5/6): Energie der Kaderplätze +0x1B und Vereinsfelder 0x1F–0x25 stehen im
+  Original auf 0x5A, im Remake auf dem Stand nach dem Spiel; Tag 7 umgekehrt (Verein 5/7).
