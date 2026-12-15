@@ -317,9 +317,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // (Saison 1993 unverändert).
     // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik,
     // Datenbankkader aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe); anderer Zufallsverlauf ab dem Spielstart.
+    // Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik und
+    // Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     private const string ReferenceWithDisplay =
-        "1993: DEB 9, DM 2, Tab 15576 | 1994: DEB 6, DM 6, Tab 15462 | 1995: DEB 17, DM 11, Tab 15494 | 1996: DEB 10, DM 17, Tab 15255";
+        "1993: DEB 8, DM 9, Tab 15488 | 1994: DEB 10, DM 10, Tab 15741 | 1995: DEB 10, DM 10, Tab 15454 | 1996: DEB 15, DM 16, Tab 15670";
 
     private const string Reference =
-        "1993: DEB 0, DM 2, Tab 15649 | 1994: DEB 9, DM 1, Tab 15465 | 1995: DEB 1, DM 0, Tab 15539 | 1996: DEB 3, DM 0, Tab 15874";
+        "1993: DEB 2, DM 9, Tab 15553 | 1994: DEB 0, DM 5, Tab 15964 | 1995: DEB 7, DM 5, Tab 15697 | 1996: DEB 0, DM 9, Tab 15604";
 }

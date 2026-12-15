@@ -313,7 +313,9 @@ public sealed class LiveGameReporterUiTests
         // erreicht er sie nicht (nächster Spieltag 216), bei 1995 gilt die Vorbedingung. Die Probe hängt an der Saat.
         // Saat 1993 statt 1991: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; unter 1991–2060 erreicht
         // Verein 42 die Play-offs nur bei 1993 und 1994.
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 1993);
+        // Saat 2001 statt 1993: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1993–2002 erreicht
+        // Verein 42 die Play-offs nur bei 2001.
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 2001);
         d.Host.Game = game;
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();

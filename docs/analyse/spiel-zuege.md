@@ -3,7 +3,7 @@
 Vergleich der Zugfolge des Remakes mit den Mitschnitten des Originals aus der Spur `dosbox-debug` (Referenz-Repo
 `original/spielstaende/verlauf/file52/mitschnitt/tagNN/zuege-original.tsv.gz`, Bericht [dosbox-debug.md](dosbox-debug.md)).
 
-Stand: Branch `paket/spiel-zuege` (PR #1314), Lauf vom 15.12.2026.
+Stand: Branch `paket/spiel-zuege` (PR #1314), Läufe vom 15. und 16.12.2026.
 
 **Lauf (Cloud, ohne PowerShell):** je Tag k das Szenario `verlauf-tag` mit `EM_VERLAUF_HOK` = `FILE52.HOK` (k = 1) bzw.
 `TAG(k−1).HOK`, `EM_VERLAUF_UHR=1993-09-10T08:00:10` (DOS-Uhr `09/10/1993` aus `verlauf.txt` ist Monat/Tag/Jahr),
@@ -21,12 +21,13 @@ Ergebnisse (Zugprotokolle) enthalten Spielinhalt und bleiben außerhalb dieses R
 | 2 | Zug 46, 0x3F408 (Zuschauer) | Zug 129 (Aufwärmen) | **gleich (2.571)** | **gleich (26.137)** |
 | 3 | Zug 1.499, 0x579B2 (Börse) | gleich | **gleich (1.951)** | **gleich (26.203)** |
 | 4 | Zug 46, 0x3F408 | Zug 129 | **gleich (1.588)** | **gleich (25.301)** |
-| 5 | Zug 907, 0x3ED20 | Zug 22.028, 0x09FB9 | Zug 907, 0x3ED20 | Zug 22.028, 0x09FB9 |
-| 6 | Zug 4, 0x3F408 | Zug 294 | Zug 819, 0x38CAD | Zug 1.588, 0x08BBE |
+| 5 | Zug 907, 0x3ED20 | Zug 22.028, 0x09FB9 | **gleich (1.303)** | **gleich (22.603)** |
+| 6 | Zug 4, 0x3F408 | Zug 294 | **gleich (1.922)** | **gleich (23.639)** |
 | 7 | Zug 1.149, 0x579B2 | gleich | **gleich (1.868)** | **gleich (25.505)** |
 | 8 | Zug 454, 0x3883D | gleich | **gleich (1.458)** | **gleich (25.985)** |
 
-Tage 1, 2, 3, 4, 7 und 8: beide Ströme samt Ergebnissen gleich (Spieltag, Tagesabschluss, Wanderung, Takt, Jugend, Hauptmenü).
+Alle acht Tage: beide Ströme samt Ergebnissen gleich (Spieltag, Tagesabschluss, Wanderung, Takt, Jugend, Hauptmenü); Tag 5 und 6
+ab Fortsetzung 1 (16.12.2026).
 
 ## Behobene Ursachen (Fundstelle, Beleg)
 
@@ -41,12 +42,14 @@ Tage 1, 2, 3, 4, 7 und 8: beide Ströme samt Ergebnissen gleich (Spieltag, Tages
 | Tagesabschluss | Angebote: Arten in Enum-Folge, Fernsehen nur fünf Plätze, Bandenwurf nur Bande | Arten Bande, Trikot, Fernsehen, Eistafeln; zehn Plätze; Bandenwurf 0x3FD11 je Art (Tag 2 Nr 28352, Tag 7 Nr 26979, 27049) |
 | Takt | Verletzung außerhalb des Spiels: Zuschlag 0x32 nach dem Ereignis von `day` | Ereignisbyte `[0x828 + T]` = Vortag (Tag 1 Nr 27861 `random(0, 312)`) |
 | Spieltag, Schützenwahl | Gewicht 0x386D1 mit allen Saisontoren | Kaderplatz +0x03 = Ligatore, Tore im Spiel nur im Ligaspiel (Datei 0x3886C; Tag 8 Nr 25062 nach einem Pokaltor an Tag 5) |
+| Spiel, Strafbank | Gegentor bei zwei Strafen: Spieler von Platz 1 zurück | Uhr von Platz 1 frei, aber Satz von Platz 0 wieder eingesetzt, Platz 1 rückt nach (0x35691, Datei 0x356D9 → 0x35706, 0x35726–0x35806; Tag 6 Nr 2342) |
+| Spiel, Verlängerung | lief nach einem Tor bis Minute 70 weiter | erstes Tor entscheidet: 0x36AAA (Heimbyte 0x5A, Liste DGROUP 0xA918/0xA928), Rest der Minute und weitere Minuten entfallen (Datei 0x383DF, 0x38206; Tag 6 Nr 25071–25074, Tag 5) |
+| Spieltag, Statistik | Poolstatistik auch für Pokal, Play-offs, Europapokal, Aufstiegsrunde | 0x18:0x114F nur aus der Minutenschleife der Ligen (Datei 0x385E0, einzige Aufrufstelle; Tag 5/6 ohne Zug an 0x04E6E/0x05112) |
 
-## Offene Abweichungen (Fortsetzung)
+## Offene Abweichungen
 
-- **Tag 5 (DEB-Pokal):** lrandom ab Zug 22.028: Original `lrandom(0, 7)` an 0x09FB9, Remake `lrandom(0, 12)`; rand ab Zug 907:
-  Remake zieht in der Minutenschleife weiter (`rand(0, 1)`), das Original ist schon im Tagesabschluss – Pokalspiel endet im Remake
-  später bzw. anders (Verlängerung/Penaltyschießen prüfen).
-- **Tag 6:** lrandom ab Zug 1.588 in der Energie 0x87F7 der Managerpaarung: Original drei Würfe 0x08BBE (Reihe nicht auf dem Eis,
-  Energie < 90) vor dem ersten Spieler auf dem Eis, Remake einer – Energie bzw. Einsatz der Kaderplätze nach dem Laden von TAG05
-  prüfen (`MatchEngine.PreparedPlayerEnergy`, Belastung).
+Keine in FILE52 Tag 1–8. Zwischenstände der Fortsetzung 1 (gelöst, Zeilen oben):
+
+- Tag 6, lrandom Zug 1.588 (0x08BBE): nach dem Gegentor mit zwei Strafen kam im Remake der Spieler von Platz 1 zurück.
+- Tag 5 und 6, lrandom Zug 22.028 bzw. 22.979 (0x09FB9): Remake spielte nach dem Verlängerungstor weiter.
+- Tag 6, rand Zug 1.466 (0x3ED20): Remake zog die Poolstatistik auch am K.-o.-Termin.

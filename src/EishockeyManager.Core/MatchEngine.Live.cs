@@ -613,11 +613,13 @@ public static partial class MatchEngine
             foreach (var p in lineup)
                 p.CountGame(slot);
         }
-        if (keeper is { } goalie)
+        // [ORIGINAL] Torhüterminuten (Spielerfeld 0x1F) zählt 0x874D je Minute für den eingesetzten, aufgestellten Torhüter des
+        // Managervereins (Datei 0x87AE–0x87E8); gerufen nur aus der Minutenschleife der Ligen (0x28:0x68D an Datei 0x37F8B), nicht
+        // aus den Pokalzeilen (Datei 0x38424 ruft nur die Energie 0x28:0x737). Mitschnitt FILE52 Tag 5/6: Minuten bleiben stehen.
+        if (keeper is { } goalie && league)
         {
-            if (league)
-                goalie.GoalsAgainst += against;
-            goalie.GoalieMinutes += report.Overtime ? 70 : 60;
+            goalie.GoalsAgainst += against;
+            goalie.GoalieMinutes += MatchStatistics.MatchMinutes;
         }
         foreach (var e in report.Events)
         {

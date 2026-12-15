@@ -333,8 +333,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   aus eigener Quelle, Zuschauer- und Werbewürfe); anderer Zufallsverlauf ab dem ersten Spieltag. Sollwerte neu und Saat 2
     //   statt 1: bei 1 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1–12 erfüllen 2, 4–7, 10 und 12 die
     //   Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "32FEB082A42B5786")]
-    [InlineData(true, "3B5A9A229CA52229")]
+    // - Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik und
+    //   Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); Sollwerte neu.
+    [InlineData(false, "193090DC12BDEC01")]
+    [InlineData(true, "085532DCCED38BC0")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

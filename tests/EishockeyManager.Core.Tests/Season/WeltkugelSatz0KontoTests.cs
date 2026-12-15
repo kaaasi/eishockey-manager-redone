@@ -29,7 +29,7 @@ public class WeltkugelSatz0KontoTests
     [InlineData(6)] // Saat 1 mit der Spielrechnung aus den Original-Strömen außerhalb der Spanne (6.400 DM)
     [InlineData(4)] // Saat 2 mit der Zugfolge des Spieltags aus dem Mitschnitt FILE52 außerhalb der Spanne (6.933 DM)
     [InlineData(3)]
-    [InlineData(77)]
+    [InlineData(5)] // Saat 77 mit der Verlängerung des Originals (erstes Tor entscheidet) mit 4.800 DM weniger Unterhalt
     public void File92To93_WorldOnly_AccountLikeOriginal(int seed)
     {
         var game = Import("FILE92", seed);

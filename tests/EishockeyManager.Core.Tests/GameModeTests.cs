@@ -543,8 +543,11 @@ public class GameModeTests
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    // Verlängerung, Strafbank, Poolstatistik: das erste Tor der Verlängerung entscheidet (Datei 0x383DF), nach einem Gegentor mit
+    // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
+    // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     internal const string Mode4Reference =
-        "WorldChampion=53,CupWinner=15,GermanChampion=0,EuropeanCupWinner=2|1045921,400000|WorldChampion=63,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|2294594,400000|WorldChampion=52,CupWinner=4,GermanChampion=1,EuropeanCupWinner=4|2383242,500000|WorldChampion=54,CupWinner=1,GermanChampion=1,EuropeanCupWinner=4|2520095,400000|WorldChampion=52,CupWinner=16,GermanChampion=1,EuropeanCupWinner=1|2560804,400000|R16894";
+        "WorldChampion=52,CupWinner=3,GermanChampion=4,EuropeanCupWinner=2|1000000,400000|WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=4|2644219,400000|WorldChampion=63,CupWinner=3,GermanChampion=6,EuropeanCupWinner=4|2897482,400000|WorldChampion=52,CupWinner=6,GermanChampion=0,EuropeanCupWinner=4|3027196,500000|WorldChampion=52,CupWinner=3,GermanChampion=21,EuropeanCupWinner=0|2916169,500000|R22166";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

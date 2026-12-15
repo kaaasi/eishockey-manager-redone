@@ -31,7 +31,9 @@ public class SeasonEndEventsAccountTests
         // Prämie. Die Probe hängt an der Saat.
         // Saat 15 statt 11: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; unter 1–40 haben beide Manager
         // nur bei 15 eine Prämie.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 15);
+        // Saat 6 statt 15: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1–12 haben beide Manager
+        // nur bei 6 und 7 eine Prämie.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 6);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));

@@ -68,7 +68,10 @@ public class SaisonendeBesterTorhueterTests
         // Zufallsverlauf ab der ersten Nachricht; bei 2 tritt in Saison 4 der oben beschriebene Fall auf (Oberliga: vor der Jugend
         // kein Torhüter in der Rangliste, danach der Jugendspieler POOLSPIELER 13 des Vereins 5 mit 2452 Minuten), unter 1–16
         // auch bei 4, 6–8, 14 und 15; 1 ohne diesen Fall. Die Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
+        // Saat 2 statt 1 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), Poolstatistik nur an
+        // Ligaterminen (Datei 0x385E0); bei 1 widersprechen Rangliste und Ereignis beim besten Torhüter (wie oben), unter 1–3, 5 und
+        // 9–11 auch bei 3. Die Probe hängt an der Saat.
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 2);
         for (var season = 0; season < 4; season++)
         {
             var active = game.Clubs[game.Managers[0].ClubIndex];

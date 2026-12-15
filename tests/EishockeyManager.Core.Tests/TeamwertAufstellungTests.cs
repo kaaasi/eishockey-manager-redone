@@ -283,7 +283,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // passive Lauf nur 130 Schritte, unter 1–12 erreichen nur 8, 9 und 11 passiv und aktiv mehr als 200. Die Probe hängt an der Saat.
         // Saat 10 statt 8: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; bei 8 hält der passive Lauf zu
         // wenige Schritte (136), unter 6–14 erreichen nur 6 und 10 passiv und aktiv genug. Die Probe hängt an der Saat.
-        var game = TestGames.Create(10);
+        // Saat 3 statt 10: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); bei 10 hält der passive Lauf
+        // nur 149 Schritte, unter 1–20 erreichen nur 3, 15, 19 und 20 passiv und aktiv genug. Die Probe hängt an der Saat.
+        var game = TestGames.Create(3);
         var changes = 0;
         var steps = 0;
         var values = new HashSet<int>();

@@ -10,6 +10,8 @@ namespace EishockeyManager.Core.Tests;
 ///   alle weiteren Minuten entfallen (Tag 6: Tor in Minute 61 an Nr 25071–25073, danach nur noch die andere Paarung).</item>
 /// <item>[ORIGINAL] Datei 0x385E0: die Statistik der Poolspieler 0x18:0x114F gibt es nur in der Minutenschleife der Ligen (Tag 5
 ///   und 6: kein Zug an 0x04E6E/0x05112).</item>
+/// <item>[ORIGINAL] Datei 0x37F8B: Torhüterminuten des Managervereins (0x874D) nur in der Minutenschleife der Ligen (Tag 5 und 6:
+///   Spielerpool 2 +0x1F bleibt 240).</item>
 /// </list>
 /// </summary>
 public class PokalterminZuegeTests
@@ -90,5 +92,24 @@ public class PokalterminZuegeTests
             Assert.NotEmpty(log.Entries);
         }
         Assert.All(pool, p => Assert.Equal(before[pool.IndexOf(p)].Games + 1, p.Games));
+    }
+
+    [Fact]
+    public void Pokaltermin_TorhueterminutenNurInDerLiga()
+    {
+        var game = TestGames.Create();
+        var club = game.Clubs[game.ActiveManager.ClubIndex];
+        var goalie = club.Lineup.Goalkeeper;
+        Assert.NotNull(goalie);
+        var opponent = game.Clubs.First(c => c.Index != club.Index && c.Index < MatchEngine.FirstForeignClub);
+        var report = new MatchReport { HomeGoals = 2, AwayGoals = 3, Overtime = true, DecidedInOvertime = true };
+        var (minutes, against) = (goalie.GoalieMinutes, goalie.GoalsAgainst);
+
+        MatchEngine.CreditPlayers(game, club, opponent, MatchCompetition.DebCup, report, game.OriginalRandom);
+        Assert.Equal((minutes, against), (goalie.GoalieMinutes, goalie.GoalsAgainst));
+
+        MatchEngine.CreditPlayers(game, club, opponent, MatchCompetition.League, new MatchReport { HomeGoals = 2, AwayGoals = 3 },
+            game.OriginalRandom);
+        Assert.Equal((minutes + 60, against + 3), (goalie.GoalieMinutes, goalie.GoalsAgainst));
     }
 }
