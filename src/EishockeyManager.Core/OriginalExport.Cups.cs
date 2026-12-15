@@ -34,6 +34,7 @@ public sealed partial class GameState
         w.Block("CFF8")[2] = 0xFF;
         // [ORIGINAL] Unbelegte K.-o.-Plätze der WM/Endrunde 0x5D5B ff. stehen auf 0xFF (FILE01).
         w.Block("5CFB").AsSpan(0x60, 32).Fill(0xFF);
+        WriteCupSlotResidue(w); // Plätze früherer Runden (GameState.GroupResidue.cs)
         // [APPROX] Europapokal: Füllpaar je Termin (Sätze 61/63) und Platzliste 4/5 hinter den vier Teilnehmern (FILE01–FILE41).
         for (var g = 0; g < 2; g++)
             for (var d = 0; d < 6; d++)
@@ -304,8 +305,13 @@ public sealed partial class WorldCup
         if (_groups.Count == 0)
             return;
         var slots = w.Block("5CFB");
+        // [ORIGINAL] Vor dem ersten K.-o.-Termin stehen dort Reste früherer Runden (Endrunde des Europapokals, Vorjahres-WM;
+        // GameState.GroupResidue.cs); ab dann schreibt die WM die Plätze und leert die des nächsten Termins (Datei 0x3119B).
         for (var i = 0; i < _slots.Length; i++)
-            slots[0x60 + i] = _slots[i] is { } c ? (byte)slotOf[c] : OriginalImport.CupSlotEnd;
+            if (_slots[i] is { } c)
+                slots[0x60 + i] = (byte)slotOf[c];
+            else if (_knockout.Count > 0)
+                slots[0x60 + i] = OriginalImport.CupSlotEnd;
         // [ORIGINAL] Tore der K.-o.-Termine in Zeile 3 (DGROUP 0x5CAB + 8 · Termin + 2 · Spiel): 0x30E7B trägt sie ein, tauscht bei
         // Gastsieg Tore und Plätze (Sieger vorn, Datei 0x310A6–0x310FA) und schiebt die Marken (+30) ins Torbyte des Siegers
         // (Datei 0x31100–0x31137); vor dem Endspiel leert es die Plätze des nächsten Termins (Datei 0x3119B). FILE20 nach dem

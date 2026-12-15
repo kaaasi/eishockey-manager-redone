@@ -143,9 +143,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Pokale
         // DEB-Pokal hinter dem Endbyte: Reste früherer Runden führt DebCup.SlotResidue.cs (0x34B76/0x3489D); übrig ist der Modus
         // „nur Weltkugel“, in dem das Remake keinen DEB-Pokal führt.
-        new("5CFB", 0, 0, 0x1F, "DEB-Pokal-Plätze im Modus „nur Weltkugel“ (das Remake führt dort keinen DEB-Pokal)", When.WorldOnly),
-        new("5CFB", 0, 0x20, 0x5F, "Plätze des Europapokals (+0x20–0x27) und der Play-offs/Aufstiegsrunde (+0x40) außerhalb des laufenden Wettbewerbs"),
-        new("5CFB", 0, 0x60, 0x7F, "K.-o.-Plätze der WM vor dem fünften WM-Termin"),
+        // Regeln „5CFB DEB-Pokal-Plätze im Modus nur Weltkugel“, „Plätze des Europapokals und der Play-offs/Aufstiegsrunde außerhalb
+        // des laufenden Wettbewerbs“ und „K.-o.-Plätze der WM vor dem fünften WM-Termin“ entfallen: Import und Export führen die Plätze
+        // als Rest unter den laufenden Wettbewerben (GameState.GroupResidue.cs).
         // Regeln der Gruppentabellen (CED8, CDB8, CD88, CD58, CD28, CCF8, CFFC, CCA4: Reste abgeschlossener Gruppen und Runden)
         // entfallen: Import und Export führen die Blöcke als Rest unter den laufenden Wettbewerben (GameState.GroupResidue.cs).
         // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und

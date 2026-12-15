@@ -56,7 +56,7 @@ public static partial class OriginalImport
 public sealed partial class GameState
 {
     /// <summary>Gruppentabellen, deren Reste der Import festhält (GameState.GroupResidue.cs).</summary>
-    private static readonly string[] GroupResidueBlocks = ["CFFC", "CED8", "CDB8", "CD88", "CD58", "CD28", "CCF8", "CCA4"];
+    private static readonly string[] GroupResidueBlocks = ["CFFC", "CED8", "CDB8", "CD88", "CD58", "CD28", "CCF8", "CCA4", "5CFB"];
 
     /// <summary>Import: Gruppentabellen festhalten (Reste abgeschlossener Gruppen, GameState.GroupResidue.cs).</summary>
     private void KeepGroupResidue(OriginalSaveGame save) =>
