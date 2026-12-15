@@ -234,6 +234,8 @@ public static class HokCompareClasses
         Set(Random, "GameState._poolResidue", "GameState._squadResidue", "DebCup._slotResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds",
             "TransferListing.SlotGames", "TransferListing.SlotGoals");
         Set(Exact, "GameState._poolResidueKept");
+        // Umrechnung der Minuten-Vorgabe, gesichert beim Verlassen des Taktikbildschirms (Squad.Tactics.QuotaSaved.cs).
+        Set(Exact, "Tactics._savedMinuteQuota");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");

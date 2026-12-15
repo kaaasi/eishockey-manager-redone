@@ -90,5 +90,6 @@ public sealed partial class GameState
         for (var part = 0; part < 2; part++)
             for (var line = 0; line < Lineup.Blocks; line++)
                 tactics.SetMinutes(line, part == 1, minutes[4 * part + line]);
+        tactics.KeepSavedMinuteQuota(save.Block("CC73").AsSpan(8 * m, 8));
     }
 }

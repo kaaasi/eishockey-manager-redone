@@ -4,7 +4,7 @@ namespace EishockeyManager.Core;
 
 public sealed partial class GameState
 {
-    /// <summary>Modi 0xA6FB/0xA707/0xA701 + Satz, Werte 0xCAE9 + 0x30 · Satz, Minuten 0xCC43 + 8 · Satz (Umkehrung von <c>ApplyTacticValues</c>).</summary>
+    /// <summary>Modi 0xA6FB/0xA707/0xA701 + Satz, Werte 0xCAE9 + 0x30 · Satz, Minuten 0xCC43 + 8 · Satz, Umrechnung 0xCC73 + 8 · Satz (Umkehrung von <c>ApplyTacticValues</c>).</summary>
     private static void WriteTacticValues(OriginalSaveWriter w, Tactics tactics, int record)
     {
         w.Block("A6FB")[record] = (byte)tactics.EffortMode;
@@ -21,5 +21,9 @@ public sealed partial class GameState
         for (var part = 0; part < 2; part++)
             for (var line = 0; line < Lineup.Blocks; line++)
                 minutes[8 * record + 4 * part + line] = OriginalExport.Byte(tactics.Minutes(line, part == 1));
+        // [ORIGINAL] Umrechnung, die 0x48E62 beim Verlassen des Taktikbildschirms gesichert hat (Squad.Tactics.QuotaSaved.cs).
+        var quota = w.Block("CC73");
+        for (var i = 0; i < 2 * Tactics.Blocks; i++)
+            quota[8 * record + i] = OriginalExport.Byte(tactics.SavedMinuteQuota(i));
     }
 }
