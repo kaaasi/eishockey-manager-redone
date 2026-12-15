@@ -216,7 +216,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   2. Gruppierung nach Bereich, Vorschlag der Reihenfolge für spätere Runden (Bezug #1276).
 - **Dateien:** `docs/analyse/approx-inventur.md` und `.csv` (neu). Kein Code.
 - **Abnahme:** Zahl der Zeilen = Zahl der Marken am Base-Head (Skript im PR); Review Sonnet 5.5.
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+- **Status:** Teile 1–2 fertig (15.12.2026, PR #1310): 484 Marken, 228 per Mitschnitt/Haltepunkt prüfbar; wartet auf Review.
 
 ### Spur `dosbox-verlauf` – Teil 3 Nachmessung (Welle 3, lokal JK-NUC6CAY)
 
