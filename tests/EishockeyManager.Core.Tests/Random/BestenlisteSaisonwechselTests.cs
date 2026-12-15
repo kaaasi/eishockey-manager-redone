@@ -41,16 +41,18 @@ public class BestenlisteSaisonwechselTests
         Assert.NotNull(HighscoreRules.Key(with.Setup));
         Assert.Null(HighscoreRules.Key(without.Setup));
 
-        static int RandDraws(GameState game)
+        // Bewertungen 0x3F833: je Aufruf genau ein Zug random(32, 32) (Datei 0x3F8F3). Die Gesamtzahl der Züge taugt nicht als
+        // Maß, weil die zusätzlichen Züge den Strom verschieben und spätere bedingte Züge mitändern.
+        static int Ratings(GameState game)
         {
             using var log = Draws.Record();
             game.StartNextSeason();
-            return log.Entries.Count(e => e.Source == DrawSource.Rand);
+            return log.Entries.Count(e => e is { Source: DrawSource.Rand, Low: 32, High: 32 });
         }
 
-        var drawsWith = RandDraws(with);
-        var drawsWithout = RandDraws(without);
-        // Je Eintrag mindestens die Würfe random(20, 50) der Bewertung (0x3F909, immer bei Spielern im Kader).
+        var drawsWith = Ratings(with);
+        var drawsWithout = Ratings(without);
+        // Je Eintrag eine Bewertung (zwei Manager: vier Einträge).
         Assert.True(drawsWith >= drawsWithout + 4, $"mit Bestenliste {drawsWith}, ohne {drawsWithout}");
         Assert.NotEqual(with.OriginalRandom.Capture(), without.OriginalRandom.Capture());
     }

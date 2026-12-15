@@ -380,12 +380,10 @@ public static class SpectatorRules
         if (homeLeague > awayLeague) z += 3500 * (homeLeague - awayLeague);
         else if (homeLeague < awayLeague) z -= 800 * (awayLeague - homeLeague);
         var g = 110 - 2 * homeRank;
+        // [ORIGINAL] Datei 0x3F408: der Wurf fällt für jeden der neun Bereiche, auch auf Stufe 0 (Mitschnitt FILE52 Tag 2,
+        // Nr 675–683: neun Züge bei Stufen 2 1 1 0 2 1 1 0 0).
         for (var i = 0; i < Stadium.FeatureCount; i++)
-        {
-            var level = stadium.Level((StadiumFeature)i);
-            if (level > 0)
-                z += level * Rnd(g * FeatureLow[i] / 60, g * FeatureHigh[i] / 60);
-        }
+            z += stadium.Level((StadiumFeature)i) * Rnd(g * FeatureLow[i] / 60, g * FeatureHigh[i] / 60);
         z += 500 * levelSteps;
         if (stadium.Standing < stadium.Seats + 2000)
             z += Rnd(1400, 1800);

@@ -44,6 +44,26 @@ public class SpieltagAbschlussZuegeTests
         Assert.Equal(perLeague.Sum(), blocks.Where(b => b.Scope == "Tabelle").Sum(b => b.Count));
     }
 
+    /// <summary>
+    /// [ORIGINAL] Zuschauerformel 0x3F185: der Wurf an Datei 0x3F408 fällt für alle neun Ausbaubereiche, auch auf Stufe 0
+    /// (Mitschnitt FILE52 Tag 2, Nr 675–683 bei den Stufen 2 1 1 0 2 1 1 0 0).
+    /// </summary>
+    [Fact]
+    public void Zuschauer_WurfJeAusbaubereichAuchAufStufeNull()
+    {
+        var stadium = Stadium.ForLeague(League.Oberliga);
+        Assert.Contains(Enumerable.Range(0, Stadium.FeatureCount), i => stadium.Level((StadiumFeature)i) == 0);
+        var random = OriginalRandom.FromSeed(5);
+        using var log = Draws.Record();
+        SpectatorRules.Compute(stadium, 30, 30, 5, 5, 2, 2, 0, 2, random);
+
+        var g = 110 - 2 * 5;
+        int[] low = [350, 100, 60, 30, 30, 80, 50, 50, 50];
+        int[] high = [450, 150, 100, 55, 80, 190, 80, 90, 90];
+        Assert.Equal(Enumerable.Range(0, 9).Select(i => (g * low[i] / 60, g * high[i] / 60)),
+            log.Entries.Take(9).Select(e => (e.Low, e.High)));
+    }
+
     [Fact]
     public void Statistik_DatenbankkaderZiehtNichtAusDemGemeinsamenStrom()
     {
