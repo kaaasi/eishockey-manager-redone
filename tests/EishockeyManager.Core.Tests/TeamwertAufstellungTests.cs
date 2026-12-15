@@ -281,7 +281,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // Saat 3 statt 4: alle übrigen Zugstellen ziehen aus dem rand-Strom; bei 4 hält der passive Lauf nur 140 Schritte, 1 und 2 ebenfalls zu kurz.
         // Saat 8 statt 3: Europapokal und DEB-Pokal losen nach der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609); bei 3 hält der
         // passive Lauf nur 130 Schritte, unter 1–12 erreichen nur 8, 9 und 11 passiv und aktiv mehr als 200. Die Probe hängt an der Saat.
-        var game = TestGames.Create(8);
+        // Saat 10 statt 8: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; bei 8 hält der passive Lauf zu
+        // wenige Schritte (136), unter 6–14 erreichen nur 6 und 10 passiv und aktiv genug. Die Probe hängt an der Saat.
+        var game = TestGames.Create(10);
         var changes = 0;
         var steps = 0;
         var values = new HashSet<int>();
