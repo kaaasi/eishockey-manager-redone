@@ -39,7 +39,7 @@ public class WerbeangebotBetragNullTests
         Assert.Empty(game.Ads(me).Offers[AdSlotKind.Trikot]);
     }
 
-    /// <summary>Die Würfe bleiben: Laufzeit, Option und Banden werden auch bei Betrag 0 gezogen (0x3FD07–0x3FD8E).</summary>
+    /// <summary>Die Würfe bleiben: Laufzeit, Option und Banden werden auch bei Betrag 0 gezogen (0x3FD07–0x3FD8E), Banden je Art.</summary>
     [Fact]
     public void RatingZero_DrawsLikeAnyOffer()
     {
@@ -50,18 +50,18 @@ public class WerbeangebotBetragNullTests
         a.RefreshSponsorOffers(a.ActiveManager, noDice: false);
         // Gegenrechnung: dieselben Würfe in der Reihenfolge von 0x3FB47 ohne Angebot.
         var r = b.OriginalRandom;
-        foreach (var kind in Enum.GetValues<AdSlotKind>())
+        // Arten in der Folge des Originals, zehn Plätze je Art (Fernsehen ab Platz 5 nur der erste Wurf), Bandenwurf je Art.
+        foreach (var kind in SponsorRules.OriginalKindOrder)
         {
-            for (var p = 0; p < Sponsor.For(kind).Length; p++)
+            for (var p = 0; p < 10; p++)
             {
-                if (SquadSetup.Between(r, 0, 2 * p / 3) != 0)
+                if (SquadSetup.Between(r, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Length)
                     continue;
                 if (SquadSetup.Between(r, 0, 5) != 0 && SquadSetup.Between(r, 0, 4) <= p)
                     continue;
                 var m = SquadSetup.Between(r, 20, 22);
                 Assert.Equal(0, SponsorRules.OfferAmountThirds(0, kind, p, m, r));
-                if (kind == AdSlotKind.Bande)
-                    SponsorRules.Boards(m, r);
+                SponsorRules.Boards(m, r);
                 SponsorRules.Duration(r);
             }
         }

@@ -204,7 +204,9 @@ public class DebCupTests
         // Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Probe setzt gleichbleibende
         // Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze); bei Saat 9 sperrt ein Stadionschaden die Sitzplätze des aktiven
         // Managers (Sperre mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt), Saat 10 erfüllt die Vorbedingung.
-        var game = Create(3, true, 30, 6); // Saat 3: Computerkader aus eigenen Original-Strömen statt System.Random; bei 1 fehlt die Vorbedingung (Eintritt des passiven Managers) // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Saat 2 statt 3 – Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; bei 3 sperrt ein Stadionschaden
+        // die Sitzplätze des passiven Managers. Unter 1–12 erfüllen alle außer 1, 3 und 8 die Vorbedingung.
+        var game = Create(2, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

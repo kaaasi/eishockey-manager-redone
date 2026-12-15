@@ -55,10 +55,12 @@ public class RngTwinProbeTests
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
     // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
-    [InlineData(false, 3, "88D9956C5C0F63F7")]
-    [InlineData(true, 3, "68946E303221AFB4")]
-    [InlineData(false, 11, "A8ADDDFFEFA35B68")]
-    [InlineData(true, 11, "B40DD4504C72133F")]
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    [InlineData(false, 3, "4797B69F7826560B")]
+    [InlineData(true, 3, "7678054B1E3F0BF1")]
+    [InlineData(false, 11, "1EAF8F4D38B1B1A4")]
+    [InlineData(true, 11, "CD7FCAB4F1DAA858")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -70,8 +72,10 @@ public class RngTwinProbeTests
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
     // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
-    [InlineData(false, "50BC7BE6B3122E5F")]
-    [InlineData(true, "18A1BF99B43C8703")]
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    [InlineData(false, "F449B2F2409DE093")]
+    [InlineData(true, "FE832C5E6A53D44A")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

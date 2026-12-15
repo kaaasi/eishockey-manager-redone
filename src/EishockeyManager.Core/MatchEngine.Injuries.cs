@@ -211,7 +211,8 @@ public static partial class OriginalMinutes
     ///   gewählt, wenn random(0, 3000) &lt; w.</item>
     /// <item>Ohne Treffer der erste Feldspieler unter den Plätzen 0 … n − 1 (sonst n).</item>
     /// </list>
-    /// [ORIGINAL] Tore (+0x03, Wettbewerb 0) = Tore der Saison (<see cref="Player.Goals"/>) samt den Toren dieses Spiels; Zähler je Wettbewerb DGROUP 0xD0BF (A135).
+    /// [ORIGINAL] Tore (+0x03) = Ligatore der Saison (<see cref="Player.Goals"/> ohne Pokal und Europapokal) samt den Toren dieses
+    /// Spiels, wenn es in der Liga zählt; Zähler je Wettbewerb DGROUP 0xD0BF (A135).
     /// </summary>
     public static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, RandomSource random)
     {
@@ -228,7 +229,12 @@ public static partial class OriginalMinutes
                 ? player.Technique * 3 / (5 - 3 * v) + player.Condition / 5 + player.Form / 5
                 : OriginalMatch.Rnd(random, 120, 170);
             weight += TrainingRules.Group(player.Role) * (72 - 17 * v);
-            weight += (player.Goals + p.MatchGoals) * 46;
+            // [ORIGINAL] Datei 0x3886C: Kaderplatz +0x03 = Ligatore der Saison (Platz 0x5DC3 + 0x618 · m + 0x34 · i, ohne
+            // Versatz des Wettbewerbs); Tore im Spiel wachsen nur im Liga-Zähler mit (Mitschnitt FILE52 Tag 8, Nr 25062: nach
+            // einem Pokaltor an Tag 5 kein Treffer bei random(0, 3000) = 1128).
+            var leagueGoals = player.Goals - player.CupGoals - player.EuropeGoals
+                + (squad.Slot == CompetitionSlot.League ? p.MatchGoals : 0);
+            weight += leagueGoals * 46;
             if (p.Part == 1)
                 weight += 700;
             if (OriginalMatch.Rnd(random, 0, 3000) < weight)

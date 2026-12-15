@@ -131,7 +131,13 @@ public class OriginalPairsTests
                 // Zufall (A113): Liga-Spielplan über die Satzfolge (Datei 0x4E7C7) – andere
                 // Paarungen, anderer Zufallsverlauf; danach Abwehr-Kondition WEIßWASSER bei der Standardsaat außerhalb (Original 20,
                 // Remake −22), wie die Sturm-Kondition oben ein Wert der Wanderung.
-                new("Clubs[23 ES WEIßWASSER].TeamValues.DefenseCondition", Chance, Optional: true)],
+                new("Clubs[23 ES WEIßWASSER].TeamValues.DefenseCondition", Chance, Optional: true),
+                // Zufall: Bei den Saaten 3 und 77 wird LANG im Remake Sportinvalide (Verletzung mit Laufbahnende, „LANG ist
+                // Sportinvalide.“) und verlässt den Kader am Saisonwechsel; die übrigen rücken eine Nummer auf.
+                new("Clubs[6 KREFELDER EV].Players.Count", Chance, Optional: true),
+                new("Clubs[6 KREFELDER EV].Players[*].Number", Chance, Optional: true),
+                new("Clubs[6 KREFELDER EV].Players[LANG].*", Chance, Optional: true),
+                new("Invariante.PoolSpieler", Chance, Optional: true)],
             // Zufall: 200.000 DM Einzelprämien im Original (file16_9), im Remake bei keiner Saat; mit ihnen
             // im Bereich (SeasonChangeMoneyDeviationTests.File16A_MoneyDeviation_ComesFromSinglePremiums).
             ["FILE16A→FILE17"] = [new("Managers[0].MoneyThirds", Chance, Optional: true),

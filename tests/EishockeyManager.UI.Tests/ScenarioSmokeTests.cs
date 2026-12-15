@@ -82,7 +82,7 @@ public class ScenarioSmokeTests
         ["tabellen-pokale"] = 4,
         ["tabellen"] = 3,
         ["taktik"] = 5,
-        ["torszene-dauer"] = 11, // mit den Bildern der Saaten ohne Penaltyschießen davor
+        ["torszene-dauer"] = 5, // die erste Saat hat schon ein Penaltyschießen: fünf Bilder ohne Fehlversuche davor
         ["training"] = 5,
         ["transfer-angebot"] = 1,
         ["transfer-vertrag-kauf-saisonende"] = 2,

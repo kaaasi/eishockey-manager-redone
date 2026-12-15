@@ -315,9 +315,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei
     // 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); andere Paarungen ab dem ersten Saisonwechsel
     // (Saison 1993 unverändert).
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik,
+    // Datenbankkader aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe); anderer Zufallsverlauf ab dem Spielstart.
     private const string ReferenceWithDisplay =
-        "1993: DEB 6, DM 6, Tab 15537 | 1994: DEB 23, DM 6, Tab 15663 | 1995: DEB 6, DM 6, Tab 15558 | 1996: DEB 8, DM 6, Tab 15370";
+        "1993: DEB 9, DM 2, Tab 15576 | 1994: DEB 6, DM 6, Tab 15462 | 1995: DEB 17, DM 11, Tab 15494 | 1996: DEB 10, DM 17, Tab 15255";
 
     private const string Reference =
-        "1993: DEB 3, DM 2, Tab 15573 | 1994: DEB 6, DM 4, Tab 15804 | 1995: DEB 9, DM 9, Tab 15745 | 1996: DEB 3, DM 3, Tab 16072";
+        "1993: DEB 0, DM 2, Tab 15649 | 1994: DEB 9, DM 1, Tab 15465 | 1995: DEB 1, DM 0, Tab 15539 | 1996: DEB 3, DM 0, Tab 15874";
 }

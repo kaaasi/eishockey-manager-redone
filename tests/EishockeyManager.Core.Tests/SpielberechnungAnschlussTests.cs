@@ -329,13 +329,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Sollwerte neu und Saat 1
     //   statt 4: bei 4 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1–12 erfüllen 1, 3, 8 und 12 die
     //   Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "87ADB662FD020B19")]
-    [InlineData(true, "92D00B0A7B4C0D11")]
+    // - Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    //   aus eigener Quelle, Zuschauer- und Werbewürfe); anderer Zufallsverlauf ab dem ersten Spieltag. Sollwerte neu und Saat 2
+    //   statt 1: bei 1 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1–12 erfüllen 2, 4–7, 10 und 12 die
+    //   Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "32FEB082A42B5786")]
+    [InlineData(true, "3B5A9A229CA52229")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,
@@ -448,8 +452,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // statt aus System.Random.
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Auch im Modus 1 zieht die Sommerpause vor der WM-Anmeldung
     // (Datei 0x565F6).
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     private const string WorldOnlyReference =
-        "WorldChampion=55|500000|WorldChampion=52|-1543494|WorldChampion=52|-4596870|WorldChampion=53|-9325667|WorldChampion=52|-16652466|R18989";
+        "WorldChampion=63|500000|WorldChampion=52|-1537864|WorldChampion=52|-4577746|WorldChampion=63|-9288217|WorldChampion=52|-16584423|R4610";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

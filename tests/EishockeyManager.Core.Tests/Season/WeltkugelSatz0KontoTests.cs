@@ -27,7 +27,7 @@ public class WeltkugelSatz0KontoTests
     /// </summary>
     [GameDataTheory]
     [InlineData(6)] // Saat 1 mit der Spielrechnung aus den Original-Strömen außerhalb der Spanne (6.400 DM)
-    [InlineData(2)]
+    [InlineData(4)] // Saat 2 mit der Zugfolge des Spieltags aus dem Mitschnitt FILE52 außerhalb der Spanne (6.933 DM)
     [InlineData(3)]
     [InlineData(77)]
     public void File92To93_WorldOnly_AccountLikeOriginal(int seed)

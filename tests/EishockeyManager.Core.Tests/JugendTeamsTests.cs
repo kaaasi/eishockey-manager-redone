@@ -283,8 +283,10 @@ public class JugendTeamsTests
     // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
     // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     private const string ExpectedActive =
-        "0:Schueler:2/11/60;0:Jugend:2/11/63;0:Junioren:2/11/66;1:Schueler:1/11/74;1:Jugend:1/11/74;1:Junioren:1/11/76;2:Schueler:1/6/81;2:Jugend:1/6/81;2:Junioren:1/6/80;3:Schueler:1/6/84;3:Jugend:1/6/84;3:Junioren:1/6/85";
+        "0:Schueler:2/12/65;0:Jugend:2/12/66;0:Junioren:2/11/63;1:Schueler:1/11/73;1:Jugend:1/11/76;1:Junioren:1/11/77;2:Schueler:1/6/83;2:Jugend:1/6/82;2:Junioren:1/6/80;3:Schueler:1/6/83;3:Jugend:1/6/83;3:Junioren:1/6/82";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -304,6 +306,8 @@ public class JugendTeamsTests
     // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
     // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     private const string ExpectedPassive =
-        "0:Schueler:2/2/65;0:Jugend:2/2/71;0:Junioren:1/6/74;1:Schueler:3/2/54;1:Jugend:3/2/56;1:Junioren:2/2/59;2:Schueler:3/6/46;2:Jugend:3/6/46;2:Junioren:2/6/47;3:Schueler:3/6/41;3:Jugend:3/6/42;3:Junioren:3/2/43";
+        "0:Schueler:2/2/62;0:Jugend:2/2/68;0:Junioren:2/2/70;1:Schueler:3/2/52;1:Jugend:2/6/58;1:Junioren:2/6/60;2:Schueler:3/6/40;2:Jugend:3/2/48;2:Junioren:3/2/52;3:Schueler:3/6/40;3:Jugend:3/6/42;3:Junioren:3/6/46";
 }

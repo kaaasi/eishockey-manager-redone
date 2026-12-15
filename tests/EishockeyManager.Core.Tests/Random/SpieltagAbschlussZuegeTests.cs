@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -62,6 +63,48 @@ public class SpieltagAbschlussZuegeTests
         int[] high = [450, 150, 100, 55, 80, 190, 80, 90, 90];
         Assert.Equal(Enumerable.Range(0, 9).Select(i => (g * low[i] / 60, g * high[i] / 60)),
             log.Entries.Take(9).Select(e => (e.Low, e.High)));
+    }
+
+    /// <summary>Feste Züge für die Schützenwahl: Platz 1, random(120, 170) = 130, random(0, 3000) = <paramref name="pick"/>.</summary>
+    private sealed class ScorerRandom(int pick) : RandomSource
+    {
+        public int Draws { get; private set; }
+
+        public override int Next(int minValue, int maxValue)
+        {
+            Draws++;
+            return (minValue, maxValue - 1) switch
+            {
+                (120, 170) => 130,
+                (0, 3000) => pick,
+                _ => maxValue - 1,
+            };
+        }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Schützenwahl 0x386D1, Datei 0x3886C: das Gewicht zählt 46 je Ligator der Saison (Kaderplatz +0x03), Pokaltore
+    /// nicht; Tore im Spiel nur im Ligaspiel (Mitschnitt FILE52 Tag 8, Nr 25062).
+    /// </summary>
+    [Theory]
+    [InlineData(CompetitionSlot.League, 2)]
+    [InlineData(CompetitionSlot.Cup, 0)]
+    public void Schuetzenwahl_GewichtNurMitLigatoren(CompetitionSlot slot, int matchGoalsCounted)
+    {
+        var forward = new Player { Name = "S", Role = PlayerRole.Forward, Condition = 60, Technique = 50, Form = 50, Goals = 7, CupGoals = 4 };
+        var keeper = new Player { Name = "T", Role = PlayerRole.Goalkeeper };
+        var squad = new LiveSquad { Slot = slot };
+        squad.Players.Add(new LivePlayer { Player = keeper, Position = 1, Dressed = true, Energy = 90 });
+        squad.Players.Add(new LivePlayer { Player = forward, Position = 0x81, Dressed = true, Energy = 90, MatchGoals = 2 });
+        var team = new LiveTeam { Squad = squad };
+        var weight = 130 + TrainingRules.Group(PlayerRole.Forward) * 72 + (3 + matchGoalsCounted) * 46 + 700;
+
+        var hit = new ScorerRandom(weight - 1);
+        Assert.Equal(1, OriginalMinutes.ScorerIndex(team, squad, assist: false, formula: false, hit));
+        Assert.Equal(3, hit.Draws);
+        var miss = new ScorerRandom(weight);
+        OriginalMinutes.ScorerIndex(team, squad, assist: false, formula: false, miss);
+        Assert.True(miss.Draws > 3, $"{miss.Draws} Züge");
     }
 
     [Fact]
