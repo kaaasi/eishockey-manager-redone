@@ -75,6 +75,9 @@ public sealed class HokLaendersatzfolgeTests
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, resumeTurn: false);
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        // Tabellensätze der Länder mit WM-Gruppentabelle und Bilanz (FILE20, FILE48: „nNnSN“; Export vorher „-----“).
+        var from = OriginalImport.TableField(0x825A, NationalTeams.First);
+        Assert.Equal(Convert.ToHexString(original.Block("8257").AsSpan(from)), Convert.ToHexString(exported.Block("8257").AsSpan(from)));
         for (var slot = 0; slot < OriginalImport.TeamSlots; slot++)
         {
             var at = slot * OriginalSaveGame.ClubRecordLength;

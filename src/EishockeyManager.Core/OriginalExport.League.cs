@@ -197,7 +197,10 @@ public sealed partial class GameState
             var balance = balances.GetValueOrDefault(club.Index, "");
             var text = balance.PadLeft(LeagueTable.BalanceLength, '-');
             var raw = GameText.Encode(text);
-            raw.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x04));
+            // [ORIGINAL] Länder: Bilanz der WM-Gruppe (FILE20, FILE48: „nNnSN“), die das Remake nicht führt; der Rest des Satzes bleibt
+            // (GameState.TableResidue.cs).
+            if (balances.ContainsKey(club.Index) || !TransferMarket.IsNationalTeam(club) || !_tableResidue.ContainsKey(club.Index))
+                raw.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x04));
             // [ORIGINAL] Sicherung der Bilanz: im ersten Jahr nur bei Ligavereinen, nach dem ersten Saisonwechsel in allen 64 Sätzen
             // (FILE01 gegen FILE44B).
             if (club.League is not null || Season > FirstSeason)

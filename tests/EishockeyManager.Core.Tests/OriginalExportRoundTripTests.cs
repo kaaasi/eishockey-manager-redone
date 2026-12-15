@@ -146,7 +146,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
         // Regel „Über-/Unterzahl des Nationalteams (Satz 5)“ entfällt: Import und Export übernehmen die Zähler auch ohne Amt
         // (GameState.NationalPowerPlay.cs).
-        new("8257", 0x50, 0x00, 0x2F, "WM-Gruppentabellen in den Ländersätzen: schreibt der Export nicht (Restlücke)", When.WorldOnly),
+        // Regel „WM-Gruppentabellen in den Ländersätzen“ (Modus „nur Weltkugel“) entfällt: Tabellensätze der Länder samt Bilanz der
+        // WM-Gruppe aus dem importierten Stand (GameState.TableResidue.cs).
         // Folgesaison vor dem ersten Spieltag
         // Tabellensätze der Ligavereine stimmen vor dem ersten Spieltag (Bilanz 0, Ewige Werte, Platzfolgen übernommen); übrig bleiben
         // Reste der Vorsaison in Sätzen ohne Liga (FILE17 Satz 36: Punkte und Tore auswärts).
