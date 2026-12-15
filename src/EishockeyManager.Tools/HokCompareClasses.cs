@@ -235,7 +235,7 @@ public static class HokCompareClasses
             "TransferListing.SlotGames", "TransferListing.SlotGoals", "TransferListing.SlotContract");
         Set(Exact, "GameState._poolResidueKept");
         // Umrechnung der Minuten-Vorgabe, gesichert beim Verlassen des Taktikbildschirms (Squad.Tactics.QuotaSaved.cs).
-        Set(Exact, "Tactics._savedMinuteQuota");
+        Set(Exact, "Tactics._minuteQuotaSaved");
         // Satzfolge der Länder ohne WM aus dem importierten Stand (GameState.NationSlots.cs).
         Set(Exact, "GameState._nationSlotOrder");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");

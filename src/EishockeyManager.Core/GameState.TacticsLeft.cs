@@ -16,8 +16,6 @@ public sealed partial class GameState
     public void OnTacticsLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
-        // [ORIGINAL] 0x48E62 sichert die Umrechnung der Minuten ohne Bedingung (Datei 0x48EEA–0x4901D, Squad.Tactics.QuotaSaved.cs).
-        club.Tactics.SaveMinuteQuota();
         if (club.Index >= NationalTeams.First || !IsClubActivelyManaged(club.Index))
             return;
         var tactics = club.Tactics;
@@ -37,7 +35,6 @@ public sealed partial class GameState
         if (NationalCoach is not { Nation: NationalTeams.Germany })
             return;
         var tactics = NationalTactics;
-        tactics.SaveMinuteQuota();
         tactics.RecordMatchFields(
             tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
     }

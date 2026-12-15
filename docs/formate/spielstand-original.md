@@ -584,6 +584,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nextLeagueSlots` | N | – | leer (wird am 29. April gebildet) |
 | `GameState._poolResidue` | B | `far:8253` | Poolsätze des importierten Stands; der Export übernimmt daraus Bytes hinter dem Nullbyte des Namens, `+0x13` (Ausländerkennung, Kopie aus der Datenbank) und `+0x19` (Zähler der Nationalspieler, 0 bei neuem Spieler, Datei 0x279AE/0x5B096); `GameState.PoolResidue.cs`, Schema 72 |
 | `GameState._poolResidueKept` | B | `far:8253` | true nach dem Import; Remake-eigene Stände schreiben keine Reste (Schema 72) |
+| `GameState._nationSlotOrder` | B | `06AC`, Vereinssätze 52–63 | Satzfolge der Länder ohne WM (Modus „nur Verein“) aus dem importierten Stand, sonst null (Indexfolge bzw. `WorldCup.Order`); `GameState.NationSlots.cs`, Schema 72 |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `GameState.SquadResidue.cs`, Schema 72) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
@@ -795,6 +796,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Tactics._attack` | B | `CAE9` | 0x30 je Manager, Angriffshälfte |
 | `Tactics._effort` | B | `CAE9` | 0x30 je Manager, Einsatzhälfte |
 | `Tactics._minutes` | B | `CC43` | 8 · m + 4 · Teil + Block |
+| `Tactics._minuteQuotaSaved` | B | `CC73` | Umrechnung der Minuten gesichert (Feld ≠ 0 bzw. Minuten geändert); der Export schreibt dann die Umrechnung der Minuten (0x48E62, Datei 0x48EEA–0x4901D), sonst 0 (`Squad.Tactics.QuotaSaved.cs`, Schema 72) |
 | `Tactics._matchAttack` | U | `far:9657+0x2C` | Bits 4–6 nach dem letzten Spiel (#772); Ort belegt, Import liest ihn noch nicht (Stelle für `pool`), Vorgabe 0 |
 | `Tactics._matchEffort` | U | `far:9657+0x26` | Einsatz nach dem letzten Spiel (#772); Ort belegt, Import liest ihn noch nicht (Stelle für `pool`), Vorgabe 0 |
 | `Tactics._matchAttackLine` | B | `far:9657+0x30` | Sturmreihe auf dem Eis nach dem letzten Spiel (#872, Schema 51); 0x84D7 setzt sie nicht zurück |
@@ -848,7 +850,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.HiddenSkill2` | B | `5DC3+0x19` | oberes Halbbyte |
 | `Player.Id` | N | – | neu vergeben (Regel 3) |
 | `Player.InjuredGames` | B | `5DC3+0x0D` | Restdauer bei `+0x09` Bit 0x02 |
-| `Player.InjuryKind` | B | `5DC3+0x17` | Art 0–27 |
+| `Player.InjuryKind` | B | `5DC3+0x17` | Art 0–27; bleibt nach der Heilung stehen (0x7C12), 0 ohne Verletzung = unbekannt (Schema 72) |
 | `Player.InsuranceLocked` | B | `5DC3+0x2C` | Bit 31 |
 | `Player.InsurancePremiumThirds` | B | `5DC3+0x30` | Prämie in Drittel-DM (roh) |
 | `Player.IsForeigner` | A | `far:8253+0x00` | Ausländerliste der Datenbank nach Namen |
@@ -871,7 +873,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.Trend` | A | `5DC3+0x0E` | Stufe (Wert − 30) / 13 aus dem Tendenzwert (0x41AE0); Wert 0 lässt die Stufe des Nachspielens `[APPROX]` |
 | `Player.TrendControl` | B | `5DC3+0x14` | Steuerbyte |
 | `Player.TrendScore` | B | `5DC3+0x0E` | Tendenzwert 30 … 68 (0x4907A, Player.Slot.cs) |
-| `Player.UnsolicitedOffer` | B | `5DC3+0x09` | Bit 0x40, Verein `+0x16` (Regel 1) |
+| `Player._unsolicitedOffer` | B | `5DC3+0x09` | Bit 0x40, Verein `+0x16` (Regel 1; Eigenschaft `UnsolicitedOffer`) |
+| `Player.OfferClubResidue` | B | `5DC3+0x16` | Verein des zuletzt gesetzten Angebots, bleibt nach Verfall, Anklicken und Saisonende stehen; neuer Kaderplatz leer (`Player.OfferResidue.cs`, Schema 72) |
 | `Player._roleValue` | B | `far:8253+0x18` | Rollenwert des Poolplatzes (0, 25 … 41, 75 … 91; K11, Datei 0x5B3BB–0x5B49D; Spur `saison-geld`, Schema 65); −1 = keiner (Spieler ohne Poolplatz: Mitte 0/33/83) |
 | `PlayerLoan.ContractYears` | U | – | wie `Player.Loan` |
 | `PlayerLoan.Insured` | U | – | wie `Player.Loan` |
@@ -897,6 +900,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `TransferListing.RejectedBy` | B | `5DC3+0x1A` | Satz 4: Bit 0x80 und 1 << Manager |
 | `TransferListing.SlotGames` | B | `5DC3+0x06` | Satz 4 eines Poolangebots: Spiele vom Listen (0x42CB1 kopiert Pool +0x1C, Datei 0x42EAE); der Poolsatz zählt weiter (`Transfer.MarketCounters.cs`, Schema 72); −1 = wie der Spieler |
 | `TransferListing.SlotGoals` | B | `5DC3+0x03` | wie `SlotGames`, Tore bzw. Gegentore (Pool +0x1B, Datei 0x42E93) |
+| `TransferListing.SlotContract` | B | `5DC3+0x0B` (Satz 4) | Laufzeit des Markt-Platzes eines Poolangebots: 0 beim Listen, das Saisonende zählt herunter (Datei 0x27500, 0xFF; `Transfer.MarketContract.cs`, Schema 72) |
 | `TransferListing.Seller` | U | – | null (vom Manager angebotene Spieler: Kennung nicht belegt) |
 | `TransferMarket.UpdatedDay` | A | `07A9` | = `PlayedMatchDays` |
 | `TransferMarket._bids` | U | – | leer |

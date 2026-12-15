@@ -98,9 +98,9 @@ public class SaveGameTests
     // 72 Reste der HOK-Felder: GameState._poolResidue, _poolResidueKept (Poolsätze: Name hinter dem Nullbyte, +0x13, +0x19),
     //    Sponsoring._offerResidue (Angebotsplätze ohne Angebot), ManagerFinance.LastIncomeThirds (965B+0x197),
     //    GameState._squadResidue (freie Kaderplätze), TransferListing.SlotGoals/SlotGames (Zähler des Markt-Platzes),
-    //    DebCup._slotResidue (Plätze hinter dem Endbyte), Tactics._savedMinuteQuota (0xCC73), Player._unsolicitedOffer und
+    //    DebCup._slotResidue (Plätze hinter dem Endbyte), Tactics._minuteQuotaSaved (0xCC73), Player._unsolicitedOffer und
     //    OfferClubResidue (Kaderplatz +0x16), TransferListing.SlotContract (+0x0B des Markt-Platzes), GameState._nationSlotOrder.
-    private const string ExpectedSchemaFingerprint = "2594C9F0F07FE848";
+    private const string ExpectedSchemaFingerprint = "2204B62A22008392";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

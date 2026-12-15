@@ -269,9 +269,14 @@ public sealed partial class Tactics
     /// <summary>Minuten-Vorgabe einer Reihe (0–3); <paramref name="forwards"/> = Sturm, sonst Abwehr.</summary>
     public int Minutes(int line, bool forwards) => _minutes[line, forwards ? 1 : 0];
 
-    /// <summary>Minuten setzen; begrenzt auf 0 … <see cref="MinutesLimit"/>.</summary>
-    public void SetMinutes(int line, bool forwards, int value) =>
-        _minutes[line, forwards ? 1 : 0] = Math.Clamp(value, 0, MinutesLimit(line, forwards));
+    /// <summary>Minuten setzen; begrenzt auf 0 … <see cref="MinutesLimit"/>. Eine Änderung sichert die Umrechnung (0xCC73).</summary>
+    public void SetMinutes(int line, bool forwards, int value)
+    {
+        var minutes = Math.Clamp(value, 0, MinutesLimit(line, forwards));
+        if (minutes != _minutes[line, forwards ? 1 : 0])
+            MarkMinuteQuotaSaved();
+        _minutes[line, forwards ? 1 : 0] = minutes;
+    }
 
     /// <summary>
     /// [ORIGINAL] Höchster zulässiger Wert eines Minutenfeldes: 20 − Minuten der übrigen Reihen des Teils (Datei

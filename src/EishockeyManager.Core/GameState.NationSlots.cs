@@ -1,3 +1,5 @@
+using EishockeyManager.Formats;
+
 namespace EishockeyManager.Core;
 
 /// <summary>
@@ -18,9 +20,12 @@ public sealed partial class GameState
     /// <summary>Folge der Länder für die Ländersätze, ohne WM die des importierten Stands.</summary>
     internal IReadOnlyList<int>? NationSlotOrder => _nationSlotOrder;
 
-    /// <summary>Import: Verein je Ländersatz (<paramref name="clubOf"/> der Sätze 52–63).</summary>
-    private void KeepNationSlotOrder(int[] clubOf)
+    /// <summary>Import: Verein je Ländersatz (<paramref name="clubOf"/> der Sätze 52–63), nur ohne WM.</summary>
+    private void KeepNationSlotOrder(OriginalSaveGame save, int[] clubOf)
     {
+        _nationSlotOrder = null;
+        if (OriginalImport.Mode(save) != GameMode.ClubOnly)
+            return;
         var order = Enumerable.Range(NationalTeams.First, WorldCup.Teams).Select(slot => clubOf[slot]).ToArray();
         _nationSlotOrder = order.Order().SequenceEqual(Enumerable.Range(NationalTeams.First, WorldCup.Teams)) ? order : null;
     }

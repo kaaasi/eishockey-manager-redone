@@ -30,19 +30,22 @@ public sealed class HokMinutenvorgabeTests
     }
 
     /// <summary>
-    /// [ORIGINAL] FILE05 → FILE06 (Aufstellung im Taktikbildschirm geändert, Bildschirm verlassen): 0xCC73 Satz 0 von 0 auf
-    /// 02 03 03 00 02 03 03 00 – Umrechnung der Minuten 0 (Datei 0x48EEA–0x4901D). Vom Stand FILE05 aus schreibt das Verlassen im
-    /// Remake dasselbe; ohne Verlassen bleibt 0.
+    /// [ORIGINAL] FILE33: Minuten 2 1 3 1 / 1 4 2 2, 0xCC73 Satz 0 02 03 03 00 02 03 02 01 – die Umrechnung beim Verlassen des
+    /// Bildschirms (Datei 0x48EEA–0x4901D). Vom Stand FILE05 aus (Feld 0, Minuten 0) schreibt das Remake nach dem Setzen derselben
+    /// Minuten dasselbe; ohne Änderung bleibt 0.
     /// </summary>
     [GameDataFact]
-    public void LeavingTactics_SavesQuota_LikeFile06()
+    public void ChangingMinutes_SavesQuota_LikeFile33()
     {
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
         var game = GameState.ImportOriginal(Load("FILE05.HOK"), database, Seed, resumeTurn: false);
         Assert.All(OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("CC73"), b => Assert.Equal(0, b));
-        game.OnTacticsLeft(game.Clubs[game.Managers[0].ClubIndex]);
+        var tactics = game.Clubs[game.Managers[0].ClubIndex].Tactics;
+        int[] minutes = [2, 1, 3, 1, 1, 4, 2, 2];
+        for (var i = 0; i < minutes.Length; i++)
+            tactics.SetMinutes(i % 4, i >= 4, minutes[i]);
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
-        Assert.Equal(Convert.ToHexString(Load("FILE06.HOK").Block("CC73")), Convert.ToHexString(exported.Block("CC73")));
+        Assert.Equal("0203030002030201", Convert.ToHexString(exported.Block("CC73").AsSpan(0, 8)));
     }
 }
