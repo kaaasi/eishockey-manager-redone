@@ -163,6 +163,7 @@ public sealed partial class Player
             PlayedLine = 0;
             InjuredGames = 0;
             InjuryKind = InjuryKinds.Unknown;
+            OfferClubResidue = null;
         }
         LastLine = 0; // A939: +0x15 = 0 (memset 0x42E3A; der Kauf vom Manager übernimmt +0x15 nicht)
         Notice = ContractNotice.None;

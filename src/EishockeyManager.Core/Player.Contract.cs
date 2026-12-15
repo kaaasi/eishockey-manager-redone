@@ -95,8 +95,18 @@ public sealed partial class Player
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
     /// (<see cref="GameState.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="GameState.OpenUnsolicitedOffer"/>).
+    /// Der Verein bleibt als <see cref="OfferClubResidue"/> stehen (Player.OfferResidue.cs).
     /// </summary>
-    public Club? UnsolicitedOffer { get; set; }
+    public Club? UnsolicitedOffer
+    {
+        get => _unsolicitedOffer;
+        set
+        {
+            _unsolicitedOffer = value;
+            if (value is not null)
+                OfferClubResidue = value;
+        }
+    }
 
     /// <summary>Ankündigung im letzten Vertragsjahr (nur Spieler der Manager-Vereine), bis zum Saisonwechsel.</summary>
     public ContractNotice Notice { get; set; }

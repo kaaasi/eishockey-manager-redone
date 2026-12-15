@@ -281,6 +281,8 @@ public sealed partial class GameState
             flags |= 0x40;
             s[0x16] = (byte)slotOf[offer.Index];
         }
+        else if (club is not null && p.OfferClubResidue is { } former)
+            s[0x16] = (byte)slotOf[former.Index]; // [ORIGINAL] Verein eines erloschenen Angebots (Player.OfferResidue.cs)
         s[0x09] = (byte)flags;
         s[0x0B] = OriginalExport.Byte(p.ContractYears);
         if (club is not null && p.OnLoan && p.Loan is { } loan)

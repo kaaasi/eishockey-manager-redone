@@ -259,7 +259,7 @@ public static class HokCompareClasses
             "Player.GoalsAgainst", "Player.InjuredGames", "Player.InjuryKind", "Player.Penalties2", "Player.Penalties5", "Player.PoolForm",
             "Player.PoolCondition", "Player.PoolTechnique", "Player.PlayedLine", "Player.LastLine",
             "Player._matchEnergy", "Player._playedLastMatch", // Kaderplatz +0x1B/+0x1A Bit 7 vom letzten Spiel (Player.MatchEnd.cs)
-            "Player.Trend", "Player.TrendControl", "Player.TrendScore", "Player.UnsolicitedOffer");
+            "Player.Trend", "Player.TrendControl", "Player.TrendScore", "Player._unsolicitedOffer", "Player.OfferClubResidue");
         Set(Range(15), "Player.Condition", "Player.Form");
         Set(Range(10), "Player.Technique");
         Set(Range(2), "Player.Talent");

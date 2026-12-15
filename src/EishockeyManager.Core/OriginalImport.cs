@@ -622,9 +622,13 @@ public sealed partial class GameState
                 AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
-            // Den Rest +0x17 eines Markt-Platzes führt Transfer.MarketResidue.cs, nicht die Art der letzten Verletzung.
-            if (listed && player.InjuredGames == 0)
-                player.InjuryKind = InjuryKinds.Unknown;
+            // Reste +0x16/+0x17 eines Markt-Platzes führt Transfer.MarketResidue.cs, nicht Angebotsverein und Verletzungsart.
+            if (listed)
+            {
+                if (player.InjuredGames == 0)
+                    player.InjuryKind = InjuryKinds.Unknown;
+                player.OfferClubResidue = player.UnsolicitedOffer;
+            }
             player.RoleValue = entry[0x18]; // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
             squadPlayers[slot[0x0F]] = player;
             if (listed)
@@ -777,6 +781,9 @@ public sealed partial class GameState
         p.PurchasePrice = (price & 0x7FFF_FFFF) / 3;
         p.InsurancePremiumThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]);
         p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? Clubs[clubOf[slot[0x16]]] : null;
+        // [ORIGINAL] Verein eines erloschenen Angebots bleibt in +0x16 stehen (Player.OfferResidue.cs); 0 gilt als leer.
+        p.OfferClubResidue = p.UnsolicitedOffer
+                             ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? Clubs[clubOf[c]] : null);
         // A115: Leihe. [ORIGINAL] Kaderplatz +0x0C = Verein + 0x80 (Datei 0x47920–0x47925 bei der Leihe, 0 sonst;
         // Prüfung „… ist leider von <Verein> nur ausgeliehen“ Datei 0x4A692, docs/transfer.md), Pool +0x1A bleibt beim Verleiher
         // (4 = Markt). FILE44 VALLIERE: +0x0C = 0xB9 (Vereinssatz 57, ein Land), Pool +0x1A = 4; am Saisonende frei ohne Ablöse (FILE46,
