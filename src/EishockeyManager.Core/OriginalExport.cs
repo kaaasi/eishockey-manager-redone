@@ -125,7 +125,7 @@ public static partial class OriginalExport
         foreach (var club in Enumerable.Range(GermanSlots, NationalTeams.First - GermanSlots))
             Put(club);
         var nations = game.WorldCup?.Order is { Count: WorldCup.Teams } order2 ? order2
-            : Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
+            : game.NationSlotOrder ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
         foreach (var club in nations)
             Put(club);
         for (var club = 0; club < game.Clubs.Count; club++)

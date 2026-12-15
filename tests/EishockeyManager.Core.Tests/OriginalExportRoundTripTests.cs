@@ -90,9 +90,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
         new("5CCB", 0, 0, 35, "Tabellenfolge bei Gleichstand (vor dem ersten Spieltag Startordnung bzw. Vorsaison, LeagueTable.StartOrder)"),
         new("5D7B", 0, 0, 35, "Paarungen nach Saisonende bzw. in gepatchten Ständen (FILE13/FILE16: Datum ohne Spieltag)"),
-        // Länder: Satzfolge ohne WM-Objekt nicht im Remake
-        new("06AC", 0, 0, 0, "Satz des Landes: Satzfolge der Länder ohne WM (Feldkarte U)"),
-        new("026C", 0, 0, 0x2F, "Kosten je Satz der Länder: Satzfolge ohne WM"),
+        // Regeln „06AC Satz des Landes“ und „026C Kosten je Satz der Länder“ (Satzfolge ohne WM) entfallen: der Import hält die
+        // Satzfolge der Länder fest (GameState.NationSlots.cs).
         // Managersatz
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
         // Regel „+0x197–0x19A zuletzt berechnete Einnahmen“ entfällt: Import und Export übernehmen den Wert, das Remake rechnet ihn am
@@ -124,7 +123,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Marktplätze: Reste der Zähler“ (+0x03–0x08, +0x22–0x27) entfallen: Satz 0 und die Gegentore der Torhüter aus dem importierten
         // Stand (GameState.PoolResidue.cs), Zähler des Markt-Platzes vom Listen (Transfer.MarketCounters.cs), freie Kaderplätze
         // (GameState.SquadResidue.cs).
-        new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten (Land) bzw. ohne übernommenen Kader"),
+        new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten ohne Liga im Modus „nur Weltkugel“: Satzfolge der Vereine ohne "
+            + "Liga (FILE21 Pool 153: Satz 37, Export 36) führt das Remake nicht", When.WorldOnly),
         // Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
         // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
         // Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
