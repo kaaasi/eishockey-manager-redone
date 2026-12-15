@@ -622,6 +622,9 @@ public sealed partial class GameState
                 AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
+            // Den Rest +0x17 eines Markt-Platzes führt Transfer.MarketResidue.cs, nicht die Art der letzten Verletzung.
+            if (listed && player.InjuredGames == 0)
+                player.InjuryKind = InjuryKinds.Unknown;
             player.RoleValue = entry[0x18]; // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
             squadPlayers[slot[0x0F]] = player;
             if (listed)
@@ -748,8 +751,12 @@ public sealed partial class GameState
             p.Assists = BinaryPrimitives.ReadUInt16LittleEndian(entry[0x1F..]);
         }
         p.InjuredGames = (slot[0x09] & 0x02) != 0 ? slot[0x0D] : 0;
+        // [ORIGINAL] Die Heilung 0x7C12 löscht nur Bit 0x02 und +0x0D; die Art +0x17 eines Kaderplatzes bleibt stehen (FILE23,
+        // FILE37A–FILE46); 0 ohne Verletzung gilt als unbekannt.
         if (p.InjuredGames > 0)
             p.InjuryKind = slot[0x17];
+        else if (club is not null)
+            p.InjuryKind = slot[0x17] != 0 ? slot[0x17] : InjuryKinds.Unknown;
         // [ORIGINAL] A625: Das Original führt im Spielstand keine Spielsperre. Bit 0 von Kaderplatz +0x09 setzt nur Datei 0x35C03
         // und löschen Datei 0x35796, 0x55164, 0x551E1 und 0x07C73 – eine Laufzeitmarke, beim Sichern immer 0 (alle 97 Stände des
         // Referenz-Repos; DOSBox FILE85 → F85TAG, alle 54 belegten Plätze 0). Der Import setzt die Sperre deshalb auf 0.

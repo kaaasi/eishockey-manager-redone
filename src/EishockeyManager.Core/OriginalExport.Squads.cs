@@ -272,8 +272,10 @@ public sealed partial class GameState
         {
             flags |= 0x02;
             s[0x0D] = OriginalExport.Byte(p.InjuredGames);
-            s[0x17] = OriginalExport.Byte(p.InjuryKind);
         }
+        // [ORIGINAL] Art der letzten Verletzung, auch nach der Heilung (0x7C12 lässt +0x17 stehen; Player.InjuryKind).
+        if (p.InjuryKind >= 0)
+            s[0x17] = OriginalExport.Byte(p.InjuryKind);
         if (p.UnsolicitedOffer is { } offer && club is not null)
         {
             flags |= 0x40;
