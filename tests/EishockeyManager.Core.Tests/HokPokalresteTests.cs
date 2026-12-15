@@ -31,7 +31,7 @@ public sealed class HokPokalresteTests
     }
 
     /// <summary>
-    /// Abnahme R32-D4 (Rundreise des Verlaufs): Import und Export jedes Stands TAG01–TAG08 sind bytegleich – ohne erlaubte Felder.
+    /// Rundreise des Verlaufs FILE52: Import und Export jedes Stands TAG01–TAG08 sind bytegleich – ohne erlaubte Felder.
     /// </summary>
     [GameDataTheory]
     [InlineData(1)]
