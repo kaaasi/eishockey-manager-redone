@@ -210,7 +210,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Dateien:** wie `hok-felder-2`; neuer Branch `paket/hok-felder-3` von `main` nach Merge von `hok-felder-2`.
 - **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
-- **Status:** Teil 1 in Arbeit (Draft-PR, Claude Code, geplanter Lauf).
+- **Status:** Teil 1 in Arbeit, PR #1313 (Draft): Rundreise TAG01–08 bytegleich (Test `Verlauf_RoundTrip_IsByteIdentical`); `Allowed` 39 → 31 Regeln (10 entfallen, 5CFB eingeengt), Schema 72. Rest in der Übergabe von #1313.
 
 ### Spur `spiel-zuege` – Ereignistag zugexakt (Welle 2, #1291–#1293)
 
