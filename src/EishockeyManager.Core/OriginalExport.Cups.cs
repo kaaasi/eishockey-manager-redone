@@ -218,6 +218,7 @@ public sealed partial class DebCup
         if (decidedEarly)
             w.Block("D0E4")[0] = 0;
         var swapped = !finished && counter % 2 == 1;
+        WriteSlotResidue(slots, slotOf, 2 * ties.Count + 1); // [ORIGINAL] Reste hinter dem Endbyte (DebCup.SlotResidue.cs)
         w.Block("D074")[0] = (byte)counter;
         var goals = w.Block("D014");
         var wins = w.Block("D075");

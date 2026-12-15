@@ -231,7 +231,7 @@ public static class HokCompareClasses
             "GameState._friendlyResidue", "GameState._nationalPowerPlayResidue", "GameState._friendlyRow", "TransferMarket._marketResidue");
         // Reste der Poolsätze und der Angebotstabelle, zuletzt berechnete Einnahmen 965B+0x197 (GameState.PoolResidue.cs,
         // Sponsoring.OfferResidue.cs, ManagerFinance.LastIncome.cs): folgen Namen, Angeboten und Konto.
-        Set(Random, "GameState._poolResidue", "GameState._squadResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds",
+        Set(Random, "GameState._poolResidue", "GameState._squadResidue", "DebCup._slotResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds",
             "TransferListing.SlotGames", "TransferListing.SlotGoals");
         Set(Exact, "GameState._poolResidueKept");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");

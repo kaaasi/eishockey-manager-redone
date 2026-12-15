@@ -140,7 +140,11 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Marktplätze“ (+0x19) entfallen: ihre Treffer waren die Reste freigegebener Markt-Plätze hinter der Liste (0x425B6 mit
         // letztem Platz 10), die Import und Export übernehmen (Transfer.MarketResidue.cs).
         // Pokale
-        new("5CFB", 0, 0, 0x7F, "Reste älterer Pokalrunden hinter 0xFF (0x3489D) und K.-o.-Plätze vor dem fünften WM-Termin"),
+        // DEB-Pokal hinter dem Endbyte: Reste früherer Runden führt DebCup.SlotResidue.cs (0x34B76/0x3489D); übrig ist der Modus
+        // „nur Weltkugel“, in dem das Remake keinen DEB-Pokal führt.
+        new("5CFB", 0, 0, 0x1F, "DEB-Pokal-Plätze im Modus „nur Weltkugel“ (das Remake führt dort keinen DEB-Pokal)", When.WorldOnly),
+        new("5CFB", 0, 0x20, 0x5F, "Plätze des Europapokals (+0x20–0x27) und der Play-offs/Aufstiegsrunde (+0x40) außerhalb des laufenden Wettbewerbs"),
+        new("5CFB", 0, 0x60, 0x7F, "K.-o.-Plätze der WM vor dem fünften WM-Termin"),
         new("CED8", 0, 0, 0x11F, "Füllpaare und Paarungen außerhalb laufender Gruppen"),
         new("CDB8", 0, 0, 0x11F, "Tore nicht ausgetragener Termine"),
         new("CD88", 0, 0, 0x2F, "Platzliste außerhalb laufender Gruppen"),

@@ -114,6 +114,7 @@ public sealed partial class DebCup
         while (_rounds.Count >= round)
             _rounds.RemoveAt(_rounds.Count - 1);
         _rounds.Add(ties);
+        KeepSlotResidue(slots, clubOf); // (DebCup.SlotResidue.cs)
         _draw.Clear();
         _draw.AddRange(ties.SelectMany(t => new[] { t.First, t.Second }));
         // [ORIGINAL] DEB-Pokalsieger DGROUP 0x387 (0x34ED6) nach dem Endspiel. Vor dem Endspiel hält 0x387 den Vorjahressieger
