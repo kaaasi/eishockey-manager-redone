@@ -160,7 +160,7 @@ daher nur aus dem Lauf ohne Haltepunkt (Abschnitt 1).
 **Tage 1–8 (Lesen, alle 36 Felder).** Je Tag ein Lauf aus dem Stand des Vortags (FILE52, TAG01 … TAG07) mit
 `-Mitschnitt -Schreiber ablaeufe/schreiber-felder.txt`; jeder Lauf: Zustand nach dem Laden 0xB7F391E9, Stand nach dem Tag
 bytegleich mit TAGkk, Zugzahlen im Abschnitt gleich dem Lauf ohne Feldliste (Abschnitt 1). Auswertungen
-`mitschnitt/tagNN-schreiber/schreiber.txt` im Referenz-Repo. „Im Tag“ heißt: zwischen Zustand nach dem Laden und Zustand nach
+`mitschnitt/tagNN-schreiber/schreiber.txt` im Referenz-Repo (referenz#58). „Im Tag“ heißt: zwischen Zustand nach dem Laden und Zustand nach
 dem Tag (Auswerter `[im Abschnitt]`); Laden (0x5A9AE, DOS-Lesen) und Sichern (0x5A894) sind ausgenommen. Wie bei Tag 1 ist die
 Stelle der Ort des Erkennens; bei 0x0BFD5/0x0C037 (`lrandom`/`random`) schrieb der Aufrufer.
 
