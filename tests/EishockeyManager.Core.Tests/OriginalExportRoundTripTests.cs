@@ -165,7 +165,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
         // Regel „Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen“ (+0x16–0x17) entfällt: Import und Export führen
         // die Art (Player.InjuryKind, Heilung 0x7C12 lässt sie stehen) und den Verein des erloschenen Angebots (Player.OfferResidue.cs).
-        new("5DC3", 0x34, 0x09, 0x0D, "Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart", When.LaterSeason),
+        // Regel „Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart“ (+0x09–0x0D) entfällt: Laufzeit der
+        // Markt-Plätze am Angebot (Transfer.MarketContract.cs).
         // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). Kader von Satz 0 mit Import und Export
         // wie in den übrigen Modi; die Regel „Kader des Managervereins“ (0x00–0x33 aller Kaderplätze) entfällt und mit ihr die beiden
         // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“; was

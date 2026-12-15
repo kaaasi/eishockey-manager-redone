@@ -109,6 +109,8 @@ public sealed partial class GameState
             s[0x03] = (byte)listing.SlotGoals;
         if (listing.SlotGames >= 0)
             s[0x06] = (byte)listing.SlotGames;
+        if (listing.FromPool)
+            s[0x0B] = (byte)listing.SlotContract; // [ORIGINAL] 0xFF nach dem Saisonende (Transfer.MarketContract.cs)
         s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
         // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
         if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)

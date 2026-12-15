@@ -232,7 +232,7 @@ public static class HokCompareClasses
         // Reste der Poolsätze und der Angebotstabelle, zuletzt berechnete Einnahmen 965B+0x197 (GameState.PoolResidue.cs,
         // Sponsoring.OfferResidue.cs, ManagerFinance.LastIncome.cs): folgen Namen, Angeboten und Konto.
         Set(Random, "GameState._poolResidue", "GameState._squadResidue", "DebCup._slotResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds",
-            "TransferListing.SlotGames", "TransferListing.SlotGoals");
+            "TransferListing.SlotGames", "TransferListing.SlotGoals", "TransferListing.SlotContract");
         Set(Exact, "GameState._poolResidueKept");
         // Umrechnung der Minuten-Vorgabe, gesichert beim Verlassen des Taktikbildschirms (Squad.Tactics.QuotaSaved.cs).
         Set(Exact, "Tactics._savedMinuteQuota");
