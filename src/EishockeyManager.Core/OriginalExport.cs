@@ -225,6 +225,7 @@ public sealed partial class GameState
         WriteNational(w, slotOf);
         WriteMessages(w);
         WriteInterpretedFields(w, slotOf); // (OriginalExport.Fields.cs)
+        WritePoolResidue(w.Block("far:8253")); // (GameState.PoolResidue.cs)
     }
 
     // ---- Kopf, Setup, Datum, Optionen ------------------------------------------------------------------------------

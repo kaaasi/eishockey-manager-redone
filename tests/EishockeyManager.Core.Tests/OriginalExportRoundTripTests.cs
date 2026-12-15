@@ -107,10 +107,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         CountryNames.Value.Contains(OriginalImport.ClubName(stand.Original.Block("far:9657"), record))
         && ClubManager(stand, record) is >= 1 and <= 5;
 
-    /// <summary>Byte hinter dem Nullbyte des Namens im Original: Rest eines früheren, längeren Namens („SPIELER 1136“ o. ä.).</summary>
-    private static bool BehindPoolName(Stand stand, int record, int at) =>
-        at > NameBytes(stand.Original.Block("far:8253").AsSpan(record * OriginalSaveGame.PoolRecordLength, 0x12)).Length;
-
     private static ReadOnlySpan<byte> NameBytes(ReadOnlySpan<byte> field)
     {
         var end = field.IndexOf((byte)0);
@@ -134,7 +130,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         new("026C", 0, 0, 0x2F, "Kosten je Satz der Länder: Satzfolge ohne WM"),
         // Managersatz
         new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
-        new("965B", 0x1AF, 0x197, 0x19A, "zuletzt berechnete Einnahmen (Feldkarte U, LastHomeGame)"),
+        // Regel „+0x197–0x19A zuletzt berechnete Einnahmen“ entfällt: Import und Export übernehmen den Wert, das Remake rechnet ihn am
+        // Monatsletzten (ManagerFinance.LastIncome.cs).
         // Vereinssätze
         new("far:9657", 0x3D, 0x26, 0x2B, "Automatik-Anzeige der Computervereine (vor jedem Spiel neu, 0x8365)"),
         new("far:9657", 0x3D, 0x2D, 0x2D, "Automatik-Anzeige der Computervereine: Grundwert (0x8365)"),
@@ -145,7 +142,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             + "den Namen des Landes trägt: Export überspringt den Satz (Herkunft des Werts 5 nicht belegt, Restlücke)",
             When.WorldOnly, If: WorldOnlyManagerRecord),
         // Pool und Kaderplätze
-        new("far:8253", 33, 0x13, 0x13, "ungedeutet"),
+        // Regeln „+0x13 ungedeutet“, „+0x19 ungedeutet (Statistik der Poolspieler?)“ und „Name: Reste eines früheren Namens hinter
+        // dem Nullbyte“ entfallen: Import und Export übernehmen die Bytes (GameState.PoolResidue.cs).
         // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
         // eigene Kaderplätze führt (Import schreibt dessen Werte nicht mehr in den Poolspieler) und die Poolwerte
         // getrennt hält, geben alle Stände die Grundwerte unverändert aus (0 Treffer, die Regel wäre tot).
@@ -153,7 +151,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // führen den Rollenwert als Feld (Player.RoleValue, Datei 0x5B3BB–0x5B49D), alle Stände geben ihn unverändert aus (0 Treffer).
         // Besitzer +0x1A nicht mehr in der Regel – vorher deckte 0x19–0x1C ihn mit ab, ein falscher
         // Besitzer (Marktzwilling, verlorener Spieler, „nur Weltkugel“) blieb unbemerkt.
-        new("far:8253", 33, 0x19, 0x19, "ungedeutet (Statistik der Poolspieler?)"),
         // Tore bzw. Gegentore und Spiele der Poolplätze ohne Managerkader schreibt der
         // Export zurück (ApplyPoolStatistics); offen bleibt der Managerkader (0x25E30 kopiert die Ligatore erst für die Rangliste).
         // Spiele und Tore der Feldspieler im Managerkader schreibt der Export aus dem Kaderplatz (Datei 0x54948, 0x542F0); offen bleiben
@@ -170,7 +167,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
         // Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
         // vom Verdrängen eines fremden Poolsatzes durch einen Kaderspieler, dessen zweiter Poolsatz gleichen Namens auf dem Markt steht.
-        new("far:8253", 33, 0x00, 0x11, "Name: Reste eines früheren Namens hinter dem Nullbyte (Export schreibt Nullbytes)", If: BehindPoolName),
         // Regeln „Nationalkader: eingespielte Reihe, Vereinswert der Tore“ und im Modus „nur Weltkugel“ „Vertrags- und Leihbyte, Tor- und
         // Spielzähler, Spiele je Wettbewerb des Satzes 5“ entfallen: der Export schreibt Satz 5 wie einen Vereinsplatz (WriteSlot),
         // +0x0C = 0x80 + Satz des Vereins (OriginalExport.Cups.cs).
@@ -196,11 +192,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und
         // GameState.WorldCupRow.cs (Freundschaftsspiel).
         // Rest
-        // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Übrig sind
-        // Beträge in Plätzen hinter der Partnerliste der Art (Fernsehen: 5 Sender, Plätze 5–9; FILE09, FILE29–FILE31).
-        new("C313", 10, 0, 3, "Werbeangebote hinter der Partnerliste der Art (Fernsehen Platz 5–9): übernimmt der Import nicht",
-            If: (stand, offer, at) => offer % 10 >= Sponsor.For(OriginalImport.OfferKind(offer / 10 % 5)).Length),
-        new("C313", 10, 4, 9, "Werbeangebote mit Betrag 0 gelten als gelöscht (Import)"),
+        // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Die Regeln
+        // „Werbeangebote hinter der Partnerliste der Art“ und „Werbeangebote mit Betrag 0“ entfallen: Import und Export führen die
+        // Bytes der Plätze ohne Angebot als Rest (Sponsoring.OfferResidue.cs).
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
         new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),
         new("5DC3", 0x34, 0x03, 0x08, "ungenutzte Kadersätze und Marktplätze: Reste der Tor- und Spielzähler (Feldkarte: ein Wertesatz je Spieler)", If: UnusedSlotOrMarket),

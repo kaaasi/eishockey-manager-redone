@@ -1,0 +1,58 @@
+using EishockeyManager.Formats;
+
+namespace EishockeyManager.Core;
+
+/// <summary>
+/// Bytes der Poolsätze far:8253 (33 Byte je Platz), die das Remake nicht führt, aus dem zuletzt importierten Original-Stand: Reste
+/// eines früheren Namens hinter dem Nullbyte (+0x00–0x11), Ausländerkennung (+0x13) und Zähler +0x19.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item>[ORIGINAL] Name: Das Original setzt einen neuen Namen mit Kopieren bis zum Nullbyte ein; die Bytes dahinter bleiben vom
+///   früheren Namen stehen (TAG01 Pool 31 und 110, FILE10, FILE12–FILE14). Der Export schreibt den Namen und dahinter den Rest des
+///   importierten Satzes – das ist das Kopieren über den gelesenen Satz. [APPROX] Benennt das Remake einen Platz mehrmals um, steht
+///   dahinter weiter der gelesene Rest, nicht der des Zwischennamens.</item>
+/// <item>[ORIGINAL] +0x13 Ausländerkennung: Leser nur die Farbe der Kandidatenliste des Bundestrainers (Datei 0x3C603: ≠ 0 →
+///   Farbe 3). Die Datenbank führt je Spieler Name[19] und das Ausländer-Byte (Vereinsdatenbank 0x04AE); ein aus der Datenbank kopierter
+///   Satz trägt das Byte auf +0x13. Belegt: FILE01 nur die Ausländer des Managerkaders (Pool 102, 106), freie Poolplätze mit
+///   Ausländernamen 0 (Pool 110, 130, 146 …). Kein direkter Schreiber im Spielcode; im Verlauf FILE52 Tag 1–8 nie geschrieben
+///   (<c>docs/analyse/dosbox-debug.md</c> §4, 8253[3]+13). [APPROX] Remake-eigene Stände schreiben 0 (Kopie beim Spielstart nicht
+///   nachgebaut).</item>
+/// <item>[ORIGINAL] +0x19: Zähler der Nationalspieler (FILE19 1, FILE20 8 bei den 29 Nominierten); auf 0 gesetzt, wenn ein Platz
+///   einen neuen Spieler bekommt (Datei 0x279AE Saisonende, 0x5B096 Poolaufbau). [APPROX] Das Remake zählt ihn nicht und setzt ihn
+///   bei einem neuen Spieler des Platzes nicht zurück; der Export schreibt den gelesenen Wert.</item>
+/// </list>
+/// </remarks>
+public sealed partial class GameState
+{
+    /// <summary>Poolsätze des importierten Stands (Platz × Byte); nur gültig mit <see cref="_poolResidueKept"/>.</summary>
+    private readonly byte[,] _poolResidue = new byte[TransferPoolRules.Size, OriginalSaveGame.PoolRecordLength];
+
+    /// <summary>Stammt der Spielstand aus einem Original-Stand (Import)? Remake-eigene Stände haben keine Reste.</summary>
+    private bool _poolResidueKept;
+
+    /// <summary>Import: Poolsätze des Originals festhalten (Block far:8253).</summary>
+    internal void KeepPoolResidue(ReadOnlySpan<byte> pool)
+    {
+        for (var i = 0; i < TransferPoolRules.Size; i++)
+            for (var b = 0; b < OriginalSaveGame.PoolRecordLength; b++)
+                _poolResidue[i, b] = pool[i * OriginalSaveGame.PoolRecordLength + b];
+        _poolResidueKept = true;
+    }
+
+    /// <summary>Export: Reste in die geschriebenen Poolsätze eintragen (nach Namen und Werten, siehe Klasse).</summary>
+    internal void WritePoolResidue(Span<byte> pool)
+    {
+        if (!_poolResidueKept)
+            return;
+        for (var i = 0; i < TransferPoolRules.Size; i++)
+        {
+            var e = pool.Slice(i * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
+            var end = e[..0x12].IndexOf((byte)0);
+            for (var b = end + 1; end >= 0 && b < 0x12; b++)
+                e[b] = _poolResidue[i, b];
+            e[0x13] = _poolResidue[i, 0x13];
+            e[0x19] = _poolResidue[i, 0x19];
+        }
+    }
+}

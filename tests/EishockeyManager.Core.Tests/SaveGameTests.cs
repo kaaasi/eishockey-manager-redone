@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(71, SaveGame.SchemaVersion);
+        Assert.Equal(72, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -95,7 +95,9 @@ public class SaveGameTests
     // 70 GameState.Random entfällt; Computerkader-Ströme (ComputerSquadSource) aus OriginalRandom.
     // 71 Felder vom Spielende: Tactics._matchLineMode, _matchFavorite, _matchDefenseLineMinutes, _matchAttackLineMinutes,
     //    _matchSkaters, _matchPenaltyBox (Vereinssatz 0x2C, 0x2F, 0x31–0x33); Player._matchEnergy, _playedLastMatch (Kaderplatz +0x1A/+0x1B).
-    private const string ExpectedSchemaFingerprint = "BDF2467AC5A895C4";
+    // 72 Reste der HOK-Felder: GameState._poolResidue, _poolResidueKept (Poolsätze: Name hinter dem Nullbyte, +0x13, +0x19),
+    //    Sponsoring._offerResidue (Angebotsplätze ohne Angebot), ManagerFinance.LastIncomeThirds (965B+0x197).
+    private const string ExpectedSchemaFingerprint = "78CDBAF3DFD8BE84";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

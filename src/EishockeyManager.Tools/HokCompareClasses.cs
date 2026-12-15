@@ -229,6 +229,10 @@ public static class HokCompareClasses
         // Tore des letzten Freundschaftsspiels DGROUP 0x5CAB, Reste freigegebener Markt-Plätze (folgen den Angeboten).
         Set(Random, "Club._lineEnergy", "GameState._shownRowHome", "GameState._debCupRunnerUp", "Manager._storedManagerValue",
             "GameState._friendlyResidue", "GameState._nationalPowerPlayResidue", "GameState._friendlyRow", "TransferMarket._marketResidue");
+        // Reste der Poolsätze und der Angebotstabelle, zuletzt berechnete Einnahmen 965B+0x197 (GameState.PoolResidue.cs,
+        // Sponsoring.OfferResidue.cs, ManagerFinance.LastIncome.cs): folgen Namen, Angeboten und Konto.
+        Set(Random, "GameState._poolResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds");
+        Set(Exact, "GameState._poolResidueKept");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");

@@ -443,6 +443,7 @@ public sealed partial class GameState
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Titles.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.Fields.cs)
+        KeepPoolResidue(save.Block("far:8253")); // (GameState.PoolResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         var current = save.Block("A70E")[0];
@@ -523,6 +524,7 @@ public sealed partial class GameState
         var manager = Managers[m];
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
+        finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];

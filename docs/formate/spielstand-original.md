@@ -349,7 +349,9 @@ Datei `0x3FFE0`; Kopftexte über Zeigertabelle DGROUP `0x1065`): 0 Nr. (nur bei 
 **Spielerpool** `far:8253` (200 × 33, Struktur aus `reverse-engineering.md`): Name `+0x00`, Talent `+0x12`, Alter `+0x14`
 (Transferliste: KÜNAST 24, STARTSCHEW 31, KJELLBERG 32, D.HEGEN 33), Grundstärken `+0x15`–`+0x17` (beim Markt = Stärken
 im Kaderplatz, im eigenen Kader nach dem Training teils abweichend), Rollenwert `+0x18` (Torhüter 0, Abwehr 25–41,
-Sturm 76–89), Besitzer `+0x1A` (**4 = Transfermarkt**, nicht 6 wie in `reverse-engineering.md`), Verein `+0x1D`.
+Sturm 76–89), Besitzer `+0x1A` (**4 = Transfermarkt**, nicht 6 wie in `reverse-engineering.md`), Verein `+0x1D`;
+Ausländerkennung `+0x13` (Kopie des Datenbank-Bytes hinter Name[19], Leser Datei 0x3C603), Zähler der Nationalspieler `+0x19`
+(0 bei neuem Spieler, Datei 0x279AE/0x5B096). Hinter dem Nullbyte des Namens stehen Reste früherer Namen.
 
 **Training** `0xA8A1`: je Manager 28 Byte = 7 Tage (Mo–So) × 4 Felder (oberer Kasten 2, unterer Kasten 2), Wert = Art
 in der Reihenfolge der Leiste. FILE05 = Standardplan, alle 28 Felder stimmen mit dem Bild.
@@ -491,7 +493,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 71) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 72) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -580,6 +582,8 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nationalAutoLineupSaved` | B | `0375+11` | DGROUP 0x380 zwischen zwei Ämtern (A009, Schema 41); gleiche Quelle wie `NationalCoach._autoLineupSaved` |
 | `GameState._nationalTurn` | A | `A70E` | `A70E` = 5 |
 | `GameState._nextLeagueSlots` | N | – | leer (wird am 29. April gebildet) |
+| `GameState._poolResidue` | B | `far:8253` | Poolsätze des importierten Stands; der Export übernimmt daraus Bytes hinter dem Nullbyte des Namens, `+0x13` (Ausländerkennung, Kopie aus der Datenbank) und `+0x19` (Zähler der Nationalspieler, 0 bei neuem Spieler, Datei 0x279AE/0x5B096); `GameState.PoolResidue.cs`, Schema 72 |
+| `GameState._poolResidueKept` | B | `far:8253` | true nach dem Import; Remake-eigene Stände schreiben keine Reste (Schema 72) |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
 | `GameState._youthOfDayDone` | N | – | false (nur Migration vor Schema 62 nach dem Tageswechsel eines Tages ab 1: Jugend des Tages schon gerechnet, Spur `wettbewerbe-regeln` Teil 2, A384/A670) |
@@ -661,7 +665,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `ManagerFinance.Holdings` | B | `D214` | Zeilen `StockHolding` |
 | `ManagerFinance.Inbox` | B | `D294` | 24 Sätze zu 0x71 Byte, gemeinsam für alle Manager; Zeilen `Message` |
 | `ManagerFinance.InterestAccrualThirds` | B | `02A0` | 4 Byte je Manager, Drittel-DM unverändert |
-| `ManagerFinance.LastHomeGame` | U | `965B+0x197` | 0x97F2 „zuletzt berechnete Einnahmen“, Zuschauer nicht belegt; null |
+| `ManagerFinance.LastHomeGame` | U | – | Zuschauer und Eintritt des letzten Heimspiels; im HOK nicht geführt, null |
+| `ManagerFinance.LastIncomeThirds` | B | `965B+0x197` | 0x97F2 „zuletzt berechnete Einnahmen“ (0x3E657, Datei 0x3E7D8–0x3E805), im Remake am Monatsletzten (Schema 72) |
 | `ManagerFinance.ManagerLoanAccrualThirds` | N | – | 0 (Aufteilung nur fürs Finanzbuch) |
 | `ManagerFinance.SponsorRating` | B | `965B+0x173` | Wort |
 | `ManagerFinance.Sponsoring` | B | `C15B`, `C313` | Zeilen `Sponsoring` |
@@ -715,6 +720,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 |---|---|---|---|
 | `Sponsoring.Contracts` | B | `C15B` | 11 Flächen zu 10 Byte je Manager; belegte Flächen |
 | `Sponsoring.Offers` | B | `C313` | 500 · m + 100 · Art + 10 · Partner |
+| `Sponsoring._offerResidue` | B | `C313` | Plätze ohne Angebot: Bytes des zuletzt dort stehenden Angebots (Betrag 0; Löschen Datei 0x3FDB5, Annahme 0x2BCC4) und Fernsehen 5–9 samt Betrag (`Sponsoring.OfferResidue.cs`, Schema 72) |
 | `SponsorContract.Boards` | A | `C15B` | Bandenflächen 0–6 desselben Partners |
 | `SponsorContract.Cancellable` | B | `C15B+6` | Bit 0x80 „Kündbar.“ (A582, Datei 0x2713F; Spur `einzelpunkte`, Schema 58) |
 | `SponsorContract.Kind` | A | `C15B` | Flächenindex: 0–6 Bande, 7 Trikot, 8 Fernsehen, 9/10 Eis |
