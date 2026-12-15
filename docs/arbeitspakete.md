@@ -212,7 +212,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `tools/dosbox/**`; gemeinsame Dateien nur minimal und begründet.
 - **Abnahme:** Zugfolge des Remakes gleich dem Mitschnitt für die Ligaspiele von Tag 1–8 und das Pokalspiel von Tag 5; Verlauf Tag 1–8 in
   `verlauf-tag` (Szenario) mit gleichen Zuständen, soweit in der Cloud messbar; Mehrsaisonprobe; Abdrücke neu; `--schnell`.
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+- **Status:** in Arbeit (Claude Code, geplanter Lauf 15.12.2026), Draft-PR `paket/spiel-zuege`.
 
 ### Spur `approx-inventur` – Liste aller `[APPROX]` (Welle 2, R32-D3 = B)
 
