@@ -160,6 +160,7 @@ def read_trace(path: Path):
         rows.append({
             "nr": int(t[0]), "ms": int(t[1]), "fn": t[2], "cs": cs, "ip": ip,
             "args": [int(x, 16) for x in t[4].split()], "rand": int(t[5], 16), "lrandom": int(t[6]),
+            "stack": [ip, cs] + [int(x, 16) for x in t[4].split()],   # Stapelwörter ab SS:SP wie gelesen
             "ctx": bytes.fromhex(t[7] + t[8]), "ret": len(t[7]) // 2,
             "kette": kette,
             "bps": [int(x, 16) for x in t[11].split()] if len(t) > 11 else [],
@@ -205,6 +206,86 @@ def day_step(site: int) -> tuple[str, str]:
         if site >= start:
             name, scope = n, sc
     return name, scope
+
+
+# Ziel der Zufallsfunktionen im call far (9A off seg): in der Wurzel Datei-Segment:Offset (Datei 0xBFD5 bzw. 0xC037), in
+# den Overlays steht als Segment das des Overlay-Verwalters, dort zählt nur der Offset.
+FN_CALL = {"lrandom": (0x07E5, 0x099F), "random": (0x0847, 0x099F)}
+
+
+def call_ok(exe: bytes, image_end: int, f: int | None, fn: str) -> bool:
+    """Rücksprung f (Datei) folgt auf call far zur Zufallsfunktion fn."""
+    if f is None or not 5 <= f <= len(exe) or fn not in FN_CALL or exe[f - 5] != 0x9A:
+        return False
+    off, seg = struct.unpack_from("<HH", exe, f - 4)
+    return (off, seg) == FN_CALL[fn] if f < image_end else off == FN_CALL[fn][0]
+
+
+def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes) -> list[str]:
+    """Halte, deren Stapel nicht ab dem Rücksprung gelesen wurde (der Debugger meldet den Halt, Register und Stapel stammen
+    aber aus einem anderen Augenblick: nach push bp, nach weiteren push oder vor dem Rücksprung). Erkennung: die abgebildete
+    Stelle ist kein call far zur Zufallsfunktion. Korrektur in dieser Reihenfolge:
+    1. Rücksprung um 1–3 Wörter weiter auf dem Stapel (Wort 0 = alter BP usw.), wenn CS:IP dort auf einen solchen Aufruf führt.
+    2. Rücksprung nicht auf dem Stapel: Stelle aus dem Nachfolger – alle übrigen Halte vor einem Halt mit derselben Stelle und
+       demselben ersten Rahmen kommen von genau einer Stelle; die Grenzen sind die einzigen dort beobachteten, die im gelesenen
+       Stapel stehen (sonst die einzigen dort beobachteten).
+    Was so nicht eindeutig wird, bleibt ohne Abbildung. Gibt je korrigiertem Halt eine Zeile zurück."""
+    hdr = mapper.hdr
+    good = [rows[k]["fn"] in FN_CALL and call_ok(exe, mapper.image_end, mapped[k][0], rows[k]["fn"]) for k in range(len(rows))]
+    by_key: dict[tuple, list[int]] = {}
+    for k, r in enumerate(rows):
+        if good[k]:
+            by_key.setdefault((r["cs"], r["ip"]), []).append(k)
+    nwords = {"lrandom": 4, "random": 2}
+    fixes = []
+
+    def take(k: int, cs: int, ip: int, args: list[int], f: int, how: str, src: int | None):
+        r = rows[k]
+        r["cs"], r["ip"], r["args"] = cs, ip, args
+        if src is not None:
+            r["ctx"], r["ret"] = rows[src]["ctx"], rows[src]["ret"]
+        mapped[k] = (f, how, [f])
+
+    for k, r in enumerate(rows):
+        fn = r["fn"]
+        if fn not in FN_CALL or good[k]:
+            continue
+        st, done = r["stack"], False
+        for s in (1, 2, 3):
+            if s + 2 + nwords[fn] > len(st):
+                break
+            ip, cs = st[s], st[s + 1]
+            near = min(by_key.get((cs, ip), []), key=lambda j: abs(j - k), default=None)
+            if near is not None:
+                f = mapped[near][0]
+            else:   # Wurzel: rechnerisch
+                f = cs * 16 + ip - mapper.load * 16 + hdr
+            if call_ok(exe, mapper.image_end, f, fn):
+                take(k, cs, ip, st[s + 2:s + 2 + nwords[fn]], f, f"Stapel +{s}", near)
+                fixes.append(f"Nr {r['nr']}: Rücksprung {s} {'Wort' if s == 1 else 'Wörter'} weiter, {cs:04X}:{ip:04X} → 0x{f - 5:05X}")
+                done = True
+                break
+        if done or k + 1 >= len(rows):
+            continue
+        n = rows[k + 1]
+        key = (n["cs"], n["ip"], n["kette"][0][:2] if n["kette"] else None)
+        preds = [j - 1 for j in range(1, len(rows)) if j != k + 1 and j - 1 != k and good[j - 1] and rows[j - 1]["fn"] == fn
+                 and (rows[j]["cs"], rows[j]["ip"], rows[j]["kette"][0][:2] if rows[j]["kette"] else None) == key]
+        sites = {(rows[j]["cs"], rows[j]["ip"]) for j in preds}
+        if len(sites) != 1:
+            continue
+        cand = {tuple(rows[j]["args"][:nwords[fn]]) for j in preds}
+        inside = [c for c in cand if any(tuple(st[i:i + len(c)]) == c for i in range(len(st)))]
+        args = inside[0] if len(inside) == 1 else (next(iter(cand)) if len(cand) == 1 else None)
+        if args is None:
+            continue
+        src = min(preds, key=lambda j: abs(j - k))
+        cs, ip = rows[src]["cs"], rows[src]["ip"]
+        take(k, cs, ip, list(args), mapped[src][0], "Nachfolger", src)
+        fixes.append(f"Nr {r['nr']}: Rücksprung nicht auf dem Stapel, aus dem Nachfolger {cs:04X}:{ip:04X} → "
+                     f"0x{mapped[src][0] - 5:05X} ({len(preds)} gleiche Vorgänger"
+                     + (", Grenzen im Stapel" if len(inside) == 1 else "") + ")")
+    return fixes
 
 
 def load_map(path: Path) -> dict[int, dict]:
@@ -254,6 +335,7 @@ def main() -> int:
             if (not mapped[k][2] or f in mapped[k][2]) and mapper._fits(f - r["ret"], r["ctx"], limit=8):
                 mapped[k] = (f, "Overlay (Nachbar)", [f])
                 break
+    fixes = realign(rows, mapped, mapper, exe)
     # Kette: Rücksprünge der Aufrufer (BP-Kette) auf die Datei abbilden, dazu die umschließende Funktion.
     chain_cache: dict[tuple, int | None] = {}
     fn_cache: dict[int, int | None] = {}
@@ -390,6 +472,9 @@ def main() -> int:
     unmapped = [o for o in sel if o["stelle"] == "?"]
     notmap = [o for o in sel if o["karte"] == "nein"]
     print(f"Aufrufstellen ohne Abbildung: {len(unmapped)}, nicht in der Zugkarte: {len(notmap)}")
+    print(f"Halte mit verschobenem Stapel korrigiert: {len(fixes)}")
+    for x in fixes:
+        print("  " + x)
     by_fn = Counter((o["gen"], o["funktion"] or o["stelle"]) for o in sel if o["gen"] in ("random", "lrandom"))
     print("Züge je Funktion (Generator, Funktion der Zugkarte, Anzahl):")
     for (g, fn), n in sorted(by_fn.items(), key=lambda kv: (-kv[1], kv[0])):

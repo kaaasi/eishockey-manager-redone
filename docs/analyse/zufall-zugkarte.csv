@@ -56,7 +56,7 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x07F07,0x07EF1,Basis 0x46E,umgesetzt,random,64,150,,bedingt,Transfer.PoolDistribution.cs,
 0x0888F,0x087F7,Basis 0x62C,umgesetzt,lrandom,0,4,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,216/216/177/214/207/210/216/196
 0x088BA,0x087F7,Basis 0x62C,umgesetzt,lrandom,0,100,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,41/41/27/35/45/32/40/36
-0x08944,0x087F7,Basis 0x62C,umgesetzt,lrandom,0,2621440,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,120/120/120/120/120/120/119/120
+0x08944,0x087F7,Basis 0x62C,umgesetzt,lrandom,0,2621440,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,120/120/120/120/120/120/120/120
 0x08990,0x087F7,Basis 0x62C,umgesetzt,lrandom,0,5,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,120/120/120/120/120/120/120/120
 0x089CD,0x087F7,Basis 0x62C,umgesetzt,lrandom,5,15,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,120/120/120/120/120/120/120/120
 0x08BBE,0x087F7,Basis 0x62C,umgesetzt,lrandom,0,4,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,516/597/607/609/610/599/481/547
@@ -67,12 +67,12 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x08D16,0x087F7,Basis 0x62C,umgesetzt,lrandom,5,15,,"bedingt, Schleife",CupsNational.Strength.cs;MatchEngine.Live.cs;MatchEngine.Managed.cs;MatchEngine.Minutes.cs;…,313/311/312/307/312/312/311/313
 0x09D7C,0x09D1B,Basis 0x62C,umgesetzt,lrandom,?,?,0; (b[bp+0x6])*2,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,52/52/52/0/52/52/52/52
 0x09DBE,0x09D1B,Basis 0x62C,umgesetzt,lrandom,?,?,0; ?,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,52/52/52/0/52/52/52/52
-0x09DFB,0x09D1B,Basis 0x62C,umgesetzt,lrandom,?,?,?; ?,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,104/104/104/0/104/104/104/103
+0x09DFB,0x09D1B,Basis 0x62C,umgesetzt,lrandom,?,?,?; ?,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,104/104/104/0/104/104/104/104
 0x09E85,0x09D1B,Basis 0x62C,umgesetzt,lrandom,0,2,,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,104/104/104/0/104/104/104/104
 0x09EA3,0x09D1B,Basis 0x62C,umgesetzt,lrandom,?,?,?; ?,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,27/27/32/0/30/35/28/34
 0x09F27,0x09D1B,Basis 0x62C,umgesetzt,lrandom,45,55,,"bedingt, Schleife",CupsNational.Strength.cs;CupsNational.WorldCupLoop.cs;CupsWorld.cs;FinanceMonthly.cs;…,192/192/192/0/192/192/192/192
 0x09FB9,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,?; 7,immer,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,1080/1080/1080/1080/977/967/1080/1080
-0x0A000,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,?; 7,immer,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,1080/1080/1080/1080/977/967/1080/1079
+0x0A000,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,?; 7,immer,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,1080/1080/1080/1080/977/967/1080/1080
 0x0A09F,0x09F5C,Basis 0x62C,umgesetzt,lrandom,1,2,,bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,
 0x0A0BF,0x09F5C,Basis 0x62C,umgesetzt,lrandom,1,2,,bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,1031/1026/1010/1049/434/966/988/1045
 0x0A0FC,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,1; [bp-0x8],bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,371/589/488/616/139/807/427/554
@@ -81,7 +81,7 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x0A168,0x09F5C,Basis 0x62C,umgesetzt,lrandom,1,2,,bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,363/586/487/607/139/417/424/547
 0x0A1B7,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,1; ?,bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,707/480/586/462/424/160/626/515
 0x0A1D2,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,1; [bp-0x8],bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,709/491/592/464/838/160/653/526
-0x0A1EA,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,1; [bp-0x8],bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,709/491/591/464/838/160/653/525
+0x0A1EA,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,1; [bp-0x8],bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,709/491/592/464/838/160/653/526
 0x0A210,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,0; ?,bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,253/221/354/188/727/26/302/152
 0x0A23E,0x09F5C,Basis 0x62C,umgesetzt,lrandom,0,1,,immer,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,1080/1080/1080/1080/977/967/1080/1080
 0x0A256,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,0; [bp-0x10],bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,546/522/536/570/495/493/573/541
@@ -89,7 +89,7 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x0A289,0x09F5C,Basis 0x62C,umgesetzt,lrandom,?,?,0; [bp-0x12],bedingt,LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,515/533/544/558/500/453/498/526
 0x0A39D,0x09F5C,Basis 0x62C,umgesetzt,lrandom,1,20,,"bedingt, Schleife",LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,4172/4269/4246/4146/2371/4226/4033/4202
 0x0A3D1,0x09F5C,Basis 0x62C,umgesetzt,lrandom,1,20,,"bedingt, Schleife",LiveClock.cs;MatchEngine.Live.cs;MatchEngine.Minutes.cs;MatchEngine.Original.cs;…,2605/2597/2582/2518/3113/1687/2574/2478
-0x0A58B,0x0A484,Basis 0x62C,umgesetzt,lrandom,550,850,,immer,CupsNational.WorldCupLoop.cs;GameState.Watch.cs;MatchEngine.GoalScene.cs;MatchEngine.Injuries.cs;…,301/318/308/296/228/274/282/302
+0x0A58B,0x0A484,Basis 0x62C,umgesetzt,lrandom,550,850,,immer,CupsNational.WorldCupLoop.cs;GameState.Watch.cs;MatchEngine.GoalScene.cs;MatchEngine.Injuries.cs;…,301/318/309/296/228/274/282/302
 0x0A702,0x0A484,Basis 0x62C,umgesetzt,lrandom,?,?,0; ?,bedingt,CupsNational.WorldCupLoop.cs;GameState.Watch.cs;MatchEngine.GoalScene.cs;MatchEngine.Injuries.cs;…,197/202/192/176/93/200/188/171
 0x0A736,0x0A484,Basis 0x62C,umgesetzt,lrandom,?,?,0; ?,bedingt,CupsNational.WorldCupLoop.cs;GameState.Watch.cs;MatchEngine.GoalScene.cs;MatchEngine.Injuries.cs;…,47/89/68/79/22/124/54/86
 0x0A760,0x0A484,Basis 0x62C,umgesetzt,lrandom,?,?,0; ?,bedingt,CupsNational.WorldCupLoop.cs;GameState.Watch.cs;MatchEngine.GoalScene.cs;MatchEngine.Injuries.cs;…,88/46/70/37/45/8/61/32
@@ -101,7 +101,7 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x0B398,0x0B155,Basis 0x902,umgesetzt,random,0,2,,"bedingt, Schleife",SeasonEndSummaryScreen.cs;ContractsScreen.cs;TransferDialog.cs,
 0x0C051,0x0C037,Basis 0x99F,umgesetzt,rand,,,,immer,FinanceStadium.cs;FinanceTalent.cs;FinanceYouth.cs;GameState.MainMenu.cs;…,
 0x25B06,0x25AF9,Ov 0xC0,dokumentiert,random,100,300,,immer,–,3/3/3/3/3/3/3/3
-0x25B20,0x25AF9,Ov 0xC0,dokumentiert,lrandom,0,1,,"bedingt, Schleife",–,592/524/644/469/604/795/545/852
+0x25B20,0x25AF9,Ov 0xC0,dokumentiert,lrandom,0,1,,"bedingt, Schleife",–,592/524/644/470/604/795/545/852
 0x27293,0x26F20,Ov 0xD0,umgesetzt,random,0,2,,"bedingt, Schleife",CupsWorld.cs;FinanceInbox.cs;FinancePremiums.cs;FinanceSponsors.cs;…,
 0x272A4,0x26F20,Ov 0xD0,umgesetzt,random,0,1,,"bedingt, Schleife",CupsWorld.cs;FinanceInbox.cs;FinancePremiums.cs;FinanceSponsors.cs;…,
 0x2750E,0x26F20,Ov 0xD0,umgesetzt,random,18,25,,"bedingt, Schleife",CupsWorld.cs;FinanceInbox.cs;FinancePremiums.cs;FinanceSponsors.cs;…,
@@ -134,7 +134,7 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x3496B,0x3489D,Ov 0xE8,umgesetzt,random,1,?,1; b[bp-0x2],"bedingt, Schleife",CupsDeb.cs;GameState.AddManager.Swap.cs;OriginalImport.Cups.cs;DebCupDrawLive.cs;…,0/0/0/0/0/0/20/0
 0x34A2A,0x3489D,Ov 0xE8,umgesetzt,random,0,?,0; b[bp-0x2]-1,"bedingt, Schleife",CupsDeb.cs;GameState.AddManager.Swap.cs;OriginalImport.Cups.cs;DebCupDrawLive.cs;…,
 0x34DA7,0x34B76,Ov 0xE8,umgesetzt,random,0,7,,"bedingt, Schleife",Cups.Tiebreak.cs;Cups.cs;CupsDeb.cs;GameState.AddManager.Swap.cs;…,
-0x358C2,0x35818,Ov 0xF0,umgesetzt,lrandom,0,12,,bedingt,CupsNational.Lineup.InMatch.cs;CupsNational.WorldCupLoop.cs;MatchEngine.GoalScene.cs;MatchEngine.LRandom.cs;…,2163/2164/2158/2167/1955/1944/2173/2165
+0x358C2,0x35818,Ov 0xF0,umgesetzt,lrandom,0,12,,bedingt,CupsNational.Lineup.InMatch.cs;CupsNational.WorldCupLoop.cs;MatchEngine.GoalScene.cs;MatchEngine.LRandom.cs;…,2163/2164/2159/2167/1955/1944/2173/2165
 0x358DD,0x35818,Ov 0xF0,umgesetzt,lrandom,?,?,0; (110)-[bp-0xe],bedingt,CupsNational.Lineup.InMatch.cs;CupsNational.WorldCupLoop.cs;MatchEngine.GoalScene.cs;MatchEngine.LRandom.cs;…,2006/2019/1994/2002/1797/1787/1994/1975
 0x35921,0x35818,Ov 0xF0,umgesetzt,lrandom,0,15,,bedingt,CupsNational.Lineup.InMatch.cs;CupsNational.WorldCupLoop.cs;MatchEngine.GoalScene.cs;MatchEngine.LRandom.cs;…,171/155/182/172/169/160/190/185
 0x35A0D,0x35818,Ov 0xF0,umgesetzt,lrandom,0,3,,bedingt,CupsNational.Lineup.InMatch.cs;CupsNational.WorldCupLoop.cs;MatchEngine.GoalScene.cs;MatchEngine.LRandom.cs;…,188/166/199/192/176/173/206/208
@@ -180,7 +180,7 @@ adresse,funktion,bereich,status,generator,lo,hi,ausdruck,bedingung,remake,dosbox
 0x39F60,0x39DEC,Ov 0xF8,umgesetzt,random,0,4,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,3/3/3/3/0/0/3/3
 0x39F72,0x39DEC,Ov 0xF8,umgesetzt,random,0,2,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,
 0x39FA7,0x39DEC,Ov 0xF8,umgesetzt,random,0,30,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,3/3/3/3/0/0/3/3
-0x39FD9,0x39DEC,Ov 0xF8,umgesetzt,random,0,2,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,3/3/3/3/0/0/3/2
+0x39FD9,0x39DEC,Ov 0xF8,umgesetzt,random,0,2,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,3/3/3/3/0/0/3/3
 0x3A05D,0x39DEC,Ov 0xF8,umgesetzt,random,0,4,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,3/3/3/3/0/0/3/3
 0x3A06F,0x39DEC,Ov 0xF8,umgesetzt,random,0,2,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,1/1/1/1/0/0/1/1
 0x3A09C,0x39DEC,Ov 0xF8,umgesetzt,random,0,3,,"bedingt, Schleife",CupsNational.WorldCupLoop.cs;FinanceYouth.cs;GameState.Manager.cs;SeasonFlow.YouthAfterMenus.cs,3/3/3/3/0/0/3/3

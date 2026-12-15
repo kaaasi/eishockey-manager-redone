@@ -295,11 +295,22 @@ public static class EmTrace {
       if (hit < 0) { Thread.SpinWait(200); continue; }
       uint rs = U32(linRand), ls = U32(linL);
       long ss = ram + c.Ss * 16L + (c.Sp & 0xFFFF);
-      var st = Read(ss, 16);
-      ushort rip = BitConverter.ToUInt16(st, 0), rcs = BitConverter.ToUInt16(st, 2);
+      var st = Read(ss, 22);
+      // Selten stammen SS:SP nicht aus dem Augenblick des Halts (push bp und weitere push schon ausgeführt): Rücksprung und
+      // Argumente stehen dann 1–3 Wörter weiter. Echt ist der Rücksprung, vor dem ein call far (9A) mit Ziel-Offset = IP des
+      // Haltepunkts steht; sonst bleibt Wort 0 (der Auswerter bestimmt die Stelle dann aus dem Nachfolger).
+      int sh = -1;
+      for (int s = 0; s <= 3 && sh < 0 && hit >= 2; s++) {
+        ushort ip0 = BitConverter.ToUInt16(st, 2 * s), cs0 = BitConverter.ToUInt16(st, 2 * s + 2);
+        var call = Read(ram + cs0 * 16L + ip0 - 5, 5);
+        if (call[0] == 0x9A && BitConverter.ToUInt16(call, 1) == (c.Ip & 0xFFFF)) sh = s;
+      }
+      if (sh != 0 && hit >= 2) Say(String.Format("Halt {0}: {1}", nr + 1, sh < 0 ? "Rücksprung nicht auf dem Stapel" : "Stapel um " + sh + " Wort/Wörter verschoben, korrigiert"));
+      if (sh < 0) sh = 0;
+      ushort rip = BitConverter.ToUInt16(st, 2 * sh), rcs = BitConverter.ToUInt16(st, 2 * sh + 2);
       var ctx = Read(ram + rcs * 16L + rip - 48, 64);
       var args = new StringBuilder();
-      for (int j = 4; j < 16; j += 2) { if (j > 4) args.Append(' '); args.Append(BitConverter.ToUInt16(st, j).ToString("X4")); }
+      for (int j = 4; j < 16; j += 2) { if (j > 4) args.Append(' '); args.Append(BitConverter.ToUInt16(st, 2 * sh + j).ToString("X4")); }
       nr++;
       if (hit == 0) { srands++; if (!armed && srands >= abSrand) arm(); }
       Status(status, nr);

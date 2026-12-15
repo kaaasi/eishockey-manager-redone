@@ -198,7 +198,11 @@ py -3 tools\dosbox\zuege-abgleich.py zuege-original.tsv <remake>\einzeln\tag01\z
 `mitschnitt-auswerten.py` bildet Rücksprünge auf Datei-Adressen ab (Overlays über die Codebytes), rechnet Ergebnisse nach,
 prüft die Ketten beider Ströme, ordnet jeden Zug einem Schritt der Tagesfunktion 0x54C9F zu und zählt Züge je Funktion
 (`--funktion`, Vorgabe 0x36B5D, 0x3F833, 0x39DEC, 0x3ED01). `zuege-abgleich.py` vergleicht je Bereich des Remakes die Folge
-(Strom, Grenzen) und die Ergebnisse. Mitschnitte enthalten Spielinhalt (Codebytes, Zustände): nur ins Referenz-Repo
+(Strom, Grenzen) und die Ergebnisse. Halte, deren Stapel nicht ab dem Rücksprung gelesen wurde (vor dem Rücksprung steht kein `call far` zu
+`random`/`lrandom`), korrigiert der Auswerter (Rücksprung 1–3 Wörter weiter oder Stelle aus dem Nachfolger) und listet sie unter
+„Halte mit verschobenem Stapel“; der Treiber prüft dasselbe schon bei der Aufnahme. `zugkarte-spalte.py <mitschnitt-ordner>`
+trägt die Züge je Stelle und Tag als Spalte `dosbox_tag1_8` in `docs/analyse/zufall-zugkarte.csv` ein (nach jedem Lauf von
+`zugkarte.py`; `--pruefen` nur prüfen). Mitschnitte enthalten Spielinhalt (Codebytes, Zustände): nur ins Referenz-Repo
 (`original/spielstaende/verlauf/file52/mitschnitt/`).
 
 ## Ergebnis

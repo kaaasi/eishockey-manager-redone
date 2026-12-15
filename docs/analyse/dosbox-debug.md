@@ -38,12 +38,24 @@ Züge im Abschnitt Hauptmenü → Hauptmenü nach dem Tag:
 | 5 | 1.303 | 22.603 | 881 | 22.069 | 58 | – | 72 (26 + 46) |
 | 6 | 1.922 | 23.639 | 1.426 | 23.100 | 87 | – | 94 (11 + 83) |
 | 7 | 1.868 | 25.505 | 1.046 | 24.973 | 116 | 42 | 278 (41 + 237) |
-| 8 | 1.458 | 25.985 | 906 | 25.447 | 87 | 41 | 93 (31 + 62) |
+| 8 | 1.458 | 25.985 | 906 | 25.447 | 87 | 42 | 93 (31 + 62) |
 
 Züge samt Unteraufrufen über die Aufrufkette (BP-Kette); 0x36B5D wird je Tag einmal gerufen, 0x3ED01 zweimal (zwei Manager).
 0x3F833 zieht je Tag ein Vielfaches von 29 (58, 87, 116); die Kette zeigt einen Aufruf je Tag, die Schleife darin ist nicht aufgeschlüsselt. Je Aufrufstelle und Tag stehen die Zahlen in
-`zufall-zugkarte.csv` (Spalte `dosbox_tag1_8`). Stellen mit Zügen, die die Zugkarte nicht führt: 0x07961 (Tag 4, 1 Zug),
-0x08441 (Tag 8, 1), 0x235F9 (lrandom, Tag 3 und 8, je 1) sowie 5 Züge ohne Abbildung (Rücksprung über die Overlay-Falle).
+`zufall-zugkarte.csv` (Spalte `dosbox_tag1_8`, nachgetragen mit `tools/dosbox/zugkarte-spalte.py`). Jeder Zug liegt an einer
+Stelle der Zugkarte, keiner ist ohne Abbildung.
+
+**Verschobene Halte.** Bei 9 von 216.161 Halten (Laden und Tag 1–8) stammen SS:SP und BP nicht aus dem Augenblick des Halts:
+Rücksprung und Grenzen stehen 1 Wort (`push bp` schon ausgeführt; Tag 3 Nr 9428, 11171, Tag 4 Nr 9605, Tag 8 Nr 657, 2236,
+20693) oder 2 Wörter (Tag 8 Nr 27393) weiter, oder gar nicht auf dem gelesenen Stapel (Tag 3 Nr 25994, Tag 7 Nr 20439). Früher
+ergaben sie Scheinstellen (0x235F9, 0x07961, 0x08441, die keine Aufrufe sind) und 5 Züge ohne Abbildung. Der Auswerter erkennt sie
+daran, dass vor dem Rücksprung kein `call far` zu `random`/`lrandom` steht, und nimmt den Rücksprung dort, wo ein solcher Aufruf
+davorsteht; fehlt er ganz, die Stelle aus dem Nachfolger (alle übrigen Halte vor derselben Stelle im selben Rahmen kommen von
+genau einer Stelle: 647 bzw. 79 Fälle; bei Nr 20439 stehen die Grenzen `(0, 60)` noch im Stapel). Ergebnis: Tag 3 0x0A1EA
+`lrandom(1, 3)`, 0x0A58B `(550, 850)`, 0x358C2 `(0, 12)`; Tag 4 0x25B20 `(0, 1)`; Tag 7 0x08944 `(0, 60)`; Tag 8 0x39FD9
+`random(0, 2)`, 0x0A1EA `(1, 2)`, 0x0A000 `(0, 7)`, 0x09DFB `(−3, −1)`. Der Treiber `mitschnitt.ps1` prüft dasselbe schon bei der
+Aufnahme (Meldung „Stapel um n Wörter verschoben“); die Aufnahmen Tag 1–8 sind mit dem Auswerter korrigiert, nicht neu
+aufgenommen.
 
 Schritte der Tagesfunktion 0x54C9F (Tag 1): Tagesabschluss 175, Wanderung lrandom 531, Takt 274, Listenwechsel 1, Hauptmenü 1,
 Jugend 42, Spieltag rand 1.164 / lrandom 25.260; außerhalb der Schritte 49 rand-Züge (25 an 0x548D3 in 0x544C0 zwischen Jugend
@@ -73,12 +85,12 @@ Die lrandom-Folge von Tag 1 ist samt Ergebnissen gleich (25.791 Züge). Tage 2�
 | Tag | rand Orig./Remake | erste rand-Abweichung | lrandom Orig./Remake | erste lrandom-Abweichung (Ergebnisse gleich bis) |
 |---|---|---|---|---|
 | 2 | 2.571 / 4.346 | Zug 22, Jugend 0x39F60 | 26.137 / 26.101 | Zug 129, Aufwärmen 0x25B20 `lrandom(0, 1)`, Remake `lrandom(0, 7)` |
-| 3 | 1.951 / 3.967 | Zug 22, Jugend 0x39F60 | 26.203 / 26.203 | Zug 8.520, 0x235F9 (Stelle nicht in der Zugkarte), Remake `lrandom(1, 3)` |
+| 3 | 1.951 / 3.967 | Zug 22, Jugend 0x39F60 | 26.203 / 26.203 | keine, Ergebnisse alle gleich |
 | 4 | 1.588 / 3.659 | Zug 22, Jugend 0x39F60 | 25.301 / 25.420 | Zug 129, Aufwärmen 0x25B20 |
 | 5 | 1.303 / 4.080 | Zug 36, Spieltag 0x378FC `rand(0, 24)`, Remake `rand(0, 3000)` | 22.603 / 22.784 | Zug 107, 0x09FB9 `lrandom(0, 7)`, Remake `lrandom(0, 1)` (Aufwärmen) |
 | 6 | 1.922 / 3.696 | Zug 4, 0x3F408 `rand(50, 91)`, Remake `rand(50, 133)` | 23.639 / 23.437 | Zug 142, Aufwärmen 0x25B20 |
-| 7 | 1.868 / 3.779 | Zug 22, Jugend 0x39F60 | 25.505 / 25.505 | Zug 19.134, Stelle ohne Abbildung |
-| 8 | 1.458 / 3.441 | Zug 22, Jugend 0x39F60 | 25.985 / 25.985 | Zug 1.526, 0x235F9 |
+| 7 | 1.868 / 3.779 | Zug 22, Jugend 0x39F60 | 25.505 / 25.505 | keine, Ergebnisse alle gleich |
+| 8 | 1.458 / 3.441 | Zug 22, Jugend 0x39F60 | 25.985 / 25.985 | keine, Ergebnisse alle gleich |
 
 Befunde für `spiel-zuege` und `laden-zuege` (Folgen, keine Bewertung der Ursache):
 
@@ -86,9 +98,8 @@ Befunde für `spiel-zuege` und `laden-zuege` (Folgen, keine Bewertung der Ursach
 - **Spieltag rand:** Das Remake zieht im Spieltag rund 2,7-mal so viele rand-Züge (Tag 1: 3.140 gegen 1.164). Der erste Zug
   des Originals ist `random(100, 300)` des Aufwärmens (0x25B06); dessen Ergebnis bestimmt die Zahl der `lrandom(0, 1)` danach.
   Weil das rand-Ergebnis wegen #1290 abweicht, weicht an den Tagen 2, 4, 5, 6 auch die lrandom-Folge ab dem Aufwärmen ab.
-- **0x235F9 / ohne Abbildung:** einzelne lrandom-Züge mit großen Grenzen, die die Zugkarte nicht führt; Grenzen aus dem Stapel
-  gelesen, Aufrufer über die BP-Kette (0x37F26 → 0x37190 → 0x35ED3 → 0x55039). Ob die Grenzen richtig gelesen sind (lange
-  Argumente), ist offen.
+- **lrandom an Tag 1, 3, 7, 8:** Folge samt Ergebnissen gleich (nach Korrektur der verschobenen Halte, Abschnitt 2); an den
+  Tagen 2, 4, 5, 6 weicht sie erst über das Aufwärmen ab.
 - **Tagesabschluss 0x579B2 `rand(0, 400)`** und **Takt 0x0748C** (Grenze abhängig vom Stand) weichen an Zug 12 bzw. 8 ab.
 
 ## 4. Schreiber der HOK-Felder
