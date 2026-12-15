@@ -13,8 +13,11 @@ public sealed partial class GameState
     {
         var block = w.Block("AB7B");
         // [APPROX] Gegner eines Rekords ohne Wert: an jedem Stand ein fester Satz (FILE01: 4, FILE09: 2), vermutlich der Satz des
-        // Vereins mit Datenbankindex 0.
-        block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).Fill((byte)slotOf[0]);
+        // Vereins mit Datenbankindex 0 beim Spielstart; nach einem Import die Bytes des Stands (GameState.RecordOpponentFill.cs).
+        if (_recordOpponentFill is { } fill)
+            fill.CopyTo(block, OriginalImport.RecordOpponentOffset);
+        else
+            block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).Fill((byte)slotOf[0]);
         foreach (var club in Clubs.Where(c => c.Index < OriginalImport.TeamSlots && slotOf[c.Index] < OriginalImport.TeamSlots))
         {
             var slot = slotOf[club.Index];

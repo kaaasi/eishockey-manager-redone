@@ -16,7 +16,10 @@ public static partial class OriginalImport
     public const int HeadToHeadManagers = 4;
 
     /// <summary>Tabellensatz eines Satzplatzes (DGROUP 0x825A + 0x50 · Satz) im Block 0x8257: Versatz eines DGROUP-Felds.</summary>
-    public static int TableField(int dgroup, int slot) => dgroup - 0x8257 + 0x50 * slot;
+    public static int TableField(int dgroup, int slot) => dgroup - 0x8257 + TableRecordLength * slot;
+
+    /// <summary>Länge eines Tabellensatzes (DGROUP 0x825A + 0x50 · Satz).</summary>
+    public const int TableRecordLength = 0x50;
 }
 
 public sealed partial class GameState
@@ -35,6 +38,8 @@ public sealed partial class GameState
         int? Team(int slot) => slot < clubOf.Length && clubOf[slot] < OriginalImport.TeamSlots ? clubOf[slot] : null;
 
         Array.Fill(_headToHead, HeadToHeadEmpty);
+        // Gegner der Rekorde ohne Wert: Füllwert des Spielstarts (GameState.RecordOpponentFill.cs).
+        _recordOpponentFill = block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).ToArray();
         Array.Clear(_teamRecords);
         Array.Clear(_teamRecordOpponents);
         for (var slot = 0; slot < OriginalImport.TeamSlots; slot++)

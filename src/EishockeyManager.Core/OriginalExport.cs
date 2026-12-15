@@ -120,6 +120,10 @@ public static partial class OriginalExport
             foreach (var club in order)
                 Put(club);
         }
+        // [ORIGINAL] Vereine ohne Liga in der Satzfolge des importierten Stands (GameState.NationSlots.cs), dann nach Index.
+        foreach (var club in game.OutsideSlotOrder ?? [])
+            if (club < GermanSlots)
+                Put(club);
         foreach (var club in game.Clubs.Where(c => c.Index < GermanSlots && slotOf[c.Index] < 0).Select(c => c.Index))
             Put(club);
         foreach (var club in Enumerable.Range(GermanSlots, NationalTeams.First - GermanSlots))

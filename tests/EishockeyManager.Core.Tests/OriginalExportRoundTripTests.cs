@@ -123,8 +123,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Marktplätze: Reste der Zähler“ (+0x03–0x08, +0x22–0x27) entfallen: Satz 0 und die Gegentore der Torhüter aus dem importierten
         // Stand (GameState.PoolResidue.cs), Zähler des Markt-Platzes vom Listen (Transfer.MarketCounters.cs), freie Kaderplätze
         // (GameState.SquadResidue.cs).
-        new("far:8253", 33, 0x1D, 0x1D, "Verein eines Nominierten ohne Liga im Modus „nur Weltkugel“: Satzfolge der Vereine ohne "
-            + "Liga (FILE21 Pool 153: Satz 37, Export 36) führt das Remake nicht", When.WorldOnly),
+        // Regel „far:8253 +0x1D Verein eines Nominierten (Land) bzw. ohne übernommenen Kader“ entfällt: Satzfolge der Länder ohne WM
+        // und der Vereine ohne Liga aus dem importierten Stand (GameState.NationSlots.cs).
         // Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
         // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
         // Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
@@ -155,7 +155,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // „Werbeangebote hinter der Partnerliste der Art“ und „Werbeangebote mit Betrag 0“ entfallen: Import und Export führen die
         // Bytes der Plätze ohne Angebot als Rest (Sponsoring.OfferResidue.cs).
         new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
-        new("AB7B", 0, 0, 0x1593, "Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile"),
+        // Regel „AB7B Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile“ entfällt: Serien, Rekorde und Kopf-an-Kopf der
+        // Vereine ohne Liga stimmen mit deren Satzfolge (GameState.NationSlots.cs), die Gegner ohne Rekord führt der Import
+        // (GameState.RecordOpponentFill.cs).
         new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
         // Regel „Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen“ (+0x16–0x17) entfällt: Import und Export führen
         // die Art (Player.InjuryKind, Heilung 0x7C12 lässt sie stehen) und den Verein des erloschenen Angebots (Player.OfferResidue.cs).
@@ -173,8 +175,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Folgesaison vor dem ersten Spieltag
         // Tabellensätze der Ligavereine stimmen vor dem ersten Spieltag (Bilanz 0, Ewige Werte, Platzfolgen übernommen); übrig bleiben
         // Reste der Vorsaison in Sätzen ohne Liga (FILE17 Satz 36: Punkte und Tore auswärts).
-        new("8257", 0x50, 0x00, 0x4F, "Sätze ohne Liga (36–63): Bilanzreste der Vorsaison", When.NewSeason,
-            Records: [.. Enumerable.Range(3 * GameState.ClubsPerLeague, 64 - 3 * GameState.ClubsPerLeague)]),
+        // Regel „Sätze ohne Liga (36–63): Bilanzreste der Vorsaison“ (NewSeason) entfällt: Tabellensätze der Vereine ohne Liga aus dem
+        // importierten Stand (GameState.TableResidue.cs).
         // Regel „+0xFE–0x13A Zuschauerkurve der Vorsaison“ (LaterSeason) entfällt: StadiumStatistics behält die Verlaufswerte über den
         // Saisonwechsel wie das Original (0x55A86), Import und Export übernehmen alle 22 Plätze (HokImportZuschauerkurveTests).
         // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).

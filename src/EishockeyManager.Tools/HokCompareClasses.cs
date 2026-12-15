@@ -238,6 +238,10 @@ public static class HokCompareClasses
         Set(Exact, "Tactics._minuteQuotaSaved");
         // Satzfolge der Länder ohne WM aus dem importierten Stand (GameState.NationSlots.cs).
         Set(Exact, "GameState._nationSlotOrder");
+        // Satzfolge der Vereine ohne Liga, Tabellensätze der Vereine ohne Liga und Gegner der Rekorde ohne Wert aus dem importierten
+        // Stand (GameState.NationSlots.cs, GameState.TableResidue.cs, GameState.RecordOpponentFill.cs): die Umordnung beim
+        // Saisonwechsel bildet das Remake nicht nach.
+        Set(Random, "GameState._outsideSlotOrder", "GameState._tableResidue", "GameState._recordOpponentFill");
         // Reste abgeschlossener Gruppen und Play-off-Runden (GameState.GroupResidue.cs).
         Set(Random, "GameState._groupResidue");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");

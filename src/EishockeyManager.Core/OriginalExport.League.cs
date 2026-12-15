@@ -186,6 +186,7 @@ public sealed partial class GameState
         }
         w.HeaderMatchDay = next[0];
 
+        WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (GameState.TableResidue.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.
         foreach (var club in Clubs.Where(c => slotOf[c.Index] < OriginalImport.TeamSlots))
         {
