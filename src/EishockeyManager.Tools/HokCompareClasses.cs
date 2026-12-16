@@ -255,8 +255,9 @@ public static class HokCompareClasses
         Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", "GameState._seasonEndFlagsResidue", "GameState._seasonEndFlagsSeason",
             "GameState._autoLineupResidue", "GameState._autoLineupResidueAt", "GameState._lineResidue", "GameState._messageResidue",
             "GameState._messageResiduePrint", "GameState._nationalPriceResidue");
-        // Leerer Saisonverlauf hinzugekommener Manager (GameState.HistoryEmpty.cs): Import und Export führen ihn gleich.
-        Set(Exact, "GameState._historyEmptyManagers");
+        // Leerer Saisonverlauf und Sicherung der Tabelle nach einem hinzugekommenen Manager (GameState.HistoryEmpty.cs,
+        // GameState.TableBackup.cs): Import und Export führen sie gleich.
+        Set(Exact, "GameState._historyEmptyManagers", "GameState._tableBackupCurrentSeason");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
