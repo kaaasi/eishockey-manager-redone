@@ -296,9 +296,12 @@ public class DebCupTests
             {
                 manager.Money = 10_000_000;
                 stadium.TicketPrice = price;
+                // Kapazität am Spieltag: ein Continue() kann nach dem letzten Heimspiel bis zum Saisonende laufen, wo sich das
+                // Stadion ändert (Saat 3: Heimspiel Tag 156, danach Saisonende im selben Aufruf).
+                var capacity = stadium.Capacity;
                 game.Continue();
                 var homeGames = HomeGameDays(game, club).Count;
-                expected += (long)(homeGames - counted) * stadium.Capacity * price;
+                expected += (long)(homeGames - counted) * capacity * price;
                 counted = homeGames;
                 Assert.Equal(expected, game.Finance(manager).Book.Current(FinanceCategory.Eintritt));
                 price = price % 9 + 4;

@@ -33,7 +33,9 @@ public class SeasonEndEventsAccountTests
         // nur bei 15 eine Prämie.
         // Saat 6 statt 15: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1–12 haben beide Manager
         // nur bei 6 und 7 eine Prämie.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 6);
+        // Saat 1 statt 6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1–7 haben beide Manager nur bei
+        // 1, 2 und 7 eine Prämie.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 1);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));

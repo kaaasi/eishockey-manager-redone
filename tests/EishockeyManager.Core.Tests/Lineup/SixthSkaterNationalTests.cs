@@ -118,7 +118,9 @@ public class SixthSkaterNationalTests
         // Saat 2 statt 6 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), Strafbank nach Gegentor (0x35691);
         // bei 6 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 2–4, 6, 7, 9 und 12 erfüllen 2 und 12 die Vorbedingung
         // passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(2);
+        // Saat 1 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 spielt der aktive Verein in Saison 4
+        // nie ohne Torhüter. Unter 1–7 erfüllen 1, 6 und 7 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

@@ -109,7 +109,9 @@ public class WorldCupTests
         // dem lrandom-Zyklus (Datei 0xBFD5), an der Spielvorbereitung aus den Vereinsfeldern des Managervereins (A080, Datei
         // 0x097F3–0x0984F; anderer Einsatz der Automatik) und an A838 (Play-off-Zusatzwurf, Startreihe).
         // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 wird der Manager Bundestrainer und spielt die WM (Phase bleibt ClubSeasonOver), 1 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
-        var game = Create(1, true, 30);
+        // Saat 3 statt 1 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 1 und 2 wird der Manager Bundestrainer
+        // und spielt die WM. Unter 1–6 erfüllen 3, 5, 6 die Vorbedingung. Die Probe hängt an der Saat.
+        var game = Create(3, true, 30);
         while (game.Phase == SeasonPhase.Running)
             game.Continue();
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
@@ -164,7 +166,9 @@ public class WorldCupTests
         // Manager (0x3CFA0, Datei 0x3D330); die Probe setzt gleichbleibende Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze).
         // Bei Saat 9 sperrt ein Stadionschaden die Sitzplätze (Sperre mindestens 100, Datei 0x3D083), die Kapazität am
         // Saisonende ist 0 bei 1872 gebuchtem Eintritt; Saat 10 läuft ohne Sperre.
-        var game = Create(10, true, 33, 4);
+        // Saat 2 statt 10 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 10 und 1 sperrt ein Stadionschaden die
+        // Sitzplätze. Unter 1–4 erfüllen 2, 3, 4 die Vorbedingung.
+        var game = Create(2, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

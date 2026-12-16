@@ -121,6 +121,11 @@ public static partial class MatchEngine
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
+        // [ORIGINAL] Ein Termin ohne Paarung (DEB-Pokal: alle Duelle der Runde schon entschieden) läuft nicht durch 0x36B5D:
+        // Verlauf FILE52 Tag 7 (Pokaltermin nach dem Ligaspiel, nur die Auslosung 0x3489D aus 0x34F62) – Energie der Reihen
+        // (Vereinsfelder 0x1E–0x25) und Anzeigereihe 0xA88D bleiben auf dem Stand des Ligaspiels.
+        if (fixtures.Count == 0)
+            return [];
         game.BeginMatchDayFields(); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
         var reports = new MatchReport[fixtures.Count];
         var loop = new List<int>();

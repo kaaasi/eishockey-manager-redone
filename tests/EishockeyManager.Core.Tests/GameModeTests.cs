@@ -546,8 +546,9 @@ public class GameModeTests
     // Verlängerung, Strafbank, Poolstatistik: das erste Tor der Verlängerung entscheidet (Datei 0x383DF), nach einem Gegentor mit
     // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
+    // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=3,GermanChampion=4,EuropeanCupWinner=2|1000000,400000|WorldChampion=63,CupWinner=4,GermanChampion=0,EuropeanCupWinner=4|2644219,400000|WorldChampion=63,CupWinner=3,GermanChampion=6,EuropeanCupWinner=4|2897482,400000|WorldChampion=52,CupWinner=6,GermanChampion=0,EuropeanCupWinner=4|3027196,500000|WorldChampion=52,CupWinner=3,GermanChampion=21,EuropeanCupWinner=0|2916169,500000|R22166";
+        "WorldChampion=52,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=63,CupWinner=17,GermanChampion=0,EuropeanCupWinner=0|2169347,400000|WorldChampion=52,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|1974454,500000|WorldChampion=52,CupWinner=4,GermanChampion=4,EuropeanCupWinner=4|2502436,500000|WorldChampion=55,CupWinner=3,GermanChampion=4,EuropeanCupWinner=4|3031539,400000|R27812";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

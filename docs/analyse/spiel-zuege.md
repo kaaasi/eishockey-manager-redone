@@ -45,6 +45,9 @@ ab Fortsetzung 1 (16.12.2026).
 | Spiel, Strafbank | Gegentor bei zwei Strafen: Spieler von Platz 1 zurück | Uhr von Platz 1 frei, aber Satz von Platz 0 wieder eingesetzt, Platz 1 rückt nach (0x35691, Datei 0x356D9 → 0x35706, 0x35726–0x35806; Tag 6 Nr 2342) |
 | Spiel, Verlängerung | lief nach einem Tor bis Minute 70 weiter | erstes Tor entscheidet: 0x36AAA (Heimbyte 0x5A, Liste DGROUP 0xA918/0xA928), Rest der Minute und weitere Minuten entfallen (Datei 0x383DF, 0x38206; Tag 6 Nr 25071–25074, Tag 5) |
 | Spieltag, Statistik | Poolstatistik auch für Pokal, Play-offs, Europapokal, Aufstiegsrunde | 0x18:0x114F nur aus der Minutenschleife der Ligen (Datei 0x385E0, einzige Aufrufstelle; Tag 5/6 ohne Zug an 0x04E6E/0x05112) |
+| Takt, Training | Grundbonus −3 + (Alter − 30) / 3 | −3 + (Kaderplatz +0x0E − 30) / 3, +0x0E = Tendenzwert (Datei 0x065BD–0x065CF); Diff Tag 1–8: Kondition/Technik/+0x19 und Aufstellung Tag 2, 3, 6 danach gleich (Fortsetzung 2) |
+| Spiel, Verlängerung | nach 60 Minuten entschiedene Paarungen erholten sich in den Pausen 61/66 nicht | 0x84D7(1) bei jedem Abschnitt mit Anfang ≠ 1 für alle 150 Vereinsplätze und alle Managerkader (Datei 0x37A7D–0x37A86, 0x85BB–0x8607, 0x86D6); Verlängerung in zwei Abschnitten (Datei 0x37254/0x37276); Tag 5/6 +0x1B und Vereinsfelder 0x1F–0x25 = min(e + 38, 90) (Fortsetzung 2) |
+| Pokaltermin ohne Paarung | `PlayDate` setzte Energie und Anzeigereihen zurück | kein 0x36B5D, nur die Auslosung 0x3489D aus 0x34F62 (Tag 7 Nr 26873 ff.); Vereinsfelder 0x1F–0x25 und 0xA88D bleiben vom Ligaspiel (Fortsetzung 2) |
 
 ## Offene Abweichungen
 
@@ -56,15 +59,20 @@ Keine in FILE52 Tag 1–8. Zwischenstände der Fortsetzung 1 (gelöst, Zeilen ob
 
 ## Spielzähler und Tageszustand (Teil 3, #1293)
 
-`emtool hok diff` des Remake-Tags (aus dem Original-Stand des Vortags, `verlauf-tag` + `hok export`) gegen `TAGnn.HOK`, ohne die
-Felder der Rundreise. Stand Fortsetzung 1:
+`emtool hok diff` des Remake-Tags (aus dem Original-Stand des Vortags, `verlauf-tag` + `hok export`) gegen `TAGnn.HOK`; davon
+abgezogen die Rundreise desselben Ausgangsstands (`EM_VERLAUF_OHNE_TAG=1` + `hok export` gegen den Vortag, gleiches Feld mit gleichem
+Wert). Stand Fortsetzung 2 (16.12.2026):
 
-- Spielerpool: Spiele, Tore, Vorlagen und Torhüterminuten an allen acht Tagen gleich bis auf Tag 3 (Pool 0 Tore 2 → 0).
-  Behoben: Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D aus 0x37F8B).
-- Offen, Kaderplätze Satz 4 (Transfermarkt): Spiele +0x06/+0x1C (Tag 1–4, 7, 8) und Tore (Tag 1, 8) 0 → 1 – die Marktplätze
-  des Remakes teilen den Spieler mit dem Datenbankkader, dessen Werte (eigene Quelle) der Export schreibt; im Original sind sie
-  eine Kopie.
-- Offen, Kaderplätze Satz 1 (kein Manager): Tag 3 Platz 18/24 Tore 0 → 1 im Original – vermutlich 0x541D9 „erster Satz mit
-  diesem Verein“ über einen alten Satz; dazu Pool 0 (Tag 3).
-- Offen, Tageszustand nach K.-o.-Terminen (Tag 5/6): Energie der Kaderplätze +0x1B und Vereinsfelder 0x1F–0x25 stehen im
-  Original auf 0x5A, im Remake auf dem Stand nach dem Spiel; Tag 7 umgekehrt (Verein 5/7).
+- Spielerpool: Spiele, Tore, Vorlagen und Torhüterminuten an allen acht Tagen gleich (Fortsetzung 1: nur an Ligaterminen).
+- Behoben (Fortsetzung 2): Kondition, Technik und Halbbytes +0x19 des Managerkaders (Training mit Tendenzwert), Aufstellung
+  Tag 2, 3, 6, Energie +0x1B und Vereinsfelder 0x1F–0x25 nach dem K.-o.-Termin (Tag 5/6) und nach dem leeren Pokaltermin (Tag 7),
+  0xA88D (Tag 7).
+- Offen, Kaderplätze Satz 4 (Transfermarkt): Spiele +0x06/+0x1C und Tore +0x03/+0x22 – schon die Rundreise schreibt +0x06 = 0;
+  die Marktplätze des Remakes teilen den Spieler mit dem Datenbankkader (eigene Quelle), der Export schreibt dessen Werte, im
+  Original eine Kopie, die mitzählt. Braucht Import/Export (`OriginalImport/Export*`, nicht Dateigrenze dieser Spur).
+- Offen, Kaderplätze Satz 1 (kein Manager) Platz 18/24 Tore und Pool 0 Tore 2 (ab Tag 3, auch in der Rundreise ab TAG03):
+  Tore eines Spielers ohne Poolsatz landen im Original bei Poolindex 0 und den Resten in Satz 1 (vermutlich 0x541D9 „erster
+  Satz mit diesem Verein“); Remake und Rundreise führen beides nicht.
+- Offen, Tag 5: Vereinsfelder 0x32/0x33 des Managervereins (Remake 4/9 = eine Strafe mit Restminute am Spielende, Original 5/0):
+  Stelle, an der das Original die Strafbank einer nach 60 Minuten entschiedenen Pokalpaarung leert, nicht gefunden.
+- Nicht Spur (Rundreise/Import, `hok-felder-3`): 965B Satz 0 +0x197, 5CFB +0x11–0x1F, C313 Werbeangebote +0x04–0x08 (Tag 7/8).

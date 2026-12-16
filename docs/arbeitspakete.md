@@ -214,8 +214,8 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `verlauf-tag` (Szenario) mit gleichen Zuständen, soweit in der Cloud messbar; Mehrsaisonprobe; Abdrücke neu; `--schnell`.
 - **Status:** in Arbeit, Draft-PR #1314 (Claude Code, 15./16.12.2026): Teil 1 fertig ([analyse/spiel-zuege.md](analyse/spiel-zuege.md));
   Teile 2/2b/4 für FILE52 Tag 1–8 erreicht (rand und lrandom samt Ergebnissen gleich dem Mitschnitt, auch Pokal Tag 5 und
-  K.-o.-Tag 6); Teil 3 Pool gleich, offen Kaderzähler Satz 1/4 und Tageszustand nach K.-o.-Terminen; P3 #1315;
-  Fortsetzung 2 angefordert.
+  K.-o.-Tag 6); Teil 3: Pool, Training (Tendenzwert), Aufstellung, Energie und Vereinsfelder nach K.-o.- und leerem Pokaltermin
+  gleich (Fortsetzung 2); offen Kaderzähler Satz 4 (Import/Export) und Satz 1/Pool 0, Vereinsfelder 0x32/0x33 Tag 5; P3 #1315.
 
 ### Spur `approx-inventur` – Liste aller `[APPROX]` (Welle 2, R32-D3 = B)
 

@@ -156,6 +156,7 @@ public sealed class LivespielKernLiveStepTests
                 competition, knockOut, new Own(100 * seed + i))));
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
+            RecoverDecidedPairings(a, pairs, expected);
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
             Assert.Equal(a.LiveScoreboard!.Rows.Select(RowFingerprint), b.LiveScoreboard!.Rows.Select(RowFingerprint));
             foreach (var row in b.LiveScoreboard!.Rows)
@@ -172,6 +173,35 @@ public sealed class LivespielKernLiveStepTests
         }
         if (knockOut)
             Assert.True(overtime > 0, "keine Verlängerung in der Probe");
+    }
+
+    /// <summary>
+    /// Einzige gewollte Abweichung des Termins von „Paarung für Paarung“: [ORIGINAL] die Drittelpausen 0x84D7(1) vor Minute 61 und
+    /// 66 (Datei 0x37A86, 0x37254/0x37276) gelten für alle Vereine; läuft eine Paarung des Termins in die Verlängerung, erholen
+    /// sich die nach 60 Minuten entschiedenen zweimal, bevor ihre Energie im Satz bleibt (<c>LiveMatchDay.RecoverFinished</c>,
+    /// Verlauf FILE52 Tag 5/6). Paarung für Paarung gibt es keinen gemeinsamen Termin – das Orakel holt die Pausen hier nach.
+    /// </summary>
+    private static void RecoverDecidedPairings(GameState game, IReadOnlyList<(int Home, int Away)> pairs, IReadOnlyList<MatchReport> reports)
+    {
+        if (!reports.Any(r => r.Overtime))
+            return;
+        static int Twice(int e) => MatchEngine.RecoveredEnergy(MatchEngine.RecoveredEnergy(e));
+        for (var i = 0; i < pairs.Count; i++)
+        {
+            if (reports[i].Overtime)
+                continue;
+            foreach (var index in new[] { pairs[i].Home, pairs[i].Away })
+            {
+                var club = game.Clubs[index];
+                for (var f = 0; f < Club.LineEnergyFields; f++)
+                    club.SetStoredLineEnergy(f, Twice(club.StoredLineEnergy(f)));
+                foreach (var p in club.Players)
+                {
+                    if (p.MatchEnergy is { } energy)
+                        p.RecordMatchSlot(p.PlayedLastMatch, Twice(energy));
+                }
+            }
+        }
     }
 
     /// <summary>

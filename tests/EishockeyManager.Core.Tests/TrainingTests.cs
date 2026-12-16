@@ -5,8 +5,12 @@ namespace EishockeyManager.Core.Tests;
 
 public class TrainingTests
 {
+    /// <summary>
+    /// Testspieler. Tendenzwert 30 (Kaderplatz +0x0E, Bereich 30 … 68): Grundbonus des Trainings −3 wie früher mit Alter 30
+    /// ([ORIGINAL] Datei 0x065BD–0x065CF liest +0x0E, nicht das Alter).
+    /// </summary>
     private static Player NewPlayer(PlayerRole role = PlayerRole.Forward, int age = 30, int energy = 80) =>
-        new() { Name = "TEST", Role = role, Condition = 50, Technique = 50, Form = 50, Age = age, Energy = energy };
+        new() { Name = "TEST", Role = role, Condition = 50, Technique = 50, Form = 50, Age = age, Energy = energy, TrendScore = 30 };
 
     private static TrainingPlan FreePlan()
     {

@@ -335,13 +335,16 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Plausibilitätsprüfung passiv und aktiv.
     // - Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik und
     //   Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); Sollwerte neu.
-    [InlineData(false, "193090DC12BDEC01")]
-    [InlineData(true, "085532DCCED38BC0")]
+    // - Training mit dem Tendenzwert (Datei 0x065BD), Drittelpausen für alle Vereine (0x84D7(1)), leerer Pokaltermin ohne
+    //   0x36B5D; anderer Zufallsverlauf ab dem ersten Trainingstag. Sollwerte neu und Saat 1 statt 2: bei 2 liegen die Vorlagen
+    //   im aktiven Lauf über den Spielertoren; unter 1–4 erfüllen 1 und 4 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "2474BBD648130423")]
+    [InlineData(true, "34FB882F6B0AE769")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,

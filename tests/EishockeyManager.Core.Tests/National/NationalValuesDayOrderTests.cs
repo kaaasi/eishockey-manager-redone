@@ -272,7 +272,9 @@ public class NationalValuesDayOrderTests
     // Poolschleife des Saisonendes (random(37, 42) auch für jeden Kaderplatz des Managers am Zug, Datei 0x27897; Laufbahnende
     // bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Passiv wird Verein 2 bei Saat 4 in Saison 3 nicht ernannt, bei
     // Saat 5 schon.
-    [InlineData(false, 5)]
+    // Saat 1 statt 5 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 5 gibt es in Saison 2 keine Ernennung,
+    // unter 1–3 erfüllt jede die Vorbedingung.
+    [InlineData(false, 1)]
     // Aktiv gilt Saat 4: Mit dem Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7) landet Verein 2 bei Saat 3 in Saison 2
     // trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung).
     // Saat 1 statt 4 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 4 gibt es in Saison 2 keine Ernennung, 1 erfüllt die Vorbedingung.

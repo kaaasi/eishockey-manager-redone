@@ -315,7 +315,9 @@ public sealed class LiveGameReporterUiTests
         // Verein 42 die Play-offs nur bei 1993 und 1994.
         // Saat 2001 statt 1993: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1993–2002 erreicht
         // Verein 42 die Play-offs nur bei 2001.
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 2001);
+        // Saat 1993 statt 2001 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1993–1995 erreicht Verein 42 die
+        // Play-offs bei jeder.
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 1993);
         d.Host.Game = game;
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
