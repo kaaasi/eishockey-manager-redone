@@ -258,7 +258,10 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `docs/analyse/spiel-zuege.md` – `p3-reste` ändert dort nur die genannten Stellen und rebaset nach dem Merge von `hok-tore`;
   `MatchEngine*` und `MatchGate.cs` nicht.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** offen (Go 14.12.2026, Start nach Merge von `hok-felder-3`).
+- **Status:** in Arbeit, PR #1325 (Draft). Erledigt: #1308 (Test Favorit, Rückschaltprobe rot), #1315 (am Stand `main` nicht mehr
+  reproduzierbar: Rundreise ohne `KnownLoss`-Ausnahme gleich; Ausnahme entfernt, Test ergänzt), #1272 P3-1/P3-2 (schon in
+  `be61e15`). Rest ohne Beleg im Repo: #1272 P3-3 (Straffung scheitert, Remake-Mittel 1355 gegen Original 1447 = 6,4 % offen),
+  #1221, #1305 (Mitschnitt `dosbox-debug`), #1187 (Disassembly 0x286AD ff. / Windows-Probe), #1189, #1288 (Windows-Probe).
 
 ### Spur `hok-tore` – Tor- und Spielzähler in der HOK (Welle 3, #1317, R32-E3 = B)
 
