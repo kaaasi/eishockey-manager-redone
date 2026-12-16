@@ -218,4 +218,67 @@ public class TabelleNachSpieltagTests
         Assert.Equal(AllLeagues.Length, tables);
         Assert.Equal(1, game.PlayedMatchDays);
     }
+
+    /// <summary>
+    /// „n. Platz“ der Ligaseiten im Spielablauf. [ORIGINAL] Vor den Seiten der Minute 60 rechnet und sortiert das Original die
+    /// Tabellen mit den laufenden Ständen des Termins (0x369C7(2, 0), dann 0x50B45, 0x51049, 0x052CF; Datei 0x3855F–0x386CD,
+    /// <c>docs/analyse/live-spieltag.md</c> §8); DOSBox <c>file85_skript_et_1</c>: SB ROSENHEIM „5. Platz“ = Platz der Tabelle
+    /// nach dem Spieltag. Nach Minute 20 und 40 gilt der Platz vor dem Spieltag. Regressionstest (rot vorher: Minute 60 zeigte den
+    /// Platz vor dem Spieltag, am ersten Spieltag den gespeicherten Platz der Vorsaison). Zwei Spieltage, alle drei Ligen.
+    /// </summary>
+    [GameDataFact]
+    public void LivePairings_Minute60_RankAfterMatchDay_Intermission_RankBefore()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.Game!;
+        foreach (var league in AllLeagues)
+        {
+            game.Options.ToggleReport(ReportKind.Intermission, league);
+            game.Options.ToggleReport(ReportKind.Results, league);
+        }
+        for (var matchDay = 1; matchDay <= 2; matchDay++)
+        {
+            var before = AllLeagues.ToDictionary(l => l, l => new LeaguePairingsScreen(d.Host, d.Host.Current!, l).Page!.Rows
+                .SelectMany(r => new[] { (r.Home, r.HomeRank), (r.Away, r.AwayRank) }).ToDictionary());
+            var seen = new List<(League League, int Minute, IReadOnlyList<PairingRow> Rows)>();
+            Screen? last = null;
+            d.NextDay();
+            for (var guard = 0; d.Host.Current is not MainMenuScreen; guard++)
+            {
+                Assert.True(guard < 200_000, $"kein Hauptmenü, Bildschirm {d.Host.Current?.GetType().Name}");
+                var current = d.Host.Current;
+                if (current is LeaguePairingsScreen { LiveMinute: { } minute } p && !ReferenceEquals(current, last))
+                    seen.Add((p.League, minute, p.Page!.Rows));
+                last = current;
+                switch (current)
+                {
+                    case LeaguePairingsScreen or LiveMatchScreen { WaitingForClick: true }:
+                        d.RightClick(160, 120);
+                        break;
+                    case LiveMatchScreen:
+                        d.Frame();
+                        break;
+                    default:
+                        d.Press(Key.Enter);
+                        break;
+                }
+            }
+            Assert.Equal(matchDay, game.PlayedMatchDays);
+            foreach (var league in AllLeagues)
+            {
+                var after = LeagueTable.Compute(game, league, TableView.Gesamt, matchDay).ToDictionary(r => r.Club.Index, r => r.Rank);
+                var pages = seen.Where(x => x.League == league).ToList();
+                Assert.Equal([20, 40, 60], pages.Select(x => x.Minute));
+                foreach (var (_, minute, rows) in pages)
+                {
+                    var expected = minute == 60 ? after : before[league];
+                    foreach (var r in rows)
+                        Assert.True((r.HomeRank, r.AwayRank) == (expected[r.Home], expected[r.Away]),
+                            $"{league} Tag {matchDay} Minute {minute}: {r.Home}/{r.Away} Platz {r.HomeRank}/{r.AwayRank}, " +
+                            $"erwartet {expected[r.Home]}/{expected[r.Away]}");
+                }
+            }
+        }
+    }
 }
