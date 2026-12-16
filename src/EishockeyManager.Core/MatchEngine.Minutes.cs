@@ -552,7 +552,9 @@ public static partial class OriginalMinutes
             // folgenden Minuten überspringen die Paarung (Datei 0x38206), 0x369C7 schreibt nach der Schleife das Ergebnis aus
             // der Liste zurück. Mitschnitt FILE52 Tag 6: Tor in Minute 61 (Nr 25071–25073), danach keine Strafwürfe und keine
             // Minute 62 dieser Paarung. Treffen beide in derselben Minute, gilt nur das Gasttor ([bp-0x4] = 2:
-            // Heim + 0, Gast + 1, Datei 0x383EB–0x38402).
+            // Heim + 0, Gast + 1, Datei 0x383EB–0x38402). [ORIGINAL] Das Heimtor bleibt dabei als Ereignis mit Schütze und Vorlage
+            // stehen: Die Zeile ruft 0xA484 für Heim und Gast nacheinander ohne Bedingung (Datei 0x38376, 0x383CF), und 0xA484 zählt
+            // Schütze, Vorlage und Gegentor schon beim Tor (0x541D9, 0xA3F7); nur der Endstand aus 0x36AAA lässt es weg.
             if (report.HomeGoals != homeBefore && report.AwayGoals != awayBefore)
                 report.HomeGoals = homeBefore;
             report.DecidedInOvertime = true;
