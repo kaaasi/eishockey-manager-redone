@@ -324,10 +324,9 @@ public sealed partial class GameState
                 var m = SquadSetup.Between(OriginalRandom, 20, 22);
                 var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, OriginalRandom);
                 // [ORIGINAL] Datei 0x3FD07–0x3FD37: der Bandenwurf fällt für jede Art (Mitschnitt FILE52 Tag 7, Nr 26979 random(0, 7)
-                // an 0x3FD11 vor random(1, 2) an 0x3FD44). [APPROX] Das Original legt das Ergebnis auch bei den übrigen Arten in
-                // Feld +4 ab; das Remake führt dort weiter 1 (Anzeige und Export wie bisher).
-                var drawn = SponsorRules.Boards(m, OriginalRandom);
-                var boards = kind == AdSlotKind.Bande ? drawn : 1;
+                // an 0x3FD11 vor random(1, 2) an 0x3FD44), das Ergebnis steht bei jeder Art in Feld +4 (Verlauf FILE52 TAG07:
+                // Angebot 10 und 40 mit 2). Gelesen wird es nur bei der Bande (Annahme, Anzeige, Prämie).
+                var boards = SponsorRules.Boards(m, OriginalRandom);
                 var (months, option) = SponsorRules.Duration(OriginalRandom);
                 // [ORIGINAL] Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
                 // Option; Werbebildschirm (Datei 0x2B96A–0x2B972) und Import zählen Betrag 0 als kein Angebot

@@ -276,8 +276,7 @@ public class SharedStreamOtherSourcesTests
                     continue;
                 var m = SquadSetup.Between(sim, 20, 22);
                 var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, sim);
-                var drawn = SponsorRules.Boards(m, sim);
-                var boards = kind == AdSlotKind.Bande ? drawn : 1;
+                var boards = SponsorRules.Boards(m, sim); // [ORIGINAL] bei jeder Art in +4 (Verlauf FILE52 TAG07)
                 var (months, option) = SponsorRules.Duration(sim);
                 offers.Add((kind, p, months, boards, FinanceRules.ToMarks(amount), option));
             }

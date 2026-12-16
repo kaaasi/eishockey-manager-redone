@@ -336,6 +336,12 @@ public static partial class MatchEngine
             }
             start = end;
         }
+        // [ORIGINAL] Strafbank der Managervereine leeren (Datei 0x550A0, MatchEngine.PenaltyBoxDayEnd.cs).
+        foreach (var match in matches.Where(m => !m.Forfeit))
+        {
+            EmptyManagerPenaltyBox(match.Game, match.Home, match.HomeTeam);
+            EmptyManagerPenaltyBox(match.Game, match.Away, match.AwayTeam);
+        }
         return reports;
     }
 
