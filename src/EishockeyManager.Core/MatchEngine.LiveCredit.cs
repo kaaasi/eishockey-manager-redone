@@ -58,7 +58,7 @@ public static partial class MatchEngine
             return;
         var slot = CompetitionSlots.Of(competition);
         foreach (var p in squad.Players.Where(p => p.Played))
-            p.Player.CountGame(slot);
+            p.Player.CountGame(slot, competition);
         CountedSquads.AddOrUpdate(squad, squad);
         LiveCredits.AddOrUpdate(club, new LiveCredit(team, competition));
     }

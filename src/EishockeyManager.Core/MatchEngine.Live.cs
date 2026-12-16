@@ -606,12 +606,12 @@ public static partial class MatchEngine
         {
             // S07: [ORIGINAL] schon beim Spielbeginn und beim Aufstellen im Spiel gezählt (MatchEngine.LiveCredit.cs).
             foreach (var p in squad.Players.Where(p => p.Played && !CountedAtKickOff(squad)))
-                p.Player.CountGame(p.PlayedFromBench ? InMatchSlot(competition) : slot);
+                p.Player.CountGame(p.PlayedFromBench ? InMatchSlot(competition) : slot, competition);
         }
         else
         {
             foreach (var p in lineup)
-                p.CountGame(slot);
+                p.CountGame(slot, competition);
         }
         // [ORIGINAL] Torhüterminuten (Spielerfeld 0x1F) zählt 0x874D je Minute für den eingesetzten, aufgestellten Torhüter des
         // Managervereins (Datei 0x87AE–0x87E8); gerufen nur aus der Minutenschleife der Ligen (0x28:0x68D an Datei 0x37F8B), nicht

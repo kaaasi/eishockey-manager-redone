@@ -58,8 +58,7 @@ public sealed partial class GameState
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(offset, 1);
         var day = CurrentDay;
-        LoadCounterOffset = offset - 1;
-        FinanceDay = Math.Max(FinanceDay, FinanceTarget(day)); // Stand des HOK (gesicherter Zähler), kein eigener Abschluss
+        KeepSavedLoadOffset(offset);
         LoadCounterOffset = offset;
         AdvanceFinance(day, clubDay: true); // Finanztag + 1: Zähler 218 (15. April) bzw. 219 (16. April)
         if (MatchEngine.IsDriftDay(Counter(day)))
@@ -73,6 +72,24 @@ public sealed partial class GameState
         // [ORIGINAL] Datei 0x552E3–0x55329: je Satz m < [0x386] 0x375 = 0x376, Neuaufstellung 0x426BC, dann 0x952C(m, 0).
         ApplyAutoLineups();
         UpdateManagerTeamValues();
+    }
+
+    /// <summary>
+    /// Im Menü des Markierungstags (14. April, Halt nach der Vereinssaison): [ORIGINAL] Der Tageswechsel 0x55204 hat den Zähler auf
+    /// 217 gezählt, der Tagesindex DGROUP 0xA969 zählt erst nach dem Menü 0x55350 (Datei 0x553A2) und steht beim Sichern auf 216
+    /// (FILE22, FILE44, FILE77). Nur in den Spielarten mit Vereinssaison; im Modus „nur Weltkugel“ sind Zähler und Index gleich
+    /// (FILE11, FILE18: 217/217).
+    /// </summary>
+    internal bool InMarkerDayMenu => !WorldOnly && CurrentDay == SeasonCalendar.ClubSeasonEnd + 1;
+
+    /// <summary>
+    /// Stand des HOK: Zähler und Finanztag so, wie sie gesichert sind (Versatz − 1, kein eigener Abschluss). Ein nach dem Laden eines
+    /// Markierungstag-Stands gesicherter Stand (FILE84, FILE84B: Versatz 2) trägt Zähler 218 und Datum 15.04. auch ohne erneutes Laden.
+    /// </summary>
+    internal void KeepSavedLoadOffset(int offset)
+    {
+        LoadCounterOffset = Math.Max(0, offset - 1);
+        FinanceDay = Math.Max(FinanceDay, FinanceTarget(CurrentDay));
     }
 
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>

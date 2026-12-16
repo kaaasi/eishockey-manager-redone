@@ -34,6 +34,7 @@ public sealed partial class GameState
         w.Block("CFF8")[2] = 0xFF;
         // [ORIGINAL] Unbelegte K.-o.-Plätze der WM/Endrunde 0x5D5B ff. stehen auf 0xFF (FILE01).
         w.Block("5CFB").AsSpan(0x60, 32).Fill(0xFF);
+        WriteCupSlotResidue(w); // Plätze früherer Runden (GameState.GroupResidue.cs)
         // [APPROX] Europapokal: Füllpaar je Termin (Sätze 61/63) und Platzliste 4/5 hinter den vier Teilnehmern (FILE01–FILE41).
         for (var g = 0; g < 2; g++)
             for (var d = 0; d < 6; d++)
@@ -147,6 +148,12 @@ public sealed partial class GameState
                 s[0x15] = (byte)((place.Role == PlayerRole.Goalkeeper ? 1 : place.Block + 1) | (place.Role == PlayerRole.Forward ? 0x80 : 0));
             // [APPROX] Pool +0x1D eines Nominierten zeigt das Land (FILE18).
             pool[index * OriginalSaveGame.PoolRecordLength + 0x1D] = (byte)slotOf[coach.Nation];
+            // [ORIGINAL] Pool +0x1B zählt jedes Tor mit Torindex DGROUP 0xD0BF = 0 (Datei 0x542C1–0x542F0), auch die WM-Tore, die am
+            // Satz 5 in +0x03 stehen (A628). Ein Feldspieler eines Managerkaders trägt dort also Ligatore + WM-Tore (FILE54 Pool 25
+            // R.FISCHER: Vereinsplatz 0, Satz 5 Platz 7 = 2, Pool 2); die Ligatore schreibt WriteManagerPoolStatistics.
+            if (player.Role != PlayerRole.Goalkeeper && Managers.Any(m => m.ClubIndex == club))
+                pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] =
+                    OriginalExport.Byte(pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] + s[0x03]);
             k++;
         }
     }
@@ -168,6 +175,18 @@ public sealed partial class GameState
     private void WriteMessages(OriginalSaveWriter w)
     {
         var block = w.Block("D294");
+        var pool = w.Block("far:8253");
+        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (GameState.MessageResidue.cs)
+        {
+            residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
+            for (var slot = 0; slot < MessageCapacity; slot++)
+            {
+                var r = block.AsSpan(slot * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
+                if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)
+                    pool[OriginalSaveGame.PoolRecordLength * r[2] + 0x1E] = (byte)(slot + 1);
+            }
+            return;
+        }
         var indexOf = PoolIndices();
         var k = 0;
         for (var m = 0; m < Managers.Count; m++)
@@ -180,6 +199,9 @@ public sealed partial class GameState
                 r[0] = (byte)(m | (withPlayer ? 0 : 8) | (Math.Clamp(message.DaysLeft, 1, 15) << 4));
                 r[1] = OriginalExport.Byte(message.Day + 1);
                 r[2] = (byte)(withPlayer ? indexOf[message.Player!] : 0);
+                // [ORIGINAL] Pool +0x1E = Nummer + 1 des Satzes, der den Spieler nennt (0x4B2F6 setzt, 0x4B270 löscht; FILE44 Pool 28).
+                if (withPlayer)
+                    pool[OriginalSaveGame.PoolRecordLength * indexOf[message.Player!] + 0x1E] = (byte)(k + 1);
                 var text = OriginalSaveWriter.Encode(string.Join("^", message.Lines)); // Ö = 0x99 wie FILE44 (B2)
                 text.AsSpan(0, Math.Min(text.Length, OriginalImport.MessageRecordLength - 4)).CopyTo(r[3..]);
                 k++;
@@ -218,6 +240,7 @@ public sealed partial class DebCup
         if (decidedEarly)
             w.Block("D0E4")[0] = 0;
         var swapped = !finished && counter % 2 == 1;
+        WriteSlotResidue(slots, slotOf, 2 * ties.Count + 1); // [ORIGINAL] Reste hinter dem Endbyte (DebCup.SlotResidue.cs)
         w.Block("D074")[0] = (byte)counter;
         var goals = w.Block("D014");
         var wins = w.Block("D075");
@@ -303,8 +326,13 @@ public sealed partial class WorldCup
         if (_groups.Count == 0)
             return;
         var slots = w.Block("5CFB");
+        // [ORIGINAL] Vor dem ersten K.-o.-Termin stehen dort Reste früherer Runden (Endrunde des Europapokals, Vorjahres-WM;
+        // GameState.GroupResidue.cs); ab dann schreibt die WM die Plätze und leert die des nächsten Termins (Datei 0x3119B).
         for (var i = 0; i < _slots.Length; i++)
-            slots[0x60 + i] = _slots[i] is { } c ? (byte)slotOf[c] : OriginalImport.CupSlotEnd;
+            if (_slots[i] is { } c)
+                slots[0x60 + i] = (byte)slotOf[c];
+            else if (_knockout.Count > 0)
+                slots[0x60 + i] = OriginalImport.CupSlotEnd;
         // [ORIGINAL] Tore der K.-o.-Termine in Zeile 3 (DGROUP 0x5CAB + 8 · Termin + 2 · Spiel): 0x30E7B trägt sie ein, tauscht bei
         // Gastsieg Tore und Plätze (Sieger vorn, Datei 0x310A6–0x310FA) und schiebt die Marken (+30) ins Torbyte des Siegers
         // (Datei 0x31100–0x31137); vor dem Endspiel leert es die Plätze des nächsten Termins (Datei 0x3119B). FILE20 nach dem
@@ -329,7 +357,6 @@ public sealed partial class Playoffs
     /// Siege 0xCCA4 + Platz. In der laufenden Runde nach ungerader Spielzahl getauscht (0x31505).
     /// [ORIGINAL] Marken (+30, <see cref="PlayoffSeries.Marks"/>) im Torbyte des Gastes, im fünften Spiel ohne Seriensieg des Gastes
     /// beim Heimverein (0x31701–0x31734 schiebt sie mit dem Tausch 0x316C9, den das fünfte Spiel nur bei Siegbyte 0x14 macht).
-    /// [APPROX] Das Siegbyte 0x14 des fünften Termins schreibt der Export nicht.
     /// </summary>
     internal void ExportOriginal(OriginalSaveWriter w, int[] slotOf)
     {
@@ -352,14 +379,19 @@ public sealed partial class Playoffs
             {
                 var p = pairSlots[r][i];
                 var s = _rounds[r][i];
-                var swapped = open && game % 2 == 1;
+                // [ORIGINAL] Am fünften Termin (DGROUP 0xCCA3 = 4) setzt 0x315E9 bei mehr als zwei Siegen des Gastes dessen Siegbyte auf
+                // 0x14 und tauscht die Paarung samt Spielen und Siegen (Datei 0x316A3–0x316C9 → 0x31505) – auch bei vorher entschiedener
+                // Serie (FILE22: Endspiel 3:0 für den Gast, Siege danach 0x14/0). Der Import liest den Tausch nur im Endspiel.
+                var awayWinsFinal = !open && r == round && r == pairSlots.Length - 1 && s.Wins(s.AwayClub) >= PlayoffSeries.WinsNeeded;
+                var swapped = open ? game % 2 == 1 : awayWinsFinal;
                 var (a, b) = swapped ? (p + 1, p) : (p, p + 1);
                 slots[0x40 + a] = (byte)slotOf[s.HomeClub];
                 slots[0x40 + b] = (byte)slotOf[s.AwayClub];
-                if (r != round)
-                    continue;
-                wins[a] = (byte)s.Wins(s.HomeClub);
-                wins[b] = (byte)s.Wins(s.AwayClub);
+                if (r == round)
+                {
+                    wins[a] = (byte)s.Wins(s.HomeClub);
+                    wins[b] = awayWinsFinal ? OriginalImport.PlayoffAwayWinsMark : (byte)s.Wins(s.AwayClub);
+                }
                 for (var g = 0; g < DatesPerRound; g++)
                 {
                     if (g >= s.Games.Count)
@@ -371,10 +403,12 @@ public sealed partial class Playoffs
                     var m = s.Games[g];
                     var homeFirst = m.Home == s.HomeClub;
                     // [ORIGINAL] Im Original steht der Penaltytreffer im Ergebnis (kein Gleichstand, Import: „Gleichstand zählt für den
-                    // Gast“ nur zur Sicherheit). [APPROX] Ein Remake-Spiel mit Gleichstand und Penaltysieger bekommt dessen Treffer dazu.
+                    // Gast“ nur zur Sicherheit). [ORIGINAL] Ein Gleichstand mit Sieg des Gastes bleibt stehen (A706, FILE77: Halbfinale
+                    // Spiel 4 4:4, Platz 8 gewinnt als Gast, 0x3166E). [APPROX] Gewinnt der Heimverein ein Remake-Spiel mit Gleichstand
+                    // im Penaltyschießen, bekommt er den Treffer dazu, sonst läse der Import den Gast als Sieger.
                     var (hg, ag) = (m.HomeGoals, m.AwayGoals);
-                    if (hg == ag && m.PenaltyWinner is { } pw)
-                        (hg, ag) = pw == m.Home ? (hg + 1, ag) : (hg, ag + 1);
+                    if (hg == ag && m.PenaltyWinner == m.Home)
+                        hg++;
                     var (fg, sg) = homeFirst ? (hg, ag) : (ag, hg);
                     var marks = 30 * s.MarksOf(g);
                     // Gast trägt die Marken nach dem Tausch; das fünfte Spiel tauscht nur, wenn der Gast damit die Serie gewinnt.
@@ -409,11 +443,10 @@ public sealed partial class RelegationGroup
             {
                 pairs[at + 2 * p] = (byte)slotOf[matches[p].Home];
                 pairs[at + 2 * p + 1] = (byte)slotOf[matches[p].Away];
-                if (Results.FirstOrDefault(r => r.MatchDay == d + 1 && r.Home == matches[p].Home && r.Away == matches[p].Away) is { } res)
-                {
-                    goals[at + 2 * p] = OriginalExport.Byte(res.HomeGoals);
-                    goals[at + 2 * p + 1] = OriginalExport.Byte(res.AwayGoals);
-                }
+                // [ORIGINAL] Tore nicht ausgetragener Termine 0 (Auslosung Datei 0x30786), kein Rest (GameState.GroupResidue.cs).
+                var res = Results.FirstOrDefault(r => r.MatchDay == d + 1 && r.Home == matches[p].Home && r.Away == matches[p].Away);
+                goals[at + 2 * p] = res is null ? (byte)0 : OriginalExport.Byte(res.HomeGoals);
+                goals[at + 2 * p + 1] = res is null ? (byte)0 : OriginalExport.Byte(res.AwayGoals);
             }
         }
         OriginalExportGroup.WriteTable(w, slotOf, 1, group, Clubs, Table(clubs));
@@ -437,11 +470,10 @@ internal static class OriginalExportGroup
                 pairs[at + 2 * p] = (byte)slotOf[plan[p].Home];
                 pairs[at + 2 * p + 1] = (byte)slotOf[plan[p].Away];
                 var index = d * plan.Count + p;
-                if (index < cup.Results.Count)
-                {
-                    goals[at + 2 * p] = OriginalExport.Byte(cup.Results[index].HomeGoals);
-                    goals[at + 2 * p + 1] = OriginalExport.Byte(cup.Results[index].AwayGoals);
-                }
+                // [ORIGINAL] Die Auslosung 0x30427 setzt die Tore aller Termine auf 0 (Datei 0x30786); unter einer laufenden Gruppe
+                // steht also kein Rest (GameState.GroupResidue.cs).
+                goals[at + 2 * p] = index < cup.Results.Count ? OriginalExport.Byte(cup.Results[index].HomeGoals) : (byte)0;
+                goals[at + 2 * p + 1] = index < cup.Results.Count ? OriginalExport.Byte(cup.Results[index].AwayGoals) : (byte)0;
             }
         }
         WriteTable(w, slotOf, competition, group, cup.Teams, cup.Table(clubs));

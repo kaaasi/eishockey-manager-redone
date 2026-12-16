@@ -128,7 +128,7 @@ public static class HokCompareClasses
             // Merker des Remakes „Saisonstatistik schon gebucht“: das HOK führt keine Saisonhistorie (History N), der Import setzt −1.
             "GameState.StatisticsRecordedSeason",
             // Ausgangsreihenfolge der Tabelle aus einem Import vor dem ersten Spieltag: wirkt nur über die Tabelle (verglichen).
-            "GameState._importedPlaceList", "GameState._importedPlaceListSeason",
+            "GameState._importedPlaceList", "GameState._importedPlaceListSeason", "GameState._importedPlaceListPlayed",
             // Titelträger der Vorsaison aus einem Import: wirkt nur über Export und Europapokal-Teilnehmer (verglichen).
             "GameState._importedTitleHolders", "GameState._importedTitleHoldersSeason",
             "GameSetup.DebCup", "GameOptions.ManagerDayMinuteLoop", "ManagerSetup.Head",
@@ -229,6 +229,35 @@ public static class HokCompareClasses
         // Tore des letzten Freundschaftsspiels DGROUP 0x5CAB, Reste freigegebener Markt-Plätze (folgen den Angeboten).
         Set(Random, "Club._lineEnergy", "GameState._shownRowHome", "GameState._debCupRunnerUp", "Manager._storedManagerValue",
             "GameState._friendlyResidue", "GameState._nationalPowerPlayResidue", "GameState._friendlyRow", "TransferMarket._marketResidue");
+        // Reste der Poolsätze und der Angebotstabelle, zuletzt berechnete Einnahmen 965B+0x197 (GameState.PoolResidue.cs,
+        // Sponsoring.OfferResidue.cs, ManagerFinance.LastIncome.cs): folgen Namen, Angeboten und Konto.
+        Set(Random, "GameState._poolResidue", "GameState._squadResidue", "DebCup._slotResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds",
+            "TransferListing.SlotGames", "TransferListing.SlotGoals", "TransferListing.SlotContract");
+        Set(Exact, "GameState._poolResidueKept");
+        // Umrechnung der Minuten-Vorgabe, gesichert beim Verlassen des Taktikbildschirms (Squad.Tactics.QuotaSaved.cs).
+        Set(Exact, "Tactics._minuteQuotaSaved");
+        // Satzfolge der Länder ohne WM aus dem importierten Stand (GameState.NationSlots.cs).
+        Set(Exact, "GameState._nationSlotOrder");
+        // Satzfolge der Vereine ohne Liga, Tabellensätze der Vereine ohne Liga und Gegner der Rekorde ohne Wert aus dem importierten
+        // Stand (GameState.NationSlots.cs, GameState.TableResidue.cs, GameState.RecordOpponentFill.cs): Tabellensätze und Gegner
+        // ordnet der Saisonwechsel im Remake nicht um, die Satzfolge über die Paare des Oberliga-Austauschs.
+        Set(Random, "GameState._outsideSlotOrder", "GameState._outsideSlotOrderSeason", "GameState._tableResidue", "GameState._recordOpponentFill");
+        // Felder vom letzten Länderspiel in den Sätzen der Länder (GameState.NationRecordResidue.cs).
+        Set(Random, "GameState._nationRecordResidue");
+        // Reste abgeschlossener Gruppen und Play-off-Runden (GameState.GroupResidue.cs).
+        Set(Random, "GameState._groupResidue");
+        // Erreichte DEB-Pokalrunde 965B+0xE6 aus dem importierten Stand (GameState.DebCupReached.cs): folgt dem Pokal; Schlüssel der
+        // Bestenliste DGROUP 0x256 (GameState.HighscoreKey.cs): einmal gesetzt, gleich in beiden Ständen.
+        Set(Random, "GameState._debCupReachedResidue", "GameState._debCupRoundAtImport", "GameState._debCupReachedSeason");
+        Set(Exact, "GameState._importedHighscoreKey");
+        // Reste des importierten Stands, die nur bis zum nächsten Tag bzw. zur Saisonwende gelten (GameState.PairsResidue.cs,
+        // GameState.SeasonEndFlags.cs, GameState.AutoLineupResidue.cs, GameState.LineResidue.cs, GameState.MessageResidue.cs).
+        Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", "GameState._seasonEndFlagsResidue", "GameState._seasonEndFlagsSeason",
+            "GameState._autoLineupResidue", "GameState._autoLineupResidueAt", "GameState._lineResidue", "GameState._messageResidue",
+            "GameState._messageResiduePrint", "GameState._nationalPriceResidue");
+        // Leerer Saisonverlauf und Sicherung der Tabelle nach einem hinzugekommenen Manager (GameState.HistoryEmpty.cs,
+        // GameState.TableBackup.cs): Import und Export führen sie gleich.
+        Set(Exact, "GameState._historyEmptyManagers", "GameState._tableBackupCurrentSeason");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
@@ -248,11 +277,11 @@ public static class HokCompareClasses
             "Player.PurchasePrice", "Player.Role", "Player._roleValue"); // K11: Pool +0x18, fest am Poolplatz (Datei 0x5B3BB–0x5B49D)
         Set(Random, "Player.Assists", "Player.ClubGamesCarry", "Player.ClubCupGamesCarry", "Player.ClubEuropeGamesCarry",
             "Player.ClubGoalsCarry", "Player.ClubCupGoalsCarry", "Player.ClubEuropeGoalsCarry", "Player.CupGames",
-            "Player.EuropeGames", "Player.CupGoals", "Player.EuropeGoals", "Player.Games", "Player.GoalieMinutes", "Player.Goals",
+            "Player.EuropeGames", "Player.PlayoffGames", "Player.CupGoals", "Player.EuropeGoals", "Player.Games", "Player.GoalieMinutes", "Player.Goals",
             "Player.GoalsAgainst", "Player.InjuredGames", "Player.InjuryKind", "Player.Penalties2", "Player.Penalties5", "Player.PoolForm",
             "Player.PoolCondition", "Player.PoolTechnique", "Player.PlayedLine", "Player.LastLine",
             "Player._matchEnergy", "Player._playedLastMatch", // Kaderplatz +0x1B/+0x1A Bit 7 vom letzten Spiel (Player.MatchEnd.cs)
-            "Player.Trend", "Player.TrendControl", "Player.TrendScore", "Player.UnsolicitedOffer");
+            "Player.Trend", "Player.TrendControl", "Player.TrendScore", "Player._unsolicitedOffer", "Player.OfferClubResidue");
         Set(Range(15), "Player.Condition", "Player.Form");
         Set(Range(10), "Player.Technique");
         Set(Range(2), "Player.Talent");

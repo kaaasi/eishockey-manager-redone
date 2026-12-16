@@ -181,9 +181,11 @@ public class RngTwinProbeTests
     // Club.WatchMode/WatchedLive (Markierung zum Zusehen, neu im Zustand) stehen nicht im Abdruck, damit
     // die Abdrücke vergleichbar bleiben; die Spielwirkung (Reihen der Live-Anzeige) prüft ZusehenWatchTests.
     // Manager.OneSeasonFlag (A847, Managerbyte 0x9744, nur Bestenliste) steht nicht im Abdruck.
+    // Player.PlayoffGames und PoolLeagueGames (Spiele in Play-offs und Aufstiegsrunde, Pool +0x1C) stehen nicht im Abdruck: Teil der
+    // Ligaspiele, die als Games schon darin stehen; der Spielverlauf liest sie nur beim neuen Kaderplatz (Squad.SlotValues.cs).
     private static readonly HashSet<string> Excluded =
         ["Id", "DressedCount", "LeaguePenaltyMinutes", "InsurancePremiumThirds", "InsuranceLocked", "PurchasePrice", "InjuryKind",
-         "InjuryName", "HasNewMessage", "WatchMode", "WatchedLive", "OneSeasonFlag"];
+         "InjuryName", "HasNewMessage", "WatchMode", "WatchedLive", "OneSeasonFlag", "PlayoffGames", "PoolLeagueGames"];
 
     /// <summary>
     /// Umbenannte Felder stehen unter ihrem alten Namen im Abdruck, damit die Abdrücke vergleichbar bleiben:

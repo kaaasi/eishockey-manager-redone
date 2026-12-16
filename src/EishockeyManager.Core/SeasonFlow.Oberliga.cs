@@ -45,6 +45,14 @@ public sealed partial class GameState
     /// </remarks>
     public IReadOnlyList<int> OutsidePlaces()
     {
+        // [ORIGINAL] Importierter Stand: Plätze 36–47 aus dem Stand (GameState.NationSlots.cs), danach die Saisonwechsel ab dem Import.
+        if (_outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
+        {
+            var kept = imported.ToArray();
+            foreach (var record in History.Where(r => r.Season >= _outsideSlotOrderSeason))
+                ApplyOberligaPairs(record, kept);
+            return kept;
+        }
         var firstSeason = History.Count > 0
             ? History[0].FinalTables.Values.SelectMany(t => t).ToHashSet()
             : Clubs.Where(c => c.League is not null).Select(c => c.Index).ToHashSet();

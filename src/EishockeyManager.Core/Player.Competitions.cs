@@ -47,6 +47,18 @@ public sealed partial class Player
     /// <summary>Saisonspiele im Europapokal (Kaderplatz +0x08), Teil von <see cref="Games"/>.</summary>
     public int EuropeGames { get; set; }
 
+    /// <summary>
+    /// Saisonspiele in Play-offs und Aufstiegsrunde, Teil der Ligaspiele (+0x06). [ORIGINAL] Der Play-off-Tag ruft den Spieltagsablauf mit
+    /// Wettbewerb 4 bzw. 0xC (Datei 0x31A28/0x31A3C → 0x31AC5); die Spielabrechnung 0x544C0 zählt dann +0x06/+0x1C (Argument ≠ 1, 8),
+    /// Pool +0x1C aber nur bei Wettbewerb 0 (Datei 0x5492E–0x54948). A706, FILE77 (Aufstiegsrunde gespielt): Kaderplatz +0x06 = 50,
+    /// Pool +0x1C = 44. [APPROX] Der Import setzt Kaderplatz +0x06 − Pool +0x1C; in gepatchten Ständen kann das negativ sein (A706:
+    /// SOLBACH auf einem Kaderplatz ohne Spiele, Pool +0x1C = 44).
+    /// </summary>
+    public int PlayoffGames { get; set; }
+
+    /// <summary>Ligaspiele ohne Play-offs und Aufstiegsrunde (Pool +0x1C eines Spielers mit Kaderplatz).</summary>
+    public int PoolLeagueGames => Math.Max(0, SeasonGames(CompetitionSlot.League) - PlayoffGames);
+
     /// <summary>Saisontore im DEB-Pokal (Kaderplatz +0x04), Teil von <see cref="Goals"/>.</summary>
     public int CupGoals { get; set; }
 
@@ -110,6 +122,14 @@ public sealed partial class Player
             EuropeGames++;
     }
 
+    /// <summary>Ein Spiel zählen; Play-offs und Aufstiegsrunde zusätzlich in <see cref="PlayoffGames"/>.</summary>
+    public void CountGame(CompetitionSlot slot, MatchCompetition competition)
+    {
+        CountGame(slot);
+        if (slot == CompetitionSlot.League && competition is MatchCompetition.Playoff or MatchCompetition.Relegation)
+            PlayoffGames++;
+    }
+
     /// <summary>Ein Tor in einem Wettbewerb zählen (Summe und Wettbewerbsfeld).</summary>
     public void CountGoal(CompetitionSlot slot)
     {
@@ -151,5 +171,5 @@ public sealed partial class Player
     }
 
     /// <summary>Saisonzähler je Wettbewerb auf 0 (mit <see cref="Games"/>/<see cref="Goals"/>).</summary>
-    internal void ResetCompetitionCounters() => CupGames = EuropeGames = CupGoals = EuropeGoals = 0;
+    internal void ResetCompetitionCounters() => CupGames = EuropeGames = CupGoals = EuropeGoals = PlayoffGames = 0;
 }

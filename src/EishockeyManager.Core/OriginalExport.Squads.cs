@@ -13,8 +13,9 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
-    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19 und +0x1E
-    ///   bleiben 0 (ungedeutet).</item>
+    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19 und die Bytes
+    ///   hinter dem Namen trägt danach <see cref="WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
+    ///   <see cref="WriteMessages"/>.</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
     ///   im Managerkader aus dem Kaderplatz (<see cref="WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
@@ -82,10 +83,16 @@ public sealed partial class GameState
                 break;
             if (!indexOf.TryGetValue(listing.Player, out var index))
                 continue;
-            WriteMarketSlot(squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
-                OriginalSaveGame.SquadSlotLength), listing, index, slotOf);
+            var marketSlot = squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
+                OriginalSaveGame.SquadSlotLength);
+            WriteMarketSlot(marketSlot, listing, index, slotOf);
             if (listing.Seller is { } seller && Managers.ToList().IndexOf(seller) is var m and >= 0)
+            {
                 pool[index * OriginalSaveGame.PoolRecordLength + 0x1A] = (byte)m;
+                // [ORIGINAL] Angebot eines Managers: Der Platz kommt aus dem Kader (A380), der Poolsatz trägt die Zähler wie im Kader
+                // (FILE26 Pool 99: 1 Tor, 3 Spiele wie Markt-Platz 7).
+                WriteManagerPoolStatistics(pool, index, listing.Player, marketSlot);
+            }
             k++;
         }
         // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, Transfer.MarketResidue.cs).
@@ -98,6 +105,13 @@ public sealed partial class GameState
     private void WriteMarketSlot(Span<byte> s, TransferListing listing, int index, int[] slotOf)
     {
         WriteSlot(s, listing.Player, index, slotOf, null);
+        // [ORIGINAL] Zähler des Markt-Platzes vom Listen, der Poolsatz zählt weiter (Transfer.MarketCounters.cs).
+        if (listing.SlotGoals >= 0)
+            s[0x03] = (byte)listing.SlotGoals;
+        if (listing.SlotGames >= 0)
+            s[0x06] = (byte)listing.SlotGames;
+        if (listing.FromPool)
+            s[0x0B] = (byte)listing.SlotContract; // [ORIGINAL] 0xFF nach dem Saisonende (Transfer.MarketContract.cs)
         s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
         // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
         if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
@@ -220,15 +234,16 @@ public sealed partial class GameState
     /// Pool +0x1B Tore und +0x1C Spiele eines Spielers im Managerkader. [ORIGINAL] Die Spielabrechnung 0x544C0 zählt je Spiel der
     /// Liga (Wettbewerb 0) neben dem Kaderplatz +0x06 auch Pool +0x1C hoch (Datei 0x54937–0x54948), ein Tor zählt am Poolsatz +0x1B
     /// (Datei 0x542AC–0x542F0, ebenfalls nur Wettbewerb 0); an allen Ständen FILE01–FILE93 und im Verlauf FILE52 TAG01–08 gleich Kaderplatz +0x06 bzw. +0x03 (Ligatore
-    /// der Feldspieler). [APPROX] Beim Torhüter bleibt +0x1B 0: Gegentore kopiert erst die Rangliste 0x25E30 (Datei 0x25E6E, gekappt
-    /// auf 99, FILE44/FILE84).
+    /// der Feldspieler). Beim Torhüter kopiert erst die Rangliste 0x25E30 die Gegentore nach +0x1B (Datei 0x25E6E, gekappt auf 99,
+    /// FILE39–FILE43 Pool 3: 99); eine Anzeige, die das Remake nicht nachbildet (AGENTS.md §4). [APPROX] Der Export schreibt den Wert
+    /// des importierten Stands (<see cref="KeptPoolByte"/>), ohne Import 0. Spiele in Play-offs und Aufstiegsrunde zählen nur am
+    /// Kaderplatz (<see cref="Player.PlayoffGames"/>).
     /// </summary>
-    private static void WriteManagerPoolStatistics(byte[] pool, int index, Player p, ReadOnlySpan<byte> slot)
+    private void WriteManagerPoolStatistics(byte[] pool, int index, Player p, ReadOnlySpan<byte> slot)
     {
         var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
-        if (p.Role != PlayerRole.Goalkeeper)
-            e[0x1B] = slot[0x03];
-        e[0x1C] = slot[0x06];
+        e[0x1B] = p.Role != PlayerRole.Goalkeeper ? slot[0x03] : KeptPoolByte(index, 0x1B);
+        e[0x1C] = OriginalExport.Byte(slot[0x06] - p.PlayoffGames);
     }
 
     /// <summary>Kaderplatz (0x34 Byte) aus einem Spieler; Umkehrung von <c>ApplySlot</c>.</summary>
@@ -261,13 +276,17 @@ public sealed partial class GameState
         {
             flags |= 0x02;
             s[0x0D] = OriginalExport.Byte(p.InjuredGames);
-            s[0x17] = OriginalExport.Byte(p.InjuryKind);
         }
+        // [ORIGINAL] Art der letzten Verletzung, auch nach der Heilung (0x7C12 lässt +0x17 stehen; Player.InjuryKind).
+        if (p.InjuryKind >= 0)
+            s[0x17] = OriginalExport.Byte(p.InjuryKind);
         if (p.UnsolicitedOffer is { } offer && club is not null)
         {
             flags |= 0x40;
             s[0x16] = (byte)slotOf[offer.Index];
         }
+        else if (club is not null && p.OfferClubResidue is { } former)
+            s[0x16] = (byte)slotOf[former.Index]; // [ORIGINAL] Verein eines erloschenen Angebots (Player.OfferResidue.cs)
         s[0x09] = (byte)flags;
         s[0x0B] = OriginalExport.Byte(p.ContractYears);
         if (club is not null && p.OnLoan && p.Loan is { } loan)

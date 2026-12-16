@@ -55,8 +55,12 @@ public sealed partial class GameState
         var offers = w.Block("C313");
         for (var k = 0; k < 5; k++)
         {
-            for (var p = 0; p < 10; p++)
+            for (var p = 0; p < Sponsoring.OfferSlots; p++)
+            {
+                // Plätze ohne Angebot: Rest des zuletzt dort stehenden Angebots (Sponsoring.OfferResidue.cs).
+                sponsoring.CopyOfferResidue(k, p, offers.AsSpan(0x1F4 * m + 0x64 * k + 10 * p, Sponsoring.OfferLength));
                 offers[0x1F4 * m + 0x64 * k + 10 * p + 7] = (byte)p; // [ORIGINAL] Logo = Partner, auch ohne Angebot (FILE01)
+            }
             if (!sponsoring.Offers.TryGetValue(OriginalImport.OfferKind(k), out var byPartner))
                 continue;
             foreach (var (p, o) in byPartner)

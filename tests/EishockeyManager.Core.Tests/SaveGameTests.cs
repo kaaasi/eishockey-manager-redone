@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(71, SaveGame.SchemaVersion);
+        Assert.Equal(72, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -95,7 +95,17 @@ public class SaveGameTests
     // 70 GameState.Random entfällt; Computerkader-Ströme (ComputerSquadSource) aus OriginalRandom.
     // 71 Felder vom Spielende: Tactics._matchLineMode, _matchFavorite, _matchDefenseLineMinutes, _matchAttackLineMinutes,
     //    _matchSkaters, _matchPenaltyBox (Vereinssatz 0x2C, 0x2F, 0x31–0x33); Player._matchEnergy, _playedLastMatch (Kaderplatz +0x1A/+0x1B).
-    private const string ExpectedSchemaFingerprint = "BDF2467AC5A895C4";
+    // 72 Reste der HOK-Felder: GameState._poolResidue, _poolResidueKept (Poolsätze: Name hinter dem Nullbyte, +0x13, +0x19),
+    //    Sponsoring._offerResidue (Angebotsplätze ohne Angebot), ManagerFinance.LastIncomeThirds (965B+0x197),
+    //    GameState._squadResidue (freie Kaderplätze), TransferListing.SlotGoals/SlotGames (Zähler des Markt-Platzes),
+    //    DebCup._slotResidue (Plätze hinter dem Endbyte), Tactics._minuteQuotaSaved (0xCC73), Player._unsolicitedOffer und
+    //    OfferClubResidue (Kaderplatz +0x16), TransferListing.SlotContract (+0x0B des Markt-Platzes), GameState._nationSlotOrder,
+    //    GameState._groupResidue (Gruppentabellen), _outsideSlotOrder, _outsideSlotOrderSeason, _tableResidue, _recordOpponentFill,
+    //    _nationRecordResidue, _nationalPriceResidue, _historyEmptyManagers, _importedPlaceListPlayed, _tableBackupCurrentSeason,
+    //    _messageResidue, _messageResiduePrint, _pairsResidue, _pairsResidueAt, _seasonEndFlagsResidue, _seasonEndFlagsSeason,
+    //    _autoLineupResidue, _autoLineupResidueAt, _lineResidue, _importedHighscoreKey, _debCupReachedResidue,
+    //    _debCupRoundAtImport, _debCupReachedSeason (965B+0xE6); Player.PlayoffGames (Pool +0x1C ohne Play-offs/Aufstiegsrunde).
+    private const string ExpectedSchemaFingerprint = "CA74A6AF8AB41FDA";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

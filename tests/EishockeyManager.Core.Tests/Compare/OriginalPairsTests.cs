@@ -33,6 +33,12 @@ public class OriginalPairsTests
     private const int Chance = 0;
 
     /// <summary>
+    /// Kein Befund: Das Original sichert die Umrechnung der Minuten 0xCC73 bei jedem Verlassen des Taktikbildschirms, auch im Spiel
+    /// (0x48E62 über 0x48E28); das Remake setzt die Marke nur beim Ändern einer Minute ([APPROX], <c>Squad.Tactics.QuotaSaved.cs</c>).
+    /// </summary>
+    private const int TacticsLeftInMatch = 0;
+
+    /// <summary>
     /// Erwartete Abweichung: Pfadmuster (<c>*</c> = beliebig) mit Issue. <paramref name="Delta"/>: jede Abweichung des Musters muss
     /// genau Remake − Original = Delta haben (sonst neu). <paramref name="Optional"/>: tritt nur bei manchen Saaten auf, kein Fehler,
     /// wenn das Muster nicht trifft. Muster nennen das belegte Feld, nicht den ganzen Kader.
@@ -210,7 +216,9 @@ public class OriginalPairsTests
             // Original nach einem Spieltag 123) schon am ersten Spieltag über 127 → 50 – Sägezahn wie FILE50→61, kein neu eingetragener
             // Originalwert. Übrige Prüfsaaten ohne Abweichung.
             ["FILE02→FILE50"] = [StrainSawtooth("5 KÖLNER EC")],
-            ["FILE02→FILE51"] = [StrainSawtooth("5 KÖLNER EC")],
+            ["FILE02→FILE51"] = [StrainSawtooth("5 KÖLNER EC"),
+                // Torwartwechsel im Spiel über den Taktikbildschirm: das Verlassen sichert 0xCC73 (FILE51 02 03 03 00 02 03 03 00).
+                new("Clubs[5 KÖLNER EC].Tactics._minuteQuotaSaved", TacticsLeftInMatch)],
             // DOSBox `runde-19`: Spieltag 2 (FILE50→61, Auswärtsspiel EC RATINGEN) und 3
             // (FILE61→63, Heimspiel ESV KAUFBEUREN) desselben Laufs ohne Mausklick. Nur der Sägezahn weicht ab (MENDE 123→127 im
             // Original, im Remake bei 3 von 6 Saaten über 127 → 50; SIKORA, BRANDL je einmal); Reihen je Minute:

@@ -134,7 +134,7 @@ public sealed class SponsorContract
 }
 
 /// <summary>Werbung eines Managers: Verträge und aktuelle Angebote.</summary>
-public sealed class Sponsoring
+public sealed partial class Sponsoring
 {
     public const int BoardCount = 7;
 
@@ -317,7 +317,7 @@ public sealed partial class GameState
                     }
                     if (SquadSetup.Between(OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(OriginalRandom, 0, 4) <= p)
                     {
-                        offers.Remove(p);
+                        sponsoring.RetireOffer(offers, p); // Rest bleibt (Sponsoring.OfferResidue.cs)
                         continue;
                     }
                 }
@@ -337,6 +337,7 @@ public sealed partial class GameState
                 if (amount == 0 || p >= partners.Length)
                 {
                     offers.Remove(p);
+                    sponsoring.KeepOfferBytes(new SponsorOffer(kind, p, months, boards, 0, option, rating));
                     continue;
                 }
                 offers[p] = new SponsorOffer(kind, p, months, boards, 0, option, rating) { MonthlyAmountThirds = amount };
@@ -412,7 +413,7 @@ public sealed partial class GameState
             SignedRating = offer.Rating,
         };
         sponsoring.Contracts.Add(contract);
-        sponsoring.Offers[slot.Kind].Remove(sponsor);
+        sponsoring.RetireOffer(sponsoring.Offers[slot.Kind], sponsor); // [ORIGINAL] Annahme leert nur den Betrag (Datei 0x2BCC4)
         return contract;
     }
 

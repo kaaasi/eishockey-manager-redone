@@ -157,7 +157,8 @@ public sealed partial class GameState
     /// im Original (<see cref="OriginalRandom.StartProgram"/>) und Saat der Kaderquelle (Regel 6: das HOK führt keinen
     /// Generatorzustand).</param>
     /// <param name="resumeTurn">Wiedereintritt in den Managerzug wie im Original (<see cref="ResumeTurnAfterLoad"/>: Wurf des
-    /// Listenwechsels und Faktor der Gehaltsforderung). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
+    /// Listenwechsels und Faktor der Gehaltsforderung) bzw. Tageswechsel nach dem Laden eines im Menü des Markierungstags gesicherten
+    /// Stands (<see cref="ReopenMarkerDayAfterLoad"/>). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
     /// und Feldvergleiche, die den gesicherten Stand selbst prüfen.</param>
     public static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true)
     {
@@ -171,13 +172,20 @@ public sealed partial class GameState
         var game = CreateImported(save, database, clubOf, managerCount, seed);
         var loaded = game.OriginalRandom.Capture();
         game.ReplayTo(save);
-        game.ApplyOriginal(save, clubOf, database);
+        game.ApplyOriginal(save, clubOf, database, resumeTurn);
         // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
         // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
         game.OriginalRandom.Restore(loaded);
+        if (OriginalImport.MarkerDayLoadOffset(save) is var saved and > 1)
+            game.KeepSavedLoadOffset(saved); // Zähler des HOK (GameState.LoadQuirk.cs)
+        if (!resumeTurn)
+            return game;
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
+        {
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
-        else if (resumeTurn)
+            game.DropAutoLineupResidue(managersOnly: true);
+        }
+        else
             game.ResumeTurnAfterLoad();
         return game;
     }
@@ -206,6 +214,7 @@ public sealed partial class GameState
         var day = CurrentDay;
         if (WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
+        DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (GameState.AutoLineupResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
             TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
@@ -420,10 +429,18 @@ public sealed partial class GameState
 
     // ---- (3) Belegte Felder übernehmen -------------------------------------------------------------------------
 
-    private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database)
+    /// <param name="asLoaded">Wirkung des Ladens auf den Manager am Zug mit im Zug umgeschalteter Automatik (Neuaufstellung, Teamwerte)
+    /// nachbilden; false liefert den gesicherten Stand.</param>
+    private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database, bool asLoaded)
     {
         var foreigners = database.Clubs.SelectMany(c => c.Players).Where(p => p.IsForeigner).Select(p => p.Name).ToHashSet();
         ApplyTeamValues(save, clubOf);
+        KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (GameState.NationSlots.cs)
+        KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (GameState.TableResidue.cs)
+        KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (GameState.HighscoreKey.cs)
+        KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (GameState.PairsResidue.cs)
+        KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (GameState.AutoLineupResidue.cs)
+        KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (GameState.NationRecordResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
         for (var m = 0; m < Managers.Count; m++)
@@ -438,21 +455,32 @@ public sealed partial class GameState
         var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers, foreigners); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
+        KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
+        KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (GameState.DebCupReached.cs)
+        KeepGroupResidue(save); // (GameState.GroupResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Titles.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.Fields.cs)
+        KeepPoolResidue(save.Block("far:8253")); // (GameState.PoolResidue.cs)
+        KeepSquadResidue(save.Block("5DC3")); // (GameState.SquadResidue.cs)
+        KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (GameState.LineResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
+        // [ORIGINAL] Ist „automatisch aufstellen“ im gesicherten Zug umgeschaltet (0x375 ≠ 0x376), trägt der Stand die Aufstellung danach
+        // (FILE72: Reihentausch von Hand, 0x375 = 0, Teamwerte der neuen Reihen); Neuaufstellung mit 0x376 und Teamwerte 0x952C
+        // gehören zum Laden (OriginalImport.Tactics.cs) und entfallen ohne es.
         var current = save.Block("A70E")[0];
+        var switched = 2 * current + 1 < save.Block("0375").Length && save.Block("0375")[2 * current] != save.Block("0375")[2 * current + 1];
         if (current < Managers.Count && current != CurrentManager && !Managers[current].Dismissed)
         {
             CurrentManager = current;
-            BeginManagerTurn();
+            BeginManagerTurn(autoLineup: asLoaded || !switched);
             MarkEarlierManagersReady(current);
         }
-        ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
+        if (asLoaded)
+            ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
     }
 
     /// <summary>
@@ -523,6 +551,9 @@ public sealed partial class GameState
         var manager = Managers[m];
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
+        finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
+        KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
+        KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEndFlags.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];
@@ -619,6 +650,13 @@ public sealed partial class GameState
                 AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
+            // Reste +0x16/+0x17 eines Markt-Platzes führt Transfer.MarketResidue.cs, nicht Angebotsverein und Verletzungsart.
+            if (listed)
+            {
+                if (player.InjuredGames == 0)
+                    player.InjuryKind = InjuryKinds.Unknown;
+                player.OfferClubResidue = player.UnsolicitedOffer;
+            }
             player.RoleValue = entry[0x18]; // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
             squadPlayers[slot[0x0F]] = player;
             if (listed)
@@ -716,6 +754,7 @@ public sealed partial class GameState
         // +0x1C/+0x1E/+0x20 (Wort); der Übertrag ist der Vereinswert ohne die laufende Saison (Player.Competitions.cs).
         p.CupGames = slot[0x07];
         p.EuropeGames = slot[0x08];
+        p.PlayoffGames = club is null ? 0 : slot[0x06] - entry[0x1C]; // Pool +0x1C ohne Play-offs und Aufstiegsrunde (Player.Competitions.cs)
         p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - slot[0x06];
         p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - slot[0x07];
         p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - slot[0x08];
@@ -745,8 +784,12 @@ public sealed partial class GameState
             p.Assists = BinaryPrimitives.ReadUInt16LittleEndian(entry[0x1F..]);
         }
         p.InjuredGames = (slot[0x09] & 0x02) != 0 ? slot[0x0D] : 0;
+        // [ORIGINAL] Die Heilung 0x7C12 löscht nur Bit 0x02 und +0x0D; die Art +0x17 eines Kaderplatzes bleibt stehen (FILE23,
+        // FILE37A–FILE46); 0 ohne Verletzung gilt als unbekannt.
         if (p.InjuredGames > 0)
             p.InjuryKind = slot[0x17];
+        else if (club is not null)
+            p.InjuryKind = slot[0x17] != 0 ? slot[0x17] : InjuryKinds.Unknown;
         // [ORIGINAL] A625: Das Original führt im Spielstand keine Spielsperre. Bit 0 von Kaderplatz +0x09 setzt nur Datei 0x35C03
         // und löschen Datei 0x35796, 0x55164, 0x551E1 und 0x07C73 – eine Laufzeitmarke, beim Sichern immer 0 (alle 97 Stände des
         // Referenz-Repos; DOSBox FILE85 → F85TAG, alle 54 belegten Plätze 0). Der Import setzt die Sperre deshalb auf 0.
@@ -767,6 +810,9 @@ public sealed partial class GameState
         p.PurchasePrice = (price & 0x7FFF_FFFF) / 3;
         p.InsurancePremiumThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]);
         p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? Clubs[clubOf[slot[0x16]]] : null;
+        // [ORIGINAL] Verein eines erloschenen Angebots bleibt in +0x16 stehen (Player.OfferResidue.cs); 0 gilt als leer.
+        p.OfferClubResidue = p.UnsolicitedOffer
+                             ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? Clubs[clubOf[c]] : null);
         // A115: Leihe. [ORIGINAL] Kaderplatz +0x0C = Verein + 0x80 (Datei 0x47920–0x47925 bei der Leihe, 0 sonst;
         // Prüfung „… ist leider von <Verein> nur ausgeliehen“ Datei 0x4A692, docs/transfer.md), Pool +0x1A bleibt beim Verleiher
         // (4 = Markt). FILE44 VALLIERE: +0x0C = 0xB9 (Vereinssatz 57, ein Land), Pool +0x1A = 4; am Saisonende frei ohne Ablöse (FILE46,

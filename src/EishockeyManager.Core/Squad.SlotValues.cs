@@ -150,11 +150,12 @@ public sealed partial class Player
     /// </summary>
     public void ApplyNewSlot(SlotStart start, bool fromManager)
     {
-        var leagueGames = Math.Min(SquadSlotRules.CounterMax, SeasonGames(CompetitionSlot.League));
+        // [ORIGINAL] Der neue Platz übernimmt Pool +0x1C (0x42CB1), also ohne Play-offs und Aufstiegsrunde.
+        var leagueGames = Math.Min(SquadSlotRules.CounterMax, PoolLeagueGames);
         var leagueGoals = Role == PlayerRole.Goalkeeper ? 0 : Math.Min(SquadSlotRules.CounterMax, SeasonGoals(CompetitionSlot.League));
         Games = leagueGames;
         Goals = leagueGoals;
-        CupGames = EuropeGames = CupGoals = EuropeGoals = 0;
+        CupGames = EuropeGames = CupGoals = EuropeGoals = PlayoffGames = 0;
         if (Role == PlayerRole.Goalkeeper)
             GoalsAgainst = 0;
         if (!fromManager)
@@ -163,6 +164,7 @@ public sealed partial class Player
             PlayedLine = 0;
             InjuredGames = 0;
             InjuryKind = InjuryKinds.Unknown;
+            OfferClubResidue = null;
         }
         LastLine = 0; // A939: +0x15 = 0 (memset 0x42E3A; der Kauf vom Manager übernimmt +0x15 nicht)
         Notice = ContractNotice.None;

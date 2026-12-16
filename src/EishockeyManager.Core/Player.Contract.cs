@@ -95,8 +95,18 @@ public sealed partial class Player
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
     /// (<see cref="GameState.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="GameState.OpenUnsolicitedOffer"/>).
+    /// Der Verein bleibt als <see cref="OfferClubResidue"/> stehen (Player.OfferResidue.cs).
     /// </summary>
-    public Club? UnsolicitedOffer { get; set; }
+    public Club? UnsolicitedOffer
+    {
+        get => _unsolicitedOffer;
+        set
+        {
+            _unsolicitedOffer = value;
+            if (value is not null)
+                OfferClubResidue = value;
+        }
+    }
 
     /// <summary>Ankündigung im letzten Vertragsjahr (nur Spieler der Manager-Vereine), bis zum Saisonwechsel.</summary>
     public ContractNotice Notice { get; set; }
@@ -142,6 +152,8 @@ public sealed partial class GameState
         // Die Jugend am Saisonende ist schon im Kader (am 29. April in FinishSeason, Ereignissymbol 9;
         // SeasonFlow.SeasonEndYouth.cs) und altert und zählt hier mit allen Kaderplätzen herunter (Datei 0x274A7, 0x27500).
         AgeFreeAgents();
+        if (!WorldOnly)
+            TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketContract.cs)
         // A091/A380: Die nicht verkauften eigenen Spieler von der Transferliste sind schon zurück (OnNewSeasonManager, vor dem
         // Löschen der Saisonzähler) und altern hier wie alle Kaderspieler.
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen.

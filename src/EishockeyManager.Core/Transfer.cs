@@ -38,6 +38,19 @@ public sealed class TransferListing
     /// </summary>
     public int RejectedBy { get; set; }
 
+    /// <summary>
+    /// Tore bzw. Gegentore (+0x03) und Spiele (+0x06) des Markt-Platzes eines Poolangebots, −1 = wie der Spieler. [ORIGINAL] Der
+    /// neue Platz kopiert sie beim Listenwechsel aus dem Poolsatz (+0x1B/+0x1C, 0x42CB1 Datei 0x42E93–0x42EB5); danach zählt nur der
+    /// Poolsatz weiter (Transfer.MarketCounters.cs).
+    /// </summary>
+    public int SlotGoals { get; init; } = -1;
+
+    /// <summary>Laufzeit +0x0B des Markt-Platzes eines Poolangebots (Transfer.MarketContract.cs): 0 beim Listen, 0xFF nach dem Saisonende.</summary>
+    public int SlotContract { get; set; }
+
+    /// <inheritdoc cref="SlotGoals"/>
+    public int SlotGames { get; init; } = -1;
+
     /// <summary>Statuszeile: „vom TSV ERDING“ bzw. bei Nationalteams „aus FRANKREICH“.</summary>
     public string OriginText => (TransferMarket.IsNationalTeam(From) ? "aus " : "vom ") + From.Name;
 }
@@ -211,6 +224,9 @@ public sealed partial class TransferMarket
                 Price = listing.Price,
                 FromPool = true,
                 RejectedBy = listing.RejectedBy,
+                SlotGoals = listing.SlotGoals,
+                SlotGames = listing.SlotGames,
+                SlotContract = listing.SlotContract,
             });
         // [ORIGINAL] R204: Vertragslose kommen nicht auf die Liste. Vertragsende in
         // einem Managerverein (Datei 0x27DE3–0x27E9D) gibt nur den Kaderplatz frei (0x108:0x48 = Datei 0x425B6, ohne Pool +0x1A);
