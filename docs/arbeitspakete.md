@@ -211,9 +211,8 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
 - **Status:** Teile 1 und 2 fertig, PR #1313 (Ready for review, Fortsetzungen 3 von 3): `Allowed` leer, Rundreise bytegleich für
-  90 der 91 Originalstände in `original/spielstaende/` (alle außer FILE72) und für TAG01–08, Schema 72; #1264 P3-2 (Sätze 36–47 nach
-  Import und Saisonwechsel) umgesetzt. `EXPORT*.HOK` gehören nicht zur Abnahme (R32-E4 = A). Offen zur Entscheidung: FILE72
-  (Import bildet das Laden nach, siehe PR).
+  alle 91 Originalstände in `original/spielstaende/` und TAG01–08, Schema 72; #1264 P3-2 (Sätze 36–47 nach Import und
+  Saisonwechsel) umgesetzt. `EXPORT*.HOK` gehören nicht zur Abnahme (R32-E4 = A).
 
 ### Spur `spiel-zuege` – Ereignistag zugexakt (Welle 2, #1291–#1293)
 
