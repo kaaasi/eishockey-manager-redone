@@ -221,34 +221,6 @@ public class NationalValuesDayOrderTests
         return (game, coach);
     }
 
-    /// <summary>
-    /// Regressionstest (vorher rot: der Zug des Bundestrainers zog keinen Faktor). [ORIGINAL] Die WM-Schleife ruft je WM-Tag das
-    /// Hauptmenü des Bundestrainers über Stub 0x110:0x66 (Datei 0x555A3 → 0x44E22); dessen Funktionsanfang zieht den Faktor der
-    /// Gehaltsforderung <c>random(85, 115)</c> ohne Bedingung (Datei 0x44E3F → DGROUP 0xE1A4), wie der Zug jedes Managers. Je
-    /// Beginn eines Zugs des Bundestrainers ist der letzte Zug des gemeinsamen Stroms dieser Faktor.
-    /// </summary>
-    [Fact]
-    public void Mode4_NationalCoachTurn_DrawsContractFactor()
-    {
-        var (game, _) = AppointedAfterClubSeason(5);
-        var turns = 0;
-        for (var guard = 0; game.Phase == SeasonPhase.ClubSeasonOver && turns < 3; guard++)
-        {
-            Assert.True(guard < 100, "Saisonende nicht erreicht");
-            var wasNational = game.NationalTurn;
-            using var log = Draws.Record();
-            game.Continue();
-            if (wasNational || !game.NationalTurn)
-                continue;
-            turns++;
-            Assert.NotEmpty(log.Entries);
-            var last = log.Entries[^1];
-            Assert.Equal((DrawSource.Rand, 85, 115, DrawScopes.MainMenu), (last.Source, last.Low, last.High, last.Scope));
-            Assert.Equal(last.Value, game.ContractTurnFactor);
-        }
-        Assert.Equal(3, turns);
-    }
-
     /// <summary>Form 1 für den ganzen WM-Kader: jede Aufstellung liegt dann weit unter der gewürfelten Form 45 … 55.</summary>
     private static void LowerSquadForm(NationalCoach coach)
     {

@@ -173,10 +173,6 @@ public sealed partial class GameState
         _nationalTurn = true;
         CurrentManager = coach.Manager;
         BeginNationalCoachTurn(); // A009: Datei 0x55599/0x5559C
-        // [ORIGINAL] Datei 0x555A3: Menü des Bundestrainers über Stub 0x110:0x66 (0x44E22); sein Funktionsanfang zieht den Faktor der
-        // Gehaltsforderung ohne Bedingung (Datei 0x44E3F → DGROUP 0xE1A4).
-        using (Draws.Scope(DrawScopes.MainMenu))
-            DrawContractTurnFactor();
         return true;
     }
 }
