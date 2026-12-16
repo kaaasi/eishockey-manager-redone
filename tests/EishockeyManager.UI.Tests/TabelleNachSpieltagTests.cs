@@ -162,4 +162,60 @@ public class TabelleNachSpieltagTests
         Assert.Equal(2, game.PlayedMatchDays);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
     }
+    /// <summary>
+    /// Laden und Sichern sind aus der Seitenfolge nach dem Spieltag nicht erreichbar: [ORIGINAL] Die Tabelle nach dem Spieltag
+    /// schließt nur mit dem Rechtsklick (Datei 0x501B6, Mausereignis 3); Laden und Sichern gibt es nur als Kachel im Hauptmenü.
+    /// Die Warteschlange der Seiten (<c>MatchDayScreen</c>) muss deshalb nicht in den Spielstand. Linksklicks auf ein Raster über
+    /// den ganzen Bildschirm und Tasten lassen die Tabelle stehen; erst der Rechtsklick führt weiter bis ins Hauptmenü.
+    /// </summary>
+    [GameDataFact]
+    public void TableAfterMatchDay_NoSaveOrLoadReachable()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.Game!;
+        foreach (var league in AllLeagues)
+            game.Options.ToggleReport(ReportKind.Table, league);
+
+        d.NextDay();
+        var tables = 0;
+        for (var guard = 0; d.Host.Current is not MainMenuScreen; guard++)
+        {
+            Assert.True(guard < 200_000, $"kein Hauptmenü, Bildschirm {d.Host.Current?.GetType().Name}");
+            switch (d.Host.Current)
+            {
+                case TableScreen { AfterMatchDay: true } table:
+                    tables++;
+                    for (var y = 5; y < 240; y += 20)
+                    {
+                        for (var x = 5; x < 320; x += 20)
+                        {
+                            d.Click(x, y);
+                            Assert.Same(table, d.Host.Current);
+                        }
+                    }
+                    foreach (var key in new[] { Key.Enter, Key.Space, Key.Up, Key.Down, Key.PageUp, Key.PageDown })
+                    {
+                        d.Press(key);
+                        Assert.Same(table, d.Host.Current);
+                    }
+                    d.Type("sl");
+                    Assert.Same(table, d.Host.Current);
+                    d.RightClick(160, 120);
+                    break;
+                case LiveMatchScreen { WaitingForClick: true } or LeaguePairingsScreen:
+                    d.RightClick(160, 120);
+                    break;
+                case LiveMatchScreen:
+                    d.Frame();
+                    break;
+                default:
+                    Assert.IsNotType<Screens.SaveLoad.SaveLoadScreen>(d.Host.Current);
+                    d.Press(Key.Enter);
+                    break;
+            }
+        }
+        Assert.Equal(AllLeagues.Length, tables);
+        Assert.Equal(1, game.PlayedMatchDays);
+    }
 }

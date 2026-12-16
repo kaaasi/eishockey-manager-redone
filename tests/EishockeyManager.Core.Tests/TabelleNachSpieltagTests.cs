@@ -94,4 +94,34 @@ public class TabelleNachSpieltagTests
         Assert.Equal(plain.Results, tables.Results);
         Assert.Equal(plain.Day, tables.Day);
     }
+    /// <summary>
+    /// Pokal-, Europapokal- und Play-off-Tage: [ORIGINAL] Datei 0x37841–0x378A6 zeigt die Tabellen nur, wenn der Spieltag als
+    /// Wettbewerb 0 (Liga, <c>[bp+8]</c>) läuft; derselbe Zweig zählt den Ligaspieltag weiter (<c>inc 0x7A9[Liga]</c>, Datei 0x37897).
+    /// Pokal- und Play-off-Aufrufe (<c>[bp+8]</c> ≠ 0, Datei 0x378A8) zeigen keine Tabelle. Über eine ganze Saison folgt also genau
+    /// jedem Ligaspieltag ein Tabellenschritt – auch an Tagen, an denen zugleich ein anderer Wettbewerb spielt – und keinem anderen.
+    /// </summary>
+    [Fact]
+    public void Season_TablesOnlyAfterLeagueMatchDays()
+    {
+        var game = NewTestGame();
+        foreach (var league in Enum.GetValues<League>())
+            game.Options.ToggleReport(ReportKind.Table, league);
+
+        var steps = new List<SeasonStep>();
+        for (var guard = 0; game.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver); guard++)
+        {
+            Assert.True(guard < 1000, "Saisonende nicht erreicht");
+            steps.AddRange(game.Continue());
+        }
+
+        var leagueDays = steps.OfType<MatchesStep>().Count(s => s.Competition == Competition.League);
+        Assert.True(leagueDays > 0);
+        Assert.True(steps.OfType<MatchesStep>().Any(s => s.Competition != Competition.League), "kein anderer Wettbewerb gespielt");
+        Assert.Equal(leagueDays, steps.OfType<LeagueTablesStep>().Count());
+        for (var i = 0; i < steps.Count; i++)
+        {
+            if (steps[i] is LeagueTablesStep)
+                Assert.True(i > 0 && steps[i - 1] is MatchesStep { Competition: Competition.League }, $"Tabelle nach {steps[Math.Max(i - 1, 0)]}");
+        }
+    }
 }
