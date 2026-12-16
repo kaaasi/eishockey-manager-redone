@@ -228,7 +228,7 @@ public static class LeagueTable
         var clubs = game.LeagueClubs(league).ToList();
         var total = clubs.ToDictionary(c => c.Index, c => new TableRow { Club = c });
         var shown = view == TableView.Gesamt ? total : clubs.ToDictionary(c => c.Index, c => new TableRow { Club = c });
-        var order = StartOrder(game, league, clubs.Select(c => c.Index).ToList());
+        var (order, sortedThrough) = StartOrder(game, league, clubs.Select(c => c.Index).ToList(), upToMatchDay);
 
         var byDay = game.Results.Where(r => r.League == league && r.MatchDay <= upToMatchDay)
             .GroupBy(r => r.MatchDay).OrderBy(g => g.Key);
@@ -245,7 +245,8 @@ public static class LeagueTable
                 else if (view == TableView.Auswaerts)
                     shown[r.Away].AddResult(r.AwayGoals, r.HomeGoals, false);
             }
-            ExchangeSort(order, (b, a) => Better(total[b], total[a]));
+            if (day.Key > sortedThrough)
+                ExchangeSort(order, (b, a) => Better(total[b], total[a]));
         }
 
         if (view != TableView.Gesamt)
@@ -271,21 +272,23 @@ public static class LeagueTable
     /// „Die Oberfläche von EM“ 13:07 (Tabelle 1. Liga vor dem ersten Spieltag: Düsseldorfer EG, SC Preussen Berlin, Eisbären
     /// Berlin, …). Ab der zweiten Saison siehe <see cref="SuccessorOrder"/>.
     /// </summary>
-    private static List<int> StartOrder(GameState game, League league, List<int> order)
+    /// <returns>Reihenfolge und Zahl der Spieltage, die sie schon enthält (die Liste eines Imports gilt nach dessen Spieltagen).</returns>
+    private static (List<int> Order, int SortedThrough) StartOrder(GameState game, League league, List<int> order, int upToMatchDay)
     {
-        // Platzliste 0x5CCB eines vor dem ersten Spieltag gesicherten HOK (GameState.ImportedPlaceList).
-        if (game.ImportedPlaceList(league) is { } imported && imported.Count == order.Count && imported.All(order.Contains))
-            return imported.ToList();
+        // Platzliste 0x5CCB des importierten HOK (GameState.ImportedPlaceList), sortiert bis zu dessen letztem Spieltag.
+        if (game.ImportedPlaceList(league) is var (imported, played) && played <= upToMatchDay
+            && imported.Count == order.Count && imported.All(order.Contains))
+            return (imported.ToList(), played);
         if (game.Season > GameState.FirstSeason
             && game.History.LastOrDefault(r => r.Season == game.Season - 1) is { } previous)
-            return SuccessorOrder(previous, league, order);
+            return (SuccessorOrder(previous, league, order), 0);
         if (game.Season == GameState.FirstSeason // Grenze nur hier; WorldOnlyStartTable gilt auch für spätere Importe
             && game.FirstSeasonPlaceList(league) is { } placeList && placeList.Count == order.Count && placeList.All(order.Contains))
-            return placeList.ToList(); // getauschter Managerverein auf dem Platz des Verdrängten (Datei 0x29CF2, Liste 0x5CCB bleibt)
+            return (placeList.ToList(), 0); // getauschter Managerverein auf dem Platz des Verdrängten (Datei 0x29CF2, Liste 0x5CCB bleibt)
         if (league == League.Bundesliga && game.Season == GameState.FirstSeason
             && order.IndexOf(0) is var a and >= 0 && order.IndexOf(2) is var b and >= 0)
             (order[a], order[b]) = (order[b], order[a]);
-        return order;
+        return (order, 0);
     }
 
     /// <summary>

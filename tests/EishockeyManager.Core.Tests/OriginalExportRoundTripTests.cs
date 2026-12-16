@@ -65,14 +65,17 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Kopf und Zähler
         // Regel „CC73 Minuten-Vorgabe umgerechnet“ entfällt: Import und Export führen die beim Verlassen des Taktikbildschirms
         // gesicherte Umrechnung (Squad.Tactics.QuotaSaved.cs).
-        new("0375", 0, 0, 11, "„automatisch aufstellen“ gesichert 0x376 + 2 · m: das Remake führt einen Wert (Feldkarte Club._autoLineup)"),
+        // Regel „0375 automatisch aufstellen gesichert 0x376 + 2 · m“ entfällt: im Zug umgeschaltete Einstellung aus dem importierten
+        // Stand (GameState.AutoLineupResidue.cs).
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
-        new("5CCB", 0, 0, 35, "Tabellenfolge bei Gleichstand (vor dem ersten Spieltag Startordnung bzw. Vorsaison, LeagueTable.StartOrder)"),
-        new("5D7B", 0, 0, 35, "Paarungen nach Saisonende bzw. in gepatchten Ständen (FILE13/FILE16: Datum ohne Spieltag)"),
+        // Regel „5CCB Tabellenfolge bei Gleichstand“ entfällt: die Tabelle sortiert ab der Platzliste des Imports weiter
+        // (GameState.ImportedPlaceList, FILE31).
+        // Regel „5D7B Paarungen nach Saisonende bzw. in gepatchten Ständen“ entfällt: nach dem 44. Spieltag die letzte Runde der
+        // Aufstiegsrunde, gepatchte Stände aus dem Import (GameState.PairsResidue.cs).
         // Regeln „06AC Satz des Landes“ und „026C Kosten je Satz der Länder“ (Satzfolge ohne WM) entfallen: der Import hält die
         // Satzfolge der Länder fest (GameState.NationSlots.cs).
         // Managersatz
-        new("965B", 0x1AF, 0xF3, 0xF3, "ungedeutet"),
+        // Regel „965B +0xF3 ungedeutet“ entfällt: Kennzeichen des Saisonendes aus dem importierten Stand (GameState.SeasonEndFlags.cs).
         // Regel „+0x197–0x19A zuletzt berechnete Einnahmen“ entfällt: Import und Export übernehmen den Wert, das Remake rechnet ihn am
         // Monatsletzten (ManagerFinance.LastIncome.cs).
         // Vereinssätze
@@ -129,11 +132,13 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Die Regeln
         // „Werbeangebote hinter der Partnerliste der Art“ und „Werbeangebote mit Betrag 0“ entfallen: Import und Export führen die
         // Bytes der Plätze ohne Angebot als Rest (Sponsoring.OfferResidue.cs).
-        new("D294", 0x71, 0, 0x70, "Reste gelöschter Nachrichten hinter freiem Satz"),
+        // Regel „D294 Reste gelöschter Nachrichten hinter freiem Satz“ entfällt: Nachrichtenspeicher des Imports, solange die
+        // Posteingänge unverändert sind (GameState.MessageResidue.cs).
         // Regel „AB7B Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile“ entfällt: Serien, Rekorde und Kopf-an-Kopf der
         // Vereine ohne Liga stimmen mit deren Satzfolge (GameState.NationSlots.cs), die Gegner ohne Rekord führt der Import
         // (GameState.RecordOpponentFill.cs).
-        new("5DC3", 0x34, 0x15, 0x15, "Reihe verletzter, gelisteter oder nicht eingesetzter Spieler: das Remake stellt sie nicht auf"),
+        // Regel „5DC3 +0x15 Reihe verletzter, gelisteter oder nicht eingesetzter Spieler“ entfällt: Reihenbyte der Markt-Plätze und
+        // des Nationalkaders aus dem importierten Stand (GameState.LineResidue.cs).
         // Regel „Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen“ (+0x16–0x17) entfällt: Import und Export führen
         // die Art (Player.InjuryKind, Heilung 0x7C12 lässt sie stehen) und den Verein des erloschenen Angebots (Player.OfferResidue.cs).
         // Regel „Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart“ (+0x09–0x0D) entfällt: Laufzeit der

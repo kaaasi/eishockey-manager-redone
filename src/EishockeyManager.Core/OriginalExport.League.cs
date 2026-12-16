@@ -206,6 +206,8 @@ public sealed partial class GameState
             }
         }
         w.HeaderMatchDay = next[0];
+        var bundesliga = Schedules.GetValueOrDefault(League.Bundesliga) ?? [];
+        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (GameState.PairsResidue.cs)
 
         WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (GameState.TableResidue.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.

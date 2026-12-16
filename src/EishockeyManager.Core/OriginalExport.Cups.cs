@@ -170,6 +170,17 @@ public sealed partial class GameState
     {
         var block = w.Block("D294");
         var pool = w.Block("far:8253");
+        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (GameState.MessageResidue.cs)
+        {
+            residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
+            for (var slot = 0; slot < MessageCapacity; slot++)
+            {
+                var r = block.AsSpan(slot * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
+                if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)
+                    pool[OriginalSaveGame.PoolRecordLength * r[2] + 0x1E] = (byte)(slot + 1);
+            }
+            return;
+        }
         var indexOf = PoolIndices();
         var k = 0;
         for (var m = 0; m < Managers.Count; m++)

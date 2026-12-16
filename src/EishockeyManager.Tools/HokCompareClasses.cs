@@ -128,7 +128,7 @@ public static class HokCompareClasses
             // Merker des Remakes „Saisonstatistik schon gebucht“: das HOK führt keine Saisonhistorie (History N), der Import setzt −1.
             "GameState.StatisticsRecordedSeason",
             // Ausgangsreihenfolge der Tabelle aus einem Import vor dem ersten Spieltag: wirkt nur über die Tabelle (verglichen).
-            "GameState._importedPlaceList", "GameState._importedPlaceListSeason",
+            "GameState._importedPlaceList", "GameState._importedPlaceListSeason", "GameState._importedPlaceListPlayed",
             // Titelträger der Vorsaison aus einem Import: wirkt nur über Export und Europapokal-Teilnehmer (verglichen).
             "GameState._importedTitleHolders", "GameState._importedTitleHoldersSeason",
             "GameSetup.DebCup", "GameOptions.ManagerDayMinuteLoop", "ManagerSetup.Head",
@@ -250,6 +250,11 @@ public static class HokCompareClasses
         // Bestenliste DGROUP 0x256 (GameState.HighscoreKey.cs): einmal gesetzt, gleich in beiden Ständen.
         Set(Random, "GameState._debCupReachedResidue", "GameState._debCupReachedSeason");
         Set(Exact, "GameState._importedHighscoreKey");
+        // Reste des importierten Stands, die nur bis zum nächsten Tag bzw. zur Saisonwende gelten (GameState.PairsResidue.cs,
+        // GameState.SeasonEndFlags.cs, GameState.AutoLineupResidue.cs, GameState.LineResidue.cs, GameState.MessageResidue.cs).
+        Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", "GameState._seasonEndFlagsResidue", "GameState._seasonEndFlagsSeason",
+            "GameState._autoLineupResidue", "GameState._autoLineupResidueAt", "GameState._lineResidue", "GameState._messageResidue",
+            "GameState._messageResiduePrint");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");

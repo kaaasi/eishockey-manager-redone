@@ -179,7 +179,10 @@ public sealed partial class GameState
         if (!resumeTurn)
             return game;
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
+        {
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
+            game.DropAutoLineupResidue(managersOnly: true);
+        }
         else
             game.ResumeTurnAfterLoad();
         return game;
@@ -209,6 +212,7 @@ public sealed partial class GameState
         var day = CurrentDay;
         if (WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
+        DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (GameState.AutoLineupResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
             TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
@@ -430,6 +434,8 @@ public sealed partial class GameState
         KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (GameState.NationSlots.cs)
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (GameState.TableResidue.cs)
         KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (GameState.HighscoreKey.cs)
+        KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (GameState.PairsResidue.cs)
+        KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (GameState.AutoLineupResidue.cs)
         KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (GameState.NationRecordResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
@@ -445,6 +451,7 @@ public sealed partial class GameState
         var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers, foreigners); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
+        KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         KeepGroupResidue(save); // (GameState.GroupResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
@@ -453,6 +460,7 @@ public sealed partial class GameState
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.Fields.cs)
         KeepPoolResidue(save.Block("far:8253")); // (GameState.PoolResidue.cs)
         KeepSquadResidue(save.Block("5DC3")); // (GameState.SquadResidue.cs)
+        KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (GameState.LineResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         var current = save.Block("A70E")[0];
@@ -535,6 +543,7 @@ public sealed partial class GameState
         var finance = Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
         KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
+        KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEndFlags.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];

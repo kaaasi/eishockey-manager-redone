@@ -232,6 +232,8 @@ public sealed partial class GameState
         WriteInterpretedFields(w, slotOf); // (OriginalExport.Fields.cs)
         WritePoolResidue(w.Block("far:8253")); // (GameState.PoolResidue.cs)
         WriteSquadResidue(w.Block("5DC3")); // (GameState.SquadResidue.cs)
+        WriteAutoLineupResidue(w.Block("0375")); // (GameState.AutoLineupResidue.cs)
+        WriteLineResidue(w.Block("5DC3")); // (GameState.LineResidue.cs)
     }
 
     // ---- Kopf, Setup, Datum, Optionen ------------------------------------------------------------------------------
