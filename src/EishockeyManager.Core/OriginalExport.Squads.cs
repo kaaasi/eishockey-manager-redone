@@ -236,13 +236,14 @@ public sealed partial class GameState
     /// (Datei 0x542AC–0x542F0, ebenfalls nur Wettbewerb 0); an allen Ständen FILE01–FILE93 und im Verlauf FILE52 TAG01–08 gleich Kaderplatz +0x06 bzw. +0x03 (Ligatore
     /// der Feldspieler). Beim Torhüter kopiert erst die Rangliste 0x25E30 die Gegentore nach +0x1B (Datei 0x25E6E, gekappt auf 99,
     /// FILE39–FILE43 Pool 3: 99); eine Anzeige, die das Remake nicht nachbildet (AGENTS.md §4). [APPROX] Der Export schreibt den Wert
-    /// des importierten Stands (<see cref="KeptPoolByte"/>), ohne Import 0.
+    /// des importierten Stands (<see cref="KeptPoolByte"/>), ohne Import 0. Spiele in Play-offs und Aufstiegsrunde zählen nur am
+    /// Kaderplatz (<see cref="Player.PlayoffGames"/>).
     /// </summary>
     private void WriteManagerPoolStatistics(byte[] pool, int index, Player p, ReadOnlySpan<byte> slot)
     {
         var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
         e[0x1B] = p.Role != PlayerRole.Goalkeeper ? slot[0x03] : KeptPoolByte(index, 0x1B);
-        e[0x1C] = slot[0x06];
+        e[0x1C] = OriginalExport.Byte(slot[0x06] - p.PlayoffGames);
     }
 
     /// <summary>Kaderplatz (0x34 Byte) aus einem Spieler; Umkehrung von <c>ApplySlot</c>.</summary>

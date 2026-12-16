@@ -148,6 +148,12 @@ public sealed partial class GameState
                 s[0x15] = (byte)((place.Role == PlayerRole.Goalkeeper ? 1 : place.Block + 1) | (place.Role == PlayerRole.Forward ? 0x80 : 0));
             // [APPROX] Pool +0x1D eines Nominierten zeigt das Land (FILE18).
             pool[index * OriginalSaveGame.PoolRecordLength + 0x1D] = (byte)slotOf[coach.Nation];
+            // [ORIGINAL] Pool +0x1B zählt jedes Tor mit Torindex DGROUP 0xD0BF = 0 (Datei 0x542C1–0x542F0), auch die WM-Tore, die am
+            // Satz 5 in +0x03 stehen (A628). Ein Feldspieler eines Managerkaders trägt dort also Ligatore + WM-Tore (FILE54 Pool 25
+            // R.FISCHER: Vereinsplatz 0, Satz 5 Platz 7 = 2, Pool 2); die Ligatore schreibt WriteManagerPoolStatistics.
+            if (player.Role != PlayerRole.Goalkeeper && Managers.Any(m => m.ClubIndex == club))
+                pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] =
+                    OriginalExport.Byte(pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] + s[0x03]);
             k++;
         }
     }
@@ -397,10 +403,12 @@ public sealed partial class Playoffs
                     var m = s.Games[g];
                     var homeFirst = m.Home == s.HomeClub;
                     // [ORIGINAL] Im Original steht der Penaltytreffer im Ergebnis (kein Gleichstand, Import: „Gleichstand zählt für den
-                    // Gast“ nur zur Sicherheit). [APPROX] Ein Remake-Spiel mit Gleichstand und Penaltysieger bekommt dessen Treffer dazu.
+                    // Gast“ nur zur Sicherheit). [ORIGINAL] Ein Gleichstand mit Sieg des Gastes bleibt stehen (A706, FILE77: Halbfinale
+                    // Spiel 4 4:4, Platz 8 gewinnt als Gast, 0x3166E). [APPROX] Gewinnt der Heimverein ein Remake-Spiel mit Gleichstand
+                    // im Penaltyschießen, bekommt er den Treffer dazu, sonst läse der Import den Gast als Sieger.
                     var (hg, ag) = (m.HomeGoals, m.AwayGoals);
-                    if (hg == ag && m.PenaltyWinner is { } pw)
-                        (hg, ag) = pw == m.Home ? (hg + 1, ag) : (hg, ag + 1);
+                    if (hg == ag && m.PenaltyWinner == m.Home)
+                        hg++;
                     var (fg, sg) = homeFirst ? (hg, ag) : (ag, hg);
                     var marks = 30 * s.MarksOf(g);
                     // Gast trägt die Marken nach dem Tausch; das fünfte Spiel tauscht nur, wenn der Gast damit die Serie gewinnt.

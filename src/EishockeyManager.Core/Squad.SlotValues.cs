@@ -150,11 +150,12 @@ public sealed partial class Player
     /// </summary>
     public void ApplyNewSlot(SlotStart start, bool fromManager)
     {
-        var leagueGames = Math.Min(SquadSlotRules.CounterMax, SeasonGames(CompetitionSlot.League));
+        // [ORIGINAL] Der neue Platz übernimmt Pool +0x1C (0x42CB1), also ohne Play-offs und Aufstiegsrunde.
+        var leagueGames = Math.Min(SquadSlotRules.CounterMax, PoolLeagueGames);
         var leagueGoals = Role == PlayerRole.Goalkeeper ? 0 : Math.Min(SquadSlotRules.CounterMax, SeasonGoals(CompetitionSlot.League));
         Games = leagueGames;
         Goals = leagueGoals;
-        CupGames = EuropeGames = CupGoals = EuropeGoals = 0;
+        CupGames = EuropeGames = CupGoals = EuropeGoals = PlayoffGames = 0;
         if (Role == PlayerRole.Goalkeeper)
             GoalsAgainst = 0;
         if (!fromManager)

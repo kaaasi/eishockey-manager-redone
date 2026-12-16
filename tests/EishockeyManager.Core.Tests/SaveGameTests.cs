@@ -101,7 +101,7 @@ public class SaveGameTests
     //    DebCup._slotResidue (Plätze hinter dem Endbyte), Tactics._minuteQuotaSaved (0xCC73), Player._unsolicitedOffer und
     //    OfferClubResidue (Kaderplatz +0x16), TransferListing.SlotContract (+0x0B des Markt-Platzes), GameState._nationSlotOrder,
     //    GameState._groupResidue (Gruppentabellen), _outsideSlotOrder, _tableResidue, _recordOpponentFill, _nationRecordResidue.
-    private const string ExpectedSchemaFingerprint = "E8E88C803BAA434A";
+    private const string ExpectedSchemaFingerprint = "22F7C5B70AE83900";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

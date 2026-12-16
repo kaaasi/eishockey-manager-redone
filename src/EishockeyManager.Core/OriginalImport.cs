@@ -176,6 +176,8 @@ public sealed partial class GameState
         // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
         // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
         game.OriginalRandom.Restore(loaded);
+        if (OriginalImport.MarkerDayLoadOffset(save) is var saved and > 1)
+            game.KeepSavedLoadOffset(saved); // Zähler des HOK (GameState.LoadQuirk.cs)
         if (!resumeTurn)
             return game;
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
@@ -744,6 +746,7 @@ public sealed partial class GameState
         // +0x1C/+0x1E/+0x20 (Wort); der Übertrag ist der Vereinswert ohne die laufende Saison (Player.Competitions.cs).
         p.CupGames = slot[0x07];
         p.EuropeGames = slot[0x08];
+        p.PlayoffGames = club is null ? 0 : slot[0x06] - entry[0x1C]; // Pool +0x1C ohne Play-offs und Aufstiegsrunde (Player.Competitions.cs)
         p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - slot[0x06];
         p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - slot[0x07];
         p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - slot[0x08];

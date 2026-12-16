@@ -58,8 +58,7 @@ public sealed partial class GameState
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(offset, 1);
         var day = CurrentDay;
-        LoadCounterOffset = offset - 1;
-        FinanceDay = Math.Max(FinanceDay, FinanceTarget(day)); // Stand des HOK (gesicherter Zähler), kein eigener Abschluss
+        KeepSavedLoadOffset(offset);
         LoadCounterOffset = offset;
         AdvanceFinance(day, clubDay: true); // Finanztag + 1: Zähler 218 (15. April) bzw. 219 (16. April)
         if (MatchEngine.IsDriftDay(Counter(day)))
@@ -82,6 +81,16 @@ public sealed partial class GameState
     /// (FILE11, FILE18: 217/217).
     /// </summary>
     internal bool InMarkerDayMenu => !WorldOnly && CurrentDay == SeasonCalendar.ClubSeasonEnd + 1;
+
+    /// <summary>
+    /// Stand des HOK: Zähler und Finanztag so, wie sie gesichert sind (Versatz − 1, kein eigener Abschluss). Ein nach dem Laden eines
+    /// Markierungstag-Stands gesicherter Stand (FILE84, FILE84B: Versatz 2) trägt Zähler 218 und Datum 15.04. auch ohne erneutes Laden.
+    /// </summary>
+    internal void KeepSavedLoadOffset(int offset)
+    {
+        LoadCounterOffset = Math.Max(0, offset - 1);
+        FinanceDay = Math.Max(FinanceDay, FinanceTarget(CurrentDay));
+    }
 
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>
     private void EndLoadCounterOffset() => LoadCounterOffset = 0;

@@ -191,7 +191,7 @@ public sealed partial class GameState
     {
         var slot = CompetitionSlots.Of(competition);
         foreach (var p in club.Lineup.Players)
-            p.CountGame(slot); // Datei 0x54918–0x5499E
+            p.CountGame(slot, competition); // Datei 0x54918–0x5499E
         TrainingRules.ClampStrain(club.Players); // Datei 0x549A2–0x549BB
     }
 

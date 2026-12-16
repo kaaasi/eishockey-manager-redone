@@ -254,7 +254,9 @@ public static class HokCompareClasses
         // GameState.SeasonEndFlags.cs, GameState.AutoLineupResidue.cs, GameState.LineResidue.cs, GameState.MessageResidue.cs).
         Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", "GameState._seasonEndFlagsResidue", "GameState._seasonEndFlagsSeason",
             "GameState._autoLineupResidue", "GameState._autoLineupResidueAt", "GameState._lineResidue", "GameState._messageResidue",
-            "GameState._messageResiduePrint");
+            "GameState._messageResiduePrint", "GameState._nationalPriceResidue");
+        // Leerer Saisonverlauf hinzugekommener Manager (GameState.HistoryEmpty.cs): Import und Export führen ihn gleich.
+        Set(Exact, "GameState._historyEmptyManagers");
         Set(Exact, "GameState._tacticsBlock", "GameState._worldCupOptionSaved", "GameState._dayRunMonth");
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
@@ -274,7 +276,7 @@ public static class HokCompareClasses
             "Player.PurchasePrice", "Player.Role", "Player._roleValue"); // K11: Pool +0x18, fest am Poolplatz (Datei 0x5B3BB–0x5B49D)
         Set(Random, "Player.Assists", "Player.ClubGamesCarry", "Player.ClubCupGamesCarry", "Player.ClubEuropeGamesCarry",
             "Player.ClubGoalsCarry", "Player.ClubCupGoalsCarry", "Player.ClubEuropeGoalsCarry", "Player.CupGames",
-            "Player.EuropeGames", "Player.CupGoals", "Player.EuropeGoals", "Player.Games", "Player.GoalieMinutes", "Player.Goals",
+            "Player.EuropeGames", "Player.PlayoffGames", "Player.CupGoals", "Player.EuropeGoals", "Player.Games", "Player.GoalieMinutes", "Player.Goals",
             "Player.GoalsAgainst", "Player.InjuredGames", "Player.InjuryKind", "Player.Penalties2", "Player.Penalties5", "Player.PoolForm",
             "Player.PoolCondition", "Player.PoolTechnique", "Player.PlayedLine", "Player.LastLine",
             "Player._matchEnergy", "Player._playedLastMatch", // Kaderplatz +0x1B/+0x1A Bit 7 vom letzten Spiel (Player.MatchEnd.cs)

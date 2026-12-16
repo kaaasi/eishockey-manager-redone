@@ -35,9 +35,19 @@ public sealed partial class GameState
             var worldName = WorldOnly && club.Index == Managers[0].ClubIndex;
             var name = worldName ? Clubs[nation].Name : club.Name;
             var nameIndex = worldName ? nation : identity;
-            (raw is not null && database is not null && nameIndex < database.Clubs.Count && name == database[nameIndex].Name
+            var nameBytes = raw is not null && database is not null && nameIndex < database.Clubs.Count && name == database[nameIndex].Name
                 ? OriginalExport.DatabaseClubName(raw, nameIndex)
-                : OriginalSaveWriter.Name(name, OriginalImport.ClubNameLength)).CopyTo(r);
+                : OriginalSaveWriter.Name(name, OriginalImport.ClubNameLength);
+            if (worldName && raw is not null && database is not null && identity < database.Clubs.Count)
+            {
+                // [ORIGINAL] Modus „nur Weltkugel“: Der Name des Landes steht mit seinem Nullbyte über dem Namen des Vereins, dahinter
+                // bleibt der Rest des Vereinsnamens stehen (FILE92 Satz 33, FILE93 Satz 27: „DEUTSCHLAND\0BERLIN“).
+                var own = OriginalExport.DatabaseClubName(raw, identity);
+                var length = Array.IndexOf(nameBytes, (byte)0);
+                nameBytes.AsSpan(0, (length < 0 ? nameBytes.Length - 1 : length) + 1).CopyTo(own);
+                nameBytes = own;
+            }
+            nameBytes.CopyTo(r);
             r[0x16] = (byte)(managerOf.TryGetValue(club.Index, out var m) ? m + 1
                 : NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
             // [ORIGINAL] 0x18–0x1B absolut (Lader 0x2EF1B, Wanderung 0x9D1B); das Remake führt die Abweichung vom Datenbankwert, der
@@ -163,7 +173,9 @@ public sealed partial class GameState
             // aktuell → Sicherung, das Spielende 0x385C7 (Modus 0) stellt aus der Sicherung her und trägt den Spieltag ein. Ab DGROUP
             // 0x7A9 = 45 kehrt 0x50B45 sofort zurück (Datei 0x50B4D–0x50B71): Nach dem letzten Spieltag hält die Sicherung den Stand
             // davor (FILE22, FILE44, FILE77, FILE84A: alle 36 Ligasätze, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen).
-            var backupPlayed = played == plan.Count && played > 0 ? played - 1 : played;
+            // Nach einem hinzugekommenen Manager hält sie den aktuellen Stand (GameState.TableBackup.cs).
+            var backupPlayed = played == plan.Count && played > 0 && !(TableBackupCurrent && league != League.Oberliga)
+                ? played - 1 : played;
             var backupTotal = backupPlayed == played ? total
                 : LeagueTable.Compute(this, league, TableView.Gesamt, backupPlayed);
             var backupHome = backupPlayed == played ? homeRows

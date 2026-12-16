@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Rundreise: (1) jeder Original-Stand FILE01–FILE49A → Import → Export gleicht dem Klartext des
+/// Rundreise: (1) jeder Original-Stand (<see cref="Saves"/>) → Import → Export gleicht dem Klartext des
 /// Originals bis auf die Felder in <see cref="Allowed"/> (Feldkarte: neu berechnet, Status N/U, ungedeutet); (2) Remake →
 /// HOK → Remake → HOK ohne Abweichung, auch über vier Saisonwechsel mit passivem und aktivem Manager (Mehrsaisonprobe).
 /// </summary>
@@ -174,16 +174,26 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     /// </summary>
     private static readonly string[] MarkerDaySaves = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
 
+    /// <summary>
+    /// Alle Originalstände in <c>original/spielstaende/</c> und der Verlauf FILE52 TAG01–TAG08. Nicht dabei: die vom Remake erzeugten
+    /// <c>EXPORT*.HOK</c> (keine Originalstände, älterer Exporter), <c>KAPUTT.HOK</c> (absichtlich
+    /// beschädigt) und FILE72: Der Import bildet für den Manager am Zug das Laden nach (Neuaufstellung mit dem gesicherten 0x376 = 1 und
+    /// Teamwerte 0x952C, OriginalImport.Tactics.cs), FILE72 trägt den Reihentausch von Hand ohne Laden (0x375 = 0).
+    /// </summary>
     public static TheoryData<string> Saves()
     {
         var data = new TheoryData<string>();
         foreach (var file in new[]
                  {
-                     "FILE01", "FILE02", "FILE03", "FILE05", "FILE06", "FILE07", "FILE08", "FILE09", "FILE10", "FILE11", "FILE12", "FILE13",
-                     "FILE14", "FILE15", "FILE16", "FILE16A", "FILE17", "FILE18", "FILE19", "FILE20", "FILE21", "FILE22", "FILE23", "FILE24",
-                     "FILE25", "FILE26", "FILE27", "FILE28", "FILE29", "FILE30", "FILE31", "FILE32", "FILE33", "FILE34", "FILE35", "FILE36",
-                     "FILE37", "FILE37A", "FILE38", "FILE39", "FILE40", "FILE41", "FILE43", "FILE43A", "FILE44", "FILE44A", "FILE44B",
-                     "FILE46", "FILE47", "FILE48", "FILE49", "FILE49A", "FILE75", "FILE76", "FILE84A",
+                     "A706", "A706B", "A706BN", "A706N", "F85TAG", "FILE01", "FILE02", "FILE03", "FILE05", "FILE06", "FILE07",
+                     "FILE08", "FILE09", "FILE10", "FILE11", "FILE12", "FILE13", "FILE14", "FILE15", "FILE16", "FILE16A", "FILE17",
+                     "FILE18", "FILE19", "FILE20", "FILE21", "FILE22", "FILE23", "FILE24", "FILE25", "FILE26", "FILE27", "FILE28",
+                     "FILE29", "FILE30", "FILE31", "FILE32", "FILE33", "FILE34", "FILE35", "FILE36", "FILE37", "FILE37A", "FILE38",
+                     "FILE39", "FILE40", "FILE41", "FILE43", "FILE43A", "FILE44", "FILE44A", "FILE44B", "FILE46", "FILE47",
+                     "FILE48", "FILE49", "FILE49A", "FILE50", "FILE51", "FILE52", "FILE53", "FILE54", "FILE61", "FILE63", "FILE64",
+                     "FILE65", "FILE66", "FILE67", "FILE68", "FILE69", "FILE70", "FILE71", "FILE73", "FILE74", "FILE75", "FILE76",
+                     "FILE76A", "FILE77", "FILE78", "FILE80", "FILE81", "FILE84", "FILE84A", "FILE84B", "FILE85", "FILE89",
+                     "FILE90", "FILE92", "FILE92A", "FILE93",
                  })
             data.Add(file + ".HOK");
         for (var day = 1; day <= 8; day++)
