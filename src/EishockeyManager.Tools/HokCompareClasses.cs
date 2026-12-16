@@ -234,6 +234,8 @@ public static class HokCompareClasses
         Set(Random, "GameState._poolResidue", "GameState._squadResidue", "DebCup._slotResidue", "Sponsoring._offerResidue", "ManagerFinance.LastIncomeThirds",
             "TransferListing.SlotGames", "TransferListing.SlotGoals", "TransferListing.SlotContract");
         Set(Exact, "GameState._poolResidueKept");
+        // Merker [0xE2A7] des Torschützen 0x541D9 (MatchEngine.ScorerRegister.cs): nicht im HOK.
+        Set(NotInHok, "GameState._scorerRegister", "ScorerRegister.Slot");
         // Umrechnung der Minuten-Vorgabe, gesichert beim Verlassen des Taktikbildschirms (Squad.Tactics.QuotaSaved.cs).
         Set(Exact, "Tactics._minuteQuotaSaved");
         // Satzfolge der Länder ohne WM aus dem importierten Stand (GameState.NationSlots.cs).

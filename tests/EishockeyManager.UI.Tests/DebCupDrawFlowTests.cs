@@ -320,8 +320,8 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik und
     // Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     private const string ReferenceWithDisplay =
-        "1993: DEB 7, DM 7, Tab 15557 | 1994: DEB 2, DM 0, Tab 15854 | 1995: DEB 0, DM 0, Tab 15649 | 1996: DEB 16, DM 10, Tab 15586";
+        "1993: DEB 7, DM 7, Tab 15557 | 1994: DEB 1, DM 1, Tab 15737 | 1995: DEB 7, DM 0, Tab 15747 | 1996: DEB 9, DM 2, Tab 16206";
 
     private const string Reference =
-        "1993: DEB 9, DM 9, Tab 15627 | 1994: DEB 2, DM 9, Tab 16029 | 1995: DEB 7, DM 5, Tab 15726 | 1996: DEB 2, DM 21, Tab 15549";
+        "1993: DEB 9, DM 9, Tab 15627 | 1994: DEB 6, DM 6, Tab 15732 | 1995: DEB 4, DM 6, Tab 15541 | 1996: DEB 5, DM 9, Tab 15561";
 }

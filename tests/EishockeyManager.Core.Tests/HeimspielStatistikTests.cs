@@ -234,7 +234,9 @@ public class HeimspielStatistikTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Passiv", Head = 0, ClubIndex = 2, StartLeague = League.Bundesliga });
         setup.Managers.Add(new ManagerSetup { Name = "Aktiv", Head = 1, ClubIndex = 30, StartLeague = League.Oberliga });
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 5);
+        // Saat 7 statt 5: Mit der Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder) liegt bei Saat 5 der Zuschauerrekord
+        // über der Kapazität am Saisonende (Plätze im Lauf verringert); die Probe setzt gleichbleibende Plätze voraus.
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 7);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         var firstSeason = game.Season;

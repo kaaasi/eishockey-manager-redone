@@ -548,7 +548,7 @@ public class GameModeTests
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=63,CupWinner=17,GermanChampion=0,EuropeanCupWinner=0|2169347,400000|WorldChampion=52,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|1974454,500000|WorldChampion=52,CupWinner=4,GermanChampion=4,EuropeanCupWinner=4|2502436,500000|WorldChampion=55,CupWinner=3,GermanChampion=4,EuropeanCupWinner=4|3031539,400000|R27812";
+        "WorldChampion=63,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=52,CupWinner=1,GermanChampion=3,EuropeanCupWinner=0|2047062,400000|WorldChampion=53,CupWinner=3,GermanChampion=3,EuropeanCupWinner=3|1896691,500000|WorldChampion=53,CupWinner=3,GermanChampion=3,EuropeanCupWinner=3|2202674,500000|WorldChampion=52,CupWinner=7,GermanChampion=3,EuropeanCupWinner=3|2603232,400000|R13830";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

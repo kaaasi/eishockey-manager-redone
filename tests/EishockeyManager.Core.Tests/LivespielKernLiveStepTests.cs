@@ -157,6 +157,9 @@ public sealed class LivespielKernLiveStepTests
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             RecoverDecidedPairings(a, pairs, expected);
+            // [ORIGINAL] Merker [0xE2A7] des Torschützen gilt über alle Paarungen (MatchEngine.ScorerRegister.cs); welche Wahl zuletzt kam,
+            // hängt am verschränkten Ablauf der Minuten, nicht an der Paarung. Der Paarung-für-Paarung-Weg endet deshalb mit einem anderen Platz.
+            a.ScorerRegister.Slot = b.ScorerRegister.Slot;
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
             Assert.Equal(a.LiveScoreboard!.Rows.Select(RowFingerprint), b.LiveScoreboard!.Rows.Select(RowFingerprint));
             foreach (var row in b.LiveScoreboard!.Rows)

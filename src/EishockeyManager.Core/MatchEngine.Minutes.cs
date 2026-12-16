@@ -298,6 +298,14 @@ public sealed class LiveTeam
     /// <summary>Merker „Manager am Zug“ DGROUP 0xA70E des Spieltagsablaufs (A071); null außerhalb der Minutenschleife.</summary>
     public TurnManagerRegister? TurnManager { get; set; }
 
+    /// <summary>Merker [0xE2A7] des Torschützen 0x541D9 (<see cref="ScorerRegister"/>); null ohne Spielstand (Testaufbauten).</summary>
+    public ScorerRegister? Scorers { get; set; }
+
+    /// <summary>
+    /// Freier Managersatz, dem 0x541D9 die Tore dieses Vereins gutschreibt (<see cref="GameState.VacantScorerRecord"/>); null sonst.
+    /// </summary>
+    public int? VacantRecord { get; init; }
+
     /// <summary>
     /// Über-/Unterzahl-Zähler des Managers (DGROUP 0x97D2 + 0x1AF · Manager, <see cref="Manager.PowerPlayCounts"/>), die
     /// die Minutenrechnung fortschreibt (<see cref="OriginalMinutes.GoalScored"/>, <see cref="OriginalMinutes.Penalty"/>);
@@ -328,6 +336,9 @@ public sealed class MatchReport
     public bool DecidedInOvertime { get; set; }
 
     public List<MatchEvent> Events { get; } = [];
+
+    /// <summary>Tore, die 0x541D9 einem freien Managersatz gutschreibt (<see cref="ScorerRegister"/>).</summary>
+    public List<VacantGoal> VacantGoals { get; } = [];
     public int HomePenaltyMinutes { get; set; }
     public int AwayPenaltyMinutes { get; set; }
 
@@ -541,7 +552,9 @@ public static partial class OriginalMinutes
             // folgenden Minuten überspringen die Paarung (Datei 0x38206), 0x369C7 schreibt nach der Schleife das Ergebnis aus
             // der Liste zurück. Mitschnitt FILE52 Tag 6: Tor in Minute 61 (Nr 25071–25073), danach keine Strafwürfe und keine
             // Minute 62 dieser Paarung. Treffen beide in derselben Minute, gilt nur das Gasttor ([bp-0x4] = 2:
-            // Heim + 0, Gast + 1, Datei 0x383EB–0x38402).
+            // Heim + 0, Gast + 1, Datei 0x383EB–0x38402). [ORIGINAL] Das Heimtor bleibt dabei als Ereignis mit Schütze und Vorlage
+            // stehen: Die Zeile ruft 0xA484 für Heim und Gast nacheinander ohne Bedingung (Datei 0x38376, 0x383CF), und 0xA484 zählt
+            // Schütze, Vorlage und Gegentor schon beim Tor (0x541D9, 0xA3F7); nur der Endstand aus 0x36AAA lässt es weg.
             if (report.HomeGoals != homeBefore && report.AwayGoals != awayBefore)
                 report.HomeGoals = homeBefore;
             report.DecidedInOvertime = true;
@@ -629,6 +642,10 @@ public static partial class OriginalMinutes
             NameChance(side, named.Scorer.Player, named.Assist.Player); // A456: auch die vergebene Chance hat einen Schützen
         if (!goal)
             return;
+        // [ORIGINAL] Verein ohne eigenen Managersatz, aber mit Feld 965B + 0x14 eines freien Satzes: Tor auf dessen Platz [0xE2A7]
+        // (Datei 0x5427E–0x54333, ScorerRegister).
+        if (rules.ManagerMatch && !aborted && players is null && shooter.VacantRecord is { } vacant && shooter.Scorers is { } register)
+            report.VacantGoals.Add(new VacantGoal(vacant, register.Slot));
         if (players is { } scoring)
             scoring.Scorer.MatchGoals++;
         report.Events.Add(new MatchEvent(minute, side, MatchEventKind.Goal, Player: players?.Scorer.Player,

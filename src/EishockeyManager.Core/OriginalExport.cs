@@ -128,9 +128,7 @@ public static partial class OriginalExport
             Put(club);
         foreach (var club in Enumerable.Range(GermanSlots, NationalTeams.First - GermanSlots))
             Put(club);
-        var nations = game.WorldCup?.Order is { Count: WorldCup.Teams } order2 ? order2
-            : game.NationSlotOrder ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
-        foreach (var club in nations)
+        foreach (var club in NationRecords(game))
             Put(club);
         for (var club = 0; club < game.Clubs.Count; club++)
             Put(club);
@@ -138,6 +136,14 @@ public static partial class OriginalExport
             throw new InvalidOperationException($"{next} Vereinssätze statt {ClubSlots}.");
         return slotOf;
     }
+
+    /// <summary>
+    /// Länder in der Folge der Vereinssätze 52–63: mit WM deren Ordnung (<see cref="WorldCup.Order"/>), sonst die des importierten
+    /// Stands (<see cref="GameState.NationSlotOrder"/>), sonst nach Index.
+    /// </summary>
+    internal static IReadOnlyList<int> NationRecords(GameState game) =>
+        game.WorldCup?.Order is { Count: WorldCup.Teams } order ? order
+            : game.NationSlotOrder ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
 
     /// <summary>
     /// Satzfolge einer Liga für den Export. Das Original rechnet den Spielplan aus der festen Tabelle 0x4E7C7 über die Satzfolge

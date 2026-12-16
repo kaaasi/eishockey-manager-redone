@@ -67,12 +67,20 @@ Wert). Stand Fortsetzung 2 (16.12.2026):
 - Behoben (Fortsetzung 2): Kondition, Technik und Halbbytes +0x19 des Managerkaders (Training mit Tendenzwert), Aufstellung
   Tag 2, 3, 6, Energie +0x1B und Vereinsfelder 0x1F–0x25 nach dem K.-o.-Termin (Tag 5/6) und nach dem leeren Pokaltermin (Tag 7),
   0xA88D (Tag 7).
-- Offen, Kaderplätze Satz 4 (Transfermarkt): Spiele +0x06/+0x1C und Tore +0x03/+0x22 – schon die Rundreise schreibt +0x06 = 0;
-  die Marktplätze des Remakes teilen den Spieler mit dem Datenbankkader (eigene Quelle), der Export schreibt dessen Werte, im
-  Original eine Kopie, die mitzählt. Braucht Import/Export (`OriginalImport/Export*`, nicht Dateigrenze dieser Spur).
-- Offen, Kaderplätze Satz 1 (kein Manager) Platz 18/24 Tore und Pool 0 Tore 2 (ab Tag 3, auch in der Rundreise ab TAG03):
-  Tore eines Spielers ohne Poolsatz landen im Original bei Poolindex 0 und den Resten in Satz 1 (vermutlich 0x541D9 „erster
-  Satz mit diesem Verein“); Remake und Rundreise führen beides nicht.
-- Offen, Tag 5: Vereinsfelder 0x32/0x33 des Managervereins (Remake 4/9 = eine Strafe mit Restminute am Spielende, Original 5/0):
-  Stelle, an der das Original die Strafbank einer nach 60 Minuten entschiedenen Pokalpaarung leert, nicht gefunden.
-- Nicht Spur (Rundreise/Import, `hok-felder-3`): 965B Satz 0 +0x197, 5CFB +0x11–0x1F, C313 Werbeangebote +0x04–0x08 (Tag 7/8).
+- Stand Spur `hok-tore` (PR #1324, 16.12.2026): `emtool hok diff` an allen acht Tagen „Keine Abweichung“, ebenso die Rundreise
+  jedes Ausgangsstands; Zugfolge rand/lrandom an allen acht Tagen gleich dem Mitschnitt. Behoben:
+  - Kaderplätze Satz 4 (Markt) +0x1C–0x27: 0x42CB1 leert den Platz eines Poolangebots und kopiert nur +0x03/+0x06; die
+    Vereinszähler bleiben 0 (`OriginalExport.Squads.cs`).
+  - Satz 1 Platz 18/24 und Pool 0 +0x1B (Tag 3): 0x541D9 schreibt Tore des Vereinssatzes 0 (EISBÄREN BERLIN) dem ersten freien
+    Managersatz (Feld 965B + 0x14 = 0) gut, auf dem Platz des zuletzt gewählten Schützen [0xE2A7] (`MatchEngine.ScorerRegister.cs`).
+  - Vereinssätze 52–63 +0x1C–0x1E: die Wanderung 0x9D1B zählt Sätze; die Länder stehen in der Folge des Spielstarts, nicht nach
+    Index (`MatchEngine.DriftOrder`).
+  - Tag 5, 0x32/0x33 des Managervereins: 0x54C9F zählt nach allen Spielen des Tages die Strafbank jedes Managervereins leer
+    (Datei 0x550A0, `MatchEngine.PenaltyBoxDayEnd.cs`).
+  - Tag 7, C313 +0x04: der Bandenwurf steht bei jeder Angebotsart (`FinanceSponsors.cs`).
+- Beide Tore in derselben Verlängerungsminute: Ereignis und Schützenzähler des Heimtors bleiben wie im Original (0xA484 läuft für
+  beide Seiten, nur 0x36AAA lässt das Heimtor im Endstand weg; `MatchEngine.Minutes.cs`).
+- Offen (beleg-strittig, nicht im Verlauf FILE52): WM-Torhüterminuten und -Gegentore des Bundestrainers. Der WM-Lauf ruft 0x36B5D
+  mit Ligamaske 0 (Datei 0x30F58–0x30F65), 0x874D läuft nur im Ligateil (Datei 0x37F8B), 0xA3F7 nur bei Code 7 – danach zählte
+  das Original keine; `NationalCountersTests.WorldCup_CreditsTheNationalLineup` (A412) verlangt sie. Umstellung bricht dazu drei
+  weitere fremde Tests über geänderten Zufall; Entscheidung offen.
