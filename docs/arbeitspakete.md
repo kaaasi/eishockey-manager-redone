@@ -258,13 +258,15 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `docs/analyse/spiel-zuege.md` – `p3-reste` ändert dort nur die genannten Stellen und rebaset nach dem Merge von `hok-tore`;
   `MatchEngine*` und `MatchGate.cs` nicht.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** in Arbeit, PR #1325 (Draft), Fortsetzung 1 von 3. Erledigt: #1308 (Test Favorit, Rückschaltprobe rot), #1315 (am
+- **Status:** fertig – Review, PR #1325, Fortsetzung 2 von 3. Erledigt: #1308 (Test Favorit, Rückschaltprobe rot), #1315 (am
   Stand `main` nicht mehr reproduzierbar: Rundreise ohne `KnownLoss`-Ausnahme gleich; Ausnahme entfernt, Test ergänzt), #1272
-  P3-1/P3-2 (schon in `be61e15`), #1187 (Laden über die Kopfzeile y < 33, Notizbuch ohne Wirkung; em.exe Datei 0x28EB7), #1305
-  Hauptpunkt (Faktor des Menüs Datei 0x55350 nach dem Laden am Markierungstag), #1221 Punkte 1–3 (Tests; Knopf ungedrückt schon in
-  `4b1e367`). Offen: #1221 Punkt 4 (Platz der Minute-60-Seite, braucht Tagesergebnisse im Live-Ablauf, `MatchEngine*`), #1305 Rest
-  (WM-Schleife Datei 0x555A3 und „nur Weltkugel“ nach dem Laden), #1272 P3-3 (nach Merge von `hok-tore`), #1189, #1288 (lokale
-  Session).
+  P3-1/P3-2 (schon in `be61e15`), #1272 P3-3 (Liga-Strafminuten FILE02 → FILE03 nur noch 3σ, ohne 8-%-Klausel), #1187 (Laden
+  über die Kopfzeile y < 33, Notizbuch ohne Wirkung; em.exe Datei 0x28EB7), #1305 Hauptpunkt (Faktor des Menüs Datei 0x55350 nach
+  dem Laden am Markierungstag) und WM-Schleife (Faktor im Menü des Bundestrainers, Datei 0x555A3 → 0x44E3F), #1221 Punkte 1–4
+  (Punkt 4: Platz der Minute-60-Seite nach dem Spieltag, 0x50B45 mit laufenden Ständen), P3-1/P3-2 aus
+  `docs/reviews/2026-12-16-hok-tore.md` (Test „nur Managerpaarung“, Machbarkeitsprüfungen der Saaten). Offen: #1305 „nur
+  Weltkugel“ nach dem Laden (Datei 0x54CEE → 0x553FF mit Würfen 0x554FD–0x55557 vor dem Menü, ohne Messung nicht geändert),
+  #1189, #1288 (lokale Session, PR #1328).
 
 ### Spur `hok-tore` – Tor- und Spielzähler in der HOK (Welle 3, #1317, R32-E3 = B)
 
