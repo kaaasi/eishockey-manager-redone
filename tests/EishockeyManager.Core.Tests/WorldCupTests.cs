@@ -168,7 +168,9 @@ public class WorldCupTests
         // Saisonende ist 0 bei 1872 gebuchtem Eintritt; Saat 10 läuft ohne Sperre.
         // Saat 2 statt 10 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 10 und 1 sperrt ein Stadionschaden die
         // Sitzplätze. Unter 1–4 erfüllen 2, 3, 4 die Vorbedingung.
-        var game = Create(2, true, 33, 4);
+        // Saat 3 statt 2 – Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder), anderer WM-Verlauf; bei 2 sperrt ein
+        // Stadionschaden die Sitzplätze.
+        var game = Create(3, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

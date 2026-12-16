@@ -290,7 +290,7 @@ public class JugendTeamsTests
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
     private const string ExpectedActive =
-        "0:Schueler:2/11/67;0:Jugend:2/11/66;0:Junioren:2/11/68;1:Schueler:1/11/74;1:Jugend:1/11/76;1:Junioren:1/11/78;2:Schueler:1/6/81;2:Jugend:1/6/83;2:Junioren:1/6/83;3:Schueler:1/6/81;3:Jugend:1/6/83;3:Junioren:1/6/85";
+        "0:Schueler:2/11/67;0:Jugend:2/11/66;0:Junioren:2/11/68;1:Schueler:1/11/79;1:Jugend:1/11/76;1:Junioren:1/12/77;2:Schueler:1/6/83;2:Jugend:1/6/83;2:Junioren:1/6/80;3:Schueler:1/6/84;3:Jugend:1/6/84;3:Junioren:1/6/84";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -317,5 +317,5 @@ public class JugendTeamsTests
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
     private const string ExpectedPassive =
-        "0:Schueler:2/2/66;0:Jugend:2/2/64;0:Junioren:1/6/70;1:Schueler:2/6/60;1:Jugend:3/2/55;1:Junioren:2/2/56;2:Schueler:3/2/47;2:Jugend:3/6/48;2:Junioren:3/2/47;3:Schueler:3/6/42;3:Jugend:3/6/43;3:Junioren:3/6/42";
+        "0:Schueler:2/2/66;0:Jugend:2/2/64;0:Junioren:1/6/70;1:Schueler:3/2/57;1:Jugend:2/6/53;1:Junioren:2/2/58;2:Schueler:3/6/49;2:Jugend:3/2/47;2:Junioren:3/2/46;3:Schueler:3/6/44;3:Jugend:3/6/42;3:Junioren:3/6/42";
 }

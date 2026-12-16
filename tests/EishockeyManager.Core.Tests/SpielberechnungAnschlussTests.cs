@@ -338,8 +338,8 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Training mit dem Tendenzwert (Datei 0x065BD), Drittelpausen für alle Vereine (0x84D7(1)), leerer Pokaltermin ohne
     //   0x36B5D; anderer Zufallsverlauf ab dem ersten Trainingstag. Sollwerte neu und Saat 1 statt 2: bei 2 liegen die Vorlagen
     //   im aktiven Lauf über den Spielertoren; unter 1–4 erfüllen 1 und 4 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "2474BBD648130423")]
-    [InlineData(true, "34FB882F6B0AE769")]
+    [InlineData(false, "B5FB08D82BDDA0B5")]
+    [InlineData(true, "8B4B055067E89E9C")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -460,7 +460,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     private const string WorldOnlyReference =
-        "WorldChampion=63|500000|WorldChampion=52|-1537864|WorldChampion=52|-4577746|WorldChampion=63|-9288217|WorldChampion=52|-16584423|R4610";
+        "WorldChampion=63|500000|WorldChampion=54|-1538249|WorldChampion=52|-4582778|WorldChampion=52|-9300459|WorldChampion=52|-16612306|R30434";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem
