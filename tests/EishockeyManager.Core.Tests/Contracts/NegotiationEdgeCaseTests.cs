@@ -114,7 +114,9 @@ public class NegotiationEdgeCaseTests
         Assert.Equal([(95, 101)], perPlayer[players.IndexOf(bidPlayer)]);
         Assert.Equal(1, perPlayer.Count(c => c.Count > 0));
 
-        var expected = perPlayer.SelectMany(c => c).ToList();
+        // [ORIGINAL] Faktoren random(32, 32), random(47, 47), random(12, 12) vor der ersten Spielerschleife (Datei 0x3F8F3,
+        // 0x3F909, 0x3F996; Mitschnitt FILE52).
+        List<(int, int)> expected = [(32, 33), (47, 48), (12, 13), .. perPlayer.SelectMany(c => c)];
         foreach (var calls in perPlayer)
         {
             expected.AddRange(calls);

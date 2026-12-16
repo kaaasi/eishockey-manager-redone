@@ -102,6 +102,10 @@ public class SeasonEndStatusTests
         // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 steht Verein 2 erst bei 3 unter den ersten fünf. Die Probe hängt an der Saat.
         var game = GameModeTests.Create(2, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf; übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
+        // Training mit dem Tendenzwert (Datei 0x065BD): unter den Saaten 1–16 steht Verein 2 bei keiner unter den ersten fünf
+        // (bei 1 und 5 ohne Managereintrag am Saisonende). Vorbedingung wie im Modus-4-Test oben: Spielerwerte 99.
+        foreach (var p in game.Clubs[2].Players)
+            (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
         var record = game.History[^1];
         Assert.Equal(GameMode.ClubOnly, game.Mode);

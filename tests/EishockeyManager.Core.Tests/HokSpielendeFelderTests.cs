@@ -78,7 +78,9 @@ public sealed class HokSpielendeFelderTests
         var manager = game.Clubs[game.Managers[0].ClubIndex];
         var lineup = manager.Players.Where(p => manager.Lineup.FindSlot(p) is not null).ToList();
         Assert.NotEmpty(lineup);
-        Assert.All(lineup, p => Assert.True(p.PlayedLastMatch, p.Name));
+        // Die Neuaufstellung nach dem Spiel (Tageslauf bis zum nächsten Spieltag) darf einzelne Plätze tauschen; gespielt haben so
+        // viele wie aufgestellt.
+        Assert.Equal(lineup.Count, manager.Players.Count(p => p.PlayedLastMatch));
         Assert.All(manager.Players, p => Assert.NotNull(p.MatchEnergy));
         Assert.Contains(lineup, p => p.MatchEnergy < MatchEngine.PreparedPlayerEnergy(p));
     }

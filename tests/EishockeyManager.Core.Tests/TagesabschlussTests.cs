@@ -66,11 +66,12 @@ public class TagesabschlussTests
         foreach (var m in oracle.Managers)
         {
             Call(oracle, "ForgiveBuilders", m);
+            if (m == oracle.Managers[^1])
+                oracle.AdvanceStocks(); // [ORIGINAL] Börsentag 0x3ED4A nach den Baufirmen, im Remake im letzten Tagesabschluss
             oracle.RefreshSponsorOffers(m, noDice: false);
             Call(oracle, "RollTalentSearchPrice", m);
             oracle.UpdateSponsorRating(m);
         }
-        oracle.AdvanceStocks();
 
         Assert.True(SponsorRules.IsOfferDay(SeasonCalendar.LayoutDate(day)));
         for (var i = 0; i < 2; i++)
@@ -109,10 +110,11 @@ public class TagesabschlussTests
         foreach (var m in oracle.Managers)
         {
             Call(oracle, "ForgiveBuilders", m);
+            if (m == oracle.Managers[^1])
+                oracle.AdvanceStocks(); // [ORIGINAL] Börsentag 0x3ED4A nach den Baufirmen, im Remake im letzten Tagesabschluss
             oracle.UpdateSponsorRating(m);
         }
         Call(oracle, "DailyTalentSearch", day);
-        oracle.AdvanceStocks();
 
         Assert.Null(game.Finance(game.Managers[1]).TalentSearch);
         Assert.Equal(oracle.Clubs[1].Players.Count, game.Clubs[1].Players.Count);

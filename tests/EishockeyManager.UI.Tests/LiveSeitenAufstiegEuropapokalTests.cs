@@ -96,7 +96,9 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     [Fact]
     public void PromotionDay_BothGroups_RunningScore_NoDates()
     {
-        var game = Synthetic(1); // Saat 1: der Schritt endet vor dem ersten Spiel der Aufstiegsrunde; die Probe hängt an der Saat
+        // Saat 2: der Schritt endet vor dem ersten Spiel der Aufstiegsrunde (bei 1 seit der Verlängerung mit erstem Tor, Datei 0x383DF,
+        // erst danach); die Probe hängt an der Saat.
+        var game = Synthetic(2);
         game.Options.Reports[3] = true;
         game.Options.Reports[6] = true;
         game.Options.Reports[7] = true;

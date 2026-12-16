@@ -45,6 +45,19 @@ public static class Draws
         return new DrawScope(log);
     }
 
+    /// <summary>
+    /// Unterbricht die Aufzeichnung bis zum Ende des Bereichs: für Züge aus eigenen Quellen ohne Gegenstück im Original, die das
+    /// Zugprotokoll (Abgleich mit dem Mitschnitt des Originals) nicht tragen soll. Zieht nichts.
+    /// </summary>
+    internal static DrawPause Pause()
+    {
+        var log = Active.Value;
+        Active.Value = null;
+        return new DrawPause(log);
+    }
+
+    internal static void Resume(DrawLog? log) => Active.Value = log;
+
     internal static void Note(DrawSource source, int low, int high, int value) =>
         Active.Value?.Add(source, low, high, value);
 
@@ -90,6 +103,16 @@ public sealed class DrawLog : IDisposable
 
     /// <summary>Beendet die Aufzeichnung; die Einträge bleiben lesbar.</summary>
     public void Dispose() => Draws.End(this);
+}
+
+/// <summary>Unterbrechung der Aufzeichnung (<see cref="Draws.Pause"/>); Ende mit <see cref="Dispose"/>.</summary>
+internal readonly struct DrawPause : IDisposable
+{
+    private readonly DrawLog? _log;
+
+    internal DrawPause(DrawLog? log) => _log = log;
+
+    public void Dispose() => Draws.Resume(_log);
 }
 
 /// <summary>Bereich des Zugprotokolls (<see cref="Draws.Scope"/>); Ende mit <see cref="Dispose"/>.</summary>

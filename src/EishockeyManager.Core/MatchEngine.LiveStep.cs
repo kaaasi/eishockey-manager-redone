@@ -233,6 +233,7 @@ public sealed class LiveMatchDay
         Minute++;
         using var scope = Draws.Scope("Minutenschleife");
         WarmUp();
+        RecoverFinished();
         var completed = new List<LiveMatch>();
         foreach (var match in matches)
         {
@@ -261,6 +262,7 @@ public sealed class LiveMatchDay
         Minute++;
         using var scope = Draws.Scope("Minutenschleife");
         WarmUp();
+        RecoverFinished();
         var completed = new List<LiveMatch>();
         foreach (var match in matches)
         {
@@ -272,6 +274,27 @@ public sealed class LiveMatchDay
         return true;
     }
 
+
+    /// <summary>
+    /// [ORIGINAL] Die Drittelpause 0x84D7(1) am Anfang jedes Aufrufs von 0x37A62 mit Anfang ≠ 1 (Datei 0x37A7D–0x37A86) gilt für
+    /// alle 150 Vereinsplätze (Energie der Reihen, Datei 0x85BB–0x8607) und alle Kaderplätze der Manager (+0x1B, Datei 0x86D6),
+    /// nicht nur für die laufenden Paarungen. Am K.-o.-Termin ruft 0x36B5D die Verlängerung in zwei Abschnitten 61–65 und 66–70
+    /// (Datei 0x37254, 0x37276), sobald eine Paarung nach 60 Minuten gleich steht; die nach 60 Minuten entschiedenen Paarungen
+    /// erholen sich also zweimal, bevor der Abschluss ihre Energie im Satz festhält (<c>KeepMatchFields</c>). Verlauf FILE52
+    /// Tag 5/6: Managerverein und Gegner nach dem Pokalspiel um 2 · 19 höher bzw. 90.
+    /// </summary>
+    private void RecoverFinished()
+    {
+        if (Minute is not (21 or 41 or 61 or 66))
+            return;
+        foreach (var match in matches)
+        {
+            if (match.Running || !match.Stepped)
+                continue;
+            OriginalMinutes.RecoverEnergy(match.Setup.HomeTeam);
+            OriginalMinutes.RecoverEnergy(match.Setup.AwayTeam);
+        }
+    }
 
     /// <summary>
     /// Aufwärmen am Anfang eines Drittels (Minute 1, 21, 41) einmal für den ganzen Termin, vor der ersten Paarung
@@ -296,6 +319,6 @@ public sealed class LiveMatchDay
         {
         }
         ended = true;
-        return matches.Select(m => MatchEngine.EndMatch(m.Setup)).ToList();
+        return MatchEngine.EndMatches(matches.Select(m => m.Setup).ToList());
     }
 }

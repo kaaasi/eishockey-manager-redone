@@ -60,6 +60,9 @@ public sealed class LiveSquad
     /// <summary>„5 − Level“ des Managers (DGROUP 0xED8).</summary>
     public int Difficulty { get; init; } = 2;
 
+    /// <summary>Zähler des Wettbewerbs dieses Spiels (DGROUP 0xD0BF); die Tore im Spiel wachsen im Original dort.</summary>
+    public CompetitionSlot Slot { get; set; }
+
     /// <summary>Taktik des Managers (Linienwechsel, Minuten-Vorgabe).</summary>
     public Tactics? Tactics { get; init; }
 

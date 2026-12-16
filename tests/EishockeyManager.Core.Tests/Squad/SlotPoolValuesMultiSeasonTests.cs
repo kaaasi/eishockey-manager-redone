@@ -122,7 +122,9 @@ public class SlotPoolValuesMultiSeasonTests
         // 0x5D90D) Saat 1 (bei 2 kein abweichender Poolwert passiv; unter 1–16 erfüllen 1, 7, 10, 11 und 16 die Vorbedingung).
         // Mit den Pokalen nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609) Saat 2 (bei 1 passiv kein abweichender
         // Poolwert; unter 1–16 erfüllen 2, 3, 4, 6, 7 und 12 die Vorbedingung). Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 2);
+        // Saat 5 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 passiv kein abweichender Poolwert.
+        // Unter 1–9 erfüllen 5, 8 und 9 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 5);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

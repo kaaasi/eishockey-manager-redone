@@ -145,12 +145,19 @@ public class CoachCandidatesTests
             var (game, coach) = WorldOnlyCoach(seed);
             game.AutoNominate();
             var members = coach.Squad.ToList();
+            var log = MessageLog.For(game);
             for (var guard = 0; game.NationalCoach is not null && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 400);
                 game.Continue();
+                log.Collect(game);
             }
-            Assert.All(members, m => Assert.Equal(0, m.Source.InjuredGames));
+            // Eine Verletzung außerhalb des Spiels im Tageslauf von Manager 0 (0x07169, Datei 0x07462) trifft den Kaderplatz selbst;
+            // nur die Verletzungen der WM-Spiele müssen am Platz des Satzes 5 bleiben.
+            var outside = log.All.Where(m => m.Lines.Length > 1 && m.Lines[0] == "Verletzung außerhalb des Spieles:")
+                .Select(m => m.Lines[1]).ToList();
+            Assert.All(members.Where(m => !outside.Any(line => line.StartsWith(m.Source.Name + " ", StringComparison.Ordinal))),
+                m => Assert.Equal(0, m.Source.InjuredGames));
             Assert.All(members, m => Assert.Equal(0, m.Source.EuropeGames));
             Assert.Contains(members, m => m.Player.EuropeGames > 0);
             injuredSeen |= members.Any(m => m.Player.InjuredGames > 0);

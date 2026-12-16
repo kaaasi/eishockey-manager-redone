@@ -184,7 +184,9 @@ public sealed class LiveVerschraenktTests
     public void KnockOutDay_ShootoutsOnlyAfterMinute70OfAllPairings()
     {
         var found = false;
-        for (var seed = 0; seed < 400 && !found; seed++)
+        // Erste passende Saat 465: Die Verlängerung rechnen nur unentschiedene Paarungen, zwei Penaltyschießen mit Zug dazwischen
+        // sind selten.
+        for (var seed = 0; seed < 1000 && !found; seed++)
         {
             var (day, _) = KnockOutDayAt69(seed);
             if (day.Minute < 69)

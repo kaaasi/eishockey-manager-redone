@@ -198,8 +198,7 @@ public class TagesabschlussStadionTests
             Call(oracle, "DayClose", SeasonCalendar.LayoutDate(day), i);
             oracle.UpdateSponsorRating(oracle.Managers[i]);
         }
-        Call(oracle, "DailyTalentSearch", day);
-        oracle.AdvanceStocks();
+        Call(oracle, "DailyTalentSearch", day); // Börsentag schon im Tagesabschluss des letzten Managers (Datei 0x3ED4A)
         Assert.True(MatchEngine.IsDriftDay(DayCounter.Of(day)));
         MatchEngine.DriftTeamValues(oracle, TeamValueDrift.Weekly);
         Call(oracle, "HealUnmanaged", day);
@@ -270,8 +269,7 @@ public class TagesabschlussStadionTests
                 }
                 if (buildAfterLoop)
                     foreach (var m in g.Managers)
-                        Call(g, "WeeklyManagerFinances", m);
-                g.AdvanceStocks();
+                        Call(g, "WeeklyManagerFinances", m); // Börsentag im Tagesabschluss des letzten Managers (0x3ED4A)
                 return Signature(g);
             }
 
@@ -314,8 +312,7 @@ public class TagesabschlussStadionTests
                         Call(g, "WeeklyManagerFinances", m);
                     if (PlayerInjuries.IsHealingDay(counter) && !m.Dismissed)
                         Call(g, "HealSquad", g.Clubs[m.ClubIndex]);
-                }
-                g.AdvanceStocks();
+                } // Börsentag im Tagesabschluss des letzten Managers (0x3ED4A)
                 return Signature(g);
             }
 

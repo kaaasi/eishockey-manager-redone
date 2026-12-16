@@ -69,7 +69,9 @@ public sealed class LadenZuegeTests
         Assert.Equal(1, OriginalImport.MarkerDayLoadOffset(save));
         var game = Import(save);
         Assert.False(game.IsListChangeDay(game.CurrentDay));
-        Assert.Equal(new OriginalRandomState(0x1AD75E94, 3_204_375), game.OriginalRandom.Capture());
+        // Sollwert aus dem Remake (Tageswechsel des Markierungstags mit Werbebewertung und Börsentag in der Zugfolge des
+        // Mitschnitts FILE52).
+        Assert.Equal(new OriginalRandomState(0x1A043692, 3_204_375), game.OriginalRandom.Capture());
     }
 
     /// <summary>

@@ -232,7 +232,9 @@ public class A1050KaderlaufTests
     [Theory]
     // Saaten 2 und 3 statt 1 und 4 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 und 4 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt.
     // Unter 1–16 scheitern 1, 4 und 12. Die Probe hängt an der Saat.
-    [InlineData(2)]
+    // Saat 5 statt 2 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), anderer Zufallsverlauf ab dem
+    // ersten K.-o.-Termin; bei 2 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt, 5–10 ohne diesen Fall.
+    [InlineData(5)]
     [InlineData(3)]
     public void FourSeasonChanges_PassiveAndActive(int seed)
     {

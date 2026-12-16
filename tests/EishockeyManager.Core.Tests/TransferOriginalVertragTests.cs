@@ -333,6 +333,9 @@ public class TransferOriginalVertragTests
         // Die Zeitleiste bis zum Gebot spielt Ligaspieltage: mittlerer Rang aus der Tabelle statt des Startwerts 6.
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound)
                 + 12L * (11 - game.SponsorAverageRank(club));
+        // [ORIGINAL] Faktorzüge random(32, 32), random(47, 47), random(12, 12) (Datei 0x3F8F3, 0x3F909, 0x3F996).
+        foreach (var f in new[] { 32, 47, 12 })
+            SquadSetup.Between(twin, f, f);
         var first = club.Players.Select(Value).ToList();
         var average = first.Sum(v => v / 5500) / first.Count;
         s += average;

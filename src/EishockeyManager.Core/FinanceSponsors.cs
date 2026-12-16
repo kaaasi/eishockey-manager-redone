@@ -179,6 +179,14 @@ public static class SponsorRules
         _ => 15,
     };
 
+    /// <summary>
+    /// Arten in der Reihenfolge des Originals (Art 0–4 der Angebotstabelle DGROUP 0xC313 + 100 · Art; Faktoren DGROUP 0x4F05):
+    /// Bande, Trikot, Fernsehen, erste und zweite Eistafel. [ORIGINAL] 0x3FB47 rechnet die Arten in dieser Folge (Schleife Datei
+    /// 0x3FDCF–0x3FDD5; Mitschnitt FILE52 Tag 2, Nr 28352: Fernsehen vor den Eistafeln).
+    /// </summary>
+    public static readonly AdSlotKind[] OriginalKindOrder =
+        [AdSlotKind.Bande, AdSlotKind.Trikot, AdSlotKind.Fernsehen, AdSlotKind.Eisflaeche, AdSlotKind.Eisflaeche2];
+
     /// <summary>Partnerversatz im Betrag: Art 2 (Fernsehen) zählt den Partner um 3 höher (0x3FC81).</summary>
     public static int PartnerOffset(AdSlotKind kind) => kind == AdSlotKind.Fernsehen ? 3 : 0;
 
@@ -289,16 +297,24 @@ public sealed partial class GameState
             UpdateSponsorRating(manager);
         var rating = finance.SponsorRating;
         var w = 10 * rating;
-        foreach (var kind in Enum.GetValues<AdSlotKind>())
+        foreach (var kind in SponsorRules.OriginalKindOrder)
         {
             var offers = sponsoring.Offers.TryGetValue(kind, out var existing) ? existing : sponsoring.Offers[kind] = [];
             var partners = Sponsor.For(kind);
-            for (var p = 0; p < partners.Length; p++)
+            // [ORIGINAL] Datei 0x3FB71–0x3FDC3: zehn Partnerplätze je Art, auch beim Fernsehen; dort fallen die Plätze ab 5 erst
+            // nach dem Wurf random(0, 2p/3) weg (Datei 0x3FBDA–0x3FBE5; Mitschnitt FILE52 Tag 7, Nr 27049 random(0, 3) an 0x3FBBF).
+            // Ohne Würfel (Datei 0x3FBCD) springt das Original an der Löschung vorbei und rechnet auch diese Plätze ganz.
+            for (var p = 0; p < Sponsor.Companies.Length; p++)
             {
                 if (!noDice)
                 {
                     if (SquadSetup.Between(OriginalRandom, 0, 2 * p / 3) != 0)
                         continue;
+                    if (p >= partners.Length)
+                    {
+                        offers.Remove(p);
+                        continue;
+                    }
                     if (SquadSetup.Between(OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(OriginalRandom, 0, 4) <= p)
                     {
                         offers.Remove(p);
@@ -307,12 +323,18 @@ public sealed partial class GameState
                 }
                 var m = SquadSetup.Between(OriginalRandom, 20, 22);
                 var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, OriginalRandom);
-                var boards = kind == AdSlotKind.Bande ? SponsorRules.Boards(m, OriginalRandom) : 1;
+                // [ORIGINAL] Datei 0x3FD07–0x3FD37: der Bandenwurf fällt für jede Art (Mitschnitt FILE52 Tag 7, Nr 26979 random(0, 7)
+                // an 0x3FD11 vor random(1, 2) an 0x3FD44). [APPROX] Das Original legt das Ergebnis auch bei den übrigen Arten in
+                // Feld +4 ab; das Remake führt dort weiter 1 (Anzeige und Export wie bisher).
+                var drawn = SponsorRules.Boards(m, OriginalRandom);
+                var boards = kind == AdSlotKind.Bande ? drawn : 1;
                 var (months, option) = SponsorRules.Duration(OriginalRandom);
                 // [ORIGINAL] Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
                 // Option; Werbebildschirm (Datei 0x2B96A–0x2B972) und Import zählen Betrag 0 als kein Angebot
                 // (a1146_angebot_betrag0.py). Die Würfe oben bleiben, das Angebot entfällt.
-                if (amount == 0)
+                // [APPROX] Ohne Würfel legt das Original auch für die Fernsehplätze 5–9 ein Angebot ab (kein Sender, nie angezeigt);
+                // das Remake zieht dieselben Würfe und verwirft es.
+                if (amount == 0 || p >= partners.Length)
                 {
                     offers.Remove(p);
                     continue;

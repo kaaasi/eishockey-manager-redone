@@ -112,7 +112,15 @@ public class SixthSkaterNationalTests
         // Saat 2 statt 6 – Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F), anderer Zufallsverlauf ab dem ersten
         // Saisonwechsel; bei 6 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen 2, 7 und 12 die
         // Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(2);
+        // Saat 6 statt 2 – Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der
+        // Statistik, Zuschauer- und Werbewürfe); bei 2 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–12 erfüllen
+        // 6, 7, 9 und 12 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        // Saat 2 statt 6 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), Strafbank nach Gegentor (0x35691);
+        // bei 6 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 2–4, 6, 7, 9 und 12 erfüllen 2 und 12 die Vorbedingung
+        // passiv und aktiv. Die Probe hängt an der Saat.
+        // Saat 1 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 spielt der aktive Verein in Saison 4
+        // nie ohne Torhüter. Unter 1–7 erfüllen 1, 6 und 7 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

@@ -262,7 +262,10 @@ public static class TrainingRules
         var acc = new long[Effects];
         var count = new int[TrainingPlan.Kinds];
         long energy = 0;
-        var bonus = -3 + (p.Age - 30) / 3;
+        // [ORIGINAL] Datei 0x065BD–0x065CF: Grundbonus −3 + (Kaderplatz +0x0E − 30) / 3 – das Byte ist der Tendenzwert
+        // (Player.TrendScore, 30 … 68), nicht das Alter. Verlauf FILE52: mit dem Alter fiel der Bonus zu klein aus, Training
+        // senkte Kondition, Technik und Halbbytes +0x19 öfter als im Original (Tag 1, 2, 3, 5, 6, 7, 8).
+        var bonus = -3 + (p.TrendScore - 30) / 3;
 
         for (var day = 0; day < TrainingPlan.Days; day++)
         {

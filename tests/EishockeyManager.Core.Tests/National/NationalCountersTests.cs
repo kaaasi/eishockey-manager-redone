@@ -28,9 +28,10 @@ public class NationalCountersTests
         // das Freundschaftsspiel hat Code 0xD (Datei 0x30390) – vorher hier `against`.
         Assert.True(against >= 0);
         Assert.Equal(0, lineup.Goalkeeper!.GoalsAgainst);
-        Assert.Contains(lineup.Goalkeeper.GoalieMinutes, new[] { 60, 70 });
+        // [ORIGINAL] Torhüterminuten zählt 0x874D nur aus der Minutenschleife der Ligen (Datei 0x37F8B); das Freundschaftsspiel
+        // läuft über die Zeilen (Datei 0x38428 ruft nur die Energie) – vorher hier 60 oder 70.
+        Assert.Equal(0, lineup.Goalkeeper.GoalieMinutes);
         Assert.InRange(lineup.Players.Sum(p => p.Goals), 0, own);
-        Assert.True(coach.Squad.Sum(m => m.Player.GoalieMinutes) > 0);
     }
 
     [Fact]

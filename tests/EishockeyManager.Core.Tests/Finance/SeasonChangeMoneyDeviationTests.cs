@@ -123,8 +123,12 @@ public class SeasonChangeMoneyDeviationTests
             var paid = game.Finance(manager).Book.Current(FinanceCategory.Praemien);
             // mit den Ranglisten über den Pool (0x25E30) erhält SV
             // BAYREUTH bei einer Saat alle drei Einzelprämien (300.000 DM); auch dann auf die 200.000 DM des Originals ausgleichen.
+            // Zahlt das Remake selbst eine Einzelprämie, liegt das Konto schon im Bereich (seit Torhüterminuten und Poolstatistik
+            // nur an Ligaterminen zählen: 14 von 30 Saaten mit 100.000 DM, Abstand +85.000 DM; aufgefüllt +230.000 DM). Ausgeglichen
+            // wird deshalb nur ohne eigene Prämie.
             Assert.InRange(paid, 0, 3 * GameState.SinglePremium);
-            game.Book(manager, FinanceCategory.Praemien, 2 * GameState.SinglePremium - paid);
+            if (paid == 0)
+                game.Book(manager, FinanceCategory.Praemien, 2 * GameState.SinglePremium);
         });
         Assert.True(asPlayed > Range("FILE16A", "FILE17"), $"wie gespielt: {asPlayed:F0}");
         AssertExplained(asPlayed, withPremiums, Range("FILE16A", "FILE17"));

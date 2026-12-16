@@ -55,10 +55,14 @@ public class RngTwinProbeTests
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
     // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
-    [InlineData(false, 3, "88D9956C5C0F63F7")]
-    [InlineData(true, 3, "68946E303221AFB4")]
-    [InlineData(false, 11, "A8ADDDFFEFA35B68")]
-    [InlineData(true, 11, "B40DD4504C72133F")]
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    // Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik nur an Ligaterminen
+    // (Datei 0x385E0).
+    [InlineData(false, 3, "7E471F8E82BB15DB")]
+    [InlineData(true, 3, "F16E9FA2FD6898BA")]
+    [InlineData(false, 11, "DB23107EB3F45779")]
+    [InlineData(true, 11, "A0D30C3586E5A443")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -70,8 +74,10 @@ public class RngTwinProbeTests
     // Spielrechnung (MatchEngine*), Wanderung 0x9D1B und alle übrigen Zugstellen aus den Original-Strömen; Computerkader aus
     // eigenen Original-Strömen statt aus System.Random; Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 → 0x5D90D).
     // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
-    [InlineData(false, "50BC7BE6B3122E5F")]
-    [InlineData(true, "18A1BF99B43C8703")]
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    [InlineData(false, "01550469544B74CD")]
+    [InlineData(true, "CA3257B4C85A48C6")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

@@ -266,16 +266,18 @@ public class SharedStreamOtherSourcesTests
     {
         var offers = new List<(AdSlotKind, int, int, int, long, int)>();
         var w = 10 * rating;
-        foreach (var kind in Enum.GetValues<AdSlotKind>())
-            for (var p = 0; p < Sponsor.For(kind).Length; p++)
+        // [ORIGINAL] Arten in der Folge der Angebotstabelle, zehn Plätze je Art, Bandenwurf je Art (Datei 0x3FB47–0x3FDD8).
+        foreach (var kind in SponsorRules.OriginalKindOrder)
+            for (var p = 0; p < 10; p++)
             {
-                if (SquadSetup.Between(sim, 0, 2 * p / 3) != 0)
+                if (SquadSetup.Between(sim, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Length)
                     continue;
                 if (SquadSetup.Between(sim, 0, 5 - w / 200) != 0 && SquadSetup.Between(sim, 0, 4) <= p)
                     continue;
                 var m = SquadSetup.Between(sim, 20, 22);
                 var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, sim);
-                var boards = kind == AdSlotKind.Bande ? SponsorRules.Boards(m, sim) : 1;
+                var drawn = SponsorRules.Boards(m, sim);
+                var boards = kind == AdSlotKind.Bande ? drawn : 1;
                 var (months, option) = SponsorRules.Duration(sim);
                 offers.Add((kind, p, months, boards, FinanceRules.ToMarks(amount), option));
             }

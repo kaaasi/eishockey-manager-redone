@@ -524,6 +524,11 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             return true;
         if (block == "965B")
             return offset % OriginalSaveGame.ManagerRecordLength == 0xE6;
+        // Nachrichten über den Saisonwechsel: Der Import setzt die Saison aller Nachrichten auf die laufende ([APPROX] in
+        // GameState.ApplyMessages) und sortiert danach; eine Nachricht vom Saisonende (Schlüssel 232) steht dann hinter einer vom
+        // Saisonbeginn, die Sätze tauschen beim zweiten Export die Plätze.
+        if (block == "D294")
+            return game.Managers.Any(m => game.Finance(m).Inbox.Any(x => !x.Done && x.Season < game.Season));
         if (block != "5DC3" || offset % OriginalSaveGame.SquadSlotLength != 0x0A)
             return false;
         var record = offset / 0x618;

@@ -213,8 +213,8 @@ public sealed partial class GameState
     /// <summary>
     /// A864: Verletzung außerhalb des Spiels, je Kaderplatz im Lauf von 0x07169 vor dem Ruhestandswurf. [ORIGINAL] Datei
     /// 0x07462–0x07548: Der Platz würfelt nur mit +0x0D = 0 (nicht verletzt, 0xFF zählt als verletzt) und +0x09 = 0 (kein
-    /// unaufgefordertes Angebot Bit 0x40); x = 0x140 − 2 · Belastung (+0x13) + 0x32 an Tagen ohne Ereignis (DGROUP 0x828 =
-    /// 0), mindestens 0x28 (0x7437–0x745D); Wurf random(0, 30 · (5 − Level) + x + 100) = 0 (0x7479–0x7495, DGROUP 0xED8 =
+    /// unaufgefordertes Angebot Bit 0x40); x = 0x140 − 2 · Belastung (+0x13) + 0x32, wenn der Vortag kein Ereignis hat (DGROUP
+    /// 0x828 + T = 0), mindestens 0x28 (0x7437–0x745D); Wurf random(0, 30 · (5 − Level) + x + 100) = 0 (0x7479–0x7495, DGROUP 0xED8 =
     /// 5 − Level). Treffer: Verletzung 0x05B1A mit Schalter 0, also alle 28 Arten (<see cref="PlayerInjuries.Inflict"/>, 0x74A9),
     /// Meldung „Verletzung außerhalb des Spieles:“ (DGROUP 0xD30) / Name, Leerzeichen (0x490F) und Art (0x74BE–0x7522), bei
     /// Versicherung (+0x30/+0x32 ≠ 0) die Leistung 0x07089 (0x752D–0x7542), dann Neuaufstellung 0x426BC (0x7548).
@@ -225,14 +225,26 @@ public sealed partial class GameState
     {
         if (p.InjuredGames != 0 || p.UnsolicitedOffer is not null)
             return;
-        var x = Math.Max(0x28, 0x140 - 2 * p.Strain + (SeasonCalendar.Events(day) == DayEvents.None ? 0x32 : 0));
         var difficulty = TrainingRules.LevelValue(manager.Level);
-        if (TransferRules.Random16(OriginalRandom, 0, 30 * difficulty + x + 100) != 0)
+        if (TransferRules.Random16(OriginalRandom, 0, InjuryOutsideMatchLimit(day, p.Strain, difficulty)) != 0)
             return;
         var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, OriginalRandom);
         Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name} {InjuryKinds.Name(kind)}");
         PayInsurance(manager, p, careerEnd: false);
         PlayerInjuries.RefillLineup(club);
+    }
+
+    /// <summary>
+    /// Obere Grenze des Verletzungswurfs außerhalb des Spiels (<see cref="RollInjuryOutsideMatch"/>) am Tageslauf vor den Spielen von
+    /// <paramref name="day"/>. [ORIGINAL] Datei 0x0743A–0x0743E: Ereignisbyte [0x828 + T] mit dem Tagesindex T = DGROUP 0xA969 des
+    /// laufenden Durchlaufs; [0x828 + T] ist der Kalendertag T − 1 (Datei 0x16DD0 + 0x829 = 7, erster Ligaspieltag), also der
+    /// Tag, dessen Durchlauf gerade endet – im Remake der Vortag von <paramref name="day"/> (Mitschnitt FILE52 Tag 1:
+    /// random(0, 312) an 0x0748C im Durchlauf des 12. September ohne Ereignis, vor dem Ligaspieltag 13. September).
+    /// </summary>
+    internal static int InjuryOutsideMatchLimit(int day, int strain, int difficulty)
+    {
+        var x = Math.Max(0x28, 0x140 - 2 * strain + (SeasonCalendar.Events(day - 1) == DayEvents.None ? 0x32 : 0));
+        return 30 * difficulty + x + 100;
     }
 
     private void NotifyClub(Club club, string[] text, Player? about = null)

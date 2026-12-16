@@ -327,7 +327,9 @@ public class WeltkugelDosboxTests
     public void MultiSeason_ActiveCoach_FirstFriendlySetsEnergy(GameMode mode)
     {
         // Modus 4 mit Saat 2: bei 3 wird der Manager in keiner Saison Bundestrainer (alle Zugstellen aus den Original-Strömen).
-        var game = Synthetic(mode, mode == GameMode.Full ? 2 : 3);
+        // Modus 4 mit Saat 4 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 1–3 wird der Manager in
+        // keiner Saison Bundestrainer, 4 und 5 erfüllen die Vorbedingung.
+        var game = Synthetic(mode, mode == GameMode.Full ? 4 : 3);
         var first = game.Season;
         var seasonsWithFriendly = new HashSet<int>();
         for (var guard = 0; game.Season < first + 4; guard++)

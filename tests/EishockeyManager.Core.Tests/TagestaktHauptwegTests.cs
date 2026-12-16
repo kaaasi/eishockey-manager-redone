@@ -199,7 +199,9 @@ public class TagestaktHauptwegTests
         // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251,
         // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E) und ist unter den Saaten 1–16 nur bei 2, 3, 6–8 und
         // 10–16 erfüllt (bei 4 Offer → MarketFull); die Probe hängt an der Saat.
-        foreach (var seed in new[] { 3, 6 })
+        // Saaten 1/5 statt 3/6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1–8 erfüllen 1, 5 und 8 die
+        // Vorbedingung.
+        foreach (var seed in new[] { 1, 5 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
             var game = GameModeTests.Create(seed, true, true, 2, second);

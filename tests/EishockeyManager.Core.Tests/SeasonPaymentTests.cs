@@ -33,7 +33,9 @@ public class SeasonPaymentTests
         var relegation = 0;
         var cup = 0;
         // Saaten 4–6: bei Saat 3 zerstören die Stadionschäden (0x3CFA0) die kleinen Teststadien (Kapazität 0); die Probe hängt an der Saat.
-        for (var seed = 4; seed <= 6; seed++)
+        // Saaten 2, 5, 6 statt 4–6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 4 zerstört ein Stadionschaden
+        // das Teststadion. Unter 1–6 erfüllen 2, 5, 6 die Vorbedingung.
+        foreach (var seed in new[] { 2, 5, 6 })
         {
             var game = TwoBundesligaManagers(seed);
             // Nachfrage liegt sicher über diesen kleinen Kapazitäten: jede Begegnung hat einen bekannten

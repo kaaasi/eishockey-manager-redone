@@ -398,7 +398,9 @@ public class ManagerMatchStrengthTests
         // Saat 6 statt 5 – der Ligaspieltag rechnet je
         // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
         // ersten Ligaspieltag; mit 5 ist die Vorbedingung verfehlt. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(6, true, true, 2, 30);
+        // Saat 7 statt 6 – Zugfolge des Spieltags wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Schützenwahl mit
+        // Ligatoren); bei 6 ein Spiel mit 20 Toren, unter 6–14 erfüllen alle außer 6 und 13 die Vorbedingung passiv und aktiv.
+        var game = GameModeTests.Create(7, true, true, 2, 30);
         long goals = 0, games = 0, maxGoals = 0;
         RngTwinProbeTests.Run(game, active, beforeChange: g =>
         {

@@ -246,7 +246,9 @@ public class LigapaarungenSeitenTests
     [Fact]
     public void PromotionPage_ShowsDatesBeforeGames_AndResultsAfter()
     {
-        var game = Synthetic(1); // Saat 1: Vorbedingung wie oben (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+        // Saat 2: Vorbedingung wie oben (bei 1 seit der Verlängerung mit erstem Tor, Datei 0x383DF, nicht mehr); die Probe hängt an
+        // der Saat.
+        var game = Synthetic(2);
         PlayRegularSeason(game);
         var group = game.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);
         var page = PromotionRoundPage.Of(game, group);

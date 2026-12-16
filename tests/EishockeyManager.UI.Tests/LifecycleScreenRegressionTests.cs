@@ -46,9 +46,11 @@ public class LifecycleScreenRegressionTests
         // 0x07B77, Faktor je Managerzug Datei 0x44E3F, Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4, Markt Datei
         // 0x43A83, Auslosung des DEB-Pokals Datei 0x43A8C, erster Listenwechsel Datei 0x43A9F, 90 Börsentage und
         // Werbeangebote des Spielstarts). Ändert sich eine dieser Ziehungen, hier den neuen Ausgang eintragen und
-        // begründen; derzeit kommt der erste Markt-Platz von Verein 59 (alle Zugstellen ziehen aus den Original-Strömen, die
-        // Spielvorbereitung aus rand nach srand(time(0)) Nr. 2, Datei 0x439F5).
-        Assert.Equal(59, origin.Index);
+        // begründen; derzeit kommt der erste Markt-Platz von Verein 55 (alle Zugstellen ziehen aus den Original-Strömen, die
+        // Spielvorbereitung aus rand nach srand(time(0)) Nr. 2, Datei 0x439F5; Werbebewertung und -angebote des Spielstarts in
+        // der Zugfolge des Originals: Faktorzüge 0x3F8F3/0x3F909/0x3F996, Arten Bande, Trikot, Fernsehen, Eistafeln, zehn
+        // Plätze, Bandenwurf je Art).
+        Assert.Equal(55, origin.Index);
         Assert.False(origin.Players.Contains(player) && player.ContractYears == 2);
         Assert.True(game.Clubs.Count(c => c.Players.Contains(player)) <= 1);
         Assert.DoesNotContain(player, club.Players);

@@ -140,10 +140,11 @@ public class BoardContractConstructionTests
         foreach (var m in oracle.Managers)
         {
             Call(oracle, "ForgiveBuilders", m);
+            if (m == oracle.Managers[^1])
+                oracle.AdvanceStocks(); // [ORIGINAL] Börsentag 0x3ED4A nach den Baufirmen, im Remake im letzten Tagesabschluss
             oracle.RefreshSponsorOffers(m, noDice: false);
             Call(oracle, "RollTalentSearchPrice", m);
         }
-        oracle.AdvanceStocks();
 
         Assert.True(SponsorRules.IsOfferDay(date));
         for (var i = 0; i < 2; i++)

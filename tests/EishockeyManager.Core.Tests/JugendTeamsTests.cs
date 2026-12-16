@@ -283,8 +283,14 @@ public class JugendTeamsTests
     // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
     // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    // Verlängerung, Strafbank, Poolstatistik: das erste Tor der Verlängerung entscheidet (Datei 0x383DF), nach einem Gegentor mit
+    // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
+    // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
+    // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
     private const string ExpectedActive =
-        "0:Schueler:2/11/60;0:Jugend:2/11/63;0:Junioren:2/11/66;1:Schueler:1/11/74;1:Jugend:1/11/74;1:Junioren:1/11/76;2:Schueler:1/6/81;2:Jugend:1/6/81;2:Junioren:1/6/80;3:Schueler:1/6/84;3:Jugend:1/6/84;3:Junioren:1/6/85";
+        "0:Schueler:2/11/67;0:Jugend:2/11/66;0:Junioren:2/11/68;1:Schueler:1/11/74;1:Jugend:1/11/76;1:Junioren:1/11/78;2:Schueler:1/6/81;2:Jugend:1/6/83;2:Junioren:1/6/83;3:Schueler:1/6/81;3:Jugend:1/6/83;3:Junioren:1/6/85";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -304,6 +310,12 @@ public class JugendTeamsTests
     // Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei
     // 0x56647 → 0x5D90D → 0x5D04F); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // Pokale nach der Sommerpause: Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609), vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
+    // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
+    // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    // Verlängerung, Strafbank, Poolstatistik: das erste Tor der Verlängerung entscheidet (Datei 0x383DF), nach einem Gegentor mit
+    // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
+    // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
+    // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
     private const string ExpectedPassive =
-        "0:Schueler:2/2/65;0:Jugend:2/2/71;0:Junioren:1/6/74;1:Schueler:3/2/54;1:Jugend:3/2/56;1:Junioren:2/2/59;2:Schueler:3/6/46;2:Jugend:3/6/46;2:Junioren:2/6/47;3:Schueler:3/6/41;3:Jugend:3/6/42;3:Junioren:3/2/43";
+        "0:Schueler:2/2/66;0:Jugend:2/2/64;0:Junioren:1/6/70;1:Schueler:2/6/60;1:Jugend:3/2/55;1:Junioren:2/2/56;2:Schueler:3/2/47;2:Jugend:3/6/48;2:Junioren:3/2/47;3:Schueler:3/6/42;3:Jugend:3/6/43;3:Junioren:3/6/42";
 }

@@ -94,6 +94,8 @@ public sealed partial class GameState
             // A093: [ORIGINAL] in derselben Managerrunde nach den Zuschauern (Datei 0x548A8).
             if (manager.ClubIndex == home.Index || manager.ClubIndex == away.Index)
                 SquadSlotRules.RollPlayedLines(Clubs[manager.ClubIndex], OriginalRandom);
+            if (manager.ClubIndex == home.Index)
+                RollStandingFans(manager);
         }
         Prepared.Add(new PreparedGate(home.Index, away.Index, tableMatchDay, importance, spectators));
         GateCounters.GetValue(this, _ => new GateCounter()).Prepared++;
@@ -142,12 +144,29 @@ public sealed partial class GameState
                 SquadSlotRules.RollPlayedLines(club, OriginalRandom); // Datei 0x548A8
                 CountForfeitGames(club, competition); // A961
             }
+            if (manager.ClubIndex == home.Index)
+                RollStandingFans(manager);
         }
         Prepared.Add(new PreparedGate(home.Index, away.Index, tableMatchDay, importance, spectators)
         {
             ShortHanded = shortHanded,
         });
         GateCounters.GetValue(this, _ => new GateCounter()).Prepared++;
+    }
+
+    /// <summary>
+    /// Wurf nach dem Ablegen der Zuschauer im Heimspiel eines Managers. [ORIGINAL] 0x544C0, Datei 0x54B29–0x54B9D, in derselben
+    /// Managerrunde nach der eingespielten Reihe: r = 30 − ((Stehplätze − Sitzplätze) / 1000 begrenzt auf 0 … 30) (Managersatz
+    /// +0x137, +0x133; Begrenzung 0x120:0x52), random(0, 4 · r + 15) (Datei 0x54B81); bei 0 setzt das Original Bit 0 im
+    /// Managerfeld +0xF1 (DGROUP 0x974C + 0x1AF · Manager). Mitschnitt FILE52 Tag 2, Nr 713 random(0, 131) (3.000 Sitz-,
+    /// 4.500 Stehplätze). [APPROX] Einen Leser des Bits findet die Disassembly über die feste Adresse nicht; das Remake zieht nur
+    /// (gleiche Zugfolge) und legt nichts ab.
+    /// </summary>
+    private void RollStandingFans(Manager manager)
+    {
+        var stadium = Finance(manager).Stadium;
+        var surplus = Math.Clamp((short)(stadium.Standing - stadium.Seats) / 1000, 0, 30);
+        SquadSetup.Between(OriginalRandom, 0, 4 * (30 - surplus) + 15);
     }
 
     /// <summary>

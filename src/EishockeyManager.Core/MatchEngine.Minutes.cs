@@ -59,8 +59,12 @@ public sealed class PenaltyBox
 
     /// <summary>
     /// [ORIGINAL] 0x35691(Verein, Platz, Zwang): Spieler zurück aufs Eis (Feldspieler + 1). Ohne Zwang (Gegentor) bleibt
-    /// eine markierte Strafe stehen; ist Platz 0 markiert oder Platz 1 belegt, wird stattdessen Platz 1 frei (so im
-    /// Original – auch wenn Platz 0 eine gewöhnliche Strafe ist).
+    /// eine markierte Strafe stehen; ist Platz 0 markiert oder Platz 1 belegt, wird stattdessen die Uhr von Platz 1 frei (so im
+    /// Original – auch wenn Platz 0 eine gewöhnliche Strafe ist). Der Spieler, der zurückkommt, ist dabei trotzdem der von
+    /// Platz 0: Die Funktion behält die Platznummer 0 (Datei 0x356D9 → 0x35706, `[bp+0x8]` unverändert), setzt den Satz
+    /// DGROUP 0xD095 + 6 · Manager von Platz 0 wieder ein und kopiert den von Platz 1 dorthin (Datei 0x35726–0x35806); der
+    /// Spieler von Platz 1 bleibt mit der Restzeit von Platz 0 draußen (Mitschnitt FILE52 Tag 6, Nr 2342: nach dem Gegentor
+    /// steht der zuerst bestrafte Verteidiger wieder auf dem Eis).
     /// </summary>
     public void Release(int slot, bool force)
     {
@@ -82,10 +86,11 @@ public sealed class PenaltyBox
         {
             if ((State & 0xF8) != 0 && !force)
             {
-                if ((State & 0xF0) == 0)
+                if ((State & 0xF0) == 0 || (State & 0x80) != 0)
                     return;
-                if (!ReleaseSlot1(force))
-                    return;
+                State &= 0x0F;
+                Return(0);
+                MoveOccupant();
                 Skaters++;
                 return;
             }
@@ -315,6 +320,13 @@ public sealed class MatchReport
     public int HomeGoals { get; set; }
     public int AwayGoals { get; set; }
     public bool Overtime { get; set; }
+
+    /// <summary>
+    /// Tor in der Verlängerung: die Paarung ist entschieden, weitere Minuten entfallen ([ORIGINAL] 0x36AAA, Heimbyte 0x5A;
+    /// <see cref="OriginalMinutes.PlayMinute"/>).
+    /// </summary>
+    public bool DecidedInOvertime { get; set; }
+
     public List<MatchEvent> Events { get; } = [];
     public int HomePenaltyMinutes { get; set; }
     public int AwayPenaltyMinutes { get; set; }
@@ -448,9 +460,10 @@ public static partial class OriginalMinutes
     /// drittelweise 1–20, 21–40, 41–60; je Minute Torchancen 0x9F5C, Abschluss je Chance (Heim zuerst), dann Strafen für
     /// Heim und Gast (außer in Minute 60 und 70). Bei <see cref="MatchRules.KnockOut"/> und Gleichstand Verlängerung 61–65
     /// und 66–70.
-    /// [ORIGINAL] Die Verlängerung läuft ohne „Sudden Death“ über beide Abschnitte (0x36B5D ruft 0x37A62(61–65) und (66–70),
-    /// Datei 0x37176–0x37295; nachgespielt in <c>c07_marken.py</c>); die Ergebnismarken (+ 30) des Originals bildet <see cref="CupMatch.FromReport"/> aus
-    /// <see cref="MatchReport.Overtime"/> (C07, A098: Verlängerungstor eine, Penaltyschießen zwei).
+    /// [ORIGINAL] 0x36B5D ruft 0x37A62(61–65) und (66–70) (Datei 0x37176–0x37295); das erste Tor der Verlängerung beendet die
+    /// Paarung sofort (<see cref="PlayMinute"/>, Datei 0x383DF; <see cref="MatchReport.DecidedInOvertime"/>). Die Ergebnismarken
+    /// (+ 30) des Originals bildet <see cref="CupMatch.FromReport"/> aus <see cref="MatchReport.Overtime"/> (C07, A098:
+    /// Verlängerungstor eine, Penaltyschießen zwei).
     /// </summary>
     public static MatchReport Play(LiveTeam home, LiveTeam away, MatchRules rules, RandomSource random)
     {
@@ -498,6 +511,9 @@ public static partial class OriginalMinutes
     /// <summary>Eine Spielminute einer Paarung ohne Manager (Reihenfolge der Züge wie im Original).</summary>
     public static void PlayMinute(LiveTeam home, LiveTeam away, MatchRules rules, int minute, int periodEnd, MatchReport report, RandomSource random)
     {
+        // [ORIGINAL] Datei 0x38206: eine in der Verlängerung entschiedene Paarung (Heimbyte 0x5A) rechnet keine Minute mehr.
+        if (report.DecidedInOvertime)
+            return;
         // [ORIGINAL] 0x37ECF–0x37F06: hat einer der Vereine einen Manager (Vereinsfeld 0x16, nicht die Reihenliste – A840),
         // vor den Torchancen Verletzungen 0x38B8F.
         if (home.Managed || away.Managed)
@@ -517,6 +533,20 @@ public static partial class OriginalMinutes
             Score(home, away, 0, h, a, minute, rules, report, mark, random);
         if ((flags & 2) != 0)
             Score(home, away, 1, h, a, minute, rules, report, mark, random);
+        if (minute > 60 && (report.HomeGoals != homeBefore || report.AwayGoals != awayBefore))
+        {
+            // [ORIGINAL] Datei 0x383DF–0x38418 (Pokalzeilen der Minutenschleife 0x37A62): ein Tor in der Verlängerung entscheidet
+            // sofort. 0x36AAA trägt das Ergebnis in die Liste DGROUP 0xA918/0xA928 ein (Heim + 30, die eine Marke des
+            // Verlängerungstors) und setzt das Heimbyte auf 0x5A; der Rest der Minute (Energie, Reihen, Strafen) entfällt, die
+            // folgenden Minuten überspringen die Paarung (Datei 0x38206), 0x369C7 schreibt nach der Schleife das Ergebnis aus
+            // der Liste zurück. Mitschnitt FILE52 Tag 6: Tor in Minute 61 (Nr 25071–25073), danach keine Strafwürfe und keine
+            // Minute 62 dieser Paarung. Treffen beide in derselben Minute, gilt nur das Gasttor ([bp-0x4] = 2:
+            // Heim + 0, Gast + 1, Datei 0x383EB–0x38402).
+            if (report.HomeGoals != homeBefore && report.AwayGoals != awayBefore)
+                report.HomeGoals = homeBefore;
+            report.DecidedInOvertime = true;
+            return;
+        }
         var (x, y, sx, sy) = (home, away, 0, 1);
         if (rules.ManagerMatch)
         {

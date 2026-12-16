@@ -29,7 +29,13 @@ public class SeasonEndEventsAccountTests
         // bekommen: 0x5028/0x4DB6; Spielrechnung und Datumswurf random(0, 3) jeder Nachricht 0x4B2F6, Datei 0x4B33E, aus den
         // Original-Strömen; Aufdecken des DEB-Pokal-Endspiels, Datei 0x349E3). Unter 1–18 haben beide Manager nur bei 11 eine
         // Prämie. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 11);
+        // Saat 15 statt 11: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; unter 1–40 haben beide Manager
+        // nur bei 15 eine Prämie.
+        // Saat 6 statt 15: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1–12 haben beide Manager
+        // nur bei 6 und 7 eine Prämie.
+        // Saat 1 statt 6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1–7 haben beide Manager nur bei
+        // 1, 2 und 7 eine Prämie.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 1);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));

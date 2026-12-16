@@ -10,7 +10,8 @@ public class MatchRulesTests
 {
     /// <summary>
     /// [ORIGINAL] Gegentore des Managertorhüters nur im Ligaspiel – 0xA3F7 bricht bei Wettbewerbscode DGROUP 0xD0C2 ≠ 7
-    /// ab (Datei 0x0A3FD–0x0A402). Vorher zählte <c>CreditLineup</c> in jedem Wettbewerb.
+    /// ab (Datei 0x0A3FD–0x0A402). Vorher zählte <c>CreditLineup</c> in jedem Wettbewerb. Die Torhüterminuten zählen ebenso nur in
+    /// der Liga.
     /// </summary>
     [Theory]
     [InlineData(MatchCompetition.DebCup, true)]
@@ -24,6 +25,7 @@ public class MatchRulesTests
         var own = game.Clubs[game.Managers[0].ClubIndex];
         var keeper = own.Lineup.Goalkeeper!;
         var opponent = game.Clubs[own.Index == 4 ? 5 : 4];
+        var minutesBefore = keeper.GoalieMinutes;
         var conceded = 0;
         for (var seed = 0; seed < 20; seed++)
         {
@@ -32,7 +34,12 @@ public class MatchRulesTests
         }
         Assert.True(conceded > 0);
         Assert.Equal(competition == MatchCompetition.League ? conceded : 0, keeper.GoalsAgainst);
-        Assert.True(keeper.GoalieMinutes >= 20 * 60); // Torhüterminuten zählen weiter in jedem Wettbewerb (0x874D)
+        // [ORIGINAL] Torhüterminuten (0x874D) ebenso nur in der Liga: 0x28:0x68D steht nur in der Minutenschleife der Ligen (Datei
+        // 0x37F8B/0x37F95), die Pokalzeilen rufen nur die Energie 0x28:0x737 (Datei 0x38428); Mitschnitt FILE52 Tag 5/6.
+        if (competition == MatchCompetition.League)
+            Assert.True(keeper.GoalieMinutes >= minutesBefore + 20 * 60);
+        else
+            Assert.Equal(minutesBefore, keeper.GoalieMinutes);
     }
 
     /// <summary>

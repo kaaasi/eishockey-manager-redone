@@ -47,6 +47,9 @@ public class SpielwertungVorbereitungTests
                     ? home.Lineup.PositionOf(p) & 0x7F
                     : 0)
             .ToList();
+        // [ORIGINAL] Wurf 0x54B81 nach der eingespielten Reihe des Heimmanagers (Datei 0x54B29–0x54B81).
+        var stadium = game.Finance(m0).Stadium;
+        SquadSetup.Between(twin, 0, 4 * (30 - Math.Clamp((stadium.Standing - stadium.Seats) / 1000, 0, 30)) + 15);
 
         var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
