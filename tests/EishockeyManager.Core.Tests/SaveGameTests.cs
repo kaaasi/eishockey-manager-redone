@@ -100,8 +100,12 @@ public class SaveGameTests
     //    GameState._squadResidue (freie Kaderplätze), TransferListing.SlotGoals/SlotGames (Zähler des Markt-Platzes),
     //    DebCup._slotResidue (Plätze hinter dem Endbyte), Tactics._minuteQuotaSaved (0xCC73), Player._unsolicitedOffer und
     //    OfferClubResidue (Kaderplatz +0x16), TransferListing.SlotContract (+0x0B des Markt-Platzes), GameState._nationSlotOrder,
-    //    GameState._groupResidue (Gruppentabellen), _outsideSlotOrder, _tableResidue, _recordOpponentFill, _nationRecordResidue.
-    private const string ExpectedSchemaFingerprint = "31F0919B77D0D4E0";
+    //    GameState._groupResidue (Gruppentabellen), _outsideSlotOrder, _outsideSlotOrderSeason, _tableResidue, _recordOpponentFill,
+    //    _nationRecordResidue, _nationalPriceResidue, _historyEmptyManagers, _importedPlaceListPlayed, _tableBackupCurrentSeason,
+    //    _messageResidue, _messageResiduePrint, _pairsResidue, _pairsResidueAt, _seasonEndFlagsResidue, _seasonEndFlagsSeason,
+    //    _autoLineupResidue, _autoLineupResidueAt, _lineResidue, _importedHighscoreKey, _debCupReachedResidue,
+    //    _debCupRoundAtImport, _debCupReachedSeason (965B+0xE6); Player.PlayoffGames (Pool +0x1C ohne Play-offs/Aufstiegsrunde).
+    private const string ExpectedSchemaFingerprint = "CA74A6AF8AB41FDA";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

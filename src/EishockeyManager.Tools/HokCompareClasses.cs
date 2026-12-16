@@ -248,7 +248,7 @@ public static class HokCompareClasses
         Set(Random, "GameState._groupResidue");
         // Erreichte DEB-Pokalrunde 965B+0xE6 aus dem importierten Stand (GameState.DebCupReached.cs): folgt dem Pokal; Schlüssel der
         // Bestenliste DGROUP 0x256 (GameState.HighscoreKey.cs): einmal gesetzt, gleich in beiden Ständen.
-        Set(Random, "GameState._debCupReachedResidue", "GameState._debCupReachedSeason");
+        Set(Random, "GameState._debCupReachedResidue", "GameState._debCupRoundAtImport", "GameState._debCupReachedSeason");
         Set(Exact, "GameState._importedHighscoreKey");
         // Reste des importierten Stands, die nur bis zum nächsten Tag bzw. zur Saisonwende gelten (GameState.PairsResidue.cs,
         // GameState.SeasonEndFlags.cs, GameState.AutoLineupResidue.cs, GameState.LineResidue.cs, GameState.MessageResidue.cs).

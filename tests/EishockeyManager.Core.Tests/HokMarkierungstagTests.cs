@@ -125,6 +125,61 @@ public sealed class HokMarkierungstagTests
         Assert.Equal(3, exported.Block("965B")[0xE6]);
     }
 
+    /// <summary>
+    /// [ORIGINAL] +0xE6 aller Manager bleibt beim Import, unabhängig davon, welche früheren Runden das Nachspielen erreicht (A706:
+    /// Manager 1 hat Runde 1, das Nachspielen erreicht je nach Zufall Runde 2; FILE44: Runde 3, das Nachspielen Runde 4).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE44.HOK")]
+    [InlineData("FILE84.HOK")]
+    [InlineData("FILE84A.HOK")]
+    [InlineData("FILE84B.HOK")]
+    [InlineData("A706.HOK")]
+    [InlineData("A706B.HOK")]
+    [InlineData("FILE77.HOK")]
+    public void DebCupReached_DoesNotDependOnReplay(string file)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = Read(file);
+        foreach (var seed in new[] { Seed, 1, 2, 3 })
+        {
+            var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), seed, resumeTurn: false);
+            var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+            for (var m = 0; m < game.Managers.Count; m++)
+            {
+                var at = m * OriginalSaveGame.ManagerRecordLength + 0xE6;
+                Assert.Equal((m, original.Block("965B")[at]), (m, exported.Block("965B")[at]));
+            }
+        }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Runden nach dem Import zählen weiter (0x34B76 schreibt bei jedem Sieg 0x5CF3 + 1, Datei 0x34D8D): Stand mitten in
+    /// der laufenden Runde, nach deren Ende ist +0xE6 der importierte Wert + 1, wenn der Verein weiter ist, sonst der importierte.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE36.HOK", 0)]
+    [InlineData("A706N.HOK", 0)]
+    [InlineData("A706N.HOK", 1)]
+    [InlineData("FILE75.HOK", 0)]
+    [InlineData("FILE75.HOK", 1)]
+    public void DebCupReached_CountsRoundsAfterImport(string file, int m)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = Read(file);
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, resumeTurn: false);
+        var cup = game.DebCup!;
+        var club = game.Managers[m].ClubIndex;
+        var round = cup.Rounds.Count;
+        var tie = cup.Rounds[^1].Single(t => t.Involves(club));
+        Assert.False(tie.IsDecided);
+        Assert.True(TestSeason.RunUntil(game, () => cup.Rounds.Count > round || cup.Winner is not null));
+        var advanced = tie.Winner == club ? 1 : 0;
+        var at = m * OriginalSaveGame.ManagerRecordLength + 0xE6;
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        Assert.Equal(original.Block("965B")[at] + advanced, exported.Block("965B")[at]);
+    }
+
     /// <summary>[ORIGINAL] Schlüssel der Bestenliste bleibt (FILE84A: 0x8D trotz geänderter Start-Liga); vorher 0xAD aus dem Setup.</summary>
     [GameDataFact]
     public void HighscoreKey_KeepsImportedKey()

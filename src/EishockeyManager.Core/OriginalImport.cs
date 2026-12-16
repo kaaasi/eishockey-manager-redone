@@ -457,6 +457,7 @@ public sealed partial class GameState
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
+        KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (GameState.DebCupReached.cs)
         KeepGroupResidue(save); // (GameState.GroupResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)

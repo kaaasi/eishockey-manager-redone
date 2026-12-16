@@ -589,7 +589,8 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._outsideSlotOrder` | B | `far:9657` (Sätze 36–47) | Satzfolge der deutschen Vereine ohne Liga aus dem importierten Stand; Saisonwechsel danach setzen den Oberliga-Absteiger auf den Satz seines Nachrückers (`OutsidePlaces`), der Export setzt sie in dieser Folge (`GameState.NationSlots.cs`, Schema 72) |
 | `GameState._outsideSlotOrderSeason` | A | `03BD` | Saison des Imports zu `_outsideSlotOrder`; Saisonwechsel ab ihr ordnen um |
 | `GameState._tableResidue` | B | `8257` (Sätze 36–63) | Tabellensatz je Verein ohne Liga bzw. Land aus dem importierten Stand (Werte der letzten Saison, WM-Gruppentabellen); der Export schreibt ihn unter Bilanz und Tabellenfeld (`GameState.TableResidue.cs`, Schema 72) |
-| `GameState._debCupReachedResidue` | B | `965B+0xE6` | Erreichte DEB-Pokalrunde je Manager aus dem importierten Stand (0x34B76 schreibt 0x5CF3 + 1, Datei 0x34D8D); der Export schreibt den größeren Wert aus ihm und den Runden des Remakes (FILE44: 3; `GameState.DebCupReached.cs`, Schema 72) |
+| `GameState._debCupReachedResidue` | B | `965B+0xE6` | Erreichte DEB-Pokalrunde je Manager aus dem importierten Stand (0x34B76 schreibt 0x5CF3 + 1, Datei 0x34D8D); in der Saison des Imports schreibt der Export ihn plus die Runden, die der Verein seit dem Import erreicht hat (FILE44: 3, unabhängig vom Zufall des Nachspielens; `GameState.DebCupReached.cs`, Schema 72) |
+| `GameState._debCupRoundAtImport` | A | `965B+0xE6` | Runde des Remake-Pokals je Manager direkt nach dem Import (Nachspielen und laufende Runde des Stands); Bezug für die Runden seit dem Import (Schema 72) |
 | `GameState._debCupReachedSeason` | A | `03BD` | Saison des Imports; `_debCupReachedResidue` gilt nur in ihr |
 | `GameState._importedHighscoreKey` | B | `0256` | Schlüssel der Bestenliste aus dem importierten Stand (einmal gesetzt in der Spielvorbereitung, Datei 0x28A2C; FILE84A: 0x8D trotz geänderter Start-Liga; `GameState.HighscoreKey.cs`, Schema 72) |
 | `GameState._pairsResidue` | B | `5D7B` | Paarungszeile des importierten Stands (gepatchte Stände FILE13/FILE16/FILE16A); gilt, solange Saison, Tag und Spieltag des Imports gelten (`GameState.PairsResidue.cs`, Schema 72) |
@@ -1356,7 +1357,10 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
 - **Regeln der Rundreise (B5):** jede Regel ist an Block, Satzbereich und – wo die Begründung es verlangt – an Merkmal, Satz oder
   Bedingung gebunden (Poolname nur bei anderem Text bzw. hinter dem Nullbyte, Kopf `+0x13` nur im Bundestrainer-Satz); der Test
   `AllowedRules_EachCoversADifference` gibt die Treffer je Regel aus und wird rot bei einer Regel ohne Treffer. Der Kopf (Liga-Stufe,
-  Weltkugel, Name, Vereinsname) wird byte-gleich verglichen.
+  Weltkugel, Name, Vereinsname) wird byte-gleich verglichen. **Nicht** gleich geschrieben und nicht verglichen: die Einträge des
+  Klartextkopfs hinter dem letzten Manager (ab `0x10` + 40 · Managerzahl; nicht initialisierter Stapel, FILE01 ab `0x38`
+  `\EM\File01.HOK`, der Export schreibt 0) sowie Spielstand-ID, Füllbyte und Startschlüssel `0xB4`–`0xB9`. „Bytegleich“ gilt
+  für die entschlüsselten Blöcke; beides ist für das Spiel ohne Wirkung.
 - **Rundreise (Teil 2, `OriginalExportRoundTripTests`):** (1) FILE01–FILE49A und die Stände nach Spieltagen (Verlauf FILE52 TAG01–08,
   `verlauf/file52/`, Spur `hok-felder-2`) → Import → Export gleicht dem Klartext des Originals bis auf
   die Felder der Liste im Test (je Zeile Grund: ungedeutet, Feldkarte N/U, Rundung Drittel-DM, Satzfolge außerhalb der Ligen,
