@@ -108,12 +108,23 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
     Remake mitmacht.
   - **Entscheidung Nutzer 14.12.2026: B** (mit D1 = D: Mitschnitt-Auswertung statt Harness, Spieltag-Züge, Import nach dem Laden).
 
+**Entscheidungen während der Runde** (Vorlage jeweils mit Problem, Möglichkeiten, Empfehlung im genannten PR/Issue):
+
+- **R32-E1 = C** (15.12.2026, #1302): Fortsetzung von `dosbox-debug` behebt P2-1 und macht Schreiber-Läufe für alle Tage 2–8.
+- **R32-E2 = B** (15.12.2026, #1310/#1311): zwei Marken `[REMAKE]` (kein Gegenstück) und `[ABWEICHUNG]` (bewusst anders) statt
+  `[APPROX]`; Spur `marken-remake`.
+- **R32-E3 = B** (16.12.2026, #1314/#1317): HOK-Zähler außerhalb der Dateigrenzen von `spiel-zuege` als eigene Spur `hok-tore`.
+- **R32-E4 = A** (16.12.2026, #1313): vom Remake erzeugte `EXPORT*.HOK` gehören nicht zur Rundreise-Abnahme.
+
 **Folge (Entscheidungen 14.12.2026):** Welle 1 `dosbox-debug` (lokal), `laden-zuege`, `hok-felder-2` parallel; `dosbox-debug` ist
 zu beiden disjunkt, `laden-zuege` und `hok-felder-2` **teilen `OriginalImport.cs`** (`laden-zuege` nur dort, `hok-felder-2`
 auch die übrigen `OriginalImport*`/`OriginalExport*`): `laden-zuege` mergt zuerst, `hok-felder-2` rebaset danach (Fixlauf ohne
 Befund, falls nötig). Welle 2 nach Merge von `dosbox-debug` (Code-PR und Mitschnitte im Referenz-Repo): `spiel-zuege`,
-`hok-felder-3` (nach Merge von `hok-felder-2`), `approx-inventur`. Welle 3: `dosbox-verlauf` Teil 3 (lokal) und
-`p3-reste`. **Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
+`hok-felder-3` (nach Merge von `hok-felder-2`), `approx-inventur`. Welle 3 (Nachtrag 16.12.2026) nach Merge von `hok-felder-3`:
+`hok-tore` und `p3-reste` parallel (Überschneidung siehe `p3-reste`; `hok-tore` mergt zuerst); `marken-remake` startet erst
+nach Merge beider (berührt 86 Dateien in `src/**`, so ohne Rebase-Konflikte); `dosbox-verlauf` Teil 3 (lokal) nach Merge von
+`hok-tore`, parallel zu `marken-remake` (das nur Kommentare ändert).
+**Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
 sonst Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 14.12.2026** für alle Spuren von Runde 32 samt
 Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
@@ -126,7 +137,9 @@ Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge d
 | `spiel-zuege` | 2 | #1291, #1292, #1293: Zugfolge des ganzen Tags (Spieltag, Takt, Tagesabschluss, Jugend); Spiel-Engine `[APPROX]` | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge eines Tags in einer Hand |
 | `approx-inventur` | 2 | D3 = B: Liste aller `[APPROX]` | Opus 5.5, Review Sonnet 5.5 | Zuordnung zur Funktionskarte, Urteil |
 | `dosbox-verlauf` | 3 | Teil 3: Nachmessung FILE52, #1296 (lokal JK-NUC6CAY) | Opus 5.5, Review Sonnet 5.5 | Original bedienen, Bewertung |
-| `p3-reste` | 3 | #1187, #1189, #1221, #1272 P3-3, #1288 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
+| `p3-reste` | 3 | #1187, #1189, #1221, #1272 P3-3, #1288, #1305, #1308, #1315 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
+| `hok-tore` | 3 | #1317 (R32-E3 = B) und #1318: alle Restfelder des FILE52-Diffs Tag 1–8 | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Spielkern, Disassembly |
+| `marken-remake` | 3 | #1311 (R32-E2 = B): Marken `[REMAKE]`/`[ABWEICHUNG]`, P3 der Inventur | Sonnet 5.5, Erstreview Opus 5.5 | mechanisch, aber Regeländerung |
 
 Plan-Review Sonnet 5.5 (reiner Doku-PR). Gesamtreview (D5): ChatGPT GPT-6.2 Sol (stärkstes verfügbares Modell für lange Diffs
 und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
@@ -231,14 +244,54 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   V-01–V-03; Bericht in `analyse/dosbox-verlauf.md`; Abweichungen als Issues.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, Szenario `verlauf-tag` (nur #1296 V-03).
 - **Abnahme:** Abnahme D4; Review Sonnet 5.5.
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans); Kurzaufruf „Lokale Session“ nach Merge der Welle 2.
+- **Status:** offen (Go 14.12.2026); Kurzaufruf „Lokale Session“ nach Merge von `hok-tore` (Abnahme D4 braucht dessen Felder);
+  erwartete Diffs: keine; meldet `hok-tore` einen Rest, steht er im Kurzaufruf.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 3)
 
-- **Inhalt:** #1187, #1221, #1272 P3-3 und die P3 der Runde; #1189 und #1288 nur mit Windows-Probe (sonst lokale Session).
-- **Dateien:** je Issue; gemeinsame Dateien nur minimal.
+- **Inhalt:** #1187, #1221, #1272 P3-3, #1305 (Züge nach dem Laden, Rest), #1308 (Favorit des Spiels, Test), #1315 und neue P3
+  der Runde (nicht #1318, das gehört zu `hok-tore`); #1189 und #1288 nur mit Windows-Probe (sonst Kurzaufruf „Lokale Session“).
+- **Dateien:** je Issue; gemeinsame Dateien nur minimal. **Überschneidung mit `hok-tore`:** `OriginalImport*`/`OriginalExport*`
+  (#1305 `OriginalImport.cs`/`GameState.LoadQuirk.cs`, #1315 `OriginalImport.Messages.cs`, `OriginalExportRoundTripTests.cs`) und
+  `docs/analyse/spiel-zuege.md` – `p3-reste` ändert dort nur die genannten Stellen und rebaset nach dem Merge von `hok-tore`;
+  `MatchEngine*` und `MatchGate.cs` nicht.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+- **Status:** offen (Go 14.12.2026, Start nach Merge von `hok-felder-3`).
+
+### Spur `hok-tore` – Tor- und Spielzähler in der HOK (Welle 3, #1317, R32-E3 = B)
+
+- **Teile:** 1. Kaderplätze Satz 4 (Markt): Spiele/Tore (+0x06/+0x1C, +0x03/+0x22) – Marktplätze teilen den Spieler mit dem
+  Datenbankkader; Import, Export und Zählung wie em.exe. 2. Tore ohne Poolsatz: Index 0 und Reste in Satz 1 (Platz 18/24, Pool 0
+  +0x1B) wie im Original. 3. Vereinssätze 52–63 +0x1C–0x1E: Zuordnung der Würfe der Wanderung 0x9D1B zu den Plätzen ohne Liga.
+  `ClubRecordOrder` (`GameState.AddManager.cs`) ist zugleich die Vereinsauswahl im Spiel (Datei 0x28030, Aufrufer
+  `MatchEngine.TeamValues.cs`, `SeasonFlow.LeagueSlots.cs`, `StatisticsHistory.cs`, `SetupScreen.cs`): zuerst in em.exe klären, ob
+  die Wanderung eine eigene Folge nutzt; dann nur die Folge der Wanderung ändern, die Auswahlfolge nur bei Beleg (vgl. Satzfolge
+  36–47 aus `hok-felder-3`). 4. #1318: Vereinsfelder 0x32/0x33 nach einer nach 60 Minuten entschiedenen Pokalpaarung (FILE52 Tag 5;
+  Stelle der Strafbank-Leerung, bisher geprüft 0x84D7, 0x32AA3, 0x380D0 – mit Mitschnitt/Speicher-Haltepunkt, ggf. Kurzaufruf
+  „Lokale Session“), WM-Torhüterminuten (`MatchEngine.National.cs`), beide Tore in derselben Verlängerungsminute (Heimtor-Ereignis,
+  `MatchEngine.Minutes.cs`). `docs/analyse/spiel-zuege.md` „Offene Abweichungen“ nachführen.
+- **Dateien:** `OriginalImport*.cs`, `OriginalExport*.cs`, Zählstellen in `MatchEngine*`/`MatchGate.cs` (nur diese Felder und die
+  Punkte aus #1318), `GameState.AddManager.cs` und nur falls nötig dessen Aufrufer, `formate/spielstand-original.md`,
+  `docs/analyse/spiel-zuege.md`, Tests dazu.
+- **Abnahme:** `verlauf-tag` FILE52 Tag 1–8 gegen TAG01–08 ohne Felder im Diff (R32-D4 = A), Zugfolge unverändert gleich dem
+  Mitschnitt; Rundreise aller Originalstände weiter bytegleich (ohne `EXPORT*.HOK`, R32-E4 = A); Mehrsaisonprobe; alle drei Läufe.
+  Bleibt nach den Fortsetzungen ein Feld, Rest mit Stand als Vorlage an den Nutzer (D4 = A).
+- **Status:** offen (Go R32-E3 = B 16.12.2026, Start nach Merge von `hok-felder-3`; Merge vor `p3-reste`).
+
+### Spur `marken-remake` – Marken `[REMAKE]` und `[ABWEICHUNG]` (Welle 3, #1311, R32-E2 = B)
+
+- **Teile:** 1. Regel: AGENTS.md 2.7 um `[REMAKE]` (kein Gegenstück im Original) und `[ABWEICHUNG]` (bewusst anders, Begründung
+  ohne Entscheidungs-ID) ergänzen; `tools/kommentarpruefung.py` prüft die Marken (bekannt sind nur `[ORIGINAL]`, `[APPROX]`,
+  `[REMAKE]`, `[ABWEICHUNG]`; Probe: eine unbekannte Marke wie `[REMAKE2]` → rot), Markerliste/Funktionskarte kennen die Marken. 2. Die 149 Stellen
+  laut `analyse/approx-inventur.csv` (Art „Remake-eigen“ 132, „Bewusst“ 17) umstellen, Stand am Head neu zählen. 3. Inventur-CSV
+  nachführen samt P3-1–P3-5 aus `reviews/2026-12-15-approx-inventur.md`.
+- **Dateien:** `AGENTS.md` (nur 2.7), `tools/kommentarpruefung.py` und Selbsttest, betroffene Kommentarzeilen in `src/**`
+  (nur die Marke und ihr Satz), `docs/analyse/approx-inventur.*`. Kein Verhalten.
+- **Abnahme:** Zahlenprobe (Skript im PR): `[APPROX]`(Base des PR) − `[APPROX]`(Head) = `[REMAKE]`(Head) + `[ABWEICHUNG]`(Head);
+  Summe der drei Marken am Head = `[APPROX]` am Base; `kommentarpruefung` grün samt Probe der unbekannten Marke; `git diff` ändert in
+  `src/**` nur Kommentarzeilen (Skript im PR); `--schnell`; Erstreview Opus 5.5 (Regeländerung). Muss die Spur doch mit Konflikt
+  rebasen, laufen Zahlenprobe und Diff-Skript neu, Nachprüfung statt Delta-Prüfung.
+- **Status:** offen (Go R32-E2 = B 15.12.2026, Start nach Merge von `hok-tore` und `p3-reste`).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
