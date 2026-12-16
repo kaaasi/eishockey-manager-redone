@@ -17,7 +17,7 @@ namespace EishockeyManager.Tools.Scenarios;
 /// Strom, Grenzen, Ergebnis und Bereich).
 /// <para>
 /// Eingaben über Umgebungsvariablen (der Ablauf hat keine Argumente): <c>EM_VERLAUF_HOK</c> Ausgangsstand (ohne: FILE05.HOK aus dem Spielstandordner),
-/// <c>EM_VERLAUF_UHR</c> DOS-Startuhr <c>JJJJ-MM-TTThh:mm:ss</c> wie <c>emtool hok export --uhr</c> (ohne: 1993-10-13T08:00:10), <c>EM_VERLAUF_SRAND</c>
+/// <c>EM_VERLAUF_UHR</c> DOS-Startuhr <c>JJJJ-MM-TTThh:mm:ss</c> wie <c>emtool hok export --uhr</c> (ohne: 1993-09-10T08:00:10), <c>EM_VERLAUF_SRAND</c>
 /// Sekunden von der Startuhr bis <c>srand</c> Nr. 2 (Vorgabe 2: gemessen mit <c>tools/dosbox/srand-probe.ps1</c> bei 0,5 s
 /// Klickpause am Titelbild; die Probe läuft je Sitzung vorweg).
 /// </para>
@@ -40,7 +40,7 @@ internal static class Verlauf
             ? hok
             : Path.Combine(HokImportAblauf.SaveGamesFolder(d.Host.Assets.Game), "FILE05.HOK");
         var clock = DateTime.ParseExact(
-            Environment.GetEnvironmentVariable("EM_VERLAUF_UHR") is { Length: > 0 } uhr ? uhr : "1993-10-13T08:00:10",
+            Environment.GetEnvironmentVariable("EM_VERLAUF_UHR") is { Length: > 0 } uhr ? uhr : "1993-09-10T08:00:10",
             "yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
         var offset = int.Parse(Environment.GetEnvironmentVariable("EM_VERLAUF_SRAND") is { Length: > 0 } s ? s : "2",
             CultureInfo.InvariantCulture);
