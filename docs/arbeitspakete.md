@@ -210,10 +210,10 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Dateien:** wie `hok-felder-2`; neuer Branch `paket/hok-felder-3` von `main` nach Merge von `hok-felder-2`.
 - **Abnahme:** Rundreise bytegleich für alle Stände in `original/spielstaende/` und `verlauf/file52/`; `--schnell`. Reichen die
   Fortsetzungen nicht, Rest dem Nutzer vorlegen.
-- **Status:** Teil 2 fertig, Teil 1 bis auf #1264 P3-2 Rest; PR #1313 (Draft), Fortsetzung 2 von 3: `Allowed` leer, Rundreise
-  FILE01–FILE49A, FILE75/76, FILE84A und TAG01–08 bytegleich (FILE22/44/84A im Feldvergleich), Schema 72. Offen: #1264 P3-2 Rest
-  (Umordnung der Sätze 36–47 nach Import), 16 Originalstände außerhalb der Liste (A706*, F85TAG, FILE54–FILE93) und die
-  Frage, ob die vom Remake erzeugten `EXPORT*.HOK` zur Abnahme gehören (Übergabe von #1313).
+- **Status:** Teile 1 und 2 fertig, PR #1313 (Ready for review, Fortsetzungen 3 von 3): `Allowed` leer, Rundreise bytegleich für
+  90 der 91 Originalstände in `original/spielstaende/` (alle außer FILE72) und für TAG01–08, Schema 72; #1264 P3-2 (Sätze 36–47 nach
+  Import und Saisonwechsel) umgesetzt. `EXPORT*.HOK` gehören nicht zur Abnahme (R32-E4 = A). Offen zur Entscheidung: FILE72
+  (Import bildet das Laden nach, siehe PR).
 
 ### Spur `spiel-zuege` – Ereignistag zugexakt (Welle 2, #1291–#1293)
 

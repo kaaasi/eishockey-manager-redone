@@ -172,7 +172,7 @@ public sealed partial class GameState
         var game = CreateImported(save, database, clubOf, managerCount, seed);
         var loaded = game.OriginalRandom.Capture();
         game.ReplayTo(save);
-        game.ApplyOriginal(save, clubOf, database);
+        game.ApplyOriginal(save, clubOf, database, resumeTurn);
         // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
         // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
         game.OriginalRandom.Restore(loaded);
@@ -429,7 +429,9 @@ public sealed partial class GameState
 
     // ---- (3) Belegte Felder übernehmen -------------------------------------------------------------------------
 
-    private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database)
+    /// <param name="asLoaded">Wirkung des Ladens auf den Manager am Zug mit im Zug umgeschalteter Automatik (Neuaufstellung, Teamwerte)
+    /// nachbilden; false liefert den gesicherten Stand.</param>
+    private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database, bool asLoaded)
     {
         var foreigners = database.Clubs.SelectMany(c => c.Players).Where(p => p.IsForeigner).Select(p => p.Name).ToHashSet();
         ApplyTeamValues(save, clubOf);
@@ -465,14 +467,19 @@ public sealed partial class GameState
         KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (GameState.LineResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
+        // [ORIGINAL] Ist „automatisch aufstellen“ im gesicherten Zug umgeschaltet (0x375 ≠ 0x376), trägt der Stand die Aufstellung danach
+        // (FILE72: Reihentausch von Hand, 0x375 = 0, Teamwerte der neuen Reihen); Neuaufstellung mit 0x376 und Teamwerte 0x952C
+        // gehören zum Laden (OriginalImport.Tactics.cs) und entfallen ohne es.
         var current = save.Block("A70E")[0];
+        var switched = 2 * current + 1 < save.Block("0375").Length && save.Block("0375")[2 * current] != save.Block("0375")[2 * current + 1];
         if (current < Managers.Count && current != CurrentManager && !Managers[current].Dismissed)
         {
             CurrentManager = current;
-            BeginManagerTurn();
+            BeginManagerTurn(autoLineup: asLoaded || !switched);
             MarkEarlierManagersReady(current);
         }
-        ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
+        if (asLoaded)
+            ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
     }
 
     /// <summary>

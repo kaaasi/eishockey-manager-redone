@@ -67,11 +67,13 @@ public sealed partial class GameState
     /// (<see cref="OnMainMenu"/>). [ORIGINAL] Funktionsanfang 0x44E3F: Faktor der Gehaltsforderung je Managerzug
     /// (<see cref="DrawContractTurnFactor"/>).
     /// </summary>
-    private void BeginManagerTurn()
+    /// <param name="autoLineup">false: Aufstellung des gesicherten Stands behalten (Import ohne Laden, OriginalImport.cs).</param>
+    private void BeginManagerTurn(bool autoLineup = true)
     {
         using var scope = Draws.Scope(DrawScopes.MainMenu);
         DrawContractTurnFactor();
-        Clubs[ActiveManager.ClubIndex].ApplyAutoLineup();
+        if (autoLineup)
+            Clubs[ActiveManager.ClubIndex].ApplyAutoLineup();
         BeginNationalCoachTurn(); // A009 (L8): „nur Weltkugel“ – der Zug von Manager 0 ist der des Bundestrainers
     }
 }

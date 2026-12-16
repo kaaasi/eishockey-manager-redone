@@ -180,4 +180,46 @@ public sealed class HokFremdstaendeTests
         Assert.Equal(original.Block("5A20"), exported.Block("5A20"));
         Assert.Equal(original.Block("A969"), exported.Block("A969"));
     }
+    /// <summary>
+    /// [ORIGINAL] Sätze 36–47 nach dem Saisonwechsel eines importierten Stands: Der Absteiger aus der Oberliga steht auf dem Satz seines
+    /// Nachrückers, die übrigen bleiben (Datei 0x36169; A706 → A706N, FILE77 → FILE78). Vorher schrieb der Export nach dem Wechsel die
+    /// verbliebenen Vereine in der Folge des Imports und die Absteiger dahinter nach Index. Über vier Saisonwechsel (Mehrsaisonprobe).
+    /// </summary>
+    [GameDataFact]
+    public void OutsideSlots_AfterSeasonChanges_FollowOberligaPairs()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE77.HOK")));
+        var game = GameState.ImportOriginal(original, database, Seed);
+        var expected = Enumerable.Range(GameState.FirstOutsidePlace, 12)
+            .Select(slot => OriginalImport.ClubName(original.Block("far:9657"), slot)).ToArray();
+        var start = game.Season;
+        for (var guard = 0; game.Season < start + 4 && !game.IsGameOver; guard++)
+        {
+            Assert.True(guard < 4000, "Saisonwechsel bleibt hängen.");
+            foreach (var m in game.Managers)
+                TestSeason.KeepSquad(game, m, extendExpired: true);
+            var season = game.Season;
+            if (game.Phase == SeasonPhase.SeasonOver)
+                game.StartNextSeason();
+            else
+                game.Continue();
+            if (game.Season == season)
+                continue;
+            var record = game.History[^1];
+            var arriving = record.PromotedInto[League.Oberliga];
+            for (var k = 0; k < record.LeftOberliga.Count && k < arriving.Count; k++)
+            {
+                var at = Array.IndexOf(expected, game.Clubs[arriving[k]].Name);
+                if (at >= 0)
+                    expected[at] = game.Clubs[record.LeftOberliga[k]].Name;
+            }
+            var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+            var actual = Enumerable.Range(GameState.FirstOutsidePlace, 12)
+                .Select(slot => OriginalImport.ClubName(exported.Block("far:9657"), slot)).ToArray();
+            Assert.Equal(expected, actual);
+        }
+        Assert.Equal(start + 4, game.Season);
+    }
 }
