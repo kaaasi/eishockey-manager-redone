@@ -406,12 +406,19 @@ public class NationalValuesDayOrderTests
         }
         var day = game.CurrentDay;
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
-        foreach (var p in LineupSlot.All.Select(s => coach.Formation[s]).OfType<Player>())
+        var lineup = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
+        foreach (var p in lineup.OfType<Player>())
             p.Form = 100;
         game.Continue();
         Assert.True(game.CurrentDay > day);
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
-        Assert.Equal((100, 100), (defense.Form, attack.Form));
+        // Machbarkeit (keine Prüfung des Ablaufs): Die Probe braucht nach dem Termin dieselbe Aufstellung mit Form 100; ersetzt der
+        // Spieltag eine Kraft oder fällt ein Aufgestellter aus (Verletzung im WM-Spiel), prüft diese Saat nichts – andere Saat wählen.
+        var replaced = LineupSlot.All.Count(s => !ReferenceEquals(coach.Formation[s], lineup[LineupSlot.All.ToList().IndexOf(s)]));
+        var unavailable = lineup.OfType<Player>().Count(p => !p.Available);
+        Assert.True(replaced == 0 && (defense.Form, attack.Form) == (100, 100),
+            $"Vorbedingung bei Saat {seed} verletzt: {replaced} Plätze neu besetzt, {unavailable} Aufgestellte ausgefallen, " +
+            $"Form {defense.Form}/{attack.Form}");
         Assert.Equal((defense.Form, attack.Form), (germany.TeamValues!.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
     }
 
