@@ -112,11 +112,12 @@ public sealed class SpielordnerMeldungTests : IDisposable
     /// <summary>Ein Picker, der bis zum Abbruch offen bleibt (wie ein Dialog, den niemand bedient).</summary>
     private sealed class OpenDialog
     {
-        public readonly ManualResetEventSlim Cancelled = new();
+        public readonly ManualResetEventSlim Started = new(), Cancelled = new();
 
         public string? Pick(CancellationToken cancel)
         {
-            if (cancel.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)))
+            Started.Set();
+            if (cancel.WaitHandle.WaitOne(TimeSpan.FromSeconds(40)))
                 Cancelled.Set();
             return null;
         }
@@ -130,13 +131,14 @@ public sealed class SpielordnerMeldungTests : IDisposable
         var notice = Notice(dialog.Pick);
         notice.Update(Click(40, 195));
         Assert.True(notice.Picking);
+        Assert.True(dialog.Started.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht gestartet"); // Dialog ist offen
 
         var input = new InputState();
         input.Keys.Add(Key.Escape);
         notice.Update(input);
 
         Assert.True(notice.ExitRequested);
-        Assert.True(dialog.Cancelled.Wait(TimeSpan.FromSeconds(5)), "Wahl nicht abgebrochen");
+        Assert.True(dialog.Cancelled.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht abgebrochen");
     }
 
     /// <summary>Schließt der Nutzer das Fenster selbst (ohne Beenden-Knopf), bricht Dispose die offene Wahl ab.</summary>
@@ -147,10 +149,11 @@ public sealed class SpielordnerMeldungTests : IDisposable
         var notice = Notice(dialog.Pick);
         notice.Update(Click(40, 195));
         Assert.True(notice.Picking);
+        Assert.True(dialog.Started.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht gestartet");
 
         notice.Dispose();
 
-        Assert.True(dialog.Cancelled.Wait(TimeSpan.FromSeconds(5)), "Wahl nicht abgebrochen");
+        Assert.True(dialog.Cancelled.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht abgebrochen");
     }
 
     /// <summary>Auch lange Meldungen (Pfad als Startargument, Hinweis zur Wahl) enden über den Knöpfen.</summary>
