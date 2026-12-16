@@ -112,8 +112,9 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
 zu beiden disjunkt, `laden-zuege` und `hok-felder-2` **teilen `OriginalImport.cs`** (`laden-zuege` nur dort, `hok-felder-2`
 auch die übrigen `OriginalImport*`/`OriginalExport*`): `laden-zuege` mergt zuerst, `hok-felder-2` rebaset danach (Fixlauf ohne
 Befund, falls nötig). Welle 2 nach Merge von `dosbox-debug` (Code-PR und Mitschnitte im Referenz-Repo): `spiel-zuege`,
-`hok-felder-3` (nach Merge von `hok-felder-2`), `approx-inventur`. Welle 3: `dosbox-verlauf` Teil 3 (lokal) und
-`p3-reste`. **Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
+`hok-felder-3` (nach Merge von `hok-felder-2`), `approx-inventur`. Welle 3 (Nachtrag 16.12.2026) nach Merge von `hok-felder-3`:
+`hok-tore` (R32-E3 = B), `marken-remake` (R32-E2 = B) und `p3-reste` parallel; Merge-Folge `hok-tore` → `p3-reste` →
+`marken-remake` (Marken zuletzt, weil sie viele Dateien berührt); danach `dosbox-verlauf` Teil 3 (lokal) als Nachmessung. **Merge-Folge:** `laden-zuege` vor `hok-felder-2` (beide `OriginalImport*`); Spuren mit Schemawechsel nacheinander;
 sonst Reihenfolge der Fertigstellung (`prozess/anhang.md` F). **Go Nutzer 14.12.2026** für alle Spuren von Runde 32 samt
 Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
@@ -126,7 +127,9 @@ Folgeläufen und das Plan-Review, Modelle wie in der Tabelle; Start nach Merge d
 | `spiel-zuege` | 2 | #1291, #1292, #1293: Zugfolge des ganzen Tags (Spieltag, Takt, Tagesabschluss, Jugend); Spiel-Engine `[APPROX]` | Opus 5.5, Erstreview Opus 5.5 | Spielkern, Zugfolge eines Tags in einer Hand |
 | `approx-inventur` | 2 | D3 = B: Liste aller `[APPROX]` | Opus 5.5, Review Sonnet 5.5 | Zuordnung zur Funktionskarte, Urteil |
 | `dosbox-verlauf` | 3 | Teil 3: Nachmessung FILE52, #1296 (lokal JK-NUC6CAY) | Opus 5.5, Review Sonnet 5.5 | Original bedienen, Bewertung |
-| `p3-reste` | 3 | #1187, #1189, #1221, #1272 P3-3, #1288 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
+| `p3-reste` | 3 | #1187, #1189, #1221, #1272 P3-3, #1288, #1305, #1308, #1315, #1318 und neue P3 | Sonnet 5.5, Erstreview Sonnet 5.5 | Einzelpunkte, mechanisch |
+| `hok-tore` | 3 | #1317 (R32-E3 = B): Kaderplätze Satz 4, Tore ohne Poolsatz, Vereinssätze 52–63 +0x1C–0x1E | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Spielkern, Disassembly |
+| `marken-remake` | 3 | #1311 (R32-E2 = B): Marken `[REMAKE]`/`[ABWEICHUNG]`, P3 der Inventur | Sonnet 5.5, Erstreview Opus 5.5 | mechanisch, aber Regeländerung |
 
 Plan-Review Sonnet 5.5 (reiner Doku-PR). Gesamtreview (D5): ChatGPT GPT-6.2 Sol (stärkstes verfügbares Modell für lange Diffs
 und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nutzer eine zweite Bewertung möchte.
@@ -231,7 +234,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   V-01–V-03; Bericht in `analyse/dosbox-verlauf.md`; Abweichungen als Issues.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, Szenario `verlauf-tag` (nur #1296 V-03).
 - **Abnahme:** Abnahme D4; Review Sonnet 5.5.
-- **Status:** offen (Go 14.12.2026, Start nach Merge des Plans); Kurzaufruf „Lokale Session“ nach Merge der Welle 2.
+- **Status:** offen (Go 14.12.2026); Kurzaufruf „Lokale Session“ nach Merge von `hok-tore` (Abnahme D4 braucht dessen Felder).
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 3)
 
@@ -239,6 +242,30 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Dateien:** je Issue; gemeinsame Dateien nur minimal.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
 - **Status:** offen (Go 14.12.2026, Start nach Merge des Plans).
+
+### Spur `hok-tore` – Tor- und Spielzähler in der HOK (Welle 3, #1317, R32-E3 = B)
+
+- **Teile:** 1. Kaderplätze Satz 4 (Markt): Spiele/Tore (+0x06/+0x1C, +0x03/+0x22) – Marktplätze teilen den Spieler mit dem
+  Datenbankkader; Import, Export und Zählung wie em.exe. 2. Tore ohne Poolsatz: Index 0 und Reste in Satz 1 (Platz 18/24, Pool 0
+  +0x1B) wie im Original. 3. Vereinssätze 52–63 +0x1C–0x1E: Zuordnung der Würfe der Wanderung 0x9D1B zu den Plätzen ohne Liga
+  (`ClubRecordOrder`, vgl. Satzfolge 36–47 aus `hok-felder-3`); `docs/analyse/spiel-zuege.md` „Offene Abweichungen“ nachführen.
+- **Dateien:** `OriginalImport*.cs`, `OriginalExport*.cs`, Zählstellen in `MatchEngine*`/`MatchGate.cs` (nur diese Felder),
+  `MatchEngine.TeamValues.cs` (`ClubRecordOrder`), `formate/spielstand-original.md`, `docs/analyse/spiel-zuege.md`, Tests dazu.
+- **Abnahme:** `verlauf-tag` FILE52 Tag 1–8 gegen TAG01–08 ohne diese Felder im Diff, Zugfolge unverändert gleich dem Mitschnitt;
+  Rundreise aller Originalstände weiter bytegleich; Mehrsaisonprobe; alle drei Läufe (Laden/Speichern, Spielkern).
+- **Status:** offen (Go R32-E3 = B 16.12.2026, Start nach Merge von `hok-felder-3`).
+
+### Spur `marken-remake` – Marken `[REMAKE]` und `[ABWEICHUNG]` (Welle 3, #1311, R32-E2 = B)
+
+- **Teile:** 1. Regel: AGENTS.md 2.7 um `[REMAKE]` (kein Gegenstück im Original) und `[ABWEICHUNG]` (bewusst anders, Begründung
+  ohne Entscheidungs-ID) ergänzen; `tools/kommentarpruefung.py`, Markerliste/Funktionskarte kennen die Marken. 2. Die 149 Stellen
+  laut `analyse/approx-inventur.csv` (Art „Remake-eigen“ 132, „Bewusst“ 17) umstellen, Stand am Head neu zählen. 3. Inventur-CSV
+  nachführen samt P3-1–P3-5 aus `reviews/2026-12-15-approx-inventur.md`.
+- **Dateien:** `AGENTS.md` (nur 2.7), `tools/kommentarpruefung.py` und Selbsttest, betroffene Kommentarzeilen in `src/**`
+  (nur die Marke und ihr Satz), `docs/analyse/approx-inventur.*`. Kein Verhalten.
+- **Abnahme:** `[APPROX]`-Zahl am Head = Inventur minus umgestellte; `kommentarpruefung` grün; `git diff` ändert in `src/**` nur
+  Kommentarzeilen (Skript im PR); `--schnell`; Erstreview Opus 5.5 (Regeländerung).
+- **Status:** offen (Go R32-E2 = B 15.12.2026, Start nach Merge von `hok-felder-3`, Merge zuletzt in Welle 3).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
