@@ -493,7 +493,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 72) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 73) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -610,6 +610,8 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nationRecordResidue` | B | `far:9657+0x26` (Sätze der Länder; „nur Weltkugel“: Managerverein) | Felder vom letzten Länderspiel +0x26–0x3A ohne Logo (Automatik-Zeile 0x8365, Spielende) je Land aus dem importierten Stand (`GameState.NationRecordResidue.cs`, Schema 72) |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `GameState.SquadResidue.cs`, Schema 72) |
+| `GameState._scorerRegister` | N | – | Merker [0xE2A7] des Torschützen 0x541D9 (`MatchEngine.ScorerRegister.cs`); nicht im Spielstand, nach dem Programmstart 0; Import 0 (Schema 73) |
+| `ScorerRegister.Slot` | N | – | Kaderplatz des zuletzt gewählten Schützen; ein Tor des Vereinssatzes 0 in der Managerpaarung zählt auf diesem Platz des ersten freien Managersatzes und auf Poolsatz 0 (`GameState.VacantGoals.cs`, Schema 73) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
 | `GameState._youthOfDayDone` | N | – | false (nur Migration vor Schema 62 nach dem Tageswechsel eines Tages ab 1: Jugend des Tages schon gerechnet, Spur `wettbewerbe-regeln` Teil 2, A384/A670) |
 | `GameState._stocks` | B | `D0F4`, `01FD`, `A891`, `A895` | Zeilen `Stock` |

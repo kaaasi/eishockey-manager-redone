@@ -397,6 +397,7 @@ public static partial class MatchEngine
             // Energieschritt (Datei 0x08834/0x08A3E) setzen [0xA70E] = 0x16 − 1 = 5 (a912_verletzungsmerker.py, Abschnitt 1).
             if (game.NationalCoach is { } coach && coach.Nation == club.Index)
                 nation.ManagerSlot = NationalCoach.ManagerRecord;
+            nation.Scorers = game.ScorerRegister;
             return nation;
         }
         var value = TeamValue(game, club);
@@ -467,6 +468,8 @@ public static partial class MatchEngine
             ManagerSlot = managed && manager is not null ? game.Managers.ToList().IndexOf(manager) : null, // A071: 0x16 − 1
             // [ORIGINAL] Zähler des Managers (Vereinsfeld 0x16 = Manager + 1 → DGROUP 0x97D2 + 0x1AF · Manager).
             PowerPlayCounts = managed ? manager?.PowerPlayCounts : null,
+            Scorers = game.ScorerRegister,
+            VacantRecord = managerMatch ? game.VacantScorerRecord(club) : null,
         };
         // A089/A070: [ORIGINAL] 0x35691 zählt beim Freiwerden neu (0x38A36); nur Managervereine (siehe Methode).
         team.Box.Released = () => RecountSkaters(team);
@@ -527,6 +530,8 @@ public static partial class MatchEngine
     {
         Credit(game, home, report.HomeGoals, report.AwayGoals, 0, competition, report, random, homeTeam);
         Credit(game, away, report.AwayGoals, report.HomeGoals, 1, competition, report, random, awayTeam);
+        foreach (var goal in report.VacantGoals)
+            game.CountVacantGoal(goal, CompetitionSlots.Of(competition)); // [ORIGINAL] Datei 0x542AC–0x54333 (ScorerRegister)
     }
 
     private static void Credit(GameState game, Club club, int goals, int against, int side, MatchCompetition competition,

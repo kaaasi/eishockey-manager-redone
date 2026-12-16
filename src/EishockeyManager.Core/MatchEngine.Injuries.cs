@@ -197,6 +197,8 @@ public static partial class OriginalMinutes
         do
             assist = ScorerIndex(team, squad, assist: true, formula: true, random);
         while (assist == scorer && ++tries < MaxAssistDraws);
+        if (team.Scorers is { } register)
+            register.Slot = scorer; // [ORIGINAL] [0xE2A7] (Datei 0x5422C)
         return (squad.Players[scorer], squad.Players[assist]);
     }
 
