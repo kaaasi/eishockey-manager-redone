@@ -9,10 +9,13 @@ namespace EishockeyManager.UI.Screens;
 /// mit der eingebauten <see cref="EmergencyFont"/> und eigener Palette, weil Schriften und Grafiken des Spiels fehlen.
 /// Kein Spielzustand: reine Startlogik, ohne <see cref="Assets"/>.
 /// </summary>
-public sealed class GameFolderNotice
+public sealed class GameFolderNotice : IDisposable
 {
     private const byte Black = 0, Frame = 1, Text = 2, Title = 3, Warning = 4, Button = 5, ButtonHot = 6;
     private const int Left = 16, Right = 304, TextWidth = (Right - Left - 16) / EmergencyFont.GlyphWidth;
+
+    /// <summary>Abstand zwischen Absätzen; Text endet über den Knöpfen (<see cref="TextBottom"/>).</summary>
+    private const int ParagraphGap = 6, TextBottom = 186;
 
     private static readonly Rect ChooseRect = new(24, 188, 130, 20), QuitRect = new(166, 188, 130, 20);
 
@@ -28,14 +31,16 @@ public sealed class GameFolderNotice
     ]);
 
     private readonly string _problem;
-    private readonly Func<string?>? _picker;
+    private readonly Func<CancellationToken, string?>? _picker;
     private readonly string? _rememberedFile;
     private Task<string?>? _picking;
+    private readonly CancellationTokenSource _cancel = new();
 
     /// <param name="problem">Meldung aus <see cref="GameData.TryLocate"/>.</param>
-    /// <param name="picker">Ordnerwahl des Betriebssystems (null = nur Ablegen per Ziehen); gibt den Pfad oder null (Abbruch).</param>
+    /// <param name="picker">Ordnerwahl des Betriebssystems (null = nur Ablegen per Ziehen); gibt den Pfad oder null (Abbruch).
+    /// Das Token wird abgebrochen, wenn der Nutzer beendet, während die Wahl offen ist; die Wahl schließt dann ihren Dialog.</param>
     /// <param name="rememberedFile">Datei für den gemerkten Pfad (null = Standardort; Tests geben eine eigene an).</param>
-    public GameFolderNotice(string problem, Func<string?>? picker, string? rememberedFile = null)
+    public GameFolderNotice(string problem, Func<CancellationToken, string?>? picker, string? rememberedFile = null)
     {
         _problem = problem;
         _picker = picker;
@@ -61,13 +66,25 @@ public sealed class GameFolderNotice
         if (_picking is { IsCompleted: true } done)
         {
             _picking = null;
-            Offer(done.IsFaulted ? null : done.Result);
+            Offer(done.IsCompletedSuccessfully ? done.Result : null);
             return;
         }
         if (input.Pressed(Key.Escape) || input.Clicked(QuitRect))
+        {
             ExitRequested = true;
+            _cancel.Cancel(); // eine offene Wahl schließt ihren Dialog, statt ohne Fenster weiterzulaufen
+        }
         else if (_picker is not null && _picking is null && (input.Pressed(Key.Enter) || input.Clicked(ChooseRect)))
-            _picking = Task.Run(_picker); // Dialog und Prüfung blockieren den Fensterthread nicht
+        {
+            var token = _cancel.Token;
+            _picking = Task.Run(() => _picker(token), token); // Dialog und Prüfung blockieren den Fensterthread nicht
+        }
+    }
+
+    /// <summary>Bricht eine offene Ordnerwahl ab (Fenster geschlossen oder Meldung ersetzt).</summary>
+    public void Dispose()
+    {
+        _cancel.Cancel(); // ohne Timer: Dispose der Quelle ist nicht nötig, ein späteres Update bleibt gefahrlos
     }
 
     /// <summary>Prüft einen vom Nutzer gewählten oder auf das Fenster gezogenen Pfad (null = Wahl abgebrochen).</summary>
@@ -117,27 +134,55 @@ public sealed class GameFolderNotice
         surface.Outline(new Rect(Left + 2, 14, Right - Left - 4, 212), Button);
 
         var y = 24;
-        Line(surface, "Spielordner nicht gefunden", ref y, Title);
-        y += 6;
-        foreach (var line in Wrap(_problem))
-            Line(surface, line, ref y, Text);
-        y += 6;
-        foreach (var line in Wrap("Der Eishockey Manager braucht eine eigene Kopie der DOS-Version (Ordner mit KB und EM.EXE)."))
-            Line(surface, line, ref y, Text);
-        y += 6;
-        foreach (var line in Wrap(_picker is null
-                     ? "Den Ordner mit den Originaldateien auf dieses Fenster ziehen."
-                     : "Den Ordner wählen (Knopf oder Enter) oder auf dieses Fenster ziehen."))
-            Line(surface, line, ref y, Text);
-        y += 6;
-        if (Error is not null)
-            foreach (var line in Wrap(Error))
-                Line(surface, line, ref y, Warning);
+        foreach (var (lines, color) in Paragraphs())
+        {
+            foreach (var line in lines)
+                Line(surface, line, ref y, color);
+            y += ParagraphGap;
+        }
 
         if (_picker is not null)
             DrawButton(surface, ChooseRect, Picking ? "Wahl läuft ..." : "Ordner wählen", mouseX, mouseY);
         DrawButton(surface, QuitRect, "Beenden", mouseX, mouseY);
         EmergencyFont.Draw(surface, Left + 8, 214, AlternativeHint, Title);
+    }
+
+    /// <summary>
+    /// Absätze der Meldung, gekürzt auf die Höhe über den Knöpfen: zuerst entfällt die allgemeine Erklärung, dann wird die
+    /// Problemmeldung mit „...“ gekürzt. Titel, Handlungsanweisung und der Hinweis zur letzten Wahl bleiben immer ganz.
+    /// </summary>
+    private List<(IReadOnlyList<string> Lines, byte Color)> Paragraphs()
+    {
+        var title = (IReadOnlyList<string>)["Spielordner nicht gefunden"];
+        var problem = Wrap(_problem);
+        var explanation = Wrap("Der Eishockey Manager braucht eine eigene Kopie der DOS-Version (Ordner mit KB und EM.EXE).");
+        var action = Wrap(_picker is null
+            ? "Den Ordner mit den Originaldateien auf dieses Fenster ziehen."
+            : "Den Ordner wählen (Knopf oder Enter) oder auf dieses Fenster ziehen.");
+        var error = Error is null ? [] : Wrap(Error);
+
+        static int Height(IEnumerable<IReadOnlyList<string>> paragraphs) =>
+            paragraphs.Where(p => p.Count > 0).Sum(p => p.Count * EmergencyFont.LineHeight + ParagraphGap) - ParagraphGap;
+
+        const int available = TextBottom - 24;
+        var keepExplanation = Height([title, problem, explanation, action, error]) <= available;
+        var fixedHeight = Height(keepExplanation ? [title, explanation, action, error] : [title, action, error]) + ParagraphGap;
+        var problemLines = Math.Max(1, (available - fixedHeight) / EmergencyFont.LineHeight);
+        if (problem.Count > problemLines)
+        {
+            var cut = problem.Take(problemLines).ToList();
+            var last = cut[^1];
+            cut[^1] = (last.Length > TextWidth - Ellipsis.Length ? last[..(TextWidth - Ellipsis.Length)] : last) + Ellipsis;
+            problem = cut;
+        }
+
+        var result = new List<(IReadOnlyList<string>, byte)> { (title, Title), (problem, Text) };
+        if (keepExplanation)
+            result.Add((explanation, Text));
+        result.Add((action, Text));
+        if (error.Count > 0)
+            result.Add((error, Warning));
+        return result;
     }
 
     /// <summary>Letzte Zeile des Fensters; höchstens <see cref="TextWidth"/> Zeichen, sonst stößt sie an den Rahmen.</summary>
@@ -187,5 +232,8 @@ public sealed class GameFolderNotice
         return lines;
     }
 
-    private static string Shorten(string path) => path.Length <= 30 ? path : "…" + path[^29..];
+    /// <summary>Auslassung in ASCII; die <see cref="EmergencyFont"/> hat kein „…“.</summary>
+    private const string Ellipsis = "...";
+
+    private static string Shorten(string path) => path.Length <= 30 ? path : Ellipsis + path[^(30 - Ellipsis.Length)..];
 }
