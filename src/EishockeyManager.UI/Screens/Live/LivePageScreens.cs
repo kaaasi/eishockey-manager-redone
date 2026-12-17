@@ -112,6 +112,22 @@ public static class LivePageScreens
                 var rows = pairings.Rows.Select(r => ScoreOf(r.Home, r.Away) is { } live
                     ? r with { Result = (live.Left, live.Right) }
                     : r).ToList();
+                // [ORIGINAL] Vor den Seiten der Minute 60 rechnet das Original die Tabellen mit den laufenden Ständen neu und sortiert
+                // die Platzliste (0x369C7(2, 0), dann 0x50B45, 0x51049, 0x052CF; Datei 0x3855F–0x386CD): „n. Platz“ ist der Platz nach
+                // dem Spieltag (DOSBox file85_skript_et_1). Nach Minute 20 und 40 bleibt der Platz vor dem Spieltag.
+                if (minute >= 60)
+                {
+                    var pending = rows.Where(r => ScoreOf(r.Home, r.Away) is not null && r.Result is not null)
+                        .Select(r => new MatchResult(page.League, normal.Day, r.Home, r.Away, r.Result!.Value.Home, r.Result.Value.Away))
+                        .ToList();
+                    var ranks = LeagueTable.Compute(game, page.League, TableView.Gesamt, normal.Day, pending)
+                        .ToDictionary(t => t.Club.Index, t => t.Rank);
+                    rows = rows.Select(r => r with
+                    {
+                        HomeRank = ranks.GetValueOrDefault(r.Home, r.HomeRank),
+                        AwayRank = ranks.GetValueOrDefault(r.Away, r.AwayRank),
+                    }).ToList();
+                }
                 // [ORIGINAL] Datei 0x4EEA4: die vorige Ligaseite der Folge hat Ergebnisse gezeichnet → Breite 2 (siehe LiveHeader).
                 var previous = For(game, day, minute, afterShootout).TakeWhile(p => p != page)
                     .Any(p => p.Kind == LivePageKind.LeaguePairings);

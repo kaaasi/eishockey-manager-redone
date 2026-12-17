@@ -185,6 +185,11 @@ public class WorldCupTests
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000);
+                // Machbarkeit (keine Prüfung des Ablaufs): Der Eintritt unten setzt gleichbleibende Plätze voraus; sperrt ein
+                // Stadionschaden Plätze, prüft diese Saat nichts – andere Saat wählen.
+                var places = game.Finance(passive).Stadium;
+                Assert.True((places.Seats, places.Standing) == (9, 0),
+                    $"Vorbedingung verletzt: Stadionschaden in Saison {season + 1} (Sitz {places.Seats}, Steh {places.Standing})");
                 foreach (var manager in game.Managers)
                     manager.Money = Math.Max(manager.Money, 10_000_000);
                 game.Finance(active).Stadium.TicketPrice = 5 + step++ % 7;

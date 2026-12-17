@@ -66,11 +66,11 @@ internal static class Speichern
             d.Press(Key.Escape);
             d.Press(Key.Escape);
 
-            // Spielvorbereitung: Notizbuch öffnet den Laden-Dialog
+            // Spielvorbereitung: die Kopfzeile öffnet den Laden-Dialog
             d.Host.Show(new TitleScreen(d.Host));
             d.Frame();
             d.Click(160, 120);
-            d.Click(SetupScreen.LoadButton.X + 10, SetupScreen.LoadButton.Y + 10);
+            d.Click(160, 10);
             d.Move(150, 120); d.Save("07_laden_aus_spielvorbereitung");
         }
         finally
