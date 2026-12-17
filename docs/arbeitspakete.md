@@ -246,8 +246,9 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   V-01–V-03; Bericht in `analyse/dosbox-verlauf.md`; Abweichungen als Issues.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, Szenario `verlauf-tag` (nur #1296 V-03).
 - **Abnahme:** Abnahme D4; Review Sonnet 5.5.
-- **Status:** offen (Go 14.12.2026); Kurzaufruf „Lokale Session“ nach Merge von `hok-tore` (Abnahme D4 braucht dessen Felder);
-  erwartete Diffs: keine; meldet `hok-tore` einen Rest, steht er im Kurzaufruf.
+- **Status:** Teil 3 fertig (16.12.2026, PR #1330): Abnahme D4 erfüllt – 8 Tage `einzeln` und `kette` 0 Felder, Rundreise
+  FILE52/TAG01–08 0, rand/lrandom gleich, Zugfolge gleich den Mitschnitten; #1296 V-01/V-03 behoben, V-02 widerlegt; wartet auf
+  Review.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 3)
 

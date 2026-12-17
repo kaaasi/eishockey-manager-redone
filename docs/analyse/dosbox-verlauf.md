@@ -1,8 +1,57 @@
-# Verlaufsvergleich Original/Remake mit fester DOS-Uhr (Runde 31, Spur `dosbox-verlauf`, P9-Ausbau)
+# Verlaufsvergleich Original/Remake mit fester DOS-Uhr (Runden 31–32, Spur `dosbox-verlauf`, P9-Ausbau)
 
-Stand 14.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Welle 1, 11.12.):
-Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Welle 4, 14.12.): Remake gegen Original, je Tag
-`emtool hok diff`. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Runde 31,
+11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
+je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+
+## Ergebnis Teil 3 (Runde 32, Abnahme R32-D4 = A)
+
+**Abnahme D4 erfüllt:** Verlauf FILE52 über 8 Tage, Modus `einzeln`, Remake `main` `ce7beede` (Skripte vom PR-Head): an allen 8 Tagen
+rand- und lrandom-Zustand nach dem Laden und nach dem Tag gleich dem Original (`original-zustand/zustand.txt`), **0 abweichende
+Felder**, davon 0 neu, **Rundreise 0 Felder** für FILE52 und TAG01–TAG08 (FILE52–TAG07 im Lauf als Ausgangsstand je Tag, TAG08 einzeln mit
+Szenario `verlauf-tag` ohne Tag nachgeholt). Erwartet: keine
+Diffs – keine gefunden, keine Issues.
+
+| Tag | Datum | rand-Züge (Original = Remake) | lrandom-Züge | rand nach dem Tag | lrandom nach dem Tag | Felder | neu | Rundreise |
+|---:|---|---:|---:|---|---:|---:|---:|---:|
+| 1 | 13.09. | 1.706 | 25.791 | `0x72D4A30F` | 3.399.447 | 0 | 0 | 0 |
+| 2 | 17.09. | 2.571 | 26.137 | `0x145F79BC` | 807.959 | 0 | 0 | 0 |
+| 3 | 20.09. | 1.951 | 26.203 | `0x615158A8` | 1.395.991 | 0 | 0 | 0 |
+| 4 | 22.09. | 1.588 | 25.301 | `0x6F9FA2E5` | 3.679.767 | 0 | 0 | 0 |
+| 5 | 24.09. | 1.303 | 22.603 | `0xB231E870` | 704.791 | 0 | 0 | 0 |
+| 6 | 27.09. | 1.922 | 23.639 | `0x12EF1A57` | 3.160.343 | 0 | 0 | 0 |
+| 7 | 01.10. | 1.868 | 25.505 | `0x96D203AD` | 3.770.135 | 0 | 0 | 0 |
+| 8 | 04.10. | 1.458 | 25.985 | `0xD6E88D67` | 1.539.095 | 0 | 0 | 0 |
+
+Zustand nach dem Laden an allen Tagen beidseitig rand `0xB7F391E9`, lrandom 3.204.375 (#1290 behoben). „Felder“ heißt
+`emtool hok diff` ohne Toleranzdatei: alle entschlüsselten Blöcke und der Klartextkopf, ohne die je Sichern gewürfelten Felder
+(Spielstand-ID, Füllbyte, Startschlüssel; Prüfsummen geprüft). Die Dateien selbst sind deshalb nicht bytegleich (rund 44.000 Byte
+anders, Verschlüsselung mit neuem Schlüssel), inhaltlich gleich.
+
+- **Zugfolge:** `tools/dosbox/zuege-abgleich.py` gegen die Mitschnitte des Originals (`mitschnitt/tagNN/zuege-original.tsv.gz`,
+  Spur `dosbox-debug`): je Tag Gesamtfolge rand und lrandom gleich – Zahl, Strom, Grenzen und Ergebnis jedes Zugs („erste Abweichung
+  der Folge: keine; Ergebnisse alle gleich“). rand-Zahl zusätzlich aus den Zuständen über den Borland-LCG nachgezählt (gleich).
+  Nur die **Bereichszuordnung** des Remake-Protokolls weicht ab: die Züge des Originals „ohne Bereich“ zwischen Jugend bzw.
+  Hauptmenü und Spieltag (0x548D3 `rand(0, 4)` je 25 bzw. 49, 0x3F408 je 63) führt das Remake unter „Spieltag“; je Tag ist die
+  Summe gleich, die Tabelle je Bereich meldet dort deshalb „ab Zug 1“. Kein Spielbefund (nur Beschriftung im Protokoll).
+- **Modus `kette`** (Tag k ab dem eigenen Export des Vortags): ebenfalls an allen 8 Tagen 0 Felder, Rundreise 0, Zustände gleich.
+- **„neu“ (#1296 V-01):** `verlauf-remake.ps1` zieht eine Zeile des Tags jetzt nur ab, wenn die Rundreise dieselbe Stelle **mit
+  demselben Remake-Wert** zeigt. An der Ablage von Teil 2 nachgerechnet: neu 271, 861, 289, 797, 457, 474, 327, 183 statt der
+  Untergrenze 271, 856, 286, 793, 454, 468, 324, 179 (Unterschied 0, 5, 3, 4, 3, 6, 3, 4 wie im Review). Teil 3 hat keine Zeilen.
+- **V-02 (Verdacht):** widerlegt. Probe unter Windows PowerShell 5.1.26100 auf JK-NUC6CAY (Kindskript über `powershell -File`):
+  `-DosDate '""'` kommt als leere Zeichenkette an (Länge 0, falsch in `if`), `-DosDate ''` fehlt dagegen ganz („Fehlendes
+  Argument“) – genau wie der Kommentar in `tage-sichern.ps1` sagt. Keine Änderung.
+- **V-03:** Vorgabeuhr des Szenarios `verlauf-tag` jetzt `1993-09-10T08:00:10` wie die Skripte (nur ohne `EM_VERLAUF_UHR`).
+- **srand-Probe dieser Sitzung:** nicht möglich – die Sitzung darf kein Fenster in den Vordergrund holen, `Start-EmGame` bricht mit
+  „Fokus verloren“ ab (vorn: Windows Terminal). Für die Nachmessung nicht nötig: das Original ist durch die abgelegten Stände und
+  Zustände (+2 s, `original-zustand/`) festgelegt, das Remake rechnet ohne DOSBox. Der eine DOSBox-Start lief allein.
+- Laufzeit: je Modus rund 3 min (8 Tage samt Rundreise).
+
+Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/remake-ce7beede/einzeln|kette/` (kaaasi/eishockey-manager-referenz#60):
+`vergleich.txt`, je Tag Export, `diff.txt`, `neu.txt`, `rundreise.txt`, `zuege.txt.gz`, in `einzeln/` dazu `abgleich.md`.
+
+Was ein späterer Harness (R32-D1 Variante A) noch brächte: dieser Vergleich deckt nur FILE52 im September/Oktober 1993 ab;
+Saisonwechsel und weitere Stände braucht der nächste Verlauf (R32-D4 Variante D, Runde 33).
 
 ## Ergebnis Teil 2
 
