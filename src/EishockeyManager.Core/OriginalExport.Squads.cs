@@ -111,7 +111,12 @@ public sealed partial class GameState
         if (listing.SlotGames >= 0)
             s[0x06] = (byte)listing.SlotGames;
         if (listing.FromPool)
+        {
             s[0x0B] = (byte)listing.SlotContract; // [ORIGINAL] 0xFF nach dem Saisonende (Transfer.MarketContract.cs)
+            // [ORIGINAL] Vereinszähler +0x1C–0x27 bleiben 0: 0x42CB1 leert den Platz (Datei 0x42E2A–0x42E3A, setmem 0x34 Byte) und
+            // kopiert nur +0x03/+0x06; der Spieler zählt danach nur im Poolsatz (Verlauf FILE52 TAG01–TAG08 Platz 1, 3, 6).
+            s[0x1C..0x28].Clear();
+        }
         s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
         // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
         if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)

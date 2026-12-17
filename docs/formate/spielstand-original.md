@@ -399,7 +399,7 @@ FILE05, FILE24–FILE26 – Sitzung 3 –, zum Vergleich FILE06/FILE07 und die S
 
 | Feld | Befund | Beleg |
 |---|---|---|
-| Kaderplatz `+0x1C`/`+0x1E`/`+0x20` (Wörter) | Spiele beim jetzigen Verein je Wettbewerb 0/1/2; gleich `+0x06`/`+0x07`/`+0x08` bis zum Saisonwechsel, danach **nicht** zurückgesetzt | FILE16A/FILE22/FILE05/FILE24 Spiegel ohne Ausnahme (außer dem gekauften DAFFNER, FILE07 Platz 25); FILE23 `+0x1C` = 3, `+0x1E` = 2 bei `+0x06`/`+0x07` = 0 |
+| Kaderplatz `+0x1C`/`+0x1E`/`+0x20` (Wörter) | Spiele beim jetzigen Verein je Wettbewerb 0/1/2; gleich `+0x06`/`+0x07`/`+0x08` bis zum Saisonwechsel, danach **nicht** zurückgesetzt | FILE16A/FILE22/FILE05/FILE24 Spiegel ohne Ausnahme (außer dem gekauften DAFFNER, FILE07 Platz 25); FILE23 `+0x1C` = 3, `+0x1E` = 2 bei `+0x06`/`+0x07` = 0. Markt-Platz eines Poolangebots (Satz 4, Pool `+0x1A` = 4): `+0x1C`–`+0x27` immer 0 (0x42CB1 leert den Platz, Datei 0x42E2A; 783 Plätze FILE01–FILE93, Verlauf FILE52) |
 | Kaderplatz `+0x22`/`+0x24`/`+0x26` (Wörter) | Tore beim jetzigen Verein je Wettbewerb; gleich `+0x03`/`+0x04`/`+0x05` (Feldspieler), beim Saisonwechsel **nicht** zurückgesetzt; Torhüter 0 (sein `+0x03` sind Gegentore) | wie oben, z. B. HADRASCHEK FILE22 `+0x04` = 4, `+0x24` = 4 → FILE23 `+0x04` = 0, `+0x24` = 4; em.exe Datei `0x54300`/`0x54314` (`cmp word [+0x22],0xFF`, `inc word`) |
 | Kaderplatz `+0x09` Bit 0x02, `+0x0D`, `+0x17` | verletzt, Restdauer, Verletzungsart | em.exe Datei `0x5C44` (`or +0x09,2`), `0x5BE5` (`+0x0D`), `0x5C4C` (`+0x17`), `0x5C50` (`+0x0A = 0`); FILE24 STEFAN `+0x09` 00→02, `+0x0D` 0→10, `+0x17` 00→10 |
 | Kaderplatz `+0x02` | eingespielte Reihe (A093): vor jedem Spiel je Platz random(0, 4), bei 0 = `+0x15` & 0x7F (em.exe Datei `0x548A8`–`0x548E7`); Leser Technik − 10 bei Level 4/5 (Datei `0x09A65`–`0x09A8A`); neuer Platz 0, Kauf vom Manager kopiert ihn (`0x478C4`); beim Saisonwechsel **nicht** zurückgesetzt | FILE16A→FILE22 (0→2), FILE22→FILE23 unverändert; Stand `a093` FILE71/72 alle 0, FILE73/74 fünf bzw. drei Plätze gleich der Reihe |
@@ -493,7 +493,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 72) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 73) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -610,6 +610,8 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nationRecordResidue` | B | `far:9657+0x26` (Sätze der Länder; „nur Weltkugel“: Managerverein) | Felder vom letzten Länderspiel +0x26–0x3A ohne Logo (Automatik-Zeile 0x8365, Spielende) je Land aus dem importierten Stand (`GameState.NationRecordResidue.cs`, Schema 72) |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `GameState.SquadResidue.cs`, Schema 72) |
+| `GameState._scorerRegister` | N | – | Merker [0xE2A7] des Torschützen 0x541D9 (`MatchEngine.ScorerRegister.cs`); nicht im Spielstand, nach dem Programmstart 0; Import 0 (Schema 73) |
+| `ScorerRegister.Slot` | N | – | Kaderplatz des zuletzt gewählten Schützen; ein Tor des Vereinssatzes 0 in der Managerpaarung zählt auf diesem Platz des ersten freien Managersatzes und auf Poolsatz 0 (`GameState.VacantGoals.cs`, Schema 73) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
 | `GameState._youthOfDayDone` | N | – | false (nur Migration vor Schema 62 nach dem Tageswechsel eines Tages ab 1: Jugend des Tages schon gerechnet, Spur `wettbewerbe-regeln` Teil 2, A384/A670) |
 | `GameState._stocks` | B | `D0F4`, `01FD`, `A891`, `A895` | Zeilen `Stock` |

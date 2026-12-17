@@ -122,7 +122,7 @@ public class SponsorTests
                 Assert.Equal(rating, offer.Rating);
                 Assert.Contains(offer.Months, new[] { 12, 24 });
                 Assert.Contains(offer.OptionMonths, new[] { 0, 12, 24 });
-                Assert.InRange(offer.Boards, 1, kind == AdSlotKind.Bande ? 3 : 1);
+                Assert.InRange(offer.Boards, 1, 3); // [ORIGINAL] Bandenwurf bei jeder Art in +4 (Datei 0x3FD07–0x3FD37)
             }
         }
     }

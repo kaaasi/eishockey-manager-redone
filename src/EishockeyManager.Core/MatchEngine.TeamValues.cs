@@ -172,7 +172,9 @@ public static partial class MatchEngine
     /// Ligamischung (Datei 0x35EDD). [ORIGINAL] Saisonwechsel (T03/A843/A935): am 29. April nach dem Platztausch
     /// von Auf- und Absteigern und vor der Mischung der neuen Saison (Datei 0x56448 vor 0x5644E) in der Folge
     /// <see cref="GameState.SeasonEndDriftOrder"/>. Vereine ohne Liga
-    /// außerhalb der Auswahl (Index 48–51) und Vereine, die in keiner geführten Folge stehen, folgen nach Index.
+    /// außerhalb der Auswahl (Index 48–51) und Vereine, die in keiner geführten Folge stehen, folgen nach Index, danach die Länder in
+    /// der Folge ihrer Sätze 52–63 (<see cref="OriginalExport.NationRecords"/>). Die Auswahlfolge <see cref="GameState.ClubRecordOrder"/>
+    /// endet vor den Ländern und bleibt unverändert.
     /// </summary>
     public static IReadOnlyList<Club> DriftOrder(GameState game)
     {
@@ -185,7 +187,12 @@ public static partial class MatchEngine
     {
         var order = records.Where(i => i < game.Clubs.Count && i < NationalTeams.First).Distinct().ToList();
         var seen = order.ToHashSet();
-        order.AddRange(game.Clubs.Where(c => c.Index <= NationalTeams.Last && !seen.Contains(c.Index)).Select(c => c.Index).Order());
+        order.AddRange(game.Clubs.Where(c => c.Index < NationalTeams.First && !seen.Contains(c.Index)).Select(c => c.Index).Order());
+        // [ORIGINAL] Die Länder in der Folge ihrer Vereinssätze 52–63 (0x9D1B zählt Sätze, Datei 0x09D23–0x09D33): mit WM deren
+        // Ordnung, sonst die gemischte Folge des Spielstarts (Verlauf FILE52 Tag 1–8, Sätze 52–63 +0x1C–0x1E).
+        var nations = OriginalExport.NationRecords(game).Where(i => i < game.Clubs.Count).ToList();
+        order.AddRange(nations.Concat(Enumerable.Range(NationalTeams.First, WorldCup.Teams).Where(i => i < game.Clubs.Count))
+            .Distinct());
         return order.Select(i => game.Clubs[i]).ToList();
     }
 

@@ -58,4 +58,50 @@ public sealed class HokMarktzaehlerTests
         }
         Assert.True(counted > 0, "Kein Poolangebot hat seit dem Listen gespielt.");
     }
+
+    /// <summary>
+    /// [ORIGINAL] Vereinszähler +0x1C–0x27 des Markt-Platzes eines Poolangebots: 0x42CB1 leert den Platz (Datei 0x42E2A–0x42E3A,
+    /// setmem 0x34 Byte) und kopiert nur +0x03/+0x06 aus dem Poolsatz; danach zählt nichts mehr an diesem Platz. Verlauf FILE52
+    /// TAG01–TAG08 Platz 1, 3, 6: +0x1C/+0x22 bleiben 0, obwohl die Spieler für ihren Verein spielen. Vorher schrieb der Export die
+    /// Vereinszähler des mitspielenden Spielers (TAG01 → Tag 8: Platz 1 +0x1C = 6).
+    /// </summary>
+    [GameDataFact]
+    public void Days_KeepClubCountersOfPoolListingsZero()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file52/TAG01.HOK")));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        for (var d = 0; d < 7; d++)
+            game.Continue();
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        var listings = game.TransferMarket.Listings.ToList();
+        Assert.Contains(listings, l => l.FromPool && l.Player.Games > 0);
+        for (var k = 0; k < listings.Count; k++)
+        {
+            if (!listings[k].FromPool)
+                continue;
+            var slot = OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, k);
+            Assert.Equal(new string('0', 24), Convert.ToHexString(slot[0x1C..0x28]));
+        }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Markt-Platz eines Managerspielers (Pool +0x1A = 0–3) trägt die Vereinszähler seines Kaderplatzes vom Listen
+    /// (A706 Platz 0, FILE26 Platz 7, FILE77 Platz 0: +0x1C = 3); die Rundreise behält sie.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("A706.HOK", 0)]
+    [InlineData("FILE26.HOK", 7)]
+    [InlineData("FILE77.HOK", 0)]
+    public void Export_KeepsClubCountersOfManagerListing(string file, int k)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, resumeTurn: false);
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        var a = OriginalImport.SquadSlot(original, OriginalImport.MarketRecord, k);
+        Assert.NotEqual(0, a[0x1C]);
+        Assert.Equal(Convert.ToHexString(a[0x1C..0x28]),
+            Convert.ToHexString(OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, k)[0x1C..0x28]));
+    }
 }

@@ -59,10 +59,10 @@ public class RngTwinProbeTests
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     // Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik nur an Ligaterminen
     // (Datei 0x385E0).
-    [InlineData(false, 3, "7E471F8E82BB15DB")]
-    [InlineData(true, 3, "F16E9FA2FD6898BA")]
-    [InlineData(false, 11, "DB23107EB3F45779")]
-    [InlineData(true, 11, "A0D30C3586E5A443")]
+    [InlineData(false, 3, "05E81365BC60878F")]
+    [InlineData(true, 3, "70EB58F1208350CC")]
+    [InlineData(false, 11, "B10FFB5843DBA286")]
+    [InlineData(true, 11, "53CD98038F71AE58")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -76,8 +76,8 @@ public class RngTwinProbeTests
     // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
     // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
-    [InlineData(false, "01550469544B74CD")]
-    [InlineData(true, "CA3257B4C85A48C6")]
+    [InlineData(false, "27A1A7CA4E0D8F24")]
+    [InlineData(true, "FB70299E393C9D22")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

@@ -139,8 +139,9 @@ public class CoachCandidatesTests
     {
         var injuredSeen = false;
         // A512/A526: Mit 11 Würfen der Baufirmen je Manager und Tag (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause
-        // trifft unter den Saaten 7–43 nur bei 29 und 41 eine Verletzung den WM-Kader. Die Probe hängt an der Saat.
-        foreach (var seed in new[] { 7, 11, 13, 29, 41 })
+        // trifft unter den Saaten 7–43 nur bei 29 und 41 eine Verletzung den WM-Kader. Die Probe hängt an der Saat. Mit der Wanderung
+        // der Länder in der Satzfolge (MatchEngine.DriftOrder) laufen die WM-Spiele anders; dann trifft es bei Saat 10.
+        foreach (var seed in new[] { 7, 10, 11, 13, 29, 41 })
         {
             var (game, coach) = WorldOnlyCoach(seed);
             game.AutoNominate();

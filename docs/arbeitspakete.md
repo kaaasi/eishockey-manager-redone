@@ -278,7 +278,8 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
 - **Abnahme:** `verlauf-tag` FILE52 Tag 1–8 gegen TAG01–08 ohne Felder im Diff (R32-D4 = A), Zugfolge unverändert gleich dem
   Mitschnitt; Rundreise aller Originalstände weiter bytegleich (ohne `EXPORT*.HOK`, R32-E4 = A); Mehrsaisonprobe; alle drei Läufe.
   Bleibt nach den Fortsetzungen ein Feld, Rest mit Stand als Vorlage an den Nutzer (D4 = A).
-- **Status:** offen (Go R32-E3 = B 16.12.2026, Start nach Merge von `hok-felder-3`; Merge vor `p3-reste`).
+- **Status:** Teile 1–4 fertig, PR #1324 (Claude Code, 16.12.2026): `verlauf-tag` FILE52 Tag 1–8 ohne Felder im Diff, Zugfolge
+  gleich dem Mitschnitt, Schema 73. Rest: WM-Torhüterminuten (beleg-strittig gegen A412, `analyse/spiel-zuege.md`).
 
 ### Spur `marken-remake` – Marken `[REMAKE]` und `[ABWEICHUNG]` (Welle 3, #1311, R32-E2 = B)
 
