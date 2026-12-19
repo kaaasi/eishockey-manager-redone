@@ -466,6 +466,31 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Nachrichten über den Saisonwechsel: eine Meldung vom Saisonende (Schlüssel 232) steht neben einer vom Saisonbeginn
+    /// (Schlüssel 1); die zweite Rundreise schreibt die Sätze in derselben Reihenfolge. Sichert die Reihenfolge ab, seit der Block
+    /// D294 nicht mehr von <see cref="KnownLoss"/> ausgenommen ist.
+    /// </summary>
+    [GameDataFact]
+    public void MessagesAcrossSeasonChange_SecondRoundTrip_IsIdentical()
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var game = OriginalExportTests.NewGameForExport(database);
+        var manager = game.Managers[0];
+        TestSeason.PlayRegularSeason(game);
+        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        {
+            Assert.True(guard < 2000, "Saisonende bleibt aus.");
+            game.Continue();
+        }
+        game.NotifyUndated(manager, "Verletzung außerhalb des Spieles:", "Test Spieler");
+        game.StartNextSeason();
+        game.NotifyUndated(manager, "Neue Saison:", "Beginn");
+        Assert.True(game.Finance(manager).Inbox.Count >= 2);
+        AssertSecondRoundTrip(game, raw, database, "Nachrichten über den Saisonwechsel");
+    }
+
+    /// <summary>
     /// Was der Import bekannt nicht zurückholt (Feldkarte): Managersatz +0xE6 (erreichte Pokalrunde; frühere DEB-Pokal-Runden kommen
     /// nach dem Import aus dem Nachspielen, [APPROX]) und „eingesetzt“ (+0x0A) im Kader eines Managers mit gesperrtem Spieler
     /// (Sperre: Feldkarte U; die Automatik setzt ihn nach dem Import ein und lässt dafür den letzten Ersatzspieler weg).
@@ -478,11 +503,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             return true;
         if (block == "965B")
             return offset % OriginalSaveGame.ManagerRecordLength == 0xE6;
-        // Nachrichten über den Saisonwechsel: Der Import setzt die Saison aller Nachrichten auf die laufende ([APPROX] in
-        // GameState.ApplyMessages) und sortiert danach; eine Nachricht vom Saisonende (Schlüssel 232) steht dann hinter einer vom
-        // Saisonbeginn, die Sätze tauschen beim zweiten Export die Plätze.
-        if (block == "D294")
-            return game.Managers.Any(m => game.Finance(m).Inbox.Any(x => !x.Done && x.Season < game.Season));
         if (block != "5DC3" || offset % OriginalSaveGame.SquadSlotLength != 0x0A)
             return false;
         var record = offset / 0x618;

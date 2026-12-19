@@ -197,12 +197,20 @@ public static class LeagueTable
     public const int BalanceLength = 8;
 
     /// <summary>Tabelle nach Spieltag <paramref name="upToMatchDay"/> (1-basiert) mit Tendenz zum Vortag.</summary>
-    public static IReadOnlyList<TableRow> Compute(GameState game, League league, TableView view, int upToMatchDay)
+    public static IReadOnlyList<TableRow> Compute(GameState game, League league, TableView view, int upToMatchDay) =>
+        Compute(game, league, view, upToMatchDay, []);
+
+    /// <summary>
+    /// Tabelle nach Spieltag <paramref name="upToMatchDay"/> mit zusätzlichen, noch nicht eingetragenen Ergebnissen
+    /// <paramref name="pending"/> (laufende Stände des Termins im Spielablauf). Ändert keinen Spielzustand.
+    /// </summary>
+    public static IReadOnlyList<TableRow> Compute(GameState game, League league, TableView view, int upToMatchDay,
+        IReadOnlyCollection<MatchResult> pending)
     {
-        var sorted = ComputeRanks(game, league, view, upToMatchDay);
+        var sorted = ComputeRanks(game, league, view, upToMatchDay, pending);
         if (upToMatchDay > 1)
         {
-            var before = ComputeRanks(game, league, view, upToMatchDay - 1).ToDictionary(r => r.Club.Index, r => r.Rank);
+            var before = ComputeRanks(game, league, view, upToMatchDay - 1, pending).ToDictionary(r => r.Club.Index, r => r.Rank);
             foreach (var row in sorted)
                 row.PreviousRank = before.GetValueOrDefault(row.Club.Index);
         }
@@ -223,14 +231,15 @@ public static class LeagueTable
     /// das Remake nicht nach – Bildschirme verändern keinen Spielzustand (wirkt nur bei vollem Gleichstand).
     /// [ORIGINAL] DGROUP 0x6B0 (schaltet im Vergleich die Spiele ab) gilt als 0: kein Code schreibt die Stelle (em.exe nur lesend, u. a. Datei 0x50E67).
     /// </remarks>
-    private static List<TableRow> ComputeRanks(GameState game, League league, TableView view, int upToMatchDay)
+    private static List<TableRow> ComputeRanks(GameState game, League league, TableView view, int upToMatchDay,
+        IReadOnlyCollection<MatchResult> pending)
     {
         var clubs = game.LeagueClubs(league).ToList();
         var total = clubs.ToDictionary(c => c.Index, c => new TableRow { Club = c });
         var shown = view == TableView.Gesamt ? total : clubs.ToDictionary(c => c.Index, c => new TableRow { Club = c });
         var (order, sortedThrough) = StartOrder(game, league, clubs.Select(c => c.Index).ToList(), upToMatchDay);
 
-        var byDay = game.Results.Where(r => r.League == league && r.MatchDay <= upToMatchDay)
+        var byDay = game.Results.Concat(pending).Where(r => r.League == league && r.MatchDay <= upToMatchDay)
             .GroupBy(r => r.MatchDay).OrderBy(g => g.Key);
         foreach (var day in byDay)
         {

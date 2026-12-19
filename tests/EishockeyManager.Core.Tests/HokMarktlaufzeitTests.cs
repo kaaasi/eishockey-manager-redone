@@ -30,7 +30,9 @@ public sealed class HokMarktlaufzeitTests
 
     /// <summary>
     /// [ORIGINAL] FILE22 (vor dem Saisonende, Plätze 0) → FILE23 (Liste gleich, Plätze 0xFF): das Saisonende zählt die Markt-Plätze
-    /// herunter (Datei 0x27500). Das Remake vom Stand FILE22 aus ebenso.
+    /// herunter (Datei 0x27500). Das Remake vom Stand FILE22 aus ebenso. Geprüft werden die Angebote, die das Saisonende überdauern:
+    /// Ob die Liste danach wechselt, hängt am Zufall (Startwert des Tests ist nicht der des Originals); ein neuer Platz hat 0
+    /// (0x42CB1, <c>OriginalImport.Market.cs</c>).
     /// </summary>
     [GameDataFact]
     public void SeasonEnd_CountsDownMarketSlots_LikeFile23()
@@ -39,6 +41,8 @@ public sealed class HokMarktlaufzeitTests
         var original = Load("FILE22.HOK");
         Assert.Equal(0, OriginalImport.SquadSlot(original, OriginalImport.MarketRecord, 0)[0x0B]);
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var before = game.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id).ToHashSet();
+        Assert.NotEmpty(before);
         var season = game.Season;
         for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
         {
@@ -47,10 +51,12 @@ public sealed class HokMarktlaufzeitTests
         }
         game.StartNextSeason();
         Assert.Equal(season + 1, game.Season);
-        var pool = game.TransferMarket.Listings.Where(l => l.FromPool).ToList();
-        Assert.NotEmpty(pool);
-        Assert.All(pool, l => Assert.Equal(0xFF, l.SlotContract));
+        var listings = game.TransferMarket.Listings.ToList();
+        var carried = Enumerable.Range(0, listings.Count)
+            .Where(k => listings[k].FromPool && before.Contains(listings[k].Player.Id)).ToList();
+        Assert.NotEmpty(carried);
+        Assert.All(carried, k => Assert.Equal(0xFF, listings[k].SlotContract));
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
-        Assert.Equal(0xFF, OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, 0)[0x0B]);
+        Assert.All(carried, k => Assert.Equal(0xFF, OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, k)[0x0B]));
     }
 }
