@@ -10,7 +10,7 @@ namespace EishockeyManager.Core;
 /// Laden und Sichern (<c>docs/analyse/dosbox-debug.md</c> §4, CC73). Da nur derselbe Bildschirm die Minuten setzt, ist das Feld
 /// nach dem ersten Verlassen immer die Umrechnung der aktuellen Minuten (<see cref="MinuteQuota"/>; alle Stände FILE01–FILE84A).
 /// Das Remake führt darum nur die Marke „gesichert“: aus dem Import (Feld ≠ 0) oder beim Ändern einer Minute.
-/// [APPROX] Verlassen ohne Änderung setzt die Marke nicht (Öffnen und Schließen eines Bildschirms ändert im Remake keinen
+/// [ABWEICHUNG] Verlassen ohne Änderung setzt die Marke nicht (Öffnen und Schließen eines Bildschirms ändert im Remake keinen
 /// Spielzustand); ein solcher Stand schreibt 0 bis zur ersten Änderung der Minuten.
 /// </remarks>
 public sealed partial class Tactics

@@ -7,7 +7,7 @@ namespace EishockeyManager.Core;
 /// 0x3F09E; Verlauf FILE52 Tag 7 = 30. September → 40125 = Grundeinnahmen, <c>docs/analyse/dosbox-debug.md</c> §4) sowie die
 /// Anzeigen Finanzen und Statistik (Datei 0x2AF09, 0x2DDE4). Belege: FILE36/FILE39/FILE21 = Grundeinnahmen des Stands, FILE76
 /// 133741 = 28140 + 94726 Werbung + 10875 Zinsertrag.
-/// [APPROX] Das Remake rechnet den Wert nur am Monatsletzten; die Anzeigen ändern keinen Spielzustand (AGENTS.md §4), ein Stand nach
+/// [ABWEICHUNG] Das Remake rechnet den Wert nur am Monatsletzten; die Anzeigen ändern keinen Spielzustand (AGENTS.md §4), ein Stand nach
 /// dem Öffnen der Finanzen trägt im Original deshalb einen neueren Wert.
 /// </remarks>
 public sealed partial class ManagerFinance
