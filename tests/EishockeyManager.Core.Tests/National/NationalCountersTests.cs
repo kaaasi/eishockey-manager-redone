@@ -3,8 +3,8 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Spiele des Nationalteams (Freundschaftsspiel, WM) zählen Spiele, Tore, Vorlagen, Strafen
-/// und Torhüterwerte bei den Spielern der Aufstellung des Bundestrainers – wie bei einem Managerverein.
+/// Spiele des Nationalteams (Freundschaftsspiel, WM) zählen Spiele, Tore, Vorlagen und Strafen bei den Spielern der
+/// Aufstellung des Bundestrainers; Torhüterminuten und Gegentore zählen sie nicht (die zählt nur der Ligateil).
 /// Ohne die Zählung blieben alle Kadersummen 0.
 /// </summary>
 public class NationalCountersTests
@@ -35,20 +35,24 @@ public class NationalCountersTests
     }
 
     [Fact]
-    public void WorldCup_CreditsTheNationalLineup()
+    public void WorldCup_CreditsTheNationalLineupWithoutGoalieCounters()
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
         game.AutoNominate();
         var coach = game.NationalCoach!;
-        // A412: Gegentore und Minuten des Torhüters sind Poolfelder (+0x1F) und zählen am Spieler im
-        // Verein/Pool, Spiele am eigenen Kaderplatz des Satzes 5 (+0x08, Europapokal-Feld, Wettbewerb 8).
-        var keeper = coach.SourceOf(coach.Lineup().Goalkeeper!);
+        // [ORIGINAL] Der WM-Lauf rechnet über 0x36B5D mit Ligamaske 0 ab (Datei 0x30F58–0x30F65): Torhüterminuten zählt 0x874D nur
+        // im Ligateil (Datei 0x37F8B), Gegentore 0xA3F7 nur bei Wettbewerbscode 7. DOSBox-Beleg FILE18 → WM-Tag 1: Torhüter mit
+        // Spiel, Satz 5 +0x03 und Poolfelder +0x1B/+0x1F bleiben 0.
+        var keeperSlot = coach.Lineup().Goalkeeper!;
+        var keeper = coach.SourceOf(keeperSlot);
         var lineup = coach.Lineup().Players.ToList();
         var sources = lineup.Select(coach.SourceOf).ToList();
-        for (var guard = 0; keeper.GoalieMinutes == 0 && guard < 400 && game.NationalCoach is not null; guard++)
+        var before = (keeper.GoalieMinutes, keeper.GoalsAgainst, keeperSlot.GoalieMinutes, keeperSlot.GoalsAgainst);
+        for (var guard = 0; keeperSlot.EuropeGames == 0 && guard < 400 && game.NationalCoach is not null; guard++)
             game.Continue();
-        Assert.True(keeper.GoalieMinutes >= 60, "WM-Spiel des Bundestrainers zählt keine Torhüterminuten");
+        Assert.True(keeperSlot.EuropeGames > 0, "WM-Spiel des Bundestrainers nicht erreicht");
+        Assert.Equal(before, (keeper.GoalieMinutes, keeper.GoalsAgainst, keeperSlot.GoalieMinutes, keeperSlot.GoalsAgainst));
         // A628: [ORIGINAL] Spiele der WM bucht 0x544C0 am Kaderplatz des Satzes 5 (Datei
         // 0x5492E–0x5499E), nicht am Vereinsplatz – vorher hier „> 0“ (Ligazähler am Spieler).
         Assert.Equal(0, sources.Sum(p => p.Games));
