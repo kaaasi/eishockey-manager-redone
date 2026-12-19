@@ -163,6 +163,7 @@ public sealed class DesktopGame : Game
             Exit();
         else if (_notice.Chosen is { } chosen)
         {
+            _notice.Dispose();
             if (TryBegin(chosen, out var error))
             {
                 _notice.Remember();
@@ -205,6 +206,7 @@ public sealed class DesktopGame : Game
     {
         if (disposing)
         {
+            _notice?.Dispose(); // Fenster geschlossen, während die Ordnerwahl offen ist: Dialog mitschließen
             _texture?.Dispose();
             _batch?.Dispose();
             _audio?.Dispose();

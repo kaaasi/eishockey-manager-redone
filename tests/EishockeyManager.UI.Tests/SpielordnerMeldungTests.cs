@@ -25,7 +25,9 @@ public sealed class SpielordnerMeldungTests : IDisposable
         return root;
     }
 
-    private GameFolderNotice Notice(Func<string?>? picker = null) =>
+    private GameFolderNotice Notice(Func<string?>? picker = null) => Notice(picker is null ? null : _ => picker());
+
+    private GameFolderNotice Notice(Func<CancellationToken, string?>? picker) =>
         new("Kein 'gamedata'-Ordner mit den Originaldateien gefunden. Siehe README.", picker, Path.Combine(_temp, "gemerkt.txt"));
 
     private static InputState Click(int x, int y) => new() { MouseX = x, MouseY = y, LeftClick = true };
@@ -105,6 +107,78 @@ public sealed class SpielordnerMeldungTests : IDisposable
         release.Set();
         Settle(notice);
         Assert.NotNull(notice.Chosen);
+    }
+
+    /// <summary>Ein Picker, der bis zum Abbruch offen bleibt (wie ein Dialog, den niemand bedient).</summary>
+    private sealed class OpenDialog
+    {
+        public readonly ManualResetEventSlim Started = new(), Cancelled = new();
+
+        public string? Pick(CancellationToken cancel)
+        {
+            Started.Set();
+            if (cancel.WaitHandle.WaitOne(TimeSpan.FromSeconds(40)))
+                Cancelled.Set();
+            return null;
+        }
+    }
+
+    /// <summary>Beenden bei offener Wahl bricht die Wahl ab, damit kein Dialog ohne Fenster offen bleibt.</summary>
+    [Fact]
+    public void EscapeWhilePicking_CancelsPicker()
+    {
+        var dialog = new OpenDialog();
+        var notice = Notice(dialog.Pick);
+        notice.Update(Click(40, 195));
+        Assert.True(notice.Picking);
+        Assert.True(dialog.Started.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht gestartet"); // Dialog ist offen
+
+        var input = new InputState();
+        input.Keys.Add(Key.Escape);
+        notice.Update(input);
+
+        Assert.True(notice.ExitRequested);
+        Assert.True(dialog.Cancelled.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht abgebrochen");
+    }
+
+    /// <summary>Schließt der Nutzer das Fenster selbst (ohne Beenden-Knopf), bricht Dispose die offene Wahl ab.</summary>
+    [Fact]
+    public void DisposeWhilePicking_CancelsPicker()
+    {
+        var dialog = new OpenDialog();
+        var notice = Notice(dialog.Pick);
+        notice.Update(Click(40, 195));
+        Assert.True(notice.Picking);
+        Assert.True(dialog.Started.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht gestartet");
+
+        notice.Dispose();
+
+        Assert.True(dialog.Cancelled.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht abgebrochen");
+    }
+
+    /// <summary>Auch lange Meldungen (Pfad als Startargument, Hinweis zur Wahl) enden über den Knöpfen.</summary>
+    [Fact]
+    public void LongProblemAndError_StayAboveButtons()
+    {
+        var path = @"C:\Users\Spieler\Documents\Spiele\Eishockey Manager\Sicherung";
+        Assert.Null(GameData.TryLocate(path, out var problem, Path.Combine(_temp, "nix.txt"), "", programFolders: false));
+        var notice = new GameFolderNotice(problem, _ => null, Path.Combine(_temp, "gemerkt.txt"));
+        notice.Offer(Path.Combine(_temp, "gibt-es-nicht-und-hat-einen-langen-namen"));
+        Assert.NotNull(notice.Error);
+
+        var surface = new Surface();
+        notice.Draw(surface);
+        if (Environment.GetEnvironmentVariable("EM_SCREENSHOT_DIR") is { Length: > 0 } dir) // Bildschirmfoto für den PR (nicht eingecheckt)
+        {
+            Directory.CreateDirectory(dir);
+            IndexedPngWriter.Save(Path.Combine(dir, "spielordner-meldung-lang.png"), surface.ToImage(), surface.Palette);
+        }
+
+        const byte warning = 4;
+        var lowest = Enumerable.Range(0, Surface.Height).Last(y =>
+            Enumerable.Range(0, Surface.Width).Any(x => surface.Pixels[y * Surface.Width + x] == warning));
+        Assert.True(lowest < 188, $"Fehlerzeile reicht bis y={lowest}, Knöpfe beginnen bei y=188");
+        Assert.All(GameFolderNotice.Wrap(notice.Error!), l => Assert.All(l, c => Assert.True(EmergencyFont.Has(c), $"Zeichen '{c}' fehlt in der Schrift")));
     }
 
     /// <summary>Die letzte Zeile passt in die Textbreite des Fensters.</summary>
