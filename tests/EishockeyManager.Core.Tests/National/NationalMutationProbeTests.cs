@@ -42,7 +42,7 @@ public class NationalMutationProbeTests
         coach.Squad[0].Player.Strain = 400;
         coach.Squad[1].Player.Strain = 3;
 
-        MatchEngine.CreditWorldCupSquad(coach, against: 0, side: 0, new MatchReport { HomeGoals = 1, AwayGoals = 0 });
+        MatchEngine.CreditWorldCupSquad(coach, side: 0, new MatchReport { HomeGoals = 1, AwayGoals = 0 });
 
         Assert.Equal(150, coach.Squad[0].Player.Strain);
         Assert.Equal(50, coach.Squad[1].Player.Strain);

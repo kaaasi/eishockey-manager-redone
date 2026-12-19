@@ -42,6 +42,9 @@ public sealed class AufstellungS07NationalTests
         MatchEngine.ApplyNationalLineup(team, coach);
         var keeper = coach.SourceOf(Assert.IsType<Player>(coach.Lineup().Goalkeeper));
         var minutes = keeper.GoalieMinutes;
+        // Merkmal der Abrechnung am Spielende: Sie begrenzt die Belastung aller Plätze des Satzes 5 auf 50 … 150 (Datei 0x549A2).
+        var reserve = (squad.Players.FirstOrDefault(p => !p.Dressed) ?? squad.Players[^1]).Player;
+        reserve.Strain = 400;
 
         // [ORIGINAL] nach dem Drittel zeigt der Seitenwähler 0x3A88A die
         // WM-Seiten mit Minute (Schalter WM-Spiele, beim Bundestrainer an; Datei 0x3858C–0x386CD, drittelseiten.py); Rechtsklick
@@ -57,7 +60,8 @@ public sealed class AufstellungS07NationalTests
                 d.Frame();
         }
 
-        Assert.True(keeper.GoalieMinutes > minutes); // die Abrechnung am Spielende ist gelaufen (CreditWorldCupSquad)
+        Assert.Equal(150, reserve.Strain); // die Abrechnung am Spielende ist gelaufen (CreditWorldCupSquad)
+        Assert.Equal(minutes, keeper.GoalieMinutes); // [ORIGINAL] der WM-Lauf zählt keine Torhüterminuten (Datei 0x37F8B)
         foreach (var p in starters)
             Assert.Equal(atMinute5[p], (p.Games, p.EuropeGames));
         Assert.Equal(atMinute5[bench].Games + 1, bench.Games);

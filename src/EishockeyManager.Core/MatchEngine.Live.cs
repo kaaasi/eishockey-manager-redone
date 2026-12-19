@@ -554,7 +554,7 @@ public static partial class MatchEngine
             if (competition == MatchCompetition.WorldCup)
             {
                 // A628: Satz 5, nicht der Vereinsplatz (MatchEngine.National.cs); S07 A874: Spiele schon beim Spielbeginn gezählt.
-                CreditWorldCupSquad(coach, against, side, report, countGames: !CountedAtKickOff(team));
+                CreditWorldCupSquad(coach, side, report, countGames: !CountedAtKickOff(team));
                 return;
             }
             // Die Strafe zählt beim Spieler aus 0x378C5 (wie beim Managerverein), kein eigener Zufallszug mehr.
