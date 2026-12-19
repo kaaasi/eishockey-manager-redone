@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zählt wörtliche [ORIGINAL]/[APPROX]-Vorkommen in src/ als Markdown-Bericht.
+"""Zählt wörtliche [ORIGINAL]/[APPROX]/[REMAKE]/[ABWEICHUNG]-Vorkommen in src/ als Markdown-Bericht.
 
 Aufruf: python3 tools/markerbericht.py [quellordner]
 Ohne Argument wird src/ relativ zu diesem Skript verwendet, unabhängig vom Arbeitsverzeichnis.
@@ -17,6 +17,8 @@ class MarkerCount:
     path: Path
     original: int
     approx: int
+    remake: int = 0
+    abweichung: int = 0
 
 
 def collect_counts(source: Path) -> list[MarkerCount]:
@@ -27,8 +29,10 @@ def collect_counts(source: Path) -> list[MarkerCount]:
         content = path.read_bytes()
         original = content.count(b"[ORIGINAL]")
         approx = content.count(b"[APPROX]")
-        if original or approx:
-            counts.append(MarkerCount(path.relative_to(source), original, approx))
+        remake = content.count(b"[REMAKE]")
+        abweichung = content.count(b"[ABWEICHUNG]")
+        if original or approx or remake or abweichung:
+            counts.append(MarkerCount(path.relative_to(source), original, approx, remake, abweichung))
     return counts
 
 
@@ -37,21 +41,26 @@ def code_cell(value: str) -> str:
 
 
 def render_report(source: Path, counts: list[MarkerCount]) -> str:
-    projects: dict[str, tuple[int, int]] = {}
+    projects: dict[str, list[int]] = {}
     for count in counts:
         project = count.path.parts[0] if len(count.path.parts) > 1 else "(direkt im Quellordner)"
-        original, approx = projects.get(project, (0, 0))
-        projects[project] = (original + count.original, approx + count.approx)
+        row = projects.setdefault(project, [0, 0, 0, 0])
+        for i, value in enumerate((count.original, count.approx, count.remake, count.abweichung)):
+            row[i] += value
 
+    head = "| [ORIGINAL] | [APPROX] | [REMAKE] | [ABWEICHUNG] |"
     lines = ["## Markerbericht", "", "Marker-Vorkommen sind keine Abnahme der Originaltreue.", "",
-             "### Projekte", "", "| Projekt | [ORIGINAL] | [APPROX] |", "|---|---:|---:|"]
-    for project, (original, approx) in sorted(projects.items()):
-        lines.append(f"| {code_cell(project)} | {original} | {approx} |")
-    lines.append(f"| Gesamt | {sum(c.original for c in counts)} | {sum(c.approx for c in counts)} |")
-    lines.extend(["", "### Dateien mit Markern", "", "| Datei | [ORIGINAL] | [APPROX] |", "|---|---:|---:|"])
+             "### Projekte", "", "| Projekt " + head, "|---|---:|---:|---:|---:|"]
+    for project, row in sorted(projects.items()):
+        lines.append(f"| {code_cell(project)} | " + " | ".join(map(str, row)) + " |")
+    totals = [sum(c.original for c in counts), sum(c.approx for c in counts),
+              sum(c.remake for c in counts), sum(c.abweichung for c in counts)]
+    lines.append("| Gesamt | " + " | ".join(map(str, totals)) + " |")
+    lines.extend(["", "### Dateien mit Markern", "", "| Datei " + head, "|---|---:|---:|---:|---:|"])
     for count in counts:
         name = (Path(source.name) / count.path).as_posix()
-        lines.append(f"| {code_cell(name)} | {count.original} | {count.approx} |")
+        values = (count.original, count.approx, count.remake, count.abweichung)
+        lines.append(f"| {code_cell(name)} | " + " | ".join(map(str, values)) + " |")
     return "\n".join(lines) + "\n"
 
 

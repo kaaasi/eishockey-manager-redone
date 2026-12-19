@@ -12,8 +12,8 @@ Exit code: 0 = every marker line has exactly one valid class, 1 = unclassified l
 (listed on stderr), 2 = error (e.g. old commits missing for the first seeding).
 
 IDs and matching:
- - Every line under src/ (bin/ and obj/ skipped) that contains "[APPROX]" is one entry, exactly like
-   `grep -rc '\\[APPROX\\]' src/`.
+ - Every line under src/ (bin/ and obj/ skipped) that contains "[APPROX]", "[REMAKE]" or "[ABWEICHUNG]"
+   is one entry (`grep -rcE '\\[(APPROX|REMAKE|ABWEICHUNG)\\]' src/`); the key ignores which of the three marks it is.
  - The key of a line is its file and its wording: SHA-1 of the normalised text (comment tokens and
    surrounding whitespace removed, inner whitespace collapsed), first 10 hex digits. Line numbers are
    never part of the key, so a moved line keeps its ID; a reworded line gets a new ID and the old ID is
@@ -60,6 +60,9 @@ FIRST_NEW_ID = 482
 BEGIN = "<!-- BEGIN generiert: tools/reverse-engineering/markerliste.py – nicht von Hand ändern -->"
 END = "<!-- END generiert -->"
 MARK = "[APPROX]"
+# Current marker lines: [APPROX] plus the marks that replace it for lines without original counterpart ([REMAKE]) or
+# deliberate deviations ([ABWEICHUNG]); all three count as one entry each and keep the key of the [APPROX] wording.
+MARKS_NOW = ("[APPROX]", "[REMAKE]", "[ABWEICHUNG]")
 
 # Stand (commit) of the column "Stelle" in table 1 of inventur.md, per ID range (texts "Zeilen Stand …",
 # "neue Zeilen: Stand …" of each round). If the line there holds no [APPROX], the other stands are tried.
@@ -79,6 +82,7 @@ def normalise(line: str) -> str:
     s = line.strip()
     s = re.sub(r"^(///|//|/\*\*|/\*|\*/|\*|#)\s?", "", s)
     s = re.sub(r"\s*\*/$", "", s)
+    s = s.replace("[REMAKE]", MARK).replace("[ABWEICHUNG]", MARK)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -134,11 +138,11 @@ def scan(repo: Path) -> list[Marker]:
         if any(part in ("bin", "obj") for part in rel.parts[:-1]):
             continue
         data = p.read_bytes()
-        if MARK.encode() not in data:
+        if not any(m.encode() in data for m in MARKS_NOW):
             continue
         text = data.decode("utf-8", errors="replace")
         for i, line in enumerate(text.split("\n"), 1):
-            if MARK in line:
+            if any(m in line for m in MARKS_NOW):
                 out.append(Marker(short_path(rel), i, line, key_of(line)))
     return out
 
