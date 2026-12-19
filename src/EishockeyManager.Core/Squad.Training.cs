@@ -223,7 +223,7 @@ public static class TrainingRules
     /// <summary>
     /// Belastung eines Spielers ohne Kaderplatz. [ORIGINAL] (A690): Jeder neue Kaderplatz zieht
     /// random(80, 120) (Datei 0x42E4C–0x42E5E; Markt, Kauf, Start, Talent, neuer Manager), gelesen wird +0x13 nur am Kaderplatz.
-    /// [APPROX] Platzhalter 150 (frühere Energie 0) für Spieler ohne Kaderplatz, den keine Regel liest.
+    /// [REMAKE] Platzhalter 150 (frühere Energie 0) für Spieler ohne Kaderplatz, den keine Regel liest.
     /// </summary>
     public const int DefaultStrain = 150;
 
@@ -404,7 +404,7 @@ public sealed partial class Player
     /// [ORIGINAL] Startwerte und Schreiber siehe <see cref="HiddenSkills"/> (docs/archiv/analyse/re-nachtrag.md Abschnitt 6).
     /// [ORIGINAL] (A691): Jeder Eintritt in einen Kaderplatz schreibt den Wert (Startwurf bzw. 0 beim Kauf,
     /// <see cref="Player.ApplyNewSlot"/>); gelesen wird er nur am Kaderplatz (Spiel Datei 0x09A32–0x09AE5, Training 0x06AA4–0x06B01).
-    /// [APPROX] Platzhalter 7 für Spieler ohne Kaderplatz (Computervereine, freie Poolplätze), den keine Regel liest, und für
+    /// [REMAKE] Platzhalter 7 für Spieler ohne Kaderplatz (Computervereine, freie Poolplätze), den keine Regel liest, und für
     /// ältere Spielstände ohne dieses Feld.
     /// </summary>
     public int HiddenSkill1 { get; set; } = 7;

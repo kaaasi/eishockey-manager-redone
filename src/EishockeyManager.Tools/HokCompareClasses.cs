@@ -64,13 +64,13 @@ public static class HokCompareClasses
     private static readonly HokCompareRule Unclassified = new(HokCompareClass.Unclassified, "nicht eingeordnet");
 
     /// <summary>
-    /// [APPROX] Mittelwerte des Pools (200 Spieler): ±8 Punkte. Innerhalb einer Saison über die Saaten 1993, 4711, 1, 2, 3, 77 höchstens
+    /// [REMAKE] Mittelwerte des Pools (200 Spieler): ±8 Punkte. Innerhalb einer Saison über die Saaten 1993, 4711, 1, 2, 3, 77 höchstens
     /// 5,7 Punkte Abstand (FILE02→03 Saat 3, Belastung); die Abweichungen nach dem Saisonwechsel liegen weit darüber.
     /// </summary>
     private static readonly HokCompareRule PoolMean = new(HokCompareClass.Random, "Bereich", 8);
 
     /// <summary>
-    /// [APPROX] Kontostand: Abstand zum Original höchstens 50.000 DM oder 10 % der Veränderung des Originals seit Stand a (der größere
+    /// [REMAKE] Kontostand: Abstand zum Original höchstens 50.000 DM oder 10 % der Veränderung des Originals seit Stand a (der größere
     /// Wert). Gemessen über elf Paare und sechs Saaten: höchstens 33.000 DM bzw. 9 % (ohne die Befunde). Die Gegenprobe
     /// „Gehälter fehlen“ (FILE22→23, rund 790.000 DM) ist rot; der frühere Bereich ±25 % des Kontostands b war es nicht.
     /// Der Kontostand steht in Drittel-DM, die Grenze also bei 150.000 Drittel.
@@ -78,7 +78,7 @@ public static class HokCompareClasses
     private static readonly HokCompareRule Money = new(HokCompareClass.Random, "Bereich seit a", 150_000, 0.10, FromStart: true);
 
     /// <summary>
-    /// [APPROX] Kondition/Technik der Teamwerte (Abweichung vom Datenbankwert): ±15 innerhalb einer Saison, ±35 über einen
+    /// [REMAKE] Kondition/Technik der Teamwerte (Abweichung vom Datenbankwert): ±15 innerhalb einer Saison, ±35 über einen
     /// Saisonwechsel. Die große Wanderung (<c>MatchEngine.DriftTeamValues</c>, Modus 10) zieht je Verein einen eigenen Schritt
     /// (−6 … +12, je Wert ±1) und begrenzt auf die Liga, dazu die Wanderungen der Endrunde; zwei unabhängige Züge liegen bis 31
     /// auseinander (FILE13→14, sechs Saaten sichtbar). Eine Verwechslung absolut/Abweichung liegt bei 40–100.

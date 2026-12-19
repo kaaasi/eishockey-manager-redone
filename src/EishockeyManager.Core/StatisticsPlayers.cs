@@ -143,7 +143,7 @@ public static class PlayerStatistics
     /// [ORIGINAL] Pool far:8253, Index 1–199, Verein +0x1D (Datei 0x26365–0x26414). Ein Spieler im Kader eines Vereins zählt für
     /// diesen Verein (Remake: der Platz eines an einen Computerverein verkauften Spielers wird erst zum Saisonwechsel frei,
     /// <see cref="PoolOwner.Taken"/>), sonst der Verein des Platzes.
-    /// [APPROX] Ohne Pool (Spielstände vor synthetische Spiele) alle Spieler der Kader
+    /// [REMAKE] Ohne Pool (Spielstände vor synthetische Spiele) alle Spieler der Kader
     /// in Vereins- und Kaderreihenfolge (früheres Verhalten, A198).
     /// </summary>
     private static IEnumerable<(Player Player, Club Club, bool ManagerSquad)> Candidates(GameState game)

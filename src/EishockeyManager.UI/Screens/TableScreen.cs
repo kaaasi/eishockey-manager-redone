@@ -53,7 +53,7 @@ public sealed class TableScreen : Screen
             if (input.Clicked(Widgets.ButtonRect(ButtonX[i], ButtonY)))
                 _view = (TableView)i;
         // [ORIGINAL] Nach dem Spieltag endet die Tabelle nur mit dem Rechtsklick (Datei 0x501B6: Mausereignis DGROUP 0x5A16 = 3;
-        // DOSBox: Linksklick an (294 | 53) ließ die Seite stehen). [APPROX] Esc wie in der Tabelle aus dem Hauptmenü.
+        // DOSBox: Linksklick an (294 | 53) ließ die Seite stehen). [REMAKE] Esc wie in der Tabelle aus dem Hauptmenü.
         if (!AfterMatchDay && input.LeftClick && !Window.Contains(input.MouseX, input.MouseY))
             Host.Show(_back);
     }

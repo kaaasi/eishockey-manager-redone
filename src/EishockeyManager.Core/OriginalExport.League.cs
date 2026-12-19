@@ -72,7 +72,7 @@ public sealed partial class GameState
                                  | (club.Tactics.GoaliePulledAtEnd ? 0x08 : 0) | (club.Tactics.MatchFavorite ? 0x80 : 0));
                 // [ORIGINAL] Anzeige „AUTOM.“ (Gegenstück zu ApplyTeamValues): Grundwert 0x2D, Zuschläge 0x27–0x2B, Angriff 0x35–0x3A
                 // (0x8365; 0x26 weicht davon nur beim Gegner einer Managerpaarung ab, 0x939A ändert es je Minute: FILE03 55/40).
-                // [APPROX] Taktiken älterer Spielstände ohne diese Anzeige schreiben 0x26 nach 0x2D und Zuschläge 0.
+                // [REMAKE] Taktiken älterer Spielstände ohne diese Anzeige schreiben 0x26 nach 0x2D und Zuschläge 0.
                 if (club.Tactics.KeepsLastAutoLine)
                 {
                     r[0x2D] = OriginalExport.Byte(club.Tactics.ExportAutoEffort(0));

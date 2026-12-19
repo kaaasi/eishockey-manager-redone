@@ -6,7 +6,7 @@ namespace EishockeyManager.Tools;
 internal static class SoundExport
 {
     /// <summary>
-    /// Effekte des Originals. [APPROX] Die Namen sind nach Gehör vergeben (siehe docs/formate/dateiformate.md),
+    /// Effekte des Originals. [REMAKE] Die Namen sind nach Gehör vergeben (siehe docs/formate/dateiformate.md),
     /// die Nummern stehen fest.
     /// </summary>
     public static readonly (int Number, string Name)[] Effects =

@@ -91,7 +91,7 @@ public sealed partial class GameState
     /// <item>[APPROX] Mit leerem WM-Kader schreibt das Remake nichts. Das Original schriebe auch dann 0; einen leeren Kader am
     ///   Spieltag schließt dort die Warnung vor dem Weiterschalten aus (A300, DOSBox `file11_11`), und 0x555D6 rechnet nach dem Menü
     ///   neu. Ohne die Ausnahme fiele Deutschland bei einem Bundestrainer ohne Kader (passiver Manager, Proben) auf 0.</item>
-    /// <item>[ORIGINAL] Die Teamwerte stehen ab dem Spielstart (Lader Datei 0x439BB, A485). [APPROX] Nur in
+    /// <item>[ORIGINAL] Die Teamwerte stehen ab dem Spielstart (Lader Datei 0x439BB, A485). [REMAKE] Nur in
     ///   Spielständen ohne Teamwerte (vor Schema 12) zieht der Aufruf sie vorher (<see cref="MatchEngine.EnsureTeamValues"/>), damit
     ///   der Lader die Form nicht überschreibt.</item>
     /// </list>
@@ -172,7 +172,7 @@ public sealed partial class GameState
     ///   Zweig „herausnehmen“, der in Satz 5 nichts findet). Die Poolplätze sind die Kader der Manager, der Markt und die
     ///   Poolspieler der Computervereine – die übrigen Spieler der Computerkader führt nur das Remake (Kader vollständig) und
     ///   bietet sie deshalb nicht an.</item>
-    /// <item>[APPROX] Ohne Pool (Spielstände ohne <see cref="TransferMarket.Pool"/>, Proben) alle deutschen Spieler
+    /// <item>[REMAKE] Ohne Pool (Spielstände ohne <see cref="TransferMarket.Pool"/>, Proben) alle deutschen Spieler
     ///   der Ligavereine und des Markts nach Kondition + Technik + Form. Spieler eines Managerkaders ohne Poolplatz (neues Spiel
     ///   „nur Weltkugel“, <see cref="TransferMarket.SeatManagerSquads"/>) stehen hinter den Poolplätzen, in Kaderfolge.</item>
     /// </list>

@@ -192,7 +192,7 @@ public sealed partial class GameState
     /// <item>sonst Zuschauer und Eintritt (0x5464A); bei Ligaspielen die Zuschauerstatistik (0x54664).</item>
     /// <item>Manager des Gastvereins nicht spielfähig: dieselbe Strafe (0x547B6); die Abrechnung endet.</item>
     /// </list>
-    /// [APPROX] Die Meldung kommt in den Posteingang statt als Fenster, der Abzug steht im Finanzbuch unter „Strafen“
+    /// [ABWEICHUNG] Die Meldung kommt in den Posteingang statt als Fenster, der Abzug steht im Finanzbuch unter „Strafen“
     /// (das Original zieht ihn ohne Buchungsart vom Konto ab). Die Spielwertung 0:2 bzw. 2:0 des Originals (Datei
     /// 0x36DC5–0x36DE9) setzt <see cref="MarkShortHandedClubs"/> vor den Spielen des Tages.
     /// [APPROX] Entlassene Manager (<see cref="Manager.Dismissed"/>, Entlassung selbst ist [APPROX]) prüft die Abrechnung

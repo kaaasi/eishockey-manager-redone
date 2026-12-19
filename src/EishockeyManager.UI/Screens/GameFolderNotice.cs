@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens;
 /// <summary>
 /// Meldung beim Start, wenn der Spielordner fehlt (statt stummem Ende ohne Konsole): erklärt, was fehlt, und lässt den Ordner
 /// wählen (Knopf bzw. Enter, Ordner auf das Fenster ziehen). Der gewählte Pfad wird nach erfolgreichem Aufbau gemerkt (<see cref="Remember"/>, <see cref="GameFolderSearch"/>).
-/// [APPROX] Remake-Erweiterung, kein Bildschirm des Originals; im Stil der Meldungsfenster (Rahmen, Titelzeile, Knopf), aber
+/// [REMAKE] Remake-Erweiterung, kein Bildschirm des Originals; im Stil der Meldungsfenster (Rahmen, Titelzeile, Knopf), aber
 /// mit der eingebauten <see cref="EmergencyFont"/> und eigener Palette, weil Schriften und Grafiken des Spiels fehlen.
 /// Kein Spielzustand: reine Startlogik, ohne <see cref="Assets"/>.
 /// </summary>

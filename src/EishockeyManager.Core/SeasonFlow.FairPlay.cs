@@ -39,7 +39,7 @@ public sealed partial class GameState
     /// ungewöhnliche Ligagröße, nur synthetisch), gilt wie bei <see cref="LeagueSlots"/> die Indexfolge der Mitglieder.
     /// </summary>
     /// <remarks>
-    /// [APPROX] Rückfall auf die Indexfolge: Im Original gibt es immer eine Satzfolge (DGROUP 0x7C0 ff.); nur bei gleichen
+    /// [REMAKE] Rückfall auf die Indexfolge: Im Original gibt es immer eine Satzfolge (DGROUP 0x7C0 ff.); nur bei gleichen
     /// Strafminuten entscheidet die Reihenfolge, daher ist die Abweichung auf Spielstände ohne gespeicherte Folge begrenzt.
     /// </remarks>
     private IEnumerable<int> NextLeagueOrder(SeasonRecord record, League league)

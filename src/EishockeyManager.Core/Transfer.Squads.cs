@@ -15,7 +15,7 @@ namespace EishockeyManager.Core;
 /// „… ist im Moment nicht verhandlungsbereit.“
 /// Ruhestand und Verlängerungsangebote der Managerkader nach dem Tagesablauf 0x07169
 /// (<see cref="RetirementRoll"/>, <see cref="OfferLimit"/>, <see cref="OfferedYears"/>). Laufbahnende der Computerkader
-/// wie das der Poolplätze (<see cref="CareerEnds"/>, A232/A238). [APPROX] Verlängerungschance, Laufzeiten und Nachbesetzung der
+/// wie das der Poolplätze (<see cref="CareerEnds"/>, A232/A238). [REMAKE] Verlängerungschance, Laufzeiten und Nachbesetzung der
 /// Kader-KI: Das Original verwaltet Computervereine nur über Teamwerte (siehe <see cref="SquadSetup"/>), die Kader-KI ist eine
 /// Ergänzung des Remakes.
 /// </remarks>
@@ -28,19 +28,19 @@ public static class SquadRules
     /// </summary>
     public const int CareerEndMin = 37, CareerEndMax = 42;
 
-    /// <summary>Computervereine verlängern einen auslaufenden Vertrag mit dieser Chance. [APPROX]</summary>
+    /// <summary>Computervereine verlängern einen auslaufenden Vertrag mit dieser Chance. [REMAKE]</summary>
     public const double ComputerExtendChance = 0.75;
 
-    /// <summary>Laufzeit neuer Verträge der Computervereine (Verlängerung und Neuzugang). [APPROX]</summary>
+    /// <summary>Laufzeit neuer Verträge der Computervereine (Verlängerung und Neuzugang). [REMAKE]</summary>
     public const int ComputerMinYears = 1, ComputerMaxYears = 3;
 
-    /// <summary>Spieler aus dem Pool vertragsloser Spieler kommen nur bis zu diesem Alter unter. [APPROX]</summary>
+    /// <summary>Spieler aus dem Pool vertragsloser Spieler kommen nur bis zu diesem Alter unter. [REMAKE]</summary>
     public const int FreeAgentMaxAge = 32;
 
-    /// <summary>Anteil der Neuzugänge aus dem Pool, solange passende Spieler da sind; sonst Talente. [APPROX]</summary>
+    /// <summary>Anteil der Neuzugänge aus dem Pool, solange passende Spieler da sind; sonst Talente. [REMAKE]</summary>
     public const double FreeAgentShare = 0.6;
 
-    /// <summary>Höchstgröße eines Computerkaders (größter Startkader). [APPROX]</summary>
+    /// <summary>Höchstgröße eines Computerkaders (größter Startkader). [REMAKE]</summary>
     public const int MaxComputerSquad = 25;
 
     /// <summary>Mindestbesetzung eines Computerkaders: wie beim Spielstart (<see cref="SquadSetup"/>).</summary>
@@ -123,7 +123,7 @@ public sealed partial class GameState
     /// <summary>
     /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Für alle Stellen mit Gegenstück im Original gibt es keine eigene
     /// Quelle – Verhandlung (Datei 0x49A3B, 0x4AD3E), unaufgefordertes Angebot (Datei 0x46E0E) und Ablöse am Saisonende (Datei
-    /// 0x27DE3) ziehen aus <see cref="OriginalRandom"/>. [APPROX] Die Kader der Computervereine haben im Original kein Gegenstück (dort
+    /// 0x27DE3) ziehen aus <see cref="OriginalRandom"/>. [REMAKE] Die Kader der Computervereine haben im Original kein Gegenstück (dort
     /// gibt es nur Teamwerte und den Spielerpool); ihre Würfe bleiben deshalb außerhalb des gemeinsamen Stroms, damit er nur Würfe
     /// des Originals trägt (wie <see cref="SquadSetup.ComputerSquadSource"/>): eigene Ströme vom Typ <see cref="OriginalRandom"/>,
     /// rand-Zustand aus Saison und Managern. Ihre Züge stehen im Zugprotokoll unter <see cref="ComputerSquadScope"/>.
@@ -139,7 +139,7 @@ public sealed partial class GameState
     public const string ComputerSquadScope = "Computerkader";
 
     /// <summary>
-    /// [APPROX] Ein Wurf mit Wahrscheinlichkeit <paramref name="chance"/> (Promille genau) aus <see cref="ComputerSquadRandom"/>.
+    /// [REMAKE] Ein Wurf mit Wahrscheinlichkeit <paramref name="chance"/> (Promille genau) aus <see cref="ComputerSquadRandom"/>.
     /// </summary>
     private bool ComputerSquadChance(double chance) => ComputerSquadRandom.Next(0, 1000) < (int)Math.Round(chance * 1000);
 
@@ -476,7 +476,7 @@ public sealed partial class GameState
 
     private void LimitFreeAgents()
     {
-        // [APPROX] Überzählige beenden die Laufbahn: die ältesten, bei Gleichstand die schwächsten.
+        // [REMAKE] Überzählige beenden die Laufbahn: die ältesten, bei Gleichstand die schwächsten.
         var surplus = TransferMarket.FreeAgents
             .OrderByDescending(p => p.Age).ThenBy(p => p.Strength).ThenBy(p => p.Name, StringComparer.Ordinal)
             .Take(Math.Max(0, TransferMarket.FreeAgents.Count() - TransferMarket.MaxFreeAgents)).ToList();

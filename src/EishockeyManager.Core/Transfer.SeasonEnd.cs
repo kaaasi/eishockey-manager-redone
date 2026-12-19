@@ -35,7 +35,7 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
 /// (Schleife ab Datei 0x27B64). Die Spiele beim jetzigen Verein (+0x1C/+0x1E/+0x20) bleiben stehen und gehen in Gehalt und
 /// Ablöse ein; das Remake überträgt sie vor dem Zurücksetzen (<see cref="CarryGamesForClub"/>, <see cref="Player.GamesForClub"/>).
 /// Der Auf- und Abstieg liegt im Original schon davor (Datei 0x56137–0x563AD vor dem Aufruf 0x5645D), wie im Remake.
-/// [APPROX] Die Ablöse bucht das Remake als Transfereinnahme (<see cref="GameState.Book"/>); das Original schreibt sie ohne den
+/// [ABWEICHUNG] Die Ablöse bucht das Remake als Transfereinnahme (<see cref="GameState.Book"/>); das Original schreibt sie ohne den
 /// Aufruf 0x18:0x223e des Kaufs direkt auf das Konto.</para>
 /// </remarks>
 public sealed partial class GameState
@@ -187,7 +187,7 @@ public sealed partial class GameState
     /// Schleife, Datei 0x27443–0x27674, nur im Zug von Manager 0) und Poolschleife liegen im Original nur Rückkehr und Freigabe
     /// fremder Kaderplätze (Liste, Leihen) und das Löschen der Angebotsbits (Datei 0x274EB); Laufbahnende bei Vertragsende und
     /// Sportinvalide gehören in die Poolschleife (<see cref="RunSquadPlace"/>). Liste, Gebote und Aufstellungen der Manager
-    /// folgen dem Original. [APPROX] Kaderlauf der Computervereine (Verlängern, Auffüllen, Vertragslose begrenzen, Lücken der
+    /// folgen dem Original. [REMAKE] Kaderlauf der Computervereine (Verlängern, Auffüllen, Vertragslose begrenzen, Lücken der
     /// Aufstellung füllen) ist eine Ergänzung ohne Gegenstück (das Original hat dort keine Kaderplätze); er läuft vor der
     /// Poolschleife mit eigenem Zufallsstrom und ändert den gemeinsamen Strom nicht.
     /// </remarks>

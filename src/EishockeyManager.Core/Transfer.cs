@@ -132,7 +132,7 @@ public enum TransferResult
 /// für eigene Spieler nach Ov 0x118 (<see cref="TransferRules"/>, <c>docs/transfer.md</c>); Wechsel der Liste aus dem
 /// Spielerpool nach 0x494EF (<see cref="ChangeList"/>), im Zug jedes Managers an Tagen mit Ereignis (<see cref="ListChangeTurn"/>,
 /// 0x54E71) mit bietendem Verein nach 0x059B8.
-/// Ein verkaufender Manager wird gefragt (<see cref="AnswerSeller"/>, 0x47655–0x47743); [APPROX] ohne Oberfläche
+/// Ein verkaufender Manager wird gefragt (<see cref="AnswerSeller"/>, 0x47655–0x47743); [REMAKE] ohne Oberfläche
 /// (<see cref="Buy"/>) eine simulierte Antwort.
 /// </remarks>
 public sealed partial class TransferMarket
@@ -152,13 +152,13 @@ public sealed partial class TransferMarket
     public const int MaxListings = 11;
 
     /// <summary>
-    /// Größe des Pools vertragsloser Spieler nach dem Saisonwechsel. [APPROX] Das Original führt keinen solchen
+    /// Größe des Pools vertragsloser Spieler nach dem Saisonwechsel. [REMAKE] Das Original führt keinen solchen
     /// Pool sichtbar; die Grenze hält ihn klein, Überzählige (die ältesten) beenden ihre Laufbahn.
     /// </summary>
     public const int MaxFreeAgents = 60;
 
     /// <summary>
-    /// Mindestbestand je Art, den ein Computerverein für einen Verkauf behält. [APPROX] Nur für Computervereine (im Original ohne
+    /// Mindestbestand je Art, den ein Computerverein für einen Verkauf behält. [REMAKE] Nur für Computervereine (im Original ohne
     /// Kaderplätze). Für Managervereine gibt es keine Grenze: Der Verkaufszweig Datei 0x46FD4–0x470DE prüft nur Ruhestand
     /// (0x46DD8), drei eigene Markt-Plätze (0x47027), Besitz (0x47040) und den vollen Markt (0x42CB1) (A253).
     /// </summary>
@@ -320,7 +320,7 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>
-    /// [APPROX] Simulierte Antwort eines verkaufenden Managers ohne Oberfläche (<see cref="Buy"/>): Anteil des geforderten
+    /// [REMAKE] Simulierte Antwort eines verkaufenden Managers ohne Oberfläche (<see cref="Buy"/>): Anteil des geforderten
     /// Betrags, ab dem er annimmt (Mitte zwischen 85 % und 100 %). Kein Zufall, damit der gemeinsame Strom nur Züge des
     /// Originals trägt.
     /// </summary>
@@ -401,7 +401,7 @@ public sealed partial class TransferMarket
     /// <see cref="TransferRules.Accepts"/> (Listenpreis, bei Leihe / 3), abgelehnt → Sperre <see cref="TransferListing.RejectedBy"/>
     /// (0x472F4); wie im Original fällt die Annahme vor der Geldprüfung (0x472C8 vor 0x474F0). Von einem anderen Manager
     /// erst die Geldprüfung, dann die Unfair-Grenze <see cref="TransferRules.IsFair"/> auf dem frischen Wert (0x474F0 vor
-    /// 0x47546). [APPROX] Ohne Oberfläche ersetzt eine simulierte Antwort die Frage an den verkaufenden Manager
+    /// 0x47546). [REMAKE] Ohne Oberfläche ersetzt eine simulierte Antwort die Frage an den verkaufenden Manager
     /// (Original 0x47655–0x47743, im Remake <see cref="AnswerSeller"/>): angenommen ab <see cref="SimulatedSellerShare"/> des
     /// geforderten Betrags, ohne Zufall (die Antwort eines Managers zieht im Original nicht); abgelehnt sperrt wie „Nein !“.
     /// Vertragslose Spieler (Ablöse 0) kommen immer.
@@ -580,7 +580,7 @@ public sealed partial class TransferMarket
     /// auf). Der Pool-Satz behält Besitzer = Manager und Verein (+0x1D). Beleg FILE40 → FILE41 (HOHENADL, re-runde-14 A380).
     /// [ORIGINAL] Listenpreis = +0x2C des Kaderplatzes (<see cref="Player.PurchasePrice"/>, mit dem Platz kopiert, Datei 0x470C4):
     /// HOHENADL FILE40 Kaderplatz +0x2C = 316.000 DM → FILE41 Markt-Platz 316.000 DM, Bild <c>file40_04</c> „316.000 DM (K)“,
-    /// Leihgebühr „105.333 DM (L)“ = Preis / 3. [APPROX] Ohne Kaufpreis (0, Altstände) der Preis aus dem
+    /// Leihgebühr „105.333 DM (L)“ = Preis / 3. [REMAKE] Ohne Kaufpreis (0, Altstände) der Preis aus dem
     /// Spielerwert (<see cref="Price"/>).
     /// [ORIGINAL] Reihenfolge der Prüfungen (A253): Ruhestand +0x18 Bit 0x80 (Datei 0x46DD8,
     /// <see cref="TransferResult.Retiring"/>), drei eigene Markt-Plätze (0x47027), Besitz Pool +0x1A (0x47040,
@@ -674,7 +674,7 @@ public sealed partial class TransferMarket
         // TransferBid ist ein record: Wertgleichheit reicht nicht als Nachweis eines offenen Gebots.
         if (!_bids.Any(open => ReferenceEquals(open, bid)))
             return TransferResult.Impossible;
-        RollBid(game, bid); // [APPROX] Aufrufer ohne Anklicken (Tests, Werkzeuge): Wurf erst hier
+        RollBid(game, bid); // [REMAKE] Aufrufer ohne Anklicken (Tests, Werkzeuge): Wurf erst hier
         // [ORIGINAL] Datei 0x4740B–0x47428: nach der Antwort im Angebotsfenster Bit 0x80 aus und offene Meldung weg (0x4B270).
         game.RemoveMessagesOf(bid.Listing.Player);
         if (bid.Amount <= 0

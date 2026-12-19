@@ -13,7 +13,7 @@ public sealed record SaveInfoManager(string Name, string Club, string? League);
 /// <remarks>
 /// [ORIGINAL] Original-Spielstände (<c>*.HOK</c>): aus dem unverschlüsselten Kopf (<see cref="OriginalSaveHeader"/>); Liga nur,
 /// wenn Eintragsbyte +1 = 0 (Datei 0x5B8A3–0x5B9A5), Name aus DGROUP 0x9EC + 4 · Liga („Bundesliga“, „Zweite Liga“, „Oberliga“).
-/// [APPROX] Remake-Spielstände (<c>*.ems</c>) haben keinen solchen Kopf; die Felder kommen aus dem geladenen Spielstand
+/// [REMAKE] Remake-Spielstände (<c>*.ems</c>) haben keinen solchen Kopf; die Felder kommen aus dem geladenen Spielstand
 /// (Kalenderjahr des Tages, Spieltag = gespielte Spieltage + 1 wie das Kopfbyte 0x7A9, Verein in Großbuchstaben wie im Kopf).
 /// </remarks>
 public sealed record SaveInfo(int Year, int MatchDay, IReadOnlyList<SaveInfoManager> Managers)

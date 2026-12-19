@@ -24,7 +24,7 @@ public static class NewGame
     /// <item>[ORIGINAL] Nach der Spielvorbereitung: Wanderung (Datei 0x43A73), Pool auf die Ligen verteilen (Datei 0x43A83 →
     ///   0x057E3), erster Listenwechsel (Datei 0x43A9F → 0x494EF; <see cref="TransferMarket.OpenStartMarket"/>).</item>
     /// </list>
-    /// [APPROX] Ohne Gegenstück im Original und deshalb außerhalb des Stroms: die Kader der Computervereine (eigene Quelle aus der
+    /// [REMAKE] Ohne Gegenstück im Original und deshalb außerhalb des Stroms: die Kader der Computervereine (eigene Quelle aus der
     /// Saat, <see cref="SquadSetup.FinishStartSquads"/>). Länder- und Ligamischung vor der Spielvorbereitung ziehen wie im Original
     /// aus lrandom nach <c>srand(time(0))</c> Nr. 2 (<see cref="OriginalRandom.StartProgram"/>, <see cref="StartOrder"/>). Die Zufallswahl eines Vereins (ohne Gegenstück)
     /// zieht vor dem Pool aus dem Strom (<see cref="AssignClubs"/>). Europapokal (Datei 0x298B1, nach dem Pool) und
@@ -235,7 +235,7 @@ public static class NewGame
                 assigned[i] = chosen;
                 continue;
             }
-            // [APPROX] Zufallswahl nach Start-Stärke gibt es im Original nicht (jeder Manager wählt einen Verein, Datei
+            // [REMAKE] Zufallswahl nach Start-Stärke gibt es im Original nicht (jeder Manager wählt einen Verein, Datei
             // 0x2964C); das Remake zieht aus dem Drittel der Start-Liga ohne den Verein auf Platz 0 – wie der Filter
             // 0x45CD0(r, 1) beim Spielstart (leere Tabelle DGROUP 0x5CFB, U15-c in re-runde-14.md). Kein Platztausch. Der Wurf
             // kommt vor dem Pool aus dem gemeinsamen Strom (der Pool braucht die Vereine der Manager).

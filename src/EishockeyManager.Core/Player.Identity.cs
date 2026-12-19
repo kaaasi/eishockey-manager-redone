@@ -7,7 +7,7 @@ public sealed partial class Player
     /// Dauerhafte Spieler-ID (ab 1; 0 = noch nicht im Spiel). Wird beim Spielstart und für jedes Talent genau einmal
     /// vergeben und nie wiederverwendet – auch nicht nach dem Laufbahnende. Spielstände sichern Verweise auf Spieler
     /// (Kader, Aufstellung, Markt, Pool, Leihe, Nationalkader, Laufbahnende) über diese ID.
-    /// [APPROX] Das Original kennt keine IDs; sie gehören nur zum eigenen Spielstandformat.
+    /// [REMAKE] Das Original kennt keine IDs; sie gehören nur zum eigenen Spielstandformat.
     /// </summary>
     public int Id { get; internal set; }
 }

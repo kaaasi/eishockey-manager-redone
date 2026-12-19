@@ -271,7 +271,7 @@ public sealed class SaveLoadScreen : Screen
     /// ändert weder Namensfeld noch Auswahl; woanders bricht er ab.
     /// [ORIGINAL] em.exe 0x5DBE5 (Datei 0x5E5ED–0x5E667: Taste 3 auf einem Dateieintrag baut Verzeichnis + Name in einem
     /// lokalen Puffer, ruft die Spielstand-Info 0x5B661 und bleibt im Dialog; das Namensfeld [bp+6] bleibt unberührt.
-    /// Taste 3 sonst bricht ab: 0x5E79F). [APPROX] Die Info gibt es für Remake- und Original-Spielstände in beiden Modi
+    /// Taste 3 sonst bricht ab: 0x5E79F). [REMAKE] Die Info gibt es für Remake- und Original-Spielstände in beiden Modi
     /// (im Original ist jede Datei der Liste ein Spielstand); für Verzeichnisse und andere Dateien bricht der Rechtsklick ab.
     /// </summary>
     private bool TryRightClickEntry(InputState input)
@@ -326,7 +326,7 @@ public sealed class SaveLoadScreen : Screen
 
     /// <summary>
     /// Wählbar sind Remake-Spielstände und – nur beim Laden – Original-Spielstände <c>*.HOK</c> (Import).
-    /// [APPROX] Beim Sichern sind sie grau: das Remake schreibt kein HOK (Export erst).
+    /// [REMAKE] Beim Sichern sind sie grau: das Remake schreibt kein HOK (Export erst).
     /// </summary>
     private bool IsSelectable(SaveEntry entry) =>
         entry.Kind == SaveEntryKind.Save || (entry.Kind == SaveEntryKind.Original && Mode == SaveLoadMode.Load);

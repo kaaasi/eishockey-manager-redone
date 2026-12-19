@@ -666,7 +666,7 @@ public static partial class MatchEngine
     /// <summary>
     /// Torhüter eines Computervereins in Poolreihenfolge. [ORIGINAL] A104: Gegentore und Minuten (Datei 0x4DB6)
     /// gehen an die ersten Torhüter des Vereins in der Reihenfolge des Spielerpools, nicht an den aufgestellten.
-    /// [APPROX] Torhüter ohne Poolplatz (Datenbankspieler eines Computervereins) folgen in Kaderreihenfolge.
+    /// [REMAKE] Torhüter ohne Poolplatz (Datenbankspieler eines Computervereins) folgen in Kaderreihenfolge.
     /// </summary>
     private static List<Player> GoaliesOf(GameState game, Club club) =>
         club.Players.Where(p => p.Role == PlayerRole.Goalkeeper)

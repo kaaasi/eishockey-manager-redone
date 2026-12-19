@@ -126,7 +126,7 @@ public sealed record DebCupOverview(int Round, int DatesPlayed, int? NextDay, IR
 /// <item>[ORIGINAL] Klick auf einen Verein (C07, A277; Beleg <c>c07_klick.py</c>): Linksklick unterhalb der Kopfzeile (y &gt; Oberkante
 ///   + 26) auf eine Zeile (Grundlinie − 6 &lt; y ≤ Grundlinie, Datei 0x33AE4–0x33B03) öffnet das Vereinsfenster 0x4D385, x ≤ 0x63
 ///   den linken, sonst den rechten Verein (<see cref="ClubAt"/>); der Bildschirm bleibt stehen, ein Linksklick daneben tut nichts,
-///   der Rechtsklick (DGROUP 0x5A16 = 3, Datei 0x33B33) führt zurück. [APPROX] Das Fenster zeigt Seite 2 (Gesamt) statt Seite 0/1
+///   der Rechtsklick (DGROUP 0x5A16 = 3, Datei 0x33B33) führt zurück. [REMAKE] Das Fenster zeigt Seite 2 (Gesamt) statt Seite 0/1
 ///   wie <see cref="PlayoffGamesScreen"/>; eine Taste führt als Komfort des Remakes ebenfalls zurück.</item>
 /// </list>
 /// </remarks>

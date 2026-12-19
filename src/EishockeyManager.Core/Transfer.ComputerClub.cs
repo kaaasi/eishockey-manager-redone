@@ -91,7 +91,7 @@ public sealed partial class GameState
 {
     /// <summary>
     /// „Aber immer!“ auf die Frage nach dem Sponsorzuschuss. [ORIGINAL] Datei 0x064AD: Konto + Z.
-    /// [APPROX] Gebucht als Transfereinnahme (das Original schreibt den Betrag ohne Buchungsaufruf aufs Konto; wie die
+    /// [ABWEICHUNG] Gebucht als Transfereinnahme (das Original schreibt den Betrag ohne Buchungsaufruf aufs Konto; wie die
     /// Ablöse am Saisonende, <c>docs/transfer.md</c>).
     /// </summary>
     public void AcceptSponsorSubsidy(SponsorSubsidyOffer offer)
@@ -106,7 +106,7 @@ public sealed partial class GameState
     /// (<see cref="ComputerClubTransferRules.StrengthenBuyer"/>). [ORIGINAL] Aufrufe Datei 0x46FB3 (unaufgefordertes Angebot,
     /// nur Verein &lt; 0x40) und 0x47483 (Gebot auf einen eigenen Spieler am Markt, ohne Prüfung).
     /// [ORIGINAL] Ab dem Spielstart hat der Käufer Teamwerte (Lader Datei 0x439BB, A704).
-    /// [APPROX] Ohne Teamwerte (nur Spielstände vor Schema 12, <see cref="MatchEngine.EnsureTeamValues"/>) entfällt die Wirkung.
+    /// [REMAKE] Ohne Teamwerte (nur Spielstände vor Schema 12, <see cref="MatchEngine.EnsureTeamValues"/>) entfällt die Wirkung.
     /// </summary>
     internal void StrengthenBuyer(Club buyer, Player player)
     {

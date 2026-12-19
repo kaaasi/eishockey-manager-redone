@@ -61,7 +61,7 @@ public sealed partial class GameState
     /// <item>Startkader aus dem Pool (<see cref="SeatAddedSquad"/>) und Markt, dann [ORIGINAL] Platztausch des gewählten Vereins in
     ///   die Start-Liga (Datei 0x29C3B–0x29CF7, <see cref="DrawStartLeaguePlace"/>, <see cref="SwapClubPlaces"/>): Der Manager
     ///   übernimmt den gezogenen Platz mit Liga, Tabellenstand, Spielplan und Teamwerten, der Verdrängte seinen alten Platz.
-    ///   [APPROX] Ein zufällig zugeteilter Verein (ohne Wahl) tauscht nicht, wie beim Spielstart: Die Zufallszuteilung ist eine
+    ///   [REMAKE] Ein zufällig zugeteilter Verein (ohne Wahl) tauscht nicht, wie beim Spielstart: Die Zufallszuteilung ist eine
     ///   Erweiterung des Remakes, im Original wählt jeder Manager einen Verein (Datei 0x2964C; A463, Beleg
     ///   <c>docs/archiv/analyse/re-abweichungen.md</c> K13).</item>
     /// <item>Startwerte, Gehälter ([ORIGINAL] nach dem Tausch, Datei 0x29DA4–0x29EF7), Aufstellung, danach die Teamwerte des Platzes
@@ -181,7 +181,7 @@ public sealed partial class GameState
     /// (<see cref="UpdateManagerTeamValues"/>) rechnet hierüber.
     /// Mit dem Lader (A519) stehen die Teamwerte ab dem Spielstart (Lader Datei 0x439BB), die Rechnung läuft also wie im
     /// Original (Datei 0x2A073, 0x54DAA) auch vor dem ersten Spiel; beim Spielstart ruft sie <c>MatchEngine.StartGame</c>.
-    /// [APPROX] Ohne Teamwerte (nur Spielstände vor Schema 12, <c>MatchEngine.EnsureTeamValues</c>) nichts, um den Zug der
+    /// [REMAKE] Ohne Teamwerte (nur Spielstände vor Schema 12, <c>MatchEngine.EnsureTeamValues</c>) nichts, um den Zug der
     /// Teamwerte nicht vorzuziehen.
     /// </summary>
     private void WriteLineupTeamValues(Club club)

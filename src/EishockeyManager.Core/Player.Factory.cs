@@ -39,7 +39,7 @@ public static class PlayerFactory
     /// Kondition und Technik random(Basis − 2, Basis + 2), Form random(40, 60) (Datei 0x29DA4–0x29EF7), Belastung +0x13 =
     /// random(80, 120) wie jeder neue Kaderplatz (Datei 0x42E4C–0x42E5E; A130, Gegenprobe FILE01/FILE09/FILE12: alle 80–120);
     /// das Gehalt setzt danach <see cref="GameState.ApplyStartSalaries"/> (Datei 0x29EE4).
-    /// [APPROX] Computervereine haben im Original keine Kaderplätze (Spieler nur im Pool, Teamwerte aus der Datenbank): ±2 um
+    /// [REMAKE] Computervereine haben im Original keine Kaderplätze (Spieler nur im Pool, Teamwerte aus der Datenbank): ±2 um
     /// den Teamwert, Form 40–60, Energie 50–80, Gehalt aus der Stärke bleiben dort Remake-Werte ohne Spielwirkung – A427
     /// (FILE75): die Poolplätze der Computervereine (Besitzer 6) tragen die Startwerte 0x5AFB2 unabhängig von den Teamwerten, ein
     /// Wechsel zu einem Manager übernimmt sie (PlayerFactory.Join).
@@ -76,7 +76,7 @@ public static class PlayerFactory
     /// random(s − 5, s + 5), Länderspiele (+0x19) 0; der Verein bleibt. Im Remake sind das Kondition und Technik.
     /// A631: [ORIGINAL] Datei 0x27947–0x279D6 schreibt nur +0x14, +0x15, +0x19, +0x16 – Name (+0x00), Talent
     /// (+0x12), Form (+0x17, <see cref="Player.PoolForm"/>) und Rolle bleiben die des Pooleintrags (<paramref name="old"/>).
-    /// [APPROX] Das Remake legt einen neuen Spieler an (neue ID), damit der Ruheständler mit seiner Laufbahn erhalten bleibt;
+    /// [REMAKE] Das Remake legt einen neuen Spieler an (neue ID), damit der Ruheständler mit seiner Laufbahn erhalten bleibt;
     /// Energie <see cref="TalentEnergy"/> und Tendenz steigend sind ergänzt (gehören im Original zum Kaderplatz).
     /// </summary>
     /// <param name="name">Name des Nachfolgers: im Pool der des Eintrags; Computerkader des Remakes ziehen einen neuen.</param>
@@ -195,7 +195,7 @@ public static class PlayerFactory
         // A135: alle Vereinszähler +0x1C–+0x26 je Wettbewerb.
         p.StartClubCounters();
         // [ORIGINAL] A066/A714: Kondition, Technik und Form aus dem Pool (Datei 0x42EC9–0x42F06); die Leihe kopiert den Markt-Platz
-        // darüber (Datei 0x47907) und behält dessen Werte. [APPROX] Computervereine haben keine Kaderplätze; ihr Spieler trägt im Remake
+        // darüber (Datei 0x47907) und behält dessen Werte. [REMAKE] Computervereine haben keine Kaderplätze; ihr Spieler trägt im Remake
         // ebenfalls die Poolwerte (die Werte des Managerkaders entfallen beim Verkauf, Datei 0x46F3C–0x46FCF).
         if (!loan)
             p.AdoptPoolValues();
@@ -216,7 +216,7 @@ public static class PlayerFactory
     /// die Talentsuche 0x06D7F ruft über <c>call 0x14b7:0x5c</c> bei 0x06EB9. Ziel ist der Satz in DGROUP 0xA70E (Kaderplätze
     /// DGROUP 0x5DC3 + 0x618 · Satz): ein Managerkader, nur beim Listenwechsel Satz 4 = Transfermarkt (Datei 0x494F9
     /// <c>mov byte [0xa70e],0x4</c>) – der Markt ist im Remake kein <see cref="Club.Players"/>.
-    /// [APPROX] Computervereine (<paramref name="managerSquad"/> = <c>false</c>) haben im Original keine Kaderplätze (nur Pool +0x1D;
+    /// [REMAKE] Computervereine (<paramref name="managerSquad"/> = <c>false</c>) haben im Original keine Kaderplätze (nur Pool +0x1D;
     /// 0x42CB1 schreibt nur Managerkader). Ihre Neuzugänge (Nachfolger, Auffüllen, Gebot auf einen Managerspieler, Kauf vom
     /// Manager, Pooltausch, Leihrückkehr) hängt das Remake wie bisher hinten an; die Folge zählt dort nur für die Anzeige der Nr.
     /// und die eigene Aufstellung des Computervereins.

@@ -269,7 +269,7 @@ public sealed partial class GameState
         CheckDismissed();
         if (Phase == SeasonPhase.GameOver)
         {
-            // [APPROX] (SW-02; nur noch mit ausgeschiedenen Managern aus älteren Spielständen): Sind am
+            // [REMAKE] (SW-02; nur noch mit ausgeschiedenen Managern aus älteren Spielständen): Sind am
             // 29. April alle Manager ausgeschieden, schließt die Saison noch ab (Titel, Austausch, Ewige Tabelle, Chronik) – wie
             // beim Ausscheiden eines Teils der Manager; ausgeschiedene Manager erhalten weder Platz noch Prämie. Kein
             // SeasonEndStep: die Oberfläche zeigt direkt das Spielende.

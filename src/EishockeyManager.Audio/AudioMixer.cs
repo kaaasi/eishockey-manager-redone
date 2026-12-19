@@ -10,7 +10,7 @@ namespace EishockeyManager.Audio;
 /// [ORIGINAL] Wie beim Sound Blaster mit CT-VOICE gibt es <b>einen</b> Effektkanal: ein neuer Effekt beendet
 /// den laufenden (die Torszene ruft vor jedem Effekt „Stopp“, 99F:002E). Effekte mit Endlosschleife (kb\237)
 /// laufen, bis sie ersetzt oder gestoppt werden. Musik läuft auf dem FM-Chip unabhängig davon.
-/// [APPROX] Lautstärke 0–10 wirkt linear auf die Amplitude (das Original kennt keine Lautstärkeregler).
+/// [REMAKE] Lautstärke 0–10 wirkt linear auf die Amplitude (das Original kennt keine Lautstärkeregler).
 /// Methoden sind threadsicher, weil die Soundausgabe Puffer aus einem anderen Thread anfordern kann.
 /// </remarks>
 public sealed class AudioMixer : IGameAudio

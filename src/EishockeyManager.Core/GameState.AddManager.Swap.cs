@@ -64,7 +64,7 @@ internal static class StartLeaguePlace
     /// Zufallssatz der Start-Liga unter <paramref name="count"/> Sätzen ab Satz <paramref name="first"/> ([ORIGINAL] 12; Datei 0x29C78–0x29CCC) aus dem gemeinsamen Strom
     /// (<see cref="TransferRules.Random16"/>).
     /// </summary>
-    /// <returns>Gezogener Satz oder null, wenn alle Sätze ausgeschlossen sind ([APPROX] das Original zöge endlos; mit 12 Sätzen je Liga
+    /// <returns>Gezogener Satz oder null, wenn alle Sätze ausgeschlossen sind ([ABWEICHUNG] das Original zöge endlos; mit 12 Sätzen je Liga
     /// und höchstens vier Managern nicht erreichbar).</returns>
     public static int? Draw(int first, int count, Func<int, int> clubAt, IReadOnlySet<int> earlierManagerClubs, IReadOnlyList<int> cupLine,
         int cupRound, RandomSource random)

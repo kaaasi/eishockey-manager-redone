@@ -37,7 +37,7 @@ public sealed partial class GameState
         JoinSeasonEndYouth(manager, Season + 1).Select(_ => SeasonEvent.YouthJoined).ToList();
 
     /// <summary>
-    /// [APPROX] Spielstand vor Schema 50 vom Bildschirm „Saisonende“: Jugendwechsel und Jugend wie bis dahin beim Saisonwechsel,
+    /// [REMAKE] Spielstand vor Schema 50 vom Bildschirm „Saisonende“: Jugendwechsel und Jugend wie bis dahin beim Saisonwechsel,
     /// ohne Ereignissymbol (das Fenster ist schon gezeigt). <see cref="Season"/> ist hier noch die alte Saison.
     /// </summary>
     private void CatchUpSeasonEndYouth()

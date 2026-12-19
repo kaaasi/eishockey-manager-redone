@@ -229,7 +229,7 @@ public sealed class HighscoreInputs
 /// </list>
 /// Weitere Näherungen des Remakes (je Eintrag dort markiert):
 /// <list type="bullet">
-/// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>) mit den Eingängen des Remakes (dort [APPROX]); die
+/// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>) mit den Eingängen des Remakes (dort [ABWEICHUNG]); die
 ///   Bewertung und die Spielerwerte rechnen beim Öffnen und am Spielende mit festen Zufallsströmen, damit das Öffnen des
 ///   Bildschirms nichts verändert (A061); beim Saisonwechsel ziehen sie wie im Original aus dem gemeinsamen Strom
 ///   (<see cref="AddSeasonChangeEntries"/>).</item>
@@ -295,7 +295,7 @@ public static class HighscoreRules
         var b = (byte)Math.Min(255, history.Count(h => h.Deb == CupOutcome.Winner));
         var c = (byte)Math.Min(255, history.Count(h => h.Europe == CupOutcome.Winner));
         var score = Points(Inputs(game, manager, mover)) + 8 * a + 6 * b + 10 * c;
-        // [APPROX] Begrenzung auf 1 … 32767; das Original rechnet die Gesamtpunkte als 16-Bit-Wert und läuft über.
+        // [ABWEICHUNG] Begrenzung auf 1 … 32767; das Original rechnet die Gesamtpunkte als 16-Bit-Wert und läuft über.
         return new HighscoreEntry(m.Name, game.Clubs[m.ClubIndex].Name, a, b, c, (short)Math.Clamp(score, 1, short.MaxValue), stamp);
     }
 
@@ -385,7 +385,7 @@ public static class HighscoreRules
         var club = game.Clubs[m.ClubIndex];
 
         // [ORIGINAL] Reihenfolge 0x5D04F: zuerst die Bewertung (Datei 0x5D069), dann die Spielerwerte (Datei 0x5D26C).
-        // [APPROX] A061, bewusste Abweichung: Das Original zieht auch beim Öffnen der Bestenliste
+        // [ABWEICHUNG] A061, bewusste Abweichung: Das Original zieht auch beim Öffnen der Bestenliste
         // (0x5D90D → 0x5D4C2 → 0x5D04F) in der Werbebewertung 0x3F833 und den Spielerwerten aus dem gemeinsamen rand-Strom
         // (analyse/zufall-zugkarte.md, N6-Quellen); ohne <paramref name="mover"/> rechnet das Remake mit eigenen festen Strömen je
         // Verein (nur Spieler mit Angebot ziehen) und speichert nichts, damit Öffnen den Spielzustand nicht ändert. Ebenso am
