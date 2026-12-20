@@ -547,8 +547,11 @@ public class GameModeTests
     // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
+    // WM-Schleife: neu ab der WM der ersten Saison – je WM-Tag ruft die Schleife das Menü des Bundestrainers (Datei 0x555A3 →
+    // 0x44E22), dessen Anfang den Faktor der Gehaltsforderung random(85, 115) zieht (Datei 0x44E3F); anderer Zufallsverlauf ab
+    // dem ersten Zug des Bundestrainers. Rückschaltprobe: ohne den Wurf alter Wert.
     internal const string Mode4Reference =
-        "WorldChampion=63,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=52,CupWinner=1,GermanChampion=3,EuropeanCupWinner=0|2047062,400000|WorldChampion=53,CupWinner=3,GermanChampion=3,EuropeanCupWinner=3|1896691,500000|WorldChampion=53,CupWinner=3,GermanChampion=3,EuropeanCupWinner=3|2202674,500000|WorldChampion=52,CupWinner=7,GermanChampion=3,EuropeanCupWinner=3|2603232,400000|R13830";
+        "WorldChampion=54,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=54,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|2526599,400000|WorldChampion=53,CupWinner=12,GermanChampion=4,EuropeanCupWinner=0|2937507,500000|WorldChampion=52,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|3389594,500000|WorldChampion=63,CupWinner=1,GermanChampion=1,EuropeanCupWinner=4|3592473,500000|R3165";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

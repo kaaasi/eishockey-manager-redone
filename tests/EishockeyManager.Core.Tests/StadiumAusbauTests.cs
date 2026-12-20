@@ -311,6 +311,14 @@ public class StadiumAusbauTests
             cumulative += game.Finance(me).Book.CurrentTotalThirds;
             TestSeason.KeepSquad(game, me);
             game.StartNextSeason();
+            // Der Saisonwechsel rechnet die Sommerpause (Datei 0x56512) mit dem Stadionbau 0x3D316 je Woche (Zähler ≡ 0 mod 7) und
+            // damit je Woche einem Schaden 0x3CFA0: über die ganze Sommerpause kann eine Stufe um mehr als eins fallen. Die Prüfung
+            // „höchstens eins je Schritt“ gilt erst wieder ab dem Stand nach dem Wechsel.
+            for (var i = 0; i < Stadium.FeatureCount; i++)
+            {
+                Assert.InRange(stadium.Level((StadiumFeature)i), 0, active ? int.MaxValue : levels[i]);
+                levels[i] = stadium.Level((StadiumFeature)i);
+            }
         }
         var reports = MessageLog.For(game).All.Count(m => m.Lines[0].StartsWith("Der Stadion-Ausbau (", StringComparison.Ordinal));
         if (active)

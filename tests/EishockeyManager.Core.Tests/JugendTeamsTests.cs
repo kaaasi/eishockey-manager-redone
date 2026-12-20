@@ -316,6 +316,9 @@ public class JugendTeamsTests
     // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
+    // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag den Faktor der Gehaltsforderung random(85, 115) (Datei 0x555A3 →
+    // 0x44E22, 0x44E3F); anderer Zufallsverlauf ab der ersten WM, hier nur der passive Lauf. Rückschaltprobe: ohne den Wurf alter
+    // Wert.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/66;0:Jugend:2/2/64;0:Junioren:1/6/70;1:Schueler:3/2/57;1:Jugend:2/6/53;1:Junioren:2/2/58;2:Schueler:3/6/49;2:Jugend:3/2/47;2:Junioren:3/2/46;3:Schueler:3/6/44;3:Jugend:3/6/42;3:Junioren:3/6/42";
+        "0:Schueler:2/2/66;0:Jugend:2/2/64;0:Junioren:1/6/70;1:Schueler:2/6/53;1:Jugend:3/2/56;1:Junioren:2/2/59;2:Schueler:3/2/47;2:Jugend:3/6/45;2:Junioren:3/2/48;3:Schueler:3/6/41;3:Jugend:3/6/40;3:Junioren:3/6/42";
 }

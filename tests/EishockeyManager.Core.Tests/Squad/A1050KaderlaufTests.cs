@@ -234,8 +234,10 @@ public class A1050KaderlaufTests
     // Unter 1–16 scheitern 1, 4 und 12. Die Probe hängt an der Saat.
     // Saat 5 statt 2 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), anderer Zufallsverlauf ab dem
     // ersten K.-o.-Termin; bei 2 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt, 5–10 ohne diesen Fall.
+    // Saat 4 statt 3 – das Menü des Bundestrainers zieht je WM-Tag den Faktor der Gehaltsforderung (Datei 0x555A3 → 0x44E22,
+    // 0x44E3F), anderer Verlauf ab der ersten WM; bei 3 steht ein frei gewordener Platz auf dem Markt, unter 1–16 nur bei 3.
     [InlineData(5)]
-    [InlineData(3)]
+    [InlineData(4)]
     public void FourSeasonChanges_PassiveAndActive(int seed)
     {
         var game = Create(seed, 5, 6);

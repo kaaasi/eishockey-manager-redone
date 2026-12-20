@@ -124,7 +124,10 @@ public class SlotPoolValuesMultiSeasonTests
         // Poolwert; unter 1–16 erfüllen 2, 3, 4, 6, 7 und 12 die Vorbedingung). Die Probe hängt an der Saat.
         // Saat 5 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 passiv kein abweichender Poolwert.
         // Unter 1–9 erfüllen 5, 8 und 9 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 5);
+        // Saat 2 statt 5 – im Modus 4 zieht das Menü des Bundestrainers je WM-Tag den Faktor der Gehaltsforderung (Datei 0x555A3 →
+        // 0x44E22, 0x44E3F), anderer Verlauf ab der ersten WM; bei 5 passiv kein abweichender Poolwert. Unter 1–16 erfüllen 2, 4, 7,
+        // 8, 10, 13 und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 2);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);
