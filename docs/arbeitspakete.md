@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 33 – Session-Schicht P8 (Plan 20.12.2026, Go offen)
+## Aktuelle Runde: Runde 33 – Session-Schicht P8 (Plan 20.12.2026, Entscheidungen und Go 20.12.2026)
 
 Runde 32 abgeschlossen am 20.12.2026: [archiv/runde-32.md](archiv/runde-32.md). Auftrag:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) P8 Session-Schicht, Renderer nur lesend (R30-D5 = A: Runde 33 P8).
@@ -39,7 +39,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
 - Neue Befunde ohne P0/P1 als P3-Issue (Sammlung für den letzten Lauf der Runde); P0/P1 oder Verhaltensänderung erst nach
   Vorlage beim Nutzer.
 
-**Entscheidungen für den Nutzer** (Problem, Möglichkeiten, Empfehlung):
+**Entscheidungen** (Problem, Möglichkeiten, Empfehlung; Nutzer 20.12.2026 alle wie empfohlen):
 
 - **R33-D1 – Zuschnitt P8.** P8 ist „L“ und berührt alle Bildschirme. Wie Session und Lesesicht aussehen (Kopie des Spielstands
   je Aktion, Lesesicht auch für `Club`/`Player`/`Manager`, Erzwingung durch Typen oder Prüfung), ist noch nicht untersucht; ein
@@ -54,6 +54,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - D) In Runde 33 nur Konzept und Kern; Gruppen zusammen mit P5 in Runde 34. + Umbau einmal, im Zuschnitt von P5; − Runde 34 wird
     sehr groß, Erzwingung kommt erst danach.
   - **Empfehlung A.**
+  - **Entscheidung Nutzer 20.12.2026: A.**
 - **R33-D2 – Datum der Nachrichten (#1278 P3-1).** Das Original datiert jede Nachricht um `random(0, 3)` Tage zurück (em.exe
   0x4B2F6, Datei 0x4B33E); das Remake zieht den Wurf, zeigt aber den heutigen Tag (`[APPROX]` in `FinanceInbox.cs`).
   - A) Wie im Original: Posteingang und Nachrichtenleiste zeigen das zurückdatierte Datum, Wert im Spielstand. + Originaltreue,
@@ -62,6 +63,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - C) Wie im Original, Remake-Verhalten nach v1.0 als Einstellung. + beides; − Einstellung kostet zusätzlich.
   - D) Erst per DOSBox belegen (lokale Session), dann A. + sichtbarer Beleg; − Wurf und Feld sind schon aus em.exe belegt.
   - **Empfehlung A.**
+  - **Entscheidung Nutzer 20.12.2026: A.**
 - **R33-D3 – #1331 (Züge nach dem Laden, Rest).** WM-Schleife 0x555A3 → 0x44E3F ist belegt, der Fix (`e4b4180`) verschiebt den
   Zufall im Modus 4 und bricht 7 fremde Saat-/Sollwerttests; „nur Weltkugel“ (Würfe 0x554FD–0x55557) braucht einen Mitschnitt.
   - A) Eigene Spur `laden-zuege-2`: Teil 1 WM-Schleife mit Anpassung der fremden Tests (R15-E2 = C), Teil 2 „nur Weltkugel“ nach
@@ -71,6 +73,7 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - C) Nur WM-Schleife jetzt, „nur Weltkugel“ in Runde 35. + Runde kleiner; − Rest bleibt offen.
   - D) Beides erst nach dem Mitschnitt in Welle 2. + ein Teil; − WM-Schleife wartet ohne Grund.
   - **Empfehlung A.**
+  - **Entscheidung Nutzer 20.12.2026: A.**
 - **R33-D4 – Abnahme zweiter Verlauf (R32-D4 Variante D).** `tage-sichern` bedient keine Fenster mit Eingabe
   (Vertragsverhandlungen, Saisonwechsel); der Verlauf FILE52 deckt nur September/Oktober ab.
   - A) Verlauf ab einem Stand kurz vor dem Saisonwechsel (Vorschlag FILE84, 16.04.1994) bis mindestens zum dritten Spieltag der
@@ -81,18 +84,22 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   - C) Nur Bericht, Fixes in Runde 35 vor 0.91. + Runde bleibt klein; − Befunde liegen lange.
   - D) A, aber nur bis zum 1. Mai (Saisonwechsel selbst), ohne neue Saison. + kürzer; − Saisonstart (Spielplan, Kader) fehlt.
   - **Empfehlung A.**
+  - **Entscheidung Nutzer 20.12.2026: A.**
 - **R33-D5 – Gesamtreview am Rundenende.**
   - A) Risikoorientiert durch ChatGPT (`prozess/anhang.md` C). B) Eng: Session-Schicht (Übernahme nur bei Erfolg, Abbruch, Laden
     und Speichern, Tageswechsel, Lesesicht), Saisonwechsel-Verlauf, #1331. C) Keins; Verläufe ersetzen es. D) Erst nach Runde 34
     zusammen mit P5.
   - **Empfehlung B:** P8 soll kein Verhalten ändern; das Review sucht genau dort Stellen, an denen es doch passiert.
+  - **Entscheidung Nutzer 20.12.2026: B.**
 
-**Folge (Vorschlag, vorbehaltlich D1–D5):** Welle 1 parallel `p3-reste`, `laden-zuege-2` (Teil 1), `p8-konzept` (nur Doku) und
+**Folge (Entscheidungen 20.12.2026):** Welle 1 parallel `p3-reste`, `laden-zuege-2` (Teil 1), `p8-konzept` (nur Doku) und
 `dosbox-saison` (lokal JK-NUC6CAY). `p3-reste` und `laden-zuege-2` können sich in Saat-/Sollwerttests treffen: Merge in
 Reihenfolge der Fertigstellung, der zweite rebaset (Fixlauf ohne Befund). Nach `p8-konzept` legt die Leitstelle dem Nutzer die
 Varianten vor (R33-E…). Welle 2 nach Merge aller Welle-1-Code-Spuren: `p8-kern`, dazu `laden-zuege-2` Teil 2 (nach dem Mitschnitt)
 und `verlauf-saison-fix` (nur bei Abweichungen). Welle 3 nach Merge von `p8-kern`: Gruppenspuren parallel (Vorschlag unten,
-endgültig nach dem Konzept). Welle 4: `p8-abschluss`, dann Gesamtreview.
+endgültig nach dem Konzept). Welle 4: `p8-abschluss`, dann Gesamtreview. **Go Nutzer 20.12.2026** für alle Wellen samt Folgeläufen,
+Reviews und Plan-Review, Modelle wie in der Tabelle; die Leitstelle arbeitet die Runde selbständig ab und legt nur vor, was ohne
+Entscheidung des Nutzers nicht weitergeht. Start nach Merge des Plans.
 
 | Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
 |---|---|---|---|---|
