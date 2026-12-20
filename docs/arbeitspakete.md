@@ -8,14 +8,186 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 33 – Session-Schicht P8 (Plan offen)
+## Aktuelle Runde: Runde 33 – Session-Schicht P8 (Plan 20.12.2026, Go offen)
 
 Runde 32 abgeschlossen am 20.12.2026: [archiv/runde-32.md](archiv/runde-32.md). Auftrag:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) P8 Session-Schicht, Renderer nur lesend (R30-D5 = A: Runde 33 P8).
 
-**Inhalt Runde 33:** P8; als erster Auftrag der zweite Verlauf mit Saisonwechsel (R32-D4 Variante D, „D als erster Auftrag von
-Runde 33“). Dazu #1331 (Rest Züge nach dem Laden), #1335 (DOSBox-Start aus Claude-Sitzung), #1337 (gesammelte P3 samt vier P3 aus
-dem Gesamtreview Runde 32).
+**Inhalt Runde 33 (Umfang C, Nutzer 20.12.2026):** Welle 1 räumt vor P8 auf: P3-Spur (#1278, #1176, #1337), #1331 (Rest Züge
+nach dem Laden), lokale DOSBox-Session mit #1335 (DOSBox-Start) und dem zweiten Verlauf über den Saisonwechsel (R32-D4 Variante D);
+parallel das P8-Konzept (nur Doku). Danach P8 in Wellen: Kern, Bildschirmgruppen, Abschluss (Sperre).
+
+**Ausgangslage (Base `main` `1cfecf6`):** `ScreenHost.Game` ist ein öffentlich setzbares `GameState?`; 53 Dateien in
+`src/EishockeyManager.UI` greifen auf den Spielstand zu, Aufrufe reichen von reinen Abfragen (`Finance`, `RankHistory`, `Inbox`)
+bis zu Aktionen (`Continue`, `AddManagers`, `NegotiateRenewal`, `SellStock`, `ToggleNomination`, `Game.CurrentManager =` …) und
+direkten Feldänderungen an `Club`/`Player`/`Manager`. 32 Einträge in `UI/Screens` (Gruppen: Competitions 24 Dateien/4.519 Zeilen,
+Team 12/3.241, Live 11/2.398, Manager 9/2.334, Statistics 7/1.531, SaveLoad 6/1.191, Rest auf oberster Ebene: Hauptmenü,
+Spieltag, Saisonende, Setup, Titel, Einstellungen, Tabelle …). Kopie oder Lesesicht des Spielstands gibt es nicht
+(`IReadOnly…` nur an Einzellisten). #1198 (B1, B2, B4) ist mit `dosbox-verlauf` (#1256) erledigt (`Assert-EmFocus`,
+`Assert-EmStartValues`, README „Markierungstag“) – die Leitstelle schließt es mit dem Merge des Plans.
+
+**Regeln der Runde:** wie Runde 32 (Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits,
+höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach `prozess/zusammenarbeit.md`
+§5 Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten oder Bilder im Code-Repo, kein
+`markerliste.py --write`; Spielstände dürfen bis v1.0 inkompatibel werden, Schemawechsel nacheinander mergen). Zusätzlich:
+
+- **P8 ist ein Umbau ohne Verhaltensänderung:** Verlauf FILE52 Tag 1–8 bleibt bei 0 Feldern (Szenario `verlauf-tag`,
+  `tools/dosbox/verlauf-remake.ps1` bzw. Test), Abdrücke (`RngTwinProbeTests`, Mehrsaison) und Bildschirmfotos ändern sich
+  nicht. Ändert sich ein Abdruck, ist das ein Befund, keine neue Sollwerttabelle.
+- **Dateigrenzen der P8-Gruppenspuren** sind die Ordner der Gruppe; gemeinsame Bausteine (`Screen.cs`, `Widgets.cs`,
+  `MenuTiles.cs`, `MainMenuScreen.cs`) ändert nur `p8-kern` bzw. die Spur, der sie zugeteilt sind.
+- Neue Befunde ohne P0/P1 als P3-Issue (Sammlung für den letzten Lauf der Runde); P0/P1 oder Verhaltensänderung erst nach
+  Vorlage beim Nutzer.
+
+**Entscheidungen für den Nutzer** (Problem, Möglichkeiten, Empfehlung):
+
+- **R33-D1 – Zuschnitt P8.** P8 ist „L“ und berührt alle Bildschirme. Wie Session und Lesesicht aussehen (Kopie des Spielstands
+  je Aktion, Lesesicht auch für `Club`/`Player`/`Manager`, Erzwingung durch Typen oder Prüfung), ist noch nicht untersucht; ein
+  falscher Ansatz wäre in vier Gruppenspuren zu korrigieren.
+  - A) **Konzept → Kern → Gruppen → Abschluss:** Welle 1 `p8-konzept` (nur Doku: Inventur je Bildschirm, 3–5 Varianten,
+    Empfehlung, Gruppenschnitt), Entscheidung des Nutzers, Welle 2 `p8-kern`, Welle 3 Gruppenspuren parallel, Welle 4
+    `p8-abschluss` (Sperre einschalten). + Konzept läuft konfliktfrei neben den Fixspuren, Ansatz steht vor dem Umbau fest;
+    − eine Entscheidungsrunde mehr, P8 endet frühestens mit Welle 4.
+  - B) Kern sofort mit Konzept als Teil 1, Gruppen danach. + eine Welle weniger; − Entscheidung fällt im Lauf ohne den Nutzer, der
+    Kern wartet auf die Fixspuren (gleiche Core-Dateien).
+  - C) Eine Spur für ganz P8 nacheinander. + keine Konflikte; − drei Fortsetzungen reichen nicht, ein Review über alles.
+  - D) In Runde 33 nur Konzept und Kern; Gruppen zusammen mit P5 in Runde 34. + Umbau einmal, im Zuschnitt von P5; − Runde 34 wird
+    sehr groß, Erzwingung kommt erst danach.
+  - **Empfehlung A.**
+- **R33-D2 – Datum der Nachrichten (#1278 P3-1).** Das Original datiert jede Nachricht um `random(0, 3)` Tage zurück (em.exe
+  0x4B2F6, Datei 0x4B33E); das Remake zieht den Wurf, zeigt aber den heutigen Tag (`[APPROX]` in `FinanceInbox.cs`).
+  - A) Wie im Original: Posteingang und Nachrichtenleiste zeigen das zurückdatierte Datum, Wert im Spielstand. + Originaltreue,
+    Wurf ist schon da; − Verhaltensänderung, Rundreise des Datumsfelds prüfen.
+  - B) Heutiges Datum bleibt als `[ABWEICHUNG]` (lesbarer). + keine Arbeit; − Abweichung ohne Not.
+  - C) Wie im Original, Remake-Verhalten nach v1.0 als Einstellung. + beides; − Einstellung kostet zusätzlich.
+  - D) Erst per DOSBox belegen (lokale Session), dann A. + sichtbarer Beleg; − Wurf und Feld sind schon aus em.exe belegt.
+  - **Empfehlung A.**
+- **R33-D3 – #1331 (Züge nach dem Laden, Rest).** WM-Schleife 0x555A3 → 0x44E3F ist belegt, der Fix (`e4b4180`) verschiebt den
+  Zufall im Modus 4 und bricht 7 fremde Saat-/Sollwerttests; „nur Weltkugel“ (Würfe 0x554FD–0x55557) braucht einen Mitschnitt.
+  - A) Eigene Spur `laden-zuege-2`: Teil 1 WM-Schleife mit Anpassung der fremden Tests (R15-E2 = C), Teil 2 „nur Weltkugel“ nach
+    dem Mitschnitt aus `dosbox-saison` (Fortsetzung). + klare Zuständigkeit, Beleg vor Änderung; − zweiter Teil wartet auf die
+    lokale Session.
+  - B) Beides in `p3-reste`. + ein Lauf weniger; − kein P3, mischt Verhaltensänderung mit Einzelpunkten.
+  - C) Nur WM-Schleife jetzt, „nur Weltkugel“ in Runde 35. + Runde kleiner; − Rest bleibt offen.
+  - D) Beides erst nach dem Mitschnitt in Welle 2. + ein Teil; − WM-Schleife wartet ohne Grund.
+  - **Empfehlung A.**
+- **R33-D4 – Abnahme zweiter Verlauf (R32-D4 Variante D).** `tage-sichern` bedient keine Fenster mit Eingabe
+  (Vertragsverhandlungen, Saisonwechsel); der Verlauf FILE52 deckt nur September/Oktober ab.
+  - A) Verlauf ab einem Stand kurz vor dem Saisonwechsel (Vorschlag FILE84, 16.04.1994) bis mindestens zum dritten Spieltag der
+    neuen Saison, Modus `einzeln`: Zufallszustände je Tag gleich, 0 Felder, Rundreise 0; Mitschnitt rand/lrandom der Tage mit
+    Saisonwechsel. Abweichungen als Issues an eine Fixspur `verlauf-saison-fix` (Welle 2). + messbar wie D4 = A; − Fixspur kann
+    die Runde verlängern.
+  - B) Nur Zufallszustände gleich, Felder als Issues für Runde 34. + sicher erreichbar; − Saisonwechsel bleibt ungeprüft.
+  - C) Nur Bericht, Fixes in Runde 35 vor 0.91. + Runde bleibt klein; − Befunde liegen lange.
+  - D) A, aber nur bis zum 1. Mai (Saisonwechsel selbst), ohne neue Saison. + kürzer; − Saisonstart (Spielplan, Kader) fehlt.
+  - **Empfehlung A.**
+- **R33-D5 – Gesamtreview am Rundenende.**
+  - A) Risikoorientiert durch ChatGPT (`prozess/anhang.md` C). B) Eng: Session-Schicht (Übernahme nur bei Erfolg, Abbruch, Laden
+    und Speichern, Tageswechsel, Lesesicht), Saisonwechsel-Verlauf, #1331. C) Keins; Verläufe ersetzen es. D) Erst nach Runde 34
+    zusammen mit P5.
+  - **Empfehlung B:** P8 soll kein Verhalten ändern; das Review sucht genau dort Stellen, an denen es doch passiert.
+
+**Folge (Vorschlag, vorbehaltlich D1–D5):** Welle 1 parallel `p3-reste`, `laden-zuege-2` (Teil 1), `p8-konzept` (nur Doku) und
+`dosbox-saison` (lokal JK-NUC6CAY). `p3-reste` und `laden-zuege-2` können sich in Saat-/Sollwerttests treffen: Merge in
+Reihenfolge der Fertigstellung, der zweite rebaset (Fixlauf ohne Befund). Nach `p8-konzept` legt die Leitstelle dem Nutzer die
+Varianten vor (R33-E…). Welle 2 nach Merge aller Welle-1-Code-Spuren: `p8-kern`, dazu `laden-zuege-2` Teil 2 (nach dem Mitschnitt)
+und `verlauf-saison-fix` (nur bei Abweichungen). Welle 3 nach Merge von `p8-kern`: Gruppenspuren parallel (Vorschlag unten,
+endgültig nach dem Konzept). Welle 4: `p8-abschluss`, dann Gesamtreview.
+
+| Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
+|---|---|---|---|---|
+| `p3-reste` | 1 | #1278 (P3-1 nach D2, P3-2), #1176, #1337 ohne P3-1 der Runde 32 (`mitschnitt-auswerten.py` → `dosbox-saison`) | Opus 5.5, Erstreview Opus 5.5 | Jugend/Rangliste/Torhüterwertung, HOK-Kopf: Spielkern |
+| `laden-zuege-2` | 1/2 | #1331 nach D3 | Opus 5.5, Erstreview Opus 5.5 | Zufallsfolge, fremde Sollwerte |
+| `p8-konzept` | 1 | Inventur, Varianten, Gruppenschnitt (nur Doku) | Opus 5.5, Review Sonnet 5.5 | Architekturentscheidung |
+| `dosbox-saison` | 1 | #1335, Verlauf Saisonwechsel nach D4, Mitschnitt „nur Weltkugel“, #1337 P3-1 (lokal) | Opus 5.5, Review Opus 5.5 | Original bedienen, Mitschnitt, Bewertung |
+| `verlauf-saison-fix` | 2 | Abweichungen aus `dosbox-saison` (nur bei Bedarf) | Opus 5.5, Erstreview Opus 5.5 | Saisonwechsel, Spielkern |
+| `p8-kern` | 2 | Session, Lesesicht, Tageswechsel auf Kopie, Muster an 1–2 Bildschirmen | Opus 5.5, Erstreview Opus 5.5 | Architektur, Laden/Speichern, Tageswechsel |
+| `p8-team` | 3 | `Screens/Team`, `Screens/Manager` | Opus 5.5, Erstreview Opus 5.5 | viele Aktionen (Verträge, Transfer, Finanzen) |
+| `p8-wettbewerbe` | 3 | `Screens/Competitions`, `Screens/Statistics`, `TableScreen` | Sonnet 5.5, Erstreview Opus 5.5 | überwiegend Anzeige, nach Muster mechanisch |
+| `p8-live` | 3 | `Screens/Live`, `MatchDayScreen` | Opus 5.5, Erstreview Opus 5.5 | Live-Eingriffe, Minutenschritt |
+| `p8-rest` | 3 | `Screens/SaveLoad`, Setup, Titel, Hauptmenü, Saisonende, Einstellungen, übrige oberste Ebene | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Spielstart, Saisonende |
+| `p8-abschluss` | 4 | Sperre einschalten (Typen bzw. Prüfung nach Konzept), neue P3 der Runde | Opus 5.5, Erstreview Opus 5.5 | Erzwingung bricht ggf. Tests |
+
+Plan-Review Sonnet 5.5 (reiner Doku-PR). Gesamtreview (D5): ChatGPT GPT-6.2 Sol (lange Diffs über viele Bildschirme, Verhalten
+unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
+
+### Spur `p3-reste` – gesammelte P3 (Welle 1)
+
+- **Inhalt:** #1278 P3-1 (Datum der Nachrichten nach R33-D2) und P3-2 zusammen mit #1176 (gleiche Ursache: Torhüter-/Rangliste
+  nach der Jugendaufnahme, `SaisonendeBesterTorhueterTests`; erst klären, ob die Jugend beim Belegen eines Poolplatzes dessen
+  Saisonstatistik übernimmt – Beleg nach `zusammenarbeit.md` §5 Punkt 7, dann Test oder Fix); #1337: P3-1 bis P3-4 aus
+  `reviews/2026-12-17-p3-reste.md`, P3 aus `reviews/2026-12-17-dosbox-verlauf.md` ohne `tools/dosbox/**`, aus dem Gesamtreview
+  Punkte 2–4 (HOK-Kopf `OriginalSaveWriter.cs` +0x25–0x37, Marken `CupsWorld.cs`/`AutoSave.cs`, Testlücke `965B+0xE6`).
+- **Dateien:** je Issue; `FinanceInbox.cs` und Nachrichtenanzeige in `UI` nur für #1278 P3-1; gemeinsame Dateien minimal. Nicht
+  `tools/dosbox/**` (gehört `dosbox-saison`), nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehört `laden-zuege-2`).
+- **Abnahme:** je Punkt Test (rot → grün) oder Begründung mit Beleg; Mehrsaisonprobe bei Jugend/Saisonende; `--schnell`.
+
+### Spur `laden-zuege-2` – Züge nach dem Laden, Rest (Welle 1, Teil 2 in Welle 2, #1331)
+
+- **Teile:** 1. WM-Schleife nach dem Laden (Datei 0x555A3 → 0x44E3F) wie `e4b4180` (Branch `paket/p3-reste`, zurückgenommen)
+  samt Anpassung der 7 fremden Saat-/Sollwerttests (Liste in #1325) nach R15-E2 = C/R21-D2 = A. 2. „nur Weltkugel“ nach dem Laden
+  (Datei 0x54CEE → 0x553FF, Würfe 0x554FD–0x55557) nach dem Mitschnitt aus `dosbox-saison` Teil 3 – erst nach dessen Merge, als
+  Fortsetzung.
+- **Dateien:** `OriginalImport.cs`, `GameState.LoadQuirk.cs`, `GameState.MainMenu.cs`/`GameState.HotSeat.cs` (nur der Faktor),
+  `GameState.Integration.cs` minimal, die betroffenen Tests.
+- **Abnahme:** roter Test je Teil, Rückschaltprobe; Verlauf FILE52 Tag 1–8 weiter 0 Felder; `--schnell`.
+
+### Spur `p8-konzept` – Session-Schicht entwerfen (Welle 1, nur Doku)
+
+- **Ziel:** Entscheidungsvorlage für P8 (`analyse/openem-uebernahme.md` P8), Bericht `docs/analyse/p8-session.md` (neu).
+- **Inhalt:** 1. **Inventur:** je Bildschirm (32 Einträge in `UI/Screens` samt Unterordnern) jeder schreibende Zugriff auf den
+  Spielstand – Kern-Aufruf (`GameState.*`) oder direkte Feldänderung an `Club`/`Player`/`Manager`/Listen – mit Datei:Zeile,
+  ausgelöst durch Eingabe, Öffnen (`Enter`) oder Zeichnen; dazu Zugriffe aus `Desktop` und `Tools` (`ScreenDriver`, Szenarien).
+  Ergebnis als Tabelle (`docs/analyse/p8-session.csv`) und Zusammenfassung je Gruppe. Verstöße „Zustand beim Öffnen/Zeichnen“
+  getrennt melden (P3-Issue bzw. Vorlage, wenn P0/P1). 2. **Varianten (3–5, Vor-/Nachteile, Empfehlung):** Übernahme nur bei
+  Erfolg (Kopie je Aktion über das Spielstandformat, handgeschriebene Tiefenkopie, Befehlsjournal mit Rücknahme, nur
+  `Continue()` transaktional), Lesesicht (`IReadOnly…` für `GameState` und Einheiten, Fassade nur für `GameState`, Architekturtest
+  bzw. Roslyn-Analysator, Momentaufnahme fürs Zeichnen), Eingabe getrennt von `Update`; Kosten je Variante (Laufzeit einer Kopie
+  mit Originaldaten messen, Zahl betroffener Stellen), Wirkung auf Tests, `ScreenDriver`, spätere moderne Grafik und P5.
+  3. **Gruppenschnitt** für Welle 3 (Dateigrenzen, Reihenfolge, Modell) und Abnahme je Gruppe.
+- **Dateien:** nur `docs/analyse/p8-session.md`/`.csv` (neu). Kein `src/**`, keine Tests.
+- **Abnahme:** jede Zeile der Inventur mit Datei:Zeile; Messung der Kopie mit Befehl und Zahl; Review Sonnet 5.5.
+
+### Spur `dosbox-saison` – DOSBox-Start, Verlauf über den Saisonwechsel (Welle 1, lokal JK-NUC6CAY)
+
+- **Teile:** 1. **#1335:** `Start-EmGame` mit `--noconsole`, Fenstersuche über `[EmWin]::WindowOf(…, 'PDCurses')` statt
+  `MainWindowHandle` (auch `mitschnitt.ps1:138`), Fenster erst ab Client-Größe > 0; README-Voraussetzung „aus eigenem
+  PowerShell-Fenster starten“ (Vordergrundsperre). #1337 P3-1 (`mitschnitt-auswerten.py` `realign`: Scheinstelle bei
+  erfolgloser Stapelkorrektur) mit Probe. Abnahme: Pflichtprobe EXPORT44 läuft durch. 2. **Verlauf Saisonwechsel (R33-D4):**
+  `tage-sichern`/Abläufe um die Fenster mit Eingabe des Saisonwechsels erweitern (zuerst Seitenfotos je Tag, welche Fragen kommen),
+  Ausgangsstand Vorschlag FILE84; Original sichern, Wiederholbarkeit und Zustände wie `analyse/dosbox-verlauf.md` Teil 1;
+  Mitschnitt rand/lrandom der Tage mit Saisonwechsel (`mitschnitt.ps1`). 3. **Mitschnitt „nur Weltkugel“ nach dem Laden** für
+  `laden-zuege-2` Teil 2 (Stand mit Modus „nur Weltkugel“; fehlt einer, per `emtool hok patch` herstellen oder Rückfrage).
+  4. **Remake-Vergleich** (`verlauf-remake.ps1`, Modus `einzeln`) gegen `main`; Abweichungen je Feld als Issues (Label `befund`,
+  P0–P3) für `verlauf-saison-fix`.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md` (neuer Abschnitt „Verlauf Saisonwechsel“), Szenario
+  `verlauf-tag` nur, falls für den Saisonwechsel nötig. Stände und Mitschnitte nur im Referenz-Repo
+  (`original/spielstaende/verlauf/<stand>/`, selbst ablegen und mergen, Branch `daten/dosbox-saison`). Nicht `src/**` sonst.
+- **Abnahme:** Teil 1 wie #1335; Teil 2 Wiederholbarkeit (zwei Läufe bytegleich), Mitschnitt vollständig; Teil 4 Tabelle je Tag
+  (Züge, Zustände, Felder, Rundreise) wie Teil 3 von `dosbox-verlauf`; Review Opus 5.5.
+- **Kurzaufruf (lokal, Opus 5.5):**
+
+  > EM R33 dosbox-saison – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur:
+  > `dosbox-saison`. Agent: Claude Code (lokal, JK-NUC6CAY). Zuerst in beiden Klonen unter `C:\Github-Repos\`
+  > (`eishockey-manager-redone`, `eishockey-manager-referenz`) `git fetch origin` und `main` auf `origin/main` bringen (nur ohne
+  > lokale Änderungen, sonst Rückfrage). Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen
+  > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
+  > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: DOSBox-Läufe
+  > startet der Nutzer aus seinem eigenen PowerShell-Fenster (#1335), du gibst ihm dafür die fertigen Befehle.
+
+### Spur `verlauf-saison-fix` – Abweichungen im Saisonwechsel (Welle 2, nur bei Bedarf)
+
+- **Inhalt:** Issues aus `dosbox-saison` Teil 4; Zuschnitt und Modell legt die Leitstelle nach dem Bericht vor (Vorlage beim
+  Nutzer bei P0/P1 oder Verhaltensänderung).
+- **Abnahme:** Verlauf Saisonwechsel 0 Felder (Lauf lokal per Kurzaufruf oder Test mit den abgelegten Ständen); FILE52 weiter 0.
+
+### Spurgruppe P8 (Wellen 2–4)
+
+Inhalt, Dateigrenzen und Abnahme von `p8-kern`, `p8-team`, `p8-wettbewerbe`, `p8-live`, `p8-rest` und `p8-abschluss` trägt die
+Leitstelle nach der Entscheidung über `p8-konzept` per Plan-Nachtrag ein (Vorschlag in der Tabelle oben). Feste Abnahme für alle:
+kein geänderter Abdruck, Verlauf FILE52 Tag 1–8 0 Felder, Bildschirmfoto-Abläufe unverändert (Rauchtest), `--schnell`;
+`p8-kern` und `p8-abschluss` zusätzlich alle drei Läufe von `tools/pruefen.sh` und ein Test „Abbruch mitten im Tageswechsel lässt
+den Spielstand unverändert“.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
