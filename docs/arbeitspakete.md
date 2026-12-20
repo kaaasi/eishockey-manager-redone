@@ -157,6 +157,7 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   3. **Gruppenschnitt** für Welle 3 (Dateigrenzen, Reihenfolge, Modell) und Abnahme je Gruppe.
 - **Dateien:** nur `docs/analyse/p8-session.md`/`.csv` (neu). Kein `src/**`, keine Tests.
 - **Abnahme:** jede Zeile der Inventur mit Datei:Zeile; Messung der Kopie mit Befehl und Zahl; Review Sonnet 5.5.
+- **Status (20.12.2026):** Teile 1–3 fertig, [analyse/p8-session.md](analyse/p8-session.md) und `.csv`, PR #1348 – Review.
 
 ### Spur `dosbox-saison` – DOSBox-Start, Verlauf über den Saisonwechsel (Welle 1, lokal JK-NUC6CAY)
 

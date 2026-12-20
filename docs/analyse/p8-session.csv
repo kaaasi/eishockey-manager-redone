@@ -1,0 +1,258 @@
+Gruppe;Datei;Zeile;Art;Ziel;Wirkung;Methode;Auslöser;Bewertung
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;141;Kern-Aufruf;GameOptions.SetMatchSpeed();Zustand;GameOptionsScreen.Update;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;159;Element;GameOptions.Reports[] =;Zustand;GameOptionsScreen.Toggle;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;164;Kern-Aufruf;GameOptions.NextLiveMode();Zustand;GameOptionsScreen.Toggle;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;174;Feld;GameOptions.ShowDebCup =;Zustand;GameOptionsScreen.Toggle;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;177;Feld;GameOptions.ShowEuropeanCup =;Zustand;GameOptionsScreen.Toggle;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;180;Kern-Aufruf;GameState.ToggleWorldCupOption();Zustand;GameOptionsScreen.Toggle;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/GameOptionsScreen.cs;183;Feld;GameOptions.ManagerDayMinuteLoop =;Zustand;GameOptionsScreen.Toggle;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/InfoBarWindows.cs;44;Kern-Aufruf;GameState.UpcomingMatch();Zustand;InfoBarWindows.Update;Eingabe;Anlegen beim ersten Zugriff (Playoff-Runde)
+Oberste Ebene;src/EishockeyManager.UI/Screens/MainMenuScreen.cs;122;Kern-Aufruf;GameState.OnMainMenu();Zustand;MainMenuScreen.BuildMenu;Öffnen+Eingabe;Ereignis im Kern (zulässig)
+Oberste Ebene;src/EishockeyManager.UI/Screens/MainMenuScreen.cs;277;Kern-Aufruf;GameState.Continue();Zufall;MainMenuScreen.Continue_;Eingabe;Tageswechsel
+Oberste Ebene;src/EishockeyManager.UI/Screens/MainMenuScreen.cs;364;Kern-Aufruf;GameState.UpcomingMatch();Zustand;MainMenuScreen.DrawInfoBar;Zeichnen;Verstoß: Zustand beim Zeichnen
+Oberste Ebene;src/EishockeyManager.UI/Screens/MenuLamps.cs;117;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;MenuLamps.DepotValue;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Oberste Ebene;src/EishockeyManager.UI/Screens/SeasonEndGameOverScreen.cs;70;Spielstand ersetzen;ScreenHost.Game =;Zustand;SeasonEndGameOverScreen.Update;Eingabe;Spielstand ersetzen
+Oberste Ebene;src/EishockeyManager.UI/Screens/SeasonEndSummaryScreen.cs;30;Kern-Aufruf;GameState.ShowSeasonEndManager();Zustand;SeasonEndSummaryScreen.Open;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/SeasonEndSummaryScreen.cs;121;Kern-Aufruf;GameState.ShowSeasonEndManager();Zustand;SeasonEndSummaryScreen.Update;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/SeasonEndSummaryScreen.cs;131;Kern-Aufruf;GameState.StartNextSeasonWithRenewals();Zufall;SeasonEndSummaryScreen.Update;Eingabe;Tageswechsel
+Oberste Ebene;src/EishockeyManager.UI/Screens/SeasonEndSummaryScreen.cs;140;Kern-Aufruf;GameState.ReturnToFirstActiveManager();Zufall;SeasonEndSummaryScreen.AfterRenewals;Eingabe;Tageswechsel
+Oberste Ebene;src/EishockeyManager.UI/Screens/SeasonEndSummaryScreen.cs;144;Kern-Aufruf;GameState.Continue();Zufall;SeasonEndSummaryScreen.AfterRenewals;Eingabe;Tageswechsel
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;173;Liste;GameSetup.Managers.RemoveAt();Zustand;SetupScreen.UpdateNormal;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;184;Kern-Aufruf;GameSetup.AddManager();Zustand;SetupScreen.UpdateNormal;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;201;Kern-Aufruf;GameSetup.ToggleClubCompetitions();Zustand;SetupScreen.UpdateNormal;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;203;Kern-Aufruf;GameSetup.ToggleEuropeAndWorldCup();Zustand;SetupScreen.UpdateNormal;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;221;Kern-Aufruf;GameSetup.Step();Zustand;SetupScreen.Step;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;247;Kern-Aufruf;GameState.AddManagers();Zufall;SetupScreen.TryAdd;Eingabe;Aktion
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;274;Feld;ManagerSetup.Name =;Zustand;SetupScreen.TryStart;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;276;Feld;ManagerSetup.Head =;Zustand;SetupScreen.TryStart;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;279;Kern-Aufruf;NewGame.Create();Zufall;SetupScreen.TryStart;Eingabe;Neuer Spielstand
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;279;Spielstand ersetzen;ScreenHost.Game =;Zustand;SetupScreen.TryStart;Eingabe;Spielstand ersetzen
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;283;Kern-Aufruf;GameState.Continue();Zufall;SetupScreen.TryStart;Eingabe;Tageswechsel
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;299;Feld;ManagerSetup.Head =;Zustand;SetupScreen.UpdateHeadPicker;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;316;Feld;ManagerSetup.Name +=;Zustand;SetupScreen.UpdateNameEntry;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;319;Feld;ManagerSetup.Name =;Zustand;SetupScreen.UpdateNameEntry;Eingabe;Spielvorbereitung
+Oberste Ebene;src/EishockeyManager.UI/Screens/SetupScreen.cs;361;Feld;ManagerSetup.ClubIndex =;Zustand;SetupScreen.UpdateClubPicker;Eingabe;Spielvorbereitung
+Competitions;src/EishockeyManager.UI/Screens/Competitions/DebCupDrawLive.cs;133;Kern-Aufruf;GameState.OnDebCupDrawLive();Zufall;DebCupDrawLiveScreen.Update;Eingabe;Ereignis im Kern (zulässig)
+Competitions;src/EishockeyManager.UI/Screens/Competitions/FriendliesScreen.cs;119;Kern-Aufruf;GameState.PlayFriendly();Zufall;FriendliesScreen.Update;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;102;Kern-Aufruf;NationalCoach.ClearFormation();Zustand;NationalLineupScreen.Update;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;130;Kern-Aufruf;NationalCoach.ClickPlayerInMatch();Zustand;NationalLineupScreen.Update;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;131;Kern-Aufruf;NationalCoach.ClickPlayer();Zustand;NationalLineupScreen.Update;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;152;Kern-Aufruf;NationalCoach.SwitchOffAutoLineup();Zustand;NationalLineupScreen.ClickLines;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;157;Kern-Aufruf;NationalCoach.ClearSlotInMatch();Zustand;NationalLineupScreen.ClickLines;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;159;Kern-Aufruf;NationalCoach.ClearSlot();Zustand;NationalLineupScreen.ClickLines;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;167;Kern-Aufruf;NationalCoach.SetAutoLineup();Zustand;NationalLineupScreen.Tactics;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;168;Kern-Aufruf;NationalCoach.CloseTactics();Zustand;NationalLineupScreen.Tactics;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;170;Kern-Aufruf;GameState.OnNationalTacticsLeft();Zustand;NationalLineupScreen.Tactics;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalLineupScreen.cs;179;Kern-Aufruf;GameState.OnNationalLineupLeft();Zufall;NationalLineupScreen.Leave;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalSquadScreen.cs;75;Kern-Aufruf;GameState.AutoNominate();Zufall;NationalSquadScreen.Update;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/NationalSquadScreen.cs;77;Kern-Aufruf;GameState.ToggleNomination();Zufall;NationalSquadScreen.Update;Eingabe;Aktion
+Competitions;src/EishockeyManager.UI/Screens/Competitions/TeamInfoWindow.cs;112;Kern-Aufruf;GameState.ToggleWatch();Zustand;TeamInfoWindow.WatchClick;Eingabe;Aktion
+Live;src/EishockeyManager.UI/Screens/Live/GoalSceneCall.cs;78;Kern-Aufruf;GameState.HomeGate();Anlegen;GoalSceneCall.Spectators;Öffnen+Eingabe;Anlegen beim ersten Zugriff
+Live;src/EishockeyManager.UI/Screens/Live/GoalSceneCall.cs;79;Kern-Aufruf;GameState.Finance();Anlegen;GoalSceneCall.Spectators;Öffnen+Eingabe;Anlegen beim ersten Zugriff
+Live;src/EishockeyManager.UI/Screens/Live/LiveMatchScreen.cs;563;Feld;GameState.CurrentManager =;Zustand;LiveMatchScreen.BeginIntervention;Eingabe;Aktion
+Live;src/EishockeyManager.UI/Screens/Live/LiveMatchScreen.cs;572;Feld;GameState.CurrentManager =;Zustand;LiveMatchScreen.BeginIntervention;Eingabe;Aktion
+Live;src/EishockeyManager.UI/Screens/Live/LiveMatchScreen.cs;590;Kern-Aufruf;LiveLineup.Apply();Zustand;LiveMatchScreen.EndIntervention;Öffnen;Grenzfall: Abschluss eines Eingriffs beim Zurückkehren (Enter)
+Live;src/EishockeyManager.UI/Screens/Live/LiveMatchScreen.cs;591;Feld;GameState.CurrentManager =;Zustand;LiveMatchScreen.EndIntervention;Öffnen;Grenzfall: Abschluss eines Eingriffs beim Zurückkehren (Enter)
+Live;src/EishockeyManager.UI/Screens/Live/LiveMatchScreen.cs;810;Kern-Aufruf;GameState.HomeGate();Anlegen;LiveMatchScreen.SpectatorLine;Zeichnen;Anlegen beim ersten Zugriff
+Live;src/EishockeyManager.UI/Screens/Live/LiveReporter.cs;184;Kern-Aufruf;LRandom.Next();Zufall;LiveReporter.Speak;Frame (Iterator aus Update);Ereignis im Kern (zulässig)
+Live;src/EishockeyManager.UI/Screens/Live/LiveReporter.cs;216;Kern-Aufruf;LRandom.Next();Zufall;LiveReporter.Message;Frame (Iterator aus Update);Ereignis im Kern (zulässig)
+Live;src/EishockeyManager.UI/Screens/Live/LiveSession.cs;140;Kern-Aufruf;LiveMatchDay.Skip();Zufall;LiveSession.EishockeyManager.Core.ILiveMatchDriver.Run;Arbeitsthread (Continue);Tageswechsel
+Live;src/EishockeyManager.UI/Screens/Live/LiveSession.cs;140;Kern-Aufruf;LiveMatchDay.Step();Zufall;LiveSession.EishockeyManager.Core.ILiveMatchDriver.Run;Arbeitsthread (Continue);Tageswechsel
+Live;src/EishockeyManager.UI/Screens/Live/LiveSession.cs;150;Kern-Aufruf;GameState.Continue();Zufall;LiveSession.Work;Eingabe;Tageswechsel
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;142;Kern-Aufruf;GameState.Ads();Anlegen;AdvertisingScreen.Ads;Zeichnen+Eingabe+Werkzeug;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;155;Kern-Aufruf;GameState.AnswerRenewal();Zustand;AdvertisingScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;204;Kern-Aufruf;GameState.IsAdSlotAvailable();Anlegen;AdvertisingScreen.Update;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;223;Kern-Aufruf;GameState.AcceptOffer();Zustand;AdvertisingScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;231;Kern-Aufruf;GameState.OpenRenewal();Zufall;AdvertisingScreen.Negotiate;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;265;Kern-Aufruf;GameState.IsAdSlotAvailable();Anlegen;AdvertisingScreen.CurrentOffer;Zeichnen+Eingabe+Werkzeug;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;367;Kern-Aufruf;GameState.IsAdSlotAvailable();Anlegen;AdvertisingScreen.PanelTexts;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;425;Kern-Aufruf;GameState.IsAdSlotAvailable();Anlegen;AdvertisingScreen.PanelLogo;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;436;Kern-Aufruf;GameState.IsAdSlotAvailable();Anlegen;AdvertisingScreen.DrawOfferPanel;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;440;Kern-Aufruf;GameState.IsAdSlotAvailable();Anlegen;AdvertisingScreen.DrawOfferPanel;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;475;Kern-Aufruf;GameState.MonthlyIncome();Anlegen;AdvertisingScreen.DrawTotals;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs;476;Kern-Aufruf;GameState.MonthlyExpenses();Anlegen;AdvertisingScreen.DrawTotals;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceBookScreen.cs;37;Kern-Aufruf;GameState.Finance();Anlegen;FinanceBookScreen.Draw;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;212;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.Enter;Öffnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;243;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.HighestHistory;Eingabe;Anlegen mit Zufall
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;520;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.StockOffset;Öffnen+Eingabe;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;525;Kern-Aufruf;GameState.MaxWithdrawal();Anlegen;FinanceScreen.MaxLeft;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;528;Kern-Aufruf;GameState.MaxStockPurchase();Anlegen mit Zufall;FinanceScreen.MaxLeft;Eingabe;Anlegen mit Zufall
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;537;Kern-Aufruf;GameState.Finance();Anlegen;FinanceScreen.MaxRight;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;544;Kern-Aufruf;GameState.WithdrawalDefault();Anlegen;FinanceScreen.LeftDefault;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;554;Kern-Aufruf;GameState.DepositDefault();Anlegen;FinanceScreen.RightDefault;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;556;Kern-Aufruf;GameState.Finance();Anlegen;FinanceScreen.RightDefault;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;571;Kern-Aufruf;GameState.DepositToBank();Zustand;FinanceScreen.Execute;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;574;Kern-Aufruf;GameState.WithdrawFromBank();Zustand;FinanceScreen.Execute;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;577;Kern-Aufruf;GameState.PayToManager();Zustand;FinanceScreen.Execute;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;580;Kern-Aufruf;GameState.BorrowFromManager();Zustand;FinanceScreen.Execute;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;583;Kern-Aufruf;GameState.SellStock();Zustand;FinanceScreen.Execute;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;586;Kern-Aufruf;GameState.BuyStock();Zustand;FinanceScreen.Execute;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;602;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.Hints;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;603;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.Hints;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;626;Kern-Aufruf;GameState.Finance();Anlegen;FinanceScreen.DrawPartners;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;680;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.DrawStock;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;681;Kern-Aufruf;GameState.Finance();Anlegen;FinanceScreen.DrawStock;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;712;Kern-Aufruf;GameState.Stocks (get);Anlegen mit Zufall;FinanceScreen.DrawChart;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;819;Kern-Aufruf;GameState.FinanceOverviewLoans();Anlegen;FinanceScreen.DrawSummary;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;827;Kern-Aufruf;GameState.DepotPurchaseCost();Anlegen;FinanceScreen.DrawSummary;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/FinanceScreen.cs;828;Kern-Aufruf;GameState.DepotValue();Anlegen mit Zufall;FinanceScreen.DrawSummary;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Manager;src/EishockeyManager.UI/Screens/Manager/InboxScreen.cs;34;Kern-Aufruf;GameState.Inbox();Anlegen;InboxScreen.Page;Zeichnen+Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/InboxScreen.cs;43;Kern-Aufruf;GameState.Inbox();Anlegen;InboxScreen.Update;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/InboxScreen.cs;57;Kern-Aufruf;GameState.Answer();Zustand;InboxScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/InboxScreen.cs;59;Kern-Aufruf;GameState.Answer();Zustand;InboxScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/NewsBar.cs;25;Kern-Aufruf;GameState.Finance();Anlegen;NewsBar.Of;Zeichnen+Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/NewsBar.cs;34;Kern-Aufruf;GameState.Inbox();Anlegen;NewsBar.Shown;Zeichnen+Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/NewsBar.cs;70;Kern-Aufruf;GameState.Inbox();Anlegen;NewsBar.Scroll;Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/NewsBar.cs;80;Kern-Aufruf;GameState.Inbox();Anlegen;NewsBar.Draw;Zeichnen;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/StadiumScreen.cs;193;Kern-Aufruf;GameState.Finance();Anlegen;StadiumScreen.Stadium;Zeichnen+Eingabe;Anlegen beim ersten Zugriff
+Manager;src/EishockeyManager.UI/Screens/Manager/StadiumScreen.cs;217;Kern-Aufruf;GameState.AnswerConstruction();Zufall;StadiumScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/StadiumScreen.cs;241;Feld;Stadium.TicketPrice =;Zustand;StadiumScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/StadiumScreen.cs;245;Kern-Aufruf;GameState.QuoteConstruction();Zufall;StadiumScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/YouthScreen.cs;87;Kern-Aufruf;GameState.StepYouthFunding();Zustand;YouthScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/YouthScreen.cs;89;Kern-Aufruf;GameState.StepYouthFunding();Zustand;YouthScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/YouthScreen.cs;91;Kern-Aufruf;GameState.SetYouthFunding();Zustand;YouthScreen.Update;Eingabe;Aktion
+Manager;src/EishockeyManager.UI/Screens/Manager/YouthScreen.cs;119;Kern-Aufruf;GameState.Finance();Anlegen;YouthScreen.Draw;Zeichnen;Anlegen beim ersten Zugriff
+SaveLoad;src/EishockeyManager.UI/Screens/SaveLoad/SaveInfo.cs;40;Kern-Aufruf;SaveGame.Load();Zustand;SaveInfo.FromRemake;Eingabe;Fehlalarm (lädt in neues Objekt)
+SaveLoad;src/EishockeyManager.UI/Screens/SaveLoad/SaveLoadScreen.cs;432;Kern-Aufruf;SaveGame.Load();Zustand;SaveLoadScreen.Load;Eingabe;Fehlalarm (lädt in neues Objekt)
+SaveLoad;src/EishockeyManager.UI/Screens/SaveLoad/SaveLoadScreen.cs;448;Spielstand ersetzen;ScreenHost.Game =;Zustand;SaveLoadScreen.Load;Eingabe;Spielstand ersetzen
+SaveLoad;src/EishockeyManager.UI/Screens/SaveLoad/SaveLoadScreen.cs;473;Kern-Aufruf;OriginalImport.TryImport();Zufall;SaveLoadScreen.Import;Eingabe;Neuer Spielstand
+SaveLoad;src/EishockeyManager.UI/Screens/SaveLoad/SaveLoadScreen.cs;485;Spielstand ersetzen;ScreenHost.Game =;Zustand;SaveLoadScreen.Import;Eingabe;Spielstand ersetzen
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;153;Kern-Aufruf;GameState.Finance();Anlegen;ClubStatisticsScreen.Layout;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;207;Kern-Aufruf;GameState.MonthlyExpenses();Anlegen;ClubStatisticsScreen.Layout;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;207;Kern-Aufruf;GameState.MonthlyIncome();Anlegen;ClubStatisticsScreen.Layout;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;223;Kern-Aufruf;GameState.RequiredAverage();Anlegen;ClubStatisticsScreen.SideValues;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;235;Kern-Aufruf;GameState.TotalDebts();Anlegen;ClubStatisticsScreen.SideValues;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;376;Kern-Aufruf;GameState.Finance();Anlegen;ClubStatisticsScreen.Draw;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;377;Kern-Aufruf;GameState.RequiredAverage();Anlegen;ClubStatisticsScreen.Draw;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/ClubStatisticsScreen.cs;381;Kern-Aufruf;GameState.TotalDebts();Anlegen;ClubStatisticsScreen.Draw;Zeichnen;Anlegen beim ersten Zugriff
+Statistics;src/EishockeyManager.UI/Screens/Statistics/HighscoreScreen.cs;101;Kern-Aufruf;HighscoreRules.Update();Zufall;HighscoreStore.Record;Öffnen;Fehlalarm (eigene Zufallsquelle, schreibt nur die Bestenliste)
+Team;src/EishockeyManager.UI/Screens/Team/ContractsScreen.cs;202;Kern-Aufruf;GameState.SwitchToRenewalManager();Zustand;ContractsScreen.OpenNextRenewal;Eingabe+Werkzeug;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/ContractsScreen.cs;235;Kern-Aufruf;GameState.CancelRenewal();Zufall;ContractsScreen.UpdateDialog;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/ContractsScreen.cs;255;Kern-Aufruf;GameState.NegotiateRenewal();Zufall;ContractsScreen.Offer;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/ContractsScreen.cs;266;Kern-Aufruf;Contracts.Negotiate();Zufall;ContractsScreen.Offer;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;175;Kern-Aufruf;Club.ClearLineup();Zustand;LineupScreen.HandleInput;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;204;Kern-Aufruf;Club.ClickPlayerInMatch();Zustand;LineupScreen.HandleInput;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;205;Kern-Aufruf;Club.ClickPlayer();Zustand;LineupScreen.HandleInput;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;226;Feld;Club.AutoLineupEnabled =;Zustand;LineupScreen.ClickLines;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;231;Kern-Aufruf;Club.ClearLineupSlotInMatch();Zustand;LineupScreen.ClickLines;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;233;Kern-Aufruf;Club.ClearLineupSlot();Zustand;LineupScreen.ClickLines;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/LineupScreen.cs;252;Kern-Aufruf;GameState.OnLineupLeft();Zustand;LineupScreen.Leave;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;91;Kern-Aufruf;Club.SetAutoLineup();Zustand;TacticsScreen.SetAutoSetting;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;107;Kern-Aufruf;Club.CloseTactics();Zustand;TacticsScreen.Close;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;132;Kern-Aufruf;GameState.OnTacticsLeft();Zustand;TacticsScreen.Leave;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;166;Kern-Aufruf;GameState.SetTacticsBlock();Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;172;Feld;Tactics.LineChange =;Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;174;Feld;Tactics.EffortMode =;Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;176;Feld;Tactics.AttackMode =;Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;184;Kern-Aufruf;Tactics.SetMinutes();Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;191;Kern-Aufruf;Tactics.SetEffort();Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs;193;Kern-Aufruf;Tactics.SetAttack();Zustand;TacticsScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TrainingScreen.cs;96;Element;TrainingScreen._plan[] =;Zustand;TrainingScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;82;Kern-Aufruf;TransferMarket.RollBid();Zufall;TransferScreen.OpenBid;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;158;Kern-Aufruf;GameState.Finance();Anlegen;TransferScreen.Update;Eingabe;Anlegen beim ersten Zugriff
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;160;Kern-Aufruf;GameState.TalentSearchPrice();Anlegen;TransferScreen.Update;Eingabe;Anlegen beim ersten Zugriff
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;185;Kern-Aufruf;TransferMarket.Withdraw();Zustand;TransferScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;218;Kern-Aufruf;GameState.OpenUnsolicitedOffer();Zufall;TransferScreen.Update;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;237;Kern-Aufruf;Club.ApplyAutoLineup();Zustand;TransferScreen.Leave;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;247;Kern-Aufruf;TransferMarket.Bid();Zufall;TransferScreen.Confirm;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;255;Kern-Aufruf;TransferMarket.AnswerSeller();Zufall;TransferScreen.Confirm;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;258;Kern-Aufruf;TransferMarket.Offer();Zustand;TransferScreen.Confirm;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;265;Kern-Aufruf;TransferMarket.Accept();Zufall;TransferScreen.Confirm;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;270;Kern-Aufruf;TalentScout.Search();Zufall;TransferScreen.Confirm;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;273;Kern-Aufruf;GameState.AcceptUnsolicitedOffer();Zufall;TransferScreen.Confirm;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;309;Kern-Aufruf;GameState.AcceptSponsorSubsidy();Zustand;TransferScreen.AnswerSubsidy;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;339;Kern-Aufruf;TransferMarket.Sign();Zufall;TransferScreen.UpdateContract;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;353;Kern-Aufruf;TransferMarket.Withdraw();Zustand;TransferScreen.Cancel;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;356;Kern-Aufruf;TransferMarket.Decline();Zustand;TransferScreen.Cancel;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;361;Kern-Aufruf;TransferMarket.AnswerSeller();Zufall;TransferScreen.Cancel;Eingabe;Aktion
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;503;Kern-Aufruf;GameState.TransferAccount();Anlegen mit Zufall;TransferScreen.DrawAccountBar;Zeichnen;Verdacht: Anlegen mit Zufall beim Zeichnen/Öffnen
+Team;src/EishockeyManager.UI/Screens/Team/TransferScreen.cs;538;Kern-Aufruf;GameState.Finance();Anlegen;TransferScreen.DrawAccountBar;Zeichnen;Anlegen beim ersten Zugriff
+Testing;src/EishockeyManager.UI/Testing/ScreenDriver.cs;176;Kern-Aufruf;GameState.AutoNominate();Zufall;ScreenDriver.NextDay;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;98;Kern-Aufruf;OriginalImport.TryImport();Zufall;HokCompare.Import;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;118;Kern-Aufruf;GameState.OnMainMenu();Zustand;HokCompare.PlayTo;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;130;Kern-Aufruf;GameState.StartNextSeason();Zufall;HokCompare.PlayTo;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;131;Kern-Aufruf;GameState.ReturnToFirstActiveManager();Zufall;HokCompare.PlayTo;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;133;Kern-Aufruf;GameState.Continue();Zufall;HokCompare.PlayTo;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;136;Kern-Aufruf;GameState.Continue();Zufall;HokCompare.PlayTo;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokCompare.cs;139;Kern-Aufruf;GameState.OnMainMenu();Zustand;HokCompare.PlayTo;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokExport.cs;78;Kern-Aufruf;NewGame.Create();Zufall;HokExport.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokExport.cs;83;Kern-Aufruf;GameState.Continue();Zufall;HokExport.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokExport.cs;90;Kern-Aufruf;SaveGame.Load();Zustand;HokExport.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokExport.cs;94;Kern-Aufruf;OriginalExport.Export();Zufall;HokExport.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/HokImport.cs;46;Kern-Aufruf;OriginalImport.TryImport();Zufall;HokImport.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Aufstellung.cs;19;Feld;Club.AutoLineupEnabled =;Zustand;AufstellungScenarios.Lineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/BoerseStart.cs;47;Feld;Manager.Money =;Zustand;BoerseStart.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/BoerseStart.cs;48;Feld;GameState.Stocks =;Zustand;BoerseStart.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Bundestrainer.cs;32;Kern-Aufruf;GameState.AppointNationalCoach();Zustand;BundestrainerScenarios.Mode4Coach;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;21;Kern-Aufruf;GameState.SetYouthFunding();Zustand;FinanzenScenarios.YouthOriginal;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;22;Kern-Aufruf;GameState.Finance();Anlegen;FinanzenScenarios.YouthOriginal;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;23;Kern-Aufruf;YouthTeam.MoveTo();Zustand;FinanzenScenarios.YouthOriginal;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;36;Kern-Aufruf;GameState.Ads();Anlegen;FinanzenScenarios.AdvertisingOriginal;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;37;Liste;Dictionary.this[].Clear();Zustand;FinanzenScenarios.AdvertisingOriginal;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;38;Element;Dictionary.this[][] =;Zustand;FinanzenScenarios.AdvertisingOriginal;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Finanzen.cs;53;Feld;GameState.Stocks =;Zustand;FinanzenScenarios.ChartRegulator;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/KaderDreissigAblauf.cs;28;Feld;GameState.CurrentManager =;Zustand;KaderDreissigAblauf.Lineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/KaderDreissigAblauf.cs;29;Spielstand ersetzen;ScreenHost.Game =;Zustand;KaderDreissigAblauf.Lineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Live.cs;36;Feld;GameOptions.MatchSpeed =;Zustand;Live.LiveSpiel;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Live.cs;69;Feld;GameOptions.MatchSpeed =;Zustand;Live.Eingriff;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Live.cs;95;Feld;GameOptions.MatchSpeed =;Zustand;Live.Torszene;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Live.cs;96;Feld;GameOptions.LiveMode =;Zustand;Live.Torszene;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Live.cs;138;Feld;ManagerSetup.Level =;Zustand;Live.Spielende;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveRechtsklick.cs;21;Kern-Aufruf;OriginalImport.TryImport();Zufall;LiveRechtsklick.Rechtsklick;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveRechtsklick.cs;24;Spielstand ersetzen;ScreenHost.Game =;Zustand;LiveRechtsklick.Rechtsklick;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveRechtsklick.cs;26;Feld;Club.AutoLineupEnabled =;Zustand;LiveRechtsklick.Rechtsklick;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveRechtsklick.cs;27;Kern-Aufruf;Club.Undress();Zustand;LiveRechtsklick.Rechtsklick;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveRechtsklick.cs;29;Kern-Aufruf;LiveMatchDay.Begin();Zufall;LiveRechtsklick.Rechtsklick;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveRechtsklick.cs;30;Kern-Aufruf;LiveMatchDay.Step();Zufall;LiveRechtsklick.Rechtsklick;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveSeitenAufstiegEuropapokal.cs;50;Feld;Manager.ClubIndex =;Zustand;LiveSeitenAufstiegEuropapokal.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveSeitenAufstiegEuropapokal.cs;67;Feld;Manager.ClubIndex =;Zustand;LiveSeitenAufstiegEuropapokal.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveSeitenAufstiegEuropapokal.cs;73;Kern-Aufruf;GameState.Continue();Zufall;LiveSeitenAufstiegEuropapokal.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveSeitenAufstiegEuropapokal.cs;81;Kern-Aufruf;GameState.Continue();Zufall;LiveSeitenAufstiegEuropapokal.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveSeitenAufstiegEuropapokal.cs;91;Kern-Aufruf;LiveMatchDay.Begin();Zufall;LiveSeitenAufstiegEuropapokal.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveSeitenAufstiegEuropapokal.cs;93;Kern-Aufruf;LiveMatchDay.Step();Zufall;LiveSeitenAufstiegEuropapokal.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveVerschraenkt.cs;29;Kern-Aufruf;NewGame.Create();Zufall;LiveVerschraenkt.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/LiveVerschraenkt.cs;31;Spielstand ersetzen;ScreenHost.Game =;Zustand;LiveVerschraenkt.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;77;Kern-Aufruf;GameState.Finance();Anlegen;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;78;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;79;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;80;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;81;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;83;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;84;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;85;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;86;Kern-Aufruf;Stadium.SetLevel();Zustand;ManagerScenarios.Stadium;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;113;Kern-Aufruf;GameState.Finance();Anlegen;ManagerScenarios.Inbox;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;114;Kern-Aufruf;GameState.StartConstruction();Zufall;ManagerScenarios.Inbox;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;115;Kern-Aufruf;GameState.Ads();Anlegen;ManagerScenarios.Inbox;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;116;Element;Dictionary.this[][] =;Zustand;ManagerScenarios.Inbox;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Manager.cs;117;Kern-Aufruf;GameState.AcceptOffer();Zustand;ManagerScenarios.Inbox;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Mannschaft.cs;22;Feld;Club.AutoLineupEnabled =;Zustand;Mannschaft.Lineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Nationalteam.cs;31;Kern-Aufruf;GameState.AutoNominate();Zufall;Nationalteam.Tactics;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Nationalteam.cs;32;Kern-Aufruf;NationalCoach.AutoFormation();Zustand;Nationalteam.Tactics;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/PixelVerein.cs;94;Kern-Aufruf;GameState.AppointNationalCoach();Zustand;PixelVerein.CoachRows;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Saisonende.cs;26;Feld;Player.ContractYears =;Zustand;SaisonendeScenarios.SeasonEnd;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Saisonende.cs;27;Kern-Aufruf;GameState.StartNextSeasonWithRenewals();Zufall;SaisonendeScenarios.SeasonEnd;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TorszeneDauer.cs;32;Kern-Aufruf;NewGame.Create();Zufall;TorszeneDauer.TryRun;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TorszeneDauer.cs;36;Spielstand ersetzen;ScreenHost.Game =;Zustand;TorszeneDauer.TryRun;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferAngebot.cs;20;Feld;Player.UnsolicitedOffer =;Zustand;TransferAngebot.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertrag.cs;32;Element;Club.Players[] =;Zustand;TransferVertrag.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertrag.cs;33;Kern-Aufruf;Lineup.Remove();Zustand;TransferVertrag.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;26;Feld;Manager.Money =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;35;Feld;Player.Age =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;61;Feld;Manager.Money =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;67;Feld;Player.ContractYears =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;68;Feld;Player.Notice =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;72;Feld;Player.ContractYears =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/TransferVertragKaufSaisonende.cs;74;Feld;Player.Age =;Zustand;TransferVertragKaufSaisonende.Run;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Verlauf.cs;77;Kern-Aufruf;OriginalRandom.Restore();Zufall;Verlauf.Day;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;184;Kern-Aufruf;GameState.AppointNationalCoach();Zustand;Wettbewerbe.NationalTeam;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;199;Feld;Manager.Money =;Zustand;Wettbewerbe.NationalTeam;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;269;Kern-Aufruf;GameState.AutoNominate();Zufall;Wettbewerbe.NationalLineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;275;Kern-Aufruf;NationalCoach.Assign();Zustand;Wettbewerbe.NationalLineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;281;Kern-Aufruf;NationalCoach.Assign();Zustand;Wettbewerbe.NationalLineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;283;Kern-Aufruf;NationalCoach.Assign();Zustand;Wettbewerbe.NationalLineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/Wettbewerbe.cs;286;Kern-Aufruf;NationalCoach.Dress();Zustand;Wettbewerbe.NationalLineup;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/WettbewerbeVideo.cs;99;Feld;Club.League (ref/out);Zustand;WettbewerbeVideo.Slots;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/WettbewerbeVideo.cs;102;Feld;Club.League =;Zustand;WettbewerbeVideo.Slots;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/WettbewerbeVideo.cs;120;Feld;Manager.ClubIndex =;Zustand;WettbewerbeVideo.DebCupDraw;Werkzeug;Werkzeug
+Tools;src/EishockeyManager.Tools/Scenarios/WettbewerbeVideo.cs;242;Feld;Manager.ClubIndex =;Zustand;WettbewerbeVideo.European;Werkzeug;Werkzeug
