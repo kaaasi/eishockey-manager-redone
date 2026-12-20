@@ -31,7 +31,7 @@ public class AddManagerScreenTests
         d.Click(90, Row(0) + 5);
         d.Click(SetupScreen.ArrowDown(0).X + 5, SetupScreen.ArrowDown(0).Y + 3);
         d.Click(SetupScreen.ModeGlobeHit.X + 5, SetupScreen.ModeGlobeHit.Y + 5);
-        d.Click(SetupScreen.LoadButton.X + 5, SetupScreen.LoadButton.Y + 5);
+        d.Click(SetupScreen.NotebookArea.X + 5, SetupScreen.NotebookArea.Y + 5);
         Assert.Same(setup, d.Host.Current);
         Assert.Empty(setup.Setup.Managers);
         // „Los jetzt!“ ohne neuen Manager kehrt ohne Änderung zurück (Datei 0x297CA).

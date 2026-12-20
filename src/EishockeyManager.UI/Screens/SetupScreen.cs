@@ -8,7 +8,7 @@ namespace EishockeyManager.UI.Screens;
 ///
 /// Links bis zu vier Manager: Kopf → Kopfauswahl, Namensfeld → Name tippen, Logo → Vereinsauswahl.
 /// Rechts Spielmodus (Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM), Spiel-Level, Spiel-Dauer, Start-Liga, Start-Stärke,
-/// unten Notizbuch (Laden) und „Los jetzt!“.
+/// unten Notizbuch (nur Bild) und „Los jetzt!“; Laden über die Kopfzeile (<see cref="HeaderLoadHit"/>).
 /// <para>
 /// Hinzufügen-Modus (Kachel „Neuer“ im laufenden Spiel; Kern <see cref="GameState.AddManager"/>): oben die Manager des
 /// Spiels (ohne Wirkung beim Klick), darunter die neuen. [ORIGINAL] em.exe 0x28165 mit DGROUP 0x386 &gt; 0, Aufruf aus dem
@@ -44,7 +44,16 @@ public sealed class SetupScreen : Screen
     public static Rect Field(int row) => new(195, 81 + row * 28, 110, 10);
     public static Rect ArrowUp(int row) => new(310, 78 + row * 28, 10, 7);
     public static Rect ArrowDown(int row) => new(310, 87 + row * 28, 10, 7);
-    public static readonly Rect LoadButton = new(194, 194, 54, 38);
+    /// <summary>Notizbuch unten links (nur Bild, ohne Klickfläche; siehe <see cref="HeaderLoadHit"/>).</summary>
+    public static readonly Rect NotebookArea = new(194, 194, 54, 38);
+
+    /// <summary>
+    /// Kopfzeile mit dem Schriftzug: Linksklick lädt einen Spielstand. [ORIGINAL] em.exe Datei 0x28EB7–0x28F54: Ereignis 1 mit
+    /// y &lt; 33, jedes x, ruft den Laden-Dialog (0x140:0x61, Datei 0x5C3E3); vorher wird ein offenes Auswahlfenster geschlossen
+    /// (Datei 0x28ED2). Nur beim neuen Spiel (Argument der Spielvorbereitung: Spielstart Datei 0x43A61 übergibt 1, Kachel
+    /// „Neuer“ Datei 0x45755 übergibt 0). Für das Notizbuch fragt die Klickschleife (Datei 0x286AD–0x297D0) keine Fläche ab.
+    /// </summary>
+    public static readonly Rect HeaderLoadHit = new(0, 0, 320, 33);
     public static readonly Rect StartButton = new(258, 194, 57, 38);
 
     // Auswahlfenster
@@ -120,6 +129,15 @@ public sealed class SetupScreen : Screen
         if (input.LeftClick || input.Keys.Count > 0)
             _message = null;
 
+        // [APPROX] Während der Namenseingabe bleibt die Kopfzeile ohne Wirkung (der Klick beendet die Eingabe); die
+        // Namenseingabe des Originals ist nicht auf diesen Fall geprüft.
+        if (_game is null && _mode != Mode.NameEntry && input.Clicked(HeaderLoadHit))
+        {
+            _mode = Mode.Normal;
+            Host.Show(new SaveLoad.SaveLoadScreen(Host, this, SaveLoad.SaveLoadMode.Load));
+            return;
+        }
+
         switch (_mode)
         {
             case Mode.HeadPicker: UpdateHeadPicker(input); break;
@@ -190,12 +208,6 @@ public sealed class SetupScreen : Screen
                 Step(row, -1);
             else if (input.Clicked(ArrowDown(row)) || input.Clicked(Field(row)))
                 Step(row, +1);
-        }
-
-        if (input.Clicked(LoadButton))
-        {
-            Host.Show(new SaveLoad.SaveLoadScreen(Host, this, SaveLoad.SaveLoadMode.Load));
-            return;
         }
 
         if (input.Clicked(StartButton) || input.Pressed(Key.Enter))
@@ -446,7 +458,7 @@ public sealed class SetupScreen : Screen
             s.Blit(elements, new Rect(0, strip * 10, 110, 10), Field(row).X, Field(row).Y);
         }
 
-        s.Blit(elements, new Rect(113, 38, 54, 38), LoadButton.X, LoadButton.Y);
+        s.Blit(elements, new Rect(113, 38, 54, 38), NotebookArea.X, NotebookArea.Y);
     }
 
     private void DrawNameInput(Surface s)

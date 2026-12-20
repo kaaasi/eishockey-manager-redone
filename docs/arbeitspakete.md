@@ -246,8 +246,9 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   V-01–V-03; Bericht in `analyse/dosbox-verlauf.md`; Abweichungen als Issues.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, Szenario `verlauf-tag` (nur #1296 V-03).
 - **Abnahme:** Abnahme D4; Review Sonnet 5.5.
-- **Status:** offen (Go 14.12.2026); Kurzaufruf „Lokale Session“ nach Merge von `hok-tore` (Abnahme D4 braucht dessen Felder);
-  erwartete Diffs: keine; meldet `hok-tore` einen Rest, steht er im Kurzaufruf.
+- **Status:** Teil 3 fertig (16.12.2026, PR #1330): Abnahme D4 erfüllt – 8 Tage `einzeln` und `kette` 0 Felder, Rundreise
+  FILE52/TAG01–08 0, rand/lrandom gleich, Zugfolge gleich den Mitschnitten; #1296 V-01/V-03 behoben, V-02 widerlegt; wartet auf
+  Review.
 
 ### Spur `p3-reste` – gesammelte P3 (Welle 3)
 
@@ -258,7 +259,17 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   `docs/analyse/spiel-zuege.md` – `p3-reste` ändert dort nur die genannten Stellen und rebaset nach dem Merge von `hok-tore`;
   `MatchEngine*` und `MatchGate.cs` nicht.
 - **Abnahme:** je Punkt Test oder Begründung; `--schnell`.
-- **Status:** offen (Go 14.12.2026, Start nach Merge von `hok-felder-3`).
+- **Status:** fertig – Review, PR #1325, Fortsetzung 2 von 3. Erledigt: #1308 (Test Favorit, Rückschaltprobe rot), #1315 (am
+  Stand `main` nicht mehr reproduzierbar: Rundreise ohne `KnownLoss`-Ausnahme gleich; Ausnahme entfernt, Test ergänzt), #1272
+  P3-1/P3-2 (schon in `be61e15`), #1272 P3-3 (Liga-Strafminuten FILE02 → FILE03 nur noch 3σ, ohne 8-%-Klausel), #1187 (Laden
+  über die Kopfzeile y < 33, Notizbuch ohne Wirkung; em.exe Datei 0x28EB7), #1305 Hauptpunkt (Faktor des Menüs Datei 0x55350 nach
+  dem Laden am Markierungstag), #1221 Punkte 1–4
+  (Punkt 4: Platz der Minute-60-Seite nach dem Spieltag, 0x50B45 mit laufenden Ständen), P3-1/P3-2 aus
+  `docs/reviews/2026-12-16-hok-tore.md` (Test „nur Managerpaarung“, Machbarkeitsprüfungen der Saaten). Offen: #1305 WM-Schleife
+  (Faktor im Menü des Bundestrainers, Datei 0x555A3 → 0x44E3F belegt; Fix mit Test in `e4b4180`, zurückgenommen: verschiebt den
+  Zufall im Modus 4, 7 fremde Saat-/Sollwerttests rot – eigener Teil) und „nur
+  Weltkugel“ nach dem Laden (Datei 0x54CEE → 0x553FF mit Würfen 0x554FD–0x55557 vor dem Menü, ohne Messung nicht geändert),
+  #1189, #1288 (lokale Session, PR #1328).
 
 ### Spur `hok-tore` – Tor- und Spielzähler in der HOK (Welle 3, #1317, R32-E3 = B)
 

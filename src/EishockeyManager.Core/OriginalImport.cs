@@ -184,6 +184,10 @@ public sealed partial class GameState
         {
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
             game.DropAutoLineupResidue(managersOnly: true);
+            // [ORIGINAL] Datei 0x55332–0x55350: Menü 0x44E22(0xFF) für den gesicherten Manager am Zug; sein Funktionsanfang zieht
+            // den Faktor (Datei 0x44E3F) ohne Bedingung.
+            using (Draws.Scope(DrawScopes.MainMenu))
+                game.DrawContractTurnFactor();
         }
         else
             game.ResumeTurnAfterLoad();

@@ -10,7 +10,7 @@
   Ausgangsstand von Tag k: -Modus einzeln (Vorgabe) nimmt TAG(k−1) des Originals – jeder Tag für sich, Abweichungen häufen
   sich nicht –, -Modus kette den eigenen Export des Vortags.
   Dazu je Tag die Rundreise desselben Ausgangsstands ohne Tag (laden, sichern, exportieren, Diff gegen den Ausgangsstand): Zeilen
-  des Tagesvergleichs an Stellen, die schon die Rundreise zeigt, sind keine Abweichung des Tages.
+  des Tagesvergleichs, die die Rundreise an derselben Stelle mit demselben Remake-Wert zeigt, sind keine Abweichung des Tages.
   Ergebnis im Ausgabeordner: vergleich.txt (je Tag Datum, Zustand der Ströme nach dem Laden und nach dem Tag – im Original mit
   ablauf.ps1 -Ablauf tag-zustand zu messen –, Zahl der abweichenden Felder, davon neu, Felder der Rundreise, erste neue Zeile), je Tag tagNN\ mit diff.txt, neu.txt, rundreise.txt, zuege.txt (Zugprotokoll des Tags), TAGNN.HOK.
   Nur Rechner, kein DOSBox; Windows PowerShell 5.1 und .NET SDK. Bericht: docs/analyse/dosbox-verlauf.md.
@@ -91,8 +91,15 @@ function Export-Hok([string]$Ems, [string]$Hok) {
     if ($r.Code -ne 0) { throw "hok export gescheitert ($Ems): $($r.Text -join ' ')" }
 }
 
-# Stelle einer Diff-Zeile (Block, Satz, Bereich, Feld) ohne die Werte.
+# Stelle einer Diff-Zeile (Block, Satz, Bereich, Feld) und Wert des Remakes (rechts des Pfeils). Eine Zeile des Tags ist nur dann
+# keine Abweichung des Tags, wenn die Rundreise an derselben Stelle denselben Remake-Wert zeigt; ändert der Tag den Wert dort, ist
+# sie neu (sonst wäre „neu“ nur eine Untergrenze).
 function Get-Place([string]$Line) { $i = $Line.IndexOf(': '); if ($i -lt 0) { $Line } else { $Line.Substring(0, $i) } }
+function Get-Key([string]$Line) {
+    $i = $Line.LastIndexOf(' → ')
+    $value = if ($i -lt 0) { '' } else { $Line.Substring($i + 3).Trim() }
+    return (Get-Place $Line) + "`t" + $value
+}
 
 # Abweichende Felder einer Ausgabe von hok diff (ohne Summenzeile).
 function Get-Fields([string[]]$Text) { @($Text | Where-Object { $_ -match ' → ' }) }
@@ -116,7 +123,7 @@ foreach ($d in $days) {
     $round = Invoke-Emtool @('hok', 'diff', $source, $basisHok) (Join-Path $dir 'rundreise.txt')
     $known = @{}
     $roundFields = Get-Fields $round.Text
-    foreach ($l in $roundFields) { $known[(Get-Place $l)] = $true }
+    foreach ($l in $roundFields) { $known[(Get-Key $l)] = $true }
 
     # Tag
     $info = Invoke-Day $source $d.Uhr $dir
@@ -126,7 +133,7 @@ foreach ($d in $days) {
     $diff = Invoke-Emtool @('hok', 'diff', $d.Datei, $hok) (Join-Path $dir 'diff.txt')
     if ($diff.Code -gt 1) { throw "hok diff gescheitert (Tag $nn): $($diff.Text -join ' ')" }
     $fields = Get-Fields $diff.Text
-    $new = @($fields | Where-Object { -not $known.ContainsKey((Get-Place $_)) })
+    $new = @($fields | Where-Object { -not $known.ContainsKey((Get-Key $_)) })
     Set-Content -Encoding UTF8 (Join-Path $dir 'neu.txt') $new
     $date = if ($info -match '→ ([^;]+);') { $Matches[1].Trim() -replace '\s+', ' ' } else { '?' }
     $state = if ($info -match 'Laden (rand 0x[0-9A-F]+, lrandom -?\d+)') { $Matches[1] } else { '?' }

@@ -165,6 +165,49 @@ public class MatchPreparationTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Favorit des Spiels (Vereinsfeld 0x2C Bit 7): [ORIGINAL] Datei 0x8365/0x83D6–0x83EC vergleicht 2 · Stärke des eigenen Satzes
+    /// mit 2 · Stärke des Gegners, <c>cmp si,dx; jnl</c> setzt das Bit bei eigene ≥ Gegner – auch beim Gast, dessen eigene Stärke
+    /// gegen den neuen Grundwert des Heimvereins gemessen wird. Die Erwartung kommt aus den unabhängig berechneten Stärken, nicht
+    /// aus den Feldern der Vorbereitung; die umgekehrte Bedingung (<c>&lt;</c>) lässt jede Paarung mit ungleicher Stärke kippen.
+    /// </summary>
+    [GameDataFact]
+    public void MatchFavorite_FollowsStrengthComparison_HomeAndAway()
+    {
+        var game = Import("FILE02", 1);
+        var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
+        var clubs = game.Clubs.Where(c => c.Index < 52 && !managed.Contains(c.Index) && c.Players.Count > 0).Take(12).ToList();
+        var keep = typeof(MatchEngine).GetMethod("KeepMatchFields", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        int homeFavorites = 0, homeUnderdogs = 0, awayFavorites = 0, awayUnderdogs = 0;
+        foreach (var home in clubs)
+        {
+            foreach (var away in clubs.Where(c => c != home))
+            {
+                home.Tactics.RecordMatchFields(70, 6);
+                away.Tactics.RecordMatchFields(30, 0);
+                var h = MatchEngine.LiveTeamOf(game, home, away, managed: false, managerMatch: false);
+                var a = MatchEngine.LiveTeamOf(game, away, home, managed: false, managerMatch: false);
+                int Strength(LiveTeam t, int fieldEffort) => OriginalMatch.TeamStrength(
+                    OriginalMatch.LineValues(t.Defense, 0, false, 0, t.LineEnergy(0, 0), fieldEffort, inMatch: true),
+                    OriginalMatch.LineValues(t.Attack, 0, true, 0, t.LineEnergy(1, 0), fieldEffort, inMatch: true), 1, 0, t.ClubForm);
+                var hs = Strength(h, 70);
+                var @as = Strength(a, 30);
+
+                MatchEngine.PrepareMatch(game, home, away, h, a);
+                var hsNew = Strength(h, h.Effort);
+                keep.Invoke(null, [game, home, h]);
+                keep.Invoke(null, [game, away, a]);
+
+                Assert.Equal(hs >= @as, home.Tactics.MatchFavorite);
+                Assert.Equal(@as >= hsNew, away.Tactics.MatchFavorite);
+                if (home.Tactics.MatchFavorite) homeFavorites++; else homeUnderdogs++;
+                if (away.Tactics.MatchFavorite) awayFavorites++; else awayUnderdogs++;
+            }
+        }
+        Assert.True(homeFavorites > 0 && homeUnderdogs > 0 && awayFavorites > 0 && awayUnderdogs > 0,
+            $"Probe ohne beide Ausgänge: Heim {homeFavorites}/{homeUnderdogs}, Gast {awayFavorites}/{awayUnderdogs}");
+    }
+
+    /// <summary>
     /// Ein Spiel ohne Manager hält Einsatz und Angriff fest (Vereinsfelder 0x26/0x2C bleiben stehen): Grundwert 40/60, Angriff
     /// unverändert aus dem letzten Spiel; Speichern und Laden behält beide Werte. Der Gast hat den exakten Wert aus dem Vergleich
     /// mit dem schon geschriebenen Grundwert des Heimvereins (Datei 0x36D12/0x36D49); die Paarung ist so gewählt, dass die

@@ -49,7 +49,8 @@ Alle Bildschirme lassen sich ohne Fenster als PNG erzeugen: `ehm-tools screensho
 * Rechts: **Spielmodus** (DEB-Pokal an/aus, Europapokal + WM an/aus), **Spiel-Level** (Schwierigkeit 0–3),
   **Spiel-Dauer** (1, 3, 5 Saisons oder unbegrenzt), **Start-Liga**, **Start-Stärke** (oberes Drittel, Mittelfeld,
   Abstiegskampf) – jeweils mit ▲▼ (y = 79, 107, 135, 163) oder Klick ins Feld. Level, Liga und Stärke gelten je Manager.
-* Unten: Notizbuch = Spielstand laden, „Los jetzt!“ = Start.
+* Unten: Notizbuch (nur Bild, ohne Wirkung), „Los jetzt!“ = Start. Spielstand laden: Linksklick auf die Kopfzeile (y < 33)
+  mit dem Schriftzug (em.exe Datei 0x28EB7, Handbuch S. 10; nur beim neuen Spiel).
 ### Hauptmenü / Wochenübersicht
 * Titelleiste `kb\20`, darunter die Infoleiste (1,21)–(319,75): Datum, Manager, Verein; Kasten (5,33,102×40) mit der
   Tabellenkurve (gelb = eigener Verein, weiß = nächster Gegner) bzw. „Vor dem ersten Spieltag.“; Symbole für Wettbewerb und
