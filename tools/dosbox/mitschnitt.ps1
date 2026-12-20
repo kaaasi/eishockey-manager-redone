@@ -63,6 +63,27 @@ public static class EmTrace {
   [DllImport("kernel32.dll")] static extern IntPtr VirtualQueryEx(IntPtr h, IntPtr addr, out MBI mbi, IntPtr len);
   [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr h, IntPtr addr, byte[] buf, IntPtr n, out IntPtr read);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  // Ziel der Debugger-Befehle: das Konsolenfenster des Prozesses (Klasse ConsoleWindowClass, Titel erst der Pfad von DOSBox,
+  // im Debugger „PDCurses“). MainWindowHandle ist je nach Startreihenfolge das Spielfenster (SDL_app); nur ohne Treffer
+  // dient es als Rückfall.
+  static IntPtr DebuggerWindow(Process p) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows((h, l) => {
+      uint q; GetWindowThreadProcessId(h, out q);
+      if (q != (uint)p.Id || !IsWindowVisible(h)) return true;
+      var sb = new StringBuilder(256); GetWindowText(h, sb, 256);
+      var cl = new StringBuilder(256); GetClassName(h, cl, 256);
+      if (sb.ToString() != "PDCurses" && cl.ToString() != "ConsoleWindowClass") return true;
+      found = h; return false;
+    }, IntPtr.Zero);
+    return found != IntPtr.Zero ? found : p.MainWindowHandle;
+  }
 
   static IntPtr proc; static long regs; static long ram; static IntPtr win;
   public static StreamWriter Log;
@@ -135,7 +156,7 @@ public static class EmTrace {
     while (ram == 0) {
       if (p.HasExited) { Say("DOSBox beendet, bevor EM.EXE geladen war"); return 2; }
       if (sw.Elapsed.TotalSeconds > 90) { Say("Programmbild von EM.EXE nicht gefunden"); return 2; }
-      p.Refresh(); win = p.MainWindowHandle;
+      p.Refresh(); win = DebuggerWindow(p);
       if (regs == 0 && win != IntPtr.Zero) regs = p.MainModule.BaseAddress.ToInt64() + regsOffset;
       long addr = 0; MBI m;
       while (ram == 0 && VirtualQueryEx(proc, new IntPtr(addr), out m, new IntPtr(Marshal.SizeOf(typeof(MBI)))) != IntPtr.Zero) {
@@ -199,6 +220,8 @@ public static class EmTrace {
     }
     Say(String.Format("Halt im Debugger nach {0} ms, BIOS-Uhr {1}", halt.ElapsedMilliseconds, U32(0x46C)));
     var set = new bool[4];
+    win = DebuggerWindow(p);
+    Say(String.Format("Debugger-Fenster 0x{0:X}", win.ToInt64()));
     Command(String.Format("BP {0:X4}:{1:X4}", load, bpOff[0])); set[0] = true;
     int srands = 0; bool armed = false;
     // Speicher-Haltepunkte: Adresse je Zeile; ein Fernzeiger wird beim Setzen gelesen (Speicher liegt dann schon).

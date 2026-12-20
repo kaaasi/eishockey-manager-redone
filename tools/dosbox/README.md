@@ -14,6 +14,12 @@ Klicken von Hand. Bericht mit Laufzeiten und Grenzen: [docs/analyse/dosbox-probe
 - Spielstand mit DOS-Namen 8.3 (z. B. `EXPORT44.HOK`).
 - **Während des Laufs Maus und Tastatur nicht anfassen** und kein Fenster in den Vordergrund holen: Das Skript spielt Maus
   und Tasten per `SendInput` ein, das DOSBox-Fenster muss vorn bleiben (verliert es den Fokus, bricht der Lauf mit Meldung ab).
+- **Aus einem eigenen PowerShell-Fenster starten**, das der Nutzer selbst geöffnet hat. Aus einem Agenten (z. B. Claude Code,
+  auch über dessen Terminal-Bereich) greift die Vordergrundsperre von Windows: DOSBox kommt nicht nach vorn, der Lauf bricht
+  mit „Fokus verloren“ ab. Agenten geben den fertigen Befehl aus, der Nutzer startet ihn.
+- `Start-EmGame` startet `dosbox.exe` mit `--noconsole` (ohne Log-Konsole; sie läge sonst vorn oder würde als Spielfenster
+  genommen) und nimmt als Spielfenster das sichtbare Fenster des Prozesses außer der Konsole, sobald es eine Client-Fläche hat
+  und 0,5 s besteht. Der Debugger-Build (`-Mitschnitt`) behält die Konsole, dort läuft der Debugger.
 
 ## Aufruf
 
