@@ -398,6 +398,8 @@ public sealed partial class GameState
     /// <summary>Stellen in <see cref="FinishSeason"/>, an denen <see cref="SeasonEndObserver"/> gerufen wird (nur Tests).</summary>
     internal enum SeasonEndCheckpoint
     {
+        /// <summary>Nach den Titeln, vor den Kennungen bester Torhüter und Topscorer (Datei 0x5576B–0x55791).</summary>
+        SinglePremiums,
         /// <summary>Nach der Ewigen Tabelle, vor der großen Wanderung (Datei 0x56448).</summary>
         Drift,
         /// <summary>Nach der Wanderung, vor den 40 Würfen der Länder (Datei 0x5644E, 0x35EE3–0x35FC9).</summary>
@@ -422,6 +424,13 @@ public sealed partial class GameState
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, this);
+        // [ORIGINAL] Kennungen bester Torhüter und Topscorer: 0xC8:0x20(1) = 0x25E30 für jeden Manager (Datei 0x5576B–0x55791,
+        // Ergebnis in [bp-0x12 + 2 · Manager]) vor dem Saisonwechsel der Jugendteams, dem Austausch und dem Fenster
+        // „Saisonende“ – also vor jeder Jugend am Saisonende. Ein Jugendspieler, der einen freien Poolplatz übernimmt, behält dessen
+        // Saisonstatistik (0x06D7F schreibt Pool +0x1B/+0x1C/+0x1F nicht, 0x42CB1 kopiert sie in den Kaderplatz;
+        // tools/reverse-engineering/abgleich/r33_jugend_poolplatz.py); die Kennungen der späteren Manager hängen davon nicht ab.
+        var rankingPremiums = Managers.ToDictionary(m => m, RankingPremiumEvents);
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.SeasonEndYouth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
@@ -522,7 +531,7 @@ public sealed partial class GameState
                 }
             }
             // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
-            events.AddRange(SeasonEndSinglePremiums(record, manager, league));
+            events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums[manager]));
             var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
             var premium = SeasonPremium(league, rank, premiumEvents);
             // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.

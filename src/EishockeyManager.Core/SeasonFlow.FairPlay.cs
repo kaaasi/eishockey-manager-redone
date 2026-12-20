@@ -53,14 +53,22 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Einzelprämien eines Managers am 29. April: Torhüter und Topscorer der alten Liga (<see cref="SinglePremiumEvents"/>),
-    /// Fair-Play über die neue Liga (<see cref="FairPlayPremiumWinner"/>), Reihenfolge des Fensters (Datei 0x27184–0x2725D).
+    /// Kennungen bester Torhüter und Topscorer eines Managers in der Liga seines Vereins (alte Liga), am 29. April vor jeder Jugend
+    /// am Saisonende berechnet (<see cref="SinglePremiumEvents"/> ohne Fair-Play; [ORIGINAL] 0x25E30 je Manager, Datei 0x5576E).
     /// </summary>
-    private IEnumerable<SeasonEvent> SeasonEndSinglePremiums(SeasonRecord record, Manager manager, League league)
+    private IReadOnlyList<SeasonEvent> RankingPremiumEvents(Manager manager) =>
+        SinglePremiumEvents(manager, Clubs[manager.ClubIndex].League ?? League.Oberliga)
+            .Where(e => e != SeasonEvent.FairPlay).ToList();
+
+    /// <summary>
+    /// Einzelprämien eines Managers am 29. April: Torhüter und Topscorer der alten Liga aus den vorab berechneten Kennungen
+    /// <paramref name="rankingPremiums"/> (<see cref="RankingPremiumEvents"/>), Fair-Play über die neue Liga
+    /// (<see cref="FairPlayPremiumWinner"/>), Reihenfolge des Fensters (Datei 0x27184–0x2725D).
+    /// </summary>
+    private IEnumerable<SeasonEvent> SeasonEndSinglePremiums(SeasonRecord record, Manager manager, IReadOnlyList<SeasonEvent> rankingPremiums)
     {
-        foreach (var e in SinglePremiumEvents(manager, league))
-            if (e != SeasonEvent.FairPlay)
-                yield return e;
+        foreach (var e in rankingPremiums)
+            yield return e;
         if (FairPlayPremiumWinner(record, manager.ClubIndex) == manager.ClubIndex)
             yield return SeasonEvent.FairPlay;
     }
