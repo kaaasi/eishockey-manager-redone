@@ -120,7 +120,9 @@ public sealed partial class WorldCup : ISeasonCompetition
     /// <summary>
     /// Saisonwechsel: Gruppen aus der Länderreihenfolge, die am 29. April gemischt wurde (<see cref="MixForNextSeason"/>; A825, Spur
     /// national). [ORIGINAL] Der WM-Start 0x30E7B(0) beim Saisonwechsel (Datei 0x565F6) würfelt nicht.
-    /// [REMAKE] Fehlt die Mischung (Spielstand vor Schema 55 oder Import nach dem 29. April), mischt das Remake hier wie bisher.
+    /// [APPROX] Fehlt die Mischung (Import eines nach dem 29. April gesicherten Original-Stands), mischt das Remake hier aus dem
+    /// rand-Strom; das Original mischt nur am 29. April (Datei 0x5644E). Ob ein solcher Stand die schon gemischte Folge trägt, ist
+    /// nicht belegt.
     /// </summary>
     public void StartSeason(GameState game)
     {

@@ -162,6 +162,7 @@ public class TabelleNachSpieltagTests
         Assert.Equal(2, game.PlayedMatchDays);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
     }
+
     /// <summary>
     /// Laden und Sichern sind aus der Seitenfolge nach dem Spieltag nicht erreichbar: [ORIGINAL] Die Tabelle nach dem Spieltag
     /// schließt nur mit dem Rechtsklick (Datei 0x501B6, Mausereignis 3); Laden und Sichern gibt es nur als Kachel im Hauptmenü.

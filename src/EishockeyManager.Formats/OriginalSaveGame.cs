@@ -12,7 +12,14 @@ namespace EishockeyManager.Formats;
 public sealed record OriginalSaveBlock(string Name, int Address, int Length, bool Far, bool IsChecksum, string Meaning);
 
 /// <summary>Eintrag im Klartextkopf: ein Manager mit Start-Liga, Name und Vereinsname.</summary>
-public sealed record OriginalSaveManagerHeader(int StartLeague, bool OnlyWorldMode, string Name, string Club);
+public sealed record OriginalSaveManagerHeader(int StartLeague, bool OnlyWorldMode, string Name, string Club)
+{
+    /// <summary>
+    /// Nur Schreiben: das ganze Vereinsfeld (19 Byte samt Rest hinter dem Nullbyte), sonst <see cref="Club"/> mit Nullbytes.
+    /// [ORIGINAL] Die Sicherung kopiert 0x13 Byte aus dem Vereinssatz des Managers (Datei 0x5B5FF–0x5B632, far DGROUP 0x9657).
+    /// </summary>
+    public byte[]? ClubBytes { get; init; }
+}
 
 /// <summary>Ein belegter Kaderplatz (Platz 0x34 Byte) mit dem verknüpften Pool-Spieler.</summary>
 /// <param name="Slot">Platz 0–28.</param>

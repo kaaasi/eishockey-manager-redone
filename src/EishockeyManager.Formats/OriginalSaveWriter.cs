@@ -90,7 +90,7 @@ public sealed class OriginalSaveWriter
             header[at] = (byte)Managers[m].StartLeague;
             header[at + 1] = (byte)(Managers[m].OnlyWorldMode ? 1 : 0);
             Name(Managers[m].Name).CopyTo(header, at + 2);
-            Name(Managers[m].Club).CopyTo(header, at + 0x15);
+            (Managers[m].ClubBytes is { Length: NameLength } club ? club : Name(Managers[m].Club)).CopyTo(header, at + 0x15);
         }
         OriginalSaveGame.Version.CopyTo(header.AsSpan(0xB0));
         BitConverter.GetBytes(SaveId).CopyTo(header, 0xB4);
