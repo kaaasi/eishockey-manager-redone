@@ -80,7 +80,6 @@ Wert). Stand Fortsetzung 2 (16.12.2026):
   - Tag 7, C313 +0x04: der Bandenwurf steht bei jeder Angebotsart (`FinanceSponsors.cs`).
 - Beide Tore in derselben Verlängerungsminute: Ereignis und Schützenzähler des Heimtors bleiben wie im Original (0xA484 läuft für
   beide Seiten, nur 0x36AAA lässt das Heimtor im Endstand weg; `MatchEngine.Minutes.cs`).
-- Offen (beleg-strittig, nicht im Verlauf FILE52): WM-Torhüterminuten und -Gegentore des Bundestrainers. Der WM-Lauf ruft 0x36B5D
-  mit Ligamaske 0 (Datei 0x30F58–0x30F65), 0x874D läuft nur im Ligateil (Datei 0x37F8B), 0xA3F7 nur bei Code 7 – danach zählte
-  das Original keine; `NationalCountersTests.WorldCup_CreditsTheNationalLineup` (A412) verlangt sie. Umstellung bricht dazu drei
-  weitere fremde Tests über geänderten Zufall; Entscheidung offen.
+- WM-Torhüterminuten und -Gegentore des Bundestrainers (nicht im Verlauf FILE52): Das Original zählt keine. Der WM-Lauf ruft
+  0x36B5D mit Ligamaske 0 (Datei 0x30F58–0x30F65), 0x874D läuft nur im Ligateil (Datei 0x37F8B), 0xA3F7 nur bei Code 7. DOSBox-Beleg
+  FILE18 → WM-Tag 1 in `wm-torhueter.md`; das Remake bucht sie seitdem nicht mehr (`MatchEngine.National.cs`).

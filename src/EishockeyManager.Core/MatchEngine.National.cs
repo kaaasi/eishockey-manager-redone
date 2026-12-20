@@ -212,14 +212,15 @@ public static partial class MatchEngine
     /// bzw. +1 des Platzes aus 0x378C5 (Datei 0x35B7D–0x35B8E). Die Vereinsplätze der Spieler bleiben unberührt; am Spieler selbst
     /// (Poolfelder) zählen nur Tore +0x1B (Datei 0x542C1–0x542F0) und Vorlagen +0x1F (Datei 0x5424E–0x5427A).
     /// [ORIGINAL] Das Remake führt (A412) den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
-    /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen, Gegentore und
-    /// Minuten des Torhüters am Spieler im Verein/Pool (Poolfelder +0x1F). [APPROX] Das Spielerfeld Tore +0x1B führt das Remake nicht
-    /// getrennt (siehe <c>CreditLineup</c>); Gegentore stehen im Remake am Spieler (Poolfeld +0x1B des Torhüters nicht gelesen).
+    /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen am Spieler im
+    /// Verein/Pool (Poolfeld +0x1F). Torhüterminuten und Gegentore zählt der WM-Lauf nicht (Satz 5 +0x03 und Poolfelder +0x1B/+0x1F
+    /// des Torhüters bleiben, DOSBox-Lauf FILE18 → WM-Tag 1). [APPROX] Das Spielerfeld Tore +0x1B führt das Remake nicht getrennt
+    /// (siehe <c>CreditLineup</c>).
     /// Wie jede Abrechnung 0x544C0 begrenzt sie danach die Belastung der Plätze.
     /// </summary>
     /// <param name="countGames">false, wenn die Spiele schon beim Spielbeginn und beim Aufstellen im Spiel gezählt sind (S07 A874,
     /// <c>MatchEngine.LiveCredit.cs</c>).</param>
-    internal static void CreditWorldCupSquad(NationalCoach coach, int against, int side, MatchReport report, bool countGames = true)
+    internal static void CreditWorldCupSquad(NationalCoach coach, int side, MatchReport report, bool countGames = true)
     {
         // [ORIGINAL] Kaderplatzschleife Datei 0x548A8–0x549BB über alle Plätze des Satzes 5: Belastung auf 50 … 150 (0x549A2).
         TrainingRules.ClampStrain(coach.Squad.Select(m => m.Player));
@@ -227,12 +228,8 @@ public static partial class MatchEngine
         if (countGames)
             foreach (var p in national.Players)
                 p.CountGame(CompetitionSlot.Europe); // +0x08/+0x20 (Datei 0x5494C–0x5499E, Wettbewerb 8)
-        if (national.Goalkeeper is { } goalie)
-        {
-            var keeper = coach.SourceOf(goalie);
-            keeper.GoalsAgainst += against;
-            keeper.GoalieMinutes += report.Overtime ? 70 : 60;
-        }
+        // [ORIGINAL] Keine Torhüterwerte: Der WM-Lauf ruft 0x36B5D mit Ligamaske 0 (Datei 0x30F58–0x30F65, 0x3101C–0x3102B);
+        // Minuten zählt 0x874D nur im Ligateil (Datei 0x37F8B), Gegentore 0xA3F7 nur bei Wettbewerbscode 7 (Datei 0x0A3FD).
         foreach (var e in report.Events)
         {
             if (e.Side != side)
