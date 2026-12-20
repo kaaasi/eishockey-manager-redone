@@ -2,7 +2,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Kleine eingebaute Schrift (6 × 11 Pixel, ASCII und deutsche Umlaute) für die Meldung, wenn der Spielordner fehlt: Die Schriften
-/// des Spiels liegen in <c>em.exe</c> und stehen dann noch nicht zur Verfügung. [APPROX] Remake-Erweiterung, kein Bildschirm des
+/// des Spiels liegen in <c>em.exe</c> und stehen dann noch nicht zur Verfügung. [REMAKE] Remake-Erweiterung, kein Bildschirm des
 /// Originals; die Glyphen sind aus DejaVu Sans Mono (freie Bitstream-Vera-Lizenz, Ableitungen erlaubt) in 6 × 11 Pixel gerastert
 /// und enthalten keine Originaldaten.
 /// </summary>

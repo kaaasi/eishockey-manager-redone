@@ -140,7 +140,7 @@ public sealed partial class GameState
     {
         if (amount <= 0 || borrower == lender)
             return null;
-        // [APPROX] Erweiterung Netzwerkmodus (E2), im Original gibt es keine Anfrage; Wortlaut aus „Geld an … verleihen (2.5%).“ gebildet.
+        // [REMAKE] Erweiterung für den Netzwerkmodus, im Original gibt es keine Anfrage; Wortlaut aus „Geld an … verleihen (2.5%).“ gebildet.
         return Post(Managers[lender], new Message
         {
             Kind = MessageKind.LoanRequest,

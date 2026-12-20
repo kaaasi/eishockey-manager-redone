@@ -320,7 +320,7 @@ public enum NegotiationResult
 /// Gehälter und Vertragsverhandlung. Verhandlung nach em.exe 0x4A1DB/0x49A3B (<see cref="ContractRules"/>,
 /// <see cref="Negotiate"/>). Startgehalt der Manager-Kader und Gehalt nach einem Kauf = Wert(Gehalt) (<see cref="ValueSalary"/>), nach
 /// einer Leihe Wert(Gehalt) · random(90, 115) / 100 (<see cref="LoanSalary"/>, A118), nach der Talentsuche Wert(Gehalt) · 80 / 100
-/// (<c>FinanceTalent.cs</c>). [APPROX] Nur Spieler der Computervereine tragen <see cref="Demand"/> (A120): Computervereine haben im
+/// (<c>FinanceTalent.cs</c>). [REMAKE] Nur Spieler der Computervereine tragen <see cref="Demand"/> (A120): Computervereine haben im
 /// Original keine Kaderplätze und damit kein Gehalt (Poolsatz 0x21 Byte ohne +0x28); ihr Gehalt bucht nichts.
 /// </summary>
 public static class Contracts
@@ -339,7 +339,7 @@ public static class Contracts
     /// <summary>Kleinster erlaubter Betrag. Im Video springt eine Eingabe von 0 DM auf 1 DM.</summary>
     public const int MinSalary = 1;
 
-    /// <summary>[APPROX] Prämie in Prozent des Gehalts, wenn eine Versicherung ohne bekannten Betrag gesetzt wird
+    /// <summary>[REMAKE] Prämie in Prozent des Gehalts, wenn eine Versicherung ohne bekannten Betrag gesetzt wird
     /// (<see cref="Player.Insured"/>, Aufrufer ohne Spielstand; früher auch Migration älterer Spielstände). Das Original kennt nur
     /// den Betrag +0x30.</summary>
     public const int LegacyInsurancePercent = 10;
@@ -352,7 +352,7 @@ public static class Contracts
 
     /// <summary>
     /// Gehalt eines Spielers eines Computervereins aus Stärke und Talent, auf 100 DM gerundet; Torhüter verdienen ein Viertel mehr.
-    /// [APPROX] Ohne Gegenstück im Original (A120): Computervereine haben dort keine Kaderplätze und kein Gehaltsfeld; das Remake braucht
+    /// [REMAKE] Ohne Gegenstück im Original (A120): Computervereine haben dort keine Kaderplätze und kein Gehaltsfeld; das Remake braucht
     /// einen Wert für den Vertrag (Anzeige, Leihvertrag des Stammvereins), Geld bewegt er nicht. Kaderplätze der Manager bekommen stets
     /// Wert(Gehalt) (<see cref="ValueSalary"/>, <see cref="LoanSalary"/>, Talentsuche). Feldspieler der Stärke 35 liegen bei
     /// 900–1.300 DM, Torhüter bei 1.100–1.600 DM.

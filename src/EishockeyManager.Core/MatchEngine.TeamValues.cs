@@ -52,7 +52,7 @@ public static partial class MatchEngine
     /// [ORIGINAL] A105/A836: Byte 1 (Sturm) ist bei den Europapokal-Gegnern (Index ab 64) eigen (kb\23.vga 0x16C, z. B. 79/72);
     /// der Lader nimmt es für den Sturm (Datei 0x2F004–0x2F009: Byte <c>[bp−0x8] + si</c>, si = Teil). Das Remake führt die
     /// Teamwerte als Abweichung von <see cref="Club.Strength"/> (Byte 0); die Sturmwerte enthalten deshalb Byte 1 − Byte 0
-    /// (bei den Vereinen 0 … 63 sind beide gleich). [APPROX] Ohne Datenbankbytes (Rückfall <see cref="EnsureTeamValues"/>,
+    /// (bei den Vereinen 0 … 63 sind beide gleich). [REMAKE] Ohne Datenbankbytes (Rückfall <see cref="EnsureTeamValues"/>,
     /// Aufbauten ohne <see cref="NewGame.Create"/>) gilt Byte 0 auch für den Sturm.
     /// [ORIGINAL] Zeitpunkt (A106): einmal beim Programmstart, Datei 0x439BB <c>call 0xE0:0x75</c> in 0x437D5,
     /// vor der Spielvorbereitung 0x28165 (Datei 0x43A61); danach wandern Kondition, Technik und Form mit
@@ -61,7 +61,7 @@ public static partial class MatchEngine
     /// Vereinswahl (<see cref="StartGame"/> schließt den Spielstart ab). Beim Laden eines Spielstands gibt 0x28165 AL ≠ 0 zurück,
     /// Datei 0x43A6E springt über die Wanderung des Spielstarts nach 0x43AE2: die Werte des Laders werden durch die gesicherten
     /// Vereinssätze ersetzt (Spielstände des Remakes ab Schema 12 führen <see cref="Club.TeamValues"/>; HOK-Import 0x18–0x1D).
-    /// [APPROX] Ältere Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/> ziehen sie
+    /// [REMAKE] Ältere Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/> ziehen sie
     /// weiterhin beim ersten Bedarf (<see cref="EnsureTeamValues"/>).
     /// </summary>
     public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom);
@@ -218,7 +218,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// [APPROX] Rückfall für Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/>: zieht
+    /// [REMAKE] Rückfall für Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/>: zieht
     /// die Teamwerte, falls ein Verein des Spielstands noch keine hat (siehe <see cref="LoadTeamValues(GameState)"/>), und
     /// wendet die Wanderung des Spielstarts an (<see cref="DriftTeamValues"/>). Neue Spiele haben sie ab dem Spielstart.
     /// [ORIGINAL] Im Modus „nur Weltkugel“ trägt der Vereinssatz des Managervereins das Land (Regel 1 der Feldkarte). Der
@@ -232,7 +232,7 @@ public static partial class MatchEngine
         if (!game.Clubs.Any(c => c.TeamValues is null && !(game.WorldOnly && game.IsClubManaged(c.Index))))
             return;
         LoadTeamValues(game);
-        // [ORIGINAL] Wanderung des Spielstarts (0x43A73, Modus 10); [APPROX] hier erst beim ersten Bedarf (siehe oben).
+        // [ORIGINAL] Wanderung des Spielstarts (0x43A73, Modus 10); [REMAKE] hier erst beim ersten Bedarf (siehe oben).
         DriftTeamValues(game, TeamValueDrift.Season);
     }
 

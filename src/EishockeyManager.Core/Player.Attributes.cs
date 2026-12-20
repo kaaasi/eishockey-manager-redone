@@ -79,7 +79,7 @@ public sealed partial class Player
     public int Strain { get; set; } = TrainingRules.DefaultStrain;
 
     /// <summary>
-    /// Energie 0–100 des Remakes, aus der Belastung abgeleitet (150 − <see cref="Strain"/>). [APPROX] Übergang bis die
+    /// Energie 0–100 des Remakes, aus der Belastung abgeleitet (150 − <see cref="Strain"/>). [REMAKE] Übergang bis die
     /// Aufrufer in fremden Dateien (Anzeigen, neue Kaderplätze) die Belastung direkt lesen und schreiben (A184, Liste im
     /// PR der); wird nicht gespeichert.
     /// </summary>

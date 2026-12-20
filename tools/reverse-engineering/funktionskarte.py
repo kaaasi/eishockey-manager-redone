@@ -429,7 +429,7 @@ DGROUP_WORDS = re.compile(r"(Liste|Tabellen?|Paarungen|Runde|Termin|Struktur|[Mm
 DGROUP_MISLABELLED: dict[int, str] = {}
 # offsets in the decrypted savegame are written "HOK 0x…" (docs/formate/spielstand-original.md, docs/archiv/analyse/re-runde-13.md)
 HOK_PREFIX = re.compile(r"\bHOK\s*`?$")
-SENTENCE_CUT = re.compile(r"\.\s|;|\n\s*(?:///?|\*)?\s*\n|\[(?:ORIGINAL|APPROX)\]|\|")
+SENTENCE_CUT = re.compile(r"\.\s|;|\n\s*(?:///?|\*)?\s*\n|\[(?:ORIGINAL|APPROX|REMAKE|ABWEICHUNG)\]|\|")
 DGROUP_CTX = re.compile(r"(DGROUP|Feld|Spielerfeld|Vereinsfeld|Manager-Feld|Index|Globale|Zähler|Byte|Wort)\s*$")
 
 
@@ -579,12 +579,12 @@ class RefCollector:
             rel = path.relative_to(root)
             for block in blocks:
                 text = "\n".join(l for _, l in block)
-                markers = [(m.start(), m.group(1)) for m in re.finditer(r"\[(ORIGINAL|APPROX)\]", text)]
+                markers = [(m.start(), m.group(1)) for m in re.finditer(r"\[(ORIGINAL|APPROX|REMAKE|ABWEICHUNG)\]", text)]
                 for pos, a, b, is_call in self.addresses(text, False):
                     prev = [k for p, k in markers if p <= pos]
                     nxt = [k for p, k in markers if p > pos]
                     kind = prev[-1] if prev else (nxt[0] if nxt else None)
-                    status = {"ORIGINAL": "umgesetzt", "APPROX": "genähert", None: "dokumentiert"}[kind]
+                    status = {"ORIGINAL": "umgesetzt", "APPROX": "genähert", "REMAKE": "genähert", "ABWEICHUNG": "genähert", None: "dokumentiert"}[kind]
                     line_no = block[0][0] + text[:pos].count("\n")
                     self.mark(a, b, status, f"{rel}:{line_no}", is_call)
 

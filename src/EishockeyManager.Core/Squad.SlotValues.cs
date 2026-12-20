@@ -132,7 +132,7 @@ public sealed partial class Player
     /// <summary>
     /// Kaderplatz aus dem Pool (Kondition, Technik, Form). [ORIGINAL] Datei 0x42EC9–0x42F06 (in 0x42CB1). Gilt auch, wenn der
     /// Spieler einen Managerkader verlässt (Verkauf an einen Computerverein, Datei 0x46F3C–0x46FCF; Abgabe vom Markt 0x474B1): der
-    /// Kaderplatz entfällt, es bleiben die Poolwerte. [APPROX] Computervereine haben keine Kaderplätze; ihr Spieler trägt die Poolwerte.
+    /// Kaderplatz entfällt, es bleiben die Poolwerte. [REMAKE] Computervereine haben keine Kaderplätze; ihr Spieler trägt die Poolwerte.
     /// </summary>
     public void AdoptPoolValues()
     {

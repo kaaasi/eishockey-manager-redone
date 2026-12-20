@@ -28,7 +28,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   [ORIGINAL] Ein Linksklick außerhalb der Zeilen und des Knopfs bewirkt nichts; zurück nur mit Rechtsklick (Ereignis 3)
 /// (A294: Datei 0x2FA2D–0x2FADC, Ausgang bei DGROUP 0x5A16 = 3, sonst Sprung nach
 ///   Datei 0x2FA1E). Ebenso verlässt der Durchlauf ohne Halt (DGROUP 0x1DB ≠ 0, Datei 0x2FAD3–0x2FADA) die Seite; den gibt es im
-///   Remake nicht. [APPROX] Escape führt als Komfort des Remakes ebenfalls zurück (Tasten prüft das Original nicht;
+///   Remake nicht. [REMAKE] Escape führt als Komfort des Remakes ebenfalls zurück (Tasten prüft das Original nicht;
 /// bleibt).</item>
 /// </list>
 /// </remarks>

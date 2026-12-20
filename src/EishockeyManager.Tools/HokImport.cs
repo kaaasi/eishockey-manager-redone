@@ -8,7 +8,7 @@ namespace EishockeyManager.Tools;
 /// Remake-Spielstand (<c>*.ems</c>) umwandeln. Import nach <see cref="OriginalImport.TryImport"/>,
 /// Schreiben mit <see cref="SaveGame.Save(GameState)"/>; ohne Endung bekommt das Ziel <c>.ems</c>.
 /// Falsche Prüfsumme: Abbruch mit Rückgabe 3 wie „Der kleine Mogelguru“ im Original.
-/// [APPROX] Zufall: feste Saat 1993, solange <c>--seed</c> fehlt (Feldkarte Regel 6: neue Saat; fest, damit das Werkzeug
+/// [REMAKE] Zufall: feste Saat 1993, solange <c>--seed</c> fehlt (Feldkarte Regel 6: neue Saat; fest, damit das Werkzeug
 /// wiederholbar ist).
 /// </summary>
 internal static class HokImport

@@ -95,7 +95,7 @@ public sealed class NationalLineupScreen : Screen
             ShowPlayerData(game, coach, rows[hit]);
             return;
         }
-        // [APPROX] Wie beim Verein (LineupScreen) gibt es die Remake-Tasten A und C im Spiel nicht.
+        // [REMAKE] Wie beim Verein (LineupScreen) gibt es die Remake-Tasten A und C im Spiel nicht.
         switch (InMatch ? "" : input.Text.ToUpperInvariant())
         {
             case "C":

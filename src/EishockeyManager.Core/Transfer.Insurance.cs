@@ -11,7 +11,7 @@ public sealed partial class GameState
     /// Zahlung der Versicherung für einen verletzten Spieler eines Managers und Meldung. [ORIGINAL] Datei 0x7089–0x7168:
     /// Betrag = +0x30 · 4 (0x709B, Verschiebung um 2), Meldung „NAME ist verletzt.“ / „Ein Fall für die Versicherung: Sie zahlt
     /// Ihnen … DM“ (DGROUP 0x134D–0x1359); bei Laufbahnende (+0x0D = 0xFF, Saisonende 0x2772B–0x277DE) · 60 und „NAME ist
-    /// invalide.“ (0x135D). Ohne Versicherung (+0x30 = 0) keine Zahlung (0x752D, 0x38D46). [APPROX] Das Original schreibt den
+    /// invalide.“ (0x135D). Ohne Versicherung (+0x30 = 0) keine Zahlung (0x752D, 0x38D46). [ABWEICHUNG] Das Original schreibt den
     /// Betrag ohne Buchungsaufruf aufs Konto (0x7147); hier als Einnahme der Kategorie Versicherung gebucht.
     /// Anschluss im Original: Spiel 0x38D6A, Tagesablauf 0x7542.
     /// </summary>

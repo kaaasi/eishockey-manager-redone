@@ -121,7 +121,7 @@ public sealed class GameSetup
     public bool EuropeAndWorldCup { get; set; } = true;
 
     /// <summary>
-    /// [APPROX] Kein Schalter des Originals (das Remake deutete den linken Knopf früher so): DEB-Pokal in einem
+    /// [REMAKE] Kein Schalter des Originals (das Remake deutete den linken Knopf früher so): DEB-Pokal in einem
     /// Modus mit Vereinssaison abschalten. Die Spielvorbereitung setzt ihn nicht; er dient Tests, die ohne Pokal rechnen.
     /// </summary>
     public bool DebCup { get; set; } = true;
@@ -227,7 +227,7 @@ public sealed class GameSetup
     /// kein Start). „nur Weltkugel“ nur mit genau einem Manager: [ORIGINAL] A056, Datei 0x28ACF – bei „nur Weltkugel“
     /// führt jeder Klick in die Managerzeilen auf Zeile 0 (<see cref="ManagerRowFor"/>), ein zweiter Manager entsteht also
     /// nicht; umgekehrt sperrt ein zweiter benannter Manager die Fahne (Datei 0x28717). Die Bedingung hier ist nur
-    /// Absicherung (z. B. zweiter, noch unbenannter Manager vor dem Abschalten der Fahne); [APPROX] das Original prüft beim
+    /// Absicherung (z. B. zweiter, noch unbenannter Manager vor dem Abschalten der Fahne); [REMAKE] das Original prüft beim
     /// Start nicht und zeigt keine Meldung.
     /// </summary>
     public bool CanStart => Managers.Count > 0 && Managers.All(m => m.Name.Length > 0) && Mode is { } mode

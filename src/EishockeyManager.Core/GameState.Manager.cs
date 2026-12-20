@@ -35,7 +35,7 @@ public sealed partial class GameState
     /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
     /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. [ORIGINAL] Das
     /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
-    /// <see cref="CreateStartStocks"/>). [APPROX] Ohne diesen Schritt (Import eines Originalspielstands, von Hand gebaute
+    /// <see cref="CreateStartStocks"/>). [REMAKE] Ohne diesen Schritt (Import eines Originalspielstands, von Hand gebaute
     /// Spielstände) entsteht die Börse beim ersten Zugriff aus dem Strom.
     /// </summary>
     public StockMarket Stocks
@@ -58,7 +58,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Start-Liga eines Managers aus der Spielvorbereitung ([ORIGINAL] DGROUP 0x11A; im Remake je Manager,
-    /// <see cref="ManagerSetup.StartLeague"/>). [APPROX] Ohne Eintrag in <see cref="Setup"/> (Tests, alte Spielstände)
+    /// <see cref="ManagerSetup.StartLeague"/>). [REMAKE] Ohne Eintrag in <see cref="Setup"/> (Tests, alte Spielstände)
     /// die Liga des Vereins, sonst Oberliga.
     /// </summary>
     private League StartLeagueOf(Manager manager)

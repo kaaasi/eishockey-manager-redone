@@ -202,7 +202,7 @@ public sealed partial class GameState
     /// random(0, 3) ≠ 0 (0x07B77) wird t um (+0x14 &gt;&gt; 4) &amp; 7 erhöht (Bit 7 gesetzt) bzw. erniedrigt; das untere Halbbyte von
     /// +0x14 zählt um eins herunter (Bytearithmetik, Datei 0x07BB1–0x07BC8). Erreicht es 0, zieht 0x4907A Wert und Steuerbyte neu
     /// (Datei 0x07BD4, <see cref="Player.RollTrend"/>); sonst wird t auf 30 … 68 begrenzt (0x4BD35, Datei 0x07BEA) und geschrieben.
-    /// Zufall im Tageslauf aus dem gemeinsamen Strom (A524, <see cref="ManagerSquadRun"/>). [APPROX] Plätze ohne
+    /// Zufall im Tageslauf aus dem gemeinsamen Strom (A524, <see cref="ManagerSquadRun"/>). [REMAKE] Plätze ohne
     /// bekannten Wert oder ohne Steuerbyte (0: ältere Spielstände) behalten ihre Stufe und ziehen nicht – im Original hat jeder
     /// Kaderplatz beide Werte (0x4907A).
     /// </summary>
@@ -304,7 +304,7 @@ public sealed partial class GameState
     /// der Wurf (Datei 0x54E65–0x54E7C), dann dessen Menü (Datei 0x54EB2); der Wurf von Manager i fällt also nach dem Menü von
     /// Manager i − 1. Die übrigen Würfe: beim Weitergeben des Zugs (<see cref="RollListChangesThrough"/>, aus
     /// <c>PassTurn</c>), nach dem letzten Zug bzw. an Tagen ohne Halt vor den Spielen (<see cref="MainPathRemainingListChanges"/>).
-    /// [APPROX] Entlassene Manager (nur ältere Spielstände) würfeln mit dem Zug des nächsten aktiven Managers bzw. vor den Spielen.
+    /// [REMAKE] Entlassene Manager (nur ältere Spielstände) würfeln mit dem Zug des nächsten aktiven Managers bzw. vor den Spielen.
     /// </summary>
     private void MainPathListChanges(int day) => RollListChanges(day, 0, FirstActiveSlot);
 

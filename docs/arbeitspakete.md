@@ -305,7 +305,7 @@ und Auswertung der Mitschnitte), ergänzend Gemini 4 Hydrogen nur, falls der Nut
   Summe der drei Marken am Head = `[APPROX]` am Base; `kommentarpruefung` grün samt Probe der unbekannten Marke; `git diff` ändert in
   `src/**` nur Kommentarzeilen (Skript im PR); `--schnell`; Erstreview Opus 5.5 (Regeländerung). Muss die Spur doch mit Konflikt
   rebasen, laufen Zahlenprobe und Diff-Skript neu, Nachprüfung statt Delta-Prüfung.
-- **Status:** offen (Go R32-E2 = B 15.12.2026, Start nach Merge von `hok-tore` und `p3-reste`).
+- **Status:** alle 3 Teile fertig, Erstreview (Opus 5.5) behoben im Fixlauf 20.12.2026, PR #1338 wartet auf Nachprüfung (Go R32-E2 = B 15.12.2026).
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 

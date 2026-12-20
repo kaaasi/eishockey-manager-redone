@@ -170,7 +170,7 @@ public sealed partial class GameState
     /// „Verkaufen“ im Angebotsfenster. [ORIGINAL] Datei 0x46F3C–0x46FCF: Konto + Angebot (ohne Abzug), Kaderplatz entfernt
     /// (0x108:0x48), Pool +0x1D = Verein; bei Verein &lt; 0x40 steigen dessen Teamwerte (0x18:0x175C = Datei 0x058DC,
     /// <see cref="StrengthenBuyer"/>); danach Besitzer 6 (Pool).
-    /// [APPROX] Ein voller Computerkader bzw. ein Europapokal-Gegner gibt den Spieler in den Pool der Vertragslosen.
+    /// [REMAKE] Ein voller Computerkader bzw. ein Europapokal-Gegner gibt den Spieler in den Pool der Vertragslosen.
     /// </summary>
     public TransferResult AcceptUnsolicitedOffer(UnsolicitedOffer offer)
     {

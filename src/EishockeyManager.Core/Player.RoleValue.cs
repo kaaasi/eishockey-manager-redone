@@ -17,7 +17,7 @@ public sealed partial class Player
     /// des Platzes übernimmt ihn, <see cref="PoolSlot.Player"/>). Leser: Torschützen und Vorlagen Datei 0x5077–0x52CB
     /// (<see cref="MatchEngine.CreditSkaters"/>) und der Export (Pool +0x18). Beleg <c>k11_rollenwert.py</c>,
     /// <c>docs/archiv/analyse/re-abweichungen.md</c> K11.
-    /// [APPROX] Spieler, die nie auf einem Poolplatz standen (Kader der Computervereine des Remakes, Talente), und Spielstände vor
+    /// [REMAKE] Spieler, die nie auf einem Poolplatz standen (Kader der Computervereine des Remakes, Talente), und Spielstände vor
     /// Schema 65 haben keinen gewürfelten Wert: dann gilt die Mitte der Spanne (<see cref="DefaultRoleValue"/>), ohne Zufall –
     /// das Original führt diese Spieler nicht, ein Wurf verschöbe den gemeinsamen Strom.
     /// </summary>
@@ -31,7 +31,7 @@ public sealed partial class Player
     public bool HasRoleValue => _roleValue >= 0;
 
     /// <summary>
-    /// Mitte der Spanne je Art: Torhüter 0, Verteidiger 33 (25 … 41), Stürmer 83 (75 … 91). [APPROX] für Spieler ohne Poolplatz
+    /// Mitte der Spanne je Art: Torhüter 0, Verteidiger 33 (25 … 41), Stürmer 83 (75 … 91). [REMAKE] für Spieler ohne Poolplatz
     /// (<see cref="RoleValue"/>).
     /// </summary>
     public static int DefaultRoleValue(PlayerRole role) => role switch

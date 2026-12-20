@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens.Statistics;
 /// <c>h.&lt;Schlüssel&gt;</c> im Format des Originals (464 Byte, <see cref="HighscoreTable"/>).
 /// </summary>
 /// <remarks>
-/// [ORIGINAL] Datei <c>high\h.&lt;Schlüssel&gt;</c> im Spielordner (em.exe Datei 0x5D617). [APPROX] Das Remake legt sie neben die
+/// [ORIGINAL] Datei <c>high\h.&lt;Schlüssel&gt;</c> im Spielordner (em.exe Datei 0x5D617). [REMAKE] Das Remake legt sie neben die
 /// Spielstände in den Ordner „Bestenliste“ des Benutzerprofils (<see cref="SaveContext.UserDirectory"/>, Geschwisterordner);
 /// ohne eingerichteten Ordner (Tests, Werkzeuge) bleibt die Liste im Speicher des Hosts.
 /// </remarks>
@@ -132,7 +132,7 @@ public sealed class HighscoreStore
 /// </list>
 /// Eintrag und Aufruf zu den Zeitpunkten des Originals: Kachel Highscore (Datei 0x45773), Spielende (0x5642E), Saisonwechsel (0x56647).
 /// [ORIGINAL] Danach Warten auf eine Maustaste (0x38:0x118, Datei 0x5DBD8; Mausereignis DGROUP 0x5A16 = 1 oder 3, Datei
-/// 0xB908): Tasten schließen nicht. [APPROX] Escape führt als Komfort des Remakes zurück.
+/// 0xB908): Tasten schließen nicht. [REMAKE] Escape führt als Komfort des Remakes zurück.
 /// Die Punkte siehe <see cref="HighscoreRules"/>.
 /// </remarks>
 public sealed class HighscoreScreen : Screen

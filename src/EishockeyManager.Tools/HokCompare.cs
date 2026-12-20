@@ -26,7 +26,7 @@ public sealed record HokCompareReport(string Pair, string? PlayError, IReadOnlyL
 /// Import von b vergleichen. Feldklassen: <see cref="HokCompareClasses"/>.
 /// </summary>
 /// <remarks>
-/// [APPROX] „Ohne Eingriff“ heißt im Remake: je Halt einmal <see cref="GameState.OnMainMenu"/> (Aufbau des Hauptmenüs, wie
+/// [REMAKE] „Ohne Eingriff“ heißt im Remake: je Halt einmal <see cref="GameState.OnMainMenu"/> (Aufbau des Hauptmenüs, wie
 /// <c>MainMenuScreen</c>), dann „Tag weiter“; am Saisonende <see cref="GameState.StartNextSeason"/> (ausgelaufene Verträge enden wie
 /// „Abbruch“), der erste aktive Manager ist wieder am Zug, im Modus „nur Weltkugel“ ein weiterer Tag (wie
 /// <c>SeasonEndSummaryScreen</c>). Fragen und Angebote bleiben unbeantwortet. Der Import von b ist der geladene Stand (mit

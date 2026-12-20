@@ -10,7 +10,7 @@ namespace EishockeyManager.Tools.Scenarios;
 /// (Düsseldorfer EG, Index 2). Saison im Schnelldurchlauf bis zum 14. April; der Manager ist am 13. April unter den
 /// ersten fünf und wird Bundestrainer. Bilder: Vereinsmenü am ersten WM-Tag, danach der Zug „Manager 5“ mit dem Menü
 /// des Bundestrainers (Kachelsperren, WM-Kader) und das Vereinsmenü am nächsten WM-Tag. Kein Videobeleg für Modus 4.
-/// [APPROX]: Ein passiver Manager kommt mit Verein 2 nicht sicher unter die ersten fünf der 1. Liga
+/// [REMAKE]: Ein passiver Manager kommt mit Verein 2 nicht sicher unter die ersten fünf der 1. Liga
 /// (Ernennung Datei 0x34769 nur für diese). Wird der Manager am 13. April nicht
 /// ernannt, ernennt ihn der Ablauf danach ausdrücklich (<see cref="GameState.AppointNationalCoach"/>) – wie die Ernennung des
 /// Originals, aber nach dem Auswürfeln der Länderwerte (Datei 0x554CF), das im Original nur ohne Bundestrainer läuft.

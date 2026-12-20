@@ -8,7 +8,7 @@ namespace EishockeyManager.Desktop;
 /// Windows über den Explorer-Dialog im eigenen Prozess (<see cref="WindowsFolderDialog"/>), Linux über <c>zenity</c> oder
 /// <c>kdialog</c>. Fehlt das Werkzeug oder bricht der Nutzer ab, ist das Ergebnis null (Ablegen per Ziehen bleibt möglich).
 /// Ein Abbruch über das Token schließt den Dialog bzw. beendet das Werkzeug, damit nach dem Spiel nichts offen bleibt.
-/// [APPROX] Remake-Erweiterung, kein Bildschirm des Originals.
+/// [REMAKE] Remake-Erweiterung, kein Bildschirm des Originals.
 /// </summary>
 internal static class FolderPicker
 {

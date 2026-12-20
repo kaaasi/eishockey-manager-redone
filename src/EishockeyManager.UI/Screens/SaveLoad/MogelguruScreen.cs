@@ -11,7 +11,7 @@ namespace EishockeyManager.UI.Screens.SaveLoad;
 /// <c>tools/reverse-engineering/abgleich/a599_mogelguru.py</c>). Lage, Schriften und Farben pixelgleich zu
 /// <c>kaputt_1_mogelguru_ohne_rand.png</c> und <c>kaputt_2_mogelguru_roter_rand.png</c> (Referenz-Repo
 /// <c>original/spielstaende/bilder/</c>, Template-Matching im Bildschirmfoto-Ablauf <c>mogelguru</c>, Mauszeiger ausgenommen).
-/// [APPROX] Das Original hängt danach endlos ohne Eingabe (A599, Klasse E); das Remake kehrt mit Klick oder Taste zum
+/// [ABWEICHUNG] Das Original hängt danach endlos ohne Eingabe (A599, Klasse E); das Remake kehrt mit Klick oder Taste zum
 /// Laden-Dialog zurück und behält den laufenden Stand.
 /// </remarks>
 public sealed class MogelguruScreen(ScreenHost host, Screen back) : Screen(host)

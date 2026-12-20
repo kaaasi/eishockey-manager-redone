@@ -21,7 +21,7 @@ public sealed partial class Club
 
     /// <summary>
     /// Kader nach Rolle (Torhüter, Verteidiger, Stürmer), je nach Nr. (= Kaderplatz + 1, <see cref="RenumberPlayers"/>).
-    /// [APPROX] Nur für Listen der Oberfläche; Spiel und Auto-Aufstellung nehmen die Kaderplatzfolge (<see cref="Players"/>, A091).
+    /// [REMAKE] Nur für Listen der Oberfläche; Spiel und Auto-Aufstellung nehmen die Kaderplatzfolge (<see cref="Players"/>, A091).
     /// </summary>
     public IEnumerable<Player> SortedPlayers => Players.OrderBy(p => p.Role).ThenBy(p => p.Number);
 
@@ -64,7 +64,7 @@ public sealed partial class Club
 public static class TeamStrength
 {
     /// <summary>
-    /// Spielwert eines Spielers: Stärke, gemindert bei wenig Energie. [APPROX] Nur Reihenfolge beim Auffüllen freier Plätze
+    /// Spielwert eines Spielers: Stärke, gemindert bei wenig Energie. [REMAKE] Nur Reihenfolge beim Auffüllen freier Plätze
     /// (<see cref="Lineup.FillGaps"/>); in keinen Teamwert geht er ein.
     /// </summary>
     public static double PlayerValue(Player p) => p.Strength * (0.75 + 0.25 * Math.Clamp(p.Energy, 0, 100) / 100.0);
@@ -84,7 +84,7 @@ public static class TeamStrength
     /// <see cref="MatchEngine.ClubFieldValues"/>), begrenzt auf 0 … 100. [ORIGINAL] Die Felder: bei Managervereinen von 0x952C aus
     /// der Aufstellung geschrieben (Tage mit Ereignis, Datei 0x54DAA und 0x54FBF, <see cref="GameState.UpdateManagerTeamValues"/>,
     /// und beim Verlassen der Vereinsaufstellung, Datei 0x41513–0x4151A, <see cref="GameState.OnLineupLeft"/>), dazwischen bewegt
-    /// von der Wanderung 0x9D1B. [APPROX] Das Mittel der vier Felder als eine Zahl gibt es im Original nicht;
+    /// von der Wanderung 0x9D1B. [REMAKE] Das Mittel der vier Felder als eine Zahl gibt es im Original nicht;
     /// das Remake braucht sie nur, wo es Vereine im Maßstab der Datenbankstärke vergleicht (Spiele gegen Nationalteams ohne
     /// Spielvorbereitung 0x8365, siehe <see cref="MatchEngine.TeamValue"/>).
     /// </summary>

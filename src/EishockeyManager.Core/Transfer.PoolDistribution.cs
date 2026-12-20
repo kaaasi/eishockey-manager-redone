@@ -170,8 +170,8 @@ public sealed partial class TransferMarket
     /// [ORIGINAL] Die Drift wirkt auf jeden Poolsatz (+0x15/+0x16), auch von Spielern auf dem Markt und in Managerkadern; deren
     /// Kaderplatz (+0x10/+0x11) bleibt, der Poolwert steht abweichend in <see cref="Player.PoolCondition"/>/<see cref="Player.PoolTechnique"/>
     /// und gilt erst wieder mit einem neuen Kaderplatz bzw. ohne Kaderplatz (A714; <see cref="SlottedPlayers"/>).
-    /// [APPROX] Ohne passenden Verein (synthetische Datenbank) bleibt der Verein; nach 100.000 verworfenen Zügen endet die Schleife
-    /// (im Original ohne Grenze).
+    /// [ABWEICHUNG] Ohne passenden Verein (synthetische Datenbank) bleibt der Verein; nach 100.000 verworfenen Zügen endet die
+    /// Schleife (im Original ohne Grenze), damit sie nicht endlos zieht.
     /// </summary>
     internal int[] PoolQuotas(GameState game, RandomSource random)
     {

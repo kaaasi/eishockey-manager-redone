@@ -120,7 +120,7 @@ public static partial class OriginalMinutes
     /// <summary>[ORIGINAL] 0x388A1: höchstens 250 Züge in 0x386D1.</summary>
     public const int MaxScorerDraws = 250;
 
-    /// <summary>[APPROX] Schutz gegen eine Endlosschleife der Vorlagenwahl (das Original wiederholt ohne Grenze).</summary>
+    /// <summary>[ABWEICHUNG] Schutz gegen eine Endlosschleife der Vorlagenwahl (das Original wiederholt ohne Grenze).</summary>
     public const int MaxAssistDraws = 1000;
 
     /// <summary>Eingesetzte Spieler mit Platz in der Aufstellung (0x120:0x66 Modus 1: +0x0A ≠ 0 und +0x15 ≠ 0).</summary>

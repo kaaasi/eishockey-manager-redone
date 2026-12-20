@@ -141,7 +141,7 @@ public sealed partial class GameState
     /// 29. April, vor den Ereignissen: Zwangsabstieg wegen Schulden. Liefert die Manager (Index) mit Statusbit 0x04.
     /// </summary>
     /// <remarks>
-    /// [APPROX] Nur aktive Manager: Ausgeschiedene (<see cref="Manager.Dismissed"/>, nur aus älteren Spielständen, 
+    /// [REMAKE] Nur aktive Manager: Ausgeschiedene (<see cref="Manager.Dismissed"/>, nur aus älteren Spielständen, 
     /// keine Entlassung wegen Schulden in em.exe) haben kein laufendes Konto mehr und würden ihren früheren Verein jede Saison
     /// absteigen lassen. [ORIGINAL] Der letzte Tagesabschluss vor dem Saisonwechsel ist der des 29. April (Zähler 232, WM-Schleife
     /// Datei 0x55670–0x5569F), danach folgt ohne weiteren Tag der Saisonwechsel (Datei 0x55724–0x55743) – das Remake prüft

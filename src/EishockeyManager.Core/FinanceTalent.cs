@@ -36,7 +36,7 @@ public sealed partial class GameState
     /// [ORIGINAL] Datei 0x4697D–0x46A10: nur wenn das Konto <b>größer</b> als der Preis ist (Vergleich 0x469A8–0x469B7), sonst
     /// „Sie haben nicht / genug Geld !“; Zähler = random(3, 10), mit random(0, 3) = 0 zusätzlich + 6. Eine Prüfung des Kaders
     /// gibt es beim Start nicht (A246; die Grenze 28 greift erst beim Ergebnis).
-    /// [APPROX] Das Original zieht den Preis direkt vom Konto ab (Datei 0x469CA); das Remake bucht ihn als Ausgabe
+    /// [ABWEICHUNG] Das Original zieht den Preis direkt vom Konto ab (Datei 0x469CA); das Remake bucht ihn als Ausgabe
     /// („Talentsuche“), weil echte Ausgaben nur über <see cref="Book"/> laufen (AGENTS.md).
     /// </summary>
     public TalentSearchStart StartTalentSearch(Manager manager)
@@ -127,7 +127,7 @@ public sealed partial class GameState
     /// A827: [ORIGINAL] +0x28 = Wert(Gehalt) · Prozent / 100 (Datei 0x06F27–0x06F5A, 0x14C7:0x70 Art 1), dann
     /// +0x2C = Wert(Preis) (Datei 0x06F5E–0x06F74, Art 0; <see cref="Player.PurchasePrice"/>, Listenpreis beim Verkauf); beide
     /// ohne Zufall. Die Belastung random(80, 120) ist nicht begrenzt (<see cref="Player.Strain"/>). Die Platzsuche (Datei 0x06DAE)
-    /// wiederholt ohne Grenze, bis ein freier Platz fällt. [APPROX] Hat der Pool keinen freien Platz (Original: Endlosschleife) oder
+    /// wiederholt ohne Grenze, bis ein freier Platz fällt. [ABWEICHUNG] Hat der Pool keinen freien Platz (Original: Endlosschleife) oder
     /// keinen Pool (Spielstände vor Schema 22), erzeugt das Remake einen neuen Spieler (<see cref="PlayerFactory.TalentName"/>,
     /// Rolle zufällig).
     /// </summary>
@@ -214,7 +214,7 @@ public sealed partial class GameState
         if (pool.Count == 0)
             return null;
         var last = TransferMarket.PoolLayout.LeagueLast;
-        // A827: [ORIGINAL] Datei 0x06DAE: random(1, 179), bis der Platz frei ist – ohne Grenze. [APPROX] Ohne freien Platz
+        // A827: [ORIGINAL] Datei 0x06DAE: random(1, 179), bis der Platz frei ist – ohne Grenze. [ABWEICHUNG] Ohne freien Platz
         // zieht das Remake nicht (das Original hinge).
         var free = pool.Where(s => s.Index >= 1 && s.Index <= last).GroupBy(s => s.Index).Select(g => g.First())
             .Where(s => s.Owner == PoolOwner.Free).ToDictionary(s => s.Index);

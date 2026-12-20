@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens;
 /// </summary>
 /// <remarks>
 /// Der Einstellungsbildschirm des Originals (em.exe 0x2CD1C, DOSBox-Bilder 48–51) ist <see cref="GameOptionsScreen"/>; ihn
-/// öffnet die Kachel „Einstellungen“. Die Torszenen (Index 9) schaltet nur dieser Bildschirm. [APPROX] Die Geräteeinstellungen (Lautstärke, Vollbild,
+/// öffnet die Kachel „Einstellungen“. Die Torszenen (Index 9) schaltet nur dieser Bildschirm. [REMAKE] Die Geräteeinstellungen (Lautstärke, Vollbild,
 /// automatisch speichern) gibt es im Original nicht; ihr Layout ist neu, aber aus den Bausteinen des Originals gebaut:
 /// Fenster wie die Hinweise (Rahmen kb\2 orange auf Hintergrund kb\22), Pfeile ▲▼ aus kb\4 wie bei der Taktik,
 /// Lampen aus kb\3 (grün = an, rot = aus), Knopf aus kb\2.

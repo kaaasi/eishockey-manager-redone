@@ -194,7 +194,7 @@ public sealed class MainMenuScreen : Screen
 
         // [ORIGINAL] B12 (A296): Die rechte Taste wirkt im Hauptmenü wie die linke und wählt nicht ab (Datei 0x45483–0x4551E;
         // Rechtsklick auf eine leere Fläche lässt die Auswahl stehen). Nur Gegner-/Vereinsname und Infofile (oben) sind links.
-        // [APPROX] Escape wählt als Komfort des Remakes ab.
+        // [REMAKE] Escape wählt als Komfort des Remakes ab.
         if (input.Pressed(Key.Escape))
         {
             _selectedBig = -1;

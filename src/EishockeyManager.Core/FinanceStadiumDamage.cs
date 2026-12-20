@@ -85,7 +85,7 @@ public static class StadiumDamageRules
             if (places == 0)
                 continue;
             var closed = (SquadSetup.Between(random, places / 20, places / 6) + 150) / 100 * 100;
-            // [APPROX] Das Original zieht im 16-Bit-Wort ab (Datei 0x3D0B1–0x3D0C0) und liefe unter 100 Plätzen über; das Remake
+            // [ABWEICHUNG] Das Original zieht im 16-Bit-Wort ab (Datei 0x3D0B1–0x3D0C0) und liefe unter 100 Plätzen über; das Remake
             // hält bei 0 (erst nach sehr vielen Schäden ohne Ausbau erreichbar).
             var left = Math.Max(0, places - closed);
             if (p == Stadium.SeatsProject)

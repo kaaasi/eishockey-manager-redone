@@ -17,7 +17,7 @@ namespace EishockeyManager.UI.Screens.SaveLoad;
 /// alle 10 Aufrufe; der Stand ist der des Tages, bevor der Manager etwas tut.
 /// </para>
 /// <para>
-/// <b>Abbildung [APPROX]:</b> Ein „Hauptmenü-Aufruf“ ist hier jeder neue Zug (Saison, Tag, Manager) im Hauptmenü; die
+/// <b>Abbildung [REMAKE]:</b> Ein „Hauptmenü-Aufruf“ ist hier jeder neue Zug (Saison, Tag, Manager) im Hauptmenü; die
 /// Rückkehr aus einer Kachel zählt nicht. „Erster Manager“ ist der erste nicht entlassene Manager (das Original prüft
 /// Nummer 0 und würde nach dessen Entlassung nicht mehr sichern). Die Datei heißt <c>AUTOSAVE.ems</c> im Spielstandordner.
 /// Nicht gesichert wird, wenn die Saison oder das Spiel zu Ende ist (dort ist kein Hauptmenü, der Stand wäre nicht

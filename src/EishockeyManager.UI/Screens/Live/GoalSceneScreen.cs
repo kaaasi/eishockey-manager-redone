@@ -19,7 +19,7 @@ public sealed record GoalSceneRequest(GoalScene Scene, bool Goal, int Side, int 
 ///   Pause 6, Bilder freigeben, Live-Bildschirm neu); 1 = Dauer-Eisfeld aufbauen (laden, Kopfzeile, Eis; Rückgabe 1);
 ///   2 = Szene im Dauer-Eisfeld (ohne Laden, ohne Pause, Rückgabe 0); 3 = Dauer-Eisfeld abbauen. Die Torszene 0x53C57 ruft
 ///   0 oder 2 (<c>2 · [0x5A55]</c>, Datei 0x53FCE). Damit ist der Widerspruch §6/§11 aufgelöst: Pause 6 nur in Modus 0.</item>
-/// <item>[APPROX] Der Speichermangel-Zweig von Modus 0 (freier Speicher unter 0x412F8 → Torszenen aus, Meldung
+/// <item>[REMAKE] Der Speichermangel-Zweig von Modus 0 (freier Speicher unter 0x412F8 → Torszenen aus, Meldung
 ///   <c>DGROUP 0x13E5</c>, Datei 0x56816–0x56871) entfällt: das Remake hat keine Speichergrenze.</item>
 /// <item>[ORIGINAL] Bildschleife (Datei 0x56CEA–0x56DBD): Bildtakt <c>48h:2C08h(1)</c> = ein BIOS-Takt (18,2 Hz), Bild
 ///   anwenden und zeichnen, Toneffekt s = Byte 3 ≠ 0 → laufenden Ton stoppen und <c>kb\(237 + s)</c> spielen; ist die Ausgabe

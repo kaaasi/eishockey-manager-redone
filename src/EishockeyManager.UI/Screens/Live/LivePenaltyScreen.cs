@@ -70,7 +70,7 @@ public sealed class LivePenaltyScreen : Screen
 
     public override void Update(InputState input)
     {
-        // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [APPROX] Escape als Komfort des Remakes (wie im Hauptmenü).
+        // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [REMAKE] Escape als Komfort des Remakes (wie im Hauptmenü).
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }

@@ -8,7 +8,7 @@ namespace EishockeyManager.Desktop;
 /// Prozess statt über PowerShell: öffnet ohne Startzeit eines zweiten Programms und kann beim Beenden geschlossen werden.
 /// Der Dialog braucht einen STA-Thread; er läuft deshalb auf einem eigenen Hintergrundthread, der das Ende des Spiels
 /// nicht aufhält. Ein Abbruch über das Token schickt dem Dialog <c>WM_CLOSE</c> (wie „Abbrechen“).
-/// [APPROX] Remake-Erweiterung, kein Bildschirm des Originals.
+/// [REMAKE] Remake-Erweiterung, kein Bildschirm des Originals.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class WindowsFolderDialog

@@ -282,7 +282,7 @@ public static class TransferPoolRules
             if (!managed(c))
                 return c;
         }
-        return club; // [APPROX] alle Vereine der Liga mit Manager (nur synthetisch denkbar)
+        return club; // [REMAKE] alle Vereine der Liga mit Manager (nur synthetisch denkbar)
     }
 }
 
@@ -429,7 +429,7 @@ public sealed partial class TransferMarket
     /// [ORIGINAL] Zwischen Startwerten und Talenten belegt 0x5AF50 je Manager und Art die Plätze der
     /// Managerkader (Datei 0x5B0BB–0x5B2BE, <see cref="ManagerSquadIndices"/>); das Benennen (0x5AAA0, 0x5ACA0) überspringt sie, sie
     /// gehören dem Manager. Hier werden sie als vergeben vorgemerkt (Platzhalter ohne Namen, Verein = Managerverein);
-    /// die Spieler setzt <see cref="SeatManagerSquads"/> nach dem Kaderaufbau ein. [APPROX] Das Remake baut die Kader wie bisher
+    /// die Spieler setzt <see cref="SeatManagerSquads"/> nach dem Kaderaufbau ein. [REMAKE] Das Remake baut die Kader wie bisher
     /// aus der Datenbank (Namen, Werte, Alter aus <see cref="SquadSetup"/>); der Zufall des Alters random(19, 31) (Datei
     /// 0x5B1F5–0x5B20C) wird hier nicht verbraucht. Größe nach <paramref name="layout"/>.
     /// </summary>
@@ -480,7 +480,7 @@ public sealed partial class TransferMarket
     /// oder für einen leeren Platz ein gezogener Name (0x5AAA0, Datei 0x5B190; <see cref="DrawLeagueName"/>); Kaderplatz
     /// 0x42CB1 mit Laufzeit 2 (Datei 0x5B1CD: Belastung random(80, 120) Datei 0x42E4C, Tendenz und Steuerbyte Datei 0x42E6B →
     /// 0x4907A); Alter random(19, 31) (Datei 0x5B1F5); +0x19 = random(3, 12) · 16 + random(3, 12) (Datei 0x5B218, 0x5B245).
-    /// [APPROX] Der gezogene Datenbankspieler verlässt den Kader seines Computervereins (im Original hat der keine Spieler; jeder
+    /// [REMAKE] Der gezogene Datenbankspieler verlässt den Kader seines Computervereins (im Original hat der keine Spieler; jeder
     /// Name nur einmal im Spiel); ohne freien Namen heißt der Platz „SPIELER n“.
     /// </summary>
     private void RollStartSquads(GameState game, RandomSource random, TransferPoolLayout layout,
@@ -615,7 +615,7 @@ public sealed partial class TransferMarket
     /// Name eines namenlosen Platzes. [ORIGINAL] Datei 0x5AAA0 (66C3:0280): Kaderplatz s = random(DGROUP 0x164[k],
     /// 0x165[k] − 1) mit k = Art (0, 2, 12, 25); Verein c = random(0, 11), nach einem doppelten Namen einmal random(0, 35)
     /// (Merker DGROUP 0x55EE); Managerverein verworfen; leerer Name → neuer Versuch; Name schon im Pool → Merker, neuer
-    /// Versuch; danach +0x1D = c. [APPROX] Gibt es keinen freien Datenbanknamen dieser Art mehr (synthetische Datenbank,
+    /// Versuch; danach +0x1D = c. [REMAKE] Gibt es keinen freien Datenbanknamen dieser Art mehr (synthetische Datenbank,
     /// Spielstand vor), heißt der Platz „POOLSPIELER n“ und gehört dem n-ten Verein der Bundesliga ohne Manager.
     /// </summary>
     private void NameFromLeague(GameState game, PoolSlot slot, int role, RandomSource random,
@@ -751,7 +751,7 @@ public sealed partial class TransferMarket
                 else if (old.Games == 0 && game.NationalCoach?.Contains(old) != true)
                     Rename(game, slot, name);
                 else
-                    break; // [APPROX] einen Spieler mit Laufbahn nicht verwerfen
+                    break; // [REMAKE] einen Spieler mit Laufbahn nicht verwerfen
                 poolNames.Remove(old.Name);
                 poolNames.Add(name);
                 slot.Club = c;
@@ -769,7 +769,7 @@ public sealed partial class TransferMarket
     {
         var old = slot.Player;
         // [ORIGINAL] Das Umbenennen ändert nur den Namen, die Werte bleiben am Poolplatz (FILE13→14, FILE16A→17, FILE22→23,
-        // FILE44→46: 166–170 Plätze umbenannt, Alter + 1, Kondition/Technik ±3, Mittel des Pools unverändert). [APPROX] Der Tausch
+        // FILE44→46: 166–170 Plätze umbenannt, Alter + 1, Kondition/Technik ±3, Mittel des Pools unverändert). [REMAKE] Der Tausch
         // tauscht daher auch die Werte: der neue Poolspieler bekommt die des Platzes, der bisherige die seines Kaderplatzes – die
         // Stärke des Computerkaders bleibt.
         (old.Age, player.Age) = (player.Age, old.Age);
@@ -785,14 +785,14 @@ public sealed partial class TransferMarket
         player.Insured = false;
         player.Notice = ContractNotice.None;
         if (old.Strain >= TrainingRules.DefaultStrain)
-            old.Strain = TrainingRules.DefaultStrain - PlayerFactory.TalentEnergy; // [APPROX] Energie gibt es nur am Kaderplatz (+0x13); wie ein Talent
+            old.Strain = TrainingRules.DefaultStrain - PlayerFactory.TalentEnergy; // [REMAKE] Energie gibt es nur am Kaderplatz (+0x13); wie ein Talent
         PlayerFactory.Join(club, old, years, loan: false, managerSquad: false); // nur Computerkader (squads)
         club.Lineup.FillGaps(club.Players);
         slot.Player = player;
     }
 
     /// <summary>
-    /// Neuer Name eines Platzes. [APPROX] Das Original überschreibt den Namen am Platz; im Remake ist der Name fest, der Platz
+    /// Neuer Name eines Platzes. [REMAKE] Das Original überschreibt den Namen am Platz; im Remake ist der Name fest, der Platz
     /// bekommt einen neuen Spieler mit den Werten des alten (und eine neue ID, wenn der alte schon eine hatte). Freie
     /// Poolspieler stehen nirgends sonst, der alte Spieler entfällt.
     /// </summary>
@@ -814,7 +814,7 @@ public sealed partial class TransferMarket
     /// Neuanlage im selben Platz (<see cref="GameState.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
     /// (Originaltreue; Verjüngung beim Umbenennen ist als Erweiterung nach v1.0 vorgemerkt,
     /// <c>docs/anforderungen/zusatzfunktionen.md</c>); Datei 0x56467/0x56470: neue Namen der freien Plätze (Art 0, dann Art 1).
-    /// [APPROX] Vergebene Plätze, deren Spieler nicht mehr in einem Managerkader steht, bekommen einen neuen Spieler mit den
+    /// [REMAKE] Vergebene Plätze, deren Spieler nicht mehr in einem Managerkader steht, bekommen einen neuen Spieler mit den
     /// Werten des alten (im Original wird der Platz beim Verkauf wieder frei); der alte bleibt, wo er ist, und behält seinen
     /// Namen – der neue Platz wird beim Umbenennen neu benannt oder heißt „POOLSPIELER n“. [ORIGINAL] Ausnahme ist
     /// der Spieler nach Vertragsende ganz verloren, bleibt der Platz vergeben (Pool +0x1A = Manager, FILE46 KJELLBERG).

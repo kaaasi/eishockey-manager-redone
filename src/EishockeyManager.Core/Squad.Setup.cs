@@ -34,7 +34,7 @@ public static class SquadSetup
 
     /// <summary>
     /// Basiswert für Kondition und Technik der Computervereine (und Talente) aus der Vereinsstärke.
-    /// [APPROX] Das Original führt Computervereine nur über Teamwerte = Datenbankwert (3810:4D3B); das Remake
+    /// [REMAKE] Das Original führt Computervereine nur über Teamwerte = Datenbankwert (3810:4D3B); das Remake
     /// staucht die Skala, weil die Spielstärke ohnehin aus der Datenbank kommt (<see cref="TeamStrength"/>).
     /// Manager-Vereine nutzen stattdessen <see cref="StartBase"/>.
     /// </summary>
@@ -57,7 +57,7 @@ public static class SquadSetup
 
     /// <summary>
     /// Kader aller Vereine für den Import eines Originalspielstands (<paramref name="forImport"/>; der Import ersetzt Pool und
-    /// Managerkader danach aus dem Spielstand) und für Aufbauten ohne <see cref="NewGame.Create"/>. [APPROX] Werte und Markt
+    /// Managerkader danach aus dem Spielstand) und für Aufbauten ohne <see cref="NewGame.Create"/>. [REMAKE] Werte und Markt
     /// kommen hier aus einer eigenen Quelle aus der Saat; der Spielstart selbst zieht in der Reihenfolge des Originals aus dem
     /// gemeinsamen Strom (<see cref="BuildStartPool"/>, <see cref="FinishStartSquads"/>).
     /// Ergänzte Plätze ziehen beim Import keine Spieler aus Computervereinen (Platzhalter, wie vor).
@@ -92,7 +92,7 @@ public static class SquadSetup
     }
 
     /// <summary>
-    /// [APPROX] Eigene Zufallsquelle der Computerkader (aus der Saat abgeleitet): Im Original hat ein Computerverein keine
+    /// [REMAKE] Eigene Zufallsquelle der Computerkader (aus der Saat abgeleitet): Im Original hat ein Computerverein keine
     /// Spieler, ihre Werte haben kein Gegenstück im gemeinsamen Strom und würden dessen Folge gegenüber dem Original verschieben.
     /// </summary>
     private static OriginalRandom ComputerSquadSource(int seed) => OriginalRandom.FromState(unchecked((uint)(seed * 7919 + 17)));
@@ -106,7 +106,7 @@ public static class SquadSetup
 
     /// <summary>
     /// Spielstart nach der Spielvorbereitung: Kader der Computervereine, Rückennummern, Aufstellung und Bezugsstärke aller
-    /// Vereine, Startkader in ihre Poolplätze. Verbraucht den gemeinsamen Strom nicht. [APPROX] Die Werte der Computerkader
+    /// Vereine, Startkader in ihre Poolplätze. Verbraucht den gemeinsamen Strom nicht. [REMAKE] Die Werte der Computerkader
     /// kommen aus <see cref="ComputerSquadSource"/> (ohne Gegenstück im Original); Stärke und Liga gelten nach dem Platztausch.
     /// </summary>
     internal static void FinishStartSquads(GameState game, int seed)
@@ -138,7 +138,7 @@ public static class SquadSetup
     /// Datenbankplatz bekommt einen Namen der Art aus einem anderen Verein (0x5AAA0, <see cref="NameDraw"/>; FILE01 KÖLNER EC:
     /// Platz 12 UVIRA, Platz 25 LALA). A394: [ORIGINAL] ein leerer Datenbankplatz bleibt an seiner Stelle
     /// (kb\23.vga: EC HARZ BRAUNLAGE Platz 8, EHC STRAUBING Platz 10, 1.EV WEIDEN Platz 8 leer, dahinter Verteidiger), der Platz
-    /// kommt aus <see cref="FromDatabase"/>. [APPROX] Spieler ohne gemerkten Platz (Aufbauten ohne <see cref="NewGame.Create"/>,
+    /// kommt aus <see cref="FromDatabase"/>. [REMAKE] Spieler ohne gemerkten Platz (Aufbauten ohne <see cref="NewGame.Create"/>,
     /// Import) zählen wie bisher ab Anfang der Art.
     /// </summary>
     /// <param name="name">Name für einen leeren Datenbankplatz der Art.</param>
@@ -203,7 +203,7 @@ public static class SquadSetup
     };
 
     /// <summary>
-    /// Computerverein: alle Datenbankspieler; fehlende Torhüter, Verteidiger, Stürmer werden ergänzt. [APPROX] Im Original hat ein
+    /// Computerverein: alle Datenbankspieler; fehlende Torhüter, Verteidiger, Stürmer werden ergänzt. [REMAKE] Im Original hat ein
     /// Computerverein keine Spieler; der Pool nimmt den Vereinen 0–11 die meisten Datenbankspieler (jeder Name nur einmal), daher
     /// heißen die Ergänzungen „SPIELER n“ (<see cref="NameDraw.Placeholder"/>).
     /// </summary>
@@ -226,7 +226,7 @@ public static class SquadSetup
     }
 
     /// <summary>
-    /// Platzhalter „SPIELER n“ für ergänzte Kaderplätze. [APPROX] Im Original haben Computervereine keine Spieler; die Namen
+    /// Platzhalter „SPIELER n“ für ergänzte Kaderplätze. [REMAKE] Im Original haben Computervereine keine Spieler; die Namen
     /// leerer Datenbankplätze der Managerkader zieht der Poolaufbau (<see cref="TransferMarket.ReserveStartPool"/>, Datei 0x5AAA0).
     /// </summary>
     internal sealed class NameDraw(GameState game)
@@ -247,7 +247,7 @@ public static class SquadSetup
 
     /// <summary>
     /// Start-Liga und Start-Stärke je Manager-Verein für Kadergröße (<see cref="ManagedSquadSize"/>) und Startwerte
-    /// (<see cref="StartBase"/>). [APPROX] Das Original kennt nur eine Start-Liga und eine Start-Stärke für alle
+    /// (<see cref="StartBase"/>). [REMAKE] Das Original kennt nur eine Start-Liga und eine Start-Stärke für alle
     /// Manager und setzt den Verein in die Start-Liga; das Remake führt beides je Manager und lässt einen fest
     /// gewählten Verein in seiner Liga, daher zählt die Liga des Vereins (ligalose Vereine sind dann schon Oberliga).
     /// </summary>

@@ -110,7 +110,7 @@ public static class ContractRules
     /// <summary>Faktor DGROUP 0xE1A4: random(85, 115), gezogen zu Beginn jedes Managerzugs (Datei 0x44E3F).</summary>
     public static int TurnFactor(RandomSource random) => TransferRules.Random16(random, 85, 115);
 
-    /// <summary>[APPROX] Mitte von <see cref="TurnFactor"/> für einen noch nicht gezogenen Faktor (kein Gegenstück im Original).</summary>
+    /// <summary>[REMAKE] Mitte von <see cref="TurnFactor"/> für einen noch nicht gezogenen Faktor (kein Gegenstück im Original).</summary>
     public const int NeutralTurnFactor = 100;
 }
 
@@ -119,7 +119,7 @@ public sealed partial class GameState
     /// <summary>
     /// Faktor der Gehaltsforderung (DGROUP 0xE1A4) des laufenden Managerzugs. [ORIGINAL] Gezogen zu Beginn jedes Managerzugs
     /// (Datei 0x44E3F, <see cref="BeginManagerTurn"/>). Der erste Tag eines neuen Spiels zieht
-    /// ihn in <see cref="NewGame.Create"/>. [APPROX] Solange noch kein Managerzug gezogen hat (Spielstand ohne Hauptmenü, Tests),
+    /// ihn in <see cref="NewGame.Create"/>. [REMAKE] Solange noch kein Managerzug gezogen hat (Spielstand ohne Hauptmenü, Tests),
     /// gilt die Mitte <see cref="ContractRules.NeutralTurnFactor"/>. Rein (zieht nichts).
     /// </summary>
     public int ContractTurnFactor => _contractTurnFactor != 0 ? _contractTurnFactor : ContractRules.NeutralTurnFactor;

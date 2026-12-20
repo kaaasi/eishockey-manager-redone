@@ -3,6 +3,8 @@
 
 Verboten in Kommentarteilen (// und ///): Spur-Namen, Teil-Nummern, Prüf-IDs (R14NT4-01), Issue-/PR-/Review-Nummern,
 Entscheidungs-IDs, Leitstelle, Nachprüfung, Rebase-Verweise, Projektdaten und Projektrunden ("seit Runde 27"). Spielrunden eines Wettbewerbs ("Runde 1" im Pokal) und Adressen ("Runde 0x5CF3") bleiben erlaubt.
+Marken (AGENTS.md §2 Nr. 7): in Kommentaren sind nur [ORIGINAL], [APPROX], [REMAKE] und [ABWEICHUNG] bekannt; jede andere
+Marke ([REMAKE2], [Remake], [TODO] …) ist ein Treffer.
 Aufruf: kommentarpruefung.py [Wurzel]   Rückgabe 0 = sauber, 1 = Treffer (werden ausgegeben).
 """
 import pathlib, re, sys
@@ -29,6 +31,18 @@ VERBOTEN = re.compile(
     r"|\bReview\b"
     r"|(?<![\w`])`?(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,10}`?(?![\w])"  # Commit-Kennung wie 5f8e02a
 )
+
+MARKEN = ("ORIGINAL", "APPROX", "REMAKE", "ABWEICHUNG")
+# Eckige Klammer mit Großbuchstabenwort (ab 3 Zeichen) oder mit abgewandeltem Namen einer bekannten Marke;
+# Leerzeichen in der Klammer ([REMAKE ], [ Remake ]) zählen als abgewandelt.
+MARKE = re.compile(r"\[ *([A-ZÄÖÜ][A-ZÄÖÜ0-9_]{2,}|(?i:" + "|".join(MARKEN) + r")[A-Za-zÄÖÜäöü0-9_]*) *\]")
+
+
+def unbekannte_marke(k: str) -> str | None:
+    for m in MARKE.finditer(k):
+        if m.group(1) not in MARKEN or m.group(0) != f"[{m.group(1)}]":  # auch Leerzeichen in der Klammer
+            return m.group(0)
+    return None
 
 
 def kommentar(zeile: str) -> str:
@@ -60,8 +74,11 @@ def main() -> int:
                 if k and VERBOTEN.search(k):
                     print(f"{datei.relative_to(wurzel)}:{nr}: {k.strip()[:140]}")
                     treffer += 1
+                elif k and (marke := unbekannte_marke(k)):
+                    print(f"{datei.relative_to(wurzel)}:{nr}: unbekannte Marke {marke}: {k.strip()[:120]}")
+                    treffer += 1
     if treffer:
-        print(f"Kommentare mit Prozesshistorie: {treffer} (Regel AGENTS.md §2 Nr. 8)")
+        print(f"Kommentare mit Prozesshistorie oder unbekannter Marke: {treffer} (Regeln AGENTS.md §2 Nr. 7 und 8)")
     return 1 if treffer else 0
 
 

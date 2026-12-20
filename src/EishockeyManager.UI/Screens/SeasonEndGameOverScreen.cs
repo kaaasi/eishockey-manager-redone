@@ -15,9 +15,9 @@ namespace EishockeyManager.UI.Screens;
 ///   Mausklick warten (0x38:0x118).</item>
 /// <item>[ORIGINAL] Reihenfolge Datei 0x5642E/0x56438: erst die Bestenliste (<see cref="Statistics.HighscoreScreen"/>, sofern es
 ///   für die Spielvorbereitung eine gibt), dann dieser Bildschirm.</item>
-/// <item>[APPROX] Danach endet das Original (0xC0:0x61); das Remake kehrt zum Titel zurück. Palette: das Original zeichnet mit der
-///   zuletzt gesetzten Palette; das Remake nimmt die Standardpalette kb\21. Der Bildschirm schließt bei jedem Klick oder jeder
-///   Taste wie bisher (0x38:0x118 wartet auf die Maus; Tastatur nicht geprüft).</item>
+/// <item>[REMAKE] Danach endet das Original (0xC0:0x61); das Remake kehrt zum Titel zurück. [APPROX] Palette: das Original
+///   zeichnet mit der zuletzt gesetzten Palette; das Remake nimmt die Standardpalette kb\21. [APPROX] Der Bildschirm schließt bei
+///   jedem Klick oder jeder Taste wie bisher (0x38:0x118 wartet auf die Maus; Tastatur nicht geprüft).</item>
 /// </list>
 /// </remarks>
 public sealed class SeasonEndGameOverScreen : Screen
@@ -66,7 +66,7 @@ public sealed class SeasonEndGameOverScreen : Screen
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
         {
-            // [APPROX] Das Original endet hier (0xC0:0x61); das Remake zeigt den Titel.
+            // [REMAKE] Das Original endet hier (0xC0:0x61); das Remake zeigt den Titel.
             Host.Game = null;
             Host.Show(new TitleScreen(Host));
         }

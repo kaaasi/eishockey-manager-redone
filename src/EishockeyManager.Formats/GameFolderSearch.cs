@@ -4,7 +4,7 @@ namespace EishockeyManager.Formats;
 /// Findet Dateien und Ordner der Originalkopie unabhängig von der Groß-/Kleinschreibung (DOS-Kopien: <c>EM.EXE</c>,
 /// <c>KB\1.VGA</c>) und verwaltet die Suchquellen für den Spielordner: Argument, Umgebungsvariable
 /// <see cref="EnvironmentVariable"/>, <c>gamedata</c> neben dem Programm und ein gemerkter Pfad im Benutzerordner.
-/// [APPROX] Das Original kennt keinen Suchpfad (DOS-Verzeichnis = aktueller Ordner); das Remake braucht ihn für Fenster
+/// [REMAKE] Das Original kennt keinen Suchpfad (DOS-Verzeichnis = aktueller Ordner); das Remake braucht ihn für Fenster
 /// ohne Konsole und für Linux mit Dateisystem, das zwischen Groß- und Kleinschreibung unterscheidet.
 /// </summary>
 public static class GameFolderSearch

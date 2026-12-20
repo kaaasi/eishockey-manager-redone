@@ -40,7 +40,7 @@ public sealed record SaveEntry(string FileName, SaveEntryKind Kind)
 /// Dateien der Spielstände: Namensregeln, Dateiliste, sicheres Schreiben. Kennt weder Bildschirm noch Spielzustand.
 /// </summary>
 /// <remarks>
-/// [APPROX] Das Original (DOS) nennt Spielstände <c>*.HOK</c> mit 8.3-Namen und lässt Laufwerk und Verzeichnis
+/// [REMAKE] Das Original (DOS) nennt Spielstände <c>*.HOK</c> mit 8.3-Namen und lässt Laufwerk und Verzeichnis
 /// wählen. Hier liegen alle Spielstände in einem Ordner (siehe <see cref="SaveContext"/>); Namen folgen der
 /// DOS-Regel (höchstens 8 Zeichen, Großbuchstaben, Ziffern, <c>_</c> und <c>-</c>), damit sie auf allen
 /// Betriebssystemen gültig sind und im Dialog wie im Original aussehen.

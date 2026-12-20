@@ -12,7 +12,7 @@ public sealed partial class Player
     /// [ORIGINAL] Spielstart Datei 0x29EB4 (0x28165): Wert(Preis) (0x118:0x70 Art 0) je Kaderplatz des Managers; Kauf und Leihe
     /// Datei 0x4781B–0x47833: das angenommene Gebot (bei der Leihe die Leihgebühr), ohne Bit 31 (Versicherung,
     /// <see cref="InsuranceLocked"/>) zu ändern; Anzeige 0x041AC Feld 0 (Drittel / 3 + „ DM“).
-    /// [APPROX] Nur Spieler der Manager tragen den Preis (Computervereine haben im Original keinen Kaderplatz); Spielstände
+    /// [REMAKE] Nur Spieler der Manager tragen den Preis (Computervereine haben im Original keinen Kaderplatz); Spielstände
     /// vor Schema 23 kennen ihn nicht (0).
     /// </summary>
     public long PurchasePrice { get; set; }
@@ -91,7 +91,7 @@ public sealed partial class Player
 /// <summary>Verletzungsarten des Originals (Kaderplatz +0x17).</summary>
 public static class InjuryKinds
 {
-    /// <summary>Art nicht bekannt (Spielstände vor Schema 23, noch nie verletzt). [APPROX] Das Original hat kein solches Merkmal (0).</summary>
+    /// <summary>Art nicht bekannt (Spielstände vor Schema 23, noch nie verletzt). [REMAKE] Das Original hat kein solches Merkmal (0).</summary>
     public const int Unknown = -1;
 
     /// <summary>

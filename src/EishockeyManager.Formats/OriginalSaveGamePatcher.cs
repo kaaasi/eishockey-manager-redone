@@ -281,7 +281,7 @@ public static class OriginalSavePatcher
     /// <item>Bundesliga danach, wenn die Play-offs gesetzt sind (DGROUP 0x5D3B nicht alle 0): Plätze 1–8 unverändert (Setzung
     ///   0x319AC aus 0x5CCB; FILE22, FILE44; der Import prüft die Paare in Setzfolge).</item>
     /// </list>
-    /// [APPROX] Regeln 3 und 4 sind eine Vorsicht des Patchers: Nach dem 44. Spieltag, aber vor Auslosung bzw. Setzung könnten
+    /// [REMAKE] Regeln 3 und 4 sind eine Vorsicht des Patchers: Nach dem 44. Spieltag, aber vor Auslosung bzw. Setzung könnten
     /// 0xCFFC und 0x5D3B noch Werte der Vorsaison halten (FILE23, FILE44A tragen sie nach dem Saisonwechsel weiter); einen solchen
     /// Stand weist der Patcher ab, auch wenn das Original neu auslosen würde.
     /// Die Platzfelder der Tabellensätze (0x8288, 0x828B) bleiben; 0x51049 schreibt sie am nächsten Ligaspieltag neu.
