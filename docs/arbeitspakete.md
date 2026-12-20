@@ -17,8 +17,8 @@ Runde 32 abgeschlossen am 20.12.2026: [archiv/runde-32.md](archiv/runde-32.md). 
 nach dem Laden), lokale DOSBox-Session mit #1335 (DOSBox-Start) und dem zweiten Verlauf über den Saisonwechsel (R32-D4 Variante D);
 parallel das P8-Konzept (nur Doku). Danach P8 in Wellen: Kern, Bildschirmgruppen, Abschluss (Sperre).
 
-**Ausgangslage (Base `main` `1cfecf6`):** `ScreenHost.Game` ist ein öffentlich setzbares `GameState?`; 53 Dateien in
-`src/EishockeyManager.UI` greifen auf den Spielstand zu, Aufrufe reichen von reinen Abfragen (`Finance`, `RankHistory`, `Inbox`)
+**Ausgangslage (Base `main` `1cfecf6`):** `ScreenHost.Game` ist ein öffentlich setzbares `GameState?`; rund 43–59 Dateien in
+`src/EishockeyManager.UI` greifen auf den Spielstand zu (je nach Zählweise; `p8-konzept` legt die Zählregel fest), Aufrufe reichen von reinen Abfragen (`Finance`, `RankHistory`, `Inbox`)
 bis zu Aktionen (`Continue`, `AddManagers`, `NegotiateRenewal`, `SellStock`, `ToggleNomination`, `Game.CurrentManager =` …) und
 direkten Feldänderungen an `Club`/`Player`/`Manager`. 32 Einträge in `UI/Screens` (Gruppen: Competitions 24 Dateien/4.519 Zeilen,
 Team 12/3.241, Live 11/2.398, Manager 9/2.334, Statistics 7/1.531, SaveLoad 6/1.191, Rest auf oberster Ebene: Hauptmenü,
@@ -123,11 +123,14 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 - **Inhalt:** #1278 P3-1 (Datum der Nachrichten nach R33-D2) und P3-2 zusammen mit #1176 (gleiche Ursache: Torhüter-/Rangliste
   nach der Jugendaufnahme, `SaisonendeBesterTorhueterTests`; erst klären, ob die Jugend beim Belegen eines Poolplatzes dessen
   Saisonstatistik übernimmt – Beleg nach `zusammenarbeit.md` §5 Punkt 7, dann Test oder Fix); #1337: P3-1 bis P3-4 aus
-  `reviews/2026-12-17-p3-reste.md`, P3 aus `reviews/2026-12-17-dosbox-verlauf.md` ohne `tools/dosbox/**`, aus dem Gesamtreview
+  `reviews/2026-12-17-p3-reste.md`, P3 aus `reviews/2026-12-17-dosbox-verlauf.md` nur R-03 (R-01 gehört `dosbox-saison`, R-02 ohne Handlungsbedarf), aus dem Gesamtreview
   Punkte 2–4 (HOK-Kopf `OriginalSaveWriter.cs` +0x25–0x37, Marken `CupsWorld.cs`/`AutoSave.cs`, Testlücke `965B+0xE6`).
 - **Dateien:** je Issue; `FinanceInbox.cs` und Nachrichtenanzeige in `UI` nur für #1278 P3-1; gemeinsame Dateien minimal. Nicht
-  `tools/dosbox/**` (gehört `dosbox-saison`), nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehört `laden-zuege-2`).
-- **Abnahme:** je Punkt Test (rot → grün) oder Begründung mit Beleg; Mehrsaisonprobe bei Jugend/Saisonende; `--schnell`.
+  `tools/dosbox/**` und `docs/analyse/dosbox-verlauf.md` (gehören `dosbox-saison`), nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehört `laden-zuege-2`).
+- **Abnahme:** je Punkt Test (rot → grün) oder Begründung mit Beleg; für #1278 P3-1 Rundreise des Datumsfelds (`SaveGame` und
+  `OriginalExportRoundTripTests` grün; Bildschirme Posteingang/Nachrichtenleiste ändern sich hier gewollt); Mehrsaisonprobe bei
+  Jugend/Saisonende; `--schnell`. Ändern `p3-reste` und `laden-zuege-2` denselben Sollwert (z. B. A706 in `LadenZuegeTests.cs`),
+  gilt nach dem Rebase die Messung am neuen Head.
 
 ### Spur `laden-zuege-2` – Züge nach dem Laden, Rest (Welle 1, Teil 2 in Welle 2, #1331)
 
@@ -145,7 +148,7 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 - **Inhalt:** 1. **Inventur:** je Bildschirm (32 Einträge in `UI/Screens` samt Unterordnern) jeder schreibende Zugriff auf den
   Spielstand – Kern-Aufruf (`GameState.*`) oder direkte Feldänderung an `Club`/`Player`/`Manager`/Listen – mit Datei:Zeile,
   ausgelöst durch Eingabe, Öffnen (`Enter`) oder Zeichnen; dazu Zugriffe aus `Desktop` und `Tools` (`ScreenDriver`, Szenarien).
-  Ergebnis als Tabelle (`docs/analyse/p8-session.csv`) und Zusammenfassung je Gruppe. Verstöße „Zustand beim Öffnen/Zeichnen“
+  Ergebnis als Tabelle (`docs/analyse/p8-session.csv`, Zählregel angeben) und Zusammenfassung je Gruppe. Verstöße „Zustand beim Öffnen/Zeichnen“
   getrennt melden (P3-Issue bzw. Vorlage, wenn P0/P1). 2. **Varianten (3–5, Vor-/Nachteile, Empfehlung):** Übernahme nur bei
   Erfolg (Kopie je Aktion über das Spielstandformat, handgeschriebene Tiefenkopie, Befehlsjournal mit Rücknahme, nur
   `Continue()` transaktional), Lesesicht (`IReadOnly…` für `GameState` und Einheiten, Fassade nur für `GameState`, Architekturtest
@@ -160,7 +163,8 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 - **Teile:** 1. **#1335:** `Start-EmGame` mit `--noconsole`, Fenstersuche über `[EmWin]::WindowOf(…, 'PDCurses')` statt
   `MainWindowHandle` (auch `mitschnitt.ps1:138`), Fenster erst ab Client-Größe > 0; README-Voraussetzung „aus eigenem
   PowerShell-Fenster starten“ (Vordergrundsperre). #1337 P3-1 (`mitschnitt-auswerten.py` `realign`: Scheinstelle bei
-  erfolgloser Stapelkorrektur) mit Probe. Abnahme: Pflichtprobe EXPORT44 läuft durch. 2. **Verlauf Saisonwechsel (R33-D4):**
+  erfolgloser Stapelkorrektur) mit Probe; R-01 aus `reviews/2026-12-17-dosbox-verlauf.md` (Ablage `abgleich.md` je Tag im
+  Bericht berichtigen). Abnahme: Pflichtprobe EXPORT44 läuft durch. 2. **Verlauf Saisonwechsel (R33-D4):**
   `tage-sichern`/Abläufe um die Fenster mit Eingabe des Saisonwechsels erweitern (zuerst Seitenfotos je Tag, welche Fragen kommen),
   Ausgangsstand Vorschlag FILE84; Original sichern, Wiederholbarkeit und Zustände wie `analyse/dosbox-verlauf.md` Teil 1;
   Mitschnitt rand/lrandom der Tage mit Saisonwechsel (`mitschnitt.ps1`). 3. **Mitschnitt „nur Weltkugel“ nach dem Laden** für
