@@ -493,7 +493,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 73) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 74) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -775,6 +775,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Message.Amount` | U | `D294` | Kreditwunsch: Feld im Satz nicht belegt; 0 |
 | `Message.Borrower` | U | `D294` | Kreditwunsch: nicht belegt |
 | `Message.Contract` | N | – | null (nur Spielstände vor Schema 7) |
+| `Message.DateBack` | B | `D294+3` | Datumswurf random(0, 3) (0x4B2F6): im Satz nur als Datumszeile am Textanfang; der Import setzt 0 `[APPROX]`, die Zeile bleibt in `Lines` (Schema 74) |
 | `Message.Day` | A | `D294+1` | Sortierschlüssel im Satz (min(0x3B7, 255), FinanceInbox) − 1 (FILE20: 217, 221) |
 | `Message.DaysLeft` | B | `D294+0` | oberes Halbbyte von +0 |
 | `Message.Done` | U | `D294` | false |
