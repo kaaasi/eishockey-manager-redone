@@ -134,8 +134,8 @@ Hot-Seat-Stände, er muss mit `sichern tag` enden). Ein Tag dauert rund 1,5 min.
 
 Spielt einen Verlauf von `tage-sichern.ps1` im Remake nach (ohne DOSBox): je Tag Programmstart mit der Startuhr des Tags aus
 `verlauf.txt`, Ausgangsstand laden (Szenario `verlauf-tag`, `src/EishockeyManager.Tools/Scenarios/Verlauf.cs`), einmal „Tag weiter“,
-`emtool hok export`, `emtool hok diff` gegen `TAGk`. Dazu je Tag die Rundreise desselben Ausgangsstands ohne Tag: Abweichungen an
-Stellen, die schon die Rundreise zeigt, gelten nicht als Abweichung des Tags.
+`emtool hok export`, `emtool hok diff` gegen `TAGk`. Dazu je Tag die Rundreise desselben Ausgangsstands ohne Tag: Abweichungen, die die
+Rundreise an derselben Stelle mit demselben Remake-Wert zeigt, gelten nicht als Abweichung des Tags.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\verlauf-remake.ps1 -Verlauf C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\verlauf\file52

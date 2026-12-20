@@ -60,7 +60,9 @@ public sealed class LadenZuegeTests
 
     /// <summary>
     /// [ORIGINAL] Am Markierungstag (Ereignisbyte 0xFF, A706) führt Datei 0x54D5F–0x54D65 am Wurf 0x54E71 und am Menü 0x54EB2
-    /// vorbei zum Tageswechsel (GameState.LoadQuirk.cs); der Import zieht dort keinen Wurf des Listenwechsels.
+    /// vorbei zum Tageswechsel (GameState.LoadQuirk.cs); der Import zieht dort keinen Wurf des Listenwechsels. Danach ruft Datei
+    /// 0x55350 für den gesicherten Manager am Zug (Datei 0x55332–0x5533E) das Hauptmenü 0x44E22(0xFF) (Stub 0x110:0x66 wie Datei
+    /// 0x54EB2), dessen Funktionsanfang ohne Bedingung den Faktor <c>random(85, 115)</c> zieht (Datei 0x44E3F → DGROUP 0xE1A4).
     /// </summary>
     [GameDataFact]
     public void Import_Markierungstag_OhneWurfDesListenwechsels()
@@ -70,8 +72,11 @@ public sealed class LadenZuegeTests
         var game = Import(save);
         Assert.False(game.IsListChangeDay(game.CurrentDay));
         // Sollwert aus dem Remake (Tageswechsel des Markierungstags mit Werbebewertung und Börsentag in der Zugfolge des
-        // Mitschnitts FILE52).
-        Assert.Equal(new OriginalRandomState(0x1A043692, 3_204_375), game.OriginalRandom.Capture());
+        // Mitschnitts FILE52), danach genau ein Zug für den Faktor des Menüs.
+        var expected = new BorlandRandom(0x1A043692);
+        expected.Rand();
+        Assert.Equal(new OriginalRandomState(expected.State, 3_204_375), game.OriginalRandom.Capture());
+        Assert.InRange(game.ContractTurnFactor, 85, 115);
     }
 
     /// <summary>

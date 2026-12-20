@@ -159,8 +159,10 @@ public class OriginalStartpfadTests
         Assert.Equal(3_204_375, game.OriginalRandom.LRandom.State);
         Assert.NotEqual(0x38787F0Bu, game.OriginalRandom.Rand.State);
         // Sollwert aus dem Remake (Tageswechsel des Markierungstags mit Werbebewertung und Börsentag in der Zugfolge des
-        // Mitschnitts FILE52).
-        Assert.Equal(new OriginalRandomState(0x1A043692, 3_204_375), game.OriginalRandom.Capture());
+        // Mitschnitts FILE52, danach Faktor des Menüs Datei 0x55350 → 0x44E3F).
+        var expected = new BorlandRandom(0x1A043692);
+        expected.Rand();
+        Assert.Equal(new OriginalRandomState(expected.State, 3_204_375), game.OriginalRandom.Capture());
         Assert.Null(GameState.s_startMix);
     }
 
