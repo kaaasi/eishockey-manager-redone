@@ -49,7 +49,7 @@ foreach ($p in @($SaveGame | Where-Object { $_ }) + @($DosBox, (Join-Path $GameD
 Assert-EmStartValues $DosDate $DosTime @($GameData, $OutDir)
 
 # Schrittliste lesen und vorab prüfen (Tippfehler sollen nicht erst nach dem Laden auffallen).
-$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1; zustand = 1 }
+$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1; zustand = 1; weiter = 0 }
 $steps = @()
 $n = 0
 foreach ($raw in Get-Content -Encoding UTF8 $file) {
@@ -82,6 +82,15 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
         $screen = Get-EmScreen $shown
         Write-Step ("Seite {0}: {1}{2}" -f $i, [IO.Path]::GetFileName($target), $(if ($screen) { " ($screen)" } else { '' }))
         if ($screen -eq 'Hauptmenue') { return }
+        $deal = Find-EmNegotiation $shown
+        if ($deal -ge 0) {
+            # Vertragsverhandlung am Saisonwechsel: immer „Mach ich!“ (Verlängerung anbieten), wie der Nutzer bei FILE84 → FILE85.
+            Write-Step "Vertragsverhandlung (Kante y = $deal): Mach ich!"
+            Invoke-EmClick 38 ($deal + 56)
+            Move-EmPointer 319 239
+            $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20
+            continue
+        }
         if ($screen -eq 'Frage') {
             # Eine Frage wartet auf einen Knopf; der rechte verneint („Kein Gedanke“, „Nein!“): Pokal-Auslosung läuft dann
             # ohne Live-Anzeige und ohne weitere Eingabe weiter.
@@ -110,6 +119,33 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
         $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20
     }
     Write-Step "Seitenfolge nach $Max Seiten abgebrochen (Hauptmenü nicht erreicht)"
+}
+
+# „Tag weiter“ im Hauptmenü (Vereinslogo), bis es wirkt: Im Hot-Seat schließt der erste Klick oft nur eine Meldung des
+# Managers (Nachrichtenleiste unten), und nach Zwischenbildschirmen geht der erste Klick manchmal verloren. Gewirkt hat der
+# Klick, wenn kein Hauptmenü mehr zu sehen ist oder sich die Infoleiste oben (Datum, Manager, Verein) geändert hat. Erneut
+# geklickt wird nur, wenn sich das Bild 30 s gar nicht ändert oder nach der Änderung 5 s lang dasselbe Hauptmenü ruhig steht
+# (mit Mitschnitt: und der Treiber keine Halte meldet).
+function Invoke-Continue($Game) {
+    for ($try = 1; $try -le 4; $try++) {
+        Move-EmPointer 319 239; Start-Sleep -Milliseconds 300
+        $before = Get-EmFrame $Game.Window
+        Invoke-EmClick 294 53 -HoldMs 200
+        Move-EmPointer 319 239
+        $changed = $true
+        try { $now = Wait-EmStable $Game.Window 30 -Unlike $before -MinDiff 20 } catch { $changed = $false; $now = Get-EmFrame $Game.Window }
+        if ($changed) {
+            Start-Sleep -Seconds 5
+            if (Test-EmBusy) { Write-Step 'weiter: Tag läuft (Mitschnitt meldet Halte)'; return }
+            $now = Get-EmFrame $Game.Window
+        }
+        if ((Get-EmScreen $now) -ne 'Hauptmenue') { Write-Step "weiter: gewirkt (Versuch $try)"; return }
+        $top = 0
+        for ($i = 0; $i -lt 320 * 75; $i++) { if ($now[$i] -ne $before[$i]) { $top++ } }
+        if ($top -gt 200) { Write-Step "weiter: nächster Manager (Versuch $try)"; return }
+        Write-Step ("weiter: dasselbe Hauptmenü ({0}), noch einmal" -f $(if ($changed) { 'Meldung geschlossen' } else { 'Klick ohne Wirkung' }))
+    }
+    throw '„Tag weiter“ wirkt nach 4 Klicks nicht'
 }
 
 # Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild <name>_NN.png bei jeder deutlichen Änderung, bis das
@@ -230,6 +266,7 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
                     Write-Step "Bildschirmfoto: $target"
                 }
                 'film'   { Invoke-Film $game $a[0] ([int]$a[1]) }
+                'weiter' { Invoke-Continue $game }
                 'sichern' { Invoke-Save $game $a[0] }
                 'zustand' {
                     # Nur lesen (ReadProcessMemory): Sitzungskennung, rand- und lrandom-Zustand wie srand-probe.ps1.

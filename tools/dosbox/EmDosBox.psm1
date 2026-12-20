@@ -331,6 +331,24 @@ function Get-EmScreen([int[]]$Frame) {
     $null
 }
 
+# Fenster „Vertragsverhandlung“ (Saisonwechsel, Kaderliste dahinter): Rahmen ab x = 3, Höhe je nach Spielerzeile. Erkannt an
+# der oberen Kante (Fensterbild 0x81A6CE, im DOSBox-Foto 0x92B2C2, über die ganze Breite) und am Titel (Fensterbild 0xA09581,
+# Foto 0xB2A282) 5–13 Zeilen darunter; erwartet ein Bild von Get-EmFrame. Rückgabe: y der Kante
+# oder -1. „Mach ich!“ liegt bei (38 | y + 56), „Abbruch“ bei (117 | y + 56) (vermessen am Original, Bild 320 × 240).
+function Find-EmNegotiation([int[]]$Frame) {
+    for ($y = 0; $y -lt 180; $y++) {
+        $edge = $true
+        for ($x = 6; $x -le 158; $x += 8) { if (-not (Test-EmColor $Frame[$y * 320 + $x] 0x81A6CE)) { $edge = $false; break } }
+        if (-not $edge) { continue }
+        $title = 0
+        for ($t = $y + 5; $t -le $y + 13; $t++) {
+            for ($x = 20; $x -le 160; $x++) { if (Test-EmColor $Frame[$t * 320 + $x] 0xA09581) { $title++ } }
+        }
+        if ($title -ge 40) { return $y }
+    }
+    -1
+}
+
 # Wartet, bis einer der Bildschirme erscheint; gibt dessen Namen zurück oder wirft nach Ablauf.
 # Mitschnitt im Debugger (mitschnitt.ps1): Jeder Halt friert die Emulation ein, ein Tag läuft dann viele Minuten. Solange
 # der Treiber Halte meldet (Zähler in der Statusdatei ändert sich), gilt das Spiel als beschäftigt: Wartezeiten laufen nicht

@@ -1,0 +1,9 @@
+# Wie tag-zustand für zwei Manager im Hot-Seat (tag-sichern-2m): Zustände nach dem Laden und nach dem Tag, ohne Sichern.
+zustand geladen
+weiter             # Manager 0: Tag weiter (Hauptmenü von Manager 1)
+weiter             # Manager 1: Tag weiter → Tagesablauf (schließt vorher ggf. seine Meldung)
+film tagesablauf 300
+seiten tag 80
+warte Hauptmenue
+pause 1000
+zustand tag

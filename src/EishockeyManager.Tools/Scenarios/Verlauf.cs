@@ -79,9 +79,13 @@ internal static class Verlauf
             var date = game.DateText;
             using var log = Draws.Record();
 
-            if (Count("EM_VERLAUF_OHNE_TAG") == 0)
+            var dayRun = Count("EM_VERLAUF_OHNE_TAG") == 0;
+            if (dayRun)
                 d.NextDay();
-            for (var steps = 0; d.Host.Current is not MainMenuScreen; steps++)
+            // Hot-Seat: „Tag weiter“ gibt zuerst nur an den nächsten Manager ab (Hauptmenü am selben Datum); erst nach dem
+            // letzten läuft der Tag (tools/dosbox/ablaeufe/tag-sichern-2m.txt). Am Saisonwechsel nimmt Enter jede
+            // Vertragsverlängerung an wie „Mach ich!“ im Original.
+            for (var steps = 0; d.Host.Current is not MainMenuScreen || (dayRun && game.DateText == date); steps++)
             {
                 if (steps >= StepLimit)
                     throw new TimeoutException($"Tag nach {steps} Eingaben nicht beendet ({d.Host.Current?.GetType().Name}).");
