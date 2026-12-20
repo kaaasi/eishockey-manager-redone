@@ -33,13 +33,14 @@ VERBOTEN = re.compile(
 )
 
 MARKEN = ("ORIGINAL", "APPROX", "REMAKE", "ABWEICHUNG")
-# Eckige Klammer mit Großbuchstabenwort (ab 3 Zeichen) oder mit abgewandeltem Namen einer bekannten Marke.
-MARKE = re.compile(r"\[([A-ZÄÖÜ][A-ZÄÖÜ0-9_]{2,}|(?i:" + "|".join(MARKEN) + r")[A-Za-zÄÖÜäöü0-9_]*)\]")
+# Eckige Klammer mit Großbuchstabenwort (ab 3 Zeichen) oder mit abgewandeltem Namen einer bekannten Marke;
+# Leerzeichen in der Klammer ([REMAKE ], [ Remake ]) zählen als abgewandelt.
+MARKE = re.compile(r"\[ *([A-ZÄÖÜ][A-ZÄÖÜ0-9_]{2,}|(?i:" + "|".join(MARKEN) + r")[A-Za-zÄÖÜäöü0-9_]*) *\]")
 
 
 def unbekannte_marke(k: str) -> str | None:
     for m in MARKE.finditer(k):
-        if m.group(1) not in MARKEN:
+        if m.group(1) not in MARKEN or m.group(0) != f"[{m.group(1)}]":  # auch Leerzeichen in der Klammer
             return m.group(0)
     return None
 

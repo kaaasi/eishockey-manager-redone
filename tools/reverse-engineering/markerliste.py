@@ -395,8 +395,8 @@ def render(markers: list[Marker], gone: list[Gone], classes: dict, problems: lis
         counts[k if k in CLASSES else ("?" if k else "")] += 1
     w(BEGIN)
     w("")
-    w(f"**Zählung:** {files} Dateien, {len(markers)} Markerzeilen (= `grep -rc '\\[APPROX\\]' src/ | "
-      f"awk -F: '$2>0{{n++;s+=$2}}END{{print n,s}}'`); {len(gone)} IDs entfallen.")
+    w(f"**Zählung:** {files} Dateien, {len(markers)} Markerzeilen (= `grep -rcE '\\[(APPROX|REMAKE|ABWEICHUNG)\\]' src/ | "
+      f"awk -F: '$2>0{{n++;s+=$2}}END{{print n,s}}'`, alle drei Marken); {len(gone)} IDs entfallen.")
     w("")
     w("| Klasse | Bedeutung | Stellen |")
     w("|---|---|---:|")

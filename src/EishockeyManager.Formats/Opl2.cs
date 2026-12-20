@@ -6,7 +6,7 @@ namespace EishockeyManager.Formats;
 /// KSR, KSL), logarithmische Sinustabelle mit Exponentialtabelle, 4 Wellenformen, Rückkopplung, AM/FM-Verbindung,
 /// Tremolo/Vibrato und Rhythmusmodus (Bass Drum, Snare, Tom, Becken, Hi-Hat mit Rauschgenerator).
 /// Der Chip läuft mit 3,579545 MHz / 72 ≈ 49 716 Hz; <see cref="Generate"/> rechnet linear auf die Zielrate um.
-/// [REMAKE] Nicht bitgenau: Der Attack-Verlauf ist exponentiell genähert, Timer/CSM fehlen (vom Spiel nicht benutzt).
+/// [APPROX] Nicht bitgenau: Der Attack-Verlauf ist exponentiell genähert, Timer/CSM fehlen (vom Spiel nicht benutzt).
 /// </summary>
 public sealed class Opl2
 {
@@ -472,7 +472,7 @@ public sealed class Opl2
 
             if (_state == EnvelopeState.Attack)
             {
-                // [REMAKE] exponentieller Anstieg wie beim Chip, Schrittweite genähert
+                // [APPROX] exponentieller Anstieg wie beim Chip, Schrittweite genähert
                 Attenuation -= Math.Max(1, ((Attenuation + 1) * increment) >> 3);
                 if (Attenuation < 0)
                     Attenuation = 0;

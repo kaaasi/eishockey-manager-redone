@@ -85,8 +85,8 @@ public enum ScoreSituation
 ///   Anzeige „AUTOM.“ zeigt bis dahin 0, danach die Zeile des letzten Spiels (<see cref="RecordAutoLine"/>, aufgerufen je
 ///   Spiel aus <see cref="MatchEngine.LiveTeamOf"/>); SEMI zeigt die eigenen Werte, anfangs 0 (<c>file33_15</c>).
 ///   <c>docs/archiv/analyse/re-runde-14.md</c>, A180. [REMAKE] ältere Spielstände behalten Startwert und Anzeige der
-///   ausgeglichenen Zeile (<see cref="KeepsLastAutoLine"/> = false, keine Migration). Ob das Umschalten eines Modus die
-///   Vereinsfelder löscht (FILE33 Köln), ist nicht gelesen.</item>
+///   ausgeglichenen Zeile (<see cref="KeepsLastAutoLine"/> = false, keine Migration). [APPROX] Ob das Umschalten eines
+///   Modus die Vereinsfelder löscht (FILE33 Köln), ist nicht gelesen.</item>
 /// <item>[ORIGINAL] Nationalteam (<see cref="National"/>): kein Startwert. Die Automatik 0x8365 schreibt
 ///   Einsatz (Felder 0x26–0x2B) und Angriff (0x35–0x3A) in den Vereinssatz nur vor einem Spiel, und nur wenn der Verein
 ///   keinen Manager hat oder dessen Modus „AUTOM.“ ist (Datei 0x8421–0x847D Einsatz, 0x8481–0x84BD Angriff); Aufrufe

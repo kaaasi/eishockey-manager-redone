@@ -71,8 +71,9 @@ public sealed class OriginalSaveWriter
 
     /// <summary>Klartextkopf (0xBA Byte).</summary>
     /// <remarks>
-    /// [APPROX] Das Original lässt die Einträge hinter der Managerzahl als nicht initialisierten Stapel stehen (FILE01:
-    /// <c>\EM\File01.HOK</c>); hier stehen dort Nullbytes. Das Laden liest nur die belegten Einträge (Datei 0x5B661 ff.).
+    /// [ABWEICHUNG] Das Original lässt die Einträge hinter der Managerzahl als nicht initialisierten Stapel stehen (FILE01:
+    /// <c>\EM\File01.HOK</c>), der Inhalt ist dort undefiniert; hier stehen bewusst Nullbytes.
+    /// Das Laden liest nur die belegten Einträge (Datei 0x5B661 ff.).
     /// </remarks>
     public byte[] Header()
     {

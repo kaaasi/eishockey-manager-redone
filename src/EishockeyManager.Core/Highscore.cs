@@ -229,7 +229,7 @@ public sealed class HighscoreInputs
 /// </list>
 /// Weitere Näherungen des Remakes (je Eintrag dort markiert):
 /// <list type="bullet">
-/// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>) mit den Eingängen des Remakes (dort [ABWEICHUNG]); die
+/// <item>Spielerwerte nach 0x49D36 (<see cref="PlayerValue"/>) mit den Eingängen des Remakes (dort [APPROX]); die
 ///   Bewertung und die Spielerwerte rechnen beim Öffnen und am Spielende mit festen Zufallsströmen, damit das Öffnen des
 ///   Bildschirms nichts verändert (A061); beim Saisonwechsel ziehen sie wie im Original aus dem gemeinsamen Strom
 ///   (<see cref="AddSeasonChangeEntries"/>).</item>
@@ -387,7 +387,7 @@ public static class HighscoreRules
         // [ORIGINAL] Reihenfolge 0x5D04F: zuerst die Bewertung (Datei 0x5D069), dann die Spielerwerte (Datei 0x5D26C).
         // [ABWEICHUNG] A061, bewusste Abweichung: Das Original zieht auch beim Öffnen der Bestenliste
         // (0x5D90D → 0x5D4C2 → 0x5D04F) in der Werbebewertung 0x3F833 und den Spielerwerten aus dem gemeinsamen rand-Strom
-        // (analyse/zufall-zugkarte.md, N6-Quellen); ohne <paramref name="mover"/> rechnet das Remake mit eigenen festen Strömen je
+        // (analyse/zufall-zugkarte.md, Quellen der Züge); ohne <paramref name="mover"/> rechnet das Remake mit eigenen festen Strömen je
         // Verein (nur Spieler mit Angebot ziehen) und speichert nichts, damit Öffnen den Spielzustand nicht ändert. Ebenso am
         // Spielende (Datei 0x5642E), nach dem kein Zug mehr folgt.
         var rating = mover is null

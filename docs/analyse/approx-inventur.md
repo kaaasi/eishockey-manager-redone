@@ -3,8 +3,8 @@
 Spur `approx-inventur` (Runde 32, Welle 2, Entscheidung R32-D3 = B). Liste aller Marken: [approx-inventur.csv](approx-inventur.csv),
 eine Zeile je Marke. Erstellt am Base `main` 1b268ed8a09d71ced10e1834ec4cf807da8f004f (484 Marken in 195 Dateien); **nachgeführt** mit der Spur
 `marken-remake` (#1311): Zeilen auf den Head gebracht, die 149 Stellen „Remake-eigen“ (132) und „Bewusst“ (17) auf `[REMAKE]` bzw.
-`[ABWEICHUNG]` umgestellt (nur Kommentarzeilen), Urteile P3-1–P3-5 der Review eingearbeitet. Stand: **515 Marken** (360 `[APPROX]`,
-136 `[REMAKE]`, 19 `[ABWEICHUNG]`). Sonst keine Codeänderung; umgestellt auf `[ORIGINAL]` wird nur, wo eine Spur den Vergleichstest
+`[ABWEICHUNG]` umgestellt (nur Kommentarzeilen), Urteile P3-1–P3-5 der Review eingearbeitet. Stand: **518 Marken** (364 `[APPROX]`,
+134 `[REMAKE]`, 20 `[ABWEICHUNG]`). Sonst keine Codeänderung; umgestellt auf `[ORIGINAL]` wird nur, wo eine Spur den Vergleichstest
 ohnehin baut (R32-D3).
 
 „Per Mitschnitt/Haltepunkt prüfbar“ heißt nach R32-D1 = D: im DOSBox-Debugger mit Haltepunkt auf `rand`/`lrandom` (Zugfolge), auf
@@ -34,12 +34,12 @@ vorhandenen Mitschnitten.
 |---|---|---|---:|
 | Zugfolge | Zahl, Ort oder Zeitpunkt von Zufallszügen | ja (Haltepunkt `rand`/`lrandom`, Aufrufer) | 26 |
 | Speicherfeld | Wert, Zeitpunkt oder Deutung eines Felds (HOK, DGROUP, Kader-/Vereinsfeld), Import/Export | ja (Speicher-Haltepunkt) | 166 |
-| Formel/Wert | Konstante, Grenze, Rechenregel | ja (Haltepunkt in der Funktion, Register/Speicher lesen) | 22 |
-| Ablauf | Reihenfolge oder Zeitpunkt eines Schritts im Tag/Saisonlauf | ja (Haltepunkte auf den Funktionen) | 38 |
-| Bildschirm | Lage, Farbe, Text, Bedienung (Tasten, Klickflächen) | nein – Bildvergleich bzw. Bedienprobe in DOSBox | 99 |
+| Formel/Wert | Konstante, Grenze, Rechenregel | ja (Haltepunkt in der Funktion, Register/Speicher lesen) | 25 |
+| Ablauf | Reihenfolge oder Zeitpunkt eines Schritts im Tag/Saisonlauf | ja (Haltepunkte auf den Funktionen) | 40 |
+| Bildschirm | Lage, Farbe, Text, Bedienung (Tasten, Klickflächen) | nein – Bildvergleich bzw. Bedienprobe in DOSBox | 98 |
 | Zeit/Takt | Echtzeit: Dauer, Bildtakt, Wiederholrate | nein – Zeitmessung am Video | 9 |
-| Remake-eigen | ohne Gegenstück im Original: alte Spielstände, Tests/Werkzeuge, Computerkader des Remakes, Erweiterungen, Komfort (Esc), Plattform | nein | 136 |
-| Bewusst | bewusste Abweichung vom belegten Original: `GameState.Book` statt Kontoschreiben, Öffnen ändert nichts, Schutz gegen Überlauf, Hänger oder Division durch 0 | nein (Original bekannt, Abweichung gewollt) | 19 |
+| Remake-eigen | ohne Gegenstück im Original: alte Spielstände, Tests/Werkzeuge, Computerkader des Remakes, Erweiterungen, Komfort (Esc), Plattform | nein | 134 |
+| Bewusst | bewusste Abweichung vom belegten Original: `GameState.Book` statt Kontoschreiben, Öffnen ändert nichts, Schutz gegen Überlauf, Hänger oder Division durch 0 | nein (Original bekannt, Abweichung gewollt) | 20 |
 
 **Aufwand** (Umstellen auf `[ORIGINAL]` bzw. Bestätigen): Remake-eigen und Bewusst `S` (kein Umbau, höchstens Marke klären).
 Prüfbar `ja`: `S` = Funktion an der Marke genannt, bis 3000 Byte (Zugfolge/Ablauf bis 1500); `M` = Funktion nur aus Umfeld/Datei,
@@ -65,24 +65,24 @@ print(sum(src.values()), sum(csv_.values()), "gleich" if src == csv_ else "ABWEI
 PY
 ```
 
-Am Stand der Nachführung: `515 515 gleich` (`grep -rnoE '\[(APPROX|REMAKE|ABWEICHUNG)\]' src | wc -l` = 515). Die Probe prüft auch die Marke je Zeile. Die Ausführung unter `src/**/bin` und `obj` entfällt, dort liegen keine Quellen.
+Am Stand der Nachführung: `518 518 gleich` (`grep -rnoE '\[(APPROX|REMAKE|ABWEICHUNG)\]' src | wc -l` = 518). Die Probe prüft auch die Marke je Zeile. Die Ausführung unter `src/**/bin` und `obj` entfällt, dort liegen keine Quellen.
 
 ## Teil 2: Gruppierung nach Bereich
 
 | Bereich | Marken | Zugfolge | Speicherfeld | Formel/Wert | Ablauf | Bildschirm | Zeit/Takt | Remake-eigen | Bewusst | prüfbar ja | S/M/L (ja) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Oberfläche (`UI/**` außer Live) | 125 | 2 | 10 | 0 | 0 | 78 | 6 | 27 | 2 | 12 | 2/10/0 |
-| Kader/Transfer (`Transfer*`, `Player*`, `Squad*` …) | 117 | 2 | 28 | 12 | 9 | 0 | 0 | 62 | 4 | 51 | 15/35/1 |
+| Oberfläche (`UI/**` außer Live) | 127 | 2 | 10 | 0 | 2 | 77 | 6 | 28 | 2 | 14 | 4/10/0 |
+| Kader/Transfer (`Transfer*`, `Player*`, `Squad*` …) | 118 | 2 | 29 | 12 | 9 | 0 | 0 | 61 | 5 | 52 | 15/36/1 |
 | Laden/Speichern (`OriginalImport*`/`OriginalExport*`) | 64 | 2 | 55 | 4 | 2 | 0 | 0 | 1 | 0 | 63 | 11/47/5 |
-| Spielkern (`GameState*`, `Manager*`, `Highscore` …) | 60 | 6 | 27 | 1 | 10 | 0 | 0 | 12 | 4 | 44 | 8/17/19 |
+| Spielkern (`GameState*`, `Manager*`, `Highscore` …) | 60 | 6 | 27 | 2 | 10 | 0 | 0 | 12 | 3 | 44 | 8/17/19 |
 | Saison/Wettbewerbe (`Season*`, `Cups*`, `Playoffs` …) | 39 | 6 | 14 | 0 | 11 | 0 | 0 | 8 | 0 | 30 | 10/20/0 |
 | Live-Spiel (`UI/Screens/Live`, `*Live*`) | 30 | 1 | 2 | 0 | 0 | 20 | 3 | 4 | 0 | 3 | 0/3/0 |
 | Spiel-Engine (`MatchEngine*`, `Match*`) | 33 | 4 | 17 | 2 | 4 | 0 | 0 | 5 | 1 | 27 | 17/7/3 |
 | Finanzen (`Finance*`, `Stadium*` …) | 25 | 3 | 9 | 1 | 2 | 1 | 0 | 2 | 7 | 15 | 5/8/2 |
-| Formate (`EishockeyManager.Formats`) | 11 | 0 | 4 | 2 | 0 | 0 | 0 | 4 | 1 | 5 | 2/3/0 |
+| Formate (`EishockeyManager.Formats`) | 11 | 0 | 3 | 4 | 0 | 0 | 0 | 2 | 2 | 5 | 2/3/0 |
 | Werkzeuge (`EishockeyManager.Tools`) | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0/0/0 |
 | Plattform (Desktop, Audio) | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0/0/0 |
-| **Summe** | **515** | 26 | 166 | 22 | 38 | 99 | 9 | 136 | 19 | **250** | 70/150/30 |
+| **Summe** | **518** | 26 | 166 | 25 | 40 | 98 | 9 | 134 | 20 | **253** | 72/151/30 |
 
 **Funktionen mit den meisten prüfbaren Marken** (erste Funktion der Zeile): 0x54C9F Tageslauf (Ov 0x130) 29, 0x28165 Spielstart
 (Ov 0xD8) 9, 0x40364 Aufstellung im Spiel 7, 0x42CB1 Kaderplatz 7, 0x26F20 Saisonende 7, 0x544C0 Spielende/Abrechnung 7, 0x36B5D
@@ -127,3 +127,6 @@ zuerst eine Adresse im Kommentar (`Datei 0x…`).
   **P3-2:** Aufwand von Nr. 346, 484 → `S`; die Art bleibt `Bildschirm` (Umstellung auf `[REMAKE]` bliebe eine Entscheidung des Reviews).
   **P3-3:** Herkunft Nr. 359 → `Block`, Nr. 96 → `Block`, Nr. 106 und Nr. 1, 236, 444 → `Datei` (Adresse im Kommentar nicht in der Nähe).
   **P3-4:** `prüfbar` Nr. 214, 333 → `nein` (333: Aufwand `M`). **P3-5:** `stelle` Nr. 138 → `WriteManagers`, `grund` Nr. 399 ergänzt.
+- **Fixlauf nach Erstreview:** Nr. 251 und 443 getrennt (offener Satz bzw. Palette und Tastatur als `[APPROX]`, neue Nr. 518–520); Nr. 68 zurück auf
+  `[APPROX]` (Verweis auf `PlayerValue`), Nr. 97 auf Zeile 217 mit neuem Wortlaut; Nr. 286 und 333 → `[ABWEICHUNG]`, Nr. 325 und 326 → `[APPROX]`
+  (hörbarer Klang des Originals), Nr. 484 → `[REMAKE]`; Nr. 214 und 346 bleiben `[APPROX]`. Stand 518 Marken.

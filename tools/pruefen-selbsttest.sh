@@ -130,7 +130,7 @@ done
 printf '// [ORIGINAL] a\n// [APPROX] b\n// [REMAKE] c\n/// [ABWEICHUNG] d\nvar x = a[LANG];\n' > "$TMP/k/tests/b.cs"
 if "${PY[@]}" -I "$ROOT/tools/kommentarpruefung.py" "$TMP/k" > /dev/null; then echo "ok: Kommentarprüfung: vier Marken erlaubt"
 else echo "FEHLER: Kommentarprüfung meldet bekannte Marken"; fehler=1; fi
-for marke in "// [REMAKE2] x" "// [Remake] x" "// [ABWEICHUNGEN] x" "/// [TODO] x" "// [APPROX2] x"; do
+for marke in "// [REMAKE2] x" "// [Remake] x" "// [ABWEICHUNGEN] x" "/// [TODO] x" "// [APPROX2] x" "// [REMAKE ] x" "// [ Remake ] x" "// [ REMAKE] x"; do
   printf '%s\n' "$marke" > "$TMP/k/tests/b.cs"
   if "${PY[@]}" -I "$ROOT/tools/kommentarpruefung.py" "$TMP/k" > /dev/null; then echo "FEHLER: Kommentarprüfung übersieht Marke '$marke'"; fehler=1
   else echo "ok: Kommentarprüfung erkennt Marke '$marke'"; fi

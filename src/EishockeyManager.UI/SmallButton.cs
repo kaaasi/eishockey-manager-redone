@@ -2,7 +2,7 @@ namespace EishockeyManager.UI;
 
 /// <summary>
 /// Schmaler grauer Knopf im Stil des Originals für Remake-Erweiterungen ohne Vorbild.
-/// [APPROX] Aus dem Knopf kb\2 (57 × 12, <see cref="Widgets.Button"/>) zusammengesetzt: linker Teil bis zur gewünschten Breite
+/// [REMAKE] Aus dem Knopf kb\2 (57 × 12, <see cref="Widgets.Button"/>) zusammengesetzt: linker Teil bis zur gewünschten Breite
 /// und die rechte Kante (3 Spalten) des Originalknopfs, Beschriftung in Mini wie dort.
 /// </summary>
 public static class SmallButton
