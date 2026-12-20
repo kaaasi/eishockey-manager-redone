@@ -77,7 +77,9 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
     $frame = Wait-EmStable $Game.Window 60
     for ($i = 1; $i -le $Max; $i++) {
         $target = Join-Path $OutDir ('{0}_{1:D2}.png' -f $Name, $i)
-        Save-EmShot $Game.Window $Game.Captures $target
+        # Im Debugger-Build bleibt das DOSBox-Foto (Strg+F5) gelegentlich aus (Saisonwechsel, Zwischenbild): dann Fensterbild.
+        try { Save-EmShot $Game.Window $Game.Captures $target }
+        catch { Save-EmWindowImage $Game.Window $target; Write-Step "Seite ${i}: kein DOSBox-Foto, Fensterbild statt dessen" }
         $shown = Get-EmFrame $Game.Window   # frisches Bild: das ruhige kann noch aus einer Blende stammen; Zeiger in der Ecke
         $screen = Get-EmScreen $shown
         Write-Step ("Seite {0}: {1}{2}" -f $i, [IO.Path]::GetFileName($target), $(if ($screen) { " ($screen)" } else { '' }))
@@ -85,10 +87,19 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
         $deal = Find-EmNegotiation $shown
         if ($deal -ge 0) {
             # Vertragsverhandlung am Saisonwechsel: immer „Mach ich!“ (Verlängerung anbieten), wie der Nutzer bei FILE84 → FILE85.
-            Write-Step "Vertragsverhandlung (Kante y = $deal): Mach ich!"
-            Invoke-EmClick 38 ($deal + 56)
-            Move-EmPointer 319 239
-            $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20
+            # Geht der Klick verloren (Bild 20 s unverändert), noch einmal; ein angekommener Klick ändert das Bild immer.
+            for ($a = 1; ; $a++) {
+                Write-Step ("Vertragsverhandlung (Kante y = {0}): Mach ich!{1}" -f $deal, $(if ($a -gt 1) { ", Versuch $a" } else { '' }))
+                Invoke-EmClick 38 ($deal + 56)
+                Move-EmPointer 319 239
+                try { $frame = Wait-EmStable $Game.Window 20 -Unlike $shown -MinDiff 20; break }
+                catch {
+                    if ((Compare-EmFrame (Get-EmFrame $Game.Window) $shown) -gt 20 -or (Test-EmBusy)) {
+                        $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20; break
+                    }
+                    if ($a -ge 3) { throw }
+                }
+            }
             continue
         }
         if ($screen -eq 'Frage') {
