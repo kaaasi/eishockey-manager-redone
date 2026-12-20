@@ -35,7 +35,8 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
   `tools/dosbox/verlauf-remake.ps1` bzw. Test), Abdrücke (`RngTwinProbeTests`, Mehrsaison) und Bildschirmfotos ändern sich
   nicht. Ändert sich ein Abdruck, ist das ein Befund, keine neue Sollwerttabelle.
 - **Dateigrenzen der P8-Gruppenspuren** sind die Ordner der Gruppe; gemeinsame Bausteine (`Screen.cs`, `Widgets.cs`,
-  `MenuTiles.cs`, `MainMenuScreen.cs`) ändert nur `p8-kern` bzw. die Spur, der sie zugeteilt sind.
+  `MenuTiles.cs`, `MainMenuScreen.cs`, `ScreenTransition.cs` und die geteilten Bausteine aus „Spurgruppe P8“) ändert nur
+  `p8-kern` bzw. die Spur, der sie zugeteilt sind.
 - Neue Befunde ohne P0/P1 als P3-Issue (Sammlung für den letzten Lauf der Runde); P0/P1 oder Verhaltensänderung erst nach
   Vorlage beim Nutzer.
 
@@ -94,25 +95,24 @@ höchstens drei Fortsetzungen, keine geplanten Aufgaben aus Läufen, R15-E2 = C,
 
 **Folge (Entscheidungen 20.12.2026):** Welle 1 parallel `p3-reste`, `laden-zuege-2` (Teil 1), `p8-konzept` (nur Doku) und
 `dosbox-saison` (lokal JK-NUC6CAY). `p3-reste` und `laden-zuege-2` können sich in Saat-/Sollwerttests treffen: Merge in
-Reihenfolge der Fertigstellung, der zweite rebaset (Fixlauf ohne Befund). Nach `p8-konzept` legt die Leitstelle dem Nutzer die
-Varianten vor (R33-E…). Welle 2 nach Merge aller Welle-1-Code-Spuren: `p8-kern`, dazu `laden-zuege-2` Teil 2 (nach dem Mitschnitt)
-und `verlauf-saison-fix` (nur bei Abweichungen). Welle 3 nach Merge von `p8-kern`: Gruppenspuren parallel (Vorschlag unten,
-endgültig nach dem Konzept). Welle 4: `p8-abschluss`, dann Gesamtreview. **Go Nutzer 20.12.2026** für alle Wellen samt Folgeläufen,
+Reihenfolge der Fertigstellung, der zweite rebaset (Fixlauf ohne Befund). Nach `p8-konzept` hat der Nutzer die
+Varianten entschieden (R33-E1, „Spurgruppe P8“). Welle 2: `p8-kern` (Startbedingung in „Spurgruppe P8“), dazu `laden-zuege-2` Teil 2 (nach dem Mitschnitt)
+und `verlauf-saison-fix` (nur bei Abweichungen). Welle 3 nach Merge von `p8-kern`: Gruppenspuren parallel (Abschnitte unten). Welle 4: `p8-abschluss`, dann Gesamtreview. **Go Nutzer 20.12.2026** für alle Wellen samt Folgeläufen,
 Reviews und Plan-Review, Modelle wie in der Tabelle; die Leitstelle arbeitet die Runde selbständig ab und legt nur vor, was ohne
 Entscheidung des Nutzers nicht weitergeht. Start nach Merge des Plans.
 
-| Spur | Welle | Inhalt | Modell (Vorschlag) | Grund |
+| Spur | Welle | Inhalt | Modell | Grund |
 |---|---|---|---|---|
 | `p3-reste` | 1 | #1278 (P3-1 nach D2, P3-2), #1176, #1337 ohne P3-1 der Runde 32 (`mitschnitt-auswerten.py` → `dosbox-saison`) | Opus 5.5, Erstreview Opus 5.5 | Jugend/Rangliste/Torhüterwertung, HOK-Kopf: Spielkern |
 | `laden-zuege-2` | 1/2 | #1331 nach D3 | Opus 5.5, Erstreview Opus 5.5 | Zufallsfolge, fremde Sollwerte |
 | `p8-konzept` | 1 | Inventur, Varianten, Gruppenschnitt (nur Doku) | Opus 5.5, Review Sonnet 5.5 | Architekturentscheidung |
 | `dosbox-saison` | 1 | #1335, Verlauf Saisonwechsel nach D4, Mitschnitt „nur Weltkugel“, #1337 P3-1 (lokal) | Opus 5.5, Review Opus 5.5 | Original bedienen, Mitschnitt, Bewertung |
 | `verlauf-saison-fix` | 2 | Abweichungen aus `dosbox-saison` (nur bei Bedarf) | Opus 5.5, Erstreview Opus 5.5 | Saisonwechsel, Spielkern |
-| `p8-kern` | 2 | Session, Lesesicht, Tageswechsel auf Kopie, Muster an 1–2 Bildschirmen | Opus 5.5, Erstreview Opus 5.5 | Architektur, Laden/Speichern, Tageswechsel |
+| `p8-kern` | 2 | Session mit Rückfallpunkt (F1 B), Lesesicht, Hauptmenü, geteilte Bausteine, Muster an 2 Bildschirmen | Opus 5.5, Erstreview Opus 5.5 | Architektur, Laden/Speichern, Tageswechsel |
 | `p8-team` | 3 | `Screens/Team`, `Screens/Manager` | Opus 5.5, Erstreview Opus 5.5 | viele Aktionen (Verträge, Transfer, Finanzen) |
 | `p8-wettbewerbe` | 3 | `Screens/Competitions`, `Screens/Statistics`, `TableScreen` | Sonnet 5.5, Erstreview Opus 5.5 | überwiegend Anzeige, nach Muster mechanisch |
 | `p8-live` | 3 | `Screens/Live`, `MatchDayScreen` | Opus 5.5, Erstreview Opus 5.5 | Live-Eingriffe, Minutenschritt |
-| `p8-rest` | 3 | `Screens/SaveLoad`, Setup, Titel, Hauptmenü, Saisonende, Einstellungen, übrige oberste Ebene | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Spielstart, Saisonende |
+| `p8-rest` | 3 | `Screens/SaveLoad`, Setup, Titel, Saisonende, Einstellungen, übrige oberste Ebene | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Spielstart, Saisonende |
 | `p8-abschluss` | 4 | Sperre einschalten (Typen bzw. Prüfung nach Konzept), neue P3 der Runde | Opus 5.5, Erstreview Opus 5.5 | Erzwingung bricht ggf. Tests |
 
 Plan-Review Sonnet 5.5 (reiner Doku-PR). Gesamtreview (D5): ChatGPT GPT-6.2 Sol (lange Diffs über viele Bildschirme, Verhalten
@@ -203,16 +203,25 @@ F4 = A (Anlegen nur bei Spielstart, Laden, Import, `AddManagers`; Getter werfen 
 Tageswechsel), F5 = A (`GameSession` im Kern, Live-Eingriffe gehören zur Transaktion des Tageswechsels). Gruppenschnitt wie
 Bericht Abschnitt 3.
 
-**Folge:** `p8-kern` (Welle 2) startet nach Merge von `p8-konzept` und `p3-reste`; überschneidet sich `p8-kern` mit
-`laden-zuege-2` Teil 2 (`OriginalImport*.cs`), rebaset der später Fertige (Fixlauf ohne Befund). Danach `p8-team`,
+**Folge:** `p8-kern` (Welle 2) startet nach Merge von `p8-konzept` und `p3-reste`, ohne auf `laden-zuege-2` (Teil 2 wartet auf
+den Mitschnitt) zu warten. `laden-zuege-2` und `p8-kern` berühren `OriginalImport*.cs`: wer später gemergt wird, rebaset und
+weist die feste Abnahme (Abdrücke, FILE52) gegen den dann aktuellen `main` nach (Fixlauf ohne Befund). `ScreenHost.Game` bleibt
+neben `ScreenHost.Session` bis `p8-abschluss`. Danach `p8-team`,
 `p8-wettbewerbe`, `p8-live`, `p8-rest` parallel (Welle 3), dann `p8-abschluss` (Welle 4). Gemeinsame Bausteine (`Screen.cs`,
-`Widgets.cs`, `MenuTiles.cs`, `MainMenuScreen.cs`, `ScreenTransition.cs`) ändert nur `p8-kern`; braucht eine Gruppenspur dort
+`Widgets.cs`, `MenuTiles.cs`, `MainMenuScreen.cs`, `ScreenTransition.cs`) und die **geteilten Bausteine** (`Team/TeamUi.cs` samt
+`AutoLineupSwitch`, `PlayerInfoPopup`, `PlayerDataWindow`, `PlayerHintLine`, `NewsBar`; `UI/*.cs` außerhalb `Screens` wie
+`ShortMessageTexts.cs`, `OriginalDialog.cs`, `MenuEntries.cs`, `Assets.cs`) bekommen ihre endgültige Signatur in `p8-kern`;
+danach ändert sie keine Gruppenspur. Gemeinsame Testdateien (`BildschirmeFreipruefungTests.cs`,
+`BildschirmeOeffnenZustandTests.cs`) gehören `p8-kern`; Gruppenspuren passen dort höchstens ihre eigenen Zeilen an (R15-E2 = C). braucht eine Gruppenspur dort
 etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 
 **Feste Abnahme aller P8-Spuren:** kein geänderter Abdruck; Verlauf FILE52 Tag 1–8 0 Felder; Bildschirmfoto-Abläufe unverändert
 (Rauchtest); `--schnell`. `p8-kern` und `p8-abschluss` zusätzlich alle drei Läufe von `tools/pruefen.sh`.
 
 #### Spur `p8-kern` – Session, Rückfallpunkt, Lesesicht (Welle 2)
+
+- **Modell:** Opus 5.5. **Abhängig von:** Merge `p8-konzept`, `p3-reste`. **Befunde:** #1349; P3-3/P3-4 aus
+  `reviews/2026-12-20-p8-konzept.md`.
 
 - **Teile:** 1. `GameSession` im Kern (F5 A) mit Rückfallpunkt (F1 B): Aktionen, `Run(Continue)`/`ContinueLive(driver)`,
   Ersetzen (neu, laden, importieren, Spielende); Tests „Abbruch mitten im Tageswechsel lässt den Spielstand unverändert“ (Save
@@ -224,11 +233,14 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Dateien:** `src/EishockeyManager.Core/GameSession*.cs` (neu), Getter aus F4 (`GameState.Manager.cs`, `Playoffs.cs`, Anlegen in
   `NewGame.cs`/`SaveGame.Reader.cs`/`OriginalImport*.cs` nur die Anlegestellen), `UI/Screen.cs`, `UI/Screens/Live/LiveSession.cs`,
   `MainMenuScreen.cs`, `MenuLamps.cs`, `InfoBarWindows.cs`, `ScreenTransition.cs`, `Widgets.cs`/`MenuTiles.cs` nur für die
-  Signaturen, die zwei Musterbildschirme, Architekturtest, Tests dazu.
+  Signaturen, die zwei Musterbildschirme, Architekturtest, geteilte Bausteine (siehe „Folge“) samt endgültiger Signatur, gemeinsame Testdateien, Tests dazu.
+- **Risiko:** Getter werfen bei `null` (F4 A) – Spielstände ohne angelegte Daten (z. B. `FinanceData`) legt `SaveGame.Reader`
+  beim Laden an (bis v1.0 dürfen Spielstände inkompatibel werden, R30-D1 = C).
 - **Abnahme:** feste Abnahme; die zwei neuen Tests rot vor dem Umbau (bzw. Rückschaltprobe); #1349 erledigt; Erstreview Opus 5.5.
 
 #### Spur `p8-team` – Team und Manager (Welle 3)
 
+- **Modell:** Opus 5.5. **Abhängig von:** Merge `p8-kern`.
 - **Inhalt:** Aktionen auf die Session (`TransferScreen` 15, `TacticsScreen` 10, `LineupScreen` 7, `ContractsScreen` 4,
   `FinanceScreen` 6, `AdvertisingScreen` 3, `StadiumScreen` 3, `InboxScreen` 2; direkte Felder `Tactics.*`,
   `Club.AutoLineupEnabled`, `Stadium.TicketPrice`), Signaturen nach F3 B.
@@ -239,6 +251,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 
 #### Spur `p8-wettbewerbe` – Wettbewerbe und Statistik (Welle 3)
 
+- **Modell:** Sonnet 5.5. **Abhängig von:** Merge `p8-kern`.
 - **Inhalt:** `NationalLineupScreen` 10, `NationalSquadScreen` 2, `FriendliesScreen` 1, `TeamInfoWindow` 1, `DebCupDrawLive`
   (Ereignis im Kern bleibt), sonst Signaturen und `GameView`.
 - **Dateien:** `UI/Screens/Competitions/**`, `UI/Screens/Statistics/**`, `UI/Screens/TableScreen.cs`, Tests dazu.
@@ -246,14 +259,17 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 
 #### Spur `p8-live` – Live-Spiel (Welle 3)
 
-- **Inhalt:** Eingriffe (`BeginIntervention`, Rückkehr) auf die Live-Transaktion aus `p8-kern`; `GoalSceneCall`, Reporter,
-  Signaturen.
+- **Modell:** Opus 5.5. **Abhängig von:** Merge `p8-kern`.
+- **Inhalt:** Eingriffe (`BeginIntervention`, Rückkehr) auf die Live-Transaktion aus `p8-kern`, darunter
+  `MatchEngine.ApplyNationalLineup` in `LiveMatchScreen.EndIntervention` (fehlt in der Inventur, P3-1 aus
+  `reviews/2026-12-20-p8-konzept.md`; klären, ob `LiveTeam` zum Spielstand zählt); `GoalSceneCall`, Reporter, Signaturen.
 - **Dateien:** `UI/Screens/Live/**` ohne `LiveSession.cs`, `UI/Screens/MatchDayScreen.cs`, Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Live, LiveRechtsklick, LiveVerschraenkt, TorszeneDauer; Probe über einen Live-Spieltag mit
   Eingriff mit gleichen Zügen wie `main` (`RngTwinProbeTests`); Erstreview Opus 5.5.
 
 #### Spur `p8-rest` – Laden/Speichern, Start, Saisonende, Optionen (Welle 3)
 
+- **Modell:** Opus 5.5. **Abhängig von:** Merge `p8-kern`.
 - **Inhalt:** Ersetzen (neu, laden, importieren, Spielende) über die Session, Saisonwechsel, Optionen (7), Spielvorbereitung
   bleibt auf `GameSetup`.
 - **Dateien:** `UI/Screens/SaveLoad/**`, `SetupScreen.cs`, `TitleScreen.cs`, `SeasonEnd*.cs`, `SettingsScreen.cs`,
@@ -263,12 +279,15 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 
 #### Spur `p8-abschluss` – Sperre einschalten (Welle 4)
 
+- **Modell:** Opus 5.5. **Abhängig von:** Merge aller Welle-3-Spuren. **Befunde:** neue P3 der Runde.
 - **Inhalt:** `internal` für Setter und Mutatoren (F2 D), `IReadOnlyList` für gelesene Listen (z. B. `GameSetup.Managers`),
   Werkzeugzugang bzw. `InternalsVisibleTo` für `UI.Tests`, `Tools`, Szenarien (89 Werkzeugstellen), Architekturtest von Bericht
-  auf Fehler, Übergangsweg der alten Signaturen entfernen; danach neue P3 der Runde.
+  auf Fehler, Übergangsweg der alten Signaturen und `ScreenHost.Game` entfernen; danach neue P3 der Runde.
 - **Dateien:** `Core` (Sichtbarkeit), `src/EishockeyManager.Tools/**`, `UI/Testing/ScreenDriver.cs`, Testprojekte, gemeinsame
   Bausteine nur für das Entfernen des Übergangswegs.
-- **Abnahme:** feste Abnahme; Build ohne Warnungen; Architekturtest als Fehler grün; Erstreview Opus 5.5.
+- **Abnahme:** feste Abnahme; Build ohne Warnungen; Architekturtest als Fehler grün; Test „Abbruch mitten im Tageswechsel lässt
+  den Spielstand unverändert“ weiter grün (Rückfallpunkt greift auch mit `internal`); `ScreenHost.Game` entfernt; Erstreview
+  Opus 5.5.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
