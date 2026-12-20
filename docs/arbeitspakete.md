@@ -131,6 +131,10 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   `OriginalExportRoundTripTests` grün; Bildschirme Posteingang/Nachrichtenleiste ändern sich hier gewollt); Mehrsaisonprobe bei
   Jugend/Saisonende; `--schnell`. Ändern `p3-reste` und `laden-zuege-2` denselben Sollwert (z. B. A706 in `LadenZuegeTests.cs`),
   gilt nach dem Rebase die Messung am neuen Head.
+- **Status (20.12.2026):** PR #1347, alle drei Teile fertig, Review offen. Teil 1: Kennungen Torhüter/Topscorer vor der Jugend
+  (Jugend übernimmt Poolstatistik wie im Original, `r33_jugend_poolplatz.py`); Teil 2: `Message.DateBack` (Schema 74); Teil 3:
+  HOK-Kopf, Marken, Testlücke 965B+0xE6, Kleinkram. Ohne Änderung: #1337 P3-1 (Kommentare nennen den Sollwert schon „aus dem
+  Remake“), P3-3 (akzeptiert), dosbox-verlauf R-03 (PS-5.1-Probe nur unter Windows, Dateien von `dosbox-saison`). Neu: #1350 (P3).
 
 ### Spur `laden-zuege-2` – Züge nach dem Laden, Rest (Welle 1, Teil 2 in Welle 2, #1331)
 
