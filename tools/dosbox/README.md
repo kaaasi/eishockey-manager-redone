@@ -206,7 +206,9 @@ prüft die Ketten beider Ströme, ordnet jeden Zug einem Schritt der Tagesfunkti
 (`--funktion`, Vorgabe 0x36B5D, 0x3F833, 0x39DEC, 0x3ED01). `zuege-abgleich.py` vergleicht je Bereich des Remakes die Folge
 (Strom, Grenzen) und die Ergebnisse. Halte, deren Stapel nicht ab dem Rücksprung gelesen wurde (vor dem Rücksprung steht kein `call far` zu
 `random`/`lrandom`), korrigiert der Auswerter (Rücksprung 1–3 Wörter weiter oder Stelle aus dem Nachfolger) und listet sie unter
-„Halte mit verschobenem Stapel“; der Treiber prüft dasselbe schon bei der Aufnahme. `zugkarte-spalte.py <mitschnitt-ordner>`
+„Halte mit verschobenem Stapel“; der Treiber prüft dasselbe schon bei der Aufnahme. Gelingt keine Korrektur, verwirft der
+Auswerter die Stelle (Zeile „ohne Korrektur“, zählt als ohne Abbildung); Probe ohne Originaldaten:
+`py -3 -I tools\dosbox\mitschnitt-auswerten-probe.py`. `zugkarte-spalte.py <mitschnitt-ordner>`
 trägt die Züge je Stelle und Tag als Spalte `dosbox_tag1_8` in `docs/analyse/zufall-zugkarte.csv` ein (nach jedem Lauf von
 `zugkarte.py`; `--pruefen` nur prüfen). Mitschnitte enthalten Spielinhalt (Codebytes, Zustände): nur ins Referenz-Repo
 (`original/spielstaende/verlauf/file52/mitschnitt/`).

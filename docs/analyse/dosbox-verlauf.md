@@ -48,7 +48,7 @@ anders, Verschlüsselung mit neuem Schlüssel), inhaltlich gleich.
 - Laufzeit: je Modus rund 3 min (8 Tage samt Rundreise).
 
 Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/remake-ce7beede/einzeln|kette/` (kaaasi/eishockey-manager-referenz#60):
-`vergleich.txt`, je Tag Export, `diff.txt`, `neu.txt`, `rundreise.txt`, `zuege.txt.gz`, in `einzeln/` dazu `abgleich.md`.
+`vergleich.txt`, je Tag (`tagNN/`) Export, `diff.txt`, `neu.txt`, `rundreise.txt`, `zuege.txt.gz`, in `einzeln/tagNN/` dazu `abgleich.md`.
 
 Was ein späterer Harness (R32-D1 Variante A) noch brächte: dieser Vergleich deckt nur FILE52 im September/Oktober 1993 ab;
 Saisonwechsel und weitere Stände braucht der nächste Verlauf (R32-D4 Variante D, Runde 33).
