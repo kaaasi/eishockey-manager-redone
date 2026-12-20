@@ -194,11 +194,81 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 
 ### Spurgruppe P8 (Wellen 2–4)
 
-Inhalt, Dateigrenzen und Abnahme von `p8-kern`, `p8-team`, `p8-wettbewerbe`, `p8-live`, `p8-rest` und `p8-abschluss` trägt die
-Leitstelle nach der Entscheidung über `p8-konzept` per Plan-Nachtrag ein (Vorschlag in der Tabelle oben). Feste Abnahme für alle:
-kein geänderter Abdruck, Verlauf FILE52 Tag 1–8 0 Felder, Bildschirmfoto-Abläufe unverändert (Rauchtest), `--schnell`;
-`p8-kern` und `p8-abschluss` zusätzlich alle drei Läufe von `tools/pruefen.sh` und ein Test „Abbruch mitten im Tageswechsel lässt
-den Spielstand unverändert“.
+**R33-E1 (Nutzer 20.12.2026, alle Empfehlungen aus [analyse/p8-session.md](analyse/p8-session.md) Abschnitt 2):** F1 = B
+(Rückfallpunkt per Spielstandformat vor `Continue()` und jeder Session-Aktion, Rücksprung nur bei Ausnahme oder Abbruch;
+bei spürbarer Last intern auf generische Kopie über `SaveGame.Fields` umstellbar), F2 = D (Setter und mutierende Methoden des
+Kerns `internal`, Lesen öffentlich, schmaler Architekturtest für `Draw`/`Enter`/Konstruktoren), F3 = B
+(`Update(InputState, GameActions)`, `Draw(Surface, GameView)`, `ScreenHost.Game` entfällt zugunsten `ScreenHost.Session`),
+F4 = A (Anlegen nur bei Spielstart, Laden, Import, `AddManagers`; Getter werfen bei `null`; `Playoffs.Prepare` im
+Tageswechsel), F5 = A (`GameSession` im Kern, Live-Eingriffe gehören zur Transaktion des Tageswechsels). Gruppenschnitt wie
+Bericht Abschnitt 3.
+
+**Folge:** `p8-kern` (Welle 2) startet nach Merge von `p8-konzept` und `p3-reste`; überschneidet sich `p8-kern` mit
+`laden-zuege-2` Teil 2 (`OriginalImport*.cs`), rebaset der später Fertige (Fixlauf ohne Befund). Danach `p8-team`,
+`p8-wettbewerbe`, `p8-live`, `p8-rest` parallel (Welle 3), dann `p8-abschluss` (Welle 4). Gemeinsame Bausteine (`Screen.cs`,
+`Widgets.cs`, `MenuTiles.cs`, `MainMenuScreen.cs`, `ScreenTransition.cs`) ändert nur `p8-kern`; braucht eine Gruppenspur dort
+etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
+
+**Feste Abnahme aller P8-Spuren:** kein geänderter Abdruck; Verlauf FILE52 Tag 1–8 0 Felder; Bildschirmfoto-Abläufe unverändert
+(Rauchtest); `--schnell`. `p8-kern` und `p8-abschluss` zusätzlich alle drei Läufe von `tools/pruefen.sh`.
+
+#### Spur `p8-kern` – Session, Rückfallpunkt, Lesesicht (Welle 2)
+
+- **Teile:** 1. `GameSession` im Kern (F5 A) mit Rückfallpunkt (F1 B): Aktionen, `Run(Continue)`/`ContinueLive(driver)`,
+  Ersetzen (neu, laden, importieren, Spielende); Tests „Abbruch mitten im Tageswechsel lässt den Spielstand unverändert“ (Save
+  vorher = Save nach Rücksprung) und „Fehler in einer Aktion → Rücksprung“. 2. F4 A: Anlegen beim ersten Zugriff an feste
+  Stellen (V1–V3 aus Bericht 1.4, #1349), Getter rein. 3. Live-Transaktion samt Eingriff (V4), `LiveSession` dünner.
+  4. `Update`/`Draw`-Signaturen nach F3 B mit Übergangsweg (alte Überschreibung ruft neue), `ScreenHost.Session`; Muster an
+  `Manager/YouthScreen.cs` und `Team/TrainingScreen.cs`; Architekturtest unter `tests/EishockeyManager.UI.Tests/Architektur/`
+  zunächst als Bericht (Liste), nicht als Fehler.
+- **Dateien:** `src/EishockeyManager.Core/GameSession*.cs` (neu), Getter aus F4 (`GameState.Manager.cs`, `Playoffs.cs`, Anlegen in
+  `NewGame.cs`/`SaveGame.Reader.cs`/`OriginalImport*.cs` nur die Anlegestellen), `UI/Screen.cs`, `UI/Screens/Live/LiveSession.cs`,
+  `MainMenuScreen.cs`, `MenuLamps.cs`, `InfoBarWindows.cs`, `ScreenTransition.cs`, `Widgets.cs`/`MenuTiles.cs` nur für die
+  Signaturen, die zwei Musterbildschirme, Architekturtest, Tests dazu.
+- **Abnahme:** feste Abnahme; die zwei neuen Tests rot vor dem Umbau (bzw. Rückschaltprobe); #1349 erledigt; Erstreview Opus 5.5.
+
+#### Spur `p8-team` – Team und Manager (Welle 3)
+
+- **Inhalt:** Aktionen auf die Session (`TransferScreen` 15, `TacticsScreen` 10, `LineupScreen` 7, `ContractsScreen` 4,
+  `FinanceScreen` 6, `AdvertisingScreen` 3, `StadiumScreen` 3, `InboxScreen` 2; direkte Felder `Tactics.*`,
+  `Club.AutoLineupEnabled`, `Stadium.TicketPrice`), Signaturen nach F3 B.
+- **Dateien:** `UI/Screens/Team/**`, `UI/Screens/Manager/**` (ohne die Muster aus `p8-kern`), Tests dazu.
+- **Abnahme:** Architekturtest ohne Meldung für die Dateien der Gruppe; jede umgestellte Aktion mit Test über die Session,
+  mehrteilige mit Rücksprung bei Fehler; Abläufe Mannschaft, Aufstellung, TransferVertrag, TransferAngebot, Finanzen, Manager
+  bytegleich mit `main`; Erstreview Opus 5.5.
+
+#### Spur `p8-wettbewerbe` – Wettbewerbe und Statistik (Welle 3)
+
+- **Inhalt:** `NationalLineupScreen` 10, `NationalSquadScreen` 2, `FriendliesScreen` 1, `TeamInfoWindow` 1, `DebCupDrawLive`
+  (Ereignis im Kern bleibt), sonst Signaturen und `GameView`.
+- **Dateien:** `UI/Screens/Competitions/**`, `UI/Screens/Statistics/**`, `UI/Screens/TableScreen.cs`, Tests dazu.
+- **Abnahme:** wie `p8-team`; Abläufe Paarungen, Nationalteam, Statistiken, TabellenOriginal; Erstreview Opus 5.5.
+
+#### Spur `p8-live` – Live-Spiel (Welle 3)
+
+- **Inhalt:** Eingriffe (`BeginIntervention`, Rückkehr) auf die Live-Transaktion aus `p8-kern`; `GoalSceneCall`, Reporter,
+  Signaturen.
+- **Dateien:** `UI/Screens/Live/**` ohne `LiveSession.cs`, `UI/Screens/MatchDayScreen.cs`, Tests dazu.
+- **Abnahme:** wie `p8-team`; Abläufe Live, LiveRechtsklick, LiveVerschraenkt, TorszeneDauer; Probe über einen Live-Spieltag mit
+  Eingriff mit gleichen Zügen wie `main` (`RngTwinProbeTests`); Erstreview Opus 5.5.
+
+#### Spur `p8-rest` – Laden/Speichern, Start, Saisonende, Optionen (Welle 3)
+
+- **Inhalt:** Ersetzen (neu, laden, importieren, Spielende) über die Session, Saisonwechsel, Optionen (7), Spielvorbereitung
+  bleibt auf `GameSetup`.
+- **Dateien:** `UI/Screens/SaveLoad/**`, `SetupScreen.cs`, `TitleScreen.cs`, `SeasonEnd*.cs`, `SettingsScreen.cs`,
+  `GameOptionsScreen.cs`, übrige `UI/Screens/*.cs` außer den Dateien von `p8-kern`, `p8-wettbewerbe`, `p8-live`; Tests dazu.
+- **Abnahme:** wie `p8-team`; Abläufe Speichern, HokImportAblauf, Saisonende, Einstellungen, NeuerManager; Mehrsaisonprobe
+  über die Session (4 Saisonwechsel, passiver und aktiver Manager); Erstreview Opus 5.5.
+
+#### Spur `p8-abschluss` – Sperre einschalten (Welle 4)
+
+- **Inhalt:** `internal` für Setter und Mutatoren (F2 D), `IReadOnlyList` für gelesene Listen (z. B. `GameSetup.Managers`),
+  Werkzeugzugang bzw. `InternalsVisibleTo` für `UI.Tests`, `Tools`, Szenarien (89 Werkzeugstellen), Architekturtest von Bericht
+  auf Fehler, Übergangsweg der alten Signaturen entfernen; danach neue P3 der Runde.
+- **Dateien:** `Core` (Sichtbarkeit), `src/EishockeyManager.Tools/**`, `UI/Testing/ScreenDriver.cs`, Testprojekte, gemeinsame
+  Bausteine nur für das Entfernen des Übergangswegs.
+- **Abnahme:** feste Abnahme; Build ohne Warnungen; Architekturtest als Fehler grün; Erstreview Opus 5.5.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
