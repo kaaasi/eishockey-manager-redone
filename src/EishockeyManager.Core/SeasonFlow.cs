@@ -251,6 +251,8 @@ public sealed partial class GameState
         {
             OpenDay(day);
             DayOpened = false;
+            if (turnsTaken && Phase == SeasonPhase.Running)
+                AgeMessagesAfterMenus();
             using (Draws.Scope(DrawScopes.ListChange))
                 MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);
@@ -552,14 +554,15 @@ public sealed partial class GameState
     /// Statusbit 0x40 „Verein unter den ersten fünf der 1. Liga“ eines Managers am Saisonende (Symbol 8, Fenster „Saisonende“).
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] Datei 0x553A2–0x553F2: An den Tagen mit Markierung 255 (13. und 29. April) ruft das Original
+    /// [ORIGINAL] Datei 0x553A2–0x553F2: Am Markierungstag des Hauptwegs (13. April; die Markierung 255 am Ende der WM-Schleife führt
+    /// bei Datei 0x55743 in den Saisonwechsel) ruft das Original
     /// <c>0xE8:0x93(0x7F)</c> (Datei 0x34769), löscht dann das Statusbyte jedes Managers (DGROUP 0x974E + 0x1AF · Manager) und setzt
     /// Bit 0x40, wenn sein Verein auf den Plätzen 1–5 der Tabelle der 1. Liga steht (DGROUP 0x5CCB) – nicht im Spielmodus 2 (0x553DB).
     /// Das gilt für jeden Manager, nicht nur für den höchstplatzierten (der wird Bundestrainer). Das Bit wirkt nur in der Anzeige
     /// (Datei 0x2714F, Symbol 8, ohne Prämie). Das Remake hält kein Statusbyte: Das Bit leitet sich aus der Abschlusstabelle, dem Verein und
-    /// dem Modus ab, die schon im Spielstand liegen – es ist kein neuer Zustand und braucht keine Schemaänderung. Das Original leitet es an
-    /// beiden Markertagen neu ab; zwischen 13. und 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
-    /// [ORIGINAL] 0x5CCB steht an den Markertagen nach „Gesamt“: Die Ansicht Heim/Auswärts sortiert beim Verlassen wieder nach Gesamt
+    /// dem Modus ab, die schon im Spielstand liegen – es ist kein neuer Zustand und braucht keine Schemaänderung. Das Original leitet es
+    /// am 13. April ab; bis zum 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
+    /// [ORIGINAL] 0x5CCB steht am Markierungstag nach „Gesamt“: Die Ansicht Heim/Auswärts sortiert beim Verlassen wieder nach Gesamt
     /// (Datei 0x50256). [APPROX] Nur die Reihenfolge vollständig gleichstehender Vereine kann davon abhängen, wie
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.
     /// </remarks>

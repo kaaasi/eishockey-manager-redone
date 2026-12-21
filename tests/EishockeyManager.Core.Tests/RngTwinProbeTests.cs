@@ -59,12 +59,22 @@ public class RngTwinProbeTests
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     // Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik nur an Ligaterminen
     // (Datei 0x385E0).
-    [InlineData(false, 3, "05E81365BC60878F")]
-    [InlineData(true, 3, "70EB58F1208350CC")]
+    // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    // Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); anderer Zufallsverlauf ab dem ersten
+    // Saisonende mit einem Managerverein in der Aufstiegsrunde.
+    [InlineData(false, 3, "685711E899B61362")]
+    [InlineData(true, 3, "555649D0221AD65A")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
-    [InlineData(false, 11, "BA1DD53F00C4F70D")]
-    [InlineData(true, 11, "437BB7D780107051")]
+    // Würfe Deutschlands nur am 13. April (siehe oben).
+    // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
+    // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
+    [InlineData(false, 11, "A1C58F3EF8125B9C")]
+    [InlineData(true, 11, "1DB07AC9017AC0A9")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -78,8 +88,13 @@ public class RngTwinProbeTests
     // Pokale nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609 → 0x56647).
     // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
-    [InlineData(false, "27A1A7CA4E0D8F24")]
-    [InlineData(true, "FB70299E393C9D22")]
+    // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    [InlineData(false, "207B72C7059E46A2")]
+    [InlineData(true, "46A34BD6FF0E9127")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

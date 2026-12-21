@@ -58,6 +58,35 @@ an Spur `verlauf-saison-fix`.
   Kaderplätze (Tendenz, Stärken, Marktwerte), an Tag 6 zusätzlich Vereinssätze und DEB-Pokal. Einzeln bewertbar sind sie erst,
   wenn die beiden Ursachen oben behoben oder für den Vergleich ausgeschaltet sind; keine eigenen Issues je Feld.
 
+**Vom Vergleich ausgenommen (R33-E4 = B, #1366):** Nach dem Saisonwechsel findet die Werbebewertung des Originals (0x44A48,
+Meisterrunde über die Play-off-Liste DGROUP 0x5D3B mit [0xCFFA] = 0xFF, 8-Bit-Umlauf über DGROUP 0x5E3A) Reste der Vorsaison
+und wertet deren Vereine als „in der Meisterrunde“ (FILE84 Tag 1: Platz 7 = Satz 8 WEIßWASSER). Das Remake korrigiert das
+(`[ABWEICHUNG]` an `GameState.CurrentParticipation`). Ausgenommen sind deshalb ab Tag 1: Managersatz +0x173 Werbebewertung,
+Block C313 Werbeangebote (Beträge) und die Felder, die daraus
+folgen (Block C15B Werbeflächen und Werbeeinnahmen im Konto, sobald ein solches Angebot angenommen wird); im Zugvergleich
+zählen bei diesen Würfen Strom und Zugstelle, nicht die Grenzen. Tag 1 Zug 2.285 (Werbeangebot 0x3FC4A am 16.04.) gehört nicht
+dazu: Dort zählte das Remake die beendete Aufstiegsrunde noch als Meisterrunde; das Original findet sie nach ihrem letzten Termin
+nicht mehr (behoben in Fortsetzung 3, siehe unten).
+
+**Nachrechnung `verlauf-saison-fix` (21.12.2026, Cloud, Bash-Nachbau von `verlauf-remake.ps1 -Modus einzeln`, Head von #1365
+mit Teil 3):** Zustand nach dem Laden an allen Tagen gleich dem Original. Nach dem Tag: Tag 2–5 rand und lrandom gleich
+(`0x976F9D0E`/1.413.143, `0x5675DAA9`/1.604.375, `0x37C5793D`/1.419.287, `0x63CAFE46`/646.167); Tag 1 lrandom gleich, rand
+`0x9BDE8308` statt `0x0311BF45` (17.102 statt 15.838 rand-Züge); Tag 6 rand `0xB082EE03`, lrandom 2.418.199 statt 2.191.127.
+Felder Tag 1–6: 1.101, 84, 109, 60, 60, 318 (Rundreise Tag 1: 128, sonst 0). Übrig an Tag 2–5 außer den ausgenommenen Werbefeldern:
+D294 Nachrichten in anderen Sätzen (das Original legt die neuen Meldungen hinter zwei ältere Sätze, das Remake ab Satz 0) mit
+den Meldungsnummern Pool +0x1E als Folge; Tag 4 Kaderplatz Satz 0 Platz 29 „eingesetzt“; Tag 5 Markt-Platz 0 (Satz 4) und
+Besitzer Pool 117/187.
+
+**Nachrechnung Fortsetzung 3 (21.12.2026, Cloud, Head von #1365):** Zwei Befunde behoben. (1) Werbebewertung: Die
+Aufstiegsrunde zählt nach ihrem letzten Termin nicht mehr als Meisterrunde (0x44A48 über 0x31CD5 ohne Treffer); Tag 1 rand-Folge
+damit gleich bis Nr 5965 (rand-Zug 2.790, vorher 2.284). (2) Nachrichtenspeicher D294: Die Restlaufzeit zählt einmal nach den
+Managermenüs eines Tages (Datei 0x54EF7–0x54F94), nicht je Kalendertag; der Export führt die Sätze des importierten Stands weiter
+(erster freier Satz 0x4B101, Freigabe +0 bis +2 = 0, Tausch nach Schlüssel +1 0x4B127, Text „Datum^Zeilen^“). Felder Tag 1–6:
+1.015, 30, 23, 2, 60, 318. Übrig an Tag 2–4 nur ausgenommene Werbefelder (Managersatz +0x173, C313) und die Speicherreste hinter
+dem Text neuer Meldungen (Tag 2, „ungedeutet“ +0x45–0x70, wie in Lauf B von Lauf zu Lauf verschieden); Tag 3 nur Werbefelder.
+Offen als Befunde: Tag 1 ab Nr 5966 Saisonschleife 0x26F20 je Manager (#1379), Tag 4 Kaderplatz 29 „eingesetzt“ (#1380), Tag 5
+Marktnachschub (#1381), Tag 6 rand/lrandom ohne Mitschnitt (#1382). Verlauf FILE52 Tag 1–8 weiter 0 Felder.
+
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug

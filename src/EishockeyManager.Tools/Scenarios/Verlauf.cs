@@ -26,6 +26,12 @@ namespace EishockeyManager.Tools.Scenarios;
 /// 2, wenn im Remake die Züge zwischen Laden und Hauptmenü fehlen), damit der Vergleich die nächste Abweichung zeigt; die Werte
 /// dieser Züge wirken dann nicht. <c>EM_VERLAUF_OHNE_TAG=1</c> sichert direkt nach dem Laden (Rundreise auf demselben Weg).
 /// </para>
+/// <para>
+/// Der Ablauf rechnet den Börsentag wie das Original im Tagesabschluss jedes Managers (Vergleichsschalter
+/// <see cref="GameState.StockDayPerManager"/>, schon beim Laden: am Markierungstag läuft dort ein Tag samt Tagesabschluss), damit
+/// Verläufe mit mehreren Managern über den ersten Tagesabschluss hinaus Zug für Zug vergleichbar bleiben. <c>EM_VERLAUF_BOERSE_SPIEL=1</c>
+/// rechnet ihn wie das Spiel einmal je Kalendertag.
+/// </para>
 /// </summary>
 internal static class Verlauf
 {
@@ -51,6 +57,8 @@ internal static class Verlauf
         d.Host.Seed = OriginalClock.Seed(clock.AddSeconds(offset));
         var directory = Path.Combine(Path.GetTempPath(), "em-verlauf-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+        // [REMAKE] Vergleichsschalter: gilt für Laden und Tag (siehe Klassenkommentar).
+        using var stockDay = Count("EM_VERLAUF_BOERSE_SPIEL") == 0 ? GameState.StockDayPerManager() : default;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));
@@ -100,7 +108,8 @@ internal static class Verlauf
             using (var writer = new StreamWriter(Path.Combine(target, "zuege.txt")))
             {
                 writer.WriteLine($"# {Path.GetFileName(source)}, Startuhr {clock:yyyy-MM-dd'T'HH:mm:ss}, srand +{offset} s, " +
-                                 $"nachgezogen {skip}, Saat {d.Host.Seed}, {date} → {game.DateText}");
+                                 $"nachgezogen {skip}, Saat {d.Host.Seed}, {date} → {game.DateText}, " +
+                                 $"Börsentag {(GameState.IsStockDayPerManager ? "je Manager" : "je Kalendertag")}");
                 writer.WriteLine($"# Hauptmenü nach dem Laden: rand 0x{atMenu.Rand:X8}, lrandom {atMenu.LRandom}; " +
                                  $"nach dem Tag: rand 0x{game.OriginalRandom.Capture().Rand:X8}, lrandom {game.OriginalRandom.Capture().LRandom}");
                 writer.WriteLine("# Nr\tStrom\tvon\tbis\tErgebnis\tBereich");

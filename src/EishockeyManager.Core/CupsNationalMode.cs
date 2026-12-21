@@ -117,8 +117,9 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Tage mit Markierung 255 (13. und 29. April): erst Ernennung im Modus 4, dann – ohne Bundestrainer – die Werte
-    /// Deutschlands neu auswürfeln (<see cref="RerollNationalRatings"/>).
+    /// Markierungstag des Hauptwegs (13. April; die Markierung 255 am Ende der WM-Schleife führt bei Datei 0x55743 in den
+    /// Saisonwechsel): erst Ernennung im Modus 4, dann – ohne Bundestrainer – die Werte Deutschlands neu auswürfeln
+    /// (<see cref="RerollNationalRatings"/>).
     /// </summary>
     /// <remarks>
     /// [ORIGINAL] Datei 0x553A2–0x554D9: Nach dem Tag ruft das Original 0xE8:0x93(0x7F) (Datei 0x34769): Die ersten fünf

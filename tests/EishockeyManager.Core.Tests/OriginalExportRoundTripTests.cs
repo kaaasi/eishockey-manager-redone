@@ -175,7 +175,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     private static readonly string[] MarkerDaySaves = ["FILE22.HOK", "FILE44.HOK", "FILE84A.HOK"];
 
     /// <summary>
-    /// Alle Originalstände in <c>original/spielstaende/</c> und der Verlauf FILE52 TAG01–TAG08. Nicht dabei: die vom Remake erzeugten
+    /// Alle Originalstände in <c>original/spielstaende/</c>, der Verlauf FILE52 TAG01–TAG08 und FILE84 TAG01–TAG06. Nicht dabei: die vom Remake erzeugten
     /// <c>EXPORT*.HOK</c> (keine Originalstände, älterer Exporter) und <c>KAPUTT.HOK</c> (absichtlich beschädigt).
     /// </summary>
     public static TheoryData<string> Saves()
@@ -196,6 +196,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             data.Add(file + ".HOK");
         for (var day = 1; day <= 8; day++)
             data.Add($"verlauf/file52/TAG{day:00}.HOK");
+        // Verlauf über den Saisonwechsel (FILE84 → 10.–24.09.1994, zwei Manager); TAG05: DEB-Pokalrunde 0x7AD nach dem ersten Termin.
+        for (var day = 1; day <= 6; day++)
+            data.Add($"verlauf/file84/TAG{day:00}.HOK");
         return data;
     }
 

@@ -183,13 +183,18 @@ public sealed partial class GameState
     /// Europapokal (0x20, Datei 0x44CEB–0x44D63) über 0x31CD5 zum Termin [0x7AF] (Gruppen 2/3, ab Termin 6 die Endrunde).
     /// [ORIGINAL] A421: Nach dem letzten Europapokal-Termin findet 0x31CD5 keinen Treffer mehr (Suchschleife Datei 0x32650–0x3266B,
     /// Aufruf 0x44CEB–0x44D63; <c>re-vor-dosbox</c>): Der Europapokal zählt nur, solange Termine ausstehen.
-    /// [APPROX] Für die Aufstiegsgruppe (Wertebereich von DGROUP 0x7B0 nach der letzten Runde) gilt weiter: Das Remake zählt sie bis
-    /// zum Saisonwechsel (nicht gelesen).
+    /// [ORIGINAL] Ebenso die Aufstiegsrunde: Nach ihrem letzten Termin findet 0x31CD5 zur Runde 2 · [0x7B0] + … keinen Treffer mehr
+    /// (Mitschnitt FILE84 Tag 1, 16.04.1994: Werbeangebot Nr 4169 an Datei 0x3FC4A mit random(13200, 17160), Bewertung ohne
+    /// Meisterterm aus der beendeten Aufstiegsrunde; die rand-Folge bleibt danach bis Nr 5965 gleich).
+    /// [ABWEICHUNG] Nach dem Saisonwechsel steht [0xCFFA] = 0xFF; die Suche in der Play-off-Liste DGROUP 0x5D3B läuft dann über
+    /// einen 8-Bit-Umlauf (Zähler DGROUP 0x5E3A = 0x16) ab Platz 0 durch die Reste der Vorsaison und meldet deren Vereine als
+    /// „in der Meisterrunde“ (FILE84 Tag 1: Platz 7 = Satz 8). Das ist ein Fehler des Originals; das Remake zählt nur Paarungen
+    /// der laufenden Saison. Werbebewertung und Werbeangebote nach dem Saisonwechsel weichen dadurch für diese Vereine ab.
     /// </summary>
     public CompetitionParticipation CurrentParticipation(int club)
     {
         var championship = Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
-            || RelegationGroups.Any(g => g.Clubs.Contains(club));
+            || RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club));
 
         var cupRound = DebCup?.Rounds.Count ?? 0;
         var inCup = cupRound > 0 && DebCup!.Rounds[^1].Any(t => t.Involves(club));

@@ -35,7 +35,9 @@ public class SeasonEndEventsAccountTests
         // nur bei 6 und 7 eine Prämie.
         // Saat 1 statt 6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1–7 haben beide Manager nur bei
         // 1, 2 und 7 eine Prämie.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 1);
+        // Saat 7 statt 1 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
+        // WM-Schleife; unter 1–5 und 7 haben beide Manager nur bei 7 eine Prämie.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 7);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
@@ -56,7 +58,9 @@ public class SeasonEndEventsAccountTests
     {
         // Saat 3: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf (auch am Aufdecken des DEB-Pokal-Endspiels,
         // Datei 0x349E3); unter 1–18 erfüllen 3–7, 9, 11, 15, 16 und 18 die Vorbedingung. Die Probe hängt an der Saat.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 3);
+        // Saat 2 statt 3 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
+        // WM-Schleife; unter 2–5 und 7 erfüllen 2, 4 und 5 die Vorbedingung.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 2);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);
         var result = game.History[^1].Managers[0];

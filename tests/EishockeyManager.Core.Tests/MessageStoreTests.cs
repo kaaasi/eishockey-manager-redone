@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// (R-K6): Nachrichtenspeicher wie im Original – 24 gemeinsame
-/// Plätze (em.exe Datei 0x4B101), Meldungen ohne Spieler räumen nach drei Tagen (Tageslauf Datei 0x54F07–0x54F87), Sortierung
+/// Plätze (em.exe Datei 0x4B101), Meldungen ohne Spieler räumen nach drei Tagen mit Menüs (Datei 0x54EF7–0x54F94), Sortierung
 /// (0x4B127), Löschen der Meldung eines Spielers (0x4B270). Kein Feld „gelesen“ je Nachricht.
 /// </summary>
 public class MessageStoreTests
@@ -18,7 +18,12 @@ public class MessageStoreTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static void Day(GameState game) => game.AdvanceFinanceTo(game.FinanceDay + 1);
+    /// <summary>Ein Tag mit Managermenüs: Restlaufzeit nach den Menüs (Datei 0x54EF7–0x54F94), dann der Tageswechsel.</summary>
+    private static void Day(GameState game)
+    {
+        game.AgeMessagesAfterMenus();
+        game.AdvanceFinanceTo(game.FinanceDay + 1);
+    }
 
     /// <summary>Der 25. Platz entfällt (Datei 0x4B544: kein freier Satz, Rückgabe 0); die 24 Plätze teilen sich alle Manager.</summary>
     [Fact]
@@ -58,6 +63,22 @@ public class MessageStoreTests
         Assert.Empty(game.Inbox(a));
         Assert.Equal(0, game.MessagesStored);
         Assert.NotNull(game.Notify(a, "neu")); // Platz wieder frei
+    }
+
+    /// <summary>
+    /// Tage ohne Menüs (Kalendermarke 0xFF, Datei 0x54E8C → 0x55374) zählen die Restlaufzeit nicht: Der Tageswechsel allein lässt die
+    /// Meldung stehen (Verlauf FILE84 TAG02: 10.09. → 13.09. mit Menüs nur am 10.09., Restlaufzeit 3 → 2).
+    /// </summary>
+    [Fact]
+    public void InfoMessage_DaysWithoutMenus_DoNotAge()
+    {
+        var game = TwoManagers();
+        var a = game.Managers[0];
+        var message = game.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.")!;
+        for (var i = 0; i < 5; i++)
+            game.AdvanceFinanceTo(game.FinanceDay + 1);
+        Assert.Contains(message, game.Inbox(a));
+        Assert.Equal(3, message.DaysLeft);
     }
 
     /// <summary>Fragen altern nicht, solange sie offen sind; danach (beantwortet oder verfallen) wie jede Meldung.</summary>

@@ -76,7 +76,8 @@ public class MarketCycleTests
 
     /// <summary>
     /// 0x07364 → 0x059B8 mit Europapokal-Schalter 0: Bieter aus den Vereinen 0 … 42 ohne Manager, Vereinsstärke nahe der
-    /// Spielerstärke (|Δ| &lt; random(2, 10) in den ersten 100 Versuchen).
+    /// gemessenen Stärke (|Δ| &lt; random(2, 10) in den ersten 100 Versuchen); gemessen wird der Pooleintrag mit der Nummer des
+    /// Markt-Platzes (Datei 0x0735D–0x07364).
     /// </summary>
     [Theory]
     [InlineData(4)] // Saat 4: bei Saat 3 stehen mit dem Lader beim Spielstart (Datei 0x439BB) schon 10 Spieler auf dem Markt
@@ -91,7 +92,17 @@ public class MarketCycleTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var player in club.Players.Where(p => p.Role == PlayerRole.Forward).Take(TransferMarket.MaxOwnListings).ToList())
             Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, player));
-        TestSeason.RunUntil(game, () => market.Bids.Count >= TransferMarket.MaxOwnListings);
+        // Gemessene Stärke je Gebot: die des Pooleintrags mit der Nummer des Markt-Platzes am Tag des Gebots
+        // (TransferMarket.BidderPlayerStrength); der Platz eines Angebots wechselt später mit der Liste.
+        var measured = new Dictionary<TransferBid, int>();
+        for (var guard = 0; market.Bids.Count < TransferMarket.MaxOwnListings; guard++)
+        {
+            Assert.True(guard < 1000, "Gebote nicht erreicht");
+            var strengths = market.Listings.ToDictionary(l => l, market.BidderPlayerStrength);
+            game.Continue();
+            foreach (var bid in market.Bids.Where(b => !measured.ContainsKey(b)))
+                measured[bid] = strengths.TryGetValue(bid.Listing, out var s) ? s : bid.Listing.Player.Strength;
+        }
 
         Assert.NotEmpty(market.Bids);
         var differences = new List<int>();
@@ -99,7 +110,7 @@ public class MarketCycleTests
         {
             Assert.InRange(bid.Buyer.Index, 0, 42);
             Assert.NotEqual(manager.ClubIndex, bid.Buyer.Index);
-            var difference = Math.Abs(UnsolicitedOfferRules.ClubStrength(bid.Buyer) - bid.Listing.Player.Strength);
+            var difference = Math.Abs(UnsolicitedOfferRules.ClubStrength(bid.Buyer) - measured[bid]);
             Assert.True(difference < 30, $"{bid.Buyer.Name}: Abstand {difference}");
             differences.Add(difference);
         }

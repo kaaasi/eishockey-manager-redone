@@ -84,8 +84,11 @@ public sealed partial class GameState
             // Ereignis liegt vor den Menüs (A009, Datei 0x54D41–0x54DAA; MainPathEventDayLineups).
             OnDayNationalTeam();
 
-        // An den Tagen mit Markierung 255 im Modus 4 den Bundestrainer ernennen, dann die Werte Deutschlands ohne Bundestrainer neu auswürfeln.
-        if (day is SeasonCalendar.ClubSeasonEnd or SeasonCalendar.SeasonEnd)
+        // Am 13. April (Markierung 255 nach dem Hauptweg) im Modus 4 den Bundestrainer ernennen, dann die Werte Deutschlands ohne
+        // Bundestrainer neu auswürfeln. [ORIGINAL] Nur dieser Markierungstag führt über Datei 0x553BB nach 0x553FF/0x554CF; die
+        // Markierung 255 am Ende der WM-Schleife (29. April) springt bei Datei 0x55743 in den Saisonwechsel (Mitschnitt FILE84
+        // Tag 1: Würfe an 0x554FD/0x5552A/0x55557 nur am 15./16. April, keine am 29. April).
+        if (day == SeasonCalendar.ClubSeasonEnd)
             OnNationalMarkerDay();
     }
 

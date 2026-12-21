@@ -289,8 +289,13 @@ public class JugendTeamsTests
     // zwei Strafen kommt der Spieler von Platz 0 zurück (0x35691), Poolstatistik und Torhüterminuten nur an Ligaterminen (Datei
     // 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Neu mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) und den Drittelpausen für alle Vereine (0x84D7(1)).
+    // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     private const string ExpectedActive =
-        "0:Schueler:2/11/67;0:Jugend:2/11/66;0:Junioren:2/11/68;1:Schueler:1/11/79;1:Jugend:1/11/76;1:Junioren:1/12/77;2:Schueler:1/6/83;2:Jugend:1/6/83;2:Junioren:1/6/80;3:Schueler:1/6/84;3:Jugend:1/6/84;3:Junioren:1/6/84";
+        "0:Schueler:2/12/58;0:Jugend:2/11/60;0:Junioren:2/11/67;1:Schueler:2/6/68;1:Jugend:1/11/70;1:Junioren:2/6/74;2:Schueler:1/11/78;2:Jugend:1/6/76;2:Junioren:1/11/78;3:Schueler:1/6/80;3:Jugend:1/6/80;3:Junioren:1/6/82";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -319,6 +324,11 @@ public class JugendTeamsTests
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag den Faktor der Gehaltsforderung random(85, 115) (Datei 0x555A3 →
     // 0x44E22, 0x44E3F); anderer Zufallsverlauf ab der ersten WM, hier nur der passive Lauf. Rückschaltprobe: ohne den Wurf alter
     // Wert.
+    // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/66;0:Jugend:2/2/64;0:Junioren:1/6/70;1:Schueler:2/6/53;1:Jugend:3/2/56;1:Junioren:2/2/59;2:Schueler:3/2/47;2:Jugend:3/6/45;2:Junioren:3/2/48;3:Schueler:3/6/41;3:Jugend:3/6/40;3:Junioren:3/6/42";
+        "0:Schueler:2/2/64;0:Jugend:1/6/68;0:Junioren:2/2/69;1:Schueler:3/2/59;1:Jugend:2/2/59;1:Junioren:3/2/57;2:Schueler:3/6/48;2:Jugend:2/6/53;2:Junioren:3/6/50;3:Schueler:3/6/47;3:Jugend:3/2/44;3:Junioren:3/6/43";
 }

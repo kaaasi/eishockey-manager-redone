@@ -188,6 +188,8 @@ public sealed partial class GameState
             return;
         }
         var indexOf = PoolIndices();
+        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (GameState.MessageResidue.cs)
+            return;
         var k = 0;
         for (var m = 0; m < Managers.Count; m++)
             foreach (var message in Finance(Managers[m]).Inbox)
@@ -226,8 +228,11 @@ public sealed partial class DebCup
             return;
         var round = _rounds.Count;
         w.Block("5CF3")[0] = (byte)round;
-        // [APPROX] DGROUP 0x7AD: an den Ständen die laufende Pokalrunde, ab der zweiten Saison bis zum ersten Pokaltermin 0.
-        w.Block("07A9")[4] = (byte)(game.Season > GameState.FirstSeason && game.CurrentDay < DayOf(0, 0) ? 0 : round);
+        // [ORIGINAL] DGROUP 0x7AD: Kopie der Runde 0x5CF3, geschrieben nur vom Rundenwechsel 0x3489D (Datei 0x348E2), den 0x34B76 erst
+        // nach dem dritten Termin einer Runde ruft (Datei 0x34F64). Die erste Runde einer neuen Saison lost der Saisonwechsel aus
+        // (0x56609, ohne 0x3489D) und setzt 0x7AD auf 0; bis zur Auslosung der zweiten Runde bleibt sie 0, auch nach den Terminen der
+        // ersten (Verlauf FILE84 TAG05, 22.09.1994: 0 nach dem ersten Termin; TAG04: 0).
+        w.Block("07A9")[4] = (byte)(game.Season > GameState.FirstSeason && round <= 1 ? 0 : round);
         var ties = _rounds[^1];
         var played = ties.Count == 0 ? 0 : ties.Max(t => t.Games.Count);
         // [ORIGINAL] Sind nach dem zweiten Termin alle Paarungen entschieden (jede 2:0), bleiben Spielzähler 2 und Siege bis zum

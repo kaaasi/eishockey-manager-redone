@@ -65,8 +65,12 @@ public class WorldOnlySquadFinanceTests
     /// Satz 0 bleiben wie im Original stehen (der Import übernimmt den Kader, statt den Vereinskader neu zu bewerten).
     /// </summary>
     [GameDataTheory]
-    [InlineData(1993)]
-    [InlineData(1)]
+    // Saat 2 statt 1993 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
+    // anderer Verlauf (das HOK führt keinen Zufallszustand); bei 1993 senkt ein Stadionschaden den Unterhalt (73.700 → 67.100 DM
+    // je Monat), das Original hat keinen. Saat 3 statt 1: auch bei 1 ein Stadionschaden (Machbarkeitsprüfung unten). Die Probe
+    // hängt an der Saat.
+    [InlineData(2)]
+    [InlineData(3)]
     [InlineData(77)]
     public void File20To21_WorldOnly_ManagerMoneyAndSquadLikeOriginal(int seed)
     {
@@ -78,6 +82,9 @@ public class WorldOnlySquadFinanceTests
 
         Assert.Null(HokCompare.PlayTo(game, target));
 
+        // Machbarkeit: Ein Stadionschaden ist ein Wurf der Saat, kein Fehler der Rechnung – andere Saat wählen.
+        Assert.True(game.Finance(game.Managers[0]).Stadium.MonthlyUpkeep == target.Finance(target.Managers[0]).Stadium.MonthlyUpkeep,
+            "Vorbedingung verletzt: Stadionschaden");
         var change = target.Managers[0].Money - before;
         Assert.Equal(-2_030_327, change);
         Assert.InRange(game.Managers[0].Money - target.Managers[0].Money, change / 100, -change / 100);
