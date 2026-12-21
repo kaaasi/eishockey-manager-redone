@@ -63,4 +63,40 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
 
         Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
     }
+
+    /// <summary>
+    /// Laden am Markierungstag mit Ernennung: [ORIGINAL] Nach den Menüs des wieder geöffneten Markierungstags geht Datei 0x553A2
+    /// über die Ernennung (Datei 0x55374–0x554CA, Manager unter den ersten fünf der 1. Liga) zu 0x554CF; mit Bundestrainer
+    /// ohne Würfe Deutschlands (Datei 0x554D9–0x5556D übersprungen). Stand: <paramref name="file"/> mit dem Verein von Manager 0
+    /// per Vereinstausch (Kachel „Neuer“, 0x36169) auf dem Satz des Tabellenersten der 1. Liga.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE84B.HOK")]
+    [InlineData("FILE84.HOK")]
+    public void MarkierungstagLaden_MitErnennung_KeineWuerfeDeutschlands(string file)
+    {
+        var bytes = File.ReadAllBytes(OriginalImportTests.OriginalSave(file));
+        var save = OriginalSaveGame.Read(bytes);
+        var records = save.Block("far:9657");
+        var own = Enumerable.Range(0, 36).Single(r => records[r * OriginalSaveGame.ClubRecordLength + 0x16] == 1);
+        var first = save.LeaguePlaces(0)[0];
+        Assert.True(own < 12, $"Manager 0 nicht in der 1. Liga (Satz {own})");
+        if (own != first)
+            bytes = OriginalSavePatcher.Patch(bytes, [new("tausch", $"{own}:{first}")], 0);
+        var game = GameState.ImportOriginal(OriginalSaveGame.Read(bytes), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
+        Assert.True(game.InMarkerDayMenu);
+        Assert.Null(game.NationalCoach);
+        var before = game.NationalRatings(NationalTeams.Germany);
+
+        using var log = Draws.Record();
+        for (var steps = 0; game.NationalCoach is null; steps++)
+        {
+            Assert.True(steps < game.Managers.Count, $"nach {steps} „Tag weiter“ kein Bundestrainer");
+            game.Continue();
+        }
+
+        Assert.Equal(0, game.NationalCoach.Manager);
+        Assert.DoesNotContain(log.Entries, e => e is { Source: DrawSource.Rand, Low: 84, High: 94 });
+        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+    }
 }
