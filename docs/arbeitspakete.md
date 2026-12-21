@@ -195,6 +195,8 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   **Abnahme „bytegleich“ nur für TAG01**, TAG02–06 inhaltlich gleich, Rest-Bytes in D294 schwanken im Original selbst.
   Teil 3: nach dem Laden im Modus „nur Weltkugel“ keine Würfe 0x554FD–0x55557 (4 Stände). Teil 4: Befunde #1354 (P2) und
   #1355 (P3, Entscheidung zu Hot-Seat-Vergleichen). Daten: kaaasi/eishockey-manager-referenz#62.
+  Fixlauf (21.12.2026) zum Review: P2-1 → #1362 (Rundreise Tag 6), P3-1 Satz im Bericht, P3-2 Probe mit allen drei
+  Verwerf-Zweigen, P3-3 = #1360.
 
 ### Spur `verlauf-saison-fix` – Vergleich über den Saisonwechsel (Welle 2)
 

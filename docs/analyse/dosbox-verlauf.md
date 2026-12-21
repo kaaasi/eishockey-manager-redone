@@ -21,7 +21,9 @@ die von der Laufzeit abhängen. Alle gedeuteten Felder und alle Zustände der Zu
 Stände des Originals sind damit inhaltlich reproduzierbar, aber nicht bytegleich.
 
 **Abgleich mit dem Remake** (`verlauf-remake.ps1 -Modus einzeln`, Spielcode `main` `9185f5e8`), Zustände des Originals aus
-`original-zustand/zustand.txt`, Zugzahlen des Originals aus den Mitschnitten (Tag 1 und 2):
+`original-zustand/zustand.txt`, Zugzahlen des Originals aus den Mitschnitten (Tag 1 und 2). Der Ablageordner `remake-90602ebf/` im
+Referenz-Repo ist nach einem lokalen Commit vor dem Rebase benannt; der Spielcode ist `9185f5e8` plus das Szenario
+`verlauf-tag` aus diesem PR (der Head erzeugt die Zugprotokolle Tag 1 und 2 zeilengleich):
 
 | Tag | Datum | rand-Züge Original / Remake | lrandom-Züge Original / Remake | rand nach dem Laden O / R | rand nach dem Tag O / R | lrandom nach dem Tag O / R | Felder | neu | Rundreise |
 |---:|---|---:|---:|---|---|---|---:|---:|---:|
@@ -33,7 +35,10 @@ Stände des Originals sind damit inhaltlich reproduzierbar, aber nicht bytegleic
 | 6 | 24.09. | – / 2.535 | – / 8.907 | gleich | `0x614EBFD8` / `0x6E34D420` | 2.191.127 / 2.418.199 | 534 | 533 | 1 |
 
 lrandom nach dem Laden an allen Tagen beidseitig 3.204.375. Rundreise Tag 1 (FILE84 laden, ohne Tag exportieren): 111 Felder,
-erwartet, weil das Laden am Markierungstag schon einen Tag rechnet (Kursverlauf, Tageszähler, Tag, Zinskonto, Nachrichten).
+erwartet, weil das Laden am Markierungstag schon einen Tag rechnet (Kursverlauf, Tageszähler, Tag, Zinskonto, Nachrichten). Rundreise
+Tag 6 (TAG05 vom 22.09. laden, ohne Tag exportieren): 1 Byte, Europapokal-Kopf 0x7B0 (Runden +0x4, ungedeutet) 00 → 01;
+Import/Export des Remake ändern es, TAG04 hat keine Abweichung. Deshalb ist es an Tag 6 nicht „neu“ (534 → 533); Befund #1362
+an Spur `verlauf-saison-fix`.
 
 **Erste Abweichungen (Ursachen, die Felder dahinter sind Folgen):**
 
@@ -58,7 +63,7 @@ erwartet, weil das Laden am Markierungstag schon einen Tag rechnet (Kursverlauf,
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug
 0x44E3F, **keine Würfe an 0x554FD–0x55557**; rand danach `0x1C85A748`, lrandom 3.204.375. Einen Menüstand vom 13. oder 29.04.
 gibt es im Modus 1 nicht: jedes „Tag weiter“ geht dort zwei Kalendertage weiter (14., 16., … 28.04.), dann auf den 14.04.1995,
-wo das Datum stehen bleibt. Ob ein solcher Stand die Würfe beim Laden zöge, lässt sich mit diesem Weg nicht messen.
+wo das Datum stehen bleibt (das Remake rückt dort vor: #1360). Ob ein solcher Stand die Würfe beim Laden zöge, lässt sich mit diesem Weg nicht messen.
 
 **Werkzeug:** `ablauf.ps1` mit Schritt `weiter` (Hot-Seat-Abgabe mit Wiederholung bei verlorenem Klick), Annahme der
 Vertragsverhandlung in `seiten` (`Find-EmNegotiation`), Fensterbild, wenn der Debugger-Build kein DOSBox-Foto schreibt;
