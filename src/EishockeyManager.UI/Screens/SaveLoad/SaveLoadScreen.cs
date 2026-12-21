@@ -447,6 +447,10 @@ public sealed class SaveLoadScreen : Screen
         }
 
         SessionReplace.Start(Host, game);
+        // [ORIGINAL] Jedes Laden im Modus „nur Weltkugel“ ernennt den Bundestrainer erneut und bucht den Etat (Datei 0x43B09 → 0x554A6);
+        // beim HOK-Import steckt das im Import.
+        if (game.WorldOnly)
+            Host.Actions.Do(g => g.ReappointNationalCoachAfterLoad());
         Host.Show(new MainMenuScreen(Host));
     }
 

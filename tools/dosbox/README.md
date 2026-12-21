@@ -143,6 +143,10 @@ Hot-Seat-Stände, er muss mit `sichern tag` enden). Ein Tag dauert rund 1,5 min.
 
 ## Verlaufsvergleich mit dem Remake (`verlauf-remake.ps1`)
 
+Modus „nur Weltkugel“ mit leerem WM-Kader (`file80-weltkugel` ab TAG07): Das Szenario `verlauf-tag` wählt den Kader vorher mit „auto“
+(Gegenstück `weltkugel-auto`). Für den Vergleich mit den Ständen von `tage-sichern.ps1`, in denen das Original „Tag weiter“ abweist,
+vor dem Aufruf `$env:EM_VERLAUF_OHNE_AUTO = '1'` setzen.
+
 Spielt einen Verlauf von `tage-sichern.ps1` im Remake nach (ohne DOSBox): je Tag Programmstart mit der Startuhr des Tags aus
 `verlauf.txt`, Ausgangsstand laden (Szenario `verlauf-tag`, `src/EishockeyManager.Tools/Scenarios/Verlauf.cs`), einmal „Tag weiter“,
 `emtool hok export`, `emtool hok diff` gegen `TAGk`. Dazu je Tag die Rundreise desselben Ausgangsstands ohne Tag: Abweichungen, die die

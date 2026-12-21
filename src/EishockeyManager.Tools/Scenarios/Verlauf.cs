@@ -27,6 +27,12 @@ namespace EishockeyManager.Tools.Scenarios;
 /// dieser Züge wirken dann nicht. <c>EM_VERLAUF_OHNE_TAG=1</c> sichert direkt nach dem Laden (Rundreise auf demselben Weg).
 /// </para>
 /// <para>
+/// Modus „nur Weltkugel“ mit weniger als 10 Spielern im WM-Kader (nach dem Saisonwechsel leer): Das Original weist „Tag weiter“ ab.
+/// Der Ablauf wählt deshalb vorher den Kader mit „auto“ im Bildschirm „Spieler in WM-Kader“ wie
+/// <c>tools/dosbox/ablaeufe/weltkugel-auto.txt</c>. <c>EM_VERLAUF_OHNE_AUTO=1</c> lässt ihn leer, klickt „Tag weiter“ und sichert nach der
+/// Abweisung wie <c>tools/dosbox/ablaeufe/tag-sichern.txt</c> (Verlauf <c>file80-weltkugel</c> TAG07 → TAG08).
+/// </para>
+/// <para>
 /// Der Ablauf rechnet den Börsentag wie das Original im Tagesabschluss jedes Managers (Vergleichsschalter
 /// <see cref="GameState.StockDayPerManager"/>, schon beim Laden: am Markierungstag läuft dort ein Tag samt Tagesabschluss), damit
 /// Verläufe mit mehreren Managern über den ersten Tagesabschluss hinaus Zug für Zug vergleichbar bleiben. <c>EM_VERLAUF_BOERSE_SPIEL=1</c>
@@ -88,6 +94,20 @@ internal static class Verlauf
             using var log = Draws.Record();
 
             var dayRun = Count("EM_VERLAUF_OHNE_TAG") == 0;
+            if (dayRun && game.WorldOnly && game.WorldCupSquadTooSmall)
+            {
+                if (Count("EM_VERLAUF_OHNE_AUTO") == 0)
+                    AutoSquad(d);
+                else
+                {
+                    var logo = MainMenuScreen.ContinueLogo;
+                    d.Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
+                    var message = (d.Host.Current as MainMenuScreen)?.CoachMessage
+                        ?? throw new InvalidOperationException("„Tag weiter“ mit leerem WM-Kader nicht abgewiesen.");
+                    d.Frames(message.TotalFrames + 1); // Kurzmeldung schließt von selbst
+                    dayRun = false;
+                }
+            }
             if (dayRun)
                 d.NextDay();
             // Hot-Seat: „Tag weiter“ gibt zuerst nur an den nächsten Manager ab (Hauptmenü am selben Datum); erst nach dem
@@ -127,6 +147,19 @@ internal static class Verlauf
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>„Spieler in WM-Kader“ öffnen, „auto“ klicken, zurück ins Hauptmenü.</summary>
+    private static void AutoSquad(ScreenDriver d)
+    {
+        d.OpenTile("Transfer");
+        if (d.Host.Current is not NationalSquadScreen)
+            throw new InvalidOperationException($"„Spieler in WM-Kader“ nicht geöffnet ({d.Host.Current?.GetType().Name}).");
+        var auto = NationalSquadScreen.ButtonRect(1);
+        d.Click(auto.X + 5, auto.Y + 5);
+        d.Press(Key.Escape);
+        if (d.Host.Current is not MainMenuScreen || d.Host.View.Game.WorldCupSquadTooSmall)
+            throw new InvalidOperationException("WM-Kader nach „auto“ nicht besetzt.");
     }
 
     private static int Count(string name) =>

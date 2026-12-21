@@ -257,6 +257,9 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 - **Abnahme:** je Punkt roter Test (Stände `file80-weltkugel/TAG06`–`TAG09` im Referenz-Repo), Verlauf Modus 1 TAG07 → TAG08
   feldgleich nach „auto“; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe Modus 1 (`FourSeasonChanges_WorldOnly` mit „auto“);
   `--schnell`.
+- **Status (21.12.2026):** PR #1389 fertig, Review offen. (1) war schon erfüllt (Test ergänzt), (2) Prüfung in
+  `GameSession.RequestDay`, (3) Etat bei jedem Laden (HOK und Remake-Spielstand). TAG07 → TAG08 → TAG09 → TAG10 feldgleich. Dazu „auto“
+  nach den Poolwerten. Offen: gespielter WM-Tag TAG07 → AUTO08 nicht feldgleich (449 Felder), Ausländer nach Pool +0x13 (PURVES).
 
 ### Spurgruppe P8 (Wellen 2–4)
 

@@ -51,11 +51,13 @@ public sealed class MainMenuScreen : Screen
     /// (DGROUP 0x403B/0x4056, über 0x38:0x8C8 = Datei 0xC0B8) und die Schleife beginnt von vorn – der Tag läuft nicht weiter.
     /// [ORIGINAL] Die Meldung ist eine Kurzmeldung ohne Knopf und ohne Eingabe, die nach 25 Takten zu 18,2 Hz (≈ 1,4 s) von selbst
     /// schließt (<see cref="ShortMessage"/>, Datei 0x0C0B8, M-K2, A298); das Original wertet keine Antwort aus (Rücksprung 0x535B).
+    /// Beobachtet ist sie am leeren Kader der ersten Saison (DOSBox `file11_11`, 14.04.1994). Ab der zweiten Saison im Modus „nur
+    /// Weltkugel“ ist sie nur aus dem Code abgeleitet; beobachtet ist dort, dass der Tag nicht läuft und kein Feld sich ändert.
     /// </summary>
     public static readonly string[] CoachWarning = ["Wollen Sie die WM wirklich", "mit SO wenigen Spielern bestreiten ?"];
 
     /// <summary>[ORIGINAL] Mindestzahl Kaderspieler, ab der die Warnung entfällt (Datei 0x454D6: <c>cmp al,0xA</c>).</summary>
-    public const int CoachMinPlayers = 10;
+    public const int CoachMinPlayers = NationalCoach.MinSquad;
 
     /// <summary>Kurzmeldung über dem Hauptmenü (Bundestrainer-Warnung); schließt von selbst, ohne Knopf (M-K2).</summary>
     public ShortMessage? CoachMessage { get; private set; }
@@ -215,11 +217,11 @@ public sealed class MainMenuScreen : Screen
         // Tag weiter: Klick aufs Vereinslogo, linke oder rechte Taste (B12); die Leertaste hat diese Funktion im Original nicht.
         if (MouseClicked(input, ContinueLogo))
         {
-            // Bundestrainer mit zu kleinem Kader: Warnung statt Tagesablauf (0x454C2).
+            // Bundestrainer mit zu kleinem Kader: Warnung statt Tagesablauf (0x454C2); die Prüfung steht in der Session.
             // [ORIGINAL] Der Wächter „ernannt“ ist gleichwertig (A300): Das Original prüft nur DGROUP
             // 0xA70E = 5 (Datei 0x454C2–0x454F2); ein Menü mit Zug 5 gibt es erst nach der Ernennung (Datei 0x54D19,
             // 0x5557F–0x55587). DOSBox `file11_11`: Kader leer nach der Ernennung → Warnung, der Tag läuft nicht weiter.
-            if (Game.NationalCoachMenu && Game.NationalCoach is { } coach && coach.Squad.Count < CoachMinPlayers)
+            if (actions.RequestDay() == DayRequest.WorldCupSquadTooSmall)
             {
                 CoachMessage = new ShortMessage(Game.ActiveManager.Name, CoachWarning[0], CoachWarning[1]);
                 return;

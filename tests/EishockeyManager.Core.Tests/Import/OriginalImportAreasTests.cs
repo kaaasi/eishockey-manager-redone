@@ -235,14 +235,15 @@ public sealed class OriginalImportAreasTests
         Assert.Equal((0L, 30_000L), (game.Finance(game.Managers[0]).Bank.Credit, game.Finance(game.Managers[0]).Bank.Savings));
     }
 
-    /// <summary>Nationalkonto Satz 5 +0x18F (FILE18: 3.000.000 Drittel-DM) mit einer Übertragsbuchung; Talentsuche 965B+0xEC.</summary>
+    /// <summary>Nationalkonto Satz 5 +0x18F (FILE18: 3.000.000 Drittel-DM) mit einer Übertragsbuchung, danach der Etat des
+    /// Ladens im Modus „nur Weltkugel“ (Datei 0x43B09 → 0x554A6); Talentsuche 965B+0xEC.</summary>
     [GameDataFact]
     public void Import_NationalAccountAndTalentSearch()
     {
         var (_, file18) = Import("FILE18.HOK");
-        Assert.Equal(1_000_000L, file18.NationalAccount);
-        var booking = Assert.Single(file18.NationalBookings);
-        Assert.Equal(NationalBookingKind.Carryover, booking.Kind);
+        Assert.Equal([(NationalBookingKind.Carryover, 1_000_000L), (NationalBookingKind.Budget, NationalCoach.FirstBudget)],
+            file18.NationalBookings.Select(b => (b.Kind, b.Amount)));
+        Assert.Equal(1_000_000L + NationalCoach.FirstBudget, file18.NationalAccount);
 
         var (save, database) = Load("FILE05.HOK");
         save.Block("965B")[0xEC] = 9;
