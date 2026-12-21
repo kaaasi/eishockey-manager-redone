@@ -80,7 +80,7 @@ public sealed class InboxScreen : Screen
         {
             var m = page[i];
             var y = FirstY + Pitch * i;
-            s.Text(mini, TextX, y, SeasonCalendar.Format(m.Day, Game.Season), 32);
+            s.Text(mini, TextX, y, SeasonCalendar.Format(m.DateDay, Game.Season), 32);
             for (var l = 0; l < Math.Min(3, m.Lines.Length); l++)
                 s.Text(mini, TextX, y + 7 + 7 * l, ManagerText.ForFont(m.Lines[l]), m.IsQuestion ? Colors.Yellow : Colors.White);
             if (m.IsQuestion)

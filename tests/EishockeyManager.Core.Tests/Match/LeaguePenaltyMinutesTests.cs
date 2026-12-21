@@ -104,7 +104,8 @@ public class LeaguePenaltyMinutesTests(ITestOutputHelper output)
     /// aller Vereine FILE02 → FILE03 (drei Spieltage) über 12 Saaten. Mit dem lrandom-Strom des Originals ist der Anteil der
     /// 5-Minuten-Strafen (lrandom(0, 15) = 0, Datei 0x35921) der des Zyklus (um 12,5 %), und das Original liegt innerhalb von drei
     /// Standardabweichungen der Remake-Summen. [APPROX] Die Saat ändert nach dem Import nur rand und die Aufwärmzahl (≤ 201 Lagen
-    /// von lrandom); Remake 1.345 ± 57, das Original liegt 1,8 Standardabweichungen darüber.
+    /// von lrandom); Remake 1.345 ± 57, das Original liegt 1,8 Standardabweichungen darüber und über allen zwölf Summen
+    /// der Messung. Der Test sichert damit nur Größenordnung und 5-Minuten-Anteil, nicht die Lage des Mittels.
     /// </summary>
     [GameDataFact]
     public void File02To03_LeaguePenaltyMinutes_WithinRemakeSpread()

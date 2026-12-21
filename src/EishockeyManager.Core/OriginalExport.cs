@@ -226,6 +226,14 @@ public sealed partial class GameState
         var slotOf = OriginalExport.Slots(this);
         WriteHeaderAndSetup(w);
         WriteClubRecords(w, slotOf, database, clubDatabase);
+        // [ORIGINAL] Vereinsname im Kopf = 0x13 Byte des Vereinssatzes des Managers samt Rest hinter dem Nullbyte (Datei
+        // 0x5B5FF–0x5B632); im Modus „nur Weltkugel“ steht dort schon der Name des Landes über dem Vereinsnamen (Datei 0x5B54F–0x5B584).
+        var records = w.Block("far:9657");
+        for (var m = 0; m < w.Managers.Count; m++)
+            w.Managers[m] = w.Managers[m] with
+            {
+                ClubBytes = records.AsSpan(slotOf[Managers[m].ClubIndex] * OriginalSaveGame.ClubRecordLength, OriginalSaveWriter.NameLength).ToArray(),
+            };
         WriteLeague(w, slotOf);
         WriteManagers(w, slotOf);
         WriteEternalStatistics(w, slotOf);

@@ -55,24 +55,43 @@ public class SaisonendeBesterTorhueterTests
     /// Mehrsaisonprobe (AGENTS.md §5), 4 Saisonwechsel: Manager 0 (aktiv) stellt je Saison seinen zweiten Torhüter auf, Manager 1
     /// (passiv) tut nichts. Je Saison: die freien Poolplätze der Computervereine sammeln Werte (0x5028/0x4DB6), die Ranglisten
     /// enthalten nur Poolspieler, die Einzelprämien folgen ihnen; nach dem Saisonwechsel stehen alle Poolwerte auf 0 (FILE85).
+    /// Saaten 7, 9, 11 und 15: dort ändert die Jugend am Saisonende die Rangliste (nach dem Saisonende gelesen widersprechen
+    /// Rangliste und Ereignis); unter 1–16 laufen alle grün.
     /// </summary>
-    [Fact]
-    public void FourSeasonChanges_ActiveAndPassive_RankingFromPool_CountersReset()
+    [Theory]
+    [InlineData(2)]
+    [InlineData(7)]
+    [InlineData(9)]
+    [InlineData(11)]
+    [InlineData(15)]
+    public void FourSeasonChanges_ActiveAndPassive_RankingFromPool_CountersReset(int seed)
     {
         var setup = new GameSetup();
         foreach (var club in new[] { 5, 14 })
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
-        // Saat 8 statt 7 – die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897), Laufbahnende bei Vertragsende und Sportinvalide gehen dort (Datei 0x278AB–0x279D6); anderer Zufallsverlauf ab dem ersten Saisonwechsel; bei 7 steht in Saison 3 (Verein 14, Oberliga, keine Ligaabweichung) zum Zeitpunkt der Prämie (SeasonEndSinglePremiums) niemand in TopScorer(Oberliga), nach FinishSeason – nach der Jugend am Saisonende (YouthJoined, Datei 0x2728C) – aber POOLSPIELER 76 (Verein 14, 11 Tore): die Probe liest die Rangliste in einem späteren Zustand als das Ereignis (Testfehler oder Verdacht, dass die Jugend Werte eines Poolplatzes übernimmt; R1173 P3-3, nicht Teil dieser Spur); 8 ohne diesen Fall. Die Probe hängt an der Saat.
-        // Saat 1 statt 8 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 8 tritt beim besten Torhüter der oben beschriebene Fall auf (Rangliste in einem späteren Zustand als das Ereignis), 1 ohne diesen Fall. Die Probe hängt an der Saat.
-        // Saat 1 statt 2 – jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), anderer
-        // Zufallsverlauf ab der ersten Nachricht; bei 2 tritt in Saison 4 der oben beschriebene Fall auf (Oberliga: vor der Jugend
-        // kein Torhüter in der Rangliste, danach der Jugendspieler POOLSPIELER 13 des Vereins 5 mit 2452 Minuten), unter 1–16
-        // auch bei 4, 6–8, 14 und 15; 1 ohne diesen Fall. Die Probe hängt an der Saat.
-        // Saat 2 statt 1 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), Poolstatistik nur an
-        // Ligaterminen (Datei 0x385E0); bei 1 widersprechen Rangliste und Ereignis beim besten Torhüter (wie oben), unter 1–3, 5 und
-        // 9–11 auch bei 3. Die Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 2);
-        for (var season = 0; season < 4; season++)
+        // Die Rangliste wird am Prüfpunkt der Kennungen gelesen (vor der Jugend am Saisonende, Datei 0x5576B–0x55791): ein
+        // Jugendspieler übernimmt einen freien Poolplatz samt Saisonstatistik und kann die Rangliste danach ändern.
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
+        var rankings = new Dictionary<League, IReadOnlyList<PlayerRankingEntry>>();
+        GameState.SeasonEndObserver = (step, g) =>
+        {
+            if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
+                return;
+            rankings.Clear();
+            foreach (var league in Enum.GetValues<League>())
+                rankings[league] = PlayerStatistics.Ranking(g, league, SkaterRanking.Scorer);
+        };
+        try
+        {
+            for (var season = 0; season < 4; season++)
+                PlaySeason(game);
+        }
+        finally
+        {
+            GameState.SeasonEndObserver = null;
+        }
+
+        void PlaySeason(GameState game)
         {
             var active = game.Clubs[game.Managers[0].ClubIndex];
             if (active.Players.Where(p => p.Role == PlayerRole.Goalkeeper).Skip(1).FirstOrDefault() is { } second)
@@ -92,7 +111,7 @@ public class SaisonendeBesterTorhueterTests
             var record = game.History[^1];
             foreach (var result in record.Managers)
             {
-                var ranking = PlayerStatistics.Ranking(game, result.League, SkaterRanking.Scorer);
+                var ranking = rankings[result.League];
                 Assert.All(ranking, e => Assert.Contains(e.Player, pool));
                 var goalie = ranking.FirstOrDefault(e => e.IsGoalie);
                 var scorer = ranking.FirstOrDefault(e => !e.IsGoalie);

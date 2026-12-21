@@ -96,7 +96,7 @@ public static class NewsBar
         // Datum) stehen ohne Umbruch je zentriert untereinander, + 12 nach dem Datum, dann je + 7 (Datei 0x4B6F0–0x4B76D). Die
         // Texte des Spiels haben höchstens zwei Zeilen; mehr zeichnet das Original wie hier ohne Abschnitt. Einen Hinweis bei
         // einer Frage und einen Zähler „n/m“ zeichnet die Schleife nicht (`file37a_1`, `file46_6`: nur Datum, Zeilen, Pfeile).
-        s.TextCentered(mini, center, DateY, SeasonCalendar.FormatShort(message.Day, message.Season), TextColor);
+        s.TextCentered(mini, center, DateY, SeasonCalendar.FormatShort(message.DateDay, message.Season), TextColor);
         var y = TextY;
         foreach (var line in message.Lines)
         {

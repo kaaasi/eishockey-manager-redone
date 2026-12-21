@@ -137,6 +137,8 @@ public static class HokCompareClasses
             "FinanceBook._current", "FinanceBook._previous", "Stadium._offended",
             "TrainingPlan.PriceTierSet", "TrainingPlan._priceTier",
             "Message.Amount", "Message.Borrower", "Message.Contract", "Message.Done",
+            // Datumswurf der Nachricht: im HOK nur als Datumszeile im Text (verglichen über Message.Lines), der Import setzt 0.
+            "Message.DateBack",
             "Club.ReferenceRating", "Tactics.Goalie",
             "Player.Caps", "Player.Id", "Player.SuspendedGames",
             "PlayerLoan.ContractYears", "PlayerLoan.Insured", "PlayerLoan.MonthlySalary", "PlayerLoan.Origin",

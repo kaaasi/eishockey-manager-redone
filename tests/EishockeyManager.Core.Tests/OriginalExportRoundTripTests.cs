@@ -365,7 +365,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             var at = 0x10 + 0x28 * m;
             Assert.Equal(originalFile.AsSpan(at, 2).ToArray(), exportedFile.AsSpan(at, 2).ToArray());
             Assert.Equal(NameBytes(originalFile.AsSpan(at + 2, 0x13)).ToArray(), NameBytes(exportedFile.AsSpan(at + 2, 0x13)).ToArray());
-            Assert.Equal(NameBytes(originalFile.AsSpan(at + 0x15, 0x13)).ToArray(), NameBytes(exportedFile.AsSpan(at + 0x15, 0x13)).ToArray());
+            // [ORIGINAL] Vereinsname samt Rest hinter dem Nullbyte (0x13 Byte aus dem Vereinssatz, Datei 0x5B5FF–0x5B632).
+            Assert.Equal(originalFile.AsSpan(at + 0x15, 0x13).ToArray(), exportedFile.AsSpan(at + 0x15, 0x13).ToArray());
         }
         return (original.Blocks.Sum(b => b.Data.Length), differing, uncovered);
     }
@@ -491,8 +492,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Was der Import bekannt nicht zurückholt (Feldkarte): Managersatz +0xE6 (erreichte Pokalrunde; frühere DEB-Pokal-Runden kommen
-    /// nach dem Import aus dem Nachspielen, [APPROX]) und „eingesetzt“ (+0x0A) im Kader eines Managers mit gesperrtem Spieler
+    /// Was der Import bekannt nicht zurückholt (Feldkarte): „eingesetzt“ (+0x0A) im Kader eines Managers mit gesperrtem Spieler
     /// (Sperre: Feldkarte U; die Automatik setzt ihn nach dem Import ein und lässt dafür den letzten Ersatzspieler weg).
     /// </summary>
     private static bool KnownLoss(GameState game, string block, int offset)
@@ -501,8 +501,6 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // LeagueTable.SuccessorOrder) kommen aus History, die der Import leer lässt (Feldkarte GameState.History N).
         if (game.History.Count > 0 && (block is "0387" or "D0E6" or "0388" || (block == "5CCB" && game.PlayedMatchDays == 0)))
             return true;
-        if (block == "965B")
-            return offset % OriginalSaveGame.ManagerRecordLength == 0xE6;
         if (block != "5DC3" || offset % OriginalSaveGame.SquadSlotLength != 0x0A)
             return false;
         var record = offset / 0x618;
