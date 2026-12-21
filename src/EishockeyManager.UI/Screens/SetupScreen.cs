@@ -73,8 +73,8 @@ public sealed class SetupScreen : Screen
 
     private readonly GameSetup _setup = new();
 
-    /// <summary>Laufendes Spiel im Hinzufügen-Modus, sonst null (neues Spiel).</summary>
-    private readonly GameState? _game;
+    /// <summary>Hinzufügen-Modus: Manager für das laufende Spiel der Session (sonst neues Spiel).</summary>
+    private readonly bool _adds;
     private readonly Screen? _back;
     private Mode _mode = Mode.Normal;
     private int _selected = -1;
@@ -97,13 +97,14 @@ public sealed class SetupScreen : Screen
     }
 
     /// <summary>
-    /// Hinzufügen-Modus: weitere Manager für das laufende Spiel <paramref name="game"/>; „Los jetzt!“ kehrt nach
+    /// Hinzufügen-Modus: weitere Manager für das laufende Spiel <paramref name="game"/> (der Stand der Session des Hosts; gelesen
+    /// wird danach je Aufruf über die Lesesicht); „Los jetzt!“ kehrt nach
     /// <paramref name="back"/> zurück (Hauptmenü, das sich neu aufbaut; [ORIGINAL] Sprung Datei 0x4576D nach 0x44E6D).
     /// Das Öffnen ändert nichts am Spielstand (AGENTS.md §4).
     /// </summary>
     public SetupScreen(ScreenHost host, GameState game, Screen back) : base(host)
     {
-        _game = game;
+        _adds = true;
         _back = back;
         _places = game.ClubRecordOrder().ToArray();
     }
@@ -111,17 +112,23 @@ public sealed class SetupScreen : Screen
     public GameSetup Setup => _setup;
 
     /// <summary>Hinzufügen-Modus (Kachel „Neuer“)?</summary>
-    public bool AddsToRunningGame => _game is not null;
+    public bool AddsToRunningGame => _adds;
+
+    /// <summary>
+    /// Laufendes Spiel im Hinzufügen-Modus, sonst null. Je Aufruf aus der Lesesicht aufgelöst (folgt Ersetzen und Rücksprung der
+    /// Session), kein über Frames gehaltener Verweis.
+    /// </summary>
+    private GameState? RunningGame => _adds ? Host.View.Game : null;
 
     /// <summary>Zahl der Manager, die schon im Spiel sind (Zeilen oben, ohne Wirkung beim Klick).</summary>
-    private int Existing => _game?.Managers.Count ?? 0;
+    private int Existing => RunningGame?.Managers.Count ?? 0;
 
     private bool IsClubTaken(int clubIndex, ManagerSetup? except) =>
-        _setup.IsClubTaken(clubIndex, except) || _game?.IsClubManaged(clubIndex) == true;
+        _setup.IsClubTaken(clubIndex, except) || RunningGame?.IsClubManaged(clubIndex) == true;
 
     private ManagerSetup? Selected => _selected >= 0 && _selected < _setup.Managers.Count ? _setup.Managers[_selected] : null;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
@@ -131,7 +138,7 @@ public sealed class SetupScreen : Screen
 
         // [APPROX] Während der Namenseingabe bleibt die Kopfzeile ohne Wirkung (der Klick beendet die Eingabe); die
         // Namenseingabe des Originals ist nicht auf diesen Fall geprüft.
-        if (_game is null && _mode != Mode.NameEntry && input.Clicked(HeaderLoadHit))
+        if (!_adds && _mode != Mode.NameEntry && input.Clicked(HeaderLoadHit))
         {
             _mode = Mode.Normal;
             Host.Show(new SaveLoad.SaveLoadScreen(Host, this, SaveLoad.SaveLoadMode.Load));
@@ -143,11 +150,11 @@ public sealed class SetupScreen : Screen
             case Mode.HeadPicker: UpdateHeadPicker(input); break;
             case Mode.NameEntry: UpdateNameEntry(input); break;
             case Mode.ClubPicker: UpdateClubPicker(input); break;
-            default: UpdateNormal(input); break;
+            default: UpdateNormal(input, actions); break;
         }
     }
 
-    private void UpdateNormal(InputState input)
+    private void UpdateNormal(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape))
         {
@@ -162,7 +169,7 @@ public sealed class SetupScreen : Screen
         {
             var slot = new Rect(3, 38 + row * SlotPitch, 175, 44);
             // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0.
-            var i = _game is null ? _setup.ManagerRowFor(row) : row - Existing;
+            var i = !_adds ? _setup.ManagerRowFor(row) : row - Existing;
             if (i < _setup.Managers.Count)
             {
                 // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
@@ -188,11 +195,11 @@ public sealed class SetupScreen : Screen
             }
         }
 
-        if (_game is not null)
+        if (_adds)
         {
             // [ORIGINAL] Datei 0x286DA–0x286E0: im laufenden Spiel keine Auswertung von Spielmodus, Reglern und Laden.
             if (input.Clicked(StartButton) || input.Pressed(Key.Enter))
-                TryAdd(_game);
+                TryAdd(actions);
             return;
         }
 
@@ -223,7 +230,7 @@ public sealed class SetupScreen : Screen
     private int FirstFreeHead()
     {
         for (var h = 0; h < ManagerSetup.HeadCount; h++)
-            if (_setup.Managers.All(m => m.Head != h) && _game?.Managers.Any(m => m.Head == h) != true)
+            if (_setup.Managers.All(m => m.Head != h) && RunningGame?.Managers.Any(m => m.Head == h) != true)
                 return h;
         return 0;
     }
@@ -235,21 +242,29 @@ public sealed class SetupScreen : Screen
     /// Zeile mit Namen Kopf und Verein (im Original legte ein Name ohne beides einen Manager ohne Verein an); leere Zeilen
     /// (weder Name noch Kopf noch Verein) entfallen.
     /// </summary>
-    private void TryAdd(GameState game)
+    private void TryAdd(GameActions actions)
     {
         var rows = _setup.Managers.Where(m => m.Name.Length > 0 || m.Head >= 0 || m.ClubIndex is not null).ToList();
         if (rows.Any(m => m.Name.Length == 0 || m.Head < 0 || m.ClubIndex is null))
             return;
-        // Alle Zeilen zusammen: der Kern prüft alle vor der ersten Änderung. Lehnt er ab, bleibt der Klick wie
-        // im Original ohne Wirkung (kein Absturz, Spiel unverändert).
-        try
+        var setups = rows.Select(m => new ManagerSetup { Name = m.Name, Head = m.Head, ClubIndex = m.ClubIndex }).ToList();
+        // Alle Zeilen zusammen in einer Aktion: der Kern prüft alle vor der ersten Änderung. Lehnt er ab, bleibt der Klick wie
+        // im Original ohne Wirkung (kein Absturz, Spiel unverändert). Die Ablehnung wird in der Aktion gefangen: Der Stand ist
+        // unverändert, ein Rücksprung der Session (neues Objekt, leere Nebenkanäle) wäre eine Änderung gegenüber dem direkten Aufruf.
+        var added = actions.Do(game =>
         {
-            game.AddManagers(rows.Select(m => new ManagerSetup { Name = m.Name, Head = m.Head, ClubIndex = m.ClubIndex }).ToList());
-        }
-        catch (Exception e) when (e is InvalidOperationException or ArgumentException)
-        {
+            try
+            {
+                game.AddManagers(setups);
+                return true;
+            }
+            catch (Exception e) when (e is InvalidOperationException or ArgumentException)
+            {
+                return false;
+            }
+        });
+        if (!added)
             return;
-        }
         Host.Show(_back!);
     }
 
@@ -276,11 +291,12 @@ public sealed class SetupScreen : Screen
                 _setup.Managers[i].Head = FirstFreeHead();
         }
 
-        Host.Game = NewGame.Create(Assets.Database, _setup, _seed);
+        var game = NewGame.Create(Assets.Database, _setup, _seed);
+        var session = SessionReplace.Start(Host, game);
         // [ORIGINAL] Im Modus „nur Weltkugel“ läuft nach „Los jetzt!“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung
         // 0x54CEE zum WM-Termin, Ernennung), das Hauptmenü 0x44E22 kommt erst am Tagesende (0x555A3) – DOSBox 06.
-        if (Host.Game.WorldOnly)
-            Host.Game.Continue();
+        if (game.WorldOnly)
+            session.Continue();
         // [ORIGINAL] Datei 0x43A8C: die Auslosung der ersten DEB-Pokal-Runde läuft mit Anzeige vor dem Hauptmenü
         Host.Show(Competitions.DebCupDrawFlow.AtSeasonStart(Host, new MainMenuScreen(Host)));
     }
@@ -380,7 +396,7 @@ public sealed class SetupScreen : Screen
         return (place / ClubsPerPage, place % ClubsPerPage);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(Background), 0, 0);
@@ -412,8 +428,9 @@ public sealed class SetupScreen : Screen
         // Hinzufügen-Modus: die Manager des Spiels mit ihrem heutigen Verein (Name und Logo aus dem Spielstand).
         for (var row = 0; row < Existing; row++)
         {
-            var m = _game!.Managers[row];
-            var club = _game.Clubs[m.ClubIndex];
+            var game = RunningGame!;
+            var m = game.Managers[row];
+            var club = game.Clubs[m.ClubIndex];
             var y = 40 + row * SlotPitch;
             Widgets.Head(s, Assets, m.Head, 5, y);
             s.TextCentered(Assets.Mini, 90, y + 4, m.Name, Colors.White);
@@ -445,12 +462,13 @@ public sealed class SetupScreen : Screen
     {
         var elements = Assets.Image(Elements);
         // [ORIGINAL] Datei 0x28506/0x28543: Quelle y = 76 + 13 · Bit 0 bzw. 102 + 13 · Bit 1.
-        var mode = _game?.Setup ?? _setup;
+        var running = RunningGame;
+        var mode = running?.Setup ?? _setup;
         s.Blit(elements, new Rect(113, mode.ClubCompetitions ? 89 : 76, 57, 13), ModeFlag.X, ModeFlag.Y);
         s.Blit(elements, new Rect(113, mode.EuropeAndWorldCup ? 115 : 102, 57, 13), ModeGlobe.X, ModeGlobe.Y);
 
         // [ORIGINAL] Alle vier Regler sind ein Wert für das ganze Spiel (DGROUP 0x118–0x11B, A054/A518), auch im Hinzufügen-Modus.
-        var setup = _game?.Setup ?? _setup;
+        var setup = running?.Setup ?? _setup;
         int[] values = [setup.Level, (int)setup.Duration, (int)setup.StartLeague, (int)setup.StartStrength];
         for (var row = 0; row < values.Length; row++)
         {
@@ -522,5 +540,5 @@ public sealed class SetupScreen : Screen
 internal static class SetupMenuEntries
 {
     [MenuEntry("Neuer")]
-    private static Screen Open(ScreenHost host, Screen back) => new SetupScreen(host, host.Game!, back);
+    private static Screen Open(ScreenHost host, Screen back) => new SetupScreen(host, host.View.Game, back);
 }

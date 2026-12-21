@@ -83,13 +83,13 @@ public sealed class SeasonEndTrophyScreen : Screen
         _back = back;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Keys.Count > 0 || ++_frame >= Frames)
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var photo = Assets.Image(Photo);
         s.Palette = photo.Palette ?? Assets.Palette;
@@ -101,7 +101,7 @@ public sealed class SeasonEndTrophyScreen : Screen
         var bold = Assets.Bold;
         var title = SeasonInfo.TrophyTitle(_trophy.Title);
         CompetitionWidgets.Centered(s, bold, TitleX(_trophy.Title), 0, TitleBaseline, title, TitleColor, TitleShadow, left: true);
-        var club = Host.Game!.Clubs[_trophy.Club].Name;
+        var club = view.Game.Clubs[_trophy.Club].Name;
         CompetitionWidgets.Centered(s, bold, 0, 319, ClubBaseline, club, 0, null);
         CompetitionWidgets.Centered(s, bold, 0, 315, ClubBaselineFront, club, ClubColor, null);
     }

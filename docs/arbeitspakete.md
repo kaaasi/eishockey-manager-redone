@@ -318,6 +318,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
   `GameOptionsScreen.cs`, übrige `UI/Screens/*.cs` außer den Dateien von `p8-kern`, `p8-wettbewerbe`, `p8-live`; Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Speichern, HokImportAblauf, Saisonende, Einstellungen, NeuerManager; Mehrsaisonprobe
   über die Session (4 Saisonwechsel, passiver und aktiver Manager); Erstreview Opus 5.5.
+- **Status:** Teile 1–3 fertig (#1372), Erstreview offen.
 
 #### Spur `p8-abschluss` – Sperre einschalten (Welle 4)
 
