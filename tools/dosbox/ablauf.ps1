@@ -49,7 +49,7 @@ foreach ($p in @($SaveGame | Where-Object { $_ }) + @($DosBox, (Join-Path $GameD
 Assert-EmStartValues $DosDate $DosTime @($GameData, $OutDir)
 
 # Schrittliste lesen und vorab prüfen (Tippfehler sollen nicht erst nach dem Laden auffallen).
-$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1; zustand = 1; weiter = 0 }
+$known = @{ klick = 2; rechts = 2; warte = 1; ruhe = 0; foto = 1; seiten = 2; film = 2; pause = 1; taste = 1; sichern = 1; zustand = 1; felder = 2; weiter = 0 }
 $steps = @()
 $n = 0
 foreach ($raw in Get-Content -Encoding UTF8 $file) {
@@ -287,6 +287,20 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
                     $row = "{0}`t{1}`t0x{2:X8}`t{3}" -f $a[0], $live[0].'0x2C4', $live[0].'0x5984', $live[0].'0xE017'
                     Add-Content -Encoding UTF8 (Join-Path $OutDir 'zustand.txt') $row
                     Write-Step "Zustand: $row"
+                }
+                'felder' {
+                    # Nur lesen: je DGROUP-Adresse das Doppelwort ab dort (Bytes in Speicherreihenfolge), Zeile NAME in felder.txt.
+                    $offs = @($a | Select-Object -Skip 1 | ForEach-Object { [Convert]::ToInt32($_, 16) })
+                    $live = @(Read-EmDgroup $game.Proc.Id (@(0x2C4, 0x5984) + $offs) |
+                        Where-Object { -not ($_.'0x2C4' -eq 0 -and $_.'0x5984' -eq 1) })
+                    if ($live.Count -ne 1) { throw "DGROUP nicht eindeutig: $($live.Count) Fundstellen mit Laufzeitwerten" }
+                    $cells = foreach ($o in $offs) {
+                        $b = [BitConverter]::GetBytes([int]$live[0].('0x{0:X}' -f $o))
+                        '{0:X4}={1}' -f $o, (($b | ForEach-Object { $_.ToString('X2') }) -join ' ')
+                    }
+                    $row = "$($a[0])`t" + ($cells -join "`t")
+                    Add-Content -Encoding UTF8 (Join-Path $OutDir 'felder.txt') $row
+                    Write-Step "Felder: $row"
                 }
                 'seiten' {
                     $btn = if ($a.Count -gt 2) { $a[2] } else { 'rechts' }

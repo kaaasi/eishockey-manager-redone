@@ -1,0 +1,18 @@
+# Modus 1 („nur Weltkugel“) ab der zweiten Saison (#1360): Felder nach dem Laden und nach jedem von zwei „Tag weiter“ in
+# einem Lauf, danach sichern. Felder: Tageszähler 0x3B7, Tagesindex 0xA969, Tagestabelle 0x828 + 0xD8…0xDB (= 0x900),
+# Konto Managersatz 5 (0x9EC6 + 0x18F = 0xA055), Verein Satz 5 0x9EDA, Spielmodus 0xD0B9 und Ernennung 0xD0BA… (ab 0xD0B8),
+# Manager 0xA70D/0xA70E, Länderverein 0x6AC, 0x9FB1.
+felder geladen 03B7 A969 0900 A055 9EDA D0B8 A70D 06AC 9FB1
+klick 294 53       # Vereinslogo: Tag weiter
+film tagesablauf 300
+seiten tag 40
+warte Hauptmenue
+pause 1000
+felder tag1 03B7 A969 0900 A055 9EDA D0B8 A70D 06AC 9FB1
+klick 294 53       # zweites Tag weiter im selben Lauf
+film tagesablauf2 300
+seiten tag2 40
+warte Hauptmenue
+pause 1000
+felder tag2 03B7 A969 0900 A055 9EDA D0B8 A70D 06AC 9FB1
+sichern tag
