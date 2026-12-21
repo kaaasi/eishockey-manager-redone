@@ -22,17 +22,15 @@ public sealed class SeasonEndSummaryScreen : Screen
     public SeasonEndSummaryScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
 
     /// <summary>
-    /// Öffnet das Fenster für den ersten Manager. Der Aufruf gehört in die Eingabe des Bildschirms davor:
-    /// Der Managerwechsel steht im Spielkern, <see cref="Enter"/> und <see cref="Draw"/> ändern nichts.
+    /// Öffnet das Fenster für den ersten Manager. Der Aufruf gehört in die Eingabe des Bildschirms davor: Der Managerwechsel steht
+    /// im Spielkern und läuft als Aktion der Session des Hosts; <see cref="Screen.Enter"/> und <see cref="Draw(Surface, GameView)"/>
+    /// ändern nichts.
     /// </summary>
     public static SeasonEndSummaryScreen Open(ScreenHost host, MainMenuScreen menu)
     {
-        host.Game!.ShowSeasonEndManager(0);
+        host.Actions.Do(game => game.ShowSeasonEndManager(0));
         return new SeasonEndSummaryScreen(host, menu);
     }
-
-    private GameState Game => Host.Game!;
-    private SeasonRecord Record => Game.History[^1];
 
     /// <summary>
     /// Ereignissymbol in kb\13 (Zellen 24 × 21 im Raster 24 × 21).
@@ -111,56 +109,73 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     private static Rect Cell(int column, int row) => new(column * IconWidth, row * IconHeight, IconWidth, IconHeight);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0))
             return;
         _index++;
-        if (_index < Record.Managers.Count)
+        var game = actions.View.Game;
+        if (_index < game.History[^1].Managers.Count)
         {
-            Game.ShowSeasonEndManager(_index); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
+            var index = _index;
+            actions.Do(g => g.ShowSeasonEndManager(index)); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
             return;
         }
-        if (Game.IsGameOver)
+        if (game.IsGameOver)
         {
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
             return;
         }
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
-        Game.StartNextSeasonWithRenewals();
+        var entries = actions.Do(g =>
+        {
+            g.StartNextSeasonWithRenewals();
+            return g.SeasonChangeHighscoreEntries;
+        });
         // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
         // werden sie nur in die Liste eingefügt und gespeichert.
-        Statistics.HighscoreStore.For(Host).RecordSeasonChange(Game.SeasonChangeHighscoreEntries);
+        Statistics.HighscoreStore.For(Host).RecordSeasonChange(entries);
         Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
     }
 
+    /// <summary>
+    /// Nach den Vertragsverhandlungen: Rückkehr zum ersten Manager und – bei „nur Weltkugel“ – der erste Tageswechsel, beides über
+    /// die Session. Der Aufruf kommt aus der Eingabe des Vertragsbildschirms; die Aktionen werden hier geholt, nicht gehalten.
+    /// </summary>
     private Screen AfterRenewals()
     {
-        Game.ReturnToFirstActiveManager();
+        var actions = Host.Actions;
+        var worldOnly = actions.Do(game =>
+        {
+            game.ReturnToFirstActiveManager();
+            return game.WorldOnly;
+        });
         // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
         // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
-        if (Game.WorldOnly)
-            Game.Continue();
+        if (worldOnly)
+            actions.Continue();
         // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel
         return Competitions.DebCupDrawFlow.AtSeasonStart(Host, _menu);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
-        var result = Record.Managers.Count == 0 ? null : Record.Managers[Math.Min(_index, Record.Managers.Count - 1)];
+        var game = view.Game;
+        var record = game.History[^1];
+        var result = record.Managers.Count == 0 ? null : record.Managers[Math.Min(_index, record.Managers.Count - 1)];
         _menu.SelectedBigTile = -1;
         // [ORIGINAL] 0x26F20 zeigt je Manager zuerst das Fenster 0x26D9A (Aufruf Datei 0x2700A) und bucht danach die Prämien
         // (Datei 0x270DB–0x27258); die Infoleiste zeigt also das Konto vor der Prämie (`file46_2`: FILE44 − April-Abschluss
         // 503.307 DM = 17.523.876 DM bei 100.000 DM Prämie). Das Remake bucht im Spielkern vorher und zieht sie hier für die
         // Anzeige ab.
-        _menu.InfoMoney = result is not null && !Game.NationalCoachMenu && Game.CurrentManager == result.Manager
-            ? Game.ActiveManager.Money - result.Premium
+        _menu.InfoMoney = result is not null && !game.NationalCoachMenu && game.CurrentManager == result.Manager
+            ? game.ActiveManager.Money - result.Premium
             : null;
         _menu.SeasonEndInfoBar = true;
         try
         {
-            _menu.Draw(s);
+            _menu.Draw(s, view);
         }
         finally
         {
@@ -185,7 +200,7 @@ public sealed class SeasonEndSummaryScreen : Screen
 
         if (result is null)
             return;
-        var icons = Icons(Game, Record, result);
+        var icons = Icons(game, record, result);
         if (icons.Count == 0)
             // [ORIGINAL] Datei 0x27326–0x27348: zentriert x 10–305, Grundlinie 100, Farbe 7, Schatten 0.
             CompetitionWidgets.Centered(s, flow, 10, 305, 100, "Keine besonderen Ereignisse...", Colors.White, 0);

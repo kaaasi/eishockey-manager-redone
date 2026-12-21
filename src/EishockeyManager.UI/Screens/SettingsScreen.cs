@@ -58,7 +58,7 @@ public sealed class SettingsScreen : Screen
 
     private static GameSettings Settings => GameSettings.Current;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.Pressed(Key.Enter) || input.RightClick || input.Clicked(BackButton))
         {
@@ -111,7 +111,7 @@ public sealed class SettingsScreen : Screen
         _ => Settings.Fullscreen,
     };
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);

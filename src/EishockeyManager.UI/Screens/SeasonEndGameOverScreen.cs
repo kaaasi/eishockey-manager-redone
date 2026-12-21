@@ -45,34 +45,32 @@ public sealed class SeasonEndGameOverScreen : Screen
         _back = back;
     }
 
-    private GameState Game => Host.Game!;
-
     public override void Enter()
     {
         // [ORIGINAL] Datei 0x5642E: beim Spielende zuerst die Bestenliste, danach „Das wars...“ (0x56438).
-        if (_dismissedManager is not null || _highscoreShown || HighscoreRules.Key(Game.Setup) is null)
+        if (_dismissedManager is not null || _highscoreShown || HighscoreRules.Key(Host.View.Game.Setup) is null)
             return;
         _highscoreShown = true;
         Host.Show(new Statistics.HighscoreScreen(Host, this, atGameEnd: true));
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0))
             return;
-        if (_back is not null && !Game.IsGameOver)
+        if (_back is not null && !actions.View.Game.IsGameOver)
             Host.Show(_back);
         else if (_dismissedManager is not null)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
         {
             // [REMAKE] Das Original endet hier (0xC0:0x61); das Remake zeigt den Titel.
-            Host.Game = null;
+            SessionReplace.End(Host);
             Host.Show(new TitleScreen(Host));
         }
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         if (_dismissedManager is null)
@@ -87,11 +85,12 @@ public sealed class SeasonEndGameOverScreen : Screen
 
         if (_dismissedManager is { } i)
         {
-            var manager = Game.Managers[i];
+            var game = view.Game;
+            var manager = game.Managers[i];
             Widgets.ShadowText(s, Assets.Bold, 160, 60, "Entlassen!", 11, 198);
             Widgets.Head(s, Assets, manager.Head, 40, 95);
             s.Text(mini, 90, 98, $"{manager.Name},", Colors.White);
-            s.Text(mini, 90, 110, $"der Vorstand von {Game.Clubs[manager.ClubIndex].Name}", Colors.White);
+            s.Text(mini, 90, 110, $"der Vorstand von {game.Clubs[manager.ClubIndex].Name}", Colors.White);
             s.Text(mini, 90, 120, "hat Sie wegen der hohen Schulden", Colors.White);
             s.Text(mini, 90, 130, "mit sofortiger Wirkung entlassen.", Colors.White);
             s.Text(mini, 90, 145, $"Kontostand: {GameState.FormatMoney(manager.Money)}", Colors.Yellow);

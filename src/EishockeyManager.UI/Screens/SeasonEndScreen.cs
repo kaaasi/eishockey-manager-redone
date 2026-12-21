@@ -51,24 +51,23 @@ public sealed class SeasonEndScreen : Screen
 
     public SeasonEndScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
 
-    private GameState Game => Host.Game!;
-    private SeasonRecord Record => Game.History[^1];
-
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0))
             return;
         // [ORIGINAL] Datei 0x5641A–0x56444: in der letzten Saison endet das Programm nach Austausch und Highscore, vor dem
         // Fenster „Ereignisse“ (Datei 0x5645D → 0x26F20) – hier direkt zum Spielende (S-K5). [ORIGINAL] Das Fenster mit den
         // Titelträgern (dieser Bildschirm) erscheint davor noch (Datei 0x563AF → 0x5667A, dort 0x56682 Aufruf 0x4C747 ohne Bedingung, vor der Prüfung 0x5641A).
-        if (Game.IsGameOver)
+        if (actions.View.Game.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
             Host.Show(SeasonEndSummaryScreen.Open(Host, _menu));
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var game = view.Game;
+        var record = game.History[^1];
         var mini = Assets.Mini;
         var flow = Assets.Flow;
         s.Palette = Assets.Palette;
@@ -96,9 +95,9 @@ public sealed class SeasonEndScreen : Screen
             if (l2.Length > 0)
                 Widgets.ShadowText(s, flow, x + 1, 55, l2, SubheadingColor, Shadow);
 
-            if (Record.Titles.TryGetValue(TitleOrder[i], out var winner))
+            if (record.Titles.TryGetValue(TitleOrder[i], out var winner))
             {
-                var (n1, n2) = SeasonInfo.SplitName(Game.Clubs[winner].Name);
+                var (n1, n2) = SeasonInfo.SplitName(game.Clubs[winner].Name);
                 Widgets.ShadowText(s, mini, x, 68, n1, TextColor, Shadow);
                 Widgets.ShadowText(s, mini, x, 76, n2, TextColor, Shadow);
             }
@@ -112,23 +111,23 @@ public sealed class SeasonEndScreen : Screen
             Widgets.ShadowText(s, flow, LeagueHeaderCenters[i], 137, SeasonInfo.LeagueName(league), SubheadingColor, Shadow);
             var x = LeagueColumns[i];
             var top = new List<(string Mark, byte Color, int Club)>();
-            if (league == League.Bundesliga && Record.Titles.TryGetValue(Title.GermanChampion, out var champion))
+            if (league == League.Bundesliga && record.Titles.TryGetValue(Title.GermanChampion, out var champion))
                 top.Add((Circle, ArrowBlue, champion));
             // [ORIGINAL] Doppelwechsel und doppelter Platz: Satz statt Verein (`file16_8`; A667, `file85_01`: ES WEIßWASSER zweimal grün, EC BAD NAUHEIM rot und grün).
-            top.AddRange(GameState.ShownRelegatedInto(Record, league).Select(c => (ArrowDown, ArrowRed, c)));
-            DrawRows(s, x, TopRowY, top);
-            DrawRows(s, x, BottomRowY, GameState.ShownPromotedInto(Record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());
+            top.AddRange(GameState.ShownRelegatedInto(record, league).Select(c => (ArrowDown, ArrowRed, c)));
+            DrawRows(s, game, x, TopRowY, top);
+            DrawRows(s, game, x, BottomRowY, GameState.ShownPromotedInto(record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());
         }
     }
 
-    private void DrawRows(Surface s, int x, int y, List<(string Mark, byte Color, int Club)> rows)
+    private void DrawRows(Surface s, GameState game, int x, int y, List<(string Mark, byte Color, int Club)> rows)
     {
         foreach (var (mark, color, club) in rows.Take(2))
         {
             s.Text(Assets.Mini, x + 1, y + 1, mark, Shadow);
             s.Text(Assets.Mini, x, y, mark, color);
-            s.Text(Assets.Mini, x + NameOffset + 1, y + 1, Game.Clubs[club].Name, Shadow);
-            s.Text(Assets.Mini, x + NameOffset, y, Game.Clubs[club].Name, TextColor);
+            s.Text(Assets.Mini, x + NameOffset + 1, y + 1, game.Clubs[club].Name, Shadow);
+            s.Text(Assets.Mini, x + NameOffset, y, game.Clubs[club].Name, TextColor);
             y += RowPitch;
         }
     }

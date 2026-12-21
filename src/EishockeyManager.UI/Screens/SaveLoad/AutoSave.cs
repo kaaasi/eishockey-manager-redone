@@ -48,7 +48,7 @@ public static class AutoSave
     /// </summary>
     public static bool OnMainMenu(ScreenHost host)
     {
-        if (host.Game is not { } game)
+        if (host.View.GameOrNull is not { } game)
             return false;
         var context = SaveContext.For(host);
 

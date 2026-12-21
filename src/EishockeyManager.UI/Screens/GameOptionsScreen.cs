@@ -89,10 +89,10 @@ public sealed class GameOptionsScreen : Screen
     public GameOptionsScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
-    private GameOptions Options => Host.Game!.Options;
+    private GameOptions Options => Host.View.Game.Options;
 
     /// <summary>Angezeigte Meldung (leer, wenn keine offen ist).</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
@@ -105,21 +105,23 @@ public sealed class GameOptionsScreen : Screen
     public static int ReportSwitch(ReportKind kind, League league) => GameOptions.ReportIndex(kind, league);
 
     /// <summary>Wert des Schalters <paramref name="index"/> (0 = Loch, sonst Pinguin; Torszenen 0–2).</summary>
-    public int SwitchValue(int index) => index switch
+    public int SwitchValue(int index) => SwitchValue(Options, index);
+
+    private static int SwitchValue(GameOptions options, int index) => index switch
     {
-        < 9 => Options.Reports[index] ? 1 : 0,
-        GoalScenesSwitch => Options.LiveMode,
-        10 => Options.ShowDebCup ? 1 : 0,
-        11 => Options.ShowEuropeanCup ? 1 : 0,
-        12 => Options.ShowWorldCup ? 1 : 0,
-        ManagerDaySwitch => Options.ManagerDayMinuteLoop ? 1 : 0,
+        < 9 => options.Reports[index] ? 1 : 0,
+        GoalScenesSwitch => options.LiveMode,
+        10 => options.ShowDebCup ? 1 : 0,
+        11 => options.ShowEuropeanCup ? 1 : 0,
+        12 => options.ShowWorldCup ? 1 : 0,
+        ManagerDaySwitch => options.ManagerDayMinuteLoop ? 1 : 0,
         _ => 1,
     };
 
     /// <summary>Anzahl der Pinguine im Regler „Spielgeschwindigkeit“ ([ORIGINAL] Wert / 9 + 1, höchstens 8).</summary>
     public static int SpeedPenguins(int speed) => Math.Min(SpeedSlots, speed / 9 + 1);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (_message.Update(input))
             return;
@@ -138,31 +140,40 @@ public sealed class GameOptionsScreen : Screen
         }
         if (input.Clicked(SpeedArea))
         {
-            Options.SetMatchSpeed((input.MouseX - SpeedX) / SpeedPitch * 10);
+            var speed = (input.MouseX - SpeedX) / SpeedPitch * 10;
+            actions.Do(game => game.Options.SetMatchSpeed(speed));
             return;
         }
         for (var i = 0; i < SwitchCount; i++)
         {
             if (!input.Clicked(SwitchRect(i)))
                 continue;
-            Toggle(i);
+            Toggle(actions, i);
             return;
         }
     }
 
-    private void Toggle(int index)
+    /// <summary>
+    /// Schaltet einen Schalter um, je Klick eine Aktion der Session. Aus dem Live-Bildschirm (Tageswechsel am Live-Halt) gehört
+    /// sie zur Transaktion des Tageswechsels (<see cref="GameSession.Do(Action{GameState})"/>).
+    /// </summary>
+    private void Toggle(GameActions actions, int index)
     {
-        var options = Options;
         switch (index)
         {
             case < 9:
-                options.Reports[index] ^= true;
+                actions.Do(game => game.Options.Reports[index] ^= true);
                 break;
             case GoalScenesSwitch:
                 // [ORIGINAL] Datei 0x2D349–0x2D35D: Wert 2 wird bei DGROUP 0x5A56 ≠ 0 sofort 0; 0x5A56 = 1 während eines
                 // Live-Spieltags, also aus dem Live-Bildschirm keine Darstellung 2.
-                options.NextLiveMode(permanentRinkBlocked: _back is Live.LiveMatchScreen);
-                if (options.LiveMode == GameOptions.PermanentRinkLiveMode && !_newModeShown)
+                var blocked = _back is Live.LiveMatchScreen;
+                var liveMode = actions.Do(game =>
+                {
+                    game.Options.NextLiveMode(permanentRinkBlocked: blocked);
+                    return game.Options.LiveMode;
+                });
+                if (liveMode == GameOptions.PermanentRinkLiveMode && !_newModeShown)
                 {
                     _newModeShown = true;
                     // [ORIGINAL] Texte DGROUP 0x4D38/0x4D4A/0x4D69/0x4D84
@@ -171,22 +182,23 @@ public sealed class GameOptionsScreen : Screen
                 }
                 break;
             case 10:
-                options.ShowDebCup = !options.ShowDebCup;
+                actions.Do(game => game.Options.ShowDebCup = !game.Options.ShowDebCup);
                 break;
             case 11:
-                options.ShowEuropeanCup = !options.ShowEuropeanCup;
+                actions.Do(game => game.Options.ShowEuropeanCup = !game.Options.ShowEuropeanCup);
                 break;
             case 12:
-                Host.Game!.ToggleWorldCupOption(); // [ORIGINAL] Datei 0x2D3D5–0x2D402: markiert Deutschland zum Zusehen (A295)
+                actions.Do(game => game.ToggleWorldCupOption()); // [ORIGINAL] Datei 0x2D3D5–0x2D402: markiert Deutschland zum Zusehen (A295)
                 break;
             case ManagerDaySwitch:
-                options.ManagerDayMinuteLoop = !options.ManagerDayMinuteLoop;
+                actions.Do(game => game.Options.ManagerDayMinuteLoop = !game.Options.ManagerDayMinuteLoop);
                 break;
         }
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var game = view.Game;
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         Widgets.Frame(s, Assets, TopWindow, FrameStyle.Orange);
@@ -212,13 +224,13 @@ public sealed class GameOptionsScreen : Screen
             Centered(s, Assets.Flow, 120, 35 + 20 * t, top[t]);
 
         for (var i = 0; i < SwitchCount; i++)
-            DrawSwitch(s, i, SwitchValue(i));
+            DrawSwitch(s, i, SwitchValue(game.Options, i));
         SmallButton.Draw(s, Assets, DeviceButton, "Gerät");
-        if (Options.LiveMode == GameOptions.PermanentRinkLiveMode)
+        if (game.Options.LiveMode == GameOptions.PermanentRinkLiveMode)
             DrawRedDot(s);
-        DrawSpeed(s, Options.MatchSpeed);
+        DrawSpeed(s, game.Options.MatchSpeed);
 
-        CompetitionWidgets.Left(s, small, 62, 10, HeaderText(), HeaderColor);
+        CompetitionWidgets.Left(s, small, 62, 10, HeaderText(game), HeaderColor);
         _message.Draw(s, Assets);
     }
 
@@ -242,9 +254,10 @@ public sealed class GameOptionsScreen : Screen
     private const byte HeaderColor = 1;
 
     /// <summary>Kopfzeile „V1.00 - Ende: Nie. (Level 1)“.</summary>
-    public string HeaderText()
+    public string HeaderText() => HeaderText(Host.View.Game);
+
+    private static string HeaderText(GameState game)
     {
-        var game = Host.Game!;
         // [ORIGINAL] Spielende DGROUP 0x5A14 = 1994 + 2 · Dauer, bei „unbegrenzt“ 22222 (Datei 0x2987C) → „Nie.“
         var end = game.SeasonLimit is null ? " Nie." : (1994 + 2 * (int)game.Setup.Duration).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var level = game.ActiveManager.Level + 1;

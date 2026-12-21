@@ -1,3 +1,5 @@
+using EishockeyManager.Core;
+
 namespace EishockeyManager.UI.Screens.SaveLoad;
 
 /// <summary>
@@ -28,14 +30,14 @@ public sealed class MogelguruScreen(ScreenHost host, Screen back) : Screen(host)
 
     private int _frame;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _frame++;
         if (input.LeftClick || input.RightClick || input.Keys.Count > 0)
             Host.Show(back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Clear(Colors.Black);
