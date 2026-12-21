@@ -230,21 +230,21 @@ public sealed class DebCupGamesScreen : Screen
         return null;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (Host.Game is { } game && (InfoWindows.Nation.Update(input, game) | InfoWindows.Club.Update(input, game)))
+        if (actions.View.GameOrNull is { } game && (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions)))
             return;
         if (input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
-        else if (input.LeftClick && Host.Game is not null && ClubAt(Overview, input.MouseX, input.MouseY) is { } club)
+        else if (input.LeftClick && actions.View.GameOrNull is not null && ClubAt(Overview, input.MouseX, input.MouseY) is { } club)
             InfoWindows.Show(club);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
-        if (Overview is not { } overview || Host.Game is not { } game)
+        if (Overview is not { } overview || view.GameOrNull is not { } game)
         {
             Widgets.Frame(s, Assets, new Rect(FrameX, 40, FramePartWidth * FrameParts, FramePartHeight * 3), FrameStyle.Orange);
             CompetitionWidgets.Centered(s, Assets.Bold, 0, 319, 80, Title, Colors.White, DebCupDrawScreen.TitleShadow);

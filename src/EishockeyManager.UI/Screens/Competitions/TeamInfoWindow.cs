@@ -91,25 +91,34 @@ public sealed class TeamInfoWindow
     public void Close() => _club = null;
 
     /// <summary>
-    /// Liefert true, solange das Fenster offen ist (Eingaben verbraucht). Mit <paramref name="game"/> schaltet ein Klick auf den
-    /// dritten Knopf die Markierung zum Zusehen um (<see cref="WatchClick"/>).
+    /// Liefert true, solange das Fenster offen ist (Eingaben verbraucht). Mit <paramref name="actions"/> schaltet ein Klick auf den
+    /// dritten Knopf die Markierung zum Zusehen um (<see cref="WatchClick"/>, als Aktion der Session).
     /// </summary>
-    public bool Update(InputState input, GameState? game = null)
+    public bool Update(InputState input, GameActions actions) => Update(input, actions.View.GameOrNull, actions.Do);
+
+    /// <summary>
+    /// [REMAKE] Übergangsweg für <see cref="InfoBarWindows.Update"/> (gemeinsamer Baustein, noch mit <see cref="GameState"/>): schaltet
+    /// die Markierung ohne Session um. Entfällt, sobald <see cref="InfoBarWindows"/> die Aktionen bekommt.
+    /// </summary>
+    public bool Update(InputState input, GameState? game = null) => Update(input, game, game is null ? null : action => action(game));
+
+    private bool Update(InputState input, GameState? game, Action<Action<GameState>>? run)
     {
         if (_club is not { } club)
             return false;
         if (input.Clicked(CloseButton) || input.RightClick || input.Pressed(Key.Escape) || input.Pressed(Key.Enter))
             Close();
         else
-            WatchClick(input, game, club);
+            WatchClick(input, game, run, club);
         return true;
     }
 
     /// <summary>[ORIGINAL] Klick auf den dritten Knopf (nur linke Taste, Datei 0x4E42A–0x4E46A): Markierung umschalten.</summary>
-    internal static void WatchClick(InputState input, GameState? game, int club)
+    internal static void WatchClick(InputState input, GameState? game, Action<Action<GameState>>? run, int club)
     {
-        if (game is not null && club < game.Clubs.Count && CompetitionCode.IsMainMenu(game) && input.Clicked(WatchButton))
-            game.ToggleWatch(game.Clubs[club]);
+        if (game is not null && run is not null && club < game.Clubs.Count && CompetitionCode.IsMainMenu(game)
+            && input.Clicked(WatchButton))
+            run(g => g.ToggleWatch(g.Clubs[club]));
     }
 
     /// <summary>[ORIGINAL] Dritter Knopf mit dem Symbol der Markierung (Datei 0x4BFF2, Zweig Datei 0x4C10A–0x4C14A).</summary>

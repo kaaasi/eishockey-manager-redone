@@ -123,7 +123,7 @@ public sealed class CupPairingsScreen : Screen
 
     private bool Trophies => _trophies ?? Host.Game is not { NationalCoachMenu: true };
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -136,7 +136,7 @@ public sealed class CupPairingsScreen : Screen
                 Host.Show(_back);
             return;
         }
-        if (_info.Update(input, Host.Game))
+        if (_info.Update(input, actions))
             return;
         if (input.Clicked(Buttons[0]))
             Day = Day == 0 ? Days - 1 : Day - 1;
@@ -150,10 +150,10 @@ public sealed class CupPairingsScreen : Screen
             _info.Show(away ? row.Away : row.Home);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         DrawScreen(s);
-        if (Host.Game is { } game)
+        if (view.GameOrNull is { } game)
             _info.Draw(s, Assets, game);
     }
 

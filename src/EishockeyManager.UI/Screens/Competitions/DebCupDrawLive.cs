@@ -121,7 +121,7 @@ public sealed class DebCupDrawLiveScreen : Screen
     /// <summary>Reihenfolge des Aufdeckens (Plätze), gezogen mit „Aber klar“ (<see cref="GameState.OnDebCupDrawLive"/>).</summary>
     public IReadOnlyList<int> Order => _order;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         switch (Current)
         {
@@ -130,7 +130,8 @@ public sealed class DebCupDrawLiveScreen : Screen
                     Host.Show(_next);
                 else if (input.Clicked(YesButton) || input.Pressed(Key.Enter))
                 {
-                    _order = Host.Game!.OnDebCupDrawLive(_slots.Count);
+                    var count = _slots.Count;
+                    _order = actions.Do(game => game.OnDebCupDrawLive(count));
                     Current = Phase.Reveal;
                 }
                 return;
@@ -154,9 +155,9 @@ public sealed class DebCupDrawLiveScreen : Screen
         }
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
-        DebCupDrawScreen.DrawBoard(s, Assets, Host.Game, Slots);
+        DebCupDrawScreen.DrawBoard(s, Assets, view.GameOrNull, Slots);
         if (Current == Phase.Ask)
             DrawQuestion(s, Assets);
     }

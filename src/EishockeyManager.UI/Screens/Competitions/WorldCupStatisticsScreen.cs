@@ -84,20 +84,20 @@ public sealed class WorldCupStatisticsScreen : Screen
         return order;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (_info.Update(input, Host.Game))
+        if (_info.Update(input, actions))
             return;
         if (input.Pressed(Key.Escape) || input.RightClick)
             Host.Show(_back);
-        else if (input.LeftClick && Host.Game is not null && FlagAt(input.MouseX, input.MouseY) is { } i && i < Order.Count)
+        else if (input.LeftClick && actions.View.GameOrNull is not null && FlagAt(input.MouseX, input.MouseY) is { } i && i < Order.Count)
             _info.Show(Order[i]);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         DrawScreen(s);
-        if (Host.Game is { } game)
+        if (view.GameOrNull is { } game)
             _info.Draw(s, Assets, game);
     }
 

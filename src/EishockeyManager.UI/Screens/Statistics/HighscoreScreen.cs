@@ -183,13 +183,13 @@ public sealed class HighscoreScreen : Screen
 
     public HighscoreTable Table { get; }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var background = Assets.Image(Background);
         s.Palette = background.Palette ?? Assets.Palette; // kb\195 bringt eine eigene Palette mit

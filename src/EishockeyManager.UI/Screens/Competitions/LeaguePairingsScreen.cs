@@ -134,9 +134,9 @@ public sealed class LeaguePairingsScreen : Screen
     public MatchResult? ResultOf(int home, int away) =>
         Host.Game?.Results.FirstOrDefault(r => r.League == League && r.MatchDay == Day && r.Home == home && r.Away == away);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (InfoWindows.Nation.Update(input, Host.Game) | InfoWindows.Club.Update(input, Host.Game))
+        if (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions))
             return;
         if (_liveMinute is not null)
         {
@@ -189,7 +189,7 @@ public sealed class LeaguePairingsScreen : Screen
         return x > 160 ? rows[k].Away : rows[k].Home;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -210,7 +210,7 @@ public sealed class LeaguePairingsScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 30, _fixed?.Header ?? Header(_dayWidth), 10, 28);
         s.Fill(new Rect(12, 35, 306 - 12 + 1, 157 - 35 + 1), 4);
 
-        if (Host.Game is not { } game || Page is not { } page)
+        if (view.GameOrNull is not { } game || Page is not { } page)
             return;
         var managers = (_highlighted ?? game.Managers.Select(m => m.ClubIndex)).ToHashSet();
         byte Color(int club, byte normal) => managers.Contains(club) ? Colors.Yellow : normal;

@@ -94,9 +94,9 @@ public sealed class StrengthScreen : Screen
     /// <summary>Info-Fenster aus der Liste (Verein oder Land), ändert keinen Spielzustand.</summary>
     public InfoBarWindows InfoWindows { get; } = new();
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (InfoWindows.Nation.Update(input, Host.Game) | InfoWindows.Club.Update(input, Host.Game))
+        if (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions))
             return;
         if (input.LeftClick && RowAt(input.MouseY, Rows.Count) is { } clicked)
         {
@@ -118,7 +118,7 @@ public sealed class StrengthScreen : Screen
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -133,8 +133,8 @@ public sealed class StrengthScreen : Screen
 
         // [ORIGINAL] H-D17, Datei 0x515CD–0x51607: gelb (0x18), wenn das Vereinsfeld eines Managersatzes oder des Satzes 5
         // (Bundestrainer; im Amt Deutschland, sonst 0xFD, Datei 0x5580E) das Team der Zeile ist; DOSBox-Beleg FILE80.
-        var managers = Host.Game?.Managers.Select(m => m.ClubIndex).ToHashSet() ?? [];
-        if (Host.Game?.NationalCoach is not null)
+        var managers = view.GameOrNull?.Managers.Select(m => m.ClubIndex).ToHashSet() ?? [];
+        if (view.GameOrNull?.NationalCoach is not null)
             managers.Add(NationalTeams.Germany);
         var rows = Rows;
         const string gap = "            ";
@@ -148,7 +148,7 @@ public sealed class StrengthScreen : Screen
             CompetitionWidgets.Left(s, mini, ValuesX, y, N(row.Condition) + gap + N(row.Technique) + gap + N(row.Form) + gap + N(row.Average), color);
             s.HLine(43, 43 + RowPitch * n, 261 - 43 + 1, Colors.Black);
 
-            if (Host.Game is { } g)
+            if (view.GameOrNull is { } g)
             {
                 var form = g.TeamForm(row.Club.Index);
                 for (var i = 0; i < form.Count; i++)
@@ -164,7 +164,7 @@ public sealed class StrengthScreen : Screen
 
         for (var i = 0; i < 3; i++)
             Widgets.Button(s, Assets, 43 + 80 * i, ButtonY, ((StrengthView)i).ToString()); // im Video alle ungedrückt
-        if (Host.Game is { } game)
+        if (view.GameOrNull is { } game)
             InfoWindows.Draw(s, Assets, game);
     }
 }

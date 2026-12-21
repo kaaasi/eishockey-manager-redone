@@ -161,9 +161,9 @@ public sealed class WorldCupKnockoutScreen : Screen
         return null;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (Host.Game is { } game && (InfoWindows.Nation.Update(input, game) | InfoWindows.Club.Update(input, game)))
+        if (actions.View.GameOrNull is { } game && (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions)))
             return;
         if (input.Pressed(Key.Escape) || input.RightClick)
             Host.Show(_back);
@@ -171,11 +171,11 @@ public sealed class WorldCupKnockoutScreen : Screen
             Host.Show(_groupPage?.Invoke() ?? new WorldCupScreen(Host, _back));
         else if (input.Keys.Count > 0 || (_liveMinute is not null && input.LeftClick))
             Host.Show(_back);
-        else if (input.LeftClick && Host.Game is not null && TeamAt(input.MouseX, input.MouseY) is { } team)
+        else if (input.LeftClick && actions.View.GameOrNull is not null && TeamAt(input.MouseX, input.MouseY) is { } team)
             InfoWindows.Show(team);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -200,7 +200,7 @@ public sealed class WorldCupKnockoutScreen : Screen
             // Oberkante + 0x10 + 0x12, Farbe 30, Schatten 0 (DOSBox dosbox/nur-weltkugel/24).
             CompetitionWidgets.Centered(s, Assets.Flow, 0, 319, y + 34, NotYetKnown, Colors.TileBackground, Colors.Black);
 
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
         var highlighted = (_highlighted ?? game.Managers.Select(m => m.ClubIndex)
             .Concat(game.NationalCoach is { } coach ? [coach.Nation] : [])).ToHashSet();

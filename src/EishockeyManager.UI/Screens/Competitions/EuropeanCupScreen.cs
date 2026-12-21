@@ -112,7 +112,7 @@ public sealed class EuropeanCupScreen : Screen
         }
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -127,7 +127,7 @@ public sealed class EuropeanCupScreen : Screen
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -143,7 +143,7 @@ public sealed class EuropeanCupScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Mini, LeftButton.X, LeftButton.X + 49, 217, Label(left), Colors.White, null);
         CompetitionWidgets.Centered(s, Assets.Mini, RightButton.X, RightButton.X + 49, 217, Label(right), Colors.White, null);
 
-        if (Group is not { } group || Host.Game is not { } game)
+        if (Group is not { } group || view.GameOrNull is not { } game)
         {
             CompetitionWidgets.Centered(s, Assets.Flow, 0, 320, 100, NotYetKnown, Colors.TileBackground, Colors.Black);
             return;
