@@ -58,6 +58,14 @@ an Spur `verlauf-saison-fix`.
   Kaderplätze (Tendenz, Stärken, Marktwerte), an Tag 6 zusätzlich Vereinssätze und DEB-Pokal. Einzeln bewertbar sind sie erst,
   wenn die beiden Ursachen oben behoben oder für den Vergleich ausgeschaltet sind; keine eigenen Issues je Feld.
 
+**Vom Vergleich ausgenommen (R33-E4 = B, #1366):** Nach dem Saisonwechsel findet die Werbebewertung des Originals (0x44A48,
+Meisterrunde über die Play-off-Liste DGROUP 0x5D3B mit [0xCFFA] = 0xFF, 8-Bit-Umlauf über DGROUP 0x5E3A) Reste der Vorsaison
+und wertet deren Vereine als „in der Meisterrunde“ (FILE84 Tag 1: Platz 7 = Satz 8 WEIßWASSER). Das Remake korrigiert das
+(`[ABWEICHUNG]` an `GameState.CurrentParticipation`). Ausgenommen sind deshalb ab Tag 1: Managersatz +0x173 Werbebewertung,
+Block C313 Werbeangebote (Beträge; Tag 1 Zug 2.285: Werbeangebot 0x3FC4A mit anderen Grenzen) und die Felder, die daraus
+folgen (Block C15B Werbeflächen und Werbeeinnahmen im Konto, sobald ein solches Angebot angenommen wird); im Zugvergleich
+zählen bei diesen Würfen Strom und Zugstelle, nicht die Grenzen.
+
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug

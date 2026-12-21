@@ -185,6 +185,10 @@ public sealed partial class GameState
     /// Aufruf 0x44CEB–0x44D63; <c>re-vor-dosbox</c>): Der Europapokal zählt nur, solange Termine ausstehen.
     /// [APPROX] Für die Aufstiegsgruppe (Wertebereich von DGROUP 0x7B0 nach der letzten Runde) gilt weiter: Das Remake zählt sie bis
     /// zum Saisonwechsel (nicht gelesen).
+    /// [ABWEICHUNG] Nach dem Saisonwechsel steht [0xCFFA] = 0xFF; die Suche in der Play-off-Liste DGROUP 0x5D3B läuft dann über
+    /// einen 8-Bit-Umlauf (Zähler DGROUP 0x5E3A = 0x16) ab Platz 0 durch die Reste der Vorsaison und meldet deren Vereine als
+    /// „in der Meisterrunde“ (FILE84 Tag 1: Platz 7 = Satz 8). Das ist ein Fehler des Originals; das Remake zählt nur Paarungen
+    /// der laufenden Saison. Werbebewertung und Werbeangebote nach dem Saisonwechsel weichen dadurch für diese Vereine ab.
     /// </summary>
     public CompetitionParticipation CurrentParticipation(int club)
     {
