@@ -61,7 +61,7 @@ gepushte Stand; der Nachfolger schreibt zuerst einen Übernahmekommentar („üb
 - Ändert sich der Head nach dem Review, ist eine **Nachprüfung** des Deltas nötig (`…-nachpruefung.md`) – außer in den Fällen
   von Punkt 4 unten (nur P2/P3; Rebase ohne Konflikt samt vom Plan verlangter Anpassung, §6 Nr. 1) (#712/N2).
 - **Sparsame Kette (Nutzer 09.11.2026):**
-  1. **Erstreview** (Spur- oder Integrations-PR): vollständig (Claude: Opus 5.5) – alle drei Läufe von `tools/pruefen.sh`,
+  1. **Erstreview** (Spur- oder Integrations-PR): vollständig (Claude: Opus 5.6) – alle drei Läufe von `tools/pruefen.sh`,
      Mutationen, Pixelvergleich, Fehlerfälle/Fuzzing, Fundstellen in em.exe.
      Bei Tests zu Befunden „Original zieht endlos / endet nur unter Bedingung“ prüft es zusätzlich, dass der Test eine
      Machbarkeitsprüfung im Aufbau oder einen Abbruchzähler hat (`AGENTS.md` §5, Hängeschutz).
@@ -99,8 +99,8 @@ gepushte Stand; der Nachfolger schreibt zuerst einen Übernahmekommentar („üb
   9. **Länge (Nutzer 10.11.2026):** Review-Bericht höchstens 120 Zeilen (Gesamtreview: je Teil), nur Urteil, Befunde mit Beleg,
      Prüftabelle; keine Nacherzählung. PR-Beschreibungen ebenso knapp.
 
-  **Modellwahl (Nutzer 09.11.2026, ergänzt 17.11.2026: je Lauf möglichst wenig Tokens für ein brauchbares Ergebnis – Haiku, Sonnet, Opus; Fable nur in Ausnahmefällen):** Claude Opus 5.5 überall, wo es Nacharbeit vermeidet – Spielregeln, Spielkern, Disassembly,
-  Import, Erstreviews und Nachprüfungen von Code. Claude Sonnet 5.5 nur für Mechanisches: Integrationen ohne eigene Regeländerung,
+  **Modellwahl (Nutzer 09.11.2026, ergänzt 17.11.2026: je Lauf möglichst wenig Tokens für ein brauchbares Ergebnis – Haiku, Sonnet, Opus; Fable nur in Ausnahmefällen):** Claude Opus 5.6 überall, wo es Nacharbeit vermeidet – Spielregeln, Spielkern, Disassembly,
+  Import, Erstreviews und Nachprüfungen von Code. Claude Sonnet 5.6 nur für Mechanisches: Integrationen ohne eigene Regeländerung,
   reine Doku-Prüfungen (auch Nachprüfungen reiner Doku-PRs), Kommentare, einfache Testergänzungen. Im Zweifel Opus. Die
   Leitstelle setzt das Modell ([anhang.md](anhang.md) F).
 - **Befunde als Issues** (seit 28.10.2026): je Befund ein Issue `<ID>: <Kurzbeschreibung>`, Labels `befund` und `P0`–`P3`, Link

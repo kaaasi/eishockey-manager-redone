@@ -1,6 +1,6 @@
 # Vorlage: DOSBox-Aufnahme mit dem Nutzer (nur Ablage, keine Analyse)
 
-**Kurzaufruf** (der Nutzer schreibt ihn in einen neuen Chat; empfohlenes Modell: **Claude Sonnet 5.5**):
+**Kurzaufruf** (der Nutzer schreibt ihn in einen neuen Chat; empfohlenes Modell: **Claude Sonnet 5.6**):
 
 > Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/dosbox-aufnahme.md`. Aufnahme: `<runde-12 | …>`.
 
