@@ -74,6 +74,7 @@ public sealed class LiveMatchScreen : Screen
     public static int CrestX(int side) => side == 0 ? 96 : 182;
 
     private readonly LiveSession _session;
+    private readonly GameView _view;
     private readonly Screen _back;
     private readonly LiveClock _clock;
     private readonly LiveReporter _reporter;
@@ -85,15 +86,17 @@ public sealed class LiveMatchScreen : Screen
     public LiveMatchScreen(ScreenHost host, LiveSession session, Screen back) : base(host)
     {
         _session = session;
+        _view = host.View;
         _back = back;
+        var game = _view.Game;
         // [ORIGINAL] Zwinkern aus dem gemeinsamen lrandom-Strom (DGROUP 0xE017), gezogen erst je gezeigter Minute bzw. Meldung.
-        _clock = LiveClock.ForGame(host.Game!);
-        _reporter = new LiveReporter(host.Game!.Options, _clock.WinkRandom);
+        _clock = LiveClock.ForGame(game);
+        _reporter = new LiveReporter(game.Options, _clock.WinkRandom);
         _clock.BeginMatchDay(); // [ORIGINAL] Datei 0x36B65–0x36B77 (vor dem ersten Bild, auch wenn sofort übersprungen wird)
         // A472: [ORIGINAL] Datei 0x3710B: Darstellung 2 beim Beginn des Spieltagsablaufs (Optionen sind dann nicht erreichbar).
-        PermanentRink = OriginalMinutes.PermanentRink(host.Game!.Options) && GoalSceneCall.Available(Assets);
+        PermanentRink = OriginalMinutes.PermanentRink(game.Options) && GoalSceneCall.Available(Assets);
         // T1: [ORIGINAL] Aufbau vor dem ersten Drittel, also vor dem ersten Bild (Datei 0x3710B–0x37171).
-        if (PermanentRink && session.Day is { } day && GoalSceneRinkView.ForMatchDay(Assets, host.Game!, day) is { } rink)
+        if (PermanentRink && session.Day is { } day && GoalSceneRinkView.ForMatchDay(Assets, game, day) is { } rink)
         {
             _rink = rink;
             RinksBuilt.Add(rink);
@@ -122,7 +125,11 @@ public sealed class LiveMatchScreen : Screen
     /// <summary>Wird nach einem Abbau nur der Hintergrund <c>110h:7Ah</c> gezeigt (Datei 0x56E9A)?</summary>
     public bool ShowingBackgroundOnly => _backgroundOnly;
 
-    private GameState Game => Host.Game!;
+    /// <summary>
+    /// Der Spielstand des Tags. Während des Live-Tags bleibt er dasselbe Objekt (Erfolg ändert es nicht); ein Rücksprung bricht den
+    /// Tag ab, danach rechnet der Bildschirm nicht mehr.
+    /// </summary>
+    private GameState Game => _view.Game;
 
     /// <summary>Angezeigte Minute (DGROUP 0xE19E).</summary>
     public int DisplayMinute { get; private set; }
@@ -141,12 +148,14 @@ public sealed class LiveMatchScreen : Screen
 
     public override void Enter()
     {
-        EndIntervention();
         _script ??= Script().GetEnumerator();
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
+        // Rückkehr aus Aufstellung bzw. Taktik: erst das Ende des Eingriffs, dann die Eingabe dieses Bilds.
+        if (_session.Run.Intervening)
+            EndIntervention();
         _input = input;
         if (Done)
             return;
@@ -157,8 +166,8 @@ public sealed class LiveMatchScreen : Screen
         // T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei 0x38DA2–0x38DAA).
         if (!WaitingForClick && !PermanentRink && (input.LeftClick || input.RightClick))
         {
-            Click(input.MouseX, input.MouseY, input.RightClick);
-            if (_intervention is not null)
+            Click(input.MouseX, input.MouseY, input.RightClick, actions);
+            if (_session.Run.Intervening)
                 return; // Aufstellung bzw. Taktik ist offen; die Minute läuft erst nach der Rückkehr weiter.
         }
         _script ??= Script().GetEnumerator();
@@ -496,12 +505,18 @@ public sealed class LiveMatchScreen : Screen
     /// gleich: 0x38D96 zieht keinen Zufall und schreibt nur die Felder der eigenen Paarung, die deren nächste Rechnung liest
     /// (<see cref="MatchIntervention"/>); anders ist nur, welche Meldungen der Minute beim Klick schon zu sehen waren.
     /// </summary>
-    private void Click(int mx, int my, bool right)
+    private void Click(int mx, int my, bool right, GameActions actions)
     {
+        var run = _session.Run;
         LastClick = ClickResult.None;
         if (FastLampHit(mx, my))
         {
-            _clock.ToggleLamp(); // [ORIGINAL] Datei 0x38DE1–0x38E19
+            // [ORIGINAL] Datei 0x38DE1–0x38E19
+            LiveIntervention.Act(run, actions, _ =>
+            {
+                _clock.ToggleLamp();
+                return true;
+            });
             LastClick = ClickResult.Lamp;
         }
         for (var p = 0; p < Math.Min(_session.Shown.Count, LiveScoreboard.MaxRows); p++)
@@ -520,18 +535,20 @@ public sealed class LiveMatchScreen : Screen
             var xk = CrestX(side);
             if (SliderHit(mx, my, x0 + 39, RowStep * p + 22, 25, MatchIntervention.MaxEffort) is > 0 and var e)
             {
-                MatchIntervention.SetEffort(team, e - 1);
+                LiveIntervention.Act(run, actions, _ => MatchIntervention.SetEffort(team, e - 1));
                 LastClick = ClickResult.Effort;
             }
             if (SliderHit(mx, my, x0 + 39, RowStep * p + 29, 25, MatchIntervention.MaxAttack) is > 0 and var a)
             {
-                MatchIntervention.SetAttack(team, a - 1);
+                LiveIntervention.Act(run, actions, _ => MatchIntervention.SetAttack(team, a - 1));
                 LastClick = ClickResult.Attack;
             }
             for (var t = 0; t < 2; t++)
             for (var j = 0; j < MatchIntervention.LineCount; j++)
             {
-                if (LampHit(mx, my, x0 + 8 + 8 * t, RowStep * p + 14 + 7 * j) && MatchIntervention.SetLine(team, t, j))
+                var (part, line) = (t, j);
+                if (LampHit(mx, my, x0 + 8 + 8 * t, RowStep * p + 14 + 7 * j)
+                    && LiveIntervention.Act(run, actions, _ => MatchIntervention.SetLine(team, part, line)))
                     LastClick = ClickResult.Line;
             }
             if (mx >= xk && mx <= xk + 39)
@@ -545,50 +562,35 @@ public sealed class LiveMatchScreen : Screen
         }
     }
 
-    private (LiveTeam Team, Club Club, int Manager, NationalCoach? Coach)? _intervention;
-
     /// <summary>
     /// [ORIGINAL] Datei 0x5434C (§4, §10, §15): DGROUP 0xA70E = Manager des angeklickten Vereins (alter Wert gesichert), dann
     /// Aufstellung bzw. Taktik mit Kennwert „im Spiel“ (0x48E28). Das Remake setzt dafür <see cref="GameState.CurrentManager"/>
-    /// und stellt ihn bei der Rückkehr zurück (<see cref="EndIntervention"/>).
+    /// (<see cref="LiveRun.BeginIntervention"/>, Aktion in der Transaktion des Tags) und stellt ihn bei der Rückkehr zurück
+    /// (<see cref="EndIntervention"/>).
     /// [ORIGINAL] Das Land des Bundestrainers (Vereinsfeld 0x16 = 6, Datei 0x38E5F–0x38EC8 und 0x38FC0–0x38FED) öffnet über
     /// 0x5434C mit Manager 5 Aufstellung bzw. Taktik des Nationalteams (A455,
     /// <see cref="LiveIntervention.OpenNational"/>); aktiver Manager ist im Remake der Manager, der Bundestrainer ist.
     /// </summary>
     private void BeginIntervention(LiveTeam team, Club club, InterventionMode mode)
     {
-        if (Game.NationalCoach is { } coach && coach.Nation == club.Index && coach.Manager < Game.Managers.Count)
-        {
-            _intervention = (team, club, Game.CurrentManager, coach);
-            Game.CurrentManager = coach.Manager;
-            Host.Show(LiveIntervention.OpenNational(Host, this, mode));
+        var run = _session.Run;
+        if (LiveIntervention.Act(run, () => run.BeginIntervention(team, club)) is not { } national)
             return;
-        }
-        var managers = Game.Managers.ToList();
-        var manager = managers.FindIndex(m => Game.ActiveManagers.Contains(m) && m.ClubIndex == club.Index);
-        if (manager < 0)
-            return;
-        _intervention = (team, club, Game.CurrentManager, null);
-        Game.CurrentManager = manager;
-        Host.Show(LiveIntervention.Open(Host, this, mode));
+        Host.Show(national ? LiveIntervention.OpenNational(Host, this, mode) : LiveIntervention.Open(Host, this, mode));
     }
 
     /// <summary>
     /// [ORIGINAL] Datei 0x5438D–0x54419 nach Aufstellung/Taktik: Feldspieler des Managervereins neu zählen (0x38A36), Live-Bildschirm
-    /// neu aufbauen 0x5353C(Pokal, 1), DGROUP 0xA70E zurück. Die Aufstellung übernimmt <see cref="LiveLineup.Apply"/> bzw. beim
-    /// Nationalteam <see cref="MatchEngine.ApplyNationalLineup"/> in den Spielkader (das Original schreibt dieselben Kaderplätze);
-    /// der Neuaufbau ist das nächste Bild.
+    /// neu aufbauen 0x5353C(Pokal, 1), DGROUP 0xA70E zurück. Die Aufstellung übernimmt <see cref="LiveRun.EndIntervention"/>
+    /// (<see cref="LiveLineup.Apply"/> bzw. beim Nationalteam <see cref="MatchEngine.ApplyNationalLineup"/>) in den Spielkader (das
+    /// Original schreibt dieselben Kaderplätze); der Neuaufbau ist das nächste Bild. [REMAKE] Das Remake schließt den Eingriff in der
+    /// ersten Eingabe nach der Rückkehr ab (nicht beim Öffnen, AGENTS.md §4); dazwischen zeichnet der Bildschirm nur, und das Bild
+    /// liest den aktiven Manager nicht.
     /// </summary>
     private void EndIntervention()
     {
-        if (_intervention is not { } open)
-            return;
-        _intervention = null;
-        if (open.Coach is { } coach)
-            MatchEngine.ApplyNationalLineup(open.Team, coach);
-        else
-            LiveLineup.Apply(open.Team, open.Club);
-        Game.CurrentManager = open.Manager;
+        var run = _session.Run;
+        LiveIntervention.Act(run, () => run.EndIntervention());
         _input = new InputState(); // [ORIGINAL] Maus leeren (38h:8A7h vor dem Einblenden, Datei 0x5438D–0x54419)
         Interventions++;
     }
@@ -735,7 +737,7 @@ public sealed class LiveMatchScreen : Screen
 
     private string ClubName(LiveMatch match, int side) => (side == 0 ? match.Home : match.Away).Name;
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         if (_rink is { } rink)
         {
@@ -748,13 +750,14 @@ public sealed class LiveMatchScreen : Screen
             s.Blit(Assets.Image(BackgroundGraphic), 0, 0); // [ORIGINAL] Abbau Modus 3: 110h:7Ah (Datei 0x56E9A)
             return;
         }
-        DrawBuild(s, Assets, Game, _session.Shown, _clock.Lamp);
+        var game = view.Game;
+        DrawBuild(s, Assets, game, _session.Shown, _clock.Lamp);
         for (var p = 0; p < Math.Min(_session.Shown.Count, LiveScoreboard.MaxRows); p++)
             DrawBoard(s, Assets, _session.Shown[p], p, MinuteOf(_session.Shown[p]),
                 ReferenceEquals(_session.Shown[p], _shootoutMatch) ? ShootoutScore : null);
         LiveWidgets.Clock(s, Assets, 0, DisplayMinute);
         DrawReporter(s, Assets, _reporter);
-        _notice.Draw(s, Assets, Game);
+        _notice.Draw(s, Assets, game);
     }
 
     private int MinuteOf(LiveMatch match) => match.Running ? DisplayMinute : match.LastMinute;

@@ -40,13 +40,53 @@ public static class LiveIntervention
         new NationalLineupScreen(host, back, () => NationalTactics(host, back)) { InMatch = true };
 
     private static Screen NationalTactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => host.Game!.NationalCoach!.Tactics, () => NationalLineup(host, back)) { InMatch = true };
+        new TacticsScreen(host, back, () => host.View.Game.NationalCoach!.Tactics, () => NationalLineup(host, back)) { InMatch = true };
 
     private static Screen Lineup(ScreenHost host, Screen back) =>
         new LineupScreen(host, back, () => Tactics(host, back)) { InMatch = true };
 
     private static Screen Tactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => TeamUi.OwnClub(host).Tactics, () => Lineup(host, back)) { InMatch = true };
+        new TacticsScreen(host, back, () => TeamUi.OwnClub(host.View).Tactics, () => Lineup(host, back)) { InMatch = true };
+
+    /// <summary>
+    /// [REMAKE] Ein Eingriff am Live-Halt als eine Aktion in der Transaktion des Tags (<c>docs/analyse/p8-muster.md</c>): Aktionen
+    /// während des Halts haben keinen eigenen Rückfallpunkt (<see cref="GameSession"/>), ein Teilzustand bliebe sonst stehen und der
+    /// Tag wartete weiter am Halt. Wirft <paramref name="step"/>, bricht <see cref="LiveRun.Abort"/> den Tag ab (die Session springt
+    /// auf den Stand vor dem Tag zurück), dann geht die Ausnahme an den Aufrufer.
+    /// </summary>
+    public static T Act<T>(LiveRun run, Func<T> step)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(step);
+        try
+        {
+            return step();
+        }
+        catch
+        {
+            run.Abort();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Wie <see cref="Act{T}(LiveRun, Func{T})"/> für eine Aktion der Oberfläche auf dem Spielstand (<see cref="GameActions.Do{T}"/>;
+    /// am Halt ohne eigenen Rückfallpunkt).
+    /// </summary>
+    public static T Act<T>(LiveRun run, GameActions actions, Func<GameState, T> step)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(step);
+        try
+        {
+            return actions.Do(step);
+        }
+        catch
+        {
+            run.Abort();
+            throw;
+        }
+    }
 
     /// <summary>
     /// [ORIGINAL] Kopfzeile Datei 0x40290 (nur mit Kennwert ≠ 0, Aufrufe Aufstellung Datei 0x40530 und Taktik Datei 0x480D2):

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Security.Cryptography;
 using EishockeyManager.Core;
 using EishockeyManager.Tests.Support;
@@ -88,6 +89,70 @@ public sealed class LiveSessionUmbauTests
         }
         Assert.True(game.Day > day);
         Assert.Equal(Sollabdruck, Fingerprint(game));
+    }
+
+    /// <summary>
+    /// Eine Ausnahme in einem Eingriff am Live-Halt bricht den Tag über <see cref="LiveRun.Abort"/> ab: Die Ausnahme kommt beim
+    /// Aufrufer an, die Session springt auf den Stand vor dem Tag zurück (bytegleich, Teilzustand des Eingriffs verworfen) und ist
+    /// danach außerhalb jeder Transaktion. Ohne den Abbruch bliebe der Tag am Halt stehen (<see cref="GameSession.InTransaction"/>),
+    /// und jede weitere Aktion liefe ohne Rückfallpunkt in ihm.
+    /// </summary>
+    [GameDataFact]
+    public void FehlerImEingriff_BrichtDenTagAb()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        d.Host.Game!.Options.MatchSpeed = 0;
+        var session = d.Host.Session!;
+        var before = SaveGame.Save(session.Game);
+        var manager = session.Game.CurrentManager;
+        d.NextDay();
+        while (d.Host.Current is MatchDayScreen)
+            d.Frame();
+        var live = Assert.IsType<LiveMatchScreen>(d.Host.Current);
+        for (var i = 0; i < 300; i++)
+            d.Frame();
+        var run = live.Session.Run;
+        Assert.NotNull(run.Day);
+        Assert.True(session.InTransaction);
+        var game = session.Game;
+
+        var error = Assert.Throws<InvalidOperationException>(() => LiveIntervention.Act<bool>(run, d.Host.Actions, g =>
+        {
+            g.CurrentManager = manager + 1; // Teilzustand vor dem Fehler
+            throw new InvalidOperationException("Fehler im Eingriff");
+        }));
+
+        Assert.Equal("Fehler im Eingriff", error.Message);
+        Assert.True(run.Aborted);
+        Assert.True(run.Completed);
+        Assert.False(run.Intervening);
+        Assert.False(session.InTransaction);
+        Assert.Equal(1, session.Rollbacks);
+        Assert.NotSame(game, session.Game);
+        Assert.Equal(manager, session.Game.CurrentManager);
+        Assert.Equal(before, SaveGame.Save(session.Game));
+    }
+
+    /// <summary>
+    /// Architektur (F3 B): Die Bildschirme des Live-Spiels (<c>Screens/Live</c>, <see cref="MatchDayScreen"/>) überschreiben nur die
+    /// neuen Signaturen <c>Update(InputState, GameActions)</c>/<c>Draw(Surface, GameView)</c>.
+    /// </summary>
+    [Fact]
+    public void LiveBildschirme_NurNeueSignatur()
+    {
+        const BindingFlags declared = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        bool Overrides(Type type, string name, params Type[] parameters) =>
+            type.GetMethod(name, declared, parameters) is { } m && m.GetBaseDefinition().DeclaringType == typeof(Screen);
+        var screens = ScreenReflection.AllScreenTypes()
+            .Where(t => t.Namespace == typeof(LiveMatchScreen).Namespace || t == typeof(MatchDayScreen))
+            .ToList();
+        Assert.Contains(typeof(LiveMatchScreen), screens);
+        var old = screens
+            .Where(t => Overrides(t, nameof(Screen.Update), typeof(InputState)) || Overrides(t, nameof(Screen.Draw), typeof(Surface)))
+            .Select(t => t.Name)
+            .ToList();
+        Assert.True(old.Count == 0, string.Join(", ", old));
     }
 
     /// <summary>Sollwert der Probe (Stand vor der Umstellung).</summary>

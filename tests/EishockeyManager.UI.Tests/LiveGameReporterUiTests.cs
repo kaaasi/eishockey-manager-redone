@@ -277,6 +277,7 @@ public sealed class LiveGameReporterUiTests
         Assert.True(tactics.InMatch);
         d.Press(Key.Escape);
         Assert.Same(live, d.Host.Current);
+        d.Frame(); // Der Eingriff endet mit der ersten Eingabe nach der Rückkehr (nicht beim Öffnen, AGENTS.md §4).
         Assert.Equal(1, live.Interventions);
         Assert.Equal(managerBefore, game.CurrentManager);
         Assert.Equal(0, livePlayer.Position);
@@ -289,6 +290,7 @@ public sealed class LiveGameReporterUiTests
         Assert.True(Assert.IsType<TacticsScreen>(d.Host.Current).InMatch);
         d.RightClick(5, 5);
         Assert.Same(live, d.Host.Current);
+        d.Frame(); // Der Eingriff endet mit der ersten Eingabe nach der Rückkehr (nicht beim Öffnen, AGENTS.md §4).
         Assert.Equal(2, live.Interventions);
 
         while (d.Host.Current is not MainMenuScreen)
@@ -417,6 +419,7 @@ public sealed class LiveGameReporterUiTests
             Assert.Equal(other, game.CurrentManager);
             d.Press(Key.Escape);
             Assert.Same(live, d.Host.Current);
+            d.Frame(); // Der Eingriff endet mit der ersten Eingabe nach der Rückkehr (nicht beim Öffnen, AGENTS.md §4).
             Assert.Equal(1, live.Interventions);
             Assert.Equal(before, game.CurrentManager);
             return;
