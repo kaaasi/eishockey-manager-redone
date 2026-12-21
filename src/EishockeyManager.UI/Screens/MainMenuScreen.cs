@@ -274,7 +274,7 @@ public sealed class MainMenuScreen : Screen
         _newsBar = false; // neuer Tag bzw. nächster Manager: Menü wird neu aufgebaut
         if (!Game.IsLastTurnOfDay)
         {
-            Game.Continue();
+            Host.Actions.Continue(); // über die Session mit Rückfallpunkt
             BuildMenu(); // nächster Manager am Zug: erster Aufbau seines Menüs
             // Der nächste Manager ist am Zug, das Hauptmenü bleibt stehen: auch das ist ein neuer Hauptmenü-Aufruf
             // für das automatische Speichern (em.exe 0x44E49–0x44E69).
@@ -282,7 +282,8 @@ public sealed class MainMenuScreen : Screen
             return;
         }
         // Die Zeit vergeht hier, in der Eingabe – nicht beim Öffnen des Spieltag-Bildschirms (AGENTS.md §4).
-        Host.Show(new MatchDayScreen(Host, this, Live.LiveSession.Start(Game))); // mit Live-Spiel (LiveSession)
+        // Mit Live-Spiel: Tag der Session des Hosts (Rückfallpunkt vor dem Tag, Rücksprung bei Abbruch oder Fehler).
+        Host.Show(new MatchDayScreen(Host, this, Live.LiveSession.Start(Host.Actions.Session)));
     }
 
     /// <summary>Bildschirm zu einer kleinen Kachel – angemeldet per <see cref="MenuEntryAttribute"/>, sonst Platzhalter.</summary>

@@ -66,16 +66,6 @@ public sealed class LiveSession
         return new LiveSession(live => session.StartLive(day => live.OnHalt(session.Game, day)));
     }
 
-    /// <summary>
-    /// Startet „Tag weiter“ auf einem Spielstand ohne Session des Hosts. [REMAKE] Übergangsweg, bis der Aufrufer die Session des
-    /// Hosts nutzt: Der Rücksprung bei Fehler bleibt in der eigenen Session und erreicht den Aufrufer nicht.
-    /// </summary>
-    public static LiveSession Start(GameState game)
-    {
-        ArgumentNullException.ThrowIfNull(game);
-        return Start(new GameSession(game));
-    }
-
     /// <summary>Rechnet die nächste Minute (<see cref="LiveMatchDay.Step"/>) im Spielkern; false, wenn das Spiel aus ist.</summary>
     public bool Step() => _run.Step();
 
