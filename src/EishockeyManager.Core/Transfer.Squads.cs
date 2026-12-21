@@ -167,10 +167,8 @@ public sealed partial class GameState
     /// vor dem Ruhestand) rechnet das Remake je Kaderplatz (<c>RollInjuryOutsideMatch</c>, A864).
     /// [ORIGINAL] 0x07169 rechnet die Kaderplätze des Managers DGROUP 0xA70E (Satz 0x5DC3 + Manager · 0x618, Datei 0x07402);
     /// mit <paramref name="only"/> nur dessen Plätze (Hauptweg je Manager, WM-Schleife Schritt (c) nur Manager 0).
-    /// <paramref name="eventDay"/>: Kalendertag, dessen Ereignisbyte der Verletzungswurf liest (<see cref="InjuryOutsideMatchLimit"/>);
-    /// ohne Angabe der Vortag von <paramref name="day"/> (Hauptweg).
     /// </summary>
-    internal void AnnounceContractEnds(int day, Manager? only = null, int? eventDay = null)
+    internal void AnnounceContractEnds(int day, Manager? only = null)
     {
         AdvanceNegotiationLocks(only); // Sperre +0x18 (Tagesablauf 0x76F6)
         if (AfterSeasonEnd)
@@ -180,7 +178,7 @@ public sealed partial class GameState
             var club = Clubs[manager.ClubIndex];
             foreach (var p in club.Players.ToArray())
             {
-                RollInjuryOutsideMatch(eventDay ?? day - 1, manager, club, p); // A864: Datei 0x07462–0x07548, vor dem Ruhestandswurf
+                RollInjuryOutsideMatch(day, manager, club, p); // A864: Datei 0x07462–0x07548, vor dem Ruhestandswurf
                 if (SquadRules.RetirementRoll(p, OriginalRandom) && p.Notice is not (ContractNotice.Retiring or ContractNotice.Offered))
                 {
                     p.Notice = ContractNotice.Retiring;
@@ -223,13 +221,12 @@ public sealed partial class GameState
     /// [APPROX] Der Text der Art in Zeile 2 ist der Name der Art (Ausgabe von 0x05B1A in [bp−0xDA] nicht gelesen); das Remake
     /// führt im Modus „nur Weltkugel“ keine Vereinssaison, dort läuft der Tageslauf nicht.
     /// </summary>
-    /// <param name="eventDay">Kalendertag des Ereignisbytes DGROUP 0x828 + T (siehe <see cref="InjuryOutsideMatchLimit"/>).</param>
-    private void RollInjuryOutsideMatch(int eventDay, Manager manager, Club club, Player p)
+    private void RollInjuryOutsideMatch(int day, Manager manager, Club club, Player p)
     {
         if (p.InjuredGames != 0 || p.UnsolicitedOffer is not null)
             return;
         var difficulty = TrainingRules.LevelValue(manager.Level);
-        if (TransferRules.Random16(OriginalRandom, 0, InjuryOutsideMatchLimit(eventDay + 1, p.Strain, difficulty)) != 0)
+        if (TransferRules.Random16(OriginalRandom, 0, InjuryOutsideMatchLimit(day, p.Strain, difficulty)) != 0)
             return;
         var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, OriginalRandom);
         Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name} {InjuryKinds.Name(kind)}");
@@ -242,9 +239,7 @@ public sealed partial class GameState
     /// <paramref name="day"/>. [ORIGINAL] Datei 0x0743A–0x0743E: Ereignisbyte [0x828 + T] mit dem Tagesindex T = DGROUP 0xA969 des
     /// laufenden Durchlaufs; [0x828 + T] ist der Kalendertag T − 1 (Datei 0x16DD0 + 0x829 = 7, erster Ligaspieltag), also der
     /// Tag, dessen Durchlauf gerade endet – im Remake der Vortag von <paramref name="day"/> (Mitschnitt FILE52 Tag 1:
-    /// random(0, 312) an 0x0748C im Durchlauf des 12. September ohne Ereignis, vor dem Ligaspieltag 13. September). In Schritt (c)
-    /// der WM-Schleife (Datei 0x5565C, vor dem Weiterzählen 0x55670) ist es der Tag mit den WM-Spielen selbst (der Aufrufer übergibt
-    /// dann dessen Folgetag).
+    /// random(0, 312) an 0x0748C im Durchlauf des 12. September ohne Ereignis, vor dem Ligaspieltag 13. September).
     /// </summary>
     internal static int InjuryOutsideMatchLimit(int day, int strain, int difficulty)
     {

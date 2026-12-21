@@ -202,8 +202,7 @@ public static partial class MatchEngine
                 rules.WorldCup, rules.Playoff, knockOut, random,
                 playoffExtraRoll: competition == MatchCompetition.Playoff && knockOut && FirstPlayoffPairingOfDate(game, home, away),
                 debCup: competition == MatchCompetition.DebCup,
-                debExtraRoll: competition == MatchCompetition.DebCup && knockOut && DebCupExtraRoll(game, home, away),
-                worldCupExtraRoll: competition == MatchCompetition.WorldCup && knockOut && WorldCupExtraRoll(game, home, away));
+                debExtraRoll: competition == MatchCompetition.DebCup && knockOut && DebCupExtraRoll(game, home, away));
             report = new MatchReport { HomeGoals = hg, AwayGoals = ag, FastCupPath = true };
             if (shootout)
             {

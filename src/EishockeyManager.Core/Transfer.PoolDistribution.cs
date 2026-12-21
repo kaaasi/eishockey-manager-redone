@@ -284,8 +284,7 @@ public sealed partial class TransferMarket
     /// <summary>Neuer Verein über 0x059B8 (Schalter 0: Vereine 0 … 42) mit der Stärke der Grundwerte +0x15 … +0x17.</summary>
     private static int PoolBidder(GameState game, PoolSlot slot, RandomSource random)
     {
-        var club = UnsolicitedOfferRules.Bidder(slot.Player.Strength, foreign: false, game.BidderStrength, random,
-            game.ClubRecordOrder());
+        var club = UnsolicitedOfferRules.Bidder(slot.Player.Strength, foreign: false, game.BidderStrength, random);
         return club < 0 ? slot.Club : club;
     }
 

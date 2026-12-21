@@ -317,7 +317,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             var results = stagePairings.Select((p, i) =>
             {
                 reports.Add((p.Home, p.Away, stageReports[i]));
-                return CupMatch.FromReport(day, nations[i].Home, nations[i].Away, stageReports[i], worldCup: true);
+                return CupMatch.FromReport(day, nations[i].Home, nations[i].Away, stageReports[i]);
             }).ToList();
             played = results.Select(r => r.Match).ToList();
             while (_knockoutMarks.Count < _knockout.Count)

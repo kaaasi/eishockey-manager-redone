@@ -56,21 +56,14 @@ public static class UnsolicitedOfferRules
     /// [APPROX] Das Original übergibt die Nummer des Kaderplatzes statt der Poolnummer (0x07A81), misst also die Grundstärken
     /// eines fremden Pooleintrags; das Remake nimmt die Stärke des Spielers selbst (<see cref="Player.Strength"/>).
     /// Ohne passenden Verein im Bereich (synthetische Spielstände) liefert das Remake nach 10.000 Versuchen −1.
-    /// [ORIGINAL] Der Wurf ist eine Satznummer (Vereinssatz DGROUP 0x9657 + 0x3D · Satz): Mit <paramref name="recordOrder"/>
-    /// (<see cref="GameState.ClubRecordOrder"/>) wird sie auf den Verein dieses Satzes abgebildet – nach der Ligamischung ist
-    /// das nicht der Verein mit diesem Index (Mitschnitt FILE84 Tag 1 Nr 3700: Satz 3 = KÖLNER EC, Managerverein, kein zweiter
-    /// Wurf). Ohne Liste gilt Satz = Vereinsindex.
     /// </summary>
-    public static int Bidder(int playerStrength, bool foreign, Func<int, int?> clubStrength, RandomSource random,
-        IReadOnlyList<int>? recordOrder = null)
+    public static int Bidder(int playerStrength, bool foreign, Func<int, int?> clubStrength, RandomSource random)
     {
         var (lo, hi) = foreign ? (FirstForeignClub, 149) : (0, 42);
         var tolerance = 1;
         for (var attempt = 0; attempt < 10_000; )
         {
             var club = TransferRules.Random16(random, lo, hi);
-            if (recordOrder is not null && club < recordOrder.Count)
-                club = recordOrder[club];
             if (clubStrength(club) is { } strength
                 && (attempt > 300 || Math.Abs(strength - playerStrength) < TransferRules.Random16(random, 2, tolerance * 10)))
                 return club;
@@ -126,8 +119,7 @@ public sealed partial class GameState
                 if (!UnsolicitedOfferRules.Roll(value, OriginalRandom) || p.UnsolicitedOffer is not null)
                     continue;
                 var foreign = UnsolicitedOfferRules.Foreign(value, OriginalRandom);
-                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, OriginalRandom,
-                    ClubRecordOrder());
+                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, OriginalRandom);
                 if (buyer < 0)
                     continue;
                 p.UnsolicitedOffer = Clubs.First(c => c.Index == buyer);
