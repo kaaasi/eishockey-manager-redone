@@ -87,6 +87,7 @@ Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in 
 | `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“); bleibt die Frage 30 s stehen (mit `-Schreiber` verpasst das Spiel einen kurzen Klick), drückt sie bis zu zweimal länger; eine Vertragsverhandlung des Saisonwechsels (blaues Fenster mit Titelzeile, `Find-EmNegotiation`) nimmt sie mit „Mach ich!“ an (Klick wiederholt, solange das Bild 20 s gleich bleibt); schreibt DOSBox kein Bildschirmfoto (Debugger-Build), nimmt sie das Fensterbild |
 | `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
 | `zustand NAME` | Sitzungskennung DGROUP 0x2C4, rand 0x5984 und lrandom 0xE017 aus dem Speicher von DOSBox lesen (nur lesen, wie `srand-probe.ps1`), Zeile `NAME` in `zustand.txt` |
+| `felder NAME ADR …` | Doppelwörter ab den DGROUP-Adressen `ADR` (hex, ohne `0x`) nur lesen wie `zustand`, Zeile `NAME` in `felder.txt` (je Adresse 4 Bytes in Speicherreihenfolge) |
 | `sichern NAME` | im Hauptmenü „Laden/Sichern“ → Platz D → „Ach bitte!“, gesicherten Stand als `NAME.HOK` in den Ausgabeordner kopieren |
 | `weiter` | Hot-Seat: Vereinslogo („Tag weiter“) des Managers am Zug klicken, bis es wirkt (Spiel rechnet, anderer Manager in der Infoleiste oder anderer Bildschirm als das Hauptmenü); verlorene Klicks bis zu viermal wiederholt |
 
@@ -104,6 +105,7 @@ Vorhandene Abläufe:
 | `tag-sichern` | „Tag weiter“, Tagesablauf, Seiten, `sichern tag`: ein Tag von `tage-sichern.ps1` (Stände mit einem Manager) |
 | `tag-zustand` | wie `tag-sichern`, aber statt zu sichern `zustand geladen` vor und `zustand tag` nach dem Tag (Gegenstück zum Zustand des Remakes in `verlauf-remake.ps1`) |
 | `tag-sichern-2m`, `tag-zustand-2m`, `tag-mitschnitt-2m` | wie `tag-sichern`, `tag-zustand`, `tag-mitschnitt` für Hot-Seat mit zwei Managern (Manager 0 am Zug, z. B. FILE84): zweimal `weiter`, Vertragsverhandlungen des Saisonwechsels mit „Mach ich!“ |
+| `weltkugel-felder`, `weltkugel-mitschnitt`, `weltkugel-auto` | Modus 1 ab der zweiten Saison (`file80-weltkugel/TAG07`): Felder nach dem Laden und nach zwei „Tag weiter“; Mitschnitt eines Tags mit Speicher-Haltepunkten `ablaeufe/weltkugel-schreiber.txt` (`-Mitschnitt -Schreiber … -SchreiberMitHalt`); WM-Kader „auto“, dann „Tag weiter“. Bericht `docs/analyse/dosbox-verlauf.md`, Abschnitt „Modus 1 ab der zweiten Saison“ |
 | `laden-zustand` | nur laden, `zustand geladen` im ersten Hauptmenü; mit `-Mitschnitt` alle Züge bis dorthin |
 | `pixel-saisonende` | Saisonende-Fenster aus A706 (wie `saisonwechsel-sichern` bis zur Pokalfrage, ohne Sichern), feste Schritte mit 2,5 s Pause nach jedem Rechtsklick |
 

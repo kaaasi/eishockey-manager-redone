@@ -4,6 +4,46 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Modus 1 ab der zweiten Saison (Runde 33, Spur `dosbox-weltkugel`, #1360, R33-E3 = D)
+
+Frage: Wo kehrt die WM-Schleife im Modus 1 („nur Weltkugel“) ab der zweiten Saison zurück, und ernennt das Original bei jedem
+„Tag weiter“ ohne Fortschritt neu (Etat +500.000 DM)? Grundlage: `file80-weltkugel/TAG07`–`TAG10` (14.04.1995, Tageszähler und
+Index 217, je Stand Konto Satz 5 +1.500.000 Drittel). Daten: Referenz-Repo `original/spielstaende/verlauf/file80-weltkugel/zweite-saison/`
+(kaaasi/eishockey-manager-referenz#63).
+
+**Ergebnis: Das Original hängt nicht. „Tag weiter“ wird abgewiesen, weil der WM-Kader leer ist; den Etat bucht das Laden.**
+
+| Lauf (Ablauf) | Ausgang | nach dem Laden | nach „Tag weiter“ | gesichert |
+|---|---|---|---|---|
+| `weltkugel-felder` (zweimal „Tag weiter“ in einem Lauf) | TAG07 | Konto 19.200.000 (Datei 17.700.000), Index 217 | beide Male kein Feld geändert | = TAG08 (SHA-256) |
+| `weltkugel-mitschnitt` mit Speicher-Haltepunkten | TAG07 | wie oben | keine Schreibzugriffe auf 0xA70E, 0xD0BA, 0xA055, 0xA969; rand/lrandom gleich | = TAG08 |
+| dasselbe (Wiederholbarkeit) | TAG08 | Konto 20.700.000 | wie oben | = TAG09 |
+| `weltkugel-auto` (Mannschaft → „Spieler in WM-Kader“ → „auto“, dann „Tag weiter“) | TAG07 | wie oben | Index und Tageszähler 219, Konto unverändert | Montag 16.04.1995 |
+
+- **Laden:** em.exe ruft den Tageslauf genau einmal auf (Datei 0x43B09, Argument „geladen“); auch jeder fertige Tag springt
+  an seinen Anfang zurück (0x56672 → 0x54CEE). Im Modus 1 sucht 0x54CEE–0x54D0E den nächsten Tag mit Tagesbyte 0x10 (Index
+  217 hat 0x10, also kein Weiterzählen), setzt die Ernennung (DGROUP 0xD0BA = 1, Datei 0x54D19), bucht in der
+  Ernennungsschleife ab 0x553FF den Etat auf Satz 5 (0x554A6) und betritt über 0x554CF die WM-Schleife (0x55570, Manager 5 ab
+  0x55584). Die Schreibzugriffe beim Laden (`mitschnitt.tsv.gz`, Zeilen `schreibt_ohne_halt`) folgen genau dieser Reihenfolge.
+  Daher kommt die +500.000-DM-Stufe der Kette TAG07 → TAG10: jeder Stand ist ein neuer Start mit Laden, nicht ein „Tag weiter“.
+  Die Würfe 0x554FD–0x55557 entfallen (DGROUP 0x9EDA = 0x3E ≠ 0xFD).
+- **Rücksprungstelle:** Die WM-Schleife kehrt nicht zurück. Sie steht im Hauptmenü von Manager 5 (Aufruf Datei 0x555A3). Das
+  Menü prüft beim Klick aufs Vereinslogo (Datei 0x454B4–0x454F2) für DGROUP 0xA70E = 5 die Zahl der Spieler im WM-Kader
+  (0x4BE17(5, 0): Plätze ab DGROUP 0x5DC3 + 5 · 0x618 mit Byte +0xF ≠ 0). Bei weniger als 10 zeigt es nur die Kurzmeldung
+  0x0C0B8 („Wollen Sie die WM wirklich / mit SO wenigen Spielern bestreiten ?“, ≈ 1,4 s) und springt in die Menüschleife
+  (0x4535B) zurück. Der WM-Kader von Satz 5 hat in TAG06 29 Plätze, ab TAG07 (nach dem Saisonwechsel) 0.
+- **Gegenprobe:** Mit „auto“ (29 Plätze) läuft der Tag wie in der ersten Saison: zwei Kalendertage weiter, Konto unverändert, also keine neue
+  Ernennung (Weg laut Code 0x555B7 → 0x55670 → 0x55724 → 0x55570, nicht mitgeschnitten).
+- **Offen:** wo der Saisonwechsel den WM-Kader von Satz 5 leert (nicht gesucht). Ob das Remake den Kader beim Saisonwechsel
+  ebenfalls leert, die Warnung im Szenario `verlauf-tag` umgeht und beim Laden im Modus 1 neu ernennt, klärt die Spur, die #1360
+  umsetzt.
+
+Werkzeug: Schritt `felder` in `ablauf.ps1` (DGROUP-Doppelwörter nur lesen), Abläufe `weltkugel-felder`, `weltkugel-mitschnitt`,
+`weltkugel-auto`, Speicher-Haltepunkte `ablaeufe/weltkugel-schreiber.txt` (vier Felder mit Halt ab dem Hauptmenü liefen
+ohne Bremsen, weil der Tag nichts rechnet). Feste Code-Haltepunkte an 0x54CEE, 0x553FF, 0x554CF sind nicht gesetzt: der
+Tageslauf liegt im Overlay 0x130, dessen Lage im Overlay-Puffer wechselt; die Felder oben werden genau an diesen Stellen
+geschrieben. Laufzeit je Lauf 1,5–2,5 min, aus der Claude-Sitzung gestartet.
+
 ## Verlauf Saisonwechsel (Runde 33, Spur `dosbox-saison`, R33-D4 = A)
 
 Stand 21.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY, Läufe direkt aus der Sitzung (`--noconsole`, #1335). Ablage:
@@ -63,7 +103,7 @@ an Spur `verlauf-saison-fix`.
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug
 0x44E3F, **keine Würfe an 0x554FD–0x55557**; rand danach `0x1C85A748`, lrandom 3.204.375. Einen Menüstand vom 13. oder 29.04.
 gibt es im Modus 1 nicht: jedes „Tag weiter“ geht dort zwei Kalendertage weiter (14., 16., … 28.04.), dann auf den 14.04.1995,
-wo das Datum stehen bleibt (das Remake rückt dort vor: #1360). Ob ein solcher Stand die Würfe beim Laden zöge, lässt sich mit diesem Weg nicht messen.
+wo das Datum stehen bleibt, solange der WM-Kader leer ist (Abschnitt „Modus 1 ab der zweiten Saison“). Ob ein solcher Stand die Würfe beim Laden zöge, lässt sich mit diesem Weg nicht messen.
 
 **Werkzeug:** `ablauf.ps1` mit Schritt `weiter` (Hot-Seat-Abgabe mit Wiederholung bei verlorenem Klick), Annahme der
 Vertragsverhandlung in `seiten` (`Find-EmNegotiation`), Fensterbild, wenn der Debugger-Build kein DOSBox-Foto schreibt;
