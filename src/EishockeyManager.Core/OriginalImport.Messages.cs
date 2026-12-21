@@ -43,6 +43,9 @@ public sealed partial class GameState
             {
                 Kind = MessageKind.Info,
                 Day = Math.Max(0, r[1] - 1),
+                // [APPROX] Der Text des Originals beginnt mit der Datumszeile („11. April 1994^…“, Datei 0x4B393–0x4B427); sie bleibt
+                // als erste Zeile in Lines, DateBack bleibt 0. Die Kopfzeile aus Day zeigt das Datum dann zusätzlich; das Abtrennen
+                // samt Rückweg beim Export ist offen.
                 Lines = OriginalImport.MessageLines(r),
                 Season = Season,
                 DaysLeft = r[0] >> 4,

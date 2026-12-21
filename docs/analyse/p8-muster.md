@@ -7,13 +7,14 @@ Grundlage: [p8-session.md](p8-session.md), Entscheidung R33-E1 (F1 B, F2 D, F3 B
 
 - `GameSession` (`src/EishockeyManager.Core/GameSession*.cs`): `Continue()`, `ContinueLive(driver)`, `StartLive(onHalt)`,
   `Do(action)`/`Do<T>(func)` mit Rückfallpunkt (`SaveGame.Save` vorher, `SaveGame.Load` nur bei Ausnahme oder Abbruch);
-  `Replace`, `End`; Zähler `Version`, `Replacements`, `Rollbacks`, `Commits`.
+  `Replace`, `End`; Zähler `Version`, `Replacements`, `Rollbacks`, `Commits`; `CurrentLive` (zuletzt gestarteter Live-Tag).
 - `GameView` (Lesesicht, folgt Ersetzen und Rücksprung) und `GameActions` (Aktionen über die Session), beide in
-  `GameSession.Access.cs`. `GameView.Of(game)` ist nur Übergangsweg und Testaufbau.
-- `ScreenHost.Session`; `ScreenHost.Game` bleibt bis `p8-abschluss` daneben (Lesen folgt der Session, Setzen ersetzt deren Stand
-  bzw. legt sie an, `null` beendet das Spiel). `ScreenHost.View`, `ScreenHost.Actions`.
-- `Screen`: neue Signaturen `Update(InputState, GameActions)` und `Draw(Surface, GameView)`. Übergangsweg: Der Host ruft weiter
-  `Update(InputState)`/`Draw(Surface)`; deren Grundfassung ruft die neuen mit `Host.Actions`/`Host.View`.
+  `GameSession.Access.cs`. Ohne Session: `default(GameView)` bzw. `default(GameActions)`.
+- `ScreenHost.Session`, `ScreenHost.View`, `ScreenHost.Actions`; `ScreenHost.Start(game)` (neu, laden, importieren: legt die
+  Session an bzw. ersetzt ihren Stand), `ScreenHost.EndGame()` (Spielende). `ScreenHost.Game` gibt es nicht mehr; Werkzeuge und
+  Tests lesen über `View` bzw. `ScreenDriver.Game`.
+- `Screen`: nur die Signaturen `Update(InputState, GameActions)` und `Draw(Surface, GameView)`; der Host übergibt
+  `Host.Actions`/`Host.View`. Ein Bildschirm, der einen anderen einbettet, reicht beide weiter.
 - Live: `LiveSession.Start(GameActions)` (Tag der Session des Hosts); `LiveSession.Run` gibt `LiveRun` mit
   `BeginIntervention`/`EndIntervention` für Eingriffe als Teil der Transaktion des Tags.
 
@@ -59,9 +60,9 @@ Rückfallpunkt in ihm liefe. Deshalb:
    darf der Live-Bildschirm über die Bilder eines Tags halten: Im Erfolgsfall bleibt `Game` dasselbe Objekt, ein Rücksprung
    beendet den Tag.
 
-Offen: Wirft eine Aktion eines Eingriffsbildschirms selbst (Aufstellung, Taktik; Dateien von `p8-team` bzw. `p8-wettbewerbe`),
-kommt die Ausnahme ohne `Act` beim Host an. Den Abbruch des Tags dort übernimmt erst eine Stelle, die alle Ausnahmen am Halt
-sieht (Host bzw. `p8-abschluss`).
+Wirft eine Aktion eines Eingriffsbildschirms selbst (Aufstellung, Taktik) ohne `Act`, bricht der Host den Tag ab:
+`ScreenHost.Update` fängt jede Ausnahme des Bildschirms, ruft `LiveRun.Abort` für einen wartenden Tag (`GameSession.CurrentLive`)
+und wirft weiter (Beleg: `HostAbbruchTests`).
 
 ## Geteilte Bausteine
 
@@ -69,11 +70,11 @@ Endgültige Regel: Bausteine, die in `Draw` lesen, bekommen den Spielstand bzw. 
 `NewsBar.Draw`/`Shown`, `InfoBarWindows.Draw`, `PlayerDataContext.Create` lesen nur und behalten `GameState`); Bausteine, die
 ändern, bekommen `GameActions` oder liefern die Änderung als Delegat an den Bildschirm (`AutoLineupSwitch.Set` läuft im
 aufrufenden Bildschirm über `actions.Do`). Kein Baustein holt sich den Spielstand über `ScreenHost`: `TeamUi.OwnClub(GameView)`
-ist die endgültige Signatur, `TeamUi.OwnClub(ScreenHost)` nur Übergangsweg. `NewsBar.Update(ScreenHost, …)` behält den Host
-zum Öffnen des Posteingangs.
+ist die einzige Signatur. `InfoBarWindows.Update(InputState, GameActions)` schaltet die Markierung zum Zusehen als Aktion.
+`NewsBar.Update(ScreenHost, …)` behält den Host zum Öffnen des Posteingangs.
 
-## Bericht
+## Architekturtest
 
-`SignaturBerichtTests.Bericht_BildschirmeMitAlterSignatur` listet in der Testausgabe die Bildschirme, die noch die alten
-Signaturen überschreiben (Arbeitsliste der Gruppenspuren; Stand nach `p8-kern`: 51 Bildschirme, 3 umgestellt –
-`YouthScreen`, `TrainingScreen`, `MainMenuScreen`). `p8-abschluss` macht daraus einen Fehler und entfernt die Übergangswege.
+`SignaturBerichtTests` prüft als Fehler: alte Signaturen und `ScreenHost.Game` fehlen; kein Typ der Oberfläche hält
+`GameActions`/`GameSession` in einem Feld; `Draw`, `Enter` und Konstruktoren der Bildschirme rufen keine Aktion der Session
+direkt auf (IL-Leser `IlCalls`, ohne Lambdas und Hilfsmethoden).

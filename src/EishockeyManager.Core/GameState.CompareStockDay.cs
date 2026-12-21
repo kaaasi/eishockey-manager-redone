@@ -31,7 +31,10 @@ public sealed partial class GameState
     /// <summary>Börsentag im Tagesabschluss des Managers <paramref name="index"/>?</summary>
     private bool StockDayInDayClose(int index) => index == Managers.Count - 1 || s_stockDayPerManager.Value;
 
-    /// <summary>Ende des Bereichs aus <see cref="StockDayPerManager"/>.</summary>
+    /// <summary>
+    /// Ende des Bereichs aus <see cref="StockDayPerManager"/>. Ein bedingter Bereich nimmt <c>StockDayScope?</c> mit <c>null</c>, nicht
+    /// <c>default</c>: dessen <see cref="Dispose"/> schaltet einen äußeren Bereich aus.
+    /// </summary>
     public readonly struct StockDayScope : IDisposable
     {
         private readonly bool _previous;

@@ -151,6 +151,32 @@ public sealed class SessionRestGruppeTests : IDisposable
     }
 
     /// <summary>
+    /// Import eines Originalspielstands über den Dialog ersetzt den Stand der Session: dieselbe Session,
+    /// <see cref="GameSession.Replacements"/> = 1, kein Rücksprung; der neue Stand ist der importierte.
+    /// </summary>
+    [GameDataFact]
+    public void Import_UeberSession()
+    {
+        var d = NewDriver();
+        Directory.CreateDirectory(_directory);
+        File.Copy(HokImportAccessTests.OriginalSave("FILE05.HOK"), Path.Combine(_directory, "FILE05.HOK"));
+        var session = d.Host.Session!;
+        var before = d.Host.View.Game;
+
+        d.OpenTile("Laden");
+        d.Type("file05");
+        d.Press(Key.Enter);
+
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.Same(session, d.Host.Session);
+        Assert.Equal(1, session.Replacements);
+        Assert.Equal(0, session.Rollbacks);
+        Assert.NotSame(before, d.Host.View.Game);
+        Assert.Same(session.Game, d.Host.View.Game);
+        Assert.Contains("20. Sept.  1993", d.Host.View.Game.DateText);
+    }
+
+    /// <summary>
     /// Optionen: jeder Klick auf einen Schalter mit Wirkung ist genau eine Aktion der Session (Wert umgeschaltet), die festen
     /// Schalter (Hintergrundgrafik, Scrolling) sind keine; zweimal umgeschaltet ist der Stand wie vorher.
     /// </summary>
@@ -255,7 +281,10 @@ public sealed class SessionRestGruppeTests : IDisposable
         {
             Assert.True(guard++ < 40000, "Vier Saisonwechsel nicht erreicht");
             var game = d.Host.View.Game;
-            SquadKeeper.KeepSquads(game); // sonst ab Saison 3 entlassen
+            // Kader halten (sonst ab Saison 3 entlassen) als Aktion der Session, nur wenn es etwas anzunehmen gibt (je Aktion ein
+            // Rückfallpunkt).
+            if (game.Managers.Any(m => game.Clubs[m.ClubIndex].Players.Any(p => p.Notice == ContractNotice.Offered && p.ContractYears == 1)))
+                d.Host.Actions.Do(g => SquadKeeper.KeepSquads(g));
             if (active && d.Host.Current is MainMenuScreen && game.Season != lastActiveSeason)
             {
                 lastActiveSeason = game.Season;

@@ -33,6 +33,25 @@ public sealed class BoersentagJeManagerTests
         return log.Entries.Count(e => e is { Source: DrawSource.Rand, Low: 0, High: 400 });
     }
 
+    /// <summary>
+    /// Bedingter Bereich ohne Schalter (<c>StockDayScope?</c> = null) lässt einen äußeren Bereich an; <c>default</c> würde ihn beim
+    /// Verlassen ausschalten.
+    /// </summary>
+    [Fact]
+    public void BedingterBereichOhneSchalter_LaesstAeusserenBereichAn()
+    {
+        using (GameState.StockDayPerManager())
+        {
+            using (GameState.StockDayScope? inner = null)
+                Assert.True(GameState.IsStockDayPerManager);
+            Assert.True(GameState.IsStockDayPerManager);
+
+            default(GameState.StockDayScope).Dispose();
+            Assert.False(GameState.IsStockDayPerManager);
+        }
+        Assert.False(GameState.IsStockDayPerManager);
+    }
+
     [Fact]
     public void ZweiManager_MitSchalter_BoersentagJeTagesabschluss()
     {
@@ -96,7 +115,7 @@ public sealed class BoersentagJeManagerTests
 
     private static List<(DrawSource Source, int Low, int High, int Value)> RemakeDay(bool stockDayPerManager)
     {
-        using var stockDay = stockDayPerManager ? GameState.StockDayPerManager() : default;
+        using GameState.StockDayScope? stockDay = stockDayPerManager ? GameState.StockDayPerManager() : null;
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG01.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

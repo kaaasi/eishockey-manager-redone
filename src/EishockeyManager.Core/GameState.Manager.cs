@@ -45,6 +45,9 @@ public sealed partial class GameState
         set => _stocks = value ?? throw new ArgumentNullException(nameof(value));
     }
 
+    /// <summary>Ist die Börse angelegt? Laden lehnt einen Stand ohne Börse als beschädigt ab.</summary>
+    internal bool HasStocks => _stocks is not null;
+
     /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
     internal void CreateStartStocks() => _stocks = StockMarket.Create(OriginalRandom);
 

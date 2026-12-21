@@ -1,3 +1,4 @@
+using System.Reflection;
 using EishockeyManager.Core;
 
 namespace EishockeyManager.Core.Tests.Session;
@@ -56,6 +57,34 @@ public sealed class AbfragenOhneAnlegenTests
         manager.FinanceData = null;
         Assert.Throws<InvalidOperationException>(() => game.Finance(manager));
         Assert.Null(manager.FinanceData);
+    }
+
+    /// <summary>V2: <see cref="GameState.Stocks"/> liefert die angelegte Börse und legt ohne sie nichts an, sondern wirft.</summary>
+    [Fact]
+    public void Stocks_LegtNichtsAn()
+    {
+        var game = TestGames.Create(3);
+        Assert.True(game.HasStocks);
+        Assert.Same(game.Stocks, game.Stocks);
+
+        var stocks = typeof(GameState).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        stocks.SetValue(game, null);
+        Assert.Throws<InvalidOperationException>(() => game.Stocks);
+        Assert.False(game.HasStocks);
+    }
+
+    /// <summary>Laden legt die Börse nicht an: Ein Stand ohne Börse gilt als beschädigt, statt erst beim ersten Zugriff zu werfen.</summary>
+    [Fact]
+    public void Laden_OhneBoerse_Beschaedigt()
+    {
+        var game = TestGames.Create(3);
+        Assert.True(SaveGame.Load(SaveGame.Save(game)).Game!.HasStocks);
+
+        typeof(GameState).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, null);
+        var result = SaveGame.Load(SaveGame.Save(game));
+
+        Assert.Null(result.Game);
+        Assert.Contains("Börse", result.Error);
     }
 
     /// <summary>Spielstart, neuer Manager (zufälliger und gewählter Verein), Laden: die Finanzdaten aller Manager sind angelegt.</summary>

@@ -241,7 +241,7 @@ public sealed class HokImportAccessTests : IDisposable
     /// Ordner mit den Original-Spielständen: <c>EM_SAVEGAMES</c> oder <c>spielstaende</c> neben dem (aufgelösten) Ordner
     /// <c>gamedata</c> (wie <c>OriginalImportTests</c>).
     /// </summary>
-    private static string OriginalSave(string name)
+    internal static string OriginalSave(string name)
     {
         var folder = Environment.GetEnvironmentVariable("EM_SAVEGAMES");
         if (string.IsNullOrEmpty(folder))

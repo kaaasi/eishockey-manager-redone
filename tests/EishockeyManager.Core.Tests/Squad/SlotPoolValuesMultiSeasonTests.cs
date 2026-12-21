@@ -107,29 +107,17 @@ public class SlotPoolValuesMultiSeasonTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
-        // Saat 19: Der Zufallsverlauf hängt an vielen Quellen: Verletzung außerhalb des Spiels und Alterung verlorener Pool-Spieler
+        // Saat 1: Der Zufallsverlauf hängt an vielen Quellen: Verletzung außerhalb des Spiels und Alterung verlorener Pool-Spieler
         // (A864/A391), Markt-Takt (A829, Datei 0x07215), Baufirmen (A512/A526: 11 Würfe je Manager und Tag, Datei 0x3ED19–0x3ED48,
         // Sommerpause je Manager verschränkt), Torwürfe der Poolspieler mit dem gewürfelten Rollenwert (Datei 0x5077–0x52CB),
         // Stadionschäden (0x3CFA0, Datei 0x3D330), Minutenrechnung der Liga-, Pokal-, Play-off- und WM-Termine (0x37A62, Datei
         // 0x380D0–0x3853E, MatchEngine.PlayDate), Neuanlage bei Alter > random(37, 42) (Datei 0x2770C–0x27717, 0x279ED–0x279FA),
-        // Poolspieler der Computervereine mit Werten nach dem Spieltag (0x5028/0x4DB6) und die Poolschleife des Saisonendes
+        // Poolspieler der Computervereine mit Werten nach dem Spieltag (0x5028/0x4DB6), die Poolschleife des Saisonendes
         // (random(37, 42) auch für jeden Kaderplatz des Managers am Zug, Datei 0x27897; Laufbahnende bei Vertragsende und
-        // Sportinvalide Datei 0x278AB–0x279D6). Die Probe braucht eine Saat, bei der der passive Manager nach vier Wechseln noch
-        // einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist (Vorbedingung): Saat 19 erfüllt beides,
-        // Saat 17 nicht (kein abweichender Poolwert passiv), Saat 18 nicht (aktiver Kader leer). Mit der Spielrechnung aus den
-        // Original-Strömen erfüllt Saat 1 beides, mit allen Zugstellen aus den Original-Strömen Saat 3, mit dem Aufdecken des
-        // DEB-Pokal-Endspiels (Datei 0x349E3) Saat 2, mit der Bestenliste beim Saisonwechsel aus dem rand-Strom (Datei 0x56647 →
-        // 0x5D90D) Saat 1 (bei 2 kein abweichender Poolwert passiv; unter 1–16 erfüllen 1, 7, 10, 11 und 16 die Vorbedingung).
-        // Mit den Pokalen nach der Sommerpause (Datei 0x56512 → 0x565FF → 0x56609) Saat 2 (bei 1 passiv kein abweichender
-        // Poolwert; unter 1–16 erfüllen 2, 3, 4, 6, 7 und 12 die Vorbedingung). Die Probe hängt an der Saat.
-        // Saat 5 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 passiv kein abweichender Poolwert.
-        // Unter 1–9 erfüllen 5, 8 und 9 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 2 statt 5 – im Modus 4 zieht das Menü des Bundestrainers je WM-Tag den Faktor der Gehaltsforderung (Datei 0x555A3 →
-        // 0x44E22, 0x44E3F), anderer Verlauf ab der ersten WM; bei 5 passiv kein abweichender Poolwert. Unter 1–16 erfüllen 2, 4, 7,
-        // 8, 10, 13 und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 1 statt 2 – Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF), anderer Verlauf
-        // ab dem ersten 29. April; bei 2 passiv und aktiv kein abweichender Poolwert. Unter 1–16 erfüllen 1, 3–9, 11, 13 und 14
-        // die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        // Sportinvalide Datei 0x278AB–0x279D6), Training mit dem Tendenzwert (Datei 0x065BD), Faktor der Gehaltsforderung je WM-Tag
+        // (Datei 0x555A3 → 0x44E3F) und Würfe Deutschlands am 13. April (Datei 0x553BB → 0x554CF). Die Probe braucht eine Saat, bei
+        // der der passive Manager nach vier Wechseln noch einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist
+        // (Vorbedingung). Unter 1–16 erfüllen 1, 3–9, 11, 13 und 14 sie passiv und aktiv. Die Probe hängt an der Saat.
         var game = OriginalExportTests.NewGameForExport(database, 1);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];

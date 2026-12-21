@@ -57,7 +57,7 @@ public sealed class LiveRun : ILiveMatchDriver
     }
 
     /// <summary>Die Session, deren Transaktion dieser Tag ist.</summary>
-    public GameSession Session => _session;
+    internal GameSession Session => _session;
 
     /// <summary>Wartender Minutenschritt (Ligaspieltag: alle Paarungen; Pokaltermin: eine Managerpaarung) oder null.</summary>
     public LiveMatchDay? Day { get; private set; }
