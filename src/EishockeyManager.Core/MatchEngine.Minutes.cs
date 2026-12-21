@@ -654,11 +654,11 @@ public static partial class OriginalMinutes
 
     /// <summary>Testhaken: Zahl der Aufrufe des schnellen Wegs 0x3731F je Thread (kein Spielzustand, nicht gespeichert).</summary>
     [ThreadStatic]
-    public static int FastCupCalls;
+    internal static int FastCupCalls;
 
     /// <summary>Testhaken: Zahl der Aufrufe der Minutenschleife <see cref="Play"/> je Thread (kein Spielzustand).</summary>
     [ThreadStatic]
-    public static int MinuteLoopCalls;
+    internal static int MinuteLoopCalls;
 
     /// <summary>
     /// Schneller Weg der Pokale ohne Manager und ohne Anzeige. [ORIGINAL] Datei 0x3731F–0x377A3:
