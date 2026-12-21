@@ -12,13 +12,13 @@ public sealed partial class ManagerFinance
     public required Stadium Stadium { get; init; }
 
     /// <summary>Zuschauer und Einnahmen des letzten Heimspiels (für Statistik und Anzeige).</summary>
-    public (int Spectators, long Income)? LastHomeGame { get; set; }
+    public (int Spectators, long Income)? LastHomeGame { get; internal set; }
 }
 
 public sealed partial class Manager
 {
     /// <summary>Finanzdaten; über <see cref="GameState.Finance"/> angelegt.</summary>
-    public ManagerFinance? FinanceData { get; set; }
+    public ManagerFinance? FinanceData { get; internal set; }
 }
 
 /// <summary>
@@ -29,7 +29,7 @@ public sealed partial class GameState
     private StockMarket? _stocks;
 
     /// <summary>Letzter abgerechneter Tag (−1 = noch keiner).</summary>
-    public int FinanceDay { get; set; } = -1;
+    public int FinanceDay { get; internal set; } = -1;
 
     /// <summary>
     /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
@@ -42,7 +42,7 @@ public sealed partial class GameState
     public StockMarket Stocks
     {
         get => _stocks ?? throw new InvalidOperationException("Die Börse ist nicht angelegt (Spielstart, Import oder Laden).");
-        set => _stocks = value ?? throw new ArgumentNullException(nameof(value));
+        internal set => _stocks = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <summary>Ist die Börse angelegt? Laden lehnt einen Stand ohne Börse als beschädigt ab.</summary>

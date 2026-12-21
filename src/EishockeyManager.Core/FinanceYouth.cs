@@ -41,20 +41,20 @@ public sealed class YouthTeam
     public static readonly IReadOnlyList<int> LeagueReference = [85, 70, 57];
 
     public required YouthTeamKind Kind { get; init; }
-    public int League { get; set; } = Leagues;
+    public int League { get; internal set; } = Leagues;
 
     /// <summary>Stärke der Mannschaft (10–85, <see cref="MinStrength"/>/<see cref="MaxStrength"/>).</summary>
-    public int Strength { get; set; } = StartStrength(Core.League.Oberliga);
+    public int Strength { get; internal set; } = StartStrength(Core.League.Oberliga);
 
     /// <summary>
     /// Startstärke. [ORIGINAL] Spielstart Datei 0x29B76–0x29B98: <c>(2 − StartLiga) · 14 + 0x34</c>, also 80 (Bundesliga),
     /// 66 (2. Liga), 52 (Oberliga), für alle drei Mannschaften gleich.
     /// </summary>
     public static int StartStrength(League startLeague) => (2 - (int)startLeague) * 14 + 52;
-    public int Rank { get; set; } = StartRank;
+    public int Rank { get; internal set; } = StartRank;
 
     /// <summary>Förderung in DM pro Monat (0 bis <see cref="MaxFunding"/> in Schritten von <see cref="FundingStep"/>).</summary>
-    public long Funding { get; set; }
+    public long Funding { get; internal set; }
 
     /// <summary>Deckel der Förderung. [ORIGINAL] <c>10000 · 2^Team</c> (Datei 0x3A72F, Balken 0x39C1F; UI-Video 8:39 „Jugend : 19000“).</summary>
     public static long MaxFunding(YouthTeamKind kind) => BaseMaxFunding << (int)kind;

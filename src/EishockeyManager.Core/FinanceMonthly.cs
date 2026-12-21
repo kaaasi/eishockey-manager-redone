@@ -90,16 +90,16 @@ public sealed partial class ManagerFinance
     /// Liga des Vereins als „Stufe“ der Kosten ([ORIGINAL] Manager-Feld 0x9746): bei Spielbeginn gesetzt und am
     /// Saisonende aus dem Vereinsindex neu bestimmt (Datei 0x563C0), also die Liga der kommenden Saison.
     /// </summary>
-    public League CostLeague { get; set; } = League.Oberliga;
+    public League CostLeague { get; internal set; } = League.Oberliga;
 
     /// <summary>
     /// Zinskonto in Drittel-DM: täglich aufgelaufene Zinsen (Sparbuch, Kredite, Überziehung), gebucht am
     /// Monatsletzten. [ORIGINAL] DGROUP 0x2A0 + 4 × Manager, Tagesabschluss 0x3ED01, Monatsabschluss 0x3F0DA.
     /// </summary>
-    public long InterestAccrualThirds { get; set; }
+    public long InterestAccrualThirds { get; internal set; }
 
     /// <summary>Anteil des Zinskontos, der auf Manager-Kredite entfällt (nur für das Finanzbuch).</summary>
-    public long ManagerLoanAccrualThirds { get; set; }
+    public long ManagerLoanAccrualThirds { get; internal set; }
 }
 
 public sealed partial class GameState

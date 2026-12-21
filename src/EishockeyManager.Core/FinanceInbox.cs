@@ -52,7 +52,7 @@ public sealed class Message
     public Player? Player { get; internal set; }
 
     /// <summary>Erledigt (beantwortet oder verfallen); erledigte Fragen bleiben als Meldung stehen.</summary>
-    public bool Done { get; set; }
+    public bool Done { get; internal set; }
 
     /// <summary>Verlängerung (nur Spielstände vor Schema 7): der abgelaufene Vertrag.</summary>
     public SponsorContract? Contract { get; init; }

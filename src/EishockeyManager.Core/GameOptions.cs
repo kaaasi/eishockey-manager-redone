@@ -60,7 +60,7 @@ public sealed class GameOptions
     /// Spiels an, Eingriffe sind dann nicht möglich (Meldung „Neuer Spielmodus:“, Datei 0x2D4EE). [ORIGINAL] Die Bedeutung
     /// von 0 und 1: 0 = Torszenen aus, ungleich 0 = an (re-livespiel.md §1); die Auswertung gehört zum Live-Ablauf (Folgepaket <c>livespiel</c>).
     /// </summary>
-    public int LiveMode { get; set; }
+    public int LiveMode { get; internal set; }
 
     /// <summary>Index 10 (DGROUP 0x227): DEB-Pokal anzeigen. [ORIGINAL] Anfangswert an.</summary>
     public bool ShowDebCup { get; set; } = true;
@@ -69,7 +69,7 @@ public sealed class GameOptions
     public bool ShowEuropeanCup { get; set; }
 
     /// <summary>Index 12 (DGROUP 0x229): WM-Spiele anzeigen.</summary>
-    public bool ShowWorldCup { get; set; }
+    public bool ShowWorldCup { get; internal set; }
 
     /// <summary>
     /// Zusatzeinstellung „Ganzer Tag“: Spielt an einem Tag ein Managerverein,
@@ -83,7 +83,7 @@ public sealed class GameOptions
     public bool ManagerDayMinuteLoop { get; set; }
 
     /// <summary>Spielgeschwindigkeit (DGROUP 0x262), 0–80 in Zehnerschritten.</summary>
-    public int MatchSpeed { get; set; } = DefaultMatchSpeed;
+    public int MatchSpeed { get; internal set; } = DefaultMatchSpeed;
 
     /// <summary>Meldung der Art <paramref name="kind"/> für die Liga <paramref name="league"/> eingeschaltet?</summary>
     public bool ShowsReport(ReportKind kind, League league) => Reports[ReportIndex(kind, league)];

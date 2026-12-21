@@ -32,7 +32,7 @@ public sealed partial class Club
     /// <see cref="NewGame.Create"/>); <c>null</c> nur in Spielständen vor Schema 12, in Aufbauten ohne <see cref="NewGame.Create"/>
     /// und beim Managerverein im Modus „nur Weltkugel“ nach dem HOK-Import.
     /// </summary>
-    public ClubTeamValues? TeamValues { get; set; }
+    public ClubTeamValues? TeamValues { get; internal set; }
 }
 
 public static partial class MatchEngine

@@ -15,10 +15,10 @@ public sealed class TalentSearch
 public sealed partial class ManagerFinance
 {
     /// <summary>Laufende Talentsuche oder null.</summary>
-    public TalentSearch? TalentSearch { get; set; }
+    public TalentSearch? TalentSearch { get; internal set; }
 
     /// <summary>„Preis:“ der Talentsuche in DM. [ORIGINAL] DGROUP 0x20D + 4 · Manager (siehe <see cref="TalentScout.StartPrice"/>).</summary>
-    public long TalentPrice { get; set; } = TalentScout.StartPrice;
+    public long TalentPrice { get; internal set; } = TalentScout.StartPrice;
 }
 
 /// <summary>

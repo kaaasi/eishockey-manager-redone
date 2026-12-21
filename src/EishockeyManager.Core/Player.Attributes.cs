@@ -34,21 +34,21 @@ public sealed partial class Player
     public const int MaxValue = 99;
 
     /// <summary>Rückennummer (Spalte NR).</summary>
-    public int Number { get; set; }
+    public int Number { get; internal set; }
 
-    public int Age { get; set; }
+    public int Age { get; internal set; }
 
     /// <summary>Verstecktes Talent 0–9 (Spielerfeld 0x12, random(0..9)).</summary>
-    public int Talent { get; set; }
+    public int Talent { get; internal set; }
 
     /// <summary>Kondition (KO) – erste Zahl unter STÄRKEN.</summary>
-    public int Condition { get; set; }
+    public int Condition { get; internal set; }
 
     /// <summary>Technik (TE) – zweite Zahl unter STÄRKEN.</summary>
-    public int Technique { get; set; }
+    public int Technique { get; internal set; }
 
     /// <summary>Form (FO) – dritte Zahl unter STÄRKEN (Kaderplatz +0x12).</summary>
-    public int Form { get; set; }
+    public int Form { get; internal set; }
 
     /// <summary>
     /// Form im Spielerpool (Pool +0x17), solange sie von <see cref="Form"/> abweicht; null = gleich. [ORIGINAL] Die Verletzung senkt
@@ -56,7 +56,7 @@ public sealed partial class Player
     /// Kaderplatz übernimmt die Poolwerte (Datei 0x42EFF–0x42F06, <see cref="AdoptPoolForm"/>). Beleg A066: FILE24 STEFAN Platz 52 /
     /// Pool 42, CHAIDAROV 55 / 40; FILE36 → FILE44 MENDE Platz 60, Pool 45 → 34 nach zwei Verletzungen, nach der Heilung unverändert.
     /// </summary>
-    public int? PoolForm { get; set; }
+    public int? PoolForm { get; internal set; }
 
     /// <summary>
     /// Neuer Kaderplatz: Form aus dem Pool. [ORIGINAL] Datei 0x42EFF–0x42F06 (in 0x42CB1): Kaderplatz +0x12 = Pool +0x17 (A066).
@@ -76,7 +76,7 @@ public sealed partial class Player
     /// (Datei 0x71BB). Leser: Spielvorbereitung 0x84D7 (101 − Belastung/8), Trainingswirkung 0x659C, Spalte E der Listen
     /// (Belastung · 10 / 15, Datei 0x4235E), Hinweiszeile „Erschöpfung“ (Datei 0x41B29). A184.
     /// </summary>
-    public int Strain { get; set; } = TrainingRules.DefaultStrain;
+    public int Strain { get; internal set; } = TrainingRules.DefaultStrain;
 
     /// <summary>
     /// Energie 0–100 des Remakes, aus der Belastung abgeleitet (150 − <see cref="Strain"/>). [REMAKE] Übergang bis die
@@ -86,44 +86,44 @@ public sealed partial class Player
     public int Energy
     {
         get => Math.Clamp(150 - Strain, 0, 100);
-        set => Strain = 150 - value;
+        internal set => Strain = 150 - value;
     }
 
     /// <summary>Spiele gesamt (Liga und Pokal), Spalte SP.</summary>
-    public int Games { get; set; }
+    public int Games { get; internal set; }
 
     /// <summary>Tore gesamt (Liga und Pokal), Spalte TO (beim Torhüter „–“).</summary>
-    public int Goals { get; set; }
+    public int Goals { get; internal set; }
 
     /// <summary>Vorlagen (für Scorerlisten).</summary>
-    public int Assists { get; set; }
+    public int Assists { get; internal set; }
 
     /// <summary>Anzahl 2-Minuten-Strafen.</summary>
-    public int Penalties2 { get; set; }
+    public int Penalties2 { get; internal set; }
 
     /// <summary>Anzahl 5-Minuten-Strafen.</summary>
-    public int Penalties5 { get; set; }
+    public int Penalties5 { get; internal set; }
 
     /// <summary>
     /// Gegentore als Torhüter. [ORIGINAL] Beim Torhüter zählt das Original im Spielerfeld 0x1B (bei Feldspielern die
     /// Tore) die Gegentore, Torhüter-Rangliste Datei 0x25FC7 (docs/spielberechnung.md).
     /// </summary>
-    public int GoalsAgainst { get; set; }
+    public int GoalsAgainst { get; internal set; }
 
     /// <summary>
     /// Spielminuten als Torhüter. [ORIGINAL] Spielerfeld 0x1F (Wort; bei Feldspielern die Vorlagen), Rangliste nur ab
     /// 400 Minuten (Datei 0x25FC7: Vergleich mit 0x18F).
     /// </summary>
-    public int GoalieMinutes { get; set; }
+    public int GoalieMinutes { get; internal set; }
 
     /// <summary>Verbleibende Spiele, die der Spieler verletzt fehlt (0 = gesund).</summary>
-    public int InjuredGames { get; set; }
+    public int InjuredGames { get; internal set; }
 
     /// <summary>Verbleibende Spiele einer Sperre (0 = spielberechtigt).</summary>
-    public int SuspendedGames { get; set; }
+    public int SuspendedGames { get; internal set; }
 
     /// <summary>Länderspiele (Detailansicht „Länderspiele:“).</summary>
-    public int Caps { get; set; }
+    public int Caps { get; internal set; }
 
     /// <summary>
     /// Stufe der Tendenz („Fallend.“, „Konstant.“, „Steigend.“). Eine Stufe, die nicht zu <see cref="TrendScore"/> passt, löscht
@@ -132,7 +132,7 @@ public sealed partial class Player
     public PlayerTrend Trend
     {
         get;
-        set
+        internal set
         {
             field = value;
             if (TrendScore != 0 && TrendOf(TrendScore) != value)

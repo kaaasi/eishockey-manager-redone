@@ -14,19 +14,19 @@ public sealed class Stock
     public required string Name { get; init; }
 
     /// <summary>Aktueller Kurs in DM (im Original Drittel-DM, immer ein Vielfaches von 3).</summary>
-    public int Price { get; set; }
+    public int Price { get; internal set; }
 
     /// <summary>
     /// [ORIGINAL] Basiswert (DGROUP 0x1FD, 32 Bit) in Hundertstel-DM: Zielkurs = Basiswert / 100. Wächst täglich um
     /// 3/10.000 und springt bei seltenen Kursereignissen.
     /// </summary>
-    public long Base { get; set; }
+    public long Base { get; internal set; }
 
     /// <summary>[ORIGINAL] Tendenz (DGROUP 0xA895): 0 = fallend (−1 DM je Tag), 2 = steigend (+1 DM); zu Programmstart 0.</summary>
-    public int Direction { get; set; }
+    public int Direction { get; internal set; }
 
     /// <summary>[ORIGINAL] Restliche Tage der Tendenz (DGROUP 0xA891); bei 0 wird eine neue ausgewürfelt.</summary>
-    public int Countdown { get; set; }
+    public int Countdown { get; internal set; }
 
     /// <summary>Kursverlauf in DM, ältester Wert zuerst (höchstens <see cref="HistoryLength"/> Einträge, letzter = Kurs).</summary>
     public List<int> History { get; } = [];
@@ -42,18 +42,18 @@ public sealed class Stock
 /// <summary>Aktienbesitz eines Managers an einer Aktie.</summary>
 public sealed class StockHolding
 {
-    public int Count { get; set; }
+    public int Count { get; internal set; }
 
     /// <summary>
     /// Summe der Kaufpreise des aktuellen Bestands in Drittel-DM. [ORIGINAL] DGROUP 0xD214 + 32 · Manager + 8 · Aktie, +0, 32 Bit.
     /// </summary>
-    public long PurchaseCostThirds { get; set; }
+    public long PurchaseCostThirds { get; internal set; }
 
     /// <summary>Summe der Kaufpreise in DM („Kauf:“, <see cref="PurchaseCostThirds"/> / 3); Setzen nimmt ganze DM.</summary>
     public long PurchaseCost
     {
         get => FinanceRules.ToMarks(PurchaseCostThirds);
-        set => PurchaseCostThirds = value * FinanceRules.ThirdsPerMark;
+        internal set => PurchaseCostThirds = value * FinanceRules.ThirdsPerMark;
     }
 }
 

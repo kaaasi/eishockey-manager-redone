@@ -42,10 +42,10 @@ public static class CompetitionSlots
 public sealed partial class Player
 {
     /// <summary>Saisonspiele im DEB-Pokal (Kaderplatz +0x07), Teil von <see cref="Games"/>.</summary>
-    public int CupGames { get; set; }
+    public int CupGames { get; internal set; }
 
     /// <summary>Saisonspiele im Europapokal (Kaderplatz +0x08), Teil von <see cref="Games"/>.</summary>
-    public int EuropeGames { get; set; }
+    public int EuropeGames { get; internal set; }
 
     /// <summary>
     /// Saisonspiele in Play-offs und Aufstiegsrunde, Teil der Ligaspiele (+0x06). [ORIGINAL] Der Play-off-Tag ruft den Spieltagsablauf mit
@@ -54,31 +54,31 @@ public sealed partial class Player
     /// Pool +0x1C = 44. [APPROX] Der Import setzt Kaderplatz +0x06 − Pool +0x1C; in gepatchten Ständen kann das negativ sein (A706:
     /// SOLBACH auf einem Kaderplatz ohne Spiele, Pool +0x1C = 44).
     /// </summary>
-    public int PlayoffGames { get; set; }
+    public int PlayoffGames { get; internal set; }
 
     /// <summary>Ligaspiele ohne Play-offs und Aufstiegsrunde (Pool +0x1C eines Spielers mit Kaderplatz).</summary>
     public int PoolLeagueGames => Math.Max(0, SeasonGames(CompetitionSlot.League) - PlayoffGames);
 
     /// <summary>Saisontore im DEB-Pokal (Kaderplatz +0x04), Teil von <see cref="Goals"/>.</summary>
-    public int CupGoals { get; set; }
+    public int CupGoals { get; internal set; }
 
     /// <summary>Saisontore im Europapokal (Kaderplatz +0x05), Teil von <see cref="Goals"/>.</summary>
-    public int EuropeGoals { get; set; }
+    public int EuropeGoals { get; internal set; }
 
     /// <summary>Übertrag der Pokalspiele beim jetzigen Verein (+0x1E) wie <see cref="ClubGamesCarry"/> für die Liga.</summary>
-    public int ClubCupGamesCarry { get; set; }
+    public int ClubCupGamesCarry { get; internal set; }
 
     /// <summary>Übertrag der Europapokalspiele beim jetzigen Verein (+0x20) wie <see cref="ClubGamesCarry"/> für die Liga.</summary>
-    public int ClubEuropeGamesCarry { get; set; }
+    public int ClubEuropeGamesCarry { get; internal set; }
 
     /// <summary>Übertrag der Ligatore beim jetzigen Verein (+0x22) aus abgelaufenen Saisons, abzüglich der Tore vor dem Eintritt.</summary>
-    public int ClubGoalsCarry { get; set; }
+    public int ClubGoalsCarry { get; internal set; }
 
     /// <summary>Übertrag der Pokaltore beim jetzigen Verein (+0x24).</summary>
-    public int ClubCupGoalsCarry { get; set; }
+    public int ClubCupGoalsCarry { get; internal set; }
 
     /// <summary>Übertrag der Europapokaltore beim jetzigen Verein (+0x26).</summary>
-    public int ClubEuropeGoalsCarry { get; set; }
+    public int ClubEuropeGoalsCarry { get; internal set; }
 
     /// <summary>Saisonspiele eines Wettbewerbs (+0x06 + Wettbewerb).</summary>
     public int SeasonGames(CompetitionSlot slot) => slot switch

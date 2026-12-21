@@ -9,10 +9,10 @@ namespace EishockeyManager.Core;
 public sealed class PenaltyBox
 {
     /// <summary>Gepackter Zustand wie Vereinsfeld 0x33.</summary>
-    public int State { get; set; }
+    public int State { get; internal set; }
 
     /// <summary>Feldspieler auf dem Eis (Vereinsfeld 0x32, beim Anpfiff 5).</summary>
-    public int Skaters { get; set; } = OriginalMatch.FullStrength;
+    public int Skaters { get; internal set; } = OriginalMatch.FullStrength;
 
     /// <summary>Belegte Plätze ohne Herunterzählen (0x35540 mit Schalter 0).</summary>
     public int Count => ((State & 7) != 0 ? 1 : 0) + (((State >> 4) & 7) != 0 ? 1 : 0);
@@ -78,7 +78,7 @@ public sealed class PenaltyBox
     /// Nach dem Freiwerden eines Platzes: [ORIGINAL] 0x35691 ruft für Managervereine die Neuzählung 0x38A36 (Datei 0x35810,
     /// <see cref="MatchEngine.RecountSkaters"/>). Gehört nicht zum Spielstand.
     /// </summary>
-    public Action? Released { get; set; }
+    public Action? Released { get; internal set; }
 
     private void ReleaseCore(int slot, bool force)
     {
@@ -176,10 +176,10 @@ public sealed class LiveTeam
     public int ClubForm { get; init; } = 50;
 
     /// <summary>Einsatz 0–100 (Vereinsfeld 0x26).</summary>
-    public int Effort { get; set; } = 60;
+    public int Effort { get; internal set; } = 60;
 
     /// <summary>Angriff 0–7 (Vereinsfeld 0x2C, Bits 4–6).</summary>
-    public int AttackLevel { get; set; }
+    public int AttackLevel { get; internal set; }
 
     /// <summary>
     /// Taktik, nach der der Minutenablauf Einsatz und Angriff dem Spielstand anpasst, oder null (fest wie bei der
@@ -192,14 +192,14 @@ public sealed class LiveTeam
     /// Eigene und gegnerische Stärke für die Automatik der Taktik (Datei 0x8365, doppelte Differenz; 0x939A liest die von
     /// 0x8365 geschriebenen Zeilen). [ORIGINAL] Stärke 0x368B1 mit Gewichtung 1 zu Minute 0 (<see cref="MatchEngine.PrepareMatch"/>).
     /// </summary>
-    public int TacticsStrength { get; set; }
+    public int TacticsStrength { get; internal set; }
 
-    public int TacticsOpponentStrength { get; set; }
+    public int TacticsOpponentStrength { get; internal set; }
 
     /// <summary>Reihe auf dem Eis 0–2 je Teil (Vereinsfelder 0x2E/0x30). Computervereine wechseln nur in Managerpaarungen.</summary>
-    public int DefenseLine { get; set; }
+    public int DefenseLine { get; internal set; }
 
-    public int AttackLine { get; set; }
+    public int AttackLine { get; internal set; }
 
     /// <summary>Energie der Reihen beim Anpfiff (Vereinsfeld 0x1E + 4 · Teil + Reihe) 0–100; Startwert von <see cref="LineEnergy"/>.</summary>
     public int Energy { get; init; } = 100;
@@ -236,7 +236,7 @@ public sealed class LiveTeam
     public int[] OnIceMinutes { get; } = new int[2];
 
     /// <summary>Linienwechsel-Modus (Vereinsfeld 0x2C Bits 0–2): 0 kein Wechsel (Spielvorbereitung 0x84D7), sonst 1–4.</summary>
-    public int LineMode { get; set; }
+    public int LineMode { get; internal set; }
 
     /// <summary>Verein mit Manager (Vereinsfeld 0x16 ≠ 0), auch das Nationalteam des Bundestrainers.</summary>
     public bool Managed { get; init; }
@@ -263,13 +263,13 @@ public sealed class LiveTeam
     public int PenaltyManagerValue { get; init; } = 20;
 
     /// <summary>Torhüter draußen (Vereinsfeld 0x2C, Bit 3).</summary>
-    public bool GoaliePulled { get; set; }
+    public bool GoaliePulled { get; internal set; }
 
     /// <summary>
     /// Nur Managervereine: im Original setzt ein Gegner jeden Abschluss ins Tor, wenn DGROUP 0xDE15 + Manager = 0
     /// (Datei 0xA83E–0xA883; Bedeutung noch offen, vermutlich „kein Torhüter aufgestellt“).
     /// </summary>
-    public bool OpenNet { get; set; }
+    public bool OpenNet { get; internal set; }
 
     public PenaltyBox Box { get; } = new();
 
@@ -277,7 +277,7 @@ public sealed class LiveTeam
     public bool FewFitPlayers { get; init; }
 
     /// <summary>Strafminuten dieses Spiels (im Original nur in der Liga gezählt: DGROUP 0x82A1 + 0x50 · Verein).</summary>
-    public int PenaltyMinutes { get; set; }
+    public int PenaltyMinutes { get; internal set; }
 
     /// <summary>
     /// Managersatz (0 … Zahl der Manager − 1, Bundestrainer 5 = <see cref="NationalCoach.ManagerRecord"/>) für die Verletzungen
@@ -296,10 +296,10 @@ public sealed class LiveTeam
     public int? ManagerSlot { get; internal set; }
 
     /// <summary>Merker „Manager am Zug“ DGROUP 0xA70E des Spieltagsablaufs (A071); null außerhalb der Minutenschleife.</summary>
-    public TurnManagerRegister? TurnManager { get; set; }
+    public TurnManagerRegister? TurnManager { get; internal set; }
 
     /// <summary>Merker [0xE2A7] des Torschützen 0x541D9 (<see cref="ScorerRegister"/>); null ohne Spielstand (Testaufbauten).</summary>
-    public ScorerRegister? Scorers { get; set; }
+    public ScorerRegister? Scorers { get; internal set; }
 
     /// <summary>
     /// Freier Managersatz, dem 0x541D9 die Tore dieses Vereins gutschreibt (<see cref="GameState.VacantScorerRecord"/>); null sonst.
@@ -325,41 +325,41 @@ public readonly record struct MatchRules(bool WorldCup = false, bool Playoff = f
 /// <summary>Ergebnis der Minutenrechnung mit Ereignissen.</summary>
 public sealed class MatchReport
 {
-    public int HomeGoals { get; set; }
-    public int AwayGoals { get; set; }
-    public bool Overtime { get; set; }
+    public int HomeGoals { get; internal set; }
+    public int AwayGoals { get; internal set; }
+    public bool Overtime { get; internal set; }
 
     /// <summary>
     /// Tor in der Verlängerung: die Paarung ist entschieden, weitere Minuten entfallen ([ORIGINAL] 0x36AAA, Heimbyte 0x5A;
     /// <see cref="OriginalMinutes.PlayMinute"/>).
     /// </summary>
-    public bool DecidedInOvertime { get; set; }
+    public bool DecidedInOvertime { get; internal set; }
 
     public List<MatchEvent> Events { get; } = [];
 
     /// <summary>Tore, die 0x541D9 einem freien Managersatz gutschreibt (<see cref="ScorerRegister"/>).</summary>
     public List<VacantGoal> VacantGoals { get; } = [];
-    public int HomePenaltyMinutes { get; set; }
-    public int AwayPenaltyMinutes { get; set; }
+    public int HomePenaltyMinutes { get; internal set; }
+    public int AwayPenaltyMinutes { get; internal set; }
 
     /// <summary>Spielwertung ohne Berechnung (0:2/2:0, nicht spielfähiger Managerverein).</summary>
-    public bool Forfeit { get; set; }
+    public bool Forfeit { get; internal set; }
 
     /// <summary>Penaltyschießen: true Heim, false Gast, null keins (siehe <see cref="MatchEngine.PlayWithEvents"/>).</summary>
-    public bool? ShootoutHomeWins { get; set; }
+    public bool? ShootoutHomeWins { get; internal set; }
 
     /// <summary>
     /// Tore des Penaltyschießens: Minutenweg nach der Verlängerung (<see cref="OriginalMinutes.Shootout"/>, je 2 … 5), schneller
     /// Weg der Pokale die Zusatztore random(0, 2) je Seite (0x376F0); sonst null. Der Spielstand oben bleibt der Gleichstand.
     /// </summary>
-    public (int Home, int Away)? ShootoutGoals { get; set; }
+    public (int Home, int Away)? ShootoutGoals { get; internal set; }
 
     /// <summary>
     /// Zusatztore aus dem schnellen Weg der Pokale (0x376F0, <see cref="OriginalMinutes.FastCupResultWithTie"/>) statt aus dem
     /// Penaltyschießen 0x3901B des Minutenwegs; <see cref="CupMatch.FromReport"/> bildet daraus zwei Marken (DEB-Pokal und
     /// WM-Endrunde) und im DEB-Pokal den stehenden Gleichstand für den Heimverein.
     /// </summary>
-    public bool FastCupPath { get; set; }
+    public bool FastCupPath { get; internal set; }
 }
 
 /// <summary>Minutenrechnung des Originals: Abschluss, Strafbank, Strafen, Ablauf je Minute.</summary>

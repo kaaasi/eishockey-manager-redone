@@ -36,7 +36,7 @@ public sealed class TransferListing
     /// [ORIGINAL] gesetzt Datei 0x472F4, geprüft beim Anklicken 0x47140 („Angebot wurde bereits abgelehnt.“), gelöst im
     /// Tagesablauf 0x071CC (<see cref="TransferMarket.ReleaseBidLocks"/>).
     /// </summary>
-    public int RejectedBy { get; set; }
+    public int RejectedBy { get; internal set; }
 
     /// <summary>
     /// Tore bzw. Gegentore (+0x03) und Spiele (+0x06) des Markt-Platzes eines Poolangebots, −1 = wie der Spieler. [ORIGINAL] Der
@@ -46,7 +46,7 @@ public sealed class TransferListing
     public int SlotGoals { get; init; } = -1;
 
     /// <summary>Laufzeit +0x0B des Markt-Platzes eines Poolangebots (Transfer.MarketContract.cs): 0 beim Listen, 0xFF nach dem Saisonende.</summary>
-    public int SlotContract { get; set; }
+    public int SlotContract { get; internal set; }
 
     /// <inheritdoc cref="SlotGoals"/>
     public int SlotGames { get; init; } = -1;

@@ -3,13 +3,13 @@ namespace EishockeyManager.Core;
 /// <summary>Bilanz aus Ligaspielen (2-Punkte-Regel).</summary>
 public sealed class MatchBalance
 {
-    public int PointsPlus { get; set; }
-    public int PointsMinus { get; set; }
-    public int GoalsFor { get; set; }
-    public int GoalsAgainst { get; set; }
-    public int Wins { get; set; }
-    public int Losses { get; set; }
-    public int Draws { get; set; }
+    public int PointsPlus { get; internal set; }
+    public int PointsMinus { get; internal set; }
+    public int GoalsFor { get; internal set; }
+    public int GoalsAgainst { get; internal set; }
+    public int Wins { get; internal set; }
+    public int Losses { get; internal set; }
+    public int Draws { get; internal set; }
 
     public void Add(int goalsFor, int goalsAgainst)
     {
@@ -32,10 +32,10 @@ public sealed class MatchBalance
 public sealed class EternalEntry
 {
     public required int Club { get; init; }
-    public long Points { get; set; }
-    public int Championships { get; set; }
-    public int CupWins { get; set; }
-    public int EuropeanCupWins { get; set; }
+    public long Points { get; internal set; }
+    public int Championships { get; internal set; }
+    public int CupWins { get; internal set; }
+    public int EuropeanCupWins { get; internal set; }
 }
 
 /// <summary>Abschneiden in der Liga für den Verlauf (Statistiken → Verein) (em.exe kodiert Platz &lt; 50, 0x33–0x35 = Play-Off-Aus, 0x80 = Meister).</summary>

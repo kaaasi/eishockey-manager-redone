@@ -95,10 +95,10 @@ public static partial class MatchEngine
         /// Live-Anzeige am Spieltag (DGROUP 0x5A56). Beim Anlegen der Stand bis zu dieser Paarung; im Minutenschritt setzt
         /// <see cref="LiveMatchDay.Begin"/> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs.
         /// </summary>
-        public bool DayActive { get; set; }
+        public bool DayActive { get; internal set; }
 
         public bool Forfeit { get; init; }
-        public MatchReport? Report { get; set; }
+        public MatchReport? Report { get; internal set; }
     }
 
     /// <summary>

@@ -20,7 +20,7 @@ public sealed partial class Club
     public int? LogoGraphic { get; init; }
 
     /// <summary>Liga, in der der Verein spielt, oder null (Nationalteam, Europapokal, ohne Liga).</summary>
-    public League? League { get; set; }
+    public League? League { get; internal set; }
 
     public List<Player> Players { get; } = [];
 }
@@ -37,7 +37,7 @@ public sealed partial class Manager
     /// teilt durch 3). Ein neues Spiel setzt das Startkonto je Level (<see cref="FinanceRules.StartMoneyThirds"/>); der
     /// Vorgabewert gilt nur für von Hand angelegte Manager.
     /// </summary>
-    public long MoneyThirds { get; set; } = GameState.StartMoney * FinanceRules.ThirdsPerMark;
+    public long MoneyThirds { get; internal set; } = GameState.StartMoney * FinanceRules.ThirdsPerMark;
 
     /// <summary>
     /// Kontostand in DM wie die Anzeige des Originals (<see cref="MoneyThirds"/> / 3, gegen null abgeschnitten). Setzen
@@ -46,7 +46,7 @@ public sealed partial class Manager
     public long Money
     {
         get => FinanceRules.ToMarks(MoneyThirds);
-        set => MoneyThirds = value * FinanceRules.ThirdsPerMark;
+        internal set => MoneyThirds = value * FinanceRules.ThirdsPerMark;
     }
 }
 
@@ -66,10 +66,10 @@ public sealed partial class GameState
     public required IReadOnlyList<Manager> Managers { get; init; }
     public required Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; init; }
 
-    public int Season { get; set; } = FirstSeason;
+    public int Season { get; internal set; } = FirstSeason;
 
     /// <summary>Gespielte Ligaspieltage (0 = vor dem ersten Spieltag).</summary>
-    public int PlayedMatchDays { get; set; }
+    public int PlayedMatchDays { get; internal set; }
 
     /// <summary>Alle Ergebnisse der laufenden Saison.</summary>
     public List<MatchResult> Results { get; } = [];
@@ -86,7 +86,7 @@ public sealed partial class GameState
     public bool RegularSeasonOver => PlayedMatchDays >= LeagueMatchDays;
 
     /// <summary>Welcher Manager gerade am Zug ist.</summary>
-    public int CurrentManager { get; set; }
+    public int CurrentManager { get; internal set; }
 
     public Manager ActiveManager => Managers[CurrentManager];
 

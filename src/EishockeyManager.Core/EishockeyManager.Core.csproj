@@ -4,6 +4,10 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="EishockeyManager.Core.Tests" />
+    <!-- [REMAKE] Sperre der Schreibrechte (docs/analyse/p8-session.md F2 D): Setter des Spielstands sind internal; Testaufbauten und
+         Bildschirmfoto-Abläufe (emtool) brauchen den Werkzeugzugang, die Oberfläche (EishockeyManager.UI) nicht. -->
+    <InternalsVisibleTo Include="EishockeyManager.UI.Tests" />
+    <InternalsVisibleTo Include="emtool" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EishockeyManager.Formats\EishockeyManager.Formats.csproj" />
