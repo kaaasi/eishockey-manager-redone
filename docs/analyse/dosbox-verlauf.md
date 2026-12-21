@@ -66,6 +66,15 @@ Block C313 Werbeangebote (Beträge; Tag 1 Zug 2.285: Werbeangebot 0x3FC4A mit an
 folgen (Block C15B Werbeflächen und Werbeeinnahmen im Konto, sobald ein solches Angebot angenommen wird); im Zugvergleich
 zählen bei diesen Würfen Strom und Zugstelle, nicht die Grenzen.
 
+**Nachrechnung `verlauf-saison-fix` (21.12.2026, Cloud, Bash-Nachbau von `verlauf-remake.ps1 -Modus einzeln`, Head von #1365
+mit Teil 3):** Zustand nach dem Laden an allen Tagen gleich dem Original. Nach dem Tag: Tag 2–5 rand und lrandom gleich
+(`0x976F9D0E`/1.413.143, `0x5675DAA9`/1.604.375, `0x37C5793D`/1.419.287, `0x63CAFE46`/646.167); Tag 1 lrandom gleich, rand
+`0x9BDE8308` statt `0x0311BF45` (17.102 statt 15.838 rand-Züge); Tag 6 rand `0xB082EE03`, lrandom 2.418.199 statt 2.191.127.
+Felder Tag 1–6: 1.101, 84, 109, 60, 60, 318 (Rundreise Tag 1: 128, sonst 0). Übrig an Tag 2–5 außer den ausgenommenen Werbefeldern:
+D294 Nachrichten in anderen Sätzen (das Original legt die neuen Meldungen hinter zwei ältere Sätze, das Remake ab Satz 0) mit
+den Meldungsnummern Pool +0x1E als Folge; Tag 4 Kaderplatz Satz 0 Platz 29 „eingesetzt“; Tag 5 Markt-Platz 0 (Satz 4) und
+Besitzer Pool 117/187.
+
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug
