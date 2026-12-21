@@ -44,9 +44,11 @@ public class TransferViewButtonsScreenTests
         d.Click(second.X + 3, second.Y + 3);
         Assert.Same(bids[1], screen.Dialog!.Bid); // nächstes Gebot
 
-        // Ungültig wird das zweite Gebot, weil der Spieler inzwischen in einem fremden Kader steht.
-        var elsewhere = game.Clubs.First(c => c != club && c != bids[1].Buyer && c.Index < 52);
-        elsewhere.Players.Add(bids[1].Listing.Player);
+        // Ungültig wird das zweite Gebot, weil der Spieler inzwischen als ausgeliehen gilt (Transfermarket.IsCurrentListing). Der
+        // Aufbau bleibt speicherbar: Aktionen der Oberfläche sichern vorher einen Rückfallpunkt (SaveGame.Save), ein Spieler in zwei
+        // Kadern wäre dort ein Fehler.
+        var player = bids[1].Listing.Player;
+        player.OnLoan = true;
         var money = manager.Money;
         confirm = screen.Dialog.ConfirmButton;
         d.Click(confirm.X + 5, confirm.Y + 5);
@@ -59,7 +61,7 @@ public class TransferViewButtonsScreenTests
         Assert.Null(screen.Dialog);
         Assert.DoesNotContain(bids[1], market.Bids);
         Assert.Equal(money, manager.Money);
-        Assert.Contains(bids[1].Listing.Player, elsewhere.Players);
-        Assert.DoesNotContain(bids[1].Listing.Player, bids[1].Buyer.Players);
+        Assert.Contains(market.Listings, l => l.Player == player);
+        Assert.DoesNotContain(player, bids[1].Buyer.Players);
     }
 }
