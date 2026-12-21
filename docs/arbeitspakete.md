@@ -187,11 +187,21 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: DOSBox-Läufe
   > startet der Nutzer aus seinem eigenen PowerShell-Fenster (#1335), du gibst ihm dafür die fertigen Befehle.
 
-### Spur `verlauf-saison-fix` – Abweichungen im Saisonwechsel (Welle 2, nur bei Bedarf)
+### Spur `verlauf-saison-fix` – Vergleich über den Saisonwechsel (Welle 2)
 
-- **Inhalt:** Issues aus `dosbox-saison` Teil 4; Zuschnitt und Modell legt die Leitstelle nach dem Bericht vor (Vorlage beim
-  Nutzer bei P0/P1 oder Verhaltensänderung).
-- **Abnahme:** Verlauf Saisonwechsel 0 Felder (Lauf lokal per Kurzaufruf oder Test mit den abgelegten Ständen); FILE52 weiter 0.
+- **Modell:** Opus 5.5, Erstreview Opus 5.5. **Abhängig von:** Merge `dosbox-saison`. **Befunde:** #1355 und die Abweichungen,
+  die der Vergleich danach zeigt.
+- **R33-E2 = B (Nutzer 21.12.2026, #1355):** Vergleichsschalter „Börsentag je Manager wie im Original“ (em.exe 0x5784A je
+  Tagesabschluss eines Managers) nur für das Szenario `verlauf-tag` und Tests, als `[REMAKE]` markiert; das Spiel bleibt bei #188
+  (Börsentag einmal je Kalendertag). #1354 gehört `laden-zuege-2`.
+- **Teile:** 1. Schalter samt Test (mit Schalter rand-Folge FILE84 Tag 2 über den ersten Tagesabschluss hinaus gleich dem Mitschnitt,
+  ohne Schalter Verhalten unverändert). 2. Verlauf FILE84 Tag 1–6 mit Schalter gegen die abgelegten Stände
+  (`original/spielstaende/verlauf/file84/`) in der Cloud nachrechnen; Abweichungen reproduzieren, roter Test, Fix wie im Original
+  (P0/P1 oder Verhaltensänderung erst nach Vorlage). Tag 1 erst nach Merge der `laden-zuege-2`-Fortsetzung (#1354) werten.
+- **Dateien:** Schalter in einer eigenen Datei `GameState.*.cs` bzw. in der Börsenrechnung minimal, `Scenarios/Verlauf.cs`, je
+  Abweichung die betroffene Kerndatei; nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehören `laden-zuege-2`).
+- **Abnahme:** Verlauf Saisonwechsel FILE84 Tag 1–6 mit Schalter 0 Felder (TAG02–06 inhaltlich, D294-Restbytes ausgenommen wie im
+  Bericht), Zufallszustände je Tag gleich; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe; `--schnell`.
 
 ### Spurgruppe P8 (Wellen 2–4)
 
