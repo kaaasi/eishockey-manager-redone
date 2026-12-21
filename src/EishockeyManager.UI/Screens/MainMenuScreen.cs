@@ -128,7 +128,8 @@ public sealed class MainMenuScreen : Screen
     /// <summary>Offene Sicherheitsfrage von „und tschüß…“ oder null.</summary>
     public QuitQuestion? QuitQuestion { get; private set; }
 
-    private GameState Game => Host.Game ?? throw new InvalidOperationException("Kein Spiel geladen.");
+    /// <summary>Der laufende Spielstand, gelesen über die Lesesicht des Hosts (<see cref="ScreenHost.View"/>).</summary>
+    private GameState Game => Host.View.Game;
 
     /// <summary>
     /// Kontostand der Infoleiste anstelle des Kontos (<c>null</c>: Konto bzw. Nationalkonto). Nur das Fenster „Saisonende –
@@ -149,7 +150,7 @@ public sealed class MainMenuScreen : Screen
         set => _selectedBig = value;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
@@ -223,7 +224,7 @@ public sealed class MainMenuScreen : Screen
                 CoachMessage = new ShortMessage(Game.ActiveManager.Name, CoachWarning[0], CoachWarning[1]);
                 return;
             }
-            Continue_();
+            Continue_(actions);
             return;
         }
 
@@ -267,14 +268,14 @@ public sealed class MainMenuScreen : Screen
     /// (Hauptmenü bleibt, Infoleiste zeigt den neuen Manager). Erst der letzte bestätigt den Tag, dann läuft er
     /// bis zum nächsten eigenen Spiel bzw. zum Saisonende (Paket saison).
     /// </summary>
-    private void Continue_()
+    private void Continue_(GameActions actions)
     {
         _selectedBig = -1;
         _newsBarOverTiles = false;
         _newsBar = false; // neuer Tag bzw. nächster Manager: Menü wird neu aufgebaut
         if (!Game.IsLastTurnOfDay)
         {
-            Host.Actions.Continue(); // über die Session mit Rückfallpunkt
+            actions.Continue(); // über die Session mit Rückfallpunkt
             BuildMenu(); // nächster Manager am Zug: erster Aufbau seines Menüs
             // Der nächste Manager ist am Zug, das Hauptmenü bleibt stehen: auch das ist ein neuer Hauptmenü-Aufruf
             // für das automatische Speichern (em.exe 0x44E49–0x44E69).
@@ -283,7 +284,7 @@ public sealed class MainMenuScreen : Screen
         }
         // Die Zeit vergeht hier, in der Eingabe – nicht beim Öffnen des Spieltag-Bildschirms (AGENTS.md §4).
         // Mit Live-Spiel: Tag der Session des Hosts (Rückfallpunkt vor dem Tag, Rücksprung bei Abbruch oder Fehler).
-        Host.Show(new MatchDayScreen(Host, this, Live.LiveSession.Start(Host.Actions.Session)));
+        Host.Show(new MatchDayScreen(Host, this, Live.LiveSession.Start(actions)));
     }
 
     /// <summary>Bildschirm zu einer kleinen Kachel – angemeldet per <see cref="MenuEntryAttribute"/>, sonst Platzhalter.</summary>
@@ -291,7 +292,7 @@ public sealed class MainMenuScreen : Screen
         NationalMenu.Open(Game, tile.Name, Host, this) // Menü des Bundestrainers
         ?? (MenuEntries.TryCreate(tile.Name, Host, this, out var screen) ? screen! : new PlaceholderScreen(Host, tile.Name, this));
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(Background), 0, 0);

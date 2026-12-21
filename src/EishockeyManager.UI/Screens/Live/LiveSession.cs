@@ -15,9 +15,10 @@ namespace EishockeyManager.UI.Screens.Live;
 /// </summary>
 public sealed class LiveSession
 {
-    private readonly LiveRun _run;
+    private readonly GameView _view;
+    private LiveRun _run = null!;
 
-    private LiveSession(Func<LiveSession, LiveRun> start) => _run = start(this);
+    private LiveSession(GameView view) => _view = view;
 
     /// <summary>Der Tag der Session (Minutenschritt, Eingriffe, Abbruch).</summary>
     public LiveRun Run => _run;
@@ -59,11 +60,15 @@ public sealed class LiveSession
     /// <summary>Ist <see cref="GameState.Continue"/> fertig?</summary>
     public bool Completed => _run.Completed;
 
-    /// <summary>Startet „Tag weiter“ über die Session und wartet, bis der Spielkern zum ersten Mal anhält oder fertig ist.</summary>
-    public static LiveSession Start(GameSession session)
+    /// <summary>
+    /// Startet „Tag weiter“ über die Session (<see cref="GameActions.StartLive"/>) und wartet, bis der Spielkern zum ersten Mal
+    /// anhält oder fertig ist.
+    /// </summary>
+    public static LiveSession Start(GameActions actions)
     {
-        ArgumentNullException.ThrowIfNull(session);
-        return new LiveSession(live => session.StartLive(day => live.OnHalt(session.Game, day)));
+        var live = new LiveSession(actions.View);
+        live._run = actions.StartLive(live.OnHalt);
+        return live;
     }
 
     /// <summary>Rechnet die nächste Minute (<see cref="LiveMatchDay.Step"/>) im Spielkern; false, wenn das Spiel aus ist.</summary>
@@ -82,8 +87,9 @@ public sealed class LiveSession
     }
 
     /// <summary>Buchführung der Anzeige an einem Halt (Thread des Spielkerns, bevor der Bildschirm weitermacht).</summary>
-    private void OnHalt(GameState game, LiveMatchDay day)
+    private void OnHalt(LiveMatchDay day)
     {
+        var game = _view.Game;
         var key = (game.Day, day.Matches[0].Competition);
         LiveDays.Add(key);
         if (_shownKey != key)

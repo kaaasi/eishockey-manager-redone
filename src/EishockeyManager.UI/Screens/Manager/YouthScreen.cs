@@ -63,9 +63,7 @@ public sealed class YouthScreen : Screen
 
     public YouthScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
-    private GameState Game => Host.Game!;
-
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -82,13 +80,13 @@ public sealed class YouthScreen : Screen
             if (input.MouseY <= bar.Y || input.MouseY >= bar.Y + 11)
                 continue;
             var kind = (YouthTeamKind)i;
-            var me = Game.ActiveManager;
-            if (input.MouseX > bar.X + YouthTeam.BarPixels)
-                Game.StepYouthFunding(me, kind, up: true);
-            else if (input.MouseX < bar.X + 1)
-                Game.StepYouthFunding(me, kind, up: false);
+            var x = input.MouseX;
+            if (x > bar.X + YouthTeam.BarPixels)
+                actions.Do(game => game.StepYouthFunding(game.ActiveManager, kind, up: true));
+            else if (x < bar.X + 1)
+                actions.Do(game => game.StepYouthFunding(game.ActiveManager, kind, up: false));
             else
-                Game.SetYouthFunding(me, kind, YouthTeam.BarFunding(kind, input.MouseX - bar.X));
+                actions.Do(game => game.SetYouthFunding(game.ActiveManager, kind, YouthTeam.BarFunding(kind, x - bar.X)));
             return;
         }
         if (!FundingWindow.Contains(input.MouseX, input.MouseY))
@@ -113,10 +111,11 @@ public sealed class YouthScreen : Screen
         return y - 5;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var mini = Assets.Mini;
-        var teams = Game.Finance(Game.ActiveManager).Youth;
+        var game = view.Game;
+        var teams = game.Finance(game.ActiveManager).Youth;
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
 

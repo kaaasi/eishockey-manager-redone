@@ -41,6 +41,12 @@ public sealed partial class GameSession
     /// </summary>
     public int Version { get; private set; }
 
+    /// <summary>Anzahl der Ersetzungen (<see cref="Replace"/>: neues Spiel, Laden, Import) seit Beginn der Session.</summary>
+    public int Replacements { get; private set; }
+
+    /// <summary>Anzahl der erfolgreich abgeschlossenen äußeren Transaktionen (Tageswechsel und Aktionen mit eigenem Rückfallpunkt).</summary>
+    public int Commits { get; private set; }
+
     /// <summary>Anzahl der Rücksprünge seit Beginn der Session.</summary>
     public int Rollbacks { get; private set; }
 
@@ -102,15 +108,18 @@ public sealed partial class GameSession
         try
         {
             byte[] rollbackPoint = TakeRollbackPoint(game);
+            T result;
             try
             {
-                return action(game);
+                result = action(game);
             }
             catch (Exception cause)
             {
                 Restore(rollbackPoint, cause);
                 throw;
             }
+            Commits++;
+            return result;
         }
         finally
         {
@@ -128,6 +137,7 @@ public sealed partial class GameSession
         _game = game;
         _ended = false;
         Version++;
+        Replacements++;
     }
 
     /// <summary>Spielende: danach wirft <see cref="Game"/>, bis ein neuer Stand eingesetzt wird (<see cref="Replace"/>).</summary>

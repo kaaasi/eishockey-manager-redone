@@ -200,7 +200,10 @@ public static class TeamUi
     };
 
     /// <summary>Verein des aktiven Managers.</summary>
-    public static Club OwnClub(ScreenHost host) => host.Game!.Clubs[host.Game.ActiveManager.ClubIndex];
+    public static Club OwnClub(GameView view) => view.Game.Clubs[view.Game.ActiveManager.ClubIndex];
+
+    /// <summary>Verein des aktiven Managers. [REMAKE] Übergangsweg für Bildschirme mit der alten Signatur: ruft <see cref="OwnClub(GameView)"/>.</summary>
+    public static Club OwnClub(ScreenHost host) => OwnClub(host.View);
 
     /// <summary>Kader in Listenreihenfolge (Torhüter, Abwehr, Sturm; je nach Rückennummer).</summary>
     public static IReadOnlyList<Player> Rows(Club club) => club.SortedPlayers.ToList();
