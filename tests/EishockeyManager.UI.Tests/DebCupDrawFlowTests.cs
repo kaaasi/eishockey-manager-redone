@@ -319,9 +319,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Datenbankkader aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe); anderer Zufallsverlauf ab dem Spielstart.
     // Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik und
     // Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
+    // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der WM-Schleife
+    // führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April (Saison 1993 unverändert).
     private const string ReferenceWithDisplay =
-        "1993: DEB 7, DM 7, Tab 15557 | 1994: DEB 1, DM 1, Tab 15737 | 1995: DEB 7, DM 0, Tab 15747 | 1996: DEB 9, DM 2, Tab 16206";
+        "1993: DEB 7, DM 7, Tab 15557 | 1994: DEB 10, DM 2, Tab 15859 | 1995: DEB 16, DM 2, Tab 15632 | 1996: DEB 10, DM 10, Tab 15438";
 
     private const string Reference =
-        "1993: DEB 9, DM 9, Tab 15627 | 1994: DEB 6, DM 6, Tab 15732 | 1995: DEB 4, DM 6, Tab 15541 | 1996: DEB 5, DM 9, Tab 15561";
+        "1993: DEB 9, DM 9, Tab 15627 | 1994: DEB 2, DM 6, Tab 15968 | 1995: DEB 11, DM 1, Tab 16035 | 1996: DEB 6, DM 11, Tab 16021";
 }

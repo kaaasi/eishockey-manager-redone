@@ -338,13 +338,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Training mit dem Tendenzwert (Datei 0x065BD), Drittelpausen für alle Vereine (0x84D7(1)), leerer Pokaltermin ohne
     //   0x36B5D; anderer Zufallsverlauf ab dem ersten Trainingstag. Sollwerte neu und Saat 1 statt 2: bei 2 liegen die Vorlagen
     //   im aktiven Lauf über den Spielertoren; unter 1–4 erfüllen 1 und 4 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "B5FB08D82BDDA0B5")]
-    [InlineData(true, "8B4B055067E89E9C")]
+    // - Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    //   WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April. Sollwerte neu
+    //   und Saat 4 statt 1: bei 1 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–12 erfüllen 4, 6, 7, 8 und
+    //   12 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "397C738E78AADAE3")]
+    [InlineData(true, "65D09965640AAC39")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,

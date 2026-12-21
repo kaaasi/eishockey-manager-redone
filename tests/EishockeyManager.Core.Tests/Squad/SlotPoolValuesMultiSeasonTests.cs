@@ -127,7 +127,10 @@ public class SlotPoolValuesMultiSeasonTests
         // Saat 2 statt 5 – im Modus 4 zieht das Menü des Bundestrainers je WM-Tag den Faktor der Gehaltsforderung (Datei 0x555A3 →
         // 0x44E22, 0x44E3F), anderer Verlauf ab der ersten WM; bei 5 passiv kein abweichender Poolwert. Unter 1–16 erfüllen 2, 4, 7,
         // 8, 10, 13 und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 2);
+        // Saat 1 statt 2 – Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF), anderer Verlauf
+        // ab dem ersten 29. April; bei 2 passiv und aktiv kein abweichender Poolwert. Unter 1–16 erfüllen 1, 3–9, 11, 13 und 14
+        // die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 1);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

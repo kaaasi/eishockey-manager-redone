@@ -1,0 +1,66 @@
+using EishockeyManager.Core;
+using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
+
+namespace EishockeyManager.Core.Tests.Season;
+
+/// <summary>
+/// [ORIGINAL] Würfe der Werte Deutschlands ohne Bundestrainer (Datei 0x554FD, 0x5552A, 0x55557) nur am Markierungstag nach dem
+/// Hauptweg (13. April, Datei 0x553BB → 0x553FF → 0x554CF), nicht am 29. April: Die Markierung 255 am Ende der WM-Schleife
+/// springt bei Datei 0x55743 in den Saisonwechsel. Beleg Mitschnitt FILE84 Tag 1 (Referenz-Repo
+/// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>, 16.04. → 10.09.1994): Würfe nur Nr 751–756.
+/// </summary>
+public sealed class DeutschlandWuerfeSaisonwechselTests
+{
+    /// <summary><c>time(0)</c> von 09/10/1993 08:00:12 (Startuhr 08:00:10 + 2 s, analyse/dosbox-verlauf.md), auf 16 Bit.</summary>
+    private const int Seed = 0x6C4C;
+
+    /// <summary>
+    /// FILE84 (15.04.1994, Modus 4, zwei Manager, kein Bundestrainer) ab dem gemessenen Zustand vor Nr 750 bis zur neuen Saison:
+    /// Die Werte Deutschlands sind die der Würfe Nr 751–756 (Kondition/Technik Abwehr 92/88, Sturm 90/86), ein zweiter Wurf am
+    /// 29. April überschriebe sie.
+    /// </summary>
+    [GameDataFact]
+    public void File84_BisZurNeuenSaison_WerteDeutschlandsAusDenWuerfenNachDemLaden()
+    {
+        var game = GameState.ImportOriginal(
+            OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
+            ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
+            Seed);
+        Assert.Null(game.NationalCoach);
+        game.OriginalRandom.Restore(new OriginalRandomState(0x8B8C5DB3, 3_204_375));
+        // Abbruchzähler: FILE84 steht kurz vor dem 29. April.
+        for (var i = 0; i < 2000 && game.Phase != SeasonPhase.SeasonOver; i++)
+        {
+            game.Continue();
+            game.OnMainMenu(game.ActiveManager, isReturn: false);
+        }
+        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        game.StartNextSeason();
+
+        Assert.Null(game.NationalCoach);
+        Assert.Equal((92, 88, 90, 86), game.NationalRatings(NationalTeams.Germany));
+    }
+
+    /// <summary>
+    /// Synthetisch, Modus 4 ohne Bundestrainer: Vom 14. April bis zur neuen Saison zieht das Spiel keinen Wurf
+    /// random(84, 94) der Kondition Deutschlands (Datei 0x554FD).
+    /// </summary>
+    [Fact]
+    public void Modus4_NachDem13April_KeinWurfDeutschlands()
+    {
+        var game = TestGames.Create();
+        Assert.Equal(GameMode.Full, game.Mode);
+        TestSeason.RunThroughDay(game, SeasonCalendar.ClubSeasonEnd);
+        Assert.True(game.Day > SeasonCalendar.ClubSeasonEnd, $"Tag {game.Day}");
+        Assert.Null(game.NationalCoach); // Testverein nicht unter den ersten fünf, sonst wäre er Bundestrainer
+        var before = game.NationalRatings(NationalTeams.Germany);
+
+        // Abbruchzähler: vom 14. bis zum 29. April liegen 16 Tage.
+        for (var i = 0; i < 100 && game.Phase != SeasonPhase.SeasonOver; i++)
+            game.Continue();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+
+        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+    }
+}

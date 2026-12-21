@@ -120,7 +120,10 @@ public class SixthSkaterNationalTests
         // passiv und aktiv. Die Probe hängt an der Saat.
         // Saat 1 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 spielt der aktive Verein in Saison 4
         // nie ohne Torhüter. Unter 1–7 erfüllen 1, 6 und 7 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(1);
+        // Saat 3 statt 1 – Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF), anderer Verlauf
+        // ab dem ersten 29. April; bei 1 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen 3, 4, 6–9 und
+        // 14–16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(3);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

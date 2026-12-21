@@ -35,14 +35,15 @@ public sealed partial class GameState
 
     /// <summary>
     /// Spielwerte eines Nationalteams. [ORIGINAL] Ohne menschlichen Bundestrainer würfelt das Original die Werte
-    /// des eigenen Landes an jedem Tag mit Markierung 255 (13. und 29. April) neu aus (Datei 0x554CF):
+    /// des eigenen Landes am Markierungstag des Hauptwegs (13. April) neu aus (Datei 0x554CF; die Markierung 255 am Ende der WM-Schleife,
+    /// 29. April, führt bei Datei 0x55743 in den Saisonwechsel):
     /// Kondition random(84, 94), Technik random(79, 89), Form random(45, 55) – je Abwehr und Sturm. Bis dahin gelten
     /// die Werte aus DGROUP 0x4C4E (<see cref="NationalTeamRatings"/>).
     /// </summary>
     public (int ConditionDefense, int TechniqueDefense, int ConditionAttack, int TechniqueAttack) NationalRatings(int club) =>
         club == NationalTeams.Germany && _germanyRatings is { } r ? r : NationalTeamRatings.Of(club);
 
-    /// <summary>Tage mit Markierung 255: Werte des eigenen Landes neu auswürfeln, wenn es keinen Bundestrainer hat.</summary>
+    /// <summary>Markierungstag 13. April: Werte des eigenen Landes neu auswürfeln, wenn es keinen Bundestrainer hat.</summary>
     internal void RerollNationalRatings()
     {
         if (NationalCoach?.Nation == NationalTeams.Germany)

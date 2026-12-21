@@ -550,8 +550,11 @@ public class GameModeTests
     // WM-Schleife: neu ab der WM der ersten Saison – je WM-Tag ruft die Schleife das Menü des Bundestrainers (Datei 0x555A3 →
     // 0x44E22), dessen Anfang den Faktor der Gehaltsforderung random(85, 115) zieht (Datei 0x44E3F); anderer Zufallsverlauf ab
     // dem ersten Zug des Bundestrainers. Rückschaltprobe: ohne den Wurf alter Wert.
+    // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
+    // Saisons 1 und 2 unverändert, Rückschaltprobe: mit dem Wurf am 29. April alter Wert.
     internal const string Mode4Reference =
-        "WorldChampion=54,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=54,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|2526599,400000|WorldChampion=53,CupWinner=12,GermanChampion=4,EuropeanCupWinner=0|2937507,500000|WorldChampion=52,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|3389594,500000|WorldChampion=63,CupWinner=1,GermanChampion=1,EuropeanCupWinner=4|3592473,500000|R3165";
+        "WorldChampion=54,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=54,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|2526599,400000|WorldChampion=63,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2654563,500000|WorldChampion=55,CupWinner=3,GermanChampion=0,EuropeanCupWinner=0|2970239,400000|WorldChampion=52,CupWinner=3,GermanChampion=13,EuropeanCupWinner=0|3071925,400000|R9973";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)
