@@ -68,14 +68,14 @@ public sealed class LivePenaltyScreen : Screen
     /// <summary>[ORIGINAL] Zeile des Endergebnisses (Datei 0x3969F–0x39725).</summary>
     public static string ResultLine((int Home, int Away) goals) => $"{goals.Home} : {goals.Away}{AfterPenalties}";
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         // [ORIGINAL] 38h:118h wartet auf einen Mausklick (0x0B908); [REMAKE] Escape als Komfort des Remakes (wie im Hauptmenü).
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Clear(BorderColor);

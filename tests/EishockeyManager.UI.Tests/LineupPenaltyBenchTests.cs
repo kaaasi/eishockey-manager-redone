@@ -61,7 +61,7 @@ public sealed class LineupPenaltyBenchTests
         Assert.True(MatchEngine.PenaltyBoxMinutes(nation, boxed.Player) > 0);
 
         d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
-        var lineup = Assert.IsType<NationalLineupScreen>(d.Host.Current);
+        var lineup = Assert.IsType<NationalLineupScreen>(LiveIntervention.Current(d.Host));
         Assert.True(lineup.InMatch);
         var before = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         var row = coach.Rows.ToList().IndexOf(boxed.Player);

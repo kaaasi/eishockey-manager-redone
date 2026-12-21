@@ -336,7 +336,7 @@ public sealed class TorszeneDauerUiTests
         else
         {
             Assert.Equal(LiveMatchScreen.ClickResult.Crest, live.LastClick);
-            Assert.IsType<LineupScreen>(d.Host.Current);
+            Assert.IsType<LineupScreen>(LiveIntervention.Current(d.Host));
         }
     }
 

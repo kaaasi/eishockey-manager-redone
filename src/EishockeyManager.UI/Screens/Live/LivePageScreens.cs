@@ -98,7 +98,7 @@ public static class LivePageScreens
     public static IReadOnlyList<Screen> Create(ScreenHost host, Screen back, LiveMatchDay day, LivePage page, int minute,
         bool afterShootout = false)
     {
-        var game = host.Game!;
+        var game = host.View.Game;
         DebCupResult? ScoreOf(int left, int right) => Score(day, left, right, minute, afterShootout);
         // [ORIGINAL] Gruppenseiten zeigen Tore ohne Marken (0x31CD5, Datei 0x3255D–0x325D0).
         DebCupResult? LiveScore(int left, int right) => ScoreOf(left, right) is { } r ? r with { Dots = 0 } : null;
