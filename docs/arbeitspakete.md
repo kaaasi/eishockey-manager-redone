@@ -308,6 +308,8 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Dateien:** `UI/Screens/Live/**` ohne `LiveSession.cs`, `UI/Screens/MatchDayScreen.cs`, Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Live, LiveRechtsklick, LiveVerschraenkt, TorszeneDauer; Probe über einen Live-Spieltag mit
   Eingriff mit gleichen Zügen wie `main` (`RngTwinProbeTests`); Erstreview Opus 5.5.
+- **Status:** fertig, Erstreview offen (#1370). Eingriffe am Halt als je eine Aktion (`LiveIntervention.Act`, Abbruch über
+  `LiveRun.Abort`); `LiveTeam` steht nicht im Spielstand, gehört aber zur Transaktion des Tags (`analyse/p8-muster.md`).
 
 #### Spur `p8-rest` – Laden/Speichern, Start, Saisonende, Optionen (Welle 3)
 
