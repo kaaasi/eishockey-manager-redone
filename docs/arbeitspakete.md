@@ -293,7 +293,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Teile:** 1. Manager (`FinanceScreen`, `FinanceBookScreen`, `AdvertisingScreen`, `StadiumScreen`, `InboxScreen`).
   2. Team (`TacticsScreen`, `LineupScreen`, `ContractsScreen` samt `ContractDialog`). 3. Transfer (`TransferScreen`,
   `TransferDialog`), Architekturtest der Gruppe, Abläufe bytegleich.
-- **Status:** in Arbeit (Claude Code, Opus 5.5).
+- **Status:** Teile 1–3 fertig (#1369), Erstreview offen.
 
 #### Spur `p8-wettbewerbe` – Wettbewerbe und Statistik (Welle 3)
 
