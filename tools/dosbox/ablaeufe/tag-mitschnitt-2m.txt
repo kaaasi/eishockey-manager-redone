@@ -1,0 +1,11 @@
+# Mitschnitt eines Tags bei zwei Managern im Hot-Seat (ablauf.ps1 -Mitschnitt), sonst wie tag-mitschnitt: Zustände nach dem Laden
+# und nach dem Tag, danach sichern (Bytegleichheit mit dem Verlauf von tage-sichern.ps1 -Ablauf tag-sichern-2m prüfen).
+zustand geladen
+weiter             # Manager 0: Tag weiter (Hauptmenü von Manager 1)
+weiter             # Manager 1: Tag weiter → Tagesablauf (schließt vorher ggf. seine Meldung)
+film tagesablauf 300
+seiten tag 80
+warte Hauptmenue
+pause 1000
+zustand tag
+sichern tag

@@ -1,0 +1,8 @@
+# Ein Tag weiter und sichern bei zwei Managern im Hot-Seat (Manager 0 am Zug, z. B. FILE84 und die Tage danach): Baustein von
+# tage-sichern.ps1 -Ablauf tag-sichern-2m. Am Saisonwechsel beantwortet „seiten“ jede Vertragsverhandlung mit „Mach ich!“
+# (Kaderlisten beider Manager, je Spieler mit auslaufendem Vertrag ein Fenster). Gesichert wird im Hauptmenü von Manager 0.
+weiter             # Manager 0: Tag weiter (Hauptmenü von Manager 1)
+weiter             # Manager 1: Tag weiter → Tagesablauf (schließt vorher ggf. seine Meldung)
+film tagesablauf 300
+seiten tag 80      # Seiten nach dem Tag bis zum Hauptmenü (Saisonwechsel: rund 30)
+sichern tag

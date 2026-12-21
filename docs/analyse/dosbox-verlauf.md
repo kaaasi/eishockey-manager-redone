@@ -1,8 +1,75 @@
-# Verlaufsvergleich Original/Remake mit fester DOS-Uhr (Runden 31–32, Spur `dosbox-verlauf`, P9-Ausbau)
+# Verlaufsvergleich Original/Remake mit fester DOS-Uhr (Runden 31–33, Spuren `dosbox-verlauf` und `dosbox-saison`, P9-Ausbau)
 
 Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DOSBox Staging 0.83.1). **Teil 1** (Runde 31,
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
+
+## Verlauf Saisonwechsel (Runde 33, Spur `dosbox-saison`, R33-D4 = A)
+
+Stand 21.12.2026, lokale Claude-Code-Session auf JK-NUC6CAY, Läufe direkt aus der Sitzung (`--noconsole`, #1335). Ablage:
+Referenz-Repo `original/spielstaende/verlauf/file84/` und `verlauf/file80-weltkugel/` (kaaasi/eishockey-manager-referenz#62).
+
+**Ausgangsstand FILE84:** Hot-Seat, zwei Manager, Modus 4, Manager 0 am Zug, 15.04.1994 (Markierungstag: das Original zählt beim
+Laden auf den 16.04. weiter und rechnet dabei einen Tag samt Tagesabschluss). Ablauf je Tag `tag-sichern-2m`: zweimal
+`weiter` (Vereinslogo des Managers am Zug, bis es wirkt), Tagesablauf, Seiten; die Vertragsverhandlungen des Saisonwechsels
+(Kölner 1, Weißwasser 22) nimmt `seiten` mit „Mach ich!“ an. Tag 1 ist der Saisonwechsel (16.04. → So 10.09.1994: WM-Schleife,
+Saisonende, Saisonwechsel), Tag 2–6 die ersten Tage der Saison 1994/95 bis zum 24.09. (mehr als 3 Spieltage).
+
+**Wiederholbarkeit:** Lauf B: TAG01 bytegleich, TAG02–TAG06 nur in Satz-Enden des Nachrichtenblocks D294 anders (Bytes hinter
+dem Text, „ungedeutet“, +0x4E–0x56). Ein dritter Lauf von Tag 2 ergab dort einen dritten Wert: Speicherreste des Originals,
+die von der Laufzeit abhängen. Alle gedeuteten Felder und alle Zustände der Zufallsströme sind in allen Läufen gleich; die
+Stände des Originals sind damit inhaltlich reproduzierbar, aber nicht bytegleich.
+
+**Abgleich mit dem Remake** (`verlauf-remake.ps1 -Modus einzeln`, Spielcode `main` `9185f5e8`), Zustände des Originals aus
+`original-zustand/zustand.txt`, Zugzahlen des Originals aus den Mitschnitten (Tag 1 und 2). Der Ablageordner `remake-90602ebf/` im
+Referenz-Repo ist nach einem lokalen Commit vor dem Rebase benannt; der Spielcode ist `9185f5e8` plus das Szenario
+`verlauf-tag` aus diesem PR (der Head erzeugt die Zugprotokolle Tag 1 und 2 zeilengleich):
+
+| Tag | Datum | rand-Züge Original / Remake | lrandom-Züge Original / Remake | rand nach dem Laden O / R | rand nach dem Tag O / R | lrandom nach dem Tag O / R | Felder | neu | Rundreise |
+|---:|---|---:|---:|---|---|---|---:|---:|---:|
+| 1 | 10.09.1994 | 15.838 / 14.477 | 2.425 / 2.192 | `0x8B8C5DB3` / `0xB577B4DE` | `0x0311BF45` / `0x0A03D756` | 1.277.975 / 1.188.119 | 2.005 | 2.001 | 111 |
+| 2 | 13.09. | 3.377 / 3.272 | 27.914 / 27.914 | `0xB7F391E9` / gleich | `0x976F9D0E` / `0xDEC0F541` | 1.413.143 / gleich | 260 | 260 | 0 |
+| 3 | 17.09. | – / 3.070 | – / 28.125 | gleich | `0x5675DAA9` / `0x9B41830B` | 1.604.375 / gleich | 356 | 356 | 0 |
+| 4 | 20.09. | – / 3.126 | – / 27.661 | gleich | `0x37C5793D` / `0xFC906EF3` | 1.419.287 / gleich | 253 | 253 | 0 |
+| 5 | 22.09. | – / 1.850 | – / 27.376 | gleich | `0x63CAFE46` / `0xFB49D43F` | 646.167 / gleich | 203 | 203 | 0 |
+| 6 | 24.09. | – / 2.535 | – / 8.907 | gleich | `0x614EBFD8` / `0x6E34D420` | 2.191.127 / 2.418.199 | 534 | 533 | 1 |
+
+lrandom nach dem Laden an allen Tagen beidseitig 3.204.375. Rundreise Tag 1 (FILE84 laden, ohne Tag exportieren): 111 Felder,
+erwartet, weil das Laden am Markierungstag schon einen Tag rechnet (Kursverlauf, Tageszähler, Tag, Zinskonto, Nachrichten). Rundreise
+Tag 6 (TAG05 vom 22.09. laden, ohne Tag exportieren): 1 Byte, Europapokal-Kopf 0x7B0 (Runden +0x4, ungedeutet) 00 → 01;
+Import/Export des Remake ändern es, TAG04 hat keine Abweichung. Deshalb ist es an Tag 6 nicht „neu“ (534 → 533); Befund #1362
+an Spur `verlauf-saison-fix`.
+
+**Erste Abweichungen (Ursachen, die Felder dahinter sind Folgen):**
+
+- **Börsentag je Manager (#1355, P3):** Das Original rechnet den Börsentag 0x5784A im Tagesabschluss **jedes** Managers, das
+  Remake nach der Entscheidung #188 nur einmal je Kalendertag. Tag 2: die ersten 2.459 rand-Züge (Jugend, Spieltag, Baufirmen
+  von Manager 0) und alle 27.914 lrandom-Züge sind nach Strom, Grenzen und Ergebnis gleich; Zug 2.460 ist im Original
+  `rand(0, 400)` an 0x579B2 (Börse bei Manager 0), im Remake schon die Werbebewertung. Beim Laden von FILE84 fehlen dem Remake
+  dadurch 21 rand-Züge (Zustand nach dem Laden = Original vor Nr 729). An Tag 3–6 ist es dasselbe Muster (Kursverlauf D0F4,
+  Basiswert 01FD und Kurstendenz A891/A895 an jedem Tag vorn). Mit zwei Managern belegt ein Verlauf deshalb nur den Tag bis
+  zum ersten Tagesabschluss; Optionen in #1355.
+- **Würfe Deutschland nach dem Laden am Markierungstag (#1354, P2):** Tag 1 zieht das Original nach dem Menü der WM-Schleife
+  (0x44E3F) sofort die sechs Würfe 0x554FD/0x5552A/0x55557 und spielt danach die WM; das Remake würfelt erst nach den
+  WM-Spielen (29.04.). Die lrandom-Folge der WM ist bis Zug 155 gleich, dann andere Grenzen (Folge der Länderwerte). Hängt mit
+  #1331 (WM-Schleife nach dem Laden) zusammen.
+- Feldgruppen Tag 1 (neu): Spielerpool 541, Vereinssätze 456, Kopf-an-Kopf 393, Tabellensätze 194, Werbeangebote 183,
+  Kursverlauf 79, Kaderplätze 62, Nachrichten 32, Gruppenpaarungen 14, sonst ≤ 11. Tag 2–6 vor allem Kursverlauf, Nachrichten,
+  Kaderplätze (Tendenz, Stärken, Marktwerte), an Tag 6 zusätzlich Vereinssätze und DEB-Pokal. Einzeln bewertbar sind sie erst,
+  wenn die beiden Ursachen oben behoben oder für den Vergleich ausgeschaltet sind; keine eigenen Issues je Feld.
+
+**Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
+14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:
+in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug
+0x44E3F, **keine Würfe an 0x554FD–0x55557**; rand danach `0x1C85A748`, lrandom 3.204.375. Einen Menüstand vom 13. oder 29.04.
+gibt es im Modus 1 nicht: jedes „Tag weiter“ geht dort zwei Kalendertage weiter (14., 16., … 28.04.), dann auf den 14.04.1995,
+wo das Datum stehen bleibt (das Remake rückt dort vor: #1360). Ob ein solcher Stand die Würfe beim Laden zöge, lässt sich mit diesem Weg nicht messen.
+
+**Werkzeug:** `ablauf.ps1` mit Schritt `weiter` (Hot-Seat-Abgabe mit Wiederholung bei verlorenem Klick), Annahme der
+Vertragsverhandlung in `seiten` (`Find-EmNegotiation`), Fensterbild, wenn der Debugger-Build kein DOSBox-Foto schreibt;
+Abläufe `tag-sichern-2m`, `tag-zustand-2m`, `tag-mitschnitt-2m`, `laden-zustand`. Szenario `verlauf-tag`: bei Hot-Seat
+gibt „Tag weiter“ zuerst nur an den nächsten Manager ab; das Szenario klickt weiter, bis sich das Datum ändert, und nimmt
+Vertragsverlängerungen wie „Mach ich!“ an. Laufzeit der Mitschnitte: Tag 1 20 min, Tag 2 25 min.
 
 ## Ergebnis Teil 3 (Runde 32, Abnahme R32-D4 = A)
 
@@ -48,7 +115,7 @@ anders, Verschlüsselung mit neuem Schlüssel), inhaltlich gleich.
 - Laufzeit: je Modus rund 3 min (8 Tage samt Rundreise).
 
 Ablage: Referenz-Repo `original/spielstaende/verlauf/file52/remake-ce7beede/einzeln|kette/` (kaaasi/eishockey-manager-referenz#60):
-`vergleich.txt`, je Tag Export, `diff.txt`, `neu.txt`, `rundreise.txt`, `zuege.txt.gz`, in `einzeln/` dazu `abgleich.md`.
+`vergleich.txt`, je Tag (`tagNN/`) Export, `diff.txt`, `neu.txt`, `rundreise.txt`, `zuege.txt.gz`, in `einzeln/tagNN/` dazu `abgleich.md`.
 
 Was ein späterer Harness (R32-D1 Variante A) noch brächte: dieser Vergleich deckt nur FILE52 im September/Oktober 1993 ab;
 Saisonwechsel und weitere Stände braucht der nächste Verlauf (R32-D4 Variante D, Runde 33).

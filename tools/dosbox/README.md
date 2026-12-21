@@ -14,6 +14,12 @@ Klicken von Hand. Bericht mit Laufzeiten und Grenzen: [docs/analyse/dosbox-probe
 - Spielstand mit DOS-Namen 8.3 (z. B. `EXPORT44.HOK`).
 - **Während des Laufs Maus und Tastatur nicht anfassen** und kein Fenster in den Vordergrund holen: Das Skript spielt Maus
   und Tasten per `SendInput` ein, das DOSBox-Fenster muss vorn bleiben (verliert es den Fokus, bricht der Lauf mit Meldung ab).
+- **Aus einem eigenen PowerShell-Fenster starten**, das der Nutzer selbst geöffnet hat. Aus einem Agenten (z. B. Claude Code,
+  auch über dessen Terminal-Bereich) greift die Vordergrundsperre von Windows: DOSBox kommt nicht nach vorn, der Lauf bricht
+  mit „Fokus verloren“ ab. Agenten geben den fertigen Befehl aus, der Nutzer startet ihn.
+- `Start-EmGame` startet `dosbox.exe` mit `--noconsole` (ohne Log-Konsole; sie läge sonst vorn oder würde als Spielfenster
+  genommen) und nimmt als Spielfenster das sichtbare Fenster des Prozesses außer der Konsole, sobald es eine Client-Fläche hat
+  und 0,5 s besteht. Der Debugger-Build (`-Mitschnitt`) behält die Konsole, dort läuft der Debugger.
 
 ## Aufruf
 
@@ -78,10 +84,11 @@ Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in 
 | `pause MS` | feste Wartezeit |
 | `taste HEX` | Taste per Scancode (z. B. `1C` = Eingabe) |
 | `foto NAME` | DOSBox-Bildschirmfoto als `NAME.png` (Zeiger vorher aus dem Bild) |
-| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“); bleibt die Frage 30 s stehen (mit `-Schreiber` verpasst das Spiel einen kurzen Klick), drückt sie bis zu zweimal länger |
+| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“); bleibt die Frage 30 s stehen (mit `-Schreiber` verpasst das Spiel einen kurzen Klick), drückt sie bis zu zweimal länger; eine Vertragsverhandlung des Saisonwechsels (blaues Fenster mit Titelzeile, `Find-EmNegotiation`) nimmt sie mit „Mach ich!“ an (Klick wiederholt, solange das Bild 20 s gleich bleibt); schreibt DOSBox kein Bildschirmfoto (Debugger-Build), nimmt sie das Fensterbild |
 | `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
 | `zustand NAME` | Sitzungskennung DGROUP 0x2C4, rand 0x5984 und lrandom 0xE017 aus dem Speicher von DOSBox lesen (nur lesen, wie `srand-probe.ps1`), Zeile `NAME` in `zustand.txt` |
 | `sichern NAME` | im Hauptmenü „Laden/Sichern“ → Platz D → „Ach bitte!“, gesicherten Stand als `NAME.HOK` in den Ausgabeordner kopieren |
+| `weiter` | Hot-Seat: Vereinslogo („Tag weiter“) des Managers am Zug klicken, bis es wirkt (Spiel rechnet, anderer Manager in der Infoleiste oder anderer Bildschirm als das Hauptmenü); verlorene Klicks bis zu viermal wiederholt |
 
 Vorhandene Abläufe:
 
@@ -96,6 +103,8 @@ Vorhandene Abläufe:
 | `pixel-manager`, `pixel-mannschaft`, `pixel-statistiken`, `pixel-tabellen`, `pixel-paarungen`, `pixel-staerken`, `pixel-gemischtes` | Pixelabgleich (FILE85): je große Kachel alle kleinen Kacheln, jede Seite ein Foto, zurück per Rechtsklick (Bildmitte; „Mannschaft“ unter der Liste bei 120 \| 232, „Neuer“ über „Los jetzt!“); `pixel-manager` fotografiert zuerst das Hauptmenü, `pixel-gemischtes` zuletzt die Frage von „und tschüß…“. Gegenstück im Remake: Szenario `pixel-file85`, Vergleich `tools/pixelvergleich.py`, Bericht `docs/analyse/dosbox-pixel.md` |
 | `tag-sichern` | „Tag weiter“, Tagesablauf, Seiten, `sichern tag`: ein Tag von `tage-sichern.ps1` (Stände mit einem Manager) |
 | `tag-zustand` | wie `tag-sichern`, aber statt zu sichern `zustand geladen` vor und `zustand tag` nach dem Tag (Gegenstück zum Zustand des Remakes in `verlauf-remake.ps1`) |
+| `tag-sichern-2m`, `tag-zustand-2m`, `tag-mitschnitt-2m` | wie `tag-sichern`, `tag-zustand`, `tag-mitschnitt` für Hot-Seat mit zwei Managern (Manager 0 am Zug, z. B. FILE84): zweimal `weiter`, Vertragsverhandlungen des Saisonwechsels mit „Mach ich!“ |
+| `laden-zustand` | nur laden, `zustand geladen` im ersten Hauptmenü; mit `-Mitschnitt` alle Züge bis dorthin |
 | `pixel-saisonende` | Saisonende-Fenster aus A706 (wie `saisonwechsel-sichern` bis zur Pokalfrage, ohne Sichern), feste Schritte mit 2,5 s Pause nach jedem Rechtsklick |
 
 Die Spieltagsabläufe klicken das Vereinslogo **einmal**: Sie sind für Stände gedacht, in denen danach der Tag läuft (z. B.
@@ -200,7 +209,9 @@ prüft die Ketten beider Ströme, ordnet jeden Zug einem Schritt der Tagesfunkti
 (`--funktion`, Vorgabe 0x36B5D, 0x3F833, 0x39DEC, 0x3ED01). `zuege-abgleich.py` vergleicht je Bereich des Remakes die Folge
 (Strom, Grenzen) und die Ergebnisse. Halte, deren Stapel nicht ab dem Rücksprung gelesen wurde (vor dem Rücksprung steht kein `call far` zu
 `random`/`lrandom`), korrigiert der Auswerter (Rücksprung 1–3 Wörter weiter oder Stelle aus dem Nachfolger) und listet sie unter
-„Halte mit verschobenem Stapel“; der Treiber prüft dasselbe schon bei der Aufnahme. `zugkarte-spalte.py <mitschnitt-ordner>`
+„Halte mit verschobenem Stapel“; der Treiber prüft dasselbe schon bei der Aufnahme. Gelingt keine Korrektur, verwirft der
+Auswerter die Stelle (Zeile „ohne Korrektur“, zählt als ohne Abbildung); Probe ohne Originaldaten:
+`py -3 -I tools\dosbox\mitschnitt-auswerten-probe.py`. `zugkarte-spalte.py <mitschnitt-ordner>`
 trägt die Züge je Stelle und Tag als Spalte `dosbox_tag1_8` in `docs/analyse/zufall-zugkarte.csv` ein (nach jedem Lauf von
 `zugkarte.py`; `--pruefen` nur prüfen). Mitschnitte enthalten Spielinhalt (Codebytes, Zustände): nur ins Referenz-Repo
 (`original/spielstaende/verlauf/file52/mitschnitt/`).

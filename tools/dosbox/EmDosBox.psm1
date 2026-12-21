@@ -30,7 +30,9 @@ public static class EmWin {
   public static uint ProcessOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return p; }
   delegate bool EnumProc(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
-  // Sichtbares Fenster des Prozesses, dessen Titel nicht 'skip' ist (Debugger-Build: Spielfenster neben dem Debugger „PDCurses“).
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+  // Sichtbares Fenster des Prozesses, dessen Titel nicht 'skip' ist und das kein Konsolenfenster ist (Debugger-Build:
+  // Spielfenster neben dem Debugger „PDCurses“ in der Konsole, deren Titel vor dem ersten Einbruch der Pfad von DOSBox ist).
   public static IntPtr WindowOf(int pid, string skip) {
     IntPtr found = IntPtr.Zero;
     EnumWindows((h, l) => {
@@ -38,6 +40,8 @@ public static class EmWin {
       if (p != (uint)pid || !IsWindowVisible(h)) return true;
       var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256);
       if (sb.Length == 0 || sb.ToString() == skip) return true;
+      var cl = new System.Text.StringBuilder(256); GetClassName(h, cl, 256);
+      if (cl.ToString() == "ConsoleWindowClass") return true;
       found = h; return false;
     }, IntPtr.Zero);
     return found;
@@ -327,6 +331,24 @@ function Get-EmScreen([int[]]$Frame) {
     $null
 }
 
+# Fenster „Vertragsverhandlung“ (Saisonwechsel, Kaderliste dahinter): Rahmen ab x = 3, Höhe je nach Spielerzeile. Erkannt an
+# der oberen Kante (Fensterbild 0x81A6CE, im DOSBox-Foto 0x92B2C2, über die ganze Breite) und am Titel (Fensterbild 0xA09581,
+# Foto 0xB2A282) 5–13 Zeilen darunter; erwartet ein Bild von Get-EmFrame. Rückgabe: y der Kante
+# oder -1. „Mach ich!“ liegt bei (38 | y + 56), „Abbruch“ bei (117 | y + 56) (vermessen am Original, Bild 320 × 240).
+function Find-EmNegotiation([int[]]$Frame) {
+    for ($y = 0; $y -lt 180; $y++) {
+        $edge = $true
+        for ($x = 6; $x -le 158; $x += 8) { if (-not (Test-EmColor $Frame[$y * 320 + $x] 0x81A6CE)) { $edge = $false; break } }
+        if (-not $edge) { continue }
+        $title = 0
+        for ($t = $y + 5; $t -le $y + 13; $t++) {
+            for ($x = 20; $x -le 160; $x++) { if (Test-EmColor $Frame[$t * 320 + $x] 0xA09581) { $title++ } }
+        }
+        if ($title -ge 40) { return $y }
+    }
+    -1
+}
+
 # Wartet, bis einer der Bildschirme erscheint; gibt dessen Namen zurück oder wirft nach Ablauf.
 # Mitschnitt im Debugger (mitschnitt.ps1): Jeder Halt friert die Emulation ein, ein Tag läuft dann viele Minuten. Solange
 # der Treiber Halte meldet (Zähler in der Statusdatei ändert sich), gilt das Spiel als beschäftigt: Wartezeiten laufen nicht
@@ -496,14 +518,26 @@ function Start-EmGame {
         Set-Content -Encoding ascii "$Run\em.conf"
 
     & $Log 'DOSBox starten'
-    $proc = Start-Process $DosBox -ArgumentList "--noprimaryconf --nolocalconf --conf `"$Run\em.conf`"" -PassThru
+    # Ohne Debugger kein Log-Konsolenfenster (--noconsole): Mit Windows Terminal als Standardterminal läge es vorn („Fokus
+    # verloren“), mit dem Konsolenhost wäre es MainWindowHandle statt des Spielfensters. Der Debugger-Build braucht die
+    # Konsole: dort läuft der Debugger („PDCurses“).
+    $dosArgs = "--noprimaryconf --nolocalconf --conf `"$Run\em.conf`""
+    if (-not $Debugger) { $dosArgs = "--noconsole $dosArgs" }
+    $proc = Start-Process $DosBox -ArgumentList $dosArgs -PassThru
     $State.Proc = $proc
     if ($OnStart) { & $OnStart $proc }
+    # Spielfenster: sichtbares Fenster des Prozesses außer dem Debugger, erst mit Client-Fläche > 0 und 0,5 s unverändert. SDL
+    # legt das Fenster beim Start neu an; ein zu früh genommenes hat Größe 0 (Fensterbild scheitert) oder verschwindet.
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    $h = [IntPtr]::Zero
+    $h = [IntPtr]::Zero; $seen = [IntPtr]::Zero; $since = [Diagnostics.Stopwatch]::StartNew()
     while ($h -eq 0 -and $sw.Elapsed.TotalSeconds -lt 20) {
-        Start-Sleep -Milliseconds 200; $proc.Refresh()
-        $h = if ($Debugger) { [EmWin]::WindowOf($proc.Id, 'PDCurses') } else { $proc.MainWindowHandle }
+        Start-Sleep -Milliseconds 200
+        if ($proc.HasExited) { throw "DOSBox beendet sich beim Start (Rückgabe $($proc.ExitCode))" }
+        $w = [EmWin]::WindowOf($proc.Id, 'PDCurses')
+        $r = New-Object EmWin+RECT
+        if ($w -eq 0 -or -not [EmWin]::GetClientRect($w, [ref]$r) -or $r.R -le 0 -or $r.B -le 0) { $w = [IntPtr]::Zero }
+        if ($w -ne $seen) { $seen = $w; $since.Restart() }
+        elseif ($w -ne 0 -and $since.ElapsedMilliseconds -ge 500) { $h = $w }
     }
     if ($Debugger -and $h -ne 0) {
         [EmWin]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 300
