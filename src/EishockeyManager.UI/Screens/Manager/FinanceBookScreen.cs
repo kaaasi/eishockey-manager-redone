@@ -24,16 +24,17 @@ public sealed class FinanceBookScreen : Screen
 
     public FinanceBookScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        // Der Bildschirm darunter über den Übergangsweg, damit er gleich zeichnet, ob er schon umgestellt ist oder nicht.
         _back.Draw(s);
-        var game = Host.Game!;
+        var game = view.Game;
         var book = game.Finance(game.ActiveManager).Book;
         var mini = Assets.Mini;
 
