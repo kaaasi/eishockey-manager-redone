@@ -61,20 +61,19 @@ public sealed class StrengthScreen : Screen
         _ => "Länderteams",
     }) + " - " + View;
 
-    public IReadOnlyList<StrengthRow> Rows
+    public IReadOnlyList<StrengthRow> Rows => RowsIn(Host.Game);
+
+    private IReadOnlyList<StrengthRow> RowsIn(GameState? game)
     {
-        get
-        {
-            if (Host.Game is not { } game)
-                return [];
-            // [ORIGINAL] Ausgangsfolge = Satzfolge der Liga (DGROUP 0x7C0 + Liga ff.) bzw. der Länder (Sätze 52–63 in WM-Folge),
-            // dann Tauschsortierung (Datei 0x51429–0x515A1).
-            var clubs = _league is { } league
-                ? game.LeagueSlots(league).Select(i => game.Clubs[i])
-                : (game.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
-                    .Where(i => i < game.Clubs.Count).Select(i => game.Clubs[i]);
-            return StrengthTable.Compute(game, clubs, View, exchangeSort: true);
-        }
+        if (game is null)
+            return [];
+        // [ORIGINAL] Ausgangsfolge = Satzfolge der Liga (DGROUP 0x7C0 + Liga ff.) bzw. der Länder (Sätze 52–63 in WM-Folge),
+        // dann Tauschsortierung (Datei 0x51429–0x515A1).
+        var clubs = _league is { } league
+            ? game.LeagueSlots(league).Select(i => game.Clubs[i])
+            : (game.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
+                .Where(i => i < game.Clubs.Count).Select(i => game.Clubs[i]);
+        return StrengthTable.Compute(game, clubs, View, exchangeSort: true);
     }
 
     /// <summary>
@@ -136,7 +135,7 @@ public sealed class StrengthScreen : Screen
         var managers = view.GameOrNull?.Managers.Select(m => m.ClubIndex).ToHashSet() ?? [];
         if (view.GameOrNull?.NationalCoach is not null)
             managers.Add(NationalTeams.Germany);
-        var rows = Rows;
+        var rows = RowsIn(view.GameOrNull);
         const string gap = "            ";
         for (var n = 0; n < rows.Count; n++)
         {

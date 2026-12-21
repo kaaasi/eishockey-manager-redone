@@ -105,23 +105,22 @@ public sealed class CupPairingsScreen : Screen
     public string GroupButtonText => "Gruppe " + (2 - Group);
 
     /// <summary>Begegnungen des angezeigten Spieltags: Paarungen der Gruppe, Tore aus den Ergebnissen.</summary>
-    public IReadOnlyList<CupPairingRow> Rows
+    public IReadOnlyList<CupPairingRow> Rows => RowsIn(Host.Game);
+
+    private IReadOnlyList<CupPairingRow> RowsIn(GameState? game)
     {
-        get
+        if (_fixed is not null)
+            return _fixed;
+        if (game?.WorldCup?.Groups.ElementAtOrDefault(Group) is not { } group)
+            return [];
+        return group.Pairings(Day).Select(p =>
         {
-            if (_fixed is not null)
-                return _fixed;
-            if (Host.Game?.WorldCup?.Groups.ElementAtOrDefault(Group) is not { } group)
-                return [];
-            return group.Pairings(Day).Select(p =>
-            {
-                var r = group.Results.FirstOrDefault(m => m.Home == p.Home && m.Away == p.Away);
-                return new CupPairingRow(p.Home, p.Away, r?.HomeGoals ?? 0, r?.AwayGoals ?? 0);
-            }).ToList();
-        }
+            var r = group.Results.FirstOrDefault(m => m.Home == p.Home && m.Away == p.Away);
+            return new CupPairingRow(p.Home, p.Away, r?.HomeGoals ?? 0, r?.AwayGoals ?? 0);
+        }).ToList();
     }
 
-    private bool Trophies => _trophies ?? Host.Game is not { NationalCoachMenu: true };
+    private bool TrophiesIn(GameState? game) => _trophies ?? game is not { NationalCoachMenu: true };
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -152,12 +151,12 @@ public sealed class CupPairingsScreen : Screen
 
     public override void Draw(Surface s, GameView view)
     {
-        DrawScreen(s);
+        DrawScreen(s, view.GameOrNull);
         if (view.GameOrNull is { } game)
             _info.Draw(s, Assets, game);
     }
 
-    private void DrawScreen(Surface s)
+    private void DrawScreen(Surface s, GameState? game)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -174,7 +173,7 @@ public sealed class CupPairingsScreen : Screen
             s.Blit(arrows, RightArrow, 244, 195);
         }
 
-        if (Trophies)
+        if (TrophiesIn(game))
         {
             var trophies = Assets.Image(EuropeanCupScreen.TrophyGraphic);
             s.Blit(trophies, TrophySource, 29, 10);
@@ -186,10 +185,10 @@ public sealed class CupPairingsScreen : Screen
         CompetitionWidgets.Centered(s, bold, 0, 319, 30, Title, Colors.White, DebCupDrawScreen.TitleShadow);
         s.HLine(27, 33, 292 - 27 + 1, Colors.White);
 
-        if (Host.Game is not { } game)
+        if (game is null)
             return;
         var managed = game.NationalCoach?.Nation;
-        var rows = Rows;
+        var rows = RowsIn(game);
         for (var k = 0; k < rows.Count && k < 3; k++)
         {
             var y = FirstBoxY + BoxPitch * k;

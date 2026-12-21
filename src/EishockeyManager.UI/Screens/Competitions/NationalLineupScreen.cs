@@ -101,7 +101,7 @@ public sealed class NationalLineupScreen : Screen
         switch (InMatch ? "" : input.Text.ToUpperInvariant())
         {
             case "C":
-                actions.Do(_ => coach.ClearFormation());
+                actions.Do(game => game.NationalCoach!.ClearFormation());
                 return;
         }
 
@@ -129,9 +129,10 @@ public sealed class NationalLineupScreen : Screen
         }
         var selected = _selectedLine;
         var right = input.RightClick;
-        var result = actions.Do(_ => InMatch
-            ? coach.ClickPlayerInMatch(player, ref selected, right, NationClub(coach))
-            : coach.ClickPlayer(player, ref selected, right));
+        var nationClub = NationClub(coach);
+        var result = actions.Do(game => InMatch
+            ? game.NationalCoach!.ClickPlayerInMatch(player, ref selected, right, nationClub)
+            : game.NationalCoach!.ClickPlayer(player, ref selected, right));
         _selectedLine = selected;
         Report(result);
     }
@@ -152,16 +153,16 @@ public sealed class NationalLineupScreen : Screen
         var wasAuto = coach.AutoLineupEnabled;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(coach, placed) > 0) // K2: Strafbank im Spiel
         {
-            actions.Do(_ => coach.SwitchOffAutoLineup());
+            actions.Do(game => game.NationalCoach!.SwitchOffAutoLineup());
             _message.ShowShort("Spieler ist", "noch gesperrt !"); // ersetzt die Kurzmeldung davor
             return;
         }
-        actions.Do(_ =>
+        actions.Do(game =>
         {
             if (InMatch)
-                coach.ClearSlotInMatch(slot); // [ORIGINAL] Datei 0x40CFD: im Spiel bleibt der Spieler eingesetzt
+                game.NationalCoach!.ClearSlotInMatch(slot); // [ORIGINAL] Datei 0x40CFD: im Spiel bleibt der Spieler eingesetzt
             else
-                coach.ClearSlot(slot);
+                game.NationalCoach!.ClearSlot(slot);
         });
         if (wasAuto)
             _message.ShowShort("Auto-Aufstellung", "ist deaktiviert !");
