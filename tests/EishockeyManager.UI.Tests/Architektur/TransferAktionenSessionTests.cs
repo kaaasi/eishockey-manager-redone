@@ -115,6 +115,29 @@ public sealed class TransferAktionenSessionTests
     }
 
     /// <summary>
+    /// Altstand vor A380 (Spieler auf dem Markt steht noch im Kader): Klick auf ihn öffnet „Verkaufen“ mit dem Markt-Platz,
+    /// „Behalten“ holt ihn vom Markt (eine Aktion).
+    /// </summary>
+    [Fact]
+    public void Behalten_AltstandUeberSession()
+    {
+        var (host, screen) = Open(NewGame());
+        var game = host.Game!;
+        var player = Sellable(host);
+        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.ActiveManager, player));
+        OwnClub(host).Players.Add(player); // Altstand: weiter im Kader
+        var listing = game.TransferMarket.ListingOf(player);
+        Assert.NotNull(listing);
+
+        OneAction(host, SquadRow(host, player), changes: false);
+        Assert.Same(listing, screen.Dialog?.Listing);
+        OneAction(host, Cancel(screen.Dialog!));
+
+        Assert.Null(host.Game!.TransferMarket.ListingOf(player));
+        Assert.Contains(OwnClub(host).Players, p => p.Id == player.Id);
+    }
+
+    /// <summary>
     /// Gebot eines Vereins auf den eigenen Markt-Platz: Anklicken würfelt die Höhe (eine Aktion), Annehmen bzw. Ablehnen ist eine
     /// weitere. Das Gebot entsteht im Tagesablauf (Zeitleiste, Abbruch nach 500 Tagen).
     /// </summary>
