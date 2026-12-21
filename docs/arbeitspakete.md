@@ -261,7 +261,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Risiko:** Getter werfen bei `null` (F4 A) – Spielstände ohne angelegte Daten (z. B. `FinanceData`) legt `SaveGame.Reader`
   beim Laden an (bis v1.0 dürfen Spielstände inkompatibel werden, R30-D1 = C).
 - **Abnahme:** feste Abnahme; die zwei neuen Tests rot vor dem Umbau (bzw. Rückschaltprobe); #1349 erledigt; Erstreview Opus 5.5.
-- **Status:** Teil 1 in Arbeit (Claude Code, Draft-PR, Branch `paket/p8-kern`).
+- **Status:** Teile 1–3 fertig (#1363, Draft); Teil 4 offen (Fortsetzung 1).
 
 #### Spur `p8-team` – Team und Manager (Welle 3)
 
