@@ -60,7 +60,7 @@ public class SeasonEndEventsAccountTests
         // Datei 0x349E3); unter 1–18 erfüllen 3–7, 9, 11, 15, 16 und 18 die Vorbedingung. Die Probe hängt an der Saat.
         // Saat 2 statt 3 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
         // WM-Schleife; unter 2–5 und 7 erfüllen 2, 4 und 5 die Vorbedingung.
-        // Saat 4 statt 2 – „auto“ wählt den WM-Kader nach den Poolwerten (Datei 0x3CC01), anderer Verlauf der WM; unter 2–5 erfüllen 4
+        // Saat 4: „auto“ wählt den WM-Kader nach den Poolwerten (Datei 0x3CC01), das bestimmt den Verlauf der WM; unter 2–5 erfüllen 4
         // und 5 die Vorbedingung.
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 4);
         Assert.NotNull(game.NationalCoach);
