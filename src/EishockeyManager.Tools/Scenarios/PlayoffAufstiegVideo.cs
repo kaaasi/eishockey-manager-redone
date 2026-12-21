@@ -29,7 +29,7 @@ internal static class PlayoffAufstiegVideo
     private static void Playoffs(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         void Show(string name, params PlayoffSection[] sections)
         {
@@ -82,7 +82,7 @@ internal static class PlayoffAufstiegVideo
     private static void Promotion(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         void Show(string name, PromotionRoundPage? page)
         {

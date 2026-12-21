@@ -34,7 +34,7 @@ public class HighscoreScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Highscore");
@@ -71,7 +71,7 @@ public class HighscoreScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.False(NationalMenu.IsLocked(game, Tile("Highscore")));
 
         game.Setup.Managers[0].Level = 2; // [ORIGINAL] Level ≤ 2: DGROUP 0x256 = 0 → Kachel gesperrt (Datei 0x44FCE)
@@ -89,7 +89,7 @@ public class HighscoreScreenTests
             var d = FlowTests.CreateDriver();
             HighscoreStore.For(d.Host).Directory = dir;
             d.StartNewGame();
-            var key = HighscoreRules.Key(d.Host.Game!.Setup)!.Value;
+            var key = HighscoreRules.Key(d.Host.View.Game.Setup)!.Value;
             d.OpenTile("Highscore");
 
             var path = Path.Combine(dir, HighscoreRules.FileName(key));
@@ -113,7 +113,7 @@ public class HighscoreScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Setup.Duration = GameDuration.DreiSaisons;
         var key = HighscoreRules.Key(game.Setup)!.Value;
         var store = HighscoreStore.For(d.Host);

@@ -1,3 +1,4 @@
+using EishockeyManager.Core;
 using EishockeyManager.Formats;
 using EishockeyManager.UI.Screens;
 
@@ -18,6 +19,9 @@ public sealed class ScreenDriver
     }
 
     public ScreenHost Host { get; }
+
+    /// <summary>Der laufende Spielstand der Session des Hosts (wirft ohne Spiel).</summary>
+    public GameState Game => Host.View.Game;
     public Surface Surface { get; } = new();
     public string? OutputDirectory { get; }
 
@@ -170,7 +174,7 @@ public sealed class ScreenDriver
         Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
         // Bundestrainer mit weniger als 10 Kaderspielern: die Kurzmeldung (ohne Knopf, M-K2) ablaufen lassen, „auto“ wählen
         // (GameState.AutoNominate) und das Logo noch einmal anklicken.
-        if (Host.Current is MainMenuScreen { CoachMessage: { } coachMessage } && Host.Game is { NationalCoach: not null } game)
+        if (Host.Current is MainMenuScreen { CoachMessage: { } coachMessage } && Host.View.GameOrNull is { NationalCoach: not null } game)
         {
             Frames(coachMessage.TotalFrames + 1); // Meldung schließt von selbst
             game.AutoNominate();

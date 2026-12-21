@@ -41,7 +41,7 @@ internal static class WorldCupPairingsPages
     /// <summary>Kachel „Paarungen → WM“: gemerkte Seite, beim ersten Aufbau eines Zugs des Bundestrainers mit Stufe 5 die Endrunde.</summary>
     public static Screen FromTile(ScreenHost host, Screen back)
     {
-        if (host.Game is { } game)
+        if (host.View.GameOrNull is { } game)
         {
             var m = Of(game);
             if (game.NationalCoachMenu && m.CoachTurn != (game.Season, game.CurrentDay))
@@ -51,7 +51,7 @@ internal static class WorldCupPairingsPages
                     m.Page = Knockout;
             }
         }
-        return Open(host, back, Current(host.Game));
+        return Open(host, back, Current(host.View.GameOrNull));
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ internal static class WorldCupPairingsPages
     /// </summary>
     public static Screen Open(ScreenHost host, Screen back, int page, int previousGroup = 0)
     {
-        if (host.Game is { } game)
+        if (host.View.GameOrNull is { } game)
             Of(game).Page = page;
         return page switch
         {

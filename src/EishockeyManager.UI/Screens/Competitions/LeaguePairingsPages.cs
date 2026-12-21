@@ -44,12 +44,12 @@ public static class LeaguePairingsPages
     public static int Current(GameState? game) => game is null ? Pairings : Of(game).Page;
 
     /// <summary>Kachel „Paarungen &lt;Liga&gt;“: die gemerkte Seite für diese Liga.</summary>
-    public static Screen FromTile(ScreenHost host, Screen back, League league) => Open(host, back, league, Current(host.Game));
+    public static Screen FromTile(ScreenHost host, Screen back, League league) => Open(host, back, league, Current(host.View.GameOrNull));
 
     /// <summary>Zeigt Seite <paramref name="page"/> der Liga und merkt sie (Datei 0x45891).</summary>
     public static Screen Open(ScreenHost host, Screen back, League league, int page)
     {
-        if (host.Game is { } game)
+        if (host.View.GameOrNull is { } game)
             Of(game).Page = page;
         if (page != Final)
             return new LeaguePairingsScreen(host, back, league);

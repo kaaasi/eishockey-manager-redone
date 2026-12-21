@@ -25,12 +25,6 @@ public readonly struct GameView
         _game = game;
     }
 
-    /// <summary>
-    /// Lesesicht auf einen Spielstand ohne Session. [REMAKE] Übergangsweg für Bausteine, die noch einen <see cref="GameState"/>
-    /// bekommen, und für Testaufbauten; folgt keinem Rücksprung.
-    /// </summary>
-    public static GameView Of(GameState? game) => new(null, game);
-
     /// <summary>Gibt es einen laufenden Spielstand (Session mit nicht beendetem Spiel oder fester Stand)?</summary>
     public bool HasGame => _session is { } session ? !session.Ended : _game is not null;
 

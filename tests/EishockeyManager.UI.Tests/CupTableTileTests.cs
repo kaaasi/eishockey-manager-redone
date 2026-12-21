@@ -30,7 +30,7 @@ public class CupTableTileTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Tabelle Europapokal");
@@ -50,7 +50,7 @@ public class CupTableTileTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var cup = game.EuropeanCup!;
         while (cup.Groups[0].Results.Count == 0 && !game.IsGameOver)
             d.PlayMatchDay();

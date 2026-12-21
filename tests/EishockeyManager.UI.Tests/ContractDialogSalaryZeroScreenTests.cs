@@ -17,7 +17,7 @@ public class ContractDialogSalaryZeroScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
         var rect = ContractsScreen.DialogRect(24);
 

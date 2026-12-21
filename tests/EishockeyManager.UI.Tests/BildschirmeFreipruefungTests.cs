@@ -95,7 +95,7 @@ public class BildschirmeFreipruefungTests
         for (var i = 0; i < clubs.Length; i++)
             setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = clubs[i] });
         var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
-        d.Host.Game = game;
+        d.Host.Start(game);
         var menu = new MainMenuScreen(d.Host);
         d.Host.Show(menu);
         d.Frame();
@@ -189,7 +189,7 @@ public class BildschirmeFreipruefungTests
         if (bytes.AsSpan().SequenceEqual(SaveGame.Save(current)))
             return current;
         var game = SaveGame.Load(bytes).Game!;
-        d.Host.Game = game;
+        d.Host.Start(game);
         return game;
     }
 

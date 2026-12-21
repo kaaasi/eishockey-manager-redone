@@ -16,7 +16,7 @@ public class MainMenuEventUiTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
-        return (d, d.Host.Game!, menu);
+        return (d, d.Host.View.Game, menu);
     }
 
     /// <summary>Öffnet eine Kachel und kehrt mit Escape bzw. Rechtsklick ins Hauptmenü zurück.</summary>
@@ -91,7 +91,7 @@ public class MainMenuEventUiTests
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 2 });
         var game = NewGame.Create(Formats.ClubDatabase.Load(TestGameData.Load()), setup, seed: 3);
         var d = FlowTests.CreateDriver();
-        d.Host.Game = game;
+        d.Host.Start(game);
         var menu = new MainMenuScreen(d.Host);
         d.Host.Show(menu);
         d.Frame();

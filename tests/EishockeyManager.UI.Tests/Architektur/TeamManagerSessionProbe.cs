@@ -32,7 +32,7 @@ internal static class TeamManagerSessionProbe
 
     public static (ScreenHost Host, Back Back) Host(GameState? game = null)
     {
-        var host = new ScreenHost(null!) { Game = game ?? NewGame() };
+        var host = new ScreenHost(null!) { Session = new GameSession(game ?? NewGame()) };
         var back = new Back(host);
         host.Show(back);
         return (host, back);
@@ -55,11 +55,11 @@ internal static class TeamManagerSessionProbe
     public static void OneAction(ScreenHost host, InputState input, bool changes = true)
     {
         var commits = host.Session!.Commits;
-        var before = SaveGame.Save(host.Game!);
+        var before = SaveGame.Save(host.View.Game);
         host.Update(input);
         Assert.Equal(commits + 1, host.Session.Commits);
         if (changes)
-            Assert.NotEqual(before, SaveGame.Save(host.Game!));
+            Assert.NotEqual(before, SaveGame.Save(host.View.Game));
     }
 
     /// <summary>Die Eingabe ist keine Aktion (Fenster öffnen, Auswahl, Blättern).</summary>
@@ -70,5 +70,5 @@ internal static class TeamManagerSessionProbe
         Assert.Equal(commits, host.Session.Commits);
     }
 
-    public static Club OwnClub(ScreenHost host) => host.Game!.Clubs[host.Game.ActiveManager.ClubIndex];
+    public static Club OwnClub(ScreenHost host) => host.View.Game.Clubs[host.View.Game.ActiveManager.ClubIndex];
 }

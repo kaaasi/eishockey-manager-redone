@@ -30,7 +30,7 @@ public sealed class PenaltyDarstellung0UiTests
             game.Options.MatchSpeed = 60;
             game.Options.LiveMode = 0;
             game.Options.ShowDebCup = false; // keine Seiten
-            d.Host.Game = game;
+            d.Host.Start(game);
             d.Host.Show(new MainMenuScreen(d.Host));
             d.Frame();
             LiveMatchScreen? live = null;
@@ -64,7 +64,7 @@ public sealed class PenaltyDarstellung0UiTests
                         if (live.ShootoutScore is { } sc && (sc.Home + sc.Away) > 0 && frame is null)
                         {
                             var s = new Surface();
-                            live.Draw(s);
+                            live.Draw(s, d.Host.View);
                             frame = s.Pixels.ToArray();
                             frameScore = sc;
                         }

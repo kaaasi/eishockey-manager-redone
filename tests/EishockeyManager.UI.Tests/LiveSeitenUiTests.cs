@@ -22,7 +22,7 @@ public sealed class LiveSeitenUiTests
         var game = Core.NewGame.Create(d.Host.Assets.Database, setup, 5);
         game.Options.MatchSpeed = 0;
         options(game.Options);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         for (var guard = 0; guard < 20000; guard++)
@@ -73,7 +73,7 @@ public sealed class LiveSeitenUiTests
     public void DebCupDay_DefaultOptions_PageAfterMinute60WithRunningScore()
     {
         var (d, live) = LiveDay(MatchCompetition.DebCup, _ => { });
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Managers[0].ClubIndex;
         var match = live.Session.Day!.MatchOf(club)!;
         var pages = Play(d, live, match);
@@ -137,7 +137,7 @@ public sealed class LiveSeitenUiTests
                 var row = Assert.Single(page.Page.Rows, r => r.Home == match.Home.Index);
                 Assert.Equal((match.Report.HomeGoals, match.Report.AwayGoals), row.Result);
                 Assert.All(page.Page.Rows, r => Assert.NotNull(r.Result));
-                page.Draw(d.Surface);
+                page.Draw(d.Surface, d.Host.View);
                 var b = LeaguePairingsScreen.Buttons[0];
                 Assert.Equal(d.Host.Assets.Image(MainMenuScreen.Background)[b.X + 10, b.Y + 10], d.Surface.Pixels[(b.Y + 10) * 320 + b.X + 10]);
                 d.RightClick(5, 5);

@@ -29,13 +29,13 @@ public class DebCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
 
         d.OpenTile("DEB-Pokal");
         d.Frame();
         Assert.IsType<EishockeyManager.UI.Screens.Competitions.DebCupGamesScreen>(d.Host.Current);
         FlowTests.ReturnToMainMenu(d);
-        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!));
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
     }
 
     [GameDataFact]
@@ -43,7 +43,7 @@ public class DebCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         // Die Auslosung hat keine eigene Kachel mehr; sie wird direkt gezeigt (Ablauf „CupDrawStep“ folgt im Spieltagsablauf)
@@ -80,7 +80,7 @@ public class DebCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.ActiveManager.ClubIndex;
         for (var guard = 0; game.MatchOn(game.CurrentDay, club)?.Competition != Competition.DebCup; guard++)
         {

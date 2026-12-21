@@ -21,7 +21,7 @@ public class WorldCupTableUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.OpenTile("Tabelle WM");
         d.Frame();
         var screen = Assert.IsType<WorldCupScreen>(d.Host.Current);
@@ -52,7 +52,7 @@ public class WorldCupTableUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)
         {
             Assert.True(guard < 20000, "WM-Endrunde nicht erreicht");

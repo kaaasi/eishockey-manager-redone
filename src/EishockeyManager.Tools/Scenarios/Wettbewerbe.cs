@@ -29,7 +29,7 @@ internal static class Wettbewerbe
     private static void Competitions(ScreenDriver d)
     {
         d.StartNewGame(); // Berliner SC wie im Video
-        var game = d.Host.Game!;
+        var game = d.Game;
 
         // Paarungen → DEB-Pokal: erste Runde der laufenden Saison
         d.Host.Show(new DebCupDrawScreen(d.Host, new MainMenuScreen(d.Host))); // Kachel zeigt die Übersicht
@@ -67,7 +67,7 @@ internal static class Wettbewerbe
     private static void European(ScreenDriver d)
     {
         d.StartNewGame(); // Berliner SC wie im Video
-        var game = d.Host.Game!;
+        var game = d.Game;
         // Gruppe aus dem Video (13:11) für den Pixelvergleich
         var video = new[] { "JYP HT", "SSELDORFER EG", "VITKOVICE", "LION MAILAND" }
             .Select(n => game.Clubs.First(c => c.Name.Contains(n, StringComparison.Ordinal)).Index).ToList();
@@ -99,7 +99,7 @@ internal static class Wettbewerbe
     private static void World(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var video = new[] { "DEUTSCHLAND", "FRANKREICH", "FINNLAND", "SCHWEIZ", "USA", "RUSSLAND" }
             .Select(n => game.Clubs.First(c => c.Name == n).Index).ToList();
         d.Host.Show(new WorldCupScreen(d.Host, new MainMenuScreen(d.Host), 0, new CupGroup(1, video)));
@@ -152,7 +152,7 @@ internal static class Wettbewerbe
     private static void Statistics(ScreenDriver d)
     {
         d.StartNewGame(); // Berliner SC wie im Video
-        var game = d.Host.Game!;
+        var game = d.Game;
         d.OpenTile("Verein");
         d.Move(5, 120); d.Save("00_frueher_erste_saison");
         d.Press(Key.Escape);
@@ -180,7 +180,7 @@ internal static class Wettbewerbe
     private static void NationalTeam(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         game.AppointNationalCoach(game.Managers[0]);
         var menu = new MainMenuScreen(d.Host);
 
@@ -265,7 +265,7 @@ internal static class Wettbewerbe
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
-        var game = d.Host.Game!;
+        var game = d.Game;
         game.AutoNominate();
         d.OpenTile("Aufstellung");
         d.Move(300, 235); d.Save("01_aufstellung_leer");

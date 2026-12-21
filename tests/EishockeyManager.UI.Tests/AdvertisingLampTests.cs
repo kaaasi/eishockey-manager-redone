@@ -16,7 +16,7 @@ public class AdvertisingLampTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var finance = game.Finance(me);
         finance.Stadium.SetLevel(StadiumFeature.Ueberdachung, roof);

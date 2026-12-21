@@ -61,10 +61,8 @@ public sealed class InputState
 
 /// <summary>
 /// Ein Bildschirm. [REMAKE] Signaturen nach <c>docs/analyse/p8-session.md</c> F3 B: <see cref="Update(InputState, GameActions)"/> bekommt
-/// die Aktionen auf den Spielstand als Parameter, <see cref="Draw(Surface, GameView)"/> nur die Lesesicht. Übergangsweg: Der Host ruft
-/// weiter <see cref="Update(InputState)"/> und <see cref="Draw(Surface)"/>; deren Grundfassung ruft die neue Signatur mit
-/// <see cref="ScreenHost.Actions"/> bzw. <see cref="ScreenHost.View"/>. Ein umgestellter Bildschirm überschreibt nur die neue
-/// Signatur, ein noch nicht umgestellter weiter die alte.
+/// die Aktionen auf den Spielstand als Parameter, <see cref="Draw(Surface, GameView)"/> nur die Lesesicht. Der Host übergibt
+/// <see cref="ScreenHost.Actions"/> bzw. <see cref="ScreenHost.View"/>; den Spielstand selbst hält nur die Session.
 /// </summary>
 public abstract class Screen
 {
@@ -76,14 +74,8 @@ public abstract class Screen
     /// <summary>Wird aufgerufen, wenn der Bildschirm sichtbar wird.</summary>
     public virtual void Enter() { }
 
-    /// <summary>Verarbeitet die Eingaben eines Frames (Übergangsweg: ruft <see cref="Update(InputState, GameActions)"/>).</summary>
-    public virtual void Update(InputState input) => Update(input, Host.Actions);
-
     /// <summary>Verarbeitet die Eingaben eines Frames; Änderungen am Spielstand nur über <paramref name="actions"/>.</summary>
     public virtual void Update(InputState input, GameActions actions) { }
-
-    /// <summary>Zeichnet den Bildschirm komplett neu (Übergangsweg: ruft <see cref="Draw(Surface, GameView)"/>).</summary>
-    public virtual void Draw(Surface surface) => Draw(surface, Host.View);
 
     /// <summary>Zeichnet den Bildschirm komplett neu; liest den Spielstand nur über <paramref name="view"/>.</summary>
     public virtual void Draw(Surface surface, GameView view) { }
@@ -105,29 +97,29 @@ public sealed class ScreenHost
     public GameSession? Session { get; set; }
 
     /// <summary>
-    /// Der laufende Spielstand der <see cref="Session"/> (folgt Ersetzen und Rücksprung); <c>null</c> ohne Spiel oder nach dem
-    /// Spielende. [REMAKE] Übergangsweg neben <see cref="Session"/>: Setzen ersetzt den Stand der Session (neu, laden,
-    /// importieren) bzw. legt sie an; <c>null</c> beendet das Spiel (<see cref="GameSession.End"/>).
+    /// Setzt <paramref name="game"/> als laufenden Spielstand (neues Spiel, Laden, Import; <c>docs/analyse/p8-session.md</c> F4 A):
+    /// ohne Session wird eine angelegt, sonst ihr Stand ersetzt. Liefert die Aktionen der Session. [REMAKE] Das Original kennt keine
+    /// Session; es lädt bzw. erzeugt den Spielstand direkt im Speicher.
     /// </summary>
-    public GameState? Game
+    public GameActions Start(GameState game)
     {
-        get => Session is { Ended: false } session ? session.Game : null;
-        set
-        {
-            if (value is null)
-            {
-                if (Session is { Ended: false } running)
-                    running.End();
-            }
-            else if (Session is null)
-                Session = new GameSession(value);
-            else if (Session.Ended || !ReferenceEquals(Session.Game, value))
-                Session.Replace(value);
-        }
+        ArgumentNullException.ThrowIfNull(game);
+        if (Session is not { } session)
+            Session = new GameSession(game);
+        else if (session.Ended || !ReferenceEquals(session.Game, game))
+            session.Replace(game);
+        return Actions;
+    }
+
+    /// <summary>Spielende: Der Host hat danach keinen laufenden Spielstand mehr (<see cref="GameSession.End"/>).</summary>
+    public void EndGame()
+    {
+        if (Session is { Ended: false } session)
+            session.End();
     }
 
     /// <summary>Lesesicht auf den laufenden Spielstand (ohne Spiel: <see cref="GameView.HasGame"/> = false).</summary>
-    public GameView View => Session?.View ?? GameView.Of(null);
+    public GameView View => Session?.View ?? default;
 
     /// <summary>Aktionen auf den laufenden Spielstand über die <see cref="Session"/>.</summary>
     public GameActions Actions => Session?.Actions ?? default;
@@ -146,7 +138,24 @@ public sealed class ScreenHost
 
     public void Exit() => ExitRequested = true;
 
-    public void Update(InputState input) => Current?.Update(input);
+    /// <summary>
+    /// Eingaben eines Frames an den aktiven Bildschirm. [REMAKE] Wirft der Bildschirm, während ein Live-Tag an einem Halt wartet (etwa
+    /// eine Aktion eines Eingriffsbildschirms ohne <c>LiveIntervention.Act</c>), bricht der Host den Tag ab
+    /// (<see cref="LiveRun.Abort"/>: Stand vor dem Tag) und wirft weiter; sonst bliebe ein Teilzustand in der offenen Transaktion stehen.
+    /// </summary>
+    public void Update(InputState input)
+    {
+        try
+        {
+            Current?.Update(input, Actions);
+        }
+        catch
+        {
+            if (Session?.CurrentLive is { Completed: false } run)
+                run.Abort();
+            throw;
+        }
+    }
 
-    public void Draw(Surface surface) => Current?.Draw(surface);
+    public void Draw(Surface surface) => Current?.Draw(surface, View);
 }

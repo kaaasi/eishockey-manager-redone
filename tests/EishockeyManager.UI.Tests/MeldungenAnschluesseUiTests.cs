@@ -71,7 +71,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var rows = TeamUi.Rows(club);
         var row = Enumerable.Range(0, rows.Count).First(i => !rows[i].OnLoan);
@@ -116,7 +116,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
         Directory.CreateDirectory(_directory);
         File.WriteAllText(Path.Combine(_directory, "ALT.ems"),
             $"{{\"kennung\":\"{SaveGame.Identifier}\",\"schema\":{SaveGame.SchemaVersion + 1}}}");
-        var game = d.Host.Game;
+        var game = d.Host.View.GameOrNull;
 
         d.OpenTile("Laden");
         var index = SaveFiles.List(_directory).ToList().FindIndex(e => e.FileName == "ALT.ems");
@@ -126,7 +126,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
 
         var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
         Assert.Equal(["Spielstand aus", "falscher Version !"], screen.MessageLines);
-        Assert.Same(game, d.Host.Game);
+        Assert.Same(game, d.Host.View.GameOrNull);
         d.Frames(ShortMessage.FramesFor(ShortMessage.Duration("Spielstand aus")));
         Assert.Empty(screen.MessageLines);
         Assert.IsType<SaveLoadScreen>(d.Host.Current);
@@ -136,8 +136,8 @@ public class MeldungenAnschluesseUiTests : IDisposable
 
     private sealed class Blank(ScreenHost host) : Screen(host)
     {
-        public override void Update(InputState input) { }
-        public override void Draw(Surface surface) { }
+        public override void Update(InputState input, GameActions actions) { }
+        public override void Draw(Surface surface, GameView view) { }
     }
 
     // ----: Zwischenbild im Desktop-Spiel ----------------------------------------------------------------------
@@ -153,7 +153,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
 
         host.Show(new Blank(host));
         t.Observe(host, ms * 0);
-        host.Game = Synthetic(); // neues Spiel (nicht aus Laden)
+        host.Start(Synthetic()); // neues Spiel (nicht aus Laden)
         host.Show(new Blank(host));
         t.Observe(host, ms * 1);
         Assert.True(t.PageFlip);
@@ -161,7 +161,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
 
         host.Show(new SaveLoadScreen(host, host.Current!, SaveLoadMode.Load));
         t.Observe(host, ms * 500);
-        host.Game = Synthetic(); // geladen
+        host.Start(Synthetic()); // geladen
         host.Show(new Blank(host));
         t.Observe(host, ms * 1000);
         Assert.False(t.PageFlip);

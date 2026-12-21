@@ -82,7 +82,7 @@ public class InfoleisteRahmenTests
         d.StartNewGame();
         d.Move(319, 239);
         var mini = new Assets(TestGameData.Load()).Mini;
-        var date = d.Host.Game!.DateText;
+        var date = d.Host.View.Game.DateText;
         var split = date.IndexOf("  ", StringComparison.Ordinal);
         var prefix = date[..split];
         var year = date[(split + 2)..];

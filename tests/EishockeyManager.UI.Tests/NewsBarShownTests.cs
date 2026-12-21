@@ -12,7 +12,7 @@ public class NewsBarShownTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Notify(me, "Erste", "Nachricht");
         game.Notify(me, "Zweite", "Nachricht");

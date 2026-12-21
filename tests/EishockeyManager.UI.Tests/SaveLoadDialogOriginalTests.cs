@@ -243,7 +243,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
     {
         var d = NewDriver();
         d.PlayMatchDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.OpenTile("Sichern");
         d.Type("info1");
         d.Press(Key.Enter);

@@ -15,7 +15,7 @@ internal static class Statistiken
     private static void Run(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         Shots(d, "00_saisonbeginn");
         for (var i = 0; i < 10 && game.Phase == SeasonPhase.Running; i++)
             d.PlayMatchDay();

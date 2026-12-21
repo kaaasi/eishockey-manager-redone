@@ -16,7 +16,7 @@ public class TransferOriginalVertragScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.OpenTile(tile);
         return (d, game, game.Clubs[game.ActiveManager.ClubIndex]);
     }

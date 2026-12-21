@@ -39,8 +39,8 @@ public class SpielendeOriginalTests
     public void GameEnd_DrawsBlackScreenWithTwoLines()
     {
         var d = StartedDriver();
-        d.Host.Game!.Setup.Managers[0].Level = 1; // ohne Bestenliste (Schlüssel null): der Bildschirm bleibt stehen
-        Assert.Null(HighscoreRules.Key(d.Host.Game.Setup));
+        d.Host.View.Game.Setup.Managers[0].Level = 1; // ohne Bestenliste (Schlüssel null): der Bildschirm bleibt stehen
+        Assert.Null(HighscoreRules.Key(d.Host.View.Game.Setup));
         d.Host.Show(new SeasonEndGameOverScreen(d.Host, null, null));
         d.Frame();
         var s = d.Surface;
@@ -68,19 +68,19 @@ public class SpielendeOriginalTests
     public void GameEnd_ShowsHighscoreFirstThenEndScreenThenTitle()
     {
         var d = StartedDriver();
-        Assert.NotNull(HighscoreRules.Key(d.Host.Game!.Setup));
+        Assert.NotNull(HighscoreRules.Key(d.Host.View.Game.Setup));
         d.Host.Show(new SeasonEndGameOverScreen(d.Host, null, null));
 
         // [ORIGINAL] 0x5642E: zuerst die Bestenliste
         Assert.IsType<HighscoreScreen>(d.Host.Current);
         d.Click(10, 10);
         Assert.IsType<SeasonEndGameOverScreen>(d.Host.Current);
-        Assert.NotNull(d.Host.Game);
+        Assert.NotNull(d.Host.View.GameOrNull);
         d.Frame();
         Assert.IsType<SeasonEndGameOverScreen>(d.Host.Current);
         d.Click(10, 10);
         Assert.IsType<TitleScreen>(d.Host.Current);
-        Assert.Null(d.Host.Game);
+        Assert.Null(d.Host.View.GameOrNull);
     }
 
     [GameDataFact]

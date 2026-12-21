@@ -76,7 +76,7 @@ public sealed class LeaguePairingsScreen : Screen
     {
         _back = back;
         League = league;
-        var played = host.Game?.PlayedMatchDays ?? 0;
+        var played = host.View.GameOrNull?.PlayedMatchDays ?? 0;
         Day = played + 1 > Count ? 1 : played + 1;
     }
 
@@ -110,14 +110,14 @@ public sealed class LeaguePairingsScreen : Screen
         SeasonInfo.LeagueName(league) + "   " + CompetitionWidgets.Number(day, previousWasPlayed ? 2 : 1) + ".Spieltag  " + "  "
         + CompetitionWidgets.Number(minute, 1) + ".MINUTE";
 
-    private int Count => CountOf(Host.Game);
+    private int Count => CountOf(Host.View.GameOrNull);
 
     private int CountOf(GameState? g) => g is not null && g.Schedules.TryGetValue(League, out var days) ? days.Count : 0;
 
     public string MiddleLabel => League == League.Bundesliga ? "Play-Off" : "Aufstieg";
 
     /// <summary>Ob der angezeigte Tag schon gespielt ist.</summary>
-    public bool IsPlayed => IsPlayedIn(Host.Game);
+    public bool IsPlayed => IsPlayedIn(Host.View.GameOrNull);
 
     private bool IsPlayedIn(GameState? g) => g is not null && Day <= g.PlayedMatchDays;
 
@@ -125,7 +125,7 @@ public sealed class LeaguePairingsScreen : Screen
     public string Header(bool previousWasPlayed) => Header(previousWasPlayed ? 2 : 1);
 
     /// <summary>Kopfzeile mit Mindestbreite <paramref name="dayWidth"/> des Spieltags.</summary>
-    public string Header(int dayWidth) => HeaderIn(Host.Game, dayWidth);
+    public string Header(int dayWidth) => HeaderIn(Host.View.GameOrNull, dayWidth);
 
     private string HeaderIn(GameState? g, int dayWidth)
     {
@@ -134,12 +134,12 @@ public sealed class LeaguePairingsScreen : Screen
             + ".Spieltag  " + date.Day + "." + date.Month + ".";
     }
 
-    public IReadOnlyList<(int Home, int Away)> Pairings => PairingsIn(Host.Game);
+    public IReadOnlyList<(int Home, int Away)> Pairings => PairingsIn(Host.View.GameOrNull);
 
     private IReadOnlyList<(int Home, int Away)> PairingsIn(GameState? g) =>
         g is not null && Day >= 1 && Day <= CountOf(g) ? g.Schedules[League][Day - 1].Matches : [];
 
-    public MatchResult? ResultOf(int home, int away) => ResultIn(Host.Game, home, away);
+    public MatchResult? ResultOf(int home, int away) => ResultIn(Host.View.GameOrNull, home, away);
 
     private MatchResult? ResultIn(GameState? g, int home, int away) =>
         g?.Results.FirstOrDefault(r => r.League == League && r.MatchDay == Day && r.Home == home && r.Away == away);
@@ -245,7 +245,7 @@ public sealed class LeaguePairingsScreen : Screen
     }
 
     /// <summary>Inhalt der angezeigten Seite aus dem Spielstand (oder die feste Seite); ändert nichts.</summary>
-    public PairingsPage? Page => PageIn(Host.Game);
+    public PairingsPage? Page => PageIn(Host.View.GameOrNull);
 
     private PairingsPage? PageIn(GameState? game)
     {

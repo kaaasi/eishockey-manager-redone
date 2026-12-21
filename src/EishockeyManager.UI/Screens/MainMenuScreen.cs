@@ -111,7 +111,7 @@ public sealed class MainMenuScreen : Screen
     private void BuildMenu()
     {
         _newsBarOverTiles = false; // neuer Aufbau zeichnet die Kachelreihe neu
-        if (Host.Game is not { } game)
+        if (Host.View.GameOrNull is not { } game)
         {
             _newsBar = false;
             return;
@@ -176,7 +176,7 @@ public sealed class MainMenuScreen : Screen
             CoachMessage = null;
         }
         // Gegner-/Vereinsfenster: Klick auf Gegner- oder Vereinsnamen, vor dem Infofile (0x45375, UM-2)
-        if (InfoWindows.Update(Game, input))
+        if (InfoWindows.Update(input, actions))
             return;
 
         // Infofile: verstecktes Feld (319 | 0), vor allen übrigen Klicks (0x453E5)

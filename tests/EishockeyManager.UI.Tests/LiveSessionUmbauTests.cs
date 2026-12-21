@@ -24,7 +24,7 @@ public sealed class LiveSessionUmbauTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Host.View.Game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)
             d.Frame();
@@ -40,7 +40,7 @@ public sealed class LiveSessionUmbauTests
     public void LiveSpieltagMitEingriff_AbdruckUnveraendert()
     {
         var (d, live) = StartLive();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var day = game.Day;
         var shown = Assert.Single(live.Session.Shown);
         var side = shown.HomeTeam!.Managed ? 0 : 1;
@@ -141,7 +141,7 @@ public sealed class LiveSessionUmbauTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Host.View.Game.Options.MatchSpeed = 0;
         var session = d.Host.Session!;
         var before = SaveGame.Save(session.Game);
         var manager = session.Game.CurrentManager;

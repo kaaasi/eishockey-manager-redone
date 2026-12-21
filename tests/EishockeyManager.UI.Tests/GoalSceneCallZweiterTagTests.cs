@@ -20,7 +20,7 @@ public sealed class GoalSceneCallZweiterTagTests
         // Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5). Bei Saat 1993 gibt es in sechs (und bis zu zehn) Spieltagen keinen Fall „Chance nach Tor in derselben Minute“, 1994–1999 erfüllen alle Proben der Klasse.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = 1;
         var requests = new List<GoalSceneRequest>();

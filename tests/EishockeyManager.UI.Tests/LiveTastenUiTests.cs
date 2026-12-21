@@ -21,7 +21,7 @@ public sealed class LiveTastenUiTests
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
         var game = Core.NewGame.Create(d.Host.Assets.Database, setup, 5);
         game.Options.MatchSpeed = speed;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         for (var guard = 0; guard < 5000; guard++)

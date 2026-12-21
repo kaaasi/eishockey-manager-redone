@@ -17,7 +17,7 @@ public class BedienungHauptmenueTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        return (d, d.Host.Game!, Assert.IsType<MainMenuScreen>(d.Host.Current));
+        return (d, d.Host.View.Game, Assert.IsType<MainMenuScreen>(d.Host.Current));
     }
 
     private static (int X, int Y) Center(Rect r) => (r.X + r.W / 2, r.Y + r.H / 2);
@@ -99,7 +99,7 @@ public class BedienungHauptmenueTests
         Assert.Equal(0, menu.SelectedBigTile);
         Assert.True(menu.NewsBarVisible);
         var s = new Surface();
-        menu.Draw(s);
+        menu.Draw(s, d.Host.View);
         var bar = new Surface();
         bar.Palette = s.Palette;
         ManagerAreaDraw(bar, d);
@@ -114,7 +114,7 @@ public class BedienungHauptmenueTests
     }
 
     private static void ManagerAreaDraw(Surface s, ScreenDriver d) =>
-        Screens.ManagerArea.NewsBar.Draw(s, d.Host.Assets, d.Host.Game!);
+        Screens.ManagerArea.NewsBar.Draw(s, d.Host.Assets, d.Host.View.Game);
 
     /// <summary>
     /// B18/A301: Umriss 0x0B5A7 von (X + 4 | Y + 4) bis (X + 67 | Y + 52) in Farbe 24, die übrigen Kacheln dort Farbe 30
@@ -130,7 +130,7 @@ public class BedienungHauptmenueTests
             d.Click(x, y);
             Assert.Equal(selected, menu.SelectedBigTile);
             var s = new Surface();
-            menu.Draw(s);
+            menu.Draw(s, d.Host.View);
             for (var i = 0; i < 7; i++)
             {
                 var r = MainMenuScreen.BigTile(i);

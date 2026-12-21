@@ -61,7 +61,7 @@ public sealed class StrengthScreen : Screen
         _ => "Länderteams",
     }) + " - " + View;
 
-    public IReadOnlyList<StrengthRow> Rows => RowsIn(Host.Game);
+    public IReadOnlyList<StrengthRow> Rows => RowsIn(Host.View.GameOrNull);
 
     private IReadOnlyList<StrengthRow> RowsIn(GameState? game)
     {

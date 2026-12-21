@@ -22,7 +22,7 @@ public class EuropeanCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Europapokal");
@@ -51,7 +51,7 @@ public class EuropeanCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.EuropeanCup!.FinalRound is null; guard++)
         {
             Assert.True(guard < 40, "Endrunde nicht erreicht");

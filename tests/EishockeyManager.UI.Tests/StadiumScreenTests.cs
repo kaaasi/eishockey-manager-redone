@@ -17,7 +17,7 @@ public class StadiumScreenTests
         d.StartNewGame();
         d.OpenTile("Stadion");
         var screen = Assert.IsType<StadiumScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
 
@@ -92,7 +92,7 @@ public class StadiumScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.ActiveManager.Money = 650_000;
         var stadium = game.Finance(game.ActiveManager).Stadium;
         stadium.Seats = 2_500;

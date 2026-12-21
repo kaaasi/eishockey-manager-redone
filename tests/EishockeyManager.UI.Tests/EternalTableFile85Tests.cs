@@ -35,7 +35,7 @@ public class EternalTableFile85Tests
     {
         var d = FlowTests.CreateDriver();
         var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE85.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
-        d.Host.Game = result.Game ?? throw new InvalidOperationException(result.Error);
+        d.Host.Start(result.Game ?? throw new InvalidOperationException(result.Error));
         d.Host.Show(new EternalTableScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Move(5, 5);
         var pixels = d.Surface.Pixels;
@@ -70,7 +70,7 @@ public class EternalTableFile85Tests
         var d = FlowTests.CreateDriver();
         var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE85.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
         var game = result.Game ?? throw new InvalidOperationException(result.Error);
-        d.Host.Game = game;
+        d.Host.Start(game);
         var season = Assert.Single(game.ManagerHistory(game.CurrentManager));
         Assert.Equal(["1. Platz der Zweite Liga", "DEB-Pokal: DEB-Pokal", "Europacup: Nicht im Wettbewerb"],
             HistoryScreen.Lines(season).Select(l => l.Text));

@@ -35,7 +35,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
         // (R8W3I-01): Vorbedingung „Bundestrainer nach der ersten Saison“ wie in NationalCoachMode4MenuTests –
         // Managerverein mit Datenbankstärke (ManagedSquads). Ohne sie erreichten vor R8W3I-01 2 von 8, danach 0 von 8 Seeds den Zug;
         // mit ihr 7 von 8 (Messung kein systematischer Stärkeverlust der Managervereine durch den Fix).
-        ManagedSquads.PlayAtTopStrength(d.Host.Game!); // Wanderung der Teamwerte
+        ManagedSquads.PlayAtTopStrength(d.Host.View.Game); // Wanderung der Teamwerte
         return d;
     }
 
@@ -48,7 +48,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
     public void Mode4Season_WithLiveDraw_CoachTurn_AndTactics()
     {
         var d = Start();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var draws = 0;
         var checkedTurn = false;
         for (var guard = 0; game.History.Count < 1 && guard < 30000; guard++)
@@ -83,7 +83,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
 
     private static void CheckTurn(ScreenDriver d)
     {
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var coach = game.NationalCoach!;
         // Die Taktik des Nationalteams hat keinen Startwert – eigene Werte 0 (DOSBox nur-weltkugel/26).
         foreach (var s in Enum.GetValues<ScoreSituation>())

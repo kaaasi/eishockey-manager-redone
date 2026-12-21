@@ -40,21 +40,21 @@ public class WatchButtonTests
     public void ClubWindow_Click_CyclesWatchMode()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
         menu.InfoWindows.Show(7);
         var club = game.Clubs[7];
         Assert.Equal(0, club.WatchMode);
 
-        menu.Update(Click(250, 220));
+        menu.Update(Click(250, 220), host.Actions);
         Assert.Equal(1, club.WatchMode);
         Assert.True(menu.InfoWindows.Club.Visible);
-        menu.Update(Click(250, 220));
+        menu.Update(Click(250, 220), host.Actions);
         Assert.Equal(2, club.WatchMode);
-        menu.Update(Click(250, 220));
+        menu.Update(Click(250, 220), host.Actions);
         Assert.Equal(0, club.WatchMode);
-        menu.Update(Click(120, 220)); // „Reicht mir“
+        menu.Update(Click(120, 220), host.Actions); // „Reicht mir“
         Assert.False(menu.InfoWindows.Visible);
         Assert.Equal(0, club.WatchMode);
     }
@@ -66,9 +66,9 @@ public class WatchButtonTests
         var game = Synthetic();
         var window = new TeamInfoWindow();
         window.Show(NationalTeams.First + 3);
-        Assert.True(window.Update(Click(250, 220), game));
+        Assert.True(window.Update(Click(250, 220), new GameSession(game).Actions));
         Assert.Equal(1, game.Clubs[NationalTeams.First + 3].WatchMode);
-        Assert.True(window.Update(Click(250, 220))); // ohne Spielstand: nur Anzeige, keine Änderung
+        Assert.True(window.Update(Click(250, 220), default(GameActions))); // ohne Spielstand: nur Anzeige, keine Änderung
         Assert.Equal(1, game.Clubs[NationalTeams.First + 3].WatchMode);
     }
 
@@ -83,7 +83,7 @@ public class WatchButtonTests
         var d = ScreenDriver.Create(TestGameData.Load());
         d.StartNewGame();
         d.PlayMatchDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.Frame();
         var before = StateFingerprint.Of(game);
         d.Click(272, 26); // eigener Verein

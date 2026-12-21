@@ -16,7 +16,7 @@ internal static class StatistikenVerein
     private static void Run(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         Verein(d, "00_spielbeginn");
         for (var i = 0; i < 3 && game.Phase == SeasonPhase.Running; i++)
             d.PlayMatchDay();

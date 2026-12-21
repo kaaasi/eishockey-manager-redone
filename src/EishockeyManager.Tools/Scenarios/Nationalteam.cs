@@ -27,7 +27,7 @@ internal static class Nationalteam
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
-        var game = d.Host.Game!;
+        var game = d.Game;
         game.AutoNominate();
         game.NationalCoach!.AutoFormation();
         d.OpenTile("Aufstellung");
@@ -68,7 +68,7 @@ internal static class Nationalteam
         d.Click(WorldCupKnockoutScreen.Button.X + 5, WorldCupKnockoutScreen.Button.Y + 5);
         d.Move(275, 147); d.Save("04_zurueck_gruppe1");
 
-        var game = d.Host.Game!;
+        var game = d.Game;
         int Nation(string name) => game.Clubs.Single(c => c.Index >= NationalTeams.First && c.Index <= NationalTeams.Last
             && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).Index;
         CupPairingRow[] video =
@@ -101,7 +101,7 @@ internal static class Nationalteam
         d.OpenTile("WM-Statistik");
         d.Move(319, 239); d.Save("01_wm_statistik_wie_dosbox_17");
 
-        var game = d.Host.Game!;
+        var game = d.Game;
         int N(string name) => game.Clubs.Single(c => c.Index >= NationalTeams.First && c.Index <= NationalTeams.Last
             && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).Index;
         IReadOnlyList<int> Wm(params string[] names) => [.. names.Select(N)];

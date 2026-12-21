@@ -11,7 +11,7 @@ public class LifecycleScreenRegressionTests
     {
         var driver = FlowTests.CreateDriver();
         driver.StartNewGame();
-        var game = driver.Host.Game!;
+        var game = driver.Host.View.Game;
         game.ActiveManager.Money = 10_000_000;
         var listing = game.TransferMarket.Listings.First();
         var player = listing.Player;
@@ -64,7 +64,7 @@ public class LifecycleScreenRegressionTests
     {
         var driver = FlowTests.CreateDriver();
         driver.StartNewGame();
-        var club = driver.Host.Game!.Clubs[driver.Host.Game.ActiveManager.ClubIndex];
+        var club = driver.Host.View.Game.Clubs[driver.Host.View.Game.ActiveManager.ClubIndex];
         var player = club.Lineup.Players.First();
         player.InjuredGames = 1;
         var before = club.Lineup.Players.ToArray();

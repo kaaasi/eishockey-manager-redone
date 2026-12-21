@@ -72,7 +72,7 @@ public sealed class AufstellungB31Tests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         club.SetAutoLineup(false);
         club.ClearLineup();

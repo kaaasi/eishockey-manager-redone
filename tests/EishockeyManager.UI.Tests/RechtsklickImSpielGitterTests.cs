@@ -22,7 +22,7 @@ public sealed class RechtsklickImSpielGitterTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var club = TeamUi.OwnClub(d.Host);
+        var club = TeamUi.OwnClub(d.Host.View);
         club.AutoLineupEnabled = false;
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         if (lineOneGap)

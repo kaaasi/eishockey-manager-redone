@@ -40,7 +40,7 @@ public class NewsBarDatumTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         var day = game.Day;
@@ -63,7 +63,7 @@ public class NewsBarDatumTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.OriginalRandom.Restore(game.OriginalRandom.Capture() with { Rand = StateFor(2) });
         game.Notify(me, "Probe");

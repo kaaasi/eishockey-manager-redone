@@ -83,7 +83,7 @@ public class SeasonEndEventsAccountTests
             setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = clubs[i] });
         var game = NewGame.Create(d.Host.Assets.Database, setup, seed);
         ManagedSquads.PlayAtTopStrength(game);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 40000;)
@@ -104,13 +104,13 @@ public class SeasonEndEventsAccountTests
         var window = MoneyRow(d.Surface);
         var booked = game.ActiveManager.Money;
         var menu = new Surface();
-        new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu);
+        new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
         Assert.NotEqual(MoneyRow(menu), window); // gebuchtes Konto
 
         game.ActiveManager.Money = booked - premium; // nur der Vergleich, kein Spielablauf danach
         try
         {
-            new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu);
+            new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
             Assert.Equal(MoneyRow(menu), window);
         }
         finally

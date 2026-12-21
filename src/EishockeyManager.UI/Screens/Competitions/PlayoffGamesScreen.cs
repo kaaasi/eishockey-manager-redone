@@ -152,7 +152,7 @@ public sealed class PlayoffGamesScreen : Screen
     /// <summary>Minute der Seite im Spielablauf oder null (Seite aus dem Hauptmenü).</summary>
     public int? LiveMinute => _liveMinute;
 
-    public PlayoffOverview? Overview => _fixed ?? (Host.Game is { } game ? PlayoffOverview.Of(game) : null);
+    public PlayoffOverview? Overview => _fixed ?? (Host.View.GameOrNull is { } game ? PlayoffOverview.Of(game) : null);
 
     /// <summary>Vereinsfenster nach Klick auf einen Namen.</summary>
     public InfoBarWindows InfoWindows { get; } = new();

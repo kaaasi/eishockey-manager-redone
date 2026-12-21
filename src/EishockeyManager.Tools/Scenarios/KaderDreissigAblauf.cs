@@ -26,7 +26,7 @@ internal static class KaderDreissigAblauf
         var database = ClubDatabase.Load(d.Host.Assets.Game);
         var game = HokCompare.Import(Path.Combine(folder, "A706BN.HOK"), database, 1);
         game.CurrentManager = 1;
-        d.Host.Game = game;
+        d.Host.Start(game);
         var menu = new MainMenuScreen(d.Host);
         d.Host.Show(new LineupScreen(d.Host, menu));
         d.Move(300, 235);

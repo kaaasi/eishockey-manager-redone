@@ -1,3 +1,4 @@
+using EishockeyManager.Core;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens.Competitions;
 using EishockeyManager.UI.Testing;
@@ -10,15 +11,15 @@ internal static class Meldungen
     /// <summary>Hintergrund (Auslosungstafel) mit einem Baustein darüber; nur für Bildschirmfotos.</summary>
     private sealed class DialogScreen(ScreenHost host, OriginalDialog? dialog, ShortMessage? shortMessage) : Screen(host)
     {
-        public override void Update(InputState input)
+        public override void Update(InputState input, GameActions actions)
         {
             dialog?.Update(input);
             shortMessage?.Update(input);
         }
 
-        public override void Draw(Surface s)
+        public override void Draw(Surface s, GameView view)
         {
-            DebCupDrawScreen.DrawBoard(s, Assets, Host.Game, new int?[16]);
+            DebCupDrawScreen.DrawBoard(s, Assets, view.GameOrNull, new int?[16]);
             dialog?.Draw(s, Assets);
             shortMessage?.Draw(s, Assets);
         }

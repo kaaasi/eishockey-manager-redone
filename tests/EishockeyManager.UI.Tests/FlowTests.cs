@@ -1,3 +1,4 @@
+using EishockeyManager.Core;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens;
@@ -72,10 +73,10 @@ public class FlowTests(ITestOutputHelper output)
         var d = CreateDriver();
 
         d.StartNewGame();
-        Assert.NotNull(d.Host.Game);
-        while (!d.Host.Game!.RegularSeasonOver)
+        Assert.NotNull(d.Host.View.GameOrNull);
+        while (!d.Host.View.Game.RegularSeasonOver)
             d.PlayMatchDay();
-        Assert.Equal(44, d.Host.Game.PlayedMatchDays);
+        Assert.Equal(44, d.Host.View.Game.PlayedMatchDays);
     }
 
     /// <summary>
@@ -136,7 +137,7 @@ public class FlowTests(ITestOutputHelper output)
     /// <summary>Bildschirm, der jede Eingabe ignoriert (Fehlerfall für <see cref="ScreenDriver.PlayMatchDay"/>).</summary>
     private sealed class StuckScreen(ScreenHost host) : Screen(host)
     {
-        public override void Update(InputState input) { }
-        public override void Draw(Surface surface) { }
+        public override void Update(InputState input, GameActions actions) { }
+        public override void Draw(Surface surface, GameView view) { }
     }
 }

@@ -54,24 +54,24 @@ public class CreditsScreenTests
     public void Keys_DoNotClose_AndDoNotReachMainMenu()
     {
         var d = MainMenu();
-        var day = d.Host.Game!.Day;
+        var day = d.Host.View.Game.Day;
         d.Click(160, 10);
         d.Press(Key.Space); // im Hauptmenü wäre das „und tschüß…“
         d.Press(Key.Escape);
         Assert.IsType<CreditsScreen>(d.Host.Current);
-        Assert.Equal(day, d.Host.Game.Day);
+        Assert.Equal(day, d.Host.View.Game.Day);
     }
 
     [GameDataFact]
     public void OpeningAndClosing_ChangesNoGameState()
     {
         var d = MainMenu();
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
         d.Click(160, 10);
         d.Frames(3);
         d.Click(160, 100);
         d.Frame();
-        var after = StateFingerprint.Of(d.Host.Game!);
+        var after = StateFingerprint.Of(d.Host.View.Game);
         Assert.True(before == after, StateFingerprint.FirstDifference(before, after));
     }
 

@@ -43,7 +43,7 @@ internal static class LiveSeitenAufstiegEuropapokal
     private static void Run(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
         var own = game.Managers[0].ClubIndex;
@@ -76,7 +76,7 @@ internal static class LiveSeitenAufstiegEuropapokal
         foreach (var club in candidates)
         {
             d.StartNewGame(clubIndex: club);
-            game = d.Host.Game!;
+            game = d.Game;
             while (game.CurrentDay < first && game.Phase == SeasonPhase.Running)
                 game.Continue();
             group = game.RelegationGroups.SingleOrDefault(g => g.Upper == League.Bundesliga);

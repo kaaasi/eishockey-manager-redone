@@ -71,7 +71,7 @@ internal static class Verlauf
             d.Host.Show(new SaveLoadScreen(d.Host, title, SaveLoadMode.Load));
             d.Type("verlauf");
             d.Press(Key.Enter);
-            if (d.Host.Current is not MainMenuScreen || d.Host.Game is not { } game)
+            if (d.Host.Current is not MainMenuScreen || d.Host.View.GameOrNull is not { } game)
                 throw new InvalidOperationException($"{source} nicht geladen (Bildschirm {d.Host.Current?.GetType().Name}).");
             // Zustand im Hauptmenü nach dem Laden: gleich dem, den srand-probe.ps1 im Original aus DGROUP 0x5984/0xE017 liest. Erst
             // ab hier protokolliert: der Import zieht für seinen Hilfsaufbau und setzt die Ströme danach zurück.

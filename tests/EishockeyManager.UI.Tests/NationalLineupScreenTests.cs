@@ -29,7 +29,7 @@ public class NationalLineupScreenTests
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         Assert.NotNull(game.NationalCoach);

@@ -35,7 +35,7 @@ public class YouthOriginalScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         d.OpenTile("Jugend");
-        var youth = d.Host.Game!.Finance(d.Host.Game.ActiveManager).Youth;
+        var youth = d.Host.View.Game.Finance(d.Host.View.Game.ActiveManager).Youth;
         var bar = YouthScreen.Bar(1);
 
         d.Click(bar.X + 71, bar.Y + 4); // rechts neben dem Balken

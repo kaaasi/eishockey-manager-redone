@@ -42,7 +42,7 @@ public sealed class EternalTableScreen : Screen
 
     public int Scroll => _scroll;
 
-    private int MaxScroll => Math.Max(0, (Host.Game?.EternalTable.Count ?? 0) - VisibleRows);
+    private int MaxScroll => Math.Max(0, (Host.View.GameOrNull?.EternalTable.Count ?? 0) - VisibleRows);
 
     public override void Update(InputState input, GameActions actions)
     {

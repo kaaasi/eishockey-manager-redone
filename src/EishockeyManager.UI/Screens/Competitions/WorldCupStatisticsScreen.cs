@@ -66,10 +66,10 @@ public sealed class WorldCupStatisticsScreen : Screen
         : base(host) => (_back, _fixedRankings, _fixedOrder) = (back, rankings, order);
 
     /// <summary>Abschlussreihenfolgen der bisherigen WMs, älteste zuerst.</summary>
-    public IReadOnlyList<IReadOnlyList<int>> Rankings => _fixedRankings ?? Host.Game?.WorldCupRankings ?? [];
+    public IReadOnlyList<IReadOnlyList<int>> Rankings => _fixedRankings ?? Host.View.GameOrNull?.WorldCupRankings ?? [];
 
     /// <summary>Länder in der Reihenfolge der laufenden WM (Plätze 1–6 = Gruppe 1).</summary>
-    public IReadOnlyList<int> Order => _fixedOrder ?? Host.Game?.WorldCup?.Order
+    public IReadOnlyList<int> Order => _fixedOrder ?? Host.View.GameOrNull?.WorldCup?.Order
         ?? [.. Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1)];
 
     /// <summary>[ORIGINAL] Punkte eines Landes: Σ (9 − Platz) über die Plätze 1 … 8 aller WMs.</summary>
@@ -150,7 +150,7 @@ public sealed class WorldCupStatisticsScreen : Screen
             s.VLine(x, y, 42, 23);
             s.VLine(x + 41, y + 1, 41, 29);
             s.HLine(x + 1, y + 41, 40, 29);
-            if (Host.Game?.Clubs.ElementAtOrDefault(order[i]) is { } club)
+            if (Host.View.GameOrNull?.Clubs.ElementAtOrDefault(order[i]) is { } club)
                 Widgets.Logo(s, Assets, club.LogoGraphic, x + 2, y + 2);
             Cell(s, x + 14, small);
             SmallFlag(s, order[i], x + 16, small + 1);

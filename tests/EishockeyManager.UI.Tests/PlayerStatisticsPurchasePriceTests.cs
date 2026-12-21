@@ -30,6 +30,6 @@ public class PlayerStatisticsPurchasePriceTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        return d.Host.Game!;
+        return d.Host.View.Game;
     }
 }

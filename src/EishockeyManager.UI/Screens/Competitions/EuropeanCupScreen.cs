@@ -99,7 +99,7 @@ public sealed class EuropeanCupScreen : Screen
     public static string Label(int view) => view == 2 ? "Endrunde" : "Gruppe" + CompetitionWidgets.Number(view + 1, 2);
 
     /// <summary>Gruppe der Ansicht oder null (Endrunde noch nicht ermittelt, Europapokal aus).</summary>
-    public CupGroup? Group => GroupIn(Host.Game);
+    public CupGroup? Group => GroupIn(Host.View.GameOrNull);
 
     private CupGroup? GroupIn(GameState? game)
     {
@@ -209,7 +209,7 @@ public sealed class EuropeanCupScreen : Screen
     }
 
     /// <summary>Tabelle der Ansicht (im Spielablauf ab Minute 60 mit dem laufenden Termin) oder null ohne Gruppe.</summary>
-    public IReadOnlyList<TableRow>? Standings => Host.Game is { } game ? StandingsIn(game) : null;
+    public IReadOnlyList<TableRow>? Standings => Host.View.GameOrNull is { } game ? StandingsIn(game) : null;
 
     private IReadOnlyList<TableRow>? StandingsIn(GameState game)
     {

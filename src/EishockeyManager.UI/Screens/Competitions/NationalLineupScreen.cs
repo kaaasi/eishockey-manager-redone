@@ -42,7 +42,7 @@ public sealed class NationalLineupScreen : Screen
     public NationalLineupScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     /// <summary>Aufstellung mit eigenem Weg zur Taktik (Eingriff im Spiel, <see cref="Live.LiveIntervention.OpenNational"/>).</summary>
@@ -170,9 +170,9 @@ public sealed class NationalLineupScreen : Screen
 
     /// <summary>Taktik des Nationalteams (gleicher Bildschirm wie beim Verein), Umschalter zurück zur Aufstellung.</summary>
     public static Screen Tactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => host.Game!.NationalCoach!.Tactics, () => new NationalLineupScreen(host, back),
-            new AutoLineupSwitch(() => host.Game!.NationalCoach!.AutoLineupEnabled, on => host.Game!.NationalCoach!.SetAutoLineup(on),
-                was => host.Game!.NationalCoach!.CloseTactics(was))) // A492: Schalter im Taktikbildschirm
+        new TacticsScreen(host, back, () => host.View.Game.NationalCoach!.Tactics, () => new NationalLineupScreen(host, back),
+            new AutoLineupSwitch(() => host.View.Game.NationalCoach!.AutoLineupEnabled, on => host.View.Game.NationalCoach!.SetAutoLineup(on),
+                was => host.View.Game.NationalCoach!.CloseTactics(was))) // A492: Schalter im Taktikbildschirm
         {
             Left = game => game.OnNationalTacticsLeft(), // B31: 0x48E62 auch beim Bundestrainer
         };

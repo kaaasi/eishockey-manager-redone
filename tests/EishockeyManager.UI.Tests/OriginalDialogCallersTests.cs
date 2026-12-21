@@ -92,7 +92,7 @@ public class OriginalDialogCallersTests
         d.StartNewGame();
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 0 };
         game.Ads(me).Contracts.Add(tv);
@@ -175,7 +175,7 @@ public class OriginalDialogCallersTests
         d.StartNewGame();
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
-        var club = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex];
+        var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
         club.AutoLineupEnabled = true;
         var b = LineupScreen.SlotButton(LineupSlot.Defender(0, 0));
         d.Click(b.X + 5, b.Y + 5); // Linksklick leert den Platz (Datei 0x40CF8; vorher Rechtsklick)
@@ -197,7 +197,7 @@ public class OriginalDialogCallersTests
         d.StartNewGame();
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
-        var club = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex];
+        var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
         club.AutoLineupEnabled = false;
         var rows = TeamUi.Rows(club).ToList();
         var forward = rows.First(p => p.Role == PlayerRole.Forward && p.Available && !club.Lineup.Contains(p));
@@ -218,7 +218,7 @@ public class OriginalDialogCallersTests
         d.StartNewGame();
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var market = game.TransferMarket;
         var index = market.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
@@ -266,7 +266,7 @@ public class OriginalDialogCallersTests
         d.StartNewGame();
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
-        var club = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex];
+        var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
         club.AutoLineupEnabled = false;
         var rows = TeamUi.Rows(club).ToList();
         var forward = rows.First(p => p.Role == PlayerRole.Forward && p.Available && !club.Lineup.Contains(p));

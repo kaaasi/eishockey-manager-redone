@@ -24,7 +24,7 @@ public sealed class TorszeneDauerUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = liveMode;
         d.NextDay();
@@ -46,7 +46,7 @@ public sealed class TorszeneDauerUiTests
                         live = l;
                         first = l.Rink;
                         var s = new Surface();
-                        l.Draw(s);
+                        l.Draw(s, d.Host.View);
                         firstFrame = s.Pixels.ToArray();
                         firstPalette = s.Palette;
                         if (first is not null)
@@ -167,7 +167,7 @@ public sealed class TorszeneDauerUiTests
             game.Options.MatchSpeed = 60;
             game.Options.LiveMode = liveMode;
             game.Options.ShowDebCup = false; // keine Seiten
-            d.Host.Game = game;
+            d.Host.Start(game);
             d.Host.Show(new MainMenuScreen(d.Host));
             d.Frame();
             LiveMatchScreen? live = null;
@@ -262,7 +262,7 @@ public sealed class TorszeneDauerUiTests
         var game = Core.NewGame.Create(d.Host.Assets.Database, setup, seed);
         game.Options.MatchSpeed = speed;
         game.Options.LiveMode = liveMode;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         for (var guard = 0; guard < 5000; guard++)
@@ -289,7 +289,7 @@ public sealed class TorszeneDauerUiTests
     public void GameOptions_FromLiveMatchDay_PermanentRinkBlocked()
     {
         var (d, live) = OpenLeagueDay(liveMode: 1, speed: 60);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var i = 0; i < 20000 && live.DisplayMinute < 5; i++)
             d.Frame();
         d.Press(Key.Space);
@@ -358,7 +358,7 @@ public sealed class TorszeneDauerUiTests
             game.Options.MatchSpeed = 60;
             game.Options.LiveMode = GameOptions.PermanentRinkLiveMode;
             game.Options.ShowDebCup = true;
-            d.Host.Game = game;
+            d.Host.Start(game);
             d.Host.Show(new MainMenuScreen(d.Host));
             d.Frame();
             LiveMatchScreen? live = null;
@@ -421,7 +421,7 @@ public sealed class TorszeneDauerUiTests
         {
             var (d, live) = OpenLeagueDay(GameOptions.PermanentRinkLiveMode, speed: 60, seed,
                 new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 }, new ManagerSetup { Name = "M1", Head = 1, ClubIndex = 5 });
-            var game = d.Host.Game!;
+            var game = d.Host.View.Game;
             Assert.True(live.PermanentRink);
             for (var i = 0; i < 400000 && !live.Done; i++)
             {

@@ -15,7 +15,7 @@ public class FinanceStockPriceZeroScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Stocks.Stocks[1].Price = 0;
         var money = me.Money;

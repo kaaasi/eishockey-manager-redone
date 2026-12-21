@@ -16,7 +16,7 @@ public class ScreenConnectionsTests
     public void Mode1_AfterSeasonChange_FirstHaltIsFirstWorldCupDay()
     {
         var d = NationalTeamWorldOnlyScreenTests.StartWorldOnlyThroughSetup();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var season = game.Season;
         var guard = 0;
         while (!(game.Season > season && d.Host.Current is MainMenuScreen) && guard++ < 20000)

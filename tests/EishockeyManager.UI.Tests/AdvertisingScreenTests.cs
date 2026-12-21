@@ -17,7 +17,7 @@ public class AdvertisingScreenTests
         d.StartNewGame();
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
 
         // festes Angebot von CCH für die Banden

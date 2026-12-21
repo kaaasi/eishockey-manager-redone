@@ -49,9 +49,9 @@ internal static class PixelVerein
             d.Press(Key.Escape); // „Kein Gedanke“
         if (d.Host.Current is not MainMenuScreen)
             throw new InvalidOperationException("Spielstart fehlgeschlagen.");
-        if (d.Host.Game?.ActiveManager.Level != 5)
+        if (d.Host.View.GameOrNull?.ActiveManager.Level != 5)
             throw new InvalidOperationException("Spiel-Level 5 nicht eingestellt.");
-        if (d.Host.Game.Mode != Core.GameMode.ClubOnly)
+        if (d.Game.Mode != Core.GameMode.ClubOnly)
             throw new InvalidOperationException("Spielmodus „nur Fahne“ nicht eingestellt.");
     }
 
@@ -63,7 +63,7 @@ internal static class PixelVerein
     private static void WorldRows(ScreenDriver d)
     {
         d.StartNewGame();
-        if (d.Host.Game?.Mode != Core.GameMode.Full)
+        if (d.Host.View.GameOrNull?.Mode != Core.GameMode.Full)
             throw new InvalidOperationException("Spielmodus „Liga + Weltkugel“ erwartet.");
         (int Big, string Name)[] rows = [(5, "staerken_eisbaeren_f01_01430"), (4, "paarungen_eisbaeren_f01_01431"),
             (2, "statistiken_eisbaeren_f01_01011")];
@@ -84,7 +84,7 @@ internal static class PixelVerein
     private static void CoachRows(ScreenDriver d)
     {
         d.StartNewGame(clubIndex: 2);
-        var game = d.Host.Game!;
+        var game = d.Game;
         for (var guard = 0; !game.NationalTurn; guard++)
         {
             if (guard > 400 || game.Phase is not (Core.SeasonPhase.Running or Core.SeasonPhase.ClubSeasonOver))

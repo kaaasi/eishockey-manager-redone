@@ -90,7 +90,7 @@ public class NationalCoachMode4MenuTests
         PlayToNationalTurn(game);
 
         var d = FlowTests.CreateDriver();
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         var menu = d.Host.Current;

@@ -28,7 +28,7 @@ public class StatistikenScreenTests
 
     private static (ScreenHost Host, PlayerStatisticsScreen Screen) Players(GameState game)
     {
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         return (host, new PlayerStatisticsScreen(host, new MainMenuScreen(host)));
     }
 
@@ -173,7 +173,7 @@ public class StatistikenScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var i = 0; i < 6; i++)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)

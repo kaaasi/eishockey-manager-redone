@@ -44,7 +44,7 @@ public class SaveLoadScreenTests : IDisposable
         return d;
     }
 
-    private static string Fingerprint(ScreenDriver d) => StateFingerprint.Of(d.Host.Game!);
+    private static string Fingerprint(ScreenDriver d) => StateFingerprint.Of(d.Host.View.Game);
 
     /// <summary>
     /// Abdruck eines Stands im Format des Spielstands (wie <c>SaveGameTests</c>): vergleichbar auch zwischen einem
@@ -109,7 +109,7 @@ public class SaveLoadScreenTests : IDisposable
     public void OpenAndCancel_ChangesNoState()
     {
         var d = NewDriver();
-        var game = d.Host.Game;
+        var game = d.Host.View.GameOrNull;
         var before = Fingerprint(d);
         foreach (var tile in new[] { "Laden", "Sichern" })
         {
@@ -119,7 +119,7 @@ public class SaveLoadScreenTests : IDisposable
             d.Press(Key.Escape);
             Assert.IsType<MainMenuScreen>(d.Host.Current);
         }
-        Assert.Same(game, d.Host.Game);
+        Assert.Same(game, d.Host.View.GameOrNull);
         Assert.Equal(before, Fingerprint(d));
         Assert.False(Directory.Exists(_directory) && Directory.EnumerateFileSystemEntries(_directory).Any());
     }
@@ -128,7 +128,7 @@ public class SaveLoadScreenTests : IDisposable
     public void SaveThenLoad_ThroughDialog_RestoresSameState()
     {
         var d = NewDriver();
-        var saved = Saved(d.Host.Game!);
+        var saved = Saved(d.Host.View.Game);
         d.OpenTile("Sichern");
         d.Type("probe1");
         d.Press(Key.Enter);
@@ -136,13 +136,13 @@ public class SaveLoadScreenTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_directory, "PROBE1.ems")));
 
         d.PlayMatchDay();
-        Assert.NotEqual(saved, Saved(d.Host.Game!));
+        Assert.NotEqual(saved, Saved(d.Host.View.Game));
 
         d.OpenTile("Laden");
         d.Type("probe1");
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(saved, Saved(d.Host.Game!));
+        Assert.Equal(saved, Saved(d.Host.View.Game));
     }
 
     [GameDataFact]
@@ -152,7 +152,7 @@ public class SaveLoadScreenTests : IDisposable
         d.OpenTile("Sichern");
         d.Type("klick");
         d.Press(Key.Enter);
-        var saved = Saved(d.Host.Game!);
+        var saved = Saved(d.Host.View.Game);
         d.PlayMatchDay();
 
         d.OpenTile("Laden");
@@ -163,7 +163,7 @@ public class SaveLoadScreenTests : IDisposable
         Assert.Equal("KLICK", screen.FileName);
         d.Click(rect.X + 3, rect.Y + 3);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(saved, Saved(d.Host.Game!));
+        Assert.Equal(saved, Saved(d.Host.View.Game));
     }
 
     // em.exe 0x5DBE5 (Datei 0x5E5ED..0x5E667): Rechtsklick auf einen Eintrag bricht nicht ab, er übernimmt den Namen nicht (Namensfeld und Auswahl bleiben).
@@ -211,7 +211,7 @@ public class SaveLoadScreenTests : IDisposable
         File.WriteAllText(Path.Combine(_directory, "FREMD.ems"), "das ist kein Spielstand");
         File.WriteAllText(Path.Combine(_directory, "NEUER.ems"),
             $"{{\"kennung\":\"{SaveGame.Identifier}\",\"schema\":{SaveGame.SchemaVersion + 1}}}");
-        var game = d.Host.Game;
+        var game = d.Host.View.GameOrNull;
         var before = Fingerprint(d);
 
         foreach (var name in new[] { "fremd", "neuer" })
@@ -221,7 +221,7 @@ public class SaveLoadScreenTests : IDisposable
             d.Press(Key.Enter);
             var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
             Assert.NotEmpty(screen.MessageLines);
-            Assert.Same(game, d.Host.Game);
+            Assert.Same(game, d.Host.View.GameOrNull);
             Assert.Equal(before, Fingerprint(d));
             d.Press(Key.Enter); // Enter schließt die Meldung nicht (nur Linksklick, Datei 0x4C246)
             Assert.NotEmpty(screen.MessageLines);
@@ -288,7 +288,7 @@ public class SaveLoadScreenTests : IDisposable
         var host = d.Host;
         var context = SaveContext.For(host);
         var writes = new List<int>();
-        var game = host.Game!;
+        var game = host.View.Game;
         for (var turn = 1; turn <= turns; turn++)
         {
             if (game.Phase == SeasonPhase.SeasonOver)
@@ -380,7 +380,7 @@ public class SaveLoadScreenTests : IDisposable
         context.Directory = _directory;
         context.AutoSaveOverride = true;
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var startSeason = game.Season;
         var writes = 0;
         var checkedTwin = false;

@@ -16,7 +16,7 @@ public class GameOptionsScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         d.OpenTile("Einstellungen"); // Kachel öffnet das Optionsfenster direkt (Original 0x2CD1C)
-        return (d, Assert.IsType<GameOptionsScreen>(d.Host.Current), d.Host.Game!);
+        return (d, Assert.IsType<GameOptionsScreen>(d.Host.Current), d.Host.View.Game);
     }
 
     private static void ClickSwitch(ScreenDriver d, int index)

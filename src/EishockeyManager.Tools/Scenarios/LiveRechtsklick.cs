@@ -21,7 +21,7 @@ internal static class LiveRechtsklick
         var result = OriginalImport.TryImport(File.ReadAllBytes(Path.Combine(SaveGamesFolder(d.Host.Assets.Game), "FILE89.HOK")),
             d.Host.Assets.Database, 1);
         var game = result.Game ?? throw new InvalidOperationException(result.Error);
-        d.Host.Game = game;
+        d.Host.Start(game);
         var club = game.Clubs.Single(c => c.Name == "KÖLNER EC");
         club.AutoLineupEnabled = false;
         club.Undress(club.Players.Single(p => p.Name == "HEISS"));

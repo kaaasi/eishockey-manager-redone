@@ -128,7 +128,7 @@ public sealed class TeamAktionenSessionTests
     public void Vertraege_SaisonendeUeberSession()
     {
         var (host, back) = Host();
-        var game = host.Game!;
+        var game = host.View.Game;
         var players = game.Managers
             .Select(m => game.Clubs[m.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan))
             .ToList();
@@ -140,7 +140,7 @@ public sealed class TeamAktionenSessionTests
         var commits = host.Session!.Commits;
         var screen = Assert.IsType<ContractsScreen>(ContractsScreen.ForSeasonEnd(host, () => back));
         Assert.Equal(commits + 1, host.Session.Commits); // Wechsel zu Manager A
-        Assert.Same(host.Game!.Managers[0], host.Game.ActiveManager);
+        Assert.Same(host.View.Game.Managers[0], host.View.Game.ActiveManager);
         host.Show(screen);
         var first = screen.Negotiating!;
         Assert.Contains(first, game.Clubs[game.Managers[0].ClubIndex].Players);
@@ -152,7 +152,7 @@ public sealed class TeamAktionenSessionTests
         for (var guard = 0; screen.Dialog is null && guard < 10; guard++)
             host.Update(Click(160, 120));
         Assert.Equal(commits + 3, host.Session.Commits);
-        Assert.Same(host.Game!.Managers[1], host.Game.ActiveManager);
+        Assert.Same(host.View.Game.Managers[1], host.View.Game.ActiveManager);
         var second = screen.Negotiating!;
         Assert.Same(players[1], second);
 

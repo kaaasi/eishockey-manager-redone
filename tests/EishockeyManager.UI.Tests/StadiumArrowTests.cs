@@ -18,7 +18,7 @@ public class StadiumArrowTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         d.OpenTile("Stadion");
-        var stadium = d.Host.Game!.Finance(d.Host.Game.ActiveManager).Stadium;
+        var stadium = d.Host.View.Game.Finance(d.Host.View.Game.ActiveManager).Stadium;
         var price = stadium.TicketPrice;
 
         d.Click(200, 195); // x1 + 8 liegt außerhalb
@@ -95,7 +95,7 @@ public class StadiumBuildTableTests
 
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         me.Money = 50_000_000;
         var built = game.Finance(me).Stadium;

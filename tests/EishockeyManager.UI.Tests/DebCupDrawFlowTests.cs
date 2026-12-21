@@ -40,11 +40,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         Assert.Equal(DebCupDrawLiveScreen.Phase.Ask, screen.Current);
         Assert.Equal(DebCup.Teams, screen.Slots.Count);
         Assert.All(screen.Slots, s => Assert.Null(s)); // leere Streifen hinter der Frage (Video 3:40–3:46)
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
 
         d.Click(DebCupDrawLiveScreen.NoButton.X + 5, DebCupDrawLiveScreen.NoButton.Y + 3);
         Assert.IsType<MainMenuScreen>(d.Host.Current); // „Kein Gedanke“: keine Übersicht (0x33DB1 → 0x340C7)
-        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!)); // ohne „live“ kein Zug (DGROUP 0xE068 = 0)
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game)); // ohne „live“ kein Zug (DGROUP 0xE068 = 0)
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     public void AnswerYes_RevealsSlotByslot_ThenGamesOverview_DrawsOnlyRevealOrder()
     {
         var d = StartStoppingAtDraw();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var start = game.OriginalRandom.Capture();
         var before = StateFingerprint.Of(game);
         var expectedRandom = OriginalRandom.FromState(start);
@@ -95,7 +95,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var cup = game.DebCup!;
         var seen = new List<(int Round, IReadOnlyList<int?> Slots)>();
         Screen? last = null;
@@ -144,7 +144,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
             var d = FlowTests.CreateDriver();
             d.StopAtDebCupDraw = true;
             d.StartNewGame();
-            var game = d.Host.Game!;
+            var game = d.Host.View.Game;
             first[live] = string.Join(",", game.DebCup!.Draw);
             for (var guard = 0; game.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
             {
@@ -166,7 +166,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         DebCupDrawLiveScreen? atChange = null;
         for (var guard = 0; game.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
         {
@@ -197,7 +197,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
             var d = FlowTests.CreateDriver();
             d.StopAtDebCupDraw = true;
             d.StartNewGame();
-            var game = d.Host.Game!;
+            var game = d.Host.View.Game;
             for (var guard = 0; game.History.Count < 4 || d.Host.Current is not MainMenuScreen; guard++)
             {
                 Assert.True(guard < 80000, "Vier Saisonwechsel nicht erreicht");

@@ -27,8 +27,8 @@ public class EuropeanCupPageNationalFieldsTests
 
     private sealed class Dummy(ScreenHost host) : Screen(host)
     {
-        public override void Update(InputState input) { }
-        public override void Draw(Surface s) { }
+        public override void Update(InputState input, GameActions actions) { }
+        public override void Draw(Surface s, GameView view) { }
     }
 
     private static InputState Click(Rect r) => new() { MouseX = r.X + 5, MouseY = r.Y + 5, LeftClick = true };
@@ -81,7 +81,7 @@ public class EuropeanCupPageNationalFieldsTests
     public void EuropeanCupTiles_RememberLastPage_PerTile_UntilSeasonChange()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         var table = MenuEntries.All["Tabelle Europapokal"];
         var pairings = MenuEntries.All["Europapokal"];
@@ -90,18 +90,18 @@ public class EuropeanCupPageNationalFieldsTests
         var first = Assert.IsType<EuropeanCupScreen>(table(host, menu));
         Assert.Equal(0, first.View);
         host.Show(first);
-        first.Update(Click(EuropeanCupScreen.RightButton)); // Gruppe 1 → Endrunde (Seite 5)
+        first.Update(Click(EuropeanCupScreen.RightButton), host.Actions); // Gruppe 1 → Endrunde (Seite 5)
         Assert.Equal(2, first.View);
-        first.Update(RightClick);
+        first.Update(RightClick, host.Actions);
         Assert.Same(menu, host.Current);
 
         Assert.Equal(2, Assert.IsType<EuropeanCupScreen>(table(host, menu)).View);
         var other = Assert.IsType<EuropeanCupScreen>(pairings(host, menu)); // eigenes Byte 0x5126
         Assert.Equal(0, other.View);
         host.Show(other);
-        other.Update(Click(EuropeanCupScreen.LeftButton)); // Gruppe 1 → Gruppe 2 (Seite 4)
+        other.Update(Click(EuropeanCupScreen.LeftButton), host.Actions); // Gruppe 1 → Gruppe 2 (Seite 4)
         Assert.Equal(1, other.View);
-        other.Update(new InputState { Keys = { Key.Enter } });
+        other.Update(new InputState { Keys = { Key.Enter } }, host.Actions);
         Assert.Equal(1, Assert.IsType<EuropeanCupScreen>(pairings(host, menu)).View);
         Assert.Equal(2, Assert.IsType<EuropeanCupScreen>(table(host, menu)).View);
         Assert.Equal(before, StateFingerprint.Of(game));
@@ -139,7 +139,7 @@ public class EuropeanCupPageNationalFieldsTests
     {
         var d = ScreenDriver.Create(TestGameData.Load());
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.EnterNationalResult(55, 56, 4, 1, NationalMatchKind.WorldCupGroup);
         var screen = new WorldCupScreen(d.Host, new MainMenuScreen(d.Host));
         d.Host.Show(screen);
@@ -164,7 +164,7 @@ public class EuropeanCupPageNationalFieldsTests
     public void HistoryLineAndWatchButton_OnlyWithCompetitionCodeZero()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         const int nation = 55;
         static bool HasHistory(GameState g) => TeamInfoWindow.Lines(g, nation).Any(l => l.Text.StartsWith("Historische Ergebnisse"));
         Assert.True(CompetitionCode.IsMainMenu(game));
@@ -176,15 +176,16 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.False(HasHistory(game));
         var window = new TeamInfoWindow();
         window.Show(nation);
+        var actions = new GameSession(game).Actions;
         var mode = game.Clubs[nation].WatchMode;
-        window.Update(Click(TeamInfoWindow.WatchButton), game);
+        window.Update(Click(TeamInfoWindow.WatchButton), actions);
         Assert.Equal(mode, game.Clubs[nation].WatchMode);
         Assert.DoesNotContain(ClubInfoWindow.Lines(game, 20), l => l.Text.StartsWith("Historische Ergebnisse"));
 
         game.Continue(); // nächster Zug: das Hauptmenü setzt Code 0 (Datei 0x44E32)
         Assert.True(CompetitionCode.IsMainMenu(game));
         Assert.True(HasHistory(game));
-        window.Update(Click(TeamInfoWindow.WatchButton), game);
+        window.Update(Click(TeamInfoWindow.WatchButton), actions);
         Assert.NotEqual(mode, game.Clubs[nation].WatchMode);
     }
 
@@ -200,7 +201,7 @@ public class EuropeanCupPageNationalFieldsTests
         d.StartNewGame();
         for (var i = 0; i < 6; i++)
             d.PlayMatchDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
         var club = Enumerable.Range(0, NewGame.SelectableClubs)
             .First(c => TeamInfoWindow.FormMood(ClubInfoWindow.Form(game, c)) != Widgets.Mood.Same);
@@ -251,7 +252,7 @@ public class EuropeanCupPageNationalFieldsTests
     {
         var d = ScreenDriver.Create(TestGameData.Load());
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var screen = new WorldCupScreen(d.Host, new MainMenuScreen(d.Host));
         d.Host.Show(screen);
         screen.Info.Show(55);
@@ -291,7 +292,7 @@ public class EuropeanCupPageNationalFieldsTests
     public void DebCupGames_ClickOnClub_OpensClubWindow_RightClickLeaves()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         host.Show(menu);
         string[] titles = ["A", "B", "C", "D", "E", "F"];
@@ -311,16 +312,16 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.Null(DebCupGamesScreen.ClubAt(overview, 50, lines[1].Y + 1));
 
         var before = StateFingerprint.Of(game);
-        screen.Update(LeftAt(50, top + 20)); // Kopfzeile
+        screen.Update(LeftAt(50, top + 20), host.Actions); // Kopfzeile
         Assert.Same(screen, host.Current);
         Assert.False(screen.InfoWindows.Visible);
-        screen.Update(LeftAt(150, lines[0].Y));
+        screen.Update(LeftAt(150, lines[0].Y), host.Actions);
         Assert.Same(screen, host.Current);
         Assert.Equal(33, screen.InfoWindows.Club.Club);
-        screen.Update(RightClick); // schließt das Fenster
+        screen.Update(RightClick, host.Actions); // schließt das Fenster
         Assert.False(screen.InfoWindows.Visible);
         Assert.Same(screen, host.Current);
-        screen.Update(RightClick);
+        screen.Update(RightClick, host.Actions);
         Assert.Same(menu, host.Current);
         Assert.Equal(before, StateFingerprint.Of(game));
     }
@@ -333,7 +334,7 @@ public class EuropeanCupPageNationalFieldsTests
     public void WorldCupKnockout_ClickOnTeam_OpensTeamWindow()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         host.Show(menu);
         var sections = new List<WorldCupKnockoutSection> { new("Viertelfinale", [new(52, 55, 0, 0, 0), new(53, 56, 0, 0, 0)]) };
@@ -345,14 +346,14 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.Equal(56, screen.TeamAt(120, first + DebCupGamesScreen.RowPitch));
         Assert.Null(screen.TeamAt(40, first + 1 + DebCupGamesScreen.RowPitch));
 
-        screen.Update(LeftAt(120, first));
+        screen.Update(LeftAt(120, first), host.Actions);
         Assert.Same(screen, host.Current);
         Assert.Equal(55, screen.InfoWindows.Nation.Club);
-        screen.Update(RightClick);
+        screen.Update(RightClick, host.Actions);
         Assert.False(screen.InfoWindows.Visible);
-        screen.Update(LeftAt(10, top + 5));
+        screen.Update(LeftAt(10, top + 5), host.Actions);
         Assert.Same(screen, host.Current);
-        screen.Update(RightClick);
+        screen.Update(RightClick, host.Actions);
         Assert.Same(menu, host.Current);
     }
 }

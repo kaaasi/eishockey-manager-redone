@@ -36,7 +36,7 @@ internal static class Speichern
                 throw new InvalidOperationException("Sichern hat den Dialog nicht verlassen.");
 
             // Liste wie im Referenzbild
-            var data = SaveGame.Save(d.Host.Game!);
+            var data = SaveGame.Save(d.Game);
             foreach (var name in new[]
                      {
                          "AUTOSAVE", "BEN01", "TEST01", "TEST2", "TEST2A", "TRAIN01", "TRAIN03A", "TRAIN03B", "TRAIN04",

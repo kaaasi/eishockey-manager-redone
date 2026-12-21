@@ -16,7 +16,7 @@ public class ChartRegulatorTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         int[] top = [100, 110, 120, 150];
         game.Stocks = new StockMarket
         {

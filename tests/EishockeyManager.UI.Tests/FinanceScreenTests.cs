@@ -28,7 +28,7 @@ public class FinanceScreenTests
     public void BuyAndSellStocks_WithBar()
     {
         var (d, screen) = Open();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var price = game.Stocks.Stocks[1].Price;
 
@@ -71,7 +71,7 @@ public class FinanceScreenTests
     public void Bank_DepositAndWithdraw()
     {
         var (d, screen) = Open();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var bank = game.Finance(me).Bank;
 
@@ -106,7 +106,7 @@ public class FinanceScreenTests
     public void Chart_ScrollsToClickedStock()
     {
         var (d, screen) = Open();
-        var stock = d.Host.Game!.Stocks.Stocks[3];
+        var stock = d.Host.View.Game.Stocks.Stocks[3];
         var row = FinanceScreen.StockRow(3);
         d.Click(row.X + 10, row.Y + 10);
         Assert.Equal(stock.Price, screen.ViewPrice);
@@ -125,7 +125,7 @@ public class FinanceScreenTests
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "M1", Head = 1, ClubIndex = 14 });
         var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         d.OpenTile("Finanzen");

@@ -47,7 +47,7 @@ internal static class WettbewerbeVideo
     private static void DebCupGames(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         int[] Highlight(params string[] parts) => parts.Select(p => Club(game, p)).ToArray();
 
@@ -109,7 +109,7 @@ internal static class WettbewerbeVideo
         // folge01_00217: Frage beim Spielstart über 32 leeren Plätzen
         d.StopAtDebCupDraw = true;
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         d.Move(0, 239); d.Save("folge01_00217");
 
@@ -148,7 +148,7 @@ internal static class WettbewerbeVideo
     private static void LeaguePairings(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         void Show(string name, League league, PairingsPage page, params string[] highlight)
         {
@@ -216,7 +216,7 @@ internal static class WettbewerbeVideo
     private static void European(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         void Show(string name, int view, CupGroup group)
         {
@@ -262,7 +262,7 @@ internal static class WettbewerbeVideo
     private static void WorldCupKnockout(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var back = new MainMenuScreen(d.Host);
         int[] germany = [NationalTeams.Germany];
 

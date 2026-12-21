@@ -32,7 +32,7 @@ public class FinanceLoanColorTests
         var d = FlowTests.CreateDriver();
         var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE08.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
         var game = result.Game ?? throw new InvalidOperationException(result.Error);
-        d.Host.Game = game;
+        d.Host.Start(game);
         Assert.True(game.Finance(game.ActiveManager).Bank.Balance < 0);
         Assert.True(game.Finance(game.ActiveManager).Bank.MonthlyInterest < 0);
         d.Host.Show(new FinanceScreen(d.Host, new MainMenuScreen(d.Host)));

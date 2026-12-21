@@ -18,7 +18,7 @@ public class AddManagerScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = SaveGame.Save(game);
 
         d.OpenTile("Neuer");
@@ -55,11 +55,11 @@ public class AddManagerScreenTests
         d.StartNewGame();
         if (reload)
         {
-            var loaded = SaveGame.Load(SaveGame.Save(d.Host.Game!));
+            var loaded = SaveGame.Load(SaveGame.Save(d.Host.View.Game));
             Assert.True(loaded.Success, loaded.Error);
-            d.Host.Game = loaded.Game!;
+            d.Host.Start(loaded.Game!);
         }
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var own = game.Managers[0].ClubIndex;
 
         d.OpenTile("Neuer");
@@ -104,7 +104,7 @@ public class AddManagerScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var own = game.Managers[0].ClubIndex;
         var place = game.ClubRecordOrder().ToList().IndexOf(own);
 

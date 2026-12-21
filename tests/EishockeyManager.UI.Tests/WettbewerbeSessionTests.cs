@@ -19,7 +19,7 @@ public class WettbewerbeSessionTests
     {
         var game = NationalTurnGame();
         var d = FlowTests.CreateDriver();
-        d.Host.Game = game;
+        d.Host.Start(game);
         var session = d.Host.Session!;
         var commits = session.Commits;
 
@@ -147,7 +147,7 @@ public class WettbewerbeSessionTests
     {
         var game = NationalTurnGame();
         var d = FlowTests.CreateDriver();
-        d.Host.Game = game;
+        d.Host.Start(game);
         var session = d.Host.Session!;
         d.Host.Show(new FriendliesScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();

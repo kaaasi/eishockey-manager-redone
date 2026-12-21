@@ -80,7 +80,7 @@ public sealed class CupPairingsScreen : Screen
     {
         _back = back;
         Group = group;
-        Day = StartDay(host.Game);
+        Day = StartDay(host.View.GameOrNull);
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public sealed class CupPairingsScreen : Screen
     public string GroupButtonText => "Gruppe " + (2 - Group);
 
     /// <summary>Begegnungen des angezeigten Spieltags: Paarungen der Gruppe, Tore aus den Ergebnissen.</summary>
-    public IReadOnlyList<CupPairingRow> Rows => RowsIn(Host.Game);
+    public IReadOnlyList<CupPairingRow> Rows => RowsIn(Host.View.GameOrNull);
 
     private IReadOnlyList<CupPairingRow> RowsIn(GameState? game)
     {

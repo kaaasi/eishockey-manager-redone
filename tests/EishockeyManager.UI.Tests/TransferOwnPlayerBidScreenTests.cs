@@ -18,7 +18,7 @@ public class TransferOwnPlayerBidScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.OrderByDescending(p => p.Condition + p.Technique)
@@ -43,7 +43,7 @@ public class TransferOwnPlayerBidScreenTests
     public void MarketBid_OpensOfferWindow_SellCreditsFee()
     {
         var (d, screen, bid) = OpenBid();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var dialog = Assert.IsType<TransferDialog>(screen.Dialog);
         Assert.Equal(TransferDialog.DialogKind.Bid, dialog.Kind);
@@ -65,7 +65,7 @@ public class TransferOwnPlayerBidScreenTests
     public void MarketBid_KeepDeclines()
     {
         var (d, screen, bid) = OpenBid();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var money = game.ActiveManager.Money;
         var dialog = screen.Dialog!;
         d.Click(dialog.CancelButton.X + 5, dialog.CancelButton.Y + 3);

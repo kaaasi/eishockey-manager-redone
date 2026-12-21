@@ -109,9 +109,6 @@ public sealed class ClubInfoWindow
     /// </summary>
     public bool Update(InputState input, GameActions actions) => Update(input, actions.View.GameOrNull, actions.Do);
 
-    /// <summary>[REMAKE] Übergangsweg für <see cref="InfoBarWindows.Update"/> wie <see cref="TeamInfoWindow.Update(InputState, GameState?)"/>.</summary>
-    public bool Update(InputState input, GameState? game = null) => Update(input, game, game is null ? null : action => action(game));
-
     private bool Update(InputState input, GameState? game, Action<Action<GameState>>? run)
     {
         if (_club is not { } club)

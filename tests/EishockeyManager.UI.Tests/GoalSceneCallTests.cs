@@ -36,7 +36,7 @@ public sealed class GoalSceneCallTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = liveMode;
         d.NextDay();
@@ -93,7 +93,7 @@ public sealed class GoalSceneCallTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = liveMode;
         game.Continue();
@@ -182,7 +182,7 @@ public sealed class GoalSceneCallTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var managed = game.Clubs[game.ActiveManagers.First().ClubIndex];
         var other = game.Clubs.First(c => c.Index < NationalTeams.First && game.ActiveManagers.All(m => m.ClubIndex != c.Index));
         Assert.Equal((GoalSceneCall.AwayText, 2), GoalSceneCall.Spectators(game, other, managed));

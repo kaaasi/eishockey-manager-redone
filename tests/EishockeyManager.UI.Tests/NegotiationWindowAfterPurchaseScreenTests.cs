@@ -18,7 +18,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         manager.Money = 5_000_000;
@@ -55,7 +55,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 40000, "Saisonende nicht erreicht");

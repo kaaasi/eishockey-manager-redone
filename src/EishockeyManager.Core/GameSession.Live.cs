@@ -12,9 +12,16 @@ public sealed partial class GameSession
     {
         _ = Game;
         var run = new LiveRun(this, onHalt);
+        CurrentLive = run;
         run.Start();
         return run;
     }
+
+    /// <summary>
+    /// Der zuletzt gestartete Live-Tag (<see cref="StartLive"/>) oder null. Wartet er an einem Halt (<see cref="LiveRun.Completed"/>
+    /// = false), läuft seine Transaktion; eine Ausnahme der Oberfläche in dieser Zeit bricht ihn über <see cref="LiveRun.Abort"/> ab.
+    /// </summary>
+    public LiveRun? CurrentLive { get; private set; }
 }
 
 /// <summary>

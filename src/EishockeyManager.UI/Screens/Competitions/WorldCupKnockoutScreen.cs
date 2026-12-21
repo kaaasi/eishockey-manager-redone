@@ -89,7 +89,7 @@ public sealed class WorldCupKnockoutScreen : Screen
         => (_back, _fixed, _highlighted, _liveMinute) = (back, sections, highlighted, liveMinute);
 
     /// <summary>Abschnitte der feststehenden K.-o.-Termine.</summary>
-    public IReadOnlyList<WorldCupKnockoutSection> Sections => _fixed ?? (Host.Game?.WorldCup is { } wm ? Of(wm) : []);
+    public IReadOnlyList<WorldCupKnockoutSection> Sections => _fixed ?? (Host.View.GameOrNull?.WorldCup is { } wm ? Of(wm) : []);
 
     public static IReadOnlyList<WorldCupKnockoutSection> Of(WorldCup wm)
     {

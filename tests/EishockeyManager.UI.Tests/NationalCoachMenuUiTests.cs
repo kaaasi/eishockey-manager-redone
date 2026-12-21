@@ -63,8 +63,8 @@ public class NationalCoachMenuUiTests
 
     private sealed class Dummy(ScreenHost host) : Screen(host)
     {
-        public override void Update(InputState input) { }
-        public override void Draw(Surface surface) { }
+        public override void Update(InputState input, GameActions actions) { }
+        public override void Draw(Surface surface, GameView view) { }
     }
 
     /// <summary>
@@ -80,7 +80,7 @@ public class NationalCoachMenuUiTests
         var game = WorldOnly();
         game.Continue();
         game.AutoNominate();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         var open = MenuEntries.All["WM"];
         while (game.WorldCupStage < WorldCupKnockoutScreen.CoachStartStage)
@@ -92,7 +92,7 @@ public class NationalCoachMenuUiTests
         var knockout = Assert.IsType<WorldCupKnockoutScreen>(open(host, menu));
         host.Show(knockout);
         var b = WorldCupKnockoutScreen.Button;
-        knockout.Update(new InputState { MouseX = b.X + 2, MouseY = b.Y + 2, LeftClick = true });
+        knockout.Update(new InputState { MouseX = b.X + 2, MouseY = b.Y + 2, LeftClick = true }, host.Actions);
         var group = Assert.IsType<CupPairingsScreen>(host.Current);
         Assert.Equal("Gruppe 1   5.Spieltag", group.Title);
 
@@ -114,7 +114,7 @@ public class NationalCoachMenuUiTests
         var game = WorldOnly();
         game.Continue();
         game.AutoNominate();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         var open = MenuEntries.All["WM"];
         while (game.WorldCupStage < WorldCupKnockoutScreen.CoachStartStage)
@@ -123,7 +123,7 @@ public class NationalCoachMenuUiTests
         var knockout = Assert.IsType<WorldCupKnockoutScreen>(open(host, menu));
         host.Show(knockout);
         var b = WorldCupKnockoutScreen.Button;
-        knockout.Update(new InputState { MouseX = b.X + 2, MouseY = b.Y + 2, LeftClick = true });
+        knockout.Update(new InputState { MouseX = b.X + 2, MouseY = b.Y + 2, LeftClick = true }, host.Actions);
         Assert.Equal("Gruppe 1   5.Spieltag", Assert.IsType<CupPairingsScreen>(host.Current).Title);
 
         game.OnMainMenu(game.Managers[0], isReturn: true);
@@ -146,7 +146,7 @@ public class NationalCoachMenuUiTests
         var game = WorldOnly();
         game.Continue();
         game.AutoNominate();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         var open = MenuEntries.All["WM"];
         game.OnMainMenu(game.Managers[0], isReturn: false);
@@ -154,7 +154,7 @@ public class NationalCoachMenuUiTests
         Assert.Equal(0, first.Group);
         host.Show(first);
         var b = CupPairingsScreen.Buttons[2];
-        first.Update(new InputState { MouseX = b.X + 2, MouseY = b.Y + 2, LeftClick = true });
+        first.Update(new InputState { MouseX = b.X + 2, MouseY = b.Y + 2, LeftClick = true }, host.Actions);
         Assert.Equal(1, Assert.IsType<CupPairingsScreen>(host.Current).Group);
         game.OnMainMenu(game.Managers[0], isReturn: true);
         Assert.Equal(1, Assert.IsType<CupPairingsScreen>(open(host, menu)).Group);

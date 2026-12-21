@@ -23,7 +23,7 @@ public class BildschirmeOeffnenZustandTests
         for (var i = 0; i < clubs.Length; i++)
             setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = clubs[i] });
         var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         return (d, game);

@@ -37,17 +37,17 @@ public class VereinsfensterTests
     public void MainMenu_ClickOnOwnClubName_OpensClubWindow()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
         var before = StateFingerprint.Of(game);
 
-        menu.Update(Click(272, 26));
+        menu.Update(Click(272, 26), host.Actions);
         Assert.Same(menu, host.Current);
         Assert.Equal(game.ActiveManager.ClubIndex, menu.InfoWindows.Club.Club);
         Assert.Equal(before, StateFingerprint.Of(game));
 
-        menu.Update(new InputState { RightClick = true });
+        menu.Update(new InputState { RightClick = true }, host.Actions);
         Assert.False(menu.InfoWindows.Visible);
         Assert.Same(menu, host.Current);
         Assert.Equal(before, StateFingerprint.Of(game));
@@ -58,16 +58,16 @@ public class VereinsfensterTests
     public void MainMenu_ClickOnOpponentName_OpensWindowOfNextOpponent()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
         var opponent = game.UpcomingMatch(game.ActiveManager.ClubIndex)!.Value.Opponent.Index;
 
-        menu.Update(Click(184, 39));
+        menu.Update(Click(184, 39), host.Actions);
         Assert.Equal(opponent, menu.InfoWindows.Club.Club);
         // Solange das Fenster steht, gehen Klicks nicht ans Menü („Tag weiter“ auf dem Logo).
         var day = game.CurrentDay;
-        menu.Update(Click(290, 50));
+        menu.Update(Click(290, 50), host.Actions);
         Assert.Equal(day, game.CurrentDay);
         Assert.True(menu.InfoWindows.Visible);
     }
@@ -171,7 +171,7 @@ public class VereinsfensterTests
         d.PlayMatchDay();
         d.PlayMatchDay();
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.Frame(); // [APPROX] erst den Aufbau des Hauptmenüs und das Zeichnen der Nachrichtenleiste abwarten, dann den Abdruck nehmen
         var before = StateFingerprint.Of(game);
         d.Click(272, 26);

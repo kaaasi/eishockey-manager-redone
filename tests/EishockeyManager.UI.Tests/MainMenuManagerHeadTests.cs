@@ -18,7 +18,7 @@ public class MainMenuManagerHeadTests
         d.StartNewGame();
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var pixels = d.Surface.Pixels;
-        var manager = d.Host.Game!.ActiveManager;
+        var manager = d.Host.View.Game.ActiveManager;
         var sheet = d.Host.Assets.Image(0);
         var cell = Widgets.HeadSource(manager.Head);
         // Rand der Zelle ist dunkel (8), Inhalt liegt um 1 Pixel versetzt.

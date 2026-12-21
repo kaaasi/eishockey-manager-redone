@@ -85,7 +85,7 @@ public sealed class CreditsScreen : Screen
 
     public override void Draw(Surface s, GameView view)
     {
-        _back.Draw(s);
+        _back.Draw(s, view);
         s.Blit(_window ??= BuildWindow(Assets), X, Y);
     }
 

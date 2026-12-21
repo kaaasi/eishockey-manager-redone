@@ -36,7 +36,7 @@ public sealed class TeamManagerSessionTests
 
     private static (ScreenHost Host, Back Back) Host()
     {
-        var host = new ScreenHost(null!) { Game = NewGame() };
+        var host = new ScreenHost(null!) { Session = new GameSession(NewGame()) };
         var back = new Back(host);
         host.Show(back);
         return (host, back);
@@ -69,7 +69,7 @@ public sealed class TeamManagerSessionTests
         var (host, back) = Host();
         var screen = new FinanceScreen(host, back);
         host.Show(screen);
-        var game = host.Game!;
+        var game = host.View.Game;
         var bank = game.Finance(game.ActiveManager).Bank.Balance;
         var money = game.ActiveManager.Money;
 
@@ -81,8 +81,8 @@ public sealed class TeamManagerSessionTests
         host.Update(Click(200, 80)); // Buchungszeile
 
         Assert.Equal(1, host.Session.Commits);
-        Assert.True(host.Game!.ActiveManager.Money < money);
-        Assert.NotEqual(bank, host.Game.Finance(host.Game.ActiveManager).Bank.Balance);
+        Assert.True(host.View.Game.ActiveManager.Money < money);
+        Assert.NotEqual(bank, host.View.Game.Finance(host.View.Game.ActiveManager).Bank.Balance);
     }
 
     /// <summary>Stadion: der Pfeil am Eintrittspreis ist genau eine Aktion, ein Klick daneben keine.</summary>
@@ -91,7 +91,7 @@ public sealed class TeamManagerSessionTests
     {
         var (host, back) = Host();
         host.Show(new StadiumScreen(host, back));
-        var stadium = host.Game!.Finance(host.Game.ActiveManager).Stadium;
+        var stadium = host.View.Game.Finance(host.View.Game.ActiveManager).Stadium;
         stadium.TicketPrice = (Stadium.MinTicketPrice + Stadium.MaxTicketPrice) / 2;
         var before = stadium.TicketPrice;
 
@@ -99,7 +99,7 @@ public sealed class TeamManagerSessionTests
         host.Update(new InputState { MouseX = 0, MouseY = 0 }); // loslassen
 
         Assert.Equal(1, host.Session!.Commits);
-        Assert.NotEqual(before, host.Game!.Finance(host.Game.ActiveManager).Stadium.TicketPrice);
+        Assert.NotEqual(before, host.View.Game.Finance(host.View.Game.ActiveManager).Stadium.TicketPrice);
     }
 
     /// <summary>Taktik: Blockreiter und Pfeil je eine Aktion; Verlassen (Ereignis und Neuaufstellung) ebenfalls eine.</summary>
@@ -114,14 +114,14 @@ public sealed class TeamManagerSessionTests
         Assert.Equal(2, screen.Block);
         Assert.Equal(1, host.Session!.Commits);
 
-        var club = host.Game!.Clubs[host.Game.ActiveManager.ClubIndex];
+        var club = host.View.Game.Clubs[host.View.Game.ActiveManager.ClubIndex];
         var mode = club.Tactics.EffortMode;
         var arrows = TacticsScreen.EffortArrows;
         // Obere Hälfte = voriger Wert; am ersten Wert die untere Hälfte (nächster Wert).
         var first = Array.IndexOf(Enum.GetValues(mode.GetType()), mode) == 0;
         host.Update(Click(arrows.X + 1, first ? arrows.Bottom - 2 : arrows.Y + 1));
         Assert.Equal(2, host.Session.Commits);
-        Assert.NotEqual(mode, host.Game.Clubs[host.Game.ActiveManager.ClubIndex].Tactics.EffortMode);
+        Assert.NotEqual(mode, host.View.Game.Clubs[host.View.Game.ActiveManager.ClubIndex].Tactics.EffortMode);
 
         host.Update(new InputState { RightClick = true });
         Assert.Equal(3, host.Session.Commits);
@@ -136,10 +136,10 @@ public sealed class TeamManagerSessionTests
     public void Taktik_VerlassenSpringtBeiFehlerGanzZurueck()
     {
         var (host, back) = Host();
-        var game = host.Game!;
+        var game = host.View.Game;
         var tactics = game.Clubs[game.ActiveManager.ClubIndex].Tactics;
         var auto = false;
-        var screen = new TacticsScreen(host, back, () => host.Game!.Clubs[host.Game.ActiveManager.ClubIndex].Tactics, () => back,
+        var screen = new TacticsScreen(host, back, () => host.View.Game.Clubs[host.View.Game.ActiveManager.ClubIndex].Tactics, () => back,
             new AutoLineupSwitch(() => auto, on => auto = on, _ => throw new InvalidOperationException("Neuaufstellung scheitert")))
         {
             Left = g => g.ActiveManager.Money += 12_345,
@@ -147,13 +147,13 @@ public sealed class TeamManagerSessionTests
         host.Show(screen);
         host.Update(Click(TacticsScreen.GoalieArrows.X + 1, TacticsScreen.GoalieArrows.Y + 1)); // Einstellung umschalten
         Assert.True(auto);
-        var before = SaveGame.Save(host.Game!);
+        var before = SaveGame.Save(host.View.Game);
 
         Assert.Throws<InvalidOperationException>(() => host.Update(new InputState { RightClick = true }));
 
         Assert.Equal(1, host.Session!.Rollbacks);
-        Assert.NotSame(game, host.Game);
-        Assert.Equal(before, SaveGame.Save(host.Game!));
+        Assert.NotSame(game, host.View.GameOrNull);
+        Assert.Equal(before, SaveGame.Save(host.View.Game));
         Assert.NotNull(tactics);
     }
 
@@ -162,7 +162,7 @@ public sealed class TeamManagerSessionTests
     public void Aufstellung_LoeschenUndVerlassenUeberSession()
     {
         var (host, back) = Host();
-        var game = host.Game!;
+        var game = host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         club.AutoLineupEnabled = false;
         club.ApplyAutoLineup();
@@ -171,7 +171,7 @@ public sealed class TeamManagerSessionTests
 
         host.Update(new InputState { Text = "c" });
         Assert.Equal(1, host.Session!.Commits);
-        var cleared = host.Game!.Clubs[game.ActiveManager.ClubIndex].Lineup;
+        var cleared = host.View.Game.Clubs[game.ActiveManager.ClubIndex].Lineup;
         Assert.All(LineupSlot.All, slot => Assert.Null(cleared[slot]));
 
         host.Update(new InputState { Keys = { Key.Escape } });

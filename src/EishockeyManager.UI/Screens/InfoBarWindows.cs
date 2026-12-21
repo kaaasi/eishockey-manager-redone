@@ -36,10 +36,14 @@ public sealed class InfoBarWindows
             Club.Show(team);
     }
 
-    /// <summary>Öffnet oder bedient ein Fenster; true, wenn die Eingabe verbraucht ist.</summary>
-    public bool Update(GameState game, InputState input)
+    /// <summary>
+    /// Öffnet oder bedient ein Fenster; true, wenn die Eingabe verbraucht ist. Die Markierung zum Zusehen läuft als Aktion über
+    /// <paramref name="actions"/>.
+    /// </summary>
+    public bool Update(InputState input, GameActions actions)
     {
-        if (Nation.Update(input, game) | Club.Update(input, game))
+        var game = actions.View.Game;
+        if (Nation.Update(input, actions) | Club.Update(input, actions))
             return true;
         if (input.Clicked(OpponentName) && game.UpcomingMatch(NationalMenu.Team(game)) is { } next)
         {

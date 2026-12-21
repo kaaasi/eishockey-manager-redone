@@ -143,11 +143,11 @@ public sealed class PromotionRoundScreen : Screen
     public string Title => "Aufstieg  " + CompetitionWidgets.Number(Group + 1, 2) + ".Liga";
 
     /// <summary>Gruppe der Seite oder null vor dem Ende der Hauptrunde.</summary>
-    public RelegationGroup? RelegationGroup => Host.Game?.RelegationGroups.FirstOrDefault(g => g.Upper == League - 1);
+    public RelegationGroup? RelegationGroup => Host.View.GameOrNull?.RelegationGroups.FirstOrDefault(g => g.Upper == League - 1);
 
     /// <summary>Inhalt der Seite oder null („Die Paarungen stehen noch nicht fest...“).</summary>
     public PromotionRoundPage? Page => _useFixed ? _fixed
-        : RelegationGroup is { } group && Host.Game is { } game ? PromotionRoundPage.Of(game, group, Live) : null;
+        : RelegationGroup is { } group && Host.View.GameOrNull is { } game ? PromotionRoundPage.Of(game, group, Live) : null;
 
     /// <summary>Vereinsfenster nach Klick auf einen Verein.</summary>
     public InfoBarWindows InfoWindows { get; } = new();

@@ -58,9 +58,9 @@ public static class EuropeanCupPages
     /// <summary>Öffnet die Kachel mit der zuletzt gezeigten Seite (Datei 0x45862 bzw. 0x458BB).</summary>
     public static Screen FromTile(ScreenHost host, Screen back, Tile tile)
     {
-        var page = Current(host.Game, tile);
+        var page = Current(host.View.GameOrNull, tile);
         var screen = new EuropeanCupScreen(host, back, page - Group1);
-        if (host.Game is { } game)
+        if (host.View.GameOrNull is { } game)
         {
             var m = Of(game, tile);
             m.Page = page;

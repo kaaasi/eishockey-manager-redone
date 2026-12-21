@@ -22,7 +22,7 @@ public class SeasonEndNegotiationListScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 40000, "Saisonende nicht erreicht");

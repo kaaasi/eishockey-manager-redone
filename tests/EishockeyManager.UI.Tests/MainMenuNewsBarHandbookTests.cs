@@ -33,7 +33,7 @@ public class MainMenuNewsBarHandbookTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.False(d.Host.Game!.ActiveManager.HasNewMessage);
+        Assert.False(d.Host.View.Game.ActiveManager.HasNewMessage);
         d.Move(1, 1);
         Assert.True(BarAreaEqualsBackground(d), "ohne Nachricht bleibt der Hintergrund stehen");
     }
@@ -44,7 +44,7 @@ public class MainMenuNewsBarHandbookTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Notify(game.ActiveManager, "Verletzung außerhalb des Spiels:", "A.BRESAGK (Oberschenkelzerrung)");
         d.Host.Current!.Enter(); // Menü neu aufbauen (im Spiel kommt die Nachricht mit dem Tagesablauf; 0x4527C)
         d.Move(1, 1);

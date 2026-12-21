@@ -73,7 +73,7 @@ public class WorldOnlyMenuTests
         ClickRect(d, SetupScreen.ModeFlag);
         ClickRect(d, SetupScreen.StartButton);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         Assert.True(game.NationalCoachMenu);
 

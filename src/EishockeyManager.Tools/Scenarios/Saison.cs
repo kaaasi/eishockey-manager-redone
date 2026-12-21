@@ -12,7 +12,7 @@ internal static class Saison
     private static void Season(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         while (game.PlayedMatchDays < 43)
             d.PlayMatchDay();
         d.Move(10, 230); d.Save("01_vor_44_spieltag");
@@ -44,7 +44,7 @@ internal static class Saison
     private static void Promotion(ScreenDriver d)
     {
         d.StartNewGame(clubIndex: 30);
-        var game = d.Host.Game!;
+        var game = d.Game;
         while (!game.RegularSeasonOver)
             d.PlayMatchDay();
         d.Move(10, 230); d.Save("01_nach_hauptrunde");

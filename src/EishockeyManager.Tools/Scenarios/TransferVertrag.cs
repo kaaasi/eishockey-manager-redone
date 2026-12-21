@@ -19,7 +19,7 @@ internal static class TransferVertrag
     private static void Run(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
 
         // Verhandlungsfenster: erster Torhüter wie im Video

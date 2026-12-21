@@ -30,19 +30,22 @@ public class TransferOfferToSellerScreenTests
         var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, seller, player));
         game.Managers[0].Money = 50_000_000;
-        var host = new ScreenHost(null!) { Game = game };
+        var host = _host = new ScreenHost(null!) { Session = new GameSession(game) };
         var screen = new TransferScreen(host, new MainMenuScreen(host));
         var index = game.TransferMarket.Listings.ToList().FindIndex(l => l.Seller == seller);
         return (game, screen, index);
     }
 
-    private static void Click(Screen screen, Rect r) => screen.Update(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftClick = true });
+    /// <summary>Host des zuletzt geöffneten Bildschirms (Aktionen der Eingaben).</summary>
+    private static ScreenHost? _host;
+
+    private static void Click(Screen screen, Rect r) => screen.Update(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftClick = true }, _host!.Actions);
 
     private static void Enter(Screen screen)
     {
         var input = new InputState();
         input.Keys.Add(Key.Enter);
-        screen.Update(input);
+        screen.Update(input, _host!.Actions);
     }
 
     [Theory]

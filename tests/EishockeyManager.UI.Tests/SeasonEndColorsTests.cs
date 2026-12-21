@@ -19,7 +19,7 @@ public class SeasonEndColorsTests
         var guard = 0;
         while (d.Host.Current is not SeasonEndScreen && guard++ < 20000)
         {
-            SquadKeeper.KeepSquads(d.Host.Game!);
+            SquadKeeper.KeepSquads(d.Host.View.Game);
             d.Advance();
         }
         Assert.IsType<SeasonEndScreen>(d.Host.Current);
@@ -53,7 +53,7 @@ public class SeasonEndColorsTests
         var guard = 0;
         while (d.Host.Current is not SeasonEndScreen && guard++ < 20000)
         {
-            SquadKeeper.KeepSquads(d.Host.Game!);
+            SquadKeeper.KeepSquads(d.Host.View.Game);
             d.Advance();
         }
         Assert.IsType<SeasonEndScreen>(d.Host.Current);
@@ -88,7 +88,7 @@ public class SeasonEndColorsTests
         var guard = 0;
         while (d.Host.Current is not SeasonEndScreen && guard++ < 20000)
         {
-            SquadKeeper.KeepSquads(d.Host.Game!);
+            SquadKeeper.KeepSquads(d.Host.View.Game);
             d.Advance();
         }
         Assert.IsType<SeasonEndScreen>(d.Host.Current);

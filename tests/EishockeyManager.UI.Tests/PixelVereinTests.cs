@@ -117,7 +117,7 @@ public class PixelVereinTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
 
         club.ClearLineupSlot(Core.LineupSlot.Forward(2, 0));
@@ -165,7 +165,7 @@ public class PixelVereinTests
         // Bundestrainers nicht (1994–1996 ja). Die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame(clubIndex: 2);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         // (R8W3I-01): Vorbedingung „Bundestrainer nach der ersten Saison“ wie in NationalCoachMode4MenuTests –
         // Managerverein mit Datenbankstärke (ManagedSquads). Ohne sie erreichten vor R8W3I-01 2 von 8, danach 0 von 8 Seeds den Zug;
         // mit ihr 7 von 8 (Messung kein systematischer Stärkeverlust der Managervereine durch den Fix).
@@ -196,7 +196,7 @@ public class PixelVereinTests
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        Assert.Equal(Core.GameMode.WorldOnly, d.Host.Game!.Mode);
+        Assert.Equal(Core.GameMode.WorldOnly, d.Host.View.Game.Mode);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         d.Move(1, 239);
         Assert.True(Shows(d, SeasonInfo.IconSource(Core.Competition.WorldCup), 111, 35), "WM-Symbol fehlt");

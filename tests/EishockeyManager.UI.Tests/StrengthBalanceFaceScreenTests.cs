@@ -35,7 +35,7 @@ public class StrengthBalanceFaceScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var i = 0; i < 3; i++)
             d.PlayMatchDay();
         var league = game.Clubs[game.ActiveManager.ClubIndex].League;
@@ -87,7 +87,7 @@ public class StrengthBalanceFaceScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.Equal(0, game.PlayedMatchDays);
         var nations = game.Clubs.Where(c => c.Index is >= NationalTeams.First and <= NationalTeams.Last);
         var forms = StrengthTable.Compute(game, nations, StrengthView.Gesamt).Select(r => r.Form).ToList();
