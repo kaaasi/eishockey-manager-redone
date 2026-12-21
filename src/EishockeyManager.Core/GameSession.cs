@@ -19,7 +19,7 @@ namespace EishockeyManager.Core;
 /// Rückfallpunkt; sie gehören zur Transaktion der äußeren Aktion (F5 A: Live-Eingriffe gehören zum Tageswechsel).
 /// </para>
 /// </summary>
-public sealed class GameSession
+public sealed partial class GameSession
 {
     private GameState _game;
     private int _depth;
