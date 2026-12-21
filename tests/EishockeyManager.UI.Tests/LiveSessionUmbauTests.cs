@@ -56,7 +56,7 @@ public sealed class LiveSessionUmbauTests
         Assert.Equal(2, team.AttackLine);
 
         d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
-        var lineup = Assert.IsType<LineupScreen>(d.Host.Current);
+        var lineup = Assert.IsType<LineupScreen>(LiveIntervention.Current(d.Host));
         var slot = LineupSlot.Forward(team.AttackLine, 0);
         var r = LineupScreen.SlotButton(slot);
         d.Click(r.X + 2, r.Y + 2);
@@ -66,7 +66,7 @@ public sealed class LiveSessionUmbauTests
             d.Frame();
         }
         d.Click(TeamUi.SwitchButton.X + 2, TeamUi.SwitchButton.Y + 2);
-        Assert.IsType<TacticsScreen>(d.Host.Current);
+        Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host));
         d.Press(Key.Escape);
         Assert.Same(live, d.Host.Current);
         d.Frame();
@@ -89,6 +89,45 @@ public sealed class LiveSessionUmbauTests
         }
         Assert.True(game.Day > day);
         Assert.Equal(Sollabdruck, Fingerprint(game));
+    }
+
+    /// <summary>
+    /// Rückkehr aus Aufstellung und Taktik über Kopf/Logo: Schon das erste Bild nach der Rückkehr zeigt den Stand nach dem Ende des
+    /// Eingriffs. [ORIGINAL] Datei 0x5438D–0x54419: erst Feldspieler neu zählen (0x38A36) und die Aufstellung übernehmen, dann den
+    /// Live-Bildschirm neu aufbauen (0x5353C). Die Aufstellung leert einen Platz der Angriffsreihe auf dem Eis, sodass sich die
+    /// Feldspielerzahl im Bild ändert; das Bild des Rückkehr-Frames muss dem nächsten Bild gleichen.
+    /// </summary>
+    [GameDataFact]
+    public void RueckkehrAusDemEingriff_ErstesBildZeigtDieUebernahme()
+    {
+        var (d, live) = StartLive();
+        var shown = Assert.Single(live.Session.Shown);
+        var side = shown.HomeTeam!.Managed ? 0 : 1;
+        var team = side == 0 ? shown.HomeTeam! : shown.AwayTeam!;
+        for (var i = 0; i < 300; i++)
+            d.Frame();
+        var skaters = team.Box.Skaters;
+
+        d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
+        var lineup = Assert.IsType<LineupScreen>(LiveIntervention.Current(d.Host));
+        var r = LineupScreen.SlotButton(LineupSlot.Forward(team.AttackLine, 0));
+        d.Click(r.X + 2, r.Y + 2);
+        for (var i = 0; lineup.MessageLines.Count > 0; i++)
+        {
+            Assert.True(i < 2000);
+            d.Frame();
+        }
+        d.Click(TeamUi.SwitchButton.X + 2, TeamUi.SwitchButton.Y + 2);
+        Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host));
+        d.Press(Key.Escape);
+
+        Assert.Same(live, d.Host.Current);
+        Assert.False(live.Session.Run.Intervening);
+        Assert.Equal(1, live.Interventions);
+        Assert.NotEqual(skaters, team.Box.Skaters);
+        var first = Convert.ToHexString(SHA256.HashData(d.Surface.Pixels));
+        d.Frame();
+        Assert.Equal(first, Convert.ToHexString(SHA256.HashData(d.Surface.Pixels)));
     }
 
     /// <summary>

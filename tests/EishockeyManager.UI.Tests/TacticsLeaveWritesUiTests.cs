@@ -76,7 +76,7 @@ public class TacticsLeaveWritesUiTests
         Assert.True(MatchEngine.PenaltyBoxMinutes(club, boxed.Player) > 0);
 
         d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
-        var lineup = Assert.IsType<LineupScreen>(d.Host.Current);
+        var lineup = Assert.IsType<LineupScreen>(LiveIntervention.Current(d.Host));
         var before = LineupSlot.All.Select(s => club.Lineup[s]).ToList();
         var row = TeamUi.Rows(club).ToList().IndexOf(boxed.Player);
         d.Click(50, LineupScreen.FirstRowY + row * LineupScreen.RowPitch + 2);

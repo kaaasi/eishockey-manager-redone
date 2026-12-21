@@ -48,6 +48,9 @@ public static class LiveIntervention
     private static Screen Tactics(ScreenHost host, Screen back) =>
         new TacticsScreen(host, back, () => TeamUi.OwnClub(host.View).Tactics, () => Lineup(host, back)) { InMatch = true };
 
+    /// <summary>Aktueller Bildschirm ohne den Rahmen eines Eingriffs (<see cref="LiveInterventionFrame"/>; für Tests).</summary>
+    public static Screen? Current(ScreenHost host) => host.Current is LiveInterventionFrame frame ? frame.Inner : host.Current;
+
     /// <summary>
     /// [REMAKE] Ein Eingriff am Live-Halt als eine Aktion in der Transaktion des Tags (<c>docs/analyse/p8-muster.md</c>): Aktionen
     /// während des Halts haben keinen eigenen Rückfallpunkt (<see cref="GameSession"/>), ein Teilzustand bliebe sonst stehen und der

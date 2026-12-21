@@ -153,7 +153,7 @@ public sealed class LiveMatchScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        // Rückkehr aus Aufstellung bzw. Taktik: erst das Ende des Eingriffs, dann die Eingabe dieses Bilds.
+        // Rückkehr aus Aufstellung bzw. Taktik ohne Rahmen (LiveInterventionFrame): erst das Ende des Eingriffs, dann die Eingabe.
         if (_session.Run.Intervening)
             EndIntervention();
         _input = input;
@@ -172,10 +172,10 @@ public sealed class LiveMatchScreen : Screen
         }
         _script ??= Script().GetEnumerator();
         if (_skip || !_script.MoveNext())
-            Finish();
+            Finish(actions);
     }
 
-    private void Finish()
+    private void Finish(GameActions actions)
     {
         if (Done)
             return;
@@ -185,7 +185,13 @@ public sealed class LiveMatchScreen : Screen
         while (_session.Step())
             DisplayMinute = _session.Day?.Minute ?? DisplayMinute;
         _rink = null; // T6: Abbau (Modus 3)
-        _clock.EndMatchDay();
+        // Am Halt wie jeder Eingriff als Aktion (docs/analyse/p8-muster.md): EndMatchDay stellt Spielgeschwindigkeit und Darstellung
+        // in den Spieloptionen zurück.
+        LiveIntervention.Act(_session.Run, actions, _ =>
+        {
+            _clock.EndMatchDay();
+            return true;
+        });
         _session.Release();
         Host.Show(_back);
     }
@@ -450,12 +456,21 @@ public sealed class LiveMatchScreen : Screen
     /// <summary>[ORIGINAL] Datei 0x37D29–0x37D89: Sicherung zurück, Optionen 0x2CD1C, neu sichern, Lampe aus, Neuaufbau.</summary>
     private IEnumerable<bool> Options()
     {
-        _clock.BeforeOptions();
+        // Am Halt wie die Lampe als Aktion (docs/analyse/p8-muster.md); der Ablauf läuft in Update, Host.Actions ist dessen Aktionsweg.
+        LiveIntervention.Act(_session.Run, Host.Actions, _ =>
+        {
+            _clock.BeforeOptions();
+            return true;
+        });
         ShowingOptions = true;
         Host.Show(new GameOptionsScreen(Host, this));
         yield return true; // weiter, sobald die Optionen zu diesem Bildschirm zurückkehren
         ShowingOptions = false;
-        _clock.AfterOptions();
+        LiveIntervention.Act(_session.Run, Host.Actions, _ =>
+        {
+            _clock.AfterOptions();
+            return true;
+        });
         _input = new InputState();
     }
 
@@ -576,17 +591,24 @@ public sealed class LiveMatchScreen : Screen
         var run = _session.Run;
         if (LiveIntervention.Act(run, () => run.BeginIntervention(team, club)) is not { } national)
             return;
-        Host.Show(national ? LiveIntervention.OpenNational(Host, this, mode) : LiveIntervention.Open(Host, this, mode));
+        var screen = national ? LiveIntervention.OpenNational(Host, this, mode) : LiveIntervention.Open(Host, this, mode);
+        Host.Show(new LiveInterventionFrame(Host, this, screen, enterInner: true));
     }
 
     /// <summary>
     /// [ORIGINAL] Datei 0x5438D–0x54419 nach Aufstellung/Taktik: Feldspieler des Managervereins neu zählen (0x38A36), Live-Bildschirm
     /// neu aufbauen 0x5353C(Pokal, 1), DGROUP 0xA70E zurück. Die Aufstellung übernimmt <see cref="LiveRun.EndIntervention"/>
     /// (<see cref="LiveLineup.Apply"/> bzw. beim Nationalteam <see cref="MatchEngine.ApplyNationalLineup"/>) in den Spielkader (das
-    /// Original schreibt dieselben Kaderplätze); der Neuaufbau ist das nächste Bild. [REMAKE] Das Remake schließt den Eingriff in der
-    /// ersten Eingabe nach der Rückkehr ab (nicht beim Öffnen, AGENTS.md §4); dazwischen zeichnet der Bildschirm nur, und das Bild
-    /// liest den aktiven Manager nicht.
+    /// Original schreibt dieselben Kaderplätze); der Neuaufbau ist das nächste Bild. [ORIGINAL] Erst übernehmen, dann neu aufbauen:
+    /// Der Rahmen des Eingriffs (<see cref="LiveInterventionFrame"/>) ruft das in der Eingabe, in der Aufstellung bzw. Taktik
+    /// zurückkehren, also vor dem ersten Bild nach der Rückkehr und nicht beim Öffnen (AGENTS.md §4).
     /// </summary>
+    internal void ReturnFromIntervention()
+    {
+        if (_session.Run.Intervening)
+            EndIntervention();
+    }
+
     private void EndIntervention()
     {
         var run = _session.Run;

@@ -44,14 +44,18 @@ ihr Teilzustand stehen, und der Tag wartete weiter am Halt (`GameSession.InTrans
 Rückfallpunkt in ihm liefe. Deshalb:
 
 1. Jeden Eingriff am Halt als **eine** Aktion ausführen: `LiveIntervention.Act(run, actions, game => …)` für Änderungen am
-   Spielstand bzw. Spielkader (Einsatz, Angriff, Reihe, Lampe „Schnelldurchlauf“), `LiveIntervention.Act(run, () =>
+   Spielstand bzw. Spielkader (Einsatz, Angriff, Reihe, Lampe „Schnelldurchlauf“, Spieloptionen vor und nach der Leertaste,
+   Rückstellen am Ende des Tags), `LiveIntervention.Act(run, () =>
    run.BeginIntervention(…))` bzw. `run.EndIntervention()` für Beginn und Ende des Eingriffs über Kopf/Logo.
 2. Wirft der Eingriff, bricht `Act` den Tag über `LiveRun.Abort` ab (Session auf dem Stand vor dem Tag, `Game` ein neues Objekt)
    und wirft weiter. Beleg: `LiveSessionUmbauTests.FehlerImEingriff_BrichtDenTagAb`.
 3. `LiveTeam` (Spielkader einer laufenden Paarung) steht nicht im Spielstandformat; er lebt nur in der Rechnung des Tags.
    Änderungen daran gehören trotzdem zur Transaktion des Tags (ein Abbruch rechnet den Tag vom Rückfallpunkt neu) und laufen
    darum als Aktion wie oben.
-4. Das Ende eines Eingriffs gehört in `Update` (erste Eingabe nach der Rückkehr), nicht in `Enter`. Verweise in den Spielstand
+4. Das Ende eines Eingriffs gehört in `Update`, nicht in `Enter`: Der Rahmen `LiveInterventionFrame` umschließt Aufstellung und
+   Taktik „im Spiel“ und beendet den Eingriff in der Eingabe, in der sie zum Live-Bildschirm zurückkehren. So zeigt schon das
+   erste Bild danach den übernommenen Spielkader (Original: erst übernehmen, dann neu aufbauen). Tests finden den
+   Eingriffsbildschirm über `LiveIntervention.Current(host)`. Verweise in den Spielstand
    darf der Live-Bildschirm über die Bilder eines Tags halten: Im Erfolgsfall bleibt `Game` dasselbe Objekt, ein Rücksprung
    beendet den Tag.
 
