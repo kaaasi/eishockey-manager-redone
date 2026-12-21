@@ -321,9 +321,12 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); anderer Zufallsverlauf ab dem ersten K.-o.-Termin.
     // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der WM-Schleife
     // führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April (Saison 1993 unverändert).
+    // Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364; auch die Poolverteilung
+    // des Spielstarts), Verletzungswurf in Schritt (c) der WM-Schleife, Zusatzwurf der ersten WM-Paarung je K.-o.-Termin;
+    // anderer Zufallsverlauf ab dem Spielstart.
     private const string ReferenceWithDisplay =
-        "1993: DEB 7, DM 7, Tab 15557 | 1994: DEB 10, DM 2, Tab 15859 | 1995: DEB 16, DM 2, Tab 15632 | 1996: DEB 10, DM 10, Tab 15438";
+        "1993: DEB 2, DM 5, Tab 15543 | 1994: DEB 6, DM 6, Tab 15915 | 1995: DEB 6, DM 5, Tab 15577 | 1996: DEB 23, DM 7, Tab 16033";
 
     private const string Reference =
-        "1993: DEB 9, DM 9, Tab 15627 | 1994: DEB 2, DM 6, Tab 15968 | 1995: DEB 11, DM 1, Tab 16035 | 1996: DEB 6, DM 11, Tab 16021";
+        "1993: DEB 2, DM 9, Tab 15581 | 1994: DEB 2, DM 2, Tab 16236 | 1995: DEB 2, DM 2, Tab 15853 | 1996: DEB 0, DM 17, Tab 15547";
 }

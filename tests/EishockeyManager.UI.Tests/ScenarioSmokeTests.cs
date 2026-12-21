@@ -82,7 +82,7 @@ public class ScenarioSmokeTests
         ["tabellen-pokale"] = 4,
         ["tabellen"] = 3,
         ["taktik"] = 5,
-        ["torszene-dauer"] = 5, // Bilder der Fehlversuche zählen mit; mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) hat schon die erste Saat ein Penaltyschießen
+        ["torszene-dauer"] = 7, // Bilder der Fehlversuche zählen mit; mit dem Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts) ein Fehlversuch mehr bis zum Penaltyschießen
         ["training"] = 5,
         ["transfer-angebot"] = 1,
         ["transfer-vertrag-kauf-saisonende"] = 2,

@@ -32,7 +32,9 @@ public class SixthSkaterNationalTests
     [Fact]
     public void NationalClick_Line1FullWithoutGoalie_OpensSixthSkaterSlot()
     {
-        var (_, coach) = CoachWithoutGoalie();
+        // Saat 2 statt 5 – Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), anderer Verlauf; bei 5 ist
+        // der Kader danach voll („Kader voll“ statt „Kein Platz mehr“). Die Probe hängt an der Saat.
+        var (_, coach) = CoachWithoutGoalie(2);
         var values = Enumerable.Range(0, NationalCoach.Lines).Select(l => coach.Lineup().LineValue(l, attack: false)).ToList();
         int? line = 0;
         var sixth = Free(coach, PlayerRole.Defender);

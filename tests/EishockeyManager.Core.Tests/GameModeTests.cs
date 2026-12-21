@@ -553,8 +553,11 @@ public class GameModeTests
     // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
     // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
     // Saisons 1 und 2 unverändert, Rückschaltprobe: mit dem Wurf am 29. April alter Wert.
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     internal const string Mode4Reference =
-        "WorldChampion=54,CupWinner=16,GermanChampion=0,EuropeanCupWinner=2|1100000,400000|WorldChampion=54,CupWinner=4,GermanChampion=4,EuropeanCupWinner=0|2526599,400000|WorldChampion=63,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2654563,500000|WorldChampion=55,CupWinner=3,GermanChampion=0,EuropeanCupWinner=0|2970239,400000|WorldChampion=52,CupWinner=3,GermanChampion=13,EuropeanCupWinner=0|3071925,400000|R9973";
+        "WorldChampion=52,CupWinner=16,GermanChampion=1,EuropeanCupWinner=2|1055343,400000|WorldChampion=54,CupWinner=12,GermanChampion=0,EuropeanCupWinner=1|2643090,400000|WorldChampion=55,CupWinner=9,GermanChampion=12,EuropeanCupWinner=0|2279533,500000|WorldChampion=52,CupWinner=1,GermanChampion=3,EuropeanCupWinner=12|2127259,500000|WorldChampion=52,CupWinner=3,GermanChampion=16,EuropeanCupWinner=3|2487750,400000|R15393";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

@@ -326,7 +326,7 @@ public sealed partial class TransferMarket
     /// (Mitschnitt FILE84 Tag 1 Nr 3715: Satz 15 mit Vereinsstärke gleich der Stärke des Angebots abgelehnt).
     /// [APPROX] Für Platz 0 (Pooleintrag 0, im Remake nicht geführt) nimmt das Remake die Stärke des Spielers selbst.
     /// </summary>
-    private int BidderPlayerStrength(TransferListing listing)
+    internal int BidderPlayerStrength(TransferListing listing)
     {
         var k = _listings.IndexOf(listing);
         if (k <= 0 || _pool.FirstOrDefault(s => s.Index == k) is not { } slot)

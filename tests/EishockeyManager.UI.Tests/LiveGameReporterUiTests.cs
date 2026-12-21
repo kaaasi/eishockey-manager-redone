@@ -317,7 +317,9 @@ public sealed class LiveGameReporterUiTests
         // Verein 42 die Play-offs nur bei 2001.
         // Saat 1993 statt 2001 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1993–1995 erreicht Verein 42 die
         // Play-offs bei jeder.
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 1993);
+        // Saat 1994 statt 1993 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c)
+        // der WM-Schleife; unter 1993–1997 erreicht Verein 42 die Play-offs bei 1994, 1996 und 1997.
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 1994);
         d.Host.Game = game;
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();

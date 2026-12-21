@@ -111,9 +111,12 @@ public class WorldCupTests
         // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 wird der Manager Bundestrainer und spielt die WM (Phase bleibt ClubSeasonOver), 1 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
         // Saat 3 statt 1 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 1 und 2 wird der Manager Bundestrainer
         // und spielt die WM. Unter 1–6 erfüllen 3, 5, 6 die Vorbedingung. Die Probe hängt an der Saat.
-        var game = Create(3, true, 30);
+        // Saat 6 statt 3 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
+        // anderer Verlauf; bei 3 wird der Manager Bundestrainer. Unter 1–6 erfüllt nur 6 die Vorbedingung.
+        var game = Create(6, true, 30);
         while (game.Phase == SeasonPhase.Running)
             game.Continue();
+        Assert.True(game.NationalCoach is null, "Vorbedingung verletzt: Manager ist Bundestrainer – andere Saat wählen");
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
         var steps = game.Continue();
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
@@ -170,7 +173,10 @@ public class WorldCupTests
         // Sitzplätze. Unter 1–4 erfüllen 2, 3, 4 die Vorbedingung.
         // Saat 3 statt 2 – Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder), anderer WM-Verlauf; bei 2 sperrt ein
         // Stadionschaden die Sitzplätze.
-        var game = Create(3, true, 33, 4);
+        // Saat 4 statt 3 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
+        // anderer Verlauf; bei 3 sperrt ein Stadionschaden in Saison 4 die Sitzplätze, bei 1 in Saison 3. Unter 1, 4, 5, 6
+        // erfüllen 4, 5, 6 die Vorbedingung.
+        var game = Create(4, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

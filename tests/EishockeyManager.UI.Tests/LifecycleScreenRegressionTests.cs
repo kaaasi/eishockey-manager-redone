@@ -49,8 +49,9 @@ public class LifecycleScreenRegressionTests
         // begründen; derzeit kommt der erste Markt-Platz von Verein 55 (alle Zugstellen ziehen aus den Original-Strömen, die
         // Spielvorbereitung aus rand nach srand(time(0)) Nr. 2, Datei 0x439F5; Werbebewertung und -angebote des Spielstarts in
         // der Zugfolge des Originals: Faktorzüge 0x3F8F3/0x3F909/0x3F996, Arten Bande, Trikot, Fernsehen, Eistafeln, zehn
-        // Plätze, Bandenwurf je Art).
-        Assert.Equal(55, origin.Index);
+        // Plätze, Bandenwurf je Art). Verein 28 statt 55: Der Wurf von 0x059B8 ist eine Satznummer (Bieter der Poolverteilung des
+        // Spielstarts über die Satzfolge, Mitschnitt FILE84 Tag 1 Nr 3700); anderer Verlauf ab dem Spielstart.
+        Assert.Equal(28, origin.Index);
         Assert.False(origin.Players.Contains(player) && player.ContractYears == 2);
         Assert.True(game.Clubs.Count(c => c.Players.Contains(player)) <= 1);
         Assert.DoesNotContain(player, club.Players);

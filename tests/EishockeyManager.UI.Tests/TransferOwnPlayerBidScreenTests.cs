@@ -54,9 +54,10 @@ public class TransferOwnPlayerBidScreenTests
         var fee = TransferMarket.TransferFee(bid);
         Assert.Equal((TransferRules.Thirds(bid.Amount) - TransferRules.Thirds(bid.Amount) / 7 * 2) / 3, fee);
         d.Frame(); // zeichnet das Fenster mit Ablösesumme
-        var money = manager.Money;
+        // Gutschrift in Drittel-DM (Konto und Ablöse werden erst in der Anzeige auf DM abgeschnitten).
+        var money = manager.MoneyThirds;
         d.Click(dialog.ConfirmButton.X + 5, dialog.ConfirmButton.Y + 3);
-        Assert.Equal(money + fee, manager.Money);
+        Assert.Equal(money + TransferMarket.TransferFeeThirds(bid), manager.MoneyThirds);
         Assert.Contains(bid.Listing.Player, bid.Buyer.Players);
     }
 

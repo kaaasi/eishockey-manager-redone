@@ -60,7 +60,9 @@ public class PlayerFactoryTests
     [Fact]
     public void TransferMarket_PlayerSoldToComputerClubGetsFreeNumber()
     {
-        var game = TestGames.Create();
+        // Saat 2: Der Bieter von 0x059B8 ist eine Satznummer 0 … 42; im Testspiel haben die Sätze 36 … 42 keinen Kader (bei
+        // Saat 1 bietet Satz 39). Die Probe hängt an der Saat.
+        var game = TestGames.Create(2);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.Last(p => p.Role == PlayerRole.Forward);
@@ -69,6 +71,7 @@ public class PlayerFactoryTests
         TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
         var bid = Assert.Single(game.TransferMarket.Bids);
         var buyer = bid.Buyer;
+        Assert.True(buyer.Players.Count > 0, $"Vorbedingung verletzt: Bieter {buyer.Name} ohne Kader");
         player.Number = buyer.Players[0].Number;
 
         game.TransferMarket.Accept(game, bid);

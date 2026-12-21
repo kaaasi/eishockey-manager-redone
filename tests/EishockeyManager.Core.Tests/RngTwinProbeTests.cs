@@ -61,13 +61,17 @@ public class RngTwinProbeTests
     // (Datei 0x385E0).
     // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
     // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
-    [InlineData(false, 3, "934B7D611BA2BE06")]
-    [InlineData(true, 3, "7300AF961DFC5270")]
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    [InlineData(false, 3, "DE2384F54D71CE51")]
+    [InlineData(true, 3, "1BD7FC2D9F364827")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
-    [InlineData(false, 11, "E26B27F0BF9FD65E")]
-    [InlineData(true, 11, "C5D388BD3FA73F50")]
+    // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
+    [InlineData(false, 11, "A5949F9AC05B8760")]
+    [InlineData(true, 11, "4DB8D1EA4265465E")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -83,8 +87,11 @@ public class RngTwinProbeTests
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
     // Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
     // WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
-    [InlineData(false, "26548F43618DB1A4")]
-    [InlineData(true, "A730B051279E6B94")]
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    [InlineData(false, "207B72C7059E46A2")]
+    [InlineData(true, "46A34BD6FF0E9127")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

@@ -146,7 +146,9 @@ public class StartAndTransferSalaryTests
 
     private static (GameState Game, Manager Manager, Club Club, TransferListing Listing) Market()
     {
-        var game = TestGames.Create(2); // Saat 2: Tendenz am neuen Platz wie am Markt-Platz (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+        // Saat 3 statt 2 – die Poolverteilung beim Spielstart bildet den Wurf von 0x059B8 über die Satzfolge auf den Bieter ab,
+        // anderer Verlauf; bei 2 bekommt der Spieler eine andere Tendenz.
+        var game = TestGames.Create(3); // Saat 3: Tendenz am neuen Platz wie am Markt-Platz (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
         var club = game.Clubs[manager.ClubIndex];

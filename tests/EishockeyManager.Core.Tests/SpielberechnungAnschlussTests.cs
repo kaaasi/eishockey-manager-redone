@@ -342,13 +342,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April. Sollwerte neu
     //   und Saat 4 statt 1: bei 1 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–12 erfüllen 4, 6, 7, 8 und
     //   12 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "397C738E78AADAE3")]
-    [InlineData(true, "65D09965640AAC39")]
+    // - Verletzungswurf in Schritt (c) der WM-Schleife, Zusatzwurf der ersten WM-Paarung je K.-o.-Termin, Bieter aus 0x059B8
+    //   über die Satzfolge mit dem Pooleintrag des Markt-Platzes; anderer Zufallsverlauf ab der ersten WM. Sollwerte neu und
+    //   Saat 1 statt 4: bei 4 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1, 2, 4, 6, 7, 8 und 12
+    //   erfüllen 1, 2 und 8 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "9D565CB03CD40956")]
+    [InlineData(true, "3E9AE74F0E1BD313")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,
@@ -463,8 +467,11 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // (Datei 0x565F6).
     // Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
     // aus eigener Quelle, Zuschauer-, Werbe- und Börsenwürfe in der Folge des Originals).
+    // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
+    // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
+    // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     private const string WorldOnlyReference =
-        "WorldChampion=63|500000|WorldChampion=54|-1538249|WorldChampion=52|-4582778|WorldChampion=52|-9300459|WorldChampion=52|-16612306|R30434";
+        "WorldChampion=52|500000|WorldChampion=54|-1540684|WorldChampion=63|-4582105|WorldChampion=63|-9299017|WorldChampion=54|-16604138|R5178";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem
