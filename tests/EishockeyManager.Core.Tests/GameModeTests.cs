@@ -556,8 +556,10 @@ public class GameModeTests
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    // Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); anderer Zufallsverlauf ab der vierten
+    // Saison, Saisons 1–3 unverändert. Rückschaltprobe: mit der Aufstiegsrunde bis zum Saisonwechsel alter Wert.
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=16,GermanChampion=1,EuropeanCupWinner=2|1055343,400000|WorldChampion=54,CupWinner=12,GermanChampion=0,EuropeanCupWinner=1|2643090,400000|WorldChampion=55,CupWinner=9,GermanChampion=12,EuropeanCupWinner=0|2279533,500000|WorldChampion=52,CupWinner=1,GermanChampion=3,EuropeanCupWinner=12|2127259,500000|WorldChampion=52,CupWinner=3,GermanChampion=16,EuropeanCupWinner=3|2487750,400000|R15393";
+        "WorldChampion=52,CupWinner=16,GermanChampion=1,EuropeanCupWinner=2|1055343,400000|WorldChampion=54,CupWinner=12,GermanChampion=0,EuropeanCupWinner=1|2643090,400000|WorldChampion=55,CupWinner=9,GermanChampion=12,EuropeanCupWinner=0|2279533,500000|WorldChampion=54,CupWinner=1,GermanChampion=3,EuropeanCupWinner=12|2127259,500000|WorldChampion=63,CupWinner=16,GermanChampion=21,EuropeanCupWinner=12|2208363,500000|R19618";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

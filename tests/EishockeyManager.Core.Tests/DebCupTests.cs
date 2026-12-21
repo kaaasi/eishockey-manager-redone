@@ -206,7 +206,10 @@ public class DebCupTests
         // Managers (Sperre mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt), Saat 10 erfüllt die Vorbedingung.
         // Saat 2 statt 3 – Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; bei 3 sperrt ein Stadionschaden
         // die Sitzplätze des passiven Managers. Unter 1–12 erfüllen alle außer 1, 3 und 8 die Vorbedingung.
-        var game = Create(2, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Saat 6 statt 2 – die Werbebewertung zählt die Aufstiegsrunde nach ihrem letzten Termin nicht mehr (Werbeangebote mit
+        // anderen Grenzen, anderer rand-Verlauf ab dem ersten Saisonende); bei 2 sperrt ein Stadionschaden die Sitzplätze des aktiven
+        // Managers. Unter 2 und 4–12 scheitern 2, 4, 5 und 11.
+        var game = Create(6, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

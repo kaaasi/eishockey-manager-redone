@@ -346,8 +346,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   über die Satzfolge mit dem Pooleintrag des Markt-Platzes; anderer Zufallsverlauf ab der ersten WM. Sollwerte neu und
     //   Saat 1 statt 4: bei 4 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1, 2, 4, 6, 7, 8 und 12
     //   erfüllen 1, 2 und 8 die Plausibilitätsprüfung passiv und aktiv.
+    // - Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); Sollwert aktiv neu, passiv
+    //   unverändert.
     [InlineData(false, "9D565CB03CD40956")]
-    [InlineData(true, "3E9AE74F0E1BD313")]
+    [InlineData(true, "59C965A23960E7E6")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

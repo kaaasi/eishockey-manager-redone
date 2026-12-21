@@ -64,14 +64,17 @@ public class RngTwinProbeTests
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
-    [InlineData(false, 3, "DE2384F54D71CE51")]
-    [InlineData(true, 3, "1BD7FC2D9F364827")]
+    // Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); anderer Zufallsverlauf ab dem ersten
+    // Saisonende mit einem Managerverein in der Aufstiegsrunde.
+    [InlineData(false, 3, "685711E899B61362")]
+    [InlineData(true, 3, "555649D0221AD65A")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
-    [InlineData(false, 11, "A5949F9AC05B8760")]
-    [InlineData(true, 11, "4DB8D1EA4265465E")]
+    // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
+    [InlineData(false, 11, "A1C58F3EF8125B9C")]
+    [InlineData(true, 11, "1DB07AC9017AC0A9")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
