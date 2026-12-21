@@ -51,7 +51,7 @@ public sealed class HistoryScreen : Screen
     /// <summary>Angezeigte Saison (Index in <see cref="GameState.ManagerHistory"/>), zu Beginn die letzte.</summary>
     public int Index => _index < 0 ? Seasons.Count - 1 : _index;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -94,7 +94,7 @@ public sealed class HistoryScreen : Screen
         return [league, deb, europe];
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);

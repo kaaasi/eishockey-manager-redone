@@ -42,7 +42,7 @@ public sealed class TableScreen : Screen
     /// <summary>Automatische Tabelle nach dem Spieltag (Aufruf 0x4F78D mit Parameter 0)?</summary>
     public bool AfterMatchDay => _matchDay is not null;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -58,9 +58,9 @@ public sealed class TableScreen : Screen
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
-        var game = Host.Game!;
+        var game = view.GameOrNull!;
         var mini = Assets.Mini;
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);

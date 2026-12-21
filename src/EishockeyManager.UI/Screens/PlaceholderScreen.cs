@@ -1,3 +1,5 @@
+using EishockeyManager.Core;
+
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>Hinweis für Bildschirme, die noch nicht portiert sind. Klick oder Taste → zurück.</summary>
@@ -12,13 +14,13 @@ public sealed class PlaceholderScreen : Screen
         _back = back;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);

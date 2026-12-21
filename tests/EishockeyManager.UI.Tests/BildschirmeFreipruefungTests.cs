@@ -32,11 +32,14 @@ public class BildschirmeFreipruefungTests
     /// des Live-Bildschirms ohne Zustandsänderung prüft <c>LiveGameReporterUiTests.Drawing_DoesNotChangeState</c>, den Ablauf
     /// <c>LiveGameReporterUiTests.MatchDayThroughLiveScreen_EqualsWithoutDisplay</c>. (C2): ein <c>GoalSceneRequest</c>
     /// ist die vom Spielkern gezogene Szene eines Torereignisses (0x575C3 aus 0x53C57, Datei 0x5402A), kein Öffnen eines
-    /// Bildschirms; der Abspieler hat keinen Zugriff auf den Spielstand (<c>GoalScenePlayerTests</c>).
+    /// Bildschirms; der Abspieler hat keinen Zugriff auf den Spielstand (<c>GoalScenePlayerTests</c>). Der Rahmen eines Eingriffs
+    /// (<c>LiveInterventionFrame</c>) braucht einen Live-Bildschirm und zeichnet nur dessen Eingriffsbildschirm
+    /// (<c>LiveSessionUmbauTests</c>).
     /// </summary>
     private static readonly HashSet<string> NotConstructible = new(StringComparer.Ordinal)
     {
         "EishockeyManager.UI.Screens.Live.GoalSceneScreen.ctor(ScreenHost, GoalSceneRequest, GoalSceneGraphics, Action): GoalSceneRequest request",
+        "EishockeyManager.UI.Screens.Live.LiveInterventionFrame.ctor(ScreenHost, LiveMatchScreen, Screen, Boolean): LiveMatchScreen live",
         "EishockeyManager.UI.Screens.Live.LiveMatchScreen.ctor(ScreenHost, LiveSession, Screen): LiveSession session",
         "EishockeyManager.UI.Screens.MatchDayScreen.ctor(ScreenHost, MainMenuScreen, LiveSession): LiveSession session",
     };

@@ -248,7 +248,7 @@ public sealed class LiveGameReporterUiTests
 
         d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
         Assert.Equal(LiveMatchScreen.ClickResult.Crest, live.LastClick);
-        var lineup = Assert.IsType<LineupScreen>(d.Host.Current);
+        var lineup = Assert.IsType<LineupScreen>(LiveIntervention.Current(d.Host));
         Assert.True(lineup.InMatch);
         Assert.Equal(club.Index, game.ActiveManager.ClubIndex);
         int HeaderPixels(Screen screen)
@@ -273,7 +273,7 @@ public sealed class LiveGameReporterUiTests
         }
 
         d.Click(TeamUi.SwitchButton.X + 2, TeamUi.SwitchButton.Y + 2);
-        var tactics = Assert.IsType<TacticsScreen>(d.Host.Current);
+        var tactics = Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host));
         Assert.True(tactics.InMatch);
         d.Press(Key.Escape);
         Assert.Same(live, d.Host.Current);
@@ -286,7 +286,7 @@ public sealed class LiveGameReporterUiTests
 
         d.RightClick(LiveMatchScreen.CrestX(side) + 10, 20);
         Assert.Equal(InterventionMode.Tactics, live.LastMode);
-        Assert.True(Assert.IsType<TacticsScreen>(d.Host.Current).InMatch);
+        Assert.True(Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host)).InMatch);
         d.RightClick(5, 5);
         Assert.Same(live, d.Host.Current);
         Assert.Equal(2, live.Interventions);
@@ -413,7 +413,7 @@ public sealed class LiveGameReporterUiTests
             Assert.NotEqual(before, other);
             d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
             Assert.Equal(LiveMatchScreen.ClickResult.Crest, live.LastClick);
-            Assert.IsType<LineupScreen>(d.Host.Current);
+            Assert.IsType<LineupScreen>(LiveIntervention.Current(d.Host));
             Assert.Equal(other, game.CurrentManager);
             d.Press(Key.Escape);
             Assert.Same(live, d.Host.Current);

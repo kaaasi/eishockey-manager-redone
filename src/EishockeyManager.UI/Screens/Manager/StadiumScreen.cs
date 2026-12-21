@@ -169,7 +169,7 @@ public sealed class StadiumScreen : Screen
     public StadiumScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new Team.MessageBox(() => Host.Game?.ActiveManager.Name ?? "");
+        _message = new Team.MessageBox(() => Host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     public Choice? Selected => _selected;
@@ -188,7 +188,8 @@ public sealed class StadiumScreen : Screen
     /// </summary>
     public Team.MessageBox Message => _message;
 
-    private GameState Game => Host.Game!;
+    /// <summary>Spielstand für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
+    private GameState Game => Host.View.Game;
     private Core.Manager Me => Game.ActiveManager;
     private Stadium Stadium => Game.Finance(Me).Stadium;
 
@@ -204,7 +205,7 @@ public sealed class StadiumScreen : Screen
     private OriginalDialog? _dialog;
     public OriginalDialog? Dialog => _dialog;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (_message.Update(input))
             return; // [ORIGINAL] 0x0C0B8: ohne Knopf und ohne Eingabe, schließt nach 75 Takten von selbst
@@ -214,7 +215,7 @@ public sealed class StadiumScreen : Screen
             dialog.Update(input);
             if (dialog.Result is { } answer)
             {
-                Game.AnswerConstruction(Me, quote, answer == 1);
+                actions.Do(game => game.AnswerConstruction(game.ActiveManager, quote, answer == 1));
                 _quote = null;
                 _dialog = null;
                 _selected = null;
@@ -238,11 +239,17 @@ public sealed class StadiumScreen : Screen
         if (!input.LeftClick)
             return;
 
-        if (ticket != 0) Stadium.TicketPrice = Math.Clamp(Stadium.TicketPrice - ticket, Stadium.MinTicketPrice, Stadium.MaxTicketPrice);
+        if (ticket != 0)
+            actions.Do(game =>
+            {
+                var stadium = game.Finance(game.ActiveManager).Stadium;
+                stadium.TicketPrice = Math.Clamp(stadium.TicketPrice - ticket, Stadium.MinTicketPrice, Stadium.MaxTicketPrice);
+            });
         else if (level != 0) Step(-level);
         else if (_selected is { } sel && input.Clicked(LevelBox))
         {
-            _quote = Game.QuoteConstruction(Me, sel.Project, sel.Feature, _target);
+            var target = _target;
+            _quote = actions.Do(game => game.QuoteConstruction(game.ActiveManager, sel.Project, sel.Feature, target));
             if (_quote is { } q)
                 _dialog = new OriginalDialog(OriginalDialogKind.Question, Me.Name, "Möchten Sie Ihr Stadion ausbauen ?",
                     ConstructionDiscountLine(q.Discount), ConstructionWeeksLine(q.Weeks), "Ja.", "Nein.");
@@ -323,7 +330,9 @@ public sealed class StadiumScreen : Screen
     }
 
     /// <summary>Kosten der gewählten Stufe vor Rabatt.</summary>
-    public long? CurrentCost() => _selected is { } c ? Stadium.Cost(c.Project, c.Feature, _target) : null;
+    public long? CurrentCost() => CurrentCost(Stadium);
+
+    private long? CurrentCost(Stadium stadium) => _selected is { } c ? stadium.Cost(c.Project, c.Feature, _target) : null;
 
     private static string Label(Choice c) => c.Project switch
     {
@@ -332,36 +341,37 @@ public sealed class StadiumScreen : Screen
         _ => Stadium.Features[(int)c.Feature].Label,
     };
 
-    private string TargetText(Choice c)
+    private string TargetText(Stadium stadium, Choice c)
     {
         if (c.Project == StadiumProject.Feature)
             return Stadium.Features[(int)c.Feature].Levels[_target];
         // [ORIGINAL] Kostenzeile Datei 0x3E52B: Platzzahl nach dem Bau.
-        return Number(Stadium.PlacesAfter(c.Project, _target));
+        return Number(stadium.PlacesAfter(c.Project, _target));
     }
 
     private static string Number(long n) => n.ToString("#,0", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
 
     // ---- Zeichnen --------------------------------------------------------------------------
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var me = view.Game.ActiveManager;
+        var stadium = view.Game.Finance(me).Stadium;
         var background = Assets.Image(Background);
         s.Palette = background.Palette ?? Assets.Palette;
         s.Blit(background, 0, 0);
-        DrawBuildings(s);
+        DrawBuildings(s, stadium);
         s.Fill(new Rect(0, ImageHeight, Surface.Width, Surface.Height - ImageHeight), PanelColor);
         s.HLine(0, ImageHeight, Surface.Width, PanelLine);
-        DrawList(s);
-        DrawRight(s);
+        DrawList(s, stadium);
+        DrawRight(s, stadium, me);
         if (_dialog is not null)
             DrawConfirm(s);
         _message.Draw(s, Assets);
     }
 
-    private void DrawBuildings(Surface s)
+    private void DrawBuildings(Surface s, Stadium st)
     {
-        var st = Stadium;
         foreach (var feature in PartOrder)
         {
             var level = st.Level(feature);
@@ -372,7 +382,7 @@ public sealed class StadiumScreen : Screen
         }
     }
 
-    private void DrawList(Surface s)
+    private void DrawList(Surface s, Stadium stadium)
     {
         var mini = Assets.Mini;
         for (var i = 0; i < Stadium.FeatureCount; i++)
@@ -380,11 +390,11 @@ public sealed class StadiumScreen : Screen
             var y = FeatureRow(i).Y + 1;
             s.Text(mini, ListLabelX, y, Stadium.Features[i].Label, LabelColor);
             s.Text(mini, ListColonX, y, ":", LabelColor);
-            s.Text(mini, ListValueX, y, FeatureValue(Stadium, (StadiumFeature)i, _showBuild), _showBuild ? BuildValueColor : ValueColor);
+            s.Text(mini, ListValueX, y, FeatureValue(stadium, (StadiumFeature)i, _showBuild), _showBuild ? BuildValueColor : ValueColor);
         }
     }
 
-    private void DrawRight(Surface s)
+    private void DrawRight(Surface s, Stadium stadium, Core.Manager me)
     {
         var mini = Assets.Mini;
         void Row(int y, string label, string value, byte color = ValueColor)
@@ -394,10 +404,10 @@ public sealed class StadiumScreen : Screen
             s.Text(mini, RightValueX, y, value, color);
         }
         var placesColor = _showBuild ? BuildValueColor : ValueColor;
-        Row(SeatsRow.Y + 1, "Sitzplätze", PlacesValue(Stadium, StadiumProject.Sitzplaetze, _showBuild), placesColor);
-        Row(StandingRow.Y + 1, "Stehplätze", PlacesValue(Stadium, StadiumProject.Stehplaetze, _showBuild), placesColor);
+        Row(SeatsRow.Y + 1, "Sitzplätze", PlacesValue(stadium, StadiumProject.Sitzplaetze, _showBuild), placesColor);
+        Row(StandingRow.Y + 1, "Stehplätze", PlacesValue(stadium, StadiumProject.Stehplaetze, _showBuild), placesColor);
         Arrows(s, _ticketArrows);
-        Row(TicketRowY, "Eintritt", $"{Stadium.TicketPrice} DM");
+        Row(TicketRowY, "Eintritt", $"{stadium.TicketPrice} DM");
 
         var shown = _hover ?? _selected;
         if (shown is { } choice)
@@ -405,18 +415,18 @@ public sealed class StadiumScreen : Screen
             // [ORIGINAL] Bereich im Bau: wie sonst „<Bereich> ausbauen“, kein „(Noch n Wochen)“, keine Stufenwahl, keine Kostenzeile
             // (Maus über Gastronomie bei KNEIPEN im Bau, file44_6; Sitzung 3).
             s.Text(mini, RightLabelX, HintY, Label(choice) + " ausbauen", ValueColor);
-            if (_selected == choice && CurrentCost() is { } cost)
+            if (_selected == choice && CurrentCost(stadium) is { } cost)
             {
                 Arrows(s, _levelArrows);
                 s.Outline(LevelBox, BoxColor);
-                s.TextCentered(mini, LevelBox.X + LevelBox.W / 2, LevelBox.Y + 3, TargetText(choice), LevelColor);
+                s.TextCentered(mini, LevelBox.X + LevelBox.W / 2, LevelBox.Y + 3, TargetText(stadium, choice), LevelColor);
                 s.Text(mini, RightLabelX + 2, 221, "Kosten: " + GameState.FormatMoney(cost),
-                    Me.Money >= cost ? AffordableColor : CostColor);
+                    me.Money >= cost ? AffordableColor : CostColor);
             }
         }
 
         s.Text(mini, RightLabelX, 232, "Konto:", LabelColor);
-        s.TextRight(mini, AccountRight, 232, GameState.FormatMoney(Me.Money), LabelColor);
+        s.TextRight(mini, AccountRight, 232, GameState.FormatMoney(me.Money), LabelColor);
     }
 
     /// <summary>

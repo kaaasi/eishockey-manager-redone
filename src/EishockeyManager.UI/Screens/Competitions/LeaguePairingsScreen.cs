@@ -110,33 +110,43 @@ public sealed class LeaguePairingsScreen : Screen
         SeasonInfo.LeagueName(league) + "   " + CompetitionWidgets.Number(day, previousWasPlayed ? 2 : 1) + ".Spieltag  " + "  "
         + CompetitionWidgets.Number(minute, 1) + ".MINUTE";
 
-    private int Count => Host.Game is { } g && g.Schedules.TryGetValue(League, out var days) ? days.Count : 0;
+    private int Count => CountOf(Host.Game);
+
+    private int CountOf(GameState? g) => g is not null && g.Schedules.TryGetValue(League, out var days) ? days.Count : 0;
 
     public string MiddleLabel => League == League.Bundesliga ? "Play-Off" : "Aufstieg";
 
     /// <summary>Ob der angezeigte Tag schon gespielt ist.</summary>
-    public bool IsPlayed => Host.Game is { } g && Day <= g.PlayedMatchDays;
+    public bool IsPlayed => IsPlayedIn(Host.Game);
+
+    private bool IsPlayedIn(GameState? g) => g is not null && Day <= g.PlayedMatchDays;
 
     /// <summary>Kopfzeile: „Bundesliga   x.Spieltag  d.m.“.</summary>
     public string Header(bool previousWasPlayed) => Header(previousWasPlayed ? 2 : 1);
 
     /// <summary>Kopfzeile mit Mindestbreite <paramref name="dayWidth"/> des Spieltags.</summary>
-    public string Header(int dayWidth)
+    public string Header(int dayWidth) => HeaderIn(Host.Game, dayWidth);
+
+    private string HeaderIn(GameState? g, int dayWidth)
     {
-        var date = Host.Game is { } g && Day <= g.MatchDayDates.Count ? SeasonCalendar.LayoutDate(g.MatchDayDates[Day - 1]) : default;
+        var date = g is not null && Day <= g.MatchDayDates.Count ? SeasonCalendar.LayoutDate(g.MatchDayDates[Day - 1]) : default;
         return SeasonInfo.LeagueName(League) + "   " + CompetitionWidgets.Number(Day, dayWidth)
             + ".Spieltag  " + date.Day + "." + date.Month + ".";
     }
 
-    public IReadOnlyList<(int Home, int Away)> Pairings =>
-        Host.Game is { } g && Day >= 1 && Day <= Count ? g.Schedules[League][Day - 1].Matches : [];
+    public IReadOnlyList<(int Home, int Away)> Pairings => PairingsIn(Host.Game);
 
-    public MatchResult? ResultOf(int home, int away) =>
-        Host.Game?.Results.FirstOrDefault(r => r.League == League && r.MatchDay == Day && r.Home == home && r.Away == away);
+    private IReadOnlyList<(int Home, int Away)> PairingsIn(GameState? g) =>
+        g is not null && Day >= 1 && Day <= CountOf(g) ? g.Schedules[League][Day - 1].Matches : [];
 
-    public override void Update(InputState input)
+    public MatchResult? ResultOf(int home, int away) => ResultIn(Host.Game, home, away);
+
+    private MatchResult? ResultIn(GameState? g, int home, int away) =>
+        g?.Results.FirstOrDefault(r => r.League == League && r.MatchDay == Day && r.Home == home && r.Away == away);
+
+    public override void Update(InputState input, GameActions actions)
     {
-        if (InfoWindows.Nation.Update(input, Host.Game) | InfoWindows.Club.Update(input, Host.Game))
+        if (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions))
             return;
         if (_liveMinute is not null)
         {
@@ -189,7 +199,7 @@ public sealed class LeaguePairingsScreen : Screen
         return x > 160 ? rows[k].Away : rows[k].Home;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -207,10 +217,10 @@ public sealed class LeaguePairingsScreen : Screen
         s.HLine(13, 34, 303 - 13 + 1, 7);
         s.HLine(14, 35, 304 - 14 + 1, 1);
         s.Fill(new Rect(8, 23, 310 - 8 + 1, 33 - 23 + 1), 4);
-        CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 30, _fixed?.Header ?? Header(_dayWidth), 10, 28);
+        CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 30, _fixed?.Header ?? HeaderIn(view.GameOrNull, _dayWidth), 10, 28);
         s.Fill(new Rect(12, 35, 306 - 12 + 1, 157 - 35 + 1), 4);
 
-        if (Host.Game is not { } game || Page is not { } page)
+        if (view.GameOrNull is not { } game || PageIn(game) is not { } page)
             return;
         var managers = (_highlighted ?? game.Managers.Select(m => m.ClubIndex)).ToHashSet();
         byte Color(int club, byte normal) => managers.Contains(club) ? Colors.Yellow : normal;
@@ -235,28 +245,27 @@ public sealed class LeaguePairingsScreen : Screen
     }
 
     /// <summary>Inhalt der angezeigten Seite aus dem Spielstand (oder die feste Seite); ändert nichts.</summary>
-    public PairingsPage? Page
+    public PairingsPage? Page => PageIn(Host.Game);
+
+    private PairingsPage? PageIn(GameState? game)
     {
-        get
-        {
-            if (_fixed is not null)
-                return _fixed;
-            if (Host.Game is not { } game)
-                return null;
-            var played = Math.Max(game.PlayedMatchDays, 0);
-            var table = LeagueTable.Compute(game, League, TableView.Gesamt, played);
-            var strength = StrengthTable.Compute(game, game.LeagueClubs(League), StrengthView.Gesamt);
-            // [ORIGINAL] Vor dem ersten Spieltag nennt das Original das gespeicherte Tabellenfeld DGROUP 0x8288 + 0x50 · Satz + 1
-            // (Platz der Vorsaison, Neulinge 0 → „1. Platz“). Probe FILE85 `pixel_paarungen_oberliga`: TEV MIESBACH und REV
-            // BREMERHAVEN je „1. Platz“, SC MEMMINGEN „12. Platz“.
-            int Rank(int club) => played == 0 && game.Clubs[club] is var c && c.League == League
-                ? c.StoredTableRank + 1
-                : table.FirstOrDefault(r => r.Club.Index == club)?.Rank ?? 0;
-            int Strength(int club) => strength.FirstOrDefault(r => r.Club.Index == club)?.Average ?? 0;
-            var rows = Pairings.Select(p => new PairingRow(p.Home, p.Away, Rank(p.Home), Strength(p.Home), Rank(p.Away), Strength(p.Away),
-                IsPlayed && ResultOf(p.Home, p.Away) is { } m ? (m.HomeGoals, m.AwayGoals) : null)).ToList();
-            return new PairingsPage(Header(_dayWidth), rows);
-        }
+        if (_fixed is not null)
+            return _fixed;
+        if (game is null)
+            return null;
+        var played = Math.Max(game.PlayedMatchDays, 0);
+        var table = LeagueTable.Compute(game, League, TableView.Gesamt, played);
+        var strength = StrengthTable.Compute(game, game.LeagueClubs(League), StrengthView.Gesamt);
+        // [ORIGINAL] Vor dem ersten Spieltag nennt das Original das gespeicherte Tabellenfeld DGROUP 0x8288 + 0x50 · Satz + 1
+        // (Platz der Vorsaison, Neulinge 0 → „1. Platz“). Probe FILE85 `pixel_paarungen_oberliga`: TEV MIESBACH und REV
+        // BREMERHAVEN je „1. Platz“, SC MEMMINGEN „12. Platz“.
+        int Rank(int club) => played == 0 && game.Clubs[club] is var c && c.League == League
+            ? c.StoredTableRank + 1
+            : table.FirstOrDefault(r => r.Club.Index == club)?.Rank ?? 0;
+        int Strength(int club) => strength.FirstOrDefault(r => r.Club.Index == club)?.Average ?? 0;
+        var rows = PairingsIn(game).Select(p => new PairingRow(p.Home, p.Away, Rank(p.Home), Strength(p.Home), Rank(p.Away), Strength(p.Away),
+            IsPlayedIn(game) && ResultIn(game, p.Home, p.Away) is { } m ? (m.HomeGoals, m.AwayGoals) : null)).ToList();
+        return new PairingsPage(HeaderIn(game, _dayWidth), rows);
     }
 }
 

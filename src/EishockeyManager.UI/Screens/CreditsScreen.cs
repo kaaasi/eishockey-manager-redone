@@ -1,3 +1,4 @@
+using EishockeyManager.Core;
 using EishockeyManager.Formats;
 
 namespace EishockeyManager.UI.Screens;
@@ -76,13 +77,13 @@ public sealed class CreditsScreen : Screen
 
     public static Rect Area => new(X, Y, OriginalWidth, Height);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick)
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         _back.Draw(s);
         s.Blit(_window ??= BuildWindow(Assets), X, Y);

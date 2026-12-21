@@ -53,14 +53,14 @@ public sealed class NationalSquadScreen : Screen
         return index < list.Count ? list[index] : null;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
             Host.Show(_back);
             return;
         }
-        if (Host.Game is not { NationalCoach: not null } game)
+        if (actions.View.GameOrNull is not { NationalCoach: not null })
         {
             if (input.LeftClick)
                 Host.Show(_back);
@@ -72,12 +72,12 @@ public sealed class NationalSquadScreen : Screen
         else if (input.Clicked(ButtonRect(2)) || input.Pressed(Key.PageDown))
             First = First + Rows < count ? First + Rows : First;
         else if (input.Clicked(ButtonRect(1)))
-            game.AutoNominate();
+            actions.Do(game => game.AutoNominate());
         else if (input.LeftClick && At(input.MouseX, input.MouseY) is { } candidate)
-            game.ToggleNomination(candidate.Player);
+            actions.Do(game => game.ToggleNomination(candidate.Player));
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -95,7 +95,7 @@ public sealed class NationalSquadScreen : Screen
         for (var i = 0; i < ButtonText.Length; i++)
             Widgets.Button(s, Assets, ButtonRect(i).X, ButtonRect(i).Y, ButtonText[i]);
 
-        if (Host.Game is not { NationalCoach: { } coach } game)
+        if (view.GameOrNull is not { NationalCoach: { } coach } game)
             return;
         NationalWidgets.FillInclusive(s, List.X, List.Y, List.X + 254, List.Y + 103, 1);
         var list = Candidates;

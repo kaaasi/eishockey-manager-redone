@@ -176,11 +176,11 @@ public sealed class PlayerStatisticsScreen : Screen
         return false;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (_info.Update(input))
             return;
-        if (input.LeftClick && Host.Game is { } game && RowAt(game, input.MouseY) is { } row
+        if (input.LeftClick && actions.View.GameOrNull is { } game && RowAt(game, input.MouseY) is { } row
             && OpenPlayerData(_info, game, row.Entry.Player))
             return;
         if (input.Pressed(Key.Escape) || input.RightClick)
@@ -196,7 +196,7 @@ public sealed class PlayerStatisticsScreen : Screen
                 View = (PlayerStatisticsView)k;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -210,7 +210,7 @@ public sealed class PlayerStatisticsScreen : Screen
             CompetitionWidgets.Left(s, mini, 38, y0 + 9, HeaderLeft, 1);
             CompetitionWidgets.Left(s, mini, 190, y0 + 9, HeaderRight[block], 1);
         }
-        if (Host.Game is { } game)
+        if (view.GameOrNull is { } game)
         {
             var (rows, hint) = Layout(game);
             foreach (var row in rows)

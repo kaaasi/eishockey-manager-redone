@@ -57,7 +57,9 @@ public sealed class NationalLineupScreen : Screen
     /// </summary>
     public bool InMatch { get; init; }
 
-    private NationalCoach? Coach => Host.Game?.NationalCoach;
+    private static NationalCoach? CoachOf(GameView view) => view.GameOrNull?.NationalCoach;
+
+    private NationalCoach? Coach => CoachOf(Host.View);
 
     /// <summary>Gewählte Reihe 0–3 bzw. <see cref="NationalCoach.GoalkeeperLine"/>, null = keine (DGROUP [bp−9] = 0xFF).</summary>
     public int? SelectedLine => _selectedLine;
@@ -70,7 +72,7 @@ public sealed class NationalLineupScreen : Screen
     /// <summary>Spielerdaten-Fenster (rechte Maustaste auf einen Namen, B13).</summary>
     public PlayerInfoPopup Info => _info;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
@@ -78,9 +80,9 @@ public sealed class NationalLineupScreen : Screen
             return;
         if (_info.Update(input))
             return;
-        if (Coach is not { } coach || input.Pressed(Key.Escape))
+        if (CoachOf(actions.View) is not { } coach || input.Pressed(Key.Escape))
         {
-            Leave(_back);
+            Leave(_back, actions);
             return;
         }
 
@@ -89,7 +91,7 @@ public sealed class NationalLineupScreen : Screen
         // 0x60) einer Zeile der Hinweiszeilen-Rechnung 0x41683 öffnet das Spielerdaten-Fenster 0x041AC (Abfrage Datei
         // 0x4084E–0x40872 ohne Sonderfall für Manager 5; Beleg `b13_nationalaufstellung_rechtsklick.py`); 0x041AC liest den
         // Kaderplatz des Managers am Zug (DGROUP 0xA70E, Datei 0x041B4–0x041CD), hier den WM-Kaderplatz.
-        if (input.RightClick && input.MouseX is > 0x22 and < 0x60 && Host.Game is { } game
+        if (input.RightClick && input.MouseX is > 0x22 and < 0x60 && actions.View.GameOrNull is { } game
             && PlayerHintLine.Row(PlayerListLayout.Lineup(rows.Count), input.MouseY) is var hit and >= 0 && hit < rows.Count)
         {
             ShowPlayerData(game, coach, rows[hit]);
@@ -99,13 +101,13 @@ public sealed class NationalLineupScreen : Screen
         switch (InMatch ? "" : input.Text.ToUpperInvariant())
         {
             case "C":
-                coach.ClearFormation();
+                actions.Do(game => game.NationalCoach!.ClearFormation());
                 return;
         }
 
         if (input.LeftClick && TeamUi.SwitchButton.Contains(input.MouseX, input.MouseY))
         {
-            Leave(_tactics?.Invoke() ?? Tactics(Host, _back));
+            Leave(_tactics?.Invoke() ?? Tactics(Host, _back), actions);
             return;
         }
 
@@ -120,15 +122,17 @@ public sealed class NationalLineupScreen : Screen
             // (3) außerhalb der Listenzeilen – auch auf einem Platz – verlässt den Bildschirm (Datei 0x40D6B–0x40D78, Zeile 0x7F
             // aus 0x41683).
             if (input.RightClick)
-                Leave(_back);
+                Leave(_back, actions);
             else
-                ClickLines(coach, input.MouseX, input.MouseY);
+                ClickLines(actions, coach, input.MouseX, input.MouseY);
             return;
         }
         var selected = _selectedLine;
-        var result = InMatch
-            ? coach.ClickPlayerInMatch(player, ref selected, right: input.RightClick, NationClub(coach))
-            : coach.ClickPlayer(player, ref selected, right: input.RightClick);
+        var right = input.RightClick;
+        var nationClub = NationClub(coach);
+        var result = actions.Do(game => InMatch
+            ? game.NationalCoach!.ClickPlayerInMatch(player, ref selected, right, nationClub)
+            : game.NationalCoach!.ClickPlayer(player, ref selected, right));
         _selectedLine = selected;
         Report(result);
     }
@@ -140,7 +144,7 @@ public sealed class NationalLineupScreen : Screen
     /// +0x09 &amp; 3 ≠ 0) bleibt mit „Spieler ist“ / „noch gesperrt !“ stehen (Datei 0x40B37–0x40B5D), sonst wird der Platz leer
     /// und der Spieler ist nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). Ein leerer Platz ändert nichts (Datei 0x40AC4).
     /// </summary>
-    private void ClickLines(NationalCoach coach, int x, int y)
+    private void ClickLines(GameActions actions, NationalCoach coach, int x, int y)
     {
         if (LineAt(x, y) is { } line)
             _selectedLine = line;
@@ -149,14 +153,17 @@ public sealed class NationalLineupScreen : Screen
         var wasAuto = coach.AutoLineupEnabled;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(coach, placed) > 0) // K2: Strafbank im Spiel
         {
-            coach.SwitchOffAutoLineup();
+            actions.Do(game => game.NationalCoach!.SwitchOffAutoLineup());
             _message.ShowShort("Spieler ist", "noch gesperrt !"); // ersetzt die Kurzmeldung davor
             return;
         }
-        if (InMatch)
-            coach.ClearSlotInMatch(slot); // [ORIGINAL] Datei 0x40CFD: im Spiel bleibt der Spieler eingesetzt
-        else
-            coach.ClearSlot(slot);
+        actions.Do(game =>
+        {
+            if (InMatch)
+                game.NationalCoach!.ClearSlotInMatch(slot); // [ORIGINAL] Datei 0x40CFD: im Spiel bleibt der Spieler eingesetzt
+            else
+                game.NationalCoach!.ClearSlot(slot);
+        });
         if (wasAuto)
             _message.ShowShort("Auto-Aufstellung", "ist deaktiviert !");
     }
@@ -174,9 +181,10 @@ public sealed class NationalLineupScreen : Screen
     /// Verlassen (Datei 0x41506–0x4151A): [ORIGINAL] 0x952C schreibt die Länderwerte aus der Aufstellung ohne Bedingung
     /// (<see cref="GameState.OnNationalLineupLeft"/>) – auch ohne Änderung und im Spiel.
     /// </summary>
-    private void Leave(Screen next)
+    private void Leave(Screen next, GameActions actions)
     {
-        Host.Game?.OnNationalLineupLeft();
+        if (actions.HasGame)
+            actions.Do(game => game.OnNationalLineupLeft());
         Host.Show(next);
     }
 
@@ -236,15 +244,15 @@ public sealed class NationalLineupScreen : Screen
         return false;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var mini = Assets.Mini;
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
-        if (InMatch && Host.Game is { } game)
+        if (InMatch && view.GameOrNull is { } game)
             Live.LiveIntervention.DrawHeader(s, Assets, game, national: true);
         Widgets.Frame(s, Assets, LineupScreen.Window, FrameStyle.Orange);
-        if (Coach is not { } coach)
+        if (CoachOf(view) is not { } coach)
             return;
 
         const byte h = TeamUi.HeaderColor;

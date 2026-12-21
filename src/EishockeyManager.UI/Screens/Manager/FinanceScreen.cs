@@ -199,11 +199,15 @@ public sealed class FinanceScreen : Screen
     /// <summary>Maßstab des Kursverlaufs in Drittel-DM je Pixel (2 = Standard).</summary>
     public int Scale => _scale;
 
-    private GameState Game => Host.Game!;
+    /// <summary>Spielstand für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
+    private GameState Game => Host.View.Game;
     private Core.Manager Me => Game.ActiveManager;
 
     /// <summary>Mitmanager in der Reihenfolge der Kästen 1–3.</summary>
-    private List<int> Partners => Enumerable.Range(0, Game.Managers.Count).Where(i => i != Game.CurrentManager).Take(3).ToList();
+    private List<int> Partners => PartnersOf(Game);
+
+    private static List<int> PartnersOf(GameState game) =>
+        Enumerable.Range(0, game.Managers.Count).Where(i => i != game.CurrentManager).Take(3).ToList();
 
     public override void Enter()
     {
@@ -325,7 +329,7 @@ public sealed class FinanceScreen : Screen
         return bestOffset;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -366,7 +370,7 @@ public sealed class FinanceScreen : Screen
         }
         if (BookingRow.Contains(x, y) && _side is not null && _amount is > 0 && _selection.Kind != SelectionKind.None)
         {
-            Execute();
+            Execute(actions);
             Deactivate();
             Reselect(SelectionKind.None, 0);
             return;
@@ -503,10 +507,12 @@ public sealed class FinanceScreen : Screen
     /// Mitmanager in Kasten k = 1–3 (56 + 71·k | 9)–(95 + 71·k | 48) (Datei 0x59B7C), Aktie i (4 | 106 + 34·i)–(38 | 130 + 34·i)
     /// (Datei 0x59C38).
     /// </summary>
-    public Rect? SelectionFrame(Selection selection) => selection.Kind switch
+    public Rect? SelectionFrame(Selection selection) => SelectionFrame(selection, Partners);
+
+    private static Rect? SelectionFrame(Selection selection, List<int> partners) => selection.Kind switch
     {
         SelectionKind.Bank => new Rect(23, 6, 61, 45),
-        SelectionKind.Manager when Partners.IndexOf(selection.Index) is >= 0 and var k => new Rect(127 + k * 71, 9, 40, 40),
+        SelectionKind.Manager when partners.IndexOf(selection.Index) is >= 0 and var k => new Rect(127 + k * 71, 9, 40, 40),
         SelectionKind.Stock => new Rect(4, 106 + selection.Index * 34, 35, 25),
         _ => null,
     };
@@ -561,29 +567,38 @@ public sealed class FinanceScreen : Screen
     /// [ORIGINAL] Buchung (Datei 0x5915F–0x5952D): links holen/leihen/kaufen, rechts einzahlen/verleihen/verkaufen; danach
     /// ist nichts mehr gewählt. Ein Mitmanager wird nicht gefragt (Entscheidung E2).
     /// </summary>
-    private void Execute()
+    private void Execute(GameActions actions)
     {
         var amount = _amount ?? 0;
         var right = _side == true;
-        switch (_selection.Kind)
+        var kind = _selection.Kind;
+        var index = _selection.Index;
+        actions.Do(game => Execute(game, kind, index, right, amount));
+    }
+
+    /// <summary>Die Buchung selbst; läuft als eine Aktion der Session.</summary>
+    private static void Execute(GameState game, SelectionKind kind, int index, bool right, long amount)
+    {
+        var me = game.ActiveManager;
+        switch (kind)
         {
             case SelectionKind.Bank when right:
-                Game.DepositToBank(Me, amount);
+                game.DepositToBank(me, amount);
                 break;
             case SelectionKind.Bank:
-                Game.WithdrawFromBank(Me, amount);
+                game.WithdrawFromBank(me, amount);
                 break;
             case SelectionKind.Manager when right:
-                Game.PayToManager(Game.CurrentManager, _selection.Index, amount);
+                game.PayToManager(game.CurrentManager, index, amount);
                 break;
             case SelectionKind.Manager:
-                Game.BorrowFromManager(Game.CurrentManager, _selection.Index, amount);
+                game.BorrowFromManager(game.CurrentManager, index, amount);
                 break;
             case SelectionKind.Stock when right:
-                Game.SellStock(Me, _selection.Index, (int)amount);
+                game.SellStock(me, index, (int)amount);
                 break;
             case SelectionKind.Stock:
-                Game.BuyStock(Me, _selection.Index, (int)amount);
+                game.BuyStock(me, index, (int)amount);
                 break;
         }
     }
@@ -592,65 +607,68 @@ public sealed class FinanceScreen : Screen
     /// [ORIGINAL] Hinweistexte (zweizeilig) aus DGROUP 0xE3C ff. (Datei 0x595CC–0x596A6); „#“ ist im Spielzeichensatz das
     /// Prozentzeichen. Bei Mitmanager und Aktie beginnt die zweite Zeile mit einem Leerzeichen (DGROUP 0xE54 ff., 0xE60 ff.).
     /// </summary>
-    public (string[] Left, string[] Right) Hints() => _selection.Kind switch
+    public (string[] Left, string[] Right) Hints() => Hints(Game);
+
+    private (string[] Left, string[] Right) Hints(GameState game) => _selection.Kind switch
     {
         SelectionKind.Bank => (["Geld von der Bank", "abheben/leihen (4#)."], ["Geld aufs Sparbuch", "einzahlen (1#)"]),
         SelectionKind.Manager => (
-            [$"Geld von {Game.Managers[_selection.Index].Name}", " leihen (2.5#)."],
-            [$"Geld an {Game.Managers[_selection.Index].Name}", " verleihen (2.5#)."]),
+            [$"Geld von {game.Managers[_selection.Index].Name}", " leihen (2.5#)."],
+            [$"Geld an {game.Managers[_selection.Index].Name}", " verleihen (2.5#)."]),
         SelectionKind.Stock => (
-            [$"Aktien von {Game.Stocks.Stocks[_selection.Index].Name}", " kaufen."],
-            [$"Aktien von {Game.Stocks.Stocks[_selection.Index].Name}", " verkaufen."]),
+            [$"Aktien von {game.Stocks.Stocks[_selection.Index].Name}", " kaufen."],
+            [$"Aktien von {game.Stocks.Stocks[_selection.Index].Name}", " verkaufen."]),
         _ => ([], []),
     };
 
     // ---- Zeichnen --------------------------------------------------------------------------
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var game = view.Game;
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(Background), 0, 0);
-        DrawPartners(s);
-        DrawActionBar(s);
+        DrawPartners(s, game);
+        DrawActionBar(s, game);
         for (var i = 0; i < 4; i++)
-            DrawStock(s, i);
-        DrawChart(s);
+            DrawStock(s, game, i);
+        DrawChart(s, game);
         DrawRegulator(s);
-        DrawSummary(s);
+        DrawSummary(s, game);
         SmallButton.Draw(s, Assets, BookButton, "Buch");
     }
 
-    private void DrawPartners(Surface s)
+    private void DrawPartners(Surface s, GameState game)
     {
         var mini = Assets.Mini;
-        var bank = Game.Finance(Me).Bank;
+        var bank = game.Finance(game.ActiveManager).Bank;
         // [ORIGINAL] H-C1, em.exe 0x57CFB (Datei 0x57E1A–0x57E68): Betrag und Monatszins je Kasten in der Farbe nach Vorzeichen
         // wie die Übersicht (SummaryValueColor), ohne Schatten; DOSBox-Beleg FILE08 (Bankschuld rot).
         s.TextCentered(mini, CaptionCenter(0), CaptionY1, ManagerText.Money(bank.Balance), SummaryValueColor(bank.Balance));
         s.TextCentered(mini, CaptionCenter(0), CaptionY2, ManagerText.Money(bank.MonthlyInterest) + "/M.",
             SummaryValueColor(bank.MonthlyInterest));
 
-        var partners = Partners;
+        var partners = PartnersOf(game);
         for (var i = 0; i < partners.Count; i++)
         {
-            var other = Game.Managers[partners[i]];
+            var other = game.Managers[partners[i]];
             var head = HeadArea(i + 1);
             var src = Widgets.HeadSource(other.Head);
             s.Blit(Assets.Image(0), new Rect(src.X + 1, src.Y + 1, head.W, head.H), head.X, head.Y);
-            var self = Game.CurrentManager;
-            var balance = Game.ManagerLoanNet(self, partners[i]);
-            var interest = Game.ManagerLoanInterest(self, partners[i]);
+            var self = game.CurrentManager;
+            var balance = game.ManagerLoanNet(self, partners[i]);
+            var interest = game.ManagerLoanInterest(self, partners[i]);
             s.TextCentered(mini, CaptionCenter(i + 1), CaptionY1, ManagerText.Money(balance), SummaryValueColor(balance));
             s.TextCentered(mini, CaptionCenter(i + 1), CaptionY2, ManagerText.Money(interest) + "/M.", SummaryValueColor(interest));
         }
     }
 
-    private void DrawActionBar(Surface s)
+    private void DrawActionBar(Surface s, GameState game)
     {
         var mini = Assets.Mini;
         if (_side is { } right)
         {
-            var (left, rightHint) = Hints();
+            var (left, rightHint) = Hints(game);
             var lines = right ? rightHint : left;
             s.TextCentered(mini, SideCenter(right), HintY1, lines[0], BarTextColor);
             s.TextCentered(mini, SideCenter(right), HintY2, lines[1], BarTextColor);
@@ -670,15 +688,15 @@ public sealed class FinanceScreen : Screen
         // [ORIGINAL] Gedrückte Knöpfe zeichnet das Original nicht (Datei 0x58F80–0x5904F zeichnet nur den Balken, A316).
         foreach (var frame in _erased)
             s.Outline(frame, 0);
-        if (SelectionFrame(_selection) is { } current)
+        if (SelectionFrame(_selection, PartnersOf(game)) is { } current)
             s.Outline(current, _selection.Kind == SelectionKind.Stock ? StockSelectionColor : SelectionColor);
     }
 
-    private void DrawStock(Surface s, int i)
+    private void DrawStock(Surface s, GameState game, int i)
     {
         var mini = Assets.Mini;
-        var stock = Game.Stocks.Stocks[i];
-        var holding = Game.Finance(Me).Holdings[i];
+        var stock = game.Stocks.Stocks[i];
+        var holding = game.Finance(game.ActiveManager).Holdings[i];
         var color = StockColors[i];
         var y = StockTextY(i);
         // [ORIGINAL] Datei 0x581EE–0x5823F: Feld je Aktie mit 0x30:0x800 gefüllt, Farbe 8, (47 | 104 + 34 i + (i > 1)) bis
@@ -705,11 +723,11 @@ public sealed class FinanceScreen : Screen
     /// [ORIGINAL] Kursverlauf (0x588CA): je Aktie (0–3, spätere übermalen frühere) eine Linie von Tag zu Tag, drei Pixel
     /// dick – zwei Zeilen in der Farbe DGROUP 0x5533 + Aktie, die dritte in 0x5537 + Aktie (Segment 0x585C2).
     /// </summary>
-    private void DrawChart(Surface s)
+    private void DrawChart(Surface s, GameState game)
     {
         for (var i = 0; i < 4; i++)
         {
-            var history = Game.Stocks.Stocks[i].History;
+            var history = game.Stocks.Stocks[i].History;
             for (var k = 1; k < history.Count; k++)
                 ChartSegment(s, k * ChartDayWidth, CanvasY(history[k - 1], _offset, _scale), CanvasY(history[k], _offset, _scale), i);
         }
@@ -800,9 +818,10 @@ public sealed class FinanceScreen : Screen
     /// zeigt die Übersicht deshalb wie das Original nur im Kontostand; die Kategorie steht allein im Finanzbuch
     /// (<see cref="FinanceBookScreen"/>). Prüfung: <c>FinanzuebersichtBuchungTests</c>.
     /// </summary>
-    private void DrawSummary(Surface s)
+    private void DrawSummary(Surface s, GameState game)
     {
         var mini = Assets.Mini;
+        var me = game.ActiveManager;
         // [ORIGINAL] Datei 0x57ED6–0x5818D: 15 Zeilen aus der Tabelle DGROUP 0xDF0, Beschriftung auf Grundlinie y + 2 (danach
         // y + 10), Betrag auf Grundlinie y (danach y + 8), Start y = 0x6B. Grundlinien damit 109, 117, 127, … 233.
         void Label(int baseline, string text) => CompetitionWidgets.Centered(s, mini, LabelX, LabelX, baseline, text,
@@ -812,11 +831,11 @@ public sealed class FinanceScreen : Screen
 
         Label(109, "Kontostand:");
         // [APPROX] Lage des Kontostands zentriert wie im Video (5:40–6:20); das Original füllt die Zahl auf (DGROUP 0x374 = 9).
-        s.TextCentered(mini, 278, CompetitionWidgets.Top(mini, 117), ManagerText.Money(Me.Money), SummaryValueColor(Me.Money));
+        s.TextCentered(mini, 278, CompetitionWidgets.Top(mini, 117), ManagerText.Money(me.Money), SummaryValueColor(me.Money));
         Label(127, "Untereinander:");
         // [ORIGINAL] Datei 0x57F96 / 0x57C64: Zeile 3 = Σ Darlehen mit den anderen Managern, Zeile 4 = Σ ihrer Monatszinsen,
         // Zeile 6 = Darlehen Bank (Saldo), Zeile 7 = Monatszins Bank. Vorher Forderungen/Schulden bzw. Sparbuch/Kredit.
-        var loans = Game.FinanceOverviewLoans(Me);
+        var loans = game.FinanceOverviewLoans(me);
         Value(135, loans.ManagerLoans);
         Value(143, loans.ManagerInterest);
         Label(153, "Bank:");
@@ -824,8 +843,8 @@ public sealed class FinanceScreen : Screen
         Value(169, loans.BankInterest);
         Label(179, "Aktien:");
         Label(189, "Kaufpreis:");
-        var cost = Game.DepotPurchaseCost(Me);
-        var value = Game.DepotValue(Me);
+        var cost = game.DepotPurchaseCost(me);
+        var value = game.DepotValue(me);
         Value(197, cost);
         Label(207, "Depot-Wert:");
         Value(215, value);

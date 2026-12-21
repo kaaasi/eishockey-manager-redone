@@ -175,9 +175,9 @@ public sealed class PromotionRoundScreen : Screen
         return null;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (InfoWindows.Nation.Update(input, Host.Game) | InfoWindows.Club.Update(input, Host.Game))
+        if (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions))
             return;
         if (input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
@@ -187,7 +187,7 @@ public sealed class PromotionRoundScreen : Screen
             InfoWindows.Show(club);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -202,7 +202,7 @@ public sealed class PromotionRoundScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Mini, leftButton.X, leftButton.X + 49, 217, ButtonText, Colors.White, null);
         CompetitionWidgets.Centered(s, Assets.Mini, rightButton.X, rightButton.X + 49, 217, ButtonText, Colors.White, null);
 
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
         if (Page is not { } page)
         {

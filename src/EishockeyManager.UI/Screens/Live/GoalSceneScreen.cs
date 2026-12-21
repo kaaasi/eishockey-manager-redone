@@ -1,4 +1,5 @@
 using EishockeyManager.Audio;
+using EishockeyManager.Core;
 using EishockeyManager.Formats;
 
 namespace EishockeyManager.UI.Screens.Live;
@@ -76,7 +77,7 @@ public sealed class GoalSceneScreen : Screen
     /// </summary>
     public char? FirstKey { get; private set; }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (Done)
             return;
@@ -133,7 +134,7 @@ public sealed class GoalSceneScreen : Screen
             audio.PlayEffect(SoundEffect.Crowd);
     }
 
-    public override void Draw(Surface surface)
+    public override void Draw(Surface surface, GameView view)
     {
         surface.Palette = Palette;
         _graphics.DrawField(surface, Animation, Request.HallLevel);

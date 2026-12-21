@@ -131,7 +131,7 @@ public sealed class SaveLoadScreen : Screen
     public SaveLoadScreen(ScreenHost host, Screen back, SaveLoadMode mode) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
         Mode = mode;
     }
 
@@ -189,8 +189,9 @@ public sealed class SaveLoadScreen : Screen
 
     // ---- Eingaben --------------------------------------------------------------------------------
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
+        var view = actions.View;
         if (_message.Visible)
         {
             _message.Update(input);
@@ -198,7 +199,7 @@ public sealed class SaveLoadScreen : Screen
         }
         if (_pending != Pending.None)
         {
-            UpdateConfirm(input);
+            UpdateConfirm(input, view);
             return;
         }
         _mouseX = input.MouseX;
@@ -241,7 +242,7 @@ public sealed class SaveLoadScreen : Screen
         }
         if (input.Pressed(Key.Enter))
         {
-            Execute();
+            Execute(view);
             return;
         }
 
@@ -260,7 +261,7 @@ public sealed class SaveLoadScreen : Screen
                 if (!input.Clicked(EntryRect(column, row)))
                     continue;
                 if (EntryAt(column, row) is { } entry && IsSelectable(entry))
-                    ClickEntry(IndexAt(column, row), entry);
+                    ClickEntry(IndexAt(column, row), entry, view);
                 return;
             }
         }
@@ -334,20 +335,20 @@ public sealed class SaveLoadScreen : Screen
     private void ChangePage(int delta) => _page = Math.Clamp(_page + delta, 0, PageCount - 1);
 
     /// <summary>Erster Klick wählt den Spielstand (Name erscheint), ein weiterer auf denselben (oder bei gleichem Namen im Feld) führt aus.</summary>
-    private void ClickEntry(int index, SaveEntry entry)
+    private void ClickEntry(int index, SaveEntry entry, GameView view)
     {
         // [ORIGINAL] em.exe 0x5E66A–0x5E68C: gleicher Name wie im Feld → ausführen, sonst Name übernehmen.
         if (_selected == index || string.Equals(_name, entry.BaseName, StringComparison.OrdinalIgnoreCase))
         {
             _selected = index; // die angeklickte Datei gilt (gleicher Name als .ems und .HOK)
-            Execute();
+            Execute(view);
             return;
         }
         _selected = index;
         _name = entry.BaseName;
     }
 
-    private void Execute()
+    private void Execute(GameView view)
     {
         if (Directory is not { } directory)
         {
@@ -374,7 +375,7 @@ public sealed class SaveLoadScreen : Screen
         else if (SaveFiles.Exists(directory, name))
             Ask(Pending.Overwrite, name);
         else
-            Save(directory, name);
+            Save(directory, name, view);
     }
 
     private SaveEntry? SelectedEntry => _selected >= 0 && _selected < _entries.Count ? _entries[_selected] : null;
@@ -395,7 +396,7 @@ public sealed class SaveLoadScreen : Screen
             Ask(Pending.Delete, name);
     }
 
-    private void UpdateConfirm(InputState input)
+    private void UpdateConfirm(InputState input, GameView view)
     {
         var yes = input.Pressed(Key.Enter) || input.Clicked(YesButton);
         var no = input.Pressed(Key.Escape) || input.RightClick || input.Clicked(NoButton);
@@ -407,7 +408,7 @@ public sealed class SaveLoadScreen : Screen
         if (!yes || Directory is not { } directory)
             return;
         if (what == Pending.Overwrite)
-            Save(directory, name);
+            Save(directory, name, view);
         else
             Delete(directory, name);
     }
@@ -445,7 +446,7 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
-        Host.Game = game;
+        SessionReplace.Start(Host, game);
         Host.Show(new MainMenuScreen(Host));
     }
 
@@ -482,13 +483,13 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
-        Host.Game = game;
+        SessionReplace.Start(Host, game);
         Host.Show(new MainMenuScreen(Host));
     }
 
-    private void Save(string directory, string name)
+    private void Save(string directory, string name, GameView view)
     {
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
         {
             Warn("Achtung !", "Es läuft kein Spiel.", "Vorgang abgebrochen.");
             return;
@@ -562,7 +563,7 @@ public sealed class SaveLoadScreen : Screen
 
     // ---- Zeichnen --------------------------------------------------------------------------------
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
