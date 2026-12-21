@@ -221,7 +221,7 @@ def call_ok(exe: bytes, image_end: int, f: int | None, fn: str) -> bool:
     return (off, seg) == FN_CALL[fn] if f < image_end else off == FN_CALL[fn][0]
 
 
-def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes) -> list[str]:
+def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes, failed: list[str] | None = None) -> list[str]:
     """Halte, deren Stapel nicht ab dem Rücksprung gelesen wurde (der Debugger meldet den Halt, Register und Stapel stammen
     aber aus einem anderen Augenblick: nach push bp, nach weiteren push oder vor dem Rücksprung). Erkennung: die abgebildete
     Stelle ist kein call far zur Zufallsfunktion. Korrektur in dieser Reihenfolge:
@@ -229,7 +229,9 @@ def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes) -> list[str]
     2. Rücksprung nicht auf dem Stapel: Stelle aus dem Nachfolger – alle übrigen Halte vor einem Halt mit derselben Stelle und
        demselben ersten Rahmen kommen von genau einer Stelle; die Grenzen sind die einzigen dort beobachteten, die im gelesenen
        Stapel stehen (sonst die einzigen dort beobachteten).
-    Was so nicht eindeutig wird, bleibt ohne Abbildung. Gibt je korrigiertem Halt eine Zeile zurück."""
+    Was so nicht eindeutig wird, bleibt ohne Abbildung: die zuerst abgebildete Stelle ist kein call far zur Zufallsfunktion und
+    wird verworfen (sonst stünde eine Scheinstelle in der Ausgabe). Gibt je korrigiertem Halt eine Zeile zurück, je verworfenem
+    eine Zeile in `failed`."""
     hdr = mapper.hdr
     good = [rows[k]["fn"] in FN_CALL and call_ok(exe, mapper.image_end, mapped[k][0], rows[k]["fn"]) for k in range(len(rows))]
     by_key: dict[tuple, list[int]] = {}
@@ -245,6 +247,13 @@ def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes) -> list[str]
         if src is not None:
             r["ctx"], r["ret"] = rows[src]["ctx"], rows[src]["ret"]
         mapped[k] = (f, how, [f])
+
+    def drop(k: int, why: str):
+        r, f = rows[k], mapped[k][0]
+        mapped[k] = (None, "verworfen", [])
+        if failed is not None:
+            failed.append(f"Nr {r['nr']}: {r['cs']:04X}:{r['ip']:04X}"
+                          + (f" → 0x{f - 5:05X}" if f is not None else "") + f" ist kein call far zu {r['fn']} ({why})")
 
     for k, r in enumerate(rows):
         fn = r["fn"]
@@ -265,7 +274,10 @@ def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes) -> list[str]
                 fixes.append(f"Nr {r['nr']}: Rücksprung {s} {'Wort' if s == 1 else 'Wörter'} weiter, {cs:04X}:{ip:04X} → 0x{f - 5:05X}")
                 done = True
                 break
-        if done or k + 1 >= len(rows):
+        if done:
+            continue
+        if k + 1 >= len(rows):
+            drop(k, "letzter Halt, kein Nachfolger")
             continue
         n = rows[k + 1]
         key = (n["cs"], n["ip"], n["kette"][0][:2] if n["kette"] else None)
@@ -273,11 +285,13 @@ def realign(rows: list, mapped: list, mapper: "Mapper", exe: bytes) -> list[str]
                  and (rows[j]["cs"], rows[j]["ip"], rows[j]["kette"][0][:2] if rows[j]["kette"] else None) == key]
         sites = {(rows[j]["cs"], rows[j]["ip"]) for j in preds}
         if len(sites) != 1:
+            drop(k, f"{len(sites)} Stellen vor dem Nachfolger")
             continue
         cand = {tuple(rows[j]["args"][:nwords[fn]]) for j in preds}
         inside = [c for c in cand if any(tuple(st[i:i + len(c)]) == c for i in range(len(st)))]
         args = inside[0] if len(inside) == 1 else (next(iter(cand)) if len(cand) == 1 else None)
         if args is None:
+            drop(k, "Grenzen nicht eindeutig")
             continue
         src = min(preds, key=lambda j: abs(j - k))
         cs, ip = rows[src]["cs"], rows[src]["ip"]
@@ -335,7 +349,8 @@ def main() -> int:
             if (not mapped[k][2] or f in mapped[k][2]) and mapper._fits(f - r["ret"], r["ctx"], limit=8):
                 mapped[k] = (f, "Overlay (Nachbar)", [f])
                 break
-    fixes = realign(rows, mapped, mapper, exe)
+    dropped: list[str] = []
+    fixes = realign(rows, mapped, mapper, exe, dropped)
     # Kette: Rücksprünge der Aufrufer (BP-Kette) auf die Datei abbilden, dazu die umschließende Funktion.
     chain_cache: dict[tuple, int | None] = {}
     fn_cache: dict[int, int | None] = {}
@@ -474,6 +489,9 @@ def main() -> int:
     print(f"Aufrufstellen ohne Abbildung: {len(unmapped)}, nicht in der Zugkarte: {len(notmap)}")
     print(f"Halte mit verschobenem Stapel korrigiert: {len(fixes)}")
     for x in fixes:
+        print("  " + x)
+    print(f"Halte mit verschobenem Stapel ohne Korrektur (Stelle verworfen, zählt als ohne Abbildung): {len(dropped)}")
+    for x in dropped:
         print("  " + x)
     by_fn = Counter((o["gen"], o["funktion"] or o["stelle"]) for o in sel if o["gen"] in ("random", "lrandom"))
     print("Züge je Funktion (Generator, Funktion der Zugkarte, Anzahl):")

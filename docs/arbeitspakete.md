@@ -131,6 +131,10 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   `OriginalExportRoundTripTests` grün; Bildschirme Posteingang/Nachrichtenleiste ändern sich hier gewollt); Mehrsaisonprobe bei
   Jugend/Saisonende; `--schnell`. Ändern `p3-reste` und `laden-zuege-2` denselben Sollwert (z. B. A706 in `LadenZuegeTests.cs`),
   gilt nach dem Rebase die Messung am neuen Head.
+- **Status (20.12.2026):** PR #1347, alle drei Teile fertig, Review offen. Teil 1: Kennungen Torhüter/Topscorer vor der Jugend
+  (Jugend übernimmt Poolstatistik wie im Original, `r33_jugend_poolplatz.py`); Teil 2: `Message.DateBack` (Schema 74); Teil 3:
+  HOK-Kopf, Marken, Testlücke 965B+0xE6, Kleinkram. Ohne Änderung: #1337 P3-1 (Kommentare nennen den Sollwert schon „aus dem
+  Remake“), P3-3 (akzeptiert), dosbox-verlauf R-03 (PS-5.1-Probe nur unter Windows, Dateien von `dosbox-saison`). Neu: #1350 (P3).
 
 ### Spur `laden-zuege-2` – Züge nach dem Laden, Rest (Welle 1, Teil 2 in Welle 2, #1331)
 
@@ -188,6 +192,13 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   > an den Nutzer erlaubt. Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch
   > `daten/<name>`, PR und Merge per `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: DOSBox-Läufe
   > startet der Nutzer aus seinem eigenen PowerShell-Fenster (#1335), du gibst ihm dafür die fertigen Befehle.
+- **Status (21.12.2026):** PR #1345, alle vier Teile fertig, Review offen. Teil 1: EXPORT44 läuft durch (aus der Sitzung, ohne
+  Nutzer), realign-Probe alt rot/neu grün. Teil 2: FILE84 über 6 Tage (Saisonwechsel + 5 Tage), Mitschnitt Tag 1 und 2;
+  **Abnahme „bytegleich“ nur für TAG01**, TAG02–06 inhaltlich gleich, Rest-Bytes in D294 schwanken im Original selbst.
+  Teil 3: nach dem Laden im Modus „nur Weltkugel“ keine Würfe 0x554FD–0x55557 (4 Stände). Teil 4: Befunde #1354 (P2) und
+  #1355 (P3, Entscheidung zu Hot-Seat-Vergleichen). Daten: kaaasi/eishockey-manager-referenz#62.
+  Fixlauf (21.12.2026) zum Review: P2-1 → #1362 (Rundreise Tag 6), P3-1 Satz im Bericht, P3-2 Probe mit allen drei
+  Verwerf-Zweigen, P3-3 = #1360.
 
 ### Spur `verlauf-saison-fix` – Vergleich über den Saisonwechsel (Welle 2)
 

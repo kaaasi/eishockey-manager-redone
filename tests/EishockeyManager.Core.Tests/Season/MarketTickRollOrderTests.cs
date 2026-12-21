@@ -294,6 +294,8 @@ public class MarketTickRollOrderTests
         {
             GameState.SeasonEndObserver = null;
         }
-        Assert.Equal([GameState.SeasonEndCheckpoint.Drift, GameState.SeasonEndCheckpoint.NationMix, GameState.SeasonEndCheckpoint.LeagueMix], seen);
+        // [ORIGINAL] Die Kennungen bester Torhüter/Topscorer (Datei 0x5576B–0x55791) liegen vor dem Austausch und der Wanderung.
+        Assert.Equal([GameState.SeasonEndCheckpoint.SinglePremiums, GameState.SeasonEndCheckpoint.Drift,
+            GameState.SeasonEndCheckpoint.NationMix, GameState.SeasonEndCheckpoint.LeagueMix], seen);
     }
 }

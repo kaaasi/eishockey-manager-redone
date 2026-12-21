@@ -26,6 +26,17 @@ public sealed class Message
     public required string[] Lines { get; init; }
 
     /// <summary>
+    /// Tage, um die das Datum der Nachricht vor dem Tag ihrer Erstellung liegt (0–3). [ORIGINAL] 0x4B2F6 zieht <c>random(0, 3)</c>
+    /// (Datei 0x4B33E), zieht den Wert vom Monatstag DGROUP 0x5A20 ab und geht bei einem Tag unter 1 in den Vormonat (Monatslängen
+    /// DGROUP 0x393, Februar 28; Datei 0x4B345–0x4B393); der Text beginnt mit diesem Datum (Datei 0x4B393–0x4B427). Der
+    /// Sortierschlüssel bleibt der Tageszähler (<see cref="Day"/>).
+    /// </summary>
+    public int DateBack { get; internal set; }
+
+    /// <summary>Saisontag des angezeigten Datums (<see cref="Day"/> − <see cref="DateBack"/>; vor dem 10. September negativ).</summary>
+    public int DateDay => Day - DateBack;
+
+    /// <summary>
     /// [ORIGINAL] Nachrichten ohne Spieler (Art Bit 3, Datei 0x4B56A) tragen im oberen Halbbyte von <c>+0</c> eine Restlaufzeit,
     /// die der Tageslauf herunterzählt (Datei 0x54F07–0x54F87): bei 0 ist der Platz frei. Anfangswert 3 (<c>or 0x30</c>).
     /// Fragen (<see cref="IsQuestion"/>) und Nachrichten zu einem Spieler (<see cref="Player"/>) altern nicht.
@@ -99,16 +110,15 @@ public sealed partial class GameState
     /// <summary>
     /// [ORIGINAL] Datumswurf beim Anlegen einer Nachricht: 0x4B2F6 zieht als Erstes <c>random(0, 3)</c> (Datei 0x4B33E, Zugkarte
     /// „immer“, auch wenn der Speicher danach voll ist, Datei 0x4B544) und datiert die Nachricht um so viele Tage zurück
-    /// (Datei 0x4B345–0x4B393). Aufrufer: Tagesablauf 0x07169, Saisonende 0x26F20 und über 0x4B2BA Talentsuche 0x06FA5,
-    /// Versicherung 0x07089, Stadionschäden 0x3CFA0, Stadionbau 0x3D316, Tagesabschluss 0x3ED01.
-    /// [APPROX] Das Remake zieht den Wurf, datiert die Nachricht aber auf den heutigen Tag (Anzeige im Posteingang unverändert).
+    /// (Datei 0x4B345–0x4B393, <see cref="Message.DateBack"/>). Aufrufer: Tagesablauf 0x07169, Saisonende 0x26F20 und über 0x4B2BA
+    /// Talentsuche 0x06FA5, Versicherung 0x07089, Stadionschäden 0x3CFA0, Stadionbau 0x3D316, Tagesabschluss 0x3ED01.
     /// </summary>
-    private void RollMessageDate() => _ = TransferRules.Random16(OriginalRandom, 0, 3);
+    private int RollMessageDate() => TransferRules.Random16(OriginalRandom, 0, 3);
 
     private Message? Post(Manager manager, Message message, bool dated)
     {
         if (dated)
-            RollMessageDate();
+            message.DateBack = RollMessageDate();
         if (MessagesStored >= MessageCapacity)
             return null;
         message.Season = Season;

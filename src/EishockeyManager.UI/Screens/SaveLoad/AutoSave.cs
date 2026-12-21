@@ -18,10 +18,16 @@ namespace EishockeyManager.UI.Screens.SaveLoad;
 /// </para>
 /// <para>
 /// <b>Abbildung [REMAKE]:</b> Ein „Hauptmenü-Aufruf“ ist hier jeder neue Zug (Saison, Tag, Manager) im Hauptmenü; die
-/// Rückkehr aus einer Kachel zählt nicht. „Erster Manager“ ist der erste nicht entlassene Manager (das Original prüft
-/// Nummer 0 und würde nach dessen Entlassung nicht mehr sichern). Die Datei heißt <c>AUTOSAVE.ems</c> im Spielstandordner.
-/// Nicht gesichert wird, wenn die Saison oder das Spiel zu Ende ist (dort ist kein Hauptmenü, der Stand wäre nicht
-/// spielbar). Ein Fehler beim Schreiben wird nicht gemeldet (Original unbekannt), nur in <see cref="SaveContext.LastAutoSaveError"/> festgehalten.
+/// Rückkehr aus einer Kachel zählt nicht. Die Datei heißt <c>AUTOSAVE.ems</c> im Spielstandordner. Nicht gesichert wird, wenn
+/// die Saison oder das Spiel zu Ende ist (dort ist kein Hauptmenü, der Stand wäre nicht spielbar).
+/// </para>
+/// <para>
+/// <b>[ABWEICHUNG]</b> „Erster Manager“ ist der erste nicht entlassene Manager: Das Original prüft Nummer 0 und sichert nach
+/// dessen Entlassung nicht mehr; das Remake sichert weiter, damit das automatische Speichern nicht still endet.
+/// </para>
+/// <para>
+/// <b>[APPROX]</b> Ein Fehler beim Schreiben wird nicht gemeldet, nur in <see cref="SaveContext.LastAutoSaveError"/>
+/// festgehalten; wie das Original einen Schreibfehler von <c>autosave.hok</c> behandelt, ist nicht untersucht.
 /// </para>
 /// <para>
 /// Gespeichert wird <b>nie während</b> <see cref="GameState.Continue"/>: Der Aufruf kommt aus dem Hauptmenü, also zwischen

@@ -1,0 +1,5 @@
+# Nur laden: Zustand der Zufallsströme im ersten Hauptmenü nach dem Laden. Mit -Mitschnitt: alle Züge vom Klick aufs Titelbild
+# bis dorthin (z. B. die Würfe nach dem Laden im Modus „nur Weltkugel“, Datei 0x554FD–0x55557).
+warte Hauptmenue
+pause 2000
+zustand geladen
