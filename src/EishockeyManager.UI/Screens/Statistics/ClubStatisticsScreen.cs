@@ -340,20 +340,20 @@ public sealed class ClubStatisticsScreen : Screen
     /// <summary>DGROUP 0x4C3E ff. (Eintrag 13 ist das erste Byte von 0x4C4B = 2).</summary>
     private static byte ColorAt(int s) => s < GradientIndex.Length ? GradientIndex[s] : (byte)2;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = GradientPalette(Assets.Palette);
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         Widgets.Frame(s, Assets, MainWindow, FrameStyle.Orange);
         Widgets.Frame(s, Assets, MonthWindow, FrameStyle.Orange);
         Widgets.Frame(s, Assets, SideWindow, FrameStyle.Orange);
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
         var manager = game.ActiveManager;
         foreach (var item in Layout(game, manager))

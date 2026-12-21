@@ -1,3 +1,5 @@
+using EishockeyManager.Core;
+
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>Eine Seite des Infofiles: Zeichen mit x und Grundlinie, wie sie em.exe Datei 0x432EC setzt.</summary>
@@ -55,7 +57,7 @@ public sealed class InfoFileScreen : Screen
     public int PageCount => _pages?.Count ?? 0;
     public int Page => _page;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (!input.LeftClick && !input.RightClick)
             return;
@@ -64,7 +66,7 @@ public sealed class InfoFileScreen : Screen
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var a = Assets;
         if (_pages is null)

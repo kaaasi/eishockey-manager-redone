@@ -57,14 +57,14 @@ public sealed class ContractsScreen : Screen
     public ContractsScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     private ContractsScreen(ScreenHost host, Queue<(int, Player)> renewals, Func<Screen> next) : base(host)
     {
         _renewals = renewals;
         _next = next;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public sealed class ContractsScreen : Screen
     /// </summary>
     public static Screen ForSeasonEnd(ScreenHost host, Func<Screen> next)
     {
-        var game = host.Game!;
+        var game = host.View.Game;
         var queue = new Queue<(int, Player)>();
         for (var i = 0; i < game.Managers.Count; i++)
             if (!game.Managers[i].Dismissed)
@@ -91,14 +91,22 @@ public sealed class ContractsScreen : Screen
             return next();
         // Die erste Verhandlung wird hier geöffnet (Aufruf aus der Eingabe des Fensters davor), nicht in Enter.
         var screen = new ContractsScreen(host, queue, next);
-        screen.OpenNextRenewal();
+        // Der Aufrufer (Eingabe des Fensters davor) gibt keine Aktionen weiter; der Wechsel des Managers läuft über die des Hosts.
+        screen.OpenNextRenewal(host.Actions);
         return screen._dialog is null ? next() : screen;
     }
 
     /// <summary>Am Saisonende: Verhandlung mit diesem Spieler läuft bzw. steht als Nächstes an.</summary>
     public bool SeasonEnd => _renewals is not null;
 
-    private Club Club => TeamUi.OwnClub(Host);
+    /// <summary>Eigener Verein für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
+    private Club Club => TeamUi.OwnClub(Host.View);
+
+    /// <summary>
+    /// Der Spieler im angegebenen Spielstand: über die ID neu aufgelöst, denn Dialog und Warteschlange halten den Spieler über
+    /// mehrere Bilder, und nach einem Rücksprung der Session ist der Spielstand ein neues Objekt.
+    /// </summary>
+    private static Player Resolve(GameState game, Player p) => game.FindPlayer(p.Id) ?? p;
 
     /// <summary>Offene Meldung (z. B. „… ist im Moment nicht verhandlungsbereit.“).</summary>
     public MessageBox Message => _message;
@@ -117,7 +125,7 @@ public sealed class ContractsScreen : Screen
 
     public static int RowAt(int y) => y < FirstRowY - 1 ? -1 : (y - FirstRowY + 1) / RowPitch;
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
@@ -131,17 +139,17 @@ public sealed class ContractsScreen : Screen
             if (!_message.Visible && _messages.TryDequeue(out var lines))
                 _message.Show(lines);
             if (!_message.Visible && _renewals is not null)
-                NextRenewal();
+                NextRenewal(actions);
             return;
         }
         if (_dialog is not null)
         {
-            UpdateDialog(input);
+            UpdateDialog(input, actions);
             return;
         }
         if (_renewals is not null)
         {
-            NextRenewal();
+            NextRenewal(actions);
             return;
         }
 
@@ -169,7 +177,7 @@ public sealed class ContractsScreen : Screen
         var p = rows[row];
         if (p.OnLoan || p.Notice is ContractNotice.Retiring)
         {
-            _message.Show(Contracts.Message(Contracts.Availability(Host.Game!, p)!.Value, p));
+            _message.Show(Contracts.Message(Contracts.Availability(actions.View.Game, p)!.Value, p));
             return;
         }
         Open(p, row);
@@ -177,29 +185,30 @@ public sealed class ContractsScreen : Screen
 
     private void Open(Player p, int row)
     {
-        var game = Host.Game!;
         _row = row;
+        // Die Abfragen des Dialogs lesen den Spielstand bei jedem Aufruf neu (nur lesen, keine Aktion).
+        GameState Game() => Host.View.Game;
         _dialog = new ContractDialog(p, DialogRect(row), Contracts.CurrentYears(p), p.MonthlySalary, p.InsurancePremium,
-            () => Contracts.InsuranceOffer(game, game.ActiveManager, p), years => Contracts.DemandAfterYears(game, game.ActiveManager, p, years),
-            () => Contracts.Availability(game, p));
+            () => Contracts.InsuranceOffer(Game(), Game().ActiveManager, Resolve(Game(), p)),
+            years => Contracts.DemandAfterYears(Game(), Game().ActiveManager, Resolve(Game(), p), years),
+            () => Contracts.Availability(Game(), Resolve(Game(), p)));
     }
 
     /// <summary>Nächste Verhandlung am Saisonende öffnen, sonst zum nächsten Bildschirm.</summary>
-    private void NextRenewal()
+    private void NextRenewal(GameActions actions)
     {
-        OpenNextRenewal();
+        OpenNextRenewal(actions);
         if (_dialog is null && !_message.Visible && _renewals!.Count == 0)
             Host.Show(_next!());
     }
 
-    private void OpenNextRenewal()
+    private void OpenNextRenewal(GameActions actions)
     {
-        var game = Host.Game!;
         while (_dialog is null && !_message.Visible && _renewals!.TryDequeue(out var next))
         {
             if (!GameState.IsRenewalPending(next.Player))
                 continue;
-            game.SwitchToRenewalManager(next.Manager); // Ablauf der Verhandlungen, nicht Öffnen
+            actions.Do(game => game.SwitchToRenewalManager(next.Manager)); // Ablauf der Verhandlungen, nicht Öffnen
             if (_picture is null || _departed || _pictureManager != next.Manager)
                 TakePicture(next.Manager);
             var row = _picture!.Select(r => r.Player).ToList().IndexOf(next.Player);
@@ -213,26 +222,28 @@ public sealed class ContractsScreen : Screen
     /// <summary>Liste neu zeichnen (Datei 0x27C9F bzw. nach einem Abgang 0x27F31): offene Verträge mit „kein V.“ und altem Gehalt.</summary>
     private void TakePicture(int manager)
     {
-        var game = Host.Game!;
+        var game = Host.View.Game;
         _picture = TeamUi.Rows(Club).Select(p => (p, ContractText(p), game.SalaryBeforeRenewal(p))).ToList();
         _pictureManager = manager;
         _departed = false;
     }
 
-    private void UpdateDialog(InputState input)
+    private void UpdateDialog(InputState input, GameActions actions)
     {
         var d = _dialog!;
         switch (d.Update(input))
         {
             case ContractDialog.Outcome.Offer:
-                Offer(d);
+                Offer(d, actions);
                 break;
             case ContractDialog.Outcome.Cancel:
                 _dialog = null;
                 if (_renewal is { } r)
                 {
                     _departed = true; // „Abbruch“: der Spieler geht immer
-                    Show(Host.Game!.CancelRenewal(Host.Game!.Managers[r.Manager], r.Player)?.Messages ?? []);
+                    var messages = actions.Do(game =>
+                        game.CancelRenewal(game.Managers[r.Manager], Resolve(game, r.Player))?.Messages ?? []);
+                    Show(messages, actions);
                 }
                 _renewal = null;
                 break;
@@ -244,44 +255,45 @@ public sealed class ContractsScreen : Screen
     }
 
     /// <summary>„Mach' ich!“: Verhandlung nach 0x4AB66; der Dialog schließt in jedem Fall, Absagen mit Meldung.</summary>
-    private void Offer(ContractDialog d)
+    private void Offer(ContractDialog d, GameActions actions)
     {
-        var game = Host.Game!;
         var p = d.Player;
+        var (years, salary, insured, demandFilled) = (d.Years, d.Salary, d.Insured, d.DemandFilled);
         _dialog = null;
         if (_renewal is { } r)
         {
             _renewal = null;
-            if (game.NegotiateRenewal(game.Managers[r.Manager], p, d.Years, d.Salary, d.Insured, d.DemandFilled) is not
-                var (result, outcome))
+            if (actions.Do(game => game.NegotiateRenewal(game.Managers[r.Manager], Resolve(game, p), years, salary, insured,
+                    demandFilled)) is not var (result, outcome))
                 return;
             _departed |= !outcome.Stays;
             var lines = new List<string[]>();
             if (result != NegotiationResult.Accepted)
                 lines.Add(Contracts.Message(result, p));
             lines.AddRange(outcome.Messages);
-            Show(lines);
+            Show(lines, actions);
             return;
         }
-        var answer = Contracts.Negotiate(game, game.ActiveManager, p, d.Years, d.Salary, d.Insured, d.DemandFilled);
+        var answer = actions.Do(game =>
+            Contracts.Negotiate(game, game.ActiveManager, Resolve(game, p), years, salary, insured, demandFilled));
         if (answer != NegotiationResult.Accepted)
             _message.Show(Contracts.Message(answer, p));
     }
 
-    private void Show(IReadOnlyList<string[]> messages)
+    private void Show(IReadOnlyList<string[]> messages, GameActions actions)
     {
         foreach (var lines in messages)
             _messages.Enqueue(lines);
         if (!_message.Visible && _messages.TryDequeue(out var first))
             _message.Show(first);
         else if (_renewals is not null)
-            NextRenewal();
+            NextRenewal(actions);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var mini = Assets.Mini;
-        var club = Club;
+        var club = TeamUi.OwnClub(view);
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         if (SeasonEnd)

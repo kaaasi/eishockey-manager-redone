@@ -1,3 +1,5 @@
+using EishockeyManager.Core;
+
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>Titelbild kb\197 mit eigener Palette. Klick oder Taste → Spielvorbereitung.</summary>
@@ -7,7 +9,7 @@ public sealed class TitleScreen : Screen
 
     public TitleScreen(ScreenHost host) : base(host) { }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape))
         {
@@ -18,7 +20,7 @@ public sealed class TitleScreen : Screen
             Host.Show(new SetupScreen(Host));
     }
 
-    public override void Draw(Surface surface)
+    public override void Draw(Surface surface, GameView view)
     {
         var image = Assets.Image(TitleImage);
         surface.Palette = image.Palette ?? Assets.Palette;

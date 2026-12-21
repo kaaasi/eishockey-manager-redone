@@ -112,7 +112,7 @@ public sealed class MatchDayScreen : Screen
     /// <summary>Text des gerade gezeigten Banners oder null.</summary>
     public string? CurrentBanner => (_current as BannerItem)?.Text;
 
-    private GameState Game => Host.Game!;
+    private GameState Game => Host.View.Game;
 
     public override void Enter()
     {
@@ -219,7 +219,7 @@ public sealed class MatchDayScreen : Screen
 
     private int Minute => Math.Clamp(_frame / FramesPerMinute, 0, Minutes);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         switch (_current)
         {
@@ -246,7 +246,7 @@ public sealed class MatchDayScreen : Screen
         _frame++;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);

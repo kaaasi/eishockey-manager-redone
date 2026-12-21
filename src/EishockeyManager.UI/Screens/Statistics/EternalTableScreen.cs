@@ -44,7 +44,7 @@ public sealed class EternalTableScreen : Screen
 
     private int MaxScroll => Math.Max(0, (Host.Game?.EternalTable.Count ?? 0) - VisibleRows);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -59,7 +59,7 @@ public sealed class EternalTableScreen : Screen
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -73,7 +73,7 @@ public sealed class EternalTableScreen : Screen
             s.Blit(trophies, new Rect(0, 22 * k, 22, 22), 189 + 24 * k, 29);
         s.Blit(Assets.Image(4), new Rect(20, 0, 9, 17), 165, 30);
 
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
         DrawList(s, game);
         DrawBalance(s, game);

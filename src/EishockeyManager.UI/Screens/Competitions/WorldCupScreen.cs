@@ -70,11 +70,11 @@ public sealed class WorldCupScreen : Screen
 
     public CupGroup? Group => _fixed ?? Host.Game?.WorldCup?.Groups.ElementAtOrDefault(View);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
-        if (_info.Update(input, Host.Game))
+        if (_info.Update(input, actions))
             return;
-        if (input.LeftClick && RowAt(input.MouseY) is { } row && Host.Game is { } game && Group is { } g
+        if (input.LeftClick && RowAt(input.MouseY) is { } row && actions.View.GameOrNull is { } game && Group is { } g
             && g.Table(game.Clubs).ElementAtOrDefault(row) is { } clicked)
         {
             _info.Show(clicked.Club.Index);
@@ -89,7 +89,7 @@ public sealed class WorldCupScreen : Screen
             View = View == 0 ? 1 : 0;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -101,7 +101,7 @@ public sealed class WorldCupScreen : Screen
 
         Widgets.Button(s, Assets, ButtonX, ButtonY, View == 0 ? "Gruppe 2" : "Gruppe 1");
 
-        if (Group is not { } group || Host.Game is not { } game)
+        if (Group is not { } group || view.GameOrNull is not { } game)
             return;
 
         var bold = Assets.Bold;

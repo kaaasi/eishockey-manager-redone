@@ -294,6 +294,10 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Abnahme:** Architekturtest ohne Meldung für die Dateien der Gruppe; jede umgestellte Aktion mit Test über die Session,
   mehrteilige mit Rücksprung bei Fehler; Abläufe Mannschaft, Aufstellung, TransferVertrag, TransferAngebot, Finanzen, Manager
   bytegleich mit `main`; Erstreview Opus 5.5.
+- **Teile:** 1. Manager (`FinanceScreen`, `FinanceBookScreen`, `AdvertisingScreen`, `StadiumScreen`, `InboxScreen`).
+  2. Team (`TacticsScreen`, `LineupScreen`, `ContractsScreen` samt `ContractDialog`). 3. Transfer (`TransferScreen`,
+  `TransferDialog`), Architekturtest der Gruppe, Abläufe bytegleich.
+- **Status:** Teile 1–3 fertig (#1369); Erstreview: P2-1 (Tests je Aktion) im Fixlauf behoben, Delta-Prüfung offen.
 
 #### Spur `p8-wettbewerbe` – Wettbewerbe und Statistik (Welle 3)
 
@@ -302,6 +306,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
   (Ereignis im Kern bleibt), sonst Signaturen und `GameView`.
 - **Dateien:** `UI/Screens/Competitions/**`, `UI/Screens/Statistics/**`, `UI/Screens/TableScreen.cs`, Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Paarungen, Nationalteam, Statistiken, TabellenOriginal; Erstreview Opus 5.5.
+- **Status:** fertig, Erstreview offen. Signaturen nach F3 B für alle Bildschirme der Gruppe, Aktionen über `actions.Do` (Nationalaufstellung, WM-Kader, Freundschaftsspiele, Auslosung live, Markierung zum Zusehen). Offen für `p8-abschluss`: `InfoBarWindows.Update` (gemeinsamer Baustein) ruft noch den Übergangsweg `Update(input, GameState?)` der Info-Fenster; `NationalLineupScreen.Tactics` nutzt `TacticsScreen` (`p8-team`) mit `host.Game`. Fixlauf zum Erstreview: Tests über die Session für Nationalaufstellung, Einzelnominierung, Markierung, Auslosung live und Rücksprung des Freundschaftsspiels; `Draw` von `CupPairingsScreen`, `LeaguePairingsScreen`, `EuropeanCupScreen` und `StrengthScreen` liest nur `view`; Lambdas der Nationalaufstellung nutzen den Spielstand der Aktion. Für `p8-abschluss` bleiben die lesenden Eigenschaften (`Overview`, `Group`, `Rankings`, `Order`, `Sections`, `Trophies` u. a.) und `Update`-Wege der Gruppe mit `Host.Game` (Test-API), vor Entfernen von `ScreenHost.Game` auf `GameView` umzustellen.
 
 #### Spur `p8-live` – Live-Spiel (Welle 3)
 
@@ -312,6 +317,10 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Dateien:** `UI/Screens/Live/**` ohne `LiveSession.cs`, `UI/Screens/MatchDayScreen.cs`, Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Live, LiveRechtsklick, LiveVerschraenkt, TorszeneDauer; Probe über einen Live-Spieltag mit
   Eingriff mit gleichen Zügen wie `main` (`RngTwinProbeTests`); Erstreview Opus 5.5.
+- **Status:** fertig (#1370), Erstreview Nein (P2-1, P3-1), Fixlauf: beide behoben, Delta bei der Leitstelle. Eingriffe am Halt
+  als je eine Aktion (`LiveIntervention.Act`, Abbruch über `LiveRun.Abort`); der Rahmen `LiveInterventionFrame` beendet den
+  Eingriff in der Eingabe der Rückkehr; `LiveTeam` steht nicht im Spielstand, gehört aber zur Transaktion des Tags
+  (`analyse/p8-muster.md`).
 
 #### Spur `p8-rest` – Laden/Speichern, Start, Saisonende, Optionen (Welle 3)
 
@@ -322,6 +331,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
   `GameOptionsScreen.cs`, übrige `UI/Screens/*.cs` außer den Dateien von `p8-kern`, `p8-wettbewerbe`, `p8-live`; Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Speichern, HokImportAblauf, Saisonende, Einstellungen, NeuerManager; Mehrsaisonprobe
   über die Session (4 Saisonwechsel, passiver und aktiver Manager); Erstreview Opus 5.5.
+- **Status:** Teile 1–3 fertig (#1372), Erstreview offen.
 
 #### Spur `p8-abschluss` – Sperre einschalten (Welle 4)
 

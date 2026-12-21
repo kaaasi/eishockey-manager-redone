@@ -104,10 +104,15 @@ public sealed class ClubInfoWindow
     public static bool HasSchedule(GameState game, int club) => game.Day != 0 && club < NationalTeams.First;
 
     /// <summary>
-    /// Liefert true, solange das Fenster offen ist (Eingaben verbraucht). Mit <paramref name="game"/> schaltet ein Klick auf den
+    /// Liefert true, solange das Fenster offen ist (Eingaben verbraucht). Mit <paramref name="actions"/> schaltet ein Klick auf den
     /// dritten Knopf die Markierung zum Zusehen um (wie <see cref="TeamInfoWindow.Update"/>).
     /// </summary>
-    public bool Update(InputState input, GameState? game = null)
+    public bool Update(InputState input, GameActions actions) => Update(input, actions.View.GameOrNull, actions.Do);
+
+    /// <summary>[REMAKE] Übergangsweg für <see cref="InfoBarWindows.Update"/> wie <see cref="TeamInfoWindow.Update(InputState, GameState?)"/>.</summary>
+    public bool Update(InputState input, GameState? game = null) => Update(input, game, game is null ? null : action => action(game));
+
+    private bool Update(InputState input, GameState? game, Action<Action<GameState>>? run)
     {
         if (_club is not { } club)
             return false;
@@ -122,7 +127,7 @@ public sealed class ClubInfoWindow
         else if (game is not null && HasSchedule(game, club) && input.Clicked(ScheduleButton))
             Schedule.Show(game, club);
         else
-            TeamInfoWindow.WatchClick(input, game, club);
+            TeamInfoWindow.WatchClick(input, game, run, club);
         return true;
     }
 

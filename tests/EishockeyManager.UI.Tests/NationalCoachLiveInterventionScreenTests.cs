@@ -89,7 +89,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
 
         d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
         Assert.Equal(LiveMatchScreen.ClickResult.Crest, live.LastClick);
-        var lineup = Assert.IsType<NationalLineupScreen>(d.Host.Current);
+        var lineup = Assert.IsType<NationalLineupScreen>(LiveIntervention.Current(d.Host));
         Assert.True(lineup.InMatch);
         Assert.Equal(coach.Manager, game.CurrentManager);
 
@@ -128,7 +128,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
         }
 
         d.Click(TeamUi.SwitchButton.X + 2, TeamUi.SwitchButton.Y + 2);
-        var tactics = Assert.IsType<TacticsScreen>(d.Host.Current);
+        var tactics = Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host));
         Assert.True(tactics.InMatch);
         Assert.Equal(national.Take(320 * 11).Select(b => b == LiveIntervention.HeaderColor),
             Snapshot(d, tactics).Take(320 * 11).Select(b => b == LiveIntervention.HeaderColor));
@@ -142,7 +142,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
 
         d.RightClick(LiveMatchScreen.CrestX(side) + 10, 20);
         Assert.Equal(InterventionMode.Tactics, live.LastMode);
-        Assert.True(Assert.IsType<TacticsScreen>(d.Host.Current).InMatch);
+        Assert.True(Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host)).InMatch);
         d.RightClick(5, 5);
         Assert.Same(live, d.Host.Current);
         Assert.Equal(2, live.Interventions);
