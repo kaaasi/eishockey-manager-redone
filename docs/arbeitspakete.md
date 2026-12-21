@@ -219,6 +219,10 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   Abweichung die betroffene Kerndatei; nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehören `laden-zuege-2`).
 - **Abnahme:** Verlauf Saisonwechsel FILE84 Tag 1–6 mit Schalter 0 Felder (TAG02–06 inhaltlich, D294-Restbytes ausgenommen wie im
   Bericht), Zufallszustände je Tag gleich; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe; `--schnell`.
+- **Status (21.12.2026):** PR #1365 (Draft), Teil 1 (Schalter), #1359, #1362 fertig; Teil 3 begonnen: Tag 3–5 Zufallszustände
+  gleich dem Original, Tag 1/2/6 nicht (Verletzungswurf Schritt (c) belegt, Fix 780f368 bis zur gemeinsamen Anpassung der
+  Abdrücke zurückgenommen; WM-Endrunde 0x376F7, Takt 0x05A46/0x05ADB, Tag 6 offen); Befund #1366 (Werbebewertung);
+  #1360 wartet auf Entscheidung (Kommentar im Issue).
 
 ### Spur `dosbox-weltkugel` – Rücksprung der WM-Schleife im Modus 1 (lokal JK-NUC6CAY, R33-E3 = D)
 
