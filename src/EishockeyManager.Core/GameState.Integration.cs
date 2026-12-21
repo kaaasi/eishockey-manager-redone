@@ -19,11 +19,13 @@ public sealed partial class GameState
         // ohne Steuerbyte (Import, „nur Weltkugel“).
         ApplyStartSalaries();
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
-        // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands.
+        // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
+        // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
         if (!s_startDrawsAtOriginalPlace)
-            _ = Stocks;
+            CreateStartStocks();
         foreach (var manager in Managers)
         {
+            CreateFinance(manager);
             if (!s_startDrawsAtOriginalPlace)
                 RenewOffers(manager);
             PrepareTraining(manager);
@@ -57,6 +59,10 @@ public sealed partial class GameState
             OpenClubSeasonDay(day);
         else
             OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
+        // Play-offs: Runde des Termins anlegen, sobald die vorige entschieden ist – vor dem Halt, an dem die Abfrage „spielt ein
+        // Manager?“ sie bisher anlegte; Abfragen (Infoleiste, MatchOn) legen nichts an.
+        if (SeasonCalendar.Events(day).HasFlag(DayEvents.Playoffs) && ActiveManagers.Any())
+            Playoffs?.PrepareDate(PlayoffDateIndex(day));
     }
 
     /// <summary>Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden.</summary>

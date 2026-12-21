@@ -123,7 +123,9 @@ public static class NewGame
             // auch „nur Weltkugel“ zieht die Startwerte aus dem gemeinsamen Strom.
             game.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
             // A464: [ORIGINAL] Werbebewertung 0x3F833 (Datei 0x2A03B) und Werbeangebote 0x3FB47 (Datei 0x2A061) je
-            // Manager nach Preis und Gehalt, vor den Teamwerten (Datei 0x2A073).
+            // Manager nach Preis und Gehalt, vor den Teamwerten (Datei 0x2A073). Die Finanzdaten (Stadion, Jugendteams) entstehen
+            // unmittelbar davor, nach Platzwahl und Startwerten.
+            game.CreateFinance(managers[i]);
             observer?.Invoke(StartStep.Offers, game);
             game.RenewOffers(managers[i]);
             observer?.Invoke(StartStep.ManagerDone, game);

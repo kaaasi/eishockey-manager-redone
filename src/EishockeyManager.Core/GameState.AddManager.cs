@@ -67,7 +67,7 @@ public sealed partial class GameState
     /// <item>Startwerte, Gehälter ([ORIGINAL] nach dem Tausch, Datei 0x29DA4–0x29EF7), Aufstellung, danach die Teamwerte des Platzes
     ///   aus der Aufstellung ([ORIGINAL] 0x952C(m, 0), Datei 0x2A073; <see cref="WriteLineupTeamValues"/>).</item>
     /// <item>Konto <see cref="FinanceRules.StartMoney"/> ([ORIGINAL] Datei 0x29BD5), Werbeangebote ([ORIGINAL] 0x3F833/0x3FB47,
-    ///   Datei 0x2A03B–0x2A061), Trainingsplan; Stadion und Jugend legt <see cref="Finance"/> beim ersten Zugriff an.</item>
+    ///   Datei 0x2A03B–0x2A061), Trainingsplan; Stadion und Jugend legt <see cref="CreateFinance(Manager)"/> vor den Werbeangeboten an.</item>
     /// </list>
     /// Der neue Manager ist am selben Tag noch am Zug (Hot-Seat: nicht bereit); der Manager am Zug bleibt ([ORIGINAL] Datei
     /// 0x4575B–0x45761). Alle Prüfungen laufen vor der ersten Änderung; <c>Setup.Managers</c> und <see cref="Managers"/>
@@ -163,6 +163,7 @@ public sealed partial class GameState
         var club = Clubs[manager.ClubIndex];
         RollAddedStartValues(manager, club, setup, random);
 
+        CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
         RenewOffers(manager);
         PrepareTraining(manager);
         BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)

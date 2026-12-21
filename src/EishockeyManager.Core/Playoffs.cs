@@ -161,27 +161,38 @@ public sealed partial class Playoffs
     public IReadOnlyList<IReadOnlyList<PlayoffSeries>> Rounds => _rounds;
     public int? Champion => _rounds.Count == 3 ? _rounds[2][0].Winner : null;
 
-    /// <summary>Legt die nächste Runde an, sobald alle Serien der vorigen entschieden sind.</summary>
+    /// <summary>Legt im Tageswechsel die Runde des Termins <paramref name="dateIndex"/> an, sobald die vorige entschieden ist.</summary>
+    internal void PrepareDate(int dateIndex) => Prepare(dateIndex / DatesPerRound);
+
+    /// <summary>Legt die nächste Runde an, sobald alle Serien der vorigen entschieden sind (nur im Tageswechsel).</summary>
     private void Prepare(int round)
     {
-        while (_rounds.Count <= round && _rounds[^1].All(s => s.IsDecided) && _rounds.Count < 3)
-        {
-            var winners = _rounds[^1].Select(s => s.Winner!.Value).ToList();
-            // [ORIGINAL] Tabelle DGROUP 0x144: Serie k der nächsten Runde = Sieger der Serie k (kleinerer Platz, Heimrecht in Spiel 1)
-            // gegen Sieger der Serie k + Serienzahl / 2 (Viertelfinale: Plätze 0/4 → 8/9, 2/6 → 10/11; Halbfinale: 8/10 → 12/13).
-            var half = winners.Count / 2;
-            _rounds.Add(Enumerable.Range(0, half).Select(k => new PlayoffSeries(winners[k], winners[k + half])).ToList());
-        }
+        while (_rounds.Count <= round && NextRound() is { } next)
+            _rounds.Add(next);
     }
 
-    /// <summary>Serie, in der ein Verein am Play-Off-Termin <paramref name="dateIndex"/> (0–14) spielt, oder null.</summary>
+    /// <summary>Paarungen der nächsten Runde, sobald alle Serien der letzten angelegten entschieden sind; sonst null. Ändert nichts.</summary>
+    private List<PlayoffSeries>? NextRound()
+    {
+        if (_rounds.Count >= 3 || !_rounds[^1].All(s => s.IsDecided))
+            return null;
+        var winners = _rounds[^1].Select(s => s.Winner!.Value).ToList();
+        // [ORIGINAL] Tabelle DGROUP 0x144: Serie k der nächsten Runde = Sieger der Serie k (kleinerer Platz, Heimrecht in Spiel 1)
+        // gegen Sieger der Serie k + Serienzahl / 2 (Viertelfinale: Plätze 0/4 → 8/9, 2/6 → 10/11; Halbfinale: 8/10 → 12/13).
+        var half = winners.Count / 2;
+        return [.. Enumerable.Range(0, half).Select(k => new PlayoffSeries(winners[k], winners[k + half]))];
+    }
+
+    /// <summary>
+    /// Serie, in der ein Verein am Play-Off-Termin <paramref name="dateIndex"/> (0–14) spielt, oder null. Reine Abfrage: Ist die Runde
+    /// des Termins noch nicht angelegt, die vorige aber entschieden, antwortet sie mit den Paarungen, die <see cref="PlayDate"/> anlegen
+    /// wird (dieselbe Rechnung, <see cref="NextRound"/>).
+    /// </summary>
     public PlayoffSeries? SeriesOn(int dateIndex, int club)
     {
         var round = dateIndex / DatesPerRound;
-        Prepare(round);
-        if (round >= _rounds.Count)
-            return null;
-        return _rounds[round].FirstOrDefault(s => s.Involves(club) && !s.IsDecided);
+        var series = round < _rounds.Count ? _rounds[round] : round == _rounds.Count ? NextRound() : null;
+        return series?.FirstOrDefault(s => s.Involves(club) && !s.IsDecided);
     }
 
     /// <summary>Spielt alle offenen Serien der Runde dieses Termins je ein Spiel weiter.</summary>
