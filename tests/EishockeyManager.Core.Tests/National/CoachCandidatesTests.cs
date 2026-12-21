@@ -99,7 +99,7 @@ public class CoachCandidatesTests
         Assert.All(coach.Squad, m =>
         {
             Assert.NotSame(m.Source, m.Player);
-            Assert.Equal((m.Source.Condition, m.Source.Technique, m.Source.PoolForm ?? m.Source.Form),
+            Assert.Equal((m.Source.PoolStrengths.Condition, m.Source.PoolStrengths.Technique, m.Source.PoolForm ?? m.Source.Form),
                 (m.Player.Condition, m.Player.Technique, m.Player.Form));
             Assert.InRange(m.Player.Strain, 80, 120);
             Assert.Equal(1, m.Player.ContractYears);
@@ -118,7 +118,7 @@ public class CoachCandidatesTests
         Assert.Equal(before, coach.Squad.Select(m => (m.Source.Condition, m.Source.Technique, m.Source.Form, m.Source.Strain)));
         Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
         Assert.Contains(coach.Squad, m => m.Player.Condition + m.Player.Technique + m.Player.Form
-                                          > m.Source.Condition + m.Source.Technique + (m.Source.PoolForm ?? m.Source.Form));
+                                          > GameState.NationalCandidateSum(m.Source));
         // Länderspiele zählen auch am Spieler (Anzeige im Spielerfenster).
         Assert.All(coach.Lineup().Players, p => Assert.Equal(p.Caps, coach.SourceOf(p).Caps));
 

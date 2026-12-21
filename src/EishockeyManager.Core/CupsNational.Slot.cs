@@ -18,8 +18,7 @@ public sealed partial class Player
         var slot = (Player)MemberwiseClone();
         slot.Id = 0;
         slot.Loan = null;
-        slot.Form = PoolForm ?? Form;
-        slot.PoolForm = null;
+        slot.AdoptPoolValues(); // Pool +0x15–0x17, nicht der Kaderplatz im Verein
         slot.InjuredGames = 0;
         slot.SuspendedGames = 0;
         slot.InjuryKind = InjuryKinds.Unknown;
