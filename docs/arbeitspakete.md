@@ -211,8 +211,10 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   ohne Schalter Verhalten unverändert). 2. Verlauf FILE84 Tag 1–6 mit Schalter gegen die abgelegten Stände
   (`original/spielstaende/verlauf/file84/`) in der Cloud nachrechnen; Abweichungen reproduzieren, roter Test, Fix wie im Original
   (P0/P1 oder Verhaltensänderung erst nach Vorlage). Tag 1 erst nach Merge der `laden-zuege-2`-Fortsetzung (#1354) werten.
-- **R33-E4 = C (Nutzer 21.12.2026, #1366):** erst belegen, dann A oder B vorlegen – Beleg in #1366 (Play-off-Rest 0x5D3B über
-  8-Bit-Umlauf ab [0xCFFA] = 0xFF); Fix erst nach der Entscheidung.
+- **R33-E4 = B (Nutzer 21.12.2026, #1366, nach Beleg aus C):** Meisterterm aus dem Play-off-Rest der Vorsaison (0x5D3B über
+  8-Bit-Umlauf ab [0xCFFA] = 0xFF) ist ein Fehler des Originals und bleibt korrigiert (N2 = B), im Code als `[ABWEICHUNG]` an
+  `CurrentParticipation`; Werbebewertung, Werbeangebote und Folgefelder nach dem Saisonwechsel sind aus dem Verlaufsvergleich
+  ausgenommen (Bericht benennt die Felder).
 - **Dateien:** Schalter in einer eigenen Datei `GameState.*.cs` bzw. in der Börsenrechnung minimal, `Scenarios/Verlauf.cs`, je
   Abweichung die betroffene Kerndatei; nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehören `laden-zuege-2`).
 - **Abnahme:** Verlauf Saisonwechsel FILE84 Tag 1–6 mit Schalter 0 Felder (TAG02–06 inhaltlich, D294-Restbytes ausgenommen wie im
