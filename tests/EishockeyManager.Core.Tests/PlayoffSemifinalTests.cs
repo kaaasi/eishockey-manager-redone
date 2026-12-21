@@ -43,6 +43,8 @@ public sealed class PlayoffSemifinalTests
         Win(Series(playoffs, 0, 103), 103);
         Win(Series(playoffs, 0, 104), 105);
 
+        // Abfragen legen keine Runde an; das tut der Tageswechsel (PrepareDate).
+        playoffs.PrepareDate(Playoffs.DatesPerRound);
         var semi = playoffs.SeriesOn(Playoffs.DatesPerRound, 108);
         Assert.NotNull(semi);
         Assert.Equal(new[] { (108, 103), (102, 105) }, playoffs.Rounds[1].Select(s => (s.HomeClub, s.AwayClub)));
@@ -50,6 +52,7 @@ public sealed class PlayoffSemifinalTests
 
         Win(Series(playoffs, 1, 103), 103);
         Win(Series(playoffs, 1, 102), 102);
+        playoffs.PrepareDate(2 * Playoffs.DatesPerRound);
         Assert.NotNull(playoffs.SeriesOn(2 * Playoffs.DatesPerRound, 102));
         Assert.Equal((103, 102), (playoffs.Rounds[2][0].HomeClub, playoffs.Rounds[2][0].AwayClub));
         Assert.Equal((103, 102), playoffs.Rounds[2][0].NextPairing);
@@ -141,6 +144,7 @@ public sealed class PlayoffSemifinalTests
         var own = new Playoffs(imported.Seeds);
         for (var round = 0; round < 3; round++)
         {
+            own.PrepareDate(round * Playoffs.DatesPerRound); // Tageswechsel legt die Runde an, die Abfrage nicht
             Assert.NotNull(own.SeriesOn(round * Playoffs.DatesPerRound, imported.Rounds[round][0].HomeClub));
             Assert.Equal(imported.Rounds[round].Select(s => (s.HomeClub, s.AwayClub)),
                 own.Rounds[round].Select(s => (s.HomeClub, s.AwayClub)));

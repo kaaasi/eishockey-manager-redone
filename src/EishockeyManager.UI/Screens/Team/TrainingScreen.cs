@@ -51,7 +51,6 @@ public sealed class TrainingScreen : Screen
     public const int CostCenterX = 159;
 
     private readonly Screen _back;
-    private TrainingPlan _plan = new();
     private bool _pressed;
 
     public TrainingScreen(ScreenHost host, Screen back) : base(host) => _back = back;
@@ -59,16 +58,17 @@ public sealed class TrainingScreen : Screen
     /// <summary>Gewählte Art (zu Beginn wie im Original die erste).</summary>
     public TrainingKind Selected { get; private set; } = TrainingKind.Special;
 
-    public TrainingPlan Plan => _plan;
+    /// <summary>
+    /// Trainingsplan des Managers am Zug, je Aufruf aus dem laufenden Spielstand gelesen (nach einem Rücksprung der Session ist das
+    /// ein neues Objekt).
+    /// </summary>
+    public TrainingPlan Plan => PlanOf(Host.View);
 
-    public override void Enter()
-    {
-        var game = Host.Game!;
-        _plan = game.ActiveManager.Training;
-        _pressed = false;
-    }
+    private static TrainingPlan PlanOf(GameView view) => view.Game.ActiveManager.Training;
 
-    public override void Update(InputState input)
+    public override void Enter() => _pressed = false;
+
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -90,21 +90,32 @@ public sealed class TrainingScreen : Screen
             Selected = (TrainingKind)Math.Min((x - 26) / 30, TrainingPlan.Kinds - 1);
             return;
         }
+        var plan = PlanOf(actions.View);
+        var kind = Selected;
         for (var day = 0; day < TrainingPlan.Days; day++)
+        {
             for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
-                if (UnitHit(day, unit).Contains(x, y))
-                    _plan[day, unit] = Selected;
+            {
+                // Beim Überstreichen nur geänderte Einheiten als Aktion (je Aktion ein Rückfallpunkt).
+                if (UnitHit(day, unit).Contains(x, y) && plan[day, unit] != kind)
+                {
+                    var (d, u) = (day, unit);
+                    actions.Do(game => game.ActiveManager.Training[d, u] = kind);
+                }
+            }
+        }
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var plan = PlanOf(view);
         s.Palette = Assets.Palette;
         var image = Assets.Image(Background);
         s.Blit(image, 0, 0);
 
-        Widgets.ShadowText(s, Assets.Mini, CostCenterX, CostY, "Kosten pro Woche:" + _plan.WeeklyCost + " DM", Colors.White, 6);
+        Widgets.ShadowText(s, Assets.Mini, CostCenterX, CostY, "Kosten pro Woche:" + plan.WeeklyCost + " DM", Colors.White, 6);
 
-        var players = TeamUi.OwnClub(Host).Players;
+        var players = TeamUi.OwnClub(view).Players;
         for (var group = 0; group < 3; group++)
         {
             var (e, k, t) = TrainingRules.Bars(players, group);
@@ -124,7 +135,7 @@ public sealed class TrainingScreen : Screen
             for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
             {
                 var r = Unit(day, unit);
-                s.Blit(image, KindIcon(_plan[day, unit]), r.X, r.Y);
+                s.Blit(image, KindIcon(plan[day, unit]), r.X, r.Y);
             }
         }
 

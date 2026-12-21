@@ -58,19 +58,21 @@ public sealed class ScreenTransition
     public static ScreenTransition ForDesktop() =>
         new(s => s is Screens.CreditsScreen or Screens.InfoFileScreen or Screens.ManagerArea.FinanceBookScreen);
 
-    private GameState? _lastGame;
+    private (GameSession? Session, int Replacements) _lastGame;
 
     /// <summary>
     /// Wie <see cref="Observe(Screen?, TimeSpan)"/>, setzt zusätzlich <see cref="PageFlip"/>, wenn der Host ein anderes Spiel bekommt:
     /// [ORIGINAL] false nach dem Laden eines Spielstands (Datei 0x5687A), true beim Spielstart (Datei 0x439C0). [APPROX] „Laden“ =
     /// das neue Spiel kam aus dem Bildschirm Laden/Sichern (<see cref="Screens.SaveLoad.SaveLoadScreen"/>); jeder andere Wechsel
-    /// des Spiels gilt als Spielstart.
+    /// des Spiels gilt als Spielstart. [REMAKE] Ein anderes Spiel ist eine andere Session oder ein Ersetzen in ihr
+    /// (<see cref="GameSession.Replacements"/>); ein Rücksprung der Session ist kein neues Spiel.
     /// </summary>
     public void Observe(ScreenHost host, TimeSpan now)
     {
-        if (host.Game is { } game && !ReferenceEquals(game, _lastGame))
+        var current = (host.Session, host.Session?.Replacements ?? 0);
+        if (host.Game is not null && current != _lastGame)
             PageFlip = _last is not Screens.SaveLoad.SaveLoadScreen;
-        _lastGame = host.Game;
+        _lastGame = current;
         Observe(host.Current, now);
     }
 
