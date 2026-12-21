@@ -209,14 +209,28 @@ public sealed partial class GameState
     /// nur e = 0x40 bzw. 0x08 mit DGROUP 0xD0E5/0xD0E4 = 0 und 0xCCA3 ≠ 0); der Lauf nach dem Laden geht durch dieselbe Schleife.
     /// [ORIGINAL] An reinen Europapokaltagen (0x20) liefert 0x44A48 im Zweig Datei 0x44CE2–0x44D6A den Halt, wenn ein
     /// Managerverein in den Paarungen steht; der Import zieht dann den Faktor. [APPROX] An Tagen 0x08 und 0x40 gilt der Halt als
-    /// bestätigt (Schalter 0xD0E4/0xD0E5 nicht nachgebildet): Der Stand wurde in diesem Menü gesichert. Ohne Wirkung bleiben Neuaufstellung und Teamwerte Datei 0x54D68–0x54DBA (im HOK gesichert), der
-    /// Spielmodus „nur Weltkugel“ (Datei 0x54CEE) und die WM-Schleife (kein Tag mit Listenwechsel).
+    /// bestätigt (Schalter 0xD0E4/0xD0E5 nicht nachgebildet): Der Stand wurde in diesem Menü gesichert. Ohne Wirkung bleiben Neuaufstellung und Teamwerte Datei 0x54D68–0x54DBA (im HOK gesichert) und
+    /// die WM-Schleife (kein Tag mit Listenwechsel).
+    /// </para>
+    /// <para>
+    /// [ORIGINAL] Spielmodus „nur Weltkugel“: Datei 0x54CEE springt am Listenwechsel vorbei über 0x54D38 nach 0x553FF; mit dem
+    /// Bundestrainer (DGROUP 0x9EDA ≠ 0xFD) überspringt Datei 0x554CF die Würfe Deutschlands 0x554D9–0x5556D, und Schritt (a) der
+    /// WM-Schleife ruft das Menü des Bundestrainers (Datei 0x555A3 → 0x44E22) mit dem Faktor 0x44E3F. Gemessen an FILE80, FILE81 und
+    /// zwei weitergespielten Ständen (Referenz-Repo <c>original/spielstaende/verlauf/file80-weltkugel/laden/</c>): nach den drei Zügen
+    /// des Startpfads genau dieser eine Zug, keine Würfe an 0x554FD–0x55557; rand im Hauptmenü = Startwert + 4 Züge.
     /// </para>
     /// </summary>
     private void ResumeTurnAfterLoad()
     {
         var day = CurrentDay;
-        if (WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
+        if (WorldOnly)
+        {
+            if (NationalCoach is not null)
+                using (Draws.Scope(DrawScopes.MainMenu))
+                    DrawContractTurnFactor();
+            return;
+        }
+        if (InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
         DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (GameState.AutoLineupResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))

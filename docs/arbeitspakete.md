@@ -137,10 +137,12 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 - **Teile:** 1. WM-Schleife nach dem Laden (Datei 0x555A3 → 0x44E3F) wie `e4b4180` (Branch `paket/p3-reste`, zurückgenommen)
   samt Anpassung der 7 fremden Saat-/Sollwerttests (Liste in #1325) nach R15-E2 = C/R21-D2 = A. 2. „nur Weltkugel“ nach dem Laden
   (Datei 0x54CEE → 0x553FF, Würfe 0x554FD–0x55557) nach dem Mitschnitt aus `dosbox-saison` Teil 3 – erst nach dessen Merge, als
-  Fortsetzung.
+  Fortsetzung. 3. #1354 (P2): Laden am Markierungstag (Modus 4, FILE84) würfelt Deutschland vor den WM-Spielen des ersten „Tag
+  weiter“, nicht am 29. April (Zuteilung Leitstelle R33).
 - **Dateien:** `OriginalImport.cs`, `GameState.LoadQuirk.cs`, `GameState.MainMenu.cs`/`GameState.HotSeat.cs` (nur der Faktor),
   `GameState.Integration.cs` minimal, die betroffenen Tests.
 - **Abnahme:** roter Test je Teil, Rückschaltprobe; Verlauf FILE52 Tag 1–8 weiter 0 Felder; `--schnell`.
+- **Status:** Teile 1–3 fertig in #1346 (Ready for review), Erstreview offen.
 
 ### Spur `p8-konzept` – Session-Schicht entwerfen (Welle 1, nur Doku)
 
