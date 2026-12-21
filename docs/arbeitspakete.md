@@ -115,6 +115,9 @@ Entscheidung des Nutzers nicht weitergeht. Start nach Merge des Plans.
 | `p8-rest` | 3 | `Screens/SaveLoad`, Setup, Titel, Saisonende, Einstellungen, übrige oberste Ebene | Opus 5.5, Erstreview Opus 5.5 | Laden/Speichern, Spielstart, Saisonende |
 | `p8-abschluss` | 4 | Sperre einschalten (Typen bzw. Prüfung nach Konzept), neue P3 der Runde | Opus 5.5, Erstreview Opus 5.5 | Erzwingung bricht ggf. Tests |
 
+**Modelle (Nutzer 21.12.2026):** alle ab jetzt neu angelegten Läufe mit Claude Opus 5.6 bzw. Sonnet 5.6 statt 5.5; die Tabelle
+nennt für die schon gelaufenen Spuren das tatsächlich verwendete Modell.
+
 Plan-Review Sonnet 5.5 (reiner Doku-PR). Gesamtreview (D5): ChatGPT GPT-6.2 Sol (lange Diffs über viele Bildschirme, Verhalten
 unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 
@@ -242,7 +245,7 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 
 ### Spur `weltkugel-kader` – Modus 1 ab der zweiten Saison wie im Original (Welle 5, R33-E3 neu = A)
 
-- **Modell:** Opus 5.5, Erstreview Opus 5.5. **Abhängig von:** Merge `p8-abschluss`. **Befund:** #1360 (Beleg aus
+- **Modell:** Opus 5.6, Erstreview Opus 5.6. **Abhängig von:** Merge `p8-abschluss`. **Befund:** #1360 (Beleg aus
   `dosbox-weltkugel`, #1374; `docs/analyse/dosbox-verlauf.md` „Modus 1 ab der zweiten Saison“).
 - **R33-E3 neu = A (Nutzer 21.12.2026):** wie im Original – (1) der Saisonwechsel leert den WM-Kader des Bundestrainers (Satz 5
   ab TAG07 0 Plätze), (2) das Hauptmenü weist „Tag weiter“ mit weniger als 10 Spielern im WM-Kader ab und zeigt die Kurzmeldung
@@ -378,7 +381,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Runde 35 (Nutzer 11.12.2026):** #1196 (Europapokal-Symbol am Saisonende), #1247 („und tschüß“, E5 = C), #1248 („.“/„..“
   beim Laden/Sichern, E6 = D).
-  Zusätzlich eigene RE-Spur „Zweigabdeckung von em.exe“ (#1276, Nutzer 12.12.2026; Abdeckung je Zweig statt je Funktion, Opus 5.5).
+  Zusätzlich eigene RE-Spur „Zweigabdeckung von em.exe“ (#1276, Nutzer 12.12.2026; Abdeckung je Zweig statt je Funktion, Opus 5.6).
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
   Ersatzdaten), Bugfixes der Community-Version V1.50 übernehmen und Extras untersuchen (#1170), Android-Version (#1171, nach #1169),
   Tooltips für Einstellungen (#1148), Native AOT zuletzt erneut diskutieren (#1172).
