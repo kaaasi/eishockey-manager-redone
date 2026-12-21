@@ -56,13 +56,13 @@ public sealed class DebCupDrawScreen : Screen
     public static (int X, int Y) SlotPosition(int slot, int count) =>
         (ColumnX[slot % 2], 0x80 - count / 2 * RowPitch / 2 + slot / 2 * RowPitch);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s) => DrawBoard(s, Assets, Host.Game, Slots);
+    public override void Draw(Surface s, GameView view) => DrawBoard(s, Assets, view.GameOrNull, Slots);
 
     /// <summary>
     /// Fenster, Titel und Plätze der Auslosung; „TASTE DRÜCKEN“ erst, wenn kein Platz mehr leer ist.

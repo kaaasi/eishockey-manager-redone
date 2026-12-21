@@ -45,13 +45,13 @@ public sealed class FairplayScreen : Screen
         return CompetitionWidgets.Number(v / 100, 2) + "." + (v % 100 < 10 ? "0" : "") + (v % 100) + " min.";
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -60,7 +60,7 @@ public sealed class FairplayScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Flow, 35, 285, 35, Title, 10, 28);
         var mini = Assets.Mini;
         CompetitionWidgets.Left(s, mini, 38, 44, Header, 1);
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
         var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         foreach (var row in Table(game))

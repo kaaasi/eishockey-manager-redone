@@ -99,20 +99,19 @@ public sealed class EuropeanCupScreen : Screen
     public static string Label(int view) => view == 2 ? "Endrunde" : "Gruppe" + CompetitionWidgets.Number(view + 1, 2);
 
     /// <summary>Gruppe der Ansicht oder null (Endrunde noch nicht ermittelt, Europapokal aus).</summary>
-    public CupGroup? Group
+    public CupGroup? Group => GroupIn(Host.Game);
+
+    private CupGroup? GroupIn(GameState? game)
     {
-        get
-        {
-            if (_fixed is not null)
-                return _fixed;
-            var cup = Host.Game?.EuropeanCup;
-            if (cup is null)
-                return null;
-            return View < 2 ? cup.Groups.ElementAtOrDefault(View) : cup.FinalRound;
-        }
+        if (_fixed is not null)
+            return _fixed;
+        var cup = game?.EuropeanCup;
+        if (cup is null)
+            return null;
+        return View < 2 ? cup.Groups.ElementAtOrDefault(View) : cup.FinalRound;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -127,7 +126,7 @@ public sealed class EuropeanCupScreen : Screen
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -143,7 +142,7 @@ public sealed class EuropeanCupScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Mini, LeftButton.X, LeftButton.X + 49, 217, Label(left), Colors.White, null);
         CompetitionWidgets.Centered(s, Assets.Mini, RightButton.X, RightButton.X + 49, 217, Label(right), Colors.White, null);
 
-        if (Group is not { } group || Host.Game is not { } game)
+        if (view.GameOrNull is not { } game || GroupIn(game) is not { } group)
         {
             CompetitionWidgets.Centered(s, Assets.Flow, 0, 320, 100, NotYetKnown, Colors.TileBackground, Colors.Black);
             return;
@@ -163,13 +162,13 @@ public sealed class EuropeanCupScreen : Screen
                 CompetitionWidgets.Left(s, mini, 120, y, "-", Colors.White);
                 CompetitionWidgets.Left(s, mini, 137, y, game.Clubs[away].Name, Color(away, 1));
                 for (var leg = 0; leg < 2; leg++)
-                    if (Cell(round, p, leg) is { } cell)
+                    if (CellOf(group, round, p, leg) is { } cell)
                         CompetitionWidgets.Left(s, mini, cell.X, y, cell.Text, (byte)(30 - 29 * leg));
             }
         }
 
         var flow = Assets.Flow;
-        foreach (var row in Standings!)
+        foreach (var row in StandingsIn(game)!)
         {
             var y = TableBaseline + 10 * (row.Rank - 1);
             var color = Color(row.Club.Index, Colors.TileBackground);
@@ -184,10 +183,11 @@ public sealed class EuropeanCupScreen : Screen
     /// Ergebnis „links:rechts“ (x = 226 / 272) oder Termin „tt.m.“ (x = 230 / 276) der Paarung <paramref name="pairing"/> in Runde
     /// <paramref name="round"/> für Hin- (0) oder Rückspiel (1), sonst null (Regeln im Kommentar der Klasse).
     /// </summary>
-    public (string Text, int X, bool IsDate)? Cell(int round, int pairing, int leg)
+    public (string Text, int X, bool IsDate)? Cell(int round, int pairing, int leg) =>
+        Group is { } group ? CellOf(group, round, pairing, leg) : null;
+
+    private (string Text, int X, bool IsDate)? CellOf(CupGroup group, int round, int pairing, int leg)
     {
-        if (Group is not { } group)
-            return null;
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
         var firstDate = View == 2 ? EuropeanCup.GroupDates : 0;
         var shown = ShownGames(PlayedDates(group, dates, firstDate), Live?.Minute ?? 0);
@@ -209,16 +209,15 @@ public sealed class EuropeanCupScreen : Screen
     }
 
     /// <summary>Tabelle der Ansicht (im Spielablauf ab Minute 60 mit dem laufenden Termin) oder null ohne Gruppe.</summary>
-    public IReadOnlyList<TableRow>? Standings
+    public IReadOnlyList<TableRow>? Standings => Host.Game is { } game ? StandingsIn(game) : null;
+
+    private IReadOnlyList<TableRow>? StandingsIn(GameState game)
     {
-        get
-        {
-            if (Group is not { } group || Host.Game is not { } game)
-                return null;
-            var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
-            var firstDate = View == 2 ? EuropeanCup.GroupDates : 0;
-            return Table(group, game.Clubs, dates, firstDate, PlayedDates(group, dates, firstDate));
-        }
+        if (GroupIn(game) is not { } group)
+            return null;
+        var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
+        var firstDate = View == 2 ? EuropeanCup.GroupDates : 0;
+        return Table(group, game.Clubs, dates, firstDate, PlayedDates(group, dates, firstDate));
     }
 
     /// <summary>

@@ -76,7 +76,7 @@ public sealed class FriendliesScreen : Screen
         return null;
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         if (_message.Update(input))
             return;
@@ -85,7 +85,7 @@ public sealed class FriendliesScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (Host.Game is not { NationalCoach: { } coach } game)
+        if (actions.View.GameOrNull is not { NationalCoach: { } coach })
         {
             if (input.LeftClick)
                 Host.Show(_back);
@@ -116,10 +116,17 @@ public sealed class FriendliesScreen : Screen
             Selected = opponent;
             return;
         }
-        switch (game.PlayFriendly(opponent, Home))
+        var home = Home;
+        var result = actions.Do(game =>
+        {
+            var played = game.PlayFriendly(opponent, home);
+            if (played == FriendlyResult.Played)
+                CompetitionCode.FriendlyPlayed(game); // [ORIGINAL] Code 0xD (Datei 0x30390) bis zum nächsten Hauptmenü (B15/B16, A286)
+            return played;
+        });
+        switch (result)
         {
             case FriendlyResult.Played:
-                CompetitionCode.FriendlyPlayed(game); // [ORIGINAL] Code 0xD (Datei 0x30390) bis zum nächsten Hauptmenü (B15/B16, A286)
                 break;
             case FriendlyResult.TooMany:
                 // [ORIGINAL] Datei 0x3C2C5: Kurzmeldung 0x0C0B8 (ohne Knopf, schließt von selbst).
@@ -134,7 +141,7 @@ public sealed class FriendliesScreen : Screen
         Hovered = null;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
@@ -142,7 +149,7 @@ public sealed class FriendliesScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Bold, 0, 319, 21, Title, Colors.White, 1);
         s.HLine(27, 23, 292 - 27 + 1, Colors.White);
 
-        if (Host.Game is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
         var nations = Nations;
         for (var i = 0; i < nations.Count; i++)
