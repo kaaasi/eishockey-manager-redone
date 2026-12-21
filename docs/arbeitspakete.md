@@ -298,6 +298,7 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
   (Ereignis im Kern bleibt), sonst Signaturen und `GameView`.
 - **Dateien:** `UI/Screens/Competitions/**`, `UI/Screens/Statistics/**`, `UI/Screens/TableScreen.cs`, Tests dazu.
 - **Abnahme:** wie `p8-team`; Abläufe Paarungen, Nationalteam, Statistiken, TabellenOriginal; Erstreview Opus 5.5.
+- **Status:** fertig, Erstreview offen. Signaturen nach F3 B für alle Bildschirme der Gruppe, Aktionen über `actions.Do` (Nationalaufstellung, WM-Kader, Freundschaftsspiele, Auslosung live, Markierung zum Zusehen). Offen für `p8-abschluss`: `InfoBarWindows.Update` (gemeinsamer Baustein) ruft noch den Übergangsweg `Update(input, GameState?)` der Info-Fenster; `NationalLineupScreen.Tactics` nutzt `TacticsScreen` (`p8-team`) mit `host.Game`.
 
 #### Spur `p8-live` – Live-Spiel (Welle 3)
 
