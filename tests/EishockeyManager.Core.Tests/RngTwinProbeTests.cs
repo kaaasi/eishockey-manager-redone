@@ -61,8 +61,10 @@ public class RngTwinProbeTests
     // (Datei 0x385E0).
     [InlineData(false, 3, "05E81365BC60878F")]
     [InlineData(true, 3, "70EB58F1208350CC")]
-    [InlineData(false, 11, "B10FFB5843DBA286")]
-    [InlineData(true, 11, "53CD98038F71AE58")]
+    // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
+    // unverändert.
+    [InlineData(false, 11, "BA1DD53F00C4F70D")]
+    [InlineData(true, 11, "437BB7D780107051")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);

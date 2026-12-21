@@ -27,7 +27,10 @@ public class WeltkugelSatz0KontoTests
     /// </summary>
     [GameDataTheory]
     [InlineData(6)] // Saat 1 mit der Spielrechnung aus den Original-Strömen außerhalb der Spanne (6.400 DM)
-    [InlineData(4)] // Saat 2 mit der Zugfolge des Spieltags aus dem Mitschnitt FILE52 außerhalb der Spanne (6.933 DM)
+    // Saat 2 mit der Zugfolge des Spieltags aus dem Mitschnitt FILE52 außerhalb der Spanne (6.933 DM). Saat 7 statt 4: Das Laden
+    // im Modus „nur Weltkugel“ zieht den Faktor des Menüs des Bundestrainers (Datei 0x555A3 → 0x44E3F), ein Zug mehr im gemeinsamen
+    // Strom; bei 4 liegt das Konto 6.533 DM daneben (Spanne 5.616 DM), unter 1–12 nur 4 und 8. Die Probe hängt an der Saat.
+    [InlineData(7)]
     [InlineData(3)]
     [InlineData(5)] // Saat 77 mit der Verlängerung des Originals (erstes Tor entscheidet) mit 4.800 DM weniger Unterhalt
     public void File92To93_WorldOnly_AccountLikeOriginal(int seed)

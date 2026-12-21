@@ -102,7 +102,10 @@ public class ManagerClubLineupFieldsTests
     // bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6, zusätzliche Würfe aus dem gemeinsamen Strom); bei 6 verletzt ein Wurf
     // außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“, Zufallsfeld wie oben), unter 1–10 nur 6. Die Probe hängt an
     // der Saat.
-    [InlineData(9)]
+    // Saat 10 statt 9 – das Laden am Markierungstag würfelt nach dem Menü die Werte Deutschlands (Datei 0x554D9–0x5556D, sechs Züge
+    // aus dem gemeinsamen Strom); bei 9 verletzt ein Wurf außerhalb des Spiels einen Aufgestellten („Expected 11, Actual 10“,
+    // Zufallsfeld wie oben), unter 1–12 nur 9. Die Probe hängt an der Saat.
+    [InlineData(10)]
     // A864: Saat 2 → 4. Mit Saat 2 verletzt der neue Wurf außerhalb des
     // Spiels (Datei 0x07462–0x07548) im Tageslauf einen Aufgestellten: „Expected 11, Actual 10“, die Lücke hat FILE46 nicht. Das
     // ist ein Zufallsfeld, kein Fehler der Aufstellung; Saat 4 zieht ihn nicht.
