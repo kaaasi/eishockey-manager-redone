@@ -362,6 +362,10 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Abnahme:** feste Abnahme; Build ohne Warnungen; Architekturtest als Fehler grün; Test „Abbruch mitten im Tageswechsel lässt
   den Spielstand unverändert“ weiter grün (Rückfallpunkt greift auch mit `internal`); `ScreenHost.Game` entfernt; Erstreview
   Opus 5.5.
+- **Status:** Teile 1 und 3 fertig, Teil 2 zum Teil (#1386): `ScreenHost.Game` und alte Signaturen entfernt, Abbruch am Host,
+  Architekturtest als Fehler; Setter des Kerns `internal` (Werkzeugzugang für `UI.Tests` und `emtool`), P3 aus #1361. Offen –
+  Entscheidung Nutzer: Sperre der mutierenden Methoden (die Aktionen der Oberfläche sind Lambdas in `actions.Do`, die diese
+  Methoden aus der UI-Assembly rufen) und `IReadOnlyList`; Vorschlag im PR.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
