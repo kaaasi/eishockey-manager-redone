@@ -27,20 +27,21 @@ public sealed class InboxScreen : Screen
 
     public InboxScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
-    private GameState Game => Host.Game!;
-
     /// <summary>Nachrichten der aktuellen Seite, neueste zuerst.</summary>
-    public IReadOnlyList<Message> Page =>
-        Game.Inbox(Game.ActiveManager).Reverse().Skip(_page * PerPage).Take(PerPage).ToList();
+    public IReadOnlyList<Message> Page => PageOf(Host.View.Game, _page);
 
-    public override void Update(InputState input)
+    private static List<Message> PageOf(GameState game, int page) =>
+        game.Inbox(game.ActiveManager).Reverse().Skip(page * PerPage).Take(PerPage).ToList();
+
+    public override void Update(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
             Host.Show(_back);
             return;
         }
-        var pages = Math.Max(1, (Game.Inbox(Game.ActiveManager).Count + PerPage - 1) / PerPage);
+        var shown = actions.View.Game;
+        var pages = Math.Max(1, (shown.Inbox(shown.ActiveManager).Count + PerPage - 1) / PerPage);
         if (input.Pressed(Key.PageDown) || input.Pressed(Key.Down) || input.Wheel < 0)
             _page = Math.Min(pages - 1, _page + 1);
         if (input.Pressed(Key.PageUp) || input.Pressed(Key.Up) || input.Wheel > 0)
@@ -48,29 +49,32 @@ public sealed class InboxScreen : Screen
         if (!input.LeftClick)
             return;
 
-        var page = Page;
+        var page = PageOf(actions.View.Game, _page);
         for (var i = 0; i < page.Count; i++)
         {
             if (!page[i].IsQuestion)
                 continue;
-            if (input.Clicked(YesButton(i)))
-                Game.Answer(Game.ActiveManager, page[i], yes: true);
-            else if (input.Clicked(NoButton(i)))
-                Game.Answer(Game.ActiveManager, page[i], yes: false);
+            bool? yes = input.Clicked(YesButton(i)) ? true : input.Clicked(NoButton(i)) ? false : null;
+            if (yes is not { } answer)
+                continue;
+            var (pageIndex, slot) = (_page, i);
+            // Die Nachricht in der Aktion neu auflösen (nach einem Rücksprung ist der Spielstand ein neues Objekt).
+            actions.Do(game => game.Answer(game.ActiveManager, PageOf(game, pageIndex)[slot], yes: answer));
         }
         if (!Window.Contains(input.MouseX, input.MouseY))
             Host.Show(_back);
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var game = view.Game;
         var mini = Assets.Mini;
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange, Colors.PanelFill);
         Widgets.ShadowText(s, Assets.Flow, 160, 24, "POSTEINGANG", 11, 198);
 
-        var page = Page;
+        var page = PageOf(game, _page);
         if (page.Count == 0)
         {
             s.TextCentered(mini, 160, 110, "Keine Nachricht für Sie vorhanden.", Colors.White);
@@ -80,7 +84,7 @@ public sealed class InboxScreen : Screen
         {
             var m = page[i];
             var y = FirstY + Pitch * i;
-            s.Text(mini, TextX, y, SeasonCalendar.Format(m.DateDay, Game.Season), 32);
+            s.Text(mini, TextX, y, SeasonCalendar.Format(m.DateDay, game.Season), 32);
             for (var l = 0; l < Math.Min(3, m.Lines.Length); l++)
                 s.Text(mini, TextX, y + 7 + 7 * l, ManagerText.ForFont(m.Lines[l]), m.IsQuestion ? Colors.Yellow : Colors.White);
             if (m.IsQuestion)

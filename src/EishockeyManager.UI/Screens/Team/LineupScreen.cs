@@ -81,7 +81,7 @@ public sealed class LineupScreen : Screen
     public LineupScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     /// <summary>Aufstellung mit eigenem Weg zur Taktik (Eingriff im Spiel, <see cref="Live.LiveIntervention"/>).</summary>
@@ -95,7 +95,10 @@ public sealed class LineupScreen : Screen
     /// </summary>
     public bool InMatch { get; init; }
 
-    private Club Club => TeamUi.OwnClub(Host);
+    /// <summary>Eigener Verein für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
+    private Club Club => TeamUi.OwnClub(Host.View);
+
+    private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];
 
     private LineupGrid? _grid;
 
@@ -121,7 +124,7 @@ public sealed class LineupScreen : Screen
     public static int RowAt(int y) => y < FirstRowY - 1 ? -1 : (y - FirstRowY + 1) / RowPitch;
 
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
@@ -138,7 +141,7 @@ public sealed class LineupScreen : Screen
             return;
 
         var wasAuto = Club.AutoLineupEnabled;
-        HandleInput(input);
+        HandleInput(input, actions);
         // [ORIGINAL] em.exe Datei 0x40ADE: Ein Eingriff von Hand schaltet die
         // Einstellung „automatisch aufstellen“ ab und meldet „Auto-Aufstellung / ist deaktiviert !“ (DGROUP 0x124D; Texte
         // Datei 0x1AE4B/0x1AE5C). [ORIGINAL] Kommt eine zweite Meldung hinzu (Datei 0x40B55, 0x40EB9), steht „ist deaktiviert !“
@@ -151,19 +154,19 @@ public sealed class LineupScreen : Screen
         }
     }
 
-    private void HandleInput(InputState input)
+    private void HandleInput(InputState input, GameActions actions)
     {
         var rows = TeamUi.Rows(Club);
         // [ORIGINAL] em.exe 0x400E9–0x4010D bzw. 0x4084E–0x40872: rechte Maustaste (Ereignis 3) über der Namensspalte
         // (34 < x < 96) einer Zeile der Hinweiszeilen-Rechnung 0x41683 öffnet das Spielerdaten-Fenster 0x041AC
         // (Sichtbarkeit über PlayerDataContext.Create).
-        if (input.RightClick && input.MouseX is > 0x22 and < 0x60 && Host.Game is { } game
+        if (input.RightClick && input.MouseX is > 0x22 and < 0x60 && actions.View.GameOrNull is { } game
             && PlayerHintLine.Row(PlayerListLayout.Lineup(rows.Count), input.MouseY) is var hit and >= 0 && hit < rows.Count
             && Statistics.PlayerStatisticsScreen.OpenPlayerData(_info, game, rows[hit]))
             return;
         if (input.Pressed(Key.Escape))
         {
-            Leave(_back);
+            Leave(actions, _back);
             return;
         }
 
@@ -172,16 +175,16 @@ public sealed class LineupScreen : Screen
         switch (InMatch ? "" : input.Text.ToUpperInvariant())
         {
             case "C":
-                Club.ClearLineup();
+                actions.Do(game => OwnClub(game).ClearLineup());
                 return;
         }
 
         if (input.LeftClick && TeamUi.SwitchButton.Contains(input.MouseX, input.MouseY))
         {
             if (_tactics is not null)
-                Leave(_tactics());
+                Leave(actions, _tactics());
             else if (MenuEntries.TryCreate("Taktik", Host, _back, out var tactics))
-                Leave(tactics!);
+                Leave(actions, tactics!);
             return;
         }
 
@@ -192,17 +195,25 @@ public sealed class LineupScreen : Screen
         {
             // [ORIGINAL] Datei 0x40D6B–0x40D78: Rechtsklick außerhalb der Listenzeilen verlässt den Bildschirm.
             if (input.RightClick)
-                Leave(_back);
+                Leave(actions, _back);
             else if (input.LeftClick)
-                ClickLines(input.MouseX, input.MouseY);
+                ClickLines(actions, input.MouseX, input.MouseY);
             return;
         }
         if (!input.LeftClick && !input.RightClick)
             return;
-        var line = _selectedLine;
-        var result = InMatch
-            ? Club.ClickPlayerInMatch(player, ref line, right: input.RightClick, Grid)
-            : Club.ClickPlayer(player, ref line, right: input.RightClick, Grid);
+        var (selected, right, grid, inMatch) = (_selectedLine, input.RightClick, Grid, InMatch);
+        // Den Spieler in der Aktion über die Listenzeile neu auflösen (nach einem Rücksprung ist der Spielstand ein neues Objekt).
+        var (result, line) = actions.Do(game =>
+        {
+            var club = OwnClub(game);
+            var clicked = TeamUi.Rows(club)[listRow];
+            var line = selected;
+            var result = inMatch
+                ? club.ClickPlayerInMatch(clicked, ref line, right, grid)
+                : club.ClickPlayer(clicked, ref line, right, grid);
+            return (result, line);
+        });
         _selectedLine = line;
         Report(result);
     }
@@ -215,22 +226,26 @@ public sealed class LineupScreen : Screen
     /// leerer Platz ändert nichts (Datei 0x40AC4). Im Remake nehmen Verletzung und Sperre den Spieler schon aus der Aufstellung –
     /// die Meldung tritt nur auf, wenn der Status nach dem Aufstellen entsteht.
     /// </summary>
-    private void ClickLines(int x, int y)
+    private void ClickLines(GameActions actions, int x, int y)
     {
         if (LineAt(x, y) is { } line)
             _selectedLine = line;
         if (!OnSlot(x, y, out var slot) || Grid.PlayerAt(Club.Lineup, slot) is not { } placed)
             return;
-        if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(placed) > 0) // A808: Strafbank im Spiel
+        if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(Club, placed) > 0) // A808: Strafbank im Spiel
         {
-            Club.AutoLineupEnabled = false;
+            actions.Do(game => OwnClub(game).AutoLineupEnabled = false);
             _message.ShowShort("Spieler ist", "noch gesperrt !");
             return;
         }
-        if (InMatch)
-            Club.ClearLineupSlotInMatch(slot, Grid);
-        else
-            Club.ClearLineupSlot(slot, Grid);
+        var (grid, inMatch) = (Grid, InMatch);
+        actions.Do(game =>
+        {
+            if (inMatch)
+                OwnClub(game).ClearLineupSlotInMatch(slot, grid);
+            else
+                OwnClub(game).ClearLineupSlot(slot, grid);
+        });
     }
 
     /// <summary>Reihe unter der Maus: Block 0–3 oder Torhüterkasten (<see cref="Lineup.GoalkeeperLine"/>).</summary>
@@ -247,9 +262,10 @@ public sealed class LineupScreen : Screen
     /// Bedingung (<see cref="GameState.OnLineupLeft"/>, A858) – auch ohne Änderung und im Spiel
     /// (dieselbe Funktion 0x40364). Das bloße Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
-    private void Leave(Screen next)
+    private void Leave(GameActions actions, Screen next)
     {
-        Host.Game?.OnLineupLeft(Club);
+        if (actions.HasGame)
+            actions.Do(game => game.OnLineupLeft(OwnClub(game)));
         Host.Show(next);
     }
 
@@ -304,13 +320,14 @@ public sealed class LineupScreen : Screen
         return false;
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var mini = Assets.Mini;
-        var club = Club;
+        var game = view.Game;
+        var club = OwnClub(game);
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
-        if (InMatch && Host.Game is { } game)
+        if (InMatch)
             Live.LiveIntervention.DrawHeader(s, Assets, game);
         Widgets.Frame(s, Assets, Window, FrameStyle.Orange);
 
@@ -363,7 +380,7 @@ public sealed class LineupScreen : Screen
             s.TextRight(mini, 232, y, TrainingRules.ExhaustionDisplay(p).ToString(),
                 TrainingRules.ExhaustionWarning(p) ? Competitions.NationalLineupScreen.ExhaustionColor : c);
         }
-        TeamUi.StatusLine(s, Assets, 131, StatusY, HoverText(rows));
+        TeamUi.StatusLine(s, Assets, 131, StatusY, HoverText(club, rows));
 
         for (var b = 0; b < Lineup.Blocks; b++)
         {
@@ -392,17 +409,17 @@ public sealed class LineupScreen : Screen
     /// Text der Statuszeile für die Spalte bzw. den Platz unter der Maus. [ORIGINAL] Listenzeilen: Hinweiszeile
     /// em.exe 0x41683, siehe <see cref="PlayerHintLine"/> (Aufruf 0x40845: Ursprung 7 | 29, Maske 0xF0C7, Rand 0xE9).
     /// </summary>
-    private string? HoverText(IReadOnlyList<Player> rows)
+    private string? HoverText(Club club, IReadOnlyList<Player> rows)
     {
         if (OnSlot(_mouseX, _mouseY, out var slot))
-            return Grid.PlayerAt(Club.Lineup, slot) is { } sp ? $"Name: {sp.Name} ({sp.Age} Jahre)" : null;
+            return Grid.PlayerAt(club.Lineup, slot) is { } sp ? $"Name: {sp.Name} ({sp.Age} Jahre)" : null;
         var layout = PlayerListLayout.Lineup(rows.Count);
         var row = PlayerHintLine.Row(layout, _mouseY);
         var column = PlayerHintLine.Column(layout, _mouseX);
         if (row < 0 || column < 0)
             return null;
         var p = rows[row];
-        return PlayerHintLine.Text(p, column, new PlayerHintInfo(Club.IsDressed(p), LineOf(p), PenaltyMinutes(p)),
+        return PlayerHintLine.Text(p, column, new PlayerHintInfo(club.IsDressed(p), LineOf(club, p), PenaltyMinutes(club, p)),
             showExhaustion: true);
     }
 
@@ -410,13 +427,13 @@ public sealed class LineupScreen : Screen
     /// A808 (Dateigrenze erweitert): Strafbank-Stand im Spiel aus dem Spielkern
     /// (<see cref="MatchEngine.PenaltyBoxMinutes"/>); außerhalb des Spiels 0. Nur Abfrage, keine Änderung am Spielzustand.
     /// </summary>
-    private int PenaltyMinutes(Player p) => InMatch ? MatchEngine.PenaltyBoxMinutes(Club, p) : 0;
+    private int PenaltyMinutes(Club club, Player p) => InMatch ? MatchEngine.PenaltyBoxMinutes(club, p) : 0;
 
     /// <summary>Reihe (1–4), in der der Spieler aufgestellt ist, sonst 0 (Kaderplatz +0x15 &amp; 0x7F).</summary>
-    private int LineOf(Player p)
+    private static int LineOf(Club club, Player p)
     {
         foreach (var slot in LineupSlot.All)
-            if (Club.Lineup[slot] == p)
+            if (club.Lineup[slot] == p)
                 return slot.Block + 1;
         return 0;
     }

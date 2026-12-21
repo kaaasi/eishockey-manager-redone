@@ -290,6 +290,10 @@ etwas, meldet sie es im PR (Label `spur-wartet`), die Leitstelle entscheidet.
 - **Abnahme:** Architekturtest ohne Meldung für die Dateien der Gruppe; jede umgestellte Aktion mit Test über die Session,
   mehrteilige mit Rücksprung bei Fehler; Abläufe Mannschaft, Aufstellung, TransferVertrag, TransferAngebot, Finanzen, Manager
   bytegleich mit `main`; Erstreview Opus 5.5.
+- **Teile:** 1. Manager (`FinanceScreen`, `FinanceBookScreen`, `AdvertisingScreen`, `StadiumScreen`, `InboxScreen`).
+  2. Team (`TacticsScreen`, `LineupScreen`, `ContractsScreen` samt `ContractDialog`). 3. Transfer (`TransferScreen`,
+  `TransferDialog`), Architekturtest der Gruppe, Abläufe bytegleich.
+- **Status:** Teile 1–3 fertig (#1369); Erstreview: P2-1 (Tests je Aktion) im Fixlauf behoben, Delta-Prüfung offen.
 
 #### Spur `p8-wettbewerbe` – Wettbewerbe und Statistik (Welle 3)
 
