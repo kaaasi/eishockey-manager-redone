@@ -15,7 +15,7 @@ namespace EishockeyManager.Core.Tests.Random;
 public sealed class BoersentagJeManagerTests
 {
     /// <summary><c>time(0)</c> von 09/10/1993 08:00:12 (Startuhr 08:00:10 + 2 s, analyse/dosbox-verlauf.md), auf 16 Bit.</summary>
-    private const int Seed = 0x6C4C;
+    internal const int Seed = 0x6C4C;
 
     private static GameState TwoManagers()
     {
@@ -115,7 +115,7 @@ public sealed class BoersentagJeManagerTests
     }
 
     /// <summary>Index des ersten Zugs des Stroms mit anderem Ergebnis oder anderen Grenzen (ohne Reihenfolge), −1 ohne.</summary>
-    private static int FirstDeviation(
+    internal static int FirstDeviation(
         List<(DrawSource Source, int Low, int High, int Value)> original,
         List<(DrawSource Source, int Low, int High, int Value)> remake,
         DrawSource source)
@@ -132,7 +132,7 @@ public sealed class BoersentagJeManagerTests
         return o.Count == r.Count ? -1 : Math.Min(o.Count, r.Count);
     }
 
-    private static List<(DrawSource Source, int Low, int High, int Value)> OriginalDraws(string file)
+    internal static List<(DrawSource Source, int Low, int High, int Value)> OriginalDraws(string file, int first = 0)
     {
         var path = Path.Combine(Path.GetDirectoryName(OriginalImportTests.OriginalSave("FILE84.HOK"))!, file);
         using var reader = new StreamReader(new GZipStream(File.OpenRead(path), CompressionMode.Decompress));
@@ -142,6 +142,8 @@ public sealed class BoersentagJeManagerTests
             if (line.StartsWith('#'))
                 continue;
             var f = line.Split('\t');
+            if (int.Parse(f[0], CultureInfo.InvariantCulture) < first)
+                continue;
             var source = f[1] == "lrandom" ? DrawSource.LRandom : DrawSource.Rand;
             draws.Add((source, int.Parse(f[2], CultureInfo.InvariantCulture), int.Parse(f[3], CultureInfo.InvariantCulture),
                 int.Parse(f[4], CultureInfo.InvariantCulture)));
