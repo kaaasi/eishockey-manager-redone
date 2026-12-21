@@ -15,7 +15,7 @@ namespace EishockeyManager.Core.Tests.Random;
 public sealed class BoersentagJeManagerTests
 {
     /// <summary><c>time(0)</c> von 09/10/1993 08:00:12 (Startuhr 08:00:10 + 2 s, analyse/dosbox-verlauf.md), auf 16 Bit.</summary>
-    private const int Seed = 0x6C4C;
+    internal const int Seed = 0x6C4C;
 
     private static GameState TwoManagers()
     {
@@ -79,9 +79,9 @@ public sealed class BoersentagJeManagerTests
     /// <summary>
     /// [ORIGINAL] FILE84 Tag 2 (TAG01, 10.09.1994 → 13.09.1994, zwei Manager): Mitschnitt
     /// <c>verlauf/file84/mitschnitt/tag02/zuege-original.tsv.gz</c>. Ohne Schalter weicht die rand-Folge an Zug 2.460 ab (Original
-    /// random(0, 400) an 0x579B2 im Tagesabschluss von Manager 0, Remake die Werbebewertung random(32, 32)); mit Schalter sind die
-    /// ersten 2.950 rand-Züge (Ergebnisse, Grenzen ohne Reihenfolge) und alle lrandom-Züge gleich. Zug 2.951 (Takt 0x05A46/0x05ADB)
-    /// ist ein eigener Befund.
+    /// random(0, 400) an 0x579B2 im Tagesabschluss von Manager 0, Remake die Werbebewertung random(32, 32)); mit Schalter sind alle
+    /// rand-Züge (Ergebnisse, Grenzen ohne Reihenfolge) und alle lrandom-Züge gleich – auch die Gebote im Takt 0x059B8 (Satznummer
+    /// und Pooleintrag nach der Nummer des Markt-Platzes, <see cref="UnsolicitedOfferRules.Bidder"/>; vorher Abweichung an Zug 2.951).
     /// </summary>
     [GameDataFact]
     public void File84Tag2_MitSchalter_RandFolgeUeberDenErstenTagesabschluss()
@@ -90,8 +90,7 @@ public sealed class BoersentagJeManagerTests
 
         Assert.Equal(2459, FirstDeviation(original, RemakeDay(stockDayPerManager: false), DrawSource.Rand));
         var remake = RemakeDay(stockDayPerManager: true);
-        Assert.True(FirstDeviation(original, remake, DrawSource.Rand) >= 2950,
-            $"rand weicht an Zug {FirstDeviation(original, remake, DrawSource.Rand) + 1} ab");
+        Assert.Equal(-1, FirstDeviation(original, remake, DrawSource.Rand));
         Assert.Equal(-1, FirstDeviation(original, remake, DrawSource.LRandom));
     }
 
@@ -115,7 +114,7 @@ public sealed class BoersentagJeManagerTests
     }
 
     /// <summary>Index des ersten Zugs des Stroms mit anderem Ergebnis oder anderen Grenzen (ohne Reihenfolge), −1 ohne.</summary>
-    private static int FirstDeviation(
+    internal static int FirstDeviation(
         List<(DrawSource Source, int Low, int High, int Value)> original,
         List<(DrawSource Source, int Low, int High, int Value)> remake,
         DrawSource source)
@@ -132,7 +131,7 @@ public sealed class BoersentagJeManagerTests
         return o.Count == r.Count ? -1 : Math.Min(o.Count, r.Count);
     }
 
-    private static List<(DrawSource Source, int Low, int High, int Value)> OriginalDraws(string file)
+    internal static List<(DrawSource Source, int Low, int High, int Value)> OriginalDraws(string file, int first = 0)
     {
         var path = Path.Combine(Path.GetDirectoryName(OriginalImportTests.OriginalSave("FILE84.HOK"))!, file);
         using var reader = new StreamReader(new GZipStream(File.OpenRead(path), CompressionMode.Decompress));
@@ -142,6 +141,8 @@ public sealed class BoersentagJeManagerTests
             if (line.StartsWith('#'))
                 continue;
             var f = line.Split('\t');
+            if (int.Parse(f[0], CultureInfo.InvariantCulture) < first)
+                continue;
             var source = f[1] == "lrandom" ? DrawSource.LRandom : DrawSource.Rand;
             draws.Add((source, int.Parse(f[2], CultureInfo.InvariantCulture), int.Parse(f[3], CultureInfo.InvariantCulture),
                 int.Parse(f[4], CultureInfo.InvariantCulture)));

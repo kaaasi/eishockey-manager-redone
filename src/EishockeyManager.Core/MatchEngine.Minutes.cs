@@ -696,10 +696,12 @@ public static partial class OriginalMinutes
     /// für die eben gerechnete Paarung bis Heim + x ≠ Gast + y (0x37724–0x37748, Heimbyte ohne Marke), 0x3775D setzt eine Marke;
     /// <c>Shootout</c> mit <c>Tie</c> = Heimtore und <c>AwayBeforeRoll</c> = Gasttore vor dem Wurf (<see cref="CupMatch.FromReport"/>:
     /// Endstand = Summe, eine Marke, Sieger nach der Summe 0x34C76). Bei eigenem Gleichstand gilt <c>AwayBeforeRoll</c> = <c>Tie</c>.
+    /// WM-Endrunde mit <paramref name="worldCupExtraRoll"/> (<see cref="MatchEngine.WorldCupExtraRoll"/>): derselbe Zusatzwurf
+    /// bis Heim + x ≠ Gast + y auch bei ungleichem Ergebnis.
     /// </summary>
     public static (int Home, int Away, bool Shootout, int Tie, int AwayBeforeRoll) FastCupResultWithTie(MatchSide home,
         MatchSide away, bool homeIsClub, bool awayIsClub, bool worldCup, bool playoff, bool knockOut, RandomSource random,
-        bool playoffExtraRoll = false, bool debCup = false, bool debExtraRoll = false)
+        bool playoffExtraRoll = false, bool debCup = false, bool debExtraRoll = false, bool worldCupExtraRoll = false)
     {
         FastCupCalls++;
         var si = home.Strength + (homeIsClub ? 6 : 0);
@@ -751,7 +753,7 @@ public static partial class OriginalMinutes
             while (!ownTie && h + px == g + py);
             return (h + px, g + py, ownTie, ownTie ? h : 0, ownTie ? g : 0);
         }
-        if (!knockOut || (h != g && !(debCup && debExtraRoll)))
+        if (!knockOut || (h != g && !(debCup && debExtraRoll) && !worldCupExtraRoll))
             return (h, g, false, 0, 0);
         int x, y;
         do

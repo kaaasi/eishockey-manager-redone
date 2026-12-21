@@ -50,18 +50,22 @@ public static class CupMatch
     /// entschieden (Minutenweg), 2 = Penaltyschießen (Endstand = Gleichstand + Penaltytore) bzw. Zusatzwurf des schnellen Wegs
     /// (<see cref="MatchReport.FastCupPath"/>) bei eigenem Gleichstand; im DEB-Pokal (<paramref name="debCup"/>) zählt dort ein
     /// stehender Gleichstand für den Heimverein (0x34C76). Zusatzwurf des DEB-Pokals bei ungleichem Ergebnis
-    /// (<see cref="MatchEngine.DebCupExtraRoll"/>): Endstand = Ergebnis + Wurf, eine Marke, Sieger nach der Summe.
+    /// (<see cref="MatchEngine.DebCupExtraRoll"/>) und der WM-Endrunde (<paramref name="worldCup"/>,
+    /// <see cref="MatchEngine.WorldCupExtraRoll"/>): Endstand =
+    /// Ergebnis + Wurf, eine Marke, Sieger nach der Summe.
     /// </summary>
     public static (KnockoutMatch Match, int Marks) FromReport(int day, Club home, Club away, MatchReport report,
-        bool debCup = false)
+        bool debCup = false, bool worldCup = false)
     {
         var debFastPath = debCup && report.FastCupPath;
         var (hg, ag) = (report.HomeGoals, report.AwayGoals);
-        if (debFastPath && !report.Forfeit && hg != ag && report.ShootoutGoals is { } roll)
+        if ((debCup || worldCup) && report.FastCupPath && !report.Forfeit && hg != ag && report.ShootoutGoals is { } roll)
         {
             // [ORIGINAL] Zusatzwurf für eine ungleiche Paarung, hinter der am Termin noch eine offene steht
             // (0x32AA3 meldet 0:0 bzw. 30:0 als Gleichstand, 0x376F0 würfelt bis Heim + x ≠ Gast + y, 0x3775D eine Marke); der
             // Sieger folgt der Summe (0x34C76 nach Abzug der Marke, 0x34C06–0x34C2A) und kann kippen.
+            // [APPROX] WM-Endrunde (MatchEngine.WorldCupExtraRoll): Summe, eine Marke und Sieger nach der Summe wie im DEB-Pokal;
+            // die Wertung der Zeile 3 (0x31017) ist nicht gelesen.
             var (sumHome, sumAway) = (hg + roll.Home, ag + roll.Away);
             var rollWinner = sumHome > sumAway ? home.Index : away.Index;
             return (new KnockoutMatch(day, home.Index, away.Index, sumHome, sumAway, rollWinner), 1);

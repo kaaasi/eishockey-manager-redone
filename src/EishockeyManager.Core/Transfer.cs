@@ -307,8 +307,8 @@ public sealed partial class TransferMarket
             var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
             if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
                 continue;
-            var index = UnsolicitedOfferRules.Bidder(listing.Player.Strength, foreign: false, game.BidderStrength,
-                random);
+            var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.BidderStrength,
+                random, game.ClubRecordOrder());
             if (index < 0)
                 continue;
             var buyer = game.Clubs.First(c => c.Index == index);
@@ -317,6 +317,22 @@ public sealed partial class TransferMarket
             // 0x073AB, dieselben Argumente wie beim unaufgeforderten Angebot 0x07ACC) an den Manager am Zug, ihre Nummer in Pool +0x1E.
             game.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
         }
+    }
+
+    /// <summary>
+    /// Spielerstärke, die 0x059B8 für ein Angebot auf dem Markt misst. [ORIGINAL] Datei 0x0735D–0x07364: Der Tagesablauf übergibt
+    /// die Nummer des Markt-Platzes ([bp−2], Platz DGROUP 0x7623 + 0x34 · k) statt der Poolnummer (+0x0F, in si); 0x059B8 liest
+    /// damit die Grundwerte +0x15–0x17 des Pooleintrags k (Datei 0x059E2–0x05A34): (Kondition + Technik + Form) / 3 des Pools
+    /// (Mitschnitt FILE84 Tag 1 Nr 3715: Satz 15 mit Vereinsstärke gleich der Stärke des Angebots abgelehnt).
+    /// [APPROX] Für Platz 0 (Pooleintrag 0, im Remake nicht geführt) nimmt das Remake die Stärke des Spielers selbst.
+    /// </summary>
+    private int BidderPlayerStrength(TransferListing listing)
+    {
+        var k = _listings.IndexOf(listing);
+        if (k <= 0 || _pool.FirstOrDefault(s => s.Index == k) is not { } slot)
+            return listing.Player.Strength;
+        var p = slot.Player;
+        return (p.PoolStrengths.Condition + p.PoolStrengths.Technique + (p.PoolForm ?? p.Form)) / 3;
     }
 
     /// <summary>

@@ -241,7 +241,10 @@ public sealed partial class GameState
         // entlassen ist (0x07169 läuft für Platz 0 unabhängig davon).
         DailyRunMarket(day, manager);
         // A408: [ORIGINAL] auch im Modus „nur Weltkugel“ – 0x07169 liest DGROUP 0xD0B9 nicht.
-        AnnounceContractEnds(day, manager); // nur die Kaderplätze von Manager 0 (Datei 0x07402: Satz 0x5DC3 + 0xA70E · 0x618)
+        // Nur die Kaderplätze von Manager 0 (Datei 0x07402: Satz 0x5DC3 + 0xA70E · 0x618). [ORIGINAL] Der Verletzungswurf 0x0748C liest
+        // in Schritt (c) das Ereignisbyte des Tages mit den WM-Spielen, nicht das des Vortags (Mitschnitt FILE84 Tag 1, Nr 1262 und
+        // 3721: Grenzen ohne +0x32, Tagesbyte 0x10).
+        AnnounceContractEnds(day, manager, eventDay: day);
         if (!manager.Dismissed)
             ManagerSquadRun(day, manager); // Heilung, Training, Tendenz je Kaderplatz, Aufstellung (Datei 0x07AF2–0x07C07)
     }
