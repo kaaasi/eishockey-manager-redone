@@ -54,12 +54,13 @@ public sealed class TransferScreen : Screen
     public TransferScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
-    private GameState Game => Host.Game!;
+    /// <summary>Spielstand für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
+    private GameState Game => Host.View.Game;
     private Manager Manager => Game.ActiveManager;
-    private Club Club => TeamUi.OwnClub(Host);
+    private Club Club => TeamUi.OwnClub(Host.View);
     private TransferMarket Market => Game.TransferMarket;
 
     /// <summary>Offener Dialog (Kauf, Leihe, Verkauf, Gebot, Talentsuche) oder null.</summary>
@@ -71,15 +72,15 @@ public sealed class TransferScreen : Screen
     public ContractDialog? Contract => _contract;
 
     /// <summary>Text der Statuszeile unter der Maus (Herkunft eines Markt-Spielers bzw. Hinweiszeile 0x41683 des Kaders).</summary>
-    public string? Status => StatusText(TeamUi.Rows(Club), Market.Listings);
+    public string? Status => StatusText(Club, TeamUi.Rows(Club), Market.Listings);
 
     /// <summary>Offene Meldung (z. B. „Der Transfer findet nicht statt.“).</summary>
     public MessageBox Message => _message;
 
     // A731: Öffnen ändert keinen Zustand; das Angebotsfenster erscheint erst beim Anklicken (OpenBid, Datei 0x47347).
-    private void OpenBid(TransferBid bid)
+    private void OpenBid(GameActions actions, TransferBid bid)
     {
-        Market.RollBid(Game, bid); // [ORIGINAL] Wurf der Höhe beim Anklicken (Datei 0x47347–0x47379)
+        actions.Do(game => game.TransferMarket.RollBid(game, bid)); // [ORIGINAL] Wurf der Höhe beim Anklicken (Datei 0x47347–0x47379)
         _dialog = TransferDialog.ForBid(bid);
     }
 
@@ -111,7 +112,7 @@ public sealed class TransferScreen : Screen
             _message.Show(lines);
     }
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
@@ -126,7 +127,7 @@ public sealed class TransferScreen : Screen
             return;
         if (_contract is not null)
         {
-            UpdateContract(input);
+            UpdateContract(input, actions);
             return;
         }
         if (_dialog is not null)
@@ -134,10 +135,10 @@ public sealed class TransferScreen : Screen
             switch (_dialog.Update(input, Assets))
             {
                 case TransferDialog.Outcome.Confirm:
-                    Confirm(_dialog);
+                    Confirm(actions, _dialog);
                     break;
                 case TransferDialog.Outcome.Cancel:
-                    Cancel(_dialog);
+                    Cancel(actions, _dialog);
                     break;
             }
             return;
@@ -145,7 +146,7 @@ public sealed class TransferScreen : Screen
 
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            Leave();
+            Leave(actions);
             return;
         }
         if (!input.LeftClick)
@@ -181,8 +182,8 @@ public sealed class TransferScreen : Screen
                 if (EntryBuy(i).Contains(x, y) || EntryLoan(i).Contains(x, y))
                 {
                     if (Market.Bids.FirstOrDefault(b => b.Listing == l) is { } bid)
-                        OpenBid(bid);
-                    else if (Market.Withdraw(l, Game) is var back && back != TransferResult.Accepted)
+                        OpenBid(actions, bid);
+                    else if (actions.Do(game => game.TransferMarket.Withdraw(l, game)) is var back && back != TransferResult.Accepted)
                         Say(TransferMarket.Message(back));
                     return;
                 }
@@ -215,7 +216,7 @@ public sealed class TransferScreen : Screen
                     return;
                 }
                 // [ORIGINAL] Datei 0x46E04: Spieler mit unaufgefordertem Angebot (+0x09 Bit 0x40) öffnen das Angebotsfenster.
-                if (Game.OpenUnsolicitedOffer(Manager, p) is { } offer)
+                if (actions.Do(game => game.OpenUnsolicitedOffer(game.ActiveManager, p)) is { } offer)
                     _dialog = TransferDialog.ForUnsolicited(offer);
                 else if (p.OnLoan)
                     Say("Dieser Spieler ist", "nur ausgeliehen.");
@@ -225,56 +226,70 @@ public sealed class TransferScreen : Screen
             return;
         }
         if (!ListWindow.Contains(x, y))
-            Leave();
+            Leave(actions);
     }
 
     /// <summary>
     /// [ORIGINAL] Ende der Transferliste Datei 0x465F1 (Datei 0x47BB5): vor der Rückkehr Neuaufstellung 0x426BC (Stub
     /// 0x108:0x4D) mit der Einstellung „automatisch aufstellen“ (<see cref="Club.ApplyAutoLineup"/>).
     /// </summary>
-    private void Leave()
+    private void Leave(GameActions actions)
     {
-        Game.Clubs[Manager.ClubIndex].ApplyAutoLineup();
+        actions.Do(game => game.Clubs[game.ActiveManager.ClubIndex].ApplyAutoLineup());
         Host.Show(_back);
     }
 
-    private void Confirm(TransferDialog d)
+    private void Confirm(GameActions actions, TransferDialog d)
     {
         _dialog = null;
         switch (d.Kind)
         {
             case TransferDialog.DialogKind.Buy or TransferDialog.DialogKind.Loan:
-                var bid = Market.Bid(Game, Manager, d.Listing!, d.Amount, d.Kind == TransferDialog.DialogKind.Loan, out var purchase,
-                    out var subsidy, out var question);
+                var (listing, amount, loan) = (d.Listing!, d.Amount, d.Kind == TransferDialog.DialogKind.Loan);
+                var (bid, purchase, subsidy, question) = actions.Do(game =>
+                {
+                    var result = game.TransferMarket.Bid(game, game.ActiveManager, listing, amount, loan, out var purchase,
+                        out var subsidy, out var question);
+                    return (result, purchase, subsidy, question);
+                });
                 if (question is not null)
                     _dialog = TransferDialog.ForSeller(question); // [ORIGINAL] 0x47655: Frage an den verkaufenden Manager
                 else
                     ShowBidResult(bid, purchase, subsidy);
                 break;
             case TransferDialog.DialogKind.Seller:
-                ShowBidResult(Market.AnswerSeller(Game, d.Question!, accept: true, out var sold, out var soldSubsidy), sold, soldSubsidy);
+                var sellerQuestion = d.Question!;
+                var (answer, sold, soldSubsidy) = actions.Do(game =>
+                {
+                    var result = game.TransferMarket.AnswerSeller(game, sellerQuestion, accept: true, out var sold, out var soldSubsidy);
+                    return (result, sold, soldSubsidy);
+                });
+                ShowBidResult(answer, sold, soldSubsidy);
                 break;
             case TransferDialog.DialogKind.Sale when d.Listing is null:
-                var result = Market.Offer(Game, Manager, d.Player!);
+                var player = d.Player!;
+                var result = actions.Do(game => game.TransferMarket.Offer(game, game.ActiveManager, player));
                 if (result != TransferResult.Accepted)
                     Say(TransferMarket.Message(result));
                 break;
             case TransferDialog.DialogKind.Sale:
                 break; // „Verkaufen“ bei einem Spieler auf dem Markt: bleibt auf dem Markt
             case TransferDialog.DialogKind.Bid:
-                var accepted = Market.Accept(Game, d.Bid!);
+                var openBid = d.Bid!;
+                var accepted = actions.Do(game => game.TransferMarket.Accept(game, openBid));
                 if (accepted != TransferResult.Accepted)
                     Say(TransferMarket.Message(accepted)); // „Der Transfer findet nicht statt.“
                 break;
             case TransferDialog.DialogKind.Talent:
-                Say(TalentScout.Message(TalentScout.Search(Game, Manager)));
+                Say(TalentScout.Message(actions.Do(game => TalentScout.Search(game, game.ActiveManager))));
                 break;
             case TransferDialog.DialogKind.Offer:
-                if (Game.AcceptUnsolicitedOffer(d.Offer!) != TransferResult.Accepted)
+                var offer = d.Offer!;
+                if (actions.Do(game => game.AcceptUnsolicitedOffer(offer)) != TransferResult.Accepted)
                     Say(TransferMarket.Message(TransferResult.Impossible));
                 break;
             case TransferDialog.DialogKind.Subsidy:
-                AnswerSubsidy(d.Subsidy!, accept: true);
+                AnswerSubsidy(actions, d.Subsidy!, accept: true);
                 break;
         }
     }
@@ -303,10 +318,10 @@ public sealed class TransferScreen : Screen
             Say(TransferMarket.Message(TransferResult.Accepted));
     }
 
-    private void AnswerSubsidy(SponsorSubsidyOffer subsidy, bool accept)
+    private void AnswerSubsidy(GameActions actions, SponsorSubsidyOffer subsidy, bool accept)
     {
         if (accept)
-            Game.AcceptSponsorSubsidy(subsidy);
+            actions.Do(game => game.AcceptSponsorSubsidy(subsidy));
         Say(TransferMarket.Message(TransferResult.Accepted));
     }
 
@@ -316,13 +331,14 @@ public sealed class TransferScreen : Screen
     /// </summary>
     private void OpenContract(TransferPurchase purchase)
     {
-        var game = Game;
         _purchase = purchase;
+        // Die Abfragen des Dialogs lesen den Spielstand bei jedem Aufruf neu (nur lesen, keine Aktion).
         _contract = new ContractDialog(purchase.Player, ContractDialog.Top, purchase.Years, purchase.Salary, insurance: 0,
-            () => Contracts.InsuranceOffer(game, purchase), years => Contracts.DemandAfterYears(game, purchase, years), () => null);
+            () => Contracts.InsuranceOffer(Host.View.Game, purchase), years => Contracts.DemandAfterYears(Host.View.Game, purchase, years),
+            () => null);
     }
 
-    private void UpdateContract(InputState input)
+    private void UpdateContract(InputState input, GameActions actions)
     {
         var d = _contract!;
         var outcome = d.Update(input);
@@ -336,7 +352,12 @@ public sealed class TransferScreen : Screen
             Say(TransferMarket.NotTakingPlace); // 0x47874 → 0x47A3E
             return;
         }
-        var result = Market.Sign(Game, purchase, d.Years, d.Salary, d.Insured, d.DemandFilled, out var subsidy);
+        var (years, salary, insured, demandFilled) = (d.Years, d.Salary, d.Insured, d.DemandFilled);
+        var (result, subsidy) = actions.Do(game =>
+        {
+            var result = game.TransferMarket.Sign(game, purchase, years, salary, insured, demandFilled, out var subsidy);
+            return (result, subsidy);
+        });
         if (result == NegotiationResult.Accepted)
         {
             ShowAccepted(subsidy);
@@ -346,25 +367,30 @@ public sealed class TransferScreen : Screen
         _messages.Enqueue(TransferMarket.NotTakingPlace);
     }
 
-    private void Cancel(TransferDialog d)
+    private void Cancel(GameActions actions, TransferDialog d)
     {
         _dialog = null;
-        if (d.Kind == TransferDialog.DialogKind.Sale && d.Listing is not null)
-            Market.Withdraw(d.Listing, Game); // „Behalten“
+        if (d.Kind == TransferDialog.DialogKind.Sale && d.Listing is { } listing)
+            actions.Do(game => game.TransferMarket.Withdraw(listing, game)); // „Behalten“
         else if (d.Kind == TransferDialog.DialogKind.Bid)
         {
-            Market.Decline(Game, d.Bid!);
+            var bid = d.Bid!;
+            actions.Do(game => game.TransferMarket.Decline(game, bid));
         }
         else if (d.Kind == TransferDialog.DialogKind.Subsidy)
-            AnswerSubsidy(d.Subsidy!, accept: false);
+            AnswerSubsidy(actions, d.Subsidy!, accept: false);
         else if (d.Kind == TransferDialog.DialogKind.Seller) // „Nein !“: abgelehnt und gesperrt (0x47AC8)
-            Say(TransferMarket.Message(Market.AnswerSeller(Game, d.Question!, accept: false, out _, out _)));
+        {
+            var question = d.Question!;
+            Say(TransferMarket.Message(actions.Do(game => game.TransferMarket.AnswerSeller(game, question, accept: false, out _, out _))));
+        }
     }
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
         var mini = Assets.Mini;
-        var club = Club;
+        var game = view.Game;
+        var club = TeamUi.OwnClub(view);
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
 
@@ -422,7 +448,7 @@ public sealed class TransferScreen : Screen
         else
             s.HLine(ListLeft - 1, 36, ListRight - ListLeft + 2, SeparatorColor);
 
-        var listings = Market.Listings;
+        var listings = game.TransferMarket.Listings;
         var hoverEntry = HoveredEntry(listings);
         for (var i = 0; i < listings.Count; i++)
         {
@@ -445,9 +471,9 @@ public sealed class TransferScreen : Screen
             if (i == hoverEntry || _dialog?.Listing == listings[i])
                 HoverEntry(s, FirstEntryY + EntryPitch * i);
 
-        if (StatusText(rows, listings) is { } status)
+        if (StatusText(club, rows, listings) is { } status)
             TeamUi.LabelCentered(s, Assets, 86, StatusY, status, 196, 5); // Video: hell mit Schatten
-        DrawAccountBar(s);
+        DrawAccountBar(s, game);
 
         _dialog?.Draw(s, Assets);
         _contract?.Draw(s, Assets);
@@ -455,7 +481,7 @@ public sealed class TransferScreen : Screen
         _message.Draw(s, Assets);
     }
 
-    private string? StatusText(IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings)
+    private string? StatusText(Club club, IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings)
     {
         if (_dialog is not null || _info.Visible)
             return null;
@@ -469,17 +495,17 @@ public sealed class TransferScreen : Screen
             var row = PlayerHintLine.Row(layout, _mouseY);
             var column = PlayerHintLine.Column(layout, _mouseX);
             if (row >= 0 && row < rows.Count && column >= 0)
-                return PlayerHintLine.Text(rows[row], column, new PlayerHintInfo(Club.IsDressed(rows[row]), LineOf(rows[row])),
+                return PlayerHintLine.Text(rows[row], column, new PlayerHintInfo(club.IsDressed(rows[row]), LineOf(club, rows[row])),
                     showExhaustion: false);
         }
         return null;
     }
 
     /// <summary>Reihe (1–4), in der der Spieler aufgestellt ist, sonst 0 (Kaderplatz +0x15 &amp; 0x7F).</summary>
-    private int LineOf(Player p)
+    private static int LineOf(Club club, Player p)
     {
         foreach (var slot in LineupSlot.All)
-            if (Club.Lineup[slot] == p)
+            if (club.Lineup[slot] == p)
                 return slot.Block + 1;
         return 0;
     }
@@ -498,9 +524,9 @@ public sealed class TransferScreen : Screen
     /// Beschriftung; im Bild `file40_04` beginnt er 1 (Kontostand, Saldo) bzw. 5 Pixel (Schulden, Anlagen) weiter rechts – die
     /// Einrückung kommt aus der Zahlformatierung (Datei 0x46582–0x465AB, nicht gelesen). Das Remake rückt wie bisher fest ein.
     /// </summary>
-    private void DrawAccountBar(Surface s)
+    private void DrawAccountBar(Surface s, GameState game)
     {
-        var account = Game.TransferAccount(Manager);
+        var account = game.TransferAccount(game.ActiveManager);
         // [ORIGINAL] Leiste wie ein Dialogfenster (0 | 223)–(317 | 237): Füllung 4, oben und links hell (Index 1), unten und rechts
         // dunkel (Index 29), Ecke rechts unten schwarz, Schatten Index 6 in x 318–319 und y 238–239. DOSBox-Sitzung 2, `file40_03`,
         // `file40_04`, `file35_1`; vorher eine Zeile tiefer und unten 6/29/6.
@@ -535,7 +561,7 @@ public sealed class TransferScreen : Screen
             }
         }
         // [ORIGINAL] em.exe Datei 0x46704: Knopf „Talent“ nur bei Zähler 0 (keine laufende Suche).
-        if (Game.Finance(Manager).TalentSearch is null)
+        if (game.Finance(game.ActiveManager).TalentSearch is null)
             TeamUi.DialogButton(s, Assets, TalentButton.X, TalentButton.Y, "Talent");
     }
 

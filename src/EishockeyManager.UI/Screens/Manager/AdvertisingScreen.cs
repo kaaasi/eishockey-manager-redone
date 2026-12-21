@@ -115,13 +115,14 @@ public sealed class AdvertisingScreen : Screen
     private Rect? _pressed;
     private readonly ArrowPair _arrows = new(ArrowUp.X, ArrowUp.Y, ArrowDown.X, ArrowDown.Y);
     private int _heldFrames;
-    private SponsorContract? _renewal;
+    /// <summary>Fläche des Vertrags, zu dem die Verlängerungsfrage offen ist (der Vertrag selbst wird je Zugriff aufgelöst).</summary>
+    private AdSlot? _renewal;
     private readonly EishockeyManager.UI.Screens.Team.MessageBox _message;
 
     public AdvertisingScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     public AdSlot? SelectedSlot => _slot;
@@ -132,16 +133,20 @@ public sealed class AdvertisingScreen : Screen
     public bool ShowsInfo => _infoFor is not null;
 
     /// <summary>Vertrag, zu dem die Verlängerungsfrage offen ist.</summary>
-    public SponsorContract? RenewalQuestion => _renewal;
+    public SponsorContract? RenewalQuestion => RenewalContract(Game);
+
+    private SponsorContract? RenewalContract(GameState game) =>
+        _renewal is { } slot ? game.Ads(game.ActiveManager).ContractAt(slot) : null;
 
     /// <summary>Offene Meldung (Absage), sonst leer.</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
 
-    private GameState Game => Host.Game!;
+    /// <summary>Spielstand für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
+    private GameState Game => Host.View.Game;
     private Core.Manager Me => Game.ActiveManager;
     private Sponsoring Ads => Game.Ads(Me);
 
-    public override void Update(InputState input)
+    public override void Update(InputState input, GameActions actions)
     {
         _pressed = null;
         if (_message.Update(input))
@@ -152,7 +157,13 @@ public sealed class AdvertisingScreen : Screen
                 return;
             if (YesButton.Contains(input.MouseX, input.MouseY) || NoButton.Contains(input.MouseX, input.MouseY))
             {
-                Game.AnswerRenewal(Me, pending, yes: YesButton.Contains(input.MouseX, input.MouseY));
+                var yes = YesButton.Contains(input.MouseX, input.MouseY);
+                actions.Do(game =>
+                {
+                    var me = game.ActiveManager;
+                    if (game.Ads(me).ContractAt(pending) is { } contract)
+                        game.AnswerRenewal(me, contract, yes);
+                });
                 _renewal = null;
             }
             return;
@@ -207,7 +218,7 @@ public sealed class AdvertisingScreen : Screen
                 return;
             if (Ads.ContractAt(chosen) is { } contract && Game.AwaitsRenewal(contract))
             {
-                Negotiate(contract);
+                Negotiate(actions, chosen, contract.Partner.Name);
                 return;
             }
         }
@@ -220,18 +231,23 @@ public sealed class AdvertisingScreen : Screen
         else if (AcceptButton.Contains(x, y) && CurrentOffer() is not null)
         {
             _pressed = AcceptButton;
-            Game.AcceptOffer(Me, _slot!.Value, Cursor);
+            var (slot, cursor) = (_slot!.Value, Cursor);
+            actions.Do(game => game.AcceptOffer(game.ActiveManager, slot, cursor));
         }
     }
 
     /// <summary>Verhandlung über einen abgelaufenen Vertrag mit Option (Texte em.exe DGROUP 0x3D3D–0x3D81).</summary>
-    private void Negotiate(SponsorContract contract)
+    private void Negotiate(GameActions actions, AdSlot slot, string name)
     {
-        var name = contract.Partner.Name;
-        switch (Game.OpenRenewal(Me, contract))
+        var outcome = actions.Do(game =>
+        {
+            var me = game.ActiveManager;
+            return game.Ads(me).ContractAt(slot) is { } contract ? game.OpenRenewal(me, contract) : RenewalOutcome.None;
+        });
+        switch (outcome)
         {
             case RenewalOutcome.Question:
-                _renewal = contract;
+                _renewal = slot;
                 break;
             case RenewalOutcome.Declined:
                 // [APPROX] Zeilenaufteilung: die vier Texte der Meldung 0x120:0x4D je eine Zeile.
@@ -260,31 +276,36 @@ public sealed class AdvertisingScreen : Screen
     /// Angebot des gezeigten Partners für die gewählte (freie) Fläche. [ORIGINAL] F06/A888 (Datei 0x2BF86–0x2BFD2): bei Banden zählt
     /// nur die Zahl der freien oder kündbaren Felder, nicht das angeklickte Feld (<see cref="GameState.AcceptOffer"/>).
     /// </summary>
-    public SponsorOffer? CurrentOffer()
+    public SponsorOffer? CurrentOffer() => CurrentOffer(Game);
+
+    private SponsorOffer? CurrentOffer(GameState game)
     {
-        if (_slot is not { } slot || Cursor < 0 || slot.Kind != AdSlotKind.Bande && !Ads.IsFree(slot) || !Game.IsAdSlotAvailable(Me, slot))
+        var ads = game.Ads(game.ActiveManager);
+        if (_slot is not { } slot || Cursor < 0 || slot.Kind != AdSlotKind.Bande && !ads.IsFree(slot)
+            || !game.IsAdSlotAvailable(game.ActiveManager, slot))
             return null;
-        var offer = Ads.OfferFrom(slot.Kind, Cursor);
-        if (offer is null || (slot.Kind == AdSlotKind.Bande && Ads.FreeBoards().Count() < offer.Boards))
+        var offer = ads.OfferFrom(slot.Kind, Cursor);
+        if (offer is null || (slot.Kind == AdSlotKind.Bande && ads.FreeBoards().Count() < offer.Boards))
             return null;
         return offer;
     }
 
     // ---- Zeichnen --------------------------------------------------------------------------
 
-    public override void Draw(Surface s)
+    public override void Draw(Surface s, GameView view)
     {
+        var game = view.Game;
         var background = Assets.Image(Background);
         s.Palette = background.Palette ?? Assets.Palette;
         s.Blit(background, 0, 0);
-        DrawContracts(s);
+        DrawContracts(s, game);
         DrawSelection(s);
-        DrawOfferPanel(s);
-        DrawTotals(s);
+        DrawOfferPanel(s, game);
+        DrawTotals(s, game);
         if (_infoFor is { } company)
             DrawInfo(s, Sponsor.Companies[company]);
-        if (_renewal is { } pending)
-            DrawRenewalQuestion(s, pending);
+        if (_renewal is not null)
+            RenewalDialogOf(game)?.Draw(s, Assets);
         _message.Draw(s, Assets);
     }
 
@@ -292,13 +313,13 @@ public sealed class AdvertisingScreen : Screen
     /// Verlängerungsfrage als Baustein <see cref="OriginalDialog"/> (Frage 0x4C246, Überschrift = Name des Managers am Zug).
     /// [APPROX] Zeilenaufteilung und Knopftexte aus den Texten DGROUP 0x3D3D ff., Reihenfolge nicht aus dem Video.
     /// </summary>
-    public OriginalDialog? RenewalDialog =>
-        _renewal is { } contract
-            ? new OriginalDialog(OriginalDialogKind.Question, Me.Name, "Möchten Sie den Vertrag mit", contract.Partner.Name,
-                "verlängern ?", "Ja", "Nein")
-            : null;
+    public OriginalDialog? RenewalDialog => RenewalDialogOf(Game);
 
-    private void DrawRenewalQuestion(Surface s, SponsorContract contract) => RenewalDialog?.Draw(s, Assets);
+    private OriginalDialog? RenewalDialogOf(GameState game) =>
+        RenewalContract(game) is { } contract
+            ? new OriginalDialog(OriginalDialogKind.Question, game.ActiveManager.Name, "Möchten Sie den Vertrag mit",
+                contract.Partner.Name, "verlängern ?", "Ja", "Nein")
+            : null;
 
     /// <summary>Kachel in kb\11: Spalte 0 Firmen, Spalte 1 Sender (oben) und Trikots 8–9, Spalte 2 Trikots 0–7.</summary>
     public static Rect LogoTile(AdSlotKind kind, int sponsor) => kind switch
@@ -313,9 +334,9 @@ public sealed class AdvertisingScreen : Screen
     private void DrawLogo(Surface s, AdSlotKind kind, int sponsor, int x, int y) =>
         s.Blit(Assets.Image(Logos), LogoTile(kind, sponsor), x, y);
 
-    private void DrawContracts(Surface s)
+    private void DrawContracts(Surface s, GameState game)
     {
-        foreach (var contract in Ads.Contracts)
+        foreach (var contract in game.Ads(game.ActiveManager).Contracts)
         {
             switch (contract.Kind)
             {
@@ -362,9 +383,12 @@ public sealed class AdvertisingScreen : Screen
     /// Fläche belegt ist oder Banden fehlen (dann nur ohne „Annehmen“, 0x2BF86) –, sonst „Es liegt momentan kein
     /// Angebot vor...“. Gesperrte Eistafeln (0x2B589) bleiben leer.
     /// </summary>
-    public IEnumerable<PanelText> PanelTexts()
+    public IEnumerable<PanelText> PanelTexts() => PanelTexts(Game);
+
+    private IEnumerable<PanelText> PanelTexts(GameState game)
     {
-        if (_slot is not { } slot || !Game.IsAdSlotAvailable(Me, slot))
+        var ads = game.Ads(game.ActiveManager);
+        if (_slot is not { } slot || !game.IsAdSlotAvailable(game.ActiveManager, slot))
             yield break;
         var offerMode = Cursor >= 0;
         string name;
@@ -374,7 +398,7 @@ public sealed class AdvertisingScreen : Screen
         if (offerMode)
         {
             name = Sponsor.For(slot.Kind)[Cursor].Name;
-            if (Ads.OfferFrom(slot.Kind, Cursor) is not { } offer)
+            if (ads.OfferFrom(slot.Kind, Cursor) is not { } offer)
             {
                 yield return new(LabelX, NameLine, name);
                 yield return new(LabelX, DurationLine, "Es liegt momentan kein Angebot vor...");
@@ -384,7 +408,7 @@ public sealed class AdvertisingScreen : Screen
         }
         else
         {
-            if (Ads.ContractAt(slot) is not { } contract)
+            if (ads.ContractAt(slot) is not { } contract)
             {
                 yield return new(LabelX, DurationLine, "Diese Werbefläche ist noch unbefleckt.");
                 yield break;
@@ -420,31 +444,32 @@ public sealed class AdvertisingScreen : Screen
     }
 
     /// <summary>Logo im Feld: Modus 1 immer der geblätterte Partner, Modus 0 der Vertragspartner (0x2AA03).</summary>
-    private (AdSlotKind Kind, int Sponsor)? PanelLogo()
+    private (AdSlotKind Kind, int Sponsor)? PanelLogo(GameState game)
     {
-        if (_slot is not { } slot || !Game.IsAdSlotAvailable(Me, slot))
+        if (_slot is not { } slot || !game.IsAdSlotAvailable(game.ActiveManager, slot))
             return null;
         if (Cursor >= 0)
             return (slot.Kind, Cursor);
-        return Ads.ContractAt(slot) is { } contract ? (contract.Kind, contract.Sponsor) : null;
+        return game.Ads(game.ActiveManager).ContractAt(slot) is { } contract ? (contract.Kind, contract.Sponsor) : null;
     }
 
-    private void DrawOfferPanel(Surface s)
+    private void DrawOfferPanel(Surface s, GameState game)
     {
+        var me = game.ActiveManager;
         // [ORIGINAL] 0x2B6AD setzt die Umrandung nach jedem Klick auf Farbe 0x18 zurück, 0x2B719 färbt sie beim Blättern
         // durch die Angebote (Zustand [0x5A16] = 1) weiß (7). Video 6:40/6:44 hell, 6:20/6:24 gelb.
-        s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && Game.IsAdSlotAvailable(Me, shown) ? BrowseBorder : BoxBorder);
-        if (PanelLogo() is { } logo)
+        s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && game.IsAdSlotAvailable(me, shown) ? BrowseBorder : BoxBorder);
+        if (PanelLogo(game) is { } logo)
             // [ORIGINAL] 0x2AA6B: 35 × 25 aus kb\11, Spalte 0 (Firmen) bzw. 35 (Sender), Zeile 25 · Logo, nach (100|179).
             s.Blit(Assets.Image(Logos), new Rect(logo.Kind == AdSlotKind.Fernsehen ? 35 : 0, 25 * logo.Sponsor, 35, 25), LogoArea.X, LogoArea.Y);
-        else if (_slot is { } slot && Game.IsAdSlotAvailable(Me, slot) && Cursor < 0)
+        else if (_slot is { } slot && game.IsAdSlotAvailable(me, slot) && Cursor < 0)
             s.Fill(LogoArea, Colors.Black); // [ORIGINAL] 0x2AB1F: leere Fläche
         DrawArrows(s);
 
-        foreach (var text in PanelTexts())
+        foreach (var text in PanelTexts(game))
             CompetitionWidgets.Centered(s, Assets.Mini, text.X, text.X, text.Baseline, text.Text, PanelTextColor, null, left: true);
 
-        if (CurrentOffer() is not null)
+        if (CurrentOffer(game) is not null)
             Button(s, AcceptButton, "Annehmen");
         if (CanShowInfo())
             Button(s, InfoButton, "Info");
@@ -468,12 +493,12 @@ public sealed class AdvertisingScreen : Screen
         _arrows.Draw(s, Assets.Image(ArrowPair.Image));
     }
 
-    private void DrawTotals(Surface s)
+    private void DrawTotals(Surface s, GameState game)
     {
         var mini = Assets.Mini;
         s.HLine(90, 213, 221, LineColor);
-        var income = Game.MonthlyIncome(Me);
-        var expenses = Game.MonthlyExpenses(Me);
+        var income = game.MonthlyIncome(game.ActiveManager);
+        var expenses = game.MonthlyExpenses(game.ActiveManager);
         // [ORIGINAL] Datei 0x2AED2–0x2AFF7, alle Texte Farbe 0 ohne Schatten: „Einnahmen“/„Ausgaben“ ab x 95 (Grundlinie 223/231),
         // Hilfsfunktion Datei 0x2A5F5: „:“ ab x 0x89, Betrag + „ DM“ rechtsbündig bis x 0xC6; „Saldo  :“ ab x 0xDB und der Saldo
         // linksbündig ab x 0xFE (Grundlinie 227). [APPROX] Die Mindestbreite DGROUP 0x374 = 7 der Geldausgabe (Datei 0x2AEFC)
