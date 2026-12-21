@@ -35,7 +35,7 @@ public class LigapaarungenSeitenTests
 
     private static (ScreenHost Host, Screen Menu) Host(GameState game)
     {
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
         return (host, menu);
@@ -68,12 +68,12 @@ public class LigapaarungenSeitenTests
         {
             host.Show(LeaguePairingsPages.FromTile(host, menu, league));
             var pairings = Assert.IsType<LeaguePairingsScreen>(host.Current);
-            pairings.Update(Click(LeaguePairingsScreen.Buttons[1]));
+            pairings.Update(Click(LeaguePairingsScreen.Buttons[1]), host.Actions);
             if (league == League.Bundesliga)
             {
                 var playoff = Assert.IsType<PlayoffGamesScreen>(host.Current);
                 Assert.Null(playoff.Overview); // vor den Play-Offs: „Die Paarungen stehen noch nicht fest...“
-                playoff.Update(Click(PlayoffGamesScreen.Button));
+                playoff.Update(Click(PlayoffGamesScreen.Button), host.Actions);
             }
             else
             {
@@ -81,10 +81,10 @@ public class LigapaarungenSeitenTests
                 Assert.Equal(league, promotion.League);
                 Assert.Equal(league == League.ZweiteLiga ? "Aufstieg   1.Liga" : "Aufstieg   2.Liga", promotion.Title);
                 Assert.Null(promotion.Page);
-                promotion.Update(Click(league == League.ZweiteLiga ? EuropeanCupScreen.LeftButton : EuropeanCupScreen.RightButton));
+                promotion.Update(Click(league == League.ZweiteLiga ? EuropeanCupScreen.LeftButton : EuropeanCupScreen.RightButton), host.Actions);
             }
             Assert.Equal(league, Assert.IsType<LeaguePairingsScreen>(host.Current).League);
-            host.Current.Update(new InputState { RightClick = true });
+            host.Current.Update(new InputState { RightClick = true }, host.Actions);
             Assert.Same(menu, host.Current);
         }
         Assert.Equal(before, StateFingerprint.Of(game));
@@ -102,19 +102,19 @@ public class LigapaarungenSeitenTests
         Assert.Equal(LeaguePairingsPages.Pairings, LeaguePairingsPages.Current(game));
 
         host.Show(LeaguePairingsPages.FromTile(host, menu, League.Bundesliga));
-        host.Current!.Update(Click(LeaguePairingsScreen.Buttons[1]));
-        host.Current!.Update(new InputState { RightClick = true });
+        host.Current!.Update(Click(LeaguePairingsScreen.Buttons[1]), host.Actions);
+        host.Current!.Update(new InputState { RightClick = true }, host.Actions);
         Assert.Same(menu, host.Current);
         Assert.Equal(LeaguePairingsPages.Final, LeaguePairingsPages.Current(game));
 
         host.Show(LeaguePairingsPages.FromTile(host, menu, League.Oberliga));
         Assert.Equal(League.Oberliga, Assert.IsType<PromotionRoundScreen>(host.Current).League);
-        host.Current!.Update(new InputState { Keys = { Key.Escape } });
+        host.Current!.Update(new InputState { Keys = { Key.Escape } }, host.Actions);
         host.Show(LeaguePairingsPages.FromTile(host, menu, League.Bundesliga));
         Assert.IsType<PlayoffGamesScreen>(host.Current);
-        host.Current!.Update(Click(PlayoffGamesScreen.Button));
+        host.Current!.Update(Click(PlayoffGamesScreen.Button), host.Actions);
         Assert.Equal(LeaguePairingsPages.Pairings, LeaguePairingsPages.Current(game));
-        host.Current!.Update(new InputState { RightClick = true });
+        host.Current!.Update(new InputState { RightClick = true }, host.Actions);
         host.Show(LeaguePairingsPages.FromTile(host, menu, League.ZweiteLiga));
         Assert.Equal(League.ZweiteLiga, Assert.IsType<LeaguePairingsScreen>(host.Current).League);
     }
@@ -139,10 +139,10 @@ public class LigapaarungenSeitenTests
         Assert.Null(screen.ClubAt(50, 160)); // k = 6: keine Begegnung
         Assert.Null(screen.ClubAt(2, 60)); // außerhalb des Fensters
 
-        screen.Update(Click(200, 70));
+        screen.Update(Click(200, 70), host.Actions);
         Assert.Same(screen, host.Current);
         Assert.Equal(pairs[1].Away, screen.InfoWindows.Club.Club);
-        screen.Update(new InputState { RightClick = true }); // schließt zuerst das Fenster
+        screen.Update(new InputState { RightClick = true }, host.Actions); // schließt zuerst das Fenster
         Assert.False(screen.InfoWindows.Visible);
         Assert.Same(screen, host.Current);
         Assert.Equal(before, StateFingerprint.Of(game));
@@ -269,7 +269,7 @@ public class LigapaarungenSeitenTests
         Assert.Equal(page.Pairings[1].Home, screen.ClubAt(120, EuropeanCupScreen.PairingBaseline + 7));
         Assert.Null(screen.ClubAt(120, EuropeanCupScreen.PairingBaseline + 8));
         Assert.Equal(page.Table[2].Club.Index, screen.ClubAt(60, EuropeanCupScreen.TableBaseline + 20 - 7));
-        screen.Update(Click(60, EuropeanCupScreen.TableBaseline));
+        screen.Update(Click(60, EuropeanCupScreen.TableBaseline), host.Actions);
         Assert.Equal(page.Table[0].Club.Index, screen.InfoWindows.Club.Club);
         Assert.Same(screen, host.Current);
 
@@ -307,9 +307,9 @@ public class LigapaarungenSeitenTests
         Assert.Equal(lines[1].Left, PlayoffGamesScreen.ClubAt(overview, 40, lines[0].Y + 2));
         Assert.Null(PlayoffGamesScreen.ClubAt(overview, 40, lines[3].Y + 1));
 
-        screen.Update(Click(150, lines[2].Y));
+        screen.Update(Click(150, lines[2].Y), host.Actions);
         Assert.Equal(lines[2].Right, screen.InfoWindows.Club.Club);
-        screen.Update(Click(5, 5)); // anderer Linksklick: Seite bleibt
+        screen.Update(Click(5, 5), host.Actions); // anderer Linksklick: Seite bleibt
         Assert.Same(screen, host.Current);
     }
 
@@ -319,7 +319,7 @@ public class LigapaarungenSeitenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         PlayRegularSeason(game);
         PassPlayoffDates(game, 3);
         d.Host.Show(new MainMenuScreen(d.Host));

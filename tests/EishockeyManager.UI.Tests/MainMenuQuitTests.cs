@@ -20,7 +20,7 @@ public class MainMenuQuitTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.Click(TileX, TileY);
@@ -38,7 +38,7 @@ public class MainMenuQuitTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
 
@@ -76,7 +76,7 @@ public class MainMenuQuitTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.Click(TileX, TileY);
@@ -93,7 +93,7 @@ public class MainMenuQuitTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.Press(Key.Space);
@@ -136,12 +136,12 @@ public class MainMenuQuitTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
 
         d.Click(x, y);
 
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!));
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
     }
 
     [GameDataFact]

@@ -13,7 +13,7 @@ public class TransferViewButtonsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var market = game.TransferMarket;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];

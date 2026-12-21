@@ -94,7 +94,7 @@ public sealed class LiveGameReporterUiTests
         // ohne Anzeige hält davor (Manager._newMessage true/false). 1994, 1996, 1997 ohne Nachricht, 1995 mit. Die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         var reference = SaveGame.Load(SaveGame.Save(game)).Game!;
         reference.Continue();
@@ -136,7 +136,7 @@ public sealed class LiveGameReporterUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var reference = SaveGame.Load(SaveGame.Save(game)).Game!;
         for (var i = 0; i < 5; i++)
         {
@@ -163,10 +163,10 @@ public sealed class LiveGameReporterUiTests
         while (d.Host.Current is MatchDayScreen)
             d.Frame();
         var live = Assert.IsType<LiveMatchScreen>(d.Host.Current);
-        var before = SaveGame.Save(d.Host.Game!);
+        var before = SaveGame.Save(d.Host.View.Game);
         for (var i = 0; i < 3; i++)
-            live.Draw(d.Surface);
-        Assert.Equal(before, SaveGame.Save(d.Host.Game!));
+            live.Draw(d.Surface, d.Host.View);
+        Assert.Equal(before, SaveGame.Save(d.Host.View.Game));
     }
 
     /// <summary>
@@ -198,7 +198,7 @@ public sealed class LiveGameReporterUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Host.View.Game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)
             d.Frame();
@@ -216,10 +216,10 @@ public sealed class LiveGameReporterUiTests
         Assert.Equal(2, team.AttackLine);
         d.Click(10, 230);
         Assert.True(live.Clock.Lamp);
-        Assert.Equal(LiveClock.FastSpeed, d.Host.Game!.Options.MatchSpeed);
+        Assert.Equal(LiveClock.FastSpeed, d.Host.View.Game.Options.MatchSpeed);
         d.Click(10, 230);
         Assert.False(live.Clock.Lamp);
-        Assert.Equal(0, d.Host.Game!.Options.MatchSpeed);
+        Assert.Equal(0, d.Host.View.Game.Options.MatchSpeed);
     }
     /// <summary>
     /// B3 Kopf/Logo (Fortsetzung 1; [ORIGINAL] Datei 0x38FC0–0x38FED → 0x5434C → 0x48E28, §15): Linksklick öffnet die Aufstellung,
@@ -233,7 +233,7 @@ public sealed class LiveGameReporterUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)
@@ -253,7 +253,7 @@ public sealed class LiveGameReporterUiTests
         Assert.Equal(club.Index, game.ActiveManager.ClubIndex);
         int HeaderPixels(Screen screen)
         {
-            screen.Draw(d.Surface);
+            screen.Draw(d.Surface, d.Host.View);
             return d.Surface.Pixels.Take(320 * 11).Count(b => b == LiveIntervention.HeaderColor);
         }
         Assert.True(HeaderPixels(lineup) > HeaderPixels(new LineupScreen(d.Host, live)) + 20);
@@ -320,7 +320,7 @@ public sealed class LiveGameReporterUiTests
         // Saat 1994 statt 1993 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c)
         // der WM-Schleife; unter 1993–1997 erreicht Verein 42 die Play-offs bei 1994, 1996 und 1997.
         var game = NewGame.Create(d.Host.Assets.Database, setup, 1994);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         for (var i = 0; game.Day < 149; i++)
@@ -377,7 +377,7 @@ public sealed class LiveGameReporterUiTests
         setup.Managers.Add(new ManagerSetup { Name = "ZWEITER", Head = 1, ClubIndex = 43 });
         var game = NewGame.Create(d.Host.Assets.Database, setup, 3);
         game.Options.MatchSpeed = 0;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
 

@@ -219,7 +219,7 @@ public sealed partial class Tactics
         }
     }
 
-    public GoalieMode Goalie { get; set; }
+    public GoalieMode Goalie { get; internal set; }
     public LineChangeMode LineChange { get; set; }
     public TacticMode EffortMode { get; set; }
     public TacticMode AttackMode { get; set; }

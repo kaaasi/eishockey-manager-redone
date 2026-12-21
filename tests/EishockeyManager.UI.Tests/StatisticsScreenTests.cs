@@ -27,7 +27,7 @@ public class StatisticsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Früher");
@@ -53,7 +53,7 @@ public class StatisticsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.History.Count == 0; guard++)
         {
             Assert.True(guard < 5000);

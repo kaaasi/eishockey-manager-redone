@@ -19,7 +19,7 @@ internal static class Mannschaft
         // Rechtsklick auf einen Platz verlässt den Bildschirm.
         // Ohne diesen Schritt erscheint bei der ersten Änderung „Auto-Aufstellung ist deaktiviert!“ (Datei 0x40DCD–0x40DE4) und
         // verdeckt die Bilder; hier gezielt abgeschaltet wie in `aufstellung-reihen`.
-        d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex].AutoLineupEnabled = false;
+        d.Game.Clubs[d.Game.ActiveManager.ClubIndex].AutoLineupEnabled = false;
         d.Click(250, 50); d.Click(60, 36); d.Save("03_falscher_platz");
         d.Frames(300); d.Click(60, 30); d.Click(60, 36); d.Move(282, 207); d.Save("04_torhueter_getauscht");
         d.Click(264, 27); d.Move(212, 157); d.Save("05_platz_geleert");

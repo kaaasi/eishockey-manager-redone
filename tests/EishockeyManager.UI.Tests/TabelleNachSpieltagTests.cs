@@ -71,7 +71,7 @@ public class TabelleNachSpieltagTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         foreach (var league in AllLeagues)
         {
             game.Options.ToggleReport(ReportKind.Results, league);
@@ -92,7 +92,7 @@ public class TabelleNachSpieltagTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         foreach (var league in AllLeagues)
             game.Options.ToggleReport(ReportKind.Table, league);
         Assert.Equal(AllLeagues.Select(l => new Page("Tabelle", l, "nach Spieltag")), PlayDayAndRecordPages(d));
@@ -115,7 +115,7 @@ public class TabelleNachSpieltagTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.ToggleReport(ReportKind.Table, League.Bundesliga);
         d.NextDay();
         for (var guard = 0; d.Host.Current is not TableScreen; guard++)
@@ -154,7 +154,7 @@ public class TabelleNachSpieltagTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         foreach (var league in AllLeagues)
             game.Options.ToggleReport(ReportKind.Table, league);
         d.PlayMatchDay();
@@ -174,7 +174,7 @@ public class TabelleNachSpieltagTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         foreach (var league in AllLeagues)
             game.Options.ToggleReport(ReportKind.Table, league);
 
@@ -232,7 +232,7 @@ public class TabelleNachSpieltagTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         foreach (var league in AllLeagues)
         {
             game.Options.ToggleReport(ReportKind.Intermission, league);

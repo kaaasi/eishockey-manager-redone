@@ -25,7 +25,7 @@ public sealed class LiveVerschraenktUiTests
         setup.Managers.Add(new ManagerSetup { Name = "M1", Head = 1, ClubIndex = second, StartLeague = League.ZweiteLiga });
         var game = Core.NewGame.Create(d.Host.Assets.Database, setup, 5);
         game.Options.MatchSpeed = 0;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         LiveMatchScreen? live = null;

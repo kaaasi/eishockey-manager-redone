@@ -21,10 +21,10 @@ public sealed class LivePenaltyUiTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
         var game = Core.NewGame.Create(d.Host.Assets.Database, setup, 5);
-        d.Host.Game = game;
+        d.Host.Start(game);
         var back = new MainMenuScreen(d.Host);
         var s = new Surface();
-        new LivePenaltyScreen(d.Host, back, game.Clubs[2], game.Clubs[3], null).Draw(s);
+        new LivePenaltyScreen(d.Host, back, game.Clubs[2], game.Clubs[3], null).Draw(s, d.Host.View);
         byte At(int x, int y) => s.Pixels[y * Surface.Width + x];
         Assert.Equal(11, At(0, 0));
         Assert.Equal(11, At(319, 120));
@@ -38,7 +38,7 @@ public sealed class LivePenaltyUiTests
         Assert.True(Any(82, 101, 0x18));
         Assert.False(Any(195, 214, 0x10));
         var result = new LivePenaltyScreen(d.Host, back, game.Clubs[2], game.Clubs[3], (4, 3));
-        result.Draw(s);
+        result.Draw(s, d.Host.View);
         Assert.True(Any(195, 214, 0x10));
         Assert.Equal("4 : 3   n.P.", LivePenaltyScreen.ResultLine((4, 3)));
         d.Host.Show(result);
@@ -62,7 +62,7 @@ public sealed class LivePenaltyUiTests
             var game = Core.NewGame.Create(d.Host.Assets.Database, setup, seed);
             game.Options.MatchSpeed = 60;
             game.Options.ShowDebCup = false; // keine Seiten
-            d.Host.Game = game;
+            d.Host.Start(game);
             d.Host.Show(new MainMenuScreen(d.Host));
             d.Frame();
             LiveMatchScreen? live = null;

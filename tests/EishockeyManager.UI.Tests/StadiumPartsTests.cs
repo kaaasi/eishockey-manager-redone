@@ -20,7 +20,7 @@ public class StadiumPartsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var stadium = d.Host.Game!.Finance(d.Host.Game.ActiveManager).Stadium;
+        var stadium = d.Host.View.Game.Finance(d.Host.View.Game.ActiveManager).Stadium;
         d.OpenTile("Stadion");
         var parts = d.Host.Assets.Image(StadiumScreen.Parts);
         var back = d.Host.Assets.Image(StadiumScreen.Background);
@@ -56,7 +56,7 @@ public class StadiumPartsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var stadium = d.Host.Game!.Finance(d.Host.Game.ActiveManager).Stadium;
+        var stadium = d.Host.View.Game.Finance(d.Host.View.Game.ActiveManager).Stadium;
         d.OpenTile("Stadion");
         ClearAll(stadium);
         stadium.SetLevel(StadiumFeature.Gastronomie, 3);
@@ -90,7 +90,7 @@ public class StadiumPartsTests
         d.StartNewGame();
         d.OpenTile("Stadion");
         var screen = Assert.IsType<StadiumScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         me.Money = 20_000_000;
 

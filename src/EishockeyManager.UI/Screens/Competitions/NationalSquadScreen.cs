@@ -41,7 +41,7 @@ public sealed class NationalSquadScreen : Screen
     public NationalSquadScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
     public IReadOnlyList<NationalSquadMember> Candidates =>
-        Host.Game is { NationalCoach: not null } game ? game.NationalCandidates() : [];
+        Host.View.GameOrNull is { NationalCoach: not null } game ? game.NationalCandidates() : [];
 
     /// <summary>Kandidat in einer Bildschirmzeile oder null.</summary>
     public NationalSquadMember? At(int x, int y)

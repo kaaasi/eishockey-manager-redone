@@ -13,7 +13,7 @@ public class StrengthScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         foreach (var (tile, title) in new[]

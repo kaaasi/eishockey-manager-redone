@@ -97,16 +97,16 @@ public sealed class SetupScreen : Screen
     }
 
     /// <summary>
-    /// Hinzufügen-Modus: weitere Manager für das laufende Spiel <paramref name="game"/> (der Stand der Session des Hosts; gelesen
-    /// wird danach je Aufruf über die Lesesicht); „Los jetzt!“ kehrt nach
+    /// Hinzufügen-Modus: weitere Manager für das laufende Spiel der Session des Hosts (gelesen wird je Aufruf über die Lesesicht);
+    /// „Los jetzt!“ kehrt nach
     /// <paramref name="back"/> zurück (Hauptmenü, das sich neu aufbaut; [ORIGINAL] Sprung Datei 0x4576D nach 0x44E6D).
     /// Das Öffnen ändert nichts am Spielstand (AGENTS.md §4).
     /// </summary>
-    public SetupScreen(ScreenHost host, GameState game, Screen back) : base(host)
+    public SetupScreen(ScreenHost host, Screen back) : base(host)
     {
         _adds = true;
         _back = back;
-        _places = game.ClubRecordOrder().ToArray();
+        _places = host.View.Game.ClubRecordOrder().ToArray();
     }
 
     public GameSetup Setup => _setup;
@@ -540,5 +540,5 @@ public sealed class SetupScreen : Screen
 internal static class SetupMenuEntries
 {
     [MenuEntry("Neuer")]
-    private static Screen Open(ScreenHost host, Screen back) => new SetupScreen(host, host.View.Game, back);
+    private static Screen Open(ScreenHost host, Screen back) => new SetupScreen(host, back);
 }

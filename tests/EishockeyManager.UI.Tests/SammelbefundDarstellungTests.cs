@@ -69,7 +69,7 @@ public class SammelbefundDarstellungTests
     public void Werbung_SummenzeilenWieOriginal()
     {
         var d = Open("Werbung");
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var mini = new Assets(TestGameData.Load()).Mini;
         var income = game.MonthlyIncome(me);

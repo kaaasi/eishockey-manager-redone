@@ -22,7 +22,7 @@ internal static class TransferVertragKaufSaisonende
     private static void Run(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         game.ActiveManager.Money = 5_000_000;
 
         // 1. Kauf: ein Spieler des Computermarkts, im Ablauf auf die Werte des Videos gesetzt

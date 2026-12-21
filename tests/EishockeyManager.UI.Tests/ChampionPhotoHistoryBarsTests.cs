@@ -59,7 +59,7 @@ public class ChampionPhotoHistoryBarsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var field = typeof(GameState).GetField("_managerHistory",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var map = (Dictionary<int, List<ManagerSeasonHistory>>)field.GetValue(game)!;
@@ -98,7 +98,7 @@ public class ChampionPhotoHistoryBarsTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var back = d.Host.Current!;
-        d.Host.Show(new SeasonEndTrophyScreen(d.Host, new TrophyStep(0, title, d.Host.Game!.ActiveManager.ClubIndex), back));
+        d.Host.Show(new SeasonEndTrophyScreen(d.Host, new TrophyStep(0, title, d.Host.View.Game.ActiveManager.ClubIndex), back));
         d.Frame();
         var photo = d.Host.Assets.Image(SeasonEndTrophyScreen.Photo);
         var part = SeasonEndTrophyScreen.Part(title)!.Value;

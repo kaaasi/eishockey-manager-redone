@@ -26,12 +26,15 @@ public class TransferListOwnPlayerScreenTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan && TransferMarket.CanLeave(club, p));
-        var host = new ScreenHost(null!) { Game = game };
+        var host = _host = new ScreenHost(null!) { Session = new GameSession(game) };
         return (game, new TransferScreen(host, new MainMenuScreen(host)), player);
     }
 
+    /// <summary>Host des zuletzt geöffneten Bildschirms (Aktionen der Eingaben).</summary>
+    private static ScreenHost? _host;
+
     private static void Click(Screen screen, Rect r) =>
-        screen.Update(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftClick = true });
+        screen.Update(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftClick = true }, _host!.Actions);
 
     [Fact]
     public void OwnListingClick_WithoutBid_ReturnsPlayerToSquad()

@@ -18,7 +18,7 @@ public class TransferTalentButtonTests
         d.StartNewGame();
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
 
         d.Frame();

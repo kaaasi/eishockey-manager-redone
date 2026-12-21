@@ -32,7 +32,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
         var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
         Assert.NotEmpty(coach.Squad);
         game.Options.MatchSpeed = 0;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         return (d, game, coach);
@@ -96,7 +96,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
         // Kopfzeile 0x40290: Land statt Verein des Managers.
         int HeaderPixels(Screen screen)
         {
-            screen.Draw(d.Surface);
+            screen.Draw(d.Surface, d.Host.View);
             return d.Surface.Pixels.Take(320 * 11).Count(b => b == LiveIntervention.HeaderColor);
         }
         Assert.True(HeaderPixels(lineup) > HeaderPixels(new NationalLineupScreen(d.Host, live)) + 20);
@@ -151,7 +151,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
 
     private static byte[] Snapshot(ScreenDriver d, Screen screen)
     {
-        screen.Draw(d.Surface);
+        screen.Draw(d.Surface, d.Host.View);
         return d.Surface.Pixels.ToArray();
     }
 }

@@ -33,7 +33,7 @@ public class SquadBoerseSeasonFlowTests : IDisposable
         context.Directory = _directory;
         context.AutoSaveOverride = false;
         d.StartNewGame(clubIndex: 2);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
 
         Assert.All(game.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
@@ -63,7 +63,7 @@ public class SquadBoerseSeasonFlowTests : IDisposable
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame(clubIndex: 2);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var before = game.Results.Count;
         // Mit dem Live-Spiel stehen die Ergebnisse früherer Paarungen schon vor dem Ende des Tages in

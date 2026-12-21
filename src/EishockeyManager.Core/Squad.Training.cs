@@ -66,7 +66,7 @@ public sealed class TrainingPlan
     public int PriceTier
     {
         get => _priceTier;
-        set
+        internal set
         {
             _priceTier = value;
             PriceTierSet = true;
@@ -82,7 +82,7 @@ public sealed class TrainingPlan
     /// Preisindex in Prozent. [ORIGINAL] DGROUP 0x2B8, Startwert 100; außer Laden/Speichern schreibt ihn nichts, er bleibt 100
     /// (Leser Datei 0x3E811, Datei 0x59DBF; docs/archiv/analyse/re-nachtrag.md Abschnitt 5, A183).
     /// </summary>
-    public int PriceIndex { get; set; } = 100;
+    public int PriceIndex { get; internal set; } = 100;
 
     /// <summary>
     /// Alle Einheiten 0 (leerer Speicher im Original)? Dann füllt <see cref="Prepare"/> den Standardplan – wie im
@@ -407,10 +407,10 @@ public sealed partial class Player
     /// [REMAKE] Platzhalter 7 für Spieler ohne Kaderplatz (Computervereine, freie Poolplätze), den keine Regel liest, und für
     /// ältere Spielstände ohne dieses Feld.
     /// </summary>
-    public int HiddenSkill1 { get; set; } = 7;
+    public int HiddenSkill1 { get; internal set; } = 7;
 
     /// <summary>Überzahl: oberes Halbbyte von Kaderplatz +0x19 (0–15), wirkt im Sturm in Überzahl; sonst wie <see cref="HiddenSkill1"/>.</summary>
-    public int HiddenSkill2 { get; set; } = 7;
+    public int HiddenSkill2 { get; internal set; } = 7;
 }
 
 public sealed partial class Manager

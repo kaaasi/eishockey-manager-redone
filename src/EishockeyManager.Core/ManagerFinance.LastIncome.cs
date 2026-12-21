@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 public sealed partial class ManagerFinance
 {
     /// <summary>Zuletzt berechnete Einnahmen in Drittel-DM (0 vor der ersten Berechnung).</summary>
-    public long LastIncomeThirds { get; set; }
+    public long LastIncomeThirds { get; internal set; }
 }
 
 public sealed partial class GameState

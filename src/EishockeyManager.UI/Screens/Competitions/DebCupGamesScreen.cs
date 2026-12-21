@@ -170,7 +170,7 @@ public sealed class DebCupGamesScreen : Screen
     /// </summary>
     public static string LiveLine(int minute) => WorldCupKnockoutScreen.LiveLine(minute);
 
-    public DebCupOverview? Overview => _fixed ?? (Host.Game is { } game ? DebCupOverview.Of(game) : null);
+    public DebCupOverview? Overview => _fixed ?? (Host.View.GameOrNull is { } game ? DebCupOverview.Of(game) : null);
 
     /// <summary>Teile des Rahmens (ohne Zusatzteil), Oberkante und Gesamtteile für <paramref name="pairs"/> Paarungen und <paramref name="emptyGroups"/> leere Gruppen.</summary>
     public static (int Parts, int Y) FrameFor(int pairs, int emptyGroups)

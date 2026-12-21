@@ -29,7 +29,7 @@ public class WorldOnlyDayZeroMenuTests
         Assert.Equal(0, game.CurrentDay);
 
         var d = FlowTests.CreateDriver();
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);

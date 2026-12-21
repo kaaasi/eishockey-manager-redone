@@ -135,7 +135,8 @@ Stellen mit Schreibzugriff (ohne Fehlalarme). Aufteilung der Stellen:
   `Stadium.SetLevel`, Finanzfelder oder `HokCompare`/`HokExport`. `ScreenDriver.NextDay` ruft `AutoNominate`.
 - **Desktop:** kein Zugriff auf den Spielstand.
 
-**Schreibende API für die Session:** 74 verschiedene Ziele aus der UI (ohne Werkzeug). Kern-Aufrufe:
+**Schreibende API für die Session:** 63 verschiedene Ziele mit Bewertung „Aktion“ aus der UI (ohne `Tools`/`Testing`; alle
+Kern-Aufrufe zusammen 100 Ziele, gezählt über die Spalte `Ziel` der CSV, Art „Kern-Aufruf“). Kern-Aufrufe:
 
 - `GameState`: 34 Methoden.
 - `TransferMarket`: 8.
@@ -388,7 +389,7 @@ aus `Update` und `Draw` gerufen. Beispiele: `AdvertisingScreen.CurrentOffer`, `F
   - **Nachteile:**
     - Dialoge, die das Ergebnis sofort zeigen (`Contracts.Negotiate`, `TransferMarket.Bid`, `QuoteConstruction`), werden
       zweistufig.
-    - 74 Befehlstypen.
+    - 60–100 Befehlstypen (63 Ziele mit Bewertung „Aktion“, 100 Ziele aller Kern-Aufrufe; siehe 1.2).
     - Mehr Umbau als B ohne mehr Erzwingung.
 - **D) Eigene Steuerschicht je Bildschirm** (Controller/ViewModel, `Screen` nur Ansicht).
   - **Vorteile:**

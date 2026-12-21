@@ -1,3 +1,4 @@
+using EishockeyManager.Core;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens;
@@ -9,8 +10,8 @@ public class ScreenTransitionTests
 {
     private sealed class Blank(ScreenHost host) : Screen(host)
     {
-        public override void Update(InputState input) { }
-        public override void Draw(Surface surface) { }
+        public override void Update(InputState input, GameActions actions) { }
+        public override void Draw(Surface surface, GameView view) { }
     }
 
     private static readonly ScreenHost Host = new(null!);

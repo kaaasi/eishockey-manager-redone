@@ -7,23 +7,23 @@ public sealed class BankAccount
     /// Offener Kredit in Drittel-DM (positiv = Schulden bei der Bank). [ORIGINAL] Darlehensliste 965B+0x19B + 4 · 4, negativer
     /// Saldo, 32 Bit Drittel-DM.
     /// </summary>
-    public long CreditThirds { get; set; }
+    public long CreditThirds { get; internal set; }
 
     /// <summary>Guthaben auf dem Sparbuch in Drittel-DM ([ORIGINAL] positiver Saldo desselben Felds).</summary>
-    public long SavingsThirds { get; set; }
+    public long SavingsThirds { get; internal set; }
 
     /// <summary>Offener Kredit in DM (<see cref="CreditThirds"/> / 3, gegen null abgeschnitten); Setzen nimmt ganze DM.</summary>
     public long Credit
     {
         get => FinanceRules.ToMarks(CreditThirds);
-        set => CreditThirds = value * FinanceRules.ThirdsPerMark;
+        internal set => CreditThirds = value * FinanceRules.ThirdsPerMark;
     }
 
     /// <summary>Sparbuch in DM (<see cref="SavingsThirds"/> / 3); Setzen nimmt ganze DM.</summary>
     public long Savings
     {
         get => FinanceRules.ToMarks(SavingsThirds);
-        set => SavingsThirds = value * FinanceRules.ThirdsPerMark;
+        internal set => SavingsThirds = value * FinanceRules.ThirdsPerMark;
     }
 
     /// <summary>Saldo bei der Bank in Drittel-DM: Sparbuch minus Kredit ([ORIGINAL] ein Feld, 965B+0x19B + 4 · 4).</summary>
@@ -47,13 +47,13 @@ public sealed class ManagerLoan
     public required int Borrower { get; init; }
 
     /// <summary>Offener Betrag in Drittel-DM ([ORIGINAL] Darlehensliste 965B+0x19B + 4 · i, 32 Bit Drittel-DM).</summary>
-    public long AmountThirds { get; set; }
+    public long AmountThirds { get; internal set; }
 
     /// <summary>Offener Betrag in DM (<see cref="AmountThirds"/> / 3); Setzen nimmt ganze DM.</summary>
     public long Amount
     {
         get => FinanceRules.ToMarks(AmountThirds);
-        set => AmountThirds = value * FinanceRules.ThirdsPerMark;
+        internal set => AmountThirds = value * FinanceRules.ThirdsPerMark;
     }
 }
 

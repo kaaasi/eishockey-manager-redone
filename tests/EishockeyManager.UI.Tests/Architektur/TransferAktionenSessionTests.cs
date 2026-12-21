@@ -43,9 +43,9 @@ public sealed class TransferAktionenSessionTests
     public void Kauf_GebotUndVertragUeberSession()
     {
         var (host, screen) = Open(NewGame());
-        var i = ComputerListing(host.Game!);
+        var i = ComputerListing(host.View.Game);
         Assert.True(i >= 0);
-        var player = host.Game!.TransferMarket.Listings[i].Player;
+        var player = host.View.Game.TransferMarket.Listings[i].Player;
 
         NoAction(host, Click(TransferScreen.EntryBuy(i)));
         Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);
@@ -69,7 +69,7 @@ public sealed class TransferAktionenSessionTests
         for (var seed = 1; seed <= 200; seed++)
         {
             var (host, screen) = Open(NewGame(seed));
-            var i = ComputerListing(host.Game!);
+            var i = ComputerListing(host.View.Game);
             if (i < 0)
                 continue;
             NoAction(host, Click(TransferScreen.EntryLoan(i)));
@@ -78,16 +78,16 @@ public sealed class TransferAktionenSessionTests
             if (screen.Dialog?.Kind != TransferDialog.DialogKind.Subsidy)
                 continue;
 
-            var money = host.Game!.ActiveManager.Money;
+            var money = host.View.Game.ActiveManager.Money;
             if (accept)
             {
                 OneAction(host, Confirm(screen.Dialog));
-                Assert.True(host.Game!.ActiveManager.Money > money);
+                Assert.True(host.View.Game.ActiveManager.Money > money);
             }
             else
             {
                 NoAction(host, Cancel(screen.Dialog));
-                Assert.Equal(money, host.Game!.ActiveManager.Money);
+                Assert.Equal(money, host.View.Game.ActiveManager.Money);
             }
             Assert.Null(screen.Dialog);
             return;
@@ -105,13 +105,13 @@ public sealed class TransferAktionenSessionTests
         OneAction(host, SquadRow(host, player), changes: false); // Anklicken prüft das unaufgeforderte Angebot (0x46E04)
         Assert.Equal(TransferDialog.DialogKind.Sale, screen.Dialog?.Kind);
         OneAction(host, Press(Key.Enter));
-        var i = IndexOf(host.Game!, l => l.Player.Id == player.Id);
+        var i = IndexOf(host.View.Game, l => l.Player.Id == player.Id);
         Assert.True(i >= 0);
         Assert.DoesNotContain(OwnClub(host).Players, p => p.Id == player.Id);
 
         OneAction(host, Click(TransferScreen.EntryBuy(i))); // ohne Gebot: zurück in den Kader
         Assert.Contains(OwnClub(host).Players, p => p.Id == player.Id);
-        Assert.True(IndexOf(host.Game!, l => l.Player.Id == player.Id) < 0);
+        Assert.True(IndexOf(host.View.Game, l => l.Player.Id == player.Id) < 0);
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public sealed class TransferAktionenSessionTests
     public void Behalten_AltstandUeberSession()
     {
         var (host, screen) = Open(NewGame());
-        var game = host.Game!;
+        var game = host.View.Game;
         var player = Sellable(host);
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.ActiveManager, player));
         OwnClub(host).Players.Add(player); // Altstand: weiter im Kader
@@ -133,7 +133,7 @@ public sealed class TransferAktionenSessionTests
         Assert.Same(listing, screen.Dialog?.Listing);
         OneAction(host, Cancel(screen.Dialog!));
 
-        Assert.Null(host.Game!.TransferMarket.ListingOf(player));
+        Assert.Null(host.View.Game.TransferMarket.ListingOf(player));
         Assert.Contains(OwnClub(host).Players, p => p.Id == player.Id);
     }
 
@@ -161,8 +161,8 @@ public sealed class TransferAktionenSessionTests
         Assert.Same(bid, screen.Dialog?.Bid);
 
         OneAction(host, accept ? Confirm(screen.Dialog!) : Cancel(screen.Dialog!));
-        Assert.DoesNotContain(bid, host.Game!.TransferMarket.Bids);
-        Assert.Equal(!accept, host.Game.TransferMarket.Listings.Any(l => l.Player == player));
+        Assert.DoesNotContain(bid, host.View.Game.TransferMarket.Bids);
+        Assert.Equal(!accept, host.View.Game.TransferMarket.Listings.Any(l => l.Player == player));
     }
 
     /// <summary>Talentsuche: der Knopf öffnet das Fenster (keine Aktion), die Bestätigung startet die Suche (eine Aktion).</summary>
@@ -170,13 +170,13 @@ public sealed class TransferAktionenSessionTests
     public void Talentsuche_UeberSession()
     {
         var (host, screen) = Open(NewGame());
-        Assert.Null(host.Game!.Finance(host.Game.ActiveManager).TalentSearch);
+        Assert.Null(host.View.Game.Finance(host.View.Game.ActiveManager).TalentSearch);
 
         NoAction(host, Click(TransferScreen.TalentButton));
         Assert.Equal(TransferDialog.DialogKind.Talent, screen.Dialog?.Kind);
         OneAction(host, Confirm(screen.Dialog!));
 
-        Assert.NotNull(host.Game!.Finance(host.Game.ActiveManager).TalentSearch);
+        Assert.NotNull(host.View.Game.Finance(host.View.Game.ActiveManager).TalentSearch);
     }
 
     /// <summary>Unaufgefordertes Angebot: Anklicken (Höhe würfeln, Kennzeichen löschen) und „Verkaufen“ je eine Aktion.</summary>
@@ -184,7 +184,7 @@ public sealed class TransferAktionenSessionTests
     public void Angebot_UeberSession()
     {
         var (host, screen) = Open(NewGame());
-        var game = host.Game!;
+        var game = host.View.Game;
         var player = Sellable(host);
         player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.IsClubManaged(c.Index));
         var money = game.ActiveManager.Money;
@@ -195,7 +195,7 @@ public sealed class TransferAktionenSessionTests
         OneAction(host, Confirm(screen.Dialog!));
 
         Assert.DoesNotContain(OwnClub(host).Players, p => p.Id == player.Id);
-        Assert.True(host.Game!.ActiveManager.Money > money);
+        Assert.True(host.View.Game.ActiveManager.Money > money);
     }
 
     /// <summary>Gebot auf den Markt-Platz eines anderen Managers: Gebot (Frage an den Verkäufer) und Antwort je eine Aktion.</summary>
@@ -220,6 +220,6 @@ public sealed class TransferAktionenSessionTests
         if (accept)
             Assert.Contains(OwnClub(host).Players, p => p.Id == player.Id); // Leihe
         else
-            Assert.True(TransferMarket.IsLocked(host.Game!, host.Game!.ActiveManager, listing));
+            Assert.True(TransferMarket.IsLocked(host.View.Game, host.View.Game.ActiveManager, listing));
     }
 }

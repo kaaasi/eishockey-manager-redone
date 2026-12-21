@@ -46,7 +46,7 @@ public sealed class HistoryScreen : Screen
     public HistoryScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
     private IReadOnlyList<ManagerSeasonHistory> Seasons =>
-        Host.Game is { } game ? game.ManagerHistory(game.CurrentManager) : [];
+        Host.View.GameOrNull is { } game ? game.ManagerHistory(game.CurrentManager) : [];
 
     /// <summary>Angezeigte Saison (Index in <see cref="GameState.ManagerHistory"/>), zu Beginn die letzte.</summary>
     public int Index => _index < 0 ? Seasons.Count - 1 : _index;

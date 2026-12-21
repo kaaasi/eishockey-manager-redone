@@ -73,7 +73,7 @@ public class InfoFileAndRankCurveTests
         d.PlayMatchDay();
         d.PlayMatchDay();
         d.Frame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var own = game.RankHistory(NationalMenu.Team(game));
         var step = RankCurve.Step(own.Count);
         var end = RankCurve.Points(own)[^1];
@@ -160,16 +160,16 @@ public class InfoFileAndRankCurveTests
     {
         var d = MainMenu();
         // Zustandsreinheit über den Abdruck des ganzen Spielzustands statt nur des Datums.
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
         d.Click(319, 0);
         var screen = Assert.IsType<InfoFileScreen>(d.Host.Current);
         Assert.Equal(2, screen.PageCount); // Original-infofile: 1153 Byte, 34 Zeilen
         d.Click(100, 100);
         Assert.IsType<InfoFileScreen>(d.Host.Current);
-        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!));
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
         d.Click(100, 100);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!));
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
     }
 
     [GameDataFact]

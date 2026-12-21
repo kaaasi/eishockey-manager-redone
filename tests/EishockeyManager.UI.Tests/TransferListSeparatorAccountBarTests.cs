@@ -23,7 +23,7 @@ public class TransferListSeparatorAccountBarTests
         d.StartNewGame();
         d.OpenTile("Transfer");
         Assert.IsType<TransferScreen>(d.Host.Current);
-        Assert.True(d.Host.Game!.TransferMarket.Listings.Count >= 4);
+        Assert.True(d.Host.View.Game.TransferMarket.Listings.Count >= 4);
         d.Move(100, 100); // Maus im Kader, kein Eintrag markiert
         var s = d.Surface;
         const int entry = 2;
@@ -64,7 +64,7 @@ public class TransferListSeparatorAccountBarTests
         d.StartNewGame();
         d.OpenTile("Transfer");
         Assert.IsType<TransferScreen>(d.Host.Current);
-        Assert.NotEmpty(d.Host.Game!.TransferMarket.Listings);
+        Assert.NotEmpty(d.Host.View.Game.TransferMarket.Listings);
         d.Move(100, 100); // Maus im Kader, kein Eintrag markiert
         var s = d.Surface;
         const int y = 36;

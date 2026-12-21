@@ -63,7 +63,7 @@ internal static class ManagerScenarios
     {
         d.StartNewGame();
         d.OpenTile("Stadion");
-        var game = d.Host.Game!;
+        var game = d.Game;
         d.Move(1, 239); d.Save("01_stadion_start");
         d.Move(45, 135); d.Save("02_hinweis_gastronomie");
         d.Click(45, 135); d.Save("03_imbissbude");
@@ -108,7 +108,7 @@ internal static class ManagerScenarios
     {
         d.StartNewGame();
         d.Move(1, 1); d.Save("01_leiste_leer");
-        var game = d.Host.Game!;
+        var game = d.Game;
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
         game.StartConstruction(me, Core.StadiumProject.Feature, Core.StadiumFeature.Anzeigetafel, 1);

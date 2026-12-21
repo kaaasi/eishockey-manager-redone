@@ -50,7 +50,7 @@ public sealed class DebCupDrawScreen : Screen
 
     /// <summary>Plätze der Anzeige: feste Belegung oder die Ziehung der laufenden Runde.</summary>
     public IReadOnlyList<int?> Slots =>
-        _slots ?? Host.Game?.DebCup?.Draw.Select(c => (int?)c).ToList() ?? [];
+        _slots ?? Host.View.GameOrNull?.DebCup?.Draw.Select(c => (int?)c).ToList() ?? [];
 
     /// <summary>Oberkante des Streifens von Platz <paramref name="slot"/> bei <paramref name="count"/> Plätzen.</summary>
     public static (int X, int Y) SlotPosition(int slot, int count) =>

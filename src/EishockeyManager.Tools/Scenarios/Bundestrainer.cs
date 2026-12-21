@@ -21,7 +21,7 @@ internal static class BundestrainerScenarios
     private static void Mode4Coach(ScreenDriver d)
     {
         d.StartNewGame(clubIndex: 2);
-        var game = d.Host.Game!;
+        var game = d.Game;
         for (var guard = 0; !game.NationalTurn; guard++)
         {
             if (guard > 400 || game.Phase is not (SeasonPhase.Running or SeasonPhase.ClubSeasonOver))

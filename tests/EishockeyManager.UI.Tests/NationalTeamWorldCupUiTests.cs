@@ -58,7 +58,7 @@ public class NationalTeamWorldCupUiTests
         Assert.Equal(players, coach.Squad.Count);
 
         var d = FlowTests.CreateDriver();
-        d.Host.Game = game;
+        d.Host.Start(game);
         var menu = new MainMenuScreen(d.Host);
         d.Host.Show(menu);
         d.Frame();

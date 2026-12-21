@@ -56,7 +56,7 @@ public class FinanceAmountBarTests
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "M1", Head = 1, ClubIndex = 14 });
         var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         d.OpenTile("Finanzen");

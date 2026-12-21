@@ -10,7 +10,7 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// </summary>
 public sealed class ManagerAktionenSessionTests
 {
-    private static Sponsoring Ads(ScreenHost host) => host.Game!.Ads(host.Game.ActiveManager);
+    private static Sponsoring Ads(ScreenHost host) => host.View.Game.Ads(host.View.Game.ActiveManager);
 
     private static (ScreenHost Host, AdvertisingScreen Screen) Advertising()
     {
@@ -84,7 +84,7 @@ public sealed class ManagerAktionenSessionTests
     public void Stadion_AusbauUeberSession(bool yes)
     {
         var (host, back) = Host();
-        host.Game!.ActiveManager.Money = 5_000_000;
+        host.View.Game.ActiveManager.Money = 5_000_000;
         var screen = new StadiumScreen(host, back);
         host.Show(screen);
 
@@ -96,7 +96,7 @@ public sealed class ManagerAktionenSessionTests
         OneAction(host, Click(yes ? StadiumScreen.YesButton : StadiumScreen.NoButton), changes: yes);
 
         Assert.False(screen.AsksConfirmation);
-        var stadium = host.Game!.Finance(host.Game.ActiveManager).Stadium;
+        var stadium = host.View.Game.Finance(host.View.Game.ActiveManager).Stadium;
         Assert.Equal(yes, stadium.IsUnderConstruction(StadiumProject.Feature, StadiumFeature.Kuehlanlage));
         if (!yes)
         {
@@ -112,7 +112,7 @@ public sealed class ManagerAktionenSessionTests
     public void Posteingang_AntwortUeberSession(bool yes)
     {
         var (host, back) = Host();
-        var game = host.Game!;
+        var game = host.View.Game;
         var question = game.RequestLoan(1, 0, 10_000)!;
         var money = game.Managers[0].Money;
         var screen = new InboxScreen(host, back);
@@ -122,6 +122,6 @@ public sealed class ManagerAktionenSessionTests
         OneAction(host, Click(yes ? InboxScreen.YesButton(0) : InboxScreen.NoButton(0)));
 
         Assert.True(question.Done);
-        Assert.Equal(yes, host.Game!.Managers[0].Money < money);
+        Assert.Equal(yes, host.View.Game.Managers[0].Money < money);
     }
 }

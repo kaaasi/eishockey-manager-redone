@@ -33,7 +33,7 @@ internal static class Live
     private static void LiveSpiel(ScreenDriver d)
     {
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)
             d.Frame();
@@ -66,7 +66,7 @@ internal static class Live
     private static void Eingriff(ScreenDriver d)
     {
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)
             d.Frame();
@@ -92,8 +92,8 @@ internal static class Live
     private static void Torszene(ScreenDriver d)
     {
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 60;
-        d.Host.Game!.Options.LiveMode = 1;
+        d.Game.Options.MatchSpeed = 60;
+        d.Game.Options.LiveMode = 1;
         d.NextDay();
         for (var i = 0; i < 200_000 && d.Host.Current is not GoalSceneScreen; i++)
         {
@@ -135,7 +135,7 @@ internal static class Live
     private static void Spielende(ScreenDriver d)
     {
         d.StartNewGame();
-        d.Host.Game!.Setup.Managers[0].Level = 1; // ohne Bestenliste: gleich „Das wars...“
+        d.Game.Setup.Managers[0].Level = 1; // ohne Bestenliste: gleich „Das wars...“
         d.Host.Show(new SeasonEndGameOverScreen(d.Host, null, null));
         d.Move(319, 239); d.Save("01_das_wars");
     }

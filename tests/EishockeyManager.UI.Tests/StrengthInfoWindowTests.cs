@@ -28,7 +28,7 @@ public class StrengthInfoWindowTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.OpenTile("Stärken 1. Liga");
         var screen = Assert.IsType<StrengthScreen>(d.Host.Current);
         var before = StateFingerprint.Of(game);

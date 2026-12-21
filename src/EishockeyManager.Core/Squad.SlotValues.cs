@@ -81,10 +81,10 @@ public sealed partial class Player
     /// A714); der Kaderplatz übernimmt den Poolwert erst, wenn er neu angelegt wird (0x42EC9). Spieler ohne Kaderplatz (Computervereine,
     /// freie Poolplätze) tragen den Poolwert direkt in <see cref="Condition"/>.
     /// </summary>
-    public int? PoolCondition { get; set; }
+    public int? PoolCondition { get; internal set; }
 
     /// <summary>Technik im Poolsatz (Pool +0x16), wenn sie von der des Kaderplatzes (+0x11) abweicht; sonst null (wie <see cref="PoolCondition"/>).</summary>
-    public int? PoolTechnique { get; set; }
+    public int? PoolTechnique { get; internal set; }
 
     /// <summary>
     /// Eingespielte Reihe am Kaderplatz (+0x02, A093): 1 … 4 wie die Reihe der Aufstellung (+0x15 ohne Sturmbit), 0 = keine. Gewürfelt
@@ -92,7 +92,7 @@ public sealed partial class Player
     /// Datei 0x09A65–0x09A8A). [ORIGINAL] Ein neuer Kaderplatz beginnt mit 0 (memset 0x42E3A), der Kauf von einem Manager übernimmt den
     /// Wert (Datei 0x478C4); der Saisonwechsel lässt ihn stehen (Datei 0x27A0C–0x27AA8, A088).
     /// </summary>
-    public int PlayedLine { get; set; }
+    public int PlayedLine { get; internal set; }
 
     /// <summary>Kondition und Technik des Poolsatzes (Pool +0x15/+0x16).</summary>
     public (int Condition, int Technique) PoolStrengths => (PoolCondition ?? Condition, PoolTechnique ?? Technique);

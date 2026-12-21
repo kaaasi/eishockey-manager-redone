@@ -18,7 +18,7 @@ public sealed partial class GameState
     /// (DGROUP 0xA055, Manager-Satz 4) gutgeschrieben, nicht dem Vereinskonto des Managers; Freundschaftsspiele
     /// werden von dort bezahlt (0x3BFC4). Ein Rest bleibt für den nächsten Amtsantritt stehen.
     /// </summary>
-    public long NationalAccount { get; set; }
+    public long NationalAccount { get; internal set; }
 
     /// <summary>
     /// Buchungen auf dem <see cref="NationalAccount"/> (Etat, Freundschaftsspiele), älteste zuerst. Die Summe ist der

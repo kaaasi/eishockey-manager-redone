@@ -32,8 +32,8 @@ public sealed class FinanceBookScreen : Screen
 
     public override void Draw(Surface s, GameView view)
     {
-        // Der Bildschirm darunter über den Übergangsweg, damit er gleich zeichnet, ob er schon umgestellt ist oder nicht.
-        _back.Draw(s);
+        // Der Bildschirm darunter mit derselben Lesesicht.
+        _back.Draw(s, view);
         var game = view.Game;
         var book = game.Finance(game.ActiveManager).Book;
         var mini = Assets.Mini;

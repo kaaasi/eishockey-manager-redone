@@ -51,11 +51,11 @@ public class ZahlenspaltenTests
         return d;
     }
 
-    private static int SquadSize(ScreenDriver d) => d.Host.Game!.Clubs[d.Host.Game.Managers[0].ClubIndex].Players.Count;
+    private static int SquadSize(ScreenDriver d) => d.Host.View.Game.Clubs[d.Host.View.Game.Managers[0].ClubIndex].Players.Count;
 
     private static Func<int, bool> Goalies(ScreenDriver d)
     {
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var rows = Screens.Team.TeamUi.Rows(game.Clubs[game.Managers[0].ClubIndex]);
         return row => row < rows.Count && rows[row].Role == Formats.PlayerRole.Goalkeeper;
     }
@@ -111,7 +111,7 @@ public class ZahlenspaltenTests
     {
         var d = Open("Paarungen 1. Liga");
         var screen = Assert.IsType<LeaguePairingsScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var flow = new Assets(TestGameData.Load()).Flow;
         var page = screen.Page!;
         Assert.NotEmpty(page.Rows);

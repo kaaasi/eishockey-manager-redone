@@ -103,7 +103,7 @@ public class WeltkugelDosboxTests
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         Assert.True(game.NationalCoachMenu);
         Assert.Equal(HighscoreRules.WorldOnlyKey, HighscoreRules.Key(game.Setup));
@@ -130,7 +130,7 @@ public class WeltkugelDosboxTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.Empty(game.WorldCup!.KnockoutPairings(0));
         var state = StateFingerprint.Of(game);
         d.Host.Show(new WorldCupKnockoutScreen(d.Host, d.Host.Current!));
@@ -172,7 +172,7 @@ public class WeltkugelDosboxTests
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.NotNull(game.NationalCoach);
         game.AutoNominate();
 
@@ -267,7 +267,7 @@ public class WeltkugelDosboxTests
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.AutoNominate();
         foreach (var m in game.NationalCoach!.Squad)
             m.Player.Energy = 60;

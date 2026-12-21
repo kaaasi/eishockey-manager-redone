@@ -21,7 +21,7 @@ public class LiveSpectatorTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 0;
         var manager = game.ActiveManager;
         for (var day = 0; day < 40; day++)

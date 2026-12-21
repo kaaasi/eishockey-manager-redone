@@ -76,7 +76,7 @@ public class TileLockTests
         var data = TestGameData.Load();
         var setup = new GameSetup { Duration = GameDuration.EineSaison };
         setup.Managers.Add(new ManagerSetup { Name = "LetsShow", Head = 3, ClubIndex = 42 });
-        d.Host.Game = NewGame.Create(Formats.ClubDatabase.Load(data), setup, 1993);
+        d.Host.Start(NewGame.Create(Formats.ClubDatabase.Load(data), setup, 1993));
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
 

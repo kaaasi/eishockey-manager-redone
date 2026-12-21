@@ -26,7 +26,7 @@ public class NationalScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.AppointNationalCoach(game.Managers[0]);
         return (d, game);
     }

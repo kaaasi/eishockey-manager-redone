@@ -27,8 +27,8 @@ public class OpponentWindowWorldCupTests
 
     private sealed class Dummy(ScreenHost host) : Screen(host)
     {
-        public override void Update(InputState input) { }
-        public override void Draw(Surface surface) { }
+        public override void Update(InputState input, GameActions actions) { }
+        public override void Draw(Surface surface, GameView view) { }
     }
 
     private static InputState Click(int x, int y) => new() { MouseX = x, MouseY = y, LeftClick = true };
@@ -41,14 +41,14 @@ public class OpponentWindowWorldCupTests
     public void WorldCupTable_RowClick_OpensWindowForThatNation()
     {
         var game = Synthetic();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         var screen = new WorldCupScreen(host, menu);
         host.Show(screen);
-        screen.Update(Click(5, 42 + 28 * 2 + 1));
+        screen.Update(Click(5, 42 + 28 * 2 + 1), host.Actions);
         Assert.Same(screen, host.Current);
         Assert.Equal(screen.Group!.Table(game.Clubs)[2].Club.Index, screen.Info.Club);
-        screen.Update(new InputState { RightClick = true });
+        screen.Update(new InputState { RightClick = true }, host.Actions);
         Assert.False(screen.Info.Visible);
         Assert.Same(screen, host.Current);
     }
@@ -145,7 +145,7 @@ public class OpponentWindowWorldCupTests
     {
         var d = ScreenDriver.Create(TestGameData.Load());
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = Core.SaveGame.Save(game);
         var screen = new WorldCupScreen(d.Host, new MainMenuScreen(d.Host));
         d.Host.Show(screen);

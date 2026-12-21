@@ -18,7 +18,7 @@ public class AdvertisingPanelOriginalTests
         d.StartNewGame();
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         return (d, screen, game, game.ActiveManager);
     }
 

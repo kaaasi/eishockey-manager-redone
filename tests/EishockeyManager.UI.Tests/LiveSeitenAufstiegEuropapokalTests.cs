@@ -30,7 +30,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
 
     private static (ScreenHost Host, Screen Menu) Host(GameState game)
     {
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
         return (host, menu);
@@ -220,7 +220,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         var first = SeasonCalendar.DaysOf(DayEvents.EuropeanCup)[0];
         while (game.CurrentDay < first - 1 && game.Phase == SeasonPhase.Running)
             game.Continue();
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         for (var guard = 0; guard < 20000; guard++)
@@ -234,7 +234,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
             else
                 d.Frame();
         }
-        throw new InvalidOperationException($"kein Live-Termin {competition}, Tag {d.Host.Game!.CurrentDay}");
+        throw new InvalidOperationException($"kein Live-Termin {competition}, Tag {d.Host.View.Game.CurrentDay}");
     }
 
     /// <summary>
@@ -246,7 +246,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     public void EuropeanCupDay_PagesWithRunningScore()
     {
         var (d, live) = LiveDay(MatchCompetition.EuropeanCup, o => (o.ShowEuropeanCup, o.Reports[0]) = (true, true));
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var match = live.Session.Day!.MatchOf(game.Managers[0].ClubIndex)!;
         var seen = new List<int>();
         for (var i = 0; i < 200000 && !live.Done; i++)
@@ -284,7 +284,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
                         Assert.False(page.Cell(r, 0, leg)?.IsDate ?? false);
                 // je Termin zwei Spiele zu je 2 + 2 Punkten (Plus- und Minuspunkte)
                 Assert.Equal(8 * (g + (minute >= 60 ? 1 : 0)), page.Standings!.Sum(r => r.PointsPlus + r.PointsMinus));
-                page.Draw(d.Surface);
+                page.Draw(d.Surface, d.Host.View);
                 d.RightClick(5, 5);
             }
             else if (live.ShowingPage)

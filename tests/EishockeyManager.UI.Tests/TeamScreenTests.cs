@@ -18,7 +18,7 @@ public class TeamScreenTests
         d.OpenTile("Aufstellung");
         Assert.IsType<LineupScreen>(d.Host.Current);
 
-        var club = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex];
+        var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
         var rows = club.SortedPlayers.ToList();
         var reserveGoalie = rows.Take(2).Single(p => club.Lineup.Goalkeeper != p);
         var row = rows.IndexOf(reserveGoalie);
@@ -54,7 +54,7 @@ public class TeamScreenTests
         d.StartNewGame();
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
-        var club = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex];
+        var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
         var first = club.SortedPlayers.First();
 
         d.Click(60, ContractsScreen.FirstRowY + 2);
@@ -84,7 +84,7 @@ public class TeamScreenTests
         d.StartNewGame();
         d.OpenTile("Taktik");
         var screen = Assert.IsType<TacticsScreen>(d.Host.Current);
-        var t = d.Host.Game!.Clubs[d.Host.Game.ActiveManager.ClubIndex].Tactics;
+        var t = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex].Tactics;
 
         // Feld bei AUTOM. gesperrt (Startwert 0, A180)
         var grund = TacticsScreen.SituationArrows(ScoreSituation.Base, attack: false);
@@ -135,7 +135,7 @@ public class TeamScreenTests
         d.StartNewGame();
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var listing = game.TransferMarket.Listings[0];
@@ -221,7 +221,7 @@ public class TeamScreenTests
         Assert.Equal(12_400, plan.WeeklyCost); // Oberliga wie im Video
 
         // Zurück, zwei Spieltage: Kosten werden je Trainingstag abgebucht
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         long Training() => game.Finance(game.ActiveManager).Book.Current(FinanceCategory.Training);
         var before = Training();
         d.RightClick(160, 120);

@@ -39,7 +39,7 @@ public class NewsBarDosboxTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         // B07: Text wie die Meldung des Originals („$ ist an $^interessiert.^“, Datei 0x19787), ohne Umbruch des Remakes.
@@ -65,7 +65,7 @@ public class NewsBarDosboxTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         var empty = new Surface();
@@ -86,7 +86,7 @@ public class NewsBarDosboxTests
     {
         var s = new Surface();
         s.Palette = d.Host.Assets.Palette;
-        NewsBar.Draw(s, d.Host.Assets, d.Host.Game!);
+        NewsBar.Draw(s, d.Host.Assets, d.Host.View.Game);
         return s;
     }
 
@@ -100,7 +100,7 @@ public class NewsBarDosboxTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         game.Notify(me, "EC HEDOS MÜNCHEN ist an SCHIFFL interessiert.");
@@ -122,7 +122,7 @@ public class NewsBarDosboxTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         var empty = Draw(d);

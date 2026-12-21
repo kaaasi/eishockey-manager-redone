@@ -16,7 +16,7 @@ internal static class WettbewerbeGegnerFenster
     private static void Window(ScreenDriver d)
     {
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Game;
         var menu = new MainMenuScreen(d.Host);
         var germanyGroup = game.WorldCup!.Groups.First(g => g.Teams.Contains(NationalTeams.Germany));
         var view = game.WorldCup.Groups.ToList().IndexOf(germanyGroup);

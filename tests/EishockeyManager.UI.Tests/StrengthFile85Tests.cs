@@ -34,7 +34,7 @@ public class StrengthFile85Tests
     {
         var d = FlowTests.CreateDriver();
         var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE85.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
-        d.Host.Game = result.Game ?? throw new InvalidOperationException(result.Error);
+        d.Host.Start(result.Game ?? throw new InvalidOperationException(result.Error));
         var screen = new StrengthScreen(d.Host, new MainMenuScreen(d.Host), League.Oberliga);
         var names = screen.Rows.Select(r => r.Club.Name).ToList();
         var wolfsburg = names.IndexOf("ESC WOLFSBURG");
@@ -54,7 +54,7 @@ public class StrengthFile85Tests
         var d = FlowTests.CreateDriver();
         var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE85.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
         var game = result.Game ?? throw new InvalidOperationException(result.Error);
-        d.Host.Game = game;
+        d.Host.Start(game);
         var page = new LeaguePairingsScreen(d.Host, new MainMenuScreen(d.Host), League.Oberliga).Page!;
         int RankOf(string name)
         {

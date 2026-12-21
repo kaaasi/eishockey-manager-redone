@@ -8,7 +8,7 @@ public sealed partial class Club
     /// Ligaspieltag (Wettbewerbscode DGROUP 0xD0C2 = 7); Datei 0x5647A–0x56497 setzt die Werte der Vereine 0–63 nach den
     /// Prämien des Saisonendes auf 0.
     /// </summary>
-    public int LeaguePenaltyMinutes { get; set; }
+    public int LeaguePenaltyMinutes { get; internal set; }
 }
 
 /// <summary>Zeile der Fair-Play-Tabelle: Platz, Verein, Strafminuten und Ligaspiele.</summary>

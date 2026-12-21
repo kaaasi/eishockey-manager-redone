@@ -13,7 +13,7 @@ public class WorldCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Tabelle WM"); // „Paarungen → WM“ ist jetzt die Paarungsansicht
@@ -49,7 +49,7 @@ public class WorldCupScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var flags = Enumerable.Range(NationalTeams.First, 12).Select(i => d.Host.Game!.Clubs[i].LogoGraphic).ToList();
+        var flags = Enumerable.Range(NationalTeams.First, 12).Select(i => d.Host.View.Game.Clubs[i].LogoGraphic).ToList();
         Assert.All(flags, f => Assert.NotNull(f));
         Assert.Equal(12, flags.Distinct().Count());
     }

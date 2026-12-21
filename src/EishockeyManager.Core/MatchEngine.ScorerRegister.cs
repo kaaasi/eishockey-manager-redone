@@ -19,7 +19,7 @@ namespace EishockeyManager.Core;
 public sealed class ScorerRegister
 {
     /// <summary>DGROUP 0xE2A7: Kaderplatz des zuletzt gewählten Schützen.</summary>
-    public int Slot { get; set; }
+    public int Slot { get; internal set; }
 }
 
 /// <summary>Tor eines Vereins ohne eigenen Managersatz, das 0x541D9 einem freien Managersatz gutschreibt (<see cref="ScorerRegister"/>).</summary>

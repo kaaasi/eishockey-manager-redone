@@ -95,7 +95,7 @@ public sealed class HighscoreStore
     /// </summary>
     public HighscoreTable? Record()
     {
-        if (_host.Game is not { } game || HighscoreRules.Key(game.Setup) is not { } key)
+        if (_host.View.GameOrNull is not { } game || HighscoreRules.Key(game.Setup) is not { } key)
             return null;
         var table = Load(key);
         HighscoreRules.Update(table, game, SessionStamp);
@@ -109,7 +109,7 @@ public sealed class HighscoreStore
     /// </summary>
     public HighscoreTable? RecordSeasonChange(IReadOnlyList<HighscoreEntry> entries)
     {
-        if (_host.Game is not { } game || HighscoreRules.Key(game.Setup) is not { } key || entries.Count == 0)
+        if (_host.View.GameOrNull is not { } game || HighscoreRules.Key(game.Setup) is not { } key || entries.Count == 0)
             return null;
         var table = Load(key);
         foreach (var entry in entries)
@@ -174,7 +174,7 @@ public sealed class HighscoreScreen : Screen
     {
         _back = back;
         _atGameEnd = atGameEnd;
-        _showTitles = host.Game is not { WorldOnly: true };
+        _showTitles = host.View.GameOrNull is not { WorldOnly: true };
         Table = table ?? HighscoreStore.For(host).Record() ?? new HighscoreTable();
     }
 

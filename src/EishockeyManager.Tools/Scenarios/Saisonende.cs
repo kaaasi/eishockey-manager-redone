@@ -16,7 +16,7 @@ internal static class SaisonendeScenarios
     private static void SeasonEnd(ScreenDriver d)
     {
         d.StartNewGame(clubIndex: 5); // KÖLNER EC wie file46_3
-        var game = d.Host.Game!;
+        var game = d.Game;
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 20000;)
             d.Advance();
         d.Move(0, 239); d.Save("01_ereignisse");

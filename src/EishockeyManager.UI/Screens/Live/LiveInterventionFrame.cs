@@ -39,7 +39,7 @@ internal sealed class LiveInterventionFrame : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        Inner.Update(input);
+        Inner.Update(input, actions);
         var current = Host.Current;
         if (ReferenceEquals(current, this) || current is null || current is LiveInterventionFrame)
             return;
@@ -49,5 +49,5 @@ internal sealed class LiveInterventionFrame : Screen
             Host.Show(new LiveInterventionFrame(Host, _live, current, enterInner: false));
     }
 
-    public override void Draw(Surface surface, GameView view) => Inner.Draw(surface);
+    public override void Draw(Surface surface, GameView view) => Inner.Draw(surface, view);
 }

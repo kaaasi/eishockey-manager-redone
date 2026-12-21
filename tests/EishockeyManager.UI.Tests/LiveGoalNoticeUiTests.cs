@@ -22,7 +22,7 @@ public sealed class LiveGoalNoticeUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var managerClub = game.Managers[0].ClubIndex;
         foreach (var c in game.Clubs.Where(c => c.Index != managerClub && c.League == game.Clubs[managerClub].League))
             game.SetWatchMode(c, evict: false, GameState.WatchGoals);
@@ -47,7 +47,7 @@ public sealed class LiveGoalNoticeUiTests
                             Assert.Equal(live.DisplayMinute, notice.Minute);
                             Assert.Contains(notice, live.Session.PendingNotices);
                         }
-                        live.Draw(d.Surface);
+                        live.Draw(d.Surface, d.Host.View);
                         Assert.Equal(4, d.Surface.Pixels[206 * 320 + 256]);
                         Assert.Equal(0, d.Surface.Pixels[208 * 320 + 258]);
                         scoreSeen |= live.GoalNotice.ScoreShown;

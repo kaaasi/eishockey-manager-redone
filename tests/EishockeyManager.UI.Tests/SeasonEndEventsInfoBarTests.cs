@@ -37,7 +37,7 @@ public class SeasonEndEventsInfoBarTests
         // ersten Ligaspieltag; mit 1994 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1992);
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         // Ranglisten und Einzelprämien laufen über den Pool (0x25E30); dessen
         // Spieler der Computervereine sammeln wie im Original die Tore ihres Vereins (0x5028). Unter 1990–2025 bekommt der
         // Manager keine Prämie mehr; die Probe macht deshalb nach dem letzten Spieltag einen eigenen Feldspieler zum Topscorer
@@ -64,11 +64,11 @@ public class SeasonEndEventsInfoBarTests
         var window = MoneyRow(d.Surface);
 
         var menu = new Surface();
-        new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu);
+        new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
         Assert.NotEqual(MoneyRow(menu), window); // gebuchtes Konto
 
         game.ActiveManager.Money = booked - result.Premium; // nur der Vergleich, kein Spielablauf danach
-        new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu);
+        new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
         Assert.Equal(MoneyRow(menu), window);
         game.ActiveManager.Money = booked;
     }

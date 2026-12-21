@@ -106,8 +106,15 @@ public class TieShootoutScoreTests
                     Assert.NotEqual(m.HomeGoals, m.AwayGoals);
                     var marks = wm.MarksOf(stage, i);
                     // C07: [ORIGINAL] Verlängerungstor eine Marke, Penaltyschießen und Gleichstand im schnellen Weg zwei (Beleg c07_marken.py, re-abweichungen C07).
-                    // Zusatzwurf der ersten Paarung eines Termins bei ungleichem Ergebnis eine Marke (MatchEngine.WorldCupExtraRoll).
-                    Assert.Equal(m.PenaltyWinner is null ? 0 : i == 0 && marks == 1 ? 1 : 2, marks);
+                    // Zusatzwurf der ersten Paarung eines Termins bei ungleichem Ergebnis eine Marke (MatchEngine.WorldCupExtraRoll: nur
+                    // in den ersten Stufen und nur, wenn am Termin noch eine Paarung folgt). Sonst bleibt nur das Penaltyschießen mit zwei.
+                    var extraRoll = i == 0 && stage <= 2 && wm.Knockout[stage].Count > 1;
+                    if (m.PenaltyWinner is null)
+                        Assert.Equal(0, marks);
+                    else if (extraRoll)
+                        Assert.InRange(marks, 1, 2);
+                    else
+                        Assert.Equal(2, marks);
                     if (marks == 2)
                     {
                         marked++;

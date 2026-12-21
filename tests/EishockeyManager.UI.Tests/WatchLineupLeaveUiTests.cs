@@ -18,7 +18,7 @@ public sealed class WatchLineupLeaveUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var before = MatchEngine.ClubFieldValues(club);
         Assert.Equal(before, Parts(MatchEngine.ClubLineupTeamValues(club)));
@@ -50,7 +50,7 @@ public sealed class WatchLineupLeaveUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         club.SetAutoLineup(false); // sonst stellt die Rückkehr ins Menü neu auf (Datei 0x450C6)
         var before = MatchEngine.ClubFieldValues(club);

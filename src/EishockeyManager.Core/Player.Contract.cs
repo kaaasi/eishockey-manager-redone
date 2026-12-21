@@ -29,10 +29,10 @@ public enum ContractNotice
 public sealed partial class Player
 {
     /// <summary>Restlaufzeit des Vertrags in Saisons („2 Jahre“). 0 = Vertrag läuft zum Saisonende aus.</summary>
-    public int ContractYears { get; set; }
+    public int ContractYears { get; internal set; }
 
     /// <summary>Monatliches Gehalt in Drittel-DM ([ORIGINAL] Kaderplatz +0x28, 32 Bit).</summary>
-    public int MonthlySalaryThirds { get; set; }
+    public int MonthlySalaryThirds { get; internal set; }
 
     /// <summary>
     /// Monatliches Gehalt in DM (Spalte WERT, „Monatliches Gehalt des Spielers“): <see cref="MonthlySalaryThirds"/> / 3 wie die
@@ -41,7 +41,7 @@ public sealed partial class Player
     public int MonthlySalary
     {
         get => MonthlySalaryThirds / FinanceRules.ThirdsPerMark;
-        set => MonthlySalaryThirds = checked(value * FinanceRules.ThirdsPerMark);
+        internal set => MonthlySalaryThirds = checked(value * FinanceRules.ThirdsPerMark);
     }
 
     /// <summary>
@@ -49,13 +49,13 @@ public sealed partial class Player
     /// Wert(Gehalt) / 2 (Datei 0x4AA9C, <see cref="Contracts.InsuranceOffer"/>); monatlich mit den Gehältern abgerechnet
     /// (0x3E8DC); Leistung bei Verletzungen <see cref="GameState.PayInsurance"/>.
     /// </summary>
-    public int InsurancePremiumThirds { get; set; }
+    public int InsurancePremiumThirds { get; internal set; }
 
     /// <summary>Versicherungsprämie in DM (<see cref="InsurancePremiumThirds"/> / 3); Setzen nimmt ganze DM.</summary>
     public int InsurancePremium
     {
         get => InsurancePremiumThirds / FinanceRules.ThirdsPerMark;
-        set => InsurancePremiumThirds = checked(value * FinanceRules.ThirdsPerMark);
+        internal set => InsurancePremiumThirds = checked(value * FinanceRules.ThirdsPerMark);
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ public sealed partial class Player
     /// bei einer gescheiterten Verhandlung (die Prämie wird dann zurückgesetzt, 0x4AD54, das Bit nicht). Danach lässt sich die
     /// Versicherung nicht mehr umschalten (0x4AA74).
     /// </summary>
-    public bool InsuranceLocked { get; set; }
+    public bool InsuranceLocked { get; internal set; }
 
     /// <summary>
     /// Versichert (Anzeige „(v)“ hinter der Vertragsdauer, em.exe 0x42410: +0x30 ≠ 0). Setzen ohne bekannte Prämie:
@@ -73,7 +73,7 @@ public sealed partial class Player
     public bool Insured
     {
         get => InsurancePremium > 0;
-        set => InsurancePremium = !value ? 0
+        internal set => InsurancePremium = !value ? 0
             : InsurancePremium > 0 ? InsurancePremium
             : Math.Max(1, MonthlySalary * Contracts.LegacyInsurancePercent / 100);
     }
@@ -82,15 +82,15 @@ public sealed partial class Player
     /// Ausgeliehener Spieler („ (ausgeliehen)“) – am Saisonende zurück zum verleihenden Manager bzw. frei, wenn er vom Markt
     /// (Computerverein) geliehen war (A115).
     /// </summary>
-    public bool OnLoan { get; set; }
+    public bool OnLoan { get; internal set; }
 
-    public PlayerLoan? Loan { get; set; }
+    public PlayerLoan? Loan { get; internal set; }
 
     /// <summary>
     /// Verhandlungssperre in Tagen (Kaderplatz +0x18, Werte 1–99): nach einer gescheiterten Verhandlung random(10, 18)
     /// (<see cref="ContractRules.LockDays"/>), täglich um 1 herunter. 0 = keine Sperre.
     /// </summary>
-    public int NegotiationLock { get; set; }
+    public int NegotiationLock { get; internal set; }
 
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
@@ -100,7 +100,7 @@ public sealed partial class Player
     public Club? UnsolicitedOffer
     {
         get => _unsolicitedOffer;
-        set
+        internal set
         {
             _unsolicitedOffer = value;
             if (value is not null)
@@ -109,10 +109,10 @@ public sealed partial class Player
     }
 
     /// <summary>Ankündigung im letzten Vertragsjahr (nur Spieler der Manager-Vereine), bis zum Saisonwechsel.</summary>
-    public ContractNotice Notice { get; set; }
+    public ContractNotice Notice { get; internal set; }
 
     /// <summary>Bei <see cref="ContractNotice.Offered"/>: angebotene Gesamtlaufzeit („von 1 auf n Jahre“).</summary>
-    public int NoticeYears { get; set; }
+    public int NoticeYears { get; internal set; }
 
     /// <summary>„2 Jahre“, „1 Jahr“.</summary>
     public static string YearsText(int years) => years == 1 ? "1 Jahr" : $"{years} Jahre";

@@ -17,7 +17,7 @@ public class AdvertisingIceBoardTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Stadium.SetLevel(StadiumFeature.Ueberdachung, roof);
         game.Finance(me).Stadium.SetLevel(StadiumFeature.Kuehlanlage, cooling);

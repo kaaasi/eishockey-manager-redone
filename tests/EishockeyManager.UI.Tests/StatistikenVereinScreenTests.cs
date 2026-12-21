@@ -176,7 +176,7 @@ public class StatistikenVereinScreenTests
         var rival = slot.Player;
         (rival.Goals, rival.Games) = (9, 5);
         (own.Goals, own.Games) = (4, 5);
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var screen = new PlayerStatisticsScreen(host, new MainMenuScreen(host));
         host.Show(screen);
 
@@ -195,7 +195,7 @@ public class StatistikenVereinScreenTests
     public void Lineup_RightClickOnName_OpensPlayerData()
     {
         var game = NewGame1();
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var club = game.Clubs[5];
         var lineup = new LineupScreen(host, new MainMenuScreen(host));
         host.Show(lineup);
@@ -213,7 +213,7 @@ public class StatistikenVereinScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var i = 0; i < 3; i++)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)

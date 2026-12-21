@@ -45,7 +45,7 @@ public class SquadStartScreenFindingsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
         var rect = ContractsScreen.DialogRect(24);
         var dialog = new ContractDialog(p, rect, 2, 10_000, 0, () => 0, _ => null, () => null);
@@ -75,7 +75,7 @@ public class SquadStartScreenFindingsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
         var dialog = new ContractDialog(p, ContractsScreen.DialogRect(24), 2, 10_000, 0, () => 0, _ => null, () => null);
         var r = dialog.AcceptButton;
@@ -103,7 +103,7 @@ public class SquadStartScreenFindingsTests
         Assert.Equal(new Rect(2, 29, 165, 71), TransferDialog.OfferBox);
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.OrderByDescending(p => p.Condition + p.Technique)
@@ -168,7 +168,7 @@ public class SquadStartScreenFindingsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan && TransferMarket.CanLeave(club, q));
@@ -185,7 +185,7 @@ public class SquadStartScreenFindingsTests
         var lp = legacyClub.Players.Single(q => q.Id == p.Id);
         Assert.NotNull(legacy.TransferMarket.ListingOf(lp));
 
-        d.Host.Game = legacy;
+        d.Host.Start(legacy);
         d.OpenTile("Transfer");
         Assert.IsType<TransferScreen>(d.Host.Current);
         d.Frame(_ => { });

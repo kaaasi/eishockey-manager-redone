@@ -15,7 +15,7 @@ public class PixelWettbewerbeTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.Season = season;
+        d.Host.View.Game.Season = season;
         d.OpenTile("Tabelle DEB-Pokal");
         d.Frame();
         var screen = Assert.IsType<DebCupGamesScreen>(d.Host.Current);
@@ -161,7 +161,7 @@ public class PixelWettbewerbeTests
         // Saat 1992 statt 1991: Mit der Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder) scheitert die Vorbedingung bei 1991.
         var d = FlowTests.CreateDriver(1992); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)
         {
             Assert.True(guard < 20000, "WM-Endrunde nicht erreicht");

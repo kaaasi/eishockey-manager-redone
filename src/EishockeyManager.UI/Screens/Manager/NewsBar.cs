@@ -52,7 +52,7 @@ public static class NewsBar
     /// <summary>Verarbeitet Klicks auf die Leiste; true, wenn die Eingabe verbraucht wurde.</summary>
     public static bool Update(ScreenHost host, Screen menu, InputState input)
     {
-        var game = host.Game!;
+        var game = host.View.Game;
         if (input.Wheel != 0 && Area.Contains(input.MouseX, input.MouseY))
             return Scroll(game, -Math.Sign(input.Wheel));
         if (!input.LeftClick || !Area.Contains(input.MouseX, input.MouseY))

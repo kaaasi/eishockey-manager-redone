@@ -14,7 +14,7 @@ public class SeasonUiTests
         var d = FlowTests.CreateDriver();
 
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var seenSeasonEnd = 0;
         var seenSummary = 0;
         var guard = 0;
@@ -49,7 +49,7 @@ public class SeasonUiTests
         var d = FlowTests.CreateDriver();
 
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         while (game.Phase == SeasonPhase.Running)
             d.PlayMatchDay();
         Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase);
@@ -64,7 +64,7 @@ public class SeasonUiTests
         var d = FlowTests.CreateDriver();
 
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Setup.Duration = GameDuration.EineSaison;
         var guard = 0;
         var seenSummary = false;
@@ -85,6 +85,6 @@ public class SeasonUiTests
         Assert.IsType<SeasonEndGameOverScreen>(d.Host.Current);
         d.Advance();
         Assert.IsType<TitleScreen>(d.Host.Current);
-        Assert.Null(d.Host.Game);
+        Assert.Null(d.Host.View.GameOrNull);
     }
 }

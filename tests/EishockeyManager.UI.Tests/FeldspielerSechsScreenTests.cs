@@ -48,7 +48,7 @@ public sealed class FeldspielerSechsScreenTests
         var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new NationalLineupScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();
         var closed = Region(d, Sixth);
@@ -71,7 +71,7 @@ public sealed class FeldspielerSechsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var club = TeamUi.OwnClub(d.Host);
+        var club = TeamUi.OwnClub(d.Host.View);
         club.AutoLineupEnabled = false;
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         d.Host.Show(new LineupScreen(d.Host, new MainMenuScreen(d.Host)));

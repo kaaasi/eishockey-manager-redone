@@ -15,14 +15,14 @@ public sealed partial class Player
     /// [REMAKE] Nur Spieler der Manager tragen den Preis (Computervereine haben im Original keinen Kaderplatz); Spielstände
     /// vor Schema 23 kennen ihn nicht (0).
     /// </summary>
-    public long PurchasePrice { get; set; }
+    public long PurchasePrice { get; internal set; }
 
     /// <summary>
     /// Art der letzten Verletzung 0 … 27 (Kaderplatz +0x17, Namen <see cref="InjuryKinds.Names"/>) oder
     /// <see cref="InjuryKinds.Unknown"/>. [ORIGINAL] Datei 0x05B1A schreibt die gezogene Art; die Hinweiszeile 0x41683
     /// zeigt sie bei Status „verletzt“ als „Verletzt.(Art)“ (Versätze 0x3D4–0x421). Die Heilung 0x7C12 lässt das Feld stehen.
     /// </summary>
-    public int InjuryKind { get; set; } = InjuryKinds.Unknown;
+    public int InjuryKind { get; internal set; } = InjuryKinds.Unknown;
 
     /// <summary>Name der Verletzungsart oder null, wenn die Art unbekannt ist.</summary>
     public string? InjuryName => InjuryKinds.Name(InjuryKind);
@@ -32,20 +32,20 @@ public sealed partial class Player
     /// [ORIGINAL] Start random(35, 65) in Datei 0x4907A (<see cref="RollTrend"/>); Eingang des Spielerwerts (0x4A0A7), Anzeige
     /// (Wert − 30) / 13 (0x41AE0), Balken (Wert − 30) · 100 / 38. (F113).
     /// </summary>
-    public int TrendScore { get; set; }
+    public int TrendScore { get; internal set; }
 
     /// <summary>
     /// Steuerbyte der Tendenz, Kaderplatz +0x14: Bits 0–3 Tage bis zum neuen Zug (1 … 13), Bits 4–6 Schritt (1 … 3), Bit 7
     /// Richtung (1 = steigend). [ORIGINAL] gezogen in Datei 0x4907A; gelesen im Tagesablauf 0x07169 (Datei 0x7B64–0x7BF8, siehe
     /// <c>docs/transfer.md</c>) (A134) je Takt angeschlossen (<see cref="GameState.AdvanceTrend"/>).
     /// </summary>
-    public int TrendControl { get; set; }
+    public int TrendControl { get; internal set; }
 
     /// <summary>
     /// Übertrag für <see cref="GamesForClub"/>: Spiele beim jetzigen Verein aus abgelaufenen Saisons, vermindert um die Spiele, die
     /// <see cref="Games"/> beim Eintritt schon zählte (kann innerhalb einer Saison negativ sein). (A226).
     /// </summary>
-    public int ClubGamesCarry { get; set; }
+    public int ClubGamesCarry { get; internal set; }
 
     /// <summary>
     /// Spiele für den jetzigen Verein (Kaderplatz +0x1C, Wort; Gewicht 50 im Spielerwert). [ORIGINAL] erhöht mit den Saisonspielen

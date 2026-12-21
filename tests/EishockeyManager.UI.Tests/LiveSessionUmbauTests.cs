@@ -24,7 +24,7 @@ public sealed class LiveSessionUmbauTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Host.View.Game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)
             d.Frame();
@@ -33,14 +33,14 @@ public sealed class LiveSessionUmbauTests
 
     /// <summary>
     /// Probe über einen Live-Spieltag mit Eingriff (Einsatz, Angriff, Reihe, Aufstellung über Kopf/Logo mit geleertem Platz, Taktik)
-    /// und zwei weiteren Tagen: derselbe Abdruck wie vor der Umstellung auf die Session (Sollwert ermittelt mit dem Stand vor der
-    /// Umstellung, Base dieses Umbaus). Ein Umbau ohne Verhaltensänderung lässt ihn stehen.
+    /// und zwei weiteren Tagen: derselbe Abdruck wie ohne Session (<see cref="Sollabdruck"/>). Ein Umbau ohne Verhaltensänderung lässt
+    /// ihn stehen.
     /// </summary>
     [GameDataFact]
     public void LiveSpieltagMitEingriff_AbdruckUnveraendert()
     {
         var (d, live) = StartLive();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var day = game.Day;
         var shown = Assert.Single(live.Session.Shown);
         var side = shown.HomeTeam!.Managed ? 0 : 1;
@@ -141,7 +141,7 @@ public sealed class LiveSessionUmbauTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.Options.MatchSpeed = 0;
+        d.Host.View.Game.Options.MatchSpeed = 0;
         var session = d.Host.Session!;
         var before = SaveGame.Save(session.Game);
         var manager = session.Game.CurrentManager;
@@ -194,6 +194,10 @@ public sealed class LiveSessionUmbauTests
         Assert.True(old.Count == 0, string.Join(", ", old));
     }
 
-    /// <summary>Sollwert der Probe (Stand vor der Umstellung).</summary>
-    private const string Sollabdruck = "79A13EB3A701C775";
+    /// <summary>
+    /// Sollwert der Probe. Er folgt dem Spielkern: Ändert eine Regel den Zufallsverbrauch oder Stand der ersten Tage, ändert er sich
+    /// mit und wird mit Beleg neu gesetzt; ein Umbau ohne Verhaltensänderung lässt ihn
+    /// stehen.
+    /// </summary>
+    private const string Sollabdruck = "623349D4D244AE28";
 }

@@ -113,10 +113,10 @@ public sealed class SponsorContract
     /// <summary>Monatseinnahme des Vertrags in DM.</summary>
     public long MonthlyIncome => FinanceRules.ToMarks(MonthlyIncomeThirds);
 
-    public int MonthsLeft { get; set; }
+    public int MonthsLeft { get; internal set; }
 
     /// <summary>Verlängerungsoption in Monaten (0 = keine). [ORIGINAL] Vertragsfeld +6 (0x3FD52); nach der Verhandlung 0.</summary>
-    public int OptionMonths { get; set; }
+    public int OptionMonths { get; internal set; }
 
     /// <summary>Bewertung des Vereins beim Angebot ([ORIGINAL] Vertragsfeld +8), Maßstab der Verlängerung (0x2B773).</summary>
     public int SignedRating { get; init; }
@@ -126,7 +126,7 @@ public sealed class SponsorContract
     /// Verträge zählen im Werbebildschirm als freie Fläche bzw. freie Bande (0x2BAF3, 0x2BECD) und werden beim Annehmen eines
     /// Angebots überschrieben (0x2BB3E); sie zahlen bis dahin weiter.
     /// </summary>
-    public bool Cancellable { get; set; }
+    public bool Cancellable { get; internal set; }
 
     public Sponsor Partner => Core.Sponsor.For(Kind)[Sponsor];
 
@@ -259,7 +259,7 @@ public sealed partial class ManagerFinance
     /// Tagesabschluss (0x5569F) neu berechnet; die Angebote rechnen mit diesem Wert (0x3FB5A). −1 = noch nicht berechnet
     /// (Spielstände vor Schema 7).
     /// </summary>
-    public int SponsorRating { get; set; } = -1;
+    public int SponsorRating { get; internal set; } = -1;
 }
 
 public sealed partial class GameState

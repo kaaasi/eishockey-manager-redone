@@ -230,15 +230,10 @@ public class A1050KaderlaufTests
     /// angekündigtem Ruhestand mehr im Kader, kein Spieler zweimal im Pool und kein Angebot ist offen.
     /// </summary>
     [Theory]
-    // Saaten 2 und 3 statt 1 und 4 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 und 4 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt.
-    // Unter 1–16 scheitern 1, 4 und 12. Die Probe hängt an der Saat.
-    // Saat 5 statt 2 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), anderer Zufallsverlauf ab dem
-    // ersten K.-o.-Termin; bei 2 steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt, 5–10 ohne diesen Fall.
-    // Saat 4 statt 3 – das Menü des Bundestrainers zieht je WM-Tag den Faktor der Gehaltsforderung (Datei 0x555A3 → 0x44E22,
-    // 0x44E3F), anderer Verlauf ab der ersten WM; bei 3 steht ein frei gewordener Platz auf dem Markt, unter 1–16 nur bei 3.
-    // Saat 6 statt 4 – die Werbebewertung zählt die Aufstiegsrunde nach ihrem letzten Termin nicht mehr (Werbeangebote 0x3FB47 mit
-    // anderen Grenzen, anderer rand-Verlauf ab dem ersten Saisonende); bei 4 steht ein frei gewordener Platz auf dem Markt, unter
-    // 1–16 bei 4 und 7.
+    // Saaten 5 und 6: Bei manchen Saaten steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt (Zufallsverlauf, u. a.
+    // Länder- und Ligamischung am Saisonwechsel aus lrandom, Datei 0x35EDD; Verlängerung bis zum ersten Tor, Datei 0x383DF; Faktor
+    // der Gehaltsforderung je WM-Tag, Datei 0x555A3 → 0x44E3F; Werbebewertung 0x3FB47). Unter 1–16 trifft das 4 und 7. Die Probe
+    // hängt an der Saat.
     [InlineData(5)]
     [InlineData(6)]
     public void FourSeasonChanges_PassiveAndActive(int seed)

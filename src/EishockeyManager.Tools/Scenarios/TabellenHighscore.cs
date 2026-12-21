@@ -18,7 +18,7 @@ internal static class TabellenHighscore
     private static void CupTables(ScreenDriver d)
     {
         d.StartNewGame(); // Berliner SC wie im Video
-        var game = d.Host.Game!;
+        var game = d.Game;
 
         d.OpenTile("Tabelle DEB-Pokal");
         d.Move(240, 230); d.Save("00_tabelle_deb_pokal_vor_dem_ersten_termin");

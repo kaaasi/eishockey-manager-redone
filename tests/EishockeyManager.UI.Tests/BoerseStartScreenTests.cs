@@ -70,7 +70,7 @@ public class BoerseStartScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         int[] prices = [90, 100, 110, 120];
         game.Stocks = Market(prices.Select(Flat).ToArray());
         d.OpenTile("Finanzen");
@@ -105,7 +105,7 @@ public class BoerseStartScreenTests
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
         d.Move(319, 239);
-        var stocks = d.Host.Game!.Stocks.Stocks;
+        var stocks = d.Host.View.Game.Stocks.Stocks;
         Assert.All(stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
         var visible = stocks.Count(s => screen.ChartY(s.History[0]) is var y && FinanceScreen.ChartCanvas.Contains(FinanceScreen.ChartCanvas.X, y));
         var leftColumn = Enumerable.Range(FinanceScreen.ChartCanvas.Y, FinanceScreen.ChartCanvas.H)
@@ -119,7 +119,7 @@ public class BoerseStartScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
         d.OpenTile("Finanzen");
         var row = FinanceScreen.StockRow(2);
@@ -139,7 +139,7 @@ public class BoerseStartScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Stocks = Market(Folge01History);
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
@@ -166,7 +166,7 @@ public class BoerseStartScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Stocks = Market(Folge01History);
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);

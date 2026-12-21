@@ -68,7 +68,7 @@ public sealed class SessionRestGruppeTests : IDisposable
     [Fact]
     public void Spielende_BeendetSession()
     {
-        var host = new ScreenHost(null!) { Game = SyntheticGame() };
+        var host = new ScreenHost(null!) { Session = new GameSession(SyntheticGame()) };
         var session = host.Session!;
         var screen = new SeasonEndGameOverScreen(host, null, null);
 
@@ -111,7 +111,7 @@ public sealed class SessionRestGruppeTests : IDisposable
     {
         var d = NewDriver();
         var session = Assert.IsType<GameSession>(d.Host.Session);
-        Assert.Same(session.Game, d.Host.Game);
+        Assert.Same(session.Game, d.Host.View.GameOrNull);
         Assert.Equal(0, session.Rollbacks);
         Assert.Equal(0, session.Replacements);
     }
@@ -125,7 +125,7 @@ public sealed class SessionRestGruppeTests : IDisposable
     {
         var d = NewDriver();
         var session = d.Host.Session!;
-        var saved = SaveGame.Save(d.Host.Game!);
+        var saved = SaveGame.Save(d.Host.View.Game);
         var commits = session.Commits;
 
         d.OpenTile("Sichern");
@@ -136,7 +136,7 @@ public sealed class SessionRestGruppeTests : IDisposable
         Assert.Equal(0, session.Replacements);
 
         d.PlayMatchDay();
-        var before = d.Host.Game!;
+        var before = d.Host.View.Game;
         d.OpenTile("Laden");
         d.Type("sitzung");
         d.Press(Key.Enter);
@@ -145,9 +145,35 @@ public sealed class SessionRestGruppeTests : IDisposable
         Assert.Same(session, d.Host.Session);
         Assert.Equal(1, session.Replacements);
         Assert.Equal(0, session.Rollbacks);
-        Assert.NotSame(before, d.Host.Game);
-        Assert.Same(session.Game, d.Host.Game);
-        Assert.Equal(saved, SaveGame.Save(d.Host.Game!));
+        Assert.NotSame(before, d.Host.View.GameOrNull);
+        Assert.Same(session.Game, d.Host.View.GameOrNull);
+        Assert.Equal(saved, SaveGame.Save(d.Host.View.Game));
+    }
+
+    /// <summary>
+    /// Import eines Originalspielstands über den Dialog ersetzt den Stand der Session: dieselbe Session,
+    /// <see cref="GameSession.Replacements"/> = 1, kein Rücksprung; der neue Stand ist der importierte.
+    /// </summary>
+    [GameDataFact]
+    public void Import_UeberSession()
+    {
+        var d = NewDriver();
+        Directory.CreateDirectory(_directory);
+        File.Copy(HokImportAccessTests.OriginalSave("FILE05.HOK"), Path.Combine(_directory, "FILE05.HOK"));
+        var session = d.Host.Session!;
+        var before = d.Host.View.Game;
+
+        d.OpenTile("Laden");
+        d.Type("file05");
+        d.Press(Key.Enter);
+
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.Same(session, d.Host.Session);
+        Assert.Equal(1, session.Replacements);
+        Assert.Equal(0, session.Rollbacks);
+        Assert.NotSame(before, d.Host.View.Game);
+        Assert.Same(session.Game, d.Host.View.Game);
+        Assert.Contains("20. Sept.  1993", d.Host.View.Game.DateText);
     }
 
     /// <summary>
@@ -159,7 +185,7 @@ public sealed class SessionRestGruppeTests : IDisposable
     {
         var d = NewDriver();
         var session = d.Host.Session!;
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var saved = SaveGame.Save(game);
         d.OpenTile("Einstellungen");
         var screen = Assert.IsType<GameOptionsScreen>(d.Host.Current);
@@ -194,7 +220,7 @@ public sealed class SessionRestGruppeTests : IDisposable
         }
         Assert.Equal(liveMode, game.Options.LiveMode);
 
-        Assert.Same(game, d.Host.Game);
+        Assert.Same(game, d.Host.View.GameOrNull);
         Assert.Equal(0, session.Rollbacks);
         Assert.Equal(saved, SaveGame.Save(game));
 
@@ -211,7 +237,7 @@ public sealed class SessionRestGruppeTests : IDisposable
     {
         var d = NewDriver();
         var session = d.Host.Session!;
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.OpenTile("Neuer");
         Assert.IsType<SetupScreen>(d.Host.Current);
         d.Click(20, 40 + SetupScreen.SlotPitch + 5); // neue Zeile → Kopfauswahl
@@ -228,7 +254,7 @@ public sealed class SessionRestGruppeTests : IDisposable
 
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         Assert.Equal(2, game.Managers.Count);
-        Assert.Same(game, d.Host.Game);
+        Assert.Same(game, d.Host.View.GameOrNull);
         Assert.Equal(0, session.Rollbacks);
         // „Los jetzt!“ ist eine Aktion; der Aufbau des Hauptmenüs danach ist keine (OnMainMenu läuft noch direkt).
         Assert.Equal(commits + 1, session.Commits);
@@ -246,16 +272,19 @@ public sealed class SessionRestGruppeTests : IDisposable
     {
         var d = NewDriver();
         var session = d.Host.Session!;
-        var startSeason = d.Host.Game!.Season;
+        var startSeason = d.Host.View.Game.Season;
         var seenSummary = 0;
         var replacements = 0;
         var lastActiveSeason = -1;
         var guard = 0;
-        while (d.Host.Game!.History.Count < 4 || d.Host.Current is not MainMenuScreen)
+        while (d.Host.View.Game.History.Count < 4 || d.Host.Current is not MainMenuScreen)
         {
             Assert.True(guard++ < 40000, "Vier Saisonwechsel nicht erreicht");
-            var game = d.Host.Game!;
-            SquadKeeper.KeepSquads(game); // sonst ab Saison 3 entlassen
+            var game = d.Host.View.Game;
+            // Kader halten (sonst ab Saison 3 entlassen) als Aktion der Session, nur wenn es etwas anzunehmen gibt (je Aktion ein
+            // Rückfallpunkt).
+            if (game.Managers.Any(m => game.Clubs[m.ClubIndex].Players.Any(p => p.Notice == ContractNotice.Offered && p.ContractYears == 1)))
+                d.Host.Actions.Do(g => SquadKeeper.KeepSquads(g));
             if (active && d.Host.Current is MainMenuScreen && game.Season != lastActiveSeason)
             {
                 lastActiveSeason = game.Season;
@@ -263,26 +292,26 @@ public sealed class SessionRestGruppeTests : IDisposable
                 ActiveTurn(d, game.History.Count);
                 Assert.Equal(replacements, session.Replacements);
             }
-            var before = d.Host.Game;
+            var before = d.Host.View.GameOrNull;
             d.Advance();
             if (d.Host.Current is SeasonEndSummaryScreen)
                 seenSummary++;
-            Assert.Same(before, d.Host.Game);
+            Assert.Same(before, d.Host.View.GameOrNull);
         }
 
-        Assert.Equal(4, d.Host.Game!.History.Count);
-        Assert.Equal(startSeason + 4, d.Host.Game.Season);
+        Assert.Equal(4, d.Host.View.Game.History.Count);
+        Assert.Equal(startSeason + 4, d.Host.View.Game.Season);
         Assert.True(seenSummary >= 4);
         Assert.Same(session, d.Host.Session);
         Assert.Equal(0, session.Rollbacks);
         Assert.Equal(active ? 4 : 0, session.Replacements);
-        Assert.False(d.Host.Game.Managers[0].Dismissed);
+        Assert.False(d.Host.View.Game.Managers[0].Dismissed);
     }
 
     /// <summary>Aktiver Zug am ersten Tag einer Saison: Optionen hin und zurück, Sichern, Laden; der Stand bleibt gleich.</summary>
     private static void ActiveTurn(ScreenDriver d, int season)
     {
-        var saved = SaveGame.Save(d.Host.Game!);
+        var saved = SaveGame.Save(d.Host.View.Game);
         d.OpenTile("Einstellungen");
         var rect = GameOptionsScreen.SwitchRect(GameOptionsScreen.DebCupSwitch);
         ScreenDriverClicks.Click(d, rect);
@@ -298,6 +327,6 @@ public sealed class SessionRestGruppeTests : IDisposable
         d.Type(name);
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(saved, SaveGame.Save(d.Host.Game!));
+        Assert.Equal(saved, SaveGame.Save(d.Host.View.Game));
     }
 }

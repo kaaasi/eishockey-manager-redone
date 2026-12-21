@@ -16,7 +16,7 @@ internal static class WettbewerbeTabellen
     private static void SecondSeason(ScreenDriver d)
     {
         d.StartNewGame(); // Berliner SC wie im Video
-        var game = d.Host.Game!;
+        var game = d.Game;
         for (var i = 0; i < 5000 && !(game.Season > GameState.FirstSeason && game.PlayedMatchDays >= 1
                                       && d.Host.Current is MainMenuScreen); i++)
             d.Advance();

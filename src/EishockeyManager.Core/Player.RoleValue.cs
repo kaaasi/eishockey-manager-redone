@@ -24,7 +24,7 @@ public sealed partial class Player
     public int RoleValue
     {
         get => _roleValue >= 0 ? _roleValue : DefaultRoleValue(Role);
-        set => _roleValue = value;
+        internal set => _roleValue = value;
     }
 
     /// <summary>Hat der Spieler einen gewürfelten bzw. aus einem Originalstand gelesenen Rollenwert?</summary>

@@ -30,7 +30,7 @@ public class TransferLoanSponsorScreenTests
     {
         var d = FlowTests.CreateDriver(seed);
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         manager.Money = 100_000_000;
         d.OpenTile("Transfer");

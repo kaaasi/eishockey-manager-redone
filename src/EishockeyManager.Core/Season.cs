@@ -149,17 +149,17 @@ public enum TableView
 public sealed class TableRow
 {
     public required Club Club { get; init; }
-    public int Rank { get; set; }
+    public int Rank { get; internal set; }
 
     /// <summary>Platz nach dem vorigen Spieltag (für die Tendenz), 0 = unbekannt.</summary>
-    public int PreviousRank { get; set; }
+    public int PreviousRank { get; internal set; }
 
     public int Games => Wins + Draws + Losses;
-    public int Wins { get; set; }
-    public int Draws { get; set; }
-    public int Losses { get; set; }
-    public int GoalsFor { get; set; }
-    public int GoalsAgainst { get; set; }
+    public int Wins { get; internal set; }
+    public int Draws { get; internal set; }
+    public int Losses { get; internal set; }
+    public int GoalsFor { get; internal set; }
+    public int GoalsAgainst { get; internal set; }
     public int GoalDifference => GoalsFor - GoalsAgainst;
 
     /// <summary>Pluspunkte nach der 2-Punkte-Regel.</summary>

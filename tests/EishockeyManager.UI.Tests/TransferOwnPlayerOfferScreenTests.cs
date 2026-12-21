@@ -16,7 +16,7 @@ public class TransferOwnPlayerOfferScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var buyer = game.Clubs.First(c => c.Index < 43 && c.Players.Count > 0 && game.Managers.All(m => m.ClubIndex != c.Index));
         var rows = TeamUi.Rows(club);
@@ -36,7 +36,7 @@ public class TransferOwnPlayerOfferScreenTests
     public void ClickOnOfferedPlayer_OpensOfferWindow_SellMovesPlayer()
     {
         var (d, screen, player, buyer) = OpenOffer();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var dialog = Assert.IsType<TransferDialog>(screen.Dialog);
         Assert.Equal(TransferDialog.DialogKind.Offer, dialog.Kind);
@@ -57,7 +57,7 @@ public class TransferOwnPlayerOfferScreenTests
     public void KeepButton_KeepsPlayer()
     {
         var (d, screen, player, _) = OpenOffer();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var money = game.ActiveManager.Money;
         var dialog = screen.Dialog!;
         d.Click(dialog.CancelButton.X + 5, dialog.CancelButton.Y + 3);

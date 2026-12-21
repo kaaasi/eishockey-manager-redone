@@ -42,8 +42,8 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // Fahne aus → nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(GameMode.WorldOnly, d.Host.Game!.Mode);
-        Assert.True(d.Host.Game.NationalCoachMenu);
+        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.Mode);
+        Assert.True(d.Host.View.Game.NationalCoachMenu);
         return (d, context);
     }
 
@@ -53,7 +53,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
     {
         var (d, _) = StartWorldOnly(autoSave: false);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.NotNull(game.NationalCoach);
         var saved = Saved(game);
         var before = StateFingerprint.Of(game);
@@ -67,13 +67,13 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_directory, "BT1.ems")));
 
         d.PlayMatchDay();
-        Assert.NotEqual(saved, Saved(d.Host.Game!));
+        Assert.NotEqual(saved, Saved(d.Host.View.Game));
 
         d.OpenTile("Laden");
         d.Type("bt1");
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        var loaded = d.Host.Game!;
+        var loaded = d.Host.View.Game;
         Assert.Equal(saved, Saved(loaded));
         Assert.Equal(GameMode.WorldOnly, loaded.Mode);
         Assert.True(loaded.NationalCoachMenu);
@@ -88,7 +88,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
     public void WorldOnly_AutoSave_WritesLoadableFile_ThatContinuesIdentically()
     {
         var (d, context) = StartWorldOnly(autoSave: true);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var i = 0; i < 40 && context.AutoSaveWrites == 0; i++)
             d.PlayMatchDay();
         Assert.True(context.AutoSaveWrites >= 1, "Kein automatischer Spielstand im Modus „nur Weltkugel“.");
@@ -133,7 +133,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         setup.Managers.Add(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 30 });
         var game = NewGame.Create(d.Host.Assets.Database, setup, 3);
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
 

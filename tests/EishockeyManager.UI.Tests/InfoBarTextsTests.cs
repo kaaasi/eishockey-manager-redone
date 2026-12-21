@@ -14,7 +14,7 @@ public class InfoBarTextsTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var own = game.ActiveManager.ClubIndex;
         var opponent = game.Clubs.First(c => c.League == game.Clubs[own].League && c.Index != own).Index;
         return (game, opponent, new UI.Assets(TestGameData.Load()));

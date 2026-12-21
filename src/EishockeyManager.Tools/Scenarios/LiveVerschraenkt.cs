@@ -28,7 +28,7 @@ internal static class LiveVerschraenkt
         }
         var game = Core.NewGame.Create(d.Host.Assets.Database, setup, 5);
         game.Options.MatchSpeed = 0;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         LiveMatchScreen? live = null;

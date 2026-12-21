@@ -15,7 +15,7 @@ public class ContractNoticeScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
@@ -45,7 +45,7 @@ public class ContractNoticeScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
@@ -71,7 +71,7 @@ public class ContractNoticeScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);

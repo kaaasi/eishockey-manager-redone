@@ -36,7 +36,7 @@ public class DebCupGamesScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Tabelle DEB-Pokal");
@@ -61,7 +61,7 @@ public class DebCupGamesScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; !game.DebCup!.Rounds[0].Any(t => t.Games.Count > 0); guard++)
         {
             Assert.True(guard < 40, "Kein Pokaltermin gespielt");
@@ -99,7 +99,7 @@ public class DebCupGamesScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var guard = 0; game.DebCup!.CurrentRound < 1; guard++)
         {
             Assert.True(guard < 80, "Zweite Runde nicht erreicht");

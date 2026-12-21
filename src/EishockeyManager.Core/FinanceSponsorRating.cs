@@ -247,7 +247,7 @@ public sealed partial class GameState
     /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen. Kleiner als
     /// <see cref="PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
     /// </summary>
-    public int RankSlotsRecorded { get; set; }
+    public int RankSlotsRecorded { get; internal set; }
 
     /// <summary>
     /// Spieltagszähler einer Liga wie DGROUP 0x7A9 + Liga: gespielte Ligaspieltage + 1 (Ligen mit kürzerem Spielplan

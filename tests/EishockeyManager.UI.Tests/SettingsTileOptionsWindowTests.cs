@@ -14,7 +14,7 @@ public class SettingsTileOptionsWindowTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var money = d.Host.Game!.ActiveManager.Money;
+        var money = d.Host.View.Game.ActiveManager.Money;
         d.OpenTile("Einstellungen");
         var options = Assert.IsType<GameOptionsScreen>(d.Host.Current);
         d.Click(GameOptionsScreen.DeviceButton.X + 5, GameOptionsScreen.DeviceButton.Y + 5);
@@ -23,7 +23,7 @@ public class SettingsTileOptionsWindowTests
         Assert.Same(options, d.Host.Current);
         d.RightClick(10, 10);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(money, d.Host.Game.ActiveManager.Money);
+        Assert.Equal(money, d.Host.View.Game.ActiveManager.Money);
     }
 
     /// <summary>Der Zusatzknopf liegt außerhalb der drei Fenster und Schalter des Originals.</summary>

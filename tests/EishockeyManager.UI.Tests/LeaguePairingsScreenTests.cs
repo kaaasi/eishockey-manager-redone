@@ -36,7 +36,7 @@ public class LeaguePairingsScreenTests
         {
             var d = FlowTests.CreateDriver();
             d.StartNewGame();
-            var game = d.Host.Game!;
+            var game = d.Host.View.Game;
             var before = StateFingerprint.Of(game);
 
             d.OpenTile(tile);
@@ -59,7 +59,7 @@ public class LeaguePairingsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.PlayMatchDay();
         Assert.Equal(1, game.PlayedMatchDays);
 
@@ -85,7 +85,7 @@ public class LeaguePairingsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
         d.OpenTile("Paarungen Oberliga");
         var screen = Assert.IsType<LeaguePairingsScreen>(d.Host.Current);
@@ -110,7 +110,7 @@ public class LeaguePairingsScreenTests
         d.StartNewGame();
         d.OpenTile("Paarungen 1. Liga");
         var screen = Assert.IsType<LeaguePairingsScreen>(d.Host.Current);
-        var date = SeasonCalendar.LayoutDate(d.Host.Game!.MatchDayDates[0]);
+        var date = SeasonCalendar.LayoutDate(d.Host.View.Game.MatchDayDates[0]);
         Assert.Equal($"Bundesliga   1.Spieltag  {date.Day}.{date.Month}.", screen.Header(false));
         Assert.Equal($"Bundesliga   {CompetitionWidgets.FigureSpace}1.Spieltag  {date.Day}.{date.Month}.", screen.Header(true));
     }
@@ -121,7 +121,7 @@ public class LeaguePairingsScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         d.PlayMatchDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
         foreach (var (tile, _) in Tiles)
         {

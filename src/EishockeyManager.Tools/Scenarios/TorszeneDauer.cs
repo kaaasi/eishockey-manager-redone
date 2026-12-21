@@ -33,7 +33,7 @@ internal static class TorszeneDauer
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = GameOptions.PermanentRinkLiveMode;
         game.Options.ShowDebCup = false;
-        d.Host.Game = game;
+        d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
         LiveMatchScreen? live = null;

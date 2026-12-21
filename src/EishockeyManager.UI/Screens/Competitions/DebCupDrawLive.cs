@@ -31,12 +31,12 @@ public static class DebCupDrawFlow
     /// DEB-Pokal gibt oder die Auslosung nicht angezeigt wird. Ändert nichts am Spielstand.
     /// </summary>
     public static Screen AtSeasonStart(ScreenHost host, Screen next) =>
-        host.Game?.DebCup is { CurrentRound: 0 } cup ? Create(host, 0, cup.Draw.ToList(), next) : next;
+        host.View.GameOrNull?.DebCup is { CurrentRound: 0 } cup ? Create(host, 0, cup.Draw.ToList(), next) : next;
 
     /// <summary>Bildschirm für eine ausgeloste Runde (<see cref="CupDrawStep"/>); danach geht es zu <paramref name="next"/>.</summary>
     public static Screen Create(ScreenHost host, int round, IReadOnlyList<int> slots, Screen next)
     {
-        if (host.Game is not { DebCupDrawShown: true } || slots.Count == 0)
+        if (host.View.GameOrNull is not { DebCupDrawShown: true } || slots.Count == 0)
             return next;
         if (slots.Count < MinSlotsForWindow)
             return new DebCupGamesScreen(host, next);

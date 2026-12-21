@@ -97,8 +97,8 @@ public sealed class Stadium
         _levels[(int)StadiumFeature.Zustand] = 2; // „MITTEL“ (Video, Spielbeginn)
     }
 
-    public int Seats { get; set; } = 2_000;
-    public int Standing { get; set; } = 2_500;
+    public int Seats { get; internal set; } = 2_000;
+    public int Standing { get; internal set; } = 2_500;
     public int Capacity => Seats + Standing;
 
     /// <summary>
@@ -108,8 +108,8 @@ public sealed class Stadium
     public int TicketPrice { get; set; } = 10;
 
     /// <summary>Sitz- bzw. Stehplätze nach dem Bau, 0 = kein Bau. [ORIGINAL] Stadion-Datensatz +0x1F + 4·j.</summary>
-    public int SeatsTarget { get; set; }
-    public int StandingTarget { get; set; }
+    public int SeatsTarget { get; internal set; }
+    public int StandingTarget { get; internal set; }
 
     public int Level(StadiumFeature feature) => _levels[(int)feature];
 

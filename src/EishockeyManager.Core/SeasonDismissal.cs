@@ -19,5 +19,5 @@ public sealed partial class Manager
     /// Spielstände und für den Hot-Seat-Ablauf (<c>SeasonFlow.CheckDismissed</c>: Zug an den nächsten aktiven Manager, Spielende,
     /// wenn keiner mehr aktiv ist).
     /// </summary>
-    public bool Dismissed { get; set; }
+    public bool Dismissed { get; internal set; }
 }

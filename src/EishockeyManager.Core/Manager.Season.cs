@@ -7,5 +7,5 @@ public sealed partial class Manager
     /// auf 1, wenn das Spielende 1994 und genau ein Manager ist (einziger Schreiber); die Bestenliste liest es als viertes Pokalbyte
     /// (Datei 0x5D351, 4 Bytes ab 0x9741) und zählt 150 Summenpunkte. [REMAKE] Ältere Spielstände kennen es nicht: false.
     /// </summary>
-    public bool OneSeasonFlag { get; set; }
+    public bool OneSeasonFlag { get; internal set; }
 }

@@ -35,7 +35,7 @@ public class AdvertisingAttendanceSeasonsTests : IDisposable
         context.Directory = _directory;
         context.AutoSaveOverride = false;
         d.StartNewGame(clubIndex: 2);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var meIndex = game.CurrentManager;
 

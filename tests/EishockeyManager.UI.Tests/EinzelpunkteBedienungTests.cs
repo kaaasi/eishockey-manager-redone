@@ -65,7 +65,7 @@ public class EinzelpunkteBedienungTests
         d.StartNewGame();
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var ads = game.Ads(game.ActiveManager);
         ads.Contracts.Add(new SponsorContract
         {
@@ -93,7 +93,7 @@ public class EinzelpunkteBedienungTests
         d.StartNewGame();
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var ads = game.Ads(game.ActiveManager);
         ads.Contracts.Add(new SponsorContract
         {

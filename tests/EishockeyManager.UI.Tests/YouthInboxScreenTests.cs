@@ -15,7 +15,7 @@ public class YouthInboxScreenTests
         d.StartNewGame();
         d.OpenTile("Jugend");
         Assert.IsType<YouthScreen>(d.Host.Current);
-        var youth = d.Host.Game!.Finance(d.Host.Game.ActiveManager).Youth;
+        var youth = d.Host.View.Game.Finance(d.Host.View.Game.ActiveManager).Youth;
 
         d.Click(YouthScreen.Bar(0).Right - 1, YouthScreen.Bar(0).Y + 4);
         d.Click(YouthScreen.Bar(2).X + 7, YouthScreen.Bar(2).Y + 4);
@@ -36,7 +36,7 @@ public class YouthInboxScreenTests
         d.StartNewGame();
         d.OpenTile("Jugend");
         Assert.IsType<YouthScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var money = me.Money;
 
@@ -51,7 +51,7 @@ public class YouthInboxScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var message = game.Notify(me, "Testmeldung", "zweite Zeile")!;
         d.Host.Current!.Enter(); // Menü neu aufbauen: das Kennzeichen „neue Nachricht“ zeigt die Leiste (0x4527C)

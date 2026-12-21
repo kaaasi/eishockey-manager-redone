@@ -11,7 +11,7 @@ public sealed partial class Manager
     /// 0x375). Die Einstellung bleibt beim Manager, nicht beim Verein; der Verein des Managers liest und schreibt sie über
     /// <see cref="Club.AutoLineupEnabled"/>.
     /// </summary>
-    public bool AutoLineupEnabled { get; set; } = true;
+    public bool AutoLineupEnabled { get; internal set; } = true;
 }
 
 public sealed partial class Club

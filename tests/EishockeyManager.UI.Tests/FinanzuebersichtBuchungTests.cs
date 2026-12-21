@@ -30,7 +30,7 @@ public class FinanzuebersichtBuchungTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var me = game.ActiveManager;
         me.Money = 1_000_000; // genug für Bau und Talentsuche, Betrag bleibt positiv (Farbe 12 vor und nach der Buchung)
         d.OpenTile("Finanzen");

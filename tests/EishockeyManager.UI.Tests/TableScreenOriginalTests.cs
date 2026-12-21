@@ -49,7 +49,7 @@ public class TableScreenOriginalTests
         // [ORIGINAL] 0x4FAA7 ff.: 1. Liga nur Platz 1 grün (Farbe 15), andere Ligen Platz 1–2; die letzten zwei rot (Farbe 18).
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
 
         d.OpenTile("Tabelle 1. Liga");
         d.Frame();
@@ -70,7 +70,7 @@ public class TableScreenOriginalTests
         Assert.NotEqual(15, Pixel(d, 10, 83));
         FlowTests.ReturnToMainMenu(d);
 
-        Assert.Equal(before, StateFingerprint.Of(d.Host.Game!));
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
     }
 
     private static byte Pixel(ScreenDriver d, int x, int y) => d.Surface.Pixels[y * Surface.Width + x];

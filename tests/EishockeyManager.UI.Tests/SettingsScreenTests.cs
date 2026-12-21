@@ -132,12 +132,12 @@ public class SettingsScreenTests : IDisposable
     public void Tile_OpensSettingsAndEscapeReturns()
     {
         var d = Open();
-        var money = d.Host.Game!.ActiveManager.Money;
+        var money = d.Host.View.Game.ActiveManager.Money;
         d.Press(Key.Escape);
         Assert.IsType<GameOptionsScreen>(d.Host.Current); // zurück ins Optionsfenster
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(money, d.Host.Game.ActiveManager.Money); // Öffnen ändert keinen Spielzustand
+        Assert.Equal(money, d.Host.View.Game.ActiveManager.Money); // Öffnen ändert keinen Spielzustand
 
         d = Open();
         var back = SettingsScreen.BackButton;

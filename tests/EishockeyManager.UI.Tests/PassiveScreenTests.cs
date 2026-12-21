@@ -22,7 +22,7 @@ public class PassiveScreenTests
     {
         var d = FlowTests.CreateDriver(seed);
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         for (var i = 0; i < 20; i++)
         {
             d.PlayMatchDay();
@@ -73,7 +73,7 @@ public class PassiveScreenTests
     public void OpeningEveryTile_OnPausedDay_ChangesNoGameState()
     {
         var d = PausedOnTrainingDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         AssertPausedDayUnprocessed(game);
         var money = game.ActiveManager.Money;
         var market = game.TransferMarket.UpdatedDay;
@@ -97,7 +97,7 @@ public class PassiveScreenTests
     {
         var browsing = PausedOnTrainingDay();
         var control = PausedOnTrainingDay();
-        AssertSame(StateFingerprint.Of(control.Host.Game!), StateFingerprint.Of(browsing.Host.Game!), "Ausgangslage");
+        AssertSame(StateFingerprint.Of(control.Host.View.Game), StateFingerprint.Of(browsing.Host.View.Game), "Ausgangslage");
 
         OpenAndCloseEveryTile(browsing);
         for (var i = 0; i < 2; i++)
@@ -106,8 +106,8 @@ public class PassiveScreenTests
             control.PlayMatchDay();
         }
 
-        AssertPausedDayUnprocessed(browsing.Host.Game!);
-        AssertSame(StateFingerprint.Of(control.Host.Game!), StateFingerprint.Of(browsing.Host.Game!), "Spielzustand nach dem Weiterspielen");
+        AssertPausedDayUnprocessed(browsing.Host.View.Game);
+        AssertSame(StateFingerprint.Of(control.Host.View.Game), StateFingerprint.Of(browsing.Host.View.Game), "Spielzustand nach dem Weiterspielen");
     }
 
     /// <summary>
@@ -122,16 +122,16 @@ public class PassiveScreenTests
         browsing.StartNewGame();
         control.StartNewGame();
 
-        var before = StateFingerprint.Of(browsing.Host.Game!);
+        var before = StateFingerprint.Of(browsing.Host.View.Game);
         OpenAndCloseEveryTile(browsing);
-        AssertSame(before, StateFingerprint.Of(browsing.Host.Game!), "Spielzustand direkt nach Spielstart");
-        while (browsing.Host.Game!.Day < 40)
+        AssertSame(before, StateFingerprint.Of(browsing.Host.View.Game), "Spielzustand direkt nach Spielstart");
+        while (browsing.Host.View.Game.Day < 40)
         {
             browsing.PlayMatchDay();
             control.PlayMatchDay();
         }
 
-        AssertSame(StateFingerprint.Of(control.Host.Game!), StateFingerprint.Of(browsing.Host.Game!), "Spielzustand");
+        AssertSame(StateFingerprint.Of(control.Host.View.Game), StateFingerprint.Of(browsing.Host.View.Game), "Spielzustand");
     }
 
     [GameDataTheory]
@@ -142,13 +142,13 @@ public class PassiveScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var before = StateFingerprint.Of(d.Host.Game!);
+        var before = StateFingerprint.Of(d.Host.View.Game);
 
         d.OpenTile(tile);
         d.Frame();
         FlowTests.ReturnToMainMenu(d);
 
-        AssertSame(before, StateFingerprint.Of(d.Host.Game!), tile);
+        AssertSame(before, StateFingerprint.Of(d.Host.View.Game), tile);
     }
 
     [GameDataFact]
@@ -156,14 +156,14 @@ public class PassiveScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        d.Host.Game!.ActiveManager.Training.Fill(TrainingKind.Special);
-        var before = StateFingerprint.Of(d.Host.Game);
+        d.Host.View.Game.ActiveManager.Training.Fill(TrainingKind.Special);
+        var before = StateFingerprint.Of(d.Host.View.Game);
 
         d.OpenTile("Training");
         d.Frame();
         FlowTests.ReturnToMainMenu(d);
 
-        AssertSame(before, StateFingerprint.Of(d.Host.Game), "Gezeichneter Trainingsplan");
+        AssertSame(before, StateFingerprint.Of(d.Host.View.Game), "Gezeichneter Trainingsplan");
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public class PassiveScreenTests
     public void PlanChangedOnPausedTrainingDay_AppliesFromNextTick()
     {
         var d = PausedOnTrainingDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         long Training() => game.Finance(manager).Book.Current(FinanceCategory.Training);
         var oldCost = manager.Training.CostPerTrainingDay;

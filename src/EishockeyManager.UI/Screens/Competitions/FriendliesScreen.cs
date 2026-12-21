@@ -44,7 +44,7 @@ public sealed class FriendliesScreen : Screen
     public FriendliesScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _message = new(() => host.Game?.ActiveManager.Name ?? "");
+        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
     /// <summary>Heimspiel (Vorgabe) oder Auswärtsspiel des eigenen Landes.</summary>
@@ -66,7 +66,7 @@ public sealed class FriendliesScreen : Screen
 
     /// <summary>Länder in der Reihenfolge der Felder.</summary>
     public IReadOnlyList<int> Nations =>
-        Host.Game?.WorldCup?.Order ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
+        Host.View.GameOrNull?.WorldCup?.Order ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
 
     private int? NationAt(int x, int y)
     {

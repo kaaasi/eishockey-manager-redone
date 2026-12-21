@@ -42,7 +42,7 @@ public class NationalTeamWorldOnlyScreenTests
     {
         var d = StartWorldOnlyThroughSetup();
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         Assert.Equal(0, game.PlayedMatchDays);
         Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
@@ -108,7 +108,7 @@ public class NationalTeamWorldOnlyScreenTests
     public void PairingsTile_ShowsMatchDayView_LikeDosbox()
     {
         var d = StartWorldOnlyThroughSetup();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
         d.OpenTile("WM");
         var screen = Assert.IsType<CupPairingsScreen>(d.Host.Current);
@@ -170,7 +170,7 @@ public class NationalTeamWorldOnlyScreenTests
     public void PairingsView_StartsAtNextMatchDay_ShowsResults()
     {
         var d = StartWorldOnlyThroughSetup();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.AutoNominate();
         for (var guard = 0; game.WorldCup!.Groups[0].Results.Count < 6; guard++)
         {
@@ -215,7 +215,7 @@ public class NationalTeamWorldOnlyScreenTests
     public void LiveView_LikeVideo_HasTrophiesNoButtons()
     {
         var d = StartWorldOnlyThroughSetup();
-        var group = d.Host.Game!.WorldCup!.Groups[0];
+        var group = d.Host.View.Game.WorldCup!.Groups[0];
         var screen = new CupPairingsScreen(d.Host, d.Host.Current!, 0, 0,
             [new(group.Teams[0], group.Teams[1], 3, 3)], liveMinute: 60, trophies: true);
         d.Host.Show(screen);
@@ -232,7 +232,7 @@ public class NationalTeamWorldOnlyScreenTests
     public void WorldCupStatisticsTile_BeforeFirstWorldCup_LikeDosbox()
     {
         var d = StartWorldOnlyThroughSetup();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var before = StateFingerprint.Of(game);
         d.OpenTile("WM-Statistik");
         var screen = Assert.IsType<WorldCupStatisticsScreen>(d.Host.Current);
@@ -266,7 +266,7 @@ public class NationalTeamWorldOnlyScreenTests
     public void WorldCupStatistics_ThreeWorldCups_LikeVideo()
     {
         var d = StartWorldOnlyThroughSetup();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         int N(string name) => game.Clubs.Single(c => c.Index >= NationalTeams.First && c.Index <= NationalTeams.Last
             && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).Index;
         IReadOnlyList<int> Wm(params string[] names) => [.. names.Select(N)];

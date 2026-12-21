@@ -31,7 +31,7 @@ public sealed partial class GameState
     private sealed record PreparedGate(int Home, int Away, int TableMatchDay, int Importance,
         IReadOnlyList<(Manager Manager, int Spectators)> HomeSpectators)
     {
-        public bool Settled { get; set; }
+        public bool Settled { get; internal set; }
 
         /// <summary>Spielwertung: der nicht spielfähige Manager, der die Strafe zahlt (Rückgabe 1/2 von 0x544C0), sonst null.</summary>
         public Manager? ShortHanded { get; init; }

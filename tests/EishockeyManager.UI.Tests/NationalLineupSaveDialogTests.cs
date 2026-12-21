@@ -37,9 +37,9 @@ public class NationalLineupSaveDialogTests : IDisposable
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
-        Assert.Equal(GameMode.WorldOnly, d.Host.Game!.Mode);
+        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.Mode);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
-        Assert.NotNull(d.Host.Game.NationalCoach);
+        Assert.NotNull(d.Host.View.Game.NationalCoach);
         return d;
     }
 
@@ -51,7 +51,7 @@ public class NationalLineupSaveDialogTests : IDisposable
     public void NationalLineup_SurvivesSaveLoadThroughDialog_InCoachMenu()
     {
         var d = StartWorldOnly();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var coach = game.NationalCoach!;
         game.AutoNominate(); // WM-Kader wie mit „A“ im Bildschirm „Spieler in WM-Kader“
         Assert.NotEmpty(coach.Squad);
@@ -78,7 +78,7 @@ public class NationalLineupSaveDialogTests : IDisposable
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
 
-        var loaded = d.Host.Game!;
+        var loaded = d.Host.View.Game;
         Assert.Equal(saved, Convert.ToBase64String(SaveGame.Save(loaded)));
         Assert.Same(loaded.NationalCoach!.Formation[slot],
             loaded.NationalCoach.Squad.Select(m => m.Player).Single(p => p.Id == keeper.Id));
@@ -110,7 +110,7 @@ public class NationalLineupSaveDialogTests : IDisposable
     public void CoachMenu_ManagerRowLocked_SaveLoadFree_WithSetupLocks()
     {
         var d = StartWorldOnly();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         foreach (var tile in MenuTiles.Small[0].Where(t => !t.IsEmpty))
             Assert.Equal(tile.Name != "Highscore", NationalMenu.IsLocked(game, tile));
         foreach (var name in new[] { "Laden", "Sichern", "Einstellungen", "Aufstellung", "Taktik" })

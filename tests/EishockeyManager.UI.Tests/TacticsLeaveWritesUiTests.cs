@@ -20,7 +20,7 @@ public class TacticsLeaveWritesUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var t = game.Clubs[game.ActiveManager.ClubIndex].Tactics;
         t.EffortMode = TacticMode.Semi;
         t.SetEffort(0, ScoreSituation.Base, 50);
@@ -50,7 +50,7 @@ public class TacticsLeaveWritesUiTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         game.Options.MatchSpeed = 0;
         d.NextDay();
         while (d.Host.Current is MatchDayScreen)

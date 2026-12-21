@@ -53,31 +53,31 @@ public class OpponentScheduleButtonTests
     public void ScheduleButton_OpensSchedule_InfoReturns_CloseCloses()
     {
         var game = Played(3);
-        var host = new ScreenHost(null!) { Game = game };
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
         var before = StateFingerprint.Of(game);
         menu.InfoWindows.Show(7);
         var window = menu.InfoWindows.Club;
 
-        menu.Update(Click(180, 220)); // „Spielplan“
+        menu.Update(Click(180, 220), host.Actions); // „Spielplan“
         Assert.True(window.Schedule.Visible);
         Assert.False(window.Schedule.SecondHalf);
-        menu.Update(Click(250, 220)); // „2.Runde “
+        menu.Update(Click(250, 220), host.Actions); // „2.Runde “
         Assert.True(window.Schedule.SecondHalf);
         Assert.Equal(0, game.Clubs[7].WatchMode);
-        menu.Update(Click(180, 220)); // „Info“
+        menu.Update(Click(180, 220), host.Actions); // „Info“
         Assert.False(window.Schedule.Visible);
         Assert.True(window.Visible);
 
-        menu.Update(Click(180, 220));
+        menu.Update(Click(180, 220), host.Actions);
         Assert.True(window.Schedule.Visible);
-        menu.Update(Click(120, 220)); // „Reicht mir“
+        menu.Update(Click(120, 220), host.Actions); // „Reicht mir“
         Assert.False(menu.InfoWindows.Visible);
 
         menu.InfoWindows.Show(7);
-        menu.Update(Click(180, 220));
-        menu.Update(new InputState { MouseX = 160, MouseY = 120, RightClick = true });
+        menu.Update(Click(180, 220), host.Actions);
+        menu.Update(new InputState { MouseX = 160, MouseY = 120, RightClick = true }, host.Actions);
         Assert.False(menu.InfoWindows.Visible);
         Assert.Equal(before, StateFingerprint.Of(game));
     }
@@ -89,7 +89,7 @@ public class OpponentScheduleButtonTests
         var game = Synthetic();
         var window = new ClubInfoWindow();
         window.Show(7);
-        window.Update(Click(180, 220), game);
+        window.Update(Click(180, 220), new GameSession(game).Actions);
         Assert.False(window.Schedule.Visible);
     }
 
@@ -172,7 +172,7 @@ public class OpponentScheduleButtonTests
         var d = ScreenDriver.Create(TestGameData.Load());
         d.StartNewGame();
         d.PlayMatchDay();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         d.Frame();
         var before = StateFingerprint.Of(game);
         d.Click(184, 39); // Gegner

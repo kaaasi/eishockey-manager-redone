@@ -90,7 +90,7 @@ public sealed class GoalScenePlayerTests
         Assert.Equal((0, 276, 711), screen.Animation.Objects[10]);
 
         var s = new Surface();
-        screen.Draw(s);
+        screen.Draw(s, host.View);
         byte At(int x, int y) => s.Pixels[y * Surface.Width + x];
         Assert.Equal(0xC6, At(86, 89));
         Assert.Equal(0xC7, At(84, 88));
@@ -127,7 +127,7 @@ public sealed class GoalScenePlayerTests
         var updates = 0;
         while (!screen.Done && updates < 10_000)
         {
-            screen.Update(new InputState());
+            screen.Update(new InputState(), host.Actions);
             updates++;
         }
         Assert.Equal(1, finished);

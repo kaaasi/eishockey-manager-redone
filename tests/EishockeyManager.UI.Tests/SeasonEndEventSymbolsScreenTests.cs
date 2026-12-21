@@ -93,7 +93,7 @@ public class SeasonEndEventSymbolsScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.False(MenuLamps.Red(game)[1]);
@@ -124,7 +124,7 @@ public class SeasonEndEventSymbolsScreenTests
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 20000;)
             d.Advance();
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
-        return (d, d.Host.Game!);
+        return (d, d.Host.View.Game);
     }
 
     /// <summary>

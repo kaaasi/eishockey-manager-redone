@@ -90,8 +90,8 @@ public sealed class HokImportAccessTests : IDisposable
         d.Press(Key.Enter);
 
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(Saved(expected), Saved(d.Host.Game!));
-        Assert.Contains("20. Sept.  1993", d.Host.Game!.DateText);
+        Assert.Equal(Saved(expected), Saved(d.Host.View.Game));
+        Assert.Contains("20. Sept.  1993", d.Host.View.Game.DateText);
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ public sealed class HokImportAccessTests : IDisposable
         var after = DateTime.Now;
 
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        var actual = Saved(d.Host.Game!);
+        var actual = Saved(d.Host.View.Game);
         var candidates = new List<int>();
         for (var t = before.AddTicks(-(before.Ticks % TimeSpan.TicksPerSecond)); t <= after; t = t.AddSeconds(1))
             candidates.Add(OriginalClock.Seed(t));
@@ -139,7 +139,7 @@ public sealed class HokImportAccessTests : IDisposable
         d.Click(rect.X + 3, rect.Y + 3);
 
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal("dsfs", d.Host.Game!.Managers[0].Name);
+        Assert.Equal("dsfs", d.Host.View.Game.Managers[0].Name);
     }
 
     /// <summary>Gleicher Name als Remake- und Original-Spielstand: Tippen lädt den Remake-Stand, der Klick auf den HOK-Eintrag den HOK.</summary>
@@ -150,21 +150,21 @@ public sealed class HokImportAccessTests : IDisposable
         d.OpenTile("Sichern");
         d.Type("file05");
         d.Press(Key.Enter);
-        var remake = Saved(d.Host.Game!);
+        var remake = Saved(d.Host.View.Game);
         Copy("FILE05.HOK");
 
         d.OpenTile("Laden");
         d.Type("file05");
         d.Press(Key.Enter);
-        Assert.Equal(remake, Saved(d.Host.Game!));
+        Assert.Equal(remake, Saved(d.Host.View.Game));
 
         d.OpenTile("Laden");
         var rect = EntryRectOf(_directory, "FILE05.HOK");
         d.Click(rect.X + 3, rect.Y + 3);
         d.Click(rect.X + 3, rect.Y + 3);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.NotEqual(remake, Saved(d.Host.Game!));
-        Assert.Contains("20. Sept.  1993", d.Host.Game!.DateText);
+        Assert.NotEqual(remake, Saved(d.Host.View.Game));
+        Assert.Contains("20. Sept.  1993", d.Host.View.Game.DateText);
     }
 
     /// <summary>
@@ -178,7 +178,7 @@ public sealed class HokImportAccessTests : IDisposable
         d.OpenTile("Sichern");
         d.Type("file05");
         d.Press(Key.Enter);
-        var remake = Saved(d.Host.Game!);
+        var remake = Saved(d.Host.View.Game);
         Copy("FILE05.HOK");
 
         d.OpenTile("Laden");
@@ -186,8 +186,8 @@ public sealed class HokImportAccessTests : IDisposable
         var rect = EntryRectOf(_directory, "FILE05.HOK");
         d.Click(rect.X + 3, rect.Y + 3);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.NotEqual(remake, Saved(d.Host.Game!));
-        Assert.Contains("20. Sept.  1993", d.Host.Game!.DateText);
+        Assert.NotEqual(remake, Saved(d.Host.View.Game));
+        Assert.Contains("20. Sept.  1993", d.Host.View.Game.DateText);
     }
 
     /// <summary>[ORIGINAL] KAPUTT.HOK zeigt im Original „Der kleine Mogelguru“ (Bild kaputt_mogelguru.png); geladen wird nichts.</summary>
@@ -196,17 +196,17 @@ public sealed class HokImportAccessTests : IDisposable
     {
         Copy("KAPUTT.HOK");
         var d = NewDriver();
-        var before = Saved(d.Host.Game!);
+        var before = Saved(d.Host.View.Game);
 
         d.OpenTile("Laden");
         d.Type("kaputt");
         d.Press(Key.Enter);
         Assert.IsType<MogelguruScreen>(d.Host.Current);
-        Assert.Equal(before, Saved(d.Host.Game!));
+        Assert.Equal(before, Saved(d.Host.View.Game));
 
         d.Click(160, 120);
         Assert.IsType<SaveLoadScreen>(d.Host.Current);
-        Assert.Equal(before, Saved(d.Host.Game!));
+        Assert.Equal(before, Saved(d.Host.View.Game));
     }
 
     [GameDataFact]
@@ -241,7 +241,7 @@ public sealed class HokImportAccessTests : IDisposable
     /// Ordner mit den Original-Spielständen: <c>EM_SAVEGAMES</c> oder <c>spielstaende</c> neben dem (aufgelösten) Ordner
     /// <c>gamedata</c> (wie <c>OriginalImportTests</c>).
     /// </summary>
-    private static string OriginalSave(string name)
+    internal static string OriginalSave(string name)
     {
         var folder = Environment.GetEnvironmentVariable("EM_SAVEGAMES");
         if (string.IsNullOrEmpty(folder))

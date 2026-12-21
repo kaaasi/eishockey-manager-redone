@@ -47,7 +47,7 @@ public sealed class PoolSlot
     public required int Club { get; set; }
 
     /// <summary>Besitzer (+0x1A).</summary>
-    public PoolOwner Owner { get; set; }
+    public PoolOwner Owner { get; internal set; }
 
     /// <summary>
     /// Nummer des Managers (Pool +0x1A = 0–3) eines vergebenen Platzes, dessen Spieler in keinem
@@ -55,7 +55,7 @@ public sealed class PoolSlot
     /// Pool 196 KJELLBERG). Sonst −1: Für Spieler eines Managerkaders oder Angebote eines Managers bestimmt der Kader den Besitzer (Export
     /// <c>GameState.WriteSquadsAndPool</c>).
     /// </summary>
-    public int Manager { get; set; } = -1;
+    public int Manager { get; internal set; } = -1;
 }
 
 /// <summary>

@@ -15,13 +15,13 @@ public sealed class LivePlayer
     /// der Torhüter steht auf 1 (Abwehr, Reihe 0). Ändert sich im Spiel nur durch den Eingriff über Kopf/Logo
     /// (<see cref="LiveLineup.Apply"/>, Datei 0x41533).
     /// </summary>
-    public int Position { get; set; }
+    public int Position { get; internal set; }
 
     /// <summary>Eingesetzt (Kaderplatz +0x0A ≠ 0); auf der Strafbank 0.</summary>
-    public bool Dressed { get; set; }
+    public bool Dressed { get; internal set; }
 
     /// <summary>Energie im Spiel (Kaderplatz +0x1B), 1 … 99.</summary>
-    public int Energy { get; set; }
+    public int Energy { get; internal set; }
 
     /// <summary>Torhüter (Rollenwert, Spielerfeld 0x18 = 0).</summary>
     public bool Goalie => Player.Role == PlayerRole.Goalkeeper;
@@ -33,22 +33,22 @@ public sealed class LivePlayer
     public int Line => (Position & 0x7F) - 1;
 
     /// <summary>Tore dieses Spiels (Gewicht der Schützenwahl 0x386D1, Kaderplatz +0x03 wächst im Original sofort).</summary>
-    public int MatchGoals { get; set; }
+    public int MatchGoals { get; internal set; }
 
     /// <summary>
     /// A677: Kennzeichen „hat gespielt“ (Spielerfeld +0x1A Bit 7): beim Anlegen für die Aufgestellten, im Spiel für jeden neu
     /// Aufgestellten (<see cref="LiveLineup.Apply"/>). Am Spielende zählt je Kennzeichen ein Spiel (<c>MatchEngine.CreditLineup</c>).
     /// </summary>
-    public bool Played { get; set; }
+    public bool Played { get; internal set; }
 
     /// <summary>A677: erst im Spiel aufgestellt – das Spiel zählt im Wettbewerb nach DGROUP 0xD0C2 (Datei 0x415CD–0x41606).</summary>
-    public bool PlayedFromBench { get; set; }
+    public bool PlayedFromBench { get; internal set; }
 
     /// <summary>
     /// A808: Minuten der Strafe, mit der der Spieler zuletzt auf die Strafbank ging (Kaderplatz +0x0D = Strafcode &amp; 7, Datei
     /// 0x35C07–0x35C0C); gilt nur, solange er auf einem Platz sitzt (<see cref="MatchEngine.PenaltyBoxMinutes"/>).
     /// </summary>
-    public int PenaltyMinutes { get; set; }
+    public int PenaltyMinutes { get; internal set; }
 }
 
 /// <summary>Kader eines Managervereins in der Minutenrechnung.</summary>
@@ -61,7 +61,7 @@ public sealed class LiveSquad
     public int Difficulty { get; init; } = 2;
 
     /// <summary>Zähler des Wettbewerbs dieses Spiels (DGROUP 0xD0BF); die Tore im Spiel wachsen im Original dort.</summary>
-    public CompetitionSlot Slot { get; set; }
+    public CompetitionSlot Slot { get; internal set; }
 
     /// <summary>Taktik des Managers (Linienwechsel, Minuten-Vorgabe).</summary>
     public Tactics? Tactics { get; init; }
@@ -76,7 +76,7 @@ public sealed class LiveSquad
     /// Torhüter auf dem Eis (DGROUP 0xDE16 + Manager): gesetzt beim Bilden der Abwehrwerte (Datei 0x9920/0x999A). Ohne
     /// Torhüter ist jeder gegnerische Abschluss ein Tor (0xA83E) und die Abwehr bricht zusammen (0x9C01).
     /// </summary>
-    public bool HasGoalie { get; set; } = true;
+    public bool HasGoalie { get; internal set; } = true;
 
     /// <summary>
     /// Feldspieler je Teil (DGROUP 0xCC37 + 2 · Manager + Teil). [ORIGINAL] geschrieben von der Neuzählung 0x38A36

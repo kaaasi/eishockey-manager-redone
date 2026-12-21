@@ -26,7 +26,7 @@ public class TacticsClubScreenTests
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
-        var game = d.Host.Game!;
+        var game = d.Host.View.Game;
         return (d, game, game.Clubs[game.ActiveManager.ClubIndex]);
     }
 
