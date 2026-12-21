@@ -240,6 +240,21 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   WM-Kader abgewiesen (0x454B4–0x454F2, Kurzmeldung), den Etat bucht das Laden (0x54CEE → 0x553FF); mit WM-Kader „auto“ geht
   es weiter (16.04.1995). Daten kaaasi/eishockey-manager-referenz#63.
 
+### Spur `weltkugel-kader` – Modus 1 ab der zweiten Saison wie im Original (Welle 5, R33-E3 neu = A)
+
+- **Modell:** Opus 5.5, Erstreview Opus 5.5. **Abhängig von:** Merge `p8-abschluss`. **Befund:** #1360 (Beleg aus
+  `dosbox-weltkugel`, #1374; `docs/analyse/dosbox-verlauf.md` „Modus 1 ab der zweiten Saison“).
+- **R33-E3 neu = A (Nutzer 21.12.2026):** wie im Original – (1) der Saisonwechsel leert den WM-Kader des Bundestrainers (Satz 5
+  ab TAG07 0 Plätze), (2) das Hauptmenü weist „Tag weiter“ mit weniger als 10 Spielern im WM-Kader ab und zeigt die Kurzmeldung
+  „Wollen Sie die WM wirklich mit SO wenigen Spielern bestreiten?“ (em.exe Datei 0x454B4–0x454F2, 0x0C0B8; Prüfung als Ereignis
+  im Kern über die Session, nicht im Bildschirm), (3) der Etat wird beim Laden im Modus 1 gebucht (0x43B09 → 0x54CEE → 0x553FF →
+  0x554A6), nicht bei „Tag weiter“.
+- **Dateien:** Kern (Saisonwechsel Bundestrainer, Laden Modus 1), Hauptmenü-Ereignis, Szenario `verlauf-tag` (Kader „auto“ vor
+  „Tag weiter“ im Modus 1), Tests.
+- **Abnahme:** je Punkt roter Test (Stände `file80-weltkugel/TAG06`–`TAG09` im Referenz-Repo), Verlauf Modus 1 TAG07 → TAG08
+  feldgleich nach „auto“; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe Modus 1 (`FourSeasonChanges_WorldOnly` mit „auto“);
+  `--schnell`.
+
 ### Spurgruppe P8 (Wellen 2–4)
 
 **R33-E1 (Nutzer 20.12.2026, alle Empfehlungen aus [analyse/p8-session.md](analyse/p8-session.md) Abschnitt 2):** F1 = B
