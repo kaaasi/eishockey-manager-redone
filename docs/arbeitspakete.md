@@ -211,10 +211,25 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   ohne Schalter Verhalten unverändert). 2. Verlauf FILE84 Tag 1–6 mit Schalter gegen die abgelegten Stände
   (`original/spielstaende/verlauf/file84/`) in der Cloud nachrechnen; Abweichungen reproduzieren, roter Test, Fix wie im Original
   (P0/P1 oder Verhaltensänderung erst nach Vorlage). Tag 1 erst nach Merge der `laden-zuege-2`-Fortsetzung (#1354) werten.
+- **R33-E4 = C (Nutzer 21.12.2026, #1366):** erst belegen, dann A oder B vorlegen – Beleg in #1366 (Play-off-Rest 0x5D3B über
+  8-Bit-Umlauf ab [0xCFFA] = 0xFF); Fix erst nach der Entscheidung.
 - **Dateien:** Schalter in einer eigenen Datei `GameState.*.cs` bzw. in der Börsenrechnung minimal, `Scenarios/Verlauf.cs`, je
   Abweichung die betroffene Kerndatei; nicht `OriginalImport.cs`/`GameState.LoadQuirk.cs` (gehören `laden-zuege-2`).
 - **Abnahme:** Verlauf Saisonwechsel FILE84 Tag 1–6 mit Schalter 0 Felder (TAG02–06 inhaltlich, D294-Restbytes ausgenommen wie im
   Bericht), Zufallszustände je Tag gleich; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe; `--schnell`.
+
+### Spur `dosbox-weltkugel` – Rücksprung der WM-Schleife im Modus 1 (lokal JK-NUC6CAY, R33-E3 = D)
+
+- **Modell:** Opus 5.5, Review Opus 5.5. **Befund:** #1360. **R33-E3 = D (Nutzer 21.12.2026):** erst per DOSBox-Mitschnitt
+  belegen, dann entscheidet der Nutzer zwischen A (stehen bleiben wie im Original), B (`[ABWEICHUNG]`, weiterspielen) und C.
+- **Inhalt:** Mitschnitt (`tools/dosbox/mitschnitt.ps1`) von `file80-weltkugel/TAG07` → `TAG08` (Referenz-Repo
+  `original/spielstaende/verlauf/`) mit Haltepunkten an Datei 0x54CEE, 0x553FF, 0x554CF und in der WM-Schleife; belegen, wo die
+  WM-Schleife in der zweiten Saison zurückkehrt und ob das Original wirklich bei jedem „Tag weiter“ ohne Fortschritt neu ernennt
+  (Etat +500.000 DM); dazu ein zweiter „Tag weiter“ (TAG08 → TAG09) zur Wiederholbarkeit.
+- **Dateien:** `tools/dosbox/**` nur falls nötig, `docs/analyse/dosbox-verlauf.md` (Abschnitt „Modus 1 ab der zweiten Saison“).
+  Mitschnitte im Referenz-Repo (`original/spielstaende/verlauf/file80-weltkugel/`, Branch `daten/dosbox-weltkugel`, selbst
+  ablegen und mergen). Kein `src/**`.
+- **Abnahme:** Rücksprungstelle mit Adresse belegt, Ergebnis als Kommentar in #1360; Review Opus 5.5.
 
 ### Spurgruppe P8 (Wellen 2–4)
 
