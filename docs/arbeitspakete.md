@@ -236,6 +236,9 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
   Mitschnitte im Referenz-Repo (`original/spielstaende/verlauf/file80-weltkugel/`, Branch `daten/dosbox-weltkugel`, selbst
   ablegen und mergen). Kein `src/**`.
 - **Abnahme:** Rücksprungstelle mit Adresse belegt, Ergebnis als Kommentar in #1360; Review Opus 5.5.
+- **Status (21.12.2026):** PR #1374 fertig, Review offen. Original hängt nicht: „Tag weiter“ im Menü 0x555A3 wird bei leerem
+  WM-Kader abgewiesen (0x454B4–0x454F2, Kurzmeldung), den Etat bucht das Laden (0x54CEE → 0x553FF); mit WM-Kader „auto“ geht
+  es weiter (16.04.1995). Daten kaaasi/eishockey-manager-referenz#63.
 
 ### Spurgruppe P8 (Wellen 2–4)
 

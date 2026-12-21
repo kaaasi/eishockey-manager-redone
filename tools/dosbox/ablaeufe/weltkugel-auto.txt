@@ -1,0 +1,26 @@
+# Gegenprobe zu weltkugel-felder (#1360): nach dem Laden den WM-Kader mit „auto“ wählen (Mannschaft → Transfer = „Spieler in
+# WM-Kader“, wie FILE11 → FILE18), dann „Tag weiter“. Felder wie weltkugel-felder.
+felder geladen 03B7 A969 0900 A055 9EDA D0B8 A70D 06AC 9FB1
+klick 120 108      # große Kachel Mannschaft
+pause 1500
+ruhe
+klick 186 220      # kleine Kachel Transfer: Spieler in WM-Kader
+pause 1500
+ruhe
+foto wmkader_vorher
+klick 155 170      # Knopf auto
+pause 1500
+ruhe
+foto wmkader_auto
+rechts 160 120     # zurück
+pause 2000
+warte Hauptmenue 20
+foto hauptmenue_nach_auto
+felder auto 03B7 A969 0900 A055 9EDA D0B8 A70D 06AC 9FB1
+klick 294 53       # Vereinslogo: Tag weiter
+film tagesablauf 300
+seiten tag 40
+warte Hauptmenue
+pause 1000
+felder tag 03B7 A969 0900 A055 9EDA D0B8 A70D 06AC 9FB1
+sichern tag
