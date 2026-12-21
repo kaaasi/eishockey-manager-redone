@@ -188,6 +188,8 @@ public sealed partial class GameState
             return;
         }
         var indexOf = PoolIndices();
+        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (GameState.MessageResidue.cs)
+            return;
         var k = 0;
         for (var m = 0; m < Managers.Count; m++)
             foreach (var message in Finance(Managers[m]).Inbox)

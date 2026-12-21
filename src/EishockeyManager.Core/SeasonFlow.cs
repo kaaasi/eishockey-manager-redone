@@ -251,6 +251,8 @@ public sealed partial class GameState
         {
             OpenDay(day);
             DayOpened = false;
+            if (turnsTaken && Phase == SeasonPhase.Running)
+                AgeMessagesAfterMenus();
             using (Draws.Scope(DrawScopes.ListChange))
                 MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);

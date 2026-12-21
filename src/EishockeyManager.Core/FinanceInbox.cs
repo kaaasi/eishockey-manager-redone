@@ -207,11 +207,25 @@ public sealed partial class GameState
             // Offen bleibt auch die Meldung zu einem Gebot für einen eigenen Spieler auf dem Markt (Pool +0x1E, Datei 0x073C2).
             inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered
                 && !TransferMarket.Bids.Any(b => b.Listing.Player == p));
-            // [ORIGINAL] Tageslauf Datei 0x54F07–0x54F87: Meldungen ohne Spieler zählen herunter, bei 0 wird der Platz frei.
+            SortInbox(inbox);
+        }
+    }
+
+    /// <summary>
+    /// Restlaufzeit der Meldungen ohne Spieler nach den Menüs eines Tages im Hauptweg. [ORIGINAL] Datei 0x54EF7–0x54F94: nach der
+    /// Schleife der Managermenüs (0x54E3F–0x54EF4) zählt das obere Halbbyte jedes Satzes mit Bit 3 (ohne Spieler) einmal herunter,
+    /// bei 0 wird der Platz frei (+0 bis +2 = 0). Tage ohne Menüs (Kalendermarke 0xFF, Datei 0x54E8C → 0x55374) und die
+    /// WM-Schleife zählen nicht. Beleg Verlauf FILE84: TAG01 (16.04. → 10.09., WM-Schleife und Saisonwechsel) behält die
+    /// Restlaufzeiten 3 und 2 der Stadion-Meldungen, TAG02 (10.09. → 13.09., Menüs nur am 10.09.) zählt sie einmal auf 2 und 1.
+    /// </summary>
+    internal void AgeMessagesAfterMenus()
+    {
+        foreach (var manager in Managers)
+        {
+            var inbox = Finance(manager).Inbox;
             foreach (var m in inbox.Where(m => m.Player is null && !m.IsQuestion))
                 m.DaysLeft--;
             inbox.RemoveAll(m => m.Player is null && !m.IsQuestion && m.DaysLeft <= 0);
-            SortInbox(inbox);
         }
     }
 
