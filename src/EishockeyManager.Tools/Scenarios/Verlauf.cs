@@ -64,7 +64,7 @@ internal static class Verlauf
         var directory = Path.Combine(Path.GetTempPath(), "em-verlauf-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         // [REMAKE] Vergleichsschalter: gilt für Laden und Tag (siehe Klassenkommentar).
-        using GameState.StockDayScope? stockDay = Count("EM_VERLAUF_BOERSE_SPIEL") == 0 ? FinanceModule.StockDayPerManager() : null;
+        using FinanceModule.StockDayScope? stockDay = Count("EM_VERLAUF_BOERSE_SPIEL") == 0 ? FinanceModule.StockDayPerManager() : null;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));

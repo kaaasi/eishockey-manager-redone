@@ -42,11 +42,11 @@ public sealed class BoersentagJeManagerTests
     {
         using (FinanceModule.StockDayPerManager())
         {
-            using (GameState.StockDayScope? inner = null)
+            using (FinanceModule.StockDayScope? inner = null)
                 Assert.True(FinanceModule.IsStockDayPerManager);
             Assert.True(FinanceModule.IsStockDayPerManager);
 
-            default(GameState.StockDayScope).Dispose();
+            default(FinanceModule.StockDayScope).Dispose();
             Assert.False(FinanceModule.IsStockDayPerManager);
         }
         Assert.False(FinanceModule.IsStockDayPerManager);
@@ -115,7 +115,7 @@ public sealed class BoersentagJeManagerTests
 
     private static List<(DrawSource Source, int Low, int High, int Value)> RemakeDay(bool stockDayPerManager)
     {
-        using GameState.StockDayScope? stockDay = stockDayPerManager ? FinanceModule.StockDayPerManager() : null;
+        using FinanceModule.StockDayScope? stockDay = stockDayPerManager ? FinanceModule.StockDayPerManager() : null;
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG01.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

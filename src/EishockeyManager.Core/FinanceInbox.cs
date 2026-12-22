@@ -94,18 +94,18 @@ public sealed partial class FinanceModule
     /// Nachrichtenspeicher voll ist (<see cref="MessageCapacity"/>).
     /// </summary>
     public Message? Notify(Manager manager, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines }, dated: true);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: true);
 
     /// <summary>Meldung zu einem Poolspieler (Angebot): bleibt, bis <see cref="RemoveMessagesOf"/> sie löscht.</summary>
     public Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines, Player = player }, dated: true);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines, Player = player }, dated: true);
 
     /// <summary>
     /// Meldung, die im Original nicht über 0x4B2F6 entsteht und deshalb keinen Datumswurf zieht (z. B. „nicht spielfähig“,
     /// Datei 0x54462 → 0x4BCCC).
     /// </summary>
     internal Message? NotifyUndated(Manager manager, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines }, dated: false);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: false);
 
     /// <summary>
     /// [ORIGINAL] Datumswurf beim Anlegen einer Nachricht: 0x4B2F6 zieht als Erstes <c>random(0, 3)</c> (Datei 0x4B33E, Zugkarte
@@ -154,7 +154,7 @@ public sealed partial class FinanceModule
         return Post(_game.Managers[lender], new Message
         {
             Kind = MessageKind.LoanRequest,
-            Day = Day,
+            Day = _game.Day,
             Lines = [$"{_game.Managers[borrower].Name} möchte sich {GameState.FormatMoney(amount)} leihen.", "Geld verleihen (2.5%) ?"],
             Borrower = borrower,
             Amount = amount,
