@@ -215,6 +215,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `CupsWorld.cs`/`MatchEngine.National.cs`, `Screens/Competitions/NationalSquadScreen.cs`, Tests dazu.
 - **Abnahme:** Kandidatenliste in allen 114 Ständen des Reviews gleich dem Original (Zahl im PR); PURVES nach „auto“ im Kader; Rundreise
   weiter 0; AUTO08 0 Felder oder Issue mit belegter Ursache; Mehrsaisonprobe Modus 1.
+- **Status (22.12.2026):** in Arbeit, Claude Code, Branch `paket/wm-kader`.
 
 ### Spur `p3-reste-34` – gesammelte P3 (#1350, #1361)
 
