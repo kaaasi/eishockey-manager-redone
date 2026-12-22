@@ -58,7 +58,7 @@ public static class NationalWidgets
         CompetitionWidgets.Centered(s, a.Flow, x, x + 122, y + 6, game.Clubs[club].Name, Colors.Black, null);
         CompetitionWidgets.Left(s, a.Mini, x + 10, y + 14, "ART        REIHE:       1.      2.      3.", Colors.Black);
         FillInclusive(s, x + 64, y + 18, x + 122, y + 29, 4);
-        string[] labels = ["Abwehr", "Sturm"];
+        string[] labels = ["ABWEHR", "STURM"]; // [ORIGINAL] Texte DGROUP 0x1025 in Großbuchstaben (Datei 0x3B62E → 0x4BD7E)
         for (var row = 0; row < 2; row++)
         {
             var baseline = y + 22 + 7 * row;

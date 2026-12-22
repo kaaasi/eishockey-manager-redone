@@ -97,6 +97,7 @@ public class ScenarioSmokeTests
         ["werbung-original"] = 4,
         ["werbung"] = 14,
         ["wettbewerbe"] = 4,
+        ["wm-kader-original"] = 26,
         ["wm-statistik"] = 2,
         ["wm"] = 5,
         ["zusehen"] = 6,
