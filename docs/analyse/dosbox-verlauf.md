@@ -4,6 +4,45 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Mitschnitte FILE84 und Modus 1 vollständig (Runde 34, Spur `dosbox-mitschnitt`, #1382, #1392)
+
+Stand 22.12.2026. Jeder Tag beider Verläufe hat jetzt einen Mitschnitt von rand und lrandom. Soll 14 Tage, Ist 14; jeder nach dem
+Mitschnitt gesicherte Stand ist bytegleich mit dem abgelegten. Pfade im Referenz-Repo unter `original/spielstaende/verlauf/`.
+
+| Tag | Ausgang | rand | lrandom | Ablage |
+|---|---|---:|---:|---|
+| FILE84 Tag 3 | TAG02 | 3.136 | 28.125 | `file84/mitschnitt/tag03/` |
+| FILE84 Tag 4 | TAG03 | 3.196 | 27.661 | `file84/mitschnitt/tag04/` |
+| FILE84 Tag 5 | TAG04 | 2.041 | 27.376 | `file84/mitschnitt/tag05/` |
+| FILE84 Tag 6 | TAG05 | 1.775 | 25.781 | `file84/mitschnitt/tag06/` |
+| Modus 1 AUTO08 | TAG07, „auto“ | 1.848 | 11.260 | `file80-weltkugel/zweite-saison/mitschnitt-auto08/` |
+| Modus 1 TAG00 | FILE80 | 1.594 | 11.514 | `file80-weltkugel/mitschnitt/tag00/` |
+| Modus 1 TAG01 | TAG00 | 1.360 | 11.493 | `file80-weltkugel/mitschnitt/tag01/` |
+| Modus 1 TAG02 | TAG01 | 1.518 | 11.431 | `file80-weltkugel/mitschnitt/tag02/` |
+| Modus 1 TAG03 | TAG02 | 1.387 | 11.520 | `file80-weltkugel/mitschnitt/tag03/` |
+| Modus 1 TAG04 | TAG03 | 870 | 11.541 | `file80-weltkugel/mitschnitt/tag04/` |
+| Modus 1 TAG05 | TAG04 | 1.154 | 8.675 | `file80-weltkugel/mitschnitt/tag05/` |
+| Modus 1 TAG06 | TAG05 | 742 | 8.841 | `file80-weltkugel/mitschnitt/tag06/` |
+| Modus 1 TAG07 (Saisonwechsel) | TAG06 | 8.284 | 9.698 | `file80-weltkugel/mitschnitt/tag07/` |
+| Modus 1 TAG10 (abgewiesen) | TAG09 | 0 | 0 | `file80-weltkugel/zweite-saison/mitschnitt-tag10/` |
+
+Schon vorher lagen FILE84 Tag 1 und 2 (Runde 33) sowie TAG08 und TAG09 (Abschnitt „Modus 1 ab der zweiten Saison“). Gezählt sind die
+Züge ab dem Hauptmenü nach dem Laden bis zum Hauptmenü nach dem Tag, bei AUTO08 samt „auto“.
+
+- **„auto“ im WM-Kader zieht rand:** 174 Züge vor dem „Tag weiter“, je Platz (29) sechs: 0x49085, 0x4909B, 0x490B1, 0x490CA
+  (Funktion 0x4907A) und 0x42E54, 0x42F34 (Funktion 0x42CB1). rand danach `0x0F524B72`, lrandom unverändert 3.204.375. Erster Zug
+  des WM-Tags: 0x3F408.
+- **Einschränkung FILE84 Tag 4, Zug 8807 (lrandom):** Der Stapel wurde verschoben gelesen; Stelle und Grenzen sind ungültig, der
+  Zustand stimmt. Vermutlich 0x09FB9 mit Obergrenze 7 (vor 0x0A000 steht an diesem Tag sonst immer 0x09FB9). Alle anderen
+  Aufrufstellen sind zugeordnet.
+- **Wiederholte Läufe:** Drei Läufe brachen an der Bedienung ab und liefen beim zweiten Versuch vollständig (FILE84 Tag 6: Mauszeiger
+  nach dem Spieltag nicht gefunden; AUTO08 und TAG00: Klick auf der WM-Tabelle verloren). `seiten` klickt deshalb jetzt nach, wenn
+  das Bild 30 s gleich bleibt; das griff danach in vier Läufen (TAG00, TAG01, TAG04, TAG07).
+- **Laufzeit:** FILE84 rund 22–25 min je Tag, Modus 1 9–16 min, abgewiesener Tag unter 2 min.
+
+Werkzeug: Ablauf `weltkugel-auto-mitschnitt`; `felder` prüft die Adressen vor dem Start (Hexziffern, Doppelwort innerhalb von DGROUP,
+keine doppelten).
+
 ## Modus 1 ab der zweiten Saison (Runde 33, Spur `dosbox-weltkugel`, #1360, R33-E3 = D)
 
 Frage: Wo kehrt die WM-Schleife im Modus 1 („nur Weltkugel“) ab der zweiten Saison zurück, und ernennt das Original bei jedem
@@ -53,7 +92,7 @@ Verlaufs, denn jeder beginnt mit einem Laden.
 **Nicht feldgleich** ist der gespielte WM-Tag TAG07 → AUTO08 (449 Felder ohne das Konto, #1392); auch TAG00 → TAG06 weichen je Tag
 in 133–277 Feldern ohne das Konto ab, ohne neue Regel dieser Spur. Bekannte Ursachen: das Gehalt am Kaderplatz des Satzes 5
 (`[APPROX]` in `NewNationalSlot`) und PURVES, den der Import nach dem Namen der Datenbank für einen Ausländer hält, während Pool
-+0x13 im Stand 0 ist. Die Zugfolge eines WM-Tags im Modus 1 ist nicht mitgeschnitten.
++0x13 im Stand 0 ist. Die Zugfolge des WM-Tags nach „auto“ steht im Abschnitt „Mitschnitte FILE84 und Modus 1 vollständig“.
 
 Werkzeug: Schritt `felder` in `ablauf.ps1` (DGROUP-Doppelwörter nur lesen), Abläufe `weltkugel-felder`, `weltkugel-mitschnitt`,
 `weltkugel-auto`, Speicher-Haltepunkte `ablaeufe/weltkugel-schreiber.txt` (vier Felder mit Halt ab dem Hauptmenü liefen
@@ -142,7 +181,7 @@ Managermenüs eines Tages (Datei 0x54EF7–0x54F94), nicht je Kalendertag; der E
 1.015, 30, 23, 2, 60, 318. Übrig an Tag 2–4 nur ausgenommene Werbefelder (Managersatz +0x173, C313) und die Speicherreste hinter
 dem Text neuer Meldungen (Tag 2, „ungedeutet“ +0x45–0x70, wie in Lauf B von Lauf zu Lauf verschieden); Tag 3 nur Werbefelder.
 Offen als Befunde: Tag 1 ab Nr 5966 Saisonschleife 0x26F20 je Manager (#1379), Tag 4 Kaderplatz 29 „eingesetzt“ (#1380), Tag 5
-Marktnachschub (#1381), Tag 6 rand/lrandom ohne Mitschnitt (#1382). Verlauf FILE52 Tag 1–8 weiter 0 Felder.
+Marktnachschub (#1381), Tag 6 rand/lrandom (#1382, Mitschnitt seit Runde 34). Verlauf FILE52 Tag 1–8 weiter 0 Felder.
 
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:

@@ -59,6 +59,17 @@ foreach ($raw in Get-Content -Encoding UTF8 $file) {
     $t = @($line -split '\s+')
     if (-not $known.ContainsKey($t[0])) { throw "${file}:${n}: unbekannter Schritt '$($t[0])'" }
     if ($t.Count - 1 -lt $known[$t[0]]) { throw "${file}:${n}: '$($t[0])' braucht $($known[$t[0]]) Angaben" }
+    if ($t[0] -eq 'felder') {
+        # Je Adresse wird ein Doppelwort gelesen, es muss ganz in DGROUP (64 KB) liegen.
+        $seen = @{}
+        foreach ($adr in @($t | Select-Object -Skip 2)) {
+            if ($adr -notmatch '^[0-9A-Fa-f]{1,4}$') { throw "${file}:${n}: 'felder': '$adr' ist keine DGROUP-Adresse (1 bis 4 Hexziffern, ohne 0x)" }
+            $value = [Convert]::ToInt32($adr, 16)
+            if ($value -gt 0xFFFC) { throw "${file}:${n}: 'felder': Doppelwort ab $adr reicht über DGROUP hinaus (höchstens FFFC)" }
+            if ($seen.ContainsKey($value)) { throw "${file}:${n}: 'felder': Adresse $adr doppelt" }
+            $seen[$value] = $true
+        }
+    }
     $steps += , @{ Line = $n; Cmd = $t[0]; Args = @($t | Select-Object -Skip 1) }
 }
 
@@ -123,11 +134,23 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
             }
             continue
         }
-        else { Invoke-EmClick $X $Y -Right:($Button -eq 'rechts') }
-        # Zeiger zurück in die Ecke, dann genügt eine kleine Änderung als „neue Seite“: Die Pokalseite einer Verlängerung
-        # („65. Minute“) unterscheidet sich von der vorigen nur in Minute und Ergebnissen (Probe 11.12.2026).
-        Move-EmPointer 319 239
-        $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20
+        # Zeiger nach dem Klick zurück in die Ecke, dann genügt eine kleine Änderung als „neue Seite“: Die Pokalseite einer
+        # Verlängerung („65. Minute“) unterscheidet sich von der vorigen nur in Minute und Ergebnissen (Probe 11.12.2026).
+        # Geht der Klick verloren (Bild 30 s unverändert, z. B. WM-Tabelle mit Mitschnitt), noch einmal und länger drücken.
+        $holds = 150, 300, 800
+        for ($a = 0; $a -lt $holds.Count; $a++) {
+            if ($a) { Write-Step "Seite ${i}: Klick ohne Wirkung, Versuch $($a + 1)" }
+            Invoke-EmClick $X $Y -Right:($Button -eq 'rechts') -HoldMs $holds[$a]
+            Move-EmPointer 319 239
+            try { $frame = Wait-EmStable $Game.Window $(if ($a -lt $holds.Count - 1) { 30 } else { 120 }) -Unlike $shown -MinDiff 20; break }
+            catch {
+                if ($a -eq $holds.Count - 1) { throw }
+                # Hat sich das Bild schon geändert, kam der Klick an: nur weiter warten, nicht noch einmal klicken.
+                if ((Compare-EmFrame (Get-EmFrame $Game.Window) $shown) -gt 20 -or (Test-EmBusy)) {
+                    $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20; break
+                }
+            }
+        }
     }
     Write-Step "Seitenfolge nach $Max Seiten abgebrochen (Hauptmenü nicht erreicht)"
 }
