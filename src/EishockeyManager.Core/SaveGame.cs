@@ -131,6 +131,11 @@ public static partial class SaveGame
             for (var t = type; t is not null && t != typeof(object) && t != typeof(ValueType)
                  && (IsStateAssembly(t.Assembly) || t.IsValueType); t = t.BaseType)
                 fields.AddRange(t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly));
+            foreach (var module in fields.Where(f => typeof(GameModule).IsAssignableFrom(f.FieldType)).ToArray())
+            {
+                fields.Remove(module);
+                fields.AddRange(module.FieldType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly));
+            }
             foreach (var field in fields)
                 FieldNames[field] = JsonFieldName(field, type);
             var result = fields.OrderBy(f => FieldNames[f], StringComparer.Ordinal).ToArray();
@@ -153,7 +158,7 @@ public static partial class SaveGame
     private static string JsonFieldName(FieldInfo field, Type owner)
     {
         var name = BackingField.Match(field.Name) is { Success: true } m ? m.Groups["name"].Value : field.Name;
-        return field.DeclaringType == owner || owner.IsValueType ? name : $"{TypeName(field.DeclaringType!)}.{name}";
+        return field.DeclaringType == owner || owner.IsValueType || typeof(GameModule).IsAssignableFrom(field.DeclaringType) ? name : $"{TypeName(field.DeclaringType!)}.{name}";
     }
 
     /// <summary>Lesbarer Typname (ohne Namensraum) für Meldungen und das Feld „$type“.</summary>
@@ -286,11 +291,18 @@ public static partial class SaveGame
         return result;
     }
 
+    private static object Empty(Type type)
+    {
+        var value = RuntimeHelpers.GetUninitializedObject(type);
+        GameModule.CreateShells(value);
+        return value;
+    }
+
     private static FieldProbe Probe(Type type)
     {
         using var buffer = new MemoryStream();
         using (var json = new Utf8JsonWriter(buffer))
-            new Writer(null!, json).WriteProbe(RuntimeHelpers.GetUninitializedObject(type), type);
+            new Writer(null!, json).WriteProbe(Empty(type), type);
         using var document = JsonDocument.Parse(buffer.ToArray());
         var written = document.RootElement.EnumerateObject().Select(p => p.Name).ToArray();
         string? error = null;
@@ -298,7 +310,7 @@ public static partial class SaveGame
         {
             // Ohne Nullbarkeitsprüfung: Die Probe ist absichtlich leer, Pflichtverweise prüft der Ladetest (#79).
             new Reader(document.RootElement, checkNullability: false)
-                .ReadProbe(RuntimeHelpers.GetUninitializedObject(type), type);
+                .ReadProbe(Empty(type), type);
         }
         catch (Exception e) when (e is FormatException or JsonException or InvalidOperationException or InvalidCastException
                                        or ArgumentException or KeyNotFoundException or OverflowException)

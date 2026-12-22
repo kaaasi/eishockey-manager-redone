@@ -109,7 +109,7 @@ public static partial class SaveGame
                 var name = FieldName(field);
                 json.WritePropertyName(name);
                 _path.Push(name);
-                WriteValue(field.GetValue(value), field.FieldType);
+                WriteValue(field.GetValue(GameModule.Holder(value, field)), field.FieldType);
                 _path.Pop();
             }
         }

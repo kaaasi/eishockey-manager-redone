@@ -60,9 +60,9 @@ public class ChampionPhotoHistoryBarsTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var field = typeof(GameState).GetField("_managerHistory",
+        var field = typeof(StatisticsModule).GetField("_managerHistory",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        var map = (Dictionary<int, List<ManagerSeasonHistory>>)field.GetValue(game)!;
+        var map = (Dictionary<int, List<ManagerSeasonHistory>>)field.GetValue(game.Statistics)!;
         map[game.CurrentManager] = [Season(League.Bundesliga, 1, LeagueOutcome.GermanChampion) with { Club = game.ActiveManager.ClubIndex }];
         d.OpenTile("Verein");
         d.Frame();

@@ -1,0 +1,53 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+
+namespace EishockeyManager.Core;
+
+/// <summary>
+/// [REMAKE] Modul des Spielkerns: eigener Zustand, Bezug auf andere Module nur über den Rahmen <see cref="GameState"/>. Der Rückverweis
+/// steht nicht im Spielstand; <see cref="SaveGame"/> schreibt die Felder eines Moduls flach neben die des Rahmens.
+/// </summary>
+public abstract class GameModule
+{
+    private protected GameState _game;
+
+    private protected GameModule(GameState game) => _game = game;
+
+    /// <summary>Legt beim Laden die leeren Module eines Spielstands an (ohne Konstruktor, wie der Leser alle Zustandsobjekte).</summary>
+    internal static void CreateShells(object owner)
+    {
+        if (owner is not GameState game)
+            return;
+        foreach (var field in ModuleFields(typeof(GameState)))
+        {
+            var module = (GameModule)RuntimeHelpers.GetUninitializedObject(field.FieldType);
+            module._game = game;
+            field.SetValue(game, module);
+        }
+    }
+
+    internal static IEnumerable<FieldInfo> ModuleFields(Type type) =>
+        type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+            .Where(f => typeof(GameModule).IsAssignableFrom(f.FieldType));
+
+    /// <summary>Objekt, das <paramref name="field"/> trägt: das Modul des Rahmens oder <paramref name="value"/> selbst.</summary>
+    internal static object Holder(object value, FieldInfo field) =>
+        value is GameState && typeof(GameModule).IsAssignableFrom(field.DeclaringType)
+            ? ModuleFields(typeof(GameState)).First(f => f.FieldType == field.DeclaringType).GetValue(value)!
+            : value;
+}
+
+public sealed partial class GameState
+{
+    public GameState() => Statistics = new StatisticsModule(this);
+
+    /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
+    public StatisticsModule Statistics { get; }
+}
+
+public sealed partial class StatisticsModule : GameModule
+{
+    internal StatisticsModule(GameState game) : base(game)
+    {
+    }
+}

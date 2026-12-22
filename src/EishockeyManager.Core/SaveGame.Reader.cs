@@ -100,6 +100,7 @@ public static partial class SaveGame
                     throw Error($"Spieler-ID {id} ungültig oder doppelt.");
             }
             _game = Shell<GameState>();
+            GameModule.CreateShells(_game);
 
             // Gleiche Reihenfolge wie beim Sichern, damit die Objektnummern übereinstimmen.
             Body(_game, typeof(GameState), Property(root, "spiel"), "spiel");
@@ -156,7 +157,7 @@ public static partial class SaveGame
                 if (!expected.TryGetValue(property.Name, out var field))
                     throw Error($"Unbekanntes Feld {property.Name} in {TypeName(type)}.");
                 _path.Push(property.Name);
-                field.SetValue(target, ReadValue(property.Value, field.FieldType, Nullability(field)));
+                field.SetValue(GameModule.Holder(target, field), ReadValue(property.Value, field.FieldType, Nullability(field)));
                 _path.Pop();
                 count++;
             }
