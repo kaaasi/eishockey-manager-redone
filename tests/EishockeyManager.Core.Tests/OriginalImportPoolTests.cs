@@ -169,7 +169,7 @@ public sealed class OriginalImportPoolTests
     }
 
     /// <summary>
-    /// Nachrichten D294 (24 × 0x71): FILE20 zwei Meldungen an Manager 0 mit Text aus dem Satz (+3, Zeilen mit „^“), Restlaufzeit
+    /// Nachrichten D294 (24 × 0x71): FILE20 zwei Meldungen an Manager 0 mit Datum und Text aus dem Satz (+3, Zeilen mit „^“), Restlaufzeit
     /// oberes Halbbyte +0 = 3, Tag +1; FILE05 ohne Nachricht (die Meldung aus dem Nachspielen entfällt, Sichtvergleich der Aufnahmen).
     /// </summary>
     [GameDataFact]
@@ -178,8 +178,9 @@ public sealed class OriginalImportPoolTests
         var (_, game, _) = Import("FILE20.HOK");
         var inbox = game.Inbox(game.Managers[0]);
         Assert.Equal(2, inbox.Count);
-        Assert.Equal(["11. April 1994", "Verletzung außerhalb des Spieles:", "ABSTREITER  (Achillessehnenriß)"], inbox[0].Lines);
-        Assert.Equal("PURVES  (Handrückenbruch)", inbox[1].Lines[2]);
+        Assert.Equal(["Verletzung außerhalb des Spieles:", "ABSTREITER  (Achillessehnenriß)"], inbox[0].Lines);
+        Assert.Equal("PURVES  (Handrückenbruch)", inbox[1].Lines[1]);
+        Assert.Equal(["11. April 1994", "15. April 1994"], inbox.Select(m => SeasonCalendar.FormatShort(m.DateDay, m.Season)));
         Assert.All(inbox, m => Assert.Equal((MessageKind.Info, 3, (Player?)null, false), (m.Kind, m.DaysLeft, m.Player, m.Done)));
         Assert.Equal([216, 220], inbox.Select(m => m.Day));
         Assert.All(inbox, m => Assert.Equal(game.Season, m.Season));
