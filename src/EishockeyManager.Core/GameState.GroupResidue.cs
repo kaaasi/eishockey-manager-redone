@@ -35,14 +35,14 @@ public sealed partial class GameState
     /// <summary>
     /// Export: Plätze der K.-o.-Wettbewerbe 0x5CFB (Europapokal +0x20, Play-offs und Aufstiegsrunde +0x40, WM +0x60) aus dem
     /// importierten Stand, vor den laufenden Wettbewerben; die Plätze des DEB-Pokals (+0x00) nur ohne DEB-Pokal im Remake (Modus „nur
-    /// Weltkugel“), sonst führt <see cref="DebCup"/> sie selbst.
+    /// Weltkugel“), sonst führt <see cref="CompetitionModule.DebCup"/> sie selbst.
     /// </summary>
     private void WriteCupSlotResidue(OriginalSaveWriter w)
     {
         if (_groupResidue is null)
             return;
         var residue = _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")];
-        var from = DebCup is null ? 0 : 0x20;
+        var from = Cups.DebCup is null ? 0 : 0x20;
         residue.AsSpan(from).CopyTo(w.Block("5CFB").AsSpan(from));
     }
 }

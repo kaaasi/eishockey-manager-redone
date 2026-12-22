@@ -116,7 +116,7 @@ public class NeuerManagerTests
         {
             var game = MidSeason(seed, 2);
             var excluded = new HashSet<int> { game.Managers[0].ClubIndex, game.LeagueSlots(League.Bundesliga)[0] };
-            excluded.UnionWith(game.EuropeanCup!.Draw);
+            excluded.UnionWith(game.Cups.EuropeanCup!.Draw);
             var r = game.AddManager(Newcomer()).ClubIndex;
             Assert.DoesNotContain(r, excluded.Where(c => c != Chosen));
             Assert.Equal(League.Bundesliga, game.Clubs[r].League);

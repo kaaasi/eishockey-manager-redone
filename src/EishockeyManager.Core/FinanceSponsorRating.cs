@@ -196,10 +196,10 @@ public sealed partial class FinanceModule
         var championship = _game.Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
             || _game.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club));
 
-        var cupRound = _game.DebCup?.Rounds.Count ?? 0;
-        var inCup = cupRound > 0 && _game.DebCup!.Rounds[^1].Any(t => t.Involves(club));
+        var cupRound = _game.Cups.DebCup?.Rounds.Count ?? 0;
+        var inCup = cupRound > 0 && _game.Cups.DebCup!.Rounds[^1].Any(t => t.Involves(club));
 
-        var europe = _game.EuropeanCup;
+        var europe = _game.Cups.EuropeanCup;
         var europeDates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).ToList();
         var europeRound = europe is null ? 0 : europeDates.Count(d => d < _game.Day);
         var inEurope = europe is not null && europeRound < europeDates.Count // [ORIGINAL] A421: nach dem letzten Termin kein Treffer

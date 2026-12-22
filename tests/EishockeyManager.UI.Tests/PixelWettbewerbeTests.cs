@@ -162,12 +162,12 @@ public class PixelWettbewerbeTests
         var d = FlowTests.CreateDriver(1992); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)
+        for (var guard = 0; game.Cups.WorldCup!.KnockoutPairings(0).Count == 0; guard++)
         {
             Assert.True(guard < 20000, "WM-Endrunde nicht erreicht");
             d.Advance();
         }
-        var wm = game.WorldCup;
+        var wm = game.Cups.WorldCup;
         var stages = Enumerable.Range(0, 3).Count(st => wm.KnockoutPairings(st).Count > 0);
         var n = Math.Max(4 * stages + 1 - 6 + new[] { 0, 1, 3, 7 }[stages], 0);
         var h = Math.Min(11, (7 * (n + 4) + 60) / 19);

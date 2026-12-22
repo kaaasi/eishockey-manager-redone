@@ -280,7 +280,7 @@ public sealed partial class TransferMarket
     /// Markt des Spielstarts aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>, an der
     /// Stelle des Originals nach Spielvorbereitung und Wanderung: [ORIGINAL] Datei 0x43A83 → 0x057E3
     /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C;
-    /// <see cref="GameState.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
+    /// <see cref="CompetitionModule.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
     /// </summary>
     /// <param name="afterDistribution">Schritt zwischen Verteilen und erstem Listenwechsel (Spielstart: DEB-Pokal auslosen).</param>
     internal void OpenStartMarket(GameState game, Action? afterDistribution = null)

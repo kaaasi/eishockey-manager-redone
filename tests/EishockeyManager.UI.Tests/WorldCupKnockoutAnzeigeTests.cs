@@ -35,7 +35,7 @@ public class WorldCupKnockoutAnzeigeTests
     public void Rows_ShowGoalsOfTheCountryOnTheSameSide(int seed)
     {
         var game = CreateGame(seed);
-        var wm = game.WorldCup!;
+        var wm = game.Cups.WorldCup!;
         for (var i = 0; i < 500 && wm.Winner is null; i++)
             game.Continue();
         Assert.NotNull(wm.Winner);

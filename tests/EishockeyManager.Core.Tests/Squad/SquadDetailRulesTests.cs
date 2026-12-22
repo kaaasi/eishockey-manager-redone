@@ -122,7 +122,7 @@ public class SquadDetailRulesTests
     {
         var game = TestGames.Create();
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).ToList();
-        var inCup = game.EuropeanCup!.Draw.ToList();
+        var inCup = game.Cups.EuropeanCup!.Draw.ToList();
         Assert.NotEmpty(inCup);
         Assert.Contains(inCup, c => game.Finances.CurrentParticipation(c).Europe); // vor dem ersten Termin: Gruppe zählt
         TestSeason.PlayRegularSeason(game);

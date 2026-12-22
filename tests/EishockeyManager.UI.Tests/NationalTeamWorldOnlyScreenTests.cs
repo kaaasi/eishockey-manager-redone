@@ -114,7 +114,7 @@ public class NationalTeamWorldOnlyScreenTests
         var screen = Assert.IsType<CupPairingsScreen>(d.Host.Current);
         Assert.Equal("Gruppe 1   1.Spieltag", screen.Title);
         Assert.Equal("Gruppe 2", screen.GroupButtonText);
-        var group = game.WorldCup!.Groups[0];
+        var group = game.Cups.WorldCup!.Groups[0];
         Assert.Equal([(group.Teams[0], group.Teams[1]), (group.Teams[2], group.Teams[3]), (group.Teams[4], group.Teams[5])],
             screen.Rows.Select(r => (r.Home, r.Away)));
         Assert.All(screen.Rows, r => Assert.Equal((0, 0), (r.HomeGoals, r.AwayGoals)));
@@ -172,7 +172,7 @@ public class NationalTeamWorldOnlyScreenTests
         var d = StartWorldOnlyThroughSetup();
         var game = d.Host.View.Game;
         game.AutoNominate();
-        for (var guard = 0; game.WorldCup!.Groups[0].Results.Count < 6; guard++)
+        for (var guard = 0; game.Cups.WorldCup!.Groups[0].Results.Count < 6; guard++)
         {
             Assert.True(guard < 20, "keine zwei WM-Spieltage");
             game.Continue();
@@ -181,7 +181,7 @@ public class NationalTeamWorldOnlyScreenTests
         Assert.Equal(2, screen.Day);
         d.Host.Show(screen);
         Click(d, CupPairingsScreen.Buttons[0]);
-        var group = game.WorldCup.Groups[0];
+        var group = game.Cups.WorldCup.Groups[0];
         var played = group.Results.Skip(3).Take(3).ToList();
         Assert.Equal(played.Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals)),
             screen.Rows.Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals)));
@@ -215,7 +215,7 @@ public class NationalTeamWorldOnlyScreenTests
     public void LiveView_LikeVideo_HasTrophiesNoButtons()
     {
         var d = StartWorldOnlyThroughSetup();
-        var group = d.Host.View.Game.WorldCup!.Groups[0];
+        var group = d.Host.View.Game.Cups.WorldCup!.Groups[0];
         var screen = new CupPairingsScreen(d.Host, d.Host.Current!, 0, 0,
             [new(group.Teams[0], group.Teams[1], 3, 3)], liveMinute: 60, trophies: true);
         d.Host.Show(screen);
@@ -238,9 +238,9 @@ public class NationalTeamWorldOnlyScreenTests
         var screen = Assert.IsType<WorldCupStatisticsScreen>(d.Host.Current);
         d.Frame();
         Assert.Empty(screen.Rankings);
-        Assert.Equal(game.WorldCup!.Order, screen.Order);
+        Assert.Equal(game.Cups.WorldCup!.Order, screen.Order);
         Assert.All(screen.Order, n => Assert.Equal(0, screen.Points(n)));
-        Assert.Equal(game.WorldCup.Order.Take(8), screen.Standings().Take(8)); // Gleichstand: WM-Reihenfolge bleibt
+        Assert.Equal(game.Cups.WorldCup.Order.Take(8), screen.Standings().Take(8)); // Gleichstand: WM-Reihenfolge bleibt
         for (var i = 0; i < 12; i++)
         {
             var x = 24 + 46 * (i % 6);

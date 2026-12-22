@@ -158,12 +158,12 @@ public class HeimspielStatistikTests
         // [ORIGINAL] 0x36F9C ff.: dieselbe Wertung für die Spiele mit Teilnehmerzahl (Pokale, Play-Off/Aufstieg).
         var (game, _, club) = Game();
         KeepInLineup(club, 8);
-        for (var guard = 0; game.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
+        for (var guard = 0; game.Cups.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
         {
             Assert.True(guard < 500, "kein Pokalspiel des Managervereins");
             game.Continue();
         }
-        var match = game.DebCup.Matches.First(m => m.Involves(club.Index));
+        var match = game.Cups.DebCup.Matches.First(m => m.Involves(club.Index));
         Assert.Equal(match.Home == club.Index ? (0, 2) : (2, 0), (match.HomeGoals, match.AwayGoals));
         Assert.Null(match.PenaltyWinner);
         Assert.NotEqual(club.Index, match.Winner);

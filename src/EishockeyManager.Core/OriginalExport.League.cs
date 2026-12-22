@@ -174,7 +174,7 @@ public sealed partial class GameState
             // 0x7A9 = 45 kehrt 0x50B45 sofort zurück (Datei 0x50B4D–0x50B71): Nach dem letzten Spieltag hält die Sicherung den Stand
             // davor (FILE22, FILE44, FILE77, FILE84A: alle 36 Ligasätze, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen).
             // Nach einem hinzugekommenen Manager hält sie den aktuellen Stand (GameState.TableBackup.cs).
-            var backupPlayed = played == plan.Count && played > 0 && !(TableBackupCurrent && league != League.Oberliga)
+            var backupPlayed = played == plan.Count && played > 0 && !(Cups.TableBackupCurrent && league != League.Oberliga)
                 ? played - 1 : played;
             var backupTotal = backupPlayed == played ? total
                 : LeagueTable.Compute(this, league, TableView.Gesamt, backupPlayed);

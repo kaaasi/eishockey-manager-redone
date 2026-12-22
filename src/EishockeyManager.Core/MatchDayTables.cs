@@ -27,16 +27,16 @@ public static class MatchDayTables
     }
 }
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
-    /// Schritt mit den Tabellenseiten nach dem eben gespielten Ligaspieltag (<see cref="PlayNextMatchDay"/>), sonst null.
+    /// Schritt mit den Tabellenseiten nach dem eben gespielten Ligaspieltag (<see cref="GameState.PlayNextMatchDay"/>), sonst null.
     /// Gespielt hat eine Liga, wenn sie Ergebnisse dieses Spieltags hat (Ligamaske des Originals). Liest nur.
     /// </summary>
     public LeagueTablesStep? LeagueTablesAfterMatchDay(int day)
     {
-        var played = Results.Where(r => r.MatchDay == PlayedMatchDays).Select(r => r.League);
-        var leagues = MatchDayTables.After(Options, played);
-        return leagues.Count == 0 ? null : new LeagueTablesStep(day, PlayedMatchDays, leagues);
+        var played = _game.Results.Where(r => r.MatchDay == _game.PlayedMatchDays).Select(r => r.League);
+        var leagues = MatchDayTables.After(_game.Options, played);
+        return leagues.Count == 0 ? null : new LeagueTablesStep(day, _game.PlayedMatchDays, leagues);
     }
 }

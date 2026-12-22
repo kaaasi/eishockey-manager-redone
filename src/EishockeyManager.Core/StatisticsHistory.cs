@@ -155,8 +155,8 @@ public sealed partial class StatisticsModule
         StatisticsRecordedSeason = _game.Season;
 
         int? champion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
-        var cupWinner = _game.DebCup?.Winner;
-        var europeWinner = _game.EuropeanCup?.Winner;
+        var cupWinner = _game.Cups.DebCup?.Winner;
+        var europeWinner = _game.Cups.EuropeanCup?.Winner;
 
         for (var club = 0; club < NewGame.SelectableClubs; club++)
         {
@@ -203,10 +203,10 @@ public sealed partial class StatisticsModule
             var league = _game.Clubs[club].League ?? League.Oberliga;
             var rank = record.FinalTables[league].ToList().IndexOf(club) + 1;
             list.Add(new ManagerSeasonHistory(_game.Season, club, league, rank, LeagueOutcomeOf(club, champion),
-                _game.DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
-                _game.DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
-                _game.EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
-                _game.EuropeanCup?.FinalRound?.Contains(club) ?? false));
+                _game.Cups.DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
+                _game.Cups.DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
+                _game.Cups.EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
+                _game.Cups.EuropeanCup?.FinalRound?.Contains(club) ?? false));
         }
     }
 

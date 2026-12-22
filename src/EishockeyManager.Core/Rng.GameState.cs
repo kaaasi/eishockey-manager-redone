@@ -19,7 +19,7 @@ public sealed partial class GameState
     /// <summary>
     /// Ergebnis des Startpfads (<see cref="OriginalRandom.StartProgram"/>), nur während <see cref="InitializeManagerSystems"/> beim
     /// Spielstart und Import gesetzt (kein Spielzustand, nicht im Spielstand): die Länderreihenfolge der ersten WM
-    /// (<see cref="InitializeCompetitions"/>).
+    /// (<see cref="CompetitionModule.InitializeCompetitions"/>).
     /// </summary>
     [ThreadStatic]
     internal static OriginalStartMix? s_startMix;

@@ -71,7 +71,7 @@ public sealed class StrengthScreen : Screen
         // dann Tauschsortierung (Datei 0x51429–0x515A1).
         var clubs = _league is { } league
             ? game.LeagueSlots(league).Select(i => game.Clubs[i])
-            : (game.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
+            : (game.Cups.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
                 .Where(i => i < game.Clubs.Count).Select(i => game.Clubs[i]);
         return StrengthTable.Compute(game, clubs, View, exchangeSort: true);
     }

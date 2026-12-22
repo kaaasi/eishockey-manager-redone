@@ -70,13 +70,13 @@ public class MeetingHistoryTests
         setup.Managers.Add(new ManagerSetup { Name = "Zwei", Head = 1, ClubIndex = 5 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
 
-        game.RecordMeeting(2, 5, 3, 1);
-        game.RecordMeeting(9, 10, 3, 1); // ohne Manager: nichts
+        game.Cups.RecordMeeting(2, 5, 3, 1);
+        game.Cups.RecordMeeting(9, 10, 3, 1); // ohne Manager: nichts
 
-        Assert.Equal(["H 3:1"], MeetingHistory.Entries(game.MeetingTable(0), 5));
-        Assert.Equal(["A 1:3"], MeetingHistory.Entries(game.MeetingTable(1), 2));
-        Assert.All(game.Managers, m => Assert.Empty(MeetingHistory.Entries(game.MeetingTable(m), 9)));
-        Assert.All(game.Managers, m => Assert.Empty(MeetingHistory.Entries(game.MeetingTable(m), 10)));
+        Assert.Equal(["H 3:1"], MeetingHistory.Entries(game.Cups.MeetingTable(0), 5));
+        Assert.Equal(["A 1:3"], MeetingHistory.Entries(game.Cups.MeetingTable(1), 2));
+        Assert.All(game.Managers, m => Assert.Empty(MeetingHistory.Entries(game.Cups.MeetingTable(m), 9)));
+        Assert.All(game.Managers, m => Assert.Empty(MeetingHistory.Entries(game.Cups.MeetingTable(m), 10)));
     }
 
     /// <summary>
@@ -100,12 +100,12 @@ public class MeetingHistoryTests
 
         Assert.True(counts[0] > 0);
         Assert.True(counts[1] > counts[0], string.Join(",", counts)); // 2. Saison kommt dazu, nichts wird gelöscht
-        Assert.All(Enumerable.Range(0, MeetingHistory.Opponents), o => Assert.InRange(MeetingHistory.Entries(game.MeetingTable(manager), o).Count, 0, 4));
-        Assert.Empty(MeetingHistory.Entries(game.MeetingTable(manager), manager.ClubIndex));
+        Assert.All(Enumerable.Range(0, MeetingHistory.Opponents), o => Assert.InRange(MeetingHistory.Entries(game.Cups.MeetingTable(manager), o).Count, 0, 4));
+        Assert.Empty(MeetingHistory.Entries(game.Cups.MeetingTable(manager), manager.ClubIndex));
 
         var loaded = SaveGame.Load(SaveGame.Save(game));
         Assert.True(loaded.Success, loaded.Error);
-        Assert.Equal(game.MeetingTable(manager), loaded.Game!.MeetingTable(loaded.Game.ActiveManager));
+        Assert.Equal(game.Cups.MeetingTable(manager), loaded.Game!.Cups.MeetingTable(loaded.Game.ActiveManager));
     }
 
     /// <summary>
@@ -120,18 +120,18 @@ public class MeetingHistoryTests
         var own = game.Managers[0].ClubIndex;
         var other = own == 3 ? 4 : 3;
 
-        game.RecordMeeting(own, other, 3, 1);
+        game.Cups.RecordMeeting(own, other, 3, 1);
         game.EnterNationalResult(NationalTeams.Germany, NationalTeams.Germany + 1, 2, 0, NationalMatchKind.Friendly);
 
-        Assert.Equal(game.MeetingTable(0).Skip(other * 10).Take(10), game.HeadToHead(0, other));
+        Assert.Equal(game.Cups.MeetingTable(0).Skip(other * 10).Take(10), game.HeadToHead(0, other));
         Assert.Equal(0x13, game.HeadToHead(0, other)[0]);
-        Assert.Equal(["H 3:1"], game.MeetingEntries(other));
-        Assert.Equal(0x02, game.MeetingTable(0)[(NationalTeams.Germany + 1) * 10]);
+        Assert.Equal(["H 3:1"], game.Cups.MeetingEntries(other));
+        Assert.Equal(0x02, game.Cups.MeetingTable(0)[(NationalTeams.Germany + 1) * 10]);
     }
 
     /// <summary>
     /// Der Ligaspieltag schreibt die Begegnung (em.exe 0x50283 → 0x4F5A8) – in Infoleiste und Gegner-Fenster
-    /// dieselbe. Über den echten Spieltag, nicht über <see cref="GameState.RecordMeeting"/> direkt.
+    /// dieselbe. Über den echten Spieltag, nicht über <see cref="CompetitionModule.RecordMeeting"/> direkt.
     /// </summary>
     [Fact]
     public void LeagueMatchDay_WritesMeeting_SeenByInfoBarAndOpponentWindow()
@@ -145,13 +145,13 @@ public class MeetingHistoryTests
         var home = result.Home == manager.ClubIndex;
         var opponent = home ? result.Away : result.Home;
         var (own, against) = home ? (result.HomeGoals, result.AwayGoals) : (result.AwayGoals, result.HomeGoals);
-        Assert.Equal([$"{(home ? "H" : "A")} {own}:{against}"], game.MeetingEntries(opponent));
+        Assert.Equal([$"{(home ? "H" : "A")} {own}:{against}"], game.Cups.MeetingEntries(opponent));
         Assert.Contains(own + (against << 4), game.HeadToHead(0, opponent));
     }
 
     /// <summary>Belegte Plätze gegen Vereine (ohne Länder, die über <see cref="GameState.EnterNationalResult"/> kommen).</summary>
     private static int ClubEntries(GameState game, Manager manager) =>
-        game.MeetingTable(manager).Take(MeetingHistory.FirstNation * MeetingHistory.Slots * 2).Count(v => v != MeetingHistory.Empty);
+        game.Cups.MeetingTable(manager).Take(MeetingHistory.FirstNation * MeetingHistory.Slots * 2).Count(v => v != MeetingHistory.Empty);
 
     private static void PlayToSeasonEnd(GameState game)
     {

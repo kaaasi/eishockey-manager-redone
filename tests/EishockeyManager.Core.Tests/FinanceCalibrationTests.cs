@@ -75,7 +75,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         game.Results.Count(r => r.Home == club)
         + game.PlayoffResults.Count(r => r.Home == club)
         + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
-        + game.CupMatches.Count(r => r.Home == club);
+        + game.Cups.CupMatches.Count(r => r.Home == club);
 
     /// <summary>
     /// Mehrsaisonprobe: vier Saisonwechsel, passiv und aktiv, Oberliga und Bundesliga, drei Seeds,

@@ -272,12 +272,12 @@ public sealed class OriginalImportStadiumAdvertisingTests
     public void Import_CupWinnersFromOriginal(string file, bool debFinished, bool europeFinished)
     {
         var (save, game, clubOf) = Import(file);
-        Assert.Equal(debFinished ? clubOf[save.Block("0387")[0]] : null, game.DebCup!.Winner);
-        Assert.Equal(europeFinished ? clubOf[save.Block("0388")[0]] : null, game.EuropeanCup!.Winner);
+        Assert.Equal(debFinished ? clubOf[save.Block("0387")[0]] : null, game.Cups.DebCup!.Winner);
+        Assert.Equal(europeFinished ? clubOf[save.Block("0388")[0]] : null, game.Cups.EuropeanCup!.Winner);
         if (debFinished)
-            Assert.Equal("ESV KAUFBEUREN", game.Clubs[game.DebCup.Winner!.Value].Name);
+            Assert.Equal("ESV KAUFBEUREN", game.Clubs[game.Cups.DebCup.Winner!.Value].Name);
         if (europeFinished)
-            Assert.Equal("MALMÖ FF", game.Clubs[game.EuropeanCup.Winner!.Value].Name);
+            Assert.Equal("MALMÖ FF", game.Clubs[game.Cups.EuropeanCup.Winner!.Value].Name);
     }
 
     // ---- Testlücken M03, M09 ----------------------------------------------------------------------------

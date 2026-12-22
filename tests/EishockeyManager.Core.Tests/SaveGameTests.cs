@@ -152,13 +152,13 @@ public class SaveGameTests
                 g.AppointNationalCoach(g.Managers[0]);
                 g.AutoNominate();
             }
-            var matches = g.DebCup?.Matches.Count() ?? 0;
+            var matches = g.Cups.DebCup?.Matches.Count() ?? 0;
             if (matches > cupMatches)
                 seen.Add("Pokalrunde"); // der vorige Tag war unmittelbar vor, dieser unmittelbar nach der Runde
             cupMatches = matches;
             // „und tschüß…“ spielt die WM in einem Schritt durch; letzter Haltepunkt davor ist das Ende der
             // Vereinssaison mit ausgeloster WM und (aktiv) nominiertem Kader des Bundestrainers.
-            if (g.Phase == SeasonPhase.ClubSeasonOver && g.WorldCup is { Winner: null }
+            if (g.Phase == SeasonPhase.ClubSeasonOver && g.Cups.WorldCup is { Winner: null }
                 && (!active || g.NationalCoach?.Squad.Count == NationalCoach.MaxSquad))
                 seen.Add("vor der WM");
             if (g.CurrentDay == 0 && g.Phase == SeasonPhase.Running && g.Season > GameState.FirstSeason)

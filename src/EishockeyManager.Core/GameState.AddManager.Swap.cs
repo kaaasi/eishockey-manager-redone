@@ -101,7 +101,7 @@ public sealed partial class GameState
         var slots = LeagueSlots(league);
         var first = (int)league * StartLeaguePlace.LeagueSize;
         int ClubAt(int record) => slots[record - first];
-        var europe = EuropeanCup?.Draw ?? [];
+        var europe = Cups.EuropeanCup?.Draw ?? [];
         var record = StartLeaguePlace.Draw(first, slots.Count, ClubAt, earlierManagerClubs, europe, europe.Count > 0 ? 1 : 0, random);
         return record is { } r ? ClubAt(r) : null;
     }

@@ -75,7 +75,7 @@ public class StartLaderTests
     public void A418_EuropeanDraw_AtStart_SeesLoaderValues()
     {
         var game = NewGame.Create(DatabaseWithOpponents(), new GameSetup { EuropeAndWorldCup = true }, 3);
-        var cup = Assert.IsType<EuropeanCup>(game.EuropeanCup);
+        var cup = Assert.IsType<EuropeanCup>(game.Cups.EuropeanCup);
         var opponents = cup.Groups.SelectMany(g => g.Teams).Where(t => t >= EuropeanCup.FirstOpponent).Select(t => game.Clubs[t]).ToList();
         Assert.NotEmpty(opponents);
         Assert.All(opponents, c => Assert.NotNull(c.TeamValues));

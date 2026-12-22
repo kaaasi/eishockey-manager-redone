@@ -116,7 +116,7 @@ public sealed partial class GameState
     /// Datei 0x31152 (<c>cmp [0x7ae],7</c> / <c>jnl 0x311CF</c>) am Zähler vorbei. 5 Gruppentermine, dann drei
     /// K.-o.-Termine; nach dem Finale also 7.
     /// </summary>
-    public int WorldCupStage => WorldCup is not { Groups.Count: > 0 } wm
+    public int WorldCupStage => Cups.WorldCup is not { Groups.Count: > 0 } wm
         ? 0
         : Math.Min(wm.Groups[0].Results.Count / (WorldCup.GroupSize / 2) + wm.Knockout.Count, FinalWorldCupStage);
 

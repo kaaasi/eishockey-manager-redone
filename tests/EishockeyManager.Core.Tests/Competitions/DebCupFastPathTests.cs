@@ -90,7 +90,7 @@ public class DebCupFastPathTests
         // Zwei Vereine ohne gemeinsame Begegnung in der laufenden DEB-Pokal-Runde: sonst würfelt der schnelle Weg bei offener
         // Paarung bis ungleich (0x32AA3/0x376F0, MatchEngine.DebCupExtraRoll), und welche Vereine sich treffen, hängt am Strom.
         var (home, away) = Enumerable.Range(4, 20).Select(i => (game.Clubs[i], game.Clubs[i + 1]))
-            .First(p => game.DebCup is not { CurrentRound: >= 0 } cup
+            .First(p => game.Cups.DebCup is not { CurrentRound: >= 0 } cup
                 || !cup.Rounds[cup.CurrentRound].Any(t => t.Involves(p.Item1.Index) && t.Involves(p.Item2.Index)));
         int shootouts = 0, stayed = 0;
         for (var seed = 0; seed < 2000 && stayed < 3; seed++)
@@ -190,7 +190,7 @@ public class DebCupFastPathTests
     public void DebCupExtraRoll_FirstTwoPairingsBeforeAnOpenOne()
     {
         var game = TestGames.Create(3);
-        var cup = Assert.IsType<DebCup>(game.DebCup);
+        var cup = Assert.IsType<DebCup>(game.Cups.DebCup);
         cup.StartSeason(game);
         var round = cup.Rounds[cup.CurrentRound];
         Assert.Equal(DebCup.Teams / 2, round.Count);

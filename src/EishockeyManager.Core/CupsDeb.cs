@@ -174,10 +174,10 @@ public sealed partial class DebCup : ISeasonCompetition
             matches[i] = match;
         });
         var played = matches.ToList();
-        game.SettleCupMatches(played, importance: 1); // gemeinsame Spielabrechnung, genau einmal je Spiel
+        game.Cups.SettleCupMatches(played, importance: 1); // gemeinsame Spielabrechnung, genau einmal je Spiel
         // [ORIGINAL] 0x34B76 trägt jedes gespielte Spiel über 0x50283 ein (Datei 0x34C5C, Endstand ohne Marke:
         // 0x34C06–0x34C2A zieht 30 ab, solange das Heimbyte > 29) – Begegnungstabelle.
-        game.RecordMeetings(played);
+        game.Cups.RecordMeetings(played);
 
         if (played.Count > 0)
             steps.Add(new MatchesStep(day, Competition.DebCup, played.Any(m => managerClubs.Contains(m.Home) || managerClubs.Contains(m.Away))));
@@ -189,7 +189,7 @@ public sealed partial class DebCup : ISeasonCompetition
         {
             DrawNextRound(game);
             // [ORIGINAL] Endspiel: ohne Frage „live“, die Plätze werden aufgedeckt (Datei 0x33BC3 → 0x33E54, 0x349E3; CupsDeb.Reveal.cs).
-            var reveal = _draw.Count < MinSlotsForQuestion && game.DebCupDrawShown ? RevealOrder(game.OriginalRandom, _draw.Count) : null;
+            var reveal = _draw.Count < MinSlotsForQuestion && game.Cups.DebCupDrawShown ? RevealOrder(game.OriginalRandom, _draw.Count) : null;
             steps.Add(new CupDrawStep(day, Competition.DebCup, round + 1, _draw.ToList()) { Reveal = reveal });
         }
         else

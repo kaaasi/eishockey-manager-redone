@@ -71,11 +71,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         for (var i = 0; i < DebCupDrawLiveScreen.RevealFrames; i++)
             d.Frame();
         Assert.Equal(1, screen.Revealed);
-        Assert.Equal(game.DebCup!.Draw[expected[0]], Assert.Single(screen.Slots, s => s is not null));
+        Assert.Equal(game.Cups.DebCup!.Draw[expected[0]], Assert.Single(screen.Slots, s => s is not null));
 
         d.Advance(); // deckt alle übrigen auf
         Assert.Equal(DebCupDrawLiveScreen.Phase.Done, screen.Current);
-        Assert.Equal(game.DebCup!.Draw.Select(c => (int?)c), screen.Slots);
+        Assert.Equal(game.Cups.DebCup!.Draw.Select(c => (int?)c), screen.Slots);
 
         d.Advance();
         Assert.IsType<DebCupGamesScreen>(d.Host.Current);
@@ -96,7 +96,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var cup = game.DebCup!;
+        var cup = game.Cups.DebCup!;
         var seen = new List<(int Round, IReadOnlyList<int?> Slots)>();
         Screen? last = null;
         var finalOverview = false;
@@ -145,7 +145,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
             d.StopAtDebCupDraw = true;
             d.StartNewGame();
             var game = d.Host.View.Game;
-            first[live] = string.Join(",", game.DebCup!.Draw);
+            first[live] = string.Join(",", game.Cups.DebCup!.Draw);
             for (var guard = 0; game.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
             {
                 Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
@@ -178,7 +178,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         Assert.NotNull(atChange);
         Assert.Equal(0, atChange!.Round);
         Assert.Equal(1994, game.Season);
-        Assert.Equal(game.DebCup!.Draw.Select(c => (int?)c), atChange.Slots);
+        Assert.Equal(game.Cups.DebCup!.Draw.Select(c => (int?)c), atChange.Slots);
     }
 
     /// <summary>

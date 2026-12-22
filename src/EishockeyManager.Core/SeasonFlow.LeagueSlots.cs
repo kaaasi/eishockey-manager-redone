@@ -25,7 +25,7 @@ namespace EishockeyManager.Core;
 /// deutschen Europapokal-Teilnehmer fest (DGROUP 0xA763/0xA776: Deutscher Meister DGROUP 0xD0E6, Titelverteidiger DGROUP 0x388).
 /// Der Tausch 0x36169 führt beide Indizes über 0x36146 mit (Datei 0x36270/0x36284), die Mischung ändert die Teilnehmer also
 /// nicht (Spielstände FILE22 → FILE23: Meister KÖLNER EC Satz 4 → 8, Teilnehmerliste 8). Im Remake mit festen Vereinsindizes:
-/// <see cref="EuropeanCup"/> beim Saisonstart, gleiches Ergebnis (zwischen 29. April und Saisonstart ändert sich nichts daran).
+/// <see cref="CompetitionModule.EuropeanCup"/> beim Saisonstart, gleiches Ergebnis (zwischen 29. April und Saisonstart ändert sich nichts daran).
 /// Spielstart: die Startmischung entsteht vor der Spielvorbereitung aus dem Spielstart-Seed
 /// (<see cref="NewGame.StartOrder"/>), die Vereinsauswahl zeigt sie; danach nur der Managertausch, keine zweite Mischung.
 /// </remarks>

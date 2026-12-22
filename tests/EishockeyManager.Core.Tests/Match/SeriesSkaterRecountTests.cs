@@ -21,7 +21,7 @@ public class SeriesSkaterRecountTests
     /// Rekordabgleich 0x50D4B und beim Tausch der Vereinssätze 0x36554.
     /// <para>Probe über eine ganze Saison: Die laufenden Serien jedes Vereins sind genau die Fortschreibung seiner
     /// Ligaergebnisse; DEB-Pokal, Play-offs, Aufstiegsrunden und Europapokal ändern nichts. Gegenprobe: ein Aufruf von
-    /// <c>CountSeries</c> in <see cref="GameState.RecordMeeting"/> (also für Pokal und Play-offs) macht den Test rot.</para>
+    /// <c>CountSeries</c> in <see cref="CompetitionModule.RecordMeeting"/> (also für Pokal und Play-offs) macht den Test rot.</para>
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -54,7 +54,7 @@ public class SeriesSkaterRecountTests
             Assert.True(expected[i].SequenceEqual(game.Clubs[i].SeriesCurrent), $"Serien Verein {i} weichen ab");
 
         // Nicht leer: Es gab Pokal- und Nachsaisonspiele deutscher Vereine, deren Ausgang die Serien geändert hätte.
-        Assert.Contains(game.DebCup!.Matches, m => m.Home < MeetingHistory.FirstNation && m.Away < MeetingHistory.FirstNation);
+        Assert.Contains(game.Cups.DebCup!.Matches, m => m.Home < MeetingHistory.FirstNation && m.Away < MeetingHistory.FirstNation);
         Assert.NotEmpty(game.PlayoffResults);
         Assert.NotEmpty(game.RelegationGroups.SelectMany(g => g.Results));
     }

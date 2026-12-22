@@ -24,7 +24,7 @@ public class SeasonPaymentTests
         game.Results.Count(r => r.Home == club)
         + game.PlayoffResults.Count(r => r.Home == club)
         + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
-        + game.CupMatches.Count(r => r.Home == club); // DEB-Pokal (Paket „wettbewerbe“)
+        + game.Cups.CupMatches.Count(r => r.Home == club); // DEB-Pokal (Paket „wettbewerbe“)
 
     [Fact]
     public void EveryHomeGame_IncludingPlayoffsAndRelegation_IsSettledExactlyOnce()
@@ -70,7 +70,7 @@ public class SeasonPaymentTests
                 var club = game.Managers[i].ClubIndex;
                 playoffs += game.PlayoffResults.Count(r => r.Home == club);
                 relegation += game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club));
-                cup += game.CupMatches.Count(r => r.Home == club);
+                cup += game.Cups.CupMatches.Count(r => r.Home == club);
             }
         }
         Assert.True(playoffs > 0, "Kein Heimspiel in Play-Offs – Test prüft nichts");

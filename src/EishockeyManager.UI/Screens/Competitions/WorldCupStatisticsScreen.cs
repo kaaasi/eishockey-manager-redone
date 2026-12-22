@@ -69,7 +69,7 @@ public sealed class WorldCupStatisticsScreen : Screen
     public IReadOnlyList<IReadOnlyList<int>> Rankings => _fixedRankings ?? Host.View.GameOrNull?.WorldCupRankings ?? [];
 
     /// <summary>Länder in der Reihenfolge der laufenden WM (Plätze 1–6 = Gruppe 1).</summary>
-    public IReadOnlyList<int> Order => _fixedOrder ?? Host.View.GameOrNull?.WorldCup?.Order
+    public IReadOnlyList<int> Order => _fixedOrder ?? Host.View.GameOrNull?.Cups.WorldCup?.Order
         ?? [.. Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1)];
 
     /// <summary>[ORIGINAL] Punkte eines Landes: Σ (9 − Platz) über die Plätze 1 … 8 aller WMs.</summary>

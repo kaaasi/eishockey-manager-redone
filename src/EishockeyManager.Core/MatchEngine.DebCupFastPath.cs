@@ -24,7 +24,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static bool DebCupExtraRoll(GameState game, Club home, Club away)
     {
-        if (game.DebCup is not { CurrentRound: >= 0 } cup)
+        if (game.Cups.DebCup is not { CurrentRound: >= 0 } cup)
             return false;
         var round = cup.Rounds[cup.CurrentRound];
         var tie = round.FirstOrDefault(t => !t.IsDecided && t.Involves(home.Index) && t.Involves(away.Index));

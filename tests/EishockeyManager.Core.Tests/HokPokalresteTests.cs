@@ -21,7 +21,7 @@ public sealed class HokPokalresteTests
         static OriginalSaveGame Read(string file) => OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
         var tag07 = Read("verlauf/file52/TAG07.HOK");
         var game = GameState.ImportOriginal(Read("verlauf/file52/TAG06.HOK"), database, Seed);
-        for (var guard = 0; game.DebCup!.CurrentRound < 1; guard++)
+        for (var guard = 0; game.Cups.DebCup!.CurrentRound < 1; guard++)
         {
             Assert.True(guard < 10);
             game.Continue();

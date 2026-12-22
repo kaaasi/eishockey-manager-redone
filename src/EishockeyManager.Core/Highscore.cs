@@ -416,9 +416,9 @@ public static class HighscoreRules
         }
 
         var cups = new int[4];
-        if (game.DebCup is { } deb && deb.Participants.Contains(club.Index))
+        if (game.Cups.DebCup is { } deb && deb.Participants.Contains(club.Index))
             cups[0] = deb.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club.Index))).i + 1;
-        if (game.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
+        if (game.Cups.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
             cups[1] = europe.FinalRound?.Contains(club.Index) ?? false ? 2 : 1;
         cups[3] = m.OneSeasonFlag ? 1 : 0; // [ORIGINAL] A847: viertes Byte (0x9744), Datei 0x5D351
 

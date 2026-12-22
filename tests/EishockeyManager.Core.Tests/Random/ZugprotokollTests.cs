@@ -113,8 +113,8 @@ public class ZugprotokollTests
             game.Continue();
         }
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-        Assert.NotNull(game.EuropeanCup);
-        Assert.NotNull(game.DebCup);
+        Assert.NotNull(game.Cups.EuropeanCup);
+        Assert.NotNull(game.Cups.DebCup);
 
         using var log = Draws.Record();
         game.StartNextSeason();

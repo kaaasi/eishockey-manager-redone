@@ -109,9 +109,9 @@ public class GameModeTests
     public void Competitions_FollowMode(bool flag, bool globe, bool deb, bool europe, bool world)
     {
         var game = Create(3, flag, globe, 2);
-        Assert.Equal(deb, game.DebCup is not null);
-        Assert.Equal(europe, game.EuropeanCup is not null);
-        Assert.Equal(world, game.WorldCup is not null);
+        Assert.Equal(deb, game.Cups.DebCup is not null);
+        Assert.Equal(europe, game.Cups.EuropeanCup is not null);
+        Assert.Equal(world, game.Cups.WorldCup is not null);
     }
 
     // ---- (2) Modus „nur Weltkugel“: Saison über Continue() ohne Liga und Vereinsbuchungen ------------------
@@ -140,7 +140,7 @@ public class GameModeTests
         Assert.Equal(0, coach.Manager);
         Assert.Equal(NationalTeams.Germany, coach.Nation);
         Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
-        Assert.Empty(game.WorldCup!.Matches);
+        Assert.Empty(game.Cups.WorldCup!.Matches);
 
         // Kader wählen und die WM durchspielen: Halt an jedem Spieltag Deutschlands.
         game.AutoNominate();
@@ -156,7 +156,7 @@ public class GameModeTests
         Assert.True(steps.OfType<MatchesStep>().Where(s => s.Competition == Competition.WorldCup)
             .Take(WorldCup.GroupDates).All(s => s.ManagerInvolved), "Deutschland spielt in jeder Gruppenrunde");
         Assert.DoesNotContain(steps, s => s is MatchesStep { Competition: not Competition.WorldCup });
-        Assert.Equal(12, game.WorldCup.Ranking.Count);
+        Assert.Equal(12, game.Cups.WorldCup.Ranking.Count);
 
         // Keine Liga, keine Vereinsbuchungen, kein Ligarückblick.
         Assert.Equal(0, game.PlayedMatchDays);
@@ -207,7 +207,7 @@ public class GameModeTests
             Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
             account.SeasonEnd();
             Assert.Equal(0, game.PlayedMatchDays);
-            expectedBudget = NationalCoach.BudgetFor(game.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
+            expectedBudget = NationalCoach.BudgetFor(game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
             if (change < 4)
             {
                 game.StartNextSeason();

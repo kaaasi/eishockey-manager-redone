@@ -23,14 +23,14 @@ public static class InfoBarTexts
 
     /// <summary>
     /// Zeile „bisherige Begegnungen“, z. B. „A 5:0,A 5:0,H 4:0,H 8:4“ (folge06_00459). [ORIGINAL] Datei 0x44168–0x4438B:
-    /// Einträge aus <see cref="GameState.MeetingEntries"/> mit „,“ verbunden; ohne Eintrag <see cref="NoMeetings"/>; ist der
+    /// Einträge aus <see cref="CompetitionModule.MeetingEntries"/> mit „,“ verbunden; ohne Eintrag <see cref="NoMeetings"/>; ist der
     /// Text breiter als <see cref="MaxMeetingsWidth"/>, fällt alles bis zum ersten Komma weg (einmal). Ohne Gegner leer.
     /// </summary>
     public static string MeetingsText(GameState game, int? opponent, BitmapFont font)
     {
         if (opponent is not { } o)
             return "";
-        var text = string.Join(",", game.MeetingEntries(o));
+        var text = string.Join(",", game.Cups.MeetingEntries(o));
         if (text.Length == 0)
             return NoMeetings;
         if (font.Measure(text) > MaxMeetingsWidth && text.IndexOf(',') is var comma and >= 0)

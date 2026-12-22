@@ -476,7 +476,7 @@ public sealed partial class GameState
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
-        KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (GameState.DebCupReached.cs)
+        Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (GameState.DebCupReached.cs)
         KeepGroupResidue(save); // (GameState.GroupResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Places.cs)
@@ -571,7 +571,7 @@ public sealed partial class GameState
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
-        KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
+        Cups.KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
         KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEndFlags.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;

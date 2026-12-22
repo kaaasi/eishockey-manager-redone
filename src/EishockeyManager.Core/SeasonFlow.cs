@@ -306,7 +306,7 @@ public sealed partial class GameState
         {
             PlayNextMatchDay();
             steps.Add(new MatchesStep(day, Competition.League, ManagerInvolved: true));
-            if (LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
+            if (Cups.LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
                 steps.Add(tables);
             if (RegularSeasonOver)
                 StartPlayoffs();
@@ -360,9 +360,9 @@ public sealed partial class GameState
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
         // Wettbewerb 1, Tore wie die Tabelle über CupGroup.TableGoals) (A111).
-        RecordMeetings(playoffGames);
+        Cups.RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
-            RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
+            Cups.RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
 
         var playoffInvolved = playoffGames.Any(g => Involves(g.Home, g.Away));
         var relegationInvolved = relegationGames.Any(g => Involves(g.Home, g.Away));
@@ -470,7 +470,7 @@ public sealed partial class GameState
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         using (Draws.Scope(DrawScopes.CountryMix))
         {
-            if (WorldCup is { } worldCup)
+            if (Cups.WorldCup is { } worldCup)
                 worldCup.MixForNextSeason(OriginalRandom.LRandom);
             else
                 Core.WorldCup.MixThrows(OriginalRandom.LRandom);
@@ -584,7 +584,7 @@ public sealed partial class GameState
                 club.League = record.NextLeague(club.Index, club.League);
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
-        BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (GameState.Spielplan.cs)
+        Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (GameState.Spielplan.cs)
 
         Season++;
         ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)

@@ -14,7 +14,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static bool WorldCupExtraRoll(GameState game, Club home, Club away)
     {
-        if (game.WorldCup is not { Winner: null } cup || cup.Knockout.Count > 2)
+        if (game.Cups.WorldCup is not { Winner: null } cup || cup.Knockout.Count > 2)
             return false;
         var pairings = cup.KnockoutPairings(cup.Knockout.Count);
         return pairings.Count > 1 && pairings[0].Home == home.Index && pairings[0].Away == away.Index;

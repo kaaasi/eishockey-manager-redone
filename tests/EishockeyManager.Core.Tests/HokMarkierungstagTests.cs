@@ -168,7 +168,7 @@ public sealed class HokMarkierungstagTests
         var raw = OriginalExportTests.RawDatabase();
         var original = Read(file);
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, resumeTurn: false);
-        var cup = game.DebCup!;
+        var cup = game.Cups.DebCup!;
         var club = game.Managers[m].ClubIndex;
         var round = cup.Rounds.Count;
         var tie = cup.Rounds[^1].Single(t => t.Involves(club));

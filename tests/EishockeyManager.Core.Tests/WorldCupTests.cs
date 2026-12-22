@@ -65,7 +65,7 @@ public class WorldCupTests
         {
             var game = Create(seed, true, 30);
             var steps = PlayToSeasonEnd(game);
-            var wm = game.WorldCup!;
+            var wm = game.Cups.WorldCup!;
             var days = SeasonCalendar.DaysOf(DayEvents.WorldCup);
 
             Assert.Equal(Enumerable.Range(52, 12), wm.Groups.SelectMany(g => g.Teams).Order());
@@ -128,7 +128,7 @@ public class WorldCupTests
     public void WorldCupOff_NoGamesNoTitle()
     {
         var game = Create(4, false, 2);
-        Assert.Null(game.WorldCup);
+        Assert.Null(game.Cups.WorldCup);
         PlayToSeasonEnd(game);
         Assert.False(game.History[^1].Titles.ContainsKey(Title.WorldChampion));
     }
@@ -147,13 +147,13 @@ public class WorldCupTests
         {
             TestSeason.PlayMatchDay(with);
             TestSeason.PlayMatchDay(without);
-            if (with.CupMatches.Any(m => m.Involves(club)) || without.CupMatches.Any(m => m.Involves(club)))
+            if (with.Cups.CupMatches.Any(m => m.Involves(club)) || without.Cups.CupMatches.Any(m => m.Involves(club)))
                 break;
             Assert.Equal(without.Results, with.Results);
             compared = with.Results.Count;
         }
         Assert.True(compared > 0);
-        Assert.NotEmpty(with.CupMatches);
+        Assert.NotEmpty(with.Cups.CupMatches);
     }
 
     /// <summary>
@@ -211,22 +211,22 @@ public class WorldCupTests
                 else
                     game.Continue();
             }
-            var wm = game.WorldCup!;
+            var wm = game.Cups.WorldCup!;
             Assert.Equal(30 + 12, wm.Matches.Count());
             Assert.Equal(wm.Winner, game.History[^1].Titles[Title.WorldChampion]);
 
             var club = passive.ClubIndex;
             var homeGames = game.Results.Count(r => r.Home == club) + game.PlayoffResults.Count(r => r.Home == club)
-                + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club)) + game.CupMatches.Count(m => m.Home == club);
+                + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club)) + game.Cups.CupMatches.Count(m => m.Home == club);
             var stadium = game.Finance(passive).Stadium;
             Assert.Equal((long)homeGames * stadium.Capacity * stadium.TicketPrice, game.Finance(passive).Book.Current(FinanceCategory.Eintritt));
 
             if (season < 4)
             {
                 game.StartNextSeason();
-                Assert.Empty(game.WorldCup!.Matches);
-                Assert.Null(game.WorldCup.Winner);
-                Assert.Empty(game.WorldCup.Knockout);
+                Assert.Empty(game.Cups.WorldCup!.Matches);
+                Assert.Null(game.Cups.WorldCup.Winner);
+                Assert.Empty(game.Cups.WorldCup.Knockout);
             }
         }
         Assert.Equal(5, game.History.Count);

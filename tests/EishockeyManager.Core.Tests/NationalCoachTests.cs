@@ -276,14 +276,14 @@ public class NationalCoachTests
     public void WorldCupGroups_FollowCumulativeOrder()
     {
         var game = Create(4, 30);
-        var cup = game.WorldCup!;
+        var cup = game.Cups.WorldCup!;
         var order1 = cup.Order.ToList();
         Assert.Equal(order1.Take(6), cup.Groups[0].Teams);
         Assert.Equal(order1.Skip(6), cup.Groups[1].Teams);
         PlayToSeasonEnd(game);
         game.StartNextSeason();
         var order2 = cup.Order.ToList();
-        Assert.Equal(order2.Take(6), game.WorldCup!.Groups[0].Teams);
+        Assert.Equal(order2.Take(6), game.Cups.WorldCup!.Groups[0].Teams);
         Assert.NotEqual(order1, order2);
     }
 
@@ -333,7 +333,7 @@ public class NationalCoachTests
             Assert.True(!active || game.NationalCoach!.Friendlies.Count >= 1);
             Assert.Equal(active, game.NationalCoach!.Friendlies.Count > 0);
 
-            var place = game.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1;
+            var place = game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1;
             expectedBudget = NationalCoach.BudgetFor(place);
             Assert.Equal(expectedBudget, game.NationalBudget);
             if (season == 4)

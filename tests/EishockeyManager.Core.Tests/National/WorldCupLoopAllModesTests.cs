@@ -202,7 +202,7 @@ public class WorldCupLoopAllModesTests
         Assert.Equal(before.Listings, game.Transfers.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel
         Assert.True(end.FormsCleared); // Die eine Wanderung (Tag 216) liegt vor dem Halt; 29. April: Saisonwechsel
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
-        Assert.NotNull(game.WorldCup!.Winner);
+        Assert.NotNull(game.Cups.WorldCup!.Winner);
     }
 
     /// <summary>

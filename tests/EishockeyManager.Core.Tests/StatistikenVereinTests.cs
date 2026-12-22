@@ -257,7 +257,7 @@ public class StatistikenVereinTests
                 manager.SeriesRecords.CopyTo(lastRecords, 0);
             }
             // [ORIGINAL] 0x50283 trägt auch WM-Gruppenspiele (Code 8) in die Serien ein – die Länder.
-            foreach (var r in game.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
+            foreach (var r in game.Cups.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
             {
                 Series.Enter(expected[r.Home], r.HomeGoals, r.AwayGoals, home: true);
                 Series.Enter(expected[r.Away], r.AwayGoals, r.HomeGoals, home: false);

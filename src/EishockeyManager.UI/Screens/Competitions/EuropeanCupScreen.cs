@@ -105,7 +105,7 @@ public sealed class EuropeanCupScreen : Screen
     {
         if (_fixed is not null)
             return _fixed;
-        var cup = game?.EuropeanCup;
+        var cup = game?.Cups.EuropeanCup;
         if (cup is null)
             return null;
         return View < 2 ? cup.Groups.ElementAtOrDefault(View) : cup.FinalRound;

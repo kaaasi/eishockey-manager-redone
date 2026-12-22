@@ -56,7 +56,7 @@ public class NationalTacticsStartTests
     }
 
     private static int GermanMatches(GameState game) =>
-        game.WorldCup is { } cup
+        game.Cups.WorldCup is { } cup
             ? cup.Groups.Sum(g => g.Results.Count(m => m.Home == NationalTeams.Germany || m.Away == NationalTeams.Germany))
             : 0;
 

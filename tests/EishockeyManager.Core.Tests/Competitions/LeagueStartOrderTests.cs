@@ -97,8 +97,8 @@ public class LeagueStartOrderTests
                 Assert.Equal(relegated.OrderBy(order.IndexOf), relegated);
                 Assert.All(group.Results, r => Assert.True(r.HomeGoals < 30 && r.AwayGoals < 30));
             }
-            var groups = (g.EuropeanCup?.Groups ?? []).Concat(g.EuropeanCup?.FinalRound is { } f ? [f] : [])
-                .Concat(g.WorldCup?.Groups ?? []);
+            var groups = (g.Cups.EuropeanCup?.Groups ?? []).Concat(g.Cups.EuropeanCup?.FinalRound is { } f ? [f] : [])
+                .Concat(g.Cups.WorldCup?.Groups ?? []);
             foreach (var group in groups)
                 Assert.All(group.Results, r => Assert.True(r.HomeGoals < 30 && r.AwayGoals < 30));
             last = record;

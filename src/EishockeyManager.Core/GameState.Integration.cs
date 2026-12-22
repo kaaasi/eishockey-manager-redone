@@ -21,18 +21,18 @@ public sealed partial class GameState
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
-        if (!s_startDrawsAtOriginalPlace)
+        if (!CompetitionModule.s_startDrawsAtOriginalPlace)
             CreateStartStocks();
         foreach (var manager in Managers)
         {
             CreateFinance(manager);
-            if (!s_startDrawsAtOriginalPlace)
+            if (!CompetitionModule.s_startDrawsAtOriginalPlace)
                 Finances.RenewOffers(manager);
             PrepareTraining(manager);
         }
 
         // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
-        InitializeCompetitions();
+        Cups.InitializeCompetitions();
 
         // Managervereine zum Zusehen markieren (Datei 0x298EA, GameState.Watch.cs).
         MarkStartWatches();
@@ -178,7 +178,7 @@ public sealed partial class GameState
         RunSummerBreak();
         // [ORIGINAL] Datei 0x565F6–0x56609: WM, Europapokal und DEB-Pokal beginnen nach der Sommerpause (Tagesabschluss Aufruf
         // 0x56512) und vor Bestenliste und Werbung (0x56647, 0x56650); die Sommerpause zieht selbst aus dem gemeinsamen Strom.
-        StartCompetitionSeasons(); // (Cups.GameState.cs)
+        Cups.StartCompetitionSeasons(); // (Cups.GameState.cs)
         StartSponsorSeason();
     }
 }

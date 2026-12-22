@@ -19,7 +19,7 @@ public class WorldCupScreenTests
         d.OpenTile("Tabelle WM"); // „Paarungen → WM“ ist jetzt die Paarungsansicht
         d.Frame();
         var screen = Assert.IsType<WorldCupScreen>(d.Host.Current);
-        Assert.Same(game.WorldCup!.Groups[0], screen.Group);
+        Assert.Same(game.Cups.WorldCup!.Groups[0], screen.Group);
 
         // Jede Flagge (Logo des Nationalteams) steht pixelgenau an ihrem Platz
         var rows = screen.Group!.Table(game.Clubs);
@@ -34,7 +34,7 @@ public class WorldCupScreenTests
         }
 
         d.Click(WorldCupScreen.GroupButton.X + 5, WorldCupScreen.GroupButton.Y + 5);
-        Assert.Same(game.WorldCup.Groups[1], screen.Group);
+        Assert.Same(game.Cups.WorldCup.Groups[1], screen.Group);
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
 
