@@ -71,7 +71,7 @@ public class MeetingTableTests
     public void RecordMeeting_Germany_WritesManagerZero_WithoutCoach()
     {
         var game = TwoManagers();
-        Assert.Null(game.NationalCoach);
+        Assert.Null(game.National.NationalCoach);
 
         game.Cups.RecordMeeting(NationalTeams.Germany, NationalTeams.Germany + 1, 3, 1);
         game.Cups.RecordMeeting(NationalTeams.Germany + 2, NationalTeams.Germany, 4, 2);
@@ -91,9 +91,9 @@ public class MeetingTableTests
     public void RecordMeeting_Germany_WritesManagerZero_WhenSecondManagerIsCoach()
     {
         var game = TwoManagers();
-        game.AppointNationalCoach(game.Managers[1]);
+        game.National.AppointNationalCoach(game.Managers[1]);
 
-        game.EnterNationalResult(NationalTeams.Germany + 3, NationalTeams.Germany, 1, 5, NationalMatchKind.Friendly);
+        game.National.EnterNationalResult(NationalTeams.Germany + 3, NationalTeams.Germany, 1, 5, NationalMatchKind.Friendly);
         game.Cups.RecordMeeting(2, 5, 2, 2);
 
         Assert.Equal(["5:1"], MeetingHistory.Entries(game.Cups.MeetingTable(0), NationalTeams.Germany + 3));

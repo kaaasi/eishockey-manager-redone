@@ -3,12 +3,12 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>Spielstand – Teil des Pakets „wettbewerbe“: Nationalteams, Bundestrainer, WM-Kader, Freundschaftsspiele.</summary>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
-    private (int ConditionDefense, int TechniqueDefense, int ConditionAttack, int TechniqueAttack)? _germanyRatings;
+    internal (int ConditionDefense, int TechniqueDefense, int ConditionAttack, int TechniqueAttack)? _germanyRatings;
 
     /// <summary>Bundestrainer dieser Saison oder null (Modus 1 ab dem Sprung zur WM, Modus 4 ab dem 13. April, Modus 2 nie).</summary>
-    public NationalCoach? NationalCoach { get; private set; }
+    public NationalCoach? NationalCoach { get; internal set; }
 
     /// <summary>Etat, den der Bundestrainer beim nächsten Amtsantritt bekommt (DM, im Original DGROUP 0x29C).</summary>
     public long NationalBudget { get; private set; } = NationalCoach.FirstBudget;
@@ -27,10 +27,10 @@ public sealed partial class GameState
     public List<NationalBooking> NationalBookings { get; } = [];
 
     /// <summary>Bucht einen Betrag auf das Nationalkonto und in <see cref="NationalBookings"/>.</summary>
-    private void BookNational(NationalBookingKind kind, long amount)
+    internal void BookNational(NationalBookingKind kind, long amount)
     {
         NationalAccount += amount;
-        NationalBookings.Add(new NationalBooking(Season, kind, amount));
+        NationalBookings.Add(new NationalBooking(_game.Season, kind, amount));
     }
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed partial class GameState
     {
         if (NationalCoach?.Nation == NationalTeams.Germany)
             return;
-        var r = OriginalRandom; // [ORIGINAL] Würfe Datei 0x554FD, 0x5552A, 0x55557 im Tageslauf
+        var r = _game.OriginalRandom; // [ORIGINAL] Würfe Datei 0x554FD, 0x5552A, 0x55557 im Tageslauf
         // Reihenfolge wie im Original: je Abwehr/Sturm Kondition, Technik, Form.
         int[] condition = new int[2], technique = new int[2], form = new int[2];
         for (var i = 0; i < 2; i++)
@@ -61,11 +61,11 @@ public sealed partial class GameState
         // A493: [ORIGINAL] Die Form schreibt 0x554CF in die Vereinsfelder des Landes +0x1C + i (Datei
         // 0x55557–0x55560; i = 0 Abwehr, 1 Sturm), wie Kondition +0x18 + i und Technik +0x1A + i. Im Remake steht sie im Vereinsplatz
         // (wie UpdateNationalTeamValues); die nächste Wanderung der Teamwerte würfelt sie wie bei allen Plätzen weiter.
-        if (NationalTeams.Germany < Clubs.Count)
+        if (NationalTeams.Germany < _game.Clubs.Count)
         {
-            var club = Clubs[NationalTeams.Germany];
+            var club = _game.Clubs[NationalTeams.Germany];
             if (club.TeamValues is null)
-                MatchEngine.EnsureTeamValues(this);
+                MatchEngine.EnsureTeamValues(_game);
             club.TeamValues = MatchEngine.TeamValuesOf(club) with { DefenseForm = form[0], AttackForm = form[1] };
         }
     }
@@ -102,9 +102,9 @@ public sealed partial class GameState
         if (NationalCoach is not { Nation: NationalTeams.Germany, Squad.Count: > 0 } coach)
             return;
         var lineup = coach.TeamValueFormation();
-        var club = Clubs[coach.Nation];
+        var club = _game.Clubs[coach.Nation];
         if (club.TeamValues is null)
-            MatchEngine.EnsureTeamValues(this);
+            MatchEngine.EnsureTeamValues(_game);
         var (defense, attack, _) = MatchEngine.LineupTeamValues(lineup);
         _germanyRatings = (defense.Condition, defense.Technique, attack.Condition, attack.Technique);
         club.TeamValues = MatchEngine.TeamValuesOf(club) with { DefenseForm = defense.Form, AttackForm = attack.Form };
@@ -116,7 +116,7 @@ public sealed partial class GameState
     /// Datei 0x31152 (<c>cmp [0x7ae],7</c> / <c>jnl 0x311CF</c>) am Zähler vorbei. 5 Gruppentermine, dann drei
     /// K.-o.-Termine; nach dem Finale also 7.
     /// </summary>
-    public int WorldCupStage => Cups.WorldCup is not { Groups.Count: > 0 } wm
+    public int WorldCupStage => _game.Cups.WorldCup is not { Groups.Count: > 0 } wm
         ? 0
         : Math.Min(wm.Groups[0].Results.Count / (WorldCup.GroupSize / 2) + wm.Knockout.Count, FinalWorldCupStage);
 
@@ -145,7 +145,7 @@ public sealed partial class GameState
     /// </summary>
     public NationalCoach AppointNationalCoach(Manager manager)
     {
-        var index = Managers.ToList().IndexOf(manager);
+        var index = _game.Managers.ToList().IndexOf(manager);
         if (index < 0)
             throw new ArgumentException("Unbekannter Manager.", nameof(manager));
         if (NationalCoach is { } current)
@@ -153,9 +153,9 @@ public sealed partial class GameState
                 ? current
                 : throw new InvalidOperationException("In dieser Saison ist bereits ein anderer Manager Bundestrainer.");
         NationalCoach = new NationalCoach(index, NationalTeams.Germany);
-        if (NationalTeams.Germany < Clubs.Count)
-            SetWatchMode(Clubs[NationalTeams.Germany], evict: true, WatchLive); // [ORIGINAL] Datei 0x55457
-        ShowWorldCupForNationalCoach(); // A541: [ORIGINAL] Datei 0x5541F/0x5545F
+        if (NationalTeams.Germany < _game.Clubs.Count)
+            _game.SetWatchMode(_game.Clubs[NationalTeams.Germany], evict: true, GameState.WatchLive); // [ORIGINAL] Datei 0x55457
+        _game.ShowWorldCupForNationalCoach(); // A541: [ORIGINAL] Datei 0x5541F/0x5545F
         NationalCoach.TakeOverAutoLineup(_nationalAutoLineupSaved); // A009: DGROUP 0x37F/0x380 überdauern das Amt
         HandNationalPowerPlayToCoach(NationalCoach); // Satz 5 +0x177 (GameState.NationalPowerPlay.cs)
         HandNationalTacticsToCoach(NationalCoach);
@@ -180,13 +180,13 @@ public sealed partial class GameState
     /// </summary>
     public IReadOnlyList<NationalSquadMember> NationalCandidates()
     {
-        if (Transfers.TransferMarket.Pool.Count > 0)
+        if (_game.Transfers.TransferMarket.Pool.Count > 0)
             return PoolNationalCandidates();
         var list = new List<NationalSquadMember>();
-        foreach (var club in Clubs)
+        foreach (var club in _game.Clubs)
             if (club.League is not null)
                 list.AddRange(club.Players.Where(p => !p.IsForeigner).Select(p => new NationalSquadMember(p, club.Index)));
-        foreach (var listing in Transfers.TransferMarket.Listings)
+        foreach (var listing in _game.Transfers.TransferMarket.Listings)
             // Poolspieler stehen in keinem Kader; ihr Platz wird beim Listen- und
             // Saisonwechsel neu vergeben, deshalb nicht nominierbar (wie bisher nur Kaderspieler und Vertragslose).
             if (!listing.FromPool && !listing.Player.IsForeigner && list.All(c => c.Player != listing.Player))
@@ -198,14 +198,14 @@ public sealed partial class GameState
     /// <summary>Kandidaten aus dem Pool (A020, siehe <see cref="NationalCandidates"/>).</summary>
     private List<NationalSquadMember> PoolNationalCandidates()
     {
-        var last = Transfers.TransferMarket.PoolLayout.LeagueLast;
+        var last = _game.Transfers.TransferMarket.PoolLayout.LeagueLast;
         var list = new List<NationalSquadMember>();
         var seen = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last).OrderBy(s => s.Index))
+        foreach (var slot in _game.Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last).OrderBy(s => s.Index))
             if (!slot.Player.IsForeigner && seen.Add(slot.Player))
-                list.Add(new NationalSquadMember(slot.Player, (uint)slot.Club < (uint)Clubs.Count ? slot.Club : NationalTeams.Germany));
-        foreach (var manager in Managers)
-            if ((uint)manager.ClubIndex < (uint)Clubs.Count && Clubs[manager.ClubIndex] is { } club)
+                list.Add(new NationalSquadMember(slot.Player, (uint)slot.Club < (uint)_game.Clubs.Count ? slot.Club : NationalTeams.Germany));
+        foreach (var manager in _game.Managers)
+            if ((uint)manager.ClubIndex < (uint)_game.Clubs.Count && _game.Clubs[manager.ClubIndex] is { } club)
                 foreach (var p in club.Players)
                     if (!p.IsForeigner && seen.Add(p))
                         list.Add(new NationalSquadMember(p, club.Index));
@@ -304,7 +304,7 @@ public sealed partial class GameState
             foreach (var member in coach.Squad)
                 member.Player.Strain = NationalCoach.FriendlyEnergy; // Kaderplatz +0x13 (A184)
 
-        var random = OriginalRandom; // Gemeinsamer Strom (Freundschaftsspiel 0x3C05E → 0x30365)
+        var random = _game.OriginalRandom; // Gemeinsamer Strom (Freundschaftsspiel 0x3C05E → 0x30365)
         // Reihenfolge der Zufallszahlen wie im Original: x vor dem Spiel, Bonus danach.
         var xRoll = random.Next(0, 51);
         var (homeClub, awayClub) = home ? (coach.Nation, opponent) : (opponent, coach.Nation);
@@ -312,7 +312,7 @@ public sealed partial class GameState
         // A008/A110: [ORIGINAL] Spielberechnung des Originals mit Wettbewerbscode 0xD
         // (Datei 0x30365 → 0x36B5D): wie das WM-Gruppenspiel ohne K.-o. (Unentschieden möglich, keine Verlängerung), aber
         // ohne WM-Regeln (DGROUP 0x12B = 0) – siehe MatchCompetition.Friendly.
-        var report = MatchEngine.PlayWithEvents(this, RatedNation(homeClub), RatedNation(awayClub), MatchCompetition.Friendly,
+        var report = MatchEngine.PlayWithEvents(_game, RatedNation(homeClub), RatedNation(awayClub), MatchCompetition.Friendly,
             knockOut: false, random);
         var (hg, ag) = (report.HomeGoals, report.AwayGoals);
         var (own, against) = home ? (hg, ag) : (ag, hg);
@@ -328,7 +328,7 @@ public sealed partial class GameState
         foreach (var p in lineup.Players)
             coach.CountCap(p);
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
-        FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
+        _game.FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
         EnterNationalResult(homeClub, awayClub, hg, ag, NationalMatchKind.Friendly); // 0x50283, Code 0xD (Datei 0x303BA)
         // A009: [ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht neu (kein Aufrufer
         // von 0x952C im Overlay 0xF8, Datei 0x3BF9B/0x3C05E; DOSBox FILE18 → FILE19: Werte von Verein 54 unverändert trotz
@@ -344,12 +344,12 @@ public sealed partial class GameState
     internal Club RatedNation(int club) => new()
     {
         Index = club,
-        Name = Clubs[club].Name,
-        Strength = Clubs[club].Strength, // Datenbankwert, wirkt nicht (NationalTeamRatings)
+        Name = _game.Clubs[club].Name,
+        Strength = _game.Clubs[club].Strength, // Datenbankwert, wirkt nicht (NationalTeamRatings)
         // A455: [ORIGINAL] Die Markierung zum Zusehen (Vereinsfeld 0x34 Bit 7, 0x0AE2B) sitzt am Vereinsplatz
         // des Landes; die Ernennung markiert Deutschland (Datei 0x5545F), also läuft dessen Länderspiel mit Anzeigereihe
         // (Liste 0x233, 0x52B91) und Live-Bildschirm wie eine Managerpaarung.
-        WatchMode = Clubs[club].WatchMode,
+        WatchMode = _game.Clubs[club].WatchMode,
     };
 
     /// <summary>WM-Spiel des Bundestrainers: Länderspiele für die Aufstellung zählen.</summary>
@@ -368,16 +368,16 @@ public sealed partial class GameState
     internal void StartNationalSeason()
     {
         TakeNationalTacticsFromCoach();
-        RestoreWorldCupOption(); // A541: [ORIGINAL] Datei 0x55757–0x5575A vor dem Amtsende 0x5580E
+        _game.RestoreWorldCupOption(); // A541: [ORIGINAL] Datei 0x55757–0x5575A vor dem Amtsende 0x5580E
         if (NationalCoach is { } coach)
         {
             _nationalAutoLineupSaved = coach.SavedAutoLineup;
-            KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (GameState.FriendlyResidue.cs)
+            _game.KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (GameState.FriendlyResidue.cs)
             KeepNationalPowerPlay(coach); // Satz 5 +0x177 (GameState.NationalPowerPlay.cs)
         }
         NationalCoach = null;
         _nationalTurn = false;
-        ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (GameState.WorldCupRow.cs)
+        _game.ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (GameState.WorldCupRow.cs)
     }
 
     /// <summary>Nach der WM: Etat für die nächste Saison aus dem Platz des eigenen Landes (Datei 0x31293 ff.).</summary>

@@ -41,7 +41,7 @@ public sealed class NationalSquadScreen : Screen
     public NationalSquadScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
     public IReadOnlyList<NationalSquadMember> Candidates =>
-        Host.View.GameOrNull is { NationalCoach: not null } game ? game.NationalCandidates() : [];
+        Host.View.GameOrNull is { National.NationalCoach: not null } game ? game.National.NationalCandidates() : [];
 
     /// <summary>Kandidat in einer Bildschirmzeile oder null.</summary>
     public NationalSquadMember? At(int x, int y)
@@ -60,7 +60,7 @@ public sealed class NationalSquadScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (actions.View.GameOrNull is not { NationalCoach: not null })
+        if (actions.View.GameOrNull is not { National.NationalCoach: not null })
         {
             if (input.LeftClick)
                 Host.Show(_back);
@@ -72,9 +72,9 @@ public sealed class NationalSquadScreen : Screen
         else if (input.Clicked(ButtonRect(2)) || input.Pressed(Key.PageDown))
             First = First + Rows < count ? First + Rows : First;
         else if (input.Clicked(ButtonRect(1)))
-            actions.Do(game => game.AutoNominate());
+            actions.Do(game => game.National.AutoNominate());
         else if (input.LeftClick && At(input.MouseX, input.MouseY) is { } candidate)
-            actions.Do(game => game.ToggleNomination(candidate.Player));
+            actions.Do(game => game.National.ToggleNomination(candidate.Player));
     }
 
     public override void Draw(Surface s, GameView view)
@@ -95,7 +95,7 @@ public sealed class NationalSquadScreen : Screen
         for (var i = 0; i < ButtonText.Length; i++)
             Widgets.Button(s, Assets, ButtonRect(i).X, ButtonRect(i).Y, ButtonText[i]);
 
-        if (view.GameOrNull is not { NationalCoach: { } coach } game)
+        if (view.GameOrNull is not { National.NationalCoach: { } coach } game)
             return;
         NationalWidgets.FillInclusive(s, List.X, List.Y, List.X + 254, List.Y + 103, 1);
         var list = Candidates;

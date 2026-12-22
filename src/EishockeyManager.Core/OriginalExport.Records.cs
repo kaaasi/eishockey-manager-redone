@@ -26,18 +26,18 @@ public sealed partial class GameState
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var i = TeamRecords.Index(club.Index, (TeamRecordKind)kind);
-                var word = _teamRecords[i];
+                var word = National._teamRecords[i];
                 if (word == 0)
                     continue;
                 OriginalExport.Write16(block, OriginalImport.RecordOffset + 0x10 * slot + 2 * kind, word);
-                var opponent = _teamRecordOpponents[i];
+                var opponent = National._teamRecordOpponents[i];
                 block[OriginalImport.RecordOpponentOffset + 8 * slot + kind] =
                     (byte)(opponent >= 0 && opponent < slotOf.Length ? slotOf[opponent] : 0);
             }
             for (var m = 0; m < OriginalImport.HeadToHeadManagers; m++)
-                for (var n = 0; n < HeadToHeadLength; n++)
-                    block[OriginalImport.HeadToHeadOffset + 0x280 * m + HeadToHeadLength * slot + n] =
-                        (byte)_headToHead[(m * TeamRecords.Teams + club.Index) * HeadToHeadLength + n];
+                for (var n = 0; n < NationalModule.HeadToHeadLength; n++)
+                    block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n] =
+                        (byte)National._headToHead[(m * TeamRecords.Teams + club.Index) * NationalModule.HeadToHeadLength + n];
         }
         for (var m = 0; m < Math.Min(Managers.Count, OriginalImport.HeadToHeadManagers); m++)
             for (var k = 0; k < Series.Count; k++)

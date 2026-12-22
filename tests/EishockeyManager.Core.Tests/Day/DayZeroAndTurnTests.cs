@@ -272,8 +272,8 @@ public sealed class DayZeroAndTurnTests
     public void NationalCoach_EventDayLineup_BeforeMenus()
     {
         var game = TestGames.Create(3);
-        var coach = game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
+        var coach = game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
         Assert.True(coach.AutoLineupEnabled);
         var eventDay = Enumerable.Range(1, 100).First(game.IsListChangeDay);
 

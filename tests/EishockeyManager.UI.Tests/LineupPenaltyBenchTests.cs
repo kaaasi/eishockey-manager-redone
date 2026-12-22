@@ -20,8 +20,8 @@ public sealed class LineupPenaltyBenchTests
     public void B13_NationalLineup_RightClickOnName_OpensPlayerData()
     {
         var (d, game) = NationalLineupScreenTests.StartWorldOnly();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<NationalLineupScreen>(d.Host.Current);
         d.Frame();

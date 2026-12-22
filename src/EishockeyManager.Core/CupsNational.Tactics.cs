@@ -18,17 +18,17 @@ namespace EishockeyManager.Core;
 ///   aus 0x149D:0x61 = 0x368B1 (Datei 0x83AD/0x83CA, Argumente Verein, 1, 0, 0, 1; A015).</item>
 /// </list>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>Taktik des Nationalteams, solange kein Bundestrainer im Amt ist (sonst null; dann hält sie der Bundestrainer).</summary>
-    private Tactics? _vacantNationalTactics = Tactics.National();
+    internal Tactics? _vacantNationalTactics = Tactics.National();
 
     /// <summary>Taktik des Nationalteams Deutschland: beim Bundestrainer, sonst im Spielstand.</summary>
     public Tactics NationalTactics => NationalCoach?.Tactics ?? _vacantNationalTactics
         ?? throw new InvalidOperationException("Taktik des Nationalteams fehlt.");
 
     /// <summary>Amtsantritt: Der neue Bundestrainer übernimmt die Taktik des Nationalteams.</summary>
-    private void HandNationalTacticsToCoach(NationalCoach coach)
+    internal void HandNationalTacticsToCoach(NationalCoach coach)
     {
         if (_vacantNationalTactics is { } tactics)
             coach.TakeOverTactics(tactics);
@@ -36,7 +36,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Amtsende beim Saisonwechsel: Die Taktik bleibt beim Nationalteam.</summary>
-    private void TakeNationalTacticsFromCoach()
+    internal void TakeNationalTacticsFromCoach()
     {
         if (NationalCoach is { } coach)
             _vacantNationalTactics = coach.Tactics;
@@ -50,5 +50,5 @@ public sealed partial class GameState
     /// nur bei der Ernennung auf 6 (Manager 5 + 1, Datei 0x55494), 0x55752 wieder auf 0. Dann schreibt 0x8365 ohne Blick auf die
     /// Modi.
     /// </summary>
-    public Tactics NationFieldTactics(int nation) => nation == NationalTeams.Germany ? NationalTactics : Clubs[nation].Tactics;
+    public Tactics NationFieldTactics(int nation) => nation == NationalTeams.Germany ? NationalTactics : _game.Clubs[nation].Tactics;
 }

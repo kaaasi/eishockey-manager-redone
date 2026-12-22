@@ -56,7 +56,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
             d.Advance();
             if (d.Host.Current is DebCupDrawLiveScreen)
                 draws++;
-            if (game.NationalTurn && d.Host.Current is MainMenuScreen)
+            if (game.National.NationalTurn && d.Host.Current is MainMenuScreen)
             {
                 if (!checkedTurn)
                 {
@@ -76,7 +76,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
         Assert.Equal(GameState.FirstSeason + 1, game.Season);
         Assert.True(draws > 0, "Live-Auslosung nie gezeigt.");
         Assert.True(checkedTurn, "Zug des Bundestrainers im Modus 4 nie erreicht.");
-        Assert.False(game.NationalTurn);
+        Assert.False(game.National.NationalTurn);
         var bytes = SaveGame.Save(game);
         Assert.Equal(bytes, SaveGame.Save(SaveGame.Load(bytes).Game!));
     }
@@ -84,7 +84,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
     private static void CheckTurn(ScreenDriver d)
     {
         var game = d.Host.View.Game;
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         // Die Taktik des Nationalteams hat keinen Startwert – eigene Werte 0 (DOSBox nur-weltkugel/26).
         foreach (var s in Enum.GetValues<ScoreSituation>())
             Assert.Equal(0, coach.Tactics.Effort(0, s));
@@ -99,7 +99,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes);
         Assert.True(loaded.Success, loaded.Error);
-        Assert.True(loaded.Game!.NationalTurn);
+        Assert.True(loaded.Game!.National.NationalTurn);
         Assert.Equal(bytes, SaveGame.Save(loaded.Game));
     }
 }

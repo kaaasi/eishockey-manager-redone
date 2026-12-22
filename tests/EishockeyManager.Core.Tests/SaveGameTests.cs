@@ -147,10 +147,10 @@ public class SaveGameTests
         void Check(GameState g)
         {
             // Aktiv: Der Manager ist Bundestrainer, damit „und tschüß…“ an den WM-Tagen anhält.
-            if (active && g.NationalCoach is null && g.Phase == SeasonPhase.Running)
+            if (active && g.National.NationalCoach is null && g.Phase == SeasonPhase.Running)
             {
-                g.AppointNationalCoach(g.Managers[0]);
-                g.AutoNominate();
+                g.National.AppointNationalCoach(g.Managers[0]);
+                g.National.AutoNominate();
             }
             var matches = g.Cups.DebCup?.Matches.Count() ?? 0;
             if (matches > cupMatches)
@@ -159,7 +159,7 @@ public class SaveGameTests
             // „und tschüß…“ spielt die WM in einem Schritt durch; letzter Haltepunkt davor ist das Ende der
             // Vereinssaison mit ausgeloster WM und (aktiv) nominiertem Kader des Bundestrainers.
             if (g.Phase == SeasonPhase.ClubSeasonOver && g.Cups.WorldCup is { Winner: null }
-                && (!active || g.NationalCoach?.Squad.Count == NationalCoach.MaxSquad))
+                && (!active || g.National.NationalCoach?.Squad.Count == NationalCoach.MaxSquad))
                 seen.Add("vor der WM");
             if (g.CurrentDay == 0 && g.Phase == SeasonPhase.Running && g.Season > GameState.FirstSeason)
             {
@@ -219,8 +219,8 @@ public class SaveGameTests
     public void TwinGame_SavedBeforeWorldCup_AsNationalCoach()
     {
         var game = TestGames.Create(3);
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
         var steps = 0;
         for (; game.Phase != SeasonPhase.ClubSeasonOver; steps++)
         {

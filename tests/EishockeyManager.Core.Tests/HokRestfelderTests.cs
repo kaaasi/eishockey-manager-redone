@@ -51,7 +51,7 @@ public sealed class HokRestfelderTests
         Assert.Equal(Convert.ToHexString(original.Block("A88D")), Convert.ToHexString(exported.Block("A88D")));
         Assert.Equal(Convert.ToHexString(original.Block("CAE3")), Convert.ToHexString(exported.Block("CAE3")));
         // [ORIGINAL] Im Modus „nur Weltkugel“ sichert das Laden den eingeschalteten Schalter „WM-Spiele“ neu (Datei 0x5541F: 0x22C := 0x229).
-        Assert.Equal(original.Block("021D")[(game.WorldOnly ? 0x229 : 0x22C) - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
+        Assert.Equal(original.Block("021D")[(game.National.WorldOnly ? 0x229 : 0x22C) - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
         Assert.Equal(original.Block("038B")[0], exported.Block("038B")[0]);
         for (var m = 0; m < 6; m++)
             Assert.Equal(original.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0],
@@ -162,11 +162,11 @@ public sealed class HokRestfelderTests
     public void FriendlyResidue_KeptAfterOffice()
     {
         var game = TestGames.Create();
-        var coach = game.AppointNationalCoach(game.Managers[0]);
+        var coach = game.National.AppointNationalCoach(game.Managers[0]);
         var match = new FriendlyMatch(NationalTeams.Germany, NationalTeams.Germany + 1, 2, 1, 0);
         coach.AddFriendly(match);
-        game.StartNationalSeason();
-        Assert.Null(game.NationalCoach);
+        game.National.StartNationalSeason();
+        Assert.Null(game.National.NationalCoach);
         Assert.Equal(match, game.FriendlyResidue(0));
         Assert.Null(game.FriendlyResidue(1));
         Assert.Equal(match, SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyResidue(0));
@@ -180,13 +180,13 @@ public sealed class HokRestfelderTests
     public void NationalPowerPlay_KeptAcrossOffices()
     {
         var game = TestGames.Create();
-        var coach = game.AppointNationalCoach(game.Managers[0]);
+        var coach = game.National.AppointNationalCoach(game.Managers[0]);
         coach.PowerPlayCounts[3] = 90;
-        game.StartNationalSeason();
-        Assert.Equal(90, game.NationalPowerPlayCounts[3]);
+        game.National.StartNationalSeason();
+        Assert.Equal(90, game.National.NationalPowerPlayCounts[3]);
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
-        Assert.Equal(90, loaded.NationalPowerPlayCounts[3]);
-        Assert.Equal(90, loaded.AppointNationalCoach(loaded.Managers[0]).PowerPlayCounts[3]);
+        Assert.Equal(90, loaded.National.NationalPowerPlayCounts[3]);
+        Assert.Equal(90, loaded.National.AppointNationalCoach(loaded.Managers[0]).PowerPlayCounts[3]);
     }
 
     /// <summary>
@@ -197,12 +197,12 @@ public sealed class HokRestfelderTests
     public void FriendlyRow_KeptUntilCleared()
     {
         var game = TestGames.Create();
-        var coach = game.AppointNationalCoach(game.Managers[0]);
-        game.NationalAccount = 10_000_000;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(NationalTeams.Germany + 1, home: true));
+        var coach = game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.NationalAccount = 10_000_000;
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(NationalTeams.Germany + 1, home: true));
         Assert.Equal(coach.Friendlies[^1], game.FriendlyRow);
         Assert.Equal(coach.Friendlies[^1], SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyRow);
-        game.StartNationalSeason();
+        game.National.StartNationalSeason();
         Assert.Null(game.FriendlyRow);
     }
 

@@ -30,7 +30,7 @@ public class SquadLossLoanReturnTests
         // Markt, den AddUnseatedSquadPlayers ([APPROX]) überspringt; Saat 3 trifft das nicht. Etwa jede zweite Saat trifft es –
         // Restlücke, nicht Gegenstand dieses Tests. Die Probe hängt an der Saat.
         var game = NewGame.Create(ClubDatabase.Parse(raw), setup, 3);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         var squad = game.Clubs[game.Managers[0].ClubIndex].Players;
         Assert.Equal(25, squad.Count);
 
@@ -120,8 +120,8 @@ public class SquadLossLoanReturnTests
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
-            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                game.National.AutoNominate();
             game.Continue();
         }
         game.Transfers.StartNextSeasonWithRenewals();

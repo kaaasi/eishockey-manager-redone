@@ -165,7 +165,7 @@ public sealed partial class GameState
                     map[p] = twin.Index;
             }
         // A412: Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
-        if (NationalCoach is { } coach)
+        if (National.NationalCoach is { } coach)
             foreach (var member in coach.Squad)
                 if (map.TryGetValue(member.Source, out var index))
                     map.TryAdd(member.Player, index);

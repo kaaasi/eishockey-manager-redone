@@ -124,7 +124,7 @@ public sealed partial class GameState
                 Results.Add(new MatchResult(league, number, home, away, hg, ag));
                 StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
                 Cups.RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
-                EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)
+                National.EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)
             }
         }
         Statistics.UpdateSeriesRecords(); // Rekordserien der Manager (StatisticsClub.cs, 0x50CDB)

@@ -38,18 +38,18 @@ public class NationalTacticsLineTests
         {
             var game = GameModeTests.Create(seed, false, true, 2);
             game.Continue(); // Modus 1: Sprung zum ersten WM-Termin, Ernennung
-            game.AutoNominate();
-            var tactics = game.NationalTactics;
+            game.National.AutoNominate();
+            var tactics = game.National.NationalTactics;
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 // A494: [ORIGINAL] Die Vorbereitung liest die Vereinsfelder, die der Tageslauf vor den Spielen
                 // mit 0x952C(5) schreibt (hier vorweggenommen, ohne Zufall), und den stehenden Einsatz 0x26; als Gast vergleicht
                 // Deutschland mit dem schon geschriebenen Grundwert des Heimlandes (Datei 0x36F27 vor 0x36F5A).
-                game.UpdateNationalTeamValues();
+                game.National.UpdateNationalTeamValues();
                 var nations = Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
-                var strengths = nations.ToDictionary(c => c, game.NationalMatchStrength);
-                var rewritten = nations.ToDictionary(c => c, c => game.NationalMatchStrength(c,
+                var strengths = nations.ToDictionary(c => c, game.National.NationalMatchStrength);
+                var rewritten = nations.ToDictionary(c => c, c => game.National.NationalMatchStrength(c,
                     Tactics.PreparedEffort(strengths[c], strengths[NationalTeams.Germany])));
                 var played = GermanGroupMatches(game).Count;
                 var (effortBefore, attackBefore) = (ShownEffort(tactics), ShownAttack(tactics));
@@ -94,7 +94,7 @@ public class NationalTacticsLineTests
         foreach (var (seed, club) in new[] { (3, 30), (7, 30) })
         {
             var game = GameModeTests.Create(seed, true, true, club); // Modus 4, passiver Manager eines Oberligisten
-            var tactics = game.NationalTactics;
+            var tactics = game.National.NationalTactics;
             tactics.EffortMode = TacticMode.Semi; // z. B. vom Vorgänger stehen geblieben
             tactics.AttackMode = TacticMode.Semi;
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
@@ -104,9 +104,9 @@ public class NationalTacticsLineTests
                     m.Money = Math.Max(m.Money, 10_000_000);
                 game.Continue();
             }
-            Assert.Null(game.NationalCoach);
+            Assert.Null(game.National.NationalCoach);
             Assert.NotEmpty(GermanGroupMatches(game));
-            Assert.Same(tactics, game.NationalTactics);
+            Assert.Same(tactics, game.National.NationalTactics);
             tactics.EffortMode = TacticMode.Auto;
             tactics.AttackMode = TacticMode.Auto;
             var effort = ShownEffort(tactics);
@@ -123,8 +123,8 @@ public class NationalTacticsLineTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        var tactics = game.NationalCoach!.Tactics;
+        game.National.AutoNominate();
+        var tactics = game.National.NationalCoach!.Tactics;
         tactics.EffortMode = TacticMode.Semi;
         tactics.AttackMode = TacticMode.Semi;
         var played = GermanGroupMatches(game).Count;
@@ -162,25 +162,25 @@ public class NationalTacticsLineTests
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                if (active && game.NationalCoach is { Squad.Count: 0 })
-                    game.AutoNominate();
+                if (active && game.National.NationalCoach is { Squad.Count: 0 })
+                    game.National.AutoNominate();
                 if (active && flag)
                     GameModeTests.ActiveSecondManager(game);
                 game.Continue();
             }
             if (game.Phase == SeasonPhase.GameOver)
                 break;
-            Assert.Equal(globe ? change + 1 : 0, game.WorldCupRankings.Count);
+            Assert.Equal(globe ? change + 1 : 0, game.National.WorldCupRankings.Count);
             if (globe)
             {
-                Assert.Equal(game.Cups.WorldCup!.Ranking, game.WorldCupRankings[^1]);
-                Assert.Equal(12, game.WorldCupRankings[^1].Distinct().Count());
+                Assert.Equal(game.Cups.WorldCup!.Ranking, game.National.WorldCupRankings[^1]);
+                Assert.Equal(12, game.National.WorldCupRankings[^1].Distinct().Count());
             }
-            var expected = Enumerable.Range(NationalTeams.First, 12).ToDictionary(n => n, n => game.WorldCupRankings
+            var expected = Enumerable.Range(NationalTeams.First, 12).ToDictionary(n => n, n => game.National.WorldCupRankings
                 .Select(r => r.ToList().IndexOf(n) + 1).Where(p => p is >= 1 and <= 8).Sum(p => 9 - p));
-            Assert.All(expected, e => Assert.Equal(e.Value, game.WorldCupPoints(e.Key)));
+            Assert.All(expected, e => Assert.Equal(e.Value, game.National.WorldCupPoints(e.Key)));
             if (globe)
-                Assert.Equal(36 * game.WorldCupRankings.Count, expected.Values.Sum()); // 8 + 7 + … + 1 je WM
+                Assert.Equal(36 * game.National.WorldCupRankings.Count, expected.Values.Sum()); // 8 + 7 + … + 1 je WM
             if (change == 4)
                 break;
             game.StartNextSeason();
@@ -197,10 +197,10 @@ public class NationalTacticsLineTests
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             game.Continue();
         }
-        Assert.Single(game.WorldCupRankings);
+        Assert.Single(game.National.WorldCupRankings);
         var loaded = SaveGame.Load(SaveGame.Save(game));
         Assert.True(loaded.Success, loaded.Error);
-        Assert.Equal(game.WorldCupRankings, loaded.Game!.WorldCupRankings);
+        Assert.Equal(game.National.WorldCupRankings, loaded.Game!.National.WorldCupRankings);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded.Game));
     }
 }

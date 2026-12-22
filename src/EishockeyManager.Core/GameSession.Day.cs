@@ -14,11 +14,11 @@ public sealed partial class GameSession
 {
     /// <summary>
     /// Ereignis „Klick auf ‚Tag weiter‘ im Hauptmenü“: Prüft wie das Original vor dem Verlassen des Menüs, ob der Tag beginnen darf
-    /// (<see cref="GameState.WorldCupSquadTooSmall"/>). Ändert nichts am Spielstand und zieht keinen Zufall; die Oberfläche zeigt bei
+    /// (<see cref="NationalModule.WorldCupSquadTooSmall"/>). Ändert nichts am Spielstand und zieht keinen Zufall; die Oberfläche zeigt bei
     /// einer Abweisung die Kurzmeldung. <see cref="Continue"/>, <see cref="ContinueLive"/> und <see cref="StartLive"/> beginnen einen
     /// abgewiesenen Tag nicht.
     /// </summary>
-    public DayRequest RequestDay() => Game.WorldCupSquadTooSmall ? DayRequest.WorldCupSquadTooSmall : DayRequest.Accepted;
+    public DayRequest RequestDay() => Game.National.WorldCupSquadTooSmall ? DayRequest.WorldCupSquadTooSmall : DayRequest.Accepted;
 
     private void EnsureDayAccepted()
     {

@@ -40,7 +40,7 @@ public static partial class MatchEngine
         LiveCredits.Remove(club);
         if (team?.Squad is not { } squad)
             return;
-        if (game.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
         {
             if (!squad.NationalCoach)
                 return;

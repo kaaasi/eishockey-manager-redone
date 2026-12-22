@@ -63,14 +63,14 @@ public class SeasonEndEventsAccountTests
         // Saat 4: „auto“ wählt den WM-Kader nach den Poolwerten (Datei 0x3CC01), das bestimmt den Verlauf der WM; unter 2–5 erfüllen 4
         // und 5 die Vorbedingung.
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 4);
-        Assert.NotNull(game.NationalCoach);
-        Assert.False(game.NationalCoachMenu);
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.False(game.National.NationalCoachMenu);
         var result = game.History[^1].Managers[0];
         Assert.Equal(result.Manager, game.CurrentManager);
-        Assert.Equal(game.NationalCoach!.Manager, game.CurrentManager);
+        Assert.Equal(game.National.NationalCoach!.Manager, game.CurrentManager);
         Assert.True(result.Premium > 0, "Probe ohne Prämie prüft nichts");
-        game.NationalAccount = 777_000; // unterscheidbar vom Vereinskonto
-        Assert.NotEqual(game.NationalAccount, game.ActiveManager.Money - result.Premium);
+        game.National.NationalAccount = 777_000; // unterscheidbar vom Vereinskonto
+        Assert.NotEqual(game.National.NationalAccount, game.ActiveManager.Money - result.Premium);
 
         d.Frame();
         AssertWindowShowsMoneyBeforePremium(d, game, result.Premium);
@@ -90,8 +90,8 @@ public class SeasonEndEventsAccountTests
         d.Frame();
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 40000;)
         {
-            if (nationalCoach && game.NationalCoach is null && game.Phase == SeasonPhase.Running)
-                game.AppointNationalCoach(game.Managers[0]);
+            if (nationalCoach && game.National.NationalCoach is null && game.Phase == SeasonPhase.Running)
+                game.National.AppointNationalCoach(game.Managers[0]);
             SquadKeeper.KeepSquads(game);
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 2_000_000); // keine Entlassung im Testlauf

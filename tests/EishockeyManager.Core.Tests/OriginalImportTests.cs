@@ -26,7 +26,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
 
         Assert.Equal(OriginalImport.Day(save), game.CurrentDay);
         Assert.Equal(OriginalImport.Season(save), game.Season);
-        Assert.Equal(OriginalImport.Mode(save), game.Mode);
+        Assert.Equal(OriginalImport.Mode(save), game.National.Mode);
         Assert.Equal(save.HeaderManagerCount, game.Managers.Count);
         var records = save.Block("965B");
         for (var m = 0; m < game.Managers.Count; m++)
@@ -41,7 +41,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
             Assert.Equal([youth[3] + 1, youth[4] + 1, youth[5] + 1], game.Finance(manager).Youth.Select(t => t.Rank));
             Assert.Equal(BitConverter.ToInt32(save.Block("020D"), 4 * m) / 3, game.Finance(manager).TalentPrice);
         }
-        if (game.Mode != GameMode.WorldOnly)
+        if (game.National.Mode != GameMode.WorldOnly)
         {
             Assert.Equal(OriginalImport.NextMatchDay(save, League.Bundesliga) - 1, game.PlayedMatchDays);
             foreach (var league in Enum.GetValues<League>())
@@ -102,7 +102,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
             var game = GameState.ImportOriginal(save, database, Seed);
             Assert.Equal(OriginalImport.Day(save), game.CurrentDay);
             Assert.Empty(game.ValidatePlayerIdentity());
-            output.WriteLine($"{Path.GetFileName(path)}: {game.DateText}, {game.Mode}, Spieltage {game.PlayedMatchDays}, Phase {game.Phase}");
+            output.WriteLine($"{Path.GetFileName(path)}: {game.DateText}, {game.National.Mode}, Spieltage {game.PlayedMatchDays}, Phase {game.Phase}");
         }
     }
 
@@ -151,7 +151,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
 
         var day = copy.CurrentDay;
         var played = copy.PlayedMatchDays;
-        if (copy.Mode == GameMode.WorldOnly || copy.RegularSeasonOver)
+        if (copy.National.Mode == GameMode.WorldOnly || copy.RegularSeasonOver)
             copy.Continue();
         else
             TestSeason.PlayMatchDay(copy);

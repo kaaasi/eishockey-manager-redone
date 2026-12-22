@@ -42,8 +42,8 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // Fahne aus → nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.Mode);
-        Assert.True(d.Host.View.Game.NationalCoachMenu);
+        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.National.Mode);
+        Assert.True(d.Host.View.Game.National.NationalCoachMenu);
         return (d, context);
     }
 
@@ -54,7 +54,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         var (d, _) = StartWorldOnly(autoSave: false);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         var game = d.Host.View.Game;
-        Assert.NotNull(game.NationalCoach);
+        Assert.NotNull(game.National.NationalCoach);
         var saved = Saved(game);
         var before = StateFingerprint.Of(game);
 
@@ -76,12 +76,12 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         var loaded = d.Host.View.Game;
         // Das Laden selbst ändert nur die Sicherung des Schalters „WM-Spiele“ (Datei 0x5541F), nicht das Nationalkonto.
         var expected = SaveGame.Load(Convert.FromBase64String(saved)).Game!;
-        Assert.Equal(expected.NationalAccount, loaded.NationalAccount);
-        expected.ReappointNationalCoachAfterLoad();
+        Assert.Equal(expected.National.NationalAccount, loaded.National.NationalAccount);
+        expected.National.ReappointNationalCoachAfterLoad();
         Assert.Equal(Saved(expected), Saved(loaded));
-        Assert.Equal(GameMode.WorldOnly, loaded.Mode);
-        Assert.True(loaded.NationalCoachMenu);
-        Assert.NotNull(loaded.NationalCoach);
+        Assert.Equal(GameMode.WorldOnly, loaded.National.Mode);
+        Assert.True(loaded.National.NationalCoachMenu);
+        Assert.NotNull(loaded.National.NationalCoach);
     }
 
     /// <summary>
@@ -100,8 +100,8 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
 
         var file = Directory.GetFiles(_directory).Single();
         var twin = SaveGame.Load(File.ReadAllBytes(file)).Game!;
-        Assert.Equal(GameMode.WorldOnly, twin.Mode);
-        Assert.True(twin.NationalCoachMenu);
+        Assert.Equal(GameMode.WorldOnly, twin.National.Mode);
+        Assert.True(twin.National.NationalCoachMenu);
         Assert.Equal(Saved(game), Saved(twin));
         for (var i = 0; i < 6 && game.Phase != SeasonPhase.SeasonOver; i++)
         {

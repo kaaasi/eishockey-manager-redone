@@ -75,7 +75,7 @@ public sealed class WatchBitsImportTests
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 1993, resumeTurn: false);
         Assert.Equal(expected, game.WorldCupOptionBackup);
-        Assert.Equal(expected is not null, game.NationalCoach is not null);
+        Assert.Equal(expected is not null, game.National.NationalCoach is not null);
     }
 
     /// <summary>

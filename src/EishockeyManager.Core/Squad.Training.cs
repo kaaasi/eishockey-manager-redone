@@ -422,7 +422,7 @@ public sealed partial class Manager
 public sealed partial class GameState
 {
     /// <summary>Saison und Tag, bis zu denen das Training fortgeschrieben ist.</summary>
-    public (int Season, int Day) TrainedUntil { get; private set; } = (FirstSeason, 0);
+    public (int Season, int Day) TrainedUntil { get; internal set; } = (FirstSeason, 0);
 
     /// <summary>
     /// Trainingstage des Hauptwegs: die Takttage des Tageszählers (<see cref="IsDailyRunDay"/>), im Tageswechsel

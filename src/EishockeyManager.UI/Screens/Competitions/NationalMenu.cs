@@ -56,24 +56,24 @@ public static class NationalMenu
     /// offener Befund in `docs/dosbox-befunde.md`.
     /// </summary>
     public static bool CoachHighscoreLocked(GameState game) =>
-        HighscoreRules.Key(game.Setup) is null || game.Mode == GameMode.Full;
+        HighscoreRules.Key(game.Setup) is null || game.National.Mode == GameMode.Full;
 
     /// <summary>Ist die kleine Kachel im aktuellen Menü gesperrt?</summary>
     public static bool IsLocked(GameState game, MenuTile tile)
     {
         if (tile.IsEmpty)
             return false;
-        if (game.NationalCoachMenu && tile.Name == "Highscore")
+        if (game.National.NationalCoachMenu && tile.Name == "Highscore")
             return CoachHighscoreLocked(game);
-        if (game.NationalCoachMenu)
+        if (game.National.NationalCoachMenu)
             // [ORIGINAL] Nach der Ernennung sind die Mannschaftskacheln offen, auch vor der Kaderwahl (A284
             // DOSBox `file11_03`, FILE11). Ein Menü „vor der Ernennung“ gibt es im Original nicht (Datei 0x54D19,
             // 0x55587); der Zweig mit NationalCoach = null ist nur ein Wächter des Remakes.
             // [ORIGINAL] Ab dem ersten gespielten WM-Termin sind „Transfer“ und „Training“ gesperrt (Datei 0x4509E–0x450A4,
             // DGROUP 0x518C/0x518D = WM-Stufe 0x7AE; DOSBox `file19_26`).
-            return !CoachTiles.Contains(tile.Name) || (game.NationalCoach is null && NeedsCoach.Contains(tile.Name))
-                || (game.NationalSquadLocked && tile.Name is "Transfer" or "Training");
-        return (game.Mode == GameMode.ClubOnly && WorldTiles.Contains(tile.Name)) || TileLocks.IsLocked(game, tile); // Sperren der Spielvorbereitung
+            return !CoachTiles.Contains(tile.Name) || (game.National.NationalCoach is null && NeedsCoach.Contains(tile.Name))
+                || (game.National.NationalSquadLocked && tile.Name is "Transfer" or "Training");
+        return (game.National.Mode == GameMode.ClubOnly && WorldTiles.Contains(tile.Name)) || TileLocks.IsLocked(game, tile); // Sperren der Spielvorbereitung
     }
 
     /// <summary>
@@ -82,7 +82,7 @@ public static class NationalMenu
     /// </summary>
     public static Screen? Open(GameState game, string tile, ScreenHost host, Screen back)
     {
-        if (!game.NationalCoachMenu || game.NationalCoach is null)
+        if (!game.National.NationalCoachMenu || game.National.NationalCoach is null)
             return null;
         return tile switch
         {
@@ -97,9 +97,9 @@ public static class NationalMenu
 
     /// <summary>Mannschaft der Infoleiste: im Menü des Bundestrainers das Nationalteam, sonst der Verein des Managers.</summary>
     public static int Team(GameState game) =>
-        game.NationalCoachMenu ? game.NationalCoach?.Nation ?? NationalTeams.Germany : game.ActiveManager.ClubIndex;
+        game.National.NationalCoachMenu ? game.National.NationalCoach?.Nation ?? NationalTeams.Germany : game.ActiveManager.ClubIndex;
 
     /// <summary>Kontostand der Infoleiste: im Menü des Bundestrainers das Nationalkonto (DGROUP 0xA055).</summary>
     public static long Money(GameState game) =>
-        game.NationalCoachMenu ? game.NationalAccount : game.ActiveManager.Money;
+        game.National.NationalCoachMenu ? game.National.NationalAccount : game.ActiveManager.Money;
 }

@@ -43,11 +43,11 @@ public class NationalTeamWorldOnlyScreenTests
         var d = StartWorldOnlyThroughSetup();
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var game = d.Host.View.Game;
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         Assert.Equal(0, game.PlayedMatchDays);
-        Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
-        Assert.NotNull(game.NationalCoach);
-        Assert.True(game.NationalCoachMenu);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.True(game.National.NationalCoachMenu);
         Assert.Equal(500_000, game.Managers[0].Money);
     }
     /// <summary>
@@ -60,8 +60,8 @@ public class NationalTeamWorldOnlyScreenTests
     public void NationalLineup_HintLine_IsPlayerHintLine()
     {
         var (d, game) = NationalLineupScreenTests.StartWorldOnly();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.AutoFormation();
         d.OpenTile("Aufstellung");
         Assert.IsType<NationalLineupScreen>(d.Host.Current);
@@ -171,7 +171,7 @@ public class NationalTeamWorldOnlyScreenTests
     {
         var d = StartWorldOnlyThroughSetup();
         var game = d.Host.View.Game;
-        game.AutoNominate();
+        game.National.AutoNominate();
         for (var guard = 0; game.Cups.WorldCup!.Groups[0].Results.Count < 6; guard++)
         {
             Assert.True(guard < 20, "keine zwei WM-Spieltage");

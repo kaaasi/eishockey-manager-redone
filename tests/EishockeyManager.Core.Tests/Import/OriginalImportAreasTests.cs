@@ -113,12 +113,12 @@ public sealed class OriginalImportAreasTests
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var word = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(0x1194 + 0x10 * slot + 2 * kind));
-                var (w, opponent) = game.TeamRecord(clubOf[slot], (TeamRecordKind)kind);
+                var (w, opponent) = game.National.TeamRecord(clubOf[slot], (TeamRecordKind)kind);
                 Assert.Equal(word, w);
                 if (word != 0)
                     Assert.Equal(clubOf[block[0xF94 + 8 * slot + kind]], opponent);
             }
-            Assert.Equal(block.AsSpan(10 * slot, 10).ToArray().Select(b => (int)b), game.HeadToHead(0, clubOf[slot]));
+            Assert.Equal(block.AsSpan(10 * slot, 10).ToArray().Select(b => (int)b), game.National.HeadToHead(0, clubOf[slot]));
         }
         Assert.Equal(block.AsSpan(0xF40, 21).ToArray().Select(b => (int)b), game.Managers[0].SeriesRecords);
         Assert.Contains(game.Managers[0].SeriesRecords, v => v > 0);
@@ -240,15 +240,15 @@ public sealed class OriginalImportAreasTests
     public void Import_NationalAccountAndTalentSearch()
     {
         var (_, file18) = Import("FILE18.HOK");
-        Assert.Equal(1_000_000L, file18.NationalAccount);
-        var booking = Assert.Single(file18.NationalBookings);
+        Assert.Equal(1_000_000L, file18.National.NationalAccount);
+        var booking = Assert.Single(file18.National.NationalBookings);
         Assert.Equal(NationalBookingKind.Carryover, booking.Kind);
 
         var (save, database) = Load("FILE05.HOK");
         save.Block("965B")[0xEC] = 9;
         var game = GameState.ImportOriginal(save, database, Seed);
         Assert.Equal(9, game.Finance(game.Managers[0]).TalentSearch?.TicksLeft);
-        Assert.Equal(0L, game.NationalAccount);
+        Assert.Equal(0L, game.National.NationalAccount);
     }
 
     /// <summary>Kennzeichen „neue Nachricht“ DGROUP 0x5A50 (FILE20: Manager 0 = 1, FILE05: 0).</summary>

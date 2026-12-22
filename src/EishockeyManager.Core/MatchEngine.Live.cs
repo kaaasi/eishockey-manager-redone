@@ -365,7 +365,7 @@ public static partial class MatchEngine
     /// <summary>Hat der Verein einen (nicht entlassenen) Manager oder ist er das Team des Bundestrainers?</summary>
     public static bool IsManaged(GameState game, Club club) =>
         game.IsClubActivelyManaged(club.Index)
-        || (club.Index is >= NationalTeams.First and <= NationalTeams.Last && game.NationalCoach?.Nation == club.Index);
+        || (club.Index is >= NationalTeams.First and <= NationalTeams.Last && game.National.NationalCoach?.Nation == club.Index);
 
     /// <summary>
     /// Mannschaft eines Vereins für die Minutenrechnung.
@@ -398,11 +398,11 @@ public static partial class MatchEngine
     {
         if (IsNation(club))
         {
-            var nation = NationalLiveTeam(game, club.Index, game.NationalMatchStrength(club.Index),
-                IsNation(opponent) ? game.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
+            var nation = NationalLiveTeam(game, club.Index, game.National.NationalMatchStrength(club.Index),
+                IsNation(opponent) ? game.National.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
             // A912: [ORIGINAL] Vereinsfeld 0x16 des Bundestrainer-Landes = 6 (A084); Strafe (Datei 0x35ABC–0x35AC6) und
             // Energieschritt (Datei 0x08834/0x08A3E) setzen [0xA70E] = 0x16 − 1 = 5 (a912_verletzungsmerker.py, Abschnitt 1).
-            if (game.NationalCoach is { } coach && coach.Nation == club.Index)
+            if (game.National.NationalCoach is { } coach && coach.Nation == club.Index)
                 nation.ManagerSlot = NationalCoach.ManagerRecord;
             nation.Scorers = game.ScorerRegister;
             return nation;
@@ -483,7 +483,7 @@ public static partial class MatchEngine
         return team;
     }
 
-    /// <summary>Vereinsplatz eines Nationalteams ohne eigenen Kader (Spielpartner aus <see cref="GameState.RatedNation"/>).</summary>
+    /// <summary>Vereinsplatz eines Nationalteams ohne eigenen Kader (Spielpartner aus <see cref="NationalModule.RatedNation"/>).</summary>
     private static bool IsNation(Club club) =>
         club.Index is >= NationalTeams.First and <= NationalTeams.Last && club.Players.Count == 0;
 
@@ -547,7 +547,7 @@ public static partial class MatchEngine
         // Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
         // Aufstellung des Bundestrainers wie ein Managerverein ([ORIGINAL] Ereignisse im Spiel 0x541D9/0x35818; die
         // Statistik nach dem Spieltag 0x52CF überspringt Index ≥ 0x40 und Managervereine).
-        if (game.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
         {
             if (report.Forfeit)
                 return;

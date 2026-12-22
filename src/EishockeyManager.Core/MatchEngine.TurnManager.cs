@@ -86,7 +86,7 @@ public static partial class MatchEngine
     private static int StoredManagerValue(GameState game, int manager)
     {
         if (manager == NationalCoach.ManagerRecord)
-            return game.NationalCoach is { } coach ? NationalManagerValue(NationalSquad(game, coach)) : 0;
+            return game.National.NationalCoach is { } coach ? NationalManagerValue(NationalSquad(game, coach)) : 0;
         if (manager < 0 || manager >= game.Managers.Count)
             return 0;
         var club = game.Clubs.FirstOrDefault(c => c.Index == game.Managers[manager].ClubIndex);

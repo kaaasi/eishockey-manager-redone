@@ -210,7 +210,7 @@ public sealed partial class GameState
             foreach (var p in removed)
             {
                 club.RemovePlayer(p);
-                NationalCoach?.Remove(p);
+                National.NationalCoach?.Remove(p);
                 var stand = replacements.FirstOrDefault(r => r.Role == p.Role);
                 if (stand is not null)
                     replacements.Remove(stand);

@@ -251,9 +251,9 @@ public class SixthSkaterTests
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
         var game = OriginalExportTests.NewGameForExport(database);
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
         int? line = 0;
@@ -264,7 +264,7 @@ public class SixthSkaterTests
 
         var again = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalExport.Export(game, raw)), database, 4711);
 
-        var imported = again.NationalCoach!;
+        var imported = again.National.NationalCoach!;
         Assert.Equal(count, imported.Formation.Count);
         Assert.Equal(sixth.Name, imported.Formation.SixthSkater?.Name);
         Assert.Null(imported.Formation.Goalkeeper);

@@ -29,7 +29,7 @@ public enum SeasonPhase
 public sealed partial class GameState
 {
     /// <summary>Tag seit Saisonbeginn, den das Hauptmenü zeigt (Tag des nächsten eigenen Spiels).</summary>
-    public int CurrentDay { get; private set; }
+    public int CurrentDay { get; internal set; }
 
     public SeasonPhase Phase { get; private set; } = SeasonPhase.Running;
 
@@ -78,7 +78,7 @@ public sealed partial class GameState
     public (Club Opponent, bool Home, Competition Competition)? UpcomingMatch(int club)
     {
         // Das Nationalteam des Bundestrainers spielt die WM nach der Vereinssaison.
-        if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && NationalCoach?.Nation == club))
+        if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && National.NationalCoach?.Nation == club))
             return null;
         if (MatchOn(CurrentDay, club) is { } today)
             return (Clubs[today.Opponent], today.Home, today.Competition);
@@ -118,7 +118,7 @@ public sealed partial class GameState
     private static int PlayoffDateIndex(int day) => SeasonCalendar.DaysOf(DayEvents.Playoffs).ToList().IndexOf(day);
 
     internal bool ManagerPlaysOn(int day) =>
-        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || NationalCoachPlaysOn(day); // Bundestrainer:
+        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || National.NationalCoachPlaysOn(day); // Bundestrainer:
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
@@ -130,7 +130,7 @@ public sealed partial class GameState
     {
         if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
-        if (PassTurn() || PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
+        if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
         List<SeasonStep> steps;
@@ -151,7 +151,7 @@ public sealed partial class GameState
         var steps = new List<SeasonStep>();
         runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
-        if (SkipToWorldCup())
+        if (National.SkipToWorldCup())
         {
             // [ORIGINAL] Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
             // dort ist der gesicherte Stand (FILE11, FILE21), sein Tageswechsel gilt als gerechnet. OpenWorldOnlyLoopDay rechnet an
@@ -216,11 +216,11 @@ public sealed partial class GameState
     /// Zähler 0); das Tagesbyte des Index 0 ist 0, der
     /// Hauptweg springt bei Datei 0x54D5C nach 0x55073 und von dort ohne Menü zum Tageswechsel Datei 0x55204 (Zähler 1, Tagesabschluss
     /// je Manager, Takt nicht: Zähler 1 ≢ 0, 4), danach Neuaufstellungen und Listenwechsel-Wurf von Manager 0 vor dessen Menü.
-    /// Im Modus „nur Weltkugel“ nicht (Datei 0x54CEE: eigener Weg zur WM, <see cref="SkipToWorldCup"/>).
+    /// Im Modus „nur Weltkugel“ nicht (Datei 0x54CEE: eigener Weg zur WM, <see cref="NationalModule.SkipToWorldCup"/>).
     /// </summary>
     internal void OpenStartDay()
     {
-        if (!WorldOnly && CurrentDay == 0 && Phase == SeasonPhase.Running)
+        if (!National.WorldOnly && CurrentDay == 0 && Phase == SeasonPhase.Running)
             OpenDay(0);
     }
 
@@ -489,9 +489,9 @@ public sealed partial class GameState
         // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
-        if (WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
+        if (National.WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
             Managers[0].Money = OberligaKeptMoney;
-        for (var i = 0; i < Managers.Count && !WorldOnly; i++)
+        for (var i = 0; i < Managers.Count && !National.WorldOnly; i++)
         {
             var manager = Managers[i];
             if (manager.Dismissed)
@@ -567,7 +567,7 @@ public sealed partial class GameState
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.
     /// </remarks>
     public bool HasTopFiveStatus(SeasonRecord record, ManagerSeasonResult result) =>
-        Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
+        National.Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
 
     /// <summary>Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September.</summary>
     public void StartNextSeason()
@@ -587,7 +587,7 @@ public sealed partial class GameState
         Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (GameState.Spielplan.cs)
 
         Season++;
-        ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
+        National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
         PlayedMatchDays = 0;
         Results.Clear();
         PlayoffResults.Clear();

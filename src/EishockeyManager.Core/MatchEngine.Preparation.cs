@@ -76,7 +76,7 @@ public static partial class MatchEngine
     /// <summary>
     /// [ORIGINAL] Vereinsfelder 0x26 und 0x2C (Bits 4–6) bleiben nach dem Spiel stehen (<see cref="Tactics.MatchEffort"/>), ebenso
     /// die Reihen auf dem Eis 0x2E/0x30 (<see cref="Tactics.MatchDefenseLine"/>). Länder: Einsatz und Angriff im Satz des
-    /// Landes (A494, <see cref="GameState.NationFieldTactics"/>); [APPROX] die Reihen 0x2E/0x30 der Länder führt das Remake nicht.
+    /// Landes (A494, <see cref="NationalModule.NationFieldTactics"/>); [APPROX] die Reihen 0x2E/0x30 der Länder führt das Remake nicht.
     /// </summary>
     private static void KeepMatchFields(GameState game, Club club, LiveTeam team)
     {
@@ -87,7 +87,7 @@ public static partial class MatchEngine
                 p.Player.RecordMatchSlot(p.Played, p.Energy);
         if (IsNation(club))
         {
-            game.NationFieldTactics(club.Index).RecordMatchFields(team.Effort, team.AttackLevel);
+            game.National.NationFieldTactics(club.Index).RecordMatchFields(team.Effort, team.AttackLevel);
             return;
         }
         club.Tactics.RecordMatchFields(team.Effort, team.AttackLevel);

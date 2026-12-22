@@ -235,7 +235,7 @@ public sealed partial class TransferMarket
         StartPoolSeason(game, game.OriginalRandom);
         // [ORIGINAL] 0x07C7E nach den neuen Namen; Teil des Tageslaufs 0x54C9F, den es im Modus
         // „nur Weltkugel“ nicht gibt (0x54CEE).
-        if (!game.WorldOnly)
+        if (!game.National.WorldOnly)
             DistributePoolAtSeasonChange(game, game.OriginalRandom);
     }
 

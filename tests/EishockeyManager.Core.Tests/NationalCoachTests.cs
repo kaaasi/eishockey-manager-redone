@@ -39,7 +39,7 @@ public class NationalCoachTests
             // Wie in WorldCupTests: Der Verein des Managers soll über mehrere Saisons nicht in die Entlassung laufen.
             foreach (var manager in game.Managers)
                 manager.Money = Math.Max(manager.Money, 10_000_000);
-            if (beforeWorldCup is not null && game.CurrentDay == SeasonCalendar.DaysOf(DayEvents.WorldCup)[0] && game.NationalCoach is null)
+            if (beforeWorldCup is not null && game.CurrentDay == SeasonCalendar.DaysOf(DayEvents.WorldCup)[0] && game.National.NationalCoach is null)
                 beforeWorldCup(game);
             game.Continue();
         }
@@ -64,7 +64,7 @@ public class NationalCoachTests
     public void Budget_FromWorldCupPlace(int place, long expected) => Assert.Equal(expected, NationalCoach.BudgetFor(place));
 
     [Fact]
-    public void Budget_FirstAppointment_Is500000() => Assert.Equal(500_000, Create().NationalBudget);
+    public void Budget_FirstAppointment_Is500000() => Assert.Equal(500_000, Create().National.NationalBudget);
 
     [Theory]
     // Heimspiel gegen Russland (200.000 DM = 600.000 Drittel → 300): x = (300 + 50) / 50 = 7 → höchstens 2 + 1
@@ -102,14 +102,14 @@ public class NationalCoachTests
     public void AutoNominate_Picks3_10_16_BestGermans_InjuredToo()
     {
         var game = Create();
-        game.AppointNationalCoach(game.Managers[0]);
-        var candidates = game.NationalCandidates();
+        game.National.AppointNationalCoach(game.Managers[0]);
+        var candidates = game.National.NationalCandidates();
         Assert.All(candidates, c => Assert.False(c.Player.IsForeigner));
         var injured = candidates.Where(c => c.Player.Role == PlayerRole.Forward).MaxBy(c => Sum(c.Player))!.Player; // A873: der stärkste
         injured.InjuredGames = 3;
 
-        game.AutoNominate();
-        var squad = game.NationalCoach!.Squad;
+        game.National.AutoNominate();
+        var squad = game.National.NationalCoach!.Squad;
         Assert.Equal(NationalCoach.MaxSquad, squad.Count);
         Assert.Equal([3, 10, 16], new[] { PlayerRole.Goalkeeper, PlayerRole.Defender, PlayerRole.Forward }
             .Select(r => squad.Count(m => m.Player.Role == r)));
@@ -122,7 +122,7 @@ public class NationalCoachTests
         foreach (var role in Enum.GetValues<PlayerRole>())
         {
             var weakestIn = squad.Where(m => m.Source.Role == role).Min(m => Sum(m.Source));
-            var bestOut = candidates.Where(c => c.Player.Role == role && !game.NationalCoach.Contains(c.Player))
+            var bestOut = candidates.Where(c => c.Player.Role == role && !game.National.NationalCoach.Contains(c.Player))
                 .Select(c => Sum(c.Player)).DefaultIfEmpty(0).Max();
             Assert.True(weakestIn >= bestOut, $"{role}: {weakestIn} < {bestOut}");
         }
@@ -135,23 +135,23 @@ public class NationalCoachTests
     public void ToggleNomination_AddRemove_FullAndInjured()
     {
         var game = Create();
-        game.AppointNationalCoach(game.Managers[0]);
-        var candidates = game.NationalCandidates();
+        game.National.AppointNationalCoach(game.Managers[0]);
+        var candidates = game.National.NationalCandidates();
         var first = candidates[0].Player;
-        Assert.Equal(NominationResult.Added, game.ToggleNomination(first));
-        Assert.Equal(NominationResult.Removed, game.ToggleNomination(first));
-        Assert.Empty(game.NationalCoach!.Squad);
+        Assert.Equal(NominationResult.Added, game.National.ToggleNomination(first));
+        Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(first));
+        Assert.Empty(game.National.NationalCoach!.Squad);
 
         // A873: [ORIGINAL] Datei 0x3C952–0x3C983 prüft keine Verletzung, 0x3CABF nimmt auf.
         candidates[1].Player.InjuredGames = 2;
-        Assert.Equal(NominationResult.Added, game.ToggleNomination(candidates[1].Player));
-        Assert.Equal(0, game.NationalCoach.SlotOf(candidates[1].Player).InjuredGames);
-        Assert.Equal(NominationResult.Removed, game.ToggleNomination(candidates[1].Player));
+        Assert.Equal(NominationResult.Added, game.National.ToggleNomination(candidates[1].Player));
+        Assert.Equal(0, game.National.NationalCoach.SlotOf(candidates[1].Player).InjuredGames);
+        Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(candidates[1].Player));
 
-        game.AutoNominate();
-        var outside = candidates.First(c => !game.NationalCoach.Contains(c.Player) && c.Player.InjuredGames == 0).Player;
-        Assert.Equal(NominationResult.SquadFull, game.ToggleNomination(outside));
-        Assert.Equal(29, game.NationalCoach.Squad.Count);
+        game.National.AutoNominate();
+        var outside = candidates.First(c => !game.National.NationalCoach.Contains(c.Player) && c.Player.InjuredGames == 0).Player;
+        Assert.Equal(NominationResult.SquadFull, game.National.ToggleNomination(outside));
+        Assert.Equal(29, game.National.NationalCoach.Squad.Count);
     }
 
     // ---- WM Vorbereitung --------------------------------------------------------------------------------------
@@ -162,22 +162,22 @@ public class NationalCoachTests
         var game = Create();
         var manager = game.Managers[0];
         var before = manager.Money;
-        game.AppointNationalCoach(manager);
+        game.National.AppointNationalCoach(manager);
         Assert.Equal(before, manager.Money); // Etat aufs Bundestrainer-Konto, nicht aufs Vereinskonto
-        Assert.Equal(500_000, game.NationalAccount);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        Assert.Equal(500_000, game.National.NationalAccount);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         var values = coach.Squad.Select(m => m.Player.Condition + m.Player.Technique + m.Player.Form).Sum();
 
-        game.NationalAccount = 10_000_000;
+        game.National.NationalAccount = 10_000_000;
         var book = game.Finance(manager).Book;
-        Assert.Equal(FriendlyResult.OwnNation, game.PlayFriendly(NationalTeams.Germany, true));
+        Assert.Equal(FriendlyResult.OwnNation, game.National.PlayFriendly(NationalTeams.Germany, true));
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
-            Assert.Equal(FriendlyResult.Played, game.PlayFriendly(52 + i % 4, i % 2 == 0));
-        Assert.Equal(FriendlyResult.TooMany, game.PlayFriendly(60, false));
+            Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(52 + i % 4, i % 2 == 0));
+        Assert.Equal(FriendlyResult.TooMany, game.National.PlayFriendly(60, false));
 
         long cost = Enumerable.Range(0, 8).Sum(i => NationalCoach.FriendlyCost(52 + i % 4, i % 2 == 0));
-        Assert.Equal(10_000_000 - cost, game.NationalAccount);
+        Assert.Equal(10_000_000 - cost, game.National.NationalAccount);
         Assert.Equal(before, manager.Money);
         Assert.Equal(0, book.Current(FinanceCategory.Freundschaftsspiele));
         Assert.Equal(8, coach.Friendlies.Count);
@@ -191,11 +191,11 @@ public class NationalCoachTests
     {
         var game = Create();
         var manager = game.Managers[0];
-        game.AppointNationalCoach(manager);
-        game.NationalAccount = 199_999;
-        Assert.Equal(FriendlyResult.NotEnoughMoney, game.PlayFriendly(52, true));
-        Assert.Equal(199_999, game.NationalAccount);
-        Assert.Empty(game.NationalCoach!.Friendlies);
+        game.National.AppointNationalCoach(manager);
+        game.National.NationalAccount = 199_999;
+        Assert.Equal(FriendlyResult.NotEnoughMoney, game.National.PlayFriendly(52, true));
+        Assert.Equal(199_999, game.National.NationalAccount);
+        Assert.Empty(game.National.NationalCoach!.Friendlies);
         Assert.Equal(0, game.Finance(manager).Book.Current(FinanceCategory.Freundschaftsspiele));
     }
 
@@ -203,7 +203,7 @@ public class NationalCoachTests
     public void WorldCup_UsesCoachLineup_ForOwnNation()
     {
         var game = Create();
-        game.AppointNationalCoach(game.Managers[0]);
+        game.National.AppointNationalCoach(game.Managers[0]);
         // A494: [ORIGINAL] Die Stärke vor dem Spiel kommt aus den Vereinsfeldern (GameState.NationalMatchStrength,
         // Datei 0x36B8E/0x097DC); aus dem Kader rechnet die Minutenrechnung der Managerpaarung (0x98F8 mit Manager 5) – sie prüft
         // der Test hier (Rückschaltprobe entfällt: dieselbe Rechnung wie vorher, nur über die Minutenmannschaft).
@@ -213,8 +213,8 @@ public class NationalCoachTests
             return OriginalMinutes.Strengths(team, team, 0).Normal;
         }
         Assert.Equal(0, SquadStrength()); // leerer Kader
-        game.AutoNominate();
-        var lineup = game.NationalCoach!.Lineup();
+        game.National.AutoNominate();
+        var lineup = game.National.NationalCoach!.Lineup();
         Assert.NotNull(lineup.Goalkeeper);
         Assert.Equal(6, lineup.Defenders.Count);
         Assert.Equal(9, lineup.Forwards.Count);
@@ -251,13 +251,13 @@ public class NationalCoachTests
     public void Germany_RatingsBeforeFirstReroll_AreTableValues_ThenRerolled()
     {
         var game = Create(2, 30);
-        Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), game.NationalRatings(NationalTeams.Germany));
+        Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), game.National.NationalRatings(NationalTeams.Germany));
         while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Phase == SeasonPhase.Running)
             game.Continue();
-        var (cd, td, ca, ta) = game.NationalRatings(NationalTeams.Germany);
+        var (cd, td, ca, ta) = game.National.NationalRatings(NationalTeams.Germany);
         // Die ausgewürfelten Werte sind die Vereinsfelder 0x18–0x1B des Landes (vorher:
         // Mittel der vier Werte als Stärke).
-        var (defense, attack, _) = game.NationalTeamValues(NationalTeams.Germany);
+        var (defense, attack, _) = game.National.NationalTeamValues(NationalTeams.Germany);
         Assert.Equal((cd, td, ca, ta), (defense.Condition, defense.Technique, attack.Condition, attack.Technique));
     }
 
@@ -308,38 +308,38 @@ public class NationalCoachTests
             var friendlies = 0L;
             PlayToSeasonEnd(game, g =>
             {
-                Assert.Equal(expectedBudget, g.NationalBudget);
-                var money = g.NationalAccount;
-                g.AppointNationalCoach(manager);
-                budget = g.NationalAccount - money;
+                Assert.Equal(expectedBudget, g.National.NationalBudget);
+                var money = g.National.NationalAccount;
+                g.National.AppointNationalCoach(manager);
+                budget = g.National.NationalAccount - money;
                 if (!active)
                     return;
-                g.AutoNominate();
-                var before = g.NationalAccount;
+                g.National.AutoNominate();
+                var before = g.National.NationalAccount;
                 // So viele Auswärtsspiele, wie der Etat hergibt (Kosten vom Bundestrainer-Konto).
                 for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
                 {
-                    var result = g.PlayFriendly(52 + (i + season) % 4, false);
+                    var result = g.National.PlayFriendly(52 + (i + season) % 4, false);
                     if (result == FriendlyResult.NotEnoughMoney)
                         break;
                     Assert.Equal(FriendlyResult.Played, result);
                 }
-                friendlies = before - g.NationalAccount;
+                friendlies = before - g.National.NationalAccount;
             });
             Assert.Equal(expectedBudget, budget);
             var book = game.Finance(manager).Book;
             Assert.Equal(0, book.Current(FinanceCategory.Freundschaftsspiele));
-            Assert.True(friendlies >= 0 && game.NationalAccount >= 0);
-            Assert.True(!active || game.NationalCoach!.Friendlies.Count >= 1);
-            Assert.Equal(active, game.NationalCoach!.Friendlies.Count > 0);
+            Assert.True(friendlies >= 0 && game.National.NationalAccount >= 0);
+            Assert.True(!active || game.National.NationalCoach!.Friendlies.Count >= 1);
+            Assert.Equal(active, game.National.NationalCoach!.Friendlies.Count > 0);
 
             var place = game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1;
             expectedBudget = NationalCoach.BudgetFor(place);
-            Assert.Equal(expectedBudget, game.NationalBudget);
+            Assert.Equal(expectedBudget, game.National.NationalBudget);
             if (season == 4)
                 break;
             game.StartNextSeason();
-            Assert.Null(game.NationalCoach);
+            Assert.Null(game.National.NationalCoach);
             Assert.Equal(0, game.Finance(manager).Book.Current(FinanceCategory.Freundschaftsspiele));
         }
     }

@@ -149,7 +149,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         var worldOnly = actions.Do(game =>
         {
             game.ReturnToFirstActiveManager();
-            return game.WorldOnly;
+            return game.National.WorldOnly;
         });
         // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
         // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
@@ -169,7 +169,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         // (Datei 0x270DB–0x27258); die Infoleiste zeigt also das Konto vor der Prämie (`file46_2`: FILE44 − April-Abschluss
         // 503.307 DM = 17.523.876 DM bei 100.000 DM Prämie). Das Remake bucht im Spielkern vorher und zieht sie hier für die
         // Anzeige ab.
-        _menu.InfoMoney = result is not null && !game.NationalCoachMenu && game.CurrentManager == result.Manager
+        _menu.InfoMoney = result is not null && !game.National.NationalCoachMenu && game.CurrentManager == result.Manager
             ? game.ActiveManager.Money - result.Premium
             : null;
         _menu.SeasonEndInfoBar = true;

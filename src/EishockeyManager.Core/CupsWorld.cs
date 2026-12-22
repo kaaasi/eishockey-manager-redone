@@ -55,7 +55,7 @@ public static class NationalTeamRatings
 /// <item>[ORIGINAL] Reihenfolge der Länder: Beim Spielstart und zu jeder neuen Saison tauscht das Original 20-mal zwei
 ///   zufällige Nationalteams (Datei 0x35EDD, je random(52, 63); Aufrufe Datei 0x43A17 und 0x5644E). Die Tausche wirken
 ///   fort, die Gruppen sind die Plätze 1–6 und 7–12 dieser Reihenfolge.</item>
-/// <item>[ORIGINAL] Spielwerte: Vereinsfelder des Landes (<see cref="GameState.NationalTeamValues"/>) in der
+/// <item>[ORIGINAL] Spielwerte: Vereinsfelder des Landes (<see cref="NationalModule.NationalTeamValues"/>) in der
 ///   Spielberechnung 0x368B1/0x977F – ohne Bundestrainer werden die Werte Deutschlands vor der WM neu ausgewürfelt, mit
 ///   Bundestrainer spielt das Land aus dessen Kader und Aufstellung wie ein Managerverein (0x98F8 mit Manager 5,
 ///   <see cref="MatchEngine.NationalLiveTeam"/>).</item>
@@ -190,7 +190,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         mix?.Invoke(_order);
         _groups.Add(new CupGroup(1, _order.Take(GroupSize).ToList()));
         _groups.Add(new CupGroup(2, _order.Skip(GroupSize).ToList()));
-        game.StartNationalSeason();
+        game.National.StartNationalSeason();
     }
 
     /// <summary>Paarungen (Heim, Gast) eines K.-o.-Termins 0–2 oder leer, solange sie nicht feststehen.</summary>
@@ -271,7 +271,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             // MatchEngine.PrepareNationalMatch).
             var pairings = _groups.SelectMany(g => g.Pairings(date).Select(p => (Group: g, p.Home, p.Away))).ToList();
             var groupReports = MatchEngine.PlayDate(game, [.. pairings.Select(p =>
-                new LiveFixture(game.RatedNation(p.Home), game.RatedNation(p.Away), MatchCompetition.WorldCup, false, random))]);
+                new LiveFixture(game.National.RatedNation(p.Home), game.National.RatedNation(p.Away), MatchCompetition.WorldCup, false, random))]);
             for (var i = 0; i < pairings.Count; i++)
             {
                 var (group, home, away) = pairings[i];
@@ -282,7 +282,7 @@ public sealed partial class WorldCup : ISeasonCompetition
                 group.Results.Add(match);
                 played.Add(match);
                 // [ORIGINAL] 0x30852 trägt die Tore wie die Tabelle ein (Marke +30 abgezogen, CupGroup.TableGoals).
-                game.EnterNationalResult(home, away, CupGroup.TableGoals(hg), CupGroup.TableGoals(ag),
+                game.National.EnterNationalResult(home, away, CupGroup.TableGoals(hg), CupGroup.TableGoals(ag),
                     NationalMatchKind.WorldCupGroup); // 0x50283, Code 8
             }
             // A109: [ORIGINAL] Nach allen Spielen des Termins (0x36B5D, Datei 0x30F65) trägt 0x30852
@@ -311,7 +311,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             // [ORIGINAL] je Minute alle Paarungen der Runde (0x37A62 Pokalzeile 3,
             // MatchEngine.PlayDate; ohne Merker 0x36FEA immer der schnelle Weg). Spielvorbereitung 0x8365 je Paarung (A494).
             var stagePairings = KnockoutPairings(stage).ToList();
-            var nations = stagePairings.Select(p => (Home: game.RatedNation(p.Home), Away: game.RatedNation(p.Away))).ToList();
+            var nations = stagePairings.Select(p => (Home: game.National.RatedNation(p.Home), Away: game.National.RatedNation(p.Away))).ToList();
             var stageReports = MatchEngine.PlayDate(game, [.. nations.Select(n =>
                 new LiveFixture(n.Home, n.Away, MatchCompetition.WorldCup, true, random))]);
             var results = stagePairings.Select((p, i) =>
@@ -325,7 +325,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             _knockout.Add(played);
             _knockoutMarks.Add(results.Select(r => r.Marks).ToList());
             foreach (var m in played)
-                game.EnterNationalResult(m.Home, m.Away, m.HomeGoals, m.AwayGoals, NationalMatchKind.WorldCupKnockout); // Code 10
+                game.National.EnterNationalResult(m.Home, m.Away, m.HomeGoals, m.AwayGoals, NationalMatchKind.WorldCupKnockout); // Code 10
             for (var k = 0; k < 4; k++)
             {
                 _slots[8 * stage + 2 * k] = played[k].Winner;
@@ -342,15 +342,15 @@ public sealed partial class WorldCup : ISeasonCompetition
                 Ranking = Enumerable.Range(16, 8).Select(i => _slots[i]!.Value)
                     .Concat(new[] { a[4], b[4], a[5], b[5] }.Select(r => r.Club.Index)).ToList();
                 steps.Add(new TrophyStep(day, Core.Title.WorldChampion, Winner.Value));
-                game.SetNationalBudget(Ranking);
-                game.RecordWorldCupRanking(Ranking); // WM-Statistik 0x3ADE1
+                game.National.SetNationalBudget(Ranking);
+                game.National.RecordWorldCupRanking(Ranking); // WM-Statistik 0x3ADE1
             }
         }
-        game.NoteWorldCupPenalties(day, reports); // A498: Schritt (c) der WM-Schleife (CupsNational.WorldCupLoop.cs)
-        game.CountCaps(played);
+        game.National.NoteWorldCupPenalties(day, reports); // A498: Schritt (c) der WM-Schleife (CupsNational.WorldCupLoop.cs)
+        game.National.CountCaps(played);
         game.Cups.SettleCupMatches(played); // gemeinsame Spielabrechnung (Nationalteams haben keinen Manager)
         // Eigene Spiele: Vereine der Manager, im Modus „nur Weltkugel“ das Nationalteam des Bundestrainers.
-        var managerTeams = game.ManagerTeams();
+        var managerTeams = game.National.ManagerTeams();
         steps.Add(new MatchesStep(day, Competition.WorldCup, played.Any(m => managerTeams.Contains(m.Home) || managerTeams.Contains(m.Away))));
     }
 }

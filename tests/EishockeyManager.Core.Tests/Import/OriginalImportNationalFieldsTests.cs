@@ -31,7 +31,7 @@ public sealed class OriginalImportNationalFieldsTests(ITestOutputHelper output)
             var name = Path.GetFileName(path);
             if (!saved)
                 off++;
-            if (game.NationalCoach is not { } coach)
+            if (game.National.NationalCoach is not { } coach)
                 continue;
             withCoach++;
             Assert.True(saved == coach.AutoLineupEnabled, $"{name}: Bundestrainer „automatisch aufstellen“ {coach.AutoLineupEnabled}, HOK 0x380 = {saved}");
@@ -59,7 +59,7 @@ public sealed class OriginalImportNationalFieldsTests(ITestOutputHelper output)
             for (var guard = 0; loaded.Game.CurrentDay == day && guard < 100; guard++)
                 loaded.Game.Continue();
             Assert.Empty(loaded.Game.ValidatePlayerIdentity());
-            rows.Add($"| {Path.GetFileName(path)} | {game.DateText} | {game.Mode} | {game.Managers.Count} | stabil | ok |");
+            rows.Add($"| {Path.GetFileName(path)} | {game.DateText} | {game.National.Mode} | {game.Managers.Count} | stabil | ok |");
         }
         foreach (var row in rows)
             output.WriteLine(row);

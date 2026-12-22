@@ -45,7 +45,7 @@ public sealed partial class GameState
     /// </summary>
     public bool IsListChangeDay(int day)
     {
-        if (WorldOnly || day >= SeasonCalendar.ClubSeasonEnd)
+        if (National.WorldOnly || day >= SeasonCalendar.ClubSeasonEnd)
             return false;
         var events = SeasonCalendar.Events(day);
         return events is not (DayEvents.None or DayEvents.SeasonEnd) && (byte)events != 9;
@@ -94,7 +94,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Markt-Teil von 0x07169: für Manager 0 der Markt-Verfall (Datei 0x071BB, <see cref="MarketDecayAbove"/>), dann Heilung der
+    /// Markt-Teil von 0x07169: für Manager 0 der Markt-Verfall (Datei 0x071BB, <see cref="NationalModule.MarketDecayAbove"/>), dann Heilung der
     /// eigenen Markt-Plätze (Datei 0x072CB), Gebotsverfall und Angebotswurf (<see cref="TransferMarket.CatchUpManagerDay"/>: Verfall
     /// nur Manager 0, Wurf nur auf seine Plätze). [ORIGINAL] (A521): Das Lösen der Sperre nach
     /// abgelehntem Gebot steht hier, im Lauf von Manager 0 direkt nach dem Verfall je Markt-Platz, und zieht random(0, 2) nur für
@@ -110,8 +110,8 @@ public sealed partial class GameState
         if (Managers.Count > 0 && Managers[0] == manager)
             foreach (var listing in Transfers.TransferMarket.Listings.ToList())
             {
-                if (listing.Player.Strain > MarketDecayAbove)
-                    listing.Player.Strain -= MarketDecay;
+                if (listing.Player.Strain > NationalModule.MarketDecayAbove)
+                    listing.Player.Strain -= NationalModule.MarketDecay;
                 TransferMarket.ReleaseBidLock(listing, OriginalRandom);
                 // [ORIGINAL] Datei 0x07227–0x0726A: nur mit offener Meldung (Pool +0x1E ≠ 0) fallen Gebot und Meldung (0x4B270).
                 if (TransferRules.Random16(OriginalRandom, 0, 3) == 0 && Finances.HasMessageAbout(listing.Player))
@@ -143,7 +143,7 @@ public sealed partial class GameState
         foreach (var p in club.Players)
         {
             if (healing)
-                healed |= HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
+                healed |= National.HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
             TrainingRules.Apply(p, plan, manager.Level, OriginalRandom);
             AdvanceTrend(p, OriginalRandom);
         }
@@ -156,7 +156,7 @@ public sealed partial class GameState
     {
         var healed = false;
         foreach (var p in club.Players)
-            healed |= HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
+            healed |= National.HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
         if (healed)
             PlayerInjuries.RefillLineup(club);
     }
@@ -165,7 +165,7 @@ public sealed partial class GameState
     /// Heilung der Kaderplätze aller Manager am Heiltag (Zähler <see cref="DayCounter.Of"/>(day) ≡ 0 mod 7). [ORIGINAL] WM-Schleife
     /// Schritt (d), Datei 0x556D2–0x55712 (je Manager, je Kaderplatz 0x07C12).
     /// </summary>
-    private void HealManagerSquads(int day)
+    internal void HealManagerSquads(int day)
     {
         if (!PlayerInjuries.IsHealingDay(Counter(day)))
             return;
@@ -178,7 +178,7 @@ public sealed partial class GameState
     /// nur in den Kaderplätzen der Manager und des Markts (0x07C12 hat nur die Aufrufer 0x07169 und 0x54C9F); im Remake behalten
     /// Spieler, die verletzt einen Managerkader verlassen, ihre Verletzung und heilen am Heiltag wie bisher.
     /// </summary>
-    private void HealUnmanaged(int day)
+    internal void HealUnmanaged(int day)
     {
         if (!PlayerInjuries.IsHealingDay(Counter(day)))
             return;
@@ -186,7 +186,7 @@ public sealed partial class GameState
         foreach (var club in Clubs.Where(c => !managed.Contains(c)))
         {
             foreach (var p in club.Players)
-                HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
+                National.HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
             foreach (var listing in Transfers.TransferMarket.OwnListingsOutsideSquad(club))
                 PlayerInjuries.Heal(listing.Player);
         }
@@ -231,7 +231,7 @@ public sealed partial class GameState
     /// Hauptweg, Tage mit Ereignis vor den Managerzügen: je Satz die Neuaufstellung (Datei 0x54D68–0x54DBA; 0x426BC bei 0x54D9E, nur
     /// mit „automatisch aufstellen“, <see cref="Club.ApplyAutoLineup"/>). [ORIGINAL] Satz 5 (Bundestrainer, nur bei 0x9EDA &lt; 0x3F,
     /// Datei 0x54D76–0x54D82): Neuaufstellung mit der gesicherten Einstellung (Datei 0x54D8C–0x54D9E) und 0x952C(5, 0) (Datei 0x54DAA,
-    /// <see cref="UpdateNationalTeamValues"/>), ebenfalls vor den Menüs; nach den Menüs folgt nur 0x952C(5, 1)
+    /// <see cref="NationalModule.UpdateNationalTeamValues"/>), ebenfalls vor den Menüs; nach den Menüs folgt nur 0x952C(5, 1)
     /// (<c>OnDayNationalTeam</c>). Einen Bundestrainer gibt es im Hauptweg nur in Tests (Ernennung erst am 13. April, danach
     /// WM-Schleife). [ORIGINAL] 0x952C(Satz, 0) der Managersätze (Datei 0x54DAA in derselben Schleife) schreibt die Felder
     /// 0x18–0x1D der Managervereine aus der Aufstellung (<see cref="UpdateManagerTeamValues"/>).
@@ -242,10 +242,10 @@ public sealed partial class GameState
             return;
         ApplyAutoLineups();
         UpdateManagerTeamValues();
-        if (NationalCoach is { } coach)
+        if (National.NationalCoach is { } coach)
         {
             coach.OnEventDay();
-            UpdateNationalTeamValues();
+            National.UpdateNationalTeamValues();
         }
     }
 
@@ -255,7 +255,7 @@ public sealed partial class GameState
     /// Aufstellung, leere und nicht eingesetzte Plätze zählen 0 (<see cref="MatchEngine.ClubLineupTeamValues"/>); der Modus wirkt nur
     /// auf den Managerwert, den
     /// das Remake im Spiel rechnet. Aufrufe im Hauptweg an Tagen mit Ereignis: vor den Zügen nach der Neuaufstellung (Datei
-    /// 0x54DAA) und nach den Zügen vor den Spielen (Datei 0x54FBF, <see cref="OnDayNationalTeam"/>). Beleg: In allen Ständen mit
+    /// 0x54DAA) und nach den Zügen vor den Spielen (Datei 0x54FBF, <see cref="NationalModule.OnDayNationalTeam"/>). Beleg: In allen Ständen mit
     /// „automatisch aufstellen“ stehen die Felder genau auf diesen Werten (FILE02/03/05/13/14/16A/17/24/25/36/37,
     /// <c>AbgleichFixLineupTests</c>). Die Wanderung (Datei 0x55292) bewegt sie bis zum nächsten Tag mit Ereignis wie bei allen Vereinen.
     /// Dazu das Verlassen der Vereinsaufstellung (Datei 0x41506–0x4151A, <see cref="OnLineupLeft"/>, A858). Nicht im Modus „nur Weltkugel“ (dort trägt
@@ -264,7 +264,7 @@ public sealed partial class GameState
     /// </summary>
     internal void UpdateManagerTeamValues(bool storeManagerValue = false)
     {
-        if (WorldOnly)
+        if (National.WorldOnly)
             return;
         foreach (var manager in ActiveManagers)
         {
@@ -283,7 +283,7 @@ public sealed partial class GameState
     /// <summary>
     /// Ereignis „Vereinsaufstellung verlassen“ (A858). [ORIGINAL] Am Ende der Aufstellung 0x40364
     /// (Datei 0x41513–0x4151A: <c>push 0</c>, <c>push [0xA70E]</c>, <c>call 0x28:0x146C</c>) ruft das Original 0x952C für den
-    /// Manager am Zug ohne Bedingung – derselbe Aufruf wie beim Bundestrainer (<see cref="OnNationalLineupLeft"/>). Die Felder
+    /// Manager am Zug ohne Bedingung – derselbe Aufruf wie beim Bundestrainer (<see cref="NationalModule.OnNationalLineupLeft"/>). Die Felder
     /// 0x18–0x1D des Managervereins stehen danach auf den Werten der neuen Aufstellung (<see cref="UpdateManagerTeamValues"/>).
     /// Beleg DOSBox `a093`: FILE71 → FILE72 nur Reihentausch bei EC HEDOS MÜNCHEN ohne Spiel, Felder 68 70 69 69 55 48 →
     /// 69 70 69 70 55 48 (Kondition A/S, Technik A/S, Form A/S) – genau die Rechnung aus der getauschten Aufstellung
@@ -293,7 +293,7 @@ public sealed partial class GameState
     public void OnLineupLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
-        if (WorldOnly || club.Index >= NationalTeams.First || !IsClubActivelyManaged(club.Index))
+        if (National.WorldOnly || club.Index >= NationalTeams.First || !IsClubActivelyManaged(club.Index))
             return;
         WriteLineupTeamValues(club);
     }
@@ -324,7 +324,7 @@ public sealed partial class GameState
 
     private void RollListChanges(int day, int first, int last)
     {
-        if (WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
+        if (National.WorldOnly || National.InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
         for (var i = first; i <= last; i++)
             Transfers.TransferMarket.ListChangeTurn(this);

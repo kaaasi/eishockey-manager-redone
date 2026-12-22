@@ -32,7 +32,7 @@ public class NationalCoachMode4MenuTests
     /// <summary>Spielt bis zum Zug des Bundestrainers am ersten WM-Tag.</summary>
     private static void PlayToNationalTurn(GameState game)
     {
-        for (var guard = 0; !game.NationalTurn; guard++)
+        for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
             Assert.True(game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver, "Saisonende ohne Bundestrainer");
@@ -52,9 +52,9 @@ public class NationalCoachMode4MenuTests
     {
         var game = Synthetic();
         PlayToNationalTurn(game);
-        Assert.Equal(GameMode.Full, game.Mode);
+        Assert.Equal(GameMode.Full, game.National.Mode);
         Assert.Equal(1, game.CurrentManager);
-        Assert.True(game.NationalCoachMenu);
+        Assert.True(game.National.NationalCoachMenu);
 
         var highscore = MenuTiles.Small[0][5];
         Assert.Equal("Highscore", highscore.Name);
@@ -62,12 +62,12 @@ public class NationalCoachMode4MenuTests
         foreach (var tile in MenuTiles.Small.SelectMany(t => t).Where(t => !t.IsEmpty))
             Assert.Equal(!NationalMenu.CoachTiles.Contains(tile.Name), NationalMenu.IsLocked(game, tile));
         Assert.Equal(NationalTeams.Germany, NationalMenu.Team(game));
-        Assert.Equal(game.NationalAccount, NationalMenu.Money(game));
+        Assert.Equal(game.National.NationalAccount, NationalMenu.Money(game));
         Assert.Equal(NationalCoach.FirstBudget, NationalMenu.Money(game));
 
         // Nach dem Zug des Bundestrainers: wieder das Vereinsmenü.
         game.Continue();
-        Assert.False(game.NationalCoachMenu);
+        Assert.False(game.National.NationalCoachMenu);
         Assert.Equal(game.ActiveManager.ClubIndex, NationalMenu.Team(game));
         Assert.Equal(game.ActiveManager.Money, NationalMenu.Money(game));
         Assert.Equal(TileLocks.IsLocked(game, highscore), NationalMenu.IsLocked(game, highscore));
@@ -118,7 +118,7 @@ public class NationalCoachMode4MenuTests
         var day = game.CurrentDay;
         d.PlayMatchDay();
         Assert.True(game.CurrentDay > day);
-        Assert.False(game.NationalTurn);
+        Assert.False(game.National.NationalTurn);
         Assert.Contains(game.Cups.WorldCup!.Matches, m => m.Day == day);
     }
 

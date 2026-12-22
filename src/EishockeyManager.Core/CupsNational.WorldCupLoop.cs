@@ -26,7 +26,7 @@ namespace EishockeyManager.Core;
 ///   (Datei 0x54E71–0x54E7C, Hauptweg) und kein Training außer in 0x07169.</item>
 /// </list>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Läuft der Tag in der WM-Schleife des Originals? [ORIGINAL] Alle Tage nach dem Tag mit Markierung 255 (13. April) bis zum
@@ -34,7 +34,7 @@ public sealed partial class GameState
     /// ohne den ersten: Dessen Tageslauf (Wechsel nach den Spielen des 13. April) rechnet noch der Hauptweg
     /// (<see cref="IsWorldCupEntryDay"/>). Der Modus 1 hat seinen eigenen Anschluss (<see cref="OpenWorldOnlyLoopDay"/>).
     /// </summary>
-    private bool InWorldCupLoop(int day) => !WorldOnly && day > SeasonCalendar.ClubSeasonEnd + 1;
+    internal bool InWorldCupLoop(int day) => !WorldOnly && day > SeasonCalendar.ClubSeasonEnd + 1;
 
     /// <summary>
     /// Erster Tag nach dem 13. April (Tag <see cref="SeasonCalendar.ClubSeasonEnd"/> + 1) in den Spielarten mit Vereinssaison:
@@ -48,12 +48,12 @@ public sealed partial class GameState
     /// Manager (0x552A6) und Stadionbau 0x3D316 (0x552C3). Erst Datei 0x552D5 prüft die Markierung des gespielten Tags (255) und
     /// geht über die Ernennung in die Schleife. FILE22/FILE44 (Modus 4, 14.04.) haben 0x3B7 = 217: kein weiterer Zählschritt.
     /// Im Remake läuft dieser Tag also über den Hauptweg (<c>OpenClubSeasonDay</c>) mit Tagesabschluss und Talentsuche
-    /// (<see cref="AdvanceFinance"/> mit <c>clubDay: true</c>; Jugendteams nur an Ligaspieltagen), Wanderung, Heilung und
+    /// (<see cref="GameState.AdvanceFinance"/> mit <c>clubDay: true</c>; Jugendteams nur an Ligaspieltagen), Wanderung, Heilung und
     /// Aufstellungsautomatik; an seiner Stelle von 0x952C des Hauptwegs Schritt (a) der Schleife (<see cref="OnDayWorldCupEntry"/>).
-    /// [ORIGINAL] 0x07169 je Manager am Takt 217 ≡ 0 (<see cref="MainPathDailyRun"/>); kein Listenwechsel 0x494EF, den der
-    /// Tag mit Markierung 255 überspringt (Datei 0x54E71 liegt in 0x54D68–0x55072; <see cref="IsListChangeDay"/>).
+    /// [ORIGINAL] 0x07169 je Manager am Takt 217 ≡ 0 (<see cref="GameState.MainPathDailyRun"/>); kein Listenwechsel 0x494EF, den der
+    /// Tag mit Markierung 255 überspringt (Datei 0x54E71 liegt in 0x54D68–0x55072; <see cref="GameState.IsListChangeDay"/>).
     /// </remarks>
-    private bool IsWorldCupEntryDay(int day) => !WorldOnly && day == SeasonCalendar.ClubSeasonEnd + 1;
+    internal bool IsWorldCupEntryDay(int day) => !WorldOnly && day == SeasonCalendar.ClubSeasonEnd + 1;
 
     /// <summary>
     /// Am Eintrittstag der Schleife statt 0x952C(5, 1) des Hauptwegs: [ORIGINAL] Schritt (a) der Schleife, an einem WM-Tag mit
@@ -61,7 +61,7 @@ public sealed partial class GameState
     /// die Form, 0x952C rechnet danach die Werte aus der Aufstellung). Keine Neuaufstellung „Tag mit Ereignis“ (Datei
     /// 0x54D41–0x54DAA liegt im übersprungenen Teil).
     /// </summary>
-    private void OnDayWorldCupEntry(int day)
+    internal void OnDayWorldCupEntry(int day)
     {
         if (NationalCoachPlaysOn(day))
             UpdateNationalTeamValues();
@@ -74,22 +74,22 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Schritt (c) des Vortags: Er läuft im Original nach den WM-Spielen des Vortags (Datei 0x5565C hinter 0x555F3)
     ///   (<see cref="WorldCupLoopStepC"/>).</item>
     /// <item>[ORIGINAL] Schritt (d) zum Tag <paramref name="day"/>: Tagesabschluss ohne Talentsuche und Jugendteams
-    ///   (<see cref="AdvanceFinance"/> mit <c>clubDay: false</c>; darin der Stadionbau am Zähler ≡ 0, Datei 0x556B5–0x556CD), Heilung
+    ///   (<see cref="GameState.AdvanceFinance"/> mit <c>clubDay: false</c>; darin der Stadionbau am Zähler ≡ 0, Datei 0x556B5–0x556CD), Heilung
     ///   je Kaderplatz der Manager (0x07C12, Datei 0x556D2–0x55712, nach dem Weiterzählen, Zähler <see cref="DayCounter.Of"/>(day)
-    ///   ≡ 0 mod 7; <see cref="HealManagerSquads"/>). [APPROX] Spieler ohne Kaderplatz eines Managers heilen ebenso
-    ///   (<see cref="HealUnmanaged"/>; das Original kennt für sie keine Verletzung). Der WM-Kader heilt nie (A497,
+    ///   ≡ 0 mod 7; <see cref="GameState.HealManagerSquads"/>). [APPROX] Spieler ohne Kaderplatz eines Managers heilen ebenso
+    ///   (<see cref="GameState.HealUnmanaged"/>; das Original kennt für sie keine Verletzung). Der WM-Kader heilt nie (A497,
     ///   <see cref="HoldsWorldCupInjury"/>).</item>
     /// </list>
     /// Kein Training und kein Markt an den übrigen Tagen, keine Talentsuche, keine Jugendteams, keine Wanderung, keine
     /// Aufstellungsautomatik außer in Schritt (c) und nach einer Heilung, keine Neuaufstellung „Tag mit Ereignis“ (0x54D41).
     /// </summary>
-    private void OpenWorldCupLoopDay(int day)
+    internal void OpenWorldCupLoopDay(int day)
     {
-        TrainedUntil = (Season, day); // Training nur in Schritt (c)
+        _game.TrainedUntil = (_game.Season, day); // Training nur in Schritt (c)
         WorldCupLoopStepC(day);
-        AdvanceFinance(day, clubDay: false);
-        HealManagerSquads(day);
-        HealUnmanaged(day);
+        _game.AdvanceFinance(day, clubDay: false);
+        _game.HealManagerSquads(day);
+        _game.HealUnmanaged(day);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed partial class GameState
     /// 0x555D6, <see cref="UpdateNationalTeamValues"/>). Kein 0x952C(5, 1) des Hauptwegs: Es spielt die Aufstellung, die der
     /// Bundestrainer zuletzt gesehen hat. Schritt (b) sind die Wettbewerbe des Tages danach.
     /// </summary>
-    private void WorldCupLoopStepA(int day)
+    internal void WorldCupLoopStepA(int day)
     {
         if (NationalCoachPlaysOn(day))
             UpdateNationalTeamValues();
@@ -111,24 +111,24 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Schritt (c) des Vortags mit dem Markt-Verfall wie in den übrigen Modi (<see cref="WorldCupLoopStepC"/>);
     ///   Beleg FILE18 → FILE48 und FILE19 → FILE20 (siehe dort).</item>
     /// <item>[ORIGINAL] Schritt (d): Tagesabschluss 0x3ED01/0x3F833 je Manager ohne Modusprüfung (Datei 0x5568B–0x5569F) samt
-    /// Stadionbau 0x3D316 am Zähler ≡ 0 (<see cref="AdvanceFinance"/> mit <c>clubDay: false</c>) – Satz 0 bucht also auch im Modus 1 (FILE19 → FILE20 ohne Monatsletzten: Konto 500.000 DM unverändert; FILE20 →
+    /// Stadionbau 0x3D316 am Zähler ≡ 0 (<see cref="GameState.AdvanceFinance"/> mit <c>clubDay: false</c>) – Satz 0 bucht also auch im Modus 1 (FILE19 → FILE20 ohne Monatsletzten: Konto 500.000 DM unverändert; FILE20 →
     ///   FILE21 −2.030.327 DM). Heilung 0x07C12 (Datei 0x556D2–0x55712) je Kaderplatz der Manager wie in den übrigen Modi
-    /// (<see cref="HealManagerSquads"/>, A497 vorher alle Spieler), der WM-Kader nie
-    ///   (<see cref="HoldsWorldCupInjury"/>); [APPROX] Spieler ohne Kaderplatz eines Managers wie dort (<see cref="HealUnmanaged"/>).</item>
+    /// (<see cref="GameState.HealManagerSquads"/>, A497 vorher alle Spieler), der WM-Kader nie
+    ///   (<see cref="HoldsWorldCupInjury"/>); [APPROX] Spieler ohne Kaderplatz eines Managers wie dort (<see cref="GameState.HealUnmanaged"/>).</item>
     /// <item>[ORIGINAL] Am ersten WM-Tag nichts: Der Sprung Datei 0x54CF7–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag, die
     ///   Schleife beginnt mit dessen Spielen; (c) und (d) gibt es erst danach. Der Finanztag springt deshalb ohne Abrechnung auf den
     ///   Vortag (die übersprungene Vereinssaison bucht nichts).</item>
     /// </list>
     /// </summary>
-    private void OpenWorldOnlyLoopDay(int day)
+    internal void OpenWorldOnlyLoopDay(int day)
     {
         if (day > FirstWorldCupDay)
         {
             WorldCupLoopStepC(day);
-            FinanceDay = Math.Max(FinanceDay, FinanceTarget(day) - 1); // Sprung ohne Tagesabschluss (Datei 0x54CF7–0x54D38)
-            AdvanceFinance(day, clubDay: false); // Schritt (d), 0x3ED01/0x3F833 je Manager (Datei 0x5568B–0x5569F)
-            HealManagerSquads(day); // A497: 0x07C12 je Kaderplatz der Manager (Datei 0x556D2–0x55712), nicht Satz 5
-            HealUnmanaged(day);
+            _game.FinanceDay = Math.Max(_game.FinanceDay, _game.FinanceTarget(day) - 1); // Sprung ohne Tagesabschluss (Datei 0x54CF7–0x54D38)
+            _game.AdvanceFinance(day, clubDay: false); // Schritt (d), 0x3ED01/0x3F833 je Manager (Datei 0x5568B–0x5569F)
+            _game.HealManagerSquads(day); // A497: 0x07C12 je Kaderplatz der Manager (Datei 0x556D2–0x55712), nicht Satz 5
+            _game.HealUnmanaged(day);
         }
     }
 
@@ -140,7 +140,7 @@ public sealed partial class GameState
     private void WorldCupLoopStepC(int day)
     {
         var previous = day - 1;
-        if (previous > SeasonCalendar.ClubSeasonEnd && MatchEngine.IsDriftDay(Counter(previous))
+        if (previous > SeasonCalendar.ClubSeasonEnd && MatchEngine.IsDriftDay(_game.Counter(previous))
             && WorldCupPlayedOn(previous) && _worldCupLastPenaltyCoachDay != previous)
             WorldCupLoopDailyRun(previous);
     }
@@ -188,14 +188,14 @@ public sealed partial class GameState
         NationalCoach is { } coach && coach.Squad.Any(m => m.Player == player && m.Player != m.Source);
 
     /// <summary>Heilung eines Kaderplatzes (<see cref="PlayerInjuries.Heal"/>) außer im WM-Kader (<see cref="HoldsWorldCupInjury"/>).</summary>
-    private bool HealSlot(Player player) => !HoldsWorldCupInjury(player) && PlayerInjuries.Heal(player);
+    internal bool HealSlot(Player player) => !HoldsWorldCupInjury(player) && PlayerInjuries.Heal(player);
 
     /// <summary>
     /// Hatte der Schleifentag WM-Spiele? [ORIGINAL] Datei 0x555DD–0x555ED: Modus ≠ 2 (DGROUP 0xD0B9) und Tagesbyte ≠ 0; in der
     /// Schleife sind die Tagesbytes ≠ 0 die WM-Tage (0x10).
     /// </summary>
     private bool WorldCupPlayedOn(int day) =>
-        Mode != GameMode.ClubOnly && Cups.WorldCup is not null && SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup);
+        Mode != GameMode.ClubOnly && _game.Cups.WorldCup is not null && SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup);
 
     /// <summary>Grenze und Abzug des Markt-Verfalls in 0x07169. [ORIGINAL] Datei 0x071BB–0x071C8: +0x13 &gt; 0x38 → +0x13 − 10.</summary>
     public const int MarketDecayAbove = 0x38, MarketDecay = 10;
@@ -221,7 +221,7 @@ public sealed partial class GameState
     /// <item>Inhalt für Manager 0 (auch im Modus 1, A408): Heilung seiner Kaderplätze (Datei 0x07B4E → 0x07C12 mit dem Zähler der Spiele,
     ///   <see cref="PlayerInjuries.IsHealingDay"/>), danach je Platz das Training (Datei 0x07B5E → 0x0659C,
     ///   <see cref="TrainingRules.Apply"/>, Kosten wie im Tageslauf), Tendenz (Datei 0x07B64–0x07BFC),
-    ///   Aufstellungsautomatik (Datei 0x07C07); gemeinsam mit dem Hauptweg in <see cref="ManagerSquadRun"/>.
+    ///   Aufstellungsautomatik (Datei 0x07C07); gemeinsam mit dem Hauptweg in <see cref="GameState.ManagerSquadRun"/>.
     ///   [ORIGINAL] Verträge (Ankündigungen, Verlängerungen, Sperren; Datei 0x073E3–0x07AEF) über <see cref="TransferModule.AnnounceContractEnds"/>
     ///   nur für Manager 0 (Kaderplätze 0x5DC3 + 0xA70E · 0x618, Datei 0x07402), Verfall offener Gebote (Datei 0x07215–0x0726A)
     ///   und Angebotswurf auf seine Markt-Plätze (Datei 0x072DD) über <see cref="TransferMarket.CatchUpManagerDay"/>, in der
@@ -234,18 +234,18 @@ public sealed partial class GameState
     /// </summary>
     private void WorldCupLoopDailyRun(int day)
     {
-        if (Managers.Count == 0)
+        if (_game.Managers.Count == 0)
             return;
-        var manager = Managers[0];
+        var manager = _game.Managers[0];
         // Verfall, Gebotsverfall und Angebotswurf von Manager 0 (Datei 0x0718F–0x073CE): auch wenn Manager 0
         // entlassen ist (0x07169 läuft für Platz 0 unabhängig davon).
-        DailyRunMarket(day, manager);
+        _game.DailyRunMarket(day, manager);
         // A408: [ORIGINAL] auch im Modus „nur Weltkugel“ – 0x07169 liest DGROUP 0xD0B9 nicht.
         // Nur die Kaderplätze von Manager 0 (Datei 0x07402: Satz 0x5DC3 + 0xA70E · 0x618). [ORIGINAL] Der Verletzungswurf 0x0748C liest
         // in Schritt (c) das Ereignisbyte des Tages mit den WM-Spielen, nicht das des Vortags (Mitschnitt FILE84 Tag 1, Nr 1262 und
         // 3721: Grenzen ohne +0x32, Tagesbyte 0x10).
-        Transfers.AnnounceContractEnds(day, manager, eventDay: day);
+        _game.Transfers.AnnounceContractEnds(day, manager, eventDay: day);
         if (!manager.Dismissed)
-            ManagerSquadRun(day, manager); // Heilung, Training, Tendenz je Kaderplatz, Aufstellung (Datei 0x07AF2–0x07C07)
+            _game.ManagerSquadRun(day, manager); // Heilung, Training, Tendenz je Kaderplatz, Aufstellung (Datei 0x07AF2–0x07C07)
     }
 }

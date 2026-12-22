@@ -139,7 +139,7 @@ public sealed class ZusehenWatchTests
     {
         var game = Game(1, 2);
         Assert.Equal(0, game.Clubs[NationalTeams.Germany].WatchMode);
-        game.AppointNationalCoach(game.Managers[0]);
+        game.National.AppointNationalCoach(game.Managers[0]);
         Assert.True(game.Clubs[NationalTeams.Germany].WatchedLive);
     }
 

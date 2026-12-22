@@ -19,10 +19,10 @@ namespace EishockeyManager.Core;
 ///   wird nach dem Finale, sobald die Reihenfolge feststeht.</item>
 /// </list>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>Abschlussreihenfolge (Vereinsindizes, Platz 1 zuerst) jeder bisherigen WM, älteste zuerst.</summary>
-    private readonly List<int[]> _worldCupRankings = [];
+    internal readonly List<int[]> _worldCupRankings = [];
 
     /// <summary>Abschlussreihenfolgen aller bisherigen Weltmeisterschaften, älteste zuerst.</summary>
     public IReadOnlyList<IReadOnlyList<int>> WorldCupRankings => _worldCupRankings;

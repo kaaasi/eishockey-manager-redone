@@ -110,9 +110,9 @@ public class ManagerPairingPenaltyTests
     public void NationalTeam_PenaltiesPickPlayerFromCoachSquad()
     {
         var game = TestGames.Create(3);
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         Assert.True(coach.Squad.Count >= 8);
         var nation = new Club { Index = coach.Nation, Name = "Land", Strength = 60 };
         var other = new Club { Index = coach.Nation == NationalTeams.First ? NationalTeams.First + 1 : NationalTeams.First, Name = "Gegner", Strength = 60 };

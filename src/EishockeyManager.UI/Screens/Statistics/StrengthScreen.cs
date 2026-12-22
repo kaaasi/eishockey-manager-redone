@@ -133,7 +133,7 @@ public sealed class StrengthScreen : Screen
         // [ORIGINAL] H-D17, Datei 0x515CD–0x51607: gelb (0x18), wenn das Vereinsfeld eines Managersatzes oder des Satzes 5
         // (Bundestrainer; im Amt Deutschland, sonst 0xFD, Datei 0x5580E) das Team der Zeile ist; DOSBox-Beleg FILE80.
         var managers = view.GameOrNull?.Managers.Select(m => m.ClubIndex).ToHashSet() ?? [];
-        if (view.GameOrNull?.NationalCoach is not null)
+        if (view.GameOrNull?.National.NationalCoach is not null)
             managers.Add(NationalTeams.Germany);
         var rows = RowsIn(view.GameOrNull);
         const string gap = "            ";

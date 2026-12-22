@@ -53,20 +53,20 @@ public class EuropeanCupPageNationalFieldsTests
     }
 
     /// <summary>
-    /// B17 (A961): Land des Bundestrainers – die Anzeige nimmt denselben Weg 0x977F → 0x98F8 wie <see cref="GameState.NationalPanelLineValue"/>
+    /// B17 (A961): Land des Bundestrainers – die Anzeige nimmt denselben Weg 0x977F → 0x98F8 wie <see cref="NationalModule.NationalPanelLineValue"/>
     /// (über <see cref="MatchEngine.NationalSquad"/>) statt des Mittels der Aufstellung (<see cref="NationalLineup.LineValue"/>).
     /// </summary>
     [Fact]
     public void TeamPanel_CoachNation_UsesPanelLineValue()
     {
         var game = Synthetic();
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.AutoFormation();
         for (var line = 0; line < NationalCoach.Lines; line++)
             foreach (var attack in new[] { false, true })
-                Assert.Equal(game.NationalPanelLineValue(coach.Nation, line, attack), NationalWidgets.LineValue(game, coach.Nation, line, attack));
+                Assert.Equal(game.National.NationalPanelLineValue(coach.Nation, line, attack), NationalWidgets.LineValue(game, coach.Nation, line, attack));
         Assert.Contains(Enumerable.Range(0, NationalCoach.Lines),
             l => NationalWidgets.LineValue(game, coach.Nation, l, false) != coach.Lineup().LineValue(l, attack: false)
                 || NationalWidgets.LineValue(game, coach.Nation, l, true) != coach.Lineup().LineValue(l, attack: true));
@@ -140,7 +140,7 @@ public class EuropeanCupPageNationalFieldsTests
         var d = ScreenDriver.Create(TestGameData.Load());
         d.StartNewGame();
         var game = d.Host.View.Game;
-        game.EnterNationalResult(55, 56, 4, 1, NationalMatchKind.WorldCupGroup);
+        game.National.EnterNationalResult(55, 56, 4, 1, NationalMatchKind.WorldCupGroup);
         var screen = new WorldCupScreen(d.Host, new MainMenuScreen(d.Host));
         d.Host.Show(screen);
         screen.Info.Show(55);

@@ -66,7 +66,7 @@ public enum FriendlyResult
 ///   gesichert), Heimspiel doppelt; höchstens 8 Spiele je Saison (DGROUP 0xD0C1, Saisonbeginn 0); das Spiel wird
 ///   sofort ausgetragen (Datei 0x3C05E). Wertebonus siehe <see cref="FriendlyBonus"/>.</item>
 /// <item>[ORIGINAL] Kandidaten: die Ligaplätze des Spielerpools 1 … 0xB3 in Poolfolge ohne Ausländer (Datei 0x3C5C9, A020;
-///   <see cref="GameState.NationalCandidates"/>).</item>
+///   <see cref="NationalModule.NationalCandidates"/>).</item>
 /// </list>
 /// </remarks>
 public sealed partial class NationalCoach
@@ -81,7 +81,7 @@ public sealed partial class NationalCoach
     /// [ORIGINAL] Belastung (Kaderplatz +0x13 = 0x5DD6 − 0x5DC3) der Kaderspieler zu Beginn der Freundschaftsspiele: Datei
     /// 0x3BB51 (<c>mov byte [bx+0x5DD6],0x46</c>, Schleife über die 29 Plätze ab 0x3BB22); die Spalte E zeigt 70 · 10 / 15 =
     /// 46 (A184, vorher als Energie gelesen). Name aus Kompatibilität. Zeitpunkt siehe
-    /// <see cref="GameState.PlayFriendly"/>: vor dem ersten Spiel ([APPROX], Öffnen des Bildschirms) und nach jedem Spiel
+    /// <see cref="NationalModule.PlayFriendly"/>: vor dem ersten Spiel ([APPROX], Öffnen des Bildschirms) und nach jedem Spiel
     /// ([ORIGINAL] Neuzeichnen Datei 0x3C291 → 0x3B929; A551).
     /// </summary>
     public const int FriendlyEnergy = 70;
@@ -205,7 +205,7 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Mittel aus Kondition und Technik eines Spielers (nur <see cref="NationalLineup.LineValue"/>, ohne Anzeige). [ORIGINAL] Die
     /// Reihenwerte der Anzeige bildet das Original aus 0x977F (Datei 0x3B65C); die Mannschaftsfelder nehmen dafür
-    /// <see cref="GameState.NationalPanelLineValue"/> (Beleg re-abweichungen B17).
+    /// <see cref="NationalModule.NationalPanelLineValue"/> (Beleg re-abweichungen B17).
     /// </summary>
     public static int Value(Player p) => (p.Condition + p.Technique) / 2;
 

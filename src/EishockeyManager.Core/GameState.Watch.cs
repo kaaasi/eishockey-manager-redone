@@ -118,7 +118,7 @@ public sealed partial class GameState
         foreach (var manager in Managers)
             if (manager.ClubIndex >= 0 && manager.ClubIndex < Clubs.Count)
                 SetWatchMode(Clubs[manager.ClubIndex], evict: true, WatchLive);
-        if (NationalCoach is { } coach && coach.Nation < Clubs.Count)
+        if (National.NationalCoach is { } coach && coach.Nation < Clubs.Count)
             SetWatchMode(Clubs[coach.Nation], evict: true, WatchLive);
     }
     /// <summary>
@@ -132,7 +132,7 @@ public sealed partial class GameState
     /// (0x5580E). Die Schleife 0x55570–0x55740 springt nach 0x55570 zurück und, wenn sich der Tagescode im Menü ändert (Laden), mit
     /// 0x555B4 und 0x5566D (<c>jmp 0x54EDC</c>) zum „nächsten Manager“ der Tagesschleife – von dort ist 0x5541F wieder erreichbar;
     /// im normalen Ablauf bis zum Ende der WM läuft die Sicherung je Saison genau einmal, die Rückstellung wirkt. Der HOK-Block 0x0A5D7 (16 Byte ab 0x21D) enthält 0x22C.
-    /// [APPROX] Das Remake sichert erst bei der Ernennung (<see cref="AppointNationalCoach"/>): Ohne Ernennung gibt es in der
+    /// [APPROX] Das Remake sichert erst bei der Ernennung (<see cref="NationalModule.AppointNationalCoach"/>): Ohne Ernennung gibt es in der
     /// Schleife kein Menü, in dem der Schalter sich ändern könnte – Sicherung und Rückstellung sind dann wirkungslos.
     /// </remarks>
     private bool? _worldCupOptionBackup;
@@ -169,7 +169,7 @@ public sealed partial class GameState
     public bool ToggleWorldCupOption()
     {
         Options.ShowWorldCup = !Options.ShowWorldCup;
-        var turn = NationalCoachMenu ? NationalCoach?.Nation ?? NationalTeams.Germany : ActiveManager.ClubIndex;
+        var turn = National.NationalCoachMenu ? National.NationalCoach?.Nation ?? NationalTeams.Germany : ActiveManager.ClubIndex;
         if (turn != NationalTeams.Germany && NationalTeams.Germany < Clubs.Count)
             SetWatchMode(Clubs[NationalTeams.Germany], evict: true, Options.ShowWorldCup ? WatchLive : WatchOff);
         return Options.ShowWorldCup;

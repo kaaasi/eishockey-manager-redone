@@ -66,14 +66,14 @@ public sealed partial class GameState
     /// <param name="isReturn">
     /// Rückkehr ins Menü desselben Zugs (Datei 0x45961/0x4596C → 0x44FBD) statt erster Aufbau. Beide Wege laufen ab 0x44FBD gleich;
     /// der Faktor des Zugs (Datei 0x44E3F/0x44E46) ist schon in <see cref="BeginManagerTurn"/> gezogen. Im Zug des Bundestrainers
-    /// beginnt ein Aufbau ohne Rücksprung (Laden) den Zug neu (A009, <see cref="OnNationalCoachMenu"/>).
+    /// beginnt ein Aufbau ohne Rücksprung (Laden) den Zug neu (A009, <see cref="NationalModule.OnNationalCoachMenu"/>).
     /// </param>
     public bool OnMainMenu(Manager manager, bool isReturn)
     {
         if (!Managers.Contains(manager))
             throw new ArgumentException("Manager gehört nicht zu diesem Spiel.", nameof(manager));
         Clubs[manager.ClubIndex].ApplyAutoLineup();
-        OnNationalCoachMenu(isReturn); // A009: Neuaufstellung von Satz 5 im Zug des Bundestrainers
+        National.OnNationalCoachMenu(isReturn); // A009: Neuaufstellung von Satz 5 im Zug des Bundestrainers
         return manager.TakeNewMessage();
     }
 }

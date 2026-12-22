@@ -74,13 +74,13 @@ public class WorldOnlyMenuTests
         ClickRect(d, SetupScreen.StartButton);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var game = d.Host.View.Game;
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
-        Assert.True(game.NationalCoachMenu);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
+        Assert.True(game.National.NationalCoachMenu);
 
         // (DOSBox 06): „Los jetzt!“ springt sofort zum ersten WM-Termin und ernennt den Bundestrainer; ein Menü
         // vor der Ernennung gibt es im Modus 1 nicht mehr.
-        Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
-        Assert.NotNull(game.NationalCoach);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(0, game.PlayedMatchDays);
 
         var before = StateFingerprint.Of(game);

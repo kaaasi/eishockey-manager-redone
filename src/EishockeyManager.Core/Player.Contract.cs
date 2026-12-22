@@ -152,16 +152,16 @@ public sealed partial class GameState
         // Die Jugend am Saisonende ist schon im Kader (am 29. April in FinishSeason, Ereignissymbol 9;
         // SeasonFlow.SeasonEndYouth.cs) und altert und zählt hier mit allen Kaderplätzen herunter (Datei 0x274A7, 0x27500).
         Transfers.AgeFreeAgents();
-        if (!WorldOnly)
+        if (!National.WorldOnly)
             Transfers.TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketContract.cs)
         // A091/A380: Die nicht verkauften eigenen Spieler von der Transferliste sind schon zurück (OnNewSeasonManager, vor dem
         // Löschen der Saisonzähler) und altern hier wie alle Kaderspieler.
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen.
-        var players = Clubs.Where(c => !WorldOnly || !managed.Contains(c.Index))
+        var players = Clubs.Where(c => !National.WorldOnly || !managed.Contains(c.Index))
             .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToArray();
         // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
         // (0x27D05). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit keine Verhandlung.
-        var renewers = WorldOnly ? new Dictionary<int, Manager>() : ActiveManagers.ToDictionary(m => m.ClubIndex);
+        var renewers = National.WorldOnly ? new Dictionary<int, Manager>() : ActiveManagers.ToDictionary(m => m.ClubIndex);
         var returns = new List<(Club Owner, Player Player)>();
         foreach (var (club, player) in players)
         {

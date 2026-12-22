@@ -26,7 +26,7 @@ public class NationalTeamWorldCupUiTests
 
     private static void PlayToNationalTurn(GameState game)
     {
-        for (var guard = 0; !game.NationalTurn; guard++)
+        for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
             foreach (var m in game.Managers)
@@ -49,12 +49,12 @@ public class NationalTeamWorldCupUiTests
         // Bundestrainer ausdrücklich ernennen. Vorher hing die Ernennung am Tabellenplatz (Top 5 am
         // Markierungstag, CupsNationalMode.OnNationalMarkerDay) und damit am Zufallsverbrauch; mit dem Spielerpool
         // endete die Saison ohne Bundestrainer-Zug. Geprüft wird hier nur die Warnung.
-        game.AppointNationalCoach(game.Managers[0]);
+        game.National.AppointNationalCoach(game.Managers[0]);
         PlayToNationalTurn(game);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         while (coach.Squad.Count > players)
-            game.ToggleNomination(coach.Squad[^1].Player);
+            game.National.ToggleNomination(coach.Squad[^1].Player);
         Assert.Equal(players, coach.Squad.Count);
 
         var d = FlowTests.CreateDriver();
@@ -94,12 +94,12 @@ public class NationalTeamWorldCupUiTests
             void AssertCoachTurnToday()
             {
                 var today = game.CurrentDay;
-                for (var guard = 0; !game.NationalTurn && game.CurrentDay == today; guard++)
+                for (var guard = 0; !game.National.NationalTurn && game.CurrentDay == today; guard++)
                 {
                     Assert.True(guard < 10, "Zug des Bundestrainers bleibt aus");
                     game.Continue(); // Züge der Vereinsmanager an diesem Tag
                 }
-                Assert.True(game.NationalTurn, $"Bundestrainer am WM-Tag {today} nicht am Zug");
+                Assert.True(game.National.NationalTurn, $"Bundestrainer am WM-Tag {today} nicht am Zug");
                 Assert.Equal(today, game.CurrentDay);
             }
             Assert.NotNull(game.MatchOn(next, nation));

@@ -46,7 +46,7 @@ public sealed partial class GameState
             return;
         _seasonEndYouthPending = false;
         SeasonEndYouthTeams();
-        if (!WorldOnly)
+        if (!National.WorldOnly)
             Finances.JoinSeasonEndYouth(Season + 1);
     }
 }

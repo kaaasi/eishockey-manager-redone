@@ -150,7 +150,7 @@ public sealed partial class GameState
     private HashSet<int> ApplyForcedRelegation(SeasonRecord record)
     {
         var forced = new HashSet<int>();
-        if (WorldOnly)
+        if (National.WorldOnly)
             return forced;
         var tables = RelegationGroups.ToDictionary(g => g.Upper, g => g.Table(Clubs).Select(r => r.Club.Index).ToArray());
         var counts = new Dictionary<League, int>();

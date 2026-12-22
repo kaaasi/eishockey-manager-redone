@@ -116,7 +116,7 @@ public class WorldCupTests
         var game = Create(6, true, 30);
         while (game.Phase == SeasonPhase.Running)
             game.Continue();
-        Assert.True(game.NationalCoach is null, "Vorbedingung verletzt: Manager ist Bundestrainer – andere Saat wählen");
+        Assert.True(game.National.NationalCoach is null, "Vorbedingung verletzt: Manager ist Bundestrainer – andere Saat wählen");
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
         var steps = game.Continue();
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);

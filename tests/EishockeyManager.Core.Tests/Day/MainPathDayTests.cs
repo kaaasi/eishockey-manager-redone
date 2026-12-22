@@ -46,8 +46,8 @@ public class MainPathDayTests
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             TopUp(game);
-            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                game.National.AutoNominate();
             game.Continue();
         }
     }
@@ -182,8 +182,8 @@ public class MainPathDayTests
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                game.National.AutoNominate();
             game.Continue();
         }
         game.StartNextSeason();
@@ -270,7 +270,7 @@ public class MainPathDayTests
             .ToDictionary(l => l.Player.Name, l => l.Player.Strain);
         var before = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToDictionary(l => l.Player.Name, l => l.Player.Strain);
         Assert.Equal(expected.Keys.Order(), before.Keys.Order());
-        Assert.All(before, e => Assert.Equal(e.Value > GameState.MarketDecayAbove ? e.Value - 10 : e.Value, expected[e.Key]));
+        Assert.All(before, e => Assert.Equal(e.Value > NationalModule.MarketDecayAbove ? e.Value - 10 : e.Value, expected[e.Key]));
         while (game.CurrentDay < 17)
         {
             TopUp(game);

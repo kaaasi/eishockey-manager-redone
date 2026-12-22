@@ -30,7 +30,7 @@ public static class CompetitionCode
     private static readonly ConditionalWeakTable<GameState, Memory> Codes = new();
 
     private static (int, int, int, bool) Turn(GameState game) =>
-        (game.Season, game.CurrentDay, game.CurrentManager, game.NationalCoachMenu);
+        (game.Season, game.CurrentDay, game.CurrentManager, game.National.NationalCoachMenu);
 
     /// <summary>[ORIGINAL] Freundschaftsspiel gespielt: Code 0xD (Datei 0x30390) bis zum nächsten Aufbau des Hauptmenüs.</summary>
     public static void FriendlyPlayed(GameState game) => Codes.GetOrCreateValue(game).FriendlyTurn = Turn(game);

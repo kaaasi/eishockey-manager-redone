@@ -23,13 +23,13 @@ public class WorldOnlySquadFinanceTests
     public void WorldOnly_NewGame_JumpToWorldCup_OpensDayWithoutDayRun()
     {
         var game = GameModeTests.Create(11, flag: false, globe: true, 5);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         var money = game.Managers[0].Money;
         var trained = game.TrainedUntil;
 
         game.Continue();
 
-        Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
         Assert.True(game.DayOpened);
         Assert.Equal(money, game.Managers[0].Money);
         Assert.Equal(trained, game.TrainedUntil);
@@ -40,7 +40,7 @@ public class WorldOnlySquadFinanceTests
     {
         var game = GameModeTests.Create(11, flag: false, globe: true, 5);
         game.Continue();
-        game.AutoNominate();
+        game.National.AutoNominate();
         for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
@@ -51,7 +51,7 @@ public class WorldOnlySquadFinanceTests
 
         game.Continue();
 
-        Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
         Assert.Equal(SeasonPhase.Running, game.Phase);
         Assert.True(game.DayOpened);
     }
@@ -75,7 +75,7 @@ public class WorldOnlySquadFinanceTests
     public void File20To21_WorldOnly_ManagerMoneyAndSquadLikeOriginal(int seed)
     {
         var game = Import("FILE20", seed);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         var target = Import("FILE21", seed);
         var before = game.Managers[0].Money;
         Assert.Equal(500_000, before);
@@ -139,11 +139,11 @@ public class WorldOnlySquadFinanceTests
         for (var change = 0; change < 4; change++)
         {
             game.Continue();
-            game.AutoNominate();
+            game.National.AutoNominate();
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");

@@ -27,14 +27,14 @@ public sealed partial class GameState
     /// Verlassen des Taktikbildschirms des Bundestrainers (B31, A893). [ORIGINAL] Derselbe Bildschirm 0x47F2B: der Satz ist der des
     /// Teams des Managers am Zug (Datei 0x47FDA–0x47FFD; Teambyte des Managersatzes 5 DGROUP 0x9EDA = 0x3F Deutschland, gesetzt
     /// bei der Ernennung Datei 0x55485), 0x48E62 schreibt dort beim Verlassen 0x26 = Grundwert + Zuschlag „Unentschieden“ wie
-    /// beim Verein (Datei 0x4902B–0x4903E). Das Remake führt diesen Satz als <see cref="NationFieldTactics"/> Deutschlands (A494);
-    /// die Spielvorbereitung liest ihn über <see cref="NationalMatchStrength(int)"/>.
+    /// beim Verein (Datei 0x4902B–0x4903E). Das Remake führt diesen Satz als <see cref="NationalModule.NationFieldTactics"/> Deutschlands (A494);
+    /// die Spielvorbereitung liest ihn über <see cref="NationalModule.NationalMatchStrength(int)"/>.
     /// </summary>
     public void OnNationalTacticsLeft()
     {
-        if (NationalCoach is not { Nation: NationalTeams.Germany })
+        if (National.NationalCoach is not { Nation: NationalTeams.Germany })
             return;
-        var tactics = NationalTactics;
+        var tactics = National.NationalTactics;
         tactics.RecordMatchFields(
             tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
     }

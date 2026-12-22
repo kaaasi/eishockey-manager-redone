@@ -81,7 +81,7 @@ public enum LineupResult
 /// <item>[ORIGINAL] Spielstärke wie bei einem Managerverein: Reihenwerte aus den
 ///   eingesetzten Spielern aller vier Blöcke (0x98F8 mit Manager 5, + Länderspiele / 8), Taktik über Einsatz und
 ///   Angriff im Spiel (0x977F/0x98F8, 0x939A) statt eines Zuschlags auf die Stärke (<see cref="MatchEngine.NationalSquad"/>,
-///   <see cref="GameState.NationalMatchStrength"/>).</item>
+///   <see cref="NationalModule.NationalMatchStrength"/>).</item>
 /// </list>
 /// </remarks>
 public sealed partial class NationalCoach
@@ -97,11 +97,11 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Taktik des Nationalteams (gleicher Bildschirm wie beim Verein). [ORIGINAL] Sie gehört zum Nationalteam, nicht zum
     /// Amt: Vereinssatz des Landes und eigene Werte des Bundestrainers (Manager 5) bleiben über den Saisonwechsel stehen
-    /// (<see cref="Tactics.National"/>, <see cref="GameState.NationalTactics"/>).
+    /// (<see cref="Tactics.National"/>, <see cref="NationalModule.NationalTactics"/>).
     /// </summary>
     public Tactics Tactics { get; private set; } = Tactics.National();
 
-    /// <summary>Übernimmt beim Amtsantritt die Taktik des Nationalteams (siehe <see cref="GameState.NationalTactics"/>).</summary>
+    /// <summary>Übernimmt beim Amtsantritt die Taktik des Nationalteams (siehe <see cref="NationalModule.NationalTactics"/>).</summary>
     internal void TakeOverTactics(Tactics tactics) => Tactics = tactics;
 
     /// <summary>Anzahl der eingesetzten Spieler („Eingesetzt: n“).</summary>
@@ -369,7 +369,7 @@ public sealed partial class NationalCoach
     /// Wirksame Aufstellung aus einer Formation (Reihen 1–3 und Torhüter, nur einsatzfähige Spieler). Der sechste Feldspieler (A875; auch der Feldspieler im Tor der Neuaufstellung, A672) steht als siebter Eintrag hinter den drei Abwehrreihen in
     /// <see cref="NationalLineup.Defenders"/>: er zählt in <see cref="NationalLineup.Players"/> (Länderspiele, +0x15 ≠ 0), nicht in
     /// <see cref="NationalLineup.LineValue"/>. [APPROX] Die Reihenwerte der Anzeige rechnet für das Land des Bundestrainers wie das
-    /// Spiel über +0x15 (<see cref="GameState.NationalPanelLineValue"/> → <see cref="MatchEngine.ManagedLineValues"/> über
+    /// Spiel über +0x15 (<see cref="NationalModule.NationalPanelLineValue"/> → <see cref="MatchEngine.ManagedLineValues"/> über
     /// <see cref="MatchEngine.NationalSquad"/>, Datei 0x977F → 0x98F8); den Spielerweg 0x98F8 hat re-abweichungen
     /// für die Anzeige nicht eigens nachgebildet, er gilt wie im Spiel (A494).
     /// </summary>
@@ -391,7 +391,7 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>
-    /// Aufstellung, aus der 0x952C mit Manager 5 die Länderwerte schreibt (<see cref="GameState.UpdateNationalTeamValues"/>):
+    /// Aufstellung, aus der 0x952C mit Manager 5 die Länderwerte schreibt (<see cref="NationalModule.UpdateNationalTeamValues"/>):
     /// die <see cref="Formation"/>, leere Plätze zählen 0. [ORIGINAL] Ohne Einstellung auch eine ganz leere Aufstellung (A009,
     /// FILE47: 0x37F = 0, Felder 0x18–0x1D = 0). Mit Einstellung und leerer Formation die Aufstellung der Neuaufstellung
     /// (<see cref="StandInFormation"/>, A024).

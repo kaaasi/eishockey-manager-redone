@@ -170,7 +170,7 @@ public class PixelVereinTests
         // Managerverein mit Datenbankstärke (ManagedSquads). Ohne sie erreichten vor R8W3I-01 2 von 8, danach 0 von 8 Seeds den Zug;
         // mit ihr 7 von 8 (Messung kein systematischer Stärkeverlust der Managervereine durch den Fix).
         ManagedSquads.PlayAtTopStrength(game); // seit der Wanderung der Teamwerte Spielerwerte 99
-        for (var guard = 0; !game.NationalTurn; guard++)
+        for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             Assert.True(guard < 400, "Kein Zug des Bundestrainers erreicht.");
             d.PlayMatchDay();
@@ -196,7 +196,7 @@ public class PixelVereinTests
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
-        Assert.Equal(Core.GameMode.WorldOnly, d.Host.View.Game.Mode);
+        Assert.Equal(Core.GameMode.WorldOnly, d.Host.View.Game.National.Mode);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         d.Move(1, 239);
         Assert.True(Shows(d, SeasonInfo.IconSource(Core.Competition.WorldCup), 111, 35), "WM-Symbol fehlt");

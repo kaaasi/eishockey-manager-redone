@@ -29,7 +29,7 @@ public sealed partial class GameState
                     units[28 * m + day * TrainingPlan.UnitsPerDay + unit] = (byte)manager.Training[day, unit];
             if (m == 0)
                 OriginalExport.Write32(w.Block("02BC"), 0, manager.Training.PriceIndex);
-            if (WorldOnly)
+            if (National.WorldOnly)
                 w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = 1; // [APPROX] FILE11, FILE18–FILE21: 1
             else
             {

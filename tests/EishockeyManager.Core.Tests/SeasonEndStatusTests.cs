@@ -89,7 +89,7 @@ public class SeasonEndStatusTests
 
         Assert.True(HasBit(game, record, 2));
         Assert.True(HasBit(game, record, 1));
-        Assert.NotNull(game.NationalCoach); // nur einer wird Bundestrainer, das Symbol bekommen beide
+        Assert.NotNull(game.National.NationalCoach); // nur einer wird Bundestrainer, das Symbol bekommen beide
     }
 
     /// <summary>Modus 2 („nur Fahne“): Das Original setzt Bit 0x40 nicht (0x553DB: Vergleich mit 2).</summary>
@@ -108,7 +108,7 @@ public class SeasonEndStatusTests
             (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
         var record = game.History[^1];
-        Assert.Equal(GameMode.ClubOnly, game.Mode);
+        Assert.Equal(GameMode.ClubOnly, game.National.Mode);
         Assert.Contains(2, TopFive(record));
 
         Assert.False(HasBit(game, record, 2));
@@ -237,10 +237,10 @@ public class SeasonEndStatusTests
             game.Continue(); // Sprung zum ersten WM-Termin, Ernennung
             if (active)
             {
-                game.AutoNominate();
+                game.National.AutoNominate();
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             }
             while (game.Phase == SeasonPhase.Running)
                 game.Continue();

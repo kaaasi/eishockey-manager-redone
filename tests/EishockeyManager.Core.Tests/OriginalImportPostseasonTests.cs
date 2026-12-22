@@ -218,7 +218,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
                     break;
                 game.StartNextSeason();
                 Assert.Empty(game.ValidatePlayerIdentity());
-                if (!game.WorldOnly)
+                if (!game.National.WorldOnly)
                     foreach (var league in Enum.GetValues<League>())
                         Assert.Equal(GameState.ClubsPerLeague, game.Clubs.Count(c => c.League == league));
             }

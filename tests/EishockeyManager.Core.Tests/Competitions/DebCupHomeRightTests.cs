@@ -26,13 +26,13 @@ public class DebCupHomeRightTests
         setup.Managers.Add(new ManagerSetup { Name = "Trainer", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var manager = game.ActiveManager;
-        var coach = game.AppointNationalCoach(manager);
-        game.AutoNominate();
+        var coach = game.National.AppointNationalCoach(manager);
+        game.National.AutoNominate();
         var squad = coach.Squad.ToArray();
         Assert.NotEmpty(squad);
         var money = manager.Money;
 
-        var again = game.AppointNationalCoach(manager);
+        var again = game.National.AppointNationalCoach(manager);
 
         Assert.Same(coach, again);
         Assert.Equal(money, manager.Money);

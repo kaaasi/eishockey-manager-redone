@@ -36,14 +36,14 @@ public class MainMenuManagerHeadWarningTests
         for (var seed = 3; seed < 40; seed++)
         {
             var game = Synthetic(seed);
-            for (var guard = 0; !game.NationalTurn && game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; !game.National.NationalTurn && game.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
                 game.Continue();
             }
-            if (game.NationalTurn)
+            if (game.National.NationalTurn)
                 return game;
         }
         throw new InvalidOperationException("Kein Seed mit Zug des Bundestrainers.");
@@ -93,8 +93,8 @@ public class MainMenuManagerHeadWarningTests
     public void Coach_WithFewerThan10Players_GetsWarning_AndDayDoesNotAdvance()
     {
         var game = SyntheticAtNationalTurn();
-        Assert.True(game.NationalCoachMenu);
-        Assert.True(game.NationalCoach!.Squad.Count < MainMenuScreen.CoachMinPlayers);
+        Assert.True(game.National.NationalCoachMenu);
+        Assert.True(game.National.NationalCoach!.Squad.Count < MainMenuScreen.CoachMinPlayers);
         var (d, menu) = Open(game);
         var before = StateFingerprint.Of(game);
 
@@ -116,8 +116,8 @@ public class MainMenuManagerHeadWarningTests
     public void Coach_WithEnoughPlayers_ContinuesWithoutWarning()
     {
         var game = SyntheticAtNationalTurn();
-        game.AutoNominate();
-        Assert.True(game.NationalCoach!.Squad.Count >= MainMenuScreen.CoachMinPlayers);
+        game.National.AutoNominate();
+        Assert.True(game.National.NationalCoach!.Squad.Count >= MainMenuScreen.CoachMinPlayers);
         var (d, menu) = Open(game);
 
         d.Click(290, 50);

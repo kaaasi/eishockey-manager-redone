@@ -7,7 +7,7 @@ namespace EishockeyManager.Core;
 /// den Satz 5 gar nicht: FILE19 <c>1,0,0,1,3,5</c> → FILE20 <c>1,0,0,90,3,5</c> → FILE21 (neues Amt, Kader leer) <c>1,0,0,90,3,5</c>.
 /// Das Remake legt den Bundestrainer je Amt neu an; hier stehen die Zähler ohne laufendes Amt, das neue Amt übernimmt sie.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     private readonly int[] _nationalPowerPlayResidue = new int[PowerPlay.Count];
 

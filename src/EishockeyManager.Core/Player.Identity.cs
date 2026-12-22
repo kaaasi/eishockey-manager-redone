@@ -89,7 +89,7 @@ public sealed partial class GameState
             problems.Add($"Transfermarkt: {listing.Player.Name} (ID {listing.Player.Id}) fehlt im Spielstand.");
         foreach (var bid in Transfers.TransferMarket.Bids.Where(b => !Transfers.TransferMarket.Listings.Contains(b.Listing)))
             problems.Add($"Gebot auf {bid.Listing.Player.Name} (ID {bid.Listing.Player.Id}) ohne Angebot.");
-        if (NationalCoach is { } coach)
+        if (National.NationalCoach is { } coach)
         {
             // A412: Der Kaderplatz des Satzes 5 ist ein eigener Spieler mit eigener ID, sein Spieler im
             // Verein/Pool muss im Spielstand stehen. Ein vergebener Poolplatz ohne Kader (Vertragsende im Managerkader, Verkauf an einen

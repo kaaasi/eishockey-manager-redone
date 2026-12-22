@@ -4,7 +4,7 @@ namespace EishockeyManager.Core;
 public sealed partial class Player
 {
     /// <summary>
-    /// Kopie für einen neuen Kaderplatz im Satz 5 (ohne ID, siehe <see cref="GameState.NewNationalSlot"/>). [ORIGINAL] 0x42CB1 leert
+    /// Kopie für einen neuen Kaderplatz im Satz 5 (ohne ID, siehe <see cref="NationalModule.NewNationalSlot"/>). [ORIGINAL] 0x42CB1 leert
     /// den Platz (0x34 Byte, Datei 0x42E3A) und schreibt Poolindex, Kondition, Technik und Form aus dem Pool +0x15–0x17 (Datei
     /// 0x42EC3–0x42F06; die Form des Pools, A066), Spiele +0x06 = Pool +0x1C (Ligaspiele der Saison, Datei 0x42EAE–0x42EB5);
     /// 0x3CABF setzt danach Tore +0x03–0x05 = 0 (Datei 0x3CB8C–0x3CBCE) und den Vertrag +0x0B = 1 (Datei 0x3CB4A). Verletzung,
@@ -32,7 +32,7 @@ public sealed partial class Player
     }
 }
 
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Neuer Kaderplatz des Satzes 5 für einen Kandidaten (siehe <see cref="NationalSquadMember"/>, A412). [ORIGINAL] Würfe von
@@ -43,8 +43,8 @@ public sealed partial class GameState
     internal Player NewNationalSlot(Player source)
     {
         var slot = source.CopyForNationalSlot();
-        AssignPlayerId(slot);
-        var random = OriginalRandom;
+        _game.AssignPlayerId(slot);
+        var random = _game.OriginalRandom;
         slot.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
         slot.RollTrend(random);
         _ = TransferRules.Random16(random, 90, 115);

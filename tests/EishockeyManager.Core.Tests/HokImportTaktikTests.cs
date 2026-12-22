@@ -53,7 +53,7 @@ public sealed class HokImportTaktikTests
         var checkedClubs = 0;
         foreach (var club in game.Clubs.Where(c => !TransferMarket.IsNationalTeam(c)))
         {
-            if (game.WorldOnly && club.Index == game.Managers[0].ClubIndex)
+            if (game.National.WorldOnly && club.Index == game.Managers[0].ClubIndex)
                 continue;
             var slot = Enumerable.Range(0, OriginalExport.ClubSlots).FirstOrDefault(s => OriginalImport.ClubName(records, s) == club.Name, -1);
             if (slot < 0)

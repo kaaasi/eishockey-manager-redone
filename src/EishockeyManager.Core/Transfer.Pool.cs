@@ -196,8 +196,8 @@ public static class TransferPoolRules
     /// random(10 · t, 14) − 10, begrenzt auf 10 … 99 (0x120:0x52); Technik +0x16 = Vereinsfeld 0x1B + random(10 · t, 14) − 10,
     /// mit random(0, 4) = 0 zusätzlich + random(12, 20), begrenzt auf 10 … 99. random(0, 14) bzw. random(10, 14).
     /// Vereinsfelder eines Nationalteams: [ORIGINAL] Lader 0x2EF1B setzt Kondition/Technik aus der Ländertabelle DGROUP 0x4C4E
-    /// (ohne Streuung), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) – <see cref="GameState.NationalRatings"/> (A209).
-    /// [ORIGINAL] Nationalteams: <see cref="GameState.NationalRatings"/> (Deutschland mit den Länderwerten der Aufstellung des
+    /// (ohne Streuung), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) – <see cref="NationalModule.NationalRatings"/> (A209).
+    /// [ORIGINAL] Nationalteams: <see cref="NationalModule.NationalRatings"/> (Deutschland mit den Länderwerten der Aufstellung des
     /// Bundestrainers, 0x952C); Vereine: Vereinsfelder in der Speicherform Datenbankstärke + Abweichung
     /// (<see cref="MatchEngine.TeamValuesOf"/>, Speichermodell A842); ohne <paramref name="game"/> die Tabelle (A707,
     /// `docs/analyse/abgleich-dosbox-22b.md` Abschnitt A707, Nachbildung `a707_grundstaerken.py`).
@@ -209,7 +209,7 @@ public static class TransferPoolRules
         int condition, techniqueBase;
         if (national)
         {
-            var (_, _, ca, ta) = game?.NationalRatings(club.Index) ?? NationalTeamRatings.Of(club.Index);
+            var (_, _, ca, ta) = game?.National.NationalRatings(club.Index) ?? NationalTeamRatings.Of(club.Index);
             (condition, techniqueBase) = (ca, ta);
         }
         else
@@ -706,7 +706,7 @@ public sealed partial class TransferMarket
         // Spieler der Computerkader im Bereich, die getauscht werden dürfen.
         var squads = new Dictionary<string, (Club Club, Player Player)>(StringComparer.Ordinal);
         foreach (var club in game.Clubs.Where(c => exchange && c.Index >= lo && c.Index <= hi && !IsManaged(game, c)))
-            foreach (var p in club.Players.Where(p => !p.OnLoan && p.Loan is null && game.NationalCoach?.Contains(p) != true))
+            foreach (var p in club.Players.Where(p => !p.OnLoan && p.Loan is null && game.National.NationalCoach?.Contains(p) != true))
                 squads.TryAdd(p.Name, (club, p));
         var blocked = new HashSet<string>(held, StringComparer.Ordinal);
         blocked.ExceptWith(squads.Keys);
@@ -748,7 +748,7 @@ public sealed partial class TransferMarket
                     Exchange(slot, holder.Club, holder.Player);
                     squads[old.Name] = (holder.Club, old); // steht jetzt im Kader, kann wieder getauscht werden
                 }
-                else if (old.Games == 0 && game.NationalCoach?.Contains(old) != true)
+                else if (old.Games == 0 && game.National.NationalCoach?.Contains(old) != true)
                     Rename(game, slot, name);
                 else
                     break; // [REMAKE] einen Spieler mit Laufbahn nicht verwerfen
@@ -849,7 +849,7 @@ public sealed partial class TransferMarket
             }
             // [ORIGINAL] 0x274A7 liegt in der Managerschleife von 0x26F20, die im Modus „nur Weltkugel“ nicht läuft
             // (FILE20 → FILE21: Alter aller Poolplätze unverändert); umbenannt wird trotzdem (0x56467/0x56470).
-            if (game.WorldOnly)
+            if (game.National.WorldOnly)
                 continue;
             slot.Player.Age++;
         }
@@ -859,7 +859,7 @@ public sealed partial class TransferMarket
         // „nur Weltkugel“ gar nicht. Zufallsfolge je Zug in Poolfolge (A100).
         // [ORIGINAL] A1050: im Zug des Managers auch die Plätze mit seinem Kaderplatz (Wurf, Sportinvalide, Ruhestand bei
         // Vertragsende; GameState.RunSquadPlace).
-        if (!game.WorldOnly)
+        if (!game.National.WorldOnly)
             for (var turn = 0; turn < game.Managers.Count; turn++)
                 foreach (var slot in _pool)
                     game.Transfers.RenewAgedPoolPlayer(slot, turn);
@@ -891,7 +891,7 @@ public sealed partial class TransferMarket
     /// </summary>
     internal void AgeLostPlayers(GameState game)
     {
-        if (game.WorldOnly)
+        if (game.National.WorldOnly)
             return;
         foreach (var slot in _pool)
             if (slot.Owner == PoolOwner.Taken && IsLost(game, slot.Player))
@@ -911,7 +911,7 @@ public sealed partial class TransferMarket
     /// <summary>Spieler eines vergebenen Platzes ist nirgends mehr im Spiel (Vertragsende im Managerkader).</summary>
     private bool IsLost(GameState game, Player player) =>
         !game.Clubs.Any(c => c.Players.Contains(player)) && !_freeAgents.Any(l => ReferenceEquals(l.Player, player))
-        && !game.Transfers.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
+        && !game.Transfers.RetiredPlayers.Contains(player) && game.National.NationalCoach?.Contains(player) != true
         && !_listings.Any(l => ReferenceEquals(l.Player, player));
 
     /// <summary>

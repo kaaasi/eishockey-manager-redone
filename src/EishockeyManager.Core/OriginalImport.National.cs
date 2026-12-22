@@ -30,17 +30,17 @@ public sealed partial class GameState
     {
         // A009 (Schema 41): „automatisch aufstellen“ des Bundestrainers = Satz 5 im Block 0375 (0x375 + 2 · 5 aktuell, 0x380 gesichert).
         // [APPROX] Der Zug gilt als nicht offen (wie nach der Migration 40 → 41): Es zählt der gesicherte Wert 0x380.
-        _nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
+        National._nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
         ApplyNationalCoachOffice(save, clubOf);
         // [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 auch ohne Amt (GameState.NationalPowerPlay.cs).
         var record5 = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177);
         Span<int> residue = stackalloc int[PowerPlay.Count];
         for (var k = 0; k < residue.Length; k++)
             residue[k] = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(record5[(2 * k)..]);
-        SetNationalPowerPlayResidue(residue);
+        National.SetNationalPowerPlayResidue(residue);
         // [ORIGINAL] Plätze der Freundschaftsspiele hinter der Zahl DGROUP 0xD0C1 bzw. ohne Amt: Reste früherer Ämter
         // (GameState.FriendlyResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
-        int count = NationalCoach is null ? 0 : save.Block("D0C1")[0];
+        int count = National.NationalCoach is null ? 0 : save.Block("D0C1")[0];
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
         {
             int home = save.Block("D0DB")[i], away = save.Block("D0D3")[i], homeGoals = save.Block("D0CB")[i], awayGoals = save.Block("D0C3")[i];
@@ -49,11 +49,11 @@ public sealed partial class GameState
                 : new FriendlyMatch(clubOf[home], clubOf[away], homeGoals, awayGoals, 0));
         }
         var nationRecord = save.Block("far:9657").AsSpan(save.Block("06AC")[0] * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
-        if (NationalCoach is not { } coach)
+        if (National.NationalCoach is not { } coach)
         {
-            _vacantNationalTactics ??= Tactics.National();
-            ApplyTacticValues(save, _vacantNationalTactics, OriginalImport.NationalRecord);
-            _vacantNationalTactics.ImportAutoLine(nationRecord.Slice(0x26, Tactics.Situations), nationRecord.Slice(0x35, Tactics.Situations));
+            National._vacantNationalTactics ??= Tactics.National();
+            ApplyTacticValues(save, National._vacantNationalTactics, OriginalImport.NationalRecord);
+            National._vacantNationalTactics.ImportAutoLine(nationRecord.Slice(0x26, Tactics.Situations), nationRecord.Slice(0x35, Tactics.Situations));
             return;
         }
         coach.ClearFriendlies();
@@ -119,12 +119,12 @@ public sealed partial class GameState
                 coach.Dress(player);
         ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
         coach.Tactics.ImportAutoLine(nationRecord.Slice(0x26, Tactics.Situations), nationRecord.Slice(0x35, Tactics.Situations));
-        coach.TakeOverAutoLineup(_nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
+        coach.TakeOverAutoLineup(National._nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
         // A494: [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
         // mit Manager 5 aus der Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und
         // 90/87 gegen SCHWEDEN 95/100 und 88/98 → Deutschland ungleich und schwächer). Vorher galt nach dem Import die Tabelle
         // DGROUP 0x4C4E bis zum nächsten 0x952C. Die Form 0x1C/0x1D steht im Vereinsplatz (ApplyTeamValues).
-        _germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
+        National._germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
         // A097: [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei
         // den Vereinsmanagern, OriginalImport.ManagerAreas.cs).
         var coachRecord = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength,
@@ -135,7 +135,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Amt des Bundestrainers aus dem HOK (siehe <see cref="ApplyNationalSquad"/>): im Amt → Manager aus Satz 5 +0xEB mit der Taktik des
-    /// Landes (wie <see cref="AppointNationalCoach"/>, aber ohne Etatbuchung – das Nationalkonto kommt aus Satz 5 +0x18F); nicht im
+    /// Landes (wie <see cref="NationalModule.AppointNationalCoach"/>, aber ohne Etatbuchung – das Nationalkonto kommt aus Satz 5 +0x18F); nicht im
     /// Amt → kein Bundestrainer, die Taktik bleibt beim Land.
     /// </summary>
     private void ApplyNationalCoachOffice(OriginalSaveGame save, int[] clubOf)
@@ -146,17 +146,17 @@ public sealed partial class GameState
         int manager = coachRecord[0xEB];
         if (inOffice && manager < Managers.Count)
         {
-            if (NationalCoach is { } current && current.Manager == manager)
+            if (National.NationalCoach is { } current && current.Manager == manager)
                 return;
             var coach = new NationalCoach(manager, nation < clubOf.Length ? clubOf[nation] : NationalTeams.Germany);
-            NationalCoach = coach;
-            HandNationalTacticsToCoach(coach);
+            National.NationalCoach = coach;
+            National.HandNationalTacticsToCoach(coach);
             return;
         }
-        if (NationalCoach is not null)
+        if (National.NationalCoach is not null)
         {
-            TakeNationalTacticsFromCoach();
-            NationalCoach = null;
+            National.TakeNationalTacticsFromCoach();
+            National.NationalCoach = null;
         }
     }
 }

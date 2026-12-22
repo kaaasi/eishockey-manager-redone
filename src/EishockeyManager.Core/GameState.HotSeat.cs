@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 /// </remarks>
 public sealed partial class GameState
 {
-    private readonly HashSet<Manager> _readyManagers = [];
+    internal readonly HashSet<Manager> _readyManagers = [];
 
     /// <summary>Hat der Manager für den aktuellen Tag schon „und tschüß…“ bestätigt?</summary>
     public bool IsReady(Manager manager) => _readyManagers.Contains(manager);
@@ -74,6 +74,6 @@ public sealed partial class GameState
         DrawContractTurnFactor();
         if (autoLineup)
             Clubs[ActiveManager.ClubIndex].ApplyAutoLineup();
-        BeginNationalCoachTurn(); // A009 (L8): „nur Weltkugel“ – der Zug von Manager 0 ist der des Bundestrainers
+        National.BeginNationalCoachTurn(); // A009 (L8): „nur Weltkugel“ – der Zug von Manager 0 ist der des Bundestrainers
     }
 }

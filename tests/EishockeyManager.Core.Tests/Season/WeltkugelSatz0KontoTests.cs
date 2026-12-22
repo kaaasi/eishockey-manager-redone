@@ -37,7 +37,7 @@ public class WeltkugelSatz0KontoTests
     {
         var game = Import("FILE92", seed);
         var target = Import("FILE93", seed);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         Assert.Equal(112, FinanceRules.TeamValueSum(game, club)); // Satz 33: 28/28/28/28
@@ -83,7 +83,7 @@ public class WeltkugelSatz0KontoTests
     public void File93_ImportSecondSeason_WorldOnlyStartTableKeepsManagerAtBottom()
     {
         var game = Import("FILE93", 1);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         Assert.True(game.Season > GameState.FirstSeason);
         var club = game.Managers[0].ClubIndex;
         Assert.NotNull(game.WorldOnlyStartTable(League.Oberliga));
@@ -100,7 +100,7 @@ public class WeltkugelSatz0KontoTests
     {
         const int club = 1;
         var game = CreateOberligaStart(3, club);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         var first = game.WorldOnlyStartTable(League.Oberliga);
         Assert.NotNull(first);
         game.Season = GameState.FirstSeason + 1;
@@ -131,7 +131,7 @@ public class WeltkugelSatz0KontoTests
         for (var seed = 1; seed <= 60 && cases.Count < 2; seed++)
         {
             var game = CreateOberligaStart(seed, club);
-            Assert.True(game.WorldOnly);
+            Assert.True(game.National.WorldOnly);
             Assert.Equal(League.Oberliga, game.Clubs[club].League);
             var partner = Enumerable.Range(24, 12).Single(c => game.Clubs[c].League != League.Oberliga);
             var place = partner - 24 + 1;
@@ -174,11 +174,11 @@ public class WeltkugelSatz0KontoTests
         for (var change = 0; change < 4; change++)
         {
             game.Continue();
-            game.AutoNominate();
+            game.National.AutoNominate();
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");

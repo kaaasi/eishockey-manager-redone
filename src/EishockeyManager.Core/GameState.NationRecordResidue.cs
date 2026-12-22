@@ -30,7 +30,7 @@ public sealed partial class GameState
         _nationRecordResidue.Clear();
         var records = save.Block("far:9657");
         for (var slot = 0; slot < clubOf.Length && slot < OriginalImport.TeamSlots; slot++)
-            if (slot >= NationalTeams.First || (WorldOnly && Managers.Count > 0 && clubOf[slot] == Managers[0].ClubIndex))
+            if (slot >= NationalTeams.First || (National.WorldOnly && Managers.Count > 0 && clubOf[slot] == Managers[0].ClubIndex))
                 _nationRecordResidue[clubOf[slot]] =
                     records.AsSpan(slot * OriginalSaveGame.ClubRecordLength + NationResidueFrom, NationResidueLength).ToArray();
     }

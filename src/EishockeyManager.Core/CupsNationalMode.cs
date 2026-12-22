@@ -30,7 +30,7 @@ public static class GameModes
     };
 }
 
-/// <summary>Art einer Buchung auf dem Konto des Bundestrainers (<see cref="GameState.NationalBookings"/>).</summary>
+/// <summary>Art einer Buchung auf dem Konto des Bundestrainers (<see cref="NationalModule.NationalBookings"/>).</summary>
 public enum NationalBookingKind
 {
     /// <summary>Etat beim Amtsantritt (Datei 0x554A6).</summary>
@@ -47,10 +47,10 @@ public enum NationalBookingKind
 public sealed record NationalBooking(int Season, NationalBookingKind Kind, long Amount);
 
 /// <summary>Spielstand – Spielmodus „nur Weltkugel“ (Bundestrainer-Ablauf).</summary>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>Spielmodus der Spielvorbereitung (DGROUP 0xD0B9).</summary>
-    public GameMode Mode => Setup.Mode ?? GameMode.Full;
+    public GameMode Mode => _game.Setup.Mode ?? GameMode.Full;
 
     /// <summary>Modus „nur Weltkugel“: keine Vereinssaison, der einzige Manager ist Bundestrainer.</summary>
     public bool WorldOnly => Mode == GameMode.WorldOnly;
@@ -66,14 +66,14 @@ public sealed partial class GameState
     public bool NationalCoachMenu => WorldOnly || _nationalTurn;
 
     /// <summary>Zug „Manager 5“ im Modus 4, siehe <see cref="PassNationalTurn"/>.</summary>
-    private bool _nationalTurn;
+    internal bool _nationalTurn;
 
     /// <summary>
     /// Modus 4: Ist gerade der Bundestrainer am Zug? [ORIGINAL] Datei 0x55587–0x555D6: Hat das Nationalteam einen
     /// menschlichen Bundestrainer, folgt an WM-Tagen (Ereignis 0x10) nach den Vereinsmanagern ein eigener Zug
     /// „Manager 5“ (DGROUP 0xA70D = 0xA70E = 5) mit dem Menü des Bundestrainers (Hauptmenü 0x28:0x146C).
     /// Manager 5 trägt den Namen des ernannten Managers (Datei 0x55475, strcpy nach DGROUP 0x9EC6);
-    /// <see cref="CurrentManager"/> zeigt deshalb auf ihn.
+    /// <see cref="GameState.CurrentManager"/> zeigt deshalb auf ihn.
     /// </summary>
     public bool NationalTurn => _nationalTurn;
 
@@ -89,10 +89,10 @@ public sealed partial class GameState
     /// <returns>true, wenn gesprungen wurde.</returns>
     internal bool SkipToWorldCup()
     {
-        if (!WorldOnly || CurrentDay >= FirstWorldCupDay)
+        if (!WorldOnly || _game.CurrentDay >= FirstWorldCupDay)
             return false;
-        CurrentDay = FirstWorldCupDay;
-        AppointNationalCoach(Managers[0]);
+        _game.CurrentDay = FirstWorldCupDay;
+        AppointNationalCoach(_game.Managers[0]);
         return true;
     }
 
@@ -110,7 +110,7 @@ public sealed partial class GameState
     /// <summary>Vereine (außer im Modus „nur Weltkugel“) und das Nationalteam des Bundestrainers: „eigene“ Spiele.</summary>
     internal HashSet<int> ManagerTeams()
     {
-        var teams = ActiveManagers.Where(_ => !WorldOnly).Select(m => m.ClubIndex).ToHashSet();
+        var teams = _game.ActiveManagers.Where(_ => !WorldOnly).Select(m => m.ClubIndex).ToHashSet();
         if (NationalCoach is { } coach)
             teams.Add(coach.Nation);
         return teams;
@@ -131,7 +131,7 @@ public sealed partial class GameState
     /// [ORIGINAL] Platzierung aus der Gesamttabelle: Die Platzliste DGROUP 0x5CCB sortiert 0x50B45 (Datei 0x50D6D–0x51011);
     /// nach einer angesehenen Heim- oder Auswärtstabelle stellt 0x50256 (Liga, 1, Gesamt) die Gesamtordnung wieder her
     /// (`docs/reverse-engineering.md`, Abschnitt Tabellen). Abweichen kann nur die Reihenfolge vollständig gleicher
-    /// Vereine (Sortierung nicht stabil); <see cref="FinalTables"/> nutzt dieselbe Sortierung (`LeagueTable.Compute`, Gesamt), den
+    /// Vereine (Sortierung nicht stabil); <see cref="GameState.FinalTables"/> nutzt dieselbe Sortierung (`LeagueTable.Compute`, Gesamt), den
     /// Einfluss angesehener Heim-/Auswärtstabellen auf Gleichstände führt `Season.cs` gesondert (dort markiert).
     /// </remarks>
     internal void OnNationalMarkerDay()
@@ -144,14 +144,14 @@ public sealed partial class GameState
     /// <summary>Manager des am höchsten platzierten Vereins unter den ersten fünf der 1. Liga oder null.</summary>
     private Manager? TopFiveManager()
     {
-        foreach (var club in FinalTables()[League.Bundesliga].Take(5))
-            if (ActiveManagers.FirstOrDefault(m => m.ClubIndex == club) is { } manager)
+        foreach (var club in _game.FinalTables()[League.Bundesliga].Take(5))
+            if (_game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club) is { } manager)
                 return manager;
         return null;
     }
 
     /// <summary>
-    /// Modus 4: Zug des Bundestrainers nach den Vereinsmanagern (aus <see cref="Continue"/>, nachdem der letzte
+    /// Modus 4: Zug des Bundestrainers nach den Vereinsmanagern (aus <see cref="GameState.Continue"/>, nachdem der letzte
     /// Vereinsmanager bestätigt hat). Liefert true, wenn der Zug an den Bundestrainer geht (Tag noch nicht spielen),
     /// false, wenn der Tag gespielt werden soll – auch nach dem Zug des Bundestrainers.
     /// </summary>
@@ -168,16 +168,16 @@ public sealed partial class GameState
             EndNationalCoachTurn(); // „nur Weltkugel“: Manager 0 führt nur den Zug des Bundestrainers (A009)
             return false;
         }
-        if (NationalCoach is not { } coach || Managers[coach.Manager].Dismissed || !NationalCoachPlaysOn(CurrentDay))
+        if (NationalCoach is not { } coach || _game.Managers[coach.Manager].Dismissed || !NationalCoachPlaysOn(_game.CurrentDay))
             return false;
-        _readyManagers.Add(ActiveManager);
+        _game._readyManagers.Add(_game.ActiveManager);
         _nationalTurn = true;
-        CurrentManager = coach.Manager;
+        _game.CurrentManager = coach.Manager;
         BeginNationalCoachTurn(); // A009: Datei 0x55599/0x5559C
         // [ORIGINAL] Datei 0x555A3: Menü des Bundestrainers über Stub 0x110:0x66 (0x44E22); sein Funktionsanfang zieht den Faktor der
         // Gehaltsforderung ohne Bedingung (Datei 0x44E3F → DGROUP 0xE1A4).
         using (Draws.Scope(DrawScopes.MainMenu))
-            DrawContractTurnFactor();
+            _game.DrawContractTurnFactor();
         return true;
     }
 }

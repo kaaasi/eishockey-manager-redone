@@ -6,13 +6,13 @@ public static partial class MatchEngine
     /// <summary>
     /// Mannschaft eines Nationalteams für die Minutenrechnung.
     /// <list type="bullet">
-    /// <item>[ORIGINAL] Teamwerte und Tagesform: <see cref="GameState.NationalTeamValues"/> (Vereinsfelder 0x17–0x1D des
+    /// <item>[ORIGINAL] Teamwerte und Tagesform: <see cref="NationalModule.NationalTeamValues"/> (Vereinsfelder 0x17–0x1D des
     ///   Vereinsplatzes 52–63, Lader Datei 0x2F0CC–0x2F120 ohne Streuung). Reihen, Energie und Abschlüsse wie bei jedem
     ///   Verein (0x977F, 0x368B1).</item>
     /// <item>[ORIGINAL] Länder ohne Manager (Vereinsfeld 0x16 = 0, auch Deutschland ohne Bundestrainer): Einsatz und
     ///   Angriff aus der Automatik der Spielvorbereitung 0x8365 „ohne Blick auf die Modi“.</item>
     /// <item>[ORIGINAL] Land des Bundestrainers (0x16 = 6): Managerverein mit Kader (<see cref="NationalSquad"/>), Taktik
-    ///   des Nationalteams (<see cref="GameState.NationalTactics"/>; Einsatz 0x977F/0x98F8, Taktik 0x939A, Reihenwechsel
+    ///   des Nationalteams (<see cref="NationalModule.NationalTactics"/>; Einsatz 0x977F/0x98F8, Taktik 0x939A, Reihenwechsel
     ///   0x8EF2), Strafspieler aus dem Kader (0x378C5), unter 8 fitten Kaderspielern keine Strafen (0x358FF).
     ///   [ORIGINAL] Managerwert der Strafen (A084): <see cref="NationalPenaltyManagerValue"/>.</item>
     /// <item>[ORIGINAL] Satz des Bundestrainers (Manager 5, A424/A097; <see cref="NationalCoach.ManagerRecord"/>):
@@ -30,8 +30,8 @@ public static partial class MatchEngine
     /// <param name="managerMatch">Managerpaarung (0x130:0x4D): Kader und Taktik je Minute.</param>
     internal static LiveTeam NationalLiveTeam(GameState game, int nation, int ownStrength, int opponentStrength, bool managerMatch)
     {
-        var (defense, attack, dayForm) = game.NationalTeamValues(nation);
-        var coach = game.NationalCoach is { } c && c.Nation == nation ? c : null;
+        var (defense, attack, dayForm) = game.National.NationalTeamValues(nation);
+        var coach = game.National.NationalCoach is { } c && c.Nation == nation ? c : null;
         var managed = coach is not null;
         var tactics = managed ? coach!.Tactics : new Tactics();
         var squad = managed ? NationalSquad(game, coach!) : null;
@@ -80,7 +80,7 @@ public static partial class MatchEngine
     /// (<see cref="PrepareMatch"/>):
     /// <list type="number">
     /// <item>Stärke 0x368B1 beider Länder mit dem stehenden Einsatz 0x26 aus ihrem letzten Spiel
-    ///   (<see cref="GameState.NationalMatchStrength"/>; Datei 0x9C66), zuerst Gast, dann Heim; der Gast vergleicht danach mit
+    ///   (<see cref="NationalModule.NationalMatchStrength"/>; Datei 0x9C66), zuerst Gast, dann Heim; der Gast vergleicht danach mit
     ///   dem schon geschriebenen Einsatz des Heimlandes.</item>
     /// <item>Ohne Bundestrainer (Vereinsfeld 0x16 = 0) oder bei Einsatz „AUTOM.“: 0x26 = Grundwert (60 bzw. 40); Angriff „AUTOM.“
     ///   bzw. ohne Bundestrainer: die Bits 4–6 von 0x2C bleiben aus dem letzten Spiel (<see cref="Tactics.MatchAttack"/>).</item>
@@ -92,18 +92,18 @@ public static partial class MatchEngine
     /// </summary>
     internal static void PrepareNationalMatch(GameState game, Club home, Club away, LiveTeam homeTeam, LiveTeam awayTeam)
     {
-        var homeTactics = game.NationFieldTactics(home.Index);
-        var awayTactics = game.NationFieldTactics(away.Index);
-        var awayStrength = game.NationalMatchStrength(away.Index);
-        var homeWritten = PrepareNation(game, home.Index, homeTactics, homeTeam, game.NationalMatchStrength(home.Index), awayStrength);
+        var homeTactics = game.National.NationFieldTactics(home.Index);
+        var awayTactics = game.National.NationFieldTactics(away.Index);
+        var awayStrength = game.National.NationalMatchStrength(away.Index);
+        var homeWritten = PrepareNation(game, home.Index, homeTactics, homeTeam, game.National.NationalMatchStrength(home.Index), awayStrength);
         var homeField = homeWritten ? homeTeam.Effort : homeTactics.MatchEffort;
-        PrepareNation(game, away.Index, awayTactics, awayTeam, awayStrength, game.NationalMatchStrength(home.Index, homeField));
+        PrepareNation(game, away.Index, awayTactics, awayTeam, awayStrength, game.National.NationalMatchStrength(home.Index, homeField));
     }
 
     /// <summary>Vorbereitung eines Landes; true, wenn 0x8365 den Grundwert in 0x26 schreibt (ohne Bundestrainer oder „AUTOM.“).</summary>
     private static bool PrepareNation(GameState game, int nation, Tactics tactics, LiveTeam team, int own, int opponent)
     {
-        var unmanaged = game.NationalCoach?.Nation != nation;
+        var unmanaged = game.National.NationalCoach?.Nation != nation;
         tactics.RecordAutoLine(own, opponent, unmanaged);
         team.TacticsStrength = own;
         team.TacticsOpponentStrength = opponent;
@@ -148,7 +148,7 @@ public static partial class MatchEngine
     /// (<see cref="NationalCoach.StandInFormation"/>, A024); „5 − Level“ (DGROUP 0xED8)
     /// aus dem Level des Managers, der Bundestrainer ist. [ORIGINAL] Reihenfolge der Kaderplätze wie der WM-Kader: nach „auto“
     /// Plätze 0–2 Torhüter, 3–12 Verteidiger, 13–28 Stürmer, je Art absteigend nach Summe (A085, DOSBox FILE18 Satz 5;
-    /// <see cref="GameState.AutoNominate"/>).
+    /// <see cref="NationalModule.AutoNominate"/>).
     /// </summary>
     public static LiveSquad NationalSquad(GameState game, NationalCoach coach)
     {

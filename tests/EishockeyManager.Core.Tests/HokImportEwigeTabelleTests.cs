@@ -112,17 +112,17 @@ public sealed class HokImportEwigeTabelleTests
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE85.HOK")));
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
-        var ranking = Assert.Single(game.WorldCupRankings);
+        var ranking = Assert.Single(game.National.WorldCupRankings);
         Assert.Equal(["RUSSLAND", "SCHWEDEN", "KANADA", "DEUTSCHLAND", "FINNLAND", "SCHWEIZ", "TSCHECHEI", "NORWEGEN"],
             ranking.Take(8).Select(c => game.Clubs[c].Name));
-        Assert.Equal(8, game.WorldCupPoints(ranking[0]));
+        Assert.Equal(8, game.National.WorldCupPoints(ranking[0]));
 
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         for (var slot = NationalTeams.First; slot < NationalTeams.First + WorldCup.Teams; slot++)
         {
             var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot);
-            Assert.Equal(original.Block("8257").AsSpan(at, GameState.MaxWorldCupRankings).ToArray(),
-                exported.Block("8257").AsSpan(at, GameState.MaxWorldCupRankings).ToArray());
+            Assert.Equal(original.Block("8257").AsSpan(at, NationalModule.MaxWorldCupRankings).ToArray(),
+                exported.Block("8257").AsSpan(at, NationalModule.MaxWorldCupRankings).ToArray());
         }
     }
 }

@@ -52,7 +52,7 @@ public sealed partial class GameState
     /// </summary>
     private void ApplyLoadLineupValues(OriginalSaveGame save)
     {
-        if (WorldOnly || !IsListChangeDay(CurrentDay))
+        if (National.WorldOnly || !IsListChangeDay(CurrentDay))
             return;
         for (var m = 0; m < Managers.Count; m++)
         {

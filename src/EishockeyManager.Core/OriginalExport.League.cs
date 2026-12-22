@@ -25,14 +25,14 @@ public sealed partial class GameState
         var records = w.Block("far:9657");
         var managerClubs = Managers.Select(m => m.ClubIndex).ToHashSet();
         var managerOf = Managers.Select((m, i) => (m.ClubIndex, i)).GroupBy(x => x.ClubIndex).ToDictionary(g => g.Key, g => g.First().i);
-        var nation = NationalCoach?.Nation ?? NationalTeams.Germany;
+        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
         foreach (var club in Clubs)
         {
             var at = slotOf[club.Index] * OriginalSaveGame.ClubRecordLength;
             var r = records.AsSpan(at, OriginalSaveGame.ClubRecordLength);
             // nach einem Platztausch (neuer Manager) trägt der Satz die Kennung des eingetauschten Vereins.
             var identity = database is null ? club.Index : ClubIdentity.Of(database, club);
-            var worldName = WorldOnly && club.Index == Managers[0].ClubIndex;
+            var worldName = National.WorldOnly && club.Index == Managers[0].ClubIndex;
             var name = worldName ? Clubs[nation].Name : club.Name;
             var nameIndex = worldName ? nation : identity;
             var nameBytes = raw is not null && database is not null && nameIndex < database.Clubs.Count && name == database[nameIndex].Name
@@ -49,7 +49,7 @@ public sealed partial class GameState
             }
             nameBytes.CopyTo(r);
             r[0x16] = (byte)(managerOf.TryGetValue(club.Index, out var m) ? m + 1
-                : NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
+                : National.NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
             // [ORIGINAL] 0x18–0x1B absolut (Lader 0x2EF1B, Wanderung 0x9D1B); das Remake führt die Abweichung vom Datenbankwert, der
             // Export schreibt Datenbankwert + Abweichung wie MatchEngine.ClubFieldValues (Gegenstück).
             if (club.TeamValues is { } v)
@@ -63,7 +63,7 @@ public sealed partial class GameState
                 r[0x1C] = OriginalExport.Byte(v.DefenseForm);
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
-            if (!TransferMarket.IsNationalTeam(club) && !(WorldOnly && club.Index == Managers[0].ClubIndex))
+            if (!TransferMarket.IsNationalTeam(club) && !(National.WorldOnly && club.Index == Managers[0].ClubIndex))
             {
                 // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
                 // Bits von 0x2C (Modus 0–2, Torhüter draußen Bit 3, Favorit Bit 7) vom Ende des letzten Spiels (Squad.Tactics.MatchEnd.cs).
@@ -101,13 +101,13 @@ public sealed partial class GameState
             {
                 var db = database[identity];
                 if (identity < ClubDatabase.ClubsWithSquad && db.LogoNumber >= 0)
-                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (WorldOnly && club.Index == nation) ? 0x80 : 0));
+                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (National.WorldOnly && club.Index == nation) ? 0x80 : 0));
                 r[0x3B] = (byte)db.ColorCode;
                 r[0x3C] = (byte)(db.ColorCode >> 8);
             }
         }
         // Anzeige „AUTOM.“ der Nationalteam-Taktik im Satz des Landes.
-        var shown = NationalCoach?.Tactics ?? _vacantNationalTactics;
+        var shown = National.NationalCoach?.Tactics ?? National._vacantNationalTactics;
         if (shown is not null)
         {
             var at = slotOf[nation] * OriginalSaveGame.ClubRecordLength;

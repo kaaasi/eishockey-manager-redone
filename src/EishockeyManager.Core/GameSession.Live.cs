@@ -136,7 +136,7 @@ public sealed class LiveRun : ILiveMatchDriver
             throw new InvalidOperationException("Es läuft schon ein Eingriff.");
         return _session.Do<bool?>(game =>
         {
-            if (game.NationalCoach is { } coach && coach.Nation == club.Index && coach.Manager < game.Managers.Count)
+            if (game.National.NationalCoach is { } coach && coach.Nation == club.Index && coach.Manager < game.Managers.Count)
             {
                 _intervention = (team, club, game.CurrentManager, coach);
                 game.CurrentManager = coach.Manager;
