@@ -52,7 +52,7 @@ public static class AutoSave
             return false;
         var context = SaveContext.For(host);
 
-        var turn = (game, game.Season, game.Day, game.CurrentManager);
+        var turn = (host.GameKey, game.Season, game.Day, game.CurrentManager);
         if (context.LastTurn == turn)
             return false; // derselbe Zug, z. B. zurück aus einer Kachel
         context.LastTurn = turn;

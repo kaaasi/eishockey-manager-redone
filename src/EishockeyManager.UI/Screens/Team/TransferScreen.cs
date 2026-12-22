@@ -50,10 +50,12 @@ public sealed class TransferScreen : Screen
     private TransferPurchase? _purchase;
     private ContractDialog? _contract;
     private int _mouseX = -1, _mouseY = -1;
+    private int _version; // Stand der Session, zu dem Fenster und Kauf gehören
 
     public TransferScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
+        _version = host.View.Version;
         _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
@@ -76,6 +78,21 @@ public sealed class TransferScreen : Screen
 
     /// <summary>Offene Meldung (z. B. „Der Transfer findet nicht statt.“).</summary>
     public MessageBox Message => _message;
+
+    /// <summary>
+    /// [REMAKE] Offenes Fenster und laufenden Kauf nach einem Wechsel des Spielstandobjekts (Rücksprung der Session) neu auflösen; was
+    /// es im neuen Stand nicht gibt, schließt. Vor jeder Eingabe und jedem Bild; ändert nur den Bildschirm.
+    /// </summary>
+    private void Reattach(GameView view)
+    {
+        if (view.Version == _version)
+            return;
+        _version = view.Version;
+        if (_dialog is { } dialog && (view.GameOrNull is not { } game || !dialog.Reattach(game)))
+            _dialog = null;
+        if (_purchase is { } purchase && (_purchase = view.GameOrNull?.Find(purchase)) is null)
+            _contract = null;
+    }
 
     // A731: Öffnen ändert keinen Zustand; das Angebotsfenster erscheint erst beim Anklicken (OpenBid, Datei 0x47347).
     private void OpenBid(GameActions actions, TransferBid bid)
@@ -116,6 +133,7 @@ public sealed class TransferScreen : Screen
     {
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
+        Reattach(actions.View);
         TrackHoverEntry();
         if (_message.Update(input))
         {
@@ -332,9 +350,9 @@ public sealed class TransferScreen : Screen
     private void OpenContract(TransferPurchase purchase)
     {
         _purchase = purchase;
-        // Die Abfragen des Dialogs lesen den Spielstand bei jedem Aufruf neu (nur lesen, keine Aktion).
+        // Die Abfragen des Dialogs lesen Spielstand und Kauf bei jedem Aufruf neu (nur lesen, keine Aktion).
         _contract = new ContractDialog(purchase.Player, ContractDialog.Top, purchase.Years, purchase.Salary, insurance: 0,
-            () => Contracts.InsuranceOffer(Host.View.Game, purchase), years => Contracts.DemandAfterYears(Host.View.Game, purchase, years),
+            () => Contracts.InsuranceOffer(Host.View.Game, _purchase!), years => Contracts.DemandAfterYears(Host.View.Game, _purchase!, years),
             () => null);
     }
 
@@ -388,6 +406,7 @@ public sealed class TransferScreen : Screen
 
     public override void Draw(Surface s, GameView view)
     {
+        Reattach(view);
         var mini = Assets.Mini;
         var game = view.Game;
         var club = TeamUi.OwnClub(view);

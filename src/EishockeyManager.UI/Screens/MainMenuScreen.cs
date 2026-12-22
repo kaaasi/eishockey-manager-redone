@@ -95,8 +95,11 @@ public sealed class MainMenuScreen : Screen
 
     public MainMenuScreen(ScreenHost host) : base(host) { }
 
-    /// <summary>Zug, für den das Menü zuletzt aufgebaut wurde (unterscheidet ersten Aufbau und Rückkehr).</summary>
-    private (GameState Game, int Season, int Day, int Manager)? _builtTurn;
+    /// <summary>
+    /// Zug, für den das Menü zuletzt aufgebaut wurde (unterscheidet ersten Aufbau und Rückkehr); nach einem Rücksprung der Session
+    /// derselbe (<see cref="ScreenHost.GameKey"/>).
+    /// </summary>
+    private ((GameSession? Session, int Replacements) Game, int Season, int Day, int Manager)? _builtTurn;
 
     /// <summary>
     /// Das Hauptmenü wird aufgebaut (erster Aufbau eines Zugs oder Rückkehr aus einem Unterbildschirm): Ereignis
@@ -118,7 +121,7 @@ public sealed class MainMenuScreen : Screen
             _newsBar = false;
             return;
         }
-        var turn = (game, game.Season, game.Day, game.CurrentManager);
+        var turn = (Host.GameKey, game.Season, game.Day, game.CurrentManager);
         var isReturn = _builtTurn == turn;
         _builtTurn = turn;
         _newsBar = game.OnMainMenu(game.ActiveManager, isReturn);

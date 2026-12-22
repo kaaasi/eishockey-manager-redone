@@ -139,6 +139,12 @@ public sealed class ScreenHost
     public void Exit() => ExitRequested = true;
 
     /// <summary>
+    /// [REMAKE] Vergleichsschlüssel des laufenden Spiels: gleich, solange dieselbe Session denselben Spielstand weiterführt – auch nach
+    /// einem Rücksprung (neues Objekt, gleicher Stand); anders nach Laden, Import und neuem Spiel (<see cref="GameSession.Replacements"/>).
+    /// </summary>
+    internal (GameSession? Session, int Replacements) GameKey => (Session, Session?.Replacements ?? 0);
+
+    /// <summary>
     /// Eingaben eines Frames an den aktiven Bildschirm. [REMAKE] Wirft der Bildschirm, während ein Live-Tag an einem Halt wartet (etwa
     /// eine Aktion eines Eingriffsbildschirms ohne <c>LiveIntervention.Act</c>), bricht der Host den Tag ab
     /// (<see cref="LiveRun.Abort"/>: Stand vor dem Tag) und wirft weiter; sonst bliebe ein Teilzustand in der offenen Transaktion stehen.
@@ -151,11 +157,31 @@ public sealed class ScreenHost
         }
         catch
         {
-            if (Session?.CurrentLive is { Completed: false } run)
-                run.Abort();
+            AbortLiveDay();
             throw;
         }
     }
 
-    public void Draw(Surface surface) => Current?.Draw(surface, View);
+    /// <summary>
+    /// Zeichnet den aktiven Bildschirm. [REMAKE] Wirft er, während ein Live-Tag an einem Halt wartet, endet der Tag wie in
+    /// <see cref="Update"/>.
+    /// </summary>
+    public void Draw(Surface surface)
+    {
+        try
+        {
+            Current?.Draw(surface, View);
+        }
+        catch
+        {
+            AbortLiveDay();
+            throw;
+        }
+    }
+
+    private void AbortLiveDay()
+    {
+        if (Session?.CurrentLive is { Completed: false } run)
+            run.Abort();
+    }
 }
