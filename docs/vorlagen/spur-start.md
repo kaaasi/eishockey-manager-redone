@@ -31,7 +31,8 @@ nie; fehlen Daten oder Bilder, im PR melden – ablegen nur Leitstelle, Nutzer o
 > `gh api`); Link im Code-PR; nichts davon ins Code-Repo (Regel 2.1). Besonderheiten: `<nur falls nötig>`
 
 Lokale Sessions sind die Ausnahme zu „Spuren schreiben nie ins Referenz-Repo“: sie legen Daten selbst ab und mergen sie (Nutzer
-08.12.2026). Name jeder Session, jedes Laufs und jeder Spur: `EM R<runde> <Name>` (Nutzer 10.12.2026).
+08.12.2026). DOSBox-Verläufe: alle Tage mitschneiden, nicht nur die gefragten (Nutzer 22.12.2026). Name jeder
+Session, jedes Laufs und jeder Spur: `EM R<runde> <Name>` (Nutzer 10.12.2026).
 
 **Einzelner Folgeteil ohne Fortsetzung:** wie „Geplanter Lauf mit Teilen“, aber statt „Teile und Fortsetzung … (höchstens 3 je
 Spur);“ der Satz „Teile nach Abschnitt ‚Teile und Fortsetzung‘; nur Teil <n>, keine Fortsetzung;“ – es gilt „Teile und
@@ -66,6 +67,8 @@ der eigenen Migration auf die nächste freie Nummer setzen.
    Geld oder Saisonwechsel berührt sind. **Fremde Tests (R15-E2 = C):** bricht die eigene Verhaltensänderung einen fremden Test,
    darf die Spur ihn anpassen – je Test Begründung (Fundstelle) und Rückschaltprobe im PR (alter Code + neuer Test → rot).
 5. Vor jedem Push: `git fetch origin && git rebase origin/main`, `tools/pruefen.sh --schnell` (`AGENTS.md` §5).
+   Zählbare Abnahmen („jede Aktion …“) mit Test oder Skript belegen, Soll- und Ist-Zahl in den PR; jede Abweichung im Ergebnis ist
+   erklärt oder ein Issue. Fehler des Originals: `AGENTS.md` 2.9.
 6. Fertig: Beschreibung nach `.github/pull_request_template.md`, Draft aufheben, Status im eigenen Abschnitt von
    `docs/arbeitspakete.md`. Mehrere kleine PRs sind besser als ein großer.
 7. **Immer zum Schluss** (fertig wie unterbrochen): Übergabekommentar nach `docs/handoffs/VORLAGE.md` (`Bearbeiter: frei`).
@@ -80,7 +83,8 @@ oder einen einzelnen Folgeteil nennt (dann ohne Schritt 5).
    n von 3“ (nennt der Startaufruf einen anderen Zähler, gilt der höhere). Bearbeiter ≠ `frei` ohne Übergabekommentar **nach**
    dessen letztem Bearbeiter- oder Übernahme-Eintrag (abgebrochener oder laufender Lauf): nichts am Branch ändern, nur Label
    `spur-wartet` und Hinweiskommentar – **ohne** Übergabe und **ohne** `Bearbeiter: frei` –, keine Fortsetzung, Lauf beenden; der
-   Hinweis ersetzt Ablauf Schritt 7.
+   Hinweis ersetzt Ablauf Schritt 7. Ausnahme „Vorab angelegt“ im Startaufruf: dann ohne Label und Kommentar beenden
+   (`docs/prozess/anhang.md` F).
 2. **Ein Branch, ein PR (ab Runde 15):** Teil 1 legt `paket/<spur>` von aktuellem `main` an und öffnet den Draft-PR (Base `main`)
    mit der Teilliste als Aufgabenliste. Jeder Teil sind Commits auf diesem Branch; eine Fortsetzung übernimmt ihn nach der
    Übergabe (Übernahmekommentar, `zusammenarbeit.md` §3) – nacheinander, nie gleichzeitig. Vor dem Push auf `origin/main`

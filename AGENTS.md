@@ -33,6 +33,11 @@ danach Erweiterungen. **Sprache:** Deutsch in Doku, Kommentaren und Commit-Nachr
    keine Projektrunden („seit Runde 27“). Kommentare sagen, was das Original tut und warum der Code es so macht (Fundstelle em.exe);
    die Geschichte steht in Git und PR. Bleiben dürfen die Marken aus Nr. 7, IDs der Markerliste (z. B. A667), Spielrunden eines
    Wettbewerbs und Adressen („Runde 0x5CF3“). `tools/pruefen.sh` prüft das mit `tools/kommentarpruefung.py`.
+9. **Fehler des Originals (Nutzer 22.12.2026):** Eindeutige Fehler werden behoben, nicht nachgebaut – Geld oder Werte aus dem Nichts
+   (z. B. Etat bei jedem Laden), Datenverlust, Absturz oder Hänger. Voraussetzung ist der Beleg am Original; im Code
+   `[ABWEICHUNG]`, im PR unter „Fehler des Originals behoben“. **Zweifelsfälle** (Eigenheit oder Fehler?) entscheidet der Nutzer: bis
+   dahin wie im Original, Frage in die Übergabe. „Wie im Original“ in einem Plan hebt diese Regel nicht auf; frühere Entscheidungen
+   des Nutzers bleiben.
 
 ## 3. Einrichtung
 

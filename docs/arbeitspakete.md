@@ -17,7 +17,8 @@ Runde 33 abgeschlossen am 22.12.2026: [archiv/runde-33.md](archiv/runde-33.md). 
 Varianten in #1386). **Vorschlag der Leitstelle Runde 33, Umfang entscheidet der Nutzer im Plan:** vor dem Umbau die Restbefunde –
 Verlauf FILE84 (#1379 Saisonschleife je Manager, #1380, #1381, #1382), WM-Kader (#1390 und #1394 zusammen, #1391, #1392) und die
 gesammelten P3 (#1361 samt Gesamtreview Runde 33, #1350). #1382 und #1392 brauchen je einen DOSBox-Mitschnitt (lokal JK-NUC6CAY).
-P5 läuft nicht parallel zu Spuren, die dieselben Dateien berühren.
+P5 läuft nicht parallel zu Spuren, die dieselben Dateien berühren. Vorschlag zur Folge (Lehren Runde 33): Welle 1 Restbefunde mit
+beiden Mitschnitten und dem automatischen Nachweis „Verhalten unverändert“ (FILE52, Bildschirmfotos, Rundreise), danach nur P5.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
