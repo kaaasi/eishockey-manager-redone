@@ -52,6 +52,7 @@ public sealed class VerlaufFile84NachrichtenTests
     internal static GameState PlayDay(string file)
     {
         using var stockDay = GameState.StockDayPerManager();
+        using var listRounds = TransferMarket.OriginalListRounds();
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/" + file))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

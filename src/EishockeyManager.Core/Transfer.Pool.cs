@@ -289,8 +289,8 @@ public static class TransferPoolRules
 
     /// <summary>
     /// Liga, aus der <see cref="StandIn"/> den Ersatzverein zieht. [ORIGINAL] Datei 0x49683–0x496B5: erste Liga l mit Start
-    /// DGROUP 0x7C0[l] ≤ Satz &lt; Start + 12 (0x7B1), also die heutige Liga des Vereins; ohne Liga (Land des Bundestrainers) 2. Die
-    /// Suche läuft im Schleifenzähler [bp−2] des Listenwechsels (<see cref="TransferMarket.ChangeList"/>).
+    /// DGROUP 0x7C0[l] ≤ Satz &lt; Start + 12 (0x7B1), also die heutige Liga des Vereins; ohne Liga (Land des Bundestrainers) 2. Im
+    /// Original läuft die Suche im Schleifenzähler [bp−2] des Listenwechsels, im Spiel nicht (<see cref="TransferMarket.ChangeList"/>).
     /// </summary>
     public static League StandInLeague(Club club) => club.League ?? League.Oberliga;
 }
@@ -882,8 +882,8 @@ public sealed partial class TransferMarket
         var rounds = 0;
         for (var j = 0; j < n; j++)
         {
-            // [REMAKE] Hängeschutz: Gehören alle freien Poolspieler Managervereinen, setzt jeder Durchgang den Zähler zurück (siehe
-            // unten) und die Schleife des Originals endet nie; nur synthetisch denkbar.
+            // [REMAKE] Hängeschutz für den Vergleichsschalter: Gehören alle freien Poolspieler Managervereinen, setzt jeder Durchgang den
+            // Zähler zurück (siehe unten) und die Schleife des Originals endet nie; nur synthetisch denkbar.
             if (++rounds > MaxListChangeRounds)
                 return;
             var cx = TransferRules.Random16(random, 0, TransferPoolRules.MarketSlots - 1);
@@ -911,9 +911,12 @@ public sealed partial class TransferMarket
             {
                 var league = TransferPoolRules.StandInLeague(game.Clubs[slot.Club]);
                 stand = TransferPoolRules.StandIn(slot.Club, league, game.LeagueSlots(league), c => HasManagerField(game, game.Clubs[c]), random);
-                // [ORIGINAL] Datei 0x49683–0x496B5: Die Ligasuche überschreibt den Schleifenzähler [bp−2]; danach geht es mit
-                // Durchgang Liga + 1 weiter (inc, Datei 0x49807), der Listenwechsel zieht also meist mehr Spieler.
-                j = (int)league;
+                // [ABWEICHUNG] Die Ligasuche des Originals (Datei 0x49683–0x496B5) überschreibt den Schleifenzähler [bp−2]; danach geht
+                // es dort mit Durchgang Liga + 1 weiter (inc, Datei 0x49807), der Listenwechsel tauscht also meist mehr Spieler und
+                // endet nie, wenn alle freien Poolspieler Managervereinen gehören. Das ist ein Fehler des Originals: Hier bleibt der
+                // Zähler erhalten, nur der Vergleichsschalter rechnet wie das Original.
+                if (s_originalListRounds.Value)
+                    j = (int)league;
             }
             TransferPoolRules.RollMarketStrengths(p, game.Clubs[stand], random, game);
             TransferPoolRules.RollSlotFields(p, random);
@@ -941,6 +944,38 @@ public sealed partial class TransferMarket
                 SlotGames = MarketSlotGames(p),
             });
         }
+    }
+
+    private static readonly AsyncLocal<bool> s_originalListRounds = new();
+
+    /// <summary>
+    /// [REMAKE] Vergleichsschalter „Durchgangszähler des Listenwechsels wie im Original“ für Verlaufsvergleich (Szenario
+    /// <c>verlauf-tag</c>) und Tests; im Spiel aus. Bis zum Ende des Bereichs überschreibt die Ligasuche des Ersatzvereins den Zähler
+    /// (Datei 0x49683–0x496B5, <see cref="ChangeList"/>), damit die Zugfolge mit dem Original vergleichbar bleibt. Er gilt für den laufenden
+    /// Ablauf (<see cref="AsyncLocal{T}"/>), ist kein Spielstandsfeld und hat keine Einstellung im Spiel.
+    /// </summary>
+    public static ListRoundScope OriginalListRounds()
+    {
+        var previous = s_originalListRounds.Value;
+        s_originalListRounds.Value = true;
+        return new ListRoundScope(previous);
+    }
+
+    /// <summary>Gilt der Vergleichsschalter im laufenden Ablauf?</summary>
+    public static bool IsOriginalListRounds => s_originalListRounds.Value;
+
+    /// <summary>
+    /// Ende des Bereichs aus <see cref="OriginalListRounds"/>. Ein bedingter Bereich nimmt <c>ListRoundScope?</c> mit <c>null</c>, nicht
+    /// <c>default</c>.
+    /// </summary>
+    public readonly struct ListRoundScope : IDisposable
+    {
+        private readonly bool _previous;
+
+        internal ListRoundScope(bool previous) => _previous = previous;
+
+        /// <summary>Stellt den Zustand vor dem Bereich wieder her.</summary>
+        public void Dispose() => s_originalListRounds.Value = _previous;
     }
 
     /// <summary>

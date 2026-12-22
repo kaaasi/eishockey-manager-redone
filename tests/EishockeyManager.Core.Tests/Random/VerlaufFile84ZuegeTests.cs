@@ -28,6 +28,7 @@ public sealed class VerlaufFile84ZuegeTests
     {
         var original = BoersentagJeManagerTests.OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", first: 750);
         using var stockDay = GameState.StockDayPerManager();
+        using var listRounds = TransferMarket.OriginalListRounds();
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
@@ -64,6 +65,7 @@ public sealed class VerlaufFile84ZuegeTests
     {
         var original = BoersentagJeManagerTests.OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", first: 750);
         using var stockDay = GameState.StockDayPerManager();
+        using var listRounds = TransferMarket.OriginalListRounds();
         using var remnant = GameState.ChampionshipRemnant(1);
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),

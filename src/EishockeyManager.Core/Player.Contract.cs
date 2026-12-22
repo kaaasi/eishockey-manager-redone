@@ -205,6 +205,9 @@ public sealed partial class GameState
                 // 0x48:0x2BD4 kopiert alt → neu wie bei HOHENADL FILE44 Satz 4 Platz 5 → FILE46 Satz 0 Platz 11): Laufzeit (schon
                 // heruntergezählt, Datei 0x27500), Gehalt und Versicherung aus der Leihe, danach +0x0C = 0 (Leihe) und +0x18 &= 0x7F
                 // (Ruhestand-Ankündigung). Der Stammvertrag in PlayerLoan bleibt ungenutzt (Feld nur für ältere Spielstände).
+                // [ABWEICHUNG] Vor dem Löschen stellt das Original 0xA70E auf den Manager am Zug zurück (Datei 0x27630–0x27636), in dieser
+                // Schleife immer 0: Kehrt der Spieler zu Manager 1–3 zurück, trifft es den Platz gleicher Nummer im Satz von Manager 0
+                // (Datei 0x27639–0x27665), ein fremder Spieler. Das ist ein Fehler des Originals; hier gelten beide Vermerke dem Rückkehrer.
                 // [ORIGINAL] A629: Leihe zwischen Managern belegt mit FILE77 → FILE78 (file78_09/10): LOTH
                 // (Pool 100) zurück zu EV LANDSHUT auf Platz 21 hinter den letzten Stürmer, +0x0C = 0, Besitzer 0, Laufzeit 1,
                 // Verhandlung 8.174 DM (AbgleichDosbox22cTests.A629_LoanBetweenManagers_ReturnsToLender_LikeFile78).

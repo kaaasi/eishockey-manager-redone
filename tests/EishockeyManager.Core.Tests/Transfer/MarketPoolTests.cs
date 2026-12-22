@@ -245,15 +245,16 @@ public class MarketPoolTests
     }
 
     /// <summary>
-    /// [ORIGINAL] 0x494EF: Die Suche nach der Liga des Ersatzvereins (Datei 0x49683–0x496B5) benutzt den Schleifenzähler [bp−2] des
-    /// Füllens mit; nach einem Poolspieler eines Managervereins der Liga l geht es mit Durchgang l + 1 weiter (Datei 0x49807). Aufbau:
-    /// Der im Durchgang <paramref name="round"/> gezogene Poolspieler bekommt den Managerverein; vorher blieb es bei n Durchgängen.
+    /// 0x494EF: Die Suche nach der Liga des Ersatzvereins (Datei 0x49683–0x496B5) benutzt im Original den Schleifenzähler [bp−2] des
+    /// Füllens mit; nach einem Poolspieler eines Managervereins der Liga l geht es mit Durchgang l + 1 weiter (Datei 0x49807).
+    /// [ABWEICHUNG] Im Spiel bleibt der Zähler erhalten: immer n Durchgänge. Der Ersatzverein wird in beiden Fällen gleich gezogen; bis
+    /// zum Ende des Durchgangs <paramref name="round"/>, dessen Poolspieler den Managerverein bekommt, sind alle Züge gleich.
     /// </summary>
     [Theory]
     [InlineData(0)]
     [InlineData(5)]
     [InlineData(9)]
-    public void ChangeList_ManagedPoolClub_RestartsRoundCounterAtLeague(int round)
+    public void ChangeList_ManagedPoolClub_KeepsRoundCounter_OriginalOnlyWithSwitch(int round)
     {
         const int seed = 77;
         var probe = TestGames.Create(5);
@@ -270,18 +271,46 @@ public class MarketPoolTests
                 else if ((e.Low, e.High) is (45, 55))
                     picks.Add(index);
         }
-
-        var game = TestGames.Create(5);
-        var managed = game.ActiveManager.ClubIndex;
-        var league = (int)game.Clubs[managed].League!.Value;
-        Assert.DoesNotContain(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
         Assert.Single(picks, p => p == picks[round]); // Vorbedingung: im Lauf nur einmal gezogen
-        game.TransferMarket.Pool[picks[round] - 1].Club = managed;
-        using var draws = Draws.Record();
-        game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(seed));
 
-        Assert.Contains(draws.Entries, e => (e.Low, e.High) == (12 * league, 12 * league + 11)); // Ersatzverein gezogen
-        Assert.Equal(round + 1 + TransferPoolRules.MarketSlots - (league + 1), Rounds(draws));
+        var inGame = Run(original: false, out var league);
+        var original = Run(original: true, out _);
+
+        Assert.Equal(TransferPoolRules.MarketSlots, inGame.Count(e => (e.Low, e.High) == (0, 9)));
+        Assert.Equal(round + 1 + TransferPoolRules.MarketSlots - (league + 1), original.Count(e => (e.Low, e.High) == (0, 9)));
+        var standIn = inGame.FindIndex(e => (e.Low, e.High) == (12 * league, 12 * league + 11));
+        Assert.True(standIn >= 0, "kein Ersatzverein gezogen");
+        var common = inGame.Zip(original).TakeWhile(e => e.First == e.Second).Count();
+        Assert.True(common > standIn, $"Züge nur bis {common} gleich, Ersatzverein an Zug {standIn}");
+        if (round == TransferPoolRules.MarketSlots - 1)
+            Assert.Equal(inGame.Count, common); // der letzte Durchgang endet, im Original folgen weitere
+
+        List<(int Low, int High, int Value)> Run(bool original, out int clubLeague)
+        {
+            var game = TestGames.Create(5);
+            var managed = game.ActiveManager.ClubIndex;
+            clubLeague = (int)game.Clubs[managed].League!.Value;
+            Assert.DoesNotContain(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
+            game.TransferMarket.Pool[picks[round] - 1].Club = managed;
+            using TransferMarket.ListRoundScope? scope = original ? TransferMarket.OriginalListRounds() : null;
+            using var draws = Draws.Record();
+            game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(seed));
+            return draws.Entries.Select(e => (e.Low, e.High, e.Value)).ToList();
+        }
+    }
+
+    /// <summary>[REMAKE] Der Vergleichsschalter gilt nur in seinem Bereich, auch verschachtelt.</summary>
+    [Fact]
+    public void OriginalListRounds_NurImBereich()
+    {
+        Assert.False(TransferMarket.IsOriginalListRounds);
+        using (TransferMarket.OriginalListRounds())
+        {
+            using (TransferMarket.OriginalListRounds())
+                Assert.True(TransferMarket.IsOriginalListRounds);
+            Assert.True(TransferMarket.IsOriginalListRounds);
+        }
+        Assert.False(TransferMarket.IsOriginalListRounds);
     }
 
     /// <summary>
@@ -289,7 +318,7 @@ public class MarketPoolTests
     /// 7919 · <paramref name="k"/>: Marktliste (Poolindizes), Durchgänge und rand danach. Die Liga des Ersatzvereins folgt dem
     /// heutigen Vereinssatz (FILE84: Satz 8, FILE85: Satz 8, FILE21: Satz 5, je Bundesliga; FILE78: Satz 18, 2. Liga); das Land des
     /// Bundestrainers (FILE18: Satz 54, FILE54: Satz 53, Modus „nur Weltkugel“) hat Vereinsfeld +0x16 = 6 und zählt wie ein Managerverein
-    /// mit Liga 2 (Datei 0x496AF–0x496B5).
+    /// mit Liga 2 (Datei 0x496AF–0x496B5). Mit dem Vergleichsschalter <see cref="TransferMarket.OriginalListRounds"/>.
     /// </summary>
     [GameDataTheory]
     [InlineData("verlauf/file84/TAG04.HOK", 1, new[] { 20, 78, 61, 36, 83, 62, 186, 193, 160 }, 18, 0x43406FF1u)]
@@ -307,7 +336,8 @@ public class MarketPoolTests
         using var log = Draws.Record();
         var market = game.TransferMarket;
 
-        market.ChangeList(game, game.OriginalRandom);
+        using (TransferMarket.OriginalListRounds())
+            market.ChangeList(game, game.OriginalRandom);
 
         Assert.Equal(list, market.Listings.Select(l => market.Pool.ToList().FindIndex(s => s.Player == l.Player) + 1));
         Assert.Equal(rounds, Rounds(log));

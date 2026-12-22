@@ -47,6 +47,8 @@ public sealed partial class TransferMarket
     /// (HOHENADL, Platz 11 vor dem ersten Stürmer). Gerufen aus der ersten Poolschleife (<see cref="GameState.EndSquadSeason"/>) in
     /// Poolfolge zusammen mit den Leihen, nach Altern und Laufzeit − 1 und vor dem Löschen der Saisonzähler (Datei 0x27A0C). Der
     /// neue Platz zieht Belastung und Tendenz (0x42CB1); die Kopie des Markt-Platzes überschreibt sie.
+    /// [ABWEICHUNG] +0x0C und +0x18 löscht das Original im Satz von Manager 0 (0xA70E zurückgestellt, Datei 0x27630–0x27665), bei
+    /// Rückkehr zu Manager 1–3 also am falschen Spieler; das Remake löscht sie am Rückkehrer (<see cref="GameState.EndSquadSeason"/>).
     /// A706: [ORIGINAL] Die Rückkehr prüft den Besitz nicht: 0x42CB1 überspringt die Zählung 0x3CCEB, wenn Pool +0x1D der
     /// Managerverein ist (Datei 0x42CF7–0x42D1C), und die Rückgabe von 0x27578 wird nicht geprüft. Die Platzsuche läuft über
     /// die ersten 29 Plätze (Grenze 0x1D, Datei 0x42D55–0x42DA1); ab dem gefundenen Platz rücken die Plätze bis Index 29, dem 30.

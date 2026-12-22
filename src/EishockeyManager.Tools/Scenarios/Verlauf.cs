@@ -45,6 +45,11 @@ namespace EishockeyManager.Tools.Scenarios;
 /// <see cref="GameOptions.ManagerDayMinuteLoop"/>, wie im Original Datei 0x36FEA–0x37028); im Spiel ist sie in der Vorgabe aus.
 /// <c>EM_VERLAUF_PAARUNG_SPIEL=1</c> lässt sie aus. <c>tag.ems</c> trägt wieder die geladene Einstellung.
 /// </para>
+/// <para>
+/// Der Listenwechsel zählt seine Durchgänge wie das Original: Die Ligasuche des Ersatzvereins überschreibt den Zähler (Datei
+/// 0x49683–0x496B5, Vergleichsschalter <see cref="TransferMarket.OriginalListRounds"/>). <c>EM_VERLAUF_LISTENWECHSEL_SPIEL=1</c> behält
+/// ihn wie das Spiel.
+/// </para>
 /// </summary>
 internal static class Verlauf
 {
@@ -75,6 +80,8 @@ internal static class Verlauf
         using GameState.ChampionshipRemnantScope? remnant = Environment.GetEnvironmentVariable("EM_VERLAUF_MEISTERREST") is { Length: > 0 } rest
             ? GameState.ChampionshipRemnant([.. rest.Split(',').Select(m => int.Parse(m, CultureInfo.InvariantCulture))])
             : null;
+        using TransferMarket.ListRoundScope? listRounds =
+            Count("EM_VERLAUF_LISTENWECHSEL_SPIEL") == 0 ? TransferMarket.OriginalListRounds() : null;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));
