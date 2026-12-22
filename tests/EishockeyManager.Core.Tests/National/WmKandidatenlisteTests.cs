@@ -181,6 +181,49 @@ public sealed class WmKandidatenlisteTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Spielstart 0x5AF50: Ein gezogener Name auf einem leeren Kaderplatz (Datei 0x5B1AB) bringt das Ausländer-Byte nicht mit,
+    /// auch nicht im Managerkader. Am ersten Saisonwechsel danach bekommen die freien Plätze das Byte ihres Namens (Datei 0x5AED6).
+    /// </summary>
+    [GameDataFact]
+    public void Spielstart_GezogeneNamenOhneKennung_ErsterSaisonwechselMitKennung()
+    {
+        var names = DatabaseForeigners();
+        var database = ClubDatabase.Load(TestGameData.Load());
+        GameState Start(int seed)
+        {
+            var setup = new GameSetup();
+            Assert.True(setup.ToggleClubCompetitions()); // Modus „nur Weltkugel“
+            setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
+            return NewGame.Create(database, setup, seed);
+        }
+
+        var drawn = 0;
+        for (var seed = 1; seed <= 30; seed++)
+        {
+            var game = Start(seed);
+            var club = game.Clubs[game.Managers[0].ClubIndex];
+            var own = database[ClubIdentity.Of(database, club)].Players.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+            foreach (var p in club.Players.Where(p => names.Contains(p.Name)))
+            {
+                Assert.Equal(own.Contains(p.Name), p.IsForeigner);
+                drawn += own.Contains(p.Name) ? 0 : 1;
+            }
+        }
+        Assert.True(drawn > 0, "kein gezogener Ausländername im Managerkader");
+
+        var next = Start(1);
+        for (var step = 0; next.Phase != SeasonPhase.SeasonOver; step++)
+        {
+            Assert.True(step < 400, "Saisonende nicht erreicht");
+            next.Continue();
+        }
+        next.StartNextSeason();
+        var free = next.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
+        Assert.Contains(free, s => s.Player.IsForeigner);
+        Assert.All(free, s => Assert.Equal(names.Contains(s.Player.Name), s.Player.IsForeigner));
+    }
+
+    /// <summary>
     /// [ORIGINAL] Saisonwechsel 0x5ACA0: Danach trägt jeder freie Platz das Ausländer-Byte seines Namens (FILE78, TAG07), Managerplätze
     /// behalten ihres. Vier Wechsel im Modus „nur Weltkugel“ und in der Liga, mit Sichern und Laden dazwischen.
     /// </summary>
