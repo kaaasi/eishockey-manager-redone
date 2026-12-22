@@ -282,8 +282,8 @@ public sealed class DayZeroAndTurnTests
             coach.AutoFormation();
             Assert.NotNull(coach.Formation[LineupSlot.Goalkeeper]);
             coach.Formation.Clear(LineupSlot.Goalkeeper); // Störung ohne Abschalten der Einstellung
-            var method = typeof(GameState).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
-            method.Invoke(game, method.GetParameters().Length == 1 ? [eventDay] : []);
+            var method = (name == "OnDayNationalTeam" ? typeof(NationalModule) : typeof(GameState)).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
+            method.Invoke(name == "OnDayNationalTeam" ? game.National : game, method.GetParameters().Length == 1 ? [eventDay] : []);
             if (restores)
                 Assert.NotNull(coach.Formation[LineupSlot.Goalkeeper]);
             else
