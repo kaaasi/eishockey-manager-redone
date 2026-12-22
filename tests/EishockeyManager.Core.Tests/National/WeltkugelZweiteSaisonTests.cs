@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests.National;
 /// <summary>
 /// Modus „nur Weltkugel“ ab der zweiten Saison gegen den Verlauf des Originals (Referenz-Repo
 /// <c>original/spielstaende/verlauf/file80-weltkugel/</c>): Der Saisonwechsel leert den WM-Kader, „Tag weiter“ wird mit weniger als
-/// 10 Spielern abgewiesen, und jedes Laden bucht den Etat.
+/// 10 Spielern abgewiesen. Der Etat wird genau einmal je Ernennung gebucht, anders als im Original nicht bei jedem Laden.
 /// </summary>
 public sealed class WeltkugelZweiteSaisonTests
 {
@@ -56,13 +56,15 @@ public sealed class WeltkugelZweiteSaisonTests
 
     /// <summary>
     /// [ORIGINAL] TAG07 laden, „Tag weiter“, sichern ergibt TAG08: Der Tag wird abgewiesen, nur der Etat des Ladens ist gebucht.
-    /// Ebenso TAG08 → TAG09 und TAG09 → TAG10. Export des Remakes ohne abweichendes Feld.
+    /// Ebenso TAG08 → TAG09 und TAG09 → TAG10. [ABWEICHUNG] Das Remake bucht den Etat beim Laden nicht
+    /// (<see cref="GameState.ReappointNationalCoachAfterLoad"/>): Das Konto von Satz 5 liegt um genau einen Etat (1.500.000 Drittel-DM)
+    /// unter dem Original. Ausgenommen ist nur dieses Feld, alle übrigen sind gleich.
     /// </summary>
     [GameDataTheory]
     [InlineData("TAG07.HOK", "TAG08.HOK")]
     [InlineData("TAG08.HOK", "TAG09.HOK")]
     [InlineData("TAG09.HOK", "TAG10.HOK")]
-    public void LadenUndAbgewiesenerTag_FeldgleichZumOriginal(string from, string to)
+    public void LadenUndAbgewiesenerTag_FeldgleichBisAufDenEtat(string from, string to)
     {
         var session = new GameSession(Import(from));
         var state = session.Game.OriginalRandom.Capture();
@@ -79,7 +81,10 @@ public sealed class WeltkugelZweiteSaisonTests
         var original = File.ReadAllBytes(TransferOriginalTests.OriginalSave("verlauf/file80-weltkugel/" + to));
         var export = OriginalExport.Export(session.Game, OriginalExportTests.RawDatabase());
         var differences = HokDiff.Compare(original, OriginalSaveGame.Read(original), export, OriginalSaveGame.Read(export));
-        Assert.True(differences.Count == 0, string.Join("\n", differences.Take(20)));
+        var account = Assert.Single(differences, d => d.Block == "965B" && d.Record == OriginalImport.NationalRecord);
+        Assert.Equal("Konto (Drittel-DM)", account.Field?.Name);
+        Assert.Equal(3 * NationalCoach.FirstBudget, BitConverter.ToInt32(account.A) - BitConverter.ToInt32(account.B));
+        Assert.True(differences.Count == 1, string.Join("\n", differences.Take(20)));
     }
 
     /// <summary>[ORIGINAL] <c>cmp al,0xA</c> (Datei 0x454D6): 9 Spieler werden abgewiesen, 10 nicht; „auto“ füllt 29 Plätze.</summary>
@@ -131,27 +136,83 @@ public sealed class WeltkugelZweiteSaisonTests
             }).ToList();
     }
 
-    // ---- (3) Etat beim Laden --------------------------------------------------------------------------------------
+    // ---- (3) Etat genau einmal je Ernennung ------------------------------------------------------------------------
+
+    private static int Budgets(GameState game) => game.NationalBookings.Count(b => b.Kind == NationalBookingKind.Budget);
+
+    /// <summary>Laden eines Remake-Spielstands wie im Dialog „Laden“ (<c>SaveLoadScreen</c>).</summary>
+    private static GameState Reload(GameState game)
+    {
+        var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
+        loaded.ReappointNationalCoachAfterLoad();
+        return loaded;
+    }
+
+    private static GameState Reimport(GameState game, Action<OriginalSaveGame>? change = null)
+    {
+        var save = OriginalSaveGame.Read(OriginalExport.Export(game, OriginalExportTests.RawDatabase()));
+        change?.Invoke(save);
+        return GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
+    }
 
     /// <summary>
-    /// [ORIGINAL] Konto von Satz 5 (DGROUP 0xA055) nach dem Laden: gesicherter Stand + 1.500.000 Drittel-DM (Datei 0x43B09 →
-    /// 0x554A6), gemessen für TAG07 (19.200.000) und TAG08 (20.700.000), sonst aus der Folge der Stände.
+    /// [ABWEICHUNG] Der Import übernimmt das Konto von Satz 5 (DGROUP 0xA055), wie es gesichert ist; das Original schreibt bei jedem
+    /// Laden 1.500.000 Drittel-DM gut (Datei 0x43B09 → 0x554A6, gemessen für TAG07 und TAG08). Mehrmals exportieren und importieren
+    /// ändert das Konto nicht.
     /// </summary>
     [GameDataTheory]
-    [InlineData("TAG00.HOK", 2_500_000)]
-    [InlineData("TAG06.HOK", 5_500_000)]
-    [InlineData("TAG07.HOK", 6_400_000)]
-    [InlineData("TAG08.HOK", 6_900_000)]
-    [InlineData("TAG09.HOK", 7_400_000)]
-    public void Laden_BuchtDenEtat(string file, long account)
+    [InlineData("TAG00.HOK", 2_000_000)]
+    [InlineData("TAG06.HOK", 5_000_000)]
+    [InlineData("TAG07.HOK", 5_900_000)]
+    [InlineData("TAG08.HOK", 6_400_000)]
+    [InlineData("TAG09.HOK", 6_900_000)]
+    public void HokMehrmalsImportieren_KontoUnveraendert(string file, long account)
     {
         var saved = Import(file, resumeTurn: false);
-        Assert.Equal(account - NationalCoach.FirstBudget, saved.NationalAccount); // Stand des HOK ohne den Weg des Ladens
+        Assert.Equal(account, saved.NationalAccount);
 
         var game = Import(file);
+        for (var load = 0; load < 3; load++)
+        {
+            Assert.Equal(account, game.NationalAccount);
+            Assert.Equal(0, Budgets(game));
+            Assert.Equal(saved.NationalCoach!.Squad.Count, game.NationalCoach!.Squad.Count); // der Kader bleibt
+            game = Reimport(game);
+        }
         Assert.Equal(account, game.NationalAccount);
-        Assert.Equal(new NationalBooking(game.Season, NationalBookingKind.Budget, NationalCoach.FirstBudget), game.NationalBookings[^1]);
-        Assert.Equal(saved.NationalCoach!.Squad.Count, game.NationalCoach!.Squad.Count); // der Kader bleibt
+    }
+
+    /// <summary>[ABWEICHUNG] Speichern und Laden eines Remake-Spielstands ändert das Nationalkonto nicht, auch nicht mehrmals.</summary>
+    [Fact]
+    public void EmsMehrmalsLaden_KontoUnveraendert()
+    {
+        var game = GameModeTests.Create(7, false, true, 2);
+        game.Continue();
+        Assert.Equal(1, Budgets(game)); // die Ernennung selbst bucht
+        for (var load = 0; load < 3; load++)
+        {
+            game = Reload(game);
+            Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+            Assert.Equal(1, Budgets(game));
+        }
+    }
+
+    /// <summary>
+    /// Modus 1, gesichert vor dem Sprung zum ersten WM-Tag: Die Ernennung steht im geladenen Stand noch aus und bucht den Etat danach
+    /// genau einmal.
+    /// </summary>
+    [Fact]
+    public void Ems_VorDerErnennungGesichert_BuchtDanachEinmal()
+    {
+        var game = Reload(Reload(GameModeTests.Create(7, false, true, 2)));
+        Assert.Null(game.NationalCoach);
+        Assert.Equal(0, game.NationalAccount);
+
+        game.Continue();
+
+        Assert.NotNull(game.NationalCoach);
+        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+        Assert.Equal(1, Budgets(Reload(game)));
     }
 
     /// <summary>[ORIGINAL] Nur der Modus 1 läuft beim Laden über die Ernennung (Datei 0x54CEE–0x54CF3): Modus 4 bucht nichts.</summary>
@@ -165,6 +226,79 @@ public sealed class WeltkugelZweiteSaisonTests
         var saved = GameState.ImportOriginal(save, database, Seed, resumeTurn: false);
         Assert.False(saved.WorldOnly);
         Assert.Equal(saved.NationalAccount, GameState.ImportOriginal(save, database, Seed).NationalAccount);
+    }
+
+    /// <summary>Modus 4 im Menü des Markierungstags (14. April), Manager 1 ist nach dem 13. April zum Bundestrainer ernannt.</summary>
+    private static GameState MarkerDayWithCoach()
+    {
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "A", ClubIndex = 8 });
+        setup.Managers.Add(new ManagerSetup { Name = "B", ClubIndex = 2 });
+        var game = NewGame.Create(ClubDatabase.Parse(OriginalExportTests.RawDatabase()), setup, 3);
+        ManagedSquads.PlayAtTopStrength(game, 1);
+        NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+        Assert.NotNull(game.NationalCoach); // Vorbedingung: ein Managerverein unter den ersten fünf
+        Assert.Equal(1, Budgets(game));
+        return game;
+    }
+
+    /// <summary>
+    /// Modus 4, Laden am Markierungstag nach der Ernennung: Weder der Remake-Spielstand noch der HOK (Tageswechsel des Ladens,
+    /// <see cref="GameState.LoadCounterOffset"/>) buchen den Etat erneut, auch nicht nach dem folgenden „Tag weiter“.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Markierungstag_NachDerErnennungGeladen_KeinZweiterEtat(bool hok)
+    {
+        var game = MarkerDayWithCoach();
+        for (var load = 0; load < 2; load++)
+            game = hok ? Reimport(game) : Reload(game);
+        Assert.Equal(hok ? 2 : 0, game.LoadCounterOffset);
+        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+
+        PlayPastMarkerDay(game);
+
+        Assert.NotNull(game.NationalCoach);
+        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+    }
+
+    /// <summary>
+    /// Modus 4, HOK im Menü des Markierungstags: [ORIGINAL] Die Ernennung folgt erst nach dem Menü (Datei 0x55374–0x554CA), der
+    /// gesicherte Stand hat noch keinen Bundestrainer (Vereinssatz Deutschlands +0x16) und keinen Etat. Nach dem Laden wird er genau
+    /// einmal gebucht, auch wenn der Stand danach noch einmal geladen wird. Der Stand ist aus einem Export hergestellt, weil in den
+    /// Originalständen dieses Tags kein Managerverein unter den ersten fünf steht.
+    /// </summary>
+    [GameDataFact]
+    public void Markierungstag_VorDerErnennungGesichert_BuchtDanachEinmal()
+    {
+        var game = Reimport(MarkerDayWithCoach(), save =>
+        {
+            save.Block("far:9657")[save.Block("06AC")[0] * OriginalSaveGame.ClubRecordLength + 0x16] = 0;
+            save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x18F, 4).Clear();
+        });
+        Assert.Null(game.NationalCoach);
+        Assert.Equal(0, game.NationalAccount);
+        game = Reload(game);
+
+        PlayPastMarkerDay(game);
+
+        Assert.NotNull(game.NationalCoach);
+        Assert.Equal(1, Budgets(game));
+        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+        game = Reload(game);
+        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+    }
+
+    private static void PlayPastMarkerDay(GameState game)
+    {
+        for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
+        {
+            Assert.True(guard < 20, "Markierungstag nicht verlassen");
+            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
+                game.AutoNominate();
+            game.Continue();
+        }
     }
 
     /// <summary>
@@ -185,7 +319,7 @@ public sealed class WeltkugelZweiteSaisonTests
         Assert.True(game.WorldCupOptionBackup);
         Assert.True(game.Options.ShowWorldCup);
         Assert.Equal(GameState.WatchLive, game.Clubs[NationalTeams.Germany].WatchMode);
-        Assert.Equal(2, game.NationalBookings.Count(b => b.Kind == NationalBookingKind.Budget));
+        Assert.Equal(1, Budgets(game)); // [ABWEICHUNG] kein zweiter Etat
     }
 
     /// <summary>Der Rückfallpunkt der Session lädt einen Spielstand, ist aber kein Laden des Spielers: kein Etat.</summary>
@@ -204,7 +338,7 @@ public sealed class WeltkugelZweiteSaisonTests
 
     /// <summary>
     /// Vier Saisonwechsel im Modus 1 über die Session: jede Saison beginnt mit leerem Kader und abgewiesenem Tag, nach „auto“ läuft
-    /// die WM; je Saison genau ein Etat. <paramref name="reload"/>: dazu je Saison einmal laden, das bucht den Etat ein zweites Mal.
+    /// die WM; je Saison genau ein Etat. <paramref name="reload"/>: dazu je Saison zweimal laden, das bucht nichts.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -222,16 +356,15 @@ public sealed class WeltkugelZweiteSaisonTests
             Assert.Equal(budget, game.NationalBookings[^1].Amount);
             if (reload)
             {
-                session.Replace(SaveGame.Load(SaveGame.Save(game)).Game!);
-                session.Do(g => g.ReappointNationalCoachAfterLoad());
-                Assert.Equal([budget, budget], session.Game.NationalBookings.TakeLast(2).Select(b => b.Amount));
+                var account = game.NationalAccount;
+                session.Replace(Reload(Reload(game)));
+                Assert.Equal(account, session.Game.NationalAccount);
             }
             Assert.Equal(DayRequest.WorldCupSquadTooSmall, session.RequestDay());
             Assert.Throws<InvalidOperationException>(() => session.Continue());
 
             session.Do(g => g.AutoNominate());
-            Assert.Equal((reload ? 2 : 1) * (change + 1),
-                session.Game.NationalBookings.Count(b => b.Kind == NationalBookingKind.Budget));
+            Assert.Equal(change + 1, Budgets(session.Game));
             if (change < 4)
                 PlayToNextWorldCup(session);
         }

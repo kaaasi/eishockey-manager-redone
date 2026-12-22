@@ -39,13 +39,21 @@ Index 217, je Stand Konto Satz 5 +1.500.000 Drittel). Daten: Referenz-Repo `orig
 - **Offen:** wo der Saisonwechsel den WM-Kader von Satz 5 leert (nicht gesucht).
 
 **Remake (Spur `weltkugel-kader`, R33-E3 neu = A):** Der Saisonwechsel beendet das Amt und leert damit den Kader (vorher schon so).
-`GameSession.RequestDay` weist „Tag weiter“ mit weniger als 10 Spielern ab, jedes Laden (HOK und Remake-Spielstand) ernennt im
-Modus 1 erneut und bucht den Etat (`GameState.ReappointNationalCoachAfterLoad`). TAG07 → TAG08, TAG08 → TAG09 und TAG09 → TAG10
-sind im Export feldgleich (`EM_VERLAUF_OHNE_AUTO=1`, `WeltkugelZweiteSaisonTests`). „auto“ summiert die Poolwerte (0x3CC01) statt der
-Werte des Kaderplatzes: 28 von 29 Spielern wie in AUTO08, in derselben Folge. **Nicht feldgleich** ist der gespielte WM-Tag
-TAG07 → AUTO08 (449 Felder); auch TAG00 → TAG06 weichen je Tag in 134–278 Feldern ab, ohne neue Regel dieser Spur. Bekannte
-Ursachen: das Gehalt am Kaderplatz des Satzes 5 (`[APPROX]` in `NewNationalSlot`) und PURVES, den der Import nach dem Namen der
-Datenbank für einen Ausländer hält, während Pool +0x13 im Stand 0 ist. Die Zugfolge eines WM-Tags im Modus 1 ist nicht mitgeschnitten.
+`GameSession.RequestDay` weist „Tag weiter“ mit weniger als 10 Spielern ab. Jedes Laden (HOK und Remake-Spielstand) ernennt im
+Modus 1 erneut (Schalter „WM-Spiele“, Markierung Deutschlands; `GameState.ReappointNationalCoachAfterLoad`), bucht aber **keinen** Etat.
+
+**Erwartete Abweichung (Nutzer 22.12.2026):** Dass das Original den Etat bei jedem Laden erneut gutschreibt, ist ein Fehler und bleibt im
+Remake korrigiert (`[ABWEICHUNG]`); der Etat wird genau einmal je Ernennung gebucht. In TAG07 → TAG08, TAG08 → TAG09 und TAG09 → TAG10
+liegt deshalb das Konto von Satz 5 (965B Satz 5 +0x18F) um 1.500.000 Drittel-DM unter dem Original. Nur dieses Feld ist
+ausgenommen, alle übrigen sind im Export gleich (0 Abweichungen; `EM_VERLAUF_OHNE_AUTO=1`, `WeltkugelZweiteSaisonTests`). Für
+`emtool hok diff --toleranz` lautet die Zeile `965B +0x18F-0x192 satz=5 # Etat je Laden`. Dasselbe gilt für jeden anderen Tag dieses
+Verlaufs, denn jeder beginnt mit einem Laden.
+
+„auto“ summiert die Poolwerte (0x3CC01) statt der Werte des Kaderplatzes: 28 von 29 Spielern wie in AUTO08, in derselben Folge.
+**Nicht feldgleich** ist der gespielte WM-Tag TAG07 → AUTO08 (449 Felder ohne das Konto, #1392); auch TAG00 → TAG06 weichen je Tag
+in 133–277 Feldern ohne das Konto ab, ohne neue Regel dieser Spur. Bekannte Ursachen: das Gehalt am Kaderplatz des Satzes 5
+(`[APPROX]` in `NewNationalSlot`) und PURVES, den der Import nach dem Namen der Datenbank für einen Ausländer hält, während Pool
++0x13 im Stand 0 ist. Die Zugfolge eines WM-Tags im Modus 1 ist nicht mitgeschnitten.
 
 Werkzeug: Schritt `felder` in `ablauf.ps1` (DGROUP-Doppelwörter nur lesen), Abläufe `weltkugel-felder`, `weltkugel-mitschnitt`,
 `weltkugel-auto`, Speicher-Haltepunkte `ablaeufe/weltkugel-schreiber.txt` (vier Felder mit Halt ab dem Hauptmenü liefen

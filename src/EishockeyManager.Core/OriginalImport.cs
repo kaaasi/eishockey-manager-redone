@@ -225,7 +225,7 @@ public sealed partial class GameState
         var day = CurrentDay;
         if (WorldOnly)
         {
-            ReappointNationalCoachAfterLoad(); // Datei 0x54D19 → 0x553FF: Etat je Laden (GameState.WorldCupSquad.cs)
+            ReappointNationalCoachAfterLoad(); // Datei 0x54D19 → 0x553FF, ohne Etat (GameState.WorldCupSquad.cs)
             if (NationalCoach is not null)
                 using (Draws.Scope(DrawScopes.MainMenu))
                     DrawContractTurnFactor();

@@ -47,10 +47,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         return (d, context);
     }
 
-    /// <summary>
-    /// Sichern und Laden über die Kacheln im Menü des Bundestrainers stellen Modus, Ernennung und Konten her. [ORIGINAL] Jedes Laden
-    /// ernennt im Modus „nur Weltkugel“ erneut und bucht den Etat (Datei 0x43B09 → 0x554A6); sonst gleicht der Stand dem gesicherten.
-    /// </summary>
+    /// <summary>Sichern und Laden über die Kacheln im Menü des Bundestrainers stellen Modus, Ernennung und Konten her.</summary>
     [GameDataFact]
     public void WorldOnly_SaveThenLoad_ThroughDialog_InCoachMenu()
     {
@@ -77,10 +74,9 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var loaded = d.Host.View.Game;
-        Assert.Equal(NationalCoach.FirstBudget, game.NationalBudget);
-        Assert.Equal([NationalCoach.FirstBudget, NationalCoach.FirstBudget], loaded.NationalBookings.Select(b => b.Amount));
-        Assert.Equal(2 * NationalCoach.FirstBudget, loaded.NationalAccount);
+        // Das Laden selbst ändert nur die Sicherung des Schalters „WM-Spiele“ (Datei 0x5541F), nicht das Nationalkonto.
         var expected = SaveGame.Load(Convert.FromBase64String(saved)).Game!;
+        Assert.Equal(expected.NationalAccount, loaded.NationalAccount);
         expected.ReappointNationalCoachAfterLoad();
         Assert.Equal(Saved(expected), Saved(loaded));
         Assert.Equal(GameMode.WorldOnly, loaded.Mode);

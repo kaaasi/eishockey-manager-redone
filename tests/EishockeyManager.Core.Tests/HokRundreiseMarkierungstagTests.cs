@@ -46,8 +46,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
 
     /// <summary>
     /// Abnahme: Import → Export → Import gelingt für FILE18 und FILE92 (Stände ohne Markierungstag); Datum, Zählerstand und
-    /// Konto bleiben, und ab dem zweiten Import ist die Rundreise bis auf den Etat, den jedes Laden im Modus „nur Weltkugel“ dem
-    /// Nationalkonto gutschreibt (Datei 0x43B09 → 0x554A6), ein Fixpunkt (Export und Spielstand des Remakes byte-gleich). Der
+    /// Konto bleiben, und ab dem zweiten Import ist die Rundreise ein Fixpunkt (Export und Spielstand des Remakes byte-gleich). Der
     /// erste Import gleicht dem zweiten nicht byte-weise: Der Import holt bekannte Felder nicht zurück (Feldkarte,
     /// OriginalExportRoundTripTests.KnownLoss). FILE44/FILE84A: <see cref="Reimport_AfterMarkerDayLoad_CountsOnEachLoad_LikeFile84B"/>.
     /// </summary>
@@ -68,12 +67,6 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
 
         var second = Export(again);
         var third = Import(second);
-        Assert.True(third.WorldOnly);
-        Assert.Equal(again.NationalAccount + NationalCoach.FirstBudget, third.NationalAccount);
-        // Etat des dritten Ladens zurücknehmen; der Übertrag des Imports ist danach das Konto des zweiten.
-        third.NationalAccount = again.NationalAccount;
-        third.NationalBookings.Clear();
-        third.NationalBookings.AddRange(again.NationalBookings);
         var thirdExport = Export(third);
         foreach (var (block, _, data) in second.Blocks)
             Assert.True(data.AsSpan().SequenceEqual(thirdExport.Block(block.Name)), $"{file}: Block {block.Name} nach dem dritten Import anders");

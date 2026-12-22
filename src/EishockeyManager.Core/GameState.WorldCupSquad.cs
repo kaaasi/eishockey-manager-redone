@@ -23,20 +23,20 @@ public sealed partial class GameState
         NationalCoachMenu && NationalCoach is { } coach && coach.Squad.Count < NationalCoach.MinSquad;
 
     /// <summary>
-    /// Laden im Modus „nur Weltkugel“: Der Bundestrainer wird erneut ernannt und bekommt den Etat noch einmal. In den anderen
-    /// Spielarten und ohne Bundestrainer ohne Wirkung.
+    /// Laden im Modus „nur Weltkugel“: Der Bundestrainer wird erneut ernannt; das sichert den Schalter „WM-Spiele“ neu, schaltet ihn ein
+    /// und markiert Deutschland zum Zusehen. Einen Etat gibt es dafür nicht. In den anderen Spielarten und ohne Bundestrainer ohne
+    /// Wirkung.
     /// </summary>
     /// <remarks>
     /// [ORIGINAL] Der Lader ruft die Tagesfunktion (Datei 0x43B09 → 0x54C9F, Argument „geladen“), die im Modus 1 immer über
     /// 0x54CEE läuft: Am WM-Tag zählt sie nicht weiter (Datei 0x54D05–0x54D0E), setzt die Ernennung (0x54D19, DGROUP 0xD0BA = 1) und
     /// geht nach 0x553FF. Dort sichert Datei 0x5541F den Schalter „WM-Spiele“ (0x22C := 0x229, also den schon eingeschalteten Wert:
-    /// nach der WM bleibt er an), 0x55457 markiert Deutschland zum Zusehen, 0x5545F schaltet „WM-Spiele“ ein und 0x554A6 bucht den
-    /// Etat DGROUP 0x29C auf Satz 5. Der WM-Kader bleibt. Gemessen an <c>verlauf/file80-weltkugel</c>: je Laden + 1.500.000
-    /// Drittel-DM (TAG00–TAG10), „Tag weiter“ selbst bucht nichts.
+    /// nach der WM bleibt er an), 0x55457 markiert Deutschland zum Zusehen und 0x5545F schaltet „WM-Spiele“ ein. Der WM-Kader bleibt.
     /// <para>
-    /// [APPROX] Der Etat 0x29C steht nicht im HOK: Ein Import bucht den Wert des Programmstarts (<see cref="NationalCoach.FirstBudget"/>),
-    /// auch wenn im Original im selben Programmlauf schon eine WM den Etat geändert hat. Der Remake-Spielstand führt den Etat mit und
-    /// bucht ihn.
+    /// [ABWEICHUNG] Das Original bucht dabei auch den Etat DGROUP 0x29C noch einmal auf Satz 5 (Datei 0x554A6; gemessen an
+    /// <c>verlauf/file80-weltkugel</c>: je Laden + 1.500.000 Drittel-DM), Sichern und Laden vermehrt also das Nationalkonto beliebig.
+    /// Das ist ein Fehler des Originals. Das Remake bucht den Etat genau einmal je Ernennung
+    /// (<see cref="AppointNationalCoach"/>), beim Laden nie.
     /// </para>
     /// </remarks>
     public void ReappointNationalCoachAfterLoad()
@@ -47,6 +47,5 @@ public sealed partial class GameState
         ShowWorldCupForNationalCoach();
         if (coach.Nation < Clubs.Count)
             SetWatchMode(Clubs[coach.Nation], evict: true, WatchLive);
-        BookNational(NationalBookingKind.Budget, NationalBudget);
     }
 }
