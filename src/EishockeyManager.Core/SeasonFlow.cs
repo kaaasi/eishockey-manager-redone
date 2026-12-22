@@ -140,7 +140,7 @@ public sealed partial class GameState
         }
         finally
         {
-            runningSteps = null; // MatchEngine.LiveDriver.cs
+            MatchModule.runningSteps = null; // MatchEngine.LiveDriver.cs
         }
         StartTurns();
         return steps;
@@ -149,7 +149,7 @@ public sealed partial class GameState
     private List<SeasonStep> RunDays()
     {
         var steps = new List<SeasonStep>();
-        runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
+        MatchModule.runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
         if (National.SkipToWorldCup())
         {

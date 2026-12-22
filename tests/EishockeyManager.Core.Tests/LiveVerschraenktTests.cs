@@ -67,7 +67,7 @@ public sealed class LiveVerschraenktTests
             var rows = run.Matches.Where(m => m.Row is not null).Select(m => m.Row!).ToList();
             Assert.Equal(2, rows.Count);
             // [ORIGINAL] Reihen in Paarungsreihenfolge (0x544C0 für alle Paarungen vor den Minuten)
-            Assert.Equal(rows, game.LiveScoreboard!.Rows.Take(2));
+            Assert.Equal(rows, game.Matches.LiveScoreboard!.Rows.Take(2));
             Assert.All(run.Matches, m => Assert.False(m.Running));
         }
         Assert.Empty(driver.Mismatches);

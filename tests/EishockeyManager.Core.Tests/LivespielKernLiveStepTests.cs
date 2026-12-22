@@ -98,8 +98,8 @@ public sealed class LivespielKernLiveStepTests
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
-            var rowA = a.LiveScoreboard!.RowOf(ManagedClub)!;
-            var rowB = b.LiveScoreboard!.RowOf(ManagedClub)!;
+            var rowA = a.Matches.LiveScoreboard!.RowOf(ManagedClub)!;
+            var rowB = b.Matches.LiveScoreboard!.RowOf(ManagedClub)!;
             Assert.Same(rowB, day.MatchOf(ManagedClub)!.Row);
             Assert.Equal(rowA.ChanceList, rowB.ChanceList);
             Assert.Equal(rowA.PenaltyList, rowB.PenaltyList);
@@ -161,8 +161,8 @@ public sealed class LivespielKernLiveStepTests
             // hängt am verschränkten Ablauf der Minuten, nicht an der Paarung. Der Paarung-für-Paarung-Weg endet deshalb mit einem anderen Platz.
             a.ScorerRegister.Slot = b.ScorerRegister.Slot;
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
-            Assert.Equal(a.LiveScoreboard!.Rows.Select(RowFingerprint), b.LiveScoreboard!.Rows.Select(RowFingerprint));
-            foreach (var row in b.LiveScoreboard!.Rows)
+            Assert.Equal(a.Matches.LiveScoreboard!.Rows.Select(RowFingerprint), b.Matches.LiveScoreboard!.Rows.Select(RowFingerprint));
+            foreach (var row in b.Matches.LiveScoreboard!.Rows)
             {
                 scenes += row.Scenes.Count;
                 reasons += row.PenaltyReasons.Count;

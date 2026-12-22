@@ -156,13 +156,13 @@ public sealed class ZusehenWatchTests
         game.ToggleWatch(opponents[0]);
         game.ToggleWatch(opponents[0]);
         MatchEngine.PlayWithEvents(game, opponents[0], opponents[1], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
-        var row = Assert.Single(game.LiveScoreboard!.Rows);
+        var row = Assert.Single(game.Matches.LiveScoreboard!.Rows);
         Assert.Equal((opponents[0].Index, opponents[1].Index), (row.HomeClub, row.AwayClub));
 
         Assert.Equal(0, game.ToggleWatch(managed)); // 2 → 0
         MatchEngine.PlayWithEvents(game, managed, opponents[2], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(2));
-        Assert.Single(game.LiveScoreboard!.Rows);
-        Assert.Null(game.LiveScoreboard.RowOf(managed.Index));
+        Assert.Single(game.Matches.LiveScoreboard!.Rows);
+        Assert.Null(game.Matches.LiveScoreboard.RowOf(managed.Index));
     }
 
     /// <summary>
@@ -185,7 +185,7 @@ public sealed class ZusehenWatchTests
                     manager.Money = 10_000_000; // keine Entlassung
                 TestSeason.KeepSquad(game, active, extendExpired: true);
                 game.Continue();
-                if (game.LiveScoreboard is { } board)
+                if (game.Matches.LiveScoreboard is { } board)
                     rows += board.Rows.Count(r => game.Managers.Any(m => r.HomeClub == m.ClubIndex || r.AwayClub == m.ClubIndex));
             }
             Assert.True(rows > 0);

@@ -136,7 +136,7 @@ public static partial class MatchEngine
         {
             TrackPenaltyBox(home, null); // A808: Spielwertung ohne Strafbank
             TrackPenaltyBox(away, null);
-            game.PrepareForfeitGate(home, away, competition); // A913: [ORIGINAL] 0x544C0 bis zum nicht spielfähigen Manager (MatchGate.cs)
+            game.Matches.PrepareForfeitGate(home, away, competition); // A913: [ORIGINAL] 0x544C0 bis zum nicht spielfähigen Manager (MatchGate.cs)
             var forfeit = game.Finances.HomeForfeits(home, away) // A191: Manager in Indexreihenfolge (0x544C0)
                 ? new MatchReport { HomeGoals = 0, AwayGoals = 2, Forfeit = true }
                 : new MatchReport { HomeGoals = 2, AwayGoals = 0, Forfeit = true };
@@ -149,7 +149,7 @@ public static partial class MatchEngine
         var homeManaged = IsManaged(game, home);
         var awayManaged = IsManaged(game, away);
         // [ORIGINAL] Anzeigereihe aus der Spielabrechnung 0x544C0 (nach der Spielwertung, vor dem Spiel).
-        game.PrepareMatchGate(home, away, competition); // [ORIGINAL] Zuschauer aus 0x544C0 vor dem Spiel (MatchGate.cs)
+        game.Matches.PrepareMatchGate(home, away, competition); // [ORIGINAL] Zuschauer aus 0x544C0 vor dem Spiel (MatchGate.cs)
         var scoreboardRow = ScoreboardRow(game, home, away, competition);
         // A837/A840: [ORIGINAL] Managerpaarung = Paarung steht in der Reihenliste DGROUP 0x233
         // (0x52B91, Datei 0x37E7B Liga bzw. 0x38277 Pokal: Merker [bp-0xF] je Minute; 0x977F Datei 0x097E6). Die Reihe hängt
@@ -175,7 +175,7 @@ public static partial class MatchEngine
         // A071: Merker [0xA70E] des Spieltagsablaufs für die Minutenschleife (MatchEngine.TurnManager.cs).
         // A472: mit Dauer-Eisfeld ist 0x5A56 in den Minuten 0 (OriginalMinutes.PermanentRink).
         homeTeam.TurnManager = awayTeam.TurnManager = TurnManagerOf(game, competition,
-            (game.LiveScoreboard?.Active ?? false) && !OriginalMinutes.PermanentRink(game.Options));
+            (game.Matches.LiveScoreboard?.Active ?? false) && !OriginalMinutes.PermanentRink(game.Options));
         MatchReport? report = null;
         // [ORIGINAL] Datei 0x3702E–0x37085: Pokalspiel mit eingeschaltetem Anzeigeschalter (DGROUP 0x227 DEB-Pokal, Code 6;
         // 0x228 Europapokal, Code 3/5; 0x229 WM-Gruppe, Code 8; GameOptions.CupMatchUsesMinuteLoop) läuft durch die
@@ -223,7 +223,7 @@ public static partial class MatchEngine
         {
             Game = game, Home = home, Away = away, Competition = competition, KnockOut = knockOut, Random = random,
             HomeTeam = homeTeam, AwayTeam = awayTeam, Rules = rules, Row = scoreboardRow,
-            DayActive = game.LiveScoreboard?.Active ?? false, Report = report,
+            DayActive = game.Matches.LiveScoreboard?.Active ?? false, Report = report,
         };
     }
 
@@ -674,7 +674,7 @@ public static partial class MatchEngine
             .OrderBy(p => game.Transfers.TransferMarket.PoolIndexOf(p)).ToList();
 }
 
-public sealed partial class GameState
+public sealed partial class MatchModule
 {
     /// <summary>
     /// Neue Saison: Spielerzähler der Spielberechnung (Spiele, Tore, Vorlagen, Strafen, Gegentore, Torhüterminuten)
@@ -691,8 +691,8 @@ public sealed partial class GameState
     internal void ResetMatchCounters()
     {
         // [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
-        foreach (var p in Clubs.SelectMany(c => c.Players).Concat(Transfers.TransferMarket.FreeAgents)
-                     .Concat(Transfers.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
+        foreach (var p in _game.Clubs.SelectMany(c => c.Players).Concat(_game.Transfers.TransferMarket.FreeAgents)
+                     .Concat(_game.Transfers.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
             p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.GoalsAgainst = p.GoalieMinutes = 0;
             p.ResetCompetitionCounters(); // A135: +0x04/+0x05, +0x07/+0x08

@@ -33,7 +33,7 @@ public sealed class LivespielKernScoreboardTests
         var away = game.Clubs.First(c => c.Index != 2 && c.League == home.League);
         var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
 
-        var board = Assert.IsType<LiveScoreboard>(game.LiveScoreboard);
+        var board = Assert.IsType<LiveScoreboard>(game.Matches.LiveScoreboard);
         var row = Assert.Single(board.Rows);
         Assert.True(board.Active);
         Assert.True(row.Finished);
@@ -103,7 +103,7 @@ public sealed class LivespielKernScoreboardTests
             .ToList();
         TestSeason.PlayMatchDay(game);
 
-        var board = game.LiveScoreboard!;
+        var board = game.Matches.LiveScoreboard!;
         Assert.Equal(MatchCompetition.League, board.Competition);
         Assert.Equal(expected, board.Rows.Select(r => (r.HomeClub, r.AwayClub)).ToList());
         Assert.All(board.Rows, r => Assert.True(r.Finished));
@@ -117,9 +117,9 @@ public sealed class LivespielKernScoreboardTests
     {
         var game = Game(4, 2);
         TestSeason.PlayMatchDay(game);
-        var first = game.LiveScoreboard!;
+        var first = game.Matches.LiveScoreboard!;
         TestSeason.PlayMatchDay(game);
-        var second = game.LiveScoreboard!;
+        var second = game.Matches.LiveScoreboard!;
         Assert.NotSame(first, second);
         var row = Assert.Single(second.Rows);
         Assert.True(row.HomeClub == 2 || row.AwayClub == 2);
@@ -132,8 +132,8 @@ public sealed class LivespielKernScoreboardTests
         var game = Game(5, 2);
         var clubs = game.Clubs.Where(c => c.Index != 2 && c.League == game.Clubs[2].League).Take(2).ToList();
         MatchEngine.PlayWithEvents(game, clubs[0], clubs[1], MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
-        Assert.False(game.LiveScoreboard!.Active);
-        Assert.Empty(game.LiveScoreboard.Rows);
+        Assert.False(game.Matches.LiveScoreboard!.Active);
+        Assert.Empty(game.Matches.LiveScoreboard.Rows);
     }
 
     /// <summary>[APPROX] Höchstens vier Reihen (Anzeige und Zähler kennen nur p &lt; 4, Datei 0x53CC8).</summary>

@@ -33,7 +33,7 @@ public sealed class PairingRowTests
         game.SetWatchMode(club, evict: true, GameState.WatchOff);
         var next = game.Clubs.First(c => c.Index != club.Index && c.Index != opponent.Index && c.League == club.League);
         Assert.False(Play(game, next, club).ManagerMatch);
-        Assert.Null(game.LiveScoreboard!.Rows.FirstOrDefault(r => r.HomeClub == club.Index || r.AwayClub == club.Index));
+        Assert.Null(game.Matches.LiveScoreboard!.Rows.FirstOrDefault(r => r.HomeClub == club.Index || r.AwayClub == club.Index));
     }
 
     /// <summary>A840: Ein markierter Computerverein bekommt mit der Reihe die Managerregeln für die ganze Paarung.</summary>
@@ -147,7 +147,7 @@ public sealed class PairingRowTests
                     manager.Money = 10_000_000; // keine Entlassung
                 TestSeason.KeepSquad(game, active, extendExpired: true);
                 game.Continue();
-                if (game.LiveScoreboard is not { } board)
+                if (game.Matches.LiveScoreboard is not { } board)
                     continue;
                 // Eine Reihe mit dem Verein von Manager 0 gibt es nur gegen den markierten Verein von Manager 1.
                 Assert.All(board.Rows.Where(r => r.HomeClub == passive.ClubIndex || r.AwayClub == passive.ClubIndex),

@@ -153,7 +153,7 @@ public sealed partial class FinanceModule
     /// </summary>
     internal void MarkShortHandedClubs()
     {
-        _game.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
+        _game.Matches.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in _game.Clubs)
             club.ForfeitsMatch = false;
         foreach (var manager in _game.ActiveManagers)
@@ -200,7 +200,7 @@ public sealed partial class FinanceModule
     /// </summary>
     internal void SettleMatchGate(int home, int away, int tableMatchDay, int importance, bool leagueMatch)
     {
-        if (_game.SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
+        if (_game.Matches.SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
             return;
         foreach (var manager in _game.Managers)
         {
@@ -212,7 +212,7 @@ public sealed partial class FinanceModule
                     return;
                 }
                 var spectators = Spectators(_game.Clubs[home], _game.Clubs[away], _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance, manager.Level);
-                _game.BookGate(manager, spectators, away, leagueMatch);
+                _game.Matches.BookGate(manager, spectators, away, leagueMatch);
             }
             if (manager.ClubIndex == away && !manager.Dismissed && IsShortHanded(_game.Clubs[away]))
             {

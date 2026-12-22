@@ -22,7 +22,7 @@ namespace EishockeyManager.Core;
 ///   nächsten Tagesanfang. Fehlt ein Wert (Spielwertung, direkter Aufruf ohne Spiel), rechnet die Abrechnung wie bisher.</item>
 /// </list>
 /// </summary>
-public sealed partial class GameState
+public sealed partial class MatchModule
 {
     /// <summary>
     /// Vorbereitete Abrechnung einer Paarung: Zuschauer je Manager des Heimvereins (Indexreihenfolge). Bleibt nach der
@@ -40,7 +40,7 @@ public sealed partial class GameState
     // Statisch über eine schwache Tabelle, kein Instanzfeld: Instanzfelder gehören zum Spielstand (SaveGame.Fields).
     private static readonly ConditionalWeakTable<GameState, List<PreparedGate>> PreparedGates = new();
 
-    private List<PreparedGate> Prepared => PreparedGates.GetValue(this, _ => []);
+    private List<PreparedGate> Prepared => PreparedGates.GetValue(_game, _ => []);
 
     /// <summary>Zähler für Proben: vorbereitete und vorbereitet abgerechnete Paarungen seit dem Aufbau.</summary>
     private sealed class GateCounter
@@ -56,20 +56,20 @@ public sealed partial class GameState
     {
         get
         {
-            var c = GateCounters.GetValue(this, _ => new GateCounter());
+            var c = GateCounters.GetValue(_game, _ => new GateCounter());
             return (c.Prepared, c.Settled);
         }
     }
 
     /// <summary>
-    /// Spielbedeutung der Zuschauerformel nach Wettbewerb (wie die Aufrufer von <see cref="SettleHomeMatch"/>): Liga 0,
+    /// Spielbedeutung der Zuschauerformel nach Wettbewerb (wie die Aufrufer von <see cref="GameState.SettleHomeMatch"/>): Liga 0,
     /// Play-Off/Aufstiegsrunde und DEB-Pokal 1, Europapokal nach Termin (<see cref="SpectatorRules.EuropeanCupImportance"/>),
     /// WM und Freundschaftsspiel 0.
     /// </summary>
     internal int GateImportance(MatchCompetition competition) => competition switch
     {
         MatchCompetition.Playoff or MatchCompetition.Relegation or MatchCompetition.DebCup => 1,
-        MatchCompetition.EuropeanCup => SpectatorRules.EuropeanCupImportance(EuropeanCup.DateIndex(Day)),
+        MatchCompetition.EuropeanCup => SpectatorRules.EuropeanCupImportance(EuropeanCup.DateIndex(_game.Day)),
         _ => 0,
     };
 
@@ -81,24 +81,24 @@ public sealed partial class GameState
     /// </summary>
     internal void PrepareMatchGate(Club home, Club away, MatchCompetition competition)
     {
-        if (!IsClubManaged(home.Index) && !IsClubManaged(away.Index))
+        if (!_game.IsClubManaged(home.Index) && !_game.IsClubManaged(away.Index))
             return;
-        var tableMatchDay = PlayedMatchDays + 1;
+        var tableMatchDay = _game.PlayedMatchDays + 1;
         var importance = GateImportance(competition);
         var spectators = new List<(Manager, int)>();
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
         {
             if (manager.ClubIndex == home.Index)
-                spectators.Add((manager, Finances.Spectators(home, away, Finance(manager).Stadium, tableMatchDay, OriginalRandom, importance,
+                spectators.Add((manager, _game.Finances.Spectators(home, away, _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance,
                     manager.Level)));
             // A093: [ORIGINAL] in derselben Managerrunde nach den Zuschauern (Datei 0x548A8).
             if (manager.ClubIndex == home.Index || manager.ClubIndex == away.Index)
-                SquadSlotRules.RollPlayedLines(Clubs[manager.ClubIndex], OriginalRandom);
+                SquadSlotRules.RollPlayedLines(_game.Clubs[manager.ClubIndex], _game.OriginalRandom);
             if (manager.ClubIndex == home.Index)
                 RollStandingFans(manager);
         }
         Prepared.Add(new PreparedGate(home.Index, away.Index, tableMatchDay, importance, spectators));
-        GateCounters.GetValue(this, _ => new GateCounter()).Prepared++;
+        GateCounters.GetValue(_game, _ => new GateCounter()).Prepared++;
     }
 
     /// <summary>
@@ -114,15 +114,15 @@ public sealed partial class GameState
     /// </summary>
     internal void PrepareForfeitGate(Club home, Club away, MatchCompetition competition)
     {
-        if (!IsClubManaged(home.Index) && !IsClubManaged(away.Index))
+        if (!_game.IsClubManaged(home.Index) && !_game.IsClubManaged(away.Index))
             return;
-        var tableMatchDay = PlayedMatchDays + 1;
+        var tableMatchDay = _game.PlayedMatchDays + 1;
         var importance = GateImportance(competition);
         var spectators = new List<(Manager, int)>();
         Manager? shortHanded = null;
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
         {
-            var forfeits = !manager.Dismissed && Clubs[manager.ClubIndex].ForfeitsMatch;
+            var forfeits = !manager.Dismissed && _game.Clubs[manager.ClubIndex].ForfeitsMatch;
             if (manager.ClubIndex == home.Index)
             {
                 if (forfeits)
@@ -130,7 +130,7 @@ public sealed partial class GameState
                     shortHanded = manager; // Datei 0x54589–0x5459C
                     break;
                 }
-                spectators.Add((manager, Finances.Spectators(home, away, Finance(manager).Stadium, tableMatchDay, OriginalRandom, importance,
+                spectators.Add((manager, _game.Finances.Spectators(home, away, _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance,
                     manager.Level)));
             }
             if (manager.ClubIndex == away.Index && forfeits)
@@ -140,8 +140,8 @@ public sealed partial class GameState
             }
             if (manager.ClubIndex == home.Index || manager.ClubIndex == away.Index)
             {
-                var club = Clubs[manager.ClubIndex];
-                SquadSlotRules.RollPlayedLines(club, OriginalRandom); // Datei 0x548A8
+                var club = _game.Clubs[manager.ClubIndex];
+                SquadSlotRules.RollPlayedLines(club, _game.OriginalRandom); // Datei 0x548A8
                 CountForfeitGames(club, competition); // A961
             }
             if (manager.ClubIndex == home.Index)
@@ -151,7 +151,7 @@ public sealed partial class GameState
         {
             ShortHanded = shortHanded,
         });
-        GateCounters.GetValue(this, _ => new GateCounter()).Prepared++;
+        GateCounters.GetValue(_game, _ => new GateCounter()).Prepared++;
     }
 
     /// <summary>
@@ -164,9 +164,9 @@ public sealed partial class GameState
     /// </summary>
     private void RollStandingFans(Manager manager)
     {
-        var stadium = Finance(manager).Stadium;
+        var stadium = _game.Finance(manager).Stadium;
         var surplus = Math.Clamp((short)(stadium.Standing - stadium.Seats) / 1000, 0, 30);
-        SquadSetup.Between(OriginalRandom, 0, 4 * (30 - surplus) + 15);
+        SquadSetup.Between(_game.OriginalRandom, 0, 4 * (30 - surplus) + 15);
     }
 
     /// <summary>
@@ -207,7 +207,7 @@ public sealed partial class GameState
         if (gate is null || gate.HomeSpectators.Count == 0 || gate.HomeSpectators[0].Spectators == 0)
             return null;
         var (manager, spectators) = gate.HomeSpectators[0];
-        return (spectators, spectators == Finance(manager).Stadium.Capacity);
+        return (spectators, spectators == _game.Finance(manager).Stadium.Capacity);
     }
 
     /// <summary>Vorbereitete, noch nicht abgerechnete Paarungen (Proben: nach jedem Tag 0).</summary>
@@ -227,7 +227,7 @@ public sealed partial class GameState
         if (gate is null)
             return false;
         gate.Settled = true;
-        GateCounters.GetValue(this, _ => new GateCounter()).Settled++;
+        GateCounters.GetValue(_game, _ => new GateCounter()).Settled++;
         if (gate.TableMatchDay != tableMatchDay || gate.Importance != importance)
             throw new InvalidOperationException(
                 $"Spielabrechnung {home}–{away}: vorbereitet Spieltag {gate.TableMatchDay}/Bedeutung {gate.Importance}, " +
@@ -235,16 +235,16 @@ public sealed partial class GameState
         foreach (var (manager, spectators) in gate.HomeSpectators)
             BookGate(manager, spectators, away, leagueMatch);
         if (gate.ShortHanded is { } shortHanded)
-            Finances.PenalizeShortHanded(shortHanded);
+            _game.Finances.PenalizeShortHanded(shortHanded);
         return true;
     }
 
     /// <summary>Eintritt buchen, letztes Heimspiel und (nur Liga) Zuschauerstatistik. [ORIGINAL] 0x5464A, 0x54664.</summary>
     internal void BookGate(Manager manager, int spectators, int away, bool leagueMatch)
     {
-        var finance = Finance(manager);
+        var finance = _game.Finance(manager);
         var tickets = (long)spectators * finance.Stadium.TicketPrice;
-        Book(manager, FinanceCategory.Eintritt, tickets);
+        _game.Book(manager, FinanceCategory.Eintritt, tickets);
         finance.LastHomeGame = (spectators, tickets);
         if (leagueMatch)
             finance.HomeStatistics.Add(spectators, away);
