@@ -166,6 +166,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `daten/dosbox-mitschnitt`, selbst ablegen und mergen). Kein `src/**`.
 - **Abnahme:** je Tag Stand nach dem Mitschnitt inhaltlich gleich dem abgelegten Stand; Liste Soll/Ist der Tage; Kommentar in #1382
   und #1392 mit dem Pfad, sobald der jeweilige Teil liegt (nicht erst am Ende).
+- **Status (22.12.2026):** PR #1400 fertig, Review offen. 14 von 14 Tagen mitgeschnitten, alle Stände bytegleich; Liste und Befunde in
+  `docs/analyse/dosbox-verlauf.md`, Daten kaaasi/eishockey-manager-referenz#64 bis #67.
 - **Kurzaufruf (lokal, Opus 5.6, nach Merge des Plans):**
 
   > EM R34 dosbox-mitschnitt – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur:
