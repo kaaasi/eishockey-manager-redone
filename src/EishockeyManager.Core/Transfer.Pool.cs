@@ -364,7 +364,7 @@ public sealed partial class TransferMarket
     /// </summary>
     internal void RenameStartNationals(GameState game, HashSet<string> held)
     {
-        Rename(game, nationals: true, game.OriginalRandom, held, exchange: false);
+        NameNationalSlots(game, game.OriginalRandom, held);
         AssignPoolIds(game);
         var nationals = PoolLayout.NationalNaming.Start;
         RemovePoolNamesFromSquads(game, s => s.Index >= nationals);
@@ -434,7 +434,7 @@ public sealed partial class TransferMarket
     /// Pool bauen. [ORIGINAL] Spielvorbereitung 0x5AF50 (66C3:0730): Startwerte je Index (<see cref="TransferPoolRules.RollStartValues"/>),
     /// dann je Index Talent +0x12 = random(0, 9) und für noch namenlose Plätze ein Datenbankname (0x5AAA0,
     /// <see cref="NameFromLeague"/>), dann die Rollenwerte (<see cref="TransferPoolRules.RollRoleValue"/>), zuletzt die
-    /// Nationalspieler (0x2A0B5 → 0x5ACA0 mit Art 0, <see cref="Rename(GameState, bool, RandomSource, HashSet{string}, bool)"/>).
+    /// Nationalspieler (0x2A0B5 → 0x5ACA0 mit Art 0, <see cref="NameNationalSlots"/>).
     /// [ORIGINAL] Zwischen Startwerten und Talenten belegt 0x5AF50 je Manager und Art die Plätze der
     /// Managerkader (Datei 0x5B0BB–0x5B2BE, <see cref="ManagerSquadIndices"/>); das Benennen (0x5AAA0, 0x5ACA0) überspringt sie, sie
     /// gehören dem Manager. Hier werden sie als vergeben vorgemerkt (Platzhalter ohne Namen, Verein = Managerverein);
@@ -479,7 +479,7 @@ public sealed partial class TransferMarket
         foreach (var slot in _pool)
             slot.Player.RoleValue = TransferPoolRules.RollRoleValue(layout, slot.Index, random);
         if (!start)
-            Rename(game, nationals: true, random, held, exchange: false);
+            NameNationalSlots(game, random, held);
         AssignPoolIds(game);
     }
 
@@ -680,125 +680,55 @@ public sealed partial class TransferMarket
     private static readonly int[] SlotBounds = [0, 2, 12, 25];
 
     /// <summary>
-    /// Neue Namen und Vereine der freien Plätze einer Art. [ORIGINAL] Datei 0x5ACA0 (0x140:0x48) mit Satz DGROUP 0x55F4 + 6 · Art:
-    /// Art 0 Indizes 179 … 199, Vereine 52 … 63 (DGROUP 0x6AD … + 11), Wechsel der Kaderart bei 184 und 191; Art 1 Indizes
-    /// 1 … 179, Vereine 0 … 23, Wechsel bei 21 und 97 (bei anderer Poolgröße nach <see cref="TransferPoolLayout"/>). Nur Plätze
-    /// mit Besitzer 6, deren Verein (+0x1D) kein Managerverein ist. Je Platz: Verein c = random(lo, hi), Kaderplatz s =
-    /// random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (ein Torhütername); leerer Name → neuer
-    /// Versuch; Name schon an einem anderen Platz der Art → neuer Versuch; dann Name und +0x1D = c. Gerufen in der
-    /// Spielvorbereitung (nur Art 0, 0x2A0B5) und beim Saisonwechsel (Art 0, dann Art 1, 0x56467).
-    /// [APPROX] Jeder Name nur einmal im Spiel:
-    /// <list type="bullet">
-    /// <item>Steht der Datenbankspieler im Kader eines Computervereins und hat er die Art des Platzes, tauschen Pool und Kader:
-    ///   Er wird Poolspieler (mit den Werten des Platzes, der bisherige bekommt die des Kaderplatzes), der bisherige
-    ///   Poolspieler übernimmt seinen Kaderplatz;
-    ///   einer anderen Art (Torhütername mit random(0, 15) = 0) oder ein Poolspieler, dessen Laufbahn am nächsten Saisonwechsel enden kann (ab
-    ///   <see cref="SquadRules.CareerEndMin"/> Jahren: erst altern, dann Alter &gt; random(37, 42), Datei 0x274A7/0x2788F), verwirft den Versuch. Im Original hat der
-    ///   Computerverein keine Spieler; so bleiben Kadergröße, Namen und IDs eindeutig.</item>
-    /// <item>Steht er in einem Managerkader, bei den Vertragslosen, im Ruhestand, ist er geliehen oder nominiert, gilt der Platz
-    ///   als leer.</item>
-    /// <item>Ein Name an einem anderen Poolplatz verwirft den Versuch immer (das Original lässt freie Plätze mit größerem Index
-    ///   zu, die danach selbst umbenannt werden); gibt es im Bereich keinen freien Namen, bleibt der Platz.</item>
-    /// </list>
-    /// Die Sonderprüfung gegen DGROUP 0x6AC (Startwert 56 = Deutschland, nur ohne Manager verworfen) ist nicht abgebildet –
-    /// FILE05 zeigt einen Poolspieler Deutschlands.
+    /// Spielstart: neue Namen und Vereine der Nationalspieler. [ORIGINAL] Datei 0x5ACA0 (0x140:0x48) mit Art 0, gerufen in der
+    /// Spielvorbereitung (0x2A0B5): Indizes 179 … 199, Vereine 52 … 63, Wechsel der Kaderart bei 184 und 191 (bei anderer Poolgröße nach
+    /// <see cref="TransferPoolLayout"/>). Nur Plätze mit Besitzer 6. Je Platz: Verein c = random(lo, hi), Kaderplatz s =
+    /// random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (ein Torhütername); leerer oder vergebener
+    /// Name → neuer Versuch; dann Name und +0x1D = c. Der Saisonwechsel ruft dieselbe Funktion für beide Arten
+    /// (<see cref="RenameFreeSlots"/>, Transfer.PoolNames.cs).
+    /// [APPROX] Verein nach Index statt nach Ländersatz und ohne die Sonderprüfung gegen DGROUP 0x6AC (Land Deutschland ohne
+    /// Manager wird neu gezogen); für den Spielstart gibt es keinen Mitschnitt, FILE05 zeigt einen Poolspieler Deutschlands.
     /// </summary>
-    private void Rename(GameState game, bool nationals, RandomSource random, HashSet<string> held, bool exchange)
+    private void NameNationalSlots(GameState game, RandomSource random, HashSet<string> held)
     {
-        var layout = PoolLayout;
-        var naming = layout.NationalNaming;
-        var leagueStarts = layout.LeagueRoleStarts;
-        var (start, end, first, second, lo, hi) = nationals
-            ? (naming.Start, layout.Size, naming.Defenders, naming.Forwards, NationalTeams.First, NationalTeams.Last)
-            : (1, layout.LeagueLast + 1, leagueStarts.Defenders, leagueStarts.Forwards, 0, 23);
+        var naming = PoolLayout.NationalNaming;
+        var (lo, hi) = (NationalTeams.First, NationalTeams.Last);
         var names = NameMap();
-        // Spieler der Computerkader im Bereich, die getauscht werden dürfen.
-        var squads = new Dictionary<string, (Club Club, Player Player)>(StringComparer.Ordinal);
-        foreach (var club in game.Clubs.Where(c => exchange && c.Index >= lo && c.Index <= hi && !IsManaged(game, c)))
-            foreach (var p in club.Players.Where(p => !p.OnLoan && p.Loan is null && game.NationalCoach?.Contains(p) != true))
-                squads.TryAdd(p.Name, (club, p));
-        var blocked = new HashSet<string>(held, StringComparer.Ordinal);
-        blocked.ExceptWith(squads.Keys);
         var poolNames = _pool.Select(o => o.Player.Name).ToHashSet(StringComparer.Ordinal);
-        var candidates = names.Where(kv => kv.Key.Club >= lo && kv.Key.Club <= hi && !blocked.Contains(kv.Value))
+        var candidates = names.Where(kv => kv.Key.Club >= lo && kv.Key.Club <= hi && !held.Contains(kv.Value))
             .Select(kv => kv.Value).ToHashSet(StringComparer.Ordinal);
         var role = 0;
-        for (var i = start; i < end; i++)
+        for (var i = naming.Start; i < PoolLayout.Size; i++)
         {
-            if (i == first || i == second)
+            if (i == naming.Defenders || i == naming.Forwards)
                 role++;
             var slot = _pool[i - 1];
             if (slot.Owner != PoolOwner.Free || IsManaged(game, game.Clubs[slot.Club]))
                 continue;
-            // [ORIGINAL] N1: 0x5ACA0 holt den Namen in einen Puffer von 0x14 Byte (Datei
-            // 0x5AE29–0x5AE40) und kopiert ihn ganz an den Platz (Datei 0x5AED6–0x5AEFC): Byte 18 des Datenbanksatzes ist immer 0,
-            // also Talent +0x12 = 0 – auch beim gleichen Namen und beim Tausch (der neue Poolspieler bekommt den Platzwert 0).
-            // FILE78: alle 144 freien Plätze Talent 0; FILE01/09/12/75: Nationalplätze 179–199 Talent 0.
-            slot.Player.Talent = 0;
+            slot.Player.Talent = 0; // [ORIGINAL] N1: Byte 18 des Namens überschreibt Talent +0x12 (Datei 0x5AED6–0x5AEFC)
             if (!candidates.Any(n => !poolNames.Contains(n)))
                 continue;
             for (var attempt = 0; attempt < 100_000; attempt++)
             {
                 var c = TransferRules.Random16(random, lo, hi);
-                var s = TransferRules.Random16(random, SlotBounds[role], SlotBounds[role + 1] - 1);
-                if (TransferRules.Random16(random, 0, 15) == 0)
-                    s = TransferRules.Random16(random, 0, 1);
-                var name = NameAt(names, blocked, c, s);
+                var s = DrawNameSlot(role, random);
+                var name = NameAt(names, held, c, s);
                 if (name is null || poolNames.Contains(name))
                     continue;
-                var old = slot.Player;
-                // Der Kader behält seine Besetzung je Art: getauscht wird nur innerhalb der Art.
-                // Ein Poolspieler, dessen Laufbahn am nächsten Saisonwechsel enden kann (A232), kommt in keinen Kader.
-                if (squads.TryGetValue(name, out var same)
-                    && (same.Player.Role != old.Role || old.Age >= SquadRules.CareerEndMin))
-                    continue;
-                if (squads.Remove(name, out var holder))
-                {
-                    Exchange(slot, holder.Club, holder.Player);
-                    squads[old.Name] = (holder.Club, old); // steht jetzt im Kader, kann wieder getauscht werden
-                }
-                else if (old.Games == 0 && game.NationalCoach?.Contains(old) != true)
-                    Rename(game, slot, name);
-                else
-                    break; // [REMAKE] einen Spieler mit Laufbahn nicht verwerfen
-                poolNames.Remove(old.Name);
+                poolNames.Remove(slot.Player.Name);
                 poolNames.Add(name);
+                Rename(game, slot, name);
                 slot.Club = c;
                 break;
             }
         }
     }
 
-    /// <summary>
-    /// Tausch beim Umbenennen: Der Kaderspieler <paramref name="player"/> wird Poolspieler des Platzes, der bisherige Poolspieler
-    /// übernimmt seinen Platz im Kader (Rückennummer und Vertrag neu wie bei einem Wechsel, Aufstellung wie nach einem Verkauf
-    /// eines Computervereins, <see cref="TransferMarket.Move"/>).
-    /// </summary>
-    private static void Exchange(PoolSlot slot, Club club, Player player)
+    /// <summary>Kaderplatz eines Namens der Art: random(Anfang, Ende − 1), mit random(0, 15) = 0 random(0, 1) (Datei 0x5ADDD–0x5AE07).</summary>
+    private static int DrawNameSlot(int role, RandomSource random)
     {
-        var old = slot.Player;
-        // [ORIGINAL] Das Umbenennen ändert nur den Namen, die Werte bleiben am Poolplatz (FILE13→14, FILE16A→17, FILE22→23,
-        // FILE44→46: 166–170 Plätze umbenannt, Alter + 1, Kondition/Technik ±3, Mittel des Pools unverändert). [REMAKE] Der Tausch
-        // tauscht daher auch die Werte: der neue Poolspieler bekommt die des Platzes, der bisherige die seines Kaderplatzes – die
-        // Stärke des Computerkaders bleibt.
-        (old.Age, player.Age) = (player.Age, old.Age);
-        (old.Talent, player.Talent) = (player.Talent, old.Talent); // Platzwert 0 (N1, Rename oben)
-        (old.Condition, player.Condition) = (player.Condition, old.Condition);
-        (old.Technique, player.Technique) = (player.Technique, old.Technique);
-        (old.Form, player.Form) = (player.Form, old.Form);
-        (old.Caps, player.Caps) = (player.Caps, old.Caps); // [ORIGINAL] Pool +0x19 bleibt am Platz (Rename unten)
-        var years = Math.Max(1, player.ContractYears);
-        club.RemovePlayer(player);
-        player.UnsolicitedOffer = null;
-        player.ContractYears = 0;
-        player.MonthlySalary = 0;
-        player.Insured = false;
-        player.Notice = ContractNotice.None;
-        if (old.Strain >= TrainingRules.DefaultStrain)
-            old.Strain = TrainingRules.DefaultStrain - PlayerFactory.TalentEnergy; // [REMAKE] Energie gibt es nur am Kaderplatz (+0x13); wie ein Talent
-        PlayerFactory.Join(club, old, years, loan: false, managerSquad: false); // nur Computerkader (squads)
-        club.Lineup.FillGaps(club.Players);
-        slot.Player = player;
+        var s = TransferRules.Random16(random, SlotBounds[role], SlotBounds[role + 1] - 1);
+        return TransferRules.Random16(random, 0, 15) == 0 ? TransferRules.Random16(random, 0, 1) : s;
     }
 
     /// <summary>
@@ -807,18 +737,7 @@ public sealed partial class TransferMarket
     /// Poolspieler stehen nirgends sonst, der alte Spieler entfällt. [ORIGINAL] Auch die Länderspiele (Pool +0x19) bleiben am Platz:
     /// 0x5ACA0 kopiert nur 0x14 Byte (Datei 0x5AED6–0x5AEFC; TAG06 → TAG07: 21 umbenannte Plätze behalten ihren Zähler).
     /// </summary>
-    private static void Rename(GameState game, PoolSlot slot, string name)
-    {
-        var old = slot.Player;
-        var fresh = new Player
-        {
-            Name = name, Role = old.Role, Age = old.Age, Talent = old.Talent, Condition = old.Condition,
-            Technique = old.Technique, Form = old.Form, Strain = old.Strain, Caps = old.Caps,
-        };
-        if (old.Id != 0)
-            game.AssignPlayerId(fresh);
-        slot.Player = fresh;
-    }
+    private static void Rename(GameState game, PoolSlot slot, string name) => slot.Player = WithName(game, slot.Player, name);
 
     /// <summary>
     /// Saisonwechsel des Pools. [ORIGINAL] Saisonende 0x274A7: Alter +0x14 aller Poolplätze + 1; danach Laufbahnende und
@@ -830,7 +749,7 @@ public sealed partial class TransferMarket
     /// Namen – der neue Platz wird beim Umbenennen neu benannt oder heißt „POOLSPIELER n“. [ORIGINAL] Ausnahme ist
     /// der Spieler nach Vertragsende ganz verloren, bleibt der Platz vergeben (Pool +0x1A = Manager, FILE46 KJELLBERG).
     /// </summary>
-    internal void StartPoolSeason(GameState game, RandomSource random)
+    internal void AgePool(GameState game)
     {
         if (_pool.Count == 0)
             return;
@@ -864,23 +783,21 @@ public sealed partial class TransferMarket
                 continue;
             slot.Player.Age++;
         }
-        // [ORIGINAL] Laufbahnende und Neuanlage im Poolplatz (Datei 0x2787A). A945: Die Schleife
-        // über die Plätze 1–199 (Datei 0x2769E–0x279EA) liegt in der Managerschleife von 0x26F20 (Datei 0x279ED–0x279FA, bis
-        // [0x386], auch Entlassene) und läuft nach dem Altern (0x274A7, nur bei Manager 0) im Zug jedes Managers einmal; im Modus
-        // „nur Weltkugel“ gar nicht. Zufallsfolge je Zug in Poolfolge (A100).
-        // [ORIGINAL] A1050: im Zug des Managers auch die Plätze mit seinem Kaderplatz (Wurf, Sportinvalide, Ruhestand bei
-        // Vertragsende; GameState.RunSquadPlace).
-        if (!game.WorldOnly)
-            for (var turn = 0; turn < game.Managers.Count; turn++)
-                foreach (var slot in _pool)
-                    game.RenewAgedPoolPlayer(slot, turn);
-        // [ORIGINAL] Verhandlungen (Datei 0x27B64 ff.) nach der Poolschleife und vor den neuen Namen (0x56467).
-        game.ResolveRenewalsWithoutScreen();
-        // Die Umverteilung danach (0x07C7E) ändert Besitzer und Verein; die Plätze stehen deshalb vor dem Umbenennen fest.
-        var renamed = _pool.Where(s => s.Owner == PoolOwner.Free && !IsManaged(game, game.Clubs[s.Club])).ToList();
-        Rename(game, nationals: true, random, HeldNames(game), exchange: true);
-        Rename(game, nationals: false, random, HeldNames(game), exchange: true); // nach dem Tausch neu bestimmt
-        game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.Foreigners.cs)
+    }
+
+    /// <summary>
+    /// Zweite Poolschleife des Saisonendes im Zug eines Managers. [ORIGINAL] Laufbahnende und Neuanlage im Poolplatz (Datei
+    /// 0x2787A). A945: Die Schleife über die Plätze 1–199 (Datei 0x2769E–0x279EA) liegt in der Managerschleife von 0x26F20 (Datei
+    /// 0x26FB0–0x279FA, bis [0x386], auch Entlassene) und läuft nach Prämien und Jugend jedes Managers, beim ersten auch nach der
+    /// ersten Poolschleife (<see cref="GameState.EndSquadSeason"/>); im Modus „nur Weltkugel“ gar nicht. Zufallsfolge in Poolfolge
+    /// (A100). A1050: auch die Plätze mit Kaderplatz des Managers am Zug (Wurf, Sportinvalide, Ruhestand bei Vertragsende;
+    /// <see cref="GameState.RenewAgedPoolPlayer"/>).
+    /// </summary>
+    /// <param name="turn">Manager am Zug (DGROUP 0xA70E), Index in <see cref="GameState.Managers"/>.</param>
+    internal void RunPoolTurn(GameState game, int turn)
+    {
+        foreach (var slot in _pool)
+            game.RenewAgedPoolPlayer(slot, turn);
     }
 
     /// <summary>

@@ -41,6 +41,6 @@ public sealed partial class GameState
     public void ReturnToFirstActiveManager()
     {
         CurrentManager = Managers.ToList().IndexOf(ActiveManagers.First());
-        OpenStartDay(); // Tag 0 der neuen Saison nach den Verhandlungen, vor dem ersten Menü
+        CompleteSeasonStart(); // Rest des Saisonwechsels nach den Verhandlungen
     }
 }

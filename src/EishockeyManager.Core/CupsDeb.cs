@@ -92,8 +92,9 @@ public sealed partial class DebCup : ISeasonCompetition
             slots[slot] = club;
         }
 
-        // Datenbank 0–35 im Original = alle Ligavereine; im Remake nach aktueller Liga (Auf-/Abstieg, ligalose Wahl).
-        var pool = game.Clubs.Where(c => c.League is not null).Select(c => c.Index).ToList();
+        // [ORIGINAL] random(0, 35) zieht den Vereinssatz (Datei 0x343C9): alle Ligavereine in der Satzfolge der Ligen
+        // (GameState.LeagueSlots), nicht nach Vereinsindex.
+        var pool = Enum.GetValues<League>().SelectMany(game.LeagueSlots).ToList();
         for (var slot = 0; slot < Teams; slot++)
         {
             if (slots[slot] is not null)

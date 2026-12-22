@@ -139,29 +139,43 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Gemeinsamer Kaderübergang: alle Spieler einmal altern, Leihen zurückführen, Verträge beenden, Laufbahnenden,
-    /// Kader-KI der Computervereine (Verlängern, Neuzugänge aus Pool und Talenten), Pool begrenzen.
+    /// Kaderübergang am Saisonende: alle Spieler einmal altern, Laufzeit − 1, Leihen und eigene Spieler vom Markt zurückführen,
+    /// Verträge beenden, Kader-KI der Computervereine (Verlängern, Neuzugänge aus Pool und Talenten), Pool begrenzen und altern.
     /// </summary>
-    private void StartSquadSeason()
+    /// <remarks>
+    /// [ORIGINAL] Erste Poolschleife von 0x26F20 (Datei 0x2743B–0x27674). Sie liegt in der Managerschleife, ihr Rumpf läuft aber nur
+    /// im Zug von Manager 0 (Datei 0x2748E): nach dessen Prämien und Jugend und vor denen der übrigen Manager. Die Jugend von Manager
+    /// 0 altert deshalb hier schon und verliert ein Vertragsjahr, die der anderen Manager nicht. Ausgelaufene Verträge
+    /// (Laufzeit 0) bleiben bis zur Verhandlung in der neuen Saison im Kader (<see cref="BeginExpiredRenewals"/>).
+    /// </remarks>
+    private void EndSquadSeason()
     {
+        ValidateSeasonSquads();
         var managed = Managers.Select(m => m.ClubIndex).ToHashSet();
         // Kadergröße je Position vor dem Wechsel: Computervereine füllen höchstens bis dahin wieder auf.
         var before = Clubs.Where(c => c.Players.Count > 0 && !managed.Contains(c.Index)).ToDictionary(c => c,
             c => Enum.GetValues<Formats.PlayerRole>().ToDictionary(r => r, r => c.Players.Count(p => p.Role == r)));
 
-        // Die Jugend am Saisonende ist schon im Kader (am 29. April in FinishSeason, Ereignissymbol 9;
-        // SeasonFlow.SeasonEndYouth.cs) und altert und zählt hier mit allen Kaderplätzen herunter (Datei 0x274A7, 0x27500).
         AgeFreeAgents();
         if (!WorldOnly)
             TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketContract.cs)
-        // A091/A380: Die nicht verkauften eigenen Spieler von der Transferliste sind schon zurück (OnNewSeasonManager, vor dem
-        // Löschen der Saisonzähler) und altern hier wie alle Kaderspieler.
-        // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen.
+        // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen. A091/A380: Die nicht verkauften
+        // eigenen Spieler auf der Transferliste altern wie alle Kaderspieler und kehren unten in den Kader zurück.
+        var listed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
         var players = Clubs.Where(c => !WorldOnly || !managed.Contains(c.Index))
-            .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToArray();
+            .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToList();
+        foreach (var club in Clubs)
+            foreach (var listing in TransferMarket.OwnListingsOutsideSquad(club).ToList())
+            {
+                TransferMarket.Unlist(listing, this);
+                listed.Add(listing.Player);
+                players.Add((club, listing.Player));
+                RemoveMessagesOf(listing.Player); // offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
+                listing.Player.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
+            }
         // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
         // (0x27D05). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit keine Verhandlung.
-        var renewers = WorldOnly ? new Dictionary<int, Manager>() : ActiveManagers.ToDictionary(m => m.ClubIndex);
+        var renewers = WorldOnly ? [] : ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         var returns = new List<(Club Owner, Player Player)>();
         foreach (var (club, player) in players)
         {
@@ -207,7 +221,14 @@ public sealed partial class GameState
                 notice = ContractNotice.None; // +0x18 &= 0x7F (Datei 0x27665)
             }
 
-            player.ContractYears = Math.Max(0, player.ContractYears - 1);
+            if (!WorldOnly || !managed.Contains(club.Index))
+                player.ContractYears = Math.Max(0, player.ContractYears - 1);
+            if (listed.Contains(player))
+            {
+                returns.Add((owner, player));
+                if (notice == ContractNotice.Retiring)
+                    notice = ContractNotice.None; // +0x18 &= 0x7F (Datei 0x27665)
+            }
             if (!managed.Contains(owner.Index))
             {
                 // Kader-KI statt der Überbrückung „Computervereine verlängern immer“ aus Welle B.
@@ -227,13 +248,8 @@ public sealed partial class GameState
             // setzt +0x18 nicht zurück); der Spieler hört erst bei Vertragsende auf (Datei 0x2787A).
             if (notice == ContractNotice.Retiring && player.ContractYears > 0 && managed.Contains(owner.Index))
                 player.Notice = ContractNotice.Retiring;
-            if (player.ContractYears == 0 && owner == club && renewers.TryGetValue(owner.Index, out var renewer))
-            {
-                // Ohne Oberfläche endet die Verhandlung wie „Abbruch“, aber erst nach der Poolschleife
-                // (ResolveRenewalsWithoutScreen).
-                BeginRenewal(renewer, player);
-                continue;
-            }
+            if (listed.Contains(player) || player.ContractYears == 0 && owner == club && renewers.Contains(owner.Index))
+                continue; // Laufzeit 0: Verhandlung in der neuen Saison (BeginExpiredRenewals)
             if (owner != club)
                 returns.Add((owner, player)); // auch mit Laufzeit 0: Verhandlung beim Stammverein nach dem Einsortieren
             else if (player.ContractYears == 0)
@@ -245,46 +261,63 @@ public sealed partial class GameState
                 TransferMarket.Release(owner, player);
             }
         }
-        // Erst nach allen Abgängen Nummern vergeben, unabhängig von der Vereinsreihenfolge.
-        foreach (var (owner, player) in returns)
+        // [ORIGINAL] Rückkehr in Poolfolge (Schleife Datei 0x2743B–0x27674): Leihen und eigene Spieler vom Markt gemischt; die Folge
+        // bestimmt den Platz unter Spielern gleicher Art.
+        foreach (var (owner, player) in returns.OrderBy(r => TransferMarket.PoolIndexOf(r.Player)))
         {
+            if (listed.Contains(player))
+            {
+                TransferMarket.ReturnListedPlayer(this, owner, player);
+                continue;
+            }
             if (owner.Players.Count >= PlayerFactory.MaxNumber)
             {
                 // [APPROX] Stammverein hat keine freie Rückennummer mehr: Spieler wird vertragslos statt verloren.
-                player.ContractYears = 0;
-                player.MonthlySalary = 0;
-                player.Insured = false;
-                player.InsuranceLocked = false;
-                TransferMarket.Release(owner, player);
+                ReleaseWithoutContract(owner, player);
                 continue;
             }
             // Stammvertrag erhalten; Join würde ihn überschreiben. [ORIGINAL] Rückkehr zu einem Managerverein über
             // 0x42CB1 mit dem Manager des Stammvereins (Pool +0x1A, Saisonende Datei 0x27553–0x2758B), also nach Spielerart einsortiert.
+            // Der neue Platz zieht Belastung und Tendenz (Datei 0x42E54, 0x4907A); die Kopie des Leihplatzes (Datei 0x275D2)
+            // überschreibt beide, die fünf Züge bleiben.
             // Seit A115 kommen hier nur Rückkehrer zu Managervereinen an: eine Leihe von einem Computerverein endet oben frei
             // (Datei 0x275FF).
+            _ = SquadSlotRules.Roll(OriginalRandom);
             PlayerFactory.InsertSlot(owner, player, managerSquad: true);
             owner.RenumberPlayers();
-            if (player.ContractYears > 0)
-                continue;
             // [ORIGINAL] Die Verhandlungen laufen nach dem Einsortieren über alle Kaderplätze der Manager (Schleife ab Datei
             // 0x27B64), also auch für den Rückkehrer mit Laufzeit 0.
-            if (renewers.TryGetValue(owner.Index, out var renewer))
+            if (player.ContractYears == 0 && !renewers.Contains(owner.Index))
             {
-                BeginRenewal(renewer, player); // ohne Oberfläche „Abbruch“ nach der Poolschleife
-                continue;
+                owner.RemovePlayer(player);
+                ReleaseWithoutContract(owner, player);
             }
-            owner.RemovePlayer(player);
-            player.MonthlySalary = 0;
-            player.Insured = false;
-            player.InsuranceLocked = false;
-            TransferMarket.Release(owner, player);
         }
         RefillComputerSquads(before);
         LimitFreeAgents();
         CleanLineups();
-        TransferMarket.StartSeason(this);
+        TransferMarket.EndSeason(this);
+    }
+
+    private void ReleaseWithoutContract(Club owner, Player player)
+    {
+        player.ContractYears = 0;
+        player.MonthlySalary = 0;
+        player.Insured = false;
+        player.InsuranceLocked = false;
+        TransferMarket.Release(owner, player);
+    }
+
+    /// <summary>
+    /// Neue Saison der Kader: ausgelaufene Verträge zur Verhandlung stellen. [ORIGINAL] Datei 0x27B64 ff. nach allen Managerzügen und
+    /// dem Löschen der Saisonzähler, vor den neuen Namen (Datei 0x56467). Im Modus „nur Weltkugel“ keine Verhandlung.
+    /// </summary>
+    private void BeginSquadRenewals()
+    {
+        if (WorldOnly)
+            return;
         RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
-        ResolveRenewalsWithoutScreen(); // Rückfall, falls die Poolschleife nicht lief (leerer Pool); sonst nichts mehr offen
+        BeginExpiredRenewals();
     }
 }
 

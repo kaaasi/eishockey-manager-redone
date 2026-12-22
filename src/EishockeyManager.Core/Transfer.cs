@@ -190,19 +190,17 @@ public sealed partial class TransferMarket
     public static long Price(Player p) => TransferRules.PriceThirds(p) / 3;
 
     /// <summary>
-    /// Neue Saison: Gebote verwerfen, Pool fortschreiben (<see cref="StartPoolSeason"/>), auf die Ligen umverteilen
-    /// (<see cref="DistributePoolAtSeasonChange"/>). [ORIGINAL] Die Markt-Plätze bleiben: Der Saisonwechsel
-    /// (Datei 0x563AF–0x565A7) ruft den Listenwechsel 0x494EF nicht (Aufrufer nur Spielstart Datei 0x43A9F und Hauptweg 0x54E7C);
-    /// Belege FILE44 (14.04.1994) → FILE46/FILE44A (10.09.1994) und FILE22 → FILE23: Liste gleich, Alter + 1, nur der eigene
-    /// HOHENADL ist in den Kader zurückgekehrt (<see cref="ReturnListedPlayers"/>, vorher im Saisonhaken der Manager). Vorher
-    /// als Näherung neue Liste per <see cref="ChangeList"/>.
+    /// Saisonende, erste Poolschleife: Gebote verwerfen, Pool altern (<see cref="AgePool"/>). [ORIGINAL] Die Markt-Plätze bleiben: Der
+    /// Saisonwechsel (Datei 0x563AF–0x565A7) ruft den Listenwechsel 0x494EF nicht (Aufrufer nur Spielstart Datei 0x43A9F und Hauptweg
+    /// 0x54E7C); Belege FILE44 (14.04.1994) → FILE46/FILE44A (10.09.1994) und FILE22 → FILE23: Liste gleich, Alter + 1, nur der eigene
+    /// HOHENADL ist in den Kader zurückgekehrt (<see cref="ReturnListedPlayer"/>).
     /// [ORIGINAL] Vertragslose stehen nicht auf der Liste (R204, siehe unten); wer bei Vertragsende einen Managerverein verlässt,
     /// ist ganz verloren (<see cref="GameState"/> Leave in Transfer.SeasonEnd.cs; Pool +0x1A bleibt Manager).
     /// [APPROX] Neue Listing-Identitäten (eine noch gehaltene Referenz aus der Vorsaison ist ungültig), Spieltag des Eintrags 0;
     /// Sperren nach abgelehnten Geboten bleiben am Platz. Die Spieler der Markt-Plätze sind im Remake die Poolspieler selbst: Sie
     /// altern mit dem Pool, Umbenennen und Laufbahnende treffen nur freie Plätze.
     /// </summary>
-    public void StartSeason(GameState game)
+    internal void EndSeason(GameState game)
     {
         var kept = _listings.Where(l => l.FromPool && l.Seller is null && !l.IsFreeAgent
                                         && SlotOf(l.Player) is { Owner: PoolOwner.Market }).ToList();
@@ -215,7 +213,6 @@ public sealed partial class TransferMarket
         _bids.Clear();
         foreach (var slot in _pool.Where(s => s.Owner == PoolOwner.Market && !kept.Any(l => ReferenceEquals(l.Player, s.Player))))
             slot.Owner = PoolOwner.Free;
-        UpdatedDay = game.PlayedMatchDays;
         foreach (var listing in kept)
             _listings.Add(new TransferListing
             {
@@ -232,11 +229,19 @@ public sealed partial class TransferMarket
         // einem Managerverein (Datei 0x27DE3–0x27E9D) gibt nur den Kaderplatz frei (0x108:0x48 = Datei 0x425B6, ohne Pool +0x1A);
         // der Spieler ist ganz verloren, der Listenwechsel zieht nur Besitzer 6. Beleg FILE44 → FILE46: KJELLBERG weder im Kader
         // noch auf der Liste, Pool +0x1A = 0.
-        StartPoolSeason(game, game.OriginalRandom);
-        // [ORIGINAL] 0x07C7E nach den neuen Namen; Teil des Tageslaufs 0x54C9F, den es im Modus
-        // „nur Weltkugel“ nicht gibt (0x54CEE).
-        if (!game.WorldOnly)
-            DistributePoolAtSeasonChange(game, game.OriginalRandom);
+        AgePool(game);
+    }
+
+    /// <summary>
+    /// Neue Saison nach den Verhandlungen: neue Namen der freien Poolplätze. [ORIGINAL] Datei 0x56467/0x56470 (Art 0, dann Art 1),
+    /// nach dem Saisonende 0x26F20 und vor der Sommerpause; die Umverteilung 0x07C7E folgt erst nach den Wettbewerben (Datei 0x56631,
+    /// <see cref="DistributePoolAtSeasonChange"/>).
+    /// </summary>
+    internal void StartSeason(GameState game)
+    {
+        UpdatedDay = game.PlayedMatchDays;
+        if (_pool.Count > 0)
+            RenameFreeSlots(game, game.OriginalRandom);
     }
 
     internal void Release(Club from, Player player)

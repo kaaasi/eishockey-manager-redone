@@ -128,29 +128,25 @@ public sealed class SeasonEndSummaryScreen : Screen
         }
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
-        var entries = actions.Do(g =>
-        {
-            g.StartNextSeasonWithRenewals();
-            return g.SeasonChangeHighscoreEntries;
-        });
-        // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
-        // werden sie nur in die Liste eingefügt und gespeichert.
-        Statistics.HighscoreStore.For(Host).RecordSeasonChange(entries);
+        actions.Do(g => g.StartNextSeasonWithRenewals());
         Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
     }
 
     /// <summary>
-    /// Nach den Vertragsverhandlungen: Rückkehr zum ersten Manager und – bei „nur Weltkugel“ – der erste Tageswechsel, beides über
+    /// Nach den Vertragsverhandlungen: Rest des Saisonwechsels, Rückkehr zum ersten Manager und – bei „nur Weltkugel“ – der erste Tageswechsel, beides über
     /// die Session. Der Aufruf kommt aus der Eingabe des Vertragsbildschirms; die Aktionen werden hier geholt, nicht gehalten.
     /// </summary>
     private Screen AfterRenewals()
     {
         var actions = Host.Actions;
-        var worldOnly = actions.Do(game =>
+        var (worldOnly, entries) = actions.Do(game =>
         {
             game.ReturnToFirstActiveManager();
-            return game.WorldOnly;
+            return (game.WorldOnly, game.SeasonChangeHighscoreEntries);
         });
+        // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
+        // werden sie nur in die Liste eingefügt und gespeichert.
+        Statistics.HighscoreStore.For(Host).RecordSeasonChange(entries);
         // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
         // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
         if (worldOnly)

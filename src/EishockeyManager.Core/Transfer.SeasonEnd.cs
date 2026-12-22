@@ -88,6 +88,17 @@ public sealed partial class GameState
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Player, System.Runtime.CompilerServices.StrongBox<int>>
         s_salaryBeforeRenewal = new();
 
+    /// <summary>
+    /// Ausgelaufene Verträge aller Managerkader zur Verhandlung stellen. [ORIGINAL] Schleife ab Datei 0x27B64 über Kaderplätze mit
+    /// Laufzeit 0 (Datei 0x27D05), nach allen Managerzügen und dem Löschen der Saisonzähler (Datei 0x27A0C–0x27AA8).
+    /// </summary>
+    private void BeginExpiredRenewals()
+    {
+        foreach (var manager in ActiveManagers)
+            foreach (var p in Clubs[manager.ClubIndex].Players.Where(p => p.ContractYears == 0 && !p.OnLoan))
+                BeginRenewal(manager, p);
+    }
+
     /// <summary>Kaderwechsel: Vertrag ist ausgelaufen, der Spieler wartet auf die Verhandlung (0x27D15–0x27D70).</summary>
     private void BeginRenewal(Manager manager, Player p)
     {
@@ -154,7 +165,7 @@ public sealed partial class GameState
         // [ORIGINAL]: Der Spieler ist ganz verloren. Datei 0x27DE3–0x27E9D gibt nur den Kaderplatz
         // frei (0x108:0x48 = Datei 0x425B6) und lässt Pool +0x1A beim Manager; kein Vertragsloser, kein Listenplatz, kein Zugriff
         // der Computervereine. Beleg FILE44 → FILE46: KJELLBERG in keinem Kader, Pool 196 +0x1A = 0. Sein Poolplatz bleibt
-        // vergeben (TransferMarket.StartPoolSeason). Einstellung nach v1.0: das bisherige Remake-Verhalten (vertragslos, für
+        // vergeben (TransferMarket.AgePool). Einstellung nach v1.0: das bisherige Remake-Verhalten (vertragslos, für
         // Computervereine verfügbar) als Option.
         p.UnsolicitedOffer = null;
         return new ContractRenewal(p, false, RenewalCompensation(value));
@@ -165,58 +176,25 @@ public sealed partial class GameState
     /// Bildschirm (Tests, Hot-Seat ohne Oberfläche) ist das der Ausgang ohne Eingabe; im Spiel führt der Bildschirm nach den
     /// Prämien alle Verhandlungen vorher.
     /// </summary>
+    /// <remarks>
+    /// [ORIGINAL] In 0x26F20 laufen die Poolschleifen je Managerzug (Datei 0x2743B–0x279EA) vor den Verhandlungen (Schleife ab Datei
+    /// 0x27B64); der Spieler mit ausgelaufenem Vertrag steht dabei noch auf seinem Kaderplatz und wird nicht neu angelegt (em.exe-Gegenprobe
+    /// <c>a945_verlorener_platz.py</c> mit Kaderplatz: Alter 43, Besitzer 0). Die neuen Namen (Datei 0x56467/0x56470) folgen erst
+    /// nach 0x26F20, also nach den Verhandlungen.
+    /// [ORIGINAL] A1050 (<c>docs/analyse/a1050-kaderlauf.md</c>, <c>a1050_kaderlauf.py</c>): Zwischen Vertragsablauf (erste
+    /// Schleife, Datei 0x27443–0x27674, nur im Zug von Manager 0) und zweiter Poolschleife liegen im Original nur Rückkehr und Freigabe
+    /// fremder Kaderplätze (Liste, Leihen) und das Löschen der Angebotsbits (Datei 0x274EB); Laufbahnende bei Vertragsende und
+    /// Sportinvalide gehören in die zweite Schleife (<see cref="RunSquadPlace"/>). Liste, Gebote und Aufstellungen der Manager
+    /// folgen dem Original. [REMAKE] Kaderlauf der Computervereine (Verlängern, Auffüllen, Vertragslose begrenzen, Lücken der
+    /// Aufstellung füllen) ist eine Ergänzung ohne Gegenstück (das Original hat dort keine Kaderplätze); er läuft vor der
+    /// zweiten Schleife mit eigenem Zufallsstrom und ändert den gemeinsamen Strom nicht.
+    /// </remarks>
     internal void ResolveRenewals()
     {
         foreach (var manager in ActiveManagers.ToList())
             foreach (var p in PendingRenewals(manager))
                 CancelRenewal(manager, p);
     }
-
-    /// <summary>
-    /// Saisonwechsel ohne Oberfläche (<see cref="StartNextSeason"/>): offene Verhandlungen enden wie „Abbruch“ – im Kaderlauf
-    /// nach der Poolschleife (<see cref="TransferMarket.StartPoolSeason"/>), wie im Original. Mit Oberfläche
-    /// (<see cref="StartNextSeasonWithRenewals"/>) nichts; dort führt der Bildschirm die Verhandlungen.
-    /// </summary>
-    /// <remarks>
-    /// [ORIGINAL] In 0x26F20 läuft die Schleife über die Poolplätze (Datei 0x2769E–0x279EA, je Managerzug,
-    /// Neuanlage 0x2787A) vor den Verhandlungen (Schleife ab Datei 0x27B64); der Spieler mit ausgelaufenem Vertrag steht dabei noch
-    /// auf seinem Kaderplatz und wird nicht neu angelegt (em.exe-Gegenprobe <c>a945_verlorener_platz.py</c> mit Kaderplatz: Alter
-    /// 43, Besitzer 0). Vorher brach das Remake ohne Oberfläche schon im Kaderlauf ab; der verlorene Platz wurde in derselben
-    /// Saison neu angelegt. Die neuen Namen (Datei 0x56467/0x56470) folgen erst nach 0x26F20, also nach den Verhandlungen.
-    /// [ORIGINAL] A1050 (<c>docs/analyse/a1050-kaderlauf.md</c>, <c>a1050_kaderlauf.py</c>): Zwischen Vertragsablauf (erste
-    /// Schleife, Datei 0x27443–0x27674, nur im Zug von Manager 0) und Poolschleife liegen im Original nur Rückkehr und Freigabe
-    /// fremder Kaderplätze (Liste, Leihen) und das Löschen der Angebotsbits (Datei 0x274EB); Laufbahnende bei Vertragsende und
-    /// Sportinvalide gehören in die Poolschleife (<see cref="RunSquadPlace"/>). Liste, Gebote und Aufstellungen der Manager
-    /// folgen dem Original. [REMAKE] Kaderlauf der Computervereine (Verlängern, Auffüllen, Vertragslose begrenzen, Lücken der
-    /// Aufstellung füllen) ist eine Ergänzung ohne Gegenstück (das Original hat dort keine Kaderplätze); er läuft vor der
-    /// Poolschleife mit eigenem Zufallsstrom und ändert den gemeinsamen Strom nicht.
-    /// </remarks>
-    internal void ResolveRenewalsWithoutScreen()
-    {
-        if (!s_deferRenewals)
-            ResolveRenewals();
-    }
-
-    /// <summary>
-    /// Saisonwechsel aus der Oberfläche: wie <see cref="StartNextSeason"/>, aber ausgelaufene Verträge der Manager bleiben zur
-    /// Verhandlung im Kader (<see cref="PendingRenewals"/>), bis der Bildschirm sie führt. Ohne diesen Aufruf (Tests, Abläufe
-    /// ohne Oberfläche) enden sie sofort wie „Abbruch“.
-    /// </summary>
-    public void StartNextSeasonWithRenewals()
-    {
-        s_deferRenewals = true;
-        try
-        {
-            StartNextSeason();
-        }
-        finally
-        {
-            s_deferRenewals = false;
-        }
-    }
-
-    // Nur für die Dauer von StartNextSeasonWithRenewals gesetzt; statisch, damit es kein Spielstandsfeld ist.
-    [ThreadStatic] private static bool s_deferRenewals;
 
     /// <summary>
     /// Saisonwechsel, vor dem Zurücksetzen der Saisonzähler: Die Spiele der abgelaufenen Saison gehen in die Spiele beim jetzigen

@@ -153,10 +153,7 @@ public sealed partial class GameState
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
         StartStadiumStatisticsSeason(); // (0x55A86)
-        // (A091/A380): nicht verkaufte eigene Spieler von der Transferliste zurück in den Kader,
-        // bevor Spiele übertragen und Saisonzähler gelöscht werden. [ORIGINAL] Rückkehr Datei 0x27547–0x27665 in der
-        // Satzschleife der Saisonschleife 0x26F20, Löschen der Zähler erst danach ab Datei 0x27A0C.
-        TransferMarket.ReturnListedPlayers(this);
+        // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, GameState.EndSquadSeason).
         CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
         ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
         ResetLeaguePenalties(); // Strafminuten der Fair-Play-Tabelle (StatisticsClub.cs, 0x5647A)
@@ -166,12 +163,12 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Neue Saison: Kader, Stammverträge, Leihende, Aufstellungen und Markt gemeinsam umstellen.
+    /// Neue Saison nach den Verhandlungen des Saisonendes: neue Namen im Pool, Sommerpause, Wettbewerbe, Werbung.
     /// Das Training beginnt mit Tag 0 neu (Tageslauf <see cref="ManagerSquadRun"/>).
     /// </summary>
     partial void OnNewSeasonTeam()
     {
-        StartSquadSeason();
+        TransferMarket.StartSeason(this); // neue Namen im Pool
         // Sommerpause wie im Original berechnet: zwischen Saisonende und erstem Tag
         // (Datei 0x564D2–0x56593) nach dem Saisonende der Kader (0x26F20, Datei 0x5645D) und vor den Werbeangeboten des
         // Saisonbeginns (0x3FB47, Datei 0x56650): je Kalendertag Stadionbau, Tagesabschluss 0x3ED01 und Heilung.
@@ -179,6 +176,10 @@ public sealed partial class GameState
         // [ORIGINAL] Datei 0x565F6–0x56609: WM, Europapokal und DEB-Pokal beginnen nach der Sommerpause (Tagesabschluss Aufruf
         // 0x56512) und vor Bestenliste und Werbung (0x56647, 0x56650); die Sommerpause zieht selbst aus dem gemeinsamen Strom.
         StartCompetitionSeasons(); // (Cups.GameState.cs)
+        // [ORIGINAL] Datei 0x56631 ruft 0x07C7E nach den Wettbewerben und vor Bestenliste und Werbung; Teil des Tageslaufs
+        // 0x54C9F, den es im Modus „nur Weltkugel“ nicht gibt (0x54CEE).
+        if (!WorldOnly)
+            TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);
         StartSponsorSeason();
     }
 }

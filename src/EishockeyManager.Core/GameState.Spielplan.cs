@@ -7,19 +7,12 @@ public sealed partial class GameState
 {
     /// <summary>
     /// Saisonwechsel nach <see cref="AdvanceLeagueSlots"/>: Spielplan je Liga aus der festen Tabelle über die Satzfolge
-    /// (<see cref="Schedule.ForSlots"/>, em.exe Datei 0x4E7C7).
-    /// [APPROX] Das Original würfelt hier nichts. Das Remake zog bisher je Liga eine Mischung der Mitglieder aus
-    /// <see cref="OriginalRandom"/> (für den festen Plan bedeutungslos); die Züge bleiben, damit die übrigen Spielverläufe (Liga,
-    /// Pokale, Transfers) unverändert bleiben.
+    /// (<see cref="Schedule.ForSlots"/>, em.exe Datei 0x4E7C7). [ORIGINAL] Ohne Zufall (Mitschnitt FILE84 Tag 1: kein Zug zwischen
+    /// Saisonende 0x26F20 und neuen Namen 0x5ACA0).
     /// </summary>
     private void BuildLeagueSchedules()
     {
         foreach (var league in Enum.GetValues<League>())
-        {
-            var members = LeagueClubs(league).Select(c => c.Index).ToList();
-            for (var i = members.Count - 1; i > 0; i--)
-                OriginalRandom.Next(i + 1);
             Schedules[league] = Schedule.ForSlots(LeagueSlots(league), rounds: 4);
-        }
     }
 }
