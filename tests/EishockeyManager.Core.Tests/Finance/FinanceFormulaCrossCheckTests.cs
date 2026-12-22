@@ -141,6 +141,6 @@ public class FinanceFormulaCrossCheckTests
     [InlineData(League.Oberliga, 1, new[] { SeasonEvent.Promotion }, 300_000L)]
     public void SeasonPremium_CupWinnerAndPromotionOnly(League league, int rank, SeasonEvent[] events, long expected)
     {
-        Assert.Equal(expected, GameState.SeasonPremium(league, rank, events));
+        Assert.Equal(expected, FinanceModule.SeasonPremium(league, rank, events));
     }
 }

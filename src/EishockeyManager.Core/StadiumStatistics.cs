@@ -114,7 +114,7 @@ public sealed partial class ManagerFinance
     public StadiumStatistics HomeStatistics => _homeStatistics ??= new StadiumStatistics();
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>[ORIGINAL] 0x9698: Mit weniger als neun Aufgestellten gilt eine Mannschaft als nicht spielfähig.</summary>
     public const int MinimumPlayers = 9;
@@ -153,11 +153,11 @@ public sealed partial class GameState
     /// </summary>
     internal void MarkShortHandedClubs()
     {
-        ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
-        foreach (var club in Clubs)
+        _game.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
+        foreach (var club in _game.Clubs)
             club.ForfeitsMatch = false;
-        foreach (var manager in ActiveManagers)
-            Clubs[manager.ClubIndex].ForfeitsMatch = IsShortHanded(Clubs[manager.ClubIndex]);
+        foreach (var manager in _game.ActiveManagers)
+            _game.Clubs[manager.ClubIndex].ForfeitsMatch = IsShortHanded(_game.Clubs[manager.ClubIndex]);
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public sealed partial class GameState
             return false;
         if (!away.ForfeitsMatch)
             return true;
-        foreach (var manager in ActiveManagers)
+        foreach (var manager in _game.ActiveManagers)
         {
             if (manager.ClubIndex == home.Index)
                 return true;
@@ -184,7 +184,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Spielabrechnung eines Spiels für die Manager beider Vereine (Aufruf aus <see cref="SettleHomeMatch"/>).
+    /// Spielabrechnung eines Spiels für die Manager beider Vereine (Aufruf aus <see cref="GameState.SettleHomeMatch"/>).
     /// [ORIGINAL] 0x544C0 ff., Schleife über die Manager in Indexreihenfolge:
     /// <list type="bullet">
     /// <item>Manager des Heimvereins nicht spielfähig (<see cref="IsShortHanded"/>): Meldung „Weniger als neun Spieler!“,
@@ -200,21 +200,21 @@ public sealed partial class GameState
     /// </summary>
     internal void SettleMatchGate(int home, int away, int tableMatchDay, int importance, bool leagueMatch)
     {
-        if (SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
+        if (_game.SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
             return;
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
         {
             if (manager.ClubIndex == home)
             {
-                if (!manager.Dismissed && IsShortHanded(Clubs[home]))
+                if (!manager.Dismissed && IsShortHanded(_game.Clubs[home]))
                 {
                     PenalizeShortHanded(manager);
                     return;
                 }
-                var spectators = Spectators(Clubs[home], Clubs[away], Finance(manager).Stadium, tableMatchDay, OriginalRandom, importance, manager.Level);
-                BookGate(manager, spectators, away, leagueMatch);
+                var spectators = Spectators(_game.Clubs[home], _game.Clubs[away], _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance, manager.Level);
+                _game.BookGate(manager, spectators, away, leagueMatch);
             }
-            if (manager.ClubIndex == away && !manager.Dismissed && IsShortHanded(Clubs[away]))
+            if (manager.ClubIndex == away && !manager.Dismissed && IsShortHanded(_game.Clubs[away]))
             {
                 PenalizeShortHanded(manager);
                 return;
@@ -222,16 +222,16 @@ public sealed partial class GameState
         }
     }
 
-    private void PenalizeShortHanded(Manager manager)
+    internal void PenalizeShortHanded(Manager manager)
     {
         NotifyUndated(manager, ShortHandedMessage); // [ORIGINAL] 0x4BCCC zieht nicht (kein Datumswurf)
-        Book(manager, FinanceCategory.Strafen, -ShortHandedPenalty);
+        _game.Book(manager, FinanceCategory.Strafen, -ShortHandedPenalty);
     }
 
     /// <summary>Saisonwechsel der Zuschauerstatistik. [ORIGINAL] 0x55A86 (Saisonwechsel, vor der neuen Kostenstufe 0x563C0).</summary>
     internal void StartStadiumStatisticsSeason()
     {
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
             manager.FinanceData?.HomeStatistics.NewSeason();
     }
 }
@@ -239,7 +239,7 @@ public sealed partial class GameState
 public sealed partial class Club
 {
     /// <summary>
-    /// Managerverein heute nicht spielfähig (weniger als neun Spieler, <see cref="GameState.MarkShortHandedClubs"/>):
+    /// Managerverein heute nicht spielfähig (weniger als neun Spieler, <see cref="FinanceModule.MarkShortHandedClubs"/>):
     /// <see cref="MatchEngine.PlayWithEvents"/> (und <see cref="MatchEngine.Play"/>) wertet sein Spiel ohne Berechnung
     /// 0:2 bzw. 2:0. Wird vor den Spielen jedes Tages neu gesetzt und im Spielstand mitgesichert (seit Schema 9; Kommentar
     /// berichtigt).

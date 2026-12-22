@@ -25,7 +25,7 @@ public class SquadLifecycleTests
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
     }
 
-    private static Message[] ContractMessages(GameState game, Player p) => game.Inbox(game.Managers[0])
+    private static Message[] ContractMessages(GameState game, Player p) => game.Finances.Inbox(game.Managers[0])
         .Where(m => m.Season == game.Season && m.Lines.Length > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal))
         .ToArray();
 

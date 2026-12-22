@@ -160,11 +160,11 @@ public class BoerseStartTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var stock = game.Stocks.Stocks[2];
-        Assert.Equal(10, game.BuyStock(me, 2, 10));
+        Assert.Equal(10, game.Finances.BuyStock(me, 2, 10));
         var cost = game.Finance(me).Holdings[2].PurchaseCost;
         // Weit über 2.000 DM: kein Ereignis eines Tages bringt den Kurs darunter.
         stock.Price = 30_000;
-        game.AdvanceStocks();
+        game.Finances.AdvanceStocks();
         Assert.Equal(1_000, stock.Price);
         Assert.Equal(20, game.Finance(me).Holdings[2].Count);
         Assert.Equal(cost, game.Finance(me).Holdings[2].PurchaseCost);
@@ -232,7 +232,7 @@ public class BoerseStartTests
             TestSeason.KeepSquad(game, active);
             active.Money = Math.Max(active.Money, 1_000_000);
             for (var i = 0; i < 4; i++)
-                Assert.True(game.BuyStock(active, i, 50) > 0);
+                Assert.True(game.Finances.BuyStock(active, i, 50) > 0);
             var trading = game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien);
 
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
@@ -263,7 +263,7 @@ public class BoerseStartTests
                 var value = (long)count * game.Stocks.Stocks[i].Price * 3;
                 var rest = h.PurchaseCostThirds * ((h.Count - count) * 100L / h.Count) / 100;
                 expected += value - FinanceRules.StockFeeThirds(value) - (h.PurchaseCostThirds - rest);
-                Assert.Equal(count, game.SellStock(active, i, count));
+                Assert.Equal(count, game.Finances.SellStock(active, i, count));
             }
             Assert.Equal(trading + expected, game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien));
             Assert.All(game.Finance(passive).Holdings, h => Assert.Equal(0, h.Count));

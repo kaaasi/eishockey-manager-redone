@@ -21,7 +21,7 @@ public class MessageStoreTests
     /// <summary>Ein Tag mit Managermenüs: Restlaufzeit nach den Menüs (Datei 0x54EF7–0x54F94), dann der Tageswechsel.</summary>
     private static void Day(GameState game)
     {
-        game.AgeMessagesAfterMenus();
+        game.Finances.AgeMessagesAfterMenus();
         game.AdvanceFinanceTo(game.FinanceDay + 1);
     }
 
@@ -32,17 +32,17 @@ public class MessageStoreTests
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
         for (var i = 0; i < 20; i++)
-            Assert.NotNull(game.Notify(a, $"A {i}"));
+            Assert.NotNull(game.Finances.Notify(a, $"A {i}"));
         for (var i = 0; i < 4; i++)
-            Assert.NotNull(game.Notify(b, $"B {i}"));
-        Assert.Equal(GameState.MessageCapacity, game.MessagesStored);
+            Assert.NotNull(game.Finances.Notify(b, $"B {i}"));
+        Assert.Equal(FinanceModule.MessageCapacity, game.Finances.MessagesStored);
         game.OnMainMenu(a, isReturn: false);
         game.OnMainMenu(b, isReturn: false);
 
-        Assert.Null(game.Notify(a, "zu viel"));
-        Assert.Null(game.Notify(b, "zu viel"));
-        Assert.Null(game.RequestLoan(0, 1, 100_000));
-        Assert.Equal(GameState.MessageCapacity, game.MessagesStored);
+        Assert.Null(game.Finances.Notify(a, "zu viel"));
+        Assert.Null(game.Finances.Notify(b, "zu viel"));
+        Assert.Null(game.Finances.RequestLoan(0, 1, 100_000));
+        Assert.Equal(FinanceModule.MessageCapacity, game.Finances.MessagesStored);
         Assert.False(a.HasNewMessage); // kein Platz, kein Kennzeichen (Datei 0x4B544 springt vor 0x4B5E6)
         Assert.False(b.HasNewMessage);
     }
@@ -53,16 +53,16 @@ public class MessageStoreTests
     {
         var game = TwoManagers();
         var a = game.Managers[0];
-        var message = game.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.")!;
+        var message = game.Finances.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.")!;
         Assert.Equal(3, message.DaysLeft);
 
         Day(game);
         Day(game);
-        Assert.Contains(message, game.Inbox(a));
+        Assert.Contains(message, game.Finances.Inbox(a));
         Day(game);
-        Assert.Empty(game.Inbox(a));
-        Assert.Equal(0, game.MessagesStored);
-        Assert.NotNull(game.Notify(a, "neu")); // Platz wieder frei
+        Assert.Empty(game.Finances.Inbox(a));
+        Assert.Equal(0, game.Finances.MessagesStored);
+        Assert.NotNull(game.Finances.Notify(a, "neu")); // Platz wieder frei
     }
 
     /// <summary>
@@ -74,10 +74,10 @@ public class MessageStoreTests
     {
         var game = TwoManagers();
         var a = game.Managers[0];
-        var message = game.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.")!;
+        var message = game.Finances.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.")!;
         for (var i = 0; i < 5; i++)
             game.AdvanceFinanceTo(game.FinanceDay + 1);
-        Assert.Contains(message, game.Inbox(a));
+        Assert.Contains(message, game.Finances.Inbox(a));
         Assert.Equal(3, message.DaysLeft);
     }
 
@@ -87,16 +87,16 @@ public class MessageStoreTests
     {
         var game = TwoManagers();
         var lender = game.Managers[1];
-        var request = game.RequestLoan(0, 1, 100_000)!;
+        var request = game.Finances.RequestLoan(0, 1, 100_000)!;
         for (var i = 0; i < 5; i++)
             Day(game);
         Assert.True(request.IsQuestion);
-        Assert.Contains(request, game.Inbox(lender));
+        Assert.Contains(request, game.Finances.Inbox(lender));
 
-        Assert.True(game.Answer(lender, request, yes: false));
+        Assert.True(game.Finances.Answer(lender, request, yes: false));
         for (var i = 0; i < 3; i++)
             Day(game);
-        Assert.DoesNotContain(request, game.Inbox(lender));
+        Assert.DoesNotContain(request, game.Finances.Inbox(lender));
     }
 
     /// <summary>Meldung zu einem Spieler (Angebot) bleibt, bis sie gelöscht wird (Datei 0x4B270) oder das Angebot erledigt ist.</summary>
@@ -108,20 +108,20 @@ public class MessageStoreTests
         var club = game.Clubs[a.ClubIndex];
         var (p, q) = (club.Players[0], club.Players[1]);
         (p.Notice, q.Notice) = (ContractNotice.Offered, ContractNotice.Offered);
-        var offerP = game.NotifyAbout(a, p, "Spieler P bietet Ihnen an", "zu verlängern.")!;
-        var offerQ = game.NotifyAbout(a, q, "Spieler Q bietet Ihnen an", "zu verlängern.")!;
+        var offerP = game.Finances.NotifyAbout(a, p, "Spieler P bietet Ihnen an", "zu verlängern.")!;
+        var offerQ = game.Finances.NotifyAbout(a, q, "Spieler Q bietet Ihnen an", "zu verlängern.")!;
         for (var i = 0; i < 5; i++)
             Day(game);
-        Assert.Contains(offerP, game.Inbox(a));
-        Assert.Contains(offerQ, game.Inbox(a));
+        Assert.Contains(offerP, game.Finances.Inbox(a));
+        Assert.Contains(offerQ, game.Finances.Inbox(a));
 
-        game.RemoveMessagesOf(p);
-        Assert.DoesNotContain(offerP, game.Inbox(a));
-        Assert.Contains(offerQ, game.Inbox(a));
+        game.Finances.RemoveMessagesOf(p);
+        Assert.DoesNotContain(offerP, game.Finances.Inbox(a));
+        Assert.Contains(offerQ, game.Finances.Inbox(a));
 
         q.Notice = ContractNotice.None; // Angebot erledigt (angenommen, verfallen): Tageslauf räumt die Meldung
         Day(game);
-        Assert.DoesNotContain(offerQ, game.Inbox(a));
+        Assert.DoesNotContain(offerQ, game.Finances.Inbox(a));
     }
 
     /// <summary>Tageslauf sortiert nach Saison und Tag (Datei 0x4B127, Schlüssel +1); gleiche Schlüssel behalten ihre Reihenfolge.</summary>
@@ -160,9 +160,9 @@ public class MessageStoreTests
                 TestSeason.KeepSquad(game, active);
                 game.Continue();
                 MessageLog.For(game).Collect(game);
-                Assert.InRange(game.MessagesStored, 0, GameState.MessageCapacity);
+                Assert.InRange(game.Finances.MessagesStored, 0, FinanceModule.MessageCapacity);
                 foreach (var m in game.Managers)
-                    Assert.All(game.Inbox(m), x => Assert.InRange(x.DaysLeft, 1, GameState.MessageLifetimeDays));
+                    Assert.All(game.Finances.Inbox(m), x => Assert.InRange(x.DaysLeft, 1, FinanceModule.MessageLifetimeDays));
             }
             posted = MessageLog.For(game).All.Count;
             TestSeason.KeepSquad(game, game.Managers[0]);
@@ -170,7 +170,7 @@ public class MessageStoreTests
             game.StartNextSeason();
         }
         Assert.Equal(firstSeason + 4, game.Season);
-        Assert.True(posted > GameState.MessageCapacity, $"nur {posted} Nachrichten in vier Saisons");
+        Assert.True(posted > FinanceModule.MessageCapacity, $"nur {posted} Nachrichten in vier Saisons");
 
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);

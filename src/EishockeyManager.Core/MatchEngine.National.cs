@@ -71,7 +71,7 @@ public static partial class MatchEngine
     /// Tageslauf und Spiel ändert sich die Aufstellung nicht).
     /// </summary>
     public static int NationalManagerValue(LiveSquad squad) =>
-        ManagedTeamValues(squad, nineOrMore: OriginalMinutes.LineupPlayers(squad) >= GameState.MinimumPlayers).ManagerValue;
+        ManagedTeamValues(squad, nineOrMore: OriginalMinutes.LineupPlayers(squad) >= FinanceModule.MinimumPlayers).ManagerValue;
 
     /// <summary>
     /// Spielvorbereitung 0x8365 eines Länderspiels (A494). [ORIGINAL] Der Spieltagsablauf 0x36B5D ruft

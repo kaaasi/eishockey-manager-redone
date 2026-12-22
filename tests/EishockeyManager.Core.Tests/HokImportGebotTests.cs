@@ -32,7 +32,7 @@ public sealed class HokImportGebotTests
 
         game.Continue();
         Assert.Equal(1, game.CurrentManager);
-        Assert.Contains(game.Inbox(game.Managers[1]),
+        Assert.Contains(game.Finances.Inbox(game.Managers[1]),
             m => m.Player == bid.Listing.Player && m.Lines.Any(l => l.Contains("TEV MIESBACH ist an BURKHARD")));
     }
 

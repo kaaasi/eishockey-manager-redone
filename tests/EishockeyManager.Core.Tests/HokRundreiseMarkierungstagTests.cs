@@ -165,9 +165,9 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         var game = Import(Save(file));
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
-        output.WriteLine($"{file}: {club.Name} Teamwertsumme {FinanceRules.TeamValueSum(game, club)}, Grundeinnahme {game.MonthlyBaseIncome(manager)}");
+        output.WriteLine($"{file}: {club.Name} Teamwertsumme {FinanceRules.TeamValueSum(game, club)}, Grundeinnahme {game.Finances.MonthlyBaseIncome(manager)}");
         Assert.Equal(227, FinanceRules.TeamValueSum(game, club));
-        Assert.Equal(9_458, game.MonthlyBaseIncome(manager));
+        Assert.Equal(9_458, game.Finances.MonthlyBaseIncome(manager));
     }
 
     /// <summary>
@@ -209,8 +209,8 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         {
             var manager = game.Managers[i];
             var finance = game.Finance(manager);
-            var receivables = game.ManagerLoans.Where(l => l.Lender == i).Sum(l => l.Amount) * 2 / 100;
-            var debts = game.ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.Amount) * 25 / 1000;
+            var receivables = game.Finances.ManagerLoans.Where(l => l.Lender == i).Sum(l => l.Amount) * 2 / 100;
+            var debts = game.Finances.ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.Amount) * 25 / 1000;
             var bank = finance.Bank.Savings * 1 / 100 - finance.Bank.Credit * 4 / 100;
             var overdraft = manager.Money < 0 ? manager.Money / 10 : 0;
             var oneDay = (receivables - debts) * FinanceRules.ThirdsPerMark / days + (bank + overdraft) * FinanceRules.ThirdsPerMark / days;
@@ -256,8 +256,8 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
             {
                 me.Money = Math.Max(me.Money, 100_000_000);
                 var level = game.Finance(me).Stadium.Level(StadiumFeature.Gastronomie);
-                if (game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1) is { } quote)
-                    Assert.True(game.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
+                if (game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1) is { } quote)
+                    Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
             }
             TestSeason.PlayRegularSeason(game);
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)

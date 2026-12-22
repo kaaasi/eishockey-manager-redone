@@ -29,6 +29,6 @@ public sealed partial class GameState
     private void YouthAfterMenus(int day, bool alreadyDone)
     {
         if (!WorldOnly && !alreadyDone)
-            DailyYouth(day);
+            Finances.DailyYouth(day);
     }
 }

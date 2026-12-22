@@ -215,7 +215,7 @@ public sealed class StadiumScreen : Screen
             dialog.Update(input);
             if (dialog.Result is { } answer)
             {
-                actions.Do(game => game.AnswerConstruction(game.ActiveManager, quote, answer == 1));
+                actions.Do(game => game.Finances.AnswerConstruction(game.ActiveManager, quote, answer == 1));
                 _quote = null;
                 _dialog = null;
                 _selected = null;
@@ -249,7 +249,7 @@ public sealed class StadiumScreen : Screen
         else if (_selected is { } sel && input.Clicked(LevelBox))
         {
             var target = _target;
-            _quote = actions.Do(game => game.QuoteConstruction(game.ActiveManager, sel.Project, sel.Feature, target));
+            _quote = actions.Do(game => game.Finances.QuoteConstruction(game.ActiveManager, sel.Project, sel.Feature, target));
             if (_quote is { } q)
                 _dialog = new OriginalDialog(OriginalDialogKind.Question, Me.Name, "Möchten Sie Ihr Stadion ausbauen ?",
                     ConstructionDiscountLine(q.Discount), ConstructionWeeksLine(q.Weeks), "Ja.", "Nein.");

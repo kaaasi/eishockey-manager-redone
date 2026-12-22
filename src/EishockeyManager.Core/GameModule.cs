@@ -43,10 +43,12 @@ public sealed partial class GameState
     {
         Statistics = new StatisticsModule(this);
         Transfers = new TransferModule(this);
+        Finances = new FinanceModule(this);
     }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
     public StatisticsModule Statistics { get; }
+    public FinanceModule Finances { get; }
     public TransferModule Transfers { get; }
 }
 
@@ -60,6 +62,13 @@ public sealed partial class StatisticsModule : GameModule
 public sealed partial class TransferModule : GameModule
 {
     internal TransferModule(GameState game) : base(game)
+    {
+    }
+}
+
+public sealed partial class FinanceModule : GameModule
+{
+    internal FinanceModule(GameState game) : base(game)
     {
     }
 }

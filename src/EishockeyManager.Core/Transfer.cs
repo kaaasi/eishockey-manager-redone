@@ -142,7 +142,7 @@ public sealed partial class TransferMarket
     /// anlegen“ (0x108:0x5C = Datei 0x42CB1) mit Grenze 0x1D; dort wird bei mehr als 28 Spielern des Managers (Zählung
     /// 0xF8:0x75) mit „Schon 29 Mann / im Team.“ (DGROUP 0x127D) abgebrochen. Beleg FILE05 → FILE07: Kölner EC kauft als
     /// 26. Spieler. Die frühere Grenze 22 stammte aus „Schon 22 Mann / im Team !“, der Meldung der Aufstellung
-    /// (<see cref="Club.MaxDressed"/>). [ORIGINAL] 0xF8:0x75 ist die Besitzzählung Datei 0x3CCEB (<see cref="GameState.OwnedPlayers"/>:
+    /// (<see cref="Club.MaxDressed"/>). [ORIGINAL] 0xF8:0x75 ist die Besitzzählung Datei 0x3CCEB (<see cref="FinanceModule.OwnedPlayers"/>:
     /// eigener Kader, verliehene und eigene Spieler auf dem Markt); sie entfällt, wenn der Verein des Spielers (Pool +0x1D) der
     /// des Managers (Managersatz +0x14) ist (Datei 0x42CF7–0x42D1C). Ohne freien der 29 Plätze bricht 0x42CB1 ebenfalls ab
     /// (0x7F; F089), siehe <see cref="IsSquadFull"/>.
@@ -315,7 +315,7 @@ public sealed partial class TransferMarket
             _bids.Add(new TransferBid(listing, buyer)); // Höhe erst beim Anklicken (RollBid, A731)
             // [ORIGINAL] Datei 0x07372–0x073C2: Meldung Art 1 „<Verein> ist an <Spieler> interessiert.“ über 0x4B2F6 (Aufruf
             // 0x073AB, dieselben Argumente wie beim unaufgeforderten Angebot 0x07ACC) an den Manager am Zug, ihre Nummer in Pool +0x1E.
-            game.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
+            game.Finances.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
         }
     }
 
@@ -349,7 +349,7 @@ public sealed partial class TransferMarket
     /// [APPROX] Im vollen Speicher bleibt das erste Gebot stehen, statt überschrieben zu werden.
     /// </summary>
     private bool HasOpenNotice(GameState game, TransferListing listing) =>
-        game.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
+        game.Finances.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
 
     private static bool IsManaged(GameState game, Club club) => game.IsClubManaged(club.Index);
 
@@ -357,12 +357,12 @@ public sealed partial class TransferMarket
     /// „Schon 29 Mann / im Team.“ beim Kauf oder bei der Leihe eines Spielers aus <paramref name="playerClub"/>. [ORIGINAL]
     /// „Kaderplatz anlegen“ Datei 0x42CB1 mit Grenze 0x1D: Ist der Verein des Spielers (Pool +0x1D) nicht der des Managers
     /// (Datei 0x42CF7–0x42D1C), bricht ein Besitz von mehr als 28 Spielern ab (0xF8:0x75 = 0x3CCEB, Datei 0x42D1E–0x42D44,
-    /// <see cref="GameState.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
+    /// <see cref="FinanceModule.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
     /// </summary>
     public static bool IsSquadFull(GameState game, Manager manager, Club playerClub)
     {
         var club = game.Clubs[manager.ClubIndex];
-        return club.Players.Count >= MaxSquad || playerClub != club && game.OwnedPlayers(manager) >= MaxSquad;
+        return club.Players.Count >= MaxSquad || playerClub != club && game.Finances.OwnedPlayers(manager) >= MaxSquad;
     }
 
     /// <summary>Bleiben nach dem Abgang genug Spieler der Art?</summary>
@@ -692,7 +692,7 @@ public sealed partial class TransferMarket
             return TransferResult.Impossible;
         RollBid(game, bid); // [REMAKE] Aufrufer ohne Anklicken (Tests, Werkzeuge): Wurf erst hier
         // [ORIGINAL] Datei 0x4740B–0x47428: nach der Antwort im Angebotsfenster Bit 0x80 aus und offene Meldung weg (0x4B270).
-        game.RemoveMessagesOf(bid.Listing.Player);
+        game.Finances.RemoveMessagesOf(bid.Listing.Player);
         if (bid.Amount <= 0
             || bid.Listing.Seller is not { } seller || !IsCurrentListing(game, bid.Listing)
             || !game.Clubs.Contains(bid.Buyer) || bid.Buyer == bid.Listing.From
@@ -752,7 +752,7 @@ public sealed partial class TransferMarket
     {
         ArgumentNullException.ThrowIfNull(game);
         if (_bids.Remove(bid))
-            game.RemoveMessagesOf(bid.Listing.Player);
+            game.Finances.RemoveMessagesOf(bid.Listing.Player);
     }
 
     /// <summary>Text der Meldung zum Ergebnis.</summary>

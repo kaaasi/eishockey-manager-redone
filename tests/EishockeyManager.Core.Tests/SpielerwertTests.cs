@@ -127,7 +127,7 @@ public class SpielerwertTests
         var game = TestGames.Create();
         var m = game.Managers[0];
         var club = game.Clubs[m.ClubIndex];
-        var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + game.Finance(m).Bank.Balance;
+        var marks = m.Money + game.Finances.DepotValue(m) + game.Finances.ManagerReceivables(m) - game.Finances.ManagerDebts(m) + game.Finance(m).Bank.Balance;
         var players = club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level) / 2));
         Assert.Equal(marks * FinanceRules.ThirdsPerMark + players, HighscoreRules.Inputs(game, 0).Wealth);
     }
@@ -144,7 +144,7 @@ public class SpielerwertTests
         var club = game.Clubs[m.ClubIndex];
         var finance = game.Finance(m);
         var tier = (int)finance.CostLeague;
-        var p = game.CurrentParticipation(club.Index);
+        var p = game.Finances.CurrentParticipation(club.Index);
         foreach (var pl in club.Players) // Tore, Spiele und Strafen heben den Wert; der Kaufpreis des Remakes kennt sie nicht
             (pl.Goals, pl.Games, pl.Penalties5) = (50, 1000, 5);
         var values = club.Players.Select(pl => (long)game.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
@@ -222,7 +222,7 @@ public class SpielerwertTests
                         log.Add($"{p.Id}:{price}:{salary}");
                     }
                     Assert.InRange(SponsorRating.Compute(game, m, OriginalRandom.FromSeed(1)), 0, 100);
-                    Assert.True(HighscoreRules.Inputs(game, game.IndexOf(m)).Wealth != 0);
+                    Assert.True(HighscoreRules.Inputs(game, game.Finances.IndexOf(m)).Wealth != 0);
                     log.Add($"M{m.Money}");
                 }
             }

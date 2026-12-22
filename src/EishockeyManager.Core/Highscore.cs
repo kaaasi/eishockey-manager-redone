@@ -392,10 +392,10 @@ public static class HighscoreRules
         // Spielende (Datei 0x5642E), nach dem kein Zug mehr folgt.
         var rating = mover is null
             ? SponsorRating.Compute(game, m, OriginalRandom.FromState((uint)club.Index))
-            : game.UpdateSponsorRating(mover);
+            : game.Finances.UpdateSponsorRating(mover);
 
         // Vermögen in Drittel: Konto, Aktien, Forderungen, Bank (Sparbuch − Kredit), Darlehen an/von Managern, halbe Spielerwerte
-        var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;
+        var marks = m.Money + game.Finances.DepotValue(m) + game.Finances.ManagerReceivables(m) - game.Finances.ManagerDebts(m) + finance.Bank.Balance;
         // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
         RandomSource valueRandom = mover is null ? OriginalRandom.FromState((uint)club.Index) : game.OriginalRandom;
         var wealth = marks * FinanceRules.ThirdsPerMark

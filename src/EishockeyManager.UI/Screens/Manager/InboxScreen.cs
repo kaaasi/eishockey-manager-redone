@@ -31,7 +31,7 @@ public sealed class InboxScreen : Screen
     public IReadOnlyList<Message> Page => PageOf(Host.View.Game, _page);
 
     private static List<Message> PageOf(GameState game, int page) =>
-        game.Inbox(game.ActiveManager).Reverse().Skip(page * PerPage).Take(PerPage).ToList();
+        game.Finances.Inbox(game.ActiveManager).Reverse().Skip(page * PerPage).Take(PerPage).ToList();
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -41,7 +41,7 @@ public sealed class InboxScreen : Screen
             return;
         }
         var shown = actions.View.Game;
-        var pages = Math.Max(1, (shown.Inbox(shown.ActiveManager).Count + PerPage - 1) / PerPage);
+        var pages = Math.Max(1, (shown.Finances.Inbox(shown.ActiveManager).Count + PerPage - 1) / PerPage);
         if (input.Pressed(Key.PageDown) || input.Pressed(Key.Down) || input.Wheel < 0)
             _page = Math.Min(pages - 1, _page + 1);
         if (input.Pressed(Key.PageUp) || input.Pressed(Key.Up) || input.Wheel > 0)
@@ -59,7 +59,7 @@ public sealed class InboxScreen : Screen
                 continue;
             var (pageIndex, slot) = (_page, i);
             // Die Nachricht in der Aktion neu auflösen (nach einem Rücksprung ist der Spielstand ein neues Objekt).
-            actions.Do(game => game.Answer(game.ActiveManager, PageOf(game, pageIndex)[slot], yes: answer));
+            actions.Do(game => game.Finances.Answer(game.ActiveManager, PageOf(game, pageIndex)[slot], yes: answer));
         }
         if (!Window.Contains(input.MouseX, input.MouseY))
             Host.Show(_back);

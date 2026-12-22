@@ -54,7 +54,7 @@ public class TagesabschlussZuegeTests
     {
         var game = TestGames.Create();
         using var log = Draws.Record();
-        game.RefreshSponsorOffers(game.Managers[0], noDice: true);
+        game.Finances.RefreshSponsorOffers(game.Managers[0], noDice: true);
 
         var draws = log.Entries.ToList();
         var offers = 0;
@@ -78,13 +78,13 @@ public class TagesabschlussZuegeTests
     {
         var game = TestGames.Create();
         using var log = Draws.Record();
-        game.RefreshSponsorOffers(game.Managers[0], noDice: false);
+        game.Finances.RefreshSponsorOffers(game.Managers[0], noDice: false);
 
         var draws = log.Entries.ToList();
         var lastPartner = draws.Where((e, i) => e is { Low: 0, High: 6 } && !(i >= 2 && draws[i - 2] is { Low: 20, High: 22 }))
             .Count();
         Assert.Equal(Enum.GetValues<AdSlotKind>().Length, lastPartner);
-        Assert.DoesNotContain(game.Ads(game.Managers[0]).Offers[AdSlotKind.Fernsehen].Keys, p => p >= Sponsor.For(AdSlotKind.Fernsehen).Length);
+        Assert.DoesNotContain(game.Finances.Ads(game.Managers[0]).Offers[AdSlotKind.Fernsehen].Keys, p => p >= Sponsor.For(AdSlotKind.Fernsehen).Length);
     }
 
     /// <summary>
@@ -97,11 +97,11 @@ public class TagesabschlussZuegeTests
     {
         var game = TestGames.Create();
         var manager = game.Managers[0];
-        game.UpdateSponsorRating(manager);
+        game.Finances.UpdateSponsorRating(manager);
         var w = 10 * game.Finance(manager).SponsorRating;
         var drawsAt = game.OriginalRandom.Capture();
         using var log = Draws.Record();
-        game.RefreshSponsorOffers(manager, noDice: false);
+        game.Finances.RefreshSponsorOffers(manager, noDice: false);
         var draws = log.Entries.Select(e => (e.Low, e.High, e.Value)).ToList();
 
         Assert.True(Parses(draws, SponsorRules.OriginalKindOrder, w));

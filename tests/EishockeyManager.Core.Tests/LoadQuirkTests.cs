@@ -73,8 +73,8 @@ public class LoadQuirkTests
             {
                 me.Money = Math.Max(me.Money, 100_000_000);
                 var level = game.Finance(me).Stadium.Level(StadiumFeature.Gastronomie);
-                if (game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1) is { } quote)
-                    Assert.True(game.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
+                if (game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1) is { } quote)
+                    Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
             }
             TestSeason.PlayRegularSeason(game);
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)

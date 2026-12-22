@@ -44,7 +44,7 @@ public class DosboxImportSavingsLoanTests
         Assert.Equal(100_000, bank.Savings);
         Assert.Equal(0, bank.Credit);
         Assert.Equal(0, game.Finance(game.Managers[1]).Bank.Balance);
-        var loan = Assert.Single(game.ManagerLoans);
+        var loan = Assert.Single(game.Finances.ManagerLoans);
         Assert.Equal((0, 1, 105_000L), (loan.Lender, loan.Borrower, loan.Amount));
     }
 

@@ -138,17 +138,17 @@ public class FinanceWerbungTests
         var stadium = game.Finance(me).Stadium;
         stadium.SetLevel(StadiumFeature.Ueberdachung, 1);
         stadium.SetLevel(StadiumFeature.Kuehlanlage, 1);
-        Assert.False(game.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche)));
-        Assert.False(game.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche2)));
+        Assert.False(game.Finances.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche)));
+        Assert.False(game.Finances.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche2)));
         stadium.SetLevel(StadiumFeature.Ueberdachung, 2);
-        Assert.True(game.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche)));
-        Assert.False(game.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche2)));
+        Assert.True(game.Finances.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche)));
+        Assert.False(game.Finances.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche2)));
         stadium.SetLevel(StadiumFeature.Kuehlanlage, 2);
-        Assert.True(game.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche2)));
+        Assert.True(game.Finances.IsAdSlotAvailable(me, new AdSlot(AdSlotKind.Eisflaeche2)));
 
         stadium.SetLevel(StadiumFeature.Ueberdachung, 0);
-        game.Ads(me).Offers[AdSlotKind.Eisflaeche] = new() { [0] = new SponsorOffer(AdSlotKind.Eisflaeche, 0, 12, 1, 1_000) };
-        Assert.Null(game.AcceptOffer(me, new AdSlot(AdSlotKind.Eisflaeche), 0));
+        game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche] = new() { [0] = new SponsorOffer(AdSlotKind.Eisflaeche, 0, 12, 1, 1_000) };
+        Assert.Null(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Eisflaeche), 0));
     }
 
     /// <summary>
@@ -166,7 +166,7 @@ public class FinanceWerbungTests
                 var setup = new GameSetup { Duration = duration };
                 setup.Managers.Add(new ManagerSetup { Name = "T", Head = 0, ClubIndex = 2 });
                 var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
-                if (game.Ads(game.ActiveManager).OfferFrom(AdSlotKind.Bande, 9) is null)
+                if (game.Finances.Ads(game.ActiveManager).OfferFrom(AdSlotKind.Bande, 9) is null)
                     missing++;
             }
             return missing;
@@ -198,14 +198,14 @@ public class FinanceWerbungTests
         var me = game.ActiveManager;
         Assert.NotEqual(1, SponsorRating.Compute(game, me)); // Vorbedingung: gespeicherter Wert ≠ berechneter
         game.Finance(me).SponsorRating = 1;
-        game.RefreshSponsorOffers(me, noDice: true);
-        var offer = game.Ads(me).OfferFrom(AdSlotKind.Bande, 0)!;
+        game.Finances.RefreshSponsorOffers(me, noDice: true);
+        var offer = game.Finances.Ads(me).OfferFrom(AdSlotKind.Bande, 0)!;
         Assert.Equal(1, offer.Rating);
         Assert.InRange(offer.MonthlyAmount, 1, FinanceRules.ToMarks(SponsorRules.OfferAmountThirds(1, AdSlotKind.Bande, 0, 22, new MaxRandom())));
 
         game.Finance(me).SponsorRating = 0;
-        game.RefreshSponsorOffers(me, noDice: true);
-        Assert.Null(game.Ads(me).OfferFrom(AdSlotKind.Bande, 0));
+        game.Finances.RefreshSponsorOffers(me, noDice: true);
+        Assert.Null(game.Finances.Ads(me).OfferFrom(AdSlotKind.Bande, 0));
     }
 
     /// <summary>
@@ -217,11 +217,11 @@ public class FinanceWerbungTests
     {
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Offers[AdSlotKind.Trikot] = new() { [3] = new SponsorOffer(AdSlotKind.Trikot, 3, 2, 1, 9_000) };
         ads.Offers[AdSlotKind.Fernsehen] = new() { [1] = new SponsorOffer(AdSlotKind.Fernsehen, 1, 2, 1, 6_000, OptionMonths: 12) };
-        var shirt = game.AcceptOffer(me, new AdSlot(AdSlotKind.Trikot), 3)!;
-        var tv = game.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 1)!;
+        var shirt = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Trikot), 3)!;
+        var tv = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 1)!;
         game.Finance(me).Inbox.Clear();
 
         var start = game.FinanceDay;
@@ -230,7 +230,7 @@ public class FinanceWerbungTests
         game.AdvanceFinanceTo(DayOf(9, 29));
         Assert.Equal(sponsors, game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren));
         game.AdvanceFinanceTo(DayOf(9, 30));
-        var september = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren) - sponsors - game.MonthlyBaseIncomeThirds(me);
+        var september = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren) - sponsors - game.Finances.MonthlyBaseIncomeThirds(me);
         Assert.Equal(15_000 * FinanceRules.ThirdsPerMark, september);
         game.AdvanceFinanceTo(DayOf(10, 1));
         Assert.Equal((1, 1), (shirt.MonthsLeft, tv.MonthsLeft));
@@ -238,14 +238,14 @@ public class FinanceWerbungTests
         Assert.DoesNotContain(shirt, ads.Contracts);
         Assert.Contains(tv, ads.Contracts);
         Assert.Equal(0, tv.MonthsLeft);
-        Assert.True(game.AwaitsRenewal(tv));
-        var message = Assert.Single(game.Inbox(me));
+        Assert.True(game.Finances.AwaitsRenewal(tv));
+        var message = Assert.Single(game.Finances.Inbox(me));
         Assert.Equal(MessageKind.Info, message.Kind);
         Assert.Equal(["Ein Werbepartner mit Verlängerungsoption", "bittet Sie an den Verhandlungstisch."], message.Lines);
 
         var beforeNovember = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren);
         game.AdvanceFinanceTo(DayOf(11, 30));
-        Assert.Equal(6_000 * FinanceRules.ThirdsPerMark + game.MonthlyBaseIncomeThirds(me),
+        Assert.Equal(6_000 * FinanceRules.ThirdsPerMark + game.Finances.MonthlyBaseIncomeThirds(me),
             game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren) - beforeNovember);
         Assert.True(start < DayOf(9, 29));
         Assert.Equal(DayOf(1, 31) + 1, DayOf(2, 1));
@@ -271,19 +271,19 @@ public class FinanceWerbungTests
     {
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         var contract = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 2, Boards = [], MonthlyAmount = 7_000, OptionMonths = 24, SignedRating = 0 };
         ads.Contracts.Add(contract);
-        Assert.True(game.AwaitsRenewal(contract));
-        var outcome = game.OpenRenewal(me, contract);
+        Assert.True(game.Finances.AwaitsRenewal(contract));
+        var outcome = game.Finances.OpenRenewal(me, contract);
         Assert.Equal(RenewalOutcome.Question, outcome);
-        Assert.True(game.AnswerRenewal(me, contract, yes: true));
+        Assert.True(game.Finances.AnswerRenewal(me, contract, yes: true));
         Assert.Equal((24, 0), (contract.MonthsLeft, contract.OptionMonths));
-        Assert.False(game.AwaitsRenewal(contract));
+        Assert.False(game.Finances.AwaitsRenewal(contract));
 
         var second = new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 1, Boards = [], MonthlyAmount = 7_000, OptionMonths = 12, SignedRating = 100 };
         ads.Contracts.Add(second);
-        Assert.Equal(RenewalOutcome.Declined, game.OpenRenewal(me, second));
+        Assert.Equal(RenewalOutcome.Declined, game.Finances.OpenRenewal(me, second));
         Assert.DoesNotContain(second, ads.Contracts);
     }
 
@@ -356,22 +356,22 @@ public class FinanceWerbungTests
             {
                 Assert.True(contract.MonthsLeft >= 0);
                 Assert.True(contract.MonthsLeft > 0 || contract.OptionMonths > 0, "abgelaufener Vertrag ohne Option");
-                Assert.True(damaged || g.IsAdSlotAvailable(me, new AdSlot(contract.Kind, contract.Boards.FirstOrDefault())));
+                Assert.True(damaged || g.Finances.IsAdSlotAvailable(me, new AdSlot(contract.Kind, contract.Boards.FirstOrDefault())));
             }
             if (!active)
                 return;
-            foreach (var contract in finance.Sponsoring.Contracts.Where(g.AwaitsRenewal).ToList())
+            foreach (var contract in finance.Sponsoring.Contracts.Where(g.Finances.AwaitsRenewal).ToList())
             {
                 negotiated++;
-                if (g.OpenRenewal(me, contract) == RenewalOutcome.Question)
-                    Assert.True(g.AnswerRenewal(me, contract, yes: true));
-                Assert.False(g.AwaitsRenewal(contract));
+                if (g.Finances.OpenRenewal(me, contract) == RenewalOutcome.Question)
+                    Assert.True(g.Finances.AnswerRenewal(me, contract, yes: true));
+                Assert.False(g.Finances.AwaitsRenewal(contract));
             }
             foreach (var kind in Enum.GetValues<AdSlotKind>())
                 foreach (var offer in finance.Sponsoring.Offers.GetValueOrDefault(kind)?.Values.ToList() ?? [])
                 {
                     var slot = kind == AdSlotKind.Bande ? new AdSlot(kind, finance.Sponsoring.FreeBoards().FirstOrDefault(-1)) : new AdSlot(kind);
-                    if (slot.Index >= 0 && g.AcceptOffer(me, slot, offer.Sponsor) is not null)
+                    if (slot.Index >= 0 && g.Finances.AcceptOffer(me, slot, offer.Sponsor) is not null)
                         signed++;
                 }
         });
@@ -380,10 +380,10 @@ public class FinanceWerbungTests
         if (active)
         {
             Assert.True(signed > 10, $"nur {signed} Verträge");
-            Assert.Contains(game.Ads(me).Contracts, c => c.Kind is AdSlotKind.Eisflaeche or AdSlotKind.Eisflaeche2);
+            Assert.Contains(game.Finances.Ads(me).Contracts, c => c.Kind is AdSlotKind.Eisflaeche or AdSlotKind.Eisflaeche2);
         }
         else
-            Assert.Empty(game.Ads(me).Contracts);
+            Assert.Empty(game.Finances.Ads(me).Contracts);
         return negotiated;
     }
 }

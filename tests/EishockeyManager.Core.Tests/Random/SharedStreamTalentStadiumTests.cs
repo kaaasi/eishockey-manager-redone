@@ -63,7 +63,7 @@ public class SharedStreamTalentStadiumTests
         var under = R(sim, 3, 12);
         var years = R(sim, 2, 3);
 
-        var p = game.JoinScoutedTalent(manager, s);
+        var p = game.Finances.JoinScoutedTalent(manager, s);
 
         Assert.NotNull(p);
         Assert.Same(slot.Player, p);
@@ -87,14 +87,14 @@ public class SharedStreamTalentStadiumTests
         var sim = Copy(game.OriginalRandom);
         var (weeks, discount) = Stadium.DrawOffer(sim, StadiumProject.Feature, StadiumFeature.Kino);
 
-        var quote = game.QuoteConstruction(manager, StadiumProject.Feature, StadiumFeature.Kino, 1);
+        var quote = game.Finances.QuoteConstruction(manager, StadiumProject.Feature, StadiumFeature.Kino, 1);
 
         Assert.NotNull(quote);
         Assert.Equal((weeks, discount), (quote.Weeks, quote.Discount));
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
 
         _ = Stadium.DrawWeeksLeft(sim, weeks);
-        Assert.True(game.AnswerConstruction(manager, quote, accept: true));
+        Assert.True(game.Finances.AnswerConstruction(manager, quote, accept: true));
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 

@@ -18,7 +18,7 @@ internal static class FinanzenScenarios
         d.Click(bar.X + 67, bar.Y + 4);
         d.Move(1, 239); d.Save("01_jugend_19000");
         var game = d.Game;
-        game.SetYouthFunding(game.ActiveManager, YouthTeamKind.Jugend, 0);
+        game.Finances.SetYouthFunding(game.ActiveManager, YouthTeamKind.Jugend, 0);
         foreach (var team in game.Finance(game.ActiveManager).Youth)
             team.MoveTo(YouthTeam.Leagues * YouthTeam.TeamsPerLeague - 1);
         d.Move(1, 239); d.Save("02_zwoelfter_platz");
@@ -33,7 +33,7 @@ internal static class FinanzenScenarios
     {
         d.StartNewGame();
         var game = d.Game;
-        var ads = game.Ads(game.ActiveManager);
+        var ads = game.Finances.Ads(game.ActiveManager);
         ads.Offers[AdSlotKind.Bande].Clear();
         ads.Offers[AdSlotKind.Bande][1] = new SponsorOffer(AdSlotKind.Bande, 1, 12, 1, 3_454);
         d.OpenTile("Werbung");

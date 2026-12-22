@@ -16,10 +16,10 @@ public sealed partial class ManagerFinance
     public long LastIncomeThirds { get; internal set; }
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>[ORIGINAL] 0x3E657 am Monatsletzten: Einnahmen festhalten (siehe <see cref="ManagerFinance.LastIncomeThirds"/>).</summary>
-    private void KeepLastIncome(Manager manager) =>
-        Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds
+    internal void KeepLastIncome(Manager manager) =>
+        _game.Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + _game.Finance(manager).Sponsoring.MonthlyIncomeThirds
                                                         + MonthlyReceivableInterestThirds(manager));
 }

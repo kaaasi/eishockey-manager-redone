@@ -16,9 +16,9 @@ public class TalentSearchTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        game.SetYouthFunding(me, YouthTeamKind.Schueler, 10_000);
-        game.SetYouthFunding(me, YouthTeamKind.Jugend, 5_000);
-        Assert.Equal(90_000, game.TalentSearchPrice(me));
+        game.Finances.SetYouthFunding(me, YouthTeamKind.Schueler, 10_000);
+        game.Finances.SetYouthFunding(me, YouthTeamKind.Jugend, 5_000);
+        Assert.Equal(90_000, game.Finances.TalentSearchPrice(me));
     }
 
     /// <summary>[ORIGINAL] Datei 0x469A8–0x469B7: nur mit Konto &gt; Preis; der Preis wird sofort gebucht (Datei 0x469CA).</summary>
@@ -27,7 +27,7 @@ public class TalentSearchTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        var price = game.TalentSearchPrice(me);
+        var price = game.Finances.TalentSearchPrice(me);
         me.Money = price;
         Assert.Equal(TalentSearchStart.NotEnoughMoney, TalentScout.Search(game, me));
         Assert.Null(game.Finance(me).TalentSearch);
@@ -37,7 +37,7 @@ public class TalentSearchTests
         Assert.Equal(TalentSearchStart.Started, TalentScout.Search(game, me));
         Assert.Equal(1, me.Money);
         Assert.Equal(-price, game.Finance(me).Book.Current(FinanceCategory.Talentsuche));
-        Assert.Equal(TalentSearchStart.AlreadyRunning, game.StartTalentSearch(me));
+        Assert.Equal(TalentSearchStart.AlreadyRunning, game.Finances.StartTalentSearch(me));
         Assert.Equal(1, me.Money);
     }
 
@@ -51,7 +51,7 @@ public class TalentSearchTests
         var club = game.Clubs[me.ClubIndex];
         while (club.Players.Count < 30)
             club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
-        Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(me));
+        Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
     }
 
     /// <summary>[ORIGINAL] Datei 0x469D2–0x46A10: Zähler random(3, 10), mit random(0, 3) = 0 zusätzlich + 6 (3 … 16).</summary>
@@ -66,7 +66,7 @@ public class TalentSearchTests
         {
             me.Money = 1_000_000;
             game.Finance(me).TalentSearch = null;
-            Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(me));
+            Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
             var ticks = game.Finance(me).TalentSearch!.TicksLeft;
             Assert.InRange(ticks, 3, 16);
             seen.Add(ticks);
@@ -99,7 +99,7 @@ public class TalentSearchTests
         var me = game.ActiveManager;
         me.Money = 1_000_000;
         TestSeason.PlayMatchDay(game);
-        Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(me));
+        Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
         var club = game.Clubs[me.ClubIndex];
         var before = club.Players.ToList();
         var ticks = game.Finance(me).TalentSearch!.TicksLeft;
@@ -115,7 +115,7 @@ public class TalentSearchTests
                 Assert.True(due >= ticks, $"Ende nach {due} Takttagen, Zähler {ticks}");
             ticks = game.Finance(me).TalentSearch?.TicksLeft ?? 0;
         }
-        var reports = game.Inbox(me).Where(m => m.Lines[0].StartsWith("Ihr")).ToList();
+        var reports = game.Finances.Inbox(me).Where(m => m.Lines[0].StartsWith("Ihr")).ToList();
         var report = Assert.Single(reports);
         if (report.Lines[0] == "Ihre Talentsuche war ein Erfolg.")
             Assert.Equal(["Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader."], report.Lines);
@@ -144,7 +144,7 @@ public class TalentSearchTests
             Assert.NotEmpty(free);
             var poolTalent = free.ToDictionary(p => p, p => (p.Name, p.Talent, p.Role));
 
-            var talent = game.JoinScoutedTalent(me, 60);
+            var talent = game.Finances.JoinScoutedTalent(me, 60);
 
             Assert.NotNull(talent);
             Assert.Contains(talent, free);
@@ -182,16 +182,16 @@ public class TalentSearchTests
             club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         while (club.Players.Count > 27)
             club.Players.RemoveAt(club.Players.Count - 1);
-        Assert.Equal(27, game.OwnedPlayers(me));
+        Assert.Equal(27, game.Finances.OwnedPlayers(me));
         other.Players.Add(new Player { Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true,
             Loan = new PlayerLoan(club, 2, 1_000, false) });
-        Assert.Equal(28, game.OwnedPlayers(me));
+        Assert.Equal(28, game.Finances.OwnedPlayers(me));
 
-        Assert.Null(game.JoinScoutedTalent(me, 60));
+        Assert.Null(game.Finances.JoinScoutedTalent(me, 60));
         Assert.Equal(27, club.Players.Count);
 
         other.Players.RemoveAt(other.Players.Count - 1);
-        Assert.NotNull(game.JoinScoutedTalent(me, 60));
+        Assert.NotNull(game.Finances.JoinScoutedTalent(me, 60));
         Assert.Equal(28, club.Players.Count);
     }
 
@@ -215,7 +215,7 @@ public class TalentSearchTests
             TestSeason.KeepSquad(game, me);
             var before = club.Players.ToList();
             var startDay = game.Day;
-            Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(me));
+            Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
             game.Finance(me).TalentSearch!.TicksLeft = 1; // Ergebnis am nächsten Takttag
             for (var guard = 0; game.Finance(me).TalentSearch is not null; guard++)
             {
@@ -223,9 +223,9 @@ public class TalentSearchTests
                 game.Continue();
             }
             Assert.Equal(before, club.Players);
-            Assert.DoesNotContain(game.Inbox(me), m => m.Lines[0] == "Ihre Talentsuche war ein Erfolg.");
+            Assert.DoesNotContain(game.Finances.Inbox(me), m => m.Lines[0] == "Ihre Talentsuche war ein Erfolg.");
             runs++;
-            if (!game.Inbox(me).Any(m => m.Lines[0] == "Ihr Talentspäher gibt die" && m.Day > startDay))
+            if (!game.Finances.Inbox(me).Any(m => m.Lines[0] == "Ihr Talentspäher gibt die" && m.Day > startDay))
                 silent++;
         }
         Assert.True(silent > 0, $"Kein Erfolg in {runs} Läufen");
@@ -245,13 +245,13 @@ public class TalentSearchTests
             for (var guard = 0; guard < 400 && game.Phase == SeasonPhase.Running; guard++)
             {
                 var from = game.FinanceDay;
-                var price = game.TalentSearchPrice(me);
+                var price = game.Finances.TalentSearchPrice(me);
                 game.Continue();
                 var offerDays = Enumerable.Range(from + 1, Math.Max(0, game.FinanceDay - from))
                     .Count(d => d > 0 && SponsorRules.IsOfferDay(SeasonCalendar.LayoutDate(d)));
                 if (offerDays == 0)
-                    Assert.Equal(price, game.TalentSearchPrice(me));
-                prices.Add(game.TalentSearchPrice(me));
+                    Assert.Equal(price, game.Finances.TalentSearchPrice(me));
+                prices.Add(game.Finances.TalentSearchPrice(me));
             }
         }
         Assert.All(prices, p => Assert.True(p is >= 60_000 and <= 160_000 && p % 10_000 == 0, $"Preis {p}"));
@@ -285,8 +285,8 @@ public class TalentSearchTests
                     TestSeason.KeepSquad(game, me);
                     if (active)
                     {
-                        var price = game.TalentSearchPrice(me);
-                        if (game.StartTalentSearch(me) == TalentSearchStart.Started)
+                        var price = game.Finances.TalentSearchPrice(me);
+                        if (game.Finances.StartTalentSearch(me) == TalentSearchStart.Started)
                         {
                             paid += price;
                             starts++;
@@ -300,13 +300,13 @@ public class TalentSearchTests
                 Assert.Equal(-paid, game.Finance(me).Book.Current(FinanceCategory.Talentsuche));
                 paid = 0;
                 game.StartNextSeason();
-                log.Add($"{change}:{club.Players.Count}:{game.OwnedPlayers(me)}:{game.TalentSearchPrice(me)}:{starts}");
+                log.Add($"{change}:{club.Players.Count}:{game.Finances.OwnedPlayers(me)}:{game.Finances.TalentSearchPrice(me)}:{starts}");
             }
             if (active)
                 Assert.True(starts >= 4, $"nur {starts} Suchen");
             else
                 Assert.Equal(0, starts);
-            Assert.DoesNotContain(game.Inbox(me), m => m.Lines[0] == "Ihr Talentspäher gibt die" && !active);
+            Assert.DoesNotContain(game.Finances.Inbox(me), m => m.Lines[0] == "Ihr Talentspäher gibt die" && !active);
             return string.Join(";", log);
         }
 

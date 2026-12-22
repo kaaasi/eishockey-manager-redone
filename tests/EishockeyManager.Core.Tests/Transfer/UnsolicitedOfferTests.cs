@@ -95,7 +95,7 @@ public class UnsolicitedOfferTests
         var club = game.Clubs[manager.ClubIndex];
         var buyer = offered.UnsolicitedOffer!;
         Assert.DoesNotContain(game.Managers, m => m.ClubIndex == buyer.Index);
-        Assert.Contains(game.Inbox(manager), m => m.Lines.Any(l => l.Contains("interessiert")));
+        Assert.Contains(game.Finances.Inbox(manager), m => m.Lines.Any(l => l.Contains("interessiert")));
 
         var money = manager.Money;
         var offer = game.Transfers.OpenUnsolicitedOffer(manager, offered);

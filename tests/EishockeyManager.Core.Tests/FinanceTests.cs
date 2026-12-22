@@ -11,15 +11,15 @@ public class FinanceTests
         var m = game.ActiveManager;
         var bank = game.Finance(m).Bank;
 
-        Assert.Equal(100_000, game.DepositToBank(m, 100_000));
+        Assert.Equal(100_000, game.Finances.DepositToBank(m, 100_000));
         Assert.Equal(100_000, bank.Savings);
         Assert.Equal(FinanceRules.StartMoney(m.Level) - 100_000, m.Money);
 
-        Assert.Equal(150_000, game.WithdrawFromBank(m, 150_000));
+        Assert.Equal(150_000, game.Finances.WithdrawFromBank(m, 150_000));
         Assert.Equal(0, bank.Savings);
         Assert.Equal(50_000, bank.Credit);
 
-        var granted = game.WithdrawFromBank(m, 5_000_000);
+        var granted = game.Finances.WithdrawFromBank(m, 5_000_000);
         Assert.Equal(FinanceRules.CreditLimit - 50_000, granted);
         Assert.Equal(FinanceRules.CreditLimit, bank.Credit);
     }
@@ -30,13 +30,13 @@ public class FinanceTests
         var game = TestGames.Create();
         var m = game.ActiveManager;
         var bank = game.Finance(m).Bank;
-        game.WithdrawFromBank(m, 200_000);
+        game.Finances.WithdrawFromBank(m, 200_000);
 
-        game.DepositToBank(m, 250_000);
+        game.Finances.DepositToBank(m, 250_000);
         Assert.Equal(0, bank.Credit);
         Assert.Equal(50_000, bank.Savings);
 
-        Assert.Equal(m.Money, game.DepositToBank(m, 10_000_000));
+        Assert.Equal(m.Money, game.Finances.DepositToBank(m, 10_000_000));
         Assert.Equal(0, m.Money);
     }
 
@@ -56,13 +56,13 @@ public class FinanceTests
         stock.Price = 100;
 
         // Gebühr 1,5 % (em.exe Datei 0x5915F ff.): 1.000 DM Kurswert kosten 1.015 DM.
-        Assert.Equal(10, game.BuyStock(m, 0, 10));
-        Assert.Equal(1_015, game.DepotPurchaseCost(m));
+        Assert.Equal(10, game.Finances.BuyStock(m, 0, 10));
+        Assert.Equal(1_015, game.Finances.DepotPurchaseCost(m));
         Assert.Equal(FinanceRules.StartMoney(m.Level) - 1_015, m.Money);
 
         stock.Price = 110;
-        Assert.Equal(1_100, game.DepotValue(m));
-        Assert.Equal(4, game.SellStock(m, 0, 4));
+        Assert.Equal(1_100, game.Finances.DepotValue(m));
+        Assert.Equal(4, game.Finances.SellStock(m, 0, 4));
         // In Drittel-DM: Erlös 1.320 − 19 = 1.301; Kaufpreis des Rests 3.045 · 60 / 100 = 1.827, abgegangen 1.218; 83 / 3 = 27.
         Assert.Equal((1_301 - 1_218) / 3, game.Finance(m).Book.Current(FinanceCategory.Aktien));
         Assert.Equal(6, game.Finance(m).Holdings[0].Count);
@@ -118,7 +118,7 @@ public class FinanceTests
         var a = TestGames.Create(seed: 9);
         var b = TestGames.Create(seed: 9);
         _ = b.Stocks;
-        b.BuyStock(b.ActiveManager, 2, 5);
+        b.Finances.BuyStock(b.ActiveManager, 2, 5);
         for (var i = 0; i < 10; i++)
         {
             TestSeason.PlayMatchDay(a);
@@ -135,9 +135,9 @@ public class FinanceTests
         var home = game.Clubs[2];
         var away = game.Clubs[3];
         stadium.TicketPrice = 8;
-        var cheap = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(1));
+        var cheap = game.Finances.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(1));
         stadium.TicketPrice = 30;
-        var expensive = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(1));
+        var expensive = game.Finances.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(1));
         Assert.True(cheap > expensive);
     }
 }

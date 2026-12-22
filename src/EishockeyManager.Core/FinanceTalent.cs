@@ -26,10 +26,10 @@ public sealed partial class ManagerFinance
 /// (Datei 0x3ED01), Zähler und Ergebnis zweimal je Woche (Datei 0x06FA5), Talent aus dem Spielerpool (Datei 0x06D7F),
 /// Grenze 28 eigene und verliehene Spieler (Datei 0x3CCEB).
 /// </summary>
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>„Preis:“ der Talentsuche (ohne Rabatt; „Rabatt:“ gehört zur Stadion-Rückfrage, Datei 0x1B187).</summary>
-    public long TalentSearchPrice(Manager manager) => Finance(manager).TalentPrice;
+    public long TalentSearchPrice(Manager manager) => _game.Finance(manager).TalentPrice;
 
     /// <summary>
     /// Schickt den „Spion“ los (Knopf „Talent“, „Aber immer!“) und bezahlt sofort (Finanzbuch „Talentsuche“).
@@ -37,19 +37,19 @@ public sealed partial class GameState
     /// „Sie haben nicht / genug Geld !“; Zähler = random(3, 10), mit random(0, 3) = 0 zusätzlich + 6. Eine Prüfung des Kaders
     /// gibt es beim Start nicht (A246; die Grenze 28 greift erst beim Ergebnis).
     /// [ABWEICHUNG] Das Original zieht den Preis direkt vom Konto ab (Datei 0x469CA); das Remake bucht ihn als Ausgabe
-    /// („Talentsuche“), weil echte Ausgaben nur über <see cref="Book"/> laufen (AGENTS.md).
+    /// („Talentsuche“), weil echte Ausgaben nur über <see cref="GameState.Book"/> laufen (AGENTS.md).
     /// </summary>
     public TalentSearchStart StartTalentSearch(Manager manager)
     {
-        var finance = Finance(manager);
+        var finance = _game.Finance(manager);
         if (finance.TalentSearch is not null)
             return TalentSearchStart.AlreadyRunning;
         var price = TalentSearchPrice(manager);
         if (manager.Money <= price)
             return TalentSearchStart.NotEnoughMoney;
-        Book(manager, FinanceCategory.Talentsuche, -price);
-        var ticks = TransferRules.Random16(OriginalRandom, TalentScout.MinTicks, TalentScout.MaxTicks);
-        if (TransferRules.Random16(OriginalRandom, 0, 3) == 0)
+        _game.Book(manager, FinanceCategory.Talentsuche, -price);
+        var ticks = TransferRules.Random16(_game.OriginalRandom, TalentScout.MinTicks, TalentScout.MaxTicks);
+        if (TransferRules.Random16(_game.OriginalRandom, 0, 3) == 0)
             ticks += TalentScout.ExtraTicks;
         finance.TalentSearch = new TalentSearch { TicksLeft = ticks };
         return TalentSearchStart.Started;
@@ -62,10 +62,10 @@ public sealed partial class GameState
     /// </summary>
     private void RollTalentSearchPrice(Manager manager)
     {
-        if (TransferRules.Random16(OriginalRandom, 0, 1) == 0)
+        if (TransferRules.Random16(_game.OriginalRandom, 0, 1) == 0)
             return;
-        Finance(manager).TalentPrice = TalentScout.PriceBase
-            + TalentScout.PriceStep * TransferRules.Random16(OriginalRandom, 0, TalentScout.PriceSteps);
+        _game.Finance(manager).TalentPrice = TalentScout.PriceBase
+            + TalentScout.PriceStep * TransferRules.Random16(_game.OriginalRandom, 0, TalentScout.PriceSteps);
     }
 
     /// <summary>
@@ -76,22 +76,22 @@ public sealed partial class GameState
     /// (Grenze 28), gibt es keine Nachricht, sonst „Ihre Talentsuche war ein Erfolg. / Ein junger Spieler stößt zu Ihrem
     /// Kader.“ (DGROUP 0xC90/0xC94). Der Schalter DGROUP 0x4860 (sofortiges Ende) ist immer 0 und fehlt im Remake.
     /// </summary>
-    private void DailyTalentSearch(int day)
+    internal void DailyTalentSearch(int day)
     {
         if (!TalentScout.IsTick(day))
             return;
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
         {
-            var finance = Finance(manager);
+            var finance = _game.Finance(manager);
             if (finance.TalentSearch is not { } search || --search.TicksLeft > 0)
                 continue;
             finance.TalentSearch = null;
-            if (TransferRules.Random16(OriginalRandom, 0, TalentScout.SuccessDie(manager.Level)) != 0)
+            if (TransferRules.Random16(_game.OriginalRandom, 0, TalentScout.SuccessDie(manager.Level)) != 0)
             {
                 Notify(manager, "Ihr Talentspäher gibt die", "Suche ohne Erfolg auf... Pech...");
                 continue;
             }
-            var s = TransferRules.Random16(OriginalRandom, TalentScout.MinStrength, TalentScout.MaxStrength);
+            var s = TransferRules.Random16(_game.OriginalRandom, TalentScout.MinStrength, TalentScout.MaxStrength);
             if (JoinScoutedTalent(manager, s) is not null)
                 Notify(manager, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.");
         }
@@ -107,10 +107,10 @@ public sealed partial class GameState
     /// </summary>
     public int OwnedPlayers(Manager manager)
     {
-        var club = Clubs[manager.ClubIndex];
+        var club = _game.Clubs[manager.ClubIndex];
         return club.Players.Count
-            + Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club))
-            + Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
+            + _game.Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club))
+            + _game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public sealed partial class GameState
     /// random(3, 12) · 16 + random(3, 12); Gehalt +0x28 = Wert(Gehalt) · 80 / 100; Preis +0x2C = Wert(Preis); Laufzeit +0x0B =
     /// random(2, 3). Name, Talent (+0x12) und Rolle bleiben die des Poolspielers.
     /// (A388, A675): Alle Würfe der Funktion ziehen in dieser Reihenfolge aus dem gemeinsamen Strom
-    /// <see cref="OriginalRandom"/> – Poolindex (Datei 0x06DAE), Alter, Form, Technik, Kondition (0x06DE9–0x06E62), Energie und
+    /// <see cref="GameState.OriginalRandom"/> – Poolindex (Datei 0x06DAE), Alter, Form, Technik, Kondition (0x06DE9–0x06E62), Energie und
     /// Tendenz in 0x42CB1 (Aufruf Datei 0x06EB9; 0x42E4C, 0x42E6B → 0x4907A), +0x19 (0x06F02, 0x06F16), Laufzeit (0x06F80).
     /// A827: [ORIGINAL] +0x28 = Wert(Gehalt) · Prozent / 100 (Datei 0x06F27–0x06F5A, 0x14C7:0x70 Art 1), dann
     /// +0x2C = Wert(Preis) (Datei 0x06F5E–0x06F74, Art 0; <see cref="Player.PurchasePrice"/>, Listenpreis beim Verkauf); beide
@@ -141,8 +141,8 @@ public sealed partial class GameState
     {
         if (OwnedPlayers(manager) >= TalentScout.MaxOwned)
             return null;
-        var random = OriginalRandom; // [ORIGINAL] ein Generator (0x99F:0x847) für alle Würfe von 0x06D7F, siehe oben
-        var club = Clubs[manager.ClubIndex];
+        var random = _game.OriginalRandom; // [ORIGINAL] ein Generator (0x99F:0x847) für alle Würfe von 0x06D7F, siehe oben
+        var club = _game.Clubs[manager.ClubIndex];
         var slot = DrawFreePoolSlot(random);
         var p = slot?.Player ?? NewTalent(random);
         if (slot is not null)
@@ -150,7 +150,7 @@ public sealed partial class GameState
             slot.Owner = PoolOwner.Taken;
             slot.Club = club.Index;
             if (p.Id == 0)
-                AssignPlayerId(p);
+                _game.AssignPlayerId(p);
         }
         PlayerFactory.ApplyScoutedTalentValues(p, s, random);
         PlayerFactory.Join(club, p, contractYears: Contracts.MinYears, loan: false);
@@ -163,8 +163,8 @@ public sealed partial class GameState
         // [ORIGINAL] Kaderplatz +0x19 = random(3, 12) · 16 + random(3, 12) (Datei 0x06F02–0x06F23), oberes Halbbyte zuerst.
         HiddenSkills.Roll(p, random);
         p.MonthlySalary = Math.Max(Contracts.MinSalary,
-            Contracts.ValueSalary(this, manager, p) * salaryPercent / 100);
-        p.PurchasePrice = Contracts.ValuePrice(this, manager, p); // A827: [ORIGINAL] +0x2C = Wert(Preis), Datei 0x06F5E–0x06F74
+            Contracts.ValueSalary(_game, manager, p) * salaryPercent / 100);
+        p.PurchasePrice = Contracts.ValuePrice(_game, manager, p); // A827: [ORIGINAL] +0x2C = Wert(Preis), Datei 0x06F5E–0x06F74
         p.ContractYears = TransferRules.Random16(random, 2, 3);
         return p;
     }
@@ -179,9 +179,9 @@ public sealed partial class GameState
     /// an der nächsten Stelle di). Keine Modusprüfung. Die Junioren-Stärke ist schon nach dem Saisonwechsel der Jugendteams
     /// (0x3A13B über Datei 0x55889, vor 0x5645D). Der Neue altert und zählt seinen Vertrag mit allen Kaderplätzen in derselben
     /// Schleife herunter (Datei 0x274A7, 0x27500).
-    /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="FinishSeason"/> je Manager nach
+    /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="GameState.FinishSeason"/> je Manager nach
     /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen wie bisher im
-    /// Kaderübergang (<see cref="StartSquadSeason"/>). Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
+    /// Kaderübergang (<see cref="GameState.StartSquadSeason"/>). Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
     /// </summary>
     /// <param name="manager">Manager, dessen Kader die Jugend bekommt.</param>
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
@@ -189,13 +189,13 @@ public sealed partial class GameState
     public List<Player> JoinSeasonEndYouth(Manager manager, int aprilYear)
     {
         var joined = new List<Player>();
-        var random = OriginalRandom;
+        var random = _game.OriginalRandom;
         var count = TransferRules.Random16(random, 0, SeasonEndYouth.MaxCount);
         if (TransferRules.Random16(random, 0, 1) != 0)
             count = 0;
         if (aprilYear <= SeasonEndYouth.LastYearWithout)
             return joined;
-        var s = Finance(manager).Youth[(int)YouthTeamKind.Junioren].Strength;
+        var s = _game.Finance(manager).Youth[(int)YouthTeamKind.Junioren].Strength;
         for (var i = 0; i < count; i++)
             if (JoinScoutedTalent(manager, s, SeasonEndYouth.SalaryPercent) is { } p)
                 joined.Add(p);
@@ -206,14 +206,14 @@ public sealed partial class GameState
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
     /// <returns>Die neuen Spieler in Managerreihenfolge.</returns>
     public List<Player> JoinSeasonEndYouth(int aprilYear) =>
-        ActiveManagers.SelectMany(m => JoinSeasonEndYouth(m, aprilYear)).ToList();
+        _game.ActiveManagers.SelectMany(m => JoinSeasonEndYouth(m, aprilYear)).ToList();
 
     private PoolSlot? DrawFreePoolSlot(RandomSource random)
     {
-        var pool = Transfers.TransferMarket.Pool;
+        var pool = _game.Transfers.TransferMarket.Pool;
         if (pool.Count == 0)
             return null;
-        var last = Transfers.TransferMarket.PoolLayout.LeagueLast;
+        var last = _game.Transfers.TransferMarket.PoolLayout.LeagueLast;
         // A827: [ORIGINAL] Datei 0x06DAE: random(1, 179), bis der Platz frei ist – ohne Grenze. [ABWEICHUNG] Ohne freien Platz
         // zieht das Remake nicht (das Original hinge).
         var free = pool.Where(s => s.Index >= 1 && s.Index <= last).GroupBy(s => s.Index).Select(g => g.First())
@@ -230,14 +230,14 @@ public sealed partial class GameState
     private Player NewTalent(RandomSource random)
     {
         var role = (PlayerRole)TransferRules.Random16(random, 0, 2);
-        var name = PlayerFactory.TalentName(Clubs.SelectMany(c => c.Players).ToList(), random);
+        var name = PlayerFactory.TalentName(_game.Clubs.SelectMany(c => c.Players).ToList(), random);
         var p = new Player { Name = name, Role = role, Talent = TransferRules.Random16(random, 0, 9) };
-        AssignPlayerId(p);
+        _game.AssignPlayerId(p);
         return p;
     }
 }
 
-/// <summary>Werte der Jugend am Saisonende (<see cref="GameState.JoinSeasonEndYouth"/>).</summary>
+/// <summary>Werte der Jugend am Saisonende (<see cref="FinanceModule.JoinSeasonEndYouth"/>).</summary>
 public static class SeasonEndYouth
 {
     /// <summary>Höchstzahl je Manager und Saison. [ORIGINAL] random(0, 2), Datei 0x2728C–0x27293.</summary>

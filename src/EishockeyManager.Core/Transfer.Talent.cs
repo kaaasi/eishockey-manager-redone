@@ -53,7 +53,7 @@ public static class TalentScout
 
     /// <summary>
     /// Höchstzahl Spieler im Besitz des Managers, bis zu der ein Talent noch kommt. [ORIGINAL] Datei 0x06D8D–0x06D97: Zahl aus
-    /// 0x3CCEB ≥ 28 → kein Talent und keine Nachricht (<see cref="GameState.OwnedPlayers"/>).
+    /// 0x3CCEB ≥ 28 → kein Talent und keine Nachricht (<see cref="FinanceModule.OwnedPlayers"/>).
     /// </summary>
     public const int MaxOwned = 28;
 
@@ -91,5 +91,5 @@ public static class TalentScout
     };
 
     /// <summary>Knopf „Talent“ in der Transferliste (Datei 0x465F1).</summary>
-    public static TalentSearchStart Search(GameState game, Manager manager) => game.StartTalentSearch(manager);
+    public static TalentSearchStart Search(GameState game, Manager manager) => game.Finances.StartTalentSearch(manager);
 }

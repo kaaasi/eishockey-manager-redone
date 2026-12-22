@@ -18,9 +18,9 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
             executable[0x2711e..0x27129]);
         Assert.Equal(new byte[] { 0x81, 0x87, 0xea, 0x97, 0xe0, 0x93, 0x83, 0x97, 0xec, 0x97, 0x04 },
             executable[0x271bf..0x271ca]);
-        Assert.Equal(0x16e360L / 3, GameState.CupWinnerPremium);
-        Assert.Equal(0xdbba0L / 3, GameState.PromotionPremium(League.Oberliga));
-        Assert.Equal(0x493e0L / 3, GameState.SinglePremium);
+        Assert.Equal(0x16e360L / 3, FinanceModule.CupWinnerPremium);
+        Assert.Equal(0xdbba0L / 3, FinanceModule.PromotionPremium(League.Oberliga));
+        Assert.Equal(0x493e0L / 3, FinanceModule.SinglePremium);
         // Torhüter (0x271A9), Topscorer (0x271EF) und Fair-Play (0x2723C) buchen je 0x493E0 Drittel.
         foreach (var at in new[] { 0x271a9, 0x271ef, 0x2723c })
             Assert.Equal(new byte[] { 0x81, 0x87, 0x89, 0xe2, 0xe0, 0x93 }, executable[at..(at + 6)]);
@@ -61,11 +61,11 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         // Das DEB-Pokalfinale liegt nach dem Ligaende und setzt seinen Titel erst in der Schleife oben. Seit der
         // Spielberechnung des Originals gewinnt der Oberligaverein 24 mit diesem Seed den Pokal; dessen
         // Prämie (eigener Test) wird hier ausdrücklich herausgerechnet, geprüft bleibt Tabelle/Titel/Aufstieg.
-        var cup = record.Titles.GetValueOrDefault(Title.CupWinner, -1) == index ? GameState.CupWinnerPremium : 0;
+        var cup = record.Titles.GetValueOrDefault(Title.CupWinner, -1) == index ? FinanceModule.CupWinnerPremium : 0;
         // Einzelprämien (bester Torhüter, Topscorer, Fair-Play der eigenen Liga) hängen an den
         // Ranglisten des 29. April, nicht an Tabelle oder Titel; sie werden wie der Pokal herausgerechnet (eigene Tests in
         // StatistikenPraemienTests).
-        cup += GameState.SinglePremium * record.Managers.Single().Events.Count(e =>
+        cup += FinanceModule.SinglePremium * record.Managers.Single().Events.Count(e =>
             e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay);
         Assert.Equal(expected, record.Managers.Single().Premium - cup);
         Assert.Equal(expected, game.Finance(game.ActiveManager).Book.Current(FinanceCategory.Praemien) - cup);
@@ -175,7 +175,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         Assert.True(manager.Money < -1_500_000, $"Probe ohne tiefe Schulden: {manager.Money} DM");
         Assert.Contains(game.History, r => r.Managers.Any(m => m.Manager == 0 && m.Events.Contains(SeasonEvent.ForcedRelegation)));
         var penalties = game.Finance(manager).Book.PreviousTotal == 0 ? 0 : game.Finance(manager).Book.Current(FinanceCategory.Strafen);
-        Assert.Equal(0, penalties % GameState.ShortHandedPenalty);
+        Assert.Equal(0, penalties % FinanceModule.ShortHandedPenalty);
     }
 
     /// <summary>
@@ -242,7 +242,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 var settledHomeGames = 0;
                 var maxRoster = roster;
                 var minRoster = roster;
-                long maxContracts = game.Ads(manager).MonthlyIncome;
+                long maxContracts = game.Finances.Ads(manager).MonthlyIncome;
                 var keptSet = false;
                 var shortHandedSeen = false;
                 var seasonLowest = Math.Min(Math.Min(manager.Money, previousSeasonEnd), recentBalances.DefaultIfEmpty(0).Min());
@@ -252,29 +252,29 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     if (active)
                     {
                         if (manager.Money > 800000 && game.Finance(manager).Stadium.Level(StadiumFeature.Gastronomie) == 0)
-                            game.StartConstruction(manager, StadiumProject.Feature, StadiumFeature.Gastronomie, 1);
+                            game.Finances.StartConstruction(manager, StadiumProject.Feature, StadiumFeature.Gastronomie, 1);
                         foreach (var player in club.Players.Where(p => p.ContractYears == 1))
                             Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, player, 4,
                                 Contracts.Demand(player), false, demandFilled: true));
                         club.Lineup.AutoFill(club.Players);
                         foreach (var kind in Enum.GetValues<AdSlotKind>())
                         {
-                            var ads = game.Ads(manager);
+                            var ads = game.Finances.Ads(manager);
                             var slot = new AdSlot(kind, kind == AdSlotKind.Bande ? ads.FreeBoards().FirstOrDefault(-1) : 0);
                             if (slot.Index < 0 || ads.ContractAt(slot) is not null) continue;
                             var offer = ads.Offers[kind].Values.OrderByDescending(o => o.MonthlyAmount).FirstOrDefault();
-                            if (offer is not null) game.AcceptOffer(manager, slot, offer.Sponsor);
+                            if (offer is not null) game.Finances.AcceptOffer(manager, slot, offer.Sponsor);
                         }
                     }
                     // A888: Monatseinnahme je Vertrag, bei Banden Betrag · Felder ([ORIGINAL] 0x3E657).
-                    maxContracts = Math.Max(maxContracts, game.Ads(manager).MonthlyIncome);
+                    maxContracts = Math.Max(maxContracts, game.Finances.Ads(manager).MonthlyIncome);
                     maxRoster = Math.Max(maxRoster, club.Players.Count);
                     var price = stadium.TicketPrice;
                     var capacity = stadium.Capacity;
                     game.Continue();
                     upkeepMin = Math.Min(upkeepMin, ExpectedUpkeepThirds(stadium));
                     upkeepMax = Math.Max(upkeepMax, ExpectedUpkeepThirds(stadium));
-                    shortHandedSeen |= game.IsShortHanded(club);
+                    shortHandedSeen |= game.Finances.IsShortHanded(club);
                     maxRoster = Math.Max(maxRoster, club.Players.Count);
                     minRoster = Math.Min(minRoster, club.Players.Count);
                     var book = game.Finance(manager).Book;

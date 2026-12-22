@@ -64,7 +64,7 @@ public sealed partial class GameState
                         block[OriginalImport.HeadToHeadOffset + 0x280 * m + HeadToHeadLength * slot + n];
 
             target.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
-            for (var i = 0; i < RankSlotCount; i++)
+            for (var i = 0; i < FinanceModule.RankSlotCount; i++)
             {
                 var b = table[OriginalImport.TableField(0x828B, slot) + i / 2];
                 target.StoreRankSlot(i, i % 2 == 0 ? b & 0x0F : b >> 4);

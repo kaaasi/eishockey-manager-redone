@@ -28,7 +28,7 @@ public class AdvertisingPanelOriginalTests
     public void Offer_ShowsOptionRange_AtOriginalPositions()
     {
         var (d, screen, game, me) = Open();
-        game.Ads(me).Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 3_454, OptionMonths: 12);
+        game.Finances.Ads(me).Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 3_454, OptionMonths: 12);
         Click(d, AdvertisingScreen.BoardRect(3));
         Click(d, AdvertisingScreen.ArrowDown);
 
@@ -45,7 +45,7 @@ public class AdvertisingPanelOriginalTests
     public void Offer_OneMonthWithoutOption_IsSingular_AndShownEvenWithoutFreeBoards()
     {
         var (d, screen, game, me) = Open();
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 1, 3, 2_000);
         for (var b = 0; b < 5; b++)
             ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 5, Boards = [b], MonthlyAmount = 100, MonthsLeft = 12 });
@@ -62,7 +62,7 @@ public class AdvertisingPanelOriginalTests
     public void Contract_ShowsPraemie_AndOptionNote()
     {
         var (d, screen, game, me) = Open();
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 2, Boards = [1, 4], MonthlyAmount = 5_464, MonthsLeft = 7 });
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 0, OptionMonths = 12 };
         ads.Contracts.Add(tv);
@@ -90,7 +90,7 @@ public class AdvertisingPanelOriginalTests
     public void SelectingSlot_ShowsContractView_NotLastBrowsedOffer()
     {
         var (d, screen, game, me) = Open();
-        game.Ads(me).Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 3_454);
+        game.Finances.Ads(me).Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 3_454);
         Click(d, AdvertisingScreen.BoardRect(3));
         Click(d, AdvertisingScreen.ArrowDown);
         Click(d, AdvertisingScreen.BoardRect(5));

@@ -27,7 +27,7 @@ public sealed partial class GameState
         {
             CreateFinance(manager);
             if (!s_startDrawsAtOriginalPlace)
-                RenewOffers(manager);
+                Finances.RenewOffers(manager);
             PrepareTraining(manager);
         }
 
@@ -152,7 +152,7 @@ public sealed partial class GameState
     {
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
-        StartStadiumStatisticsSeason(); // (0x55A86)
+        Finances.StartStadiumStatisticsSeason(); // (0x55A86)
         // (A091/A380): nicht verkaufte eigene Spieler von der Transferliste zurück in den Kader,
         // bevor Spiele übertragen und Saisonzähler gelöscht werden. [ORIGINAL] Rückkehr Datei 0x27547–0x27665 in der
         // Satzschleife der Saisonschleife 0x26F20, Löschen der Zähler erst danach ab Datei 0x27A0C.

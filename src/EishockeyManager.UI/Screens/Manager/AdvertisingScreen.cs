@@ -136,7 +136,7 @@ public sealed class AdvertisingScreen : Screen
     public SponsorContract? RenewalQuestion => RenewalContract(Game);
 
     private SponsorContract? RenewalContract(GameState game) =>
-        _renewal is { } slot ? game.Ads(game.ActiveManager).ContractAt(slot) : null;
+        _renewal is { } slot ? game.Finances.Ads(game.ActiveManager).ContractAt(slot) : null;
 
     /// <summary>Offene Meldung (Absage), sonst leer.</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
@@ -144,7 +144,7 @@ public sealed class AdvertisingScreen : Screen
     /// <summary>Spielstand für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
     private GameState Game => Host.View.Game;
     private Core.Manager Me => Game.ActiveManager;
-    private Sponsoring Ads => Game.Ads(Me);
+    private Sponsoring Ads => Game.Finances.Ads(Me);
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -161,8 +161,8 @@ public sealed class AdvertisingScreen : Screen
                 actions.Do(game =>
                 {
                     var me = game.ActiveManager;
-                    if (game.Ads(me).ContractAt(pending) is { } contract)
-                        game.AnswerRenewal(me, contract, yes);
+                    if (game.Finances.Ads(me).ContractAt(pending) is { } contract)
+                        game.Finances.AnswerRenewal(me, contract, yes);
                 });
                 _renewal = null;
             }
@@ -212,11 +212,11 @@ public sealed class AdvertisingScreen : Screen
             // [ORIGINAL] 0x2B56A–0x2B5D3 / 0x2B6D6–0x2B70E: eine gesperrte Eistafel (Stadionstufe DGROUP 0x9771 + 0x1AF ·
             // Manager, Überdachung bzw. Kühlanlage ≠ 2) bekommt keinen Rahmen, das Feld wird geleert, und die Blätter-, Info- und
             // Annehmen-Schleife ab 0x2B711 läuft nicht – wie ein Klick neben die Flächen.
-            _slot = Game.IsAdSlotAvailable(Me, chosen) ? chosen : null;
+            _slot = Game.Finances.IsAdSlotAvailable(Me, chosen) ? chosen : null;
             _companyCursor = _stationCursor = -1;
             if (_slot is null)
                 return;
-            if (Ads.ContractAt(chosen) is { } contract && Game.AwaitsRenewal(contract))
+            if (Ads.ContractAt(chosen) is { } contract && Game.Finances.AwaitsRenewal(contract))
             {
                 Negotiate(actions, chosen, contract.Partner.Name);
                 return;
@@ -232,7 +232,7 @@ public sealed class AdvertisingScreen : Screen
         {
             _pressed = AcceptButton;
             var (slot, cursor) = (_slot!.Value, Cursor);
-            actions.Do(game => game.AcceptOffer(game.ActiveManager, slot, cursor));
+            actions.Do(game => game.Finances.AcceptOffer(game.ActiveManager, slot, cursor));
         }
     }
 
@@ -242,7 +242,7 @@ public sealed class AdvertisingScreen : Screen
         var outcome = actions.Do(game =>
         {
             var me = game.ActiveManager;
-            return game.Ads(me).ContractAt(slot) is { } contract ? game.OpenRenewal(me, contract) : RenewalOutcome.None;
+            return game.Finances.Ads(me).ContractAt(slot) is { } contract ? game.Finances.OpenRenewal(me, contract) : RenewalOutcome.None;
         });
         switch (outcome)
         {
@@ -274,15 +274,15 @@ public sealed class AdvertisingScreen : Screen
 
     /// <summary>
     /// Angebot des gezeigten Partners für die gewählte (freie) Fläche. [ORIGINAL] F06/A888 (Datei 0x2BF86–0x2BFD2): bei Banden zählt
-    /// nur die Zahl der freien oder kündbaren Felder, nicht das angeklickte Feld (<see cref="GameState.AcceptOffer"/>).
+    /// nur die Zahl der freien oder kündbaren Felder, nicht das angeklickte Feld (<see cref="FinanceModule.AcceptOffer"/>).
     /// </summary>
     public SponsorOffer? CurrentOffer() => CurrentOffer(Game);
 
     private SponsorOffer? CurrentOffer(GameState game)
     {
-        var ads = game.Ads(game.ActiveManager);
+        var ads = game.Finances.Ads(game.ActiveManager);
         if (_slot is not { } slot || Cursor < 0 || slot.Kind != AdSlotKind.Bande && !ads.IsFree(slot)
-            || !game.IsAdSlotAvailable(game.ActiveManager, slot))
+            || !game.Finances.IsAdSlotAvailable(game.ActiveManager, slot))
             return null;
         var offer = ads.OfferFrom(slot.Kind, Cursor);
         if (offer is null || (slot.Kind == AdSlotKind.Bande && ads.FreeBoards().Count() < offer.Boards))
@@ -336,7 +336,7 @@ public sealed class AdvertisingScreen : Screen
 
     private void DrawContracts(Surface s, GameState game)
     {
-        foreach (var contract in game.Ads(game.ActiveManager).Contracts)
+        foreach (var contract in game.Finances.Ads(game.ActiveManager).Contracts)
         {
             switch (contract.Kind)
             {
@@ -387,8 +387,8 @@ public sealed class AdvertisingScreen : Screen
 
     private IEnumerable<PanelText> PanelTexts(GameState game)
     {
-        var ads = game.Ads(game.ActiveManager);
-        if (_slot is not { } slot || !game.IsAdSlotAvailable(game.ActiveManager, slot))
+        var ads = game.Finances.Ads(game.ActiveManager);
+        if (_slot is not { } slot || !game.Finances.IsAdSlotAvailable(game.ActiveManager, slot))
             yield break;
         var offerMode = Cursor >= 0;
         string name;
@@ -446,11 +446,11 @@ public sealed class AdvertisingScreen : Screen
     /// <summary>Logo im Feld: Modus 1 immer der geblätterte Partner, Modus 0 der Vertragspartner (0x2AA03).</summary>
     private (AdSlotKind Kind, int Sponsor)? PanelLogo(GameState game)
     {
-        if (_slot is not { } slot || !game.IsAdSlotAvailable(game.ActiveManager, slot))
+        if (_slot is not { } slot || !game.Finances.IsAdSlotAvailable(game.ActiveManager, slot))
             return null;
         if (Cursor >= 0)
             return (slot.Kind, Cursor);
-        return game.Ads(game.ActiveManager).ContractAt(slot) is { } contract ? (contract.Kind, contract.Sponsor) : null;
+        return game.Finances.Ads(game.ActiveManager).ContractAt(slot) is { } contract ? (contract.Kind, contract.Sponsor) : null;
     }
 
     private void DrawOfferPanel(Surface s, GameState game)
@@ -458,11 +458,11 @@ public sealed class AdvertisingScreen : Screen
         var me = game.ActiveManager;
         // [ORIGINAL] 0x2B6AD setzt die Umrandung nach jedem Klick auf Farbe 0x18 zurück, 0x2B719 färbt sie beim Blättern
         // durch die Angebote (Zustand [0x5A16] = 1) weiß (7). Video 6:40/6:44 hell, 6:20/6:24 gelb.
-        s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && game.IsAdSlotAvailable(me, shown) ? BrowseBorder : BoxBorder);
+        s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && game.Finances.IsAdSlotAvailable(me, shown) ? BrowseBorder : BoxBorder);
         if (PanelLogo(game) is { } logo)
             // [ORIGINAL] 0x2AA6B: 35 × 25 aus kb\11, Spalte 0 (Firmen) bzw. 35 (Sender), Zeile 25 · Logo, nach (100|179).
             s.Blit(Assets.Image(Logos), new Rect(logo.Kind == AdSlotKind.Fernsehen ? 35 : 0, 25 * logo.Sponsor, 35, 25), LogoArea.X, LogoArea.Y);
-        else if (_slot is { } slot && game.IsAdSlotAvailable(me, slot) && Cursor < 0)
+        else if (_slot is { } slot && game.Finances.IsAdSlotAvailable(me, slot) && Cursor < 0)
             s.Fill(LogoArea, Colors.Black); // [ORIGINAL] 0x2AB1F: leere Fläche
         DrawArrows(s);
 

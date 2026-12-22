@@ -26,7 +26,7 @@ public class ScoutedTalentSlotTests
         var game = TestGames.Create(seed);
         var manager = game.ActiveManager;
 
-        var p = game.JoinScoutedTalent(manager, s);
+        var p = game.Finances.JoinScoutedTalent(manager, s);
 
         Assert.NotNull(p);
         Assert.True(p.PurchasePrice > 0);
@@ -71,7 +71,7 @@ public class ScoutedTalentSlotTests
             _ = R(after, 1, last);
         var age = R(after, PlayerFactory.ScoutedMinAge, PlayerFactory.ScoutedMaxAge); // erster Wurf nach der Suche (Datei 0x06DE1)
 
-        var p = game.JoinScoutedTalent(manager, 60);
+        var p = game.Finances.JoinScoutedTalent(manager, 60);
 
         Assert.Same(expected, p);
         Assert.Equal(age, p!.Age);
@@ -165,9 +165,9 @@ public class ScoutedTalentSlotTests
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
-                if (active && !scouted && game.Phase == SeasonPhase.Running && game.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
+                if (active && !scouted && game.Phase == SeasonPhase.Running && game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
                 {
-                    var p = game.JoinScoutedTalent(manager, 55);
+                    var p = game.Finances.JoinScoutedTalent(manager, 55);
                     Assert.NotNull(p);
                     Assert.Equal(Contracts.ValuePrice(game, manager, p), p.PurchasePrice);
                     (scouted, talents) = (true, talents + 1);

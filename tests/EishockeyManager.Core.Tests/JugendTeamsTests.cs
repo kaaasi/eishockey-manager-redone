@@ -87,7 +87,7 @@ public class JugendTeamsTests
         var me = game.ActiveManager;
         var team = game.Finance(me).Youth[0];
         (team.League, team.Rank) = (league, rank);
-        game.YouthSeasonChange(me);
+        game.Finances.YouthSeasonChange(me);
         Assert.Equal((expectedLeague, expectedRank), (team.League, team.Rank));
     }
 
@@ -99,7 +99,7 @@ public class JugendTeamsTests
         var me = game.ActiveManager;
         var youth = game.Finance(me).Youth;
         (youth[0].Strength, youth[1].Strength, youth[2].Strength) = (30, 61, 85);
-        game.YouthSeasonChange(me);
+        game.Finances.YouthSeasonChange(me);
         Assert.Equal((30, 50, 77), (youth[0].Strength, youth[1].Strength, youth[2].Strength));
     }
 
@@ -113,7 +113,7 @@ public class JugendTeamsTests
         var game = TestGames.Create(5);
         var me = game.Managers[0];
         var youth = game.Finance(me).Youth;
-        game.SetYouthFunding(me, YouthTeamKind.Junioren, YouthTeam.MaxFunding(YouthTeamKind.Junioren));
+        game.Finances.SetYouthFunding(me, YouthTeamKind.Junioren, YouthTeam.MaxFunding(YouthTeamKind.Junioren));
         var moved = 0;
         var leagueDays = SeasonCalendar.DaysOf(DayEvents.League).ToHashSet();
         for (var guard = 0; game.FinanceDay <= LastLeagueDay + 20; guard++)
@@ -157,7 +157,7 @@ public class JugendTeamsTests
             var start = youth[2].Strength;
             if (active)
                 foreach (var kind in Enum.GetValues<YouthTeamKind>())
-                    game.SetYouthFunding(me, kind, YouthTeam.MaxFunding(kind));
+                    game.Finances.SetYouthFunding(me, kind, YouthTeam.MaxFunding(kind));
             var log = new List<string>();
             for (var change = 0; change < 4; change++)
             {

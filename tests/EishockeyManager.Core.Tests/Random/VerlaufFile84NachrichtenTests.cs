@@ -19,7 +19,7 @@ public sealed class VerlaufFile84NachrichtenTests
     public void Tag2_RestlaufzeitZaehltEinmalNachDenMenues()
     {
         var game = PlayDay("TAG01.HOK");
-        var stadium = game.Inbox(game.Managers[0]).Where(m => m.Lines.Any(l => l.StartsWith("Der Stadion-Ausbau"))).ToList();
+        var stadium = game.Finances.Inbox(game.Managers[0]).Where(m => m.Lines.Any(l => l.StartsWith("Der Stadion-Ausbau"))).ToList();
         Assert.Equal([1, 2], stadium.Select(m => m.DaysLeft).Order());
     }
 
@@ -42,7 +42,7 @@ public sealed class VerlaufFile84NachrichtenTests
     }
 
     private static List<string> Records(byte[] block) =>
-        Enumerable.Range(0, GameState.MessageCapacity).Select(k =>
+        Enumerable.Range(0, FinanceModule.MessageCapacity).Select(k =>
         {
             var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var end = r[3..].IndexOf((byte)0);
@@ -51,7 +51,7 @@ public sealed class VerlaufFile84NachrichtenTests
 
     private static GameState PlayDay(string file)
     {
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/" + file))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

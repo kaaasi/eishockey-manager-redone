@@ -26,7 +26,7 @@ public class StadiumAusbauTests
         var me = game.ActiveManager;
         me.Money = Rich;
         Assert.Equal(0, game.Finance(me).Stadium.Level(StadiumFeature.Kino));
-        Assert.True(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 2));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 2));
         AssertDiscounted(2 * 520_000, game.Finance(me).Book.Current(FinanceCategory.Bau));
     }
 
@@ -37,7 +37,7 @@ public class StadiumAusbauTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         me.Money = Rich;
-        Assert.True(game.StartConstruction(me, StadiumProject.Sitzplaetze, default, 2));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Sitzplaetze, default, 2));
         AssertDiscounted(2 * 180_000, game.Finance(me).Book.Current(FinanceCategory.Bau));
     }
 
@@ -59,9 +59,9 @@ public class StadiumAusbauTests
         var seats = stadium.Seats;
         var standing = stadium.Standing;
         var zustand = stadium.Level(StadiumFeature.Zustand);
-        Assert.True(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, zustand + 1));
-        Assert.True(game.StartConstruction(me, StadiumProject.Sitzplaetze, default, 1));
-        Assert.True(game.StartConstruction(me, StadiumProject.Stehplaetze, default, 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, zustand + 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Sitzplaetze, default, 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Stehplaetze, default, 1));
         for (var i = 0; i < 80 && (stadium.Seats == seats || stadium.Standing == standing || stadium.Level(StadiumFeature.Zustand) == zustand); i++)
             TestSeason.PlayMatchDay(game);
         Assert.Equal(zustand + 1, stadium.Level(StadiumFeature.Zustand));
@@ -80,7 +80,7 @@ public class StadiumAusbauTests
         var stadium = game.Finance(me).Stadium;
         var level = stadium.Level(StadiumFeature.Verkehrsanbindung);
         var startDay = game.FinanceDay;
-        Assert.True(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
         for (var guard = 0; Mondays(startDay, game.FinanceDay) < 15; guard++)
         {
             Assert.True(guard < 100 && !game.RegularSeasonOver, "15 Bauwochen nicht erreicht");
@@ -151,7 +151,7 @@ public class StadiumAusbauTests
         var me = game.ActiveManager;
         me.Money = Rich;
         var stadium = game.Finance(me).Stadium;
-        Assert.True(game.StartConstruction(me, project, feature, stadium.FirstTarget(project, feature)));
+        Assert.True(game.Finances.StartConstruction(me, project, feature, stadium.FirstTarget(project, feature)));
         var weeks = stadium.WeeksLeft(project, feature);
         Assert.True(weeks >= 3);
         for (var week = 1; week < weeks; week++)
@@ -175,9 +175,9 @@ public class StadiumAusbauTests
         var me = game.ActiveManager;
         me.Money = Rich;
         var stadium = game.Finance(me).Stadium;
-        var quote = game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1)!;
+        var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1)!;
         Assert.InRange(quote.Weeks, 14, 18);
-        Assert.True(game.AnswerConstruction(me, quote, accept: true));
+        Assert.True(game.Finances.AnswerConstruction(me, quote, accept: true));
         var left = stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Kino);
         Assert.InRange(left, quote.Weeks - 2, quote.Weeks + 2);
         Assert.Equal(1, stadium.TargetLevel(StadiumFeature.Kino));
@@ -196,18 +196,18 @@ public class StadiumAusbauTests
         me.Money = Rich;
         var stadium = game.Finance(me).Stadium;
         var money = me.Money;
-        var quote = game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1)!;
+        var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1)!;
         Assert.True(stadium.IsOffended(StadiumProject.Feature, StadiumFeature.Kino));
-        Assert.False(game.AnswerConstruction(me, quote, accept: false));
+        Assert.False(game.Finances.AnswerConstruction(me, quote, accept: false));
         Assert.Equal(money, me.Money);
         Assert.False(stadium.IsUnderConstruction(StadiumProject.Feature, StadiumFeature.Kino));
-        Assert.Null(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
-        Assert.NotNull(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Bowlingbahn, 1)); // andere Projekte frei
+        Assert.Null(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
+        Assert.NotNull(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Bowlingbahn, 1)); // andere Projekte frei
 
         for (var i = 0; i < 40 && stadium.IsOffended(StadiumProject.Feature, StadiumFeature.Kino); i++)
             TestSeason.PlayMatchDay(game);
         Assert.False(stadium.IsOffended(StadiumProject.Feature, StadiumFeature.Kino));
-        Assert.NotNull(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
+        Assert.NotNull(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
     }
 
     /// <summary>Angebot nur, wenn das Konto die Kosten (vor Rabatt) deckt; sonst kein Zufall, kein Merker.</summary>
@@ -219,11 +219,11 @@ public class StadiumAusbauTests
         var stadium = game.Finance(me).Stadium;
         me.Money = 519_999;
         var rng = game.OriginalRandom.Capture(); // gemeinsamer Strom
-        Assert.Null(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
+        Assert.Null(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
         Assert.False(stadium.IsOffended(StadiumProject.Feature, StadiumFeature.Kino));
         Assert.Equal(rng, game.OriginalRandom.Capture());
         me.Money = 520_000;
-        Assert.NotNull(game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
+        Assert.NotNull(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
     }
 
     /// <summary>Sitz- und Stehplätze zusammen höchstens 25.000; eine Platzart im Bau zählt mit der Zielzahl.</summary>
@@ -238,10 +238,10 @@ public class StadiumAusbauTests
         stadium.Standing = 12_000;
         Assert.Equal(2, stadium.MaxTarget(StadiumProject.Sitzplaetze, default));
         Assert.Null(stadium.Cost(StadiumProject.Sitzplaetze, default, 3));
-        Assert.True(game.StartConstruction(me, StadiumProject.Stehplaetze, default, 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Stehplaetze, default, 1));
         Assert.Equal(12_500, stadium.StandingTarget);
         Assert.Equal(1, stadium.MaxTarget(StadiumProject.Sitzplaetze, default));
-        Assert.True(game.StartConstruction(me, StadiumProject.Sitzplaetze, default, 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Sitzplaetze, default, 1));
         Assert.Equal(0, stadium.MaxTarget(StadiumProject.Sitzplaetze, default));
         Assert.False(stadium.CanSelect(StadiumProject.Sitzplaetze, default));
     }
@@ -347,8 +347,8 @@ public class StadiumAusbauTests
             if (!stadium.CanSelect(project, feature)
                 || stadium.Cost(project, feature, stadium.FirstTarget(project, feature)) is not { } cost || me.Money - cost < 2_000_000)
                 continue;
-            var quote = game.QuoteConstruction(me, project, feature, stadium.FirstTarget(project, feature))!;
-            Assert.True(game.AnswerConstruction(me, quote, accept: true));
+            var quote = game.Finances.QuoteConstruction(me, project, feature, stadium.FirstTarget(project, feature))!;
+            Assert.True(game.Finances.AnswerConstruction(me, quote, accept: true));
             built += quote.DiscountedCost;
             started++;
         }

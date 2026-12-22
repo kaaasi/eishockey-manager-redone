@@ -98,7 +98,7 @@ public class ManagerPairingPenaltyTests
 
         foreach (var p in next.Lineup.Players.Skip(8).ToList())
             next.Lineup.Remove(p);
-        Assert.True(game.IsShortHanded(next));
+        Assert.True(game.Finances.IsShortHanded(next));
         Assert.Equal(100, MatchEngine.LiveTeamOf(game, club, opponent, managed: true, managerMatch: true).PenaltyManagerValue);
     }
 

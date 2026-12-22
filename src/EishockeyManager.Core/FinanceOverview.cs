@@ -7,7 +7,7 @@ namespace EishockeyManager.Core;
 /// </summary>
 public readonly record struct FinanceOverviewValues(long ManagerLoans, long ManagerInterest, long BankLoan, long BankInterest);
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Zeilen 3/4 und 6/7 der Finanzübersicht wie im Original ([ORIGINAL] em.exe Datei 0x57F96, Schleife über die Sätze i = 0–4 in
@@ -21,7 +21,7 @@ public sealed partial class GameState
     {
         var me = IndexOf(manager);
         long sum = 0, interest = 0;
-        for (var i = 0; i < Managers.Count; i++)
+        for (var i = 0; i < _game.Managers.Count; i++)
         {
             if (i == me)
                 continue;
@@ -30,7 +30,7 @@ public sealed partial class GameState
             interest += loan * 25 / 1000;
         }
         // [ORIGINAL] Felder und Zinsen in Drittel-DM, die Anzeige teilt je Zeile durch 3 (0x99F:0x02D8).
-        var balance = Finance(manager).Bank.BalanceThirds;
+        var balance = _game.Finance(manager).Bank.BalanceThirds;
         return new FinanceOverviewValues(FinanceRules.ToMarks(sum), FinanceRules.ToMarks(interest), FinanceRules.ToMarks(balance),
             FinanceRules.ToMarks(balance * (balance < 0 ? 4 : 1) / 100));
     }

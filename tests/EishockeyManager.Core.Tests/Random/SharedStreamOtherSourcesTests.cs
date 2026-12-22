@@ -261,7 +261,7 @@ public class SharedStreamOtherSourcesTests
 
     // ---- FinanceRandom, A464 Rest -------------------------------------------------------------------------------------
 
-    /// <summary>Werbeangebote 0x3FB47 nachgerechnet (Würfe in der Reihenfolge von <see cref="GameState.RefreshSponsorOffers"/>).</summary>
+    /// <summary>Werbeangebote 0x3FB47 nachgerechnet (Würfe in der Reihenfolge von <see cref="FinanceModule.RefreshSponsorOffers"/>).</summary>
     private static List<(AdSlotKind Kind, int Partner, int Months, int Boards, long Amount, int Option)> SimulateOffers(RandomSource sim, int rating)
     {
         var offers = new List<(AdSlotKind, int, int, int, long, int)>();
@@ -309,7 +309,7 @@ public class SharedStreamOtherSourcesTests
             else if (step == NewGame.StartStep.Nationals)
             {
                 atNationals = g.OriginalRandom.Capture();
-                actual = g.Ads(g.Managers[0]).Offers.SelectMany(k => k.Value.Values)
+                actual = g.Finances.Ads(g.Managers[0]).Offers.SelectMany(k => k.Value.Values)
                     .Select(o => (o.Kind, o.Sponsor, o.Months, o.Boards, o.MonthlyAmount, o.OptionMonths)).ToList();
                 Assert.Equal(rating, g.Finance(g.Managers[0]).SponsorRating);
             }
@@ -364,7 +364,7 @@ public class SharedStreamOtherSourcesTests
         if (R(sim, 0, 3) == 0)
             ticks += TalentScout.ExtraTicks;
 
-        Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(manager));
+        Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(manager));
 
         Assert.Equal(ticks, game.Finance(manager).TalentSearch!.TicksLeft);
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
@@ -382,7 +382,7 @@ public class SharedStreamOtherSourcesTests
         var sim = OriginalRandom.FromState(b.OriginalRandom.Capture());
         b.Stocks.Advance(sim);
 
-        a.AdvanceStocks();
+        a.Finances.AdvanceStocks();
 
         Assert.Equal(b.Stocks.Stocks.Select(k => k.Price), a.Stocks.Stocks.Select(k => k.Price));
         Assert.Equal(sim.Capture(), a.OriginalRandom.Capture());

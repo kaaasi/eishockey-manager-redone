@@ -171,7 +171,7 @@ public sealed partial class GameState
             if (managed.Contains(club.Index) && player.UnsolicitedOffer is not null)
             {
                 player.UnsolicitedOffer = null;
-                RemoveMessagesOf(player);
+                Finances.RemoveMessagesOf(player);
             }
             // [ORIGINAL] Das Saisonende 0x26F20 lässt die Sperre +0x18 stehen (0x274E8–0x27539); nur der Durchlauf ohne
             // Halt (DGROUP 0x1DB, gibt es im Remake nicht) setzt sie bei 0x27534 auf 0. Sie zählt im Tagesablauf weiter herunter.

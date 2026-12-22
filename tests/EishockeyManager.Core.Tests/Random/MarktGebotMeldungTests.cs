@@ -29,7 +29,7 @@ public class MarktGebotMeldungTests
     }
 
     private static List<Message> MessagesAbout(GameState game, Player player) =>
-        game.Managers.SelectMany(m => game.Inbox(m)).Where(m => ReferenceEquals(m.Player, player)).ToList();
+        game.Managers.SelectMany(m => game.Finances.Inbox(m)).Where(m => ReferenceEquals(m.Player, player)).ToList();
 
     [Fact]
     public void Gebot_LegtMeldungBeimVerkaeuferAn()
@@ -37,9 +37,9 @@ public class MarktGebotMeldungTests
         var (game, listing) = Listed();
         var bid = FirstBid(game, listing);
 
-        var message = Assert.Single(game.Inbox(listing.Seller!), m => ReferenceEquals(m.Player, listing.Player));
+        var message = Assert.Single(game.Finances.Inbox(listing.Seller!), m => ReferenceEquals(m.Player, listing.Player));
         Assert.Equal(UnsolicitedOfferRules.MessageText(bid.Buyer, listing.Player), message.Lines);
-        Assert.True(game.HasMessageAbout(listing.Player));
+        Assert.True(game.Finances.HasMessageAbout(listing.Player));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class MarktGebotMeldungTests
         var bid = FirstBid(game, listing);
         // Gebot ohne Antwort aus dem Speicher nehmen, Meldung bleibt: Pool +0x1E ≠ 0 sperrt weitere Gebote (Datei 0x07341–0x07353).
         game.Transfers.TransferMarket.Decline(game, bid);
-        game.NotifyAbout(listing.Seller!, listing.Player, "offen");
+        game.Finances.NotifyAbout(listing.Seller!, listing.Player, "offen");
         for (var i = 0; i < 200; i++)
             game.Transfers.TransferMarket.CatchUpManagerDay(game, listing.Seller!);
         Assert.DoesNotContain(game.Transfers.TransferMarket.Bids, b => b.Listing == listing);
@@ -97,14 +97,14 @@ public class MarktGebotMeldungTests
     {
         var game = TestGames.Create();
         var manager = game.ActiveManager;
-        for (var i = 0; i <= GameState.MessageCapacity; i++)
+        for (var i = 0; i <= FinanceModule.MessageCapacity; i++)
         {
             using var log = Draws.Record();
-            game.Notify(manager, $"Meldung {i}");
+            game.Finances.Notify(manager, $"Meldung {i}");
             var draw = Assert.Single(log.Entries);
             Assert.Equal((DrawSource.Rand, 0, 3), (draw.Source, draw.Low, draw.High));
         }
-        Assert.Equal(GameState.MessageCapacity, game.MessagesStored);
+        Assert.Equal(FinanceModule.MessageCapacity, game.Finances.MessagesStored);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class MarktGebotMeldungTests
     {
         var game = TestGames.Create();
         using var log = Draws.Record();
-        game.NotifyUndated(game.ActiveManager, "nicht spielfähig");
+        game.Finances.NotifyUndated(game.ActiveManager, "nicht spielfähig");
         Assert.Empty(log.Entries);
     }
 }

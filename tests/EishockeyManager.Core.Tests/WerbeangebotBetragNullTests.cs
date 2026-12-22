@@ -17,12 +17,12 @@ public class WerbeangebotBetragNullTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         game.Finance(me).SponsorRating = 0;
-        game.RefreshSponsorOffers(me, noDice: true);
+        game.Finances.RefreshSponsorOffers(me, noDice: true);
         foreach (var kind in Enum.GetValues<AdSlotKind>())
         {
-            Assert.Empty(game.Ads(me).Offers[kind]);
+            Assert.Empty(game.Finances.Ads(me).Offers[kind]);
             for (var p = 0; p < Sponsor.For(kind).Length; p++)
-                Assert.Null(game.Ads(me).OfferFrom(kind, p));
+                Assert.Null(game.Finances.Ads(me).OfferFrom(kind, p));
         }
     }
 
@@ -32,11 +32,11 @@ public class WerbeangebotBetragNullTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        game.RefreshSponsorOffers(me, noDice: true);
-        Assert.NotEmpty(game.Ads(me).Offers[AdSlotKind.Trikot]);
+        game.Finances.RefreshSponsorOffers(me, noDice: true);
+        Assert.NotEmpty(game.Finances.Ads(me).Offers[AdSlotKind.Trikot]);
         game.Finance(me).SponsorRating = 0;
-        game.RefreshSponsorOffers(me, noDice: true);
-        Assert.Empty(game.Ads(me).Offers[AdSlotKind.Trikot]);
+        game.Finances.RefreshSponsorOffers(me, noDice: true);
+        Assert.Empty(game.Finances.Ads(me).Offers[AdSlotKind.Trikot]);
     }
 
     /// <summary>Die Würfe bleiben: Laufzeit, Option und Banden werden auch bei Betrag 0 gezogen (0x3FD07–0x3FD8E), Banden je Art.</summary>
@@ -47,7 +47,7 @@ public class WerbeangebotBetragNullTests
         var b = TestGames.Create(seed: 7);
         a.Finance(a.ActiveManager).SponsorRating = 0;
         b.Finance(b.ActiveManager).SponsorRating = 0;
-        a.RefreshSponsorOffers(a.ActiveManager, noDice: false);
+        a.Finances.RefreshSponsorOffers(a.ActiveManager, noDice: false);
         // Gegenrechnung: dieselben Würfe in der Reihenfolge von 0x3FB47 ohne Angebot.
         var r = b.OriginalRandom;
         // Arten in der Folge des Originals, zehn Plätze je Art (Fernsehen ab Platz 5 nur der erste Wurf), Bandenwurf je Art.

@@ -179,7 +179,7 @@ public sealed partial class GameState
         if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (GameState.MessageResidue.cs)
         {
             residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
-            for (var slot = 0; slot < MessageCapacity; slot++)
+            for (var slot = 0; slot < FinanceModule.MessageCapacity; slot++)
             {
                 var r = block.AsSpan(slot * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
                 if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)
@@ -194,7 +194,7 @@ public sealed partial class GameState
         for (var m = 0; m < Managers.Count; m++)
             foreach (var message in Finance(Managers[m]).Inbox)
             {
-                if (k >= MessageCapacity || message.Done)
+                if (k >= FinanceModule.MessageCapacity || message.Done)
                     continue;
                 var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
                 var withPlayer = message.Player is { } p && indexOf.ContainsKey(p);

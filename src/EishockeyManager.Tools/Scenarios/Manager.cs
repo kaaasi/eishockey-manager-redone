@@ -111,10 +111,10 @@ internal static class ManagerScenarios
         var game = d.Game;
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
-        game.StartConstruction(me, Core.StadiumProject.Feature, Core.StadiumFeature.Anzeigetafel, 1);
-        var ads = game.Ads(me);
+        game.Finances.StartConstruction(me, Core.StadiumProject.Feature, Core.StadiumFeature.Anzeigetafel, 1);
+        var ads = game.Finances.Ads(me);
         ads.Offers[Core.AdSlotKind.Trikot][5] = new Core.SponsorOffer(Core.AdSlotKind.Trikot, 5, 1, 1, 9_000);
-        game.AcceptOffer(me, new Core.AdSlot(Core.AdSlotKind.Trikot), 5);
+        game.Finances.AcceptOffer(me, new Core.AdSlot(Core.AdSlotKind.Trikot), 5);
         // Bauzeit nach em.exe 10–19 Wochen: spielen, bis die Meldung da ist.
         for (var md = 0; md < 10 || (stadium.Constructions.Any() && md < 60); md++) d.PlayMatchDay();
         d.Move(1, 1); d.Save("02_leiste_nachricht");

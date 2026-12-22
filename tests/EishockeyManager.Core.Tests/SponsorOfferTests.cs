@@ -96,7 +96,7 @@ public class SponsorOfferTests
         var (game, manager) = EmptyOberligaClub(debCup: true);
         Assert.Single(game.DebCup!.Rounds);
         Assert.Equal(22, SponsorRating.StadiumWorth(game.Finance(manager).Stadium));
-        var inCup = game.CurrentParticipation(manager.ClubIndex).Cup;
+        var inCup = game.Finances.CurrentParticipation(manager.ClubIndex).Cup;
         var rating = SponsorRating.Compute(game, manager);
         Assert.Equal(inCup ? 8 : 4, rating);
         Assert.Equal(-64, SponsorRating.CompetitionScore(2, false, inCup: false, cupRound: 1, false, 0));
@@ -132,7 +132,7 @@ public class SponsorOfferTests
     {
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         var first = game.FinanceDay + 1;
         var changed = new List<DateOnly>();
         var midMonthDays = 0;
@@ -161,12 +161,12 @@ public class SponsorOfferTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         game.Finance(me).Stadium.SetLevel(StadiumFeature.Ueberdachung, 2);
         ads.Offers[AdSlotKind.Trikot][1] = new SponsorOffer(AdSlotKind.Trikot, 1, 1, 1, 8_000, OptionMonths: 24);
         ads.Offers[AdSlotKind.Eisflaeche][2] = new SponsorOffer(AdSlotKind.Eisflaeche, 2, 1, 1, 5_000);
-        Assert.NotNull(game.AcceptOffer(me, new AdSlot(AdSlotKind.Trikot), 1));
-        Assert.NotNull(game.AcceptOffer(me, new AdSlot(AdSlotKind.Eisflaeche), 2));
+        Assert.NotNull(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Trikot), 1));
+        Assert.NotNull(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Eisflaeche), 2));
         game.Finance(me).Inbox.Clear();
 
         var day = game.FinanceDay + 1;
@@ -174,10 +174,10 @@ public class SponsorOfferTests
             day++;
         game.AdvanceFinanceTo(day);
 
-        Assert.DoesNotContain(game.Inbox(me), m => m.Kind == MessageKind.SponsorRenewal);
-        Assert.Single(game.Inbox(me), m => m.Lines.SequenceEqual(["Ein Werbepartner mit Verlängerungsoption", "bittet Sie an den Verhandlungstisch."]));
+        Assert.DoesNotContain(game.Finances.Inbox(me), m => m.Kind == MessageKind.SponsorRenewal);
+        Assert.Single(game.Finances.Inbox(me), m => m.Lines.SequenceEqual(["Ein Werbepartner mit Verlängerungsoption", "bittet Sie an den Verhandlungstisch."]));
         var waiting = Assert.Single(ads.Contracts, c => c.Kind == AdSlotKind.Trikot);
-        Assert.True(game.AwaitsRenewal(waiting));
+        Assert.True(game.Finances.AwaitsRenewal(waiting));
         Assert.DoesNotContain(ads.Contracts, c => c.Kind == AdSlotKind.Eisflaeche);
     }
 }

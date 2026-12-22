@@ -13,7 +13,7 @@ public class SponsorTests
 
     private static void SetOffer(GameState game, Manager me, AdSlotKind kind, int sponsor, int boards, long amount, int months = 12)
     {
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Offers[kind][sponsor] = new SponsorOffer(kind, sponsor, months, boards, amount);
     }
 
@@ -34,17 +34,17 @@ public class SponsorTests
         var before = game.MonthlyIncome(me);
         SetOffer(game, me, AdSlotKind.Bande, sponsor: 1, boards: 2, amount: 7_000);
 
-        var contract = game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 1);
+        var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 1);
         Assert.NotNull(contract);
         // (F06/A888): [ORIGINAL] je Bande das erste freie Feld ab Feld 0 (Datei 0x2BAD9,
         // 0x2BADE–0x2BB6D), Betrag je Feld (0x3E657, Datei 0x3E70C–0x3E734); vorher [6, 0] und einmal 7.000.
         Assert.Equal([0, 1], contract!.Boards);
         Assert.Equal(before + 2 * 7_000, game.MonthlyIncome(me));
-        Assert.Null(game.Ads(me).OfferFrom(AdSlotKind.Bande, 1)); // Angebot verbraucht
+        Assert.Null(game.Finances.Ads(me).OfferFrom(AdSlotKind.Bande, 1)); // Angebot verbraucht
 
         // [ORIGINAL] Datei 0x2BA9D–0x2BAD1: das angeklickte Feld zählt nicht, nur die Zahl freier Felder (vorher „Feld belegt“ → null).
         SetOffer(game, me, AdSlotKind.Bande, sponsor: 2, boards: 1, amount: 3_000);
-        Assert.Equal([2], game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), 2)!.Boards);
+        Assert.Equal([2], game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), 2)!.Boards);
     }
 
     [Fact]
@@ -54,10 +54,10 @@ public class SponsorTests
         for (var b = 0; b < Sponsoring.BoardCount - 1; b++)
         {
             SetOffer(game, me, AdSlotKind.Bande, b, 1, 1_000);
-            Assert.NotNull(game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, b), b));
+            Assert.NotNull(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, b), b));
         }
         SetOffer(game, me, AdSlotKind.Bande, 9, 2, 5_000);
-        Assert.Null(game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 9));
+        Assert.Null(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 9));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class SponsorTests
     {
         var (game, me) = Create();
         SetOffer(game, me, AdSlotKind.Fernsehen, 0, 1, 15_000, months: 1);
-        game.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 0);
+        game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 0);
         var sponsorsBefore = game.Finance(me).Book.Current(FinanceCategory.Sponsoren);
 
         // bis zum nächsten Monatsersten: Buchung am Monatsletzten, Ablauf am 1.
@@ -75,8 +75,8 @@ public class SponsorTests
         game.AdvanceFinanceTo(day);
 
         var paid = game.Finance(me).Book.Current(FinanceCategory.Sponsoren) - sponsorsBefore;
-        Assert.Equal(15_000 + game.MonthlyBaseIncome(me), paid);
-        Assert.Empty(game.Ads(me).Contracts);
+        Assert.Equal(15_000 + game.Finances.MonthlyBaseIncome(me), paid);
+        Assert.Empty(game.Finances.Ads(me).Contracts);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class SponsorTests
         setup.Managers.Add(new ManagerSetup { Name = "Test", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var me = game.ActiveManager;
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         Assert.Equal(SponsorRating.Compute(game, me), game.Finance(me).SponsorRating);
         var start = SaveGame.Load(SaveGame.Save(game)).Game!;
         // Der Europapokal ist bei den Werbeangeboten schon ausgelost ([ORIGINAL] Datei 0x298B1 vor

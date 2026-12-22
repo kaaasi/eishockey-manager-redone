@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests.Random;
 /// <summary>
 /// Verlauf über den Saisonwechsel gegen den Mitschnitt des Originals (Referenz-Repo
 /// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>, FILE84 16.04. → 10.09.1994, zwei Manager)
-/// mit dem Vergleichsschalter „Börsentag je Manager“ (<see cref="GameState.StockDayPerManager"/>).
+/// mit dem Vergleichsschalter „Börsentag je Manager“ (<see cref="FinanceModule.StockDayPerManager"/>).
 /// </summary>
 public sealed class VerlaufFile84ZuegeTests
 {
@@ -27,7 +27,7 @@ public sealed class VerlaufFile84ZuegeTests
     public void Tag1_MitSchalter_RandFolgeBisZurSaisonschleife()
     {
         var original = BoersentagJeManagerTests.OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", first: 750);
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

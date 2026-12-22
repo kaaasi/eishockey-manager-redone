@@ -116,8 +116,8 @@ public class FinanceMonthlyTests
         var d = 122 - 4 * club.Strength;
         club.TeamValues = new ClubTeamValues(d / 4, d / 4, d / 4, d - 3 * (d / 4), 50, 50, 50);
         Assert.Equal(122, FinanceRules.TeamValueSum(game, club));
-        Assert.Equal(4_066, game.MonthlyBaseIncome(me));
-        Assert.Equal(4_066, game.MonthlyIncome(me) - game.Ads(me).MonthlyIncome);
+        Assert.Equal(4_066, game.Finances.MonthlyBaseIncome(me));
+        Assert.Equal(4_066, game.MonthlyIncome(me) - game.Finances.Ads(me).MonthlyIncome);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public class FinanceMonthlyTests
         var (game, me, club) = OberligaGame(level: 3);
         club.Players.Clear();
         Assert.Equal(0, FinanceRules.MonthlyWages(club));
-        Assert.Equal(game.MonthlyBaseExpenses(me) + game.Finance(me).Stadium.MonthlyUpkeep, game.MonthlyExpenses(me));
+        Assert.Equal(game.Finances.MonthlyBaseExpenses(me) + game.Finance(me).Stadium.MonthlyUpkeep, game.MonthlyExpenses(me));
     }
 
     [Fact]
@@ -139,8 +139,8 @@ public class FinanceMonthlyTests
         var unterhaltBefore = book.Current(FinanceCategory.Unterhalt);
         var sponsorenBefore = book.Current(FinanceCategory.Sponsoren);
         var gehaelterBefore = book.Current(FinanceCategory.Gehaelter);
-        var expectedBase = game.MonthlyBaseExpenses(me);
-        var expectedIncome = game.MonthlyBaseIncome(me);
+        var expectedBase = game.Finances.MonthlyBaseExpenses(me);
+        var expectedIncome = game.Finances.MonthlyBaseIncome(me);
 
         var day = game.FinanceDay + 1;
         while (!IsLastDayOfMonth(SeasonCalendar.LayoutDate(day)))
@@ -149,7 +149,7 @@ public class FinanceMonthlyTests
 
         Assert.Equal(-(expectedBase + 23_200), book.Current(FinanceCategory.Unterhalt) - unterhaltBefore);
         Assert.Equal(-23_200, book.Current(FinanceCategory.Gehaelter) - gehaelterBefore);
-        Assert.Equal(expectedIncome + game.Ads(me).MonthlyIncome, book.Current(FinanceCategory.Sponsoren) - sponsorenBefore);
+        Assert.Equal(expectedIncome + game.Finances.Ads(me).MonthlyIncome, book.Current(FinanceCategory.Sponsoren) - sponsorenBefore);
         Assert.Equal(FinanceRules.StartMoneyThirds(me.Level) + book.CurrentTotalThirds, me.MoneyThirds);
     }
 
@@ -160,7 +160,7 @@ public class FinanceMonthlyTests
         // je Tag (Zinsen)/(Tage + 1) aufs Zinskonto, am Monatsletzten aufs Konto (0x3F02C/0x3F0DA).
         var (game, me, _) = OberligaGame(level: 3);
         game.Finance(me).Bank.Credit = 584_000;
-        Assert.Equal(23_360, game.MonthlyDebtInterest(me));
+        Assert.Equal(23_360, game.Finances.MonthlyDebtInterest(me));
         var book = game.Finance(me).Book;
         var zinsenBefore = book.Current(FinanceCategory.Zinsen);
 

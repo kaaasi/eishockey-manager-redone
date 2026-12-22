@@ -20,7 +20,7 @@ public sealed partial class GameState
     private void ApplyOriginalRest(OriginalSaveGame save, int[] clubOf)
     {
         var records = save.Block("965B");
-        ManagerLoans.Clear();
+        Finances.ManagerLoans.Clear();
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);

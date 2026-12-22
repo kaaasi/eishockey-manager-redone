@@ -175,7 +175,7 @@ public class PoolSlotTests
         for (var run = 0; run < 3000; run++)
         {
             game.Transfers.AnnounceContractEnds(day, manager);
-            lines += game.Inbox(manager).Count(m => m.Lines.Length > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:");
+            lines += game.Finances.Inbox(manager).Count(m => m.Lines.Length > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:");
             game.Finance(manager).Inbox.Clear();
             foreach (var p in club.Players)
             {
@@ -246,7 +246,7 @@ public class PoolSlotTests
             {
                 foreach (var m in g.Managers)
                 {
-                    outside += g.Inbox(m).Count(x => x.Lines.Length > 0 && x.Lines[0] == "Verletzung außerhalb des Spieles:");
+                    outside += g.Finances.Inbox(m).Count(x => x.Lines.Length > 0 && x.Lines[0] == "Verletzung außerhalb des Spieles:");
                     g.Finance(m).Inbox.Clear();
                 }
                 if (g.Season == season)

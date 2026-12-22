@@ -98,15 +98,15 @@ public static class StadiumDamageRules
     }
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Stadionschäden der Woche eines Managers (Datei 0x3CFA0) mit Meldung, zu Beginn seines Stadionbaus 0x3D316 (Datei 0x3D330).
     /// </summary>
-    private void WeeklyStadiumDamage(Manager manager)
+    internal void WeeklyStadiumDamage(Manager manager)
     {
-        var damage = StadiumDamageRules.Draw(Finance(manager).Stadium, OriginalRandom, TrainingRules.LevelValue(manager.Level),
-            (int)Finance(manager).CostLeague);
+        var damage = StadiumDamageRules.Draw(_game.Finance(manager).Stadium, _game.OriginalRandom, TrainingRules.LevelValue(manager.Level),
+            (int)_game.Finance(manager).CostLeague);
         if (damage is not null)
             Notify(manager, damage.Lines);
     }

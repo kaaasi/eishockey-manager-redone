@@ -33,7 +33,7 @@ public sealed partial class GameState
         foreach (var manager in Managers)
             Finance(manager).Inbox.Clear();
         var block = save.Block("D294");
-        for (var k = 0; k < MessageCapacity; k++)
+        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
         {
             var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var m = r[0] & 7;
@@ -54,6 +54,6 @@ public sealed partial class GameState
             Finance(Managers[m]).Inbox.Add(message);
         }
         foreach (var manager in Managers)
-            SortInbox(Finance(manager).Inbox);
+            FinanceModule.SortInbox(Finance(manager).Inbox);
     }
 }

@@ -26,15 +26,15 @@ public sealed partial class GameState
     private void SeasonEndYouthTeams()
     {
         foreach (var manager in Managers)
-            YouthSeasonChange(manager);
+            Finances.YouthSeasonChange(manager);
     }
 
     /// <summary>
-    /// Jugend am Saisonende eines Managers im Fenster „Saisonende“ (<see cref="JoinSeasonEndYouth(Manager, int)"/>, Jahr des 29.
+    /// Jugend am Saisonende eines Managers im Fenster „Saisonende“ (<see cref="FinanceModule.JoinSeasonEndYouth(Manager, int)"/>, Jahr des 29.
     /// April = <see cref="Season"/> + 1) und je Neuzugang ein <see cref="SeasonEvent.YouthJoined"/> (Symbol 9).
     /// </summary>
     private IEnumerable<SeasonEvent> SeasonEndYouthEvents(Manager manager) =>
-        JoinSeasonEndYouth(manager, Season + 1).Select(_ => SeasonEvent.YouthJoined).ToList();
+        Finances.JoinSeasonEndYouth(manager, Season + 1).Select(_ => SeasonEvent.YouthJoined).ToList();
 
     /// <summary>
     /// [REMAKE] Spielstand vor Schema 50 vom Bildschirm „Saisonende“: Jugendwechsel und Jugend wie bis dahin beim Saisonwechsel,
@@ -47,6 +47,6 @@ public sealed partial class GameState
         _seasonEndYouthPending = false;
         SeasonEndYouthTeams();
         if (!WorldOnly)
-            JoinSeasonEndYouth(Season + 1);
+            Finances.JoinSeasonEndYouth(Season + 1);
     }
 }

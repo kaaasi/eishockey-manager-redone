@@ -66,7 +66,7 @@ public sealed partial class StatisticsModule
     /// <summary>
     /// Einzelprämien eines Managers am Saisonende in der Reihenfolge des Fensters „Saisonende“ (Datei 0x27184–0x2725D):
     /// bester Torhüter (Symbol 12), Topscorer (Symbol 3), Fair-Play-Erster (Symbol 13). Je Ereignis
-    /// <see cref="GameState.SinglePremium"/> über <see cref="GameState.SeasonPremium"/>.
+    /// <see cref="FinanceModule.SinglePremium"/> über <see cref="FinanceModule.SeasonPremium"/>.
     /// <list type="bullet">
     /// <item>[ORIGINAL] Torhüter und Topscorer: Kennungen aus <c>0xC8:0x20(1)</c> je Manager (Datei 0x5576E), beide
     ///   aus der Liga des Managers (<see cref="PlayerStatistics"/>).</item>
@@ -331,17 +331,17 @@ public sealed partial class StatisticsModule
     /// „SCHULDEN GESAMT“ in DM. [ORIGINAL] 0x57768 mit (0, 0x63) (Datei 0x5777F–0x57834): Summe der negativen Darlehensfelder
     /// des eigenen Satzes (+0x19B + 4 · i) gegenüber allen anderen Managern (i &lt; Managerzahl) und der Bank (i = 4). Das Original
     /// führt je Partner ein Feld, gespiegelt im Satz des anderen (Buchung Datei 0x591E2–0x5932B; Bank: FILE08 Manager 0 Eintrag 4
-    /// = −2.103.000, Satz 4 Eintrag 0 = +2.103.000) – also schon den Saldo: im Remake <see cref="GameState.ManagerLoanNet"/> (Kredite
+    /// = −2.103.000, Satz 4 Eintrag 0 = +2.103.000) – also schon den Saldo: im Remake <see cref="FinanceModule.ManagerLoanNet"/> (Kredite
     /// zwischen zwei Managern verrechnet, <c>ShiftLoan</c> hält nur eine Richtung) und <see cref="BankAccount.Balance"/>
     /// (Sparbuch − Kredit). (A196); bis dahin als Näherung geführt.
     /// </summary>
     public long TotalDebts(Manager manager)
     {
-        var index = _game.IndexOf(manager);
+        var index = _game.Finances.IndexOf(manager);
         long debts = 0;
         for (var partner = 0; partner < _game.Managers.Count; partner++)
             if (partner != index)
-                debts += Math.Max(0, _game.LoanAmountThirds(partner, index) - _game.LoanAmountThirds(index, partner));
+                debts += Math.Max(0, _game.Finances.LoanAmountThirds(partner, index) - _game.Finances.LoanAmountThirds(index, partner));
         debts += Math.Max(0, -_game.Finance(manager).Bank.BalanceThirds);
         return FinanceRules.ToMarks(debts); // [ORIGINAL] Summe der Drittel-DM-Felder, Anzeige / 3
     }

@@ -243,7 +243,7 @@ public enum RenewalOutcome
     /// <summary>Kein Vertrag, der auf Verhandlung wartet.</summary>
     None,
 
-    /// <summary>„Möchten Sie den Vertrag mit … verlängern ?“ – Antwort mit <see cref="GameState.AnswerRenewal"/>.</summary>
+    /// <summary>„Möchten Sie den Vertrag mit … verlängern ?“ – Antwort mit <see cref="FinanceModule.AnswerRenewal"/>.</summary>
     Question,
 
     /// <summary>„Die Firma … wird den Vertrag nicht verlängern.“ – Vertrag gelöscht.</summary>
@@ -262,10 +262,10 @@ public sealed partial class ManagerFinance
     public int SponsorRating { get; internal set; } = -1;
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Werbung eines Managers; Angebote entstehen beim Spielstart und Monatswechsel.</summary>
-    public Sponsoring Ads(Manager manager) => Finance(manager).Sponsoring;
+    public Sponsoring Ads(Manager manager) => _game.Finance(manager).Sponsoring;
 
     /// <summary>
     /// Angebote beim Spielstart ([ORIGINAL] 0x2A03B–0x2A061): Bewertung berechnen und speichern, dann Angebote; ohne
@@ -274,12 +274,12 @@ public sealed partial class GameState
     public void RenewOffers(Manager manager)
     {
         UpdateSponsorRating(manager);
-        RefreshSponsorOffers(manager, noDice: Setup.Duration == GameDuration.EineSaison);
+        RefreshSponsorOffers(manager, noDice: _game.Setup.Duration == GameDuration.EineSaison);
     }
 
     /// <summary>Werbebewertung neu berechnen und speichern ([ORIGINAL] 0x100:0x57 schreibt 0x97CE).</summary>
     public int UpdateSponsorRating(Manager manager) =>
-        Finance(manager).SponsorRating = SponsorRating.Compute(this, manager);
+        _game.Finance(manager).SponsorRating = SponsorRating.Compute(_game, manager);
 
     /// <summary>
     /// Angebote erneuern ([ORIGINAL] 0x3FB47) mit der gespeicherten Bewertung (W = 10 · 0x97CE). Ohne
@@ -291,7 +291,7 @@ public sealed partial class GameState
     /// </summary>
     public void RefreshSponsorOffers(Manager manager, bool noDice)
     {
-        var finance = Finance(manager);
+        var finance = _game.Finance(manager);
         var sponsoring = finance.Sponsoring;
         if (finance.SponsorRating < 0)
             UpdateSponsorRating(manager);
@@ -308,26 +308,26 @@ public sealed partial class GameState
             {
                 if (!noDice)
                 {
-                    if (SquadSetup.Between(OriginalRandom, 0, 2 * p / 3) != 0)
+                    if (SquadSetup.Between(_game.OriginalRandom, 0, 2 * p / 3) != 0)
                         continue;
                     if (p >= partners.Length)
                     {
                         offers.Remove(p);
                         continue;
                     }
-                    if (SquadSetup.Between(OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(OriginalRandom, 0, 4) <= p)
+                    if (SquadSetup.Between(_game.OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(_game.OriginalRandom, 0, 4) <= p)
                     {
                         sponsoring.RetireOffer(offers, p); // Rest bleibt (Sponsoring.OfferResidue.cs)
                         continue;
                     }
                 }
-                var m = SquadSetup.Between(OriginalRandom, 20, 22);
-                var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, OriginalRandom);
+                var m = SquadSetup.Between(_game.OriginalRandom, 20, 22);
+                var amount = SponsorRules.OfferAmountThirds(rating, kind, p, m, _game.OriginalRandom);
                 // [ORIGINAL] Datei 0x3FD07–0x3FD37: der Bandenwurf fällt für jede Art (Mitschnitt FILE52 Tag 7, Nr 26979 random(0, 7)
                 // an 0x3FD11 vor random(1, 2) an 0x3FD44), das Ergebnis steht bei jeder Art in Feld +4 (Verlauf FILE52 TAG07:
                 // Angebot 10 und 40 mit 2). Gelesen wird es nur bei der Bande (Annahme, Anzeige, Prämie).
-                var boards = SponsorRules.Boards(m, OriginalRandom);
-                var (months, option) = SponsorRules.Duration(OriginalRandom);
+                var boards = SponsorRules.Boards(m, _game.OriginalRandom);
+                var (months, option) = SponsorRules.Duration(_game.OriginalRandom);
                 // [ORIGINAL] Bei Bewertung 0 schreibt 0x3FB47 Betrag 0 (Datei 0x3FC73) samt Banden, Laufzeit und
                 // Option; Werbebildschirm (Datei 0x2B96A–0x2B972) und Import zählen Betrag 0 als kein Angebot
                 // (a1146_angebot_betrag0.py). Die Würfe oben bleiben, das Angebot entfällt.
@@ -349,9 +349,9 @@ public sealed partial class GameState
 
     /// <summary>
     /// Tagesabschluss der Werbung eines Managers ([ORIGINAL] 0x3EE6B): am Monatsletzten und zur Monatsmitte neue Angebote;
-    /// je Manager verschränkt (<see cref="DayClose"/>; Sommerpause A526, Hauptweg und WM-Schleife).
+    /// je Manager verschränkt (<see cref="GameState.DayClose"/>; Sommerpause A526, Hauptweg und WM-Schleife).
     /// </summary>
-    private void DailySponsorOffers(DateOnly date, Manager manager)
+    internal void DailySponsorOffers(DateOnly date, Manager manager)
     {
         if (!SponsorRules.IsOfferDay(date))
             return;
@@ -365,7 +365,7 @@ public sealed partial class GameState
     /// </summary>
     public bool IsAdSlotAvailable(Manager manager, AdSlot slot)
     {
-        var stadium = Finance(manager).Stadium;
+        var stadium = _game.Finance(manager).Stadium;
         return slot.Kind switch
         {
             AdSlotKind.Eisflaeche => stadium.Level(StadiumFeature.Ueberdachung) == 2,
@@ -437,9 +437,9 @@ public sealed partial class GameState
     /// Aufstieg: alle Werbeverträge des Managers werden „kündbar“ ([ORIGINAL] em.exe 0x2713F in der Schleife über 11 Verträge, hinter der
     /// Aufstiegsprämie 0x270A8).
     /// </summary>
-    private void MarkContractsCancellable(Manager manager)
+    internal void MarkContractsCancellable(Manager manager)
     {
-        foreach (var contract in Finance(manager).Sponsoring.Contracts)
+        foreach (var contract in _game.Finance(manager).Sponsoring.Contracts)
             contract.Cancellable = true;
     }
 
@@ -447,11 +447,11 @@ public sealed partial class GameState
     /// Monatsletzter: Werbeeinnahmen aller Verträge buchen ([ORIGINAL] 0x3E70C in den Einnahmen des Monatsabschlusses
     /// 0x3F02C), auch abgelaufener Verträge mit Option, solange nicht verhandelt wurde; Summe in Drittel-DM wie im Original.
     /// </summary>
-    private void BookSponsoring(Manager manager)
+    internal void BookSponsoring(Manager manager)
     {
-        var income = Finance(manager).Sponsoring.MonthlyIncomeThirds;
+        var income = _game.Finance(manager).Sponsoring.MonthlyIncomeThirds;
         if (income != 0)
-            BookThirds(manager, FinanceCategory.Sponsoren, income);
+            _game.BookThirds(manager, FinanceCategory.Sponsoren, income);
     }
 
     /// <summary>
@@ -459,9 +459,9 @@ public sealed partial class GameState
     /// still; mit Option bleibt er (und zahlt), und der Manager bekommt einmal die Meldung „Ein Werbepartner mit
     /// Verlängerungsoption / bittet Sie an den Verhandlungstisch.“ – die Frage kommt erst im Werbebildschirm.
     /// </summary>
-    private void CountDownSponsorContracts(Manager manager)
+    internal void CountDownSponsorContracts(Manager manager)
     {
-        var sponsoring = Finance(manager).Sponsoring;
+        var sponsoring = _game.Finance(manager).Sponsoring;
         var notified = false;
         foreach (var contract in sponsoring.Contracts.ToList())
         {
@@ -489,10 +489,10 @@ public sealed partial class GameState
     /// </summary>
     public RenewalOutcome OpenRenewal(Manager manager, SponsorContract contract)
     {
-        var sponsoring = Finance(manager).Sponsoring;
+        var sponsoring = _game.Finance(manager).Sponsoring;
         if (!sponsoring.Contracts.Contains(contract) || !AwaitsRenewal(contract))
             return RenewalOutcome.None;
-        var factor = SquadSetup.Between(OriginalRandom, 90, 120);
+        var factor = SquadSetup.Between(_game.OriginalRandom, 90, 120);
         var current = UpdateSponsorRating(manager);
         if ((long)factor * contract.SignedRating / 100 < current)
             return RenewalOutcome.Question;
@@ -507,7 +507,7 @@ public sealed partial class GameState
     /// </summary>
     public bool AnswerRenewal(Manager manager, SponsorContract contract, bool yes)
     {
-        var sponsoring = Finance(manager).Sponsoring;
+        var sponsoring = _game.Finance(manager).Sponsoring;
         if (!sponsoring.Contracts.Contains(contract) || !AwaitsRenewal(contract))
             return false;
         if (yes)

@@ -308,7 +308,7 @@ public class TagestaktHauptwegTests
         me.Money = 100_000_000;
         var stadium = game.Finance(me).Stadium;
         var level = stadium.Level(StadiumFeature.Verkehrsanbindung);
-        Assert.True(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
         var weeks = stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Verkehrsanbindung);
         var start = game.FinanceDay;
         for (var guard = 0; game.FinanceDay < 100; guard++)

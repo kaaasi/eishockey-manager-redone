@@ -91,7 +91,7 @@ public static partial class MatchEngine
             return 0;
         var club = game.Clubs.FirstOrDefault(c => c.Index == game.Managers[manager].ClubIndex);
         return club is { Players.Count: > 0 }
-            ? ManagedTeamValues(LiveSquad.Create(club, 0, null), nineOrMore: !game.IsShortHanded(club)).ManagerValue
+            ? ManagedTeamValues(LiveSquad.Create(club, 0, null), nineOrMore: !game.Finances.IsShortHanded(club)).ManagerValue
             : 0;
     }
 }

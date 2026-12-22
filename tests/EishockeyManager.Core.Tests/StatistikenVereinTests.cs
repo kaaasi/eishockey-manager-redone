@@ -166,8 +166,8 @@ public class StatistikenVereinTests
         var a = game.Managers[0];
         Assert.Equal(0, game.Statistics.TotalDebts(a));
         game.Finance(a).Bank.Credit = 100_000;
-        game.ManagerLoans.Add(new ManagerLoan { Lender = 1, Borrower = 0, Amount = 50_000 });
-        game.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 20_000 });
+        game.Finances.ManagerLoans.Add(new ManagerLoan { Lender = 1, Borrower = 0, Amount = 50_000 });
+        game.Finances.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 20_000 });
         Assert.Equal(130_000, game.Statistics.TotalDebts(a));
         Assert.Equal(0, game.Statistics.TotalDebts(game.Managers[1])); // B schuldet netto nichts
     }

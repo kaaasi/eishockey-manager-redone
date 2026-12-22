@@ -80,7 +80,7 @@ public sealed class DayZeroAndTurnTests
         var finance = game.Finance(manager);
         finance.Bank.Savings = 3_000_000;
         finance.Bank.Credit = 0;
-        game.ManagerLoans.Clear();
+        game.Finances.ManagerLoans.Clear();
         manager.Money = 50_000_000;
 
         game.StartNextSeason();

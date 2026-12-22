@@ -133,7 +133,7 @@ public sealed class TransferDialog
     /// <summary>Offene Frage an den Verkäufer (nur <see cref="DialogKind.Seller"/>).</summary>
     public SellerQuestion? Question { get; private init; }
 
-    /// <summary>Rückfrage zur Talentsuche mit dem Preis (<see cref="GameState.TalentSearchPrice"/>, gewürfelt Datei 0x3EEAB).</summary>
+    /// <summary>Rückfrage zur Talentsuche mit dem Preis (<see cref="FinanceModule.TalentSearchPrice"/>, gewürfelt Datei 0x3EEAB).</summary>
     public static TransferDialog ForTalent(long price) => new(DialogKind.Talent) { Price = price };
 
     private string ConfirmText => Kind switch

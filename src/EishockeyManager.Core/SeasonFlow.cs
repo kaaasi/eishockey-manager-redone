@@ -252,7 +252,7 @@ public sealed partial class GameState
             OpenDay(day);
             DayOpened = false;
             if (turnsTaken && Phase == SeasonPhase.Running)
-                AgeMessagesAfterMenus();
+                Finances.AgeMessagesAfterMenus();
             using (Draws.Scope(DrawScopes.ListChange))
                 MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);
@@ -284,7 +284,7 @@ public sealed partial class GameState
         }
         using (Draws.Scope(DrawScopes.Youth))
             YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
-        MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
+        Finances.MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
         ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
         var events = SeasonCalendar.Events(day);
@@ -535,10 +535,10 @@ public sealed partial class GameState
             // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
             events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums[manager]));
             var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
-            var premium = SeasonPremium(league, rank, premiumEvents);
+            var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
             // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
             if (premiumEvents.Contains(SeasonEvent.Promotion))
-                MarkContractsCancellable(manager);
+                Finances.MarkContractsCancellable(manager);
             if (premium > 0)
                 Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
             // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).

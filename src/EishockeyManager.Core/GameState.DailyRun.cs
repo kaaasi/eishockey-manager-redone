@@ -114,7 +114,7 @@ public sealed partial class GameState
                     listing.Player.Strain -= MarketDecay;
                 TransferMarket.ReleaseBidLock(listing, OriginalRandom);
                 // [ORIGINAL] Datei 0x07227–0x0726A: nur mit offener Meldung (Pool +0x1E ≠ 0) fallen Gebot und Meldung (0x4B270).
-                if (TransferRules.Random16(OriginalRandom, 0, 3) == 0 && HasMessageAbout(listing.Player))
+                if (TransferRules.Random16(OriginalRandom, 0, 3) == 0 && Finances.HasMessageAbout(listing.Player))
                     foreach (var bid in Transfers.TransferMarket.Bids.Where(b => b.Listing == listing).ToList())
                         Transfers.TransferMarket.Decline(this, bid);
             }
@@ -275,7 +275,7 @@ public sealed partial class GameState
                 // [ORIGINAL] Schalter 1 (Datei 0x54FBF): auch der Managerwert DGROUP 0x974B (Manager.HokFields.cs).
                 if (storeManagerValue)
                     manager.StoredManagerValue = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null),
-                        nineOrMore: !IsShortHanded(club)).ManagerValue;
+                        nineOrMore: !Finances.IsShortHanded(club)).ManagerValue;
             }
         }
     }

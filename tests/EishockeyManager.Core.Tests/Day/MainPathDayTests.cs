@@ -60,9 +60,9 @@ public class MainPathDayTests
     private static void Order(GameState game, Manager me, int weeks)
     {
         var level = game.Finance(me).Stadium.Level(StadiumFeature.Gastronomie);
-        var quote = game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1);
+        var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1);
         Assert.NotNull(quote);
-        Assert.True(game.AnswerConstruction(me, quote with { Weeks = weeks }, accept: true));
+        Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = weeks }, accept: true));
     }
 
     // ---- Verträge je Manager im Hauptweg --------------------------------------------------------------
@@ -382,8 +382,8 @@ public class MainPathDayTests
             var me = game.Managers[1];
             TopUp(game);
             var feature = new[] { StadiumFeature.Gastronomie, StadiumFeature.Kino, StadiumFeature.Bowlingbahn, StadiumFeature.Anzeigetafel }[change];
-            Assert.True(game.QuoteConstruction(me, StadiumProject.Feature, feature, game.Finance(me).Stadium.Level(feature) + 1) is { } quote
-                && game.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true), $"kein Ausbau {feature}");
+            Assert.True(game.Finances.QuoteConstruction(me, StadiumProject.Feature, feature, game.Finance(me).Stadium.Level(feature) + 1) is { } quote
+                && game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true), $"kein Ausbau {feature}");
             var weeks = game.Finance(me).Stadium.WeeksLeft(StadiumProject.Feature, feature);
             var beforeChange = SaveGame.Save(game);
             game.StartNextSeason();

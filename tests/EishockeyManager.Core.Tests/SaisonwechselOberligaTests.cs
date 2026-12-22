@@ -83,7 +83,7 @@ public class SaisonwechselOberligaTests
         // Nur Einzelprämien, keine 300.000 DM für den Aufstieg (SW-03: genau ein Vielfaches je Einzelprämie –
         // die Aufstiegsprämie ist selbst ein Vielfaches von 100.000 DM).
         var singles = result.Events.Count(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay);
-        Assert.Equal(GameState.SinglePremium * singles, result.Premium);
+        Assert.Equal(FinanceModule.SinglePremium * singles, result.Premium);
         Assert.Equal(GameState.OberligaKeptMoney + result.Premium, game.Managers[0].Money);
 
         game.StartNextSeason();

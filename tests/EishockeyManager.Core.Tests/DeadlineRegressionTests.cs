@@ -12,12 +12,12 @@ public class DeadlineRegressionTests
         setup.Managers.Add(new ManagerSetup { Name = "B", ClubIndex = 17 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         LifecycleRegressionTests.FinishSeason(game);
-        var request = game.RequestLoan(0, 1, 10_000)!;
+        var request = game.Finances.RequestLoan(0, 1, 10_000)!;
         game.StartNextSeason();
         while (game.Day < 3)
             game.Continue();
         Assert.True(request.IsQuestion);
-        var requestAtThree = game.RequestLoan(0, 1, 11_000)!;
+        var requestAtThree = game.Finances.RequestLoan(0, 1, 11_000)!;
         while (game.Day < 10)
             game.Continue();
         // Tag 10 ist noch nicht gespielt: sein Tagesabschluss liegt wie im Original vor dem Menü (Datei 0x5522B).
@@ -27,7 +27,7 @@ public class DeadlineRegressionTests
         Assert.Equal(10, game.FinanceDay);
         Assert.False(requestAtThree.IsQuestion);
         var money = game.Managers.Select(m => m.Money).ToArray();
-        Assert.False(game.Answer(game.Managers[1], requestAtThree, true));
+        Assert.False(game.Finances.Answer(game.Managers[1], requestAtThree, true));
         Assert.Equal(money, game.Managers.Select(m => m.Money));
     }
 
@@ -40,7 +40,7 @@ public class DeadlineRegressionTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         LifecycleRegressionTests.FinishSeason(game);
         Assert.Equal(231, game.Day);
-        var request = game.RequestLoan(0, 1, 10_000)!;
+        var request = game.Finances.RequestLoan(0, 1, 10_000)!;
 
         game.StartNextSeason();
         Assert.True(request.IsQuestion); // Ein Tag alt, noch nicht pauschal löschen.
@@ -51,7 +51,7 @@ public class DeadlineRegressionTests
         }
         Assert.False(request.IsQuestion);
         var money = game.Managers.Select(m => m.Money).ToArray();
-        Assert.False(game.Answer(game.Managers[1], request, true));
+        Assert.False(game.Finances.Answer(game.Managers[1], request, true));
         Assert.Equal(money, game.Managers.Select(m => m.Money));
     }
 }

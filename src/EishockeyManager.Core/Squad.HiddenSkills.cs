@@ -15,7 +15,7 @@ namespace EishockeyManager.Core;
 /// FILE07: DAFFNER Markt 0xCA → 0). Länderspiele rechnen mit 7/7 (<see cref="ForMatch"/>), ohne den Vereinswert zu ändern.
 /// (A675, A676): Jeder Startwurf zieht an der Stelle des Originals aus dem gemeinsamen Strom
 /// <see cref="GameState.OriginalRandom"/> – Spielstart je Kaderplatz nach 0x42CB1 (Datei 0x299BF, 0x299D3;
-/// <see cref="TransferModule.ApplyStartSalaries"/>), Talent Datei 0x06F02/0x06F16 (<see cref="GameState.JoinScoutedTalent(Manager, int, int)"/>),
+/// <see cref="TransferModule.ApplyStartSalaries"/>), Talent Datei 0x06F02/0x06F16 (<see cref="FinanceModule.JoinScoutedTalent(Manager, int, int)"/>),
 /// Markt Datei 0x497C7 (<see cref="TransferPoolRules.RollSlotFields"/>). Die frühere eigene Quelle (aus dem Zustand des Stroms
 /// abgeleitet) entfällt; neue Spieler ohne Kaderplatz eines Managers (Nachwuchs der Computervereine, Neuanlage im Pool) würfeln
 /// nicht mehr und behalten den Vorgabewert, bis sie einen Kaderplatz bekommen.

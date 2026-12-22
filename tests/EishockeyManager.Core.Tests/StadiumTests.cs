@@ -51,15 +51,15 @@ public class StadiumTests
         // Zustand „MITTEL“ eine Stufe höher. Bauzeit 5–8 (± 2) Wochen statt Gastronomie (17–24 Wochen,
         // länger als die Hauptrunde ab Spielbeginn).
         var target = stadium.Level(StadiumFeature.Zustand) + 1;
-        var quote = game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, target)!;
-        Assert.True(game.AnswerConstruction(me, quote, accept: true));
+        var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, target)!;
+        Assert.True(game.Finances.AnswerConstruction(me, quote, accept: true));
         Assert.Equal(5_000_000 - quote.DiscountedCost, me.Money);
         Assert.Equal(-quote.DiscountedCost, game.Finance(me).Book.Current(FinanceCategory.Bau));
-        Assert.False(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, target)); // schon im Bau
+        Assert.False(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Zustand, target)); // schon im Bau
 
         // parallel (vorher erst nach dem Ende der ersten Baustelle).
         var seats = stadium.Seats;
-        Assert.True(game.StartConstruction(me, StadiumProject.Sitzplaetze, default, 2));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Sitzplaetze, default, 2));
         for (var i = 0; i < 80 && stadium.Constructions.Any(); i++)
             TestSeason.PlayMatchDay(game);
         Assert.Empty(stadium.Constructions);

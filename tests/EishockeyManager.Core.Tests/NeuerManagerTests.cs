@@ -35,7 +35,7 @@ public class NeuerManagerTests
             : null;
         return string.Join("|",
             club.Index, club.League, club.Strength, club.TeamValues, club.StoredTableRank, club.LeaguePenaltyMinutes,
-            string.Join(",", Enumerable.Range(0, GameState.RankSlotCount).Select(club.StoredRankSlot)),
+            string.Join(",", Enumerable.Range(0, FinanceModule.RankSlotCount).Select(club.StoredRankSlot)),
             string.Join(",", club.SeriesCurrent),
             row is null ? "-" : $"{row.Games}:{row.PointsPlus}:{row.GoalsFor}:{row.GoalsAgainst}",
             string.Join(",", game.LeagueSlots(League.Bundesliga)), string.Join(",", game.LeagueSlots(League.ZweiteLiga)),

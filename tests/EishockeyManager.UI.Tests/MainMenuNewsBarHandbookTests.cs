@@ -45,7 +45,7 @@ public class MainMenuNewsBarHandbookTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        game.Notify(game.ActiveManager, "Verletzung außerhalb des Spiels:", "A.BRESAGK (Oberschenkelzerrung)");
+        game.Finances.Notify(game.ActiveManager, "Verletzung außerhalb des Spiels:", "A.BRESAGK (Oberschenkelzerrung)");
         d.Host.Current!.Enter(); // Menü neu aufbauen (im Spiel kommt die Nachricht mit dem Tagesablauf; 0x4527C)
         d.Move(1, 1);
         Assert.False(BarAreaEqualsBackground(d), "neue Nachricht zeigt die Leiste");

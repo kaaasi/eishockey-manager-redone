@@ -10,7 +10,7 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// </summary>
 public sealed class ManagerAktionenSessionTests
 {
-    private static Sponsoring Ads(ScreenHost host) => host.View.Game.Ads(host.View.Game.ActiveManager);
+    private static Sponsoring Ads(ScreenHost host) => host.View.Game.Finances.Ads(host.View.Game.ActiveManager);
 
     private static (ScreenHost Host, AdvertisingScreen Screen) Advertising()
     {
@@ -113,7 +113,7 @@ public sealed class ManagerAktionenSessionTests
     {
         var (host, back) = Host();
         var game = host.View.Game;
-        var question = game.RequestLoan(1, 0, 10_000)!;
+        var question = game.Finances.RequestLoan(1, 0, 10_000)!;
         var money = game.Managers[0].Money;
         var screen = new InboxScreen(host, back);
         host.Show(screen);

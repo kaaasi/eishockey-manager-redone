@@ -21,7 +21,7 @@ public class AdvertisingScreenTests
         var me = game.ActiveManager;
 
         // festes Angebot von CCH für die Banden
-        game.Ads(me).Offers[AdSlotKind.Bande][1] = new SponsorOffer(AdSlotKind.Bande, 1, 12, 1, 3_454);
+        game.Finances.Ads(me).Offers[AdSlotKind.Bande][1] = new SponsorOffer(AdSlotKind.Bande, 1, 12, 1, 3_454);
 
         Click(d, AdvertisingScreen.BoardRect(3));
         Assert.Equal(new AdSlot(AdSlotKind.Bande, 3), screen.SelectedSlot);

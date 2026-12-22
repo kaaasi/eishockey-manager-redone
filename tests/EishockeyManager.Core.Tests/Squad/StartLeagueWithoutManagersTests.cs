@@ -70,7 +70,7 @@ public class StartLeagueWithoutManagersTests
         var club = game.Clubs[me.ClubIndex];
         for (var i = 0; i < 60; i++)
         {
-            var talent = game.JoinScoutedTalent(me, 60);
+            var talent = game.Finances.JoinScoutedTalent(me, 60);
             Assert.NotNull(talent);
             if (talent.Role == PlayerRole.Forward)
             {

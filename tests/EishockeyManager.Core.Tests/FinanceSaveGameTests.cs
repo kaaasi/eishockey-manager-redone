@@ -21,7 +21,7 @@ public class FinanceSaveGameTests
         for (var step = 0; step < 30 && game.Phase == SeasonPhase.Running; step++)
         {
             game.Continue();
-            foreach (var (_, offers) in game.Ads(me).Offers)
+            foreach (var (_, offers) in game.Finances.Ads(me).Offers)
                 Assert.Equal(offers.Keys.Order(), offers.Keys);
         }
     }

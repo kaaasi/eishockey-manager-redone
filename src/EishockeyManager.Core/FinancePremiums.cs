@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// [ORIGINAL] Pokalprämie 500.000 DM: em.exe Datei 0x55CD3–0x55D02 prüft den Verein gegen DGROUP 0x387 und bucht
@@ -17,7 +17,7 @@ public sealed partial class GameState
     /// als <see cref="SeasonEvent.BestGoalie"/>, <see cref="SeasonEvent.TopScorer"/> und
     /// <see cref="SeasonEvent.FairPlay"/> (<see cref="StatisticsModule.SinglePremiumEvents"/>); gebucht mit den übrigen Prämien in
     /// <see cref="SeasonPremium"/>. [ORIGINAL] Datei 0x271A9 ff. erhöht dazu den Prämienzähler des Managers (DGROUP
-    /// 0xE289 + 4 · Manager) – im Remake das Finanzbuch „Prämien“ über <see cref="Book"/>.
+    /// 0xE289 + 4 · Manager) – im Remake das Finanzbuch „Prämien“ über <see cref="GameState.Book"/>.
     /// </summary>
     public const long SinglePremium = 100_000;
 

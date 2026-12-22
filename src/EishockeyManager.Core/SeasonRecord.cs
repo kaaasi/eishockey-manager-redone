@@ -51,7 +51,7 @@ public enum SeasonEvent
 
     /// <summary>
     /// Ein Junior rückt am Saisonende in den Kader (Symbol 9, je Neuzugang einmal). [ORIGINAL] Fenster
-    /// „Saisonende“ 0x26F20, Datei 0x27302–0x2730F, nach den Einzelprämien; <see cref="GameState.JoinSeasonEndYouth(Manager, int)"/>.
+    /// „Saisonende“ 0x26F20, Datei 0x27302–0x2730F, nach den Einzelprämien; <see cref="FinanceModule.JoinSeasonEndYouth(Manager, int)"/>.
     /// Ohne Prämie.
     /// </summary>
     YouthJoined,

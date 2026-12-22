@@ -31,7 +31,7 @@ public static class NewsBar
     /// </summary>
     public static int Shown(GameState game)
     {
-        var inbox = game.Inbox(game.ActiveManager);
+        var inbox = game.Finances.Inbox(game.ActiveManager);
         var box = Of(game);
         var newest = inbox.Count > 0 ? inbox[^1] : null;
         var oldest = inbox.Count > 0 ? inbox[0] : null;
@@ -67,7 +67,7 @@ public static class NewsBar
 
     private static bool Scroll(GameState game, int delta)
     {
-        var count = game.Inbox(game.ActiveManager).Count;
+        var count = game.Finances.Inbox(game.ActiveManager).Count;
         if (count > 0)
             Of(game).Value = Math.Clamp(Shown(game) + delta, 0, count - 1);
         return true;
@@ -77,7 +77,7 @@ public static class NewsBar
     {
         var mini = assets.Mini;
         s.Blit(assets.Image(Graphic), new Rect(0, 0, Area.W, Area.H), Area.X, Area.Y);
-        var inbox = game.Inbox(game.ActiveManager);
+        var inbox = game.Finances.Inbox(game.ActiveManager);
         const int center = 159; // [ORIGINAL] Mitte der Zeilen x ≈ 158 (`file37a_1`: Zeile 1 x 95–221, Zeile 2 x 133–183 → Mitte 159 bei zentrierter Abrundung), nicht die Mitte der Leiste
         if (inbox.Count == 0)
         {

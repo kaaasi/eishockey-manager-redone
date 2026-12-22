@@ -127,7 +127,7 @@ public static class NewGame
             // unmittelbar davor, nach Platzwahl und Startwerten.
             game.CreateFinance(managers[i]);
             observer?.Invoke(StartStep.Offers, game);
-            game.RenewOffers(managers[i]);
+            game.Finances.RenewOffers(managers[i]);
             observer?.Invoke(StartStep.ManagerDone, game);
         }
 

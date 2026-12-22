@@ -106,7 +106,7 @@ public sealed partial class GameState
     /// [ORIGINAL] em.exe 0x3E657 mit Flag 1.
     /// </summary>
     public long MonthlyIncome(Manager manager) => FinanceRules.ToMarks(
-        MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds + MonthlyReceivableInterestThirds(manager));
+        Finances.MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds + Finances.MonthlyReceivableInterestThirds(manager));
 
     /// <summary>
     /// Anzeige „Ausgaben“: Grundausgaben, Gehälter, Versicherungen, Stadionunterhalt, Jugendförderung, 8,5 Trainingstage
@@ -117,10 +117,10 @@ public sealed partial class GameState
     {
         // [ORIGINAL] Summe in Drittel-DM, die Anzeige teilt einmal durch 3 (0x99F:0x02D8).
         var club = Clubs[manager.ClubIndex];
-        var expenses = MonthlyBaseExpensesThirds(manager) + FinanceRules.MonthlyWagesThirds(this, club)
+        var expenses = Finances.MonthlyBaseExpensesThirds(manager) + FinanceRules.MonthlyWagesThirds(this, club)
             + FinanceRules.MonthlyInsuranceThirds(this, club) + Finance(manager).Stadium.MonthlyUpkeepThirds
             + RecurringExpenses(manager) * FinanceRules.ThirdsPerMark
-            + FinanceRules.MonthlyTrainingExpenseThirds(manager.Training.RawCostPerTrainingDay) + MonthlyDebtInterestThirds(manager)
+            + FinanceRules.MonthlyTrainingExpenseThirds(manager.Training.RawCostPerTrainingDay) + Finances.MonthlyDebtInterestThirds(manager)
             + (manager.MoneyThirds < 0 ? -manager.MoneyThirds / 10 : 0);
         return FinanceRules.ToMarks(Math.Max(0, expenses));
     }
@@ -144,10 +144,10 @@ public sealed partial class GameState
     /// Zuschauerformel (0 Liga, 1 DEB-Pokal und Play-Off/Aufstieg, 2 Europapokal).
     /// [ORIGINAL] em.exe 0x3F7DE: Konto += Zuschauer × Eintritt; eine Gastronomie-Einnahme gibt es im Original nicht.
     /// „Weniger als neun Spieler“ für beide Vereine und die Zuschauerstatistik der
-    /// Ligaheimspiele (<paramref name="leagueMatch"/>) in <see cref="SettleMatchGate"/>.
+    /// Ligaheimspiele (<paramref name="leagueMatch"/>) in <see cref="FinanceModule.SettleMatchGate"/>.
     /// </summary>
     public void SettleHomeMatch(int home, int away, int tableMatchDay, int importance = 0, bool leagueMatch = false) =>
-        SettleMatchGate(home, away, tableMatchDay, importance, leagueMatch);
+        Finances.SettleMatchGate(home, away, tableMatchDay, importance, leagueMatch);
 
     /// <summary>Spiele der Play-Offs und Aufstiegsrunden eines Termins abrechnen (nach der Hauptrunde, Bonus 1).</summary>
     public void SettlePostseasonMatches(IEnumerable<(int Home, int Away)> matches)
@@ -182,7 +182,7 @@ public sealed partial class GameState
         {
             FinanceDay++;
             var date = SeasonCalendar.LayoutDate(FinanceDay);
-            ExpireMessages();
+            Finances.ExpireMessages();
             // Jugendteams (0x39DEC) nicht im Tageswechsel: (A384/A670) – sie laufen nach den Menüs
             // vor den Ligaspielen (Datei 0x55003–0x5502C, YouthAfterMenus in ProcessDayCore).
             // [ORIGINAL] Tagesabschluss 0x3ED01: Zinskonto, Werbeangebote (Monatsletzter, Monatsmitte), am 1.
@@ -194,11 +194,11 @@ public sealed partial class GameState
             // [ORIGINAL] (SG-01, tools/reverse-engineering/tagesabschluss/hauptweg.py): je Manager in einer
             // Schleife erst der Tagesabschluss 0x3ED01, dann die Werbebewertung 0x3F833, dann der nächste Manager (Hauptweg Datei
             // 0x55217–0x55251, WM-Schleife Datei 0x55683–0x5571F). Vorher Baufirmen, Zins, Angebote und Bewertungen je für alle.
-            RecordRankSlots();
+            Finances.RecordRankSlots();
             for (var i = 0; i < Managers.Count; i++)
             {
                 DayClose(date, i);
-                UpdateSponsorRating(Managers[i]);
+                Finances.UpdateSponsorRating(Managers[i]);
                 // [ORIGINAL] WM-Schleife: Stadionbau 0x3D316 am Zähler ≡ 0 je Manager direkt nach seiner Bewertung (Datei 0x556B5–0x556CD).
                 if (!clubDay && DayCounter.Of(FinanceDay) % 7 == 0)
                     WeeklyManagerFinances(Managers[i]);
@@ -206,7 +206,7 @@ public sealed partial class GameState
             // [ORIGINAL] Tageslauf 0x54C9F, Datei 0x5528A: Talentsuche an Tagen mit Zähler 0x3B7 ≡ 0, 4 (mod 7) nach der Schleife des
             // Tagesabschlusses (vor davor).
             if (clubDay)
-                DailyTalentSearch(FinanceDay);
+                Finances.DailyTalentSearch(FinanceDay);
             // [ORIGINAL] Stadionbau 0x3D316 am Tageszähler 0x3B7 ≡ 0 (mod 7) nach dem Weiterzählen, im Tageslauf also Zähler
             // DayCounter.Of(Tag) – samstags, vorher montags. Nach dem Monatsabschluss des Tagesabschlusses (0x3F02C in 0x3ED01).
             // [ORIGINAL] Hauptweg: Das Original baut je Manager nach dessen Tageslauf 0x07169 (Datei
@@ -250,7 +250,7 @@ public sealed partial class GameState
         foreach (var manager in Managers)
         {
             HighscoreRules.AddSeasonChangeEntries(this, manager, entries);
-            RefreshSponsorOffers(manager, noDice: false);
+            Finances.RefreshSponsorOffers(manager, noDice: false);
         }
         s_seasonChangeHighscore.AddOrUpdate(this, entries);
     }
@@ -287,16 +287,16 @@ public sealed partial class GameState
     private void DayClose(DateOnly date, int i)
     {
         var manager = Managers[i];
-        ForgiveBuilders(manager);
-        if (StockDayInDayClose(i)) // Vergleichsschalter GameState.CompareStockDay.cs
-            AdvanceStocks();
-        AccrueDailyInterest(date, i);
-        DailySponsorOffers(date, manager);
+        Finances.ForgiveBuilders(manager);
+        if (Finances.StockDayInDayClose(i)) // Vergleichsschalter GameState.CompareStockDay.cs
+            Finances.AdvanceStocks();
+        Finances.AccrueDailyInterest(date, i);
+        Finances.DailySponsorOffers(date, manager);
         if (date.Day == 1)
-            CountDownSponsorContracts(manager);
+            Finances.CountDownSponsorContracts(manager);
         if (date.Day == DateTime.DaysInMonth(date.Year, date.Month))
         {
-            KeepLastIncome(manager); // [ORIGINAL] 0x3E657 im Tagesabschluss (Datei 0x3F09E), vor dem Monatsabschluss
+            Finances.KeepLastIncome(manager); // [ORIGINAL] 0x3E657 im Tagesabschluss (Datei 0x3F09E), vor dem Monatsabschluss
             MonthlyFinances(manager);
         }
     }
@@ -312,29 +312,29 @@ public sealed partial class GameState
                 BookThirds(manager, FinanceCategory.Versicherung, -insurance);
             // [ORIGINAL] Monatsabschluss 0x3F02C: Grundausgaben und Stadionunterhalt (Finanzbuch „Unterhalt“),
             // Grundeinnahmen („Sponsoren“), danach das Zinskonto des Tagesabschlusses.
-            BookThirds(manager, FinanceCategory.Unterhalt, -(MonthlyBaseExpensesThirds(manager) + Finance(manager).Stadium.MonthlyUpkeepThirds));
-            BookThirds(manager, FinanceCategory.Sponsoren, MonthlyBaseIncomeThirds(manager));
+            BookThirds(manager, FinanceCategory.Unterhalt, -(Finances.MonthlyBaseExpensesThirds(manager) + Finance(manager).Stadium.MonthlyUpkeepThirds));
+            BookThirds(manager, FinanceCategory.Sponsoren, Finances.MonthlyBaseIncomeThirds(manager));
             MonthlyManagerFinances(manager);
-            BookAccruedInterest(manager);
+            Finances.BookAccruedInterest(manager);
         }
     }
 
     // Erweiterungspunkte für weitere Teile des Pakets (Werbung, Stadionbau, Jugend …).
     private long RecurringExpenses(Manager manager) => Finance(manager).YouthFunding;
     /// <summary>
-    /// Stadionbau 0x3D316 eines Managers: zuerst die Stadionschäden 0x3CFA0 (Datei 0x3D330, <see cref="WeeklyStadiumDamage"/>),
+    /// Stadionbau 0x3D316 eines Managers: zuerst die Stadionschäden 0x3CFA0 (Datei 0x3D330, <see cref="FinanceModule.WeeklyStadiumDamage"/>),
     /// dann der Baufortschritt. Aufrufer: Hauptweg (<see cref="MainPathDailyRunAndBuild"/>), WM-Schleife, Sommerpause.
     /// </summary>
     private void WeeklyManagerFinances(Manager manager)
     {
-        WeeklyStadiumDamage(manager);
-        foreach (var done in AdvanceConstruction(manager))
-            ConstructionCompleted(manager, done);
+        Finances.WeeklyStadiumDamage(manager);
+        foreach (var done in Finances.AdvanceConstruction(manager))
+            Finances.ConstructionCompleted(manager, done);
     }
 
     private void MonthlyManagerFinances(Manager manager)
     {
-        BookSponsoring(manager);
-        SettleYouth(manager);
+        Finances.BookSponsoring(manager);
+        Finances.SettleYouth(manager);
     }
 }

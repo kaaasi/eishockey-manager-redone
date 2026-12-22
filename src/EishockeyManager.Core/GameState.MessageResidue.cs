@@ -32,8 +32,8 @@ public sealed partial class GameState
     /// </summary>
     private Message?[] ImportedMessageSlots(byte[] residue, List<(int Manager, Message Message)> open)
     {
-        var slots = new Message?[MessageCapacity];
-        for (var k = 0; k < MessageCapacity; k++)
+        var slots = new Message?[FinanceModule.MessageCapacity];
+        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
         {
             var r = residue.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var m = r[0] & 7;
@@ -76,7 +76,7 @@ public sealed partial class GameState
         var open = Managers.SelectMany((manager, m) => Finance(manager).Inbox.Where(x => !x.Done).Select(x => (m, x))).ToList();
         var slots = ImportedMessageSlots(residue, open);
 
-        for (var k = 0; k < MessageCapacity; k++)
+        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
         {
             if (slots[k] is { } message)
                 WriteMessageHeader(bytes.AsSpan(k * length, length), open.First(o => ReferenceEquals(o.x, message)).m, message, indexOf);
@@ -87,7 +87,7 @@ public sealed partial class GameState
         {
             if (slots.Any(s => ReferenceEquals(s, message)))
                 continue;
-            var free = Enumerable.Range(0, MessageCapacity).FirstOrDefault(k => bytes[k * length] == 0, -1);
+            var free = Enumerable.Range(0, FinanceModule.MessageCapacity).FirstOrDefault(k => bytes[k * length] == 0, -1);
             if (free < 0)
                 break;
             var r = bytes.AsSpan(free * length, length);
@@ -102,8 +102,8 @@ public sealed partial class GameState
 
         // [ORIGINAL] 0x4B127: Tausch ganzer Sätze nach Schlüssel +1, absteigend.
         var tmp = new byte[length];
-        for (var i = 0; i < MessageCapacity; i++)
-            for (var j = i + 1; j < MessageCapacity; j++)
+        for (var i = 0; i < FinanceModule.MessageCapacity; i++)
+            for (var j = i + 1; j < FinanceModule.MessageCapacity; j++)
             {
                 if (bytes[j * length + 1] <= bytes[i * length + 1])
                     continue;
@@ -114,7 +114,7 @@ public sealed partial class GameState
             }
 
         bytes.AsSpan(0, Math.Min(bytes.Length, block.Length)).CopyTo(block);
-        for (var k = 0; k < MessageCapacity; k++)
+        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
         {
             var r = block.Slice(k * length, length);
             if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)

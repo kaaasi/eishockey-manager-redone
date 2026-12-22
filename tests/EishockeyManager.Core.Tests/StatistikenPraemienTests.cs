@@ -61,7 +61,7 @@ public class StatistikenPraemienTests
         FinishSeason(game);
 
         var result = game.History[^1].Managers.Single();
-        Assert.True(result.Premium >= 2 * GameState.SinglePremium, $"Prämie {result.Premium}");
+        Assert.True(result.Premium >= 2 * FinanceModule.SinglePremium, $"Prämie {result.Premium}");
         Assert.Equal(before + result.Premium, game.Finance(game.ActiveManager).Book.Current(FinanceCategory.Praemien));
     }
 
@@ -80,7 +80,7 @@ public class StatistikenPraemienTests
         var single = result.Events.Where(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay).ToList();
         Assert.Equal([SeasonEvent.BestGoalie, SeasonEvent.TopScorer, SeasonEvent.FairPlay], single);
         var others = result.Events.Except(single).ToList();
-        Assert.Equal(GameState.SeasonPremium(result.League, result.Rank, others) + 3 * GameState.SinglePremium, result.Premium);
+        Assert.Equal(FinanceModule.SeasonPremium(result.League, result.Rank, others) + 3 * FinanceModule.SinglePremium, result.Premium);
     }
 
     [Fact]
