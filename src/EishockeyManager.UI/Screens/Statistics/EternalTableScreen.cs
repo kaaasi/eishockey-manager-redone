@@ -42,7 +42,7 @@ public sealed class EternalTableScreen : Screen
 
     public int Scroll => _scroll;
 
-    private int MaxScroll => Math.Max(0, (Host.View.GameOrNull?.EternalTable.Count ?? 0) - VisibleRows);
+    private int MaxScroll => Math.Max(0, (Host.View.GameOrNull?.Statistics.EternalTable.Count ?? 0) - VisibleRows);
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -85,7 +85,7 @@ public sealed class EternalTableScreen : Screen
         buffer.Clear(4);
         var mini = Assets.Mini;
         var managers = game.Managers.Select(m => m.ClubIndex).ToHashSet();
-        var table = game.EternalTable;
+        var table = game.Statistics.EternalTable;
         // Nur die sichtbaren Zeilen (das Original zeichnet alle und blendet ab Zeile 2 + 6 · Bildlauf ein).
         for (var n = _scroll; n < table.Count && n < _scroll + VisibleRows + 1; n++)
         {
@@ -105,13 +105,13 @@ public sealed class EternalTableScreen : Screen
     {
         var managerIndex = game.CurrentManager;
         var club = game.Managers[managerIndex].ClubIndex;
-        var rank = game.EternalTable.Select((e, i) => (e, i)).First(x => x.e.Club == club).i + 1;
-        var title = $"{game.Clubs[club].Name} ({rank}.)," + CompetitionWidgets.Number((int)(game.Eternal(club).Points % 100000), 5) + " P.";
+        var rank = game.Statistics.EternalTable.Select((e, i) => (e, i)).First(x => x.e.Club == club).i + 1;
+        var title = $"{game.Clubs[club].Name} ({rank}.)," + CompetitionWidgets.Number((int)(game.Statistics.Eternal(club).Points % 100000), 5) + " P.";
         CompetitionWidgets.Centered(s, Assets.Flow, 67, 252, 167, title, 10, 28);
 
         var mini = Assets.Mini;
         CompetitionWidgets.Left(s, mini, 118, 183, Header, Colors.Yellow);
-        var (home, away) = game.ManagerBalance(managerIndex);
+        var (home, away) = game.Statistics.ManagerBalance(managerIndex);
         MatchBalance[] columns = [home.Plus(away), home, away];
         for (var k = 0; k < RowLabels.Length; k++)
         {

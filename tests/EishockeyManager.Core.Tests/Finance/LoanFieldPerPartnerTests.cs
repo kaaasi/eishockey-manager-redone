@@ -44,7 +44,7 @@ public class LoanFieldPerPartnerTests
 
     /// <summary>
     /// Kredite in beide Richtungen (Altstand oder Werkzeug) und Bankkredit: Das exportierte Feld ist der Saldo je Partner, und
-    /// 0x57768 bzw. 0x463CC darauf ergeben <see cref="GameState.TotalDebts"/> und die Anlagen der Kontoleiste. Vorher schrieb der
+    /// 0x57768 bzw. 0x463CC darauf ergeben <see cref="StatisticsModule.TotalDebts"/> und die Anlagen der Kontoleiste. Vorher schrieb der
     /// Export je Kredit; der zweite überschrieb den ersten (Feld A→B = +20.000 statt −30.000 DM).
     /// </summary>
     [Fact]
@@ -67,11 +67,11 @@ public class LoanFieldPerPartnerTests
         for (var m = 0; m < 2; m++)
         {
             var manager = game.Managers[m];
-            Assert.Equal(game.TotalDebts(manager), OriginalDebtsThirds(records, m, 2) / 3);
+            Assert.Equal(game.Statistics.TotalDebts(manager), OriginalDebtsThirds(records, m, 2) / 3);
             Assert.Equal(game.TransferAccount(manager).Assets - game.DepotValue(manager), OriginalClaimsThirds(records, m) / 3);
         }
-        Assert.Equal(130_000, game.TotalDebts(a));
-        Assert.Equal(0, game.TotalDebts(b));
+        Assert.Equal(130_000, game.Statistics.TotalDebts(a));
+        Assert.Equal(0, game.Statistics.TotalDebts(b));
     }
 
     /// <summary>
@@ -90,8 +90,8 @@ public class LoanFieldPerPartnerTests
         Assert.Equal(100_000, game.PayToManager(0, 1, 100_000));
         var pair = Assert.Single(game.ManagerLoans);
         Assert.Equal((0, 1, 50_000L), (pair.Lender, pair.Borrower, pair.Amount));
-        Assert.Equal(0, game.TotalDebts(a));
-        Assert.Equal(50_000, game.TotalDebts(b));
+        Assert.Equal(0, game.Statistics.TotalDebts(a));
+        Assert.Equal(50_000, game.Statistics.TotalDebts(b));
         Assert.Equal(50_000, game.TransferAccount(a).Assets - game.DepotValue(a));
     }
 }

@@ -289,7 +289,7 @@ public static class HighscoreRules
             return new HighscoreEntry(m.Name, game.Clubs[NationalTeams.Germany].Name, 0, 0, 0, (short)Math.Max(1, WorldOnlyScore(game)), stamp);
         }
 
-        var history = game.ManagerHistory(manager);
+        var history = game.Statistics.ManagerHistory(manager);
         // [ORIGINAL] Titelzähler aus dem Saisonverlauf; das Original liest die Bytes Manager + 0x15–0x17 (0x5D545–0x5D56D), die nur beim Saisonwechsel steigen (Datei 0x55BFA Meister, 0x55D22 Pokal, 0x55DBD Europapokal).
         var a = (byte)Math.Min(255, history.Count(h => h.LeagueOutcome == LeagueOutcome.GermanChampion));
         var b = (byte)Math.Min(255, history.Count(h => h.Deb == CupOutcome.Winner));
@@ -432,7 +432,7 @@ public static class HighscoreRules
             Rank0 = rank0,
             LeagueOffset = offset,
             Cups = cups,
-            History = game.ManagerHistory(manager).Select(SeasonCodes.Of).ToList(),
+            History = game.Statistics.ManagerHistory(manager).Select(SeasonCodes.Of).ToList(),
         };
     }
 

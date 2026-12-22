@@ -75,7 +75,7 @@ public class SaisonwechselSatzfolgeTests
         game.Clubs[first].LeaguePenaltyMinutes = 50;
         game.Clubs[second].LeaguePenaltyMinutes = 50;
 
-        Assert.Equal(first, game.FairPlayTable(League.Bundesliga)[0].Club.Index);
+        Assert.Equal(first, game.Statistics.FairPlayTable(League.Bundesliga)[0].Club.Index);
     }
 
     [Theory]
@@ -146,7 +146,7 @@ public class SaisonwechselSatzfolgeTests
         var game = Create(seed: 3, 5);
         TestSeason.PlayMatchDay(game);
         var before = SaveGame.Save(game);
-        _ = game.FairPlayTable(League.ZweiteLiga);
+        _ = game.Statistics.FairPlayTable(League.ZweiteLiga);
         _ = game.LeagueSlots(League.Oberliga);
         Assert.Equal(before, SaveGame.Save(game));
     }

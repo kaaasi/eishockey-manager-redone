@@ -75,11 +75,11 @@ public sealed record ManagerSeasonHistory(
 /// [ORIGINAL] Das Original führt 42 Vereine (Strukturindex 0–41, A197): Die Vereine auf den Plätzen 42–47 rücken nie in die
 /// Oberliga nach (re-saisonwechsel.md §3, DOSBox-Beleg) und fehlen in der Ewigen Tabelle (<see cref="GameState.OutsidePlaces"/>).
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class StatisticsModule
 {
-    private readonly Dictionary<int, EternalEntry> _eternal = [];
-    private readonly Dictionary<int, (MatchBalance Home, MatchBalance Away)> _managerBalance = [];
-    private readonly Dictionary<int, List<ManagerSeasonHistory>> _managerHistory = [];
+    internal readonly Dictionary<int, EternalEntry> _eternal = [];
+    internal readonly Dictionary<int, (MatchBalance Home, MatchBalance Away)> _managerBalance = [];
+    internal readonly Dictionary<int, List<ManagerSeasonHistory>> _managerHistory = [];
 
     /// <summary>Saison, für die die Statistik zuletzt fortgeschrieben wurde (Schutz gegen doppelte Buchung).</summary>
     public int StatisticsRecordedSeason { get; private set; } = -1;
@@ -94,9 +94,9 @@ public sealed partial class GameState
     {
         get
         {
-            var neverPromoted = OutsidePlaces().Skip(OutsideDrawPlaces).ToHashSet();
+            var neverPromoted = _game.OutsidePlaces().Skip(GameState.OutsideDrawPlaces).ToHashSet();
             var clubs = Enumerable.Range(0, NewGame.SelectableClubs).Where(c => !neverPromoted.Contains(c)).ToList();
-            var order = ClubRecordOrder().Where(clubs.Contains).ToList();
+            var order = _game.ClubRecordOrder().Where(clubs.Contains).ToList();
             var list = order.Concat(clubs.Except(order)).Select(Eternal).ToArray();
             for (var i = 0; i < list.Length - 1; i++)
                 for (var j = i; j < list.Length; j++)
@@ -145,22 +145,22 @@ public sealed partial class GameState
 
     /// <summary>
     /// Saisonende (29. April): Ewige Tabelle, Ewige Bilanz der Manager und den Verlauf fortschreiben. Wird aus
-    /// <see cref="FinishSeason"/> nach dem Zwangsabstieg aufgerufen (vorher aus
+    /// <see cref="GameState.FinishSeason"/> nach dem Zwangsabstieg aufgerufen (vorher aus
     /// <c>GameState.Integration.cs</c> davor); ein zweiter Aufruf in derselben Saison ändert nichts.
     /// </summary>
     internal void RecordSeasonStatistics()
     {
-        if (StatisticsRecordedSeason == Season || CurrentRecord is not { } record)
+        if (StatisticsRecordedSeason == _game.Season || _game.CurrentRecord is not { } record)
             return;
-        StatisticsRecordedSeason = Season;
+        StatisticsRecordedSeason = _game.Season;
 
         int? champion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
-        var cupWinner = DebCup?.Winner;
-        var europeWinner = EuropeanCup?.Winner;
+        var cupWinner = _game.DebCup?.Winner;
+        var europeWinner = _game.EuropeanCup?.Winner;
 
         for (var club = 0; club < NewGame.SelectableClubs; club++)
         {
-            var played = Clubs[club].League;
+            var played = _game.Clubs[club].League;
             var rank0 = played is { } l ? record.FinalTables[l].ToList().IndexOf(club) : -1;
             // [ORIGINAL] (S-K4): em.exe ruft Datei 0x5667A erst nach dem Austausch (Datei 0x563AF). Die
             // Ligapunkte hängen am neuen Vereinsplatz (Index < 12 → 40, < 24 → 20, > 35 → 0, Datei 0x566B8–0x56718), der Platz am
@@ -172,7 +172,7 @@ public sealed partial class GameState
             // (<see cref="Club.StoredTableRank"/>, 0 = Platz 1).
             var league = record.NextLeague(club, played);
             if (rank0 < 0)
-                rank0 = league is null ? -1 : Clubs[club].StoredTableRank;
+                rank0 = league is null ? -1 : _game.Clubs[club].StoredTableRank;
             var points = EternalPoints(league, Math.Max(0, rank0), champion == club, cupWinner == club, europeWinner == club);
             if (points == 0 && champion != club && cupWinner != club && europeWinner != club)
                 continue;
@@ -184,15 +184,15 @@ public sealed partial class GameState
             if (europeWinner == club) entry.EuropeanCupWins++;
         }
 
-        for (var m = 0; m < Managers.Count; m++)
+        for (var m = 0; m < _game.Managers.Count; m++)
         {
-            var manager = Managers[m];
+            var manager = _game.Managers[m];
             if (manager.Dismissed)
                 continue;
             var club = manager.ClubIndex;
             if (!_managerBalance.TryGetValue(m, out var balance))
                 _managerBalance[m] = balance = (new MatchBalance(), new MatchBalance());
-            foreach (var r in Results.Where(r => r.Involves(club)))
+            foreach (var r in _game.Results.Where(r => r.Involves(club)))
             {
                 var (goalsFor, against, home) = r.For(club);
                 (home ? balance.Home : balance.Away).Add(goalsFor, against);
@@ -200,13 +200,13 @@ public sealed partial class GameState
 
             if (!_managerHistory.TryGetValue(m, out var list))
                 _managerHistory[m] = list = [];
-            var league = Clubs[club].League ?? League.Oberliga;
+            var league = _game.Clubs[club].League ?? League.Oberliga;
             var rank = record.FinalTables[league].ToList().IndexOf(club) + 1;
-            list.Add(new ManagerSeasonHistory(Season, club, league, rank, LeagueOutcomeOf(club, champion),
-                DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
-                DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
-                EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
-                EuropeanCup?.FinalRound?.Contains(club) ?? false));
+            list.Add(new ManagerSeasonHistory(_game.Season, club, league, rank, LeagueOutcomeOf(club, champion),
+                _game.DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
+                _game.DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
+                _game.EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
+                _game.EuropeanCup?.FinalRound?.Contains(club) ?? false));
         }
     }
 
@@ -214,7 +214,7 @@ public sealed partial class GameState
     {
         if (champion == club)
             return LeagueOutcome.GermanChampion;
-        if (Playoffs is not { } playoffs || !playoffs.Seeds.Contains(club))
+        if (_game.Playoffs is not { } playoffs || !playoffs.Seeds.Contains(club))
             return LeagueOutcome.Rank;
         var round = playoffs.Rounds.Select((r, i) => (r, i)).Last(x => x.r.Any(s => s.Involves(club))).i;
         return round switch

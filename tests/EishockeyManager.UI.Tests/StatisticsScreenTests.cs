@@ -64,14 +64,14 @@ public class StatisticsScreenTests
             Assert.True(guard < 50);
             d.Advance();
         }
-        Assert.Single(game.ManagerHistory(0));
-        Assert.True(game.EternalTable[0].Points > 0);
+        Assert.Single(game.Statistics.ManagerHistory(0));
+        Assert.True(game.Statistics.EternalTable[0].Points > 0);
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Früher");
         for (var i = 0; i < 60; i++)
             d.Press(Key.Down);
-        Assert.Equal(game.EternalTable.Count - EternalTableScreen.VisibleRows, Assert.IsType<EternalTableScreen>(d.Host.Current).Scroll);
+        Assert.Equal(game.Statistics.EternalTable.Count - EternalTableScreen.VisibleRows, Assert.IsType<EternalTableScreen>(d.Host.Current).Scroll);
         FlowTests.ReturnToMainMenu(d);
         d.OpenTile("Verein");
         Assert.Equal(0, Assert.IsType<HistoryScreen>(d.Host.Current).Index);

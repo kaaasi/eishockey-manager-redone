@@ -15,7 +15,7 @@ public sealed partial class GameState
     /// Symbol 12 bester Torhüter der eigenen Liga im Kader, Symbol 3 Topscorer der eigenen Liga im Kader (Rangliste
     /// 0xC8:0x20), Symbol 13 Fair-Play-Erster (0xE0:0x20 sortiert die Liga nach Strafminuten).
     /// als <see cref="SeasonEvent.BestGoalie"/>, <see cref="SeasonEvent.TopScorer"/> und
-    /// <see cref="SeasonEvent.FairPlay"/> (<see cref="SinglePremiumEvents"/>); gebucht mit den übrigen Prämien in
+    /// <see cref="SeasonEvent.FairPlay"/> (<see cref="StatisticsModule.SinglePremiumEvents"/>); gebucht mit den übrigen Prämien in
     /// <see cref="SeasonPremium"/>. [ORIGINAL] Datei 0x271A9 ff. erhöht dazu den Prämienzähler des Managers (DGROUP
     /// 0xE289 + 4 · Manager) – im Remake das Finanzbuch „Prämien“ über <see cref="Book"/>.
     /// </summary>
