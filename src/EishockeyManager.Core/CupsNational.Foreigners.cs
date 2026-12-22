@@ -10,7 +10,8 @@ namespace EishockeyManager.Core;
 ///   freien Plätze (Datei 0x5B347) kopiert es nur als Text, +0x13 bleibt 0: FILE01 trägt 2 Ausländer, beide im Managerkader, 12
 ///   weitere Plätze mit Ausländernamen stehen auf 0.</item>
 /// <item>[ORIGINAL] Saisonwechsel 0x5ACA0: Jeder freie Platz bekommt den ganzen Satz (Datei 0x5AED6), also das Byte seines neuen Namens;
-///   Markt- und Managerplätze behalten ihres (FILE77 → FILE78, FILE84 → FILE85: JOORIS auf dem Markt weiter 0).</item>
+///   Markt- und Managerplätze behalten ihres (FILE77 → FILE78, FILE84 → FILE85: JOORIS auf dem Markt weiter 0), ebenso freie Plätze,
+///   deren Verein (+0x1D) ein Manager führt (Datei 0x5AD3C–0x5AD6E).</item>
 /// </list>
 /// </summary>
 public sealed partial class GameState
@@ -38,11 +39,11 @@ public sealed partial class GameState
         }
     }
 
-    /// <summary>Kennung am Saisonwechsel, nach dem Umbenennen der freien Plätze und vor neuen Angeboten (siehe Klasse).</summary>
-    internal void RenewFreeForeigners()
+    /// <summary>Kennung am Saisonwechsel: die Plätze, die 0x5ACA0 neu benennt, nach dem Umbenennen (siehe Klasse).</summary>
+    internal void RenewForeigners(IEnumerable<PoolSlot> renamed)
     {
         var names = _foreignNames.ToHashSet(StringComparer.Ordinal);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free))
+        foreach (var slot in renamed)
             slot.Player.IsForeigner = names.Contains(slot.Player.Name);
     }
 }

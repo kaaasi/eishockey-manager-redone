@@ -374,18 +374,11 @@ public sealed partial class GameState
 
     /// <summary>
     /// Beginn eines WM-Termins oder Freundschaftsspiels: Länderspiele des WM-Kaders zählen (<see cref="Core.NationalCoach.CountCaps"/>), auch
-    /// wenn das eigene Land an dem Termin nicht spielt. Der Export schreibt Pool +0x19 aus dem importierten Satz; der zählt mit.
+    /// wenn das eigene Land an dem Termin nicht spielt.
     /// </summary>
     internal void CountNationalCaps()
     {
-        if (NationalCoach is not { } coach)
-            return;
-        coach.CountCaps();
-        if (!_poolResidueKept)
-            return;
-        foreach (var slot in TransferMarket.Pool)
-            if (slot.Index is >= 1 and < TransferPoolRules.Size && coach.Squad.Any(m => m.Source == slot.Player))
-                _poolResidue[slot.Index, 0x19] = OriginalExport.Byte(slot.Player.Caps);
+        NationalCoach?.CountCaps();
     }
 
     /// <summary>

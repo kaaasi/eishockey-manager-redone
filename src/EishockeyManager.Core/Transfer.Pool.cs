@@ -786,6 +786,7 @@ public sealed partial class TransferMarket
         (old.Condition, player.Condition) = (player.Condition, old.Condition);
         (old.Technique, player.Technique) = (player.Technique, old.Technique);
         (old.Form, player.Form) = (player.Form, old.Form);
+        (old.Caps, player.Caps) = (player.Caps, old.Caps); // [ORIGINAL] Pool +0x19 bleibt am Platz (Rename unten)
         var years = Math.Max(1, player.ContractYears);
         club.RemovePlayer(player);
         player.UnsolicitedOffer = null;
@@ -803,7 +804,8 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Neuer Name eines Platzes. [REMAKE] Das Original überschreibt den Namen am Platz; im Remake ist der Name fest, der Platz
     /// bekommt einen neuen Spieler mit den Werten des alten (und eine neue ID, wenn der alte schon eine hatte). Freie
-    /// Poolspieler stehen nirgends sonst, der alte Spieler entfällt.
+    /// Poolspieler stehen nirgends sonst, der alte Spieler entfällt. [ORIGINAL] Auch die Länderspiele (Pool +0x19) bleiben am Platz:
+    /// 0x5ACA0 kopiert nur 0x14 Byte (Datei 0x5AED6–0x5AEFC; TAG06 → TAG07: 21 umbenannte Plätze behalten ihren Zähler).
     /// </summary>
     private static void Rename(GameState game, PoolSlot slot, string name)
     {
@@ -811,7 +813,7 @@ public sealed partial class TransferMarket
         var fresh = new Player
         {
             Name = name, Role = old.Role, Age = old.Age, Talent = old.Talent, Condition = old.Condition,
-            Technique = old.Technique, Form = old.Form, Strain = old.Strain,
+            Technique = old.Technique, Form = old.Form, Strain = old.Strain, Caps = old.Caps,
         };
         if (old.Id != 0)
             game.AssignPlayerId(fresh);
@@ -874,8 +876,11 @@ public sealed partial class TransferMarket
                     game.RenewAgedPoolPlayer(slot, turn);
         // [ORIGINAL] Verhandlungen (Datei 0x27B64 ff.) nach der Poolschleife und vor den neuen Namen (0x56467).
         game.ResolveRenewalsWithoutScreen();
+        // Die Umverteilung danach (0x07C7E) ändert Besitzer und Verein; die Plätze stehen deshalb vor dem Umbenennen fest.
+        var renamed = _pool.Where(s => s.Owner == PoolOwner.Free && !IsManaged(game, game.Clubs[s.Club])).ToList();
         Rename(game, nationals: true, random, HeldNames(game), exchange: true);
         Rename(game, nationals: false, random, HeldNames(game), exchange: true); // nach dem Tausch neu bestimmt
+        game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.Foreigners.cs)
     }
 
     /// <summary>

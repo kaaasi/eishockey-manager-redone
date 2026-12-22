@@ -583,7 +583,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nationalAutoLineupSaved` | B | `0375+11` | DGROUP 0x380 zwischen zwei Ämtern (A009, Schema 41); gleiche Quelle wie `NationalCoach._autoLineupSaved` |
 | `GameState._nationalTurn` | A | `A70E` | `A70E` = 5 |
 | `GameState._nextLeagueSlots` | N | – | leer (wird am 29. April gebildet) |
-| `GameState._poolResidue` | B | `far:8253` | Poolsätze des importierten Stands; der Export übernimmt daraus Bytes hinter dem Nullbyte des Namens, `+0x13` (Ausländerkennung, Kopie aus der Datenbank) und `+0x19` (Zähler der Nationalspieler, 0 bei neuem Spieler, Datei 0x279AE/0x5B096); `GameState.PoolResidue.cs`, Schema 72 |
+| `GameState._poolResidue` | B | `far:8253` | Poolsätze des importierten Stands; der Export übernimmt daraus Bytes hinter dem Nullbyte des Namens und Satz 0 (`+0x13` und `+0x19` schreibt er aus `Player.IsForeigner` und `Player.Caps`); `GameState.PoolResidue.cs`, Schema 72 |
 | `GameState._poolResidueKept` | B | `far:8253` | true nach dem Import; Remake-eigene Stände schreiben keine Reste (Schema 72) |
 | `GameState._foreignNames` | N | – | Namen der Ausländer aus `kb\23` für Pool `+0x13` der freien Plätze am Saisonwechsel (0x5ACA0); der Import liest sie aus der Datenbank (Schema 75) |
 | `GameState._groupResidue` | B | `CFFC`, `CED8`, `CDB8`, `CD88`, `CD58`, `CD28`, `CCF8`, `CCA4`, `5CFB` | Gruppentabellen und K.-o.-Plätze des importierten Stands; der Export schreibt sie unter die laufenden Wettbewerbe (nur die Auslosung 0x30427 schreibt eine Gruppe neu, DEB-Pokal-Plätze nur ohne DEB-Pokal, WM-Plätze bis zum ersten K.-o.-Termin; `GameState.GroupResidue.cs`, Schema 72) |
@@ -849,7 +849,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 |---|---|---|---|
 | `Player.Age` | B | `far:8253+0x14` | Alter |
 | `Player.Assists` | B | `far:8253+0x1F` | Wort; beim Torhüter Spielminuten |
-| `Player.Caps` | B | `far:8253+0x19` | Länderspiele (Spalte „Lä-Sp.“ Datei 0x3C7DC, Zähler 0x872B); der Kaderplatz in Satz 5 trägt denselben Wert |
+| `Player.Caps` | B | `far:8253+0x19` | Länderspiele (Spalte „Lä-Sp.“ Datei 0x3C7DC, Zähler 0x872B); der Kaderplatz in Satz 5 trägt denselben Wert; am Saisonwechsel bleibt er am Platz, auch bei neuem Namen (0x5ACA0 kopiert nur 0x14 Byte) |
 | `Player.ClubGamesCarry` | A | `5DC3+0x1C` | `+0x1C` − `+0x06` (Ligaspiele beim Verein aus Vorsaisons; A135: je Wettbewerb) |
 | `Player.ClubCupGamesCarry` | A | `5DC3+0x1E` | `+0x1E` − `+0x07` (A135, Schema 43) |
 | `Player.ClubEuropeGamesCarry` | A | `5DC3+0x20` | `+0x20` − `+0x08` (A135; Europapokal: nur aus Datei 0x5494C–0x5499E belegt, kein Original-Stand hat Europapokalspiele oder -tore (R14KS9-01)) |
