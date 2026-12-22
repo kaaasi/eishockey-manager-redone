@@ -477,8 +477,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    // WM-Tag Zug für Zug wie im Mitschnitt TAG07 → AUTO08: Abrechnung von Satz 5 vor dem Spiel (0x544C0), Länder mit gespeichertem
+    // Einsatz und Angriff, Managerwert 0 im Verletzungswurf (Datei 0x38CAD); anderer Zufallsverlauf ab der ersten WM.
     private const string WorldOnlyReference =
-        "WorldChampion=52|500000|WorldChampion=54|-1540684|WorldChampion=63|-4582105|WorldChampion=63|-9299017|WorldChampion=54|-16604138|R5178";
+        "WorldChampion=63|500000|WorldChampion=54|-1540299|WorldChampion=58|-4581522|WorldChampion=63|-9297733|WorldChampion=54|-16607331|R16035";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

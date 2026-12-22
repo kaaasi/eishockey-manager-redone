@@ -234,8 +234,6 @@ public class HeimspielStatistikTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Passiv", Head = 0, ClubIndex = 2, StartLeague = League.Bundesliga });
         setup.Managers.Add(new ManagerSetup { Name = "Aktiv", Head = 1, ClubIndex = 30, StartLeague = League.Oberliga });
-        // Saat 7 statt 5: Mit der Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder) liegt bei Saat 5 der Zuschauerrekord
-        // über der Kapazität am Saisonende (Plätze im Lauf verringert); die Probe setzt gleichbleibende Plätze voraus.
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 7);
         var passive = game.Managers[0];
         var active = game.Managers[1];
@@ -257,6 +255,8 @@ public class HeimspielStatistikTests
             // Lauf von Continue wieder spielfähig) – mit dem Tagestakt 0x07169 kommt das im aktiven Verein in Saison 2 vor.
             var unassigned = new Dictionary<Manager, long> { [passive] = 0, [active] = 0 };
             var messagesBefore = game.Managers.ToDictionary(m => m, Messages);
+            // Die Plätze können im Lauf sinken; der Zuschauerrekord bleibt unter der größten Kapazität der Saison.
+            var mostSeats = game.Managers.ToDictionary(m => m, m => game.Finance(m).Stadium.Capacity);
 
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
@@ -275,6 +275,8 @@ public class HeimspielStatistikTests
                 else
                     game.Continue();
                 MessageLog.For(game).Collect(game);
+                foreach (var manager in game.Managers)
+                    mostSeats[manager] = Math.Max(mostSeats[manager], game.Finance(manager).Stadium.Capacity);
                 // Der Tageslauf heilt Verletzte (0x7C12) vor der Prüfung 0x36DC5 desselben
                 // Tages; ein vorher nicht spielfähiger Verein kann am Spieltag wieder spielen. Mit dem geänderten
                 // Zufallsverbrauch (Penaltyschießen 0x3901B) kommt das hier vor: nur zählen, was auch danach nicht spielfähig ist.
@@ -316,7 +318,7 @@ public class HeimspielStatistikTests
                 if (stats.Games > 0)
                 {
                     Assert.InRange(stats.Average!.Value, stats.Minimum, stats.Record);
-                    Assert.True(stats.Record <= game.Finance(manager).Stadium.Capacity);
+                    Assert.True(stats.Record <= mostSeats[manager]);
                 }
                 // Nachrichtenspeicher wie im Original: eine Meldung im Lauf mehrerer Tage ohne Zug kann vor der
                 // Beobachtung wieder aus dem Speicher laufen (3 Tage, Datei 0x54F07); die Strafen im Finanzbuch zählen vollständig.

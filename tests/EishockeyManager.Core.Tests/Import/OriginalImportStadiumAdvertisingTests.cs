@@ -235,8 +235,9 @@ public sealed class OriginalImportStadiumAdvertisingTests
     }
 
     /// <summary>
-    /// Taktik des Nationalteams: Anzeige unter „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B Einsatz, +0x35–0x3A
-    /// Angriff; FILE19 nach dem Freundschaftsspiel 60 20 20 15 20 0 / 0 5 6 4 4 0), eigene Werte aus Satz 5 – mit Bundestrainer in
+    /// Taktik des Nationalteams: Anzeige unter „AUTOM.“ aus dem Vereinssatz des Landes (Grundwert +0x2D, den der Taktikbildschirm beim
+    /// Öffnen nach +0x26 zurückholt, Datei 0x48003; Zuschläge +0x27–0x2B, Angriff +0x35–0x3A; FILE19 nach dem Freundschaftsspiel
+    /// 40 20 20 15 20 0 / 0 5 6 4 4 0, letzter Einsatz +0x26 = 60), eigene Werte aus Satz 5 – mit Bundestrainer in
     /// dessen Taktik, ohne in der Taktik des Landes (<c>_vacantNationalTactics</c>, FILE05: alles 0).
     /// </summary>
     [GameDataTheory]
@@ -253,11 +254,11 @@ public sealed class OriginalImportStadiumAdvertisingTests
         Assert.Equal((TacticMode)save.Block("A6FB")[5], tactics.EffortMode);
         for (var i = 0; i < Tactics.Situations; i++)
         {
-            Assert.Equal(record[0x26 + i], tactics.ShownEffort(0, (ScoreSituation)i));
+            Assert.Equal(record[i == 0 ? 0x2D : 0x26 + i], tactics.ShownEffort(0, (ScoreSituation)i));
             Assert.Equal(record[0x35 + i], tactics.ShownAttack(0, (ScoreSituation)i));
         }
         if (file == "FILE19.HOK")
-            Assert.Equal(new[] { 60, 20, 20, 15, 20, 0 }, Enumerable.Range(0, 6).Select(i => tactics.ShownEffort(0, (ScoreSituation)i)));
+            Assert.Equal(new[] { 40, 20, 20, 15, 20, 0 }, Enumerable.Range(0, 6).Select(i => tactics.ShownEffort(0, (ScoreSituation)i)));
     }
 
     /// <summary>

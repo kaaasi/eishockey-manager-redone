@@ -170,8 +170,9 @@ public class WorldCupLoopWorldOnlyTests
 
     /// <summary>
     /// A628: [ORIGINAL] 0x30E7B (Torindex 0, Datei 0x30EA6; Wettbewerb 8, Datei 0x30F5F/0x31025) bucht Spiele, Tore und Strafen der WM
-    /// am Kaderplatz des Satzes 5, nicht am Vereinsplatz (Datei 0x5492E–0x5499E, 0x542F4–0x54333). Über eine ganze WM bleiben Spiele,
-    /// Tore und Strafen der Kaderspieler deshalb unverändert. Vorher rot: jedes WM-Spiel zählte als Ligaspiel am Spieler.
+    /// am Kaderplatz des Satzes 5, nicht am Vereinsplatz (Datei 0x5492E–0x5499E, 0x542F4–0x54333). Über eine ganze WM bleiben Spiele
+    /// und Strafen der Kaderspieler deshalb unverändert; die Tore zählen zusätzlich im Poolfeld +0x1B (Datei 0x542C1–0x542F0), das sind
+    /// beim Spieler ohne Managerverein seine Tore. Vorher rot: jedes WM-Spiel zählte als Ligaspiel am Spieler.
     /// </summary>
     [Fact]
     public void WorldCup_OfCoach_LeavesClubCountersOfSquad()
@@ -179,15 +180,24 @@ public class WorldCupLoopWorldOnlyTests
         var game = CreateWorldOnly(seed: 11);
         var coach = Appoint(game);
         var counters = coach.Squad.ToDictionary(m => m.Source, m => Counters(m.Source)); // A412: Vereinsplatz = Source
+        var goals = coach.Squad.ToDictionary(m => m.Source, m => (Pool: m.Source.Goals, Slot: m.Player.Goals));
+        var members = coach.Squad.ToList();
         ContinueToSeasonOver(game);
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
         Assert.Contains(game.WorldCup!.Matches, m => m.Home == coach.Nation || m.Away == coach.Nation);
         foreach (var (player, before) in counters)
             Assert.Equal(before, Counters(player));
+        Assert.All(members, m => Assert.Equal(goals[m.Source].Pool + (HasManagerSlot(game, m.Source) ? 0 : m.Player.Goals - goals[m.Source].Slot),
+            m.Source.Goals));
+        Assert.Contains(members, m => m.Source.Goals > goals[m.Source].Pool);
     }
 
+    private static bool HasManagerSlot(GameState game, Player p) =>
+        game.Managers.Any(m => game.Clubs[m.ClubIndex].Players.Contains(p));
+
+    /// <summary>Zähler des Vereinsplatzes ohne die Tore (beim Spieler ohne Managerverein das Poolfeld +0x1B).</summary>
     private static string Counters(Player p) =>
-        $"{p.Games}/{p.CupGames}/{p.EuropeGames}/{p.Goals}/{p.CupGoals}/{p.EuropeGoals}/{p.Penalties2}/{p.Penalties5}";
+        $"{p.Games}/{p.CupGames}/{p.EuropeGames}/{p.CupGoals}/{p.EuropeGoals}/{p.Penalties2}/{p.Penalties5}";
 
     /// <summary>
     /// A825: [ORIGINAL] 0x35EDD mischt die Länder am 29. April (Datei 0x5644E, 20 Tausche = 40 Würfe aus dem gemeinsamen Strom), der
@@ -239,6 +249,7 @@ public class WorldCupLoopWorldOnlyTests
         for (var season = 0; season < 5; season++)
         {
             Dictionary<Player, string>? squad = null;
+            Dictionary<Player, int> slotGoals = [];
             ContinueToSeasonOver(game, g =>
             {
                 if (active)
@@ -247,11 +258,16 @@ public class WorldCupLoopWorldOnlyTests
                     ManagedSquads.PlayAtTopStrength(g, 0);
                 }
                 if (squad is null && g.NationalCoach is { Squad.Count: > 0 } c && g.CurrentDay > SeasonCalendar.ClubSeasonEnd)
+                {
                     squad = c.Squad.ToDictionary(m => m.Source, m => Counters(m.Source)); // A412: Vereinsplatz = Source
+                    slotGoals = c.Squad.Where(m => HasManagerSlot(g, m.Source)).ToDictionary(m => m.Source, m => m.Source.Goals);
+                }
             });
             if (squad is not null)
                 foreach (var (player, before) in squad)
                     Assert.Equal(before, Counters(player));
+            foreach (var (player, before) in slotGoals) // Tore des Kaderplatzes beim Managerverein bleiben ohne WM-Tore
+                Assert.Equal(before, player.Goals);
             foreach (var club in game.Managers.Select(m => game.Clubs[m.ClubIndex]))
                 foreach (var p in club.Players)
                     Assert.True(p.Strain is >= GameState.MinMarketStrain and <= TrainingRules.MaxStrain,
