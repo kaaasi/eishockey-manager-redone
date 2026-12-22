@@ -211,6 +211,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Abdruck-Chroniken in `GameModeTests`/`JugendTeamsTests` (#1361): auf die heutige Begründung kürzen (`AGENTS.md` 2.8).
 - **Abnahme:** rand nach Tag 1 `0x0311BF45`, lrandom unverändert gleich; Felder Tag 1 von 1.015 auf 0 bis auf die Ausnahmen aus R33-E4 = B,
   jeder Rest mit Issue; FILE84 Tag 2–6 je Tag nicht mehr Felder als auf der Base; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
+- **Status:** in Arbeit (Claude Code).
 
 ### Spur `verlauf-rest` – Verlauf FILE84 Tag 4–6 (#1380, #1381, #1382)
 
