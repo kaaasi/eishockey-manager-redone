@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Hilfsprogramm von tools/umbau-nachweis/nachweis.py; bewusst nicht in EishockeyManager.slnx (kein Teil des Spiels). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>umbau-struktur</AssemblyName>
+    <RootNamespace>EishockeyManager.UmbauNachweis</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
