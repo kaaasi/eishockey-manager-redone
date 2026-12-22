@@ -72,6 +72,12 @@ public static class HokCompareSnapshot
                 var name = BackingField.Match(f.Name) is { Success: true } m ? m.Groups["name"].Value : f.Name;
                 fields.Add((f, f.DeclaringType == type || type.IsValueType ? name : $"{TypeName(f.DeclaringType!)}.{name}"));
             }
+        // Module des Rahmens flach wie im Spielstandformat: Schlüssel bleiben „GameState.<Feld>“.
+        foreach (var module in fields.Where(f => typeof(GameModule).IsAssignableFrom(f.Item1.FieldType)).ToArray())
+        {
+            fields.Remove(module);
+            fields.AddRange(Fields(module.Item1.FieldType).Where(f => f.Field.DeclaringType != typeof(GameModule)));
+        }
         return fields.OrderBy(f => f.Item2, StringComparer.Ordinal).ToList();
     }
 
@@ -117,7 +123,7 @@ public static class HokCompareSnapshot
                         _container = key;
                     try
                     {
-                        Value(field.GetValue(value), field.FieldType, Join(path, name), key);
+                        Value(field.GetValue(GameModule.Holder(value, field)), field.FieldType, Join(path, name), key);
                     }
                     finally
                     {
