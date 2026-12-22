@@ -452,6 +452,7 @@ public sealed partial class GameState
     /// nachbilden; false liefert den gesicherten Stand.</param>
     private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database, bool asLoaded)
     {
+        KeepForeignNames(database); // Ausländer am nächsten Saisonwechsel (CupsNational.Foreigners.cs)
         ApplyTeamValues(save, clubOf);
         KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (GameState.NationSlots.cs)
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (GameState.TableResidue.cs)

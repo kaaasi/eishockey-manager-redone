@@ -154,4 +154,62 @@ public sealed class WmKandidatenlisteTests
             Enumerable.Range(1, 199).Select(i => (i, Entry(export, i)[0x19])));
         Assert.All(session.Game.NationalCoach!.Squad, m => Assert.Equal(m.Source.Caps, m.Player.Caps));
     }
+
+    private static HashSet<string> DatabaseForeigners() =>
+        ClubDatabase.Parse(OriginalExportTests.RawDatabase()).Clubs.SelectMany(c => c.Players).Where(p => p.IsForeigner).Select(p => p.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// [ORIGINAL] Spielstart 0x5AF50: Ausländer sind nur Spieler vom Datenbankplatz des Managervereins; freie Plätze stehen auf 0, auch
+    /// mit dem Namen eines Ausländers (FILE01).
+    /// </summary>
+    [GameDataFact]
+    public void Spielstart_AuslaenderNurImManagerkader()
+    {
+        var names = DatabaseForeigners();
+        var save = Read("FILE01.HOK");
+        Assert.All(Enumerable.Range(1, 199).Select(i => Entry(save, i)).Where(e => e[0x1A] >= 4), e => Assert.Equal(0, e[0x13]));
+        Assert.Contains(Enumerable.Range(1, 199).Select(i => Entry(save, i)), e => e[0x1A] < 4 && e[0x13] != 0);
+
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
+        var pool = game.TransferMarket.Pool;
+        Assert.Contains(pool, s => s.Owner != PoolOwner.Taken && names.Contains(s.Player.Name)); // sonst prüft die Probe nichts
+        Assert.DoesNotContain(pool, s => s.Owner != PoolOwner.Taken && s.Player.IsForeigner);
+        Assert.Contains(pool, s => s.Owner == PoolOwner.Taken && s.Player.IsForeigner);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Saisonwechsel 0x5ACA0: Danach trägt jeder freie Platz das Ausländer-Byte seines Namens (FILE78, TAG07), Managerplätze
+    /// behalten ihres. Vier Wechsel im Modus „nur Weltkugel“ und in der Liga, mit Sichern und Laden dazwischen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE77.HOK")]
+    [InlineData("verlauf/file80-weltkugel/TAG06.HOK")]
+    public void Saisonwechsel_FreiePlaetzeNachDatenbank(string file)
+    {
+        var names = DatabaseForeigners();
+        var game = Import(Read(file));
+        Assert.Contains(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && names.Contains(s.Player.Name) && !s.Player.IsForeigner);
+        for (var change = 0; change < 4; change++)
+        {
+            var kept = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Taken).ToDictionary(s => s.Player.Id, s => s.Player.IsForeigner);
+            var season = game.Season;
+            for (var step = 0; game.Season == season; step++)
+            {
+                Assert.True(step < 400, "Saisonwechsel nicht erreicht");
+                if (game.Phase == SeasonPhase.SeasonOver)
+                    game.StartNextSeason();
+                else
+                    game.Continue();
+            }
+            var pool = game.TransferMarket.Pool;
+            Assert.Contains(pool, s => s.Owner == PoolOwner.Free && s.Player.IsForeigner);
+            Assert.All(pool.Where(s => s.Owner == PoolOwner.Free), s => Assert.Equal(names.Contains(s.Player.Name), s.Player.IsForeigner));
+            Assert.All(pool.Where(s => s.Owner == PoolOwner.Taken && kept.ContainsKey(s.Player.Id)),
+                s => Assert.Equal(kept[s.Player.Id], s.Player.IsForeigner));
+            game = SaveGame.Load(SaveGame.Save(game)).Game!;
+        }
+    }
 }

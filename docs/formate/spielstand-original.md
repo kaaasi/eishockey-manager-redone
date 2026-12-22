@@ -494,7 +494,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 74) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 75) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -585,6 +585,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nextLeagueSlots` | N | – | leer (wird am 29. April gebildet) |
 | `GameState._poolResidue` | B | `far:8253` | Poolsätze des importierten Stands; der Export übernimmt daraus Bytes hinter dem Nullbyte des Namens, `+0x13` (Ausländerkennung, Kopie aus der Datenbank) und `+0x19` (Zähler der Nationalspieler, 0 bei neuem Spieler, Datei 0x279AE/0x5B096); `GameState.PoolResidue.cs`, Schema 72 |
 | `GameState._poolResidueKept` | B | `far:8253` | true nach dem Import; Remake-eigene Stände schreiben keine Reste (Schema 72) |
+| `GameState._foreignNames` | N | – | Namen der Ausländer aus `kb\23` für Pool `+0x13` der freien Plätze am Saisonwechsel (0x5ACA0); der Import liest sie aus der Datenbank (Schema 75) |
 | `GameState._groupResidue` | B | `CFFC`, `CED8`, `CDB8`, `CD88`, `CD58`, `CD28`, `CCF8`, `CCA4`, `5CFB` | Gruppentabellen und K.-o.-Plätze des importierten Stands; der Export schreibt sie unter die laufenden Wettbewerbe (nur die Auslosung 0x30427 schreibt eine Gruppe neu, DEB-Pokal-Plätze nur ohne DEB-Pokal, WM-Plätze bis zum ersten K.-o.-Termin; `GameState.GroupResidue.cs`, Schema 72) |
 | `GameState._nationSlotOrder` | B | `06AC`, Vereinssätze 52–63 | Satzfolge der Länder ohne WM (Modus „nur Verein“) aus dem importierten Stand, sonst null (Indexfolge bzw. `WorldCup.Order`); `GameState.NationSlots.cs`, Schema 72 |
 | `GameState._outsideSlotOrder` | B | `far:9657` (Sätze 36–47) | Satzfolge der deutschen Vereine ohne Liga aus dem importierten Stand; Saisonwechsel danach setzen den Oberliga-Absteiger auf den Satz seines Nachrückers (`OutsidePlaces`), der Export setzt sie in dieser Folge (`GameState.NationSlots.cs`, Schema 72) |

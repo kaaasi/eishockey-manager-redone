@@ -172,6 +172,7 @@ public sealed partial class GameState
     partial void OnNewSeasonTeam()
     {
         StartSquadSeason();
+        RenewFreeForeigners(); // Pool +0x13 der umbenannten Plätze (CupsNational.Foreigners.cs)
         // Sommerpause wie im Original berechnet: zwischen Saisonende und erstem Tag
         // (Datei 0x564D2–0x56593) nach dem Saisonende der Kader (0x26F20, Datei 0x5645D) und vor den Werbeangeboten des
         // Saisonbeginns (0x3FB47, Datei 0x56650): je Kalendertag Stadionbau, Tagesabschluss 0x3ED01 und Heilung.

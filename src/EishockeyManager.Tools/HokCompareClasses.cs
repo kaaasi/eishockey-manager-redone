@@ -121,6 +121,7 @@ public static class HokCompareClasses
             "GameState.OriginalRandom", "OriginalRandom.Rand", "OriginalRandom.LRandom", "BorlandRandom.State", "LRandom.State",
             "GameState._eternal", "GameState._germanyRatings",
             "GameState._managerBalance", "GameState._managerHistory", "GameState._nationalForm", "GameState._nextLeagueSlots",
+            "GameState._foreignNames", // Ausländernamen der Datenbank (CupsNational.Foreigners.cs)
             "GameState._readyManagers", "GameState._seasonEndYouthPending", "GameState._youthOfDayDone",
             "GameState._worldCupRankings",
             "GameState._worldCupLastPenaltyCoachDay", // A498: Merker des Remakes für DGROUP 0xA70E nach den WM-Spielen
