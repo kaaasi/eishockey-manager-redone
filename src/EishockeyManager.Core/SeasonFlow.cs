@@ -620,6 +620,7 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
+        var recordFill = RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)
 
         foreach (var club in Clubs)
@@ -639,6 +640,9 @@ public sealed partial class GameState
         CurrentRecord = null;
         CurrentDay = 0;
         Phase = SeasonPhase.Renewals;
+        if (!WorldOnly)
+            ClearSeasonChangeResidue();
+        MoveRecordFill(recordFill);
         OnNewSeasonManager();
         BeginSquadRenewals();
     }

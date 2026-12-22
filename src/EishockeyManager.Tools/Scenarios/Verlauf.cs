@@ -36,7 +36,9 @@ namespace EishockeyManager.Tools.Scenarios;
 /// Der Ablauf rechnet den Börsentag wie das Original im Tagesabschluss jedes Managers (Vergleichsschalter
 /// <see cref="GameState.StockDayPerManager"/>, schon beim Laden: am Markierungstag läuft dort ein Tag samt Tagesabschluss), damit
 /// Verläufe mit mehreren Managern über den ersten Tagesabschluss hinaus Zug für Zug vergleichbar bleiben. <c>EM_VERLAUF_BOERSE_SPIEL=1</c>
-/// rechnet ihn wie das Spiel einmal je Kalendertag.
+/// rechnet ihn wie das Spiel einmal je Kalendertag. <c>EM_VERLAUF_MEISTERREST=1</c> (Managernummern ab 0, mit Komma) rechnet die
+/// Werbebewertung dieser Manager nach dem Saisonwechsel mit der Meisterrunde aus Resten der Vorsaison wie das Original
+/// (<see cref="GameState.ChampionshipRemnant"/>; FILE84: Manager 1).
 /// </para>
 /// <para>
 /// Ebenso läuft an Tagen mit einem Managerverein jede Pokal- und Play-off-Paarung Minute für Minute (Einstellung „Ganzer Tag“,
@@ -70,6 +72,9 @@ internal static class Verlauf
         Directory.CreateDirectory(directory);
         // [REMAKE] Vergleichsschalter: gilt für Laden und Tag (siehe Klassenkommentar).
         using GameState.StockDayScope? stockDay = Count("EM_VERLAUF_BOERSE_SPIEL") == 0 ? GameState.StockDayPerManager() : null;
+        using GameState.ChampionshipRemnantScope? remnant = Environment.GetEnvironmentVariable("EM_VERLAUF_MEISTERREST") is { Length: > 0 } rest
+            ? GameState.ChampionshipRemnant([.. rest.Split(',').Select(m => int.Parse(m, CultureInfo.InvariantCulture))])
+            : null;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));

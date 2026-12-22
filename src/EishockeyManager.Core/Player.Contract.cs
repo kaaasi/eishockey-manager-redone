@@ -167,6 +167,9 @@ public sealed partial class GameState
         foreach (var club in Clubs)
             foreach (var listing in TransferMarket.OwnListingsOutsideSquad(club).ToList())
             {
+                // Der Verein des letzten Gebots (+0x16) bleibt im kopierten Platz stehen (Datei 0x274EB löscht nur +0x09 Bit 0x80).
+                if (TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
+                    listing.Player.OfferClubResidue = bid.Buyer;
                 TransferMarket.Unlist(listing, this);
                 listed.Add(listing.Player);
                 players.Add((club, listing.Player));

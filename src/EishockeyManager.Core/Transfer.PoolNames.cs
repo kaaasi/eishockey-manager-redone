@@ -104,6 +104,7 @@ public sealed partial class TransferMarket
         {
             var name = current[slot.Index - 1];
             var old = slot.Player;
+            game.ClearPoolNameResidue(slot.Index);
             if (!holders.Remove(name, out var holder))
             {
                 Rename(game, slot, name);
