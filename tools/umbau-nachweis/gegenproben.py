@@ -94,6 +94,161 @@ PROBEN = {
 }
 
 
+# ---- Einzelproben: eigene Aufbauten statt eines ganzen Laufs. Jede gibt (Fehler, Berichtszeilen) zurück. -------------------------
+
+def nachweis_aufruf(stand, *argumente):
+    return nachweis.ausfuehren([sys.executable, nachweis.HIER / "nachweis.py", stand, stand, *argumente], WURZEL, erlaubt=(0, 1, 2, 3))
+
+
+def probe_originaldaten(stand, daten, ablage):
+    """Fehlende oder veränderte Originaldaten und Spielstände: Rückgabe 2, auch wenn das Spiel einen Ersatz hätte."""
+    def fehlt(p):
+        p.unlink()
+
+    def anders(p):
+        inhalt = bytearray(p.read_bytes())
+        inhalt[len(inhalt) // 2] ^= 1
+        p.write_bytes(inhalt)
+
+    fehler, bericht = [], []
+    for datei, tun in (("gamedata/kb/21.vga", fehlt), ("gamedata/kb/21.vga", anders), ("spielstaende/FILE46.HOK", fehlt), ("spielstaende/FILE46.HOK", anders)):
+        original = ablage / "original"
+        shutil.copytree(daten.gamedata, original / "gamedata")
+        shutil.copy(daten.gamedata.parent / "SHA256SUMS", original)
+        shutil.copytree(daten.spielstaende / "verlauf", original / "spielstaende/verlauf")
+        for p in daten.spielstaende.glob("*.HOK"):
+            shutil.copy(p, original / "spielstaende")
+        tun(original / datei)
+        r = nachweis_aufruf(stand, "--nur", "schema", "--gamedata", original / "gamedata", "--spielstaende", original / "spielstaende")
+        name = f"{datei} {tun.__name__}"
+        bericht.append(f"{name}: Rückgabe {r.returncode}; {r.stdout.splitlines()[0]}")
+        if r.returncode != 2 or pathlib.Path(datei).name not in r.stdout:
+            fehler.append(f"{name}: Rückgabe {r.returncode}, erwartet 2 mit Dateiname")
+        shutil.rmtree(original)
+    return fehler, bericht
+
+
+def kleine_assembly(ablage, name, quelltext, ressource="a"):
+    ordner = ablage / "klein" / name
+    ordner.mkdir(parents=True)
+    (ordner / "Klein.csproj").write_text(
+        '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>'
+        '<ItemGroup><EmbeddedResource Include="r.txt" LogicalName="R" /></ItemGroup></Project>', encoding="utf-8")
+    (ordner / "r.txt").write_text(ressource, encoding="utf-8")
+    (ordner / "Klein.cs").write_text(quelltext, encoding="utf-8")
+    nachweis.ausfuehren(["dotnet", "build", ordner, "-c", "Release", "-nologo", "-v", "q"], ordner, nachweis.umgebung())
+    return ordner / "bin/Release/net10.0/Klein.dll"
+
+
+def struktur(base, head, *begruendet):
+    return nachweis.ausfuehren(["dotnet", nachweis.STRUKTUR, "vergleich", base, head, *begruendet], env=nachweis.umgebung(), erlaubt=(0, 1))
+
+
+def probe_begruendung(stand, daten, ablage):
+    """Eine Begründung gilt nur für die Folge in Base und Head, für die sie geschrieben ist."""
+    felder = {"S0": "S0 = 1", "S1": "S1 = S0 + 1", "S2": "S2 = System.Environment.ProcessorCount"}
+    dll = {folge: kleine_assembly(ablage, folge.replace(" ", ""), "public static class K { " + " ".join(
+        f"public static readonly int {felder[f]};" for f in folge.split()) + " }") for folge in ("S0 S1 S2", "S2 S0 S1", "S2 S1 S0", "S0 S2 S1")}
+    r = struktur(dll["S0 S1 S2"], dll["S2 S0 S1"])
+    schluessel = [z.split("\t")[0].split(None, 1)[1] for z in r.stdout.splitlines() if z.startswith("REIHENFOLGE")]
+    datei = ablage / "klein" / "begruendet.txt"
+    datei.write_text("".join(f"{s}\tS2 ist unabhängig\n" for s in schluessel), encoding="utf-8")
+    fehler, bericht = [], []
+    if r.returncode != 1 or len(schluessel) != 1:
+        fehler.append("umgestellte Folge ohne Begründung nicht rot")
+    for base, head, soll in (("S0 S1 S2", "S2 S0 S1", 0), ("S0 S1 S2", "S2 S1 S0", 1), ("S0 S2 S1", "S2 S0 S1", 1)):
+        r = struktur(dll[base], dll[head], datei)
+        bericht.append(f"Begründung für S0 S1 S2 → S2 S0 S1, verglichen {base} → {head}: Rückgabe {r.returncode}")
+        if r.returncode != soll:
+            fehler.append(f"{base} → {head}: Rückgabe {r.returncode}, erwartet {soll}")
+    return fehler, bericht
+
+
+INFO_ZEILE = 'InfoText(s, 167 - mini.Measure("SPIELSTAND:" + _infoPath) / 2, 77, "SPIELSTAND:" + _infoPath, Colors.White);'
+
+
+def probe_temp_zeile(stand, daten, ablage):
+    """Die Zeile mit dem Temp-Pfad: nur der zufällige Name darf abweichen, nicht Farbe, Text, Lage oder das Vorhandensein."""
+    datei, bild = UI + "SaveLoad/SaveLoadScreen.cs", "speichern-original/03_infofeld.png"
+    s = Stand("temp-zeile", ablage, daten).aus_git(stand)
+    quelltext = (s.quelle / datei).read_text(encoding="utf-8")
+
+    def bilder(name, neu):
+        (s.quelle / datei).write_text(quelltext, encoding="utf-8")
+        if neu is not None:
+            ersetzen(datei, INFO_ZEILE, neu)(s.quelle)
+        s.bauen()
+        s.emtool("screens", daten.gamedata, s.ordner / name, "speichern-original")
+        return s.ordner / name / bild
+
+    base = bilder("base", None)
+    fehler, bericht = [], []
+    for name, neu, rot in (("unverändert", None, False),
+                           ("Farbe", INFO_ZEILE.replace("Colors.White", "1"), True),
+                           ("Text", INFO_ZEILE.replace('77, "SPIELSTAND:"', '77, "SPIELSTNAD:"'), True),
+                           ("1 Pixel rechts", INFO_ZEILE.replace("167 -", "168 -"), True),
+                           ("1 Pixel tiefer", INFO_ZEILE.replace("/ 2, 77,", "/ 2, 78,"), True),
+                           ("fehlt", "", True)):
+        befund = nachweis.bild_vergleichen(base, bilder(name, neu), nachweis.AUSNAHMEN[bild])
+        bericht.append(f"{name}: {befund or 'kein Unterschied'}")
+        if bool(befund) != rot:
+            fehler.append(f"Mutation „{name}“ {'nicht rot' if rot else 'unerwartet rot'}")
+    shutil.rmtree(s.ordner)
+    return fehler, bericht
+
+
+def probe_metadaten(stand, daten, ablage):
+    """Inhalt eingebetteter Ressourcen, MarshalAs und Abhängigkeiten über den statischen Konstruktor eines anderen Typs."""
+    import_ = ('public static class K {{ [System.Runtime.InteropServices.DllImport("x")] public static extern void F('
+               '[System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.{})] string s); }}')
+    typen = "public static class X1 {{ {} }} public static class X2 {{ public static readonly int W = X1.Z; }}"
+    v, z = "public static readonly int V = X2.W;", "public static readonly int Z = System.Environment.ProcessorCount;"
+    faelle = (
+        ("gleich", kleine_assembly(ablage, "m0", import_.format("LPWStr")), kleine_assembly(ablage, "m1", import_.format("LPWStr")), 0, ""),
+        ("Ressource", ablage / "klein/m0/bin/Release/net10.0/Klein.dll", kleine_assembly(ablage, "m2", import_.format("LPWStr"), "b"), 1, "Ressource R"),
+        ("MarshalAs", ablage / "klein/m0/bin/Release/net10.0/Klein.dll", kleine_assembly(ablage, "m3", import_.format("LPStr")), 1, "MarshalAs"),
+        ("statischer Konstruktor", kleine_assembly(ablage, "c0", typen.format(v + z)), kleine_assembly(ablage, "c1", typen.format(z + v)), 1, "VERBUNDEN: V benutzt Z"),
+    )
+    fehler, bericht = [], []
+    for name, a, b, soll, text in faelle:
+        r = struktur(a, b)
+        bericht.append(f"{name}: Rückgabe {r.returncode}")
+        if r.returncode != soll or text not in r.stdout:
+            fehler.append(f"{name}: Rückgabe {r.returncode}, erwartet {soll}{f' mit „{text}“' if text else ''}")
+    return fehler, bericht
+
+
+def probe_umfang(stand, daten, ablage):
+    """Audio wird verglichen; eine Änderung in Desktop bleibt grün, das Ergebnis nennt sie aber."""
+    base, head = (Stand(n, ablage, daten).aus_git(stand) for n in ("umfang-base", "umfang-head"))
+    base.bauen()
+    ersetzen("src/EishockeyManager.Desktop/DesktopGame.cs", "DefaultScale = 3;", "DefaultScale = 4;")(head.quelle)
+    fehler, bericht = [], []
+    for name, soll in (("Desktop", set()), ("Desktop und Audio", {"struktur"})):
+        if soll:
+            ersetzen("src/EishockeyManager.Audio/AudioMixer.cs", "MaxVolume = 10;", "MaxVolume = 11;")(head.quelle)
+        head.bauen()
+        e = nachweis.vergleichen(base, head, ["struktur"])
+        hinweis = [z for z in e.zeilen if z.startswith("Hinweis") and "EishockeyManager.Desktop" in z]
+        bericht.append(f"{name}: rot in [{', '.join(e.teile()) or '–'}]; {hinweis[0] if hinweis else 'kein Hinweis'}")
+        if e.teile() != soll:
+            fehler.append(f"{name}: rot in {sorted(e.teile())}, erwartet {sorted(soll)}")
+        if not hinweis:
+            fehler.append(f"{name}: kein Hinweis auf Desktop")
+    for s in (base, head):
+        shutil.rmtree(s.ordner)
+    return fehler, bericht
+
+
+EINZELPROBEN = {
+    "originaldaten": probe_originaldaten,
+    "begruendung": probe_begruendung,
+    "temp-zeile": probe_temp_zeile,
+    "metadaten": probe_metadaten,
+    "umfang": probe_umfang,
+}
+
+
 def laufen(stand):
     stand.bauen()
     nachweis.alle(stand, teile=TEILE)
@@ -132,7 +287,7 @@ def pruefen(name, base, head, ablage):
 def main():
     ap = argparse.ArgumentParser(description="Gegenproben zu nachweis.py", allow_abbrev=False)
     ap.add_argument("stand", nargs="?", default="HEAD")
-    ap.add_argument("--probe", action="append", choices=PROBEN)
+    ap.add_argument("--probe", action="append", choices=[*EINZELPROBEN, *PROBEN])
     ap.add_argument("--gamedata", default=WURZEL / "gamedata")
     ap.add_argument("--spielstaende")
     a = ap.parse_args()
@@ -141,10 +296,23 @@ def main():
     try:
         daten = Daten(a.gamedata, a.spielstaende)
         nachweis.struktur_bauen()
+        namen = a.probe or [*EINZELPROBEN, *PROBEN]
         base = Stand("base", ablage, daten).aus_git(a.stand)
-        laufen(base)
-        print(f"Stand {base.name}: gebaut und gelaufen ({time.monotonic() - start:.0f} s)", flush=True)
-        for name in a.probe or PROBEN:
+        print(f"Stand {base.name}", flush=True)
+        for name in [n for n in namen if n in EINZELPROBEN]:
+            beginn = time.monotonic()
+            fehler, bericht = EINZELPROBEN[name](base.name, daten, ablage)
+            schlecht += bool(fehler)
+            print(f"\n{'FEHLER' if fehler else 'ok':6} {name}; {time.monotonic() - beginn:.0f} s")
+            for z in fehler + [f"  {b}" for b in bericht]:
+                print(f"       {z[:220]}")
+            sys.stdout.flush()
+        voll = [n for n in namen if n in PROBEN]
+        if voll:
+            beginn = time.monotonic()
+            laufen(base)
+            print(f"\nStand gebaut und gelaufen ({time.monotonic() - beginn:.0f} s)", flush=True)
+        for name in voll:
             beginn = time.monotonic()
             head = Stand(name, ablage, daten).aus_git(a.stand)
             PROBEN[name][0](head.quelle)
@@ -169,7 +337,7 @@ def main():
         return 2
     finally:
         shutil.rmtree(ablage, ignore_errors=True)
-    print(f"\nGegenproben: {len(a.probe or PROBEN) - schlecht} von {len(a.probe or PROBEN)} wie erwartet, {time.monotonic() - start:.0f} s")
+    print(f"\nGegenproben: {len(namen) - schlecht} von {len(namen)} wie erwartet, {time.monotonic() - start:.0f} s")
     return 1 if schlecht else 0
 
 
