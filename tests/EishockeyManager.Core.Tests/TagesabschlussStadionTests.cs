@@ -149,8 +149,8 @@ public class TagesabschlussStadionTests
     }
 
     private static object? Call(GameState game, string method, params object[] args) =>
-        (typeof(GameState).GetMethod(method, Private, args.Select(a => a.GetType()).ToArray())
-            ?? throw new InvalidOperationException($"{method} fehlt")).Invoke(game, args);
+        (Owner(game, method).GetType().GetMethod(method, Private, args.Select(a => a.GetType()).ToArray())
+            ?? throw new InvalidOperationException($"{method} fehlt")).Invoke(Owner(game, method), args);
 
     private static (int[] Levels, int Seats, int Standing) Snapshot(GameState game, Manager m)
     {
@@ -374,4 +374,7 @@ public class TagesabschlussStadionTests
         Assert.Equal(run.Print, again.Print);
         Assert.Equal(run.Money, again.Money);
     }
+
+    private static object Owner(GameState game, string method) =>
+        new object[] { game, game.Finances, game.Seasons, game.Transfers }.First(o => o.GetType().GetMember(method, Private).Length > 0);
 }

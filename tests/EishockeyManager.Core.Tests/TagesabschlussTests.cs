@@ -20,8 +20,8 @@ public class TagesabschlussTests
     }
 
     private static void Call(GameState game, string method, params object[] args) =>
-        (typeof(GameState).GetMethod(method, Private, args.Select(a => a.GetType()).ToArray())
-            ?? throw new InvalidOperationException($"{method} fehlt")).Invoke(game, args);
+        (Owner(game, method).GetType().GetMethod(method, Private, args.Select(a => a.GetType()).ToArray())
+            ?? throw new InvalidOperationException($"{method} fehlt")).Invoke(Owner(game, method), args);
 
     private static int FirstDay(Func<DateOnly, int, bool> match) =>
         Enumerable.Range(1, SeasonCalendar.ClubSeasonEnd - 1)
@@ -185,4 +185,7 @@ public class TagesabschlussTests
         Assert.Equal(run.Money, again.Money);
         Assert.Equal(4, run.Seasons);
     }
+
+    private static object Owner(GameState game, string method) =>
+        new object[] { game, game.Finances, game.Seasons, game.Transfers }.First(o => o.GetType().GetMember(method, Private).Length > 0);
 }
