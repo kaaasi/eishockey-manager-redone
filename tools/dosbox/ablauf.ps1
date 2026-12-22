@@ -59,6 +59,17 @@ foreach ($raw in Get-Content -Encoding UTF8 $file) {
     $t = @($line -split '\s+')
     if (-not $known.ContainsKey($t[0])) { throw "${file}:${n}: unbekannter Schritt '$($t[0])'" }
     if ($t.Count - 1 -lt $known[$t[0]]) { throw "${file}:${n}: '$($t[0])' braucht $($known[$t[0]]) Angaben" }
+    if ($t[0] -eq 'felder') {
+        # Je Adresse wird ein Doppelwort gelesen, es muss ganz in DGROUP (64 KB) liegen.
+        $seen = @{}
+        foreach ($adr in @($t | Select-Object -Skip 2)) {
+            if ($adr -notmatch '^[0-9A-Fa-f]{1,4}$') { throw "${file}:${n}: 'felder': '$adr' ist keine DGROUP-Adresse (1 bis 4 Hexziffern, ohne 0x)" }
+            $value = [Convert]::ToInt32($adr, 16)
+            if ($value -gt 0xFFFC) { throw "${file}:${n}: 'felder': Doppelwort ab $adr reicht über DGROUP hinaus (höchstens FFFC)" }
+            if ($seen.ContainsKey($value)) { throw "${file}:${n}: 'felder': Adresse $adr doppelt" }
+            $seen[$value] = $true
+        }
+    }
     $steps += , @{ Line = $n; Cmd = $t[0]; Args = @($t | Select-Object -Skip 1) }
 }
 
