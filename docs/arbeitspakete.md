@@ -8,14 +8,15 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 34 – Code nach Fachlichkeit schneiden P5 (Plan 22.12.2026, Entscheidungen offen)
+## Aktuelle Runde: Runde 34 – Code nach Fachlichkeit schneiden P5 (Plan, Entscheidungen und Go 22.12.2026)
 
 Runde 33 abgeschlossen am 22.12.2026: [archiv/runde-33.md](archiv/runde-33.md). Auftrag:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) P5 (R30-D5 = A: Runde 34 P5), dazu die Sperre der mutierenden Methoden
 und `IReadOnlyList` (R33-E5 = D, Varianten in #1386).
 
 **Inhalt:** Hauptthema ist P5. Welle 1 räumt davor Restbefunde auf (Umfang R34-D1) und stellt den automatischen Nachweis „Verhalten
-unverändert“ bereit. P5 beginnt erst, wenn Welle 1 gemergt ist, und läuft dann allein.
+unverändert“ bereit. Der Umbau P5 beginnt erst, wenn die Codespuren der Welle 1 gemergt sind, und läuft dann
+allein; sein Konzept entsteht schon in Welle 1.
 
 **Ausgangslage (Base `main` `aa3787e`):**
 
@@ -32,16 +33,19 @@ unverändert“ bereit. P5 beginnt erst, wenn Welle 1 gemergt ist, und läuft da
   (Textsuche, `p5-sperre` zählt über die Typen nach).
 
 **Regeln der Runde:** wie Runde 33 (Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits, höchstens
-drei Fortsetzungen, Prüfpunkt nach Fortsetzung 2, keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach
+**fünf** Fortsetzungen (R34-D4, ersetzt in dieser Runde „3“ aus `vorlagen/spur-start.md`: „n von 5“, erschöpft bei n = 5),
+Prüfpunkt der Leitstelle nach Fortsetzung 2 bleibt, keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach
 `prozess/zusammenarbeit.md` §5 Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten oder Bilder im Code-Repo,
 kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
 
-- **Welle 1 darf Verhalten ändern** (Richtung Original, je Befund roter Test), **Welle 2–4 nicht.** Dort gilt die feste Abnahme P5:
-  `nachweis-umbau` meldet gegen die Base der Spur keinen Unterschied, kein Abdruck geändert, `--schnell` grün.
+- **Welle 1 darf Verhalten ändern** (Richtung Original, je Befund roter Test), **die P5-Wellen danach nicht.** Dort gilt die feste
+  Abnahme P5: `nachweis-umbau` meldet gegen die Base der Spur keinen Unterschied (bei geändertem Schema: im schemaunabhängigen
+  Vergleich), `--schnell` grün. Abdrücke ändern sich nicht; hängt einer am Spielstandformat, regelt `p5-konzept`, wie seine
+  Gleichheit nachgewiesen wird.
 - Neue Befunde während P5 werden Issues und nicht im Umbau behoben; P0/P1 sofort an die Leitstelle.
 - Verschieben, Zusammenlegen und inhaltliche Änderung stehen nie im selben Commit.
 
-**Entscheidungen** (Problem, Möglichkeiten, Empfehlung; Nutzer: offen):
+**Entscheidungen** (Problem, Möglichkeiten, Empfehlung; Nutzer 22.12.2026):
 
 - **R34-D1 – Umfang der Restbefunde vor P5.** Offen sind Verlauf FILE84 (#1379–#1382), WM-Kader (#1390, #1391, #1392, #1394) und P3
   (#1350, Rest von #1361). #1379 ist groß (Saisonschleife je Manager, viele Abdrücke). Bei #1382 und #1392 ist die Ursache unbekannt, es
@@ -55,6 +59,7 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
   - D) **Keine**, P5 sofort. + schnellster Start; − alle zehn Issues vor 0.91 in Runde 35, die Abdrücke ändern sich
     nach dem Umbau noch einmal.
   - **Empfehlung B.**
+  - **Entscheidung Nutzer 22.12.2026: B.**
 - **R34-D2 – Tiefe des Schnitts.** P5 verlangt fachliche Module mit klaren Schnittstellen und keine Riesendateien.
   - A) **Nur Ordner:** 12 Modulordner, Splitterdateien zusammenlegen. + maschinell beweisbar, klein; − keine Schnittstellen.
   - B) **Ordner, Schnittstelle nach außen, Abhängigkeitszahl:** wie A, dazu je Modul ein Aktionskatalog als einziger Schreibweg der
@@ -67,6 +72,7 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
   - E) **Eigene Projekte je Modul.** + der Compiler erzwingt die Richtung; − die Module hängen heute gegenseitig
     voneinander ab, setzt D voraus.
   - **Empfehlung B:** C bleibt danach je Modul möglich, wenn die Zahlen zeigen, wo es sich lohnt.
+  - **Entscheidung Nutzer 22.12.2026: D** (abweichend von der Empfehlung)**.**
 - **R34-D3 – Sperre der mutierenden Methoden.** Die Aktionen der Oberfläche sind Lambdas in der UI-Assembly; `internal`-Methoden wären
   dort nicht aufrufbar (#1386).
   - A) **Aktionskatalog im Kern, je Modul:** benannte Aktionen (z. B. `actions.Transfer.Offer(…)`), danach Methoden, die 9 offenen Setter
@@ -75,6 +81,7 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
   - C) **Markierung `[Mutates]`** und Test der Zeichen- und Öffnenwege. + genau; − rund 100 Methoden von Hand markieren und pflegen.
   - D) **Stand belassen.** + keine Arbeit; − die Regel bleibt für Methoden Konvention.
   - **Empfehlung A:** Der Katalog ist zugleich die Schnittstelle aus R34-D2 B.
+  - **Entscheidung Nutzer 22.12.2026: A.**
 - **R34-D4 – Ablauf von P5.** Fast jede Kerndatei wird bewegt; parallele Spuren träfen dieselben Dateien.
   - A) **Drei Spuren nacheinander:** `p5-schnitt` (Ordner, Zusammenlegen), `p5-aktionen` (Katalog, UI), `p5-sperre` (`internal`, Listen,
     Abhängigkeitstest). Die Modulkarte steht im Plan. + je Spur ein klarer Nachweis, keine Konflikte; − drei Reviews nacheinander.
@@ -83,28 +90,38 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
   - C) **Je Modul eine Spur, parallel.** + kürzer; − Konflikte in `GameState` und in den gemeinsamen Tests.
   - D) **Eine Spur für alles.** + keine Übergaben; − drei Fortsetzungen reichen kaum, ein Review über alles.
   - **Empfehlung A.**
+  - **Entscheidung Nutzer 22.12.2026: B, höchstens fünf Fortsetzungen je Spur** (abweichend von der Empfehlung)**.**
 - **R34-D5 – Gesamtreview am Rundenende.**
   - A) **Risikoorientiert** über die ganze Runde (`prozess/anhang.md` C). + breit; − P5 ist schon maschinell nachgewiesen.
   - B) **Eng:** Verhaltensänderungen aus Welle 1 (Saisonschleife, Import, WM-Kader), Aktionskatalog (gleiche Wirkung, Rücksprung),
     Laden/Speichern. + dort, wo Fehler wahrscheinlich sind; − der reine Dateischnitt bleibt ungeprüft.
   - C) **Keins**, erst in Runde 35 vor 0.91. + spart einen Lauf; − Fehler aus zwei Runden vermischen sich.
   - **Empfehlung B**, durch ChatGPT GPT-6.2 Sol (Verhalten über viele Dateien vergleichen).
+  - **Entscheidung Nutzer 22.12.2026: B.**
 
-**Folge (bei den Empfehlungen):** Welle 1 parallel; Merge nach Fertigstellung, `saisonschleife` zuletzt (ändert die meisten Abdrücke). Die
-lokale Session startet der Nutzer; bis ihre Mitschnitte im Referenz-Repo liegen, arbeiten `verlauf-rest` und `wm-kader` an den übrigen
-Befunden. Danach Welle 2 → 3 → 4 einzeln, dann Gesamtreview. Start erst nach Go des Nutzers und Merge des Plans.
+**Folge:** Welle 1 parallel, darin `p5-konzept` (nur Doku). Merge nach Fertigstellung, `saisonschleife` als letzte Codespur (ändert die
+meisten Abdrücke). Bis die Mitschnitte im Referenz-Repo liegen, arbeiten `verlauf-rest` und `wm-kader` an den übrigen Befunden. Nach
+`p5-konzept` entscheidet der Nutzer über Varianten und Spurschnitt (R34-E1); die Leitstelle trägt ihn per Nachtrag ein. Welle 2 startet
+nach dieser Entscheidung und dem Merge aller Codespuren der Welle 1. Die P5-Spuren unten sind bis dahin **vorläufig**. **Go Nutzer 22.12.2026**
+für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Fixläufe, Reviews) als geplante Aufgaben, Modelle wie in der Tabelle; Start nach
+Merge des Plans.
+
+**Umfang (R34-D2 = D):** Alle zwölf Module als eigene Klassen passen voraussichtlich nicht sicher in diese Runde. `p5-konzept` ordnet
+die Module deshalb so, dass `main` nach jeder Spur vollständig und ausgabefähig ist, und nennt, was in Runde 34 geht und was folgt.
 
 | Spur | Welle | Inhalt | Modell | Grund |
 |---|---|---|---|---|
 | `nachweis-umbau` | 1 | Werkzeug „Verhalten unverändert“ | Opus 5.6, Erstreview Opus 5.6 | trägt die Abnahme von P5, falsches Grün wäre teuer |
-| `dosbox-mitschnitt` | 1 | Mitschnitte FILE84 und Modus 1 (lokal) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft nur Vollständigkeit und Bericht |
+| `p5-konzept` | 1 | Module als Klassen: Inventur, Varianten, Spurschnitt (nur Doku) | Opus 5.6, Erstreview Opus 5.6 | Architekturentscheidung für den ganzen Kern |
+| `dosbox-mitschnitt` | 1 | Mitschnitte FILE84 und Modus 1 (lokal) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit und Bericht |
 | `saisonschleife` | 1 | #1379 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Saisonwechsel, Zufallsfolge |
 | `verlauf-rest` | 1 | #1380, #1381, #1382 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Transfermarkt |
 | `wm-kader` | 1 | #1390 mit #1394, #1391, #1392 | Opus 5.6, Erstreview Opus 5.6 | Import, Spielregel |
 | `p3-reste-34` | 1 | #1350, Rest #1361 | Opus 5.6, Erstreview Opus 5.6 | Session-Fehlerpfade, Import/Export |
 | `p5-schnitt` | 2 | Ordner, Zusammenlegen | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch, maschinell nachgewiesen |
-| `p5-aktionen` | 3 | Aktionskatalog je Modul, UI umstellen | Opus 5.6, Erstreview Opus 5.6 | Schnittstelle, Transaktionen |
-| `p5-sperre` | 4 | `internal`, `IReadOnlyList`, Abhängigkeitstest, neue P3 | Opus 5.6, Erstreview Opus 5.6 | Schemawechsel, Architekturtests |
+| `p5-module` (eine oder mehrere) | 3 ff. | Module als eigene Klassen, nach R34-E1 | Opus 5.6, Erstreview Opus 5.6 | Zustand, Spielstandformat, Aufrufer |
+| `p5-aktionen` | danach | Aktionskatalog je Modul, UI umstellen | Opus 5.6, Erstreview Opus 5.6 | Schnittstelle, Transaktionen |
+| `p5-sperre` | zuletzt | `internal`, `IReadOnlyList`, Abhängigkeitstest, neue P3 | Opus 5.6, Erstreview Opus 5.6 | Schemawechsel, Architekturtests |
 
 Plan-Review Sonnet 5.6 (reiner Doku-PR).
 
@@ -113,12 +130,29 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Ziel:** ein Befehl unter Linux, der zwei Stände (Base, Head) baut, vergleicht und bei jedem Unterschied mit Fehler endet.
 - **Teile:** 1. **Laufvergleich:** Verlauf FILE52 Tag 1–8 und FILE84 Tag 1–6 (Modus einzeln, `tag.ems` und `zuege.txt` bytegleich),
   Rundreise je Ausgangsstand, alle Bildschirmfoto-Abläufe (Uhrzeitzeile und Temp-Pfad als benannte Ausnahme, Zahl der Abläufe und Bilder
-  Soll = Ist), `SaveGame.SchemaDescription()`. 2. **Strukturvergleich für reines Verschieben:** Typen, Mitglieder, Sichtbarkeit und
+  Soll = Ist), `SaveGame.SchemaDescription()`. Dazu ein **schemaunabhängiger** Vergleich für Spuren, die Zustand umziehen: Zugprotokoll,
+  exportierte HOK und Bilder gleich, `tag.ems` nicht gewertet (eigener Schalter, im Ergebnis genannt). 2. **Strukturvergleich für
+  reines Verschieben:** Typen, Mitglieder, Sichtbarkeit und
   IL-Rümpfe der Core-Assembly beider Stände gleich, unabhängig von Dateizuordnung und Mitgliederreihenfolge; Unterschiede in statischen
   Konstruktoren einzeln ausgeben. 3. **Gegenproben:** eine geänderte Konstante, ein zusätzlicher Zufallszug, ein vertauschter
   statischer Anfangswert und ein verschobener Bildpunkt müssen je rot werden; ein unveränderter Stand grün.
 - **Dateien:** `tools/umbau-nachweis/**` (neu), `Scenarios/Verlauf.cs` nur falls nötig. Kein `src/**` sonst, nicht `tools/pruefen.sh`.
 - **Abnahme:** Gegenproben im PR, Laufzeit genannt.
+
+### Spur `p5-konzept` – Module als eigene Klassen entwerfen (nur Doku, R34-D2 = D, D4 = B)
+
+- **Ziel:** Entscheidungsvorlage R34-E1, Bericht `docs/analyse/p5-module.md` und `.csv` (neu). Grundlage: Modulkarte in `p5-schnitt`.
+- **Teile:** 1. **Inventur:** jedes Feld und jede Methode von `GameState`, `Club`, `Manager`, `Player` und der übrigen `partial`-Typen mit
+  Modul, dazu Zugriffe je Modulpaar (lesend, schreibend) aus dem IL der Core-Assembly, nicht per Textsuche; Zyklen, Aufrufer in UI,
+  Tools und Tests je Modul. 2. **Varianten (je Frage 3–5, Vor-/Nachteile, Empfehlung):** Form einer Modulklasse (eigener Zustand,
+  Bezug auf andere Module), Aufteilung von `Club`/`Manager`/`Player`, Reihenfolge im Tageslauf und beim Zufall, Aufbau des
+  Spielstands samt Vorbereitung auf P7, Namensräume, Umstellung der Tests, Form des Aktionskatalogs (R34-D3 = A). 3. **Probe:** ein
+  kleines Modul auf einem Wegwerf-Branch herauslösen, Aufwand messen (Dateien, Aufrufer, Tests), nicht mergen. 4. **Spurschnitt:**
+  Reihenfolge der Module, Dateigrenzen, Modell, Abnahme, was in Runde 34 geht und was folgt; ob `p5-aktionen` vor, mit oder nach den
+  Modulen läuft; welche Abdrücke am Spielstandformat hängen und wie deren Gleichheit nachgewiesen wird.
+- **Dateien:** nur die zwei Berichtsdateien. Kein `src/**`, keine Tests.
+- **Abnahme:** Summe der Inventur = Zahl der Mitglieder in der Assembly (Skript und Zählregel im Bericht); jede Empfehlung mit Zahl aus
+  Inventur oder Probe; Bericht höchstens 250 Zeilen ohne CSV.
 
 ### Spur `dosbox-mitschnitt` – Mitschnitte für #1382 und #1392 (lokal JK-NUC6CAY)
 
@@ -129,7 +163,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `daten/dosbox-mitschnitt`, selbst ablegen und mergen). Kein `src/**`.
 - **Abnahme:** je Tag Stand nach dem Mitschnitt inhaltlich gleich dem abgelegten Stand; Liste Soll/Ist der Tage; Kommentar in #1382
   und #1392 mit dem Pfad, sobald der jeweilige Teil liegt (nicht erst am Ende).
-- **Kurzaufruf (lokal, Opus 5.6, nach dem Go):**
+- **Kurzaufruf (lokal, Opus 5.6, nach Merge des Plans):**
 
   > EM R34 dosbox-mitschnitt – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur:
   > `dosbox-mitschnitt`. Agent: Claude Code (lokal, JK-NUC6CAY). Zuerst in beiden Klonen unter `C:\Github-Repos\`
@@ -180,7 +214,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Bildschirme, Tests dazu.
 - **Abnahme:** je Punkt rot → grün; Rundreise der Nachrichten bytegleich; Liste der geprüften Bildschirme mit Ergebnis im PR.
 
-### Spur `p5-schnitt` – Ordner und Dateien (Welle 2, nach Merge der ganzen Welle 1)
+### Spur `p5-schnitt` – Ordner und Dateien (Welle 2, vorläufig bis R34-E1)
 
 - **Modulkarte (Ordner unter `src/EishockeyManager.Core/`, Zahl der Dateien auf `aa3787e`):**
 
@@ -204,25 +238,34 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Zeilen mit der fachlich zugehörigen Datei zusammenlegen; Ergebnis höchstens 600 Zeilen, fachlicher Name; getrennt bleibt, was keinen
   Partner hat (Liste im PR). 3. Dateien über 600 Zeilen teilen, wo eine fachliche Naht besteht, sonst begründen. 4. Test „jede Core-Datei
   liegt in genau einem Modulordner“ (Soll = Ist); `AGENTS.md` §2.5 und §4 (Ort neuer Dateien, Dateigrenzen je Modul).
-- **Nicht dabei:** Namensräume, Bezeichner, Ordner der Tests, UI, Formats.
+- **Nicht dabei:** Namensräume, Bezeichner, Ordner der Tests, UI, Formats, Herauslösen von Klassen (`p5-module`).
 - **Abnahme:** feste Abnahme P5 samt Strukturvergleich ohne Unterschied (statische Konstruktoren einzeln begründet); `git log --follow`
   findet die Geschichte verschobener Dateien (Stichprobe je Ordner).
 
-### Spur `p5-aktionen` – Aktionskatalog je Modul (Welle 3, R34-D3)
+### Spuren `p5-module` – Module als eigene Klassen (Welle 3 ff., vorläufig bis R34-E1)
+
+- **Ziel:** Jedes Modul der Karte wird eine Klasse mit eigenem Zustand; `GameState` bleibt Rahmen (Module, Tageslauf, Zufall).
+- **Schnitt, Reihenfolge, Dateigrenzen:** aus `p5-konzept`, per Nachtrag. Schemawechsel nacheinander mergen.
+- **Abnahme:** feste Abnahme P5 im schemaunabhängigen Vergleich; Rundreise `*.ems` und HOK; Mehrsaisonprobe; Zugriffe auf privaten
+  Zustand des Moduls von außen: 0 (Compiler).
+
+### Spur `p5-aktionen` – Aktionskatalog je Modul (vorläufig bis R34-E1, R34-D3 = A)
 
 - **Teile:** 1. Form des Katalogs in `GameActions` festlegen (`Ablauf`/`Spielstand`) und an Kader und Transfer umsetzen;
-  `analyse/p8-muster.md` nachziehen. 2. Finanzen, Stadion, Sponsoren, Posteingang, Jugend. 3. Nationalmannschaft, Live-Eingriffe, Optionen, Saisonende, Rest.
+  `analyse/p8-muster.md` nachziehen. 2. Finanzen, Stadion, Sponsoren, Posteingang, Jugend. 3. Nationalmannschaft, Live-Eingriffe,
+  Optionen, Saisonende, Rest.
 - **Regeln:** eine Aktion im Katalog = eine Transaktion wie heute; Prüfungen und Texte wandern nicht zwischen UI und Kern; Verweise auf
   Spieler und Vereine werden in der Aktion am aktuellen Stand aufgelöst.
 - **Dateien:** je Modulordner eine Katalogdatei, die 22 UI-Dateien mit `actions.Do`, Tests dazu.
 - **Abnahme:** feste Abnahme P5 (Laufvergleich); Test zählt `Do` mit Lambda in der UI: 0; jede Katalogaktion hat einen Test über die Session
   (Test vergleicht Zahl der Aktionen mit Zahl der Tests); mehrteilige Aktionen mit Rücksprung bei Fehler.
 
-### Spur `p5-sperre` – Schreibwege schließen (Welle 4)
+### Spur `p5-sperre` – Schreibwege schließen (letzte Welle, vorläufig bis R34-E1)
 
 - **Teile:** 1. Mutierende Methoden, die 9 offenen Setter aus `SperreTests` und `Do` `internal`; Werkzeugzugang bleibt bei `UI.Tests` und
-  `emtool`. 2. Öffentliche Listen, Zuordnungen und Arrays nur lesend (Ausnahme Spielvorbereitung `GameSetup`, einzeln benannt); Schema 75,
-  falls sich Feldtypen ändern. 3. Abhängigkeitstest: Zugriffe auf private Mitglieder anderer Module je Modulpaar, Zahlen als Obergrenze im
+  `emtool`. 2. Öffentliche Listen, Zuordnungen und Arrays nur lesend (Ausnahme Spielvorbereitung `GameSetup`, einzeln benannt); nächste
+  Schemanummer, falls sich Feldtypen ändern. 3. Abhängigkeitstest: Zugriffe auf private Mitglieder anderer Module je Modulpaar,
+  Zahlen als Obergrenze im
   Test. 4. Neue P3 der Runde.
 - **Dateien:** `Core` (Sichtbarkeit, Rückgabetypen), `tests/**/Architektur/**`, `Tools` und Tests nur für Aufrufe.
 - **Abnahme:** feste Abnahme P5 – bei neuem Schema `tag.ems` bis auf Schemanummer und benannte Felder gleich; `SperreTests` um Methoden und
