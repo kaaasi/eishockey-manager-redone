@@ -128,10 +128,8 @@ public static partial class MatchEngine
         EnsureTeamValues(game);
         // A838: [ORIGINAL] 0x84D7(0) zu Spieltagsbeginn (Datei 0x36C4F) vor der Vorbereitung 0x8365 (Datei 0x36D12, auch vor
         // der Spielwertung 0x544C0): Abwehrreihe 2 nach einem Spielende ohne Torhüter (Squad.Tactics.GoaliePulled.cs).
-        if (!IsNation(home))
-            home.Tactics.StartMatchAfterPulledGoalie();
-        if (!IsNation(away))
-            away.Tactics.StartMatchAfterPulledGoalie();
+        FieldTactics(game, home).StartMatchAfterPulledGoalie();
+        FieldTactics(game, away).StartMatchAfterPulledGoalie();
         if (home.ForfeitsMatch || away.ForfeitsMatch)
         {
             TrackPenaltyBox(home, null); // A808: Spielwertung ohne Strafbank
@@ -557,7 +555,8 @@ public static partial class MatchEngine
             if (competition == MatchCompetition.WorldCup)
             {
                 // A628: Satz 5, nicht der Vereinsplatz (MatchEngine.National.cs); S07 A874: Spiele schon beim Spielbeginn gezählt.
-                CreditWorldCupSquad(coach, side, report, countGames: !CountedAtKickOff(team));
+                CreditWorldCupSquad(coach, side, report, countGames: !CountedAtKickOff(team),
+                    hasManagerSlot: p => game.Managers.Any(m => game.Clubs[m.ClubIndex].Players.Contains(p)));
                 return;
             }
             // Die Strafe zählt beim Spieler aus 0x378C5 (wie beim Managerverein), kein eigener Zufallszug mehr.

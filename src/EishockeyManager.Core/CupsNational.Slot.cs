@@ -10,8 +10,8 @@ public sealed partial class Player
     /// 0x3CABF setzt danach Tore +0x03–0x05 = 0 (Datei 0x3CB8C–0x3CBCE) und den Vertrag +0x0B = 1 (Datei 0x3CB4A). Verletzung,
     /// Sperre, Strafen, Spiele in Pokal/Europapokal und die Zähler beim jetzigen Verein beginnen leer, Leihe gibt es nicht (+0x0C =
     /// Verein + 0x80 merkt den Verein, <see cref="NationalSquadMember.Club"/>).
-    /// [APPROX] Name, Alter, Talent, Rolle und versteckte Werte führt das Remake am Platz mit (im Original Pool bzw. +0x19 = 0x77,
-    /// das <see cref="HiddenSkills.ForMatch"/> für das Nationalteam ohnehin nimmt).
+    /// Preis, Versicherung, eingespielte Reihe und Vertragsfelder sind 0 (geleerter Platz), +0x19 = 0x77.
+    /// [REMAKE] Name, Alter, Talent und Rolle führt das Remake am Platz mit (im Original im Pool).
     /// </summary>
     internal Player CopyForNationalSlot()
     {
@@ -28,6 +28,15 @@ public sealed partial class Player
         slot.Penalties2 = slot.Penalties5 = 0;
         slot.StartClubCounters();
         slot.ContractYears = 1;
+        slot.PlayedLine = 0;
+        slot.LastLine = 0;
+        slot.PurchasePrice = 0;
+        slot.InsuranceLocked = false;
+        slot.InsurancePremiumThirds = 0;
+        (slot.Notice, slot.NoticeYears, slot.NegotiationLock) = (ContractNotice.None, 0, 0);
+        slot.UnsolicitedOffer = null;
+        slot.OfferClubResidue = null;
+        slot.HiddenSkill1 = slot.HiddenSkill2 = 7; // +0x19 = 0x77 (Datei 0x3CB2C)
         return slot;
     }
 }
@@ -37,17 +46,22 @@ public sealed partial class GameState
     /// <summary>
     /// Neuer Kaderplatz des Satzes 5 für einen Kandidaten (siehe <see cref="NationalSquadMember"/>, A412). [ORIGINAL] Würfe von
     /// 0x42CB1 in dieser Reihenfolge: Belastung random(80, 120) (Datei 0x42E4C–0x42E5E), Tendenz 0x4907A (Datei 0x42E6B), mit
-    /// +0x0C = 0x63 (Aufruf Datei 0x3CAFF) der Gehaltswurf random(90, 115) (Datei 0x42F1F–0x42F34). [APPROX] Das Gehalt des Platzes
-    /// (0x49D36) führt das Remake nicht; der Wurf wird verworfen.
+    /// +0x0C = 0x63 (Aufruf Datei 0x3CAFF) der Gehaltswurf random(90, 115) (Datei 0x42F1F–0x42F34): Gehalt = Wert(Gehalt) des neuen
+    /// Platzes (0x49D36, Datei 0x42F11) in der Spielklasse seines Vereins <paramref name="club"/> (Pool +0x1D, noch nicht das Land) ·
+    /// Wurf / 100 in Drittel-DM; alle 29 Gehälter wie AUTO08. Niemand zahlt es.
     /// </summary>
-    internal Player NewNationalSlot(Player source)
+    internal Player NewNationalSlot(Player source, int club)
     {
         var slot = source.CopyForNationalSlot();
         AssignPlayerId(slot);
         var random = OriginalRandom;
         slot.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
         slot.RollTrend(random);
-        _ = TransferRules.Random16(random, 90, 115);
+        var start = new SlotStart(slot.Strain, slot.TrendScore, slot.TrendControl);
+        var level = NationalCoach is { } coach ? Managers[coach.Manager].Level : Managers[0].Level;
+        var value = PlayerValue.Compute(PlayerValue.NewSlotInputs(source, start, Clubs[club], level),
+            PlayerValueKind.Salary, PlayerValue.NoDraw);
+        slot.MonthlySalaryThirds = value * TransferRules.Random16(random, Contracts.LoanSalaryMinPercent, Contracts.LoanSalaryMaxPercent) / 100;
         return slot;
     }
 }

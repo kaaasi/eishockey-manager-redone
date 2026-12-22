@@ -473,6 +473,7 @@ public sealed partial class GameState
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
+        ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
@@ -545,20 +546,10 @@ public sealed partial class GameState
             }
             // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Tactics.MatchEffort/MatchAttack; Schreiber
             // 0x8365, 0x939A, 0x38D96) stehen im Vereinssatz zwischen den Spielen; ohne sie hinge die nächste Spielvorbereitung vom
-            // Nachspielen ab (FILE03/FILE16A/FILE44/FILE53). Die Sätze der Nationalteams führen dort die Anzeige „AUTOM.“ (National.cs).
+            // Nachspielen ab (FILE03/FILE16A/FILE44/FILE53). Länder: ApplyNationFields.
             if (!TransferMarket.IsNationalTeam(club))
             {
-                club.Tactics.RecordMatchFields(r[0x26], (r[0x2C] >> 4) & 7);
-                // [ORIGINAL] Anzeige „AUTOM.“: Grundwert +0x2D (der Taktikbildschirm holt ihn beim Öffnen nach +0x26 zurück, Datei
-                // 0x48003, und sichert ihn beim Verlassen, Datei 0x48650), Zuschläge +0x27–0x2B, Angriff +0x35–0x3A (0x8365).
-                ReadOnlySpan<byte> shownEffort = [r[0x2D], r[0x27], r[0x28], r[0x29], r[0x2A], r[0x2B]];
-                club.Tactics.ImportAutoLine(shownEffort, r.Slice(0x35, Tactics.Situations));
-                // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 bleiben zwischen den Spielen stehen (Squad.Tactics.Lines.cs).
-                club.Tactics.RecordMatchLines(r[0x2E], r[0x30]);
-                // [ORIGINAL] Torhüter draußen 0x2C Bit 3 (Squad.Tactics.GoaliePulled.cs) und die übrigen Felder vom Spielende: Modus
-                // 0x2C Bits 0–2, Favorit Bit 7, Minuten 0x2F/0x31, Feldspieler 0x32, Strafbank 0x33 (Squad.Tactics.MatchEnd.cs).
-                club.Tactics.RecordGoaliePulled((r[0x2C] & 0x08) != 0);
-                club.Tactics.RecordMatchEnd(r[0x2C] & 7, (r[0x2C] & 0x80) != 0, r[0x2F], r[0x31], r[0x32], r[0x33]);
+                club.Tactics.ImportMatchFields(r); // (OriginalImport.National.cs)
             }
         }
     }

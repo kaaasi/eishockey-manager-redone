@@ -270,7 +270,7 @@ public sealed partial class GameState
             return NominationResult.SquadFull;
         var club = NationalCandidates().FirstOrDefault(c => c.Player == player)
             ?? throw new ArgumentException("Spieler steht nicht zur Auswahl.", nameof(player));
-        coach.Add(player, club.Club, NewNationalSlot(player)); // A412: eigener Kaderplatz im Satz 5
+        coach.Add(player, club.Club, NewNationalSlot(player, club.Club)); // A412: eigener Kaderplatz im Satz 5
         return NominationResult.Added;
     }
 
@@ -299,7 +299,7 @@ public sealed partial class GameState
             foreach (var c in candidates.Where(c => c.Player.Role == roles[r])
                          .OrderByDescending(c => NationalCandidateSum(c.Player)) // stabil: Poolfolge bei Gleichstand
                          .Take(NationalCoach.AutoSquad[r]))
-                coach.Add(c.Player, c.Club, NewNationalSlot(c.Player));
+                coach.Add(c.Player, c.Club, NewNationalSlot(c.Player, c.Club));
     }
 
     /// <summary>

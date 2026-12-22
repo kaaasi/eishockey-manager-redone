@@ -10,8 +10,8 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] +0x00 Name (0x16 Byte), +0x17 Tagesform, +0x18–0x1D Teamwerte absolut (Import <c>ApplyTeamValues</c>); im Modus
     ///   „nur Weltkugel“ trägt der Satz des Managervereins den Namen des Landes (FILE11, Datei 0x5B556).</item>
     /// <item>[ORIGINAL] +0x16: Manager + 1 beim Managerverein (FILE01: KÖLNER EC 1, FILE09: 1 und 2), 6 Land mit Bundestrainer im Amt (Datei 0x55494), sonst 0.</item>
-    /// <item>[ORIGINAL] +0x26–0x2B/+0x35–0x3A: Anzeige „AUTOM.“ des Nationalteams (Spielvorbereitung 0x8365; FILE19); bei den
-    ///   übrigen Vereinen +0x2D, +0x27–0x2B und +0x35–0x3A (Taktikbildschirm Datei 0x48003/0x48650).</item>
+    /// <item>[ORIGINAL] +0x2D, +0x27–0x2B und +0x35–0x3A: Anzeige „AUTOM.“ (Spielvorbereitung 0x8365; Taktikbildschirm Datei
+    ///   0x48003/0x48650), auch in den Sätzen der Länder (FILE19).</item>
     /// <item>[ORIGINAL] +0x26 Einsatz und +0x2C Bits 4–6 Angriff des letzten Spiels der Vereine mit Kader (<see cref="Tactics.MatchEffort"/>);
     ///   [APPROX] +0x2D = +0x26. +0x2C Bits 0–3 und 7, +0x2F, +0x31–0x33 vom Spielende (<see cref="Tactics.MatchSkaters"/>).</item>
     /// <item>[ORIGINAL] +0x34 Logo (<see cref="DatabaseClub.LogoNumber"/>, beim Managerverein + 0x80; FILE01: KÖLNER EC 0x8C) und
@@ -63,37 +63,43 @@ public sealed partial class GameState
                 r[0x1C] = OriginalExport.Byte(v.DefenseForm);
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
-            if (!TransferMarket.IsNationalTeam(club) && !(WorldOnly && club.Index == Managers[0].ClubIndex))
+            // [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues).
+            if (NationalCoach?.Nation == club.Index && _germanyRatings is { } ratings)
+                (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
+                    OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
+                    OriginalExport.Byte(ratings.TechniqueAttack));
+            if (!(WorldOnly && club.Index == Managers[0].ClubIndex))
             {
+                var tactics = MatchEngine.FieldTactics(this, club); // Länder: Satz des Landes
                 // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
                 // Bits von 0x2C (Modus 0–2, Torhüter draußen Bit 3, Favorit Bit 7) vom Ende des letzten Spiels (Squad.Tactics.MatchEnd.cs).
-                r[0x26] = OriginalExport.Byte(club.Tactics.MatchEffort);
-                r[0x2C] = (byte)((club.Tactics.MatchAttack << 4) | club.Tactics.MatchLineMode
-                                 | (club.Tactics.GoaliePulledAtEnd ? 0x08 : 0) | (club.Tactics.MatchFavorite ? 0x80 : 0));
+                r[0x26] = OriginalExport.Byte(tactics.MatchEffort);
+                r[0x2C] = (byte)((tactics.MatchAttack << 4) | tactics.MatchLineMode
+                                 | (tactics.GoaliePulledAtEnd ? 0x08 : 0) | (tactics.MatchFavorite ? 0x80 : 0));
                 // [ORIGINAL] Anzeige „AUTOM.“ (Gegenstück zu ApplyTeamValues): Grundwert 0x2D, Zuschläge 0x27–0x2B, Angriff 0x35–0x3A
                 // (0x8365; 0x26 weicht davon nur beim Gegner einer Managerpaarung ab, 0x939A ändert es je Minute: FILE03 55/40).
                 // [REMAKE] Taktiken älterer Spielstände ohne diese Anzeige schreiben 0x26 nach 0x2D und Zuschläge 0.
-                if (club.Tactics.KeepsLastAutoLine)
+                if (tactics.KeepsLastAutoLine)
                 {
-                    r[0x2D] = OriginalExport.Byte(club.Tactics.ExportAutoEffort(0));
+                    r[0x2D] = OriginalExport.Byte(tactics.ExportAutoEffort(0));
                     for (var i = 1; i < Tactics.Situations; i++)
-                        r[0x26 + i] = OriginalExport.Byte(club.Tactics.ExportAutoEffort(i));
+                        r[0x26 + i] = OriginalExport.Byte(tactics.ExportAutoEffort(i));
                     for (var i = 0; i < Tactics.Situations; i++)
-                        r[0x35 + i] = OriginalExport.Byte(club.Tactics.ExportAutoAttack(i));
+                        r[0x35 + i] = OriginalExport.Byte(tactics.ExportAutoAttack(i));
                 }
                 else
                     r[0x2D] = r[0x26];
                 // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 und ihre Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 vom Ende
                 // des letzten Spiels (Squad.Tactics.Lines.cs, Squad.Tactics.MatchEnd.cs).
-                r[0x2E] = (byte)club.Tactics.MatchDefenseLine;
-                r[0x2F] = (byte)club.Tactics.MatchLineMinutes(0);
-                r[0x30] = (byte)club.Tactics.MatchAttackLine;
-                r[0x31] = (byte)club.Tactics.MatchLineMinutes(1);
-                r[0x32] = (byte)club.Tactics.MatchSkaters;
-                r[0x33] = (byte)club.Tactics.MatchPenaltyBox;
+                r[0x2E] = (byte)tactics.MatchDefenseLine;
+                r[0x2F] = (byte)tactics.MatchLineMinutes(0);
+                r[0x30] = (byte)tactics.MatchAttackLine;
+                r[0x31] = (byte)tactics.MatchLineMinutes(1);
+                r[0x32] = (byte)tactics.MatchSkaters;
+                r[0x33] = (byte)tactics.MatchPenaltyBox;
             }
             else
-                WriteNationRecordResidue(r, club); // Felder vom letzten Länderspiel (GameState.NationRecordResidue.cs)
+                WriteNationRecordResidue(r, club); // Satz mit dem Namen des Landes (GameState.NationRecordResidue.cs)
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Club.LineEnergy.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 r[0x1E + i] = (byte)club.StoredLineEnergy(i);
@@ -104,17 +110,6 @@ public sealed partial class GameState
                     r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (WorldOnly && club.Index == nation) ? 0x80 : 0));
                 r[0x3B] = (byte)db.ColorCode;
                 r[0x3C] = (byte)(db.ColorCode >> 8);
-            }
-        }
-        // Anzeige „AUTOM.“ der Nationalteam-Taktik im Satz des Landes.
-        var shown = NationalCoach?.Tactics ?? _vacantNationalTactics;
-        if (shown is not null)
-        {
-            var at = slotOf[nation] * OriginalSaveGame.ClubRecordLength;
-            for (var i = 0; i < Tactics.Situations; i++)
-            {
-                records[at + 0x26 + i] = OriginalExport.Byte(shown.ExportAutoEffort(i));
-                records[at + 0x35 + i] = OriginalExport.Byte(shown.ExportAutoAttack(i));
             }
         }
     }
@@ -222,6 +217,7 @@ public sealed partial class GameState
         WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (GameState.PairsResidue.cs)
 
         WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (GameState.TableResidue.cs)
+        WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.
         foreach (var club in Clubs.Where(c => slotOf[c.Index] < OriginalImport.TeamSlots))
         {

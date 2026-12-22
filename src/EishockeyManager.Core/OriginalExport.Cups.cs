@@ -310,6 +310,35 @@ public sealed partial class EuropeanCup
 public sealed partial class WorldCup
 {
     /// <summary>
+    /// Tabellensätze der Länder (DGROUP 0x825A + 0x50 · Satz): Punkte, Bilanz, Tore, Gegentore, Spiele, Siege und Niederlagen der WM-Gruppe,
+    /// je Heim (gerades Byte) und Auswärts. [ORIGINAL] 0x50283 mit Code 8 trägt jedes Gruppenspiel ein; die K.-o.-Spiele (Code 10)
+    /// ändern den Satz nicht (TAG04 → TAG06 gleich). Die Sicherungen (+0x02, +0x0D, +0x18 …) bleiben. Beleg TAG00–TAG08, AUTO08.
+    /// </summary>
+    internal void ExportTables(byte[] table, int[] slotOf, IReadOnlyList<Club> clubs)
+    {
+        foreach (var group in _groups)
+            foreach (var row in group.Table(clubs))
+            {
+                var club = row.Club.Index;
+                var at = OriginalImport.TableField(0x825A, slotOf[club]);
+                Formats.GameText.Encode(row.Balance.PadLeft(LeagueTable.BalanceLength, '-')).AsSpan(0, LeagueTable.BalanceLength)
+                    .CopyTo(table.AsSpan(at + 0x04));
+                foreach (var side in new[] { 0, 1 })
+                {
+                    var games = group.Results.Where(m => (side == 0 ? m.Home : m.Away) == club)
+                        .Select(m => (Own: side == 0 ? m.HomeGoals : m.AwayGoals, Other: side == 0 ? m.AwayGoals : m.HomeGoals)).ToList();
+                    var (wins, losses) = (games.Count(m => m.Own > m.Other), games.Count(m => m.Own < m.Other));
+                    table[at + 0x00 + side] = OriginalExport.Byte(games.Count + wins - losses);
+                    table[at + 0x16 + side] = OriginalExport.Byte(games.Sum(m => CupGroup.TableGoals(m.Own)));
+                    table[at + 0x1A + side] = OriginalExport.Byte(games.Sum(m => CupGroup.TableGoals(m.Other)));
+                    table[at + 0x1E + side] = OriginalExport.Byte(games.Count);
+                    table[at + 0x26 + side] = OriginalExport.Byte(wins);
+                    table[at + 0x2A + side] = OriginalExport.Byte(losses);
+                }
+            }
+    }
+
+    /// <summary>
     /// Gruppen (Wettbewerb 0, Gruppe g = Sätze 52 + 6g, also <see cref="Order"/>), Paarungen/Tore 0xCED8/0xCDB8 + 0x24 · g, Termine
     /// 0x7AE, K.-o.-Plätze 0x5D5B (24 wie <c>_slots</c>), Tore der K.-o.-Spiele in Zeile 3 von 0x5C4B.
     /// </summary>
@@ -330,6 +359,20 @@ public sealed partial class WorldCup
         if (_groups.Count == 0)
             return;
         var slots = w.Block("5CFB");
+        // [ORIGINAL] Jeder Gruppentermin legt dort seine sechs Paarungen ab, Gruppe 1 vor Gruppe 2 (TAG00–TAG03, AUTO08, FILE48). Nach dem
+        // letzten überschreiben die acht Plätze des Viertelfinales und ein Endbyte den Anfang (TAG04: … FF 3C 3D 3F).
+        if (dates is > 0 and <= GroupDates && _knockout.Count == 0)
+        {
+            for (var g = 0; g < 2; g++)
+                for (var k = 0; k < GroupSize / 2; k++)
+                {
+                    var (home, away) = _groups[g].Pairings(dates - 1)[k];
+                    slots[0x60 + GroupSize * g + 2 * k] = (byte)slotOf[home];
+                    slots[0x60 + GroupSize * g + 2 * k + 1] = (byte)slotOf[away];
+                }
+            if (dates == GroupDates)
+                slots[0x68] = OriginalImport.CupSlotEnd;
+        }
         // [ORIGINAL] Vor dem ersten K.-o.-Termin stehen dort Reste früherer Runden (Endrunde des Europapokals, Vorjahres-WM;
         // GameState.GroupResidue.cs); ab dann schreibt die WM die Plätze und leert die des nächsten Termins (Datei 0x3119B).
         for (var i = 0; i < _slots.Length; i++)
