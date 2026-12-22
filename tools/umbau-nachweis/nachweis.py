@@ -190,6 +190,18 @@ class Stand:
         return auftraege
 
 
+def alle(*staende, teile):
+    """Läufe aller Stände abwechselnd auf allen Kernen; beim ersten Fehler die übrigen nicht mehr beginnen."""
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        try:
+            for gruppe in zip(*(s.laufen(teile, pool) for s in staende)):
+                for auftrag in gruppe:
+                    auftrag.result()
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+
+
 STRUKTUR = HIER / "struktur/bin/Release/net10.0/umbau-struktur.dll"
 
 
@@ -336,13 +348,10 @@ def main():
         base.bauen()
         head.bauen()
         gebaut = time.monotonic()
-        with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
-            auftraege = [x for paar in zip(base.laufen(teile, pool), head.laufen(teile, pool)) for x in paar]
-            for x in auftraege:
-                x.result()
+        alle(base, head, teile=teile)
         e = vergleichen(base, head, teile, a.schemaunabhaengig, a.begruendet)
-    except Abbruch as fehler:
-        print(f"Nachweis gescheitert: {fehler}\nErgebnis: UNVOLLSTÄNDIG (Ablage {ablage})")
+    except Exception as fehler:  # auch Unerwartetes ist „unvollständig“, nie Rückgabe 1
+        print(f"Nachweis gescheitert: {fehler if isinstance(fehler, Abbruch) else f'{type(fehler).__name__}: {fehler}'}\nErgebnis: UNVOLLSTÄNDIG (Ablage {ablage})")
         return 2
 
     kopf = [f"Umbau-Nachweis: Base {base.name}, Head {head.name}",

@@ -141,6 +141,9 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   statischer Anfangswert und ein verschobener Bildpunkt müssen je rot werden; ein unveränderter Stand grün.
 - **Dateien:** `tools/umbau-nachweis/**` (neu), `Scenarios/Verlauf.cs` nur falls nötig. Kein `src/**` sonst, nicht `tools/pruefen.sh`.
 - **Abnahme:** Gegenproben im PR, Laufzeit genannt.
+- **Status (22.12.2026):** alle drei Teile fertig in #1401, Review offen. Aufruf und Grenzen: `tools/umbau-nachweis/README.md`. Für `p5-schnitt`:
+  Umzug ändert die Folge von Feld-Anfangswerten in Konstruktoren (Probe: 12 Einträge); jede wird gemeldet und braucht eine Begründung
+  (`--begruendet`).
 
 ### Spur `p5-konzept` – Module als eigene Klassen entwerfen (nur Doku, R34-D2 = D, D4 = B)
 

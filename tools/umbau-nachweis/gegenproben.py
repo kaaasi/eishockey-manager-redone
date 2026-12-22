@@ -6,8 +6,6 @@ Der Stand (Vorgabe HEAD) wird einmal gebaut und gelaufen; je Probe wird seine Ko
 Rückgabe 0, wenn jede Probe wie erwartet ausgeht.
 """
 import argparse
-import concurrent.futures
-import os
 import pathlib
 import shutil
 import sys
@@ -98,9 +96,7 @@ PROBEN = {
 
 def laufen(stand):
     stand.bauen()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
-        for x in stand.laufen(TEILE, pool):
-            x.result()
+    nachweis.alle(stand, teile=TEILE)
 
 
 def pruefen(name, base, head, ablage):
