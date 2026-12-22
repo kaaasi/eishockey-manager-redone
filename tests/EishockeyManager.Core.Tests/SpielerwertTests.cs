@@ -169,9 +169,9 @@ public class SpielerwertTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        game.TransferMarket.Offer(game, manager, player);
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        var bid = Assert.Single(game.TransferMarket.Bids);
+        game.Transfers.TransferMarket.Offer(game, manager, player);
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         Assert.True(bid.Buyer.Index <= 63); // Ligaverein → Zufall
 
         var a = OriginalRandom.FromSeed(9);

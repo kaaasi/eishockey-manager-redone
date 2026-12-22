@@ -206,7 +206,7 @@ public sealed partial class GameState
             // Datei 0x4B270); das Remake setzt Angebote an mehreren Stellen zurück und räumt hier täglich nach.
             // Offen bleibt auch die Meldung zu einem Gebot für einen eigenen Spieler auf dem Markt (Pool +0x1E, Datei 0x073C2).
             inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered
-                && !TransferMarket.Bids.Any(b => b.Listing.Player == p));
+                && !Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p));
             SortInbox(inbox);
         }
     }

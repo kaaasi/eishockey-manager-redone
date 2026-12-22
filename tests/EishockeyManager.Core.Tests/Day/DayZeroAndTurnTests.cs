@@ -146,7 +146,7 @@ public sealed class DayZeroAndTurnTests
 
     /// <summary>
     /// Mehrsaisonprobe über den Weg der Oberfläche (SeasonEndSummaryScreen → ContractsScreen): Der Saisonwechsel mit
-    /// Verhandlungen (<see cref="GameState.StartNextSeasonWithRenewals"/>) lässt Tag 0 geschlossen, weil dessen Tageswechsel offene
+    /// Verhandlungen (<see cref="TransferModule.StartNextSeasonWithRenewals"/>) lässt Tag 0 geschlossen, weil dessen Tageswechsel offene
     /// Verhandlungen beendet; erst <see cref="GameState.ReturnToFirstActiveManager"/> nach den Verhandlungen öffnet ihn vor dem
     /// ersten Menü (Zähler 1, Finanztag 0, Werbebewertung des Tagesabschlusses 0x3F833). 4 Saisonwechsel, passiv und aktiv.
     /// Vorher rot (Mutant: <c>OpenStartDay()</c> in <c>ReturnToFirstActiveManager</c> entfernt): Tag 0 im ersten Menü nicht
@@ -174,7 +174,7 @@ public sealed class DayZeroAndTurnTests
             Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
             game = Reload(game);
 
-            game.StartNextSeasonWithRenewals();
+            game.Transfers.StartNextSeasonWithRenewals();
 
             Assert.Equal(SeasonPhase.Running, game.Phase);
             Assert.Equal(0, game.CurrentDay);
@@ -190,7 +190,7 @@ public sealed class DayZeroAndTurnTests
             Assert.Equal(0, game.FinanceDay);
             foreach (var m in game.Managers)
             {
-                Assert.Empty(game.PendingRenewals(m));
+                Assert.Empty(game.Transfers.PendingRenewals(m));
                 Assert.Equal(SponsorRating.Compute(game, m), game.Finance(m).SponsorRating);
             }
             var saved = SaveGame.Save(game);
@@ -232,14 +232,14 @@ public sealed class DayZeroAndTurnTests
 
         Assert.Empty(game.Continue()); // Zug an Manager 1
         Assert.Equal(1, game.CurrentManager);
-        probe.TransferMarket.ListChangeTurn(probe);
+        probe.Transfers.TransferMarket.ListChangeTurn(probe);
         // A533: Nach dem Wurf des Listenwechsels (Datei 0x54E65) beginnt das Menü von
         // Manager 1 (Datei 0x54EB2 → 0x44E22) und zieht den Faktor seines Zugs aus demselben Strom (Datei 0x44E3F) – vorher aus der
         // eigenen Quelle TurnRandom. Das Weitergeben zieht also zwei Würfe in dieser Reihenfolge.
         probe.DrawContractTurnFactor();
 
         Assert.Equal(probe.OriginalRandom.Next(), game.OriginalRandom.Next());
-        Assert.Equal(probe.TransferMarket.Listings.Select(l => l.Player.Id), game.TransferMarket.Listings.Select(l => l.Player.Id));
+        Assert.Equal(probe.Transfers.TransferMarket.Listings.Select(l => l.Player.Id), game.Transfers.TransferMarket.Listings.Select(l => l.Player.Id));
     }
 
     /// <summary>

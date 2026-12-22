@@ -70,9 +70,9 @@ public class SquadLifecycleTests
                 Assert.NotEqual(ContractNotice.None, p.Notice);
         }
         Assert.InRange(everAnnounced.Count, 1, expiring.Length - 1);
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         Assert.All(expiring.Where(p => p.Notice == ContractNotice.None && OwnClub(game).Players.Contains(p)),
-            p => Assert.True(GameState.IsRenewalPending(p), p.Name));
+            p => Assert.True(TransferModule.IsRenewalPending(p), p.Name));
     }
 
     /// <summary>Nach dem Angebot lässt sich der Vertrag verlängern; der Spieler bleibt über den Saisonwechsel.</summary>
@@ -181,7 +181,7 @@ public class SquadLifecycleTests
             // Datenbanknamen bekommt, entfällt (TransferMarket.Rename, [APPROX] „der alte Spieler entfällt“). Seit die Managerkader
             // ergänzte Plätze mit Datenbanknamen der Vereine 0–35 füllen, werden solche Namen frei, wenn ein passiver Manager seine
             // Spieler bei Vertragsende verliert; vorher hießen die Ergänzungen „SPIELER n“.
-            var renamable = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s.Player.Games == 0)
+            var renamable = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s.Player.Games == 0)
                 .Select(s => s.Player).ToHashSet();
             game.StartNextSeason();
 
@@ -208,9 +208,9 @@ public class SquadLifecycleTests
             // (0x0754D): Im Managerkader kündigen Feldspieler ab 36, Torhüter ab 42 (Technik über
             // Kondition später) den Ruhestand an und hören erst bei Vertragsende auf – ältere Spieler sind dort möglich.
             Assert.All(OwnClub(game).Players, p => Assert.InRange(p.Age, PlayerFactory.TalentMinAge, 45));
-            Assert.InRange(game.TransferMarket.FreeAgents.Count(), 0, TransferMarket.MaxFreeAgents);
-            Assert.All(game.TransferMarket.FreeAgents, p => Assert.Equal(0, p.ContractYears));
-            Assert.All(game.RetiredPlayers, p => Assert.DoesNotContain(p, game.Clubs.SelectMany(c => c.Players)));
+            Assert.InRange(game.Transfers.TransferMarket.FreeAgents.Count(), 0, TransferMarket.MaxFreeAgents);
+            Assert.All(game.Transfers.TransferMarket.FreeAgents, p => Assert.Equal(0, p.ContractYears));
+            Assert.All(game.Transfers.RetiredPlayers, p => Assert.DoesNotContain(p, game.Clubs.SelectMany(c => c.Players)));
 
             if (active)
                 SignFreeAgents(game);
@@ -226,9 +226,9 @@ public class SquadLifecycleTests
         Assert.True(ages.Count(a => a >= 38) <= ages.Length / 10, "zu viele alte Spieler");
         foreach (var club in computer)
             Assert.InRange(club.Players.Average(p => p.Age), 21.0, 33.0); // Spieler bleiben bis 42
-        Assert.NotEmpty(game.RetiredPlayers);
+        Assert.NotEmpty(game.Transfers.RetiredPlayers);
         Assert.True(known.Count > startPlayers.Length, "keine Neuzugänge aus Talenten");
-        Assert.Contains(startPlayers, p => p.Age >= 32 && game.RetiredPlayers.Contains(p));
+        Assert.Contains(startPlayers, p => p.Age >= 32 && game.Transfers.RetiredPlayers.Contains(p));
         if (active)
         {
             // Der Markt ist zum Saisonstart oft leer – U4 verwirft Angebote, U5 lässt
@@ -248,8 +248,8 @@ public class SquadLifecycleTests
 
     // Auch der Spielerpool gehört dazu – beim Saisonwechsel tauscht er Spieler mit den Computerkadern.
     private static IEnumerable<Player> AllPlayers(GameState game) =>
-        game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
-            .Concat(game.TransferMarket.PoolPlayers);
+        game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)
+            .Concat(game.Transfers.TransferMarket.PoolPlayers);
 
     /// <summary>Aktiver Manager: nimmt jedes Verlängerungsangebot zur Forderung an.</summary>
     internal static void ExtendOffers(GameState game)
@@ -264,34 +264,34 @@ public class SquadLifecycleTests
     {
         var manager = game.Managers[0];
         while (OwnClub(game).Players.Count < 20
-               && game.TransferMarket.Listings.FirstOrDefault(l => l.IsFreeAgent) is { } listing)
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, 0, loan: false));
+               && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.IsFreeAgent) is { } listing)
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, 0, loan: false));
         // Vertragslose anderer Vereine stehen nicht mehr auf der Liste (0x494EF); der aktive Manager kauft dann
         // Poolspieler bis 30 Jahre (Poolspieler altern im Original ohne Laufbahnende, 0x274A7) über 130 % des Listenpreises
         // (immer angenommen, 0x4991D).
         while (OwnClub(game).Players.Count < 20
-               && game.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 30) is { } pool)
+               && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 30) is { } pool)
         {
             manager.Money = Math.Max(manager.Money, pool.Price * 2);
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, pool, pool.Price * 135 / 100, loan: false));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, pool, pool.Price * 135 / 100, loan: false));
             pool.Player.ContractYears = 2; // wie die Startverträge; die Ankündigungsprobe bleibt bei den übrigen Spielern
         }
         // Ob genug Poolspieler bis 30 auf der Liste stehen, hängt am Zufall des Listenwechsels; mit dem
         // geänderten Verlauf (Play-offs ohne Manager über den schnellen Weg) fehlten nach sechs Wechseln (Seed 3) Spieler.
         // Dann auch Poolspieler bis 32 kaufen (Altersgrenze 36 der Probe) – Vorbedingung ist ein voller Kader des aktiven Managers.
         while (OwnClub(game).Players.Count < 20
-               && game.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 32) is { } older)
+               && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 32) is { } older)
         {
             manager.Money = Math.Max(manager.Money, older.Price * 2);
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, older, older.Price * 135 / 100, loan: false));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, older, older.Price * 135 / 100, loan: false));
             older.Player.ContractYears = 2;
         }
         // Poolspieler enden nun bei Alter > random(37, 42); fehlt auch dann ein Spieler bis 32, kommen ältere in Frage.
         while (OwnClub(game).Players.Count < 20
-               && game.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 42) is { } oldest)
+               && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 42) is { } oldest)
         {
             manager.Money = Math.Max(manager.Money, oldest.Price * 2);
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, oldest, oldest.Price * 135 / 100, loan: false));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, oldest, oldest.Price * 135 / 100, loan: false));
             oldest.Player.ContractYears = 2;
         }
     }

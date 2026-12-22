@@ -68,7 +68,7 @@ public class LoanFieldPerPartnerTests
         {
             var manager = game.Managers[m];
             Assert.Equal(game.Statistics.TotalDebts(manager), OriginalDebtsThirds(records, m, 2) / 3);
-            Assert.Equal(game.TransferAccount(manager).Assets - game.DepotValue(manager), OriginalClaimsThirds(records, m) / 3);
+            Assert.Equal(game.Transfers.TransferAccount(manager).Assets - game.DepotValue(manager), OriginalClaimsThirds(records, m) / 3);
         }
         Assert.Equal(130_000, game.Statistics.TotalDebts(a));
         Assert.Equal(0, game.Statistics.TotalDebts(b));
@@ -92,6 +92,6 @@ public class LoanFieldPerPartnerTests
         Assert.Equal((0, 1, 50_000L), (pair.Lender, pair.Borrower, pair.Amount));
         Assert.Equal(0, game.Statistics.TotalDebts(a));
         Assert.Equal(50_000, game.Statistics.TotalDebts(b));
-        Assert.Equal(50_000, game.TransferAccount(a).Assets - game.DepotValue(a));
+        Assert.Equal(50_000, game.Transfers.TransferAccount(a).Assets - game.DepotValue(a));
     }
 }

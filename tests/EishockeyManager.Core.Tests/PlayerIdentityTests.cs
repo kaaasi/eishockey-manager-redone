@@ -20,8 +20,8 @@ public class PlayerIdentityTests
         Assert.Equal(Enumerable.Range(1, players.Length), players.Select(p => p.Id));
         // Danach die Plätze des Spielerpools in Indexreihenfolge, ohne die Plätze des Managerkaders,
         // deren Spieler schon eine ID aus dem Kader haben (Datei 0x5B0BB–0x5B2BE, Kader im Pool).
-        var own = game.TransferMarket.Pool.Where(s => s.Player.Id > players.Length).ToArray();
-        Assert.Equal(TransferPoolRules.Size - 1 - game.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken), own.Length);
+        var own = game.Transfers.TransferMarket.Pool.Where(s => s.Player.Id > players.Length).ToArray();
+        Assert.Equal(TransferPoolRules.Size - 1 - game.Transfers.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken), own.Length);
         Assert.Equal(Enumerable.Range(players.Length + 1, own.Length), own.Select(s => s.Player.Id));
         Assert.Equal(players.Length + own.Length + 1, game.NextPlayerId);
         Assert.Empty(game.ValidatePlayerIdentity());
@@ -98,7 +98,7 @@ public class PlayerIdentityTests
         RngTwinProbeTests.Run(game, active, Check);
         Assert.True(checks > 100, "zu wenige Prüfungen");
         Assert.True(talents > 0, "keine neuen Spieler in vier Saisons");
-        Assert.NotEmpty(game.RetiredPlayers);
+        Assert.NotEmpty(game.Transfers.RetiredPlayers);
 
         void Check(GameState g)
         {

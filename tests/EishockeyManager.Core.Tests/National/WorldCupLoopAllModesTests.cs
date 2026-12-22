@@ -44,7 +44,7 @@ public class WorldCupLoopAllModesTests
         private static Window Snapshot(GameState game) => new(
             [.. game.Managers.Select(m => game.Finance(m).Book.Current(FinanceCategory.Training))],
             [.. game.Managers.Select(m => game.PrepareTraining(m).CostPerTrainingDay)],
-            [.. game.TransferMarket.Listings.Select(l => l.Player)],
+            [.. game.Transfers.TransferMarket.Listings.Select(l => l.Player)],
             LeagueTeamValues(game));
 
         public long[] TrainingDelta(GameState game) =>
@@ -163,8 +163,8 @@ public class WorldCupLoopAllModesTests
         // Markt-Verfall wie im Original vor dem Menü des 14. April, also vor diesem Fenster; danach (ohne WM-Spiele)
         // keins mehr. Gegenprobe: Takt nach dem Halt → je ein Training und ein Verfall im Fenster.
         Assert.All(before.TrainingDelta(game), d => Assert.Equal(0, d));
-        Assert.Equal(before.Listings, game.TransferMarket.Listings.Select(l => l.Player));
-        Assert.Empty(game.TransferMarket.Bids);
+        Assert.Equal(before.Listings, game.Transfers.TransferMarket.Listings.Select(l => l.Player));
+        Assert.Empty(game.Transfers.TransferMarket.Bids);
         Assert.True(end.FormsCleared); // keine Wanderung bis vor den 29. April (Saisonwechsel, Datei 0x56448)
         Assert.Equal(0, injured.InjuredGames);
         Assert.Equal(strains, ListingStrains(game)); // kein Markt-Verfall 0x071BB ohne WM-Spiele
@@ -199,7 +199,7 @@ public class WorldCupLoopAllModesTests
         // → [−4, −1], 4.
         Assert.Equal([-3 * before.TrainingCost[0], 0], before.TrainingDelta(game));
         Assert.Equal(Decayed(strains, 3), ListingStrains(game));
-        Assert.Equal(before.Listings, game.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel
+        Assert.Equal(before.Listings, game.Transfers.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel
         Assert.True(end.FormsCleared); // Die eine Wanderung (Tag 216) liegt vor dem Halt; 29. April: Saisonwechsel
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
         Assert.NotNull(game.WorldCup!.Winner);
@@ -364,12 +364,12 @@ public class WorldCupLoopAllModesTests
     // ---- Tageszähler 0x3B7, Markt-Verfall, Heilung, Talentsuche ------------------------------
 
     /// <summary>Belastung (Kaderplatz +0x13) der Marktspieler in Listenreihenfolge.</summary>
-    private static int[] ListingStrains(GameState game) => [.. game.TransferMarket.Listings.Select(l => l.Player.Strain)];
+    private static int[] ListingStrains(GameState game) => [.. game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain)];
 
     /// <summary>Belastung der Marktspieler setzen: der erste 60 (fällt einmal auf 50, dann nicht mehr), die übrigen 120.</summary>
     private static int[] SetListingStrains(GameState game)
     {
-        var listings = game.TransferMarket.Listings;
+        var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 2, "zu wenige Marktspieler");
         for (var i = 0; i < listings.Count; i++)
             listings[i].Player.Strain = i == 0 ? 60 : 120;
@@ -411,7 +411,7 @@ public class WorldCupLoopAllModesTests
         }
         Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
         Assert.Equal(216, game.CurrentDay);
-        var players = game.TransferMarket.Listings.Select(l => l.Player).ToList();
+        var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
         var strains = SetListingStrains(game);
         var seen = new Dictionary<int, int[]>();
         var skippedBefore = new Dictionary<int, int>();
@@ -440,7 +440,7 @@ public class WorldCupLoopAllModesTests
         Assert.Equal(Decayed(strains, 1 - skippedBefore[218]), seen[218]); // FILE18 → FILE48
         Assert.Equal(Decayed(strains, 2 - skippedBefore[230]), seen[230]); // FILE19 → FILE20
         Assert.Equal(Decayed(strains, 3 - skipped.Count), ListingStrains(game));
-        Assert.Equal(players, game.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel 0x494EF
+        Assert.Equal(players, game.Transfers.TransferMarket.Listings.Select(l => l.Player)); // kein Listenwechsel 0x494EF
     }
 
     /// <summary>
@@ -455,7 +455,7 @@ public class WorldCupLoopAllModesTests
         var game = GameModeTests.Create(7, false, true, 2);
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         game.Continue(); // Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38)
-        var listings = game.TransferMarket.Listings;
+        var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 3, "zu wenige Marktspieler");
         for (var i = 0; i < listings.Count; i++)
             listings[i].Player.Strain = i < 3 ? 57 + i : 120;

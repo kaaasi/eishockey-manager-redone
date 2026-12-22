@@ -235,7 +235,7 @@ public sealed partial class GameState
             return;
         DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (GameState.AutoLineupResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
-            TransferMarket.ListChangeTurn(this);
+            Transfers.TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
         var halt = events switch
         {

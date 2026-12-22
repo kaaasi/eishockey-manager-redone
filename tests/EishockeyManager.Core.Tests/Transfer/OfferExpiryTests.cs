@@ -80,20 +80,20 @@ public class OfferExpiryTests
         var game = TestGames.Create();
         var manager = game.ActiveManager;
         var player = OwnClub(game).Players.First(q => q.Role == PlayerRole.Forward);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        var listing = game.TransferMarket.ListingOf(player)!;
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        var listing = game.Transfers.TransferMarket.ListingOf(player)!;
 
         // Zeitleiste: Angebotswurf und Gebotsverfall je Markt-Platz am Takttag (GameState.DailyRunMarket, Datei 0x07215–0x0726A).
         TransferBid? first = null;
         TestSeason.RunUntil(game, () =>
         {
-            first ??= game.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing);
-            return first is not null && !game.TransferMarket.Bids.Contains(first);
+            first ??= game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing);
+            return first is not null && !game.Transfers.TransferMarket.Bids.Contains(first);
         });
 
         Assert.NotNull(first);
-        Assert.Contains(listing, game.TransferMarket.Listings);
-        Assert.DoesNotContain(first, game.TransferMarket.Bids);
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
+        Assert.DoesNotContain(first, game.Transfers.TransferMarket.Bids);
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public class OfferExpiryTests
         SquadLifecycleTests.PlaySeason(game);
         game.StartNextSeason();
 
-        Assert.Contains(old, game.RetiredPlayers);
+        Assert.Contains(old, game.Transfers.RetiredPlayers);
         Assert.DoesNotContain(old, club.Players);
         Assert.Equal(defenders, club.Players.Count(p => p.Role == PlayerRole.Defender));
         Assert.Contains(club.Players, p => !others.Contains(p) && p.Role == PlayerRole.Defender && p.Age is >= 18 and <= 25);
@@ -186,7 +186,7 @@ public class OfferExpiryTests
                 foreach (var role in Enum.GetValues<PlayerRole>())
                     Assert.True(club.Players.Count(p => p.Role == role) >= SquadRules.MinimumOf(role));
             }
-            Assert.All(game.TransferMarket.FreeAgents, p => Assert.InRange(p.Age, PlayerFactory.TalentMinAge, 42));
+            Assert.All(game.Transfers.TransferMarket.FreeAgents, p => Assert.InRange(p.Age, PlayerFactory.TalentMinAge, 42));
         }
         Assert.True(olderThan36 > 0, "Kein Computerspieler über 36 gesehen: Grenze weiter 33–37?");
     }

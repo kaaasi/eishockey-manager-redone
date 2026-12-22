@@ -21,7 +21,7 @@ public class SquadDetailRulesTests
         var club = game.Clubs.First(c => c.Index < MatchEngine.FirstForeignClub
             && !game.Managers.Any(m => m.ClubIndex == c.Index) && c.Players.Count(p => p.Role == PlayerRole.Goalkeeper) >= 2);
         var goalies = club.Players.Where(p => p.Role == PlayerRole.Goalkeeper).ToList();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var inPool = goalies.OrderBy(p => PoolIndex(market, p)).ToList();
         // Der Aufgestellte (hier: ein anderer als der erste im Pool) darf nicht bevorzugt werden.
         var other = goalies.First(p => !ReferenceEquals(p, inPool[0]));

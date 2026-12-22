@@ -39,15 +39,27 @@ public abstract class GameModule
 
 public sealed partial class GameState
 {
-    public GameState() => Statistics = new StatisticsModule(this);
+    public GameState()
+    {
+        Statistics = new StatisticsModule(this);
+        Transfers = new TransferModule(this);
+    }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
     public StatisticsModule Statistics { get; }
+    public TransferModule Transfers { get; }
 }
 
 public sealed partial class StatisticsModule : GameModule
 {
     internal StatisticsModule(GameState game) : base(game)
+    {
+    }
+}
+
+public sealed partial class TransferModule : GameModule
+{
+    internal TransferModule(GameState game) : base(game)
     {
     }
 }

@@ -411,7 +411,7 @@ public sealed partial class TransferMarket
 
     /// <summary>Namen, die außerhalb des Pools vergeben sind: Kader, Vertragslose, Laufbahnende.</summary>
     private HashSet<string> HeldNames(GameState game) =>
-        game.Clubs.SelectMany(c => c.Players).Concat(FreeAgents).Concat(game.RetiredPlayers)
+        game.Clubs.SelectMany(c => c.Players).Concat(FreeAgents).Concat(game.Transfers.RetiredPlayers)
             .Where(p => SlotOf(p) is null).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Datenbankname auf (Verein, Kaderplatz), der noch nicht außerhalb des Pools vergeben ist; sonst null (leerer Platz).</summary>
@@ -811,7 +811,7 @@ public sealed partial class TransferMarket
 
     /// <summary>
     /// Saisonwechsel des Pools. [ORIGINAL] Saisonende 0x274A7: Alter +0x14 aller Poolplätze + 1; danach Laufbahnende und
-    /// Neuanlage im selben Platz (<see cref="GameState.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
+    /// Neuanlage im selben Platz (<see cref="TransferModule.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
     /// (Originaltreue; Verjüngung beim Umbenennen ist als Erweiterung nach v1.0 vorgemerkt,
     /// <c>docs/anforderungen/zusatzfunktionen.md</c>); Datei 0x56467/0x56470: neue Namen der freien Plätze (Art 0, dann Art 1).
     /// [REMAKE] Vergebene Plätze, deren Spieler nicht mehr in einem Managerkader steht, bekommen einen neuen Spieler mit den
@@ -862,9 +862,9 @@ public sealed partial class TransferMarket
         if (!game.WorldOnly)
             for (var turn = 0; turn < game.Managers.Count; turn++)
                 foreach (var slot in _pool)
-                    game.RenewAgedPoolPlayer(slot, turn);
+                    game.Transfers.RenewAgedPoolPlayer(slot, turn);
         // [ORIGINAL] Verhandlungen (Datei 0x27B64 ff.) nach der Poolschleife und vor den neuen Namen (0x56467).
-        game.ResolveRenewalsWithoutScreen();
+        game.Transfers.ResolveRenewalsWithoutScreen();
         Rename(game, nationals: true, random, HeldNames(game), exchange: true);
         Rename(game, nationals: false, random, HeldNames(game), exchange: true); // nach dem Tausch neu bestimmt
     }
@@ -911,7 +911,7 @@ public sealed partial class TransferMarket
     /// <summary>Spieler eines vergebenen Platzes ist nirgends mehr im Spiel (Vertragsende im Managerkader).</summary>
     private bool IsLost(GameState game, Player player) =>
         !game.Clubs.Any(c => c.Players.Contains(player)) && !_freeAgents.Any(l => ReferenceEquals(l.Player, player))
-        && !game.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
+        && !game.Transfers.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
         && !_listings.Any(l => ReferenceEquals(l.Player, player));
 
     /// <summary>

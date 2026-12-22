@@ -31,7 +31,7 @@ public sealed partial class GameState
         var indexOf = PoolIndices();
         // [ORIGINAL] Satz 0 ist leer bis auf Besitzer 6 (FILE01).
         pool[0x1A] = 6;
-        foreach (var slot in TransferMarket.Pool)
+        foreach (var slot in Transfers.TransferMarket.Pool)
         {
             if (slot.Index is < 1 or >= TransferPoolRules.Size)
                 continue;
@@ -49,7 +49,7 @@ public sealed partial class GameState
                 WritePoolStatistics(pool, slot.Index, slot.Player);
         }
 
-        var marketTwins = TransferMarket.Pool
+        var marketTwins = Transfers.TransferMarket.Pool
             .Where(s => s.Owner == PoolOwner.Market && indexOf.Any(e => e.Value == s.Index && !ReferenceEquals(e.Key, s.Player)))
             .Select(s => s.Index).ToHashSet();
         // Kader von Satz 0 auch im Modus „nur Weltkugel“ (Gegenstück zum Import, Rundreise FILE18–FILE20, FILE47–FILE49A).
@@ -77,7 +77,7 @@ public sealed partial class GameState
 
         // Transfermarkt: Satz 4 in Listenfolge (+0x0F Poolindex, Werte, +0x1A Sperre, +0x2C Preis).
         var k = 0;
-        foreach (var listing in TransferMarket.Listings)
+        foreach (var listing in Transfers.TransferMarket.Listings)
         {
             if (k >= OriginalSaveGame.SquadSlotsPerManager)
                 break;
@@ -97,7 +97,7 @@ public sealed partial class GameState
         }
         // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, Transfer.MarketResidue.cs).
         for (; k <= TransferMarket.LastMarketSlot; k++)
-            TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
+            Transfers.TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
                 OriginalSaveGame.SquadSlotLength));
     }
 
@@ -119,7 +119,7 @@ public sealed partial class GameState
         }
         s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
         // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
-        if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
+        if (listing.Seller is not null && Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
         {
             s[0x09] |= 0x80;
             s[0x16] = (byte)slotOf[bid.Buyer.Index];
@@ -152,14 +152,14 @@ public sealed partial class GameState
     private Dictionary<Player, int> PoolIndices()
     {
         var map = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in TransferMarket.Pool)
+        foreach (var slot in Transfers.TransferMarket.Pool)
             if (slot.Index is >= 1 and < TransferPoolRules.Size)
                 map.TryAdd(slot.Player, slot.Index);
         var managed = Managers.Select(m => m.ClubIndex).ToHashSet();
         foreach (var club in managed.Select(i => Clubs[i]))
             foreach (var p in club.Players.Where(p => !map.ContainsKey(p)))
             {
-                var twin = TransferMarket.Pool.FirstOrDefault(s => s.Owner != PoolOwner.Taken && s.Player.Name == p.Name
+                var twin = Transfers.TransferMarket.Pool.FirstOrDefault(s => s.Owner != PoolOwner.Taken && s.Player.Name == p.Name
                                                                    && s.Player.Role == p.Role && s.Index < TransferPoolRules.Size);
                 if (twin is not null && !map.Any(e => e.Value == twin.Index && club.Players.Contains(e.Key)))
                     map[p] = twin.Index;
@@ -192,13 +192,13 @@ public sealed partial class GameState
     {
         for (var m = 0; m < Managers.Count; m++)
             if (Clubs[Managers[m].ClubIndex].Players.Contains(player)
-                || TransferMarket.Listings.Any(l => l.Player == player && l.Seller == Managers[m]))
+                || Transfers.TransferMarket.Listings.Any(l => l.Player == player && l.Seller == Managers[m]))
                 return m;
         return null;
     }
 
     private Club? ClubOf(Player player) => Clubs.FirstOrDefault(c => c.Players.Contains(player))
-        ?? TransferMarket.Listings.FirstOrDefault(l => l.Player == player && l.Seller is not null)?.From;
+        ?? Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Player == player && l.Seller is not null)?.From;
 
     private static void WritePoolEntry(byte[] pool, int index, Player p, byte owner, int clubSlot, Dictionary<string, byte[]> names)
     {

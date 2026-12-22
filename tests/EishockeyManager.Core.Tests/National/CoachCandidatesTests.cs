@@ -28,15 +28,15 @@ public class CoachCandidatesTests
     {
         var game = GameModeTests.Create(3, true, true, 2);
         game.AppointNationalCoach(game.Managers[0]);
-        var last = game.TransferMarket.PoolLayout.LeagueLast;
-        var expected = game.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last && !s.Player.IsForeigner)
+        var last = game.Transfers.TransferMarket.PoolLayout.LeagueLast;
+        var expected = game.Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last && !s.Player.IsForeigner)
             .OrderBy(s => s.Index).Select(s => s.Player).ToList();
         var candidates = game.NationalCandidates();
         Assert.Equal(expected, candidates.Select(c => c.Player).Take(expected.Count));
         Assert.All(candidates, c => Assert.False(c.Player.IsForeigner));
         // Computerkader ohne Poolplatz stehen nicht zur Wahl.
         var computer = game.Clubs.Where(c => c.League is not null && game.Managers.All(m => m.ClubIndex != c.Index))
-            .SelectMany(c => c.Players).First(p => !p.IsForeigner && game.TransferMarket.Pool.All(s => s.Player != p));
+            .SelectMany(c => c.Players).First(p => !p.IsForeigner && game.Transfers.TransferMarket.Pool.All(s => s.Player != p));
         Assert.DoesNotContain(candidates, c => c.Player == computer);
     }
 

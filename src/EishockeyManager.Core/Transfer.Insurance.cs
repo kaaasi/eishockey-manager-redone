@@ -5,7 +5,7 @@ namespace EishockeyManager.Core;
 /// Prämie und Abschluss: <see cref="Player.InsurancePremium"/>, <see cref="Contracts.InsuranceOffer"/>,
 /// <see cref="Contracts.ApplyInsurance"/>.
 /// </summary>
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// Zahlung der Versicherung für einen verletzten Spieler eines Managers und Meldung. [ORIGINAL] Datei 0x7089–0x7168:
@@ -23,9 +23,9 @@ public sealed partial class GameState
         if (p.InsurancePremiumThirds <= 0)
             return 0;
         var thirds = (long)p.InsurancePremiumThirds * (careerEnd ? Contracts.CareerEndPayoutFactor : Contracts.InjuryPayoutFactor);
-        BookThirds(manager, FinanceCategory.Versicherung, thirds);
+        _game.BookThirds(manager, FinanceCategory.Versicherung, thirds);
         var amount = FinanceRules.ToMarks(thirds);
-        Notify(manager, InsuranceMessage(p, amount, careerEnd));
+        _game.Notify(manager, InsuranceMessage(p, amount, careerEnd));
         return amount;
     }
 
@@ -34,6 +34,6 @@ public sealed partial class GameState
     {
         ArgumentNullException.ThrowIfNull(p);
         return [p.Name + (careerEnd ? " ist invalide." : " ist verletzt."),
-            "Ein Fall für die Versicherung: Sie zahlt Ihnen " + FormatMoney(amount)];
+            "Ein Fall für die Versicherung: Sie zahlt Ihnen " + GameState.FormatMoney(amount)];
     }
 }

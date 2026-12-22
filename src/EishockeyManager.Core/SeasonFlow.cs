@@ -601,7 +601,7 @@ public sealed partial class GameState
         OnNewSeasonTeam();
         // Tag 0 vor dem ersten Menü – mit Verhandlungen aus der Oberfläche erst nach diesen
         // (StartNextSeasonWithRenewals, dann ReturnToFirstActiveManager), weil der Tageswechsel offene Verhandlungen beendet.
-        if (!s_deferRenewals)
+        if (!TransferModule.s_deferRenewals)
             OpenStartDay();
     }
 

@@ -62,7 +62,7 @@ public class SeasonEndLoanReturnTests
         donor.RemovePlayer(p);
         PlayerFactory.Join(club, p, 1, loan: true, new PlayerLoan(donor, 3, 4_321, false), managerSquad: true);
         FinishSeason(game);
-        var poolBefore = game.TransferMarket.FreeAgents.Contains(p);
+        var poolBefore = game.Transfers.TransferMarket.FreeAgents.Contains(p);
         Assert.False(poolBefore);
 
         game.StartNextSeason();
@@ -74,7 +74,7 @@ public class SeasonEndLoanReturnTests
         // Auffüllen der Computervereine (Kader-KI) zieht ihn wegen des Alters nicht; eine Rückkehr in den Kader des
         // Computervereins (auch mit Vertrag 0) ist damit rot.
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(p));
-        Assert.Single(game.TransferMarket.FreeAgents, q => q == p);
+        Assert.Single(game.Transfers.TransferMarket.FreeAgents, q => q == p);
         Assert.Equal((0, 0, false), (p.ContractYears, p.MonthlySalary, p.Insured));
     }
 
@@ -113,14 +113,14 @@ public class SeasonEndLoanReturnTests
         var p = Lend(origin, borrower, PlayerRole.Forward, years: 1, salary: 12_345, premium: 0);
         FinishSeason(game);
 
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
 
         Assert.Contains(p, origin.Players);
-        Assert.True(GameState.IsRenewalPending(p));
-        Assert.Contains(p, game.PendingRenewals(game.Managers[0]));
-        Assert.DoesNotContain(p, game.PendingRenewals(game.Managers[1]));
-        Assert.Equal(Math.Max(Contracts.MinSalary, game.RenewalSalaryThirds(game.Managers[0], p) / 3), p.MonthlySalary);
-        Assert.Equal(12_345, game.SalaryBeforeRenewal(p));
+        Assert.True(TransferModule.IsRenewalPending(p));
+        Assert.Contains(p, game.Transfers.PendingRenewals(game.Managers[0]));
+        Assert.DoesNotContain(p, game.Transfers.PendingRenewals(game.Managers[1]));
+        Assert.Equal(Math.Max(Contracts.MinSalary, game.Transfers.RenewalSalaryThirds(game.Managers[0], p) / 3), p.MonthlySalary);
+        Assert.Equal(12_345, game.Transfers.SalaryBeforeRenewal(p));
     }
 
     /// <summary>Ohne Oberfläche endet die Verhandlung wie „Abbruch“: der Rückkehrer geht gegen Ablöse an den Verleiher.</summary>
@@ -150,8 +150,8 @@ public class SeasonEndLoanReturnTests
     [Fact]
     public void SeasonEndNumbers_File44To46()
     {
-        Assert.Equal(3 * 19_152, GameState.RenewalSalaryThirds(3 * 16_800, 33));
-        Assert.Equal(155_500, GameState.RenewalCompensation(3 * 311_000L));
+        Assert.Equal(3 * 19_152, TransferModule.RenewalSalaryThirds(3 * 16_800, 33));
+        Assert.Equal(155_500, TransferModule.RenewalCompensation(3 * 311_000L));
         Assert.Equal(0, GameState.Premium(League.Bundesliga, 10));
         Assert.Equal(100_000, GameState.SeasonPremium(League.Bundesliga, 10, [SeasonEvent.TopScorer]));
     }
@@ -170,13 +170,13 @@ public class SeasonEndLoanReturnTests
         p.Notice = ContractNotice.None;
         var before = p.MonthlySalary;
 
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
 
         Assert.Equal(33, p.Age);
-        Assert.True(GameState.IsRenewalPending(p));
+        Assert.True(TransferModule.IsRenewalPending(p));
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         Assert.Equal(Math.Max(Contracts.MinSalary, value * 114 / 100 / 3), p.MonthlySalary);
-        Assert.Equal(before, game.SalaryBeforeRenewal(p));
+        Assert.Equal(before, game.Transfers.SalaryBeforeRenewal(p));
     }
 
     /// <summary>
@@ -225,16 +225,16 @@ public class SeasonEndLoanReturnTests
         Assert.True(p.PurchasePrice > 0); // Spielstart: Wert(Preis) / 3 (Datei 0x29EB4)
         p.PurchasePrice = 316_000;
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
 
-        var listing = game.TransferMarket.ListingOf(p)!;
+        var listing = game.Transfers.TransferMarket.ListingOf(p)!;
         Assert.Equal(316_000, listing.Price);
         Assert.Equal(105_333, listing.LoanFee);
 
         var q = defenders[^2];
         q.PurchasePrice = 0;
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, q));
-        Assert.Equal(TransferMarket.Price(q), game.TransferMarket.ListingOf(q)!.Price);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, q));
+        Assert.Equal(TransferMarket.Price(q), game.Transfers.TransferMarket.ListingOf(q)!.Price);
     }
 
     /// <summary>
@@ -278,7 +278,7 @@ public class SeasonEndLoanReturnTests
             foreach (var club in new[] { origin, borrower })
                 Assert.Equal(Enumerable.Range(1, club.Players.Count), club.Players.Select(q => q.Number));
             foreach (var p in keep)
-                Assert.True(origin.Players.Contains(p) || game.RetiredPlayers.Contains(p), $"Saison {season}: {p.Name} fehlt");
+                Assert.True(origin.Players.Contains(p) || game.Transfers.RetiredPlayers.Contains(p), $"Saison {season}: {p.Name} fehlt");
             Assert.All(game.Managers, m => Assert.False(m.Dismissed));
         }
     }

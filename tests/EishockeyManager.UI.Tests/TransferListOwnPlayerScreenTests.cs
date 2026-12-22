@@ -42,14 +42,14 @@ public class TransferListOwnPlayerScreenTests
         var (game, screen, player) = Open();
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
         Assert.DoesNotContain(player, TeamUi.Rows(club));
-        var i = game.TransferMarket.Listings.ToList().FindIndex(l => l.Player == player);
+        var i = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Player == player);
 
         Click(screen, TransferScreen.EntryBuy(i));
 
         Assert.Null(screen.Dialog);
-        Assert.Null(game.TransferMarket.ListingOf(player));
+        Assert.Null(game.Transfers.TransferMarket.ListingOf(player));
         Assert.Contains(player, club.Players);
     }
 
@@ -58,15 +58,15 @@ public class TransferListOwnPlayerScreenTests
     {
         var (game, screen, player) = Open();
         var manager = game.Managers[0];
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        for (var d = 0; game.TransferMarket.Bids.Count == 0 && d < 500 && game.Phase == SeasonPhase.Running; d++)
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        for (var d = 0; game.Transfers.TransferMarket.Bids.Count == 0 && d < 500 && game.Phase == SeasonPhase.Running; d++)
             game.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)
-        Assert.NotEmpty(game.TransferMarket.Bids);
-        var i = game.TransferMarket.Listings.ToList().FindIndex(l => l.Player == player);
+        Assert.NotEmpty(game.Transfers.TransferMarket.Bids);
+        var i = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Player == player);
 
         Click(screen, TransferScreen.EntryBuy(i));
 
         Assert.Equal(TransferDialog.DialogKind.Bid, screen.Dialog?.Kind);
-        Assert.NotNull(game.TransferMarket.ListingOf(player));
+        Assert.NotNull(game.Transfers.TransferMarket.ListingOf(player));
     }
 }

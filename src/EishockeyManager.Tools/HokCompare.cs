@@ -232,7 +232,7 @@ public static class HokCompare
             yield return new HokCompareEntry($"Invariante.SpieleJeVerein[{league}]", "Invariante.SpieleJeVerein",
                 $"{games.Min()}–{games.Max()}");
         }
-        var pool = game.TransferMarket.PoolPlayers.ToList();
+        var pool = game.Transfers.TransferMarket.PoolPlayers.ToList();
         yield return new HokCompareEntry("Invariante.PoolSpieler", "Invariante.PoolSpieler", pool.Count.ToString(CultureInfo.InvariantCulture));
         foreach (var (name, value) in new (string, Func<Player, int>)[]
                  { ("Talent", p => p.Talent), ("Technique", p => p.Technique), ("Condition", p => p.Condition) })

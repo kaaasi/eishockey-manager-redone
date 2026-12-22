@@ -18,7 +18,7 @@ public class LoanSalaryTests
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count >= TransferMarket.MaxSquad)
             club.Players.RemoveAt(club.Players.Count - 1);
-        var listing = game.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
         return (game, manager, club, listing);
     }
 
@@ -38,7 +38,7 @@ public class LoanSalaryTests
         long thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
         Assert.True(thirds > 0);
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Bid(game, manager, listing, fee, loan: true, out _));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Bid(game, manager, listing, fee, loan: true, out _));
 
         // Geprüft werden Spanne und Formel; den einen Wurf und seine Stelle im Strom prüfen die beiden folgenden Tests.
         Assert.True(p.OnLoan);
@@ -105,7 +105,7 @@ public class LoanSalaryTests
         {
             var (game, manager, _, listing) = Market(seed);
             var p = listing.Player;
-            if (game.TransferMarket.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _) != TransferResult.Accepted)
+            if (game.Transfers.TransferMarket.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _) != TransferResult.Accepted)
                 continue;
             if (p.MonthlySalary != Contracts.Demand(p))
                 differs++;
@@ -126,7 +126,7 @@ public class LoanSalaryTests
         var game = TestGames.Create(21);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var loans = 0;
         for (var change = 0; change < 4; change++)
         {

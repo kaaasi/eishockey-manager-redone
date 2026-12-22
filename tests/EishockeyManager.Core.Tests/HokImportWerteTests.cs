@@ -26,7 +26,7 @@ public sealed class HokImportWerteTests
     {
         var (save, game) = Import(file);
         var squad = save.Block("5DC3");
-        var byPlayer = game.TransferMarket.Listings.Where(l => l.FromPool).ToDictionary(l => l.Player);
+        var byPlayer = game.Transfers.TransferMarket.Listings.Where(l => l.FromPool).ToDictionary(l => l.Player);
         var checkedSlots = 0;
         for (var k = 0; k < OriginalSaveGame.SquadSlotsPerManager; k++)
         {
@@ -35,7 +35,7 @@ public sealed class HokImportWerteTests
             int index = s[0x0F];
             if (index == 0 || OriginalImport.PoolEntry(save, index)[0x1A] != OriginalImport.PoolOwnerMarket)
                 continue;
-            var player = game.TransferMarket.Pool[index - 1].Player;
+            var player = game.Transfers.TransferMarket.Pool[index - 1].Player;
             Assert.True(byPlayer.ContainsKey(player), $"{file} Marktplatz {k}: kein Angebot");
             Assert.True(s[0x0B] is 0 or 0xFF, $"{file} Marktplatz {k}: +0x0B = {s[0x0B]}");
             Assert.Equal(0, player.ContractYears);
@@ -54,7 +54,7 @@ public sealed class HokImportWerteTests
     public void Import_File05_Daffner_SalaryAsOnMarket()
     {
         var (_, game) = Import("FILE05.HOK");
-        var daffner = game.TransferMarket.Listings.Single(l => l.Player.Name == "DAFFNER").Player;
+        var daffner = game.Transfers.TransferMarket.Listings.Single(l => l.Player.Name == "DAFFNER").Player;
         Assert.Equal(9_900, daffner.MonthlySalary);
         Assert.Equal(0, daffner.ContractYears);
         var (_, bought) = Import("FILE07.HOK");
@@ -94,7 +94,7 @@ public sealed class HokImportWerteTests
                 int index = s[0x0F];
                 if (index == 0 || OriginalImport.PoolEntry(save, index)[0x18] != 0)
                     continue;
-                var keeper = game.TransferMarket.Pool[index - 1].Player;
+                var keeper = game.Transfers.TransferMarket.Pool[index - 1].Player;
                 if (!club.Players.Contains(keeper))
                     continue; // nur auf dem Markt-Platz (A380)
                 Assert.Equal(s[0x03], keeper.GoalsAgainst);
@@ -118,7 +118,7 @@ public sealed class HokImportWerteTests
         int expected = squad[at + 0x03];
         squad[at + 0x04] = 5;
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), Seed);
-        var keeper = game.TransferMarket.Pool[squad[at + 0x0F] - 1].Player;
+        var keeper = game.Transfers.TransferMarket.Pool[squad[at + 0x0F] - 1].Player;
         Assert.Equal(expected, keeper.GoalsAgainst);
         Assert.Equal(0, keeper.CupGoals);
     }

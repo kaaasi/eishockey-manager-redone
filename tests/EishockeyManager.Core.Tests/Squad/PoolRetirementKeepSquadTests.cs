@@ -19,8 +19,8 @@ public class PoolRetirementKeepSquadTests
     public void FreePoolSlotAtAge60_RetiresAndGetsYoungSuccessorInSameSlot(int seed)
     {
         var game = TestGames.Create(seed);
-        bool InAnySquad(Player p) => game.Clubs.Any(c => c.Players.Contains(p)) || game.TransferMarket.FreeAgents.Contains(p);
-        var slots = game.TransferMarket.Pool
+        bool InAnySquad(Player p) => game.Clubs.Any(c => c.Players.Contains(p)) || game.Transfers.TransferMarket.FreeAgents.Contains(p);
+        var slots = game.Transfers.TransferMarket.Pool
             .Where(s => s.Owner == PoolOwner.Free && !InAnySquad(s.Player))
             .Take(10).ToList();
         Assert.Equal(10, slots.Count);
@@ -38,12 +38,12 @@ public class PoolRetirementKeepSquadTests
         foreach (var slot in slots)
         {
             var (old, role) = before[slot];
-            Assert.Contains(old, game.RetiredPlayers);
+            Assert.Contains(old, game.Transfers.RetiredPlayers);
             Assert.NotSame(old, slot.Player);
             Assert.Equal(role, slot.Player.Role);
             Assert.InRange(slot.Player.Age, 18, 25);
             Assert.False(InAnySquad(slot.Player));
-            Assert.Contains(slot, game.TransferMarket.Pool);
+            Assert.Contains(slot, game.Transfers.TransferMarket.Pool);
         }
     }
 

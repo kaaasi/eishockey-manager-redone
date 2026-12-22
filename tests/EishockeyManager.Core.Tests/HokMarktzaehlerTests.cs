@@ -47,9 +47,9 @@ public sealed class HokMarktzaehlerTests
             game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var counted = 0;
-        foreach (var listing in game.TransferMarket.Listings.Where(l => l.FromPool))
+        foreach (var listing in game.Transfers.TransferMarket.Listings.Where(l => l.FromPool))
         {
-            var k = game.TransferMarket.Listings.ToList().IndexOf(listing);
+            var k = game.Transfers.TransferMarket.Listings.ToList().IndexOf(listing);
             var slot = OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, k);
             Assert.Equal(listing.SlotGames, slot[0x06]);
             Assert.Equal(listing.Player.Games, OriginalImport.PoolEntry(exported, slot[0x0F])[0x1C]);
@@ -74,7 +74,7 @@ public sealed class HokMarktzaehlerTests
         for (var d = 0; d < 7; d++)
             game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
-        var listings = game.TransferMarket.Listings.ToList();
+        var listings = game.Transfers.TransferMarket.Listings.ToList();
         Assert.Contains(listings, l => l.FromPool && l.Player.Games > 0);
         for (var k = 0; k < listings.Count; k++)
         {

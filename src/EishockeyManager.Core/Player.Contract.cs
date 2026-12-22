@@ -47,7 +47,7 @@ public sealed partial class Player
     /// <summary>
     /// Versicherungsprämie in Drittel-DM je Monat ([ORIGINAL] Kaderplatz +0x30); 0 = nicht versichert. Im Verhandlungsfenster
     /// Wert(Gehalt) / 2 (Datei 0x4AA9C, <see cref="Contracts.InsuranceOffer"/>); monatlich mit den Gehältern abgerechnet
-    /// (0x3E8DC); Leistung bei Verletzungen <see cref="GameState.PayInsurance"/>.
+    /// (0x3E8DC); Leistung bei Verletzungen <see cref="TransferModule.PayInsurance"/>.
     /// </summary>
     public int InsurancePremiumThirds { get; internal set; }
 
@@ -94,7 +94,7 @@ public sealed partial class Player
 
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
-    /// (<see cref="GameState.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="GameState.OpenUnsolicitedOffer"/>).
+    /// (<see cref="TransferModule.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="TransferModule.OpenUnsolicitedOffer"/>).
     /// Der Verein bleibt als <see cref="OfferClubResidue"/> stehen (Player.OfferResidue.cs).
     /// </summary>
     public Club? UnsolicitedOffer
@@ -151,9 +151,9 @@ public sealed partial class GameState
 
         // Die Jugend am Saisonende ist schon im Kader (am 29. April in FinishSeason, Ereignissymbol 9;
         // SeasonFlow.SeasonEndYouth.cs) und altert und zählt hier mit allen Kaderplätzen herunter (Datei 0x274A7, 0x27500).
-        AgeFreeAgents();
+        Transfers.AgeFreeAgents();
         if (!WorldOnly)
-            TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketContract.cs)
+            Transfers.TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketContract.cs)
         // A091/A380: Die nicht verkauften eigenen Spieler von der Transferliste sind schon zurück (OnNewSeasonManager, vor dem
         // Löschen der Saisonzähler) und altern hier wie alle Kaderspieler.
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen.
@@ -200,7 +200,7 @@ public sealed partial class GameState
                     player.MonthlySalary = 0;
                     player.Insured = false;
                     player.InsuranceLocked = false;
-                    TransferMarket.Release(loan.Origin, player);
+                    Transfers.TransferMarket.Release(loan.Origin, player);
                     continue;
                 }
                 owner = loan.Origin;
@@ -211,8 +211,8 @@ public sealed partial class GameState
             if (!managed.Contains(owner.Index))
             {
                 // Kader-KI statt der Überbrückung „Computervereine verlängern immer“ aus Welle B.
-                ComputerContractDecision(owner, club, player);
-                if (RetiredPlayers.Contains(player))
+                Transfers.ComputerContractDecision(owner, club, player);
+                if (Transfers.RetiredPlayers.Contains(player))
                     continue;
             }
             else if (player.ContractYears == 0 && notice == ContractNotice.Retiring)
@@ -231,7 +231,7 @@ public sealed partial class GameState
             {
                 // Ohne Oberfläche endet die Verhandlung wie „Abbruch“, aber erst nach der Poolschleife
                 // (ResolveRenewalsWithoutScreen).
-                BeginRenewal(renewer, player);
+                Transfers.BeginRenewal(renewer, player);
                 continue;
             }
             if (owner != club)
@@ -242,7 +242,7 @@ public sealed partial class GameState
                 player.MonthlySalary = 0;
                 player.Insured = false;
                 player.InsuranceLocked = false;
-                TransferMarket.Release(owner, player);
+                Transfers.TransferMarket.Release(owner, player);
             }
         }
         // Erst nach allen Abgängen Nummern vergeben, unabhängig von der Vereinsreihenfolge.
@@ -255,7 +255,7 @@ public sealed partial class GameState
                 player.MonthlySalary = 0;
                 player.Insured = false;
                 player.InsuranceLocked = false;
-                TransferMarket.Release(owner, player);
+                Transfers.TransferMarket.Release(owner, player);
                 continue;
             }
             // Stammvertrag erhalten; Join würde ihn überschreiben. [ORIGINAL] Rückkehr zu einem Managerverein über
@@ -270,21 +270,21 @@ public sealed partial class GameState
             // 0x27B64), also auch für den Rückkehrer mit Laufzeit 0.
             if (renewers.TryGetValue(owner.Index, out var renewer))
             {
-                BeginRenewal(renewer, player); // ohne Oberfläche „Abbruch“ nach der Poolschleife
+                Transfers.BeginRenewal(renewer, player); // ohne Oberfläche „Abbruch“ nach der Poolschleife
                 continue;
             }
             owner.RemovePlayer(player);
             player.MonthlySalary = 0;
             player.Insured = false;
             player.InsuranceLocked = false;
-            TransferMarket.Release(owner, player);
+            Transfers.TransferMarket.Release(owner, player);
         }
-        RefillComputerSquads(before);
-        LimitFreeAgents();
+        Transfers.RefillComputerSquads(before);
+        Transfers.LimitFreeAgents();
         CleanLineups();
-        TransferMarket.StartSeason(this);
-        RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
-        ResolveRenewalsWithoutScreen(); // Rückfall, falls die Poolschleife nicht lief (leerer Pool); sonst nichts mehr offen
+        Transfers.TransferMarket.StartSeason(this);
+        Transfers.RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
+        Transfers.ResolveRenewalsWithoutScreen(); // Rückfall, falls die Poolschleife nicht lief (leerer Pool); sonst nichts mehr offen
     }
 }
 
@@ -367,7 +367,7 @@ public static class Contracts
 
     /// <summary>
     /// Gehalt bei Spielbeginn für Kaderplätze der Computervereine: die Forderung des Spielers. Kaderplätze der Manager bekommen
-    /// danach <see cref="ValueSalary"/> (<see cref="GameState.ApplyStartSalaries"/>).
+    /// danach <see cref="ValueSalary"/> (<see cref="TransferModule.ApplyStartSalaries"/>).
     /// </summary>
     public static int BaseSalary(Player p, RandomSource random) => Demand(p);
 
@@ -520,7 +520,7 @@ public static class Contracts
             return NegotiationResult.Loaned;
         if (p.Notice == ContractNotice.Retiring)
             return NegotiationResult.Retiring;
-        if (p.Notice == ContractNotice.Refused || p.NegotiationLock > 0 && !game.AfterSeasonEnd)
+        if (p.Notice == ContractNotice.Refused || p.NegotiationLock > 0 && !game.Transfers.AfterSeasonEnd)
             return NegotiationResult.NotWilling;
         return null;
     }
@@ -563,8 +563,8 @@ public static class Contracts
         // Torhüter/Abwehr/Sturm, Kauf nach Spielerart einsortiert Datei 0x42D55 (Stürmer hinten FILE07), Verkauf rückt
         // auf FILE26 Datei 0x425B6, Saisonwechsel unverändert FILE22/FILE23: Platz 3 = DOLL p23 in beiden).
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
-        return ContractRules.DemandThirds(value, game.ContractTurnFactor, game.ContractSeasonRemaining, years,
-            game.AfterSeasonEnd, age, currentSalaryThirds);
+        return ContractRules.DemandThirds(value, game.Transfers.ContractTurnFactor, game.Transfers.ContractSeasonRemaining, years,
+            game.Transfers.AfterSeasonEnd, age, currentSalaryThirds);
     }
 
     /// <summary>
@@ -629,7 +629,7 @@ public static class Contracts
         // auf jedem Level sofort in den Kaderplatz; „Mach' ich!“ vergleicht danach mit diesen Werten (0x4ABD1–0x4AC75).
         // [ORIGINAL] 0x4AD3E→0x4AD54: Bei Ablehnung und Abbruch stellt das Original die beim Öffnen gesicherten Werte zurück
         // (0x4A239–0x4A25F) – das Remake ändert den Spieler dann gar nicht.
-        if (game.AfterSeasonEnd && years != 0)
+        if (game.Transfers.AfterSeasonEnd && years != 0)
             (current, currentSalaryThirds) =
                 (years, ComputedDemandThirds(game, manager, p, years, currentSalaryThirds, purchase));
         var result = Decide(game, manager, p, current, currentSalaryThirds, years, fieldThirds, demandFilled, purchase);
@@ -643,7 +643,7 @@ public static class Contracts
     /// </summary>
     /// <remarks>[ORIGINAL] Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf (Datei 0x0767A–0x076E3, Transfer.Squads.cs); das Angebot gilt nur, solange
     /// der Spieler im letzten Vertragsjahr ist. Am Saisonende (Laufzeit 0, Angebot 1 Jahr) ist es das Angebot +0x18 = 101 des
-    /// Originals (Datei 0x27D15, <see cref="GameState.IsRenewalPending"/>).</remarks>
+    /// Originals (Datei 0x27D15, <see cref="TransferModule.IsRenewalPending"/>).</remarks>
     public static int CurrentYears(Player p) =>
         p.Notice == ContractNotice.Offered && p.ContractYears <= 1 ? p.NoticeYears : p.ContractYears;
 
@@ -662,8 +662,8 @@ public static class Contracts
         if (accept)
             return NegotiationResult.Accepted;
         var value = SalaryThirds(game, manager, p, purchase);
-        return ContractRules.Accepts(current, currentSalaryThirds, y, s, value, game.ContractSeasonRemaining,
-            game.AfterSeasonEnd, p.Age, game.OriginalRandom)
+        return ContractRules.Accepts(current, currentSalaryThirds, y, s, value, game.Transfers.ContractSeasonRemaining,
+            game.Transfers.AfterSeasonEnd, p.Age, game.OriginalRandom)
             ? NegotiationResult.Accepted
             : NegotiationResult.NotInterested;
     }

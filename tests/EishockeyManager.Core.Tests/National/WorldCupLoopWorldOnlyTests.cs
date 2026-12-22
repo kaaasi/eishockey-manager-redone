@@ -118,22 +118,22 @@ public class WorldCupLoopWorldOnlyTests
         {
             var game = CreateWorldOnly(seed);
             Appoint(game);
-            foreach (var listing in game.TransferMarket.Listings)
+            foreach (var listing in game.Transfers.TransferMarket.Listings)
                 listing.Player.Strain = 150;
             while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             {
                 var day = game.CurrentDay;
-                var before = game.TransferMarket.Listings.Select(l => l.Player.Strain).ToList();
-                var listed = game.TransferMarket.Listings.Select(l => l.Player).ToList();
+                var before = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).ToList();
+                var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
                 if (game.NationalTurn && game.NationalCoach is { Squad.Count: 0 })
                     game.AutoNominate();
                 game.Continue();
                 if (game.CurrentDay != day + 1 || !SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup)
                     || !MatchEngine.IsDriftDay(game.Counter(day)))
                     continue;
-                Assert.Equal(listed, game.TransferMarket.Listings.Select(l => l.Player));
-                var decayed = game.TransferMarket.Listings.Select(l => l.Player.Strain).SequenceEqual(before.Select(s => s - 10));
-                var unchanged = game.TransferMarket.Listings.Select(l => l.Player.Strain).SequenceEqual(before);
+                Assert.Equal(listed, game.Transfers.TransferMarket.Listings.Select(l => l.Player));
+                var decayed = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).SequenceEqual(before.Select(s => s - 10));
+                var unchanged = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).SequenceEqual(before);
                 if (game.WorldCupLastPenaltyCoachDay == day)
                 {
                     Assert.True(unchanged, $"Startwert {seed}, Tag {day}: Verfall trotz letzter Strafe beim eigenen Land");
@@ -157,7 +157,7 @@ public class WorldCupLoopWorldOnlyTests
     public void MarketDecay_HasNoFloor()
     {
         var game = CreateWorldOnly(seed: 7);
-        var listings = game.TransferMarket.Listings;
+        var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 3, "zu wenige Marktspieler");
         for (var i = 0; i < 3; i++)
             listings[i].Player.Strain = 57 + i;

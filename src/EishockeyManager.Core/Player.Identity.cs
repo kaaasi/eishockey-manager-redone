@@ -33,7 +33,7 @@ public sealed partial class GameState
         foreach (var club in Clubs)
             foreach (var player in club.Players)
                 AssignPlayerId(player);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Player.Id == 0)) // Spielerpool; ohne Managerkader
+        foreach (var slot in Transfers.TransferMarket.Pool.Where(s => s.Player.Id == 0)) // Spielerpool; ohne Managerkader
             AssignPlayerId(slot.Player);
     }
 
@@ -42,8 +42,8 @@ public sealed partial class GameState
     /// auf der Transferliste außerhalb des Kaders (A380).
     /// </summary>
     public IEnumerable<Player> AllPlayers =>
-        Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents).Concat(RetiredPlayers)
-            .Concat(TransferMarket.PoolPlayers).Concat(TransferMarket.ListedOutsideSquads(this));
+        Clubs.SelectMany(c => c.Players).Concat(Transfers.TransferMarket.FreeAgents).Concat(Transfers.RetiredPlayers)
+            .Concat(Transfers.TransferMarket.PoolPlayers).Concat(Transfers.TransferMarket.ListedOutsideSquads(this));
 
     /// <summary>Spieler zur ID oder null.</summary>
     public Player? FindPlayer(int id) => id <= 0 ? null : AllPlayers.FirstOrDefault(p => p.Id == id);
@@ -85,16 +85,16 @@ public sealed partial class GameState
             }
         }
 
-        foreach (var listing in TransferMarket.Listings.Where(l => !known.Contains(l.Player)))
+        foreach (var listing in Transfers.TransferMarket.Listings.Where(l => !known.Contains(l.Player)))
             problems.Add($"Transfermarkt: {listing.Player.Name} (ID {listing.Player.Id}) fehlt im Spielstand.");
-        foreach (var bid in TransferMarket.Bids.Where(b => !TransferMarket.Listings.Contains(b.Listing)))
+        foreach (var bid in Transfers.TransferMarket.Bids.Where(b => !Transfers.TransferMarket.Listings.Contains(b.Listing)))
             problems.Add($"Gebot auf {bid.Listing.Player.Name} (ID {bid.Listing.Player.Id}) ohne Angebot.");
         if (NationalCoach is { } coach)
         {
             // A412: Der Kaderplatz des Satzes 5 ist ein eigener Spieler mit eigener ID, sein Spieler im
             // Verein/Pool muss im Spielstand stehen. Ein vergebener Poolplatz ohne Kader (Vertragsende im Managerkader, Verkauf an einen
             // Computerverein: PoolOwner.Taken, Transfer.KeepLostSlot) bleibt Kandidat, wie im Original (Pool 1 … 0xB3, A020).
-            var pooled = new HashSet<Player>(TransferMarket.Pool.Select(slot => slot.Player), ReferenceEqualityComparer.Instance);
+            var pooled = new HashSet<Player>(Transfers.TransferMarket.Pool.Select(slot => slot.Player), ReferenceEqualityComparer.Instance);
             foreach (var member in coach.Squad.Where(m => !known.Contains(m.Source) && !pooled.Contains(m.Source)))
                 problems.Add($"Nationalkader: {member.Source.Name} (ID {member.Source.Id}) fehlt im Spielstand.");
             foreach (var member in coach.Squad.Where(m => m.Player != m.Source))

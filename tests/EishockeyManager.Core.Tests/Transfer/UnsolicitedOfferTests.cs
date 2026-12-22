@@ -98,22 +98,22 @@ public class UnsolicitedOfferTests
         Assert.Contains(game.Inbox(manager), m => m.Lines.Any(l => l.Contains("interessiert")));
 
         var money = manager.Money;
-        var offer = game.OpenUnsolicitedOffer(manager, offered);
+        var offer = game.Transfers.OpenUnsolicitedOffer(manager, offered);
         Assert.NotNull(offer);
         Assert.Null(offered.UnsolicitedOffer); // Bit 0x40 ist mit dem Anklicken weg
-        Assert.Null(game.OpenUnsolicitedOffer(manager, offered));
+        Assert.Null(game.Transfers.OpenUnsolicitedOffer(manager, offered));
         Assert.Equal(0, offer.Amount % 100);
         Assert.True(offer.Amount > 0);
 
-        Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(offer));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(offer));
         Assert.Equal(money + offer.Amount, manager.Money);
         Assert.DoesNotContain(offered, club.Players);
         Assert.False(club.Lineup.Contains(offered));
         if (buyer.Index < UnsolicitedOfferRules.FirstForeignClub)
             Assert.Contains(offered, buyer.Players);
         else
-            Assert.Contains(offered, game.TransferMarket.FreeAgents);
-        Assert.Equal(TransferResult.Impossible, game.AcceptUnsolicitedOffer(offer));
+            Assert.Contains(offered, game.Transfers.TransferMarket.FreeAgents);
+        Assert.Equal(TransferResult.Impossible, game.Transfers.AcceptUnsolicitedOffer(offer));
     }
 
     /// <summary>„Behalten“: das Angebot ist mit dem Anklicken verfallen, der Spieler bleibt, kein Geld.</summary>
@@ -123,7 +123,7 @@ public class UnsolicitedOfferTests
         var (game, offered) = PlayUntilOffer(8);
         var manager = game.Managers.First(m => game.Clubs[m.ClubIndex].Players.Contains(offered));
         var money = manager.Money;
-        Assert.NotNull(game.OpenUnsolicitedOffer(manager, offered));
+        Assert.NotNull(game.Transfers.OpenUnsolicitedOffer(manager, offered));
         Assert.Equal(money, manager.Money);
         Assert.Contains(offered, game.Clubs[manager.ClubIndex].Players);
         Assert.Null(offered.UnsolicitedOffer);
@@ -179,9 +179,9 @@ public class UnsolicitedOfferTests
                     {
                         Assert.False(p.OnLoan);
                         offers++;
-                        var offer = game.OpenUnsolicitedOffer(manager, p)!;
+                        var offer = game.Transfers.OpenUnsolicitedOffer(manager, p)!;
                         if (active && club.Players.Count > 18)
-                            Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(offer));
+                            Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(offer));
                     }
                 }
                 game.Continue();

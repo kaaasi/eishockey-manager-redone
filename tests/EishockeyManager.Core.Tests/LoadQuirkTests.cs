@@ -108,7 +108,7 @@ public class LoadQuirkTests
         var national = game.NationalCoach?.Squad.Select(m => m.Player).ToHashSet() ?? [];
         var player = game.Clubs[game.Managers[0].ClubIndex].Players.First(p => p.InjuredGames == 0 && !national.Contains(p));
         player.InjuredGames = 20;
-        var listed = game.TransferMarket.Listings.Select(l => l.Player).ToList();
+        var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
         Assert.NotEmpty(listed);
         foreach (var p in listed)
             p.Strain = 99;

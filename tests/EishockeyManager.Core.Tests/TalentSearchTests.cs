@@ -140,7 +140,7 @@ public class TalentSearchTests
         var club = game.Clubs[me.ClubIndex];
         for (var i = 0; i < 40; i++)
         {
-            var free = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Player).ToHashSet();
+            var free = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Player).ToHashSet();
             Assert.NotEmpty(free);
             var poolTalent = free.ToDictionary(p => p, p => (p.Name, p.Talent, p.Role));
 
@@ -149,7 +149,7 @@ public class TalentSearchTests
             Assert.NotNull(talent);
             Assert.Contains(talent, free);
             Assert.Equal(poolTalent[talent], (talent.Name, talent.Talent, talent.Role));
-            var slot = Assert.Single(game.TransferMarket.Pool, s => s.Player == talent);
+            var slot = Assert.Single(game.Transfers.TransferMarket.Pool, s => s.Player == talent);
             Assert.Equal(PoolOwner.Taken, slot.Owner);
             Assert.Equal(club.Index, slot.Club);
             Assert.Contains(talent, club.Players);

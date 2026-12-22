@@ -95,12 +95,12 @@ public static partial class FinanceRules
 
     /// <summary>Wie <see cref="MonthlyWages(GameState, Club)"/> in Drittel-DM.</summary>
     public static long MonthlyWagesThirds(GameState game, Club club) =>
-        MonthlyWagesThirds(club) + game.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.MonthlySalaryThirds);
+        MonthlyWagesThirds(club) + game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.MonthlySalaryThirds);
 
     /// <summary>Monatliche Versicherungsprämien wie <see cref="MonthlyWages(GameState, Club)"/> (Kaderplätze und eigene Markt-Plätze).</summary>
     public static long MonthlyInsurance(GameState game, Club club) => ToMarks(MonthlyInsuranceThirds(game, club));
 
     /// <summary>Wie <see cref="MonthlyInsurance(GameState, Club)"/> in Drittel-DM.</summary>
     public static long MonthlyInsuranceThirds(GameState game, Club club) =>
-        MonthlyInsuranceThirds(club) + game.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.InsurancePremiumThirds);
+        MonthlyInsuranceThirds(club) + game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Sum(l => (long)l.Player.InsurancePremiumThirds);
 }

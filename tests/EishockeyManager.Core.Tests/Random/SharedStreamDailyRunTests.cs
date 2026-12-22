@@ -36,19 +36,19 @@ public class SharedStreamDailyRunTests
         // Platz random(0, 3) (Datei 0x07215, vor der Prüfung des Gebots Datei 0x07227) („zieht nichts“ ist widerlegt,
         // docs/archiv/analyse/re-abweichungen.md T03). Die Probe rechnet den Verfallswurf je Platz mit.
         var plain = Copy(game.OriginalRandom);
-        foreach (var _ in twin.TransferMarket.Listings)
+        foreach (var _ in twin.Transfers.TransferMarket.Listings)
             TransferRules.Random16(plain, 0, 3);
         twin.DailyRunMarket(day, twin.Managers[0]);
         Assert.Equal(plain.Capture(), twin.OriginalRandom.Capture());
 
-        var locked = game.TransferMarket.Listings.Take(3).ToList();
+        var locked = game.Transfers.TransferMarket.Listings.Take(3).ToList();
         Assert.Equal(3, locked.Count);
         foreach (var listing in locked)
             listing.RejectedBy = 0x81;
-        var contract = game.ComputerSquadRandom.Capture();
+        var contract = game.Transfers.ComputerSquadRandom.Capture();
         var sim = Copy(game.OriginalRandom);
         var expected = new List<int>();
-        foreach (var listing in game.TransferMarket.Listings)
+        foreach (var listing in game.Transfers.TransferMarket.Listings)
         {
             if (locked.Contains(listing))
                 expected.Add(TransferRules.Random16(sim, 0, 2) == 0 ? 0x80 : 0x81);
@@ -63,9 +63,9 @@ public class SharedStreamDailyRunTests
         foreach (var listing in locked)
             listing.RejectedBy = 0x81;
         for (var run = 0; run < 40; run++)
-            game.AnnounceContractEnds(day, manager);
+            game.Transfers.AnnounceContractEnds(day, manager);
         Assert.All(locked, l => Assert.Equal(0x81, l.RejectedBy));
-        Assert.Equal(contract, game.ComputerSquadRandom.Capture());
+        Assert.Equal(contract, game.Transfers.ComputerSquadRandom.Capture());
     }
 
     /// <summary>
@@ -108,12 +108,12 @@ public class SharedStreamDailyRunTests
 
         game.DrawContractTurnFactor();
 
-        Assert.Equal(expected, game.ContractTurnFactor);
+        Assert.Equal(expected, game.Transfers.ContractTurnFactor);
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
 
         _ = game.OnMainMenu(game.Managers[0], isReturn: false);
         _ = game.OnMainMenu(game.Managers[0], isReturn: true);
-        Assert.Equal(expected, game.ContractTurnFactor);
+        Assert.Equal(expected, game.Transfers.ContractTurnFactor);
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
     }
 }

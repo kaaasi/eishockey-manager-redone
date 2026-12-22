@@ -15,14 +15,14 @@ public class LifecycleRegressionTests
         var season = game.Season;
         var ages = game.Clubs.SelectMany(c => c.Players).Select(p => p.Age).ToArray();
         var leagues = game.Clubs.Select(c => c.League).ToArray();
-        var listings = game.TransferMarket.Listings.ToArray();
+        var listings = game.Transfers.TransferMarket.Listings.ToArray();
         var money = game.ActiveManager.Money;
         Assert.Throws<InvalidOperationException>(() => game.StartNextSeason());
         Assert.Equal(season, game.Season);
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
         Assert.Equal(ages, game.Clubs.SelectMany(c => c.Players).Select(p => p.Age));
         Assert.Equal(leagues, game.Clubs.Select(c => c.League));
-        Assert.Equal(listings, game.TransferMarket.Listings);
+        Assert.Equal(listings, game.Transfers.TransferMarket.Listings);
         Assert.Equal(money, game.ActiveManager.Money);
     }
 
@@ -37,16 +37,16 @@ public class LifecycleRegressionTests
         {
             game = TestGames.Create(seed);
             FinishSeason(game);
-            if (game.TransferMarket.Listings.Count < TransferMarket.MaxListings)
+            if (game.Transfers.TransferMarket.Listings.Count < TransferMarket.MaxListings)
                 break;
         }
         var bid = TransferTransactionRegressionTests.CreateBid(game);
         game.StartNextSeason();
-        Assert.DoesNotContain(bid.Listing, game.TransferMarket.Listings);
-        Assert.Empty(game.TransferMarket.Bids);
+        Assert.DoesNotContain(bid.Listing, game.Transfers.TransferMarket.Listings);
+        Assert.Empty(game.Transfers.TransferMarket.Bids);
         var money = game.ActiveManager.Money;
         var players = game.Clubs[game.ActiveManager.ClubIndex].Players.ToArray();
-        game.TransferMarket.Accept(game, bid);
+        game.Transfers.TransferMarket.Accept(game, bid);
         Assert.Equal(money, game.ActiveManager.Money);
         Assert.Equal(players, game.Clubs[game.ActiveManager.ClubIndex].Players);
     }
@@ -63,10 +63,10 @@ public class LifecycleRegressionTests
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         player.ContractYears = 1;
         game.StartNextSeason();
-        Assert.DoesNotContain(player, game.TransferMarket.FreeAgents);
+        Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(player, game.AllPlayers);
         Assert.DoesNotContain(player, club.Players);
-        Assert.DoesNotContain(game.TransferMarket.Listings, l => l.Player == player);
+        Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => l.Player == player);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class LifecycleRegressionTests
     {
         var game = TestGames.Create();
         FinishSeason(game);
-        var listing = game.TransferMarket.Listings.First();
+        var listing = game.Transfers.TransferMarket.Listings.First();
         var origin = listing.From;
         var player = listing.Player;
         player.Age = 27;
@@ -134,7 +134,7 @@ public class LifecycleRegressionTests
         player.Insured = true;
         var borrower = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
+            game.Transfers.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         borrower.Lineup.Assign(new LineupSlot(0, player.Role, 0), player);
 
         game.StartNextSeason();
@@ -150,7 +150,7 @@ public class LifecycleRegressionTests
         Assert.DoesNotContain(player, borrower.Lineup.Players);
         Assert.DoesNotContain(player, origin.Players);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player));
-        Assert.Single(game.TransferMarket.FreeAgents, q => q == player);
+        Assert.Single(game.Transfers.TransferMarket.FreeAgents, q => q == player);
         Assert.Single(game.AllPlayers, p => p == player);
     }
 }

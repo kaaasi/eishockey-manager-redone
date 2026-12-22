@@ -42,7 +42,7 @@ public class AddManagerTests
         Assert.Equal(10, club.Players.Count(p => p.Role == PlayerRole.Defender));
         Assert.Equal(13, club.Players.Count(p => p.Role == PlayerRole.Forward));
         var start = SquadSetup.StartBase(League.Bundesliga, StartStrength.Mittelfeld);
-        var pool = game.TransferMarket.Pool;
+        var pool = game.Transfers.TransferMarket.Pool;
         foreach (var p in club.Players)
         {
             var slot = Assert.Single(pool, s => ReferenceEquals(s.Player, p));
@@ -133,13 +133,13 @@ public class AddManagerTests
     public void AddManager_RemovesMarketSlotsOfTheClub()
     {
         var game = MidSeason();
-        var club = game.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !game.IsClubManaged(l.From.Index)
+        var club = game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !game.IsClubManaged(l.From.Index)
             && l.From.Index < NewGame.SelectableClubs)?.From;
         Assert.NotNull(club);
 
         game.AddManager(Newcomer(club.Index));
 
-        Assert.DoesNotContain(game.TransferMarket.Listings, l => l.From == club);
+        Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => l.From == club);
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class AddManagerTests
         var squad = game.Clubs[added.ClubIndex].Players;
         Assert.InRange(squad.Count, 18, 29);
         Assert.All(squad, p => Assert.Empty(PlayerFactory.Validate(game.Clubs[added.ClubIndex], p)));
-        var pooled = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
+        var pooled = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
         Assert.All(squad.Where(p => !p.OnLoan), p => Assert.Contains(p, pooled));
         Assert.Equal(2, game.History[^1].Managers.Count);
     }

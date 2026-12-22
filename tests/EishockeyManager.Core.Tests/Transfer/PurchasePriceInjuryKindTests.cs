@@ -47,7 +47,7 @@ public class PurchasePriceInjuryKindTests
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
         var offer = listing.Price * 2;
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, offer, loan: false));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: false));
         Assert.Contains(p, club.Players);
         Assert.Equal(offer, p.PurchasePrice);
     }
@@ -59,7 +59,7 @@ public class PurchasePriceInjuryKindTests
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
         var fee = listing.LoanFee * 2;
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Bid(game, manager, listing, fee, loan: true, out _));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Bid(game, manager, listing, fee, loan: true, out _));
         Assert.Contains(p, club.Players);
         Assert.True(p.OnLoan);
         Assert.Equal(fee, p.PurchasePrice);
@@ -175,12 +175,12 @@ public class PurchasePriceInjuryKindTests
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
                 if (active && !boughtThisSeason && game.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
-                    && game.TransferMarket.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null
+                    && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null
                         && l.From.Index != manager.ClubIndex) is { } listing)
                 {
                     var p = listing.Player;
                     var offer = listing.Price * 2;
-                    if (game.TransferMarket.Buy(game, manager, listing, offer, loan: false) == TransferResult.Accepted)
+                    if (game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: false) == TransferResult.Accepted)
                     {
                         Assert.Equal(offer, p.PurchasePrice);
                         prices[p] = offer;
@@ -210,7 +210,7 @@ public class PurchasePriceInjuryKindTests
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count >= TransferMarket.MaxSquad)
             club.Players.RemoveAt(club.Players.Count - 1);
-        var listing = game.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
         return (game, manager, club, listing);
     }
 

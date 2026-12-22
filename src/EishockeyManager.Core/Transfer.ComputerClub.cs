@@ -74,7 +74,7 @@ public sealed partial class TransferMarket
     /// Nach dem Abzug des Kaufpreises: Zuschuss würfeln, wenn der Spieler vom Computermarkt kam. [ORIGINAL] Datei
     /// 0x47A00–0x47A34: nicht bei eigenem Spieler und nicht beim Kauf von einem anderen Manager (Rückfrage 0x4774E), auch
     /// bei einer Leihe. [APPROX] Vertragslose wie Marktspieler (im Original stehen sie in derselben Liste). Das Angebot ist
-    /// kein Spielstandsfeld: es geht an den Aufrufer, die Oberfläche fragt sofort (<see cref="GameState.AcceptSponsorSubsidy"/>);
+    /// kein Spielstandsfeld: es geht an den Aufrufer, die Oberfläche fragt sofort (<see cref="TransferModule.AcceptSponsorSubsidy"/>);
     /// Aufrufer ohne Frage verwerfen es wie „Lieber nicht.“.
     /// </summary>
     private static SponsorSubsidyOffer? RollSponsorSubsidy(GameState game, TransferListing listing, Manager manager, long paid)
@@ -87,7 +87,7 @@ public sealed partial class TransferMarket
     }
 }
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// „Aber immer!“ auf die Frage nach dem Sponsorzuschuss. [ORIGINAL] Datei 0x064AD: Konto + Z.
@@ -97,8 +97,8 @@ public sealed partial class GameState
     public void AcceptSponsorSubsidy(SponsorSubsidyOffer offer)
     {
         ArgumentNullException.ThrowIfNull(offer);
-        if (Managers.Contains(offer.Manager) && offer.Amount > 0)
-            Book(offer.Manager, FinanceCategory.Transfers, offer.Amount);
+        if (_game.Managers.Contains(offer.Manager) && offer.Amount > 0)
+            _game.Book(offer.Manager, FinanceCategory.Transfers, offer.Amount);
     }
 
     /// <summary>
@@ -112,6 +112,6 @@ public sealed partial class GameState
     {
         if (buyer.TeamValues is not { } values)
             return;
-        buyer.TeamValues = ComputerClubTransferRules.StrengthenBuyer(values, buyer.Strength, player.Strength, OriginalRandom);
+        buyer.TeamValues = ComputerClubTransferRules.StrengthenBuyer(values, buyer.Strength, player.Strength, _game.OriginalRandom);
     }
 }

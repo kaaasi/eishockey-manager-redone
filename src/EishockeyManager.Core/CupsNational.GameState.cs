@@ -180,13 +180,13 @@ public sealed partial class GameState
     /// </summary>
     public IReadOnlyList<NationalSquadMember> NationalCandidates()
     {
-        if (TransferMarket.Pool.Count > 0)
+        if (Transfers.TransferMarket.Pool.Count > 0)
             return PoolNationalCandidates();
         var list = new List<NationalSquadMember>();
         foreach (var club in Clubs)
             if (club.League is not null)
                 list.AddRange(club.Players.Where(p => !p.IsForeigner).Select(p => new NationalSquadMember(p, club.Index)));
-        foreach (var listing in TransferMarket.Listings)
+        foreach (var listing in Transfers.TransferMarket.Listings)
             // Poolspieler stehen in keinem Kader; ihr Platz wird beim Listen- und
             // Saisonwechsel neu vergeben, deshalb nicht nominierbar (wie bisher nur Kaderspieler und Vertragslose).
             if (!listing.FromPool && !listing.Player.IsForeigner && list.All(c => c.Player != listing.Player))
@@ -198,10 +198,10 @@ public sealed partial class GameState
     /// <summary>Kandidaten aus dem Pool (A020, siehe <see cref="NationalCandidates"/>).</summary>
     private List<NationalSquadMember> PoolNationalCandidates()
     {
-        var last = TransferMarket.PoolLayout.LeagueLast;
+        var last = Transfers.TransferMarket.PoolLayout.LeagueLast;
         var list = new List<NationalSquadMember>();
         var seen = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last).OrderBy(s => s.Index))
+        foreach (var slot in Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last).OrderBy(s => s.Index))
             if (!slot.Player.IsForeigner && seen.Add(slot.Player))
                 list.Add(new NationalSquadMember(slot.Player, (uint)slot.Club < (uint)Clubs.Count ? slot.Club : NationalTeams.Germany));
         foreach (var manager in Managers)

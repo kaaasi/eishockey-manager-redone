@@ -38,7 +38,7 @@ public sealed class HokToreMehrsaisonTests
                 return;
             var exported = OriginalSaveGame.Read(OriginalExport.Export(g, raw));
             vacantGoals = Math.Max(vacantGoals, exported.Block("far:8253")[0x1B]);
-            var listings = g.TransferMarket.Listings.ToList();
+            var listings = g.Transfers.TransferMarket.Listings.ToList();
             for (var k = 0; k < Math.Min(listings.Count, OriginalSaveGame.SquadSlotsPerManager); k++)
                 if (listings[k].FromPool)
                     Assert.True(OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, k)[0x1C..0x28].IndexOfAnyExcept((byte)0) < 0);

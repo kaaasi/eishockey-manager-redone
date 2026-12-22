@@ -19,7 +19,7 @@ public class TransferListHoverSeparatorPixelTests
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         var game = d.Host.View.Game;
-        Assert.True(game.TransferMarket.Listings.Count >= 3);
+        Assert.True(game.Transfers.TransferMarket.Listings.Count >= 3);
         const int entry = 1;
         var y = TransferScreen.FirstEntryY + TransferScreen.EntryPitch * entry;
         d.Move(250, y + 2);

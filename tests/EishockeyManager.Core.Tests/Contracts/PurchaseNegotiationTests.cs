@@ -14,7 +14,7 @@ public class PurchaseNegotiationTests
         var game = TestGames.Create(seed);
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         return (game, manager, game.Clubs[manager.ClubIndex], listing);
     }
 
@@ -30,26 +30,26 @@ public class PurchaseNegotiationTests
         var p = listing.Player;
         var from = listing.From;
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
+            game.Transfers.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
         Assert.NotNull(purchase);
         Assert.Equal(10_000_000, manager.Money);
         Assert.DoesNotContain(p, game.Clubs.SelectMany(c => c.Players)); // Poolspieler (0x494EF)
         Assert.DoesNotContain(p, club.Players);
-        Assert.Contains(listing, game.TransferMarket.Listings);
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
         Assert.Equal(Contracts.PurchaseYears, purchase.Years); // 0x42CB1: +0x0B = 1
         Assert.Equal(Contracts.ValueSalary(game, manager, p), purchase.Salary); // 0x42F11
 
         // „Mach' ich!“ mit 3 Jahren zur Forderung im Feld (0x4ABF4: angenommen ohne Zufall)
         var salary = Contracts.DemandAfterYears(game, manager, p, 3, purchase.Salary)!.Value;
         Assert.True(salary >= purchase.Salary);
-        Assert.Equal(NegotiationResult.Accepted, game.TransferMarket.Sign(game, purchase, 3, salary, insured: true, true));
+        Assert.Equal(NegotiationResult.Accepted, game.Transfers.TransferMarket.Sign(game, purchase, 3, salary, insured: true, true));
         Assert.True(p.Insured);
         Assert.Contains(p, club.Players);
         Assert.DoesNotContain(p, from.Players);
         Assert.Equal(10_000_000 - listing.Price * 2, manager.Money);
         Assert.Equal(3, p.ContractYears);
         Assert.Equal(salary, p.MonthlySalary);
-        Assert.DoesNotContain(listing, game.TransferMarket.Listings);
+        Assert.DoesNotContain(listing, game.Transfers.TransferMarket.Listings);
     }
 
     /// <summary>[ORIGINAL] 0x47874 → 0x47A3E: scheitert die Verhandlung, findet der Transfer nicht statt; der Spieler bleibt
@@ -59,12 +59,12 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
-        game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase);
+        game.Transfers.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase);
         var stream = game.OriginalRandom.Capture(); // der Wurf Datei 0x4AD3E kommt aus dem gemeinsamen Strom
-        Assert.Equal(NegotiationResult.TooLong, game.TransferMarket.Sign(game, purchase!, 5, 0, false, false));
+        Assert.Equal(NegotiationResult.TooLong, game.Transfers.TransferMarket.Sign(game, purchase!, 5, 0, false, false));
         Assert.NotEqual(stream, game.OriginalRandom.Capture());
         Assert.DoesNotContain(p, club.Players);
-        Assert.Contains(listing, game.TransferMarket.Listings);
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
         Assert.Equal(10_000_000, manager.Money);
         Assert.Equal(0, p.NegotiationLock);
         Assert.Equal(["Der Transfer", "findet nicht statt."], TransferMarket.NotTakingPlace);
@@ -76,7 +76,7 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, listing) = Market();
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out var purchase));
+            game.Transfers.TransferMarket.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out var purchase));
         Assert.Null(purchase);
         Assert.Contains(listing.Player, club.Players);
         Assert.True(listing.Player.OnLoan);
@@ -93,7 +93,7 @@ public class PurchaseNegotiationTests
         var (game, manager, club, listing) = Market(3);
         var p = listing.Player;
         var demand = Contracts.ValueSalary(game, manager, p); // Wechselgehalt Wert(Gehalt), 0x42F11
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));
         Assert.Contains(p, club.Players);
         Assert.Equal(Contracts.PurchaseYears, p.ContractYears); // 0x42CB1: +0x0B = 1
         Assert.Equal(demand, p.MonthlySalary);
@@ -136,16 +136,16 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_ExpiredContract_WaitsForNegotiation()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         Assert.Contains(p, club.Players);
-        Assert.True(GameState.IsRenewalPending(p));
-        Assert.Equal([p], game.PendingRenewals(manager));
-        Assert.True(game.AfterSeasonEnd);
+        Assert.True(TransferModule.IsRenewalPending(p));
+        Assert.Equal([p], game.Transfers.PendingRenewals(manager));
+        Assert.True(game.Transfers.AfterSeasonEnd);
         Assert.Equal(1, Contracts.CurrentYears(p));
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         Assert.Equal(value * (147 - p.Age) / 100 / 3, p.MonthlySalary);
         // A206: nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), nicht 45 → −2.
-        Assert.Equal(98, game.ContractSeasonRemaining);
+        Assert.Equal(98, game.Transfers.ContractSeasonRemaining);
     }
 
     /// <summary>[ORIGINAL] 0x27D99–0x27EDF: „Mach' ich!“ ohne Eingaben nimmt das Angebot an – 1 Jahr zum neuen Gehalt,
@@ -154,10 +154,10 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_Accept_PlayerStays()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         var salary = p.MonthlySalary;
         var money = manager.Money;
-        var (result, outcome) = game.NegotiateRenewal(manager, p, 0, 0, false, false)!.Value;
+        var (result, outcome) = game.Transfers.NegotiateRenewal(manager, p, 0, 0, false, false)!.Value;
         Assert.Equal(NegotiationResult.Accepted, result);
         Assert.True(outcome.Stays);
         Assert.Contains(p, club.Players);
@@ -165,7 +165,7 @@ public class PurchaseNegotiationTests
         Assert.Equal(salary, p.MonthlySalary);
         Assert.Equal(ContractNotice.None, p.Notice);
         Assert.Equal(money, manager.Money);
-        Assert.False(game.AfterSeasonEnd);
+        Assert.False(game.Transfers.AfterSeasonEnd);
         Assert.Equal([[p.Name, "bleibt Ihnen auch", "die nächste Saison erhalten"]], outcome.Messages);
     }
 
@@ -180,7 +180,7 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_PlayerLeaves_WithCompensation(string how)
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), manager.Level);
         var expected = (long)(value / 2) / 3;
         Assert.True(expected > 0);
@@ -190,10 +190,10 @@ public class PurchaseNegotiationTests
         switch (how)
         {
             case "cancel":
-                outcome = game.CancelRenewal(manager, p);
+                outcome = game.Transfers.CancelRenewal(manager, p);
                 break;
             case "reject":
-                var (result, o) = game.NegotiateRenewal(manager, p, 5, 0, false, false)!.Value;
+                var (result, o) = game.Transfers.NegotiateRenewal(manager, p, 5, 0, false, false)!.Value;
                 Assert.Equal(NegotiationResult.TooLong, result);
                 outcome = o;
                 break;
@@ -204,7 +204,7 @@ public class PurchaseNegotiationTests
         Assert.DoesNotContain(p, club.Players);
         // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
-        Assert.DoesNotContain(p, game.TransferMarket.FreeAgents);
+        Assert.DoesNotContain(p, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(p, game.AllPlayers);
         Assert.Equal(0, p.ContractYears);
         Assert.Equal(transfers + expected, game.Finance(manager).Book.Current(FinanceCategory.Transfers));
@@ -216,7 +216,7 @@ public class PurchaseNegotiationTests
             Assert.Equal([p.Name, "kehrt Ihrem Verein", "den Rücken..."], outcome.Messages[0]);
             Assert.Equal(["Sie erhalten eine", "Ablösesumme von", GameState.FormatMoney(expected)], outcome.Messages[1]);
         }
-        Assert.Null(game.CancelRenewal(manager, p));
+        Assert.Null(game.Transfers.CancelRenewal(manager, p));
     }
 
     /// <summary>Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>) enden ausgelaufene Verträge sofort wie „Abbruch“.</summary>
@@ -228,10 +228,10 @@ public class PurchaseNegotiationTests
         Assert.DoesNotContain(p, club.Players);
         // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
-        Assert.DoesNotContain(p, game.TransferMarket.FreeAgents);
+        Assert.DoesNotContain(p, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(p, game.AllPlayers);
         Assert.True(game.Finance(manager).Book.Current(FinanceCategory.Transfers) > 0);
-        Assert.False(game.HasPendingRenewals);
+        Assert.False(game.Transfers.HasPendingRenewals);
     }
 
     /// <summary>Verhandlung am Saisonende mit Laufzeit: Forderung nach dem Saisonende (· (152 − Alter) / 100, ohne Untergrenze).</summary>
@@ -239,12 +239,12 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_DemandAfterSeason()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
-        var expected = ContractRules.DemandThirds(value, game.ContractTurnFactor, game.ContractSeasonRemaining, 2, true, age, 0) / 3;
+        var expected = ContractRules.DemandThirds(value, game.Transfers.ContractTurnFactor, game.Transfers.ContractSeasonRemaining, 2, true, age, 0) / 3;
         Assert.Equal(expected, Contracts.DemandAfterYears(game, manager, p, 2));
-        var (result, outcome) = game.NegotiateRenewal(manager, p, 2, expected, false, demandFilled: true)!.Value;
+        var (result, outcome) = game.Transfers.NegotiateRenewal(manager, p, 2, expected, false, demandFilled: true)!.Value;
         Assert.Equal(NegotiationResult.Accepted, result);
         Assert.True(outcome.Stays);
         Assert.Equal(2, p.ContractYears);
@@ -272,15 +272,15 @@ public class PurchaseNegotiationTests
         for (var change = 0; change < 4; change++)
         {
             PlaySeason(game);
-            var before = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
+            var before = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)
                 .ToHashSet();
             var squadBefore = club.Players.Where(p => p.ContractYears <= 1 && p.Loan is null).ToHashSet();
-            game.StartNextSeasonWithRenewals();
-            foreach (var p in game.PendingRenewals(manager))
+            game.Transfers.StartNextSeasonWithRenewals();
+            foreach (var p in game.Transfers.PendingRenewals(manager))
             {
                 if (active)
                 {
-                    var (result, outcome) = game.NegotiateRenewal(manager, p, 0, 0, false, false)!.Value;
+                    var (result, outcome) = game.Transfers.NegotiateRenewal(manager, p, 0, 0, false, false)!.Value;
                     Assert.Equal(NegotiationResult.Accepted, result);
                     Assert.True(outcome.Stays);
                     renewed++;
@@ -289,13 +289,13 @@ public class PurchaseNegotiationTests
                 {
                     left++;
                     if (left % 2 == 0)
-                        Assert.False(game.CancelRenewal(manager, p)!.Stays);
+                        Assert.False(game.Transfers.CancelRenewal(manager, p)!.Stays);
                 }
             }
             game.Continue(); // offene Verhandlungen enden hier
-            Assert.False(game.HasPendingRenewals);
+            Assert.False(game.Transfers.HasPendingRenewals);
             Assert.All(club.Players, p => Assert.True(p.ContractYears > 0, $"{p.Name}: Laufzeit 0 im Kader"));
-            var all = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
+            var all = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)
                 .ToList();
             Assert.Equal(all.Count, all.Distinct().Count());
             // geändert – verloren gehen nur Spieler, die den eigenen Kader bei Vertragsende verlassen

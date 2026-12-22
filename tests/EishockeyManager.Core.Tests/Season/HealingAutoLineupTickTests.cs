@@ -25,7 +25,7 @@ public class HealingAutoLineupTickTests
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(club.ApplyAutoLineup());
         var p = club.Players.First(q => q.Role == PlayerRole.Defender && !q.OnLoan && TransferMarket.CanLeave(club, q));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         p.InjuredGames = 3;
 
         var healingTicks = 0;
@@ -34,7 +34,7 @@ public class HealingAutoLineupTickTests
             Assert.True(guard < 200, "kein Heiltag erreicht");
             var from = game.CurrentDay;
             game.Continue();
-            Assert.Contains(game.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p); // Vorbedingung: noch gelistet
+            Assert.Contains(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p); // Vorbedingung: noch gelistet
             healingTicks += DaysBetween(from, game.CurrentDay)
                 .Count(d => GameState.IsDailyRunDay(d) && PlayerInjuries.IsHealingDay(DayCounter.Of(d)));
         }

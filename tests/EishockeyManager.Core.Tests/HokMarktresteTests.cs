@@ -38,7 +38,7 @@ public sealed class HokMarktresteTests
         var (game, original, raw) = Import(file);
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var residues = 0;
-        for (var k = game.TransferMarket.Listings.Count; k <= TransferMarket.LastMarketSlot; k++)
+        for (var k = game.Transfers.TransferMarket.Listings.Count; k <= TransferMarket.LastMarketSlot; k++)
         {
             Assert.Equal(Slot(original, k), Slot(exported, k));
             if (Slot(original, k) != new string('0', 2 * Length))
@@ -55,7 +55,7 @@ public sealed class HokMarktresteTests
     public void Removal_MovesResidueForward()
     {
         var (game, original, raw) = Import("FILE41.HOK");
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         Assert.Equal(10, market.Listings.Count);
         var residue = Slot(original, 10);
         Assert.NotEqual(new string('0', 2 * Length), residue);
@@ -79,7 +79,7 @@ public sealed class HokMarktresteTests
     public void Removal_OfFullMarket_LeavesImageOfLastSlot()
     {
         var (game, _, raw) = Import("FILE41.HOK");
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => market.Offer(game, manager, p) == TransferResult.Accepted);

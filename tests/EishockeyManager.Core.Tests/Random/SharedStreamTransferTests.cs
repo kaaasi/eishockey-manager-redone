@@ -43,7 +43,7 @@ public class SharedStreamTransferTests
                 p.Notice = ContractNotice.None;
                 p.UnsolicitedOffer = null;
             }
-        var contract = game.ComputerSquadRandom.Capture();
+        var contract = game.Transfers.ComputerSquadRandom.Capture();
         var sim = Copy(game.OriginalRandom);
         var rolled = 0;
         foreach (var manager in game.Managers)
@@ -69,10 +69,10 @@ public class SharedStreamTransferTests
             }
             Assert.Equal(0, rolled); // Saat 1: kein Angebot, die Folge endet je Platz nach den Würfen oben
 
-            game.AnnounceContractEnds(game.CurrentDay, manager);
+            game.Transfers.AnnounceContractEnds(game.CurrentDay, manager);
             Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
         }
-        Assert.Equal(contract, game.ComputerSquadRandom.Capture());
+        Assert.Equal(contract, game.Transfers.ComputerSquadRandom.Capture());
     }
 
     /// <summary>
@@ -96,13 +96,13 @@ public class SharedStreamTransferTests
         for (var run = 0; run < 200 && !expired; run++)
         {
             player.UnsolicitedOffer = buyer;
-            game.RollUnsolicitedOffers(manager);
+            game.Transfers.RollUnsolicitedOffers(manager);
             Assert.Same(buyer, player.UnsolicitedOffer);
 
             var sim = Copy(game.OriginalRandom);
             R(sim, 350, 450);
             var expected = R(sim, 0, 3) == 0;
-            game.AnnounceContractEnds(game.CurrentDay, manager);
+            game.Transfers.AnnounceContractEnds(game.CurrentDay, manager);
             Assert.Equal(expected, player.UnsolicitedOffer is null);
             expired |= expected;
         }
@@ -125,10 +125,10 @@ public class SharedStreamTransferTests
         Assert.Equal((strain, twin.TrendScore, twin.TrendControl), (p.Strain, p.TrendScore, p.TrendControl));
 
         var game = Create(3);
-        var before = game.TransferMarket.Listings.Select(l => l.Player).ToHashSet();
-        for (var i = 0; i < 20 && game.TransferMarket.Listings.All(l => before.Contains(l.Player)); i++)
-            game.TransferMarket.ChangeList(game, game.OriginalRandom);
-        Assert.Contains(game.TransferMarket.Listings, l => !before.Contains(l.Player) && l.Player.TrendScore != 0);
+        var before = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToHashSet();
+        for (var i = 0; i < 20 && game.Transfers.TransferMarket.Listings.All(l => before.Contains(l.Player)); i++)
+            game.Transfers.TransferMarket.ChangeList(game, game.OriginalRandom);
+        Assert.Contains(game.Transfers.TransferMarket.Listings, l => !before.Contains(l.Player) && l.Player.TrendScore != 0);
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public class SharedStreamTransferTests
     {
         var game = Create(3, 2, 15);
         var untouched = game.OriginalRandom.Capture();
-        game.ApplyStartSalaries();
+        game.Transfers.ApplyStartSalaries();
         Assert.Equal(untouched, game.OriginalRandom.Capture());
         foreach (var p in game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players))
             p.TrendControl = 0;
@@ -162,7 +162,7 @@ public class SharedStreamTransferTests
                 hidden.Add((over, R(sim, 3, 12)));
             }
 
-        game.ApplyStartSalaries();
+        game.Transfers.ApplyStartSalaries();
 
         Assert.Equal(expected,
             game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players).Select(p => (p.TrendScore, p.TrendControl)).ToList());
@@ -180,7 +180,7 @@ public class SharedStreamTransferTests
     public void GameStart_Pool_DrawsFromSharedStream()
     {
         static List<(string, int, int, int)> Pool(GameState game) =>
-            game.TransferMarket.Pool.Select(s => (s.Player.Name, s.Player.Talent, s.Player.Condition, s.Player.Technique)).ToList();
+            game.Transfers.TransferMarket.Pool.Select(s => (s.Player.Name, s.Player.Talent, s.Player.Condition, s.Player.Technique)).ToList();
 
         var (a, b) = (Create(3), Create(3));
         Assert.Equal(Pool(a), Pool(b));
@@ -205,11 +205,11 @@ public class SharedStreamTransferTests
     public void PoolSeason_CareerEndOfFreeSlot_DrawsFromSharedStream()
     {
         var game = Create(3);
-        var slot = game.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free
-            && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.TransferMarket.FreeAgents.Contains(s.Player));
+        var slot = game.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free
+            && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.Transfers.TransferMarket.FreeAgents.Contains(s.Player));
         var old = slot.Player;
         old.Age = 50; // über random(37, 42): hört immer auf
-        var contract = game.ComputerSquadRandom.Capture();
+        var contract = game.Transfers.ComputerSquadRandom.Capture();
         var sim = Copy(game.OriginalRandom);
         R(sim, 37, 42);
         var (name, form, talent) = (old.Name, old.PoolForm ?? old.Form, old.Talent);
@@ -218,12 +218,12 @@ public class SharedStreamTransferTests
         var condition = Player.Clamp(R(sim, s - 5, s + 5));
         var technique = Player.Clamp(R(sim, s - 5, s + 5));
 
-        game.RenewAgedPoolPlayer(slot);
+        game.Transfers.RenewAgedPoolPlayer(slot);
 
         var p = slot.Player;
         Assert.NotSame(old, p);
         Assert.Equal((name, age, condition, technique, form, talent), (p.Name, p.Age, p.Condition, p.Technique, p.Form, p.Talent));
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
-        Assert.Equal(contract, game.ComputerSquadRandom.Capture());
+        Assert.Equal(contract, game.Transfers.ComputerSquadRandom.Capture());
     }
 }

@@ -97,7 +97,7 @@ public class ReDRestePoolTests
             var places = game.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
             Assert.Equal(places.OrderBy(c => c), Group3(game));
             Assert.All(places, c => Assert.Null(game.Clubs[c].League));
-            var pool = game.TransferMarket.Pool;
+            var pool = game.Transfers.TransferMarket.Pool;
             Assert.Equal(pool.Count, pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
             Assert.All(pool.Where(s => s.Owner != PoolOwner.Taken), s => Assert.True(s.Player.Age <= 42, $"Alter {s.Player.Age}"));
         }
@@ -117,20 +117,20 @@ public class ReDRestePoolTests
         foreach (var p in club.Players)
             (p.ContractYears, p.Age) = (3, 25);
         var lost = club.Players[3];
-        var index = game.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
+        var index = game.Transfers.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
         lost.ContractYears = 1;
         PlayToSeasonOver(game);
         game.StartNextSeason();
-        Assert.Same(lost, game.TransferMarket.Pool[index - 1].Player);
+        Assert.Same(lost, game.Transfers.TransferMarket.Pool[index - 1].Player);
         lost.Age = 45; // nach dem Altern 46 > 42
         PlayToSeasonOver(game);
         game.StartNextSeason();
-        var slot = game.TransferMarket.Pool[index - 1];
+        var slot = game.Transfers.TransferMarket.Pool[index - 1];
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(0, slot.Manager);
         Assert.NotSame(lost, slot.Player);
         Assert.InRange(slot.Player.Age, 18, 25);
-        Assert.Contains(lost, game.RetiredPlayers);
+        Assert.Contains(lost, game.Transfers.RetiredPlayers);
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public class ReDRestePoolTests
     {
         var game = Create(1, 5);
         PlayToSeasonOver(game);
-        var market = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market).ToList();
+        var market = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market).ToList();
         Assert.NotEmpty(market);
         var players = market.ToDictionary(s => s.Index, s => s.Player);
         foreach (var s in market)
@@ -153,7 +153,7 @@ public class ReDRestePoolTests
         game.StartNextSeason();
         foreach (var (i, p) in players)
         {
-            Assert.Same(p, game.TransferMarket.Pool[i - 1].Player);
+            Assert.Same(p, game.Transfers.TransferMarket.Pool[i - 1].Player);
             Assert.Equal(46, p.Age);
         }
     }
@@ -174,7 +174,7 @@ public class ReDRestePoolTests
         {
             var game = Create(seed, 5, 6);
             PlayToSeasonOver(game);
-            var free = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
+            var free = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
             foreach (var s in free)
                 s.Player.Age = 37;
             game.StartNextSeason();
@@ -182,7 +182,7 @@ public class ReDRestePoolTests
             {
                 total++;
                 // Das Umbenennen ersetzt den Spieler mit denselben Werten (Alter 38); neu angelegt heißt Alter 18 … 25.
-                if (game.TransferMarket.Pool[s.Index - 1].Player.Age < 30)
+                if (game.Transfers.TransferMarket.Pool[s.Index - 1].Player.Age < 30)
                     renewed++;
             }
         }

@@ -48,11 +48,11 @@ public class MarketTickRollOrderTests
     {
         var game = Create(3, 2);
         var day = game.CurrentDay;
-        Assert.Empty(game.TransferMarket.Bids);
-        Assert.All(game.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & 0x7F));
-        Assert.True(game.TransferMarket.Listings.Count >= 3);
+        Assert.Empty(game.Transfers.TransferMarket.Bids);
+        Assert.All(game.Transfers.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & 0x7F));
+        Assert.True(game.Transfers.TransferMarket.Listings.Count >= 3);
         var sim = Copy(game.OriginalRandom);
-        foreach (var _ in game.TransferMarket.Listings)
+        foreach (var _ in game.Transfers.TransferMarket.Listings)
             TransferRules.Random16(sim, 0, 3);
 
         game.DailyRunMarket(day, game.Managers[0]);
@@ -75,13 +75,13 @@ public class MarketTickRollOrderTests
             var other = game.Managers[1];
             var offered = game.Clubs[other.ClubIndex].Players.Where(p => p.Role == PlayerRole.Forward).Take(2).ToList();
             foreach (var p in offered)
-                game.TransferMarket.Offer(game, other, p);
-            TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count >= 2);
-            if (game.TransferMarket.Bids.Count < 2)
+                game.Transfers.TransferMarket.Offer(game, other, p);
+            TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count >= 2);
+            if (game.Transfers.TransferMarket.Bids.Count < 2)
                 continue;
             var day0 = game.CurrentDay;
-            var listings = game.TransferMarket.Listings.ToList();
-            var withBid = game.TransferMarket.Bids.Select(b => b.Listing).ToHashSet();
+            var listings = game.Transfers.TransferMarket.Listings.ToList();
+            var withBid = game.Transfers.TransferMarket.Bids.Select(b => b.Listing).ToHashSet();
             var free = listings.Where(l => !withBid.Contains(l)).ToList();
             free[0].RejectedBy = 0x81;
             withBid.First().RejectedBy = 0x81;
@@ -100,7 +100,7 @@ public class MarketTickRollOrderTests
             game.DailyRunMarket(day0, game.Managers[0]);
 
             Assert.Equal(expectedLocks, listings.Select(l => l.RejectedBy).ToList());
-            Assert.Equal(expectedBids.ToHashSet(), game.TransferMarket.Bids.Select(b => b.Listing).ToHashSet());
+            Assert.Equal(expectedBids.ToHashSet(), game.Transfers.TransferMarket.Bids.Select(b => b.Listing).ToHashSet());
             Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
             checkedRuns++;
         }

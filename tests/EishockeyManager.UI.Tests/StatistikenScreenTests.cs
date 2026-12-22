@@ -43,7 +43,7 @@ public class StatistikenScreenTests
     {
         var clubs = game.LeagueClubs(League.Bundesliga).Where(c => c.Index != 5).OrderBy(c => c.Index).ToList();
         var k = 0;
-        foreach (var slot in game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && (s.Player.Role == PlayerRole.Goalkeeper) == goalie))
+        foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && (s.Player.Role == PlayerRole.Goalkeeper) == goalie))
         {
             slot.Club = clubs[k++ % clubs.Count].Index;
             yield return slot.Player;
@@ -53,7 +53,7 @@ public class StatistikenScreenTests
     private static Player PoolPlayerOf(GameState game, int club, bool goalie = false)
     {
         var p = PoolPlayers(game, goalie).Skip(club).First();
-        game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, p)).Club = club;
+        game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, p)).Club = club;
         return p;
     }
 

@@ -43,7 +43,7 @@ public class ScoutedTalentSlotTests
     {
         var game = TestGames.Create(3);
         var manager = game.ActiveManager;
-        var last = game.TransferMarket.PoolLayout.LeagueLast;
+        var last = game.Transfers.TransferMarket.PoolLayout.LeagueLast;
         // Stromstand suchen, an dem ein Platz erst nach mehr als 1.500 Würfen das erste Mal fällt (Sammelbilderproblem).
         var (target, hit) = (-1, 0);
         for (var advance = 0; target < 0; advance++)
@@ -63,9 +63,9 @@ public class ScoutedTalentSlotTests
             else
                 _ = game.OriginalRandom.Next();
         }
-        foreach (var slot in game.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last))
+        foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last))
             slot.Owner = slot.Index == target ? PoolOwner.Free : PoolOwner.Taken;
-        var expected = game.TransferMarket.Pool.First(s => s.Index == target).Player;
+        var expected = game.Transfers.TransferMarket.Pool.First(s => s.Index == target).Player;
         var after = Copy(game.OriginalRandom);
         for (var n = 0; n < hit; n++)
             _ = R(after, 1, last);
@@ -88,8 +88,8 @@ public class ScoutedTalentSlotTests
     public void PoolRenewal_KeepsNameTalentForm(int seed)
     {
         var game = TestGames.Create(seed);
-        var slot = game.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free
-            && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.TransferMarket.FreeAgents.Contains(s.Player));
+        var slot = game.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free
+            && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.Transfers.TransferMarket.FreeAgents.Contains(s.Player));
         var old = slot.Player;
         old.Age = 50;
         old.Talent = 7;
@@ -102,11 +102,11 @@ public class ScoutedTalentSlotTests
         var condition = Player.Clamp(R(sim, s - 5, s + 5));
         var technique = Player.Clamp(R(sim, s - 5, s + 5));
 
-        game.RenewAgedPoolPlayer(slot);
+        game.Transfers.RenewAgedPoolPlayer(slot);
 
         var p = slot.Player;
         Assert.NotSame(old, p);
-        Assert.Contains(old, game.RetiredPlayers);
+        Assert.Contains(old, game.Transfers.RetiredPlayers);
         Assert.Equal((old.Name, old.Role, 7, 47), (p.Name, p.Role, p.Talent, p.Form));
         Assert.Equal((age, condition, technique), (p.Age, p.Condition, p.Technique));
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
@@ -175,14 +175,14 @@ public class ScoutedTalentSlotTests
                 game.Continue();
             }
             // Je Wechsel zwei freie Poolplätze außerhalb der Kader über die Altersgrenze random(37, 42) heben.
-            foreach (var aged in game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free
-                         && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.TransferMarket.FreeAgents.Contains(s.Player)).Take(2))
+            foreach (var aged in game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free
+                         && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.Transfers.TransferMarket.FreeAgents.Contains(s.Player)).Take(2))
                 aged.Player.Age = 45;
-            var before = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+            var before = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
             game.StartNextSeason();
-            foreach (var slot in game.TransferMarket.Pool)
+            foreach (var slot in game.Transfers.TransferMarket.Pool)
             {
-                if (!before.TryGetValue(slot.Index, out var old) || ReferenceEquals(old, slot.Player) || !game.RetiredPlayers.Contains(old)
+                if (!before.TryGetValue(slot.Index, out var old) || ReferenceEquals(old, slot.Player) || !game.Transfers.RetiredPlayers.Contains(old)
                     || game.Clubs.Any(c => c.Players.Contains(slot.Player)))
                     continue;
                 renewals++;

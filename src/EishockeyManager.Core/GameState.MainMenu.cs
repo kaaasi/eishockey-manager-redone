@@ -33,7 +33,7 @@ public sealed partial class Manager
 public sealed partial class GameState
 {
     /// <summary>Gezogener Faktor der Gehaltsforderung des laufenden Managerzugs (85–115); 0 = noch nicht gezogen.</summary>
-    private int _contractTurnFactor;
+    internal int _contractTurnFactor;
 
     /// <summary>
     /// [ORIGINAL] Am Funktionsanfang des Hauptmenüs (Datei 0x44E22; Zufallsaufruf 0x44E3F, Schreiben 0x44E46), einmal je

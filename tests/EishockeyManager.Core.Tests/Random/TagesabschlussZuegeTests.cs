@@ -163,6 +163,6 @@ public class TagesabschlussZuegeTests
     [InlineData(0, 0x32)] // Saisonstart: [0x828 + 0] = 0
     public void VerletzungAusserhalbDesSpiels_ZuschlagNachDemVortag(int day, int bonus)
     {
-        Assert.Equal(30 * 2 + 0x140 - 2 * 50 + bonus + 100, GameState.InjuryOutsideMatchLimit(day, strain: 50, difficulty: 2));
+        Assert.Equal(30 * 2 + 0x140 - 2 * 50 + bonus + 100, TransferModule.InjuryOutsideMatchLimit(day, strain: 50, difficulty: 2));
     }
 }

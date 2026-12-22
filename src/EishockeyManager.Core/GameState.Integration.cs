@@ -17,7 +17,7 @@ public sealed partial class GameState
         // Startgehalt der Kaderplätze der Manager = Wert(Gehalt) (0x29EE4). 
         // Tendenz und +0x19 würfelt der Spielstart schon im Poolaufbau (Datei 0x5B1CD–0x5B245); hier nur noch für Plätze
         // ohne Steuerbyte (Import, „nur Weltkugel“).
-        ApplyStartSalaries();
+        Transfers.ApplyStartSalaries();
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
@@ -96,7 +96,7 @@ public sealed partial class GameState
     private void OpenClubSeasonDay(int day)
     {
         // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“ (0x27D91).
-        ResolveRenewals();
+        Transfers.ResolveRenewals();
 
         // Nach dem 13. April läuft im Original jeder Tag in
         // der WM-Schleife (Datei 0x55570–0x55740, siehe CupsNational.WorldCupLoop.cs) – mit und ohne Bundestrainer: eigener
@@ -156,8 +156,8 @@ public sealed partial class GameState
         // (A091/A380): nicht verkaufte eigene Spieler von der Transferliste zurück in den Kader,
         // bevor Spiele übertragen und Saisonzähler gelöscht werden. [ORIGINAL] Rückkehr Datei 0x27547–0x27665 in der
         // Satzschleife der Saisonschleife 0x26F20, Löschen der Zähler erst danach ab Datei 0x27A0C.
-        TransferMarket.ReturnListedPlayers(this);
-        CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
+        Transfers.TransferMarket.ReturnListedPlayers(this);
+        Transfers.CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
         ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
         Statistics.ResetLeaguePenalties(); // Strafminuten der Fair-Play-Tabelle (StatisticsClub.cs, 0x5647A)
         Statistics.ResetPowerPlayStatistics(); // Über-/Unterzahl je Manager (StatisticsClub.cs, 0x5588E)

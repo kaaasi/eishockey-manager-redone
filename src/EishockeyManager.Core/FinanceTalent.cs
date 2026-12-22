@@ -110,7 +110,7 @@ public sealed partial class GameState
         var club = Clubs[manager.ClubIndex];
         return club.Players.Count
             + Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club))
-            + TransferMarket.OwnListingsOutsideSquad(club).Count();
+            + Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
     }
 
     /// <summary>
@@ -210,10 +210,10 @@ public sealed partial class GameState
 
     private PoolSlot? DrawFreePoolSlot(RandomSource random)
     {
-        var pool = TransferMarket.Pool;
+        var pool = Transfers.TransferMarket.Pool;
         if (pool.Count == 0)
             return null;
-        var last = TransferMarket.PoolLayout.LeagueLast;
+        var last = Transfers.TransferMarket.PoolLayout.LeagueLast;
         // A827: [ORIGINAL] Datei 0x06DAE: random(1, 179), bis der Platz frei ist – ohne Grenze. [ABWEICHUNG] Ohne freien Platz
         // zieht das Remake nicht (das Original hinge).
         var free = pool.Where(s => s.Index >= 1 && s.Index <= last).GroupBy(s => s.Index).Select(g => g.First())

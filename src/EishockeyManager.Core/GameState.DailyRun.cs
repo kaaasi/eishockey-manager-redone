@@ -81,14 +81,14 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// 0x07169 im Hauptweg für einen Manager: Markt (<see cref="DailyRunMarket"/>), Verträge (<see cref="AnnounceContractEnds"/> nur
+    /// 0x07169 im Hauptweg für einen Manager: Markt (<see cref="DailyRunMarket"/>), Verträge (<see cref="TransferModule.AnnounceContractEnds"/> nur
     /// für ihn; bei einem entlassenen Manager nur das Lösen der Sperre von Platz 0), Heilung, Training, Tendenz und Aufstellung seiner
     /// Kaderplätze (<see cref="ManagerSquadRun"/>).
     /// </summary>
     private void ManagerDailyRun(int day, Manager manager)
     {
         DailyRunMarket(day, manager);
-        AnnounceContractEnds(day, manager);
+        Transfers.AnnounceContractEnds(day, manager);
         if (!manager.Dismissed)
             ManagerSquadRun(day, manager);
     }
@@ -108,21 +108,21 @@ public sealed partial class GameState
     internal void DailyRunMarket(int day, Manager manager)
     {
         if (Managers.Count > 0 && Managers[0] == manager)
-            foreach (var listing in TransferMarket.Listings.ToList())
+            foreach (var listing in Transfers.TransferMarket.Listings.ToList())
             {
                 if (listing.Player.Strain > MarketDecayAbove)
                     listing.Player.Strain -= MarketDecay;
                 TransferMarket.ReleaseBidLock(listing, OriginalRandom);
                 // [ORIGINAL] Datei 0x07227–0x0726A: nur mit offener Meldung (Pool +0x1E ≠ 0) fallen Gebot und Meldung (0x4B270).
                 if (TransferRules.Random16(OriginalRandom, 0, 3) == 0 && HasMessageAbout(listing.Player))
-                    foreach (var bid in TransferMarket.Bids.Where(b => b.Listing == listing).ToList())
-                        TransferMarket.Decline(this, bid);
+                    foreach (var bid in Transfers.TransferMarket.Bids.Where(b => b.Listing == listing).ToList())
+                        Transfers.TransferMarket.Decline(this, bid);
             }
         // [ORIGINAL] Heilung je Markt-Platz mit Pool +0x1A = Manager vor dessen Angebotswurf (Datei 0x072A0–0x072CB).
         if (!manager.Dismissed && PlayerInjuries.IsHealingDay(Counter(day)))
-            foreach (var listing in TransferMarket.OwnListingsOutsideSquad(Clubs[manager.ClubIndex]))
+            foreach (var listing in Transfers.TransferMarket.OwnListingsOutsideSquad(Clubs[manager.ClubIndex]))
                 PlayerInjuries.Heal(listing.Player);
-        TransferMarket.CatchUpManagerDay(this, manager);
+        Transfers.TransferMarket.CatchUpManagerDay(this, manager);
     }
 
     /// <summary>
@@ -187,10 +187,10 @@ public sealed partial class GameState
         {
             foreach (var p in club.Players)
                 HealSlot(p); // A497: Satz 5 heilt nicht (CupsNational.WorldCupLoop.cs)
-            foreach (var listing in TransferMarket.OwnListingsOutsideSquad(club))
+            foreach (var listing in Transfers.TransferMarket.OwnListingsOutsideSquad(club))
                 PlayerInjuries.Heal(listing.Player);
         }
-        foreach (var p in TransferMarket.FreeAgents)
+        foreach (var p in Transfers.TransferMarket.FreeAgents)
             PlayerInjuries.Heal(p);
     }
 
@@ -327,7 +327,7 @@ public sealed partial class GameState
         if (WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
         for (var i = first; i <= last; i++)
-            TransferMarket.ListChangeTurn(this);
+            Transfers.TransferMarket.ListChangeTurn(this);
     }
 
     private int FirstActiveSlot

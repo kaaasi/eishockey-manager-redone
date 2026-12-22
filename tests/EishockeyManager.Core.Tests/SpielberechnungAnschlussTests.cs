@@ -19,7 +19,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     }
 
     private static IEnumerable<Player> AllPlayers(GameState game) =>
-        game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents);
+        game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents);
 
     /// <summary>Regressionstest (vorher rot: die Zähler wurden nie hochgezählt): ein Ligaspieltag füllt die Zähler.</summary>
     [Fact]

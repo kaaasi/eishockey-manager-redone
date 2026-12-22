@@ -22,7 +22,7 @@ public class PoolRedistributionTests
     }
 
     private static IEnumerable<PoolSlot> LeagueSlots(GameState game) =>
-        game.TransferMarket.Pool.Where(s => s.Index <= game.TransferMarket.PoolLayout.LeagueLast);
+        game.Transfers.TransferMarket.Pool.Where(s => s.Index <= game.Transfers.TransferMarket.PoolLayout.LeagueLast);
 
     private static int InLeague(GameState game, League league) =>
         LeagueSlots(game).Count(s => game.Clubs[s.Club].League == league);
@@ -62,7 +62,7 @@ public class PoolRedistributionTests
     public void NextPoolClub_CyclesFirstFiveTwiceAndSkipsManagedClub()
     {
         var game = TestGames.Create(); // Manager bei Verein 2 (Bundesliga)
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var bundesliga = game.LeagueClubs(League.Bundesliga).OrderBy(c => c.Index).Select(c => c.Index).ToList();
         var expected = new[] { 0, 0, 1, 1, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(p => bundesliga[p]).ToList();
         // Spielstart hat den Zähler schon bewegt: bis zum Anfang der Folge weiterdrehen.
@@ -161,7 +161,7 @@ public class PoolRedistributionTests
                 foreach (var p in game.Clubs[manager.ClubIndex].Players)
                     p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager: hält seinen Kader unter Vertrag
             PlaySeason(game);
-            var before = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free)
+            var before = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free)
                 .ToDictionary(s => s.Index, s => (s.Player, s.Player.Condition, s.Player.Technique));
             game.StartNextSeason();
             var club = game.Clubs[manager.ClubIndex];
@@ -170,11 +170,11 @@ public class PoolRedistributionTests
                 Assert.True(InLeague(game, league) >= 140, $"Saison {season}: {InLeague(game, league)} in {league}");
             else
                 Assert.False(active); // passiver Manager: ausgelaufene Verträge leeren den Kader, Soll 0 (k[l] = 0)
-            Assert.Equal(199, game.TransferMarket.Pool.Count);
-            Assert.All(game.TransferMarket.Pool, s => Assert.InRange(s.Club, 0, game.Clubs.Count - 1));
+            Assert.Equal(199, game.Transfers.TransferMarket.Pool.Count);
+            Assert.All(game.Transfers.TransferMarket.Pool, s => Assert.InRange(s.Club, 0, game.Clubs.Count - 1));
             // Freie Plätze desselben Spielers: Drift höchstens ±3 (ausgenommen, wen der erste Listenwechsel kurz zog, 0x4981E).
             int checkedSlots = 0, within = 0, moved = 0;
-            foreach (var slot in game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && before.ContainsKey(s.Index)))
+            foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && before.ContainsKey(s.Index)))
             {
                 var (player, condition, technique) = before[slot.Index];
                 if (!ReferenceEquals(player, slot.Player))
@@ -202,8 +202,8 @@ public class PoolRedistributionTests
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
         Assert.Equal(saved, SaveGame.Save(loaded.Game!));
-        var a = Enumerable.Range(0, 20).Select(_ => game.TransferMarket.NextPoolClub(game, 0, OriginalRandom.FromSeed(0))).ToList();
-        var b = Enumerable.Range(0, 20).Select(_ => loaded.Game!.TransferMarket.NextPoolClub(loaded.Game!, 0, OriginalRandom.FromSeed(0))).ToList();
+        var a = Enumerable.Range(0, 20).Select(_ => game.Transfers.TransferMarket.NextPoolClub(game, 0, OriginalRandom.FromSeed(0))).ToList();
+        var b = Enumerable.Range(0, 20).Select(_ => loaded.Game!.Transfers.TransferMarket.NextPoolClub(loaded.Game!, 0, OriginalRandom.FromSeed(0))).ToList();
         Assert.Equal(a, b);
     }
 }

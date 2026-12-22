@@ -41,7 +41,7 @@ public sealed class HokMarktlaufzeitTests
         var original = Load("FILE22.HOK");
         Assert.Equal(0, OriginalImport.SquadSlot(original, OriginalImport.MarketRecord, 0)[0x0B]);
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
-        var before = game.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id).ToHashSet();
+        var before = game.Transfers.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id).ToHashSet();
         Assert.NotEmpty(before);
         var season = game.Season;
         for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
@@ -51,7 +51,7 @@ public sealed class HokMarktlaufzeitTests
         }
         game.StartNextSeason();
         Assert.Equal(season + 1, game.Season);
-        var listings = game.TransferMarket.Listings.ToList();
+        var listings = game.Transfers.TransferMarket.Listings.ToList();
         var carried = Enumerable.Range(0, listings.Count)
             .Where(k => listings[k].FromPool && before.Contains(listings[k].Player.Id)).ToList();
         Assert.NotEmpty(carried);

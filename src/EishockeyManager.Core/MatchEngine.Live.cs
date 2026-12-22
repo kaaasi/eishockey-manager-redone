@@ -671,7 +671,7 @@ public static partial class MatchEngine
     /// </summary>
     private static List<Player> GoaliesOf(GameState game, Club club) =>
         club.Players.Where(p => p.Role == PlayerRole.Goalkeeper)
-            .OrderBy(p => game.TransferMarket.PoolIndexOf(p)).ToList();
+            .OrderBy(p => game.Transfers.TransferMarket.PoolIndexOf(p)).ToList();
 }
 
 public sealed partial class GameState
@@ -683,7 +683,7 @@ public sealed partial class GameState
     /// (Satz 0) für 5-Minuten-Strafen +0x00 (<see cref="Player.Penalties5"/>), 2-Minuten-Strafen +0x01 (<see cref="Player.Penalties2"/>),
     /// Tore Liga/Pokal +0x03/+0x04 (<see cref="Player.Goals"/>, <see cref="Player.CupGoals"/>) und Spiele Liga/Pokal +0x06/+0x07
     /// (<see cref="Player.Games"/>, <see cref="Player.CupGames"/>) → 0; die Zähler beim Verein +0x1C–+0x26 bleiben
-    /// (<see cref="CarryGamesForClub"/>), ebenso +0x02.
+    /// (<see cref="TransferModule.CarryGamesForClub"/>), ebenso +0x02.
     /// [ORIGINAL] Europapokal +0x05/+0x08 nur nach dem Code (Datei 0x27A0C–0x27AA8, A088; am Stand schon vorher 0); Vorlagen, Gegentore und
     /// Torhüterminuten haben kein belegtes Feld im Kaderplatz; Spieler der Computervereine, im Pool und auf dem Markt (im Original
     /// ohne Kaderplatz bzw. Pool +0x1B/+0x1F) nicht verglichen.
@@ -691,8 +691,8 @@ public sealed partial class GameState
     internal void ResetMatchCounters()
     {
         // [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
-        foreach (var p in Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents)
-                     .Concat(TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
+        foreach (var p in Clubs.SelectMany(c => c.Players).Concat(Transfers.TransferMarket.FreeAgents)
+                     .Concat(Transfers.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
             p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.GoalsAgainst = p.GoalieMinutes = 0;
             p.ResetCompetitionCounters(); // A135: +0x04/+0x05, +0x07/+0x08

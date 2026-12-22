@@ -67,7 +67,7 @@ public static class SquadSetup
         var random = ComputerSquadSource(seed);
         // Spielerpool vor den Kadern; seine Datenbankspieler fehlen dann den
         // Computervereinen (jeder Name nur einmal; A212: gemeinsamer Strom).
-        game.TransferMarket.ReservePool(game, managerSlots: !forImport); // Import ohne Managerplätze
+        game.Transfers.TransferMarket.ReservePool(game, managerSlots: !forImport); // Import ohne Managerplätze
         var startLeague = StartLeagues(game);
         var startBase = startLeague.ToDictionary(e => e.Key, e => StartBase(e.Value.League, e.Value.Strength));
         var names = new NameDraw(game);
@@ -88,7 +88,7 @@ public static class SquadSetup
             club.ReferenceRating = TeamStrength.Rating(club.Lineup);
         }
 
-        game.TransferMarket.Initialize(game, random);
+        game.Transfers.TransferMarket.Initialize(game, random);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public static class SquadSetup
     /// Strom (<see cref="TransferMarket.ReserveStartPool"/>; [ORIGINAL] Datei 0x29896 → 0x5AF50, Kaderplätze Datei 0x5B0BB–0x5B2BE).
     /// </summary>
     /// <returns>Namen, die der Poolaufbau außerhalb des Pools vergeben hat (für <see cref="TransferMarket.RenameStartNationals"/>).</returns>
-    internal static HashSet<string> BuildStartPool(GameState game) => game.TransferMarket.ReserveStartPool(game);
+    internal static HashSet<string> BuildStartPool(GameState game) => game.Transfers.TransferMarket.ReserveStartPool(game);
 
     /// <summary>
     /// Spielstart nach der Spielvorbereitung: Kader der Computervereine, Rückennummern, Aufstellung und Bezugsstärke aller
@@ -128,7 +128,7 @@ public static class SquadSetup
             club.Lineup.AutoFill(club.Players);
             club.ReferenceRating = TeamStrength.Rating(club.Lineup);
         }
-        game.TransferMarket.SeatManagerSquads(game);
+        game.Transfers.TransferMarket.SeatManagerSquads(game);
     }
 
     /// <summary>

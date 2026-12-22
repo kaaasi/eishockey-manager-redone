@@ -31,7 +31,7 @@ public class SaisonendeVertragsablaufPoolTests
     private static (PoolSlot Slot, Player Player) PrepareOldExpiring(GameState game)
     {
         var player = game.Clubs[game.Managers[0].ClubIndex].Players[3];
-        var slot = game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, player));
+        var slot = game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, player));
         (player.Age, player.ContractYears, player.Notice) = (42, 1, ContractNotice.None);
         return (slot, player);
     }
@@ -49,7 +49,7 @@ public class SaisonendeVertragsablaufPoolTests
 
         Assert.Same(player, slot.Player);
         Assert.Equal(43, player.Age);
-        Assert.DoesNotContain(player, game.RetiredPlayers);
+        Assert.DoesNotContain(player, game.Transfers.RetiredPlayers);
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(0, slot.Manager);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player)); // gegen Ablöse gegangen, ganz verloren
@@ -84,11 +84,11 @@ public class SaisonendeVertragsablaufPoolTests
 
             Assert.Same(player, slot.Player);
             Assert.Equal((PoolOwner.Taken, 0), (slot.Owner, slot.Manager));
-            Assert.All(game.Managers, m => Assert.Empty(game.PendingRenewals(m)));
+            Assert.All(game.Managers, m => Assert.Empty(game.Transfers.PendingRenewals(m)));
             // Passiver Manager: Es gehen nur Spieler mit auslaufendem Vertrag (Laufzeit ≤ 1 vor dem Herunterzählen).
             var after = game.Clubs[game.Managers[1].ClubIndex].Players.ToHashSet();
             Assert.All(passive.Where(q => !after.Contains(q)), q => Assert.True(passiveYears[q] <= 1, $"{q.Name}: Laufzeit {passiveYears[q]}"));
-            var pool = game.TransferMarket.Pool;
+            var pool = game.Transfers.TransferMarket.Pool;
             Assert.Equal(pool.Count, pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
             foreach (var league in Enum.GetValues<League>())
             {
@@ -108,10 +108,10 @@ public class SaisonendeVertragsablaufPoolTests
 
         var screen = PlayToSeasonOver(1);
         var (screenSlot, screenPlayer) = PrepareOldExpiring(screen);
-        screen.StartNextSeasonWithRenewals();
+        screen.Transfers.StartNextSeasonWithRenewals();
         foreach (var m in screen.Managers)
-            foreach (var p in screen.PendingRenewals(m).ToArray())
-                screen.CancelRenewal(m, p);
+            foreach (var p in screen.Transfers.PendingRenewals(m).ToArray())
+                screen.Transfers.CancelRenewal(m, p);
 
         Assert.Equal(screenSlot.Index, plainSlot.Index);
         Assert.Same(screenPlayer, screenSlot.Player);

@@ -45,7 +45,7 @@ public class StatistikenPraemienTests
         // Die Rangliste läuft über den Pool – auch dessen Torhüter ohne Gegentor bekommen eines.
         var league = game.LeagueClubs(club.League!.Value).Select(c => c.Index).ToHashSet();
         foreach (var other in game.LeagueClubs(club.League!.Value).Where(c => c != club).SelectMany(c => c.Players)
-                     .Concat(game.TransferMarket.Pool.Where(s => league.Contains(s.Club) && s.Club != club.Index).Select(s => s.Player)))
+                     .Concat(game.Transfers.TransferMarket.Pool.Where(s => league.Contains(s.Club) && s.Club != club.Index).Select(s => s.Player)))
             if (other.Role == PlayerRole.Goalkeeper && other.GoalsAgainst == 0)
                 other.GoalsAgainst = 1;
     }

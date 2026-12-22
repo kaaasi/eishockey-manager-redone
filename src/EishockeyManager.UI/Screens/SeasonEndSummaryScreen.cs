@@ -130,7 +130,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         // dem ersten Tag der neuen Saison verhandelt.
         var entries = actions.Do(g =>
         {
-            g.StartNextSeasonWithRenewals();
+            g.Transfers.StartNextSeasonWithRenewals();
             return g.SeasonChangeHighscoreEntries;
         });
         // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier

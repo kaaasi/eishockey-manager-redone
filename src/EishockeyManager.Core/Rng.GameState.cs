@@ -24,9 +24,9 @@ public sealed partial class GameState
     [ThreadStatic]
     internal static OriginalStartMix? s_startMix;
 
-    /// <summary>Kopie des Zustands von <see cref="ComputerSquadRandom"/> und <see cref="OriginalRandom"/>. Erzeugt keine noch nicht erzeugte Quelle (zustandsrein).</summary>
+    /// <summary>Kopie des Zustands von <see cref="TransferModule.ComputerSquadRandom"/> und <see cref="OriginalRandom"/>. Erzeugt keine noch nicht erzeugte Quelle (zustandsrein).</summary>
     public RngSnapshot CaptureRng() =>
-        new(_contractRandom?.Capture(), OriginalRandom.Capture());
+        new(Transfers._contractRandom?.Capture(), OriginalRandom.Capture());
 
     /// <summary>
     /// Setzt alle Zufallsquellen auf den gesicherten Zustand. <see cref="OriginalRandom"/> wird an Ort und Stelle
@@ -35,7 +35,7 @@ public sealed partial class GameState
     public void RestoreRng(RngSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        _contractRandom = snapshot.ComputerSquads is { } contract ? OriginalRandom.FromState(contract) : null;
+        Transfers._contractRandom = snapshot.ComputerSquads is { } contract ? OriginalRandom.FromState(contract) : null;
         OriginalRandom.Restore(snapshot.Original);
     }
 }

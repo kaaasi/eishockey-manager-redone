@@ -105,7 +105,7 @@ public class BildschirmeOeffnenZustandTests
         game.CurrentManager = 1;
         foreach (var m in game.ActiveManagers)
             game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 1;
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         var screen = ContractsScreen.ForSeasonEnd(d.Host, () => menu);
         var contracts = Assert.IsType<ContractsScreen>(screen);
         before = SaveGame.Save(game);

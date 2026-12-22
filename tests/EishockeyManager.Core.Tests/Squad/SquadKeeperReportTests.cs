@@ -16,7 +16,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
     private static void RemoveFreeAgents(GameState game)
     {
         var field = typeof(TransferMarket).GetField("_listings", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        ((List<TransferListing>)field.GetValue(game.TransferMarket)!).RemoveAll(l => l.IsFreeAgent);
+        ((List<TransferListing>)field.GetValue(game.Transfers.TransferMarket)!).RemoveAll(l => l.IsFreeAgent);
     }
 
     /// <summary>Ohne Vertragslose auf der Liste und mit kleinem Kader: Meldung „Markt leer“; ohne Rückfallweg bleibt der Kader klein.</summary>

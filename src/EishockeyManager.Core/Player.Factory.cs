@@ -38,7 +38,7 @@ public static class PlayerFactory
     /// [ORIGINAL] Alter 19–31 (Datei 0x5B1F5–0x5B20C), Talent 0–9; Kaderplätze der Manager (<paramref name="managed"/>):
     /// Kondition und Technik random(Basis − 2, Basis + 2), Form random(40, 60) (Datei 0x29DA4–0x29EF7), Belastung +0x13 =
     /// random(80, 120) wie jeder neue Kaderplatz (Datei 0x42E4C–0x42E5E; A130, Gegenprobe FILE01/FILE09/FILE12: alle 80–120);
-    /// das Gehalt setzt danach <see cref="GameState.ApplyStartSalaries"/> (Datei 0x29EE4).
+    /// das Gehalt setzt danach <see cref="TransferModule.ApplyStartSalaries"/> (Datei 0x29EE4).
     /// [REMAKE] Computervereine haben im Original keine Kaderplätze (Spieler nur im Pool, Teamwerte aus der Datenbank): ±2 um
     /// den Teamwert, Form 40–60, Energie 50–80, Gehalt aus der Stärke bleiben dort Remake-Werte ohne Spielwirkung – A427
     /// (FILE75): die Poolplätze der Computervereine (Besitzer 6) tragen die Startwerte 0x5AFB2 unabhängig von den Teamwerten, ein

@@ -27,7 +27,7 @@ internal static class TransferVertragKaufSaisonende
 
         // 1. Kauf: ein Spieler des Computermarkts, im Ablauf auf die Werte des Videos gesetzt
         var listings = (List<TransferListing>)typeof(TransferMarket)
-            .GetField("_listings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game.TransferMarket)!;
+            .GetField("_listings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game.Transfers.TransferMarket)!;
         var market = listings.First(l => l.Seller is null && !l.IsFreeAgent && l.Player.Role == PlayerRole.Forward);
         listings.RemoveAll(l => l != market);
         var russler = market.Player;

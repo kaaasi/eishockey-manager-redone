@@ -33,7 +33,7 @@ public class SaisonendeBesterTorhueterTests
         var database = ClubDatabase.Load(TestGameData.Load());
         var game = OriginalImport.TryImport(File.ReadAllBytes(TransferOriginalTests.OriginalSave("FILE84.HOK")), database, 1993).Game!;
         // [ORIGINAL] FILE84 Pool 12: Besitzer 6 (frei), Verein ES WEIßWASSER, +0x1B = 103 Gegentore, +0x1C = 42 Spiele, +0x1F = 2640 Minuten.
-        var slot = game.TransferMarket.Pool[11];
+        var slot = game.Transfers.TransferMarket.Pool[11];
         Assert.Equal("DIETZSCH", slot.Player.Name);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.Equal((103, 42, 2640), (slot.Player.GoalsAgainst, slot.Player.Games, slot.Player.GoalieMinutes));
@@ -103,8 +103,8 @@ public class SaisonendeBesterTorhueterTests
                     game.AutoNominate();
                 game.Continue();
             }
-            var pool = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
-            var free = game.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken && s.Club < 64
+            var pool = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
+            var free = game.Transfers.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken && s.Club < 64
                                                            && game.Managers.All(m => m.ClubIndex != s.Club)).ToList();
             Assert.Contains(free, s => s.Player.Role == PlayerRole.Goalkeeper && s.Player.GoalieMinutes >= PlayerStatistics.GoalieListMinutes);
             Assert.Contains(free, s => s.Player.Role != PlayerRole.Goalkeeper && s.Player.Goals > 0);
@@ -119,7 +119,7 @@ public class SaisonendeBesterTorhueterTests
                 Assert.Equal(scorer?.Club.Index == result.Club, result.Events.Contains(SeasonEvent.TopScorer));
             }
             game.StartNextSeason();
-            Assert.All(game.TransferMarket.Pool, s => Assert.Equal((0, 0, 0, 0, 0),
+            Assert.All(game.Transfers.TransferMarket.Pool, s => Assert.Equal((0, 0, 0, 0, 0),
                 (s.Player.Games, s.Player.Goals, s.Player.Assists, s.Player.GoalsAgainst, s.Player.GoalieMinutes)));
         }
     }

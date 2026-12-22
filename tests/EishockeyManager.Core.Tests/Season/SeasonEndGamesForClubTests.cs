@@ -61,8 +61,8 @@ public class SeasonEndGamesForClubTests
         var (game, manager, club, p) = SeasonEnd();
         var games = p.SeasonGames(CompetitionSlot.League); // A135: +0x1C zählt nur die Liga
         Assert.True(games > 10, $"zu wenige Spiele: {games}");
-        game.StartNextSeasonWithRenewals();
-        Assert.True(GameState.IsRenewalPending(p));
+        game.Transfers.StartNextSeasonWithRenewals();
+        Assert.True(TransferModule.IsRenewalPending(p));
         Assert.Equal(0, p.Games); // Saisonspiele (+0x06) zurückgesetzt
         Assert.Equal(games, p.GamesForClub);
         var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Salary, OriginalRandom.FromSeed(0));
@@ -81,14 +81,14 @@ public class SeasonEndGamesForClubTests
     {
         var (game, manager, club, p) = SeasonEnd();
         var games = p.SeasonGames(CompetitionSlot.League); // A135
-        game.StartNextSeasonWithRenewals();
+        game.Transfers.StartNextSeasonWithRenewals();
         // Spielzähler unabhängig prüfen; Gegenprobe Q43: Übertrag der Vereinsspiele beim Saisonwechsel auslassen
         // (CarryGamesForClub) → 0 statt der Ligaspiele → rot
         Assert.True(games > 10, $"zu wenige Spiele: {games}");
         Assert.Equal(games, p.GamesForClub);
         // Der Preis zieht nur bei einem Angebot Zufall (0x49E1B); hier ohne Angebot.
         var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Price, OriginalRandom.FromSeed(0));
-        var outcome = game.CancelRenewal(manager, p)!;
+        var outcome = game.Transfers.CancelRenewal(manager, p)!;
         Assert.False(outcome.Stays);
         Assert.Equal((long)(value / 2) / 3, outcome.Compensation);
     }
