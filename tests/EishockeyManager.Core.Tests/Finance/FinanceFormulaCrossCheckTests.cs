@@ -93,7 +93,7 @@ public class FinanceFormulaCrossCheckTests
         me.Money = start;
         var book = game.Finance(me).Book;
         for (var i = 0; i < 60 && book.Current(FinanceCategory.Unterhalt) == 0; i++)
-            game.Continue();
+            game.Seasons.Continue();
         Assert.NotEqual(0, book.Current(FinanceCategory.Unterhalt));
         Assert.Equal(expected, me.Money);
     }

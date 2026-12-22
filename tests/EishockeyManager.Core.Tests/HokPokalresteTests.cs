@@ -24,7 +24,7 @@ public sealed class HokPokalresteTests
         for (var guard = 0; game.Cups.DebCup!.CurrentRound < 1; guard++)
         {
             Assert.True(guard < 10);
-            game.Continue();
+            game.Seasons.Continue();
         }
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         Assert.Equal(Convert.ToHexString(tag07.Block("5CFB")[16..32]), Convert.ToHexString(exported.Block("5CFB")[16..32]));

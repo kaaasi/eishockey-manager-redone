@@ -47,14 +47,14 @@ public sealed record DebCupOverview(int Round, int DatesPlayed, int? NextDay, IR
             return null;
         var round = cup.CurrentRound;
         var dates = Enumerable.Range(0, DebCup.DatesPerRound).Select(g => DebCup.DayOf(round, g)).ToList();
-        var played = dates.Count(d => d < game.CurrentDay);
+        var played = dates.Count(d => d < game.Seasons.CurrentDay);
 
         var rows = cup.Rounds[round].Select(tie => (Tie: tie, Key: KeyOf(game, tie))).ToList();
         var groups = GroupClasses.Select(g => new DebCupGroup(
             GroupTitle(g),
             rows.Where(r => r.Key == g).Select(r => Row(r.Tie, dates, played)).ToList())).ToList();
 
-        int? next = SeasonCalendar.DaysOf(DayEvents.DebCup).Where(d => d >= game.CurrentDay).Select(d => (int?)d).FirstOrDefault();
+        int? next = SeasonCalendar.DaysOf(DayEvents.DebCup).Where(d => d >= game.Seasons.CurrentDay).Select(d => (int?)d).FirstOrDefault();
         return new DebCupOverview(round, played, next, groups, RoundTitle(round, game.Season));
     }
 

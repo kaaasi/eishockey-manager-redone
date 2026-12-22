@@ -65,7 +65,7 @@ public class WeltkugelDosboxTests
         foreach (var tile in MenuTiles.Small[0].Take(5))
             Assert.True(NationalMenu.IsLocked(game, tile), tile.Name);
 
-        game.Continue(); // „und tschüß…“: Sprung zum ersten WM-Termin, Ernennung
+        game.Seasons.Continue(); // „und tschüß…“: Sprung zum ersten WM-Termin, Ernennung
         Assert.NotNull(game.National.NationalCoach);
         Assert.True(game.National.NationalCoachMenu);
         Assert.False(NationalMenu.IsLocked(game, HighscoreTile));
@@ -185,11 +185,11 @@ public class WeltkugelDosboxTests
         d.OpenTile("Training");
         var screen = Assert.IsType<FriendliesScreen>(d.Host.Current);
         Assert.True(screen.Home);
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         var played = game.PlayedMatchDays;
         var account = game.National.NationalAccount;
         Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(Nation("Schweden"), home: true));
-        Assert.Equal(day, game.CurrentDay);
+        Assert.Equal(day, game.Seasons.CurrentDay);
         Assert.Equal(played, game.PlayedMatchDays);
         Assert.Equal(account - 110_000, game.National.NationalAccount);
     }
@@ -206,7 +206,7 @@ public class WeltkugelDosboxTests
     public void FirstFriendly_SetsSquadEnergyTo70()
     {
         var game = Synthetic(GameMode.WorldOnly);
-        game.Continue(); // Ernennung
+        game.Seasons.Continue(); // Ernennung
         var coach = game.National.NationalCoach!;
         game.National.AutoNominate();
         Assert.NotEmpty(coach.Squad);
@@ -237,7 +237,7 @@ public class WeltkugelDosboxTests
     public void RejectedFriendly_KeepsEnergy()
     {
         var game = Synthetic(GameMode.WorldOnly);
-        game.Continue();
+        game.Seasons.Continue();
         var coach = game.National.NationalCoach!;
         game.National.AutoNominate();
         foreach (var m in coach.Squad)
@@ -306,10 +306,10 @@ public class WeltkugelDosboxTests
             if (mode == GameMode.ClubOnly)
                 Assert.All(NationalMenu.WorldTiles, name =>
                     Assert.True(NationalMenu.IsLocked(game, MenuTiles.Small.SelectMany(t => t).Single(t => t.Name == name))));
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
-                game.Continue();
+                game.Seasons.Continue();
         }
         Assert.Equal(first + 4, game.Season);
         if (mode == GameMode.WorldOnly)
@@ -348,10 +348,10 @@ public class WeltkugelDosboxTests
                 Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
                 seasonsWithFriendly.Add(game.Season);
             }
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
-                game.Continue();
+                game.Seasons.Continue();
         }
         Assert.Equal(first + 4, game.Season);
         // Modus 1: jede Saison Bundestrainer; Modus 4: nur in Saisons mit Ernennung am 13. April (Managerwert,

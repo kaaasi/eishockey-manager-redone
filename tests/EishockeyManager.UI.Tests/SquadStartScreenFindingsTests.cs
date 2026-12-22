@@ -109,8 +109,8 @@ public class SquadStartScreenFindingsTests
         var player = club.Players.OrderByDescending(p => p.Condition + p.Technique)
             .First(p => p.Role == PlayerRole.Forward && TransferMarket.CanLeave(club, p));
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
-        for (var day = 0; day < 300 && game.Transfers.TransferMarket.Bids.Count == 0 && game.Phase == SeasonPhase.Running; day++)
-            game.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)
+        for (var day = 0; day < 300 && game.Transfers.TransferMarket.Bids.Count == 0 && game.Seasons.Phase == SeasonPhase.Running; day++)
+            game.Seasons.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)
         var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);

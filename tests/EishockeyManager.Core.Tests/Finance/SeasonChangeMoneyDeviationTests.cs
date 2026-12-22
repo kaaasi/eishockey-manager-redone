@@ -50,16 +50,16 @@ public class SeasonChangeMoneyDeviationTests
         game.OnMainMenu(game.ActiveManager, isReturn: false);
         for (var step = 0; step < 5000; step++)
         {
-            if (game.Season == target.Season && game.CurrentDay == target.CurrentDay && game.Phase == target.Phase)
+            if (game.Season == target.Season && game.Seasons.CurrentDay == target.Seasons.CurrentDay && game.Seasons.Phase == target.Seasons.Phase)
                 return;
-            if (game.Phase == SeasonPhase.SeasonOver)
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
             {
                 atSeasonOver?.Invoke(game);
-                game.StartNextSeason();
-                game.ReturnToFirstActiveManager();
+                game.Seasons.StartNextSeason();
+                game.Seasons.ReturnToFirstActiveManager();
             }
             else
-                game.Continue();
+                game.Seasons.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
         Assert.Fail($"Halt nicht erreicht: {HokCompare.Halt(game)}");

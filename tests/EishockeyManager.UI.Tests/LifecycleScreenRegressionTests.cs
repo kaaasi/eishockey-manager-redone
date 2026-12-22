@@ -24,12 +24,12 @@ public class LifecycleScreenRegressionTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var expired = club.Players.First(p => !p.OnLoan);
         expired.ContractYears = 1;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(28, player.Age);
         Assert.False(player.OnLoan);
         // Der Markt kommt aus dem Spielerpool (em.exe 0x494EF). Ein geliehener Poolspieler kehrt in seinen Poolplatz

@@ -4,10 +4,10 @@ namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
 /// „Tag weiter“ mit Live-Spiel für den Live-Bildschirm: dünne Hülle um den Tag der Session (<see cref="LiveRun"/>,
-/// <see cref="GameSession.StartLive"/>). Der Spielkern rechnet <see cref="GameState.Continue"/> auf einem eigenen Thread mit Rückfallpunkt;
+/// <see cref="GameSession.StartLive"/>). Der Spielkern rechnet <see cref="SeasonModule.Continue"/> auf einem eigenen Thread mit Rückfallpunkt;
 /// kommt eine Managerpaarung mit Anzeigereihe, hält er an und übergibt den Minutenschritt (<see cref="Day"/>); der Live-Bildschirm
 /// rechnet jede Minute mit <see cref="Step"/> und gibt mit <see cref="Release"/> zurück, dann läuft der Tag weiter bis zur nächsten
-/// Managerpaarung oder bis <see cref="GameState.Continue"/> fertig ist (<see cref="Steps"/>). Eingriffe laufen über <see cref="Run"/>.
+/// Managerpaarung oder bis <see cref="SeasonModule.Continue"/> fertig ist (<see cref="Steps"/>). Eingriffe laufen über <see cref="Run"/>.
 /// <para>
 /// Hier steht nur die Buchführung der Anzeige (Reihen, Tormeldungen ohne Reihe, Live-Tage); Spielzustand ändert sich nur im Tag der
 /// Session (AGENTS.md §4) – in den Minuten, die der Bildschirm anstößt.
@@ -26,7 +26,7 @@ public sealed class LiveSession
     /// <summary>Wartender Minutenschritt (Ligaspieltag: alle Paarungen; Pokaltermin: eine Managerpaarung) oder null.</summary>
     public LiveMatchDay? Day => _run.Day;
 
-    /// <summary>Ergebnis von <see cref="GameState.Continue"/>, sobald der Aufruf fertig ist; sonst null.</summary>
+    /// <summary>Ergebnis von <see cref="SeasonModule.Continue"/>, sobald der Aufruf fertig ist; sonst null.</summary>
     public IReadOnlyList<SeasonStep>? Steps => _run.Steps;
 
     /// <summary>
@@ -53,11 +53,11 @@ public sealed class LiveSession
     public HashSet<(int Day, MatchCompetition Competition)> LiveDays { get; } = [];
 
     /// <summary>
-    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="MatchModule.StepsSoFar"/>, Kopie beim Halt); ohne Halt leer.
+    /// Schritte von <see cref="SeasonModule.Continue"/> vor dem wartenden Halt (<see cref="MatchModule.StepsSoFar"/>, Kopie beim Halt); ohne Halt leer.
     /// </summary>
     public IReadOnlyList<SeasonStep> StepsBeforeDay => _run.StepsBeforeDay;
 
-    /// <summary>Ist <see cref="GameState.Continue"/> fertig?</summary>
+    /// <summary>Ist <see cref="SeasonModule.Continue"/> fertig?</summary>
     public bool Completed => _run.Completed;
 
     /// <summary>

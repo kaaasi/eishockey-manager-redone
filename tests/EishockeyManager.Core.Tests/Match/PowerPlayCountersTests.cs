@@ -193,7 +193,7 @@ public class PowerPlayCountersTests
     public void StrengthTable_CoachNation_ShowsLineupValues()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         Assert.Equal(NationalTeams.Germany, coach.Nation);
@@ -222,7 +222,7 @@ public class PowerPlayCountersTests
     public void StrengthTable_CoachWithoutFormation_KeepsRatings()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         Assert.Equal(0, game.National.NationalCoach!.Formation.Count);
         var germany = new Club { Index = NationalTeams.Germany, Name = "Deutschland", Strength = 60 };

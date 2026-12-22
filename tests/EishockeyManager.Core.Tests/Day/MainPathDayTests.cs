@@ -32,9 +32,9 @@ public class MainPathDayTests
     /// <summary>Alle Manager bestätigen, bis die Zeitleiste am nächsten Halt steht.</summary>
     private static void NextHalt(GameState game)
     {
-        var day = game.CurrentDay;
-        for (var guard = 0; guard < 10 && game.CurrentDay == day && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
-            game.Continue();
+        var day = game.Seasons.CurrentDay;
+        for (var guard = 0; guard < 10 && game.Seasons.CurrentDay == day && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            game.Seasons.Continue();
     }
 
     /// <summary>Takttage, deren Tageswechsel zwischen den Halten <paramref name="from"/> und <paramref name="to"/> lag.</summary>
@@ -42,13 +42,13 @@ public class MainPathDayTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             TopUp(game);
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -80,13 +80,13 @@ public class MainPathDayTests
         foreach (var p in players)
             p.NegotiationLock = 50;
         var excluded = new HashSet<Player>();
-        while (game.CurrentDay < 45)
+        while (game.Seasons.CurrentDay < 45)
         {
             TopUp(game);
             NextHalt(game);
             excluded.UnionWith(players.Where(p => p.Notice != ContractNotice.None));
         }
-        var ticks = Ticks(0, game.CurrentDay);
+        var ticks = Ticks(0, game.Seasons.CurrentDay);
         Assert.InRange(ticks, 10, 14);
         var counted = players.Where(p => !excluded.Contains(p)).ToList();
         Assert.True(counted.Count > 30, $"nur {counted.Count} Spieler ohne Meldung");
@@ -122,7 +122,7 @@ public class MainPathDayTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         PlayToSeasonOver(game);
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         TopUp(game);
         var stadium = game.Finance(me).Stadium;
         Order(game, me, 30);
@@ -131,7 +131,7 @@ public class MainPathDayTests
         var injured = game.Clubs[me.ClubIndex].Players[^1];
         injured.InjuredGames = 25;
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(weeks - 19, stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Gastronomie));
         Assert.Equal(6, injured.InjuredGames);
@@ -152,7 +152,7 @@ public class MainPathDayTests
         PlayToSeasonOver(game);
         TopUp(game);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         var club = game.Clubs[me.ClubIndex];
         var book = game.Finance(me).Book;
@@ -179,14 +179,14 @@ public class MainPathDayTests
         var me = game.Managers[0];
         var start = me.Money;
         Assert.Equal(18_027_183, start);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var original = Import("FILE46.HOK").Managers[0].Money;
         Assert.Equal(15_887_669, original);
         Assert.Equal(-2_139_514, original - start);
@@ -203,8 +203,8 @@ public class MainPathDayTests
     public void File44_GastronomyOrderedOnFourteenthOfApril_Loses21WeeksUntilNewSeason()
     {
         var game = Import("FILE44.HOK");
-        Assert.Equal(216, game.CurrentDay);
-        Assert.True(game.DayOpened);
+        Assert.Equal(216, game.Seasons.CurrentDay);
+        Assert.True(game.Seasons.DayOpened);
         var me = game.Managers[0];
         TopUp(game);
         var stadium = game.Finance(me).Stadium;
@@ -213,7 +213,7 @@ public class MainPathDayTests
         Assert.True(weeks > 21, $"Bauzeit {weeks} Wochen");
 
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(weeks - 21, stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Gastronomie));
     }
@@ -230,7 +230,7 @@ public class MainPathDayTests
     {
         var game = TestGames.Create(3);
         var tickHalts = 0;
-        for (var guard = 0; game.CurrentDay < 100; guard++)
+        for (var guard = 0; game.Seasons.CurrentDay < 100; guard++)
         {
             Assert.True(guard < 200, "Tag 100 nicht erreicht");
             TopUp(game);
@@ -238,10 +238,10 @@ public class MainPathDayTests
             foreach (var l in listings)
                 l.Player.Strain = 120;
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
-            var from = game.CurrentDay;
+            var from = game.Seasons.CurrentDay;
             NextHalt(game);
-            var halt = game.CurrentDay;
-            Assert.True(game.DayOpened);
+            var halt = game.Seasons.CurrentDay;
+            Assert.True(game.Seasons.DayOpened);
             Assert.Equal((game.Season, halt), game.Squads.TrainedUntil);
             Assert.Equal(halt, game.FinanceDay);
             if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)))
@@ -265,18 +265,18 @@ public class MainPathDayTests
         // Tag (Datei 0x3ED19–0x3ED48) trifft bei 4711 der Listenwechsel random(0, n + 2) = 0 (Datei 0x54E65) vor Tag 17 und ersetzt die
         // Markt-Plätze; das Original wechselte die Liste nicht (Saaten 1–6 ohne Wechsel). Die Probe hängt an der Saat.
         var game = Import("FILE24.HOK", 1);
-        Assert.Equal(14, game.CurrentDay);
+        Assert.Equal(14, game.Seasons.CurrentDay);
         var expected = Import("FILE25.HOK").Transfers.TransferMarket.Listings.Where(l => l.Seller is null)
             .ToDictionary(l => l.Player.Name, l => l.Player.Strain);
         var before = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToDictionary(l => l.Player.Name, l => l.Player.Strain);
         Assert.Equal(expected.Keys.Order(), before.Keys.Order());
         Assert.All(before, e => Assert.Equal(e.Value > NationalModule.MarketDecayAbove ? e.Value - 10 : e.Value, expected[e.Key]));
-        while (game.CurrentDay < 17)
+        while (game.Seasons.CurrentDay < 17)
         {
             TopUp(game);
             NextHalt(game);
         }
-        Assert.Equal(17, game.CurrentDay);
+        Assert.Equal(17, game.Seasons.CurrentDay);
         var now = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToDictionary(l => l.Player.Name, l => l.Player.Strain);
         foreach (var (name, strain) in now.Where(e => before.ContainsKey(e.Key)))
             Assert.Equal(expected[name], strain);
@@ -333,7 +333,7 @@ public class MainPathDayTests
         game.Transfers.StartNextSeasonWithRenewals();
         // Vertragslose stehen wie im Original nicht mehr auf der Liste, verglichen wird die ganze Liste.
         var expected = Import("FILE46.HOK").Transfers.TransferMarket.Listings.Select(l => l.Player.Name).Order().ToList();
-        Assert.Equal(0, game.CurrentDay);
+        Assert.Equal(0, game.Seasons.CurrentDay);
         Assert.Equal(expected, game.Transfers.TransferMarket.Listings.Select(l => l.Player.Name).Order());
         Assert.DoesNotContain("HOHENADL", expected);
         Assert.Contains(game.Clubs[game.Managers[0].ClubIndex].Players, p => p.Name == "HOHENADL");
@@ -360,16 +360,16 @@ public class MainPathDayTests
                     .OrderByDescending(x => x.Strength).First();
                 Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.Managers[0], p));
             }
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 TopUp(game);
                 if (active)
                     foreach (var m in game.Managers)
                         TestSeason.KeepSquad(game, m, extendExpired: true);
-                game.Continue();
-                if (game.CurrentDay > 0 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
-                    Assert.True(game.DayOpened); // Tag 0 einer Saison holt den Tageswechsel vor seinen Spielen nach
+                game.Seasons.Continue();
+                if (game.Seasons.CurrentDay > 0 && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+                    Assert.True(game.Seasons.DayOpened); // Tag 0 einer Saison holt den Tageswechsel vor seinen Spielen nach
             }
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
@@ -386,20 +386,20 @@ public class MainPathDayTests
                 && game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true), $"kein Ausbau {feature}");
             var weeks = game.Finance(me).Stadium.WeeksLeft(StadiumProject.Feature, feature);
             var beforeChange = SaveGame.Save(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             // StartNextSeason öffnet Tag 0, dessen Listenwechsel-Wurf (Datei
             // 0x54E65, Tag mit Ereignis) die Liste vor dem ersten Menü wechseln kann. Dass der Saisonwechsel selbst die Markt-Plätze
             // behält, prüft deshalb eine Kopie desselben Stands über den Weg der Oberfläche, der Tag 0 erst nach den
             // Verhandlungen öffnet (StartNextSeasonWithRenewals, dann ReturnToFirstActiveManager).
             var copy = SaveGame.Load(beforeChange).Game!;
             copy.Transfers.StartNextSeasonWithRenewals();
-            Assert.False(copy.DayOpened);
+            Assert.False(copy.Seasons.DayOpened);
             Assert.Equal(market.Select(m => m.Player.Id), copy.Transfers.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id));
             Assert.Equal(market.Select(m => m.Age + 1), copy.Transfers.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Age));
             Assert.Equal(weeks - 19, game.Finance(me).Stadium.WeeksLeft(StadiumProject.Feature, feature));
             // Der Saisonwechsel öffnet Tag 0 vor dem ersten Menü (Datei 0x565A7 →
             // 0x54D5C → 0x55073 → 0x55204: Zähler 1, Tagesabschluss).
-            Assert.True(game.DayOpened);
+            Assert.True(game.Seasons.DayOpened);
             Assert.Equal(0, game.FinanceDay);
         }
     }
@@ -417,7 +417,7 @@ public class MainPathDayTests
         game.Managers[0].Dismissed = true;
         game.StartTurns();
         var checkedSteps = 0;
-        for (var guard = 0; game.CurrentDay < 80 && game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.CurrentDay < 80 && game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 200, "Tag 80 nicht erreicht");
             TopUp(game);
@@ -425,11 +425,11 @@ public class MainPathDayTests
             foreach (var l in listings)
                 l.Player.Strain = 120;
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
-            var from = game.CurrentDay;
+            var from = game.Seasons.CurrentDay;
             NextHalt(game);
-            if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)) || Ticks(from, game.CurrentDay) == 0)
+            if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)) || Ticks(from, game.Seasons.CurrentDay) == 0)
                 continue;
-            Assert.All(listings, l => Assert.Equal(Math.Max(120 - 10 * Ticks(from, game.CurrentDay), 50), l.Player.Strain));
+            Assert.All(listings, l => Assert.Equal(Math.Max(120 - 10 * Ticks(from, game.Seasons.CurrentDay), 50), l.Player.Strain));
             checkedSteps++;
         }
         Assert.True(checkedSteps >= 3, $"nur {checkedSteps} Schritte mit Takt ohne Listenwechsel");
@@ -450,12 +450,12 @@ public class MainPathDayTests
         const int control = 0x80 | (1 << 4) | 13;
         foreach (var p in club.Players)
             p.SetTrendScore(50, control);
-        while (Ticks(0, game.CurrentDay) < 8)
+        while (Ticks(0, game.Seasons.CurrentDay) < 8)
         {
             TopUp(game);
             NextHalt(game);
         }
-        var ticks = Ticks(0, game.CurrentDay);
+        var ticks = Ticks(0, game.Seasons.CurrentDay);
         Assert.InRange(ticks, 8, 12);
         Assert.All(club.Players, p =>
         {

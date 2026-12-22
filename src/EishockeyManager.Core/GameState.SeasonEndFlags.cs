@@ -9,24 +9,24 @@ namespace EishockeyManager.Core;
 /// (FILE17, FILE23: 04). [APPROX] Das Remake setzt die Bits nicht selbst; der Import hält das Byte fest, der Export schreibt es, bis
 /// das Original es zurücksetzt (Tag nach dem 14. April der Saison des Imports bzw. der folgenden).
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
-    /// <summary>Byte +0xF3 je Manager (Index in <see cref="Managers"/>) aus dem importierten Stand.</summary>
+    /// <summary>Byte +0xF3 je Manager (Index in <see cref="GameState.Managers"/>) aus dem importierten Stand.</summary>
     private readonly Dictionary<int, int> _seasonEndFlagsResidue = [];
 
     /// <summary>Saison, in der <see cref="_seasonEndFlagsResidue"/> zuletzt gilt (bis zum Tag nach dem 14. April).</summary>
     private int _seasonEndFlagsSeason;
 
     /// <summary>Import: Byte +0xF3 des Managers <paramref name="m"/> festhalten.</summary>
-    private void KeepSeasonEndFlags(int m, int flags)
+    internal void KeepSeasonEndFlags(int m, int flags)
     {
         _seasonEndFlagsResidue[m] = flags;
-        _seasonEndFlagsSeason = Season;
+        _seasonEndFlagsSeason = _game.Season;
     }
 
     /// <summary>Export: Byte +0xF3 des Managers <paramref name="m"/> (0 nach dem Zurücksetzen bzw. ohne Import).</summary>
-    private int SeasonEndFlags(int m) =>
-        Season == _seasonEndFlagsSeason && CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1 && _seasonEndFlagsResidue.TryGetValue(m, out var flags)
+    internal int SeasonEndFlags(int m) =>
+        _game.Season == _seasonEndFlagsSeason && CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1 && _seasonEndFlagsResidue.TryGetValue(m, out var flags)
             ? flags
             : 0;
 }

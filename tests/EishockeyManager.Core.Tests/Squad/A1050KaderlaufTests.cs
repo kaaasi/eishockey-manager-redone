@@ -19,12 +19,12 @@ public class A1050KaderlaufTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -65,7 +65,7 @@ public class A1050KaderlaufTests
         (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34);
         var slot = SlotOf(game, old);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(old, club.Players);
         Assert.Contains(old, game.Transfers.RetiredPlayers);
@@ -94,7 +94,7 @@ public class A1050KaderlaufTests
         invalid.InsurancePremium = 100;
         var slot = SlotOf(game, invalid);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(invalid, club.Players);
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
@@ -123,7 +123,7 @@ public class A1050KaderlaufTests
         invalid.InsurancePremium = 0;
         var slot = SlotOf(game, invalid);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(invalid, club.Players);
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
@@ -151,7 +151,7 @@ public class A1050KaderlaufTests
         game.Managers[1].Dismissed = true;
         (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(old, club.Players);
         Assert.Contains(old, game.Transfers.RetiredPlayers);
@@ -217,7 +217,7 @@ public class A1050KaderlaufTests
         var player = Regular(game, club);
         player.UnsolicitedOffer = game.Clubs[0];
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(player, club.Players);
         Assert.Null(player.UnsolicitedOffer);
@@ -260,7 +260,7 @@ public class A1050KaderlaufTests
                 leaving.AddRange(candidates.Select(p => (p, SlotOf(game, p))));
             }
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             foreach (var (p, slot) in leaving)
             {

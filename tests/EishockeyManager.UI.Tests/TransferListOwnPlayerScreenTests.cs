@@ -59,8 +59,8 @@ public class TransferListOwnPlayerScreenTests
         var (game, screen, player) = Open();
         var manager = game.Managers[0];
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
-        for (var d = 0; game.Transfers.TransferMarket.Bids.Count == 0 && d < 500 && game.Phase == SeasonPhase.Running; d++)
-            game.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)
+        for (var d = 0; game.Transfers.TransferMarket.Bids.Count == 0 && d < 500 && game.Seasons.Phase == SeasonPhase.Running; d++)
+            game.Seasons.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)
         Assert.NotEmpty(game.Transfers.TransferMarket.Bids);
         var i = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Player == player);
 

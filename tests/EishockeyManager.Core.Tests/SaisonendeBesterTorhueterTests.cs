@@ -18,12 +18,12 @@ public class SaisonendeBesterTorhueterTests
         var game = OriginalImport.TryImport(File.ReadAllBytes(TransferOriginalTests.OriginalSave("FILE84.HOK")), database, 1993).Game!;
         game.OnMainMenu(game.ActiveManager, isReturn: false);
         // Abbruchzähler: FILE84 steht kurz vor dem 29. April; 2000 Schritte reichen weit.
-        for (var i = 0; i < 2000 && game.Phase != SeasonPhase.SeasonOver; i++)
+        for (var i = 0; i < 2000 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         return game;
     }
 
@@ -44,7 +44,7 @@ public class SaisonendeBesterTorhueterTests
     {
         var game = File84ToSeasonEnd();
         var weisswasser = game.Clubs.Single(c => c.Name == "ES WEIßWASSER").Index;
-        var result = game.History[^1].Managers.Single(r => r.Club == weisswasser);
+        var result = game.Seasons.History[^1].Managers.Single(r => r.Club == weisswasser);
         Assert.Equal(League.ZweiteLiga, result.League);
         Assert.Contains(SeasonEvent.BestGoalie, result.Events);
         Assert.Contains(SeasonEvent.TopScorer, result.Events);
@@ -73,7 +73,7 @@ public class SaisonendeBesterTorhueterTests
         // Jugendspieler übernimmt einen freien Poolplatz samt Saisonstatistik und kann die Rangliste danach ändern.
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         var rankings = new Dictionary<League, IReadOnlyList<PlayerRankingEntry>>();
-        GameState.SeasonEndObserver = (step, g) =>
+        SeasonModule.SeasonEndObserver = (step, g) =>
         {
             if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
                 return;
@@ -88,7 +88,7 @@ public class SaisonendeBesterTorhueterTests
         }
         finally
         {
-            GameState.SeasonEndObserver = null;
+            SeasonModule.SeasonEndObserver = null;
         }
 
         void PlaySeason(GameState game)
@@ -96,19 +96,19 @@ public class SaisonendeBesterTorhueterTests
             var active = game.Clubs[game.Managers[0].ClubIndex];
             if (active.Players.Where(p => p.Role == PlayerRole.Goalkeeper).Skip(1).FirstOrDefault() is { } second)
                 active.Lineup.Assign(LineupSlot.Goalkeeper, second);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 20_000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                     game.National.AutoNominate();
-                game.Continue();
+                game.Seasons.Continue();
             }
             var pool = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
             var free = game.Transfers.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken && s.Club < 64
                                                            && game.Managers.All(m => m.ClubIndex != s.Club)).ToList();
             Assert.Contains(free, s => s.Player.Role == PlayerRole.Goalkeeper && s.Player.GoalieMinutes >= PlayerStatistics.GoalieListMinutes);
             Assert.Contains(free, s => s.Player.Role != PlayerRole.Goalkeeper && s.Player.Goals > 0);
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             foreach (var result in record.Managers)
             {
                 var ranking = rankings[result.League];
@@ -118,7 +118,7 @@ public class SaisonendeBesterTorhueterTests
                 Assert.Equal(goalie?.Club.Index == result.Club, result.Events.Contains(SeasonEvent.BestGoalie));
                 Assert.Equal(scorer?.Club.Index == result.Club, result.Events.Contains(SeasonEvent.TopScorer));
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(game.Transfers.TransferMarket.Pool, s => Assert.Equal((0, 0, 0, 0, 0),
                 (s.Player.Games, s.Player.Goals, s.Player.Assists, s.Player.GoalsAgainst, s.Player.GoalieMinutes)));
         }

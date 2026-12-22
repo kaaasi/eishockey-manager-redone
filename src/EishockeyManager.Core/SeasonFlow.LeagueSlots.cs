@@ -29,13 +29,13 @@ namespace EishockeyManager.Core;
 /// Spielstart: die Startmischung entsteht vor der Spielvorbereitung aus dem Spielstart-Seed
 /// (<see cref="NewGame.StartOrder"/>), die Vereinsauswahl zeigt sie; danach nur der Managertausch, keine zweite Mischung.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>[ORIGINAL] Tausche je Liga (Datei 0x35FD2: Zähler bis 55).</summary>
     public const int LeagueSlotSwaps = 55;
 
     /// <summary>
-    /// Satzfolge aller drei Ligen hintereinander (Bundesliga, 2. Liga, Oberliga; je <see cref="ClubsPerLeague"/> Einträge).
+    /// Satzfolge aller drei Ligen hintereinander (Bundesliga, 2. Liga, Oberliga; je <see cref="GameState.ClubsPerLeague"/> Einträge).
     /// Leer in Spielständen vor Schema 34 (damals ohne Migrationsschritt) und bei ungewöhnlicher Ligabelegung (synthetische
     /// Spielstände); dann gilt bis zum nächsten Saisonwechsel die Indexfolge.
     /// </summary>
@@ -55,7 +55,7 @@ public sealed partial class GameState
     /// </summary>
     public IReadOnlyList<int> LeagueSlots(League league)
     {
-        var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
+        var members = _game.LeagueClubs(league).Select(c => c.Index).ToHashSet();
         var order = StoredSlots(league).Where(members.Contains).ToList();
         order.AddRange(members.Where(c => !order.Contains(c)).Order());
         return order;
@@ -64,7 +64,7 @@ public sealed partial class GameState
     private IEnumerable<int> StoredSlots(League league) => Segment(_leagueSlots, league);
 
     private static IEnumerable<int> Segment(List<int> slots, League league) =>
-        slots.Count == 3 * ClubsPerLeague ? slots.Skip((int)league * ClubsPerLeague).Take(ClubsPerLeague) : [];
+        slots.Count == 3 * GameState.ClubsPerLeague ? slots.Skip((int)league * GameState.ClubsPerLeague).Take(GameState.ClubsPerLeague) : [];
 
     /// <summary>
     /// Satzfolge einer Liga der nächsten Saison (Mitglieder nach Auf- und Abstieg), sobald sie am 29. April gebildet ist
@@ -80,9 +80,9 @@ public sealed partial class GameState
     internal void InitializeLeagueSlots(IReadOnlyList<int> places)
     {
         _leagueSlots.Clear();
-        _leagueSlots.AddRange(places.Take(3 * ClubsPerLeague));
+        _leagueSlots.AddRange(places.Take(3 * GameState.ClubsPerLeague));
         foreach (var league in Enum.GetValues<League>())
-            if (!StoredSlots(league).Order().SequenceEqual(LeagueClubs(league).Select(c => c.Index).Order()))
+            if (!StoredSlots(league).Order().SequenceEqual(_game.LeagueClubs(league).Select(c => c.Index).Order()))
             {
                 _leagueSlots.Clear(); // ungewöhnliche Ligabelegung (synthetische Spielstände): Indexfolge gilt
                 return;
@@ -109,7 +109,7 @@ public sealed partial class GameState
         club.Index < NewGame.SelectableClubs ? record.NextLeague(club.Index, club.League) : club.League;
 
     private Dictionary<League, HashSet<int>> NextLeagueMembers(SeasonRecord record) =>
-        Enum.GetValues<League>().ToDictionary(l => l, l => Clubs.Where(c => NextLeagueOf(record, c) == l).Select(c => c.Index).ToHashSet());
+        Enum.GetValues<League>().ToDictionary(l => l, l => _game.Clubs.Where(c => NextLeagueOf(record, c) == l).Select(c => c.Index).ToHashSet());
 
     /// <summary>
     /// Satzfolge am 29. April nach den Tauschen von Auf- und Absteigern, vor der Mischung: die Ligaplätze der alten Saison mit den
@@ -130,7 +130,7 @@ public sealed partial class GameState
         var places = OutsidePlaces().ToArray();
         ApplyOberligaPairs(record, places);
         order.AddRange(places.Where(c => !order.Contains(c)));
-        order.AddRange(Enumerable.Range(0, Math.Min(NewGame.SelectableClubs, Clubs.Count)).Where(c => !order.Contains(c)));
+        order.AddRange(Enumerable.Range(0, Math.Min(NewGame.SelectableClubs, _game.Clubs.Count)).Where(c => !order.Contains(c)));
         return order;
     }
 
@@ -151,7 +151,7 @@ public sealed partial class GameState
     private void DriftSeasonEnd(SeasonRecord record)
     {
         var order = SeasonEndDriftOrder(record);
-        MatchEngine.DriftTeamValues(this, TeamValueDrift.Season, MatchEngine.DriftOrder(this, order), c => NextLeagueOf(record, c));
+        MatchEngine.DriftTeamValues(_game, TeamValueDrift.Season, MatchEngine.DriftOrder(_game, order), c => NextLeagueOf(record, c));
     }
 
     /// <summary>
@@ -161,10 +161,10 @@ public sealed partial class GameState
     /// </summary>
     private void AdvanceLeagueSlots(SeasonRecord record)
     {
-        var members = Enum.GetValues<League>().ToDictionary(l => l, l => LeagueClubs(l).Select(c => c.Index).ToHashSet());
+        var members = Enum.GetValues<League>().ToDictionary(l => l, l => _game.LeagueClubs(l).Select(c => c.Index).ToHashSet());
         var prepared = _nextLeagueSlots.ToList();
         _nextLeagueSlots.Clear();
-        if (prepared.Count == 3 * ClubsPerLeague
+        if (prepared.Count == 3 * GameState.ClubsPerLeague
             && Enum.GetValues<League>().All(l => Segment(prepared, l).ToHashSet().SetEquals(members[l])))
         {
             _leagueSlots.Clear();
@@ -215,7 +215,7 @@ public sealed partial class GameState
             var order = StoredSlots(league).Select(c => inner.TryGetValue(c, out var q) ? q : partner.TryGetValue(c, out var p) && !members.Contains(c) ? p : c)
                 .Where(members.Contains).Distinct().ToList();
             order.AddRange(members.Where(c => !order.Contains(c)).Order());
-            if (order.Count != ClubsPerLeague)
+            if (order.Count != GameState.ClubsPerLeague)
                 return null;
             next.AddRange(order);
         }
@@ -224,7 +224,7 @@ public sealed partial class GameState
 
     private void MixLeagueSlots()
     {
-        if (_leagueSlots.Count != 3 * ClubsPerLeague)
+        if (_leagueSlots.Count != 3 * GameState.ClubsPerLeague)
         {
             _leagueSlots.Clear();
             return;
@@ -236,12 +236,12 @@ public sealed partial class GameState
     {
         for (var league = 0; league < 3; league++)
         {
-            var b = league * ClubsPerLeague;
+            var b = league * GameState.ClubsPerLeague;
             for (var n = 0; n < LeagueSlotSwaps; n++)
             {
                 // [ORIGINAL] Datei 0x36013/0x3602E: zwei Würfe lrandom(b, b + 11), dann Tausch 0x36169 (auch derselbe Platz).
-                var x = OriginalRandom.LRandom.Next(b, b + ClubsPerLeague - 1);
-                var y = OriginalRandom.LRandom.Next(b, b + ClubsPerLeague - 1);
+                var x = _game.OriginalRandom.LRandom.Next(b, b + GameState.ClubsPerLeague - 1);
+                var y = _game.OriginalRandom.LRandom.Next(b, b + GameState.ClubsPerLeague - 1);
                 (slots[x], slots[y]) = (slots[y], slots[x]);
             }
         }

@@ -69,9 +69,9 @@ public static partial class MatchEngine
     internal static TurnManagerRegister TurnManagerOf(GameState game, MatchCompetition competition, bool liveDisplay)
     {
         var day = TurnManagerDays.GetValue(game, _ => new TurnManagerDay { Day = -1 });
-        if (day.Day != game.CurrentDay || day.Competition != competition)
+        if (day.Day != game.Seasons.CurrentDay || day.Competition != competition)
         {
-            day.Day = game.CurrentDay;
+            day.Day = game.Seasons.CurrentDay;
             day.Competition = competition;
             day.Register = new TurnManagerRegister(m => StoredManagerValue(game, m), liveDisplay);
         }

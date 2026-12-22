@@ -44,15 +44,15 @@ public class WeltkugelSatz0KontoTests
 
         Assert.Null(HokCompare.PlayTo(game, target));
 
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Contains(manager.ClubIndex, record.LeftOberliga);
-        Assert.True(GameState.KeptInOberliga(record, manager.ClubIndex));
+        Assert.True(SeasonModule.KeptInOberliga(record, manager.ClubIndex));
         Assert.Equal(League.Oberliga, club.League);
         var book = game.Finance(manager).Book;
         Assert.Equal(-4 * 59_400, book.CurrentThirds(FinanceCategory.Gehaelter));
         Assert.Equal(-4 * (90_200 + 69_600), book.CurrentThirds(FinanceCategory.Unterhalt));
         Assert.Equal(4 * 5 * 20 * FinanceRules.TeamValueSum(game, club), book.CurrentThirds(FinanceCategory.Sponsoren));
-        Assert.Equal(GameState.OberligaKeptMoney * 3 + book.CurrentTotalThirds, manager.MoneyThirds);
+        Assert.Equal(SeasonModule.OberligaKeptMoney * 3 + book.CurrentTotalThirds, manager.MoneyThirds);
         Assert.Equal(119_200, target.Managers[0].Money);
         Assert.InRange(manager.Money - target.Managers[0].Money, -280_800 / 50, 280_800 / 50);
     }
@@ -69,15 +69,15 @@ public class WeltkugelSatz0KontoTests
         var clubOf = OriginalImport.ClubIndices(save, ClubDatabase.Load(TestGameData.Load()));
         var game = Import("FILE92A", 1);
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(save.LeaguePlaces((int)league).Select(s => clubOf[s]), game.WorldOnlyStartTable(league));
-        Assert.Equal(11, game.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(game.Managers[0].ClubIndex) + 1);
+            Assert.Equal(save.LeaguePlaces((int)league).Select(s => clubOf[s]), game.Seasons.WorldOnlyStartTable(league));
+        Assert.Equal(11, game.Seasons.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(game.Managers[0].ClubIndex) + 1);
     }
 
     /// <summary>
     /// Ein importierter Stand ab der zweiten Saison ohne Rückblick (FILE93, Saison 1994, <c>History</c>
     /// leer) behält im Modus 1 die abgeleitete Platzliste. [ORIGINAL] Platzliste 0x5CCB von FILE93: Managerverein (Satz 1) auf
-    /// Oberliga-Platz 12. Vorher (mit Grenze „erste Saison“ in <see cref="GameState.WorldOnlyStartTable"/>): Liste <c>null</c>,
-    /// <see cref="GameState.FinalTables"/> fiel auf <see cref="LeagueTable.Compute"/> zurück, der Managerverein stand auf Platz 1.
+    /// Oberliga-Platz 12. Vorher (mit Grenze „erste Saison“ in <see cref="SeasonModule.WorldOnlyStartTable"/>): Liste <c>null</c>,
+    /// <see cref="SeasonModule.FinalTables"/> fiel auf <see cref="LeagueTable.Compute"/> zurück, der Managerverein stand auf Platz 1.
     /// </summary>
     [GameDataFact]
     public void File93_ImportSecondSeason_WorldOnlyStartTableKeepsManagerAtBottom()
@@ -86,8 +86,8 @@ public class WeltkugelSatz0KontoTests
         Assert.True(game.National.WorldOnly);
         Assert.True(game.Season > GameState.FirstSeason);
         var club = game.Managers[0].ClubIndex;
-        Assert.NotNull(game.WorldOnlyStartTable(League.Oberliga));
-        var place = game.FinalTables()[League.Oberliga].ToList().IndexOf(club) + 1;
+        Assert.NotNull(game.Seasons.WorldOnlyStartTable(League.Oberliga));
+        var place = game.Seasons.FinalTables()[League.Oberliga].ToList().IndexOf(club) + 1;
         Assert.InRange(place, 11, 12);
     }
 
@@ -101,12 +101,12 @@ public class WeltkugelSatz0KontoTests
         const int club = 1;
         var game = CreateOberligaStart(3, club);
         Assert.True(game.National.WorldOnly);
-        var first = game.WorldOnlyStartTable(League.Oberliga);
+        var first = game.Seasons.WorldOnlyStartTable(League.Oberliga);
         Assert.NotNull(first);
         game.Season = GameState.FirstSeason + 1;
-        Assert.Empty(game.History);
-        Assert.Equal(first, game.WorldOnlyStartTable(League.Oberliga));
-        Assert.Equal(first, game.FinalTables()[League.Oberliga]);
+        Assert.Empty(game.Seasons.History);
+        Assert.Equal(first, game.Seasons.WorldOnlyStartTable(League.Oberliga));
+        Assert.Equal(first, game.Seasons.FinalTables()[League.Oberliga]);
     }
 
     private static GameState CreateOberligaStart(int seed, int club)
@@ -135,20 +135,20 @@ public class WeltkugelSatz0KontoTests
             Assert.Equal(League.Oberliga, game.Clubs[club].League);
             var partner = Enumerable.Range(24, 12).Single(c => game.Clubs[c].League != League.Oberliga);
             var place = partner - 24 + 1;
-            Assert.Equal(place, game.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(club) + 1);
+            Assert.Equal(place, game.Seasons.WorldOnlyStartTable(League.Oberliga)!.ToList().IndexOf(club) + 1);
             var bottom = place >= 11;
             if (!cases.Add(bottom))
                 continue;
-            for (var guard = 0; game.History.Count == 0; guard++)
+            for (var guard = 0; game.Seasons.History.Count == 0; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 game.Managers[0].Money = 5_000_000;
-                game.Continue();
+                game.Seasons.Continue();
             }
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             Assert.Equal(bottom, record.LeftOberliga.Contains(club));
-            Assert.Equal(bottom, GameState.KeptInOberliga(record, club));
-            Assert.Equal(bottom, game.Managers[0].Money == GameState.OberligaKeptMoney);
+            Assert.Equal(bottom, SeasonModule.KeptInOberliga(record, club));
+            Assert.Equal(bottom, game.Managers[0].Money == SeasonModule.OberligaKeptMoney);
         }
         Assert.Equal(2, cases.Count);
     }
@@ -173,22 +173,22 @@ public class WeltkugelSatz0KontoTests
         Assert.NotNull(game);
         for (var change = 0; change < 4; change++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             game.National.AutoNominate();
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
-                game.Continue();
+                game.Seasons.Continue();
             }
-            var record = game.History[^1];
-            Assert.True(GameState.KeptInOberliga(record, club), $"Saison {record.Season}");
-            Assert.Equal(GameState.OberligaKeptMoney, game.Managers[0].Money);
-            game.StartNextSeason();
-            game.ReturnToFirstActiveManager();
+            var record = game.Seasons.History[^1];
+            Assert.True(SeasonModule.KeptInOberliga(record, club), $"Saison {record.Season}");
+            Assert.Equal(SeasonModule.OberligaKeptMoney, game.Managers[0].Money);
+            game.Seasons.StartNextSeason();
+            game.Seasons.ReturnToFirstActiveManager();
             Assert.Equal(League.Oberliga, game.Clubs[club].League);
         }
     }

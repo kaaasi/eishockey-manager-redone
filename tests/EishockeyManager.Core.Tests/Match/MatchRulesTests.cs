@@ -250,7 +250,7 @@ public class MatchRulesTests
     {
         var game = TestGames.Create(3);
         var playoffs = new Playoffs([10, 11, 12, 13, 14, 15, 16, 17]);
-        typeof(GameState).GetProperty(nameof(GameState.Playoffs))!.SetValue(game, playoffs);
+        typeof(GameState).GetProperty(nameof(SeasonModule.Playoffs))!.SetValue(game, playoffs);
         var round = playoffs.Rounds[0];
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[10], game.Clubs[17]));
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[11], game.Clubs[16]));
@@ -353,12 +353,12 @@ public class MatchRulesTests
         {
             Assert.True(guard < 400);
             me.Money = Math.Max(me.Money, 5_000_000);
-            game.Continue();
-            var at = leagueDays.IndexOf(game.CurrentDay);
-            if (game.CurrentDay <= 5 || at < 0 || at + 1 >= leagueDays.Count)
+            game.Seasons.Continue();
+            var at = leagueDays.IndexOf(game.Seasons.CurrentDay);
+            if (game.Seasons.CurrentDay <= 5 || at < 0 || at + 1 >= leagueDays.Count)
                 continue;
             var probe = SaveGame.Load(SaveGame.Save(game)).Game!; // nur ein Halt, an dem die Jugend des Tages etwas bewegt
-            probe.Finances.DailyYouth(probe.CurrentDay);
+            probe.Finances.DailyYouth(probe.Seasons.CurrentDay);
             if (!YouthOf(probe).SequenceEqual(YouthOf(game)))
                 return game;
         }
@@ -377,10 +377,10 @@ public class MatchRulesTests
         var game = HaltOnLeagueDay(5);
         var saved = SaveGame.Save(game);
         var expected = SaveGame.Load(saved).Game!;
-        expected.Finances.DailyYouth(expected.CurrentDay);
+        expected.Finances.DailyYouth(expected.Seasons.CurrentDay);
         var played = SaveGame.Load(saved).Game!;
-        played.Continue();
-        Assert.DoesNotContain(SeasonCalendar.DaysOf(DayEvents.League), d => d > game.CurrentDay && d < played.CurrentDay);
+        played.Seasons.Continue();
+        Assert.DoesNotContain(SeasonCalendar.DaysOf(DayEvents.League), d => d > game.Seasons.CurrentDay && d < played.Seasons.CurrentDay);
         Assert.NotEqual(YouthOf(game), YouthOf(expected));
         Assert.Equal(YouthOf(expected), YouthOf(played));
     }

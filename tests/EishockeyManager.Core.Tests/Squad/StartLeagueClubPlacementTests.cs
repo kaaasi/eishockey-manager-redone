@@ -174,7 +174,7 @@ public class StartLeagueClubPlacementTests
         Assert.Equal(1997, game.Season);
         Assert.False(game.Managers[0].Dismissed);
         Assert.Equal(5, game.Managers[0].ClubIndex);
-        Assert.All(game.History, r => Assert.Single(r.FinalTables.Values, t => t.Contains(promoted.Index)));
+        Assert.All(game.Seasons.History, r => Assert.Single(r.FinalTables.Values, t => t.Contains(promoted.Index)));
         AssertTwelvePerLeague(game);
     }
 }

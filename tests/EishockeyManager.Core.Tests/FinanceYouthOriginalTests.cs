@@ -77,14 +77,14 @@ public class FinanceYouthOriginalTests
             var bookings = 0;
             for (var change = 0; change < 4; change++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     me.Money = Math.Max(me.Money, 1_000_000); // keine Entlassung
                     if (active)
                         TestSeason.KeepSquad(game, me);
                     var before = game.Finance(me).Book.Current(FinanceCategory.Jugend);
-                    game.Continue();
+                    game.Seasons.Continue();
                     var after = game.Finance(me).Book.Current(FinanceCategory.Jugend);
                     if (!active)
                         Assert.Equal(0, after);
@@ -95,7 +95,7 @@ public class FinanceYouthOriginalTests
                         bookings += (int)((after < before ? before - after : after > before ? -after : 0) / funding);
                     }
                 }
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Equal(funding, game.Finance(me).YouthFunding);
                 foreach (var team in game.Finance(me).Youth)
                 {

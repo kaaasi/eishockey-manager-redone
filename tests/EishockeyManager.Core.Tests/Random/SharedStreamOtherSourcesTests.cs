@@ -61,7 +61,7 @@ public class SharedStreamOtherSourcesTests
     private static List<int> SimulateDebDraw(RandomSource sim, GameState game)
     {
         var slots = new int?[DebCup.Teams];
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
         foreach (var club in managerClubs)
         {
             int slot;
@@ -180,9 +180,9 @@ public class SharedStreamOtherSourcesTests
             for (var guard = 0; guard < 400; guard++)
             {
                 var days = SeasonCalendar.DaysOf(kind == Competition.DebCup ? DayEvents.DebCup : DayEvents.EuropeanCup);
-                if (days.Contains(g.CurrentDay))
+                if (days.Contains(g.Seasons.CurrentDay))
                     return;
-                g.Continue();
+                g.Seasons.Continue();
             }
             throw new InvalidOperationException("Kein Pokaltag gefunden.");
         }
@@ -194,8 +194,8 @@ public class SharedStreamOtherSourcesTests
         Assert.Equal(a.OriginalRandom.Capture(), b.OriginalRandom.Capture());
         // [ORIGINAL] Die Spielrechnung zieht aus lrandom (0x9F5C, 0xA484, 0x35818; schneller Weg 0x3731F): ein Zug mehr dort.
         _ = b.OriginalRandom.LRandom.Next(0, 1);
-        a.Continue();
-        b.Continue();
+        a.Seasons.Continue();
+        b.Seasons.Continue();
 
         Assert.NotEmpty(Results(a, kind));
         Assert.NotEqual(Results(a, kind), Results(b, kind));

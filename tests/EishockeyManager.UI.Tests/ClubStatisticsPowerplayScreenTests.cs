@@ -30,7 +30,7 @@ public class ClubStatisticsPowerplayScreenTests
         var game = NewGame();
         var manager = game.ActiveManager;
         for (var day = 0; day < 200 && manager.PowerPlayCounts.Take(4).Sum() == 0; day++)
-            game.Continue();
+            game.Seasons.Continue();
         var counts = manager.PowerPlayCounts;
         Assert.True(counts.Take(4).Sum() > 0, "nach 200 Tagen kein Tor in Über- oder Unterzahl gezählt");
         Assert.True(counts[(int)PowerPlayCounter.PowerPlays] + counts[(int)PowerPlayCounter.ShortHanded] > 0);

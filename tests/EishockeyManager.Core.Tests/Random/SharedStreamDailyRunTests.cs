@@ -31,7 +31,7 @@ public class SharedStreamDailyRunTests
     {
         var (game, twin) = (Create(3), Create(3));
         var manager = game.Managers[0];
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         // (T03/A829): Ohne Sperre, ohne Gebote und ohne eigene Markt-Plätze zieht der Markt-Teil je
         // Platz random(0, 3) (Datei 0x07215, vor der Prüfung des Gebots Datei 0x07227) („zieht nichts“ ist widerlegt,
         // docs/archiv/analyse/re-abweichungen.md T03). Die Probe rechnet den Verfallswurf je Platz mit.

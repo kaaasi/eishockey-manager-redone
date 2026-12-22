@@ -228,7 +228,7 @@ public sealed class OriginalImportPoolTests
         Assert.Equal(game.Finances.Inbox(game.Managers[0]).Select(m => string.Join("|", m.Lines)),
             copy.Finances.Inbox(copy.Managers[0]).Select(m => string.Join("|", m.Lines)));
         if (copy.National.Mode == GameMode.WorldOnly)
-            copy.Continue();
+            copy.Seasons.Continue();
         else
             TestSeason.PlayMatchDay(copy);
         Assert.Empty(copy.Squads.ValidatePlayerIdentity());

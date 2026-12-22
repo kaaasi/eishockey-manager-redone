@@ -16,7 +16,7 @@ public class CompetitionWiringTests
     public void Friendly_KeepsGermanyRatings_LeavingLineupSetsThem()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         Assert.Equal(NationalTeams.Germany, coach.Nation);
@@ -37,7 +37,7 @@ public class CompetitionWiringTests
     public void Friendly_WithoutFormation_KeepsGermanyRatings()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         Assert.Equal(0, game.National.NationalCoach!.Formation.Count);
         var before = game.National.NationalRatings(NationalTeams.Germany);

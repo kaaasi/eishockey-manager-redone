@@ -63,7 +63,7 @@ public sealed class SessionRueckfallTests
             try
             {
                 using (MatchEngine.UseLiveDriver(directDriver))
-                    direct.Continue();
+                    direct.Seasons.Continue();
             }
             catch (OperationCanceledException)
             {
@@ -93,7 +93,7 @@ public sealed class SessionRueckfallTests
                 break;
             }
             Assert.Same(original, session.Game);
-            twin.Continue();
+            twin.Seasons.Continue();
         }
         Assert.Equal(1, driver.Runs);
         Assert.False(session.InTransaction);
@@ -102,7 +102,7 @@ public sealed class SessionRueckfallTests
         for (var i = 0; i < 3; i++)
         {
             session.ContinueLive(new StepDriver());
-            twin.Continue();
+            twin.Seasons.Continue();
             Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
         }
     }
@@ -138,7 +138,7 @@ public sealed class SessionRueckfallTests
                 Assert.Equal(before, SaveGame.Save(session.Game));
                 break;
             }
-            twin.Continue();
+            twin.Seasons.Continue();
             Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
         }
         Assert.Equal(1, driver.Runs);
@@ -146,7 +146,7 @@ public sealed class SessionRueckfallTests
         for (var i = 0; i < 3; i++)
         {
             session.Continue();
-            twin.Continue();
+            twin.Seasons.Continue();
         }
         Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
     }
@@ -165,7 +165,7 @@ public sealed class SessionRueckfallTests
 
         var error = Assert.Throws<InvalidOperationException>(() => session.Do(game =>
         {
-            game.Continue();
+            game.Seasons.Continue();
             game.Clubs[ManagedClub].AutoLineupEnabled = !game.Clubs[ManagedClub].AutoLineupEnabled;
             throw new InvalidOperationException("Fehler in der Aktion");
         }));
@@ -190,7 +190,7 @@ public sealed class SessionRueckfallTests
         for (var i = 0; i < 8; i++)
         {
             var steps = session.Continue();
-            var twinSteps = twin.Continue();
+            var twinSteps = twin.Seasons.Continue();
             Assert.Equal(twinSteps.Count, steps.Count);
             Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
         }

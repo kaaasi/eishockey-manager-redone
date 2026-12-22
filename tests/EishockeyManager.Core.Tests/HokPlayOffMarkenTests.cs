@@ -25,7 +25,7 @@ public sealed class HokPlayOffMarkenTests
     public void Import_PlayoffMarks_FromHok(string file)
     {
         var (save, game) = Import(file);
-        var playoffs = game.Playoffs!;
+        var playoffs = game.Seasons.Playoffs!;
         var results = save.Block("CCB2");
         int[][] pairSlots = [[0, 2, 4, 6], [8, 10], [12]];
         for (var r = 0; r < 3; r++)
@@ -71,9 +71,9 @@ public sealed class HokPlayOffMarkenTests
         int[][] pairSlots = [[0, 2, 4, 6], [8, 10], [12]];
         var checkedGames = 0;
         for (var r = 0; r < 3; r++)
-            for (var k = 0; k < game.Playoffs!.Rounds[r].Count; k++)
+            for (var k = 0; k < game.Seasons.Playoffs!.Rounds[r].Count; k++)
             {
-                var s = game.Playoffs.Rounds[r][k];
+                var s = game.Seasons.Playoffs.Rounds[r][k];
                 var p = pairSlots[r][k];
                 for (var g = 0; g < s.Games.Count; g++)
                 {
@@ -99,7 +99,7 @@ public sealed class HokPlayOffMarkenTests
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
         var game = OpenQuarterFinal(database);
-        var round = game.Playoffs!.Rounds[0];
+        var round = game.Seasons.Playoffs!.Rounds[0];
         var n = 0;
         foreach (var s in round)
         {
@@ -114,7 +114,7 @@ public sealed class HokPlayOffMarkenTests
         for (var k = 0; k < round.Count; k++)
         {
             var s = round[k];
-            var t = again.Playoffs!.Rounds[0].Single(x => x.HomeClub == s.HomeClub);
+            var t = again.Seasons.Playoffs!.Rounds[0].Single(x => x.HomeClub == s.HomeClub);
             Assert.Equal(s.Marks, t.Marks);
             for (var g = 0; g < s.Games.Count; g++)
             {
@@ -153,7 +153,7 @@ public sealed class HokPlayOffMarkenTests
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
         var game = OpenQuarterFinal(database);
-        var series = game.Playoffs!.Rounds[0][0];
+        var series = game.Seasons.Playoffs!.Rounds[0][0];
         var (h, a) = (series.HomeClub, series.AwayClub);
         series.Games.Clear();
         series.Marks.Clear();
@@ -188,7 +188,7 @@ public sealed class HokPlayOffMarkenTests
             var candidate = NewGame.Create(database, setup, Seed);
             TestSeason.PlayRegularSeason(candidate);
             PlayPlayoffGames(candidate, 2 * 4);
-            if (candidate.Playoffs!.Rounds.Count == 1 && candidate.Playoffs.Rounds[0].Any(x => !x.IsDecided))
+            if (candidate.Seasons.Playoffs!.Rounds.Count == 1 && candidate.Seasons.Playoffs.Rounds[0].Any(x => !x.IsDecided))
                 return candidate;
         }
         throw new InvalidOperationException("Keine offene Viertelfinalrunde gefunden.");
@@ -207,12 +207,12 @@ public sealed class HokPlayOffMarkenTests
         // ersten Ligaspieltag; mit 7 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
         var game = NewGame.Create(TestGames.CreateDatabase(), Setup(), 2); // Saat 2 statt 8 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
         TestSeason.PlayRegularSeason(game);
-        for (var guard = 0; game.Playoffs is null || game.Playoffs.Rounds.Count < 2; guard++)
+        for (var guard = 0; game.Seasons.Playoffs is null || game.Seasons.Playoffs.Rounds.Count < 2; guard++)
         {
             Assert.True(guard < 400, "Play-offs erreichen das Halbfinale nicht.");
-            game.Continue();
+            game.Seasons.Continue();
         }
-        foreach (var s in game.Playoffs.Rounds[0])
+        foreach (var s in game.Seasons.Playoffs.Rounds[0])
         {
             Assert.Equal(s.Games.Count, s.Marks.Count);
             for (var g = 0; g < s.Games.Count; g++)
@@ -227,10 +227,10 @@ public sealed class HokPlayOffMarkenTests
     /// <summary>Spielt, bis mindestens <paramref name="games"/> Play-off-Spiele gespielt sind (zwei Termine des Viertelfinales).</summary>
     private static void PlayPlayoffGames(GameState game, int games)
     {
-        for (var guard = 0; game.PlayoffResults.Count < games; guard++)
+        for (var guard = 0; game.Seasons.PlayoffResults.Count < games; guard++)
         {
             Assert.True(guard < 400, "Play-offs erreichen den Termin nicht.");
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 

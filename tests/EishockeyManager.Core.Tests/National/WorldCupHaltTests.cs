@@ -16,8 +16,8 @@ public class WorldCupHaltTests
     public void A027_WorldOnly_HaltsAtFirstWorldCupDay_WithEmptySquad()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        Assert.Empty(game.Continue());
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.Empty(game.Seasons.Continue());
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
         Assert.NotNull(game.National.NationalCoach);
         Assert.Empty(game.National.NationalCoach!.Squad);
         Assert.Empty(game.National.NationalCoach.Lineup().Players);
@@ -34,14 +34,14 @@ public class WorldCupHaltTests
     public void A028_CoachHaltsOnEveryWorldCupDay(int seed)
     {
         var game = GameModeTests.Create(seed, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var halts = new List<int>();
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 100);
-            halts.Add(game.CurrentDay);
-            game.Continue();
+            halts.Add(game.Seasons.CurrentDay);
+            game.Seasons.Continue();
         }
         Assert.Equal(SeasonCalendar.DaysOf(DayEvents.WorldCup), halts);
     }

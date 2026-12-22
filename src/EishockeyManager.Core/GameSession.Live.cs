@@ -26,7 +26,7 @@ public sealed partial class GameSession
 
 /// <summary>
 /// [REMAKE] Laufender Tageswechsel mit Live-Anzeige als Transaktion der <see cref="GameSession"/> (<c>docs/analyse/p8-session.md</c> F5 A):
-/// <see cref="GameState.Continue"/> läuft über <see cref="GameSession.ContinueLive"/> (Rückfallpunkt vor dem Tag) auf einem eigenen
+/// <see cref="SeasonModule.Continue"/> läuft über <see cref="GameSession.ContinueLive"/> (Rückfallpunkt vor dem Tag) auf einem eigenen
 /// Thread mit diesem Objekt als <see cref="ILiveMatchDriver"/>. Kommt eine Managerpaarung mit Anzeigereihe, hält der Spielkern an
 /// und übergibt den Minutenschritt (<see cref="Day"/>); der Aufrufer rechnet jede Minute mit <see cref="Step"/>/<see cref="Skip"/>
 /// und gibt mit <see cref="Release"/> zurück, bis der Tag fertig ist (<see cref="Steps"/>).
@@ -62,11 +62,11 @@ public sealed class LiveRun : ILiveMatchDriver
     /// <summary>Wartender Minutenschritt (Ligaspieltag: alle Paarungen; Pokaltermin: eine Managerpaarung) oder null.</summary>
     public LiveMatchDay? Day { get; private set; }
 
-    /// <summary>Ergebnis von <see cref="GameState.Continue"/>, sobald der Tag fertig ist (nach Abbruch oder Fehler leer); sonst null.</summary>
+    /// <summary>Ergebnis von <see cref="SeasonModule.Continue"/>, sobald der Tag fertig ist (nach Abbruch oder Fehler leer); sonst null.</summary>
     public IReadOnlyList<SeasonStep>? Steps { get; private set; }
 
     /// <summary>
-    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="MatchModule.StepsSoFar"/>, Kopie beim Halt);
+    /// Schritte von <see cref="SeasonModule.Continue"/> vor dem wartenden Halt (<see cref="MatchModule.StepsSoFar"/>, Kopie beim Halt);
     /// ohne Halt leer.
     /// </summary>
     public IReadOnlyList<SeasonStep> StepsBeforeDay { get; private set; } = [];
@@ -143,7 +143,7 @@ public sealed class LiveRun : ILiveMatchDriver
                 return true;
             }
             var managers = game.Managers.ToList();
-            var manager = managers.FindIndex(m => game.ActiveManagers.Contains(m) && m.ClubIndex == club.Index);
+            var manager = managers.FindIndex(m => game.Seasons.ActiveManagers.Contains(m) && m.ClubIndex == club.Index);
             if (manager < 0)
                 return null;
             _intervention = (team, club, game.CurrentManager, null);

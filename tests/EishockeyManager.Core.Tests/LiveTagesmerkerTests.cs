@@ -130,8 +130,8 @@ public sealed class LiveTagesmerkerTests
         var probe = new Probe();
         using (MatchEngine.UseLiveDriver(probe))
         {
-            game.Continue();
-            game.Continue();
+            game.Seasons.Continue();
+            game.Seasons.Continue();
         }
         Assert.Equal(["Flag=True, Register=True", "0/1 3:3"], probe.Lines);
     }
@@ -153,8 +153,8 @@ public sealed class LiveTagesmerkerTests
             game.ToggleWatch(game.Clubs[game.Managers[0].ClubIndex]);
             using (driver ? MatchEngine.UseLiveDriver(new Probe()) : null)
             {
-                game.Continue();
-                game.Continue();
+                game.Seasons.Continue();
+                game.Seasons.Continue();
             }
             return game;
         }

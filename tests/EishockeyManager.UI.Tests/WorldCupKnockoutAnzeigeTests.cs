@@ -19,7 +19,7 @@ public class WorldCupKnockoutAnzeigeTests
         setup.Managers.Add(new ManagerSetup { Name = "Trainer", ClubIndex = 5 });
         setup.ToggleClubCompetitions();
         var game = NewGame.Create(ClubDatabase.Parse(data), setup, seed);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         return game;
     }
@@ -37,7 +37,7 @@ public class WorldCupKnockoutAnzeigeTests
         var game = CreateGame(seed);
         var wm = game.Cups.WorldCup!;
         for (var i = 0; i < 500 && wm.Winner is null; i++)
-            game.Continue();
+            game.Seasons.Continue();
         Assert.NotNull(wm.Winner);
 
         var rows = WorldCupKnockoutScreen.Of(wm).SelectMany(s => s.Rows).ToList();

@@ -308,7 +308,7 @@ public sealed partial class TransferMarket
             if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
                 continue;
             var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.Transfers.BidderStrength,
-                random, game.ClubRecordOrder());
+                random, game.Seasons.ClubRecordOrder());
             if (index < 0)
                 continue;
             var buyer = game.Clubs.First(c => c.Index == index);
@@ -351,7 +351,7 @@ public sealed partial class TransferMarket
     private bool HasOpenNotice(GameState game, TransferListing listing) =>
         game.Finances.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
 
-    private static bool IsManaged(GameState game, Club club) => game.IsClubManaged(club.Index);
+    private static bool IsManaged(GameState game, Club club) => game.Seasons.IsClubManaged(club.Index);
 
     /// <summary>
     /// „Schon 29 Mann / im Team.“ beim Kauf oder bei der Leihe eines Spielers aus <paramref name="playerClub"/>. [ORIGINAL]

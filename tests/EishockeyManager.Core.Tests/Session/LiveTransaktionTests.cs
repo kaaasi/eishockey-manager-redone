@@ -38,13 +38,13 @@ public sealed class LiveTransaktionTests
             var run = session.StartLive();
             if (run.Day is not null)
                 return run;
-            twin.Continue();
+            twin.Seasons.Continue();
             Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
         }
         throw new InvalidOperationException("Kein Live-Halt in 40 Tagen.");
     }
 
-    /// <summary>Ohne Eingriff ist der Live-Tag über die Session gleich wie <see cref="GameState.Continue"/> ohne Anzeige.</summary>
+    /// <summary>Ohne Eingriff ist der Live-Tag über die Session gleich wie <see cref="SeasonModule.Continue"/> ohne Anzeige.</summary>
     [Fact]
     public void LiveTag_GleichWieOhneAnzeige()
     {
@@ -55,7 +55,7 @@ public sealed class LiveTransaktionTests
         {
             var run = session.StartLive(_ => halts++);
             var steps = Drive(run);
-            var twinSteps = twin.Continue();
+            var twinSteps = twin.Seasons.Continue();
             Assert.Equal(twinSteps.Count, steps.Count);
             Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
             Assert.False(run.Aborted);
@@ -91,7 +91,7 @@ public sealed class LiveTransaktionTests
         Assert.False(session.InTransaction);
         Assert.Equal(before, SaveGame.Save(session.Game));
         Drive(session.StartLive());
-        twin.Continue();
+        twin.Seasons.Continue();
         Assert.Equal(SaveGame.Save(twin), SaveGame.Save(session.Game));
     }
 
@@ -137,7 +137,7 @@ public sealed class LiveTransaktionTests
         run.Release();
         Assert.True(run.Completed || run.Day is not null);
         Drive(run);
-        twin.Continue();
+        twin.Seasons.Continue();
 
         var before = SaveGame.Save(session.Game);
         var failing = false;

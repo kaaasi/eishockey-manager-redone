@@ -12,12 +12,12 @@ public class PoolRedistributionTests
 {
     private static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -163,7 +163,7 @@ public class PoolRedistributionTests
             PlaySeason(game);
             var before = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free)
                 .ToDictionary(s => s.Index, s => (s.Player, s.Player.Condition, s.Player.Technique));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var club = game.Clubs[manager.ClubIndex];
             var league = club.League!.Value;
             if (club.Players.Count >= 20)

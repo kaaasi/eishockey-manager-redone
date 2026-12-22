@@ -21,13 +21,13 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
     public void Import_RelegationGroups_FromOriginal(string file)
     {
         var (save, game, clubOf) = Import(file);
-        Assert.Equal(2, game.RelegationGroups.Count);
+        Assert.Equal(2, game.Seasons.RelegationGroups.Count);
         var teams = OriginalImport.GroupTeams(save, 1).ToArray();
         var points = save.Block("CD58");
         var ranking = save.Block("CD88");
         for (var g = 0; g < 2; g++)
         {
-            var group = game.RelegationGroups[g];
+            var group = game.Seasons.RelegationGroups[g];
             Assert.Equal(g == 0 ? League.Bundesliga : League.ZweiteLiga, group.Upper);
             var expectedClubs = teams.Skip(4 * g).Take(4).Select(t => clubOf[t]).ToList();
             Assert.Equal(expectedClubs, group.Clubs);
@@ -48,7 +48,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
         }
         // Gegenbeispiel des Reviews: FILE44 Gruppe Bundesliga, Platzliste 3 2 0 1 → die beiden Zweitligisten steigen auf.
         if (file == "FILE44.HOK")
-            Assert.Equal(new[] { clubOf[teams[3]], clubOf[teams[2]] }, game.RelegationGroups[0].Qualified(game.Clubs));
+            Assert.Equal(new[] { clubOf[teams[3]], clubOf[teams[2]] }, game.Seasons.RelegationGroups[0].Qualified(game.Clubs));
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
     public void Import_Playoffs_FromOriginal(string file)
     {
         var (save, game, clubOf) = Import(file);
-        var playoffs = game.Playoffs!;
+        var playoffs = game.Seasons.Playoffs!;
         var slots = OriginalImport.PlayoffSlots(save).ToArray();
         var wins = save.Block("CCA4");
         var results = save.Block("CCB2");
@@ -103,8 +103,8 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
                 for (var k = 0; k < series.Count; k++)
                     Assert.Equal((playoffs.Rounds[round - 1][k].Winner, playoffs.Rounds[round - 1][k + series.Count].Winner), (series[k].HomeClub, series[k].AwayClub));
         }
-        Assert.Equal(all.OrderBy(g => g.Day).ThenBy(g => g.Home), game.PlayoffResults.OrderBy(g => g.Day).ThenBy(g => g.Home));
-        Assert.Equal(playoffs.Champion, game.CurrentRecord?.Titles[Title.GermanChampion]);
+        Assert.Equal(all.OrderBy(g => g.Day).ThenBy(g => g.Home), game.Seasons.PlayoffResults.OrderBy(g => g.Day).ThenBy(g => g.Home));
+        Assert.Equal(playoffs.Champion, game.Seasons.CurrentRecord?.Titles[Title.GermanChampion]);
     }
 
     /// <summary>
@@ -122,13 +122,13 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
         var nextClubOf = OriginalImport.ClubIndices(nextSave, database);
         var before = Enum.GetValues<League>().ToDictionary(l => l, l => game.Clubs.Where(c => c.League == l).Select(c => c.Index).ToHashSet());
 
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-        game.StartNextSeason();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+        game.Seasons.StartNextSeason();
 
         foreach (var league in Enum.GetValues<League>())
         {
@@ -164,24 +164,24 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
             var game = GameState.ImportOriginal(save, database, Seed);
             if (OriginalImport.Mode(save) == GameMode.WorldOnly)
             {
-                Assert.Null(game.Playoffs);
-                Assert.Empty(game.RelegationGroups);
+                Assert.Null(game.Seasons.Playoffs);
+                Assert.Empty(game.Seasons.RelegationGroups);
                 Assert.Equal(0, OriginalImport.PlayoffGame(save));
                 continue;
             }
             if (!game.RegularSeasonOver)
             {
-                Assert.Null(game.Playoffs);
+                Assert.Null(game.Seasons.Playoffs);
                 continue;
             }
             checkedStands++;
-            Assert.Equal(OriginalImport.PlayoffRound(save) + 1, game.Playoffs!.Rounds.Count);
-            Assert.Equal(2, game.RelegationGroups.Count);
+            Assert.Equal(OriginalImport.PlayoffRound(save) + 1, game.Seasons.Playoffs!.Rounds.Count);
+            Assert.Equal(2, game.Seasons.RelegationGroups.Count);
             var points = save.Block("CD58");
             for (var g = 0; g < 2; g++)
-                Assert.Equal(Enumerable.Range(0, 4).Sum(i => points[12 + 6 * g + i]) / 4, game.RelegationGroups[g].PlayedRounds);
+                Assert.Equal(Enumerable.Range(0, 4).Sum(i => points[12 + 6 * g + i]) / 4, game.Seasons.RelegationGroups[g].PlayedRounds);
             AssertPostseasonFromHok(save, game, OriginalImport.ClubIndices(save, database));
-            output.WriteLine($"{Path.GetFileName(path)}: Runde {OriginalImport.PlayoffRound(save)}, Spiel {OriginalImport.PlayoffGame(save)}, Termine {game.RelegationGroups[0].PlayedRounds}/{game.RelegationGroups[1].PlayedRounds}");
+            output.WriteLine($"{Path.GetFileName(path)}: Runde {OriginalImport.PlayoffRound(save)}, Spiel {OriginalImport.PlayoffGame(save)}, Termine {game.Seasons.RelegationGroups[0].PlayedRounds}/{game.Seasons.RelegationGroups[1].PlayedRounds}");
         }
         Assert.True(checkedStands >= 2, $"nur {checkedStands} Stände nach der Hauptrunde");
     }
@@ -202,9 +202,9 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
             var game = GameState.ImportOriginal(save, database, Seed);
             var start = game.Season;
             var changes = 0;
-            for (; changes < 4 && game.Phase != SeasonPhase.GameOver; changes++)
+            for (; changes < 4 && game.Seasons.Phase != SeasonPhase.GameOver; changes++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 3000, $"{Path.GetFileName(path)}: Saisonende nicht erreicht");
                     foreach (var m in game.Managers)
@@ -212,22 +212,22 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
                         m.Money = Math.Max(m.Money, 2_000_000);
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                     }
-                    game.Continue();
+                    game.Seasons.Continue();
                 }
-                if (game.Phase == SeasonPhase.GameOver)
+                if (game.Seasons.Phase == SeasonPhase.GameOver)
                     break;
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Empty(game.Squads.ValidatePlayerIdentity());
                 if (!game.National.WorldOnly)
                     foreach (var league in Enum.GetValues<League>())
                         Assert.Equal(GameState.ClubsPerLeague, game.Clubs.Count(c => c.League == league));
             }
-            output.WriteLine($"{Path.GetFileName(path)}: {start} → {game.Season}, {changes} Wechsel, {game.Phase}, Dauer {game.Setup.Duration}");
+            output.WriteLine($"{Path.GetFileName(path)}: {start} → {game.Season}, {changes} Wechsel, {game.Seasons.Phase}, Dauer {game.Setup.Duration}");
             // GameOver nur, wenn die Spieldauer des Stands erreicht ist, sonst vier echte Wechsel; Gegenprobe
             // StartNextSeason → GameOver ohne Wechsel → rot
-            if (game.Phase == SeasonPhase.GameOver)
-                Assert.True(game.SeasonLimit is { } limit && game.History.Count >= limit,
-                    $"{Path.GetFileName(path)}: vorzeitiges Spielende in {game.Season} (Dauer {game.Setup.Duration}, {game.History.Count} Saisons)");
+            if (game.Seasons.Phase == SeasonPhase.GameOver)
+                Assert.True(game.Seasons.SeasonLimit is { } limit && game.Seasons.History.Count >= limit,
+                    $"{Path.GetFileName(path)}: vorzeitiges Spielende in {game.Season} (Dauer {game.Setup.Duration}, {game.Seasons.History.Count} Saisons)");
             else
                 Assert.Equal((start + 4, 4), (game.Season, changes));
         }
@@ -243,7 +243,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
         var teams = OriginalImport.GroupTeams(save, 1).ToArray();
         for (var g = 0; g < 2; g++)
         {
-            var group = game.RelegationGroups[g];
+            var group = game.Seasons.RelegationGroups[g];
             Assert.Equal(teams.Skip(4 * g).Take(4).Select(t => clubOf[t]), group.Clubs);
             for (var d = 0; d < group.PlayedRounds; d++)
                 Assert.Equal(OriginalImport.GroupDate(save, 1, g, d, 2).Select(p => (clubOf[p.Home], clubOf[p.Away], p.HomeGoals, p.AwayGoals)),
@@ -257,7 +257,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
         var current = OriginalImport.PlayoffRound(save);
         for (var round = 0; round <= current; round++)
         {
-            var series = game.Playoffs!.Rounds[round];
+            var series = game.Seasons.Playoffs!.Rounds[round];
             Assert.Equal(4 >> round, series.Count);
             for (var k = 0; k < series.Count; k++)
             {

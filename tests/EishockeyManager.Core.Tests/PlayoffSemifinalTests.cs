@@ -60,7 +60,7 @@ public sealed class PlayoffSemifinalTests
 
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiver Oberligist und aktiver Bundesligist im Hot-Seat, alles über
-    /// <see cref="GameState.Continue"/>): In jeder Saison paaren Halbfinale und Endspiel nach Tabelle DGROUP 0x144, Spiel 1 beim
+    /// <see cref="SeasonModule.Continue"/>): In jeder Saison paaren Halbfinale und Endspiel nach Tabelle DGROUP 0x144, Spiel 1 beim
     /// kleineren Platz; der Meister steht im Saisonrückblick. Der aktive Manager ändert den Eintrittspreis, verlängert angebotene
     /// Verträge und kauft alle 20 Schritte einen Spieler vom Markt.
     /// </summary>
@@ -83,7 +83,7 @@ public sealed class PlayoffSemifinalTests
         for (var season = 0; season < 5; season++)
         {
             var step = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -95,9 +95,9 @@ public sealed class PlayoffSemifinalTests
                 GameModeTests.ActiveSecondManager(game); // verlängert angebotene Verträge
                 if (step % 20 == 0)
                     transfers += BuyOne(game, active); // kauft einen Spieler vom Markt
-                game.Continue();
+                game.Seasons.Continue();
             }
-            var playoffs = game.Playoffs!;
+            var playoffs = game.Seasons.Playoffs!;
             Assert.Equal(3, playoffs.Rounds.Count);
             var s = playoffs.Seeds;
             Assert.Equal(new[] { (s[0], s[7]), (s[1], s[6]), (s[2], s[5]), (s[3], s[4]) },
@@ -114,12 +114,12 @@ public sealed class PlayoffSemifinalTests
                     upsets += s.ToList().IndexOf(series.HomeClub) > s.ToList().IndexOf(series.AwayClub) ? 1 : 0;
                 }
             }
-            Assert.Equal(playoffs.Champion, game.History[^1].Titles[Title.GermanChampion]);
+            Assert.Equal(playoffs.Champion, game.Seasons.History[^1].Titles[Title.GermanChampion]);
             if (season < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
         Assert.True(transfers > 0, "aktiver Manager hat keinen Spieler gekauft");
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         // Probe trifft auch den Fall, dass der schlechter Platzierte Heimrecht hat (Sieger der oberen Paarung).
         Assert.True(upsets > 0, "kein Heimrecht beim schlechter Platzierten in fünf Saisons");
     }
@@ -134,7 +134,7 @@ public sealed class PlayoffSemifinalTests
     public void Playoffs_OwnRounds_PairLikeTheOriginal(string file)
     {
         var (save, game, clubOf) = Import(file);
-        var imported = game.Playoffs!;
+        var imported = game.Seasons.Playoffs!;
         Assert.Equal(3, imported.Rounds.Count);
         var slots = OriginalImport.PlayoffSlots(save);
         // HOK: Halbfinale Platz 8/9 und 10/11 in Setzreihenfolge (nach dem Rundenwechsel wiederhergestellt, 0x31C3A).
@@ -205,10 +205,10 @@ public sealed class PlayoffSemifinalTests
         save.Block("CFF8")[2] = 0; // DGROUP 0xCFFA: Anfang der Runde
 
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), Seed);
-        var playoffs = game.Playoffs!;
+        var playoffs = game.Seasons.Playoffs!;
         Assert.Single(playoffs.Rounds);
         Assert.Null(playoffs.Champion);
-        var expected = fullGame.Playoffs!.Rounds[0];
+        var expected = fullGame.Seasons.Playoffs!.Rounds[0];
         for (var k = 0; k < 4; k++)
         {
             var s = playoffs.Rounds[0][k];
@@ -246,8 +246,8 @@ public sealed class PlayoffSemifinalTests
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), Seed);
         for (var g = 0; g < 2; g++)
         {
-            var group = game.RelegationGroups[g];
-            var full = fullGame.RelegationGroups[g];
+            var group = game.Seasons.RelegationGroups[g];
+            var full = fullGame.Seasons.RelegationGroups[g];
             Assert.Equal(played, group.PlayedRounds);
             Assert.Equal(full.Results.Where(r => r.MatchDay <= played), group.Results);
             Assert.Equal(6, group.Rounds.Count);

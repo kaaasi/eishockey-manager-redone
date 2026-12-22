@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Zweitligist mit Zwangsabstieg steigt über die Aufstiegsrunde auf,
 /// die Gruppentabelle Bundesliga/2. Liga am 29. April weicht aber von der am 13. April ab. Vorher nahm der Zwangsabstieg die
-/// Listen der Gruppe Bundesliga/2. Liga vom 13. April, den Doppelwechsel (<see cref="GameState.ResolveDoubleMoves"/>) und die
+/// Listen der Gruppe Bundesliga/2. Liga vom 13. April, den Doppelwechsel (<see cref="SeasonModule.ResolveDoubleMoves"/>) und die
 /// Gruppe 2. Liga/Oberliga aber vom 29. April: Ein Bundesligist ging in die Oberliga, ohne als Absteiger der 2. Liga zu
 /// zählen, und die Ligen hatten 11/13/12 Vereine (Mehrsaisonprobe, 5. Saisonwechsel).
 /// </summary>
@@ -33,10 +33,10 @@ public class SaisonwechselAustauschStandTests
         }
         PlayToClubSeasonOver(game, Order);
 
-        var group = game.RelegationGroups.Single(g => g.Upper == League.Bundesliga);
+        var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga);
         int[] before = Order(group);
         var (a, y, b) = (before[1], before[2], before[3]);
-        var record13 = game.CurrentRecord!;
+        var record13 = game.Seasons.CurrentRecord!;
         Assert.Equal([Club], record13.PromotedInto[League.Bundesliga]); // Vorbedingung Testaufbau
         Assert.Equal([b], record13.RelegatedInto[League.ZweiteLiga]);
 
@@ -46,23 +46,23 @@ public class SaisonwechselAustauschStandTests
         Arrange(group, table);
         Assert.Equal(table, group.Table(game.Clubs).Select(r => r.Club.Index));
 
-        for (var guard = 0; game.Phase == SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 100, "29. April nicht erreicht");
             game.Managers[0].Money = -700_000;
-            game.Continue();
+            game.Seasons.Continue();
         }
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Contains(SeasonEvent.ForcedRelegation, record.Managers[0].Events);
 
-        var (promoted, relegated) = GameState.RelegationExchange(table, IsBundesliga);
-        var partner = GameState.RelegationPlaces(table, IsBundesliga)[Club];
+        var (promoted, relegated) = SeasonModule.RelegationExchange(table, IsBundesliga);
+        var partner = SeasonModule.RelegationPlaces(table, IsBundesliga)[Club];
         Assert.Equal(promoted, record.PromotedInto[League.Bundesliga]);
         Assert.Equal(relegated.Where(c => c != partner), record.RelegatedInto[League.ZweiteLiga]);
         Assert.Contains(partner, record.RelegatedInto[League.Oberliga]);
         Assert.DoesNotContain(Club, record.RelegatedInto[League.Oberliga]);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(League.Bundesliga, game.Clubs[Club].League);
         Assert.Equal(League.Oberliga, game.Clubs[partner].League);
         Assert.All(Enum.GetValues<League>(), l => Assert.Equal(GameState.ClubsPerLeague, game.LeagueClubs(l).Count()));
@@ -72,17 +72,17 @@ public class SaisonwechselAustauschStandTests
     /// <summary>Hauptrunde mit Siegen des Vereins 12, Aufstiegsrunde Bundesliga/2. Liga nach <paramref name="order"/>, bis „Saisonende“ (13. April). Nur Testaufbau.</summary>
     private static void PlayToClubSeasonOver(GameState game, Func<RelegationGroup, int[]> order)
     {
-        for (var guard = 0; game.Phase != SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             game.Managers[0].Money = 10_000_000;
             TestSeason.KeepSquad(game, game.Managers[0]);
             if (game.RegularSeasonOver)
-                game.Continue();
+                game.Seasons.Continue();
             else
                 TestSeason.PlayMatchDay(game);
             WinAll(game.Results);
-            foreach (var group in game.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
+            foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 Arrange(group, order(group));
         }
     }

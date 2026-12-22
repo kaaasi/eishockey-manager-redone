@@ -12,7 +12,7 @@ public class CoachSquadValuesTests
     private static (GameState Game, NationalCoach Coach) Coach()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         return (game, game.National.NationalCoach!);
     }
@@ -47,7 +47,7 @@ public class CoachSquadValuesTests
     public void A085_AutoNominate_TieKeepsCandidateOrder_NotName()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         var forwards = game.National.NationalCandidates().Select(c => c.Player).Where(p => p.Role == PlayerRole.Forward).ToList();
         // A487: Gleichstand in der Folge der Kandidatenliste (Poolfolge, Datei 0x3CC01) statt nach der ID;
         // der Kader führt eigene Kaderplätze (A412), verglichen wird über den Spieler im Verein/Pool.
@@ -136,9 +136,9 @@ public class CoachSquadValuesTests
         Assert.NotEqual(computed.Attack, expected.Attack);
 
         // Der Tag (Weiterschalten): 0x952C vor den Spielen.
-        var day = game.CurrentDay;
-        game.Continue();
-        Assert.True(game.CurrentDay > day);
+        var day = game.Seasons.CurrentDay;
+        game.Seasons.Continue();
+        Assert.True(game.Seasons.CurrentDay > day);
         // Zwei Stürmer weniger in Reihe 1: Kondition des Sturms sinkt (genau: siehe A009_SingleForward_GivesFile20Values).
         Assert.True(game.National.NationalRatings(NationalTeams.Germany).ConditionAttack < computed.Attack.Condition);
     }

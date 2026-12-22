@@ -160,26 +160,26 @@ public class ScoutedTalentSlotTests
         for (var change = 0; change < 4; change++)
         {
             var scouted = false;
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
-                if (active && !scouted && game.Phase == SeasonPhase.Running && game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
+                if (active && !scouted && game.Seasons.Phase == SeasonPhase.Running && game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
                 {
                     var p = game.Finances.JoinScoutedTalent(manager, 55);
                     Assert.NotNull(p);
                     Assert.Equal(Contracts.ValuePrice(game, manager, p), p.PurchasePrice);
                     (scouted, talents) = (true, talents + 1);
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
             // Je Wechsel zwei freie Poolplätze außerhalb der Kader über die Altersgrenze random(37, 42) heben.
             foreach (var aged in game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free
                          && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.Transfers.TransferMarket.FreeAgents.Contains(s.Player)).Take(2))
                 aged.Player.Age = 45;
             var before = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var slot in game.Transfers.TransferMarket.Pool)
             {
                 if (!before.TryGetValue(slot.Index, out var old) || ReferenceEquals(old, slot.Player) || !game.Transfers.RetiredPlayers.Contains(old)

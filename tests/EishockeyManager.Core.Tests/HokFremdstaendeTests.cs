@@ -134,7 +134,7 @@ public sealed class HokFremdstaendeTests
         setup.AddManager(new ManagerSetup { Name = "Joerg", Head = 6, ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Parse(raw), setup, Seed);
         TestSeason.PlayMatchDay(game);
-        game.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
+        game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
         var records = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("965B");
         for (var i = 0; i < OriginalImport.HistoryEntries; i++)
         {
@@ -156,7 +156,7 @@ public sealed class HokFremdstaendeTests
         var file84B = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84B.HOK")));
         var game = GameState.ImportOriginal(file84A, database, Seed, resumeTurn: false);
         Assert.False(game.Cups.TableBackupCurrent);
-        game.AddManager(new ManagerSetup { Name = "NeuerSpieler", Head = 3, ClubIndex = game.Clubs.First(c => c.Name == "ES WEIßWASSER").Index });
+        game.Seasons.AddManager(new ManagerSetup { Name = "NeuerSpieler", Head = 3, ClubIndex = game.Clubs.First(c => c.Name == "ES WEIßWASSER").Index });
         Assert.True(game.Cups.TableBackupCurrent);
         var table = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("8257");
         for (var slot = 0; slot < 36; slot++)
@@ -192,22 +192,22 @@ public sealed class HokFremdstaendeTests
         var database = ClubDatabase.Parse(raw);
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE77.HOK")));
         var game = GameState.ImportOriginal(original, database, Seed);
-        var expected = Enumerable.Range(GameState.FirstOutsidePlace, 12)
+        var expected = Enumerable.Range(SeasonModule.FirstOutsidePlace, 12)
             .Select(slot => OriginalImport.ClubName(original.Block("far:9657"), slot)).ToArray();
         var start = game.Season;
-        for (var guard = 0; game.Season < start + 4 && !game.IsGameOver; guard++)
+        for (var guard = 0; game.Season < start + 4 && !game.Seasons.IsGameOver; guard++)
         {
             Assert.True(guard < 4000, "Saisonwechsel bleibt hängen.");
             foreach (var m in game.Managers)
                 TestSeason.KeepSquad(game, m, extendExpired: true);
             var season = game.Season;
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
-                game.Continue();
+                game.Seasons.Continue();
             if (game.Season == season)
                 continue;
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             var arriving = record.PromotedInto[League.Oberliga];
             for (var k = 0; k < record.LeftOberliga.Count && k < arriving.Count; k++)
             {
@@ -216,7 +216,7 @@ public sealed class HokFremdstaendeTests
                     expected[at] = game.Clubs[record.LeftOberliga[k]].Name;
             }
             var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
-            var actual = Enumerable.Range(GameState.FirstOutsidePlace, 12)
+            var actual = Enumerable.Range(SeasonModule.FirstOutsidePlace, 12)
                 .Select(slot => OriginalImport.ClubName(exported.Block("far:9657"), slot)).ToArray();
             Assert.Equal(expected, actual);
         }

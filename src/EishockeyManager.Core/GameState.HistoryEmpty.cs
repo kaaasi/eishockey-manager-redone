@@ -17,7 +17,7 @@ public sealed partial class GameState
     private readonly HashSet<int> _historyEmptyManagers = [];
 
     /// <summary>Hinzugekommener Manager: freie Einträge seines Saisonverlaufs als leer kennzeichnen.</summary>
-    private void MarkHistoryEmpty(int manager) => _historyEmptyManagers.Add(manager);
+    internal void MarkHistoryEmpty(int manager) => _historyEmptyManagers.Add(manager);
 
     /// <summary>Import: Manager, in deren Verlauf hinter den abgelaufenen Saisons ein leerer Eintrag steht.</summary>
     private void KeepHistoryEmpty(OriginalSaveGame save)

@@ -37,10 +37,10 @@ public class NationalTacticsLineTests
         foreach (var seed in new[] { 7, 3, 11, 19, 23, 29 })
         {
             var game = GameModeTests.Create(seed, false, true, 2);
-            game.Continue(); // Modus 1: Sprung zum ersten WM-Termin, Ernennung
+            game.Seasons.Continue(); // Modus 1: Sprung zum ersten WM-Termin, Ernennung
             game.National.AutoNominate();
             var tactics = game.National.NationalTactics;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 // A494: [ORIGINAL] Die Vorbereitung liest die Vereinsfelder, die der Tageslauf vor den Spielen
@@ -53,7 +53,7 @@ public class NationalTacticsLineTests
                     Tactics.PreparedEffort(strengths[c], strengths[NationalTeams.Germany])));
                 var played = GermanGroupMatches(game).Count;
                 var (effortBefore, attackBefore) = (ShownEffort(tactics), ShownAttack(tactics));
-                game.Continue();
+                game.Seasons.Continue();
                 var matches = GermanGroupMatches(game);
                 if (matches.Count == played)
                     continue;
@@ -97,12 +97,12 @@ public class NationalTacticsLineTests
             var tactics = game.National.NationalTactics;
             tactics.EffortMode = TacticMode.Semi; // z. B. vom Vorgänger stehen geblieben
             tactics.AttackMode = TacticMode.Semi;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                game.Continue();
+                game.Seasons.Continue();
             }
             Assert.Null(game.National.NationalCoach);
             Assert.NotEmpty(GermanGroupMatches(game));
@@ -122,7 +122,7 @@ public class NationalTacticsLineTests
     public void Coach_Semi_KeepsShownLine()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var tactics = game.National.NationalCoach!.Tactics;
         tactics.EffortMode = TacticMode.Semi;
@@ -131,7 +131,7 @@ public class NationalTacticsLineTests
         for (var guard = 0; GermanGroupMatches(game).Count == played; guard++)
         {
             Assert.True(guard < 3000, "kein WM-Spiel Deutschlands");
-            game.Continue();
+            game.Seasons.Continue();
         }
         tactics.EffortMode = TacticMode.Auto;
         tactics.AttackMode = TacticMode.Auto;
@@ -157,7 +157,7 @@ public class NationalTacticsLineTests
         var game = flag ? GameModeTests.Create(3, flag, globe, 2, 30) : GameModeTests.Create(7, flag, globe, 2);
         for (var change = 0; change <= 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -166,9 +166,9 @@ public class NationalTacticsLineTests
                     game.National.AutoNominate();
                 if (active && flag)
                     GameModeTests.ActiveSecondManager(game);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            if (game.Phase == SeasonPhase.GameOver)
+            if (game.Seasons.Phase == SeasonPhase.GameOver)
                 break;
             Assert.Equal(globe ? change + 1 : 0, game.National.WorldCupRankings.Count);
             if (globe)
@@ -183,7 +183,7 @@ public class NationalTacticsLineTests
                 Assert.Equal(36 * game.National.WorldCupRankings.Count, expected.Values.Sum()); // 8 + 7 + … + 1 je WM
             if (change == 4)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 
@@ -192,10 +192,10 @@ public class NationalTacticsLineTests
     public void SaveLoad_KeepsWorldCupRankings()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.Single(game.National.WorldCupRankings);
         var loaded = SaveGame.Load(SaveGame.Save(game));

@@ -193,8 +193,8 @@ public sealed partial class FinanceModule
     /// </summary>
     public CompetitionParticipation CurrentParticipation(int club)
     {
-        var championship = _game.Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
-            || _game.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club));
+        var championship = _game.Seasons.Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
+            || _game.Seasons.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club));
 
         var cupRound = _game.Cups.DebCup?.Rounds.Count ?? 0;
         var inCup = cupRound > 0 && _game.Cups.DebCup!.Rounds[^1].Any(t => t.Involves(club));

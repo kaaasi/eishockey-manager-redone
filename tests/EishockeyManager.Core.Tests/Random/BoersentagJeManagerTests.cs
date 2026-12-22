@@ -127,7 +127,7 @@ public sealed class BoersentagJeManagerTests
         for (var steps = 0; game.DateText == date; steps++)
         {
             Assert.True(steps < 4, $"Tag nach {steps} „Tag weiter“ nicht beendet");
-            game.Continue();
+            game.Seasons.Continue();
         }
         return log.Entries.Select(e => (e.Source, e.Low, e.High, e.Value)).ToList();
     }

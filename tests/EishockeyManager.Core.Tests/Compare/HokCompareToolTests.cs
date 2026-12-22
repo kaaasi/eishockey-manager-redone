@@ -157,7 +157,7 @@ public class HokCompareToolTests
 
         var game = TestGames.Create(seed: 5);
         Assert.Null(HokCompare.PlayTo(game, target));
-        Assert.Equal(target.CurrentDay, game.CurrentDay);
+        Assert.Equal(target.Seasons.CurrentDay, game.Seasons.CurrentDay);
         Assert.Equal(target.PlayedMatchDays, game.PlayedMatchDays);
 
         var early = TestGames.Create(seed: 5);

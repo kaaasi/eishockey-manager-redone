@@ -225,12 +225,12 @@ public class RoleValuePoolTests
     public void AddManager_ExcludesCupPlacesAndRecordZero()
     {
         var game = Game(9);
-        var top = game.LeagueSlots(League.Bundesliga);
+        var top = game.Seasons.LeagueSlots(League.Bundesliga);
         var europe = game.Cups.EuropeanCup?.Draw ?? [];
         var hits = new HashSet<int>();
         for (var s = 0; s < 400; s++)
         {
-            var partner = game.DrawStartLeaguePlace(top[5], new HashSet<int>(), OriginalRandom.FromSeed(s));
+            var partner = game.Seasons.DrawStartLeaguePlace(top[5], new HashSet<int>(), OriginalRandom.FromSeed(s));
             Assert.NotNull(partner);
             hits.Add(partner!.Value);
         }

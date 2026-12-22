@@ -229,7 +229,7 @@ public class RechtsklickImSpielTests
     public void Nationalteam_GleicherWeg()
     {
         var game = GameModeTests.Create(5, flag: false, globe: true, 5);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
@@ -300,7 +300,7 @@ public class RechtsklickImSpielTests
         Assert.True(PlaceGoalieInLineTwo(club), "Torhüter nicht in Reihe 2 zu stellen");
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
@@ -308,14 +308,14 @@ public class RechtsklickImSpielTests
                     manager.Money = 2_000_000; // keine Entlassung im Testlauf
                 if (active)
                     PlaceGoalieInLineTwo(club);
-                game.Continue();
+                game.Seasons.Continue();
                 var players = club.Lineup.Players.ToList();
                 Assert.Equal(players.Count, players.Distinct().Count());
                 Assert.All(players, p => Assert.Contains(p, club.Players));
             }
             var loaded = SaveGame.Load(SaveGame.Save(game)).Game!.Clubs[club.Index];
             Assert.Equal(club.Players.Select(club.Lineup.PositionOf), loaded.Players.Select(loaded.Lineup.PositionOf));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 

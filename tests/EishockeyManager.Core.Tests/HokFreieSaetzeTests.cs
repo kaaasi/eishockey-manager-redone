@@ -20,7 +20,7 @@ public sealed class HokFreieSaetzeTests
         var raw = OriginalExportTests.RawDatabase();
         var seed = OriginalClock.Seed(new DateTime(1993, 9, 10, 8, 0, 12));
         var game = GameState.ImportOriginal(Read("verlauf/file52/TAG02.HOK"), ClubDatabase.Parse(raw), seed);
-        game.Continue();
+        game.Seasons.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var tag03 = Read("verlauf/file52/TAG03.HOK");
         Assert.Equal(2, tag03.Block("far:8253")[0x1B]);
@@ -47,7 +47,7 @@ public sealed class HokFreieSaetzeTests
         var zero = game.Clubs.Single(c => slotOf[c.Index] == 0);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
         var known = game.Results.Count;
-        game.Continue();
+        game.Seasons.Continue();
         var today = game.Results.Skip(known).Where(r => r.Involves(zero.Index)).ToList();
 
         // Machbarkeit: Der Tag prüft nur etwas, wenn der Verein auf Satz 0 trifft, ohne einen Managerverein als Gegner, und das

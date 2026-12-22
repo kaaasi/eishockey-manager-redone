@@ -8,7 +8,7 @@ namespace EishockeyManager.UI.Tests;
 
 /// <summary>
 /// Bildschirme verändern beim Öffnen keinen Spielzustand; Zeit vergeht nur über „und tschüß…“
-/// (<see cref="GameState.Continue"/>). Tagesablauf: <c>docs/tagesablauf.md</c>.
+/// (<see cref="SeasonModule.Continue"/>). Tagesablauf: <c>docs/tagesablauf.md</c>.
 /// </summary>
 public class PassiveScreenTests
 {
@@ -63,7 +63,7 @@ public class PassiveScreenTests
     /// </summary>
     private static void AssertPausedDayUnprocessed(GameState game)
     {
-        Assert.True(game.DayOpened);
+        Assert.True(game.Seasons.DayOpened);
         Assert.Equal((game.Season, game.Day), game.Squads.TrainedUntil);
         Assert.Equal(game.Day, game.FinanceDay);
         Assert.True(game.Transfers.TransferMarket.UpdatedDay <= game.PlayedMatchDays);

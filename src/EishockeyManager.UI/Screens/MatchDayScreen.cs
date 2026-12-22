@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// „Tag weiter“ (Klick aufs Vereinslogo, früher „und tschüß…“) ohne Live-Spiel, wie im Original:
-/// <see cref="GameState.Continue"/> spielt bis zum nächsten eigenen Spiel; angezeigt werden der Reihe nach
+/// <see cref="SeasonModule.Continue"/> spielt bis zum nächsten eigenen Spiel; angezeigt werden der Reihe nach
 /// 1. Banner („Ligaspiel“, „Play-Off / Aufstiegsrunden“ …), wenn ein Manager-Verein spielt,
 /// 2. „Spiele laufen“ mit der Spieluhr des Originals (<see cref="LiveWidgets.Clock"/>: drei Balken zu 4 Pixel je Minute, Minute),
 /// 3. nach einem Ligaspieltag die Tabellen der Ligen mit Schalter „Tabelle“ (<see cref="LeagueTablesStep"/>),
@@ -66,7 +66,7 @@ public sealed class MatchDayScreen : Screen
     private int _enqueuedSteps; // mit Live-Spiel schon eingereihte Schritte von Continue
 
     /// <summary>
-    /// <paramref name="steps"/> sind die Ergebnisse von <see cref="GameState.Continue"/>, das der Aufrufer (Eingabe „Tag weiter“ im
+    /// <paramref name="steps"/> sind die Ergebnisse von <see cref="SeasonModule.Continue"/>, das der Aufrufer (Eingabe „Tag weiter“ im
     /// Hauptmenü) bereits ausgeführt hat: Der Bildschirm zeigt nur an und lässt beim Öffnen keine Zeit vergehen
     /// (AGENTS.md §4).
     /// </summary>
@@ -77,7 +77,7 @@ public sealed class MatchDayScreen : Screen
     }
 
     /// <summary>
-    /// „Tag weiter“ mit Live-Spiel: <paramref name="session"/> ist das schon gestartete <see cref="GameState.Continue"/>
+    /// „Tag weiter“ mit Live-Spiel: <paramref name="session"/> ist das schon gestartete <see cref="SeasonModule.Continue"/>
     /// (<see cref="LiveSession.Start"/> in der Eingabe des Hauptmenüs); die Zeit vergeht dort und in den Minuten, die der
     /// Live-Bildschirm anstößt – nicht beim Öffnen dieses Bildschirms.
     /// </summary>
@@ -127,7 +127,7 @@ public sealed class MatchDayScreen : Screen
     }
 
     /// <summary>
-    /// Nächster Halt der Live-Sitzung: die Schritte, die in der Liste von <see cref="GameState.Continue"/> davor stehen
+    /// Nächster Halt der Live-Sitzung: die Schritte, die in der Liste von <see cref="SeasonModule.Continue"/> davor stehen
     /// (Reihenfolge wie ohne Live-Spiel), dann Banner und Live-Bildschirm; ist der Tag fertig, die übrigen Schritte.
     /// </summary>
     private bool EnqueueSession()
@@ -211,7 +211,7 @@ public sealed class MatchDayScreen : Screen
         _current = null;
         if (Steps.OfType<SeasonEndStep>().Any())
             Host.Show(new SeasonEndScreen(Host, _menu));
-        else if (Game.IsGameOver)
+        else if (Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
             Host.Show(_menu);

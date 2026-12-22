@@ -25,7 +25,7 @@ public sealed partial class GameState
         for (var r = 0; 2 * r + 1 < block.Length; r++)
             if (block[2 * r] != block[2 * r + 1])
                 _autoLineupResidue[r] = (block[2 * r], block[2 * r + 1]);
-        _autoLineupResidueAt = (Season, CurrentDay);
+        _autoLineupResidueAt = (Season, Seasons.CurrentDay);
     }
 
     /// <summary>
@@ -41,7 +41,7 @@ public sealed partial class GameState
     /// <summary>Export: aktuellen Wert der umgeschalteten Sätze schreiben (nach den Einstellungen des Remakes).</summary>
     private void WriteAutoLineupResidue(byte[] block)
     {
-        if (_autoLineupResidueAt != (Season, CurrentDay))
+        if (_autoLineupResidueAt != (Season, Seasons.CurrentDay))
             return;
         foreach (var (r, (current, saved)) in _autoLineupResidue)
             if (2 * r + 1 < block.Length && block[2 * r + 1] == saved && block[2 * r] == saved)

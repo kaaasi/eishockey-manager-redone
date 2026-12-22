@@ -43,7 +43,7 @@ public sealed class HokEinnahmenTests
         for (var guard = 0; !game.DateText.Contains("Okt."); guard++)
         {
             Assert.True(guard < 20);
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.Equal(40125, finance.LastIncomeThirds);
     }

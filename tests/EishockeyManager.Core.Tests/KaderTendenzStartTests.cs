@@ -58,7 +58,7 @@ public class KaderTendenzStartTests
     {
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
         var imported = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 1);
-        Assert.Equal(0, imported.CurrentDay);
+        Assert.Equal(0, imported.Seasons.CurrentDay);
         Assert.All(imported.Clubs[imported.Managers[0].ClubIndex].Players, AssertRolled);
 
         var game = OriginalGame(file.Length);
@@ -91,16 +91,16 @@ public class KaderTendenzStartTests
         var moved = false;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 10_000_000);
                 if (active)
                     TestSeason.KeepSquad(game, manager, extendExpired: true);
-                game.Continue();
+                game.Seasons.Continue();
                 moved |= club.Players.Any(p => start.TryGetValue(p, out var s) && s != p.TrendScore);
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(club.Players, p =>
             {
                 Assert.InRange(p.TrendScore, 30, 68);

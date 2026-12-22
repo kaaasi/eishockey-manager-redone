@@ -35,10 +35,10 @@ public class NationalCoachMode4MenuTests
         for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
-            Assert.True(game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver, "Saisonende ohne Bundestrainer");
+            Assert.True(game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver, "Saisonende ohne Bundestrainer");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -66,7 +66,7 @@ public class NationalCoachMode4MenuTests
         Assert.Equal(NationalCoach.FirstBudget, NationalMenu.Money(game));
 
         // Nach dem Zug des Bundestrainers: wieder das Vereinsmenü.
-        game.Continue();
+        game.Seasons.Continue();
         Assert.False(game.National.NationalCoachMenu);
         Assert.Equal(game.ActiveManager.ClubIndex, NationalMenu.Team(game));
         Assert.Equal(game.ActiveManager.Money, NationalMenu.Money(game));
@@ -115,9 +115,9 @@ public class NationalCoachMode4MenuTests
         _ = menu;
 
         // „und tschüß…“ des Bundestrainers spielt den WM-Tag.
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         d.PlayMatchDay();
-        Assert.True(game.CurrentDay > day);
+        Assert.True(game.Seasons.CurrentDay > day);
         Assert.False(game.National.NationalTurn);
         Assert.Contains(game.Cups.WorldCup!.Matches, m => m.Day == day);
     }

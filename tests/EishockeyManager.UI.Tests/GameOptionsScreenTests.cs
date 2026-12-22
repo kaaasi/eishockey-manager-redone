@@ -30,14 +30,14 @@ public class GameOptionsScreenTests
     public void Opening_ChangesNothing()
     {
         var (d, _, game) = Open();
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         var money = game.ActiveManager.Money;
         d.Frames(3);
         var o = game.Options;
         Assert.All(o.Reports, Assert.False);
         Assert.Equal((0, true, false, false, GameOptions.DefaultMatchSpeed),
             (o.LiveMode, o.ShowDebCup, o.ShowEuropeanCup, o.ShowWorldCup, o.MatchSpeed));
-        Assert.Equal((day, money), (game.CurrentDay, game.ActiveManager.Money));
+        Assert.Equal((day, money), (game.Seasons.CurrentDay, game.ActiveManager.Money));
     }
 
     /// <summary>[ORIGINAL] Index 0–8 = Liga · 3 + Zeile; Bild 49: Ergebnisse 1. Liga, Tabelle 1. und 2. Liga an.</summary>

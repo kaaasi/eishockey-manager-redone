@@ -96,14 +96,14 @@ public sealed class GoalSceneCallTests
         var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         game.Options.LiveMode = liveMode;
-        game.Continue();
+        game.Seasons.Continue();
         return Normalized(game);
     }
 
     /// <summary>
     /// Abnahme C3: Ganzer Spieltag mit Managerpaarung über den Live-Bildschirm, Torszenen an (Darstellung 1, jede Chance
     /// mit Szene). Spielstand der Kopfzeile = Stand vor der Chance. [ORIGINAL] Das Zwinkern je live gezeigter Minute zieht aus
-    /// dem gemeinsamen lrandom-Strom (Datei 0x37C8C), der Spielstand unterscheidet sich also von <see cref="GameState.Continue"/>
+    /// dem gemeinsamen lrandom-Strom (Datei 0x37C8C), der Spielstand unterscheidet sich also von <see cref="SeasonModule.Continue"/>
     /// ohne Anzeige. Vorher rot: beide gleich (Zwinkern aus eigener Quelle).
     /// </summary>
     [GameDataFact]
@@ -183,8 +183,8 @@ public sealed class GoalSceneCallTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var managed = game.Clubs[game.ActiveManagers.First().ClubIndex];
-        var other = game.Clubs.First(c => c.Index < NationalTeams.First && game.ActiveManagers.All(m => m.ClubIndex != c.Index));
+        var managed = game.Clubs[game.Seasons.ActiveManagers.First().ClubIndex];
+        var other = game.Clubs.First(c => c.Index < NationalTeams.First && game.Seasons.ActiveManagers.All(m => m.ClubIndex != c.Index));
         Assert.Equal((GoalSceneCall.AwayText, 2), GoalSceneCall.Spectators(game, other, managed));
         Assert.Equal((GoalSceneCall.NationalText, 2),
             GoalSceneCall.Spectators(game, game.Clubs[NationalTeams.Germany], game.Clubs[NationalTeams.First]));

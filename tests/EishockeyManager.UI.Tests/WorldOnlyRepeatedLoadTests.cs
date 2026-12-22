@@ -32,7 +32,7 @@ public sealed class WorldOnlyRepeatedLoadTests : IDisposable
         setup.Managers.Add(new ManagerSetup { Name = "A", ClubIndex = 2 });
         setup.ToggleClubCompetitions();
         var game = NewGame.Create(d.Host.Assets.Database, setup, 3);
-        game.Continue(); // Sprung zum ersten WM-Tag, Ernennung
+        game.Seasons.Continue(); // Sprung zum ersten WM-Tag, Ernennung
         Assert.True(game.National.WorldOnly);
         Assert.Equal(NationalCoach.FirstBudget, game.National.NationalAccount);
         d.Host.Start(game);

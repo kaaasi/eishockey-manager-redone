@@ -116,7 +116,7 @@ public class AutoLineupSelectionTests
         var slot = LineupSlot.Forward(0, 0);
         club.ClearLineupSlot(slot); // Datei 0x40ADE: Einstellung 0
         Assert.False(club.AutoLineupEnabled);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Null(club.Lineup[slot]);
 
         club.AutoLineup(); // „A“: ein und neu aufstellen
@@ -133,7 +133,7 @@ public class AutoLineupSelectionTests
         var club = game.Clubs[2];
         var victim = club.Lineup[LineupSlot.Forward(0, 0)]!;
         victim.SuspendedGames = 3;
-        game.Continue();
+        game.Seasons.Continue();
         Assert.False(club.Lineup.Contains(victim));
         Assert.False(club.IsDressed(victim));
         Assert.Equal(16, club.Lineup.Count);
@@ -167,13 +167,13 @@ public class AutoLineupSelectionTests
                 club.ClearLineupSlot(LineupSlot.All.First(s => club.Lineup[s] is not null));
                 Assert.False(club.AutoLineupEnabled);
             }
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = 10_000_000;
                 TestSquadKeeper.KeepPlayable(game, manager); // Vorbedingung: Kader bleibt (synthetische Datenbank)
-                game.Continue();
+                game.Seasons.Continue();
                 club = game.Clubs[manager.ClubIndex];
                 if (active && guard == 60)
                     club.AutoLineup();
@@ -184,9 +184,9 @@ public class AutoLineupSelectionTests
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(club.AutoLineupEnabled, loaded.Game!.Clubs[club.Index].AutoLineupEnabled);
             if (change < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
 
         static void Check(Club club)
         {

@@ -26,9 +26,9 @@ public sealed class HokImportZugTests
         Assert.Equal(1, game.CurrentManager);
         Assert.True(game.IsReady(game.Managers[0]));
         Assert.True(game.IsLastTurnOfDay);
-        var day = game.CurrentDay;
-        game.Continue();
-        Assert.True(game.CurrentDay > day, $"Tag {day} → {game.CurrentDay}");
+        var day = game.Seasons.CurrentDay;
+        game.Seasons.Continue();
+        Assert.True(game.Seasons.CurrentDay > day, $"Tag {day} → {game.Seasons.CurrentDay}");
         Assert.Equal(0, game.CurrentManager);
         Assert.False(game.IsReady(game.Managers[0]));
     }
@@ -40,9 +40,9 @@ public sealed class HokImportZugTests
         var game = Import("A706.HOK");
         Assert.Equal(0, game.CurrentManager);
         Assert.False(game.IsReady(game.Managers[1]));
-        var day = game.CurrentDay;
-        game.Continue();
-        Assert.Equal(day, game.CurrentDay);
+        var day = game.Seasons.CurrentDay;
+        game.Seasons.Continue();
+        Assert.Equal(day, game.Seasons.CurrentDay);
         Assert.Equal(1, game.CurrentManager);
     }
 }

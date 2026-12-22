@@ -313,7 +313,7 @@ public sealed partial class GameState
         // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spiel (Player.MatchEnd.cs). [APPROX] Ohne festgehaltenes
         // Spiel nach dem ersten Tag 90, sonst 0.
         s[0x1A] = (byte)(p.PlayedLastMatch ? 0x80 : 0);
-        s[0x1B] = (byte)(p.MatchEnergy ?? (CurrentDay > 0 || Season > FirstSeason ? 90 : 0));
+        s[0x1B] = (byte)(p.MatchEnergy ?? (Seasons.CurrentDay > 0 || Season > FirstSeason ? 90 : 0));
         s[0x19] = (byte)((p.HiddenSkill1 & 0x0F) | ((p.HiddenSkill2 & 0x0F) << 4));
         BitConverter.GetBytes(p.MonthlySalaryThirds).CopyTo(s[0x28..]);
         var price = (uint)Math.Min(p.PurchasePrice * 3L, 0x7FFF_FFFF) | (p.InsuranceLocked ? 0x8000_0000u : 0);

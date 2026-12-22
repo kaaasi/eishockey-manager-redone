@@ -11,7 +11,7 @@ public readonly record struct LiveMinute(bool Wink, int PauseUnits, int Ticks);
 /// <summary>
 /// Ablaufmodell der Live-Anzeige (Teil A2; <c>docs/archiv/analyse/re-livespiel.md</c> §1, §10, §13). Nur
 /// Modell: Der Bildschirm fragt je Minute, wie lange er wartet und ob er zwinkert; Zeit vergeht im Spiel weiter nur über
-/// <see cref="GameState.Continue"/>.
+/// <see cref="SeasonModule.Continue"/>.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Spieltagssicherung: Der Spieltagsablauf 0x36B5D setzt die Lampe DGROUP 0xE19A = 0 und sichert
 ///   Geschwindigkeit DGROUP 0x262 in 0xE19B und Darstellung DGROUP 0x226 in 0xE19C (Datei 0x36B65–0x36B77); am Ende

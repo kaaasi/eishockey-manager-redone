@@ -89,13 +89,13 @@ public class MainMenuEventTests
             game.OnMainMenu(game.ActiveManager, isReturn: true);
             Assert.Equal(first, game.Transfers.ContractTurnFactor); // Rückkehr ins Menü zieht nicht neu
             Assert.Equal(first, game.Transfers.ContractTurnFactor); // Lesen ist rein
-            game.Continue(); // Zug an Manager B
+            game.Seasons.Continue(); // Zug an Manager B
             Assert.Equal(1, game.CurrentManager);
             var second = game.Transfers.ContractTurnFactor;
             differs |= first != second;
             values.Add(first);
             values.Add(second);
-            game.Continue(); // Tag spielen, Zug an Manager A
+            game.Seasons.Continue(); // Tag spielen, Zug an Manager A
         }
         Assert.True(differs, "zwei Managerzüge eines Tages ziehen je einen eigenen Faktor");
         Assert.True(values.Count > 5);

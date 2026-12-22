@@ -135,7 +135,7 @@ public class SaveGameTests
         var cupMatches = 0;
         RngTwinProbeTests.Run(game, active, Check, changes: 2, beforeChange: g =>
         {
-            Assert.Equal(SeasonPhase.SeasonOver, g.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, g.Seasons.Phase);
             seen.Add("vor dem Saisonwechsel");
             AssertRoundTrip(g);
         });
@@ -147,7 +147,7 @@ public class SaveGameTests
         void Check(GameState g)
         {
             // Aktiv: Der Manager ist Bundestrainer, damit „und tschüß…“ an den WM-Tagen anhält.
-            if (active && g.National.NationalCoach is null && g.Phase == SeasonPhase.Running)
+            if (active && g.National.NationalCoach is null && g.Seasons.Phase == SeasonPhase.Running)
             {
                 g.National.AppointNationalCoach(g.Managers[0]);
                 g.National.AutoNominate();
@@ -158,10 +158,10 @@ public class SaveGameTests
             cupMatches = matches;
             // „und tschüß…“ spielt die WM in einem Schritt durch; letzter Haltepunkt davor ist das Ende der
             // Vereinssaison mit ausgeloster WM und (aktiv) nominiertem Kader des Bundestrainers.
-            if (g.Phase == SeasonPhase.ClubSeasonOver && g.Cups.WorldCup is { Winner: null }
+            if (g.Seasons.Phase == SeasonPhase.ClubSeasonOver && g.Cups.WorldCup is { Winner: null }
                 && (!active || g.National.NationalCoach?.Squad.Count == NationalCoach.MaxSquad))
                 seen.Add("vor der WM");
-            if (g.CurrentDay == 0 && g.Phase == SeasonPhase.Running && g.Season > GameState.FirstSeason)
+            if (g.Seasons.CurrentDay == 0 && g.Seasons.Phase == SeasonPhase.Running && g.Season > GameState.FirstSeason)
             {
                 seen.Add("nach dem Saisonwechsel");
                 cupMatches = 0;
@@ -203,7 +203,7 @@ public class SaveGameTests
     };
 
     /// <summary>
-    /// Gesichert + geladen + 4 Saisonwechsel über <see cref="GameState.Continue"/> = ununterbrochen gespielt:
+    /// Gesichert + geladen + 4 Saisonwechsel über <see cref="SeasonModule.Continue"/> = ununterbrochen gespielt:
     /// Abdruck (Konten, Finanzbuch, Tabellen, Kader, Titel, Statistik, Zufall) und Spielstanddatei identisch.
     /// </summary>
     [Theory]
@@ -213,7 +213,7 @@ public class SaveGameTests
 
     /// <summary>
     /// Zwilling am letzten Haltepunkt vor der WM (Ende der Vereinssaison), der Manager ist Bundestrainer mit Kader.
-    /// Die WM selbst läuft in einem einzigen <see cref="GameState.Continue"/>, mittendrin gibt es keinen Haltepunkt.
+    /// Die WM selbst läuft in einem einzigen <see cref="SeasonModule.Continue"/>, mittendrin gibt es keinen Haltepunkt.
     /// </summary>
     [Fact]
     public void TwinGame_SavedBeforeWorldCup_AsNationalCoach()
@@ -222,10 +222,10 @@ public class SaveGameTests
         game.National.AppointNationalCoach(game.Managers[0]);
         game.National.AutoNominate();
         var steps = 0;
-        for (; game.Phase != SeasonPhase.ClubSeasonOver; steps++)
+        for (; game.Seasons.Phase != SeasonPhase.ClubSeasonOver; steps++)
         {
             Assert.True(steps < 500, "WM nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
         AssertTwin(game, active: true, steps: 0);
     }
@@ -243,7 +243,7 @@ public class SaveGameTests
     private static void AssertTwin(GameState game, bool active, int steps)
     {
         for (var i = 0; i < steps; i++)
-            game.Continue();
+            game.Seasons.Continue();
         var twin = AssertRoundTrip(game);
 
         var played = RngTwinProbeTests.Run(game, active);
@@ -360,7 +360,7 @@ public class SaveGameTests
     public void ForeignTypeName_IsRejected()
     {
         var game = TestGames.Create();
-        game.Continue();
+        game.Seasons.Continue();
         var text = Encoding.UTF8.GetString(SaveGame.Save(game));
         Assert.Contains("\"$type\": \"", text);
         var index = text.IndexOf("\"$type\": \"", StringComparison.Ordinal) + 10;

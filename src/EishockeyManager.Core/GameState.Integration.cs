@@ -42,7 +42,7 @@ public sealed partial class GameState
         // Teamwert der Aufstellung beim Spielstart (Club.ReferenceRating) nach der Neuaufstellung der
         // Managervereine neu schreiben. Das Feld ist Teil des Spielstands, wird aber nicht mehr gelesen (Konzept K3).
         foreach (var club in Clubs)
-            if (IsClubManaged(club.Index))
+            if (Seasons.IsClubManaged(club.Index))
                 club.ReferenceRating = TeamStrength.Rating(club.Lineup);
     }
 
@@ -61,8 +61,8 @@ public sealed partial class GameState
             National.OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
         // Play-offs: Runde des Termins anlegen, sobald die vorige entschieden ist – vor dem Halt, an dem die Abfrage „spielt ein
         // Manager?“ sie bisher anlegte; Abfragen (Infoleiste, MatchOn) legen nichts an.
-        if (SeasonCalendar.Events(day).HasFlag(DayEvents.Playoffs) && ActiveManagers.Any())
-            Playoffs?.PrepareDate(PlayoffDateIndex(day));
+        if (SeasonCalendar.Events(day).HasFlag(DayEvents.Playoffs) && Seasons.ActiveManagers.Any())
+            Seasons.Playoffs?.PrepareDate(SeasonModule.PlayoffDateIndex(day));
     }
 
     /// <summary>Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden.</summary>

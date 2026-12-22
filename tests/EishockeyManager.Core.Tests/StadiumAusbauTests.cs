@@ -278,21 +278,21 @@ public class StadiumAusbauTests
         {
             long built = 0;
             var keptSet = false;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
                     built += StartAffordable(game, me, ref started);
-                game.Continue();
+                game.Seasons.Continue();
                 MessageLog.For(game).Collect(game); // der Nachrichtenspeicher räumt nach drei Tagen
                 // Endet der Verein als Letzter oder Vorletzter in der Oberliga, setzt
                 // em.exe das Konto am 29. April auf 400.000 DM, ohne Buchung (Datei 0x562D8; Seed 5 passiv/aktiv in Saison
                 // 4). Die neutrale Differenz zählt außerhalb des Finanzbuchs.
-                if (!keptSet && game.Phase is SeasonPhase.SeasonOver && game.History.Count > year
-                    && GameState.KeptInOberliga(game.History[^1], me.ClubIndex))
+                if (!keptSet && game.Seasons.Phase is SeasonPhase.SeasonOver && game.Seasons.History.Count > year
+                    && SeasonModule.KeptInOberliga(game.Seasons.History[^1], me.ClubIndex))
                 {
                     // Wie FinanceCalibrationTests – Konto = 400.000 DM + Prämien des 29. April ff.
-                    Assert.Equal(GameState.OberligaKeptMoney * 3 + game.Finance(me).Book.CurrentThirds(FinanceCategory.Praemien), me.MoneyThirds);
+                    Assert.Equal(SeasonModule.OberligaKeptMoney * 3 + game.Finance(me).Book.CurrentThirds(FinanceCategory.Praemien), me.MoneyThirds);
                     cumulative += me.MoneyThirds - (startMoney + cumulative + game.Finance(me).Book.CurrentTotalThirds);
                     keptSet = true;
                 }
@@ -306,11 +306,11 @@ public class StadiumAusbauTests
                 }
                 Assert.True(stadium.Seats + stadium.Standing <= Stadium.MaxPlaces);
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             Assert.Equal(-built, game.Finance(me).Book.Current(FinanceCategory.Bau));
             cumulative += game.Finance(me).Book.CurrentTotalThirds;
             TestSeason.KeepSquad(game, me);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             // Der Saisonwechsel rechnet die Sommerpause (Datei 0x56512) mit dem Stadionbau 0x3D316 je Woche (Zähler ≡ 0 mod 7) und
             // damit je Woche einem Schaden 0x3CFA0: über die ganze Sommerpause kann eine Stufe um mehr als eins fallen. Die Prüfung
             // „höchstens eins je Schritt“ gilt erst wieder ab dem Stand nach dem Wechsel.

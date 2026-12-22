@@ -73,7 +73,7 @@ public sealed record ManagerSeasonHistory(
 /// Europacupsieger +40. Belegt am Video (16:38, nach der ersten Saison): Berliner SC (8. der Oberliga) 5 Punkte,
 /// Mannheimer ERC (1. der Bundesliga) 52, Düsseldorfer EG (2., Meister, Europacupsieger) 116.
 /// [ORIGINAL] Das Original führt 42 Vereine (Strukturindex 0–41, A197): Die Vereine auf den Plätzen 42–47 rücken nie in die
-/// Oberliga nach (re-saisonwechsel.md §3, DOSBox-Beleg) und fehlen in der Ewigen Tabelle (<see cref="GameState.OutsidePlaces"/>).
+/// Oberliga nach (re-saisonwechsel.md §3, DOSBox-Beleg) und fehlen in der Ewigen Tabelle (<see cref="SeasonModule.OutsidePlaces"/>).
 /// </remarks>
 public sealed partial class StatisticsModule
 {
@@ -94,9 +94,9 @@ public sealed partial class StatisticsModule
     {
         get
         {
-            var neverPromoted = _game.OutsidePlaces().Skip(GameState.OutsideDrawPlaces).ToHashSet();
+            var neverPromoted = _game.Seasons.OutsidePlaces().Skip(SeasonModule.OutsideDrawPlaces).ToHashSet();
             var clubs = Enumerable.Range(0, NewGame.SelectableClubs).Where(c => !neverPromoted.Contains(c)).ToList();
-            var order = _game.ClubRecordOrder().Where(clubs.Contains).ToList();
+            var order = _game.Seasons.ClubRecordOrder().Where(clubs.Contains).ToList();
             var list = order.Concat(clubs.Except(order)).Select(Eternal).ToArray();
             for (var i = 0; i < list.Length - 1; i++)
                 for (var j = i; j < list.Length; j++)
@@ -145,12 +145,12 @@ public sealed partial class StatisticsModule
 
     /// <summary>
     /// Saisonende (29. April): Ewige Tabelle, Ewige Bilanz der Manager und den Verlauf fortschreiben. Wird aus
-    /// <see cref="GameState.FinishSeason"/> nach dem Zwangsabstieg aufgerufen (vorher aus
+    /// <see cref="SeasonModule.FinishSeason"/> nach dem Zwangsabstieg aufgerufen (vorher aus
     /// <c>GameState.Integration.cs</c> davor); ein zweiter Aufruf in derselben Saison ändert nichts.
     /// </summary>
     internal void RecordSeasonStatistics()
     {
-        if (StatisticsRecordedSeason == _game.Season || _game.CurrentRecord is not { } record)
+        if (StatisticsRecordedSeason == _game.Season || _game.Seasons.CurrentRecord is not { } record)
             return;
         StatisticsRecordedSeason = _game.Season;
 
@@ -214,7 +214,7 @@ public sealed partial class StatisticsModule
     {
         if (champion == club)
             return LeagueOutcome.GermanChampion;
-        if (_game.Playoffs is not { } playoffs || !playoffs.Seeds.Contains(club))
+        if (_game.Seasons.Playoffs is not { } playoffs || !playoffs.Seeds.Contains(club))
             return LeagueOutcome.Rank;
         var round = playoffs.Rounds.Select((r, i) => (r, i)).Last(x => x.r.Any(s => s.Involves(club))).i;
         return round switch

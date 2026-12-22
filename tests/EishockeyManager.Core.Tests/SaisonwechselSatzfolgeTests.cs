@@ -23,7 +23,7 @@ public class SaisonwechselSatzfolgeTests
     /// <summary>Bis zum Bildschirm „Saisonende“ (29. April); Konto hoch, Kader gehalten (kein Abbruch durch Geld).</summary>
     private static void PlayToSeasonEnd(GameState game, bool active)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -31,12 +31,12 @@ public class SaisonwechselSatzfolgeTests
                 m.Money = 10_000_000;
                 TestSeason.KeepSquad(game, m);
             }
-            if (active && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+            if (active && game.Seasons.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
                 TestSeason.PlayMatchDay(game);
             else
-                game.Continue();
+                game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     [Fact]
@@ -44,9 +44,9 @@ public class SaisonwechselSatzfolgeTests
     {
         var game = Create(seed: 3, 5);
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(Members(game, league), game.LeagueSlots(league).Order());
+            Assert.Equal(Members(game, league), game.Seasons.LeagueSlots(league).Order());
         // 55 Tausche: dass alle drei Ligen in Indexfolge bleiben, ist praktisch ausgeschlossen.
-        Assert.Contains(Enum.GetValues<League>(), l => !game.LeagueSlots(l).SequenceEqual(Members(game, l)));
+        Assert.Contains(Enum.GetValues<League>(), l => !game.Seasons.LeagueSlots(l).SequenceEqual(Members(game, l)));
     }
 
     [Fact]
@@ -54,11 +54,11 @@ public class SaisonwechselSatzfolgeTests
     {
         var a = Create(seed: 11, 5);
         var b = Create(seed: 11, 5);
-        Assert.Equal(a.LeagueSlots(League.Oberliga), b.LeagueSlots(League.Oberliga));
+        Assert.Equal(a.Seasons.LeagueSlots(League.Oberliga), b.Seasons.LeagueSlots(League.Oberliga));
         Assert.Equal(a.OriginalRandom.Capture(), b.OriginalRandom.Capture());
         // Andere Seeds mischen anders (nicht nur nach den Einstellungen).
         var c = Create(seed: 12, 5);
-        Assert.Contains(Enum.GetValues<League>(), l => !a.LeagueSlots(l).SequenceEqual(c.LeagueSlots(l)));
+        Assert.Contains(Enum.GetValues<League>(), l => !a.Seasons.LeagueSlots(l).SequenceEqual(c.Seasons.LeagueSlots(l)));
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class SaisonwechselSatzfolgeTests
     {
         // Roter Test für den alten Stand: FairPlayTable sortierte nach Vereinsindex.
         var game = Create(seed: 3, 5);
-        var slots = game.LeagueSlots(League.Bundesliga);
+        var slots = game.Seasons.LeagueSlots(League.Bundesliga);
         foreach (var club in game.LeagueClubs(League.Bundesliga))
             club.LeaguePenaltyMinutes = 200;
         // Zwei Vereine gleichauf vorn: der mit dem größeren Index steht in der Satzfolge vorn.
@@ -92,14 +92,14 @@ public class SaisonwechselSatzfolgeTests
         for (var season = 0; season < 4; season++)
         {
             PlayToSeasonEnd(game, active);
-            var before = Enum.GetValues<League>().ToDictionary(l => l, l => game.LeagueSlots(l).ToArray());
+            var before = Enum.GetValues<League>().ToDictionary(l => l, l => game.Seasons.LeagueSlots(l).ToArray());
             // Saisonende-Fenster ist offen: Die laufende Folge bleibt bis StartNextSeason; die der nächsten Saison ist am 29. April
             // schon gebildet (S-K6-a; NextSeasonSlotOrderTests).
-            Assert.Equal(before[League.Bundesliga], game.LeagueSlots(League.Bundesliga));
-            game.StartNextSeason();
+            Assert.Equal(before[League.Bundesliga], game.Seasons.LeagueSlots(League.Bundesliga));
+            game.Seasons.StartNextSeason();
             foreach (var league in Enum.GetValues<League>())
             {
-                var slots = game.LeagueSlots(league);
+                var slots = game.Seasons.LeagueSlots(league);
                 Assert.Equal(GameState.ClubsPerLeague, slots.Count);
                 Assert.Equal(Members(game, league), slots.Order());
                 var stayed = before[league].Intersect(slots).ToHashSet();
@@ -120,7 +120,7 @@ public class SaisonwechselSatzfolgeTests
         var loaded = SaveGame.Load(bytes);
         Assert.True(loaded.Success, loaded.Error);
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(game.LeagueSlots(league), loaded.Game!.LeagueSlots(league));
+            Assert.Equal(game.Seasons.LeagueSlots(league), loaded.Game!.Seasons.LeagueSlots(league));
         Assert.Equal(bytes, SaveGame.Save(loaded.Game!));
     }
 
@@ -131,13 +131,13 @@ public class SaisonwechselSatzfolgeTests
         // abgelaufenen Saison.
         var game = Create(seed: 3, 5);
         PlayToSeasonEnd(game, active: false);
-        var record = game.CurrentRecord!;
+        var record = game.Seasons.CurrentRecord!;
         var moved = game.LeagueClubs(League.Oberliga).Select(c => c.Index)
             .First(c => c < NewGame.SelectableClubs && record.NextLeague(c, League.Oberliga) == League.Oberliga);
         game.Clubs[moved].League = League.ZweiteLiga; // 2. Liga 13, Oberliga 11 Vereine
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(Members(game, league), game.LeagueSlots(league));
+            Assert.Equal(Members(game, league), game.Seasons.LeagueSlots(league));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class SaisonwechselSatzfolgeTests
         TestSeason.PlayMatchDay(game);
         var before = SaveGame.Save(game);
         _ = game.Statistics.FairPlayTable(League.ZweiteLiga);
-        _ = game.LeagueSlots(League.Oberliga);
+        _ = game.Seasons.LeagueSlots(League.Oberliga);
         Assert.Equal(before, SaveGame.Save(game));
     }
 }

@@ -66,7 +66,7 @@ public sealed class ZusehenWmSchalterTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
-        game.Continue(); // Sprung zur WM, Ernennung (Datei 0x54D38 → 0x553FF)
+        game.Seasons.Continue(); // Sprung zur WM, Ernennung (Datei 0x54D38 → 0x553FF)
         Assert.True(game.National.NationalCoachMenu);
         var before = Germany(game).WatchMode;
         var option = game.Options.ShowWorldCup;
@@ -109,7 +109,7 @@ public sealed class ZusehenWmSchalterTests
         for (var change = 0; change <= 4; change++)
         {
             Assert.False(game.Options.ShowWorldCup);
-            game.Continue();
+            game.Seasons.Continue();
             Assert.NotNull(game.National.NationalCoach);
             Assert.True(game.Options.ShowWorldCup);
             if (active)
@@ -121,14 +121,14 @@ public sealed class ZusehenWmSchalterTests
             var loaded = SaveGame.Load(SaveGame.Save(game));
             Assert.True(loaded.Success, loaded.Error);
             game = loaded.Game!;
-            while (game.Phase == SeasonPhase.Running)
-                game.Continue();
+            while (game.Seasons.Phase == SeasonPhase.Running)
+                game.Seasons.Continue();
             if (change < 4)
             {
-                game.StartNextSeason(); // Saisonwechsel: Rückstellung vor dem Amtsende (StartNationalSeason)
+                game.Seasons.StartNextSeason(); // Saisonwechsel: Rückstellung vor dem Amtsende (StartNationalSeason)
                 Assert.False(game.Options.ShowWorldCup);
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
     }
 }

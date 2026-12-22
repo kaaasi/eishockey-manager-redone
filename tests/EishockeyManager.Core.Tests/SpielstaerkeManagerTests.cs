@@ -222,19 +222,19 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
                     Assert.InRange(c.Strength + x, min, max);
             }
         }
-        for (; changes < 4 && game.Phase != SeasonPhase.GameOver; changes++)
+        for (; changes < 4 && game.Seasons.Phase != SeasonPhase.GameOver; changes++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
                 if (active)
                     TestSeason.KeepSquad(game, game.Managers[0]);
-                game.Continue();
+                game.Seasons.Continue();
                 Check(game);
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             seasonStart = true;
             Check(game);
             seasonStart = false;
@@ -277,7 +277,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
                         draws++;
                 }
             });
-            foreach (var record in game.History)
+            foreach (var record in game.Seasons.History)
                 if (record.Titles.TryGetValue(Title.GermanChampion, out var c))
                 {
                     seq.Add(c);

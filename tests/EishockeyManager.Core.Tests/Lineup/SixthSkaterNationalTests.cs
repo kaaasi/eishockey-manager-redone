@@ -14,7 +14,7 @@ public class SixthSkaterNationalTests
     private static (GameState Game, NationalCoach Coach) CoachWithoutGoalie(int seed = 5)
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, 5);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
@@ -135,7 +135,7 @@ public class SixthSkaterNationalTests
         for (var change = 0; change < 4; change++)
         {
             var pulled = false;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
@@ -144,7 +144,7 @@ public class SixthSkaterNationalTests
                 if (active)
                     Open(club);
                 var before = club.Lineup.SixthSkater;
-                game.Continue();
+                game.Seasons.Continue();
                 pulled |= club.Tactics.GoaliePulledAtEnd;
                 AssertConsistent(club);
                 if (!active)
@@ -156,7 +156,7 @@ public class SixthSkaterNationalTests
                 Assert.True(keptSteps > 0, "passiv: sechster Platz schon nach dem ersten Schritt geschlossen");
             var loaded = SaveGame.Load(SaveGame.Save(game)).Game!.Clubs[club.Index];
             Assert.Equal(club.Lineup.SixthSkater?.Id, loaded.Lineup.SixthSkater?.Id);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 

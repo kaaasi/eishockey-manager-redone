@@ -16,7 +16,7 @@ public sealed partial class SquadModule
     public void OnTacticsLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
-        if (club.Index >= NationalTeams.First || !_game.IsClubActivelyManaged(club.Index))
+        if (club.Index >= NationalTeams.First || !_game.Seasons.IsClubActivelyManaged(club.Index))
             return;
         var tactics = club.Tactics;
         tactics.RecordMatchFields(

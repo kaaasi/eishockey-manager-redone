@@ -105,12 +105,12 @@ public class KaderJugendSaisonendeTests
             // A115); Junioren kommen aus dem freien Pool (0x06D7F).
             var known = game.Squads.AllPlayers.Except(game.Transfers.TransferMarket.PoolPlayers).ToHashSet();
             TestSeason.PlayRegularSeason(game);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                     game.National.AutoNominate();
-                game.Continue();
+                game.Seasons.Continue();
             }
             game.Transfers.StartNextSeasonWithRenewals();
             foreach (var p in game.Transfers.PendingRenewals(manager))

@@ -10,14 +10,14 @@ public class MultiSeasonSquadTests
 {
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
                 manager.Money = 10_000_000; // keine Entlassung im passiven Testlauf
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class MultiSeasonSquadTests
         for (var change = 0; change < 3; change++)
         {
             PlayToSeasonEnd(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
 
         // Die Kader-KI ersetzt die Überbrückung „Computervereine verlängern immer“. Spieler können nun aufhören, vertragslos werden und Neuzugänge kommen hinzu; geprüft

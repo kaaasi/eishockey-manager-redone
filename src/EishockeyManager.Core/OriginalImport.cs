@@ -222,7 +222,7 @@ public sealed partial class GameState
     /// </summary>
     private void ResumeTurnAfterLoad()
     {
-        var day = CurrentDay;
+        var day = Seasons.CurrentDay;
         if (National.WorldOnly)
         {
             National.ReappointNationalCoachAfterLoad(); // Datei 0x54D19 → 0x553FF, ohne Etat (GameState.WorldCupSquad.cs)
@@ -240,7 +240,7 @@ public sealed partial class GameState
         var halt = events switch
         {
             (byte)DayEvents.DebCup or (byte)DayEvents.Playoffs => true,
-            (byte)DayEvents.EuropeanCup => ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null),
+            (byte)DayEvents.EuropeanCup => Seasons.ActiveManagers.Any(m => Seasons.MatchOn(day, m.ClubIndex) is not null),
             _ => false,
         };
         if ((events & (byte)DayEvents.League) == 0 && !halt)
@@ -357,7 +357,7 @@ public sealed partial class GameState
         {
             s_startMix = null;
         }
-        game.InitializeLeagueSlots(clubOf.Take(4 * ClubsPerLeague).ToList());
+        game.Seasons.InitializeLeagueSlots(clubOf.Take(4 * ClubsPerLeague).ToList());
         game.BeginFirstTurn();
         // Der Aufbau ist ein Hilfsmittel des Imports und zieht im Original nicht (Lader 0x5C3E3): Ströme wie nach dem Startpfad.
         original.Restore(loaded);
@@ -392,17 +392,17 @@ public sealed partial class GameState
         if (target is < 0 or >= SeasonCalendar.Length)
             throw new InvalidDataException($"Tageszähler {target + 1} (DGROUP 0x3B7) außerhalb der Saison.");
         var steps = new List<SeasonStep>();
-        if (target > 0 && National.SkipToWorldCup() && CurrentDay > target)
+        if (target > 0 && National.SkipToWorldCup() && Seasons.CurrentDay > target)
             throw new InvalidDataException($"„Nur Weltkugel“ vor der WM (Tag {target}) wird nicht unterstützt.");
-        while (CurrentDay < target)
+        while (Seasons.CurrentDay < target)
         {
             var played = PlayedMatchDays;
-            ProcessDay(CurrentDay, steps);
+            Seasons.ProcessDay(Seasons.CurrentDay, steps);
             if (PlayedMatchDays != played)
                 SubstituteLeagueResults(save, PlayedMatchDays);
-            if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
-            CurrentDay++;
+            Seasons.CurrentDay++;
         }
 
         foreach (var league in Enum.GetValues<League>())
@@ -410,7 +410,7 @@ public sealed partial class GameState
                 && !National.WorldOnly && !RegularSeasonOver)
                 throw new InvalidDataException(
                     $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({PlayedMatchDays} gespielt).");
-        OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
+        Seasons.OpenDay(Seasons.CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
         StartTurns();
     }
 
@@ -533,7 +533,7 @@ public sealed partial class GameState
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Club.LineEnergy.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 club.SetStoredLineEnergy(i, r[0x1E + i]);
-            if (National.WorldOnly && IsClubManaged(club.Index))
+            if (National.WorldOnly && Seasons.IsClubManaged(club.Index))
             {
                 // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
                 // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:
@@ -572,7 +572,7 @@ public sealed partial class GameState
         var finance = Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
         Cups.KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
-        KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEndFlags.cs
+        Seasons.KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEndFlags.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];

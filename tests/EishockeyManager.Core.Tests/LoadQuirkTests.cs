@@ -43,9 +43,9 @@ public class LoadQuirkTests
     {
         var game = Import("FILE44.HOK");
         Assert.Equal(1, game.LoadCounterOffset);
-        Assert.Equal(216, game.CurrentDay);
+        Assert.Equal(216, game.Seasons.CurrentDay);
         Assert.Equal(217, game.FinanceDay);
-        Assert.Equal(218, game.Counter(game.CurrentDay));
+        Assert.Equal(218, game.Counter(game.Seasons.CurrentDay));
         Assert.Equal("Sonntag, 15. April  1994", game.DateText);
         Assert.Equal(18_027_183, game.Managers[0].Money);
     }
@@ -77,15 +77,15 @@ public class LoadQuirkTests
                     Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
             }
             TestSeason.PlayRegularSeason(game);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                     game.National.AutoNominate();
-                game.Continue();
+                game.Seasons.Continue();
             }
             Assert.Equal(SeasonCalendar.SeasonEnd + (season == 0 ? 1 : 0), game.FinanceDay);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(0, game.LoadCounterOffset);
         }
         Assert.Equal(1997, game.Season);
@@ -112,12 +112,12 @@ public class LoadQuirkTests
         Assert.NotEmpty(listed);
         foreach (var p in listed)
             p.Strain = 99;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.Equal(2, Enumerable.Range(217, 15).Count(d => game.Counter(d) % 7 == 0)); // Zähler 224 und 231
         Assert.Equal(17, player.InjuredGames);
@@ -131,7 +131,7 @@ public class LoadQuirkTests
         var game = TestGames.Create(3);
         Assert.Equal(0, game.LoadCounterOffset);
         TestSeason.PlayMatchDay(game);
-        Assert.Equal(DayCounter.Of(game.CurrentDay), game.Counter(game.CurrentDay));
-        Assert.Equal(SeasonCalendar.Format(game.CurrentDay, game.Season), game.DateText);
+        Assert.Equal(DayCounter.Of(game.Seasons.CurrentDay), game.Counter(game.Seasons.CurrentDay));
+        Assert.Equal(SeasonCalendar.Format(game.Seasons.CurrentDay, game.Season), game.DateText);
     }
 }

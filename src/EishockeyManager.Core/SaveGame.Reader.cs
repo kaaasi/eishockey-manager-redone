@@ -330,7 +330,7 @@ public static partial class SaveGame
         }
 
         /// <summary>
-        /// Lesbare Liste, die im laufenden Spiel wächst: die Managerliste (<see cref="GameState.AddManager"/>, Kachel „Neuer“).
+        /// Lesbare Liste, die im laufenden Spiel wächst: die Managerliste (<see cref="SeasonModule.AddManager"/>, Kachel „Neuer“).
         /// Sie wird wie beim Spielstart als <see cref="List{T}"/> angelegt; die Datei bleibt gleich.
         /// </summary>
         private static bool Growable(Type declared) => declared == typeof(IReadOnlyList<Manager>);

@@ -26,7 +26,7 @@ public class SharedStreamMultiSeasonTests
             manager.Money = 10_000_000; // keine Entlassung
         if (active)
             TestSeason.KeepSquad(game, game.Managers[1], extendExpired: true);
-        game.Continue();
+        game.Seasons.Continue();
     }
 
     [Theory]
@@ -41,7 +41,7 @@ public class SharedStreamMultiSeasonTests
         for (var change = 0; change < 4; change++)
         {
             var before = game.OriginalRandom.Capture();
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 Step(game, active);
@@ -65,8 +65,8 @@ public class SharedStreamMultiSeasonTests
                 Assert.All(squad, p => Assert.InRange(p.TrendControl & 0x0F, 1, 13));
                 Assert.All(squad, p => Assert.True(p.MonthlySalary > 0, p.Name));
             }
-            game.StartNextSeason();
-            twin.StartNextSeason();
+            game.Seasons.StartNextSeason();
+            twin.Seasons.StartNextSeason();
         }
         Assert.Equal(GameState.FirstSeason + 4, game.Season);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(twin));

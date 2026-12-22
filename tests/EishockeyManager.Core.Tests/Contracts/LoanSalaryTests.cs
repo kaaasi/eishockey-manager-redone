@@ -132,12 +132,12 @@ public class LoanSalaryTests
         {
             var loanedThisSeason = false;
             var loanedPlayers = new List<Player>();
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
-                if (active && !loanedThisSeason && game.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
+                if (active && !loanedThisSeason && game.Seasons.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
                     && market.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null && l.From.Index != manager.ClubIndex) is { } listing)
                 {
                     var p = listing.Player;
@@ -151,9 +151,9 @@ public class LoanSalaryTests
                             (int)Math.Max(Contracts.MinSalary, thirds * 115 / 100 / 3));
                     }
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(game.Managers, m => Assert.Equal(game.Setup.Level, m.Level));
             // Nach Ablauf der Leihe ist der Spieler nicht mehr im Managerkader, nicht mehr verliehen
             // und trägt kein Leihgehalt mehr.

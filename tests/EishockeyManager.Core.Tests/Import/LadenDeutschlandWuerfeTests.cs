@@ -65,7 +65,7 @@ public sealed class LadenDeutschlandWuerfeTests
         var game = Import("FILE84.HOK");
         Assert.Equal(2, game.Managers.Count);
         Assert.Null(game.National.NationalCoach);
-        Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
+        Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.Seasons.CurrentDay);
         var original = OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", 750, 897);
         Assert.Equal(148, original.Count);
 
@@ -74,7 +74,7 @@ public sealed class LadenDeutschlandWuerfeTests
         for (var steps = 0; log.Entries.Count < original.Count; steps++)
         {
             Assert.True(steps < 4, $"nach {steps} „Tag weiter“ erst {log.Entries.Count} Züge");
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         var remake = log.Entries.Take(original.Count).Select(e => (e.Source, e.Low, e.High, e.Value)).ToList();

@@ -32,23 +32,23 @@ public class SaisonManagerTagTests
 
     /// <summary>
     /// Spielt bis zu einem Tag, an dem der Manager einen Wettbewerb außer der Liga bestreitet; liefert den Zufallszustand
-    /// nach diesem Tag (ein <see cref="GameState.Continue"/>).
+    /// nach diesem Tag (ein <see cref="SeasonModule.Continue"/>).
     /// </summary>
     private static (RngSnapshot AfterDay, int Day) PlayManagerCupDay(GameState game, Competition kind)
     {
         for (var guard = 0; guard < 5000; guard++)
         {
             Hold(game);
-            if (game.Phase == SeasonPhase.Running
-                && game.MatchOn(game.CurrentDay, game.Managers[0].ClubIndex) is { } m && m.Competition == kind)
+            if (game.Seasons.Phase == SeasonPhase.Running
+                && game.Seasons.MatchOn(game.Seasons.CurrentDay, game.Managers[0].ClubIndex) is { } m && m.Competition == kind)
             {
-                var day = game.CurrentDay;
-                game.Continue();
+                var day = game.Seasons.CurrentDay;
+                game.Seasons.Continue();
                 return (game.CaptureRng(), day);
             }
-            if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            if (game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 break;
-            game.Continue();
+            game.Seasons.Continue();
         }
         throw new InvalidOperationException($"Kein Tag mit {kind} für den Manager gefunden.");
     }
@@ -59,18 +59,18 @@ public class SaisonManagerTagTests
         for (var guard = 0; guard < 5000; guard++)
         {
             Hold(game);
-            if (game.Phase == SeasonPhase.Running
-                && game.MatchOn(game.CurrentDay, game.Managers[0].ClubIndex) is { } m && m.Competition == kind)
+            if (game.Seasons.Phase == SeasonPhase.Running
+                && game.Seasons.MatchOn(game.Seasons.CurrentDay, game.Managers[0].ClubIndex) is { } m && m.Competition == kind)
             {
-                var day = game.CurrentDay;
+                var day = game.Seasons.CurrentDay;
                 OriginalMinutes.FastCupCalls = 0;
                 OriginalMinutes.MinuteLoopCalls = 0;
-                game.Continue();
+                game.Seasons.Continue();
                 return (OriginalMinutes.FastCupCalls, OriginalMinutes.MinuteLoopCalls, day);
             }
-            if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            if (game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 break;
-            game.Continue();
+            game.Seasons.Continue();
         }
         throw new InvalidOperationException($"Kein Tag mit {kind} für den Manager gefunden.");
     }
@@ -101,15 +101,15 @@ public class SaisonManagerTagTests
         // den Lauf „an“ minutenweise → rot. Zwei Klone desselben Zustands, damit frühere Unterschiede nichts verfälschen.
         var game = Create(seed: 5, option: false, 5);
         var checkedKinds = new HashSet<DayEvents>();
-        for (var guard = 0; guard < 5000 && game.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver); guard++)
+        for (var guard = 0; guard < 5000 && game.Seasons.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver); guard++)
         {
             Hold(game);
-            var day = game.CurrentDay;
+            var day = game.Seasons.CurrentDay;
             // Continue() hält nur an Manager-Tagen; die Tage dazwischen (ohne Managerverein) laufen in einem Aufruf. Beginnt der
             // Aufruf an einem Ligatag des Managers (Wettbewerb unberührt), ist jeder Pokal-/Play-off-Tag darin einer ohne Manager.
-            var own = game.MatchOn(day, game.Managers[0].ClubIndex);
+            var own = game.Seasons.MatchOn(day, game.Managers[0].ClubIndex);
             var kind = own is null ? DayEvents.None : DayEvents.League;
-            if (game.Phase == SeasonPhase.Running && own is { Competition: Competition.League } && !game.RegularSeasonOver
+            if (game.Seasons.Phase == SeasonPhase.Running && own is { Competition: Competition.League } && !game.RegularSeasonOver
                 && checkedKinds.Count < 1)
             {
                 var bytes = SaveGame.Save(game);
@@ -117,17 +117,17 @@ public class SaisonManagerTagTests
                 var b = SaveGame.Load(bytes).Game!;
                 b.Options.ManagerDayMinuteLoop = true;
                 OriginalMinutes.FastCupCalls = 0;
-                a.Continue();
+                a.Seasons.Continue();
                 var fastA = OriginalMinutes.FastCupCalls;
                 OriginalMinutes.FastCupCalls = 0;
-                b.Continue();
+                b.Seasons.Continue();
                 var fastB = OriginalMinutes.FastCupCalls;
                 Assert.Equal(a.CaptureRng(), b.CaptureRng());
                 Assert.Equal(fastA, fastB);
                 if (fastA > 0)
                     checkedKinds.Add(kind);
             }
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.NotEmpty(checkedKinds); // mindestens ein Aufruf ohne Managerverein mit schnellem Weg gefunden
     }
@@ -156,18 +156,18 @@ public class SaisonManagerTagTests
         var game = Create(seed: 21, option, 5, 30);
         for (var season = 0; season < 4; season++)
         {
-            for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 Hold(game);
                 if (active && !game.RegularSeasonOver)
                     TestSeason.PlayMatchDay(game);
                 else
-                    game.Continue();
+                    game.Seasons.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var league in Enum.GetValues<League>())
-                Assert.Equal(GameState.ClubsPerLeague, game.LeagueSlots(league).Count);
+                Assert.Equal(GameState.ClubsPerLeague, game.Seasons.LeagueSlots(league).Count);
         }
     }
 }

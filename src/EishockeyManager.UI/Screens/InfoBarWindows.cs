@@ -45,7 +45,7 @@ public sealed class InfoBarWindows
         var game = actions.View.Game;
         if (Nation.Update(input, actions) | Club.Update(input, actions))
             return true;
-        if (input.Clicked(OpponentName) && game.UpcomingMatch(NationalMenu.Team(game)) is { } next)
+        if (input.Clicked(OpponentName) && game.Seasons.UpcomingMatch(NationalMenu.Team(game)) is { } next)
         {
             Show(next.Opponent.Index);
             return true;

@@ -152,7 +152,7 @@ public class AutoLineupPerManagerTests
     {
         var game = TestGames.Create(3);
         TestSeason.PlayMatchDay(game);
-        var manager = game.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
+        var manager = game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(manager.AutoLineupEnabled);
 

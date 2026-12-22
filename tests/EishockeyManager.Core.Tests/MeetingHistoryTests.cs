@@ -94,7 +94,7 @@ public class MeetingHistoryTests
         {
             PlayToSeasonEnd(game);
             counts.Add(ClubEntries(game, manager));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(counts[^1], ClubEntries(game, manager));
         }
 
@@ -155,12 +155,12 @@ public class MeetingHistoryTests
 
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = 10_000_000; // keine Entlassung im passiven Testlauf
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 }

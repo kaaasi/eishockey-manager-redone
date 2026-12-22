@@ -289,10 +289,10 @@ public static class LeagueTable
             && imported.Count == order.Count && imported.All(order.Contains))
             return (imported.ToList(), played);
         if (game.Season > GameState.FirstSeason
-            && game.History.LastOrDefault(r => r.Season == game.Season - 1) is { } previous)
+            && game.Seasons.History.LastOrDefault(r => r.Season == game.Season - 1) is { } previous)
             return (SuccessorOrder(previous, league, order), 0);
         if (game.Season == GameState.FirstSeason // Grenze nur hier; WorldOnlyStartTable gilt auch für spätere Importe
-            && game.FirstSeasonPlaceList(league) is { } placeList && placeList.Count == order.Count && placeList.All(order.Contains))
+            && game.Seasons.FirstSeasonPlaceList(league) is { } placeList && placeList.Count == order.Count && placeList.All(order.Contains))
             return (placeList.ToList(), 0); // getauschter Managerverein auf dem Platz des Verdrängten (Datei 0x29CF2, Liste 0x5CCB bleibt)
         if (league == League.Bundesliga && game.Season == GameState.FirstSeason
             && order.IndexOf(0) is var a and >= 0 && order.IndexOf(2) is var b and >= 0)
@@ -337,9 +337,9 @@ public static class LeagueTable
         }
         // Doppelwechsel: Plätze wie em.exe nach beiden Tauschen (`file17_3`).
         if (league > League.Bundesliga)
-            Pair(previous.PromotedInto[league - 1], GameState.ShownRelegatedInto(previous, league));
+            Pair(previous.PromotedInto[league - 1], SeasonModule.ShownRelegatedInto(previous, league));
         if (league < League.Oberliga)
-            Pair(GameState.FirstExchangeRelegatedInto(previous, league + 1), previous.PromotedInto[league]);
+            Pair(SeasonModule.FirstExchangeRelegatedInto(previous, league + 1), previous.PromotedInto[league]);
         else
             Pair(previous.LeftOberliga, previous.PromotedInto[League.Oberliga]);
 
@@ -350,7 +350,7 @@ public static class LeagueTable
         var moves = previous.InnerMoves.Where(m => m.Lower == league).ToList();
         if (moves.Count > 0)
         {
-            var shown = GameState.ShownRelegatedInto(previous, league);
+            var shown = SeasonModule.ShownRelegatedInto(previous, league);
             for (var i = 0; i < moves.Count && i < shown.Count; i++)
                 partner[moves[i].Slot] = shown[i];
         }

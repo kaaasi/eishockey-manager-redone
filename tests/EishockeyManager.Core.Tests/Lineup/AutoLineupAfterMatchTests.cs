@@ -163,7 +163,7 @@ public class AutoLineupAfterMatchTests
         for (var change = 0; change <= 4; change++)
         {
             Dictionary<int, int>? finalRanks = null;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -171,7 +171,7 @@ public class AutoLineupAfterMatchTests
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (active && guard % 7 == 3)
                     game.Clubs[manager.ClubIndex].AutoLineup();
-                game.Continue();
+                game.Seasons.Continue();
                 if (game.RegularSeasonOver && finalRanks is null)
                 {
                     finalRanks = Enum.GetValues<League>().SelectMany(l =>
@@ -193,7 +193,7 @@ public class AutoLineupAfterMatchTests
             Assert.All(game.Clubs, c => Assert.Equal(c.StoredTableRank, loaded.Game!.Clubs[c.Index].StoredTableRank));
             if (change == 4)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             Assert.Equal(0, game.PlayedMatchDays);
             // Neu in die Oberliga aufgenommene Vereine standen in keiner Tabelle; sie behalten ihr Feld.
@@ -204,6 +204,6 @@ public class AutoLineupAfterMatchTests
             foreach (var p in game.Clubs[manager.ClubIndex].Players.Where(p => clubGames.ContainsKey(p.Id)))
                 Assert.Equal(clubGames[p.Id], Enum.GetValues<CompetitionSlot>().Sum(p.ClubGames));
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
     }
 }

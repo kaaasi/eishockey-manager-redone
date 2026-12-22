@@ -36,10 +36,10 @@ public sealed class VerlaufFile84ZuegeTests
 
         using var log = Draws.Record();
         for (var steps = 0; log.Entries.Count(e => e.Source == DrawSource.Rand) < 2792
-                            && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
+                            && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
         {
             Assert.True(steps < 40, $"nach {steps} „Tag weiter“ erst {log.Entries.Count} Züge");
-            game.Continue();
+            game.Seasons.Continue();
         }
         var remake = log.Entries.Select(e => (e.Source, e.Low, e.High, e.Value)).ToList();
 

@@ -32,7 +32,7 @@ public sealed record PlayoffOverview(IReadOnlyList<PlayoffSection> Sections, int
     /// Sieger nach 0x5D3A + DGROUP 0x144[i], dann 0x7B0 + 1); das Remake legt die Runde erst am nächsten Termin an
     /// (<see cref="Playoffs"/>), die Seite zeigt sie deshalb schon nach dem fünften Termin mit derselben Paarungsregel.
     /// </summary>
-    public static PlayoffOverview? Of(GameState game) => game.Playoffs is { } playoffs ? Of(playoffs, game.CurrentDay) : null;
+    public static PlayoffOverview? Of(GameState game) => game.Seasons.Playoffs is { } playoffs ? Of(playoffs, game.Seasons.CurrentDay) : null;
 
     /// <summary>Seite der Play-Offs am Tag <paramref name="today"/> (Termine davor sind vorbei).</summary>
     public static PlayoffOverview Of(Playoffs playoffs, int today)

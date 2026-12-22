@@ -18,12 +18,12 @@ public class SaisonendeVertragsablaufPoolTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         foreach (var m in game.Managers)
             m.Money = 10_000_000;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
         return game;
     }
@@ -36,7 +36,7 @@ public class SaisonendeVertragsablaufPoolTests
         return (slot, player);
     }
 
-    /// <summary>Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>, Weg des HOK-Vergleichs): Rot vorher Alter 24, neuer Spieler.</summary>
+    /// <summary>Ohne Oberfläche (<see cref="SeasonModule.StartNextSeason"/>, Weg des HOK-Vergleichs): Rot vorher Alter 24, neuer Spieler.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -45,7 +45,7 @@ public class SaisonendeVertragsablaufPoolTests
     {
         var game = PlayToSeasonOver(seed);
         var (slot, player) = PrepareOldExpiring(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Same(player, slot.Player);
         Assert.Equal(43, player.Age);
@@ -67,12 +67,12 @@ public class SaisonendeVertragsablaufPoolTests
         for (var season = 0; season < 4; season++)
         {
             if (season > 0)
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 20_000, "Saisonende nicht erreicht");
                     if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                         game.National.AutoNominate();
-                    game.Continue();
+                    game.Seasons.Continue();
                 }
             // Aktiver Manager hält seinen Kader (Laufzeit 3), nur der eine 42-Jährige läuft aus.
             foreach (var q in game.Clubs[game.Managers[0].ClubIndex].Players)
@@ -80,7 +80,7 @@ public class SaisonendeVertragsablaufPoolTests
             var (slot, player) = PrepareOldExpiring(game);
             var passive = game.Clubs[game.Managers[1].ClubIndex].Players.ToList();
             var passiveYears = passive.ToDictionary(q => q, q => q.ContractYears);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             Assert.Same(player, slot.Player);
             Assert.Equal((PoolOwner.Taken, 0), (slot.Owner, slot.Manager));
@@ -104,7 +104,7 @@ public class SaisonendeVertragsablaufPoolTests
     {
         var plain = PlayToSeasonOver(1);
         var (plainSlot, plainPlayer) = PrepareOldExpiring(plain);
-        plain.StartNextSeason();
+        plain.Seasons.StartNextSeason();
 
         var screen = PlayToSeasonOver(1);
         var (screenSlot, screenPlayer) = PrepareOldExpiring(screen);

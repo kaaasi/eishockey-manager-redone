@@ -39,10 +39,10 @@ public class ListedReturnFullSquadTests
 
     private static void RunToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
             TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
         }
@@ -61,7 +61,7 @@ public class ListedReturnFullSquadTests
         var last = club.Players[^1];
         var at = club.Players.FindIndex(q => q.Role > p.Role);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(TransferMarket.MaxSquad + 1, club.Players.Count);
         Assert.Same(p, club.Players[at]);
@@ -91,7 +91,7 @@ public class ListedReturnFullSquadTests
         FillSquad(game, club, TransferMarket.MaxSquad);
         var lastTwo = club.Players.TakeLast(2).ToArray();
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(TransferMarket.MaxSquad + 1, club.Players.Count);
         Assert.Contains(first, club.Players);
@@ -127,11 +127,11 @@ public class ListedReturnFullSquadTests
                     Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, listed));
                 }
             }
-            for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 5_000_000); // die Probe prüft den Kader, nicht das Konto
-                game.Continue();
+                game.Seasons.Continue();
                 MessageLog.For(game).Collect(game);
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 AssertConsistent(game, club);
@@ -140,7 +140,7 @@ public class ListedReturnFullSquadTests
             if (stillListed)
                 FillSquad(game, club, TransferMarket.MaxSquad);
             var before = club.Players.ToList();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             AssertConsistent(game, club);
             Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
             if (stillListed)

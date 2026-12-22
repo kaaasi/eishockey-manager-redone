@@ -126,7 +126,7 @@ public class PoolManagerSquadTests
         var index = IndicesOf(game, club)[3];
         lost.ContractYears = 1;
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(lost, club.Players);
         var slot = game.Transfers.TransferMarket.Pool[index - 1];
@@ -158,7 +158,7 @@ public class PoolManagerSquadTests
         Assert.Equal(index, IndicesOf(game, borrower)[borrower.Players.IndexOf(lent)]);
 
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(lent, origin.Players);
         Assert.DoesNotContain(lent, borrower.Players);
@@ -184,12 +184,12 @@ public class PoolManagerSquadTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -219,7 +219,7 @@ public class PoolManagerSquadTests
                     game.Transfers.TransferMarket.Offer(game, manager, offered);
             }
             PlayToSeasonOver(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             AssertSeated(game);
         }
     }

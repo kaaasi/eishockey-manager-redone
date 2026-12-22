@@ -39,12 +39,12 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     /// <summary>Zeitleiste bis zum Tag <paramref name="day"/> (noch nicht gespielt).</summary>
     private static void PassTo(GameState game, int day)
     {
-        for (var guard = 0; game.CurrentDay < day; guard++)
+        for (var guard = 0; game.Seasons.CurrentDay < day; guard++)
         {
-            Assert.True(guard < 1000 && game.Phase == SeasonPhase.Running, "Tag nicht erreicht");
-            game.Continue();
+            Assert.True(guard < 1000 && game.Seasons.Phase == SeasonPhase.Running, "Tag nicht erreicht");
+            game.Seasons.Continue();
         }
-        Assert.Equal(day, game.CurrentDay);
+        Assert.Equal(day, game.Seasons.CurrentDay);
     }
 
     private static void StepTo(LiveMatchDay day, int minute)
@@ -104,7 +104,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         game.Options.Reports[7] = true;
         var first = PromotionRoundScreen.DayOf(0);
         PassTo(game, first);
-        var group = game.RelegationGroups.Single(g => g.Upper == League.Bundesliga); // Gruppe 0: „Aufstieg  1.Liga“
+        var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga); // Gruppe 0: „Aufstieg  1.Liga“
         Assert.Equal(0, group.PlayedRounds);
         var random = OriginalRandom.FromSeed(7);
         var day = LiveMatchDay.Begin(game, group.Rounds[0].Matches.Select(m =>
@@ -151,7 +151,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         game.Options.Reports[7] = false;
         Assert.Empty(LivePageScreens.For(game, day, 60));
         game.Options.Reports[7] = true;
-        var table = new PromotionRoundScreen(host, menu, League.ZweiteLiga, new GroupLive(60, game.CurrentDay,
+        var table = new PromotionRoundScreen(host, menu, League.ZweiteLiga, new GroupLive(60, game.Seasons.CurrentDay,
             (l, r) => LivePageScreens.Score(day, l, r, 60, false))).Page!.Table;
         var goals = day.Matches.Sum(m => m.Report.HomeGoals + m.Report.AwayGoals);
         Assert.Equal(goals, table.Sum(r => r.GoalsFor));
@@ -218,8 +218,8 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         options(game.Options);
         // ohne Anzeige bis kurz vor den ersten Europapokal-Termin (die Zeitleiste allein, kein Live-Bildschirm)
         var first = SeasonCalendar.DaysOf(DayEvents.EuropeanCup)[0];
-        while (game.CurrentDay < first - 1 && game.Phase == SeasonPhase.Running)
-            game.Continue();
+        while (game.Seasons.CurrentDay < first - 1 && game.Seasons.Phase == SeasonPhase.Running)
+            game.Seasons.Continue();
         d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
@@ -234,7 +234,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
             else
                 d.Frame();
         }
-        throw new InvalidOperationException($"kein Live-Termin {competition}, Tag {d.Host.View.Game.CurrentDay}");
+        throw new InvalidOperationException($"kein Live-Termin {competition}, Tag {d.Host.View.Game.Seasons.CurrentDay}");
     }
 
     /// <summary>
@@ -271,7 +271,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
                 }
                 var group = page.Group!;
                 var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
-                var g = dates.Count(x => x < game.CurrentDay);
+                var g = dates.Count(x => x < game.Seasons.CurrentDay);
                 var round = g % 3;
                 var pairing = group.Pairings(round).ToList().FindIndex(p => p.Home == match.Home.Index || p.Away == match.Home.Index);
                 var leftIsHome = group.Pairings(round)[pairing].Home == match.Home.Index;

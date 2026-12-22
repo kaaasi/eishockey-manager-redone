@@ -182,7 +182,7 @@ public class EuropeanCupPageNationalFieldsTests
         Assert.Equal(mode, game.Clubs[nation].WatchMode);
         Assert.DoesNotContain(ClubInfoWindow.Lines(game, 20), l => l.Text.StartsWith("Historische Ergebnisse"));
 
-        game.Continue(); // nächster Zug: das Hauptmenü setzt Code 0 (Datei 0x44E32)
+        game.Seasons.Continue(); // nächster Zug: das Hauptmenü setzt Code 0 (Datei 0x44E32)
         Assert.True(CompetitionCode.IsMainMenu(game));
         Assert.True(HasHistory(game));
         window.Update(Click(TeamInfoWindow.WatchButton), actions);

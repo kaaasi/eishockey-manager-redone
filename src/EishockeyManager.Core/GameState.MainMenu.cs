@@ -52,7 +52,7 @@ public sealed partial class GameState
     /// </summary>
     internal void BeginFirstTurn()
     {
-        OpenStartDay(); // Tageswechsel zu Tag 0 vor dem ersten Menü (Datei 0x54D5C → 0x55204)
+        Seasons.OpenStartDay(); // Tageswechsel zu Tag 0 vor dem ersten Menü (Datei 0x54D5C → 0x55204)
         DrawContractTurnFactor();
     }
 

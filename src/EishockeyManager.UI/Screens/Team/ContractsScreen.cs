@@ -208,7 +208,7 @@ public sealed class ContractsScreen : Screen
         {
             if (!TransferModule.IsRenewalPending(next.Player))
                 continue;
-            actions.Do(game => game.SwitchToRenewalManager(next.Manager)); // Ablauf der Verhandlungen, nicht Öffnen
+            actions.Do(game => game.Seasons.SwitchToRenewalManager(next.Manager)); // Ablauf der Verhandlungen, nicht Öffnen
             if (_picture is null || _departed || _pictureManager != next.Manager)
                 TakePicture(next.Manager);
             var row = _picture!.Select(r => r.Player).ToList().IndexOf(next.Player);

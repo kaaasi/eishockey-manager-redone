@@ -17,7 +17,7 @@ internal static class Statistiken
         d.StartNewGame();
         var game = d.Game;
         Shots(d, "00_saisonbeginn");
-        for (var i = 0; i < 10 && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < 10 && game.Seasons.Phase == SeasonPhase.Running; i++)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)
             d.Host.Show(new MainMenuScreen(d.Host));

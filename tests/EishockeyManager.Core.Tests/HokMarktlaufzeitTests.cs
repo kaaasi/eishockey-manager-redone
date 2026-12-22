@@ -44,12 +44,12 @@ public sealed class HokMarktlaufzeitTests
         var before = game.Transfers.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id).ToHashSet();
         Assert.NotEmpty(before);
         var season = game.Season;
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 400);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(season + 1, game.Season);
         var listings = game.Transfers.TransferMarket.Listings.ToList();
         var carried = Enumerable.Range(0, listings.Count)

@@ -28,7 +28,7 @@ public sealed partial class GameState
     {
         int Holder(Title title, int initial) => PreviousTitleHolder(title, initial);
         w.Block("0387")[0] = (byte)slotOf[Cups.DebCup?.Winner ?? Holder(Title.CupWinner, InitialDebCupWinner)];
-        w.Block("D0E6")[0] = (byte)slotOf[Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
+        w.Block("D0E6")[0] = (byte)slotOf[Seasons.Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
         w.Block("0388")[0] = (byte)slotOf[Cups.EuropeanCup?.Winner ?? Holder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner)];
         // [ORIGINAL] DGROUP 0xCFF8 (4 Byte): +2 Anfang der laufenden Play-off-Runde, sonst 0xFF (FILE01: 00 00 FF 00; Datei 0x298B7 setzt DGROUP 0xCFFA beim Spielstart auf 0xFF, 0x31965/0x31C7A setzen bzw. erhöhen es in den Play-offs).
         w.Block("CFF8")[2] = 0xFF;
@@ -50,7 +50,7 @@ public sealed partial class GameState
         // 0x5CF6 = 3 setzt jede Gruppenauslosung 0x30427 (Datei 0x3042E), also schon beim Spielstart.
         w.Block("5CF3")[0] = 1;
         w.Block("5CF3")[1] = 1;
-        w.Block("5CF3")[2] = (byte)(!National.WorldOnly && (Season > FirstSeason || Playoffs is not null) ? 3 : 0);
+        w.Block("5CF3")[2] = (byte)(!National.WorldOnly && (Season > FirstSeason || Seasons.Playoffs is not null) ? 3 : 0);
         w.Block("5CF3")[3] = 3;
         foreach (var at in new[] { 24, 30 })
         {
@@ -69,10 +69,10 @@ public sealed partial class GameState
             w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
             w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
         }
-        if (!National.WorldOnly && Playoffs is { } playoffs)
+        if (!National.WorldOnly && Seasons.Playoffs is { } playoffs)
             playoffs.ExportOriginal(w, slotOf);
-        for (var g = 0; g < Math.Min(RelegationGroups.Count, 2); g++)
-            RelegationGroups[g].ExportOriginal(w, slotOf, g, Clubs);
+        for (var g = 0; g < Math.Min(Seasons.RelegationGroups.Count, 2); g++)
+            Seasons.RelegationGroups[g].ExportOriginal(w, slotOf, g, Clubs);
         // [ORIGINAL] Deutsche Europapokal-Teilnehmer DGROUP 0xA776 (Liste, Rest 0) und 0xA763 (Liste, Rest 0x80; FILE01).
         var entrants = Cups.EuropeanCup?.GermanEntrants is { Count: > 0 } e ? e : OriginalExportEntrants();
         var a776 = w.Block("A776");

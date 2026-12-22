@@ -54,7 +54,7 @@ public class SharedStreamTransferTests
                 // A864: vor dem Ruhestandswurf der Wurf der Verletzung außerhalb des Spiels
                 // (Datei 0x07462–0x07548, nur ohne Verletzung und ohne Angebot +0x09; Wurf random(0, 30 · (5 − Level) + x + 100)).
                 // Die Saat trifft ihn nicht (sonst folgte die Art; PoolSlotTests prüft die Verletzung selbst).
-                var x = Math.Max(0x28, 0x140 - 2 * p.Strain + (SeasonCalendar.Events(game.CurrentDay) == DayEvents.None ? 0x32 : 0));
+                var x = Math.Max(0x28, 0x140 - 2 * p.Strain + (SeasonCalendar.Events(game.Seasons.CurrentDay) == DayEvents.None ? 0x32 : 0));
                 Assert.NotEqual(0, R(sim, 0, 30 * TrainingRules.LevelValue(manager.Level) + x + 100));
                 R(sim, 350, 450);
                 R(sim, 0, 3);
@@ -69,7 +69,7 @@ public class SharedStreamTransferTests
             }
             Assert.Equal(0, rolled); // Saat 1: kein Angebot, die Folge endet je Platz nach den Würfen oben
 
-            game.Transfers.AnnounceContractEnds(game.CurrentDay, manager);
+            game.Transfers.AnnounceContractEnds(game.Seasons.CurrentDay, manager);
             Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
         }
         Assert.Equal(contract, game.Transfers.ComputerSquadRandom.Capture());
@@ -102,7 +102,7 @@ public class SharedStreamTransferTests
             var sim = Copy(game.OriginalRandom);
             R(sim, 350, 450);
             var expected = R(sim, 0, 3) == 0;
-            game.Transfers.AnnounceContractEnds(game.CurrentDay, manager);
+            game.Transfers.AnnounceContractEnds(game.Seasons.CurrentDay, manager);
             Assert.Equal(expected, player.UnsolicitedOffer is null);
             expired |= expected;
         }

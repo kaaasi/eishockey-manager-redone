@@ -174,12 +174,12 @@ public class FinanceBankBoerseTests
             Assert.Equal(before - paid, active.MoneyThirds);
             var trading = game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien);
 
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = Math.Max(manager.Money, 5_000_000); // keine Entlassung
-                game.Continue();
+                game.Seasons.Continue();
                 Assert.InRange(bank.Credit, 0, FinanceRules.CreditLimit);
                 Assert.InRange(game.Finances.ManagerLoanNet(1, 0), -FinanceRules.ManagerLoanLimit, FinanceRules.ManagerLoanLimit);
             }
@@ -205,7 +205,7 @@ public class FinanceBankBoerseTests
             passive.Money = Math.Max(passive.Money, 2_000_000);
             game.Finances.PayToManager(from: 0, to: 1, game.Finances.LoanAmount(lender: 1, borrower: 0));
             Assert.Equal(0, game.Finances.ManagerLoanNet(1, 0));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(firstSeason + 4, game.Season);
     }

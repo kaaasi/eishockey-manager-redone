@@ -52,7 +52,7 @@ public class CupTableTileTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var cup = game.Cups.EuropeanCup!;
-        while (cup.Groups[0].Results.Count == 0 && !game.IsGameOver)
+        while (cup.Groups[0].Results.Count == 0 && !game.Seasons.IsGameOver)
             d.PlayMatchDay();
         Assert.NotEmpty(cup.Groups[0].Results);
 

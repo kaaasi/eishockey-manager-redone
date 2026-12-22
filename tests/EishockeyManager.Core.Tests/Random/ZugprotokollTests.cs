@@ -47,15 +47,15 @@ public class ZugprotokollTests
     public void Saisonwechsel_ZuegeHabenZugstellenDesOriginals()
     {
         var game = TestGames.Create();
-        for (var i = 0; i < 4000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
+        for (var i = 0; i < 4000 && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
         {
             TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
 
         using var log = Draws.Record();
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         var draws = WithoutComputerSquads(log.Entries);
         Assert.NotEmpty(draws);
@@ -73,12 +73,12 @@ public class ZugprotokollTests
     {
         var game = TestGames.Create();
         using var log = Draws.Record();
-        for (var i = 0; i < 4000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
+        for (var i = 0; i < 4000 && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
         {
             TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
 
         var sub = WithoutComputerSquads(log.Entries)
             .Where(d => Top(d) == DrawScopes.SeasonChange && d.Scope.Contains('/'))
@@ -107,17 +107,17 @@ public class ZugprotokollTests
     public void Saisonwechsel_PokaleNachDerSommerpause_VorBestenlisteUndWerbung()
     {
         var game = TestGames.Create();
-        for (var i = 0; i < 4000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
+        for (var i = 0; i < 4000 && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; i++)
         {
             TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         Assert.NotNull(game.Cups.EuropeanCup);
         Assert.NotNull(game.Cups.DebCup);
 
         using var log = Draws.Record();
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         string[] order = [DrawScopes.SummerBreak, DrawScopes.EuropeanCupDraw, DrawScopes.DebCupDraw, DrawScopes.HighscoreSponsors];
         var sub = WithoutComputerSquads(log.Entries)

@@ -38,7 +38,7 @@ public class SeasonEndEventsAccountTests
         // Saat 7 statt 1 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
         // WM-Schleife; unter 1–5 und 7 haben beide Manager nur bei 7 eine Prämie.
         var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 7);
-        var records = game.History[^1].Managers;
+        var records = game.Seasons.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
 
@@ -65,7 +65,7 @@ public class SeasonEndEventsAccountTests
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 4);
         Assert.NotNull(game.National.NationalCoach);
         Assert.False(game.National.NationalCoachMenu);
-        var result = game.History[^1].Managers[0];
+        var result = game.Seasons.History[^1].Managers[0];
         Assert.Equal(result.Manager, game.CurrentManager);
         Assert.Equal(game.National.NationalCoach!.Manager, game.CurrentManager);
         Assert.True(result.Premium > 0, "Probe ohne Prämie prüft nichts");
@@ -90,7 +90,7 @@ public class SeasonEndEventsAccountTests
         d.Frame();
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 40000;)
         {
-            if (nationalCoach && game.National.NationalCoach is null && game.Phase == SeasonPhase.Running)
+            if (nationalCoach && game.National.NationalCoach is null && game.Seasons.Phase == SeasonPhase.Running)
                 game.National.AppointNationalCoach(game.Managers[0]);
             SquadKeeper.KeepSquads(game);
             foreach (var m in game.Managers)

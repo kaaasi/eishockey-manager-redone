@@ -12,7 +12,7 @@ public class CoachAutoLineupSettingTests
     private static (GameState Game, NationalCoach Coach) CoachWithSquad(int seed = 7)
     {
         var game = GameModeTests.Create(seed, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         game.OnMainMenu(game.ActiveManager, isReturn: true);
         return (game, game.National.NationalCoach!);
@@ -54,7 +54,7 @@ public class CoachAutoLineupSettingTests
         var games = coach.Squad.Sum(m => m.Player.Games);
         game.OnMainMenu(game.ActiveManager, isReturn: true); // Rückkehr: Einstellung aus, keine Neuaufstellung
         Assert.Equal(0, coach.Formation.Count);
-        game.Continue(); // erster WM-Termin
+        game.Seasons.Continue(); // erster WM-Termin
         Assert.Equal(1, game.National.WorldCupStage);
         Assert.Equal(games, coach.Squad.Sum(m => m.Player.Games));
         Assert.Empty(coach.Lineup().Players);
@@ -115,7 +115,7 @@ public class CoachAutoLineupSettingTests
         var game = GameModeTests.Create(5, false, true, 2);
         for (var season = 0; season < 5; season++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             var coach = game.National.NationalCoach!;
             game.National.AutoNominate();
             game.OnMainMenu(game.ActiveManager, isReturn: true);
@@ -123,11 +123,11 @@ public class CoachAutoLineupSettingTests
             if (active && season == 0)
                 coach.ClearFormation();
             Assert.Equal(!active, coach.Formation.Count > 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 50);
-                game.Continue();
-                if (game.Phase == SeasonPhase.Running)
+                game.Seasons.Continue();
+                if (game.Seasons.Phase == SeasonPhase.Running)
                 {
                     game.OnMainMenu(game.ActiveManager, isReturn: false);
                     Assert.Equal(!active, coach.Formation.Count > 0);
@@ -135,7 +135,7 @@ public class CoachAutoLineupSettingTests
                 }
             }
             if (season < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
     }
 

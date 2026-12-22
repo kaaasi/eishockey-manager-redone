@@ -152,7 +152,7 @@ public static class NewGame
             CompetitionModule.s_startDrawsAtOriginalPlace = false;
             GameState.s_startMix = null;
         }
-        game.InitializeLeagueSlots(places); // S-K6/R-K5: Satzfolge = Startmischung mit den Plätzen nach dem Managertausch
+        game.Seasons.InitializeLeagueSlots(places); // S-K6/R-K5: Satzfolge = Startmischung mit den Plätzen nach dem Managertausch
         observer?.Invoke(StartStep.Drift, game);
         MatchEngine.StartGame(game); // Teamwerte der Managervereine (0x2A073), Wanderung des Spielstarts (0x43A73)
         // [ORIGINAL] srand(time(0)) Nr. 3 (Datei 0x43A79) nach der Wanderung, vor dem Verteilen des Pools. [APPROX] Uhrzeit t₃:
@@ -310,7 +310,7 @@ public static class NewGame
 
     /// <summary>
     /// Satzfolge einer Liga beim Spielstart: Startmischung mit den Plätzen nach dem Managertausch (wie
-    /// <see cref="GameState.InitializeLeagueSlots"/>). Passt die Folge nicht zu den Mitgliedern (synthetische Aufbauten), gilt
+    /// <see cref="SeasonModule.InitializeLeagueSlots"/>). Passt die Folge nicht zu den Mitgliedern (synthetische Aufbauten), gilt
     /// die Indexfolge.
     /// </summary>
     private static IReadOnlyList<int> StartSlots(IReadOnlyList<Club> clubs, int[] places, League league)
@@ -327,7 +327,7 @@ public static class NewGame
     /// Satzfolge Platz → Verein beim Programmstart: Ligamischung 0x35EDD vor der Spielvorbereitung, je Liga 0–2
     /// 55 Tausche zweier Plätze lrandom(b, b + 11) (auch derselbe Platz); Plätze 36–47 (ohne Liga) bleiben in Datenbankfolge.
     /// Die Vereinsauswahl zeigt auf Seite p die Plätze 12 · p … 12 · p + 11 dieser Folge (Datei 0x28030), der Spielstart
-    /// übernimmt sie als Satzfolge der Ligen (<see cref="GameState.LeagueSlots"/>).
+    /// übernimmt sie als Satzfolge der Ligen (<see cref="SeasonModule.LeagueSlots"/>).
     /// [ORIGINAL] em.exe Datei 0x43A17 (Aufruf 0x35EDD) vor Datei 0x43A61 (Spielvorbereitung 0x28165), danach keine weitere
     /// Mischung bis zum Hauptmenü (Datei 0x43A66–0x43B40); Belege <c>oberflaeche_0128/_0133/_0136</c>, FILE01/10/27/28
     /// (<c>docs/archiv/analyse/re-runde-13.md</c>, R-K5); Tauschschleife Datei 0x35FD2–0x3613F. Zufall: Startpfad ab
@@ -428,7 +428,7 @@ public static class Schedule
     /// <summary>
     /// Liga-Spielplan über die Satzfolge (A113). [ORIGINAL] em.exe Datei 0x4E7C7 schreibt die Paarungen als Satzplatz
     /// <c>Buchstabe − 'a' + Basis</c> (DGROUP 0x5D7B/0x5D7C); Buchstabe a … l ist also der Platz des Vereins in der Satzfolge
-    /// der Liga (<see cref="GameState.LeagueSlots"/>: Startmischung Datei 0x43A17, Mischung im Saisonwechsel Datei 0x5644E,
+    /// der Liga (<see cref="SeasonModule.LeagueSlots"/>: Startmischung Datei 0x43A17, Mischung im Saisonwechsel Datei 0x5644E,
     /// Tausch 0x36169), nicht der Rang seines Vereinsindex. Aufrufer mit der Liga-Tabelle DGROUP 0x2DC: Datei 0x05CA0,
     /// 0x36B5D, 0x44E22, 0x4E8A3, 0x50B45 (je Spieltag neu berechnet; die Satzfolge ändert sich nur beim Spielstart und im
     /// Saisonwechsel, das Remake legt den Plan deshalb dann an). Andere Ligagrößen gibt es im Original nicht (DGROUP 0x7B1

@@ -55,11 +55,11 @@ public class NationalValuesDayOrderTests
             foreach (var slot in LineupSlot.All)
                 if (coach.Formation[slot] is { } p)
                     p.Form = 1;
-            game.Continue();
-            Assert.Equal(SeasonPhase.Running, game.Phase);
+            game.Seasons.Continue();
+            Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
             // RunDays hält vor dem Spieltag h des Managers. Der Tageswechsel zu h (Takt 0x07169, Wanderung) ist
             // wie im Original schon gerechnet, 0x952C(5, 1) (Datei 0x54F9C, nach den Menüs) zuletzt am Vortag.
-            var halt = game.CurrentDay;
+            var halt = game.Seasons.CurrentDay;
             var last = halt - 1;
             Assert.True(last <= SeasonCalendar.ClubSeasonEnd); // nur Hauptweg (Phase Running endet mit dem 13. April)
             if (SeasonCalendar.Events(last).HasFlag(DayEvents.WorldCup) || last < 1)
@@ -109,15 +109,15 @@ public class NationalValuesDayOrderTests
         var computer = game.Clubs.First(c => c.Index < NationalTeams.First && !managed.Contains(c.Index));
 
         bool driftSeen = false, plainSeen = false;
-        for (var guard = 0; guard < 400 && game.Phase == SeasonPhase.Running && !(driftSeen && plainSeen); guard++)
+        for (var guard = 0; guard < 400 && game.Seasons.Phase == SeasonPhase.Running && !(driftSeen && plainSeen); guard++)
         {
-            var previous = game.CurrentDay;
+            var previous = game.Seasons.CurrentDay;
             var sentinels = new[] { nation, computer }.Where(c => c.TeamValues is not null).ToList();
             foreach (var club in sentinels)
                 club.TeamValues = club.TeamValues!.Value with { DefenseForm = 1, AttackForm = 1 };
-            game.Continue();
-            var halt = game.CurrentDay;
-            if (game.Phase != SeasonPhase.Running || halt > SeasonCalendar.ClubSeasonEnd || sentinels.Count < 2)
+            game.Seasons.Continue();
+            var halt = game.Seasons.CurrentDay;
+            if (game.Seasons.Phase != SeasonPhase.Running || halt > SeasonCalendar.ClubSeasonEnd || sentinels.Count < 2)
                 continue;
             // Tageswechsel previous + 1 … halt laufen vor dem Halt (OpenDay).
             var drift = Enumerable.Range(previous + 1, halt - previous).Any(GameState.IsDailyRunDay);
@@ -173,14 +173,14 @@ public class NationalValuesDayOrderTests
         // die Länderwerte bleiben die der letzten 0x952C-Rechnung. Vorher (ein Wertesatz je Spieler) prüfte der Test hier auch
         // Halte, an denen das Vereinstraining die Nationalspieler änderte; mit altem Code wäre „Nationalteam unverändert“ rot.
         int clubChecked = 0, nationHalts = 0;
-        for (var guard = 0; guard < 400 && game.Phase == SeasonPhase.Running && (clubChecked < 3 || nationHalts < 3); guard++)
+        for (var guard = 0; guard < 400 && game.Seasons.Phase == SeasonPhase.Running && (clubChecked < 3 || nationHalts < 3); guard++)
         {
             var clubBefore = Snapshot(club.Players);
             var nationPlayers = LineupSlot.All.Select(s => coach.Formation[s]).OfType<Player>().ToList();
             var nationBefore = Snapshot(nationPlayers);
-            game.Continue();
-            var halt = game.CurrentDay;
-            if (game.Phase != SeasonPhase.Running || halt > SeasonCalendar.ClubSeasonEnd || !GameState.IsDailyRunDay(halt))
+            game.Seasons.Continue();
+            var halt = game.Seasons.CurrentDay;
+            if (game.Seasons.Phase != SeasonPhase.Running || halt > SeasonCalendar.ClubSeasonEnd || !GameState.IsDailyRunDay(halt))
                 continue;
             Assert.True(game.IsListChangeDay(halt));
 
@@ -215,7 +215,7 @@ public class NationalValuesDayOrderTests
         NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach); // echte Ernennung am 13. April (Datei 0x553A2 ff.)
         Assert.Equal(0, coach.Manager);
-        Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
+        Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.Seasons.CurrentDay);
         game.National.AutoNominate();
         coach.AutoFormation();
         return (game, coach);
@@ -232,12 +232,12 @@ public class NationalValuesDayOrderTests
     {
         var (game, _) = AppointedAfterClubSeason(5);
         var turns = 0;
-        for (var guard = 0; game.Phase == SeasonPhase.ClubSeasonOver && turns < 3; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver && turns < 3; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
             var wasNational = game.National.NationalTurn;
             using var log = Draws.Record();
-            game.Continue();
+            game.Seasons.Continue();
             if (wasNational || !game.National.NationalTurn)
                 continue;
             turns++;
@@ -271,12 +271,12 @@ public class NationalValuesDayOrderTests
     {
         var (game, coach) = AppointedAfterClubSeason(seed);
         var probe = new FormProbe(NationalTeams.Germany);
-        game.Competitions.Insert(0, probe); // vor der WM: misst die Form Deutschlands unmittelbar vor deren Spielen
-        for (var guard = 0; game.Phase == SeasonPhase.ClubSeasonOver; guard++)
+        game.Seasons.Competitions.Insert(0, probe); // vor der WM: misst die Form Deutschlands unmittelbar vor deren Spielen
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
             LowerSquadForm(coach);
-            game.Continue();
+            game.Seasons.Continue();
         }
         var driftDates = probe.Seen.Where(s => MatchEngine.IsDriftDay(DayCounter.Of(s.Day))).ToList();
         Assert.Equal([216, 220, 230], driftDates.Select(s => s.Day));
@@ -313,18 +313,18 @@ public class NationalValuesDayOrderTests
     {
         var game = GameModeTests.Create(seed, true, true, 2);
         var probe = new FormProbe(NationalTeams.Germany);
-        game.Competitions.Insert(0, probe);
+        game.Seasons.Competitions.Insert(0, probe);
         for (var season = 0; season < 5; season++)
         {
             probe.Seen.Clear();
             bool nominated = false, appointed = false;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
-                appointed |= game.National.NationalCoach?.Manager == 0 && game.CurrentDay > SeasonCalendar.ClubSeasonEnd;
+                appointed |= game.National.NationalCoach?.Manager == 0 && game.Seasons.CurrentDay > SeasonCalendar.ClubSeasonEnd;
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                if (game.Phase == SeasonPhase.Running)
+                if (game.Seasons.Phase == SeasonPhase.Running)
                 {
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true); // Vorbedingung Ernennung über die Saisons
                     ManagedSquads.PlayAtTopStrength(game, 0);
@@ -338,9 +338,9 @@ public class NationalValuesDayOrderTests
                 }
                 if (active && game.National.NationalCoach is { } c)
                     LowerSquadForm(c);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             Assert.NotNull(game.Cups.WorldCup!.Winner);
             Assert.Equal(NationalModule.FinalWorldCupStage, game.National.WorldCupStage);
             Assert.True(appointed, $"Saison {season}: keine Ernennung"); // echte Ernennung in jeder Saison
@@ -350,12 +350,12 @@ public class NationalValuesDayOrderTests
             else
                 Assert.Single(probe.Seen.Select(v => (v.DefenseForm, v.AttackForm)).Distinct());
 
-            game.Competitions.Remove(probe);
+            game.Seasons.Competitions.Remove(probe);
             var saved = SaveGame.Save(game);
             Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
-            game.Competitions.Insert(0, probe);
+            game.Seasons.Competitions.Insert(0, probe);
             if (season < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
     }
 
@@ -390,9 +390,9 @@ public class NationalValuesDayOrderTests
     {
         var (game, coach) = AppointedAfterClubSeason(seed);
         var germany = game.Clubs[NationalTeams.Germany];
-        game.Continue(); // Vereinsmanager fertig → Zug des Bundestrainers am Tag 216 (Menü stellt automatisch auf)
+        game.Seasons.Continue(); // Vereinsmanager fertig → Zug des Bundestrainers am Tag 216 (Menü stellt automatisch auf)
         Assert.True(game.National.NationalTurn);
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
         var seen = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         foreach (var p in seen.OfType<Player>())
@@ -400,8 +400,8 @@ public class NationalValuesDayOrderTests
         // A412: Werte der gesehenen Aufstellung vor dem Spieltag; eine Verletzung im WM-Spiel trifft jetzt den
         // eigenen Kaderplatz und änderte die Rechnung danach (die Nominierung zieht 0x42CB1-Würfe, andere Spielverläufe).
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
-        game.Continue();
-        Assert.True(game.CurrentDay > day);
+        game.Seasons.Continue();
+        Assert.True(game.Seasons.CurrentDay > day);
         Assert.Equal(seen, LineupSlot.All.Select(s => coach.Formation[s]).ToList());
         Assert.Equal((defense.Form, attack.Form), (germany.TeamValues!.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
     }
@@ -423,22 +423,22 @@ public class NationalValuesDayOrderTests
     {
         var (game, coach) = AppointedAfterClubSeason(seed);
         var germany = game.Clubs[NationalTeams.Germany];
-        game.Continue(); // erster Zug des Bundestrainers (Tag 216, Eintrittstag der Schleife)
+        game.Seasons.Continue(); // erster Zug des Bundestrainers (Tag 216, Eintrittstag der Schleife)
         Assert.True(game.National.NationalTurn);
-        var first = game.CurrentDay;
-        game.Continue();
-        for (var guard = 0; !(game.National.NationalTurn && game.CurrentDay > first); guard++)
+        var first = game.Seasons.CurrentDay;
+        game.Seasons.Continue();
+        for (var guard = 0; !(game.National.NationalTurn && game.Seasons.CurrentDay > first); guard++)
         {
-            Assert.True(guard < 50 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver, "kein späterer Zug des Bundestrainers");
-            game.Continue();
+            Assert.True(guard < 50 && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver, "kein späterer Zug des Bundestrainers");
+            game.Seasons.Continue();
         }
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
         var lineup = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         foreach (var p in lineup.OfType<Player>())
             p.Form = 100;
-        game.Continue();
-        Assert.True(game.CurrentDay > day);
+        game.Seasons.Continue();
+        Assert.True(game.Seasons.CurrentDay > day);
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
         // Machbarkeit (keine Prüfung des Ablaufs): Die Probe braucht nach dem Termin dieselbe Aufstellung mit Form 100; ersetzt der
         // Spieltag eine Kraft oder fällt ein Aufgestellter aus (Verletzung im WM-Spiel), prüft diese Saat nichts – andere Saat wählen.
@@ -463,7 +463,7 @@ public class NationalValuesDayOrderTests
     public void SeasonChange_GermanyConditionTechniqueKept_FormRolled()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         coach.ClearFormation();
@@ -474,15 +474,15 @@ public class NationalValuesDayOrderTests
         Assert.Equal((0, 0, 9, 10), game.National.NationalRatings(NationalTeams.Germany));
 
         // Bis zum Saisonende nur noch der Bundestrainer selbst: Spieler aus der Aufstellung nehmen hieße neu rechnen.
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
         var germany = game.Clubs[NationalTeams.Germany];
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal((0, 0, 9, 10), game.National.NationalRatings(NationalTeams.Germany));
         Assert.InRange(germany.TeamValues!.Value.DefenseForm, 45, 55);
         Assert.InRange(germany.TeamValues.Value.AttackForm, 45, 55);
@@ -490,14 +490,14 @@ public class NationalValuesDayOrderTests
 
         // Erster Tag der neuen Saison: neue Ernennung, Kader leer → 0x952C schreibt im Remake nichts.
         Assert.Null(game.National.NationalCoach);
-        game.Continue(); // Sprung zum ersten WM-Termin und Ernennung; der Tag ist noch nicht gerechnet
+        game.Seasons.Continue(); // Sprung zum ersten WM-Termin und Ernennung; der Tag ist noch nicht gerechnet
         Assert.NotNull(game.National.NationalCoach);
         Assert.Empty(game.National.NationalCoach!.Squad);
         // den ersten WM-Tag mit Bundestrainer und leerem Kader wirklich rechnen (vorher hielt der Test vorher an).
-        var firstDay = game.CurrentDay;
+        var firstDay = game.Seasons.CurrentDay;
         Assert.Equal(NationalModule.FirstWorldCupDay, firstDay);
-        game.Continue();
-        Assert.True(game.CurrentDay > firstDay, "erster WM-Tag nicht gerechnet");
+        game.Seasons.Continue();
+        Assert.True(game.Seasons.CurrentDay > firstDay, "erster WM-Tag nicht gerechnet");
         Assert.Empty(game.National.NationalCoach!.Squad);
         Assert.Equal((0, 0, 9, 10), game.National.NationalRatings(NationalTeams.Germany));
         Assert.Equal(form, (germany.TeamValues.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
@@ -513,7 +513,7 @@ public class NationalValuesDayOrderTests
     public void HandNomination_InsertsByRole()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         var coach = game.National.NationalCoach!;
         Assert.Empty(coach.Squad);
         var candidates = game.National.NationalCandidates().Select(c => c.Player).Where(p => p.InjuredGames == 0).ToList();
@@ -539,22 +539,22 @@ public class NationalValuesDayOrderTests
     public void WorldCupStage_LocksNationalSquadFromFirstDate()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Equal(0, game.National.WorldCupStage);
         Assert.False(game.National.NationalSquadLocked);
         game.National.AutoNominate();
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Equal(1, game.National.WorldCupStage);
         Assert.True(game.National.NationalSquadLocked);
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 50);
-            game.Continue();
+            game.Seasons.Continue();
         }
         // [ORIGINAL] Der Finaltermin zählt nicht (Datei 0x31152 überspringt 0x311C8): nach dem Finale 7, nicht 8.
         Assert.NotNull(game.Cups.WorldCup!.Winner);
         Assert.Equal(7, game.National.WorldCupStage);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(0, game.National.WorldCupStage);
         Assert.False(game.National.NationalSquadLocked);
     }

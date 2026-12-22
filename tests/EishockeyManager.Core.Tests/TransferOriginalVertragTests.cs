@@ -135,7 +135,7 @@ public class TransferOriginalVertragTests
         // 0x76F6 liegt im Tagesablauf 0x07169, der im Hauptweg nur an den Takttagen läuft (GameState.IsDailyRunDay).
         var from = game.FinanceDay;
         while (Enumerable.Range(from + 1, game.FinanceDay - from).Count(GameState.IsDailyRunDay) < 3)
-            game.Continue();
+            game.Seasons.Continue();
         Assert.Equal(0, p.NegotiationLock);
         Assert.Null(Contracts.Availability(game, p));
     }
@@ -374,7 +374,7 @@ public class TransferOriginalVertragTests
             var rng = OriginalRandom.FromSeed(3);
             for (var season = 0; season < 4; season++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 500);
                     // keine Entlassung – die Probe prüft Sperren und Wiederholbarkeit, nicht das
@@ -395,15 +395,15 @@ public class TransferOriginalVertragTests
                         if (game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !l.IsFreeAgent) is { } listing)
                             log.Add($"{game.Day}:{game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 8 / 10, false)}");
                     }
-                    game.Continue();
+                    game.Seasons.Continue();
                     foreach (var pl in game.Clubs.SelectMany(c => c.Players))
                         Assert.InRange(pl.NegotiationLock, 0, 18);
                     Assert.All(game.Transfers.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & ~0x81));
                 }
-                Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+                Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
                 log.Add($"S{season}:{manager.Money}:{game.Clubs[manager.ClubIndex].Players.Count}");
                 Assert.NotEmpty(SaveGame.Save(game));
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
             }
             Assert.Contains(log, l => active ? l.Contains("NotInterested") || l.Contains("TooLong") : l.StartsWith('S'));
             return string.Join("|", log);

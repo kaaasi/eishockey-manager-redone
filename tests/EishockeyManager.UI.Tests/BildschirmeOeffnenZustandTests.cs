@@ -63,7 +63,7 @@ public class BildschirmeOeffnenZustandTests
         var (d, game) = Start();
         game.CurrentManager = 1;
         var menu = (MainMenuScreen)d.Host.Current!;
-        var steps = game.Continue(); // die Eingabe „Tag weiter“ im Hauptmenü
+        var steps = game.Seasons.Continue(); // die Eingabe „Tag weiter“ im Hauptmenü
         var before = SaveGame.Save(game);
         ShowAndDraw(d, new MatchDayScreen(d.Host, menu, steps));
         Assert.True(before.AsSpan().SequenceEqual(SaveGame.Save(game)), "MatchDayScreen lässt beim Öffnen Zeit vergehen");
@@ -86,7 +86,7 @@ public class BildschirmeOeffnenZustandTests
         // Der Bildschirm „Saisonende“ selbst im gültigen Saisonendzustand (Saisonrückblick vorhanden) – Zustand
         // vor dem Konstruktor sichern, dann Konstruktor, Host.Show, Zeichnen und Frames ohne Eingabe. Gegenprobe in
         // SeasonEndScreen (Konstruktor, Enter oder Draw) bei vorhandenem Saisonrückblick game.Managers[0].Money++ → rot.
-        Assert.NotEmpty(game.History);
+        Assert.NotEmpty(game.Seasons.History);
         var before = SaveGame.Save(game);
         var print = StateFingerprint.Of(game);
         var reopened = new SeasonEndScreen(d.Host, menu);
@@ -103,7 +103,7 @@ public class BildschirmeOeffnenZustandTests
 
         // Verhandlungen am Saisonende (Aufruf wie in der Eingabe des Fensters davor).
         game.CurrentManager = 1;
-        foreach (var m in game.ActiveManagers)
+        foreach (var m in game.Seasons.ActiveManagers)
             game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 1;
         game.Transfers.StartNextSeasonWithRenewals();
         var screen = ContractsScreen.ForSeasonEnd(d.Host, () => menu);

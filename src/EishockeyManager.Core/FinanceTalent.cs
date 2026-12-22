@@ -179,7 +179,7 @@ public sealed partial class FinanceModule
     /// an der nächsten Stelle di). Keine Modusprüfung. Die Junioren-Stärke ist schon nach dem Saisonwechsel der Jugendteams
     /// (0x3A13B über Datei 0x55889, vor 0x5645D). Der Neue altert und zählt seinen Vertrag mit allen Kaderplätzen in derselben
     /// Schleife herunter (Datei 0x274A7, 0x27500).
-    /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="GameState.FinishSeason"/> je Manager nach
+    /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="SeasonModule.FinishSeason"/> je Manager nach
     /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen wie bisher im
     /// Kaderübergang (<see cref="SquadModule.StartSquadSeason"/>). Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
     /// </summary>
@@ -206,7 +206,7 @@ public sealed partial class FinanceModule
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
     /// <returns>Die neuen Spieler in Managerreihenfolge.</returns>
     public List<Player> JoinSeasonEndYouth(int aprilYear) =>
-        _game.ActiveManagers.SelectMany(m => JoinSeasonEndYouth(m, aprilYear)).ToList();
+        _game.Seasons.ActiveManagers.SelectMany(m => JoinSeasonEndYouth(m, aprilYear)).ToList();
 
     private PoolSlot? DrawFreePoolSlot(RandomSource random)
     {

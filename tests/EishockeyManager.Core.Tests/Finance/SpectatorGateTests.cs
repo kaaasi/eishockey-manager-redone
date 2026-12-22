@@ -52,7 +52,7 @@ public class SpectatorGateTests
             for (var day = 0; day < 60 && homeGames < 3; day++)
             {
                 var seen = probe.Seen.Count;
-                game.Continue();
+                game.Seasons.Continue();
                 foreach (var (home, away, gate) in probe.Seen.Skip(seen))
                 {
                     if (home != manager.ClubIndex && home != game.Managers[1].ClubIndex)
@@ -88,11 +88,11 @@ public class SpectatorGateTests
             var income = 0L;
             var (preparedBefore, settledBefore) = game.Matches.GateCounts;
             var active = game.Managers[1];
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, active, extendExpired: true);
-                game.Continue();
+                game.Seasons.Continue();
                 Assert.Equal(0, game.Matches.UnsettledGates);
                 income = Math.Max(income, game.Finance(active).Book.Current(FinanceCategory.Eintritt)); // Saisonende leert das Buch
             }
@@ -105,7 +105,7 @@ public class SpectatorGateTests
             Assert.All(game.Managers, m => Assert.False(m.Dismissed));
             TestSeason.KeepSquad(game, game.Managers[0]);
             TestSeason.KeepSquad(game, active, extendExpired: true);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);

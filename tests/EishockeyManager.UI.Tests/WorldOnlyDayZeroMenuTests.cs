@@ -26,7 +26,7 @@ public class WorldOnlyDayZeroMenuTests
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         Assert.True(game.National.NationalCoachMenu);
         Assert.Null(game.National.NationalCoach);
-        Assert.Equal(0, game.CurrentDay);
+        Assert.Equal(0, game.Seasons.CurrentDay);
 
         var d = FlowTests.CreateDriver();
         d.Host.Start(game);
@@ -47,7 +47,7 @@ public class WorldOnlyDayZeroMenuTests
 
         // „und tschüß…“: Sprung zum ersten WM-Termin, Ernennung, danach ist der WM-Kader erreichbar.
         d.PlayMatchDay();
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
         Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(0, game.PlayedMatchDays);
         d.OpenTile("Transfer");

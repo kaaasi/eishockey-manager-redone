@@ -24,9 +24,9 @@ internal static class BundestrainerScenarios
         var game = d.Game;
         for (var guard = 0; !game.National.NationalTurn; guard++)
         {
-            if (guard > 400 || game.Phase is not (SeasonPhase.Running or SeasonPhase.ClubSeasonOver))
+            if (guard > 400 || game.Seasons.Phase is not (SeasonPhase.Running or SeasonPhase.ClubSeasonOver))
                 throw new InvalidOperationException("Kein Zug des Bundestrainers erreicht.");
-            if (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1)
+            if (game.Seasons.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1)
             {
                 if (game.National.NationalCoach is null)
                     game.National.AppointNationalCoach(game.Managers[0]); // Näherung, siehe Klassenkommentar

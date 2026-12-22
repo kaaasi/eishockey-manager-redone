@@ -111,7 +111,7 @@ public class NationOpponentWindowTests
         var game = flag ? GameModeTests.Create(3, flag, globe, 2, 30) : GameModeTests.Create(7, flag, globe, 2);
         for (var change = 0; change <= 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -120,9 +120,9 @@ public class NationOpponentWindowTests
                     game.National.AutoNominate();
                 if (active && flag)
                     GameModeTests.ActiveSecondManager(game);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            if (game.Phase == SeasonPhase.GameOver)
+            if (game.Seasons.Phase == SeasonPhase.GameOver)
                 break;
             for (var n = NationalTeams.First; n <= NationalTeams.Last; n++)
             {
@@ -137,7 +137,7 @@ public class NationOpponentWindowTests
             Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded.Game!));
             if (change == 4)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 
@@ -149,19 +149,19 @@ public class NationOpponentWindowTests
     public void SeasonChange_ClearsNationalForm_KeepsRecordsAndHeadToHead()
     {
         var game = GameModeTests.Create(7, true, true, 2, 30);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
         var nations = Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
         Assert.Contains(nations, n => game.National.NationalForm(n).Any(f => f != 0));
         var records = nations.Select(n => game.National.TeamRecord(n, TeamRecordKind.HomeWin).Word).ToList();
         var headToHead = nations.Select(n => game.National.HeadToHead(0, n).ToArray()).ToList();
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.All(nations, n => Assert.All(game.National.NationalForm(n), f => Assert.Equal(0, f)));
         Assert.Equal(records, nations.Select(n => game.National.TeamRecord(n, TeamRecordKind.HomeWin).Word).ToList());

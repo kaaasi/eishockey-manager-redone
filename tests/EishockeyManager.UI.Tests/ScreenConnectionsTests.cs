@@ -23,6 +23,6 @@ public class ScreenConnectionsTests
             d.Advance();
         Assert.True(game.Season > season, "kein Saisonwechsel erreicht");
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
     }
 }

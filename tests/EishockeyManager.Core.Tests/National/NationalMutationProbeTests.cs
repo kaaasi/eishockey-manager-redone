@@ -35,7 +35,7 @@ public class NationalMutationProbeTests
     public void CreditWorldCupSquad_ClampsStrainOfAllSquadSlots()
     {
         var game = GameModeTests.Create(7, flag: false, globe: true, 5);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         Assert.True(coach.Squad.Count >= 2);

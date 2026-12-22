@@ -26,7 +26,7 @@ public sealed partial class GameState
     private void KeepPairsResidue(byte[] pairs)
     {
         _pairsResidue = pairs.ToArray();
-        _pairsResidueAt = (Season, CurrentDay, PlayedMatchDays);
+        _pairsResidueAt = (Season, Seasons.CurrentDay, PlayedMatchDays);
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public sealed partial class GameState
     /// </summary>
     private void WritePairsAfterLeague(byte[] pairs, int[] slotOf, bool leagueOver)
     {
-        if (leagueOver && RelegationGroups.Count > 1 && RelegationGroups[1].Rounds is { Count: > 0 } rounds)
+        if (leagueOver && Seasons.RelegationGroups.Count > 1 && Seasons.RelegationGroups[1].Rounds is { Count: > 0 } rounds)
         {
             var last = rounds[^1].Matches;
             for (var p = 0; p < Math.Min(last.Count, 2); p++)
@@ -44,7 +44,7 @@ public sealed partial class GameState
                 pairs[2 * p + 1] = (byte)slotOf[last[p].Away];
             }
         }
-        if (_pairsResidue is { } residue && _pairsResidueAt == (Season, CurrentDay, PlayedMatchDays))
+        if (_pairsResidue is { } residue && _pairsResidueAt == (Season, Seasons.CurrentDay, PlayedMatchDays))
             residue.AsSpan(0, Math.Min(residue.Length, pairs.Length)).CopyTo(pairs);
     }
 }

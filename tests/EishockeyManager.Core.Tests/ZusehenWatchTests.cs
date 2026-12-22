@@ -34,7 +34,7 @@ public sealed class ZusehenWatchTests
     public void AddManager_MarksNewManagerClubLive()
     {
         var game = Game(1, 2);
-        var manager = game.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
+        var manager = game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
         Assert.NotEqual(2, manager.ClubIndex);
         Assert.Equal(GameState.WatchLive, game.Clubs[manager.ClubIndex].WatchMode);
     }
@@ -56,7 +56,7 @@ public sealed class ZusehenWatchTests
         var driver = new CountingDriver();
         using (MatchEngine.UseLiveDriver(driver))
             for (var i = 0; i < 3; i++)
-                game.Continue();
+                game.Seasons.Continue();
         Assert.Contains(driver.Runs, r => r.Home != managerClub && r.Away != managerClub);
     }
 
@@ -178,19 +178,19 @@ public sealed class ZusehenWatchTests
         for (var change = 0; change < 4; change++)
         {
             var rows = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = 10_000_000; // keine Entlassung
                 TestSeason.KeepSquad(game, active, extendExpired: true);
-                game.Continue();
+                game.Seasons.Continue();
                 if (game.Matches.LiveScoreboard is { } board)
                     rows += board.Rows.Count(r => game.Managers.Any(m => r.HomeClub == m.ClubIndex || r.AwayClub == m.ClubIndex));
             }
             Assert.True(rows > 0);
             Assert.All(game.Managers, m => Assert.True(game.Clubs[m.ClubIndex].WatchedLive));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(GameState.FirstSeason + 4, game.Season);
         Assert.Equal(2, game.Clubs.Count(c => c.Index < NationalTeams.First && c.WatchedLive));

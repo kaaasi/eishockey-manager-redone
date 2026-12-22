@@ -44,7 +44,7 @@ public sealed class HokMarktzaehlerTests
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file52/TAG01.HOK")));
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
         for (var d = 0; d < 7; d++)
-            game.Continue();
+            game.Seasons.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var counted = 0;
         foreach (var listing in game.Transfers.TransferMarket.Listings.Where(l => l.FromPool))
@@ -72,7 +72,7 @@ public sealed class HokMarktzaehlerTests
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file52/TAG01.HOK")));
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
         for (var d = 0; d < 7; d++)
-            game.Continue();
+            game.Seasons.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var listings = game.Transfers.TransferMarket.Listings.ToList();
         Assert.Contains(listings, l => l.FromPool && l.Player.Games > 0);

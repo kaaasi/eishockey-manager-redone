@@ -235,12 +235,12 @@ public class BoerseStartTests
                 Assert.True(game.Finances.BuyStock(active, i, 50) > 0);
             var trading = game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien);
 
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = Math.Max(manager.Money, 5_000_000); // keine Entlassung
-                game.Continue();
+                game.Seasons.Continue();
                 Assert.All(game.Stocks.Stocks, s =>
                 {
                     Assert.Equal(Stock.HistoryLength, s.History.Count);
@@ -267,7 +267,7 @@ public class BoerseStartTests
             }
             Assert.Equal(trading + expected, game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien));
             Assert.All(game.Finance(passive).Holdings, h => Assert.Equal(0, h.Count));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(firstSeason + 4, game.Season);
         // Der Basiswert wächst um 3/10.000 je Börsentag (ohne Ereignisse etwa 11 % im Jahr).

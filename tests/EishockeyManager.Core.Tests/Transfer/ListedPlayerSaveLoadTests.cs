@@ -74,7 +74,7 @@ public class ListedPlayerSaveLoadTests
             (q.Games, q.CupGames, q.Goals, q.Penalties2, q.Assists) = (7, 2, 3, 4, 5);
         var clubGames = p.ClubGames(CompetitionSlot.League);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(p, club.Players);
         Assert.Equal((0, 0, 0, 0, 0), (forward.Games, forward.CupGames, forward.Goals, forward.Penalties2, forward.Assists));
@@ -128,18 +128,18 @@ public class ListedPlayerSaveLoadTests
                 if (candidates.Length == 2)
                     Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Withdraw(game.Transfers.TransferMarket.ListingOf(candidates[1])!));
             }
-            for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Markt und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
-                game.Continue();
+                game.Seasons.Continue();
                 MessageLog.For(game).Collect(game);
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 if (guard == 30)
                     (game, manager, club) = Reload(game, index);
             }
             (game, manager, club) = Reload(game, index);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
             Assert.False(manager.Dismissed);
@@ -190,10 +190,10 @@ public class ListedPlayerSaveLoadTests
 
     private static void RunToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
             TestSeason.KeepSquad(game, game.ActiveManager, extendExpired: true);
         }

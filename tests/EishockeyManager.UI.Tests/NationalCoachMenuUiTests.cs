@@ -38,24 +38,24 @@ public class NationalCoachMenuUiTests
     public void CoachMenu_TransferTraining_LockedFromFirstWorldCupDate()
     {
         var game = WorldOnly();
-        game.Continue(); // Sprung zur WM, Ernennung
+        game.Seasons.Continue(); // Sprung zur WM, Ernennung
         Assert.NotNull(game.National.NationalCoach);
         foreach (var name in new[] { "Aufstellung", "Taktik", "Transfer", "Training" })
             Assert.False(NationalMenu.IsLocked(game, Tile(name)), name);
         Assert.True(NationalMenu.IsLocked(game, Tile("Verträge")));
 
         game.National.AutoNominate();
-        game.Continue(); // erster WM-Termin
+        game.Seasons.Continue(); // erster WM-Termin
         Assert.True(game.National.NationalCoachMenu);
         foreach (var name in new[] { "Aufstellung", "Taktik" })
             Assert.False(NationalMenu.IsLocked(game, Tile(name)), name);
         foreach (var name in new[] { "Verträge", "Transfer", "Training" })
             Assert.True(NationalMenu.IsLocked(game, Tile(name)), name);
 
-        while (game.Phase == SeasonPhase.Running)
-            game.Continue();
-        game.StartNextSeason();
-        game.Continue();
+        while (game.Seasons.Phase == SeasonPhase.Running)
+            game.Seasons.Continue();
+        game.Seasons.StartNextSeason();
+        game.Seasons.Continue();
         Assert.NotNull(game.National.NationalCoach);
         Assert.False(NationalMenu.IsLocked(game, Tile("Transfer")));
         Assert.False(NationalMenu.IsLocked(game, Tile("Training")));
@@ -78,7 +78,7 @@ public class NationalCoachMenuUiTests
     public void CoachMenu_WorldCupPairings_OpensKnockoutFromStageFive()
     {
         var game = WorldOnly();
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
@@ -86,7 +86,7 @@ public class NationalCoachMenuUiTests
         while (game.National.WorldCupStage < WorldCupKnockoutScreen.CoachStartStage)
         {
             Assert.IsType<CupPairingsScreen>(open(host, menu));
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.True(game.National.NationalCoachMenu);
         var knockout = Assert.IsType<WorldCupKnockoutScreen>(open(host, menu));
@@ -96,7 +96,7 @@ public class NationalCoachMenuUiTests
         var group = Assert.IsType<CupPairingsScreen>(host.Current);
         Assert.Equal("Gruppe 1   5.Spieltag", group.Title);
 
-        game.Continue(); // Viertelfinale gespielt: Stufe 6, neuer Zug
+        game.Seasons.Continue(); // Viertelfinale gespielt: Stufe 6, neuer Zug
         Assert.Equal(WorldCupKnockoutScreen.CoachStartStage + 1, game.National.WorldCupStage);
         var remembered = Assert.IsType<CupPairingsScreen>(open(host, menu)); // gemerkt: Gruppe 1 (vorher rot: Endrunde)
         Assert.Equal(0, remembered.Group);
@@ -112,13 +112,13 @@ public class NationalCoachMenuUiTests
     public void CoachMenu_WorldCupPairings_ReturnInSameTurn_KeepsRememberedGroup()
     {
         var game = WorldOnly();
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
         var open = MenuEntries.All["WM"];
         while (game.National.WorldCupStage < WorldCupKnockoutScreen.CoachStartStage)
-            game.Continue();
+            game.Seasons.Continue();
         game.OnMainMenu(game.Managers[0], isReturn: false);
         var knockout = Assert.IsType<WorldCupKnockoutScreen>(open(host, menu));
         host.Show(knockout);
@@ -144,7 +144,7 @@ public class NationalCoachMenuUiTests
     public void CoachMenu_WorldCupPairings_SeasonChange_ResetsRememberedGroup()
     {
         var game = WorldOnly();
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new Dummy(host);
@@ -159,13 +159,13 @@ public class NationalCoachMenuUiTests
         game.OnMainMenu(game.Managers[0], isReturn: true);
         Assert.Equal(1, Assert.IsType<CupPairingsScreen>(open(host, menu)).Group);
 
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
-        game.StartNextSeason();
-        game.Continue();
+        game.Seasons.StartNextSeason();
+        game.Seasons.Continue();
         game.OnMainMenu(game.Managers[0], isReturn: false);
         Assert.True(game.National.WorldCupStage < WorldCupKnockoutScreen.CoachStartStage);
         Assert.Equal(0, Assert.IsType<CupPairingsScreen>(open(host, menu)).Group);

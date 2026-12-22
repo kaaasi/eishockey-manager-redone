@@ -64,7 +64,7 @@ public sealed partial class SquadModule
         foreach (var club in _game.Clubs)
         {
             club.RemoveUnavailableFromLineup();
-            if (!_game.IsClubManaged(club.Index))
+            if (!_game.Seasons.IsClubManaged(club.Index))
                 club.Lineup.FillGaps(club.Players);
         }
     }

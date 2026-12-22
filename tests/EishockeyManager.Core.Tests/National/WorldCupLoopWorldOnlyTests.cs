@@ -21,7 +21,7 @@ public class WorldCupLoopWorldOnlyTests
     /// <summary>Sprung zur WM und Ernennung, Kader „auto“.</summary>
     private static NationalCoach Appoint(GameState game)
     {
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         Assert.NotNull(game.National.NationalCoach);
         Assert.NotEmpty(game.National.NationalCoach!.Squad);
@@ -30,7 +30,7 @@ public class WorldCupLoopWorldOnlyTests
 
     private static void ContinueToSeasonOver(GameState game, Action<GameState>? eachDay = null)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -38,9 +38,9 @@ public class WorldCupLoopWorldOnlyTests
             if (game.National.NationalTurn && game.National.NationalCoach is { Squad.Count: 0 })
                 game.National.AutoNominate();
             eachDay?.Invoke(game);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     private static MatchReport Report(params (int Minute, int Side)[] penalties)
@@ -120,15 +120,15 @@ public class WorldCupLoopWorldOnlyTests
             Appoint(game);
             foreach (var listing in game.Transfers.TransferMarket.Listings)
                 listing.Player.Strain = 150;
-            while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+            while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             {
-                var day = game.CurrentDay;
+                var day = game.Seasons.CurrentDay;
                 var before = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).ToList();
                 var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
                 if (game.National.NationalTurn && game.National.NationalCoach is { Squad.Count: 0 })
                     game.National.AutoNominate();
-                game.Continue();
-                if (game.CurrentDay != day + 1 || !SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup)
+                game.Seasons.Continue();
+                if (game.Seasons.CurrentDay != day + 1 || !SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup)
                     || !MatchEngine.IsDriftDay(game.Counter(day)))
                     continue;
                 Assert.Equal(listed, game.Transfers.TransferMarket.Listings.Select(l => l.Player));
@@ -192,7 +192,7 @@ public class WorldCupLoopWorldOnlyTests
     /// <summary>
     /// A825: [ORIGINAL] 0x35EDD mischt die Länder am 29. April (Datei 0x5644E, 20 Tausche = 40 Würfe aus dem gemeinsamen Strom), der
     /// WM-Start beim Saisonwechsel (Datei 0x565F6) würfelt nicht. Vorher rot: die Reihenfolge stand am 29. April noch auf der
-    /// alten Saison und wechselte erst in <see cref="GameState.StartNextSeason"/>.
+    /// alten Saison und wechselte erst in <see cref="SeasonModule.StartNextSeason"/>.
     /// </summary>
     [Fact]
     public void WorldCupOrder_MixedOnSeasonEnd_NotOnSeasonStart()
@@ -205,7 +205,7 @@ public class WorldCupLoopWorldOnlyTests
         Assert.NotEqual(start, mixed);
         var saved = SaveGame.Save(game);
         Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Null(game.Cups.WorldCup.NextOrder);
         Assert.Equal(mixed, game.Cups.WorldCup.Order);
         Assert.Equal(mixed.Take(WorldCup.GroupSize), game.Cups.WorldCup.Groups[0].Teams);
@@ -246,7 +246,7 @@ public class WorldCupLoopWorldOnlyTests
                     TestSeason.KeepSquad(g, g.Managers[0], extendExpired: true);
                     ManagedSquads.PlayAtTopStrength(g, 0);
                 }
-                if (squad is null && g.National.NationalCoach is { Squad.Count: > 0 } c && g.CurrentDay > SeasonCalendar.ClubSeasonEnd)
+                if (squad is null && g.National.NationalCoach is { Squad.Count: > 0 } c && g.Seasons.CurrentDay > SeasonCalendar.ClubSeasonEnd)
                     squad = c.Squad.ToDictionary(m => m.Source, m => Counters(m.Source)); // A412: Vereinsplatz = Source
             });
             if (squad is not null)
@@ -261,7 +261,7 @@ public class WorldCupLoopWorldOnlyTests
             var mixed = game.Cups.WorldCup!.NextOrder!.ToList();
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Equal(mixed, game.Cups.WorldCup.Order);
             }
         }

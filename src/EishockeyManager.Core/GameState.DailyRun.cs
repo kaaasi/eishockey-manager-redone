@@ -259,19 +259,19 @@ public sealed partial class GameState
     /// „automatisch aufstellen“ stehen die Felder genau auf diesen Werten (FILE02/03/05/13/14/16A/17/24/25/36/37,
     /// <c>AbgleichFixLineupTests</c>). Die Wanderung (Datei 0x55292) bewegt sie bis zum nächsten Tag mit Ereignis wie bei allen Vereinen.
     /// Dazu das Verlassen der Vereinsaufstellung (Datei 0x41506–0x4151A, <see cref="OnLineupLeft"/>, A858). Nicht im Modus „nur Weltkugel“ (dort trägt
-    /// der Satz des Managervereins das Land). Je Manager <see cref="WriteLineupTeamValues"/> (dort der Hinweis auf noch nicht
+    /// der Satz des Managervereins das Land). Je Manager <see cref="SeasonModule.WriteLineupTeamValues"/> (dort der Hinweis auf noch nicht
     /// gezogene Teamwerte).
     /// </summary>
     internal void UpdateManagerTeamValues(bool storeManagerValue = false)
     {
         if (National.WorldOnly)
             return;
-        foreach (var manager in ActiveManagers)
+        foreach (var manager in Seasons.ActiveManagers)
         {
             if (manager.ClubIndex is >= 0 and < NationalTeams.First)
             {
                 var club = Clubs[manager.ClubIndex];
-                WriteLineupTeamValues(club); // eine Rechnung mit dem Hinzufügen
+                Seasons.WriteLineupTeamValues(club); // eine Rechnung mit dem Hinzufügen
                 // [ORIGINAL] Schalter 1 (Datei 0x54FBF): auch der Managerwert DGROUP 0x974B (Manager.HokFields.cs).
                 if (storeManagerValue)
                     manager.StoredManagerValue = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null),
@@ -293,9 +293,9 @@ public sealed partial class GameState
     public void OnLineupLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
-        if (National.WorldOnly || club.Index >= NationalTeams.First || !IsClubActivelyManaged(club.Index))
+        if (National.WorldOnly || club.Index >= NationalTeams.First || !Seasons.IsClubActivelyManaged(club.Index))
             return;
-        WriteLineupTeamValues(club);
+        Seasons.WriteLineupTeamValues(club);
     }
 
     /// <summary>
@@ -312,14 +312,14 @@ public sealed partial class GameState
     /// Zug geht von Platz <paramref name="from"/> an Platz <paramref name="to"/>: Würfe der Plätze dazwischen und des neuen Platzes
     /// (Datei 0x54E3F–0x54EF4, siehe <see cref="MainPathListChanges"/>).
     /// </summary>
-    private void RollListChangesThrough(int from, int to) => RollListChanges(CurrentDay, from + 1, to);
+    private void RollListChangesThrough(int from, int to) => RollListChanges(Seasons.CurrentDay, from + 1, to);
 
     /// <summary>
     /// Vor den Spielen eines Tages die Würfe, die noch fehlen: nach dem letzten Managerzug die Plätze dahinter
     /// (<paramref name="turnsTaken"/>), an Tagen ohne Halt alle nach dem ersten aktiven Manager. Je Tag mit Ereignis würfelt so jeder
     /// Platz genau einmal.
     /// </summary>
-    private void MainPathRemainingListChanges(int day, bool turnsTaken) =>
+    internal void MainPathRemainingListChanges(int day, bool turnsTaken) =>
         RollListChanges(day, (turnsTaken ? LastActiveSlot : FirstActiveSlot) + 1, Managers.Count - 1);
 
     private void RollListChanges(int day, int first, int last)

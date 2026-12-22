@@ -49,17 +49,17 @@ public class JugendTeamsTests
         {
             Assert.True(guard < 1000);
             me.Money = Math.Max(me.Money, 1_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
         var youth = game.Finance(me).Youth;
         youth[0].MoveTo(1 * YouthTeam.TeamsPerLeague + 1); // 2. Platz 2. Liga
         youth[1].MoveTo(1 * YouthTeam.TeamsPerLeague + 11); // 12. Platz 2. Liga
         youth[2].MoveTo(0 * YouthTeam.TeamsPerLeague + 3); // 4. Platz 1. Liga
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000);
             me.Money = Math.Max(me.Money, 1_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
         // [ORIGINAL] Der Jugendwechsel 0x3A13B läuft am 29. April (Datei 0x55889, Saisonwechsel
         // Schritt 3) vor dem Fenster „Saisonende“ (Datei 0x5645D), das die Junioren-Stärke für die Jugend am Saisonende liest – auf dem
@@ -67,7 +67,7 @@ public class JugendTeamsTests
         Assert.Equal((1, 12), (youth[0].League, youth[0].Rank));
         Assert.Equal((3, 2), (youth[1].League, youth[1].Rank));
         Assert.Equal((1, 6), (youth[2].League, youth[2].Rank));
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal((1, 12), (youth[0].League, youth[0].Rank));
         Assert.Equal((3, 2), (youth[1].League, youth[1].Rank));
         Assert.Equal((1, 6), (youth[2].League, youth[2].Rank));
@@ -121,11 +121,11 @@ public class JugendTeamsTests
             Assert.True(guard < 1000);
             me.Money = Math.Max(me.Money, 1_000_000);
             var before = youth.Select(t => (t.Strength, t.Position)).ToArray();
-            var from = game.CurrentDay;
-            game.Continue();
+            var from = game.Seasons.CurrentDay;
+            game.Seasons.Continue();
             // A384/A670: Die Jugend eines Tages läuft nach dessen Menüs (Datei 0x55003–0x5502C), ein Fortsetzen rechnet also die
             // Ligaspieltage vom Halt (einschließlich) bis zum nächsten Halt (ausschließlich), dazu Tag 0 im ersten Schritt.
-            var days = Enumerable.Range(from, game.CurrentDay - from).Count(leagueDays.Contains);
+            var days = Enumerable.Range(from, game.Seasons.CurrentDay - from).Count(leagueDays.Contains);
             for (var t = 0; t < youth.Length; t++)
             {
                 Assert.InRange(youth[t].Strength, YouthTeam.MinStrength, YouthTeam.MaxStrength);
@@ -161,15 +161,15 @@ public class JugendTeamsTests
             var log = new List<string>();
             for (var change = 0; change < 4; change++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     me.Money = Math.Max(me.Money, 1_000_000);
                     if (active)
                         TestSeason.KeepSquad(game, me, extendExpired: true); // Abdruck mit gehaltenem Kader
-                    game.Continue();
+                    game.Seasons.Continue();
                 }
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 foreach (var team in youth)
                 {
                     Assert.InRange(team.League, 1, YouthTeam.Leagues);

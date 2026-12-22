@@ -28,12 +28,12 @@ public class HotSeatTests
         for (var guard = 0; guard < 10; guard++)
         {
             turns.Add(game.CurrentManager);
-            var day = game.CurrentDay;
+            var day = game.Seasons.CurrentDay;
             var played = game.PlayedMatchDays;
             var results = game.Results.Count;
             var simulate = game.IsLastTurnOfDay;
-            var steps = game.Continue();
-            var simulated = game.CurrentDay != day || game.PlayedMatchDays != played || game.Results.Count != results;
+            var steps = game.Seasons.Continue();
+            var simulated = game.Seasons.CurrentDay != day || game.PlayedMatchDays != played || game.Results.Count != results;
             Assert.Equal(simulate, simulated);
             if (!simulated)
             {
@@ -74,7 +74,7 @@ public class HotSeatTests
         for (var i = 0; i < 5; i++)
         {
             seen.Add(game.CurrentManager);
-            game.Continue();
+            game.Seasons.Continue();
         }
         seen.Add(game.CurrentManager);
         Assert.Equal([0, 1, 0, 1, 0, 1], seen);
@@ -85,11 +85,11 @@ public class HotSeatTests
     public void ReadyState_ShowsWhoHasConfirmed()
     {
         var game = Create(3);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.True(game.IsReady(game.Managers[0]));
         Assert.False(game.IsReady(game.Managers[1]));
         Assert.Equal(1, game.CurrentManager);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.True(game.IsReady(game.Managers[1]));
         Assert.True(game.IsLastTurnOfDay);
     }
@@ -119,11 +119,11 @@ public class HotSeatTests
         var game = Create(3);
         var (first, _) = PlayDay(game); // Tag 0 mit allen drei Managern
         Assert.Equal([0, 1, 2], first);
-        game.Continue(); // Manager 0 bestätigt, Manager 1 am Zug
-        game.Continue(); // Manager 1 bestätigt, Manager 2 am Zug
+        game.Seasons.Continue(); // Manager 0 bestätigt, Manager 1 am Zug
+        game.Seasons.Continue(); // Manager 1 bestätigt, Manager 2 am Zug
         game.Managers[1].Dismissed = true;
-        game.Continue(); // Manager 2 bestätigt: Tag läuft, CheckDismissed überspringt Manager 1 fortan
-        Assert.False(game.IsGameOver);
+        game.Seasons.Continue(); // Manager 2 bestätigt: Tag läuft, CheckDismissed überspringt Manager 1 fortan
+        Assert.False(game.Seasons.IsGameOver);
         for (var day = 0; day < 3; day++)
         {
             var (turns, simulations) = PlayDay(game);

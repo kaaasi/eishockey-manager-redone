@@ -18,7 +18,7 @@ public class SaisonwechselZwangsabstiegTests
     {
         var table = places.ToArray();
         for (var k = 0; k < forced.Length; k++)
-            GameState.InsertForcedRelegation(table, k, forced[k], Upper);
+            SeasonModule.InsertForcedRelegation(table, k, forced[k], Upper);
         return table;
     }
 
@@ -46,7 +46,7 @@ public class SaisonwechselZwangsabstiegTests
 
     private static string Exchange(int[] places)
     {
-        var (up, down) = GameState.RelegationExchange(places, Upper);
+        var (up, down) = SeasonModule.RelegationExchange(places, Upper);
         return Pairs([.. up], [.. down]);
     }
 
@@ -87,7 +87,7 @@ public class SaisonwechselZwangsabstiegTests
     [InlineData(-666_666, false)] // −1.999.998 Drittel
     [InlineData(-666_667, true)]  // −2.000.001 Drittel; −2.000.000 selbst zählt nicht (echt kleiner, Datei 0x55F2C)
     public void Limit_StrictlyBelowMinus2MillionThirds(long money, bool below) =>
-        Assert.Equal(below, GameState.BelowForcedRelegationLimit(money));
+        Assert.Equal(below, SeasonModule.BelowForcedRelegationLimit(money));
 
     [Fact]
     public void Exempt_ChampionAndEuropeanCupWinner_NotCupWinner()
@@ -96,9 +96,9 @@ public class SaisonwechselZwangsabstiegTests
         record.Titles[Title.GermanChampion] = 1;
         record.Titles[Title.EuropeanCupWinner] = 2;
         record.Titles[Title.CupWinner] = 3;
-        Assert.True(GameState.ExemptFromForcedRelegation(record, 1));
-        Assert.True(GameState.ExemptFromForcedRelegation(record, 2));
-        Assert.False(GameState.ExemptFromForcedRelegation(record, 3));
+        Assert.True(SeasonModule.ExemptFromForcedRelegation(record, 1));
+        Assert.True(SeasonModule.ExemptFromForcedRelegation(record, 2));
+        Assert.False(SeasonModule.ExemptFromForcedRelegation(record, 3));
     }
 
     // ---------- Spielablauf ----------
@@ -150,14 +150,14 @@ public class SaisonwechselZwangsabstiegTests
             if (league is { } l)
                 ForceRanks(game, l, middle, bottom ?? []);
         }
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             for (var i = 0; i < game.Managers.Count; i++)
-                game.Managers[i].Money = game.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000;
-            game.Continue();
+                game.Managers[i].Money = game.Seasons.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000;
+            game.Seasons.Continue();
         }
-        return game.History[^1];
+        return game.Seasons.History[^1];
     }
 
     private static int LeagueSize(GameState game, League league) => game.LeagueClubs(league).Count();
@@ -173,7 +173,7 @@ public class SaisonwechselZwangsabstiegTests
         {
             var game = Create(seed: 41, clubs: club);
             var record = PlaySeason(game, _ => money, league, null, club);
-            Assert.False(GameState.ExemptFromForcedRelegation(record, club));
+            Assert.False(SeasonModule.ExemptFromForcedRelegation(record, club));
             Assert.Equal(club, record.FinalTables[league][8]); // Testaufbau: weder Play-Offs noch Aufstiegsrunde
 
             var result = Assert.Single(record.Managers);
@@ -182,7 +182,7 @@ public class SaisonwechselZwangsabstiegTests
             Assert.Equal(forced, record.RelegatedInto[league + 1].Contains(club));
             Assert.Equal(record.PromotedInto[league].Count, record.RelegatedInto[league + 1].Count);
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(forced ? league + 1 : league, game.Clubs[club].League);
             Assert.All(Enum.GetValues<League>(), l => Assert.Equal(GameState.ClubsPerLeague, LeagueSize(game, l)));
         }
@@ -197,7 +197,7 @@ public class SaisonwechselZwangsabstiegTests
 
         // Gleicher Lauf, aber der Verein ist Meister (Statusbit 0x08): kein Zwangsabstieg.
         game = Create(seed: 43, clubs: 5);
-        for (var guard = 0; game.Phase != SeasonPhase.ClubSeasonOver || game.CurrentRecord is null; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.ClubSeasonOver || game.Seasons.CurrentRecord is null; guard++)
         {
             Assert.True(guard < 3000);
             foreach (var m in game.Managers)
@@ -211,15 +211,15 @@ public class SaisonwechselZwangsabstiegTests
                 ForceRanks(game, League.Bundesliga, [5], []);
             }
             else
-                game.Continue();
+                game.Seasons.Continue();
         }
-        game.CurrentRecord!.Titles[Title.GermanChampion] = 5; // Testaufbau: Meistertitel setzen
-        while (game.Phase == SeasonPhase.ClubSeasonOver)
+        game.Seasons.CurrentRecord!.Titles[Title.GermanChampion] = 5; // Testaufbau: Meistertitel setzen
+        while (game.Seasons.Phase == SeasonPhase.ClubSeasonOver)
         {
             game.Managers[0].Money = -700_000;
-            game.Continue();
+            game.Seasons.Continue();
         }
-        record = game.History[^1];
+        record = game.Seasons.History[^1];
         Assert.DoesNotContain(SeasonEvent.ForcedRelegation, record.Managers[0].Events);
         Assert.DoesNotContain(5, record.RelegatedInto[League.ZweiteLiga]);
     }
@@ -230,7 +230,7 @@ public class SaisonwechselZwangsabstiegTests
         // Manager 0 und 1 auf Platz 9/10 der Bundesliga, Manager 2 (Verein 6) in der Aufstiegsrunde; alle −700.000 DM.
         var game = Create(seed: 45, clubs: [3, 4, 6]);
         var record = PlaySeason(game, _ => -700_000, League.Bundesliga, [6, 7], 3, 4);
-        Assert.All(new[] { 3, 4, 6 }, c => Assert.False(GameState.ExemptFromForcedRelegation(record, c)));
+        Assert.All(new[] { 3, 4, 6 }, c => Assert.False(SeasonModule.ExemptFromForcedRelegation(record, c)));
         Assert.Equal([3, 4], record.FinalTables[League.Bundesliga].Skip(8).Take(2).Order());
 
         Assert.Contains(SeasonEvent.ForcedRelegation, record.Managers[0].Events);
@@ -239,7 +239,7 @@ public class SaisonwechselZwangsabstiegTests
         Assert.Equal(record.PromotedInto[League.Bundesliga].Count, record.RelegatedInto[League.ZweiteLiga].Count);
         // Mindestens einer steigt ab; der zweite kann den ersten in der Gruppentabelle überschreiben (InsertForcedRelegation).
         Assert.Contains(record.RelegatedInto[League.ZweiteLiga], c => c is 3 or 4);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.All(Enum.GetValues<League>(), l => Assert.Equal(GameState.ClubsPerLeague, LeagueSize(game, l)));
     }
 
@@ -257,7 +257,7 @@ public class SaisonwechselZwangsabstiegTests
         var game = Create(seed: 41, clubs: 5);
         PlaySeason(game, _ => -700_000, League.Bundesliga, null, 5);
         var loaded = SaveGameTests.AssertRoundTrip(game);
-        Assert.Contains(SeasonEvent.ForcedRelegation, loaded.History[^1].Managers[0].Events);
+        Assert.Contains(SeasonEvent.ForcedRelegation, loaded.Seasons.History[^1].Managers[0].Events);
     }
 
     [Theory]
@@ -275,10 +275,10 @@ public class SaisonwechselZwangsabstiegTests
             var record = PlaySeason(game, i => i == 0 ? -700_000 : 2_000_000,
                 league == League.Oberliga ? null : league, null, 5);
             var active = record.Managers[0];
-            var expected = league != League.Oberliga && !GameState.ExemptFromForcedRelegation(record, 5);
+            var expected = league != League.Oberliga && !SeasonModule.ExemptFromForcedRelegation(record, 5);
             Assert.Equal(expected, active.Events.Contains(SeasonEvent.ForcedRelegation));
             Assert.All(record.Managers.Skip(1), r => Assert.DoesNotContain(SeasonEvent.ForcedRelegation, r.Events));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             if (expected)
                 Assert.Equal(league + 1, game.Clubs[5].League);
             Assert.All(Enum.GetValues<League>(), l => Assert.Equal(GameState.ClubsPerLeague, LeagueSize(game, l)));

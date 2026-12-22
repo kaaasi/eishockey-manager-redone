@@ -61,7 +61,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         var again = Import(exported);
         output.WriteLine($"{file}: {first.DateText} → {again.DateText}");
         Assert.Equal(first.DateText, again.DateText);
-        Assert.Equal(first.Counter(first.CurrentDay), again.Counter(again.CurrentDay));
+        Assert.Equal(first.Counter(first.Seasons.CurrentDay), again.Counter(again.Seasons.CurrentDay));
         Assert.Equal(first.FinanceDay, again.FinanceDay);
         Assert.Equal(first.Managers.Select(m => (m.Name, m.ClubIndex, m.Money)), again.Managers.Select(m => (m.Name, m.ClubIndex, m.Money)));
 
@@ -91,7 +91,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         var again = Import(exported);
         var file84B = Import(Save("FILE84B.HOK"));
         output.WriteLine($"{file}: {first.DateText} → {again.DateText} → FILE84B {file84B.DateText}");
-        Assert.Equal((216, 2, 219, 218), (again.CurrentDay, again.LoadCounterOffset, again.Counter(again.CurrentDay), again.FinanceDay));
+        Assert.Equal((216, 2, 219, 218), (again.Seasons.CurrentDay, again.LoadCounterOffset, again.Counter(again.Seasons.CurrentDay), again.FinanceDay));
         Assert.Equal(file84B.DateText, again.DateText);
         Assert.Equal("Montag, 16. April  1994", again.DateText);
         Assert.Equal(first.Managers.Select(m => (m.Name, m.ClubIndex)), again.Managers.Select(m => (m.Name, m.ClubIndex)));
@@ -100,7 +100,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         Assert.Equal(219, BitConverter.ToInt32(second.Block("03B7")));
         Assert.Equal(216, BitConverter.ToInt16(second.Block("A969")));
         var third = Import(second);
-        Assert.Equal((216, 3, 220, 219), (third.CurrentDay, third.LoadCounterOffset, third.Counter(third.CurrentDay), third.FinanceDay));
+        Assert.Equal((216, 3, 220, 219), (third.Seasons.CurrentDay, third.LoadCounterOffset, third.Counter(third.Seasons.CurrentDay), third.FinanceDay));
         Assert.Equal("Dienstag, 17. April  1994", third.DateText);
     }
 
@@ -120,9 +120,9 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
         Assert.Equal(216, BitConverter.ToInt16(save.Block("A969")));
         var game = Import(save);
         Assert.Equal(2, game.LoadCounterOffset);
-        Assert.Equal(216, game.CurrentDay);
+        Assert.Equal(216, game.Seasons.CurrentDay);
         Assert.Equal(218, game.FinanceDay);
-        Assert.Equal(219, game.Counter(game.CurrentDay));
+        Assert.Equal(219, game.Counter(game.Seasons.CurrentDay));
         Assert.Equal("Montag, 16. April  1994", game.DateText);
     }
 
@@ -182,7 +182,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     {
         var game = Import(Save(file));
         PlayToSeasonEnd(game);
-        var result = game.History[^1].Managers[0];
+        var result = game.Seasons.History[^1].Managers[0];
         output.WriteLine($"{file}: {game.Managers[0].Money - result.Premium} DM, Platz {result.Rank}");
         Assert.Equal((12, 0L), (result.Rank, result.Premium));
         Assert.Equal(-1_554_918, game.Managers[0].Money - result.Premium);
@@ -224,14 +224,14 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
 
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     /// <summary>
@@ -260,15 +260,15 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
                     Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
             }
             TestSeason.PlayRegularSeason(game);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                     game.National.AutoNominate();
-                game.Continue();
+                game.Seasons.Continue();
             }
             Assert.Equal(SeasonCalendar.SeasonEnd + (season == 0 ? 2 : 0), game.FinanceDay);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(0, game.LoadCounterOffset);
         }
         Assert.Equal(1997, game.Season);

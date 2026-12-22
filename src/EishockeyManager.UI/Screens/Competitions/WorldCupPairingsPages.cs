@@ -44,9 +44,9 @@ internal static class WorldCupPairingsPages
         if (host.View.GameOrNull is { } game)
         {
             var m = Of(game);
-            if (game.National.NationalCoachMenu && m.CoachTurn != (game.Season, game.CurrentDay))
+            if (game.National.NationalCoachMenu && m.CoachTurn != (game.Season, game.Seasons.CurrentDay))
             {
-                m.CoachTurn = (game.Season, game.CurrentDay);
+                m.CoachTurn = (game.Season, game.Seasons.CurrentDay);
                 if (game.National.WorldCupStage == WorldCupKnockoutScreen.CoachStartStage)
                     m.Page = Knockout;
             }

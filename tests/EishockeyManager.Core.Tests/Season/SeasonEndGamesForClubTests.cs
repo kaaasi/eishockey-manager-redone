@@ -13,14 +13,14 @@ public class SeasonEndGamesForClubTests
 {
     private static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     /// <summary>Saisonende; der Stürmer mit den meisten Spielen hat einen auslaufenden Vertrag, alle anderen drei Jahre.</summary>
@@ -126,7 +126,7 @@ public class SeasonEndGamesForClubTests
                 expected = 0;
                 club = buyer;
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(0, p.Games);
             Assert.Equal(expected, p.GamesForClub);
             Assert.Equal(Math.Min(expected, 0xFFFF), PlayerValue.Inputs(p, club).Games0);
@@ -159,7 +159,7 @@ public class SeasonEndGamesForClubTests
     {
         var game = TestGames.Create();
         PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players.First(x => x.GamesForClub > 0);
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);

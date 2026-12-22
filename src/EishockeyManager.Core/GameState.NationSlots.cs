@@ -14,7 +14,7 @@ namespace EishockeyManager.Core;
 /// <para>[ORIGINAL] Die Sätze 36–47 der deutschen Vereine ohne Liga ordnet nur der Saisonwechsel um (Auf- und Abstieg tauschen
 /// Sätze); im Spiel bleiben sie stehen. Der Import hält die Folge fest (FILE14: Serien und Rekorde je Satz, FILE21 Pool 153 +0x1D
 /// Satz 37), der Export setzt die Vereine ohne Liga in dieser Folge, danach die übrigen nach Index. Saisonwechsel nach dem Import
-/// ordnen sie wie im Original um: Der Absteiger aus der Oberliga übernimmt den Satz seines Nachrückers (<see cref="GameState.OutsidePlaces"/>,
+/// ordnen sie wie im Original um: Der Absteiger aus der Oberliga übernimmt den Satz seines Nachrückers (<see cref="SeasonModule.OutsidePlaces"/>,
 /// Datei 0x36169; A706 → A706N, FILE77 → FILE78). [APPROX] Remake-eigene Stände schreiben die Indexfolge.</para>
 /// </remarks>
 public sealed partial class NationalModule
@@ -33,9 +33,9 @@ public sealed partial class NationalModule
 
     /// <summary>
     /// Folge der deutschen Vereine ohne Liga: die des importierten Stands, umgeordnet durch die Saisonwechsel danach
-    /// (<see cref="GameState.OutsidePlaces"/>); null ohne Import.
+    /// (<see cref="SeasonModule.OutsidePlaces"/>); null ohne Import.
     /// </summary>
-    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : _game.OutsidePlaces();
+    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : _game.Seasons.OutsidePlaces();
 
     /// <summary>Import: Verein je Ländersatz (<paramref name="clubOf"/> der Sätze 52–63), nur ohne WM.</summary>
     internal void KeepNationSlotOrder(OriginalSaveGame save, int[] clubOf)

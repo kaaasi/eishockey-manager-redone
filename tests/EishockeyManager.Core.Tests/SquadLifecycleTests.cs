@@ -14,15 +14,15 @@ public class SquadLifecycleTests
     /// <summary>Spielt bis zum Saisonende; <paramref name="eachStep"/> läuft nach jedem Weiter-Schritt.</summary>
     internal static void PlaySeason(GameState game, Action? eachStep = null)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
                 manager.Money = 10_000_000; // keine Entlassung im Testlauf
-            game.Continue();
+            game.Seasons.Continue();
             eachStep?.Invoke();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     private static Message[] ContractMessages(GameState game, Player p) => game.Finances.Inbox(game.Managers[0])
@@ -42,7 +42,7 @@ public class SquadLifecycleTests
     {
         var game = TestGames.Create();
         PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var expiring = OwnClub(game).Players.Where(p => p.ContractYears == 1 && !p.OnLoan).ToArray();
         Assert.Equal(OwnClub(game).Players.Count, expiring.Length); // alle Startverträge laufen jetzt aus
 
@@ -81,7 +81,7 @@ public class SquadLifecycleTests
     {
         var game = TestGames.Create(1); // Saat 1: ein Verlängerungsangebot liegt vor; die Probe hängt an der Saat
         PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var extended = new Dictionary<Player, int>();
         PlaySeason(game, () =>
         {
@@ -95,7 +95,7 @@ public class SquadLifecycleTests
         Assert.NotEmpty(extended);
         var leaving = OwnClub(game).Players.Where(p => p.ContractYears == 1).ToArray();
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         foreach (var (p, years) in extended)
         {
@@ -183,7 +183,7 @@ public class SquadLifecycleTests
             // Spieler bei Vertragsende verliert; vorher hießen die Ergänzungen „SPIELER n“.
             var renamable = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s.Player.Games == 0)
                 .Select(s => s.Player).ToHashSet();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             // Kein Spieler verloren oder doppelt: Kader, Pool und Laufbahnende zusammen. geändert – wer einen
             // Managerkader bei Vertragsende verlässt, ist wie im Original ganz verloren (Datei 0x27DE3–0x27E9D); vorher vertragslos.
@@ -235,10 +235,10 @@ public class SquadLifecycleTests
             // Spieler länger spielen, und der Listenwechsel kommt erst im Tagesablauf (0x54E65, je Tag mit Wahrscheinlichkeit
             // 1/(Managerzahl + 2)). Ein echter Spieler kauft in den ersten Tagen nach; die Probe tut es über die Zeitleiste.
             // Das Original verbietet einen kleinen Kader nicht (nur „Weniger als neun Spieler!“, 0x5447D), die Grenze 18 bleibt.
-            for (var guard = 0; guard < 60 && OwnClub(game).Players.Count < 18 && game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; guard < 60 && OwnClub(game).Players.Count < 18 && game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 game.Managers[0].Money = 10_000_000;
-                game.Continue();
+                game.Seasons.Continue();
                 SignFreeAgents(game);
             }
             Assert.True(OwnClub(game).Players.Count >= 18, $"aktiver Manager hat nur {OwnClub(game).Players.Count} Spieler");

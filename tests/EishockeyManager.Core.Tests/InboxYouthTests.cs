@@ -79,7 +79,7 @@ public class InboxYouthTests
         for (var guard = 0; guard < 2000 && game.Finance(me).Stadium.Constructions.Any(); guard++)
         {
             TestSeason.KeepSquad(game, game.ActiveManager);
-            game.Continue();
+            game.Seasons.Continue();
             seen |= game.Finances.Inbox(me).Any(m => m.Lines[0] == "Der Stadion-Ausbau (Anzeigetafel)");
         }
         Assert.Empty(game.Finance(me).Stadium.Constructions);

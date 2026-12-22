@@ -31,7 +31,7 @@ public sealed class LiveGoalNoticeUiTests
         var scoreSeen = false;
         for (var day = 0; day < 4 && seen.Count == 0; day++)
         {
-            reference.Continue();
+            reference.Seasons.Continue();
             d.NextDay();
             var frames = 0;
             while (d.Host.Current is not MainMenuScreen)

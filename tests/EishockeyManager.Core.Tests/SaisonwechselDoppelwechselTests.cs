@@ -31,17 +31,17 @@ public class SaisonwechselDoppelwechselTests
             TestSeason.PlayMatchDay(game);
             Rewrite(game.Results, winner, loser);
         }
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             for (var i = 0; i < game.Managers.Count; i++)
-                game.Managers[i].Money = game.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000;
-            game.Continue();
+                game.Managers[i].Money = game.Seasons.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000;
+            game.Seasons.Continue();
             if (winRound && winner is { } w)
-                foreach (var group in game.RelegationGroups)
+                foreach (var group in game.Seasons.RelegationGroups)
                     Rewrite(group.Results, w, null);
         }
-        return game.History[^1];
+        return game.Seasons.History[^1];
     }
 
     private static void Rewrite(List<MatchResult> results, int? winner, int? loser)
@@ -88,7 +88,7 @@ public class SaisonwechselDoppelwechselTests
         // Partner ist der Bundesligist, der mit Verein 12 tauscht (gleicher Paarindex in der
         // Gruppentabelle Bundesliga/2. Liga), nicht irgendein Absteiger. Verein 12 ist hier das
         // erste Paar; den Paarindex prüft DoubleMove_PartnerHasSamePairIndex (zweites Paar).
-        var places = game.RelegationGroups.Single(g => g.Upper == League.Bundesliga).Table(game.Clubs).Select(r => r.Club.Index).ToArray();
+        var places = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga).Table(game.Clubs).Select(r => r.Club.Index).ToArray();
         var pair = places.Take(2).Where(c => game.Clubs[c].League != League.Bundesliga).ToList().IndexOf(Club);
         Assert.True(pair >= 0, "Testaufbau: Verein 12 nicht unter den ersten beiden der Aufstiegsrunde");
         Assert.Equal(places.Skip(2).Take(2).Where(c => game.Clubs[c].League == League.Bundesliga).ElementAt(pair), partner);
@@ -96,7 +96,7 @@ public class SaisonwechselDoppelwechselTests
         Assert.Equal(record.PromotedInto[League.Bundesliga].Count - 1, record.RelegatedInto[League.ZweiteLiga].Count);
         Assert.Equal(record.PromotedInto[League.ZweiteLiga].Count, record.RelegatedInto[League.Oberliga].Count);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(League.Bundesliga, game.Clubs[Club].League);
         Assert.Equal(League.Oberliga, game.Clubs[partner].League);
         AssertLeagueSizes(game);
@@ -104,7 +104,7 @@ public class SaisonwechselDoppelwechselTests
         // Folgesaison läuft durch (vorher ArgumentOutOfRangeException) und der Spielstand übersteht den Rundlauf.
         SaveGameTests.AssertRoundTrip(game);
         PlaySeason(game, _ => 1_000_000, winner: null);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         AssertLeagueSizes(game);
     }
 
@@ -129,7 +129,7 @@ public class SaisonwechselDoppelwechselTests
             if (forced && promoted)
                 doubleMoves++;
             Assert.All(record.Managers.Skip(1), r => Assert.DoesNotContain(SeasonEvent.ForcedRelegation, r.Events));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             AssertLeagueSizes(game);
             if (league == League.ZweiteLiga && forced)
                 Assert.Equal(promoted ? League.Bundesliga : League.Oberliga, game.Clubs[Club].League);
@@ -146,7 +146,7 @@ public class SaisonwechselDoppelwechselTests
     private static SeasonRecord Record(IReadOnlyList<int> upperPlaces, params int[] intoOberliga)
     {
         var record = new SeasonRecord { Season = 0, FinalTables = new Dictionary<League, IReadOnlyList<int>>() };
-        var (promoted, relegated) = GameState.RelegationExchange(upperPlaces, IsBundesliga);
+        var (promoted, relegated) = SeasonModule.RelegationExchange(upperPlaces, IsBundesliga);
         record.PromotedInto[League.Bundesliga].AddRange(promoted);
         record.RelegatedInto[League.ZweiteLiga].AddRange(relegated);
         record.RelegatedInto[League.Oberliga].AddRange(intoOberliga);
@@ -160,7 +160,7 @@ public class SaisonwechselDoppelwechselTests
         // 2. Liga/Oberliga) steigt auf; in die Oberliga geht sein Partner 5, nicht der erste Absteiger 10.
         int[] places = [12, 13, 10, 5];
         var record = Record(places, 20, 13);
-        GameState.ResolveDoubleMoves(record, places, IsBundesliga);
+        SeasonModule.ResolveDoubleMoves(record, places, IsBundesliga);
         Assert.Equal([12, 13], record.PromotedInto[League.Bundesliga]);
         Assert.Equal([10], record.RelegatedInto[League.ZweiteLiga]);
         Assert.Equal([20, 5], record.RelegatedInto[League.Oberliga]);
@@ -177,7 +177,7 @@ public class SaisonwechselDoppelwechselTests
         var record = Record(places, 20, 13);
         Assert.Equal([13], record.PromotedInto[League.Bundesliga]);
         Assert.Equal([1], record.RelegatedInto[League.ZweiteLiga]);
-        GameState.ResolveDoubleMoves(record, places, IsBundesliga);
+        SeasonModule.ResolveDoubleMoves(record, places, IsBundesliga);
         Assert.Equal([13], record.PromotedInto[League.Bundesliga]);
         Assert.Equal([1], record.RelegatedInto[League.ZweiteLiga]);
         Assert.Equal([20, 12], record.RelegatedInto[League.Oberliga]);
@@ -192,7 +192,7 @@ public class SaisonwechselDoppelwechselTests
         // (vorher: A in die Oberliga, 1 in die 2. Liga).
         int[] places = [12, 13, 1, 1];
         var record = Record(places, 20, 12);
-        GameState.ResolveDoubleMoves(record, places, IsBundesliga);
+        SeasonModule.ResolveDoubleMoves(record, places, IsBundesliga);
         Assert.Equal([13], record.PromotedInto[League.Bundesliga]);
         Assert.Empty(record.RelegatedInto[League.ZweiteLiga]);
         Assert.Equal([20, 1], record.RelegatedInto[League.Oberliga]);
@@ -204,7 +204,7 @@ public class SaisonwechselDoppelwechselTests
     {
         int[] places = [12, 13, 10, 5];
         var record = Record(places, 20, 21);
-        GameState.ResolveDoubleMoves(record, places, IsBundesliga);
+        SeasonModule.ResolveDoubleMoves(record, places, IsBundesliga);
         Assert.Equal([12, 13], record.PromotedInto[League.Bundesliga]);
         Assert.Equal([10, 5], record.RelegatedInto[League.ZweiteLiga]);
         Assert.Equal([20, 21], record.RelegatedInto[League.Oberliga]);

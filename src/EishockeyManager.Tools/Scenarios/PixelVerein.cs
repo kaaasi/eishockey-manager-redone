@@ -87,10 +87,10 @@ internal static class PixelVerein
         var game = d.Game;
         for (var guard = 0; !game.National.NationalTurn; guard++)
         {
-            if (guard > 400 || game.Phase is not (Core.SeasonPhase.Running or Core.SeasonPhase.ClubSeasonOver))
+            if (guard > 400 || game.Seasons.Phase is not (Core.SeasonPhase.Running or Core.SeasonPhase.ClubSeasonOver))
                 throw new InvalidOperationException("Kein Zug des Bundestrainers erreicht.");
             // [REMAKE] Ohne Bundestrainer läuft der Zug nie an (wie in bundestrainer-modus4): ernennen am ersten WM-Tag.
-            if (game.CurrentDay == Core.SeasonCalendar.ClubSeasonEnd + 1 && game.National.NationalCoach is null)
+            if (game.Seasons.CurrentDay == Core.SeasonCalendar.ClubSeasonEnd + 1 && game.National.NationalCoach is null)
                 game.National.AppointNationalCoach(game.Managers[0]);
             d.PlayMatchDay();
         }

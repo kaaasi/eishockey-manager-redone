@@ -57,7 +57,7 @@ public static class UnsolicitedOfferRules
     /// eines fremden Pooleintrags; das Remake nimmt die Stärke des Spielers selbst (<see cref="Player.Strength"/>).
     /// Ohne passenden Verein im Bereich (synthetische Spielstände) liefert das Remake nach 10.000 Versuchen −1.
     /// [ORIGINAL] Der Wurf ist eine Satznummer (Vereinssatz DGROUP 0x9657 + 0x3D · Satz): Mit <paramref name="recordOrder"/>
-    /// (<see cref="GameState.ClubRecordOrder"/>) wird sie auf den Verein dieses Satzes abgebildet – nach der Ligamischung ist
+    /// (<see cref="SeasonModule.ClubRecordOrder"/>) wird sie auf den Verein dieses Satzes abgebildet – nach der Ligamischung ist
     /// das nicht der Verein mit diesem Index (Mitschnitt FILE84 Tag 1 Nr 3700: Satz 3 = KÖLNER EC, Managerverein, kein zweiter
     /// Wurf). Ohne Liste gilt Satz = Vereinsindex.
     /// </summary>
@@ -115,7 +115,7 @@ public sealed partial class TransferModule
     {
         if (AfterSeasonEnd)
             return;
-        foreach (var manager in _game.ActiveManagers.Where(m => only is null || m == only))
+        foreach (var manager in _game.Seasons.ActiveManagers.Where(m => only is null || m == only))
         {
             var club = _game.Clubs[manager.ClubIndex];
             foreach (var p in club.Players.ToArray())
@@ -127,7 +127,7 @@ public sealed partial class TransferModule
                     continue;
                 var foreign = UnsolicitedOfferRules.Foreign(value, _game.OriginalRandom);
                 var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, _game.OriginalRandom,
-                    _game.ClubRecordOrder());
+                    _game.Seasons.ClubRecordOrder());
                 if (buyer < 0)
                     continue;
                 p.UnsolicitedOffer = _game.Clubs.First(c => c.Index == buyer);
@@ -152,7 +152,7 @@ public sealed partial class TransferModule
 
     /// <summary>Stärke eines Vereins für <see cref="UnsolicitedOfferRules.Bidder"/>; null = Managerverein bzw. unbekannt.</summary>
     internal int? BidderStrength(int index) =>
-        _game.IsClubManaged(index) || _game.Clubs.FirstOrDefault(c => c.Index == index) is not { } club
+        _game.Seasons.IsClubManaged(index) || _game.Clubs.FirstOrDefault(c => c.Index == index) is not { } club
             ? null
             : UnsolicitedOfferRules.ClubStrength(club);
 
@@ -195,7 +195,7 @@ public sealed partial class TransferModule
         if (buyer.Index < UnsolicitedOfferRules.FirstForeignClub)
             StrengthenBuyer(buyer, p);
         if (buyer.Index < UnsolicitedOfferRules.FirstForeignClub && !TransferMarket.IsNationalTeam(buyer)
-            && buyer.Players.Count < PlayerFactory.MaxNumber && !_game.IsClubManaged(buyer.Index))
+            && buyer.Players.Count < PlayerFactory.MaxNumber && !_game.Seasons.IsClubManaged(buyer.Index))
             PlayerFactory.Join(buyer, p, SquadSetup.StartContractYears, loan: false, managerSquad: false);
         else
             TransferMarket.Release(club, p);

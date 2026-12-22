@@ -14,7 +14,7 @@ public class WmKaderVerletzteTests
     private static (GameState Game, NationalCoach Coach) WorldOnlyCoach(int seed = 7)
     {
         var game = GameModeTests.Create(seed, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         return (game, game.National.NationalCoach!);
     }
 
@@ -69,7 +69,7 @@ public class WmKaderVerletzteTests
         var checkedSeasons = 0;
         for (var season = 0; season < 5; season++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -96,11 +96,11 @@ public class WmKaderVerletzteTests
                     Assert.Empty(game.Squads.ValidatePlayerIdentity());
                     checkedSeasons++;
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Null(game.National.NationalCoach);
             }
         }

@@ -19,7 +19,7 @@ public class SaisonendeManagerZugTests
 
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -27,9 +27,9 @@ public class SaisonendeManagerZugTests
                 m.Money = 10_000_000;
                 TestSeason.KeepSquad(game, m);
             }
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     [Fact]
@@ -37,20 +37,20 @@ public class SaisonendeManagerZugTests
     {
         var game = Create(seed: 4, 5, 30, 20);
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Equal([0, 1, 2], record.Managers.Select(m => m.Manager));
 
         // 0x26FB0: [0xA70E] = [0xA70D] = Manager der Seite, vor dem Fenster.
         for (var page = 0; page < record.Managers.Count; page++)
         {
-            game.ShowSeasonEndManager(page);
+            game.Seasons.ShowSeasonEndManager(page);
             Assert.Equal(record.Managers[page].Manager, game.CurrentManager);
         }
         // 0x27B73: Verhandlungen je Manager.
-        game.SwitchToRenewalManager(1);
+        game.Seasons.SwitchToRenewalManager(1);
         Assert.Equal(1, game.CurrentManager);
         // 0x564E1: danach wieder Manager 0.
-        game.ReturnToFirstActiveManager();
+        game.Seasons.ReturnToFirstActiveManager();
         Assert.Equal(0, game.CurrentManager);
     }
 
@@ -61,14 +61,14 @@ public class SaisonendeManagerZugTests
         var game = Create(seed: 4, 5, 30);
         game.Managers[0].Dismissed = true;
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Equal([1], record.Managers.Select(m => m.Manager));
 
-        game.ShowSeasonEndManager(0);
+        game.Seasons.ShowSeasonEndManager(0);
         Assert.Equal(1, game.CurrentManager);
-        game.ShowSeasonEndManager(3); // begrenzt auf die letzte Seite
+        game.Seasons.ShowSeasonEndManager(3); // begrenzt auf die letzte Seite
         Assert.Equal(1, game.CurrentManager);
-        game.ReturnToFirstActiveManager();
+        game.Seasons.ReturnToFirstActiveManager();
         Assert.Equal(1, game.CurrentManager);
     }
 }

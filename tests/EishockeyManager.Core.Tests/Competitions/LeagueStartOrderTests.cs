@@ -61,7 +61,7 @@ public class LeagueStartOrderTests
     {
         var game = TestGames.Create();
         SeasonRecord? record = null;
-        RngTwinProbeTests.Run(game, active: false, changes: 1, beforeChange: g => record = g.History[^1]);
+        RngTwinProbeTests.Run(game, active: false, changes: 1, beforeChange: g => record = g.Seasons.History[^1]);
         Assert.NotNull(record);
         Assert.Equal(GameState.FirstSeason + 1, game.Season);
 
@@ -87,8 +87,8 @@ public class LeagueStartOrderTests
         SeasonRecord? last = null;
         RngTwinProbeTests.Run(game, active, beforeChange: g =>
         {
-            var record = g.History[^1];
-            foreach (var group in g.RelegationGroups)
+            var record = g.Seasons.History[^1];
+            foreach (var group in g.Seasons.RelegationGroups)
             {
                 var order = group.Table(g.Clubs).Select(r => r.Club.Index).ToList();
                 var promoted = record.PromotedInto[group.Upper];
@@ -104,7 +104,7 @@ public class LeagueStartOrderTests
             last = record;
         }, afterStep: g =>
         {
-            if (last is null || g.Season != last.Season + 1 || g.PlayedMatchDays != 0 || g.Phase != SeasonPhase.Running)
+            if (last is null || g.Season != last.Season + 1 || g.PlayedMatchDays != 0 || g.Seasons.Phase != SeasonPhase.Running)
                 return;
             foreach (var league in Enum.GetValues<League>())
                 Assert.Equal(Expected(last, league),

@@ -19,7 +19,7 @@ public static class InfoBarTexts
     /// Gegnerfeld ohne Spiel. [ORIGINAL] Datei 0x44033–0x44084: ohne weiteren Wettbewerb „Saisonende“ (Zeiger 0xBE0), ohne
     /// Gegner am nächsten Termin „Spielfrei“ (Zeiger 0xC04). Vorher zeigte das Remake während der Saison nichts.
     /// </summary>
-    public static string NoMatchText(GameState game) => game.Phase == SeasonPhase.Running ? "Spielfrei" : "Saisonende";
+    public static string NoMatchText(GameState game) => game.Seasons.Phase == SeasonPhase.Running ? "Spielfrei" : "Saisonende";
 
     /// <summary>
     /// Zeile „bisherige Begegnungen“, z. B. „A 5:0,A 5:0,H 4:0,H 8:4“ (folge06_00459). [ORIGINAL] Datei 0x44168–0x4438B:

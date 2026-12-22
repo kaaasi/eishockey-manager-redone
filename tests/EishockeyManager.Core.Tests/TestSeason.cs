@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Zeit vorspulen wie im Spiel: über die Zeitleiste (<see cref="GameState.Continue"/>), damit Finanzen,
+/// Zeit vorspulen wie im Spiel: über die Zeitleiste (<see cref="SeasonModule.Continue"/>), damit Finanzen,
 /// Training und alle anderen Tagesabläufe mitlaufen. <see cref="GameState.PlayNextMatchDay"/> allein
 /// spielt nur die Ligaspiele und lässt den Kalender stehen.
 /// </summary>
@@ -26,7 +26,7 @@ public sealed class MessageLog
 
     public static MessageLog For(GameState game) => Logs.GetOrCreateValue(game);
 
-    /// <summary>Nimmt die neuen Nachrichten aller Manager auf; nach jedem <see cref="GameState.Continue"/> aufrufen.</summary>
+    /// <summary>Nimmt die neuen Nachrichten aller Manager auf; nach jedem <see cref="SeasonModule.Continue"/> aufrufen.</summary>
     public void Collect(GameState game)
     {
         foreach (var manager in game.Managers)
@@ -47,9 +47,9 @@ public static class TestSeason
     public static void PlayMatchDay(GameState game)
     {
         var played = game.PlayedMatchDays;
-        while (game.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+        while (game.PlayedMatchDays == played && game.Seasons.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
         {
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
         }
     }
@@ -59,29 +59,29 @@ public static class TestSeason
         SquadKeeper.KeepSquad(game, manager, extendExpired);
 
     /// <summary>
-    /// Über die Zeitleiste, bis der Tag <paramref name="day"/> gespielt ist (<see cref="GameState.Continue"/> spielt den aktuellen
+    /// Über die Zeitleiste, bis der Tag <paramref name="day"/> gespielt ist (<see cref="SeasonModule.Continue"/> spielt den aktuellen
     /// Tag und die folgenden bis zum nächsten Managerspiel; danach ist <see cref="GameState.Day"/> der nächste offene Tag).
     /// </summary>
     public static void RunThroughDay(GameState game, int day)
     {
-        while (game.Day <= day && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+        while (game.Day <= day && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
         {
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
         }
     }
 
     /// <summary>
     /// Zeitleiste, bis <paramref name="done"/> gilt – höchstens <paramref name="maxSteps"/> Aufrufe von
-    /// <see cref="GameState.Continue"/> und nur in der laufenden Saison (Abbruchzähler, AGENTS.md §5). Für Aufbauten wie „bis ein
+    /// <see cref="SeasonModule.Continue"/> und nur in der laufenden Saison (Abbruchzähler, AGENTS.md §5). Für Aufbauten wie „bis ein
     /// Gebot auf dem eigenen Markt-Platz liegt“: Angebotswurf und Gebotsverfall laufen im Tagesablauf 0x07169 am Takttag
     /// (<see cref="GameState.DailyRunMarket"/>), der Listenwechsel je Managerzug (<see cref="TransferMarket.ListChangeTurn"/>).
     /// </summary>
     public static bool RunUntil(GameState game, Func<bool> done, int maxSteps = 400)
     {
-        for (var i = 0; i < maxSteps && !done() && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < maxSteps && !done() && game.Seasons.Phase == SeasonPhase.Running; i++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
         }
         return done();
@@ -90,7 +90,7 @@ public static class TestSeason
     /// <summary>Die ganze Hauptrunde.</summary>
     public static void PlayRegularSeason(GameState game)
     {
-        while (!game.RegularSeasonOver && game.Phase == SeasonPhase.Running)
+        while (!game.RegularSeasonOver && game.Seasons.Phase == SeasonPhase.Running)
             PlayMatchDay(game);
     }
 }

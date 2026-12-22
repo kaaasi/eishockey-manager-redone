@@ -30,7 +30,7 @@ namespace EishockeyManager.UI.Screens.SaveLoad;
 /// festgehalten; wie das Original einen Schreibfehler von <c>autosave.hok</c> behandelt, ist nicht untersucht.
 /// </para>
 /// <para>
-/// Gespeichert wird <b>nie während</b> <see cref="GameState.Continue"/>: Der Aufruf kommt aus dem Hauptmenü, also zwischen
+/// Gespeichert wird <b>nie während</b> <see cref="SeasonModule.Continue"/>: Der Aufruf kommt aus dem Hauptmenü, also zwischen
 /// zwei Aufrufen von <c>Continue()</c>, an einem Haltepunkt mit vollständigem Zustand. Der Spielzustand ändert sich dabei nicht.
 /// </para>
 /// </remarks>
@@ -76,7 +76,7 @@ public static class AutoSave
         context.LastAutoSaveError = null;
         if (context.Directory is not { } directory)
             return false;
-        if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+        if (game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             return false;
         try
         {

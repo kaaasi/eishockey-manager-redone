@@ -56,12 +56,12 @@ public class MarketCycleTests
         {
             var game = TestGames.Create(seed);
             var market = game.Transfers.TransferMarket;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, game.ActiveManager);
                 var previous = market.Listings.Select(l => l.Player.Id).ToArray();
-                game.Continue();
+                game.Seasons.Continue();
                 stops++;
                 if (!previous.SequenceEqual(market.Listings.Select(l => l.Player.Id)))
                     changes++;
@@ -99,7 +99,7 @@ public class MarketCycleTests
         {
             Assert.True(guard < 1000, "Gebote nicht erreicht");
             var strengths = market.Listings.ToDictionary(l => l, market.BidderPlayerStrength);
-            game.Continue();
+            game.Seasons.Continue();
             foreach (var bid in market.Bids.Where(b => !measured.ContainsKey(b)))
                 measured[bid] = strengths.TryGetValue(bid.Listing, out var s) ? s : bid.Listing.Player.Strength;
         }
@@ -174,13 +174,13 @@ public class MarketCycleTests
         var sold = 0;
         for (var change = 0; change < 4; change++)
         {
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
                 Assert.InRange(market.Listings.Count, 0, TransferMarket.MaxListings);
-                if (active && game.Phase == SeasonPhase.Running)
+                if (active && game.Seasons.Phase == SeasonPhase.Running)
                 {
                     if (market.Listings.All(l => l.Seller != manager)
                         && club.Players.Count(p => p.Role == PlayerRole.Forward) > 12
@@ -193,15 +193,15 @@ public class MarketCycleTests
                             sold++;
                     }
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(saved, SaveGame.Save(loaded.Game!));
         }
-        Assert.Equal(4, game.History.Count);
+        Assert.Equal(4, game.Seasons.History.Count);
         if (active)
             Assert.True(sold >= 1, "kein Verkauf");
     }

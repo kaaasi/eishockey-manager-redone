@@ -60,7 +60,7 @@ public sealed class VerlaufFile84NachrichtenTests
         for (var steps = 0; game.DateText == date; steps++)
         {
             Assert.True(steps < 4, $"Tag nach {steps} „Tag weiter“ nicht beendet");
-            game.Continue();
+            game.Seasons.Continue();
         }
         return game;
     }

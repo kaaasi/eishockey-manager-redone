@@ -14,7 +14,7 @@ public class NationalInMatchLineupTests
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, 5);
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();

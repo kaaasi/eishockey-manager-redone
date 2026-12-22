@@ -169,12 +169,12 @@ public class PurchasePriceInjuryKindTests
         for (var change = 0; change < 4; change++)
         {
             var boughtThisSeason = false;
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
-                if (active && !boughtThisSeason && game.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
+                if (active && !boughtThisSeason && game.Seasons.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
                     && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null
                         && l.From.Index != manager.ClubIndex) is { } listing)
                 {
@@ -188,9 +188,9 @@ public class PurchasePriceInjuryKindTests
                         boughtThisSeason = true;
                     }
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var p in club.Players.Where(prices.ContainsKey))
                 Assert.Equal(prices[p], p.PurchasePrice);
             var saved = SaveGame.Save(game);

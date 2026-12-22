@@ -83,7 +83,7 @@ public sealed class LiveGameReporterUiTests
     /// <summary>
     /// Abnahme B2 (Rundenplan 18): „Tag weiter“ mit Managerpaarung über den Live-Bildschirm (Geschwindigkeit 0, jede Minute
     /// einzeln, Reporter, Klick nach Minute 60). [ORIGINAL] Zwinkern je Minute und je Reporterzeile zieht aus dem gemeinsamen
-    /// lrandom-Strom (Datei 0x37C8C, 0x52430): Der Spielstand unterscheidet sich von <see cref="GameState.Continue"/> ohne Anzeige,
+    /// lrandom-Strom (Datei 0x37C8C, 0x52430): Der Spielstand unterscheidet sich von <see cref="SeasonModule.Continue"/> ohne Anzeige,
     /// und der lrandom-Zustand ist ein anderer. Vorher rot: beide gleich (Zwinkern aus eigener Quelle je Spielstand).
     /// </summary>
     [GameDataFact]
@@ -97,7 +97,7 @@ public sealed class LiveGameReporterUiTests
         var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;
         var reference = SaveGame.Load(SaveGame.Save(game)).Game!;
-        reference.Continue();
+        reference.Seasons.Continue();
 
         d.NextDay();
         var match = Assert.IsType<MatchDayScreen>(d.Host.Current);
@@ -141,7 +141,7 @@ public sealed class LiveGameReporterUiTests
         for (var i = 0; i < 5; i++)
         {
             d.PlayMatchDay();
-            reference.Continue();
+            reference.Seasons.Continue();
             Assert.IsType<MainMenuScreen>(d.Host.Current);
             // Mit den Finanzwürfen im gemeinsamen Strom (anderer Zufallsverlauf) kommt
             // bei dieser Saat am ersten Tag eine Nachricht; der Aufbau des Hauptmenüs nimmt das Kennzeichen „neue Nachricht“ zurück
@@ -297,7 +297,7 @@ public sealed class LiveGameReporterUiTests
     }
 
     /// <summary>
-    /// Schritte, die vor der Managerpaarung in der Liste von <see cref="GameState.Continue"/> stehen
+    /// Schritte, die vor der Managerpaarung in der Liste von <see cref="SeasonModule.Continue"/> stehen
     /// (hier <c>BannerStep(149, "Play-Off / Aufstiegsrunden")</c> aus <c>PlayPlayoffDay</c>), erscheinen auch mit Live-Spiel
     /// vor dem Live-Bildschirm – wie ohne Live-Spiel vor „Spiele laufen“. Vor dem Fix rot: die Folge war
     /// Banner → Live → MatchDay → Banner (Ankündigung der Play-offs nach deren erstem Spiel).

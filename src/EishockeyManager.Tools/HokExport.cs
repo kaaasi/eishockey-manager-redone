@@ -11,7 +11,7 @@ namespace EishockeyManager.Tools;
 /// <para>
 /// Prüfhilfe für die DOSBox-Probe: <c>--neu &lt;name&gt; &lt;vereinsindex&gt;</c> statt des Spielstands legt ein neues
 /// Remake-Spiel an (Level 3, Dauer ∞, Mittelfeld; ein Manager, Kopf <c>--kopf n</c>), spielt mit <c>--spieltage n</c> n Ligaspieltage über
-/// <see cref="GameState.Continue"/> und exportiert dann; <c>--ems datei</c> schreibt den Remake-Stand daneben; <c>--uhr</c> gibt DOS-Datum und
+/// <see cref="SeasonModule.Continue"/> und exportiert dann; <c>--ems datei</c> schreibt den Remake-Stand daneben; <c>--uhr</c> gibt DOS-Datum und
 /// -Uhrzeit beim Programmstart (Startpfad der Original-Ströme, <see cref="OriginalClock"/>), <c>--seed n</c> stattdessen direkt
 /// <c>time(0)</c> (Vorgabe 1993).
 /// </para>
@@ -79,8 +79,8 @@ internal static class HokExport
                 for (var d = 0; d < matchDays && !game.RegularSeasonOver; d++)
                 {
                     var played = game.PlayedMatchDays;
-                    while (game.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
-                        game.Continue();
+                    while (game.PlayedMatchDays == played && game.Seasons.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+                        game.Seasons.Continue();
                 }
                 if (ems is not null)
                     File.WriteAllBytes(ems, SaveGame.Save(game));

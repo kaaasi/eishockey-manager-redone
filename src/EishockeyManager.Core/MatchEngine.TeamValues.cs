@@ -167,19 +167,19 @@ public static partial class MatchEngine
 
     /// <summary>
     /// Vereine in der Reihenfolge der Wanderung: Satzfolge der drei Ligen und der Plätze ohne Liga
-    /// (<see cref="GameState.ClubRecordOrder"/>), dann die übrigen Sätze bis zu den Nationalteams nach Index. [ORIGINAL] 0x9D1B
+    /// (<see cref="SeasonModule.ClubRecordOrder"/>), dann die übrigen Sätze bis zu den Nationalteams nach Index. [ORIGINAL] 0x9D1B
     /// zählt die Vereinssätze i = 0 … [0x6AD] + 11 (Datei 0x09D23–0x09D33, 0x09F41); die Sätze stehen in der Folge der letzten
     /// Ligamischung (Datei 0x35EDD). [ORIGINAL] Saisonwechsel (T03/A843/A935): am 29. April nach dem Platztausch
     /// von Auf- und Absteigern und vor der Mischung der neuen Saison (Datei 0x56448 vor 0x5644E) in der Folge
-    /// <see cref="GameState.SeasonEndDriftOrder"/>. Vereine ohne Liga
+    /// <see cref="SeasonModule.SeasonEndDriftOrder"/>. Vereine ohne Liga
     /// außerhalb der Auswahl (Index 48–51) und Vereine, die in keiner geführten Folge stehen, folgen nach Index, danach die Länder in
-    /// der Folge ihrer Sätze 52–63 (<see cref="OriginalExport.NationRecords"/>). Die Auswahlfolge <see cref="GameState.ClubRecordOrder"/>
+    /// der Folge ihrer Sätze 52–63 (<see cref="OriginalExport.NationRecords"/>). Die Auswahlfolge <see cref="SeasonModule.ClubRecordOrder"/>
     /// endet vor den Ländern und bleibt unverändert.
     /// </summary>
     public static IReadOnlyList<Club> DriftOrder(GameState game)
     {
         ArgumentNullException.ThrowIfNull(game);
-        return DriftOrder(game, game.ClubRecordOrder());
+        return DriftOrder(game, game.Seasons.ClubRecordOrder());
     }
 
     /// <summary>Reihenfolge der Wanderung aus einer Satzfolge der Vereine (<paramref name="records"/>), Rest wie <see cref="DriftOrder(GameState)"/>.</summary>
@@ -229,7 +229,7 @@ public static partial class MatchEngine
     /// </summary>
     public static void EnsureTeamValues(GameState game)
     {
-        if (!game.Clubs.Any(c => c.TeamValues is null && !(game.National.WorldOnly && game.IsClubManaged(c.Index))))
+        if (!game.Clubs.Any(c => c.TeamValues is null && !(game.National.WorldOnly && game.Seasons.IsClubManaged(c.Index))))
             return;
         LoadTeamValues(game);
         // [ORIGINAL] Wanderung des Spielstarts (0x43A73, Modus 10); [REMAKE] hier erst beim ersten Bedarf (siehe oben).

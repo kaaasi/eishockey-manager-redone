@@ -69,18 +69,18 @@ internal static class LiveSeitenAufstiegEuropapokal
         // Aufstiegsrunde: erster Gruppenspieltag nach Minute 20 (Gruppe 0 und 1). Ohne Managerverein in den Play-offs springt die
         // Zeitleiste bis zum Saisonende; daher ein zweites Spiel mit einem Verein der Gruppe 0 aus dem ersten Durchlauf.
         var first = PromotionRoundScreen.DayOf(0);
-        while (game.Phase == SeasonPhase.Running)
-            game.Continue();
-        var candidates = game.RelegationGroups.Single(g => g.Upper == League.Bundesliga).Clubs;
+        while (game.Seasons.Phase == SeasonPhase.Running)
+            game.Seasons.Continue();
+        var candidates = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga).Clubs;
         RelegationGroup? group = null;
         foreach (var club in candidates)
         {
             d.StartNewGame(clubIndex: club);
             game = d.Game;
-            while (game.CurrentDay < first && game.Phase == SeasonPhase.Running)
-                game.Continue();
-            group = game.RelegationGroups.SingleOrDefault(g => g.Upper == League.Bundesliga);
-            if (game.CurrentDay == first && group is { PlayedRounds: 0 })
+            while (game.Seasons.CurrentDay < first && game.Seasons.Phase == SeasonPhase.Running)
+                game.Seasons.Continue();
+            group = game.Seasons.RelegationGroups.SingleOrDefault(g => g.Upper == League.Bundesliga);
+            if (game.Seasons.CurrentDay == first && group is { PlayedRounds: 0 })
                 break;
             group = null;
         }

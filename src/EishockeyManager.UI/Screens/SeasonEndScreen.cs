@@ -58,7 +58,7 @@ public sealed class SeasonEndScreen : Screen
         // [ORIGINAL] Datei 0x5641A–0x56444: in der letzten Saison endet das Programm nach Austausch und Highscore, vor dem
         // Fenster „Ereignisse“ (Datei 0x5645D → 0x26F20) – hier direkt zum Spielende (S-K5). [ORIGINAL] Das Fenster mit den
         // Titelträgern (dieser Bildschirm) erscheint davor noch (Datei 0x563AF → 0x5667A, dort 0x56682 Aufruf 0x4C747 ohne Bedingung, vor der Prüfung 0x5641A).
-        if (actions.View.Game.IsGameOver)
+        if (actions.View.Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
             Host.Show(SeasonEndSummaryScreen.Open(Host, _menu));
@@ -67,7 +67,7 @@ public sealed class SeasonEndScreen : Screen
     public override void Draw(Surface s, GameView view)
     {
         var game = view.Game;
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var mini = Assets.Mini;
         var flow = Assets.Flow;
         s.Palette = Assets.Palette;
@@ -114,9 +114,9 @@ public sealed class SeasonEndScreen : Screen
             if (league == League.Bundesliga && record.Titles.TryGetValue(Title.GermanChampion, out var champion))
                 top.Add((Circle, ArrowBlue, champion));
             // [ORIGINAL] Doppelwechsel und doppelter Platz: Satz statt Verein (`file16_8`; A667, `file85_01`: ES WEIßWASSER zweimal grün, EC BAD NAUHEIM rot und grün).
-            top.AddRange(GameState.ShownRelegatedInto(record, league).Select(c => (ArrowDown, ArrowRed, c)));
+            top.AddRange(SeasonModule.ShownRelegatedInto(record, league).Select(c => (ArrowDown, ArrowRed, c)));
             DrawRows(s, game, x, TopRowY, top);
-            DrawRows(s, game, x, BottomRowY, GameState.ShownPromotedInto(record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());
+            DrawRows(s, game, x, BottomRowY, SeasonModule.ShownPromotedInto(record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());
         }
     }
 

@@ -127,7 +127,7 @@ public sealed class TeamValueDriftTests(ITestOutputHelper output)
             setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 42 });
             var game = NewGame.Create(database, setup, seed);
             RngTwinProbeTests.Run(game, active: true);
-            champions.AddRange(game.History.Select(r => r.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : -1));
+            champions.AddRange(game.Seasons.History.Select(r => r.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : -1));
         }
         Assert.Equal(48, champions.Count(c => c >= 0));
         var strength = database.Clubs.ToDictionary(c => c.Index, c => c.Strength);

@@ -43,12 +43,12 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         var index = (int)league * 12;
         setup.Managers.Add(new ManagerSetup { Name = "Prämie", ClubIndex = index, StartLeague = NewGame.DatabaseLeague(index) ?? League.Oberliga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 1000);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        var record = game.CurrentRecord!;
+        var record = game.Seasons.CurrentRecord!;
         // Kontrollierte sportliche Ergebnisse, anschließend echter Saisonabschluss über Continue().
         var table = record.FinalTables[league].Where(c => c != index).ToList();
         table.Insert(rank - 1, index);
@@ -57,7 +57,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         if (champion) record.Titles[Title.GermanChampion] = index;
         foreach (var list in record.PromotedInto.Values) list.Clear();
         if (promoted) record.PromotedInto[(League)((int)league - 1)].Add(index);
-        while (game.Phase == SeasonPhase.ClubSeasonOver) game.Continue();
+        while (game.Seasons.Phase == SeasonPhase.ClubSeasonOver) game.Seasons.Continue();
         // Das DEB-Pokalfinale liegt nach dem Ligaende und setzt seinen Titel erst in der Schleife oben. Seit der
         // Spielberechnung des Originals gewinnt der Oberligaverein 24 mit diesem Seed den Pokal; dessen
         // Prämie (eigener Test) wird hier ausdrücklich herausgerechnet, geprüft bleibt Tabelle/Titel/Aufstieg.
@@ -73,8 +73,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
 
     private static int HomeGames(GameState game, int club) =>
         game.Results.Count(r => r.Home == club)
-        + game.PlayoffResults.Count(r => r.Home == club)
-        + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
+        + game.Seasons.PlayoffResults.Count(r => r.Home == club)
+        + game.Seasons.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
         + game.Cups.CupMatches.Count(r => r.Home == club);
 
     /// <summary>
@@ -162,18 +162,18 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         var manager = game.ActiveManager;
         for (var year = 0; year < 4; year++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             Assert.False(manager.Dismissed, $"Saison {year + 1}: entlassen");
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
-        Assert.Equal(4, game.History.Count);
+        Assert.Equal(4, game.Seasons.History.Count);
         Assert.True(manager.Money < -1_500_000, $"Probe ohne tiefe Schulden: {manager.Money} DM");
-        Assert.Contains(game.History, r => r.Managers.Any(m => m.Manager == 0 && m.Events.Contains(SeasonEvent.ForcedRelegation)));
+        Assert.Contains(game.Seasons.History, r => r.Managers.Any(m => m.Manager == 0 && m.Events.Contains(SeasonEvent.ForcedRelegation)));
         var penalties = game.Finance(manager).Book.PreviousTotal == 0 ? 0 : game.Finance(manager).Book.Current(FinanceCategory.Strafen);
         Assert.Equal(0, penalties % FinanceModule.ShortHandedPenalty);
     }
@@ -246,7 +246,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 var keptSet = false;
                 var shortHandedSeen = false;
                 var seasonLowest = Math.Min(Math.Min(manager.Money, previousSeasonEnd), recentBalances.DefaultIfEmpty(0).Min());
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     if (active)
@@ -271,7 +271,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     maxRoster = Math.Max(maxRoster, club.Players.Count);
                     var price = stadium.TicketPrice;
                     var capacity = stadium.Capacity;
-                    game.Continue();
+                    game.Seasons.Continue();
                     upkeepMin = Math.Min(upkeepMin, ExpectedUpkeepThirds(stadium));
                     upkeepMax = Math.Max(upkeepMax, ExpectedUpkeepThirds(stadium));
                     shortHandedSeen |= game.Finances.IsShortHanded(club);
@@ -281,10 +281,10 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                     // Datei 0x562D8: Bleibt der Verein als Letzter oder Vorletzter in der Oberliga,
                     // setzt em.exe das Konto am 29. April auf 400.000 DM, ohne Buchung; danach kommen nur noch die Prämien. Die
                     // neutrale Differenz zählt getrennt vom Finanzbuch (passive Oberligaprobe: Verein 24 endet unten).
-                    if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.History.Count > year
-                        && GameState.KeptInOberliga(game.History[^1], manager.ClubIndex) && !keptSet)
+                    if (game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.Seasons.History.Count > year
+                        && SeasonModule.KeptInOberliga(game.Seasons.History[^1], manager.ClubIndex) && !keptSet)
                     {
-                        Assert.Equal(GameState.OberligaKeptMoney * 3 + book.CurrentThirds(FinanceCategory.Praemien), manager.MoneyThirds);
+                        Assert.Equal(SeasonModule.OberligaKeptMoney * 3 + book.CurrentThirds(FinanceCategory.Praemien), manager.MoneyThirds);
                         neutral += manager.MoneyThirds - (FinanceRules.StartMoneyThirds(manager.Level) + cumulative + neutral + book.CurrentTotalThirds);
                         keptSet = true;
                     }
@@ -307,8 +307,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 // Schuldenregel“ (Seeds der passiven Bundesliga) entfällt mit der Regel – em.exe kennt keine
                 // Entlassung wegen Schulden; der passive Bundesliga-Manager läuft jetzt mit Schulden durch und steigt am 29. April
                 // zwangsweise ab (Zwangsabstieg, Kostenstufe und Kader der Folgesaison ändern sich, die Spannen folgen ihnen je Saison).
-                Assert.True(game.Phase == SeasonPhase.SeasonOver,
-                    $"Saison {year + 1}: {game.Phase}, entlassen={manager.Dismissed}, Strafen={game.Finance(manager).Book.Current(FinanceCategory.Strafen)}, Kader={club.Players.Count}");
+                Assert.True(game.Seasons.Phase == SeasonPhase.SeasonOver,
+                    $"Saison {year + 1}: {game.Seasons.Phase}, entlassen={manager.Dismissed}, Strafen={game.Finance(manager).Book.Current(FinanceCategory.Strafen)}, Kader={club.Players.Count}");
                 previousSeasonEnd = manager.Money;
                 var finance = game.Finance(manager).Book;
                 output.WriteLine($"seed={seed}; club={club.Name}; start={league}; active={active}; year={year + 1}; league={club.League}; roster={roster}; begin={moneyAtStart}; end={manager.Money}; homeGames={settledHomeGames}; "
@@ -369,7 +369,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 // 0x26F20, Datei 0x27722–0x2792C); sie bleiben nicht für immer im Kader. Ohne diese Zeile
                 // bliebe der Kader bei 24 statt 25–27.
                 var invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent);
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 var summerWages = FinanceRules.MonthlyWagesThirds(game, club); // Kader der Sommerpause, vor dem Auffüllen unten
                 // Kader des passiven Managers zu Saisonbeginn spielfähig halten
                 // (vertragslose Spieler zum Preis 0, keine Buchung; der Kauf würfelt den Sponsorzuschuss aus der Hauptquelle,

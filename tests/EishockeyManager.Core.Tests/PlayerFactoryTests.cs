@@ -97,12 +97,12 @@ public class PlayerFactoryTests
         // in die nächste Saison, statt nach der ersten Saison aufzuhören.
         for (var search = 0; search < 15 && successes == 0; search++)
         {
-            while (game.Phase != SeasonPhase.Running)
+            while (game.Seasons.Phase != SeasonPhase.Running)
             {
-                if (game.Phase == SeasonPhase.SeasonOver)
-                    game.StartNextSeason();
+                if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                    game.Seasons.StartNextSeason();
                 else
-                    game.Continue();
+                    game.Seasons.Continue();
             }
             manager.Money = 1_000_000;
             TestSeason.KeepSquad(game, manager);
@@ -111,7 +111,7 @@ public class PlayerFactoryTests
                 ? game.Finances.StartTalentSearch(manager)
                 : TalentScout.Search(game, manager));
             for (var i = 0; i < 400 && game.Finance(manager).TalentSearch is not null; i++)
-                game.Continue();
+                game.Seasons.Continue();
             Assert.Null(game.Finance(manager).TalentSearch);
 
             foreach (var talent in club.Players.Except(before).Where(p => p.ContractYears is 2 or 3 && p.Age is >= 18 and <= 21))

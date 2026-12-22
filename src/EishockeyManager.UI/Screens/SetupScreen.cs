@@ -10,7 +10,7 @@ namespace EishockeyManager.UI.Screens;
 /// Rechts Spielmodus (Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM), Spiel-Level, Spiel-Dauer, Start-Liga, Start-Stärke,
 /// unten Notizbuch (nur Bild) und „Los jetzt!“; Laden über die Kopfzeile (<see cref="HeaderLoadHit"/>).
 /// <para>
-/// Hinzufügen-Modus (Kachel „Neuer“ im laufenden Spiel; Kern <see cref="GameState.AddManager"/>): oben die Manager des
+/// Hinzufügen-Modus (Kachel „Neuer“ im laufenden Spiel; Kern <see cref="SeasonModule.AddManager"/>): oben die Manager des
 /// Spiels (ohne Wirkung beim Klick), darunter die neuen. [ORIGINAL] em.exe 0x28165 mit DGROUP 0x386 &gt; 0, Aufruf aus dem
 /// Hauptmenü Datei 0x45755: Klicks auf die vorhandenen Manager führen nach Datei 0x297D0 zurück in die Schleife
 /// (Datei 0x286AD–0x286D7), die rechte Seite nimmt keinen Klick an (Datei 0x286DA–0x286E0), „Los jetzt!“ richtet nur die neuen
@@ -106,7 +106,7 @@ public sealed class SetupScreen : Screen
     {
         _adds = true;
         _back = back;
-        _places = host.View.Game.ClubRecordOrder().ToArray();
+        _places = host.View.Game.Seasons.ClubRecordOrder().ToArray();
     }
 
     public GameSetup Setup => _setup;
@@ -124,7 +124,7 @@ public sealed class SetupScreen : Screen
     private int Existing => RunningGame?.Managers.Count ?? 0;
 
     private bool IsClubTaken(int clubIndex, ManagerSetup? except) =>
-        _setup.IsClubTaken(clubIndex, except) || RunningGame?.IsClubManaged(clubIndex) == true;
+        _setup.IsClubTaken(clubIndex, except) || RunningGame?.Seasons.IsClubManaged(clubIndex) == true;
 
     private ManagerSetup? Selected => _selected >= 0 && _selected < _setup.Managers.Count ? _setup.Managers[_selected] : null;
 
@@ -255,7 +255,7 @@ public sealed class SetupScreen : Screen
         {
             try
             {
-                game.AddManagers(setups);
+                game.Seasons.AddManagers(setups);
                 return true;
             }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException)

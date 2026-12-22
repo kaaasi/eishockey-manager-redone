@@ -35,14 +35,14 @@ public class SeriesSkaterRecountTests
         var clubs = Enumerable.Range(0, MeetingHistory.FirstNation).Where(i => i < game.Clubs.Count).ToList();
         var expected = clubs.ToDictionary(i => i, i => game.Clubs[i].SeriesCurrent.ToArray());
 
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
             TestSquadKeeper.KeepPlayable(game, game.Managers[0]);
             TestSquadKeeper.KeepPlayable(game, game.Managers[1]);
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         foreach (var r in game.Results)
@@ -55,8 +55,8 @@ public class SeriesSkaterRecountTests
 
         // Nicht leer: Es gab Pokal- und Nachsaisonspiele deutscher Vereine, deren Ausgang die Serien geändert hätte.
         Assert.Contains(game.Cups.DebCup!.Matches, m => m.Home < MeetingHistory.FirstNation && m.Away < MeetingHistory.FirstNation);
-        Assert.NotEmpty(game.PlayoffResults);
-        Assert.NotEmpty(game.RelegationGroups.SelectMany(g => g.Results));
+        Assert.NotEmpty(game.Seasons.PlayoffResults);
+        Assert.NotEmpty(game.Seasons.RelegationGroups.SelectMany(g => g.Results));
     }
 
     // ---- WS-04: Neuzählung 0x38A36, Grenze 5 und Abzug vom Sturm ------------------------------------------------------

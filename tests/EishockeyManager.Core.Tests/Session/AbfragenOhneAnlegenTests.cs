@@ -93,8 +93,8 @@ public sealed class AbfragenOhneAnlegenTests
     {
         var game = TestGames.Create(5);
         Assert.All(game.Managers, m => Assert.NotNull(m.FinanceData));
-        game.AddManager(new ManagerSetup { Name = "Zufall", Head = 1 });
-        game.AddManager(new ManagerSetup { Name = "Gewählt", Head = 2, ClubIndex = 30 });
+        game.Seasons.AddManager(new ManagerSetup { Name = "Zufall", Head = 1 });
+        game.Seasons.AddManager(new ManagerSetup { Name = "Gewählt", Head = 2, ClubIndex = 30 });
         Assert.All(game.Managers, m => Assert.NotNull(m.FinanceData));
 
         // Ein Stand ohne Finanzdaten (vor dem ersten Zugriff gesichert) bekommt sie beim Laden – wie früher beim ersten Zugriff.
@@ -110,7 +110,7 @@ public sealed class AbfragenOhneAnlegenTests
 
     /// <summary>
     /// Abfragen der Oberfläche ändern den Spielstand nicht: über eine ganze Saison samt Play-offs ist der Spielstand nach jedem Halt
-    /// bytegleich, nachdem Infoleiste (<see cref="GameState.UpcomingMatch"/>), Finanzen und Börse für alle Vereine bzw. Manager
+    /// bytegleich, nachdem Infoleiste (<see cref="SeasonModule.UpcomingMatch"/>), Finanzen und Börse für alle Vereine bzw. Manager
     /// gefragt wurden.
     /// </summary>
     [Fact]
@@ -118,17 +118,17 @@ public sealed class AbfragenOhneAnlegenTests
     {
         var game = TestGames.Create(2);
         var playoffStops = 0;
-        for (var i = 0; i < 400 && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < 400 && game.Seasons.Phase == SeasonPhase.Running; i++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             var before = SaveGame.Save(game);
             foreach (var club in game.Clubs)
-                _ = game.UpcomingMatch(club.Index);
+                _ = game.Seasons.UpcomingMatch(club.Index);
             foreach (var manager in game.Managers)
                 _ = game.Finance(manager).Bank;
             _ = game.Stocks.Stocks.Count;
             Assert.Equal(before, SaveGame.Save(game));
-            if (SeasonCalendar.Events(game.CurrentDay).HasFlag(DayEvents.Playoffs))
+            if (SeasonCalendar.Events(game.Seasons.CurrentDay).HasFlag(DayEvents.Playoffs))
                 playoffStops++;
         }
         Assert.True(playoffStops > 0);

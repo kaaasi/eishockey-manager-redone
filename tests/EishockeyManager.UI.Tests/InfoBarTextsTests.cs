@@ -56,7 +56,7 @@ public class InfoBarTextsTests
     public void NoMatch_DuringSeason_IsSpielfrei()
     {
         var (game, _, _) = Start();
-        Assert.Equal(SeasonPhase.Running, game.Phase);
+        Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
         Assert.Equal("Spielfrei", InfoBarTexts.NoMatchText(game));
     }
 }

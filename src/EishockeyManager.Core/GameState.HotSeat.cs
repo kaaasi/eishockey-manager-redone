@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Hot-Seat: Bereitschaftsphase vor jeder Tagesverarbeitung. Jeder aktive (nicht entlassene)
-/// Manager ist je Tag genau einmal am Zug und bestätigt mit „und tschüß…“ (<see cref="Continue"/>).
+/// Manager ist je Tag genau einmal am Zug und bestätigt mit „und tschüß…“ (<see cref="SeasonModule.Continue"/>).
 /// Erst die Bestätigung des letzten noch offenen Managers spielt den Tag – genau einmal.
 /// Infoleiste: Lampe rot = noch nicht bereit (am Zug bzw. noch dran), grün = bereit.
 /// </summary>
@@ -18,9 +18,9 @@ public sealed partial class GameState
     /// <summary>Hat der Manager für den aktuellen Tag schon „und tschüß…“ bestätigt?</summary>
     public bool IsReady(Manager manager) => _readyManagers.Contains(manager);
 
-    /// <summary>Spielt das nächste <see cref="Continue"/> den Tag (alle anderen aktiven Manager sind bereit)?</summary>
+    /// <summary>Spielt das nächste <see cref="SeasonModule.Continue"/> den Tag (alle anderen aktiven Manager sind bereit)?</summary>
     public bool IsLastTurnOfDay =>
-        ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
+        Seasons.ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
 
     /// <summary>Neue Bereitschaftsphase: niemand bereit, am Zug ist der erste aktive Manager.</summary>
     public void StartTurns()
@@ -40,7 +40,7 @@ public sealed partial class GameState
     /// Bestätigung des Managers am Zug. Liefert true, wenn der Zug nur weitergegeben wurde (Tag noch nicht spielen),
     /// false, wenn alle aktiven Manager bereit sind und der Tag gespielt werden soll.
     /// </summary>
-    private bool PassTurn()
+    internal bool PassTurn()
     {
         if (IsLastTurnOfDay)
             return false;

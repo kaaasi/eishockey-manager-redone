@@ -118,7 +118,7 @@ public class StrainFieldTests
         var manager = game.Managers[0];
         for (var change = 0; change <= 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -127,7 +127,7 @@ public class StrainFieldTests
                 if (active)
                     foreach (var p in game.Clubs[manager.ClubIndex].Players.Take(3))
                         p.Strain = 60; // aktiver Manager: schont drei Spieler (wie freie Trainingstage)
-                game.Continue();
+                game.Seasons.Continue();
             }
             foreach (var m in game.Managers)
                 Assert.All(game.Clubs[m.ClubIndex].Players,
@@ -139,8 +139,8 @@ public class StrainFieldTests
             Assert.Equal(game.Clubs.SelectMany(c => c.Players).Select(p => p.Strain),
                 loaded.Game!.Clubs.SelectMany(c => c.Players).Select(p => p.Strain));
             if (change < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
     }
 }

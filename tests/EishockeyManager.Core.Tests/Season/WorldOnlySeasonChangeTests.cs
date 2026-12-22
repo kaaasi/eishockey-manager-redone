@@ -52,18 +52,18 @@ public class WorldOnlySeasonChangeTests
         var pool = game.Transfers.TransferMarket.Pool.Select(s => (Slot: s, s.Player.Age)).ToList();
         for (var change = 0; change < 4; change++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             game.National.AutoNominate();
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
-                game.Continue();
+                game.Seasons.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(squad.Select(s => s.Player), club.Players);
             Assert.All(squad, s => Assert.Equal((s.Age, s.ContractYears), (s.Player.Age, s.Player.ContractYears)));
             Assert.All(pool, s => Assert.Equal(s.Age, s.Slot.Player.Age));

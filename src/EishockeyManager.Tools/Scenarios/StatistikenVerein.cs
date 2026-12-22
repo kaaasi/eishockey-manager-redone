@@ -18,11 +18,11 @@ internal static class StatistikenVerein
         d.StartNewGame();
         var game = d.Game;
         Verein(d, "00_spielbeginn");
-        for (var i = 0; i < 3 && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < 3 && game.Seasons.Phase == SeasonPhase.Running; i++)
             d.PlayMatchDay();
         Menu(d);
         Verein(d, "01_spieltag3");
-        for (var i = 0; i < 7 && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < 7 && game.Seasons.Phase == SeasonPhase.Running; i++)
             d.PlayMatchDay();
         Menu(d);
         Verein(d, "02_spieltag10");

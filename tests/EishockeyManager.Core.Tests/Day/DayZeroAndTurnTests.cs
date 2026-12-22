@@ -30,7 +30,7 @@ public sealed class DayZeroAndTurnTests
 
     /// <summary>
     /// Ein neues Spiel steht im ersten Menü schon nach dem Tageswechsel zu Tag 0 (Zähler 1, FILE01: 0x3B7 = 1); der
-    /// Finanztag ist 0. Vorher rot: <see cref="GameState.DayOpened"/> = false, Finanztag −1 (Tageswechsel erst nach dem Menü).
+    /// Finanztag ist 0. Vorher rot: <see cref="SeasonModule.DayOpened"/> = false, Finanztag −1 (Tageswechsel erst nach dem Menü).
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -38,8 +38,8 @@ public sealed class DayZeroAndTurnTests
     public void NewGame_OpensDayZero_BeforeFirstMenu(int seed)
     {
         var game = TestGames.Create(seed);
-        Assert.Equal(0, game.CurrentDay);
-        Assert.True(game.DayOpened);
+        Assert.Equal(0, game.Seasons.CurrentDay);
+        Assert.True(game.Seasons.DayOpened);
         Assert.Equal(0, game.FinanceDay);
     }
 
@@ -64,7 +64,7 @@ public sealed class DayZeroAndTurnTests
     }
 
     /// <summary>
-    /// Saisonwechsel: Nach <see cref="GameState.StartNextSeason"/> ist Tag 0 der neuen Saison geöffnet (Datei 0x565A7 setzt
+    /// Saisonwechsel: Nach <see cref="SeasonModule.StartNextSeason"/> ist Tag 0 der neuen Saison geöffnet (Datei 0x565A7 setzt
     /// den Zähler auf [0x6AF] = 0, der Hauptweg wechselt vor dem ersten Menü auf Zähler 1). Das Zinskonto enthält damit den 1. bis
     /// 10. September (Sommerpause 1.–9., Tag 0 = 10.). Vorher rot: neun Tage, Tag 0 nicht geöffnet.
     /// </summary>
@@ -73,9 +73,9 @@ public sealed class DayZeroAndTurnTests
     {
         var game = TestGames.Create(5);
         TestSeason.PlayRegularSeason(game);
-        while (game.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver))
-            game.Continue();
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        while (game.Seasons.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver))
+            game.Seasons.Continue();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         var manager = game.Managers[0];
         var finance = game.Finance(manager);
         finance.Bank.Savings = 3_000_000;
@@ -83,9 +83,9 @@ public sealed class DayZeroAndTurnTests
         game.Finances.ManagerLoans.Clear();
         manager.Money = 50_000_000;
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
-        Assert.True(game.DayOpened);
+        Assert.True(game.Seasons.DayOpened);
         Assert.Equal(0, game.FinanceDay);
         Assert.Equal(10 * (3_000_000 / 100 * FinanceRules.ThirdsPerMark / 31), finance.InterestAccrualThirds);
     }
@@ -104,7 +104,7 @@ public sealed class DayZeroAndTurnTests
         var game = TwoManagers(7);
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -113,41 +113,41 @@ public sealed class DayZeroAndTurnTests
                     if (active)
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             game = Reload(game);
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
-            Assert.Equal(SeasonPhase.Running, game.Phase);
-            Assert.Equal(0, game.CurrentDay);
-            Assert.True(game.DayOpened);
+            Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
+            Assert.Equal(0, game.Seasons.CurrentDay);
+            Assert.True(game.Seasons.DayOpened);
             Assert.Equal(0, game.FinanceDay);
             foreach (var m in game.Managers)
                 Assert.Equal(SponsorRating.Compute(game, m), game.Finance(m).SponsorRating);
             var saved = SaveGame.Save(game);
             var loaded = Reload(game);
-            Assert.True(loaded.DayOpened);
+            Assert.True(loaded.Seasons.DayOpened);
             Assert.Equal(0, loaded.FinanceDay);
             Assert.Equal(saved, SaveGame.Save(loaded));
             Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
             game = loaded;
 
-            for (var guard = 0; game.CurrentDay == 0; guard++) // Hot-Seat: erst Weitergeben an Manager 1, dann Tag 0 spielen
+            for (var guard = 0; game.Seasons.CurrentDay == 0; guard++) // Hot-Seat: erst Weitergeben an Manager 1, dann Tag 0 spielen
             {
                 Assert.True(guard < 4);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.True(game.DayOpened);
-            Assert.Equal(game.CurrentDay, game.FinanceDay);
+            Assert.True(game.Seasons.DayOpened);
+            Assert.Equal(game.Seasons.CurrentDay, game.FinanceDay);
         }
     }
 
     /// <summary>
     /// Mehrsaisonprobe über den Weg der Oberfläche (SeasonEndSummaryScreen → ContractsScreen): Der Saisonwechsel mit
     /// Verhandlungen (<see cref="TransferModule.StartNextSeasonWithRenewals"/>) lässt Tag 0 geschlossen, weil dessen Tageswechsel offene
-    /// Verhandlungen beendet; erst <see cref="GameState.ReturnToFirstActiveManager"/> nach den Verhandlungen öffnet ihn vor dem
+    /// Verhandlungen beendet; erst <see cref="SeasonModule.ReturnToFirstActiveManager"/> nach den Verhandlungen öffnet ihn vor dem
     /// ersten Menü (Zähler 1, Finanztag 0, Werbebewertung des Tagesabschlusses 0x3F833). 4 Saisonwechsel, passiv und aktiv.
     /// Vorher rot (Mutant: <c>OpenStartDay()</c> in <c>ReturnToFirstActiveManager</c> entfernt): Tag 0 im ersten Menü nicht
     /// geöffnet, Finanztag −1 – der Tageswechsel liefe erst nach dem ersten Menü.
@@ -160,7 +160,7 @@ public sealed class DayZeroAndTurnTests
         var game = TwoManagers(11);
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -169,24 +169,24 @@ public sealed class DayZeroAndTurnTests
                     if (active)
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             game = Reload(game);
 
             game.Transfers.StartNextSeasonWithRenewals();
 
-            Assert.Equal(SeasonPhase.Running, game.Phase);
-            Assert.Equal(0, game.CurrentDay);
-            Assert.False(game.DayOpened);
+            Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
+            Assert.Equal(0, game.Seasons.CurrentDay);
+            Assert.False(game.Seasons.DayOpened);
             Assert.Equal(-1, game.FinanceDay);
             for (var i = 0; i < game.Managers.Count; i++)
-                game.SwitchToRenewalManager(i); // Verhandlungen je Manager; offene enden mit dem Tageswechsel wie „Abbruch“
+                game.Seasons.SwitchToRenewalManager(i); // Verhandlungen je Manager; offene enden mit dem Tageswechsel wie „Abbruch“
 
-            game.ReturnToFirstActiveManager();
+            game.Seasons.ReturnToFirstActiveManager();
 
             Assert.Equal(0, game.CurrentManager);
-            Assert.True(game.DayOpened);
+            Assert.True(game.Seasons.DayOpened);
             Assert.Equal(0, game.FinanceDay);
             foreach (var m in game.Managers)
             {
@@ -195,18 +195,18 @@ public sealed class DayZeroAndTurnTests
             }
             var saved = SaveGame.Save(game);
             var loaded = Reload(game);
-            Assert.True(loaded.DayOpened);
+            Assert.True(loaded.Seasons.DayOpened);
             Assert.Equal(saved, SaveGame.Save(loaded));
             Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
             game = loaded;
 
-            for (var guard = 0; game.CurrentDay == 0; guard++)
+            for (var guard = 0; game.Seasons.CurrentDay == 0; guard++)
             {
                 Assert.True(guard < 4);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.True(game.DayOpened);
-            Assert.Equal(game.CurrentDay, game.FinanceDay);
+            Assert.True(game.Seasons.DayOpened);
+            Assert.Equal(game.Seasons.CurrentDay, game.FinanceDay);
         }
     }
 
@@ -224,13 +224,13 @@ public sealed class DayZeroAndTurnTests
     public void HotSeat_ListChangeRollOfSecondManager_AfterFirstMenu(int seed)
     {
         var game = TwoManagers(seed);
-        for (var guard = 0; guard < 40 && !(game.IsListChangeDay(game.CurrentDay) && game.CurrentManager == 0); guard++)
-            game.Continue();
-        Assert.True(game.IsListChangeDay(game.CurrentDay));
+        for (var guard = 0; guard < 40 && !(game.IsListChangeDay(game.Seasons.CurrentDay) && game.CurrentManager == 0); guard++)
+            game.Seasons.Continue();
+        Assert.True(game.IsListChangeDay(game.Seasons.CurrentDay));
         Assert.Equal(0, game.CurrentManager);
         var probe = Reload(game);
 
-        Assert.Empty(game.Continue()); // Zug an Manager 1
+        Assert.Empty(game.Seasons.Continue()); // Zug an Manager 1
         Assert.Equal(1, game.CurrentManager);
         probe.Transfers.TransferMarket.ListChangeTurn(probe);
         // A533: Nach dem Wurf des Listenwechsels (Datei 0x54E65) beginnt das Menü von
@@ -254,11 +254,11 @@ public sealed class DayZeroAndTurnTests
         var b = Reload(a);
         for (var i = 0; i < 6; i++)
         {
-            a.Continue();
+            a.Seasons.Continue();
             b = Reload(b);
-            b.Continue();
+            b.Seasons.Continue();
         }
-        Assert.Equal(a.CurrentDay, b.CurrentDay);
+        Assert.Equal(a.Seasons.CurrentDay, b.Seasons.CurrentDay);
         Assert.Equal(a.CurrentManager, b.CurrentManager);
         Assert.Equal(a.OriginalRandom.Next(), b.OriginalRandom.Next());
     }
@@ -312,8 +312,8 @@ public sealed class DayZeroAndTurnTests
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
         Assert.Equal(1, BitConverter.ToUInt16(save.Block("03B7"), 0));
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 4711);
-        Assert.Equal(0, game.CurrentDay);
-        Assert.True(game.DayOpened);
+        Assert.Equal(0, game.Seasons.CurrentDay);
+        Assert.True(game.Seasons.DayOpened);
         Assert.Equal(0, game.FinanceDay);
         foreach (var manager in game.Managers)
             Assert.Equal(game.Finance(manager).SponsorRating, SponsorRating.Compute(game, manager));
@@ -342,9 +342,9 @@ public sealed class DayZeroAndTurnTests
         var game = GameState.ImportOriginal(file02, database, 4711);
         var manager = game.Managers[0];
         var target = OriginalImport.Day(file03);
-        for (var guard = 0; guard < 20 && game.CurrentDay < target; guard++)
-            game.Continue();
-        Assert.Equal(target, game.CurrentDay);
+        for (var guard = 0; guard < 20 && game.Seasons.CurrentDay < target; guard++)
+            game.Seasons.Continue();
+        Assert.Equal(target, game.Seasons.CurrentDay);
         var book = game.Finance(manager).Book;
         Assert.Equal(manager.Money - 500_000, book.Current(FinanceCategory.Eintritt));
         Assert.Equal(book.Current(FinanceCategory.Eintritt), book.CurrentTotal);

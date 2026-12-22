@@ -55,9 +55,9 @@ public sealed class OriginalImportNationalFieldsTests(ITestOutputHelper output)
             Assert.True(loaded.Game is not null, $"{Path.GetFileName(path)}: Laden scheitert: {loaded.Error}");
             var second = SaveGame.Save(loaded.Game!);
             Assert.True(first.AsSpan().SequenceEqual(second), $"{Path.GetFileName(path)}: Rundreise verändert den Spielstand");
-            var day = loaded.Game!.CurrentDay;
-            for (var guard = 0; loaded.Game.CurrentDay == day && guard < 100; guard++)
-                loaded.Game.Continue();
+            var day = loaded.Game!.Seasons.CurrentDay;
+            for (var guard = 0; loaded.Game.Seasons.CurrentDay == day && guard < 100; guard++)
+                loaded.Game.Seasons.Continue();
             Assert.Empty(loaded.Game.Squads.ValidatePlayerIdentity());
             rows.Add($"| {Path.GetFileName(path)} | {game.DateText} | {game.National.Mode} | {game.Managers.Count} | stabil | ok |");
         }

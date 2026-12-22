@@ -102,7 +102,7 @@ public static class StrengthTable
             // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder).
             return Of(game.National.NationalTeamValuesOf(club));
         }
-        if (game.IsClubActivelyManaged(club.Index) && club.Lineup.Count > 0)
+        if (game.Seasons.IsClubActivelyManaged(club.Index) && club.Lineup.Count > 0)
             return Of(MatchEngine.LineupTeamValues(club.Lineup));
         var (defense, attack) = MatchEngine.ClubFieldValues(club);
         return ((defense.Condition, defense.Technique, defense.Form), (attack.Condition, attack.Technique, attack.Form));

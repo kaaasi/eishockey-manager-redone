@@ -29,7 +29,7 @@ public class OpponentScheduleButtonTests
     {
         var game = Synthetic();
         while (game.PlayedMatchDays < days) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
-            game.Continue();
+            game.Seasons.Continue();
         return game;
     }
 

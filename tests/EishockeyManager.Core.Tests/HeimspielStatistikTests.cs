@@ -161,7 +161,7 @@ public class HeimspielStatistikTests
         for (var guard = 0; game.Cups.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
         {
             Assert.True(guard < 500, "kein Pokalspiel des Managervereins");
-            game.Continue();
+            game.Seasons.Continue();
         }
         var match = game.Cups.DebCup.Matches.First(m => m.Involves(club.Index));
         Assert.Equal(match.Home == club.Index ? (0, 2) : (2, 0), (match.HomeGoals, match.AwayGoals));
@@ -207,13 +207,13 @@ public class HeimspielStatistikTests
     public void NewSeason_ResetsStatistics()
     {
         var (game, me, club) = Game();
-        while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+        while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
         {
             me.Money = 10_000_000;
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.True(game.Finance(me).HomeStatistics.Games > 0);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(0, game.Finance(me).HomeStatistics.Games);
         Assert.Equal(StadiumStatistics.InitialMinimum, game.Finance(me).HomeStatistics.Minimum);
     }
@@ -258,7 +258,7 @@ public class HeimspielStatistikTests
             var unassigned = new Dictionary<Manager, long> { [passive] = 0, [active] = 0 };
             var messagesBefore = game.Managers.ToDictionary(m => m, Messages);
 
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -273,7 +273,7 @@ public class HeimspielStatistikTests
                 if (reduce)
                     TestSeason.PlayMatchDay(game);
                 else
-                    game.Continue();
+                    game.Seasons.Continue();
                 MessageLog.For(game).Collect(game);
                 // Der Tageslauf heilt Verletzte (0x7C12) vor der Prüfung 0x36DC5 desselben
                 // Tages; ein vorher nicht spielfähiger Verein kann am Spieltag wieder spielen. Mit dem geänderten
@@ -335,7 +335,7 @@ public class HeimspielStatistikTests
                 Assert.Equal(0, game.Finance(passive).Book.Current(FinanceCategory.Eintritt));
             }
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(game.Managers, m => Assert.Equal(0, game.Finance(m).HomeStatistics.Games));
         }
         Assert.Equal(firstSeason + 4, game.Season);
@@ -376,7 +376,7 @@ public class HeimspielStatistikTests
         while (!game.RegularSeasonOver)
         {
             me.Money = 10_000_000;
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         var stats = game.Finance(me).HomeStatistics;

@@ -136,7 +136,7 @@ public class SeasonEndEventSymbolsScreenTests
     public void Icons_YouthJoinedEvents_Symbol9Last()
     {
         var (_, game) = AtSeasonEndSummary();
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var plain = record.Managers[0] with
         {
             Events = record.Managers[0].Events.Where(e => e != SeasonEvent.YouthJoined).ToList(),
@@ -159,7 +159,7 @@ public class SeasonEndEventSymbolsScreenTests
     public void SummaryWindow_DrawsYouthJoinedFromCore()
     {
         var (d, game) = AtSeasonEndSummary();
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var result = record.Managers[0];
         var managers = (IList<ManagerSeasonResult>)record.Managers;
         managers[0] = result with { Events = [.. result.Events.Where(e => e != SeasonEvent.YouthJoined), SeasonEvent.YouthJoined] };
@@ -178,7 +178,7 @@ public class SeasonEndEventSymbolsScreenTests
     public void SummaryWindow_DrawsFramedSymbolsOnGrid()
     {
         var (d, game) = AtSeasonEndSummary();
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var result = record.Managers[0];
         // Mindestens ein Symbol: Verein auf Platz 1 der 1. Liga (Statusbit 6, Symbol 8).
         var tables = (IDictionary<League, IReadOnlyList<int>>)record.FinalTables;
@@ -199,7 +199,7 @@ public class SeasonEndEventSymbolsScreenTests
     private static ContractsScreen SeasonEndContracts(ScreenDriver d, GameState game)
     {
         var menu = new MainMenuScreen(d.Host);
-        foreach (var m in game.ActiveManagers)
+        foreach (var m in game.Seasons.ActiveManagers)
             game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 1;
         game.Transfers.StartNextSeasonWithRenewals();
         var screen = Assert.IsType<ContractsScreen>(ContractsScreen.ForSeasonEnd(d.Host, () => menu));

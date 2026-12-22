@@ -23,12 +23,12 @@ public class KaderVertragsloseTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -51,7 +51,7 @@ public class KaderVertragsloseTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         player.ContractYears = 1;
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(player, club.Players);
         AssertLost(game, player);
         AssertNoFreeAgentListed(game);
@@ -65,7 +65,7 @@ public class KaderVertragsloseTests
         for (var i = 0; i < 4; i++)
         {
             LifecycleRegressionTests.FinishSeason(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         AssertLost(game, player);
     }
@@ -99,7 +99,7 @@ public class KaderVertragsloseTests
         foreach (var manager in game.Managers)
             foreach (var p in game.Transfers.PendingRenewals(manager).ToList())
                 game.Transfers.CancelRenewal(manager, p);
-        Assert.Equal(0, game.CurrentDay);
+        Assert.Equal(0, game.Seasons.CurrentDay);
         var expected = Import("FILE46.HOK", 4711).Transfers.TransferMarket.Listings.Select(l => l.Player.Name).Order().ToList();
         Assert.Equal(expected, game.Transfers.TransferMarket.Listings.Select(l => l.Player.Name).Order());
         Assert.DoesNotContain(club.Players, p => p.Name == "KJELLBERG");
@@ -119,7 +119,7 @@ public class KaderVertragsloseTests
         var slot = game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, kjellberg));
         Assert.Equal(196, slot.Index);
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         AssertLost(game, kjellberg);
         var raw46 = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE46.HOK")));
         var entry = OriginalImport.PoolEntry(raw46, 196);
@@ -150,12 +150,12 @@ public class KaderVertragsloseTests
         var departed = new HashSet<Player>();
         for (var season = 0; season < 4; season++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                     game.National.AutoNominate();
-                game.Continue();
+                game.Seasons.Continue();
                 AssertNoFreeAgentListed(game);
             }
             var before = club.Players.Where(p => p.Loan is null).ToList(); // Leihe vom Markt endet frei (A115, VALLIERE)

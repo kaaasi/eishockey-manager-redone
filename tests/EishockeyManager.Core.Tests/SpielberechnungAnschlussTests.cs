@@ -134,7 +134,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         Assert.NotNull(capped);
         capped.Caps = 3;
         Assert.True(AllPlayers(game).Sum(p => p.Goals) > 0);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.All(AllPlayers(game), p =>
             Assert.Equal(0, p.Games + p.Goals + p.Assists + p.Penalties2 + p.Penalties5 + p.GoalsAgainst + p.GoalieMinutes));
         Assert.Equal(3, capped.Caps);

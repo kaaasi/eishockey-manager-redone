@@ -103,7 +103,7 @@ public class SponsorTests
         // Der Europapokal ist bei den Werbeangeboten schon ausgelost ([ORIGINAL] Datei 0x298B1 vor
         // der Managerschleife mit 0x2A03B), der DEB-Pokal noch nicht (Datei 0x43A8C) – Kopie nur ohne DEB-Pokal (vorher ohne alle
         // Wettbewerbe: 67; Rückschaltprobe: alter Code + dieser Test → rot, 67 ≠ 70).
-        start.Competitions.RemoveAll(c => c is DebCup);
+        start.Seasons.Competitions.RemoveAll(c => c is DebCup);
         var rating = SponsorRating.Compute(start, start.ActiveManager, new MinRandom());
         Assert.Equal(rating, SponsorRating.Compute(start, start.ActiveManager, new MaxRandom()));
         // Vorher wich die Bewertung von Tag 0 ab (67 → 70), weil erst sie den Europapokal sah; jetzt sieht ihn schon die

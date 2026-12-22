@@ -18,7 +18,7 @@ public class CupsDebDrawNextRoundTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var deb = game.Cups.DebCup!;
         for (var guard = 0; deb.Rounds.Count < 2 && guard < 400; guard++)
-            game.Continue();
+            game.Seasons.Continue();
         Assert.Equal(2, deb.Rounds.Count);
 
         // Zustand vor der Auslosung der zweiten Runde herstellen: die Runde 2 des Pokals verwerfen, Strom auf einen bekannten Stand setzen.

@@ -24,7 +24,7 @@ public interface ILiveMatchDriver
 /// <item>[ORIGINAL] Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- und WM-Termine:
 ///   <see cref="PlayDate"/> rechnet je Minute alle Paarungen des Termins mit Minutenweg (Pokalzeilen Datei 0x380D0–0x3853E, je
 ///   Zeile in Paarungsreihenfolge); mehrere Managerpaarungen eines Termins laufen gleichzeitig.</item>
-/// <item>Zeit vergeht weiter nur über <see cref="GameState.Continue"/>: Der Treiber wird innerhalb dieses Aufrufs gerufen.</item>
+/// <item>Zeit vergeht weiter nur über <see cref="SeasonModule.Continue"/>: Der Treiber wird innerhalb dieses Aufrufs gerufen.</item>
 /// </list>
 /// </summary>
 public static partial class MatchEngine
@@ -175,7 +175,7 @@ public sealed partial class MatchModule
     internal static List<SeasonStep>? runningSteps;
 
     /// <summary>
-    /// Schritte, die der auf diesem Thread laufende <see cref="GameState.Continue"/>-Aufruf bisher gesammelt hat;
+    /// Schritte, die der auf diesem Thread laufende <see cref="SeasonModule.Continue"/>-Aufruf bisher gesammelt hat;
     /// außerhalb des Aufrufs leer. Hält der Spielkern an einer Managerpaarung (<see cref="ILiveMatchDriver.Run"/>, auf
     /// demselben Thread), zeigt die Oberfläche diese Schritte vor dem Live-Bildschirm – in derselben Reihenfolge wie ohne
     /// Live-Spiel (z. B. das Banner „Play-Off / Aufstiegsrunden“ vor dem ersten Play-off-Spiel). Kein Spielzustand.

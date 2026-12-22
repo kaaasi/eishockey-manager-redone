@@ -32,10 +32,10 @@ public class HealingAutoLineupTickTests
         for (var guard = 0; healingTicks < 2; guard++)
         {
             Assert.True(guard < 200, "kein Heiltag erreicht");
-            var from = game.CurrentDay;
-            game.Continue();
+            var from = game.Seasons.CurrentDay;
+            game.Seasons.Continue();
             Assert.Contains(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p); // Vorbedingung: noch gelistet
-            healingTicks += DaysBetween(from, game.CurrentDay)
+            healingTicks += DaysBetween(from, game.Seasons.CurrentDay)
                 .Count(d => GameState.IsDailyRunDay(d) && PlayerInjuries.IsHealingDay(DayCounter.Of(d)));
         }
         Assert.Equal(3 - healingTicks, p.InjuredGames);

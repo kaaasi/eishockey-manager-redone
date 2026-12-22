@@ -219,9 +219,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         Assert.True(exported.ChecksumsValid);
         var again = GameState.ImportOriginal(exported, database, Seed);
-        Assert.Equal(game.CurrentDay, again.CurrentDay);
+        Assert.Equal(game.Seasons.CurrentDay, again.Seasons.CurrentDay);
         Assert.Equal(game.LoadCounterOffset + 1, again.LoadCounterOffset);
-        Assert.Equal(game.Counter(game.CurrentDay) + 1, again.Counter(again.CurrentDay));
+        Assert.Equal(game.Counter(game.Seasons.CurrentDay) + 1, again.Counter(again.Seasons.CurrentDay));
         Assert.Equal(game.FinanceDay + 1, again.FinanceDay);
     }
 
@@ -451,18 +451,18 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             TestSeason.PlayRegularSeason(game);
             AssertSecondRoundTrip(game, raw, database, $"Saison {season}, Ende der Hauptrunde");
             var checkpoints = new[] { SeasonCalendar.DaysOf(DayEvents.Playoffs)[6], SeasonCalendar.ClubSeasonEnd + 6 };
-            for (var guard = 0; game.Season == season && !game.IsGameOver; guard++)
+            for (var guard = 0; game.Season == season && !game.Seasons.IsGameOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonwechsel bleibt hängen.");
-                if (game.Phase == SeasonPhase.SeasonOver)
+                if (game.Seasons.Phase == SeasonPhase.SeasonOver)
                 {
-                    game.StartNextSeason();
+                    game.Seasons.StartNextSeason();
                     continue;
                 }
-                var day = game.CurrentDay;
-                game.Continue();
-                if (game.Season == season && checkpoints.Any(c => day < c && c <= game.CurrentDay))
-                    AssertSecondRoundTrip(game, raw, database, $"Saison {season}, Tag {game.CurrentDay}");
+                var day = game.Seasons.CurrentDay;
+                game.Seasons.Continue();
+                if (game.Season == season && checkpoints.Any(c => day < c && c <= game.Seasons.CurrentDay))
+                    AssertSecondRoundTrip(game, raw, database, $"Saison {season}, Tag {game.Seasons.CurrentDay}");
             }
             Assert.Equal(season + 1, game.Season);
             AssertSecondRoundTrip(game, raw, database, $"Saison {season + 1}, Saisonstart");
@@ -482,13 +482,13 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         var game = OriginalExportTests.NewGameForExport(database);
         var manager = game.Managers[0];
         TestSeason.PlayRegularSeason(game);
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende bleibt aus.");
-            game.Continue();
+            game.Seasons.Continue();
         }
         game.Finances.NotifyUndated(manager, "Verletzung außerhalb des Spieles:", "Test Spieler");
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         game.Finances.NotifyUndated(manager, "Neue Saison:", "Beginn");
         Assert.True(game.Finance(manager).Inbox.Count >= 2);
         AssertSecondRoundTrip(game, raw, database, "Nachrichten über den Saisonwechsel");
@@ -502,7 +502,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     {
         // Ab der zweiten Saison: Titel der Vorsaison (0x387, 0xD0E6, 0x388) und die Startordnung der Tabelle (Platzliste der Vorsaison,
         // LeagueTable.SuccessorOrder) kommen aus History, die der Import leer lässt (Feldkarte GameState.History N).
-        if (game.History.Count > 0 && (block is "0387" or "D0E6" or "0388" || (block == "5CCB" && game.PlayedMatchDays == 0)))
+        if (game.Seasons.History.Count > 0 && (block is "0387" or "D0E6" or "0388" || (block == "5CCB" && game.PlayedMatchDays == 0)))
             return true;
         if (block != "5DC3" || offset % OriginalSaveGame.SquadSlotLength != 0x0A)
             return false;

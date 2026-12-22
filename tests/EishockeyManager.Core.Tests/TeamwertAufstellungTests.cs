@@ -295,7 +295,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         var first = game.Season;
         RngTwinProbeTests.Run(game, active, afterStep: g =>
         {
-            foreach (var manager in g.ActiveManagers)
+            foreach (var manager in g.Seasons.ActiveManagers)
             {
                 var club = g.Clubs[manager.ClubIndex];
                 if (club.Players.Count == 0)

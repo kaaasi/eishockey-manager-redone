@@ -18,7 +18,7 @@ namespace EishockeyManager.Core;
 /// zeigt im Fenster „Ereignisse“ Symbol 0 (Tabelle DGROUP 0x4B2E); auf die Prämien wirkt es nicht (Datei 0x270A8–0x270B2 prüft
 /// nur Bit 0x01 und 0x02). docs/archiv/analyse/re-saisonwechsel.md §2.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>Grenze des Zwangsabstiegs in Drittel-DM (em.exe rechnet in Drittel): −2.000.000 Drittel = −666.666,67 DM.</summary>
     public const long ForcedRelegationLimitThirds = -2_000_000;
@@ -126,15 +126,15 @@ public sealed partial class GameState
     }
 
     /// <summary>Auf- und Absteiger einer Aufstiegsrunde in den Saisonrückblick eintragen (ersetzt frühere Einträge der Gruppe).</summary>
-    private void RecordRelegationGroup(SeasonRecord record, RelegationGroup group, IReadOnlyList<int> places)
+    internal void RecordRelegationGroup(SeasonRecord record, RelegationGroup group, IReadOnlyList<int> places)
     {
-        var (promoted, relegated) = RelegationExchange(places, c => Clubs[c].League == group.Upper);
+        var (promoted, relegated) = RelegationExchange(places, c => _game.Clubs[c].League == group.Upper);
         record.PromotedInto[group.Upper].Clear();
         record.PromotedInto[group.Upper].AddRange(promoted);
         record.RelegatedInto[group.Lower].Clear();
         record.RelegatedInto[group.Lower].AddRange(relegated);
         record.InnerMoves.RemoveAll(m => m.Lower == group.Lower);
-        record.InnerMoves.AddRange(InnerMoves(places, c => Clubs[c].League == group.Upper).Select(m => new InnerMove(group.Lower, m.Slot, m.Club)));
+        record.InnerMoves.AddRange(InnerMoves(places, c => _game.Clubs[c].League == group.Upper).Select(m => new InnerMove(group.Lower, m.Slot, m.Club)));
     }
 
     /// <summary>
@@ -150,23 +150,23 @@ public sealed partial class GameState
     private HashSet<int> ApplyForcedRelegation(SeasonRecord record)
     {
         var forced = new HashSet<int>();
-        if (National.WorldOnly)
+        if (_game.National.WorldOnly)
             return forced;
-        var tables = RelegationGroups.ToDictionary(g => g.Upper, g => g.Table(Clubs).Select(r => r.Club.Index).ToArray());
+        var tables = RelegationGroups.ToDictionary(g => g.Upper, g => g.Table(_game.Clubs).Select(r => r.Club.Index).ToArray());
         var counts = new Dictionary<League, int>();
-        for (var i = 0; i < Managers.Count; i++)
+        for (var i = 0; i < _game.Managers.Count; i++)
         {
-            var manager = Managers[i];
+            var manager = _game.Managers[i];
             var club = manager.ClubIndex;
             if (manager.Dismissed || !BelowForcedRelegationLimit(manager.Money) || ExemptFromForcedRelegation(record, club))
                 continue;
-            if (Clubs[club].League is not { } league || league == League.Oberliga || !tables.TryGetValue(league, out var places))
+            if (_game.Clubs[club].League is not { } league || league == League.Oberliga || !tables.TryGetValue(league, out var places))
                 continue;
             var count = counts.GetValueOrDefault(league);
             if (count >= MaxForcedRelegationsPerLeague)
                 continue;
             forced.Add(i);
-            InsertForcedRelegation(places, count, club, c => Clubs[c].League == league);
+            InsertForcedRelegation(places, count, club, c => _game.Clubs[c].League == league);
             counts[league] = count + 1;
         }
         // [ORIGINAL] em.exe leert am 29. April alle Auf-/Absteigerlisten (Datei 0x560EB–0x5612E) und füllt sie im Austausch
@@ -179,7 +179,7 @@ public sealed partial class GameState
             foreach (var group in RelegationGroups.Where(g => tables.ContainsKey(g.Upper)))
                 RecordRelegationGroup(record, group, tables[group.Upper]);
         if (tables.TryGetValue(League.Bundesliga, out var upperPlaces))
-            ResolveDoubleMoves(record, upperPlaces, c => Clubs[c].League == League.Bundesliga);
+            ResolveDoubleMoves(record, upperPlaces, c => _game.Clubs[c].League == League.Bundesliga);
         return forced;
     }
 

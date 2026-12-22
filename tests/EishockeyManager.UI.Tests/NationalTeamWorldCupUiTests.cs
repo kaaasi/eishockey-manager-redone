@@ -31,7 +31,7 @@ public class NationalTeamWorldCupUiTests
             Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -63,7 +63,7 @@ public class NationalTeamWorldCupUiTests
         d.Host.Show(menu);
         d.Frame();
         var before = StateFingerprint.Of(game);
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
 
         d.Click(290, 50); // Vereinslogo = Tag weiter
         Assert.Equal(warning, menu.CoachMessage is not null);
@@ -76,12 +76,12 @@ public class NationalTeamWorldCupUiTests
         {
             // A028: Der Bundestrainer ist an jedem WM-Tag am Zug, auch wenn Deutschland nicht
             // spielt („Spielfrei“); dann gibt es keine Spiele zu zeigen und das Menü kommt sofort wieder – geprüft wird der Tag.
-            Assert.True(game.CurrentDay > day);
+            Assert.True(game.Seasons.CurrentDay > day);
             // Halt am nächsten WM-Tag, ob Deutschland spielt oder nicht (A028) – vorher blieb der Zweig auch
             // mit der alten Regel „nur an Spieltagen Deutschlands“ grün.
             var next = Enumerable.Range(day + 1, SeasonCalendar.SeasonEnd - day)
                 .First(t => SeasonCalendar.Events(t).HasFlag(DayEvents.WorldCup));
-            Assert.Equal(next, game.CurrentDay);
+            Assert.Equal(next, game.Seasons.CurrentDay);
 
             // Der nächste WM-Tag ist hier ein Spieltag Deutschlands; die Zeile darüber bliebe auch mit der alten
             // Regel grün. Deshalb den Zug des Bundestrainers selbst prüfen: am Spieltag Deutschlands und am ersten WM-Tag, an dem
@@ -90,27 +90,27 @@ public class NationalTeamWorldCupUiTests
             // ebenso die Umkehrung „… is null“ (kein Zug am Spieltag Deutschlands). A028 deckt auch
             // NationalteamRunde13Teil2Tests.A028_CoachHaltsOnEveryWorldCupDay.
             var nation = coach.Nation;
-            bool FreeWorldCupDay(int t) => SeasonCalendar.Events(t).HasFlag(DayEvents.WorldCup) && game.MatchOn(t, nation) is null;
+            bool FreeWorldCupDay(int t) => SeasonCalendar.Events(t).HasFlag(DayEvents.WorldCup) && game.Seasons.MatchOn(t, nation) is null;
             void AssertCoachTurnToday()
             {
-                var today = game.CurrentDay;
-                for (var guard = 0; !game.National.NationalTurn && game.CurrentDay == today; guard++)
+                var today = game.Seasons.CurrentDay;
+                for (var guard = 0; !game.National.NationalTurn && game.Seasons.CurrentDay == today; guard++)
                 {
                     Assert.True(guard < 10, "Zug des Bundestrainers bleibt aus");
-                    game.Continue(); // Züge der Vereinsmanager an diesem Tag
+                    game.Seasons.Continue(); // Züge der Vereinsmanager an diesem Tag
                 }
                 Assert.True(game.National.NationalTurn, $"Bundestrainer am WM-Tag {today} nicht am Zug");
-                Assert.Equal(today, game.CurrentDay);
+                Assert.Equal(today, game.Seasons.CurrentDay);
             }
-            Assert.NotNull(game.MatchOn(next, nation));
+            Assert.NotNull(game.Seasons.MatchOn(next, nation));
             AssertCoachTurnToday();
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver && !FreeWorldCupDay(game.CurrentDay); guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver && !FreeWorldCupDay(game.Seasons.CurrentDay); guard++)
             {
                 Assert.True(guard < 200, "kein spielfreier WM-Tag erreicht");
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase); // WM nach der Vereinssaison
-            Assert.True(FreeWorldCupDay(game.CurrentDay), $"Tag {game.CurrentDay} ist kein spielfreier WM-Tag");
+            Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase); // WM nach der Vereinssaison
+            Assert.True(FreeWorldCupDay(game.Seasons.CurrentDay), $"Tag {game.Seasons.CurrentDay} ist kein spielfreier WM-Tag");
             AssertCoachTurnToday();
         }
     }

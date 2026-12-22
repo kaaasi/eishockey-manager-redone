@@ -7,7 +7,7 @@ namespace EishockeyManager.UI.Screens.Live;
 /// Live-Bildschirm (<c>docs/archiv/analyse/re-livespiel.md</c> §1, §4, §5, §15): Aufbau 0x5353C,
 /// Anzeigetafel 0x52BD6 je Reihe, Spieluhr 0x51E90, Lampe und Reporter 0x52520. Der Bildschirm treibt die Minuten nur über
 /// den Minutenschritt des Spielkerns (<see cref="LiveSession.Step"/> → <see cref="LiveMatchDay.Step"/>); Zeit vergeht damit
-/// innerhalb von <see cref="GameState.Continue"/>, das auf dem Thread der Sitzung wartet.
+/// innerhalb von <see cref="SeasonModule.Continue"/>, das auf dem Thread der Sitzung wartet.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Ablauf je Minute (Datei 0x37C6B–0x37CBD, <see cref="LiveClock.Minute"/>): Uhr auf die Minute, Zwinkern
 ///   und Pause, dann die Rechnung der Minute (Reporter-Meldungen der Chancen und Strafen), am Minutenende die Anzeigetafel.
@@ -802,7 +802,7 @@ public sealed class LiveMatchScreen : Screen
             for (var side = 0; side < 2; side++)
             {
                 var club = side == 0 ? match.Home : match.Away;
-                if (game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index) is { } manager)
+                if (game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index) is { } manager)
                     s.Blit(a.Image(0), new Rect(manager.Head % 3 * 41, manager.Head / 3 * 41, 38, 38), CrestX(side), y);
                 else
                     Widgets.Logo(s, a, club.LogoGraphic, CrestX(side), y);

@@ -70,14 +70,14 @@ public class PlayerAnnouncementsTests
         return (game, game.Clubs[game.ActiveManager.ClubIndex]);
     }
 
-    /// <summary>Zeitleiste bis mindestens Tag <paramref name="day"/> (<see cref="GameState.Continue"/>).</summary>
+    /// <summary>Zeitleiste bis mindestens Tag <paramref name="day"/> (<see cref="SeasonModule.Continue"/>).</summary>
     private static void Days(GameState game, int day)
     {
-        while (game.CurrentDay < day && game.Phase == SeasonPhase.Running)
+        while (game.Seasons.CurrentDay < day && game.Seasons.Phase == SeasonPhase.Running)
         {
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
         }
     }
@@ -98,7 +98,7 @@ public class PlayerAnnouncementsTests
         (old.Age, old.ContractYears, old.Condition, old.Technique) = (40, 3, 50, 50);
         (young.Age, young.ContractYears) = (35, 1);
         Days(game, 30);
-        Assert.InRange(game.CurrentDay, 30, 40);
+        Assert.InRange(game.Seasons.CurrentDay, 30, 40);
         Assert.Equal(ContractNotice.Retiring, old.Notice);
         Assert.NotEqual(ContractNotice.Retiring, young.Notice);
         Assert.Contains(MessageLog.For(game).All, m =>
@@ -120,11 +120,11 @@ public class PlayerAnnouncementsTests
         foreach (var other in club.Players.Where(x => x != p))
             other.ContractYears = 3;
         SeasonHelper.PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Contains(p, club.Players);
         Assert.Equal((1, ContractNotice.Retiring), (p.ContractYears, p.Notice));
         SeasonHelper.PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(p, club.Players);
         Assert.Contains(p, game.Transfers.RetiredPlayers);
     }
@@ -204,12 +204,12 @@ internal static class SeasonHelper
 {
     internal static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
-            game.Continue();
+            game.Seasons.Continue();
             MessageLog.For(game).Collect(game);
         }
     }

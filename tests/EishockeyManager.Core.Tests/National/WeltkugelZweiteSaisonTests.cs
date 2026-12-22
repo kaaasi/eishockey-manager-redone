@@ -27,8 +27,8 @@ public sealed class WeltkugelZweiteSaisonTests
         for (var guard = 0; session.Game.Season == season; guard++)
         {
             Assert.True(guard < 50, "Saisonwechsel nicht erreicht");
-            if (session.Game.Phase == SeasonPhase.SeasonOver)
-                session.Do(g => g.StartNextSeason());
+            if (session.Game.Seasons.Phase == SeasonPhase.SeasonOver)
+                session.Do(g => g.Seasons.StartNextSeason());
             else
                 session.Continue();
         }
@@ -47,7 +47,7 @@ public sealed class WeltkugelZweiteSaisonTests
 
         PlayToNextWorldCup(session);
 
-        Assert.Equal(NationalModule.FirstWorldCupDay, session.Game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, session.Game.Seasons.CurrentDay);
         Assert.Empty(session.Game.National.NationalCoach!.Squad);
         Assert.Equal(DayRequest.WorldCupSquadTooSmall, session.RequestDay());
     }
@@ -105,7 +105,7 @@ public sealed class WeltkugelZweiteSaisonTests
         session.Continue();
 
         // AUTO08: Index 217 → 219 (Montag, 16.04.1995), Konto unverändert.
-        Assert.Equal(NationalModule.FirstWorldCupDay + 2, session.Game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay + 2, session.Game.Seasons.CurrentDay);
         Assert.Equal(account, session.Game.National.NationalAccount);
     }
 
@@ -187,7 +187,7 @@ public sealed class WeltkugelZweiteSaisonTests
     public void EmsMehrmalsLaden_KontoUnveraendert()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Equal(1, Budgets(game)); // die Ernennung selbst bucht
         for (var load = 0; load < 3; load++)
         {
@@ -208,7 +208,7 @@ public sealed class WeltkugelZweiteSaisonTests
         Assert.Null(game.National.NationalCoach);
         Assert.Equal(0, game.National.NationalAccount);
 
-        game.Continue();
+        game.Seasons.Continue();
 
         Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(NationalCoach.FirstBudget, game.National.NationalAccount);
@@ -292,12 +292,12 @@ public sealed class WeltkugelZweiteSaisonTests
 
     private static void PlayPastMarkerDay(GameState game)
     {
-        for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
+        for (var guard = 0; game.Seasons.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
         {
             Assert.True(guard < 20, "Markierungstag nicht verlassen");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -310,7 +310,7 @@ public sealed class WeltkugelZweiteSaisonTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Options.ShowWorldCup = false;
-        game.Continue();
+        game.Seasons.Continue();
         Assert.False(game.WorldCupOptionBackup);
         game.SetWatchMode(game.Clubs[NationalTeams.Germany], evict: false, GameState.WatchOff);
 
@@ -327,7 +327,7 @@ public sealed class WeltkugelZweiteSaisonTests
     public void Ruecksprung_BuchtKeinenEtat()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         var session = new GameSession(game);
         Assert.Throws<InvalidOperationException>(() => session.Do(_ => throw new InvalidOperationException("Abbruch")));
         Assert.Equal(1, session.Rollbacks);
@@ -350,7 +350,7 @@ public sealed class WeltkugelZweiteSaisonTests
         for (var change = 0; change <= 4; change++)
         {
             var game = session.Game;
-            Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+            Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
             Assert.Empty(game.National.NationalCoach!.Squad);
             var budget = game.National.NationalBudget;
             Assert.Equal(budget, game.National.NationalBookings[^1].Amount);
@@ -368,7 +368,7 @@ public sealed class WeltkugelZweiteSaisonTests
             if (change < 4)
                 PlayToNextWorldCup(session);
         }
-        Assert.Equal(4, session.Game.History.Count);
+        Assert.Equal(4, session.Game.Seasons.History.Count);
         Assert.Equal(session.Game.National.NationalAccount, session.Game.National.NationalBookings.Sum(b => b.Amount));
     }
 }

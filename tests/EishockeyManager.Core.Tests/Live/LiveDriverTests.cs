@@ -58,9 +58,9 @@ public sealed class LiveDriverTests
             var driver = new StepDriver();
             for (var i = 0; i < 6; i++)
             {
-                a.Continue();
+                a.Seasons.Continue();
                 using (MatchEngine.UseLiveDriver(driver))
-                    b.Continue();
+                    b.Seasons.Continue();
                 Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
             }
             Assert.NotEmpty(driver.Runs);
@@ -81,7 +81,7 @@ public sealed class LiveDriverTests
             Assert.Same(driver, MatchEngine.LiveDriver);
         Assert.Null(MatchEngine.LiveDriver);
         var game = NewGame(1);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Empty(driver.Runs);
     }
 
@@ -97,7 +97,7 @@ public sealed class LiveDriverTests
         {
             var a = NewGame(seed);
             var b = NewGame(seed);
-            a.Continue();
+            a.Seasons.Continue();
             var driver = new StepDriver(day =>
             {
                 if (day.Matches[0].TeamOf(ManagedClub) is { } team)
@@ -107,7 +107,7 @@ public sealed class LiveDriverTests
                 }
             });
             using (MatchEngine.UseLiveDriver(driver))
-                b.Continue();
+                b.Seasons.Continue();
             Assert.NotEmpty(driver.Runs);
             differs = !SaveGame.Save(a).AsSpan().SequenceEqual(SaveGame.Save(b));
         }

@@ -54,7 +54,7 @@ public class TagestaktHauptwegTests
     {
         var day = game.FinanceDay;
         for (var guard = 0; guard < 10 && game.FinanceDay == day; guard++)
-            game.Continue();
+            game.Seasons.Continue();
     }
 
     /// <summary>
@@ -119,7 +119,7 @@ public class TagestaktHauptwegTests
                 l.Player.Strain = 120;
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
             var from = game.FinanceDay;
-            game.Continue();
+            game.Seasons.Continue();
             if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)))
                 continue;
             var ticks = Ticks(from, game.FinanceDay).Length;
@@ -177,7 +177,7 @@ public class TagestaktHauptwegTests
         // Verfall steht in der ersten Schleife von 0x07169 je Markt-Platz (Datei 0x07215–0x0726A,
         // GameState.DailyRunMarket), nicht mehr im Angebotsteil CatchUpManagerDay.
         for (var i = 0; i < 100 && game.Transfers.TransferMarket.Bids.Contains(bid0); i++)
-            game.DailyRunMarket(game.CurrentDay, m0);
+            game.DailyRunMarket(game.Seasons.CurrentDay, m0);
         Assert.DoesNotContain(bid0, game.Transfers.TransferMarket.Bids);
     }
 
@@ -214,14 +214,14 @@ public class TagestaktHauptwegTests
                 TopUp(game);
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                     game.National.AutoNominate();
-                game.Continue();
+                game.Seasons.Continue();
             }
-            for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
+            for (var guard = 0; game.Seasons.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
             {
                 Assert.True(guard < 20, "Tag 216 nicht verlassen");
                 Step();
             }
-            Assert.True(game.CurrentDay < SeasonCalendar.SeasonEnd);
+            Assert.True(game.Seasons.CurrentDay < SeasonCalendar.SeasonEnd);
             var (m0, m1) = (game.Managers[0], game.Managers[1]);
             var p0 = Listable(game.Clubs[m0.ClubIndex]);
             var p1 = Listable(game.Clubs[m1.ClubIndex]);
@@ -232,7 +232,7 @@ public class TagestaktHauptwegTests
             foreach (var p in game.Clubs[m1.ClubIndex].Players)
                 p.NegotiationLock = 50;
             var squad1 = game.Clubs[m1.ClubIndex].Players.ToDictionary(p => p, p => (p.Notice, p.NegotiationLock, p.UnsolicitedOffer));
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 200, "Saisonende nicht erreicht");
                 Step();
@@ -268,14 +268,14 @@ public class TagestaktHauptwegTests
                 var club = game.Clubs[game.Managers[0].ClubIndex];
                 Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.Managers[0], Listable(club)));
             }
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 TopUp(game);
                 if (active)
                     foreach (var m in game.Managers)
                         TestSeason.KeepSquad(game, m, extendExpired: true);
-                game.Continue();
+                game.Seasons.Continue();
             }
             for (var i = 0; i < game.Managers.Count; i++)
                 Assert.Equal(-ticks * costs[i], game.Finance(game.Managers[i]).Book.Current(FinanceCategory.Training));
@@ -285,7 +285,7 @@ public class TagestaktHauptwegTests
             Assert.Equal(saved, SaveGame.Save(loaded.Game!));
             game = loaded.Game!;
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 
@@ -315,7 +315,7 @@ public class TagestaktHauptwegTests
         {
             Assert.True(guard < 200, "Tag 100 nicht erreicht");
             me.Money = Math.Max(me.Money, 100_000_000);
-            game.Continue();
+            game.Seasons.Continue();
             var builds = Enumerable.Range(start + 1, game.FinanceDay - start).Count(e => DayCounter.Of(e) % 7 == 0);
             Assert.Equal(weeks - builds, stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Verkehrsanbindung));
         }

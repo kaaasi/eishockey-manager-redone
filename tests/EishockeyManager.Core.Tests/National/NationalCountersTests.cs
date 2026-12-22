@@ -13,7 +13,7 @@ public class NationalCountersTests
     public void Friendly_CreditsTheNationalLineup()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         var lineup = coach.Lineup();
@@ -38,7 +38,7 @@ public class NationalCountersTests
     public void WorldCup_CreditsTheNationalLineupWithoutGoalieCounters()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         // [ORIGINAL] Der WM-Lauf rechnet über 0x36B5D mit Ligamaske 0 ab (Datei 0x30F58–0x30F65): Torhüterminuten zählt 0x874D nur
@@ -50,7 +50,7 @@ public class NationalCountersTests
         var sources = lineup.Select(coach.SourceOf).ToList();
         var before = (keeper.GoalieMinutes, keeper.GoalsAgainst, keeperSlot.GoalieMinutes, keeperSlot.GoalsAgainst);
         for (var guard = 0; keeperSlot.EuropeGames == 0 && guard < 400 && game.National.NationalCoach is not null; guard++)
-            game.Continue();
+            game.Seasons.Continue();
         Assert.True(keeperSlot.EuropeGames > 0, "WM-Spiel des Bundestrainers nicht erreicht");
         Assert.Equal(before, (keeper.GoalieMinutes, keeper.GoalsAgainst, keeperSlot.GoalieMinutes, keeperSlot.GoalsAgainst));
         // A628: [ORIGINAL] Spiele der WM bucht 0x544C0 am Kaderplatz des Satzes 5 (Datei

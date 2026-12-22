@@ -27,10 +27,10 @@ public class WorldOnlySquadFinanceTests
         var money = game.Managers[0].Money;
         var trained = game.Squads.TrainedUntil;
 
-        game.Continue();
+        game.Seasons.Continue();
 
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
-        Assert.True(game.DayOpened);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
+        Assert.True(game.Seasons.DayOpened);
         Assert.Equal(money, game.Managers[0].Money);
         Assert.Equal(trained, game.Squads.TrainedUntil);
     }
@@ -39,21 +39,21 @@ public class WorldOnlySquadFinanceTests
     public void WorldOnly_SeasonChange_JumpToWorldCup_OpensDay()
     {
         var game = GameModeTests.Create(11, flag: false, globe: true, 5);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
-        game.StartNextSeason();
-        game.ReturnToFirstActiveManager();
+        game.Seasons.StartNextSeason();
+        game.Seasons.ReturnToFirstActiveManager();
 
-        game.Continue();
+        game.Seasons.Continue();
 
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
-        Assert.Equal(SeasonPhase.Running, game.Phase);
-        Assert.True(game.DayOpened);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
+        Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
+        Assert.True(game.Seasons.DayOpened);
     }
 
     private static GameState Import(string file, int seed) =>
@@ -111,13 +111,13 @@ public class WorldOnlySquadFinanceTests
         var manager = game.Managers[0];
         var wages = FinanceRules.MonthlyWages(game, game.Clubs[manager.ClubIndex]);
         Assert.True(wages > 0);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.Equal(500_000, manager.Money); // bis zum Saisonende kein Monatsletzter in der Schleife
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(-4 * wages, game.Finance(manager).Book.Current(FinanceCategory.Gehaelter));
     }
 
@@ -138,19 +138,19 @@ public class WorldOnlySquadFinanceTests
         var account = new ClubAccountProbe(game, manager);
         for (var change = 0; change < 4; change++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             game.National.AutoNominate();
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
-                game.Continue();
+                game.Seasons.Continue();
             }
             account.SeasonEnd();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             account.SeasonStart();
             Assert.False(manager.Dismissed);
             Assert.Equal(squad, club.Players);
@@ -177,7 +177,7 @@ internal sealed class ClubAccountProbe
         SeasonStart();
     }
 
-    /// <summary>Nach <see cref="GameState.StartNextSeason"/>: Das Konto liegt unter dem Stand des vorigen Saisonstarts.</summary>
+    /// <summary>Nach <see cref="SeasonModule.StartNextSeason"/>: Das Konto liegt unter dem Stand des vorigen Saisonstarts.</summary>
     public void SeasonStart()
     {
         if (_started && _manager.Money != -FinanceRules.BalanceLimit)
@@ -187,7 +187,7 @@ internal sealed class ClubAccountProbe
         _base = _manager.Money - _game.Finance(_manager).Book.CurrentTotal;
     }
 
-    /// <summary>Saisonende (vor <see cref="GameState.StartNextSeason"/>): Konto = Stand ohne Buchungen + Finanzbuch der Saison.</summary>
+    /// <summary>Saisonende (vor <see cref="SeasonModule.StartNextSeason"/>): Konto = Stand ohne Buchungen + Finanzbuch der Saison.</summary>
     public void SeasonEnd()
     {
         if (_manager.Money != -FinanceRules.BalanceLimit)

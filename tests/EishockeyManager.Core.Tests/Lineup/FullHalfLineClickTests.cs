@@ -137,7 +137,7 @@ public class FullHalfLineClickTests
     public void NationalClick_DefenceHalfFull_GoesToForwardHalf()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         coach.ClearFormation();

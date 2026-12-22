@@ -25,7 +25,7 @@ public class AutoLineupTurnTests
         club.AutoLineupEnabled = true;
         club.Lineup.ClearAll();
 
-        game.Continue(); // Anna gibt den Zug an Bernd weiter
+        game.Seasons.Continue(); // Anna gibt den Zug an Bernd weiter
         Assert.Equal(1, game.CurrentManager);
         Assert.NotEmpty(club.Lineup.Players);
     }
@@ -38,7 +38,7 @@ public class AutoLineupTurnTests
         club.AutoLineupEnabled = false;
         club.Lineup.ClearAll();
 
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Equal(1, game.CurrentManager);
         Assert.Empty(club.Lineup.Players);
     }

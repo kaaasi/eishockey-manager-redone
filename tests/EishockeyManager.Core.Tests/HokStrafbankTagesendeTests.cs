@@ -19,7 +19,7 @@ public sealed class HokStrafbankTagesendeTests
         var raw = OriginalExportTests.RawDatabase();
         var seed = OriginalClock.Seed(new DateTime(1993, 9, 10, 8, 0, 12));
         var game = GameState.ImportOriginal(Read("verlauf/file52/TAG04.HOK"), ClubDatabase.Parse(raw), seed);
-        game.Continue();
+        game.Seasons.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("far:9657");
         var expected = Read("verlauf/file52/TAG05.HOK").Block("far:9657");
         const int at = 7 * 0x3D;

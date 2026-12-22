@@ -287,13 +287,13 @@ public class TransferOriginalTests
         int bought = 0, sold = 0;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 if (manager.Money < 2_000_000)
                     manager.Money = 2_000_000; // keine Entlassung im Testlauf
-                if (active && game.Phase == SeasonPhase.Running)
+                if (active && game.Seasons.Phase == SeasonPhase.Running)
                     Act();
                 // Computermarkt: Preise auf 1.000 DM; eigene Markt-Plätze tragen den Kaufpreis +0x2C (Datei 0x470C4).
                 Assert.All(market.Listings.Where(l => !l.IsFreeAgent && l.Seller is null), l => Assert.Equal(0, l.Price % 1000));
@@ -301,9 +301,9 @@ public class TransferOriginalTests
                 // Verlängerungsangebote nur an den Takttagen (0x07169): der passive Manager (verlängert nur Angebotenes)
                 // kann seinen Kader bis auf 0 verlieren.
                 Assert.InRange(club.Players.Count, active ? 1 : 0, TransferMarket.MaxSquad);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Empty(market.Bids);
             Assert.DoesNotContain(market.Listings, l => l.Seller is not null);
         }

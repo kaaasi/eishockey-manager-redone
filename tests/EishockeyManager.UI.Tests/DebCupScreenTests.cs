@@ -82,7 +82,7 @@ public class DebCupScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var club = game.ActiveManager.ClubIndex;
-        for (var guard = 0; game.MatchOn(game.CurrentDay, club)?.Competition != Competition.DebCup; guard++)
+        for (var guard = 0; game.Seasons.MatchOn(game.Seasons.CurrentDay, club)?.Competition != Competition.DebCup; guard++)
         {
             Assert.True(guard < 30, "Kein Pokaltermin des Managers erreicht");
             d.PlayMatchDay();

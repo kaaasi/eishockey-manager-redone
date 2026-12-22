@@ -14,10 +14,10 @@ namespace EishockeyManager.Core;
 /// der ersten Saison und den Paaren der Saisonrückblicke (<see cref="SeasonRecord.LeftOberliga"/> mit
 /// <see cref="SeasonRecord.PromotedInto"/> der Oberliga) abgeleitet. Das ist kein neuer Zustand und braucht kein Schemafeld.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>Erster Platz der Vereine ohne Liga (em.exe DGROUP 0x7C2 + 0x7B3 = 24 + 12).</summary>
-    public const int FirstOutsidePlace = 3 * ClubsPerLeague;
+    public const int FirstOutsidePlace = 3 * GameState.ClubsPerLeague;
 
     /// <summary>Plätze, aus denen der Oberliga-Nachrücker gezogen wird (36–41, `random(a, a + 5)`).</summary>
     public const int OutsideDrawPlaces = 6;
@@ -46,16 +46,16 @@ public sealed partial class GameState
     public IReadOnlyList<int> OutsidePlaces()
     {
         // [ORIGINAL] Importierter Stand: Plätze 36–47 aus dem Stand (GameState.NationSlots.cs), danach die Saisonwechsel ab dem Import.
-        if (National._outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
+        if (_game.National._outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
         {
             var kept = imported.ToArray();
-            foreach (var record in History.Where(r => r.Season >= National._outsideSlotOrderSeason))
+            foreach (var record in History.Where(r => r.Season >= _game.National._outsideSlotOrderSeason))
                 ApplyOberligaPairs(record, kept);
             return kept;
         }
         var firstSeason = History.Count > 0
             ? History[0].FinalTables.Values.SelectMany(t => t).ToHashSet()
-            : Clubs.Where(c => c.League is not null).Select(c => c.Index).ToHashSet();
+            : _game.Clubs.Where(c => c.League is not null).Select(c => c.Index).ToHashSet();
         var places = Enumerable.Range(FirstOutsidePlace, NewGame.SelectableClubs - FirstOutsidePlace).ToArray();
         var chosen = Enumerable.Range(0, places.Length).Where(i => firstSeason.Contains(places[i])).ToList();
         var displaced = Enumerable.Range(0, FirstOutsidePlace).Where(c => !firstSeason.Contains(c)).ToList();
@@ -95,14 +95,14 @@ public sealed partial class GameState
     /// </remarks>
     private void ExchangeOberliga(IReadOnlyList<int> oberligaTable, SeasonRecord record)
     {
-        var managerClubs = Managers.Select(m => m.ClubIndex).ToHashSet();
+        var managerClubs = _game.Managers.Select(m => m.ClubIndex).ToHashSet();
         var draw = OutsidePlaces().Take(OutsideDrawPlaces).ToArray();
         var previous = -1;
         for (var k = 0; k < 2; k++)
         {
             var leaving = oberligaTable[oberligaTable.Count - 1 - k];
             int pick;
-            do pick = draw[TransferRules.Random16(OriginalRandom, FirstOutsidePlace, FirstOutsidePlace + OutsideDrawPlaces - 1) - FirstOutsidePlace];
+            do pick = draw[TransferRules.Random16(_game.OriginalRandom, FirstOutsidePlace, FirstOutsidePlace + OutsideDrawPlaces - 1) - FirstOutsidePlace];
             while (pick == previous);
             previous = pick;
             record.LeftOberliga.Add(leaving);
@@ -141,7 +141,7 @@ public sealed partial class GameState
     /// nur die Reihenfolge der zwei Züge 0x56275 tauscht). Importe ab der zweiten Saison ohne Rückblick gelten wie die erste.
     /// </remarks>
     public IReadOnlyList<int>? WorldOnlyStartTable(League league) =>
-        National.WorldOnly ? FirstSeasonPlaceList(league) : null;
+        _game.National.WorldOnly ? FirstSeasonPlaceList(league) : null;
 
     /// <summary>
     /// Platzliste DGROUP 0x5CCB ohne Rückblick auf die Vorsaison: Vereinsreihenfolge, Bundesliga mit Tausch 1/3, ein beim
@@ -152,14 +152,14 @@ public sealed partial class GameState
     /// </summary>
     internal IReadOnlyList<int>? FirstSeasonPlaceList(League league)
     {
-        if (History.Any(r => r.Season == Season - 1))
+        if (History.Any(r => r.Season == _game.Season - 1))
             return null;
-        var first = (int)league * ClubsPerLeague;
-        var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
-        var native = Enumerable.Range(first, ClubsPerLeague).ToList();
+        var first = (int)league * GameState.ClubsPerLeague;
+        var members = _game.LeagueClubs(league).Select(c => c.Index).ToHashSet();
+        var native = Enumerable.Range(first, GameState.ClubsPerLeague).ToList();
         if (league == League.Bundesliga)
             (native[0], native[2]) = (native[2], native[0]); // Datei 0x43A08/0x43A0D (LeagueTable.StartOrder)
-        var chosen = members.Where(c => c < first || c >= first + ClubsPerLeague).Order().ToList();
+        var chosen = members.Where(c => c < first || c >= first + GameState.ClubsPerLeague).Order().ToList();
         var displaced = native.Where(c => !members.Contains(c)).Order().ToList();
         var order = native.ToList();
         for (var k = 0; k < chosen.Count && k < displaced.Count; k++)

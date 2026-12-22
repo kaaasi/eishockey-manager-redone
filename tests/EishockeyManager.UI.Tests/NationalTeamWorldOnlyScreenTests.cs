@@ -45,7 +45,7 @@ public class NationalTeamWorldOnlyScreenTests
         var game = d.Host.View.Game;
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         Assert.Equal(0, game.PlayedMatchDays);
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
         Assert.NotNull(game.National.NationalCoach);
         Assert.True(game.National.NationalCoachMenu);
         Assert.Equal(500_000, game.Managers[0].Money);
@@ -175,7 +175,7 @@ public class NationalTeamWorldOnlyScreenTests
         for (var guard = 0; game.Cups.WorldCup!.Groups[0].Results.Count < 6; guard++)
         {
             Assert.True(guard < 20, "keine zwei WM-Spieltage");
-            game.Continue();
+            game.Seasons.Continue();
         }
         var screen = new CupPairingsScreen(d.Host, d.Host.Current!);
         Assert.Equal(2, screen.Day);
@@ -186,10 +186,10 @@ public class NationalTeamWorldOnlyScreenTests
         Assert.Equal(played.Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals)),
             screen.Rows.Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals)));
 
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 50, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.Equal(CupPairingsScreen.Days - 1, CupPairingsScreen.StartDay(game));
     }

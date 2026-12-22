@@ -20,7 +20,7 @@ public class NationalDayFormStrengthTests
     /// <summary>Sprung zur WM und Ernennung, Kader „auto“.</summary>
     private static NationalCoach Appoint(GameState game)
     {
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         Assert.NotNull(game.National.NationalCoach);
         Assert.NotEmpty(game.National.NationalCoach!.Squad);
@@ -36,7 +36,7 @@ public class NationalDayFormStrengthTests
         for (var guard = 0; GroupResults(game) == before; guard++)
         {
             Assert.True(guard < 60, "kein WM-Gruppentermin erreicht");
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -220,7 +220,7 @@ public class NationalDayFormStrengthTests
         for (var guard = 0; game.Cups.WorldCup?.Winner is null; guard++)
         {
             Assert.True(guard < 100, "WM nicht beendet");
-            game.Continue();
+            game.Seasons.Continue();
         }
         Assert.Contains(coach.Squad, m => m.Player.Strain > 0);
         Assert.True(coach.PowerPlayCounts.Sum() > 0, "keine Über-/Unterzahl im Satz des Bundestrainers gezählt");
@@ -248,10 +248,10 @@ public class NationalDayFormStrengthTests
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
-                game.Continue();
+                game.Seasons.Continue();
             }
             counted += coach.PowerPlayCounts.Sum() - previous.Sum();
             previous = [.. coach.PowerPlayCounts];
@@ -266,7 +266,7 @@ public class NationalDayFormStrengthTests
             Assert.Equal(coach.PowerPlayCounts, loaded.Game!.National.NationalCoach!.PowerPlayCounts);
             Assert.Equal(Nations.Select(n => game.National.NationFieldTactics(n).MatchEffort),
                 Nations.Select(n => loaded.Game.National.NationFieldTactics(n).MatchEffort));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.True(counted > 0);
     }

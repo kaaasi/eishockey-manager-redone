@@ -146,7 +146,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
             d.StartNewGame();
             var game = d.Host.View.Game;
             first[live] = string.Join(",", game.Cups.DebCup!.Draw);
-            for (var guard = 0; game.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
+            for (var guard = 0; game.Seasons.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
             {
                 Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
                 Step(d, live);
@@ -168,10 +168,10 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         d.StartNewGame();
         var game = d.Host.View.Game;
         DebCupDrawLiveScreen? atChange = null;
-        for (var guard = 0; game.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
+        for (var guard = 0; game.Seasons.History.Count < 1 || d.Host.Current is not MainMenuScreen; guard++)
         {
             Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
-            if (game.History.Count == 1 && d.Host.Current is DebCupDrawLiveScreen live)
+            if (game.Seasons.History.Count == 1 && d.Host.Current is DebCupDrawLiveScreen live)
                 atChange ??= live;
             d.Advance();
         }
@@ -198,7 +198,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
             d.StopAtDebCupDraw = true;
             d.StartNewGame();
             var game = d.Host.View.Game;
-            for (var guard = 0; game.History.Count < 4 || d.Host.Current is not MainMenuScreen; guard++)
+            for (var guard = 0; game.Seasons.History.Count < 4 || d.Host.Current is not MainMenuScreen; guard++)
             {
                 Assert.True(guard < 80000, "Vier Saisonwechsel nicht erreicht");
                 SquadKeeper.KeepSquads(game, extendExpired: true); // sonst ab Saison 3 entlassen
@@ -216,7 +216,7 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     }
 
     /// <summary>Je Saison: Pokalsieger, Meister und eine Prüfsumme der Abschlusstabellen.</summary>
-    internal static string Summary(GameState game) => string.Join(" | ", game.History.Select(r =>
+    internal static string Summary(GameState game) => string.Join(" | ", game.Seasons.History.Select(r =>
         $"{r.Season}: DEB {r.Titles.GetValueOrDefault(Title.CupWinner, -1)}, DM {r.Titles.GetValueOrDefault(Title.GermanChampion, -1)}, " +
         $"Tab {r.FinalTables.Values.SelectMany(t => t).Select((c, i) => c * (i + 1)).Sum()}"));
 

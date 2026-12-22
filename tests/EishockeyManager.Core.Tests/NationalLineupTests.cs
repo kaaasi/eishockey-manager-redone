@@ -221,7 +221,7 @@ public class NationalLineupTests
         for (var change = 0; change <= 4; change++)
         {
             Assert.Null(game.National.NationalCoach);
-            game.Continue();
+            game.Seasons.Continue();
             var coach = game.National.NationalCoach!;
             Assert.Equal(0, coach.Formation.Count);
             Assert.Equal(0, coach.DressedCount);
@@ -250,8 +250,8 @@ public class NationalLineupTests
                 Assert.NotEqual(auto, game.National.NationalMatchStrength(NationalTeams.Germany));
                 caps = coach.Rows.ToDictionary(p => p, p => p.Caps);
             }
-            while (game.Phase == SeasonPhase.Running)
-                game.Continue();
+            while (game.Seasons.Phase == SeasonPhase.Running)
+                game.Seasons.Continue();
 
             Assert.Same(coach, game.National.NationalCoach);
             if (caps is not null)
@@ -275,10 +275,10 @@ public class NationalLineupTests
             account.SeasonEnd();
             if (change < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 account.SeasonStart();
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
     }
 }

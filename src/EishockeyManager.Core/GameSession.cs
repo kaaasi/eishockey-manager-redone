@@ -59,11 +59,11 @@ public sealed partial class GameSession
     /// <summary>Ist das Spiel beendet (<see cref="End"/>)?</summary>
     public bool Ended => _ended;
 
-    /// <summary>„Tag weiter“ ohne Live-Anzeige: <see cref="GameState.Continue"/> mit Rückfallpunkt.</summary>
+    /// <summary>„Tag weiter“ ohne Live-Anzeige: <see cref="SeasonModule.Continue"/> mit Rückfallpunkt.</summary>
     public IReadOnlyList<SeasonStep> Continue()
     {
         EnsureDayAccepted();
-        return Do(static game => game.Continue());
+        return Do(static game => game.Seasons.Continue());
     }
 
     /// <summary>
@@ -77,7 +77,7 @@ public sealed partial class GameSession
         return Do(game =>
         {
             using (MatchEngine.UseLiveDriver(driver))
-                return game.Continue();
+                return game.Seasons.Continue();
         });
     }
 

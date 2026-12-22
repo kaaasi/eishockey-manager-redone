@@ -81,7 +81,7 @@ public sealed partial class MatchModule
     /// </summary>
     internal void PrepareMatchGate(Club home, Club away, MatchCompetition competition)
     {
-        if (!_game.IsClubManaged(home.Index) && !_game.IsClubManaged(away.Index))
+        if (!_game.Seasons.IsClubManaged(home.Index) && !_game.Seasons.IsClubManaged(away.Index))
             return;
         var tableMatchDay = _game.PlayedMatchDays + 1;
         var importance = GateImportance(competition);
@@ -114,7 +114,7 @@ public sealed partial class MatchModule
     /// </summary>
     internal void PrepareForfeitGate(Club home, Club away, MatchCompetition competition)
     {
-        if (!_game.IsClubManaged(home.Index) && !_game.IsClubManaged(away.Index))
+        if (!_game.Seasons.IsClubManaged(home.Index) && !_game.Seasons.IsClubManaged(away.Index))
             return;
         var tableMatchDay = _game.PlayedMatchDays + 1;
         var importance = GateImportance(competition);

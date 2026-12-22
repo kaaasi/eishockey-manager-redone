@@ -94,7 +94,7 @@ public class StartLevelStrengthTests
         setup.AddManager(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
 
-        var added = game.AddManager(new ManagerSetup { Name = "B", Head = 1, Level = 0, StartStrength = StartStrength.Abstiegskampf });
+        var added = game.Seasons.AddManager(new ManagerSetup { Name = "B", Head = 1, Level = 0, StartStrength = StartStrength.Abstiegskampf });
 
         Assert.Equal(5, added.Level);
         Assert.Equal((5, StartStrength.OberesDrittel), (game.Setup.Managers[1].Level, game.Setup.Managers[1].StartStrength));

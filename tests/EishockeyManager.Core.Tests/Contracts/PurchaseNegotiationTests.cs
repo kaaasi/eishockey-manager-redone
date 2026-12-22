@@ -101,14 +101,14 @@ public class PurchaseNegotiationTests
 
     private static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     /// <summary>Saisonende mit einem Spieler, dessen Vertrag ausläuft (letztes Jahr, ohne Ankündigung).</summary>
@@ -198,7 +198,7 @@ public class PurchaseNegotiationTests
                 outcome = o;
                 break;
             default:
-                game.Continue();
+                game.Seasons.Continue();
                 break;
         }
         Assert.DoesNotContain(p, club.Players);
@@ -219,12 +219,12 @@ public class PurchaseNegotiationTests
         Assert.Null(game.Transfers.CancelRenewal(manager, p));
     }
 
-    /// <summary>Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>) enden ausgelaufene Verträge sofort wie „Abbruch“.</summary>
+    /// <summary>Ohne Oberfläche (<see cref="SeasonModule.StartNextSeason"/>) enden ausgelaufene Verträge sofort wie „Abbruch“.</summary>
     [Fact]
     public void SeasonEnd_WithoutScreen_LeavesImmediatelyWithCompensation()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(p, club.Players);
         // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
@@ -292,7 +292,7 @@ public class PurchaseNegotiationTests
                         Assert.False(game.Transfers.CancelRenewal(manager, p)!.Stays);
                 }
             }
-            game.Continue(); // offene Verhandlungen enden hier
+            game.Seasons.Continue(); // offene Verhandlungen enden hier
             Assert.False(game.Transfers.HasPendingRenewals);
             Assert.All(club.Players, p => Assert.True(p.ContractYears > 0, $"{p.Name}: Laufzeit 0 im Kader"));
             var all = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)

@@ -48,10 +48,12 @@ public sealed partial class GameState
         National = new NationalModule(this);
         Squads = new SquadModule(this);
         Matches = new MatchModule(this);
+        Seasons = new SeasonModule(this);
     }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
     public StatisticsModule Statistics { get; }
+    public SeasonModule Seasons { get; }
     public MatchModule Matches { get; }
     public SquadModule Squads { get; }
     public NationalModule National { get; }
@@ -105,6 +107,13 @@ public sealed partial class SquadModule : GameModule
 public sealed partial class MatchModule : GameModule
 {
     internal MatchModule(GameState game) : base(game)
+    {
+    }
+}
+
+public sealed partial class SeasonModule : GameModule
+{
+    internal SeasonModule(GameState game) : base(game)
     {
     }
 }

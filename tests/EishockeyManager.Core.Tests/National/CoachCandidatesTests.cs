@@ -13,7 +13,7 @@ public class CoachCandidatesTests
     private static (GameState Game, NationalCoach Coach) WorldOnlyCoach(int seed = 7)
     {
         var game = GameModeTests.Create(seed, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         return (game, game.National.NationalCoach!);
     }
 
@@ -149,10 +149,10 @@ public class CoachCandidatesTests
             game.National.AutoNominate();
             var members = coach.Squad.ToList();
             var log = MessageLog.For(game);
-            for (var guard = 0; game.National.NationalCoach is not null && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.National.NationalCoach is not null && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 400);
-                game.Continue();
+                game.Seasons.Continue();
                 log.Collect(game);
             }
             // Eine Verletzung außerhalb des Spiels im Tageslauf von Manager 0 (0x07169, Datei 0x07462) trifft den Kaderplatz selbst;
@@ -210,12 +210,12 @@ public class CoachCandidatesTests
         {
             var members = new List<NationalSquadMember>();
             var europe = new Dictionary<Player, int>();
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                if (flag && active && game.CurrentDay <= SeasonCalendar.ClubSeasonEnd)
+                if (flag && active && game.Seasons.CurrentDay <= SeasonCalendar.ClubSeasonEnd)
                 {
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true);
                     ManagedSquads.PlayAtTopStrength(game, 0); // Platz unter den ersten fünf → Bundestrainer am 13. April
@@ -238,12 +238,12 @@ public class CoachCandidatesTests
                     members = game.National.NationalCoach!.Squad.ToList();
                     europe = members.ToDictionary(m => m.Source, m => m.Source.EuropeGames);
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
             Assert.All(members, m => Assert.Equal(europe[m.Source], m.Source.EuropeGames));
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Null(game.National.NationalCoach);
                 Assert.Empty(game.Squads.ValidatePlayerIdentity());
             }

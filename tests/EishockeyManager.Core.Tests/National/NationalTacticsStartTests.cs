@@ -49,7 +49,7 @@ public class NationalTacticsStartTests
         {
             Assert.True(guard < 3000, "kein WM-Spiel Deutschlands");
             var before = GermanMatches(game);
-            game.Continue();
+            game.Seasons.Continue();
             if (GermanMatches(game) > before)
                 return;
         }
@@ -64,7 +64,7 @@ public class NationalTacticsStartTests
     private static GameState Mode1()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.NotNull(game.National.NationalCoach);
         return game;
     }
@@ -204,7 +204,7 @@ public class NationalTacticsStartTests
         var game = flag ? GameModeTests.Create(3, flag, globe, 2, 30) : GameModeTests.Create(7, flag, globe, 2);
         for (var change = 0; change <= 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -213,9 +213,9 @@ public class NationalTacticsStartTests
                     game.National.AutoNominate();
                 if (active && flag)
                     GameModeTests.ActiveSecondManager(game);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            if (game.Phase == SeasonPhase.GameOver)
+            if (game.Seasons.Phase == SeasonPhase.GameOver)
                 break;
             Assert.Same(game.National.NationalTactics, game.National.NationalCoach?.Tactics ?? game.National.NationalTactics);
             if (globe)
@@ -227,7 +227,7 @@ public class NationalTacticsStartTests
             var held = game.National.NationalTactics;
             if (change == 4)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Same(held, game.National.NationalTactics);
             Assert.Equal(effort, ShownEffort(game.National.NationalTactics));
             Assert.Equal(attack, ShownAttack(game.National.NationalTactics));

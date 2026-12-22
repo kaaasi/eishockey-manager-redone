@@ -23,12 +23,12 @@ public class PoolSeasonChangeMeansTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
     }
 
@@ -40,7 +40,7 @@ public class PoolSeasonChangeMeansTests
     {
         var game = Import("FILE44.HOK", seed);
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var (condition, technique) = Means(game);
         var (c46, t46) = Means(Import("FILE46.HOK", seed));
         Assert.InRange(condition, c46 - 5, c46 + 5);
@@ -73,7 +73,7 @@ public class PoolSeasonChangeMeansTests
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
             PlayToSeasonOver(game);
             var (c0, t0) = Means(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var (c, t) = Means(game);
             Assert.InRange(c, c0 - 5, c0 + 5);
             Assert.InRange(t, t0 - 5, t0 + 5);

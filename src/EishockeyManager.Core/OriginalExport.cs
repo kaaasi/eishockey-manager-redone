@@ -149,12 +149,12 @@ public static partial class OriginalExport
     /// Satzfolge einer Liga für den Export. Das Original rechnet den Spielplan aus der festen Tabelle 0x4E7C7 über die Satzfolge
     /// (re-nachtrag.md §4); das Remake bildet ihn je Saison aus <see cref="Schedule.Rounds"/> über die Platznummern 0–11 (nach einem
     /// Import und in neuen Spielen, A113: Satzfolge; ältere Spielstände: Rang des Vereinsindex). Damit Spielplan,
-    /// Ergebnisse 0xA0CB und Tabelle im Original zusammen passen, gilt die Folge, deren Plan dem des Remakes gleicht: zuerst <see cref="GameState.LeagueSlots"/>, sonst die Indexfolge.
-    /// [APPROX] Passt keine (nur synthetische Spielstände), gilt <see cref="GameState.LeagueSlots"/>.
+    /// Ergebnisse 0xA0CB und Tabelle im Original zusammen passen, gilt die Folge, deren Plan dem des Remakes gleicht: zuerst <see cref="SeasonModule.LeagueSlots"/>, sonst die Indexfolge.
+    /// [APPROX] Passt keine (nur synthetische Spielstände), gilt <see cref="SeasonModule.LeagueSlots"/>.
     /// </summary>
     public static IReadOnlyList<int> LeagueOrder(GameState game, League league)
     {
-        var stored = game.LeagueSlots(league);
+        var stored = game.Seasons.LeagueSlots(league);
         var plan = game.Schedules.GetValueOrDefault(league);
         if (plan is null || plan.Count == 0)
             return stored;
@@ -255,7 +255,7 @@ public sealed partial class GameState
     private void WriteHeaderAndSetup(OriginalSaveWriter w)
     {
         // Nach dem Laden eines am Markierungstag gesicherten Stands steht das Datum auf dem Finanztag (15. April, GameState.LoadQuirk.cs).
-        var dateDay = FinanceTarget(CurrentDay);
+        var dateDay = FinanceTarget(Seasons.CurrentDay);
         var date = SeasonCalendar.LayoutDate(dateDay);
         var year = SeasonCalendar.Year(dateDay, Season);
         var level = Managers[0].Level;
@@ -294,8 +294,8 @@ public sealed partial class GameState
         OriginalExport.Write32(w.Block("5A20"), 0, date.Day);
         OriginalExport.Write32(w.Block("5A1C"), 0, date.Month - 1);
         OriginalExport.Write32(w.Block("5A18"), 0, year);
-        OriginalExport.Write32(w.Block("03B7"), 0, Counter(CurrentDay));
-        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - (LoadCounterOffset > 0 || InMarkerDayMenu ? 1 : 0));
+        OriginalExport.Write32(w.Block("03B7"), 0, Counter(Seasons.CurrentDay));
+        OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(Seasons.CurrentDay) - (LoadCounterOffset > 0 || InMarkerDayMenu ? 1 : 0));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
         // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (GameState.MatchDayFields.cs).

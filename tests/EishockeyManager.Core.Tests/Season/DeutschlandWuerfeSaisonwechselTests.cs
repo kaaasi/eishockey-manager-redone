@@ -30,13 +30,13 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         Assert.Null(game.National.NationalCoach);
         game.OriginalRandom.Restore(new OriginalRandomState(0x8B8C5DB3, 3_204_375));
         // Abbruchzähler: FILE84 steht kurz vor dem 29. April.
-        for (var i = 0; i < 2000 && game.Phase != SeasonPhase.SeasonOver; i++)
+        for (var i = 0; i < 2000 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
         {
-            game.Continue();
+            game.Seasons.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-        game.StartNextSeason();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+        game.Seasons.StartNextSeason();
 
         Assert.Null(game.National.NationalCoach);
         Assert.Equal((92, 88, 90, 86), game.National.NationalRatings(NationalTeams.Germany));
@@ -57,9 +57,9 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         var before = game.National.NationalRatings(NationalTeams.Germany);
 
         // Abbruchzähler: vom 14. bis zum 29. April liegen 16 Tage.
-        for (var i = 0; i < 100 && game.Phase != SeasonPhase.SeasonOver; i++)
-            game.Continue();
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        for (var i = 0; i < 100 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
+            game.Seasons.Continue();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
 
         Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany));
     }
@@ -92,7 +92,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         for (var steps = 0; game.National.NationalCoach is null; steps++)
         {
             Assert.True(steps < game.Managers.Count, $"nach {steps} „Tag weiter“ kein Bundestrainer");
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         Assert.Equal(0, game.National.NationalCoach.Manager);

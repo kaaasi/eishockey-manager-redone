@@ -91,7 +91,7 @@ public class ComputerClubWithoutLineupTests
         var changedLineups = 0;
         for (var change = 0; change <= 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
@@ -101,7 +101,7 @@ public class ComputerClubWithoutLineupTests
                 }
                 else
                     manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Computervereine, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
-                game.Continue();
+                game.Seasons.Continue();
                 foreach (var club in game.Clubs.Where(c => c.Players.Count > 0 && !MatchEngine.IsManaged(game, c)))
                 {
                     Assert.Equal(Math.Clamp(club.Strength, 0, 100), MatchEngine.TeamValue(game, club));
@@ -109,16 +109,16 @@ public class ComputerClubWithoutLineupTests
                         changedLineups++;
                 }
             }
-            if (game.Phase != SeasonPhase.SeasonOver)
+            if (game.Seasons.Phase != SeasonPhase.SeasonOver)
                 break;
             if (change < 4)
             {
                 if (!active)
                     TestSeason.KeepSquad(game, manager, extendExpired: true); // Kader wie bisher halten
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         Assert.True(changedLineups > 0, "keine veränderte Aufstellung eines Computervereins");
     }
 }

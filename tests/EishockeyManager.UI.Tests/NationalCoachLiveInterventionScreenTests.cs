@@ -27,7 +27,7 @@ public sealed class NationalCoachLiveInterventionScreenTests
             Assert.True(setup.ToggleEuropeAndWorldCup());
         var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
-        game.Continue();
+        game.Seasons.Continue();
         game.National.AutoNominate();
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         Assert.NotEmpty(coach.Squad);

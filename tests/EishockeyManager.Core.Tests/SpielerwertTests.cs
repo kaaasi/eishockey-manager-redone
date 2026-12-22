@@ -199,17 +199,17 @@ public class SpielerwertTests
             var log = new List<string>();
             for (var change = 0; change < 4; change++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     var m = game.Managers[0];
                     m.Money = Math.Max(m.Money, 1_000_000); // keine Entlassung
                     if (active)
                         TestSeason.KeepSquad(game, m);
-                    game.Continue();
+                    game.Seasons.Continue();
                 }
-                Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-                game.StartNextSeason();
+                Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+                game.Seasons.StartNextSeason();
                 foreach (var m in game.Managers)
                 {
                     var club = game.Clubs[m.ClubIndex];

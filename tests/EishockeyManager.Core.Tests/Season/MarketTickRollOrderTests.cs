@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// (T03: A661, A829, A843, A935; Beleg docs/archiv/analyse/re-abweichungen.md T03): Zeitpunkt und Reihenfolge
 /// der Würfe im Markt-Takt und am Saisonwechsel wie em.exe. Vor der Gebotsverfall nur je Gebot, Oberliga-Zug am
-/// 13. April, große Wanderung erst in <see cref="GameState.StartNextSeason"/> nach der Mischung.
+/// 13. April, große Wanderung erst in <see cref="SeasonModule.StartNextSeason"/> nach der Mischung.
 /// </summary>
 public class MarketTickRollOrderTests
 {
@@ -31,10 +31,10 @@ public class MarketTickRollOrderTests
                 m.Money = 10_000_000;
                 TestSeason.KeepSquad(game, m);
             }
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
-                game.Continue();
+                game.Seasons.Continue();
         }
     }
 
@@ -47,7 +47,7 @@ public class MarketTickRollOrderTests
     public void MarketPart_RollsExpiryForEveryPlace_EvenWithoutBid()
     {
         var game = Create(3, 2);
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         Assert.Empty(game.Transfers.TransferMarket.Bids);
         Assert.All(game.Transfers.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & 0x7F));
         Assert.True(game.Transfers.TransferMarket.Listings.Count >= 3);
@@ -79,7 +79,7 @@ public class MarketTickRollOrderTests
             TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count >= 2);
             if (game.Transfers.TransferMarket.Bids.Count < 2)
                 continue;
-            var day0 = game.CurrentDay;
+            var day0 = game.Seasons.CurrentDay;
             var listings = game.Transfers.TransferMarket.Listings.ToList();
             var withBid = game.Transfers.TransferMarket.Bids.Select(b => b.Listing).ToHashSet();
             var free = listings.Where(l => !withBid.Contains(l)).ToList();
@@ -115,14 +115,14 @@ public class MarketTickRollOrderTests
     public void OberligaDraw_On29April_NotOn13April()
     {
         var game = Create(5, 2);
-        PlayUntil(game, g => g.Phase == SeasonPhase.ClubSeasonOver);
-        var record = Assert.IsType<SeasonRecord>(game.CurrentRecord);
+        PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.ClubSeasonOver);
+        var record = Assert.IsType<SeasonRecord>(game.Seasons.CurrentRecord);
         Assert.Empty(record.LeftOberliga);
         Assert.Empty(record.PromotedInto[League.Oberliga]);
-        var candidates = game.OutsidePlaces().Take(GameState.OutsideDrawPlaces).ToHashSet();
+        var candidates = game.Seasons.OutsidePlaces().Take(SeasonModule.OutsideDrawPlaces).ToHashSet();
         var bottom = record.FinalTables[League.Oberliga].TakeLast(2).Reverse().ToList();
 
-        PlayUntil(game, g => g.Phase == SeasonPhase.SeasonOver);
+        PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.SeasonOver);
 
         Assert.Equal(bottom, record.LeftOberliga);
         Assert.Equal(2, record.PromotedInto[League.Oberliga].Distinct().Count());
@@ -131,14 +131,14 @@ public class MarketTickRollOrderTests
 
     /// <summary>
     /// A843/A935: Die große Wanderung (0x09D1B Modus 10, Datei 0x56448) läuft am 29. April vor der Mischung, nicht im Saisonwechsel.
-    /// Vorher rot: Teamwerte am Bildschirm „Saisonende“ unverändert, gewandert erst in <see cref="GameState.StartNextSeason"/>.
+    /// Vorher rot: Teamwerte am Bildschirm „Saisonende“ unverändert, gewandert erst in <see cref="SeasonModule.StartNextSeason"/>.
     /// </summary>
     [Fact]
     public void SeasonDrift_On29April_NotInStartNextSeason()
     {
         var game = Create(7, 2);
         List<ClubTeamValues?>? before = null;
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -147,7 +147,7 @@ public class MarketTickRollOrderTests
                 TestSeason.KeepSquad(game, m);
             }
             before = game.Clubs.Select(c => c.TeamValues).ToList();
-            game.Continue();
+            game.Seasons.Continue();
         }
         var atSeasonEnd = game.Clubs.Select(c => c.TeamValues).ToList();
         // Vor dem letzten Schritt (bis 28. April, ohne Bundestrainer ab dem 14. April) gibt es keine Wanderung mehr; am 29. April
@@ -156,10 +156,10 @@ public class MarketTickRollOrderTests
             .Count(c => before![c.Index] != atSeasonEnd[c.Index]);
         Assert.True(formChanged > 40, $"nur {formChanged} Vereine gewandert");
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         // Managervereine: Teamwerte aus der Aufstellung (0x952C) im Saisonwechsel, keine Wanderung.
-        bool Computer(Club c) => !game.IsClubManaged(c.Index);
+        bool Computer(Club c) => !game.Seasons.IsClubManaged(c.Index);
         Assert.Equal(atSeasonEnd.Where((_, i) => Computer(game.Clubs[i])), game.Clubs.Where(Computer).Select(c => c.TeamValues));
     }
 
@@ -171,12 +171,12 @@ public class MarketTickRollOrderTests
     public void SeasonDriftOrder_PromotedTakeSlotOfRelegatedPartner()
     {
         var game = Create(11, 2);
-        PlayUntil(game, g => g.Phase == SeasonPhase.ClubSeasonOver);
-        var oldOrder = Enum.GetValues<League>().SelectMany(game.LeagueSlots).ToList();
-        PlayUntil(game, g => g.Phase == SeasonPhase.SeasonOver);
-        var record = game.History[^1];
+        PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.ClubSeasonOver);
+        var oldOrder = Enum.GetValues<League>().SelectMany(game.Seasons.LeagueSlots).ToList();
+        PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.SeasonOver);
+        var record = game.Seasons.History[^1];
 
-        var order = game.SeasonEndDriftOrder(record);
+        var order = game.Seasons.SeasonEndDriftOrder(record);
 
         Assert.Equal(NewGame.SelectableClubs, order.Distinct().Count());
         // Bundesliga: Wer bleibt, behält seinen Satzplatz; die Aufsteiger stehen auf den Plätzen der Absteiger.
@@ -200,7 +200,7 @@ public class MarketTickRollOrderTests
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiver und aktiver Manager): je Saison am 13. April kein Oberliga-Zug, am 29. April zwei
     /// Absteiger und zwei verschiedene Nachrücker aus den Plätzen 36–41; nach der Wanderung liegen die Kondition- und Technikwerte jedes
-    /// Ligavereins in den Grenzen seiner neuen Liga, <see cref="GameState.StartNextSeason"/> wandert nicht mehr; Ligen 12/12/12.
+    /// Ligavereins in den Grenzen seiner neuen Liga, <see cref="SeasonModule.StartNextSeason"/> wandert nicht mehr; Ligen 12/12/12.
     /// </summary>
     [Theory]
     [InlineData(false)]
@@ -213,22 +213,22 @@ public class MarketTickRollOrderTests
         RngTwinProbeTests.Run(game, active,
             afterStep: g =>
             {
-                if (g.Phase == SeasonPhase.ClubSeasonOver && g.CurrentRecord is { } r)
+                if (g.Seasons.Phase == SeasonPhase.ClubSeasonOver && g.Seasons.CurrentRecord is { } r)
                 {
                     Assert.Empty(r.LeftOberliga);
-                    candidates = string.Join(",", g.OutsidePlaces().Take(GameState.OutsideDrawPlaces));
+                    candidates = string.Join(",", g.Seasons.OutsidePlaces().Take(SeasonModule.OutsideDrawPlaces));
                     clubSeasonOverSeen++;
                 }
             },
             beforeChange: g =>
             {
-                var record = g.CurrentRecord!;
+                var record = g.Seasons.CurrentRecord!;
                 Assert.Equal(2, record.LeftOberliga.Count);
                 Assert.Equal(2, record.PromotedInto[League.Oberliga].Distinct().Count());
                 if (candidates is not null)
                     Assert.All(record.PromotedInto[League.Oberliga].Where(c => !record.LeftOberliga.Contains(c)),
                         c => Assert.Contains(c.ToString(), candidates.Split(',')));
-                foreach (var club in g.Clubs.Where(c => c.Index < NewGame.SelectableClubs && c.TeamValues is not null && !g.IsClubManaged(c.Index)))
+                foreach (var club in g.Clubs.Where(c => c.Index < NewGame.SelectableClubs && c.TeamValues is not null && !g.Seasons.IsClubManaged(c.Index)))
                 {
                     var (min, max) = MatchEngine.DriftBounds(record.NextLeague(club.Index, club.League));
                     var v = club.TeamValues!.Value;
@@ -263,7 +263,7 @@ public class MarketTickRollOrderTests
         List<ClubTeamValues?>? beforeDrift = null;
         int? driftStart = null;
         OriginalRandomState? afterDrift = null;
-        GameState.SeasonEndObserver = (step, g) =>
+        SeasonModule.SeasonEndObserver = (step, g) =>
         {
             seen.Add(step);
             switch (step)
@@ -288,11 +288,11 @@ public class MarketTickRollOrderTests
         };
         try
         {
-            PlayUntil(game, g => g.Phase == SeasonPhase.SeasonOver);
+            PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.SeasonOver);
         }
         finally
         {
-            GameState.SeasonEndObserver = null;
+            SeasonModule.SeasonEndObserver = null;
         }
         // [ORIGINAL] Die Kennungen bester Torhüter/Topscorer (Datei 0x5576B–0x55791) liegen vor dem Austausch und der Wanderung.
         Assert.Equal([GameState.SeasonEndCheckpoint.SinglePremiums, GameState.SeasonEndCheckpoint.Drift,

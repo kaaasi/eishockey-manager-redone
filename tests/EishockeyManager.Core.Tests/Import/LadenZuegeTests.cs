@@ -54,7 +54,7 @@ public sealed class LadenZuegeTests
         Assert.Equal(1, save.Block("A70E")[0]);
         var game = Import(save);
         Assert.Equal(1, game.CurrentManager);
-        Assert.True(game.IsListChangeDay(game.CurrentDay));
+        Assert.True(game.IsListChangeDay(game.Seasons.CurrentDay));
         Assert.Equal(RandAfter(3 + 2), game.OriginalRandom.Rand.State);
     }
 
@@ -70,7 +70,7 @@ public sealed class LadenZuegeTests
         var save = Read("A706.HOK");
         Assert.Equal(1, OriginalImport.MarkerDayLoadOffset(save));
         var game = Import(save);
-        Assert.False(game.IsListChangeDay(game.CurrentDay));
+        Assert.False(game.IsListChangeDay(game.Seasons.CurrentDay));
         // Sollwert aus dem Remake (Tageswechsel des Markierungstags mit Werbebewertung und Börsentag in der Zugfolge des
         // Mitschnitts FILE52), danach genau ein Zug für den Faktor des Menüs.
         var expected = new BorlandRandom(0x1A043692);
@@ -96,14 +96,14 @@ public sealed class LadenZuegeTests
         for (var steps = 0; ; steps++)
         {
             Assert.True(steps < 200, "kein Europapokaltag mit Spiel des Managervereins erreicht");
-            if (SeasonCalendar.Events(game.CurrentDay) == DayEvents.EuropeanCup && game.ManagerPlaysOn(game.CurrentDay))
+            if (SeasonCalendar.Events(game.Seasons.CurrentDay) == DayEvents.EuropeanCup && game.Seasons.ManagerPlaysOn(game.Seasons.CurrentDay))
                 break;
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         var save = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var loaded = GameState.ImportOriginal(save, database, Seed);
-        Assert.True(loaded.IsListChangeDay(loaded.CurrentDay));
+        Assert.True(loaded.IsListChangeDay(loaded.Seasons.CurrentDay));
         Assert.Equal(RandAfter(3 + 2), loaded.OriginalRandom.Rand.State);
     }
 

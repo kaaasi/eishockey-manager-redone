@@ -79,7 +79,7 @@ public class WorldOnlyMenuTests
 
         // (DOSBox 06): „Los jetzt!“ springt sofort zum ersten WM-Termin und ernennt den Bundestrainer; ein Menü
         // vor der Ernennung gibt es im Modus 1 nicht mehr.
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
         Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(0, game.PlayedMatchDays);
 

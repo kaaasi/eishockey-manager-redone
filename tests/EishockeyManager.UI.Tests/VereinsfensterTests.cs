@@ -61,14 +61,14 @@ public class VereinsfensterTests
         var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
-        var opponent = game.UpcomingMatch(game.ActiveManager.ClubIndex)!.Value.Opponent.Index;
+        var opponent = game.Seasons.UpcomingMatch(game.ActiveManager.ClubIndex)!.Value.Opponent.Index;
 
         menu.Update(Click(184, 39), host.Actions);
         Assert.Equal(opponent, menu.InfoWindows.Club.Club);
         // Solange das Fenster steht, gehen Klicks nicht ans Menü („Tag weiter“ auf dem Logo).
-        var day = game.CurrentDay;
+        var day = game.Seasons.CurrentDay;
         menu.Update(Click(290, 50), host.Actions);
-        Assert.Equal(day, game.CurrentDay);
+        Assert.Equal(day, game.Seasons.CurrentDay);
         Assert.True(menu.InfoWindows.Visible);
     }
 
@@ -96,7 +96,7 @@ public class VereinsfensterTests
     {
         var game = Synthetic();
         while (game.PlayedMatchDays < 4) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
-            game.Continue();
+            game.Seasons.Continue();
         var own = game.ActiveManager.ClubIndex;
         var other = game.Results.First(r => r.Involves(own)) is var m && m.Home == own ? m.Away : m.Home;
 

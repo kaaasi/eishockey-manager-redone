@@ -54,7 +54,7 @@ public class StatisticsScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; game.History.Count == 0; guard++)
+        for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 5000);
             d.Advance();

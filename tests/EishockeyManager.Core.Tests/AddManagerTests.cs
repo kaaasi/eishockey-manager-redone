@@ -27,7 +27,7 @@ public class AddManagerTests
         var level = game.Setup.Managers[0].Level;
         var chosen = game.Clubs[7].Name;
 
-        var manager = game.AddManager(Newcomer());
+        var manager = game.Seasons.AddManager(Newcomer());
 
         Assert.Equal(2, game.Managers.Count);
         Assert.Same(manager, game.Managers[1]);
@@ -70,11 +70,11 @@ public class AddManagerTests
         var day = game.Day;
         var played = game.PlayedMatchDays;
 
-        game.AddManager(Newcomer());
+        game.Seasons.AddManager(Newcomer());
 
         Assert.Equal(0, game.CurrentManager); // [ORIGINAL] Datei 0x4575B–0x45761: Manager am Zug bleibt
         Assert.False(game.IsLastTurnOfDay);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.Equal(1, game.CurrentManager);
         Assert.Equal(day, game.Day);
         Assert.Equal(played, game.PlayedMatchDays);
@@ -91,7 +91,7 @@ public class AddManagerTests
         var game = MidSeason();
         var before = game.OriginalRandom.Capture();
 
-        game.AddManager(Newcomer());
+        game.Seasons.AddManager(Newcomer());
 
         Assert.NotEqual(before, game.OriginalRandom.Capture());
     }
@@ -101,7 +101,7 @@ public class AddManagerTests
     {
         var game = MidSeason();
 
-        var manager = game.AddManager(Newcomer(club: null));
+        var manager = game.Seasons.AddManager(Newcomer(club: null));
 
         Assert.NotEqual(game.Managers[0].ClubIndex, manager.ClubIndex);
         Assert.Equal(League.Bundesliga, game.Clubs[manager.ClubIndex].League);
@@ -111,21 +111,21 @@ public class AddManagerTests
     public void AddManager_Rejects_TakenClub_EmptyName_AndFifthManager()
     {
         var game = MidSeason(0);
-        Assert.Throws<ArgumentException>(() => game.AddManager(Newcomer(game.Managers[0].ClubIndex)));
-        Assert.Throws<ArgumentException>(() => game.AddManager(new ManagerSetup { Name = "", ClubIndex = 8 }));
+        Assert.Throws<ArgumentException>(() => game.Seasons.AddManager(Newcomer(game.Managers[0].ClubIndex)));
+        Assert.Throws<ArgumentException>(() => game.Seasons.AddManager(new ManagerSetup { Name = "", ClubIndex = 8 }));
         Assert.Single(game.Managers);
 
         // A464: Der Platztausch der Neuen (Datei 0x29C3B) zieht aus dem
         // gemeinsamen Strom; welchen Platz ein Neuer übernimmt, hängt damit vom Stand des Stroms ab (mit festen Vereinen 8, 9, 10 war
         // je nach Stand einer schon vergeben, „nicht wählbar“). Die Neuen nehmen deshalb den jeweils ersten freien Verein. Geprüft
         // wird die Sperre bei vier Managern, nicht der Verein.
-        int Free() => Enumerable.Range(0, NewGame.SelectableClubs).First(c => !game.IsClubManaged(c));
-        game.AddManager(Newcomer(Free()));
-        game.AddManager(new ManagerSetup { Name = "Drei", ClubIndex = Free() });
-        game.AddManager(new ManagerSetup { Name = "Vier", ClubIndex = Free() });
+        int Free() => Enumerable.Range(0, NewGame.SelectableClubs).First(c => !game.Seasons.IsClubManaged(c));
+        game.Seasons.AddManager(Newcomer(Free()));
+        game.Seasons.AddManager(new ManagerSetup { Name = "Drei", ClubIndex = Free() });
+        game.Seasons.AddManager(new ManagerSetup { Name = "Vier", ClubIndex = Free() });
 
-        Assert.False(game.CanAddManager); // [ORIGINAL] Datei 0x45057: Sperre bei vier Managern
-        Assert.Throws<InvalidOperationException>(() => game.AddManager(new ManagerSetup { Name = "Fünf", ClubIndex = Free() }));
+        Assert.False(game.Seasons.CanAddManager); // [ORIGINAL] Datei 0x45057: Sperre bei vier Managern
+        Assert.Throws<InvalidOperationException>(() => game.Seasons.AddManager(new ManagerSetup { Name = "Fünf", ClubIndex = Free() }));
         Assert.Equal(4, game.Managers.Count);
     }
 
@@ -133,11 +133,11 @@ public class AddManagerTests
     public void AddManager_RemovesMarketSlotsOfTheClub()
     {
         var game = MidSeason();
-        var club = game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !game.IsClubManaged(l.From.Index)
+        var club = game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !game.Seasons.IsClubManaged(l.From.Index)
             && l.From.Index < NewGame.SelectableClubs)?.From;
         Assert.NotNull(club);
 
-        game.AddManager(Newcomer(club.Index));
+        game.Seasons.AddManager(Newcomer(club.Index));
 
         Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => l.From == club);
     }
@@ -146,7 +146,7 @@ public class AddManagerTests
     public void AddManager_SurvivesSaveAndLoad()
     {
         var game = MidSeason();
-        game.AddManager(Newcomer());
+        game.Seasons.AddManager(Newcomer());
 
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
 
@@ -164,20 +164,20 @@ public class AddManagerTests
     public void AddManager_MultiSeason_FourSeasonChanges_PassiveAndActive()
     {
         var game = MidSeason(5);
-        var added = game.AddManager(Newcomer());
+        var added = game.Seasons.AddManager(Newcomer());
 
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = 10_000_000; // keine Entlassung
                 TestSeason.KeepSquad(game, added, extendExpired: true);
-                game.Continue();
+                game.Seasons.Continue();
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-            game.StartNextSeason();
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+            game.Seasons.StartNextSeason();
         }
 
         Assert.Equal(GameState.FirstSeason + 4, game.Season);
@@ -188,7 +188,7 @@ public class AddManagerTests
         Assert.All(squad, p => Assert.Empty(PlayerFactory.Validate(game.Clubs[added.ClubIndex], p)));
         var pooled = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
         Assert.All(squad.Where(p => !p.OnLoan), p => Assert.Contains(p, pooled));
-        Assert.Equal(2, game.History[^1].Managers.Count);
+        Assert.Equal(2, game.Seasons.History[^1].Managers.Count);
     }
 
     private static GameState Reload(GameState game)
@@ -200,7 +200,7 @@ public class AddManagerTests
 
     /// <summary>
     /// Neues Spiel → sichern → laden → Manager hinzufügen → Spieltage → sichern/laden bytegleich.
-    /// Der Spielstandleser legte die Managerliste als Array an; <see cref="GameState.AddManager"/> warf danach und hatte
+    /// Der Spielstandleser legte die Managerliste als Array an; <see cref="SeasonModule.AddManager"/> warf danach und hatte
     /// <c>Setup.Managers</c> schon verlängert.
     /// </summary>
     [Fact]
@@ -208,9 +208,9 @@ public class AddManagerTests
     {
         var game = Reload(MidSeason());
 
-        var added = game.AddManager(Newcomer());
+        var added = game.Seasons.AddManager(Newcomer());
         for (var i = 0; i < 6; i++)
-            game.Continue();
+            game.Seasons.Continue();
 
         Assert.Equal(2, game.Managers.Count);
         Assert.Equal(game.Managers.Count, game.Setup.Managers.Count);
@@ -223,7 +223,7 @@ public class AddManagerTests
         // A512: Der Platztausch (Datei 0x29C3B) zieht aus dem Spielzufall, den die 11 Würfe der
         // Baufirmen je Tag (Datei 0x3ED19–0x3ED48) verschieben; „Neu“ kann dabei auf Platz 8 landen – daher der erste freie Verein ab 8.
         var third = Enumerable.Range(8, NewGame.SelectableClubs - 8).First(c => loaded.Managers.All(m => m.ClubIndex != c));
-        loaded.AddManager(new ManagerSetup { Name = "Drei", Head = 5, ClubIndex = third });
+        loaded.Seasons.AddManager(new ManagerSetup { Name = "Drei", Head = 5, ClubIndex = third });
         Assert.Equal(3, loaded.Managers.Count);
         Assert.Equal(3, loaded.Setup.Managers.Count);
     }
@@ -236,7 +236,7 @@ public class AddManagerTests
         setup.Managers.Add(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 2 });
         var game = Reload(NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5));
 
-        game.AddManager(new ManagerSetup { Name = "N", Head = 3, ClubIndex = 7 });
+        game.Seasons.AddManager(new ManagerSetup { Name = "N", Head = 3, ClubIndex = 7 });
         for (var i = 0; i < 3; i++)
             TestSeason.PlayMatchDay(game);
 
@@ -257,9 +257,9 @@ public class AddManagerTests
         var game = Reload(MidSeason());
         var before = SaveGame.Save(game);
 
-        Assert.Throws<ArgumentException>(() => game.AddManager(Newcomer(game.Managers[0].ClubIndex)));
-        Assert.Throws<ArgumentException>(() => game.AddManager(new ManagerSetup { Name = "", ClubIndex = 8 }));
-        Assert.Throws<ArgumentException>(() => game.AddManager(Newcomer(NewGame.SelectableClubs)));
+        Assert.Throws<ArgumentException>(() => game.Seasons.AddManager(Newcomer(game.Managers[0].ClubIndex)));
+        Assert.Throws<ArgumentException>(() => game.Seasons.AddManager(new ManagerSetup { Name = "", ClubIndex = 8 }));
+        Assert.Throws<ArgumentException>(() => game.Seasons.AddManager(Newcomer(NewGame.SelectableClubs)));
 
         Assert.Single(game.Managers);
         Assert.Single(game.Setup.Managers);
@@ -276,22 +276,22 @@ public class AddManagerTests
         var game = Reload(MidSeason());
         var before = SaveGame.Save(game);
 
-        Assert.Throws<ArgumentException>(() => game.AddManagers([Newcomer(7), new ManagerSetup { Name = "B", ClubIndex = 7 }]));
-        Assert.Throws<InvalidOperationException>(() => game.AddManagers(
+        Assert.Throws<ArgumentException>(() => game.Seasons.AddManagers([Newcomer(7), new ManagerSetup { Name = "B", ClubIndex = 7 }]));
+        Assert.Throws<InvalidOperationException>(() => game.Seasons.AddManagers(
         [
             Newcomer(7), new ManagerSetup { Name = "B", ClubIndex = 8 }, new ManagerSetup { Name = "C", ClubIndex = 9 },
             new ManagerSetup { Name = "D", ClubIndex = 10 },
         ]));
         Assert.Equal(before, SaveGame.Save(game));
 
-        game.AddManagers([Newcomer(7), new ManagerSetup { Name = "B", ClubIndex = 8 }]);
+        game.Seasons.AddManagers([Newcomer(7), new ManagerSetup { Name = "B", ClubIndex = 8 }]);
         Assert.Equal(3, game.Managers.Count);
         Assert.Equal(3, game.Setup.Managers.Count);
     }
 
     /// <summary>
     /// Werbeangebote und Tendenz des Neuen ziehen aus <see cref="GameState.FinanceRandom"/> und
-    /// <see cref="GameState.TrendRandom"/> ([APPROX] in <see cref="GameState.AddManager"/>); gleiche Spiele bleiben nach dem
+    /// <see cref="GameState.TrendRandom"/> ([APPROX] in <see cref="SeasonModule.AddManager"/>); gleiche Spiele bleiben nach dem
     /// Hinzufügen gleich, auch über weitere Tage.
     /// </summary>
     [Fact]
@@ -300,12 +300,12 @@ public class AddManagerTests
         var a = MidSeason();
         var b = Reload(MidSeason());
 
-        a.AddManager(Newcomer());
-        b.AddManager(Newcomer());
+        a.Seasons.AddManager(Newcomer());
+        b.Seasons.AddManager(Newcomer());
         for (var i = 0; i < 4; i++)
         {
-            a.Continue();
-            b.Continue();
+            a.Seasons.Continue();
+            b.Seasons.Continue();
         }
 
         Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
@@ -326,20 +326,20 @@ public class AddManagerTests
         for (var i = 0; i < 3; i++)
             TestSeason.PlayMatchDay(game);
         game = Reload(game);
-        game.AddManager(new ManagerSetup { Name = "N", Head = 3, ClubIndex = 7 });
+        game.Seasons.AddManager(new ManagerSetup { Name = "N", Head = 3, ClubIndex = 7 });
         var firstSeason = game.Season;
 
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, game.Managers[1], extendExpired: true);
-                game.Continue();
+                game.Seasons.Continue();
             }
             TestSeason.KeepSquad(game, game.Managers[0]);
             TestSeason.KeepSquad(game, game.Managers[1], extendExpired: true);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var saved = SaveGame.Save(game);
             game = Reload(game);
             Assert.Equal(saved, SaveGame.Save(game));
@@ -352,6 +352,6 @@ public class AddManagerTests
         var club = game.Clubs[game.Managers[1].ClubIndex];
         Assert.InRange(club.Players.Count, 18, 29);
         Assert.All(club.Players, p => Assert.Empty(PlayerFactory.Validate(club, p)));
-        Assert.Equal(2, game.History[^1].Managers.Count);
+        Assert.Equal(2, game.Seasons.History[^1].Managers.Count);
     }
 }

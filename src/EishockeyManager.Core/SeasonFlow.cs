@@ -9,7 +9,7 @@ public enum SeasonPhase
     /// <summary>Vereinssaison beendet (ab 14. April): Infoleiste zeigt „Saisonende“, nur noch WM-Termine.</summary>
     ClubSeasonOver,
 
-    /// <summary>Saisonende erreicht (29. April): Bildschirm „Saisonende“, danach <see cref="GameState.StartNextSeason"/>.</summary>
+    /// <summary>Saisonende erreicht (29. April): Bildschirm „Saisonende“, danach <see cref="SeasonModule.StartNextSeason"/>.</summary>
     SeasonOver,
 
     /// <summary>Gewählte Spieldauer abgelaufen oder alle Manager entlassen.</summary>
@@ -26,7 +26,7 @@ public enum SeasonPhase
 /// <b>nächsten</b> eigenen Spiels (Beleg: Video, Saison 1995/96 springt vom 44. Spieltag direkt zum 14. April,
 /// weil BK Oldenburg weder Play-Offs noch Aufstiegsrunde spielt).
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>Tag seit Saisonbeginn, den das Hauptmenü zeigt (Tag des nächsten eigenen Spiels).</summary>
     public int CurrentDay { get; internal set; }
@@ -36,7 +36,7 @@ public sealed partial class GameState
     public bool IsGameOver => Phase == SeasonPhase.GameOver;
 
     /// <summary>Play-Offs der laufenden Saison (ab Ende der Hauptrunde).</summary>
-    public Playoffs? Playoffs { get; private set; }
+    public Playoffs? Playoffs { get; internal set; }
 
     /// <summary>Aufstiegsrunden Bundesliga/2. Liga und 2. Liga/Oberliga (ab Ende der Hauptrunde).</summary>
     public List<RelegationGroup> RelegationGroups { get; } = [];
@@ -48,16 +48,16 @@ public sealed partial class GameState
     public List<SeasonRecord> History { get; } = [];
 
     /// <summary>Ergebnis der gerade beendeten Saison (ab Ende der Vereinssaison bis zum Start der nächsten).</summary>
-    public SeasonRecord? CurrentRecord { get; private set; }
+    public SeasonRecord? CurrentRecord { get; internal set; }
 
     /// <summary>Weitere Wettbewerbe (DEB-Pokal, Europapokal, WM), siehe <see cref="ISeasonCompetition"/>.</summary>
     public List<ISeasonCompetition> Competitions { get; } = [];
 
     /// <summary>Manager, die noch im Spiel sind.</summary>
-    public IEnumerable<Manager> ActiveManagers => Managers.Where(m => !m.Dismissed);
+    public IEnumerable<Manager> ActiveManagers => _game.Managers.Where(m => !m.Dismissed);
 
     /// <summary>Anzahl der Saisons laut Spielvorbereitung oder null (unbegrenzt).</summary>
-    public int? SeasonLimit => Setup.Duration switch
+    public int? SeasonLimit => _game.Setup.Duration switch
     {
         GameDuration.EineSaison => 1,
         GameDuration.DreiSaisons => 3,
@@ -67,8 +67,8 @@ public sealed partial class GameState
 
     /// <summary>Nummer des nächsten Ligaspieltags, wenn heute ein Ligaspieltag ist (Infoleiste „n.Spieltag“).</summary>
     public int? UpcomingLeagueMatchDay =>
-        Phase == SeasonPhase.Running && !RegularSeasonOver && SeasonCalendar.Events(CurrentDay).HasFlag(DayEvents.League)
-            ? PlayedMatchDays + 1
+        Phase == SeasonPhase.Running && !_game.RegularSeasonOver && SeasonCalendar.Events(CurrentDay).HasFlag(DayEvents.League)
+            ? _game.PlayedMatchDays + 1
             : null;
 
     /// <summary>
@@ -78,11 +78,11 @@ public sealed partial class GameState
     public (Club Opponent, bool Home, Competition Competition)? UpcomingMatch(int club)
     {
         // Das Nationalteam des Bundestrainers spielt die WM nach der Vereinssaison.
-        if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && National.NationalCoach?.Nation == club))
+        if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && _game.National.NationalCoach?.Nation == club))
             return null;
         if (MatchOn(CurrentDay, club) is { } today)
-            return (Clubs[today.Opponent], today.Home, today.Competition);
-        return NextLeagueMatch(club) is { } league ? (league.Opponent, league.Home, Competition.League) : null;
+            return (_game.Clubs[today.Opponent], today.Home, today.Competition);
+        return _game.NextLeagueMatch(club) is { } league ? (league.Opponent, league.Home, Competition.League) : null;
     }
 
     /// <summary>Spiel eines Vereins an einem Tag (nur für heute und Tage, deren Paarungen schon feststehen).</summary>
@@ -92,8 +92,8 @@ public sealed partial class GameState
         if (events == DayEvents.SeasonEnd)
             return null;
 
-        if (events.HasFlag(DayEvents.League) && SeasonCalendar.LeagueMatchDays(LeagueMatchDays).ToList().IndexOf(day) == PlayedMatchDays
-            && NextLeagueMatch(club) is { } league)
+        if (events.HasFlag(DayEvents.League) && SeasonCalendar.LeagueMatchDays(_game.LeagueMatchDays).ToList().IndexOf(day) == _game.PlayedMatchDays
+            && _game.NextLeagueMatch(club) is { } league)
             return (league.Opponent.Index, league.Home, Competition.League);
 
         if (events.HasFlag(DayEvents.Playoffs))
@@ -110,15 +110,15 @@ public sealed partial class GameState
         }
 
         foreach (var competition in Competitions)
-            if ((events & competition.Days) != 0 && competition.MatchOn(this, day, club) is { } c)
+            if ((events & competition.Days) != 0 && competition.MatchOn(_game, day, club) is { } c)
                 return (c.Opponent, c.Home, competition.Kind);
         return null;
     }
 
-    private static int PlayoffDateIndex(int day) => SeasonCalendar.DaysOf(DayEvents.Playoffs).ToList().IndexOf(day);
+    internal static int PlayoffDateIndex(int day) => SeasonCalendar.DaysOf(DayEvents.Playoffs).ToList().IndexOf(day);
 
     internal bool ManagerPlaysOn(int day) =>
-        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || National.NationalCoachPlaysOn(day); // Bundestrainer:
+        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || _game.National.NationalCoachPlaysOn(day); // Bundestrainer:
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
@@ -130,7 +130,7 @@ public sealed partial class GameState
     {
         if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
-        if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
+        if (_game.PassTurn() || _game.National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
         List<SeasonStep> steps;
@@ -142,7 +142,7 @@ public sealed partial class GameState
         {
             MatchModule.runningSteps = null; // MatchEngine.LiveDriver.cs
         }
-        StartTurns();
+        _game.StartTurns();
         return steps;
     }
 
@@ -151,7 +151,7 @@ public sealed partial class GameState
         var steps = new List<SeasonStep>();
         MatchModule.runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
-        if (National.SkipToWorldCup())
+        if (_game.National.SkipToWorldCup())
         {
             // [ORIGINAL] Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
             // dort ist der gesicherte Stand (FILE11, FILE21), sein Tageswechsel gilt als gerechnet. OpenWorldOnlyLoopDay rechnet an
@@ -182,7 +182,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden. Der Tageswechsel
-    /// davor läuft in <see cref="OnDayOpen"/>.
+    /// davor läuft in <see cref="GameState.OnDayOpen"/>.
     /// </summary>
     partial void OnDayManager(int day);
 
@@ -201,13 +201,13 @@ public sealed partial class GameState
     /// </summary>
     public bool DayOpened { get; private set; }
 
-    private void OpenDay(int day)
+    internal void OpenDay(int day)
     {
         if (DayOpened)
             return;
         DayOpened = true;
-        RecordDayRunMonth(day); // DGROUP 0xA8A0 (GameState.MatchDayFields.cs)
-        OnDayOpen(day);
+        _game.RecordDayRunMonth(day); // DGROUP 0xA8A0 (GameState.MatchDayFields.cs)
+        _game.OnDayOpen(day);
     }
 
     /// <summary>
@@ -220,7 +220,7 @@ public sealed partial class GameState
     /// </summary>
     internal void OpenStartDay()
     {
-        if (!National.WorldOnly && CurrentDay == 0 && Phase == SeasonPhase.Running)
+        if (!_game.National.WorldOnly && CurrentDay == 0 && Phase == SeasonPhase.Running)
             OpenDay(0);
     }
 
@@ -240,10 +240,10 @@ public sealed partial class GameState
     [ThreadStatic]
     internal static bool ManagerDayFlag;
 
-    private void ProcessDay(int day, List<SeasonStep> steps) => ProcessDay(day, steps, turnsTaken: false);
+    internal void ProcessDay(int day, List<SeasonStep> steps) => ProcessDay(day, steps, turnsTaken: false);
 
     /// <param name="turnsTaken">Hat die Zeitleiste an diesem Tag gehalten und sind die Managerzüge gelaufen (Würfe des
-    /// Listenwechsels bis zum letzten aktiven Manager schon beim Weitergeben, <see cref="RollListChangesThrough"/>)?</param>
+    /// Listenwechsels bis zum letzten aktiven Manager schon beim Weitergeben, <see cref="GameState.RollListChangesThrough"/>)?</param>
     private void ProcessDay(int day, List<SeasonStep> steps, bool turnsTaken)
     {
         ManagerDayFlag = false;
@@ -252,9 +252,9 @@ public sealed partial class GameState
             OpenDay(day);
             DayOpened = false;
             if (turnsTaken && Phase == SeasonPhase.Running)
-                Finances.AgeMessagesAfterMenus();
+                _game.Finances.AgeMessagesAfterMenus();
             using (Draws.Scope(DrawScopes.ListChange))
-                MainPathRemainingListChanges(day, turnsTaken);
+                _game.MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);
         }
         finally
@@ -266,8 +266,8 @@ public sealed partial class GameState
     private void ProcessDayCore(int day, List<SeasonStep> steps)
     {
         var youthDone = TakeYouthOfDayDone();
-        OnDayManager(day);
-        Squads.CleanLineups();
+        _game.OnDayManager(day);
+        _game.Squads.CleanLineups();
         CheckDismissed();
         if (Phase == SeasonPhase.GameOver)
         {
@@ -284,8 +284,8 @@ public sealed partial class GameState
         }
         using (Draws.Scope(DrawScopes.Youth))
             YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
-        Finances.MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
-        ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
+        _game.Finances.MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
+        ManagerDayFlag = _game.Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
         var events = SeasonCalendar.Events(day);
         if (day == SeasonCalendar.ClubSeasonEnd)
@@ -302,13 +302,13 @@ public sealed partial class GameState
         }
 
         using var matchDay = Draws.Scope(DrawScopes.MatchDay);
-        if (events.HasFlag(DayEvents.League) && !RegularSeasonOver)
+        if (events.HasFlag(DayEvents.League) && !_game.RegularSeasonOver)
         {
-            PlayNextMatchDay();
+            _game.PlayNextMatchDay();
             steps.Add(new MatchesStep(day, Competition.League, ManagerInvolved: true));
-            if (Cups.LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
+            if (_game.Cups.LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
                 steps.Add(tables);
-            if (RegularSeasonOver)
+            if (_game.RegularSeasonOver)
                 StartPlayoffs();
         }
 
@@ -317,7 +317,7 @@ public sealed partial class GameState
 
         foreach (var competition in Competitions)
             if ((events & competition.Days) != 0)
-                competition.PlayDay(this, day, steps);
+                competition.PlayDay(_game, day, steps);
     }
 
     /// <summary>Nach dem letzten Spieltag der Hauptrunde: Play-Offs und Aufstiegsrunden aus den Abschlusstabellen.</summary>
@@ -325,13 +325,13 @@ public sealed partial class GameState
     {
         var tables = FinalTables();
         Playoffs = new Playoffs(tables[League.Bundesliga].Take(Playoffs.Teams).ToList());
-        ClearFriendlyRow(); // 0x31934(0) → 0x30427 (GameState.WorldCupRow.cs)
+        _game.ClearFriendlyRow(); // 0x31934(0) → 0x30427 (GameState.WorldCupRow.cs)
         RelegationGroups.Clear();
         foreach (var upper in new[] { League.Bundesliga, League.ZweiteLiga })
         {
             var top = tables[upper];
             var bottom = tables[upper + 1];
-            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], OriginalRandom));
+            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], _game.OriginalRandom));
         }
     }
 
@@ -339,7 +339,7 @@ public sealed partial class GameState
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => WorldOnlyStartTable(l) ?? LeagueTable.Compute(_game, l, TableView.Gesamt, _game.PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {
@@ -353,16 +353,16 @@ public sealed partial class GameState
         bool Involves(int home, int away) => managerClubs.Contains(home) || managerClubs.Contains(away);
 
         var hadChampion = Playoffs.Champion is not null;
-        var playoffGames = Playoffs.PlayDate(index, day, this, OriginalRandom);
+        var playoffGames = Playoffs.PlayDate(index, day, _game, _game.OriginalRandom);
         PlayoffResults.AddRange(playoffGames);
-        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, this, OriginalRandom)).ToList();
-        SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
+        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, _game, _game.OriginalRandom)).ToList();
+        _game.SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
         // Wettbewerb 1, Tore wie die Tabelle über CupGroup.TableGoals) (A111).
-        Cups.RecordMeetings(playoffGames);
+        _game.Cups.RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
-            Cups.RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
+            _game.Cups.RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
 
         var playoffInvolved = playoffGames.Any(g => Involves(g.Home, g.Away));
         var relegationInvolved = relegationGames.Any(g => Involves(g.Home, g.Away));
@@ -380,7 +380,7 @@ public sealed partial class GameState
     private void FinishClubSeason()
     {
         var tables = FinalTables();
-        var record = new SeasonRecord { Season = Season, FinalTables = tables };
+        var record = new SeasonRecord { Season = _game.Season, FinalTables = tables };
         if (Playoffs?.Champion is { } champion)
             record.Titles[Title.GermanChampion] = champion;
 
@@ -389,7 +389,7 @@ public sealed partial class GameState
         // Startordnung der Folgesaison (LeagueTable.SuccessorOrder). Zwangsabstieg: 29. April
         // (SeasonFlow.Zwangsabstieg.cs).
         foreach (var group in RelegationGroups)
-            RecordRelegationGroup(record, group, group.Table(Clubs).Select(r => r.Club.Index).ToList());
+            RecordRelegationGroup(record, group, group.Table(_game.Clubs).Select(r => r.Club.Index).ToList());
 
         // Oberliga-Austausch (Tauschgruppe 2) erst am 29. April in FinishSeason (T03/A661).
 
@@ -426,13 +426,13 @@ public sealed partial class GameState
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, this);
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, _game);
         // [ORIGINAL] Kennungen bester Torhüter und Topscorer: 0xC8:0x20(1) = 0x25E30 für jeden Manager (Datei 0x5576B–0x55791,
         // Ergebnis in [bp-0x12 + 2 · Manager]) vor dem Saisonwechsel der Jugendteams, dem Austausch und dem Fenster
         // „Saisonende“ – also vor jeder Jugend am Saisonende. Ein Jugendspieler, der einen freien Poolplatz übernimmt, behält dessen
         // Saisonstatistik (0x06D7F schreibt Pool +0x1B/+0x1C/+0x1F nicht, 0x42CB1 kopiert sie in den Kaderplatz;
         // tools/reverse-engineering/abgleich/r33_jugend_poolplatz.py); die Kennungen der späteren Manager hängen davon nicht ab.
-        var rankingPremiums = Managers.ToDictionary(m => m, RankingPremiumEvents);
+        var rankingPremiums = _game.Managers.ToDictionary(m => m, RankingPremiumEvents);
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.SeasonEndYouth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
@@ -458,24 +458,24 @@ public sealed partial class GameState
         }
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
         // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
-        Statistics.RecordSeasonStatistics();
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, this);
+        _game.Statistics.RecordSeasonStatistics();
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, _game);
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
         // der Mischung (Datei 0x56448 vor 0x5644E), in der Satzfolge nach den Tauschen von Auf- und Absteigern
         // (SeasonFlow.LeagueSlots.cs, SeasonEndDriftOrder).
         using (Draws.Scope(DrawScopes.Drift))
             DriftSeasonEnd(record);
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, this);
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, _game);
         // A825: [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         using (Draws.Scope(DrawScopes.CountryMix))
         {
-            if (Cups.WorldCup is { } worldCup)
-                worldCup.MixForNextSeason(OriginalRandom.LRandom);
+            if (_game.Cups.WorldCup is { } worldCup)
+                worldCup.MixForNextSeason(_game.OriginalRandom.LRandom);
             else
-                Core.WorldCup.MixThrows(OriginalRandom.LRandom);
+                Core.WorldCup.MixThrows(_game.OriginalRandom.LRandom);
         }
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, this);
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, _game);
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
         // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht
         // 3 · 55 · 2 Würfe aus lrandom (die Länder stehen deshalb davor).
@@ -489,14 +489,14 @@ public sealed partial class GameState
         // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
-        if (National.WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
-            Managers[0].Money = OberligaKeptMoney;
-        for (var i = 0; i < Managers.Count && !National.WorldOnly; i++)
+        if (_game.National.WorldOnly && _game.Managers.Count > 0 && record.LeftOberliga.Contains(_game.Managers[0].ClubIndex))
+            _game.Managers[0].Money = OberligaKeptMoney;
+        for (var i = 0; i < _game.Managers.Count && !_game.National.WorldOnly; i++)
         {
-            var manager = Managers[i];
+            var manager = _game.Managers[i];
             if (manager.Dismissed)
                 continue;
-            var club = Clubs[manager.ClubIndex];
+            var club = _game.Clubs[manager.ClubIndex];
             var league = club.League ?? League.Oberliga;
             var rank = record.FinalTables[league].ToList().IndexOf(club.Index) + 1;
             var events = new List<SeasonEvent>();
@@ -538,9 +538,9 @@ public sealed partial class GameState
             var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
             // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
             if (premiumEvents.Contains(SeasonEvent.Promotion))
-                Finances.MarkContractsCancellable(manager);
+                _game.Finances.MarkContractsCancellable(manager);
             if (premium > 0)
-                Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
+                _game.Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
             // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
             events.AddRange(SeasonEndYouthEvents(manager));
             record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
@@ -567,7 +567,7 @@ public sealed partial class GameState
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.
     /// </remarks>
     public bool HasTopFiveStatus(SeasonRecord record, ManagerSeasonResult result) =>
-        National.Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
+        _game.National.Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
 
     /// <summary>Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September.</summary>
     public void StartNextSeason()
@@ -576,20 +576,20 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
-        Squads.ValidateSeasonSquads();
+        _game.Squads.ValidateSeasonSquads();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)
 
-        foreach (var club in Clubs)
+        foreach (var club in _game.Clubs)
             if (club.Index < NewGame.SelectableClubs)
                 club.League = record.NextLeague(club.Index, club.League);
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
-        Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (GameState.Spielplan.cs)
+        _game.Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (GameState.Spielplan.cs)
 
-        Season++;
-        National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
-        PlayedMatchDays = 0;
-        Results.Clear();
+        _game.Season++;
+        _game.National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
+        _game.PlayedMatchDays = 0;
+        _game.Results.Clear();
         PlayoffResults.Clear();
         Playoffs = null;
         RelegationGroups.Clear();
@@ -597,8 +597,8 @@ public sealed partial class GameState
         CurrentDay = 0;
         Phase = SeasonPhase.Running;
         // Wettbewerbe (Datei 0x565F6–0x56609) beginnen erst nach der Sommerpause in OnNewSeasonTeam (GameState.Integration.cs).
-        OnNewSeasonManager();
-        OnNewSeasonTeam();
+        _game.OnNewSeasonManager();
+        _game.OnNewSeasonTeam();
         // Tag 0 vor dem ersten Menü – mit Verhandlungen aus der Oberfläche erst nach diesen
         // (StartNextSeasonWithRenewals, dann ReturnToFirstActiveManager), weil der Tageswechsel offene Verhandlungen beendet.
         if (!TransferModule.s_deferRenewals)
@@ -612,13 +612,13 @@ public sealed partial class GameState
     /// </summary>
     private void CheckDismissed()
     {
-        if (Managers.Count > 0 && Managers.All(m => m.Dismissed))
+        if (_game.Managers.Count > 0 && _game.Managers.All(m => m.Dismissed))
         {
             Phase = SeasonPhase.GameOver;
             return;
         }
-        while (ActiveManager.Dismissed)
-            CurrentManager = (CurrentManager + 1) % Managers.Count;
+        while (_game.ActiveManager.Dismissed)
+            _game.CurrentManager = (_game.CurrentManager + 1) % _game.Managers.Count;
     }
 }
 

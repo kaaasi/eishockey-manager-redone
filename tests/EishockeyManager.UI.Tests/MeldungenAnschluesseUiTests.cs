@@ -47,7 +47,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
     {
         var game = Synthetic();
         while (game.PlayedMatchDays < 3) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
-            game.Continue();
+            game.Seasons.Continue();
 
         var words = new int[TeamRecords.Teams * TeamRecords.Kinds];
         var opponents = new int[TeamRecords.Teams * TeamRecords.Kinds];

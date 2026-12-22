@@ -33,7 +33,7 @@ public class PoolRetirementKeepSquadTests
         // (anderer Zufallsverbrauch: einer von zehn bei Saat 11).
         slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList();
         Assert.True(slots.Count >= 8, $"nur {slots.Count} Plätze frei");
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         foreach (var slot in slots)
         {

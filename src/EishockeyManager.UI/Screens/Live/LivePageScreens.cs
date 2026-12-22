@@ -63,13 +63,13 @@ public static class LivePageScreens
     /// siebten Termin (DGROUP 0x7AF &gt; 5, Datei 0x31490–0x314A1).
     /// </summary>
     public static int EuropeanCupView(GameState game) =>
-        SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.CurrentDay) >= EuropeanCup.GroupDates ? 2 : 0;
+        SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.Seasons.CurrentDay) >= EuropeanCup.GroupDates ? 2 : 0;
 
     /// <summary>[ORIGINAL] Spiel der laufenden Play-off-Runde (DGROUP 0xCCA3): Termin des Tages modulo fünf.</summary>
     public static int PlayoffGame(GameState game)
     {
         var days = SeasonCalendar.DaysOf(DayEvents.Playoffs);
-        var index = days.Count(d => d < game.CurrentDay);
+        var index = days.Count(d => d < game.Seasons.CurrentDay);
         return index % Playoffs.DatesPerRound;
     }
 
@@ -183,9 +183,9 @@ public static class LivePageScreens
                 return screens;
             }
             case LivePageKind.PromotionRound:
-                return [new PromotionRoundScreen(host, back, PromotionLeague(page), new GroupLive(minute, game.CurrentDay, LiveScore))];
+                return [new PromotionRoundScreen(host, back, PromotionLeague(page), new GroupLive(minute, game.Seasons.CurrentDay, LiveScore))];
             case LivePageKind.EuropeanCupTable:
-                return [new EuropeanCupScreen(host, back, EuropeanCupView(game), live: new GroupLive(minute, game.CurrentDay, LiveScore))];
+                return [new EuropeanCupScreen(host, back, EuropeanCupView(game), live: new GroupLive(minute, game.Seasons.CurrentDay, LiveScore))];
             default:
                 return [];
         }

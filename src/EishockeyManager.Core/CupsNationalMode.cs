@@ -89,9 +89,9 @@ public sealed partial class NationalModule
     /// <returns>true, wenn gesprungen wurde.</returns>
     internal bool SkipToWorldCup()
     {
-        if (!WorldOnly || _game.CurrentDay >= FirstWorldCupDay)
+        if (!WorldOnly || _game.Seasons.CurrentDay >= FirstWorldCupDay)
             return false;
-        _game.CurrentDay = FirstWorldCupDay;
+        _game.Seasons.CurrentDay = FirstWorldCupDay;
         AppointNationalCoach(_game.Managers[0]);
         return true;
     }
@@ -110,7 +110,7 @@ public sealed partial class NationalModule
     /// <summary>Vereine (außer im Modus „nur Weltkugel“) und das Nationalteam des Bundestrainers: „eigene“ Spiele.</summary>
     internal HashSet<int> ManagerTeams()
     {
-        var teams = _game.ActiveManagers.Where(_ => !WorldOnly).Select(m => m.ClubIndex).ToHashSet();
+        var teams = _game.Seasons.ActiveManagers.Where(_ => !WorldOnly).Select(m => m.ClubIndex).ToHashSet();
         if (NationalCoach is { } coach)
             teams.Add(coach.Nation);
         return teams;
@@ -131,7 +131,7 @@ public sealed partial class NationalModule
     /// [ORIGINAL] Platzierung aus der Gesamttabelle: Die Platzliste DGROUP 0x5CCB sortiert 0x50B45 (Datei 0x50D6D–0x51011);
     /// nach einer angesehenen Heim- oder Auswärtstabelle stellt 0x50256 (Liga, 1, Gesamt) die Gesamtordnung wieder her
     /// (`docs/reverse-engineering.md`, Abschnitt Tabellen). Abweichen kann nur die Reihenfolge vollständig gleicher
-    /// Vereine (Sortierung nicht stabil); <see cref="GameState.FinalTables"/> nutzt dieselbe Sortierung (`LeagueTable.Compute`, Gesamt), den
+    /// Vereine (Sortierung nicht stabil); <see cref="SeasonModule.FinalTables"/> nutzt dieselbe Sortierung (`LeagueTable.Compute`, Gesamt), den
     /// Einfluss angesehener Heim-/Auswärtstabellen auf Gleichstände führt `Season.cs` gesondert (dort markiert).
     /// </remarks>
     internal void OnNationalMarkerDay()
@@ -144,14 +144,14 @@ public sealed partial class NationalModule
     /// <summary>Manager des am höchsten platzierten Vereins unter den ersten fünf der 1. Liga oder null.</summary>
     private Manager? TopFiveManager()
     {
-        foreach (var club in _game.FinalTables()[League.Bundesliga].Take(5))
-            if (_game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club) is { } manager)
+        foreach (var club in _game.Seasons.FinalTables()[League.Bundesliga].Take(5))
+            if (_game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club) is { } manager)
                 return manager;
         return null;
     }
 
     /// <summary>
-    /// Modus 4: Zug des Bundestrainers nach den Vereinsmanagern (aus <see cref="GameState.Continue"/>, nachdem der letzte
+    /// Modus 4: Zug des Bundestrainers nach den Vereinsmanagern (aus <see cref="SeasonModule.Continue"/>, nachdem der letzte
     /// Vereinsmanager bestätigt hat). Liefert true, wenn der Zug an den Bundestrainer geht (Tag noch nicht spielen),
     /// false, wenn der Tag gespielt werden soll – auch nach dem Zug des Bundestrainers.
     /// </summary>
@@ -168,7 +168,7 @@ public sealed partial class NationalModule
             EndNationalCoachTurn(); // „nur Weltkugel“: Manager 0 führt nur den Zug des Bundestrainers (A009)
             return false;
         }
-        if (NationalCoach is not { } coach || _game.Managers[coach.Manager].Dismissed || !NationalCoachPlaysOn(_game.CurrentDay))
+        if (NationalCoach is not { } coach || _game.Managers[coach.Manager].Dismissed || !NationalCoachPlaysOn(_game.Seasons.CurrentDay))
             return false;
         _game._readyManagers.Add(_game.ActiveManager);
         _nationalTurn = true;

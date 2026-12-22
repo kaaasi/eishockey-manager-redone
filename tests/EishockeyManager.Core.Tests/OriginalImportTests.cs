@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Import eines Original-Spielstands in den Spielkern (<see cref="GameState.ImportOriginal"/>) nach der
 /// Feldkarte in <c>docs/formate/spielstand-original.md</c>. Abnahme laut Arbeitspaket: FILE05, FILE11, FILE16A, FILE29 laden,
-/// Rundreise Speichern/Laden, danach <see cref="GameState.Continue"/> über einen Spieltag und eine Mehrsaisonprobe.
+/// Rundreise Speichern/Laden, danach <see cref="SeasonModule.Continue"/> über einen Spieltag und eine Mehrsaisonprobe.
 /// </summary>
 public sealed class OriginalImportTests(ITestOutputHelper output)
 {
@@ -24,7 +24,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         var game = GameState.ImportOriginal(save, database, Seed);
         var clubOf = OriginalImport.ClubIndices(save, database);
 
-        Assert.Equal(OriginalImport.Day(save), game.CurrentDay);
+        Assert.Equal(OriginalImport.Day(save), game.Seasons.CurrentDay);
         Assert.Equal(OriginalImport.Season(save), game.Season);
         Assert.Equal(OriginalImport.Mode(save), game.National.Mode);
         Assert.Equal(save.HeaderManagerCount, game.Managers.Count);
@@ -45,10 +45,10 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         {
             Assert.Equal(OriginalImport.NextMatchDay(save, League.Bundesliga) - 1, game.PlayedMatchDays);
             foreach (var league in Enum.GetValues<League>())
-                Assert.Equal(Enumerable.Range((int)league * 12, 12).Select(s => clubOf[s]), game.LeagueSlots(league));
+                Assert.Equal(Enumerable.Range((int)league * 12, 12).Select(s => clubOf[s]), game.Seasons.LeagueSlots(league));
         }
         Assert.Empty(game.Squads.ValidatePlayerIdentity());
-        output.WriteLine($"{file}: {game.DateText}, Spieltage {game.PlayedMatchDays}, Phase {game.Phase}, Konto {game.Managers[0].Money}");
+        output.WriteLine($"{file}: {game.DateText}, Spieltage {game.PlayedMatchDays}, Phase {game.Seasons.Phase}, Konto {game.Managers[0].Money}");
     }
 
     /// <summary>
@@ -100,9 +100,9 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         {
             var save = OriginalSaveGame.Read(File.ReadAllBytes(path));
             var game = GameState.ImportOriginal(save, database, Seed);
-            Assert.Equal(OriginalImport.Day(save), game.CurrentDay);
+            Assert.Equal(OriginalImport.Day(save), game.Seasons.CurrentDay);
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
-            output.WriteLine($"{Path.GetFileName(path)}: {game.DateText}, {game.National.Mode}, Spieltage {game.PlayedMatchDays}, Phase {game.Phase}");
+            output.WriteLine($"{Path.GetFileName(path)}: {game.DateText}, {game.National.Mode}, Spieltage {game.PlayedMatchDays}, Phase {game.Seasons.Phase}");
         }
     }
 
@@ -141,7 +141,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         var loaded = SaveGame.Load(stream.ToArray());
         Assert.True(loaded.Success, loaded.Error);
         var copy = loaded.Game!;
-        Assert.Equal(game.CurrentDay, copy.CurrentDay);
+        Assert.Equal(game.Seasons.CurrentDay, copy.Seasons.CurrentDay);
         Assert.Equal(game.Season, copy.Season);
         Assert.Equal(game.PlayedMatchDays, copy.PlayedMatchDays);
         Assert.Equal(game.Managers.Select(m => m.Money), copy.Managers.Select(m => m.Money));
@@ -149,13 +149,13 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         Assert.Equal(game.Clubs[game.Managers[0].ClubIndex].Players.Select(p => (p.Id, p.Name)),
             copy.Clubs[copy.Managers[0].ClubIndex].Players.Select(p => (p.Id, p.Name)));
 
-        var day = copy.CurrentDay;
+        var day = copy.Seasons.CurrentDay;
         var played = copy.PlayedMatchDays;
         if (copy.National.Mode == GameMode.WorldOnly || copy.RegularSeasonOver)
-            copy.Continue();
+            copy.Seasons.Continue();
         else
             TestSeason.PlayMatchDay(copy);
-        Assert.True(copy.CurrentDay > day || copy.PlayedMatchDays > played || copy.Phase != SeasonPhase.Running);
+        Assert.True(copy.Seasons.CurrentDay > day || copy.PlayedMatchDays > played || copy.Seasons.Phase != SeasonPhase.Running);
         Assert.Empty(copy.Squads.ValidatePlayerIdentity());
     }
 
@@ -176,9 +176,9 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         output.WriteLine($"{file}: Spieldauer im Stand {game.Setup.Duration}");
         game.Setup.Duration = GameDuration.Unbegrenzt;
         var start = game.Season;
-        for (var change = 0; change < 4 && game.Phase != SeasonPhase.GameOver; change++)
+        for (var change = 0; change < 4 && game.Seasons.Phase != SeasonPhase.GameOver; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 if (active)
@@ -187,16 +187,16 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
                         m.Money = Math.Max(m.Money, 2_000_000);
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                     }
-                game.Continue();
+                game.Seasons.Continue();
             }
-            if (game.Phase == SeasonPhase.GameOver)
+            if (game.Seasons.Phase == SeasonPhase.GameOver)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
         }
-        output.WriteLine($"{file} aktiv={active}: Saison {start} → {game.Season}, Phase {game.Phase}");
+        output.WriteLine($"{file} aktiv={active}: Saison {start} → {game.Season}, Phase {game.Seasons.Phase}");
         Assert.Equal(start + 4, game.Season);
-        Assert.NotEqual(SeasonPhase.GameOver, game.Phase);
+        Assert.NotEqual(SeasonPhase.GameOver, game.Seasons.Phase);
     }
 
     private static (OriginalSaveGame Save, ClubDatabase Database) Load(string file) =>

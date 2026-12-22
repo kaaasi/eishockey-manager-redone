@@ -80,14 +80,14 @@ public class WorldCupLoopAllModesTests
     private static string PlayEntryDay(GameState game, Action<GameState>? eachTurn, out (string TeamValues, bool FormsCleared) lastView)
     {
         lastView = (LeagueTeamValues(game), FormsCleared(game));
-        for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1 && game.Phase is SeasonPhase.Running
+        for (var guard = 0; game.Seasons.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1 && game.Seasons.Phase is SeasonPhase.Running
                  or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 50, "Tag 216 nicht verlassen");
             TopUp(game);
             eachTurn?.Invoke(game);
             lastView = (LeagueTeamValues(game), FormsCleared(game));
-            game.Continue();
+            game.Seasons.Continue();
         }
         return LeagueTeamValues(game);
     }
@@ -111,15 +111,15 @@ public class WorldCupLoopAllModesTests
         (string TeamValues, bool FormsCleared)? start = null)
     {
         var view = start ?? (LeagueTeamValues(game), FormsCleared(game));
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             TopUp(game);
             eachTurn?.Invoke(game);
             view = (LeagueTeamValues(game), FormsCleared(game));
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         return view;
     }
 
@@ -229,14 +229,14 @@ public class WorldCupLoopAllModesTests
         {
             // A498: wie in den Mehrsaisonproben unten – Tage, an denen Schritt (c) wegen der letzten
             // Strafe beim Land des Bundestrainers entfällt; seit den Zufallswürfen von 0x42CB1 trifft das hier ein.
-            if (g.National.WorldCupLastPenaltyCoachDay is > 0 and var d && g.CurrentDay > d && MatchEngine.IsDriftDay(g.Counter(d)))
+            if (g.National.WorldCupLastPenaltyCoachDay is > 0 and var d && g.Seasons.CurrentDay > d && MatchEngine.IsDriftDay(g.Counter(d)))
                 skipped.Add(d);
             if (g.National.NationalTurn && g.National.NationalCoach!.Squad.Count == 0)
                 g.National.AutoNominate();
         };
 
         // Die Wanderung des Tageswechsels zu Tag 216 (Zähler 217) liegt vor dem Halt am 14. April; danach keine mehr.
-        Assert.True(game.DayOpened);
+        Assert.True(game.Seasons.DayOpened);
         var afterEntry = PlayEntryDay(game, nominate);
         Assert.Equal(before.TeamValues, afterEntry);
         var end = PlayToSeasonOver(game, nominate);
@@ -264,7 +264,7 @@ public class WorldCupLoopAllModesTests
         var coachSeasons = 0;
         for (var season = 0; season < 5; season++)
         {
-            for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd; guard++)
+            for (var guard = 0; game.Seasons.CurrentDay <= SeasonCalendar.ClubSeasonEnd; guard++)
             {
                 Assert.True(guard < 3000, "13. April nicht erreicht");
                 TopUp(game);
@@ -273,7 +273,7 @@ public class WorldCupLoopAllModesTests
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true);
                     ManagedSquads.PlayAtTopStrength(game, 0);
                 }
-                game.Continue();
+                game.Seasons.Continue();
             }
             Assert.NotEqual(1, game.National.NationalCoach?.Manager);
             coachSeasons += game.National.NationalCoach is null ? 0 : 1;
@@ -285,14 +285,14 @@ public class WorldCupLoopAllModesTests
                 // A498: Tage, an denen Schritt (c) wegen der letzten Strafe beim Land des Bundestrainers entfällt.
                 // „CurrentDay > d“ statt „== d + 1“ – nicht an jedem Folgetag liegt ein Halt (andere Würfe seit
                 // 0x42CB1); ein Wert der Vorsaison (vor dem ersten WM-Tag) zählt nicht.
-                if (g.National.WorldCupLastPenaltyCoachDay is > 0 and var d && g.CurrentDay > d && MatchEngine.IsDriftDay(g.Counter(d)))
+                if (g.National.WorldCupLastPenaltyCoachDay is > 0 and var d && g.Seasons.CurrentDay > d && MatchEngine.IsDriftDay(g.Counter(d)))
                     skipped.Add(d);
                 if (active && g.National.NationalTurn && g.National.NationalCoach!.Squad.Count == 0)
                     g.National.AutoNominate();
             };
             var hasCoach = game.National.NationalCoach is not null;
             var afterEntry = PlayEntryDay(game, nominate, out var entryView);
-            var end = PlayToSeasonOver(game, nominate, game.Phase == SeasonPhase.SeasonOver ? entryView : null);
+            var end = PlayToSeasonOver(game, nominate, game.Seasons.Phase == SeasonPhase.SeasonOver ? entryView : null);
             if (game.National.WorldCupLastPenaltyCoachDay is > 0 and var last && MatchEngine.IsDriftDay(game.Counter(last)))
                 skipped.Add(last); // A498: letzter WM-Tag, sein Schritt (c) liegt im Tageswechsel zum 29. April
 
@@ -308,7 +308,7 @@ public class WorldCupLoopAllModesTests
             var saved = SaveGame.Save(game);
             Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
             if (season < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
         if (active)
             Assert.True(coachSeasons > 0, "aktiv: nie Bundestrainer");
@@ -334,7 +334,7 @@ public class WorldCupLoopAllModesTests
         PaidTraining(game.Managers[0]);
         var training = game.Finance(game.Managers[0]).Book.Current(FinanceCategory.Training);
         var turns = 0;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
             if (game.National.NationalCoachMenu && game.National.NationalCoach is { } coach)
@@ -350,9 +350,9 @@ public class WorldCupLoopAllModesTests
                 Assert.Equal(auto, coach.AutoLineupEnabled);
                 Assert.Equal(auto, coach.Formation.Goalkeeper is not null);
             }
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         Assert.True(turns >= SeasonCalendar.DaysOf(DayEvents.WorldCup).Count());
         Assert.Equal(NationalModule.FinalWorldCupStage, game.National.WorldCupStage);
         var cost = game.Managers[0].Training.CostPerTrainingDay;
@@ -400,7 +400,7 @@ public class WorldCupLoopAllModesTests
         {
             game = GameModeTests.Create(7, false, true, 2);
             Assert.Equal(GameMode.WorldOnly, game.National.Mode);
-            game.Continue(); // Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38)
+            game.Seasons.Continue(); // Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38)
         }
         else
         {
@@ -409,27 +409,27 @@ public class WorldCupLoopAllModesTests
             NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
             Assert.Equal(0, game.National.NationalCoach?.Manager);
         }
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
-        Assert.Equal(216, game.CurrentDay);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
+        Assert.Equal(216, game.Seasons.CurrentDay);
         var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
         var strains = SetListingStrains(game);
         var seen = new Dictionary<int, int[]>();
         var skippedBefore = new Dictionary<int, int>();
         var skipped = new HashSet<int>();
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
             TopUp(game);
             // A498: Tage, an denen Schritt (c) wegen der letzten Strafe beim Land des Bundestrainers
             // entfällt (Datei 0x35AB8 → 0xA70E = 5, 0x07172); seit den Zufallswürfen von 0x42CB1 trifft das hier ein.
-            if (game.National.WorldCupLastPenaltyCoachDay is > 0 and var lastPenaltyDay && game.CurrentDay > lastPenaltyDay
+            if (game.National.WorldCupLastPenaltyCoachDay is > 0 and var lastPenaltyDay && game.Seasons.CurrentDay > lastPenaltyDay
                 && MatchEngine.IsDriftDay(game.Counter(lastPenaltyDay)))
                 skipped.Add(lastPenaltyDay);
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            seen[game.CurrentDay] = ListingStrains(game);
-            skippedBefore[game.CurrentDay] = skipped.Count;
-            game.Continue();
+            seen[game.Seasons.CurrentDay] = ListingStrains(game);
+            skippedBefore[game.Seasons.CurrentDay] = skipped.Count;
+            game.Seasons.Continue();
         }
         if (game.National.WorldCupLastPenaltyCoachDay is > 0 and var finalPenaltyDay && MatchEngine.IsDriftDay(game.Counter(finalPenaltyDay)))
             skipped.Add(finalPenaltyDay); // A498: letzter WM-Tag, sein Schritt (c) liegt im Tageswechsel zum 29. April
@@ -454,17 +454,17 @@ public class WorldCupLoopAllModesTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
-        game.Continue(); // Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38)
+        game.Seasons.Continue(); // Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38)
         var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 3, "zu wenige Marktspieler");
         for (var i = 0; i < listings.Count; i++)
             listings[i].Player.Strain = i < 3 ? 57 + i : 120;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         Assert.Equal([47, 48, 49], ListingStrains(game).Take(3));
@@ -483,16 +483,16 @@ public class WorldCupLoopAllModesTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
-        game.Continue(); // Sprung zum ersten WM-Tag
-        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        game.Seasons.Continue(); // Sprung zum ersten WM-Tag
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.Seasons.CurrentDay);
         var injured = game.Clubs[SecondLeagueClub()].Players[^1];
         injured.InjuredGames = 4;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            game.Seasons.Continue();
         }
 
         Assert.Equal(2, injured.InjuredGames);
@@ -579,7 +579,7 @@ public class WorldCupLoopAllModesTests
             Assert.True(guard < 100, "Tag 60 nicht erreicht");
             me.Money = Math.Max(me.Money, 10_000_000);
             var from = game.FinanceDay;
-            game.Continue();
+            game.Seasons.Continue();
             expected -= Enumerable.Range(from + 1, game.FinanceDay - from).Count(e => (e + 1) % 7 is 0 or 4);
             Assert.Equal(expected, game.Finance(me).TalentSearch!.TicksLeft);
         }

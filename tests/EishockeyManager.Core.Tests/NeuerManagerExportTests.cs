@@ -25,7 +25,7 @@ public sealed class NeuerManagerExportTests
             var game = NewGame.Create(database, setup, seed);
             for (var i = 0; i < 3; i++)
                 TestSeason.PlayMatchDay(game);
-            var r = game.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = Chosen }).ClubIndex;
+            var r = game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = Chosen }).ClubIndex;
             // Nur Paare mit unterscheidbarer Kennung (Farbcode und Logo verschieden) beweisen etwas.
             if (r == Chosen || database[r].ColorCode == database[Chosen].ColorCode || database[r].LogoNumber == database[Chosen].LogoNumber)
                 continue;

@@ -103,25 +103,25 @@ public class RngTwinProbeTests
         Assert.Equal(expected, Run(game, active));
     }
 
-    /// <summary>Spielt <see cref="SeasonChanges"/> Saisonwechsel über <see cref="GameState.Continue"/> und bildet den Abdruck.</summary>
+    /// <summary>Spielt <see cref="SeasonChanges"/> Saisonwechsel über <see cref="SeasonModule.Continue"/> und bildet den Abdruck.</summary>
     internal static string Run(GameState game, bool active, Action<GameState>? afterStep = null, int changes = SeasonChanges,
         Action<GameState>? beforeChange = null)
     {
         for (var change = 0; change < changes; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = Math.Max(manager.Money, 10_000_000); // keine Entlassung
                 if (active)
                     ExtendOffers(game);
-                game.Continue();
+                game.Seasons.Continue();
                 afterStep?.Invoke(game);
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             beforeChange?.Invoke(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             if (active)
                 SignFreeAgents(game);
             afterStep?.Invoke(game);
@@ -167,7 +167,7 @@ public class RngTwinProbeTests
     private static StringBuilder Dump(GameState game)
     {
         var sb = new StringBuilder();
-        sb.Append(game.Season).Append('|').Append(game.Phase).Append('|').Append(game.CurrentDay).Append('\n');
+        sb.Append(game.Season).Append('|').Append(game.Seasons.Phase).Append('|').Append(game.Seasons.CurrentDay).Append('\n');
         foreach (var manager in game.Managers)
             Dump(sb, manager);
         foreach (var club in game.Clubs)

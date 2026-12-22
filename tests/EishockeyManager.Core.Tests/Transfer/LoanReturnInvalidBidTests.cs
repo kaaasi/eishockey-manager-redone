@@ -32,7 +32,7 @@ public class LoanReturnInvalidBidTests
         var everyone = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).ToHashSet();
         var season = game.Season;
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(season + 1, game.Season);
         Assert.False(player.OnLoan);

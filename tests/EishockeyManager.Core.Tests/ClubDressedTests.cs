@@ -155,11 +155,11 @@ public class ClubDressedTests
                 }
             }
 
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 manager.Money = 10_000_000;
-                game.Continue();
+                game.Seasons.Continue();
                 if (guard % 25 == 0)
                     Check();
             }
@@ -173,9 +173,9 @@ public class ClubDressedTests
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(club.Dressed.Select(p => p.Id), loaded.Game!.Clubs[club.Index].Dressed.Select(p => p.Id));
             if (change < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
 
         void Check()
         {

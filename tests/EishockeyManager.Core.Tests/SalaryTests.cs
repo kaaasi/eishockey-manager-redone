@@ -13,14 +13,14 @@ public class SalaryTests
         Enumerable.Range(fromExclusive + 1, Math.Max(0, toInclusive - fromExclusive))
             .Count(d => d > 0 && SeasonCalendar.LayoutDate(d).Day == 1);
 
-    /// <summary>Spult über <see cref="GameState.Continue"/> genau bis zur nächsten Monatsabrechnung.</summary>
+    /// <summary>Spult über <see cref="SeasonModule.Continue"/> genau bis zur nächsten Monatsabrechnung.</summary>
     private static void ContinueToNextMonth(GameState game)
     {
         var months = 0;
         while (months == 0)
         {
             var before = game.FinanceDay;
-            game.Continue();
+            game.Seasons.Continue();
             months += MonthStarts(before, game.FinanceDay);
         }
         Assert.Equal(1, months);

@@ -26,39 +26,39 @@ public class NextSeasonSlotOrderTests
         }
     }
 
-    /// <summary>Bis zum 14. April (Auf- und Abstieg stehen fest, <see cref="GameState.CurrentRecord"/> gesetzt).</summary>
+    /// <summary>Bis zum 14. April (Auf- und Abstieg stehen fest, <see cref="SeasonModule.CurrentRecord"/> gesetzt).</summary>
     private static void PlayToClubSeasonEnd(GameState game, bool active = false)
     {
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 5000, "Ende der Vereinssaison nicht erreicht");
             Hold(game);
             if (active && !game.RegularSeasonOver)
                 TestSeason.PlayMatchDay(game);
             else
-                game.Continue();
+                game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
     }
 
     /// <summary>Vom 14. bis zum 29. April (Saisonende, Prämien).</summary>
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             Hold(game);
-            game.Continue();
+            game.Seasons.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     private static int[] NextMembers(GameState game, League league) =>
-        game.Clubs.Where(c => c.Index < NewGame.SelectableClubs && game.CurrentRecord!.NextLeague(c.Index, c.League) == league)
+        game.Clubs.Where(c => c.Index < NewGame.SelectableClubs && game.Seasons.CurrentRecord!.NextLeague(c.Index, c.League) == league)
             .Select(c => c.Index).Order().ToArray();
 
     private static ManagerSeasonResult Result(GameState game, int manager) =>
-        game.History[^1].Managers.Single(r => r.Manager == manager);
+        game.Seasons.History[^1].Managers.Single(r => r.Manager == manager);
 
     [Theory]
     [InlineData(false)] // passiver Manager (Continue)
@@ -72,9 +72,9 @@ public class NextSeasonSlotOrderTests
         {
             PlayToClubSeasonEnd(game, active);
             foreach (var league in Enum.GetValues<League>())
-                Assert.Empty(game.NextLeagueSlots(league)); // vor dem 29. April keine Folge der nächsten Saison
+                Assert.Empty(game.Seasons.NextLeagueSlots(league)); // vor dem 29. April keine Folge der nächsten Saison
             PlayToSeasonEnd(game);
-            var next = Enum.GetValues<League>().ToDictionary(l => l, l => game.NextLeagueSlots(l).ToArray());
+            var next = Enum.GetValues<League>().ToDictionary(l => l, l => game.Seasons.NextLeagueSlots(l).ToArray());
             foreach (var league in Enum.GetValues<League>())
             {
                 Assert.Equal(GameState.ClubsPerLeague, next[league].Length);
@@ -83,11 +83,11 @@ public class NextSeasonSlotOrderTests
             // Zufall zwischen 29. April und Saisonstart; ohne Übernahme der Folge würde sie neu gemischt (anderer Seed).
             game.OriginalRandom.Next(30_000);
             var random = game.OriginalRandom.Capture();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var league in Enum.GetValues<League>())
             {
-                Assert.Equal(next[league], game.LeagueSlots(league));
-                Assert.Empty(game.NextLeagueSlots(league));
+                Assert.Equal(next[league], game.Seasons.LeagueSlots(league));
+                Assert.Empty(game.Seasons.NextLeagueSlots(league));
             }
             Assert.NotEqual(random, game.OriginalRandom.Capture()); // Spielpläne ziehen weiter Zufall, die Mischung nicht (siehe unten)
         }
@@ -106,15 +106,15 @@ public class NextSeasonSlotOrderTests
         var before = game.OriginalRandom.Capture();
         var prepare = typeof(GameState).GetMethod("PrepareNextLeagueSlots",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         prepare.Invoke(game, [record]);
         var expected = new LRandom(before.LRandom);
         for (var league = 0; league < 3; league++)
-            for (var n = 0; n < 2 * GameState.LeagueSlotSwaps; n++)
+            for (var n = 0; n < 2 * SeasonModule.LeagueSlotSwaps; n++)
                 expected.Next(league * GameState.ClubsPerLeague, league * GameState.ClubsPerLeague + GameState.ClubsPerLeague - 1);
         Assert.Equal(before with { LRandom = expected.State }, game.OriginalRandom.Capture());
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(GameState.ClubsPerLeague, game.NextLeagueSlots(league).Count);
+            Assert.Equal(GameState.ClubsPerLeague, game.Seasons.NextLeagueSlots(league).Count);
     }
 
     /// <summary>
@@ -123,23 +123,23 @@ public class NextSeasonSlotOrderTests
     /// </summary>
     private static void PlayToClubSeasonEndPromoting(GameState game, int club)
     {
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 2000, "Ende der Vereinssaison nicht erreicht");
             Hold(game);
             if (game.RegularSeasonOver)
-                game.Continue();
+                game.Seasons.Continue();
             else
                 TestSeason.PlayMatchDay(game);
             for (var i = 0; i < game.Results.Count; i++)
                 if (game.Results[i] is var r && r.Involves(club))
                     game.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
-            foreach (var group in game.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
+            foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))
                         group.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
         }
-        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
     }
 
     [Theory]
@@ -150,7 +150,7 @@ public class NextSeasonSlotOrderTests
         const int club = 12, manager = 0;
         var game = Create(seed: 4, club);
         PlayToClubSeasonEndPromoting(game, club);
-        var record = game.CurrentRecord!;
+        var record = game.Seasons.CurrentRecord!;
         Assert.Equal(League.Bundesliga, record.NextLeague(club, League.ZweiteLiga)); // Vorbedingung Testaufbau
         foreach (var c in game.Clubs)
             c.LeaguePenaltyMinutes = 50;
@@ -162,7 +162,7 @@ public class NextSeasonSlotOrderTests
 
         PlayToSeasonEnd(game);
 
-        Assert.Equal(betterInBundesliga ? other.Index : club, game.FairPlayPremiumWinner(record, club));
+        Assert.Equal(betterInBundesliga ? other.Index : club, game.Seasons.FairPlayPremiumWinner(record, club));
         Assert.Equal(!betterInBundesliga, Result(game, manager).Events.Contains(SeasonEvent.FairPlay));
         Assert.Contains(SeasonEvent.Promotion, Result(game, manager).Events);
     }
@@ -170,12 +170,12 @@ public class NextSeasonSlotOrderTests
     /// <summary>Bis 14. April; der Verein gewinnt jedes zweite Spiel (Mittelfeld: weder Aufstiegsrunde noch Austausch). Nur Testaufbau.</summary>
     private static void PlayToClubSeasonEndMidTable(GameState game, int club)
     {
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 2000, "Ende der Vereinssaison nicht erreicht");
             Hold(game);
             if (game.RegularSeasonOver)
-                game.Continue();
+                game.Seasons.Continue();
             else
                 TestSeason.PlayMatchDay(game);
             var n = 0;
@@ -185,7 +185,7 @@ public class NextSeasonSlotOrderTests
                         ? r with { HomeGoals = 5, AwayGoals = 0 }
                         : r with { HomeGoals = 0, AwayGoals = 5 };
         }
-        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class NextSeasonSlotOrderTests
         {
             var game = Create(seed, 26);
             PlayToClubSeasonEndMidTable(game, 26);
-            var record = game.CurrentRecord!;
+            var record = game.Seasons.CurrentRecord!;
             // Nur ein Verein, der regulär in der Oberliga bleibt (nicht als Letzter gehalten, SeasonFlow.Oberliga.cs).
             if (record.NextLeague(26, League.Oberliga) != League.Oberliga || record.PromotedInto[League.Oberliga].Contains(26))
                 continue;
@@ -209,7 +209,7 @@ public class NextSeasonSlotOrderTests
 
             PlayToSeasonEnd(game);
 
-            var slots = game.NextLeagueSlots(League.Oberliga).ToList();
+            var slots = game.Seasons.NextLeagueSlots(League.Oberliga).ToList();
             var first = slots.IndexOf(26) < record.PromotedInto[League.Oberliga].Min(slots.IndexOf);
             Assert.Equal(first, Result(game, 0).Events.Contains(SeasonEvent.FairPlay));
             outcomes.Add(first);
@@ -228,11 +228,11 @@ public class NextSeasonSlotOrderTests
         var copy = loaded.Game!;
         Assert.Equal(bytes, SaveGame.Save(copy));
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(game.NextLeagueSlots(league), copy.NextLeagueSlots(league));
-        game.StartNextSeason();
-        copy.StartNextSeason();
+            Assert.Equal(game.Seasons.NextLeagueSlots(league), copy.Seasons.NextLeagueSlots(league));
+        game.Seasons.StartNextSeason();
+        copy.Seasons.StartNextSeason();
         foreach (var league in Enum.GetValues<League>())
-            Assert.Equal(game.LeagueSlots(league), copy.LeagueSlots(league));
+            Assert.Equal(game.Seasons.LeagueSlots(league), copy.Seasons.LeagueSlots(league));
     }
 
     [Fact]
@@ -241,8 +241,8 @@ public class NextSeasonSlotOrderTests
         var game = Create(seed: 3, 5);
         PlayToSeasonEnd(game);
         var before = SaveGame.Save(game);
-        _ = game.NextLeagueSlots(League.Oberliga);
-        _ = game.FairPlayPremiumWinner(game.CurrentRecord!, 5);
+        _ = game.Seasons.NextLeagueSlots(League.Oberliga);
+        _ = game.Seasons.FairPlayPremiumWinner(game.Seasons.CurrentRecord!, 5);
         Assert.Equal(before, SaveGame.Save(game));
     }
 }

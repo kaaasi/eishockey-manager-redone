@@ -22,8 +22,8 @@ public class SeasonPaymentTests
 
     private static int HomeGames(GameState game, int club) =>
         game.Results.Count(r => r.Home == club)
-        + game.PlayoffResults.Count(r => r.Home == club)
-        + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
+        + game.Seasons.PlayoffResults.Count(r => r.Home == club)
+        + game.Seasons.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
         + game.Cups.CupMatches.Count(r => r.Home == club); // DEB-Pokal (Paket „wettbewerbe“)
 
     [Fact]
@@ -49,9 +49,9 @@ public class SeasonPaymentTests
                 stadium.Standing = 0;
                 stadium.TicketPrice = 7 + 6 * i;
             }
-            while (game.Phase == SeasonPhase.Running)
+            while (game.Seasons.Phase == SeasonPhase.Running)
             {
-                game.Continue();
+                game.Seasons.Continue();
                 for (var i = 0; i < game.Managers.Count; i++)
                 {
                     var manager = game.Managers[i];
@@ -68,8 +68,8 @@ public class SeasonPaymentTests
             for (var i = 0; i < game.Managers.Count; i++)
             {
                 var club = game.Managers[i].ClubIndex;
-                playoffs += game.PlayoffResults.Count(r => r.Home == club);
-                relegation += game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club));
+                playoffs += game.Seasons.PlayoffResults.Count(r => r.Home == club);
+                relegation += game.Seasons.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club));
                 cup += game.Cups.CupMatches.Count(r => r.Home == club);
             }
         }
@@ -90,10 +90,10 @@ public class SeasonPaymentTests
         for (var seed = 1; seed <= 3 || (premiums == 0 && seed <= 40); seed++)
         {
             var game = TwoBundesligaManagers(seed);
-            while (game.Phase == SeasonPhase.Running || game.Phase == SeasonPhase.ClubSeasonOver)
-                game.Continue();
+            while (game.Seasons.Phase == SeasonPhase.Running || game.Seasons.Phase == SeasonPhase.ClubSeasonOver)
+                game.Seasons.Continue();
 
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             foreach (var result in record.Managers)
             {
                 var manager = game.Managers[result.Manager];
@@ -104,7 +104,7 @@ public class SeasonPaymentTests
                 premiums += result.Premium;
             }
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var result in record.Managers)
             {
                 var book = game.Finance(game.Managers[result.Manager]).Book;

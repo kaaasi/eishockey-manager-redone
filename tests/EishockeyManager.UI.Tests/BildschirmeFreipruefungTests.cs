@@ -28,7 +28,7 @@ public class BildschirmeFreipruefungTests
 
     /// <summary>
     /// Nicht erzeugbare Konstruktoren „Signatur: Parameter“. (B2): Eine <c>LiveSession</c> ist ein schon
-    /// gestartetes <see cref="GameState.Continue"/> (Eingabe „Tag weiter“, nicht Öffnen eines Bildschirms); Zeichnen und Öffnen
+    /// gestartetes <see cref="SeasonModule.Continue"/> (Eingabe „Tag weiter“, nicht Öffnen eines Bildschirms); Zeichnen und Öffnen
     /// des Live-Bildschirms ohne Zustandsänderung prüft <c>LiveGameReporterUiTests.Drawing_DoesNotChangeState</c>, den Ablauf
     /// <c>LiveGameReporterUiTests.MatchDayThroughLiveScreen_EqualsWithoutDisplay</c>. (C2): ein <c>GoalSceneRequest</c>
     /// ist die vom Spielkern gezogene Szene eines Torereignisses (0x575C3 aus 0x53C57, Datei 0x5402A), kein Öffnen eines
@@ -200,7 +200,7 @@ public class BildschirmeFreipruefungTests
         var (d, game, _) = Start(StateKind.Start);
         var bytes = SaveGame.Save(game);
         var print = StateFingerprint.Of(game);
-        game.Continue();
+        game.Seasons.Continue();
         Assert.False(bytes.AsSpan().SequenceEqual(SaveGame.Save(game)));
         Assert.NotEqual(print, StateFingerprint.Of(game));
         Assert.NotNull(d);

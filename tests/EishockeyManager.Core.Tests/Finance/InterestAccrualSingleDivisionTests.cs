@@ -103,10 +103,10 @@ public class InterestAccrualSingleDivisionTests
         var game = HokCompare.Import(path, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), HokCompare.DefaultSeed);
         Assert.Equal("EV LANDSHUT", game.Clubs[game.Managers[0].ClubIndex].Name);
         game.OnMainMenu(game.ActiveManager, isReturn: false);
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
-            game.Continue();
+            game.Seasons.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
         return (game, OriginalSaveGame.Read(File.ReadAllBytes(path)));

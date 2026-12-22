@@ -36,12 +36,12 @@ public class MainMenuManagerHeadWarningTests
         for (var seed = 3; seed < 40; seed++)
         {
             var game = Synthetic(seed);
-            for (var guard = 0; !game.National.NationalTurn && game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; !game.National.NationalTurn && game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                game.Continue();
+                game.Seasons.Continue();
             }
             if (game.National.NationalTurn)
                 return game;

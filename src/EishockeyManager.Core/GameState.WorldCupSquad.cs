@@ -17,7 +17,7 @@ public sealed partial class NationalModule
     /// springt die Menüschleife an den Anfang zurück (0x4535B): kein Tag, kein Zufall, kein Schreibzugriff. Den Kader leert der
     /// Saisonwechsel (<see cref="StartNationalSeason"/>; im Original Satz 5 nach dem Saisonwechsel 0 Plätze, davor 29).
     /// Die Prüfung gehört zum Menü und steht deshalb in der Session (<see cref="GameSession.RequestDay"/>), nicht in
-    /// <see cref="GameState.Continue"/>.
+    /// <see cref="SeasonModule.Continue"/>.
     /// </summary>
     public bool WorldCupSquadTooSmall =>
         NationalCoachMenu && NationalCoach is { } coach && coach.Squad.Count < NationalCoach.MinSquad;
@@ -41,7 +41,7 @@ public sealed partial class NationalModule
     /// </remarks>
     public void ReappointNationalCoachAfterLoad()
     {
-        if (!WorldOnly || NationalCoach is not { } coach || !NationalCoachPlaysOn(_game.CurrentDay))
+        if (!WorldOnly || NationalCoach is not { } coach || !NationalCoachPlaysOn(_game.Seasons.CurrentDay))
             return;
         _game.ImportWorldCupOptionBackup(null); // 0x5541F sichert ohne Bedingung neu
         _game.ShowWorldCupForNationalCoach();
