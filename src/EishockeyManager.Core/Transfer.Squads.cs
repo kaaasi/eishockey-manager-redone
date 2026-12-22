@@ -380,7 +380,7 @@ public sealed partial class GameState
     /// <summary>
     /// Saisonwechsel, Poolplatz ohne Kaderplatz eines Managers: Laufbahnende bei Alter &gt; random(37, 42) und Neuanlage im selben
     /// Platz (<see cref="PlayerFactory.CreateRenewal"/>; Verein und Platz bleiben). [ORIGINAL] Datei 0x2787A–0x279DA. Gerufen aus
-    /// <see cref="TransferMarket.StartPoolSeason"/> nach dem Altern des Platzes. Spieler in einem Kader, bei den Vertragslosen
+    /// <see cref="TransferMarket.RunPoolTurn"/> nach dem Altern des Platzes. Spieler in einem Kader, bei den Vertragslosen
     /// (<see cref="AgeFreeAgents"/>) oder beim Bundestrainer überspringt das Remake. [ORIGINAL] (A721):
     /// Wurf random(37, 42) (Datei 0x27897) und Neuanlage (Alter 0x2794F, s 0x27972, Grundstärken 0x27985/0x279BF) aus dem
     /// gemeinsamen Strom <see cref="OriginalRandom"/>, je Platz in Poolfolge nach dem Altern. A631: [ORIGINAL] Name,
@@ -431,7 +431,7 @@ public sealed partial class GameState
     ///   Art 3).</item>
     /// <item>[ORIGINAL] Wer geht: Meldung (0x4B2F6), offene Meldung weg (0x4B270), Kaderplatz frei (Datei 0x2792C), Besitzer 6
     ///   (Datei 0x27942), neue Startwerte im selben Platz (Datei 0x27947–0x279D6, <see cref="PlayerFactory.CreateRenewal"/>).
-    ///   Der Nachfolger trägt den Namen des alten: das Umbenennen danach (0x5ACA0, <see cref="TransferMarket.StartPoolSeason"/>)
+    ///   Der Nachfolger trägt den Namen des alten: das Umbenennen danach (0x5ACA0, <see cref="TransferMarket.StartSeason"/>)
     ///   überspringt die Plätze eines Managervereins (<c>IsManaged</c>; Test <c>AbgleichDosbox22cTests</c>).</item>
     /// </list>
     /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). Den Wurf random(0, 3) für das Datum

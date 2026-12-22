@@ -134,7 +134,7 @@ public sealed partial class GameState
                 if (player.OnLoan != (player.Loan is not null)
                     || player.Loan is { } loan && (!Clubs.Contains(loan.Origin) || loan.Origin == club))
                     throw new InvalidOperationException($"Ungültiger Leihursprung für {player.Name}.");
-        // Kapazität wird nicht vorab geprüft, sondern beim Rückführen aufgelöst (siehe StartSquadSeason): So können
+        // Kapazität wird nicht vorab geprüft, sondern beim Rückführen aufgelöst (siehe EndSquadSeason): So können
         // Vorprüfung und Ausführung nicht auseinanderlaufen.
     }
 
@@ -150,7 +150,7 @@ public sealed partial class GameState
     /// </remarks>
     private void EndSquadSeason()
     {
-        ValidateSeasonSquads();
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SquadRun, this);
         var managed = Managers.Select(m => m.ClubIndex).ToHashSet();
         // Kadergröße je Position vor dem Wechsel: Computervereine füllen höchstens bis dahin wieder auf.
         var before = Clubs.Where(c => c.Players.Count > 0 && !managed.Contains(c.Index)).ToDictionary(c => c,

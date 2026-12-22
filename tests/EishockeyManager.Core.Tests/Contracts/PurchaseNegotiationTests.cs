@@ -111,7 +111,7 @@ public class PurchaseNegotiationTests
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
     }
 
-    /// <summary>Saisonende mit einem Spieler, dessen Vertrag ausläuft (letztes Jahr, ohne Ankündigung).</summary>
+    /// <summary>Saisonende mit einem Spieler, dessen Vertrag ausgelaufen ist (ohne Ankündigung).</summary>
     private static (GameState Game, Manager Manager, Club Club, Player Player) SeasonEnd(int seed = 3)
     {
         var game = TestGames.Create(seed);
@@ -124,7 +124,7 @@ public class PurchaseNegotiationTests
             other.Notice = ContractNotice.None;
         }
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        p.ContractYears = 1;
+        p.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
         return (game, manager, club, p);
     }
 

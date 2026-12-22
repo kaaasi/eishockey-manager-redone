@@ -24,22 +24,8 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Saat 11: Die Probe braucht beide Manager mit Prämie am Saisonende. Ob das zutrifft, hängt am gesamten Zufallsverlauf
-        // (Ranglisten und Einzelprämien über den Pool 0x25E30, dessen Spieler der Computervereine nach dem Spieltag ihre Werte
-        // bekommen: 0x5028/0x4DB6; Spielrechnung und Datumswurf random(0, 3) jeder Nachricht 0x4B2F6, Datei 0x4B33E, aus den
-        // Original-Strömen; Aufdecken des DEB-Pokal-Endspiels, Datei 0x349E3). Unter 1–18 haben beide Manager nur bei 11 eine
-        // Prämie. Die Probe hängt an der Saat.
-        // Saat 15 statt 11: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; unter 1–40 haben beide Manager
-        // nur bei 15 eine Prämie.
-        // Saat 6 statt 15: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1–12 haben beide Manager
-        // nur bei 6 und 7 eine Prämie.
-        // Saat 1 statt 6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1–7 haben beide Manager nur bei
-        // 1, 2 und 7 eine Prämie.
-        // Saat 7 statt 1 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
-        // WM-Schleife; unter 1–5 und 7 haben beide Manager nur bei 7 eine Prämie.
-        // Saat 3 statt 7 – neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22); unter 1–8 haben beide Manager nur bei 3 und 4
-        // eine Prämie.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 3);
+        // Die Probe braucht beide Manager mit Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–14 nur bei Saat 5).
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 5);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
@@ -58,12 +44,7 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Saat 3: Einzelprämien über den Pool (0x5028/0x4DB6) hängen am Zufallsverlauf (auch am Aufdecken des DEB-Pokal-Endspiels,
-        // Datei 0x349E3); unter 1–18 erfüllen 3–7, 9, 11, 15, 16 und 18 die Vorbedingung. Die Probe hängt an der Saat.
-        // Saat 2 statt 3 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
-        // WM-Schleife; unter 2–5 und 7 erfüllen 2, 4 und 5 die Vorbedingung.
-        // Saat 5 statt 4: „auto“ wählt den WM-Kader nach den Poolwerten (Datei 0x3CC01), die WM-Tage ziehen die Abrechnung von Satz 5
-        // (0x544C0) und den Verletzungswurf mit Managerwert 0 (Datei 0x38CAD); unter 1–12 erfüllen 5, 6 und 8–12 die Vorbedingung.
+        // Die Probe braucht eine Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–7 bei jeder Saat außer 4).
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 5);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);

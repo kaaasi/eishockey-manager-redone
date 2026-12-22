@@ -177,11 +177,11 @@ public sealed partial class GameState
     /// Jahr DGROUP 0x5A18 (32 Bit) &gt; 0x7CA (Datei 0x272B4–0x272C3), Aufruf 0x20:0x89F = 0x06D7F(m, Junioren-Stärke DGROUP
     /// 0xA077 + 0x15 · m, 60) (Datei 0x272D8–0x272F6), je Erfolg Ereignissymbol 9 (Datei 0x27302–0x2730F: 0x06CA6 mit Symbol 9
     /// an der nächsten Stelle di). Keine Modusprüfung. Die Junioren-Stärke ist schon nach dem Saisonwechsel der Jugendteams
-    /// (0x3A13B über Datei 0x55889, vor 0x5645D). Der Neue altert und zählt seinen Vertrag mit allen Kaderplätzen in derselben
-    /// Schleife herunter (Datei 0x274A7, 0x27500).
+    /// (0x3A13B über Datei 0x55889, vor 0x5645D). Ein Neuer von Manager 0 altert und zählt seinen Vertrag mit allen
+    /// Kaderplätzen in derselben Schleife herunter (Datei 0x274A7, 0x27500, nur im Zug von Manager 0); die der übrigen Manager nicht.
     /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="FinishSeason"/> je Manager nach
-    /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen wie bisher im
-    /// Kaderübergang (<see cref="StartSquadSeason"/>). Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
+    /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen in
+    /// <see cref="EndSquadSeason"/>. Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
     /// </summary>
     /// <param name="manager">Manager, dessen Kader die Jugend bekommt.</param>
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>

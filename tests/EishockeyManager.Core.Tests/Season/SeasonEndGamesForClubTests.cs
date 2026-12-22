@@ -36,7 +36,7 @@ public class SeasonEndGamesForClubTests
             other.Notice = ContractNotice.None;
         }
         var p = club.Players.Where(x => x.Role == PlayerRole.Forward && !x.OnLoan).MaxBy(x => x.Games)!;
-        p.ContractYears = 1;
+        p.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
         return (game, manager, club, p);
     }
 

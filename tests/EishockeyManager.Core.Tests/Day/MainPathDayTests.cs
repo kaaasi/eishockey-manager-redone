@@ -40,8 +40,9 @@ public class MainPathDayTests
     /// <summary>Takttage, deren Tageswechsel zwischen den Halten <paramref name="from"/> und <paramref name="to"/> lag.</summary>
     private static int Ticks(int from, int to) => Enumerable.Range(from + 1, Math.Max(0, to - from)).Count(GameState.IsDailyRunDay);
 
-    private static void PlayToSeasonOver(GameState game)
+    private static void PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
+        using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
@@ -298,8 +299,9 @@ public class MainPathDayTests
     public void SeasonChange_KeepsMarketList_PlayersAgeOneYear()
     {
         var game = TestGames.Create(5);
-        PlayToSeasonOver(game);
-        var market = game.TransferMarket.Listings.Where(l => l.FromPool).Select(l => (l.Player, l.Player.Age, l.Price)).ToList();
+        List<(Player Player, int Age, long Price)> market = [];
+        PlayToSeasonOver(game, g =>
+            market = g.TransferMarket.Listings.Where(l => l.FromPool).Select(l => (l.Player, l.Player.Age, l.Price)).ToList());
         Assert.NotEmpty(market);
 
         game.StartNextSeasonWithRenewals();
@@ -360,6 +362,10 @@ public class MainPathDayTests
                     .OrderByDescending(x => x.Strength).First();
                 Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.Managers[0], p));
             }
+            // Markt-Plätze unmittelbar vor der ersten Poolschleife (Altern im Zug von Manager 0 am 29. April)
+            List<(int Id, int Age)> market = [];
+            using var arrange = SeasonEndArrange.Before(g =>
+                market = g.TransferMarket.Listings.Where(l => l.FromPool).Select(l => (l.Player.Id, l.Player.Age)).ToList());
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
@@ -378,7 +384,6 @@ public class MainPathDayTests
             game = loaded.Game!;
             Assert.Empty(game.ValidatePlayerIdentity());
 
-            var market = game.TransferMarket.Listings.Where(l => l.FromPool).Select(l => (l.Player, l.Player.Age)).ToList();
             var me = game.Managers[1];
             TopUp(game);
             var feature = new[] { StadiumFeature.Gastronomie, StadiumFeature.Kino, StadiumFeature.Bowlingbahn, StadiumFeature.Anzeigetafel }[change];
@@ -394,7 +399,7 @@ public class MainPathDayTests
             var copy = SaveGame.Load(beforeChange).Game!;
             copy.StartNextSeasonWithRenewals();
             Assert.False(copy.DayOpened);
-            Assert.Equal(market.Select(m => m.Player.Id), copy.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id));
+            Assert.Equal(market.Select(m => m.Id), copy.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Id));
             Assert.Equal(market.Select(m => m.Age + 1), copy.TransferMarket.Listings.Where(l => l.FromPool).Select(l => l.Player.Age));
             Assert.Equal(weeks - 19, game.Finance(me).Stadium.WeeksLeft(StadiumProject.Feature, feature));
             // Der Saisonwechsel öffnet Tag 0 vor dem ersten Menü (Datei 0x565A7 →

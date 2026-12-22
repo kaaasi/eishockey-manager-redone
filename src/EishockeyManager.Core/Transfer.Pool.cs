@@ -16,7 +16,7 @@ public enum PoolOwner
     /// [ORIGINAL] Besitzer = Nummer des Managers (0–3; Datei 0x5B1E9, 0x479DA, 0x06ED7). auch die Startkader
     /// stehen im Pool (<see cref="TransferMarket.SeatManagerSquads"/>). [APPROX] Das Original gibt den Platz beim Verkauf an
     /// einen Computerverein sofort frei (Datei 0x46FCA); das Remake erst beim Saisonwechsel
-    /// (<see cref="TransferMarket.StartPoolSeason"/>), weil der Spieler im Kader des Computervereins weiterlebt.
+    /// (<see cref="TransferMarket.AgePool"/>), weil der Spieler im Kader des Computervereins weiterlebt.
     /// </summary>
     Taken,
 }

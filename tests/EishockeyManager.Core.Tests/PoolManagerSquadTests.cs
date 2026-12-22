@@ -140,7 +140,7 @@ public class PoolManagerSquadTests
     /// <summary>
     /// Leihe Manager → Manager über den Saisonwechsel. Der Spieler kehrt in den Kader des Stammvereins zurück
     /// ([ORIGINAL] Datei 0x27547–0x275D2, Rückkehr zum Managerverein mit der Leih-Laufzeit, Player.Contract.cs) und behält seinen
-    /// Poolplatz: vergeben, nicht umbenannt, kein gemerkter Manager. Rückschaltprobe: Ohne die Kaderklausel in StartPoolSeason
+    /// Poolplatz: vergeben, nicht umbenannt, kein gemerkter Manager. Rückschaltprobe: Ohne die Kaderklausel in AgePool
     /// würde der Platz frei und „POOLSPIELER n“.
     /// </summary>
     [Fact]

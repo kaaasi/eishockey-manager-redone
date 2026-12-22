@@ -17,8 +17,10 @@ public class A1050KaderlaufTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static void PlayToSeasonOver(GameState game)
+    /// <param name="arrange">Aufbau unmittelbar vor der ersten Poolschleife des Saisonendes.</param>
+    private static void PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
+        using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
@@ -61,9 +63,8 @@ public class A1050KaderlaufTests
         foreach (var p in club.Players)
             p.ContractYears = 3;
         var old = Regular(game, club);
-        PlayToSeasonOver(game);
-        (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34);
         var slot = SlotOf(game, old);
+        PlayToSeasonOver(game, _ => (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34));
 
         game.StartNextSeason();
 
@@ -89,10 +90,8 @@ public class A1050KaderlaufTests
         foreach (var p in club.Players)
             p.ContractYears = 3;
         var invalid = Regular(game, club);
-        PlayToSeasonOver(game);
-        invalid.InjuredGames = PlayerInjuries.Permanent;
-        invalid.InsurancePremium = 100;
         var slot = SlotOf(game, invalid);
+        PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 100));
 
         game.StartNextSeason();
 
@@ -118,10 +117,8 @@ public class A1050KaderlaufTests
         foreach (var p in club.Players)
             p.ContractYears = 3;
         var invalid = Regular(game, club);
-        PlayToSeasonOver(game);
-        invalid.InjuredGames = PlayerInjuries.Permanent;
-        invalid.InsurancePremium = 0;
         var slot = SlotOf(game, invalid);
+        PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 0));
 
         game.StartNextSeason();
 
@@ -147,9 +144,11 @@ public class A1050KaderlaufTests
         foreach (var p in club.Players)
             p.ContractYears = 3;
         var old = Regular(game, club);
-        PlayToSeasonOver(game);
-        game.Managers[1].Dismissed = true;
-        (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
+        PlayToSeasonOver(game, g =>
+        {
+            g.Managers[1].Dismissed = true;
+            (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
+        });
 
         game.StartNextSeason();
 
@@ -213,14 +212,17 @@ public class A1050KaderlaufTests
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
             p.ContractYears = 3;
-        PlayToSeasonOver(game);
-        var player = Regular(game, club);
-        player.UnsolicitedOffer = game.Clubs[0];
+        Player? player = null;
+        PlayToSeasonOver(game, g =>
+        {
+            player = Regular(g, club);
+            player.UnsolicitedOffer = g.Clubs[0];
+        });
 
         game.StartNextSeason();
 
-        Assert.Contains(player, club.Players);
-        Assert.Null(player.UnsolicitedOffer);
+        Assert.Contains(player!, club.Players);
+        Assert.Null(player!.UnsolicitedOffer);
     }
 
     /// <summary>
@@ -243,10 +245,13 @@ public class A1050KaderlaufTests
         {
             foreach (var p in game.Clubs[6].Players)
                 p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager verlängert jeden Vertrag
-            PlayToSeasonOver(game);
             var leaving = new List<(Player Player, PoolSlot Slot)>();
-            foreach (var manager in game.Managers)
+            PlayToSeasonOver(game, Arrange);
+
+            void Arrange(GameState g)
             {
+              foreach (var manager in g.Managers)
+              {
                 var club = game.Clubs[manager.ClubIndex];
                 var candidates = club.Players.Where(p => !p.OnLoan && p.InjuredGames == 0 && p.Notice == ContractNotice.None
                                                          && game.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p)))
@@ -258,6 +263,7 @@ public class A1050KaderlaufTests
                 (candidates[0].ContractYears, candidates[0].Notice) = (1, ContractNotice.Retiring);
                 candidates[1].InjuredGames = PlayerInjuries.Permanent;
                 leaving.AddRange(candidates.Select(p => (p, SlotOf(game, p))));
+              }
             }
 
             game.StartNextSeason();

@@ -228,6 +228,10 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
             for (var year = 0; year < 4; year++)
             {
                 var club = game.Clubs[manager.ClubIndex];
+                // A1050: Sportinvalide (+0x0D = 0xFF) verlassen am Saisonende den Kader (em.exe 0x26F20, Datei 0x27722–0x2792C);
+                // gezählt unmittelbar davor. Ohne sie bliebe der Kader bei 24 statt 25–27.
+                var invalids = 0;
+                using var arrange = SeasonEndArrange.Before(_ => invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent));
                 var roster = club.Players.Count;
                 var moneyAtStart = manager.Money;
                 var stadium = game.Finance(manager).Stadium;
@@ -365,10 +369,6 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                 if (!active)
                     TestSeason.KeepSquad(game, manager);
                 var upkeepBeforeSummer = ExpectedUpkeepThirds(stadium);
-                // A1050: Sportinvalide (+0x0D = 0xFF) verlassen am Saisonende den Kader (em.exe
-                // 0x26F20, Datei 0x27722–0x2792C); sie bleiben nicht für immer im Kader. Ohne diese Zeile
-                // bliebe der Kader bei 24 statt 25–27.
-                var invalids = club.Players.Count(p => p.InjuredGames == PlayerInjuries.Permanent);
                 game.StartNextSeason();
                 var summerWages = FinanceRules.MonthlyWagesThirds(game, club); // Kader der Sommerpause, vor dem Auffüllen unten
                 // Kader des passiven Managers zu Saisonbeginn spielfähig halten

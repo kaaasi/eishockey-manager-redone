@@ -33,14 +33,17 @@ public class LifecycleRegressionTests
         // Zufallsverbrauch der Spielberechnung (Seeds wurden dafür schon zweimal verschoben); deshalb der erste
         // Seed, bei dem Platz ist (Managerpaarungen ziehen je Minute zusätzlich).
         GameState game = null!;
+        TransferBid? bid = null;
         for (var seed = 1; seed <= 20; seed++)
         {
             game = TestGames.Create(seed);
-            FinishSeason(game);
-            if (game.TransferMarket.Listings.Count < TransferMarket.MaxListings)
+            FinishSeason(game, g => bid = g.TransferMarket.Listings.Count < TransferMarket.MaxListings
+                ? TransferTransactionRegressionTests.CreateBid(g)
+                : null);
+            if (bid is not null)
                 break;
         }
-        var bid = TransferTransactionRegressionTests.CreateBid(game);
+        Assert.NotNull(bid);
         game.StartNextSeason();
         Assert.DoesNotContain(bid.Listing, game.TransferMarket.Listings);
         Assert.Empty(game.TransferMarket.Bids);
@@ -61,7 +64,7 @@ public class LifecycleRegressionTests
         FinishSeason(game);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        player.ContractYears = 1;
+        player.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
         game.StartNextSeason();
         Assert.DoesNotContain(player, game.TransferMarket.FreeAgents);
         Assert.DoesNotContain(player, game.AllPlayers);
@@ -83,8 +86,9 @@ public class LifecycleRegressionTests
         Assert.DoesNotContain(departed, club.Lineup.Players);
     }
 
-    internal static void FinishSeason(GameState game)
+    internal static void FinishSeason(GameState game, Action<GameState>? arrange = null)
     {
+        using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         foreach (var manager in game.Managers)
             manager.Money = 10_000_000;
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
@@ -99,15 +103,18 @@ public class LifecycleRegressionTests
     public void R204_NewSeason_AgesShortensAndEndsContractsWithoutOpeningScreens()
     {
         var game = TestGames.Create();
-        FinishSeason(game);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var staying = club.Players[0];
         var leaving = club.Players.First(p => p.Role == PlayerRole.Forward);
-        staying.Age = leaving.Age = 27;
-        staying.ContractYears = 3;
-        leaving.ContractYears = 1;
-        staying.NegotiationLock = 5;
-        club.Lineup.Assign(LineupSlot.Forward(0, 0), leaving);
+        FinishSeason(game, _ =>
+        {
+            staying.Age = leaving.Age = 27;
+            staying.ContractYears = 3;
+            leaving.ContractYears = 1;
+            staying.NegotiationLock = 5;
+            staying.Notice = leaving.Notice = ContractNotice.None;
+            club.Lineup.Assign(LineupSlot.Forward(0, 0), leaving);
+        });
 
         game.StartNextSeason();
 
@@ -124,18 +131,22 @@ public class LifecycleRegressionTests
     public void R204_MarketLoanEndsFree_NotBackWithItsRemainingContract()
     {
         var game = TestGames.Create();
-        FinishSeason(game);
-        var listing = game.TransferMarket.Listings.First();
-        var origin = listing.From;
-        var player = listing.Player;
-        player.Age = 27;
-        player.ContractYears = 3;
-        player.MonthlySalary = 1234;
-        player.Insured = true;
         var borrower = game.Clubs[game.ActiveManager.ClubIndex];
-        Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
-        borrower.Lineup.Assign(new LineupSlot(0, player.Role, 0), player);
+        (Club Origin, Player Player)? loan = null;
+        FinishSeason(game, g =>
+        {
+            var listing = g.TransferMarket.Listings.First();
+            var p = listing.Player;
+            p.Age = 27;
+            p.ContractYears = 3;
+            p.MonthlySalary = 1234;
+            p.Insured = true;
+            loan = (listing.From, p);
+            Assert.Equal(TransferResult.Accepted,
+                g.TransferMarket.Buy(g, g.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
+            borrower.Lineup.Assign(new LineupSlot(0, p.Role, 0), p);
+        });
+        var (origin, player) = loan!.Value;
 
         game.StartNextSeason();
 

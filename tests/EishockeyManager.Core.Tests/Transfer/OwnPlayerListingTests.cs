@@ -137,10 +137,12 @@ public class OwnPlayerListingTests
         var p = ListableDefender(club);
         p.ContractYears = 3;
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        RunToSeasonOver(game);
-        TestSeason.KeepSquad(game, manager, extendExpired: true);
-        // Kein Gebot annehmen: der Spieler bleibt bis zum Saisonende auf der Liste.
-        Assert.DoesNotContain(p, club.Players);
+        RunToSeasonOver(game, g =>
+        {
+            TestSeason.KeepSquad(g, manager, extendExpired: true);
+            // Kein Gebot annehmen: der Spieler bleibt bis zum Saisonende auf der Liste.
+            Assert.DoesNotContain(p, club.Players);
+        });
 
         game.StartNextSeason();
 
@@ -205,8 +207,9 @@ public class OwnPlayerListingTests
         Assert.Equal(Enumerable.Range(1, club.Players.Count), club.Players.Select(q => q.Number));
     }
 
-    private static void RunToSeasonOver(GameState game)
+    private static void RunToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
+        using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");

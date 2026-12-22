@@ -104,7 +104,7 @@ public class BildschirmeOeffnenZustandTests
         // Verhandlungen am Saisonende (Aufruf wie in der Eingabe des Fensters davor).
         game.CurrentManager = 1;
         foreach (var m in game.ActiveManagers)
-            game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 1;
+            game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 0; // ausgelaufen
         game.StartNextSeasonWithRenewals();
         var screen = ContractsScreen.ForSeasonEnd(d.Host, () => menu);
         var contracts = Assert.IsType<ContractsScreen>(screen);

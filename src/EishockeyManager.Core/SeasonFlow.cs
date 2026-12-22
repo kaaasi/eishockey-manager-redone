@@ -420,6 +420,8 @@ public sealed partial class GameState
         NationMix,
         /// <summary>Nach den Ländern, vor der Ligamischung (Datei 0x36013 ff.).</summary>
         LeagueMix,
+        /// <summary>Vor der ersten Poolschleife im Zug von Manager 0 (Datei 0x2743B), nach dessen Prämien und Jugend.</summary>
+        SquadRun,
     }
 
     /// <summary>
@@ -435,6 +437,7 @@ public sealed partial class GameState
         if (CurrentRecord is null)
             FinishClubSeason();
         var record = CurrentRecord!;
+        ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
@@ -620,6 +623,7 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
+        ValidateSeasonSquads();
         var recordFill = RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)
 

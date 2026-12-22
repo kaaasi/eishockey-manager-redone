@@ -8,7 +8,7 @@ public class PoolRetirementKeepSquadTests
     /// <summary>
     /// Ein freier Poolplatz außerhalb jedes Kaders mit Alter 60 bekommt beim Saisonwechsel einen neuen
     /// Spieler derselben Art, 18–25 Jahre alt, im selben Platz; der alte beendet die Laufbahn. [ORIGINAL] Datei 0x2787A–0x279DA
-    /// (<c>RenewAgedPoolPlayer</c>, Aufruf aus <c>StartPoolSeason</c>).
+    /// (<c>RenewAgedPoolPlayer</c>, Aufruf aus <c>RunPoolTurn</c>).
     /// </summary>
     [Theory]
     [InlineData(3)]

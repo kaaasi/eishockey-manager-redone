@@ -50,7 +50,7 @@ public class KaderVertragsloseTests
         LifecycleRegressionTests.FinishSeason(game);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        player.ContractYears = 1;
+        player.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
         game.StartNextSeason();
         Assert.DoesNotContain(player, club.Players);
         AssertLost(game, player);
@@ -172,6 +172,7 @@ public class KaderVertragsloseTests
                     game.CancelRenewal(manager, p);
             }
             Assert.Empty(game.PendingRenewals(manager));
+            game.ReturnToFirstActiveManager();
             AssertNoFreeAgentListed(game);
             departed.UnionWith(before.Where(p => !club.Players.Contains(p) && !game.RetiredPlayers.Contains(p)));
             foreach (var p in departed)

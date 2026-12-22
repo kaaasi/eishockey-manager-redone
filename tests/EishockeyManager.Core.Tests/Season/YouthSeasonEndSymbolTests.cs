@@ -39,12 +39,13 @@ public class YouthSeasonEndSymbolTests
             else
                 game.CancelRenewal(manager, p);
         }
+        game.ReturnToFirstActiveManager();
     }
 
     /// <summary>
     /// Regressionstest und Mehrsaisonprobe (vier Saisonwechsel, passiv und aktiv): Auf dem Bildschirm „Saisonende“ stehen die Junioren
-    /// schon im Kader, ungealtert, und das Ergebnis des Managers hat je Neuzugang ein <see cref="SeasonEvent.YouthJoined"/>; nach dem
-    /// Saisonwechsel sind sie um ein Jahr gealtert. Die Jugendteams sind dann schon gewechselt (Plätze 2/6/11/12) und wechseln beim
+    /// schon im Kader, und das Ergebnis des Managers hat je Neuzugang ein <see cref="SeasonEvent.YouthJoined"/>; die von Manager 0
+    /// sind schon um ein Jahr gealtert (erste Poolschleife nach seiner Jugend, Datei 0x274A7) und altern im Saisonwechsel nicht noch einmal. Die Jugendteams sind dann schon gewechselt (Plätze 2/6/11/12) und wechseln beim
     /// Saisonwechsel nicht ein zweites Mal. Vorher rot: Das Remake zog die Jugend erst im Saisonwechsel, kein Ereignis 9
     /// (Summe 0); die Jugendteams zeigten auf dem Bildschirm noch den Abschlussplatz.
     /// </summary>
@@ -72,7 +73,7 @@ public class YouthSeasonEndSymbolTests
                 Assert.Equal(newcomers.Count, result.Events.Count(e => e == SeasonEvent.YouthJoined));
                 if (game.Season + 1 <= SeasonEndYouth.LastYearWithout)
                     Assert.Empty(newcomers);
-                Assert.All(newcomers, p => Assert.InRange(p.Age, PlayerFactory.ScoutedMinAge, PlayerFactory.ScoutedMaxAge));
+                Assert.All(newcomers, p => Assert.InRange(p.Age, PlayerFactory.ScoutedMinAge + 1, PlayerFactory.ScoutedMaxAge + 1));
                 var ages = newcomers.ToDictionary(p => p, p => p.Age);
                 var youth = game.Finance(manager).Youth.Select(t => (t.Strength, t.Rank, t.League)).ToArray();
                 Assert.All(youth, t => Assert.Contains(t.Rank, RanksAfterYouthChange));
@@ -80,7 +81,7 @@ public class YouthSeasonEndSymbolTests
                 NextSeason(game, manager, active);
                 Assert.Equal(youth, game.Finance(manager).Youth.Select(t => (t.Strength, t.Rank, t.League)).ToArray());
                 foreach (var (p, age) in ages)
-                    Assert.Equal(age + 1, p.Age);
+                    Assert.Equal(age, p.Age);
                 total += newcomers.Count;
             }
         }
