@@ -1,7 +1,8 @@
 # P5 – Module als eigene Klassen: Inventur, Varianten, Spurschnitt
 
-Entscheidungsvorlage R34-E1 der Spur `p5-konzept` (Runde 34, R34-D2 = D, R34-D3 = A). Stand `main` `f1ab25a` (22.12.2026). Tabelle:
-[p5-module.csv](p5-module.csv). Modulkarte: Spur `p5-schnitt` in [arbeitspakete.md](../arbeitspakete.md). Nur Doku.
+Entscheidungsvorlage R34-E1 der Spur `p5-konzept` (Runde 34, R34-D2 = D, R34-D3 = A), ergänzt nach dem
+[Erstreview](../reviews/2026-12-22-p5-konzept.md). Nur Doku. Zahlen zu `main` `f1ab25a` (auf `2d0183a`: 270 statt 269 fremde
+Schreibstellen). Tabelle: [p5-module.csv](p5-module.csv). Modulkarte: Spur `p5-schnitt` in [arbeitspakete.md](../arbeitspakete.md).
 
 ## 0. Kurzfassung
 - **Der Zustand ist schon fast getrennt, die Aufrufe sind es nicht.** Auf die 93 Felder in `GameState` schreiben fremde Module (ohne
@@ -10,12 +11,15 @@ Entscheidungsvorlage R34-E1 der Spur `p5-konzept` (Runde 34, R34-D2 = D, R34-D3 
 - **Der Umbau ist weitgehend maschinell.** Die Probe löst `Statistik` mit 170 maschinellen und 4 Änderungen von Hand heraus. Das
   Spielstandformat bleibt **bytegleich**, wenn der Schreiber Modulfelder flach neben die des Rahmens schreibt. Gegenprobe mit acht von
   neun Modulen: 6.983 maschinelle Änderungen, 62 Zeilen von Hand, die Verläufe bleiben bytegleich.
-- **Empfehlungen:** F1 A (Modulklasse mit Rückverweis auf den Rahmen), F2 A (Spieler, Verein, Manager bleiben ganz; jedes Feld hat ein
-  Modul als Besitzer), F3 A (Tagesablauf ausgeschrieben im Rahmen, ein Zufallsstrom), F4 B (flaches Format, Schema bleibt 74), F5 A (ein
-  Namensraum), F6 A (Aufrufer umstellen, keine Weiterleitungen), F7 B (Import/Export je Modul), F8 A (Katalog `actions.<Modul>.<Aktion>`),
-  F9 A (drei Modulspuren, dann Aktionen, dann Sperre). **Entscheidungsbedarf R34-E1:** F1 bis F9.
-- **Grenze:** Die eigene Klasse allein kapselt nicht. Das Werkzeug öffnet 92 private Mitglieder auf `internal`, damit andere Module sie
-  weiter erreichen. Was davon wieder zugeht, entscheidet F7 und die Spur `p5-sperre`.
+- **Was R34-D2 = D damit im Kern erreicht:** 211 der 269 fremden Schreibstellen (78 %, ohne Import/Export) treffen `Player` (155), `Club`
+  (37) und `Manager` (19). Diese Klassen bleiben bei F2 A ganz; dort trennt nur ein Test, nicht der Compiler. Die Modulklassen kapseln
+  den Zustand, auf den 28 Stellen zielen. `Ablauf`, `Spielstand` und `Zufall` bekommen keine Modulklasse: Es entstehen acht Klassen
+  (Statistik, Spiel, Kader, Transfer, Finanzen, Wettbewerbe, Nationalmannschaft, Saison) und der Rahmen, nicht „alle zwölf Module“.
+- **Empfehlungen des Berichts,** in Klammern die **Entscheidung R34-E1 (Nutzer 22.12.2026):** F1 A, Modulklasse mit Rückverweis (**A**);
+  F2 A, Klassen bleiben ganz, mit Compilerschutz E (**E**); F3 A, Tagesablauf im Rahmen (**A**); F4 B, flaches Format, Schema 74 (**B**);
+  F5 A, ein Namensraum (**A**); F6 A, Aufrufer umstellen (**A**); F7 B, Import/Export je Modul, auf dem Weg D (**D**); F8 A, Katalog
+  `actions.<Modul>.<Aktion>` (**A**); F9 A, mit F7 D folgt E, vier Modulspuren (**E**).
+- **Grenze:** Das Werkzeug öffnet 92 private Mitglieder auf `internal`; was wieder zugeht, entscheiden F7 und `p5-sperre`.
 
 ## 1. Inventur
 ### 1.1 Methode und Zählregel
@@ -53,8 +57,8 @@ Klammern ohne `Originalstand` (Import/Export). Konstruktoren zählen hier nicht,
 | Saison | 674 | 48 | 15 / 82 | 22 (4) | 146 | 67 | 5.900 |
 | Spiel | 1.264 | 9 | 0 / 10 | 24 (22) | 241 | 20 | 3.414 |
 | Kader | 1.011 | 97 | 2 / 17 | 237 (134) | 244 | 46 | 5.393 |
-| Transfer | 1.399 | 34 | 3 / 44 | 35 (8) | 105 | 16 | 3.000 |
-| Finanzen | 892 | 82 | 2 / 116 | 67 (5) | 230 | 36 | 2.568 |
+| Transfer | 1.399 | 34 | 3 / 45 | 35 (8) | 105 | 16 | 3.000 |
+| Finanzen | 892 | 82 | 2 / 115 | 67 (5) | 230 | 36 | 2.568 |
 | Wettbewerbe | 603 | 42 | 4 / 23 | 23 (1) | 240 | 61 | 1.947 |
 | Nationalmannschaft | 489 | 48 | 18 / 65 | 35 (0) | 140 | 34 | 2.069 |
 | Statistik | 346 | 29 | 4 / 18 | 24 (2) | 87 | 0 | 483 |
@@ -70,7 +74,9 @@ umziehen sollten: `_stocks`, `FinanceDay`, `_dayRunMonth` (Finanzen), `_contract
 `_debCupRunnerUp`, `_shownRowHome`, `Results`, `Schedules`, `PlayedMatchDays` (Wettbewerbe), `_worldCupOptionSaved`,
 `_worldCupOptionBackup` (Nationalmannschaft). Im Rahmen bleiben `Setup`, `Clubs`, `Managers`, `Season`, `CurrentDay` (heute `Saison`),
 `CurrentManager`, `_readyManagers`, `OriginalRandom` und die Methode `Continue()` (AGENTS.md §4). `Continue` und `CurrentDay` allein haben
-742 Stellen außerhalb des Kerns, die dann unverändert bleiben.
+742 Stellen außerhalb des Kerns, die dann unverändert bleiben. Die zwölf umziehenden Felder sind in der Probe nicht umgezogen: 463
+Zugriffe von außerhalb ihres heutigen Moduls (Tests 359, Kern 78, UI 18, Werkzeuge 8) kommen zu den 6.983 Änderungen aus Abschnitt 3
+hinzu, 2 in `p5-module-1`, 461 in `p5-module-2`. Zielmodul je Feld: CSV, Spalte `Ziel`.
 ### 1.3 Zugriffe je Modulpaar (Aufrufe / lesen / schreiben)
 | von \ nach | Abl | Sai | Spi | Kad | Tra | Fin | Wet | Nat | Sta | Ori | Sps | Zuf |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -97,7 +103,7 @@ umziehen sollten: `_stocks`, `FinanceDay`, `_dayRunMonth` (Finanzen), `_contract
 - **Statischer veränderlicher Zustand** außerhalb des Spielstands: 11 Felder (Spiel 6, Saison 2, Transfer, Wettbewerbe, Zufall je 1).
 
 ## 2. Varianten
-### F1 – Form einer Modulklasse
+### F1 – Form einer Modulklasse (Entscheidung Nutzer 22.12.2026: A)
 - **A) Klasse mit eigenem Zustand und Rückverweis auf den Rahmen** (`game.Statistics.EternalTable`, im Modul `_game.Transfers…`). +
   eigener privater Zustand, maschinell umstellbar, `partial` über mehrere Dateien möglich; − Abhängigkeiten bleiben im Code verstreut.
 - **B) Zustandsobjekt je Modul, Regeln als statische Klassen** mit `GameState` als Parameter (heute `TransferMarket`, `MatchEngine`). +
@@ -109,17 +115,27 @@ umziehen sollten: `_stocks`, `FinanceDay`, `_dayRunMonth` (Finanzen), `_contract
 - **E) Ereignisse über den Rahmen**, Module kennen einander nicht. + lose Kopplung; − 1.782 Aufrufe umzuschreiben, die Reihenfolge der
   Zufallszüge wird unsichtbar.
 - **Empfehlung A.** Beleg: Die Form trägt acht Module im selben Bau; C und E scheitern an 38 gegenseitigen Paaren und 1.782 Aufrufen.
-  Namen der Eigenschaften: `Statistics`, `Transfers`, `Finances`, `Cups`, `National`, `Squads`, `Matches`, `Seasons`, `Original` (`Season`
-  und `Competitions` sind in `GameState` vergeben).
-### F2 – `Club`, `Manager`, `Player`
+  Namen der Eigenschaften: `Statistics`, `Transfers`, `Finances`, `Cups`, `National`, `Squads`, `Matches`, `Seasons` (`Season` und
+  `Competitions` sind in `GameState` vergeben); `Original` entfällt, siehe F7.
+### F2 – `Club`, `Manager`, `Player` (Entscheidung Nutzer 22.12.2026: E)
 - **A) Klassen bleiben ganz, jedes Feld hat genau ein Modul als Besitzer** (Ort der Datei). `Player` gehört ganz zu `Kader`. Ein Test
-  zählt fremde Schreibstellen je Modulpaar, die Zahl darf nur sinken. + kein Umbau der Aufrufer; − der Compiler trennt hier nicht.
+  zählt fremde Schreibstellen je Modulpaar, die Zahl darf nur sinken. + kein Umbau der Aufrufer; − für 211 der 269 fremden Schreibstellen
+  (78 %) trennt nur der Test, nicht der Compiler; R34-D2 = D ist im Kern nur für den Zustand der acht Modulklassen erreicht.
 - **B) Teilobjekt je Modul** (`club.Finances.TableRank`). + Kapselung je Verein; − `Club` zerfiele in 5, `Manager` in 5 Teile mit 1 bis 8
   Feldern; die acht Verlaufsabdrücke lesen die Eigenschaften dieser Klassen direkt und ändern sich, sobald eine umzieht.
 - **C) Tabellen in den Modulen**, Schlüssel Vereins- oder Spielernummer. + Zustand liegt ganz im Modul; − jeder Zugriff wird eine Suche,
   die Satztausche des Originals (`SwapPlaceFields`) träfen jedes Modul.
-- **Empfehlung A.** Beleg: 53 von 58 Feldern des Spielers gehören schon einem Modul; ohne `Player` bleiben nur 56 fremde Schreibstellen.
-### F3 – Tageslauf und Zufall
+- **D) Klassen bleiben ganz, Schreiben nur über Methoden im `partial`-Teil des Besitzers, Setter `private`.** + der Compiler trennt,
+  Abdrücke und Format bleiben; − bis zu 211 Stellen von Hand (`Manager` 19, `Club` 37, `Player` 155), dazu der Import (10, 13, 107) und
+  Tests, die direkt schreiben; innerhalb der Klasse trennt weiter nur der Test (28 der 211 Stellen: `Club` 11, `Player` 17).
+- **E) A beim Umzug, am Ende der Runde D für `Manager` (19) und `Club` (37), `Player` (155) später.** + die Modulspuren bleiben
+  maschinell, zwei der drei Klassen sind in Runde 34 geschützt; − 58 % der fremden Stellen bleiben vorerst ohne Compilerschutz.
+- **Aufwand E:** Von den 56 Stellen sind 13 Anfangswerte (`init`), 9 ändern die Liste `Players` (hilft nur die Leseansicht aus
+  `p5-sperre`), 10 stehen in `Club` selbst; umzustellen sind 24, dazu 9 im Import und 15 im eigenen Modul. Tests schreiben an 260 Stellen,
+  davon 90 `init` und 89 `Players`. `ClubIndex` ist `required` und verträgt keinen privaten Setter.
+- **Empfehlung A,** wenn der Test als Schranke genügt; soll schon in Runde 34 der Compiler trennen, **E.** Beleg: 53 von 58 Feldern des
+  Spielers gehören schon einem Modul; ohne `Player` bleiben 56 fremde Schreibstellen.
+### F3 – Tageslauf und Zufall (Entscheidung Nutzer 22.12.2026: A)
 - **A) Reihenfolge ausgeschrieben im Rahmen** (`GameState.Integration.cs`, 44 Aufrufe in zehn Module), ein gemeinsamer `OriginalRandom`. +
   Reihenfolge an einer Stelle lesbar; − der Rahmen kennt alle Module.
 - **B) Module melden sich mit Schrittnummer an** (`IDayStep`). + Rahmen kennt nur die Schnittstelle; − ein Modul hat mehrere Schritte je
@@ -127,41 +143,57 @@ umziehen sollten: `_stocks`, `FinanceDay`, `_dayRunMonth` (Finanzen), `_contract
 - **C) Tabelle der Schritte als Daten** im Rahmen. + prüfbar gegen em.exe; − bedingte Wege (WM-Schleife, nur Weltkugel) passen schlecht.
 - **Empfehlung A.** Beleg: Acht der neun Module (alle außer Statistik) lesen `OriginalRandom` (Transfer 40, Finanzen 25 Stellen); jede
   Umordnung verschiebt die Zugfolge. Die vier `partial void On…` werden `internal`-Methoden des Rahmens.
-### F4 – Aufbau des Spielstands, Vorbereitung auf P7
+### F4 – Aufbau des Spielstands, Vorbereitung auf P7 (Entscheidung Nutzer 22.12.2026: B)
 - **A) Verschachtelt:** je Modul ein Objekt in der Datei. + Datei zeigt die Module; − neues Schema je Modulspur, Objektnummern (`$id`)
   verschieben sich, `tag.ems` ist nicht mehr vergleichbar.
 - **B) Flach:** Schreiber und Leser behandeln Modulfelder wie Felder des Rahmens, sortiert nach Name. + Datei bytegleich, Schema bleibt
   74; Umzüge von Feldern zwischen Modulen ändern die Datei auch nach v1.0 nicht; − Feldnamen müssen über alle Module eindeutig bleiben
-  (`SaveGame.Fields` bricht bei doppelten ab), die Datei zeigt die Module nicht.
+  (`SaveGame.Fields` bricht bei doppelten ab), die Datei zeigt die Module nicht; nach v1.0 darf ein
+  entfallener Feldname in keinem Modul mit neuer Bedeutung wiederkehren, sonst übernimmt der Leser still den alten Wert (Regel für P7; bei
+  A nur je Modul). **Bedingung:** `GameModule` trägt nur den Rückverweis; ein Zustandsfeld dort geht beim Speichern still verloren, alle 41
+  `SaveGameTests` bleiben grün (Erstreview).
 - **C) Eigene Abbildung** (Datenklassen je Schemaversion). + Format unabhängig vom Code; − 476 Felder doppelt gepflegt.
 - **D) Flach im Umbau, vor v1.0 einmal auf A umstellen.** + beides; − Schemawechsel ohne Nutzen für den Spieler; danach ändert jeder Umzug
   das Format.
 - **Empfehlung B.** Beleg: Probe `tag.ems` und `zuege.txt` bytegleich für alle 14 Verlaufstage (FILE52 Tag 1–8, FILE84 Tag 1–6);
   Schemaabdruck `B3BD5B16A71DA261` unverändert. P7 (neue Felder mit Vorgabewert, entfallene ignorieren) arbeitet auf Feldnamen.
-### F5 – Namensräume
+### F5 – Namensräume (Entscheidung Nutzer 22.12.2026: A)
 - **A) Ein Namensraum bleibt.** + `partial`-Teile dürfen in mehreren Ordnern liegen; − Modulgrenze nur an Ordner und Klasse sichtbar.
 - **B) Unter-Namensraum je Modul**, `global using` in allen Projekten. + sichtbar; − 14 Typen liegen über mehreren Modulen und müssten
   vorher geteilt werden; Namensräume sperren keinen Zugriff.
 - **C) Unter-Namensräume nur für modulinterne Hilfstypen.** + kleine Fläche; − zwei Regeln nebeneinander.
 - **Empfehlung A.** Beleg: 14 geteilte Typen, darunter `Club` und `Player`. B bleibt später möglich; das Format enthält keine Namensräume.
-### F6 – Umstellung von Tests und Aufrufern
+### F6 – Umstellung von Tests und Aufrufern (Entscheidung Nutzer 22.12.2026: A)
 - **A) Alle Aufrufer umstellen**, keine Weiterleitungen in `GameState`. + ein Weg, `GameState` wird wirklich klein; − große Diffs.
 - **B) Weiterleitungen, als veraltet markiert, später entfernen.** + kleinere Schritte; − zwei Umbauten, Warnungen sind Fehler.
 - **C) Weiterleitungen nur für Tests** (Erweiterungsmethoden im Testprojekt). + Tests unverändert; − Tests zeigen eine Schnittstelle, die
   es nicht gibt; Eigenschaften mit Setter brauchen Sonderwege.
 - **Empfehlung A mit Umbauwerkzeug.** Beleg: Von 6.983 maschinellen Änderungen in acht Modulen liegen 4.837 in Tests. Reflexion über
   Mitgliedsnamen steht an 14 Stellen; neun meldet das Werkzeug, fünf zeigt erst der Testlauf.
-### F7 – Import und Export der Originalstände (`Originalstand`)
+### F7 – Import und Export der Originalstände (`Originalstand`) (Entscheidung Nutzer 22.12.2026: D)
 - **A) Eigenes Modul, das den Zustand der anderen sieht.** + Import bleibt zusammen; − 63 private Mitglieder anderer Module müssen
   `internal` bleiben.
 - **B) Import- und Exportmethoden gehören als `partial`-Teil zur Klasse des Moduls, dessen Zustand sie schreiben;** die Dateien bleiben im
   Ordner `Originalstand`. Restfelder (`*Residue`) ziehen zum fachlichen Modul. Im Rahmen bleibt die Reihenfolge des Imports. + Zustand
-  bleibt privat; − acht Methoden müssen geteilt werden.
+  bleibt privat; − elf Methoden müssen geteilt werden, 51 private Import- und Exportmethoden werden als Einstieg `internal`.
 - **C) Übergabeobjekt je Modul** (`ImportState`/`ExportState`). + saubere Grenze; − 338 Schreibstellen doppelt formuliert.
-- **Empfehlung B.** Beleg: 51 von 59 schreibenden Importmethoden schreiben in höchstens ein anderes Modul; 54 private Mitglieder braucht
-  nur Import/Export. Zu teilen: `CreateImported`, `SubstituteLeagueResults`, `ApplyManager`, `ApplySquad`, `ApplyOriginalRest`,
-  `ApplyPoolAndMarket`, `ApplyNationalSquad`, `ApplyTeamTables`.
-### F8 – Form des Aktionskatalogs (R34-D3 = A)
+- **D) Während des Umbaus A, danach B als eigene Spur `p5-original` nach Saison.** + `main` bleibt nach jeder Spur vollständig, Handarbeit
+  und Saison sind getrennt; − eine Spur mehr, die 54 nur für Import/Export geöffneten Mitglieder schließen sich eine Spur später.
+- **Empfehlung B als Endstand, auf dem Weg D.** Beleg: 51 von 59 schreibenden Importmethoden schreiben in höchstens ein anderes Modul; mit
+  der Zuordnung unten werden 46 der 54 Mitglieder wieder `private` (es bleiben sieben Methoden und das Array `PowerPlayCounts`).
+- **Zuordnung Methode → Modul:** CSV, Spalte `Ziel`, für alle 598 Mitglieder (`A+B`: Hauptteil A, Teil nach B; `eigener Typ` bleibt, etwa
+  `OriginalImport`, `Highscore*`). Aus dem IL abgeleitet, nicht erprobt. Zehn der 40 Dateien haben mehrere Ziele (`OriginalImport.cs`
+  sechs) und werden zuerst geteilt. Neu auf `2d0183a`: `WriteBeforeFirstSlot` (Kader), `WriteMessageText` (Finanzen).
+- **Zu teilen sind elf Methoden** (schreiben Zustand mehrerer Module oder lesen privaten Zustand eines fremden; `Player` = Kader, Felder aus
+  1.2 umgezogen): `CreateImported`, `ApplyOriginalRest`, `ApplyPoolAndMarket`, `ApplyNationalSquad`, `ApplyTeamTables`,
+  `ApplyInterpretedFields`, `KeepSavedLoadOffset`; Export: `WriteEternalStatistics`, `WriteClubRecords`, `WriteHeaderAndSetup`,
+  `WriteOriginal`. Ein Ziel haben damit `SubstituteLeagueResults`, `ApplyManager` und `ApplySquad`.
+- **Die 26 Zustandsfelder in `GameState`** (einzeln in der CSV): Wettbewerbe 9, Kader 7, Nationalmannschaft 4, Finanzen 2, Statistik 1,
+  Spiel 1; im Rahmen bleiben `LoadCounterOffset` und `_importedHighscoreKey`.
+- **Klasse `Original`:** nach `p5-original` keine, das folgt aus B. **Empfehlung: auch vorher keine,** die Teile samt 26 Feldern bleiben so
+  lange in `GameState`. Eine Klasse nach dem Wortlaut von A änderte 841 Stellen zweimal, und das Werkzeug löst nur aus `GameState`
+  heraus. **Offen:** Die Leitstelle legt den Zwischenstand im Nachtrag fest.
+### F8 – Form des Aktionskatalogs (R34-D3 = A) (Entscheidung Nutzer 22.12.2026: A)
 - **A) Je Modul eine kleine Struktur an `GameActions`:** `actions.Transfers.Offer(player)`; jede Methode ist genau ein `Session.Do` und
   löst Spieler und Verein im aktuellen Stand auf. + kurz, Compiler prüft Namen und Parameter; − 66 Methoden von Hand.
 - **B) Befehlsobjekte** (`actions.Run(new Offer(id))`). + aufzeichenbar; − 66 Typen samt Behandlung, dafür gibt es keinen Bedarf.
@@ -201,10 +233,10 @@ umziehen sollten: `_stocks`, `FinanceDay`, `_dayRunMonth` (Finanzen), `_contract
 | Testhelfer, vom Werkzeug nicht gemeldet | | 5 | 0 | 0 | 18 (Name als Parameter oder `nameof`) |
 | **Summe** | **571** | | **6.983** | **92** | **62** |
 
-`Originalstand` (159 Mitglieder, Zählung 841 Änderungen) wurde nicht umgebaut, weil F7 B einen anderen Weg geht. Alle acht Module
+`Originalstand` (159 Mitglieder, Zählung 841 Änderungen) wurde nicht umgebaut, weil F7 B je Methode zuordnet. Alle acht Module
 zusammen: `tag.ems` und `zuege.txt` an 14 Verlaufstagen bytegleich. `--schnell`: 5.073 bestanden, 9 fehlgeschlagen; alle neun sind
-Reflexion mit Namen, die das Werkzeug nicht sieht. Nach Anpassung der fünf Testdateien sind deren Klassen grün (105 Tests), der volle Lauf
-wurde nicht wiederholt (Commit `4171edc`).
+Reflexion mit Namen, die das Werkzeug nicht sieht. Nach Anpassung der fünf Testdateien (Commit `4171edc`) hat das Erstreview den vollen
+Lauf nachgeholt: 5.082 bestanden, 0 fehlgeschlagen, 0 übersprungen.
 
 ## 4. Spurschnitt
 ### 4.1 Abdrücke und Nachweis
@@ -212,39 +244,47 @@ wurde nicht wiederholt (Commit `4171edc`).
 |---|---|---|---|
 | `SaveGameTests` Schemaabdruck `B3BD5B16A71DA261` | ja | unverändert | Test |
 | `LiveSessionUmbauTests` `Sollabdruck` (SHA-256 von `SaveGame.Save`) | ja | unverändert | Test |
-| `RngTwinProbeTests` (6), `SpielberechnungAnschlussTests` (2) | nein, liest Eigenschaften von `Manager`, `Club`, `Player` | unverändert mit F2 A | Test |
+| `RngTwinProbeTests` (6), `SpielberechnungAnschlussTests` (2) | nein, liest Eigenschaften von `Manager`, `Club`, `Player` | unverändert mit F2 A, D und E | Test |
 | `tag.ems` der Verläufe (`nachweis-umbau`) | ja | bytegleich | Laufvergleich ohne den schemaunabhängigen Schalter |
 
-Bei F4 A ändern sich die ersten beiden. Neuer Wert erst, wenn Zugprotokoll, HOK und Bilder gleich sind und der neue Stand ohne Modulebene
-und mit neu vergebenen `$id` bytegleich zum alten ist.
-### F9 – Spuren und Reihenfolge
+### F9 – Spuren und Reihenfolge (Entscheidung Nutzer 22.12.2026: E)
 - **A) Drei Modulspuren nacheinander, dann Aktionen, dann Sperre** (Tabelle unten), alles in Runde 34. + `main` ist nach jeder Spur
   vollständig, Abbruch nach jeder Spur möglich; − fünf Reviews nacheinander nach `p5-schnitt`.
-- **B) In Runde 34 nur `p5-module-1` und `-2`,** Saison und Originalstand später. + kürzer; − `GameState` behält 60 der 93 Felder, die
+- **B) In Runde 34 nur `p5-module-1` und `-2`,** Saison und Originalstand später. + kürzer; − `GameState` behält 48 der 93 Felder, die
   Sperre bleibt offen, und Runde 35 hat P7, 0.91 und #1276.
 - **C) Je Modul eine Spur.** + kleine Reviews; − neun Umläufe für Änderungen, die zu über 99 % vom Werkzeug kommen.
 - **D) Eine Spur für alle Module.** + ein Umlauf; − ein Review über rund 600 Dateien, kein Zwischenstand.
-- **Empfehlung A.** Beleg: acht Module in einem Lauf umgebaut und gebaut, 62 Zeilen von Hand.
+- **E) Vier Modulspuren (`p5-module-1` bis `-3`, `p5-original`), dann wie A.** + Saison und `Originalstand` getrennt; − sechs Reviews.
+- **Empfehlung A; mit F7 D folgt E.** Beleg: acht Module in einem Lauf umgebaut, 62 Zeilen von Hand. Für `Originalstand` gilt er nicht.
 
-| Reihenfolge | Spur | Inhalt | Dateigrenzen | Modell, Erstreview |
+| Nr. | Spur | Inhalt | Dateigrenzen | Abnahme zusätzlich zur gemeinsamen |
 |---:|---|---|---|---|
-| 1 | `p5-schnitt` | wie im Plan; keine Datei mit `GameState`-Teilen zweier Module; Felder aus 1.2 in Dateien ihres Moduls | `Core/**` (nur Ort), drei Quelltexttests, Doku | Sonnet 5.6, Opus 5.6 |
-| 2 | `p5-module-1` | `GameModule`, flaches Format, gemeinsame Feldliste, Werkzeug nach `tools/umbau-modul/`; Statistik, Spiel, Kader, Transfer | Ordner dieser Module, `Spielstand`, `HokCompareSnapshot.cs`; Aufrufer überall nur durch das Werkzeug | Opus 5.6, Opus 5.6 |
-| 3 | `p5-module-2` | Finanzen, Wettbewerbe, Nationalmannschaft | wie 2, ohne `Spielstand` | Opus 5.6, Opus 5.6 |
-| 4 | `p5-module-3` | Saison; Originalstand nach F7 B; `GameState` nur noch Rahmen | wie 3, dazu `Originalstand`, `Ablauf` | Opus 5.6, Opus 5.6 |
-| 5 | `p5-aktionen` | Katalog nach F8 A: 1. Transfer und Kader (29), 2. Finanzen (11), 3. Rest (26) | wie im Plan | Opus 5.6, Opus 5.6 |
-| 6 | `p5-sperre` | wie im Plan; dazu die geöffneten Mitglieder wieder schließen, Obergrenzen aus 1.3 als Test, Werkzeug entfernen | wie im Plan | Opus 5.6, Opus 5.6 |
+| 1 | `p5-schnitt` | wie im Plan; keine Datei mit `GameState`-Teilen zweier Module; Felder aus 1.2 in Dateien ihres Moduls | `Core/**` (nur Ort), drei Quelltexttests, Doku | wie im Plan |
+| 2 | `p5-module-1` | `GameModule`, flaches Format, gemeinsame Feldliste, Werkzeug (4.2); Statistik, Spiel, Kader, Transfer (1.630 Änderungen) | Ordner dieser Module, `GameModule.cs`, `Spielstand`, `HokCompareSnapshot.cs`, `tools/umbau-modul/`; Aufrufer nur durch das Werkzeug | Test: `GameModule` trägt nur den Rückverweis; doppelter Feldname bricht ab; Gegenproben zu 4.2 |
+| 3 | `p5-module-2` | Finanzen, Wettbewerbe, Nationalmannschaft (2.850, dazu 461 aus 1.2) | Ordner dieser Module, `GameModule.cs`; Aufrufer wie 2 | die zwölf Felder aus 1.2 stehen in ihrem Modul |
+| 4 | `p5-module-3` | Saison (2.503) | Ordner `Saison`, `Ablauf`, `GameModule.cs`; Aufrufer wie 2 | `GameState` hat nur Felder des Rahmens und die 26 aus F7 |
+| 5 | `p5-original` | F7 B: 1. zehn Dateien und elf Methoden teilen, 2. Methoden und 26 Felder nach CSV umziehen, 3. Mitglieder schließen | `Originalstand`, `GameModule.cs`, Sichtbarkeit in allen Modulordnern; Aufrufer wie 2 | `GameState` hat nur Felder des Rahmens; Zuordnung = CSV, Abweichungen begründet; 46 Mitglieder wieder `private`; HOK jedes Ausgangsstands nach Import und Export bytegleich zur Base |
+| 6 | `p5-aktionen` | Katalog nach F8 A: 1. Transfer und Kader (29), 2. Finanzen (11), 3. Rest (26) | wie im Plan | wie im Plan |
+| 7 | `p5-sperre` | wie im Plan; F2 D für `Manager` und `Club`; geöffnete Mitglieder schließen, Obergrenzen aus 1.3 als Test, Werkzeug entfernen | wie im Plan, dazu Schreibstellen auf `Manager` und `Club` (auch Tests) | wie im Plan; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen) |
 
 **Regeln für die Modulspuren:**
 - Je Modul zwei Commits: erst nur die Ausgabe des Werkzeugs, dann die Änderungen von Hand. Das Review lässt das Werkzeug auf dem Vorgänger
   laufen, vergleicht mit dem ersten Commit und liest nur den zweiten.
 - Rebase heißt: Werkzeug neu laufen lassen, nicht Konflikte lösen. Während einer Modulspur ändert keine andere Spur `src/**` oder
   `tests/**` (Transfer 169, Nationalmannschaft 213, Saison 381 Dateien).
-- Keine Umbenennung von Mitgliedern, keine Verhaltensänderung, kein neues Schema.
+- Keine Umbenennung, keine Verhaltensänderung, kein neues Schema. Modell Opus 5.6 (`p5-schnitt` Sonnet 5.6), Erstreview Opus 5.6.
 
-**Abnahme je Modulspur:** feste Abnahme P5 mit bytegleichem `tag.ems`; Rundreise `*.ems` und HOK; Mehrsaisonprobe; Test „`GameState` hat
-kein Zustandsfeld eines herausgelösten Moduls“; Zahl der geöffneten Mitglieder im PR. „Zugriffe auf privaten Zustand von außen: 0
-(Compiler)“ ist allein kein Nachweis, weil das Öffnen auf `internal` sie formal erfüllt; dafür zählt die Obergrenze in `p5-sperre`.
+**Gemeinsame Abnahme (Nr. 2 bis 5):** feste Abnahme P5, `nachweis-umbau` im **vollen** Vergleich (mit F4 B ohne `--schemaunabhaengig`, im
+Plan zu ändern); Rundreise `*.ems` und HOK; Mehrsaisonprobe; Test „`GameState` hat kein Zustandsfeld eines herausgelösten Moduls“; Zahl der
+geöffneten Mitglieder im PR. Zugriffe auf `private` von außen sind allein kein Maß (`internal` umgeht sie), dafür Obergrenze in `p5-sperre`.
 
-**Folgt nach Runde 34** (kein Hindernis für 0.91): fremde Schreibstellen auf `Player` verringern, die 11 statischen Felder auflösen,
+### 4.2 Anforderungen an das Werkzeug (`tools/umbau-modul/`, Teil 1 von `p5-module-1`)
+- **Abbruch:** Fehler im Semantikmodell oder ein nicht aufgelöster Name eines umziehenden Mitglieds beenden den Lauf mit Rückgabe ≠ 0,
+  bevor eine Datei geschrieben ist. Die Probefassung schreibt trotzdem und endet mit 0 (Erstreview: 213 Dateien).
+- **Reflexion:** jede Zeichenkette und jedes `nameof` mit dem Namen eines umziehenden Mitglieds melden, auch als Parameter oder Variable,
+  nicht nur direkt in `Get(Field|Method|Property)(…)`. Gegenprobe: die fünf in der Probe übersehenen Testdateien.
+- **Kommentare:** `GameState.<umgezogenes Mitglied>` in reinem Kommentartext melden (92 Stellen auf `4171edc`), berichtigt von Hand.
+- **`p5-original`:** Dateien in eine bestehende Modulklasse umziehen (in der Probe je Klasse nur ein Lauf).
+
+**Folgt nach Runde 34** (kein Hindernis für 0.91): F2 D für `Player` (155 Stellen, dazu Import und Tests), die 11 statischen Felder auflösen,
 Unter-Namensräume (F5 B), eigene Projekte je Modul (R34-D2 E).
