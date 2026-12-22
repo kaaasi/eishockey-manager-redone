@@ -28,6 +28,7 @@ public static partial class MatchEngine
         for (var i = 0; i < MaxPenaltyBoxTicks && team.Box.Tick() != 0; i++)
         {
         }
+        team.Box.Record?.EndDay();
         club.Tactics.RecordGoaliePulled(team.GoaliePulled);
         club.Tactics.RecordMatchEnd(club.Tactics.MatchLineMode, club.Tactics.MatchFavorite, club.Tactics.MatchLineMinutes(0),
             club.Tactics.MatchLineMinutes(1), team.Box.Skaters, team.Box.State);

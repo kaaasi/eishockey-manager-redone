@@ -480,6 +480,8 @@ public static partial class MatchEngine
         };
         // A089/A070: [ORIGINAL] 0x35691 zählt beim Freiwerden neu (0x38A36); nur Managervereine (siehe Methode).
         team.Box.Released = () => RecountSkaters(team);
+        if (team.ManagerSlot is { } record and < OriginalImport.MarketRecord)
+            team.Box.Record = PenaltyBoxRecord.Of(game, record); // DGROUP 0xD095 (GameState.PenaltyBoxResidue.cs)
         return team;
     }
 
