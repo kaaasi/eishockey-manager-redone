@@ -28,12 +28,23 @@
 4. **Mergen:** nur nach der Merge-Prüfung (`zusammenarbeit.md` §6), mit SHA-Bindung. Eigene Integrations-Commits brauchen das
    Review wie jede andere Änderung.
 5. **Planen:** neue Spuren in `docs/arbeitspakete.md` mit Ziel, Befunden, Branch, Base-SHA, Dateigrenzen, Abnahme; Startaufrufe nur
-   als Kurzaufruf aus `spur-start.md`. Abgeschlossene Runden nach `docs/archiv/`.
+   als Kurzaufruf aus `spur-start.md`. Abgeschlossene Runden nach `docs/archiv/`. Dabei (Lehren Runde 33, Nutzer 22.12.2026):
+   - **Ein Hauptthema je Runde.** Restbefunde in eine kurze Welle davor, nicht parallel zum Umbau.
+   - **Zählbare Abnahmen maschinell:** „jede Aktion“, „alle Bildschirme“ u. Ä. nur mit Test oder Skript, das Soll und Ist zählt; der
+     Plan nennt es, die Spur führt es vor der Übergabe aus.
+   - **Jede Angabe nur einmal:** Welle, Modell, Abhängigkeit stehen entweder in der Tabelle oder im Spurabschnitt; nach einem
+     Nachtrag beide gegenlesen.
+   - **Umbauten ohne Verhaltensänderung:** der automatische Nachweis (Verlauf, Bildschirmfotos, Rundreise) steht vor dem Umbau.
+   - **DOSBox:** je lokaler Session alle Tage des Verlaufs mitschneiden, nicht nur die gerade gefragten.
 6. **Immer zum Schluss:** Übergabekommentar nach `docs/handoffs/VORLAGE.md` in jedem PR, an dem die Sitzung gearbeitet hat
    (Integration, Plan); ohne PR als `docs/handoffs/<datum>-<thema>.md` auf eigenem Branch.
 7. **Geplante Läufe** (Spuren, Fortsetzungen, Fixläufe, Reviews): Zugriff, Modell, `spur-wartet`, Draft-Status nach `anhang.md` F.
    Läufe legen selbst keine Aufgaben an (R15-E4); Fortsetzungen und Nachprüfungen legt die Leitstelle aus dem Übergabekommentar an.
 8. Antwort an den Nutzer **knapp** (`AGENTS.md` §7): Ergebnis, Entscheidungsbedarf, nächster Schritt, Kurzaufrufe.
+   **Entscheidungen (Nutzer 22.12.2026):** erst belegen, dann einmal fragen; hängt die Antwort von einem fehlenden Beleg ab, zuerst
+   den Beleg beschaffen (dafür ist keine Frage nötig). Mehrere Fragen bündeln, solange keine Spur darauf wartet. Fehler des Originals:
+   `AGENTS.md` 2.9; Zweifelsfälle nicht selbst auslegen. Am Rundenende die behobenen Fehler des Originals auflisten (Archiv, Antwort),
+   ebenso jede nur teilweise erreichte Abnahme – diese schon melden, sobald sie feststeht.
 9. **Sitzung je Runde (Nutzer 10.11.2026):** höchstens eine Runde je Sitzung; die nächste beginnt in einem neuen Chat mit dem
    Kurzaufruf oben. Stand nur in GitHub (Status in `docs/arbeitspakete.md`, Labels, Übergaben). Dem Nutzer meldet sie sich nur bei
    Entscheidungsbedarf, am Ende einer Spur (Merge) und am Rundenende – nicht nach jedem Teil.

@@ -116,6 +116,14 @@ Dokumentieren, ob nur Codelesen oder auch Ausführung am nachgewiesenen Checkout
     Nachprüfung, auch wenn die Befunde nur P2/P3 sind (`zusammenarbeit.md` §5 Punkt 3).
   - (Runde 23) Eigene Rückmeldungen per `send_later` nur so viele wie nötig anlegen; abschalten lassen sie sich nicht (scheitert an
     der automatischen Freigabe).
+- **Nacht vorbereiten (Nutzer 22.12.2026; Runde 33 verlor zwei Nächte):** Vor längerer Abwesenheit des Nutzers legt die Leitstelle
+  absehbare Fortsetzungen vorab mit Abstand an, Zusatz im Prompt: „Vorab angelegt: Fehlt die Übergabe des vorherigen Teils, ist
+  etwas blockiert oder die Spur fertig, sofort beenden, nichts ändern, kein Label, kein Kommentar.“ Der Lauf zählt nur, wenn er
+  übernimmt. Vorab angelegte Läufe, die nicht mehr nötig sind, schaltet sie ab. Kein Vorablauf für Fixläufe und Reviews (Head
+  unbekannt). `create_trigger` kann stundenlang hängen (Ursache ungeklärt): danach Uhrzeit prüfen, mit `list_triggers` nachsehen, ob
+  die Aufgabe existiert, sonst neu anlegen.
+- **Fortsetzung 2 ist der Prüfpunkt (Nutzer 22.12.2026):** Ist die Spur nach der zweiten Fortsetzung nicht fertig, entscheidet die
+  Leitstelle vor der dritten: Rest als eigene Spur oder Issue herauslösen oder begründet weiterführen (Kommentar im PR).
 - **CI hängt (Erfahrung Runde 16):** Stehen `pull_request`-Läufe ohne Job auf `queued` (z. B. Actions-Budget), lassen sie sich
   weder abbrechen noch neu starten; Ersatz ist ein Lauf per `workflow_dispatch` auf dem Branch (`gh workflow run build.yml --ref
   <branch>`), der denselben Head baut und für §6 Nr. 3 zählt. Seit R16-E3 (12.11.2026) ist das Code-Repo öffentlich.
