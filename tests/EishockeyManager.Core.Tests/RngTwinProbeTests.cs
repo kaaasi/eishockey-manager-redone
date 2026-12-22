@@ -66,15 +66,20 @@ public class RngTwinProbeTests
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); anderer Zufallsverlauf ab dem ersten
     // Saisonende mit einem Managerverein in der Aufstiegsrunde.
-    [InlineData(false, 3, "685711E899B61362")]
-    [InlineData(true, 3, "555649D0221AD65A")]
+    // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22) und Rücksetzung des Durchgangszählers
+    // im Listenwechsel nach einem Poolspieler eines Managervereins (Datei 0x49683–0x496B5); jede der beiden Regeln allein ändert
+    // beide Werte, anderer Zufallsverlauf ab dem ersten Listenwechsel, der sie berührt.
+    [InlineData(false, 3, "C2EC27A5DF846C89")]
+    [InlineData(true, 3, "71D0E44C48165F06")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
-    [InlineData(false, 11, "A1C58F3EF8125B9C")]
-    [InlineData(true, 11, "1DB07AC9017AC0A9")]
+    // Markt-Platz nach Spielerart (siehe oben); aktiv ändert auch der Sturm ab vier Feldspielern Überzahl ohne Zuschlag (Datei
+    // 0x098A3) allein den Wert.
+    [InlineData(false, 11, "FD5E108EBF097BAC")]
+    [InlineData(true, 11, "A451B14533E7DD99")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -93,8 +98,10 @@ public class RngTwinProbeTests
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
-    [InlineData(false, "207B72C7059E46A2")]
-    [InlineData(true, "46A34BD6FF0E9127")]
+    // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); aktiv ändert auch die Rücksetzung des Durchgangszählers im
+    // Listenwechsel (Datei 0x49683–0x496B5) allein den Wert.
+    [InlineData(false, "30101ED90B585268")]
+    [InlineData(true, "8A87ABAC87B5865B")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

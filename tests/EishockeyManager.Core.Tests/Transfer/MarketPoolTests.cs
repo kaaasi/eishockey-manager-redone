@@ -195,7 +195,7 @@ public class MarketPoolTests
     /// <summary>
     /// [ORIGINAL] 0x494FE–0x49549: Je Platz k = 0 … 9 wird ein Markt-Platz entfernt, die folgenden rücken auf und k zählt
     /// weiter (jeder zweite bleibt); Plätze eines Managers bleiben. Mit random(a, b) = a: der erste Wurf trifft Platz 0
-    /// (räumen, Pool 180 setzen), der zweite findet Pool 180 besetzt und bricht nach 1500 Versuchen ab (0x4962A).
+    /// (räumen, Pool 180 setzen); ein weiterer findet Pool 180 besetzt und bricht nach 1500 Versuchen ab (0x4962A).
     /// </summary>
     [Fact]
     public void ChangeList_PhaseOne_RemovesEveryOtherMarketSlot_KeepsManagerSlots()
@@ -220,31 +220,102 @@ public class MarketPoolTests
 
         market.ChangeList(game, new Lowest());
 
-        // Phase 2 mit cx = 0: Markt-Platz 0 räumen und Pool 180 anhängen; beim nächsten Markt-Platz 0 ist Pool 180 besetzt →
-        // Abbruch nach 1500 Versuchen; ein Managerplatz an Stelle 0 lässt den Wurf ohne Folge.
-        var expected = model.ToList();
-        var added = false;
+        // Phase 2 mit cx = 0: Markt-Platz 0 räumen und Pool 180 (Torhüter) nach Spielerart einsortieren (0x42CB1, Datei
+        // 0x42D55–0x42DA1); trifft der nächste Wurf einen anderen Markt-Platz 0, ist Pool 180 besetzt → Abbruch nach 1500 Versuchen,
+        // trifft er Pool 180 selbst, kommt dieser neu auf die Liste; ein Managerplatz an Stelle 0 lässt den Wurf ohne Folge.
+        var drawn = market.Pool[179].Player;
+        var expected = model.Select(l => l.Player).ToList();
         for (var j = 0; j < TransferPoolRules.MarketSlots - model.Count(l => l.Seller is not null); j++)
         {
-            if (expected.Count == 0 || expected[0].Seller is not null)
+            if (expected.Count > 0 && expected[0] == own)
                 continue;
-            removed.Add(expected[0]);
-            expected.RemoveAt(0);
-            if (added)
+            if (expected.Count > 0)
+                expected.RemoveAt(0);
+            if (expected.Contains(drawn))
                 break;
-            added = true;
+            var at = expected.FindIndex(p => p.Role > drawn.Role);
+            expected.Insert(at < 0 ? expected.Count : at, drawn);
         }
         var after = market.Listings.ToList();
-        Assert.Equal(expected, after.Take(expected.Count));
-        if (added)
-        {
-            var placed = Assert.Single(after.Skip(expected.Count));
-            Assert.Same(market.Pool[179].Player, placed.Player);
-            Assert.Equal(PoolOwner.Market, market.Pool[179].Owner);
-        }
+        Assert.Equal(expected, after.Select(l => l.Player));
+        removed = before.Where(l => !expected.Contains(l.Player)).ToList();
+        Assert.Equal(expected.Contains(drawn) ? PoolOwner.Market : PoolOwner.Free, market.Pool[179].Owner);
         Assert.Contains(after, l => l.Player == own);
         Assert.All(removed, l => Assert.Equal(PoolOwner.Free, market.Pool.Single(s => s.Player == l.Player).Owner));
     }
+
+    /// <summary>
+    /// [ORIGINAL] 0x494EF: Die Suche nach der Liga des Ersatzvereins (Datei 0x49683–0x496B5) benutzt den Schleifenzähler [bp−2] des
+    /// Füllens mit; nach einem Poolspieler eines Managervereins der Liga l geht es mit Durchgang l + 1 weiter (Datei 0x49807). Aufbau:
+    /// Der im Durchgang <paramref name="round"/> gezogene Poolspieler bekommt den Managerverein; vorher blieb es bei n Durchgängen.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(9)]
+    public void ChangeList_ManagedPoolClub_RestartsRoundCounterAtLeague(int round)
+    {
+        const int seed = 77;
+        var probe = TestGames.Create(5);
+        var picks = new List<int>();
+        using (var log = Draws.Record())
+        {
+            probe.TransferMarket.ChangeList(probe, OriginalRandom.FromSeed(seed));
+            Assert.Equal(TransferPoolRules.MarketSlots, Rounds(log));
+            // Poolindex je Durchgang: letzter Zug vor der Form random(45, 55).
+            var index = 0;
+            foreach (var e in log.Entries)
+                if ((e.Low, e.High) is (1, 179) or (180, 199))
+                    index = e.Value;
+                else if ((e.Low, e.High) is (45, 55))
+                    picks.Add(index);
+        }
+
+        var game = TestGames.Create(5);
+        var managed = game.ActiveManager.ClubIndex;
+        var league = (int)game.Clubs[managed].League!.Value;
+        Assert.DoesNotContain(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
+        Assert.Single(picks, p => p == picks[round]); // Vorbedingung: im Lauf nur einmal gezogen
+        game.TransferMarket.Pool[picks[round] - 1].Club = managed;
+        using var draws = Draws.Record();
+        game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(seed));
+
+        Assert.Contains(draws.Entries, e => (e.Low, e.High) == (12 * league, 12 * league + 11)); // Ersatzverein gezogen
+        Assert.Equal(round + 1 + TransferPoolRules.MarketSlots - (league + 1), Rounds(draws));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] 0x494EF samt 0x425B6, 0x42CB1, 0x4981E, 0x49D36 und random 0xC037 aus den Bytes von em.exe ausgeführt, rand =
+    /// 7919 · <paramref name="k"/>: Marktliste (Poolindizes), Durchgänge und rand danach. Die Liga des Ersatzvereins folgt dem
+    /// heutigen Vereinssatz (FILE84: Satz 8, FILE85: Satz 8, FILE21: Satz 5, je Bundesliga; FILE78: Satz 18, 2. Liga); das Land des
+    /// Bundestrainers (FILE18: Satz 54, FILE54: Satz 53, Modus „nur Weltkugel“) hat Vereinsfeld +0x16 = 6 und zählt wie ein Managerverein
+    /// mit Liga 2 (Datei 0x496AF–0x496B5).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("verlauf/file84/TAG04.HOK", 1, new[] { 20, 78, 61, 36, 83, 62, 186, 193, 160 }, 18, 0x43406FF1u)]
+    [InlineData("FILE21.HOK", 5, new[] { 65, 55, 43, 46, 174, 179, 140 }, 11, 0x7929741Au)]
+    [InlineData("FILE78.HOK", 9, new[] { 73, 70, 85, 69, 63, 134, 193 }, 11, 0xFE17CFB4u)]
+    [InlineData("FILE85.HOK", 8, new[] { 14, 17, 69, 35, 34, 60, 132, 192, 130, 146 }, 22, 0x45438AC9u)]
+    [InlineData("FILE18.HOK", 1, new[] { 11, 80, 189, 58, 67, 137, 125, 141 }, 14, 0x50E8C62Cu)]
+    [InlineData("FILE54.HOK", 1, new[] { 16, 80, 189, 57, 61, 42, 128, 133, 130 }, 18, 0x2BCB66EEu)]
+    public void ChangeList_WieEmExe(string file, int k, int[] list, int rounds, uint rand)
+    {
+        var game = GameState.ImportOriginal(
+            OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))),
+            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 5);
+        game.OriginalRandom.Restore(new OriginalRandomState((uint)(7919 * k), 1));
+        using var log = Draws.Record();
+        var market = game.TransferMarket;
+
+        market.ChangeList(game, game.OriginalRandom);
+
+        Assert.Equal(list, market.Listings.Select(l => market.Pool.ToList().FindIndex(s => s.Player == l.Player) + 1));
+        Assert.Equal(rounds, Rounds(log));
+        Assert.Equal(rand, game.OriginalRandom.Capture().Rand);
+    }
+
+    /// <summary>Durchgänge des Füllens: Züge random(0, 9) (Datei 0x49566–0x4956D).</summary>
+    private static int Rounds(DrawLog log) => log.Entries.Count(e => (e.Low, e.High) == (0, 9));
 
     /// <summary>
     /// [ORIGINAL] 0x4981E: Grundstärken aus Vereinsfeld 0x19 bzw. 0x1B + random(10 · t, 14) − 10, Technik mit random(0, 4) = 0

@@ -10,8 +10,9 @@ namespace EishockeyManager.Core;
 /// [ORIGINAL] Das Spiel schreibt Tore auch Plätzen ohne Spieler gut: im Verlauf FILE52 (ein Manager) zählt Satz 1 Platz 18 und 24 an
 /// Tag 3 +0x03 und den Vereinswert +0x22 auf 1, ebenso FILE36–FILE46 Satz 1 Platz 16, 17, 20: Tore des Vereinssatzes 0 in einer
 /// Managerpaarung landen auf dem ersten freien Managersatz (Torschütze 0x541D9, <see cref="ScorerRegister"/>); das Remake zählt sie
-/// hier (<see cref="CountVacantGoal"/>). [APPROX] Die Reste rücken beim Freigeben eines Platzes (0x425B6) nicht nach; der Export
-/// schreibt auf Plätze, die in Remake und Import frei sind, die gelesenen bzw. gezählten Bytes.
+/// hier (<see cref="CountVacantGoal"/>). Den 30. Platz schreibt auch die Strafbank (<see cref="PenaltyBoxRecord"/>).
+/// [APPROX] Die Reste rücken beim Freigeben eines Platzes (0x425B6) nicht nach; der Export schreibt auf Plätze, die in Remake und
+/// Import frei sind, die gelesenen bzw. gezählten Bytes.
 /// </remarks>
 public sealed partial class GameState
 {
@@ -21,7 +22,11 @@ public sealed partial class GameState
     private readonly byte[] _squadResidue = new byte[SquadResidueRecords * 0x618];
 
     /// <summary>Import: Kadersätze 0–3 des Originals festhalten (Block 5DC3).</summary>
-    internal void KeepSquadResidue(ReadOnlySpan<byte> squad) => squad[.._squadResidue.Length].CopyTo(_squadResidue);
+    internal void KeepSquadResidue(ReadOnlySpan<byte> squad)
+    {
+        squad[.._squadResidue.Length].CopyTo(_squadResidue);
+        PenaltyBoxRecord.Reset(this); // nicht im Spielstand (GameState.PenaltyBoxResidue.cs)
+    }
 
     /// <summary>Export: freie Plätze, die auch im importierten Stand frei waren, mit dessen Bytes füllen.</summary>
     internal void WriteSquadResidue(Span<byte> squad)

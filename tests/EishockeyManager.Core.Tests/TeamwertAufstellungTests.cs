@@ -288,7 +288,9 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // Saat 1 statt 3: Verletzungswurf in Schritt (c) der WM-Schleife, Zusatzwurf der ersten WM-Paarung je K.-o.-Termin und
         // Bieter aus 0x059B8 über die Satzfolge; bei 3 hält der passive Lauf nur 191 Schritte, unter 1–6, 15, 19, 20 erreichen
         // 1, 2, 15 und 20 passiv und aktiv genug. Die Probe hängt an der Saat.
-        var game = TestGames.Create(1);
+        // Saat 3 statt 1: neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22); bei 1 hält der passive Lauf nur 188 Schritte,
+        // unter 1–8 erreichen 2, 3, 4 und 8 passiv und aktiv genug. Die Probe hängt an der Saat.
+        var game = TestGames.Create(3);
         var changes = 0;
         var steps = 0;
         var values = new HashSet<int>();

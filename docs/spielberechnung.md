@@ -185,7 +185,7 @@ Technik − Minute · 10 / (Technik + 1) (≥ 0) + Kondition + Form, höchstens 
 
 `0x977F` für Computervereine (bzw. Managervereine außerhalb der Managerpaarung): Teamwert + 4 − 4 · Reihe für
 Kondition (0x18/0x19), Technik (0x1A/0x1B), Form (0x1C/0x1D); Unterzahl: Abwehr-Technik >> fehlende Spieler, Überzahl:
-Sturm-Technik + Technik >> (3 − Überzahl); Technik · (Energie 0x1E + 4 · Teil + Reihe / 4 + 75) / 100 (ohne Spiel
+Sturm-Technik + Technik >> (3 − Überzahl), ab vier Feldspielern Überzahl ohne Zuschlag (Schiebezahl 0xFF); Technik · (Energie 0x1E + 4 · Teil + Reihe / 4 + 75) / 100 (ohne Spiel
 100 %); im Spiel Kondition − (100 − Einsatz · Kondition / 100) / 4; alles 0 … 100. Für Managervereine in der
 Managerpaarung werden die Werte aus den eingesetzten Spielern der Reihe gebildet (0x98F8–0x9C63, Teil 2).
 

@@ -113,7 +113,9 @@ public class WorldCupTests
         // und spielt die WM. Unter 1–6 erfüllen 3, 5, 6 die Vorbedingung. Die Probe hängt an der Saat.
         // Saat 6 statt 3 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
         // anderer Verlauf; bei 3 wird der Manager Bundestrainer. Unter 1–6 erfüllt nur 6 die Vorbedingung.
-        var game = Create(6, true, 30);
+        // Saat 3 statt 6 – neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), anderer Verlauf ab dem ersten Listenwechsel; bei 6
+        // wird der Manager Bundestrainer. Unter 1–8 erfüllen 3 und 8 die Vorbedingung.
+        var game = Create(3, true, 30);
         while (game.Phase == SeasonPhase.Running)
             game.Continue();
         Assert.True(game.NationalCoach is null, "Vorbedingung verletzt: Manager ist Bundestrainer – andere Saat wählen");

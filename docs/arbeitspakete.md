@@ -201,6 +201,9 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   belegten Ursache, vorher in den PR schreiben. Nicht die Dateien von `saisonschleife`.
 - **Abnahme:** FILE84 Tag 4 und 5 je 0 Felder bis auf die Ausnahmen aus R33-E4 = B, Tag 6 ebenso oder Issue mit belegter Ursache; FILE52
   weiter 0; Mehrsaisonprobe (Markt).
+- **Status:** Teile 1–3 fertig (PR #1403): FILE84 Tag 4, 5 und 6 je 1 Feld (Werbebewertung, R33-E4 = B), rand/lrandom Tag 6 gleich
+  dem Original, FILE52 Tag 1–8 je 0 Felder. Erstreview Nein (P2-1, P3-1), beide behoben; wartet auf die Delta-Prüfung der
+  Leitstelle.
 
 ### Spur `wm-kader` – WM-Kader des Bundestrainers (#1390, #1394, #1391, #1392)
 

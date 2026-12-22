@@ -269,21 +269,30 @@ public static class TransferPoolRules
     public static int DrawIndex(RandomSource random) => DrawIndex(TransferPoolLayout.Original, random);
 
     /// <summary>
-    /// Ersatzverein für die Grundstärken, wenn der Poolverein ein Managerverein ist. [ORIGINAL] Datei 0x96683–0x96EB: Liga l
-    /// = erste Liga mit Start DGROUP 0x7C0[l] ≤ c &lt; Start + 12 (0x7B1), sonst 2; dann random(0x7C6[2l], 0x7C7[2l])
-    /// (0 … 11, 12 … 23, 24 … 35), bis ein Verein ohne Manager getroffen ist. Der Poolverein (+0x1D) bleibt.
+    /// Ersatzverein für die Grundstärken, wenn der Poolverein ein Team mit Manager ist. [ORIGINAL] Datei 0x496BA–0x496EB:
+    /// random(0x7C6[2l], 0x7C7[2l]) (0 … 11, 12 … 23, 24 … 35) zieht einen Vereinssatz der Liga l = <see cref="StandInLeague"/>, bis
+    /// ein Verein ohne Manager getroffen ist. Der Poolverein (+0x1D) bleibt. Der Satz ist im Remake die Stelle in der Satzfolge
+    /// der Liga (<see cref="GameState.LeagueSlots"/>).
     /// </summary>
-    public static int StandIn(int club, Func<int, bool> managed, RandomSource random)
+    /// <param name="slots">Vereine der Liga in Satzfolge.</param>
+    public static int StandIn(int club, League league, IReadOnlyList<int> slots, Func<int, bool> managed, RandomSource random)
     {
-        var league = club is >= 0 and < 36 ? club / 12 : 2;
+        var first = 12 * (int)league;
         for (var attempt = 0; attempt < 10_000; attempt++)
         {
-            var c = TransferRules.Random16(random, 12 * league, 12 * league + 11);
-            if (!managed(c))
-                return c;
+            var at = TransferRules.Random16(random, first, first + 11) - first;
+            if (at < slots.Count && !managed(slots[at]))
+                return slots[at];
         }
         return club; // [REMAKE] alle Vereine der Liga mit Manager (nur synthetisch denkbar)
     }
+
+    /// <summary>
+    /// Liga, aus der <see cref="StandIn"/> den Ersatzverein zieht. [ORIGINAL] Datei 0x49683–0x496B5: erste Liga l mit Start
+    /// DGROUP 0x7C0[l] ≤ Satz &lt; Start + 12 (0x7B1), also die heutige Liga des Vereins; ohne Liga (Land des Bundestrainers) 2. Die
+    /// Suche läuft im Schleifenzähler [bp−2] des Listenwechsels (<see cref="TransferMarket.ChangeList"/>).
+    /// </summary>
+    public static League StandInLeague(Club club) => club.League ?? League.Oberliga;
 }
 
 public sealed partial class TransferMarket
@@ -924,8 +933,8 @@ public sealed partial class TransferMarket
     /// <item>n = 10 − Managerplätze; n-mal (0x49566–0x4980F): Platz cx = random(0, 9). Gehört er einem Manager, nichts; ein
     ///   Markt-Platz wird entfernt (Besitzer 6). Dann ein freier Poolspieler (<see cref="TransferPoolRules.DrawIndex"/>, bis zu
     ///   1500 Versuche, sonst Abbruch), Form +0x17 = random(45, 55), Grundstärken aus dem Poolverein bzw. bei einem Managerverein
-    ///   aus einem Ersatzverein (<see cref="TransferPoolRules.StandIn"/>, <see cref="TransferPoolRules.RollMarketStrengths"/>),
-    ///   neuer Kaderplatz am Ende (0x108:0x5C), Besitzer 4, +0x1D = Poolverein, Preis +0x2C = Wert(Preis), Gehalt +0x28 =
+    ///   oder dem Land des Bundestrainers aus einem Ersatzverein (<see cref="TransferPoolRules.StandIn"/>, <see cref="TransferPoolRules.RollMarketStrengths"/>),
+    ///   neuer Kaderplatz nach Spielerart (0x108:0x5C, <see cref="InsertListing"/>), Besitzer 4, +0x1D = Poolverein, Preis +0x2C = Wert(Preis), Gehalt +0x28 =
     ///   Wert(Gehalt), +0x19 (<see cref="TransferPoolRules.RollSlotFields"/>).</item>
     /// </list>
     /// Den Pool baut der Spielstart (<see cref="Initialize"/>, <see cref="NewGame.Create"/>) bzw. der Import; einen Rückfall für
@@ -948,8 +957,13 @@ public sealed partial class TransferMarket
         }
 
         var n = TransferPoolRules.MarketSlots - held;
+        var rounds = 0;
         for (var j = 0; j < n; j++)
         {
+            // [REMAKE] Hängeschutz: Gehören alle freien Poolspieler Managervereinen, setzt jeder Durchgang den Zähler zurück (siehe
+            // unten) und die Schleife des Originals endet nie; nur synthetisch denkbar.
+            if (++rounds > MaxListChangeRounds)
+                return;
             var cx = TransferRules.Random16(random, 0, TransferPoolRules.MarketSlots - 1);
             if (cx < _listings.Count)
             {
@@ -970,12 +984,20 @@ public sealed partial class TransferMarket
 
             var p = slot.Player;
             TransferPoolRules.RollPoolForm(p, random);
-            var stand = IsManaged(game, game.Clubs[slot.Club])
-                ? TransferPoolRules.StandIn(slot.Club, c => IsManaged(game, game.Clubs[c]), random)
-                : slot.Club;
+            var stand = slot.Club;
+            if (HasManagerField(game, game.Clubs[slot.Club]))
+            {
+                var league = TransferPoolRules.StandInLeague(game.Clubs[slot.Club]);
+                stand = TransferPoolRules.StandIn(slot.Club, league, game.LeagueSlots(league), c => HasManagerField(game, game.Clubs[c]), random);
+                // [ORIGINAL] Datei 0x49683–0x496B5: Die Ligasuche überschreibt den Schleifenzähler [bp−2]; danach geht es mit
+                // Durchgang Liga + 1 weiter (inc, Datei 0x49807), der Listenwechsel zieht also meist mehr Spieler.
+                j = (int)league;
+            }
             TransferPoolRules.RollMarketStrengths(p, game.Clubs[stand], random, game);
             TransferPoolRules.RollSlotFields(p, random);
             p.ContractYears = 0;
+            // [ORIGINAL] 0x42CB1 leert den Platz (setmem, Datei 0x42E2A–0x42E3A): kein Spiel, Energie +0x1B = 0 (Verlauf FILE84 TAG05).
+            p.RecordMatchSlot(played: false, energy: 0);
             // [ORIGINAL] Datei 0x497A1 (call 0x118:0x70, Art 1) schreibt +0x28 = Wert(Gehalt) des neuen Platzes, ohne Zufall,
             // nach +0x2C = Wert(Preis) (0x4975C); Beleg: an allen Ständen FILE01–FILE49A ist +0x28 jedes Poolangebots ≠ 0
             // (HokImportWerteTests) und stimmt mit Wert(Gehalt) im Verein des Platzes und dem Level des ziehenden Managers überein.
@@ -986,7 +1008,7 @@ public sealed partial class TransferMarket
             p.MonthlySalary = Math.Max(Contracts.MinSalary,
                 game.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
             slot.Owner = PoolOwner.Market;
-            _listings.Add(new TransferListing
+            InsertListing(new TransferListing
             {
                 Player = p,
                 From = game.Clubs[slot.Club],
@@ -998,6 +1020,16 @@ public sealed partial class TransferMarket
             });
         }
     }
+
+    /// <summary>
+    /// Vereinsfeld +0x16 ≠ 0 (Datei 0x4967C, 0x496E6): Verein eines Managers (Manager + 1) oder Land des Bundestrainers (6, Datei
+    /// 0x55494).
+    /// </summary>
+    private static bool HasManagerField(GameState game, Club club) =>
+        IsManaged(game, club) || game.NationalCoach?.Nation == club.Index;
+
+    /// <summary>Höchstzahl der Durchgänge eines Listenwechsels (<see cref="ChangeList"/>).</summary>
+    private const int MaxListChangeRounds = 1000;
 
     /// <summary>Level des Managers, in dessen Zug der Listenwechsel läuft (<see cref="ChangeList"/>); ohne Manager 3.</summary>
     private static int ActorLevel(GameState game) =>

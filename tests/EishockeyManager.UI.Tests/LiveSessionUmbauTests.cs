@@ -197,7 +197,8 @@ public sealed class LiveSessionUmbauTests
     /// <summary>
     /// Sollwert der Probe. Er folgt dem Spielkern: Ändert eine Regel den Zufallsverbrauch oder Stand der ersten Tage, ändert er sich
     /// mit und wird mit Beleg neu gesetzt; ein Umbau ohne Verhaltensänderung lässt ihn
-    /// stehen.
+    /// stehen. Ihn bestimmen u. a. der Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22) und dessen geleerte Felder (Energie
+    /// +0x1B = 0, Datei 0x42E2A–0x42E3A); jede der beiden Regeln allein ändert ihn.
     /// </summary>
-    private const string Sollabdruck = "623349D4D244AE28";
+    private const string Sollabdruck = "2185D30D77AC4BB9";
 }

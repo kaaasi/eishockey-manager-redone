@@ -107,7 +107,7 @@ public class SlotPoolValuesMultiSeasonTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
-        // Saat 1: Der Zufallsverlauf hängt an vielen Quellen: Verletzung außerhalb des Spiels und Alterung verlorener Pool-Spieler
+        // Saat 3: Der Zufallsverlauf hängt an vielen Quellen: Verletzung außerhalb des Spiels und Alterung verlorener Pool-Spieler
         // (A864/A391), Markt-Takt (A829, Datei 0x07215), Baufirmen (A512/A526: 11 Würfe je Manager und Tag, Datei 0x3ED19–0x3ED48,
         // Sommerpause je Manager verschränkt), Torwürfe der Poolspieler mit dem gewürfelten Rollenwert (Datei 0x5077–0x52CB),
         // Stadionschäden (0x3CFA0, Datei 0x3D330), Minutenrechnung der Liga-, Pokal-, Play-off- und WM-Termine (0x37A62, Datei
@@ -115,10 +115,11 @@ public class SlotPoolValuesMultiSeasonTests
         // Poolspieler der Computervereine mit Werten nach dem Spieltag (0x5028/0x4DB6), die Poolschleife des Saisonendes
         // (random(37, 42) auch für jeden Kaderplatz des Managers am Zug, Datei 0x27897; Laufbahnende bei Vertragsende und
         // Sportinvalide Datei 0x278AB–0x279D6), Training mit dem Tendenzwert (Datei 0x065BD), Faktor der Gehaltsforderung je WM-Tag
-        // (Datei 0x555A3 → 0x44E3F) und Würfe Deutschlands am 13. April (Datei 0x553BB → 0x554CF). Die Probe braucht eine Saat, bei
+        // (Datei 0x555A3 → 0x44E3F), Würfe Deutschlands am 13. April (Datei 0x553BB → 0x554CF) und die Folge der Markt-Plätze nach
+        // Spielerart (Datei 0x42D55–0x42E22). Die Probe braucht eine Saat, bei
         // der der passive Manager nach vier Wechseln noch einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist
-        // (Vorbedingung). Unter 1–16 erfüllen 1, 3–9, 11, 13 und 14 sie passiv und aktiv. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 1);
+        // (Vorbedingung). Unter 1–8 erfüllt nur 3 sie passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 3);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);

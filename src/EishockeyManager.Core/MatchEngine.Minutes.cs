@@ -123,8 +123,12 @@ public sealed class PenaltyBox
     /// </summary>
     public LivePlayer?[] Occupants { get; } = new LivePlayer?[2];
 
+    /// <summary>Satz DGROUP 0xD095 des Managervereins für Freigaben ohne Eintrag (GameState.PenaltyBoxResidue.cs); sonst null.</summary>
+    internal PenaltyBoxRecord? Record { get; set; }
+
     private void Return(int slot)
     {
+        Record?.Return(slot);
         if (Occupants[slot] is { } p)
             p.Dressed = true;
         Occupants[slot] = null;
@@ -132,6 +136,7 @@ public sealed class PenaltyBox
 
     private void MoveOccupant()
     {
+        Record?.MoveUp();
         Occupants[0] = Occupants[1];
         Occupants[1] = null;
     }
@@ -454,6 +459,7 @@ public static partial class OriginalMinutes
                 player.Dressed = false;
                 player.PenaltyMinutes = minutes; // A808: [ORIGINAL] +0x0D = Strafcode & 7 (Datei 0x35C07–0x35C0C)
                 club.Box.Occupants[count] = player;
+                club.Box.Record?.Enter(count);
             }
         }
         events.Add(new MatchEvent(minute, side, MatchEventKind.Penalty, minutes,

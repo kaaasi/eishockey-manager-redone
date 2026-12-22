@@ -558,8 +558,11 @@ public class GameModeTests
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); anderer Zufallsverlauf ab der vierten
     // Saison, Saisons 1–3 unverändert. Rückschaltprobe: mit der Aufstiegsrunde bis zum Saisonwechsel alter Wert.
+    // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22) und Rücksetzung des Durchgangszählers
+    // im Listenwechsel nach einem Poolspieler eines Managervereins (Datei 0x49683–0x496B5); jede der beiden Regeln allein ändert den
+    // Wert, anderer Zufallsverlauf ab dem ersten Listenwechsel, der sie berührt.
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=16,GermanChampion=1,EuropeanCupWinner=2|1055343,400000|WorldChampion=54,CupWinner=12,GermanChampion=0,EuropeanCupWinner=1|2643090,400000|WorldChampion=55,CupWinner=9,GermanChampion=12,EuropeanCupWinner=0|2279533,500000|WorldChampion=54,CupWinner=1,GermanChampion=3,EuropeanCupWinner=12|2127259,500000|WorldChampion=63,CupWinner=16,GermanChampion=21,EuropeanCupWinner=12|2208363,500000|R19618";
+        "WorldChampion=63,CupWinner=1,GermanChampion=0,EuropeanCupWinner=2|1054892,400000|WorldChampion=55,CupWinner=18,GermanChampion=0,EuropeanCupWinner=0|2311923,400000|WorldChampion=52,CupWinner=3,GermanChampion=18,EuropeanCupWinner=0|2202010,500000|WorldChampion=52,CupWinner=5,GermanChampion=5,EuropeanCupWinner=0|2580052,400000|WorldChampion=54,CupWinner=18,GermanChampion=5,EuropeanCupWinner=5|2685704,400000|R1503";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

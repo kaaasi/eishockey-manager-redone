@@ -37,7 +37,9 @@ public class SeasonEndEventsAccountTests
         // 1, 2 und 7 eine Prämie.
         // Saat 7 statt 1 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c) der
         // WM-Schleife; unter 1–5 und 7 haben beide Manager nur bei 7 eine Prämie.
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 7);
+        // Saat 3 statt 7 – neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22); unter 1–8 haben beide Manager nur bei 3 und 4
+        // eine Prämie.
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 3);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
