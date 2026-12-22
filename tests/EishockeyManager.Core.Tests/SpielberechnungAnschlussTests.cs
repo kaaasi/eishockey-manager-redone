@@ -349,10 +349,11 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); Sollwert aktiv neu, passiv
     //   unverändert.
     // - Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Vereinssätze in Poolverteilung
-    //   und DEB-Pokal; anderer Zufallsverlauf ab dem Spielstart. Sollwerte neu und Saat 3 statt 1: bei 1 liegen die Vorlagen im
-    //   passiven Lauf über den Spielertoren; unter 1–10 erfüllen 3, 5 und 9 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "F0C0D1B8E5783FBA")]
-    [InlineData(true, "B768B397C97AA95B")]
+    //   und DEB-Pokal, Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), Listenwechsel mit erhaltenem
+    //   Durchgangszähler ([ABWEICHUNG], TransferMarket.ChangeList); anderer Zufallsverlauf ab dem Spielstart. Sollwerte neu, Saat 3; unter 1–12 erfüllen 1, 2, 3, 7, 10 und 11 die Plausibilitätsprüfung passiv und aktiv
+    //   (sonst liegen die Vorlagen über den Spielertoren).
+    [InlineData(false, "B9F1EE3CE157BC8F")]
+    [InlineData(true, "E06F732E272DC64A")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

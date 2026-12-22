@@ -487,10 +487,13 @@ public class MarketPoolTests
             // wären es über 100 Treffer je Saison. Statt einer Schwelle (gemessen 0 / 0 / 1 / 3 bzw. 0 / 4 / 1 / 3, je nach
             // Zufallsverlauf) bleiben die aus Computerkadern getauschten Spieler außen vor; ein neu benannter Platz trifft nie.
             // Den Namen eines Spielers im Ruhestand darf das Original wieder ziehen: Es kennt nur die Namen im Pool (Datei 0x5AE90).
+            // Kader und Vertragslose dagegen ohne Ausnahme, auch Talente des Remakes: SettleNames benennt jeden anderen Träger um.
+            var poolPlayers = game.TransferMarket.PoolPlayers.ToHashSet(ReferenceEqualityComparer.Instance);
             var active = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents)
-                .Where(p => p.Id < startIds).Select(p => p.Name).ToHashSet();
-            var renamedClashes = game.TransferMarket.PoolPlayers
-                .Where(p => p.Id >= startIds && renamed.Contains(p) && active.Contains(p.Name)).Select(p => p.Name).ToList();
+                .Where(p => !poolPlayers.Contains(p)).Select(p => p.Name).ToHashSet();
+            var newNames = game.TransferMarket.Pool.Where(s => s.Player.Name != previous[s.Index].Name).Select(s => s.Player.Name).ToList();
+            Assert.True(newNames.Count > 100, "kaum neue Namen");
+            var renamedClashes = newNames.Where(active.Contains).ToList();
             Assert.True(renamedClashes.Count == 0,
                 $"Saison {change + 1}: neu benannte Poolspieler mit dem Namen eines Kaderspielers: {string.Join(", ", renamedClashes)}");
             Assert.True(game.TransferMarket.Pool.Count == game.TransferMarket.Pool.Select(s => s.Player.Name).Distinct().Count(),

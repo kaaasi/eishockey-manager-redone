@@ -250,9 +250,10 @@ public class GameModeTests
     }
 
     // Hängt unter anderem an der Zugfolge des Saisonwechsels (0x26F20 je Manager, neue Namen 0x5ACA0, Umverteilung 0x07C7E nach den
-    // Auslosungen, Datei 0x5645D–0x56661) und an den Vereinssätzen der Auslosung (Datei 0x343C9) und der Poolverteilung (0x07EF1).
+    // Auslosungen, Datei 0x5645D–0x56661), an den Vereinssätzen der Auslosung (Datei 0x343C9) und der Poolverteilung (0x07EF1) und am neuen
+    // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=0,GermanChampion=3,EuropeanCupWinner=2|1257498,400000|WorldChampion=52,CupWinner=1,GermanChampion=16,EuropeanCupWinner=3|2573995,400000|WorldChampion=52,CupWinner=1,GermanChampion=7,EuropeanCupWinner=3|2536629,500000|WorldChampion=52,CupWinner=17,GermanChampion=13,EuropeanCupWinner=3|2861402,500000|WorldChampion=54,CupWinner=13,GermanChampion=17,EuropeanCupWinner=13|2879071,400000|R7407";
+        "WorldChampion=54,CupWinner=0,GermanChampion=0,EuropeanCupWinner=2|1059082,400000|WorldChampion=63,CupWinner=10,GermanChampion=14,EuropeanCupWinner=0|2324216,400000|WorldChampion=54,CupWinner=20,GermanChampion=5,EuropeanCupWinner=14|2365457,500000|WorldChampion=54,CupWinner=4,GermanChampion=14,EuropeanCupWinner=14|2769340,400000|WorldChampion=54,CupWinner=6,GermanChampion=5,EuropeanCupWinner=14|2917228,400000|R15899";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

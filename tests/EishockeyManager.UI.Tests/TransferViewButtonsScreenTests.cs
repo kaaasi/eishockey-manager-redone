@@ -11,7 +11,9 @@ public class TransferViewButtonsScreenTests
     [GameDataFact]
     public void PR3502_SecondBidBecameInvalid_ShowsMessageAndDoesNotReopenSameBid()
     {
-        var d = FlowTests.CreateDriver();
+        // Die Probe braucht zwei gleichzeitig offene Gebote; Gebote sind Würfe am Takttag und verfallen wieder. Unter 1993–2000 kommt es
+        // nur bei 1993 nicht dazu.
+        var d = FlowTests.CreateDriver(seed: 1994);
         d.StartNewGame();
         var game = d.Host.View.Game;
         var market = game.TransferMarket;

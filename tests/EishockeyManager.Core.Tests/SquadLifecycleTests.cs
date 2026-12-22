@@ -25,8 +25,13 @@ public class SquadLifecycleTests
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
     }
 
+    /// <summary>
+    /// Vertragsmeldungen der Saison. Ohne „… ist Sportinvalide. Er verläßt Ihre Mannschaft endgültig.“: Die Meldung kommt aus der
+    /// Poolschleife am 29. April (Datei 0x278AB–0x279D6), hat mit dem Vertrag nichts zu tun und steht am Bildschirm „Saisonende“ schon da.
+    /// </summary>
     private static Message[] ContractMessages(GameState game, Player p) => game.Inbox(game.Managers[0])
-        .Where(m => m.Season == game.Season && m.Lines.Length > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal))
+        .Where(m => m.Season == game.Season && m.Lines.Length > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal)
+                    && !m.Lines[0].StartsWith(p.Name + " ist Sportinvalide", StringComparison.Ordinal))
         .ToArray();
 
     // ---- -------------------------------------------------------------------------------------
@@ -180,15 +185,21 @@ public class SquadLifecycleTests
             // Jeder freie Platz bekommt einen neuen Namen (Datei 0x5ACA0): Der bisherige Spieler entfällt, wenn ihn kein Computerkader
             // übernimmt; ein Kaderspieler, dessen Name in den Pool gezogen wird, steht dort als neuer Spieler (TransferMarket.SettleNames).
             var renamable = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Player).ToHashSet();
+            var poolBefore = game.TransferMarket.PoolPlayers.ToHashSet();
+            var bearers = computer.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).ToHashSet();
+            var sizes = computer.Select(c => c.Players.Count).ToArray();
             game.StartNextSeason();
+            Assert.Equal(sizes, computer.Select(c => c.Players.Count)); // Umbenennen und Tausch lassen die Kadergrößen gleich
 
             // Kein Spieler verloren oder doppelt: Kader, Pool und Laufbahnende zusammen. geändert – wer einen
             // Managerkader bei Vertragsende verlässt, ist wie im Original ganz verloren (Datei 0x27DE3–0x27E9D); vorher vertragslos.
             var all = AllPlayers(game).ToArray();
             Assert.Equal(all.Length, all.Distinct().Count());
             var lost = known.Except(all).ToArray();
-            var poolNames = game.TransferMarket.PoolPlayers.Select(p => p.Name).ToHashSet();
-            Assert.All(lost, p => Assert.True(expiringManaged.Contains(p) || renamable.Contains(p) || poolNames.Contains(p.Name),
+            // Ein Computerspieler oder Vertragsloser entfällt nur, wenn ein in diesem Wechsel neu benannter Platz seinen Namen trägt.
+            var newPoolNames = game.TransferMarket.PoolPlayers.Except(poolBefore).Select(p => p.Name).ToHashSet();
+            Assert.All(lost, p => Assert.True(
+                expiringManaged.Contains(p) || renamable.Contains(p) || bearers.Contains(p) && newPoolNames.Contains(p.Name),
                 $"{p.Name} verloren"));
             known.ExceptWith(lost);
             known.UnionWith(all);

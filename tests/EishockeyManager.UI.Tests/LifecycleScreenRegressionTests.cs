@@ -50,9 +50,10 @@ public class LifecycleScreenRegressionTests
         // Spielvorbereitung aus rand nach srand(time(0)) Nr. 2, Datei 0x439F5; Werbebewertung und -angebote des Spielstarts in
         // der Zugfolge des Originals: Faktorzüge 0x3F8F3/0x3F909/0x3F996, Arten Bande, Trikot, Fernsehen, Eistafeln, zehn
         // Plätze, Bandenwurf je Art). Verein 28 statt 55: Der Wurf von 0x059B8 ist eine Satznummer (Bieter der Poolverteilung des
-        // Spielstarts über die Satzfolge, Mitschnitt FILE84 Tag 1 Nr 3700); anderer Verlauf ab dem Spielstart. Verein 24 statt 28:
-        // Der Markt ist nach Spielerart geordnet (Datei 0x42D55–0x42E22), auf dem ersten Platz steht ein anderer Spieler.
-        Assert.Equal(24, origin.Index);
+        // Spielstarts über die Satzfolge, Mitschnitt FILE84 Tag 1 Nr 3700); anderer Verlauf ab dem Spielstart. Verein 25 statt 28:
+        // Der Markt ist nach Spielerart geordnet (Datei 0x42D55–0x42E22), die Poolverteilung des Spielstarts
+        // zählt in Vereinssätzen (0x07EF1): Auf dem ersten Platz steht ein anderer Spieler.
+        Assert.Equal(25, origin.Index);
         Assert.False(origin.Players.Contains(player) && player.ContractYears == 2);
         Assert.True(game.Clubs.Count(c => c.Players.Contains(player)) <= 1);
         Assert.DoesNotContain(player, club.Players);

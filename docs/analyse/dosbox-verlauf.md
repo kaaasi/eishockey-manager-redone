@@ -190,9 +190,11 @@ rand-Zug 15.585 (Nr 18760, erstes Werbeangebot von Manager 1). Ursachen außer d
 statt Index, Deutschland neu gezogen, nur Namen der Plätze davor sperren), kein Zug für den Spielplan, kein Hauptmenü-Zug zwischen
 Saisonende und Saisonwechsel, Verhandlungen vor der Sommerpause, Auslosung des DEB-Pokals und Poolverteilung nach Vereinssatz,
 Umverteilung 0x07C7E nach den Auslosungen (Datei 0x56631), Werbebewertung der Bestenliste für den Manager des Eintrags (0x5D4C2 stellt
-0xA70E um). Felder Tag 1: 1.015 → 136 (mit Schalter; 297 ohne), Reste: Ländersätze (#1407, 62), Managersatz +0x1A/+0xF3 (#1408, 4), Satznummern
+0xA70E um). Felder Tag 1: 1.015 → 136 (mit Schalter; 286 ohne), Reste: Ländersätze (#1407, 62), Managersatz +0x1A/+0xF3 (#1408, 4), Satznummern
 und Tabellen (#1409, 23), Kaderplatz +0x1B (#1410, 24), Nachrichten Satz 2 (#1411, 10), Pool +0x13 (#1390, 13). Tag 2–6 mit Schalter
-29, 0, 1, 59, 317; FILE52 Tag 1–8 weiter 0.
+29, 0, 0, 0, 0, ohne 30, 23, 1, 1, 1 (zusammen mit #1380–#1382); FILE52 Tag 1–8 weiter 0. Der Listenwechsel zählt im Verlauf wie das
+Original (`TransferMarket.OriginalListRounds`, im Spiel korrigiert, `docs/transfer.md`); `EM_VERLAUF_LISTENWECHSEL_SPIEL=1` rechnet ihn wie
+das Spiel (an diesen Tagen ohne Unterschied).
 
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:

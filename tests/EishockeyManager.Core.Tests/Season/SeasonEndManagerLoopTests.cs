@@ -95,6 +95,45 @@ public sealed class SeasonEndManagerLoopTests
     }
 
     /// <summary>
+    /// [ABWEICHUNG] Rückkehr vom Markt oder aus der Leihe zu Manager 1: Das Original löscht +0x0C (Leihe) und die Ruhestandsmeldung
+    /// +0x18 &amp; 0x80 im Satz von Manager 0 (0xA70E zurückgestellt, Datei 0x27630–0x27665). Im Spiel trifft es den Rückkehrer; die
+    /// Spieler von Manager 0 behalten ihre Meldung.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReturnToSecondManager_ClearsNoticeOfReturningPlayer_NotOfFirstManager(bool loan)
+    {
+        var game = TwoManagers(3);
+        var (first, second) = (game.Clubs[5], game.Clubs[6]);
+        Player p = null!;
+        List<Player> announced = [];
+        using (SeasonEndArrange.Before(g =>
+        {
+            p = second.Players.First(x => x.Role == PlayerRole.Defender && x.Loan is null && TransferMarket.CanLeave(second, x));
+            if (loan)
+            {
+                var agreement = new PlayerLoan(second, 3, p.MonthlySalary, Insured: false);
+                second.RemovePlayer(p);
+                PlayerFactory.Join(first, p, 3, loan: true, agreement, managerSquad: true);
+            }
+            else
+                Assert.Equal(TransferResult.Accepted, g.TransferMarket.Offer(g, g.Managers[1], p));
+            announced = first.Players.Where(x => x != p && x.InjuredGames != PlayerInjuries.Permanent && x.Loan is null).ToList();
+            foreach (var x in announced.Append(p))
+                (x.ContractYears, x.Notice) = (3, ContractNotice.Retiring);
+        }))
+            PlayToSeasonOver(game, active: true);
+
+        Assert.Contains(p, second.Players);
+        Assert.DoesNotContain(p, first.Players);
+        Assert.False(p.OnLoan);
+        Assert.Equal((2, ContractNotice.None), (p.ContractYears, p.Notice));
+        Assert.NotEmpty(announced);
+        Assert.All(announced, x => Assert.Equal((2, ContractNotice.Retiring), (x.ContractYears, x.Notice)));
+    }
+
+    /// <summary>
     /// [REMAKE] Neue Namen im Pool (0x5ACA0) über vier Saisonwechsel: Kein Spieler außerhalb des Pools trägt den Namen eines
     /// Poolspielers oder eines anderen, die Computerkader behalten Größe und Besetzung je Art, jeder Spieler hat seine eigene Kennung.
     /// </summary>

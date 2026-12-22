@@ -68,15 +68,18 @@ public class RngTwinProbeTests
     // Saisonende mit einem Managerverein in der Aufstiegsrunde.
     // Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Umverteilung nach den Auslosungen
     // (Datei 0x56631), Vereinssätze statt Indizes; anderer Zufallsverlauf ab dem Spielstart bzw. dem ersten Saisonende.
-    [InlineData(false, 3, "B204A75EC41D49C1")]
-    [InlineData(true, 3, "75DFEA10BAD634CA")]
+    // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
+    // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
+    [InlineData(false, 3, "08E26A663689A122")]
+    [InlineData(true, 3, "88F1CD332434B9DD")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
-    [InlineData(false, 11, "392BEC3B640FF18B")]
-    [InlineData(true, 11, "C85ACF1EBCF68DA3")]
+    // Saisonende je Manager, Markt-Platz nach Spielerart (siehe oben).
+    [InlineData(false, 11, "32AD2C6115C50DC1")]
+    [InlineData(true, 11, "2E04EB26821F86A9")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -97,8 +100,10 @@ public class RngTwinProbeTests
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Umverteilung nach den Auslosungen
     // (Datei 0x56631), Vereinssätze statt Indizes; anderer Zufallsverlauf ab dem Spielstart bzw. dem ersten Saisonende.
-    [InlineData(false, "D1F20CC556BEE71B")]
-    [InlineData(true, "94387F70953E5ED3")]
+    // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
+    // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
+    [InlineData(false, "0F874A39D09AD6E9")]
+    [InlineData(true, "4A5658FA5B8BBB70")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();
