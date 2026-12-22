@@ -39,9 +39,9 @@ Prüfpunkt der Leitstelle nach Fortsetzung 2 bleibt, keine geplanten Aufgaben au
 kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
 
 - **Welle 1 darf Verhalten ändern** (Richtung Original, je Befund roter Test), **die P5-Wellen danach nicht.** Dort gilt die feste
-  Abnahme P5: `nachweis-umbau` meldet gegen die Base der Spur keinen Unterschied (bei geändertem Schema: im schemaunabhängigen
-  Vergleich), `--schnell` grün. Abdrücke ändern sich nicht; hängt einer am Spielstandformat, regelt `p5-konzept`, wie seine
-  Gleichheit nachgewiesen wird.
+  Abnahme P5: `nachweis-umbau` meldet gegen die Base der Spur im **vollen** Vergleich keinen Unterschied (`tag.ems` bytegleich, ohne
+  `--schemaunabhaengig`; R34-E1, F4 B), `--schnell` grün. Schema und Abdrücke ändern sich nicht. Einzige mögliche Ausnahme:
+  `p5-sperre` bei geänderten Feldtypen.
 - Neue Befunde während P5 werden Issues und nicht im Umbau behoben; P0/P1 sofort an die Leitstelle.
 - Verschieben, Zusammenlegen und inhaltliche Änderung stehen nie im selben Commit.
 
@@ -98,19 +98,34 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
   - C) **Keins**, erst in Runde 35 vor 0.91. + spart einen Lauf; − Fehler aus zwei Runden vermischen sich.
   - **Empfehlung B**, durch ChatGPT GPT-6.2 Sol (Verhalten über viele Dateien vergleichen).
   - **Entscheidung Nutzer 22.12.2026: B.**
+- **R34-E1 – Module als eigene Klassen** (Varianten und Belege: [analyse/p5-module.md](analyse/p5-module.md)). **Entscheidung Nutzer
+  22.12.2026:**
+  - **E1-1 = A:** Modulklasse mit eigenem Zustand und Rückverweis auf den Rahmen (F1 A), Tagesablauf ausgeschrieben im Rahmen (F3 A),
+    Spielstand flach, Schema bleibt (F4 B), ein Namensraum (F5 A), alle Aufrufer umstellen, keine Weiterleitungen (F6 A), Katalog
+    `actions.<Modul>.<Aktion>` (F8 A).
+  - **E1-2 = E:** `Club`, `Manager`, `Player` bleiben beim Umzug ganz (F2 A); am Ende der Runde private Setter für `Manager` und `Club`
+    (F2 D) in `p5-sperre`; `Player` nach Runde 34.
+  - **E1-3 = D:** Import und Export bleiben während des Umbaus zusammen, danach je Modul aufgeteilt in der eigenen Spur `p5-original`.
+  - **E1-4 = E:** vier Modulspuren nacheinander, dann `p5-aktionen`, dann `p5-sperre`.
+  - **Festlegung der Leitstelle:** Es gibt auch vor `p5-original` keine Klasse `Original`; die Teile und ihre 26 Felder bleiben so lange
+    in `GameState` (sonst änderten sich 841 Stellen zweimal).
+- **Fehler des Originals in `saisonschleife` und `wm-kader`** (Nutzer 22.12.2026, je `[ABWEICHUNG]` nach `AGENTS.md` 2.9): **O1 = A** –
+  Vermerke am richtigen Spieler bei der Rückkehr zu einem Manager ≠ 0 (0x2764B/0x27665). **O2 = A** – überschriebener Schleifenzähler im
+  Listenwechsel (0x49683–0x496B5) im Spiel korrigiert, das Originalverhalten nur als Vergleichsschalter für Verlauf und Tests, keine
+  Einstellung im Spiel. **O3 = A** – ein Klick in die leere letzte Zeile der WM-Liste bewirkt nichts
+  (0x3C93C). `wm-kader` umfasst zusätzlich #1415 (K.-o.-Termine in Modus 1).
 
 **Folge:** Welle 1 parallel, darin `p5-konzept` (nur Doku). Merge nach Fertigstellung, `saisonschleife` als letzte Codespur (ändert die
 meisten Abdrücke). Bis die Mitschnitte im Referenz-Repo liegen, arbeiten `verlauf-rest` und `wm-kader` an den übrigen Befunden.
 Fehlt ein Mitschnitt noch, wenn die übrigen Teile einer Spur fertig sind, wird sie ohne #1382 bzw. #1392 gemergt; der Rest geht mit
 Hinweis im Issue nach Runde 35, oder die Leitstelle legt ihn als kleine Folgespur vor Welle 2 an, falls der Mitschnitt rechtzeitig kommt.
-Nach
-`p5-konzept` entscheidet der Nutzer über Varianten und Spurschnitt (R34-E1); die Leitstelle trägt ihn per Nachtrag ein. Welle 2 startet
-nach dieser Entscheidung und dem Merge aller Codespuren der Welle 1. Die P5-Spuren unten sind bis dahin **vorläufig**. **Go Nutzer 22.12.2026**
-für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Fixläufe, Reviews) als geplante Aufgaben, Modelle wie in der Tabelle; Start nach
-Merge des Plans.
+Welle 2 startet nach dem Merge aller Spuren der Welle 1. Ab dann läuft immer nur **eine** P5-Spur; solange ändert keine andere Spur
+`src/**` oder `tests/**`. **Go Nutzer 22.12.2026** für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Fixläufe, Reviews) als geplante
+Aufgaben, Modelle wie in der Tabelle; Start nach Merge des Plans.
 
-**Umfang (R34-D2 = D):** Alle zwölf Module als eigene Klassen passen voraussichtlich nicht sicher in diese Runde. `p5-konzept` ordnet
-die Module deshalb so, dass `main` nach jeder Spur vollständig und ausgabefähig ist, und nennt, was in Runde 34 geht und was folgt.
+**Umfang (R34-D2 = D):** Acht Module werden eigene Klassen; `Ablauf`, `Spielstand` und `Zufall` bekommen keine Modulklasse, `Originalstand`
+wird auf die Module verteilt. `main` ist nach jeder Spur vollständig und ausgabefähig; ein Abbruch ist nach jeder Spur möglich. **Nach
+Runde 34 folgen:** private Setter für `Player` (155 Stellen), die 11 statischen Felder, Unter-Namensräume, eigene Projekte je Modul.
 
 | Spur | Welle | Inhalt | Modell | Grund |
 |---|---|---|---|---|
@@ -122,9 +137,12 @@ die Module deshalb so, dass `main` nach jeder Spur vollständig und ausgabefähi
 | `wm-kader` | 1 | #1390 mit #1394, #1391, #1392 | Opus 5.6, Erstreview Opus 5.6 | Import, Spielregel |
 | `p3-reste-34` | 1 | #1350, Rest #1361 | Opus 5.6, Erstreview Opus 5.6 | Session-Fehlerpfade, Import/Export |
 | `p5-schnitt` | 2 | Ordner, Zusammenlegen | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch, maschinell nachgewiesen |
-| `p5-module` (eine oder mehrere) | 3 ff. | Module als eigene Klassen, nach R34-E1 | Opus 5.6, Erstreview Opus 5.6 | Zustand, Spielstandformat, Aufrufer |
-| `p5-aktionen` | danach | Aktionskatalog je Modul, UI umstellen | Opus 5.6, Erstreview Opus 5.6 | Schnittstelle, Transaktionen |
-| `p5-sperre` | zuletzt | `internal`, `IReadOnlyList`, Abhängigkeitstest, neue P3 | Opus 5.6, Erstreview Opus 5.6 | Schemawechsel, Architekturtests |
+| `p5-module-1` | 3 | Werkzeug, `GameModule`, flaches Format; Statistik, Spiel, Kader, Transfer | Opus 5.6, Erstreview Opus 5.6 | Zustand, Spielstandformat, Werkzeug für alle Modulspuren |
+| `p5-module-2` | 4 | Finanzen, Wettbewerbe, Nationalmannschaft | Opus 5.6, Erstreview Opus 5.6 | Zustand, zwölf umziehende Felder |
+| `p5-module-3` | 5 | Saison | Opus 5.6, Erstreview Opus 5.6 | meiste betroffene Dateien (381) |
+| `p5-original` | 6 | Import und Export je Modul | Opus 5.6, Erstreview Opus 5.6 | elf Methoden von Hand teilen, HOK-Format |
+| `p5-aktionen` | 7 | Aktionskatalog je Modul, UI umstellen | Opus 5.6, Erstreview Opus 5.6 | Schnittstelle, Transaktionen |
+| `p5-sperre` | 8 | `internal`, private Setter, `IReadOnlyList`, Abhängigkeitstest, neue P3 | Opus 5.6, Erstreview Opus 5.6 | Sichtbarkeit im ganzen Kern, Architekturtests |
 
 Plan-Review Sonnet 5.6 (reiner Doku-PR).
 
@@ -141,7 +159,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   statischer Anfangswert und ein verschobener Bildpunkt müssen je rot werden; ein unveränderter Stand grün.
 - **Dateien:** `tools/umbau-nachweis/**` (neu), `Scenarios/Verlauf.cs` nur falls nötig. Kein `src/**` sonst, nicht `tools/pruefen.sh`.
 - **Abnahme:** Gegenproben im PR, Laufzeit genannt.
-- **Status (22.12.2026):** alle drei Teile fertig in #1401, Review offen. Aufruf und Grenzen: `tools/umbau-nachweis/README.md`. Für `p5-schnitt`:
+- **Status (23.12.2026):** gemergt (#1401). Aufruf und Grenzen: `tools/umbau-nachweis/README.md`. Für `p5-schnitt`:
   Umzug ändert die Folge von Feld-Anfangswerten in Konstruktoren (Probe: 12 Einträge); jede wird gemeldet und braucht eine Begründung
   (`--begruendet`).
 
@@ -159,6 +177,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Dateien:** nur die zwei Berichtsdateien. Kein `src/**`, keine Tests.
 - **Abnahme:** Summe der Inventur = Zahl der Mitglieder in der Assembly (Skript und Zählregel im Bericht); jede Empfehlung mit Zahl aus
   Inventur oder Probe; Bericht höchstens 250 Zeilen ohne CSV.
+- **Status (23.12.2026):** gemergt (#1402), Entscheidungen siehe R34-E1.
 
 ### Spur `dosbox-mitschnitt` – Mitschnitte für #1382 und #1392 (lokal JK-NUC6CAY)
 
@@ -169,7 +188,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `daten/dosbox-mitschnitt`, selbst ablegen und mergen). Kein `src/**`.
 - **Abnahme:** je Tag Stand nach dem Mitschnitt inhaltlich gleich dem abgelegten Stand; Liste Soll/Ist der Tage; Kommentar in #1382
   und #1392 mit dem Pfad, sobald der jeweilige Teil liegt (nicht erst am Ende).
-- **Status (22.12.2026):** PR #1400 fertig, Review offen. 14 von 14 Tagen mitgeschnitten, alle Stände bytegleich; Liste und Befunde in
+- **Status (23.12.2026):** gemergt (#1400). 14 von 14 Tagen mitgeschnitten, alle Stände bytegleich; Liste und Befunde in
   `docs/analyse/dosbox-verlauf.md`, Daten kaaasi/eishockey-manager-referenz#64 bis #67.
 - **Kurzaufruf (lokal, Opus 5.6, nach Merge des Plans):**
 
@@ -203,9 +222,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   belegten Ursache, vorher in den PR schreiben. Nicht die Dateien von `saisonschleife`.
 - **Abnahme:** FILE84 Tag 4 und 5 je 0 Felder bis auf die Ausnahmen aus R33-E4 = B, Tag 6 ebenso oder Issue mit belegter Ursache; FILE52
   weiter 0; Mehrsaisonprobe (Markt).
-- **Status:** Teile 1–3 fertig (PR #1403): FILE84 Tag 4, 5 und 6 je 1 Feld (Werbebewertung, R33-E4 = B), rand/lrandom Tag 6 gleich
-  dem Original, FILE52 Tag 1–8 je 0 Felder. Erstreview Nein (P2-1, P3-1), beide behoben; wartet auf die Delta-Prüfung der
-  Leitstelle.
+- **Status (23.12.2026):** gemergt (#1403): FILE84 Tag 4, 5 und 6 je 1 Feld (Werbebewertung, R33-E4 = B), rand/lrandom Tag 6 gleich dem
+  Original, FILE52 Tag 1–8 je 0 Felder.
 
 ### Spur `wm-kader` – WM-Kader des Bundestrainers (#1390, #1394, #1391, #1392)
 
@@ -226,9 +244,9 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Dateien:** `OriginalImport.Messages.cs`, Nachrichtenteil des Exports, `UI/Screen.cs`, `TransferScreen.cs` und belegte weitere
   Bildschirme außer `NationalSquadScreen.cs` (gehört `wm-kader`; Befund dort melden), Tests dazu.
 - **Abnahme:** je Punkt rot → grün; Rundreise der Nachrichten bytegleich; Liste der geprüften Bildschirme mit Ergebnis im PR.
-- **Status (22.12.2026):** alle Teile umgesetzt, #1405 bereit zum Review.
+- **Status (23.12.2026):** gemergt (#1405).
 
-### Spur `p5-schnitt` – Ordner und Dateien (Welle 2, vorläufig bis R34-E1)
+### Spur `p5-schnitt` – Ordner und Dateien (Welle 2)
 
 - **Modulkarte (Ordner unter `src/EishockeyManager.Core/`, Zahl der Dateien auf `aa3787e`):**
 
@@ -252,38 +270,55 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Zeilen mit der fachlich zugehörigen Datei zusammenlegen; Ergebnis höchstens 600 Zeilen, fachlicher Name; getrennt bleibt, was keinen
   Partner hat (Liste im PR). 3. Dateien über 600 Zeilen teilen, wo eine fachliche Naht besteht, sonst begründen. 4. Test „jede Core-Datei
   liegt in genau einem Modulordner“ (Soll = Ist); `AGENTS.md` §2.5 und §4 (Ort neuer Dateien, Dateigrenzen je Modul).
-- **Nicht dabei:** Namensräume, Bezeichner, Ordner der Tests, UI, Formats, Herauslösen von Klassen (`p5-module`).
+  Beim Zusammenlegen und Teilen gilt: Keine Datei enthält `GameState`-Teile zweier Module; die zwölf Felder, die `Ablauf` verlassen
+  ([p5-module.md](analyse/p5-module.md) 1.2), stehen danach in einer Datei ihres Zielmoduls (CSV, Spalte `Ziel`).
+- **Dateien:** `Core/**` (nur Ort der Mitglieder), die drei Quelltexttests, der neue Test aus Teil 4, Doku mit Pfadverweisen.
+- **Nicht dabei:** Namensräume, Bezeichner, Ordner der Tests, UI, Formats, Herauslösen von Klassen (Modulspuren).
 - **Abnahme:** feste Abnahme P5 samt Strukturvergleich ohne Unterschied (statische Konstruktoren einzeln begründet); `git log --follow`
   findet die Geschichte verschobener Dateien (Stichprobe je Ordner).
 
-### Spuren `p5-module` – Module als eigene Klassen (Welle 3 ff., vorläufig bis R34-E1)
+### Modulspuren `p5-module-1` bis `-3` und `p5-original` (Wellen 3 bis 6, nacheinander)
 
-- **Ziel:** Jedes Modul der Karte wird eine Klasse mit eigenem Zustand; `GameState` bleibt Rahmen (Module, Tageslauf, Zufall).
-- **Schnitt, Reihenfolge, Dateigrenzen:** aus `p5-konzept`, per Nachtrag. Schemawechsel nacheinander mergen.
-- **Abnahme:** feste Abnahme P5 im schemaunabhängigen Vergleich; Rundreise `*.ems` und HOK; Mehrsaisonprobe; Zugriffe auf privaten
-  Zustand des Moduls von außen: 0 (Compiler).
+- **Ziel:** acht Modulklassen (Statistik, Spiel, Kader, Transfer, Finanzen, Wettbewerbe, Nationalmannschaft, Saison), erreichbar als
+  `Statistics`, `Matches`, `Squads`, `Transfers`, `Finances`, `Cups`, `National`, `Seasons`; `GameState` bleibt Rahmen (Einrichtung,
+  Tageslauf, Zufall). Grundlage ist [analyse/p5-module.md](analyse/p5-module.md), Abschnitte 1.2, 2 und 4.
+- **Regeln:** Je Modul zwei Commits: erst nur die Ausgabe des Werkzeugs, dann die Änderungen von Hand. Das Review lässt das Werkzeug auf
+  dem Vorgänger laufen, vergleicht mit dem ersten Commit und liest nur den zweiten. Rebase heißt: Werkzeug neu laufen lassen. Keine
+  Umbenennung, keine Verhaltensänderung, kein neues Schema.
+- **Gemeinsame Abnahme:** feste Abnahme P5 (voller Vergleich); Rundreise `*.ems` und HOK; Mehrsaisonprobe passiv und aktiv; Test
+  „`GameState` hat kein Zustandsfeld eines herausgelösten Moduls“; Zahl der auf `internal` geöffneten Mitglieder im PR.
 
-### Spur `p5-aktionen` – Aktionskatalog je Modul (vorläufig bis R34-E1, R34-D3 = A)
+| Spur | Inhalt | Dateigrenzen | Abnahme zusätzlich |
+|---|---|---|---|
+| `p5-module-1` | Teil 1: Werkzeug nach Abschnitt 4.2 des Berichts (Abbruch vor dem Schreiben, Reflexion, Kommentarverweise), `GameModule`, flaches Format, gemeinsame Feldliste für `SaveGame` und `HokCompareSnapshot`. Teil 2: Statistik, Spiel, Kader, Transfer samt deren Felder aus 1.2 | Ordner dieser Module, `Ablauf` (nur umziehende Felder), `GameModule.cs`, `Spielstand`, `HokCompareSnapshot.cs`, `tools/umbau-modul/` (neu); Aufrufer in `src/**` und `tests/**` nur durch das Werkzeug und für dessen Meldungen | Test: `GameModule` trägt nur den Rückverweis; doppelter Feldname bricht ab; Gegenproben zu 4.2 rot |
+| `p5-module-2` | Finanzen, Wettbewerbe, Nationalmannschaft samt deren Felder aus 1.2 | Ordner dieser Module, `Ablauf` (nur umziehende Felder), `GameModule.cs`; Aufrufer wie oben | alle zwölf Felder aus 1.2 stehen in ihrem Modul |
+| `p5-module-3` | Saison | Ordner `Saison` und `Ablauf`, `GameModule.cs`; Aufrufer wie oben | `GameState` hat nur Felder des Rahmens und die 26 des Originalstands |
+| `p5-original` | 1. zehn Dateien und elf Methoden teilen, 2. Methoden und 26 Felder nach CSV in die Module umziehen, 3. Mitglieder wieder schließen; das Werkzeug lernt den Umzug in bestehende Klassen | `Originalstand`, `GameModule.cs`, `tools/umbau-modul/`, Sichtbarkeit in allen Modulordnern; Aufrufer wie oben | `GameState` hat nur Felder des Rahmens; Zuordnung = CSV, Abweichungen begründet; 46 Mitglieder wieder `private`; HOK jedes Ausgangsstands nach Import und Export bytegleich zur Base |
 
-- **Teile:** 1. Form des Katalogs in `GameActions` festlegen (`Ablauf`/`Spielstand`) und an Kader und Transfer umsetzen;
-  `analyse/p8-muster.md` nachziehen. 2. Finanzen, Stadion, Sponsoren, Posteingang, Jugend. 3. Nationalmannschaft, Live-Eingriffe,
-  Optionen, Saisonende, Rest.
+### Spur `p5-aktionen` – Aktionskatalog je Modul (Welle 7, R34-D3 = A)
+
+- **Form (R34-E1, F8 A):** je Modul eine kleine Struktur an `GameActions`, z. B. `actions.Transfers.Offer(player)`; jede Methode ist genau
+  ein `Session.Do`.
+- **Teile:** 1. Transfer und Kader (29 Aufrufe); `analyse/p8-muster.md` nachziehen. 2. Finanzen (11). 3. Nationalmannschaft, Ablauf,
+  Saison, Wettbewerbe, Spiel (26).
 - **Regeln:** eine Aktion im Katalog = eine Transaktion wie heute; Prüfungen und Texte wandern nicht zwischen UI und Kern; Verweise auf
   Spieler und Vereine werden in der Aktion am aktuellen Stand aufgelöst.
-- **Dateien:** je Modulordner eine Katalogdatei, die 22 UI-Dateien mit `actions.Do`, Tests dazu.
+- **Dateien:** `Ablauf`/`Spielstand` für `GameActions`, je Modulordner eine Katalogdatei, die 22 UI-Dateien mit `actions.Do`, Tests dazu.
 - **Abnahme:** feste Abnahme P5 (Laufvergleich); Test zählt `Do` mit Lambda in der UI: 0; jede Katalogaktion hat einen Test über die Session
   (Test vergleicht Zahl der Aktionen mit Zahl der Tests); mehrteilige Aktionen mit Rücksprung bei Fehler.
 
-### Spur `p5-sperre` – Schreibwege schließen (letzte Welle, vorläufig bis R34-E1)
+### Spur `p5-sperre` – Schreibwege schließen (Welle 8)
 
 - **Teile:** 1. Mutierende Methoden, die 9 offenen Setter aus `SperreTests` und `Do` `internal`; Werkzeugzugang bleibt bei `UI.Tests` und
   `emtool`. 2. Öffentliche Listen, Zuordnungen und Arrays nur lesend (Ausnahme Spielvorbereitung `GameSetup`, einzeln benannt); nächste
-  Schemanummer, falls sich Feldtypen ändern. 3. Abhängigkeitstest: Zugriffe auf private Mitglieder anderer Module je Modulpaar,
-  Zahlen als Obergrenze im
-  Test. 4. Neue P3 der Runde.
-- **Dateien:** `Core` (Sichtbarkeit, Rückgabetypen), `tests/**/Architektur/**`, `Tools` und Tests nur für Aufrufe.
+  Schemanummer, falls sich Feldtypen ändern. 3. Abhängigkeitstest: Zugriffe auf Mitglieder und Zustand anderer Module je Modulpaar,
+  Zahlen aus dem Bericht 1.3 als Obergrenze im Test. 4. Private Setter für `Manager` und `Club`, Schreiben nur im `partial`-Teil des
+  Besitzers (R34-E1, F2 D; `init` und `required` ausgenommen). 5. Von den Modulspuren geöffnete Mitglieder schließen, soweit kein anderes
+  Modul sie braucht; `tools/umbau-modul/` entfernen. 6. Neue P3 der Runde, die kein Verhalten ändern (#1414); die übrigen bleiben Issues.
+- **Dateien:** `Core` (Sichtbarkeit, Rückgabetypen, Schreibstellen auf `Manager` und `Club`), `tests/**/Architektur/**`,
+  `tools/umbau-modul/`, `Tools` und Tests nur für Aufrufe und Schreibstellen.
 - **Abnahme:** feste Abnahme P5 – bei neuem Schema `tag.ems` bis auf Schemanummer und benannte Felder gleich; `SperreTests` um Methoden und
-  Listen erweitert, `Allowed` leer; Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von
+  Listen erweitert, `Allowed` leer; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen); Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von
   `tools/pruefen.sh`.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
