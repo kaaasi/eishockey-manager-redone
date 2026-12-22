@@ -75,7 +75,7 @@ public class SaisonendeBesterTorhueterTests
         var rankings = new Dictionary<League, IReadOnlyList<PlayerRankingEntry>>();
         SeasonModule.SeasonEndObserver = (step, g) =>
         {
-            if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
+            if (step != SeasonModule.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
                 return;
             rankings.Clear();
             foreach (var league in Enum.GetValues<League>())

@@ -51,7 +51,7 @@ public sealed partial class GameState
     /// (Hauptweg Datei 0x55204–0x552D3, WM-Schleife Schritt (c) und (d) Datei 0x5561A–0x55740), dann die Tage mit Ereignis vor den
     /// Zügen (Datei 0x54D68–0x54DBA) und je Zug der Listenwechsel (Datei 0x54E71) vor dem Menü 0x44E22 (Datei 0x54EB2).
     /// </summary>
-    partial void OnDayOpen(int day)
+    internal void OnDayOpen(int day)
     {
         // Im Modus „nur Weltkugel“ gibt es keine Vereinssaison – keine Finanzen,
         // kein Training, kein Markt, keine Vertragsmeldungen, keine Ligastatistik (Datei 0x54CEE: kein Tageslauf).
@@ -66,7 +66,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden.</summary>
-    partial void OnDayManager(int day)
+    internal void OnDayManager(int day)
     {
         OnReopenedMarkerDayManager(day); // nach dem Laden am Markierungstag: Ernennung und Würfe nach den Menüs (GameState.LoadQuirk.cs)
         // A009: Länderwerte aus der Aufstellung des Bundestrainers (0x952C mit Manager 5,
@@ -148,7 +148,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Neue Saison: Finanzbuch umstellen, Tageszähler der Finanzen zurücksetzen.</summary>
-    partial void OnNewSeasonManager()
+    internal void OnNewSeasonManager()
     {
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
@@ -169,7 +169,7 @@ public sealed partial class GameState
     /// Neue Saison: Kader, Stammverträge, Leihende, Aufstellungen und Markt gemeinsam umstellen.
     /// Das Training beginnt mit Tag 0 neu (Tageslauf <see cref="ManagerSquadRun"/>).
     /// </summary>
-    partial void OnNewSeasonTeam()
+    internal void OnNewSeasonTeam()
     {
         Squads.StartSquadSeason();
         // Sommerpause wie im Original berechnet: zwischen Saisonende und erstem Tag

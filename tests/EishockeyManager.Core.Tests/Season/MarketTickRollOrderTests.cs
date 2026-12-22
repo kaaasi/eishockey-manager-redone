@@ -244,9 +244,9 @@ public class MarketTickRollOrderTests
 
     /// <summary>
     /// Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
-    /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="GameState.SeasonEndCheckpoint.Drift"/> und
-    /// <see cref="GameState.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
-    /// <see cref="GameState.SeasonEndCheckpoint.LeagueMix"/> zieht lrandom genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>,
+    /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="SeasonModule.SeasonEndCheckpoint.Drift"/> und
+    /// <see cref="SeasonModule.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
+    /// <see cref="SeasonModule.SeasonEndCheckpoint.LeagueMix"/> zieht lrandom genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>,
     /// Datei 0x35F02/0x35F1D), rand nichts. Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot; mit den Würfen
     /// aus rand (vorher) ebenfalls.
     /// </summary>
@@ -259,7 +259,7 @@ public class MarketTickRollOrderTests
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 11);
         Assert.Equal(mode == GameMode.Full, game.Cups.WorldCup is not null);
-        var seen = new List<GameState.SeasonEndCheckpoint>();
+        var seen = new List<SeasonModule.SeasonEndCheckpoint>();
         List<ClubTeamValues?>? beforeDrift = null;
         int? driftStart = null;
         OriginalRandomState? afterDrift = null;
@@ -268,18 +268,18 @@ public class MarketTickRollOrderTests
             seen.Add(step);
             switch (step)
             {
-                case GameState.SeasonEndCheckpoint.Drift:
+                case SeasonModule.SeasonEndCheckpoint.Drift:
                     beforeDrift = g.Clubs.Select(c => c.TeamValues).ToList();
                     driftStart = g.OriginalRandom.LRandom.State;
                     break;
-                case GameState.SeasonEndCheckpoint.NationMix:
+                case SeasonModule.SeasonEndCheckpoint.NationMix:
                     var drifted = g.Clubs.Where(c => c.Index < NewGame.SelectableClubs && c.TeamValues is not null)
                         .Count(c => beforeDrift![c.Index] != c.TeamValues);
                     Assert.True(drifted > 40, $"vor den Länderwürfen erst {drifted} Vereine gewandert");
                     Assert.NotEqual(driftStart, g.OriginalRandom.LRandom.State); // [ORIGINAL] die Wanderung 0x9D1B zieht lrandom
                     afterDrift = g.OriginalRandom.Capture();
                     break;
-                case GameState.SeasonEndCheckpoint.LeagueMix:
+                case SeasonModule.SeasonEndCheckpoint.LeagueMix:
                     var expected = new LRandom(afterDrift!.Value.LRandom);
                     WorldCup.MixThrows(expected);
                     Assert.Equal(afterDrift.Value with { LRandom = expected.State }, g.OriginalRandom.Capture());
@@ -295,7 +295,7 @@ public class MarketTickRollOrderTests
             SeasonModule.SeasonEndObserver = null;
         }
         // [ORIGINAL] Die Kennungen bester Torhüter/Topscorer (Datei 0x5576B–0x55791) liegen vor dem Austausch und der Wanderung.
-        Assert.Equal([GameState.SeasonEndCheckpoint.SinglePremiums, GameState.SeasonEndCheckpoint.Drift,
-            GameState.SeasonEndCheckpoint.NationMix, GameState.SeasonEndCheckpoint.LeagueMix], seen);
+        Assert.Equal([SeasonModule.SeasonEndCheckpoint.SinglePremiums, SeasonModule.SeasonEndCheckpoint.Drift,
+            SeasonModule.SeasonEndCheckpoint.NationMix, SeasonModule.SeasonEndCheckpoint.LeagueMix], seen);
     }
 }

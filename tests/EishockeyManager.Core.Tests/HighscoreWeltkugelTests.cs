@@ -17,8 +17,8 @@ public class HighscoreWeltkugelTests
     {
         var others = Enumerable.Range(NationalTeams.First, 12).Where(n => n != NationalTeams.Germany).ToList();
         others.Insert(germanyPlace - 1, NationalTeams.Germany);
-        typeof(GameState).GetMethod("RecordWorldCupRanking", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(game, [others]);
+        typeof(NationalModule).GetMethod("RecordWorldCupRanking", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game.National, [others]);
     }
 
     private static int Score(params int[] germanyPlaces)

@@ -54,7 +54,7 @@ public class SaisonendeJugendRanglisteTests
             PoolSlot? slot = null;
             SeasonModule.SeasonEndObserver = (step, g) =>
             {
-                if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
+                if (step != SeasonModule.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
                     return;
                 g.OriginalRandom.Rand.Seed(seed);
                 slot = g.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Index >= 1
