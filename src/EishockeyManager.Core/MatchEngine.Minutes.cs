@@ -534,7 +534,15 @@ public static partial class OriginalMinutes
         // [ORIGINAL] 0x37ECF–0x37F06: hat einer der Vereine einen Manager (Vereinsfeld 0x16, nicht die Reihenliste – A840),
         // vor den Torchancen Verletzungen 0x38B8F.
         if (home.Managed || away.Managed)
-            Injuries(home, away, minute, report, random);
+        {
+            if (InjuriesPossible(rules, minute))
+                Injuries(home, away, minute, report, random);
+            else
+            {
+                MatchEngine.RecountSkaters(home); // 0x38A36 am Anfang von 0x38B8F (Datei 0x38BA9–0x38BBA) läuft immer
+                MatchEngine.RecountSkaters(away);
+            }
+        }
         var h = Strengths(home, away, minute);
         var a = Strengths(away, home, minute);
         var flags = OriginalMatch.MinuteChances(

@@ -267,9 +267,9 @@ Gegentore und Minuten des Torhüters (Review-Befund R7-03, #201; Test `NationalC
 2. Pokale (DEB-Pokal, Europapokal, WM) ohne Managerverein: schneller Weg 0x3731F (Abschnitt 3). Das Original nimmt ihn nur
    bei ausgeschalteter Anzeige des Wettbewerbs (Spielstand-Optionen DGROUP 0x227–0x229, `GameOptions.CupMatchUsesMinuteLoop`,
    Datei 0x3702E–0x37085); sonst Minutenschleife (Integration Runde 9). Anfangswerte: DEB-Pokal an, Europapokal und WM aus.
-   Die WM-Endrunde (Code 10) prüft keinen Schalter und nimmt immer den schnellen Weg (#350; der Vergleich 0x3702E–0x37085
-   ist belegt, das Erreichen des Spieltagsablaufs 0x36B5D aus 0x31017 ist aus dem Aufrufmuster geschlossen – der
-   Überlagerungssprung über 0xF0:0x70 ist nicht aufgelöst, R9S-07 #358). Play-offs und Aufstiegsrunde
+   Die WM-Endrunde (Code 10) prüft keinen Schalter und nimmt ohne spielenden Managerverein immer den schnellen Weg
+   (0x3702E–0x37085, #350; der Ablauf 0x36B5D der K.-o.-Termine ist mitgeschnitten, WM TAG04 → TAG06: Deutschland spielt, alle vier
+   Paarungen laufen durch die Minutenschleife). Play-offs und Aufstiegsrunde
    (Code 1) ohne Managerverein nehmen den schnellen Weg, außer ein Feld „Ergebnisse“ der Meldungsmatrix (0x21E/0x221/0x224)
    ist an (0x37058–0x37085; voreingestellt aus; #351, Entscheidung Nutzer 01.11.2026). `[APPROX]` Das Original entscheidet
    einmal je Spieltag (Merker 0x36FEA: spielt ein Managerverein, laufen alle Paarungen durch die Minutenschleife), das Remake
@@ -619,7 +619,9 @@ Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente 
    über die Strafbank; ein verletzter Spieler fehlt nur in den Reihenwerten (0x98F8) und den Spielerwahlen.
 2. Schleife m = 0 … 5: Satz aktiv (DGROUP 0xA729 + m), m < Zahl der Manager [0x386] oder m = 5 (Bundestrainer, nur wenn
    dessen Verein DGROUP 0x9EDA ≤ 0x3F – also nie mit dem Nationalteam); Verein des Managers (0x966F + 0x1AF · m) ist Heim
-   oder Gast.
+   oder Gast. Verlängerung eines K.-o.-Termins: 0x32AA3 löscht nach Minute 60 alle Merker 0xA729 + m (Datei 0x32AB6) und setzt sie
+   nur im DEB-Pokal für markierte Paarungen mit Gleichstand wieder (Datei 0x32C32, 0x32C69); in Play-off und WM-Endrunde wird nicht
+   gezogen (`tools/reverse-engineering/abweichungen/verletzung_verlaengerung.py`, Mitschnitt WM TAG05 → TAG06).
 3. Managerwert des Managers am Zug (0x974B + 0x1AF · [0xA70E]) = 100 → Ende der Funktion; ebenso unter 4 eingesetzten
    Spielern der Aufstellung (0x120:0x66(m, 1) = 0x4BE17 Modus 1: +0x0A ≠ 0 und +0x15 ≠ 0). `[APPROX]` Manager am Zug =
    der jeweilige Manager.

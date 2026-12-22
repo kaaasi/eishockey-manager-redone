@@ -212,7 +212,10 @@ public class DebCupTests
         // Saat 4 statt 6 – der Listenwechsel zieht den Ersatzverein über den Vereinssatz der heutigen Liga (Datei
         // 0x49683–0x496EB), anderer rand-Verlauf; bei 6 sperrt ein Stadionschaden die Sitzplätze des aktiven Managers.
         // Unter 1–12 scheitern 2, 6, 7, 8 und 12.
-        var game = Create(4, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Saat 5 statt 4 – kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9), anderer rand-Verlauf; bei 4
+        // spielt der passive Manager in der zweiten Saison im Europapokal, dessen Heimspiele die Probe nicht mitzählt. Unter 1–12
+        // scheitern 4 (Europapokal) und 7 (Stadionschaden).
+        var game = Create(5, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

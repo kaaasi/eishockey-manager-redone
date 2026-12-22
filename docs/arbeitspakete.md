@@ -215,9 +215,9 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `CupsWorld.cs`/`MatchEngine.National.cs`, `Screens/Competitions/NationalSquadScreen.cs`, Tests dazu.
 - **Abnahme:** Kandidatenliste in allen 114 Ständen des Reviews gleich dem Original (Zahl im PR); PURVES nach „auto“ im Kader; Rundreise
   weiter 0; AUTO08 0 Felder oder Issue mit belegter Ursache; Mehrsaisonprobe Modus 1.
-- **Status (22.12.2026):** fertig, wartet auf Erstreview, PR #1404, Branch `paket/wm-kader`. Liste und „auto“ an 123 Ständen (die 114 des
-  Reviews enthalten) gleich dem Original; AUTO08 und Gruppentermine bis auf das Konto von Satz 5 (kein Etat beim Laden) feldgleich.
-  Offen: K.-o.-Termine #1415 (Mitschnitt fehlt).
+- **Status (23.12.2026):** Fixlauf zum Erstreview fertig (P2-1, P2-2, P3-1, #1415), PR #1404, Branch `paket/wm-kader`. Liste und „auto“ an
+  123 Ständen (die 114 des Reviews enthalten) gleich dem Original; AUTO08, Gruppen- und K.-o.-Termine bis auf das Konto von Satz 5 (kein
+  Etat beim Laden) feldgleich, die K.-o.-Termine mit der Einstellung „Ganzer Tag“.
 
 ### Spur `p3-reste-34` – gesammelte P3 (#1350, #1361)
 

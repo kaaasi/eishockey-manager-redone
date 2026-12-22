@@ -84,4 +84,36 @@ public sealed class WmTagMitschnittTests
         var differences = Differences(to, session);
         Assert.True(differences.Count == 0, string.Join("\n", differences));
     }
+
+    /// <summary>
+    /// [ORIGINAL] K.-o.-Termine der ersten WM (Mitschnitte <c>mitschnitt/tag05</c>, <c>mitschnitt/tag06</c>): alle Züge in Folge, Grenzen und
+    /// Ergebnis gleich, danach feldgleich bis auf den Etat des Ladens. Mit der Einstellung „Ganzer Tag“
+    /// (<see cref="GameOptions.ManagerDayMinuteLoop"/>): Deutschland spielt, also laufen im Original alle vier Paarungen durch die
+    /// Minutenschleife (Merker Datei 0x36FEA). TAG05 → TAG06 geht für Deutschland in die Verlängerung: kein Verletzungswurf nach Minute 60
+    /// (<see cref="OriginalMinutes.InjuriesPossible"/>).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("TAG04.HOK", "TAG05.HOK", "mitschnitt/tag05", 1154, 8675, 0xA5C5E6BE, 477_975)]
+    [InlineData("TAG05.HOK", "TAG06.HOK", "mitschnitt/tag06", 742, 8841, 0xF9AD84BA, 2_817_047)]
+    public void KoTermin_ZuegeUndFelderWieImOriginal(string from, string to, string recording, int rand, int lrandom, uint randAfter, int lrandomAfter)
+    {
+        var original = BoersentagJeManagerTests.OriginalDraws(Folder + recording + "/zuege-original.tsv.gz", first: 0);
+        Assert.Equal((rand, lrandom), (original.Count(e => e.Source == DrawSource.Rand), original.Count(e => e.Source == DrawSource.LRandom)));
+        using var stockDay = GameState.StockDayPerManager();
+        var session = Load(from);
+        Assert.Equal(Loaded, session.Game.OriginalRandom.Capture());
+        session.Do(g => g.Options.ManagerDayMinuteLoop = true);
+        using var log = Draws.Record();
+        PlayDay(session);
+
+        var remake = log.Entries.Select(e => (e.Source, e.Low, e.High, e.Value)).ToList();
+        foreach (var source in new[] { DrawSource.Rand, DrawSource.LRandom })
+        {
+            Assert.Equal(-1, BoersentagJeManagerTests.FirstDeviation(original, remake, source));
+            Assert.Equal(original.Count(e => e.Source == source), remake.Count(e => e.Source == source));
+        }
+        Assert.Equal(new OriginalRandomState(randAfter, lrandomAfter), session.Game.OriginalRandom.Capture());
+        var differences = Differences(to, session);
+        Assert.True(differences.Count == 0, string.Join("\n", differences));
+    }
 }

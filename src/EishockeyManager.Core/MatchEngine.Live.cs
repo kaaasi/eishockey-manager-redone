@@ -178,13 +178,11 @@ public static partial class MatchEngine
         // [ORIGINAL] Datei 0x3702E–0x37085: Pokalspiel mit eingeschaltetem Anzeigeschalter (DGROUP 0x227 DEB-Pokal, Code 6;
         // 0x228 Europapokal, Code 3/5; 0x229 WM-Gruppe, Code 8; GameOptions.CupMatchUsesMinuteLoop) läuft durch die
         // Minutenschleife 0x37088, sonst der schnelle Weg 0x3731F. Die WM-Endrunde (Code 10, 0x31017) prüft keinen Schalter
-        // und nimmt immer den schnellen Weg (Erreichen von 0x36B5D aus 0x31017 aus dem Aufrufmuster geschlossen,
-        // Überlagerungssprung 0xF0:0x70 nicht aufgelöst).
+        // und nimmt ohne den Merker unten immer den schnellen Weg.
         // Play-offs/Aufstiegsrunde (Code 1) ebenso, Schalter = Feld „Ergebnisse“ der Meldungsmatrix (0x37058–0x37085).
         // [APPROX] Das Original entscheidet je Spieltag (Merker 0x36FEA „ein Managerverein spielt“, einmal je Tag in
         // GameState.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
-        // den Codeprüfungen liegt, auch die WM-Endrunde – [APPROX], denn dass die WM-Endrunde 0x36B5D überhaupt erreicht, ist
-        // nur aus dem Aufrufmuster geschlossen), das Remake
+        // den Codeprüfungen liegt, auch die der WM-Endrunde, Mitschnitte file80-weltkugel/mitschnitt/tag05 und tag06), das Remake
         // je Paarung (Vorgabe); das Verhalten des Originals gibt es als Einstellung
         // GameOptions.ManagerDayMinuteLoop. Den WM-Schalter setzt im Bundestrainer-Abschnitt
         // die Ernennung (0x5541F/0x5545F, Sicherung 0x22C) und stellt das Saisonende zurück (0x5575A; GameState.Watch.cs, A541).
