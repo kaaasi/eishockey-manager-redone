@@ -259,6 +259,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         if (date < 0 || Winner is not null)
             return;
         var random = game.OriginalRandom; // Gemeinsamer Strom
+        game.CountNationalCaps(); // 0x84D7(0) zu Beginn des Termins
         game.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (GameState.WorldCupRow.cs)
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
@@ -347,7 +348,6 @@ public sealed partial class WorldCup : ISeasonCompetition
             }
         }
         game.NoteWorldCupPenalties(day, reports); // A498: Schritt (c) der WM-Schleife (CupsNational.WorldCupLoop.cs)
-        game.CountCaps(played);
         game.SettleCupMatches(played); // gemeinsame Spielabrechnung (Nationalteams haben keinen Manager)
         // Eigene Spiele: Vereine der Manager, im Modus „nur Weltkugel“ das Nationalteam des Bundestrainers.
         var managerTeams = game.ManagerTeams();

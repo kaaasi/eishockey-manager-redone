@@ -452,7 +452,6 @@ public sealed partial class GameState
     /// nachbilden; false liefert den gesicherten Stand.</param>
     private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database, bool asLoaded)
     {
-        var foreigners = database.Clubs.SelectMany(c => c.Players).Where(p => p.IsForeigner).Select(p => p.Name).ToHashSet();
         ApplyTeamValues(save, clubOf);
         KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (GameState.NationSlots.cs)
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (GameState.TableResidue.cs)
@@ -468,10 +467,10 @@ public sealed partial class GameState
             ApplyManager(save, m, record, clubOf);
             // [ORIGINAL] auch im Modus „nur Weltkugel“ – Satz 0 führt dort seinen Kader mit
             // Gehalt und Preis (FILE20/FILE21 `emtool hok dump`: 25 Plätze, Werte über den Saisonwechsel unverändert).
-            ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, foreigners, squadPlayers);
+            ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
         }
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
-        var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers, foreigners); // (OriginalImport.Market.cs)
+        var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
@@ -633,8 +632,7 @@ public sealed partial class GameState
     /// nicht unter den Eingesetzten (+0x0A = 0, Datei 0x47093); das Angebot legt <c>ApplyPoolAndMarket</c> an (Beispiele
     /// FILE26 HOCK, FILE41 HOHENADL). <paramref name="squadPlayers"/> erhält je Poolindex den Spieler.
     /// </summary>
-    private void ApplySquad(OriginalSaveGame save, Club club, int record, int[] clubOf, HashSet<string> foreigners,
-        Dictionary<int, Player> squadPlayers)
+    private void ApplySquad(OriginalSaveGame save, Club club, int record, int[] clubOf, Dictionary<int, Player> squadPlayers)
     {
         var squad = save.Block("5DC3");
         var pool = save.Block("far:8253");
@@ -665,7 +663,7 @@ public sealed partial class GameState
                 old.Remove(player);
             else
             {
-                player = new Player { Name = name, Role = role, IsForeigner = foreigners.Contains(name) };
+                player = new Player { Name = name, Role = role };
                 AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
@@ -747,6 +745,7 @@ public sealed partial class GameState
     {
         p.Age = entry[0x14];
         p.Talent = entry[0x12];
+        ApplyPoolIdentity(p, entry);
         p.Condition = slot[0x10];
         p.Technique = slot[0x11];
         p.Form = slot[0x12];
@@ -850,6 +849,16 @@ public sealed partial class GameState
             p.OnLoan = false;
             p.Loan = null;
         }
+    }
+
+    /// <summary>
+    /// Felder des Poolsatzes, die nur dort stehen. [ORIGINAL] +0x13 Ausländerkennung (<see cref="Player.IsForeigner"/>), +0x19 Länderspiele
+    /// (Spalte „Lä-Sp.“ Datei 0x3C7DC, Zuschlag im Spiel Datei 0x9AE5, Zähler Datei 0x872B).
+    /// </summary>
+    private static void ApplyPoolIdentity(Player p, ReadOnlySpan<byte> entry)
+    {
+        p.IsForeigner = entry[0x13] != 0;
+        p.Caps = entry[0x19];
     }
 
     private static string CName(ReadOnlySpan<byte> raw)

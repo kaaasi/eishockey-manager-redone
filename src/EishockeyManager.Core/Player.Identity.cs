@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Spieler – dauerhafte Kennung.</summary>
+/// <summary>Spieler – dauerhafte Kennung und Ausländerkennung.</summary>
 public sealed partial class Player
 {
     /// <summary>
@@ -10,6 +10,14 @@ public sealed partial class Player
     /// [REMAKE] Das Original kennt keine IDs; sie gehören nur zum eigenen Spielstandformat.
     /// </summary>
     public int Id { get; internal set; }
+
+    /// <summary>
+    /// Ausländer: in „Spieler in WM-Kader“ in Farbe 3 und nicht aufnehmbar. [ORIGINAL] Pool +0x13 (Leser Datei 0x3C603, 0x3C952,
+    /// 0x3CC81). Der Import liest das Byte, nicht den Namen: Das Original setzt es nur mit dem ganzen Datenbanksatz (20 Byte, Umbenennen
+    /// am Saisonwechsel Datei 0x5AED6, Managerkader beim Spielstart Datei 0x5B137). Bis dahin steht ein freier Poolspieler mit dem Namen
+    /// eines Ausländers auf 0 und darf in den WM-Kader (FILE80 Pool 110 PURVES).
+    /// </summary>
+    public bool IsForeigner { get; internal set; }
 }
 
 /// <summary>Spielstand – Vergabe und Prüfung der Spieler-IDs.</summary>

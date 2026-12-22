@@ -350,7 +350,8 @@ Datei `0x3FFE0`; Kopftexte über Zeigertabelle DGROUP `0x1065`): 0 Nr. (nur bei 
 (Transferliste: KÜNAST 24, STARTSCHEW 31, KJELLBERG 32, D.HEGEN 33), Grundstärken `+0x15`–`+0x17` (beim Markt = Stärken
 im Kaderplatz, im eigenen Kader nach dem Training teils abweichend), Rollenwert `+0x18` (Torhüter 0, Abwehr 25–41,
 Sturm 76–89), Besitzer `+0x1A` (**4 = Transfermarkt**, nicht 6 wie in `reverse-engineering.md`), Verein `+0x1D`;
-Ausländerkennung `+0x13` (Kopie des Datenbank-Bytes hinter Name[19], Leser Datei 0x3C603), Zähler der Nationalspieler `+0x19`
+Ausländerkennung `+0x13` (Kopie des Datenbank-Bytes hinter Name[19], Leser Datei 0x3C603, 0x3C952, 0x3CC81; freie Plätze eines neuen
+Spiels 0, auch bei Ausländernamen), Länderspiele `+0x19` (alle Spieler des Satzes 5 je WM-Termin und Freundschaftsspiel, Datei 0x872B)
 (0 bei neuem Spieler, Datei 0x279AE/0x5B096). Hinter dem Nullbyte des Namens stehen Reste früherer Namen.
 
 **Training** `0xA8A1`: je Manager 28 Byte = 7 Tage (Mo–So) × 4 Felder (oberer Kasten 2, unterer Kasten 2), Wert = Art
@@ -847,7 +848,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 |---|---|---|---|
 | `Player.Age` | B | `far:8253+0x14` | Alter |
 | `Player.Assists` | B | `far:8253+0x1F` | Wort; beim Torhüter Spielminuten |
-| `Player.Caps` | U | – | 0 |
+| `Player.Caps` | B | `far:8253+0x19` | Länderspiele (Spalte „Lä-Sp.“ Datei 0x3C7DC, Zähler 0x872B); der Kaderplatz in Satz 5 trägt denselben Wert |
 | `Player.ClubGamesCarry` | A | `5DC3+0x1C` | `+0x1C` − `+0x06` (Ligaspiele beim Verein aus Vorsaisons; A135: je Wettbewerb) |
 | `Player.ClubCupGamesCarry` | A | `5DC3+0x1E` | `+0x1E` − `+0x07` (A135, Schema 43) |
 | `Player.ClubEuropeGamesCarry` | A | `5DC3+0x20` | `+0x20` − `+0x08` (A135; Europapokal: nur aus Datei 0x5494C–0x5499E belegt, kein Original-Stand hat Europapokalspiele oder -tore (R14KS9-01)) |
@@ -880,7 +881,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.InjuryKind` | B | `5DC3+0x17` | Art 0–27; bleibt nach der Heilung stehen (0x7C12), 0 ohne Verletzung = unbekannt (Schema 72) |
 | `Player.InsuranceLocked` | B | `5DC3+0x2C` | Bit 31 |
 | `Player.InsurancePremiumThirds` | B | `5DC3+0x30` | Prämie in Drittel-DM (roh) |
-| `Player.IsForeigner` | A | `far:8253+0x00` | Ausländerliste der Datenbank nach Namen |
+| `Player.IsForeigner` | B | `far:8253+0x13` | ≠ 0 = Ausländer (Leser Datei 0x3C603, 0x3C952, 0x3CC81); Spieler der Computerkader ohne Poolplatz: Datenbank |
 | `Player.Loan` | B | `5DC3+0x0C` | Leihe: `+0x0C` = Vereinssatz + 0x80 (em.exe `0x47920–0x47925`), Verleiher über die Vereinsabbildung; Laufzeit/Gehalt/Versicherung aus dem Leih-Kaderplatz (`[APPROX]`, Stammvertrag nicht belegt); sonst null (#688 R688S-02, A115: FILE44 VALLIERE `0xB9`, Pool `+0x1A` 4) |
 | `Player.MonthlySalaryThirds` | B | `5DC3+0x28` | Gehalt in Drittel-DM (roh) |
 | `Player.Name` | B | `far:8253+0x00` | Name (17 Zeichen) |

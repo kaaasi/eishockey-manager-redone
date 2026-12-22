@@ -31,6 +31,9 @@ public enum NominationResult
 
     /// <summary>[ORIGINAL] Schon 29 Spieler im Kader (Datei 0x3CAD5: Zähler &gt; 28 → abgelehnt, ohne Meldung).</summary>
     SquadFull,
+
+    /// <summary>[ORIGINAL] Ausländer (Pool +0x13 ≠ 0): der Klick bewirkt nichts, ohne Meldung (Datei 0x3C952–0x3C95A).</summary>
+    Foreigner,
 }
 
 /// <summary>Ergebnis einer Vereinbarung in „WM Vorbereitung“.</summary>
@@ -132,13 +135,15 @@ public sealed partial class NationalCoach
     /// <summary>Spieler im Verein/Pool zum Kaderplatz des Satzes 5; sonst der Spieler.</summary>
     public Player SourceOf(Player player) => Member(player)?.Source ?? player;
 
-    /// <summary>Länderspiel zählen: am Kaderplatz und am Spieler im Verein/Pool (Anzeige „Länderspiele“ im Spielerfenster).</summary>
-    internal void CountCap(Player player)
+    /// <summary>
+    /// Länderspiel zählen, vor dem Spiel. [ORIGINAL] Die Vorbereitung des Spieltags 0x84D7(0) (Aufruf Datei 0x36C4F) zählt Pool +0x19 aller
+    /// Spieler des Satzes 5 bis 0xFF hoch, ob aufgestellt oder nicht (Datei 0x8676–0x8737; FILE18 → FILE19 und TAG07 → AUTO08: je alle
+    /// 29 um eins). Das Remake führt den Wert am Spieler im Verein/Pool und am Kaderplatz.
+    /// </summary>
+    internal void CountCaps()
     {
-        var slot = SlotOf(player);
-        slot.Caps++;
-        if (SourceOf(player) is { } source && source != slot)
-            source.Caps++;
+        foreach (var member in _squad)
+            member.Player.Caps = member.Source.Caps = Math.Min(byte.MaxValue, member.Source.Caps + 1);
     }
 
     /// <summary>Kosten eines Freundschaftsspiels in DM; Heimspiel doppelt (Datei 0x3BE78).</summary>

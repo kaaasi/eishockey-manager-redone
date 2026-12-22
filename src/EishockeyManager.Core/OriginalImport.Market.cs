@@ -86,8 +86,7 @@ public sealed partial class GameState
     /// </list>
     /// </summary>
     /// <returns>Spieler je Poolindex 1–199.</returns>
-    private Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers,
-        HashSet<string> foreigners)
+    private Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers)
     {
         var market = TransferMarket;
         var spare = market.Pool.Where(s => s.Owner != PoolOwner.Taken).Select(s => s.Player).ToList();
@@ -118,7 +117,7 @@ public sealed partial class GameState
                     player = reused;
                 else
                 {
-                    player = new Player { Name = name, Role = role, IsForeigner = foreigners.Contains(name) };
+                    player = new Player { Name = name, Role = role };
                     AssignPlayerId(player);
                 }
                 player.Age = e[0x14];
@@ -130,6 +129,7 @@ public sealed partial class GameState
                 player.MonthlySalary = 0;
                 ApplyPoolStatistics(player, e);
             }
+            ApplyPoolIdentity(player, e);
             player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
             players[i] = player;
             slots.Add(new PoolSlot

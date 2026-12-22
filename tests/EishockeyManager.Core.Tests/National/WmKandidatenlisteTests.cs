@@ -1,0 +1,157 @@
+using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
+
+namespace EishockeyManager.Core.Tests.National;
+
+/// <summary>
+/// „Spieler in WM-Kader“ gegen die Poolsätze der Originalstände (Referenz-Repo <c>original/spielstaende/</c>): Liste (Datei
+/// 0x3C5C9–0x3C81B), „auto“ (Datei 0x3CA06, 0x3CC01) und Klick (Datei 0x3C928–0x3C9C0). Die Erwartung kommt aus den Bytes des
+/// Stands, nicht aus dem Import.
+/// </summary>
+public sealed class WmKandidatenlisteTests
+{
+    /// <summary>Letzter Poolplatz der Liste und von „auto“ (Datei 0x3C5C9 <c>cmp …,0xB3</c>, 0x3CCDB <c>cmp …,0xB4</c>).</summary>
+    private const int LastSlot = 0xB3;
+
+    private static OriginalSaveGame Read(string file) =>
+        OriginalSaveGame.Read(File.ReadAllBytes(TransferOriginalTests.OriginalSave(file)));
+
+    private static GameState Import(OriginalSaveGame save) =>
+        GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), seed: 1, resumeTurn: false);
+
+    /// <summary>Alle vom Original geschriebenen Stände, gleiche Dateien einmal (ohne Exporte des Remakes und den beschädigten KAPUTT).</summary>
+    private static List<string> OriginalSaves()
+    {
+        var root = Path.GetDirectoryName(TransferOriginalTests.OriginalSave("FILE01.HOK"))!;
+        return Directory.EnumerateFiles(root, "*.HOK", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
+            .Where(f => !f.Contains("remake-") && !f.StartsWith("EXPORT", StringComparison.Ordinal) && f != "KAPUTT.HOK")
+            .Order(StringComparer.Ordinal)
+            .DistinctBy(f => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(root, f)))))
+            .ToList();
+    }
+
+    private static byte[] Entry(OriginalSaveGame save, int index) =>
+        save.Block("far:8253").AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength).ToArray();
+
+    private static Dictionary<Player, int> PoolIndex(GameState game) =>
+        game.TransferMarket.Pool.ToDictionary(s => s.Player, s => s.Index, ReferenceEqualityComparer.Instance as IEqualityComparer<Player>);
+
+    /// <summary>Kader nach „auto“: je Art 3/10/16-mal der Beste der Plätze 1 … 0xB3 mit striktem Vergleich, ohne Pool +0x13 ≠ 0.</summary>
+    private static List<(int Pool, int Condition, int Technique, int Form)> AutoSquad(OriginalSaveGame save)
+    {
+        var taken = new HashSet<int>();
+        var squad = new List<(int, int, int, int)>();
+        int[] count = [3, 10, 16]; // DGROUP 0x4EDE
+        for (var role = 0; role < count.Length; role++)
+            for (var n = 0; n < count[role]; n++)
+            {
+                var (best, sum) = (0, 0);
+                for (var i = 1; i <= LastSlot; i++)
+                {
+                    var e = Entry(save, i);
+                    var value = e[0x15] + e[0x16] + e[0x17];
+                    if (e[0x13] == 0 && (e[0x18] == 0 ? 0 : e[0x18] < 50 ? 1 : 2) == role && !taken.Contains(i) && value > sum)
+                        (best, sum) = (i, value);
+                }
+                taken.Add(best);
+                var b = Entry(save, best);
+                squad.Add((best, b[0x15], b[0x16], b[0x17]));
+            }
+        return squad;
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Liste und „auto“ an allen Originalständen: Poolplätze 1 … 0xB3 in Folge mit Ausländerkennung (+0x13), Kondition,
+    /// Technik, Form (+0x15–0x17) und Länderspielen (+0x19); „auto“ ergibt dieselben Plätze in derselben Folge.
+    /// </summary>
+    [GameDataFact]
+    public void ListeUndAuto_AnAllenOriginalstaenden_WieDiePoolsaetze()
+    {
+        var files = OriginalSaves();
+        Assert.True(files.Count >= 114, $"nur {files.Count} Stände");
+        var wrong = new List<string>();
+        foreach (var file in files)
+        {
+            var save = Read(file);
+            var game = Import(save);
+            var index = PoolIndex(game);
+            var expected = Enumerable.Range(1, LastSlot).Select(i => (Pool: i, E: Entry(save, i)))
+                .Select(x => (x.Pool, x.E[0x13] != 0, (int)x.E[0x15], (int)x.E[0x16], (int)x.E[0x17], (int)x.E[0x19])).ToList();
+            var list = game.NationalSquadList().Select(c =>
+            {
+                var (condition, technique, form) = GameState.NationalListValues(c.Player);
+                return (index.GetValueOrDefault(c.Player), c.Player.IsForeigner, condition, technique, form, c.Player.Caps);
+            }).ToList();
+            if (!expected.SequenceEqual(list))
+                wrong.Add($"{file}: Liste, zuerst {expected.Zip(list).FirstOrDefault(x => x.First != x.Second)} ({expected.Count}/{list.Count} Zeilen)");
+
+            if (game.NationalCoach is null)
+                game.AppointNationalCoach(game.Managers[0]);
+            game.AutoNominate();
+            var squad = game.NationalCoach!.Squad
+                .Select(m => (index.GetValueOrDefault(m.Source), m.Player.Condition, m.Player.Technique, m.Player.Form)).ToList();
+            if (!AutoSquad(save).SequenceEqual(squad))
+                wrong.Add($"{file}: auto");
+        }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} Abweichungen an {files.Count} Ständen:\n" + string.Join("\n", wrong));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] TAG07: FÜRBACHER (Poolplatz 4, +0x13 = 1) steht in der Liste, der Klick nimmt ihn nicht auf und „auto“ übergeht ihn
+    /// (Bilder <c>wmkader_vorher</c>, <c>wmkader_auto</c>). PURVES (Poolplatz 110) ist in der Datenbank Ausländer, im Stand nicht: Er
+    /// lässt sich aufnehmen.
+    /// </summary>
+    [GameDataFact]
+    public void Klick_AuslaenderNachPoolsatz_NichtNachDatenbankname()
+    {
+        var game = Import(Read("verlauf/file80-weltkugel/TAG07.HOK"));
+        var coach = game.NationalCoach!;
+        var slots = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+        Assert.Equal("FÜRBACHER", slots[4].Name);
+        Assert.Contains(game.NationalSquadList(), c => c.Player == slots[4]);
+        Assert.DoesNotContain(game.NationalCandidates(), c => c.Player == slots[4]);
+        Assert.Equal(NominationResult.Foreigner, game.ToggleNomination(slots[4]));
+        Assert.Empty(coach.Squad);
+
+        Assert.Equal("PURVES", slots[110].Name);
+        Assert.Equal(NominationResult.Added, game.ToggleNomination(slots[110]));
+    }
+
+    /// <summary>[ORIGINAL] Nationalspieler der Poolplätze 0xB4 … 199 stehen auch im Managerkader nicht zur Wahl.</summary>
+    [GameDataTheory]
+    [InlineData("FILE44.HOK")]
+    [InlineData("FILE77.HOK")]
+    public void Auto_OhnePoolplaetzeAb180(string file)
+    {
+        var game = Import(Read(file));
+        if (game.NationalCoach is null)
+            game.AppointNationalCoach(game.Managers[0]);
+        var index = PoolIndex(game);
+        // Voraussetzung: Ein Managerkader hat einen solchen Spieler, der kein Ausländer ist.
+        Assert.Contains(game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players),
+            p => index.TryGetValue(p, out var i) && i > LastSlot && !p.IsForeigner);
+        game.AutoNominate();
+        Assert.DoesNotContain(game.NationalCoach!.Squad, m => index.TryGetValue(m.Source, out var i) && i > LastSlot);
+        Assert.DoesNotContain(game.NationalSquadList(), c => index.TryGetValue(c.Player, out var i) && i > LastSlot);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x8676–0x8737: Ein WM-Termin zählt Pool +0x19 aller 29 Spieler des WM-Kaders um eins hoch (TAG07 → AUTO08), nicht
+    /// nur der aufgestellten. Vorher: Import 0, Export unverändert.
+    /// </summary>
+    [GameDataFact]
+    public void Laenderspiele_WmTermin_WieAuto08()
+    {
+        var before = Read("verlauf/file80-weltkugel/TAG07.HOK");
+        var session = new GameSession(Import(before));
+        session.Do(g => g.AutoNominate());
+        session.Continue();
+        var after = Read("verlauf/file80-weltkugel/zweite-saison/auto/AUTO08.HOK");
+        var export = OriginalSaveGame.Read(OriginalExport.Export(session.Game, OriginalExportTests.RawDatabase()));
+        Assert.Equal(29, Enumerable.Range(1, 199).Count(i => Entry(after, i)[0x19] == Entry(before, i)[0x19] + 1));
+        Assert.Equal(Enumerable.Range(1, 199).Select(i => (i, Entry(after, i)[0x19])),
+            Enumerable.Range(1, 199).Select(i => (i, Entry(export, i)[0x19])));
+        Assert.All(session.Game.NationalCoach!.Squad, m => Assert.Equal(m.Source.Caps, m.Player.Caps));
+    }
+}
