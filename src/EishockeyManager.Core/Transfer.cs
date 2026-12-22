@@ -618,7 +618,7 @@ public sealed partial class TransferMarket
             return TransferResult.OnlyLoaned;
         if (_listings.Count >= MaxListings)
             return TransferResult.MarketFull;
-        _listings.Add(new TransferListing
+        InsertListing(new TransferListing // nach Spielerart (0x42CB1, Transfer.MarketOrder.cs)
         {
             Player = player,
             From = club,

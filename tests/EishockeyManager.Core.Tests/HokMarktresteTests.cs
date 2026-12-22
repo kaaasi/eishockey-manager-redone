@@ -82,7 +82,8 @@ public sealed class HokMarktresteTests
         var market = game.TransferMarket;
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
-        var player = club.Players.First(p => market.Offer(game, manager, p) == TransferResult.Accepted);
+        // Ein Stürmer: 0x42CB1 sortiert nach Spielerart ein (Transfer.MarketOrder.cs), er steht hinter der Liste.
+        var player = club.Players.Where(p => p.Role == PlayerRole.Forward).First(p => market.Offer(game, manager, p) == TransferResult.Accepted);
         Assert.Equal(TransferMarket.MaxListings, market.Listings.Count);
         Assert.Same(player, market.Listings[TransferMarket.LastMarketSlot].Player);
         var image = game.MarketSlotImage(market.Listings[TransferMarket.LastMarketSlot]);
@@ -95,5 +96,37 @@ public sealed class HokMarktresteTests
         Assert.Equal(Convert.ToHexString(image), Slot(exported, 10));
         Assert.Equal(player.Name, market.Listings[9].Player.Name);
         Assert.NotEqual(0, exported.Block("5DC3")[OriginalImport.MarketRecord * 0x618 + 9 * Length + 0x0F]);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] 0x42CB1 (Datei 0x42DCD–0x42E22): Kommt ein Torhüter vor die Verteidiger, rücken die folgenden Plätze bis Platz 10
+    /// samt den Resten hinter der Liste um einen nach hinten; der Rest von Platz 10 geht
+    /// verloren.
+    /// </summary>
+    [GameDataFact]
+    public void Offer_SortedIn_MovesResidueBackward()
+    {
+        var (game, _, raw) = Import("FILE43.HOK");
+        var market = game.TransferMarket;
+        var manager = game.Managers[0];
+        var count = market.Listings.Count;
+        Assert.InRange(count, 1, TransferMarket.LastMarketSlot - 1);
+        Assert.Contains(market.Listings, l => l.Player.Role != PlayerRole.Goalkeeper);
+        var keepers = market.Listings.TakeWhile(l => l.Player.Role == PlayerRole.Goalkeeper).Count();
+        // Reste unterscheidbar machen: Platz k trägt k in +0x10.
+        for (var k = count; k <= TransferMarket.LastMarketSlot; k++)
+        {
+            var marked = new byte[Length];
+            marked[0x10] = (byte)k;
+            market.SetMarketResidue(k, marked);
+        }
+        var keeper = game.Clubs[manager.ClubIndex].Players.First(p => p.Role == PlayerRole.Goalkeeper);
+
+        Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, keeper));
+
+        Assert.Same(keeper, market.Listings[keepers].Player);
+        var squad = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("5DC3");
+        for (var k = count + 1; k <= TransferMarket.LastMarketSlot; k++)
+            Assert.Equal(k - 1, squad[OriginalImport.MarketRecord * 0x618 + k * Length + 0x10]);
     }
 }

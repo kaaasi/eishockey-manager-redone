@@ -925,7 +925,7 @@ public sealed partial class TransferMarket
     ///   Markt-Platz wird entfernt (Besitzer 6). Dann ein freier Poolspieler (<see cref="TransferPoolRules.DrawIndex"/>, bis zu
     ///   1500 Versuche, sonst Abbruch), Form +0x17 = random(45, 55), Grundstärken aus dem Poolverein bzw. bei einem Managerverein
     ///   aus einem Ersatzverein (<see cref="TransferPoolRules.StandIn"/>, <see cref="TransferPoolRules.RollMarketStrengths"/>),
-    ///   neuer Kaderplatz am Ende (0x108:0x5C), Besitzer 4, +0x1D = Poolverein, Preis +0x2C = Wert(Preis), Gehalt +0x28 =
+    ///   neuer Kaderplatz nach Spielerart (0x108:0x5C, <see cref="InsertListing"/>), Besitzer 4, +0x1D = Poolverein, Preis +0x2C = Wert(Preis), Gehalt +0x28 =
     ///   Wert(Gehalt), +0x19 (<see cref="TransferPoolRules.RollSlotFields"/>).</item>
     /// </list>
     /// Den Pool baut der Spielstart (<see cref="Initialize"/>, <see cref="NewGame.Create"/>) bzw. der Import; einen Rückfall für
@@ -976,6 +976,8 @@ public sealed partial class TransferMarket
             TransferPoolRules.RollMarketStrengths(p, game.Clubs[stand], random, game);
             TransferPoolRules.RollSlotFields(p, random);
             p.ContractYears = 0;
+            // [ORIGINAL] 0x42CB1 leert den Platz (setmem, Datei 0x42E2A–0x42E3A): kein Spiel, Energie +0x1B = 0 (Verlauf FILE84 TAG05).
+            p.RecordMatchSlot(played: false, energy: 0);
             // [ORIGINAL] Datei 0x497A1 (call 0x118:0x70, Art 1) schreibt +0x28 = Wert(Gehalt) des neuen Platzes, ohne Zufall,
             // nach +0x2C = Wert(Preis) (0x4975C); Beleg: an allen Ständen FILE01–FILE49A ist +0x28 jedes Poolangebots ≠ 0
             // (HokImportWerteTests) und stimmt mit Wert(Gehalt) im Verein des Platzes und dem Level des ziehenden Managers überein.
@@ -986,7 +988,7 @@ public sealed partial class TransferMarket
             p.MonthlySalary = Math.Max(Contracts.MinSalary,
                 game.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
             slot.Owner = PoolOwner.Market;
-            _listings.Add(new TransferListing
+            InsertListing(new TransferListing
             {
                 Player = p,
                 From = game.Clubs[slot.Club],

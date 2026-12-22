@@ -49,7 +49,7 @@ public sealed class VerlaufFile84NachrichtenTests
             return $"{k}: {r[0]:X2} {r[1]:X2} {r[2]:X2} {Convert.ToHexString(end < 0 ? r[3..] : r[3..(3 + end)])}";
         }).ToList();
 
-    private static GameState PlayDay(string file)
+    internal static GameState PlayDay(string file)
     {
         using var stockDay = GameState.StockDayPerManager();
         var game = GameState.ImportOriginal(

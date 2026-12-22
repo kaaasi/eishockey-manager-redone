@@ -195,7 +195,7 @@ public class MarketPoolTests
     /// <summary>
     /// [ORIGINAL] 0x494FE–0x49549: Je Platz k = 0 … 9 wird ein Markt-Platz entfernt, die folgenden rücken auf und k zählt
     /// weiter (jeder zweite bleibt); Plätze eines Managers bleiben. Mit random(a, b) = a: der erste Wurf trifft Platz 0
-    /// (räumen, Pool 180 setzen), der zweite findet Pool 180 besetzt und bricht nach 1500 Versuchen ab (0x4962A).
+    /// (räumen, Pool 180 setzen); ein weiterer findet Pool 180 besetzt und bricht nach 1500 Versuchen ab (0x4962A).
     /// </summary>
     [Fact]
     public void ChangeList_PhaseOne_RemovesEveryOtherMarketSlot_KeepsManagerSlots()
@@ -220,28 +220,26 @@ public class MarketPoolTests
 
         market.ChangeList(game, new Lowest());
 
-        // Phase 2 mit cx = 0: Markt-Platz 0 räumen und Pool 180 anhängen; beim nächsten Markt-Platz 0 ist Pool 180 besetzt →
-        // Abbruch nach 1500 Versuchen; ein Managerplatz an Stelle 0 lässt den Wurf ohne Folge.
-        var expected = model.ToList();
-        var added = false;
+        // Phase 2 mit cx = 0: Markt-Platz 0 räumen und Pool 180 (Torhüter) nach Spielerart einsortieren (0x42CB1, Datei
+        // 0x42D55–0x42DA1); trifft der nächste Wurf einen anderen Markt-Platz 0, ist Pool 180 besetzt → Abbruch nach 1500 Versuchen,
+        // trifft er Pool 180 selbst, kommt dieser neu auf die Liste; ein Managerplatz an Stelle 0 lässt den Wurf ohne Folge.
+        var drawn = market.Pool[179].Player;
+        var expected = model.Select(l => l.Player).ToList();
         for (var j = 0; j < TransferPoolRules.MarketSlots - model.Count(l => l.Seller is not null); j++)
         {
-            if (expected.Count == 0 || expected[0].Seller is not null)
+            if (expected.Count > 0 && expected[0] == own)
                 continue;
-            removed.Add(expected[0]);
-            expected.RemoveAt(0);
-            if (added)
+            if (expected.Count > 0)
+                expected.RemoveAt(0);
+            if (expected.Contains(drawn))
                 break;
-            added = true;
+            var at = expected.FindIndex(p => p.Role > drawn.Role);
+            expected.Insert(at < 0 ? expected.Count : at, drawn);
         }
         var after = market.Listings.ToList();
-        Assert.Equal(expected, after.Take(expected.Count));
-        if (added)
-        {
-            var placed = Assert.Single(after.Skip(expected.Count));
-            Assert.Same(market.Pool[179].Player, placed.Player);
-            Assert.Equal(PoolOwner.Market, market.Pool[179].Owner);
-        }
+        Assert.Equal(expected, after.Select(l => l.Player));
+        removed = before.Where(l => !expected.Contains(l.Player)).ToList();
+        Assert.Equal(expected.Contains(drawn) ? PoolOwner.Market : PoolOwner.Free, market.Pool[179].Owner);
         Assert.Contains(after, l => l.Player == own);
         Assert.All(removed, l => Assert.Equal(PoolOwner.Free, market.Pool.Single(s => s.Player == l.Player).Owner));
     }
