@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+
 namespace EishockeyManager.UmbauNachweis;
 
 /// <summary>Vergleicht zwei Abbilder und gibt jeden Unterschied aus; Konstruktoren je Feld-Anfangswert einzeln.</summary>
@@ -28,7 +31,7 @@ internal static class Comparison
             }
         }
         foreach (var key in reasons.Where(r => !r.Value.Used).Select(r => r.Key))
-            differences.Add($"BEGRÜNDUNG OHNE ANLASS  {key} (kein reiner Reihenfolgeunterschied in dieser Assembly)");
+            differences.Add($"BEGRÜNDUNG OHNE ANLASS  {key} (kein reiner Reihenfolgeunterschied mit diesem Abdruck in dieser Assembly)");
 
         Console.WriteLine($"{name}: Typen {a.TypeCount}/{b.TypeCount}, Methoden {a.MethodCount}/{b.MethodCount}, Felder {a.FieldCount}/{b.FieldCount}, " +
                           $"IL-Rümpfe {a.BodyCount}/{b.BodyCount}, Vergleichseinträge {a.Members.Count}/{b.Members.Count}");
@@ -89,8 +92,9 @@ internal static class Comparison
             }
         }
         var detail = $"{moved.Count} Felder umgestellt: {string.Join(", ", moved)}\n    " + (linked.Count == 0
-            ? "keine gemeinsamen statischen Felder gefunden (Anhaltspunkt; virtuelle Aufrufe und Wirkungen außerhalb der Assembly nicht verfolgt)"
+            ? "keine gemeinsamen statischen Felder gefunden (Anhaltspunkt; statische Konstruktoren anderer Typen sind mitverfolgt, virtuelle Aufrufe und Wirkungen außerhalb der Assembly nicht verfolgt)"
             : "VERBUNDEN: " + string.Join("; ", linked.Take(20)) + (linked.Count > 20 ? $"; … {linked.Count - 20} weitere" : ""));
+        key += $" #{Fingerprint(a, b)}";
         if (reasons.TryGetValue(key, out var reason))
         {
             reason.Used = true;
@@ -100,13 +104,25 @@ internal static class Comparison
             differences.Add($"REIHENFOLGE    {key}\t{detail}");
     }
 
+    /// <summary>
+    /// Abdruck beider Folgen mit Inhalt und benutzten statischen Feldern. Er gehört zum Schlüssel: Eine Begründung gilt nur für genau die
+    /// Umstellung, für die sie geschrieben ist.
+    /// </summary>
+    private static string Fingerprint(IReadOnlyList<Initializer> a, IReadOnlyList<Initializer> b)
+    {
+        static string Describe(IReadOnlyList<Initializer> list) =>
+            string.Join("\0", list.Select(i => $"{i.Field}\n{i.Text}\n{string.Join(",", i.Reads.Order(StringComparer.Ordinal))}"));
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(Describe(a) + "\0\0" + Describe(b)));
+        return Convert.ToHexString(hash.AsSpan(0, 8)).ToLowerInvariant();
+    }
+
     private sealed class Reason(string text)
     {
         public string Text { get; } = text;
         public bool Used { get; set; }
     }
 
-    /// <summary>Zeilen „Schlüssel⇥Begründung“ (Schlüssel wie ausgegeben, von <c>Methode</c> bis vor dem Tabulator); # = Kommentar.</summary>
+    /// <summary>Zeilen „Schlüssel⇥Begründung“ (Schlüssel wie ausgegeben, von <c>Methode</c> samt Abdruck bis vor dem Tabulator); # = Kommentar.</summary>
     private static Dictionary<string, Reason> ReadReasons(string? path)
     {
         var result = new Dictionary<string, Reason>(StringComparer.Ordinal);

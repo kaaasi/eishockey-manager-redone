@@ -11,7 +11,10 @@ namespace EishockeyManager.UmbauNachweis;
 /// <summary>Ein verglichenes Element: kanonischer Text und, nur bei Konstruktoren, die einzelnen Feld-Anfangswerte in ihrer Reihenfolge.</summary>
 internal sealed record Member(string Text, IReadOnlyList<Initializer>? Initializers = null);
 
-/// <summary>Anfangswert eines Feldes im Konstruktor; <see cref="Reads"/> sind statische Felder der Assembly, die er (auch über Aufrufe) liest oder schreibt.</summary>
+/// <summary>
+/// Anfangswert eines Feldes im Konstruktor; <see cref="Reads"/> sind statische Felder der Assembly, die er (auch über Aufrufe und die statischen
+/// Konstruktoren anderer Typen) liest oder schreibt.
+/// </summary>
 internal sealed record Initializer(string Field, string Text, IReadOnlySet<string> Reads);
 
 /// <summary>
@@ -35,6 +38,8 @@ internal sealed class AssemblyImage
     private readonly HashSet<EntityHandle> _visited = [];
     private readonly Dictionary<TypeDefinitionHandle, Dictionary<string, List<EntityHandle>>> _membersByName = [];
     private readonly Dictionary<MethodDefinitionHandle, (HashSet<FieldDefinitionHandle> Fields, HashSet<MethodDefinitionHandle> Calls)> _effects = [];
+
+    private readonly Dictionary<TypeDefinitionHandle, MethodDefinitionHandle?> _typeInitializers = [];
 
     public SortedDictionary<string, Member> Members { get; } = new(StringComparer.Ordinal);
 
@@ -161,8 +166,19 @@ internal sealed class AssemblyImage
         w.Attributes(_md.GetAssemblyDefinition().GetCustomAttributes());
         w.Attributes(_md.GetModuleDefinition().GetCustomAttributes());
         foreach (var r in _md.ManifestResources.Select(_md.GetManifestResource).OrderBy(r => Name(r.Name), StringComparer.Ordinal))
-            w.Line($"Ressource {Name(r.Name)} {r.Attributes}");
+            w.Line($"Ressource {Name(r.Name)} {r.Attributes} {ResourceContent(r)}");
         Add("Assembly", new Member(w.Finish()));
+    }
+
+    /// <summary>Länge und SHA-256 des Inhalts; eine Ressource in einer anderen Datei hat hier keinen und wird abgelehnt.</summary>
+    private string ResourceContent(ManifestResource resource)
+    {
+        if (!resource.Implementation.IsNil)
+            throw new InvalidOperationException($"Ressource {Name(resource.Name)} liegt außerhalb der Assembly.");
+        var reader = _pe.GetSectionData(_pe.PEHeaders.CorHeader!.ResourcesDirectory.RelativeVirtualAddress).GetReader();
+        reader.Offset = checked((int)resource.Offset);
+        var content = reader.ReadBytes(reader.ReadInt32());
+        return $"{content.Length} Byte {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content))}";
     }
 
     /// <summary>Vom Compiler Erzeugtes, das keine Methode verwendet: ohne Namen, nach Inhalt sortiert.</summary>
@@ -379,8 +395,18 @@ internal sealed class AssemblyImage
         var fields = new HashSet<FieldDefinitionHandle>();
         var calls = new HashSet<MethodDefinitionHandle>();
         Collect(code, start, end, fields, calls);
+        var owner = _md.GetFieldDefinition(own).GetDeclaringType();
         var seen = new HashSet<MethodDefinitionHandle>();
         var queue = new Queue<MethodDefinitionHandle>(calls);
+        // Der erste Zugriff auf einen anderen Typ kann dessen statischen Konstruktor auslösen; der eigene läuft bereits oder ist gelaufen.
+        void EnqueueTypeInitializers(HashSet<FieldDefinitionHandle> usedFields, HashSet<MethodDefinitionHandle> usedMethods)
+        {
+            foreach (var type in usedFields.Select(f => _md.GetFieldDefinition(f).GetDeclaringType())
+                         .Concat(usedMethods.Select(m => _md.GetMethodDefinition(m).GetDeclaringType())).Distinct())
+                if (type != owner && TypeInitializer(type) is { } initializer)
+                    queue.Enqueue(initializer);
+        }
+        EnqueueTypeInitializers(fields, calls);
         while (queue.TryDequeue(out var m))
         {
             if (!seen.Add(m))
@@ -393,15 +419,31 @@ internal sealed class AssemblyImage
                 {
                     var body = Decode(_pe.GetMethodBody(method.RelativeVirtualAddress));
                     Collect(body, 0, body.Count, e.Fields, e.Calls);
+                    // Ein statischer Konstruktor läuft einmal: Seine eigenen Felder hängen nicht an der Folge der Verwender.
+                    if (Name(method.Name) == ".cctor")
+                        e.Fields.RemoveWhere(f => _md.GetFieldDefinition(f).GetDeclaringType() == method.GetDeclaringType());
                 }
                 _effects[m] = e;
             }
             fields.UnionWith(e.Fields);
             foreach (var c in e.Calls)
                 queue.Enqueue(c);
+            EnqueueTypeInitializers(e.Fields, e.Calls);
         }
         fields.Remove(own);
         return fields.Select(f => new Writer(this) { Quiet = true }.FieldDef(f)).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private MethodDefinitionHandle? TypeInitializer(TypeDefinitionHandle type)
+    {
+        if (!_typeInitializers.TryGetValue(type, out var result))
+        {
+            foreach (var m in _md.GetTypeDefinition(type).GetMethods())
+                if (Name(_md.GetMethodDefinition(m).Name) == ".cctor")
+                    result = m;
+            _typeInitializers[type] = result;
+        }
+        return result;
     }
 
     private void Collect(List<Instruction> code, int start, int end, HashSet<FieldDefinitionHandle> fields, HashSet<MethodDefinitionHandle> calls)
@@ -619,7 +661,7 @@ internal sealed class AssemblyImage
             Visit(h);
             var f = Md.GetFieldDefinition(h);
             var name = GeneratedField.IsMatch(N(f.Name)) ? "" : N(f.Name);
-            Line($"Feld {name} : {f.DecodeSignature(this, null)} {f.Attributes}{(f.GetOffset() >= 0 ? $" @{f.GetOffset()}" : "")}{Constant(f.GetDefaultValue())}");
+            Line($"Feld {name} : {f.DecodeSignature(this, null)} {f.Attributes}{(f.GetOffset() >= 0 ? $" @{f.GetOffset()}" : "")}{Constant(f.GetDefaultValue())}{Marshalling(f.GetMarshallingDescriptor())}");
             Attributes(f.GetCustomAttributes());
         }
 
@@ -648,7 +690,7 @@ internal sealed class AssemblyImage
             Line($"{m.Attributes} | {m.ImplAttributes} | {SignatureText(m.DecodeSignature(this, null))}");
             Generics(m.GetGenericParameters());
             foreach (var p in m.GetParameters().Select(Md.GetParameter).OrderBy(p => p.SequenceNumber))
-                Line($"Parameter {p.SequenceNumber} {N(p.Name)} {p.Attributes}{Constant(p.GetDefaultValue())} {AttributeText(p.GetCustomAttributes())}");
+                Line($"Parameter {p.SequenceNumber} {N(p.Name)} {p.Attributes}{Constant(p.GetDefaultValue())}{Marshalling(p.GetMarshallingDescriptor())} {AttributeText(p.GetCustomAttributes())}");
             Attributes(m.GetCustomAttributes());
             if (m.Attributes.HasFlag(MethodAttributes.PinvokeImpl))
             {
@@ -728,6 +770,8 @@ internal sealed class AssemblyImage
             var c = Md.GetConstant(h);
             return $" = {c.TypeCode} {Convert.ToHexString(Md.GetBlobBytes(c.Value))}";
         }
+
+        private string Marshalling(BlobHandle h) => h.IsNil ? "" : $" MarshalAs {Convert.ToHexString(Md.GetBlobBytes(h))}";
 
         private void Generics(GenericParameterHandleCollection parameters)
         {

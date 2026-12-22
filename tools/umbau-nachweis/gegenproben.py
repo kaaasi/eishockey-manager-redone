@@ -178,7 +178,7 @@ def probe_temp_zeile(stand, daten, ablage):
         if neu is not None:
             ersetzen(datei, INFO_ZEILE, neu)(s.quelle)
         s.bauen()
-        s.emtool("screens", daten.gamedata, s.ordner / name, "speichern-original")
+        s.emtool("screens", daten.gamedata_kopie, s.ordner / name, "speichern-original")
         return s.ordner / name / bild
 
     base = bilder("base", None)
@@ -189,7 +189,7 @@ def probe_temp_zeile(stand, daten, ablage):
                            ("1 Pixel rechts", INFO_ZEILE.replace("167 -", "168 -"), True),
                            ("1 Pixel tiefer", INFO_ZEILE.replace("/ 2, 77,", "/ 2, 78,"), True),
                            ("fehlt", "", True)):
-        befund = nachweis.bild_vergleichen(base, bilder(name, neu), nachweis.AUSNAHMEN[bild])
+        befund = nachweis.bild_vergleichen(base, bilder(name, neu), **nachweis.temp_ausnahme(daten, bild))
         bericht.append(f"{name}: {befund or 'kein Unterschied'}")
         if bool(befund) != rot:
             fehler.append(f"Mutation „{name}“ {'nicht rot' if rot else 'unerwartet rot'}")
