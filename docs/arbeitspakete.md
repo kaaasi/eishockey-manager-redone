@@ -218,6 +218,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Dateien:** `OriginalImport.Messages.cs`, Nachrichtenteil des Exports, `UI/Screen.cs`, `TransferScreen.cs` und belegte weitere
   Bildschirme außer `NationalSquadScreen.cs` (gehört `wm-kader`; Befund dort melden), Tests dazu.
 - **Abnahme:** je Punkt rot → grün; Rundreise der Nachrichten bytegleich; Liste der geprüften Bildschirme mit Ergebnis im PR.
+- **Status:** in Arbeit seit 22.12.2026 (Claude Code), Draft-PR auf `paket/p3-reste-34`.
 
 ### Spur `p5-schnitt` – Ordner und Dateien (Welle 2, vorläufig bis R34-E1)
 
