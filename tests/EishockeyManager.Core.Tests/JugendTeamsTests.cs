@@ -295,9 +295,10 @@ public class JugendTeamsTests
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem ersten
-    // Listenwechsel, der eine Liste vorfindet.
+    // Listenwechsel, der eine Liste vorfindet. Den Verlauf der letzten Saison bestimmt außerdem, dass der Listenwechsel den
+    // Ersatzverein eines Managervereins über den Vereinssatz der heutigen Liga zieht (Datei 0x49683–0x496EB).
     private const string ExpectedActive =
-        "0:Schueler:2/11/59;0:Jugend:2/11/65;0:Junioren:2/11/66;1:Schueler:2/6/63;1:Jugend:1/11/71;1:Junioren:1/11/73;2:Schueler:1/11/75;2:Jugend:1/6/79;2:Junioren:1/6/80;3:Schueler:1/6/82;3:Jugend:1/6/84;3:Junioren:1/6/85";
+        "0:Schueler:2/11/59;0:Jugend:2/11/65;0:Junioren:2/11/66;1:Schueler:2/6/63;1:Jugend:1/11/71;1:Junioren:1/11/73;2:Schueler:1/11/75;2:Jugend:1/6/79;2:Junioren:1/6/80;3:Schueler:1/6/83;3:Jugend:1/6/83;3:Junioren:1/6/84";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei

@@ -9,7 +9,11 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public sealed class HokImportScorerTests
 {
-    private const int Seed = 4711;
+    /// <summary>
+    /// Startwert, bei dem der Wurf des Listenwechsels nach dem Laden (Datei 0x54E65–0x54E7C) nicht trifft: Die Transferliste bleibt die
+    /// des Spielstands mit den drei Spielern (unter 1–12 wechselt sie bei 1, 3 und 9).
+    /// </summary>
+    private const int Seed = 2;
 
     /// <summary>
     /// [ORIGINAL] FILE85 (vor dem 1. Spieltag): Statistiken → Spieler zeigt im Original eine leere Scorerliste

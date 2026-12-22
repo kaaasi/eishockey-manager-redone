@@ -209,7 +209,10 @@ public class DebCupTests
         // Saat 6 statt 2 – die Werbebewertung zählt die Aufstiegsrunde nach ihrem letzten Termin nicht mehr (Werbeangebote mit
         // anderen Grenzen, anderer rand-Verlauf ab dem ersten Saisonende); bei 2 sperrt ein Stadionschaden die Sitzplätze des aktiven
         // Managers. Unter 2 und 4–12 scheitern 2, 4, 5 und 11.
-        var game = Create(6, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Saat 4 statt 6 – der Listenwechsel zieht den Ersatzverein über den Vereinssatz der heutigen Liga (Datei
+        // 0x49683–0x496EB), anderer rand-Verlauf; bei 6 sperrt ein Stadionschaden die Sitzplätze des aktiven Managers.
+        // Unter 1–12 scheitern 2, 6, 7, 8 und 12.
+        var game = Create(4, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

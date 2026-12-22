@@ -273,7 +273,7 @@ public class MarketPoolTests
 
         var game = TestGames.Create(5);
         var managed = game.ActiveManager.ClubIndex;
-        var league = managed / 12;
+        var league = (int)game.Clubs[managed].League!.Value;
         Assert.DoesNotContain(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
         Assert.Single(picks, p => p == picks[round]); // Vorbedingung: im Lauf nur einmal gezogen
         game.TransferMarket.Pool[picks[round] - 1].Club = managed;
@@ -282,6 +282,36 @@ public class MarketPoolTests
 
         Assert.Contains(draws.Entries, e => (e.Low, e.High) == (12 * league, 12 * league + 11)); // Ersatzverein gezogen
         Assert.Equal(round + 1 + TransferPoolRules.MarketSlots - (league + 1), Rounds(draws));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] 0x494EF samt 0x425B6, 0x42CB1, 0x4981E, 0x49D36 und random 0xC037 aus den Bytes von em.exe ausgeführt, rand =
+    /// 7919 · <paramref name="k"/>: Marktliste (Poolindizes), Durchgänge und rand danach. Die Liga des Ersatzvereins folgt dem
+    /// heutigen Vereinssatz (FILE84: Satz 8, FILE85: Satz 8, FILE21: Satz 5, je Bundesliga; FILE78: Satz 18, 2. Liga); das Land des
+    /// Bundestrainers (FILE18: Satz 54, FILE54: Satz 53, Modus „nur Weltkugel“) hat Vereinsfeld +0x16 = 6 und zählt wie ein Managerverein
+    /// mit Liga 2 (Datei 0x496AF–0x496B5).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("verlauf/file84/TAG04.HOK", 1, new[] { 20, 78, 61, 36, 83, 62, 186, 193, 160 }, 18, 0x43406FF1u)]
+    [InlineData("FILE21.HOK", 5, new[] { 65, 55, 43, 46, 174, 179, 140 }, 11, 0x7929741Au)]
+    [InlineData("FILE78.HOK", 9, new[] { 73, 70, 85, 69, 63, 134, 193 }, 11, 0xFE17CFB4u)]
+    [InlineData("FILE85.HOK", 8, new[] { 14, 17, 69, 35, 34, 60, 132, 192, 130, 146 }, 22, 0x45438AC9u)]
+    [InlineData("FILE18.HOK", 1, new[] { 11, 80, 189, 58, 67, 137, 125, 141 }, 14, 0x50E8C62Cu)]
+    [InlineData("FILE54.HOK", 1, new[] { 16, 80, 189, 57, 61, 42, 128, 133, 130 }, 18, 0x2BCB66EEu)]
+    public void ChangeList_WieEmExe(string file, int k, int[] list, int rounds, uint rand)
+    {
+        var game = GameState.ImportOriginal(
+            OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))),
+            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 5);
+        game.OriginalRandom.Restore(new OriginalRandomState((uint)(7919 * k), 1));
+        using var log = Draws.Record();
+        var market = game.TransferMarket;
+
+        market.ChangeList(game, game.OriginalRandom);
+
+        Assert.Equal(list, market.Listings.Select(l => market.Pool.ToList().FindIndex(s => s.Player == l.Player) + 1));
+        Assert.Equal(rounds, Rounds(log));
+        Assert.Equal(rand, game.OriginalRandom.Capture().Rand);
     }
 
     /// <summary>Durchgänge des Füllens: Züge random(0, 9) (Datei 0x49566–0x4956D).</summary>
