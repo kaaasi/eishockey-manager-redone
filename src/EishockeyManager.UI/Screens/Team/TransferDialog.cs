@@ -56,9 +56,9 @@ public sealed class TransferDialog
     private TransferDialog(DialogKind kind) => Kind = kind;
 
     public DialogKind Kind { get; }
-    public TransferListing? Listing { get; private init; }
-    public TransferBid? Bid { get; private init; }
-    public Player? Player { get; private init; }
+    public TransferListing? Listing { get; private set; }
+    public TransferBid? Bid { get; private set; }
+    public Player? Player { get; private set; }
 
     /// <summary>Gebotener Betrag (Kauf, Leihe).</summary>
     public long Amount { get; private set; }
@@ -100,7 +100,7 @@ public sealed class TransferDialog
     };
 
     /// <summary>Unaufgefordertes Angebot im Fenster (nur <see cref="DialogKind.Offer"/>).</summary>
-    public UnsolicitedOffer? Offer { get; private init; }
+    public UnsolicitedOffer? Offer { get; private set; }
 
     /// <summary>
     /// Frage nach dem Sponsorzuschuss nach einem Kauf vom Computermarkt. [ORIGINAL] Datei 0x063BE: Frage 0x4C246 mit den Zeilen
@@ -115,7 +115,7 @@ public sealed class TransferDialog
     };
 
     /// <summary>Angebotener Sponsorzuschuss (nur <see cref="DialogKind.Subsidy"/>).</summary>
-    public SponsorSubsidyOffer? Subsidy { get; private init; }
+    public SponsorSubsidyOffer? Subsidy { get; private set; }
 
     /// <summary>
     /// Frage an den verkaufenden Manager (A258). [ORIGINAL] Datei 0x47655–0x47743: „Nehmen Sie das
@@ -131,10 +131,27 @@ public sealed class TransferDialog
     };
 
     /// <summary>Offene Frage an den Verkäufer (nur <see cref="DialogKind.Seller"/>).</summary>
-    public SellerQuestion? Question { get; private init; }
+    public SellerQuestion? Question { get; private set; }
 
     /// <summary>Rückfrage zur Talentsuche mit dem Preis (<see cref="GameState.TalentSearchPrice"/>, gewürfelt Datei 0x3EEAB).</summary>
     public static TransferDialog ForTalent(long price) => new(DialogKind.Talent) { Price = price };
+
+    /// <summary>
+    /// [REMAKE] Verweise nach einem Rücksprung der Session im neuen Spielstand auflösen (<see cref="TransferReferences"/>); Betrag und
+    /// laufende Eingabe bleiben. False, wenn es Spieler, Markt-Platz oder Angebot dort nicht gibt: Das Fenster ist dann hinfällig.
+    /// </summary>
+    internal bool Reattach(GameState game)
+    {
+        var (listing, bid, player, offer, subsidy, question) = (Listing, Bid, Player, Offer, Subsidy, Question);
+        Listing = listing is null ? null : game.Find(listing);
+        Bid = bid is null ? null : game.Find(bid);
+        Player = player is null ? null : game.FindPlayer(player.Id);
+        Offer = offer is null ? null : game.Find(offer);
+        Subsidy = subsidy is null ? null : game.Find(subsidy);
+        Question = question is null ? null : game.Find(question);
+        return (listing is null || Listing is not null) && (bid is null || Bid is not null) && (player is null || Player is not null)
+            && (offer is null || Offer is not null) && (subsidy is null || Subsidy is not null) && (question is null || Question is not null);
+    }
 
     private string ConfirmText => Kind switch
     {

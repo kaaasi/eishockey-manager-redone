@@ -137,8 +137,6 @@ public static class HokCompareClasses
             "FinanceBook._current", "FinanceBook._previous", "Stadium._offended",
             "TrainingPlan.PriceTierSet", "TrainingPlan._priceTier",
             "Message.Amount", "Message.Borrower", "Message.Contract", "Message.Done",
-            // Datumswurf der Nachricht: im HOK nur als Datumszeile im Text (verglichen über Message.Lines), der Import setzt 0.
-            "Message.DateBack",
             "Club.ReferenceRating", "Tactics.Goalie",
             "Player.Caps", "Player.Id", "Player.SuspendedGames",
             "PlayerLoan.ContractYears", "PlayerLoan.Insured", "PlayerLoan.MonthlySalary", "PlayerLoan.Origin",
@@ -205,7 +203,7 @@ public static class HokCompareClasses
         Set(Random, "Stock.Price");
 
         // ---- Nachrichten -------------------------------------------------------------------------------------------
-        Set(Random, "Message.Day", "Message.DaysLeft", "Message.Kind", "Message.Lines", "Message.Player", "Message.Season");
+        Set(Random, "Message.DateBack", "Message.Day", "Message.DaysLeft", "Message.Kind", "Message.Lines", "Message.Player", "Message.Season");
 
         // ---- Vereine, Teamwerte, Taktik, Aufstellung ---------------------------------------------------------------
         Set(Exact, "Club.Index", "Club.LogoGraphic", "Club.Name", "Club.Strength", "Club.Tactics", "Club._autoLineup",

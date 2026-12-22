@@ -61,8 +61,13 @@ Rückfallpunkt in ihm liefe. Deshalb:
    beendet den Tag.
 
 Wirft eine Aktion eines Eingriffsbildschirms selbst (Aufstellung, Taktik) ohne `Act`, bricht der Host den Tag ab:
-`ScreenHost.Update` fängt jede Ausnahme des Bildschirms, ruft `LiveRun.Abort` für einen wartenden Tag (`GameSession.CurrentLive`)
-und wirft weiter (Beleg: `HostAbbruchTests`).
+`ScreenHost.Update` und `ScreenHost.Draw` fangen jede Ausnahme des Bildschirms, rufen `LiveRun.Abort` für einen wartenden Tag
+(`GameSession.CurrentLive`) und werfen weiter (Beleg: `HostAbbruchTests`).
+
+Außerhalb des Live-Tags kann ein Bildschirm nach einem Rücksprung offen bleiben. Hält er Verweise in den Spielstand über mehrere
+Bilder und gibt sie in eine Aktion, löst er sie neu auf: beim Zugriff über die ID (`ContractsScreen.Resolve`) oder beim Wechsel von
+`GameView.Version` (`TransferScreen`, `TransferReferences`). „Dasselbe Spiel“ vergleicht `ScreenHost.GameKey`, nicht das Objekt
+`GameState`. Jedes Feld mit einem Verweis in den Spielkern steht mit Begründung in `RuecksprungVerweiseTests.KnownFields`.
 
 ## Geteilte Bausteine
 

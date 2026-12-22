@@ -775,14 +775,14 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Message.Amount` | U | `D294` | Kreditwunsch: Feld im Satz nicht belegt; 0 |
 | `Message.Borrower` | U | `D294` | Kreditwunsch: nicht belegt |
 | `Message.Contract` | N | – | null (nur Spielstände vor Schema 7) |
-| `Message.DateBack` | B | `D294+3` | Datumswurf random(0, 3) (0x4B2F6): im Satz nur als Datumszeile am Textanfang; der Import setzt 0 `[APPROX]`, die Zeile bleibt in `Lines` (Schema 74) |
-| `Message.Day` | A | `D294+1` | Sortierschlüssel im Satz (min(0x3B7, 255), FinanceInbox) − 1 (FILE20: 217, 221) |
+| `Message.DateBack` | B | `D294+3` | Datumswurf random(0, 3) (0x4B2F6): im Satz als Datumszeile am Textanfang; `Day` − Tag der Datumszeile (Schema 74) |
+| `Message.Day` | A | `D294+1` | Sortierschlüssel im Satz (min(0x3B7, 255), FinanceInbox) − 1 (FILE20: 217, 221); bei Schlüssel 255 der Tag der Datumszeile (FILE85: 23. Juni) |
 | `Message.DaysLeft` | B | `D294+0` | oberes Halbbyte von +0 |
 | `Message.Done` | U | `D294` | false |
 | `Message.Kind` | A | `D294+0` | Art Bit 3 (ohne Spieler) / Angebot mit Spieler |
-| `Message.Lines` | B | `D294+3` | Text im Satz, nullterminiert, Zeilen durch „^“ getrennt (FILE20/FILE48: Datum, Kopf, Spieler) |
+| `Message.Lines` | B | `D294+3` | Text im Satz, nullterminiert, Zeilen durch „^“ getrennt (FILE20/FILE48: Datum, Kopf, Spieler), ohne die Datumszeile |
 | `Message.Player` | B | `D294+2` | Poolspieler (Pool +0x1E = offene Meldung) |
-| `Message.Season` | A | `03BD` | laufende Saison |
+| `Message.Season` | A | `D294+3` | Saison der Datumszeile; ohne Datumszeile die laufende (`03BD`) |
 
 ### Vereine, Teamwerte, Taktik, Aufstellung
 

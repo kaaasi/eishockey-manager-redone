@@ -9,8 +9,8 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// </summary>
 internal static class TeamManagerSessionProbe
 {
-    /// <summary>Synthetischer Spielstand: Manager A (Verein 2) und, falls gewünscht, B (Verein 5).</summary>
-    public static GameState NewGame(int seed = 7, int managers = 2)
+    /// <summary>Synthetischer Spielstand: Manager A (Verein 2) und, falls gewünscht, B (Verein 5); auf Wunsch im Modus „nur Weltkugel“.</summary>
+    public static GameState NewGame(int seed = 7, int managers = 2, bool worldOnly = false)
     {
         var data = new byte[Formats.ClubDatabase.FileLength];
         for (var i = 0; i < Formats.ClubDatabase.ClubsWithSquad; i++)
@@ -22,6 +22,8 @@ internal static class TeamManagerSessionProbe
         setup.Managers.Add(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 2 });
         if (managers > 1)
             setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 5 });
+        if (worldOnly)
+            setup.ToggleClubCompetitions();
         return Core.NewGame.Create(Formats.ClubDatabase.Parse(data), setup, seed);
     }
 

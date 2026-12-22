@@ -124,7 +124,7 @@ public class MessageStoreTests
         Assert.DoesNotContain(offerQ, game.Inbox(a));
     }
 
-    /// <summary>Tageslauf sortiert nach Saison und Tag (Datei 0x4B127, Schlüssel +1); gleiche Schlüssel behalten ihre Reihenfolge.</summary>
+    /// <summary>Tageslauf sortiert nach dem Tag (Datei 0x4B127, Schlüssel +1); gleiche Schlüssel behalten ihre Reihenfolge.</summary>
     [Fact]
     public void DailyRun_SortsByDay_Stable()
     {
@@ -137,6 +137,21 @@ public class MessageStoreTests
 
         Day(game);
         Assert.Equal([early1, early2, late], inbox);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Der Schlüssel +1 kennt keine Saison (Datei 0x4B184–0x4B191): Eine Meldung aus dem April bleibt nach dem Saisonwechsel
+    /// vor denen vom September (Verlauf FILE84 TAG02: Schlüssel 217 in Satz 0, Schlüssel 4 ab Satz 2). Ab Tageszähler 255 ist der
+    /// Schlüssel gleich (Datei 0x4B581–0x4B587), die Reihenfolge bleibt.
+    /// </summary>
+    [Fact]
+    public void Sort_IgnoresSeason_AndCapsKey()
+    {
+        static Message Make(int season, int day) => new() { Kind = MessageKind.Info, Day = day, Season = season, Lines = [$"{day}"] };
+        var (april, september, summer, capped) = (Make(1993, 216), Make(1994, 3), Make(1993, 286), Make(1993, 254));
+        List<Message> inbox = [april, september, summer, capped];
+        GameState.SortInbox(inbox);
+        Assert.Equal([september, april, summer, capped], inbox);
     }
 
     /// <summary>

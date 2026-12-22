@@ -29,7 +29,8 @@ public sealed class Message
     /// Tage, um die das Datum der Nachricht vor dem Tag ihrer Erstellung liegt (0–3). [ORIGINAL] 0x4B2F6 zieht <c>random(0, 3)</c>
     /// (Datei 0x4B33E), zieht den Wert vom Monatstag DGROUP 0x5A20 ab und geht bei einem Tag unter 1 in den Vormonat (Monatslängen
     /// DGROUP 0x393, Februar 28; Datei 0x4B345–0x4B393); der Text beginnt mit diesem Datum (Datei 0x4B393–0x4B427). Der
-    /// Sortierschlüssel bleibt der Tageszähler (<see cref="Day"/>).
+    /// Sortierschlüssel bleibt der Tageszähler (<see cref="Day"/>). Größer als 3 nur nach dem Import, wenn der Schlüssel im Satz bei
+    /// 255 abgeschnitten ist und das Datum Anfang September liegt (<see cref="OriginalImport.ReadMessage"/>).
     /// </summary>
     public int DateBack { get; internal set; }
 
@@ -232,13 +233,14 @@ public sealed partial class GameState
     /// <summary>
     /// [ORIGINAL] Datei 0x4B127 (Aufruf Datei 0x54EA9, Tageslauf): Sortierung nach dem Schlüssel <c>+1</c> = (Vorrang &lt;&lt; 8) |
     /// min(Tageszähler DGROUP 0x3B7, 255), absteigend. Das Remake führt den Posteingang mit der neuesten Nachricht zuletzt (Anzeige
-    /// kehrt um); der Schlüssel ist daher aufsteigend nach (Saison, Tag). [APPROX] Vorrang 0 (Aufrufer 0x7169/0x26F20 nicht
-    /// ausgewertet); die Saison gehört dazu, weil das Remake den Tageszähler nicht zurücksetzt und Nachrichten saisonübergreifend liegen.
+    /// kehrt um); der Schlüssel ist daher aufsteigend. Die Saison gehört nicht dazu: Nach dem Saisonwechsel steht eine Meldung vom
+    /// April (Schlüssel 217) weiter vor denen vom September (Schlüssel 4; Verlauf FILE84 TAG02, Satz 0 und Satz 2 ff.).
+    /// [APPROX] Vorrang 0 (Aufrufer 0x7169/0x26F20 nicht ausgewertet).
     /// Die Sortierung ist stabil: gleiche Schlüssel behalten ihre Reihenfolge.
     /// </summary>
     internal static void SortInbox(List<Message> inbox)
     {
-        var sorted = inbox.OrderBy(m => m.Season).ThenBy(m => Math.Min(m.Day, 255)).ToList();
+        var sorted = inbox.OrderBy(m => Math.Min(m.Day + 1, 255)).ToList();
         for (var i = 0; i < sorted.Count; i++)
             inbox[i] = sorted[i];
     }

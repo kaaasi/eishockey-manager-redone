@@ -63,4 +63,26 @@ public class PosteingangDatumTests
         if (back != 0)
             Assert.NotEqual(Expected(d, day, game.Season), DateInk(s));
     }
+
+    /// <summary>
+    /// Meldung der Vorsaison nach dem Saisonwechsel: das Jahr gehört zur Saison der Nachricht, nicht zur laufenden. [ORIGINAL] Das Datum
+    /// steht fest im Text (Verlauf FILE84 TAG01, 10.09.1994: „13. April 1994“).
+    /// </summary>
+    [GameDataFact]
+    public void Posteingang_MeldungDerVorsaison_ZeigtIhrJahr()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Game;
+        var inbox = game.Finance(game.ActiveManager).Inbox;
+        inbox.Clear();
+        var season = game.Season - 1;
+        inbox.Add(new Message { Kind = MessageKind.Info, Day = 216, DateBack = 1, Season = season, Lines = ["Der Stadion-Ausbau (Kino)", "ist abgeschlossen."] });
+
+        var s = new Surface();
+        new InboxScreen(d.Host, new Screens.MainMenuScreen(d.Host)).Draw(s, d.Host.View);
+
+        Assert.Equal(Expected(d, 215, season), DateInk(s));
+        Assert.NotEqual(Expected(d, 215, game.Season), DateInk(s));
+    }
 }

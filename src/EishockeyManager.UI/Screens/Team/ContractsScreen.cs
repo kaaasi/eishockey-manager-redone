@@ -206,16 +206,18 @@ public sealed class ContractsScreen : Screen
     {
         while (_dialog is null && !_message.Visible && _renewals!.TryDequeue(out var next))
         {
-            if (!GameState.IsRenewalPending(next.Player))
+            // Der Spieler der Warteschlange kann zu einem Stand vor einem Rücksprung gehören.
+            var player = Resolve(Host.View.Game, next.Player);
+            if (!GameState.IsRenewalPending(player))
                 continue;
             actions.Do(game => game.SwitchToRenewalManager(next.Manager)); // Ablauf der Verhandlungen, nicht Öffnen
             if (_picture is null || _departed || _pictureManager != next.Manager)
                 TakePicture(next.Manager);
-            var row = _picture!.Select(r => r.Player).ToList().IndexOf(next.Player);
+            var row = _picture!.Select(r => r.Player.Id).ToList().IndexOf(player.Id);
             if (row < 0)
                 continue;
-            _renewal = next;
-            Open(next.Player, row);
+            _renewal = (next.Manager, player);
+            Open(player, row);
         }
     }
 

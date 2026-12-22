@@ -49,8 +49,11 @@ public sealed class SaveContext
     /// </summary>
     internal int AutoSaveCounter { get; set; } = AutoSave.InitialCounter;
 
-    /// <summary>Letzter gezählter Zug (Spiel, Saison, Tag, Manager), damit die Rückkehr aus einer Kachel nicht zählt.</summary>
-    internal (GameState Game, int Season, int Day, int Manager)? LastTurn { get; set; }
+    /// <summary>
+    /// Letzter gezählter Zug (Spiel nach <see cref="ScreenHost.GameKey"/>, Saison, Tag, Manager), damit die Rückkehr aus einer Kachel
+    /// nicht zählt, auch nicht nach einem Rücksprung der Session.
+    /// </summary>
+    internal ((GameSession? Session, int Replacements) Game, int Season, int Day, int Manager)? LastTurn { get; set; }
 
     /// <summary>Meldung des letzten gescheiterten automatischen Speicherns (für Tests); <c>null</c> = kein Fehler.</summary>
     public string? LastAutoSaveError { get; internal set; }

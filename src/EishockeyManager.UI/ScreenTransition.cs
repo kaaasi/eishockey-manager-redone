@@ -69,7 +69,7 @@ public sealed class ScreenTransition
     /// </summary>
     public void Observe(ScreenHost host, TimeSpan now)
     {
-        var current = (host.Session, host.Session?.Replacements ?? 0);
+        var current = host.GameKey;
         if (host.View.GameOrNull is not null && current != _lastGame)
             PageFlip = _last is not Screens.SaveLoad.SaveLoadScreen;
         _lastGame = current;

@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// 0x54F39–0x54F5D) setzen nur +0 bis +2 auf 0, der Text dahinter bleibt; vor dem Menü ordnet 0x4B127 (Aufruf Datei 0x54EA9) die
 /// Sätze durch Tauschen ganzer Sätze. Das Remake hält je Manager einen Posteingang; für den Export führt es dazu die Sätze des
 /// importierten Stands weiter (<see cref="WriteMessageSlots"/>), ohne eigenes Feld: Die Nachricht eines Satzes findet es über
-/// Manager, Tag und Text. Solange die Posteingänge dem Abdruck des Imports gleichen, schreibt
+/// Manager, Tag, Datum und Text. Solange die Posteingänge dem Abdruck des Imports gleichen, schreibt
 /// der Export den Block unverändert.
 /// </remarks>
 public sealed partial class GameState
@@ -27,7 +27,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Offene Nachricht zu jedem belegten Satz des importierten Blocks: gleicher Manager, Tag und Text (wie <c>ApplyMessages</c>
+    /// Offene Nachricht zu jedem belegten Satz des importierten Blocks: gleicher Manager, Tag, Datum und Text (wie <c>ApplyMessages</c>
     /// sie übernimmt), jede höchstens einmal; null, wenn der Satz frei ist oder seine Nachricht nicht mehr offen.
     /// </summary>
     private Message?[] ImportedMessageSlots(byte[] residue, List<(int Manager, Message Message)> open)
@@ -39,9 +39,8 @@ public sealed partial class GameState
             var m = r[0] & 7;
             if (r[0] == 0 || m >= Managers.Count)
                 continue;
-            var day = Math.Max(0, r[1] - 1);
-            var lines = OriginalImport.MessageLines(r);
-            slots[k] = open.Where(o => o.Manager == m && o.Message.Day == day && o.Message.Lines.SequenceEqual(lines))
+            var stored = OriginalImport.ReadMessage(r);
+            slots[k] = open.Where(o => o.Manager == m && stored.Matches(o.Message))
                 .Select(o => o.Message).FirstOrDefault(x => !slots.Any(s => ReferenceEquals(s, x)));
         }
         return slots;
@@ -92,11 +91,7 @@ public sealed partial class GameState
                 break;
             var r = bytes.AsSpan(free * length, length);
             WriteMessageHeader(r, m, message, indexOf);
-            var text = OriginalSaveWriter.Encode(
-                SeasonCalendar.FormatShort(message.DateDay, message.Season) + "^" + string.Join("^", message.Lines) + "^");
-            var n = Math.Min(text.Length, length - 4);
-            text.AsSpan(0, n).CopyTo(r[3..]);
-            r[3 + n] = 0;
+            WriteMessageText(r, message);
             slots[free] = message;
         }
 
@@ -121,6 +116,19 @@ public sealed partial class GameState
                 pool[OriginalSaveGame.PoolRecordLength * r[2] + 0x1E] = (byte)(k + 1);
         }
         return true;
+    }
+
+    /// <summary>
+    /// Text eines Satzes ab +3 mit Nullbyte. [ORIGINAL] „Datum^Zeile^…^“: 0x4B2F6 stellt das Datum mit „^“ voran (Datei
+    /// 0x4B393–0x4B427), die Vorlagen enden mit „^“ (alle Sätze der Original-Stände); Umkehrung von <see cref="OriginalImport.ReadMessage"/>.
+    /// </summary>
+    private static void WriteMessageText(Span<byte> r, Message message)
+    {
+        var text = OriginalSaveWriter.Encode( // Ö = 0x99 wie FILE44
+            string.Join("^", message.Lines.Prepend(SeasonCalendar.FormatShort(message.DateDay, message.Season))) + "^");
+        var n = Math.Min(text.Length, OriginalImport.MessageRecordLength - 4);
+        text.AsSpan(0, n).CopyTo(r[3..]);
+        r[3 + n] = 0;
     }
 
     /// <summary>Kopf eines Satzes: +0 Manager, Bit 3 ohne Spieler, Restlaufzeit; +1 Schlüssel (Tag + 1); +2 Poolspieler.</summary>
