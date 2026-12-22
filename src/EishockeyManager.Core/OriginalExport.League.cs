@@ -217,7 +217,6 @@ public sealed partial class GameState
         WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (GameState.PairsResidue.cs)
 
         WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (GameState.TableResidue.cs)
-        WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.
         foreach (var club in Clubs.Where(c => slotOf[c.Index] < OriginalImport.TeamSlots))
         {
@@ -226,8 +225,8 @@ public sealed partial class GameState
             var balance = balances.GetValueOrDefault(club.Index, "");
             var text = balance.PadLeft(LeagueTable.BalanceLength, '-');
             var raw = GameText.Encode(text);
-            // [ORIGINAL] Länder: Bilanz der WM-Gruppe (FILE20, FILE48: „nNnSN“), die das Remake nicht führt; der Rest des Satzes bleibt
-            // (GameState.TableResidue.cs).
+            // [ORIGINAL] Länder: Bilanz der letzten WM-Gruppe (FILE20, FILE48: „nNnSN“) aus dem Rest des Satzes (GameState.TableResidue.cs),
+            // die der laufenden WM aus WorldCup.ExportTables unten.
             if (balances.ContainsKey(club.Index) || !TransferMarket.IsNationalTeam(club) || !_tableResidue.ContainsKey(club.Index))
                 raw.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x04));
             // [ORIGINAL] Sicherung der Bilanz: im ersten Jahr nur bei Ligavereinen, nach dem ersten Saisonwechsel in allen 64 Sätzen
@@ -246,6 +245,7 @@ public sealed partial class GameState
             }
             OriginalExport.Write16(table, OriginalImport.TableField(0x82A1, slot), club.LeaguePenaltyMinutes);
         }
+        WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
     }
 }
 

@@ -609,7 +609,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._messageResiduePrint` | A | `D294` | Abdruck der Posteingänge nach dem Import zu `_messageResidue` |
 | `GameState._importedPlaceListPlayed` | A | `07A9` | Gespielte Spieltage je Liga beim Import: die Platzliste `_importedPlaceList` gilt nach ihnen, die Tabelle sortiert danach weiter (FILE31) |
 | `GameState._recordOpponentFill` | B | `AB7B+0xF94` | Gegnerbytes der Rekorde aus dem importierten Stand (Füllwert des Spielstarts, Gegner früherer Rekorde); der Export schreibt sie unter die Rekorde (`GameState.RecordOpponentFill.cs`, Schema 72) |
-| `GameState._nationRecordResidue` | B | `far:9657+0x26` (Sätze der Länder; „nur Weltkugel“: Managerverein) | Felder vom letzten Länderspiel +0x26–0x3A ohne Logo (Automatik-Zeile 0x8365, Spielende) je Land aus dem importierten Stand (`GameState.NationRecordResidue.cs`, Schema 72) |
+| `GameState._nationRecordResidue` | B | `far:9657+0x26` („nur Weltkugel“: Satz des Managervereins) | Felder +0x26–0x3A ohne Logo im Satz mit dem Namen des Landes (`GameState.NationRecordResidue.cs`, Schema 72); die Sätze der Länder liest `ApplyNationFields` wie die der Vereine in die Taktik des Landes |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `GameState.SquadResidue.cs`, Schema 72) |
 | `GameState._scorerRegister` | N | – | Merker [0xE2A7] des Torschützen 0x541D9 (`MatchEngine.ScorerRegister.cs`); nicht im Spielstand, nach dem Programmstart 0; Import 0 (Schema 73) |
@@ -619,7 +619,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._stocks` | B | `D0F4`, `01FD`, `A891`, `A895` | Zeilen `Stock` |
 | `GameState._teamRecordOpponents` | B | `AB7B+0xF94` | DGROUP 0xBB0F + 8 · Verein + Art (64 Vereine) |
 | `GameState._teamRecords` | B | `AB7B+0x1194` | DGROUP 0xBD0F + 0x10 · Verein + 2 · Art |
-| `GameState._vacantNationalTactics` | A | `far:9657+0x26`, `A6FB+5`, `CAE9` (+0x30 · 5) | ohne Bundestrainer: Modi und Werte des Satzes 5, Anzeige „AUTOM.“ aus dem Vereinssatz des Landes (+0x26–0x2B, +0x35–0x3A) |
+| `GameState._vacantNationalTactics` | A | `far:9657+0x26`, `A6FB+5`, `CAE9` (+0x30 · 5) | ohne Bundestrainer: Modi und Werte des Satzes 5, Felder vom letzten Länderspiel aus dem Vereinssatz des Landes (+0x26–0x3A) |
 | `GameState._worldCupRankings` | B | `8257` | WM-Platzfolge je Land: Bytes DGROUP 0x828B + 0x50 · Satz 52–63 (= Platzfelder), 0 beendet, Plätze 1–8, sonst 11 (Datei 0x3B22F, Schreiber 0x311CF); `[APPROX]` Folge der Plätze 11 nach Satzplatz |
 | `GameState._worldCupLastPenaltyCoachDay` | N | – | 0: Merker des Remakes, ob die letzte Strafe eines WM-Tags das Land des Bundestrainers traf (DGROUP 0xA70E nach den Spielen, Datei 0x35AB8; A498, Schema 57) |
 | `GameState._worldCupOptionBackup` | A | `021D+15` | DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ während der WM des Bundestrainers (Spur `zusehen` Teil 2, Schema 52; Datei 0x5541F/0x5575A). Import (Spur `zusehen-rest`, A834, `OriginalImport.ManagerAreas.cs`): mit Amt des Bundestrainers der Wert, sonst null (Sicherung im Remake nur während des Amts); das Byte selbst schreibt der Export aus `GameState._worldCupOptionSaved` |
@@ -836,8 +836,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Tactics._matchAttackLineMinutes` | B | `far:9657+0x31` | Minuten der Sturmreihe auf dem Eis am Spielende (wie 0x2F; Schema 71) |
 | `Tactics._matchSkaters` | B | `far:9657+0x32` | Feldspieler auf dem Eis am Spielende (0x8365 setzt 5, Datei 0x84C2; Schema 71); 0 vor dem ersten Spiel |
 | `Tactics._matchPenaltyBox` | B | `far:9657+0x33` | Strafbank am Spielende (`PenaltyBox.State`; 0x8365 setzt 0, Datei 0x84CC; Schema 71) |
-| `Tactics._shownAutoAttack` | A | `far:9657+0x35` | nur Nationalteam: Vereinssatz +0x35–0x3A |
-| `Tactics._shownAutoEffort` | A | `far:9657+0x26` | nur Nationalteam: Vereinssatz +0x26–0x2B |
+| `Tactics._shownAutoAttack` | A | `far:9657+0x35` | Vereinssatz +0x35–0x3A (Vereine und Länder) |
+| `Tactics._shownAutoEffort` | A | `far:9657+0x26` | Vereinssatz +0x2D (Grundwert) und +0x27–0x2B (Vereine und Länder) |
 | `Lineup._defenders` | A | `5DC3+0x15` | Reihe 1–3 ohne Sturm-Bit, Nationalteam Satz 5 |
 | `Lineup._forwards` | A | `5DC3+0x15` | Reihe 1–3 mit Bit 0x80 |
 | `Lineup._sixthSkater` | A | `5DC3+0x15` | Sechster Feldspielerplatz: dritter Spieler der Abwehrhälfte in Reihe 1 (+0x15 = 1), auch der Feldspieler im Tor (A672, Datei 0x42718–0x42777); Gitter Datei 0x40478–0x404D7, Spur `feldspieler-sechs` (#939, Schema 63, vorher `_goalieStandIn` U) |
