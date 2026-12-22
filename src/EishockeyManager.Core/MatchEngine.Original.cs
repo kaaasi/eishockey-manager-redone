@@ -50,7 +50,9 @@ public static class OriginalMatch
     /// <list type="bullet">
     /// <item>Grundwerte = Teamwert + 4 − 4 · Reihe (Reihe 0–2) für Kondition (Vereinsfeld 0x18/0x19), Technik (0x1A/0x1B), Form (0x1C/0x1D).</item>
     /// <item>Überzahl/Unterzahl <paramref name="skaterAdvantage"/> (eigene minus gegnerische Feldspieler): Abwehr in
-    ///   Unterzahl Technik &gt;&gt; Unterzahl; Sturm in Überzahl Technik + (Technik &gt;&gt; (3 − Überzahl)).</item>
+    ///   Unterzahl Technik &gt;&gt; Unterzahl; Sturm in Überzahl Technik + (Technik &gt;&gt; (3 − Überzahl)). Ab vier
+    ///   Feldspielern Überzahl ist die Schiebezahl negativ (Datei 0x098A3–0x098AD, <c>sar ax,cl</c> mit cl = 0xFF, der Prozessor nimmt
+    ///   nur 5 Bit = 31): kein Zuschlag (Verlauf FILE84 Tag 6, Minute 5: ein Feldspieler gegen fünf).</item>
     /// <item>Technik · (Energie der Reihe / 4 + 75) / 100 (Vereinsfeld 0x1E + 4 · Teil + Reihe; ohne Spiel 100 %).</item>
     /// <item>Im Spiel: Kondition − (100 − Einsatz · Kondition / 100) / 4 (Einsatz = Vereinsfeld 0x26).</item>
     /// <item>Alle drei Werte auf 0 … 100 begrenzt (0x14CF:0x52).</item>
@@ -65,7 +67,7 @@ public static class OriginalMatch
             if (!attack && skaterAdvantage < 0)
                 t >>= Math.Min(15, -skaterAdvantage);
             if (attack && skaterAdvantage > 0)
-                t += t >> Math.Max(0, 3 - skaterAdvantage);
+                t += t >> ((3 - skaterAdvantage) & 31);
         }
         var energyFactor = inMatch ? (lineEnergy >> 2) + 75 : 100;
         t = t * energyFactor / 100;
