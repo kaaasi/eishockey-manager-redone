@@ -348,13 +348,16 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   erfüllen 1, 2 und 8 die Plausibilitätsprüfung passiv und aktiv.
     // - Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); Sollwert aktiv neu, passiv
     //   unverändert.
-    [InlineData(false, "9D565CB03CD40956")]
-    [InlineData(true, "59C965A23960E7E6")]
+    // - Neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), Sturm mit vier Feldspielern Überzahl ohne Zuschlag (Datei
+    //   0x098A3); anderer Zufallsverlauf ab dem ersten Listenwechsel. Sollwerte neu und Saat 3 statt 1: bei 1 liegen die Vorlagen
+    //   im passiven Lauf über den Spielertoren; unter 1–8 erfüllen 2, 3, 5, 6 und 8 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "32001CFC8E8CED54")]
+    [InlineData(true, "B5D8A9268B32CDB8")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 3);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,

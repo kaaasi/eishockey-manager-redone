@@ -199,5 +199,5 @@ public sealed class LiveSessionUmbauTests
     /// mit und wird mit Beleg neu gesetzt; ein Umbau ohne Verhaltensänderung lässt ihn
     /// stehen.
     /// </summary>
-    private const string Sollabdruck = "623349D4D244AE28";
+    private const string Sollabdruck = "2185D30D77AC4BB9";
 }

@@ -230,12 +230,12 @@ public class A1050KaderlaufTests
     /// angekündigtem Ruhestand mehr im Kader, kein Spieler zweimal im Pool und kein Angebot ist offen.
     /// </summary>
     [Theory]
-    // Saaten 5 und 6: Bei manchen Saaten steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt (Zufallsverlauf, u. a.
+    // Saaten 3 und 5: Bei manchen Saaten steht ein frei gewordener Platz nach dem Saisonwechsel auf dem Markt (Zufallsverlauf, u. a.
     // Länder- und Ligamischung am Saisonwechsel aus lrandom, Datei 0x35EDD; Verlängerung bis zum ersten Tor, Datei 0x383DF; Faktor
-    // der Gehaltsforderung je WM-Tag, Datei 0x555A3 → 0x44E3F; Werbebewertung 0x3FB47). Unter 1–16 trifft das 4 und 7. Die Probe
-    // hängt an der Saat.
+    // der Gehaltsforderung je WM-Tag, Datei 0x555A3 → 0x44E3F; Werbebewertung 0x3FB47; Markt-Platz nach Spielerart, Datei 0x42D55).
+    // Unter 1–8 trifft das 2 und 6. Die Probe hängt an der Saat.
+    [InlineData(3)]
     [InlineData(5)]
-    [InlineData(6)]
     public void FourSeasonChanges_PassiveAndActive(int seed)
     {
         var game = Create(seed, 5, 6);

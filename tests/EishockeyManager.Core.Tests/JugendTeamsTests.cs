@@ -294,8 +294,10 @@ public class JugendTeamsTests
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem ersten
+    // Listenwechsel, der eine Liste vorfindet.
     private const string ExpectedActive =
-        "0:Schueler:2/12/58;0:Jugend:2/11/60;0:Junioren:2/11/67;1:Schueler:2/6/68;1:Jugend:1/11/70;1:Junioren:2/6/74;2:Schueler:1/11/78;2:Jugend:1/6/76;2:Junioren:1/11/78;3:Schueler:1/6/80;3:Jugend:1/6/80;3:Junioren:1/6/82";
+        "0:Schueler:2/11/59;0:Jugend:2/11/65;0:Junioren:2/11/66;1:Schueler:2/6/63;1:Jugend:1/11/71;1:Junioren:1/11/73;2:Schueler:1/11/75;2:Jugend:1/6/79;2:Junioren:1/6/80;3:Schueler:1/6/82;3:Jugend:1/6/84;3:Junioren:1/6/85";
     // Für den passiven Manager gelten dieselben Ursachen wie beim aktiven Sollwert (siehe dort), die Richtung (≤ −15) wird
     // getrennt geprüft. Zusätzlich wirken:
     // - Der passive Bundesligist wird Bundestrainer; nach der Ernennung läuft die WM ohne kleine Wanderung (WM-Schleife Datei
@@ -329,6 +331,8 @@ public class JugendTeamsTests
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem ersten
+    // Listenwechsel, der eine Liste vorfindet.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/64;0:Jugend:1/6/68;0:Junioren:2/2/69;1:Schueler:3/2/59;1:Jugend:2/2/59;1:Junioren:3/2/57;2:Schueler:3/6/48;2:Jugend:2/6/53;2:Junioren:3/6/50;3:Schueler:3/6/47;3:Jugend:3/2/44;3:Junioren:3/6/43";
+        "0:Schueler:2/2/73;0:Jugend:2/2/68;0:Junioren:1/6/66;1:Schueler:2/6/57;1:Jugend:2/6/58;1:Junioren:2/2/56;2:Schueler:3/2/47;2:Jugend:3/2/46;2:Junioren:3/2/46;3:Schueler:3/6/42;3:Jugend:3/6/41;3:Junioren:3/6/41";
 }
