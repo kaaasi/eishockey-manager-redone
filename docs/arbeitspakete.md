@@ -20,14 +20,14 @@ allein; sein Konzept entsteht schon in Welle 1.
 
 **Ausgangslage (Base `main` `aa3787e`):**
 
-- `src/EishockeyManager.Core`: 214 Dateien, rund 37.000 Zeilen, **ein** Ordner, **ein** Namensraum. `GameState` ist auf 126 Dateien
-  verteilt; 76 Dateien haben weniger als 60 Zeilen, die größte (`Transfer.Pool.cs`) 1.025.
+- `src/EishockeyManager.Core`: 214 Dateien, rund 37.000 Zeilen, **ein** Ordner, **ein** Namensraum. `GameState` ist auf 119 Dateien
+  verteilt (126 Deklarationen); 76 Dateien haben weniger als 60 Zeilen, die größte (`Transfer.Pool.cs`) 1.025.
 - `partial`-Teile einer Klasse müssen im selben Namensraum liegen. Unter-Namensräume je Modul gehen deshalb erst, wenn der Zustand aus
   `GameState` herausgelöst ist (R34-D2 C/D).
 - Spielstandformat: Felder werden nach Namen sortiert, Typnamen ohne Namensraum geschrieben (`SaveGame.Fields`, `TypeName`). Verschieben
   und Zusammenlegen ändert `*.ems` nicht; geänderte Feldtypen oder -namen ändern das Schema (74 → 75, bis v1.0 erlaubt).
-- Risiko beim Zusammenlegen: Statische Felder mit Anfangswert stehen bei 12 `partial`-Typen in mehreren Dateien (`GameState`: 15); ihre
-  Reihenfolge hängt an der Dateireihenfolge.
+- Risiko beim Zusammenlegen: Statische Felder mit Anfangswert stehen bei mehreren `partial`-Typen (darunter `GameState`) in verschiedenen
+  Dateien; ihre Reihenfolge hängt an der Dateireihenfolge.
 - Drei Tests lesen Core-Quelltext über Dateinamen (`OriginalImportFieldMapTests`, `BookRouteTests`, `SpielkernQuellenTests`).
 - Sperre: 66 Fundstellen `actions.Do` in 22 UI-Dateien; 30 öffentliche Listen/Zuordnungen und 17 öffentliche Arrays im Kern
   (Textsuche, `p5-sperre` zählt über die Typen nach).
@@ -100,7 +100,10 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
   - **Entscheidung Nutzer 22.12.2026: B.**
 
 **Folge:** Welle 1 parallel, darin `p5-konzept` (nur Doku). Merge nach Fertigstellung, `saisonschleife` als letzte Codespur (ändert die
-meisten Abdrücke). Bis die Mitschnitte im Referenz-Repo liegen, arbeiten `verlauf-rest` und `wm-kader` an den übrigen Befunden. Nach
+meisten Abdrücke). Bis die Mitschnitte im Referenz-Repo liegen, arbeiten `verlauf-rest` und `wm-kader` an den übrigen Befunden.
+Fehlt ein Mitschnitt noch, wenn die übrigen Teile einer Spur fertig sind, wird sie ohne #1382 bzw. #1392 gemergt; der Rest geht mit
+Hinweis im Issue nach Runde 35, oder die Leitstelle legt ihn als kleine Folgespur vor Welle 2 an, falls der Mitschnitt rechtzeitig kommt.
+Nach
 `p5-konzept` entscheidet der Nutzer über Varianten und Spurschnitt (R34-E1); die Leitstelle trägt ihn per Nachtrag ein. Welle 2 startet
 nach dieser Entscheidung und dem Merge aller Codespuren der Welle 1. Die P5-Spuren unten sind bis dahin **vorläufig**. **Go Nutzer 22.12.2026**
 für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Fixläufe, Reviews) als geplante Aufgaben, Modelle wie in der Tabelle; Start nach
@@ -178,17 +181,20 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   den Mitschnitt FILE84 Tag 1. 2. Umbau in der Reihenfolge der Ursachen 1–5 aus #1379, nach jedem Schritt die rand-Folge weiter gleich
   (`VerlaufFile84ZuegeTests`). 3. Restfelder Tag 1: beheben oder je Ursache ein Issue.
 - **Dateien:** `SeasonFlow*.cs`, `GameState.SeasonEnd*.cs`, `Transfer.SeasonEnd.cs`, `Transfer.Squads.cs`, `Player.Factory.cs`,
-  `Player.Contract.cs`, `FinanceYouth.cs`, `Season.cs`/`GameState.HotSeat.cs` nur für die Ursachen 3 und 4, Tests dazu. Nicht
-  `Transfer.Pool*.cs` (gehört `verlauf-rest`).
+  `Player.Contract.cs`, `FinanceYouth.cs`, `Season.cs`/`GameState.HotSeat.cs`/`GameState.Spielplan.cs` nur für die Ursachen 3 und 4, `Transfer.Pool.cs` nur
+  `StartPoolSeason`/`AgeLostPlayers`, `Transfer.cs` nur `StartSeason`, `GameState.Integration.cs` minimal (gemeinsame Datei), Tests dazu.
+  Übriges in `Transfer.Pool*.cs` gehört `verlauf-rest`; die Spur wird nach `verlauf-rest` gemergt und rebaset. Ihr gehören auch die
+  Abdruck-Chroniken in `GameModeTests`/`JugendTeamsTests` (#1361): auf die heutige Begründung kürzen (`AGENTS.md` 2.8).
 - **Abnahme:** rand nach Tag 1 `0x0311BF45`, lrandom unverändert gleich; Felder Tag 1 von 1.015 auf 0 bis auf die Ausnahmen aus R33-E4 = B,
-  jeder Rest mit Issue; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
+  jeder Rest mit Issue; FILE84 Tag 2–6 je Tag nicht mehr Felder als auf der Base; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
 
 ### Spur `verlauf-rest` – Verlauf FILE84 Tag 4–6 (#1380, #1381, #1382)
 
 - **Teile:** 1. #1381 Marktnachschub (Wahl des Poolspielers, Platz in Satz 4) aus em.exe, roter Test TAG04 → TAG05. 2. #1380 Schreiber von
   Platz 29 +0x0A suchen, dann nachbilden oder als Rest im Export führen. 3. #1382 nach dem Mitschnitt Tag 6: erste abweichende Zugstelle
   bestimmen, dann beheben – Grenze nach R34-D1.
-- **Dateien:** `Transfer.Pool*.cs`, `Transfer.Market*.cs`, `GameState.*Residue.cs`, `OriginalExport.Squads.cs`; für #1382 die Datei der
+- **Dateien:** `Transfer.Pool*.cs`, `Transfer.Market*.cs`, `GameState.*Residue.cs`, `OriginalExport.Squads.cs`, in `Transfer.Pool.cs` nicht
+  `StartPoolSeason`/`AgeLostPlayers` (gehört `saisonschleife`); für #1382 die Datei der
   belegten Ursache, vorher in den PR schreiben. Nicht die Dateien von `saisonschleife`.
 - **Abnahme:** FILE84 Tag 4 und 5 je 0 Felder bis auf die Ausnahmen aus R33-E4 = B, Tag 6 ebenso oder Issue mit belegter Ursache; FILE52
   weiter 0; Mehrsaisonprobe (Markt).
@@ -208,10 +214,9 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 
 - **Inhalt:** #1350 Datumszeile beim Import abtrennen und beim Export voranstellen. Aus dem Gesamtreview Runde 33: P3-1 Abbruch auch bei
   Fehlern in `ScreenHost.Draw`, P3-2 `TransferScreen.Confirm` löst den Spieler nach einem Rücksprung neu auf (andere Bildschirme mit
-  gehaltenen Verweisen mitprüfen), Tests zu beiden. Abdruck-Chroniken in `GameModeTests`/`JugendTeamsTests` auf die heutige Begründung
-  kürzen (`AGENTS.md` 2.8).
+  gehaltenen Verweisen mitprüfen), Tests zu beiden.
 - **Dateien:** `OriginalImport.Messages.cs`, Nachrichtenteil des Exports, `UI/Screen.cs`, `TransferScreen.cs` und belegte weitere
-  Bildschirme, Tests dazu.
+  Bildschirme außer `NationalSquadScreen.cs` (gehört `wm-kader`; Befund dort melden), Tests dazu.
 - **Abnahme:** je Punkt rot → grün; Rundreise der Nachrichten bytegleich; Liste der geprüften Bildschirme mit Ergebnis im PR.
 
 ### Spur `p5-schnitt` – Ordner und Dateien (Welle 2, vorläufig bis R34-E1)
