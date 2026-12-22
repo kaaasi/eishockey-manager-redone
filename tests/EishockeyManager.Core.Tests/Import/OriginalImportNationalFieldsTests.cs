@@ -58,7 +58,7 @@ public sealed class OriginalImportNationalFieldsTests(ITestOutputHelper output)
             var day = loaded.Game!.CurrentDay;
             for (var guard = 0; loaded.Game.CurrentDay == day && guard < 100; guard++)
                 loaded.Game.Continue();
-            Assert.Empty(loaded.Game.ValidatePlayerIdentity());
+            Assert.Empty(loaded.Game.Squads.ValidatePlayerIdentity());
             rows.Add($"| {Path.GetFileName(path)} | {game.DateText} | {game.National.Mode} | {game.Managers.Count} | stabil | ok |");
         }
         foreach (var row in rows)

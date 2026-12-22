@@ -17,7 +17,7 @@ public sealed partial class TransferMarket
 
     /// <summary>
     /// Spieler aller eigenen Markt-Plätze außerhalb des Kaders (A380). Sie stehen in keinem Kader und gehören trotzdem zum
-    /// Spielstand (<see cref="GameState.AllPlayers"/>).
+    /// Spielstand (<see cref="SquadModule.AllPlayers"/>).
     /// </summary>
     internal IEnumerable<Player> ListedOutsideSquads(GameState game) =>
         game.Clubs.SelectMany(OwnListingsOutsideSquad).Select(l => l.Player);

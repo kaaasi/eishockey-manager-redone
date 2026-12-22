@@ -242,7 +242,7 @@ public class MainPathDayTests
             NextHalt(game);
             var halt = game.CurrentDay;
             Assert.True(game.DayOpened);
-            Assert.Equal((game.Season, halt), game.TrainedUntil);
+            Assert.Equal((game.Season, halt), game.Squads.TrainedUntil);
             Assert.Equal(halt, game.FinanceDay);
             if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)))
                 continue;
@@ -376,7 +376,7 @@ public class MainPathDayTests
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(saved, SaveGame.Save(loaded.Game!));
             game = loaded.Game!;
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
             var market = game.Transfers.TransferMarket.Listings.Where(l => l.FromPool).Select(l => (l.Player, l.Player.Age)).ToList();
             var me = game.Managers[1];

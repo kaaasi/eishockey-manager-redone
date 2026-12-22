@@ -85,7 +85,7 @@ public sealed partial class NationalModule
     /// </summary>
     internal void OpenWorldCupLoopDay(int day)
     {
-        _game.TrainedUntil = (_game.Season, day); // Training nur in Schritt (c)
+        _game.Squads.TrainedUntil = (_game.Season, day); // Training nur in Schritt (c)
         WorldCupLoopStepC(day);
         _game.AdvanceFinance(day, clubDay: false);
         _game.HealManagerSquads(day);

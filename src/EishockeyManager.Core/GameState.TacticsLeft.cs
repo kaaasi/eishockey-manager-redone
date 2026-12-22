@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>Ereignis „Taktikbildschirm verlassen“ (A553).</summary>
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// [ORIGINAL] Der Taktikbildschirm des Vereins setzt beim Aufbau Vereinsfeld 0x26 = 0x2D (Grundwert, Datei 0x48003–0x48007),
@@ -16,7 +16,7 @@ public sealed partial class GameState
     public void OnTacticsLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
-        if (club.Index >= NationalTeams.First || !IsClubActivelyManaged(club.Index))
+        if (club.Index >= NationalTeams.First || !_game.IsClubActivelyManaged(club.Index))
             return;
         var tactics = club.Tactics;
         tactics.RecordMatchFields(
@@ -32,9 +32,9 @@ public sealed partial class GameState
     /// </summary>
     public void OnNationalTacticsLeft()
     {
-        if (National.NationalCoach is not { Nation: NationalTeams.Germany })
+        if (_game.National.NationalCoach is not { Nation: NationalTeams.Germany })
             return;
-        var tactics = National.NationalTactics;
+        var tactics = _game.National.NationalTactics;
         tactics.RecordMatchFields(
             tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
     }

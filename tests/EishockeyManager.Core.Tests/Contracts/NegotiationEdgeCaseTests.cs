@@ -108,7 +108,7 @@ public class NegotiationEdgeCaseTests
         var perPlayer = players.Select(pl =>
         {
             var r = new Recorder(0);
-            game.PlayerValueOf(pl, club, PlayerValueKind.Price, r, manager.Level);
+            game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, r, manager.Level);
             return r.Calls;
         }).ToList();
         Assert.Equal([(95, 101)], perPlayer[players.IndexOf(bidPlayer)]);

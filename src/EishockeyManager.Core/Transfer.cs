@@ -304,7 +304,7 @@ public sealed partial class TransferMarket
     {
         foreach (var listing in _listings.Where(l => l.Seller == seller).ToList())
         {
-            var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
+            var value = game.Squads.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
             if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
                 continue;
             var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.Transfers.BidderStrength,
@@ -487,7 +487,7 @@ public sealed partial class TransferMarket
         {
             if (offer > manager.Money)
                 return TransferResult.NotEnoughMoney;
-            var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, game.OriginalRandom);
+            var value = game.Squads.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, game.OriginalRandom);
             if (!TransferRules.IsFair(value, TransferRules.Thirds(offer), loan))
                 return TransferResult.Unfair;
             if (askSeller)

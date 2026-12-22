@@ -13,7 +13,7 @@ public sealed partial class GameState
     /// </summary>
     internal void InitializeManagerSystems()
     {
-        BindLineupOwners(); // A936: „automatisch aufstellen“ je Manager (Squad.AutoLineup.Manager.cs)
+        Squads.BindLineupOwners(); // A936: „automatisch aufstellen“ je Manager (Squad.AutoLineup.Manager.cs)
         // Startgehalt der Kaderplätze der Manager = Wert(Gehalt) (0x29EE4). 
         // Tendenz und +0x19 würfelt der Spielstart schon im Poolaufbau (Datei 0x5B1CD–0x5B245); hier nur noch für Plätze
         // ohne Steuerbyte (Import, „nur Weltkugel“).
@@ -28,7 +28,7 @@ public sealed partial class GameState
             CreateFinance(manager);
             if (!CompetitionModule.s_startDrawsAtOriginalPlace)
                 Finances.RenewOffers(manager);
-            PrepareTraining(manager);
+            Squads.PrepareTraining(manager);
         }
 
         // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
@@ -38,7 +38,7 @@ public sealed partial class GameState
         MarkStartWatches();
 
         // automatische Aufstellung der Managervereine beim Spielstart (Datei 0x28165).
-        ApplyAutoLineups();
+        Squads.ApplyAutoLineups();
         // Teamwert der Aufstellung beim Spielstart (Club.ReferenceRating) nach der Neuaufstellung der
         // Managervereine neu schreiben. Das Feld ist Teil des Spielstands, wird aber nicht mehr gelesen (Konzept K3).
         foreach (var club in Clubs)
@@ -171,7 +171,7 @@ public sealed partial class GameState
     /// </summary>
     partial void OnNewSeasonTeam()
     {
-        StartSquadSeason();
+        Squads.StartSquadSeason();
         // Sommerpause wie im Original berechnet: zwischen Saisonende und erstem Tag
         // (Datei 0x564D2–0x56593) nach dem Saisonende der Kader (0x26F20, Datei 0x5645D) und vor den Werbeangeboten des
         // Saisonbeginns (0x3FB47, Datei 0x56650): je Kalendertag Stadionbau, Tagesabschluss 0x3ED01 und Heilung.

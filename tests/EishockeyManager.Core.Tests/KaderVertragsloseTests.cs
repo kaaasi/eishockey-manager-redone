@@ -76,7 +76,7 @@ public class KaderVertragsloseTests
         Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player));
         Assert.DoesNotContain(player, game.Transfers.RetiredPlayers);
-        Assert.DoesNotContain(player, game.AllPlayers);
+        Assert.DoesNotContain(player, game.Squads.AllPlayers);
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ public class KaderVertragsloseTests
             departed.UnionWith(before.Where(p => !club.Players.Contains(p) && !game.Transfers.RetiredPlayers.Contains(p)));
             foreach (var p in departed)
                 AssertLost(game, p);
-            var all = game.AllPlayers.ToList();
+            var all = game.Squads.AllPlayers.ToList();
             Assert.Equal(all.Count, all.Distinct().Count());
         }
         Assert.Equal(1997, game.Season);

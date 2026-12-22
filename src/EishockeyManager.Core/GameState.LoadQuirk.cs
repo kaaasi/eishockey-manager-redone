@@ -70,7 +70,7 @@ public sealed partial class GameState
                 ManagerDailyRun(day, manager);
         }
         // [ORIGINAL] Datei 0x552E3–0x55329: je Satz m < [0x386] 0x375 = 0x376, Neuaufstellung 0x426BC, dann 0x952C(m, 0).
-        ApplyAutoLineups();
+        Squads.ApplyAutoLineups();
         UpdateManagerTeamValues();
     }
 

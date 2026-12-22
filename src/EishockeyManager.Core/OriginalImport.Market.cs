@@ -119,7 +119,7 @@ public sealed partial class GameState
                 else
                 {
                     player = new Player { Name = name, Role = role, IsForeigner = foreigners.Contains(name) };
-                    AssignPlayerId(player);
+                    Squads.AssignPlayerId(player);
                 }
                 player.Age = e[0x14];
                 player.Talent = e[0x12];
@@ -219,11 +219,11 @@ public sealed partial class GameState
                     // Kein Poolspieler dieser Art übrig: neuer Spieler mit den Werten des alten und einem freien Datenbanknamen.
                     stand = new Player
                     {
-                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {NextPlayerId}",
+                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {Squads.NextPlayerId}",
                         Role = p.Role, Age = p.Age, Talent = p.Talent, Condition = p.Condition, Technique = p.Technique, Form = p.Form,
                         Strain = p.Strain,
                     };
-                    AssignPlayerId(stand);
+                    Squads.AssignPlayerId(stand);
                 }
                 stand.UnsolicitedOffer = null;
                 PlayerFactory.Join(club, stand, Math.Max(1, p.ContractYears), loan: false, managerSquad: false);

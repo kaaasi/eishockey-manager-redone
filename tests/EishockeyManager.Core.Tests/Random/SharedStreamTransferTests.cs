@@ -63,7 +63,7 @@ public class SharedStreamTransferTests
             }
             foreach (var p in club.Players)
             {
-                var w = game.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level) / 10000;
+                var w = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level) / 10000;
                 if (R(sim, 0, 200) < w && R(sim, 0, 450) == 0)
                     rolled++;
             }

@@ -198,7 +198,7 @@ public sealed partial class Club
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// Datei 0x426BC für alle Managervereine: Spielstart (Datei 0x28165) und am Ende des Tageslaufs (Datei 0x07C07; deckt
@@ -206,8 +206,8 @@ public sealed partial class GameState
     /// </summary>
     public void ApplyAutoLineups()
     {
-        foreach (var club in Clubs)
-            if (IsClubManaged(club.Index))
+        foreach (var club in _game.Clubs)
+            if (_game.IsClubManaged(club.Index))
                 club.ApplyAutoLineup();
     }
 }

@@ -25,14 +25,14 @@ public class WorldOnlySquadFinanceTests
         var game = GameModeTests.Create(11, flag: false, globe: true, 5);
         Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         var money = game.Managers[0].Money;
-        var trained = game.TrainedUntil;
+        var trained = game.Squads.TrainedUntil;
 
         game.Continue();
 
         Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
         Assert.True(game.DayOpened);
         Assert.Equal(money, game.Managers[0].Money);
-        Assert.Equal(trained, game.TrainedUntil);
+        Assert.Equal(trained, game.Squads.TrainedUntil);
     }
 
     [Fact]

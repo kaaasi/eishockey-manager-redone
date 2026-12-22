@@ -92,7 +92,7 @@ public class SetupLevelTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
 
         Assert.Equal(5, game.Managers[0].Level);
-        var plan = game.PrepareTraining(game.Managers[0]);
+        var plan = game.Squads.PrepareTraining(game.Managers[0]);
         for (var day = 0; day < TrainingPlan.Days; day++)
             for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
                 Assert.Equal(TrainingKind.Free, plan[day, unit]);

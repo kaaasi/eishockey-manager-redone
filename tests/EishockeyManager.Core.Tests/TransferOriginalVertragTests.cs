@@ -20,7 +20,7 @@ public class TransferOriginalVertragTests
     }
 
     private static int SalaryValue(GameState game, Club club, Player p, int level = 3) =>
-        game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), level);
+        game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), level);
 
     private static int R(RandomSource random, int a, int b) => SquadSetup.Between(random, Math.Min(a, b), Math.Max(a, b));
 
@@ -329,7 +329,7 @@ public class TransferOriginalVertragTests
         var finance = game.Finance(manager);
         var tier = (int)finance.CostLeague;
         var p = game.Finances.CurrentParticipation(club.Index);
-        long Value(Player pl) => game.PlayerValueOf(pl, club, PlayerValueKind.Price, twin, manager.Level);
+        long Value(Player pl) => game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, twin, manager.Level);
         // Die Zeitleiste bis zum Gebot spielt Ligaspieltage: mittlerer Rang aus der Tabelle statt des Startwerts 6.
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound)
                 + 12L * (11 - game.Finances.SponsorAverageRank(club));

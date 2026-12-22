@@ -218,7 +218,7 @@ public class SharedStreamOtherSourcesTests
         var club = game.Clubs[manager.ClubIndex];
         var p = club.Players.First(x => x.Role == Formats.PlayerRole.Forward);
         p.ContractYears = 2;
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var offer = Math.Max(1, value / 30); // weit unter dem Wert: 0x49A3B lehnt nach seinen Würfen ab
         var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var computer = game.Transfers.ComputerSquadRandom.Capture();
@@ -248,7 +248,7 @@ public class SharedStreamOtherSourcesTests
         p.UnsolicitedOffer = buyer;
         var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var computer = game.Transfers.ComputerSquadRandom.Capture();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level);
         var expected = UnsolicitedOfferRules.AmountThirds(value, false, sim) / 3;
 
         var offer = game.Transfers.OpenUnsolicitedOffer(manager, p);

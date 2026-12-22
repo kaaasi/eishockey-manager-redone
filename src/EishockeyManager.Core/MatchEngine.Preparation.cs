@@ -24,7 +24,7 @@ public static partial class MatchEngine
     /// Managerverein dabei aus den Vereinsfeldern 0x18–0x1D, weil die Liste DGROUP 0x233 (0x52B91) erst die Live-Anzeige 0x5353C
     /// füllt; das Remake rechnet die Vorbereitung ebenso (<c>MatchEngine.PrepareFromClubFields</c>, A080).
     /// [ORIGINAL] Managervereine mit „SEMI“/„MANUELL“ beginnen mit 0x26/0x2C vom Ende des Vorspiels bzw. vom letzten Verlassen
-    /// des Taktikbildschirms (A553, Datei 0x4902B–0x4903E, <see cref="GameState.OnTacticsLeft"/>; die Angriffsbits schreibt er
+    /// des Taktikbildschirms (A553, Datei 0x4902B–0x4903E, <see cref="SquadModule.OnTacticsLeft"/>; die Angriffsbits schreibt er
     /// nicht), bis 0x939A sie in der ersten geraden Minute nachführt (außer „MANUELL“). Länderspiele (WM und
     /// Freundschaftsspiel, Datei 0x36F27/0x36F5A) bereitet 0x8365 ebenso vor (A494, <see cref="PrepareNationalMatch"/>).
     /// </summary>

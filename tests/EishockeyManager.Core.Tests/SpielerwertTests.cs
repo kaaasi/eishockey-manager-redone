@@ -128,7 +128,7 @@ public class SpielerwertTests
         var m = game.Managers[0];
         var club = game.Clubs[m.ClubIndex];
         var marks = m.Money + game.Finances.DepotValue(m) + game.Finances.ManagerReceivables(m) - game.Finances.ManagerDebts(m) + game.Finance(m).Bank.Balance;
-        var players = club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level) / 2));
+        var players = club.Players.Sum(p => (long)(game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level) / 2));
         Assert.Equal(marks * FinanceRules.ThirdsPerMark + players, HighscoreRules.Inputs(game, 0).Wealth);
     }
 
@@ -147,7 +147,7 @@ public class SpielerwertTests
         var p = game.Finances.CurrentParticipation(club.Index);
         foreach (var pl in club.Players) // Tore, Spiele und Strafen heben den Wert; der Kaufpreis des Remakes kennt sie nicht
             (pl.Goals, pl.Games, pl.Penalties5) = (50, 1000, 5);
-        var values = club.Players.Select(pl => (long)game.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
+        var values = club.Players.Select(pl => (long)game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
 
         var random = OriginalRandom.FromSeed(7);
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound) + 12L * (11 - 6);
@@ -176,11 +176,11 @@ public class SpielerwertTests
 
         var a = OriginalRandom.FromSeed(9);
         var b = OriginalRandom.FromSeed(9);
-        game.PlayerValueOf(player, club, PlayerValueKind.Price, a);
+        game.Squads.PlayerValueOf(player, club, PlayerValueKind.Price, a);
         Assert.NotEqual(b.Next(), a.Next()); // ein Zug verbraucht
         var other = club.Players.First(p => p != player);
         var c = OriginalRandom.FromSeed(9);
-        game.PlayerValueOf(other, club, PlayerValueKind.Price, c);
+        game.Squads.PlayerValueOf(other, club, PlayerValueKind.Price, c);
         Assert.Equal(OriginalRandom.FromSeed(9).Next(), c.Next()); // ohne Angebot kein Zug
     }
 
@@ -215,8 +215,8 @@ public class SpielerwertTests
                     var club = game.Clubs[m.ClubIndex];
                     foreach (var p in club.Players)
                     {
-                        var price = game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(1), m.Level);
-                        var salary = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), m.Level);
+                        var price = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(1), m.Level);
+                        var salary = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), m.Level);
                         Assert.True(price > 0 && price % 3000 == 0, $"{p.Name}: {price}");
                         Assert.True(salary > 0 && salary % 300 == 0, $"{p.Name}: {salary}");
                         log.Add($"{p.Id}:{price}:{salary}");

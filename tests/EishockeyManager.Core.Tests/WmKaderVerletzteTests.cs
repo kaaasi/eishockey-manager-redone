@@ -93,7 +93,7 @@ public class WmKaderVerletzteTests
                     var saved = SaveGame.Save(game);
                     game = SaveGame.Load(saved).Game!;
                     Assert.Equal(saved, SaveGame.Save(game));
-                    Assert.Empty(game.ValidatePlayerIdentity());
+                    Assert.Empty(game.Squads.ValidatePlayerIdentity());
                     checkedSeasons++;
                 }
                 game.Continue();

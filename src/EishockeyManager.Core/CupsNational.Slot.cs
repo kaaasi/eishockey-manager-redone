@@ -43,7 +43,7 @@ public sealed partial class NationalModule
     internal Player NewNationalSlot(Player source)
     {
         var slot = source.CopyForNationalSlot();
-        _game.AssignPlayerId(slot);
+        _game.Squads.AssignPlayerId(slot);
         var random = _game.OriginalRandom;
         slot.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
         slot.RollTrend(random);

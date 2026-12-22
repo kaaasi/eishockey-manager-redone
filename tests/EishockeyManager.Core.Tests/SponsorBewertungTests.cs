@@ -101,7 +101,7 @@ public class SponsorBewertungTests
         var finance = game.Finance(m);
         var tier = (int)finance.CostLeague;
         var p = game.Finances.CurrentParticipation(club.Index);
-        var values = club.Players.Select(pl => (long)game.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
+        var values = club.Players.Select(pl => (long)game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
         var random = OriginalRandom.FromSeed(7);
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound) + 12L * (11 - expectedAverage);
         s += SponsorRating.AverageValueScore(values);

@@ -57,7 +57,7 @@ public sealed partial class TransferModule
     /// </summary>
     public int RenewalSalaryThirds(Manager manager, Player p)
     {
-        var value = _game.SalaryValueOf(p, _game.Clubs[manager.ClubIndex], manager.Level);
+        var value = _game.Squads.SalaryValueOf(p, _game.Clubs[manager.ClubIndex], manager.Level);
         return RenewalSalaryThirds(value, p.Age);
     }
 
@@ -136,7 +136,7 @@ public sealed partial class TransferModule
     {
         var club = _game.Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
-        var value = _game.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level); // Gemeinsamer Strom
+        var value = _game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level); // Gemeinsamer Strom
         var compensationThirds = value / 2;
         if (compensationThirds > 0)
             _game.BookThirds(manager, FinanceCategory.Transfers, compensationThirds);

@@ -53,18 +53,18 @@ public readonly record struct LineupSlot(int Block, PlayerRole Role, int Index)
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// Bereinigung gehört zur Simulation; Ansichten dürfen weder Kader noch Aufstellung verändern. Managervereine stellt
     /// mit der Einstellung „automatisch aufstellen“ der Tageslauf neu auf (<see cref="ApplyAutoLineups"/>).
     /// </summary>
-    private void CleanLineups()
+    internal void CleanLineups()
     {
-        foreach (var club in Clubs)
+        foreach (var club in _game.Clubs)
         {
             club.RemoveUnavailableFromLineup();
-            if (!IsClubManaged(club.Index))
+            if (!_game.IsClubManaged(club.Index))
                 club.Lineup.FillGaps(club.Players);
         }
     }

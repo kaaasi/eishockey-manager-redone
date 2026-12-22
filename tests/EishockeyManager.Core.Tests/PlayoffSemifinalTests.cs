@@ -272,7 +272,7 @@ public sealed class PlayoffSemifinalTests
         Assert.Same(club, own.From);
         Assert.DoesNotContain(own.Player, club.Players);
         Assert.Contains(own, game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
-        Assert.Contains(own.Player, game.AllPlayers);
+        Assert.Contains(own.Player, game.Squads.AllPlayers);
         Assert.False(club.Lineup.Contains(own.Player));
         Assert.Equal(OccupiedSlots(save, 0).Count, club.Players.Count);
         Assert.Equal(club.Players.Count, club.Players.Select(p => p.Name).Distinct().Count());

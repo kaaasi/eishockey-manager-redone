@@ -122,9 +122,9 @@ public sealed class OriginalImportPoolTests
             Assert.True(club.Players.Count(p => p.Role == PlayerRole.Defender) >= TransferMarket.MinDefenders, club.Name);
             Assert.True(club.Players.Count(p => p.Role == PlayerRole.Forward) >= TransferMarket.MinForwards, club.Name);
         }
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
         TestSeason.PlayMatchDay(game);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public sealed class OriginalImportPoolTests
         // A412: Der Kaderplatz des Satzes 5 ist eine eigene Kopie, sein Spieler im Verein/Pool (Source) steht auf der Liste.
         Assert.Contains(game.Transfers.TransferMarket.Listings, l => l.Player == coach.Squad[1].Source);
         Assert.NotSame(coach.Squad[1].Source, coach.Squad[1].Player);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         var tactics = coach.Tactics;
         var values = save.Block("CAE9").AsSpan(0x30 * 5, 0x30).ToArray();
@@ -231,7 +231,7 @@ public sealed class OriginalImportPoolTests
             copy.Continue();
         else
             TestSeason.PlayMatchDay(copy);
-        Assert.Empty(copy.ValidatePlayerIdentity());
+        Assert.Empty(copy.Squads.ValidatePlayerIdentity());
     }
 
     private static string Name(ReadOnlySpan<byte> raw)

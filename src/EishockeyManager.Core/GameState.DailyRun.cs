@@ -64,7 +64,7 @@ public sealed partial class GameState
     /// </summary>
     private void MainPathDailyRunAndBuild(int day, bool stadiumWeek)
     {
-        TrainedUntil = (Season, day);
+        Squads.TrainedUntil = (Season, day);
         if (!IsDailyRunDay(day))
         {
             // Nur mit Ladeversatz möglich (Finanztag = Tag + 1); dann läuft ohne Tageslauf nur die Wochenfinanz.
@@ -137,7 +137,7 @@ public sealed partial class GameState
     {
         var club = Clubs[manager.ClubIndex];
         var healing = PlayerInjuries.IsHealingDay(Counter(day));
-        var plan = PrepareTraining(manager);
+        var plan = Squads.PrepareTraining(manager);
         BookThirds(manager, FinanceCategory.Training, -plan.RawCostPerTrainingDay); // [ORIGINAL] Feld 0x97EE in Drittel-DM
         var healed = false;
         foreach (var p in club.Players)
@@ -240,7 +240,7 @@ public sealed partial class GameState
     {
         if (!IsListChangeDay(day))
             return;
-        ApplyAutoLineups();
+        Squads.ApplyAutoLineups();
         UpdateManagerTeamValues();
         if (National.NationalCoach is { } coach)
         {

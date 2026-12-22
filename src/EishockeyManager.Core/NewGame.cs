@@ -140,7 +140,7 @@ public static class NewGame
             schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
-        game.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
+        game.Squads.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
         CompetitionModule.s_startDrawsAtOriginalPlace = true;
         GameState.s_startMix = startMix;
         try

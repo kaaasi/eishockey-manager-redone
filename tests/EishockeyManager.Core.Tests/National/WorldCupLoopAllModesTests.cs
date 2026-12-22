@@ -43,7 +43,7 @@ public class WorldCupLoopAllModesTests
 
         private static Window Snapshot(GameState game) => new(
             [.. game.Managers.Select(m => game.Finance(m).Book.Current(FinanceCategory.Training))],
-            [.. game.Managers.Select(m => game.PrepareTraining(m).CostPerTrainingDay)],
+            [.. game.Managers.Select(m => game.Squads.PrepareTraining(m).CostPerTrainingDay)],
             [.. game.Transfers.TransferMarket.Listings.Select(l => l.Player)],
             LeagueTeamValues(game));
 

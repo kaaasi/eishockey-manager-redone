@@ -363,8 +363,8 @@ public sealed partial class TransferMarket
 
     private void AssignPoolIds(GameState game)
     {
-        foreach (var slot in _pool.Where(s => s.Player.Id == 0 && game.NextPlayerId > 1 && !IsPlaceholder(s)))
-            game.AssignPlayerId(slot.Player);
+        foreach (var slot in _pool.Where(s => s.Player.Id == 0 && game.Squads.NextPlayerId > 1 && !IsPlaceholder(s)))
+            game.Squads.AssignPlayerId(slot.Player);
     }
 
     /// <summary>Die vom Pool vergebenen Datenbankspieler aus den Kadern der Computervereine nehmen (jeder Name nur einmal).</summary>
@@ -597,8 +597,8 @@ public sealed partial class TransferMarket
         foreach (var slot in _pool.Where(IsPlaceholder))
         {
             Rename(game, slot, $"POOLSPIELER {slot.Index}");
-            if (slot.Player.Id == 0 && game.NextPlayerId > 1)
-                game.AssignPlayerId(slot.Player);
+            if (slot.Player.Id == 0 && game.Squads.NextPlayerId > 1)
+                game.Squads.AssignPlayerId(slot.Player);
             slot.Owner = PoolOwner.Free;
         }
     }
@@ -805,7 +805,7 @@ public sealed partial class TransferMarket
             Technique = old.Technique, Form = old.Form, Strain = old.Strain,
         };
         if (old.Id != 0)
-            game.AssignPlayerId(fresh);
+            game.Squads.AssignPlayerId(fresh);
         slot.Player = fresh;
     }
 
@@ -984,7 +984,7 @@ public sealed partial class TransferMarket
             // an allen 72 Originalständen (gesichert wird aus dem Hauptmenü). Belegt ist die Gleichheit damit für den Managerzug nach
             // dem Hauptmenü und beim Spielstart (0x5B0CF); Aufrufe aus anderen Abläufen sind nicht geprüft.
             p.MonthlySalary = Math.Max(Contracts.MinSalary,
-                game.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
+                game.Squads.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
             slot.Owner = PoolOwner.Market;
             _listings.Add(new TransferListing
             {

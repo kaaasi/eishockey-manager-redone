@@ -30,7 +30,7 @@ public readonly record struct PlayerDataContext(long MarketValue, bool SameClub,
     /// </summary>
     public static PlayerDataContext Create(GameState game, Player player, Club? playerClub, Club ownClub, int level)
     {
-        var thirds = game.PlayerValueOf(player, playerClub, PlayerValueKind.Price, OriginalRandom.FromState((uint)player.Id), level);
+        var thirds = game.Squads.PlayerValueOf(player, playerClub, PlayerValueKind.Price, OriginalRandom.FromState((uint)player.Id), level);
         var same = playerClub is not null && ReferenceEquals(playerClub, ownClub);
         return new PlayerDataContext(thirds / 3, same, TrainingRules.LevelValue(level));
     }

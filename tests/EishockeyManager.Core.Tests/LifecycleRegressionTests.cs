@@ -64,7 +64,7 @@ public class LifecycleRegressionTests
         player.ContractYears = 1;
         game.StartNextSeason();
         Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
-        Assert.DoesNotContain(player, game.AllPlayers);
+        Assert.DoesNotContain(player, game.Squads.AllPlayers);
         Assert.DoesNotContain(player, club.Players);
         Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => l.Player == player);
     }
@@ -151,6 +151,6 @@ public class LifecycleRegressionTests
         Assert.DoesNotContain(player, origin.Players);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player));
         Assert.Single(game.Transfers.TransferMarket.FreeAgents, q => q == player);
-        Assert.Single(game.AllPlayers, p => p == player);
+        Assert.Single(game.Squads.AllPlayers, p => p == player);
     }
 }

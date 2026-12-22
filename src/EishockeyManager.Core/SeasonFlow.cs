@@ -267,7 +267,7 @@ public sealed partial class GameState
     {
         var youthDone = TakeYouthOfDayDone();
         OnDayManager(day);
-        CleanLineups();
+        Squads.CleanLineups();
         CheckDismissed();
         if (Phase == SeasonPhase.GameOver)
         {
@@ -576,7 +576,7 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
-        ValidateSeasonSquads();
+        Squads.ValidateSeasonSquads();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)
 
         foreach (var club in Clubs)

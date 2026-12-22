@@ -347,7 +347,7 @@ public sealed partial class GameState
         };
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
-        game.AssignStartPlayerIds();
+        game.Squads.AssignStartPlayerIds();
         s_startMix = startMix;
         try
         {
@@ -666,7 +666,7 @@ public sealed partial class GameState
             else
             {
                 player = new Player { Name = name, Role = role, IsForeigner = foreigners.Contains(name) };
-                AssignPlayerId(player);
+                Squads.AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
             // Reste +0x16/+0x17 eines Markt-Platzes führt Transfer.MarketResidue.cs, nicht Angebotsverein und Verletzungsart.

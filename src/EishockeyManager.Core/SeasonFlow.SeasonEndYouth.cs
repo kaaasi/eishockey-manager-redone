@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// und setzt je Neuzugang das Symbol 9 an die nächste freie Stelle (Datei 0x27302–0x2730F); erst danach folgen in derselben
 /// Schleife Rückkehr der Markt-Plätze, Altern und Herunterzählen der Laufzeit (Datei 0x27547, 0x274A7, 0x27500).</para>
 /// <para>Abbildung: <see cref="FinishSeason"/> rechnet den Jugendwechsel und die Jugend je Manager und vermerkt
-/// <see cref="SeasonEvent.YouthJoined"/> im Ergebnis des Managers; der Kaderübergang (<see cref="StartSquadSeason"/>) lässt die
+/// <see cref="SeasonEvent.YouthJoined"/> im Ergebnis des Managers; der Kaderübergang (<see cref="SquadModule.StartSquadSeason"/>) lässt die
 /// Neuen nach dem Fenster mit allen Kaderplätzen altern. Vorher zog das Remake die Jugend erst nach dem Fenster, das Symbol fehlte.</para>
 /// <para>[ORIGINAL] Im Modus „nur Weltkugel“ (DGROUP 0xD0B9 = 1) läuft die Managerschleife von 0x26F20 nie (Datei
 /// 0x26F2F–0x26F4C, 0x26FAD → 0x279F1): keine Jugend. <see cref="FinishSeason"/> überspringt dort alle Manager.</para>

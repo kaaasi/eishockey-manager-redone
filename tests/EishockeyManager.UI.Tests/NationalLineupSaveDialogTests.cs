@@ -92,7 +92,7 @@ public class NationalLineupSaveDialogTests : IDisposable
         // Das Verlassen schreibt ohne Bedingung (0x952C Datei 0x41513, 0x48E62 Datei 0x48E19) – die Kern-Ereignisse
         // vorab, damit hier nur Öffnen und Laden geprüft werden (beide Ereignisse ändern beim zweiten Aufruf nichts).
         loaded.National.OnNationalLineupLeft();
-        loaded.OnNationalTacticsLeft();
+        loaded.Squads.OnNationalTacticsLeft();
         var before = StateFingerprint.Of(loaded);
         foreach (var tile in new[] { "Aufstellung", "Taktik" })
         {

@@ -122,7 +122,7 @@ public sealed partial class TransferModule
             {
                 if (p.OnLoan || p.Notice == ContractNotice.Retiring)
                     continue;
-                var value = _game.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
+                var value = _game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
                 if (!UnsolicitedOfferRules.Roll(value, _game.OriginalRandom) || p.UnsolicitedOffer is not null)
                     continue;
                 var foreign = UnsolicitedOfferRules.Foreign(value, _game.OriginalRandom);
@@ -168,7 +168,7 @@ public sealed partial class TransferModule
         if (player.UnsolicitedOffer is not { } buyer || !club.Players.Contains(player))
             return null;
         player.UnsolicitedOffer = null;
-        var value = _game.PlayerValueOf(player, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
+        var value = _game.Squads.PlayerValueOf(player, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
         var amount = UnsolicitedOfferRules.AmountThirds(value, buyer.Index >= UnsolicitedOfferRules.FirstForeignClub,
             _game.OriginalRandom) / 3;
         return new UnsolicitedOffer(manager, player, buyer, amount);

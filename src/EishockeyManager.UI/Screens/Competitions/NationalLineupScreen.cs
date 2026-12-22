@@ -174,7 +174,7 @@ public sealed class NationalLineupScreen : Screen
             new AutoLineupSwitch(() => host.View.Game.National.NationalCoach!.AutoLineupEnabled, on => host.View.Game.National.NationalCoach!.SetAutoLineup(on),
                 was => host.View.Game.National.NationalCoach!.CloseTactics(was))) // A492: Schalter im Taktikbildschirm
         {
-            Left = game => game.OnNationalTacticsLeft(), // B31: 0x48E62 auch beim Bundestrainer
+            Left = game => game.Squads.OnNationalTacticsLeft(), // B31: 0x48E62 auch beim Bundestrainer
         };
 
     /// <summary>

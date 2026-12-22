@@ -50,7 +50,7 @@ public class NationalLineupScreenTests
         game.OnMainMenu(game.ActiveManager, isReturn: true);
         // Verlassen schreibt ohne Bedingung (Datei 0x41513, 0x48E19); die Kern-Ereignisse vorab, geprüft wird das Öffnen.
         game.National.OnNationalLineupLeft();
-        game.OnNationalTacticsLeft();
+        game.Squads.OnNationalTacticsLeft();
         var before = StateFingerprint.Of(game);
 
         d.OpenTile("Aufstellung");

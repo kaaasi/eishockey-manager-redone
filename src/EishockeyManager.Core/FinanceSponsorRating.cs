@@ -148,7 +148,7 @@ public static class SponsorRating
         SquadSetup.Between(random, 12, 12);
 
         var players = club.Players.ToList();
-        long Value(Player pl) => game.PlayerValueOf(pl, club, PlayerValueKind.Price, random, manager.Level);
+        long Value(Player pl) => game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, random, manager.Level);
         var values = players.Select(Value).ToList();
         if (values.Count > 0)
         {

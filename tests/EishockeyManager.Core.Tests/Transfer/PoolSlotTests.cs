@@ -142,7 +142,7 @@ public class PoolSlotTests
         foreach (var l in listings)
         {
             var expected = Math.Max(Contracts.MinSalary,
-                game.PlayerValueOf(l.Player, l.From, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), level) / 3);
+                game.Squads.PlayerValueOf(l.Player, l.From, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), level) / 3);
             Assert.Equal(expected, l.Player.MonthlySalary);
             Assert.True(l.Player.MonthlySalary > 0);
             Assert.Equal(0, l.Player.ContractYears);

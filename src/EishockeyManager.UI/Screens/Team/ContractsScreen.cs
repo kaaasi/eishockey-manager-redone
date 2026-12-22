@@ -106,7 +106,7 @@ public sealed class ContractsScreen : Screen
     /// Der Spieler im angegebenen Spielstand: über die ID neu aufgelöst, denn Dialog und Warteschlange halten den Spieler über
     /// mehrere Bilder, und nach einem Rücksprung der Session ist der Spielstand ein neues Objekt.
     /// </summary>
-    private static Player Resolve(GameState game, Player p) => game.FindPlayer(p.Id) ?? p;
+    private static Player Resolve(GameState game, Player p) => game.Squads.FindPlayer(p.Id) ?? p;
 
     /// <summary>Offene Meldung (z. B. „… ist im Moment nicht verhandlungsbereit.“).</summary>
     public MessageBox Message => _message;
