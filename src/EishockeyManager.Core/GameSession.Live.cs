@@ -10,7 +10,7 @@ public sealed partial class GameSession
     /// </summary>
     public LiveRun StartLive(Action<LiveMatchDay>? onHalt = null)
     {
-        _ = Game;
+        EnsureDayAccepted();
         var run = new LiveRun(this, onHalt);
         CurrentLive = run;
         run.Start();

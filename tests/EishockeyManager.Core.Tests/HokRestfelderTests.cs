@@ -50,7 +50,8 @@ public sealed class HokRestfelderTests
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         Assert.Equal(Convert.ToHexString(original.Block("A88D")), Convert.ToHexString(exported.Block("A88D")));
         Assert.Equal(Convert.ToHexString(original.Block("CAE3")), Convert.ToHexString(exported.Block("CAE3")));
-        Assert.Equal(original.Block("021D")[0x22C - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
+        // [ORIGINAL] Im Modus „nur Weltkugel“ sichert das Laden den eingeschalteten Schalter „WM-Spiele“ neu (Datei 0x5541F: 0x22C := 0x229).
+        Assert.Equal(original.Block("021D")[(game.WorldOnly ? 0x229 : 0x22C) - 0x21D], exported.Block("021D")[0x22C - 0x21D]);
         Assert.Equal(original.Block("038B")[0], exported.Block("038B")[0]);
         for (var m = 0; m < 6; m++)
             Assert.Equal(original.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + 0xF0],

@@ -92,7 +92,7 @@ public sealed class SignaturBerichtTests(ITestOutputHelper output)
         Assert.True(Overrides(screen, nameof(Screen.Draw), typeof(Surface), typeof(GameView)));
     }
 
-    /// <summary>Kein Typ der Oberfläche hält Aktionen oder die Session in einem Feld (auch nicht in Hilfsklassen und Lambdas).</summary>
+    /// <summary>Kein Typ der Oberfläche hält Aktionen oder die Session in einem Feld (auch nicht in Hilfsklassen, Lambdas und als <c>GameActions?</c>).</summary>
     [Fact]
     public void KeinFeldMitAktionenOderSession()
     {
@@ -100,7 +100,7 @@ public sealed class SignaturBerichtTests(ITestOutputHelper output)
         var fields = typeof(Screen).Assembly.GetTypes()
             .Where(t => t != typeof(ScreenHost))
             .SelectMany(t => t.GetFields(Declared | BindingFlags.Static))
-            .Where(f => forbidden.Contains(f.FieldType))
+            .Where(f => forbidden.Contains(Nullable.GetUnderlyingType(f.FieldType) ?? f.FieldType))
             .Select(f => $"{f.DeclaringType!.FullName}.{f.Name}")
             .ToList();
         Assert.True(fields.Count == 0, string.Join(", ", fields));

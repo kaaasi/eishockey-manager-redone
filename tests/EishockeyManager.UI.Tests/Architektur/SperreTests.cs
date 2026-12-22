@@ -8,8 +8,9 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// <summary>
 /// Sperre der Schreibrechte nach <c>docs/analyse/p8-session.md</c> F2 D: Die Setter der Zustandstypen des Kerns sind <c>internal</c>;
 /// die Oberfläche (eigene Assembly ohne Werkzeugzugang) ändert den Spielstand über Methoden des Kerns in Aktionen der Session.
-/// Öffentlich bleiben nur die Setter der Liste <see cref="Allowed"/>: Spielvorbereitung (<see cref="GameSetup"/>), Pflichtmitglieder
-/// (<c>required</c>, Objektinitialisierer) und die Felder, die Aktionen der Oberfläche direkt setzen (<c>actions.Do</c>).
+/// Öffentlich bleiben nur die Spielvorbereitung (<see cref="GameSetup"/>), die Setter der Liste <see cref="Allowed"/>, die Aktionen der
+/// Oberfläche direkt setzen (<c>actions.Do</c>), und die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>. Öffentliche
+/// Felder, die sich beschreiben lassen, gibt es nicht.
 /// </summary>
 public sealed class SperreTests(ITestOutputHelper output)
 {
@@ -21,6 +22,17 @@ public sealed class SperreTests(ITestOutputHelper output)
         "GameOptions.ShowEuropeanCup", "GameOptions.ManagerDayMinuteLoop", "Club.AutoLineupEnabled", "TrainingPlan.Item",
     ];
 
+    /// <summary>
+    /// Pflichtmitglieder (<c>required</c>) mit öffentlichem Setter: C# lässt für sie in öffentlichen Typen keinen <c>internal</c>-Setter
+    /// zu. Einzeln genannt, damit kein weiteres unbemerkt dazukommt; die Oberfläche schreibt keines davon.
+    /// </summary>
+    private static readonly HashSet<string> AllowedRequired =
+    [
+        "Manager.ClubIndex", "TransferListing.Price", "PoolSlot.Player", "PoolSlot.Club", "TalentSearch.TicksLeft",
+    ];
+
+    private const BindingFlags PublicDeclared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly;
+
     private static bool IsSetup(Type t) => t == typeof(GameSetup) || t == typeof(ManagerSetup);
 
     private static bool IsRequired(PropertyInfo p) => p.GetCustomAttribute<RequiredMemberAttribute>() is not null;
@@ -30,15 +42,29 @@ public sealed class SperreTests(ITestOutputHelper output)
     {
         var open = typeof(GameState).Assembly.GetExportedTypes()
             .Where(t => !IsSetup(t) && !t.IsEnum)
-            .SelectMany(t => t.GetProperties(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly))
+            .SelectMany(t => t.GetProperties(PublicDeclared))
             .Where(p => p.SetMethod is { IsPublic: true } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)))
-            .Where(p => !IsRequired(p))
-            .Select(p => $"{p.DeclaringType!.Name}.{p.Name}")
-            .Where(name => !Allowed.Contains(name))
+            .Select(p => (Name: $"{p.DeclaringType!.Name}.{p.Name}", Required: IsRequired(p)))
+            .Where(p => !(p.Required ? AllowedRequired : Allowed).Contains(p.Name))
+            .Select(p => p.Name)
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToList();
         foreach (var name in open)
             output.WriteLine(name);
+        Assert.True(open.Count == 0, string.Join(", ", open));
+    }
+
+    /// <summary>Kein öffentliches Feld des Kerns lässt sich beschreiben (Konstanten und <c>readonly</c> bleiben erlaubt).</summary>
+    [Fact]
+    public void FelderDesKerns_NichtOeffentlichBeschreibbar()
+    {
+        var open = typeof(GameState).Assembly.GetExportedTypes()
+            .Where(t => !IsSetup(t) && !t.IsEnum)
+            .SelectMany(t => t.GetFields(PublicDeclared))
+            .Where(f => f is { IsLiteral: false, IsInitOnly: false })
+            .Select(f => $"{f.DeclaringType!.Name}.{f.Name}")
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
         Assert.True(open.Count == 0, string.Join(", ", open));
     }
 

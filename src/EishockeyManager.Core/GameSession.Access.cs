@@ -64,6 +64,9 @@ public readonly struct GameActions
     /// <summary>Aktion mit Rückfallpunkt und Ergebnis (<see cref="GameSession.Do{T}(Func{GameState, T})"/>).</summary>
     public T Do<T>(Func<GameState, T> action) => Session.Do(action);
 
+    /// <summary>Darf „Tag weiter“ beginnen (<see cref="GameSession.RequestDay"/>)?</summary>
+    public DayRequest RequestDay() => Session.RequestDay();
+
     /// <summary>„Tag weiter“ ohne Live-Anzeige (<see cref="GameSession.Continue"/>).</summary>
     public IReadOnlyList<SeasonStep> Continue() => Session.Continue();
 

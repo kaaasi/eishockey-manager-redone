@@ -128,7 +128,7 @@ public class NationalCoachTests
         }
         Assert.All(squad, m => Assert.Contains(candidates, c => c.Player == m.Source && c.Club == m.Club));
         Assert.All(squad, m => Assert.NotSame(m.Source, m.Player));
-        static int Sum(Player p) => p.Condition + p.Technique + (p.PoolForm ?? p.Form);
+        static int Sum(Player p) => p.PoolStrengths.Condition + p.PoolStrengths.Technique + (p.PoolForm ?? p.Form);
     }
 
     [Fact]

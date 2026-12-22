@@ -74,7 +74,11 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var loaded = d.Host.View.Game;
-        Assert.Equal(saved, Saved(loaded));
+        // Das Laden selbst ändert nur die Sicherung des Schalters „WM-Spiele“ (Datei 0x5541F), nicht das Nationalkonto.
+        var expected = SaveGame.Load(Convert.FromBase64String(saved)).Game!;
+        Assert.Equal(expected.NationalAccount, loaded.NationalAccount);
+        expected.ReappointNationalCoachAfterLoad();
+        Assert.Equal(Saved(expected), Saved(loaded));
         Assert.Equal(GameMode.WorldOnly, loaded.Mode);
         Assert.True(loaded.NationalCoachMenu);
         Assert.NotNull(loaded.NationalCoach);

@@ -250,13 +250,18 @@ unverändert prüfen), ergänzend Gemini 4 Hydrogen nur auf Wunsch.
 - **R33-E3 neu = A (Nutzer 21.12.2026):** wie im Original – (1) der Saisonwechsel leert den WM-Kader des Bundestrainers (Satz 5
   ab TAG07 0 Plätze), (2) das Hauptmenü weist „Tag weiter“ mit weniger als 10 Spielern im WM-Kader ab und zeigt die Kurzmeldung
   „Wollen Sie die WM wirklich mit SO wenigen Spielern bestreiten?“ (em.exe Datei 0x454B4–0x454F2, 0x0C0B8; Prüfung als Ereignis
-  im Kern über die Session, nicht im Bildschirm), (3) der Etat wird beim Laden im Modus 1 gebucht (0x43B09 → 0x54CEE → 0x553FF →
-  0x554A6), nicht bei „Tag weiter“.
+  im Kern über die Session, nicht im Bildschirm), (3) geändert (Nutzer 22.12.2026): der Etat wird genau einmal je
+  Ernennung gebucht, beim Laden nicht (weder `*.ems` noch HOK); die erneute Buchung bei jedem Laden im Modus 1 (0x43B09 → 0x54CEE →
+  0x553FF → 0x554A6) ist ein Fehler des Originals und bleibt korrigiert (`[ABWEICHUNG]`).
 - **Dateien:** Kern (Saisonwechsel Bundestrainer, Laden Modus 1), Hauptmenü-Ereignis, Szenario `verlauf-tag` (Kader „auto“ vor
   „Tag weiter“ im Modus 1), Tests.
-- **Abnahme:** je Punkt roter Test (Stände `file80-weltkugel/TAG06`–`TAG09` im Referenz-Repo), Verlauf Modus 1 TAG07 → TAG08
-  feldgleich nach „auto“; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe Modus 1 (`FourSeasonChanges_WorldOnly` mit „auto“);
+- **Abnahme:** je Punkt roter Test (Stände `file80-weltkugel/TAG06`–`TAG09` im Referenz-Repo), Verlauf Modus 1 TAG07 → TAG10
+  feldgleich bis auf das Konto von Satz 5 (Etat je Laden, siehe (3)); TAG08 ist der Stand nach der Abweisung, der WM-Tag nach „auto“
+  (AUTO08) ist #1392; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe Modus 1 (`FourSeasonChanges_WorldOnly` mit „auto“);
   `--schnell`.
+- **Status (22.12.2026):** PR #1389 fertig, Review offen. (1) war schon erfüllt (Test ergänzt), (2) Prüfung in
+  `GameSession.RequestDay`, (3) Laden bucht keinen Etat mehr. TAG07 → TAG08 → TAG09 → TAG10 feldgleich bis auf das Konto von Satz 5.
+  Dazu „auto“ nach den Poolwerten. Offen: WM-Tag nach „auto“ (#1392, 449 Felder), Ausländer nach Pool +0x13 (PURVES).
 
 ### Spurgruppe P8 (Wellen 2–4)
 

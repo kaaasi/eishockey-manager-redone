@@ -214,10 +214,12 @@ public sealed partial class GameState
 
     /// <summary>
     /// Summe der Grundstärken eines Kandidaten (Pool +0x15–0x17), nach der „auto“ wählt (Datei 0x3CC01) und die Liste ST zeigt.
-    /// [APPROX] Kondition und Technik führt das Remake nur einmal je Spieler (Kaderplatz = Pool), die Form des Pools eigens
-    /// (<see cref="Player.PoolForm"/>, A066).
+    /// Bei Spielern eines Managerkaders weichen die Poolwerte nach dem Training vom Kaderplatz ab (<see cref="Player.PoolStrengths"/>,
+    /// <see cref="Player.PoolForm"/>). Beleg AUTO08 (<c>verlauf/file80-weltkugel/zweite-saison/auto</c>): alle 29 Plätze in der Folge
+    /// der Poolsummen, z. B. R.SCHNEIDER mit 225 auf Platz 21 (Summe seines Kaderplatzes: 218).
     /// </summary>
-    internal static int NationalCandidateSum(Player p) => p.Condition + p.Technique + (p.PoolForm ?? p.Form);
+    internal static int NationalCandidateSum(Player p) =>
+        p.PoolStrengths.Condition + p.PoolStrengths.Technique + (p.PoolForm ?? p.Form);
 
     /// <summary>
     /// Klick auf einen Spieler in „Spieler in WM-Kader“ (Datei 0x3C928): Kaderspieler werden entlassen, andere Spieler

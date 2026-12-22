@@ -64,6 +64,7 @@ public sealed class WatchBitsImportTests
     /// <summary>
     /// A834: [ORIGINAL] DGROUP 0x22C (Block 0x21D + 15) ist die offene Sicherung während des Amts des Bundestrainers (FILE18: 1,
     /// FILE49: 0); ohne Amt keine (FILE72). Vorher rot: Der Import ließ die Sicherung des Nachspielens stehen bzw. null.
+    /// Gelesen ohne den Weg des Ladens, der im Modus „nur Weltkugel“ neu sichert (Datei 0x5541F).
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE18.HOK", true)]
@@ -71,7 +72,8 @@ public sealed class WatchBitsImportTests
     [InlineData("FILE72.HOK", null)]
     public void Import_ReadsWorldCupOptionBackup(string file, bool? expected)
     {
-        var game = Import(file);
+        var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
+        var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 1993, resumeTurn: false);
         Assert.Equal(expected, game.WorldCupOptionBackup);
         Assert.Equal(expected is not null, game.NationalCoach is not null);
     }

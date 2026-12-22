@@ -34,7 +34,9 @@ public class SixthSkaterNationalTests
     {
         // Saat 2 statt 5 – Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), anderer Verlauf; bei 5 ist
         // der Kader danach voll („Kader voll“ statt „Kein Platz mehr“). Die Probe hängt an der Saat.
-        var (_, coach) = CoachWithoutGoalie(2);
+        // Saat 1: „auto“ wählt den WM-Kader nach den Poolwerten (Datei 0x3CC01); unter 1–7 (ohne 5) erfüllen 1, 3, 6 und 7 die
+        // Vorbedingung.
+        var (_, coach) = CoachWithoutGoalie(1);
         var values = Enumerable.Range(0, NationalCoach.Lines).Select(l => coach.Lineup().LineValue(l, attack: false)).ToList();
         int? line = 0;
         var sixth = Free(coach, PlayerRole.Defender);

@@ -79,7 +79,11 @@ public class NationalLineupSaveDialogTests : IDisposable
         Assert.IsType<MainMenuScreen>(d.Host.Current);
 
         var loaded = d.Host.View.Game;
-        Assert.Equal(saved, Convert.ToBase64String(SaveGame.Save(loaded)));
+        // Das Laden selbst ändert nur die Sicherung des Schalters „WM-Spiele“ (Datei 0x5541F), nicht das Nationalkonto.
+        var expected = SaveGame.Load(Convert.FromBase64String(saved)).Game!;
+        Assert.Equal(expected.NationalAccount, loaded.NationalAccount);
+        expected.ReappointNationalCoachAfterLoad();
+        Assert.Equal(Convert.ToBase64String(SaveGame.Save(expected)), Convert.ToBase64String(SaveGame.Save(loaded)));
         Assert.Same(loaded.NationalCoach!.Formation[slot],
             loaded.NationalCoach.Squad.Select(m => m.Player).Single(p => p.Id == keeper.Id));
         Assert.Equal(TacticMode.Semi, loaded.NationalCoach.Tactics.AttackMode);

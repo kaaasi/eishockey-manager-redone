@@ -60,7 +60,11 @@ public sealed partial class GameSession
     public bool Ended => _ended;
 
     /// <summary>„Tag weiter“ ohne Live-Anzeige: <see cref="GameState.Continue"/> mit Rückfallpunkt.</summary>
-    public IReadOnlyList<SeasonStep> Continue() => Do(static game => game.Continue());
+    public IReadOnlyList<SeasonStep> Continue()
+    {
+        EnsureDayAccepted();
+        return Do(static game => game.Continue());
+    }
 
     /// <summary>
     /// „Tag weiter“ mit Live-Treiber (<see cref="MatchEngine.UseLiveDriver"/>) auf dem aufrufenden Thread, mit Rückfallpunkt. Wirft
@@ -69,6 +73,7 @@ public sealed partial class GameSession
     public IReadOnlyList<SeasonStep> ContinueLive(ILiveMatchDriver driver)
     {
         ArgumentNullException.ThrowIfNull(driver);
+        EnsureDayAccepted();
         return Do(game =>
         {
             using (MatchEngine.UseLiveDriver(driver))
