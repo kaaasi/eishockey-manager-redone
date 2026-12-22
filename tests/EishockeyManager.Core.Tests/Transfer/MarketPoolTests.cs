@@ -245,6 +245,49 @@ public class MarketPoolTests
     }
 
     /// <summary>
+    /// [ORIGINAL] 0x494EF: Die Suche nach der Liga des Ersatzvereins (Datei 0x49683–0x496B5) benutzt den Schleifenzähler [bp−2] des
+    /// Füllens mit; nach einem Poolspieler eines Managervereins der Liga l geht es mit Durchgang l + 1 weiter (Datei 0x49807). Aufbau:
+    /// Der im Durchgang <paramref name="round"/> gezogene Poolspieler bekommt den Managerverein; vorher blieb es bei n Durchgängen.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(9)]
+    public void ChangeList_ManagedPoolClub_RestartsRoundCounterAtLeague(int round)
+    {
+        const int seed = 77;
+        var probe = TestGames.Create(5);
+        var picks = new List<int>();
+        using (var log = Draws.Record())
+        {
+            probe.TransferMarket.ChangeList(probe, OriginalRandom.FromSeed(seed));
+            Assert.Equal(TransferPoolRules.MarketSlots, Rounds(log));
+            // Poolindex je Durchgang: letzter Zug vor der Form random(45, 55).
+            var index = 0;
+            foreach (var e in log.Entries)
+                if ((e.Low, e.High) is (1, 179) or (180, 199))
+                    index = e.Value;
+                else if ((e.Low, e.High) is (45, 55))
+                    picks.Add(index);
+        }
+
+        var game = TestGames.Create(5);
+        var managed = game.ActiveManager.ClubIndex;
+        var league = managed / 12;
+        Assert.DoesNotContain(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
+        Assert.Single(picks, p => p == picks[round]); // Vorbedingung: im Lauf nur einmal gezogen
+        game.TransferMarket.Pool[picks[round] - 1].Club = managed;
+        using var draws = Draws.Record();
+        game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(seed));
+
+        Assert.Contains(draws.Entries, e => (e.Low, e.High) == (12 * league, 12 * league + 11)); // Ersatzverein gezogen
+        Assert.Equal(round + 1 + TransferPoolRules.MarketSlots - (league + 1), Rounds(draws));
+    }
+
+    /// <summary>Durchgänge des Füllens: Züge random(0, 9) (Datei 0x49566–0x4956D).</summary>
+    private static int Rounds(DrawLog log) => log.Entries.Count(e => (e.Low, e.High) == (0, 9));
+
+    /// <summary>
     /// [ORIGINAL] 0x4981E: Grundstärken aus Vereinsfeld 0x19 bzw. 0x1B + random(10 · t, 14) − 10, Technik mit random(0, 4) = 0
     /// + random(12, 20), begrenzt auf 10 … 99; t = 1 nur bei Nationalteams. Mit random(a, b) = a: Verein −10 bzw. +2 (Technik
     /// mit Zuschlag 12), Nationalteam ±0.

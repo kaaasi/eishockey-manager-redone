@@ -275,7 +275,7 @@ public static class TransferPoolRules
     /// </summary>
     public static int StandIn(int club, Func<int, bool> managed, RandomSource random)
     {
-        var league = club is >= 0 and < 36 ? club / 12 : 2;
+        var league = StandInLeague(club);
         for (var attempt = 0; attempt < 10_000; attempt++)
         {
             var c = TransferRules.Random16(random, 12 * league, 12 * league + 11);
@@ -284,6 +284,12 @@ public static class TransferPoolRules
         }
         return club; // [REMAKE] alle Vereine der Liga mit Manager (nur synthetisch denkbar)
     }
+
+    /// <summary>
+    /// Liga, aus der <see cref="StandIn"/> den Ersatzverein zieht. [ORIGINAL] Datei 0x49683–0x496B5: 0 … 2, sonst 2. Die Suche läuft
+    /// im Schleifenzähler [bp−2] des Listenwechsels (<see cref="TransferMarket.ChangeList"/>).
+    /// </summary>
+    public static int StandInLeague(int club) => club is >= 0 and < 36 ? club / 12 : 2;
 }
 
 public sealed partial class TransferMarket
@@ -948,8 +954,13 @@ public sealed partial class TransferMarket
         }
 
         var n = TransferPoolRules.MarketSlots - held;
+        var rounds = 0;
         for (var j = 0; j < n; j++)
         {
+            // [REMAKE] Hängeschutz: Gehören alle freien Poolspieler Managervereinen, setzt jeder Durchgang den Zähler zurück (siehe
+            // unten) und die Schleife des Originals endet nie; nur synthetisch denkbar.
+            if (++rounds > MaxListChangeRounds)
+                return;
             var cx = TransferRules.Random16(random, 0, TransferPoolRules.MarketSlots - 1);
             if (cx < _listings.Count)
             {
@@ -970,9 +981,14 @@ public sealed partial class TransferMarket
 
             var p = slot.Player;
             TransferPoolRules.RollPoolForm(p, random);
-            var stand = IsManaged(game, game.Clubs[slot.Club])
-                ? TransferPoolRules.StandIn(slot.Club, c => IsManaged(game, game.Clubs[c]), random)
-                : slot.Club;
+            var stand = slot.Club;
+            if (IsManaged(game, game.Clubs[slot.Club]))
+            {
+                stand = TransferPoolRules.StandIn(slot.Club, c => IsManaged(game, game.Clubs[c]), random);
+                // [ORIGINAL] Datei 0x49683–0x496B5: Die Ligasuche überschreibt den Schleifenzähler [bp−2]; danach geht es mit
+                // Durchgang Liga + 1 weiter (inc, Datei 0x49807), der Listenwechsel zieht also meist mehr Spieler.
+                j = TransferPoolRules.StandInLeague(slot.Club);
+            }
             TransferPoolRules.RollMarketStrengths(p, game.Clubs[stand], random, game);
             TransferPoolRules.RollSlotFields(p, random);
             p.ContractYears = 0;
@@ -1000,6 +1016,9 @@ public sealed partial class TransferMarket
             });
         }
     }
+
+    /// <summary>Höchstzahl der Durchgänge eines Listenwechsels (<see cref="ChangeList"/>).</summary>
+    private const int MaxListChangeRounds = 1000;
 
     /// <summary>Level des Managers, in dessen Zug der Listenwechsel läuft (<see cref="ChangeList"/>); ohne Manager 3.</summary>
     private static int ActorLevel(GameState game) =>

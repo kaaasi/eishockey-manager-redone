@@ -3,7 +3,7 @@ using EishockeyManager.Core.Tests.Random;
 using EishockeyManager.Formats;
 using EishockeyManager.Tests.Support;
 
-namespace EishockeyManager.Core.Tests.Transfer;
+namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Listenwechsel im Verlauf FILE84 (Referenz-Repo <c>original/spielstaende/verlauf/file84/</c>): Tag 5 (20.09. → 22.09.1994) wechselt
