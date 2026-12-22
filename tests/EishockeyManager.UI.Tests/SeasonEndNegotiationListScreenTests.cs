@@ -38,7 +38,7 @@ public class SeasonEndNegotiationListScreenTests
         var expiring = club.Players.Where(p => p.Role == PlayerRole.Forward && !p.OnLoan).TakeLast(3).ToArray();
         var old = new[] { 18_800, 17_100, 12_700 };
         for (var i = 0; i < 3; i++)
-            (expiring[i].ContractYears, expiring[i].MonthlySalary) = (1, old[i]);
+            (expiring[i].ContractYears, expiring[i].MonthlySalary) = (0, old[i]); // am 29. April heruntergezählt (Datei 0x27500)
         var (a, b, c) = (expiring[0], expiring[1], expiring[2]);
 
         ContractsScreen? contracts = null;

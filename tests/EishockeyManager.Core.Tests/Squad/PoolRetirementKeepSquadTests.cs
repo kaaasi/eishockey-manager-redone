@@ -28,10 +28,11 @@ public class PoolRetirementKeepSquadTests
         foreach (var slot in slots)
             slot.Player.Age = 60;
 
-        SquadLifecycleTests.PlaySeason(game);
         // Nur Plätze, die am Saisonende noch frei sind: Ein Platz kann in der Saison an den Markt und in einen Kader gehen
         // (anderer Zufallsverbrauch: einer von zehn bei Saat 11).
-        slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList();
+        using (SeasonEndArrange.Before(_ =>
+                   slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList()))
+            SquadLifecycleTests.PlaySeason(game);
         Assert.True(slots.Count >= 8, $"nur {slots.Count} Plätze frei");
         game.StartNextSeason();
 

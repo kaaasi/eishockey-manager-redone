@@ -324,11 +324,11 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364; auch die Poolverteilung
     // des Spielstarts), Verletzungswurf in Schritt (c) der WM-Schleife, Zusatzwurf der ersten WM-Paarung je K.-o.-Termin;
     // anderer Zufallsverlauf ab dem Spielstart.
-    // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22) und Sturm ab vier Feldspielern Überzahl
-    // ohne Zuschlag (Datei 0x098A3); jede der beiden Regeln allein ändert den Verlauf.
+    // Saisonende je Manager (0x26F20), neue Namen 0x5ACA0, DEB-Pokal-Auslosung und Poolverteilung über die Vereinssätze; anderer
+    // Zufallsverlauf ab dem Spielstart.
     private const string ReferenceWithDisplay =
-        "1993: DEB 2, DM 8, Tab 15564 | 1994: DEB 6, DM 11, Tab 15626 | 1995: DEB 16, DM 6, Tab 15235 | 1996: DEB 3, DM 16, Tab 15046";
+        "1993: DEB 0, DM 0, Tab 15592 | 1994: DEB 8, DM 4, Tab 16037 | 1995: DEB 16, DM 4, Tab 15365 | 1996: DEB 8, DM 21, Tab 15592";
 
     private const string Reference =
-        "1993: DEB 2, DM 9, Tab 15545 | 1994: DEB 8, DM 6, Tab 15900 | 1995: DEB 0, DM 6, Tab 15846 | 1996: DEB 2, DM 2, Tab 15728";
+        "1993: DEB 5, DM 2, Tab 15526 | 1994: DEB 2, DM 2, Tab 15751 | 1995: DEB 16, DM 2, Tab 15686 | 1996: DEB 16, DM 2, Tab 15112";
 }

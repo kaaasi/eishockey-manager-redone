@@ -481,7 +481,7 @@ und das Ende einer Leihe von Computervereinen geben ihn frei.
 **Umsetzung Teil 2** (`TransferMarket.BuildPool`, `ManagerSquadIndices`, `SeatManagerSquads`): Der Pool merkt die Plätze nach
 0x5B0BB vor (Zähler über alle Manager, Größe nach der Liga des Vereins), benennt nur die übrigen und setzt nach dem Kaderaufbau
 die Kaderspieler ein (Besitzer „vergeben“, Verein = Managerverein). [APPROX] Namen, Werte und Alter der Startkader kommen wie
-bisher aus `SquadSetup`; der Verkauf an einen Computerverein gibt den Platz erst beim Saisonwechsel frei (`StartPoolSeason`),
+bisher aus `SquadSetup`; der Verkauf an einen Computerverein gibt den Platz erst beim Saisonwechsel frei (`AgePool`),
 weil der Spieler im Remake im Computerkader weiterlebt; verliehene und angebotene Spieler behalten ihn. Der Import baut den
 Pool des Nachspielens ohne vorgemerkte Plätze (er wird ohnehin aus dem Stand ersetzt). Ältere Remake-Spielstände (Schema
 < 49) setzen beim Laden jeden Kaderspieler ohne Platz auf den ersten freien Ligaplatz seiner Art (`SaveGame.Migration.Pool.cs`).

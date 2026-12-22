@@ -68,10 +68,11 @@ public class ComputerClubTransferEffectsTests
         TestSeason.RunUntil(game, () => market.Bids.Count > 0);
         var bid = Assert.Single(market.Bids);
         var before = bid.Buyer.TeamValues!.Value;
+        var strength = player.Strength; // 0x47462 misst die Stärke am Kaderplatz; danach gelten die Poolwerte (0x474B1)
 
         Assert.Equal(TransferResult.Accepted, market.Accept(game, bid));
 
-        AssertStrengthened(before, bid.Buyer.TeamValues!.Value, bid.Buyer.Strength, player.Strength);
+        AssertStrengthened(before, bid.Buyer.TeamValues!.Value, bid.Buyer.Strength, strength);
     }
 
     /// <summary>

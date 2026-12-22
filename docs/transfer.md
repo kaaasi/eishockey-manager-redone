@@ -76,7 +76,7 @@ gilt „nach dem Saisonende“ (`AfterSeasonEnd`). Der Bildschirm nach „Erhalt
 die Verhandlungen; was offen bleibt, endet am ersten Tag der neuen Saison wie „Abbruch“; ohne Oberfläche
 (`StartNextSeason`) sofort.
 
-`[APPROX]`: Reihenfolge (Original je Manager Prämien, dann Verträge; Remake erst alle Prämien); Saisonzähler (Tore, Spiele) sind
+`[APPROX]`: Saisonzähler (Tore, Spiele) sind
 beim Rechnen von Gehalt und Ablöse schon zurückgesetzt; Ablöse als Transfereinnahme gebucht (das Original schreibt sie ohne
 Buchungsaufruf aufs Konto);
 Liste hinter dem Fenster am Saisonende = Bildschirm „Verträge“ (Original 0x108:0x43; Abweichung im Pixelvergleich unten belegt).
@@ -184,7 +184,7 @@ Rest gut (0x49332–0x49371, danach 0x4748A). Der Listenwechsel 0x494EF zieht au
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 5: Spielerpool, Listenwechsel, Ablöse)
 
 Entscheidungen Nutzer 01.11.2026 (PR #308). Umsetzung: `Core/Transfer.Pool.cs` (`TransferPoolRules`, `PoolSlot`,
-`TransferMarket.BuildPool`, `StartPoolSeason`, `ChangeList`), `Core/Transfer.cs` (`TransferListing.FromPool`, `TransferFee`,
+`TransferMarket.BuildPool`, `AgePool`, `RunPoolTurn`, `ChangeList`; Namen `Core/Transfer.PoolNames.cs`), `Core/Transfer.cs` (`TransferListing.FromPool`, `TransferFee`,
 `Initialize`, `StartSeason`; der Tag läuft über die Zeitleiste, `CatchUpManagerDay` in `Core/Transfer.Listed.cs`), Angebotsfenster für Gebote `UI/Screens/Team/TransferDialog.cs`; Schema 20
 (vorläufig; die damalige Migrationsdatei `Core/SaveGame.Migration.TransferVertraegeKomplett5.cs` ist mit Runde 27
 entfallen, nur Schema 65 ladbar); Tests `MarketPoolTests`,
@@ -345,8 +345,8 @@ Beleg FILE01–FILE07 (Spielstart, Köln = Verein 2): 146 der 154 freien Ligapl�
 0/1/3/4 mit 20/20/20/22 Spielern, 5 … 11 mit 9–10 (Test `Start_OriginalDatabase_MatchesFile05Distribution`); nur 8 Namen stehen
 noch bei ihrem Datenbankverein.
 
-`[APPROX]`: Gruppe einer Liga = Vereine mit dieser Liga, Gruppe 3 = Vereine ohne Liga unter 48, Platz in der Liga nach Vereinsindex
-(das Original ordnet die Sätze beim Ligawechsel um, 0x35EDD); Verein 150 gibt es im Remake nicht (149); die Drift wirkt wie im Original auf
+`[APPROX]`: Gruppe einer Liga = Vereine mit dieser Liga, Gruppe 3 = Vereine ohne Liga unter 48; Platz in der Liga nach
+Vereinssatz (`LeagueSlots`, Mitschnitt FILE84 Tag 1); Verein 150 gibt es im Remake nicht (149); die Drift wirkt wie im Original auf
 alle Plätze (Markt- und Kaderspieler: Poolwerte `Player.PoolCondition`/`PoolTechnique` neben dem Kaderplatz, Spur `kaderplatz-werte`); die
 Managerkader stammen im Remake nicht aus dem Pool, k[l] zählt sie trotzdem (das Soll ist dadurch dasselbe, der Pool hat aber mehr
 freie Spieler); Spielstart mit der Quelle des Kaderaufbaus, Saisonwechsel mit der Hauptquelle, im Modus „nur Weltkugel“ ohne
@@ -390,7 +390,7 @@ Regeln und Fundstellen: `docs/archiv/analyse/re-nachtrag.md`, Abschnitt 1 (Tages
 | Aufsetzen | 0x46FDD–0x470DE | höchstens 3 Markt-Plätze mit Pool +0x1A = Manager (0x11F9), Pool +0x1A muss der Manager sein (0x11F1); Markt-Platz in Satz 4 (0x108:0x5C, Grenze 0x0A), alter Kaderplatz +0x0A = 0, Platz (0x34 Byte) unverändert kopiert (0x470C4), Kaderplatz frei (0x108:0x48): **der Spieler verlässt den Kader**, die Plätze rücken auf; Pool-Satz behält Besitzer und Verein (FILE40 → FILE41) |
 | Zurückziehen | 0x47331 → 0x474E4 → 0x477A9 | Klick auf den eigenen Markt-Platz ohne Gebot (+0x09 ohne Bit 0x80): Kaderplatz anlegen (0x108:0x5C, Grenze 0x1D, nach Art einsortiert), ohne Verhandlung und Buchung zurückkopiert (0x47907), Markt-Platz frei (0x47954); mit Gebot das Angebotsfenster (0x473FF) |
 | Gehalt | 0x3E8DC–0x3E99F | Monatssumme +0x28/+0x30 über die Kaderplätze **und** die Markt-Plätze mit Pool +0x1A = Manager: der Spieler auf der Liste kostet weiter (`FinanceRules.MonthlyWages(game, club)`) |
-| Saisonende | 0x27547–0x27665 | nicht verkaufte eigene Spieler kehren in den Kader zurück, nach Art einsortiert, nicht eingesetzt (FILE44 → FILE46); das Remake gibt sie vor Altern und Herunterzählen zurück (`TransferMarket.ReturnListedPlayers`) |
+| Saisonende | 0x27547–0x27665 | nicht verkaufte eigene Spieler kehren in den Kader zurück, nach Art einsortiert, nicht eingesetzt (FILE44 → FILE46); in Poolfolge zusammen mit den Leihen, je Rückkehr fünf Züge für den neuen Platz (0x42E54, 0x4907A; `GameState.EndSquadSeason`, `TransferMarket.ReturnListedPlayer`) |
 
 `[APPROX]`: (Mindestbesetzung je Art beim Aufsetzen entfällt seit kader-rest Teil 2: Datei 0x46FD4–0x470DE prüft keine, A253), Listenpreis aus dem Spielerwert nur
 noch ohne Kaufpreis (Altstände; seit Teil 4 `[ORIGINAL]`, siehe unten), Klickfläche des eigenen Markt-Platzes wie Kauf/Leihe,

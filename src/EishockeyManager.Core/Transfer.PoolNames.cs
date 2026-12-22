@@ -91,12 +91,11 @@ public sealed partial class TransferMarket
     private void SettleNames(GameState game, List<PoolSlot> changed, string[] current)
     {
         var inPool = current.ToHashSet(StringComparer.Ordinal);
-        var holders = new Dictionary<string, (Club Club, Player Player, bool Free)>(StringComparer.Ordinal);
-        foreach (var club in game.Clubs)
-            foreach (var p in club.Players.Where(p => SlotOf(p) is null))
-                holders.TryAdd(p.Name, (club, p, false));
-        foreach (var l in _freeAgents.Where(l => SlotOf(l.Player) is null))
-            holders.TryAdd(l.Player.Name, (l.From, l.Player, true));
+        // Talente tragen mitunter den Namen eines vorhandenen Spielers (PlayerFactory.TalentName): mehrere Träger sind möglich.
+        var holders = game.Clubs.SelectMany(c => c.Players, (Club, Player) => (Club, Player, Free: false))
+            .Concat(_freeAgents.Select(l => (Club: l.From, l.Player, Free: true)))
+            .Where(h => SlotOf(h.Player) is null)
+            .GroupBy(h => h.Player.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
         var freed = changed.Select(s => s.Player.Name).Distinct(StringComparer.Ordinal)
             .Where(n => !inPool.Contains(n) && !holders.ContainsKey(n)).ToList();
 
@@ -105,31 +104,37 @@ public sealed partial class TransferMarket
             var name = current[slot.Index - 1];
             var old = slot.Player;
             game.ClearPoolNameResidue(slot.Index);
-            if (!holders.Remove(name, out var holder))
+            if (!holders.Remove(name, out var bearers))
             {
                 Rename(game, slot, name);
                 continue;
             }
-            // Der alte Name des Platzes, sonst der nächste freie; ohne freien Namen (alle Namen der Datenbank vergeben) ein eigener.
-            var replacement = freed.Contains(old.Name) ? old.Name : freed.FirstOrDefault() ?? $"SPIELER {slot.Index}";
-            freed.Remove(replacement);
-            if (!holder.Free && replacement == old.Name && holder.Player.Role == old.Role && !holder.Player.OnLoan)
+            var first = bearers[0];
+            if (!first.Free && freed.Contains(old.Name) && first.Player.Role == old.Role && !first.Player.OnLoan)
             {
-                Exchange(slot, holder.Club, holder.Player);
-                continue;
-            }
-            Rename(game, slot, name);
-            var fresh = WithName(game, holder.Player, replacement);
-            if (holder.Free)
-            {
-                Sign(holder.Player);
-                Release(holder.Club, fresh);
+                freed.Remove(old.Name);
+                Exchange(slot, first.Club, first.Player);
+                bearers.RemoveAt(0);
             }
             else
+                Rename(game, slot, name);
+            foreach (var (club, player, free) in bearers)
             {
-                holder.Club.RemovePlayer(holder.Player);
-                PlayerFactory.Join(holder.Club, fresh, Math.Max(1, holder.Player.ContractYears), loan: false, managerSquad: false);
-                holder.Club.Lineup.FillGaps(holder.Club.Players);
+                // Der alte Name des Platzes, sonst der nächste freie; ohne freien Namen (alle Namen der Datenbank vergeben) ein eigener.
+                var replacement = freed.Contains(old.Name) ? old.Name : freed.FirstOrDefault() ?? $"SPIELER {slot.Index}";
+                freed.Remove(replacement);
+                var fresh = WithName(game, player, replacement);
+                if (free)
+                {
+                    Sign(player);
+                    Release(club, fresh);
+                }
+                else
+                {
+                    club.RemovePlayer(player);
+                    PlayerFactory.Join(club, fresh, Math.Max(1, player.ContractYears), loan: false, managerSquad: false);
+                    club.Lineup.FillGaps(club.Players);
+                }
             }
         }
     }

@@ -66,20 +66,17 @@ public class RngTwinProbeTests
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); anderer Zufallsverlauf ab dem ersten
     // Saisonende mit einem Managerverein in der Aufstiegsrunde.
-    // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22) und Rücksetzung des Durchgangszählers
-    // im Listenwechsel nach einem Poolspieler eines Managervereins (Datei 0x49683–0x496B5); jede der beiden Regeln allein ändert
-    // beide Werte, anderer Zufallsverlauf ab dem ersten Listenwechsel, der sie berührt.
-    [InlineData(false, 3, "C2EC27A5DF846C89")]
-    [InlineData(true, 3, "71D0E44C48165F06")]
+    // Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Umverteilung nach den Auslosungen
+    // (Datei 0x56631), Vereinssätze statt Indizes; anderer Zufallsverlauf ab dem Spielstart bzw. dem ersten Saisonende.
+    [InlineData(false, 3, "B204A75EC41D49C1")]
+    [InlineData(true, 3, "75DFEA10BAD634CA")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
-    // Markt-Platz nach Spielerart (siehe oben); aktiv ändert auch der Sturm ab vier Feldspielern Überzahl ohne Zuschlag (Datei
-    // 0x098A3) allein den Wert.
-    [InlineData(false, 11, "FD5E108EBF097BAC")]
-    [InlineData(true, 11, "A451B14533E7DD99")]
+    [InlineData(false, 11, "392BEC3B640FF18B")]
+    [InlineData(true, 11, "C85ACF1EBCF68DA3")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -98,12 +95,10 @@ public class RngTwinProbeTests
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
-    // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); aktiv ändert auch die Rücksetzung des Durchgangszählers im
-    // Listenwechsel (Datei 0x49683–0x496B5) allein den Wert.
-    // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.Foreigners.cs): nur Player.IsForeigner anders, ohne
-    // dieses Feld ist der Abdruck unverändert.
-    [InlineData(false, "36ECDF26562FA342")]
-    [InlineData(true, "46011E5271B447CA")]
+    // Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Umverteilung nach den Auslosungen
+    // (Datei 0x56631), Vereinssätze statt Indizes; anderer Zufallsverlauf ab dem Spielstart bzw. dem ersten Saisonende.
+    [InlineData(false, "D1F20CC556BEE71B")]
+    [InlineData(true, "94387F70953E5ED3")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

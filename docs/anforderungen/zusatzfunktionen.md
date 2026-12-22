@@ -74,7 +74,7 @@ Originaldarstellung bleibt unverändert.
   und bekommen beim Saisonwechsel nur neue Namen (0x5ACA0); ein Laufbahnende gibt es nicht, die Transferliste wird über die
   Jahre älter. Das Remake bleibt bis v1.0 originaltreu ([docs/transfer.md](../transfer.md), Teil 5). Erweiterung: Ein Platz, der
   beim Saisonwechsel einen neuen Namen bekommt, erhält auch neue Startwerte nach 0x5AF50 (Alter 18–33, Grundwert 30–89,
-  Talent 0–9) – ein neuer Name steht dann für einen neuen Spieler. Abschaltbar; Ort im Code: `TransferMarket.StartPoolSeason`
+  Talent 0–9) – ein neuer Name steht dann für einen neuen Spieler. Abschaltbar; Ort im Code: `TransferMarket.RenameFreeSlots`
   (`Core/Transfer.Pool.cs`).
 - **Annahmewahrscheinlichkeit beim Spielerkauf (31.10.2026):** Gibt man im Kauf- oder Leihdialog der Transferliste ein
   Gebot ein, zeigt das Spiel die Wahrscheinlichkeit, dass es angenommen wird. Grundlage ist die Annahmeregel des

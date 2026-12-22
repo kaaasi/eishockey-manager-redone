@@ -61,9 +61,8 @@ public class SeasonEndLoanReturnTests
         p.Age = 32; // nach dem Altern 33 > SquadRules.FreeAgentMaxAge: das Auffüllen der Computervereine zieht ihn nicht
         donor.RemovePlayer(p);
         PlayerFactory.Join(club, p, 1, loan: true, new PlayerLoan(donor, 3, 4_321, false), managerSquad: true);
-        FinishSeason(game);
-        var poolBefore = game.TransferMarket.FreeAgents.Contains(p);
-        Assert.False(poolBefore);
+        using (SeasonEndArrange.Before(g => Assert.DoesNotContain(p, g.TransferMarket.FreeAgents)))
+            FinishSeason(game);
 
         game.StartNextSeason();
 
@@ -163,12 +162,15 @@ public class SeasonEndLoanReturnTests
         var game = TestGames.Create(3);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        FinishSeason(game);
-        var p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
-        p.Age = 32;
-        p.ContractYears = 1;
-        p.Notice = ContractNotice.None;
-        var before = p.MonthlySalary;
+        var p = club.Players[0];
+        var before = 0;
+        using (SeasonEndArrange.Before(_ =>
+               {
+                   p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
+                   (p.Age, p.ContractYears, p.Notice) = (32, 1, ContractNotice.None);
+                   before = p.MonthlySalary;
+               }))
+            FinishSeason(game);
 
         game.StartNextSeasonWithRenewals();
 

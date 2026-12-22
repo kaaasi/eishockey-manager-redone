@@ -73,11 +73,13 @@ public class SaisonendeBesterTorhueterTests
         // Jugendspieler übernimmt einen freien Poolplatz samt Saisonstatistik und kann die Rangliste danach ändern.
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         var rankings = new Dictionary<League, IReadOnlyList<PlayerRankingEntry>>();
+        var pool = new HashSet<Player>();
         GameState.SeasonEndObserver = (step, g) =>
         {
             if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
                 return;
             rankings.Clear();
+            pool = g.TransferMarket.Pool.Select(s => s.Player).ToHashSet(); // vor den Poolschleifen: sie legen alte Spieler neu an
             foreach (var league in Enum.GetValues<League>())
                 rankings[league] = PlayerStatistics.Ranking(g, league, SkaterRanking.Scorer);
         };
@@ -103,7 +105,6 @@ public class SaisonendeBesterTorhueterTests
                     game.AutoNominate();
                 game.Continue();
             }
-            var pool = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet(ReferenceEqualityComparer.Instance);
             var free = game.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken && s.Club < 64
                                                            && game.Managers.All(m => m.ClubIndex != s.Club)).ToList();
             Assert.Contains(free, s => s.Player.Role == PlayerRole.Goalkeeper && s.Player.GoalieMinutes >= PlayerStatistics.GoalieListMinutes);

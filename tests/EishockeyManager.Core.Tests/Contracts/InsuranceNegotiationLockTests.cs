@@ -110,7 +110,7 @@ public class InsuranceNegotiationLockTests
     {
         var (game, _, club, _) = Setup();
         LifecycleRegressionTests.FinishSeason(game);
-        var p = club.Players.First(x => !x.OnLoan && x.ContractYears >= 2);
+        var p = club.Players.First(x => !x.OnLoan && x.ContractYears >= 1);
         p.NegotiationLock = 7;
         game.StartNextSeason();
         Assert.Equal(7, p.NegotiationLock);

@@ -358,13 +358,14 @@ public class MarketPoolTests
         var bought = game.TransferMarket.Pool.Single(s => s.Player == listing.Player);
         Assert.Equal(PoolOwner.Taken, bought.Owner);
         bought.Player.ContractYears = 3;
-        LifecycleRegressionTests.FinishSeason(game);
-        var ages = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => (s.Player, s.Player.Age, s.Owner));
+        Dictionary<int, int> ages = null!;
+        using (SeasonEndArrange.Before(g => ages = g.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Age)))
+            LifecycleRegressionTests.FinishSeason(game);
 
         game.StartNextSeason();
 
         foreach (var slot in game.TransferMarket.Pool.Where(s => s != bought))
-            Assert.Equal(ages[slot.Index].Age + 1, slot.Player.Age);
+            Assert.Equal(ages[slot.Index] + 1, slot.Player.Age);
         Assert.Same(listing.Player, bought.Player);
         Assert.Equal(PoolOwner.Taken, bought.Owner);
         Assert.Contains(listing.Player, game.Clubs[manager.ClubIndex].Players);
@@ -427,11 +428,7 @@ public class MarketPoolTests
         // Geprüft werden neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter und Rolle des alten, Talent 0,
         // TransferMarket.Rename). Ausgenommen sind Spieler, die beim Tausch aus einem Computerkader kamen – darunter Talente, die
         // PlayerFactory.TalentName mit dem Namen eines vorhandenen Spielers anlegt (bekannte Lücke, nicht Teil dieser Probe).
-        // Diese Menge ist in dieser Aufstellung (Originaldatenbank, ein Manager,
-        // 4 Wechsel) leer, auch mit dem Kriterium Talent == 0 (Probe: Assert vor renamedClashes, Ergebnis „renamed 0“). Gemessen je Wechsel: 153–166 Plätze mit neuem Spieler, davon 26–41 nicht aus einem
-        // Computerkader; der Tausch (Exchange) kehrt Alter und Rolle um, der Pfad ohne Tausch (Rename) kommt in der Liga nicht vor.
-        // Die Zusicherung renamedClashes unten gilt deshalb ohne Wirkung; wirksam sind die Prüfung der Spieler vom Spielstart und
-        // die Namenseindeutigkeit des Pools. Talent 0 an Plätzen ohne neuen Namen: AbgleichDosbox22cTests.N1_SeasonChange_FreeSlotsWithoutNewName_HaveTalentZero.
+        // Talent 0 an Plätzen ohne neuen Namen: AbgleichDosbox22cTests.N1_SeasonChange_FreeSlotsWithoutNewName_HaveTalentZero.
         var renamed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
         for (var change = 0; change < 4; change++)
         {
@@ -459,8 +456,11 @@ public class MarketPoolTests
             // Auch Poolspieler mit neuer ID prüfen (umbenannte Plätze). Ohne Tausch Pool ↔ Computerkader
             // wären es über 100 Treffer je Saison. Statt einer Schwelle (gemessen 0 / 0 / 1 / 3 bzw. 0 / 4 / 1 / 3, je nach
             // Zufallsverlauf) bleiben die aus Computerkadern getauschten Spieler außen vor; ein neu benannter Platz trifft nie.
+            // Den Namen eines Spielers im Ruhestand darf das Original wieder ziehen: Es kennt nur die Namen im Pool (Datei 0x5AE90).
+            var active = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents)
+                .Where(p => p.Id < startIds).Select(p => p.Name).ToHashSet();
             var renamedClashes = game.TransferMarket.PoolPlayers
-                .Where(p => p.Id >= startIds && renamed.Contains(p) && outside.Contains(p.Name)).Select(p => p.Name).ToList();
+                .Where(p => p.Id >= startIds && renamed.Contains(p) && active.Contains(p.Name)).Select(p => p.Name).ToList();
             Assert.True(renamedClashes.Count == 0,
                 $"Saison {change + 1}: neu benannte Poolspieler mit dem Namen eines Kaderspielers: {string.Join(", ", renamedClashes)}");
             Assert.True(game.TransferMarket.Pool.Count == game.TransferMarket.Pool.Select(s => s.Player.Name).Distinct().Count(),

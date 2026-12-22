@@ -201,5 +201,5 @@ public sealed class LiveSessionUmbauTests
     /// +0x1B = 0, Datei 0x42E2A–0x42E3A); jede der beiden Regeln allein ändert ihn. Der
     /// Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und -kennung (Pool +0x13).
     /// </summary>
-    private const string Sollabdruck = "FBAC14A3F0D9C3BF";
+    private const string Sollabdruck = "26A15720E2F3C34C";
 }

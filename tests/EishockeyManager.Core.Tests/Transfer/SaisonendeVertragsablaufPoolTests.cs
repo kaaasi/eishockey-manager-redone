@@ -18,6 +18,12 @@ public class SaisonendeVertragsablaufPoolTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         foreach (var m in game.Managers)
             m.Money = 10_000_000;
+        PlayToSeasonOver(game);
+        return game;
+    }
+
+    private static void PlayToSeasonOver(GameState game)
+    {
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
@@ -25,7 +31,18 @@ public class SaisonendeVertragsablaufPoolTests
                 game.AutoNominate();
             game.Continue();
         }
-        return game;
+    }
+
+    /// <summary>
+    /// Saison bis zum Bildschirm „Saisonende“; kurz vor der Poolschleife (Datei 0x2743B) ist ein Spieler von Manager 0 42 Jahre alt mit
+    /// auslaufendem Vertrag.
+    /// </summary>
+    private static (GameState Game, PoolSlot Slot, Player Player) PlayWithOldExpiring(int seed)
+    {
+        (PoolSlot Slot, Player Player) old = (null!, null!);
+        using var before = SeasonEndArrange.Before(g => old = PrepareOldExpiring(g));
+        var game = PlayToSeasonOver(seed);
+        return (game, old.Slot, old.Player);
     }
 
     private static (PoolSlot Slot, Player Player) PrepareOldExpiring(GameState game)
@@ -43,8 +60,7 @@ public class SaisonendeVertragsablaufPoolTests
     [InlineData(3)]
     public void WithoutScreen_ExpiredOldPlayer_KeepsLostSlot_LikeOriginal(int seed)
     {
-        var game = PlayToSeasonOver(seed);
-        var (slot, player) = PrepareOldExpiring(game);
+        var (game, slot, player) = PlayWithOldExpiring(seed);
         game.StartNextSeason();
 
         Assert.Same(player, slot.Player);
@@ -63,23 +79,26 @@ public class SaisonendeVertragsablaufPoolTests
     [Fact]
     public void FourSeasonChanges_ActiveAndPassive_LostSlotsStayAndStartOrderComplete()
     {
-        var game = PlayToSeasonOver(3); // Saat 3: Computerkader aus eigenen Original-Strömen; bei 4 steht nach einem Saisonwechsel ein anderer Spieler (25) auf dem Platz
+        var setup = new GameSetup();
+        foreach (var club in new[] { 5, 6 })
+            setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
+        foreach (var m in game.Managers)
+            m.Money = 10_000_000;
         for (var season = 0; season < 4; season++)
         {
-            if (season > 0)
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
-                {
-                    Assert.True(guard < 20_000, "Saisonende nicht erreicht");
-                    if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                        game.AutoNominate();
-                    game.Continue();
-                }
-            // Aktiver Manager hält seinen Kader (Laufzeit 3), nur der eine 42-Jährige läuft aus.
-            foreach (var q in game.Clubs[game.Managers[0].ClubIndex].Players)
-                q.ContractYears = Math.Max(q.ContractYears, 3);
-            var (slot, player) = PrepareOldExpiring(game);
-            var passive = game.Clubs[game.Managers[1].ClubIndex].Players.ToList();
-            var passiveYears = passive.ToDictionary(q => q, q => q.ContractYears);
+            PoolSlot slot = null!;
+            Player player = null!;
+            Dictionary<Player, int> passiveYears = null!;
+            using (SeasonEndArrange.Before(g =>
+                   {
+                       // Aktiver Manager hält seinen Kader (Laufzeit 3), nur der eine 42-Jährige läuft aus.
+                       foreach (var q in g.Clubs[g.Managers[0].ClubIndex].Players)
+                           q.ContractYears = Math.Max(q.ContractYears, 3);
+                       (slot, player) = PrepareOldExpiring(g);
+                       passiveYears = g.Clubs[g.Managers[1].ClubIndex].Players.ToDictionary(q => q, q => q.ContractYears);
+                   }))
+                PlayToSeasonOver(game);
             game.StartNextSeason();
 
             Assert.Same(player, slot.Player);
@@ -87,7 +106,7 @@ public class SaisonendeVertragsablaufPoolTests
             Assert.All(game.Managers, m => Assert.Empty(game.PendingRenewals(m)));
             // Passiver Manager: Es gehen nur Spieler mit auslaufendem Vertrag (Laufzeit ≤ 1 vor dem Herunterzählen).
             var after = game.Clubs[game.Managers[1].ClubIndex].Players.ToHashSet();
-            Assert.All(passive.Where(q => !after.Contains(q)), q => Assert.True(passiveYears[q] <= 1, $"{q.Name}: Laufzeit {passiveYears[q]}"));
+            Assert.All(passiveYears.Keys.Where(q => !after.Contains(q)), q => Assert.True(passiveYears[q] <= 1, $"{q.Name}: Laufzeit {passiveYears[q]}"));
             var pool = game.TransferMarket.Pool;
             Assert.Equal(pool.Count, pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
             foreach (var league in Enum.GetValues<League>())
@@ -102,12 +121,10 @@ public class SaisonendeVertragsablaufPoolTests
     [Fact]
     public void WithAndWithoutScreen_SameSlotState()
     {
-        var plain = PlayToSeasonOver(1);
-        var (plainSlot, plainPlayer) = PrepareOldExpiring(plain);
+        var (plain, plainSlot, plainPlayer) = PlayWithOldExpiring(1);
         plain.StartNextSeason();
 
-        var screen = PlayToSeasonOver(1);
-        var (screenSlot, screenPlayer) = PrepareOldExpiring(screen);
+        var (screen, screenSlot, screenPlayer) = PlayWithOldExpiring(1);
         screen.StartNextSeasonWithRenewals();
         foreach (var m in screen.Managers)
             foreach (var p in screen.PendingRenewals(m).ToArray())

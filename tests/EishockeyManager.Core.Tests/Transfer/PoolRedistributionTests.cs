@@ -63,8 +63,8 @@ public class PoolRedistributionTests
     {
         var game = TestGames.Create(); // Manager bei Verein 2 (Bundesliga)
         var market = game.TransferMarket;
-        var bundesliga = game.LeagueClubs(League.Bundesliga).OrderBy(c => c.Index).Select(c => c.Index).ToList();
-        var expected = new[] { 0, 0, 1, 1, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(p => bundesliga[p]).ToList();
+        var bundesliga = game.LeagueSlots(League.Bundesliga); // Vereinssätze (DGROUP 0x7C0), nicht Vereinsindizes
+        var expected = new[] { 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(p => bundesliga[p]).Where(c => c != 2).ToList();
         // Spielstart hat den Zähler schon bewegt: bis zum Anfang der Folge weiterdrehen.
         var random = OriginalRandom.FromSeed(1);
         var first = new List<int>();
@@ -89,8 +89,8 @@ public class PoolRedistributionTests
         Assert.True(bundesliga >= 150, $"Bundesliga {bundesliga}");
         Assert.True(InLeague(game, League.ZweiteLiga) <= 25, $"2. Liga {InLeague(game, League.ZweiteLiga)}");
         var clubs = LeagueSlots(game).GroupBy(s => s.Club).ToDictionary(g => g.Key, g => g.Count());
-        var first = game.LeagueClubs(League.Bundesliga).OrderBy(c => c.Index).First().Index;
-        var last = game.LeagueClubs(League.Bundesliga).OrderBy(c => c.Index).Last().Index;
+        var first = game.LeagueSlots(League.Bundesliga).First(c => c != 2);
+        var last = game.LeagueSlots(League.Bundesliga).Last(c => c != 2);
         Assert.True(clubs[first] > clubs[last] * 3 / 2, $"erste {clubs[first]}, letzte {clubs[last]}");
     }
 
@@ -113,17 +113,18 @@ public class PoolRedistributionTests
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
         // wie beim Original nur freie und angebotene Plätze; die Managerkader stehen seit 0x5B0BB im Pool.
-        AssertDoubledFirstFive(LeagueSlots(game).Where(s => s.Index < 179 && s.Owner != PoolOwner.Taken).Select(s => s.Club).ToList(),
-            "Remake");
+        AssertDoubledFirstFive(LeagueSlots(game).Where(s => s.Index < 179 && s.Owner != PoolOwner.Taken)
+            .Select(s => game.LeagueSlots(League.Bundesliga).ToList().IndexOf(s.Club)).ToList(), "Remake",
+            game.LeagueSlots(League.Bundesliga).ToList().IndexOf(2));
     }
 
-    private static void AssertDoubledFirstFive(IReadOnlyList<int> clubs, string what)
+    private static void AssertDoubledFirstFive(IReadOnlyList<int> clubs, string what, int manager = 2)
     {
         var count = Enumerable.Range(0, 12).Select(c => clubs.Count(x => x == c)).ToArray();
-        Assert.Equal(0, count[2]);
+        Assert.Equal(0, count[manager]);
         Assert.True(count.Sum() >= 140, $"{what}: nur {count.Sum()} in der 1. Liga");
-        var doubled = new[] { 0, 1, 3, 4 }.Average(c => count[c]);
-        var single = Enumerable.Range(5, 7).Average(c => count[c]);
+        var doubled = Enumerable.Range(0, 5).Where(c => c != manager).Average(c => count[c]);
+        var single = Enumerable.Range(5, 7).Where(c => c != manager).Average(c => count[c]);
         Assert.True(doubled >= 1.6 * single, $"{what}: {string.Join(" ", count)}");
     }
 

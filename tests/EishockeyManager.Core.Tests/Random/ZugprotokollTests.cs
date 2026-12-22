@@ -59,7 +59,10 @@ public class ZugprotokollTests
 
         var draws = WithoutComputerSquads(log.Entries);
         Assert.NotEmpty(draws);
-        Assert.All(draws, d => Assert.Equal(DrawScopes.SeasonChange, Top(d)));
+        // Der Tageslauf von Tag 0 (Datei 0x55204) folgt auf den Saisonwechsel und schließt StartNextSeason ab.
+        var change = draws.TakeWhile(d => Top(d) == DrawScopes.SeasonChange).ToList();
+        Assert.NotEmpty(change);
+        Assert.All(draws.Skip(change.Count), d => Assert.NotEqual(DrawScopes.SeasonChange, Top(d)));
         AssertAllInMap(draws);
     }
 

@@ -53,7 +53,9 @@ spielfreie Tage –, bis wieder ein Verein eines Managers spielt. Belegt: 1995/9
    verlassen die Liga, zwei Vereine ohne Liga (Datenbank 36–47) rücken nach `[APPROX]` (Manager-Vereine ausgenommen).
 4. **14.–28. April**: WM-Termine (Paket `wettbewerbe`).
 5. **29. April**: Saisonende – Titel, Prämien (`[APPROX]`, belegt nur 1. Platz Oberliga = 400.000 DM),
-   Ereignisse je Manager, dann neue Saison am 10. September oder Spielende nach der gewählten Dauer.
+   Ereignisse je Manager (0x26F20): je Zug Prämien, Jugend und Alterswurf der Poolplätze; im Zug von Manager 0 dazu Altern,
+   Laufzeit − 1 und Rückkehr von Leihe und Markt für alle Poolplätze. Dann neue Saison: Verhandlungen (0x27B64), neue Namen
+   (0x5ACA0), Sommerpause, Auslosungen, Umverteilung (0x07C7E), Bestenliste, 10. September – oder Spielende nach der gewählten Dauer.
 
 **Keine Entlassung wegen Schulden** (#688, R688S-03; `SeasonDismissal.cs`): em.exe vergleicht das Konto nur in der
 Vermögensrechnung „Verein“ (Datei 0x2E20C), im Stadionaufbau (0x3E11A), beim Stadionauftrag (0x3EADB), bei den Sollzinsen
