@@ -40,8 +40,8 @@ kein `markerliste.py --write`; Schemawechsel nacheinander mergen). Zusätzlich:
 
 - **Welle 1 darf Verhalten ändern** (Richtung Original, je Befund roter Test), **die P5-Wellen danach nicht.** Dort gilt die feste
   Abnahme P5: `nachweis-umbau` meldet gegen die Base der Spur im **vollen** Vergleich keinen Unterschied (`tag.ems` bytegleich, ohne
-  `--schemaunabhaengig`; R34-E1, F4 B), `--schnell` grün. Schema und Abdrücke ändern sich nicht. Einzige mögliche Ausnahme:
-  `p5-sperre` bei geänderten Feldtypen.
+  `--schemaunabhaengig`; R34-E1, F4 B), `--schnell` grün. Schema und Abdrücke ändern sich nicht; einzige
+  mögliche Ausnahme ist ein eigener Commit in `p5-sperre` (dort geregelt).
 - Neue Befunde während P5 werden Issues und nicht im Umbau behoben; P0/P1 sofort an die Leitstelle.
 - Verschieben, Zusammenlegen und inhaltliche Änderung stehen nie im selben Commit.
 
@@ -274,7 +274,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   ([p5-module.md](analyse/p5-module.md) 1.2), stehen danach in einer Datei ihres Zielmoduls (CSV, Spalte `Ziel`).
 - **Dateien:** `Core/**` (nur Ort der Mitglieder), die drei Quelltexttests, der neue Test aus Teil 4, Doku mit Pfadverweisen.
 - **Nicht dabei:** Namensräume, Bezeichner, Ordner der Tests, UI, Formats, Herauslösen von Klassen (Modulspuren).
-- **Abnahme:** feste Abnahme P5 samt Strukturvergleich ohne Unterschied (statische Konstruktoren einzeln begründet); `git log --follow`
+- **Abnahme:** feste Abnahme P5 samt Strukturvergleich ohne Unterschied (statische Konstruktoren einzeln begründet); im PR eine Liste
+  Datei → Modul gegen die CSV als Beleg für die Regeln aus Teil 3; `git log --follow`
   findet die Geschichte verschobener Dateien (Stichprobe je Ordner).
 
 ### Modulspuren `p5-module-1` bis `-3` und `p5-original` (Wellen 3 bis 6, nacheinander)
@@ -290,10 +291,10 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 
 | Spur | Inhalt | Dateigrenzen | Abnahme zusätzlich |
 |---|---|---|---|
-| `p5-module-1` | Teil 1: Werkzeug nach Abschnitt 4.2 des Berichts (Abbruch vor dem Schreiben, Reflexion, Kommentarverweise), `GameModule`, flaches Format, gemeinsame Feldliste für `SaveGame` und `HokCompareSnapshot`. Teil 2: Statistik, Spiel, Kader, Transfer samt deren Felder aus 1.2 | Ordner dieser Module, `Ablauf` (nur umziehende Felder), `GameModule.cs`, `Spielstand`, `HokCompareSnapshot.cs`, `tools/umbau-modul/` (neu); Aufrufer in `src/**` und `tests/**` nur durch das Werkzeug und für dessen Meldungen | Test: `GameModule` trägt nur den Rückverweis; doppelter Feldname bricht ab; Gegenproben zu 4.2 rot |
-| `p5-module-2` | Finanzen, Wettbewerbe, Nationalmannschaft samt deren Felder aus 1.2 | Ordner dieser Module, `Ablauf` (nur umziehende Felder), `GameModule.cs`; Aufrufer wie oben | alle zwölf Felder aus 1.2 stehen in ihrem Modul |
-| `p5-module-3` | Saison | Ordner `Saison` und `Ablauf`, `GameModule.cs`; Aufrufer wie oben | `GameState` hat nur Felder des Rahmens und die 26 des Originalstands |
-| `p5-original` | 1. zehn Dateien und elf Methoden teilen, 2. Methoden und 26 Felder nach CSV in die Module umziehen, 3. Mitglieder wieder schließen; das Werkzeug lernt den Umzug in bestehende Klassen | `Originalstand`, `GameModule.cs`, `tools/umbau-modul/`, Sichtbarkeit in allen Modulordnern; Aufrufer wie oben | `GameState` hat nur Felder des Rahmens; Zuordnung = CSV, Abweichungen begründet; 46 Mitglieder wieder `private`; HOK jedes Ausgangsstands nach Import und Export bytegleich zur Base |
+| `p5-module-1` | Teil 1: Werkzeug nach Abschnitt 4.2 des Berichts (Abbruch vor dem Schreiben, Reflexion, Kommentarverweise), `GameModule`, flaches Format, gemeinsame Feldliste für `SaveGame` und `HokCompareSnapshot`. Teil 2: Statistik, Spiel, Kader, Transfer samt deren Felder aus 1.2 | Ordner dieser Module, `Ablauf` (nur umziehende Felder), `GameModule.cs`, `Spielstand`, `HokCompareSnapshot.cs`, `tools/umbau-modul/` (neu); Aufrufer in `src/**` und `tests/**` nur durch das Werkzeug und für dessen Meldungen; neue Tests zur Abnahme | Test: `GameModule` trägt nur den Rückverweis; doppelter Feldname bricht ab; Gegenproben zu 4.2 rot |
+| `p5-module-2` | Finanzen, Wettbewerbe, Nationalmannschaft samt deren Felder aus 1.2 | Ordner dieser Module, `Ablauf` (nur umziehende Felder), `GameModule.cs`, `tools/umbau-modul/` (nur Fehler); Aufrufer wie oben | alle zwölf Felder aus 1.2 stehen in ihrem Modul |
+| `p5-module-3` | Saison | Ordner `Saison` und `Ablauf`, `GameModule.cs`, `tools/umbau-modul/` (nur Fehler); Aufrufer wie oben | `GameState` hat nur Felder des Rahmens und die 26 des Originalstands |
+| `p5-original` | 1. zehn Dateien und elf Methoden teilen, 2. Methoden und 24 der 26 Felder nach CSV in die Module umziehen (`LoadCounterOffset` und `_importedHighscoreKey` bleiben im Rahmen), 3. Mitglieder wieder schließen; das Werkzeug lernt den Umzug in bestehende Klassen | `Originalstand`, `GameModule.cs`, `tools/umbau-modul/`, Sichtbarkeit in allen Modulordnern; Aufrufer wie oben | `GameState` hat nur Felder des Rahmens; Zuordnung = CSV, Abweichungen begründet; 46 Mitglieder wieder `private`; HOK jedes Ausgangsstands nach Import und Export bytegleich zur Base |
 
 ### Spur `p5-aktionen` – Aktionskatalog je Modul (Welle 7, R34-D3 = A)
 
@@ -310,16 +311,17 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 ### Spur `p5-sperre` – Schreibwege schließen (Welle 8)
 
 - **Teile:** 1. Mutierende Methoden, die 9 offenen Setter aus `SperreTests` und `Do` `internal`; Werkzeugzugang bleibt bei `UI.Tests` und
-  `emtool`. 2. Öffentliche Listen, Zuordnungen und Arrays nur lesend (Ausnahme Spielvorbereitung `GameSetup`, einzeln benannt); nächste
-  Schemanummer, falls sich Feldtypen ändern. 3. Abhängigkeitstest: Zugriffe auf Mitglieder und Zustand anderer Module je Modulpaar,
-  Zahlen aus dem Bericht 1.3 als Obergrenze im Test. 4. Private Setter für `Manager` und `Club`, Schreiben nur im `partial`-Teil des
+  `emtool`. 2. Öffentliche Listen, Zuordnungen und Arrays nur lesend (Ausnahme Spielvorbereitung `GameSetup`, einzeln benannt),
+  möglichst ohne Schemawechsel (gleicher Feldname und Feldtyp, Lesesicht nach außen); sonst eigener Commit mit nächster Schemanummer. 3. Abhängigkeitstest: Zugriffe auf Mitglieder und Zustand anderer Module je Modulpaar,
+  Obergrenze im Test ist die Messung auf der Base dieser Spur (im PR neben Bericht 1.3 stellen). 4. Private Setter für `Manager` und `Club`, Schreiben nur im `partial`-Teil des
   Besitzers (R34-E1, F2 D; `init` und `required` ausgenommen). 5. Von den Modulspuren geöffnete Mitglieder schließen, soweit kein anderes
   Modul sie braucht; `tools/umbau-modul/` entfernen. 6. Neue P3 der Runde, die kein Verhalten ändern (#1414); die übrigen bleiben Issues.
 - **Dateien:** `Core` (Sichtbarkeit, Rückgabetypen, Schreibstellen auf `Manager` und `Club`), `tests/**/Architektur/**`,
   `tools/umbau-modul/`, `Tools` und Tests nur für Aufrufe und Schreibstellen.
-- **Abnahme:** feste Abnahme P5 – bei neuem Schema `tag.ems` bis auf Schemanummer und benannte Felder gleich; `SperreTests` um Methoden und
-  Listen erweitert, `Allowed` leer; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen); Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von
-  `tools/pruefen.sh`.
+- **Abnahme:** feste Abnahme P5; für einen Commit mit Schemawechsel `--schemaunabhaengig` und zusätzlich ein eigener Feldvergleich der `tag.ems`
+  (alle Felder außer Schemanummer und benannten gleich, Skript im PR), weil das Werkzeug das nicht kann; `SperreTests` um Methoden und
+  Listen erweitert, `Allowed` leer; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen);
+  Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von `tools/pruefen.sh`.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
