@@ -64,28 +64,28 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     [
         // Kopf und Zähler
         // Regel „CC73 Minuten-Vorgabe umgerechnet“ entfällt: Import und Export führen die beim Verlassen des Taktikbildschirms
-        // gesicherte Umrechnung (Squad.Tactics.QuotaSaved.cs).
+        // gesicherte Umrechnung (Squad.Tactics.MatchCarryOver.cs).
         // Regel „0375 automatisch aufstellen gesichert 0x376 + 2 · m“ entfällt: im Zug umgeschaltete Einstellung aus dem importierten
-        // Stand (GameState.AutoLineupResidue.cs).
+        // Stand (ManagerResidue.cs).
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
         // Regel „5CCB Tabellenfolge bei Gleichstand“ entfällt: die Tabelle sortiert ab der Platzliste des Imports weiter
         // (GameState.ImportedPlaceList, FILE31).
         // Regel „5D7B Paarungen nach Saisonende bzw. in gepatchten Ständen“ entfällt: nach dem 44. Spieltag die letzte Runde der
-        // Aufstiegsrunde, gepatchte Stände aus dem Import (GameState.PairsResidue.cs).
+        // Aufstiegsrunde, gepatchte Stände aus dem Import (CompetitionResidue.cs).
         // Regeln „06AC Satz des Landes“ und „026C Kosten je Satz der Länder“ (Satzfolge ohne WM) entfallen: der Import hält die
-        // Satzfolge der Länder fest (GameState.NationSlots.cs).
+        // Satzfolge der Länder fest (CupsWorld.cs).
         // Managersatz
-        // Regel „965B +0xF3 ungedeutet“ entfällt: Kennzeichen des Saisonendes aus dem importierten Stand (GameState.SeasonEndFlags.cs).
+        // Regel „965B +0xF3 ungedeutet“ entfällt: Kennzeichen des Saisonendes aus dem importierten Stand (GameState.SeasonEnd.cs).
         // Regel „+0x197–0x19A zuletzt berechnete Einnahmen“ entfällt: Import und Export übernehmen den Wert, das Remake rechnet ihn am
-        // Monatsletzten (ManagerFinance.LastIncome.cs).
+        // Monatsletzten (FinanceMonthly.cs).
         // Vereinssätze
         // Regeln „Automatik-Anzeige der Computervereine“ (+0x26–0x2B, +0x2D, +0x34–0x3A), „Vereinsfelder vom Spielende in den Sätzen
         // der Länder“ (+0x2C–0x33) und „Feldspieler vom Spielende im Satz des Managervereins (nur Weltkugel)“ entfallen: ihre Treffer
         // lagen in den Sätzen der Länder bzw. dem Satz des Managervereins im Modus „nur Weltkugel“, deren Felder vom letzten Spiel
-        // Import und Export führen (GameState.NationRecordResidue.cs); Logo-Bit 0x80 im Satz des Landes des Bundestrainers.
+        // Import und Export führen (NationalTeamResidue.cs); Logo-Bit 0x80 im Satz des Landes des Bundestrainers.
         // Pool und Kaderplätze
         // Regeln „+0x13 ungedeutet“, „+0x19 ungedeutet (Statistik der Poolspieler?)“ und „Name: Reste eines früheren Namens hinter
-        // dem Nullbyte“ entfallen: Import und Export übernehmen die Bytes (GameState.PoolResidue.cs).
+        // dem Nullbyte“ entfallen: Import und Export übernehmen die Bytes (SquadResidue.cs).
         // A412: Regel „+0x15–0x17 Grundwerte vergebener und gelisteter Poolspieler“ entfällt – seit Satz 5
         // eigene Kaderplätze führt (Import schreibt dessen Werte nicht mehr in den Poolspieler) und die Poolwerte
         // getrennt hält, geben alle Stände die Grundwerte unverändert aus (0 Treffer, die Regel wäre tot).
@@ -99,10 +99,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // die Gegentore der Torhüter, die erst die Rangliste 0x25E30 kopiert (Datei 0x25E6E).
         // Regeln „Gegentore der Torhüter im Managerkader“, „Tore/Spiele gelisteter Spieler“ und „ungenutzte Kaderplätze und
         // Marktplätze: Reste der Zähler“ (+0x03–0x08, +0x22–0x27) entfallen: Satz 0 und die Gegentore der Torhüter aus dem importierten
-        // Stand (GameState.PoolResidue.cs), Zähler des Markt-Platzes vom Listen (Transfer.MarketCounters.cs), freie Kaderplätze
-        // (GameState.SquadResidue.cs).
+        // Stand (SquadResidue.cs), Zähler des Markt-Platzes vom Listen (Transfer.MarketSlot.cs), freie Kaderplätze
+        // (SquadResidue.cs).
         // Regel „far:8253 +0x1D Verein eines Nominierten (Land) bzw. ohne übernommenen Kader“ entfällt: Satzfolge der Länder ohne WM
-        // und der Vereine ohne Liga aus dem importierten Stand (GameState.NationSlots.cs).
+        // und der Vereine ohne Liga aus dem importierten Stand (CupsWorld.cs).
         // Regel „+0x1E–0x20 offene Meldung, Vorlagen/Minuten der Poolspieler“ entfallen – der Import
         // übernimmt Vorlagen bzw. Torhüterminuten (+0x1F) freier Poolplätze, der Export schreibt sie zurück; keine Treffer mehr.
         // Die Regel „Name: Poolspieler, die beim Import einem Remake-Namen weichen“ ist entfallen; ihre 24 Treffer kamen
@@ -117,32 +117,32 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Spieler nicht mehr auf (Reihe ohne eingesetzt zählt im Original weder im Spiel noch für 0x952C); ihre Reihe deckt +0x15 unten.
         // Regeln „ungenutzte Marktplätze: Reste“ (+0x28–0x2F, +0x10–0x14), „Tendenzwert 0“ (+0x0E) und „verdeckte Werte der
         // Marktplätze“ (+0x19) entfallen: ihre Treffer waren die Reste freigegebener Markt-Plätze hinter der Liste (0x425B6 mit
-        // letztem Platz 10), die Import und Export übernehmen (Transfer.MarketResidue.cs).
+        // letztem Platz 10), die Import und Export übernehmen (SquadResidue.cs).
         // Pokale
-        // DEB-Pokal hinter dem Endbyte: Reste früherer Runden führt DebCup.SlotResidue.cs (0x34B76/0x3489D); übrig ist der Modus
+        // DEB-Pokal hinter dem Endbyte: Reste früherer Runden führt CompetitionResidue.cs (0x34B76/0x3489D); übrig ist der Modus
         // „nur Weltkugel“, in dem das Remake keinen DEB-Pokal führt.
         // Regeln „5CFB DEB-Pokal-Plätze im Modus nur Weltkugel“, „Plätze des Europapokals und der Play-offs/Aufstiegsrunde außerhalb
         // des laufenden Wettbewerbs“ und „K.-o.-Plätze der WM vor dem fünften WM-Termin“ entfallen: Import und Export führen die Plätze
-        // als Rest unter den laufenden Wettbewerben (GameState.GroupResidue.cs).
+        // als Rest unter den laufenden Wettbewerben (CompetitionResidue.cs).
         // Regeln der Gruppentabellen (CED8, CDB8, CD88, CD58, CD28, CCF8, CFFC, CCA4: Reste abgeschlossener Gruppen und Runden)
-        // entfallen: Import und Export führen die Blöcke als Rest unter den laufenden Wettbewerben (GameState.GroupResidue.cs).
+        // entfallen: Import und Export führen die Blöcke als Rest unter den laufenden Wettbewerben (CompetitionResidue.cs).
         // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und
-        // GameState.WorldCupRow.cs (Freundschaftsspiel).
+        // CompetitionResidue.cs (Freundschaftsspiel).
         // Rest
         // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Die Regeln
         // „Werbeangebote hinter der Partnerliste der Art“ und „Werbeangebote mit Betrag 0“ entfallen: Import und Export führen die
-        // Bytes der Plätze ohne Angebot als Rest (Sponsoring.OfferResidue.cs).
+        // Bytes der Plätze ohne Angebot als Rest (ManagerResidue.cs).
         // Regel „D294 Reste gelöschter Nachrichten hinter freiem Satz“ entfällt: Nachrichtenspeicher des Imports, solange die
         // Posteingänge unverändert sind (GameState.MessageResidue.cs).
         // Regel „AB7B Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile“ entfällt: Serien, Rekorde und Kopf-an-Kopf der
-        // Vereine ohne Liga stimmen mit deren Satzfolge (GameState.NationSlots.cs), die Gegner ohne Rekord führt der Import
-        // (GameState.RecordOpponentFill.cs).
+        // Vereine ohne Liga stimmen mit deren Satzfolge (CupsWorld.cs), die Gegner ohne Rekord führt der Import
+        // (OriginalImport.Records.cs).
         // Regel „5DC3 +0x15 Reihe verletzter, gelisteter oder nicht eingesetzter Spieler“ entfällt: Reihenbyte der Markt-Plätze und
-        // des Nationalkaders aus dem importierten Stand (GameState.LineResidue.cs).
+        // des Nationalkaders aus dem importierten Stand (SquadResidue.cs).
         // Regel „Verletzungsart nach der Heilung, Anfrage-Verein ohne Kennzeichen“ (+0x16–0x17) entfällt: Import und Export führen
-        // die Art (Player.InjuryKind, Heilung 0x7C12 lässt sie stehen) und den Verein des erloschenen Angebots (Player.OfferResidue.cs).
+        // die Art (Player.InjuryKind, Heilung 0x7C12 lässt sie stehen) und den Verein des erloschenen Angebots (SquadResidue.cs).
         // Regel „Kadersatz des Managers bzw. Vertragslose (+0x0B = 0xFF) am Saisonstart“ (+0x09–0x0D) entfällt: Laufzeit der
-        // Markt-Plätze am Angebot (Transfer.MarketContract.cs).
+        // Markt-Plätze am Angebot (Transfer.MarketSlot.cs).
         // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). Kader von Satz 0 mit Import und Export
         // wie in den übrigen Modi; die Regel „Kader des Managervereins“ (0x00–0x33 aller Kaderplätze) entfällt und mit ihr die beiden
         // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“; was
@@ -150,14 +150,14 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // A671: Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
         // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
         // Regel „Über-/Unterzahl des Nationalteams (Satz 5)“ entfällt: Import und Export übernehmen die Zähler auch ohne Amt
-        // (GameState.NationalPowerPlay.cs).
+        // (CupsNational.ManagerRecord.cs).
         // Regel „WM-Gruppentabellen in den Ländersätzen“ (Modus „nur Weltkugel“) entfällt: Tabellensätze der Länder samt Bilanz der
-        // WM-Gruppe aus dem importierten Stand (GameState.TableResidue.cs).
+        // WM-Gruppe aus dem importierten Stand (CompetitionResidue.cs).
         // Folgesaison vor dem ersten Spieltag
         // Tabellensätze der Ligavereine stimmen vor dem ersten Spieltag (Bilanz 0, Ewige Werte, Platzfolgen übernommen); übrig bleiben
         // Reste der Vorsaison in Sätzen ohne Liga (FILE17 Satz 36: Punkte und Tore auswärts).
         // Regel „Sätze ohne Liga (36–63): Bilanzreste der Vorsaison“ (NewSeason) entfällt: Tabellensätze der Vereine ohne Liga aus dem
-        // importierten Stand (GameState.TableResidue.cs).
+        // importierten Stand (CompetitionResidue.cs).
         // Regel „+0xFE–0x13A Zuschauerkurve der Vorsaison“ (LaterSeason) entfällt: StadiumStatistics behält die Verlaufswerte über den
         // Saisonwechsel wie das Original (0x55A86), Import und Export übernehmen alle 22 Plätze (HokImportZuschauerkurveTests).
         // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).

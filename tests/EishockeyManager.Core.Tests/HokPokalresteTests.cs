@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Plätze des DEB-Pokals hinter dem Endbyte (<c>DebCup.SlotResidue.cs</c>) und die Rundreise des Verlaufs FILE52.</summary>
+/// <summary>Plätze des DEB-Pokals hinter dem Endbyte (<c>CompetitionResidue.cs</c>) und die Rundreise des Verlaufs FILE52.</summary>
 public sealed class HokPokalresteTests
 {
     private const int Seed = 4711;

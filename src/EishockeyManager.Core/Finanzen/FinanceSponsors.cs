@@ -317,7 +317,7 @@ public sealed partial class GameState
                     }
                     if (SquadSetup.Between(OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(OriginalRandom, 0, 4) <= p)
                     {
-                        sponsoring.RetireOffer(offers, p); // Rest bleibt (Sponsoring.OfferResidue.cs)
+                        sponsoring.RetireOffer(offers, p); // Rest bleibt (ManagerResidue.cs)
                         continue;
                     }
                 }

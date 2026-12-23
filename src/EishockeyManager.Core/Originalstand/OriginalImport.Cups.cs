@@ -55,10 +55,10 @@ public static partial class OriginalImport
 
 public sealed partial class GameState
 {
-    /// <summary>Gruppentabellen, deren Reste der Import festhält (GameState.GroupResidue.cs).</summary>
+    /// <summary>Gruppentabellen, deren Reste der Import festhält (CompetitionResidue.cs).</summary>
     private static readonly string[] GroupResidueBlocks = ["CFFC", "CED8", "CDB8", "CD88", "CD58", "CD28", "CCF8", "CCA4", "5CFB"];
 
-    /// <summary>Import: Gruppentabellen festhalten (Reste abgeschlossener Gruppen, GameState.GroupResidue.cs).</summary>
+    /// <summary>Import: Gruppentabellen festhalten (Reste abgeschlossener Gruppen, CompetitionResidue.cs).</summary>
     private void KeepGroupResidue(OriginalSaveGame save) =>
         _groupResidue = [.. GroupResidueBlocks.Select(name => save.Block(name).ToArray())];
 
@@ -158,7 +158,7 @@ public sealed partial class DebCup
         while (_rounds.Count >= round)
             _rounds.RemoveAt(_rounds.Count - 1);
         _rounds.Add(ties);
-        KeepSlotResidue(slots, clubOf); // (DebCup.SlotResidue.cs)
+        KeepSlotResidue(slots, clubOf); // (CompetitionResidue.cs)
         _draw.Clear();
         _draw.AddRange(ties.SelectMany(t => new[] { t.First, t.Second }));
         // [ORIGINAL] DEB-Pokalsieger DGROUP 0x387 (0x34ED6) nach dem Endspiel. Vor dem Endspiel hält 0x387 den Vorjahressieger

@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Reste im Kaderplatz: Art der letzten Verletzung +0x17 nach der Heilung (<c>Player.InjuryKind</c>), Verein eines erloschenen
-/// Angebots +0x16 (<c>Player.OfferResidue.cs</c>).
+/// Angebots +0x16 (<c>SquadResidue.cs</c>).
 /// </summary>
 public sealed class HokKaderplatzresteTests
 {

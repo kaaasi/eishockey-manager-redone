@@ -337,7 +337,7 @@ public sealed partial class GameState
     {
         var tables = FinalTables();
         Playoffs = new Playoffs(tables[League.Bundesliga].Take(Playoffs.Teams).ToList());
-        ClearFriendlyRow(); // 0x31934(0) → 0x30427 (GameState.WorldCupRow.cs)
+        ClearFriendlyRow(); // 0x31934(0) → 0x30427 (CompetitionResidue.cs)
         RelegationGroups.Clear();
         foreach (var upper in new[] { League.Bundesliga, League.ZweiteLiga })
         {

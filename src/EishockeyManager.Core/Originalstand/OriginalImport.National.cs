@@ -32,14 +32,14 @@ public sealed partial class GameState
         // [APPROX] Der Zug gilt als nicht offen (wie nach der Migration 40 → 41): Es zählt der gesicherte Wert 0x380.
         _nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
         ApplyNationalCoachOffice(save, clubOf);
-        // [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 auch ohne Amt (GameState.NationalPowerPlay.cs).
+        // [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 auch ohne Amt (CupsNational.ManagerRecord.cs).
         var record5 = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177);
         Span<int> residue = stackalloc int[PowerPlay.Count];
         for (var k = 0; k < residue.Length; k++)
             residue[k] = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(record5[(2 * k)..]);
         SetNationalPowerPlayResidue(residue);
         // [ORIGINAL] Plätze der Freundschaftsspiele hinter der Zahl DGROUP 0xD0C1 bzw. ohne Amt: Reste früherer Ämter
-        // (GameState.FriendlyResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
+        // (NationalTeamResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
         int count = NationalCoach is null ? 0 : save.Block("D0C1")[0];
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
         {
@@ -167,9 +167,9 @@ public sealed partial class Tactics
     /// <item>[ORIGINAL] Einsatz +0x26, Angriff +0x2C Bits 4–6 (Schreiber 0x8365, 0x939A, 0x38D96).</item>
     /// <item>[ORIGINAL] Anzeige „AUTOM.“: Grundwert +0x2D (der Taktikbildschirm holt ihn beim Öffnen nach +0x26 zurück, Datei
     ///   0x48003, und sichert ihn beim Verlassen, Datei 0x48650), Zuschläge +0x27–0x2B, Angriff +0x35–0x3A (0x8365).</item>
-    /// <item>[ORIGINAL] Reihen auf dem Eis +0x2E/+0x30 (Squad.Tactics.Lines.cs), Torhüter draußen +0x2C Bit 3
-    ///   (Squad.Tactics.GoaliePulled.cs), Modus +0x2C Bits 0–2, Favorit Bit 7, Minuten +0x2F/+0x31, Feldspieler +0x32, Strafbank
-    ///   +0x33 (Squad.Tactics.MatchEnd.cs).</item>
+    /// <item>[ORIGINAL] Reihen auf dem Eis +0x2E/+0x30, Torhüter draußen +0x2C Bit 3,
+    ///   Modus +0x2C Bits 0–2, Favorit Bit 7, Minuten +0x2F/+0x31, Feldspieler +0x32, Strafbank
+    ///   +0x33 (Squad.Tactics.MatchCarryOver.cs).</item>
     /// </list>
     /// </summary>
     internal void ImportMatchFields(ReadOnlySpan<byte> r)

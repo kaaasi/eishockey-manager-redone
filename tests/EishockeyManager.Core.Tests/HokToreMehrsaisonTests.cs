@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Mehrsaisonprobe der Zähler aus <c>MatchEngine.ScorerRegister.cs</c>, <c>MatchEngine.PenaltyBoxDayEnd.cs</c>, dem Markt-Platz der
+/// Mehrsaisonprobe der Zähler aus <c>MatchEngine.Statistics.cs</c>, <c>MatchEngine.PenaltyBox.cs</c>, dem Markt-Platz der
 /// Poolangebote und der Länderwanderung: vier Saisonwechsel ab dem importierten Verlauf FILE52, passiver und aktiver Manager.
 /// </summary>
 public sealed class HokToreMehrsaisonTests

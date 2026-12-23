@@ -34,7 +34,7 @@ public sealed partial class GameState
         w.Block("CFF8")[2] = 0xFF;
         // [ORIGINAL] Unbelegte K.-o.-Plätze der WM/Endrunde 0x5D5B ff. stehen auf 0xFF (FILE01).
         w.Block("5CFB").AsSpan(0x60, 32).Fill(0xFF);
-        WriteCupSlotResidue(w); // Plätze früherer Runden (GameState.GroupResidue.cs)
+        WriteCupSlotResidue(w); // Plätze früherer Runden (CompetitionResidue.cs)
         // [APPROX] Europapokal: Füllpaar je Termin (Sätze 61/63) und Platzliste 4/5 hinter den vier Teilnehmern (FILE01–FILE41).
         for (var g = 0; g < 2; g++)
             for (var d = 0; d < 6; d++)
@@ -64,7 +64,7 @@ public sealed partial class GameState
         DebCup?.ExportOriginal(w, slotOf, this);
         EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
         WorldCup?.ExportOriginal(w, slotOf, Clubs);
-        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
+        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (CompetitionResidue.cs)
         {
             w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
             w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
@@ -104,11 +104,11 @@ public sealed partial class GameState
             WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
         w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(_nationalAutoLineupSaved ? 1 : 0);
         w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
-        // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (GameState.FriendlyResidue.cs); das laufende Amt überschreibt sie.
+        // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (NationalTeamResidue.cs); das laufende Amt überschreibt sie.
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
             if (FriendlyResidue(i) is { } old)
                 WriteFriendly(w, slotOf, i, old);
-        // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (GameState.NationalPowerPlay.cs).
+        // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (CupsNational.ManagerRecord.cs).
         for (var kind = 0; kind < PowerPlay.Count; kind++)
             OriginalExport.Write16(rec, national + 0x177 + 2 * kind, NationalPowerPlayCounts[kind]);
         if (NationalCoach is not { } coach)
@@ -244,7 +244,7 @@ public sealed partial class DebCup
         if (decidedEarly)
             w.Block("D0E4")[0] = 0;
         var swapped = !finished && counter % 2 == 1;
-        WriteSlotResidue(slots, slotOf, 2 * ties.Count + 1); // [ORIGINAL] Reste hinter dem Endbyte (DebCup.SlotResidue.cs)
+        WriteSlotResidue(slots, slotOf, 2 * ties.Count + 1); // [ORIGINAL] Reste hinter dem Endbyte (CompetitionResidue.cs)
         w.Block("D074")[0] = (byte)counter;
         var goals = w.Block("D014");
         var wins = w.Block("D075");
@@ -374,7 +374,7 @@ public sealed partial class WorldCup
                 slots[0x68] = OriginalImport.CupSlotEnd;
         }
         // [ORIGINAL] Vor dem ersten K.-o.-Termin stehen dort Reste früherer Runden (Endrunde des Europapokals, Vorjahres-WM;
-        // GameState.GroupResidue.cs); ab dann schreibt die WM die Plätze und leert die des nächsten Termins (Datei 0x3119B).
+        // CompetitionResidue.cs); ab dann schreibt die WM die Plätze und leert die des nächsten Termins (Datei 0x3119B).
         for (var i = 0; i < _slots.Length; i++)
             if (_slots[i] is { } c)
                 slots[0x60 + i] = (byte)slotOf[c];
@@ -490,7 +490,7 @@ public sealed partial class RelegationGroup
             {
                 pairs[at + 2 * p] = (byte)slotOf[matches[p].Home];
                 pairs[at + 2 * p + 1] = (byte)slotOf[matches[p].Away];
-                // [ORIGINAL] Tore nicht ausgetragener Termine 0 (Auslosung Datei 0x30786), kein Rest (GameState.GroupResidue.cs).
+                // [ORIGINAL] Tore nicht ausgetragener Termine 0 (Auslosung Datei 0x30786), kein Rest (CompetitionResidue.cs).
                 var res = Results.FirstOrDefault(r => r.MatchDay == d + 1 && r.Home == matches[p].Home && r.Away == matches[p].Away);
                 goals[at + 2 * p] = res is null ? (byte)0 : OriginalExport.Byte(res.HomeGoals);
                 goals[at + 2 * p + 1] = res is null ? (byte)0 : OriginalExport.Byte(res.AwayGoals);
@@ -518,7 +518,7 @@ internal static class OriginalExportGroup
                 pairs[at + 2 * p + 1] = (byte)slotOf[plan[p].Away];
                 var index = d * plan.Count + p;
                 // [ORIGINAL] Die Auslosung 0x30427 setzt die Tore aller Termine auf 0 (Datei 0x30786); unter einer laufenden Gruppe
-                // steht also kein Rest (GameState.GroupResidue.cs).
+                // steht also kein Rest (CompetitionResidue.cs).
                 goals[at + 2 * p] = index < cup.Results.Count ? OriginalExport.Byte(cup.Results[index].HomeGoals) : (byte)0;
                 goals[at + 2 * p + 1] = index < cup.Results.Count ? OriginalExport.Byte(cup.Results[index].AwayGoals) : (byte)0;
             }

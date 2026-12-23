@@ -123,7 +123,7 @@ public sealed class PenaltyBox
     /// </summary>
     public LivePlayer?[] Occupants { get; } = new LivePlayer?[2];
 
-    /// <summary>Satz DGROUP 0xD095 des Managervereins für Freigaben ohne Eintrag (GameState.PenaltyBoxResidue.cs); sonst null.</summary>
+    /// <summary>Satz DGROUP 0xD095 des Managervereins für Freigaben ohne Eintrag (SquadResidue.cs); sonst null.</summary>
     internal PenaltyBoxRecord? Record { get; set; }
 
     private void Return(int slot)

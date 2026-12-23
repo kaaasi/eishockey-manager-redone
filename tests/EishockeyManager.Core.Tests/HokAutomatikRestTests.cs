@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>„Automatisch aufstellen“ im gesicherten Zug umgeschaltet (<c>GameState.AutoLineupResidue.cs</c>).</summary>
+/// <summary>„Automatisch aufstellen“ im gesicherten Zug umgeschaltet (<c>ManagerResidue.cs</c>).</summary>
 public sealed class HokAutomatikRestTests
 {
     private const int Seed = 4711;

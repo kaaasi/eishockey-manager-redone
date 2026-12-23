@@ -53,7 +53,7 @@ public static partial class MatchEngine
     // keine Strafe mehr läuft (Datei 0x550A0–0x550DC). Jede ablaufende Strafe gibt den Spieler frei (0x35691) und zählt die
     // Feldspieler neu (0x38A36: Vereinsfeld 0x32, 0x2C Bit 3). Danach setzt die Schleife Datei 0x550DE–0x55194 die noch
     // eingetragenen Spieler der beiden Plätze wieder ein (+0x0A aus dem Satz, +0x09 Bit 0 und +0x0D gelöscht). Computervereine behalten
-    // ihre Strafbank bis zur nächsten Vorbereitung (Squad.Tactics.MatchEnd.cs). Beleg: Verlauf FILE52 Tag 5, ES WEIßWASSER nach der
+    // ihre Strafbank bis zur nächsten Vorbereitung (Squad.Tactics.MatchCarryOver.cs). Beleg: Verlauf FILE52 Tag 5, ES WEIßWASSER nach der
     // in 60 Minuten entschiedenen Pokalpaarung 0x32/0x33 = 4/9 → 5/0 (Mitschnitt tag05-schreiber: 0x32 04 → 05 in 0x38A36,
     // Kette über 0x35691, vor der Pokalwertung 0x34B76).
     // [APPROX] Das Remake leert sie am Ende der Paarung (nach Tabelle und Statistik des Termins) statt nach allen Wettbewerben des

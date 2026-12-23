@@ -92,7 +92,7 @@ public sealed partial class GameState
     internal void KeepSquadResidue(ReadOnlySpan<byte> squad)
     {
         squad[.._squadResidue.Length].CopyTo(_squadResidue);
-        PenaltyBoxRecord.Reset(this); // nicht im Spielstand (GameState.PenaltyBoxResidue.cs)
+        PenaltyBoxRecord.Reset(this); // nicht im Spielstand (siehe dort)
     }
 
     /// <summary>Export: freie Plätze, die auch im importierten Stand frei waren, mit dessen Bytes füllen.</summary>
@@ -115,7 +115,7 @@ public sealed partial class GameState
     // [ORIGINAL] Kaderplatz +0x15 = Teil (Bit 7) und Reihe + 1. Markt-Plätze und Plätze des Nationalkaders behalten es, auch wenn der
     // Spieler dort nicht aufgestellt ist (FILE26: Markt-Platz 7 = 0x82; FILE19: Nationalkader Platz 25 = 0x83, nicht in der
     // Aufstellung). Wer es dort schreibt, ist nicht belegt (der Markt-Platz entsteht in 0x42CB1 auf einem freien Platz, dessen Reste
-    // bleiben, Transfer.MarketResidue.cs). [APPROX] Das Remake führt dort keine Reihe; der Import hält das Byte je Platz mit dem
+    // bleiben, TransferMarket unten). [APPROX] Das Remake führt dort keine Reihe; der Import hält das Byte je Platz mit dem
     // Poolindex fest, der Export schreibt es, solange derselbe Spieler auf dem Platz steht und das Remake keine Reihe schreibt.
     // [APPROX] Ebenso der Preis +0x2C–0x2F eines Platzes im Nationalkader (FILE77, FILE78, A706, A706B, A706BN, A706N: freier Platz 7 =
     // 0x124F80, Rest eines früheren Spielers); das Remake führt dort keinen Preis, wer ihn schreibt, ist nicht gelesen.

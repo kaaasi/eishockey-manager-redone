@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Strafbank der Managervereine nach den Spielen des Tages leeren (<c>MatchEngine.PenaltyBoxDayEnd.cs</c>).</summary>
+/// <summary>Strafbank der Managervereine nach den Spielen des Tages leeren (<c>MatchEngine.PenaltyBox.cs</c>).</summary>
 public sealed class HokStrafbankTagesendeTests
 {
     private static OriginalSaveGame Read(string file) => OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));

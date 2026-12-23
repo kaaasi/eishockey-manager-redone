@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Reihenbyte +0x15 der Markt-Plätze und des Nationalkaders (<c>GameState.LineResidue.cs</c>).</summary>
+/// <summary>Reihenbyte +0x15 der Markt-Plätze und des Nationalkaders (<c>SquadResidue.cs</c>).</summary>
 public sealed class HokReihenrestTests
 {
     /// <summary>[ORIGINAL] FILE26 Markt-Platz 7 = 0x82, FILE19 Nationalkader Platz 25 = 0x83; vorher schrieb der Export 0.</summary>

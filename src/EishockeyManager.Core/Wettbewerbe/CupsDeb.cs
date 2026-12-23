@@ -110,7 +110,7 @@ public sealed partial class DebCup : ISeasonCompetition
     /// <summary>Nächste Runde: Sieger in Paarungsreihenfolge, dann <see cref="DrawSwaps"/> zufällige Vertauschungen.</summary>
     private void DrawNextRound(GameState game)
     {
-        AdvanceSlotResidue(); // Reste hinter dem Endbyte (DebCup.SlotResidue.cs)
+        AdvanceSlotResidue(); // Reste hinter dem Endbyte (CompetitionResidue.cs)
         var winners = _rounds[^1].Select(t => t.Winner!.Value).ToList();
         var random = game.OriginalRandom;
         for (var i = 0; i < DrawSwaps; i++)

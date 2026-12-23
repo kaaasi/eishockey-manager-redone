@@ -96,7 +96,7 @@ public sealed partial class GameState
             }
             k++;
         }
-        // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, Transfer.MarketResidue.cs).
+        // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, SquadResidue.cs).
         for (; k <= TransferMarket.LastMarketSlot; k++)
             TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
                 OriginalSaveGame.SquadSlotLength));
@@ -106,14 +106,14 @@ public sealed partial class GameState
     private void WriteMarketSlot(Span<byte> s, TransferListing listing, int index, int[] slotOf)
     {
         WriteSlot(s, listing.Player, index, slotOf, null);
-        // [ORIGINAL] Zähler des Markt-Platzes vom Listen, der Poolsatz zählt weiter (Transfer.MarketCounters.cs).
+        // [ORIGINAL] Zähler des Markt-Platzes vom Listen, der Poolsatz zählt weiter (Transfer.MarketSlot.cs).
         if (listing.SlotGoals >= 0)
             s[0x03] = (byte)listing.SlotGoals;
         if (listing.SlotGames >= 0)
             s[0x06] = (byte)listing.SlotGames;
         if (listing.FromPool)
         {
-            s[0x0B] = (byte)listing.SlotContract; // [ORIGINAL] 0xFF nach dem Saisonende (Transfer.MarketContract.cs)
+            s[0x0B] = (byte)listing.SlotContract; // [ORIGINAL] 0xFF nach dem Saisonende (Transfer.MarketSlot.cs)
             // [ORIGINAL] Vereinszähler +0x1C–0x27 bleiben 0: 0x42CB1 leert den Platz (Datei 0x42E2A–0x42E3A, setmem 0x34 Byte) und
             // kopiert nur +0x03/+0x06; der Spieler zählt danach nur im Poolsatz (Verlauf FILE52 TAG01–TAG08 Platz 1, 3, 6).
             s[0x1C..0x28].Clear();
@@ -129,7 +129,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Bild des Markt-Platzes eines Angebots, wie der Export ihn schreibt; Rest beim Freigeben (Transfer.MarketResidue.cs).
+    /// Bild des Markt-Platzes eines Angebots, wie der Export ihn schreibt; Rest beim Freigeben (SquadResidue.cs).
     /// Ohne Poolplatz bleibt es leer.
     /// </summary>
     internal byte[] MarketSlotImage(TransferListing listing)
@@ -294,7 +294,7 @@ public sealed partial class GameState
             s[0x16] = (byte)slotOf[offer.Index];
         }
         else if (club is not null && p.OfferClubResidue is { } former)
-            s[0x16] = (byte)slotOf[former.Index]; // [ORIGINAL] Verein eines erloschenen Angebots (Player.OfferResidue.cs)
+            s[0x16] = (byte)slotOf[former.Index]; // [ORIGINAL] Verein eines erloschenen Angebots (SquadResidue.cs)
         s[0x09] = (byte)flags;
         s[0x0B] = OriginalExport.Byte(p.ContractYears);
         if (club is not null && p.OnLoan && p.Loan is { } loan)
@@ -313,7 +313,7 @@ public sealed partial class GameState
             ContractNotice.Offered => OriginalExport.Byte(100 + p.NoticeYears),
             _ => OriginalExport.Byte(p.NegotiationLock),
         };
-        // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spiel (Player.MatchEnd.cs). [APPROX] Ohne festgehaltenes
+        // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spiel (Player.Slot.cs). [APPROX] Ohne festgehaltenes
         // Spiel nach dem ersten Tag 90, sonst 0.
         s[0x1A] = (byte)(p.PlayedLastMatch ? 0x80 : 0);
         s[0x1B] = (byte)(p.MatchEnergy ?? (CurrentDay > 0 || Season > FirstSeason ? 90 : 0));
@@ -341,7 +341,7 @@ public sealed partial class GameState
         for (var part = 0; part < 2; part++)
             for (var line = 0; line < Lineup.Blocks; line++)
                 minutes[8 * record + 4 * part + line] = OriginalExport.Byte(tactics.Minutes(line, part == 1));
-        // [ORIGINAL] Umrechnung, die 0x48E62 beim Verlassen des Taktikbildschirms gesichert hat (Squad.Tactics.QuotaSaved.cs).
+        // [ORIGINAL] Umrechnung, die 0x48E62 beim Verlassen des Taktikbildschirms gesichert hat (Squad.Tactics.MatchCarryOver.cs).
         var quota = w.Block("CC73");
         for (var i = 0; i < 2 * Tactics.Blocks; i++)
             quota[8 * record + i] = OriginalExport.Byte(tactics.SavedMinuteQuota(i));

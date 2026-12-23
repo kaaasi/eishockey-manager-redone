@@ -127,7 +127,7 @@ public static partial class MatchEngine
     {
         EnsureTeamValues(game);
         // A838: [ORIGINAL] 0x84D7(0) zu Spieltagsbeginn (Datei 0x36C4F) vor der Vorbereitung 0x8365 (Datei 0x36D12, auch vor
-        // der Spielwertung 0x544C0): Abwehrreihe 2 nach einem Spielende ohne Torhüter (Squad.Tactics.GoaliePulled.cs).
+        // der Spielwertung 0x544C0): Abwehrreihe 2 nach einem Spielende ohne Torhüter (Squad.Tactics.MatchCarryOver.cs).
         FieldTactics(game, home).StartMatchAfterPulledGoalie();
         FieldTactics(game, away).StartMatchAfterPulledGoalie();
         if (home.ForfeitsMatch || away.ForfeitsMatch)
@@ -165,7 +165,7 @@ public static partial class MatchEngine
         foreach (var squad in new[] { homeTeam.Squad, awayTeam.Squad })
             if (squad is not null)
                 squad.Slot = CompetitionSlots.Of(competition); // Torzähler des Spiels (0x386D1 liest +0x03)
-        TrackPenaltyBox(home, homeTeam); // A808: Strafbank-Stand für die Aufstellung im Spiel (MatchEngine.PenaltyBoxQuery.cs)
+        TrackPenaltyBox(home, homeTeam); // A808: Strafbank-Stand für die Aufstellung im Spiel (MatchEngine.PenaltyBox.cs)
         TrackPenaltyBox(away, awayTeam);
         CountAtKickOff(game, home, homeTeam, competition); // S07: [ORIGINAL] Spiele vor den Minuten (MatchEngine.LiveCredit.cs)
         CountAtKickOff(game, away, awayTeam, competition);
@@ -333,7 +333,7 @@ public static partial class MatchEngine
             }
             start = end;
         }
-        // [ORIGINAL] Strafbank der Managervereine leeren (Datei 0x550A0, MatchEngine.PenaltyBoxDayEnd.cs).
+        // [ORIGINAL] Strafbank der Managervereine leeren (Datei 0x550A0, MatchEngine.PenaltyBox.cs).
         foreach (var match in matches.Where(m => !m.Forfeit))
         {
             EmptyManagerPenaltyBox(match.Game, match.Home, match.HomeTeam);
@@ -451,8 +451,8 @@ public static partial class MatchEngine
             AttackLevel = IsNation(club) ? club.Tactics.EffectiveAttack(0, 0, value, opponentValue) : club.Tactics.MatchAttack,
             Energy = PreparedEnergy,
             // [ORIGINAL] Die Spielvorbereitung 0x84D7 lässt die Reihen 0x2E/0x30 aus dem Vorspiel stehen (Datei 0x84EB–0x857D,
-            // nur die Minuten 0x2F/0x31 auf 0); Squad.Tactics.Lines.cs. A838: 0x2C Bit 3 (Torhüter draußen am Ende des
-            // Vorspiels) setzt vorher Abwehrreihe 2 (BeginMatch, Squad.Tactics.GoaliePulled.csb).
+            // nur die Minuten 0x2F/0x31 auf 0); Squad.Tactics.MatchCarryOver.cs. A838: 0x2C Bit 3 (Torhüter draußen am Ende des
+            // Vorspiels) setzt vorher Abwehrreihe 2 (BeginMatch, ebenda).
             DefenseLine = club.Tactics.MatchDefenseLine,
             AttackLine = club.Tactics.MatchAttackLine,
             Tactics = managerMatch ? club.Tactics : null,
@@ -477,7 +477,7 @@ public static partial class MatchEngine
         // A089/A070: [ORIGINAL] 0x35691 zählt beim Freiwerden neu (0x38A36); nur Managervereine (siehe Methode).
         team.Box.Released = () => RecountSkaters(team);
         if (team.ManagerSlot is { } record and < OriginalImport.MarketRecord)
-            team.Box.Record = PenaltyBoxRecord.Of(game, record); // DGROUP 0xD095 (GameState.PenaltyBoxResidue.cs)
+            team.Box.Record = PenaltyBoxRecord.Of(game, record); // DGROUP 0xD095 (SquadResidue.cs)
         return team;
     }
 

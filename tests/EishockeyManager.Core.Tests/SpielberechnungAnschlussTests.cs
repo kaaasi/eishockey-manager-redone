@@ -354,7 +354,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Saat 2; unter 1–12 erfüllen 2–5, 11 und 12 die Plausibilitätsprüfung passiv und aktiv (sonst liegen die Vorlagen über den
     //   Spielertoren).
     // - Kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9) und Ausländerkennung der Poolplätze (Datei
-    //   0x5B137, 0x5AED6, CupsNational.Foreigners.cs).
+    //   0x5B137, 0x5AED6, CupsNational.GameState.cs).
     [InlineData(false, "22C17B5F8F91FC94")]
     [InlineData(true, "DD8BE3EA28856E80")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)

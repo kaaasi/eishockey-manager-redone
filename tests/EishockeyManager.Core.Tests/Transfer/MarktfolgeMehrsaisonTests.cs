@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Mehrsaisonprobe der Marktfolge (<c>Transfer.MarketOrder.cs</c>): vier Saisonwechsel, passiver und aktiver Manager.
+/// Mehrsaisonprobe der Marktfolge (<c>Transfer.MarketSlot.cs</c>): vier Saisonwechsel, passiver und aktiver Manager.
 /// </summary>
 public sealed class MarktfolgeMehrsaisonTests
 {

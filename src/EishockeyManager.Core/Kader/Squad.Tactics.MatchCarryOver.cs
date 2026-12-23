@@ -141,7 +141,7 @@ public sealed partial class Tactics
     // (Datei 0x855D–0x857D), für jeden Verein, nicht nur Computervereine (Abfrage nicht an 0x16 gebunden). Ein Verein, dessen
     // letztes Spiel mit herausgenommenem Torhüter endete, beginnt sein nächstes Spiel also mit Abwehrreihe 2; danach löscht 0x8365
     // das Bit. [APPROX] Das Remake setzt die Reihe beim nächsten Spiel des Vereins (das Original an jedem Spieltag bis dahin,
-    // gleichwertig für das Spiel). HOK-Import und -Export übernehmen das Bit (OriginalImport.cs, OriginalExport.League.cs).
+    // gleichwertig für das Spiel). HOK-Import und -Export übernehmen das Bit (OriginalImport.National.cs, OriginalExport.League.cs).
 
     /// <summary>Vereinsfeld 0x2C Bit 3 am Ende des letzten Spiels.</summary>
     private bool _goaliePulledAtEnd;

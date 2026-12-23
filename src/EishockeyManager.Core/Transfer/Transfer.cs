@@ -41,11 +41,11 @@ public sealed class TransferListing
     /// <summary>
     /// Tore bzw. Gegentore (+0x03) und Spiele (+0x06) des Markt-Platzes eines Poolangebots, −1 = wie der Spieler. [ORIGINAL] Der
     /// neue Platz kopiert sie beim Listenwechsel aus dem Poolsatz (+0x1B/+0x1C, 0x42CB1 Datei 0x42E93–0x42EB5); danach zählt nur der
-    /// Poolsatz weiter (Transfer.MarketCounters.cs).
+    /// Poolsatz weiter (Transfer.MarketSlot.cs).
     /// </summary>
     public int SlotGoals { get; init; } = -1;
 
-    /// <summary>Laufzeit +0x0B des Markt-Platzes eines Poolangebots (Transfer.MarketContract.cs): 0 beim Listen, 0xFF nach dem Saisonende.</summary>
+    /// <summary>Laufzeit +0x0B des Markt-Platzes eines Poolangebots (Transfer.MarketSlot.cs): 0 beim Listen, 0xFF nach dem Saisonende.</summary>
     public int SlotContract { get; internal set; }
 
     /// <inheritdoc cref="SlotGoals"/>

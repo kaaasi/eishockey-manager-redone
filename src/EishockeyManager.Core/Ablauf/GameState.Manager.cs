@@ -290,7 +290,7 @@ public sealed partial class GameState
     {
         var manager = Managers[i];
         ForgiveBuilders(manager);
-        if (StockDayInDayClose(i)) // Vergleichsschalter GameState.CompareStockDay.cs
+        if (StockDayInDayClose(i)) // Vergleichsschalter FinanceStocks.cs
             AdvanceStocks();
         AccrueDailyInterest(date, i);
         DailySponsorOffers(date, manager);

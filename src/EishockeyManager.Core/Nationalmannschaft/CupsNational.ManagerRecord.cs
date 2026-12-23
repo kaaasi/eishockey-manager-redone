@@ -15,7 +15,7 @@ namespace EishockeyManager.Core;
 ///   (Datei 0x5580E).</item>
 /// <item>[ORIGINAL] Das Original leert den Satz 5 weder bei der Ernennung noch beim Saisonwechsel: FILE19 <c>1,0,0,1,3,5</c> →
 ///   FILE20 <c>1,0,0,90,3,5</c> → FILE21 (14.04.1995, neues Amt, Kader leer) <c>1,0,0,90,3,5</c>. Zwischen zwei Ämtern führt
-///   <c>GameState.NationalPowerPlay.cs</c> die Zähler; Import und Export übernehmen sie.</item>
+///   <see cref="GameState"/> die Zähler (unten in dieser Datei); Import und Export übernehmen sie.</item>
 /// </list>
 /// </remarks>
 public sealed partial class NationalCoach

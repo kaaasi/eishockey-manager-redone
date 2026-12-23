@@ -34,7 +34,7 @@ public class OriginalPairsTests
 
     /// <summary>
     /// Kein Befund: Das Original sichert die Umrechnung der Minuten 0xCC73 bei jedem Verlassen des Taktikbildschirms, auch im Spiel
-    /// (0x48E62 über 0x48E28); das Remake setzt die Marke nur beim Ändern einer Minute ([APPROX], <c>Squad.Tactics.QuotaSaved.cs</c>).
+    /// (0x48E62 über 0x48E28); das Remake setzt die Marke nur beim Ändern einer Minute ([APPROX], <c>Squad.Tactics.MatchCarryOver.cs</c>).
     /// </summary>
     private const int TacticsLeftInMatch = 0;
 

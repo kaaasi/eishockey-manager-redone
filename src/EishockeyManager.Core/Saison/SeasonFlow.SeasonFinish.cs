@@ -45,7 +45,7 @@ public sealed partial class GameState
         ReturnNominatedClubs(NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
-        // am Saisonende liest (SeasonFlow.SeasonEndYouth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
+        // am Saisonende liest (SeasonFlow.Youth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
         SeasonEndYouthTeams();
         var forced = ApplyForcedRelegation(record); // (S-K3): Statusbit 0x04, nach den Titelbits
         // Oberliga-Austausch wie em.exe (SeasonFlow.Oberliga.cs).
@@ -220,14 +220,14 @@ public sealed partial class GameState
 
         ValidateSeasonSquads();
         var recordFill = RecordFillClubs();
-        CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)
+        CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.Youth.cs)
 
         foreach (var club in Clubs)
             if (club.Index < NewGame.SelectableClubs)
                 club.League = record.NextLeague(club.Index, club.League);
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
-        BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (GameState.Spielplan.cs)
+        BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
 
         Season++;
         ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)

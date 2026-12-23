@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Energie der Reihen im Vereinssatz (far:9657 + 0x1E–0x25, <c>Club.LineEnergy.cs</c>): Import, Export und Spielablauf.
+/// Energie der Reihen im Vereinssatz (far:9657 + 0x1E–0x25, <c>Squad.Strength.cs</c>): Import, Export und Spielablauf.
 /// </summary>
 public sealed class HokEnergieTests
 {

@@ -82,8 +82,8 @@ public sealed partial class GameState
                 _managerBalance[m] = (Side(0), Side(1));
         }
         ApplyManagerHistory(save);
-        KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (GameState.HistoryEmpty.cs)
-        KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (GameState.TableBackup.cs)
+        KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (ManagerResidue.cs)
+        KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
         ApplyWorldCupRankings(save, clubOf);
     }
 
@@ -208,7 +208,7 @@ public sealed partial class GameState
         }
 
         var records = w.Block("965B");
-        WriteHistoryEmpty(records); // (GameState.HistoryEmpty.cs)
+        WriteHistoryEmpty(records); // (ManagerResidue.cs)
         foreach (var (m, list) in _managerHistory)
         {
             if (m >= Managers.Count)

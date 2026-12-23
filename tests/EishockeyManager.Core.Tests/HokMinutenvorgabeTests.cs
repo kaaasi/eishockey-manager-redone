@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Gesicherte umgerechnete Minuten-Vorgabe DGROUP 0xCC73 (<c>Squad.Tactics.QuotaSaved.cs</c>).</summary>
+/// <summary>Gesicherte umgerechnete Minuten-Vorgabe DGROUP 0xCC73 (<c>Squad.Tactics.MatchCarryOver.cs</c>).</summary>
 public sealed class HokMinutenvorgabeTests
 {
     private const int Seed = 4711;

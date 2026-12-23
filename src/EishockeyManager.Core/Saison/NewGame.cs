@@ -140,7 +140,7 @@ public static class NewGame
             schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
-        game.SetStartForeigners(database); // Pool +0x13 (CupsNational.Foreigners.cs)
+        game.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)
         game.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
         GameState.s_startDrawsAtOriginalPlace = true;
         GameState.s_startMix = startMix;

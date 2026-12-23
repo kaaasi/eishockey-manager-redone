@@ -136,7 +136,7 @@ public sealed partial class TransferMarket
         // (Über-/Unterzahl 0, Belastung und Tendenz neu, Zähler aus dem Pool; vom Manager mit Strafen und Verletzung, 0x4787D–0x478CB);
         // bei der Leihe kopiert 0x47907 den Markt-Platz darüber, verbraucht ist der Zufall (Belastung, Tendenz); das Leihgehalt des
         // neuen Platzes bleibt (Datei 0x4783A, 0x47929 A118, Contracts.LoanSalary).
-        var lastImage = LastMarketSlotImage(game); // Markt-Platz 10 vor dem neuen Kaderplatz (Transfer.MarketResidue.cs)
+        var lastImage = LastMarketSlotImage(game); // Markt-Platz 10 vor dem neuen Kaderplatz (SquadResidue.cs)
         var start = newSlot ?? SquadSlotRules.Roll(game.OriginalRandom);
         var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, game.OriginalRandom) : 0;
         if (!loan)
@@ -211,7 +211,7 @@ public sealed partial class TransferMarket
             return TransferResult.OnlyLoaned;
         if (_listings.Count >= MaxListings)
             return TransferResult.MarketFull;
-        InsertListing(new TransferListing // nach Spielerart (0x42CB1, Transfer.MarketOrder.cs)
+        InsertListing(new TransferListing // nach Spielerart (0x42CB1, Transfer.MarketSlot.cs)
         {
             Player = player,
             From = club,

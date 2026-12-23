@@ -348,7 +348,7 @@ Taktik von Verein und Nationalteam (`Core/Kader/Squad.Tactics.cs`, Belege dort i
 | `[APPROX]` Ohne Spielvorbereitung je Paarung zeigt „AUTOM.“ die Zeile für ein ausgeglichenes Spiel (wie Video 00058/00059); eigene Werte starten mit derselben Zeile; „MANUELL“ spielt bis zum Live-Spiel mit den eigenen Werten; Energieabzug (Einsatz − (50 − Energie) unter 50 Energie, 0x9463) nicht übernommen | – |
 | `[APPROX]` Stärkezuschlag: „AUTOM.“ 0, sonst je Block (Einsatz bei Gleichstand − 80) / 10, begrenzt auf ±3, gewichtet wie die Blöcke (bisheriger Wertebereich) | – |
 
-Vereinsaufstellung (`Core/Kader/Squad.Lineup.cs`, `UI/Screens/Team/LineupScreen.cs`): derselbe Code wie beim Nationalteam
+Vereinsaufstellung (`Core/Kader/Squad.Lineup.Club.cs`, `UI/Screens/Team/LineupScreen.cs`): derselbe Code wie beim Nationalteam
 (Kennwert 0) – „Eingesetzt: n“ in Farbe 16, höchstens 22 Eingesetzte („Schon 22 Mann / im Team !“), Aufstellen setzt
 ein, Platz leeren nimmt heraus, Linksklick nimmt einen Reservisten heraus, Rechtsklick setzt ein (Belege in der Tabelle
 oben). `[APPROX]` Ohne Änderung von Hand gelten die Aufgestellten und die stärksten übrigen einsatzfähigen Spieler bis 22
@@ -368,7 +368,7 @@ Maße wie oben; „Wertefelder“ = die 12 Felder Einsatz/Angriff): ganz 00058 r
 
 Beleg: DOSBox `nur-weltkugel/26` (Modus 1 nach „auto“, vor dem ersten WM-Spiel: Einsatz/Angriff „AUTOM.“, alle Werte 0)
 und em.exe 0x8365 (`docs/dosbox-befunde.md`). Umsetzung `Core/Kader/Squad.Tactics.cs` (`Tactics.National`, `RecordAutoLine`,
-`Shown*`) und `Core/Nationalmannschaft/CupsNational.Tactics.cs`; Tests `NationalTacticsStartTests`.
+`Shown*`) und `Core/Nationalmannschaft/CupsNational.GameState.cs`; Tests `NationalTacticsStartTests`.
 
 | Regel | Beleg |
 |---|---|

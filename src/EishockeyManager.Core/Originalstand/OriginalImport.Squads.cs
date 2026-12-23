@@ -13,9 +13,9 @@ public sealed partial class GameState
         var manager = Managers[m];
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
-        finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // ManagerFinance.LastIncome.cs
-        KeepDebCupReached(m, record[0xE6]); // GameState.DebCupReached.cs
-        KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEndFlags.cs
+        finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
+        KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
+        KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEnd.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];
@@ -111,7 +111,7 @@ public sealed partial class GameState
                 AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
-            // Reste +0x16/+0x17 eines Markt-Platzes führt Transfer.MarketResidue.cs, nicht Angebotsverein und Verletzungsart.
+            // Reste +0x16/+0x17 eines Markt-Platzes führt SquadResidue.cs, nicht Angebotsverein und Verletzungsart.
             if (listed)
             {
                 if (player.InjuredGames == 0)
@@ -199,7 +199,7 @@ public sealed partial class GameState
         p.PoolTechnique = entry[0x16] != slot[0x11] ? entry[0x16] : null;
         p.Strain = slot[0x13];
         p.TrendControl = slot[0x14];
-        // [ORIGINAL] Kennzeichen „hat gespielt“ +0x1A Bit 7 und Energie +0x1B vom letzten Spiel (Player.MatchEnd.cs); im Marktplatz
+        // [ORIGINAL] Kennzeichen „hat gespielt“ +0x1A Bit 7 und Energie +0x1B vom letzten Spiel (Player.Slot.cs); im Marktplatz
         // trägt +0x1A die Sperre, der Export schreibt dort die Sperre darüber.
         p.RecordMatchSlot((slot[0x1A] & 0x80) != 0, slot[0x1B]);
         // [ORIGINAL] Tendenzwert Kaderplatz +0x0E (30 … 68, Start random(35, 65) Datei 0x4907A; Anzeige (Wert − 30) / 13, 0x41AE0 –
@@ -272,7 +272,7 @@ public sealed partial class GameState
         p.PurchasePrice = (price & 0x7FFF_FFFF) / 3;
         p.InsurancePremiumThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]);
         p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? Clubs[clubOf[slot[0x16]]] : null;
-        // [ORIGINAL] Verein eines erloschenen Angebots bleibt in +0x16 stehen (Player.OfferResidue.cs); 0 gilt als leer.
+        // [ORIGINAL] Verein eines erloschenen Angebots bleibt in +0x16 stehen (SquadResidue.cs); 0 gilt als leer.
         p.OfferClubResidue = p.UnsolicitedOffer
                              ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? Clubs[clubOf[c]] : null);
         // A115: Leihe. [ORIGINAL] Kaderplatz +0x0C = Verein + 0x80 (Datei 0x47920–0x47925 bei der Leihe, 0 sonst;

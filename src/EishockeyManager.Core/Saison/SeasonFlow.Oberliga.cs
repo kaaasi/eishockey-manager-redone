@@ -45,7 +45,7 @@ public sealed partial class GameState
     /// </remarks>
     public IReadOnlyList<int> OutsidePlaces()
     {
-        // [ORIGINAL] Importierter Stand: Plätze 36–47 aus dem Stand (GameState.NationSlots.cs), danach die Saisonwechsel ab dem Import.
+        // [ORIGINAL] Importierter Stand: Plätze 36–47 aus dem Stand (CupsWorld.cs), danach die Saisonwechsel ab dem Import.
         if (_outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
         {
             var kept = imported.ToArray();
@@ -114,7 +114,7 @@ public sealed partial class GameState
     /// Ereignisse, nach denen die Saisonprämie berechnet wird: ohne Aufstieg, wenn der Verein in der Oberliga geblieben ist.
     /// </summary>
     /// <remarks>[ORIGINAL] Aufstiegsprämie nur mit Bit 0x01 ohne Bit 0x02 (Datei 0x270A8–0x27124; DOSBox-Beleg `file13_15`: nur
-    /// 100.000 DM Fair-Play-Prämie, nichts für den Aufstieg). <c>FinancePremiums.cs</c> gehört der deshalb hier.</remarks>
+    /// 100.000 DM Fair-Play-Prämie, nichts für den Aufstieg). Die Prämie rechnet <c>FinanceMonthly.cs</c>, der Ausschluss steht hier.</remarks>
     public static IReadOnlyCollection<SeasonEvent> PremiumEvents(SeasonRecord record, int club, IReadOnlyCollection<SeasonEvent> events) =>
         KeptInOberliga(record, club) ? events.Where(e => e != SeasonEvent.Promotion).ToList() : events;
 

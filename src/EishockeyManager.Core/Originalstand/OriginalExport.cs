@@ -120,7 +120,7 @@ public static partial class OriginalExport
             foreach (var club in order)
                 Put(club);
         }
-        // [ORIGINAL] Vereine ohne Liga in der Satzfolge des importierten Stands (GameState.NationSlots.cs), dann nach Index.
+        // [ORIGINAL] Vereine ohne Liga in der Satzfolge des importierten Stands (CupsWorld.cs), dann nach Index.
         foreach (var club in game.OutsideSlotOrder ?? [])
             if (club < GermanSlots)
                 Put(club);
@@ -239,15 +239,15 @@ public sealed partial class GameState
         WriteEternalStatistics(w, slotOf);
         WriteSquadsAndPool(w, slotOf, clubDatabase);
         WriteOriginalRest(w, slotOf);
-        WriteGroupResidue(w); // Reste abgeschlossener Gruppen (GameState.GroupResidue.cs)
+        WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
         WriteCupsAndPostseason(w, slotOf);
         WriteNational(w, slotOf);
         WriteMessages(w);
-        WriteInterpretedFields(w, slotOf); // (OriginalExport.Fields.cs)
-        WritePoolResidue(w.Block("far:8253")); // (GameState.PoolResidue.cs)
-        WriteSquadResidue(w.Block("5DC3")); // (GameState.SquadResidue.cs)
-        WriteAutoLineupResidue(w.Block("0375")); // (GameState.AutoLineupResidue.cs)
-        WriteLineResidue(w.Block("5DC3")); // (GameState.LineResidue.cs)
+        WriteInterpretedFields(w, slotOf); // (unten)
+        WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
+        WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
+        WriteAutoLineupResidue(w.Block("0375")); // (ManagerResidue.cs)
+        WriteLineResidue(w.Block("5DC3")); // (SquadResidue.cs)
     }
 
     // ---- Kopf, Setup, Datum, Optionen ------------------------------------------------------------------------------
@@ -298,7 +298,7 @@ public sealed partial class GameState
         OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - (LoadCounterOffset > 0 || InMarkerDayMenu ? 1 : 0));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
-        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).
         w.Block("A8A0")[0] = (byte)DayRunMonth;
 
         // [ORIGINAL] Optionen DGROUP 0x21D–0x229 (Berichte 0–8, Livemodus 9, Pokalanzeigen 10–12) und Tempo 0x262.
@@ -317,7 +317,7 @@ public sealed partial class GameState
         w.Block("D0E4").AsSpan().Fill(1);
         new byte[] { 7, 6, 5, 4, 3, 2 }.CopyTo(w.Block("022D"), 0);
         new byte[] { 0xB0, 0xFF, 0xCE, 0xFF, 0x9C, 0xFF, 0xC4, 0xFF, 0x50, 0x00, 0x32, 0x00, 0x46, 0x00, 0x3C, 0x00 }.CopyTo(w.Block("0246"), 0);
-        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; GameState.HighscoreKey.cs).
+        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; ManagerResidue.cs).
         OriginalExport.Write16(w.Block("0256"), 0, ExportHighscoreKey);
         // [ORIGINAL] Konjunkturfaktor DGROUP 0x2C0 (an allen Ständen 110); Preisindex 0x2BC unten (Training).
         OriginalExport.Write32(w.Block("02C0"), 0, 110);
@@ -336,11 +336,11 @@ public sealed partial class GameState
         w.Block("A70D")[0] = w.Block("A70E")[0];
     }
 
-    // Export der in em.exe gedeuteten Restfelder (Gegenstück OriginalImport.Fields.cs).
+    // Export der in em.exe gedeuteten Restfelder (Gegenstück OriginalImport.ManagerAreas.cs).
 
     private void WriteInterpretedFields(OriginalSaveWriter w, int[] slotOf)
     {
-        // [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in MatchDayTables.cs, Regel in GameState.MatchDayFields.cs).
         var rows = w.Block("A88D");
         for (var p = 0; p < rows.Length; p++)
             rows[p] = ShownRowHome(p) switch
@@ -349,15 +349,15 @@ public sealed partial class GameState
                 ShownRowEmpty => 0xFF,
                 var club => (byte)slotOf[club],
             };
-        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).
         w.Block("021D")[0x22C - 0x21D] = (byte)(WorldCupOptionSaved ? 1 : 0);
-        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (Feld in CupsDeb.cs, Regel in GameState.MatchDayFields.cs).
         w.Block("038B")[0] = DebCupRunnerUp == NoDebCupFinal ? (byte)0 : (byte)slotOf[DebCupRunnerUp];
-        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).
         var blocks = w.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
             blocks[turn] = (byte)TacticsBlockOfTurn(turn);
-        // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (Manager.HokFields.cs).
+        // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         for (var m = 0; m < Managers.Count; m++)
             w.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + Manager.StoredManagerValueField] = (byte)Managers[m].StoredManagerValue;
     }

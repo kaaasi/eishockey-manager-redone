@@ -194,7 +194,7 @@ public class SeasonFlowTests
     }
 
     /// <summary>
-    /// Schulden führen nicht zur Entlassung – em.exe kennt keine (<c>SeasonDismissal.cs</c>); vorher endete das
+    /// Schulden führen nicht zur Entlassung – em.exe kennt keine (<c>SeasonFlow.Zwangsabstieg.cs</c>); vorher endete das
     /// Spiel nach acht Wochen unter −1,5 Mio. DM. Das Konto bleibt im Minus, die Zeitleiste läuft weiter.
     /// </summary>
     [Fact]

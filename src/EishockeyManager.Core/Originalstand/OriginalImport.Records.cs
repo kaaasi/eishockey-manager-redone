@@ -38,7 +38,7 @@ public sealed partial class GameState
         int? Team(int slot) => slot < clubOf.Length && clubOf[slot] < OriginalImport.TeamSlots ? clubOf[slot] : null;
 
         Array.Fill(_headToHead, HeadToHeadEmpty);
-        // Gegner der Rekorde ohne Wert: Füllwert des Spielstarts (GameState.RecordOpponentFill.cs).
+        // Gegner der Rekorde ohne Wert: Füllwert des Spielstarts (Feld unten).
         _recordOpponentFill = block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).ToArray();
         Array.Clear(_teamRecords);
         Array.Clear(_teamRecordOpponents);

@@ -11,7 +11,7 @@ namespace EishockeyManager.Core;
 /// Liga, nur ihre Satzplätze wechseln. Beleg FILE13 → FILE14: Indizes in allen drei Ligen permutiert.
 /// Das Remake behält feste Vereinsindizes und führt die Satzfolge als eigene Liste (<see cref="LeagueSlots"/>); was im
 /// Original nach Satzplatz innerhalb der Liga geht (Fair-Play-Folge 0x2A1E0, A194), richtet sich danach – auch
-/// der Liga-Spielplan (Datei 0x4E7C7, A113; GameState.Spielplan.cs).
+/// der Liga-Spielplan (Datei 0x4E7C7, A113; Season.cs).
 /// Zufallsquelle: [ORIGINAL] lrandom (Datei 0xBFD5; Datei 0x36013/0x3602E: lrandom(b, b + 11)), der Langwort-Strom
 /// <see cref="OriginalRandom.LRandom"/> (DGROUP 0xE017); am 29. April an der Stelle der Mischung (Datei 0x5644E), nach den 40
 /// Würfen der Länder (A825, Datei 0x35EE3–0x35FC9). [ORIGINAL] Die Teamwert-Wanderung

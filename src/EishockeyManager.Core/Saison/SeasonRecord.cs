@@ -126,7 +126,7 @@ public sealed record TrophyStep(int Day, Title Title, int Club) : SeasonStep(Day
 
 /// <summary>
 /// Ein Manager ist ausgeschieden. erzeugt die Zeitleiste diesen Schritt nicht mehr: Das Original kennt keine
-/// Entlassung wegen Schulden (<c>SeasonDismissal.cs</c>); der Typ bleibt für die Oberfläche (<c>MatchDayScreen</c>).
+/// Entlassung wegen Schulden (<c>SeasonFlow.Zwangsabstieg.cs</c>); der Typ bleibt für die Oberfläche (<c>MatchDayScreen</c>).
 /// </summary>
 public sealed record DismissalStep(int Day, int Manager) : SeasonStep(Day);
 

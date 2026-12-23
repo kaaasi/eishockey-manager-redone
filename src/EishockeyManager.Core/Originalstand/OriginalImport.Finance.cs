@@ -169,7 +169,7 @@ public sealed partial class GameState
                 var amount = BinaryPrimitives.ReadInt32LittleEndian(o);
                 // [ORIGINAL] Betrag 0 = kein Angebot, auch wenn +4…+8 gesetzt sind (0x3FB47 schreibt sie bei Bewertung 0,
                 // Löschen Datei 0x3FDB5 leert nur +0…+3; Werbebildschirm Datei 0x2B96A–0x2B972 prüft nur den Betrag). Diese Bytes
-                // und die Plätze hinter der Partnerliste bleiben als Rest (Sponsoring.OfferResidue.cs).
+                // und die Plätze hinter der Partnerliste bleiben als Rest (ManagerResidue.cs).
                 if (amount != 0 && p < Sponsor.For(kind).Length)
                     byPartner[p] = new SponsorOffer(kind, p, o[5], o[4], 0, o[6], o[8]) { MonthlyAmountThirds = amount };
                 else

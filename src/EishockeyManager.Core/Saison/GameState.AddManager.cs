@@ -123,7 +123,7 @@ public sealed partial class GameState
             var reserved = pending.Where(s => s.ClubIndex is not null).Select(s => s.ClubIndex!.Value);
             added.Add(Seat(managers, setups[i], reserved, pending));
         }
-        MarkTableBackupCurrent(); // Sicherung der Tabelle nach dem letzten Spieltag (GameState.TableBackup.cs)
+        MarkTableBackupCurrent(); // Sicherung der Tabelle nach dem letzten Spieltag (MatchDayTables.cs)
         return added;
     }
 
@@ -144,7 +144,7 @@ public sealed partial class GameState
             MoneyThirds = FinanceRules.StartMoneyThirds(setup.Level), // [ORIGINAL] Datei 0x29BD5
         };
         managers.Add(manager);
-        MarkHistoryEmpty(managers.Count - 1); // [ORIGINAL] Datei 0x29913–0x29938 (GameState.HistoryEmpty.cs)
+        MarkHistoryEmpty(managers.Count - 1); // [ORIGINAL] Datei 0x29913–0x29938 (ManagerResidue.cs)
 
         SeatAddedSquad(Clubs[clubIndex], setup, random);
         SetWatchMode(Clubs[clubIndex], evict: true, WatchLive); // [ORIGINAL] Datei 0x29C1C vor dem Platztausch

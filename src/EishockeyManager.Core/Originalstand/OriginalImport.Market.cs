@@ -70,7 +70,7 @@ public sealed partial class GameState
     /// <item>Marktplatz mit Besitzer 4: Angebot aus dem Pool (<see cref="TransferListing.FromPool"/>); mit Besitzer 0–3: Angebot
     ///   dieses Managers, der Spieler steht nur auf dem Markt-Platz, nicht im Kader (Feldbelege L7; A380 wie
     /// <see cref="TransferMarket.Offer"/>). [ORIGINAL] Ein Platz mit Poolindex 0 ist der Rest des
-    ///   aufgerückten Satzes (FILE41 Platz 11) und kein Eintrag; seine Bytes bleiben stehen (Transfer.MarketResidue.cs); Vertragslose (Preis 0) sind an keinem Stand belegt und gelten
+    ///   aufgerückten Satzes (FILE41 Platz 11) und kein Eintrag; seine Bytes bleiben stehen (SquadResidue.cs); Vertragslose (Preis 0) sind an keinem Stand belegt und gelten
     ///   wie Poolangebote.</item>
     /// <item>[APPROX] Gleichnamige Spieler gleicher Art aus dem Pool des Nachspielens behalten Objekt und ID. Jeder Name nur
     /// einmal im Spiel: ein Poolname im Kader eines Computervereins weicht dort einem nicht
@@ -155,7 +155,7 @@ public sealed partial class GameState
             var s = OriginalImport.SquadSlot(save, OriginalImport.MarketRecord, k);
             int index = s[0x0F];
             if (index == 0 && k <= TransferMarket.LastMarketSlot)
-                market.SetMarketResidue(k, s); // Rest eines freigegebenen Platzes (0x425B6, Transfer.MarketResidue.cs)
+                market.SetMarketResidue(k, s); // Rest eines freigegebenen Platzes (0x425B6, SquadResidue.cs)
             if (index == 0 || index >= TransferPoolRules.Size)
                 continue;
             var e = OriginalImport.PoolEntry(save, index);
@@ -178,8 +178,8 @@ public sealed partial class GameState
                 listings.Add(new TransferListing
                 {
                     Player = p, From = Clubs[slot.Club], Price = price, ListedDay = PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
-                    SlotGoals = s[0x03], SlotGames = s[0x06], // Zähler vom Listen (Transfer.MarketCounters.cs)
-                    SlotContract = s[0x0B], // Laufzeit des Markt-Platzes (Transfer.MarketContract.cs)
+                    SlotGoals = s[0x03], SlotGames = s[0x06], // Zähler vom Listen (Transfer.MarketSlot.cs)
+                    SlotContract = s[0x0B], // Laufzeit des Markt-Platzes (Transfer.MarketSlot.cs)
                 });
             }
             else if (slot.Owner == PoolOwner.Taken && e[0x1A] < Managers.Count

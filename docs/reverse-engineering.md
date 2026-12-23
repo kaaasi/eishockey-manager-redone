@@ -1106,7 +1106,7 @@ Teil 3 (Geld und Saisonende):
   DGROUP 0x5A18 > 0x7CA) und setzt je erfolgreichem 0x06D7F das Symbol 9 an die nächste Stelle `di` (0x06CA6, Datei
   0x27302–0x2730F); ohne Symbol (`di` = 0) folgt Datei 0x27326. Rückkehr der Markt-Plätze, Altern und Herunterzählen (Datei
   0x27547, 0x274A7, 0x27500) kommen danach in derselben Schleife. Im Remake rechnet `FinishSeason` Jugendwechsel und Jugend
-  (`SeasonFlow.SeasonEndYouth.cs`) und vermerkt je Neuzugang `SeasonEvent.YouthJoined`; der Kaderübergang lässt die Neuen
+  (`SeasonFlow.Youth.cs`) und vermerkt je Neuzugang `SeasonEvent.YouthJoined`; der Kaderübergang lässt die Neuen
   nach dem Fenster altern. Spielstände vor Schema 50 vom Bildschirm „Saisonende“ holen beides beim Saisonwechsel nach
   (`[APPROX]`, ohne Symbol). Nebenbefund: Kostenstufe (Datei 0x563C0) und große Wanderung (Datei 0x56448) laufen im Original
   ebenfalls vor dem Fenster, im Remake erst im Saisonwechsel (andere Zufallsquelle bzw. ohne Zufall; nicht Teil der Spur).

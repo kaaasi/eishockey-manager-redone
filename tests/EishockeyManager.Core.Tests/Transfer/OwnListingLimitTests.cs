@@ -161,7 +161,7 @@ public class OwnListingLimitTests
     /// <summary>
     /// F089: Die Antwort „Na gut.“ des verkaufenden Managers prüft die Besitzgrenze des Bieters erneut
     /// (<c>[APPROX]</c> Zwischenprüfung, siehe <see cref="TransferMarket.AnswerSeller"/>). Rückmutation in
-    /// Transfer.SellerQuestion.cs auf <c>Players.Count &gt;= MaxSquad</c> → Transfer schließt ab → rot.
+    /// Transfer.Unsolicited.cs auf <c>Players.Count &gt;= MaxSquad</c> → Transfer schließt ab → rot.
     /// </summary>
     [Fact]
     public void AnswerSeller_SquadFull_CountsOwnListings()

@@ -72,7 +72,7 @@ public sealed partial class GameState
             {
                 var tactics = MatchEngine.FieldTactics(this, club); // Länder: Satz des Landes
                 // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
-                // Bits von 0x2C (Modus 0–2, Torhüter draußen Bit 3, Favorit Bit 7) vom Ende des letzten Spiels (Squad.Tactics.MatchEnd.cs).
+                // Bits von 0x2C (Modus 0–2, Torhüter draußen Bit 3, Favorit Bit 7) vom Ende des letzten Spiels (Squad.Tactics.MatchCarryOver.cs).
                 r[0x26] = OriginalExport.Byte(tactics.MatchEffort);
                 r[0x2C] = (byte)((tactics.MatchAttack << 4) | tactics.MatchLineMode
                                  | (tactics.GoaliePulledAtEnd ? 0x08 : 0) | (tactics.MatchFavorite ? 0x80 : 0));
@@ -90,7 +90,7 @@ public sealed partial class GameState
                 else
                     r[0x2D] = r[0x26];
                 // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 und ihre Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 vom Ende
-                // des letzten Spiels (Squad.Tactics.Lines.cs, Squad.Tactics.MatchEnd.cs).
+                // des letzten Spiels (Squad.Tactics.MatchCarryOver.cs).
                 r[0x2E] = (byte)tactics.MatchDefenseLine;
                 r[0x2F] = (byte)tactics.MatchLineMinutes(0);
                 r[0x30] = (byte)tactics.MatchAttackLine;
@@ -99,8 +99,8 @@ public sealed partial class GameState
                 r[0x33] = (byte)tactics.MatchPenaltyBox;
             }
             else
-                WriteNationRecordResidue(r, club); // Satz mit dem Namen des Landes (GameState.NationRecordResidue.cs)
-            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Club.LineEnergy.cs).
+                WriteNationRecordResidue(r, club); // Satz mit dem Namen des Landes (NationalTeamResidue.cs)
+            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Squad.Strength.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 r[0x1E + i] = (byte)club.StoredLineEnergy(i);
             if (database is not null && identity < database.Clubs.Count)
@@ -168,7 +168,7 @@ public sealed partial class GameState
             // aktuell → Sicherung, das Spielende 0x385C7 (Modus 0) stellt aus der Sicherung her und trägt den Spieltag ein. Ab DGROUP
             // 0x7A9 = 45 kehrt 0x50B45 sofort zurück (Datei 0x50B4D–0x50B71): Nach dem letzten Spieltag hält die Sicherung den Stand
             // davor (FILE22, FILE44, FILE77, FILE84A: alle 36 Ligasätze, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen).
-            // Nach einem hinzugekommenen Manager hält sie den aktuellen Stand (GameState.TableBackup.cs).
+            // Nach einem hinzugekommenen Manager hält sie den aktuellen Stand (MatchDayTables.cs).
             var backupPlayed = played == plan.Count && played > 0 && !(TableBackupCurrent && league != League.Oberliga)
                 ? played - 1 : played;
             var backupTotal = backupPlayed == played ? total
@@ -214,9 +214,9 @@ public sealed partial class GameState
         }
         w.HeaderMatchDay = next[0];
         var bundesliga = Schedules.GetValueOrDefault(League.Bundesliga) ?? [];
-        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (GameState.PairsResidue.cs)
+        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (CompetitionResidue.cs)
 
-        WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (GameState.TableResidue.cs)
+        WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (CompetitionResidue.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.
         foreach (var club in Clubs.Where(c => slotOf[c.Index] < OriginalImport.TeamSlots))
         {
@@ -225,7 +225,7 @@ public sealed partial class GameState
             var balance = balances.GetValueOrDefault(club.Index, "");
             var text = balance.PadLeft(LeagueTable.BalanceLength, '-');
             var raw = GameText.Encode(text);
-            // [ORIGINAL] Länder: Bilanz der letzten WM-Gruppe (FILE20, FILE48: „nNnSN“) aus dem Rest des Satzes (GameState.TableResidue.cs),
+            // [ORIGINAL] Länder: Bilanz der letzten WM-Gruppe (FILE20, FILE48: „nNnSN“) aus dem Rest des Satzes (CompetitionResidue.cs),
             // die der laufenden WM aus WorldCup.ExportTables unten.
             if (balances.ContainsKey(club.Index) || !TransferMarket.IsNationalTeam(club) || !_tableResidue.ContainsKey(club.Index))
                 raw.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x04));
@@ -257,7 +257,7 @@ public sealed partial class GameState
     {
         var block = w.Block("AB7B");
         // [APPROX] Gegner eines Rekords ohne Wert: an jedem Stand ein fester Satz (FILE01: 4, FILE09: 2), vermutlich der Satz des
-        // Vereins mit Datenbankindex 0 beim Spielstart; nach einem Import die Bytes des Stands (GameState.RecordOpponentFill.cs).
+        // Vereins mit Datenbankindex 0 beim Spielstart; nach einem Import die Bytes des Stands (OriginalImport.Records.cs).
         if (_recordOpponentFill is { } fill)
             fill.CopyTo(block, OriginalImport.RecordOpponentOffset);
         else

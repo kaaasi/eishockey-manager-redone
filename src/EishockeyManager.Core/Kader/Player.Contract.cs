@@ -95,7 +95,7 @@ public sealed partial class Player
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
     /// (<see cref="GameState.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="GameState.OpenUnsolicitedOffer"/>).
-    /// Der Verein bleibt als <see cref="OfferClubResidue"/> stehen (Player.OfferResidue.cs).
+    /// Der Verein bleibt als <see cref="OfferClubResidue"/> stehen (SquadResidue.cs).
     /// </summary>
     public Club? UnsolicitedOffer
     {
@@ -158,7 +158,7 @@ public sealed partial class GameState
 
         AgeFreeAgents();
         if (!WorldOnly)
-            TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketContract.cs)
+            TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketSlot.cs)
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen. A091/A380: Die nicht verkauften
         // eigenen Spieler auf der Transferliste altern wie alle Kaderspieler und kehren unten in den Kader zurück.
         var listed = new HashSet<Player>(ReferenceEqualityComparer.Instance);

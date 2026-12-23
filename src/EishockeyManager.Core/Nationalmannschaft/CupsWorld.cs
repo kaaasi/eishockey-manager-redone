@@ -262,7 +262,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             return;
         var random = game.OriginalRandom; // Gemeinsamer Strom
         game.CountNationalCaps(); // 0x84D7(0) zu Beginn des Termins
-        game.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (GameState.WorldCupRow.cs)
+        game.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (CompetitionResidue.cs)
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
 

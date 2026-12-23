@@ -272,7 +272,7 @@ public sealed partial class GameState
             {
                 var club = Clubs[manager.ClubIndex];
                 WriteLineupTeamValues(club); // eine Rechnung mit dem Hinzufügen
-                // [ORIGINAL] Schalter 1 (Datei 0x54FBF): auch der Managerwert DGROUP 0x974B (Manager.HokFields.cs).
+                // [ORIGINAL] Schalter 1 (Datei 0x54FBF): auch der Managerwert DGROUP 0x974B (ManagerResidue.cs).
                 if (storeManagerValue)
                     manager.StoredManagerValue = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null),
                         nineOrMore: !IsShortHanded(club)).ManagerValue;

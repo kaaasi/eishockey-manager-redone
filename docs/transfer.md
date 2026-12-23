@@ -24,7 +24,7 @@ die sechs Preise der Transferliste im Video `oberflaeche_1102` (exakt mit einer 
 
 ## Belegt und umgesetzt (Teil 2: Vertragsverhandlung, Sperren)
 
-Umsetzung: `Core/Transfer/Transfer.Contract.cs` (`ContractRules`), `Core/Kader/Player.Contract.cs` (`Contracts.Negotiate`, `Availability`,
+Umsetzung: `Core/Transfer/Transfer.Contract.cs` (`ContractRules`), `Core/Kader/Contracts.cs` (`Contracts.Negotiate`, `Availability`,
 `DemandAfterYears`), Gebotssperre in `Core/Transfer/Transfer.cs`; Ansicht `UI/Screens/Team/ContractsScreen.cs`; Tests
 `TransferOriginalVertragTests`, `TransferOriginalVertragScreenTests`.
 
@@ -106,8 +106,8 @@ Computervereins auf (das Original kennt dort nur Teamwerte).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 2: Versicherung, Sperre)
 
-Umsetzung: `Core/Kader/Player.Contract.cs` (`Player.InsurancePremium`, `Player.InsuranceLocked`, `Contracts.InsuranceOffer`,
-`CanChangeInsurance`, `ApplyInsurance`), `Core/Transfer/Transfer.Insurance.cs` (`GameState.PayInsurance`), Dialog
+Umsetzung: `Core/Kader/Player.Contract.cs` (`Player.InsurancePremium`, `Player.InsuranceLocked`), `Core/Kader/Contracts.cs` (`Contracts.InsuranceOffer`,
+`CanChangeInsurance`, `ApplyInsurance`), `Core/Transfer/Transfer.Contract.cs` (`GameState.PayInsurance`), Dialog
 `UI/Screens/Team/ContractDialog.cs`; Migration 17 → 18 (vorläufig); Tests `InsuranceNegotiationLockTests`,
 `NegotiationInsuranceFieldScreenTests`.
 
@@ -131,8 +131,8 @@ Verhandlung nach dem Kauf, wird der neue Platz verworfen und mit ihm der Abschlu
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Rest von Teil 2: Start- und Wechselgehalt)
 
-Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Kader/Player.Contract.cs`), `GameState.ApplyStartSalaries`
-(`Core/Transfer/Transfer.StartSalary.cs`, Anschluss in `GameState.InitializeManagerSystems`), Kauf in `TransferMarket.Bid`; Tests
+Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Kader/Contracts.cs`), `GameState.ApplyStartSalaries`
+(`Core/Transfer/Transfer.Squads.cs`, Anschluss in `GameState.InitializeManagerSystems`), Kauf in `TransferMarket.Bid`; Tests
 `StartAndTransferSalaryTests` (Goldtest aus FILE01, FILE09, FILE10 und FILE07).
 
 | Regel | Fundstelle | Inhalt |
@@ -183,8 +183,9 @@ Rest gut (0x49332–0x49371, danach 0x4748A). Der Listenwechsel 0x494EF zieht au
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 5: Spielerpool, Listenwechsel, Ablöse)
 
-Entscheidungen Nutzer 01.11.2026 (PR #308). Umsetzung: `Core/Transfer/Transfer.Pool.cs` (`TransferPoolRules`, `PoolSlot`,
-`TransferMarket.BuildPool`, `AgePool`, `RunPoolTurn`, `ChangeList`; Namen `Core/Transfer/Transfer.PoolNames.cs`), `Core/Transfer/Transfer.cs` (`TransferListing.FromPool`, `TransferFee`,
+Entscheidungen Nutzer 01.11.2026 (PR #308). Umsetzung: `Core/Transfer/Transfer.PoolTypes.cs` (`TransferPoolRules`, `PoolSlot`),
+`Transfer.Pool.cs` (`TransferMarket.BuildPool`), `Transfer.PoolTurn.cs` (`AgePool`, `RunPoolTurn`, `ChangeList`), `Transfer.PoolNames.cs` (Namen),
+`Transfer.Bidding.cs` (`TransferFee`), `Transfer.cs` (`TransferListing.FromPool`,
 `Initialize`, `StartSeason`; der Tag läuft über die Zeitleiste, `CatchUpManagerDay` in `Core/Transfer/Transfer.Listed.cs`), Angebotsfenster für Gebote `UI/Screens/Team/TransferDialog.cs`; Schema 20
 (vorläufig; die damalige Migrationsdatei `Core/SaveGame.Migration.TransferVertraegeKomplett5.cs` ist mit Runde 27
 entfallen, nur Schema 65 ladbar); Tests `MarketPoolTests`,
@@ -277,7 +278,7 @@ Felder des Kaderplatzes (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Manager) für das S
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 4: Transfermarkt-Takt)
 
-Umsetzung: `TransferMarket.CatchUpManagerDay` (`Core/Transfer/Transfer.Listed.cs`, Tageslauf), `GameState.TransferAccount` (`Core/Transfer/Transfer.AccountBar.cs`),
+Umsetzung: `TransferMarket.CatchUpManagerDay` (`Core/Transfer/Transfer.Listed.cs`, Tageslauf), `GameState.TransferAccount` (`Core/Transfer/Transfer.Purchase.cs`),
 Kontoleiste `TransferScreen.DrawAccountBar`; Tests `MarketCycleTests`. Kein neues Spielstandsfeld.
 
 | Regel | Fundstelle em.exe | Umsetzung |

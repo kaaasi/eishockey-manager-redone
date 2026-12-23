@@ -184,7 +184,7 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Strafenzähler +0x0D − 1 bei Status +0x09 Bit 0 für die Markt-Plätze des Managers (Satz 4, DGROUP 0x7623,
     ///   Pool +0x1A = Manager, Datei 0x5483B–0x54897) und seine Kaderplätze (Datei 0x548EB–0x5490C), beide nur bei Wettbewerb
     ///   0 (<c>[bp+0xA] = 0</c>): wie im gespielten Spiel ohne Zustand im Remake – Bit 0 und +0x0D gelten nur, solange der Spieler
-    ///   auf der Strafbank sitzt, und nach einem Spiel sitzt dort niemand (<c>MatchEngine.PenaltyBoxQuery.cs</c>, dortiges
+    ///   auf der Strafbank sitzt, und nach einem Spiel sitzt dort niemand (<c>MatchEngine.PenaltyBox.cs</c>, dortiges
     ///   [APPROX]).</item>
     /// </list>
     /// </summary>

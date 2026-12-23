@@ -57,7 +57,7 @@ public sealed partial class GameState
         {
             for (var p = 0; p < Sponsoring.OfferSlots; p++)
             {
-                // Plätze ohne Angebot: Rest des zuletzt dort stehenden Angebots (Sponsoring.OfferResidue.cs).
+                // Plätze ohne Angebot: Rest des zuletzt dort stehenden Angebots (ManagerResidue.cs).
                 sponsoring.CopyOfferResidue(k, p, offers.AsSpan(0x1F4 * m + 0x64 * k + 10 * p, Sponsoring.OfferLength));
                 offers[0x1F4 * m + 0x64 * k + 10 * p + 7] = (byte)p; // [ORIGINAL] Logo = Partner, auch ohne Angebot (FILE01)
             }

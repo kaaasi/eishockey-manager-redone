@@ -157,7 +157,7 @@ public sealed partial class GameState
             SetWatchMode(Clubs[NationalTeams.Germany], evict: true, WatchLive); // [ORIGINAL] Datei 0x55457
         ShowWorldCupForNationalCoach(); // A541: [ORIGINAL] Datei 0x5541F/0x5545F
         NationalCoach.TakeOverAutoLineup(_nationalAutoLineupSaved); // A009: DGROUP 0x37F/0x380 überdauern das Amt
-        HandNationalPowerPlayToCoach(NationalCoach); // Satz 5 +0x177 (GameState.NationalPowerPlay.cs)
+        HandNationalPowerPlayToCoach(NationalCoach); // Satz 5 +0x177 (CupsNational.ManagerRecord.cs)
         HandNationalTacticsToCoach(NationalCoach);
         BookNational(NationalBookingKind.Budget, NationalBudget);
         return NationalCoach;
@@ -350,7 +350,7 @@ public sealed partial class GameState
             member.Player.Strain = NationalCoach.FriendlyEnergy;
         }
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
-        FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
+        FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (CompetitionResidue.cs)
         EnterNationalResult(homeClub, awayClub, hg, ag, NationalMatchKind.Friendly); // 0x50283, Code 0xD (Datei 0x303BA)
         // A009: [ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht neu (kein Aufrufer
         // von 0x952C im Overlay 0xF8, Datei 0x3BF9B/0x3C05E; DOSBox FILE18 → FILE19: Werte von Verein 54 unverändert trotz
@@ -411,12 +411,12 @@ public sealed partial class GameState
         if (NationalCoach is { } coach)
         {
             _nationalAutoLineupSaved = coach.SavedAutoLineup;
-            KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (GameState.FriendlyResidue.cs)
-            KeepNationalPowerPlay(coach); // Satz 5 +0x177 (GameState.NationalPowerPlay.cs)
+            KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (NationalTeamResidue.cs)
+            KeepNationalPowerPlay(coach); // Satz 5 +0x177 (CupsNational.ManagerRecord.cs)
         }
         NationalCoach = null;
         _nationalTurn = false;
-        ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (GameState.WorldCupRow.cs)
+        ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (CompetitionResidue.cs)
     }
 
     /// <summary>Nach der WM: Etat für die nächste Saison aus dem Platz des eigenen Landes (Datei 0x31293 ff.).</summary>

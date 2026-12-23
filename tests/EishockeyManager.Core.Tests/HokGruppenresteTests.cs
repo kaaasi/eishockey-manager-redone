@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Reste abgeschlossener Gruppen und Play-off-Runden in den Gruppentabellen (<c>GameState.GroupResidue.cs</c>).</summary>
+/// <summary>Reste abgeschlossener Gruppen und Play-off-Runden in den Gruppentabellen (<c>CompetitionResidue.cs</c>).</summary>
 public sealed class HokGruppenresteTests
 {
     private const int Seed = 4711;
