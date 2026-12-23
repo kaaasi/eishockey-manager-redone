@@ -261,6 +261,7 @@ public sealed partial class GameState
         var coach = NationalCoach ?? throw new InvalidOperationException("Kein Bundestrainer.");
         if (coach.Contains(player))
         {
+            ReturnNominatedClubs(coach.Squad.Where(m => m.Player == player || m.Source == player));
             coach.Remove(player);
             return NominationResult.Removed;
         }
@@ -292,6 +293,7 @@ public sealed partial class GameState
     public void AutoNominate()
     {
         var coach = NationalCoach ?? throw new InvalidOperationException("Kein Bundestrainer.");
+        ReturnNominatedClubs(coach.Squad);
         coach.ClearSquad();
         var candidates = NationalCandidates();
         PlayerRole[] roles = [PlayerRole.Goalkeeper, PlayerRole.Defender, PlayerRole.Forward];
@@ -379,6 +381,23 @@ public sealed partial class GameState
     internal void CountNationalCaps()
     {
         NationalCoach?.CountCaps();
+    }
+
+    /// <summary>
+    /// Verein der Kaderspieler des Bundestrainers an ihren Poolplatz zurückschreiben. [ORIGINAL] Pool +0x1D = Kaderplatz des Satzes 5 +0x0C
+    /// &amp; 0x7F beim Herausnehmen (Datei 0x3CA71) und für alle am Saisonende (Datei 0x557A5–0x557E3), vor Ligamischung, neuen Namen und
+    /// Umverteilung. [REMAKE] Nur ein importierter Stand führt das Land am Poolplatz; eine Aufnahme im Remake lässt den Verein stehen.
+    /// </summary>
+    private void ReturnNominatedClubs(IEnumerable<NationalSquadMember> members)
+    {
+        if (NationalCoach is not { } coach)
+            return;
+        var clubs = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
+        foreach (var member in members)
+            clubs[member.Source] = member.Club;
+        foreach (var slot in TransferMarket.Pool)
+            if (slot.Club == coach.Nation && clubs.TryGetValue(slot.Player, out var club))
+                slot.Club = club;
     }
 
     /// <summary>

@@ -349,8 +349,10 @@ noch bei ihrem Datenbankverein.
 Vereinssatz (`LeagueSlots`, Mitschnitt FILE84 Tag 1); Verein 150 gibt es im Remake nicht (149); die Drift wirkt wie im Original auf
 alle Plätze (Markt- und Kaderspieler: Poolwerte `Player.PoolCondition`/`PoolTechnique` neben dem Kaderplatz, Spur `kaderplatz-werte`); die
 Managerkader stammen im Remake nicht aus dem Pool, k[l] zählt sie trotzdem (das Soll ist dadurch dasselbe, der Pool hat aber mehr
-freie Spieler); Spielstart mit der Quelle des Kaderaufbaus, Saisonwechsel mit der Hauptquelle, im Modus „nur Weltkugel“ ohne
-Saisonumverteilung (Tageslauf 0x54C9F fehlt dort, 0x54CEE); Schleifen ohne Grenze im Original enden nach 100.000 Versuchen.
+freie Spieler); Spielstart mit der Quelle des Kaderaufbaus, Saisonwechsel mit der Hauptquelle; Schleifen ohne Grenze im
+Original enden nach 100.000 Versuchen. `[ORIGINAL]` Die Saisonumverteilung läuft auch im Modus „nur Weltkugel“ (Mitschnitt
+`file80-weltkugel/mitschnitt/tag07`, Test `WeltkugelSaisonwechselTests`); die Zähler 0x48FB stehen nicht im Spielstand und beginnen nach
+dem Laden bei 0.
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 7: Ankündigungen der Kaderspieler)
 

@@ -217,7 +217,8 @@ public sealed partial class TransferMarket
             _listings.Add(new TransferListing
             {
                 Player = listing.Player,
-                From = listing.From,
+                // Nominierter eines importierten Stands: der Verein steht seit dem Amtsende wieder am Poolplatz (GameState.ReturnNominatedClubs).
+                From = listing.From.Index == NationalTeams.Germany && SlotOf(listing.Player) is { } slot ? game.Clubs[slot.Club] : listing.From,
                 Price = listing.Price,
                 FromPool = true,
                 RejectedBy = listing.RejectedBy,

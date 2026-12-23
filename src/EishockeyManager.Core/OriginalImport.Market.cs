@@ -27,26 +27,6 @@ public static partial class OriginalImport
     public static ReadOnlySpan<byte> PoolEntry(OriginalSaveGame save, int index) =>
         save.Block("far:8253").AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
 
-    /// <summary>
-    /// Vereinssatz der Nominierten des Bundestrainers im Amt (Vereinssatz des Landes DGROUP 0x6AC mit +0x16 = 6) je Poolindex:
-    /// [ORIGINAL] Kaderplatz des Satzes 5 +0x0C = 0x80 + Satz (FILE18: 0x81–0xA1), solange Pool +0x1D das Land zeigt.
-    /// </summary>
-    internal static Dictionary<int, int> NominatedHomeRecords(OriginalSaveGame save)
-    {
-        var homes = new Dictionary<int, int>();
-        int nation = save.Block("06AC")[0];
-        if (save.Block("far:9657")[nation * OriginalSaveGame.ClubRecordLength + 0x16] != 6)
-            return homes;
-        for (var i = 0; i < OriginalSaveGame.SquadSlotsPerManager; i++)
-        {
-            var s = SquadSlot(save, NationalRecord, i);
-            int index = s[0x0F];
-            if (index is > 0 and < TransferPoolRules.Size && (s[0x0C] & 0x80) != 0 && PoolEntry(save, index)[0x1D] == nation)
-                homes[index] = s[0x0C] & 0x7F;
-        }
-        return homes;
-    }
-
     /// <summary>Art aus dem Rollenwert +0x18 (0 Torhüter, unter 50 Abwehr, sonst Sturm; Feldkarte „Player.Role“).</summary>
     public static PlayerRole RoleOf(byte roleValue) =>
         roleValue == 0 ? PlayerRole.Goalkeeper : roleValue < 50 ? PlayerRole.Defender : PlayerRole.Forward;
@@ -106,9 +86,8 @@ public sealed partial class GameState
     ///   und Verein in +0x16 (Tageswurf Datei 0x07355–0x0736E, Bieter 0x238:0x1838; Satznummer wie +0x16 im Kader, Regel 1). Die Höhe
     ///   würfelt erst das Anklicken (Datei 0x47347, <see cref="TransferMarket.RollBid"/>), das HOK führt sie nicht. A706: BURKHARD,
     ///   Marktplatz 0, +0x09 = 0x80, +0x16 = 40 (TEV MIESBACH), Meldung im Nachrichtenspeicher (Pool +0x1E).</item>
-    /// <item>[ORIGINAL] Pool +0x1D eines Nominierten zeigt das Land, sein Verein steht in Satz 5 +0x0C. Beim Herausnehmen (Datei 0x3CA71) und
-    ///   am Saisonende vor Mischung und neuen Namen (Datei 0x557B0–0x557E3) schreibt das Original ihn zurück; der Poolplatz des
-    ///   Remakes führt ihn durchgehend (<see cref="OriginalImport.NominatedHomeRecords"/>), der Export schreibt das Land.</item>
+    /// <item>[ORIGINAL] Pool +0x1D eines Nominierten zeigt das Land; sein Verein steht im Satz 5 (<see cref="NationalSquadMember.Club"/>)
+    ///   und kommt erst mit dem Herausnehmen oder am Saisonende zurück (<see cref="ReturnNominatedClubs"/>).</item>
     /// <item>[APPROX] Verein +0x1D außerhalb der 150 Sätze → Verein 0 (an keinem Stand beobachtet).</item>
     /// </list>
     /// </summary>
@@ -120,15 +99,13 @@ public sealed partial class GameState
         var byName = spare.GroupBy(p => (p.Name, p.Role)).ToDictionary(g => g.Key, g => g.First());
         var slots = new List<PoolSlot>();
         var players = new Dictionary<int, Player>();
-        var nominated = OriginalImport.NominatedHomeRecords(save);
         for (var i = 1; i < TransferPoolRules.Size; i++)
         {
             var e = OriginalImport.PoolEntry(save, i);
             var name = CName(e[..0x12]);
             var role = OriginalImport.RoleOf(e[0x18]);
             var owner = e[0x1A];
-            var home = nominated.GetValueOrDefault(i, e[0x1D]);
-            var club = home < clubOf.Length ? clubOf[home] : 0;
+            var club = e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : 0;
             Player? player = null;
             var taken = false;
             if (owner < Managers.Count)
