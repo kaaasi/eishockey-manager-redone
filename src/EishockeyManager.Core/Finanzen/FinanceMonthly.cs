@@ -252,4 +252,6 @@ public sealed partial class GameState
         result += SinglePremium * events.Count(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay);
         return result;
     }
+
+    private int _dayRunMonth;
 }

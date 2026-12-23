@@ -463,4 +463,6 @@ public sealed partial class GameState
         tactics.RecordMatchFields(
             tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
     }
+
+    private readonly int[] _tacticsBlock = new int[NationalCoachTurn + 1];
 }

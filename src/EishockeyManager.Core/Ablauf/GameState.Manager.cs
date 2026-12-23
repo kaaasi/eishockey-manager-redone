@@ -33,11 +33,6 @@ public sealed partial class Manager
 /// </summary>
 public sealed partial class GameState
 {
-    private StockMarket? _stocks;
-
-    /// <summary>Letzter abgerechneter Tag (−1 = noch keiner).</summary>
-    public int FinanceDay { get; internal set; } = -1;
-
     /// <summary>
     /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
     /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. [ORIGINAL] Das

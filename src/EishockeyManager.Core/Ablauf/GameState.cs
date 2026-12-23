@@ -63,15 +63,8 @@ public sealed partial class GameState
     public required GameSetup Setup { get; init; }
     public required IReadOnlyList<Club> Clubs { get; init; }
     public required IReadOnlyList<Manager> Managers { get; init; }
-    public required Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; init; }
 
     public int Season { get; internal set; } = FirstSeason;
-
-    /// <summary>Gespielte Ligaspieltage (0 = vor dem ersten Spieltag).</summary>
-    public int PlayedMatchDays { get; internal set; }
-
-    /// <summary>Alle Ergebnisse der laufenden Saison.</summary>
-    public List<MatchResult> Results { get; } = [];
 
     /// <summary>Tage (seit Saisonbeginn) der Ligaspieltage.</summary>
     public IReadOnlyList<int> MatchDayDates => SeasonCalendar.LeagueMatchDays(LeagueMatchDays);

@@ -77,4 +77,7 @@ public sealed partial class GameState
                     return;
         _tableBackupCurrentSeason = Season;
     }
+
+    /// <summary>DGROUP 0xA88D + p: Heimverein (Vereinsindex) der gezeichneten Anzeigereihe p bzw. eine der Marken oben.</summary>
+    private readonly int[] _shownRowHome = [ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet];
 }

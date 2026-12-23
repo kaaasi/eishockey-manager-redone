@@ -292,4 +292,9 @@ public sealed partial class GameState
         /// <summary>Stellt den Zustand vor dem Bereich wieder her.</summary>
         public void Dispose() => s_stockDayPerManager.Value = _previous;
     }
+
+    private StockMarket? _stocks;
+
+    /// <summary>Letzter abgerechneter Tag (−1 = noch keiner).</summary>
+    public int FinanceDay { get; internal set; } = -1;
 }

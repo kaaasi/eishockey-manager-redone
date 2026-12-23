@@ -268,4 +268,6 @@ public sealed partial class GameState
         var atImport = _debCupRoundAtImport.GetValueOrDefault(m, round);
         return kept + Math.Max(0, round - atImport);
     }
+
+    private int _debCupRunnerUp = NoDebCupFinal;
 }

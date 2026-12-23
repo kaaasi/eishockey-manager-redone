@@ -406,4 +406,12 @@ public sealed partial class GameState
         foreach (var league in Enum.GetValues<League>())
             Schedules[league] = Schedule.ForSlots(LeagueSlots(league), rounds: 4);
     }
+
+    public required Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; init; }
+
+    /// <summary>Gespielte Ligaspieltage (0 = vor dem ersten Spieltag).</summary>
+    public int PlayedMatchDays { get; internal set; }
+
+    /// <summary>Alle Ergebnisse der laufenden Saison.</summary>
+    public List<MatchResult> Results { get; } = [];
 }

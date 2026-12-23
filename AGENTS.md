@@ -23,7 +23,7 @@ danach Erweiterungen. **Sprache:** Deutsch in Doku, Kommentaren und Commit-Nachr
    Implementierungskontext).
 5. **Nur die eigenen Dateien ändern** (Dateigrenzen der Spur in `docs/arbeitspakete.md`). Gemeinsame Dateien (`GameState.cs`,
    `GameState.Integration.cs`, `MainMenuScreen.cs`, `Widgets.cs`, `MenuTiles.cs`, `EishockeyManager.slnx`, `README.md`) höchstens
-   minimal und mit Begründung im PR. Neue Bausteine für alle → eigene Datei in `src/EishockeyManager.UI/`, im PR erwähnen.
+   minimal und mit Begründung im PR. Im Kern folgen die Dateigrenzen den Modulordnern (§4). Neue Bausteine für alle → eigene Datei in `src/EishockeyManager.UI/`, im PR erwähnen.
 6. **Erst reproduzieren, dann reparieren:** Befund nachstellen → roter Regressionstest → beheben.
 7. **Marken im Code** (genau diese vier; `tools/kommentarpruefung.py` weist jede andere Marke ab): Belegtes `[ORIGINAL]` mit
    Fundstelle; nicht aus dem Original Belegtes `[APPROX]` mit kurzer Begründung (offene Originaltreue); Stellen **ohne Gegenstück im
@@ -58,7 +58,10 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
 
 - `src/EishockeyManager.Formats` – Dateiformate (Bilder, Paletten, Datenbank, Fonts, Halle, Figuren); `docs/formate/dateiformate.md`.
 - `src/EishockeyManager.Core` – Spielzustand und Regeln. `GameState`, `Club`, `Manager`, `Player` sind `partial`: **neue Daten eines
-  Pakets in eine eigene Datei** (`GameState.Finanzen.cs` o. ä.).
+  Pakets in eine eigene Datei** im Ordner ihres Moduls (`Finanzen/GameState.Kredit.cs` o. ä.).
+  Jede Core-Datei liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen, Tageslauf), `Saison`, `Spiel`, `Kader`,
+  `Transfer`, `Finanzen`, `Wettbewerbe`, `Nationalmannschaft`, `Statistik`, `Originalstand` (Import, Export, Restfelder), `Spielstand`
+  (Speichern, Session), `Zufall`. Eine Datei enthält nur Teile ihres Moduls; die Dateigrenzen einer Spur nennen Modulordner.
 - `src/EishockeyManager.UI` – ein `Screen` je Bildschirm, zeichnet in `Surface` (320 × 240 Byte + Palette); Bausteine des Originals
   in `Widgets.cs` (Rahmen aus kb\2, Knöpfe, Lampen, Smileys …).
 - `src/EishockeyManager.Audio`, `src/EishockeyManager.Tools` (`emtool`: Export, Datenbank, Bildschirmfotos), `src/EishockeyManager.Viewer`;

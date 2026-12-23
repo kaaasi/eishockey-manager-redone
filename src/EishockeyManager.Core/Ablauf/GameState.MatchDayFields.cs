@@ -19,9 +19,6 @@ public sealed partial class GameState
     /// <summary>Eintrag in <see cref="_shownRowHome"/>: 0xFF (zurückgesetzt, keine Reihe gezeichnet).</summary>
     internal const int ShownRowEmpty = -1;
 
-    /// <summary>DGROUP 0xA88D + p: Heimverein (Vereinsindex) der gezeichneten Anzeigereihe p bzw. eine der Marken oben.</summary>
-    private readonly int[] _shownRowHome = [ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet];
-
     /// <summary>Eintrag p (0–3) von DGROUP 0xA88D (Vereinsindex, <see cref="ShownRowEmpty"/> oder <see cref="ShownRowNeverSet"/>).</summary>
     internal int ShownRowHome(int row) => _shownRowHome[row];
 
@@ -58,8 +55,6 @@ public sealed partial class GameState
     /// <summary>Zugindex des Bundestrainers in DGROUP 0xA70E.</summary>
     private const int NationalCoachTurn = 5;
 
-    private readonly int[] _tacticsBlock = new int[NationalCoachTurn + 1];
-
     /// <summary>Block, den der Taktikbildschirm des Managers am Zug bzw. des Bundestrainers zeigt (0–3).</summary>
     public int TacticsBlock(bool national) => _tacticsBlock[national ? NationalCoachTurn : CurrentManager];
 
@@ -79,8 +74,6 @@ public sealed partial class GameState
 /// </remarks>
 public sealed partial class GameState
 {
-    private bool _worldCupOptionSaved;
-
     internal bool WorldCupOptionSaved
     {
         get => _worldCupOptionSaved;
@@ -98,8 +91,6 @@ public sealed partial class GameState
 {
     /// <summary>Kein Endspiel seit dem Spielstart (Byte 0).</summary>
     internal const int NoDebCupFinal = -1;
-
-    private int _debCupRunnerUp = NoDebCupFinal;
 
     /// <summary>Vereinsindex des Unterlegenen im letzten DEB-Pokal-Endspiel oder <see cref="NoDebCupFinal"/>.</summary>
     internal int DebCupRunnerUp
@@ -125,8 +116,6 @@ public sealed partial class GameState
 /// </remarks>
 public sealed partial class GameState
 {
-    private int _dayRunMonth;
-
     /// <summary>Byte DGROUP 0xA8A0: Monat (0–11) beim letzten Tageslauf.</summary>
     internal int DayRunMonth
     {

@@ -545,4 +545,7 @@ public sealed partial class GameState
             }
         }
     }
+
+    /// <summary>Gezogener Faktor der Gehaltsforderung des laufenden Managerzugs (85–115); 0 = noch nicht gezogen.</summary>
+    private int _contractTurnFactor;
 }
