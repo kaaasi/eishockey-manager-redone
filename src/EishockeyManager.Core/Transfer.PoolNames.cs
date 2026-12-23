@@ -41,8 +41,14 @@ public sealed partial class TransferMarket
         IReadOnlyList<int> clubs = [.. game.LeagueSlots(League.Bundesliga), .. game.LeagueSlots(League.ZweiteLiga)];
         DrawNames(naming.Start, layout.Size, naming.Defenders, naming.Forwards, nations, NationalTeams.First);
         DrawNames(1, layout.LeagueLast + 1, league.Defenders, league.Forwards, clubs, 0);
+        var statistics = game.WorldOnly ? renamed.Select(s => (Slot: s, From: s.Player)).ToList() : [];
         SettleNames(game, renamed.Where(s => current[s.Index - 1] != s.Player.Name).ToList(), current);
         game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.Foreigners.cs)
+        // [ORIGINAL] 0x5ACA0 schreibt nur 0x14 Byte und +0x1D: Tore und Vorlagen (+0x1B, +0x1C, +0x1F) bleiben am Platz. Nur im Modus „nur
+        // Weltkugel“ sind sie hier nicht schon gelöscht (GameState.ResetMatchCounters).
+        foreach (var (slot, from) in statistics)
+            if (!ReferenceEquals(slot.Player, from))
+                slot.Player.TakeSeasonCounters(from);
 
         void DrawNames(int start, int end, int defenders, int forwards, IReadOnlyList<int> records, int firstRecord)
         {

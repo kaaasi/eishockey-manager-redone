@@ -22,6 +22,10 @@ public sealed partial class GameState
     /// </summary>
     internal int PreviousTitleHolder(Title title, int initial)
     {
+        // [ORIGINAL] Ohne Vereinssaison schreibt niemand die drei Bytes, nur der Satztausch führt sie mit (TAG06 → TAG07: 0x387 0B → 06,
+        // 0xD0E6 06 → 0A, jeweils derselbe Verein).
+        if (WorldOnly)
+            return _importedTitleHolders.GetValueOrDefault(title, initial);
         if (History.Count > 0)
             return History[^1].Titles.GetValueOrDefault(title, initial);
         return Season == _importedTitleHoldersSeason && _importedTitleHolders.TryGetValue(title, out var club) ? club : initial;

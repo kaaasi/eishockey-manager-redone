@@ -351,7 +351,7 @@ public sealed partial class GameState
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => (WorldOnly ? ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {
@@ -644,8 +644,7 @@ public sealed partial class GameState
         CurrentRecord = null;
         CurrentDay = 0;
         Phase = SeasonPhase.Renewals;
-        if (!WorldOnly)
-            ClearSeasonChangeResidue();
+        ClearSeasonChangeResidue();
         MoveRecordFill(recordFill);
         OnNewSeasonManager();
         BeginSquadRenewals();

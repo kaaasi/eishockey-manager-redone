@@ -157,6 +157,15 @@ public sealed partial class GameState
         int? champion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
         var cupWinner = DebCup?.Winner;
         var europeWinner = EuropeanCup?.Winner;
+        // [ORIGINAL] 0x5667A liest die Titelträger DGROUP 0xD0E6, 0x387 und 0x388 ohne Prüfung des Spielmodus: Im Modus „nur Weltkugel“
+        // bekommen die Träger des letzten Stands Punkte und Titel in jeder Saison erneut (TAG06 → TAG07: Sätze 10 und 6 je 77 Punkte und
+        // ein Titel).
+        if (WorldOnly)
+        {
+            champion = PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion);
+            cupWinner = PreviousTitleHolder(Title.CupWinner, InitialDebCupWinner);
+            europeWinner = PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner);
+        }
 
         for (var club = 0; club < NewGame.SelectableClubs; club++)
         {
@@ -173,6 +182,9 @@ public sealed partial class GameState
             var league = record.NextLeague(club, played);
             if (rank0 < 0)
                 rank0 = league is null ? -1 : Clubs[club].StoredTableRank;
+            // [ORIGINAL] Ohne Ligaspiele bleibt das Platzfeld 0x8288 jedes Tabellensatzes 0 (= Platz 1): 52, 35 (32 + 3) und 15 Punkte.
+            if (WorldOnly)
+                rank0 = 0;
             var points = EternalPoints(league, Math.Max(0, rank0), champion == club, cupWinner == club, europeWinner == club);
             if (points == 0 && champion != club && cupWinner != club && europeWinner != club)
                 continue;

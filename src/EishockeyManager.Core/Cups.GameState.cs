@@ -34,14 +34,19 @@ public sealed partial class GameState
     /// <summary>
     /// Europapokal auslosen. [ORIGINAL] 0x3139F(0) → 0x30427(2) → 0x341AB(1, 0) ohne Prüfung des Spielmodus: beim Spielstart in
     /// der Spielvorbereitung nach dem Poolaufbau und vor der Managerschleife (Datei 0x298B1), zum Saisonwechsel Datei 0x565FF.
-    /// Ohne angemeldeten Europapokal zieht die Auslosung trotzdem (in ein verworfenes Objekt), damit der Strom gleich weiterläuft.
+    /// Ohne angemeldeten Europapokal zieht die Auslosung trotzdem (in ein verworfenes Objekt), damit der Strom gleich weiterläuft; ihre Plätze behält
+    /// nur der Export (<see cref="KeepUnplayedDraw"/>).
     /// </summary>
     internal void DrawEuropeanCup()
     {
         if (EuropeanCup is { } cup)
             cup.StartSeason(this);
         else if (EuropeanCup.CanDraw(this))
-            new EuropeanCup().StartSeason(this);
+        {
+            var unplayed = new EuropeanCup();
+            unplayed.StartSeason(this);
+            KeepUnplayedDraw((w, slotOf) => unplayed.ExportOriginal(w, slotOf, Clubs));
+        }
     }
 
     /// <summary>
@@ -55,7 +60,11 @@ public sealed partial class GameState
         if (DebCup is { } cup)
             cup.StartSeason(this);
         else if (Core.DebCup.CanDraw(this))
-            new DebCup().StartSeason(this);
+        {
+            var unplayed = new DebCup();
+            unplayed.StartSeason(this);
+            KeepUnplayedDraw((w, slotOf) => unplayed.ExportOriginal(w, slotOf, this));
+        }
     }
 
     /// <summary>Spielstart: Europapokal an der Stelle des Originals (Datei 0x298B1).</summary>
@@ -105,7 +114,9 @@ public sealed partial class GameState
     /// </summary>
     internal void StartCompetitionSeasons()
     {
+        var recordFill = RecordFillClubs();
         WorldCup?.StartSeason(this);
+        MoveRecordFill(recordFill); // [REMAKE] Die Ländersätze wechseln hier, die Vereinssätze schon in StartNextSeason
         using (Draws.Scope(DrawScopes.EuropeanCupDraw))
             DrawEuropeanCup();
         using (Draws.Scope(DrawScopes.DebCupDraw))

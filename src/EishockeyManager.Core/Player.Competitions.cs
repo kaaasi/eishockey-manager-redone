@@ -172,4 +172,15 @@ public sealed partial class Player
 
     /// <summary>Saisonzähler je Wettbewerb auf 0 (mit <see cref="Games"/>/<see cref="Goals"/>).</summary>
     internal void ResetCompetitionCounters() => CupGames = EuropeGames = CupGoals = EuropeGoals = PlayoffGames = 0;
+
+    /// <summary>
+    /// Saisonzähler des Poolsatzes (+0x1B Tore bzw. Gegentore, +0x1C Spiele, +0x1F Vorlagen bzw. Torhüterminuten) von
+    /// <paramref name="other"/> übernehmen; dessen Zähler stehen danach auf 0.
+    /// </summary>
+    internal void TakeSeasonCounters(Player other)
+    {
+        (Games, Goals, Assists, GoalsAgainst, GoalieMinutes) =
+            (other.Games, other.Goals, other.Assists, other.GoalsAgainst, other.GoalieMinutes);
+        other.Games = other.Goals = other.Assists = other.GoalsAgainst = other.GoalieMinutes = 0;
+    }
 }

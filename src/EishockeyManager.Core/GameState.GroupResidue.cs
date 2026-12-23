@@ -33,6 +33,23 @@ public sealed partial class GameState
     }
 
     /// <summary>
+    /// Auslosung eines Wettbewerbs, den das Remake in diesem Spielmodus nicht führt: [ORIGINAL] 0x3139F und 0x341AB schreiben Plätze und
+    /// Gruppen am Saisonwechsel in jedem Modus neu (TAG06 → TAG07: 5CFB +0x00–0x27, CFFC +0x8, CED8 +0x90). Sie ersetzen die Reste des
+    /// importierten Stands; ohne Import gibt es keine.
+    /// </summary>
+    private void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
+    {
+        if (_groupResidue is null)
+            return;
+        var w = new OriginalSaveWriter();
+        for (var i = 0; i < GroupResidueBlocks.Length; i++)
+            _groupResidue[i].CopyTo(w.Block(GroupResidueBlocks[i]), 0);
+        export(w, OriginalExport.Slots(this));
+        for (var i = 0; i < GroupResidueBlocks.Length; i++)
+            w.Block(GroupResidueBlocks[i]).CopyTo(_groupResidue[i], 0);
+    }
+
+    /// <summary>
     /// Export: Plätze der K.-o.-Wettbewerbe 0x5CFB (Europapokal +0x20, Play-offs und Aufstiegsrunde +0x40, WM +0x60) aus dem
     /// importierten Stand, vor den laufenden Wettbewerben; die Plätze des DEB-Pokals (+0x00) nur ohne DEB-Pokal im Remake (Modus „nur
     /// Weltkugel“), sonst führt <see cref="DebCup"/> sie selbst.
