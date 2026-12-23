@@ -48,6 +48,10 @@ public sealed partial class TransferMarket
         _bids.Clear();
         _bids.AddRange(bids);
         _freeAgents.Clear();
+        // [ORIGINAL] Die Zähler DGROUP 0x48FB–0x48FD stehen in keinem Block des Spielstands: nach Programmstart und Laden 0, nicht der
+        // Stand nach dem Hilfsaufbau des Imports (TAG06 → TAG07: 55 Plätze ab Zählerstand 0 verteilt).
+        for (var league = 0; league < 3; league++)
+            SetPoolTurn(league, 0);
         UpdatedDay = playedMatchDays;
     }
 }
@@ -82,6 +86,8 @@ public sealed partial class GameState
     ///   und Verein in +0x16 (Tageswurf Datei 0x07355–0x0736E, Bieter 0x238:0x1838; Satznummer wie +0x16 im Kader, Regel 1). Die Höhe
     ///   würfelt erst das Anklicken (Datei 0x47347, <see cref="TransferMarket.RollBid"/>), das HOK führt sie nicht. A706: BURKHARD,
     ///   Marktplatz 0, +0x09 = 0x80, +0x16 = 40 (TEV MIESBACH), Meldung im Nachrichtenspeicher (Pool +0x1E).</item>
+    /// <item>[ORIGINAL] Pool +0x1D eines Nominierten zeigt das Land; sein Verein steht im Satz 5 (<see cref="NationalSquadMember.Club"/>)
+    ///   und kommt erst mit dem Herausnehmen oder am Saisonende zurück (<see cref="ReturnNominatedClubs"/>).</item>
     /// <item>[APPROX] Verein +0x1D außerhalb der 150 Sätze → Verein 0 (an keinem Stand beobachtet).</item>
     /// </list>
     /// </summary>

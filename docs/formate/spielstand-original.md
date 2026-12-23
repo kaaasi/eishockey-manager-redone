@@ -849,7 +849,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 |---|---|---|---|
 | `Player.Age` | B | `far:8253+0x14` | Alter |
 | `Player.Assists` | B | `far:8253+0x1F` | Wort; beim Torhüter Spielminuten |
-| `Player.Caps` | B | `far:8253+0x19` | Länderspiele (Spalte „Lä-Sp.“ Datei 0x3C7DC, Zähler 0x872B); der Kaderplatz in Satz 5 trägt denselben Wert; am Saisonwechsel bleibt er am Platz, auch bei neuem Namen (0x5ACA0 kopiert nur 0x14 Byte) |
+| `Player.Caps` | B | `far:8253+0x19` | Länderspiele (Spalte „Lä-Sp.“ Datei 0x3C7DC, Zähler 0x872B); der Kaderplatz in Satz 5 trägt denselben Wert; am Saisonwechsel bleibt er im Original am Platz, auch bei neuem Namen (0x5ACA0 kopiert nur 0x14 Byte), im Remake beginnt ein neuer Spieler bei 0, ein Rückkehrer aus einem Computerkader behält seine (`[ABWEICHUNG]`) |
 | `Player.ClubGamesCarry` | A | `5DC3+0x1C` | `+0x1C` − `+0x06` (Ligaspiele beim Verein aus Vorsaisons; A135: je Wettbewerb) |
 | `Player.ClubCupGamesCarry` | A | `5DC3+0x1E` | `+0x1E` − `+0x07` (A135, Schema 43) |
 | `Player.ClubEuropeGamesCarry` | A | `5DC3+0x20` | `+0x20` − `+0x08` (A135; Europapokal: nur aus Datei 0x5494C–0x5499E belegt, kein Original-Stand hat Europapokalspiele oder -tore (R14KS9-01)) |

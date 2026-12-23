@@ -686,13 +686,18 @@ public sealed partial class GameState
     /// [ORIGINAL] Europapokal +0x05/+0x08 nur nach dem Code (Datei 0x27A0C–0x27AA8, A088; am Stand schon vorher 0); Vorlagen, Gegentore und
     /// Torhüterminuten haben kein belegtes Feld im Kaderplatz; Spieler der Computervereine, im Pool und auf dem Markt (im Original
     /// ohne Kaderplatz bzw. Pool +0x1B/+0x1F) nicht verglichen.
+    /// [ORIGINAL] Im Modus „nur Weltkugel“ beginnen beide Managerschleifen von 0x26F20 hinter dem letzten Manager (Datei 0x26F2F–0x26F4C,
+    /// 0x279F1, 0x27A03): Die Zähler der Poolplätze (WM-Tore und -Vorlagen) bleiben stehen (TAG06 → TAG07: 11 Plätze).
     /// </summary>
     internal void ResetMatchCounters()
     {
         // [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
+        var pool = TransferMarket.Pool.Select(s => s.Player).ToHashSet<object>(ReferenceEqualityComparer.Instance);
         foreach (var p in Clubs.SelectMany(c => c.Players).Concat(TransferMarket.FreeAgents)
                      .Concat(TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
+            if (WorldOnly && pool.Contains(p))
+                continue;
             p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.GoalsAgainst = p.GoalieMinutes = 0;
             p.ResetCompetitionCounters(); // A135: +0x04/+0x05, +0x07/+0x08
         }

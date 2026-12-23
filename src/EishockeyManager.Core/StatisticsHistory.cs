@@ -154,36 +154,12 @@ public sealed partial class GameState
             return;
         StatisticsRecordedSeason = Season;
 
-        int? champion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
-        var cupWinner = DebCup?.Winner;
-        var europeWinner = EuropeanCup?.Winner;
+        // [ABWEICHUNG] Ohne gespielte Liga (Modus „nur Weltkugel“) bleibt die Ewige Tabelle stehen. Das Original ruft 0x5667A ohne Prüfung des
+        // Spielmodus und schreibt jede Saison Punkte und den stehenden Titelträgern einen weiteren Titel gut.
+        if (!WorldOnly || IsOriginalEternalTable)
+            AddEternalSeason(record);
 
-        for (var club = 0; club < NewGame.SelectableClubs; club++)
-        {
-            var played = Clubs[club].League;
-            var rank0 = played is { } l ? record.FinalTables[l].ToList().IndexOf(club) : -1;
-            // [ORIGINAL] (S-K4): em.exe ruft Datei 0x5667A erst nach dem Austausch (Datei 0x563AF). Die
-            // Ligapunkte hängen am neuen Vereinsplatz (Index < 12 → 40, < 24 → 20, > 35 → 0, Datei 0x566B8–0x56718), der Platz am
-            // Tabellensatz, der mit dem Verein getauscht wurde (gespielte Saison). DOSBox-Beleg `file14_3`: ES Weißwasser,
-            // Aufsteiger als Zweiter der 2. Liga, 51 = 40 + 12 − 1; Krefelder EV (Letzter, in der Oberliga geblieben) 1.
-            // [ORIGINAL] A698: Nachrücker in die Oberliga (vorher ohne Liga) bekommen 12 − Platzfeld des mitgewanderten Tabellensatzes,
-            // bei Platzfeld 0 dazu 3 (Datei 0x566E4–0x56718, 0x5677A–0x56793, 0x364B7–0x3653A, 0x51115): ohne Ligavergangenheit
-            // 12 − 0 + 3 = 15 (Probe FILE14: TEV Miesbach Platzfeld 0, 15 Punkte; FILE13: 0); Rückkehrer behalten ihr altes Platzfeld
-            // (<see cref="Club.StoredTableRank"/>, 0 = Platz 1).
-            var league = record.NextLeague(club, played);
-            if (rank0 < 0)
-                rank0 = league is null ? -1 : Clubs[club].StoredTableRank;
-            var points = EternalPoints(league, Math.Max(0, rank0), champion == club, cupWinner == club, europeWinner == club);
-            if (points == 0 && champion != club && cupWinner != club && europeWinner != club)
-                continue;
-            if (!_eternal.TryGetValue(club, out var entry))
-                _eternal[club] = entry = new EternalEntry { Club = club };
-            entry.Points += points;
-            if (champion == club) entry.Championships++;
-            if (cupWinner == club) entry.CupWins++;
-            if (europeWinner == club) entry.EuropeanCupWins++;
-        }
-
+        int? leagueChampion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
         for (var m = 0; m < Managers.Count; m++)
         {
             var manager = Managers[m];
@@ -202,11 +178,68 @@ public sealed partial class GameState
                 _managerHistory[m] = list = [];
             var league = Clubs[club].League ?? League.Oberliga;
             var rank = record.FinalTables[league].ToList().IndexOf(club) + 1;
-            list.Add(new ManagerSeasonHistory(Season, club, league, rank, LeagueOutcomeOf(club, champion),
+            list.Add(new ManagerSeasonHistory(Season, club, league, rank, LeagueOutcomeOf(club, leagueChampion),
                 DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
                 DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
                 EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
                 EuropeanCup?.FinalRound?.Contains(club) ?? false));
+        }
+    }
+
+    private static readonly ComparisonSwitch s_originalEternalTable = new();
+
+    /// <summary>
+    /// [REMAKE] Vergleichsschalter „Ewige Tabelle auch ohne gespielte Liga fortschreiben wie im Original“ (<see cref="ComparisonSwitch"/>;
+    /// Datei 0x5667A, <see cref="RecordSeasonStatistics"/>).
+    /// </summary>
+    public static ComparisonScope OriginalEternalTable() => s_originalEternalTable.Begin();
+
+    /// <summary>Gilt der Vergleichsschalter <see cref="OriginalEternalTable"/> im laufenden Ablauf?</summary>
+    public static bool IsOriginalEternalTable => s_originalEternalTable.IsOn;
+
+    /// <summary>Punkte und Titel der abgeschlossenen Saison in der Ewigen Tabelle gutschreiben (Datei 0x5667A).</summary>
+    private void AddEternalSeason(SeasonRecord record)
+    {
+        int? champion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
+        var cupWinner = DebCup?.Winner;
+        var europeWinner = EuropeanCup?.Winner;
+        // [ORIGINAL] 0x5667A liest die Titelträger DGROUP 0xD0E6, 0x387 und 0x388 ohne Prüfung des Spielmodus: Im Modus „nur Weltkugel“
+        // bekommen die Träger des letzten Stands Punkte und Titel in jeder Saison erneut (TAG06 → TAG07: Sätze 10 und 6 je 77 Punkte und
+        // ein Titel).
+        if (WorldOnly)
+        {
+            champion = PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion);
+            cupWinner = PreviousTitleHolder(Title.CupWinner, InitialDebCupWinner);
+            europeWinner = PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner);
+        }
+
+        for (var club = 0; club < NewGame.SelectableClubs; club++)
+        {
+            var played = Clubs[club].League;
+            var rank0 = played is { } l ? record.FinalTables[l].ToList().IndexOf(club) : -1;
+            // [ORIGINAL] (S-K4): em.exe ruft Datei 0x5667A erst nach dem Austausch (Datei 0x563AF). Die
+            // Ligapunkte hängen am neuen Vereinsplatz (Index < 12 → 40, < 24 → 20, > 35 → 0, Datei 0x566B8–0x56718), der Platz am
+            // Tabellensatz, der mit dem Verein getauscht wurde (gespielte Saison). DOSBox-Beleg `file14_3`: ES Weißwasser,
+            // Aufsteiger als Zweiter der 2. Liga, 51 = 40 + 12 − 1; Krefelder EV (Letzter, in der Oberliga geblieben) 1.
+            // [ORIGINAL] A698: Nachrücker in die Oberliga (vorher ohne Liga) bekommen 12 − Platzfeld des mitgewanderten Tabellensatzes,
+            // bei Platzfeld 0 dazu 3 (Datei 0x566E4–0x56718, 0x5677A–0x56793, 0x364B7–0x3653A, 0x51115): ohne Ligavergangenheit
+            // 12 − 0 + 3 = 15 (Probe FILE14: TEV Miesbach Platzfeld 0, 15 Punkte; FILE13: 0); Rückkehrer behalten ihr altes Platzfeld
+            // (<see cref="Club.StoredTableRank"/>, 0 = Platz 1).
+            var league = record.NextLeague(club, played);
+            if (rank0 < 0)
+                rank0 = league is null ? -1 : Clubs[club].StoredTableRank;
+            // [ORIGINAL] Ohne Ligaspiele bleibt das Platzfeld 0x8288 jedes Tabellensatzes 0 (= Platz 1): 52, 35 (32 + 3) und 15 Punkte.
+            if (WorldOnly)
+                rank0 = 0;
+            var points = EternalPoints(league, Math.Max(0, rank0), champion == club, cupWinner == club, europeWinner == club);
+            if (points == 0 && champion != club && cupWinner != club && europeWinner != club)
+                continue;
+            if (!_eternal.TryGetValue(club, out var entry))
+                _eternal[club] = entry = new EternalEntry { Club = club };
+            entry.Points += points;
+            if (champion == club) entry.Championships++;
+            if (cupWinner == club) entry.CupWins++;
+            if (europeWinner == club) entry.EuropeanCupWins++;
         }
     }
 

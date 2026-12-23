@@ -351,7 +351,7 @@ public sealed partial class GameState
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => (WorldOnly ? ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {
@@ -448,6 +448,7 @@ public sealed partial class GameState
         // Saisonstatistik (0x06D7F schreibt Pool +0x1B/+0x1C/+0x1F nicht, 0x42CB1 kopiert sie in den Kaderplatz;
         // tools/reverse-engineering/abgleich/r33_jugend_poolplatz.py); die Kennungen der späteren Manager hängen davon nicht ab.
         var rankingPremiums = Managers.ToDictionary(m => m, RankingPremiumEvents);
+        ReturnNominatedClubs(NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.SeasonEndYouth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
@@ -644,8 +645,7 @@ public sealed partial class GameState
         CurrentRecord = null;
         CurrentDay = 0;
         Phase = SeasonPhase.Renewals;
-        if (!WorldOnly)
-            ClearSeasonChangeResidue();
+        ClearSeasonChangeResidue();
         MoveRecordFill(recordFill);
         OnNewSeasonManager();
         BeginSquadRenewals();

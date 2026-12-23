@@ -420,9 +420,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   mit dem Spielstand vor den Toren der Minute: andere WM-Ergebnisse ab Saison 5 und andere Pokalquelle. Das Nationalteam
     //   des Bundestrainers zieht den Strafspieler 0x378C5 aus seinem Kader: andere WM-Ergebnisse ab Saison 3.
     // - Kader beim Spielstart (A170, 0x29A3F): Der Managerverein (Bundesliga) bekommt 25 statt 20 Kaderplätze; die
-    //   Kadererzeugung zieht dafür mehr Zahlen. Die Poolumverteilung des Saisonwechsels (0x07C7E) gehört zum Tageslauf 0x54C9F,
-    //   den es im Modus „nur Weltkugel“ nicht gibt, und ändert den Abdruck deshalb nicht; die des Spielstarts zieht aus der
-    //   Quelle des Kaderaufbaus.
+    //   Kadererzeugung zieht dafür mehr Zahlen. Die Poolumverteilung des Saisonwechsels (0x07C7E, Datei 0x56631) läuft
+    //   auch im Modus „nur Weltkugel“ und zieht aus dem gemeinsamen Strom (Mitschnitt TAG06 → TAG07: 476 Züge samt Wanderung der
+    //   Poolwerte); der Satz des Managervereins zieht seine neuen Namen aus dem Kader Deutschlands (0x5AA34).
     // - Länder (A011 ff.): Sie spielen mit Kondition/Technik je Teil (DGROUP 0x4C4E − 2) und Form/Tagesform ihres
     //   Vereinsplatzes statt eines Mittelwerts mit Form 50 (Weltmeister 52, 54, 63, 55, 63 statt vier von fünf Titeln für
     //   Russland); dazu kommen die Verletzungsart +0x17, die Neuaufstellung je Managerzug und die Bezugsbewertung nach der
@@ -494,7 +494,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Einsatz und Angriff, Managerwert 0 im Verletzungswurf (Datei 0x38CAD); anderer Zufallsverlauf ab der ersten WM.
     // Saisonende je Manager (0x26F20), Poolverteilung des Spielstarts über die Vereinssätze (0x07EF1), Spielplan ohne Züge.
     private const string WorldOnlyReference =
-        "WorldChampion=63|500000|WorldChampion=63|-1531297|WorldChampion=53|-4558336|WorldChampion=63|-9236066|WorldChampion=63|-16480030|R5795";
+        "WorldChampion=63|500000|WorldChampion=63|-1531297|WorldChampion=54|-4560062|WorldChampion=52|-9257545|WorldChampion=52|-16535044|R13936";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

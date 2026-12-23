@@ -176,10 +176,9 @@ public sealed partial class GameState
         // [ORIGINAL] Datei 0x565F6–0x56609: WM, Europapokal und DEB-Pokal beginnen nach der Sommerpause (Tagesabschluss Aufruf
         // 0x56512) und vor Bestenliste und Werbung (0x56647, 0x56650); die Sommerpause zieht selbst aus dem gemeinsamen Strom.
         StartCompetitionSeasons(); // (Cups.GameState.cs)
-        // [ORIGINAL] Datei 0x56631 ruft 0x07C7E nach den Wettbewerben und vor Bestenliste und Werbung; Teil des Tageslaufs
-        // 0x54C9F, den es im Modus „nur Weltkugel“ nicht gibt (0x54CEE).
-        if (!WorldOnly)
-            TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);
+        // [ORIGINAL] Datei 0x56631 ruft 0x07C7E nach den Wettbewerben und vor Bestenliste und Werbung, auch im Modus „nur
+        // Weltkugel“ (Mitschnitt TAG06 → TAG07: 398 Züge an 0x054D9 und 78 in 0x07C7E nach der Auslosung des DEB-Pokals).
+        TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);
         StartSponsorSeason();
     }
 }

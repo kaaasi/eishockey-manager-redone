@@ -349,8 +349,22 @@ noch bei ihrem Datenbankverein.
 Vereinssatz (`LeagueSlots`, Mitschnitt FILE84 Tag 1); Verein 150 gibt es im Remake nicht (149); die Drift wirkt wie im Original auf
 alle Plätze (Markt- und Kaderspieler: Poolwerte `Player.PoolCondition`/`PoolTechnique` neben dem Kaderplatz, Spur `kaderplatz-werte`); die
 Managerkader stammen im Remake nicht aus dem Pool, k[l] zählt sie trotzdem (das Soll ist dadurch dasselbe, der Pool hat aber mehr
-freie Spieler); Spielstart mit der Quelle des Kaderaufbaus, Saisonwechsel mit der Hauptquelle, im Modus „nur Weltkugel“ ohne
-Saisonumverteilung (Tageslauf 0x54C9F fehlt dort, 0x54CEE); Schleifen ohne Grenze im Original enden nach 100.000 Versuchen.
+freie Spieler); Spielstart mit der Quelle des Kaderaufbaus, Saisonwechsel mit der Hauptquelle; Schleifen ohne Grenze im
+Original enden nach 100.000 Versuchen. `[ORIGINAL]` Die Saisonumverteilung läuft auch im Modus „nur Weltkugel“ (Mitschnitt
+`file80-weltkugel/mitschnitt/tag07`, Test `WeltkugelSaisonwechselTests`); die Zähler 0x48FB stehen nicht im Spielstand und beginnen nach
+dem Laden bei 0.
+
+**Neue Namen am Saisonwechsel, Abweichungen vom Original** (`[ABWEICHUNG]`, Nutzer 23.12.2026; Tests `SaisonwechselNeueSpielerTests`):
+
+- Ein im Pool vergebener Name wird nicht noch einmal gezogen, über beide Arten. Das Original sperrt freie Plätze mit dem Satz eines
+  Managervereins nicht (Datei 0x5AD3C–0x5AD6E, 0x5AE90–0x5AEB3), dort steht ein Name mitunter doppelt. Vergleichsschalter
+  `TransferMarket.OriginalPoolNames`. Ohne freien Namen wird nicht gezogen (`KeinFreierName_ZiehtNichtEndlos`).
+- Ein neuer Spieler am Poolplatz beginnt mit 0 Länderspielen (Pool +0x19, alle Modi), WM-Toren und WM-Vorlagen (+0x1B, +0x1C, +0x1F, Modus
+  „nur Weltkugel“; sonst löscht sie schon das Saisonende). Im Original bleiben sie am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei
+  0x5AED6–0x5AEFC). Wer im Tausch aus einem Computerkader in den Pool zurückkehrt, ist kein neuer Spieler: Er behält seine Länderspiele und
+  übernimmt keine Tore und Vorlagen des vorigen Platzinhabers. Vergleichsschalter `TransferMarket.OriginalSlotCounters`.
+- Im Modus „nur Weltkugel“ kommen die Namen des Managervereins immer aus dem Kader Deutschlands, im Original erst nach dem ersten Sichern
+  (Datei 0x5B54F–0x5B57F).
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 7: Ankündigungen der Kaderspieler)
 
