@@ -38,6 +38,27 @@ public class SaisonwechselEwigeTabelleTests
         Assert.True(checkedClubs >= 2, "Testaufbau: kein Wechsel ohne Titel");
     }
 
+    /// <summary>
+    /// [ABWEICHUNG] Ohne gespielte Liga (Modus „nur Weltkugel“) bekommt kein Verein Punkte oder Titel, auch nicht der stehende Meister der
+    /// Vorsaison; das Original schreibt sie gut (Datei 0x5667A), im Remake nur mit dem Vergleichsschalter. Im Verlauf des Managers steht in
+    /// beiden Fällen kein Meistertitel. Vier Saisonwechsel.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NurWeltkugel_KeinePunkteUndTitel(bool original)
+    {
+        using ComparisonScope? scope = original ? GameState.OriginalEternalTable() : null;
+        Assert.Equal(original, GameState.IsOriginalEternalTable);
+        var game = GameModeTests.Create(11, flag: false, globe: true, EuropeanCup.InitialChampion);
+        GameModeTests.Fingerprint(game, 4);
+
+        Assert.Equal(original ? 4 : 0, game.Eternal(EuropeanCup.InitialChampion).Championships);
+        Assert.Equal(original, game.EternalTable.Any(e => e.Points + e.Championships + e.CupWins + e.EuropeanCupWins != 0));
+        Assert.Equal(4, game.ManagerHistory(0).Count);
+        Assert.All(game.ManagerHistory(0), h => Assert.Equal(LeagueOutcome.Rank, h.LeagueOutcome));
+    }
+
     [Theory]
     [InlineData(League.Bundesliga, 1, false, false, false, 51)]  // ES Weißwasser: Bundesliga-Punkte für Platzfeld 1
     [InlineData(League.ZweiteLiga, 0, false, false, false, 35)] // Erster der Oberliga, aufgestiegen: 20 + 12 + 3

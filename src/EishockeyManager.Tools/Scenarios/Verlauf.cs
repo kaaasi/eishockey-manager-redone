@@ -50,6 +50,10 @@ namespace EishockeyManager.Tools.Scenarios;
 /// 0x49683–0x496B5, Vergleichsschalter <see cref="TransferMarket.OriginalListRounds"/>). <c>EM_VERLAUF_LISTENWECHSEL_SPIEL=1</c> behält
 /// ihn wie das Spiel.
 /// </para>
+/// <para>
+/// Behobene Fehler des Originals am Saisonwechsel rechnet der Ablauf wie das Original: Ewige Tabelle ohne gespielte Liga
+/// (<see cref="GameState.OriginalEternalTable"/>, wie das Spiel mit <c>EM_VERLAUF_EWIGE_TABELLE_SPIEL=1</c>).
+/// </para>
 /// </summary>
 internal static class Verlauf
 {
@@ -82,6 +86,7 @@ internal static class Verlauf
             : null;
         using TransferMarket.ListRoundScope? listRounds =
             Count("EM_VERLAUF_LISTENWECHSEL_SPIEL") == 0 ? TransferMarket.OriginalListRounds() : null;
+        using ComparisonScope? eternalTable = Count("EM_VERLAUF_EWIGE_TABELLE_SPIEL") == 0 ? GameState.OriginalEternalTable() : null;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));

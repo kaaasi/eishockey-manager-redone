@@ -25,6 +25,7 @@ public sealed class WeltkugelSaisonwechselTests
     {
         using var stockDay = GameState.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
+        using var eternalTable = GameState.OriginalEternalTable();
         var game = Import(Folder + "TAG06.HOK");
         Assert.Equal(0x1C85A748u, game.OriginalRandom.Capture().Rand);
         var minuteLoop = game.Options.ManagerDayMinuteLoop;
@@ -150,6 +151,31 @@ public sealed class WeltkugelSaisonwechselTests
     {
         Assert.Equal(Tag07Block(block), Block(PlayTag07().Game, block));
     }
+
+    /// <summary>
+    /// [ABWEICHUNG] Ohne gespielte Liga bleibt die Ewige Tabelle am Saisonwechsel stehen, Punkte wie Titel; das Original schreibt sie fort
+    /// (Datei 0x5667A), im Remake nur mit dem Vergleichsschalter. Vier Wechsel, importierter Stand.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EwigeTabelle_OhneLiga_BleibtStehen(bool original)
+    {
+        using ComparisonScope? scope = original ? GameState.OriginalEternalTable() : null;
+        var game = Import(Folder + "TAG07.HOK"); // zweite Saison, Tabelle nicht leer
+        var before = Eternal(game);
+        Assert.Contains(before, e => e.Points > 0);
+        for (var change = 0; change < 4; change++)
+        {
+            game.Continue(); // Ernennung
+            game.AutoNominate(); // ohne Kader weist „Tag weiter“ ab
+            PlayToNextSeason(game);
+            Assert.Equal(!original, before.SequenceEqual(Eternal(game)));
+        }
+    }
+
+    private static List<(int Club, long Points, int, int, int)> Eternal(GameState game) =>
+        [.. game.EternalTable.OrderBy(e => e.Club).Select(e => (e.Club, (long)e.Points, e.Championships, e.CupWins, e.EuropeanCupWins))];
 
     /// <summary>
     /// Mehrsaisonprobe am importierten Stand, passiv und aktiv (Kader neu gewählt, Freundschaftsspiele): fünf Saisonwechsel. Jeder Platz

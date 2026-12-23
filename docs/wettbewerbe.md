@@ -176,6 +176,7 @@ Fortgeschrieben genau einmal je Saison am 29. April (Anschluss in `GameState.Int
 | Regel | Beleg |
 |---|---|
 | Ewige Tabelle je Saison: Ligaplatz p (0-basiert) → 12 − p, dazu 40 (Bundesliga) bzw. 20 (2. Liga); ohne Liga 0; Meister +15, als Bundesligist +10; Erster einer unteren Liga +3; DEB-Pokalsieger +25; Europacupsieger +40 | 0x5667A; Video 16:38 (Berliner SC 5, Mannheim 52, Düsseldorf 116 nach einer Saison) |
+| `[ABWEICHUNG]` Modus „nur Weltkugel“: Ohne gespielte Liga bleibt die Ewige Tabelle stehen. Das Original gibt jede Saison Punkte nach Platzfeld 0 und den stehenden Titelträgern einen weiteren Titel | 0x5667A ohne Prüfung des Modus; TAG06 → TAG07; Vergleichsschalter `GameState.OriginalEternalTable` |
 | Titelzähler Meister, DEB-Pokal, Europapokal je Verein | 0x2E730 (Vereinsstruktur 0x82A3 + 80 · Verein) |
 | Ewige Bilanz des Managers: Punkte, Tore, Siege, Niederlagen, Unentschieden aus den Ligaspielen, zu Hause/auswärts | Managerstruktur 0x9796 ff.; Video 16:38 (44 Spiele nach einer Saison) |
 | Verlauf (Kachel „Verein“): je Saison Liga (Platz bzw. Play-Off-Aus 0x33–0x35 bzw. Meister 0x80), DEB-Pokal-Runde/SIEGER, Europacup Gruppe/Endrunde/SIEGER/Nicht im Wettbewerb | 0x2C099, 0x2C9D6 |

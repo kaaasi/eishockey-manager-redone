@@ -154,6 +154,52 @@ public sealed partial class GameState
             return;
         StatisticsRecordedSeason = Season;
 
+        // [ABWEICHUNG] Ohne gespielte Liga (Modus „nur Weltkugel“) bleibt die Ewige Tabelle stehen. Das Original ruft 0x5667A ohne Prüfung des
+        // Spielmodus und schreibt jede Saison Punkte und den stehenden Titelträgern einen weiteren Titel gut.
+        if (!WorldOnly || IsOriginalEternalTable)
+            AddEternalSeason(record);
+
+        int? leagueChampion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
+        for (var m = 0; m < Managers.Count; m++)
+        {
+            var manager = Managers[m];
+            if (manager.Dismissed)
+                continue;
+            var club = manager.ClubIndex;
+            if (!_managerBalance.TryGetValue(m, out var balance))
+                _managerBalance[m] = balance = (new MatchBalance(), new MatchBalance());
+            foreach (var r in Results.Where(r => r.Involves(club)))
+            {
+                var (goalsFor, against, home) = r.For(club);
+                (home ? balance.Home : balance.Away).Add(goalsFor, against);
+            }
+
+            if (!_managerHistory.TryGetValue(m, out var list))
+                _managerHistory[m] = list = [];
+            var league = Clubs[club].League ?? League.Oberliga;
+            var rank = record.FinalTables[league].ToList().IndexOf(club) + 1;
+            list.Add(new ManagerSeasonHistory(Season, club, league, rank, LeagueOutcomeOf(club, leagueChampion),
+                DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
+                DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
+                EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
+                EuropeanCup?.FinalRound?.Contains(club) ?? false));
+        }
+    }
+
+    private static readonly ComparisonSwitch s_originalEternalTable = new();
+
+    /// <summary>
+    /// [REMAKE] Vergleichsschalter „Ewige Tabelle auch ohne gespielte Liga fortschreiben wie im Original“ (<see cref="ComparisonSwitch"/>;
+    /// Datei 0x5667A, <see cref="RecordSeasonStatistics"/>).
+    /// </summary>
+    public static ComparisonScope OriginalEternalTable() => s_originalEternalTable.Begin();
+
+    /// <summary>Gilt der Vergleichsschalter <see cref="OriginalEternalTable"/> im laufenden Ablauf?</summary>
+    public static bool IsOriginalEternalTable => s_originalEternalTable.IsOn;
+
+    /// <summary>Punkte und Titel der abgeschlossenen Saison in der Ewigen Tabelle gutschreiben (Datei 0x5667A).</summary>
+    private void AddEternalSeason(SeasonRecord record)
+    {
         int? champion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
         var cupWinner = DebCup?.Winner;
         var europeWinner = EuropeanCup?.Winner;
@@ -194,31 +240,6 @@ public sealed partial class GameState
             if (champion == club) entry.Championships++;
             if (cupWinner == club) entry.CupWins++;
             if (europeWinner == club) entry.EuropeanCupWins++;
-        }
-
-        for (var m = 0; m < Managers.Count; m++)
-        {
-            var manager = Managers[m];
-            if (manager.Dismissed)
-                continue;
-            var club = manager.ClubIndex;
-            if (!_managerBalance.TryGetValue(m, out var balance))
-                _managerBalance[m] = balance = (new MatchBalance(), new MatchBalance());
-            foreach (var r in Results.Where(r => r.Involves(club)))
-            {
-                var (goalsFor, against, home) = r.For(club);
-                (home ? balance.Home : balance.Away).Add(goalsFor, against);
-            }
-
-            if (!_managerHistory.TryGetValue(m, out var list))
-                _managerHistory[m] = list = [];
-            var league = Clubs[club].League ?? League.Oberliga;
-            var rank = record.FinalTables[league].ToList().IndexOf(club) + 1;
-            list.Add(new ManagerSeasonHistory(Season, club, league, rank, LeagueOutcomeOf(club, champion),
-                DebCup is { } deb && deb.Participants.Contains(club) ? (deb.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
-                DebCup?.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club))).i ?? 0,
-                EuropeanCup is { } ec && ec.Draw.Contains(club) ? (ec.Winner == club ? CupOutcome.Winner : CupOutcome.Eliminated) : CupOutcome.NotParticipating,
-                EuropeanCup?.FinalRound?.Contains(club) ?? false));
         }
     }
 
