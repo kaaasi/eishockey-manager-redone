@@ -23,6 +23,8 @@ def ersetzen(datei, alt, neu):
     """Genau eine Fundstelle ersetzen; passt der Anker nicht mehr, ist die Probe anzupassen statt still wirkungslos."""
     def tun(quelle):
         p = quelle / datei
+        if not p.is_file():
+            raise Abbruch(f"{datei}: Datei der Probe fehlt, Pfad nachziehen")
         text = p.read_text(encoding="utf-8")
         if text.count(alt) != 1:
             raise Abbruch(f"{datei}: Anker {text.count(alt)}-mal gefunden, erwartet 1-mal: {alt!r}")
@@ -55,7 +57,9 @@ def verschieben(quelle):
         ziel = kern / f"Umzug{i // 40}" / f"{i:03d}.{p.name}"
         ziel.parent.mkdir(exist_ok=True)
         shutil.move(p, ziel)
-    a, b = (next(kern.rglob(f"*.{n}")) for n in ("GameState.RecordOpponentFill.cs", "GameState.SeasonEndFlags.cs"))
+    a, b = (next(kern.rglob(f"*.{n}"), None) for n in ("GameState.LoadQuirk.cs", "GameState.TeamForm.cs"))
+    if a is None or b is None:
+        raise Abbruch("Eine der beiden Dateien, die die Probe „umzug“ zusammenlegt, fehlt.")
     kopf_b, rumpf_b = b.read_text(encoding="utf-8").split("partial class GameState", 1)
     text = a.read_text(encoding="utf-8")
     ende = text.rstrip().rfind("}")
@@ -68,15 +72,15 @@ def verschieben(quelle):
 # Name: (Änderung, Teile die rot werden müssen, Teile die grün bleiben müssen, Teile die auch schemaunabhängig rot sein müssen)
 PROBEN = {
     "unveraendert": (nichts, set(), set(TEILE), set()),
-    "konstante": (ersetzen(KERN + "CupsDeb.cs", "DrawSwaps = 20;", "DrawSwaps = 21;"), {"struktur", "bilder"}, {"schema"}, {"bilder"}),
-    "zufallszug": (ersetzen(KERN + "SeasonFlow.cs", "steps = RunDays();", "OriginalRandom.Next(2);\n            steps = RunDays();"),
+    "konstante": (ersetzen(KERN + "Wettbewerbe/CupsDeb.cs", "DrawSwaps = 20;", "DrawSwaps = 21;"), {"struktur", "bilder"}, {"schema"}, {"bilder"}),
+    "zufallszug": (ersetzen(KERN + "Saison/SeasonFlow.cs", "steps = RunDays();", "OriginalRandom.Next(2);\n            steps = RunDays();"),
                    {"struktur", "verlauf", "bilder"}, {"schema"}, {"verlauf", "bilder"}),
-    "statischer-wert": (ersetzen(KERN + "Player.Value.cs", "BaseSalary = [2400, 1800, 990]", "BaseSalary = [1800, 2400, 990]"),
+    "statischer-wert": (ersetzen(KERN + "Kader/Player.Value.cs", "BaseSalary = [2400, 1800, 990]", "BaseSalary = [1800, 2400, 990]"),
                         {"struktur", "bilder"}, {"schema"}, {"bilder"}),
     # Zwei statische Felder in vertauschter Folge, das zweite benutzt das erste: zur Laufzeit hier ohne Wirkung (Lazy), im Strukturvergleich rot.
     "statische-folge": (lambda q: (
-        ersetzen(KERN + "SaveGame.cs", "    private static readonly Assembly CoreAssembly = typeof(GameState).Assembly;\n", "")(q),
-        ersetzen(KERN + "SaveGame.cs", "    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen",
+        ersetzen(KERN + "Spielstand/SaveGame.cs", "    private static readonly Assembly CoreAssembly = typeof(GameState).Assembly;\n", "")(q),
+        ersetzen(KERN + "Spielstand/SaveGame.cs", "    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen",
                  "    private static readonly Assembly CoreAssembly = typeof(GameState).Assembly;\n\n"
                  "    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen")(q)),
         {"struktur"}, {"schema", "verlauf", "bilder"}, set()),
@@ -85,7 +89,7 @@ PROBEN = {
     # Zwei Pixel in einem Bild mit Ausnahme (Temp-Pfad), direkt unter der ausgenommenen Zeile.
     "bildpunkt-neben-ausnahme": (ersetzen(UI + "SaveLoad/SaveLoadScreen.cs", "s.HLine(77, 83, 178, Colors.White);", "s.HLine(78, 83, 178, Colors.White);"),
                                  {"struktur", "bilder"}, {"schema", "verlauf"}, {"bilder"}),
-    "sichtbarkeit": (ersetzen(KERN + "GameState.TableBackup.cs", "internal bool TableBackupCurrent =>", "public bool TableBackupCurrent =>"),
+    "sichtbarkeit": (ersetzen(KERN + "Wettbewerbe/MatchDayTables.cs", "internal bool TableBackupCurrent =>", "public bool TableBackupCurrent =>"),
                      {"struktur"}, {"schema", "verlauf", "bilder"}, set()),
     # Zustandsfeld umbenannt: voll rot (Schema, tag.ems), schemaunabhängig grün.
     "feldname": (feld_umbenennen, {"schema", "struktur", "verlauf"}, {"bilder"}, set()),
