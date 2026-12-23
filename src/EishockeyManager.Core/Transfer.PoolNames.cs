@@ -92,10 +92,11 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>
-    /// Verein, aus dessen Datenbankkader ein Vereinssatz seine Namen bekommt. [ORIGINAL] 0x5AA34 sucht den Kader über den Namen des
-    /// Satzes. Im Modus „nur Weltkugel“ heißt der Satz des Managervereins „DEUTSCHLAND“ (TAG07.HOK Datei 0x1B40, Satz 11), seine Namen
-    /// kommen also aus dem Kader Deutschlands (TAG06 → TAG07, Zug Nr 11762: Satz 11, Platz 0, „H. DE RAAF“ an Poolplatz 5); +0x1D ist
-    /// weiter der Satz des Managervereins.
+    /// Verein, aus dessen Datenbankkader ein Vereinssatz seine Namen bekommt. [ABWEICHUNG] Im Modus „nur Weltkugel“ ist das für den
+    /// Managerverein immer der Kader Deutschlands. Das Original sucht den Kader über den Namen des Satzes (0x5AA34), und erst das Sichern
+    /// schreibt „DEUTSCHLAND“ über den Vereinsnamen (Datei 0x5B54F–0x5B57F): Dort hinge der weitere Verlauf davon ab, ob schon einmal
+    /// gesichert wurde. Nach dem Sichern oder Laden rechnet es ebenso (TAG06 → TAG07, Zug Nr 11762: Satz 11, Platz 0, „H. DE RAAF“ an
+    /// Poolplatz 5); +0x1D ist weiter der Satz des Managervereins.
     /// </summary>
     private static int NameSource(GameState game, int club) =>
         game.WorldOnly && IsManaged(game, game.Clubs[club]) ? NationalTeams.Germany : club;
