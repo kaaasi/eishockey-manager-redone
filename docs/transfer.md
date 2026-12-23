@@ -361,7 +361,8 @@ dem Laden bei 0.
   `TransferMarket.OriginalPoolNames`. Ohne freien Namen wird nicht gezogen (`KeinFreierName_ZiehtNichtEndlos`).
 - Ein neuer Spieler am Poolplatz beginnt mit 0 Länderspielen (Pool +0x19, alle Modi), WM-Toren und WM-Vorlagen (+0x1B, +0x1C, +0x1F, Modus
   „nur Weltkugel“; sonst löscht sie schon das Saisonende). Im Original bleiben sie am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei
-  0x5AED6–0x5AEFC). Vergleichsschalter `TransferMarket.OriginalSlotCounters`.
+  0x5AED6–0x5AEFC). Wer im Tausch aus einem Computerkader in den Pool zurückkehrt, ist kein neuer Spieler: Er behält seine Länderspiele und
+  übernimmt keine Tore und Vorlagen des vorigen Platzinhabers. Vergleichsschalter `TransferMarket.OriginalSlotCounters`.
 - Im Modus „nur Weltkugel“ kommen die Namen des Managervereins immer aus dem Kader Deutschlands, im Original erst nach dem ersten Sichern
   (Datei 0x5B54F–0x5B57F).
 

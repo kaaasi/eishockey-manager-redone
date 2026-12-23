@@ -193,7 +193,7 @@ public sealed class SaisonwechselNeueSpielerTests
 
     /// <summary>
     /// [ABWEICHUNG] Bekommt ein Poolplatz am Saisonwechsel einen neuen Spieler, beginnen Länderspiele (alle Modi), WM-Tore und WM-Vorlagen
-    /// bei 0; wer bleibt, behält sie. Im Original bleiben sie am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei 0x5AED6–0x5AEFC), im Remake
+    /// bei 0; wer bleibt oder aus einem Computerkader zurückkehrt, behält seine eigenen. Im Original bleiben sie am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei 0x5AED6–0x5AEFC), im Remake
     /// nur mit dem Vergleichsschalter. Fünf Saisonwechsel; vor jedem trägt jeder Poolspieler eigene Zähler.
     /// </summary>
     [GameDataTheory]
@@ -208,13 +208,16 @@ public sealed class SaisonwechselNeueSpielerTests
         CheckCounters(NewOriginalGame(worldOnly, club, seed), original);
     }
 
-    /// <summary>Dasselbe mit synthetischer Datenbank, deren Namen auch in Computerkadern stehen (Tausch statt Neuanlage).</summary>
+    /// <summary>
+    /// Dasselbe mit synthetischer Datenbank, deren Namen auch in Computerkadern stehen (Tausch statt Neuanlage): Der Rückkehrer ist derselbe
+    /// Spieler. Er behält seine Länderspiele und übernimmt keine WM-Tore und -Vorlagen des vorigen Platzinhabers.
+    /// </summary>
     [Theory]
     [InlineData(true, false)]
     [InlineData(true, true)]
     [InlineData(false, false)]
     [InlineData(false, true)]
-    public void Mehrsaison_NamenAusComputerkadern_BeginnenMitNull(bool worldOnly, bool original)
+    public void Mehrsaison_RueckkehrerAusComputerkadern_BehaltenIhreLaenderspiele(bool worldOnly, bool original)
     {
         using ComparisonScope? scope = original ? TransferMarket.OriginalSlotCounters() : null;
         var game = GameModeTests.Create(11, flag: !worldOnly, globe: true, 5);
@@ -232,10 +235,11 @@ public sealed class SaisonwechselNeueSpielerTests
 
     private static void CheckCounters(GameState game, bool original)
     {
-        var (changed, kept) = (0, 0);
+        var (changed, kept, returned) = (0, 0, 0);
         for (var change = 0; change < 5; change++)
         {
             List<(PoolSlot Slot, Player Player, int Caps, int Counters)> before = [];
+            Dictionary<Player, (int Caps, int Counters)> squads = [];
             PlaySeason(game, () =>
             {
                 foreach (var slot in game.TransferMarket.Pool)
@@ -247,6 +251,13 @@ public sealed class SaisonwechselNeueSpielerTests
                             ? (0, 0, slot.Index, slot.Index) : (slot.Index, slot.Index, 0, 0);
                     before.Add((slot, p, p.Caps, game.WorldOnly ? Counters(p) : 0));
                 }
+                // Kaderspieler außerhalb des Pools: eigene Länderspiele, die an keinem Poolplatz vorkommen.
+                var inPool = before.Select(b => b.Player).ToHashSet();
+                foreach (var p in game.Clubs.SelectMany(c => c.Players).Where(p => !inPool.Contains(p)))
+                {
+                    p.Caps = 1000 + squads.Count;
+                    squads.Add(p, (p.Caps, game.WorldOnly ? Counters(p) : 0));
+                }
             });
             foreach (var (slot, player, caps, counters) in before)
             {
@@ -254,6 +265,11 @@ public sealed class SaisonwechselNeueSpielerTests
                 {
                     Assert.Equal((caps, counters), (player.Caps, Counters(player)));
                     kept++;
+                }
+                else if (squads.TryGetValue(slot.Player, out var own)) // Rückkehrer aus einem Computerkader
+                {
+                    Assert.Equal(original ? (caps, counters) : own, (slot.Player.Caps, Counters(slot.Player)));
+                    returned++;
                 }
                 else if (slot.Player.Name != player.Name) // gleicher Name: Laufbahnende mit Neuanlage im selben Platz
                 {
@@ -265,7 +281,7 @@ public sealed class SaisonwechselNeueSpielerTests
             var pool = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet();
             Assert.All(game.Clubs.SelectMany(c => c.Players).Where(p => !pool.Contains(p)), p => Assert.Equal(0, Counters(p)));
         }
-        Assert.True(changed > 100 && kept > 100, $"Testaufbau: {changed} neu, {kept} geblieben");
+        Assert.True(changed > 100 && kept > 100 && returned > 0, $"Testaufbau: {changed} neu, {kept} geblieben, {returned} zurück");
     }
 
     private static int Counters(Player p) => p.Games + p.Goals + p.Assists + p.GoalsAgainst + p.GoalieMinutes;

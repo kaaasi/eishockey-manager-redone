@@ -211,10 +211,9 @@ public sealed partial class TransferMarket
         (old.Condition, player.Condition) = (player.Condition, old.Condition);
         (old.Technique, player.Technique) = (player.Technique, old.Technique);
         (old.Form, player.Form) = (player.Form, old.Form);
+        // [ABWEICHUNG] Beide sind vorhandene Spieler und behalten ihre Länderspiele; im Original bleiben sie am Platz (WithName).
         if (IsOriginalSlotCounters)
             (old.Caps, player.Caps) = (player.Caps, old.Caps);
-        else
-            player.Caps = 0; // [ABWEICHUNG] neuer Spieler am Platz (WithName); der bisherige nimmt seine mit
         var years = Math.Max(1, player.ContractYears);
         club.RemovePlayer(player);
         player.UnsolicitedOffer = null;
