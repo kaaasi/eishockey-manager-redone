@@ -74,7 +74,7 @@ public sealed class WmPoolfelderTests
 
     /// <summary>
     /// [ORIGINAL] Der Saisonwechsel 0x5ACA0 kopiert nur 0x14 Byte an den Platz (Datei 0x5AED6–0x5AEFC); Pool +0x19 bleibt am Platz stehen
-    /// (TAG06 → TAG07: 29 Plätze mit Zähler, 21 davon umbenannt).
+    /// (TAG06 → TAG07: 29 Plätze mit Zähler, 21 davon umbenannt). Im Remake nur mit den Vergleichsschaltern des Verlaufs.
     /// </summary>
     [GameDataFact]
     public void Saisonwechsel_LaenderspieleBleibenAmPlatz_WieTag07()
@@ -85,6 +85,8 @@ public sealed class WmPoolfelderTests
         var names = Import(before).TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Name);
         Assert.Equal(21, after.TransferMarket.Pool.Count(s => s.Player.Caps != 0 && s.Player.Name != names[s.Index]));
 
+        using var poolNames = TransferMarket.OriginalPoolNames();
+        using var slotCounters = TransferMarket.OriginalSlotCounters();
         var game = Import(before);
         PlayToNextSeason(game);
         Assert.Equal(Fields(after).Select(f => (f.Index, f.Caps)), Fields(game).Select(f => (f.Index, f.Caps)));

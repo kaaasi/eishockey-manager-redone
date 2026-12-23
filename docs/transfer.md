@@ -359,6 +359,9 @@ dem Laden bei 0.
 - Ein im Pool vergebener Name wird nicht noch einmal gezogen, über beide Arten. Das Original sperrt freie Plätze mit dem Satz eines
   Managervereins nicht (Datei 0x5AD3C–0x5AD6E, 0x5AE90–0x5AEB3), dort steht ein Name mitunter doppelt. Vergleichsschalter
   `TransferMarket.OriginalPoolNames`. Ohne freien Namen wird nicht gezogen (`KeinFreierName_ZiehtNichtEndlos`).
+- Ein neuer Spieler am Poolplatz beginnt mit 0 Länderspielen (Pool +0x19, alle Modi), WM-Toren und WM-Vorlagen (+0x1B, +0x1C, +0x1F, Modus
+  „nur Weltkugel“; sonst löscht sie schon das Saisonende). Im Original bleiben sie am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei
+  0x5AED6–0x5AEFC). Vergleichsschalter `TransferMarket.OriginalSlotCounters`.
 - Im Modus „nur Weltkugel“ kommen die Namen des Managervereins immer aus dem Kader Deutschlands, im Original erst nach dem ersten Sichern
   (Datei 0x5B54F–0x5B57F).
 

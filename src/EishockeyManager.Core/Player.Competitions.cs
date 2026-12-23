@@ -175,12 +175,16 @@ public sealed partial class Player
 
     /// <summary>
     /// Saisonzähler des Poolsatzes (+0x1B Tore bzw. Gegentore, +0x1C Spiele, +0x1F Vorlagen bzw. Torhüterminuten) von
-    /// <paramref name="other"/> übernehmen; dessen Zähler stehen danach auf 0.
+    /// <paramref name="other"/> übernehmen; dessen Zähler stehen danach auf 0. Nur für den Vergleich mit dem Original
+    /// (<see cref="TransferMarket.OriginalSlotCounters"/>).
     /// </summary>
     internal void TakeSeasonCounters(Player other)
     {
         (Games, Goals, Assists, GoalsAgainst, GoalieMinutes) =
             (other.Games, other.Goals, other.Assists, other.GoalsAgainst, other.GoalieMinutes);
-        other.Games = other.Goals = other.Assists = other.GoalsAgainst = other.GoalieMinutes = 0;
+        other.ClearSeasonCounters();
     }
+
+    /// <summary>Saisonzähler des Poolsatzes (<see cref="TakeSeasonCounters"/>) auf 0.</summary>
+    internal void ClearSeasonCounters() => Games = Goals = Assists = GoalsAgainst = GoalieMinutes = 0;
 }

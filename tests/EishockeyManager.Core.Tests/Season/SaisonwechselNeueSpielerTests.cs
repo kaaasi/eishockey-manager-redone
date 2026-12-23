@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests.Season;
 
 /// <summary>
 /// Neue Spieler der freien Poolplätze am Saisonwechsel (em.exe Datei 0x5ACA0), wo das Remake Fehler des Originals behebt: Herkunft der Namen
-/// des Managervereins und vergebene Namen.
+/// des Managervereins, vergebene Namen und Zähler am Poolplatz.
 /// </summary>
 public sealed class SaisonwechselNeueSpielerTests
 {
@@ -23,7 +23,7 @@ public sealed class SaisonwechselNeueSpielerTests
     }
 
     /// <summary>Bis nach dem nächsten Saisonwechsel; im Modus „nur Weltkugel“ mit automatisch gewähltem Kader.</summary>
-    private static void PlaySeason(GameState game)
+    private static void PlaySeason(GameState game, Action? beforeChange = null)
     {
         var season = game.Season;
         for (var steps = 0; game.Season == season; steps++)
@@ -32,7 +32,10 @@ public sealed class SaisonwechselNeueSpielerTests
             foreach (var manager in game.Managers)
                 manager.Money = Math.Max(manager.Money, 10_000_000); // keine Entlassung
             if (game.Phase == SeasonPhase.SeasonOver)
+            {
+                beforeChange?.Invoke();
                 game.StartNextSeason();
+            }
             else
             {
                 game.Continue();
@@ -187,4 +190,83 @@ public sealed class SaisonwechselNeueSpielerTests
         Assert.StartsWith("POOLSPIELER ", free[^1].Player.Name);
         Assert.InRange(log.Entries.Count, 1, 20_000);
     }
+
+    /// <summary>
+    /// [ABWEICHUNG] Bekommt ein Poolplatz am Saisonwechsel einen neuen Spieler, beginnen Länderspiele (alle Modi), WM-Tore und WM-Vorlagen
+    /// bei 0; wer bleibt, behält sie. Im Original bleiben sie am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei 0x5AED6–0x5AEFC), im Remake
+    /// nur mit dem Vergleichsschalter. Fünf Saisonwechsel; vor jedem trägt jeder Poolspieler eigene Zähler.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(true, 1, 2, false)]
+    [InlineData(true, 1, 2, true)]
+    [InlineData(false, 1, 2, false)]
+    [InlineData(false, 1, 2, true)]
+    public void Mehrsaison_NeuerSpieler_BeginntMitNull(bool worldOnly, int club, int seed, bool original)
+    {
+        using ComparisonScope? scope = original ? TransferMarket.OriginalSlotCounters() : null;
+        Assert.Equal(original, TransferMarket.IsOriginalSlotCounters);
+        CheckCounters(NewOriginalGame(worldOnly, club, seed), original);
+    }
+
+    /// <summary>Dasselbe mit synthetischer Datenbank, deren Namen auch in Computerkadern stehen (Tausch statt Neuanlage).</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void Mehrsaison_NamenAusComputerkadern_BeginnenMitNull(bool worldOnly, bool original)
+    {
+        using ComparisonScope? scope = original ? TransferMarket.OriginalSlotCounters() : null;
+        var game = GameModeTests.Create(11, flag: !worldOnly, globe: true, 5);
+        var database = (List<PoolDatabaseName>)game.TransferMarket.DatabaseNames;
+        foreach (var club in game.Clubs.Where(c => c.Index < 24 && c.Index != 5))
+            foreach (var role in Enum.GetValues<PlayerRole>())
+                foreach (var (player, k) in club.Players.Where(p => p.Role == role).Select((p, k) => (p, k)).Take(role == PlayerRole.Goalkeeper ? 2 : 10))
+                    database.Add(new PoolDatabaseName
+                    {
+                        Club = club.Index, Name = player.Name,
+                        Slot = k + role switch { PlayerRole.Goalkeeper => 0, PlayerRole.Defender => 2, _ => 12 },
+                    });
+        CheckCounters(game, original);
+    }
+
+    private static void CheckCounters(GameState game, bool original)
+    {
+        var (changed, kept) = (0, 0);
+        for (var change = 0; change < 5; change++)
+        {
+            List<(PoolSlot Slot, Player Player, int Caps, int Counters)> before = [];
+            PlaySeason(game, () =>
+            {
+                foreach (var slot in game.TransferMarket.Pool)
+                {
+                    var p = slot.Player;
+                    p.Caps = slot.Index;
+                    if (game.WorldOnly) // sonst löscht das Saisonende die Zähler
+                        (p.Goals, p.Assists, p.GoalsAgainst, p.GoalieMinutes) = p.Role == PlayerRole.Goalkeeper
+                            ? (0, 0, slot.Index, slot.Index) : (slot.Index, slot.Index, 0, 0);
+                    before.Add((slot, p, p.Caps, game.WorldOnly ? Counters(p) : 0));
+                }
+            });
+            foreach (var (slot, player, caps, counters) in before)
+            {
+                if (ReferenceEquals(slot.Player, player))
+                {
+                    Assert.Equal((caps, counters), (player.Caps, Counters(player)));
+                    kept++;
+                }
+                else if (slot.Player.Name != player.Name) // gleicher Name: Laufbahnende mit Neuanlage im selben Platz
+                {
+                    Assert.Equal(original ? (caps, counters) : (0, 0), (slot.Player.Caps, Counters(slot.Player)));
+                    changed++;
+                }
+            }
+            // Wer in einen Computerkader geht, nimmt keine WM-Tore mit.
+            var pool = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet();
+            Assert.All(game.Clubs.SelectMany(c => c.Players).Where(p => !pool.Contains(p)), p => Assert.Equal(0, Counters(p)));
+        }
+        Assert.True(changed > 100 && kept > 100, $"Testaufbau: {changed} neu, {kept} geblieben");
+    }
+
+    private static int Counters(Player p) => p.Games + p.Goals + p.Assists + p.GoalsAgainst + p.GoalieMinutes;
 }

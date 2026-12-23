@@ -49,11 +49,17 @@ public sealed partial class TransferMarket
         var statistics = game.WorldOnly ? renamed.Select(s => (Slot: s, From: s.Player)).ToList() : [];
         SettleNames(game, renamed.Where(s => current[s.Index - 1] != s.Player.Name).ToList(), current);
         game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.Foreigners.cs)
-        // [ORIGINAL] 0x5ACA0 schreibt nur 0x14 Byte und +0x1D: Tore und Vorlagen (+0x1B, +0x1C, +0x1F) bleiben am Platz. Nur im Modus „nur
-        // Weltkugel“ sind sie hier nicht schon gelöscht (GameState.ResetMatchCounters).
+        // [ABWEICHUNG] Ein neuer Spieler beginnt mit 0 Toren und Vorlagen. Das Original schreibt nur 0x14 Byte und +0x1D, die Zähler des
+        // Vorgängers (+0x1B, +0x1C, +0x1F) gehören dort dem neuen Namen. Nur im Modus „nur Weltkugel“ sind sie hier nicht schon gelöscht
+        // (GameState.ResetMatchCounters; Datei 0x26F2F–0x26F4C). Länderspiele: WithName, Exchange.
         foreach (var (slot, from) in statistics)
             if (!ReferenceEquals(slot.Player, from))
-                slot.Player.TakeSeasonCounters(from);
+            {
+                if (IsOriginalSlotCounters)
+                    slot.Player.TakeSeasonCounters(from);
+                else
+                    from.ClearSeasonCounters(); // kann im Tausch in einen Computerkader gehen
+            }
 
         bool IsRenamed(PoolSlot slot) => slot.Owner == PoolOwner.Free && !IsManaged(game, game.Clubs[slot.Club]);
 
@@ -205,7 +211,10 @@ public sealed partial class TransferMarket
         (old.Condition, player.Condition) = (player.Condition, old.Condition);
         (old.Technique, player.Technique) = (player.Technique, old.Technique);
         (old.Form, player.Form) = (player.Form, old.Form);
-        (old.Caps, player.Caps) = (player.Caps, old.Caps); // [ORIGINAL] Pool +0x19 bleibt am Platz (Rename)
+        if (IsOriginalSlotCounters)
+            (old.Caps, player.Caps) = (player.Caps, old.Caps);
+        else
+            player.Caps = 0; // [ABWEICHUNG] neuer Spieler am Platz (WithName); der bisherige nimmt seine mit
         var years = Math.Max(1, player.ContractYears);
         club.RemovePlayer(player);
         player.UnsolicitedOffer = null;
@@ -220,13 +229,29 @@ public sealed partial class TransferMarket
         slot.Player = player;
     }
 
-    /// <summary>Neuer Spieler mit den Werten von <paramref name="old"/> und anderem Namen (der Name eines Spielers ist fest).</summary>
+    private static readonly ComparisonSwitch s_originalSlotCounters = new();
+
+    /// <summary>
+    /// [REMAKE] Vergleichsschalter „Zähler bleiben am Poolplatz wie im Original“ (<see cref="ComparisonSwitch"/>; 0x5ACA0 kopiert nur 0x14 Byte,
+    /// Datei 0x5AED6–0x5AEFC): Ein neuer Spieler übernimmt Länderspiele, WM-Tore und WM-Vorlagen des Vorgängers.
+    /// </summary>
+    public static ComparisonScope OriginalSlotCounters() => s_originalSlotCounters.Begin();
+
+    /// <summary>Gilt der Vergleichsschalter <see cref="OriginalSlotCounters"/> im laufenden Ablauf?</summary>
+    public static bool IsOriginalSlotCounters => s_originalSlotCounters.IsOn;
+
+    /// <summary>
+    /// Neuer Spieler mit den Werten von <paramref name="old"/> und anderem Namen (der Name eines Spielers ist fest). [ABWEICHUNG] Seine
+    /// Länderspiele beginnen bei 0; im Original bleibt Pool +0x19 am Platz (0x5ACA0 kopiert nur 0x14 Byte, Datei 0x5AED6–0x5AEFC;
+    /// TAG06 → TAG07: 21 umbenannte Plätze behalten ihren Zähler).
+    /// </summary>
     private static Player WithName(GameState game, Player old, string name)
     {
         var fresh = new Player
         {
             Name = name, Role = old.Role, Age = old.Age, Talent = old.Talent, Condition = old.Condition,
-            Technique = old.Technique, Form = old.Form, Strain = old.Strain, Caps = old.Caps,
+            Technique = old.Technique, Form = old.Form, Strain = old.Strain,
+            Caps = IsOriginalSlotCounters ? old.Caps : 0,
         };
         if (old.Id != 0)
             game.AssignPlayerId(fresh);

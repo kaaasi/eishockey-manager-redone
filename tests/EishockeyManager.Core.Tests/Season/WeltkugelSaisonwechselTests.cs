@@ -27,6 +27,7 @@ public sealed class WeltkugelSaisonwechselTests
         using var listRounds = TransferMarket.OriginalListRounds();
         using var eternalTable = GameState.OriginalEternalTable();
         using var poolNames = TransferMarket.OriginalPoolNames();
+        using var slotCounters = TransferMarket.OriginalSlotCounters();
         var game = Import(Folder + "TAG06.HOK");
         Assert.Equal(0x1C85A748u, game.OriginalRandom.Capture().Rand);
         var minuteLoop = game.Options.ManagerDayMinuteLoop;

@@ -734,8 +734,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Neuer Name eines Platzes. [REMAKE] Das Original überschreibt den Namen am Platz; im Remake ist der Name fest, der Platz
     /// bekommt einen neuen Spieler mit den Werten des alten (und eine neue ID, wenn der alte schon eine hatte). Freie
-    /// Poolspieler stehen nirgends sonst, der alte Spieler entfällt. [ORIGINAL] Auch die Länderspiele (Pool +0x19) bleiben am Platz:
-    /// 0x5ACA0 kopiert nur 0x14 Byte (Datei 0x5AED6–0x5AEFC; TAG06 → TAG07: 21 umbenannte Plätze behalten ihren Zähler).
+    /// Poolspieler stehen nirgends sonst, der alte Spieler entfällt. Länderspiele beginnen bei 0 (<see cref="WithName"/>).
     /// </summary>
     private static void Rename(GameState game, PoolSlot slot, string name) => slot.Player = WithName(game, slot.Player, name);
 
