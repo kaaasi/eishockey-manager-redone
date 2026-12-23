@@ -19,7 +19,7 @@ public class SpielkernQuellenTests
         var root = RepositoryRoot();
         var core = Path.Combine(root, "src", "EishockeyManager.Core");
         var files = Directory.EnumerateFiles(Path.Combine(core, "Spiel"), "MatchEngine*.cs")
-            .Concat(new[] { "Spiel/LiveClock.cs", "Saison/NewGame.cs", "Originalstand/OriginalImport.cs" }.Select(f => Path.Combine(core, f)))
+            .Concat(new[] { "Spiel/LiveClock.cs", "Saison/NewGame.cs", "Originalstand/OriginalImport.cs", "Originalstand/OriginalImport.Squads.cs" }.Select(f => Path.Combine(core, f)))
             .Concat(new[] { "LiveMatchScreen.cs", "LiveReporter.cs" }.Select(f =>
                 Path.Combine(root, "src", "EishockeyManager.UI", "Screens", "Live", f)))
             .ToList();
