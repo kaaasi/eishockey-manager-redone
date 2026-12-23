@@ -16,7 +16,7 @@ auf dem der Branch aufbaut (nach dem Rebase `origin/main`). Die Ausgabe gehört 
 Mit `--ablage <ordner>` bleiben alle Ergebnisse liegen, bei Unterschieden immer.
 
 **Originaldaten:** Alle 166 Dateien unter `gamedata/` werden gegen `original/SHA256SUMS` des Referenz-Repos geprüft (erwartet neben `gamedata/` oder
-neben `spielstaende/`), die Verlaufsstände gegen ihre `verlauf.txt`, die zehn Spielstände der Bildschirmfoto-Abläufe gegen die Liste
+neben `spielstaende/`), die Verlaufsstände gegen ihre `verlauf.txt`, die elf Spielstände der Bildschirmfoto-Abläufe gegen die Liste
 `SPIELSTAENDE` in `nachweis.py` (`SHA256SUMS` führt keine Spielstände). Fehlt eine Datei oder weicht sie ab: Rückgabe 2. Die Läufe sehen nur
 Kopien der geprüften Dateien; braucht ein neuer Ablauf einen weiteren Spielstand, ist er in `SPIELSTAENDE` einzutragen.
 
