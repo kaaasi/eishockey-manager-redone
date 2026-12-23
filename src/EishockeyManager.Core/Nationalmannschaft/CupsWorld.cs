@@ -1,3 +1,5 @@
+using EishockeyManager.Formats;
+
 namespace EishockeyManager.Core;
 
 /// <summary>
@@ -352,5 +354,95 @@ public sealed partial class WorldCup : ISeasonCompetition
         // Eigene Spiele: Vereine der Manager, im Modus „nur Weltkugel“ das Nationalteam des Bundestrainers.
         var managerTeams = game.ManagerTeams();
         steps.Add(new MatchesStep(day, Competition.WorldCup, played.Any(m => managerTeams.Contains(m.Home) || managerTeams.Contains(m.Away))));
+    }
+}
+
+/// <summary>
+/// Spielstand – Platzierungen aller bisherigen Weltmeisterschaften für die WM-Statistik (em.exe Datei 0x3ADE1).
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item>[ORIGINAL] Das Original führt je Land im Satz DGROUP 0x8257 + 0x50 · Verein ab Feld 0x34 eine Bytefolge mit der
+///   Platzierung jeder bisherigen WM (0 beendet die Folge; Datei 0x3B22F–0x3B245). Die WM-Statistik zählt je Platz
+///   1 … 8 die Punkte 9 − Platz und zeichnet die Flagge in Spalte k (WM k) und Zeile Platz; Plätze ab 9 zählen nicht
+///   (Datei 0x3B1BA–0x3B229).</item>
+/// <item>[ORIGINAL] Schreibstelle Datei 0x311CF–0x31351: Länge n der Folge am ersten
+///   Land der Platzierungsspiele (DGROUP 0x5D5B); bei n &gt; 15 rücken alle zwölf Folgen um ein Byte nach vorn (die älteste
+///   WM entfällt, Datei 0x31202–0x3125C), n = 15. Dann Byte n = 11 für alle zwölf Länder (0x31266–0x31291) und für die vier
+///   Platzierungsspiele ab DGROUP 0xCFFB (Paare 0x5D5B/0x5D5C, der Erste des Paares mit dem besseren Platz) Platz i − 0xCFFB + 1 bzw. + 2
+///   (0x312A5–0x31351). Höchstens 16 WMs bleiben also stehen, die jüngsten.</item>
+/// <item>Das Remake hält dafür je WM die Abschlussreihenfolge aller zwölf Länder (<see cref="WorldCup.Ranking"/>) – daraus
+///   folgt dieselbe Platzierung je Land für die Plätze 1 … 8; Plätze 9 … 12 (im Original alle 11) zählen nirgends. Eingetragen
+///   wird nach dem Finale, sobald die Reihenfolge feststeht.</item>
+/// </list>
+/// </remarks>
+public sealed partial class GameState
+{
+    /// <summary>Abschlussreihenfolge (Vereinsindizes, Platz 1 zuerst) jeder bisherigen WM, älteste zuerst.</summary>
+    private readonly List<int[]> _worldCupRankings = [];
+
+    /// <summary>Abschlussreihenfolgen aller bisherigen Weltmeisterschaften, älteste zuerst.</summary>
+    public IReadOnlyList<IReadOnlyList<int>> WorldCupRankings => _worldCupRankings;
+
+    /// <summary>Platz eines Landes (1 …) in WM <paramref name="index"/> oder 0, wenn es dort nicht geführt ist.</summary>
+    public int WorldCupPlace(int index, int nation) => Array.IndexOf(_worldCupRankings[index], nation) + 1;
+
+    /// <summary>
+    /// [ORIGINAL] WM-Punkte eines Landes: je Teilnahme 9 − Platz für die Plätze 1 … 8 (Datei 0x3B216–0x3B229).
+    /// </summary>
+    public int WorldCupPoints(int nation) =>
+        Enumerable.Range(0, _worldCupRankings.Count).Select(i => WorldCupPlace(i, nation)).Where(p => p is >= 1 and <= 8).Sum(p => 9 - p);
+
+    /// <summary>[ORIGINAL] Höchstzahl gespeicherter WMs (Datei 0x311F8: n &gt; 15 → Folge rückt nach vorn).</summary>
+    public const int MaxWorldCupRankings = 16;
+
+    /// <summary>Ende einer WM: ihre Reihenfolge für die WM-Statistik festhalten; ab der 17. WM entfällt die älteste.</summary>
+    internal void RecordWorldCupRanking(IReadOnlyList<int> ranking)
+    {
+        if (_worldCupRankings.Count >= MaxWorldCupRankings)
+            _worldCupRankings.RemoveRange(0, _worldCupRankings.Count - MaxWorldCupRankings + 1);
+        _worldCupRankings.Add([.. ranking]);
+    }
+
+    // Satzfolge der Länder (Vereinssätze 52–63) ohne Weltmeisterschaft und der deutschen Vereine ohne Liga (Sätze 36–47).
+    // [ORIGINAL] Die Ländersätze stehen in der Folge, in der der Spielstart sie gemischt hat (0x3672D/0x36169); mit WM folgt der
+    // Export der Ordnung der WM (WorldCup.Order). Ohne WM (Modus „nur Verein“) ändert im Spiel nichts die Folge: Im
+    // Verlauf FILE52 Tag 1–8 schreibt nur Laden und Sichern 06AC und 026C (docs/analyse/dosbox-debug.md §4). Der Import hält die
+    // Folge des Stands fest (FILE10: Land 0x3D, FILE29–FILE31: 0x3A), der Export schreibt sie zurück. [APPROX] Remake-eigene Stände
+    // ohne WM schreiben die Indexfolge (Mischung beim Spielstart nicht nachgebaut).
+    // [ORIGINAL] Die Sätze 36–47 der deutschen Vereine ohne Liga ordnet nur der Saisonwechsel um (Auf- und Abstieg tauschen
+    // Sätze); im Spiel bleiben sie stehen. Der Import hält die Folge fest (FILE14: Serien und Rekorde je Satz, FILE21 Pool 153 +0x1D
+    // Satz 37), der Export setzt die Vereine ohne Liga in dieser Folge, danach die übrigen nach Index. Saisonwechsel nach dem Import
+    // ordnen sie wie im Original um: Der Absteiger aus der Oberliga übernimmt den Satz seines Nachrückers (OutsidePlaces,
+    // Datei 0x36169; A706 → A706N, FILE77 → FILE78). [APPROX] Remake-eigene Stände schreiben die Indexfolge.
+
+    /// <summary>Verein je Ländersatz 52–63 aus dem importierten Stand; null = Indexfolge.</summary>
+    private int[]? _nationSlotOrder;
+
+    /// <summary>Folge der Länder für die Ländersätze, ohne WM die des importierten Stands.</summary>
+    internal IReadOnlyList<int>? NationSlotOrder => _nationSlotOrder;
+
+    /// <summary>Verein je Satz 36–47 (deutsche Vereine ohne Liga) aus dem importierten Stand; null ohne Import.</summary>
+    private int[]? _outsideSlotOrder;
+
+    /// <summary>Saison des Imports zu <see cref="_outsideSlotOrder"/>: Saisonwechsel ab dieser Saison ordnen die Folge um.</summary>
+    private int _outsideSlotOrderSeason;
+
+    /// <summary>
+    /// Folge der deutschen Vereine ohne Liga: die des importierten Stands, umgeordnet durch die Saisonwechsel danach
+    /// (<see cref="OutsidePlaces"/>); null ohne Import.
+    /// </summary>
+    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : OutsidePlaces();
+
+    /// <summary>Import: Verein je Ländersatz (<paramref name="clubOf"/> der Sätze 52–63), nur ohne WM.</summary>
+    private void KeepNationSlotOrder(OriginalSaveGame save, int[] clubOf)
+    {
+        _outsideSlotOrder = [.. Enumerable.Range(3 * ClubsPerLeague, OriginalExport.GermanSlots - 3 * ClubsPerLeague).Select(slot => clubOf[slot])];
+        _outsideSlotOrderSeason = Season;
+        _nationSlotOrder = null;
+        if (OriginalImport.Mode(save) != GameMode.ClubOnly)
+            return;
+        var order = Enumerable.Range(NationalTeams.First, WorldCup.Teams).Select(slot => clubOf[slot]).ToArray();
+        _nationSlotOrder = order.Order().SequenceEqual(Enumerable.Range(NationalTeams.First, WorldCup.Teams)) ? order : null;
     }
 }

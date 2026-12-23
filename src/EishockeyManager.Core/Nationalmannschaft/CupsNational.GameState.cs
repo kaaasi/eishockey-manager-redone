@@ -425,4 +425,89 @@ public sealed partial class GameState
         var place = ranking.ToList().IndexOf(NationalTeams.Germany) + 1;
         NationalBudget = NationalCoach.BudgetFor(place == 0 ? null : place);
     }
+
+    // Spielstand – Ausländerkennung der Poolplätze (Player.IsForeigner, Pool +0x13) beim Spielstart und am Saisonwechsel.
+    // [ORIGINAL] Spielstart 0x5AF50: Nur ein Spieler von einem Datenbankplatz des Managervereins kommt mit dem ganzen Datenbanksatz
+    //   (0x14 Byte, Datei 0x5B137) samt Ausländer-Byte in den Pool. Gezogene Namen eines leeren Kaderplatzes (Datei 0x5B1AB) und der
+    //   freien Plätze (Datei 0x5B347) kopiert es nur als Text, +0x13 bleibt 0: FILE01 trägt 2 Ausländer, beide im Managerkader, 12
+    //   weitere Plätze mit Ausländernamen stehen auf 0.
+    // [ORIGINAL] Saisonwechsel 0x5ACA0: Jeder freie Platz bekommt den ganzen Satz (Datei 0x5AED6), also das Byte seines neuen Namens;
+    //   Markt- und Managerplätze behalten ihres (FILE77 → FILE78, FILE84 → FILE85: JOORIS auf dem Markt weiter 0), ebenso freie Plätze,
+    //   deren Verein (+0x1D) ein Manager führt (Datei 0x5AD3C–0x5AD6E).
+
+    /// <summary>[REMAKE] Namen der Ausländer der Datenbank (Byte hinter Name[19]); das Original liest die Datenbank am Saisonwechsel neu.</summary>
+    private readonly List<string> _foreignNames = [];
+
+    /// <summary>Datenbanknamen der Ausländer merken (neues Spiel und Import).</summary>
+    internal void KeepForeignNames(ClubDatabase database)
+    {
+        _foreignNames.Clear();
+        _foreignNames.AddRange(database.Clubs.SelectMany(c => c.Players).Where(p => p.IsForeigner).Select(p => p.Name).Distinct());
+    }
+
+    /// <summary>Kennung beim Spielstart, nach dem Aufbau von Pool und Managerkadern (siehe Klasse).</summary>
+    internal void SetStartForeigners(ClubDatabase database)
+    {
+        KeepForeignNames(database);
+        foreach (var slot in TransferMarket.Pool)
+        {
+            var own = slot.Owner == PoolOwner.Taken && Clubs.FirstOrDefault(c => c.Players.Contains(slot.Player)) is { } club
+                ? database[ClubIdentity.Of(database, club)].Players
+                : [];
+            slot.Player.IsForeigner = own.Any(p => p.IsForeigner && p.Name == slot.Player.Name && p.Role == slot.Player.Role);
+        }
+    }
+
+    /// <summary>Kennung am Saisonwechsel: die Plätze, die 0x5ACA0 neu benennt, nach dem Umbenennen (siehe Klasse).</summary>
+    internal void RenewForeigners(IEnumerable<PoolSlot> renamed)
+    {
+        var names = _foreignNames.ToHashSet(StringComparer.Ordinal);
+        foreach (var slot in renamed)
+            slot.Player.IsForeigner = names.Contains(slot.Player.Name);
+    }
+
+    // Spielstand – Taktik des Nationalteams über die Amtszeiten hinweg.
+    // [ORIGINAL] Die Werte unter „AUTOM.“ stehen im Vereinssatz des Landes (Felder 0x26–0x2B, 0x35–0x3A), die
+    //   eigenen Werte des Bundestrainers in DGROUP 0xCAE9/0xCB01 + 0x30 · 5; beide werden beim Saisonwechsel und bei der
+    //   Ernennung nicht zurückgesetzt (keine Schreibstelle außer Spielvorbereitung 0x8365, Taktikbildschirm 0x48607 ff.
+    //   und Laden). Das Remake führt deshalb eine Taktik je Nationalteam Deutschland, die beim Amtsantritt an den
+    //   Bundestrainer geht und beim Saisonwechsel zurück in den Spielstand.
+    // [ORIGINAL] Vor jedem Länderspiel schreibt die Automatik ihre Zeile (Tactics.RecordAutoLine), mit und
+    //   ohne Bundestrainer: 0x8365 aus dem Spieltagsablauf (Datei 0x36F27/0x36F5A), über den auch WM-Endrunde und
+    //   Freundschaftsspiel laufen (Datei 0x30365 → 0x36B5D, A008/A110; A494, vorher hier ohne
+    //   Freundschaftsspiele gelesen). Ablauf: MatchEngine.PrepareNationalMatch.
+    // [ORIGINAL] Stärken für die Automatik: NationalMatchStrength beider Länder – die doppelten Stärken
+    //   aus 0x149D:0x61 = 0x368B1 (Datei 0x83AD/0x83CA, Argumente Verein, 1, 0, 0, 1; A015).
+
+    /// <summary>Taktik des Nationalteams, solange kein Bundestrainer im Amt ist (sonst null; dann hält sie der Bundestrainer).</summary>
+    private Tactics? _vacantNationalTactics = Tactics.National();
+
+    /// <summary>Taktik des Nationalteams Deutschland: beim Bundestrainer, sonst im Spielstand.</summary>
+    public Tactics NationalTactics => NationalCoach?.Tactics ?? _vacantNationalTactics
+        ?? throw new InvalidOperationException("Taktik des Nationalteams fehlt.");
+
+    /// <summary>Amtsantritt: Der neue Bundestrainer übernimmt die Taktik des Nationalteams.</summary>
+    private void HandNationalTacticsToCoach(NationalCoach coach)
+    {
+        if (_vacantNationalTactics is { } tactics)
+            coach.TakeOverTactics(tactics);
+        _vacantNationalTactics = null;
+    }
+
+    /// <summary>Amtsende beim Saisonwechsel: Die Taktik bleibt beim Nationalteam.</summary>
+    private void TakeNationalTacticsFromCoach()
+    {
+        if (NationalCoach is { } coach)
+            _vacantNationalTactics = coach.Tactics;
+    }
+
+    /// <summary>
+    /// Satz eines Landes mit den Vereinsfeldern der Spielvorbereitung (0x26 Einsatz, 0x2C Angriff, Zeile „AUTOM.“; A494).
+    /// [ORIGINAL] Deutschland: die Taktik des Nationalteams (<see cref="NationalTactics"/>, Vereinssatz des Landes DGROUP 0x6AC);
+    /// die übrigen Länder: ihr Vereinsplatz (<see cref="Club.Tactics"/>). Ohne Bundestrainer steht im Vereinsfeld 0x16 Deutschlands
+    /// 0: die Tagesfunktion setzt es am Tagesende auf 0 (Datei 0x5540E, Satz 0x3D Bytes ab DGROUP 0x9657, Land DGROUP 0x6AC) und
+    /// nur bei der Ernennung auf 6 (Manager 5 + 1, Datei 0x55494), 0x55752 wieder auf 0. Dann schreibt 0x8365 ohne Blick auf die
+    /// Modi.
+    /// </summary>
+    public Tactics NationFieldTactics(int nation) => nation == NationalTeams.Germany ? NationalTactics : Clubs[nation].Tactics;
 }

@@ -100,6 +100,18 @@ public sealed partial class ManagerFinance
 
     /// <summary>Anteil des Zinskontos, der auf Manager-Kredite entfällt (nur für das Finanzbuch).</summary>
     public long ManagerLoanAccrualThirds { get; internal set; }
+
+    // Zuletzt berechnete Einnahmen eines Managers (Managersatz 965B+0x197, DGROUP 0x97F2, Drittel-DM).
+    // [ORIGINAL] 0x3E657 („Einnahmen“: Grundeinnahmen, Werbeverträge, Zinsertrag auf Forderungen) schreibt die Summe, nach unten auf 0
+    // begrenzt, in 0x97F2 + 0x1AF · Manager (Datei 0x3E7D8–0x3E805). Aufrufer: Tagesabschluss 0x3ED01 am Monatsletzten (Datei
+    // 0x3F09E; Verlauf FILE52 Tag 7 = 30. September → 40125 = Grundeinnahmen, docs/analyse/dosbox-debug.md §4) sowie die
+    // Anzeigen Finanzen und Statistik (Datei 0x2AF09, 0x2DDE4). Belege: FILE36/FILE39/FILE21 = Grundeinnahmen des Stands, FILE76
+    // 133741 = 28140 + 94726 Werbung + 10875 Zinsertrag.
+    // [ABWEICHUNG] Das Remake rechnet den Wert nur am Monatsletzten; die Anzeigen ändern keinen Spielzustand (AGENTS.md §4), ein Stand nach
+    // dem Öffnen der Finanzen trägt im Original deshalb einen neueren Wert.
+
+    /// <summary>Zuletzt berechnete Einnahmen in Drittel-DM (0 vor der ersten Berechnung).</summary>
+    public long LastIncomeThirds { get; internal set; }
 }
 
 public sealed partial class GameState
@@ -184,5 +196,60 @@ public sealed partial class GameState
         finance.ManagerLoanAccrualThirds = 0;
         // [ORIGINAL] 0x3F10E: Begrenzung nach Einnahmen, Ausgaben und Zinsen; keine Buchung (kein Aufwand/Ertrag).
         manager.MoneyThirds = Math.Clamp(manager.MoneyThirds, -FinanceRules.BalanceLimitThirds, FinanceRules.BalanceLimitThirds);
+    }
+
+    /// <summary>[ORIGINAL] 0x3E657 am Monatsletzten: Einnahmen festhalten (siehe <see cref="ManagerFinance.LastIncomeThirds"/>).</summary>
+    private void KeepLastIncome(Manager manager) =>
+        Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds
+                                                        + MonthlyReceivableInterestThirds(manager));
+
+    /// <summary>
+    /// [ORIGINAL] Pokalprämie 500.000 DM: em.exe Datei 0x55CD3–0x55D02 prüft den Verein gegen DGROUP 0x387 und bucht
+    /// 0x0016E360 = 1.500.000 Drittel-DM. 0x387 ist der DEB-Pokalsieger (Titelbild 0x350B6: 0xD0E6 Deutscher Meister,
+    /// 0x387 DEB-Pokalsieger, 0x388 Europacupsieger). Der Deutsche Meister bekommt nur ein Statusbit (0x55BE4), kein Geld.
+    /// Karriere-Video: Pokalsieg 600.000 DM (500.000 + ein 100.000er), Deutscher Meister 200.000 DM (zwei 100.000er).
+    /// </summary>
+    public const long CupWinnerPremium = 500_000;
+
+    /// <summary>
+    /// [ORIGINAL] Einzelprämie: Datei 0x271A9/0x271EF/0x2723C bucht jeweils 0x000493E0 = 300.000 Drittel-DM = 100.000 DM:
+    /// Symbol 12 bester Torhüter der eigenen Liga im Kader, Symbol 3 Topscorer der eigenen Liga im Kader (Rangliste
+    /// 0xC8:0x20), Symbol 13 Fair-Play-Erster (0xE0:0x20 sortiert die Liga nach Strafminuten).
+    /// als <see cref="SeasonEvent.BestGoalie"/>, <see cref="SeasonEvent.TopScorer"/> und
+    /// <see cref="SeasonEvent.FairPlay"/> (<see cref="SinglePremiumEvents"/>); gebucht mit den übrigen Prämien in
+    /// <see cref="SeasonPremium"/>. [ORIGINAL] Datei 0x271A9 ff. erhöht dazu den Prämienzähler des Managers (DGROUP
+    /// 0xE289 + 4 · Manager) – im Remake das Finanzbuch „Prämien“ über <see cref="Book"/>.
+    /// </summary>
+    public const long SinglePremium = 100_000;
+
+    /// <summary>
+    /// [ORIGINAL] Aufstieg (Statusbit 1 gesetzt, Bit 2 nicht gesetzt): Datei 0x270A8–0x27124.
+    /// Nach Umstellung auf Liga 0: 0x0016E360 / 3 = 500.000 DM, sonst 0x000DBBA0 / 3 = 300.000 DM.
+    /// </summary>
+    public static long PromotionPremium(League from) => from switch
+    {
+        League.ZweiteLiga => 500_000,
+        League.Oberliga => 300_000,
+        _ => 0,
+    };
+
+    /// <summary>
+    /// Tabellenprämie: gibt es im Original nicht. [ORIGINAL] Karriere-Video 0:35:54 „1. Platz der Zweite Liga, Prämien:
+    /// keine“; die 100.000 DM bei 0x2723C sind die Fair-Play-Prämie (siehe <see cref="SinglePremium"/>).
+    /// </summary>
+    public static long Premium(League league, int rank) => 0;
+
+    /// <summary>
+    /// Prämien nach tatsächlichen Ereignissen, gemeinsam genau einmal über Book gebucht. Deutscher Meister und
+    /// Europapokalsieg bringen im Original kein Geld; je Einzelprämie (bester Torhüter,
+    /// Topscorer, Fair-Play) <see cref="SinglePremium"/>.
+    /// </summary>
+    public static long SeasonPremium(League league, int rank, IReadOnlyCollection<SeasonEvent> events)
+    {
+        var result = Premium(league, rank);
+        if (events.Contains(SeasonEvent.Promotion)) result += PromotionPremium(league);
+        if (events.Contains(SeasonEvent.CupWinner)) result += CupWinnerPremium;
+        result += SinglePremium * events.Count(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay);
+        return result;
     }
 }

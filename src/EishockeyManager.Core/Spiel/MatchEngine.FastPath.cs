@@ -48,4 +48,45 @@ public static partial class MatchEngine
             return false;
         return round.Any(t => t != pairing && !isDecided(t) && games(t) == number);
     }
+
+    /// <summary>
+    /// A873: true, wenn die Play-off-Paarung die erste gerechnete ihres Termins ist und noch eine andere offene Paarung der
+    /// Runde aussteht. [ORIGINAL] Die Zeile 2 (DGROUP 0x5C4B + 64) steht zu Beginn eines Termins auf 0:0 (0x317B2); 0x32AA3
+    /// findet nach der ersten gerechneten Paarung die noch nicht gerechneten als Gleichstand und markiert sie (+ 30, danach kein
+    /// Gleichstand mehr) – ebenso nach einer Paarung der Minutenschleife (Datei 0x37211). Offen = Serie nicht entschieden
+    /// (Ergebnisbyte DGROUP 0xCCB2 + 14 · Spiel + Platz ≤ 0x63, Datei 0x32CD9–0x32D0E). Die Paarungen laufen in Platzfolge
+    /// (<see cref="Playoffs.PlayDate"/>), alle offenen Serien einer Runde spielen an jedem Termin.
+    /// </summary>
+    internal static bool FirstPlayoffPairingOfDate(GameState game, Club home, Club away)
+    {
+        if (game.Playoffs is not { } playoffs)
+            return false;
+        foreach (var round in playoffs.Rounds)
+        {
+            var series = round.FirstOrDefault(s => !s.IsDecided && s.Involves(home.Index) && s.Involves(away.Index));
+            if (series is null)
+                continue;
+            // Grenze 1: ist eine Paarung dieses Termins schon gerechnet, meldet 0x32AA3 keinen Gleichstand mehr.
+            return OpenPairingStillTied(round, series, 1, s => s.IsDecided, s => s.Games.Count);
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// True, wenn die Paarung der WM-Endrunde im schnellen Weg 0x3731F auch bei ungleichem Ergebnis den Zusatzwurf bekommt.
+    /// [ORIGINAL] Mitschnitt FILE84 Tag 1 (<c>verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>): An jedem der drei
+    /// K.-o.-Termine würfelt 0x376F0 nach der ersten gerechneten Paarung random(0, 2) je Seite (Datei 0x376F7/0x37708, Nr
+    /// 3128/3129, 3531/3532, 4660/4661; Ergebnisse vorher ungleich), nach den übrigen drei Paarungen nicht – wie die erste
+    /// Paarung eines Play-off-Termins (<see cref="FirstPlayoffPairingOfDate"/>).
+    /// [APPROX] Dass 0x32AA3 in Zeile 3 genau eine offene Paarung als Gleichstand meldet, ist aus dem Mitschnitt geschlossen,
+    /// nicht aus dem Code gelesen; ebenso, dass eine Paarung der Minutenschleife als gerechnet zählt (hier: nur die erste
+    /// Paarung der Runde in Platzfolge würfelt).
+    /// </summary>
+    internal static bool WorldCupExtraRoll(GameState game, Club home, Club away)
+    {
+        if (game.WorldCup is not { Winner: null } cup || cup.Knockout.Count > 2)
+            return false;
+        var pairings = cup.KnockoutPairings(cup.Knockout.Count);
+        return pairings.Count > 1 && pairings[0].Home == home.Index && pairings[0].Away == away.Index;
+    }
 }
