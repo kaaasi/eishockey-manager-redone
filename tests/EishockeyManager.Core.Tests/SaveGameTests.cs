@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(75, SaveGame.SchemaVersion);
+        Assert.Equal(76, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -108,7 +108,7 @@ public class SaveGameTests
     // 74 Message.DateBack (Datumswurf random(0, 3) der Nachricht, 0x4B2F6).
     // 75 GameState._foreignNames (Ausländernamen der Datenbank für Pool +0x13 am Saisonwechsel, 0x5ACA0).
     // 76 SeasonPhase.Renewals; am Bildschirm „Saisonende“ sind Alter und Laufzeit schon weitergezählt (Datei 0x274A7, 0x27500).
-    private const string ExpectedSchemaFingerprint = "A282C76AFFB7FC54";
+    private const string ExpectedSchemaFingerprint = "29440409E44346F0";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

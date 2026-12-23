@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -131,6 +132,68 @@ public sealed class SeasonEndManagerLoopTests
         Assert.Equal((2, ContractNotice.None), (p.ContractYears, p.Notice));
         Assert.NotEmpty(announced);
         Assert.All(announced, x => Assert.Equal((2, ContractNotice.Retiring), (x.ContractYears, x.Notice)));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Rückkehr in Poolfolge: Die erste Poolschleife (Datei 0x2743B–0x27674) geht die Poolplätze der Reihe nach durch, Leihen
+    /// und eigene Spieler vom Markt gemischt. Unter Spielern gleicher Art steht deshalb der kleinere Poolplatz vorn, gleich in welcher
+    /// Folge sie abgegeben wurden.
+    /// </summary>
+    [Fact]
+    public void ReturnFromLoanAndMarket_SameRole_InPoolOrder()
+    {
+        var game = TwoManagers(3);
+        var (first, second) = (game.Clubs[5], game.Clubs[6]);
+        List<Player> away = [];
+        using (SeasonEndArrange.Before(g =>
+        {
+            away = [.. first.Players.Where(p => p.Role == PlayerRole.Forward && p.Loan is null && p.InjuredGames == 0
+                    && g.TransferMarket.PoolIndexOf(p) is > 0 and < 1000 && TransferMarket.CanLeave(first, p))
+                .OrderByDescending(p => g.TransferMarket.PoolIndexOf(p)).Take(3)];
+            Assert.Equal(3, away.Count);
+            // Der größte Poolplatz als Leihe, die anderen in fallender Folge auf dem Markt: ohne Sortieren kehrten sie umgekehrt zurück.
+            var loan = away[0];
+            var agreement = new PlayerLoan(first, 3, loan.MonthlySalary, Insured: false);
+            first.RemovePlayer(loan);
+            PlayerFactory.Join(second, loan, 3, loan: true, agreement, managerSquad: true);
+            foreach (var p in away.Skip(1))
+                Assert.Equal(TransferResult.Accepted, g.TransferMarket.Offer(g, g.Managers[0], p));
+            foreach (var p in away)
+                (p.Age, p.ContractYears, p.Notice) = (25, 3, ContractNotice.None);
+        }))
+            PlayToSeasonOver(game, active: true);
+
+        Assert.Equal(Enumerable.Reverse(away).Select(p => p.Name), first.Players.Where(away.Contains).Select(p => p.Name));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Platz 179 liegt in beiden Runden von 0x5ACA0: Art 0 geht über 179 … 199, Art 1 über 1 … 179 (DGROUP 0x55F4: Ende 180
+    /// ausschließend, Datei 0x5AF25–0x5AF2C). Die zweite Runde überschreibt den Ländernamen, ein freier Platz trägt danach also Name und
+    /// Verein der Bundesliga oder 2. Liga (FILE16A → FILE17: DALPIAZ, Verein 52 → STORZ, Verein 2).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void PoolNames_LastLeagueSlot_NamedFromLeagueClub(int seed)
+    {
+        var database = ClubDatabase.Load(TestGameData.Load());
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "M5", ClubIndex = 5, StartLeague = League.Bundesliga });
+        var game = NewGame.Create(database, setup, seed);
+        PlayToSeasonOver(game, active: true);
+        var slot = game.TransferMarket.Pool[game.TransferMarket.PoolLayout.LeagueLast - 1];
+        Assert.Equal((179, PoolOwner.Free), (slot.Index, slot.Owner));
+        Assert.NotEqual(5, slot.Club);
+
+        game.StartNextSeason();
+
+        Assert.NotInRange(slot.Club, NationalTeams.First, NationalTeams.Last);
+        Assert.Contains(slot.Player.Name, database.Clubs.Take(NationalTeams.First).SelectMany(c => c.Players).Select(p => p.Name));
+        Assert.Empty(game.ValidatePlayerIdentity());
     }
 
     /// <summary>

@@ -3,16 +3,17 @@ namespace EishockeyManager.Core;
 /// <summary>Neue Namen der freien Poolplätze beim Saisonwechsel (em.exe Datei 0x5ACA0).</summary>
 /// <remarks>
 /// [ORIGINAL] 0x5ACA0 (0x140:0x48), gerufen Datei 0x56467 (Art 0) und 0x56470 (Art 1) nach dem Saisonende 0x26F20, mit Satz DGROUP
-/// 0x55F4 + 6 · Art: Art 0 Indizes 179 … 199, Vereinssätze 52 … 63, Wechsel der Kaderart bei 184 und 191; Art 1 Indizes 1 … 178,
-/// Vereinssätze 0 … 23, Wechsel bei 21 und 97 (bei anderer Poolgröße nach <see cref="TransferPoolLayout"/>). Nur Plätze mit Besitzer 6, deren
-/// Verein (+0x1D) kein Managerverein ist (Datei 0x5AD22–0x5AD6E). Je Platz bis zum ersten gültigen Namen:
+/// 0x55F4 + 6 · Art: Art 0 Indizes 179 … 199, Vereinssätze 52 … 63, Wechsel der Kaderart bei 184 und 191; Art 1 Indizes 1 … 179,
+/// Vereinssätze 0 … 23, Wechsel bei 21 und 97 (Ende in der Tabelle ausschließend: 200 und 180, Datei 0x5AF25–0x5AF2C; bei anderer
+/// Poolgröße nach <see cref="TransferPoolLayout"/>). Platz 179 liegt in beiden Runden, die zweite überschreibt die erste.
+/// Nur Plätze mit Besitzer 6, deren Verein (+0x1D) kein Managerverein ist (Datei 0x5AD22–0x5AD6E). Je Platz bis zum ersten gültigen Namen:
 /// <list type="number">
 /// <item>Vereinssatz c = random(lo, hi) (Datei 0x5AD9B); der Satz Deutschlands (DGROUP 0x6AC) wird ohne Bundestrainer
 ///   (Vereinsfeld +0x16 = 0) sofort neu gezogen (Datei 0x5ADA5–0x5ADC0). Das Amt endet vorher (Datei 0x5580E), also immer.</item>
 /// <item>Kaderplatz s = random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (Datei 0x5ADDD–0x5AE07).</item>
 /// <item>Leerer Name → neuer Versuch. Gleicher Name an einem Platz j derselben Art → neuer Versuch, außer der Platz ist frei und
 ///   liegt nicht vor dem eigenen (Datei 0x5AE90–0x5AEB3): Er wird danach selbst umbenannt.</item>
-/// <item>Name (0x14 Byte, das letzte trifft das Talent +0x12 mit 0) und +0x1D = c (Datei 0x5AED6–0x5AF12).</item>
+/// <item>Name (0x14 Byte samt Talent +0x12 = 0 und Ausländer-Byte +0x13) und +0x1D = c (Datei 0x5AED6–0x5AF12).</item>
 /// </list>
 /// Beleg: Mitschnitt FILE84 Tag 1 (582 Züge, Nr 6310–6891) mit gleichen Grenzen und Ergebnissen.
 /// <para>[REMAKE] Computervereine führen im Remake Kader aus derselben Datenbank, die das Original nicht hat. Ihre Spieler ändern die
@@ -29,7 +30,7 @@ public sealed partial class TransferMarket
         // [APPROX] Managerspieler ohne Poolplatz (nur ältere Spielstände) behalten ihren Namen: im Original steht jeder im Pool.
         var blocked = game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players).Where(p => SlotOf(p) is null)
             .Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
-        var changed = new List<PoolSlot>();
+        var renamed = new List<PoolSlot>();
 
         var layout = PoolLayout;
         var naming = layout.NationalNaming;
@@ -38,8 +39,9 @@ public sealed partial class TransferMarket
             ?? Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
         IReadOnlyList<int> clubs = [.. game.LeagueSlots(League.Bundesliga), .. game.LeagueSlots(League.ZweiteLiga)];
         DrawNames(naming.Start, layout.Size, naming.Defenders, naming.Forwards, nations, NationalTeams.First);
-        DrawNames(1, layout.LeagueLast, league.Defenders, league.Forwards, clubs, 0);
-        SettleNames(game, changed, current);
+        DrawNames(1, layout.LeagueLast + 1, league.Defenders, league.Forwards, clubs, 0);
+        SettleNames(game, renamed.Where(s => current[s.Index - 1] != s.Player.Name).ToList(), current);
+        game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.Foreigners.cs)
 
         void DrawNames(int start, int end, int defenders, int forwards, IReadOnlyList<int> records, int firstRecord)
         {
@@ -54,6 +56,8 @@ public sealed partial class TransferMarket
                 if (slot.Owner != PoolOwner.Free || IsManaged(game, game.Clubs[slot.Club]))
                     continue;
                 slot.Player.Talent = 0;
+                if (!renamed.Contains(slot))
+                    renamed.Add(slot); // Platz 179 steht in beiden Runden
                 // Namen, die einen Versuch verwerfen: vergebene Plätze der Art und die Plätze davor.
                 var taken = new HashSet<string>(blocked, StringComparer.Ordinal);
                 for (var j = start; j < end; j++)
@@ -73,8 +77,6 @@ public sealed partial class TransferMarket
                         continue;
                     current[i - 1] = name;
                     slot.Club = records[record];
-                    if (name != slot.Player.Name)
-                        changed.Add(slot);
                     break;
                 }
             }
@@ -156,6 +158,7 @@ public sealed partial class TransferMarket
         (old.Condition, player.Condition) = (player.Condition, old.Condition);
         (old.Technique, player.Technique) = (player.Technique, old.Technique);
         (old.Form, player.Form) = (player.Form, old.Form);
+        (old.Caps, player.Caps) = (player.Caps, old.Caps); // [ORIGINAL] Pool +0x19 bleibt am Platz (Rename)
         var years = Math.Max(1, player.ContractYears);
         club.RemovePlayer(player);
         player.UnsolicitedOffer = null;
@@ -176,7 +179,7 @@ public sealed partial class TransferMarket
         var fresh = new Player
         {
             Name = name, Role = old.Role, Age = old.Age, Talent = old.Talent, Condition = old.Condition,
-            Technique = old.Technique, Form = old.Form, Strain = old.Strain,
+            Technique = old.Technique, Form = old.Form, Strain = old.Strain, Caps = old.Caps,
         };
         if (old.Id != 0)
             game.AssignPlayerId(fresh);
