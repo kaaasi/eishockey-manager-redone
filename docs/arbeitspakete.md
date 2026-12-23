@@ -254,7 +254,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   1 Feld; FILE52 Tag 1–8 je 0, FILE84 Tag 1–6 höchstens 212, 30, 23, 1, 1, 1; andere Modi unverändert (keine geänderten Abdrücke
   außerhalb Modus 1); Mehrsaisonprobe Modus 1 über mindestens vier Wechsel.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (23.12.2026):** in Arbeit, Branch `paket/weltkugel-saison`.
+- **Status (23.12.2026):** Teile 1–3 fertig, PR #1427 zum Review. TAG06 → TAG07: alle 17.982 Züge gleich, Felder 773 → 5 (Konto von Satz 5
+  wie bisher, Reste ohne Wirkung im Spiel als P3-Issues); FILE84 Tag 1 212 → 206; Schema unverändert.
 
 ### Spur `p3-reste-34` – gesammelte P3 (#1350, #1361)
 
