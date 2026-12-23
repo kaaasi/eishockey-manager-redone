@@ -211,7 +211,7 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Abdruck-Chroniken in `GameModeTests`/`JugendTeamsTests` (#1361): auf die heutige Begründung kürzen (`AGENTS.md` 2.8).
 - **Abnahme:** rand nach Tag 1 `0x0311BF45`, lrandom unverändert gleich; Felder Tag 1 von 1.015 auf 0 bis auf die Ausnahmen aus R33-E4 = B,
   jeder Rest mit Issue; FILE84 Tag 2–6 je Tag nicht mehr Felder als auf der Base; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** Teile 1–3 fertig, PR #1406 zum Review (Fortsetzungen 2 von 5), Befunde SSL-01 und SSL-02 des Erstreviews behoben, auf `main` mit #1404 rebaset. Tag 1 rand/lrandom gleich (mit Vergleichsschalter für die
+- **Status (23.12.2026):** gemergt (#1406). Tag 1 rand/lrandom gleich (mit Vergleichsschalter für die
   Ausnahme R33-E4 = B), Felder 1.015 → 62, Tag 3–6 0, Reste #1407–#1411; Schema 76. Listenwechsel behält den Durchgangszähler
   (Fehler des Originals behoben).
 
@@ -238,9 +238,23 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `CupsWorld.cs`/`MatchEngine.National.cs`, `Screens/Competitions/NationalSquadScreen.cs`, Tests dazu.
 - **Abnahme:** Kandidatenliste in allen 114 Ständen des Reviews gleich dem Original (Zahl im PR); PURVES nach „auto“ im Kader; Rundreise
   weiter 0; AUTO08 0 Felder oder Issue mit belegter Ursache; Mehrsaisonprobe Modus 1.
-- **Status (23.12.2026):** Fixlauf zum Erstreview fertig (P2-1, P2-2, P3-1, #1415), PR #1404, Branch `paket/wm-kader`. Liste und „auto“ an
+- **Status (23.12.2026):** gemergt (#1404). Liste und „auto“ an
   123 Ständen (die 114 des Reviews enthalten) gleich dem Original; AUTO08, Gruppen- und K.-o.-Termine bis auf das Konto von Satz 5 (kein
   Etat beim Laden) feldgleich, die K.-o.-Termine mit der Einstellung „Ganzer Tag“.
+
+### Spur `weltkugel-saison` – Saisonwechsel im Modus „nur Weltkugel“ (#1426)
+
+- **Teile:** 1. Umverteilung 0x07C7E auch in diesem Modus (Beleg: Mitschnitt `file80-weltkugel/mitschnitt/tag07`), Marke berichtigen.
+  2. Neue Namen (0x5ACA0/0x5AA34) aus dem Kader, dessen Name im Vereinssatz steht (Satz des Managers heißt „DEUTSCHLAND“). 3. Reste
+  TAG06 → TAG07: Ursache bestimmen; beheben, wenn klein und belegt, sonst je Ursache ein Issue.
+- **Dateien:** `GameState.Integration.cs` (minimal), `Transfer.cs`, `Transfer.Pool.cs`, `Transfer.PoolNames.cs`, weitere nur für eine
+  belegte Ursache aus Teil 3 mit Begründung im PR; Tests dazu; in `docs/arbeitspakete.md` der eigene Abschnitt und die Statuszeilen von
+  `saisonschleife` (gemergt #1406) und `wm-kader` (gemergt #1404).
+- **Abnahme:** je Punkt rot → grün; TAG06 → TAG07 höchstens 186 Felder (heute 773); TAG00 → TAG06, TAG07 → TAG10 und AUTO08 weiter je
+  1 Feld; FILE52 Tag 1–8 je 0, FILE84 Tag 1–6 höchstens 212, 30, 23, 1, 1, 1; andere Modi unverändert (keine geänderten Abdrücke
+  außerhalb Modus 1); Mehrsaisonprobe Modus 1 über mindestens vier Wechsel.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (23.12.2026):** in Arbeit, Branch `paket/weltkugel-saison`.
 
 ### Spur `p3-reste-34` – gesammelte P3 (#1350, #1361)
 
