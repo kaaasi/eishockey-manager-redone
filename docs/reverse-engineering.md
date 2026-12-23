@@ -110,7 +110,7 @@ Höchstwerte 0x11C–0x11F = **5, 3, 2, 2**. Belegt im Overlay „Spielstart“ 
 * Verstellen (Datei 0x2890A): Wert ± 1; unter 0 → 0, über dem Höchstwert → Höchstwert (**kein Umlauf**).
   Zusätzlich: Ist danach Dauer = 0 (eine Saison) und Start-Liga ≠ 0, wird der Schritt zurückgenommen.
 * Level umfasst damit **0–5** (sechs Figuren in kb\1, Streifen 0–5), Dauer 0–3 (Streifen 6–9), Start-Liga 0–2
-  (10–12), Start-Stärke 0–2 (13–15). Im Remake: `SetupSliders` in `Core/GameSetup.cs`.
+  (10–12), Start-Stärke 0–2 (13–15). Im Remake: `SetupSliders` in `Core/Saison/GameSetup.cs`.
 * Spielstart (Datei 0x2988D): 0xED8 = 5 − [0x118]. Weitere Lesezugriffe auf [0x118] gibt es nicht; der Level ist im
   Original **ein Wert für alle Manager** (Remake: je Manager, `[APPROX]`).
 * Die Kadertabelle DGROUP 0x169 wird beim Spielstart mit `[0x11A] · 4 + Gruppe` gelesen (Datei 0x29A3F), also
@@ -144,7 +144,7 @@ Höchstwerte 0x11C–0x11F = **5, 3, 2, 2**. Belegt im Overlay „Spielstart“ 
 ## Startwerte der Kaderspieler
 
 Spur `kader-start` (#168). Geprüft an `em.exe` (`ndisasm`), Overlay „Spielstart“; im Remake `SquadSetup.StartBase`
-(`Core/Squad.Setup.cs`), Tests `StartValuesTests`.
+(`Core/Kader/Squad.Setup.cs`), Tests `StartValuesTests`.
 
 * **Kaderauswahl** (Datei `0x2993A–0x29A5E`): je Art (Torhüter, Verteidiger, Stürmer) so viele Spieler wie die
   Kadertabelle DGROUP `0x169` nach Start-Liga angibt, jeweils ein zufälliger Spieler des Pools (Besitzer `0x1A` = 6) aus
@@ -376,7 +376,7 @@ damit der Abgleich sie sicher erkennt.
 ## Spielerwert 0x49D36 (Spur `spielerwert`)
 
 Spur `spielerwert`, Runde 8. Funktion Datei 0x49D36–0x4A1DA (Overlay 0x118 + 0x3D36, Einsprung `0x118:0x70`, 1189 Byte),
-umgesetzt in `Core/Player.Value.cs` (`PlayerValue.Compute`, Formel dort mit Fundstellen). Aufruf
+umgesetzt in `Core/Kader/Player.Value.cs` (`PlayerValue.Compute`, Formel dort mit Fundstellen). Aufruf
 `f(Kaderplatz far*, Art)`; Ergebnis in Drittel-DM (32 Bit, vorzeichenbehaftet).
 
 * **Art** (Bit 0): 0 = Wert/Preis (Kaderplatz +0x2C), 1 = Gehalt (+0x28). Bit 1 (Preis / 3, Datei 0x4A0A7) setzt kein Aufrufer.
@@ -412,8 +412,8 @@ Einsatz im Remake: Highscore und Werbebewertung (diese Spur); Transfers, Verträ
 
 ## Statistiken: Ranglisten, Fair-Play, Einzelprämien (Spur `statistiken`, Runde 8)
 
-Bisher in der Funktionskarte „dokumentiert“ bzw. ohne Abdeckung; jetzt `[ORIGINAL]` in `Core/StatisticsPlayers.cs`,
-`Core/StatisticsClub.cs` und den Bildschirmen unter `UI/Screens/Statistics/`.
+Bisher in der Funktionskarte „dokumentiert“ bzw. ohne Abdeckung; jetzt `[ORIGINAL]` in `Core/Statistik/StatisticsPlayers.cs`,
+`Core/Statistik/StatisticsClub.cs` und den Bildschirmen unter `UI/Screens/Statistics/`.
 
 * **Menüsprung** (Ov 0x110, Datei 0x457E1): Index 0–5 über cs:0x2927 → 0x2D5AE, 0x2E356, 0x2C1EE, `0xC8:0x20(0)`,
   `0xE0:0x20(1)`, `0xF8:0x48`. Kacheln in dieser Folge: Totale (0x2D5AE, Serien), Früher (0x2E356, Ewige Tabelle), Verein
@@ -442,7 +442,7 @@ Bisher in der Funktionskarte „dokumentiert“ bzw. ohne Abdeckung; jetzt `[ORI
 
 ## Statistik Verein 0x2D5AE – Kachel „Totale“ (Spur `statistiken-verein`, Runde 8, Welle 3)
 
-Umsetzung: `Core/StatisticsClub.cs`, `UI/Screens/Statistics/ClubStatisticsScreen.cs`. Zuordnung über den Menüsprung 0x457E1
+Umsetzung: `Core/Statistik/StatisticsClub.cs`, `UI/Screens/Statistics/ClubStatisticsScreen.cs`. Zuordnung über den Menüsprung 0x457E1
 (Index 0, Kachel „Totale“; DOSBox-Bild `file85_skript_kachel1`) und am Video (`folge01_00522`, `folge01_01022`: Serien, Über-/Unterzahl, Zuschauer, Finanzen, Monat).
 
 * **Texte** DGROUP 0xADC: 30 Fernzeiger (Klartext, nicht verschlüsselt) „!Serien“ … „AUSGABEN(GEHÄLTER...)“; „!“ = Überschrift.
@@ -579,7 +579,7 @@ Tests belegt (Abnahme 2 für 0x41683: Pixelvergleich nicht möglich, siehe PR).
 
 ## Transfermarkt Ov 0x118 (Spur `transfer-original`)
 
-Spur `transfer-original`, Runde 8, Teil 1. Belegt und umgesetzt in `Core/Transfer.Original.cs` (`TransferRules`); Übersicht,
+Spur `transfer-original`, Runde 8, Teil 1. Belegt und umgesetzt in `Core/Transfer/Transfer.Original.cs` (`TransferRules`); Übersicht,
 Formeln und offene Punkte in [transfer.md](transfer.md).
 
 * Listenpreis = Spielerwert (Kaderplatz +0x2C, Satz 4 = Markt), Anzeige „(K)“ = +0x2C / 3, „(L)“ = (+0x2C / 3) / 3 (Datei 0x46000).
@@ -694,7 +694,7 @@ Optionen meldet einen Wettbewerb an oder ab, und keine wechselt den Spielmodus.*
   (DEB-Pokal an) wäre der DEB-Pokal der Computervereine im Minutenweg zu rechnen. Diese Datei gehört `spielberechnung-komplett`.
 * **Folge für den Plan:** Die in Runde 9 vorgesehene Wirkung „An-/Abmelden von DEB-Pokal, Europapokal, WM in `StartNextSeason`
   und Moduswechsel“ ist im Original **nicht belegt** und widerspricht den Belegen oben. **Entscheidung Nutzer (01.11.2026):**
-  Teil 1 neu gefasst – Zustand in `Core/GameOptions.cs` (`GameSetup.Options`, Anfangswerte aus der Datei, Migration),
+  Teil 1 neu gefasst – Zustand in `Core/Ablauf/GameOptions.cs` (`GameSetup.Options`, Anfangswerte aus der Datei, Migration),
   `GameOptions.CupMatchUsesMinuteLoop` als Abfrage für den Anschluss in `MatchEngine.PlayWithEvents` (Spur
   `spielberechnung-komplett` bzw. Leitstelle; PR #292). `SeasonFlow.cs` bleibt unverändert.
 
@@ -781,7 +781,7 @@ Hauptmenüschleife 0x44E22 (Datei 0x450EC, Gegner DGROUP 0xE1A6, Heim DGROUP 0xE
   Zahl ohne Begrenzung. Anfangswert 0xFF beim Programmstart (Datei 0x43760–0x437C4); **nie gelöscht**, gilt über alle Saisons
   (Video: vier Begegnungen am 41. Spieltag 1997, `folge06_00459`).
 * **Remake vorher:** nur Ligaergebnisse der laufenden Saison (`GameState.Meetings`), chronologisch, Heim und Auswärts gemischt,
-  „Noch keine“ ohne Leerzeichen, keine Breitengrenze. **Jetzt:** `Core/MeetingHistory.cs`, Anzeige `UI/Screens/InfoBarTexts.cs`.
+  „Noch keine“ ohne Leerzeichen, keine Breitengrenze. **Jetzt:** `Core/Wettbewerbe/MeetingHistory.cs`, Anzeige `UI/Screens/InfoBarTexts.cs`.
   Integration Runde 9: Die Tabelle ist dieselbe wie die Kopf-an-Kopf-Liste des Gegner-Fensters (Spur `wettbewerbe-komplett`) –
   ein Speicher `GameState._headToHead` (`GameState.MeetingTable(manager)`, Schema 18) und ein Schreiber
   `MeetingHistory.RecordAt` (0x4F5A8). Angeschlossen sind die Ligaspiele (`GameState.PlayNextMatchDay`) und die Länderspiele
@@ -857,7 +857,7 @@ Teil 1 (Tabellen), Disassembly `ndisasm -b 16`, Dateiadressen.
   0x37889 mit 0 (nur bei Schalter DGROUP 0x21F + 3 · Liga), danach erst `inc 0x7A9` (0x37897). Beide zeigen damit die Zahl
   der gespielten Spieltage, vor dem ersten „1.“ – wie `TableScreen.Title` (`TableTitleNumberTests`). Die automatische
   Tabelle (Datei 0x37841–0x378A4: nur am Ligaspieltag, Ligen 0 → 2 mit Bit der Ligamaske und Schalter, Ende nur per
-  Rechtsklick 0x501B6) ist umgesetzt: `Core/MatchDayTables.cs` (`LeagueTablesStep` nach dem Ligaspieltag in
+  Rechtsklick 0x501B6) ist umgesetzt: `Core/Wettbewerbe/MatchDayTables.cs` (`LeagueTablesStep` nach dem Ligaspieltag in
   `SeasonFlow.cs`), angezeigt von `MatchDayScreen` nach den Ergebnisseiten; Seitenfolge per DOSBox belegt
   (`analyse/dosbox-belege-1194-1195.md`). 0x4FA49/0x50215
   begrenzen 0x7A9 für die Sortierung auf 0x7B6 − 1 = 43 (0x50B45 läuft nur bis 0x7A9 − 1 ≤ 43) und stellen den Wert danach
@@ -968,7 +968,7 @@ Runden), Spielerschreiber 0x570E/0x49723 (keine Teamwerte). Einzelheiten: [spiel
 Ursache von #204: **Wanderung der Teamwerte 0x9D1B** (Basis 0x62C:0x1C5B; Aufrufe Spielstart 0x43A73 und Saisonwechsel
 0x56448 mit Modus 10, Tageslauf 0x55292 mit Modus 1 an Tageszähler 0x3B7 ≡ 0, 4 mod 7), Liga 0x34FD5, Grenzen DGROUP 0x125,
 Stärke-Anzeige 0x4F1F1 ((0x18 … 0x1D) / 6). Weiterer Schreiber 0x58DC (Basis 0x238:0x175C, Transferbildschirm 0x46FB3/0x47483:
-Käufer gewinnt Kondition/Technik, seit Runde 11 umgesetzt in `Core/Transfer.ComputerClub.cs`, PR #434). Die Suche in §12 von spielberechnung.md hatte 0x9E46–0x9F31 0x98F8
+Käufer gewinnt Kondition/Technik, seit Runde 11 umgesetzt in `Core/Transfer/Transfer.ComputerClub.cs`, PR #434). Die Suche in §12 von spielberechnung.md hatte 0x9E46–0x9F31 0x98F8
 zugeordnet; sie liegen in 0x9D1B. Einzelheiten: [spielberechnung.md](spielberechnung.md) §15.
 Teil 2 (R8W3I-03 bis -06): 0x378C5 höchstens 150 Züge (Prüfung 0x37A30 vor dem Zug 0x378FC); kein Spieler (100) →
 0x35B33 → 0x3583B ohne Anzeige und Kette; Managerwert 0x974B nur von 0x952C mit Schalter 1 (Tageslauf 0x54F9C–0x54FBF),
@@ -1131,7 +1131,7 @@ deren Klassenkommentaren; Videovergleich in [wettbewerbe.md](wettbewerbe.md), Ab
   nach dem Endspiel gibt es keinen Rundenwechsel (0x7B0 = 2).
 * **Termine der Aufstiegsrunde** (0x31CD5, Datei 0x322F4–0x32324): Termin n der Gruppe ist der n-te Play-Off-Tag (Bit 0x40 in
   DGROUP 0x828) mit Rest 0 oder 2 im Fünferblock, also Play-Off-Termine 0, 2, 5, 7, 10, 12 (6.2., 10.2., 20.2., 25.2., 22.3.,
-  29.3.; `folge07_03307`). `RelegationGroup.DateIndices` (`Core/Playoffs.cs`) folgt dem seit
+  29.3.; `folge07_03307`). `RelegationGroup.DateIndices` (`Core/Wettbewerbe/Playoffs.cs`) folgt dem seit
   `wettbewerbe-rest` (#790, A142). Die Einschränkung in `EuropeanCupScreen` („Termine nur ohne Ergebnisse“) ist mit demselben Vergleich
   (Spiel g ≥ Argument 3 + Argument 6, Datei 0x3229F–0x322C6) auflösbar; nicht Teil dieser Spur.
 

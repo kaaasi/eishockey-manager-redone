@@ -67,7 +67,7 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
 **Verbindliche Architekturregeln:**
 
 - **Zeit vergeht nur über `GameState.Continue()`.** Was je Tag, Woche oder Saison passiert, wird in
-  `src/EishockeyManager.Core/GameState.Integration.cs` angeschlossen – keine eigenen Nachhol-Zähler.
+  `src/EishockeyManager.Core/Ablauf/GameState.Integration.cs` angeschlossen – keine eigenen Nachhol-Zähler.
 - **Echte Einnahmen und Ausgaben nur über `GameState.Book(manager, kategorie, betrag)`.** Neutrale Umbuchungen (Bank, Sparbuch,
   Aktien zum Kurswert, Kredite zwischen Managern) sind kein Aufwand und bleiben getrennt.
 - **Bildschirme verändern keinen Spielzustand durch bloßes Öffnen** (keine Zeit, kein Training, kein Markt, kein Zufall). Was das

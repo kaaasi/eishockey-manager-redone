@@ -391,7 +391,7 @@ verlassen Managervereine die Oberliga nie (`SeasonFlow.FinishClubSeason`, `[APPR
 
 Belege aus `em.exe`, Overlay `0x138` (Code ab Datei `0x57480`, Einsprung `0x2F` = `0x5784A` Tagesrechnung, `0x52` =
 `0x588CA` Kursverlauf zeichnen, `0x4D` = `0x585C2` ein Abschnitt; Bildschirm Finanzen ab `0x58A57`). Umsetzung
-`Core/FinanceStocks.cs`, `UI/Screens/Manager/FinanceScreen.cs`; Tests `BoerseStartTests`, `BoerseStartScreenTests`.
+`Core/Finanzen/FinanceStocks.cs`, `UI/Screens/Manager/FinanceScreen.cs`; Tests `BoerseStartTests`, `BoerseStartScreenTests`.
 
 **Daten (DGROUP).** Je Aktie `0x48` Byte ab `0xD0F4`: 36 Wörter Kursverlauf in Drittel-DM, das letzte (`0xD13A`) ist
 der Kurs. Basiswert `0x1FD + 4·i` (32 Bit, Hundertstel-DM; Zielkurs = Basiswert / 100), Vorgabe 10.000 / 11.000 /
@@ -464,7 +464,7 @@ Rest in der unteren Hälfte: Logos, Schriftkanten und die Übersicht rechts (nic
 
 Overlay 0xF8, Dateioffset 0x3A24B (Bildschirm), 0x39BBD (Förderbalken), 0x39AD6 (Kästchen). Managersatz DGROUP
 `0xA078 + 0x15 · Manager`: Platz je Team `+0..2`, Liga `+3..5` (0-basiert), Förderung `+6` (3 Langwörter, Umrechnung über
-DGROUP 0x79D/0x7A1). Umgesetzt in `Core/FinanceYouth.cs` und `UI/Screens/Manager/YouthScreen.cs` (`[ORIGINAL]` mit Fundstelle).
+DGROUP 0x79D/0x7A1). Umgesetzt in `Core/Finanzen/FinanceYouth.cs` und `UI/Screens/Manager/YouthScreen.cs` (`[ORIGINAL]` mit Fundstelle).
 
 | Befund | Original | Remake vorher | Beleg |
 |---|---|---|---|
@@ -487,7 +487,7 @@ entschlüsselt); Abstand „n.Platz“ – „m.Liga“ gemessen (im Original ei
 Talentsuche: Der frühere Rabatt je 1.000 DM Förderung ist seit Spur `geld` Teil 6 entfallen (Abschnitt „Talentsuche“).
 
 **Wirkung (Runde 11, Spur `geld` Teil 3, G2):** Managersatz tatsächlich ab DGROUP `0xA075` mit Stärke je Team `+0..2`
-davor (re-geld.md „Jugendteams“). Umgesetzt in `Core/FinanceYouth.cs`:
+davor (re-geld.md „Jugendteams“). Umgesetzt in `Core/Finanzen/FinanceYouth.cs`:
 
 | Stelle | Original | Remake |
 |---|---|---|
@@ -620,8 +620,8 @@ umgerechnet. Negatives s zeichnet keinen Balken; die Balkenlänge ist auf 0–15
 ## Talentsuche (Spur `geld`, Teil 6, R-K1)
 
 Funktionen: Transferliste 0x465F1 (Knopf „Talent“, Rückfrage, Start), Tagesabschluss 0x3ED01 (Preis), Talentsuche 0x06FA5
-(Takt, Ergebnis), Talent anlegen 0x06D7F, Besitz zählen 0x3CCEB. Umsetzung: `Core/FinanceTalent.cs`, `Core/Transfer.Talent.cs`,
-`PlayerFactory.ApplyScoutedTalentValues` (`Core/Player.Factory.cs`); Tests `TalentSearchTests`.
+(Takt, Ergebnis), Talent anlegen 0x06D7F, Besitz zählen 0x3CCEB. Umsetzung: `Core/Finanzen/FinanceTalent.cs`, `Core/Transfer/Transfer.Talent.cs`,
+`PlayerFactory.ApplyScoutedTalentValues` (`Core/Kader/Player.Factory.cs`); Tests `TalentSearchTests`.
 
 | Regel | Fundstelle | Inhalt |
 |---|---|---|

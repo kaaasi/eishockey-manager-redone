@@ -4,7 +4,7 @@ Quellen: Disassembly von `em.exe` (Dateioffsets, DGROUP = Datei 0x16DD0), Videos
 13:08–13:20) und „MEISTER werden in 75 Minuten“ (Infoleisten 12:42–21:48).
 
 Alle Pokalwettbewerbe melden sich über `ISeasonCompetition` in `GameState.Competitions` an
-(`Core/Cups.GameState.cs`, aufgerufen aus `GameState.InitializeManagerSystems`). Seit Runde 21 (Spur `zufallsstrom`, Teil 4,
+(`Core/Wettbewerbe/Cups.GameState.cs`, aufgerufen aus `GameState.InitializeManagerSystems`). Seit Runde 21 (Spur `zufallsstrom`, Teil 4,
 N3 = B) ziehen Auslosungen und Pokalspiele aus dem gemeinsamen Strom `GameState.Random` (vorher eigene Quelle `CupRandom`):
 Europapokal 0x341AB(1, 0) beim Spielstart nach dem Poolaufbau (Datei 0x298B1), zum Saisonwechsel Datei 0x565FF; DEB-Pokal
 0x341AB(0, 0) beim Spielstart zwischen 0x057E3 und 0x494EF (Datei 0x43A8C), zum Saisonwechsel Datei 0x56609. Die Auslosungen
@@ -14,7 +14,7 @@ Spielvorbereitung, Datei 0x43A17). `[ORIGINAL]` Zum Saisonwechsel am 29. April (
 ohne WM; Spur national Teil 2, A825), übernommen beim Saisonstart der WM (`WorldCup.NextOrder`).
 Heimspiele gehen über die gemeinsame Spielabrechnung `SettleHomeMatch` (genau einmal je ausgetragenem Spiel).
 
-## DEB-Pokal (`Core/CupsDeb.cs`, `Core/Cups.cs`)
+## DEB-Pokal (`Core/Wettbewerbe/CupsDeb.cs`, `Core/Wettbewerbe/Cups.cs`)
 
 | Regel | Beleg |
 |---|---|
@@ -71,7 +71,7 @@ Seit Runde 6 auch gegen die neuen Reihen vermessen (Frage `folge01_00217`, `duel
 `eisbaeren_f60_02758`) – Kennzahlen und zwei Befunde (Rundenname, Großschrift) im Abschnitt
 [Pixelvergleich Runde 6](#pixelvergleich-runde-6-spur-pixel-wettbewerbe).
 
-## Europapokal (`Core/CupsEurope.cs`, `Core/CupsGroup.cs`)
+## Europapokal (`Core/Wettbewerbe/CupsEurope.cs`, `Core/Wettbewerbe/CupsGroup.cs`)
 
 | Regel | Beleg |
 |---|---|
@@ -96,7 +96,7 @@ Ergebnisse gespielter Begegnungen seit Runde 6 an `folge04_01241`–`01247`, `ei
 vermessen: „links:rechts“ wie die Paarung (auch das Rückspiel), zweistellig; Termine nur, solange in der Gruppe noch nicht
 gespielt wurde (Abschnitt [Pixelvergleich Runde 6](#pixelvergleich-runde-6-spur-pixel-wettbewerbe)).
 
-## Weltmeisterschaft (`Core/CupsWorld.cs`)
+## Weltmeisterschaft (`Core/Nationalmannschaft/CupsWorld.cs`)
 
 | Regel | Beleg |
 |---|---|
@@ -126,7 +126,7 @@ Funktion wie „DEB-Pokalspiele“ mit Wettbewerb 3), vermessen an `eisbaeren_f3
 
 ## Begegnungstabelle aller Wettbewerbe (Spur `wettbewerbe-spiel`, Teil 2; A111, #344)
 
-Infoleiste (zweite Zeile) und Gegner-Fenster lesen eine Tabelle (`Core/MeetingHistory.cs`, DGROUP 0xAB7B, Schreiber 0x4F5A8).
+Infoleiste (zweite Zeile) und Gegner-Fenster lesen eine Tabelle (`Core/Wettbewerbe/MeetingHistory.cs`, DGROUP 0xAB7B, Schreiber 0x4F5A8).
 Eingetragen wird nur aus der Ergebniseintragung em.exe 0x50283, und zwar für jedes Spiel, das sie bekommt:
 
 | Wettbewerb | Aufruf (Datei) | Remake |
@@ -151,7 +151,7 @@ Eingetragen wird nur aus der Ergebniseintragung em.exe 0x50283, und zwar für je
 - `[APPROX]` Play-offs im Remake bei Gleichstand mit getrenntem Sieger (`Playoffs.cs`, Spur saisonwechsel): eingetragen wird
   dann der Gleichstand; im Original der Endstand nach Penaltyschießen.
 
-## Stärken (`Core/StatisticsStrength.cs`, `UI/Screens/Statistics/StrengthScreen.cs`)
+## Stärken (`Core/Statistik/StatisticsStrength.cs`, `UI/Screens/Statistics/StrengthScreen.cs`)
 
 Funktion 0x51206 (Hauptmenü → Stärken → 1. Liga, 2. Liga, Oberliga, Länderteams):
 
@@ -169,7 +169,7 @@ Pixelvergleich `emtool screens gamedata ~/work/screens staerken` (Smiley/Balken 
 zufallsabhängig): Länderteams gegen `oberflaeche_1318` mittlere Abweichung 8,8, 3,8 % > 40; Oberliga gegen `oberflaeche_1336`
 9,5, 4,8 % > 40. Kondition und Technik der Länderteams stimmen mit dem Video überein.
 
-## Statistiken über Saisons (`Core/StatisticsHistory.cs`)
+## Statistiken über Saisons (`Core/Statistik/StatisticsHistory.cs`)
 
 Fortgeschrieben genau einmal je Saison am 29. April (Anschluss in `GameState.Integration.cs`, vor der Titelvergabe).
 
@@ -180,7 +180,7 @@ Fortgeschrieben genau einmal je Saison am 29. April (Anschluss in `GameState.Int
 | Titelzähler Meister, DEB-Pokal, Europapokal je Verein | 0x2E730 (Vereinsstruktur 0x82A3 + 80 · Verein) |
 | Ewige Bilanz des Managers: Punkte, Tore, Siege, Niederlagen, Unentschieden aus den Ligaspielen, zu Hause/auswärts | Managerstruktur 0x9796 ff.; Video 16:38 (44 Spiele nach einer Saison) |
 | Verlauf (Kachel „Verein“): je Saison Liga (Platz bzw. Play-Off-Aus 0x33–0x35 bzw. Meister 0x80), DEB-Pokal-Runde/SIEGER, Europacup Gruppe/Endrunde/SIEGER/Nicht im Wettbewerb | 0x2C099, 0x2C9D6 |
-| 42 Vereine in der Ewigen Tabelle (Strukturindex 0–41, A197); die Plätze 42–47 fehlen | `archiv/analyse/re-saisonwechsel.md` §3, DOSBox-Beleg; `Core/StatisticsHistory.cs` |
+| 42 Vereine in der Ewigen Tabelle (Strukturindex 0–41, A197); die Plätze 42–47 fehlen | `archiv/analyse/re-saisonwechsel.md` §3, DOSBox-Beleg; `Core/Statistik/StatisticsHistory.cs` |
 
 ### Bildschirme
 
@@ -198,7 +198,7 @@ Anschluss in der Minutenrechnung (Spur `spielstaerke-manager`).
 
 ## Statistiken Spieler und Fairplay, Einzelprämien (Spur `statistiken`, Runde 8)
 
-Umsetzung: `Core/StatisticsPlayers.cs` (Ranglisten), `Core/StatisticsClub.cs` (Strafminuten, Fair-Play-Tabelle,
+Umsetzung: `Core/Statistik/StatisticsPlayers.cs` (Ranglisten), `Core/Statistik/StatisticsClub.cs` (Strafminuten, Fair-Play-Tabelle,
 Einzelprämien), `UI/Screens/Statistics/PlayerStatisticsScreen.cs`, `FairplayScreen.cs`; Ablauf `statistiken` in
 `Tools/Scenarios/Statistiken.cs`. Belege im Einzelnen in `docs/reverse-engineering.md`, Abschnitt „Statistiken“.
 
@@ -218,7 +218,7 @@ Pixelvergleich und Bildschirm „Totale“ (Serien): Abschnitt der Spur `statist
 
 ## Statistik Serien (Kachel „Totale“), Pixelvergleich der Statistik-Bildschirme (Spur `statistiken-verein`, Runde 8, Welle 3)
 
-Umsetzung: `Core/StatisticsClub.cs` (Serien, Rekorde, Über-/Unterzahl, Torquoten, Benötigter Schnitt, Schulden),
+Umsetzung: `Core/Statistik/StatisticsClub.cs` (Serien, Rekorde, Über-/Unterzahl, Torquoten, Benötigter Schnitt, Schulden),
 `UI/Screens/Statistics/ClubStatisticsScreen.cs`; Ablauf `statistiken-verein` in `Tools/Scenarios/StatistikenVerein.cs`.
 Belege im Einzelnen in `docs/reverse-engineering.md`, Abschnitt „Statistik Verein“.
 
@@ -294,7 +294,7 @@ Bildschirmfotos `emtool screens gamedata ~/work/screens nationalteam`):
 („WM Vorbereitung“, 0x3B8F7), Bausteine in `NationalWidgets.cs` (Kasten 0x3B700, Mannschaftsfeld 0x3B4C6). Im Spielmodus
 „nur Weltkugel“ sind beide über das Menü des Bundestrainers erreichbar (Abschnitt unten).
 
-## Aufstellung und Taktik des Nationalteams (Spur `nationalteam-2`, `Core/CupsNational.Lineup.cs`)
+## Aufstellung und Taktik des Nationalteams (Spur `nationalteam-2`, `Core/Nationalmannschaft/CupsNational.Lineup.cs`)
 
 Der Bundestrainer („Manager 5“) benutzt im Original dieselben Bildschirme wie ein Verein: Aufstellung 0x108:0x2a
 (Datei 0x40364) und Taktik, beide aus dem Menü über 0x118:0x43 (Datei 0x48E28) mit Kennwert 0. Overlay-Aufrufe
@@ -336,7 +336,7 @@ Behoben: Farbe von „Eingesetzt“ (17 → 16).
 
 ### Taktikwerte, Vereinsaufstellung (Spur `taktik-verein`, Befunde aus #103)
 
-Taktik von Verein und Nationalteam (`Core/Squad.Tactics.cs`, Belege dort im Klassenkommentar):
+Taktik von Verein und Nationalteam (`Core/Kader/Squad.Tactics.cs`, Belege dort im Klassenkommentar):
 
 | Regel | Beleg |
 |---|---|
@@ -348,7 +348,7 @@ Taktik von Verein und Nationalteam (`Core/Squad.Tactics.cs`, Belege dort im Klas
 | `[APPROX]` Ohne Spielvorbereitung je Paarung zeigt „AUTOM.“ die Zeile für ein ausgeglichenes Spiel (wie Video 00058/00059); eigene Werte starten mit derselben Zeile; „MANUELL“ spielt bis zum Live-Spiel mit den eigenen Werten; Energieabzug (Einsatz − (50 − Energie) unter 50 Energie, 0x9463) nicht übernommen | – |
 | `[APPROX]` Stärkezuschlag: „AUTOM.“ 0, sonst je Block (Einsatz bei Gleichstand − 80) / 10, begrenzt auf ±3, gewichtet wie die Blöcke (bisheriger Wertebereich) | – |
 
-Vereinsaufstellung (`Core/Squad.Lineup.cs`, `UI/Screens/Team/LineupScreen.cs`): derselbe Code wie beim Nationalteam
+Vereinsaufstellung (`Core/Kader/Squad.Lineup.cs`, `UI/Screens/Team/LineupScreen.cs`): derselbe Code wie beim Nationalteam
 (Kennwert 0) – „Eingesetzt: n“ in Farbe 16, höchstens 22 Eingesetzte („Schon 22 Mann / im Team !“), Aufstellen setzt
 ein, Platz leeren nimmt heraus, Linksklick nimmt einen Reservisten heraus, Rechtsklick setzt ein (Belege in der Tabelle
 oben). `[APPROX]` Ohne Änderung von Hand gelten die Aufgestellten und die stärksten übrigen einsatzfähigen Spieler bis 22
@@ -367,8 +367,8 @@ Maße wie oben; „Wertefelder“ = die 12 Felder Einsatz/Angriff): ganz 00058 r
 ### Taktik des Nationalteams ohne Startwert (Spur `nationalteam`, #192)
 
 Beleg: DOSBox `nur-weltkugel/26` (Modus 1 nach „auto“, vor dem ersten WM-Spiel: Einsatz/Angriff „AUTOM.“, alle Werte 0)
-und em.exe 0x8365 (`docs/dosbox-befunde.md`). Umsetzung `Core/Squad.Tactics.cs` (`Tactics.National`, `RecordAutoLine`,
-`Shown*`) und `Core/CupsNational.Tactics.cs`; Tests `NationalTacticsStartTests`.
+und em.exe 0x8365 (`docs/dosbox-befunde.md`). Umsetzung `Core/Kader/Squad.Tactics.cs` (`Tactics.National`, `RecordAutoLine`,
+`Shown*`) und `Core/Nationalmannschaft/CupsNational.Tactics.cs`; Tests `NationalTacticsStartTests`.
 
 | Regel | Beleg |
 |---|---|
@@ -420,7 +420,7 @@ weichgezeichnet; DOSBox-Fensterfotos auf 320 × 240 verkleinert, Versatz über d
 Die Flaggen der Paarungsansicht im Vergleich mit DOSBox 20/21 unterscheiden sich, weil die WM-Auslosung ein anderer Zufall
 ist; Aufbau und Lage stimmen (Begegnungen in Auslosungsfolge „abcdef“, „dafcbe“ wie im Bild).
 
-## Spielmodus „nur Weltkugel“ (Spur `wettbewerbe-weltkugel`, `Core/CupsNationalMode.cs`)
+## Spielmodus „nur Weltkugel“ (Spur `wettbewerbe-weltkugel`, `Core/Nationalmannschaft/CupsNationalMode.cs`)
 
 | Regel | Beleg |
 |---|---|
@@ -460,7 +460,7 @@ Tabellen 20,3 / 19,3 / 21,3 / 23,0 / 31,4 / **19,2**, Stärken 20,1 / 18,9 / 21,
 von EM“, auch für unveränderte Kacheln; eine Verschiebung um ±1 Pixel verbessert sie nicht – das Karriere-Video ist
 unschärfer. Die gesperrten Kacheln liegen nicht schlechter als die übrigen.
 
-### Bundestrainer im Modus 4 (Spur `bundestrainer-modus4`, `Core/CupsNationalMode.cs`)
+### Bundestrainer im Modus 4 (Spur `bundestrainer-modus4`, `Core/Nationalmannschaft/CupsNationalMode.cs`)
 
 DGROUP 0xD0BA[Manager] („wird Bundestrainer“) setzt das Original an genau drei Stellen: Modus 1 am Sprungtag (0x54D19)
 und zum Saisonende (0x55809) sowie in jedem Modus über die Tabellensuche 0xE8:0x93(0x7F) (Datei 0x34769, Schreibzugriff

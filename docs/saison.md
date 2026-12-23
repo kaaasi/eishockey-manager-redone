@@ -33,7 +33,7 @@ des Markierungstags (Zähler einen höher, letzter Tag der Schleife 233 = 30. Ap
 Datum und „n.Spieltag“ beziehen sich auf den **nächsten** Termin (Beleg: am „Sonntag, 4. Februar“ mit
 „44.Spieltag“ werden drei bisherige Begegnungen mit dem Gegner des 44. Spieltags gezeigt).
 
-## Ablauf einer Saison (`Core/SeasonFlow.cs`)
+## Ablauf einer Saison (`Core/Saison/SeasonFlow.cs`)
 
 „Tag weiter“ (Klick aufs Vereinslogo der Infoleiste, `GameState.Continue()`) spielt den aktuellen Tag und läuft Tag für Tag weiter – auch über
 spielfreie Tage –, bis wieder ein Verein eines Managers spielt. Belegt: 1995/96 springt das Hauptmenü vom

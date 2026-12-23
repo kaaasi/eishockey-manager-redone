@@ -7,7 +7,7 @@ namespace EishockeyManager.Formats;
 /// <see cref="OriginalSaveGame.Layout"/> mit Nullbytes vorbelegt, Klartextkopf aus den Feldern unten, Verschlüsselung und
 /// beide Prüfsummen wie die Sicherungsroutine (<see cref="OriginalSavePatcher.Encode(ReadOnlySpan{byte}, Func{string, byte[]})"/>).
 /// Gegenstück zu <see cref="OriginalSaveGame.Read"/>; welche Felder belegt werden, entscheidet der Aufrufer (Spielkern,
-/// <c>Core/OriginalExport.cs</c>).
+/// <c>Core/Originalstand/OriginalExport.cs</c>).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Klartextkopf em.exe Datei 0x5B4CB–0x5B660 (Kennung, Jahr, Managerzahl, Kopfbyte 0x7A9, je Manager Liga-Stufe,

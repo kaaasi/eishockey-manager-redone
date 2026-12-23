@@ -76,9 +76,9 @@ Nach dem Laden setzt das Original also mit dem laufenden Generator fort; ein Imp
 ihn (analyse/zufall-zugkarte.md Teil 1).
 
 **Remake (Schema 70):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
-`random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Rng.Original.cs`) und sichert ihren Zustand im
+`random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Zufall/Rng.Original.cs`) und sichert ihren Zustand im
 Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
-genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Rng.Start.cs`):
+genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Zufall/Rng.Start.cs`):
 
 - **Uhr:** `OriginalClock.Time` bildet `time(0)` der Bibliothek nach (EST, US-Sommerzeit); der Startwert eines Spiels ist dieser
   Wert (`NewGame.Create`, `GameState.ImportOriginal`: Parameter `seed`). Spielvorbereitung: Uhr des Rechners; `emtool hok export
@@ -1059,7 +1059,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 
 ### Import im Spielkern (Teil 2)
 
-`GameState.ImportOriginal(save, datenbank, saat)` in `Core/OriginalImport.cs`; Tests `OriginalImportTests` (alle Stände
+`GameState.ImportOriginal(save, datenbank, saat)` in `Core/Originalstand/OriginalImport.cs`; Tests `OriginalImportTests` (alle Stände
 FILE01–FILE41, Rundreise, Mehrsaisonprobe). Ablauf in drei Schritten:
 
 1. **Spielstart** wie `NewGame.Create`, aber Ligen und Satzfolge aus den Satzplätzen 0–35 (Regeln 1/2), Managervereine aus
@@ -1322,7 +1322,7 @@ liegt bei den genannten Spuren.
 - **Laden-Dialog** (`UI/Screens/SaveLoad/`): listet `*.HOK` mit gültigem 8.3-Namen; beim Laden gelb und wählbar, beim
   Sichern grau (das Remake schreibt kein HOK; Export Runde 15). Getippter Name: der Remake-Stand `*.ems` geht vor, sonst
   der gleichnamige HOK; ein Klick auf den HOK-Eintrag importiert immer diesen. Kern: `OriginalImport.TryImport` in
-  `Core/OriginalImport.Access.cs` (keine Ausnahme nach außen; Saat `ScreenHost.Seed`, sonst die Uhr wie beim neuen Spiel).
+  `Core/Originalstand/OriginalImport.Access.cs` (keine Ausnahme nach außen; Saat `ScreenHost.Seed`, sonst die Uhr wie beim neuen Spiel).
 - **Falsche Prüfsumme:** Bildschirm „Der kleine Mogelguru“ (`MogelguruScreen`, Texte und Bild oben), es wird nichts geladen,
   Klick oder Taste führt zurück in den Dialog `[APPROX]` (Ablauf nach dem Bildschirm im Original offen, siehe unten).
 - **Bildschirmfoto-Ablauf** `hok-import` (`Tools/Scenarios/HokImportAblauf.cs`): Dialog mit FILE05, FILE29, KAPUTT; Mogelguru;

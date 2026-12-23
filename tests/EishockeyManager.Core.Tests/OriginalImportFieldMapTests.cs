@@ -95,7 +95,7 @@ public partial class OriginalImportFieldMapTests
     private static string ImportCode()
     {
         var root = RepositoryRoot();
-        var files = Directory.GetFiles(Path.Combine(root, "src", "EishockeyManager.Core"), "OriginalImport*.cs")
+        var files = Directory.GetFiles(Path.Combine(root, "src", "EishockeyManager.Core", "Originalstand"), "OriginalImport*.cs")
             .Append(Path.Combine(root, "src", "EishockeyManager.Formats", "OriginalSaveHeader.cs"));
         return string.Join("\n", files.Select(f => StripComments(File.ReadAllText(f))));
     }

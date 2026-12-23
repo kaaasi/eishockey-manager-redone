@@ -41,7 +41,7 @@ jeder Taste prüfen die Skripte, dass DOSBox vorn ist; sonst Abbruch mit „Foku
 
 **Datum nach dem Laden:** Das Hauptmenü zeigt das Datum des Spielstands (`hok dump`). Ausnahme: ein im Menü des
 Markierungstags gesicherter Stand (Tagesindex DGROUP 0xA969 trägt die Markierung 0 oder 255, Prüfung Datei 0x54D5F–0x54D65, z. B. EXPORT44/FILE44 vom 15.04.1994) – dort
-zählt das Original beim Laden einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, `Core/GameState.LoadQuirk.cs`), das
+zählt das Original beim Laden einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, `Core/Originalstand/GameState.LoadQuirk.cs`), das
 Hauptmenü zeigt den 16. April. Pflichtproben mit solchen Ständen erwarten also `hok dump` + 1 Tag.
 
 Rückgabe 0 = Bildschirmfoto liegt vor, 1 = gescheitert (Grund im Protokoll, Fensterbild `fehler_lauf<n>.png`).

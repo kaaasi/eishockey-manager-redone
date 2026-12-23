@@ -69,7 +69,7 @@ public class FinanzuebersichtBuchungTests
         switch (id)
         {
             case "A192":
-                // Core/StadiumStatistics.cs (SettleMatchGate, intern): Book(Strafen, −ShortHandedPenalty). Hier nur über Book (Kategorie
+                // Core/Finanzen/StadiumStatistics.cs (SettleMatchGate, intern): Book(Strafen, −ShortHandedPenalty). Hier nur über Book (Kategorie
                 // und Betrag stehen im Test); den echten Pfad und die Kategorie prüft
                 // HeimspielStatistikTests.ShortHanded_AtHome_PaysPenalty_… (Book.Current(Strafen)) in Core.Tests.
                 game.Book(me, FinanceCategory.Strafen, -GameState.ShortHandedPenalty);
@@ -98,7 +98,7 @@ public class FinanzuebersichtBuchungTests
                 game.AcceptSponsorSubsidy(new SponsorSubsidyOffer(me, 40_000));
                 return (FinanceCategory.Transfers, 40_000);
             case "A716":
-                // Core/Transfer.SeasonEnd.cs (Leave, privat): Book(Transfers, Ablöse). Hier nur über Book; den
+                // Core/Transfer/Transfer.SeasonEnd.cs (Leave, privat): Book(Transfers, Ablöse). Hier nur über Book; den
                 // echten Pfad und die Kategorie prüfen TransferVertraegeKomplettTests.SeasonEnd_PlayerLeaves_WithCompensation,
                 // TagestaktSommerpauseReviewTests.File44_… und KaderStartTeil4Tests.ManagerLoan_ExpiringLoanSlot_… (Mutation
                 // Transfers → Unterhalt: 6 Core-Tests rot).
