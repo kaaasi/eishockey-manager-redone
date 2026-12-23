@@ -32,8 +32,8 @@ public class SeasonPaymentTests
         var playoffs = 0;
         var relegation = 0;
         var cup = 0;
-        // Die Probe hängt an der Saat: Bei 5 zerstören die Stadionschäden (0x3CFA0) ein kleines Teststadion (Kapazität 0 bei gebuchtem
-        // Eintritt), bei 1, 4 und 7 hat kein Manager ein Heimspiel in der Aufstiegsrunde; die übrigen unter 1–12 erfüllen beides.
+        // Die Probe hängt an der Saat: Ein Stadionschaden (0x3CFA0) kann ein kleines Teststadion zerstören (Kapazität 0 bei gebuchtem
+        // Eintritt), und über alle Saaten muss ein Manager ein Heimspiel in der Aufstiegsrunde haben.
         foreach (var seed in new[] { 2, 3, 6 })
         {
             var game = TwoBundesligaManagers(seed);

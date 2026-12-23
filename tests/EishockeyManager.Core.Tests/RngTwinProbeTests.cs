@@ -102,8 +102,9 @@ public class RngTwinProbeTests
     // (Datei 0x56631), Vereinssätze statt Indizes; anderer Zufallsverlauf ab dem Spielstart bzw. dem ersten Saisonende.
     // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
-    [InlineData(false, "0F874A39D09AD6E9")]
-    [InlineData(true, "4A5658FA5B8BBB70")]
+    // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.Foreigners.cs).
+    [InlineData(false, "14507794F76C9186")]
+    [InlineData(true, "74133FFB7C3CE406")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

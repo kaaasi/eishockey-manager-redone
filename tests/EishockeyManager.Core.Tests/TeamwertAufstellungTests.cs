@@ -289,8 +289,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // Bieter aus 0x059B8 über die Satzfolge; bei 3 hält der passive Lauf nur 191 Schritte, unter 1–6, 15, 19, 20 erreichen
         // 1, 2, 15 und 20 passiv und aktiv genug. Die Probe hängt an der Saat.
         // Saat 3 statt 1: neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), Saisonende je Manager in der Zugfolge des Originals
-        // (0x26F20); bei 1 hält der passive Lauf nur 131 Schritte, unter 1–12 erreichen 3, 5, 7 und 12 passiv und aktiv genug. Die
-        // Probe hängt an der Saat.
+        // (0x26F20); bei 1 hält der passive Lauf zu wenige Schritte. Die Probe hängt an der Saat.
         var game = TestGames.Create(3);
         var changes = 0;
         var steps = 0;

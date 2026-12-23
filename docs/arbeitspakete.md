@@ -211,8 +211,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Abdruck-Chroniken in `GameModeTests`/`JugendTeamsTests` (#1361): auf die heutige Begründung kürzen (`AGENTS.md` 2.8).
 - **Abnahme:** rand nach Tag 1 `0x0311BF45`, lrandom unverändert gleich; Felder Tag 1 von 1.015 auf 0 bis auf die Ausnahmen aus R33-E4 = B,
   jeder Rest mit Issue; FILE84 Tag 2–6 je Tag nicht mehr Felder als auf der Base; FILE52 Tag 1–8 weiter 0; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** Teile 1–3 fertig, PR #1406 zum Review (Fortsetzungen 1 von 5), auf `main` mit #1403 und #1405 rebaset. Tag 1 rand/lrandom gleich (mit Vergleichsschalter für die
-  Ausnahme R33-E4 = B), Felder 1.015 → 136, Tag 3–6 0, Reste #1407–#1411 und #1390; Schema 75. Listenwechsel behält den Durchgangszähler
+- **Status:** Teile 1–3 fertig, PR #1406 zum Review (Fortsetzungen 2 von 5), Befunde SSL-01 und SSL-02 des Erstreviews behoben, auf `main` mit #1404 rebaset. Tag 1 rand/lrandom gleich (mit Vergleichsschalter für die
+  Ausnahme R33-E4 = B), Felder 1.015 → 62, Tag 3–6 0, Reste #1407–#1411; Schema 76. Listenwechsel behält den Durchgangszähler
   (Fehler des Originals behoben).
 
 ### Spur `verlauf-rest` – Verlauf FILE84 Tag 4–6 (#1380, #1381, #1382)

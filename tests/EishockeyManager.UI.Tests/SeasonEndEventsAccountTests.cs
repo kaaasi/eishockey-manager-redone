@@ -24,8 +24,8 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Die Probe braucht beide Manager mit Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nur bei 2, 3 und 5).
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 5);
+        // Die Probe braucht beide Manager mit Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nur bei 1, 2 und 7).
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 2);
         var records = game.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
@@ -44,8 +44,8 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Die Probe braucht eine Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nicht bei 2, 6 und 8).
-        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 5);
+        // Die Probe braucht eine Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nicht bei 3, 5 und 6).
+        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 2);
         Assert.NotNull(game.NationalCoach);
         Assert.False(game.NationalCoachMenu);
         var result = game.History[^1].Managers[0];

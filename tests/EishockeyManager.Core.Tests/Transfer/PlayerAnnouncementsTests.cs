@@ -139,8 +139,7 @@ public class PlayerAnnouncementsTests
         // Die Probe hängt an der Saat (Saat 2), die Grenzen bleiben: Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7),
         // Startbelastung der Managerkader (A130), Spielabrechnung 0x544C0 mit random(0, 4) je Kaderplatz vor jedem Spiel eines
         // Managervereins (Datei 0x548A8–0x548E7, A093), A838 und der Datumswurf random(0, 3) jeder Nachricht (0x4B2F6, Datei
-        // 0x4B33E) und der Listenwechsel mit n Durchgängen (0x494EF) bestimmen den Zufallsverlauf; unter 1–12 melden sich bei 1, 4 und
-        // 8 zu wenige Spieler (Grenze 3).
+        // 0x4B33E) und der Listenwechsel mit n Durchgängen (0x494EF) bestimmen den Zufallsverlauf.
         var game = TestGames.Create(2);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var twoYears = club.Players.Where(p => p.Role == PlayerRole.Forward).Take(3).ToList();

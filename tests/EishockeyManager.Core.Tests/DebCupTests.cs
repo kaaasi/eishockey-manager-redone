@@ -204,7 +204,7 @@ public class DebCupTests
         // Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Probe setzt gleichbleibende
         // Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze); ein Stadionschaden kann sie sperren
         // (mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt).
-        // Saat 2: Unter 1–12 sperrt nur bei 2, 3, 7, 10 und 11 kein Stadionschaden die Sitzplätze eines Managers.
+        // Bei Saat 2 sperrt kein Stadionschaden die Sitzplätze eines Managers, und keiner spielt im Europapokal (nicht mitgezählt).
         var game = Create(2, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];

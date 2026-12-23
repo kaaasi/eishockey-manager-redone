@@ -200,5 +200,5 @@ public class JugendTeamsTests
     private const string ExpectedActive =
         "0:Schueler:2/11/64;0:Jugend:3/6/63;0:Junioren:2/11/61;1:Schueler:1/11/71;1:Jugend:2/11/71;1:Junioren:2/6/71;2:Schueler:2/2/77;2:Jugend:1/12/79;2:Junioren:1/11/78;3:Schueler:1/11/80;3:Jugend:1/6/82;3:Junioren:1/6/83";
     private const string ExpectedPassive =
-        "0:Schueler:2/2/71;0:Jugend:2/2/67;0:Junioren:2/2/69;1:Schueler:3/2/55;1:Jugend:3/2/54;1:Junioren:2/6/58;2:Schueler:3/6/46;2:Jugend:3/6/47;2:Junioren:3/2/44;3:Schueler:3/6/43;3:Jugend:3/6/43;3:Junioren:3/6/42";
+        "0:Schueler:2/2/71;0:Jugend:2/2/67;0:Junioren:2/2/69;1:Schueler:2/6/62;1:Jugend:3/2/58;1:Junioren:3/2/57;2:Schueler:3/2/53;2:Jugend:3/6/49;2:Junioren:3/6/48;3:Schueler:3/6/42;3:Jugend:3/6/44;3:Junioren:3/6/43";
 }

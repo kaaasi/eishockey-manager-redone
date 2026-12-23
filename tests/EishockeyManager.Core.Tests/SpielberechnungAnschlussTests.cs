@@ -350,10 +350,13 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   unverändert.
     // - Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Vereinssätze in Poolverteilung
     //   und DEB-Pokal, Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), Listenwechsel mit erhaltenem
-    //   Durchgangszähler ([ABWEICHUNG], TransferMarket.ChangeList); anderer Zufallsverlauf ab dem Spielstart. Sollwerte neu, Saat 3; unter 1–12 erfüllen 1, 2, 3, 7, 10 und 11 die Plausibilitätsprüfung passiv und aktiv
-    //   (sonst liegen die Vorlagen über den Spielertoren).
-    [InlineData(false, "B9F1EE3CE157BC8F")]
-    [InlineData(true, "E06F732E272DC64A")]
+    //   Durchgangszähler ([ABWEICHUNG], TransferMarket.ChangeList); anderer Zufallsverlauf ab dem Spielstart. Sollwerte neu,
+    //   Saat 2; unter 1–12 erfüllen 2–5, 11 und 12 die Plausibilitätsprüfung passiv und aktiv (sonst liegen die Vorlagen über den
+    //   Spielertoren).
+    // - Kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9) und Ausländerkennung der Poolplätze (Datei
+    //   0x5B137, 0x5AED6, CupsNational.Foreigners.cs).
+    [InlineData(false, "22C17B5F8F91FC94")]
+    [InlineData(true, "DD8BE3EA28856E80")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -487,9 +490,11 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
-    // - Saisonende je Manager (0x26F20), Poolverteilung des Spielstarts über die Vereinssätze (0x07EF1), Spielplan ohne Züge.
+    // WM-Tag Zug für Zug wie im Mitschnitt TAG07 → AUTO08: Abrechnung von Satz 5 vor dem Spiel (0x544C0), Länder mit gespeichertem
+    // Einsatz und Angriff, Managerwert 0 im Verletzungswurf (Datei 0x38CAD); anderer Zufallsverlauf ab der ersten WM.
+    // Saisonende je Manager (0x26F20), Poolverteilung des Spielstarts über die Vereinssätze (0x07EF1), Spielplan ohne Züge.
     private const string WorldOnlyReference =
-        "WorldChampion=52|500000|WorldChampion=52|-1540684|WorldChampion=54|-4584798|WorldChampion=52|-9291545|WorldChampion=52|-16585123|R9264";
+        "WorldChampion=63|500000|WorldChampion=63|-1531297|WorldChampion=53|-4558336|WorldChampion=63|-9236066|WorldChampion=63|-16480030|R5795";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

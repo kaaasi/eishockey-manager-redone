@@ -107,7 +107,7 @@ public class SlotPoolValuesMultiSeasonTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var database = ClubDatabase.Parse(raw);
-        // Saat 2: Der Zufallsverlauf hängt an vielen Quellen: Verletzung außerhalb des Spiels und Alterung verlorener Pool-Spieler
+        // Saat 7: Der Zufallsverlauf hängt an vielen Quellen: Verletzung außerhalb des Spiels und Alterung verlorener Pool-Spieler
         // (A864/A391), Markt-Takt (A829, Datei 0x07215), Baufirmen (A512/A526: 11 Würfe je Manager und Tag, Datei 0x3ED19–0x3ED48,
         // Sommerpause je Manager verschränkt), Torwürfe der Poolspieler mit dem gewürfelten Rollenwert (Datei 0x5077–0x52CB),
         // Stadionschäden (0x3CFA0, Datei 0x3D330), Minutenrechnung der Liga-, Pokal-, Play-off- und WM-Termine (0x37A62, Datei
@@ -119,8 +119,8 @@ public class SlotPoolValuesMultiSeasonTests
         // Spielerart (Datei 0x42D55–0x42E22), die Verlängerung der Play-offs ohne Verletzungswurf (Datei
         // 0x32AB6–0x32AC9) und das Saisonende je Manager (0x26F20). Die Probe braucht eine Saat, bei
         // der der passive Manager nach vier Wechseln noch einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist
-        // (Vorbedingung). Unter 1–12 erfüllen 2, 5, 6 und 12 sie passiv und aktiv. Die Probe hängt an der Saat.
-        var game = OriginalExportTests.NewGameForExport(database, 2);
+        // (Vorbedingung). Unter 1–12 erfüllen 7–10 sie passiv und aktiv. Die Probe hängt an der Saat.
+        var game = OriginalExportTests.NewGameForExport(database, 7);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Contains(club.Players, p => p.PoolCondition is not null || p.PoolTechnique is not null);
