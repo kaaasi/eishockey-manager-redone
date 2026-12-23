@@ -9,7 +9,8 @@ namespace EishockeyManager.Core;
 /// Nur Plätze mit Besitzer 6, deren Verein (+0x1D) kein Managerverein ist (Datei 0x5AD22–0x5AD6E). Je Platz bis zum ersten gültigen Namen:
 /// <list type="number">
 /// <item>Vereinssatz c = random(lo, hi) (Datei 0x5AD9B); der Satz Deutschlands (DGROUP 0x6AC) wird ohne Bundestrainer
-///   (Vereinsfeld +0x16 = 0) sofort neu gezogen (Datei 0x5ADA5–0x5ADC0). Das Amt endet vorher (Datei 0x5580E), also immer.</item>
+///   (Vereinsfeld +0x16 = 0) sofort neu gezogen (Datei 0x5ADA5–0x5ADC0). Das Amt endet vorher (Datei 0x5580E), also immer.
+///   0x5AA34 sucht den Kader über den Namen des Satzes (<see cref="NameSource"/>).</item>
 /// <item>Kaderplatz s = random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (Datei 0x5ADDD–0x5AE07).</item>
 /// <item>Leerer Name → neuer Versuch. Gleicher Name an einem Platz j derselben Art → neuer Versuch, außer der Platz ist frei und
 ///   liegt nicht vor dem eigenen (Datei 0x5AE90–0x5AEB3): Er wird danach selbst umbenannt.</item>
@@ -45,7 +46,8 @@ public sealed partial class TransferMarket
 
         void DrawNames(int start, int end, int defenders, int forwards, IReadOnlyList<int> records, int firstRecord)
         {
-            var possible = names.Where(kv => records.Contains(kv.Key.Club) && kv.Key.Club != NationalTeams.Germany && !blocked.Contains(kv.Value))
+            var sources = records.Where(c => c != NationalTeams.Germany).Select(c => NameSource(game, c)).ToHashSet();
+            var possible = names.Where(kv => sources.Contains(kv.Key.Club) && !blocked.Contains(kv.Value))
                 .Select(kv => kv.Value).ToHashSet(StringComparer.Ordinal);
             var role = 0;
             for (var i = start; i < end; i++)
@@ -72,7 +74,7 @@ public sealed partial class TransferMarket
                     do
                         record = TransferRules.Random16(random, firstRecord, firstRecord + records.Count - 1) - firstRecord;
                     while (records[record] == NationalTeams.Germany);
-                    var name = NameAt(names, blocked, records[record], DrawNameSlot(role, random));
+                    var name = NameAt(names, blocked, NameSource(game, records[record]), DrawNameSlot(role, random));
                     if (name is null || taken.Contains(name))
                         continue;
                     current[i - 1] = name;
@@ -82,6 +84,15 @@ public sealed partial class TransferMarket
             }
         }
     }
+
+    /// <summary>
+    /// Verein, aus dessen Datenbankkader ein Vereinssatz seine Namen bekommt. [ORIGINAL] 0x5AA34 sucht den Kader über den Namen des
+    /// Satzes. Im Modus „nur Weltkugel“ heißt der Satz des Managervereins „DEUTSCHLAND“ (TAG07.HOK Datei 0x1B40, Satz 11), seine Namen
+    /// kommen also aus dem Kader Deutschlands (TAG06 → TAG07, Zug Nr 11762: Satz 11, Platz 0, „H. DE RAAF“ an Poolplatz 5); +0x1D ist
+    /// weiter der Satz des Managervereins.
+    /// </summary>
+    private static int NameSource(GameState game, int club) =>
+        game.WorldOnly && IsManaged(game, game.Clubs[club]) ? NationalTeams.Germany : club;
 
     /// <summary>
     /// [REMAKE] Setzt die gezogenen Namen in Spieler um. Steht der Name in einem Computerkader, tauschen Pool und Kader innerhalb
