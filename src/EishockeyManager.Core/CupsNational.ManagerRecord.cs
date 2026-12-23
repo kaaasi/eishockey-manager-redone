@@ -9,9 +9,8 @@ namespace EishockeyManager.Core;
 ///   Unterzahl schreibt die Minutenrechnung in den Satz 0x94AC + 0x1AF · Vereinsfeld 0x16 (<c>docs/spielberechnung.md</c> §18),
 ///   für das Land also in DGROUP 0x97D2 + 5 · 0x1AF = Satz des Bundestrainers. Der Satz 5 hat dieselbe Form wie die Sätze der
 ///   Vereinsmanager (<see cref="Manager.PowerPlayCounts"/>).</item>
-/// <item>[ORIGINAL] Der Managerwert DGROUP 0x974B + 5 · 0x1AF entsteht wie bei den Vereinsmanagern in 0x952C mit Manager 5
-///   (Tageslauf Datei 0x54F9C–0x54FBF, an WM-Tagen nach dem Menü Datei 0x555D6) aus der Aufstellung des Bundestrainers
-///   (<see cref="MatchEngine.ManagedTeamValues"/>); die Verletzungen im Spiel 0x38B8F lesen ihn für Satz 5, solange der Verein
+/// <item>[ORIGINAL] Den Managerwert DGROUP 0x974B + 5 · 0x1AF schreibt niemand (0x952C mit Manager 5 nur mit Schalter 0, Datei 0x09672;
+///   <see cref="MatchEngine.NationalManagerValue"/>), er bleibt 0; die Verletzungen im Spiel 0x38B8F lesen ihn für Satz 5, solange der Verein
 ///   des Bundestrainers DGROUP 0x9EDA ≤ 0x3F ist (Datei 0x38BE3–0x38BF0) – also mit Amt (Land 54), ohne Amt steht dort 0xFD
 ///   (Datei 0x5580E).</item>
 /// <item>[ORIGINAL] Das Original leert den Satz 5 weder bei der Ernennung noch beim Saisonwechsel: FILE19 <c>1,0,0,1,3,5</c> →

@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(74, SaveGame.SchemaVersion);
+        Assert.Equal(75, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -106,7 +106,8 @@ public class SaveGameTests
     //    _autoLineupResidue, _autoLineupResidueAt, _lineResidue, _importedHighscoreKey, _debCupReachedResidue,
     //    _debCupRoundAtImport, _debCupReachedSeason (965B+0xE6); Player.PlayoffGames (Pool +0x1C ohne Play-offs/Aufstiegsrunde).
     // 74 Message.DateBack (Datumswurf random(0, 3) der Nachricht, 0x4B2F6).
-    private const string ExpectedSchemaFingerprint = "B3BD5B16A71DA261";
+    // 75 GameState._foreignNames (Ausländernamen der Datenbank für Pool +0x13 am Saisonwechsel, 0x5ACA0).
+    private const string ExpectedSchemaFingerprint = "8CD9E589784901DB";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

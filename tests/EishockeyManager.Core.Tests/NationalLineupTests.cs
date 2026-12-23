@@ -204,7 +204,7 @@ public class NationalLineupTests
     /// <summary>
     /// Abnahme (4): Mehrsaisonprobe Modus 1 („nur Weltkugel“), 4 Saisonwechsel, passiver und aktiver Bundestrainer.
     /// Der aktive stellt jede Saison selbst auf (schwächster Torhüter, Reihe 4 besetzt, Taktik geändert): Länderspiele
-    /// zählen nur für seine Reihen 1–3 und den Torhüter; zum Saisonwechsel endet das Amt samt Aufstellung.
+    /// zählen für den ganzen Kader; zum Saisonwechsel endet das Amt samt Aufstellung.
     /// A408: Saat 21 – Schritt (c) trainiert Satz 0 auch im
     /// Modus 1 und zieht dafür aus dem gemeinsamen Strom; bei Saat 19 ergibt die geänderte Aufstellung in einer Saison zufällig
     /// dieselbe Stärke wie die Automatik (207), die Probe hängt an der Saat. Saaten 11, 13, 17, 21, 23, 29 treffen nicht. Mit allen
@@ -256,20 +256,16 @@ public class NationalLineupTests
             Assert.Same(coach, game.NationalCoach);
             if (caps is not null)
             {
+                // [ORIGINAL] Datei 0x8676–0x8737: Jeder WM-Termin zählt für alle Plätze des Satzes 5, auch ohne Aufstellung.
+                Assert.Equal(NationalCoach.MaxSquad, caps.Count);
+                var dates = WorldCup.GroupDates + 3;
+                Assert.All(caps, c => Assert.Equal(c.Value + dates, c.Key.Caps));
                 // A424: [ORIGINAL] Spieler des Bundestrainers verletzen sich im Spiel (0x38B8F mit Satz 5); ein
-                // Verletzter fällt aus der Aufstellung des Spiels (Lineup) und zählt danach keine Länderspiele mehr.
+                // Verletzter fällt aus der Aufstellung des Spiels (Lineup).
                 var formation = coach.Rows.Where(p => coach.Formation.FindSlot(p) is { } slot
                     && (slot.Role == PlayerRole.Goalkeeper || slot.Block < NationalCoach.Lines)).ToHashSet(); // Reihen 1–3 und Torhüter
-                var playing = coach.Lineup().Players.ToHashSet();
                 Assert.Equal(16, formation.Count);
-                Assert.Equal(formation.Count(p => p.Available), playing.Count);
-                foreach (var (p, before) in caps)
-                    if (playing.Contains(p))
-                        Assert.True(p.Caps > before, $"{p.Name}: keine Länderspiele gezählt");
-                    else if (formation.Contains(p))
-                        Assert.True(p.Caps >= before, p.Name);
-                    else
-                        Assert.Equal(before, p.Caps);
+                Assert.Equal(formation.Count(p => p.Available), coach.Lineup().Players.Count());
             }
             Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
             account.SeasonEnd();

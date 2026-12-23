@@ -50,17 +50,17 @@ public class ReDResteTurnManagerTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Den Wert von Satz 5 rechnet der Tageslauf mit 0x952C(5, 0), solange ein Bundestrainer ernannt ist (Datei
-    /// 0x54D76–0x54DAA; <c>a912_verletzungsmerker.py</c> Abschnitt 2: [0, 5] bei 0x9EDA = 0x3C, [0] bei 0x40). Die
-    /// Verletzungsprüfung 0x38B8F liest ihn über [0xA70E] (Datei 0x38C1C–0x38C2E). Rot vorher: 0.
+    /// [ORIGINAL] Der Tageslauf rechnet Satz 5 zwar mit 0x952C(5, 0) (Datei 0x54D76–0x54DAA), Schalter 0 überspringt aber das Schreiben
+    /// des Managerwerts (Datei 0x09672–0x09676): Managersatz 5 +0xF0 ist an allen Originalständen 0, auch mitten in der WM. Die
+    /// Verletzungsprüfung 0x38B8F liest ihn über [0xA70E] (Datei 0x38C1C–0x38C2E), der Verletzungswurf ebenso (Mitschnitt TAG07 →
+    /// AUTO08, random(0, 1400)).
     /// </summary>
     [Fact]
-    public void A912_ManagerValueOfRecordFive_IsNationalCoachValue()
+    public void A912_ManagerValueOfRecordFive_StaysZero()
     {
         var (game, _, register) = NationTeam(appoint: true);
-        var expected = MatchEngine.NationalManagerValue(MatchEngine.NationalSquad(game, game.NationalCoach!));
-        Assert.NotEqual(0, expected);
-        Assert.Equal(expected, register.ManagerValue(NationalCoach.ManagerRecord));
+        Assert.NotEqual(0, MatchEngine.ManagedTeamValues(MatchEngine.NationalSquad(game, game.NationalCoach!)).ManagerValue);
+        Assert.Equal(0, register.ManagerValue(NationalCoach.ManagerRecord));
 
         var (_, _, without) = NationTeam(appoint: false);
         Assert.Equal(0, without.ManagerValue(NationalCoach.ManagerRecord));

@@ -80,13 +80,12 @@ public static partial class MatchEngine
 
     /// <summary>
     /// [ORIGINAL] DGROUP 0x974B + 0x1AF · m aus 0x952C (wie der Wert der Strafen, <see cref="LiveTeamOf"/>); ohne Satz 0 (A082).
-    /// A912: Satz 5 = Wert des Bundestrainers (0x952C(5, 0) im Tageslauf, Datei 0x54D76–0x54DAA;
-    /// <see cref="NationalManagerValue"/>), ohne Bundestrainer 0.
+    /// A912: Satz 5 immer 0 (0x952C(5, 0) im Tageslauf, Datei 0x54D76–0x54DAA, schreibt ihn nicht; <see cref="NationalManagerValue"/>).
     /// </summary>
     private static int StoredManagerValue(GameState game, int manager)
     {
         if (manager == NationalCoach.ManagerRecord)
-            return game.NationalCoach is { } coach ? NationalManagerValue(NationalSquad(game, coach)) : 0;
+            return NationalManagerValue;
         if (manager < 0 || manager >= game.Managers.Count)
             return 0;
         var club = game.Clubs.FirstOrDefault(c => c.Index == game.Managers[manager].ClubIndex);

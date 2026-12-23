@@ -164,24 +164,24 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Kandidaten für den WM-Kader mit ihrem Verein, in der Reihenfolge der Liste „Spieler in WM-Kader“.
+    /// Zeilen der Liste „Spieler in WM-Kader“ mit ihrem Verein, samt Ausländern.
     /// <list type="bullet">
     /// <item>A020: [ORIGINAL] Die Liste läuft über die Poolplätze 1 … 0xB3 (Datei 0x3C5C9–0x3C5D0, Seiten zu
-    ///   15 Zeilen ab Datei 0x3C826) in Poolfolge und zeigt Name, Verein Pool +0x1D und die Grundstärken Pool +0x15–0x17 (Datei
-    ///   0x3C6DC/0x3C71F/0x3C762); „auto“ durchsucht dieselben Plätze (Datei 0x3CC01). Pool +0x13 ≠ 0 (Ausländer; FILE05 DOROCHIN,
-    ///   CHAIDAROV, FILE18 BIAKIN, GARDNER) steht in Farbe 3 und lässt sich nicht aufnehmen (Datei 0x3C952–0x3C95A geht in den
-    ///   Zweig „herausnehmen“, der in Satz 5 nichts findet). Die Poolplätze sind die Kader der Manager, der Markt und die
+    ///   15 Zeilen ab Datei 0x3C826) in Poolfolge. Pool +0x13 ≠ 0 (Ausländer; FILE05 DOROCHIN, CHAIDAROV) steht in Farbe 3 und lässt sich
+    ///   nicht aufnehmen (Datei 0x3C952–0x3C95A geht in den Zweig „herausnehmen“, der in Satz 5 nichts findet; Bild
+    ///   <c>wmkader_vorher</c> zu TAG07: FÜRBACHER, Poolplatz 4). Die Poolplätze sind die Kader der Manager, der Markt und die
     ///   Poolspieler der Computervereine – die übrigen Spieler der Computerkader führt nur das Remake (Kader vollständig) und
-    ///   bietet sie deshalb nicht an.</item>
+    ///   bietet sie deshalb nicht an. Die Plätze 0xB4 … 199 (Nationalspieler) fehlen, auch wenn der Spieler im Kader eines Managers steht
+    ///   (FILE77 ZALAPSKI, Poolplatz 189).</item>
     /// <item>[REMAKE] Ohne Pool (Spielstände ohne <see cref="TransferMarket.Pool"/>, Proben) alle deutschen Spieler
     ///   der Ligavereine und des Markts nach Kondition + Technik + Form. Spieler eines Managerkaders ohne Poolplatz (neues Spiel
     ///   „nur Weltkugel“, <see cref="TransferMarket.SeatManagerSquads"/>) stehen hinter den Poolplätzen, in Kaderfolge.</item>
     /// </list>
     /// </summary>
-    public IReadOnlyList<NationalSquadMember> NationalCandidates()
+    public IReadOnlyList<NationalSquadMember> NationalSquadList()
     {
         if (TransferMarket.Pool.Count > 0)
-            return PoolNationalCandidates();
+            return PoolSquadList();
         var list = new List<NationalSquadMember>();
         foreach (var club in Clubs)
             if (club.League is not null)
@@ -195,19 +195,29 @@ public sealed partial class GameState
             .ThenBy(c => c.Player.Name, StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>Kandidaten aus dem Pool (A020, siehe <see cref="NationalCandidates"/>).</summary>
-    private List<NationalSquadMember> PoolNationalCandidates()
+    /// <summary>
+    /// Kandidaten für den WM-Kader: die Liste (<see cref="NationalSquadList"/>) ohne Ausländer. [ORIGINAL] „auto“ durchsucht dieselben
+    /// Poolplätze 1 … 0xB3 (Datei 0x3CCDB) und überspringt Pool +0x13 ≠ 0 (Datei 0x3CC81).
+    /// </summary>
+    public IReadOnlyList<NationalSquadMember> NationalCandidates() =>
+        NationalSquadList().Where(c => !c.Player.IsForeigner).ToList();
+
+    /// <summary>Liste aus dem Pool (A020, siehe <see cref="NationalSquadList"/>).</summary>
+    private List<NationalSquadMember> PoolSquadList()
     {
         var last = TransferMarket.PoolLayout.LeagueLast;
         var list = new List<NationalSquadMember>();
         var seen = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last).OrderBy(s => s.Index))
-            if (!slot.Player.IsForeigner && seen.Add(slot.Player))
+        foreach (var slot in TransferMarket.Pool.Where(s => s.Index >= 1).OrderBy(s => s.Index))
+            // Auch die Plätze hinter 0xB3 gelten als gesehen: Ihr Spieler steht im Managerkader, aber nicht in der Liste.
+            if (seen.Add(slot.Player) && slot.Index <= last)
                 list.Add(new NationalSquadMember(slot.Player, (uint)slot.Club < (uint)Clubs.Count ? slot.Club : NationalTeams.Germany));
+        // Ein vom Markt geliehener Spieler steht einmal in der Liste, mit seinem Poolsatz (FILE41 VALLIERE, Poolplatz 179; PoolIndices).
+        Dictionary<Player, int>? indices = null;
         foreach (var manager in Managers)
             if ((uint)manager.ClubIndex < (uint)Clubs.Count && Clubs[manager.ClubIndex] is { } club)
                 foreach (var p in club.Players)
-                    if (!p.IsForeigner && seen.Add(p))
+                    if (seen.Add(p) && !(indices ??= PoolIndices()).ContainsKey(p))
                         list.Add(new NationalSquadMember(p, club.Index));
         return list;
     }
@@ -218,8 +228,18 @@ public sealed partial class GameState
     /// <see cref="Player.PoolForm"/>). Beleg AUTO08 (<c>verlauf/file80-weltkugel/zweite-saison/auto</c>): alle 29 Plätze in der Folge
     /// der Poolsummen, z. B. R.SCHNEIDER mit 225 auf Platz 21 (Summe seines Kaderplatzes: 218).
     /// </summary>
-    internal static int NationalCandidateSum(Player p) =>
-        p.PoolStrengths.Condition + p.PoolStrengths.Technique + (p.PoolForm ?? p.Form);
+    internal static int NationalCandidateSum(Player p)
+    {
+        var (condition, technique, form) = NationalListValues(p);
+        return condition + technique + form;
+    }
+
+    /// <summary>
+    /// Werte KO, TE, FO der Liste „Spieler in WM-Kader“: Grundstärken des Pools +0x15–0x17 (Datei 0x3C6DC, 0x3C71F, 0x3C762), auch bei
+    /// Spielern eines Managerkaders und bei Nominierten.
+    /// </summary>
+    public static (int Condition, int Technique, int Form) NationalListValues(Player p) =>
+        (p.PoolStrengths.Condition, p.PoolStrengths.Technique, p.PoolForm ?? p.Form);
 
     /// <summary>
     /// Klick auf einen Spieler in „Spieler in WM-Kader“ (Datei 0x3C928): Kaderspieler werden entlassen, andere Spieler
@@ -244,11 +264,13 @@ public sealed partial class GameState
             coach.Remove(player);
             return NominationResult.Removed;
         }
+        if (player.IsForeigner)
+            return NominationResult.Foreigner;
         if (coach.Squad.Count >= NationalCoach.MaxSquad)
             return NominationResult.SquadFull;
         var club = NationalCandidates().FirstOrDefault(c => c.Player == player)
             ?? throw new ArgumentException("Spieler steht nicht zur Auswahl.", nameof(player));
-        coach.Add(player, club.Club, NewNationalSlot(player)); // A412: eigener Kaderplatz im Satz 5
+        coach.Add(player, club.Club, NewNationalSlot(player, club.Club)); // A412: eigener Kaderplatz im Satz 5
         return NominationResult.Added;
     }
 
@@ -277,7 +299,7 @@ public sealed partial class GameState
             foreach (var c in candidates.Where(c => c.Player.Role == roles[r])
                          .OrderByDescending(c => NationalCandidateSum(c.Player)) // stabil: Poolfolge bei Gleichstand
                          .Take(NationalCoach.AutoSquad[r]))
-                coach.Add(c.Player, c.Club, NewNationalSlot(c.Player));
+                coach.Add(c.Player, c.Club, NewNationalSlot(c.Player, c.Club));
     }
 
     /// <summary>
@@ -308,7 +330,7 @@ public sealed partial class GameState
         // Reihenfolge der Zufallszahlen wie im Original: x vor dem Spiel, Bonus danach.
         var xRoll = random.Next(0, 51);
         var (homeClub, awayClub) = home ? (coach.Nation, opponent) : (opponent, coach.Nation);
-        var lineup = coach.Lineup();
+        CountNationalCaps();
         // A008/A110: [ORIGINAL] Spielberechnung des Originals mit Wettbewerbscode 0xD
         // (Datei 0x30365 → 0x36B5D): wie das WM-Gruppenspiel ohne K.-o. (Unentschieden möglich, keine Verlängerung), aber
         // ohne WM-Regeln (DGROUP 0x12B = 0) – siehe MatchCompetition.Friendly.
@@ -325,8 +347,6 @@ public sealed partial class GameState
             // Belastungszüge des Spiels (0x8C53) bleiben deshalb nicht stehen: DOSBox FILE18 → FILE19 alle 29 Plätze +0x13 = 70.
             member.Player.Strain = NationalCoach.FriendlyEnergy;
         }
-        foreach (var p in lineup.Players)
-            coach.CountCap(p);
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
         FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (GameState.WorldCupRow.cs)
         EnterNationalResult(homeClub, awayClub, hg, ag, NationalMatchKind.Friendly); // 0x50283, Code 0xD (Datei 0x303BA)
@@ -352,13 +372,13 @@ public sealed partial class GameState
         WatchMode = Clubs[club].WatchMode,
     };
 
-    /// <summary>WM-Spiel des Bundestrainers: Länderspiele für die Aufstellung zählen.</summary>
-    internal void CountCaps(IEnumerable<KnockoutMatch> matches)
+    /// <summary>
+    /// Beginn eines WM-Termins oder Freundschaftsspiels: Länderspiele des WM-Kaders zählen (<see cref="Core.NationalCoach.CountCaps"/>), auch
+    /// wenn das eigene Land an dem Termin nicht spielt.
+    /// </summary>
+    internal void CountNationalCaps()
     {
-        if (NationalCoach is not { } coach || !matches.Any(m => m.Home == coach.Nation || m.Away == coach.Nation))
-            return;
-        foreach (var p in coach.Lineup().Players)
-            coach.CountCap(p);
+        NationalCoach?.CountCaps();
     }
 
     /// <summary>

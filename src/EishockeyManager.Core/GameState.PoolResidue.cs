@@ -4,7 +4,8 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Bytes der Poolsätze far:8253 (33 Byte je Platz), die das Remake nicht führt, aus dem zuletzt importierten Original-Stand: Reste
-/// eines früheren Namens hinter dem Nullbyte (+0x00–0x11), Ausländerkennung (+0x13) und Zähler +0x19.
+/// eines früheren Namens hinter dem Nullbyte (+0x00–0x11) und Satz 0. Ausländerkennung (+0x13) und Länderspiele (+0x19) führt der
+/// Spieler (<see cref="Player.IsForeigner"/>, <see cref="Player.Caps"/>); der Export schreibt sie von dort.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -12,18 +13,9 @@ namespace EishockeyManager.Core;
 ///   früheren Namen stehen (TAG01 Pool 31 und 110, FILE10, FILE12–FILE14). Der Export schreibt den Namen und dahinter den Rest des
 ///   importierten Satzes – das ist das Kopieren über den gelesenen Satz. [APPROX] Benennt das Remake einen Platz mehrmals um, steht
 ///   dahinter weiter der gelesene Rest, nicht der des Zwischennamens.</item>
-/// <item>[ORIGINAL] +0x13 Ausländerkennung: Leser nur die Farbe der Kandidatenliste des Bundestrainers (Datei 0x3C603: ≠ 0 →
-///   Farbe 3). Die Datenbank führt je Spieler Name[19] und das Ausländer-Byte (Vereinsdatenbank 0x04AE); ein aus der Datenbank kopierter
-///   Satz trägt das Byte auf +0x13. Belegt: FILE01 nur die Ausländer des Managerkaders (Pool 102, 106), freie Poolplätze mit
-///   Ausländernamen 0 (Pool 110, 130, 146 …). Kein direkter Schreiber im Spielcode; im Verlauf FILE52 Tag 1–8 nie geschrieben
-///   (<c>docs/analyse/dosbox-debug.md</c> §4, 8253[3]+13). [APPROX] Remake-eigene Stände schreiben 0 (Kopie beim Spielstart nicht
-///   nachgebaut).</item>
 /// <item>Satz 0 ganz: [ORIGINAL] Das Spiel schreibt Tore eines Platzes ohne Spieler dem Poolindex 0 gut (TAG03–TAG08
 ///   +0x1B = 2, FILE36–FILE46): Tore des Vereinssatzes 0 auf dem ersten freien Managersatz (<see cref="CountVacantGoal"/>). Der
 ///   Export schreibt den gelesenen und so fortgezählten Satz.</item>
-/// <item>[ORIGINAL] +0x19: Zähler der Nationalspieler (FILE19 1, FILE20 8 bei den 29 Nominierten); auf 0 gesetzt, wenn ein Platz
-///   einen neuen Spieler bekommt (Datei 0x279AE Saisonende, 0x5B096 Poolaufbau). [APPROX] Das Remake zählt ihn nicht und setzt ihn
-///   bei einem neuen Spieler des Platzes nicht zurück; der Export schreibt den gelesenen Wert.</item>
 /// </list>
 /// </remarks>
 public sealed partial class GameState
@@ -61,8 +53,6 @@ public sealed partial class GameState
             var end = e[..0x12].IndexOf((byte)0);
             for (var b = end + 1; end >= 0 && b < 0x12; b++)
                 e[b] = _poolResidue[i, b];
-            e[0x13] = _poolResidue[i, 0x13];
-            e[0x19] = _poolResidue[i, 0x19];
         }
     }
 }

@@ -70,7 +70,7 @@ WM-Modus, Saisonende). Pfade relativ zu `src/EishockeyManager.`.
 | H-D10 | 33 | Torhüter nach 400 Minuten | Liste ab 399, Sortierung ab 400 Minuten | `Core/StatisticsPlayers.cs:57-60` (0x263FD, 0x25FC7) |
 | H-D11 | 34 | WM-Statistik: linke Spalte Durchschnitt | Punktsumme Σ(9 − Platz) | `Core/CupsNational.WorldCupHistory.cs:35-41` (0x3B216) |
 | H-D14 | 36–37 | WM-Endrunde: Halbfinale Sieger 1–3/2–4, Platzierungsspiele wie gedruckt (in sich widersprüchlich) | HF Sieger VF1–VF2 und VF3–VF4; Spiele um 5.–8. und Finale/Platz 3 nach Termin 8 | `Core/CupsWorld.cs:47-52`, `:72-80` (0x30F8B) |
-| H-D19 | 46 | WM-Transfer: Ausländer hellblau, nicht einsetzbar | Ausländer stehen nicht in der Liste | `Core/CupsNational.cs:69-70` (0x3C5C9) |
+| H-D19 | 46 | WM-Transfer: Ausländer hellblau, nicht einsetzbar | kein Widerspruch: Zeile in Farbe 3, Klick ohne Wirkung | `UI/Screens/Competitions/NationalSquadScreen.cs` (0x3C603, 0x3C952) |
 
 Zum Saisonende-Symbol „Opa“ (S. 49, Ausscheiden wegen Alter oder Invalidität) kennt die belegte Symbolfolge von em.exe kein
 Gegenstück (`docs/reverse-engineering.md`, Saisonende-Symbole 0x06CA6) – ebenfalls kein Auftrag.

@@ -351,13 +351,18 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), Sturm mit vier Feldspielern Überzahl ohne Zuschlag (Datei
     //   0x098A3); anderer Zufallsverlauf ab dem ersten Listenwechsel. Sollwerte neu und Saat 3 statt 1: bei 1 liegen die Vorlagen
     //   im passiven Lauf über den Spielertoren; unter 1–8 erfüllen 2, 3, 5, 6 und 8 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "32001CFC8E8CED54")]
-    [InlineData(true, "B5D8A9268B32CDB8")]
+    // - Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.Foreigners.cs): nur Player.IsForeigner anders.
+    // - Kein Verletzungswurf in der Verlängerung der Play-offs (0x32AA3 löscht DGROUP 0xA729 + m, Datei 0x32AB6–0x32AC9); anderer
+    //   Zufallsverlauf ab der ersten Verlängerung eines Managervereins, ohne die Regel unverändert.
+    //   Saat 2 statt 3: bei 3 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–8 erfüllen 2, 5 und 8 die
+    //   Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "2AC98F6ED780F67E")]
+    [InlineData(true, "D9C8091CA16CF108")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 3);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
         var season = game.Season;
         var seasons = new List<string>();
         var print = RngTwinProbeTests.Run(game, active,
@@ -475,8 +480,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), Zusatzwurf der ersten WM-Paarung je
     // K.-o.-Termin, Bieter aus 0x059B8 als Satznummer mit dem Pooleintrag des Markt-Platzes (Datei 0x0735D–0x07364); anderer
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
+    // WM-Tag Zug für Zug wie im Mitschnitt TAG07 → AUTO08: Abrechnung von Satz 5 vor dem Spiel (0x544C0), Länder mit gespeichertem
+    // Einsatz und Angriff, Managerwert 0 im Verletzungswurf (Datei 0x38CAD); anderer Zufallsverlauf ab der ersten WM.
     private const string WorldOnlyReference =
-        "WorldChampion=52|500000|WorldChampion=54|-1540684|WorldChampion=63|-4582105|WorldChampion=63|-9299017|WorldChampion=54|-16604138|R5178";
+        "WorldChampion=63|500000|WorldChampion=54|-1540299|WorldChampion=58|-4581522|WorldChampion=63|-9297733|WorldChampion=54|-16607331|R16035";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

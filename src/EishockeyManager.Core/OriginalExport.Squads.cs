@@ -10,11 +10,12 @@ public sealed partial class GameState
     /// <list type="bullet">
     /// <item>[ORIGINAL] Pool +0x00 Name, +0x12 Talent, +0x14 Alter, +0x15–0x17 Grundwerte, +0x18 Rollenwert, +0x1A Besitzer (0–3 Manager,
     ///   4 Markt, 6 frei), +0x1D Verein (Satzplatz, 0xFF keiner), +0x1F Vorlagen bzw. beim Torhüter Spielminuten.</item>
+    /// <item>[ORIGINAL] Pool +0x13 Ausländerkennung und +0x19 Länderspiele aus dem Spieler, Umkehrung von <c>ApplyPoolIdentity</c>.</item>
     /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
-    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Pool +0x13, +0x19 und die Bytes
-    ///   hinter dem Namen trägt danach <see cref="WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
+    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Die Bytes hinter dem Namen
+    ///   trägt danach <see cref="WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
     ///   <see cref="WriteMessages"/>.</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
@@ -212,12 +213,14 @@ public sealed partial class GameState
         else
             OriginalSaveWriter.Name(p.Name, 0x12).CopyTo(e);
         e[0x12] = OriginalExport.Byte(p.Talent);
+        e[0x13] = (byte)(p.IsForeigner ? 1 : 0);
         e[0x14] = OriginalExport.Byte(p.Age);
         // [ORIGINAL] Pool +0x15/+0x16 = Poolwerte (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714).
         e[0x15] = OriginalExport.Byte(p.PoolStrengths.Condition);
         e[0x16] = OriginalExport.Byte(p.PoolStrengths.Technique);
         e[0x17] = OriginalExport.Byte(p.PoolForm ?? p.Form); // A066
         e[0x18] = OriginalExport.Byte(p.RoleValue); // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
+        e[0x19] = OriginalExport.Byte(p.Caps);
         e[0x1A] = owner;
         e[0x1D] = (byte)clubSlot;
         BitConverter.GetBytes((ushort)Math.Clamp(p.Role == PlayerRole.Goalkeeper ? p.GoalieMinutes : p.Assists, 0, ushort.MaxValue))

@@ -100,8 +100,10 @@ public class RngTwinProbeTests
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); aktiv ändert auch die Rücksetzung des Durchgangszählers im
     // Listenwechsel (Datei 0x49683–0x496B5) allein den Wert.
-    [InlineData(false, "30101ED90B585268")]
-    [InlineData(true, "8A87ABAC87B5865B")]
+    // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.Foreigners.cs): nur Player.IsForeigner anders, ohne
+    // dieses Feld ist der Abdruck unverändert.
+    [InlineData(false, "36ECDF26562FA342")]
+    [InlineData(true, "46011E5271B447CA")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

@@ -17,7 +17,7 @@ public static partial class MatchEngine
     ///   [ORIGINAL] Managerwert der Strafen (A084): <see cref="NationalPenaltyManagerValue"/>.</item>
     /// <item>[ORIGINAL] Satz des Bundestrainers (Manager 5, A424/A097; <see cref="NationalCoach.ManagerRecord"/>):
     ///   Verletzungen 0x38B8F mit Satz 5 (Datei 0x38BE3–0x38BF0: nur mit Verein DGROUP 0x9EDA ≤ 0x3F, also im Amt; nach den
-    ///   Vereinsmanagern), eigener Managerwert DGROUP 0x974B + 5 · 0x1AF aus 0x952C mit Manager 5 (<see cref="NationalManagerValue"/>)
+    ///   Vereinsmanagern), Managerwert DGROUP 0x974B + 5 · 0x1AF = 0 (<see cref="NationalManagerValue"/>)
     ///   und die Zähler der Über-/Unterzahl im Satz 5 (<see cref="NationalCoach.PowerPlayCounts"/>, Vereinsfeld 0x16 = 6).
     ///   [ORIGINAL] Verletzt wird der Kaderplatz in Satz 5 (DGROUP 0x5DC3 + 5 · 0x618, Datei 0x38D18–0x38D2C), der beim
     /// Saisonwechsel entfällt (Datei 0x557B0; eigener Platz A412).</item>
@@ -44,6 +44,8 @@ public static partial class MatchEngine
             Effort = tactics.EffectiveEffort(0, 0, ownStrength, opponentStrength),
             AttackLevel = tactics.EffectiveAttack(0, 0, ownStrength, opponentStrength),
             Energy = PreparedEnergy,
+            DefenseLine = game.NationFieldTactics(nation).MatchDefenseLine, // 0x2E/0x30 vom letzten Länderspiel
+            AttackLine = game.NationFieldTactics(nation).MatchAttackLine,
             Tactics = managerMatch ? tactics : null,
             Managed = managed,
             LineChange = managed ? tactics.LineChange : null,
@@ -54,7 +56,7 @@ public static partial class MatchEngine
             TacticsStrength = ownStrength,
             TacticsOpponentStrength = opponentStrength,
             FewFitPlayers = managed && coach!.Squad.Count(m => m.Player.Available) < MinimumFitForPenalties,
-            ManagerValue = squadOfManager is null ? 20 : NationalManagerValue(squadOfManager),
+            ManagerValue = squadOfManager is null ? 20 : NationalManagerValue,
             InjuryManager = squadOfManager is null ? null : NationalCoach.ManagerRecord,
             PowerPlayCounts = managed ? coach!.PowerPlayCounts : null,
         };
@@ -65,13 +67,11 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Managerwert des Bundestrainers (A424). [ORIGINAL] 0x952C mit Manager 5 schreibt DGROUP 0x974B + 5 · 0x1AF wie für jeden
-    /// Manager (<see cref="ManagedTeamValues"/>: clamp(d / 5 + 20, 0, 40), bei weniger als neun aufgestellten und eingesetzten
-    /// Kaderplätzen 100, Datei 0x9690–0x96A8). [APPROX] Wie bei den Vereinen aus dem Stand des Spiels gerechnet (zwischen
-    /// Tageslauf und Spiel ändert sich die Aufstellung nicht).
+    /// Managerwert des Bundestrainers (A424), immer 0. [ORIGINAL] DGROUP 0x974B + 5 · 0x1AF schreibt 0x952C nur mit Schalter 1, also im
+    /// Tageslauf der Vereinsmanager (Datei 0x54FBF), nie für Manager 5: Managersatz 5 +0xF0 ist an allen 133 Ständen 0. Der
+    /// Verletzungswurf der WM ist deshalb random(0, 1400) bei Level 2 (Datei 0x38CAD; Mitschnitt TAG07 → AUTO08 Nr 1201).
     /// </summary>
-    public static int NationalManagerValue(LiveSquad squad) =>
-        ManagedTeamValues(squad, nineOrMore: OriginalMinutes.LineupPlayers(squad) >= GameState.MinimumPlayers).ManagerValue;
+    public const int NationalManagerValue = 0;
 
     /// <summary>
     /// Spielvorbereitung 0x8365 eines Länderspiels (A494). [ORIGINAL] Der Spieltagsablauf 0x36B5D ruft
@@ -214,13 +214,16 @@ public static partial class MatchEngine
     /// [ORIGINAL] Das Remake führt (A412) den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
     /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen am Spieler im
     /// Verein/Pool (Poolfeld +0x1F). Torhüterminuten und Gegentore zählt der WM-Lauf nicht (Satz 5 +0x03 und Poolfelder +0x1B/+0x1F
-    /// des Torhüters bleiben, DOSBox-Lauf FILE18 → WM-Tag 1). [APPROX] Das Spielerfeld Tore +0x1B führt das Remake nicht getrennt
-    /// (siehe <c>CreditLineup</c>).
+    /// des Torhüters bleiben, DOSBox-Lauf FILE18 → WM-Tag 1). Das Poolfeld Tore +0x1B sind die Tore des Spielers ohne
+    /// Kaderplatz bei einem Manager; im Managerkader führt es das Remake nicht getrennt (siehe <c>CreditLineup</c>).
     /// Wie jede Abrechnung 0x544C0 begrenzt sie danach die Belastung der Plätze.
     /// </summary>
     /// <param name="countGames">false, wenn die Spiele schon beim Spielbeginn und beim Aufstellen im Spiel gezählt sind (S07 A874,
     /// <c>MatchEngine.LiveCredit.cs</c>).</param>
-    internal static void CreditWorldCupSquad(NationalCoach coach, int side, MatchReport report, bool countGames = true)
+    /// <param name="hasManagerSlot">Steht der Spieler zugleich in einem Managerkader? Dann führt das Remake das Poolfeld +0x1B nicht am
+    /// Spieler (Ligatore des Kaderplatzes), der Export zählt die WM-Tore dazu; sonst sind die Tore des Spielers das Poolfeld.</param>
+    internal static void CreditWorldCupSquad(NationalCoach coach, int side, MatchReport report, bool countGames = true,
+        Func<Player, bool>? hasManagerSlot = null)
     {
         // [ORIGINAL] Kaderplatzschleife Datei 0x548A8–0x549BB über alle Plätze des Satzes 5: Belastung auf 50 … 150 (0x549A2).
         TrainingRules.ClampStrain(coach.Squad.Select(m => m.Player));
@@ -237,6 +240,8 @@ public static partial class MatchEngine
             if (e is { Kind: MatchEventKind.Goal, Player: { } scorer })
             {
                 scorer.CountGoal(CompetitionSlot.League); // Torindex 0 (Datei 0x30EA6): +0x03/+0x22 (Datei 0x542F4–0x54333)
+                if (coach.SourceOf(scorer) is { } source && source != scorer && hasManagerSlot?.Invoke(source) == false)
+                    source.Goals++; // Poolfeld +0x1B (Datei 0x542C1–0x542F0)
                 if (e.Assist is { } assist)
                     coach.SourceOf(assist).Assists++; // Poolfeld +0x1F (Datei 0x5424E–0x5427A)
             }

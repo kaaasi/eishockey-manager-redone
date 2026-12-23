@@ -81,6 +81,7 @@ public sealed partial class GameState
     /// </summary>
     internal void PrepareMatchGate(Club home, Club away, MatchCompetition competition)
     {
+        PrepareNationalGate(home, away, competition); // Satz 5 (MatchEngine.National.Record.cs)
         if (!IsClubManaged(home.Index) && !IsClubManaged(away.Index))
             return;
         var tableMatchDay = PlayedMatchDays + 1;

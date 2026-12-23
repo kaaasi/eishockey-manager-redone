@@ -334,6 +334,8 @@ public class JugendTeamsTests
     // Zufallsverlauf ab der ersten WM bzw. dem ersten Gebot.
     // Neuer Markt-Platz nach Spielerart statt am Listenende (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem ersten
     // Listenwechsel, der eine Liste vorfindet.
+    // WM-Tag mit Abrechnung von Satz 5 vor dem Spiel (0x544C0) und Ländern mit gespeichertem Einsatz und Angriff; anderer
+    // Zufallsverlauf ab der ersten WM mit Bundestrainer, hier nur der passive Lauf.
     private const string ExpectedPassive =
-        "0:Schueler:2/2/73;0:Jugend:2/2/68;0:Junioren:1/6/66;1:Schueler:2/6/57;1:Jugend:2/6/58;1:Junioren:2/2/56;2:Schueler:3/2/47;2:Jugend:3/2/46;2:Junioren:3/2/46;3:Schueler:3/6/42;3:Jugend:3/6/41;3:Junioren:3/6/41";
+        "0:Schueler:2/2/73;0:Jugend:2/2/68;0:Junioren:1/6/66;1:Schueler:2/6/62;1:Jugend:3/2/57;1:Junioren:2/2/52;2:Schueler:3/2/50;2:Jugend:3/6/48;2:Junioren:3/2/45;3:Schueler:3/6/44;3:Jugend:3/6/42;3:Junioren:3/6/42";
 }

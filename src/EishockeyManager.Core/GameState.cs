@@ -7,7 +7,6 @@ public sealed partial class Player
 {
     public required string Name { get; init; }
     public required PlayerRole Role { get; init; }
-    public bool IsForeigner { get; init; }
 }
 
 public sealed partial class Club

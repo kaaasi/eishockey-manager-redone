@@ -31,7 +31,9 @@ public class WeltkugelSatz0KontoTests
     // (Datei 0x555A3 → 0x44E3F). Unter 1–12 liegen nur 4 und 8 außerhalb der Spanne (bei 4 6.533 DM daneben, Spanne 5.616 DM).
     // Die Probe hängt an der Saat.
     [InlineData(7)]
-    [InlineData(3)]
+    // Saat 1 statt 3 mit den Zügen der Abrechnung von Satz 5 je WM-Tag (0x544C0) vor der Wanderung: unter 1–40 liegen 7 außerhalb der
+    // Spanne (3, 8, 9, 19, 26, 34, 39), ohne diese Züge 6; der Betrag folgt allein der Summe der Teamwerte.
+    [InlineData(1)]
     [InlineData(5)] // Saat 77 mit der Verlängerung des Originals (erstes Tor entscheidet) mit 4.800 DM weniger Unterhalt
     public void File92To93_WorldOnly_AccountLikeOriginal(int seed)
     {

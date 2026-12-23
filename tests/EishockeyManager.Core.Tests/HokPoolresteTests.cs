@@ -5,8 +5,8 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Bytes der Pool- und Kaderplätze, die das Remake nicht führt (<c>GameState.PoolResidue.cs</c>, <c>GameState.SquadResidue.cs</c>):
-/// Reste hinter dem Nullbyte des Namens, Ausländerkennung +0x13, Zähler +0x19, Satz 0, Gegentore der Torhüter im Managerkader, freie
-/// Kaderplätze.
+/// Reste hinter dem Nullbyte des Namens, Satz 0, Gegentore der Torhüter im Managerkader, freie Kaderplätze. Dazu Ausländerkennung +0x13
+/// und Länderspiele +0x19 aus dem Spieler.
 /// </summary>
 public sealed class HokPoolresteTests
 {
@@ -81,17 +81,23 @@ public sealed class HokPoolresteTests
         Assert.Equal(29, Enumerable.Range(1, TransferPoolRules.Size - 1).Count(i => OriginalImport.PoolEntry(file20, i)[0x19] != 0));
     }
 
-    /// <summary>Ein Stand des Remakes ohne Import schreibt die Felder wie bisher (0, hinter dem Namen nur die Bytes der Datenbank).</summary>
+    /// <summary>
+    /// Ein neues Spiel ohne Import schreibt Ausländerkennung und Länderspiele aus dem Spieler. [ORIGINAL] Wie FILE01: Kennung nur bei
+    /// Ausländern im Managerkader, Länderspiele überall 0.
+    /// </summary>
     [GameDataFact]
-    public void RemakeStand_WritesNoResidue()
+    public void RemakeStand_WritesForeignersOfSquad()
     {
         var raw = OriginalExportTests.RawDatabase();
         var game = OriginalExportTests.NewGameForExport(ClubDatabase.Parse(raw));
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+        var foreigners = game.TransferMarket.Pool.Where(s => s.Player.IsForeigner).Select(s => s.Index).ToHashSet();
         for (var i = 1; i < TransferPoolRules.Size; i++)
         {
-            Assert.Equal(0, OriginalImport.PoolEntry(exported, i)[0x13]);
-            Assert.Equal(0, OriginalImport.PoolEntry(exported, i)[0x19]);
+            var entry = OriginalImport.PoolEntry(exported, i);
+            Assert.Equal(foreigners.Contains(i) ? 1 : 0, entry[0x13]);
+            Assert.True(entry[0x13] == 0 || entry[0x1A] < 4, $"Pool {i}: Ausländer außerhalb des Managerkaders");
+            Assert.Equal(0, entry[0x19]);
         }
     }
 

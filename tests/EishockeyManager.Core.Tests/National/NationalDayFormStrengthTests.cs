@@ -159,8 +159,8 @@ public class NationalDayFormStrengthTests
     }
 
     /// <summary>
-    /// A424/A097: [ORIGINAL] Das Land des Bundestrainers spielt in der Managerpaarung mit Satz 5: Verletzungen (Satz 5), eigener
-    /// Managerwert aus 0x952C und Zähler der Über-/Unterzahl im Satz des Bundestrainers. Vorher rot: Managerwert 20, kein
+    /// A424/A097: [ORIGINAL] Das Land des Bundestrainers spielt in der Managerpaarung mit Satz 5: Verletzungen (Satz 5),
+    /// Managerwert 0 (0x952C schreibt ihn für Manager 5 nie, Datei 0x09672; Managersatz 5 +0xF0) und Zähler der Über-/Unterzahl im Satz des Bundestrainers. Vorher rot: Managerwert 20, kein
     /// Satz für die Verletzungen, keine Zähler.
     /// </summary>
     [Fact]
@@ -172,8 +172,8 @@ public class NationalDayFormStrengthTests
         Assert.NotNull(team.Squad);
         Assert.Equal(NationalCoach.ManagerRecord, team.InjuryManager);
         Assert.Same(coach.PowerPlayCounts, team.PowerPlayCounts);
-        Assert.Equal(MatchEngine.ManagedTeamValues(team.Squad!).ManagerValue, team.ManagerValue);
-        Assert.NotEqual(100, team.ManagerValue); // „auto“ stellt mehr als neun auf
+        Assert.Equal(0, team.ManagerValue);
+        Assert.NotEqual(0, MatchEngine.ManagedTeamValues(team.Squad!).ManagerValue); // der Kader hätte einen Wert
 
         // Andere Länder und das Land ohne Managerpaarung: ohne Satz.
         var other = MatchEngine.NationalLiveTeam(game, NationalTeams.First, 50, 50, managerMatch: true);

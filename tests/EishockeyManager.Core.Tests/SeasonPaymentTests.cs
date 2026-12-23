@@ -35,7 +35,9 @@ public class SeasonPaymentTests
         // Saaten 4–6: bei Saat 3 zerstören die Stadionschäden (0x3CFA0) die kleinen Teststadien (Kapazität 0); die Probe hängt an der Saat.
         // Saaten 2, 5, 6 statt 4–6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 4 zerstört ein Stadionschaden
         // das Teststadion. Unter 1–6 erfüllen 2, 5, 6 die Vorbedingung.
-        foreach (var seed in new[] { 2, 5, 6 })
+        // Saat 3 statt 5 – kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9), anderer Verlauf; bei 5
+        // zerstört ein Stadionschaden das Teststadion (Kapazität 0 an Tag 163). Unter 1–10 scheitern 1 und 5.
+        foreach (var seed in new[] { 2, 3, 6 })
         {
             var game = TwoBundesligaManagers(seed);
             // Nachfrage liegt sicher über diesen kleinen Kapazitäten: jede Begegnung hat einen bekannten

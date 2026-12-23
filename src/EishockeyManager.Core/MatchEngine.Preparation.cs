@@ -75,8 +75,8 @@ public static partial class MatchEngine
 
     /// <summary>
     /// [ORIGINAL] Vereinsfelder 0x26 und 0x2C (Bits 4–6) bleiben nach dem Spiel stehen (<see cref="Tactics.MatchEffort"/>), ebenso
-    /// die Reihen auf dem Eis 0x2E/0x30 (<see cref="Tactics.MatchDefenseLine"/>). Länder: Einsatz und Angriff im Satz des
-    /// Landes (A494, <see cref="GameState.NationFieldTactics"/>); [APPROX] die Reihen 0x2E/0x30 der Länder führt das Remake nicht.
+    /// die Reihen auf dem Eis 0x2E/0x30 (<see cref="Tactics.MatchDefenseLine"/>) – bei Ländern im Satz des Landes
+    /// (<see cref="GameState.NationFieldTactics"/>).
     /// </summary>
     private static void KeepMatchFields(GameState game, Club club, LiveTeam team)
     {
@@ -85,17 +85,13 @@ public static partial class MatchEngine
         if ((team.Squad ?? team.PenaltySquad) is { } squad)
             foreach (var p in squad.Players)
                 p.Player.RecordMatchSlot(p.Played, p.Energy);
-        if (IsNation(club))
-        {
-            game.NationFieldTactics(club.Index).RecordMatchFields(team.Effort, team.AttackLevel);
-            return;
-        }
-        club.Tactics.RecordMatchFields(team.Effort, team.AttackLevel);
-        club.Tactics.RecordMatchLines(team.DefenseLine, team.AttackLine);
-        club.Tactics.RecordGoaliePulled(team.GoaliePulled); // A838: 0x2C Bit 3 bleibt stehen (Squad.Tactics.GoaliePulled.cs)
+        var tactics = FieldTactics(game, club);
+        tactics.RecordMatchFields(team.Effort, team.AttackLevel);
+        tactics.RecordMatchLines(team.DefenseLine, team.AttackLine);
+        tactics.RecordGoaliePulled(team.GoaliePulled); // A838: 0x2C Bit 3 bleibt stehen (Squad.Tactics.GoaliePulled.cs)
         // [ORIGINAL] 0x2C Bits 0–2 und 7, Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 (Squad.Tactics.MatchEnd.cs); Favorit
         // wie 0x8365 aus den beiden Stärken der Vorbereitung (Datei 0x83D6).
-        club.Tactics.RecordMatchEnd(team.LineMode, team.TacticsStrength >= team.TacticsOpponentStrength, team.OnIceMinutes[0],
+        tactics.RecordMatchEnd(team.LineMode, team.TacticsStrength >= team.TacticsOpponentStrength, team.OnIceMinutes[0],
             team.OnIceMinutes[1], team.Box.Skaters, team.Box.State);
     }
 }

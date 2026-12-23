@@ -127,6 +127,16 @@ public static partial class OriginalMinutes
     public static int LineupPlayers(LiveSquad squad) => squad.Players.Count(p => p.Dressed && p.Position != 0);
 
     /// <summary>
+    /// Prüft 0x38B8F in dieser Minute die Managersätze? [ORIGINAL] 0x38B8F überspringt jeden Satz mit DGROUP 0xA729 + m = 0 (Datei
+    /// 0x38BC3–0x38BCD). Nach Minute 60 eines K.-o.-Termins löscht 0x32AA3 alle sechs Merker (Datei 0x32AB6–0x32AC9) und setzt sie nur
+    /// in der Zeile des DEB-Pokals wieder, für Paarungen mit Gleichstand und zum Zusehen markiertem Verein (Datei 0x32BD1–0x32C69). In
+    /// der Verlängerung von Play-off und WM-Endrunde (Datei 0x32C7F–0x32DDD) verletzt sich also niemand, und es wird nicht gezogen
+    /// (Mitschnitt <c>file80-weltkugel/mitschnitt/tag06</c>, Minuten 61 und 62 des deutschen Spiels).
+    /// </summary>
+    internal static bool InjuriesPossible(MatchRules rules, int minute) =>
+        minute <= 60 || (rules.ManagerMatch && !rules.WorldCup && !rules.Playoff);
+
+    /// <summary>
     /// Verletzungen im Spiel. [ORIGINAL] Datei 0x38B8F, je Minute einer Managerpaarung vor den Torchancen (0x37F06), wenn
     /// einer der beiden Vereine einen Manager hat:
     /// <list type="number">

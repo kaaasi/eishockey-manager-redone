@@ -53,7 +53,6 @@ public sealed partial class GameState
         {
             _vacantNationalTactics ??= Tactics.National();
             ApplyTacticValues(save, _vacantNationalTactics, OriginalImport.NationalRecord);
-            _vacantNationalTactics.ImportAutoLine(nationRecord.Slice(0x26, Tactics.Situations), nationRecord.Slice(0x35, Tactics.Situations));
             return;
         }
         coach.ClearFriendlies();
@@ -118,7 +117,6 @@ public sealed partial class GameState
             if (dressed && !coach.Formation.Contains(player))
                 coach.Dress(player);
         ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
-        coach.Tactics.ImportAutoLine(nationRecord.Slice(0x26, Tactics.Situations), nationRecord.Slice(0x35, Tactics.Situations));
         coach.TakeOverAutoLineup(_nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
         // A494: [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
         // mit Manager 5 aus der Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und
@@ -163,6 +161,27 @@ public sealed partial class GameState
 
 public sealed partial class Tactics
 {
+    /// <summary>
+    /// Felder vom letzten Spiel aus einem Vereinssatz (<paramref name="r"/>, 0x3D Byte), Vereine und Länder:
+    /// <list type="bullet">
+    /// <item>[ORIGINAL] Einsatz +0x26, Angriff +0x2C Bits 4–6 (Schreiber 0x8365, 0x939A, 0x38D96).</item>
+    /// <item>[ORIGINAL] Anzeige „AUTOM.“: Grundwert +0x2D (der Taktikbildschirm holt ihn beim Öffnen nach +0x26 zurück, Datei
+    ///   0x48003, und sichert ihn beim Verlassen, Datei 0x48650), Zuschläge +0x27–0x2B, Angriff +0x35–0x3A (0x8365).</item>
+    /// <item>[ORIGINAL] Reihen auf dem Eis +0x2E/+0x30 (Squad.Tactics.Lines.cs), Torhüter draußen +0x2C Bit 3
+    ///   (Squad.Tactics.GoaliePulled.cs), Modus +0x2C Bits 0–2, Favorit Bit 7, Minuten +0x2F/+0x31, Feldspieler +0x32, Strafbank
+    ///   +0x33 (Squad.Tactics.MatchEnd.cs).</item>
+    /// </list>
+    /// </summary>
+    internal void ImportMatchFields(ReadOnlySpan<byte> r)
+    {
+        RecordMatchFields(r[0x26], (r[0x2C] >> 4) & 7);
+        ReadOnlySpan<byte> shownEffort = [r[0x2D], r[0x27], r[0x28], r[0x29], r[0x2A], r[0x2B]];
+        ImportAutoLine(shownEffort, r.Slice(0x35, Situations));
+        RecordMatchLines(r[0x2E], r[0x30]);
+        RecordGoaliePulled((r[0x2C] & 0x08) != 0);
+        RecordMatchEnd(r[0x2C] & 7, (r[0x2C] & 0x80) != 0, r[0x2F], r[0x31], r[0x32], r[0x33]);
+    }
+
     /// <summary>Anzeige unter „AUTOM.“ (Grundwert und fünf Zuschläge) aus einem Original-Spielstand (Vereinssatz des Landes +0x26 bzw. +0x35).</summary>
     internal void ImportAutoLine(ReadOnlySpan<byte> effort, ReadOnlySpan<byte> attack)
     {

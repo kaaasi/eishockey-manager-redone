@@ -122,7 +122,7 @@ public sealed partial class Player
     /// <summary>Verbleibende Spiele einer Sperre (0 = spielberechtigt).</summary>
     public int SuspendedGames { get; internal set; }
 
-    /// <summary>Länderspiele (Detailansicht „Länderspiele:“).</summary>
+    /// <summary>Länderspiele (Detailansicht „Länderspiele:“, Spalte „Lä-Sp.“). [ORIGINAL] Pool +0x19 (<see cref="NationalCoach.CountCaps"/>).</summary>
     public int Caps { get; internal set; }
 
     /// <summary>

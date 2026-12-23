@@ -11,7 +11,7 @@ namespace EishockeyManager.Core;
 /// Die Länder tragen dort im Modus „nur Weltkugel“ ihre WM-Gruppentabellen samt Bilanz der Gruppe (FILE20, FILE48). Der Import hält die Sätze dieser Vereine
 /// fest (je Verein), der Export schreibt sie unter die Felder, die er selbst führt (Bilanz außer bei den Ländern, Tabellenfeld,
 /// Platzfelder, Strafminuten). [APPROX] Steigt ein Verein im Remake aus den Ligen ab, steht dort der Rest des importierten Stands (bzw. 0), nicht
-/// die Werte seiner letzten Saison; die WM-Gruppentabellen der Länder schreibt das Remake nicht nach.
+/// die Werte seiner letzten Saison. Die laufende WM-Gruppe schreibt <see cref="WorldCup.ExportTables"/> darüber.
 /// </remarks>
 public sealed partial class GameState
 {

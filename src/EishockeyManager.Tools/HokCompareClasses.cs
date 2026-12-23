@@ -121,6 +121,7 @@ public static class HokCompareClasses
             "GameState.OriginalRandom", "OriginalRandom.Rand", "OriginalRandom.LRandom", "BorlandRandom.State", "LRandom.State",
             "GameState._eternal", "GameState._germanyRatings",
             "GameState._managerBalance", "GameState._managerHistory", "GameState._nationalForm", "GameState._nextLeagueSlots",
+            "GameState._foreignNames", // Ausländernamen der Datenbank (CupsNational.Foreigners.cs)
             "GameState._readyManagers", "GameState._seasonEndYouthPending", "GameState._youthOfDayDone",
             "GameState._worldCupRankings",
             "GameState._worldCupLastPenaltyCoachDay", // A498: Merker des Remakes für DGROUP 0xA70E nach den WM-Spielen
@@ -138,7 +139,7 @@ public static class HokCompareClasses
             "TrainingPlan.PriceTierSet", "TrainingPlan._priceTier",
             "Message.Amount", "Message.Borrower", "Message.Contract", "Message.Done",
             "Club.ReferenceRating", "Tactics.Goalie",
-            "Player.Caps", "Player.Id", "Player.SuspendedGames",
+            "Player.Id", "Player.SuspendedGames",
             "PlayerLoan.ContractYears", "PlayerLoan.Insured", "PlayerLoan.MonthlySalary", "PlayerLoan.Origin",
             "PoolDatabaseName.Club", "PoolDatabaseName.Name", "PoolDatabaseName.Slot",
             "TransferBid.Amount", "TransferBid.Buyer", "TransferBid.Listing",
@@ -277,7 +278,7 @@ public static class HokCompareClasses
             "Player.InsurancePremiumThirds", "Player.IsForeigner", "Player.Loan", "Player.MonthlySalaryThirds", "Player.Name",
             "Player.NegotiationLock", "Player.Notice", "Player.NoticeYears", "Player.Number", "Player.OnLoan",
             "Player.PurchasePrice", "Player.Role", "Player._roleValue"); // K11: Pool +0x18, fest am Poolplatz (Datei 0x5B3BB–0x5B49D)
-        Set(Random, "Player.Assists", "Player.ClubGamesCarry", "Player.ClubCupGamesCarry", "Player.ClubEuropeGamesCarry",
+        Set(Random, "Player.Assists", "Player.Caps", "Player.ClubGamesCarry", "Player.ClubCupGamesCarry", "Player.ClubEuropeGamesCarry",
             "Player.ClubGoalsCarry", "Player.ClubCupGoalsCarry", "Player.ClubEuropeGoalsCarry", "Player.CupGames",
             "Player.EuropeGames", "Player.PlayoffGames", "Player.CupGoals", "Player.EuropeGoals", "Player.Games", "Player.GoalieMinutes", "Player.Goals",
             "Player.GoalsAgainst", "Player.InjuredGames", "Player.InjuryKind", "Player.Penalties2", "Player.Penalties5", "Player.PoolForm",

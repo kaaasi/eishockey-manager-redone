@@ -112,8 +112,7 @@ public sealed class WeltkugelZweiteSaisonTests
     /// <summary>
     /// [ORIGINAL] „auto“ nach dem Laden von TAG07 (Datei 0x3CC01, Summe Pool +0x15–0x17) ergibt den WM-Kader von AUTO08: dieselben
     /// Poolplätze in derselben Folge mit den Stärken des Pools (Datei 0x42EC3–0x42F06), auch bei Spielern aus dem Kader von Manager 0,
-    /// deren Kaderplatz vom Pool abweicht. Ausgenommen PURVES (Poolplatz 110): Der Import hält ihn nach dem Namen der Datenbank für
-    /// einen Ausländer, Pool +0x13 ist im Stand 0; das Remake rückt dafür am Ende einen Spieler nach.
+    /// deren Kaderplatz vom Pool abweicht, und mit PURVES (Poolplatz 110): in der Datenbank Ausländer, Pool +0x13 ist im Stand 0.
     /// </summary>
     [GameDataFact]
     public void Auto_KaderWieImOriginal()
@@ -125,8 +124,7 @@ public sealed class WeltkugelZweiteSaisonTests
         const int purves = 110;
         var original = Squad(Read("zweite-saison/auto/AUTO08.HOK"));
         Assert.Contains(original, s => s.Pool == purves);
-        var expected = original.Where(s => s.Pool != purves).ToList();
-        Assert.Equal(expected, Squad(export).Take(expected.Count));
+        Assert.Equal(original, Squad(export));
 
         static List<(int Pool, int Condition, int Technique)> Squad(OriginalSaveGame save) =>
             Enumerable.Range(0, NationalCoach.MaxSquad).Select(i =>

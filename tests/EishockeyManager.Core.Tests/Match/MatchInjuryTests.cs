@@ -277,4 +277,22 @@ public class MatchInjuryTests
         Assert.True(newInjuries > 0, "keine Verletzung");
         Assert.True(healed > 0, "keine Heilung");
     }
+
+    /// <summary>
+    /// [ORIGINAL] Verlängerung eines K.-o.-Termins: 0x32AA3 löscht nach Minute 60 die Merker DGROUP 0xA729 + m (Datei 0x32AB6–0x32AC9) und
+    /// setzt sie nur im DEB-Pokal für eine markierte Paarung wieder (Datei 0x32C32, 0x32C69). Emulation:
+    /// <c>tools/reverse-engineering/abweichungen/verletzung_verlaengerung.py</c>.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false, true, true)] // DEB-Pokal, zum Zusehen markiert
+    [InlineData(false, false, false, false)]
+    [InlineData(false, true, true, false)] // Play-off
+    [InlineData(true, false, true, false)] // WM-Endrunde
+    public void Verlaengerung_VerletzungenNurImDebPokal(bool worldCup, bool playoff, bool managerMatch, bool possible)
+    {
+        var rules = new MatchRules(worldCup, playoff, KnockOut: true, managerMatch);
+        Assert.True(OriginalMinutes.InjuriesPossible(rules, 60));
+        Assert.Equal(possible, OriginalMinutes.InjuriesPossible(rules, 61));
+        Assert.Equal(possible, OriginalMinutes.InjuriesPossible(rules, 70));
+    }
 }
