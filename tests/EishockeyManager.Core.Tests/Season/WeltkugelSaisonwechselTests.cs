@@ -26,6 +26,7 @@ public sealed class WeltkugelSaisonwechselTests
         using var stockDay = GameState.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
         using var eternalTable = GameState.OriginalEternalTable();
+        using var poolNames = TransferMarket.OriginalPoolNames();
         var game = Import(Folder + "TAG06.HOK");
         Assert.Equal(0x1C85A748u, game.OriginalRandom.Capture().Rand);
         var minuteLoop = game.Options.ManagerDayMinuteLoop;
@@ -179,8 +180,7 @@ public sealed class WeltkugelSaisonwechselTests
 
     /// <summary>
     /// Mehrsaisonprobe am importierten Stand, passiv und aktiv (Kader neu gewählt, Freundschaftsspiele): fünf Saisonwechsel. Jeder Platz
-    /// hat genau einen Spieler, Namen stehen nur auf dem Weg des Originals doppelt, der Managerkader bleibt, die Umverteilung läuft einmal und
-    /// füllt die Bundesliga auf 154 Plätze, kein Ligaplatz steht auf Deutschland, und der Stand übersteht Sichern und Laden.
+    /// hat genau einen Spieler, kein Name steht doppelt im Pool, der Managerkader bleibt, die Umverteilung läuft einmal und füllt die Bundesliga auf 154 Plätze, kein Ligaplatz steht auf Deutschland, und der Stand übersteht Sichern und Laden.
     /// </summary>
     [GameDataTheory]
     [InlineData(false)]
@@ -205,10 +205,7 @@ public sealed class WeltkugelSaisonwechselTests
 
             var pool = game.TransferMarket.Pool;
             Assert.Equal(199, pool.Select(s => s.Player).Distinct().Count());
-            // [ORIGINAL] Ein freier Platz mit dem Satz des Managervereins behält seinen Namen (Datei 0x5AD3C–0x5AD6E), hält ihn für frühere
-            // Plätze aber nicht besetzt (Datei 0x5AE90–0x5AEB3): Nur so steht ein Name zweimal unter den Ligaplätzen.
-            Assert.All(pool.Where(s => s.Index <= 179).GroupBy(s => s.Player.Name).Where(g => g.Count() > 1), g =>
-                Assert.Contains(g, s => s.Owner == PoolOwner.Free && s.Club == game.Managers[0].ClubIndex));
+            Assert.Equal(199, pool.Select(s => s.Player.Name).Distinct().Count());
             Assert.Equal(squad, game.Clubs[game.Managers[0].ClubIndex].Players);
             Assert.DoesNotContain(pool, s => s.Index <= 179 && s.Club == NationalTeams.Germany);
             Assert.Equal(154, pool.Count(s => s.Index <= 179 && game.Clubs[s.Club].League == League.Bundesliga));

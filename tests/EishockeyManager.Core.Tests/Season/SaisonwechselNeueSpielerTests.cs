@@ -6,7 +6,7 @@ namespace EishockeyManager.Core.Tests.Season;
 
 /// <summary>
 /// Neue Spieler der freien Poolplätze am Saisonwechsel (em.exe Datei 0x5ACA0), wo das Remake Fehler des Originals behebt: Herkunft der Namen
-/// des Managervereins.
+/// des Managervereins und vergebene Namen.
 /// </summary>
 public sealed class SaisonwechselNeueSpielerTests
 {
@@ -87,5 +87,104 @@ public sealed class SaisonwechselNeueSpielerTests
 
         Assert.Equal(Names(never), Names(saved));
         Assert.Equal(never.OriginalRandom.Capture(), saved.OriginalRandom.Capture());
+    }
+
+    private static List<string> Duplicates(GameState game) =>
+        [.. game.TransferMarket.Pool.GroupBy(s => s.Player.Name).Where(g => g.Count() > 1).Select(g => g.Key)];
+
+    /// <summary>Würfe random(0, 15) der Namensuche (Datei 0x5ADDD–0x5AE07), einer je Versuch.</summary>
+    private static int NameTries(DrawLog log) =>
+        log.Entries.Count(e => e is { Source: DrawSource.Rand, Low: 0, High: 15 } && e.Scope.StartsWith("Saisonwechsel"));
+
+    /// <summary>
+    /// [ABWEICHUNG] Vergebene Namen werden nicht noch einmal gezogen, auch nicht der eines freien Platzes mit dem Satz des Managervereins, den
+    /// das Original überspringt, aber nicht sperrt (Datei 0x5AD3C–0x5AD6E, 0x5AE90–0x5AEB3): Mit dem Vergleichsschalter stehen im Modus
+    /// „nur Weltkugel“ nach fünf Saisonwechseln Namen doppelt im Pool. Die Zahl der Versuche bleibt klein (kein endloses Ziehen).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(true, 1, 2, false)]
+    [InlineData(true, 1, 2, true)]
+    [InlineData(true, 0, 1, false)]
+    [InlineData(false, 1, 2, false)]
+    [InlineData(false, 14, 5, false)]
+    public void Mehrsaison_KeinNameDoppeltImPool(bool worldOnly, int club, int seed, bool original)
+    {
+        using ComparisonScope? scope = original ? TransferMarket.OriginalPoolNames() : null;
+        var game = NewOriginalGame(worldOnly, club, seed);
+        Assert.Empty(Duplicates(game));
+        var duplicates = 0;
+        for (var change = 0; change < 5; change++)
+        {
+            using var log = Draws.Record();
+            PlaySeason(game);
+            duplicates += Duplicates(game).Count;
+            Assert.InRange(NameTries(log), 1, 1000);
+        }
+        Assert.Equal(original, duplicates > 0);
+    }
+
+    /// <summary>
+    /// Dieselbe Regel in allen Modi und mit synthetischer Datenbank: Viele freie Plätze tragen den Satz des Managervereins, ihre Namen bleiben
+    /// stehen und sind gesperrt.
+    /// </summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void FreiePlaetzeDesManagervereins_SperrenIhreNamen(bool worldOnly, bool original)
+    {
+        using ComparisonScope? scope = original ? TransferMarket.OriginalPoolNames() : null;
+        Assert.Equal(original, TransferMarket.IsOriginalPoolNames);
+        var game = GameModeTests.Create(11, flag: !worldOnly, globe: true, 5);
+        var market = game.TransferMarket;
+        var kept = market.Pool.Where(s => s.Index is >= 60 and < 179 && s.Owner == PoolOwner.Free).ToList();
+        foreach (var slot in kept)
+            slot.Club = 5;
+        var names = kept.Select(s => s.Player.Name).ToList();
+        // Jeder zweite Name der Datenbank steht schon an einem dieser Plätze, die übrigen reichen für alle anderen.
+        var database = (List<PoolDatabaseName>)market.DatabaseNames;
+        database.Clear();
+        database.AddRange(
+            from c in Enumerable.Range(0, NationalTeams.Last + 1)
+            from k in Enumerable.Range(0, 25)
+            let n = c * 25 + k
+            select new PoolDatabaseName { Club = c, Slot = k, Name = n % 2 == 0 ? names[n / 2 % names.Count] : $"NAME {n}" });
+
+        market.StartSeason(game);
+
+        Assert.Equal(names, kept.Select(s => s.Player.Name));
+        Assert.Equal(original, Duplicates(game).Count > 0);
+    }
+
+    /// <summary>
+    /// Gibt es keinen freien Namen mehr, zieht der Wechsel nicht (das Original zöge endlos): Der Platz behält seinen Namen, oder heißt wie ein
+    /// namenloser Platz, wenn ihn inzwischen ein früherer Platz trägt.
+    /// </summary>
+    [Fact]
+    public void KeinFreierName_ZiehtNichtEndlos()
+    {
+        var game = GameModeTests.Create(11, flag: true, globe: true, 5);
+        var market = game.TransferMarket;
+        var goalkeepers = market.Pool.Where(s => s.Index < market.PoolLayout.LeagueRoleStarts.Defenders).ToList();
+        foreach (var slot in market.Pool)
+            slot.Club = slot.Owner == PoolOwner.Free && goalkeepers.Contains(slot) && slot.Club == 5 ? 0 : slot.Club;
+        var free = goalkeepers.Where(s => s.Owner == PoolOwner.Free).ToList();
+        Assert.True(free.Count > 2);
+        var last = free[^1].Player.Name;
+        // Alle ziehbaren Torhüternamen sind der Name des letzten freien Torhüterplatzes.
+        var database = (List<PoolDatabaseName>)market.DatabaseNames;
+        database.RemoveAll(n => n.Slot < 2);
+        database.AddRange(Enumerable.Range(0, 24).Select(c => new PoolDatabaseName { Club = c, Slot = 0, Name = last }));
+        var names = free.Select(s => s.Player.Name).ToList();
+
+        using var log = Draws.Record();
+        market.StartSeason(game);
+
+        Assert.Empty(Duplicates(game));
+        Assert.Equal(last, free[0].Player.Name);
+        Assert.Equal(names[1..^1], free[1..^1].Select(s => s.Player.Name));
+        Assert.StartsWith("POOLSPIELER ", free[^1].Player.Name);
+        Assert.InRange(log.Entries.Count, 1, 20_000);
     }
 }

@@ -52,7 +52,8 @@ namespace EishockeyManager.Tools.Scenarios;
 /// </para>
 /// <para>
 /// Behobene Fehler des Originals am Saisonwechsel rechnet der Ablauf wie das Original: Ewige Tabelle ohne gespielte Liga
-/// (<see cref="GameState.OriginalEternalTable"/>, wie das Spiel mit <c>EM_VERLAUF_EWIGE_TABELLE_SPIEL=1</c>).
+/// (<see cref="GameState.OriginalEternalTable"/>, wie das Spiel mit <c>EM_VERLAUF_EWIGE_TABELLE_SPIEL=1</c>), doppelte Poolnamen
+/// (<see cref="TransferMarket.OriginalPoolNames"/>, <c>EM_VERLAUF_POOLNAMEN_SPIEL=1</c>).
 /// </para>
 /// </summary>
 internal static class Verlauf
@@ -87,6 +88,7 @@ internal static class Verlauf
         using TransferMarket.ListRoundScope? listRounds =
             Count("EM_VERLAUF_LISTENWECHSEL_SPIEL") == 0 ? TransferMarket.OriginalListRounds() : null;
         using ComparisonScope? eternalTable = Count("EM_VERLAUF_EWIGE_TABELLE_SPIEL") == 0 ? GameState.OriginalEternalTable() : null;
+        using ComparisonScope? poolNames = Count("EM_VERLAUF_POOLNAMEN_SPIEL") == 0 ? TransferMarket.OriginalPoolNames() : null;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));

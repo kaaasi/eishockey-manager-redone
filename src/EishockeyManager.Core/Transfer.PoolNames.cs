@@ -13,7 +13,9 @@ namespace EishockeyManager.Core;
 ///   0x5AA34 sucht den Kader über den Namen des Satzes (<see cref="NameSource"/>).</item>
 /// <item>Kaderplatz s = random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (Datei 0x5ADDD–0x5AE07).</item>
 /// <item>Leerer Name → neuer Versuch. Gleicher Name an einem Platz j derselben Art → neuer Versuch, außer der Platz ist frei und
-///   liegt nicht vor dem eigenen (Datei 0x5AE90–0x5AEB3): Er wird danach selbst umbenannt.</item>
+///   liegt nicht vor dem eigenen (Datei 0x5AE90–0x5AEB3): Er wird danach selbst umbenannt. [ABWEICHUNG] Im Remake gilt das nur für
+///   Plätze, die wirklich noch umbenannt werden, und über beide Arten: Das Original überspringt auch freie Plätze mit dem Satz eines
+///   Managervereins (Datei 0x5AD3C–0x5AD6E) und vergleicht nur innerhalb der Art, danach steht ein Name mitunter doppelt im Pool.</item>
 /// <item>Name (0x14 Byte samt Talent +0x12 = 0 und Ausländer-Byte +0x13) und +0x1D = c (Datei 0x5AED6–0x5AF12).</item>
 /// </list>
 /// Beleg: Mitschnitt FILE84 Tag 1 (582 Züge, Nr 6310–6891) mit gleichen Grenzen und Ergebnissen.
@@ -39,6 +41,9 @@ public sealed partial class TransferMarket
         var nations = game.WorldCup?.NextOrder ?? game.WorldCup?.Order ?? game.NationSlotOrder
             ?? Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
         IReadOnlyList<int> clubs = [.. game.LeagueSlots(League.Bundesliga), .. game.LeagueSlots(League.ZweiteLiga)];
+        var original = IsOriginalPoolNames;
+        // Plätze, die ihren Namen behalten oder schon einen neuen haben: Ihre Namen sind vergeben.
+        var settled = _pool.Select(s => !IsRenamed(s)).ToArray();
         DrawNames(naming.Start, layout.Size, naming.Defenders, naming.Forwards, nations, NationalTeams.First);
         DrawNames(1, layout.LeagueLast + 1, league.Defenders, league.Forwards, clubs, 0);
         var statistics = game.WorldOnly ? renamed.Select(s => (Slot: s, From: s.Player)).ToList() : [];
@@ -50,31 +55,35 @@ public sealed partial class TransferMarket
             if (!ReferenceEquals(slot.Player, from))
                 slot.Player.TakeSeasonCounters(from);
 
+        bool IsRenamed(PoolSlot slot) => slot.Owner == PoolOwner.Free && !IsManaged(game, game.Clubs[slot.Club]);
+
         void DrawNames(int start, int end, int defenders, int forwards, IReadOnlyList<int> records, int firstRecord)
         {
             var sources = records.Where(c => c != NationalTeams.Germany).Select(c => NameSource(game, c)).ToHashSet();
-            var possible = names.Where(kv => sources.Contains(kv.Key.Club) && !blocked.Contains(kv.Value))
-                .Select(kv => kv.Value).ToHashSet(StringComparer.Ordinal);
+            var possible = Possible(0);
+            for (var i = start; i < end; i++)
+                settled[i - 1] = !IsRenamed(_pool[i - 1]); // Platz 179 bekommt in der zweiten Runde noch einen Namen
             var role = 0;
             for (var i = start; i < end; i++)
             {
                 if (i == defenders || i == forwards)
-                    role++;
+                    possible = Possible(++role);
                 var slot = _pool[i - 1];
-                if (slot.Owner != PoolOwner.Free || IsManaged(game, game.Clubs[slot.Club]))
+                if (!IsRenamed(slot))
                     continue;
                 slot.Player.Talent = 0;
                 if (!renamed.Contains(slot))
                     renamed.Add(slot); // Platz 179 steht in beiden Runden
-                // Namen, die einen Versuch verwerfen: vergebene Plätze der Art und die Plätze davor.
+                // Namen, die einen Versuch verwerfen: vergebene Plätze und die Plätze davor, im Original nur die der Art.
                 var taken = new HashSet<string>(blocked, StringComparer.Ordinal);
-                for (var j = start; j < end; j++)
-                    if (_pool[j - 1].Owner != PoolOwner.Free || j < i)
+                for (var j = 1; j <= _pool.Count; j++)
+                    if (j != i && (original ? j >= start && j < end && (_pool[j - 1].Owner != PoolOwner.Free || j < i) : settled[j - 1]))
                         taken.Add(current[j - 1]);
-                if (possible.IsSubsetOf(taken))
-                    continue; // [REMAKE] kein freier Name (synthetische Datenbank): das Original zöge endlos
-                // [ABWEICHUNG] Nach 100.000 Versuchen behält der Platz seinen Namen, im Original endet die Schleife nur mit einem Namen.
-                for (var attempt = 0; attempt < 100_000; attempt++)
+                settled[i - 1] = true;
+                // [REMAKE] Ohne freien Namen (synthetische Datenbank) zöge das Original endlos: hier kein Wurf, der Platz behält seinen Namen.
+                // [ABWEICHUNG] Ebenso nach 100.000 Versuchen, im Original endet die Schleife nur mit einem Namen.
+                var attempts = possible.IsSubsetOf(taken) ? 0 : 100_000;
+                for (var attempt = 0; attempt < attempts; attempt++)
                 {
                     int record;
                     do
@@ -87,9 +96,29 @@ public sealed partial class TransferMarket
                     slot.Club = records[record];
                     break;
                 }
+                // [REMAKE] Hat inzwischen ein früherer Platz den behaltenen Namen bekommen, heißt dieser wie ein namenloser Platz.
+                for (var n = i; !original && taken.Contains(current[i - 1]); n += layout.Size)
+                    current[i - 1] = $"POOLSPIELER {n}";
             }
+
+            // Datenbanknamen, die ein Platz der Art ziehen kann (DrawNameSlot): Kaderplätze der Art und die beiden Torhüter.
+            HashSet<string> Possible(int kind) => names
+                .Where(kv => sources.Contains(kv.Key.Club) && !blocked.Contains(kv.Value)
+                             && (kv.Key.Slot < SlotBounds[1] || kv.Key.Slot >= SlotBounds[kind] && kv.Key.Slot < SlotBounds[kind + 1]))
+                .Select(kv => kv.Value).ToHashSet(StringComparer.Ordinal);
         }
     }
+
+    private static readonly ComparisonSwitch s_originalPoolNames = new();
+
+    /// <summary>
+    /// [REMAKE] Vergleichsschalter „vergebene Poolnamen wie im Original prüfen“ (<see cref="ComparisonSwitch"/>; Datei 0x5AE90–0x5AEB3,
+    /// <see cref="RenameFreeSlots"/>): Freie Plätze mit dem Satz eines Managervereins sperren ihren Namen nicht für frühere Plätze.
+    /// </summary>
+    public static ComparisonScope OriginalPoolNames() => s_originalPoolNames.Begin();
+
+    /// <summary>Gilt der Vergleichsschalter <see cref="OriginalPoolNames"/> im laufenden Ablauf?</summary>
+    public static bool IsOriginalPoolNames => s_originalPoolNames.IsOn;
 
     /// <summary>
     /// Verein, aus dessen Datenbankkader ein Vereinssatz seine Namen bekommt. [ABWEICHUNG] Im Modus „nur Weltkugel“ ist das für den
