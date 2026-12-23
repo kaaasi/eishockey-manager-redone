@@ -256,6 +256,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
 - **Status (23.12.2026):** Teile 1–3 fertig, PR #1427 zum Review. TAG06 → TAG07: alle 17.982 Züge gleich, Felder 773 → 5 (Konto von Satz 5
   wie bisher, Reste ohne Wirkung im Spiel als P3-Issues); FILE84 Tag 1 212 → 206; Schema unverändert.
+  Fixlauf nach dem Erstreview: WKS-01 (W4 = A) und die Entscheidungen W1 bis W3 = A umgesetzt (Ewige Tabelle, vergebene Poolnamen, Zähler neuer
+  Spieler), Originalverhalten nur als Vergleichsschalter im Verlauf; wartet auf die Nachprüfung.
 
 ### Spur `p3-reste-34` – gesammelte P3 (#1350, #1361)
 
