@@ -221,23 +221,23 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Zielverein eines Poolspielers in Liga <paramref name="league"/>. [ORIGINAL] Datei 0x07EF1: Liga &gt; 2 → random(64, 150);
     /// sonst Verein = Ligaanfang DGROUP 0x7C0[l] + DGROUP 0x48FE[z] mit dem Zähler z = DGROUP 0x48FB[l] (danach z + 1, nach 17
-    /// wieder 0); Managerverein → nächster Zählerwert. [APPROX] Platz in der Liga = Rang nach Vereinsindex (das Original ordnet die
-    /// Sätze beim Ligawechsel um, 0x35EDD); Verein 150 gibt es im Remake nicht (149). Ohne freien Verein (synthetisch) der erste.
+    /// wieder 0); Managerverein → nächster Zählerwert. Platz in der Liga = Vereinssatz (<see cref="GameState.LeagueSlots"/>).
+    /// [APPROX] Verein 150 gibt es im Remake nicht (149). Ohne freien Verein (synthetisch) der erste.
     /// </summary>
     public int NextPoolClub(GameState game, int league, RandomSource random)
     {
         if (league > 2)
             return Math.Min(TransferRules.Random16(random, PoolDistributionRules.FirstForeign, PoolDistributionRules.LastForeign),
                 game.Clubs.Count - 1);
-        var members = game.LeagueClubs((League)league).OrderBy(c => c.Index).ToList();
+        var members = game.LeagueSlots((League)league);
         for (var attempt = 0; attempt < 1000; attempt++)
         {
             var position = PoolDistributionRules.ClubTurns[PoolTurn(league)];
             SetPoolTurn(league, (PoolTurn(league) + 1) % PoolDistributionRules.ClubTurns.Count);
-            if (position < members.Count && !IsManaged(game, members[position]))
-                return members[position].Index;
+            if (position < members.Count && !IsManaged(game, game.Clubs[members[position]]))
+                return members[position];
         }
-        return members.Count > 0 ? members[0].Index : 0;
+        return members.Count > 0 ? members[0] : 0;
     }
 
     /// <summary>

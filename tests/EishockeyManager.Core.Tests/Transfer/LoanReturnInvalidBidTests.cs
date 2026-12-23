@@ -6,15 +6,8 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>Befunde P und P aus docs/archiv/reviews/runden-1-2/2026-10-26-pr35-review.md.</summary>
 public class LoanReturnInvalidBidTests
 {
-    /// <summary>
-    /// PStammverein eines Leihspielers ist voll (99 Rückennummern), seine Verträge werden als Computerverein
-    /// verlängert. Früher scheiterte der Saisonwechsel danach an der Rückennummer und der Leihspieler war verloren.
-    /// </summary>
-    [Fact]
-    public void PR3501_LoanReturnToFullComputerClub_DoesNotLosePlayerOrAbortSeasonChange()
+    private static (Player Player, Club Origin, HashSet<Player> Everyone) LoanFromFullClub(GameState game)
     {
-        var game = TestGames.Create();
-        LifecycleRegressionTests.FinishSeason(game);
         var listing = game.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         var origin = listing.From;
         var player = listing.Player;
@@ -29,7 +22,22 @@ public class LoanReturnInvalidBidTests
         }
         foreach (var p in origin.Players)
             p.ContractYears = 1;
-        var everyone = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).ToHashSet();
+        return (player, origin, game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).ToHashSet());
+    }
+
+    /// <summary>
+    /// PStammverein eines Leihspielers ist voll (99 Rückennummern), seine Verträge werden als Computerverein
+    /// verlängert. Früher scheiterte der Saisonwechsel danach an der Rückennummer und der Leihspieler war verloren.
+    /// </summary>
+    [Fact]
+    public void PR3501_LoanReturnToFullComputerClub_DoesNotLosePlayerOrAbortSeasonChange()
+    {
+        var game = TestGames.Create();
+        Player player = null!;
+        Club origin = null!;
+        HashSet<Player> everyone = null!;
+        using (SeasonEndArrange.Before(_ => (player, origin, everyone) = LoanFromFullClub(game)))
+            LifecycleRegressionTests.FinishSeason(game);
         var season = game.Season;
 
         game.StartNextSeason();

@@ -193,15 +193,13 @@ public class TagestaktHauptwegTests
     public void WorldCupLoop_StepC_MarketAndContractsOnlyManagerZero()
     {
         var bidSeen = false;
-        // Saaten 3/6: Die Probe braucht einen Lauf, in dem der Transfermarkt nach der Vereinssaison nicht voll ist (sonst Offer
+        // Die Probe braucht einen Lauf, in dem der Transfermarkt nach der Vereinssaison nicht voll ist (sonst Offer
         // → MarketFull) und in der WM-Schleife ein Angebot auf den Markt-Platz von Manager 0 fällt. Diese Vorbedingung hängt am
         // Zufallsverlauf (Spielvorbereitung 0x8365, Satzfolge A113 Datei 0x4E7C7, Startbelastung 80–120 Datei 0x42E4C,
         // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251,
-        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E) und ist unter den Saaten 1–16 nur bei 2, 3, 6–8 und
-        // 10–16 erfüllt (bei 4 Offer → MarketFull); die Probe hängt an der Saat.
-        // Saaten 1/5 statt 3/6 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1–8 erfüllen 1, 5 und 8 die
-        // Vorbedingung.
-        foreach (var seed in new[] { 1, 5 })
+        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E) und ist unter den Saaten 1–12 nur bei 7–9
+        // erfüllt; die Probe hängt an der Saat.
+        foreach (var seed in new[] { 7, 8 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
             var game = GameModeTests.Create(seed, true, true, 2, second);
@@ -232,14 +230,16 @@ public class TagestaktHauptwegTests
             foreach (var p in game.Clubs[m1.ClubIndex].Players)
                 p.NegotiationLock = 50;
             var squad1 = game.Clubs[m1.ClubIndex].Players.ToDictionary(p => p, p => (p.Notice, p.NegotiationLock, p.UnsolicitedOffer));
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
-            {
-                Assert.True(guard < 200, "Saisonende nicht erreicht");
-                Step();
-                Assert.DoesNotContain(game.TransferMarket.Bids, b => b.Listing.Player == p1);
-                bidSeen |= game.TransferMarket.Bids.Any(b => b.Listing.Player == p0);
-            }
-            Assert.All(squad1, e => Assert.Equal(e.Value, (e.Key.Notice, e.Key.NegotiationLock, e.Key.UnsolicitedOffer)));
+            // Vergleich vor der ersten Poolschleife des Saisonendes: Sie löscht die Angebotsbits jedes Kaderplatzes (Datei 0x274EB).
+            using (SeasonEndArrange.Before(_ =>
+                Assert.All(squad1, e => Assert.Equal(e.Value, (e.Key.Notice, e.Key.NegotiationLock, e.Key.UnsolicitedOffer)))))
+                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                {
+                    Assert.True(guard < 200, "Saisonende nicht erreicht");
+                    Step();
+                    Assert.DoesNotContain(game.TransferMarket.Bids, b => b.Listing.Player == p1);
+                    bidSeen |= game.TransferMarket.Bids.Any(b => b.Listing.Player == p0);
+                }
         }
         Assert.True(bidSeen, "kein Angebot auf den Markt-Platz von Manager 0 in der WM-Schleife");
     }

@@ -8,7 +8,7 @@ public class PoolRetirementKeepSquadTests
     /// <summary>
     /// Ein freier Poolplatz außerhalb jedes Kaders mit Alter 60 bekommt beim Saisonwechsel einen neuen
     /// Spieler derselben Art, 18–25 Jahre alt, im selben Platz; der alte beendet die Laufbahn. [ORIGINAL] Datei 0x2787A–0x279DA
-    /// (<c>RenewAgedPoolPlayer</c>, Aufruf aus <c>StartPoolSeason</c>).
+    /// (<c>RenewAgedPoolPlayer</c>, Aufruf aus <c>RunPoolTurn</c>).
     /// </summary>
     [Theory]
     [InlineData(3)]
@@ -28,10 +28,11 @@ public class PoolRetirementKeepSquadTests
         foreach (var slot in slots)
             slot.Player.Age = 60;
 
-        SquadLifecycleTests.PlaySeason(game);
         // Nur Plätze, die am Saisonende noch frei sind: Ein Platz kann in der Saison an den Markt und in einen Kader gehen
         // (anderer Zufallsverbrauch: einer von zehn bei Saat 11).
-        slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList();
+        using (SeasonEndArrange.Before(_ =>
+                   slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList()))
+            SquadLifecycleTests.PlaySeason(game);
         Assert.True(slots.Count >= 8, $"nur {slots.Count} Plätze frei");
         game.StartNextSeason();
 

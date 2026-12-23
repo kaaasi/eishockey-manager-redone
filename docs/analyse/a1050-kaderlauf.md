@@ -8,7 +8,7 @@ Bearbeiter: Claude Code (Opus 5.5), PR #1166, Base `main` `a94c3b4`. Hintergrund
 Vertragsablauf und Poolschleife rechnet (Computerkader auffüllen, Vertragslose begrenzen, Lücken der Aufstellung der
 Computervereine füllen), hat im Original kein Gegenstück und läuft mit eigenem Zufallsstrom – **E**. Liste, Gebote und
 Aufstellungen der Manager folgen dem Original – **X**. Die Markerzeile A1050 entfällt (Klassenliste: X, umgesetzt); der Rest
-steht als A1051 (E) im Kopf von `GameState.ResolveRenewalsWithoutScreen` (`Transfer.SeasonEnd.cs`), dazu A1052 (K, Datumswurf der Meldung
+steht als A1051 (E) im Kopf von `GameState.ResolveRenewals` (`Transfer.SeasonEnd.cs`), dazu A1052 (K, Datumswurf der Meldung
 der Sportinvaliden; Text Art 6 wie im Original, #1175) und A1053 (E, Rückfall ohne Poolplatz). Der erzeugte Block in `restliste-v1.md` ist nicht neu geschrieben
 (Generatorlauf der Spur `pruefung-karte`); `markerliste.py` meldet keine unklassifizierte Stelle.
 
@@ -121,6 +121,14 @@ erster Aufbau mit Pool 15 von Manager 1 an Manager 0 löschte so das Ruhestandsb
 | Verhandlungen nach der Poolschleife (#1134), Namen, Umverteilung | 4. | X |
 
 ## Umsetzung
+
+**Stand Runde 34 (`saisonschleife`, #1379):** Das Remake rechnet die Schleifen jetzt am 29. April in `FinishSeason` je Manager
+wie 0x26F20: Prämien und Jugend des Managers, im Zug von Manager 0 die Schleife 1 (`GameState.EndSquadSeason`), dann Schleife 2
+(`TransferMarket.RunPoolTurn`). Die Jugend späterer Manager altert deshalb im ersten Jahr nicht und verliert kein Vertragsjahr.
+Verhandlungen, neue Namen (`Transfer.PoolNames.cs`), Sommerpause, Auslosungen, Umverteilung und Werbung folgen in dieser Folge
+(`StartNextSeasonWithRenewals`, `CompleteSeasonStart`). Nachbildung mit dem Mitschnitt FILE84 Tag 1:
+`tools/reverse-engineering/abgleich/r34_saisonschleife.py` (346 Züge Nr 5964–6309, 0 verschieden). Die Methodennamen unten sind
+die der Runde 29.
 
 - `Player.Contract.cs` (`StartSquadSeason`): Laufzeit 0 mit angekündigtem Ruhestand bleibt bis zur Poolschleife im Kader
   (keine Verhandlung); Angebot des Kaderplatzes und seine Meldung weg (A1050-4). Rückfall ohne Poolplatz

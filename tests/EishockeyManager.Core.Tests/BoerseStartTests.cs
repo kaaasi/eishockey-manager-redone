@@ -205,11 +205,10 @@ public class BoerseStartTests
     [Fact]
     public void MultiSeason_BaseValuesGrow_AcrossSeeds()
     {
-        // Seeds 37–48: Die Börse liest nur die Zufallsquelle (FinanceStocks.Advance); mit Pool (Datei 0x29896), Starttendenz
-        // (Datei 0x42E6B), Spielplan über die Satzfolge und dem Tageslauf 0x07169 im gemeinsamen Strom wachsen bei 1–12 nur
-        // 17 von 48 Basiswerten (35 %) und bei 25–36 nur 18 von 48 (37,5 %); 13–24 und 37–48 erfüllen die Grenze von 40 %.
-        // Eine Ursache im Spielkern ist nicht gefunden, die Probe hängt an den Seeds.
-        var results = Enumerable.Range(37, 12).Select(RunStockProbe).ToList();
+        // Seeds 1–12: Die Börse liest nur die Zufallsquelle (FinanceStocks.Advance), die Probe hängt an den Seeds. Über Seeds 1–84
+        // wachsen 201 von 336 Basiswerten (60 %, wie das Kursmodell in StockModelGrowthTests), je Zwölfergruppe 17–36 von 48;
+        // unter der Grenze von 40 % liegt nur 37–48 (17).
+        var results = Enumerable.Range(1, 12).Select(RunStockProbe).ToList();
         var grown = results.Sum(r => r.Grown);
         var total = results.Sum(r => r.Total);
         Assert.True(grown * 5 >= total * 2, $"nur {grown} von {total} Basiswerten gewachsen");

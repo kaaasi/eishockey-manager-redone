@@ -829,7 +829,7 @@ public sealed partial class GameState
         // Pool +0x1A = 6, Datei 0x275FF). Der Verein in +0x0C ist der Vereinssatz des Originals (0–47 Ligavereine, ab 52 Länder;
         // Abbildung clubOf wie bei +0x16).
         // [APPROX] Stammvertrag (Laufzeit, Gehalt, Versicherung) in PlayerLoan unbelegt: Werte des Leih-Kaderplatzes; der
-        // Saisonwechsel braucht nur den Verleiher (StartSquadSeason).
+        // Saisonwechsel braucht nur den Verleiher (EndSquadSeason).
         var loanSlot = slot[0x0C] & 0x7F;
         if (club is not null && (slot[0x0C] & 0x80) != 0 && loanSlot < clubOf.Length && Clubs[clubOf[loanSlot]] is { } lender && lender != club)
         {

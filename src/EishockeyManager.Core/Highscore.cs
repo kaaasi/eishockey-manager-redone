@@ -371,12 +371,13 @@ public static class HighscoreRules
 
     /// <summary>
     /// Rohwerte des Managers <paramref name="manager"/>. Mit <paramref name="mover"/> wie beim Saisonwechsel des Originals: Bewertung
-    /// und Spielerwerte ziehen aus dem gemeinsamen rand-Strom, die Bewertung ist die des Managers am Zug und wird gespeichert.
+    /// und Spielerwerte ziehen aus dem gemeinsamen rand-Strom, die Bewertung wird gespeichert.
     /// </summary>
     /// <param name="mover">
-    /// Manager am Zug (DGROUP 0xA70E) oder null für die Anzeige. [ORIGINAL] 0x5D04F ruft die Werbebewertung 0x3F833 ohne Argument
-    /// (Datei 0x5D069); sie rechnet für den Manager 0xA70E und schreibt dessen Feld 0x97CE (Datei 0x3FB3B), nicht für den Manager
-    /// des Eintrags.
+    /// Manager am Zug oder null für die Anzeige. [ORIGINAL] 0x5D04F ruft die Werbebewertung 0x3F833 ohne Argument (Datei 0x5D069);
+    /// sie rechnet für den Manager DGROUP 0xA70E und schreibt dessen Feld 0x97CE (Datei 0x3FB3B). 0x5D4C2 stellt 0xA70E vorher auf
+    /// den Manager des Eintrags um (Datei 0x5D4DB): Bewertet wird dessen Verein, nicht der des Managers am Zug (Mitschnitt FILE84
+    /// Tag 1 Nr 18493–18547: 25 Spieler von Manager 0, dann 22 von Manager 1).
     /// </param>
     private static HighscoreInputs Inputs(GameState game, int manager, Manager? mover)
     {
@@ -392,7 +393,7 @@ public static class HighscoreRules
         // Spielende (Datei 0x5642E), nach dem kein Zug mehr folgt.
         var rating = mover is null
             ? SponsorRating.Compute(game, m, OriginalRandom.FromState((uint)club.Index))
-            : game.UpdateSponsorRating(mover);
+            : game.UpdateSponsorRating(m);
 
         // Vermögen in Drittel: Konto, Aktien, Forderungen, Bank (Sparbuch − Kredit), Darlehen an/von Managern, halbe Spielerwerte
         var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;

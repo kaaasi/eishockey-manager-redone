@@ -160,6 +160,15 @@ public class ScoutedTalentSlotTests
         for (var change = 0; change < 4; change++)
         {
             var scouted = false;
+            // Vor der ersten Poolschleife zwei freie Poolplätze außerhalb der Kader über die Altersgrenze random(37, 42) heben.
+            Dictionary<int, Player> before = [];
+            using var arrange = SeasonEndArrange.Before(g =>
+            {
+                foreach (var aged in g.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free
+                             && !g.Clubs.Any(c => c.Players.Contains(s.Player)) && !g.TransferMarket.FreeAgents.Contains(s.Player)).Take(2))
+                    aged.Player.Age = 45;
+                before = g.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+            });
             for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
@@ -174,20 +183,15 @@ public class ScoutedTalentSlotTests
                 }
                 game.Continue();
             }
-            // Je Wechsel zwei freie Poolplätze außerhalb der Kader über die Altersgrenze random(37, 42) heben.
-            foreach (var aged in game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free
-                         && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.TransferMarket.FreeAgents.Contains(s.Player)).Take(2))
-                aged.Player.Age = 45;
-            var before = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
-            game.StartNextSeason();
             foreach (var slot in game.TransferMarket.Pool)
             {
                 if (!before.TryGetValue(slot.Index, out var old) || ReferenceEquals(old, slot.Player) || !game.RetiredPlayers.Contains(old)
                     || game.Clubs.Any(c => c.Players.Contains(slot.Player)))
                     continue;
                 renewals++;
-                Assert.Equal((old.Name, old.Role), (slot.Player.Name, slot.Player.Role));
+                Assert.Equal((old.Name, old.Role), (slot.Player.Name, slot.Player.Role)); // vor den neuen Namen des Saisonwechsels
             }
+            game.StartNextSeason();
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
             Assert.True(loaded.Success, loaded.Error);

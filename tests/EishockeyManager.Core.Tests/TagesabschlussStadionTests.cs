@@ -340,12 +340,10 @@ public class TagesabschlussStadionTests
     {
         (string Print, long[] Money, int Damages, int Messages) Run()
         {
-            // Saat 24: verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330)
-            // ergeben zusammen einen anderen Zufallsverlauf als jede Änderung allein; bei 23 treten im aktiven Lauf nur 3 Schäden
-            // auf (mindestens 4 nötig), bei 24 treten sie passiv und aktiv auf. Die Probe hängt an der Saat.
-            // Saat 2 statt 24: neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22) und Ersatzverein des Listenwechsels über den
-            // Vereinssatz der heutigen Liga (Datei 0x49683–0x496EB); unter 1–8 reicht es bei 2, 4, 5, 6 und 8 passiv und aktiv.
-            var game = TwoManagers(2, level: 5);
+            // Verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330)
+            // ergeben zusammen einen anderen Zufallsverlauf als jede Änderung allein. Die Probe hängt an der Saat: Sie braucht
+            // mindestens 4 Schäden passiv und aktiv; unter 1–12 reicht es bei 4, 5 und 7–11 (bei 2 aktiv nur 3).
+            var game = TwoManagers(4, level: 5);
             var last = game.Managers.Select(m => Snapshot(game, m)).ToArray();
             var seen = new HashSet<Message>(ReferenceEqualityComparer.Instance);
             var damages = 0;

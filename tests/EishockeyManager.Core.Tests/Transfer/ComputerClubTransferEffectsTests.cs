@@ -68,10 +68,16 @@ public class ComputerClubTransferEffectsTests
         TestSeason.RunUntil(game, () => market.Bids.Count > 0);
         var bid = Assert.Single(market.Bids);
         var before = bid.Buyer.TeamValues!.Value;
+        // [ORIGINAL] Datei 0x47462–0x47483: (+0x10 + +0x11 + +0x12) / 3 des Markt-Platzes, vor dessen Freigabe (0x474B1) und bevor der
+        // Spieler mit den Poolwerten weiterlebt.
+        var strength = player.Strength;
+        using var log = Draws.Record();
 
         Assert.Equal(TransferResult.Accepted, market.Accept(game, bid));
 
-        AssertStrengthened(before, bid.Buyer.TeamValues!.Value, bid.Buyer.Strength, player.Strength);
+        var d = AssertStrengthened(before, bid.Buyer.TeamValues!.Value, bid.Buyer.Strength, strength);
+        // Nach dem Wurf des Gebots genau die drei Züge von 0x058DC mit den Grenzen aus dieser Stärke.
+        Assert.Equal([(0, 1), (d - 1, d + 1), (d - 1, d + 1)], log.Entries.Select(e => (e.Low, e.High)).SkipWhile(r => r != (0, 1)).Take(3));
     }
 
     /// <summary>
@@ -274,7 +280,8 @@ public class ComputerClubTransferEffectsTests
             Assert.Equal(0, subsidies);
     }
 
-    private static void AssertStrengthened(ClubTeamValues before, ClubTeamValues after, int clubStrength, int playerStrength)
+    /// <returns>d aus 0x058DC.</returns>
+    private static int AssertStrengthened(ClubTeamValues before, ClubTeamValues after, int clubStrength, int playerStrength)
     {
         var mean = (4 * clubStrength + before.DefenseCondition + before.AttackCondition + before.DefenseTechnique
             + before.AttackTechnique) / 4;
@@ -286,6 +293,7 @@ public class ComputerClubTransferEffectsTests
         Assert.Equal((0, 0), kept);
         Assert.InRange(changed.Item1, d - 1, d + 1);
         Assert.InRange(changed.Item2, d - 1, d + 1);
+        return d;
     }
 
     /// <summary>Zufall mit vorgegebenen Ergebnissen; prüft die Grenzen und merkt sich die Aufrufe (a, b) von random(a, b).</summary>

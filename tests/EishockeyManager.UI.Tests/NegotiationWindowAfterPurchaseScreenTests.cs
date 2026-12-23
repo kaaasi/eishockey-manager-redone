@@ -70,7 +70,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
             p.Notice = ContractNotice.None;
         }
         var expiring = club.Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        expiring.ContractYears = 1;
+        expiring.ContractYears = 0; // am 29. April heruntergezählt (Datei 0x27500)
 
         ContractsScreen? contracts = null;
         for (var guard = 0; contracts is null; guard++)

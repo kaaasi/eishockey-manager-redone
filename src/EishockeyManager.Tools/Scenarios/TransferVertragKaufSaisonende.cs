@@ -69,9 +69,9 @@ internal static class TransferVertragKaufSaisonende
         }
         var rows = TeamUi.Rows(club).ToList();
         var onnen = rows.Take(12).Last(p => p is not null && !p.OnLoan)!;
-        onnen.ContractYears = 1;
+        onnen.ContractYears = 0; // am Saisonende schon heruntergezählt
         typeof(Player).GetProperty(nameof(Player.Name))!.SetValue(onnen, "A.ONNEN"); // init-only, nur im Ablauf
-        onnen.Age = 26; // wird beim Saisonwechsel 27
+        onnen.Age = 27;
         ContractsScreen? contracts = null;
         for (var guard = 0; contracts is null && guard < 200; guard++)
         {

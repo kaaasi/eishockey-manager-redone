@@ -308,18 +308,9 @@ public sealed class LiveGameReporterUiTests
         var d = FlowTests.CreateDriver();
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "LIVE", Head = 0, ClubIndex = 42 });
-        // Saat 1995: Die Probe braucht einen Play-off-Tag 149 mit Managerspiel von Verein 42. Ob Verein 42 die Play-offs erreicht,
-        // hängt am gesamten Zufallsverlauf (alle Würfe kommen aus dem gemeinsamen Strom, siehe <c>DebCupDrawFlowTests</c>): bei Saat 1997
-        // erreicht er sie nicht (nächster Spieltag 216), bei 1995 gilt die Vorbedingung. Die Probe hängt an der Saat.
-        // Saat 1993 statt 1991: Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; unter 1991–2060 erreicht
-        // Verein 42 die Play-offs nur bei 1993 und 1994.
-        // Saat 2001 statt 1993: die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF); unter 1993–2002 erreicht
-        // Verein 42 die Play-offs nur bei 2001.
-        // Saat 1993 statt 2001 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; unter 1993–1995 erreicht Verein 42 die
-        // Play-offs bei jeder.
-        // Saat 1994 statt 1993 – Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts), Verletzungswurf in Schritt (c)
-        // der WM-Schleife; unter 1993–1997 erreicht Verein 42 die Play-offs bei 1994, 1996 und 1997.
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 1994);
+        // Die Probe braucht einen Play-off-Tag 149 mit Managerspiel von Verein 42; das hängt am gesamten Zufallsverlauf (unter
+        // 1993–2000 bei 1995, 1996 und 1998–2000).
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 1995);
         d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
@@ -375,7 +366,7 @@ public sealed class LiveGameReporterUiTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "ERSTER", Head = 0, ClubIndex = 42 });
         setup.Managers.Add(new ManagerSetup { Name = "ZWEITER", Head = 1, ClubIndex = 43 });
-        var game = NewGame.Create(d.Host.Assets.Database, setup, 3);
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 4);
         game.Options.MatchSpeed = 0;
         d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));

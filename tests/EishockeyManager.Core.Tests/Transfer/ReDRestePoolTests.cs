@@ -21,8 +21,9 @@ public class ReDRestePoolTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static void PlayToSeasonOver(GameState game)
+    private static void PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
+        using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
@@ -144,12 +145,16 @@ public class ReDRestePoolTests
     public void A945_MarketSlot_IsNotRenewed()
     {
         var game = Create(1, 5);
-        PlayToSeasonOver(game);
-        var market = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market).ToList();
-        Assert.NotEmpty(market);
-        var players = market.ToDictionary(s => s.Index, s => s.Player);
-        foreach (var s in market)
-            s.Player.Age = 45;
+        var players = new Dictionary<int, Player>();
+        PlayToSeasonOver(game, g =>
+        {
+            foreach (var s in g.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market))
+            {
+                players.Add(s.Index, s.Player);
+                s.Player.Age = 45;
+            }
+        });
+        Assert.NotEmpty(players);
         game.StartNextSeason();
         foreach (var (i, p) in players)
         {
@@ -173,10 +178,13 @@ public class ReDRestePoolTests
         foreach (var seed in Enumerable.Range(11, 10))
         {
             var game = Create(seed, 5, 6);
-            PlayToSeasonOver(game);
-            var free = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
-            foreach (var s in free)
-                s.Player.Age = 37;
+            var free = new List<PoolSlot>();
+            PlayToSeasonOver(game, g =>
+            {
+                free = g.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
+                foreach (var s in free)
+                    s.Player.Age = 37;
+            });
             game.StartNextSeason();
             foreach (var s in free)
             {

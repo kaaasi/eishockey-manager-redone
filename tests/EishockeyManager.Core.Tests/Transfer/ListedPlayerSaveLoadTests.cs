@@ -67,12 +67,17 @@ public class ListedPlayerSaveLoadTests
         var p = ListableDefender(club);
         p.ContractYears = 3;
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        RunToSeasonOver(game);
-        Assert.Contains(game.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p);
-        var forward = club.Players.First(q => q.Role == PlayerRole.Forward);
-        foreach (var q in new[] { p, forward })
-            (q.Games, q.CupGames, q.Goals, q.Penalties2, q.Assists) = (7, 2, 3, 4, 5);
-        var clubGames = p.ClubGames(CompetitionSlot.League);
+        var forward = p;
+        var clubGames = 0;
+        using (SeasonEndArrange.Before(g =>
+               {
+                   Assert.Contains(g.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p);
+                   forward = club.Players.First(q => q.Role == PlayerRole.Forward);
+                   foreach (var q in new[] { p, forward })
+                       (q.Games, q.CupGames, q.Goals, q.Penalties2, q.Assists) = (7, 2, 3, 4, 5);
+                   clubGames = p.ClubGames(CompetitionSlot.League);
+               }))
+            RunToSeasonOver(game);
 
         game.StartNextSeason();
 

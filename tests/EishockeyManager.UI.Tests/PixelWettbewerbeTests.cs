@@ -159,7 +159,8 @@ public class PixelWettbewerbeTests
         // 1995 und 1996 steht im ersten Viertelfinale der Gast links bzw. eine Marke hinter dem Ergebnis, das die Probe unten als
         // „Heim:Gast“ ohne Marke nachzeichnet (Vorbedingung). Die Probe hängt an der Saat.
         // Saat 1992 statt 1991: Mit der Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder) scheitert die Vorbedingung bei 1991.
-        var d = FlowTests.CreateDriver(1992); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
+        // Saat 1993 statt 1992: Poolverteilung des Spielstarts über die Vereinssätze (Datei 0x07EF1); die Vorbedingung scheitert bei 1992.
+        var d = FlowTests.CreateDriver(1993); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
         d.StartNewGame();
         var game = d.Host.View.Game;
         for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)

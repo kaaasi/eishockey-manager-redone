@@ -37,8 +37,9 @@ public class ListedReturnFullSquadTests
         club.RenumberPlayers();
     }
 
-    private static void RunToSeasonOver(GameState game)
+    private static void RunToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
+        using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
@@ -55,11 +56,15 @@ public class ListedReturnFullSquadTests
         var p = ListableDefender(club);
         p.ContractYears = 3;
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        RunToSeasonOver(game);
-        TestSeason.KeepSquad(game, manager, extendExpired: true);
-        FillSquad(game, club, TransferMarket.MaxSquad);
-        var last = club.Players[^1];
-        var at = club.Players.FindIndex(q => q.Role > p.Role);
+        Player? last = null;
+        var at = -1;
+        RunToSeasonOver(game, g =>
+        {
+            TestSeason.KeepSquad(g, manager, extendExpired: true);
+            FillSquad(g, club, TransferMarket.MaxSquad);
+            last = club.Players[^1];
+            at = club.Players.FindIndex(q => q.Role > p.Role);
+        });
 
         game.StartNextSeason();
 
@@ -86,10 +91,13 @@ public class ListedReturnFullSquadTests
         first.ContractYears = second.ContractYears = 3;
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, first));
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, second));
-        RunToSeasonOver(game);
-        TestSeason.KeepSquad(game, manager, extendExpired: true);
-        FillSquad(game, club, TransferMarket.MaxSquad);
-        var lastTwo = club.Players.TakeLast(2).ToArray();
+        Player[] lastTwo = [];
+        RunToSeasonOver(game, g =>
+        {
+            TestSeason.KeepSquad(g, manager, extendExpired: true);
+            FillSquad(g, club, TransferMarket.MaxSquad);
+            lastTwo = club.Players.TakeLast(2).ToArray();
+        });
 
         game.StartNextSeason();
 
@@ -127,6 +135,16 @@ public class ListedReturnFullSquadTests
                     Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, listed));
                 }
             }
+            var stillListed = false;
+            List<Player> before = [];
+            using var arrange = SeasonEndArrange.Before(g =>
+            {
+                TestSeason.KeepSquad(g, manager, extendExpired: true);
+                stillListed = listed is not null && g.TransferMarket.OwnListingsOutsideSquad(club).Any(l => l.Player == listed);
+                if (stillListed)
+                    FillSquad(g, club, TransferMarket.MaxSquad);
+                before = club.Players.ToList();
+            });
             for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
@@ -136,10 +154,6 @@ public class ListedReturnFullSquadTests
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 AssertConsistent(game, club);
             }
-            var stillListed = listed is not null && game.TransferMarket.OwnListingsOutsideSquad(club).Any(l => l.Player == listed);
-            if (stillListed)
-                FillSquad(game, club, TransferMarket.MaxSquad);
-            var before = club.Players.ToList();
             game.StartNextSeason();
             AssertConsistent(game, club);
             Assert.Empty(game.TransferMarket.OwnListingsOutsideSquad(club));

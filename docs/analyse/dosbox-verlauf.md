@@ -180,8 +180,23 @@ Managermenüs eines Tages (Datei 0x54EF7–0x54F94), nicht je Kalendertag; der E
 (erster freier Satz 0x4B101, Freigabe +0 bis +2 = 0, Tausch nach Schlüssel +1 0x4B127, Text „Datum^Zeilen^“). Felder Tag 1–6:
 1.015, 30, 23, 2, 60, 318. Übrig an Tag 2–4 nur ausgenommene Werbefelder (Managersatz +0x173, C313) und die Speicherreste hinter
 dem Text neuer Meldungen (Tag 2, „ungedeutet“ +0x45–0x70, wie in Lauf B von Lauf zu Lauf verschieden); Tag 3 nur Werbefelder.
-Offen als Befunde: Tag 1 ab Nr 5966 Saisonschleife 0x26F20 je Manager (#1379), Tag 4 Kaderplatz 29 „eingesetzt“ (#1380), Tag 5
+Offen als Befunde: Tag 1 ab Nr 5966 Saisonschleife 0x26F20 je Manager (#1379, behoben in Runde 34, unten), Tag 4 Kaderplatz 29 „eingesetzt“ (#1380), Tag 5
 Marktnachschub (#1381), Tag 6 rand/lrandom (#1382, Mitschnitt seit Runde 34). Verlauf FILE52 Tag 1–8 weiter 0 Felder.
+
+**Nachrechnung `saisonschleife` (Runde 34, #1379, Cloud):** Tag 1 rand nach dem Tag `0x0311BF45`, alle 15.838 rand- und 2.425
+lrandom-Züge gleich in Grenzen und Ergebnis – mit dem Vergleichsschalter `EM_VERLAUF_MEISTERREST=1` (`GameState.ChampionshipRemnant`),
+der für Manager 1 den in R33-E4 = B ausgenommenen Fehler der Werbebewertung nachrechnet; ohne Schalter läuft die Folge gleich bis
+rand-Zug 15.585 (Nr 18760, erstes Werbeangebot von Manager 1). Ursachen außer der Saisonschleife 0x26F20: neue Namen 0x5ACA0 (Vereinssatz
+statt Index, Deutschland neu gezogen, nur Namen der Plätze davor sperren; Platz 179 in beiden Runden, hier verdeckt, weil er dem
+Managerverein 3 gehört), kein Zug für den Spielplan, kein Hauptmenü-Zug zwischen
+Saisonende und Saisonwechsel, Verhandlungen vor der Sommerpause, Auslosung des DEB-Pokals und Poolverteilung nach Vereinssatz,
+Umverteilung 0x07C7E nach den Auslosungen (Datei 0x56631), Werbebewertung der Bestenliste für den Manager des Eintrags (0x5D4C2 stellt
+0xA70E um). Felder Tag 1: 1.015 → 62 (mit Schalter; 212 ohne; zusammen mit den Ländersätzen und der Ausländerkennung aus `wm-kader`), Reste: Teamwerte
+Deutschlands (#1407, 1), Managersatz +0x1A/+0xF3 (#1408, 4), Satznummern und Tabellen (#1409, 23), Kaderplatz +0x1B (#1410, 24),
+Nachrichten Satz 2 (#1411, 10). Tag 2–6 mit Schalter
+29, 0, 0, 0, 0, ohne 30, 23, 1, 1, 1 (zusammen mit #1380–#1382); FILE52 Tag 1–8 weiter 0. Der Listenwechsel zählt im Verlauf wie das
+Original (`TransferMarket.OriginalListRounds`, im Spiel korrigiert, `docs/transfer.md`); `EM_VERLAUF_LISTENWECHSEL_SPIEL=1` rechnet ihn wie
+das Spiel (an diesen Tagen ohne Unterschied).
 
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:

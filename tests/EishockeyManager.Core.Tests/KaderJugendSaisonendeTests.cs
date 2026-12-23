@@ -124,6 +124,7 @@ public class KaderJugendSaisonendeTests
                 else
                     game.CancelRenewal(manager, p);
             }
+            game.ReturnToFirstActiveManager(); // Rest des Saisonwechsels nach den Verhandlungen
             Assert.Empty(game.PendingRenewals(manager));
             var newcomers = club.Players.Where(p => !known.Contains(p)).ToList();
             if (game.Season <= SeasonEndYouth.LastYearWithout)

@@ -241,6 +241,16 @@ public class PoolSlotTests
         var changes = 0;
         var compared = 0;
         var outside = 0;
+        // Vor den Poolschleifen am 29. April: Sie altern die verlorenen Spieler (Datei 0x2743B ff.).
+        GameState.SeasonEndObserver = (checkpoint, g) =>
+        {
+            if (checkpoint != GameState.SeasonEndCheckpoint.SquadRun || !ReferenceEquals(g, game))
+                return;
+            before.Clear();
+            foreach (var slot in g.TransferMarket.Pool.Where(x => x.Owner == PoolOwner.Taken && !g.Clubs.Any(c => c.Players.Contains(x.Player))))
+                before[slot.Player] = slot.Player.Age;
+        };
+        using var observer = new ObserverReset();
         RngTwinProbeTests.Run(game, active,
             afterStep: g =>
             {
@@ -268,17 +278,17 @@ public class PoolSlotTests
                     compared++;
                 }
             },
-            beforeChange: g =>
-            {
-                changes++;
-                before.Clear();
-                foreach (var slot in g.TransferMarket.Pool.Where(x => x.Owner == PoolOwner.Taken && !g.Clubs.Any(c => c.Players.Contains(x.Player))))
-                    before[slot.Player] = slot.Player.Age;
-            });
+            beforeChange: _ => changes++);
         Assert.Equal(4, changes);
         Assert.True(compared > 0, "Kein verlorener Pool-Spieler verglichen");
         Assert.True(outside > 0, "Keine Verletzung außerhalb des Spieles in vier Saisons");
     }
+
+    private sealed class ObserverReset : IDisposable
+    {
+        public void Dispose() => GameState.SeasonEndObserver = null;
+    }
+
     private static (GameState Game, TransferBid Bid) WithBid(int seed)
     {
         var game = TestGames.Create(seed);

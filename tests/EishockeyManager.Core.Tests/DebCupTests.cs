@@ -198,24 +198,14 @@ public class DebCupTests
     [Fact]
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
-        // Die Probe hängt an der Saat (Saat 10): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
+        // Die Probe hängt an der Saat: Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
         // Manager (0x3CFA0, Datei 0x3D330), die Poolspieler der Computervereine bekommen nach dem Spieltag ihre Werte
         // (0x5028/0x4DB6), und die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am
         // Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Probe setzt gleichbleibende
-        // Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze); bei Saat 9 sperrt ein Stadionschaden die Sitzplätze des aktiven
-        // Managers (Sperre mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt), Saat 10 erfüllt die Vorbedingung.
-        // Saat 2 statt 3 – Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52; bei 3 sperrt ein Stadionschaden
-        // die Sitzplätze des passiven Managers. Unter 1–12 erfüllen alle außer 1, 3 und 8 die Vorbedingung.
-        // Saat 6 statt 2 – die Werbebewertung zählt die Aufstiegsrunde nach ihrem letzten Termin nicht mehr (Werbeangebote mit
-        // anderen Grenzen, anderer rand-Verlauf ab dem ersten Saisonende); bei 2 sperrt ein Stadionschaden die Sitzplätze des aktiven
-        // Managers. Unter 2 und 4–12 scheitern 2, 4, 5 und 11.
-        // Saat 4 statt 6 – der Listenwechsel zieht den Ersatzverein über den Vereinssatz der heutigen Liga (Datei
-        // 0x49683–0x496EB), anderer rand-Verlauf; bei 6 sperrt ein Stadionschaden die Sitzplätze des aktiven Managers.
-        // Unter 1–12 scheitern 2, 6, 7, 8 und 12.
-        // Saat 5 statt 4 – kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9), anderer rand-Verlauf; bei 4
-        // spielt der passive Manager in der zweiten Saison im Europapokal, dessen Heimspiele die Probe nicht mitzählt. Unter 1–12
-        // scheitern 4 (Europapokal) und 7 (Stadionschaden).
-        var game = Create(5, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze); ein Stadionschaden kann sie sperren
+        // (mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt).
+        // Bei Saat 2 sperrt kein Stadionschaden die Sitzplätze eines Managers, und keiner spielt im Europapokal (nicht mitgezählt).
+        var game = Create(2, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

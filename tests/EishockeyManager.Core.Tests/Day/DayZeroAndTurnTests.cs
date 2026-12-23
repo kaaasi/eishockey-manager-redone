@@ -176,7 +176,7 @@ public sealed class DayZeroAndTurnTests
 
             game.StartNextSeasonWithRenewals();
 
-            Assert.Equal(SeasonPhase.Running, game.Phase);
+            Assert.Equal(SeasonPhase.Renewals, game.Phase);
             Assert.Equal(0, game.CurrentDay);
             Assert.False(game.DayOpened);
             Assert.Equal(-1, game.FinanceDay);
@@ -185,6 +185,7 @@ public sealed class DayZeroAndTurnTests
 
             game.ReturnToFirstActiveManager();
 
+            Assert.Equal(SeasonPhase.Running, game.Phase);
             Assert.Equal(0, game.CurrentManager);
             Assert.True(game.DayOpened);
             Assert.Equal(0, game.FinanceDay);

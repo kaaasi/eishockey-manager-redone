@@ -76,7 +76,7 @@ gilt „nach dem Saisonende“ (`AfterSeasonEnd`). Der Bildschirm nach „Erhalt
 die Verhandlungen; was offen bleibt, endet am ersten Tag der neuen Saison wie „Abbruch“; ohne Oberfläche
 (`StartNextSeason`) sofort.
 
-`[APPROX]`: Reihenfolge (Original je Manager Prämien, dann Verträge; Remake erst alle Prämien); Saisonzähler (Tore, Spiele) sind
+`[APPROX]`: Saisonzähler (Tore, Spiele) sind
 beim Rechnen von Gehalt und Ablöse schon zurückgesetzt; Ablöse als Transfereinnahme gebucht (das Original schreibt sie ohne
 Buchungsaufruf aufs Konto);
 Liste hinter dem Fenster am Saisonende = Bildschirm „Verträge“ (Original 0x108:0x43; Abweichung im Pixelvergleich unten belegt).
@@ -184,7 +184,7 @@ Rest gut (0x49332–0x49371, danach 0x4748A). Der Listenwechsel 0x494EF zieht au
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 5: Spielerpool, Listenwechsel, Ablöse)
 
 Entscheidungen Nutzer 01.11.2026 (PR #308). Umsetzung: `Core/Transfer.Pool.cs` (`TransferPoolRules`, `PoolSlot`,
-`TransferMarket.BuildPool`, `StartPoolSeason`, `ChangeList`), `Core/Transfer.cs` (`TransferListing.FromPool`, `TransferFee`,
+`TransferMarket.BuildPool`, `AgePool`, `RunPoolTurn`, `ChangeList`; Namen `Core/Transfer.PoolNames.cs`), `Core/Transfer.cs` (`TransferListing.FromPool`, `TransferFee`,
 `Initialize`, `StartSeason`; der Tag läuft über die Zeitleiste, `CatchUpManagerDay` in `Core/Transfer.Listed.cs`), Angebotsfenster für Gebote `UI/Screens/Team/TransferDialog.cs`; Schema 20
 (vorläufig; die damalige Migrationsdatei `Core/SaveGame.Migration.TransferVertraegeKomplett5.cs` ist mit Runde 27
 entfallen, nur Schema 65 ladbar); Tests `MarketPoolTests`,
@@ -198,7 +198,7 @@ entfallen, nur Schema 65 ladbar); Tests `MarketPoolTests`,
 | Nationalspieler | 0x2A0B5 → 0x5ACA0 (0x140:0x48, Art 0) | Satz DGROUP 0x55F4 + 6 · Art: Art 0 Indizes 179–199, Vereine 52–63 (DGROUP 0x6AD … + 11), Wechsel der Kaderart bei 184/191; Art 1 Indizes 1–179, Vereine 0–23, Wechsel bei 21/97. Nur Besitzer 6 mit Verein ohne Manager; Verein random, Kaderplatz random der Art, mit random(0, 15) = 0 random(0, 1); doppelter Name (vergeben oder kleinerer Index) → neuer Versuch |
 | Saisonwechsel | 0x274A7 (Saisonende, im Zug von Manager 0), 0x56467/0x56470 | Alter aller 200 Poolplätze + 1; neue Namen der freien Plätze (0x5ACA0 Art 0, dann Art 1); die Werte bleiben |
 | Listenwechsel, Räumen | 0x494EF–0x49549, 0x425B6 (0x108:0x48) | Markt-Satz 4, 10 Plätze: je k = 0 … 9 Platz k frei; ein Platz eines Managers (Besitzer ≠ 4) bleibt und zählt, ein Markt-Platz wird entfernt, die folgenden rücken auf, k zählt weiter – also bleibt etwa jeder zweite; Poolspieler wieder Besitzer 6 |
-| Listenwechsel, Füllen | 0x49566–0x4980F | n = 10 − Managerplätze; n-mal: cx = random(0, 9); Managerplatz → nichts; Markt-Platz → entfernen; Poolindex random(1, 179), mit random(0, 5) = 0 random(180, 199), bis Besitzer 6 (höchstens 1500 Versuche, sonst Ende); Form random(45, 55); Ersatzverein bei Vereinsfeld +0x16 ≠ 0 (Managerverein, Land des Bundestrainers): Liga des heutigen Vereinssatzes nach DGROUP 0x7C0/0x7B1, ohne Liga 2, Satz random(0x7C6[2l], 0x7C7[2l]) bis ohne Manager (+0x1D bleibt; die Ligasuche überschreibt den Schleifenzähler [bp−2], weiter mit Durchgang l + 1); 0x4981E; neuer Platz nach Spielerart vor dem ersten größerer Art (0x108:0x5C = 0x42CB1, Datei 0x42D55–0x42E22; Energie random(80, 120)), Besitzer 4, +0x1D, +0x2C = Wert(Preis), +0x28 = Wert(Gehalt), +0x19 = random(3, 12) · 16 + random(3, 12) |
+| Listenwechsel, Füllen | 0x49566–0x4980F | n = 10 − Managerplätze; n-mal: cx = random(0, 9); Managerplatz → nichts; Markt-Platz → entfernen; Poolindex random(1, 179), mit random(0, 5) = 0 random(180, 199), bis Besitzer 6 (höchstens 1500 Versuche, sonst Ende); Form random(45, 55); Ersatzverein bei Vereinsfeld +0x16 ≠ 0 (Managerverein, Land des Bundestrainers): Liga des heutigen Vereinssatzes nach DGROUP 0x7C0/0x7B1, ohne Liga 2, Satz random(0x7C6[2l], 0x7C7[2l]) bis ohne Manager (+0x1D bleibt; die Ligasuche überschreibt im Original den Schleifenzähler [bp−2], weiter mit Durchgang l + 1 – Fehler des Originals, `[ABWEICHUNG]`: im Spiel bleibt der Zähler erhalten, das Originalverhalten nur mit dem Vergleichsschalter `TransferMarket.OriginalListRounds` in Verlaufsszenario und Tests); 0x4981E; neuer Platz nach Spielerart vor dem ersten größerer Art (0x108:0x5C = 0x42CB1, Datei 0x42D55–0x42E22; Energie random(80, 120)), Besitzer 4, +0x1D, +0x2C = Wert(Preis), +0x28 = Wert(Gehalt), +0x19 = random(3, 12) · 16 + random(3, 12) |
 | Grundstärken | 0x4981E–0x4991C | t = 1 bei Nationalteam (0x128:0x20 = 0x4D2F0); +0x15 = Vereinsfeld 0x19 + random(10t, 14) − 10, +0x16 = Vereinsfeld 0x1B + random(10t, 14) − 10, mit random(0, 4) = 0 + random(12, 20); je auf 10 … 99 (0x120:0x52) |
 | Zeitpunkt | 0x43A9F, 0x54E65–0x54E7C | beim Saisonstart und im Tageslauf mit random(0, Managerzahl + 2) = 0 |
 | Ablöse bei Markt-Angeboten | 0x49332–0x49371 → 0x4748A | Gutschrift Angebot − Angebot / 7 · Restlaufzeit (Drittel-DM); das Angebotsfenster zeigt den Rest als „ABLÖSESUMME“ |
@@ -233,7 +233,7 @@ v1.0 vorgemerkt (`docs/anforderungen/zusatzfunktionen.md`, Abschnitt C). Gegenpr
   verloren (weder vertragslos noch für Computervereine verfügbar); sein Poolplatz bleibt vergeben (`[APPROX]` ohne weiteres Altern).
   Bis Runde 14 standen sie zusätzlich auf der Liste (höchstens 6), bis zum Fixlauf blieben sie vertragslos; dieses Verhalten ist
   als Einstellung nach v1.0 vorgemerkt.
-- Sonderprüfung DGROUP 0x6AC (Startwert 56 = Deutschland) in 0x5ACA0 nicht abgebildet (FILE05 zeigt einen Poolspieler
+- Sonderprüfung DGROUP 0x6AC (Startwert 56 = Deutschland) in 0x5ACA0 am Saisonwechsel abgebildet, beim Spielstart nicht (FILE05 zeigt einen Poolspieler
   Deutschlands); Vereinsfelder aus Datenbankstärke und Abweichung des Laders, Nationalteams seit Teil 4 aus der Ländertabelle 0x4C4E (A209);
   Energie auf 99 begrenzt; 0x4907A (0x118:0x4D) seit Teil 4 abgebildet (Tendenz, Steuerbyte).
 - Poolspieler sind für den WM-Kader nicht nominierbar (`NationalCandidates`, ihr Platz wird neu vergeben).
@@ -345,8 +345,8 @@ Beleg FILE01–FILE07 (Spielstart, Köln = Verein 2): 146 der 154 freien Ligapl�
 0/1/3/4 mit 20/20/20/22 Spielern, 5 … 11 mit 9–10 (Test `Start_OriginalDatabase_MatchesFile05Distribution`); nur 8 Namen stehen
 noch bei ihrem Datenbankverein.
 
-`[APPROX]`: Gruppe einer Liga = Vereine mit dieser Liga, Gruppe 3 = Vereine ohne Liga unter 48, Platz in der Liga nach Vereinsindex
-(das Original ordnet die Sätze beim Ligawechsel um, 0x35EDD); Verein 150 gibt es im Remake nicht (149); die Drift wirkt wie im Original auf
+`[APPROX]`: Gruppe einer Liga = Vereine mit dieser Liga, Gruppe 3 = Vereine ohne Liga unter 48; Platz in der Liga nach
+Vereinssatz (`LeagueSlots`, Mitschnitt FILE84 Tag 1); Verein 150 gibt es im Remake nicht (149); die Drift wirkt wie im Original auf
 alle Plätze (Markt- und Kaderspieler: Poolwerte `Player.PoolCondition`/`PoolTechnique` neben dem Kaderplatz, Spur `kaderplatz-werte`); die
 Managerkader stammen im Remake nicht aus dem Pool, k[l] zählt sie trotzdem (das Soll ist dadurch dasselbe, der Pool hat aber mehr
 freie Spieler); Spielstart mit der Quelle des Kaderaufbaus, Saisonwechsel mit der Hauptquelle, im Modus „nur Weltkugel“ ohne
@@ -390,7 +390,7 @@ Regeln und Fundstellen: `docs/archiv/analyse/re-nachtrag.md`, Abschnitt 1 (Tages
 | Aufsetzen | 0x46FDD–0x470DE | höchstens 3 Markt-Plätze mit Pool +0x1A = Manager (0x11F9), Pool +0x1A muss der Manager sein (0x11F1); Markt-Platz in Satz 4 (0x108:0x5C, Grenze 0x0A), alter Kaderplatz +0x0A = 0, Platz (0x34 Byte) unverändert kopiert (0x470C4), Kaderplatz frei (0x108:0x48): **der Spieler verlässt den Kader**, die Plätze rücken auf; Pool-Satz behält Besitzer und Verein (FILE40 → FILE41) |
 | Zurückziehen | 0x47331 → 0x474E4 → 0x477A9 | Klick auf den eigenen Markt-Platz ohne Gebot (+0x09 ohne Bit 0x80): Kaderplatz anlegen (0x108:0x5C, Grenze 0x1D, nach Art einsortiert), ohne Verhandlung und Buchung zurückkopiert (0x47907), Markt-Platz frei (0x47954); mit Gebot das Angebotsfenster (0x473FF) |
 | Gehalt | 0x3E8DC–0x3E99F | Monatssumme +0x28/+0x30 über die Kaderplätze **und** die Markt-Plätze mit Pool +0x1A = Manager: der Spieler auf der Liste kostet weiter (`FinanceRules.MonthlyWages(game, club)`) |
-| Saisonende | 0x27547–0x27665 | nicht verkaufte eigene Spieler kehren in den Kader zurück, nach Art einsortiert, nicht eingesetzt (FILE44 → FILE46); das Remake gibt sie vor Altern und Herunterzählen zurück (`TransferMarket.ReturnListedPlayers`) |
+| Saisonende | 0x27547–0x27665 | nicht verkaufte eigene Spieler kehren in den Kader zurück, nach Art einsortiert, nicht eingesetzt (FILE44 → FILE46); in Poolfolge zusammen mit den Leihen, je Rückkehr fünf Züge für den neuen Platz (0x42E54, 0x4907A; `GameState.EndSquadSeason`, `TransferMarket.ReturnListedPlayer`) |
 
 `[APPROX]`: (Mindestbesetzung je Art beim Aufsetzen entfällt seit kader-rest Teil 2: Datei 0x46FD4–0x470DE prüft keine, A253), Listenpreis aus dem Spielerwert nur
 noch ohne Kaufpreis (Altstände; seit Teil 4 `[ORIGINAL]`, siehe unten), Klickfläche des eigenen Markt-Platzes wie Kauf/Leihe,

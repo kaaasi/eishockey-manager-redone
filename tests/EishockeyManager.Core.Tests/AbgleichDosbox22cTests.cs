@@ -37,6 +37,7 @@ public class AbgleichDosbox22cTests
         foreach (var manager in game.Managers)
             foreach (var p in game.PendingRenewals(manager).ToArray())
                 Assert.True(game.NegotiateRenewal(manager, p, 1, p.MonthlySalary, false, true)?.Outcome.Stays);
+        game.ReturnToFirstActiveManager(); // neue Namen im Pool nach den Verhandlungen (Datei 0x56470)
         return game;
     }
 
@@ -196,6 +197,7 @@ public class AbgleichDosbox22cTests
         foreach (var manager in game.Managers)
             foreach (var p in game.PendingRenewals(manager).ToArray())
                 Assert.True(game.NegotiateRenewal(manager, p, 1, p.MonthlySalary, false, true)?.Outcome.Stays);
+        game.ReturnToFirstActiveManager();
 
         var stayed = game.TransferMarket.Pool.Where(s => players.TryGetValue(s.Index, out var p) && ReferenceEquals(p, s.Player)).ToList();
         Assert.True(stayed.Count > 0, "kein Platz ohne neuen Spieler");
@@ -261,6 +263,7 @@ public class AbgleichDosbox22cTests
             foreach (var m in game.Managers)
                 foreach (var p in game.PendingRenewals(m).ToArray())
                     game.NegotiateRenewal(m, p, 1, p.MonthlySalary, false, true);
+            game.ReturnToFirstActiveManager();
 
             // A1050: Ein Platz, dessen Spieler im Managerkader die Laufbahn beendet (Ruhestand bei
             // Vertragsende, Sportinvalide), wird mit Besitzer 6 neu angelegt und behält Talent und Verein (Datei 0x27942–0x279D6, A631);

@@ -69,7 +69,7 @@ public class SharedStreamOtherSourcesTests
             while (slots[slot] is not null);
             slots[slot] = club;
         }
-        var pool = game.Clubs.Where(c => c.League is not null).Select(c => c.Index).ToList();
+        var pool = Enum.GetValues<League>().SelectMany(game.LeagueSlots).ToList(); // Vereinssätze 0–35
         for (var slot = 0; slot < DebCup.Teams; slot++)
         {
             if (slots[slot] is not null)

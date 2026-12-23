@@ -198,8 +198,9 @@ public sealed class LiveSessionUmbauTests
     /// Sollwert der Probe. Er folgt dem Spielkern: Ändert eine Regel den Zufallsverbrauch oder Stand der ersten Tage, ändert er sich
     /// mit und wird mit Beleg neu gesetzt; ein Umbau ohne Verhaltensänderung lässt ihn
     /// stehen. Ihn bestimmen u. a. der Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22) und dessen geleerte Felder (Energie
-    /// +0x1B = 0, Datei 0x42E2A–0x42E3A); jede der beiden Regeln allein ändert ihn. Der
-    /// Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und -kennung (Pool +0x13).
+    /// +0x1B = 0, Datei 0x42E2A–0x42E3A), die Poolverteilung des Spielstarts nach
+    /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und
+    /// -kennung (Pool +0x13).
     /// </summary>
-    private const string Sollabdruck = "FBAC14A3F0D9C3BF";
+    private const string Sollabdruck = "9B370A6596C90BC5";
 }

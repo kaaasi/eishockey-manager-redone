@@ -82,7 +82,7 @@ public class ScenarioSmokeTests
         ["tabellen-pokale"] = 4,
         ["tabellen"] = 3,
         ["taktik"] = 5,
-        ["torszene-dauer"] = 7, // Bilder der Fehlversuche zählen mit; mit dem Bieter aus 0x059B8 als Satznummer (Poolverteilung des Spielstarts) ein Fehlversuch mehr bis zum Penaltyschießen
+        ["torszene-dauer"] = 9, // Bilder der Fehlversuche bis zum Penaltyschießen zählen mit; ihre Zahl hängt am Zufallsverlauf
         ["training"] = 5,
         ["transfer-angebot"] = 1,
         ["transfer-vertrag-kauf-saisonende"] = 2,

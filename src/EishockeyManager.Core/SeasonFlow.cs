@@ -14,6 +14,12 @@ public enum SeasonPhase
 
     /// <summary>Gewählte Spieldauer abgelaufen oder alle Manager entlassen.</summary>
     GameOver,
+
+    /// <summary>
+    /// Saisonwechsel, Verhandlungen der ausgelaufenen Verträge (<see cref="GameState.StartNextSeasonWithRenewals"/>); neue Namen im
+    /// Pool, Sommerpause und Wettbewerbe folgen erst danach (<see cref="GameState.CompleteSeasonStart"/>).
+    /// </summary>
+    Renewals,
 }
 
 /// <summary>
@@ -130,6 +136,7 @@ public sealed partial class GameState
     {
         if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
+        CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
         if (PassTurn() || PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
@@ -142,7 +149,12 @@ public sealed partial class GameState
         {
             runningSteps = null; // MatchEngine.LiveDriver.cs
         }
-        StartTurns();
+        // [ORIGINAL] Nach dem Fenster „Saisonende“ folgt der Saisonwechsel ohne Hauptmenü: Der nächste Zug beginnt erst in der neuen
+        // Saison (OpenSeasonTurns), dort zieht 0x44E3F.
+        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            ResetTurns();
+        else
+            StartTurns();
         return steps;
     }
 
@@ -408,6 +420,8 @@ public sealed partial class GameState
         NationMix,
         /// <summary>Nach den Ländern, vor der Ligamischung (Datei 0x36013 ff.).</summary>
         LeagueMix,
+        /// <summary>Vor der ersten Poolschleife im Zug von Manager 0 (Datei 0x2743B), nach dessen Prämien und Jugend.</summary>
+        SquadRun,
     }
 
     /// <summary>
@@ -423,6 +437,7 @@ public sealed partial class GameState
         if (CurrentRecord is null)
             FinishClubSeason();
         var record = CurrentRecord!;
+        ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
@@ -491,63 +506,81 @@ public sealed partial class GameState
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
         if (WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
             Managers[0].Money = OberligaKeptMoney;
+        var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
+        // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
+        // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
+        // (Laufbahnende und Neuanlage). [APPROX] Endet das Spiel mit dieser Saison, entfallen die Poolschleifen: Das Original
+        // schreibt die Bestenliste vorher (Datei 0x5642E), das Remake liest den Stand danach.
         for (var i = 0; i < Managers.Count && !WorldOnly; i++)
         {
-            var manager = Managers[i];
-            if (manager.Dismissed)
+            if (!Managers[i].Dismissed)
+                FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[Managers[i]]);
+            if (lastSeason)
                 continue;
-            var club = Clubs[manager.ClubIndex];
-            var league = club.League ?? League.Oberliga;
-            var rank = record.FinalTables[league].ToList().IndexOf(club.Index) + 1;
-            var events = new List<SeasonEvent>();
-            // [ORIGINAL] (K3, Datei 0x56287–0x56334; DOSBox-Beleg `file16_9`) Bit 0x04 unterdrückt beide Pfeile, Symbol 0.
-            if (forced.Contains(i))
-                events.Add(SeasonEvent.ForcedRelegation);
-            else if (record.PromotedInto.Values.Any(l => l.Contains(club.Index)))
-                events.Add(SeasonEvent.Promotion);
-            if (!forced.Contains(i) && record.RelegatedInto.Values.Any(l => l.Contains(club.Index)))
-                events.Add(SeasonEvent.Relegation);
-            // [ORIGINAL] Datei 0x562C1–0x56334 (DOSBox-Beleg `file13_15`): Bleibt der Verein als Letzter oder
-            // Vorletzter in der Oberliga, setzt em.exe Bit 0x02 und Bit 0x01 (Pfeil hoch, Pfeil runter) und das Konto auf
-            // 400.000 DM – gesetzt, nicht gebucht (neutral, kein Finanzbuch), vor den Prämien des Fensters (Datei 0x5645D).
-            // [ORIGINAL] E5 (re-runde-12.md, Datei 0x5629D–0x562DE): ohne Kontoprüfung – Guthaben wird gekürzt, Schulden
-            // gehoben; nur Gruppe 2 (Datei 0x562C6), nie Bundesliga/2. Liga. Bit 0x04 (Zwangsabstieg) prüft das Remake hier
-            // nicht: in der Oberliga nicht erreichbar (re-saisonwechsel.md Abschnitt 2). Tests: SaisonwechselKontoTests.
-            if (KeptInOberliga(record, club.Index))
-            {
-                events.Add(SeasonEvent.Relegation);
-                manager.Money = OberligaKeptMoney;
-            }
-            foreach (var (title, winner) in record.Titles)
-            {
-                if (winner != club.Index)
-                    continue;
-                // Ausdrückliche Zuordnung: Der WM-Titel geht an ein Nationalteam, nie an einen
-                // Managerverein, und bringt dem Verein keine Prämie.
-                switch (title)
-                {
-                    case Title.GermanChampion: events.Add(SeasonEvent.GermanChampion); break;
-                    case Title.CupWinner: events.Add(SeasonEvent.CupWinner); break;
-                    case Title.EuropeanCupWinner: events.Add(SeasonEvent.EuropeanCupWinner); break;
-                    case Title.WorldChampion: break;
-                }
-            }
-            // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
-            events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums[manager]));
-            var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
-            var premium = SeasonPremium(league, rank, premiumEvents);
-            // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
-            if (premiumEvents.Contains(SeasonEvent.Promotion))
-                MarkContractsCancellable(manager);
-            if (premium > 0)
-                Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
-            // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
-            events.AddRange(SeasonEndYouthEvents(manager));
-            record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
+            if (i == 0)
+                EndSquadSeason();
+            TransferMarket.RunPoolTurn(this, i);
         }
+        // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
+        if ((WorldOnly || Managers.Count == 0) && !lastSeason)
+            EndSquadSeason();
 
         History.Add(record);
-        Phase = SeasonLimit is { } limit && History.Count >= limit ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
+        Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
+    }
+
+    /// <summary>Fenster „Saisonende“ eines Managers: Ereignisse, Prämien, Jugend ([ORIGINAL] Datei 0x26FB0–0x27320).</summary>
+    private void FinishManagerSeason(SeasonRecord record, int i, bool forced, IReadOnlyList<SeasonEvent> rankingPremiums)
+    {
+        var manager = Managers[i];
+        var club = Clubs[manager.ClubIndex];
+        var league = club.League ?? League.Oberliga;
+        var rank = record.FinalTables[league].ToList().IndexOf(club.Index) + 1;
+        var events = new List<SeasonEvent>();
+        // [ORIGINAL] (K3, Datei 0x56287–0x56334; DOSBox-Beleg `file16_9`) Bit 0x04 unterdrückt beide Pfeile, Symbol 0.
+        if (forced)
+            events.Add(SeasonEvent.ForcedRelegation);
+        else if (record.PromotedInto.Values.Any(l => l.Contains(club.Index)))
+            events.Add(SeasonEvent.Promotion);
+        if (!forced && record.RelegatedInto.Values.Any(l => l.Contains(club.Index)))
+            events.Add(SeasonEvent.Relegation);
+        // [ORIGINAL] Datei 0x562C1–0x56334 (DOSBox-Beleg `file13_15`): Bleibt der Verein als Letzter oder
+        // Vorletzter in der Oberliga, setzt em.exe Bit 0x02 und Bit 0x01 (Pfeil hoch, Pfeil runter) und das Konto auf
+        // 400.000 DM – gesetzt, nicht gebucht (neutral, kein Finanzbuch), vor den Prämien des Fensters (Datei 0x5645D).
+        // [ORIGINAL] E5 (re-runde-12.md, Datei 0x5629D–0x562DE): ohne Kontoprüfung – Guthaben wird gekürzt, Schulden
+        // gehoben; nur Gruppe 2 (Datei 0x562C6), nie Bundesliga/2. Liga. Bit 0x04 (Zwangsabstieg) prüft das Remake hier
+        // nicht: in der Oberliga nicht erreichbar (re-saisonwechsel.md Abschnitt 2). Tests: SaisonwechselKontoTests.
+        if (KeptInOberliga(record, club.Index))
+        {
+            events.Add(SeasonEvent.Relegation);
+            manager.Money = OberligaKeptMoney;
+        }
+        foreach (var (title, winner) in record.Titles)
+        {
+            if (winner != club.Index)
+                continue;
+            // Ausdrückliche Zuordnung: Der WM-Titel geht an ein Nationalteam, nie an einen
+            // Managerverein, und bringt dem Verein keine Prämie.
+            switch (title)
+            {
+                case Title.GermanChampion: events.Add(SeasonEvent.GermanChampion); break;
+                case Title.CupWinner: events.Add(SeasonEvent.CupWinner); break;
+                case Title.EuropeanCupWinner: events.Add(SeasonEvent.EuropeanCupWinner); break;
+                case Title.WorldChampion: break;
+            }
+        }
+        // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
+        events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums));
+        var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
+        var premium = SeasonPremium(league, rank, premiumEvents);
+        // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
+        if (premiumEvents.Contains(SeasonEvent.Promotion))
+            MarkContractsCancellable(manager);
+        if (premium > 0)
+            Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
+        // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
+        events.AddRange(SeasonEndYouthEvents(manager));
+        record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
     }
 
     /// <summary>
@@ -569,14 +602,29 @@ public sealed partial class GameState
     public bool HasTopFiveStatus(SeasonRecord record, ManagerSeasonResult result) =>
         Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
 
-    /// <summary>Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September.</summary>
+    /// <summary>
+    /// Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September. Ohne Oberfläche: Die
+    /// Verhandlungen der ausgelaufenen Verträge enden wie „Abbruch“.
+    /// </summary>
     public void StartNextSeason()
+    {
+        StartNextSeasonWithRenewals();
+        CompleteSeasonStart();
+    }
+
+    /// <summary>
+    /// Saisonwechsel aus der Oberfläche, erster Teil: wie <see cref="StartNextSeason"/>, hält aber bei den ausgelaufenen Verträgen der
+    /// Manager an (<see cref="PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
+    /// <see cref="ReturnToFirstActiveManager"/> den Rest rechnet.
+    /// </summary>
+    public void StartNextSeasonWithRenewals()
     {
         if (Phase != SeasonPhase.SeasonOver || CurrentRecord is not { } record)
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
         ValidateSeasonSquads();
+        var recordFill = RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.SeasonEndYouth.cs)
 
         foreach (var club in Clubs)
@@ -595,14 +643,31 @@ public sealed partial class GameState
         RelegationGroups.Clear();
         CurrentRecord = null;
         CurrentDay = 0;
-        Phase = SeasonPhase.Running;
-        // Wettbewerbe (Datei 0x565F6–0x56609) beginnen erst nach der Sommerpause in OnNewSeasonTeam (GameState.Integration.cs).
+        Phase = SeasonPhase.Renewals;
+        if (!WorldOnly)
+            ClearSeasonChangeResidue();
+        MoveRecordFill(recordFill);
         OnNewSeasonManager();
-        OnNewSeasonTeam();
-        // Tag 0 vor dem ersten Menü – mit Verhandlungen aus der Oberfläche erst nach diesen
-        // (StartNextSeasonWithRenewals, dann ReturnToFirstActiveManager), weil der Tageswechsel offene Verhandlungen beendet.
-        if (!s_deferRenewals)
-            OpenStartDay();
+        BeginSquadRenewals();
+    }
+
+    /// <summary>
+    /// Zweiter Teil des Saisonwechsels nach den Verhandlungen: noch offene enden wie „Abbruch“, dann neue Namen im Pool, Sommerpause,
+    /// Wettbewerbe, Umverteilung, Werbung und Tag 0 vor dem ersten Menü. [ORIGINAL] Die Verhandlungen gehören zu 0x26F20 (ab Datei
+    /// 0x27B64); wer dort geht, fehlt schon in der Sommerpause (Gehälter, Datei 0x56512) und in der Umverteilung (Kadergrößen,
+    /// Datei 0x56631). Außerhalb der Phase <see cref="SeasonPhase.Renewals"/> ohne Wirkung.
+    /// </summary>
+    internal void CompleteSeasonStart()
+    {
+        if (Phase != SeasonPhase.Renewals)
+            return;
+        using (Draws.Scope(DrawScopes.SeasonChange))
+        {
+            ResolveRenewals();
+            Phase = SeasonPhase.Running;
+            OnNewSeasonTeam();
+        }
+        OpenSeasonTurns(); // Tag 0 der neuen Saison vor dem ersten Menü
     }
 
     /// <summary>

@@ -1,0 +1,188 @@
+namespace EishockeyManager.Core;
+
+/// <summary>Neue Namen der freien Poolplätze beim Saisonwechsel (em.exe Datei 0x5ACA0).</summary>
+/// <remarks>
+/// [ORIGINAL] 0x5ACA0 (0x140:0x48), gerufen Datei 0x56467 (Art 0) und 0x56470 (Art 1) nach dem Saisonende 0x26F20, mit Satz DGROUP
+/// 0x55F4 + 6 · Art: Art 0 Indizes 179 … 199, Vereinssätze 52 … 63, Wechsel der Kaderart bei 184 und 191; Art 1 Indizes 1 … 179,
+/// Vereinssätze 0 … 23, Wechsel bei 21 und 97 (Ende in der Tabelle ausschließend: 200 und 180, Datei 0x5AF25–0x5AF2C; bei anderer
+/// Poolgröße nach <see cref="TransferPoolLayout"/>). Platz 179 liegt in beiden Runden, die zweite überschreibt die erste.
+/// Nur Plätze mit Besitzer 6, deren Verein (+0x1D) kein Managerverein ist (Datei 0x5AD22–0x5AD6E). Je Platz bis zum ersten gültigen Namen:
+/// <list type="number">
+/// <item>Vereinssatz c = random(lo, hi) (Datei 0x5AD9B); der Satz Deutschlands (DGROUP 0x6AC) wird ohne Bundestrainer
+///   (Vereinsfeld +0x16 = 0) sofort neu gezogen (Datei 0x5ADA5–0x5ADC0). Das Amt endet vorher (Datei 0x5580E), also immer.</item>
+/// <item>Kaderplatz s = random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (Datei 0x5ADDD–0x5AE07).</item>
+/// <item>Leerer Name → neuer Versuch. Gleicher Name an einem Platz j derselben Art → neuer Versuch, außer der Platz ist frei und
+///   liegt nicht vor dem eigenen (Datei 0x5AE90–0x5AEB3): Er wird danach selbst umbenannt.</item>
+/// <item>Name (0x14 Byte samt Talent +0x12 = 0 und Ausländer-Byte +0x13) und +0x1D = c (Datei 0x5AED6–0x5AF12).</item>
+/// </list>
+/// Beleg: Mitschnitt FILE84 Tag 1 (582 Züge, Nr 6310–6891) mit gleichen Grenzen und Ergebnissen.
+/// <para>[REMAKE] Computervereine führen im Remake Kader aus derselben Datenbank, die das Original nicht hat. Ihre Spieler ändern die
+/// Züge nicht; steht der gezogene Name in einem Computerkader oder bei den Vertragslosen, tauschen Pool und Kader danach
+/// (<see cref="SettleNames"/>), damit der Name außerhalb des Pools nur einmal vorkommt.</para>
+/// </remarks>
+public sealed partial class TransferMarket
+{
+    private void RenameFreeSlots(GameState game, RandomSource random)
+    {
+        var names = NameMap();
+        // Name je Poolplatz während des Umbenennens; die Spieler folgen in SettleNames.
+        var current = _pool.Select(o => o.Player.Name).ToArray();
+        // [APPROX] Managerspieler ohne Poolplatz (nur ältere Spielstände) behalten ihren Namen: im Original steht jeder im Pool.
+        var blocked = game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players).Where(p => SlotOf(p) is null)
+            .Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var renamed = new List<PoolSlot>();
+
+        var layout = PoolLayout;
+        var naming = layout.NationalNaming;
+        var league = layout.LeagueRoleStarts;
+        var nations = game.WorldCup?.NextOrder ?? game.WorldCup?.Order ?? game.NationSlotOrder
+            ?? Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
+        IReadOnlyList<int> clubs = [.. game.LeagueSlots(League.Bundesliga), .. game.LeagueSlots(League.ZweiteLiga)];
+        DrawNames(naming.Start, layout.Size, naming.Defenders, naming.Forwards, nations, NationalTeams.First);
+        DrawNames(1, layout.LeagueLast + 1, league.Defenders, league.Forwards, clubs, 0);
+        SettleNames(game, renamed.Where(s => current[s.Index - 1] != s.Player.Name).ToList(), current);
+        game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.Foreigners.cs)
+
+        void DrawNames(int start, int end, int defenders, int forwards, IReadOnlyList<int> records, int firstRecord)
+        {
+            var possible = names.Where(kv => records.Contains(kv.Key.Club) && kv.Key.Club != NationalTeams.Germany && !blocked.Contains(kv.Value))
+                .Select(kv => kv.Value).ToHashSet(StringComparer.Ordinal);
+            var role = 0;
+            for (var i = start; i < end; i++)
+            {
+                if (i == defenders || i == forwards)
+                    role++;
+                var slot = _pool[i - 1];
+                if (slot.Owner != PoolOwner.Free || IsManaged(game, game.Clubs[slot.Club]))
+                    continue;
+                slot.Player.Talent = 0;
+                if (!renamed.Contains(slot))
+                    renamed.Add(slot); // Platz 179 steht in beiden Runden
+                // Namen, die einen Versuch verwerfen: vergebene Plätze der Art und die Plätze davor.
+                var taken = new HashSet<string>(blocked, StringComparer.Ordinal);
+                for (var j = start; j < end; j++)
+                    if (_pool[j - 1].Owner != PoolOwner.Free || j < i)
+                        taken.Add(current[j - 1]);
+                if (possible.IsSubsetOf(taken))
+                    continue; // [REMAKE] kein freier Name (synthetische Datenbank): das Original zöge endlos
+                // [ABWEICHUNG] Nach 100.000 Versuchen behält der Platz seinen Namen, im Original endet die Schleife nur mit einem Namen.
+                for (var attempt = 0; attempt < 100_000; attempt++)
+                {
+                    int record;
+                    do
+                        record = TransferRules.Random16(random, firstRecord, firstRecord + records.Count - 1) - firstRecord;
+                    while (records[record] == NationalTeams.Germany);
+                    var name = NameAt(names, blocked, records[record], DrawNameSlot(role, random));
+                    if (name is null || taken.Contains(name))
+                        continue;
+                    current[i - 1] = name;
+                    slot.Club = records[record];
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// [REMAKE] Setzt die gezogenen Namen in Spieler um. Steht der Name in einem Computerkader, tauschen Pool und Kader innerhalb
+    /// derselben Art: Der Kaderspieler wird Poolspieler mit den Werten des Platzes, der bisherige Poolspieler übernimmt den Kaderplatz mit
+    /// dessen Werten (<see cref="Exchange"/>). Sonst bekommt der Platz einen neuen Spieler; ein Träger des Namens außerhalb des Pools
+    /// weicht einem neuen Spieler mit gleichen Werten und einem der frei gewordenen Namen. Kadergrößen, Besetzung je Art und die
+    /// Eindeutigkeit der Namen außerhalb des Pools bleiben. Zieht keinen Zufall.
+    /// </summary>
+    private void SettleNames(GameState game, List<PoolSlot> changed, string[] current)
+    {
+        var inPool = current.ToHashSet(StringComparer.Ordinal);
+        // Talente tragen mitunter den Namen eines vorhandenen Spielers (PlayerFactory.TalentName): mehrere Träger sind möglich.
+        var holders = game.Clubs.SelectMany(c => c.Players, (Club, Player) => (Club, Player, Free: false))
+            .Concat(_freeAgents.Select(l => (Club: l.From, l.Player, Free: true)))
+            .Where(h => SlotOf(h.Player) is null)
+            .GroupBy(h => h.Player.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+        var freed = changed.Select(s => s.Player.Name).Distinct(StringComparer.Ordinal)
+            .Where(n => !inPool.Contains(n) && !holders.ContainsKey(n)).ToList();
+
+        foreach (var slot in changed)
+        {
+            var name = current[slot.Index - 1];
+            var old = slot.Player;
+            game.ClearPoolNameResidue(slot.Index);
+            if (!holders.Remove(name, out var bearers))
+            {
+                Rename(game, slot, name);
+                continue;
+            }
+            var first = bearers[0];
+            if (!first.Free && freed.Contains(old.Name) && first.Player.Role == old.Role && !first.Player.OnLoan)
+            {
+                freed.Remove(old.Name);
+                Exchange(slot, first.Club, first.Player);
+                bearers.RemoveAt(0);
+            }
+            else
+                Rename(game, slot, name);
+            foreach (var (club, player, free) in bearers)
+            {
+                // Der alte Name des Platzes, sonst der nächste freie; ohne freien Namen (alle Namen der Datenbank vergeben) ein eigener.
+                var replacement = freed.Contains(old.Name) ? old.Name : freed.FirstOrDefault() ?? $"SPIELER {slot.Index}";
+                freed.Remove(replacement);
+                var fresh = WithName(game, player, replacement);
+                if (free)
+                {
+                    Sign(player);
+                    Release(club, fresh);
+                }
+                else
+                {
+                    club.RemovePlayer(player);
+                    PlayerFactory.Join(club, fresh, Math.Max(1, player.ContractYears), loan: false, managerSquad: false);
+                    club.Lineup.FillGaps(club.Players);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tausch beim Umbenennen: Der Kaderspieler <paramref name="player"/> wird Poolspieler des Platzes, der bisherige Poolspieler
+    /// übernimmt seinen Platz im Kader (Rückennummer und Vertrag neu wie bei einem Wechsel, Aufstellung wie nach einem Verkauf
+    /// eines Computervereins, <see cref="TransferMarket.Move"/>).
+    /// </summary>
+    private static void Exchange(PoolSlot slot, Club club, Player player)
+    {
+        var old = slot.Player;
+        // [ORIGINAL] Das Umbenennen ändert nur den Namen, die Werte bleiben am Poolplatz (FILE13→14, FILE16A→17, FILE22→23,
+        // FILE44→46: 166–170 Plätze umbenannt, Alter + 1, Kondition/Technik ±3, Mittel des Pools unverändert). [REMAKE] Der Tausch
+        // tauscht daher auch die Werte: der neue Poolspieler bekommt die des Platzes, der bisherige die seines Kaderplatzes – die
+        // Stärke des Computerkaders bleibt.
+        (old.Age, player.Age) = (player.Age, old.Age);
+        (old.Talent, player.Talent) = (player.Talent, old.Talent); // Platzwert 0 (N1)
+        (old.Condition, player.Condition) = (player.Condition, old.Condition);
+        (old.Technique, player.Technique) = (player.Technique, old.Technique);
+        (old.Form, player.Form) = (player.Form, old.Form);
+        (old.Caps, player.Caps) = (player.Caps, old.Caps); // [ORIGINAL] Pool +0x19 bleibt am Platz (Rename)
+        var years = Math.Max(1, player.ContractYears);
+        club.RemovePlayer(player);
+        player.UnsolicitedOffer = null;
+        player.ContractYears = 0;
+        player.MonthlySalary = 0;
+        player.Insured = false;
+        player.Notice = ContractNotice.None;
+        if (old.Strain >= TrainingRules.DefaultStrain)
+            old.Strain = TrainingRules.DefaultStrain - PlayerFactory.TalentEnergy; // [REMAKE] Energie gibt es nur am Kaderplatz (+0x13); wie ein Talent
+        PlayerFactory.Join(club, old, years, loan: false, managerSquad: false);
+        club.Lineup.FillGaps(club.Players);
+        slot.Player = player;
+    }
+
+    /// <summary>Neuer Spieler mit den Werten von <paramref name="old"/> und anderem Namen (der Name eines Spielers ist fest).</summary>
+    private static Player WithName(GameState game, Player old, string name)
+    {
+        var fresh = new Player
+        {
+            Name = name, Role = old.Role, Age = old.Age, Talent = old.Talent, Condition = old.Condition,
+            Technique = old.Technique, Form = old.Form, Strain = old.Strain, Caps = old.Caps,
+        };
+        if (old.Id != 0)
+            game.AssignPlayerId(fresh);
+        return fresh;
+    }
+}

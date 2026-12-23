@@ -194,7 +194,8 @@ public sealed partial class GameState
     public CompetitionParticipation CurrentParticipation(int club)
     {
         var championship = Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
-            || RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club));
+            || RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club))
+            || IsChampionshipRemnant(club); // Vergleichsschalter, im Spiel aus
 
         var cupRound = DebCup?.Rounds.Count ?? 0;
         var inCup = cupRound > 0 && DebCup!.Rounds[^1].Any(t => t.Involves(club));
