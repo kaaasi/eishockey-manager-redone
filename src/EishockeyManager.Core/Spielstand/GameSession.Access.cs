@@ -80,6 +80,9 @@ public readonly struct GameActions
     /// <summary>Aktionen an den Wettbewerben.</summary>
     public CupActions Cups => new(Session);
 
+    /// <summary>Aktionen am Live-Halt eines Spieltags.</summary>
+    public MatchActions Matches => new(Session);
+
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
     public void Do(Action<GameState> action) => Session.Do(action);
 

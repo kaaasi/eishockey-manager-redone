@@ -73,16 +73,16 @@ public static class LiveIntervention
     }
 
     /// <summary>
-    /// Wie <see cref="Act{T}(LiveRun, Func{T})"/> für eine Aktion der Oberfläche auf dem Spielstand (<see cref="GameActions.Do{T}"/>;
-    /// am Halt ohne eigenen Rückfallpunkt).
+    /// Wie <see cref="Act{T}(LiveRun, Func{T})"/> für eine Aktion des Katalogs (<see cref="GameActions.Matches"/>; am Halt ohne eigenen
+    /// Rückfallpunkt).
     /// </summary>
-    public static T Act<T>(LiveRun run, GameActions actions, Func<GameState, T> step)
+    public static T Act<T>(LiveRun run, GameActions actions, Func<MatchActions, T> step)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(step);
         try
         {
-            return actions.Do(step);
+            return step(actions.Matches);
         }
         catch
         {
@@ -90,6 +90,13 @@ public static class LiveIntervention
             throw;
         }
     }
+
+    /// <inheritdoc cref="Act{T}(LiveRun, GameActions, Func{MatchActions, T})"/>
+    public static void Act(LiveRun run, GameActions actions, Action<MatchActions> step) => Act(run, actions, matches =>
+    {
+        step(matches);
+        return true;
+    });
 
     /// <summary>
     /// [ORIGINAL] Kopfzeile Datei 0x40290 (nur mit Kennwert ≠ 0, Aufrufe Aufstellung Datei 0x40530 und Taktik Datei 0x480D2):

@@ -156,11 +156,11 @@ public sealed class LiveSessionUmbauTests
         Assert.True(session.InTransaction);
         var game = session.Game;
 
-        var error = Assert.Throws<InvalidOperationException>(() => LiveIntervention.Act<bool>(run, d.Host.Actions, g =>
+        var error = Assert.Throws<InvalidOperationException>(() => LiveIntervention.Act(run, () => session.Do<bool>(g =>
         {
             g.CurrentManager = manager + 1; // Teilzustand vor dem Fehler
             throw new InvalidOperationException("Fehler im Eingriff");
-        }));
+        })));
 
         Assert.Equal("Fehler im Eingriff", error.Message);
         Assert.True(run.Aborted);

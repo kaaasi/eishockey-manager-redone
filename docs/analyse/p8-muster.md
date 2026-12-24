@@ -50,10 +50,9 @@ der Bildschirme eines Eingriffs (Aufstellung, Taktik „im Spiel“) – bekomme
 ihr Teilzustand stehen, und der Tag wartete weiter am Halt (`GameSession.InTransaction`), sodass jede spätere Aktion ohne
 Rückfallpunkt in ihm liefe. Deshalb:
 
-1. Jeden Eingriff am Halt als **eine** Aktion ausführen: `LiveIntervention.Act(run, actions, game => …)` für Änderungen am
-   Spielstand bzw. Spielkader (Einsatz, Angriff, Reihe, Lampe „Schnelldurchlauf“, Spieloptionen vor und nach der Leertaste,
-   Rückstellen am Ende des Tags), `LiveIntervention.Act(run, () =>
-   run.BeginIntervention(…))` bzw. `run.EndIntervention()` für Beginn und Ende des Eingriffs über Kopf/Logo.
+1. Jeden Eingriff am Halt als **eine** Aktion ausführen: `LiveIntervention.Act(run, actions, matches => matches.SetEffort(…))` mit den
+   Aktionen aus `actions.Matches` (`Spiel/MatchActions.cs`: Einsatz, Angriff, Reihe, Lampe „Schnelldurchlauf“, Spieloptionen vor und nach
+   der Leertaste, Rückstellen am Ende des Tags), `LiveIntervention.Act(run, () => run.BeginIntervention(…))` bzw. `run.EndIntervention()` für Beginn und Ende des Eingriffs über Kopf/Logo.
 2. Wirft der Eingriff, bricht `Act` den Tag über `LiveRun.Abort` ab (Session auf dem Stand vor dem Tag, `Game` ein neues Objekt)
    und wirft weiter. Beleg: `LiveSessionUmbauTests.FehlerImEingriff_BrichtDenTagAb`.
 3. `LiveTeam` (Spielkader einer laufenden Paarung) steht nicht im Spielstandformat; er lebt nur in der Rechnung des Tags.

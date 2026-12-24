@@ -187,11 +187,7 @@ public sealed class LiveMatchScreen : Screen
         _rink = null; // T6: Abbau (Modus 3)
         // Am Halt wie jeder Eingriff als Aktion (docs/analyse/p8-muster.md): EndMatchDay stellt Spielgeschwindigkeit und Darstellung
         // in den Spieloptionen zurück.
-        LiveIntervention.Act(_session.Run, actions, _ =>
-        {
-            _clock.EndMatchDay();
-            return true;
-        });
+        LiveIntervention.Act(_session.Run, actions, matches => matches.EndMatchDay(_clock));
         _session.Release();
         Host.Show(_back);
     }
@@ -457,20 +453,12 @@ public sealed class LiveMatchScreen : Screen
     private IEnumerable<bool> Options()
     {
         // Am Halt wie die Lampe als Aktion (docs/analyse/p8-muster.md); der Ablauf läuft in Update, Host.Actions ist dessen Aktionsweg.
-        LiveIntervention.Act(_session.Run, Host.Actions, _ =>
-        {
-            _clock.BeforeOptions();
-            return true;
-        });
+        LiveIntervention.Act(_session.Run, Host.Actions, matches => matches.BeforeOptions(_clock));
         ShowingOptions = true;
         Host.Show(new GameOptionsScreen(Host, this));
         yield return true; // weiter, sobald die Optionen zu diesem Bildschirm zurückkehren
         ShowingOptions = false;
-        LiveIntervention.Act(_session.Run, Host.Actions, _ =>
-        {
-            _clock.AfterOptions();
-            return true;
-        });
+        LiveIntervention.Act(_session.Run, Host.Actions, matches => matches.AfterOptions(_clock));
         _input = new InputState();
     }
 
@@ -527,11 +515,7 @@ public sealed class LiveMatchScreen : Screen
         if (FastLampHit(mx, my))
         {
             // [ORIGINAL] Datei 0x38DE1–0x38E19
-            LiveIntervention.Act(run, actions, _ =>
-            {
-                _clock.ToggleLamp();
-                return true;
-            });
+            LiveIntervention.Act(run, actions, matches => matches.ToggleLamp(_clock));
             LastClick = ClickResult.Lamp;
         }
         for (var p = 0; p < Math.Min(_session.Shown.Count, LiveScoreboard.MaxRows); p++)
@@ -550,12 +534,12 @@ public sealed class LiveMatchScreen : Screen
             var xk = CrestX(side);
             if (SliderHit(mx, my, x0 + 39, RowStep * p + 22, 25, MatchIntervention.MaxEffort) is > 0 and var e)
             {
-                LiveIntervention.Act(run, actions, _ => MatchIntervention.SetEffort(team, e - 1));
+                LiveIntervention.Act(run, actions, matches => matches.SetEffort(team, e - 1));
                 LastClick = ClickResult.Effort;
             }
             if (SliderHit(mx, my, x0 + 39, RowStep * p + 29, 25, MatchIntervention.MaxAttack) is > 0 and var a)
             {
-                LiveIntervention.Act(run, actions, _ => MatchIntervention.SetAttack(team, a - 1));
+                LiveIntervention.Act(run, actions, matches => matches.SetAttack(team, a - 1));
                 LastClick = ClickResult.Attack;
             }
             for (var t = 0; t < 2; t++)
@@ -563,7 +547,7 @@ public sealed class LiveMatchScreen : Screen
             {
                 var (part, line) = (t, j);
                 if (LampHit(mx, my, x0 + 8 + 8 * t, RowStep * p + 14 + 7 * j)
-                    && LiveIntervention.Act(run, actions, _ => MatchIntervention.SetLine(team, part, line)))
+                    && LiveIntervention.Act(run, actions, matches => matches.SetLine(team, part, line)))
                     LastClick = ClickResult.Line;
             }
             if (mx >= xk && mx <= xk + 39)
