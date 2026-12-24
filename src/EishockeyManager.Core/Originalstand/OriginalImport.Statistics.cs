@@ -189,23 +189,7 @@ public sealed partial class GameState
             table[titles + 2] = OriginalExport.Byte(entry.EuropeanCupWins);
         }
 
-        // WM-Platzfolgen der Länder (Gegenstück zu ApplyWorldCupRankings), über die Platzfelder des Satzes geschrieben.
-        foreach (var nation in Enumerable.Range(NationalTeams.First, WorldCup.Teams).Where(c => c < slotOf.Length && slotOf[c] < OriginalImport.TeamSlots))
-        {
-            // [ORIGINAL] Das Feld der Ewigen Punkte trägt in den Sätzen der Länder deren Platz in der Folge der Datenbank: der
-            // Lader 0x2EF1B schreibt für die zwölf Sätze ab DGROUP 0x6AD (Datei 0x2F127–0x2F140) Satz − 0x6AD, bevor die Sätze der
-            // Länder ihre Folge wechseln; das Feld wandert mit dem Satz und bleibt danach stehen (FILE01 SCHWEIZ 6, FILE52 TSCHECHIEN
-            // 11, FILE77 SCHWEDEN 1; der Saisonwechsel 0x5667A addiert nur auf die Ligasätze). Der Import braucht es nicht.
-            OriginalExport.Write32(table, OriginalImport.TableField(OriginalImport.EternalPointsField, slotOf[nation]),
-                nation - NationalTeams.First);
-            var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slotOf[nation]);
-            for (var k = 0; k < NationalModule.MaxWorldCupRankings; k++)
-            {
-                var place = k < National._worldCupRankings.Count ? National.WorldCupPlace(k, nation) : 0;
-                table[at + k] = k >= National._worldCupRankings.Count ? (byte)0
-                    : place is >= 1 and <= 8 ? (byte)place : OriginalImport.WorldCupUnplaced;
-            }
-        }
+        WriteWorldCupRankings(table, slotOf);
 
         var records = w.Block("965B");
         WriteHistoryEmpty(records); // (ManagerResidue.cs)
@@ -240,6 +224,27 @@ public sealed partial class GameState
                 int[] words = [b.PointsPlus, b.GoalsFor, b.GoalsAgainst, b.PointsMinus, b.Wins + b.Losses + b.Draws, b.Wins, b.Losses, b.Draws];
                 for (var field = 0; field < words.Length; field++)
                     OriginalExport.Write16(records, at + 4 * field + 2 * side, words[field]);
+            }
+        }
+    }
+
+    /// <summary>WM-Platzfolgen der Länder (Gegenstück zu <see cref="ApplyWorldCupRankings"/>), über die Platzfelder des Satzes geschrieben.</summary>
+    private void WriteWorldCupRankings(byte[] table, int[] slotOf)
+    {
+        foreach (var nation in Enumerable.Range(NationalTeams.First, WorldCup.Teams).Where(c => c < slotOf.Length && slotOf[c] < OriginalImport.TeamSlots))
+        {
+            // [ORIGINAL] Das Feld der Ewigen Punkte trägt in den Sätzen der Länder deren Platz in der Folge der Datenbank: der
+            // Lader 0x2EF1B schreibt für die zwölf Sätze ab DGROUP 0x6AD (Datei 0x2F127–0x2F140) Satz − 0x6AD, bevor die Sätze der
+            // Länder ihre Folge wechseln; das Feld wandert mit dem Satz und bleibt danach stehen (FILE01 SCHWEIZ 6, FILE52 TSCHECHIEN
+            // 11, FILE77 SCHWEDEN 1; der Saisonwechsel 0x5667A addiert nur auf die Ligasätze). Der Import braucht es nicht.
+            OriginalExport.Write32(table, OriginalImport.TableField(OriginalImport.EternalPointsField, slotOf[nation]),
+                nation - NationalTeams.First);
+            var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slotOf[nation]);
+            for (var k = 0; k < NationalModule.MaxWorldCupRankings; k++)
+            {
+                var place = k < National._worldCupRankings.Count ? National.WorldCupPlace(k, nation) : 0;
+                table[at + k] = k >= National._worldCupRankings.Count ? (byte)0
+                    : place is >= 1 and <= 8 ? (byte)place : OriginalImport.WorldCupUnplaced;
             }
         }
     }
