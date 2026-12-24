@@ -10,3 +10,9 @@ ApplySchedules;Wettbewerbe;aus CreateImported
 ClearManagerLoans;Finanzen;aus ApplyOriginalRest
 ApplyPowerPlayCounts;Statistik;aus ApplyOriginalRest
 ApplyTalentSearch;Finanzen;aus ApplyOriginalRest
+ApplyShownRows;Wettbewerbe;aus ApplyInterpretedFields
+ApplyWorldCupOptionSaved;Nationalmannschaft;aus ApplyInterpretedFields
+ApplyDebCupRunnerUp;Wettbewerbe;aus ApplyInterpretedFields
+ApplyTacticsBlocks;Kader;aus ApplyInterpretedFields
+ApplyDayRunMonth;Finanzen;aus ApplyInterpretedFields
+ApplyFriendlyRow;Nationalmannschaft;aus ApplyInterpretedFields
