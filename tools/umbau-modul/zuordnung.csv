@@ -21,3 +21,4 @@ ApplyPoolPlayer;Kader;aus ApplyPoolAndMarket
 ApplyPoolPlace;Kader;aus ApplyPoolAndMarket
 ApplyMarketSlot;Kader;aus ApplyPoolAndMarket
 ReplacePoolNamesInSquads;Kader;aus ApplyPoolAndMarket
+CreateNationalSlot;Kader;aus ApplyNationalSquad

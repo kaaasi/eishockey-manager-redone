@@ -77,12 +77,7 @@ public sealed partial class GameState
             var club = (s[0x0C] & 0x80) != 0 && (s[0x0C] & 0x7F) < clubOf.Length ? clubOf[s[0x0C] & 0x7F]
                 : Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
                   ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
-            // A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
-            // Spieler im Verein bzw. Pool behält seine Werte.
-            var slot = player.CopyForNationalSlot();
-            ApplySlot(slot, s, e, clubOf, club: null);
-            slot.PoolForm = null;
-            Squads.AssignPlayerId(slot);
+            var slot = CreateNationalSlot(player, s, e, clubOf);
             coach.Add(player, club, slot);
             player = slot;
             lines.Add((player, s[0x15] & 0x0F, (s[0x15] & 0x80) != 0, s[0x0A] != 0));
@@ -129,6 +124,19 @@ public sealed partial class GameState
             OriginalSaveGame.ManagerRecordLength);
         for (var k = 0; k < coach.PowerPlayCounts.Length; k++)
             coach.PowerPlayCounts[k] = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(coachRecord[(0x177 + 2 * k)..]);
+    }
+
+    /// <summary>
+    /// Kaderplatz eines Nominierten. A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
+    /// Spieler im Verein bzw. Pool behält seine Werte.
+    /// </summary>
+    private Player CreateNationalSlot(Player player, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
+    {
+        var slot = player.CopyForNationalSlot();
+        ApplySlot(slot, s, e, clubOf, club: null);
+        slot.PoolForm = null;
+        Squads.AssignPlayerId(slot);
+        return slot;
     }
 
     /// <summary>
