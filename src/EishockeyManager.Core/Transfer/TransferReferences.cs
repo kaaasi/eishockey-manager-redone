@@ -1,14 +1,23 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// [REMAKE] Verweise der Transferliste (offenes Fenster, laufender Kauf) im neuen Spielstand wiederfinden: Nach einem Rücksprung der
+/// [REMAKE] Verweise der Oberfläche (offenes Fenster der Transferliste, laufender Kauf, Spieler einer Aktion) im laufenden Spielstand
+/// wiederfinden, für die Bildschirme und den Aktionskatalog (<see cref="GameActions"/>): Nach einem Rücksprung der
 /// Session (<see cref="GameSession.Version"/>) ist der Spielstand ein neues Objekt mit denselben Werten, die gehaltenen Objekte
 /// gehören zum alten. Spieler über die ID, Vereine über ihre Nummer, Manager über ihren Verein; null, wenn es das Gesuchte nicht
 /// gibt. Das Original rechnet direkt im Speicher und kennt keinen Rückweg.
 /// </summary>
 public static class TransferReferences
 {
-    public static Manager? Find(this GameState game, Manager old) => game.Managers.FirstOrDefault(m => m.ClubIndex == old.ClubIndex);
+    /// <summary>
+    /// Ein Manager dieses Stands bleibt er selbst: Ein entlassener Manager behält seine Vereinsnummer, der Verein allein wäre dann
+    /// nicht eindeutig.
+    /// </summary>
+    public static Manager? Find(this GameState game, Manager old) =>
+        game.Managers.Contains(old) ? old : game.Managers.FirstOrDefault(m => m.ClubIndex == old.ClubIndex);
+
+    /// <summary>Der Spieler dieses Stands mit derselben ID; ohne Treffer der übergebene.</summary>
+    public static Player Current(this GameState game, Player player) => game.Squads.FindPlayer(player.Id) ?? player;
 
     public static TransferListing? Find(this GameState game, TransferListing old) =>
         game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Player.Id == old.Player.Id);

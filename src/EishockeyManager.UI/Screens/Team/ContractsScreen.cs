@@ -243,9 +243,7 @@ public sealed class ContractsScreen : Screen
                 if (_renewal is { } r)
                 {
                     _departed = true; // „Abbruch“: der Spieler geht immer
-                    var messages = actions.Do(game =>
-                        game.Transfers.CancelRenewal(game.Managers[r.Manager], Resolve(game, r.Player))?.Messages ?? []);
-                    Show(messages, actions);
+                    Show(actions.Transfers.CancelRenewal(r.Manager, r.Player)?.Messages ?? [], actions);
                 }
                 _renewal = null;
                 break;
@@ -265,8 +263,7 @@ public sealed class ContractsScreen : Screen
         if (_renewal is { } r)
         {
             _renewal = null;
-            if (actions.Do(game => game.Transfers.NegotiateRenewal(game.Managers[r.Manager], Resolve(game, p), years, salary, insured,
-                    demandFilled)) is not var (result, outcome))
+            if (actions.Transfers.NegotiateRenewal(r.Manager, p, years, salary, insured, demandFilled) is not var (result, outcome))
                 return;
             _departed |= !outcome.Stays;
             var lines = new List<string[]>();

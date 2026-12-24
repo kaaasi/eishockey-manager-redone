@@ -41,7 +41,8 @@ public readonly struct GameView
 /// <summary>
 /// [REMAKE] Aktionen der Oberfläche auf den laufenden Spielstand (<c>docs/analyse/p8-session.md</c> F3 B): <c>Update</c> bekommt sie
 /// als Parameter, <c>Draw</c> nicht. Jede Aktion läuft über die Session mit Rückfallpunkt (<see cref="GameSession.Do"/>), ebenso
-/// „Tag weiter“ (<see cref="Continue"/>, <see cref="StartLive"/>).
+/// „Tag weiter“ (<see cref="Continue"/>, <see cref="StartLive"/>). Die Aktionen stehen je Modul in einem Katalog
+/// (<see cref="Transfers"/> …): eine Methode ist genau eine Aktion.
 /// </summary>
 public readonly struct GameActions
 {
@@ -57,6 +58,9 @@ public readonly struct GameActions
 
     /// <summary>Gibt es einen laufenden Spielstand?</summary>
     public bool HasGame => _session is { Ended: false };
+
+    /// <summary>Aktionen am Transfermarkt.</summary>
+    public TransferActions Transfers => new(Session);
 
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
     public void Do(Action<GameState> action) => Session.Do(action);
