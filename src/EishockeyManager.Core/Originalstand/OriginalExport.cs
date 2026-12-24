@@ -328,13 +328,16 @@ public sealed partial class GameState
         // Originalständen (Bericht §3; FILE73–FILE75: zwei Manager, Spieler1 am Zug → 0); vorher
         // Managerzahl − 1.
         w.Block("0386")[0] = (byte)Managers.Count;
-        // [ORIGINAL] Modus „nur Weltkugel“: nach dem Sprung zum ersten WM-Tag führt nur noch der Zug „Manager 5“ (Tagesende 0x555A3,
-        // A70E = 5 an allen Ständen des Modus: FILE11, FILE18–FILE21, FILE47–FILE49A); im Remake Manager 0 mit dem Menü des
-        // Bundestrainers (NationalCoachMenu).
-        var nationalTurn = National._nationalTurn || (National.WorldOnly && National.NationalCoach is not null);
-        w.Block("A70E")[0] = (byte)(nationalTurn ? OriginalImport.NationalRecord : CurrentManager);
+        w.Block("A70E")[0] = (byte)(IsNationalTurnInExport ? OriginalImport.NationalRecord : CurrentManager);
         w.Block("A70D")[0] = w.Block("A70E")[0];
     }
+
+    /// <summary>
+    /// Zug des Bundestrainers (DGROUP 0xA70E = 5). [ORIGINAL] Modus „nur Weltkugel“: nach dem Sprung zum ersten WM-Tag führt nur noch der
+    /// Zug „Manager 5“ (Tagesende 0x555A3, A70E = 5 an allen Ständen des Modus: FILE11, FILE18–FILE21, FILE47–FILE49A); im Remake
+    /// Manager 0 mit dem Menü des Bundestrainers (NationalCoachMenu).
+    /// </summary>
+    private bool IsNationalTurnInExport => National._nationalTurn || (National.WorldOnly && National.NationalCoach is not null);
 
     // Export der in em.exe gedeuteten Restfelder (Gegenstück OriginalImport.ManagerAreas.cs).
 
