@@ -34,9 +34,6 @@ public enum SeasonPhase
 /// </remarks>
 public sealed partial class GameState
 {
-    /// <summary>Tag seit Saisonbeginn, den das Hauptmenü zeigt (Tag des nächsten eigenen Spiels).</summary>
-    public int CurrentDay { get; internal set; }
-
     public SeasonPhase Phase { get; private set; } = SeasonPhase.Running;
 
     public bool IsGameOver => Phase == SeasonPhase.GameOver;
@@ -125,38 +122,6 @@ public sealed partial class GameState
 
     internal bool ManagerPlaysOn(int day) =>
         ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || National.NationalCoachPlaysOn(day); // Bundestrainer:
-
-    /// <summary>
-    /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
-    /// weiter (leere Liste, siehe <c>GameState.HotSeat.cs</c>). Bestätigt der letzte offene Manager, spielt es den
-    /// aktuellen Tag und alle folgenden Tage bis zum nächsten Spiel eines Managers, bis zum Ende der Vereinssaison
-    /// oder bis zum Saisonende, und beginnt eine neue Bereitschaftsphase. Liefert, was die Oberfläche zeigen soll.
-    /// </summary>
-    public IReadOnlyList<SeasonStep> Continue()
-    {
-        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
-            throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
-        CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
-        if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
-            return [];
-
-        List<SeasonStep> steps;
-        try
-        {
-            steps = RunDays();
-        }
-        finally
-        {
-            MatchModule.runningSteps = null; // MatchEngine.LiveDriver.cs
-        }
-        // [ORIGINAL] Nach dem Fenster „Saisonende“ folgt der Saisonwechsel ohne Hauptmenü: Der nächste Zug beginnt erst in der neuen
-        // Saison (OpenSeasonTurns), dort zieht 0x44E3F.
-        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
-            ResetTurns();
-        else
-            StartTurns();
-        return steps;
-    }
 
     private List<SeasonStep> RunDays()
     {

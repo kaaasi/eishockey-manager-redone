@@ -78,7 +78,8 @@ def verschieben(quelle):
 PROBEN = {
     "unveraendert": (nichts, set(), set(TEILE), set()),
     "konstante": (ersetzen(KERN + "Wettbewerbe/CupsDeb.cs", "DrawSwaps = 20;", "DrawSwaps = 21;"), {"struktur", "bilder"}, {"schema"}, {"bilder"}),
-    "zufallszug": (ersetzen(KERN + "Saison/SeasonFlow.cs", "steps = RunDays();", "OriginalRandom.Next(2);\n            steps = RunDays();"),
+    "zufallszug": (ersetzen(KERN + "Ablauf/GameState.HotSeat.cs", "        List<SeasonStep> steps;\n",
+                            "        OriginalRandom.Next(2);\n        List<SeasonStep> steps;\n"),
                    {"struktur", "verlauf", "bilder"}, {"schema"}, {"verlauf", "bilder"}),
     "statischer-wert": (ersetzen(KERN + "Kader/Player.Value.cs", "BaseSalary = [2400, 1800, 990]", "BaseSalary = [1800, 2400, 990]"),
                         {"struktur", "bilder"}, {"schema"}, {"bilder"}),

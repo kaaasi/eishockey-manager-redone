@@ -22,6 +22,38 @@ public sealed partial class GameState
     public bool IsLastTurnOfDay =>
         ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
 
+    /// <summary>
+    /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
+    /// weiter (leere Liste, siehe <c>GameState.HotSeat.cs</c>). Bestätigt der letzte offene Manager, spielt es den
+    /// aktuellen Tag und alle folgenden Tage bis zum nächsten Spiel eines Managers, bis zum Ende der Vereinssaison
+    /// oder bis zum Saisonende, und beginnt eine neue Bereitschaftsphase. Liefert, was die Oberfläche zeigen soll.
+    /// </summary>
+    public IReadOnlyList<SeasonStep> Continue()
+    {
+        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
+        CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
+        if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
+            return [];
+
+        List<SeasonStep> steps;
+        try
+        {
+            steps = RunDays();
+        }
+        finally
+        {
+            MatchModule.runningSteps = null; // MatchEngine.LiveDriver.cs
+        }
+        // [ORIGINAL] Nach dem Fenster „Saisonende“ folgt der Saisonwechsel ohne Hauptmenü: Der nächste Zug beginnt erst in der neuen
+        // Saison (OpenSeasonTurns), dort zieht 0x44E3F.
+        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            ResetTurns();
+        else
+            StartTurns();
+        return steps;
+    }
+
     /// <summary>Neue Bereitschaftsphase: niemand bereit, am Zug ist der erste aktive Manager.</summary>
     public void StartTurns()
     {

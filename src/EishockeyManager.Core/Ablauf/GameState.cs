@@ -66,6 +66,9 @@ public sealed partial class GameState
 
     public int Season { get; internal set; } = FirstSeason;
 
+    /// <summary>Tag seit Saisonbeginn, den das Hauptmenü zeigt (Tag des nächsten eigenen Spiels).</summary>
+    public int CurrentDay { get; internal set; }
+
     /// <summary>Tage (seit Saisonbeginn) der Ligaspieltage.</summary>
     public IReadOnlyList<int> MatchDayDates => SeasonCalendar.LeagueMatchDays(LeagueMatchDays);
 
