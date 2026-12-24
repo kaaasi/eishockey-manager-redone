@@ -264,7 +264,7 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Rechnet bis zum Ende des Bereichs den Börsentag im Tagesabschluss jedes Managers wie im Original
-    /// (<c>using var _ = GameState.StockDayPerManager();</c>). Verschachtelt: der äußere Bereich bleibt danach wirksam.
+    /// (<c>using var _ = FinanceModule.StockDayPerManager();</c>). Verschachtelt: der äußere Bereich bleibt danach wirksam.
     /// </summary>
     public static StockDayScope StockDayPerManager()
     {

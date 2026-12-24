@@ -432,7 +432,7 @@ public static partial class MatchEngine
             // im Tageslauf 0x54C9F für jeden Manager vor den Spielen des Tages (0x54F9C–0x54FBF), bei weniger als neun
             // aufgestellten und eingesetzten Spielern 100 (0x9698–0x96A8). [ORIGINAL] Das Remake rechnet ihn hier aus
             // demselben Stand: zwischen Tageslauf und Spiel ändert sich die Aufstellung nicht (wie bei
-            // GameState.MarkShortHandedClubs); weniger als neun = GameState.IsShortHanded.
+            // FinanceModule.MarkShortHandedClubs); weniger als neun = FinanceModule.IsShortHanded.
             var index = game.Managers.ToList().IndexOf(manager);
             var next = index + 1 < game.Managers.Count ? game.Managers[index + 1] : null;
             penaltyValue = next is not null && game.Clubs.FirstOrDefault(c => c.Index == next.ClubIndex) is { Players.Count: > 0 } nextClub

@@ -191,14 +191,14 @@ public class TagesabschlussStadionTests
 
         oracle.Transfers.ResolveRenewals();
         oracle.Finances.FinanceDay = day;
-        Call(oracle, "ExpireMessages");
+        oracle.Finances.ExpireMessages();
         oracle.Finances.RecordRankSlots();
         for (var i = 0; i < 2; i++)
         {
             Call(oracle, "DayClose", SeasonCalendar.LayoutDate(day), i);
             oracle.Finances.UpdateSponsorRating(oracle.Managers[i]);
         }
-        Call(oracle, "DailyTalentSearch", day); // Börsentag schon im Tagesabschluss des letzten Managers (Datei 0x3ED4A)
+        oracle.Finances.DailyTalentSearch(day); // Börsentag schon im Tagesabschluss des letzten Managers (Datei 0x3ED4A)
         Assert.True(MatchEngine.IsDriftDay(DayCounter.Of(day)));
         MatchEngine.DriftTeamValues(oracle, TeamValueDrift.Weekly);
         Call(oracle, "HealUnmanaged", day);
@@ -258,7 +258,7 @@ public class TagesabschlussStadionTests
             {
                 var g = TwoManagers(seed, level: 5);
                 g.AdvanceFinance(day - 1, clubDay: true);
-                Call(g, "ExpireMessages");
+                g.Finances.ExpireMessages();
                 g.Finances.RecordRankSlots();
                 for (var i = 0; i < 2; i++)
                 {

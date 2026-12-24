@@ -19,9 +19,9 @@ public class BoardContractConstructionTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    private static void Call(GameState game, string method, params object[] args) =>
-        (typeof(GameState).GetMethod(method, Private, args.Select(a => a.GetType()).ToArray())
-            ?? throw new InvalidOperationException($"{method} fehlt")).Invoke(game, args);
+    private static void Call(object owner, string method, params object[] args) =>
+        (owner.GetType().GetMethod(method, Private, args.Select(a => a.GetType()).ToArray())
+            ?? throw new InvalidOperationException($"{method} fehlt")).Invoke(owner, args);
 
     private static Sponsoring Boards(GameState game, Manager me, params SponsorContract[] contracts)
     {
@@ -111,7 +111,7 @@ public class BoardContractConstructionTests
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
         var replica = OriginalRandom.FromState(game.OriginalRandom.Capture());
-        Call(game, "ForgiveBuilders", me);
+        game.Finances.ForgiveBuilders(me);
         for (var p = 0; p < Stadium.ProjectCount; p++)
             SquadSetup.Between(replica, 0, 10);
         Assert.Equal(replica.Next(), game.OriginalRandom.Next());
@@ -139,11 +139,11 @@ public class BoardContractConstructionTests
 
         foreach (var m in oracle.Managers)
         {
-            Call(oracle, "ForgiveBuilders", m);
+            oracle.Finances.ForgiveBuilders(m);
             if (m == oracle.Managers[^1])
                 oracle.Finances.AdvanceStocks(); // [ORIGINAL] Börsentag 0x3ED4A nach den Baufirmen, im Remake im letzten Tagesabschluss
             oracle.Finances.RefreshSponsorOffers(m, noDice: false);
-            Call(oracle, "RollTalentSearchPrice", m);
+            Call(oracle.Finances, "RollTalentSearchPrice", m);
         }
 
         Assert.True(SponsorRules.IsOfferDay(date));
