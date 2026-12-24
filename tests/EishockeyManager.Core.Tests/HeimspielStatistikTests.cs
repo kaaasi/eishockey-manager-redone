@@ -31,7 +31,7 @@ public class HeimspielStatistikTests
         Assert.Equal(count, club.Lineup.Count);
     }
 
-    private static int HomeLeagueGames(GameState game, Club club) => game.Results.Count(r => r.Home == club.Index);
+    private static int HomeLeagueGames(GameState game, Club club) => game.Cups.Results.Count(r => r.Home == club.Index);
 
     [Fact]
     public void LeagueHomeGames_FillTheStatistics()
@@ -45,7 +45,7 @@ public class HeimspielStatistikTests
         Assert.Equal(3, stats.Curve.Count);
         Assert.InRange(stats.Record, stats.Minimum, game.Finance(me).Stadium.Capacity);
         Assert.InRange(stats.Average!.Value, stats.Minimum, stats.Record);
-        var opponents = game.Results.Where(r => r.Home == club.Index).Select(r => r.Away).ToList();
+        var opponents = game.Cups.Results.Where(r => r.Home == club.Index).Select(r => r.Away).ToList();
         Assert.Contains(stats.RecordOpponent, opponents);
         Assert.Contains(stats.MinimumOpponent, opponents);
         Assert.Equal(game.Finance(me).LastHomeGame!.Value.Spectators / 1000, stats.Curve[^1]);
@@ -144,11 +144,11 @@ public class HeimspielStatistikTests
         // Eintrag 0:2, 2 (Gastmanager) → 2:0, ohne Spielberechnung.
         var (game, _, club) = Game();
         KeepInLineup(club, 8);
-        while (game.Results.Count(r => r.Home == club.Index) < 2 || game.Results.Count(r => r.Away == club.Index) < 2)
+        while (game.Cups.Results.Count(r => r.Home == club.Index) < 2 || game.Cups.Results.Count(r => r.Away == club.Index) < 2)
             TestSeason.PlayMatchDay(game);
 
-        Assert.All(game.Results.Where(r => r.Home == club.Index), r => Assert.Equal((0, 2), (r.HomeGoals, r.AwayGoals)));
-        Assert.All(game.Results.Where(r => r.Away == club.Index), r => Assert.Equal((2, 0), (r.HomeGoals, r.AwayGoals)));
+        Assert.All(game.Cups.Results.Where(r => r.Home == club.Index), r => Assert.Equal((0, 2), (r.HomeGoals, r.AwayGoals)));
+        Assert.All(game.Cups.Results.Where(r => r.Away == club.Index), r => Assert.Equal((2, 0), (r.HomeGoals, r.AwayGoals)));
         Assert.Equal(8, club.Lineup.Count);
     }
 
@@ -158,12 +158,12 @@ public class HeimspielStatistikTests
         // [ORIGINAL] 0x36F9C ff.: dieselbe Wertung für die Spiele mit Teilnehmerzahl (Pokale, Play-Off/Aufstieg).
         var (game, _, club) = Game();
         KeepInLineup(club, 8);
-        for (var guard = 0; game.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
+        for (var guard = 0; game.Cups.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
         {
             Assert.True(guard < 500, "kein Pokalspiel des Managervereins");
             game.Continue();
         }
-        var match = game.DebCup.Matches.First(m => m.Involves(club.Index));
+        var match = game.Cups.DebCup.Matches.First(m => m.Involves(club.Index));
         Assert.Equal(match.Home == club.Index ? (0, 2) : (2, 0), (match.HomeGoals, match.AwayGoals));
         Assert.Null(match.PenaltyWinner);
         Assert.NotEqual(club.Index, match.Winner);
@@ -174,9 +174,9 @@ public class HeimspielStatistikTests
     {
         var (game, _, club) = Game();
         KeepInLineup(club, 9);
-        while (game.Results.Count(r => r.Involves(club.Index)) < 6)
+        while (game.Cups.Results.Count(r => r.Involves(club.Index)) < 6)
             TestSeason.PlayMatchDay(game);
-        Assert.Contains(game.Results.Where(r => r.Involves(club.Index)),
+        Assert.Contains(game.Cups.Results.Where(r => r.Involves(club.Index)),
             r => (r.HomeGoals, r.AwayGoals) is not (0, 2) and not (2, 0));
     }
 
@@ -265,10 +265,10 @@ public class HeimspielStatistikTests
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = 10_000_000; // keine Entlassung
-                var reduce = game.PlayedMatchDays == 4 && !game.RegularSeasonOver;
+                var reduce = game.Cups.PlayedMatchDays == 4 && !game.RegularSeasonOver;
                 if (reduce)
                     KeepInLineup(activeClub, 8);
-                var played = game.PlayedMatchDays;
+                var played = game.Cups.PlayedMatchDays;
                 var finesBefore = game.Managers.ToDictionary(m => m, m => game.Finance(m).Book.Current(FinanceCategory.Strafen));
                 var countedBefore = new Dictionary<Manager, int>(penaltyHomeGames);
                 var shortHanded = game.Managers.ToDictionary(m => m, m => game.Finances.IsShortHanded(game.Clubs[m.ClubIndex]));
@@ -286,7 +286,7 @@ public class HeimspielStatistikTests
                     shortHanded[manager] &= game.Finances.IsShortHanded(game.Clubs[manager.ClubIndex]);
                 foreach (var manager in game.Managers)
                 {
-                    var step = game.Results.Where(r => r.MatchDay > played && r.MatchDay <= game.PlayedMatchDays
+                    var step = game.Cups.Results.Where(r => r.MatchDay > played && r.MatchDay <= game.Cups.PlayedMatchDays
                         && r.Involves(manager.ClubIndex)).ToList();
                     if (shortHanded[manager])
                     {

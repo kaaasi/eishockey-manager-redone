@@ -177,7 +177,7 @@ public sealed partial class GameState
                 p.InsuranceLocked = false;
                 listings.Add(new TransferListing
                 {
-                    Player = p, From = Clubs[slot.Club], Price = price, ListedDay = PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
+                    Player = p, From = Clubs[slot.Club], Price = price, ListedDay = Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
                     SlotGoals = s[0x03], SlotGames = s[0x06], // Zähler vom Listen (Transfer.MarketSlot.cs)
                     SlotContract = s[0x0B], // Laufzeit des Markt-Platzes (Transfer.MarketSlot.cs)
                 });
@@ -188,7 +188,7 @@ public sealed partial class GameState
             {
                 var listing = new TransferListing
                 {
-                    Player = slot.Player, From = own, Price = price, Seller = Managers[e[0x1A]], ListedDay = PlayedMatchDays,
+                    Player = slot.Player, From = own, Price = price, Seller = Managers[e[0x1A]], ListedDay = Cups.PlayedMatchDays,
                     RejectedBy = s[0x1A],
                 };
                 listings.Add(listing);
@@ -237,7 +237,7 @@ public sealed partial class GameState
             if (removed.Count > 0)
                 club.Lineup.FillGaps(club.Players);
         }
-        market.ImportOriginal(slots, listings, bids, PlayedMatchDays);
+        market.ImportOriginal(slots, listings, bids, Cups.PlayedMatchDays);
         return players;
     }
 

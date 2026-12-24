@@ -390,7 +390,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         var game = OriginalExportTests.NewGameForExport(database);
         foreach (var days in new[] { 0, 3, 22, 44 })
         {
-            while (game.PlayedMatchDays < days && !game.RegularSeasonOver)
+            while (game.Cups.PlayedMatchDays < days && !game.RegularSeasonOver)
                 TestSeason.PlayMatchDay(game);
             AssertSecondRoundTrip(game, raw, database, $"nach {days} Spieltagen");
         }
@@ -502,7 +502,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     {
         // Ab der zweiten Saison: Titel der Vorsaison (0x387, 0xD0E6, 0x388) und die Startordnung der Tabelle (Platzliste der Vorsaison,
         // LeagueTable.SuccessorOrder) kommen aus History, die der Import leer lässt (Feldkarte GameState.History N).
-        if (game.History.Count > 0 && (block is "0387" or "D0E6" or "0388" || (block == "5CCB" && game.PlayedMatchDays == 0)))
+        if (game.History.Count > 0 && (block is "0387" or "D0E6" or "0388" || (block == "5CCB" && game.Cups.PlayedMatchDays == 0)))
             return true;
         if (block != "5DC3" || offset % OriginalSaveGame.SquadSlotLength != 0x0A)
             return false;

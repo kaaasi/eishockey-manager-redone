@@ -43,7 +43,7 @@ public sealed record DebCupOverview(int Round, int DatesPlayed, int? NextDay, IR
     /// <summary>Übersicht der laufenden Runde oder null vor der Auslosung (kein Pokal).</summary>
     public static DebCupOverview? Of(GameState game)
     {
-        if (game.DebCup is not { CurrentRound: >= 0 } cup)
+        if (game.Cups.DebCup is not { CurrentRound: >= 0 } cup)
             return null;
         var round = cup.CurrentRound;
         var dates = Enumerable.Range(0, DebCup.DatesPerRound).Select(g => DebCup.DayOf(round, g)).ToList();

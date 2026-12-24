@@ -33,16 +33,16 @@ public class MeetingTableTests
         // Play-offs ohne den Manager berühren seine Tabelle nicht (Play-offs selbst: MeetingTable_HoldsPlayoffAndRelegationGames…).
         Assert.DoesNotContain(game.PlayoffResults, m => m.Home == club || m.Away == club);
 
-        var games = game.Results.Where(r => r.Involves(club)).Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals))
-            .Concat(game.DebCup!.Matches.Where(m => m.Home == club || m.Away == club).Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals)))
+        var games = game.Cups.Results.Where(r => r.Involves(club)).Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals))
+            .Concat(game.Cups.DebCup!.Matches.Where(m => m.Home == club || m.Away == club).Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals)))
             .ToList();
-        var debGames = game.DebCup.Matches.Count(m => m.Home == club || m.Away == club);
+        var debGames = game.Cups.DebCup.Matches.Count(m => m.Home == club || m.Away == club);
         Assert.True(debGames > 0);
         // Europapokal gespielt, nicht eingetragen. WS-03: Europapokalgegner haben Index ≥ 64 und fallen in
         // MeetingHistory.Record ohnehin heraus; die Prüfung unten belegt das „nein“ daher nur strukturell (Gegner < 52).
-        Assert.True(game.EuropeanCup!.Matches.Count(m => m.Home == club || m.Away == club) > 0);
+        Assert.True(game.Cups.EuropeanCup!.Matches.Count(m => m.Home == club || m.Away == club) > 0);
 
-        var table = game.MeetingTable(manager);
+        var table = game.Cups.MeetingTable(manager);
         for (var opponent = 0; opponent < MeetingHistory.FirstNation; opponent++)
         {
             if (opponent == club)
@@ -73,13 +73,13 @@ public class MeetingTableTests
         var game = TwoManagers();
         Assert.Null(game.NationalCoach);
 
-        game.RecordMeeting(NationalTeams.Germany, NationalTeams.Germany + 1, 3, 1);
-        game.RecordMeeting(NationalTeams.Germany + 2, NationalTeams.Germany, 4, 2);
+        game.Cups.RecordMeeting(NationalTeams.Germany, NationalTeams.Germany + 1, 3, 1);
+        game.Cups.RecordMeeting(NationalTeams.Germany + 2, NationalTeams.Germany, 4, 2);
 
-        Assert.Equal(["3:1"], MeetingHistory.Entries(game.MeetingTable(0), NationalTeams.Germany + 1));
-        Assert.Equal(["2:4"], MeetingHistory.Entries(game.MeetingTable(0), NationalTeams.Germany + 2));
+        Assert.Equal(["3:1"], MeetingHistory.Entries(game.Cups.MeetingTable(0), NationalTeams.Germany + 1));
+        Assert.Equal(["2:4"], MeetingHistory.Entries(game.Cups.MeetingTable(0), NationalTeams.Germany + 2));
         Assert.All(Enumerable.Range(0, MeetingHistory.Opponents),
-            o => Assert.Empty(MeetingHistory.Entries(game.MeetingTable(1), o)));
+            o => Assert.Empty(MeetingHistory.Entries(game.Cups.MeetingTable(1), o)));
     }
 
     /// <summary>
@@ -94,16 +94,16 @@ public class MeetingTableTests
         game.AppointNationalCoach(game.Managers[1]);
 
         game.EnterNationalResult(NationalTeams.Germany + 3, NationalTeams.Germany, 1, 5, NationalMatchKind.Friendly);
-        game.RecordMeeting(2, 5, 2, 2);
+        game.Cups.RecordMeeting(2, 5, 2, 2);
 
-        Assert.Equal(["5:1"], MeetingHistory.Entries(game.MeetingTable(0), NationalTeams.Germany + 3));
-        Assert.Empty(MeetingHistory.Entries(game.MeetingTable(1), NationalTeams.Germany + 3));
-        Assert.Equal(["H 2:2"], MeetingHistory.Entries(game.MeetingTable(0), 5));
-        Assert.Equal(["A 2:2"], MeetingHistory.Entries(game.MeetingTable(1), 2));
+        Assert.Equal(["5:1"], MeetingHistory.Entries(game.Cups.MeetingTable(0), NationalTeams.Germany + 3));
+        Assert.Empty(MeetingHistory.Entries(game.Cups.MeetingTable(1), NationalTeams.Germany + 3));
+        Assert.Equal(["H 2:2"], MeetingHistory.Entries(game.Cups.MeetingTable(0), 5));
+        Assert.Equal(["A 2:2"], MeetingHistory.Entries(game.Cups.MeetingTable(1), 2));
     }
 
     /// <summary>
-    /// K.-o.-Spiele (Play-offs, Aufstiegsrunden) über <see cref="GameState.RecordMeetings"/>: jedes Spiel einmal, Heim- und
+    /// K.-o.-Spiele (Play-offs, Aufstiegsrunden) über <see cref="CompetitionModule.RecordMeetings"/>: jedes Spiel einmal, Heim- und
     /// Gastsicht wie 0x50283. Der Aufruf aus dem Play-off-Tag steht
     /// in <c>SeasonFlow.cs</c>.
     /// </summary>
@@ -111,11 +111,11 @@ public class MeetingTableTests
     public void RecordMeetings_EachGameOnce_FromBothViews()
     {
         var game = TwoManagers();
-        game.RecordMeetings([new KnockoutMatch(1, 2, 7, 4, 4, 7), new KnockoutMatch(2, 7, 2, 1, 3), new KnockoutMatch(3, 5, 2, 0, 2)]);
+        game.Cups.RecordMeetings([new KnockoutMatch(1, 2, 7, 4, 4, 7), new KnockoutMatch(2, 7, 2, 1, 3), new KnockoutMatch(3, 5, 2, 0, 2)]);
 
-        Assert.Equal(["A 3:1", "H 4:4"], MeetingHistory.Entries(game.MeetingTable(0), 7));
-        Assert.Equal(["A 2:0"], MeetingHistory.Entries(game.MeetingTable(0), 5));
-        Assert.Equal(["H 0:2"], MeetingHistory.Entries(game.MeetingTable(1), 2));
+        Assert.Equal(["A 3:1", "H 4:4"], MeetingHistory.Entries(game.Cups.MeetingTable(0), 7));
+        Assert.Equal(["A 2:0"], MeetingHistory.Entries(game.Cups.MeetingTable(0), 5));
+        Assert.Equal(["H 0:2"], MeetingHistory.Entries(game.Cups.MeetingTable(1), 2));
     }
 
     /// <summary>
@@ -140,18 +140,18 @@ public class MeetingTableTests
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
             TestSeason.PlayMatchDay(game);
-            for (var i = 0; i < game.Results.Count; i++)
+            for (var i = 0; i < game.Cups.Results.Count; i++)
             {
-                var r = game.Results[i];
+                var r = game.Cups.Results[i];
                 if (winners.Contains(r.Home) && !winners.Contains(r.Away))
-                    game.Results[i] = r with { HomeGoals = 9, AwayGoals = 0 };
+                    game.Cups.Results[i] = r with { HomeGoals = 9, AwayGoals = 0 };
                 else if (winners.Contains(r.Away) && !winners.Contains(r.Home))
-                    game.Results[i] = r with { HomeGoals = 0, AwayGoals = 9 };
+                    game.Cups.Results[i] = r with { HomeGoals = 0, AwayGoals = 9 };
             }
         }
         // Begegnungstabelle der Hauptrunde aus den umgeschriebenen Ergebnissen neu aufbauen ist nicht nötig: verglichen wird
         // unten nur die Nachsaison gegen den Stand vor ihr.
-        var before = game.Managers.Select(m => game.MeetingTable(m).ToArray()).ToList();
+        var before = game.Managers.Select(m => game.Cups.MeetingTable(m).ToArray()).ToList();
         var dayBefore = game.Day;
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
@@ -171,11 +171,11 @@ public class MeetingTableTests
                 .ToList();
             postseason += post.Count;
             var games = post;
-            var table = game.MeetingTable(manager);
+            var table = game.Cups.MeetingTable(manager);
             var old = before[game.Managers.ToList().IndexOf(manager)];
             // DEB-Pokalspiele nach der Hauptrunde trägt 0x34B76 ebenso ein (Datei 0x34C5C); ob ein
             // Managerverein dann noch im Pokal steht, hängt vom Zufallsverlauf ab (mit den Managerkadern im Pool: Saat 3 ja).
-            var cup = game.DebCup?.Matches.Where(m => m.Day > dayBefore && (m.Home == club || m.Away == club)).ToList() ?? [];
+            var cup = game.Cups.DebCup?.Matches.Where(m => m.Day > dayBefore && (m.Home == club || m.Away == club)).ToList() ?? [];
             for (var opponent = 0; opponent < MeetingHistory.FirstNation; opponent++)
             {
                 if (opponent == club)

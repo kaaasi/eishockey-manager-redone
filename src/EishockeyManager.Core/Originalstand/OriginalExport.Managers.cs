@@ -54,7 +54,7 @@ public sealed partial class GameState
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];
             rec[F(OriginalSaveGame.ManagerTicketPriceField)] = OriginalExport.Byte(f.Stadium.TicketPrice);
             rec[F(0xE5)] = 16;
-            rec[F(0xE6)] = (byte)DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
+            rec[F(0xE6)] = (byte)Cups.DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
             rec[F(0xF3)] = (byte)SeasonEndFlags(m); // (GameState.SeasonEnd.cs)
             rec[F(0xE9)] = (byte)(oneSeasonOneManager ? 1 : 30);
             rec[F(0xEB)] = (byte)f.CostLeague;

@@ -46,8 +46,8 @@ public static class TestSeason
     /// <summary>Bis einschließlich des nächsten Ligaspieltags.</summary>
     public static void PlayMatchDay(GameState game)
     {
-        var played = game.PlayedMatchDays;
-        while (game.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+        var played = game.Cups.PlayedMatchDays;
+        while (game.Cups.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
         {
             game.Continue();
             MessageLog.For(game).Collect(game);

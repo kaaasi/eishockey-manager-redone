@@ -29,11 +29,11 @@ public class HotSeatTests
         {
             turns.Add(game.CurrentManager);
             var day = game.CurrentDay;
-            var played = game.PlayedMatchDays;
-            var results = game.Results.Count;
+            var played = game.Cups.PlayedMatchDays;
+            var results = game.Cups.Results.Count;
             var simulate = game.IsLastTurnOfDay;
             var steps = game.Continue();
-            var simulated = game.CurrentDay != day || game.PlayedMatchDays != played || game.Results.Count != results;
+            var simulated = game.CurrentDay != day || game.Cups.PlayedMatchDays != played || game.Cups.Results.Count != results;
             Assert.Equal(simulate, simulated);
             if (!simulated)
             {
@@ -55,11 +55,11 @@ public class HotSeatTests
         var game = Create(count);
         for (var day = 0; day < 12; day++)
         {
-            var played = game.PlayedMatchDays;
+            var played = game.Cups.PlayedMatchDays;
             var (turns, simulations) = PlayDay(game);
             Assert.Equal(Enumerable.Range(0, count), turns);
             Assert.Equal(1, simulations);
-            Assert.Equal(played + 1, game.PlayedMatchDays); // Ligaspieltage: genau einer je gemeinsamem Tag
+            Assert.Equal(played + 1, game.Cups.PlayedMatchDays); // Ligaspieltage: genau einer je gemeinsamem Tag
             Assert.Equal(0, game.CurrentManager);           // neuer Tag beginnt beim ersten aktiven Manager
             Assert.All(game.Managers, m => Assert.False(game.IsReady(m)));
         }
@@ -78,7 +78,7 @@ public class HotSeatTests
         }
         seen.Add(game.CurrentManager);
         Assert.Equal([0, 1, 0, 1, 0, 1], seen);
-        Assert.Equal(2, game.PlayedMatchDays); // fünf Bestätigungen = zwei volle Tage + ein halber
+        Assert.Equal(2, game.Cups.PlayedMatchDays); // fünf Bestätigungen = zwei volle Tage + ein halber
     }
 
     [Fact]

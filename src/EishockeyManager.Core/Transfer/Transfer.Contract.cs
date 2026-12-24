@@ -139,7 +139,7 @@ public sealed partial class TransferModule
     /// Spiele (gespielte + 1 = 45).
     /// </summary>
     public int ContractSeasonRemaining => ContractRules.SeasonRemaining(
-        _game.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.PlayedMatchDays + 1);
+        _game.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.Cups.PlayedMatchDays + 1);
 
     /// <summary>
     /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6): Verhandlungssperren der Spieler des Managers zählen um eins

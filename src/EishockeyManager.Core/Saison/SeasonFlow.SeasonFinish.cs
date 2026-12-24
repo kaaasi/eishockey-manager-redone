@@ -80,7 +80,7 @@ public sealed partial class GameState
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         using (Draws.Scope(DrawScopes.CountryMix))
         {
-            if (WorldCup is { } worldCup)
+            if (Cups.WorldCup is { } worldCup)
                 worldCup.MixForNextSeason(OriginalRandom.LRandom);
             else
                 Core.WorldCup.MixThrows(OriginalRandom.LRandom);
@@ -227,12 +227,12 @@ public sealed partial class GameState
                 club.League = record.NextLeague(club.Index, club.League);
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
-        BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
+        Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
 
         Season++;
         ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
-        PlayedMatchDays = 0;
-        Results.Clear();
+        Cups.PlayedMatchDays = 0;
+        Cups.Results.Clear();
         PlayoffResults.Clear();
         Playoffs = null;
         RelegationGroups.Clear();

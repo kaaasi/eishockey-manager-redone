@@ -95,10 +95,10 @@ public class VereinsfensterTests
     public void Lines_ClubBranch_HomeAwayHeadToHeadEternal()
     {
         var game = Synthetic();
-        while (game.PlayedMatchDays < 4) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
+        while (game.Cups.PlayedMatchDays < 4) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
             game.Continue();
         var own = game.ActiveManager.ClubIndex;
-        var other = game.Results.First(r => r.Involves(own)) is var m && m.Home == own ? m.Away : m.Home;
+        var other = game.Cups.Results.First(r => r.Involves(own)) is var m && m.Home == own ? m.Away : m.Home;
 
         var lines = ClubInfoWindow.Lines(game, other).ToList();
         Assert.Equal("Heimbilanz:", lines[0].Text);
@@ -107,7 +107,7 @@ public class VereinsfensterTests
         Assert.Equal($"{hw} Siege, {hd} Unent., {hl} Nied.", lines[1].Text);
         Assert.Equal("Auswätrsbilanz:", lines[2].Text);
         Assert.Equal(TeamInfoWindow.FirstBaseline + 6, lines[2].Baseline);
-        var played = game.Results.Count(r => r.Involves(other));
+        var played = game.Cups.Results.Count(r => r.Involves(other));
         var (aw, ad, al) = ClubInfoWindow.LeagueRecord(game, other, home: false);
         Assert.Equal(played, hw + hd + hl + aw + ad + al);
 

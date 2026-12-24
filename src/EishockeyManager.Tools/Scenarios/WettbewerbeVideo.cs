@@ -114,7 +114,7 @@ internal static class WettbewerbeVideo
         d.Move(0, 239); d.Save("folge01_00217");
 
         // duell_s2a_02651: Frage zur Auslosung des Achtelfinales (16 Plätze)
-        d.Host.Show(new DebCupDrawLiveScreen(d.Host, 1, game.DebCup!.Draw.Take(16).ToList(), back));
+        d.Host.Show(new DebCupDrawLiveScreen(d.Host, 1, game.Cups.DebCup!.Draw.Take(16).ToList(), back));
         d.Move(0, 239); d.Save("duell_s2a_02651");
 
         game.Managers[0].ClubIndex = Club(game, "EISB");

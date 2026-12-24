@@ -341,7 +341,7 @@ public class NationalValuesDayOrderTests
                 game.Continue();
             }
             Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-            Assert.NotNull(game.WorldCup!.Winner);
+            Assert.NotNull(game.Cups.WorldCup!.Winner);
             Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
             Assert.True(appointed, $"Saison {season}: keine Ernennung"); // echte Ernennung in jeder Saison
             Assert.Equal(SeasonCalendar.DaysOf(DayEvents.WorldCup).Count(), probe.Seen.Count);
@@ -552,7 +552,7 @@ public class NationalValuesDayOrderTests
             game.Continue();
         }
         // [ORIGINAL] Der Finaltermin zählt nicht (Datei 0x31152 überspringt 0x311C8): nach dem Finale 7, nicht 8.
-        Assert.NotNull(game.WorldCup!.Winner);
+        Assert.NotNull(game.Cups.WorldCup!.Winner);
         Assert.Equal(7, game.WorldCupStage);
         game.StartNextSeason();
         Assert.Equal(0, game.WorldCupStage);

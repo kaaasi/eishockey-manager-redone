@@ -17,10 +17,10 @@ public class SpieltagAbschlussZuegeTests
     {
         var game = TestGames.Create();
         TestSeason.PlayMatchDay(game);
-        var matchesBefore = game.Results.Count;
+        var matchesBefore = game.Cups.Results.Count;
         using var log = Draws.Record();
         TestSeason.PlayMatchDay(game);
-        var played = game.Results.Skip(matchesBefore).ToList();
+        var played = game.Cups.Results.Skip(matchesBefore).ToList();
         Assert.NotEmpty(played);
 
         var afterLoop = log.Entries.Where(e => e.Scope.StartsWith(DrawScopes.MatchDay + "/Tabelle", StringComparison.Ordinal)

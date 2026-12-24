@@ -29,7 +29,7 @@ public sealed partial class MatchModule
             return;
         var atHome = home.Index == coach.Nation;
         if (atHome)
-            _ = _game.Finances.Spectators(_game.Clubs[home.Index], _game.Clubs[away.Index], NoStadium(), _game.PlayedMatchDays + 1, _game.OriginalRandom,
+            _ = _game.Finances.Spectators(_game.Clubs[home.Index], _game.Clubs[away.Index], NoStadium(), _game.Cups.PlayedMatchDays + 1, _game.OriginalRandom,
                 GateImportance(competition), _game.Managers[coach.Manager].Level);
         foreach (var member in coach.Squad)
             if (TransferRules.Random16(_game.OriginalRandom, 0, 4) == 0)

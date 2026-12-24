@@ -445,7 +445,7 @@ public sealed partial class TransferMarket
     public void ListChangeTurn(GameState game)
     {
         ArgumentNullException.ThrowIfNull(game);
-        UpdatedDay = game.PlayedMatchDays;
+        UpdatedDay = game.Cups.PlayedMatchDays;
         if (ListChangeRoll(game.Managers.Count, game.OriginalRandom))
             ChangeList(game, game.OriginalRandom);
     }

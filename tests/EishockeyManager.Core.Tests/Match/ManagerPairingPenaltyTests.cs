@@ -163,7 +163,7 @@ public class ManagerPairingPenaltyTests
             foreach (var c in game.Clubs)
                 c.TeamValues = c.TeamValues!.Value with { DayForm = 50 };
             TestSeason.PlayMatchDay(game);
-            var result = game.Results.Single(r => r.Involves(club.Index));
+            var result = game.Cups.Results.Single(r => r.Involves(club.Index));
             Assert.True(result.Home == club.Index ? result.HomeGoals < result.AwayGoals : result.AwayGoals < result.HomeGoals);
             losers.Add(club.TeamValues!.Value.DayForm);
         }

@@ -94,7 +94,7 @@ public class NewGameTests
         foreach (var league in Enum.GetValues<League>())
         {
             Assert.Equal(12, game.LeagueClubs(league).Count());
-            Assert.Equal(44, game.Schedules[league].Count);
+            Assert.Equal(44, game.Cups.Schedules[league].Count);
         }
         Assert.NotNull(game.NextLeagueMatch(5));
     }

@@ -124,7 +124,7 @@ public class FinanceTests
             TestSeason.PlayMatchDay(a);
             TestSeason.PlayMatchDay(b);
         }
-        Assert.Equal(a.Results, b.Results);
+        Assert.Equal(a.Cups.Results, b.Cups.Results);
     }
 
     [Fact]

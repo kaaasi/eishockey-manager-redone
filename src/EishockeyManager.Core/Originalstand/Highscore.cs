@@ -410,16 +410,16 @@ public static class HighscoreRules
         var offset = 0;
         if (club.League is { } league)
         {
-            rank0 = game.PlayedMatchDays > 0
-                ? LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays).First(r => r.Club.Index == club.Index).Rank - 1
+            rank0 = game.Cups.PlayedMatchDays > 0
+                ? LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays).First(r => r.Club.Index == club.Index).Rank - 1
                 : club.StoredTableRank;
             offset = 12 * (int)league;
         }
 
         var cups = new int[4];
-        if (game.DebCup is { } deb && deb.Participants.Contains(club.Index))
+        if (game.Cups.DebCup is { } deb && deb.Participants.Contains(club.Index))
             cups[0] = deb.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club.Index))).i + 1;
-        if (game.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
+        if (game.Cups.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
             cups[1] = europe.FinalRound?.Contains(club.Index) ?? false ? 2 : 1;
         cups[3] = m.OneSeasonFlag ? 1 : 0; // [ORIGINAL] A847: viertes Byte (0x9744), Datei 0x5D351
 

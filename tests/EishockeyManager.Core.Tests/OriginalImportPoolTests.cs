@@ -75,7 +75,7 @@ public sealed class OriginalImportPoolTests
         Assert.Equal("SCHWEDEN", listings[3].From.Name);
         Assert.Empty(game.Transfers.TransferMarket.Bids);
         Assert.Empty(game.Transfers.TransferMarket.FreeAgents);
-        Assert.Equal(game.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
+        Assert.Equal(game.Cups.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
     }
 
     /// <summary>

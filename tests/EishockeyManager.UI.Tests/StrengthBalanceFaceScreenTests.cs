@@ -61,7 +61,7 @@ public class StrengthBalanceFaceScreenTests
         {
             var club = rows[n].Club.Index;
             var form = game.Squads.TeamForm(club);
-            var games = game.Results.Where(r => r.Involves(club)).ToList();
+            var games = game.Cups.Results.Where(r => r.Involves(club)).ToList();
             Assert.Equal(Math.Min(8, games.Count), form.Count(c => c != 0));
             var last = games[^1];
             var (f, a) = last.Home == club ? (last.HomeGoals, last.AwayGoals) : (last.AwayGoals, last.HomeGoals);
@@ -88,7 +88,7 @@ public class StrengthBalanceFaceScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         var nations = game.Clubs.Where(c => c.Index is >= NationalTeams.First and <= NationalTeams.Last);
         var forms = StrengthTable.Compute(game, nations, StrengthView.Gesamt).Select(r => r.Form).ToList();
         Assert.All(forms, f => Assert.InRange(f, 45, 55));

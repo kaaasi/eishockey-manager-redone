@@ -80,10 +80,10 @@ public class MatchPreparationTests(ITestOutputHelper output)
     {
         var game = Import("FILE30", seed);
         var target = Import("FILE31", seed);
-        var before = game.Results.Count;
+        var before = game.Cups.Results.Count;
         Assert.Null(HokCompare.PlayTo(game, target));
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
-        var played = game.Results.Skip(before).ToList();
+        var played = game.Cups.Results.Skip(before).ToList();
         var opponents = played.Where(r => managed.Contains(r.Home) || managed.Contains(r.Away))
             .Select(r => managed.Contains(r.Home) ? r.Away : r.Home).ToHashSet();
         Assert.Equal(managed.Count, opponents.Count);

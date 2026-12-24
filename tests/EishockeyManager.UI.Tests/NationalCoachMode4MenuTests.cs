@@ -119,7 +119,7 @@ public class NationalCoachMode4MenuTests
         d.PlayMatchDay();
         Assert.True(game.CurrentDay > day);
         Assert.False(game.NationalTurn);
-        Assert.Contains(game.WorldCup!.Matches, m => m.Day == day);
+        Assert.Contains(game.Cups.WorldCup!.Matches, m => m.Day == day);
     }
 
     private static int StrongestBundesligaClub(Formats.ClubDatabase database)

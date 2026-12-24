@@ -22,12 +22,12 @@ public class SaveGameOrderTests
     public void Schedules_RemoveAdd_PlaysIdenticallyBeforeAndAfterLoad(int removed)
     {
         var game = TestGames.Create();
-        var key = game.Schedules.Keys.ElementAt(removed);
-        var schedule = game.Schedules[key];
-        game.Schedules.Remove(key);
+        var key = game.Cups.Schedules.Keys.ElementAt(removed);
+        var schedule = game.Cups.Schedules[key];
+        game.Cups.Schedules.Remove(key);
         var twin = SaveGame.Load(SaveGame.Save(game)).Game!;
-        game.Schedules.Add(key, schedule);
-        twin.Schedules.Add(key, schedule);
+        game.Cups.Schedules.Add(key, schedule);
+        twin.Cups.Schedules.Add(key, schedule);
 
         for (var day = 0; day < 3; day++)
         {
@@ -35,7 +35,7 @@ public class SaveGameOrderTests
             Assert.True(twin.PlayNextMatchDay());
         }
 
-        Assert.Equal(game.Results, twin.Results);
+        Assert.Equal(game.Cups.Results, twin.Cups.Results);
         Assert.Equal(RngTwinProbeTests.Snapshot(game), RngTwinProbeTests.Snapshot(twin));
         // Nicht verglichen werden die Dateibytes: Sie halten die Wörterbuchreihenfolge fest, und die ist nach
         // Entnahmen verlaufsabhängig (siehe docs/formate/spielstand.md, „Keine Sammlungshistorie“). Dafür muss
@@ -49,17 +49,17 @@ public class SaveGameOrderTests
     public void Schedules_AreAlwaysPlayedInLeagueOrder()
     {
         var game = TestGames.Create();
-        var first = game.Schedules[League.Bundesliga];
-        var second = game.Schedules[League.ZweiteLiga];
-        game.Schedules.Remove(League.Bundesliga);
-        game.Schedules.Remove(League.ZweiteLiga);
+        var first = game.Cups.Schedules[League.Bundesliga];
+        var second = game.Cups.Schedules[League.ZweiteLiga];
+        game.Cups.Schedules.Remove(League.Bundesliga);
+        game.Cups.Schedules.Remove(League.ZweiteLiga);
         // Der zuletzt freigegebene Platz wird zuerst wiederverwendet: Aufzählung jetzt Zweite, Erste, Dritte Liga.
-        game.Schedules.Add(League.Bundesliga, first);
-        game.Schedules.Add(League.ZweiteLiga, second);
+        game.Cups.Schedules.Add(League.Bundesliga, first);
+        game.Cups.Schedules.Add(League.ZweiteLiga, second);
 
         Assert.True(game.PlayNextMatchDay());
 
-        var order = game.Results.Select(r => r.League).Distinct().ToArray();
+        var order = game.Cups.Results.Select(r => r.League).Distinct().ToArray();
         Assert.Equal(order.OrderBy(l => l).ToArray(), order);
     }
 }

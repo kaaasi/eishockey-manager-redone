@@ -24,9 +24,9 @@ public class SaisonwechselOberligaTests
     {
         int Goals(int club, int other, int original) =>
             club == last ? 0 : club == secondLast ? (other == last ? 1 : 0) : other == last || other == secondLast ? 10 : original;
-        for (var i = 0; i < game.Results.Count; i++)
-            if (game.Results[i] is { League: League.Oberliga } r && (r.Involves(last) || r.Involves(secondLast)))
-                game.Results[i] = r with { HomeGoals = Goals(r.Home, r.Away, r.HomeGoals), AwayGoals = Goals(r.Away, r.Home, r.AwayGoals) };
+        for (var i = 0; i < game.Cups.Results.Count; i++)
+            if (game.Cups.Results[i] is { League: League.Oberliga } r && (r.Involves(last) || r.Involves(secondLast)))
+                game.Cups.Results[i] = r with { HomeGoals = Goals(r.Home, r.Away, r.HomeGoals), AwayGoals = Goals(r.Away, r.Home, r.AwayGoals) };
     }
 
     /// <summary>Hauptrunde spielen, Tabellenende setzen, bis „Saisonende“ (29. April). Konto vorher auf <paramref name="money"/>.</summary>

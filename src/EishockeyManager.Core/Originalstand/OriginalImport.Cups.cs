@@ -65,9 +65,9 @@ public sealed partial class GameState
     /// <summary>Pokale und WM aus dem HOK; Wettbewerbe, die das Remake nicht führt (Spielmodus), entfallen.</summary>
     private void ApplyCups(OriginalSaveGame save, int[] clubOf)
     {
-        DebCup?.ImportOriginal(save, clubOf);
-        EuropeanCup?.ImportOriginal(save, clubOf, Clubs);
-        WorldCup?.ImportOriginal(save, clubOf, Clubs);
+        Cups.DebCup?.ImportOriginal(save, clubOf);
+        Cups.EuropeanCup?.ImportOriginal(save, clubOf, Clubs);
+        Cups.WorldCup?.ImportOriginal(save, clubOf, Clubs);
     }
 
     /// <summary>

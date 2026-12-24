@@ -153,10 +153,10 @@ public class TransferTests
         var game = TestGames.Create();
         TestSeason.PlayMatchDay(game);
         TestSeason.PlayMatchDay(game);
-        Assert.Equal(2, game.PlayedMatchDays);
+        Assert.Equal(2, game.Cups.PlayedMatchDays);
         Assert.Equal(2, game.Transfers.TransferMarket.UpdatedDay);
         TestSeason.RunThroughDay(game, game.Day);
-        Assert.Equal(game.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
+        Assert.Equal(game.Cups.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
         Assert.InRange(game.Transfers.TransferMarket.Listings.Count, 2, TransferMarket.MaxListings);
     }
 }

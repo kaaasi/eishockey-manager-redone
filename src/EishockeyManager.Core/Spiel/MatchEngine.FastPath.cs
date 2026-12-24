@@ -24,7 +24,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static bool DebCupExtraRoll(GameState game, Club home, Club away)
     {
-        if (game.DebCup is not { CurrentRound: >= 0 } cup)
+        if (game.Cups.DebCup is not { CurrentRound: >= 0 } cup)
             return false;
         var round = cup.Rounds[cup.CurrentRound];
         var tie = round.FirstOrDefault(t => !t.IsDecided && t.Involves(home.Index) && t.Involves(away.Index));
@@ -84,7 +84,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static bool WorldCupExtraRoll(GameState game, Club home, Club away)
     {
-        if (game.WorldCup is not { Winner: null } cup || cup.Knockout.Count > 2)
+        if (game.Cups.WorldCup is not { Winner: null } cup || cup.Knockout.Count > 2)
             return false;
         var pairings = cup.KnockoutPairings(cup.Knockout.Count);
         return pairings.Count > 1 && pairings[0].Home == home.Index && pairings[0].Away == away.Index;

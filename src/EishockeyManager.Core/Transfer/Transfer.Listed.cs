@@ -34,7 +34,7 @@ public sealed partial class TransferMarket
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
-        UpdatedDay = game.PlayedMatchDays;
+        UpdatedDay = game.Cups.PlayedMatchDays;
         // Gebotsverfall je Markt-Platz schon in der ersten Schleife von 0x07169 (GameState.DailyRunMarket T03/A829).
         AdvanceBids(game, game.OriginalRandom, manager);
     }

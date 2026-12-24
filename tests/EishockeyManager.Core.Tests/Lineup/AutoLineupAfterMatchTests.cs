@@ -175,7 +175,7 @@ public class AutoLineupAfterMatchTests
                 if (game.RegularSeasonOver && finalRanks is null)
                 {
                     finalRanks = Enum.GetValues<League>().SelectMany(l =>
-                            LeagueTable.Compute(game, l, TableView.Gesamt, game.PlayedMatchDays).Select(r => (r.Club.Index, r.Rank - 1)))
+                            LeagueTable.Compute(game, l, TableView.Gesamt, game.Cups.PlayedMatchDays).Select(r => (r.Club.Index, r.Rank - 1)))
                         .ToDictionary(x => x.Item1, x => x.Item2);
                 }
                 foreach (var p in game.Clubs.SelectMany(c => c.Players))
@@ -195,7 +195,7 @@ public class AutoLineupAfterMatchTests
                 break;
             game.StartNextSeason();
 
-            Assert.Equal(0, game.PlayedMatchDays);
+            Assert.Equal(0, game.Cups.PlayedMatchDays);
             // Neu in die Oberliga aufgenommene Vereine standen in keiner Tabelle; sie behalten ihr Feld.
             foreach (var club in game.Clubs.Where(c => c.League is not null && finalRanks!.ContainsKey(c.Index)))
                 Assert.Equal(finalRanks![club.Index], club.StoredTableRank);

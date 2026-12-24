@@ -17,10 +17,10 @@ internal static class WettbewerbeTabellen
     {
         d.StartNewGame(); // Berliner SC wie im Video
         var game = d.Game;
-        for (var i = 0; i < 5000 && !(game.Season > GameState.FirstSeason && game.PlayedMatchDays >= 1
+        for (var i = 0; i < 5000 && !(game.Season > GameState.FirstSeason && game.Cups.PlayedMatchDays >= 1
                                       && d.Host.Current is MainMenuScreen); i++)
             d.Advance();
-        if (game.Season == GameState.FirstSeason || game.PlayedMatchDays < 1)
+        if (game.Season == GameState.FirstSeason || game.Cups.PlayedMatchDays < 1)
             throw new TimeoutException("Erster Spieltag der zweiten Saison nicht erreicht.");
         d.OpenTile("Tabelle 2. Liga");
         d.Move(118, 214); d.Save("00_tabelle_2liga_saison2_1_spieltag");

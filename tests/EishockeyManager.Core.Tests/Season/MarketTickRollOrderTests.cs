@@ -258,7 +258,7 @@ public class MarketTickRollOrderTests
         var setup = new GameSetup { Duration = GameDuration.Unbegrenzt, EuropeAndWorldCup = mode == GameMode.Full };
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 11);
-        Assert.Equal(mode == GameMode.Full, game.WorldCup is not null);
+        Assert.Equal(mode == GameMode.Full, game.Cups.WorldCup is not null);
         var seen = new List<GameState.SeasonEndCheckpoint>();
         List<ClubTeamValues?>? beforeDrift = null;
         int? driftStart = null;

@@ -27,7 +27,7 @@ public class NationalDayFormStrengthTests
         return game.NationalCoach;
     }
 
-    private static int GroupResults(GameState game) => game.WorldCup?.Groups.Sum(g => g.Results.Count) ?? 0;
+    private static int GroupResults(GameState game) => game.Cups.WorldCup?.Groups.Sum(g => g.Results.Count) ?? 0;
 
     /// <summary>Bis nach dem nächsten WM-Termin mit Gruppenspielen.</summary>
     private static void PlayNextGroupDate(GameState game)
@@ -60,7 +60,7 @@ public class NationalDayFormStrengthTests
                 game.Clubs[n].TeamValues = MatchEngine.TeamValuesOf(game.Clubs[n]) with { DayForm = 50 };
             var known = GroupResults(game);
             PlayNextGroupDate(game);
-            foreach (var m in game.WorldCup!.Groups.SelectMany(g => g.Results.Skip(g.Results.Count - WorldCup.GroupSize / 2)))
+            foreach (var m in game.Cups.WorldCup!.Groups.SelectMany(g => g.Results.Skip(g.Results.Count - WorldCup.GroupSize / 2)))
             {
                 var home = game.Clubs[m.Home].TeamValues!.Value.DayForm;
                 var away = game.Clubs[m.Away].TeamValues!.Value.DayForm;
@@ -109,7 +109,7 @@ public class NationalDayFormStrengthTests
         var game = CreateWorldOnly(seed: 5);
         var coach = Appoint(game);
         PlayNextGroupDate(game);
-        var results = game.WorldCup!.Groups.SelectMany(g => g.Results).ToList();
+        var results = game.Cups.WorldCup!.Groups.SelectMany(g => g.Results).ToList();
         var checkedNations = 0;
         foreach (var m in results.Where(r => r.Home != coach.Nation && r.Away != coach.Nation))
             foreach (var n in new[] { m.Home, m.Away })
@@ -217,7 +217,7 @@ public class NationalDayFormStrengthTests
         var coach = Appoint(game);
         foreach (var m in coach.Squad)
             m.Player.Strain = 0;
-        for (var guard = 0; game.WorldCup?.Winner is null; guard++)
+        for (var guard = 0; game.Cups.WorldCup?.Winner is null; guard++)
         {
             Assert.True(guard < 100, "WM nicht beendet");
             game.Continue();

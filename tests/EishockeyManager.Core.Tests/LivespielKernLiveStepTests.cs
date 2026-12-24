@@ -22,7 +22,7 @@ public sealed class LivespielKernLiveStepTests
     private static List<(int Home, int Away)> FirstDay(GameState game)
     {
         var league = game.Clubs[ManagedClub].League!.Value;
-        return [.. game.Schedules[league][0].Matches];
+        return [.. game.Cups.Schedules[league][0].Matches];
     }
 
     private static string Fingerprint(MatchReport r) =>

@@ -138,8 +138,8 @@ public class OriginalStartpfadTests
         var mix = new OriginalRandom().StartProgram(seed);
         var order = Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
         WorldCup.Mix(order, mix.CountryDraws);
-        Assert.NotNull(game.WorldCup);
-        Assert.Equal(order, game.WorldCup.Order);
+        Assert.NotNull(game.Cups.WorldCup);
+        Assert.Equal(order, game.Cups.WorldCup.Order);
         Assert.Equal(mix.Places, NewGame.StartOrder(seed));
         Assert.Null(GameState.s_startMix);
     }

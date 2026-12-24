@@ -197,10 +197,10 @@ public sealed partial class FinanceModule
             || _game.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club))
             || IsChampionshipRemnant(club); // Vergleichsschalter, im Spiel aus
 
-        var cupRound = _game.DebCup?.Rounds.Count ?? 0;
-        var inCup = cupRound > 0 && _game.DebCup!.Rounds[^1].Any(t => t.Involves(club));
+        var cupRound = _game.Cups.DebCup?.Rounds.Count ?? 0;
+        var inCup = cupRound > 0 && _game.Cups.DebCup!.Rounds[^1].Any(t => t.Involves(club));
 
-        var europe = _game.EuropeanCup;
+        var europe = _game.Cups.EuropeanCup;
         var europeDates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).ToList();
         var europeRound = europe is null ? 0 : europeDates.Count(d => d < _game.Day);
         var inEurope = europe is not null && europeRound < europeDates.Count // [ORIGINAL] A421: nach dem letzten Termin kein Treffer
@@ -280,7 +280,7 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen. Kleiner als
-    /// <see cref="GameState.PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
+    /// <see cref="CompetitionModule.PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
     /// </summary>
     public int RankSlotsRecorded { get; internal set; }
 
@@ -289,7 +289,7 @@ public sealed partial class FinanceModule
     /// zählen nur ihre eigenen Spieltage).
     /// </summary>
     public int LeagueMatchDayCounter(League league) =>
-        Math.Min(_game.PlayedMatchDays, _game.Schedules.TryGetValue(league, out var days) ? days.Count : 0) + 1;
+        Math.Min(_game.Cups.PlayedMatchDays, _game.Cups.Schedules.TryGetValue(league, out var days) ? days.Count : 0) + 1;
 
     /// <summary>
     /// Platzfeld i eines Vereins ([ORIGINAL] 0x43BED; 0 = Platz 1). Felder gespielter Spieltage der laufenden Saison
@@ -329,11 +329,11 @@ public sealed partial class FinanceModule
     /// </summary>
     public void RecordRankSlots()
     {
-        if (RankSlotsRecorded > _game.PlayedMatchDays)
+        if (RankSlotsRecorded > _game.Cups.PlayedMatchDays)
             RankSlotsRecorded = 0;
-        foreach (var (league, days) in _game.Schedules.OrderBy(s => s.Key))
+        foreach (var (league, days) in _game.Cups.Schedules.OrderBy(s => s.Key))
         {
-            var last = Math.Min(Math.Min(_game.PlayedMatchDays, days.Count), RankSlotCount);
+            var last = Math.Min(Math.Min(_game.Cups.PlayedMatchDays, days.Count), RankSlotCount);
             for (var md = RankSlotsRecorded + 1; md <= last; md++)
                 foreach (var row in LeagueTable.Compute(_game, league, TableView.Gesamt, md))
                 {
@@ -341,6 +341,6 @@ public sealed partial class FinanceModule
                     row.Club.StoreTableRank(row.Rank - 1); // A046: DGROUP 0x8288, derselbe Schreiber (Datei 0x51115)
                 }
         }
-        RankSlotsRecorded = _game.PlayedMatchDays;
+        RankSlotsRecorded = _game.Cups.PlayedMatchDays;
     }
 }

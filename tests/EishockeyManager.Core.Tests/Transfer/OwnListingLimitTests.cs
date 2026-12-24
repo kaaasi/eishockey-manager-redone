@@ -32,7 +32,7 @@ public class OwnListingLimitTests
         Assert.DoesNotContain(club.Players, p => p.Role == PlayerRole.Goalkeeper);
 
         TestSeason.PlayMatchDay(game);
-        Assert.True(game.PlayedMatchDays >= 1);
+        Assert.True(game.Cups.PlayedMatchDays >= 1);
     }
 
     /// <summary>

@@ -82,7 +82,7 @@ public class NewManagerMidSeasonSwapTests(ITestOutputHelper output)
     private static string Place(GameState game, Club club)
     {
         var row = club.League is { } league
-            ? LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays).Single(r => r.Club == club)
+            ? LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays).Single(r => r.Club == club)
             : null;
         var v = MatchEngine.TeamValuesOf(club);
         var b = MatchEngine.ComputerTeamValue(club);

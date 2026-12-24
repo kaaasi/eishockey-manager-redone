@@ -13,7 +13,7 @@ internal static class Saison
     {
         d.StartNewGame();
         var game = d.Game;
-        while (game.PlayedMatchDays < 43)
+        while (game.Cups.PlayedMatchDays < 43)
             d.PlayMatchDay();
         d.Move(10, 230); d.Save("01_vor_44_spieltag");
 

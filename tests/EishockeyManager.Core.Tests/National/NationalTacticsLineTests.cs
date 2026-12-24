@@ -18,7 +18,7 @@ public class NationalTacticsLineTests
     private static int[] AttackLine(int own, int opponent) => AllSituations.Select(s => Tactics.AutoAttack(own, opponent, s)).ToArray();
 
     private static List<KnockoutMatch> GermanGroupMatches(GameState game) =>
-        game.WorldCup is { } cup
+        game.Cups.WorldCup is { } cup
             ? cup.Groups.SelectMany(g => g.Results)
                 .Where(m => m.Home == NationalTeams.Germany || m.Away == NationalTeams.Germany).ToList()
             : [];
@@ -173,7 +173,7 @@ public class NationalTacticsLineTests
             Assert.Equal(globe ? change + 1 : 0, game.WorldCupRankings.Count);
             if (globe)
             {
-                Assert.Equal(game.WorldCup!.Ranking, game.WorldCupRankings[^1]);
+                Assert.Equal(game.Cups.WorldCup!.Ranking, game.WorldCupRankings[^1]);
                 Assert.Equal(12, game.WorldCupRankings[^1].Distinct().Count());
             }
             var expected = Enumerable.Range(NationalTeams.First, 12).ToDictionary(n => n, n => game.WorldCupRankings

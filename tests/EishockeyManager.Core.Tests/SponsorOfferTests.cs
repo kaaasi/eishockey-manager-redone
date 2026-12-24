@@ -94,7 +94,7 @@ public class SponsorOfferTests
     public void Rating_WithDrawnDebCup_SubtractsCupTerm()
     {
         var (game, manager) = EmptyOberligaClub(debCup: true);
-        Assert.Single(game.DebCup!.Rounds);
+        Assert.Single(game.Cups.DebCup!.Rounds);
         Assert.Equal(22, SponsorRating.StadiumWorth(game.Finance(manager).Stadium));
         var inCup = game.Finances.CurrentParticipation(manager.ClubIndex).Cup;
         var rating = SponsorRating.Compute(game, manager);

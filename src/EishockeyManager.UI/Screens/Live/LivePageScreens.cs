@@ -154,7 +154,7 @@ public static class LivePageScreens
                 }).ToList();
                 return [new PlayoffGamesScreen(host, back, sections, liveMinute: minute)];
             }
-            case LivePageKind.WorldCupKnockout when game.WorldCup is { } wm:
+            case LivePageKind.WorldCupKnockout when game.Cups.WorldCup is { } wm:
             {
                 var sections = WorldCupKnockoutScreen.Of(wm).Select(s => s with
                 {
@@ -164,7 +164,7 @@ public static class LivePageScreens
                 }).ToList();
                 return [new WorldCupKnockoutScreen(host, back, sections, liveMinute: minute)];
             }
-            case LivePageKind.WorldCupGroups when game.WorldCup is { } wm:
+            case LivePageKind.WorldCupGroups when game.Cups.WorldCup is { } wm:
             {
                 var stage = CupPairingsScreen.StartDay(game);
                 var screens = new List<Screen>();

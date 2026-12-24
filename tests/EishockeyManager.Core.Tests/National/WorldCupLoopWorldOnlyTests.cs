@@ -184,7 +184,7 @@ public class WorldCupLoopWorldOnlyTests
         var members = coach.Squad.ToList();
         ContinueToSeasonOver(game);
         Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
-        Assert.Contains(game.WorldCup!.Matches, m => m.Home == coach.Nation || m.Away == coach.Nation);
+        Assert.Contains(game.Cups.WorldCup!.Matches, m => m.Home == coach.Nation || m.Away == coach.Nation);
         foreach (var (player, before) in counters)
             Assert.Equal(before, Counters(player));
         Assert.All(members, m => Assert.Equal(goals[m.Source].Pool + (HasManagerSlot(game, m.Source) ? 0 : m.Player.Goals - goals[m.Source].Slot),
@@ -208,18 +208,18 @@ public class WorldCupLoopWorldOnlyTests
     public void WorldCupOrder_MixedOnSeasonEnd_NotOnSeasonStart()
     {
         var game = CreateWorldOnly(seed: 11);
-        var start = game.WorldCup!.Order.ToList();
+        var start = game.Cups.WorldCup!.Order.ToList();
         ContinueToSeasonOver(game);
-        Assert.Equal(start, game.WorldCup.Order); // Gruppen und Ausfuhr der laufenden WM bleiben
-        var mixed = game.WorldCup.NextOrder!.ToList();
+        Assert.Equal(start, game.Cups.WorldCup.Order); // Gruppen und Ausfuhr der laufenden WM bleiben
+        var mixed = game.Cups.WorldCup.NextOrder!.ToList();
         Assert.NotEqual(start, mixed);
         var saved = SaveGame.Save(game);
         Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
         game.StartNextSeason();
-        Assert.Null(game.WorldCup.NextOrder);
-        Assert.Equal(mixed, game.WorldCup.Order);
-        Assert.Equal(mixed.Take(WorldCup.GroupSize), game.WorldCup.Groups[0].Teams);
-        Assert.Equal(mixed.Skip(WorldCup.GroupSize), game.WorldCup.Groups[1].Teams);
+        Assert.Null(game.Cups.WorldCup.NextOrder);
+        Assert.Equal(mixed, game.Cups.WorldCup.Order);
+        Assert.Equal(mixed.Take(WorldCup.GroupSize), game.Cups.WorldCup.Groups[0].Teams);
+        Assert.Equal(mixed.Skip(WorldCup.GroupSize), game.Cups.WorldCup.Groups[1].Teams);
     }
 
     /// <summary>A825 ohne WM (Modus „nur Verein“): 0x35EDD zieht trotzdem 20 · 2 Würfe (ohne Modusprüfung an Datei 0x5644E).</summary>
@@ -274,11 +274,11 @@ public class WorldCupLoopWorldOnlyTests
                         $"Saison {season}: {p.Name} Belastung {p.Strain}");
             var saved = SaveGame.Save(game);
             Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
-            var mixed = game.WorldCup!.NextOrder!.ToList();
+            var mixed = game.Cups.WorldCup!.NextOrder!.ToList();
             if (season < 4)
             {
                 game.StartNextSeason();
-                Assert.Equal(mixed, game.WorldCup.Order);
+                Assert.Equal(mixed, game.Cups.WorldCup.Order);
             }
         }
     }

@@ -382,7 +382,7 @@ public sealed class MainMenuScreen : Screen
             // 0x6AD); die Infoleiste übergibt beim Bundestrainer das Land 52 → leeres Feld, auch ohne Achsen
             // (docs/archiv/analyse/re-abweichungen.md B18, b18_hauptmenue_aufbau.py).
         }
-        else if (game.PlayedMatchDays == 0)
+        else if (game.Cups.PlayedMatchDays == 0)
         {
             RankCurve.DrawAxes(s);
             s.Text(mini, 5, 35, "Vor dem ersten Spieltag.", Colors.White);

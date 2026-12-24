@@ -70,12 +70,12 @@ public sealed partial class GameState
     public IReadOnlyList<int> MatchDayDates => SeasonCalendar.LeagueMatchDays(LeagueMatchDays);
 
     /// <summary>Anzahl der Ligaspieltage: vier Runden à 11 Spieltage (im Original belegt: 37. Spieltag im Januar).</summary>
-    public int LeagueMatchDays => Schedules.Values.Max(s => s.Count);
+    public int LeagueMatchDays => Cups.Schedules.Values.Max(s => s.Count);
 
     /// <summary>Aktueller Tag seit Saisonbeginn (siehe <see cref="CurrentDay"/>, Saisonablauf).</summary>
     public int Day => CurrentDay;
 
-    public bool RegularSeasonOver => PlayedMatchDays >= LeagueMatchDays;
+    public bool RegularSeasonOver => Cups.PlayedMatchDays >= LeagueMatchDays;
 
     /// <summary>Welcher Manager gerade am Zug ist.</summary>
     public int CurrentManager { get; internal set; }
@@ -99,10 +99,10 @@ public sealed partial class GameState
         // wäre nach Sichern und Laden eine andere, hier bestimmt sie aber den Zufallsverbrauch.
         // [ORIGINAL] alle Paarungen aller Ligen in einer Minutenschleife (0x37A62, Ligen 0 → 2).
         var fixtures = new List<(League League, int Number, int Home, int Away)>();
-        foreach (var (league, days) in Schedules.OrderBy(s => s.Key))
+        foreach (var (league, days) in Cups.Schedules.OrderBy(s => s.Key))
         {
-            if (PlayedMatchDays < days.Count)
-                fixtures.AddRange(days[PlayedMatchDays].Matches.Select(m => (league, days[PlayedMatchDays].Number, m.Home, m.Away)));
+            if (Cups.PlayedMatchDays < days.Count)
+                fixtures.AddRange(days[Cups.PlayedMatchDays].Matches.Select(m => (league, days[Cups.PlayedMatchDays].Number, m.Home, m.Away)));
         }
         var reports = MatchEngine.PlayMatchDay(this, [.. fixtures.Select(f =>
             new LiveFixture(Clubs[f.Home], Clubs[f.Away], MatchCompetition.League, false, OriginalRandom))]);
@@ -113,21 +113,21 @@ public sealed partial class GameState
                 var report = reports[i];
                 StatisticsModule.CountLeaguePenalties(Clubs[home], Clubs[away], report); // Fair-Play (StatisticsClub.cs)
                 var (hg, ag) = (report.HomeGoals, report.AwayGoals);
-                Results.Add(new MatchResult(league, number, home, away, hg, ag));
+                Cups.Results.Add(new MatchResult(league, number, home, away, hg, ag));
                 StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
-                RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
+                Cups.RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
                 EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)
             }
         }
         Statistics.UpdateSeriesRecords(); // Rekordserien der Manager (StatisticsClub.cs, 0x50CDB)
-        PlayedMatchDays++;
-        SettleFinances(Results.Where(r => r.MatchDay == PlayedMatchDays)); // (GameState.Manager.cs)
+        Cups.PlayedMatchDays++;
+        SettleFinances(Cups.Results.Where(r => r.MatchDay == Cups.PlayedMatchDays)); // (GameState.Manager.cs)
         return true;
     }
 
     /// <summary>Bisherige Begegnungen zweier Vereine in dieser Saison, älteste zuerst.</summary>
     public IEnumerable<MatchResult> Meetings(int club, int opponent) =>
-        Results.Where(r => r.Involves(club) && r.Involves(opponent));
+        Cups.Results.Where(r => r.Involves(club) && r.Involves(opponent));
 
     /// <summary>Platz eines Vereins nach jedem gespielten Spieltag (für die Tabellenkurve).</summary>
     public IReadOnlyList<int> RankHistory(int club)
@@ -135,7 +135,7 @@ public sealed partial class GameState
         var history = new List<int>();
         if (Clubs[club].League is not { } league)
             return history;
-        for (var md = 1; md <= PlayedMatchDays; md++)
+        for (var md = 1; md <= Cups.PlayedMatchDays; md++)
         {
             var table = LeagueTable.Compute(this, league, TableView.Gesamt, md);
             history.Add(table.First(r => r.Club.Index == club).Rank);
@@ -147,11 +147,11 @@ public sealed partial class GameState
     public (Club Opponent, bool Home)? NextLeagueMatch(int clubIndex)
     {
         var club = Clubs[clubIndex];
-        if (club.League is not { } league || !Schedules.TryGetValue(league, out var days))
+        if (club.League is not { } league || !Cups.Schedules.TryGetValue(league, out var days))
             return null;
-        if (PlayedMatchDays >= days.Count)
+        if (Cups.PlayedMatchDays >= days.Count)
             return null;
-        foreach (var (home, away) in days[PlayedMatchDays].Matches)
+        foreach (var (home, away) in days[Cups.PlayedMatchDays].Matches)
         {
             if (home == clubIndex)
                 return (Clubs[away], true);

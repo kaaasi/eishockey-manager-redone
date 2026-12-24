@@ -16,9 +16,9 @@ public class TabelleNachSpieltagTests
     /// <summary>Schritte des „Tag weiter“, der den nächsten Ligaspieltag spielt (Abbruchzähler).</summary>
     private static List<SeasonStep> ContinueThroughMatchDay(GameState game)
     {
-        var played = game.PlayedMatchDays;
+        var played = game.Cups.PlayedMatchDays;
         var steps = new List<SeasonStep>();
-        for (var guard = 0; game.PlayedMatchDays == played; guard++)
+        for (var guard = 0; game.Cups.PlayedMatchDays == played; guard++)
         {
             Assert.True(guard < 100, "kein Ligaspieltag");
             steps.AddRange(game.Continue());
@@ -58,7 +58,7 @@ public class TabelleNachSpieltagTests
         var tables = Assert.Single(steps.OfType<LeagueTablesStep>());
         Assert.Equal([League.Bundesliga, League.ZweiteLiga, League.Oberliga], tables.Leagues);
         Assert.Equal(1, tables.MatchDay);
-        Assert.Equal(game.PlayedMatchDays, tables.MatchDay);
+        Assert.Equal(game.Cups.PlayedMatchDays, tables.MatchDay);
         var matches = steps.FindIndex(s => s is MatchesStep { Competition: Competition.League });
         Assert.Equal(matches + 1, steps.IndexOf(tables));
 
@@ -91,7 +91,7 @@ public class TabelleNachSpieltagTests
             ContinueThroughMatchDay(plain);
             ContinueThroughMatchDay(tables);
         }
-        Assert.Equal(plain.Results, tables.Results);
+        Assert.Equal(plain.Cups.Results, tables.Cups.Results);
         Assert.Equal(plain.Day, tables.Day);
     }
     /// <summary>

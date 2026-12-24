@@ -29,7 +29,7 @@ public static class NewGame
     /// aus lrandom nach <c>srand(time(0))</c> Nr. 2 (<see cref="OriginalRandom.StartProgram"/>, <see cref="StartOrder"/>). Die Zufallswahl eines Vereins (ohne Gegenstück)
     /// zieht vor dem Pool aus dem Strom (<see cref="AssignClubs"/>). Europapokal (Datei 0x298B1, nach dem Pool) und
     /// DEB-Pokal (Datei 0x43A8C, zwischen 0x057E3 und 0x494EF) losen an den Stellen des Originals aus dem Strom; die Länderreihenfolge
-    /// der WM gehört zur Mischung vor der Spielvorbereitung (<see cref="GameState.InitializeCompetitions"/>). Werbeangebote je
+    /// der WM gehört zur Mischung vor der Spielvorbereitung (<see cref="CompetitionModule.InitializeCompetitions"/>). Werbeangebote je
     /// Manager in der Managerschleife (Datei 0x2A03B–0x2A061), 90 Börsentage nach dem ersten Listenwechsel (Datei 0x43AD5).
     /// </summary>
     /// <param name="seed"><c>time(0)</c> beim Programmstart (<see cref="OriginalClock"/>): Startwert der Original-Ströme (untere 16 Bit)
@@ -89,7 +89,7 @@ public static class NewGame
         var held = SquadSetup.BuildStartPool(game); // Datei 0x29896: Pool mit den Kaderplätzen der Manager
 
         observer?.Invoke(StartStep.EuropeanCup, game);
-        game.DrawStartEuropeanCup(); // Datei 0x298B1 → 0x3139F(0) → 0x341AB(1, 0): nach dem Pool, vor der Managerschleife
+        game.Cups.DrawStartEuropeanCup(); // Datei 0x298B1 → 0x3139F(0) → 0x341AB(1, 0): nach dem Pool, vor der Managerschleife
 
         observer?.Invoke(StartStep.Managers, game);
         // Zufällig zugeteilte Vereine (ohne Gegenstück im Original) verdrängt kein Platztausch.
@@ -142,7 +142,7 @@ public static class NewGame
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)
         game.Squads.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
-        GameState.s_startDrawsAtOriginalPlace = true;
+        CompetitionModule.s_startDrawsAtOriginalPlace = true;
         GameState.s_startMix = startMix;
         try
         {
@@ -150,7 +150,7 @@ public static class NewGame
         }
         finally
         {
-            GameState.s_startDrawsAtOriginalPlace = false;
+            CompetitionModule.s_startDrawsAtOriginalPlace = false;
             GameState.s_startMix = null;
         }
         game.InitializeLeagueSlots(places); // S-K6/R-K5: Satzfolge = Startmischung mit den Plätzen nach dem Managertausch
@@ -164,7 +164,7 @@ public static class NewGame
         game.Transfers.TransferMarket.OpenStartMarket(game, () =>
         {
             observer?.Invoke(StartStep.DebCup, game);
-            game.DrawStartDebCup();
+            game.Cups.DrawStartDebCup();
             observer?.Invoke(StartStep.Listing, game);
         });
         observer?.Invoke(StartStep.Stocks, game);

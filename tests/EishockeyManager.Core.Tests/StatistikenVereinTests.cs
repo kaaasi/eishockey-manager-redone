@@ -85,9 +85,9 @@ public class StatistikenVereinTests
         var record = new int[Series.Count];
         for (var day = 0; day < 6; day++)
         {
-            var before = game.Results.Count;
+            var before = game.Cups.Results.Count;
             TestSeason.PlayMatchDay(game);
-            foreach (var r in game.Results.Skip(before))
+            foreach (var r in game.Cups.Results.Skip(before))
             {
                 Series.Enter(expected[r.Home], r.HomeGoals, r.AwayGoals, home: true);
                 Series.Enter(expected[r.Away], r.AwayGoals, r.HomeGoals, home: false);
@@ -133,9 +133,9 @@ public class StatistikenVereinTests
         var game = NewGame1();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(0, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: false));
-        game.Results.Add(new MatchResult(League.Bundesliga, 1, club.Index, 1, 4, 1));
-        game.Results.Add(new MatchResult(League.Bundesliga, 2, 2, club.Index, 2, 1));
-        game.Results.Add(new MatchResult(League.Bundesliga, 3, club.Index, 3, 3, 3));
+        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 1, club.Index, 1, 4, 1));
+        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 2, 2, club.Index, 2, 1));
+        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 3, club.Index, 3, 3, 3));
         Assert.Equal(26, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: false)); // 8 / 3
         Assert.Equal(35, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Home, against: false));  // 7 / 2
         Assert.Equal(10, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Away, against: false));
@@ -194,10 +194,10 @@ public class StatistikenVereinTests
         for (var day = 0; day < 8; day++)
         {
             var before = game.Clubs.Sum(c => c.LeaguePenaltyMinutes);
-            var played = game.PlayedMatchDays;
+            var played = game.Cups.PlayedMatchDays;
             game.Continue();
             var after = game.Clubs.Sum(c => c.LeaguePenaltyMinutes);
-            if (game.PlayedMatchDays == played)
+            if (game.Cups.PlayedMatchDays == played)
                 Assert.Equal(before, after); // Tage ohne Ligaspiel (auch Pokaltermine) ändern nichts
             else
                 sums.Add(after - before);
@@ -246,18 +246,18 @@ public class StatistikenVereinTests
                 if (active && game.Phase == SeasonPhase.Running)
                     manager.PowerPlayCounts[(int)PowerPlayCounter.GoalsInPowerPlay]++; // früher CountPowerPlayGoal (5 gegen 4, Heimtor; K7)
                 game.Continue();
-                foreach (var r in game.Results.Skip(counted))
+                foreach (var r in game.Cups.Results.Skip(counted))
                 {
                     Series.Enter(expected[r.Home], r.HomeGoals, r.AwayGoals, home: true);
                     Series.Enter(expected[r.Away], r.AwayGoals, r.HomeGoals, home: false);
                 }
-                counted = game.Results.Count;
+                counted = game.Cups.Results.Count;
                 for (var i = 0; i < Series.Count; i++)
                     Assert.True(manager.SeriesRecords[i] >= lastRecords[i]);
                 manager.SeriesRecords.CopyTo(lastRecords, 0);
             }
             // [ORIGINAL] 0x50283 trägt auch WM-Gruppenspiele (Code 8) in die Serien ein – die Länder.
-            foreach (var r in game.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
+            foreach (var r in game.Cups.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
             {
                 Series.Enter(expected[r.Home], r.HomeGoals, r.AwayGoals, home: true);
                 Series.Enter(expected[r.Away], r.AwayGoals, r.HomeGoals, home: false);

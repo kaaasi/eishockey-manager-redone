@@ -83,7 +83,7 @@ public sealed partial class GameState
         }
         ApplyManagerHistory(save);
         KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (ManagerResidue.cs)
-        KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
+        Cups.KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
         ApplyWorldCupRankings(save, clubOf);
     }
 

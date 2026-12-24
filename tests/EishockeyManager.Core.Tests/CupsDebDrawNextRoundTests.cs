@@ -16,7 +16,7 @@ public class CupsDebDrawNextRoundTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Trainer 0", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
-        var deb = game.DebCup!;
+        var deb = game.Cups.DebCup!;
         for (var guard = 0; deb.Rounds.Count < 2 && guard < 400; guard++)
             game.Continue();
         Assert.Equal(2, deb.Rounds.Count);

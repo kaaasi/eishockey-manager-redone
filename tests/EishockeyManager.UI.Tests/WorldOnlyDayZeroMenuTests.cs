@@ -49,7 +49,7 @@ public class WorldOnlyDayZeroMenuTests
         d.PlayMatchDay();
         Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
         Assert.NotNull(game.NationalCoach);
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         d.OpenTile("Transfer");
         Assert.IsType<NationalSquadScreen>(d.Host.Current);
     }

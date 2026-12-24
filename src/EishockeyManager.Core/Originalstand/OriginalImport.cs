@@ -396,20 +396,20 @@ public sealed partial class GameState
             throw new InvalidDataException($"„Nur Weltkugel“ vor der WM (Tag {target}) wird nicht unterstützt.");
         while (CurrentDay < target)
         {
-            var played = PlayedMatchDays;
+            var played = Cups.PlayedMatchDays;
             ProcessDay(CurrentDay, steps);
-            if (PlayedMatchDays != played)
-                SubstituteLeagueResults(save, PlayedMatchDays);
+            if (Cups.PlayedMatchDays != played)
+                SubstituteLeagueResults(save, Cups.PlayedMatchDays);
             if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
             CurrentDay++;
         }
 
         foreach (var league in Enum.GetValues<League>())
-            if (Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(PlayedMatchDays, Schedules[league].Count)
+            if (Cups.Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(Cups.PlayedMatchDays, Cups.Schedules[league].Count)
                 && !WorldOnly && !RegularSeasonOver)
                 throw new InvalidDataException(
-                    $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({PlayedMatchDays} gespielt).");
+                    $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({Cups.PlayedMatchDays} gespielt).");
         OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
         StartTurns();
     }
@@ -426,10 +426,10 @@ public sealed partial class GameState
         if (Enum.GetValues<League>().All(l => block.AsSpan(OriginalImport.ResultsPerLeague * (int)l + 12 * (matchDay - 1), 12)
                 .IndexOfAnyExcept((byte)0) < 0))
         {
-            Results.RemoveAll(r => r.MatchDay == matchDay);
+            Cups.Results.RemoveAll(r => r.MatchDay == matchDay);
             return;
         }
-        foreach (var (league, days) in Schedules)
+        foreach (var (league, days) in Cups.Schedules)
         {
             if (matchDay > days.Count)
                 continue;
@@ -437,11 +437,11 @@ public sealed partial class GameState
             for (var k = 0; k < matches.Count; k++)
             {
                 var (home, away) = matches[k];
-                var index = Results.FindIndex(r => r.League == league && r.MatchDay == matchDay && r.Home == home && r.Away == away);
+                var index = Cups.Results.FindIndex(r => r.League == league && r.MatchDay == matchDay && r.Home == home && r.Away == away);
                 if (index < 0)
                     throw new InvalidOperationException($"Ergebnis {league} Spieltag {matchDay} Paarung {k} fehlt.");
                 var (hg, ag) = OriginalImport.LeagueResult(save, league, matchDay, k);
-                Results[index] = Results[index] with { HomeGoals = hg, AwayGoals = ag };
+                Cups.Results[index] = Cups.Results[index] with { HomeGoals = hg, AwayGoals = ag };
             }
         }
     }
@@ -477,7 +477,7 @@ public sealed partial class GameState
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
-        KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
+        Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
         KeepGroupResidue(save); // (CompetitionResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         ApplyStartPlaces(save, clubOf); // (OriginalImport.Playoffs.cs)

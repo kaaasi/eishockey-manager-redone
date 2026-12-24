@@ -195,7 +195,7 @@ public sealed partial class GameState
     /// Schleife sind die Tagesbytes ≠ 0 die WM-Tage (0x10).
     /// </summary>
     private bool WorldCupPlayedOn(int day) =>
-        Mode != GameMode.ClubOnly && WorldCup is not null && SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup);
+        Mode != GameMode.ClubOnly && Cups.WorldCup is not null && SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup);
 
     /// <summary>Grenze und Abzug des Markt-Verfalls in 0x07169. [ORIGINAL] Datei 0x071BB–0x071C8: +0x13 &gt; 0x38 → +0x13 − 10.</summary>
     public const int MarketDecayAbove = 0x38, MarketDecay = 10;

@@ -91,9 +91,9 @@ public class SaisonwechselEwigeTabelleTests
                 game.Continue();
             else
                 TestSeason.PlayMatchDay(game);
-            for (var i = 0; i < game.Results.Count; i++)
-                if (game.Results[i] is { League: League.Oberliga } r && r.Involves(30))
-                    game.Results[i] = r.Home == 30 ? r with { HomeGoals = 0, AwayGoals = 10 } : r with { HomeGoals = 10, AwayGoals = 0 };
+            for (var i = 0; i < game.Cups.Results.Count; i++)
+                if (game.Cups.Results[i] is { League: League.Oberliga } r && r.Involves(30))
+                    game.Cups.Results[i] = r.Home == 30 ? r with { HomeGoals = 0, AwayGoals = 10 } : r with { HomeGoals = 10, AwayGoals = 0 };
         }
         return game.History[^1];
     }

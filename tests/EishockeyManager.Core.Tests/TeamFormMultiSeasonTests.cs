@@ -36,12 +36,12 @@ public class TeamFormMultiSeasonTests
                 var form = g.Squads.TeamForm(club.Index);
                 Assert.Equal(8, form.Count);
                 // Nur Ligaspiele (Results): so viele Zeichen wie Spiele, höchstens acht; Play-off- und Pokalspiele bleiben draußen.
-                Assert.Equal(Math.Min(8, g.Results.Count(r => r.Involves(club.Index))), form.Count(z => z != 0));
+                Assert.Equal(Math.Min(8, g.Cups.Results.Count(r => r.Involves(club.Index))), form.Count(z => z != 0));
                 Assert.All(form, z => Assert.InRange(z, 0, 3));
                 if (form.Any(z => z != 0))
                     filled++;
             }
-            if (g.PlayedMatchDays == 10)
+            if (g.Cups.PlayedMatchDays == 10)
             {
                 var loaded = SaveGame.Load(SaveGame.Save(g)).Game!;
                 foreach (var c in g.Clubs.Where(c => c.Index < NewGame.SelectableClubs))

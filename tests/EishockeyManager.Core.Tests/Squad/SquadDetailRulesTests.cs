@@ -122,7 +122,7 @@ public class SquadDetailRulesTests
     {
         var game = TestGames.Create();
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).ToList();
-        var inCup = game.EuropeanCup!.Draw.ToList();
+        var inCup = game.Cups.EuropeanCup!.Draw.ToList();
         Assert.NotEmpty(inCup);
         Assert.Contains(inCup, c => game.Finances.CurrentParticipation(c).Europe); // vor dem ersten Termin: Gruppe zählt
         TestSeason.PlayRegularSeason(game);
@@ -272,9 +272,9 @@ public class SquadDetailRulesTests
                 TestSeason.PlayMatchDay(game);
             if (!promote)
                 continue;
-            for (var i = 0; i < game.Results.Count; i++)
-                if (game.Results[i] is var r && r.Involves(club))
-                    game.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+            for (var i = 0; i < game.Cups.Results.Count; i++)
+                if (game.Cups.Results[i] is var r && r.Involves(club))
+                    game.Cups.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
             foreach (var group in game.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))

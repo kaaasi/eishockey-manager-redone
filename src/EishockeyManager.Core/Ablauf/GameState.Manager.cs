@@ -155,7 +155,7 @@ public sealed partial class GameState
     public void SettlePostseasonMatches(IEnumerable<(int Home, int Away)> matches)
     {
         foreach (var (home, away) in matches)
-            SettleHomeMatch(home, away, PlayedMatchDays + 1, importance: 1);
+            SettleHomeMatch(home, away, Cups.PlayedMatchDays + 1, importance: 1);
     }
 
     /// <summary>Rechnet alle Tage bis einschließlich <paramref name="day"/> ab (Monats-, Wochen- und Tageswechsel).</summary>

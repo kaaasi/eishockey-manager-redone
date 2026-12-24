@@ -76,7 +76,7 @@ public sealed class LeaguePairingsScreen : Screen
     {
         _back = back;
         League = league;
-        var played = host.View.GameOrNull?.PlayedMatchDays ?? 0;
+        var played = host.View.GameOrNull?.Cups.PlayedMatchDays ?? 0;
         Day = played + 1 > Count ? 1 : played + 1;
     }
 
@@ -112,14 +112,14 @@ public sealed class LeaguePairingsScreen : Screen
 
     private int Count => CountOf(Host.View.GameOrNull);
 
-    private int CountOf(GameState? g) => g is not null && g.Schedules.TryGetValue(League, out var days) ? days.Count : 0;
+    private int CountOf(GameState? g) => g is not null && g.Cups.Schedules.TryGetValue(League, out var days) ? days.Count : 0;
 
     public string MiddleLabel => League == League.Bundesliga ? "Play-Off" : "Aufstieg";
 
     /// <summary>Ob der angezeigte Tag schon gespielt ist.</summary>
     public bool IsPlayed => IsPlayedIn(Host.View.GameOrNull);
 
-    private bool IsPlayedIn(GameState? g) => g is not null && Day <= g.PlayedMatchDays;
+    private bool IsPlayedIn(GameState? g) => g is not null && Day <= g.Cups.PlayedMatchDays;
 
     /// <summary>Kopfzeile: „Bundesliga   x.Spieltag  d.m.“.</summary>
     public string Header(bool previousWasPlayed) => Header(previousWasPlayed ? 2 : 1);
@@ -137,12 +137,12 @@ public sealed class LeaguePairingsScreen : Screen
     public IReadOnlyList<(int Home, int Away)> Pairings => PairingsIn(Host.View.GameOrNull);
 
     private IReadOnlyList<(int Home, int Away)> PairingsIn(GameState? g) =>
-        g is not null && Day >= 1 && Day <= CountOf(g) ? g.Schedules[League][Day - 1].Matches : [];
+        g is not null && Day >= 1 && Day <= CountOf(g) ? g.Cups.Schedules[League][Day - 1].Matches : [];
 
     public MatchResult? ResultOf(int home, int away) => ResultIn(Host.View.GameOrNull, home, away);
 
     private MatchResult? ResultIn(GameState? g, int home, int away) =>
-        g?.Results.FirstOrDefault(r => r.League == League && r.MatchDay == Day && r.Home == home && r.Away == away);
+        g?.Cups.Results.FirstOrDefault(r => r.League == League && r.MatchDay == Day && r.Home == home && r.Away == away);
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -253,7 +253,7 @@ public sealed class LeaguePairingsScreen : Screen
             return _fixed;
         if (game is null)
             return null;
-        var played = Math.Max(game.PlayedMatchDays, 0);
+        var played = Math.Max(game.Cups.PlayedMatchDays, 0);
         var table = LeagueTable.Compute(game, League, TableView.Gesamt, played);
         var strength = StrengthTable.Compute(game, game.LeagueClubs(League), StrengthView.Gesamt);
         // [ORIGINAL] Vor dem ersten Spieltag nennt das Original das gespeicherte Tabellenfeld DGROUP 0x8288 + 0x50 · Satz + 1

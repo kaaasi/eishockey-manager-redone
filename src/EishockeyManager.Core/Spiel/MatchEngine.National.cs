@@ -125,16 +125,16 @@ public static partial class MatchEngine
     /// <c>OriginalExport.WriteLeague</c>). Ein Querverweis auf 0xA160–0xA170 fehlt im ganzen Programm (disasm.py --xref),
     /// der Wert entsteht nur über diese Adressrechnung. Nicht gespielt (oder nach dem Saisonwechsel geleert, Datei 0x565C2):
     /// 0. [ORIGINAL] Ergebnismarken (z. B. 0x5A bei Wertung, 0x36A05) stehen nur während des Spieltagslaufs (Datei 0x36ADC, 0x385A0 → 0x36A54, Wertung 0x36DE9); am Ende desselben Laufs stehen die Tore (0x37A62), das Remake nimmt die Tore
-    /// aus <see cref="GameState.Results"/>, begrenzt auf ein Byte.
+    /// aus <see cref="CompetitionModule.Results"/>, begrenzt auf ein Byte.
     /// </summary>
     public static int NationalPenaltyManagerValue(GameState game)
     {
         const int matchDay = 13, pairing = 5;
-        if (!game.Schedules.TryGetValue(League.Bundesliga, out var plan) || plan.Count < matchDay
+        if (!game.Cups.Schedules.TryGetValue(League.Bundesliga, out var plan) || plan.Count < matchDay
             || plan[matchDay - 1].Matches.Count <= pairing)
             return 0;
         var (home, away) = plan[matchDay - 1].Matches[pairing];
-        var result = game.Results.FirstOrDefault(r =>
+        var result = game.Cups.Results.FirstOrDefault(r =>
             r.League == League.Bundesliga && r.MatchDay == plan[matchDay - 1].Number && r.Home == home && r.Away == away);
         return result is null ? 0 : Math.Clamp(result.HomeGoals, 0, 255);
     }

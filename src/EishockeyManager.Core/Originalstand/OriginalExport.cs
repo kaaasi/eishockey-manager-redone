@@ -142,7 +142,7 @@ public static partial class OriginalExport
     /// Stands (<see cref="GameState.NationSlotOrder"/>), sonst nach Index.
     /// </summary>
     internal static IReadOnlyList<int> NationRecords(GameState game) =>
-        game.WorldCup?.Order is { Count: WorldCup.Teams } order ? order
+        game.Cups.WorldCup?.Order is { Count: WorldCup.Teams } order ? order
             : game.NationSlotOrder ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
 
     /// <summary>
@@ -155,7 +155,7 @@ public static partial class OriginalExport
     public static IReadOnlyList<int> LeagueOrder(GameState game, League league)
     {
         var stored = game.LeagueSlots(league);
-        var plan = game.Schedules.GetValueOrDefault(league);
+        var plan = game.Cups.Schedules.GetValueOrDefault(league);
         if (plan is null || plan.Count == 0)
             return stored;
         foreach (var candidate in new[] { stored, stored.Order().ToList() })

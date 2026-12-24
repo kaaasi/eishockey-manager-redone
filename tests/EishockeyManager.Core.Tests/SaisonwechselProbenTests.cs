@@ -24,7 +24,7 @@ public class SaisonwechselProbenTests
         var record = SaisonwechselZwangsabstiegTests.PlaySeason(game, _ => 1_000_000);
         game.StartNextSeason();
         Assert.Equal(GameState.FirstSeason + 1, game.Season);
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
 
         // Vor dem ersten Spieltag stehen alle gleich: Die Tabelle zeigt die Startordnung, und die folgt der Vorsaison.
         var differsFromIndexOrder = false;
@@ -42,10 +42,10 @@ public class SaisonwechselProbenTests
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
 
         Assert.Equal(game.Season, loaded.Season);
-        Assert.Equal(game.PlayedMatchDays, loaded.PlayedMatchDays);
+        Assert.Equal(game.Cups.PlayedMatchDays, loaded.Cups.PlayedMatchDays);
         foreach (var league in Enum.GetValues<League>())
             foreach (var view in Views)
-                for (var day = 0; day <= game.PlayedMatchDays; day++)
+                for (var day = 0; day <= game.Cups.PlayedMatchDays; day++)
                     Assert.Equal(Snapshot(game, league, view, day), Snapshot(loaded, league, view, day));
     }
 

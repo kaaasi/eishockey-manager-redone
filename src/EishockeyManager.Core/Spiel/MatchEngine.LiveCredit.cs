@@ -167,7 +167,7 @@ public static partial class MatchEngine
             // kein Gegenstück; ihre Würfe kommen deshalb aus einer eigenen Quelle je Verein und Tag, nicht aus dem gemeinsamen
             // Strom, und stehen nicht im Zugprotokoll (Mitschnitt FILE52 Tag 1: nach den Poolzügen eines Vereins folgt sofort
             // 0x4DB6/0x5028 des nächsten).
-            var own = OriginalRandom.FromSeed(unchecked(((game.Season * 397 + game.Day) * 211 + game.PlayedMatchDays) * 131 + club.Index * 2 + side));
+            var own = OriginalRandom.FromSeed(unchecked(((game.Season * 397 + game.Day) * 211 + game.Cups.PlayedMatchDays) * 131 + club.Index * 2 + side));
             using (Draws.Pause())
             {
                 MatchStatistics.CreditSkaters(club.Players, goals, own);

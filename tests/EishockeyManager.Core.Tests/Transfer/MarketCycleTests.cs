@@ -29,7 +29,7 @@ public class MarketCycleTests
             if (!previous.SequenceEqual(market.Listings.Select(l => l.Player.Id)))
                 changes++;
         }
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         Assert.Equal(0, market.UpdatedDay);
         // random(0, Managerzahl + 2) = 0 bei einem Manager: im Mittel jeder vierte Tag.
         Assert.InRange(changes, 4, 20);
@@ -66,7 +66,7 @@ public class MarketCycleTests
                 if (!previous.SequenceEqual(market.Listings.Select(l => l.Player.Id)))
                     changes++;
             }
-            Assert.Equal(44, game.PlayedMatchDays);
+            Assert.Equal(44, game.Cups.PlayedMatchDays);
         }
         var mean = (double)changes / seeds;
         var share = (double)changes / stops;

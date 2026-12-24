@@ -204,7 +204,7 @@ public sealed partial class TransferMarket
                 Player = p,
                 From = game.Clubs[slot.Club],
                 Price = Price(p),
-                ListedDay = game.PlayedMatchDays,
+                ListedDay = game.Cups.PlayedMatchDays,
                 FromPool = true,
                 SlotGoals = MarketSlotGoals(p),
                 SlotGames = MarketSlotGames(p),

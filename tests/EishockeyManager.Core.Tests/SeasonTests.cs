@@ -72,7 +72,7 @@ public class LeagueTableTests
         var game = TestGames.Create();
         while (game.PlayNextMatchDay()) { }
 
-        Assert.Equal(44, game.PlayedMatchDays);
+        Assert.Equal(44, game.Cups.PlayedMatchDays);
         var table = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, 44);
         Assert.Equal(12, table.Count);
         Assert.All(table, r => Assert.Equal(44, r.Games));
@@ -94,7 +94,7 @@ public class LeagueTableTests
         for (var i = 0; i < 12; i++) game.PlayNextMatchDay();
         var club = game.ActiveManager.ClubIndex;
         Assert.Equal(12, game.RankHistory(club).Count);
-        var opponent = game.Results.First(r => r.Involves(club));
+        var opponent = game.Cups.Results.First(r => r.Involves(club));
         var other = opponent.Home == club ? opponent.Away : opponent.Home;
         Assert.Equal(2, game.Meetings(club, other).Count()); // nach 12 Spieltagen: Hin- und Rückspiel
     }

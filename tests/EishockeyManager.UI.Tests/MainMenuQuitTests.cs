@@ -29,7 +29,7 @@ public class MainMenuQuitTests
         var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
         Assert.NotNull(menu.QuitQuestion);
         Assert.False(d.Host.ExitRequested);
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         Assert.Equal(before, StateFingerprint.Of(game));
     }
 
@@ -84,7 +84,7 @@ public class MainMenuQuitTests
         d.Click(yes.X + 5, yes.Y + 5);
 
         Assert.True(d.Host.ExitRequested);
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         Assert.Equal(before, StateFingerprint.Of(game));
     }
 

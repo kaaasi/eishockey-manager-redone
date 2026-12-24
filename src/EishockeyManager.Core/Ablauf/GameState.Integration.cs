@@ -21,18 +21,18 @@ public sealed partial class GameState
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
-        if (!s_startDrawsAtOriginalPlace)
+        if (!CompetitionModule.s_startDrawsAtOriginalPlace)
             CreateStartStocks();
         foreach (var manager in Managers)
         {
             CreateFinance(manager);
-            if (!s_startDrawsAtOriginalPlace)
+            if (!CompetitionModule.s_startDrawsAtOriginalPlace)
                 Finances.RenewOffers(manager);
             Squads.PrepareTraining(manager);
         }
 
         // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
-        InitializeCompetitions();
+        Cups.InitializeCompetitions();
 
         // Managervereine zum Zusehen markieren (Datei 0x298EA, GameState.Watch.cs).
         MarkStartWatches();
@@ -175,7 +175,7 @@ public sealed partial class GameState
         RunSummerBreak();
         // [ORIGINAL] Datei 0x565F6–0x56609: WM, Europapokal und DEB-Pokal beginnen nach der Sommerpause (Tagesabschluss Aufruf
         // 0x56512) und vor Bestenliste und Werbung (0x56647, 0x56650); die Sommerpause zieht selbst aus dem gemeinsamen Strom.
-        StartCompetitionSeasons(); // (Cups.GameState.cs)
+        Cups.StartCompetitionSeasons(); // (Cups.GameState.cs)
         // [ORIGINAL] Datei 0x56631 ruft 0x07C7E nach den Wettbewerben und vor Bestenliste und Werbung, auch im Modus „nur
         // Weltkugel“ (Mitschnitt TAG06 → TAG07: 398 Züge an 0x054D9 und 78 in 0x07C7E nach der Auslosung des DEB-Pokals).
         Transfers.TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);

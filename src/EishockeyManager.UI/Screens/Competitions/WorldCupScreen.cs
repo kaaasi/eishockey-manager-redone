@@ -68,7 +68,7 @@ public sealed class WorldCupScreen : Screen
         _fixed = group;
     }
 
-    public CupGroup? Group => _fixed ?? Host.View.GameOrNull?.WorldCup?.Groups.ElementAtOrDefault(View);
+    public CupGroup? Group => _fixed ?? Host.View.GameOrNull?.Cups.WorldCup?.Groups.ElementAtOrDefault(View);
 
     public override void Update(InputState input, GameActions actions)
     {

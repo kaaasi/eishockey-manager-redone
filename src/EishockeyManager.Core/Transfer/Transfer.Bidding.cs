@@ -217,7 +217,7 @@ public sealed partial class TransferMarket
             From = club,
             Price = player.PurchasePrice > 0 ? player.PurchasePrice : Price(player),
             Seller = manager,
-            ListedDay = game.PlayedMatchDays,
+            ListedDay = game.Cups.PlayedMatchDays,
         });
         club.ForgetDressed(player); // +0x0A = 0 (Datei 0x47093)
         club.RemovePlayer(player); // Platz frei, Aufstellung ohne ihn, Nummern rücken auf (0x425B6)

@@ -269,7 +269,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
             var seq = new List<int>();
             RngTwinProbeTests.Run(game, active: true, beforeChange: g =>
             {
-                foreach (var r in g.Results.Where(r => r.League == League.Bundesliga))
+                foreach (var r in g.Cups.Results.Where(r => r.League == League.Bundesliga))
                 {
                     goals += r.HomeGoals + r.AwayGoals;
                     games++;

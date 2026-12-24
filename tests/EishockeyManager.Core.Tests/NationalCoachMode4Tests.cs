@@ -179,7 +179,7 @@ public class NationalCoachMode4Tests
         var next = Assert.NotNull(game.UpcomingMatch(NationalTeams.Germany));
         Assert.Equal(Competition.WorldCup, next.Competition);
         Assert.Null(game.UpcomingMatch(game.ActiveManager.ClubIndex));
-        Assert.DoesNotContain(game.WorldCup!.Matches, m => m.Day == day);
+        Assert.DoesNotContain(game.Cups.WorldCup!.Matches, m => m.Day == day);
 
         game.Continue(); // Bundestrainer bereit → Tag spielen
         Assert.True(game.CurrentDay > day);
@@ -290,7 +290,7 @@ public class NationalCoachMode4Tests
             else
                 Assert.Equal(0, nationalTurns);
             Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
-            expectedBudget = NationalCoach.BudgetFor(game.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
+            expectedBudget = NationalCoach.BudgetFor(game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
             if (change < 4)
             {
                 game.StartNextSeason();

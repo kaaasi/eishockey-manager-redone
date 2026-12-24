@@ -26,7 +26,7 @@ public sealed class ManagerClubStrengthTests(ITestOutputHelper output)
             setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = clubIndex, StartStrength = strength });
             var game = NewGame.Create(database, setup, seed);
             TestSeason.PlayRegularSeason(game);
-            var table = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, game.PlayedMatchDays);
+            var table = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, game.Cups.PlayedMatchDays);
             var row = table.Single(r => r.Club.Index == clubIndex);
             place += row.Rank;
             diff += row.GoalsFor - row.GoalsAgainst;

@@ -81,7 +81,7 @@ public class WorldOnlyMenuTests
         // vor der Ernennung gibt es im Modus 1 nicht mehr.
         Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
         Assert.NotNull(game.NationalCoach);
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
 
         var before = StateFingerprint.Of(game);
         d.OpenTile("Transfer");

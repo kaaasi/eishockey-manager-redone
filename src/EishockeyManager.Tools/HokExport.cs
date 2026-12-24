@@ -78,8 +78,8 @@ internal static class HokExport
                 game = NewGame.Create(ClubDatabase.Parse(rawDatabase), setup, seed);
                 for (var d = 0; d < matchDays && !game.RegularSeasonOver; d++)
                 {
-                    var played = game.PlayedMatchDays;
-                    while (game.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+                    var played = game.Cups.PlayedMatchDays;
+                    while (game.Cups.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
                         game.Continue();
                 }
                 if (ems is not null)
@@ -98,7 +98,7 @@ internal static class HokExport
             File.WriteAllBytes(target, bytes);
             var manager = game.Managers[0];
             Console.WriteLine($"Exportiert: → {target} ({bytes.Length} Byte, Prüfsummen gültig)");
-            Console.WriteLine($"  {game.DateText}, Saison {game.Season}, Spieltag {game.PlayedMatchDays + 1}, Manager {game.Managers.Count}, " +
+            Console.WriteLine($"  {game.DateText}, Saison {game.Season}, Spieltag {game.Cups.PlayedMatchDays + 1}, Manager {game.Managers.Count}, " +
                               $"„{manager.Name}“ ({game.Clubs[manager.ClubIndex].Name}), Konto {manager.Money} DM, " +
                               $"Spielstand-ID {check.SaveId}" + (newName is null ? "" : $", Saat {seed} (srand {seed & 0xFFFF})"));
             if (ems is not null)

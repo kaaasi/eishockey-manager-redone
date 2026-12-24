@@ -24,7 +24,7 @@ public class NeuerManagerEuropaTests
             var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
             TestSeason.PlayMatchDay(game);
             TestSeason.PlayMatchDay(game);
-            var german = game.EuropeanCup!.Draw.Where(c => game.Clubs[c].League == League.Bundesliga).ToList();
+            var german = game.Cups.EuropeanCup!.Draw.Where(c => game.Clubs[c].League == League.Bundesliga).ToList();
             Assert.Contains(2, german);
             Assert.DoesNotContain(game.Managers[0].ClubIndex, german);
 

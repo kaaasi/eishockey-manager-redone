@@ -135,7 +135,7 @@ public sealed partial class GameState
         var places = save.Block("5CCB");
         foreach (var league in Enum.GetValues<League>())
         {
-            if (Schedules[league].Count == 0)
+            if (Cups.Schedules[league].Count == 0)
                 continue;
             var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
             var list = new List<int>();

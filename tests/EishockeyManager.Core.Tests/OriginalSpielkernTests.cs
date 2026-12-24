@@ -10,7 +10,7 @@ namespace EishockeyManager.Core.Tests;
 public class OriginalSpielkernTests
 {
     private static List<LiveFixture> FirstLeagueDay(GameState game) =>
-        [.. game.Schedules.OrderBy(s => s.Key).SelectMany(s => s.Value[0].Matches.Select(m =>
+        [.. game.Cups.Schedules.OrderBy(s => s.Key).SelectMany(s => s.Value[0].Matches.Select(m =>
             new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], MatchCompetition.League, false, game.OriginalRandom)))];
 
     /// <summary>

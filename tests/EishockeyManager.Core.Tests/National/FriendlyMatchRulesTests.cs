@@ -94,11 +94,11 @@ public class FriendlyMatchRulesTests
         Assert.Equal(0, MatchEngine.NationalPenaltyManagerValue(game)); // Spieltag 13 nicht gespielt: Byte 0
         Assert.Equal(0, MatchEngine.LiveTeamOf(game, club, Nation(game, 54), managed: true, managerMatch: true).PenaltyManagerValue);
 
-        while (game.PlayedMatchDays < 13)
+        while (game.Cups.PlayedMatchDays < 13)
             TestSeason.PlayMatchDay(game);
-        var day = game.Schedules[League.Bundesliga][12];
+        var day = game.Cups.Schedules[League.Bundesliga][12];
         var (home, away) = day.Matches[5];
-        var expected = game.Results.Single(r => r.League == League.Bundesliga && r.MatchDay == day.Number
+        var expected = game.Cups.Results.Single(r => r.League == League.Bundesliga && r.MatchDay == day.Number
             && r.Home == home && r.Away == away).HomeGoals;
         Assert.Equal(expected, MatchEngine.NationalPenaltyManagerValue(game));
         Assert.Equal(expected,
@@ -226,7 +226,7 @@ public class FriendlyMatchRulesTests
                 var d = (c % 8 == 0 ? 95 : 40) - MatchEngine.ComputerTeamValue(game.Clubs[c]); // Felder 95 bzw. 40
                 game.Clubs[c].TeamValues = new ClubTeamValues(d, d, d, d, 50, 50, 50);
             }
-            var cup = game.EuropeanCup!;
+            var cup = game.Cups.EuropeanCup!;
             cup.StartSeason(game);
             foreach (var club in cup.Draw.Where(c => c >= EuropeanCup.FirstOpponent))
             {

@@ -46,12 +46,12 @@ public class MeldungenAnschluesseUiTests : IDisposable
     public void LeagueMatches_EnterClubRecords()
     {
         var game = Synthetic();
-        while (game.PlayedMatchDays < 3) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
+        while (game.Cups.PlayedMatchDays < 3) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
             game.Continue();
 
         var words = new int[TeamRecords.Teams * TeamRecords.Kinds];
         var opponents = new int[TeamRecords.Teams * TeamRecords.Kinds];
-        foreach (var r in game.Results)
+        foreach (var r in game.Cups.Results)
             TeamRecords.Enter(words, opponents, r.Home, r.Away, r.HomeGoals, r.AwayGoals);
 
         Assert.Contains(words, w => w != 0);

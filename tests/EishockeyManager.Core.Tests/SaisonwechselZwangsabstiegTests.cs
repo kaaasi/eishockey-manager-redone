@@ -122,11 +122,11 @@ public class SaisonwechselZwangsabstiegTests
         var low = bottom.Length > 0 ? bottom
             : members.Where(c => !middle.Contains(c)).OrderDescending().Take(GameState.ClubsPerLeague - 8 - middle.Length).ToArray();
         int Level(int c) => middle.Contains(c) ? 1 : low.Contains(c) ? 0 : 2;
-        for (var i = 0; i < game.Results.Count; i++)
+        for (var i = 0; i < game.Cups.Results.Count; i++)
         {
-            if (game.Results[i] is not { } r || r.League != league || Level(r.Home) == Level(r.Away))
+            if (game.Cups.Results[i] is not { } r || r.League != league || Level(r.Home) == Level(r.Away))
                 continue;
-            game.Results[i] = Level(r.Home) > Level(r.Away) ? r with { HomeGoals = 10, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 10 };
+            game.Cups.Results[i] = Level(r.Home) > Level(r.Away) ? r with { HomeGoals = 10, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 10 };
         }
     }
 

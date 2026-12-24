@@ -95,7 +95,7 @@ public class SponsorBewertungTests
             var window = Enumerable.Range(n - 5, 5).Where(i => i > 0).Select(i => i < history.Count ? history[i] : 1).ToList();
             expectedAverage = window.Sum() / (n - Math.Max(0, n - 5));
         }
-        while (expectedAverage == 6 || game.PlayedMatchDays < 6);
+        while (expectedAverage == 6 || game.Cups.PlayedMatchDays < 6);
         Assert.Equal(expectedAverage, game.Finances.SponsorAverageRank(club));
 
         var finance = game.Finance(m);
@@ -124,7 +124,7 @@ public class SponsorBewertungTests
         TestSeason.PlayRegularSeason(game);
         game.Continue(); // ein Tagesabschluss nach dem letzten Spieltag
         var previous = game.RankHistory(club.Index).ToList();
-        Assert.Equal(game.Schedules[league].Count, previous.Count);
+        Assert.Equal(game.Cups.Schedules[league].Count, previous.Count);
         for (var i = 0; i < previous.Count; i++)
             Assert.Equal(previous[i] - 1, club.StoredRankSlot(i));
         if (previous.Count == FinanceModule.RankSlotCount)
@@ -249,7 +249,7 @@ public class SponsorBewertungTests
                 var sum = 4 * club.Strength + (club.TeamValues is { } v ? v.DefenseCondition + v.AttackCondition + v.DefenseTechnique + v.AttackTechnique : 0);
                 Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.Finances.MonthlyBaseIncome(me));
                 var history = game.RankHistory(club.Index);
-                if (game.Finances.RankSlotsRecorded == game.PlayedMatchDays)
+                if (game.Finances.RankSlotsRecorded == game.Cups.PlayedMatchDays)
                     for (var i = 0; i < Math.Min(history.Count, FinanceModule.RankSlotCount); i++)
                         Assert.Equal(history[i] - 1, club.StoredRankSlot(i));
                 var n = game.Finances.LeagueMatchDayCounter(club.League!.Value);

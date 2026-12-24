@@ -62,7 +62,7 @@ public class DebCupGamesScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; !game.DebCup!.Rounds[0].Any(t => t.Games.Count > 0); guard++)
+        for (var guard = 0; !game.Cups.DebCup!.Rounds[0].Any(t => t.Games.Count > 0); guard++)
         {
             Assert.True(guard < 40, "Kein Pokaltermin gespielt");
             d.PlayMatchDay();
@@ -76,7 +76,7 @@ public class DebCupGamesScreenTests
         var rows = overview.Groups.SelectMany(g => g.Rows).ToList();
         Assert.Equal(DebCup.Teams / 2, rows.Count);
         Assert.All(rows, r => Assert.NotNull(Assert.Single(r.Results)));
-        var tie = game.DebCup!.Rounds[0][0];
+        var tie = game.Cups.DebCup!.Rounds[0][0];
         // [ORIGINAL] Nach dem ersten Termin sind die Seiten vertauscht (0x34B76): links steht tie.Second.
         var row = rows.Single(r => r.LeftClub == tie.Second && r.RightClub == tie.First);
         var match = tie.Games[0];
@@ -100,7 +100,7 @@ public class DebCupGamesScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; game.DebCup!.CurrentRound < 1; guard++)
+        for (var guard = 0; game.Cups.DebCup!.CurrentRound < 1; guard++)
         {
             Assert.True(guard < 80, "Zweite Runde nicht erreicht");
             d.PlayMatchDay();

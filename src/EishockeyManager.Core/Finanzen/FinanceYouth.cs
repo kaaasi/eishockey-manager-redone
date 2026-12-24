@@ -168,7 +168,7 @@ public sealed partial class FinanceModule
         var index = SeasonCalendar.DaysOf(DayEvents.League).ToList().IndexOf(day);
         if (index < 0)
             return;
-        var counter = (_game.Schedules.TryGetValue(Core.League.Bundesliga, out var days) ? Math.Min(index, days.Count) : index) + 1;
+        var counter = (_game.Cups.Schedules.TryGetValue(Core.League.Bundesliga, out var days) ? Math.Min(index, days.Count) : index) + 1;
         foreach (var manager in _game.Managers)
             YouthMatchDay(manager, counter);
     }

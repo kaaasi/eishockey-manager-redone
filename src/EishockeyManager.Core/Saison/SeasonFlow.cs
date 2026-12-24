@@ -74,7 +74,7 @@ public sealed partial class GameState
     /// <summary>Nummer des nächsten Ligaspieltags, wenn heute ein Ligaspieltag ist (Infoleiste „n.Spieltag“).</summary>
     public int? UpcomingLeagueMatchDay =>
         Phase == SeasonPhase.Running && !RegularSeasonOver && SeasonCalendar.Events(CurrentDay).HasFlag(DayEvents.League)
-            ? PlayedMatchDays + 1
+            ? Cups.PlayedMatchDays + 1
             : null;
 
     /// <summary>
@@ -98,7 +98,7 @@ public sealed partial class GameState
         if (events == DayEvents.SeasonEnd)
             return null;
 
-        if (events.HasFlag(DayEvents.League) && SeasonCalendar.LeagueMatchDays(LeagueMatchDays).ToList().IndexOf(day) == PlayedMatchDays
+        if (events.HasFlag(DayEvents.League) && SeasonCalendar.LeagueMatchDays(LeagueMatchDays).ToList().IndexOf(day) == Cups.PlayedMatchDays
             && NextLeagueMatch(club) is { } league)
             return (league.Opponent.Index, league.Home, Competition.League);
 
@@ -318,7 +318,7 @@ public sealed partial class GameState
         {
             PlayNextMatchDay();
             steps.Add(new MatchesStep(day, Competition.League, ManagerInvolved: true));
-            if (LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
+            if (Cups.LeagueTablesAfterMatchDay(day) is { } tables) // Tabellenseiten nach dem Spieltag (MatchDayTables.cs)
                 steps.Add(tables);
             if (RegularSeasonOver)
                 StartPlayoffs();
@@ -351,7 +351,7 @@ public sealed partial class GameState
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => (WorldOnly ? ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => (WorldOnly ? ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {
@@ -372,9 +372,9 @@ public sealed partial class GameState
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,
         // Wettbewerb 1, Tore wie die Tabelle über CupGroup.TableGoals) (A111).
-        RecordMeetings(playoffGames);
+        Cups.RecordMeetings(playoffGames);
         foreach (var g in relegationGames)
-            RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
+            Cups.RecordMeeting(g.Home, g.Away, CupGroup.TableGoals(g.HomeGoals), CupGroup.TableGoals(g.AwayGoals));
 
         var playoffInvolved = playoffGames.Any(g => Involves(g.Home, g.Away));
         var relegationInvolved = relegationGames.Any(g => Involves(g.Home, g.Away));

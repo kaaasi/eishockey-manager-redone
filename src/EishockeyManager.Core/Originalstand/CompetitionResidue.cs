@@ -37,7 +37,7 @@ public sealed partial class GameState
     /// Gruppen am Saisonwechsel in jedem Modus neu (TAG06 → TAG07: 5CFB +0x00–0x27, CFFC +0x8, CED8 +0x90). Sie ersetzen die Reste des
     /// importierten Stands; ohne Import gibt es keine.
     /// </summary>
-    private void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
+    internal void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
     {
         if (_groupResidue is null)
             return;
@@ -52,14 +52,14 @@ public sealed partial class GameState
     /// <summary>
     /// Export: Plätze der K.-o.-Wettbewerbe 0x5CFB (Europapokal +0x20, Play-offs und Aufstiegsrunde +0x40, WM +0x60) aus dem
     /// importierten Stand, vor den laufenden Wettbewerben; die Plätze des DEB-Pokals (+0x00) nur ohne DEB-Pokal im Remake (Modus „nur
-    /// Weltkugel“), sonst führt <see cref="DebCup"/> sie selbst.
+    /// Weltkugel“), sonst führt <see cref="CompetitionModule.DebCup"/> sie selbst.
     /// </summary>
     private void WriteCupSlotResidue(OriginalSaveWriter w)
     {
         if (_groupResidue is null)
             return;
         var residue = _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")];
-        var from = DebCup is null ? 0 : 0x20;
+        var from = Cups.DebCup is null ? 0 : 0x20;
         residue.AsSpan(from).CopyTo(w.Block("5CFB").AsSpan(from));
     }
 
@@ -119,7 +119,7 @@ public sealed partial class GameState
     private void KeepPairsResidue(byte[] pairs)
     {
         _pairsResidue = pairs.ToArray();
-        _pairsResidueAt = (Season, CurrentDay, PlayedMatchDays);
+        _pairsResidueAt = (Season, CurrentDay, Cups.PlayedMatchDays);
     }
 
     /// <summary>
@@ -137,7 +137,7 @@ public sealed partial class GameState
                 pairs[2 * p + 1] = (byte)slotOf[last[p].Away];
             }
         }
-        if (_pairsResidue is { } residue && _pairsResidueAt == (Season, CurrentDay, PlayedMatchDays))
+        if (_pairsResidue is { } residue && _pairsResidueAt == (Season, CurrentDay, Cups.PlayedMatchDays))
             residue.AsSpan(0, Math.Min(residue.Length, pairs.Length)).CopyTo(pairs);
     }
 

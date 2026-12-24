@@ -131,7 +131,7 @@ public class WeltkugelDosboxTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        Assert.Empty(game.WorldCup!.KnockoutPairings(0));
+        Assert.Empty(game.Cups.WorldCup!.KnockoutPairings(0));
         var state = StateFingerprint.Of(game);
         d.Host.Show(new WorldCupKnockoutScreen(d.Host, d.Host.Current!));
         d.Move(0, 0);
@@ -186,11 +186,11 @@ public class WeltkugelDosboxTests
         var screen = Assert.IsType<FriendliesScreen>(d.Host.Current);
         Assert.True(screen.Home);
         var day = game.CurrentDay;
-        var played = game.PlayedMatchDays;
+        var played = game.Cups.PlayedMatchDays;
         var account = game.NationalAccount;
         Assert.Equal(FriendlyResult.Played, game.PlayFriendly(Nation("Schweden"), home: true));
         Assert.Equal(day, game.CurrentDay);
-        Assert.Equal(played, game.PlayedMatchDays);
+        Assert.Equal(played, game.Cups.PlayedMatchDays);
         Assert.Equal(account - 110_000, game.NationalAccount);
     }
 

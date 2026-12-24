@@ -65,12 +65,12 @@ public class SquadBoerseSeasonFlowTests : IDisposable
         d.StartNewGame(clubIndex: 2);
         var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        var before = game.Results.Count;
+        var before = game.Cups.Results.Count;
         // Mit dem Live-Spiel stehen die Ergebnisse früherer Paarungen schon vor dem Ende des Tages in
         // Results; erst nach der Rückkehr ins Hauptmenü ist der Spieltag samt eigener Paarung gerechnet.
-        for (var guard = 0; (game.Results.Count == before || d.Host.Current is not MainMenuScreen) && guard < 2000; guard++)
+        for (var guard = 0; (game.Cups.Results.Count == before || d.Host.Current is not MainMenuScreen) && guard < 2000; guard++)
             d.Advance();
-        var own = game.Results.Skip(before).Single(r => r.Home == club.Index || r.Away == club.Index);
+        var own = game.Cups.Results.Skip(before).Single(r => r.Home == club.Index || r.Away == club.Index);
         var goals = own.Home == club.Index ? own.HomeGoals : own.AwayGoals;
 
         Assert.True(club.Players.Sum(p => p.Games) > 0, "keine Spiele gezählt");

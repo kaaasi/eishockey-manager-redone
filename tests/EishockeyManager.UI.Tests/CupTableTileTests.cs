@@ -37,7 +37,7 @@ public class CupTableTileTests
         d.Frame();
         var screen = Assert.IsType<EuropeanCupScreen>(d.Host.Current);
         Assert.Equal(0, screen.View);
-        Assert.Same(game.EuropeanCup!.Groups[0], screen.Group);
+        Assert.Same(game.Cups.EuropeanCup!.Groups[0], screen.Group);
 
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
@@ -51,7 +51,7 @@ public class CupTableTileTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var cup = game.EuropeanCup!;
+        var cup = game.Cups.EuropeanCup!;
         while (cup.Groups[0].Results.Count == 0 && !game.IsGameOver)
             d.PlayMatchDay();
         Assert.NotEmpty(cup.Groups[0].Results);

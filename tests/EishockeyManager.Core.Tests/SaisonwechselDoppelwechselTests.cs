@@ -29,7 +29,7 @@ public class SaisonwechselDoppelwechselTests
                 TestSeason.KeepSquad(game, m);
             }
             TestSeason.PlayMatchDay(game);
-            Rewrite(game.Results, winner, loser);
+            Rewrite(game.Cups.Results, winner, loser);
         }
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {

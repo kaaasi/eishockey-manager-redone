@@ -66,7 +66,7 @@ public sealed class FriendliesScreen : Screen
 
     /// <summary>Länder in der Reihenfolge der Felder.</summary>
     public IReadOnlyList<int> Nations =>
-        Host.View.GameOrNull?.WorldCup?.Order ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
+        Host.View.GameOrNull?.Cups.WorldCup?.Order ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
 
     private int? NationAt(int x, int y)
     {

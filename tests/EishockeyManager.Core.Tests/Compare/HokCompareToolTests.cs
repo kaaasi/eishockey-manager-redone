@@ -158,7 +158,7 @@ public class HokCompareToolTests
         var game = TestGames.Create(seed: 5);
         Assert.Null(HokCompare.PlayTo(game, target));
         Assert.Equal(target.CurrentDay, game.CurrentDay);
-        Assert.Equal(target.PlayedMatchDays, game.PlayedMatchDays);
+        Assert.Equal(target.Cups.PlayedMatchDays, game.Cups.PlayedMatchDays);
 
         var early = TestGames.Create(seed: 5);
         Assert.Contains("übersprungen", HokCompare.PlayTo(target, early));

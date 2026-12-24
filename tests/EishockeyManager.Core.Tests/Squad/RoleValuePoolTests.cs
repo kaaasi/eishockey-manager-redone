@@ -226,7 +226,7 @@ public class RoleValuePoolTests
     {
         var game = Game(9);
         var top = game.LeagueSlots(League.Bundesliga);
-        var europe = game.EuropeanCup?.Draw ?? [];
+        var europe = game.Cups.EuropeanCup?.Draw ?? [];
         var hits = new HashSet<int>();
         for (var s = 0; s < 400; s++)
         {

@@ -222,10 +222,10 @@ public static class HokCompare
     /// </summary>
     public static IEnumerable<HokCompareEntry> Invariants(GameState game)
     {
-        foreach (var league in game.Schedules.Keys.Order())
+        foreach (var league in game.Cups.Schedules.Keys.Order())
         {
             var clubs = game.Clubs.Where(c => c.League == league).Select(c => c.Index).ToList();
-            var results = game.Results.Where(r => r.League == league).ToList();
+            var results = game.Cups.Results.Where(r => r.League == league).ToList();
             var games = clubs.Select(c => results.Count(r => r.Home == c || r.Away == c)).DefaultIfEmpty(0).ToList();
             yield return new HokCompareEntry($"Invariante.Ergebnisse[{league}]", "Invariante.Ergebnisse",
                 results.Count.ToString(CultureInfo.InvariantCulture));

@@ -84,7 +84,7 @@ public sealed partial class MatchModule
         PrepareNationalGate(home, away, competition); // Satz 5 (MatchEngine.National.Record.cs)
         if (!_game.IsClubManaged(home.Index) && !_game.IsClubManaged(away.Index))
             return;
-        var tableMatchDay = _game.PlayedMatchDays + 1;
+        var tableMatchDay = _game.Cups.PlayedMatchDays + 1;
         var importance = GateImportance(competition);
         var spectators = new List<(Manager, int)>();
         foreach (var manager in _game.Managers)
@@ -117,7 +117,7 @@ public sealed partial class MatchModule
     {
         if (!_game.IsClubManaged(home.Index) && !_game.IsClubManaged(away.Index))
             return;
-        var tableMatchDay = _game.PlayedMatchDays + 1;
+        var tableMatchDay = _game.Cups.PlayedMatchDays + 1;
         var importance = GateImportance(competition);
         var spectators = new List<(Manager, int)>();
         Manager? shortHanded = null;

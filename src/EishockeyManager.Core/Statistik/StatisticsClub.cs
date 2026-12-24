@@ -41,9 +41,9 @@ public sealed partial class StatisticsModule
 
     /// <summary>
     /// Ligaspiele eines Vereins in dieser Saison. [ORIGINAL] Datei 0x2A4C1–0x2A4DD: Vereinsstatistik +0 (Heimspiele) +
-    /// +1 (Auswärtsspiele), DGROUP 0x8278 + 0x50 · Verein; im Remake die gespielten Ligaspiele in <see cref="GameState.Results"/>.
+    /// +1 (Auswärtsspiele), DGROUP 0x8278 + 0x50 · Verein; im Remake die gespielten Ligaspiele in <see cref="CompetitionModule.Results"/>.
     /// </summary>
-    public int LeagueGames(Club club) => _game.Results.Count(r => r.Involves(club.Index));
+    public int LeagueGames(Club club) => _game.Cups.Results.Count(r => r.Involves(club.Index));
 
     /// <summary>
     /// Fair-Play-Tabelle einer Liga. [ORIGINAL] em.exe Ov 0xE0, Datei 0x2A1E0 (<c>0xE0:0x20</c>): die zwölf Vereine ab
@@ -295,13 +295,13 @@ public sealed partial class StatisticsModule
     /// <summary>
     /// „TORE/SPIEL“ bzw. „GEGENTORE/SPIEL“ in Zehnteln. [ORIGINAL] 0x2ECA0: Ligatabelle des Vereins (DGROUP 0x8270 + 0x50 ·
     /// Verein: Tore +0/+1, Gegentore +4/+5, Spiele +8/+9 für Heim/Auswärts), Gesamt = Summe beider; Wert = Tore · 10 /
-    /// Spiele (LDIV), ohne Spiel 0. Im Remake die Ligaergebnisse der Saison (<see cref="GameState.Results"/>).
+    /// Spiele (LDIV), ohne Spiel 0. Im Remake die Ligaergebnisse der Saison (<see cref="CompetitionModule.Results"/>).
     /// </summary>
     public int GoalsPerGameTenths(Club club, SeriesColumn column, bool against)
     {
         var games = 0;
         var goals = 0;
-        foreach (var result in _game.Results.Where(r => r.Involves(club.Index)))
+        foreach (var result in _game.Cups.Results.Where(r => r.Involves(club.Index)))
         {
             var (goalsFor, goalsAgainst, home) = result.For(club.Index);
             if (column == SeriesColumn.Home && !home || column == SeriesColumn.Away && home)

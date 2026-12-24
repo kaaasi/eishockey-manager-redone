@@ -161,7 +161,7 @@ public sealed class LiveTagesmerkerTests
         var without = Run(false);
         var with = Run(true);
         Assert.Equal(SaveGame.Save(with), SaveGame.Save(without));
-        var result = without.Results.Last(r => r.Home == 0 && r.Away == 1);
+        var result = without.Cups.Results.Last(r => r.Home == 0 && r.Away == 1);
         Assert.Equal((3, 3), (result.HomeGoals, result.AwayGoals));
     }
 }

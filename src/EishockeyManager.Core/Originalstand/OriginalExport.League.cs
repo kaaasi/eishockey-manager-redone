@@ -130,8 +130,8 @@ public sealed partial class GameState
         var backupBalances = new Dictionary<int, string>();
         foreach (var league in Enum.GetValues<League>())
         {
-            var plan = Schedules.GetValueOrDefault(league) ?? [];
-            var played = Math.Min(PlayedMatchDays, plan.Count);
+            var plan = Cups.Schedules.GetValueOrDefault(league) ?? [];
+            var played = Math.Min(Cups.PlayedMatchDays, plan.Count);
             // [ORIGINAL] Ergebnis von Paarung k am Spieltag d: 0xA0CB + 0x210 · Liga + 12 · (d − 1) + 2 · k (Heimtore, Gasttore).
             for (var d = 1; d <= played; d++)
             {
@@ -139,7 +139,7 @@ public sealed partial class GameState
                 for (var k = 0; k < matches.Count; k++)
                 {
                     var (home, away) = matches[k];
-                    var r = Results.FirstOrDefault(x => x.League == league && x.MatchDay == d && x.Home == home && x.Away == away);
+                    var r = Cups.Results.FirstOrDefault(x => x.League == league && x.MatchDay == d && x.Home == home && x.Away == away);
                     if (r is null)
                         continue; // Spieltag nicht eingetragen (FILE16A): 0:0 wie im Original
                     var at = OriginalImport.ResultsPerLeague * (int)league + 12 * (d - 1) + 2 * k;
@@ -169,7 +169,7 @@ public sealed partial class GameState
             // 0x7A9 = 45 kehrt 0x50B45 sofort zurück (Datei 0x50B4D–0x50B71): Nach dem letzten Spieltag hält die Sicherung den Stand
             // davor (FILE22, FILE44, FILE77, FILE84A: alle 36 Ligasätze, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen).
             // Nach einem hinzugekommenen Manager hält sie den aktuellen Stand (MatchDayTables.cs).
-            var backupPlayed = played == plan.Count && played > 0 && !(TableBackupCurrent && league != League.Oberliga)
+            var backupPlayed = played == plan.Count && played > 0 && !(Cups.TableBackupCurrent && league != League.Oberliga)
                 ? played - 1 : played;
             var backupTotal = backupPlayed == played ? total
                 : LeagueTable.Compute(this, league, TableView.Gesamt, backupPlayed);
@@ -213,8 +213,8 @@ public sealed partial class GameState
             }
         }
         w.HeaderMatchDay = next[0];
-        var bundesliga = Schedules.GetValueOrDefault(League.Bundesliga) ?? [];
-        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (CompetitionResidue.cs)
+        var bundesliga = Cups.Schedules.GetValueOrDefault(League.Bundesliga) ?? [];
+        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && Cups.PlayedMatchDays >= bundesliga.Count); // (CompetitionResidue.cs)
 
         WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (CompetitionResidue.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.
@@ -245,7 +245,7 @@ public sealed partial class GameState
             }
             OriginalExport.Write16(table, OriginalImport.TableField(0x82A1, slot), club.LeaguePenaltyMinutes);
         }
-        WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
+        Cups.WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
     }
 
     /// <summary>

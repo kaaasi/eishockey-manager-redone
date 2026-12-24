@@ -81,7 +81,7 @@ public class SaisonwechselAustauschStandTests
                 game.Continue();
             else
                 TestSeason.PlayMatchDay(game);
-            WinAll(game.Results);
+            WinAll(game.Cups.Results);
             foreach (var group in game.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 Arrange(group, order(group));
         }

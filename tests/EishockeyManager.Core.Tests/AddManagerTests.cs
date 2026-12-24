@@ -68,7 +68,7 @@ public class AddManagerTests
     {
         var game = MidSeason();
         var day = game.Day;
-        var played = game.PlayedMatchDays;
+        var played = game.Cups.PlayedMatchDays;
 
         game.AddManager(Newcomer());
 
@@ -77,7 +77,7 @@ public class AddManagerTests
         game.Continue();
         Assert.Equal(1, game.CurrentManager);
         Assert.Equal(day, game.Day);
-        Assert.Equal(played, game.PlayedMatchDays);
+        Assert.Equal(played, game.Cups.PlayedMatchDays);
     }
 
     /// <summary>

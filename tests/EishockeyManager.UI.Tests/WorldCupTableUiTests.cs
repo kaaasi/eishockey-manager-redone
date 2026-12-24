@@ -33,11 +33,11 @@ public class WorldCupTableUiTests
 
         d.Click(236, 215);
         Assert.Same(screen, d.Host.Current);
-        Assert.Same(game.WorldCup!.Groups[0], screen.Group);
+        Assert.Same(game.Cups.WorldCup!.Groups[0], screen.Group);
         d.Click(240, 215);
-        Assert.Same(game.WorldCup.Groups[1], screen.Group);
+        Assert.Same(game.Cups.WorldCup.Groups[1], screen.Group);
         d.Click(293, 222);
-        Assert.Same(game.WorldCup.Groups[0], screen.Group);
+        Assert.Same(game.Cups.WorldCup.Groups[0], screen.Group);
 
         d.RightClick(100, 30);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
@@ -53,7 +53,7 @@ public class WorldCupTableUiTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; game.WorldCup!.KnockoutPairings(0).Count == 0; guard++)
+        for (var guard = 0; game.Cups.WorldCup!.KnockoutPairings(0).Count == 0; guard++)
         {
             Assert.True(guard < 20000, "WM-Endrunde nicht erreicht");
             d.Advance();

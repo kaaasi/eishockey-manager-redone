@@ -17,7 +17,7 @@ namespace EishockeyManager.Core;
 public sealed partial class GameState
 {
     /// <summary>Verein je Satznummer vor dem Saisonwechsel; null ohne Import (dann gibt es keine Füllbytes).</summary>
-    private int[]? RecordFillClubs()
+    internal int[]? RecordFillClubs()
     {
         if (_recordOpponentFill is null)
             return null;
@@ -32,7 +32,7 @@ public sealed partial class GameState
     /// Füllbytes der Rekordgegner auf die Sätze der neuen Saison umschreiben: Der Satztausch 0x36169 führt die Zeile des Vereins und
     /// darin jede Satznummer mit (TAG06 → TAG07: Zeile 53 mit Füllwert 4 steht danach auf Zeile 55 mit 7).
     /// </summary>
-    private void MoveRecordFill(int[]? clubsBefore)
+    internal void MoveRecordFill(int[]? clubsBefore)
     {
         if (_recordOpponentFill is not { } fill || clubsBefore is null)
             return;

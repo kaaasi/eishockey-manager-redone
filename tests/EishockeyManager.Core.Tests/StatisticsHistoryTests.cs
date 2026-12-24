@@ -70,7 +70,7 @@ public class StatisticsHistoryTests
         var (home, away) = game.Statistics.ManagerBalance(0);
         Assert.Equal(22, home.Wins + home.Losses + home.Draws);
         Assert.Equal(22, away.Wins + away.Losses + away.Draws);
-        var results = game.Results.Where(r => r.Involves(30)).ToList();
+        var results = game.Cups.Results.Where(r => r.Involves(30)).ToList();
         Assert.Equal(results.Where(r => r.Home == 30).Sum(r => r.HomeGoals), home.GoalsFor);
         Assert.Equal(results.Where(r => r.Away == 30).Sum(r => r.HomeGoals), away.GoalsAgainst);
         var total = home.Plus(away);
