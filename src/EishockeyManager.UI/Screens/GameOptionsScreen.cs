@@ -140,8 +140,7 @@ public sealed class GameOptionsScreen : Screen
         }
         if (input.Clicked(SpeedArea))
         {
-            var speed = (input.MouseX - SpeedX) / SpeedPitch * 10;
-            actions.Do(game => game.Options.SetMatchSpeed(speed));
+            actions.Options.SetMatchSpeed((input.MouseX - SpeedX) / SpeedPitch * 10);
             return;
         }
         for (var i = 0; i < SwitchCount; i++)
@@ -162,17 +161,13 @@ public sealed class GameOptionsScreen : Screen
         switch (index)
         {
             case < 9:
-                actions.Do(game => game.Options.Reports[index] ^= true);
+                actions.Options.ToggleReport(index);
                 break;
             case GoalScenesSwitch:
                 // [ORIGINAL] Datei 0x2D349–0x2D35D: Wert 2 wird bei DGROUP 0x5A56 ≠ 0 sofort 0; 0x5A56 = 1 während eines
                 // Live-Spieltags, also aus dem Live-Bildschirm keine Darstellung 2.
                 var blocked = _back is Live.LiveMatchScreen;
-                var liveMode = actions.Do(game =>
-                {
-                    game.Options.NextLiveMode(permanentRinkBlocked: blocked);
-                    return game.Options.LiveMode;
-                });
+                var liveMode = actions.Options.NextLiveMode(permanentRinkBlocked: blocked);
                 if (liveMode == GameOptions.PermanentRinkLiveMode && !_newModeShown)
                 {
                     _newModeShown = true;
@@ -182,16 +177,16 @@ public sealed class GameOptionsScreen : Screen
                 }
                 break;
             case 10:
-                actions.Do(game => game.Options.ShowDebCup = !game.Options.ShowDebCup);
+                actions.Options.ToggleDebCup();
                 break;
             case 11:
-                actions.Do(game => game.Options.ShowEuropeanCup = !game.Options.ShowEuropeanCup);
+                actions.Options.ToggleEuropeanCup();
                 break;
             case 12:
-                actions.Do(game => game.ToggleWorldCupOption()); // [ORIGINAL] Datei 0x2D3D5–0x2D402: markiert Deutschland zum Zusehen (A295)
+                actions.Options.ToggleWorldCup(); // [ORIGINAL] Datei 0x2D3D5–0x2D402: markiert Deutschland zum Zusehen (A295)
                 break;
             case ManagerDaySwitch:
-                actions.Do(game => game.Options.ManagerDayMinuteLoop = !game.Options.ManagerDayMinuteLoop);
+                actions.Options.ToggleManagerDayMinuteLoop();
                 break;
         }
     }

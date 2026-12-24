@@ -71,6 +71,9 @@ public readonly struct GameActions
     /// <summary>Aktionen am Nationalteam des Bundestrainers.</summary>
     public NationalActions National => new(Session);
 
+    /// <summary>Aktionen an Spieloptionen und Markierung zum Zusehen.</summary>
+    public OptionActions Options => new(Session);
+
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
     public void Do(Action<GameState> action) => Session.Do(action);
 

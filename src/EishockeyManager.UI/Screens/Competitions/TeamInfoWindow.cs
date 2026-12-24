@@ -94,25 +94,23 @@ public sealed class TeamInfoWindow
     /// Liefert true, solange das Fenster offen ist (Eingaben verbraucht). Mit <paramref name="actions"/> schaltet ein Klick auf den
     /// dritten Knopf die Markierung zum Zusehen um (<see cref="WatchClick"/>, als Aktion der Session).
     /// </summary>
-    public bool Update(InputState input, GameActions actions) => Update(input, actions.View.GameOrNull, actions.Do);
-
-    private bool Update(InputState input, GameState? game, Action<Action<GameState>>? run)
+    public bool Update(InputState input, GameActions actions)
     {
         if (_club is not { } club)
             return false;
         if (input.Clicked(CloseButton) || input.RightClick || input.Pressed(Key.Escape) || input.Pressed(Key.Enter))
             Close();
         else
-            WatchClick(input, game, run, club);
+            WatchClick(input, actions, club);
         return true;
     }
 
     /// <summary>[ORIGINAL] Klick auf den dritten Knopf (nur linke Taste, Datei 0x4E42A–0x4E46A): Markierung umschalten.</summary>
-    internal static void WatchClick(InputState input, GameState? game, Action<Action<GameState>>? run, int club)
+    internal static void WatchClick(InputState input, GameActions actions, int club)
     {
-        if (game is not null && run is not null && club < game.Clubs.Count && CompetitionCode.IsMainMenu(game)
+        if (actions.View.GameOrNull is { } game && club < game.Clubs.Count && CompetitionCode.IsMainMenu(game)
             && input.Clicked(WatchButton))
-            run(g => g.ToggleWatch(g.Clubs[club]));
+            actions.Options.ToggleWatch(club);
     }
 
     /// <summary>[ORIGINAL] Dritter Knopf mit dem Symbol der Markierung (Datei 0x4BFF2, Zweig Datei 0x4C10A–0x4C14A).</summary>
