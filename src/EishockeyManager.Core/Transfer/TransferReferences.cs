@@ -1,6 +1,4 @@
-using EishockeyManager.Core;
-
-namespace EishockeyManager.UI.Screens.Team;
+namespace EishockeyManager.Core;
 
 /// <summary>
 /// [REMAKE] Verweise der Transferliste (offenes Fenster, laufender Kauf) im neuen Spielstand wiederfinden: Nach einem Rücksprung der
@@ -8,7 +6,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// gehören zum alten. Spieler über die ID, Vereine über ihre Nummer, Manager über ihren Verein; null, wenn es das Gesuchte nicht
 /// gibt. Das Original rechnet direkt im Speicher und kennt keinen Rückweg.
 /// </summary>
-internal static class TransferReferences
+public static class TransferReferences
 {
     public static Manager? Find(this GameState game, Manager old) => game.Managers.FirstOrDefault(m => m.ClubIndex == old.ClubIndex);
 
