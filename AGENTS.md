@@ -59,6 +59,8 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
 - `src/EishockeyManager.Formats` – Dateiformate (Bilder, Paletten, Datenbank, Fonts, Halle, Figuren); `docs/formate/dateiformate.md`.
 - `src/EishockeyManager.Core` – Spielzustand und Regeln. `GameState`, `Club`, `Manager`, `Player` sind `partial`: **neue Daten eines
   Pakets in eine eigene Datei** im Ordner ihres Moduls (`Finanzen/GameState.Kredit.cs` o. ä.).
+  Neue Daten eines herausgelösten Moduls gehören in dessen Modulklasse (`Ablauf/GameModule.cs`), nicht in `GameState`: im Beispiel
+  `partial class FinanceModule` in `Finanzen/FinanceModule.Kredit.cs`. Feldnamen müssen über Rahmen und Module eindeutig sein.
   Jede Core-Datei liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen, Tageslauf), `Saison`, `Spiel`, `Kader`,
   `Transfer`, `Finanzen`, `Wettbewerbe`, `Nationalmannschaft`, `Statistik`, `Originalstand` (Import, Export, Restfelder), `Spielstand`
   (Speichern, Session), `Zufall`. Eine Datei enthält nur Teile ihres Moduls; die Dateigrenzen einer Spur nennen Modulordner.
