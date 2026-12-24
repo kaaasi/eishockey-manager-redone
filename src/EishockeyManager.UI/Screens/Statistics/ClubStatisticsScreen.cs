@@ -182,7 +182,7 @@ public sealed class ClubStatisticsScreen : Screen
             else if (si < 10)
             {
                 for (var c = 0; c < 3; c++)
-                    items.Add(new Item(GoalsCell(game.GoalsPerGameTenths(club, Columns[c], against: si == 9)), SeriesX[c], y, value, false));
+                    items.Add(new Item(GoalsCell(game.Statistics.GoalsPerGameTenths(club, Columns[c], against: si == 9)), SeriesX[c], y, value, false));
             }
             else if (si is >= 12 and <= 17)
             {
@@ -220,7 +220,7 @@ public sealed class ClubStatisticsScreen : Screen
             case 20:
                 return (stats.Average is { } average ? Number(average, 3, true) : NoneMasculine, null);
             case 21:
-                return (Number(game.RequiredAverage(manager), 3, true), null);
+                return (Number(game.Statistics.RequiredAverage(manager), 3, true), null);
             case 22:
                 return stats.Record == 0
                     ? (NoneMasculine, null)
@@ -232,7 +232,7 @@ public sealed class ClubStatisticsScreen : Screen
             case 25:
                 return (Number(manager.Money, 3, true) + " DM", null);
             case 26:
-                return (Number(game.TotalDebts(manager), 3, true) + " DM", null);
+                return (Number(game.Statistics.TotalDebts(manager), 3, true) + " DM", null);
             default:
                 return ("", null);
         }
@@ -374,11 +374,11 @@ public sealed class ClubStatisticsScreen : Screen
             s.Fill(new Rect(218, 106 + 3 * i, 81, 3), GradientIndex[12 - i]);
 
         var stats = game.Finance(manager).HomeStatisticsReadOnly;
-        foreach (var (x, top) in AudienceBars(stats.Curve, stats.Games, game.RequiredAverage(manager)))
+        foreach (var (x, top) in AudienceBars(stats.Curve, stats.Games, game.Statistics.RequiredAverage(manager)))
             s.VLine(x, top, 144 - top + 1, 4);
         foreach (var (x, color) in AccountBar(manager.MoneyThirds))
             s.VLine(x, 179, 10, color);
-        foreach (var (x, color) in DebtBar(game.TotalDebts(manager) * 3, manager.MoneyThirds))
+        foreach (var (x, color) in DebtBar(game.Statistics.TotalDebts(manager) * 3, manager.MoneyThirds))
             s.VLine(x, 206, 10, color);
     }
 

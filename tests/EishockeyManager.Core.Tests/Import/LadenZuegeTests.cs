@@ -76,7 +76,7 @@ public sealed class LadenZuegeTests
         var expected = new BorlandRandom(0x1A043692);
         expected.Rand();
         Assert.Equal(new OriginalRandomState(expected.State, 3_204_375), game.OriginalRandom.Capture());
-        Assert.InRange(game.ContractTurnFactor, 85, 115);
+        Assert.InRange(game.Transfers.ContractTurnFactor, 85, 115);
     }
 
     /// <summary>

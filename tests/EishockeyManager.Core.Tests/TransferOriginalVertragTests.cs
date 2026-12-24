@@ -20,7 +20,7 @@ public class TransferOriginalVertragTests
     }
 
     private static int SalaryValue(GameState game, Club club, Player p, int level = 3) =>
-        game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), level);
+        game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), level);
 
     private static int R(RandomSource random, int a, int b) => SquadSetup.Between(random, Math.Min(a, b), Math.Max(a, b));
 
@@ -147,7 +147,7 @@ public class TransferOriginalVertragTests
         var (game, _, _, p) = Setup();
         LifecycleRegressionTests.FinishSeason(game);
         p.NegotiationLock = 5;
-        Assert.True(game.AfterSeasonEnd);
+        Assert.True(game.Transfers.AfterSeasonEnd);
         Assert.Null(Contracts.Availability(game, p));
     }
 
@@ -180,12 +180,12 @@ public class TransferOriginalVertragTests
     {
         var (game, manager, club, p) = Setup();
         var value = SalaryValue(game, club, p, manager.Level);
-        var expected = Math.Max(ContractRules.DemandThirds(value, game.ContractTurnFactor, ContractRules.SeasonRemaining(1), 3,
+        var expected = Math.Max(ContractRules.DemandThirds(value, game.Transfers.ContractTurnFactor, ContractRules.SeasonRemaining(1), 3,
             false, 0, p.MonthlySalary * 3), p.MonthlySalary * 3) / 3;
         var demand = Contracts.DemandAfterYears(game, manager, p, 3);
         Assert.Equal(expected, demand);
-        Assert.InRange(game.ContractTurnFactor, 85, 115);
-        Assert.Equal(game.ContractTurnFactor, game.ContractTurnFactor); // rein
+        Assert.InRange(game.Transfers.ContractTurnFactor, 85, 115);
+        Assert.Equal(game.Transfers.ContractTurnFactor, game.Transfers.ContractTurnFactor); // rein
 
         var state = game.OriginalRandom.Capture();
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 3, demand!.Value, false, demandFilled: true));
@@ -213,7 +213,7 @@ public class TransferOriginalVertragTests
             var value = SalaryValue(game, club, p, manager.Level);
             var offer = value * (100 + seed * 2) / 300; // 102–180 % des Werts um die Grenze (Rest 98 %, 3 Jahre: W = 127)
             var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
-            var expected = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.ContractSeasonRemaining, false,
+            var expected = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.Transfers.ContractSeasonRemaining, false,
                 p.Age, twin);
             var result = Contracts.Negotiate(game, manager, p, 3, offer, false, demandFilled: false);
             if (!expected)
@@ -254,12 +254,12 @@ public class TransferOriginalVertragTests
     {
         var (game, manager, _, _) = Setup();
         manager.Money = 10_000_000;
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
-        Assert.Equal(TransferResult.Rejected, game.TransferMarket.Buy(game, manager, listing, listing.Price / 2, false));
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
+        Assert.Equal(TransferResult.Rejected, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price / 2, false));
         Assert.Equal(0x81, listing.RejectedBy);
         Assert.True(TransferMarket.IsLocked(game, manager, listing));
         var state = game.OriginalRandom.Capture();
-        Assert.Equal(TransferResult.AlreadyRejected, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));
+        Assert.Equal(TransferResult.AlreadyRejected, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));
         Assert.Equal(state, game.OriginalRandom.Capture());
         Assert.Equal(["Angebot wurde", "bereits abgelehnt."], TransferMarket.Message(TransferResult.AlreadyRejected));
     }
@@ -272,7 +272,7 @@ public class TransferOriginalVertragTests
     public void ReleaseBidLocks_OnlyManagerZeroAlone()
     {
         var (game, _, _, _) = Setup();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var listings = market.Listings.Take(3).ToList();
         listings[0].RejectedBy = 0x81;
         listings[1].RejectedBy = 0x83;
@@ -302,12 +302,12 @@ public class TransferOriginalVertragTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var (a, b) = (game.Managers[0], game.Managers[1]);
         var player = game.Clubs[b.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, b, player));
-        var listing = game.TransferMarket.ListingOf(player)!;
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, b, player));
+        var listing = game.Transfers.TransferMarket.ListingOf(player)!;
         a.Money = 1_000;
-        Assert.Equal(TransferResult.NotEnoughMoney, game.TransferMarket.Buy(game, a, listing, listing.Price * 3, false));
+        Assert.Equal(TransferResult.NotEnoughMoney, game.Transfers.TransferMarket.Buy(game, a, listing, listing.Price * 3, false));
         a.Money = 100_000_000;
-        Assert.Equal(TransferResult.Unfair, game.TransferMarket.Buy(game, a, listing, listing.Price * 3, false));
+        Assert.Equal(TransferResult.Unfair, game.Transfers.TransferMarket.Buy(game, a, listing, listing.Price * 3, false));
     }
 
     /// <summary>
@@ -319,9 +319,9 @@ public class TransferOriginalVertragTests
     public void SponsorRating_SecondPassRecomputesValueWithOffer()
     {
         var (game, manager, club, player) = Setup();
-        game.TransferMarket.Offer(game, manager, player);
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        Assert.Single(game.TransferMarket.Bids);
+        game.Transfers.TransferMarket.Offer(game, manager, player);
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        Assert.Single(game.Transfers.TransferMarket.Bids);
         foreach (var pl in club.Players)
             (pl.Goals, pl.Games) = (30, 500);
 
@@ -329,7 +329,7 @@ public class TransferOriginalVertragTests
         var finance = game.Finance(manager);
         var tier = (int)finance.CostLeague;
         var p = game.CurrentParticipation(club.Index);
-        long Value(Player pl) => game.PlayerValueOf(pl, club, PlayerValueKind.Price, twin, manager.Level);
+        long Value(Player pl) => game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, twin, manager.Level);
         // Die Zeitleiste bis zum Gebot spielt Ligaspieltage: mittlerer Rang aus der Tabelle statt des Startwerts 6.
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound)
                 + 12L * (11 - game.SponsorAverageRank(club));
@@ -392,13 +392,13 @@ public class TransferOriginalVertragTests
                                          * rng.Next(80, 121) / 100;
                             log.Add($"{game.Day}:{p.Id}:{Contracts.Negotiate(game, manager, p, years, salary, false, false)}");
                         }
-                        if (game.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !l.IsFreeAgent) is { } listing)
-                            log.Add($"{game.Day}:{game.TransferMarket.Buy(game, manager, listing, listing.Price * 8 / 10, false)}");
+                        if (game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Seller is null && !l.IsFreeAgent) is { } listing)
+                            log.Add($"{game.Day}:{game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 8 / 10, false)}");
                     }
                     game.Continue();
                     foreach (var pl in game.Clubs.SelectMany(c => c.Players))
                         Assert.InRange(pl.NegotiationLock, 0, 18);
-                    Assert.All(game.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & ~0x81));
+                    Assert.All(game.Transfers.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & ~0x81));
                 }
                 Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
                 log.Add($"S{season}:{manager.Money}:{game.Clubs[manager.ClubIndex].Players.Count}");

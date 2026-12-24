@@ -22,7 +22,7 @@ public sealed class MarktfolgeMehrsaisonTests
         var lists = new HashSet<string>();
         RngTwinProbeTests.Run(game, active, afterStep: g =>
         {
-            var market = g.TransferMarket;
+            var market = g.Transfers.TransferMarket;
             var listings = market.Listings.ToList();
             Assert.Equal(listings.Select(l => l.Player.Role).Order(), listings.Select(l => l.Player.Role));
             Assert.InRange(listings.Count, 0, TransferMarket.MaxListings);

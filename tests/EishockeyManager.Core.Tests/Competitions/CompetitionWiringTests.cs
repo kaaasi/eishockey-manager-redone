@@ -112,7 +112,7 @@ public class CompetitionWiringTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         LifecycleRegressionTests.FinishSeason(game);
-        Assert.True(game.AfterSeasonEnd);
+        Assert.True(game.Transfers.AfterSeasonEnd);
         var players = club.Players.Where(p => p.Role == PlayerRole.Forward && Contracts.Availability(game, p) is null).Take(2).ToList();
         Assert.Equal(2, players.Count);
 
@@ -121,8 +121,8 @@ public class CompetitionWiringTests
         var demand = Contracts.DemandAfterYears(game, manager, p, 2);
         Assert.NotNull(demand);
         // Forderung in Drittel-DM (0x4A9A1): das Feld hält sie ungeteilt, „Mach' ich!“ übernimmt sie unverändert.
-        var demandThirds = ContractRules.DemandThirds(Contracts.ValueSalary(game, manager, p) * 3, game.ContractTurnFactor,
-            game.ContractSeasonRemaining, 2, true, club.Players[3].Age, p.MonthlySalaryThirds);
+        var demandThirds = ContractRules.DemandThirds(Contracts.ValueSalary(game, manager, p) * 3, game.Transfers.ContractTurnFactor,
+            game.Transfers.ContractSeasonRemaining, 2, true, club.Players[3].Age, p.MonthlySalaryThirds);
         Assert.Equal(demandThirds / 3, demand);
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 2, demand!.Value, false, demandFilled: true));
         Assert.Equal(2, p.ContractYears);
@@ -153,7 +153,7 @@ public class CompetitionWiringTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         LifecycleRegressionTests.FinishSeason(game);
-        Assert.True(game.AfterSeasonEnd);
+        Assert.True(game.Transfers.AfterSeasonEnd);
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && Contracts.Availability(game, x) is null);
         p.ContractYears = 3;
         p.MonthlySalary = 2_300;

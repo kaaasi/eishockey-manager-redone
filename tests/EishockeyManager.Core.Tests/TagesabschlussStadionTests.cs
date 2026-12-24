@@ -189,7 +189,7 @@ public class TagesabschlussStadionTests
 
         Call(game, "OpenClubSeasonDay", day);
 
-        Call(oracle, "ResolveRenewals");
+        oracle.Transfers.ResolveRenewals();
         oracle.FinanceDay = day;
         Call(oracle, "ExpireMessages");
         oracle.RecordRankSlots();

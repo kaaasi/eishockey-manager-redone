@@ -62,5 +62,5 @@ public class RngTests
     }
 
     private static int[] Draw(GameState game) =>
-        [game.OriginalRandom.Next(), game.ComputerSquadRandom.Next(), game.OriginalRandom.Next()];
+        [game.OriginalRandom.Next(), game.Transfers.ComputerSquadRandom.Next(), game.OriginalRandom.Next()];
 }

@@ -247,7 +247,7 @@ public static class PlayerValue
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// Wert (bzw. Gehalt) eines Kaderspielers in Drittel-DM nach 0x118:0x70. Ein offenes Angebot eines Computervereins
@@ -259,7 +259,7 @@ public sealed partial class GameState
     /// </summary>
     public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, RandomSource random, int level = 3)
     {
-        var offer = TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
+        var offer = _game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
         var inputs = PlayerValue.Inputs(player, club, offer, level);
         return PlayerValue.Compute(inputs, kind, (a, b) => SquadSetup.Between(random, a, b));
     }
@@ -270,7 +270,7 @@ public sealed partial class GameState
     /// </summary>
     public int SalaryValueOf(Player player, Club? club, int level = 3)
     {
-        var offer = TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
+        var offer = _game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
         return PlayerValue.Compute(PlayerValue.Inputs(player, club, offer, level), PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 }

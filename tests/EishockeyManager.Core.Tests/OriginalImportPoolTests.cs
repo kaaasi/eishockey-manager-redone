@@ -20,7 +20,7 @@ public sealed class OriginalImportPoolTests
     {
         var (save, game, clubOf) = Import("FILE05.HOK");
         var pool = save.Block("far:8253");
-        var slots = game.TransferMarket.Pool;
+        var slots = game.Transfers.TransferMarket.Pool;
         Assert.Equal(TransferPoolRules.Size - 1, slots.Count);
         var squad = game.Clubs[game.Managers[0].ClubIndex].Players;
         for (var i = 1; i < TransferPoolRules.Size; i++)
@@ -57,7 +57,7 @@ public sealed class OriginalImportPoolTests
         var (save, game, clubOf) = Import("FILE05.HOK");
         var squad = save.Block("5DC3");
         var pool = save.Block("far:8253");
-        var listings = game.TransferMarket.Listings;
+        var listings = game.Transfers.TransferMarket.Listings;
         Assert.Equal(["KÜNAST", "STARTSCHEW", "WURTINGER", "KJELLBERG", "DAFFNER", "KASPERCZYK", "D.HEGEN"],
             listings.Select(l => l.Player.Name));
         for (var k = 0; k < listings.Count; k++)
@@ -69,13 +69,13 @@ public sealed class OriginalImportPoolTests
             Assert.Equal(BinaryPrimitives.ReadInt32LittleEndian(s[0x2C..]) / 3, l.Price);
             Assert.Equal((s[0x10], s[0x11], s[0x12]), ((byte)l.Player.Condition, (byte)l.Player.Technique, (byte)l.Player.Form));
             Assert.Equal(game.Clubs[clubOf[pool[s[0x0F] * OriginalSaveGame.PoolRecordLength + 0x1D]]], l.From);
-            Assert.Same(game.TransferMarket.Pool[s[0x0F] - 1].Player, l.Player);
+            Assert.Same(game.Transfers.TransferMarket.Pool[s[0x0F] - 1].Player, l.Player);
         }
         Assert.Equal(435_000L, listings[0].Price);
         Assert.Equal("SCHWEDEN", listings[3].From.Name);
-        Assert.Empty(game.TransferMarket.Bids);
-        Assert.Empty(game.TransferMarket.FreeAgents);
-        Assert.Equal(game.PlayedMatchDays, game.TransferMarket.UpdatedDay);
+        Assert.Empty(game.Transfers.TransferMarket.Bids);
+        Assert.Empty(game.Transfers.TransferMarket.FreeAgents);
+        Assert.Equal(game.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public sealed class OriginalImportPoolTests
     public void Import_MarketListingOfManager()
     {
         var (_, game, _) = Import("FILE41.HOK");
-        var listings = game.TransferMarket.Listings;
+        var listings = game.Transfers.TransferMarket.Listings;
         Assert.Equal(10, listings.Count);
         var own = listings[6];
         Assert.Equal("HOHENADL", own.Player.Name);
@@ -97,7 +97,7 @@ public sealed class OriginalImportPoolTests
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.Same(club, own.From);
         Assert.DoesNotContain(own.Player, club.Players);
-        Assert.Same(own, game.TransferMarket.ListingOf(own.Player));
+        Assert.Same(own, game.Transfers.TransferMarket.ListingOf(own.Player));
         Assert.All(listings.Where(l => l != own), l => Assert.True(l.FromPool));
     }
 
@@ -112,7 +112,7 @@ public sealed class OriginalImportPoolTests
     public void Import_PoolNamesUnique_AndContinue(string file)
     {
         var (_, game, _) = Import(file);
-        var poolNames = game.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken).Select(s => s.Player.Name).ToHashSet();
+        var poolNames = game.Transfers.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken).Select(s => s.Player.Name).ToHashSet();
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
         foreach (var club in game.Clubs.Where(c => !managed.Contains(c.Index)))
             Assert.DoesNotContain(club.Players, p => poolNames.Contains(p.Name));
@@ -122,9 +122,9 @@ public sealed class OriginalImportPoolTests
             Assert.True(club.Players.Count(p => p.Role == PlayerRole.Defender) >= TransferMarket.MinDefenders, club.Name);
             Assert.True(club.Players.Count(p => p.Role == PlayerRole.Forward) >= TransferMarket.MinForwards, club.Name);
         }
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
         TestSeason.PlayMatchDay(game);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     /// <summary>
@@ -157,9 +157,9 @@ public sealed class OriginalImportPoolTests
         Assert.Equal(new[] { "ZERWESZ", "JOORIS" }, coach.Formation.Block(0).Where(p => p.Role == PlayerRole.Forward).Select(p => p.Name).Take(2));
         // KÜNAST (Besitzer 0, Kader des Managers) und MERK (Markt) sind dieselben Spieler wie im Pool bzw. auf der Liste.
         // A412: Der Kaderplatz des Satzes 5 ist eine eigene Kopie, sein Spieler im Verein/Pool (Source) steht auf der Liste.
-        Assert.Contains(game.TransferMarket.Listings, l => l.Player == coach.Squad[1].Source);
+        Assert.Contains(game.Transfers.TransferMarket.Listings, l => l.Player == coach.Squad[1].Source);
         Assert.NotSame(coach.Squad[1].Source, coach.Squad[1].Player);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         var tactics = coach.Tactics;
         var values = save.Block("CAE9").AsSpan(0x30 * 5, 0x30).ToArray();
@@ -203,7 +203,7 @@ public sealed class OriginalImportPoolTests
         "EC RATINGEN ist an^STARTSCHEW interessiert."u8.CopyTo(block.AsSpan(0x71 + 3));
         var game = GameState.ImportOriginal(save, database, Seed);
         var message = Assert.Single(game.Inbox(game.Managers[0]));
-        Assert.Same(game.TransferMarket.Pool[90].Player, message.Player);
+        Assert.Same(game.Transfers.TransferMarket.Pool[90].Player, message.Player);
         Assert.Equal(["EC RATINGEN ist an", "STARTSCHEW interessiert."], message.Lines);
         Assert.Equal(10, message.Day);
     }
@@ -221,10 +221,10 @@ public sealed class OriginalImportPoolTests
         var loaded = SaveGame.Load(stream.ToArray());
         Assert.True(loaded.Success, loaded.Error);
         var copy = loaded.Game!;
-        Assert.Equal(game.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Owner, s.Club)),
-            copy.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Owner, s.Club)));
-        Assert.Equal(game.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)),
-            copy.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)));
+        Assert.Equal(game.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Owner, s.Club)),
+            copy.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Owner, s.Club)));
+        Assert.Equal(game.Transfers.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)),
+            copy.Transfers.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)));
         Assert.Equal(game.NationalCoach?.Squad.Select(m => m.Player.Id), copy.NationalCoach?.Squad.Select(m => m.Player.Id));
         Assert.Equal(game.Inbox(game.Managers[0]).Select(m => string.Join("|", m.Lines)),
             copy.Inbox(copy.Managers[0]).Select(m => string.Join("|", m.Lines)));
@@ -232,7 +232,7 @@ public sealed class OriginalImportPoolTests
             copy.Continue();
         else
             TestSeason.PlayMatchDay(copy);
-        Assert.Empty(copy.ValidatePlayerIdentity());
+        Assert.Empty(copy.Squads.ValidatePlayerIdentity());
     }
 
     private static string Name(ReadOnlySpan<byte> raw)

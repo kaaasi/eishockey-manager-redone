@@ -18,14 +18,14 @@ public class MarktGebotMeldungTests
         var game = TestGames.Create();
         var manager = game.ActiveManager;
         var player = game.Clubs[manager.ClubIndex].Players.First(q => q.Role == PlayerRole.Forward);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        return (game, game.TransferMarket.ListingOf(player)!);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        return (game, game.Transfers.TransferMarket.ListingOf(player)!);
     }
 
     private static TransferBid FirstBid(GameState game, TransferListing listing)
     {
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Any(b => b.Listing == listing));
-        return game.TransferMarket.Bids.Single(b => b.Listing == listing);
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Any(b => b.Listing == listing));
+        return game.Transfers.TransferMarket.Bids.Single(b => b.Listing == listing);
     }
 
     private static List<Message> MessagesAbout(GameState game, Player player) =>
@@ -48,10 +48,10 @@ public class MarktGebotMeldungTests
         var (game, listing) = Listed();
         var bid = FirstBid(game, listing);
 
-        game.TransferMarket.Decline(game, bid);
+        game.Transfers.TransferMarket.Decline(game, bid);
 
         Assert.Empty(MessagesAbout(game, listing.Player));
-        Assert.DoesNotContain(bid, game.TransferMarket.Bids);
+        Assert.DoesNotContain(bid, game.Transfers.TransferMarket.Bids);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class MarktGebotMeldungTests
         var (game, listing) = Listed();
         var bid = FirstBid(game, listing);
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Accept(game, bid));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Accept(game, bid));
 
         Assert.Empty(MessagesAbout(game, listing.Player));
     }
@@ -71,11 +71,11 @@ public class MarktGebotMeldungTests
         var (game, listing) = Listed();
         var bid = FirstBid(game, listing);
 
-        TestSeason.RunUntil(game, () => !game.TransferMarket.Bids.Contains(bid));
+        TestSeason.RunUntil(game, () => !game.Transfers.TransferMarket.Bids.Contains(bid));
 
-        Assert.Contains(listing, game.TransferMarket.Listings);
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
         // Ein späteres Gebot desselben Laufs darf schon wieder eine Meldung haben; die alte ist weg.
-        var open = game.TransferMarket.Bids.Where(b => b.Listing == listing).ToList();
+        var open = game.Transfers.TransferMarket.Bids.Where(b => b.Listing == listing).ToList();
         Assert.Equal(open.Count, MessagesAbout(game, listing.Player).Count);
     }
 
@@ -85,11 +85,11 @@ public class MarktGebotMeldungTests
         var (game, listing) = Listed();
         var bid = FirstBid(game, listing);
         // Gebot ohne Antwort aus dem Speicher nehmen, Meldung bleibt: Pool +0x1E ≠ 0 sperrt weitere Gebote (Datei 0x07341–0x07353).
-        game.TransferMarket.Decline(game, bid);
+        game.Transfers.TransferMarket.Decline(game, bid);
         game.NotifyAbout(listing.Seller!, listing.Player, "offen");
         for (var i = 0; i < 200; i++)
-            game.TransferMarket.CatchUpManagerDay(game, listing.Seller!);
-        Assert.DoesNotContain(game.TransferMarket.Bids, b => b.Listing == listing);
+            game.Transfers.TransferMarket.CatchUpManagerDay(game, listing.Seller!);
+        Assert.DoesNotContain(game.Transfers.TransferMarket.Bids, b => b.Listing == listing);
     }
 
     [Fact]

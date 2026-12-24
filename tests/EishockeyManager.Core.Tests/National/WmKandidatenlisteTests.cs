@@ -35,7 +35,7 @@ public sealed class WmKandidatenlisteTests
         save.Block("far:8253").AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength).ToArray();
 
     private static Dictionary<Player, int> PoolIndex(GameState game) =>
-        game.TransferMarket.Pool.ToDictionary(s => s.Player, s => s.Index, ReferenceEqualityComparer.Instance as IEqualityComparer<Player>);
+        game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Player, s => s.Index, ReferenceEqualityComparer.Instance as IEqualityComparer<Player>);
 
     /// <summary>Kader nach „auto“: je Art 3/10/16-mal der Beste der Plätze 1 … 0xB3 mit striktem Vergleich, ohne Pool +0x13 ≠ 0.</summary>
     private static List<(int Pool, int Condition, int Technique, int Form)> AutoSquad(OriginalSaveGame save)
@@ -107,7 +107,7 @@ public sealed class WmKandidatenlisteTests
     {
         var game = Import(Read("verlauf/file80-weltkugel/TAG07.HOK"));
         var coach = game.NationalCoach!;
-        var slots = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+        var slots = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
         Assert.Equal("FÜRBACHER", slots[4].Name);
         Assert.Contains(game.NationalSquadList(), c => c.Player == slots[4]);
         Assert.DoesNotContain(game.NationalCandidates(), c => c.Player == slots[4]);
@@ -174,7 +174,7 @@ public sealed class WmKandidatenlisteTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
-        var pool = game.TransferMarket.Pool;
+        var pool = game.Transfers.TransferMarket.Pool;
         Assert.Contains(pool, s => s.Owner != PoolOwner.Taken && names.Contains(s.Player.Name)); // sonst prüft die Probe nichts
         Assert.DoesNotContain(pool, s => s.Owner != PoolOwner.Taken && s.Player.IsForeigner);
         Assert.Contains(pool, s => s.Owner == PoolOwner.Taken && s.Player.IsForeigner);
@@ -218,7 +218,7 @@ public sealed class WmKandidatenlisteTests
             next.Continue();
         }
         next.StartNextSeason();
-        var free = next.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
+        var free = next.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
         Assert.Contains(free, s => s.Player.IsForeigner);
         Assert.All(free, s => Assert.Equal(names.Contains(s.Player.Name), s.Player.IsForeigner));
     }
@@ -234,10 +234,10 @@ public sealed class WmKandidatenlisteTests
     {
         var names = DatabaseForeigners();
         var game = Import(Read(file));
-        Assert.Contains(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && names.Contains(s.Player.Name) && !s.Player.IsForeigner);
+        Assert.Contains(game.Transfers.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && names.Contains(s.Player.Name) && !s.Player.IsForeigner);
         for (var change = 0; change < 4; change++)
         {
-            var kept = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Taken).ToDictionary(s => s.Player.Id, s => s.Player.IsForeigner);
+            var kept = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Taken).ToDictionary(s => s.Player.Id, s => s.Player.IsForeigner);
             var season = game.Season;
             for (var step = 0; game.Season == season; step++)
             {
@@ -247,7 +247,7 @@ public sealed class WmKandidatenlisteTests
                 else
                     game.Continue();
             }
-            var pool = game.TransferMarket.Pool;
+            var pool = game.Transfers.TransferMarket.Pool;
             Assert.Contains(pool, s => s.Owner == PoolOwner.Free && s.Player.IsForeigner);
             Assert.All(pool.Where(s => s.Owner == PoolOwner.Free), s => Assert.Equal(names.Contains(s.Player.Name), s.Player.IsForeigner));
             Assert.All(pool.Where(s => s.Owner == PoolOwner.Taken && kept.ContainsKey(s.Player.Id)),

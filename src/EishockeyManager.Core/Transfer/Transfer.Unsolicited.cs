@@ -97,7 +97,7 @@ public static class UnsolicitedOfferRules
 /// <summary>Offenes Angebotsfenster eines unaufgeforderten Angebots (Bit 0x40 ist beim Öffnen schon gelöscht).</summary>
 public sealed record UnsolicitedOffer(Manager Manager, Player Player, Club Buyer, long Amount);
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// Am Takttag im Lauf jedes Managers (Tagesablauf 0x07169, Datei 0x07972–0x07AEF): bis zum Saisonende (Tageszähler &lt; 233)
@@ -105,7 +105,7 @@ public sealed partial class GameState
     /// ohne offene Meldung des Spielers (Pool +0x1E) → +0x09 |= 0x40, Verein nach <see cref="UnsolicitedOfferRules.Bidder"/>
     /// und die Meldung „… ist an … interessiert.“ (0x14CF:0x39, Vorlage DGROUP 0x29B7).
     /// [APPROX] „Offene Meldung“ = noch nicht angeklicktes Angebot; Rücktritt = Ankündigung <see cref="ContractNotice.Retiring"/>.
-    /// [ORIGINAL] (A248, A726): Würfe aus dem gemeinsamen Strom <see cref="OriginalRandom"/> – zweite Schleife
+    /// [ORIGINAL] (A248, A726): Würfe aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/> – zweite Schleife
     /// über die Kaderplätze des Managers nach den Verträgen (Datei 0x07996–0x07AEF: Wert 0x079EC, random 0x07A1E, 0x07A34, 0x07A6E,
     /// Verein 0x07A85), gerufen aus <see cref="AnnounceContractEnds"/>. Der Verfall offener Angebote liegt in der ersten Schleife
     /// (<see cref="ExpireUnsolicitedOffer"/>).
@@ -115,24 +115,24 @@ public sealed partial class GameState
     {
         if (AfterSeasonEnd)
             return;
-        foreach (var manager in ActiveManagers.Where(m => only is null || m == only))
+        foreach (var manager in _game.ActiveManagers.Where(m => only is null || m == only))
         {
-            var club = Clubs[manager.ClubIndex];
+            var club = _game.Clubs[manager.ClubIndex];
             foreach (var p in club.Players.ToArray())
             {
                 if (p.OnLoan || p.Notice == ContractNotice.Retiring)
                     continue;
-                var value = PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
-                if (!UnsolicitedOfferRules.Roll(value, OriginalRandom) || p.UnsolicitedOffer is not null)
+                var value = _game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
+                if (!UnsolicitedOfferRules.Roll(value, _game.OriginalRandom) || p.UnsolicitedOffer is not null)
                     continue;
-                var foreign = UnsolicitedOfferRules.Foreign(value, OriginalRandom);
-                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, OriginalRandom,
-                    ClubRecordOrder());
+                var foreign = UnsolicitedOfferRules.Foreign(value, _game.OriginalRandom);
+                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, _game.OriginalRandom,
+                    _game.ClubRecordOrder());
                 if (buyer < 0)
                     continue;
-                p.UnsolicitedOffer = Clubs.First(c => c.Index == buyer);
-                foreach (var m in Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
-                    NotifyAbout(m, p, UnsolicitedOfferRules.MessageText(p.UnsolicitedOffer, p));
+                p.UnsolicitedOffer = _game.Clubs.First(c => c.Index == buyer);
+                foreach (var m in _game.Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
+                    _game.NotifyAbout(m, p, UnsolicitedOfferRules.MessageText(p.UnsolicitedOffer, p));
             }
         }
     }
@@ -140,19 +140,19 @@ public sealed partial class GameState
     /// <summary>
     /// Verfall eines offenen unaufgeforderten Angebots im Tagesablauf. [ORIGINAL] Datei 0x07626–0x07673: random(0, 3) fällt für
     /// jeden Kaderplatz (0x0762D); nur bei 0 und offenem Angebot (+0x09 &gt; 0x1F, Meldung Pool +0x1E) werden +0x09 Bit 0x40 und
-    /// die Meldung gelöscht (0x4B270). (A248): Wurf aus <see cref="OriginalRandom"/>, auch ohne offenes Angebot.
+    /// die Meldung gelöscht (0x4B270). (A248): Wurf aus <see cref="GameState.OriginalRandom"/>, auch ohne offenes Angebot.
     /// </summary>
     private void ExpireUnsolicitedOffer(Player p)
     {
-        if (TransferRules.Random16(OriginalRandom, 0, 3) != 0 || p.UnsolicitedOffer is null)
+        if (TransferRules.Random16(_game.OriginalRandom, 0, 3) != 0 || p.UnsolicitedOffer is null)
             return;
         p.UnsolicitedOffer = null;
-        RemoveMessagesOf(p);
+        _game.RemoveMessagesOf(p);
     }
 
     /// <summary>Stärke eines Vereins für <see cref="UnsolicitedOfferRules.Bidder"/>; null = Managerverein bzw. unbekannt.</summary>
     internal int? BidderStrength(int index) =>
-        IsClubManaged(index) || Clubs.FirstOrDefault(c => c.Index == index) is not { } club
+        _game.IsClubManaged(index) || _game.Clubs.FirstOrDefault(c => c.Index == index) is not { } club
             ? null
             : UnsolicitedOfferRules.ClubStrength(club);
 
@@ -160,17 +160,17 @@ public sealed partial class GameState
     /// Anklicken eines Spielers mit Angebot im eigenen Kader der Transferliste. [ORIGINAL] Datei 0x46E04–0x46ED2: Höhe nach
     /// <see cref="UnsolicitedOfferRules.AmountThirds"/>, Bit 0x40 und die Meldung werden vor der Antwort gelöscht – das Angebot
     /// verfällt also auch bei „Behalten“. Liefert null ohne Angebot. [ORIGINAL]: Wert(Preis) und
-    /// Faktor (Datei 0x46E0E–0x46E84) aus dem gemeinsamen Strom <see cref="OriginalRandom"/> (vorher ContractRandom).
+    /// Faktor (Datei 0x46E0E–0x46E84) aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/> (vorher ContractRandom).
     /// </summary>
     public UnsolicitedOffer? OpenUnsolicitedOffer(Manager manager, Player player)
     {
-        var club = Clubs[manager.ClubIndex];
+        var club = _game.Clubs[manager.ClubIndex];
         if (player.UnsolicitedOffer is not { } buyer || !club.Players.Contains(player))
             return null;
         player.UnsolicitedOffer = null;
-        var value = PlayerValueOf(player, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
+        var value = _game.Squads.PlayerValueOf(player, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
         var amount = UnsolicitedOfferRules.AmountThirds(value, buyer.Index >= UnsolicitedOfferRules.FirstForeignClub,
-            OriginalRandom) / 3;
+            _game.OriginalRandom) / 3;
         return new UnsolicitedOffer(manager, player, buyer, amount);
     }
 
@@ -182,20 +182,20 @@ public sealed partial class GameState
     /// </summary>
     public TransferResult AcceptUnsolicitedOffer(UnsolicitedOffer offer)
     {
-        var club = Clubs[offer.Manager.ClubIndex];
+        var club = _game.Clubs[offer.Manager.ClubIndex];
         var p = offer.Player;
-        if (!Managers.Contains(offer.Manager) || !club.Players.Contains(p) || p.OnLoan)
+        if (!_game.Managers.Contains(offer.Manager) || !club.Players.Contains(p) || p.OnLoan)
             return TransferResult.Impossible;
         if (TransferMarket.ListingOf(p) is { } listing)
-            TransferMarket.Unlist(listing, this); // Altstand vor A380: Spieler noch im Kader
-        Book(offer.Manager, FinanceCategory.Transfers, offer.Amount);
+            TransferMarket.Unlist(listing, _game); // Altstand vor A380: Spieler noch im Kader
+        _game.Book(offer.Manager, FinanceCategory.Transfers, offer.Amount);
         club.RemovePlayer(p);
         p.UnsolicitedOffer = null;
         var buyer = offer.Buyer;
         if (buyer.Index < UnsolicitedOfferRules.FirstForeignClub)
             StrengthenBuyer(buyer, p);
         if (buyer.Index < UnsolicitedOfferRules.FirstForeignClub && !TransferMarket.IsNationalTeam(buyer)
-            && buyer.Players.Count < PlayerFactory.MaxNumber && !IsClubManaged(buyer.Index))
+            && buyer.Players.Count < PlayerFactory.MaxNumber && !_game.IsClubManaged(buyer.Index))
             PlayerFactory.Join(buyer, p, SquadSetup.StartContractYears, loan: false, managerSquad: false);
         else
             TransferMarket.Release(club, p);

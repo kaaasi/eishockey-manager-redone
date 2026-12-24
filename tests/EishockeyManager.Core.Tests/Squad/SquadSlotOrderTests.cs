@@ -220,12 +220,12 @@ public class SquadSlotOrderTests
             {
                 SquadLifecycleTests.ExtendOffers(game);
                 if (bought || game.Phase != SeasonPhase.Running || own.Players.Count >= TransferMarket.MaxSquad
-                    || game.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan) is not { } listing)
+                    || game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan) is not { } listing)
                     return;
                 // Ein Kauf je Saison: nach Spielerart einsortiert (Datei 0x42D55).
                 game.Managers[0].Money = Math.Max(game.Managers[0].Money, listing.Price * 3);
                 Assert.Equal(TransferResult.Accepted,
-                    game.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
+                    game.Transfers.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
                 var at = own.Players.IndexOf(listing.Player);
                 Assert.All(own.Players.Take(at), q => Assert.True(q.Role <= listing.Player.Role));
                 Assert.True(at + 1 == own.Players.Count || own.Players[at + 1].Role > listing.Player.Role);

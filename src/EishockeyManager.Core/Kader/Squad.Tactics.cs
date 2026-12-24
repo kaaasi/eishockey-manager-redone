@@ -426,7 +426,7 @@ public sealed partial class Club
 }
 
 /// <summary>Ereignis „Taktikbildschirm verlassen“ (A553).</summary>
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// [ORIGINAL] Der Taktikbildschirm des Vereins setzt beim Aufbau Vereinsfeld 0x26 = 0x2D (Grundwert, Datei 0x48003–0x48007),
@@ -441,7 +441,7 @@ public sealed partial class GameState
     public void OnTacticsLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
-        if (club.Index >= NationalTeams.First || !IsClubActivelyManaged(club.Index))
+        if (club.Index >= NationalTeams.First || !_game.IsClubActivelyManaged(club.Index))
             return;
         var tactics = club.Tactics;
         tactics.RecordMatchFields(
@@ -452,17 +452,17 @@ public sealed partial class GameState
     /// Verlassen des Taktikbildschirms des Bundestrainers (B31, A893). [ORIGINAL] Derselbe Bildschirm 0x47F2B: der Satz ist der des
     /// Teams des Managers am Zug (Datei 0x47FDA–0x47FFD; Teambyte des Managersatzes 5 DGROUP 0x9EDA = 0x3F Deutschland, gesetzt
     /// bei der Ernennung Datei 0x55485), 0x48E62 schreibt dort beim Verlassen 0x26 = Grundwert + Zuschlag „Unentschieden“ wie
-    /// beim Verein (Datei 0x4902B–0x4903E). Das Remake führt diesen Satz als <see cref="NationFieldTactics"/> Deutschlands (A494);
-    /// die Spielvorbereitung liest ihn über <see cref="NationalMatchStrength(int)"/>.
+    /// beim Verein (Datei 0x4902B–0x4903E). Das Remake führt diesen Satz als <see cref="GameState.NationFieldTactics"/> Deutschlands (A494);
+    /// die Spielvorbereitung liest ihn über <see cref="GameState.NationalMatchStrength(int)"/>.
     /// </summary>
     public void OnNationalTacticsLeft()
     {
-        if (NationalCoach is not { Nation: NationalTeams.Germany })
+        if (_game.NationalCoach is not { Nation: NationalTeams.Germany })
             return;
-        var tactics = NationalTactics;
+        var tactics = _game.NationalTactics;
         tactics.RecordMatchFields(
             tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
     }
 
-    private readonly int[] _tacticsBlock = new int[NationalCoachTurn + 1];
+    internal readonly int[] _tacticsBlock = new int[GameState.NationalCoachTurn + 1];
 }

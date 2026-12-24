@@ -267,12 +267,12 @@ public sealed class PlayoffSemifinalTests
     {
         var (save, game, _) = Import(file);
         var club = game.Clubs[game.Managers[0].ClubIndex];
-        var own = Assert.Single(game.TransferMarket.Listings, l => l.Seller == game.Managers[0]);
+        var own = Assert.Single(game.Transfers.TransferMarket.Listings, l => l.Seller == game.Managers[0]);
         Assert.Equal(name, own.Player.Name);
         Assert.Same(club, own.From);
         Assert.DoesNotContain(own.Player, club.Players);
-        Assert.Contains(own, game.TransferMarket.OwnListingsOutsideSquad(club));
-        Assert.Contains(own.Player, game.AllPlayers);
+        Assert.Contains(own, game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
+        Assert.Contains(own.Player, game.Squads.AllPlayers);
         Assert.False(club.Lineup.Contains(own.Player));
         Assert.Equal(OccupiedSlots(save, 0).Count, club.Players.Count);
         Assert.Equal(club.Players.Count, club.Players.Select(p => p.Name).Distinct().Count());
@@ -329,8 +329,8 @@ public sealed class PlayoffSemifinalTests
     {
         if (game.Clubs[manager.ClubIndex].Players.Count >= 26)
             return 0;
-        foreach (var listing in game.TransferMarket.Listings.Where(l => l.From.Index != manager.ClubIndex).ToList())
-            if (game.TransferMarket.Buy(game, manager, listing, listing.Price, loan: false) == TransferResult.Accepted)
+        foreach (var listing in game.Transfers.TransferMarket.Listings.Where(l => l.From.Index != manager.ClubIndex).ToList())
+            if (game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price, loan: false) == TransferResult.Accepted)
                 return 1;
         return 0;
     }

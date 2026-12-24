@@ -19,7 +19,7 @@ public class MarketCycleTests
     public void ListChangeTurn_ChangesListWithoutMatchDay()
     {
         var game = TestGames.Create();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var before = market.Listings.Select(l => l.Player.Id).ToArray();
         var changes = 0;
         for (var day = 0; day < 40; day++)
@@ -55,7 +55,7 @@ public class MarketCycleTests
         for (var seed = 1; seed <= seeds; seed++)
         {
             var game = TestGames.Create(seed);
-            var market = game.TransferMarket;
+            var market = game.Transfers.TransferMarket;
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
@@ -88,7 +88,7 @@ public class MarketCycleTests
         var game = TestGames.Create(seed);
         MatchEngine.LoadTeamValues(game);
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var club = game.Clubs[manager.ClubIndex];
         foreach (var player in club.Players.Where(p => p.Role == PlayerRole.Forward).Take(TransferMarket.MaxOwnListings).ToList())
             Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, player));
@@ -133,7 +133,7 @@ public class MarketCycleTests
         var (me, two, three) = (game.Managers[0], game.Managers[1], game.Managers[2]);
         me.Money = two.Money = three.Money = 1_000_000;
 
-        Assert.Equal(new TransferAccountBar(1_000_000, 0, 0), game.TransferAccount(me));
+        Assert.Equal(new TransferAccountBar(1_000_000, 0, 0), game.Transfers.TransferAccount(me));
 
         game.LendBetweenManagers(0, 1, 50_000); // Forderung an Zwei 50.000
         game.LendBetweenManagers(1, 0, 20_000); // verrechnet: Forderung 30.000
@@ -143,7 +143,7 @@ public class MarketCycleTests
         var depot = game.DepotValue(me);
         Assert.True(depot > 0);
 
-        var bar = game.TransferAccount(me);
+        var bar = game.Transfers.TransferAccount(me);
         Assert.Equal(me.Money, bar.Money);
         Assert.Equal(70_000, bar.Debts);
         Assert.Equal(depot + 30_000 + 100_000, bar.Assets);
@@ -151,7 +151,7 @@ public class MarketCycleTests
 
         // Bankkredit statt Sparbuch: Schulden bei der Bank, kein Sparbuch in den Anlagen.
         game.WithdrawFromBank(me, 250_000);
-        bar = game.TransferAccount(me);
+        bar = game.Transfers.TransferAccount(me);
         Assert.Equal(70_000 + 150_000, bar.Debts);
         Assert.Equal(depot + 30_000, bar.Assets);
     }
@@ -170,7 +170,7 @@ public class MarketCycleTests
         var game = TestGames.Create(14);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var sold = 0;
         for (var change = 0; change < 4; change++)
         {
@@ -298,12 +298,12 @@ public class MarketCycleTests
     public void TrendScore_RoundTrips()
     {
         var game = TestGames.Create();
-        var player = game.TransferMarket.Listings[0].Player;
+        var player = game.Transfers.TransferMarket.Listings[0].Player;
         Assert.InRange(player.TrendScore, 35, 65);
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
-        var again = loaded.Game!.TransferMarket.Listings[0].Player;
+        var again = loaded.Game!.Transfers.TransferMarket.Listings[0].Player;
         Assert.Equal((player.TrendScore, player.TrendControl, player.Trend), (again.TrendScore, again.TrendControl, again.Trend));
         Assert.Equal(saved, SaveGame.Save(loaded.Game!));
     }
@@ -317,8 +317,8 @@ public class MarketCycleTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         var (buyer, seller) = (game.Managers[0], game.Managers[1]);
         var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, seller, player));
-        var listing = game.TransferMarket.Listings.Single(l => l.Seller == seller);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
+        var listing = game.Transfers.TransferMarket.Listings.Single(l => l.Seller == seller);
         buyer.Money = 50_000_000;
         return (game, buyer, seller, listing);
     }
@@ -335,7 +335,7 @@ public class MarketCycleTests
     public void SellerQuestion_AnswerDecides(bool accept, bool loan)
     {
         var (game, buyer, seller, listing) = TwoManagers();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var offer = loan ? listing.LoanFee : listing.Price; // geforderter Betrag: fair
         var (money, sellerMoney) = (buyer.Money, seller.Money);
         var result = market.Bid(game, buyer, listing, offer, loan, out var purchase, out _, out var question);
@@ -376,7 +376,7 @@ public class MarketCycleTests
     public void SellerQuestion_NotForUnfairOrUnaffordable()
     {
         var (game, buyer, _, listing) = TwoManagers();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         Assert.Equal(TransferResult.Unfair, market.Bid(game, buyer, listing, 1, false, out _, out _, out var q1));
         Assert.Null(q1);
         buyer.Money = 0;

@@ -53,7 +53,7 @@ public sealed partial class GameState
     internal Player NewNationalSlot(Player source, int club)
     {
         var slot = source.CopyForNationalSlot();
-        AssignPlayerId(slot);
+        Squads.AssignPlayerId(slot);
         var random = OriginalRandom;
         slot.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
         slot.RollTrend(random);

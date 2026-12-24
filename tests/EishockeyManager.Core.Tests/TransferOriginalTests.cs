@@ -45,7 +45,7 @@ public class TransferOriginalTests
             var game = TestGames.Create(seed);
             var manager = game.ActiveManager;
             manager.Money = 10_000_000;
-            var listing = game.TransferMarket.Listings[0];
+            var listing = game.Transfers.TransferMarket.Listings[0];
             var offer = listing.Price * 8 / 10;
             var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
             var expected = TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(offer), false, twin);
@@ -55,7 +55,7 @@ public class TransferOriginalTests
                 _ = ComputerClubTransferRules.SponsorSubsidy(offer, twin); // Zuschuss 0x47A34
             }
 
-            var result = game.TransferMarket.Buy(game, manager, listing, offer, loan: false);
+            var result = game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: false);
 
             Assert.Equal(expected ? TransferResult.Accepted : TransferResult.Rejected, result);
             Assert.Equal(twin.Capture(), game.OriginalRandom.Capture());
@@ -118,15 +118,15 @@ public class TransferOriginalTests
         buyer.Money = 10_000_000;
         var sellerClub = game.Clubs[seller.ClubIndex];
         var player = sellerClub.Players.First(p => TransferMarket.CanLeave(sellerClub, p));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, seller, player));
-        var listing = game.TransferMarket.ListingOf(player)!;
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
+        var listing = game.Transfers.TransferMarket.ListingOf(player)!;
         var value = PlayerValue.Compute(PlayerValue.Inputs(player, sellerClub), PlayerValueKind.Price, (_, _) => 0) / 3;
 
-        Assert.Equal(TransferResult.Unfair, game.TransferMarket.Buy(game, buyer, listing, value * 3 / 2, loan: false));
-        Assert.Equal(TransferResult.Unfair, game.TransferMarket.Buy(game, buyer, listing, value / 2, loan: false));
-        Assert.Equal(TransferResult.Unfair, game.TransferMarket.Buy(game, buyer, listing, value / 3 * 3 / 2, loan: true));
-        Assert.Contains(listing, game.TransferMarket.Listings);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, buyer, listing, value * 14 / 10, loan: false));
+        Assert.Equal(TransferResult.Unfair, game.Transfers.TransferMarket.Buy(game, buyer, listing, value * 3 / 2, loan: false));
+        Assert.Equal(TransferResult.Unfair, game.Transfers.TransferMarket.Buy(game, buyer, listing, value / 2, loan: false));
+        Assert.Equal(TransferResult.Unfair, game.Transfers.TransferMarket.Buy(game, buyer, listing, value / 3 * 3 / 2, loan: true));
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, buyer, listing, value * 14 / 10, loan: false));
     }
 
     [Theory]
@@ -201,8 +201,8 @@ public class TransferOriginalTests
             var manager = game.ActiveManager;
             var club = game.Clubs[manager.ClubIndex];
             var player = club.Players.OrderByDescending(p => p.Condition + p.Technique).First(p => TransferMarket.CanLeave(club, p));
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-            var market = game.TransferMarket;
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+            var market = game.Transfers.TransferMarket;
             TestSeason.RunUntil(game, () => market.Bids.Count > 0);
 
             var bid = Assert.Single(market.Bids);
@@ -283,7 +283,7 @@ public class TransferOriginalTests
         var game = TestGames.Create(21);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         int bought = 0, sold = 0;
         for (var change = 0; change < 4; change++)
         {

@@ -151,9 +151,9 @@ public class RngTwinProbeTests
     {
         var manager = game.Managers[0];
         while (OwnClub(game).Players.Count < 20
-               && game.TransferMarket.Listings.FirstOrDefault(l => l.IsFreeAgent) is { } listing)
+               && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.IsFreeAgent) is { } listing)
         {
-            if (game.TransferMarket.Buy(game, manager, listing, 0, loan: false) != TransferResult.Accepted)
+            if (game.Transfers.TransferMarket.Buy(game, manager, listing, 0, loan: false) != TransferResult.Accepted)
                 break;
         }
     }
@@ -166,7 +166,7 @@ public class RngTwinProbeTests
     {
         var sb = Dump(game);
         sb.Append(game.OriginalRandom.Next()).Append('|')
-          .Append(game.ComputerSquadRandom.Next());
+          .Append(game.Transfers.ComputerSquadRandom.Next());
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16];
     }
 
@@ -187,10 +187,10 @@ public class RngTwinProbeTests
                 Dump(sb, p);
         }
         sb.Append("pool\n");
-        foreach (var p in game.TransferMarket.FreeAgents)
+        foreach (var p in game.Transfers.TransferMarket.FreeAgents)
             Dump(sb, p);
         sb.Append("retired\n");
-        foreach (var p in game.RetiredPlayers)
+        foreach (var p in game.Transfers.RetiredPlayers)
             Dump(sb, p);
         return sb;
     }

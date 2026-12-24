@@ -325,6 +325,12 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `p5-module-3` | Saison | Ordner `Saison` und `Ablauf`, `GameModule.cs`, `tools/umbau-modul/` (nur Fehler); Aufrufer wie oben | `GameState` hat nur Felder des Rahmens und die 26 des Originalstands |
 | `p5-original` | 1. zehn Dateien und elf Methoden teilen, 2. Methoden und 24 der 26 Felder nach CSV in die Module umziehen (`LoadCounterOffset` und `_importedHighscoreKey` bleiben im Rahmen), 3. Mitglieder wieder schließen; das Werkzeug lernt den Umzug in bestehende Klassen | `Originalstand`, `GameModule.cs`, `tools/umbau-modul/`, Sichtbarkeit in allen Modulordnern; Aufrufer wie oben | `GameState` hat nur Felder des Rahmens; Zuordnung = CSV, Abweichungen begründet; 46 Mitglieder wieder `private`; HOK jedes Ausgangsstands nach Import und Export bytegleich zur Base |
 
+**Status `p5-module-1` (24.12.2026):** Teile 1 und 2 fertig, Fixlauf zum Erstreview fertig (P5M1-01), PR #1435 zur Delta-Prüfung. `Statistics`, `Matches`, `Squads`, `Transfers` sind eigene
+Klassen (127 Mitglieder, 24 auf `internal` geöffnet), Schema 76 und alle 28 Verlaufsläufe bytegleich. Werkzeug, Aufruf und Gegenproben:
+`tools/umbau-modul/README.md`. Für `p5-module-2` und `-3`: sechs tote Kommentarverweise zuerst berichtigen (`Ablauf/GameState.Watch.cs` 19–20,
+`Nationalmannschaft/CupsNational.AutoLineup.cs` 16 und 20), sonst bricht das Werkzeug ab; `Schedules` (`required`) braucht in `Wettbewerbe`
+Handarbeit an zwei Objektinitialisierern.
+
 ### Spur `p5-aktionen` – Aktionskatalog je Modul (Welle 7, R34-D3 = A)
 
 - **Form (R34-E1, F8 A):** je Modul eine kleine Struktur an `GameActions`, z. B. `actions.Transfers.Offer(player)`; jede Methode ist genau

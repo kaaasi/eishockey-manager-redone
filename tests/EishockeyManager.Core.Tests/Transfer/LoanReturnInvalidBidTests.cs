@@ -8,12 +8,12 @@ public class LoanReturnInvalidBidTests
 {
     private static (Player Player, Club Origin, HashSet<Player> Everyone) LoanFromFullClub(GameState game)
     {
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         var origin = listing.From;
         var player = listing.Player;
         player.ContractYears = 1;
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
+            game.Transfers.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         var random = OriginalRandom.FromSeed(1);
         while (origin.Players.Count < PlayerFactory.MaxNumber)
         {
@@ -22,7 +22,7 @@ public class LoanReturnInvalidBidTests
         }
         foreach (var p in origin.Players)
             p.ContractYears = 1;
-        return (player, origin, game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).ToHashSet());
+        return (player, origin, game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).ToHashSet());
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public class LoanReturnInvalidBidTests
         Assert.False(player.OnLoan);
         Assert.Null(player.Loan);
         var squads = game.Clubs.SelectMany(c => c.Players).ToArray();
-        var free = game.TransferMarket.FreeAgents.ToArray();
+        var free = game.Transfers.TransferMarket.FreeAgents.ToArray();
         Assert.Equal(1, squads.Count(p => p == player) + free.Count(p => p == player));
         // Kein Spieler verloren: Rücktritte werden 1:1 ersetzt; Computervereine füllen freigestellte Positionen wieder auf,
         // die Freigestellten bleiben als vereinslose Spieler – es können also Spieler dazukommen
@@ -66,7 +66,7 @@ public class LoanReturnInvalidBidTests
         // A380: Der Spieler auf der Liste verlässt den Kader, die Mindestbesetzung greift schon beim
         // Aufsetzen. Ungültig wird ein Gebot nun, wenn der verkaufende Manager den Verein gewechselt hat.
         var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         foreach (var extra in club.Players.Where(p => p.Role == PlayerRole.Defender).Skip(5).ToArray())

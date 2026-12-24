@@ -27,7 +27,7 @@ public class SpectatorGateTests
         public void Run(LiveMatchDay day)
         {
             var m = day.Matches[0];
-            Seen.Add((m.Home.Index, m.Away.Index, game.HomeGate(m.Home, m.Away)));
+            Seen.Add((m.Home.Index, m.Away.Index, game.Matches.HomeGate(m.Home, m.Away)));
         }
     }
 
@@ -66,7 +66,7 @@ public class SpectatorGateTests
                     if (owner == manager)
                         homeGames++;
                 }
-                Assert.Equal(0, game.UnsettledGates);
+                Assert.Equal(0, game.Matches.UnsettledGates);
             }
         }
         Assert.Equal(3, homeGames);
@@ -86,19 +86,19 @@ public class SpectatorGateTests
         for (var change = 0; change < 4; change++)
         {
             var income = 0L;
-            var (preparedBefore, settledBefore) = game.GateCounts;
+            var (preparedBefore, settledBefore) = game.Matches.GateCounts;
             var active = game.Managers[1];
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, active, extendExpired: true);
                 game.Continue();
-                Assert.Equal(0, game.UnsettledGates);
+                Assert.Equal(0, game.Matches.UnsettledGates);
                 income = Math.Max(income, game.Finance(active).Book.Current(FinanceCategory.Eintritt)); // Saisonende leert das Buch
             }
             // Der passive Manager verlängert keinen Vertrag: später nicht spielfähig, Spiele gewertet (keine Vorbereitung).
-            var prepared = game.GateCounts.Prepared - preparedBefore;
-            var settled = game.GateCounts.Settled - settledBefore;
+            var prepared = game.Matches.GateCounts.Prepared - preparedBefore;
+            var settled = game.Matches.GateCounts.Settled - settledBefore;
             Assert.True(prepared > 0, $"keine vorbereitete Paarung in Saison {game.Season}");
             Assert.Equal(prepared, settled);
             Assert.True(income > 0, $"kein Eintritt in Saison {game.Season}");

@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests;
 /// Tages“): Über Spieltage und einen Saisonwechsel fällt jeder Zug des gemeinsamen Stroms in einen Schritt der Tagesfunktion
 /// 0x54C9F (<see cref="DrawScopes"/>), die Schritte folgen innerhalb eines Tages der Reihenfolge des Originals, und jeder Zug hat
 /// Strom und Grenzen einer Zugstelle aus em.exe. Ausgenommen sind die Würfe der Computerkader (eigene Ströme ohne Gegenstück im
-/// Original, <see cref="GameState.ComputerSquadScope"/>).
+/// Original, <see cref="TransferModule.ComputerSquadScope"/>).
 /// </summary>
 public class ZugprotokollTests
 {
@@ -131,7 +131,7 @@ public class ZugprotokollTests
     }
 
     private static List<DrawRecord> WithoutComputerSquads(IEnumerable<DrawRecord> entries) =>
-        entries.Where(e => !e.Scope.Split('/').Contains(GameState.ComputerSquadScope)).ToList();
+        entries.Where(e => !e.Scope.Split('/').Contains(TransferModule.ComputerSquadScope)).ToList();
 
     private static string Top(DrawRecord d) => d.Scope.Split('/')[0];
 

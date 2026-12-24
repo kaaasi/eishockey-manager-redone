@@ -21,18 +21,18 @@ public class SaisonwechselEwigeTabelleTests
         foreach (var club in record.PromotedInto[League.Bundesliga].Where(c => !HasTitle(record, c)))
         {
             var p = record.FinalTables[League.ZweiteLiga].ToList().IndexOf(club);
-            Assert.Equal(40 + 12 - p, game.Eternal(club).Points);
+            Assert.Equal(40 + 12 - p, game.Statistics.Eternal(club).Points);
             checkedClubs++;
         }
         foreach (var club in record.RelegatedInto[League.ZweiteLiga].Where(c => !HasTitle(record, c)))
         {
             var p = record.FinalTables[League.Bundesliga].ToList().IndexOf(club);
-            Assert.Equal(20 + 12 - p, game.Eternal(club).Points);
+            Assert.Equal(20 + 12 - p, game.Statistics.Eternal(club).Points);
             checkedClubs++;
         }
         foreach (var club in record.LeftOberliga.Where(c => !GameState.KeptInOberliga(record, c) && !HasTitle(record, c)))
         {
-            Assert.Equal(0, game.Eternal(club).Points);
+            Assert.Equal(0, game.Statistics.Eternal(club).Points);
             checkedClubs++;
         }
         Assert.True(checkedClubs >= 2, "Testaufbau: kein Wechsel ohne Titel");
@@ -48,15 +48,15 @@ public class SaisonwechselEwigeTabelleTests
     [InlineData(true)]
     public void NurWeltkugel_KeinePunkteUndTitel(bool original)
     {
-        using ComparisonScope? scope = original ? GameState.OriginalEternalTable() : null;
-        Assert.Equal(original, GameState.IsOriginalEternalTable);
+        using ComparisonScope? scope = original ? StatisticsModule.OriginalEternalTable() : null;
+        Assert.Equal(original, StatisticsModule.IsOriginalEternalTable);
         var game = GameModeTests.Create(11, flag: false, globe: true, EuropeanCup.InitialChampion);
         GameModeTests.Fingerprint(game, 4);
 
-        Assert.Equal(original ? 4 : 0, game.Eternal(EuropeanCup.InitialChampion).Championships);
-        Assert.Equal(original, game.EternalTable.Any(e => e.Points + e.Championships + e.CupWins + e.EuropeanCupWins != 0));
-        Assert.Equal(4, game.ManagerHistory(0).Count);
-        Assert.All(game.ManagerHistory(0), h => Assert.Equal(LeagueOutcome.Rank, h.LeagueOutcome));
+        Assert.Equal(original ? 4 : 0, game.Statistics.Eternal(EuropeanCup.InitialChampion).Championships);
+        Assert.Equal(original, game.Statistics.EternalTable.Any(e => e.Points + e.Championships + e.CupWins + e.EuropeanCupWins != 0));
+        Assert.Equal(4, game.Statistics.ManagerHistory(0).Count);
+        Assert.All(game.Statistics.ManagerHistory(0), h => Assert.Equal(LeagueOutcome.Rank, h.LeagueOutcome));
     }
 
     [Theory]
@@ -65,7 +65,7 @@ public class SaisonwechselEwigeTabelleTests
     [InlineData(League.Bundesliga, 0, false, false, false, 52)] // Erster der 2. Liga, aufgestiegen: kein +3 (Index < 12)
     [InlineData(League.Oberliga, 11, false, false, false, 1)]   // Krefelder EV: Letzter, in der Oberliga geblieben
     public void EternalPoints_DosBoxValues(League next, int rank0, bool champion, bool cup, bool europe, int expected) =>
-        Assert.Equal(expected, GameState.EternalPoints(next, rank0, champion, cup, europe));
+        Assert.Equal(expected, StatisticsModule.EternalPoints(next, rank0, champion, cup, europe));
 
     [Fact]
     public void ManagerKeptInOberliga_OnePoint()
@@ -73,7 +73,7 @@ public class SaisonwechselEwigeTabelleTests
         var game = SaisonwechselZwangsabstiegTests.Create(seed: 63, clubs: 30);
         var record = PlayWithManagerLast(game);
         Assert.True(GameState.KeptInOberliga(record, 30));
-        Assert.Equal(1, game.Eternal(30).Points); // [ORIGINAL] file14_3: Krefelder EV 1 P. = 12 − 11
+        Assert.Equal(1, game.Statistics.Eternal(30).Points); // [ORIGINAL] file14_3: Krefelder EV 1 P. = 12 − 11
     }
 
     private static SeasonRecord PlayWithManagerLast(GameState game)
@@ -108,6 +108,6 @@ public class SaisonwechselEwigeTabelleTests
         Assert.Contains(SeasonEvent.ForcedRelegation, record.Managers[0].Events);
         Assert.Equal(5, record.FinalTables[League.Bundesliga][8]);
         Assert.False(HasTitle(record, 5));
-        Assert.Equal(24, game.Eternal(5).Points);
+        Assert.Equal(24, game.Statistics.Eternal(5).Points);
     }
 }

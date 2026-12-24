@@ -79,8 +79,8 @@ public sealed partial class TransferMarket
 
     private void AssignPoolIds(GameState game)
     {
-        foreach (var slot in _pool.Where(s => s.Player.Id == 0 && game.NextPlayerId > 1 && !IsPlaceholder(s)))
-            game.AssignPlayerId(slot.Player);
+        foreach (var slot in _pool.Where(s => s.Player.Id == 0 && game.Squads.NextPlayerId > 1 && !IsPlaceholder(s)))
+            game.Squads.AssignPlayerId(slot.Player);
     }
 
     /// <summary>Die vom Pool vergebenen Datenbankspieler aus den Kadern der Computervereine nehmen (jeder Name nur einmal).</summary>
@@ -127,7 +127,7 @@ public sealed partial class TransferMarket
 
     /// <summary>Namen, die außerhalb des Pools vergeben sind: Kader, Vertragslose, Laufbahnende.</summary>
     private HashSet<string> HeldNames(GameState game) =>
-        game.Clubs.SelectMany(c => c.Players).Concat(FreeAgents).Concat(game.RetiredPlayers)
+        game.Clubs.SelectMany(c => c.Players).Concat(FreeAgents).Concat(game.Transfers.RetiredPlayers)
             .Where(p => SlotOf(p) is null).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Datenbankname auf (Verein, Kaderplatz), der noch nicht außerhalb des Pools vergeben ist; sonst null (leerer Platz).</summary>
@@ -313,8 +313,8 @@ public sealed partial class TransferMarket
         foreach (var slot in _pool.Where(IsPlaceholder))
         {
             Rename(game, slot, $"POOLSPIELER {slot.Index}");
-            if (slot.Player.Id == 0 && game.NextPlayerId > 1)
-                game.AssignPlayerId(slot.Player);
+            if (slot.Player.Id == 0 && game.Squads.NextPlayerId > 1)
+                game.Squads.AssignPlayerId(slot.Player);
             slot.Owner = PoolOwner.Free;
         }
     }

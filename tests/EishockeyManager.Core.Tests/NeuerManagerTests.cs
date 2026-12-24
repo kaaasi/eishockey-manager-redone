@@ -97,7 +97,7 @@ public class NeuerManagerTests
         // Der Verdrängte behält seine Spieler, der Manager hat den Startkader aus dem Pool.
         Assert.Equal(oldPlayers[r], game.Clubs[Chosen].Players);
         Assert.Empty(game.Clubs[r].Players.Intersect(oldPlayers[Chosen]));
-        var pool = game.TransferMarket.Pool;
+        var pool = game.Transfers.TransferMarket.Pool;
         Assert.All(game.Clubs[r].Players, p => Assert.Equal(r, Assert.Single(pool, s => ReferenceEquals(s.Player, p)).Club));
         Assert.DoesNotContain(pool, s => s.Club == Chosen && game.Clubs[r].Players.Contains(s.Player));
         Assert.True(game.IsClubManaged(r));
@@ -338,7 +338,7 @@ public class NeuerManagerTests
         Assert.Equal(own, game.Clubs[game.Managers[0].ClubIndex].Name);
         Assert.Equal(added, game.Clubs[game.Managers[1].ClubIndex].Name);
         Assert.Equal(game.Managers.Select(m => m.ClubIndex), game.Setup.Managers.Select(m => m.ClubIndex!.Value));
-        var pool = game.TransferMarket.Pool;
+        var pool = game.Transfers.TransferMarket.Pool;
         foreach (var manager in game.Managers)
             foreach (var p in game.Clubs[manager.ClubIndex].Players.Where(p => !p.OnLoan))
                 Assert.Equal(manager.ClubIndex, Assert.Single(pool, s => ReferenceEquals(s.Player, p)).Club);

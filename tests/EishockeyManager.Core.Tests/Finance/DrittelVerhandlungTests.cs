@@ -55,7 +55,7 @@ public class DrittelVerhandlungTests
             var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
             if (afterSeason)
                 LifecycleRegressionTests.FinishSeason(game);
-            Assert.Equal(afterSeason, game.AfterSeasonEnd);
+            Assert.Equal(afterSeason, game.Transfers.AfterSeasonEnd);
             var manager = game.Managers[0];
             var club = game.Clubs[manager.ClubIndex];
             var age = club.Players.Count > 3 ? club.Players[3].Age : 0;
@@ -65,8 +65,8 @@ public class DrittelVerhandlungTests
                 {
                     if (years < 1)
                         continue;
-                    var thirds = ContractRules.DemandThirds(Contracts.ValueSalary(game, manager, p) * 3, game.ContractTurnFactor,
-                        game.ContractSeasonRemaining, years, game.AfterSeasonEnd, club.Players.Count > 3 ? age : p.Age,
+                    var thirds = ContractRules.DemandThirds(Contracts.ValueSalary(game, manager, p) * 3, game.Transfers.ContractTurnFactor,
+                        game.Transfers.ContractSeasonRemaining, years, game.Transfers.AfterSeasonEnd, club.Players.Count > 3 ? age : p.Age,
                         p.MonthlySalaryThirds);
                     if (thirds % 3 != 0 && thirds / 3 > Contracts.MinSalary)
                         return (game, manager, p, years, thirds);

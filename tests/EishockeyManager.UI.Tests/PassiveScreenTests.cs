@@ -26,7 +26,7 @@ public class PassiveScreenTests
         for (var i = 0; i < 20; i++)
         {
             d.PlayMatchDay();
-            if (GameState.IsTrainingDay(game.Day))
+            if (SquadModule.IsTrainingDay(game.Day))
                 return d;
         }
         throw new InvalidOperationException("Kein angehaltener Trainingstag gefunden.");
@@ -51,7 +51,7 @@ public class PassiveScreenTests
     {
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         game.OnLineupLeft(club);
-        game.OnTacticsLeft(club);
+        game.Squads.OnTacticsLeft(club);
     }
 
     private static void AssertSame(string expected, string actual, string what) =>
@@ -64,9 +64,9 @@ public class PassiveScreenTests
     private static void AssertPausedDayUnprocessed(GameState game)
     {
         Assert.True(game.DayOpened);
-        Assert.Equal((game.Season, game.Day), game.TrainedUntil);
+        Assert.Equal((game.Season, game.Day), game.Squads.TrainedUntil);
         Assert.Equal(game.Day, game.FinanceDay);
-        Assert.True(game.TransferMarket.UpdatedDay <= game.PlayedMatchDays);
+        Assert.True(game.Transfers.TransferMarket.UpdatedDay <= game.PlayedMatchDays);
     }
 
     [GameDataFact]
@@ -76,14 +76,14 @@ public class PassiveScreenTests
         var game = d.Host.View.Game;
         AssertPausedDayUnprocessed(game);
         var money = game.ActiveManager.Money;
-        var market = game.TransferMarket.UpdatedDay;
+        var market = game.Transfers.TransferMarket.UpdatedDay;
         LeaveEventsFirst(game);
         var before = StateFingerprint.Of(game);
 
         OpenAndCloseEveryTile(d);
 
         Assert.Equal(money, game.ActiveManager.Money);
-        Assert.Equal(market, game.TransferMarket.UpdatedDay);
+        Assert.Equal(market, game.Transfers.TransferMarket.UpdatedDay);
         AssertPausedDayUnprocessed(game);
         AssertSame(before, StateFingerprint.Of(game), "Spielzustand (Geld, Spieler, Markt, Zufall …)");
     }
@@ -195,7 +195,7 @@ public class PassiveScreenTests
         Assert.Equal(before, Training()); // Öffnen und Ändern bucht nichts
 
         d.PlayMatchDay();
-        var trainingDays = Enumerable.Range(paused + 1, game.Day - paused).Count(GameState.IsTrainingDay);
+        var trainingDays = Enumerable.Range(paused + 1, game.Day - paused).Count(SquadModule.IsTrainingDay);
         Assert.True(trainingDays >= 1);
         Assert.Equal(before - trainingDays * newCost, Training());
     }

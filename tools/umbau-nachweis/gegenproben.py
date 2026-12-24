@@ -57,10 +57,15 @@ def verschieben(quelle):
         ziel = kern / f"Umzug{i // 40}" / f"{i:03d}.{p.name}"
         ziel.parent.mkdir(exist_ok=True)
         shutil.move(p, ziel)
-    a, b = (next(kern.rglob(f"*.{n}"), None) for n in ("GameState.LoadQuirk.cs", "GameState.TeamForm.cs"))
-    if a is None or b is None:
-        raise Abbruch("Eine der beiden Dateien, die die Probe „umzug“ zusammenlegt, fehlt.")
-    kopf_b, rumpf_b = b.read_text(encoding="utf-8").split("partial class GameState", 1)
+    # Zwei Dateien des Rahmens aus Originalstand; keine darf zu einer Modulklasse gehören, sonst wechseln Mitglieder die Klasse.
+    namen, kopf = ("GameState.LoadQuirk.cs", "GameState.MessageResidue.cs"), "partial class GameState\n"
+    a, b = (next(kern.rglob(f"*.{n}"), None) for n in namen)
+    for name, p in zip(namen, (a, b)):
+        if p is None:
+            raise Abbruch(f"{name}: Datei der Probe „umzug“ fehlt, andere Datei des Rahmens wählen")
+        if (n := p.read_text(encoding="utf-8").count(kopf)) != 1:
+            raise Abbruch(f"{name}: „{kopf.strip()}“ {n}-mal gefunden, erwartet 1-mal; andere Datei des Rahmens wählen")
+    kopf_b, rumpf_b = b.read_text(encoding="utf-8").split(kopf, 1)
     text = a.read_text(encoding="utf-8")
     ende = text.rstrip().rfind("}")
     mitglieder = rumpf_b[rumpf_b.index("{") + 1:rumpf_b.rstrip().rfind("}")]

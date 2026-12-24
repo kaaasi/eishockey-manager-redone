@@ -85,7 +85,7 @@ public sealed partial class GameState
     /// </summary>
     private void OpenWorldCupLoopDay(int day)
     {
-        TrainedUntil = (Season, day); // Training nur in Schritt (c)
+        Squads.TrainedUntil = (Season, day); // Training nur in Schritt (c)
         WorldCupLoopStepC(day);
         AdvanceFinance(day, clubDay: false);
         HealManagerSquads(day);
@@ -222,7 +222,7 @@ public sealed partial class GameState
     ///   <see cref="PlayerInjuries.IsHealingDay"/>), danach je Platz das Training (Datei 0x07B5E → 0x0659C,
     ///   <see cref="TrainingRules.Apply"/>, Kosten wie im Tageslauf), Tendenz (Datei 0x07B64–0x07BFC),
     ///   Aufstellungsautomatik (Datei 0x07C07); gemeinsam mit dem Hauptweg in <see cref="ManagerSquadRun"/>.
-    ///   [ORIGINAL] Verträge (Ankündigungen, Verlängerungen, Sperren; Datei 0x073E3–0x07AEF) über <see cref="AnnounceContractEnds"/>
+    ///   [ORIGINAL] Verträge (Ankündigungen, Verlängerungen, Sperren; Datei 0x073E3–0x07AEF) über <see cref="TransferModule.AnnounceContractEnds"/>
     ///   nur für Manager 0 (Kaderplätze 0x5DC3 + 0xA70E · 0x618, Datei 0x07402), Verfall offener Gebote (Datei 0x07215–0x0726A)
     ///   und Angebotswurf auf seine Markt-Plätze (Datei 0x072DD) über <see cref="TransferMarket.CatchUpManagerDay"/>, in der
     ///   Reihenfolge des Originals: Markt, Verträge, Heilung und Training, Aufstellung.</item>
@@ -244,7 +244,7 @@ public sealed partial class GameState
         // Nur die Kaderplätze von Manager 0 (Datei 0x07402: Satz 0x5DC3 + 0xA70E · 0x618). [ORIGINAL] Der Verletzungswurf 0x0748C liest
         // in Schritt (c) das Ereignisbyte des Tages mit den WM-Spielen, nicht das des Vortags (Mitschnitt FILE84 Tag 1, Nr 1262 und
         // 3721: Grenzen ohne +0x32, Tagesbyte 0x10).
-        AnnounceContractEnds(day, manager, eventDay: day);
+        Transfers.AnnounceContractEnds(day, manager, eventDay: day);
         if (!manager.Dismissed)
             ManagerSquadRun(day, manager); // Heilung, Training, Tendenz je Kaderplatz, Aufstellung (Datei 0x07AF2–0x07C07)
     }

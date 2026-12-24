@@ -72,7 +72,7 @@ public class NegotiationEdgeCaseTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         LifecycleRegressionTests.FinishSeason(game);
-        Assert.True(game.AfterSeasonEnd);
+        Assert.True(game.Transfers.AfterSeasonEnd);
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && Contracts.Availability(game, x) is null);
         p.ContractYears = 3;
         p.MonthlySalary = 2_300;
@@ -95,9 +95,9 @@ public class NegotiationEdgeCaseTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var bidPlayer = club.Players.First(p => p.Role == PlayerRole.Forward);
-        game.TransferMarket.Offer(game, manager, bidPlayer);
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        Assert.Single(game.TransferMarket.Bids);
+        game.Transfers.TransferMarket.Offer(game, manager, bidPlayer);
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        Assert.Single(game.Transfers.TransferMarket.Bids);
         // A380: Der Spieler auf der Liste verlässt den Kader; im Original trägt nur der Markt-Platz Bit 0x80. Der Fall
         // „Kaderplatz mit Gebot“ bleibt für Altstände (vor A380 noch im Kader) erreichbar und wird so nachgestellt.
         Assert.DoesNotContain(bidPlayer, club.Players);
@@ -108,7 +108,7 @@ public class NegotiationEdgeCaseTests
         var perPlayer = players.Select(pl =>
         {
             var r = new Recorder(0);
-            game.PlayerValueOf(pl, club, PlayerValueKind.Price, r, manager.Level);
+            game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, r, manager.Level);
             return r.Calls;
         }).ToList();
         Assert.Equal([(95, 101)], perPlayer[players.IndexOf(bidPlayer)]);

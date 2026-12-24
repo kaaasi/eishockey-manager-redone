@@ -52,7 +52,7 @@ public sealed class RuecksprungVerweiseTests
             answer(host, screen);
             var after = SaveGame.Save(host.View.Game);
             Assert.NotEqual(before, after);
-            Assert.Empty(host.View.Game.ValidatePlayerIdentity());
+            Assert.Empty(host.View.Game.Squads.ValidatePlayerIdentity());
             return after;
         }
         Assert.Equal(Run(false), Run(true));
@@ -72,7 +72,7 @@ public sealed class RuecksprungVerweiseTests
         host.Update(Click(50, TransferScreen.FirstRowY + TeamUi.Rows(OwnClub(host)).ToList().IndexOf(p) * TransferScreen.RowPitch + 2));
 
     private static int IndexOf(GameState game, Func<TransferListing, bool> match) =>
-        game.TransferMarket.Listings.ToList().FindIndex(l => match(l));
+        game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => match(l));
 
     private static int ComputerListing(GameState game) =>
         IndexOf(game, l => l.Seller is null && !l.IsFreeAgent && !TransferMarket.IsLocked(game, game.ActiveManager, l));
@@ -89,11 +89,11 @@ public sealed class RuecksprungVerweiseTests
             var game = NewGame();
             var club = game.Clubs[game.ActiveManager.ClubIndex];
             var player = club.Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.ActiveManager, player));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
             club.Players.Add(player);
             return game;
         }, TransferDialog.DialogKind.Sale,
-        (host, _) => ClickSquad(host, host.View.Game.TransferMarket.Listings.First(l => l.Seller is not null).Player), Cancel);
+        (host, _) => ClickSquad(host, host.View.Game.Transfers.TransferMarket.Listings.First(l => l.Seller is not null).Player), Cancel);
 
     /// <summary>
     /// Kauf: Rücksprung bei offenem Gebot, dann bei offener Verhandlung mit eingegebener Laufzeit; die Eingabe bleibt stehen, der
@@ -110,7 +110,7 @@ public sealed class RuecksprungVerweiseTests
             var (host, screen) = Open(NewGame());
             var i = ComputerListing(host.View.Game);
             Assert.True(i >= 0);
-            var id = host.View.Game.TransferMarket.Listings[i].Player.Id;
+            var id = host.View.Game.Transfers.TransferMarket.Listings[i].Player.Id;
             host.Update(Click(TransferScreen.EntryBuy(i)));
             if (first)
                 Rollback(host);
@@ -124,7 +124,7 @@ public sealed class RuecksprungVerweiseTests
             host.Update(Press(Key.Enter));
             Assert.Null(screen.Contract);
             Assert.Contains(OwnClub(host).Players, p => p.Id == id);
-            Assert.Empty(host.View.Game.ValidatePlayerIdentity());
+            Assert.Empty(host.View.Game.Squads.ValidatePlayerIdentity());
             return SaveGame.Save(host.View.Game);
         }
         Assert.Equal(Run(false, false), Run(atBid, atContract));
@@ -167,10 +167,10 @@ public sealed class RuecksprungVerweiseTests
     {
         var game = NewGame(managers: 1);
         var player = game.Clubs[game.ActiveManager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.ActiveManager, player));
-        for (var day = 0; game.TransferMarket.Bids.All(b => b.Listing.Player != player) && day < 500 && game.Phase == SeasonPhase.Running; day++)
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
+        for (var day = 0; game.Transfers.TransferMarket.Bids.All(b => b.Listing.Player != player) && day < 500 && game.Phase == SeasonPhase.Running; day++)
             game.Continue();
-        Assert.Contains(game.TransferMarket.Bids, b => b.Listing.Player == player);
+        Assert.Contains(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == player);
         var saved = SaveGame.Save(game);
         SameResult(() => SaveGame.Load(saved).Game!, TransferDialog.DialogKind.Bid,
             (host, _) => host.Update(Click(TransferScreen.EntryBuy(IndexOf(host.View.Game, l => l.Player.Id == player.Id)))),
@@ -197,7 +197,7 @@ public sealed class RuecksprungVerweiseTests
             var game = NewGame();
             var seller = game.Managers[1];
             var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, seller, player));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
             return game;
         }, TransferDialog.DialogKind.Seller,
         (host, _) =>

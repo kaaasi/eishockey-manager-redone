@@ -7,7 +7,7 @@ public class TransferTransactionRegressionTests
 {
     internal static TransferBid CreateBid(GameState game)
     {
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(TransferResult.Accepted,
             market.Offer(game, game.ActiveManager, club.Players.First(p => p.Role == PlayerRole.Forward)));
@@ -28,7 +28,7 @@ public class TransferTransactionRegressionTests
     public void R209_InvalidBidCannotBookOrMove(string action)
     {
         var game = TestGames.Create();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var bid = CreateBid(game);
         switch (action)
         {

@@ -289,7 +289,7 @@ public static class HighscoreRules
             return new HighscoreEntry(m.Name, game.Clubs[NationalTeams.Germany].Name, 0, 0, 0, (short)Math.Max(1, WorldOnlyScore(game)), stamp);
         }
 
-        var history = game.ManagerHistory(manager);
+        var history = game.Statistics.ManagerHistory(manager);
         // [ORIGINAL] Titelzähler aus dem Saisonverlauf; das Original liest die Bytes Manager + 0x15–0x17 (0x5D545–0x5D56D), die nur beim Saisonwechsel steigen (Datei 0x55BFA Meister, 0x55D22 Pokal, 0x55DBD Europapokal).
         var a = (byte)Math.Min(255, history.Count(h => h.LeagueOutcome == LeagueOutcome.GermanChampion));
         var b = (byte)Math.Min(255, history.Count(h => h.Deb == CupOutcome.Winner));
@@ -400,7 +400,7 @@ public static class HighscoreRules
         // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
         RandomSource valueRandom = mover is null ? OriginalRandom.FromState((uint)club.Index) : game.OriginalRandom;
         var wealth = marks * FinanceRules.ThirdsPerMark
-            + club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
+            + club.Players.Sum(p => (long)(game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
 
         // [ORIGINAL] A065: Datei 0x5D2CA–0x5D303 liest den Platz aus dem Tabellenfeld DGROUP 0x8288 + 0x50 · Verein.
         // Vor dem ersten Spieltag steht dort 0 im ersten Spieljahr bzw. der Endstand der Vorsaison (FILE75: alle 36 Ligavereine
@@ -433,7 +433,7 @@ public static class HighscoreRules
             Rank0 = rank0,
             LeagueOffset = offset,
             Cups = cups,
-            History = game.ManagerHistory(manager).Select(SeasonCodes.Of).ToList(),
+            History = game.Statistics.ManagerHistory(manager).Select(SeasonCodes.Of).ToList(),
         };
     }
 

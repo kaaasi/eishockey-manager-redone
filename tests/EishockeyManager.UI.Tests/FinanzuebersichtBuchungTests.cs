@@ -78,7 +78,7 @@ public class FinanzuebersichtBuchungTests
             {
                 var p = club.Players[0];
                 p.InsurancePremium = Math.Max(p.InsurancePremium, 1_000);
-                return (FinanceCategory.Versicherung, game.PayInsurance(me, p, careerEnd: false));
+                return (FinanceCategory.Versicherung, game.Transfers.PayInsurance(me, p, careerEnd: false));
             }
             case "A511":
             {
@@ -95,7 +95,7 @@ public class FinanzuebersichtBuchungTests
                 return (FinanceCategory.Talentsuche, -price);
             }
             case "A703":
-                game.AcceptSponsorSubsidy(new SponsorSubsidyOffer(me, 40_000));
+                game.Transfers.AcceptSponsorSubsidy(new SponsorSubsidyOffer(me, 40_000));
                 return (FinanceCategory.Transfers, 40_000);
             case "A716":
                 // Core/Transfer/Transfer.SeasonEnd.cs (Leave, privat): Book(Transfers, Ablöse). Hier nur über Book; den

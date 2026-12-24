@@ -44,19 +44,19 @@ public class PoolSlotTests
         foreach (var p in club.Players)
             (p.ContractYears, p.Age) = (3, 25);
         var lost = club.Players[3];
-        var index = game.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
+        var index = game.Transfers.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
         lost.ContractYears = 1;
 
         PlayToSeasonOver(game);
         game.StartNextSeason();
-        var slot = game.TransferMarket.Pool[index - 1];
+        var slot = game.Transfers.TransferMarket.Pool[index - 1];
         Assert.Same(lost, slot.Player);
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(26, lost.Age); // einmal im Saisonwechsel des Vertragsendes (Kaderlauf)
 
         PlayToSeasonOver(game);
         game.StartNextSeason();
-        Assert.Same(lost, game.TransferMarket.Pool[index - 1].Player);
+        Assert.Same(lost, game.Transfers.TransferMarket.Pool[index - 1].Player);
         Assert.Equal(27, lost.Age); // danach nur der Poolplatz (A391)
 
         PlayToSeasonOver(game);
@@ -78,9 +78,9 @@ public class PoolSlotTests
         for (var seed = 1; seed <= 300 && !hit179; seed++)
         {
             var game = Create(seed);
-            var pool = game.TransferMarket.Pool;
+            var pool = game.Transfers.TransferMarket.Pool;
             var before = pool.Select(s => s.Club).ToArray();
-            game.TransferMarket.PoolQuotas(game, OriginalRandom.FromSeed(seed));
+            game.Transfers.TransferMarket.PoolQuotas(game, OriginalRandom.FromSeed(seed));
             hit179 |= pool[178].Club != before[178];
             for (var i = 179; i < pool.Count; i++)
                 Assert.Equal(before[i], pool[i].Club); // Plätze 180 … 199
@@ -136,13 +136,13 @@ public class PoolSlotTests
         var game = Create(3);
         var level = game.ActiveManager.Level;
         for (var round = 0; round < 6; round++)
-            game.TransferMarket.ChangeList(game, game.OriginalRandom);
-        var listings = game.TransferMarket.Listings.Where(l => l.FromPool).ToList();
+            game.Transfers.TransferMarket.ChangeList(game, game.OriginalRandom);
+        var listings = game.Transfers.TransferMarket.Listings.Where(l => l.FromPool).ToList();
         Assert.NotEmpty(listings);
         foreach (var l in listings)
         {
             var expected = Math.Max(Contracts.MinSalary,
-                game.PlayerValueOf(l.Player, l.From, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), level) / 3);
+                game.Squads.PlayerValueOf(l.Player, l.From, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), level) / 3);
             Assert.Equal(expected, l.Player.MonthlySalary);
             Assert.True(l.Player.MonthlySalary > 0);
             Assert.Equal(0, l.Player.ContractYears);
@@ -174,7 +174,7 @@ public class PoolSlotTests
         var lines = 0;
         for (var run = 0; run < 3000; run++)
         {
-            game.AnnounceContractEnds(day, manager);
+            game.Transfers.AnnounceContractEnds(day, manager);
             lines += game.Inbox(manager).Count(m => m.Lines.Length > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:");
             game.Finance(manager).Inbox.Clear();
             foreach (var p in club.Players)
@@ -217,7 +217,7 @@ public class PoolSlotTests
             // Der Verfall des Angebots (Datei 0x0762D) folgt im selben Lauf auf den Verletzungswurf: neu setzen.
             foreach (var p in club.Players.Where((p, i) => i % 2 == 1))
                 p.UnsolicitedOffer = other;
-            game.AnnounceContractEnds(10, manager);
+            game.Transfers.AnnounceContractEnds(10, manager);
         }
         Assert.All(club.Players.Where((p, i) => i % 2 == 0), p => Assert.Equal((1_000, 5), (p.InjuredGames, p.InjuryKind)));
         Assert.All(club.Players.Where((p, i) => i % 2 == 1), p => Assert.Equal(0, p.InjuredGames));
@@ -236,7 +236,7 @@ public class PoolSlotTests
     {
         var game = TestGames.Create(3);
         var before = new Dictionary<Player, int>();
-        var poolSize = game.TransferMarket.Pool.Count;
+        var poolSize = game.Transfers.TransferMarket.Pool.Count;
         var season = game.Season;
         var changes = 0;
         var compared = 0;
@@ -247,7 +247,7 @@ public class PoolSlotTests
             if (checkpoint != GameState.SeasonEndCheckpoint.SquadRun || !ReferenceEquals(g, game))
                 return;
             before.Clear();
-            foreach (var slot in g.TransferMarket.Pool.Where(x => x.Owner == PoolOwner.Taken && !g.Clubs.Any(c => c.Players.Contains(x.Player))))
+            foreach (var slot in g.Transfers.TransferMarket.Pool.Where(x => x.Owner == PoolOwner.Taken && !g.Clubs.Any(c => c.Players.Contains(x.Player))))
                 before[slot.Player] = slot.Player.Age;
         };
         using var observer = new ObserverReset();
@@ -262,7 +262,7 @@ public class PoolSlotTests
                 if (g.Season == season)
                     return;
                 season = g.Season;
-                var pool = g.TransferMarket.Pool;
+                var pool = g.Transfers.TransferMarket.Pool;
                 Assert.Equal(poolSize, pool.Count);
                 // A713: Gruppe 3 hat nach jedem Austausch sieben Vereine, kein Poolplatz ≤ 179 liegt bei einem Verein ohne
                 // Liga und ohne Gruppe.
@@ -295,9 +295,9 @@ public class PoolSlotTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.OrderByDescending(p => p.Condition + p.Technique).First(p => TransferMarket.CanLeave(club, p));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        return (game, Assert.Single(game.TransferMarket.Bids));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        return (game, Assert.Single(game.Transfers.TransferMarket.Bids));
     }
 
     /// <summary>
@@ -313,7 +313,7 @@ public class PoolSlotTests
         Assert.False(bid.IsRolled);
         Assert.Equal(0, bid.Amount);
 
-        game.TransferMarket.RollBid(game, bid);
+        game.Transfers.TransferMarket.RollBid(game, bid);
         Assert.True(bid.IsRolled);
         Assert.True(bid.Amount > 0);
         Assert.Equal(0, bid.Amount % 100);
@@ -325,10 +325,10 @@ public class PoolSlotTests
     {
         var (once, bidOnce) = WithBid(3);
         var (twice, bidTwice) = WithBid(3);
-        once.TransferMarket.RollBid(once, bidOnce);
-        twice.TransferMarket.RollBid(twice, bidTwice);
+        once.Transfers.TransferMarket.RollBid(once, bidOnce);
+        twice.Transfers.TransferMarket.RollBid(twice, bidTwice);
         var amount = bidTwice.Amount;
-        twice.TransferMarket.RollBid(twice, bidTwice);
+        twice.Transfers.TransferMarket.RollBid(twice, bidTwice);
         Assert.Equal(amount, bidTwice.Amount);
         Assert.Equal(bidOnce.Amount, bidTwice.Amount);
         Assert.Equal(once.OriginalRandom.Next(), twice.OriginalRandom.Next());
@@ -341,7 +341,7 @@ public class PoolSlotTests
         var (a, bidA) = WithBid(5);
         var (b, bidB) = WithBid(5);
         Assert.Equal(a.OriginalRandom.Next(), b.OriginalRandom.Next()); // gleicher Stand ohne Anklicken
-        a.TransferMarket.RollBid(a, bidA);
+        a.Transfers.TransferMarket.RollBid(a, bidA);
         Assert.NotEqual(0, bidA.Amount);
         Assert.False(bidB.IsRolled);
     }

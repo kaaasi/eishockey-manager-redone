@@ -419,24 +419,24 @@ public sealed partial class Manager
     public TrainingPlan Training { get; } = new();
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>Saison und Tag, bis zu denen das Training fortgeschrieben ist.</summary>
-    public (int Season, int Day) TrainedUntil { get; private set; } = (FirstSeason, 0);
+    public (int Season, int Day) TrainedUntil { get; internal set; } = (GameState.FirstSeason, 0);
 
     /// <summary>
-    /// Trainingstage des Hauptwegs: die Takttage des Tageszählers (<see cref="IsDailyRunDay"/>), im Tageswechsel
+    /// Trainingstage des Hauptwegs: die Takttage des Tageszählers (<see cref="GameState.IsDailyRunDay"/>), im Tageswechsel
     /// <c>OnDayOpen(day)</c> vor dem Menü Mittwoch und Samstag. [ORIGINAL] Training 0x0659C nur in 0x07169 (Datei 0x07B5E), das der Hauptweg
     /// bei Zähler 0x3B7 ≡ 0/4 (mod 7) ruft (Datei 0x55253–0x552A6); vorher als Näherung Mittwoch und Sonntag.
     /// </summary>
-    public static bool IsTrainingDay(int day) => IsDailyRunDay(day);
+    public static bool IsTrainingDay(int day) => GameState.IsDailyRunDay(day);
 
     /// <summary>Plan eines Managers vorbereiten (Preisstufe bei Spielbeginn, Standardplan bzw. Level 5).</summary>
     public TrainingPlan PrepareTraining(Manager manager)
     {
         var plan = manager.Training;
         if (!plan.PriceTierSet)
-            plan.PriceTier = TrainingPlan.TierOf(Clubs[manager.ClubIndex].League);
+            plan.PriceTier = TrainingPlan.TierOf(_game.Clubs[manager.ClubIndex].League);
         plan.Prepare(manager.Level);
         return plan;
     }

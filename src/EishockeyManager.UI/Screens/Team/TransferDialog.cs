@@ -145,7 +145,7 @@ public sealed class TransferDialog
         var (listing, bid, player, offer, subsidy, question) = (Listing, Bid, Player, Offer, Subsidy, Question);
         Listing = listing is null ? null : game.Find(listing);
         Bid = bid is null ? null : game.Find(bid);
-        Player = player is null ? null : game.FindPlayer(player.Id);
+        Player = player is null ? null : game.Squads.FindPlayer(player.Id);
         Offer = offer is null ? null : game.Find(offer);
         Subsidy = subsidy is null ? null : game.Find(subsidy);
         Question = question is null ? null : game.Find(question);

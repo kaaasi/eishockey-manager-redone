@@ -7,7 +7,7 @@ public sealed partial class GameState
     /// <summary>Vorjahressieger des DEB-Pokals beim Spielstart. [ORIGINAL] FILE01/FILE05: DGROUP 0x387 = EV LANDSHUT.</summary>
     public const string InitialDebCupWinnerName = "EV LANDSHUT";
 
-    private int InitialDebCupWinner => Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
+    internal int InitialDebCupWinner => Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
 
     /// <summary>DEB-Pokalrunde des Vereins (1-basiert, Runde der letzten Paarung; 1 ohne Pokal) für Managersatz +0xE6 [APPROX].</summary>
     private int DebCupRoundOf(int club)

@@ -64,9 +64,9 @@ public class TagestaktHauptwegTests
     [Fact]
     public void TrainingDays_AreDayCounterTicks()
     {
-        Assert.Equal([3, 6, 10, 13, 17, 20, 24, 27], Enumerable.Range(0, 30).Where(GameState.IsTrainingDay));
+        Assert.Equal([3, 6, 10, 13, 17, 20, 24, 27], Enumerable.Range(0, 30).Where(SquadModule.IsTrainingDay));
         Assert.All(Enumerable.Range(0, SeasonCalendar.SeasonEnd + 1),
-            d => Assert.Equal(MatchEngine.IsDriftDay(DayCounter.Of(d)), GameState.IsTrainingDay(d)));
+            d => Assert.Equal(MatchEngine.IsDriftDay(DayCounter.Of(d)), SquadModule.IsTrainingDay(d)));
     }
 
     /// <summary>
@@ -82,7 +82,7 @@ public class TagestaktHauptwegTests
         var game = TwoManagers(seed);
         foreach (var m in game.Managers)
             PaidTraining(m);
-        var costs = game.Managers.Select(m => game.PrepareTraining(m).CostPerTrainingDay).ToArray();
+        var costs = game.Managers.Select(m => game.Squads.PrepareTraining(m).CostPerTrainingDay).ToArray();
         Assert.All(costs, c => Assert.True(c > 0));
         var start = game.FinanceDay;
         var books = game.Managers.Select(m => game.Finance(m).Book.Current(FinanceCategory.Training)).ToArray();
@@ -114,13 +114,13 @@ public class TagestaktHauptwegTests
         {
             Assert.True(guard < 200, "Tag 80 nicht erreicht");
             TopUp(game);
-            var listings = game.TransferMarket.Listings.Where(l => l.Seller is null).ToList();
+            var listings = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToList();
             foreach (var l in listings)
                 l.Player.Strain = 120;
-            var players = game.TransferMarket.Listings.Select(l => l.Player).ToList();
+            var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
             var from = game.FinanceDay;
             game.Continue();
-            if (!players.SequenceEqual(game.TransferMarket.Listings.Select(l => l.Player)))
+            if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)))
                 continue;
             var ticks = Ticks(from, game.FinanceDay).Length;
             Assert.All(listings, l => Assert.Equal(Math.Max(120 - 10 * ticks, 50), l.Player.Strain));
@@ -157,28 +157,28 @@ public class TagestaktHauptwegTests
         var (m0, m1) = (game.Managers[0], game.Managers[1]);
         var p0 = Listable(game.Clubs[m0.ClubIndex]);
         var p1 = Listable(game.Clubs[m1.ClubIndex]);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, m0, p0));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, m1, p1));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, m0, p0));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, m1, p1));
 
-        for (var i = 0; i < 300 && !game.TransferMarket.Bids.Any(b => b.Listing.Player == p0); i++)
-            game.TransferMarket.CatchUpManagerDay(game, m0);
-        var bid0 = Assert.Single(game.TransferMarket.Bids, b => b.Listing.Player == p0);
-        Assert.DoesNotContain(game.TransferMarket.Bids, b => b.Listing.Player == p1);
+        for (var i = 0; i < 300 && !game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p0); i++)
+            game.Transfers.TransferMarket.CatchUpManagerDay(game, m0);
+        var bid0 = Assert.Single(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == p0);
+        Assert.DoesNotContain(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == p1);
 
         for (var i = 0; i < 300; i++)
         {
-            game.TransferMarket.CatchUpManagerDay(game, m1);
-            Assert.Contains(bid0, game.TransferMarket.Bids);
-            Assert.All(game.TransferMarket.Bids.Where(b => b != bid0), b => Assert.Same(m1, b.Listing.Seller));
+            game.Transfers.TransferMarket.CatchUpManagerDay(game, m1);
+            Assert.Contains(bid0, game.Transfers.TransferMarket.Bids);
+            Assert.All(game.Transfers.TransferMarket.Bids.Where(b => b != bid0), b => Assert.Same(m1, b.Listing.Seller));
         }
-        Assert.Contains(game.TransferMarket.Bids, b => b.Listing.Player == p1);
+        Assert.Contains(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == p1);
 
         // Gegenprobe: Der Lauf von Manager 0 lässt Gebote verfallen (random(0, 3) = 0). A829: Der
         // Verfall steht in der ersten Schleife von 0x07169 je Markt-Platz (Datei 0x07215–0x0726A,
         // GameState.DailyRunMarket), nicht mehr im Angebotsteil CatchUpManagerDay.
-        for (var i = 0; i < 100 && game.TransferMarket.Bids.Contains(bid0); i++)
+        for (var i = 0; i < 100 && game.Transfers.TransferMarket.Bids.Contains(bid0); i++)
             game.DailyRunMarket(game.CurrentDay, m0);
-        Assert.DoesNotContain(bid0, game.TransferMarket.Bids);
+        Assert.DoesNotContain(bid0, game.Transfers.TransferMarket.Bids);
     }
 
     /// <summary>
@@ -223,8 +223,8 @@ public class TagestaktHauptwegTests
             var (m0, m1) = (game.Managers[0], game.Managers[1]);
             var p0 = Listable(game.Clubs[m0.ClubIndex]);
             var p1 = Listable(game.Clubs[m1.ClubIndex]);
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, m0, p0));
-            Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, m1, p1));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, m0, p0));
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, m1, p1));
             // Sperre 50 für alle Spieler von Manager 1 – ohne sie bliebe die Mutation „Verträge aller Manager“
             // in (c) grün (Sperre 0 zählt nicht, Meldung und Angebot fallen in den wenigen Takten selten).
             foreach (var p in game.Clubs[m1.ClubIndex].Players)
@@ -237,8 +237,8 @@ public class TagestaktHauptwegTests
                 {
                     Assert.True(guard < 200, "Saisonende nicht erreicht");
                     Step();
-                    Assert.DoesNotContain(game.TransferMarket.Bids, b => b.Listing.Player == p1);
-                    bidSeen |= game.TransferMarket.Bids.Any(b => b.Listing.Player == p0);
+                    Assert.DoesNotContain(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == p1);
+                    bidSeen |= game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p0);
                 }
         }
         Assert.True(bidSeen, "kein Angebot auf den Markt-Platz von Manager 0 in der WM-Schleife");
@@ -262,11 +262,11 @@ public class TagestaktHauptwegTests
         {
             foreach (var m in game.Managers)
                 PaidTraining(m);
-            var costs = game.Managers.Select(m => game.PrepareTraining(m).CostPerTrainingDay).ToArray();
+            var costs = game.Managers.Select(m => game.Squads.PrepareTraining(m).CostPerTrainingDay).ToArray();
             if (active)
             {
                 var club = game.Clubs[game.Managers[0].ClubIndex];
-                Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.Managers[0], Listable(club)));
+                Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.Managers[0], Listable(club)));
             }
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
@@ -284,7 +284,7 @@ public class TagestaktHauptwegTests
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(saved, SaveGame.Save(loaded.Game!));
             game = loaded.Game!;
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
             game.StartNextSeason();
         }
     }

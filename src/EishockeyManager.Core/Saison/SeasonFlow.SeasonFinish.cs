@@ -31,7 +31,7 @@ public sealed partial class GameState
         if (CurrentRecord is null)
             FinishClubSeason();
         var record = CurrentRecord!;
-        ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
+        Squads.ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
@@ -68,7 +68,7 @@ public sealed partial class GameState
         }
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
         // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
-        RecordSeasonStatistics();
+        Statistics.RecordSeasonStatistics();
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, this);
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
         // der Mischung (Datei 0x56448 vor 0x5644E), in der Satzfolge nach den Tauschen von Auf- und Absteigern
@@ -113,12 +113,12 @@ public sealed partial class GameState
             if (lastSeason)
                 continue;
             if (i == 0)
-                EndSquadSeason();
-            TransferMarket.RunPoolTurn(this, i);
+                Squads.EndSquadSeason();
+            Transfers.TransferMarket.RunPoolTurn(this, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
         if ((WorldOnly || Managers.Count == 0) && !lastSeason)
-            EndSquadSeason();
+            Squads.EndSquadSeason();
 
         History.Add(record);
         Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
@@ -209,7 +209,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Saisonwechsel aus der Oberfläche, erster Teil: wie <see cref="StartNextSeason"/>, hält aber bei den ausgelaufenen Verträgen der
-    /// Manager an (<see cref="PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
+    /// Manager an (<see cref="TransferModule.PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
     /// <see cref="ReturnToFirstActiveManager"/> den Rest rechnet.
     /// </summary>
     public void StartNextSeasonWithRenewals()
@@ -218,7 +218,7 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
-        ValidateSeasonSquads();
+        Squads.ValidateSeasonSquads();
         var recordFill = RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.Youth.cs)
 
@@ -242,7 +242,7 @@ public sealed partial class GameState
         ClearSeasonChangeResidue();
         MoveRecordFill(recordFill);
         OnNewSeasonManager();
-        BeginSquadRenewals();
+        Squads.BeginSquadRenewals();
     }
 
     /// <summary>
@@ -257,7 +257,7 @@ public sealed partial class GameState
             return;
         using (Draws.Scope(DrawScopes.SeasonChange))
         {
-            ResolveRenewals();
+            Transfers.ResolveRenewals();
             Phase = SeasonPhase.Running;
             OnNewSeasonTeam();
         }

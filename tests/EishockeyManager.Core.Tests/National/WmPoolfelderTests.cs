@@ -29,7 +29,7 @@ public sealed class WmPoolfelderTests
     }
 
     private static List<(int Index, bool Foreigner, int Caps)> Fields(GameState game) =>
-        game.TransferMarket.Pool.OrderBy(s => s.Index).Select(s => (s.Index, s.Player.IsForeigner, s.Player.Caps)).ToList();
+        game.Transfers.TransferMarket.Pool.OrderBy(s => s.Index).Select(s => (s.Index, s.Player.IsForeigner, s.Player.Caps)).ToList();
 
     private static void AssertRoundTrip(GameState game)
     {
@@ -51,10 +51,10 @@ public sealed class WmPoolfelderTests
             Assert.True(setup.ToggleClubCompetitions());
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
-        Assert.Contains(game.TransferMarket.Pool, s => s.Player.IsForeigner); // sonst prüft die Probe nichts
+        Assert.Contains(game.Transfers.TransferMarket.Pool, s => s.Player.IsForeigner); // sonst prüft die Probe nichts
         AssertRoundTrip(game);
         PlayToNextSeason(game);
-        Assert.Contains(game.TransferMarket.Pool, s => s.Player.IsForeigner && s.Owner == PoolOwner.Free);
+        Assert.Contains(game.Transfers.TransferMarket.Pool, s => s.Player.IsForeigner && s.Owner == PoolOwner.Free);
         AssertRoundTrip(game);
     }
 
@@ -82,8 +82,8 @@ public sealed class WmPoolfelderTests
         var before = Read("verlauf/file80-weltkugel/TAG06.HOK");
         var after = Import(Read("verlauf/file80-weltkugel/TAG07.HOK"));
         Assert.Equal(29, Fields(after).Count(f => f.Caps != 0));
-        var names = Import(before).TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Name);
-        Assert.Equal(21, after.TransferMarket.Pool.Count(s => s.Player.Caps != 0 && s.Player.Name != names[s.Index]));
+        var names = Import(before).Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Name);
+        Assert.Equal(21, after.Transfers.TransferMarket.Pool.Count(s => s.Player.Caps != 0 && s.Player.Name != names[s.Index]));
 
         using var poolNames = TransferMarket.OriginalPoolNames();
         using var slotCounters = TransferMarket.OriginalSlotCounters();
@@ -102,12 +102,12 @@ public sealed class WmPoolfelderTests
     public void Saisonwechsel_FreierPlatzMitManagerverein_BehaeltKennung(bool managerClub)
     {
         var game = Import(Read("FILE77.HOK"));
-        var slot = game.TransferMarket.Pool.Single(s => s.Index == 48);
+        var slot = game.Transfers.TransferMarket.Pool.Single(s => s.Index == 48);
         Assert.Equal(("PODLAHA", PoolOwner.Free, false), (slot.Player.Name, slot.Owner, slot.Player.IsForeigner));
         if (managerClub)
             slot.Club = game.Managers[0].ClubIndex;
         PlayToNextSeason(game);
-        slot = game.TransferMarket.Pool.Single(s => s.Index == 48);
+        slot = game.Transfers.TransferMarket.Pool.Single(s => s.Index == 48);
         if (managerClub)
             Assert.Equal(("PODLAHA", false), (slot.Player.Name, slot.Player.IsForeigner));
         else

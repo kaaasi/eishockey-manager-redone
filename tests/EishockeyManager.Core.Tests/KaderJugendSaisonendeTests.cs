@@ -103,7 +103,7 @@ public class KaderJugendSaisonendeTests
         {
             // Bekannt ist jeder Spieler außerhalb des freien Pools (auch der verliehene HOHENADL, der beim ersten Wechsel zurückkommt,
             // A115); Junioren kommen aus dem freien Pool (0x06D7F).
-            var known = game.AllPlayers.Except(game.TransferMarket.PoolPlayers).ToHashSet();
+            var known = game.Squads.AllPlayers.Except(game.Transfers.TransferMarket.PoolPlayers).ToHashSet();
             TestSeason.PlayRegularSeason(game);
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
@@ -113,19 +113,19 @@ public class KaderJugendSaisonendeTests
                 game.Continue();
             }
             game.StartNextSeasonWithRenewals();
-            foreach (var p in game.PendingRenewals(manager))
+            foreach (var p in game.Transfers.PendingRenewals(manager))
             {
                 if (active)
                 {
                     manager.Money = Math.Max(manager.Money, 100_000_000);
-                    game.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
+                    game.Transfers.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
                         demandFilled: true);
                 }
                 else
-                    game.CancelRenewal(manager, p);
+                    game.Transfers.CancelRenewal(manager, p);
             }
             game.ReturnToFirstActiveManager(); // Rest des Saisonwechsels nach den Verhandlungen
-            Assert.Empty(game.PendingRenewals(manager));
+            Assert.Empty(game.Transfers.PendingRenewals(manager));
             var newcomers = club.Players.Where(p => !known.Contains(p)).ToList();
             if (game.Season <= SeasonEndYouth.LastYearWithout)
                 Assert.Empty(newcomers);

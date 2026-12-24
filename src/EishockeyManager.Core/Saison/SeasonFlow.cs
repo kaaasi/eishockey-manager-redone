@@ -147,7 +147,7 @@ public sealed partial class GameState
         }
         finally
         {
-            runningSteps = null; // MatchEngine.LiveDriver.cs
+            MatchModule.runningSteps = null; // MatchEngine.LiveDriver.cs
         }
         // [ORIGINAL] Nach dem Fenster „Saisonende“ folgt der Saisonwechsel ohne Hauptmenü: Der nächste Zug beginnt erst in der neuen
         // Saison (OpenSeasonTurns), dort zieht 0x44E3F.
@@ -161,7 +161,7 @@ public sealed partial class GameState
     private List<SeasonStep> RunDays()
     {
         var steps = new List<SeasonStep>();
-        runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
+        MatchModule.runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
         if (SkipToWorldCup())
         {
@@ -279,7 +279,7 @@ public sealed partial class GameState
     {
         var youthDone = TakeYouthOfDayDone();
         OnDayManager(day);
-        CleanLineups();
+        Squads.CleanLineups();
         CheckDismissed();
         if (Phase == SeasonPhase.GameOver)
         {

@@ -49,7 +49,7 @@ public sealed class SeasonEndManagerLoopTests
             for (var change = 0; change < 4; change++)
             {
                 HashSet<Player> before = [];
-                using (SeasonEndArrange.Before(g => before = [.. g.Clubs.SelectMany(c => c.Players), .. g.TransferMarket.Listings.Select(l => l.Player)]))
+                using (SeasonEndArrange.Before(g => before = [.. g.Clubs.SelectMany(c => c.Players), .. g.Transfers.TransferMarket.Listings.Select(l => l.Player)]))
                     PlayToSeasonOver(game, active);
                 // Vor der ersten Poolschleife steht die Jugend von Manager 0 schon im Kader, die von Manager 1 noch nicht.
                 var late = game.Clubs[6].Players.Where(p => !before.Contains(p)).ToList();
@@ -81,13 +81,13 @@ public sealed class SeasonEndManagerLoopTests
         var game = TwoManagers(3);
         var club = game.Clubs[5];
         var p = club.Players.First(x => x.Role == PlayerRole.Defender && !x.OnLoan && TransferMarket.CanLeave(club, x));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.Managers[0], p));
-        game.TransferMarket.Unlist(game.TransferMarket.ListingOf(p)!, game);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.Managers[0], p));
+        game.Transfers.TransferMarket.Unlist(game.Transfers.TransferMarket.ListingOf(p)!, game);
         var values = (p.Strain, p.TrendScore, p.TrendControl);
         var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
 
         club.Players.Remove(p);
-        game.TransferMarket.ReturnListedPlayer(game, club, p);
+        game.Transfers.TransferMarket.ReturnListedPlayer(game, club, p);
 
         SquadSlotRules.Roll(twin);
         Assert.Equal(twin.Capture(), game.OriginalRandom.Capture());
@@ -119,7 +119,7 @@ public sealed class SeasonEndManagerLoopTests
                 PlayerFactory.Join(first, p, 3, loan: true, agreement, managerSquad: true);
             }
             else
-                Assert.Equal(TransferResult.Accepted, g.TransferMarket.Offer(g, g.Managers[1], p));
+                Assert.Equal(TransferResult.Accepted, g.Transfers.TransferMarket.Offer(g, g.Managers[1], p));
             announced = first.Players.Where(x => x != p && x.InjuredGames != PlayerInjuries.Permanent && x.Loan is null).ToList();
             foreach (var x in announced.Append(p))
                 (x.ContractYears, x.Notice) = (3, ContractNotice.Retiring);
@@ -148,8 +148,8 @@ public sealed class SeasonEndManagerLoopTests
         using (SeasonEndArrange.Before(g =>
         {
             away = [.. first.Players.Where(p => p.Role == PlayerRole.Forward && p.Loan is null && p.InjuredGames == 0
-                    && g.TransferMarket.PoolIndexOf(p) is > 0 and < 1000 && TransferMarket.CanLeave(first, p))
-                .OrderByDescending(p => g.TransferMarket.PoolIndexOf(p)).Take(3)];
+                    && g.Transfers.TransferMarket.PoolIndexOf(p) is > 0 and < 1000 && TransferMarket.CanLeave(first, p))
+                .OrderByDescending(p => g.Transfers.TransferMarket.PoolIndexOf(p)).Take(3)];
             Assert.Equal(3, away.Count);
             // Der größte Poolplatz als Leihe, die anderen in fallender Folge auf dem Markt: ohne Sortieren kehrten sie umgekehrt zurück.
             var loan = away[0];
@@ -157,7 +157,7 @@ public sealed class SeasonEndManagerLoopTests
             first.RemovePlayer(loan);
             PlayerFactory.Join(second, loan, 3, loan: true, agreement, managerSquad: true);
             foreach (var p in away.Skip(1))
-                Assert.Equal(TransferResult.Accepted, g.TransferMarket.Offer(g, g.Managers[0], p));
+                Assert.Equal(TransferResult.Accepted, g.Transfers.TransferMarket.Offer(g, g.Managers[0], p));
             foreach (var p in away)
                 (p.Age, p.ContractYears, p.Notice) = (25, 3, ContractNotice.None);
         }))
@@ -185,7 +185,7 @@ public sealed class SeasonEndManagerLoopTests
         setup.Managers.Add(new ManagerSetup { Name = "M5", ClubIndex = 5, StartLeague = League.Bundesliga });
         var game = NewGame.Create(database, setup, seed);
         PlayToSeasonOver(game, active: true);
-        var slot = game.TransferMarket.Pool[game.TransferMarket.PoolLayout.LeagueLast - 1];
+        var slot = game.Transfers.TransferMarket.Pool[game.Transfers.TransferMarket.PoolLayout.LeagueLast - 1];
         Assert.Equal((179, PoolOwner.Free), (slot.Index, slot.Owner));
         Assert.NotEqual(5, slot.Club);
 
@@ -193,7 +193,7 @@ public sealed class SeasonEndManagerLoopTests
 
         Assert.NotInRange(slot.Club, NationalTeams.First, NationalTeams.Last);
         Assert.Contains(slot.Player.Name, database.Clubs.Take(NationalTeams.First).SelectMany(c => c.Players).Select(p => p.Name));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     /// <summary>
@@ -212,21 +212,21 @@ public sealed class SeasonEndManagerLoopTests
             var roles = Roles(game);
             // [APPROX] Talente der Kader-KI können Namen schon vorher doppelt tragen (PlayerFactory.TalentName).
             var doubled = Outside(game).GroupBy(p => p.Name, StringComparer.Ordinal).Where(g => g.Count() > 1).SelectMany(g => g)
-                .Concat(Outside(game).Where(p => game.TransferMarket.Pool.Any(s => s.Player != p && s.Player.Name == p.Name)))
+                .Concat(Outside(game).Where(p => game.Transfers.TransferMarket.Pool.Any(s => s.Player != p && s.Player.Name == p.Name)))
                 .ToHashSet<Player>(ReferenceEqualityComparer.Instance);
             game.StartNextSeason();
             Assert.Equal(roles, Roles(game));
-            var pool = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet<Player>(ReferenceEqualityComparer.Instance);
+            var pool = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet<Player>(ReferenceEqualityComparer.Instance);
             var names = pool.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
             var outside = Outside(game).Where(p => !doubled.Contains(p)).ToList();
             Assert.All(outside, p => Assert.DoesNotContain(p.Name, names));
             Assert.Equal(outside.Count, outside.Select(p => p.Name).Distinct(StringComparer.Ordinal).Count());
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
         }
 
         static List<Player> Outside(GameState g) =>
-            [.. g.Clubs.SelectMany(c => c.Players).Concat(g.TransferMarket.FreeAgents)
-                .Where(p => !g.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p)))];
+            [.. g.Clubs.SelectMany(c => c.Players).Concat(g.Transfers.TransferMarket.FreeAgents)
+                .Where(p => !g.Transfers.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p)))];
 
         static List<(int, PlayerRole, int)> Roles(GameState g) =>
             [.. g.Clubs.Where(c => c.Index is not (5 or 6)).SelectMany(c => c.Players.GroupBy(p => p.Role)

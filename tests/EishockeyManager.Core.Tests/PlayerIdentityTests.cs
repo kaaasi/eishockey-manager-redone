@@ -20,11 +20,11 @@ public class PlayerIdentityTests
         Assert.Equal(Enumerable.Range(1, players.Length), players.Select(p => p.Id));
         // Danach die Plätze des Spielerpools in Indexreihenfolge, ohne die Plätze des Managerkaders,
         // deren Spieler schon eine ID aus dem Kader haben (Datei 0x5B0BB–0x5B2BE, Kader im Pool).
-        var own = game.TransferMarket.Pool.Where(s => s.Player.Id > players.Length).ToArray();
-        Assert.Equal(TransferPoolRules.Size - 1 - game.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken), own.Length);
+        var own = game.Transfers.TransferMarket.Pool.Where(s => s.Player.Id > players.Length).ToArray();
+        Assert.Equal(TransferPoolRules.Size - 1 - game.Transfers.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken), own.Length);
         Assert.Equal(Enumerable.Range(players.Length + 1, own.Length), own.Select(s => s.Player.Id));
-        Assert.Equal(players.Length + own.Length + 1, game.NextPlayerId);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Equal(players.Length + own.Length + 1, game.Squads.NextPlayerId);
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     [Fact]
@@ -32,9 +32,9 @@ public class PlayerIdentityTests
     {
         var game = TestGames.Create();
         var player = game.Clubs.SelectMany(c => c.Players).Last();
-        Assert.Same(player, game.FindPlayer(player.Id));
-        Assert.Null(game.FindPlayer(0));
-        Assert.Null(game.FindPlayer(game.NextPlayerId));
+        Assert.Same(player, game.Squads.FindPlayer(player.Id));
+        Assert.Null(game.Squads.FindPlayer(0));
+        Assert.Null(game.Squads.FindPlayer(game.Squads.NextPlayerId));
     }
 
     /// <summary>Gegenprobe: Die Prüfung findet doppelte und fehlende IDs sowie Verweise ins Leere.</summary>
@@ -47,18 +47,18 @@ public class PlayerIdentityTests
 
         var twice = other.Players[0];
         own.Players.Add(twice);
-        Assert.Contains(game.ValidatePlayerIdentity(), m => m.Contains("mehrfach"));
+        Assert.Contains(game.Squads.ValidatePlayerIdentity(), m => m.Contains("mehrfach"));
         own.Players.Remove(twice);
 
         var withoutId = PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1));
         own.Players.Add(withoutId);
-        Assert.Contains(game.ValidatePlayerIdentity(), m => m.Contains("ungültige ID 0"));
+        Assert.Contains(game.Squads.ValidatePlayerIdentity(), m => m.Contains("ungültige ID 0"));
         own.Players.Remove(withoutId);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         var lineupPlayer = own.Lineup.Players.First();
         own.Players.Remove(lineupPlayer);
-        Assert.Contains(game.ValidatePlayerIdentity(), m => m.Contains("gehört nicht zum Kader"));
+        Assert.Contains(game.Squads.ValidatePlayerIdentity(), m => m.Contains("gehört nicht zum Kader"));
     }
 
     /// <summary>Talente (Kader-KI der Computervereine) bekommen neue IDs oberhalb aller bisherigen.</summary>
@@ -66,10 +66,10 @@ public class PlayerIdentityTests
     public void Talent_GetsFreshId()
     {
         var game = TestGames.Create();
-        var before = game.NextPlayerId;
+        var before = game.Squads.NextPlayerId;
         var talent = PlayerFactory.CreateTalent(game, "TALENT", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1));
         Assert.Equal(before, talent.Id);
-        Assert.Equal(before + 1, game.NextPlayerId);
+        Assert.Equal(before + 1, game.Squads.NextPlayerId);
     }
 
     public static TheoryData<bool, int> Probes => new() { { false, 3 }, { true, 3 }, { false, 11 }, { true, 11 } };
@@ -98,14 +98,14 @@ public class PlayerIdentityTests
         RngTwinProbeTests.Run(game, active, Check);
         Assert.True(checks > 100, "zu wenige Prüfungen");
         Assert.True(talents > 0, "keine neuen Spieler in vier Saisons");
-        Assert.NotEmpty(game.RetiredPlayers);
+        Assert.NotEmpty(game.Transfers.RetiredPlayers);
 
         void Check(GameState g)
         {
             checks++;
-            Assert.Empty(g.ValidatePlayerIdentity());
+            Assert.Empty(g.Squads.ValidatePlayerIdentity());
             var fresh = new List<Player>();
-            foreach (var p in g.AllPlayers)
+            foreach (var p in g.Squads.AllPlayers)
             {
                 if (seen.TryGetValue(p.Id, out var known))
                     Assert.Same(known, p); // eine ID gehört immer demselben Spieler

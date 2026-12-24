@@ -24,7 +24,7 @@ public sealed class HokImportGebotTests
     public void A706_OpenBidForListedPlayer_KeepsBidAndMessage()
     {
         var game = Import("A706.HOK");
-        var bid = Assert.Single(game.TransferMarket.Bids);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         Assert.Equal("BURKHARD", bid.Listing.Player.Name);
         Assert.Equal("TEV MIESBACH", bid.Buyer.Name);
         Assert.Same(game.Managers[1], bid.Listing.Seller);

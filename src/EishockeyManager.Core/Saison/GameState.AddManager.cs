@@ -148,7 +148,7 @@ public sealed partial class GameState
 
         SeatAddedSquad(Clubs[clubIndex], setup, random);
         SetWatchMode(Clubs[clubIndex], evict: true, WatchLive); // [ORIGINAL] Datei 0x29C1C vor dem Platztausch
-        TransferMarket.RemoveListingsOfAddedClub(this, Clubs[clubIndex]);
+        Transfers.TransferMarket.RemoveListingsOfAddedClub(this, Clubs[clubIndex]);
 
         // [ORIGINAL] Datei 0x29C3B–0x29CF7 nach Kader und Markt, vor den Startwerten. Ausgeschlossen sind nur die Vereine der
         // Manager mit kleinerer Nummer (Datei 0x29C9B–0x29CC3); ein gewählter Verein einer späteren Zeile kann getroffen werden,
@@ -165,8 +165,8 @@ public sealed partial class GameState
 
         CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
         RenewOffers(manager);
-        PrepareTraining(manager);
-        BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
+        Squads.PrepareTraining(manager);
+        Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();
         club.ReferenceRating = TeamStrength.Rating(club.Lineup);
         WriteLineupTeamValues(club);
@@ -221,7 +221,7 @@ public sealed partial class GameState
         foreach (var old in club.Players.ToList())
             club.RemovePlayer(old);
 
-        var pool = TransferMarket.Pool;
+        var pool = Transfers.TransferMarket.Pool;
         var (g, d, f) = SquadSetup.ManagedSquadSize(Setup.StartLeague);
         foreach (var (role, count, low, high) in new[]
                  {
@@ -241,8 +241,8 @@ public sealed partial class GameState
                 HiddenSkills.Roll(p, random);
                 slot.Club = club.Index;
                 p.Age = TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge);
-                if (p.Id == 0 && NextPlayerId > 1)
-                    AssignPlayerId(p);
+                if (p.Id == 0 && Squads.NextPlayerId > 1)
+                    Squads.AssignPlayerId(p);
                 PlayerFactory.InsertSlot(club, p, managerSquad: true);
                 p.StartClubCounters();
             }
@@ -258,7 +258,7 @@ public sealed partial class GameState
     {
         // dieselbe Schleife wie beim Spielstart (Datei 0x29DA4–0x29EF7); der erste Wurf ist die
         // Kondition (+0x10), der zweite die Technik (+0x11) – vorher vertauscht.
-        RollStartValues(manager, SquadSetup.StartBase(Setup.StartLeague, setup.StartStrength), random);
+        Transfers.RollStartValues(manager, SquadSetup.StartBase(Setup.StartLeague, setup.StartStrength), random);
         club.RenumberPlayers();
         club.Lineup.AutoFill(club.Players);
     }

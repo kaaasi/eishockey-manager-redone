@@ -23,7 +23,7 @@ public class TransferTests
     public void LoanFee_IsAThirdOfThePrice()
     {
         var game = TestGames.Create();
-        var l = game.TransferMarket.Listings[0];
+        var l = game.Transfers.TransferMarket.Listings[0];
         l.Price = 338_000;
         Assert.Equal(112_666, l.LoanFee); // Video: 338.000 DM (K) / 112.666 DM (L)
     }
@@ -33,7 +33,7 @@ public class TransferTests
     {
         // 0x494EF: Die Liste kommt aus dem Spielerpool, nicht aus Kadern; im Mittel 6–7 Plätze (Video 6).
         var game = TestGames.Create();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         Assert.InRange(market.Listings.Count, 1, TransferPoolRules.MarketSlots);
         Assert.All(market.Listings, l =>
         {
@@ -50,15 +50,15 @@ public class TransferTests
         var game = TestGames.Create();
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var listing = game.TransferMarket.Listings[0];
+        var listing = game.Transfers.TransferMarket.Listings[0];
         var from = listing.From;
         var money = manager.Money = 1_000_000;
         var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, offer, loan: false));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: false));
         Assert.Contains(listing.Player, club.Players);
         Assert.DoesNotContain(listing.Player, from.Players);
-        Assert.DoesNotContain(listing, game.TransferMarket.Listings);
+        Assert.DoesNotContain(listing, game.Transfers.TransferMarket.Listings);
         Assert.Equal(money - offer, manager.Money);
         Assert.False(listing.Player.OnLoan);
         Assert.Equal(Contracts.PurchaseYears, listing.Player.ContractYears); // 1 Jahr (0x42CB1)
@@ -70,10 +70,10 @@ public class TransferTests
     {
         var game = TestGames.Create();
         var manager = game.ActiveManager;
-        var listing = game.TransferMarket.Listings[1];
+        var listing = game.Transfers.TransferMarket.Listings[1];
         manager.Money = 1_000_000;
         var offer = listing.LoanFee * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, offer, loan: true));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: true));
         Assert.True(listing.Player.OnLoan);
         Assert.Equal(1_000_000 - offer, manager.Money);
     }
@@ -83,7 +83,7 @@ public class TransferTests
     {
         var game = TestGames.Create();
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var listing = market.Listings[0];
 
         var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
@@ -104,7 +104,7 @@ public class TransferTests
     {
         var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var club = game.Clubs[manager.ClubIndex];
         var forwards = club.Players.Where(p => p.Role == PlayerRole.Forward).ToList();
 
@@ -126,7 +126,7 @@ public class TransferTests
     {
         var game = TestGames.Create();
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         market.Offer(game, manager, player);
@@ -154,9 +154,9 @@ public class TransferTests
         TestSeason.PlayMatchDay(game);
         TestSeason.PlayMatchDay(game);
         Assert.Equal(2, game.PlayedMatchDays);
-        Assert.Equal(2, game.TransferMarket.UpdatedDay);
+        Assert.Equal(2, game.Transfers.TransferMarket.UpdatedDay);
         TestSeason.RunThroughDay(game, game.Day);
-        Assert.Equal(game.PlayedMatchDays, game.TransferMarket.UpdatedDay);
-        Assert.InRange(game.TransferMarket.Listings.Count, 2, TransferMarket.MaxListings);
+        Assert.Equal(game.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
+        Assert.InRange(game.Transfers.TransferMarket.Listings.Count, 2, TransferMarket.MaxListings);
     }
 }

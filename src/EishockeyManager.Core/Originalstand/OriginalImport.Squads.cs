@@ -108,7 +108,7 @@ public sealed partial class GameState
             else
             {
                 player = new Player { Name = name, Role = role };
-                AssignPlayerId(player);
+                Squads.AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
             // Reste +0x16/+0x17 eines Markt-Platzes führt SquadResidue.cs, nicht Angebotsverein und Verletzungsart.

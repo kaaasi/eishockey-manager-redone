@@ -61,7 +61,7 @@ public sealed partial class Club
     }
 
     /// <summary>
-    /// Bereinigung des Tageslaufs (<c>GameState.CleanLineups</c>): Verletzte und Abgänge aus der Aufstellung nehmen; der Verletzte behält
+    /// Bereinigung des Tageslaufs (<c>SquadModule.CleanLineups</c>): Verletzte und Abgänge aus der Aufstellung nehmen; der Verletzte behält
     /// +0x15 (A939, [ORIGINAL] Datei 0x5C50 löscht nur +0x0A).
     /// </summary>
     internal void RemoveUnavailableFromLineup()

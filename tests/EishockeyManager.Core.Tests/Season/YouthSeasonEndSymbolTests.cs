@@ -28,16 +28,16 @@ public class YouthSeasonEndSymbolTests
     private static void NextSeason(GameState game, Manager manager, bool active)
     {
         game.StartNextSeasonWithRenewals();
-        foreach (var p in game.PendingRenewals(manager))
+        foreach (var p in game.Transfers.PendingRenewals(manager))
         {
             if (active)
             {
                 manager.Money = Math.Max(manager.Money, 100_000_000);
-                game.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
+                game.Transfers.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
                     demandFilled: true);
             }
             else
-                game.CancelRenewal(manager, p);
+                game.Transfers.CancelRenewal(manager, p);
         }
         game.ReturnToFirstActiveManager();
     }

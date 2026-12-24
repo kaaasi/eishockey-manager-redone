@@ -13,11 +13,11 @@ public sealed partial class GameState
     /// </summary>
     internal void InitializeManagerSystems()
     {
-        BindLineupOwners(); // A936: „automatisch aufstellen“ je Manager (Squad.AutoLineup.Manager.cs)
+        Squads.BindLineupOwners(); // A936: „automatisch aufstellen“ je Manager (Squad.AutoLineup.Manager.cs)
         // Startgehalt der Kaderplätze der Manager = Wert(Gehalt) (0x29EE4). 
         // Tendenz und +0x19 würfelt der Spielstart schon im Poolaufbau (Datei 0x5B1CD–0x5B245); hier nur noch für Plätze
         // ohne Steuerbyte (Import, „nur Weltkugel“).
-        ApplyStartSalaries();
+        Transfers.ApplyStartSalaries();
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
@@ -28,7 +28,7 @@ public sealed partial class GameState
             CreateFinance(manager);
             if (!s_startDrawsAtOriginalPlace)
                 RenewOffers(manager);
-            PrepareTraining(manager);
+            Squads.PrepareTraining(manager);
         }
 
         // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
@@ -38,7 +38,7 @@ public sealed partial class GameState
         MarkStartWatches();
 
         // automatische Aufstellung der Managervereine beim Spielstart (Datei 0x28165).
-        ApplyAutoLineups();
+        Squads.ApplyAutoLineups();
         // Teamwert der Aufstellung beim Spielstart (Club.ReferenceRating) nach der Neuaufstellung der
         // Managervereine neu schreiben. Das Feld ist Teil des Spielstands, wird aber nicht mehr gelesen (Konzept K3).
         foreach (var club in Clubs)
@@ -96,7 +96,7 @@ public sealed partial class GameState
     private void OpenClubSeasonDay(int day)
     {
         // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“ (0x27D91).
-        ResolveRenewals();
+        Transfers.ResolveRenewals();
 
         // Nach dem 13. April läuft im Original jeder Tag in
         // der WM-Schleife (Datei 0x55570–0x55740, siehe CupsNational.WorldCupLoop.cs) – mit und ohne Bundestrainer: eigener
@@ -153,11 +153,11 @@ public sealed partial class GameState
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
         StartStadiumStatisticsSeason(); // (0x55A86)
-        // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, GameState.EndSquadSeason).
-        CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
-        ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
-        ResetLeaguePenalties(); // Strafminuten der Fair-Play-Tabelle (StatisticsClub.cs, 0x5647A)
-        ResetPowerPlayStatistics(); // Über-/Unterzahl je Manager (StatisticsClub.cs, 0x5588E)
+        // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, SquadModule.EndSquadSeason).
+        Transfers.CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
+        Matches.ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
+        Statistics.ResetLeaguePenalties(); // Strafminuten der Fair-Play-Tabelle (StatisticsClub.cs, 0x5647A)
+        Statistics.ResetPowerPlayStatistics(); // Über-/Unterzahl je Manager (StatisticsClub.cs, 0x5588E)
         // Große Wanderung der Teamwerte (0x56448): (T03/A843/A935) am 29. April in FinishSeason vor der
         // Mischung (SeasonFlow.LeagueSlots.cs, DriftSeasonEnd), nicht mehr hier nach dem Ligawechsel.
     }
@@ -168,7 +168,7 @@ public sealed partial class GameState
     /// </summary>
     partial void OnNewSeasonTeam()
     {
-        TransferMarket.StartSeason(this); // neue Namen im Pool
+        Transfers.TransferMarket.StartSeason(this); // neue Namen im Pool
         // Sommerpause wie im Original berechnet: zwischen Saisonende und erstem Tag
         // (Datei 0x564D2–0x56593) nach dem Saisonende der Kader (0x26F20, Datei 0x5645D) und vor den Werbeangeboten des
         // Saisonbeginns (0x3FB47, Datei 0x56650): je Kalendertag Stadionbau, Tagesabschluss 0x3ED01 und Heilung.
@@ -178,7 +178,7 @@ public sealed partial class GameState
         StartCompetitionSeasons(); // (Cups.GameState.cs)
         // [ORIGINAL] Datei 0x56631 ruft 0x07C7E nach den Wettbewerben und vor Bestenliste und Werbung, auch im Modus „nur
         // Weltkugel“ (Mitschnitt TAG06 → TAG07: 398 Züge an 0x054D9 und 78 in 0x07C7E nach der Auslosung des DEB-Pokals).
-        TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);
+        Transfers.TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);
         StartSponsorSeason();
     }
 }

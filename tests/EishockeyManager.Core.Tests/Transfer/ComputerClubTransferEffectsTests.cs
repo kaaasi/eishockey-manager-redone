@@ -61,7 +61,7 @@ public class ComputerClubTransferEffectsTests
         var game = TestGames.Create();
         MatchEngine.LoadTeamValues(game);
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         market.Offer(game, manager, player);
@@ -98,7 +98,7 @@ public class ComputerClubTransferEffectsTests
         var before = buyer.TeamValues!.Value;
         Assert.True(player.Strength - buyer.Strength >= -4, $"{player.Strength} gegen {buyer.Strength}");
 
-        Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
         AssertStrengthened(before, buyer.TeamValues!.Value, buyer.Strength, player.Strength);
         Assert.NotEqual(before, buyer.TeamValues!.Value);
 
@@ -107,7 +107,7 @@ public class ComputerClubTransferEffectsTests
         var second = club.Players.First(p => p.Role == PlayerRole.Forward);
         var foreignBefore = foreign.TeamValues;
         var state = game.OriginalRandom.Capture();
-        Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, second, foreign, 10_000)));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, second, foreign, 10_000)));
         Assert.Equal(foreignBefore, foreign.TeamValues);
         Assert.Equal(state, game.OriginalRandom.Capture());
     }
@@ -127,7 +127,7 @@ public class ComputerClubTransferEffectsTests
         buyer.TeamValues = null; // Altstand (vor Schema 12)
         var state = game.OriginalRandom.Capture();
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
         Assert.Null(buyer.TeamValues);
         Assert.Equal(state, game.OriginalRandom.Capture());
     }
@@ -147,7 +147,7 @@ public class ComputerClubTransferEffectsTests
             var game = TestGames.Create(seed);
             var manager = game.ActiveManager;
             manager.Money = 100_000_000;
-            var market = game.TransferMarket;
+            var market = game.Transfers.TransferMarket;
             foreach (var listing in market.Listings.Where(l => l.Seller is null && !l.IsFreeAgent && l.LoanFee > 0).ToList())
             {
                 var fee = listing.LoanFee;
@@ -163,7 +163,7 @@ public class ComputerClubTransferEffectsTests
                 var transfers = game.Finance(manager).Book.Current(FinanceCategory.Transfers);
                 var accept = !accepted;
                 if (accept)
-                    game.AcceptSponsorSubsidy(subsidy);
+                    game.Transfers.AcceptSponsorSubsidy(subsidy);
                 var gain = accept ? subsidy.Amount : 0;
                 Assert.Equal(money + gain, manager.Money);
                 Assert.Equal(transfers + gain, game.Finance(manager).Book.Current(FinanceCategory.Transfers));
@@ -187,7 +187,7 @@ public class ComputerClubTransferEffectsTests
             var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
             var (a, b) = (game.Managers[0], game.Managers[1]);
             b.Money = 100_000_000;
-            var market = game.TransferMarket;
+            var market = game.Transfers.TransferMarket;
             var player = game.Clubs[a.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
             Assert.Equal(TransferResult.Accepted, market.Offer(game, a, player));
             var listing = market.ListingOf(player)!;
@@ -218,7 +218,7 @@ public class ComputerClubTransferEffectsTests
         var game = TestGames.Create(21);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var (bought, sold, subsidies) = (0, 0, 0L);
         for (var change = 0; change < 4; change++)
         {
@@ -241,7 +241,7 @@ public class ComputerClubTransferEffectsTests
                         if (subsidy is not null)
                         {
                             var money = manager.Money;
-                            game.AcceptSponsorSubsidy(subsidy);
+                            game.Transfers.AcceptSponsorSubsidy(subsidy);
                             Assert.Equal(money + subsidy.Amount, manager.Money);
                             subsidies += subsidy.Amount;
                         }

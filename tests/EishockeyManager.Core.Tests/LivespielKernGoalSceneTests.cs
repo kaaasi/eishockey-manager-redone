@@ -98,7 +98,7 @@ public sealed class LivespielKernGoalSceneTests
     public void RandomSequence_WithAndWithoutDisplay()
     {
         var plain = Play(liveMode: 0, speed: 70);
-        var row = plain.Game.LiveScoreboard!.Rows[0];
+        var row = plain.Game.Matches.LiveScoreboard!.Rows[0];
         Assert.Empty(row.Scenes);
         Assert.Empty(row.PenaltyReasons);
         // Gleiche Folge wie mit Darstellung 0 bei anderer Geschwindigkeit ab 70.
@@ -106,7 +106,7 @@ public sealed class LivespielKernGoalSceneTests
         Assert.Equal(plain.Next, fast.Next);
 
         var scenes = Play(liveMode: 1, speed: 70);
-        var sceneRow = scenes.Game.LiveScoreboard!.Rows[0];
+        var sceneRow = scenes.Game.Matches.LiveScoreboard!.Rows[0];
         Assert.Equal(sceneRow.ChanceList.Count, sceneRow.Scenes.Count);
         Assert.Equal(sceneRow.ChanceList.Select(c => (c.Minute, c.Side, c.Goal)),
             sceneRow.Scenes.Select(s => (s.Minute, s.Side, s.Goal)));
@@ -114,7 +114,7 @@ public sealed class LivespielKernGoalSceneTests
         Assert.NotEqual(plain.Next, scenes.Next);
 
         var slow = Play(liveMode: 0, speed: 30, seed: 9);
-        var slowRow = slow.Game.LiveScoreboard!.Rows[0];
+        var slowRow = slow.Game.Matches.LiveScoreboard!.Rows[0];
         Assert.Empty(slowRow.Scenes);
         Assert.Equal(slow.Report.Events.Where(e => e.Kind == MatchEventKind.Penalty).Select(e => (e.Minute, e.Side)),
             slowRow.PenaltyReasons.Select(p => (p.Minute, p.Side)));

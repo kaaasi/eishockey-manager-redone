@@ -110,7 +110,7 @@ public sealed partial class GameState
         var club = Clubs[manager.ClubIndex];
         return club.Players.Count
             + Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club))
-            + TransferMarket.OwnListingsOutsideSquad(club).Count();
+            + Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ public sealed partial class GameState
             slot.Owner = PoolOwner.Taken;
             slot.Club = club.Index;
             if (p.Id == 0)
-                AssignPlayerId(p);
+                Squads.AssignPlayerId(p);
         }
         PlayerFactory.ApplyScoutedTalentValues(p, s, random);
         PlayerFactory.Join(club, p, contractYears: Contracts.MinYears, loan: false);
@@ -181,7 +181,7 @@ public sealed partial class GameState
     /// Kaderplätzen in derselben Schleife herunter (Datei 0x274A7, 0x27500, nur im Zug von Manager 0); die der übrigen Manager nicht.
     /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="FinishSeason"/> je Manager nach
     /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen in
-    /// <see cref="EndSquadSeason"/>. Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
+    /// <see cref="SquadModule.EndSquadSeason"/>. Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
     /// </summary>
     /// <param name="manager">Manager, dessen Kader die Jugend bekommt.</param>
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
@@ -210,10 +210,10 @@ public sealed partial class GameState
 
     private PoolSlot? DrawFreePoolSlot(RandomSource random)
     {
-        var pool = TransferMarket.Pool;
+        var pool = Transfers.TransferMarket.Pool;
         if (pool.Count == 0)
             return null;
-        var last = TransferMarket.PoolLayout.LeagueLast;
+        var last = Transfers.TransferMarket.PoolLayout.LeagueLast;
         // A827: [ORIGINAL] Datei 0x06DAE: random(1, 179), bis der Platz frei ist – ohne Grenze. [ABWEICHUNG] Ohne freien Platz
         // zieht das Remake nicht (das Original hinge).
         var free = pool.Where(s => s.Index >= 1 && s.Index <= last).GroupBy(s => s.Index).Select(g => g.First())
@@ -232,7 +232,7 @@ public sealed partial class GameState
         var role = (PlayerRole)TransferRules.Random16(random, 0, 2);
         var name = PlayerFactory.TalentName(Clubs.SelectMany(c => c.Players).ToList(), random);
         var p = new Player { Name = name, Role = role, Talent = TransferRules.Random16(random, 0, 9) };
-        AssignPlayerId(p);
+        Squads.AssignPlayerId(p);
         return p;
     }
 }

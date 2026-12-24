@@ -13,7 +13,7 @@ public static partial class MatchEngine
         TransferMarket.IsNationalTeam(club) ? game.NationFieldTactics(club.Index) : club.Tactics;
 }
 
-public sealed partial class GameState
+public sealed partial class MatchModule
 {
     /// <summary>
     /// Spielabrechnung 0x544C0 für Satz 5, vor den Minuten. [ORIGINAL] Dieselbe Managerrunde wie bei den Vereinen (Datei
@@ -25,19 +25,19 @@ public sealed partial class GameState
     /// </summary>
     private void PrepareNationalGate(Club home, Club away, MatchCompetition competition)
     {
-        if (NationalCoach is not { } coach || (home.Index != coach.Nation && away.Index != coach.Nation))
+        if (_game.NationalCoach is not { } coach || (home.Index != coach.Nation && away.Index != coach.Nation))
             return;
         var atHome = home.Index == coach.Nation;
         if (atHome)
-            _ = Spectators(Clubs[home.Index], Clubs[away.Index], NoStadium(), PlayedMatchDays + 1, OriginalRandom,
-                GateImportance(competition), Managers[coach.Manager].Level);
+            _ = _game.Spectators(_game.Clubs[home.Index], _game.Clubs[away.Index], NoStadium(), _game.PlayedMatchDays + 1, _game.OriginalRandom,
+                GateImportance(competition), _game.Managers[coach.Manager].Level);
         foreach (var member in coach.Squad)
-            if (TransferRules.Random16(OriginalRandom, 0, 4) == 0)
+            if (TransferRules.Random16(_game.OriginalRandom, 0, 4) == 0)
                 member.Player.PlayedLine = coach.Formation.FindSlot(member.Player) is { } slot
                     ? slot.Role == Formats.PlayerRole.Goalkeeper ? 1 : slot.Block + 1
                     : 0;
         if (atHome)
-            SquadSetup.Between(OriginalRandom, 0, 4 * 30 + 15); // Sitz- und Stehplätze 0: kein Abzug von 30
+            SquadSetup.Between(_game.OriginalRandom, 0, 4 * 30 + 15); // Sitz- und Stehplätze 0: kein Abzug von 30
     }
 
     /// <summary>Kein Stadion: Stufen, Plätze und Eintritt 0 wie im Managersatz 5.</summary>
@@ -52,11 +52,11 @@ public sealed partial class GameState
     /// Import: Felder vom letzten Länderspiel in den Vereinssätzen der Länder (Sätze 52–63), gelesen wie bei den Vereinen
     /// (<c>ApplyTeamValues</c>). Nach <c>ApplyNationalSquad</c>, weil die Taktik Deutschlands beim Bundestrainer liegt.
     /// </summary>
-    private void ApplyNationFields(Formats.OriginalSaveGame save, int[] clubOf)
+    internal void ApplyNationFields(Formats.OriginalSaveGame save, int[] clubOf)
     {
         var records = save.Block("far:9657");
         for (var slot = NationalTeams.First; slot <= NationalTeams.Last; slot++)
-            NationFieldTactics(clubOf[slot]).ImportMatchFields(
+            _game.NationFieldTactics(clubOf[slot]).ImportMatchFields(
                 records.AsSpan(slot * Formats.OriginalSaveGame.ClubRecordLength, Formats.OriginalSaveGame.ClubRecordLength));
     }
 }

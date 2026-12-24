@@ -28,7 +28,7 @@ public class RoleValuePoolTests
     public void PoolBuild_RoleValuesRolledPerSlot(int seed)
     {
         var game = Game(seed);
-        var pool = game.TransferMarket.Pool;
+        var pool = game.Transfers.TransferMarket.Pool;
         Assert.Equal(TransferPoolRules.Size - 1, pool.Count);
         foreach (var slot in pool)
         {
@@ -121,11 +121,11 @@ public class RoleValuePoolTests
     public void FourSeasonChanges_RoleValueStaysWithSlot(bool active)
     {
         var game = OriginalExportTests.NewGameForExport(ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 3);
-        var before = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.RoleValue);
-        var players = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+        var before = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.RoleValue);
+        var players = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
         RngTwinProbeTests.Run(game, active);
-        Assert.Equal(before, game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.RoleValue));
-        Assert.Contains(game.TransferMarket.Pool, s => !ReferenceEquals(players[s.Index], s.Player)); // Plätze wechselten den Spieler
+        Assert.Equal(before, game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.RoleValue));
+        Assert.Contains(game.Transfers.TransferMarket.Pool, s => !ReferenceEquals(players[s.Index], s.Player)); // Plätze wechselten den Spieler
     }
 
     /// <summary>K11: Der Export schreibt Pool +0x18 aus dem Feld (vorher 0/30/70 je Art).</summary>
@@ -136,7 +136,7 @@ public class RoleValuePoolTests
         var game = OriginalExportTests.NewGameForExport(ClubDatabase.Parse(raw));
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var defenders = new HashSet<int>();
-        foreach (var slot in game.TransferMarket.Pool)
+        foreach (var slot in game.Transfers.TransferMarket.Pool)
         {
             var value = OriginalImport.PoolEntry(exported, slot.Index)[0x18];
             Assert.Equal(slot.Player.RoleValue, value);
@@ -166,7 +166,7 @@ public class RoleValuePoolTests
     {
         var game = Game(7);
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
-        Assert.Equal(game.TransferMarket.Pool.Select(s => s.Player.RoleValue), loaded.TransferMarket.Pool.Select(s => s.Player.RoleValue));
+        Assert.Equal(game.Transfers.TransferMarket.Pool.Select(s => s.Player.RoleValue), loaded.Transfers.TransferMarket.Pool.Select(s => s.Player.RoleValue));
     }
 
     /// <summary>Würfe nach Vorgabe (wie <c>k13_platzwahl.py</c>); prüft die Grenzen random(a, b).</summary>

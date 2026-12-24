@@ -33,7 +33,7 @@ public enum SeasonEvent
     CupWinner,
     EuropeanCupWinner,
 
-    // Einzelprämien des Saisonendes (Datei 0x27184–0x2725D), siehe GameState.SinglePremiumEvents.
+    // Einzelprämien des Saisonendes (Datei 0x27184–0x2725D), siehe StatisticsModule.SinglePremiumEvents.
     /// <summary>Bester Torhüter der eigenen Liga im Kader (Symbol 12).</summary>
     BestGoalie,
 

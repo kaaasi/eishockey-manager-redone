@@ -24,7 +24,7 @@ public sealed class HokImportEwigeTabelleTests
     public void File85_EternalTable_FromTableRecords()
     {
         var game = Import("FILE85.HOK");
-        var table = game.EternalTable;
+        var table = game.Statistics.EternalTable;
         Assert.Equal(42, table.Count);
         string Row(int i) => $"{game.Clubs[table[i].Club].Name} {table[i].Points} {table[i].Championships}/{table[i].CupWins}/{table[i].EuropeanCupWins}";
         Assert.Equal("ESV KAUFBEUREN 100 1/1/0", Row(0));
@@ -42,7 +42,7 @@ public sealed class HokImportEwigeTabelleTests
     public void File85_ManagerBalance_FromManagerRecord()
     {
         var game = Import("FILE85.HOK");
-        var (home, away) = game.ManagerBalance(1);
+        var (home, away) = game.Statistics.ManagerBalance(1);
         var total = home.Plus(away);
         Assert.Equal((74, 14, 229, 103, 35, 5, 4),
             (total.PointsPlus, total.PointsMinus, total.GoalsFor, total.GoalsAgainst, total.Wins, total.Losses, total.Draws));
@@ -87,10 +87,10 @@ public sealed class HokImportEwigeTabelleTests
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE85.HOK")));
         var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
-        var h = Assert.Single(game.ManagerHistory(1));
+        var h = Assert.Single(game.Statistics.ManagerHistory(1));
         Assert.Equal((1993, League.ZweiteLiga, 1, LeagueOutcome.Rank, CupOutcome.NotParticipating, CupOutcome.NotParticipating),
             (h.Season, h.League, h.Rank, h.LeagueOutcome, h.Deb, h.Europe));
-        var first = Assert.Single(game.ManagerHistory(0));
+        var first = Assert.Single(game.Statistics.ManagerHistory(0));
         Assert.Equal((League.Bundesliga, 12, CupOutcome.Eliminated, 2), (first.League, first.Rank, first.Deb, first.DebRound));
 
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));

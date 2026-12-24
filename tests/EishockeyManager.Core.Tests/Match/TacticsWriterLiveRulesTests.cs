@@ -65,7 +65,7 @@ public class TacticsWriterLiveRulesTests
         t.SetAttack(0, ScoreSituation.Base, 5);
         t.RecordMatchFields(33, 2);
 
-        game.OnTacticsLeft(own);
+        game.Squads.OnTacticsLeft(own);
 
         Assert.Equal((60, 2), (t.MatchEffort, t.MatchAttack));
         var team = MatchEngine.LiveTeamOf(game, own, opponent, managed: true, managerMatch: true);
@@ -86,7 +86,7 @@ public class TacticsWriterLiveRulesTests
         t.EffortMode = TacticMode.Auto;
         t.RecordMatchFields(33, 4);
 
-        game.OnTacticsLeft(own);
+        game.Squads.OnTacticsLeft(own);
 
         var expected = t.ShownEffort(0, ScoreSituation.Base) + t.ShownEffort(0, ScoreSituation.Tied);
         Assert.Equal((expected, 4), (t.MatchEffort, t.MatchAttack));
@@ -99,7 +99,7 @@ public class TacticsWriterLiveRulesTests
         var (game, _, opponent) = ManagedPair();
         opponent.Tactics.RecordMatchFields(33, 4);
 
-        game.OnTacticsLeft(opponent);
+        game.Squads.OnTacticsLeft(opponent);
 
         Assert.Equal((33, 4), (opponent.Tactics.MatchEffort, opponent.Tactics.MatchAttack));
     }
@@ -174,7 +174,7 @@ public class TacticsWriterLiveRulesTests
         var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         MatchEngine.PlayWithEvents(game, game.Clubs[home], game.Clubs[away], MatchCompetition.League, knockOut: false,
             OriginalRandom.FromSeed(3));
-        var row = game.LiveScoreboard!.RowOf(managed)!;
+        var row = game.Matches.LiveScoreboard!.RowOf(managed)!;
         var side = home == managed ? 0 : 1;
         var own = row.ChanceList.Where(c => c.Side == side && c.Minute <= 60).ToList();
         Assert.Contains(own, c => !c.Goal);

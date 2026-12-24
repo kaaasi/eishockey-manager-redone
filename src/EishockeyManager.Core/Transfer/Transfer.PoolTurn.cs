@@ -7,7 +7,7 @@ public sealed partial class TransferMarket
 {
     /// <summary>
     /// Saisonwechsel des Pools. [ORIGINAL] Saisonende 0x274A7: Alter +0x14 aller Poolplätze + 1; danach Laufbahnende und
-    /// Neuanlage im selben Platz (<see cref="GameState.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
+    /// Neuanlage im selben Platz (<see cref="TransferModule.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
     /// (Originaltreue; Verjüngung beim Umbenennen ist als Erweiterung nach v1.0 vorgemerkt,
     /// <c>docs/anforderungen/zusatzfunktionen.md</c>); Datei 0x56467/0x56470: neue Namen der freien Plätze (Art 0, dann Art 1).
     /// [REMAKE] Vergebene Plätze, deren Spieler nicht mehr in einem Managerkader steht, bekommen einen neuen Spieler mit den
@@ -55,15 +55,15 @@ public sealed partial class TransferMarket
     /// Zweite Poolschleife des Saisonendes im Zug eines Managers. [ORIGINAL] Laufbahnende und Neuanlage im Poolplatz (Datei
     /// 0x2787A). A945: Die Schleife über die Plätze 1–199 (Datei 0x2769E–0x279EA) liegt in der Managerschleife von 0x26F20 (Datei
     /// 0x26FB0–0x279FA, bis [0x386], auch Entlassene) und läuft nach Prämien und Jugend jedes Managers, beim ersten auch nach der
-    /// ersten Poolschleife (<see cref="GameState.EndSquadSeason"/>); im Modus „nur Weltkugel“ gar nicht. Zufallsfolge in Poolfolge
+    /// ersten Poolschleife (<see cref="SquadModule.EndSquadSeason"/>); im Modus „nur Weltkugel“ gar nicht. Zufallsfolge in Poolfolge
     /// (A100). A1050: auch die Plätze mit Kaderplatz des Managers am Zug (Wurf, Sportinvalide, Ruhestand bei Vertragsende;
-    /// <see cref="GameState.RenewAgedPoolPlayer"/>).
+    /// <see cref="TransferModule.RenewAgedPoolPlayer"/>).
     /// </summary>
     /// <param name="turn">Manager am Zug (DGROUP 0xA70E), Index in <see cref="GameState.Managers"/>.</param>
     internal void RunPoolTurn(GameState game, int turn)
     {
         foreach (var slot in _pool)
-            game.RenewAgedPoolPlayer(slot, turn);
+            game.Transfers.RenewAgedPoolPlayer(slot, turn);
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public sealed partial class TransferMarket
     /// <summary>Spieler eines vergebenen Platzes ist nirgends mehr im Spiel (Vertragsende im Managerkader).</summary>
     private bool IsLost(GameState game, Player player) =>
         !game.Clubs.Any(c => c.Players.Contains(player)) && !_freeAgents.Any(l => ReferenceEquals(l.Player, player))
-        && !game.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
+        && !game.Transfers.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
         && !_listings.Any(l => ReferenceEquals(l.Player, player));
 
     /// <summary>
@@ -197,7 +197,7 @@ public sealed partial class TransferMarket
             // an allen 72 Originalständen (gesichert wird aus dem Hauptmenü). Belegt ist die Gleichheit damit für den Managerzug nach
             // dem Hauptmenü und beim Spielstart (0x5B0CF); Aufrufe aus anderen Abläufen sind nicht geprüft.
             p.MonthlySalary = Math.Max(Contracts.MinSalary,
-                game.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
+                game.Squads.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
             slot.Owner = PoolOwner.Market;
             InsertListing(new TransferListing
             {

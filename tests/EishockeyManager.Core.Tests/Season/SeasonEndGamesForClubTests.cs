@@ -62,7 +62,7 @@ public class SeasonEndGamesForClubTests
         var games = p.SeasonGames(CompetitionSlot.League); // A135: +0x1C zählt nur die Liga
         Assert.True(games > 10, $"zu wenige Spiele: {games}");
         game.StartNextSeasonWithRenewals();
-        Assert.True(GameState.IsRenewalPending(p));
+        Assert.True(TransferModule.IsRenewalPending(p));
         Assert.Equal(0, p.Games); // Saisonspiele (+0x06) zurückgesetzt
         Assert.Equal(games, p.GamesForClub);
         var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Salary, OriginalRandom.FromSeed(0));
@@ -72,7 +72,7 @@ public class SeasonEndGamesForClubTests
         Assert.True(ValueAtSeasonEnd(game, manager, club, p, 400, PlayerValueKind.Salary, OriginalRandom.FromSeed(0)) > without,
             "Spiele müssen den Wert erhöhen");
         Assert.Equal(Math.Max(Contracts.MinSalary, value * (147 - p.Age) / 100 / 3), p.MonthlySalary);
-        Assert.Equal(value, game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level));
+        Assert.Equal(value, game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level));
     }
 
     /// <summary>[ORIGINAL] Datei 0x27DE3–0x27E1C: Ablöse = Wert(Preis) / 2 mit denselben Zählern.</summary>
@@ -88,7 +88,7 @@ public class SeasonEndGamesForClubTests
         Assert.Equal(games, p.GamesForClub);
         // Der Preis zieht nur bei einem Angebot Zufall (0x49E1B); hier ohne Angebot.
         var value = ValueAtSeasonEnd(game, manager, club, p, games, PlayerValueKind.Price, OriginalRandom.FromSeed(0));
-        var outcome = game.CancelRenewal(manager, p)!;
+        var outcome = game.Transfers.CancelRenewal(manager, p)!;
         Assert.False(outcome.Stays);
         Assert.Equal((long)(value / 2) / 3, outcome.Compensation);
     }

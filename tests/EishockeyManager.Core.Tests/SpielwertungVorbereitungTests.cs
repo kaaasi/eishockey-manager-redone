@@ -64,8 +64,8 @@ public class SpielwertungVorbereitungTests
         Assert.Equal(state, game.OriginalRandom.Capture()); // vorbereitet: die Abrechnung zieht nicht mehr
         Assert.Equal((long)spectators * game.Finance(m0).Stadium.TicketPrice, m0.Money - money0);
         Assert.Equal(-GameState.ShortHandedPenalty, m1.Money - money1);
-        Assert.Equal(game.GateCounts.Prepared, game.GateCounts.Settled);
-        Assert.Equal(0, game.UnsettledGates);
+        Assert.Equal(game.Matches.GateCounts.Prepared, game.Matches.GateCounts.Settled);
+        Assert.Equal(0, game.Matches.UnsettledGates);
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public class SpielwertungVorbereitungTests
         Assert.Equal(state, game.OriginalRandom.Capture());
         Assert.Equal(-GameState.ShortHandedPenalty, m0.Money - money0);
         Assert.Equal(0, m1.Money - money1);
-        Assert.Equal(0, game.UnsettledGates);
+        Assert.Equal(0, game.Matches.UnsettledGates);
     }
 
     /// <summary>

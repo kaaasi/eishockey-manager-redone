@@ -28,15 +28,15 @@ public class CoachCandidatesTests
     {
         var game = GameModeTests.Create(3, true, true, 2);
         game.AppointNationalCoach(game.Managers[0]);
-        var last = game.TransferMarket.PoolLayout.LeagueLast;
-        var expected = game.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last && !s.Player.IsForeigner)
+        var last = game.Transfers.TransferMarket.PoolLayout.LeagueLast;
+        var expected = game.Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last && !s.Player.IsForeigner)
             .OrderBy(s => s.Index).Select(s => s.Player).ToList();
         var candidates = game.NationalCandidates();
         Assert.Equal(expected, candidates.Select(c => c.Player).Take(expected.Count));
         Assert.All(candidates, c => Assert.False(c.Player.IsForeigner));
         // Computerkader ohne Poolplatz stehen nicht zur Wahl.
         var computer = game.Clubs.Where(c => c.League is not null && game.Managers.All(m => m.ClubIndex != c.Index))
-            .SelectMany(c => c.Players).First(p => !p.IsForeigner && game.TransferMarket.Pool.All(s => s.Player != p));
+            .SelectMany(c => c.Players).First(p => !p.IsForeigner && game.Transfers.TransferMarket.Pool.All(s => s.Player != p));
         Assert.DoesNotContain(candidates, c => c.Player == computer);
     }
 
@@ -106,7 +106,7 @@ public class CoachCandidatesTests
             Assert.Equal(0, m.Player.Goals);
             Assert.True(m.Player.Id > 0 && m.Player.Id != m.Source.Id);
         });
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         // Freundschaftsspiele mit großem Bonus (teurer Gegner, zu Hause): Werte des Platzes steigen, die des Spielers nicht.
         game.NationalAccount = 10_000_000;
@@ -185,7 +185,7 @@ public class CoachCandidatesTests
         Assert.Contains(kuenast.Source, game.Clubs[game.Managers[0].ClubIndex].Players);
         Assert.Equal((82, 80, 53), (kuenast.Source.Condition, kuenast.Source.Technique, kuenast.Source.Form));
         Assert.Equal((79, 81, 53), (kuenast.Player.Condition, kuenast.Player.Technique, kuenast.Player.Form));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
         var saved = SaveGame.Save(game);
         Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
     }
@@ -231,7 +231,7 @@ public class CoachCandidatesTests
                     members = coach.Squad.ToList();
                     nominated++;
                     Assert.All(members, m => Assert.NotSame(m.Source, m.Player));
-                    Assert.Empty(game.ValidatePlayerIdentity());
+                    Assert.Empty(game.Squads.ValidatePlayerIdentity());
                     var saved = SaveGame.Save(game);
                     game = SaveGame.Load(saved).Game!;
                     Assert.Equal(saved, SaveGame.Save(game));
@@ -245,7 +245,7 @@ public class CoachCandidatesTests
             {
                 game.StartNextSeason();
                 Assert.Null(game.NationalCoach);
-                Assert.Empty(game.ValidatePlayerIdentity());
+                Assert.Empty(game.Squads.ValidatePlayerIdentity());
             }
         }
         Assert.True(nominated >= (!flag ? 5 : active ? 1 : 0), $"nur {nominated} Saisons mit WM-Kader");

@@ -23,7 +23,7 @@ public class StrengthBalanceFaceScreenTests
     [InlineData("ssssnnnn", 2)]
     [InlineData("nnnnnsss", 1)]
     [InlineData("ssssssss", 3)]
-    public void FormMood_LikeOriginal(string marks, int mood) => Assert.Equal(mood, GameState.FormMood(Form(marks)));
+    public void FormMood_LikeOriginal(string marks, int mood) => Assert.Equal(mood, SquadModule.FormMood(Form(marks)));
 
     /// <summary>
     /// Bilanzzeichen eines Vereins = seine Ligaspiele der Saison, das jüngste zuletzt (0x50283 schiebt nur bei Code 7); der
@@ -60,7 +60,7 @@ public class StrengthBalanceFaceScreenTests
         for (var n = 0; n < rows.Count; n++)
         {
             var club = rows[n].Club.Index;
-            var form = game.TeamForm(club);
+            var form = game.Squads.TeamForm(club);
             var games = game.Results.Where(r => r.Involves(club)).ToList();
             Assert.Equal(Math.Min(8, games.Count), form.Count(c => c != 0));
             var last = games[^1];
@@ -70,7 +70,7 @@ public class StrengthBalanceFaceScreenTests
             for (var i = 0; i < 8; i++)
                 if (form[i] != 0)
                     Assert.True(IsFace(StrengthScreen.MarksX + 8 * i, y, StrengthScreen.Mood(form[i])), $"Zeile {n}, Zeichen {i}");
-            var mood = GameState.FormMood(form);
+            var mood = SquadModule.FormMood(form);
             moods.Add(mood);
             Assert.True(IsFace(240, y, StrengthScreen.Mood(mood)), $"Zeile {n}, Gesicht");
         }

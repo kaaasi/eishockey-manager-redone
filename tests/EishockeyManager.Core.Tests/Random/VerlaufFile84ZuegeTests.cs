@@ -81,16 +81,16 @@ public sealed class VerlaufFile84ZuegeTests
         game.StartNextSeasonWithRenewals();
         var renewals = 0;
         foreach (var manager in game.Managers)
-            foreach (var p in game.PendingRenewals(manager))
+            foreach (var p in game.Transfers.PendingRenewals(manager))
             {
                 renewals++; // „Mach ich!“ wie im Mitschnitt (protokoll.txt): die Vorgaben des Fensters, ohne Zug
-                Assert.True(game.NegotiateRenewal(manager, p, 1, p.MonthlySalary, insured: false, demandFilled: true)!.Value.Outcome.Stays, p.Name);
+                Assert.True(game.Transfers.NegotiateRenewal(manager, p, 1, p.MonthlySalary, insured: false, demandFilled: true)!.Value.Outcome.Stays, p.Name);
             }
         Assert.True(renewals > 0);
         game.ReturnToFirstActiveManager();
 
         // Computerkader ziehen aus einer eigenen Quelle und haben kein Gegenstück.
-        var remake = log.Entries.Where(e => !e.Scope.Contains(GameState.ComputerSquadScope))
+        var remake = log.Entries.Where(e => !e.Scope.Contains(TransferModule.ComputerSquadScope))
             .Select(e => (e.Source, e.Low, e.High, e.Value)).ToList();
         Assert.Equal(-1, BoersentagJeManagerTests.FirstDeviation(original, remake, DrawSource.Rand));
         Assert.Equal(-1, BoersentagJeManagerTests.FirstDeviation(original, remake, DrawSource.LRandom));

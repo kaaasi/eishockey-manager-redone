@@ -53,7 +53,7 @@ public sealed class LiveSession
     public HashSet<(int Day, MatchCompetition Competition)> LiveDays { get; } = [];
 
     /// <summary>
-    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="GameState.StepsSoFar"/>, Kopie beim Halt); ohne Halt leer.
+    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="MatchModule.StepsSoFar"/>, Kopie beim Halt); ohne Halt leer.
     /// </summary>
     public IReadOnlyList<SeasonStep> StepsBeforeDay => _run.StepsBeforeDay;
 
@@ -101,7 +101,7 @@ public sealed class LiveSession
             if (match.Row is not null && !_shown.Contains(match))
                 _shown.Add(match);
         }
-        var board = game.LiveScoreboard;
+        var board = game.Matches.LiveScoreboard;
         if (!ReferenceEquals(board, _noticeBoard))
             _noticesTaken = 0;
         _noticeBoard = board;

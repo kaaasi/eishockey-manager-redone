@@ -27,7 +27,7 @@ public class InsuranceNegotiationLockTests
     public void Negotiate_InsuranceOn_PremiumIsHalfSalaryValue_AndLocked()
     {
         var (game, manager, club, p) = Setup();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level);
         var offer = Contracts.InsuranceOffer(game, manager, p);
         Assert.Equal(Math.Max(1, value / 6), offer);
         Assert.Equal(offer, Contracts.InsuranceOffer(game, manager, p)); // rein
@@ -85,20 +85,20 @@ public class InsuranceNegotiationLockTests
     public void PayInsurance_FourOrSixtyTimesPremium()
     {
         var (game, manager, _, p) = Setup();
-        Assert.Equal(0, game.PayInsurance(manager, p, careerEnd: false));
+        Assert.Equal(0, game.Transfers.PayInsurance(manager, p, careerEnd: false));
 
         p.InsurancePremium = 250;
         var money = manager.Money;
         var book = game.Finance(manager).Book;
         var before = book.Current(FinanceCategory.Versicherung);
-        Assert.Equal(1_000, game.PayInsurance(manager, p, careerEnd: false));
+        Assert.Equal(1_000, game.Transfers.PayInsurance(manager, p, careerEnd: false));
         Assert.Equal(money + 1_000, manager.Money);
         Assert.Equal(before + 1_000, book.Current(FinanceCategory.Versicherung));
         Assert.Equal([p.Name + " ist verletzt.", "Ein Fall für die Versicherung: Sie zahlt Ihnen 1.000 DM"],
-            GameState.InsuranceMessage(p, 1_000, careerEnd: false));
+            TransferModule.InsuranceMessage(p, 1_000, careerEnd: false));
 
-        Assert.Equal(15_000, game.PayInsurance(manager, p, careerEnd: true));
-        Assert.Equal(p.Name + " ist invalide.", GameState.InsuranceMessage(p, 15_000, careerEnd: true)[0]);
+        Assert.Equal(15_000, game.Transfers.PayInsurance(manager, p, careerEnd: true));
+        Assert.Equal(p.Name + " ist invalide.", TransferModule.InsuranceMessage(p, 15_000, careerEnd: true)[0]);
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public class InsuranceNegotiationLockTests
                     Assert.True(candidate.InsuranceLocked);
                 }
                 if (active && day % 30 == 0 && club.Players.FirstOrDefault(p => p.Insured) is { } insured)
-                    paid += game.PayInsurance(manager, insured, careerEnd: false);
+                    paid += game.Transfers.PayInsurance(manager, insured, careerEnd: false);
                 Assert.All(club.Players, p => Assert.InRange(p.NegotiationLock, 0, 18));
                 game.Continue();
             }

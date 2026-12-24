@@ -82,7 +82,7 @@ public sealed partial class GameState
             var slot = player.CopyForNationalSlot();
             ApplySlot(slot, s, e, clubOf, club: null);
             slot.PoolForm = null;
-            AssignPlayerId(slot);
+            Squads.AssignPlayerId(slot);
             coach.Add(player, club, slot);
             player = slot;
             lines.Add((player, s[0x15] & 0x0F, (s[0x15] & 0x80) != 0, s[0x0A] != 0));

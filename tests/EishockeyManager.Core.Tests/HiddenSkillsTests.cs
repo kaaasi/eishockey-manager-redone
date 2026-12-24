@@ -77,8 +77,8 @@ public class HiddenSkillsTests
     public void MarketListing_UsesDrawnValues()
     {
         var game = TestGames.Create(3);
-        game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(11));
-        var market = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market).Select(s => s.Player).ToList();
+        game.Transfers.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(11));
+        var market = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market).Select(s => s.Player).ToList();
         Assert.NotEmpty(market);
         Assert.All(market, p =>
         {

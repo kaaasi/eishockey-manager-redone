@@ -48,11 +48,11 @@ public static partial class SaveGame
         {
             using var document = JsonDocument.Parse(root.ToJsonString(), new JsonDocumentOptions { MaxDepth = 1024 });
             var game = new Reader(document.RootElement).Read();
-            game.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
+            game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
             game.CreateFinance(); // Finanzdaten fehlen nur in Ständen, die vor dem ersten Zugriff gesichert wurden; ohne Zufall
             if (!game.HasStocks)
                 return Fail("Der Spielstand ist beschädigt: Die Börse fehlt.");
-            var problems = game.ValidatePlayerIdentity();
+            var problems = game.Squads.ValidatePlayerIdentity();
             if (problems.Count > 0)
                 return Fail("Der Spielstand ist beschädigt: " + problems[0]);
             return new SaveLoadResult(game, null);
@@ -125,7 +125,7 @@ public static partial class SaveGame
         /// <summary>Probe für <see cref="CoverageProbe"/>: liest die Felder eines einzelnen Objekts.</summary>
         public void ReadProbe(object target, Type type) => Body(target, type, root, TypeName(type));
 
-        private static T Shell<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+        private static T Shell<T>() => (T)SaveGame.Shell(typeof(T));
 
         private JsonElement Property(JsonElement element, string name) =>
             element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
@@ -156,7 +156,7 @@ public static partial class SaveGame
                 if (!expected.TryGetValue(property.Name, out var field))
                     throw Error($"Unbekanntes Feld {property.Name} in {TypeName(type)}.");
                 _path.Push(property.Name);
-                field.SetValue(target, ReadValue(property.Value, field.FieldType, Nullability(field)));
+                field.SetValue(GameModule.Holder(target, field), ReadValue(property.Value, field.FieldType, Nullability(field)));
                 _path.Pop();
                 count++;
             }

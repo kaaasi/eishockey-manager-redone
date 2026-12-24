@@ -16,7 +16,7 @@ public class TransferViewButtonsScreenTests
         var d = FlowTests.CreateDriver(seed: 1994);
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         // A380: Mindestbesetzung greift beim Aufsetzen; sechs Verteidiger erlauben zwei Markt-Plätze.

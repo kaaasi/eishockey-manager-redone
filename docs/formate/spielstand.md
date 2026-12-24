@@ -71,6 +71,9 @@ des Schemas.
 - **Felder:** alle Instanzfelder (auch `private`, auch geerbte aus Core/Formats), nach Name sortiert. Rückfelder
   automatischer Eigenschaften heißen wie die Eigenschaft (`Age`), andere Felder wie im Code (`_eternal`).
   Beim Laden muss jedes Feld vorhanden und keines unbekannt sein – sonst Meldung „beschädigt“.
+- **Module:** Der Spielstand kennt die Modulklassen des Kerns (`GameModule`, z. B. `game.Transfers`) nicht: ihre Felder stehen flach neben
+  denen des Rahmens unter `spiel`, im Schema als `GameState.<Feld>`. Feldnamen müssen deshalb über alle Module eindeutig sein
+  (`SaveGame.Fields` bricht sonst ab); ein Feld zwischen Modulen umzuziehen ändert das Format nicht.
 - **Werte:** Zahlen als JSON-Zahl; `double`/`float`/`decimal` als Zeichenkette (`"R"`, invariant, verlustfrei);
   Aufzählungen als Name; `null` für leere Verweise. Beim Laden ist `null` nur erlaubt, wo Feld bzw. Sammlungselement
   laut Nullable-Annotation leer sein darf (`Club?`, `List<Player?>`); sonst Meldung „… darf nicht leer sein“ (#79).

@@ -153,7 +153,7 @@ public sealed partial class GameState
     /// </summary>
     internal void MarkShortHandedClubs()
     {
-        ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
+        Matches.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in Clubs)
             club.ForfeitsMatch = false;
         foreach (var manager in ActiveManagers)
@@ -200,7 +200,7 @@ public sealed partial class GameState
     /// </summary>
     internal void SettleMatchGate(int home, int away, int tableMatchDay, int importance, bool leagueMatch)
     {
-        if (SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
+        if (Matches.SettlePreparedGate(home, away, tableMatchDay, importance, leagueMatch)) // Zuschauer vor dem Spiel (MatchGate.cs)
             return;
         foreach (var manager in Managers)
         {
@@ -212,7 +212,7 @@ public sealed partial class GameState
                     return;
                 }
                 var spectators = Spectators(Clubs[home], Clubs[away], Finance(manager).Stadium, tableMatchDay, OriginalRandom, importance, manager.Level);
-                BookGate(manager, spectators, away, leagueMatch);
+                Matches.BookGate(manager, spectators, away, leagueMatch);
             }
             if (manager.ClubIndex == away && !manager.Dismissed && IsShortHanded(Clubs[away]))
             {
@@ -222,7 +222,7 @@ public sealed partial class GameState
         }
     }
 
-    private void PenalizeShortHanded(Manager manager)
+    internal void PenalizeShortHanded(Manager manager)
     {
         NotifyUndated(manager, ShortHandedMessage); // [ORIGINAL] 0x4BCCC zieht nicht (kein Datumswurf)
         Book(manager, FinanceCategory.Strafen, -ShortHandedPenalty);

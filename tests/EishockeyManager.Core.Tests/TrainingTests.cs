@@ -176,7 +176,7 @@ public class TrainingTests
     {
         var game = TestGames.Create();
         var manager = game.ActiveManager;
-        var plan = game.PrepareTraining(manager);
+        var plan = game.Squads.PrepareTraining(manager);
         Assert.Equal(0, plan.PriceTier); // Verein 2 spielt in der 1. Liga
         plan[1, 0] = TrainingKind.Special;
         // Trainingskosten stehen im Finanzbuch (Kontostand ändert sich auch durch andere Buchungen)
@@ -188,7 +188,7 @@ public class TrainingTests
 
         TestSeason.PlayMatchDay(game);
         TestSeason.PlayMatchDay(game);
-        var days = Enumerable.Range(1, game.TrainedUntil.Day).Count(GameState.IsTrainingDay);
+        var days = Enumerable.Range(1, game.Squads.TrainedUntil.Day).Count(SquadModule.IsTrainingDay);
         Assert.True(days > 0);
         Assert.Equal(-days * plan.CostPerTrainingDay, Training());
     }

@@ -220,7 +220,7 @@ public class OriginalDialogCallersTests
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         var game = d.Host.View.Game;
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var index = market.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
         var listing = market.Listings[index];
         manager.Money = 50_000_000;

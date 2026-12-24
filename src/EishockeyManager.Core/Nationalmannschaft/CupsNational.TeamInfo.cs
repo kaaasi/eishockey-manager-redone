@@ -183,7 +183,7 @@ public sealed partial class GameState
         if (kind != NationalMatchKind.WorldCupGroup)
             return;
         TeamRecords.Enter(_teamRecords, _teamRecordOpponents, home, away, hg, ag);
-        CountSeries(Clubs[home], Clubs[away], hg, ag);
+        StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag);
         ShiftForm(home, hg, ag);
         ShiftForm(away, ag, hg);
     }

@@ -132,7 +132,7 @@ public class SummerBreakCountersTests
         game.StartNextSeason();
 
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(valliere));
-        Assert.Contains(valliere, game.TransferMarket.FreeAgents);
+        Assert.Contains(valliere, game.Transfers.TransferMarket.FreeAgents);
         Assert.False(valliere.OnLoan);
         Assert.Null(valliere.Loan);
         // Ablöse nur für KJELLBERG (Wert(Preis) / 2, Datei 0x27DE3; Original 155.500 DM, Remake mit eigenem Zufall ≈ 158.000 DM).

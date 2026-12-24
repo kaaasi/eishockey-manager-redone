@@ -66,7 +66,7 @@ public sealed class LiveRun : ILiveMatchDriver
     public IReadOnlyList<SeasonStep>? Steps { get; private set; }
 
     /// <summary>
-    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="GameState.StepsSoFar"/>, Kopie beim Halt);
+    /// Schritte von <see cref="GameState.Continue"/> vor dem wartenden Halt (<see cref="MatchModule.StepsSoFar"/>, Kopie beim Halt);
     /// ohne Halt leer.
     /// </summary>
     public IReadOnlyList<SeasonStep> StepsBeforeDay { get; private set; } = [];
@@ -176,7 +176,7 @@ public sealed class LiveRun : ILiveMatchDriver
 
     void ILiveMatchDriver.Run(LiveMatchDay day)
     {
-        StepsBeforeDay = [.. GameState.StepsSoFar]; // Thread des Spielkerns
+        StepsBeforeDay = [.. MatchModule.StepsSoFar]; // Thread des Spielkerns
         Day = day;
         _onHalt?.Invoke(day);
         _toUi.Release();

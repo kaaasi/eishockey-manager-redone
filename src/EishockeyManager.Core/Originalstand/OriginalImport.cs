@@ -235,7 +235,7 @@ public sealed partial class GameState
             return;
         DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (ManagerResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
-            TransferMarket.ListChangeTurn(this);
+            Transfers.TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
         var halt = events switch
         {
@@ -347,7 +347,7 @@ public sealed partial class GameState
         };
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
-        game.AssignStartPlayerIds();
+        game.Squads.AssignStartPlayerIds();
         s_startMix = startMix;
         try
         {
@@ -473,7 +473,7 @@ public sealed partial class GameState
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
-        ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
+        Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)

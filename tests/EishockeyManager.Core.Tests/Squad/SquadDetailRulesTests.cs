@@ -21,7 +21,7 @@ public class SquadDetailRulesTests
         var club = game.Clubs.First(c => c.Index < MatchEngine.FirstForeignClub
             && !game.Managers.Any(m => m.ClubIndex == c.Index) && c.Players.Count(p => p.Role == PlayerRole.Goalkeeper) >= 2);
         var goalies = club.Players.Where(p => p.Role == PlayerRole.Goalkeeper).ToList();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var inPool = goalies.OrderBy(p => PoolIndex(market, p)).ToList();
         // Der Aufgestellte (hier: ein anderer als der erste im Pool) darf nicht bevorzugt werden.
         var other = goalies.First(p => !ReferenceEquals(p, inPool[0]));
@@ -193,7 +193,7 @@ public class SquadDetailRulesTests
         var replacements = record.PromotedInto[League.Oberliga].Where(c => game.Clubs[c].StoredTableRank == 0 && !record.LeftOberliga.Contains(c)).ToList();
         var newcomers = replacements.Where(c => c >= 36).ToList();
         Assert.NotEmpty(newcomers); // Nachrücker aus den Vereinen ohne Liga (Plätze 36–41)
-        Assert.All(newcomers, c => Assert.Equal(15, game.Eternal(c).Points));
+        Assert.All(newcomers, c => Assert.Equal(15, game.Statistics.Eternal(c).Points));
     }
 
     private static SponsorContract Contract(AdSlotKind kind, int sponsor, int[] boards, bool cancellable = false, int monthsLeft = 6) => new()

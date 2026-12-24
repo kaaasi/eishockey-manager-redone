@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 /// der abgelaufenen Saison, wandern mit dem Vereinssatz (0x36169) und werden erst danach gelöscht (Datei 0x5647A–0x56497);
 /// Nachrücker aus den ligalosen Vereinen haben 0. Prämie, wenn der Erste der Verein des Managers ist (Datei 0x2A29D).
 /// Topscorer und Torhüter (Datei 0x5576B, vor dem Austausch) bleiben bei der alten Liga.
-/// Die Sortierung entspricht <see cref="FairPlayTable"/> (StatisticsClub.cs); die Anzeige der Tabelle zwischen
+/// Die Sortierung entspricht <see cref="StatisticsModule.FairPlayTable"/> (StatisticsClub.cs); die Anzeige der Tabelle zwischen
 /// 29. April und Saisonstart (im Original schon die neue Liga mit 0 Minuten) ist im Remake nicht erreichbar – der Bildschirm
 /// „Saisonende“ führt direkt in die neue Saison.
 /// </remarks>
@@ -54,10 +54,10 @@ public sealed partial class GameState
 
     /// <summary>
     /// Kennungen bester Torhüter und Topscorer eines Managers in der Liga seines Vereins (alte Liga), am 29. April vor jeder Jugend
-    /// am Saisonende berechnet (<see cref="SinglePremiumEvents"/> ohne Fair-Play; [ORIGINAL] 0x25E30 je Manager, Datei 0x5576E).
+    /// am Saisonende berechnet (<see cref="StatisticsModule.SinglePremiumEvents"/> ohne Fair-Play; [ORIGINAL] 0x25E30 je Manager, Datei 0x5576E).
     /// </summary>
     private IReadOnlyList<SeasonEvent> RankingPremiumEvents(Manager manager) =>
-        SinglePremiumEvents(manager, Clubs[manager.ClubIndex].League ?? League.Oberliga)
+        Statistics.SinglePremiumEvents(manager, Clubs[manager.ClubIndex].League ?? League.Oberliga)
             .Where(e => e != SeasonEvent.FairPlay).ToList();
 
     /// <summary>

@@ -126,7 +126,7 @@ public class PlayerAnnouncementsTests
         SeasonHelper.PlaySeason(game);
         game.StartNextSeason();
         Assert.DoesNotContain(p, club.Players);
-        Assert.Contains(p, game.RetiredPlayers);
+        Assert.Contains(p, game.Transfers.RetiredPlayers);
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public class PlayerAnnouncementsTests
         Assert.InRange(offered.Count, 3, expiring.Count - 3);
         // Wer sich nicht gemeldet hat, geht in die Verhandlung am Saisonende (0x27D05).
         game.StartNextSeasonWithRenewals();
-        Assert.All(expiring.Except(offered).Where(club.Players.Contains), p => Assert.True(GameState.IsRenewalPending(p), p.Name));
+        Assert.All(expiring.Except(offered).Where(club.Players.Contains), p => Assert.True(TransferModule.IsRenewalPending(p), p.Name));
     }
 
     /// <summary>

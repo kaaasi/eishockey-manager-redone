@@ -79,7 +79,7 @@ public static class Contracts
 
     /// <summary>
     /// Gehalt bei Spielbeginn für Kaderplätze der Computervereine: die Forderung des Spielers. Kaderplätze der Manager bekommen
-    /// danach <see cref="ValueSalary"/> (<see cref="GameState.ApplyStartSalaries"/>).
+    /// danach <see cref="ValueSalary"/> (<see cref="TransferModule.ApplyStartSalaries"/>).
     /// </summary>
     public static int BaseSalary(Player p, RandomSource random) => Demand(p);
 
@@ -118,7 +118,7 @@ public static class Contracts
     {
         var club = game.Clubs[manager.ClubIndex];
         if (purchase?.NewSlot is not { } start)
-            return game.SalaryValueOf(p, club, manager.Level);
+            return game.Squads.SalaryValueOf(p, club, manager.Level);
         var inputs = PlayerValue.NewSlotInputs(p, start, club, manager.Level);
         return PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
@@ -136,7 +136,7 @@ public static class Contracts
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
-        long thirds = game.SalaryValueOf(p, club, manager.Level);
+        long thirds = game.Squads.SalaryValueOf(p, club, manager.Level);
         thirds = thirds * TransferRules.Random16(random, LoanSalaryMinPercent, LoanSalaryMaxPercent) / 100;
         return (int)Math.Max(MinSalary, thirds / 3);
     }
@@ -158,7 +158,7 @@ public static class Contracts
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
         var noDraw = new OriginalRandom();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, noDraw, manager.Level) / 3;
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, noDraw, manager.Level) / 3;
         if (noDraw.Capture() != new OriginalRandomState(1, 0))
             throw new InvalidOperationException("Der Startpreis nach 0x118:0x70 Art 0 zieht keinen Zufall.");
         return value;
@@ -232,7 +232,7 @@ public static class Contracts
             return NegotiationResult.Loaned;
         if (p.Notice == ContractNotice.Retiring)
             return NegotiationResult.Retiring;
-        if (p.Notice == ContractNotice.Refused || p.NegotiationLock > 0 && !game.AfterSeasonEnd)
+        if (p.Notice == ContractNotice.Refused || p.NegotiationLock > 0 && !game.Transfers.AfterSeasonEnd)
             return NegotiationResult.NotWilling;
         return null;
     }
@@ -275,8 +275,8 @@ public static class Contracts
         // Torhüter/Abwehr/Sturm, Kauf nach Spielerart einsortiert Datei 0x42D55 (Stürmer hinten FILE07), Verkauf rückt
         // auf FILE26 Datei 0x425B6, Saisonwechsel unverändert FILE22/FILE23: Platz 3 = DOLL p23 in beiden).
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
-        return ContractRules.DemandThirds(value, game.ContractTurnFactor, game.ContractSeasonRemaining, years,
-            game.AfterSeasonEnd, age, currentSalaryThirds);
+        return ContractRules.DemandThirds(value, game.Transfers.ContractTurnFactor, game.Transfers.ContractSeasonRemaining, years,
+            game.Transfers.AfterSeasonEnd, age, currentSalaryThirds);
     }
 
     /// <summary>
@@ -341,7 +341,7 @@ public static class Contracts
         // auf jedem Level sofort in den Kaderplatz; „Mach' ich!“ vergleicht danach mit diesen Werten (0x4ABD1–0x4AC75).
         // [ORIGINAL] 0x4AD3E→0x4AD54: Bei Ablehnung und Abbruch stellt das Original die beim Öffnen gesicherten Werte zurück
         // (0x4A239–0x4A25F) – das Remake ändert den Spieler dann gar nicht.
-        if (game.AfterSeasonEnd && years != 0)
+        if (game.Transfers.AfterSeasonEnd && years != 0)
             (current, currentSalaryThirds) =
                 (years, ComputedDemandThirds(game, manager, p, years, currentSalaryThirds, purchase));
         var result = Decide(game, manager, p, current, currentSalaryThirds, years, fieldThirds, demandFilled, purchase);
@@ -355,7 +355,7 @@ public static class Contracts
     /// </summary>
     /// <remarks>[ORIGINAL] Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf (Datei 0x0767A–0x076E3, Transfer.Squads.cs); das Angebot gilt nur, solange
     /// der Spieler im letzten Vertragsjahr ist. Am Saisonende (Laufzeit 0, Angebot 1 Jahr) ist es das Angebot +0x18 = 101 des
-    /// Originals (Datei 0x27D15, <see cref="GameState.IsRenewalPending"/>).</remarks>
+    /// Originals (Datei 0x27D15, <see cref="TransferModule.IsRenewalPending"/>).</remarks>
     public static int CurrentYears(Player p) =>
         p.Notice == ContractNotice.Offered && p.ContractYears <= 1 ? p.NoticeYears : p.ContractYears;
 
@@ -374,8 +374,8 @@ public static class Contracts
         if (accept)
             return NegotiationResult.Accepted;
         var value = SalaryThirds(game, manager, p, purchase);
-        return ContractRules.Accepts(current, currentSalaryThirds, y, s, value, game.ContractSeasonRemaining,
-            game.AfterSeasonEnd, p.Age, game.OriginalRandom)
+        return ContractRules.Accepts(current, currentSalaryThirds, y, s, value, game.Transfers.ContractSeasonRemaining,
+            game.Transfers.AfterSeasonEnd, p.Age, game.OriginalRandom)
             ? NegotiationResult.Accepted
             : NegotiationResult.NotInterested;
     }
