@@ -126,7 +126,7 @@ public sealed partial class SeasonModule
     }
 
     /// <summary>Auf- und Absteiger einer Aufstiegsrunde in den Saisonrückblick eintragen (ersetzt frühere Einträge der Gruppe).</summary>
-    internal void RecordRelegationGroup(SeasonRecord record, RelegationGroup group, IReadOnlyList<int> places)
+    private void RecordRelegationGroup(SeasonRecord record, RelegationGroup group, IReadOnlyList<int> places)
     {
         var (promoted, relegated) = RelegationExchange(places, c => _game.Clubs[c].League == group.Upper);
         record.PromotedInto[group.Upper].Clear();

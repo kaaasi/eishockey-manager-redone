@@ -54,7 +54,7 @@ public sealed partial class GameState
     /// von KÖLNER EC; die Grundeinnahme des April-Abschlusses (0x3E657) liest sie (Pflichtprobe EXPORT84, <c>export84_2</c>).
     /// [APPROX] Die Rücksetzungen Datei 0x550A0–0x55202 stecken schon im HOK und werden nicht wiederholt.
     /// </summary>
-    internal void ReopenMarkerDayAfterLoad(int offset)
+    private void ReopenMarkerDayAfterLoad(int offset)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(offset, 1);
         var day = CurrentDay;
@@ -86,7 +86,7 @@ public sealed partial class GameState
     /// Stand des HOK: Zähler und Finanztag so, wie sie gesichert sind (Versatz − 1, kein eigener Abschluss). Ein nach dem Laden eines
     /// Markierungstag-Stands gesicherter Stand (FILE84, FILE84B: Versatz 2) trägt Zähler 218 und Datum 15.04. auch ohne erneutes Laden.
     /// </summary>
-    internal void KeepSavedLoadOffset(int offset)
+    private void KeepSavedLoadOffset(int offset)
     {
         LoadCounterOffset = Math.Max(0, offset - 1);
         Finances.KeepSavedFinanceDay(FinanceTarget(CurrentDay));

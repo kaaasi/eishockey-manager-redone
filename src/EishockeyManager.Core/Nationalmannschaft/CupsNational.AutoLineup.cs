@@ -110,7 +110,7 @@ public sealed partial class NationalModule
     /// [ORIGINAL] DGROUP 0x380 zwischen zwei Ämtern: Die Bytes sind global und überdauern den Saisonwechsel (kein Schreiber dort,
     /// siehe <see cref="NationalCoach"/>); der neue Bundestrainer übernimmt den Stand.
     /// </summary>
-    internal bool _nationalAutoLineupSaved = true;
+    private bool _nationalAutoLineupSaved = true;
 
     /// <summary>Zuganfang des Bundestrainers (Modus 4: <see cref="PassNationalTurn"/>; „nur Weltkugel“: Zuganfang von Manager 0).</summary>
     internal void BeginNationalCoachTurn()

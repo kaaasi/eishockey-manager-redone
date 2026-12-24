@@ -50,5 +50,5 @@ public sealed partial class NationalModule
         Array.Copy(_nationalPowerPlayResidue, coach.PowerPlayCounts, _nationalPowerPlayResidue.Length);
 
     /// <summary>Import: Zähler des Satzes 5 aus dem Spielstand (für das laufende und jedes spätere Amt).</summary>
-    internal void SetNationalPowerPlayResidue(ReadOnlySpan<int> counts) => counts.CopyTo(_nationalPowerPlayResidue);
+    private void SetNationalPowerPlayResidue(ReadOnlySpan<int> counts) => counts.CopyTo(_nationalPowerPlayResidue);
 }

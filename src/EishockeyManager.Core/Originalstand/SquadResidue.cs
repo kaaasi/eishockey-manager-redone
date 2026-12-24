@@ -187,7 +187,7 @@ public sealed partial class SquadModule
     }
 
     /// <summary>Byte <paramref name="offset"/> des Poolsatzes <paramref name="index"/> im importierten Stand, ohne Import 0.</summary>
-    internal byte KeptPoolByte(int index, int offset) => _poolResidueKept ? _poolResidue[index, offset] : (byte)0;
+    private byte KeptPoolByte(int index, int offset) => _poolResidueKept ? _poolResidue[index, offset] : (byte)0;
 
     /// <summary>Export: Reste in die geschriebenen Poolsätze eintragen (nach Namen und Werten, siehe Klasse).</summary>
     internal void WritePoolResidue(Span<byte> pool)

@@ -379,7 +379,7 @@ public sealed partial class WorldCup : ISeasonCompetition
 public sealed partial class NationalModule
 {
     /// <summary>Abschlussreihenfolge (Vereinsindizes, Platz 1 zuerst) jeder bisherigen WM, älteste zuerst.</summary>
-    internal readonly List<int[]> _worldCupRankings = [];
+    private readonly List<int[]> _worldCupRankings = [];
 
     /// <summary>Abschlussreihenfolgen aller bisherigen Weltmeisterschaften, älteste zuerst.</summary>
     public IReadOnlyList<IReadOnlyList<int>> WorldCupRankings => _worldCupRankings;

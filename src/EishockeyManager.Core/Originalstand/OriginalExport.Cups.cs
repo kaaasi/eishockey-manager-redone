@@ -10,7 +10,7 @@ public sealed partial class CompetitionModule
     internal int InitialDebCupWinner => _game.Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
 
     /// <summary>DEB-Pokalrunde des Vereins (1-basiert, Runde der letzten Paarung; 1 ohne Pokal) für Managersatz +0xE6 [APPROX].</summary>
-    internal int DebCupRoundOf(int club)
+    private int DebCupRoundOf(int club)
     {
         if (DebCup is not { } cup)
             return 1;

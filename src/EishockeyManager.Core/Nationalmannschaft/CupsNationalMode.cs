@@ -66,7 +66,7 @@ public sealed partial class NationalModule
     public bool NationalCoachMenu => WorldOnly || _nationalTurn;
 
     /// <summary>Zug „Manager 5“ im Modus 4, siehe <see cref="PassNationalTurn"/>.</summary>
-    internal bool _nationalTurn;
+    private bool _nationalTurn;
 
     /// <summary>
     /// Modus 4: Ist gerade der Bundestrainer am Zug? [ORIGINAL] Datei 0x55587–0x555D6: Hat das Nationalteam einen

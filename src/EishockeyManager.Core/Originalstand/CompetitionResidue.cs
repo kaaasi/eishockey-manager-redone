@@ -37,7 +37,7 @@ public sealed partial class CompetitionModule
     /// Gruppen am Saisonwechsel in jedem Modus neu (TAG06 → TAG07: 5CFB +0x00–0x27, CFFC +0x8, CED8 +0x90). Sie ersetzen die Reste des
     /// importierten Stands; ohne Import gibt es keine.
     /// </summary>
-    internal void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
+    private void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
     {
         if (_groupResidue is null)
             return;

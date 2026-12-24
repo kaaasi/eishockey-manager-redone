@@ -55,10 +55,10 @@ public sealed partial class NationalModule
     /// <summary>Freundschaftsspiel auf Platz <paramref name="index"/> der Felder ohne laufendes Amt (null = Platz nie belegt).</summary>
     internal FriendlyMatch? FriendlyResidue(int index) => _friendlyResidue[index];
 
-    internal void SetFriendlyResidue(int index, FriendlyMatch? match) => _friendlyResidue[index] = match;
+    private void SetFriendlyResidue(int index, FriendlyMatch? match) => _friendlyResidue[index] = match;
 
     /// <summary>[ORIGINAL] Amtsende: die Spiele des Bundestrainers bleiben auf ihren Plätzen stehen (siehe Klasse).</summary>
-    internal void KeepFriendlyResidue(NationalCoach coach)
+    private void KeepFriendlyResidue(NationalCoach coach)
     {
         for (var i = 0; i < coach.Friendlies.Count && i < _friendlyResidue.Length; i++)
             _friendlyResidue[i] = coach.Friendlies[i];

@@ -77,9 +77,9 @@ public sealed record ManagerSeasonHistory(
 /// </remarks>
 public sealed partial class StatisticsModule
 {
-    internal readonly Dictionary<int, EternalEntry> _eternal = [];
-    internal readonly Dictionary<int, (MatchBalance Home, MatchBalance Away)> _managerBalance = [];
-    internal readonly Dictionary<int, List<ManagerSeasonHistory>> _managerHistory = [];
+    private readonly Dictionary<int, EternalEntry> _eternal = [];
+    private readonly Dictionary<int, (MatchBalance Home, MatchBalance Away)> _managerBalance = [];
+    private readonly Dictionary<int, List<ManagerSeasonHistory>> _managerHistory = [];
 
     /// <summary>Saison, für die die Statistik zuletzt fortgeschrieben wurde (Schutz gegen doppelte Buchung).</summary>
     public int StatisticsRecordedSeason { get; private set; } = -1;
