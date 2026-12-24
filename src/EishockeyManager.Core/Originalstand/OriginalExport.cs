@@ -219,7 +219,7 @@ public sealed partial class GameState
         WriteOriginalRest(w, slotOf);
         Cups.WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
         Cups.WriteCupsAndPostseason(w, slotOf);
-        WriteNational(w, slotOf);
+        National.WriteNational(w, slotOf);
         Finances.WriteMessages(w);
         WriteInterpretedFields(w, slotOf); // (unten)
         Squads.WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
@@ -306,7 +306,7 @@ public sealed partial class GameState
         // Originalständen (Bericht §3; FILE73–FILE75: zwei Manager, Spieler1 am Zug → 0); vorher
         // Managerzahl − 1.
         w.Block("0386")[0] = (byte)Managers.Count;
-        w.Block("A70E")[0] = (byte)(IsNationalTurnInExport ? OriginalImport.NationalRecord : CurrentManager);
+        w.Block("A70E")[0] = (byte)(National.IsNationalTurnInExport ? OriginalImport.NationalRecord : CurrentManager);
         w.Block("A70D")[0] = w.Block("A70E")[0];
     }
 
@@ -377,6 +377,6 @@ public sealed partial class GameState
             OriginalExport.Write32(w.Block("02BC"), 0, Managers[0].Training.PriceIndex);
         else
             OriginalExport.Write32(w.Block("02BC"), 0, 100);
-        WriteTeamTables(w, slotOf);
+        National.WriteTeamTables(w, slotOf);
     }
 }

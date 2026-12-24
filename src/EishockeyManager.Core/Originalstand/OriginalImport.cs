@@ -378,7 +378,7 @@ public sealed partial class GameState
         KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (Highscore.cs)
         Cups.KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
         Squads.KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (SquadResidue.cs)
-        KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
+        National.KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
         for (var m = 0; m < Managers.Count; m++)
@@ -391,7 +391,7 @@ public sealed partial class GameState
         }
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         var pool = Transfers.ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
-        ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
+        National.ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         Finances.ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         Finances.KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)

@@ -34,9 +34,9 @@ public sealed partial class GameState
             Finances.ApplyTalentSearch(manager, record);
             manager.SetNewMessage(save.Block("5A50")[m] != 0);
         }
-        ApplyNationalAccount(records);
+        National.ApplyNationalAccount(records);
         Finances.ApplyStocks(save);
-        ApplyTeamTables(save, clubOf);
+        National.ApplyTeamTables(save, clubOf);
         Statistics.ApplyEternalStatistics(save, clubOf);
         ApplyWatches(save, clubOf);
     }
@@ -72,11 +72,11 @@ public sealed partial class GameState
     private void ApplyInterpretedFields(OriginalSaveGame save, int[] clubOf)
     {
         Cups.ApplyShownRows(save, clubOf);
-        ApplyWorldCupOptionSaved(save);
+        National.ApplyWorldCupOptionSaved(save);
         Cups.ApplyDebCupRunnerUp(save, clubOf);
         Squads.ApplyTacticsBlocks(save);
         Finances.ApplyDayRunMonth(save);
-        ApplyFriendlyRow(save, clubOf);
+        National.ApplyFriendlyRow(save, clubOf);
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)

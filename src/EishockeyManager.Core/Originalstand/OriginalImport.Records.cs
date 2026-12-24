@@ -22,7 +22,7 @@ public static partial class OriginalImport
     public const int TableRecordLength = 0x50;
 }
 
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Sätze der Vereine und Länder 0–63 (Satzplatz → Vereinsindex nach Regel 1): laufende Serien DGROUP 0xB57B + 0x15 · Satz,
@@ -31,22 +31,22 @@ public sealed partial class GameState
     /// Platzfelder 0x828B + 0x50 · Satz (Halbbytes, Feld i im Byte i / 2, gerades i unten; FILE03 gegen Tabelle 0x5CCB).
     /// [APPROX] Sätze, deren Verein im Remake keinen Index unter 64 hat, entfallen (nicht beobachtet).
     /// </summary>
-    private void ApplyTeamTables(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyTeamTables(OriginalSaveGame save, int[] clubOf)
     {
         var block = save.Block("AB7B");
         var table = save.Block("8257");
         int? Team(int slot) => slot < clubOf.Length && clubOf[slot] < OriginalImport.TeamSlots ? clubOf[slot] : null;
 
-        Array.Fill(National._headToHead, NationalModule.HeadToHeadEmpty);
+        Array.Fill(_headToHead, NationalModule.HeadToHeadEmpty);
         // Gegner der Rekorde ohne Wert: Füllwert des Spielstarts (Feld unten).
         _recordOpponentFill = block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).ToArray();
-        Array.Clear(National._teamRecords);
-        Array.Clear(National._teamRecordOpponents);
+        Array.Clear(_teamRecords);
+        Array.Clear(_teamRecordOpponents);
         for (var slot = 0; slot < OriginalImport.TeamSlots; slot++)
         {
             if (Team(slot) is not { } club)
                 continue;
-            var target = Clubs[club];
+            var target = _game.Clubs[club];
             StatisticsModule.ApplySeries(target, block, slot);
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
@@ -54,17 +54,17 @@ public sealed partial class GameState
                 if (word == 0)
                     continue;
                 var i = TeamRecords.Index(club, (TeamRecordKind)kind);
-                National._teamRecords[i] = word;
-                National._teamRecordOpponents[i] = Team(block[OriginalImport.RecordOpponentOffset + 8 * slot + kind]) ?? 0;
+                _teamRecords[i] = word;
+                _teamRecordOpponents[i] = Team(block[OriginalImport.RecordOpponentOffset + 8 * slot + kind]) ?? 0;
             }
             for (var m = 0; m < OriginalImport.HeadToHeadManagers; m++)
                 for (var n = 0; n < NationalModule.HeadToHeadLength; n++)
-                    National._headToHead[(m * TeamRecords.Teams + club) * NationalModule.HeadToHeadLength + n] =
+                    _headToHead[(m * TeamRecords.Teams + club) * NationalModule.HeadToHeadLength + n] =
                         block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n];
 
             StatisticsModule.ApplyTableFields(target, table, slot);
         }
-        Statistics.ApplySeriesRecords(block);
+        _game.Statistics.ApplySeriesRecords(block);
     }
 
     // Gegner der Vereinsrekorde ohne Wert (DGROUP 0xBB0F + 8 · Satz + Art, Block AB7B +0xF94).

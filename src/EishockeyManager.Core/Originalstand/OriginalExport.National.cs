@@ -2,16 +2,16 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Nationalkader (Kaderplätze Satz 5), Bundestrainer (Satz 5 +0x14 Land, +0xEB Manager), Nationalteam 0x6AC, Taktik des Satzes 5,
     /// Freundschaftsspiele 0xD0C1 ff., „automatisch aufstellen“ 0x37F/0x380. Umkehrung von <c>ApplyNationalSquad</c>.
     /// [APPROX] Nominierte ohne Poolplatz (Spieler der Computervereine) führt das Original nicht einzeln; sie entfallen.
     /// </summary>
-    private void WriteNational(OriginalSaveWriter w, int[] slotOf)
+    internal void WriteNational(OriginalSaveWriter w, int[] slotOf)
     {
-        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
+        var nation = NationalCoach?.Nation ?? NationalTeams.Germany;
         w.Block("06AC")[0] = (byte)slotOf[nation];
         // [ORIGINAL] DGROUP 0x26C: Kosten eines Auswärtsspiels je Nationalteam in Satzfolge 52–63 (Drittel-DM; FILE01).
         foreach (var team in Enumerable.Range(NationalTeams.First, WorldCup.Teams))
@@ -19,10 +19,10 @@ public sealed partial class GameState
                 OriginalExport.Thirds(NationalCoach.FriendlyCost(team, home: false)));
         var rec = w.Block("965B");
         var national = OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength;
-        var tactics = National.NationalCoach?.Tactics ?? National._vacantNationalTactics;
+        var tactics = NationalCoach?.Tactics ?? _vacantNationalTactics;
         if (tactics is not null)
             SquadModule.WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
-        w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(National._nationalAutoLineupSaved ? 1 : 0);
+        w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(_nationalAutoLineupSaved ? 1 : 0);
         w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
         // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (NationalTeamResidue.cs); das laufende Amt überschreibt sie.
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
@@ -30,13 +30,13 @@ public sealed partial class GameState
                 WriteFriendly(w, slotOf, i, old);
         // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (CupsNational.ManagerRecord.cs).
         for (var kind = 0; kind < PowerPlay.Count; kind++)
-            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, National.NationalPowerPlayCounts[kind]);
-        if (National.NationalCoach is not { } coach)
+            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, NationalPowerPlayCounts[kind]);
+        if (NationalCoach is not { } coach)
             return;
         rec[national + 0x14] = (byte)slotOf[coach.Nation];
         // [ORIGINAL] Satz 5 +0x00: Name des Bundestrainers (FILE11, FILE18–FILE21, FILE47–FILE49A).
-        if (coach.Manager < Managers.Count)
-            OriginalSaveWriter.Name(Managers[coach.Manager].Name).CopyTo(rec, national);
+        if (coach.Manager < _game.Managers.Count)
+            OriginalSaveWriter.Name(_game.Managers[coach.Manager].Name).CopyTo(rec, national);
         rec[national + 0xEB] = (byte)coach.Manager;
         w.Block("0375")[2 * OriginalImport.NationalRecord] = (byte)(coach.AutoLineupEnabled ? 1 : 0);
 
@@ -45,7 +45,7 @@ public sealed partial class GameState
         for (var i = 0; i < friendlies.Count && i < 8; i++)
             WriteFriendly(w, slotOf, i, friendlies[i]);
 
-        var indexOf = Transfers.PoolIndices();
+        var indexOf = _game.Transfers.PoolIndices();
         var squad = w.Block("5DC3");
         var pool = w.Block("far:8253");
         var k = 0;
@@ -55,7 +55,7 @@ public sealed partial class GameState
                 continue;
             var s = squad.AsSpan(OriginalImport.NationalRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
             // [ORIGINAL] Satz 5 ist ein eigener Kaderplatz mit Zählern, Vertrag und Werten wie bei den Vereinen (A412, ApplySlot).
-            Squads.WriteSlot(s, player, index, slotOf, club: null);
+            _game.Squads.WriteSlot(s, player, index, slotOf, club: null);
             // [ORIGINAL] +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1).
             s[0x0C] = (byte)(0x80 | (slotOf[club] & 0x7F));
             s[0x0F] = (byte)index;
@@ -71,7 +71,7 @@ public sealed partial class GameState
             // [ORIGINAL] Pool +0x1B zählt jedes Tor mit Torindex DGROUP 0xD0BF = 0 (Datei 0x542C1–0x542F0), auch die WM-Tore, die am
             // Satz 5 in +0x03 stehen (A628). Ein Feldspieler eines Managerkaders trägt dort also Ligatore + WM-Tore (FILE54 Pool 25
             // R.FISCHER: Vereinsplatz 0, Satz 5 Platz 7 = 2, Pool 2); die Ligatore schreibt WriteManagerPoolStatistics.
-            if (player.Role != PlayerRole.Goalkeeper && Managers.Any(m => m.ClubIndex == club))
+            if (player.Role != PlayerRole.Goalkeeper && _game.Managers.Any(m => m.ClubIndex == club))
                 pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] =
                     OriginalExport.Byte(pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] + s[0x03]);
             k++;
@@ -93,7 +93,7 @@ public sealed partial class GameState
     /// </summary>
     internal void WriteCoachNationRatings(Span<byte> r, Club club)
     {
-        if (National.NationalCoach?.Nation == club.Index && National._germanyRatings is { } ratings)
+        if (NationalCoach?.Nation == club.Index && _germanyRatings is { } ratings)
             (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
                 OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
                 OriginalExport.Byte(ratings.TechniqueAttack));
@@ -104,7 +104,7 @@ public sealed partial class GameState
     /// Kopf-an-Kopf +0x280 · m + 10 · Satz (Managerplätze 0–3), Rekordserien der Manager +0xF40 + 21 · m.
     /// [APPROX] Der übrige Block (Ewige Tabelle?) bleibt 0.
     /// </summary>
-    private void WriteTeamTables(OriginalSaveWriter w, int[] slotOf)
+    internal void WriteTeamTables(OriginalSaveWriter w, int[] slotOf)
     {
         var block = w.Block("AB7B");
         // [APPROX] Gegner eines Rekords ohne Wert: an jedem Stand ein fester Satz (FILE01: 4, FILE09: 2), vermutlich der Satz des
@@ -113,7 +113,7 @@ public sealed partial class GameState
             fill.CopyTo(block, OriginalImport.RecordOpponentOffset);
         else
             block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).Fill((byte)slotOf[0]);
-        foreach (var club in Clubs.Where(c => c.Index < OriginalImport.TeamSlots && slotOf[c.Index] < OriginalImport.TeamSlots))
+        foreach (var club in _game.Clubs.Where(c => c.Index < OriginalImport.TeamSlots && slotOf[c.Index] < OriginalImport.TeamSlots))
         {
             var slot = slotOf[club.Index];
             for (var k = 0; k < Series.Count; k++)
@@ -121,22 +121,22 @@ public sealed partial class GameState
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var i = TeamRecords.Index(club.Index, (TeamRecordKind)kind);
-                var word = National._teamRecords[i];
+                var word = _teamRecords[i];
                 if (word == 0)
                     continue;
                 OriginalExport.Write16(block, OriginalImport.RecordOffset + 0x10 * slot + 2 * kind, word);
-                var opponent = National._teamRecordOpponents[i];
+                var opponent = _teamRecordOpponents[i];
                 block[OriginalImport.RecordOpponentOffset + 8 * slot + kind] =
                     (byte)(opponent >= 0 && opponent < slotOf.Length ? slotOf[opponent] : 0);
             }
             for (var m = 0; m < OriginalImport.HeadToHeadManagers; m++)
                 for (var n = 0; n < NationalModule.HeadToHeadLength; n++)
                     block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n] =
-                        (byte)National._headToHead[(m * TeamRecords.Teams + club.Index) * NationalModule.HeadToHeadLength + n];
+                        (byte)_headToHead[(m * TeamRecords.Teams + club.Index) * NationalModule.HeadToHeadLength + n];
         }
-        for (var m = 0; m < Math.Min(Managers.Count, OriginalImport.HeadToHeadManagers); m++)
+        for (var m = 0; m < Math.Min(_game.Managers.Count, OriginalImport.HeadToHeadManagers); m++)
             for (var k = 0; k < Series.Count; k++)
-                block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k] = OriginalExport.Byte(Managers[m].SeriesRecords[k]);
+                block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k] = OriginalExport.Byte(_game.Managers[m].SeriesRecords[k]);
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ public sealed partial class GameState
     /// Zug „Manager 5“ (Tagesende 0x555A3, A70E = 5 an allen Ständen des Modus: FILE11, FILE18–FILE21, FILE47–FILE49A); im Remake
     /// Manager 0 mit dem Menü des Bundestrainers (NationalCoachMenu).
     /// </summary>
-    private bool IsNationalTurnInExport => National._nationalTurn || (National.WorldOnly && National.NationalCoach is not null);
+    internal bool IsNationalTurnInExport => _nationalTurn || (WorldOnly && NationalCoach is not null);
 
     /// <summary>WM-Platzfolgen der Länder (Gegenstück zu <see cref="ApplyWorldCupRankings"/>), über die Platzfelder des Satzes geschrieben.</summary>
     internal void WriteWorldCupRankings(byte[] table, int[] slotOf)
@@ -160,8 +160,8 @@ public sealed partial class GameState
             var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slotOf[nation]);
             for (var k = 0; k < NationalModule.MaxWorldCupRankings; k++)
             {
-                var place = k < National._worldCupRankings.Count ? National.WorldCupPlace(k, nation) : 0;
-                table[at + k] = k >= National._worldCupRankings.Count ? (byte)0
+                var place = k < _worldCupRankings.Count ? WorldCupPlace(k, nation) : 0;
+                table[at + k] = k >= _worldCupRankings.Count ? (byte)0
                     : place is >= 1 and <= 8 ? (byte)place : OriginalImport.WorldCupUnplaced;
             }
         }

@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Nationalkader des Bundestrainers. [ORIGINAL] Kaderplätze Satz 5 (DGROUP 0x5DC3 + 5 · 0x618) in Platzfolge:
@@ -26,22 +26,22 @@ public sealed partial class GameState
     ///   eines Managers dessen Verein, sonst der Poolverein.</item>
     /// </list>
     /// </summary>
-    private void ApplyNationalSquad(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> pool,
+    internal void ApplyNationalSquad(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> pool,
         Dictionary<int, Player> squadPlayers)
     {
         // A009 (Schema 41): „automatisch aufstellen“ des Bundestrainers = Satz 5 im Block 0375 (0x375 + 2 · 5 aktuell, 0x380 gesichert).
         // [APPROX] Der Zug gilt als nicht offen (wie nach der Migration 40 → 41): Es zählt der gesicherte Wert 0x380.
-        National._nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
+        _nationalAutoLineupSaved = save.Block("0375")[2 * OriginalImport.NationalRecord + 1] != 0;
         ApplyNationalCoachOffice(save, clubOf);
         // [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 auch ohne Amt (CupsNational.ManagerRecord.cs).
         var record5 = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength + 0x177);
         Span<int> residue = stackalloc int[PowerPlay.Count];
         for (var k = 0; k < residue.Length; k++)
             residue[k] = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(record5[(2 * k)..]);
-        National.SetNationalPowerPlayResidue(residue);
+        SetNationalPowerPlayResidue(residue);
         // [ORIGINAL] Plätze der Freundschaftsspiele hinter der Zahl DGROUP 0xD0C1 bzw. ohne Amt: Reste früherer Ämter
         // (NationalTeamResidue.cs). Ein Platz mit Heim, Gast und Toren 0 gilt als nie belegt.
-        int count = National.NationalCoach is null ? 0 : save.Block("D0C1")[0];
+        int count = NationalCoach is null ? 0 : save.Block("D0C1")[0];
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
         {
             int home = save.Block("D0DB")[i], away = save.Block("D0D3")[i], homeGoals = save.Block("D0CB")[i], awayGoals = save.Block("D0C3")[i];
@@ -50,10 +50,10 @@ public sealed partial class GameState
                 : new FriendlyMatch(clubOf[home], clubOf[away], homeGoals, awayGoals, 0));
         }
         var nationRecord = save.Block("far:9657").AsSpan(save.Block("06AC")[0] * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
-        if (National.NationalCoach is not { } coach)
+        if (NationalCoach is not { } coach)
         {
-            National._vacantNationalTactics ??= Tactics.National();
-            SquadModule.ApplyTacticValues(save, National._vacantNationalTactics, OriginalImport.NationalRecord);
+            _vacantNationalTactics ??= Tactics.National();
+            SquadModule.ApplyTacticValues(save, _vacantNationalTactics, OriginalImport.NationalRecord);
             return;
         }
         coach.ClearFriendlies();
@@ -76,9 +76,9 @@ public sealed partial class GameState
             var e = OriginalImport.PoolEntry(save, index);
             // [ORIGINAL] Satz 5 +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1); Pool +0x1D zeigt beim Nominierten das Land.
             var club = (s[0x0C] & 0x80) != 0 && (s[0x0C] & 0x7F) < clubOf.Length ? clubOf[s[0x0C] & 0x7F]
-                : Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
+                : _game.Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
                   ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
-            var slot = Squads.CreateNationalSlot(player, s, e, clubOf);
+            var slot = _game.Squads.CreateNationalSlot(player, s, e, clubOf);
             coach.Add(player, club, slot);
             player = slot;
             lines.Add((player, s[0x15] & 0x0F, (s[0x15] & 0x80) != 0, s[0x0A] != 0));
@@ -113,12 +113,12 @@ public sealed partial class GameState
             if (dressed && !coach.Formation.Contains(player))
                 coach.Dress(player);
         SquadModule.ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
-        coach.TakeOverAutoLineup(National._nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
+        coach.TakeOverAutoLineup(_nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
         // A494: [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
         // mit Manager 5 aus der Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und
         // 90/87 gegen SCHWEDEN 95/100 und 88/98 → Deutschland ungleich und schwächer). Vorher galt nach dem Import die Tabelle
         // DGROUP 0x4C4E bis zum nächsten 0x952C. Die Form 0x1C/0x1D steht im Vereinsplatz (ApplyTeamValues).
-        National._germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
+        _germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
         // A097: [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei
         // den Vereinsmanagern, OriginalImport.Statistics.cs).
         var coachRecord = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength,
@@ -138,19 +138,19 @@ public sealed partial class GameState
         var inOffice = save.Block("far:9657")[nation * OriginalSaveGame.ClubRecordLength + 0x16] == 6;
         var coachRecord = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
         int manager = coachRecord[0xEB];
-        if (inOffice && manager < Managers.Count)
+        if (inOffice && manager < _game.Managers.Count)
         {
-            if (National.NationalCoach is { } current && current.Manager == manager)
+            if (NationalCoach is { } current && current.Manager == manager)
                 return;
             var coach = new NationalCoach(manager, nation < clubOf.Length ? clubOf[nation] : NationalTeams.Germany);
-            National.NationalCoach = coach;
-            National.HandNationalTacticsToCoach(coach);
+            NationalCoach = coach;
+            HandNationalTacticsToCoach(coach);
             return;
         }
-        if (National.NationalCoach is not null)
+        if (NationalCoach is not null)
         {
-            National.TakeNationalTacticsFromCoach();
-            National.NationalCoach = null;
+            TakeNationalTacticsFromCoach();
+            NationalCoach = null;
         }
     }
 
@@ -162,30 +162,30 @@ public sealed partial class GameState
     /// würfelt also vor den WM-Spielen des ersten „Tag weiter“ erneut (Mitschnitt FILE84 Tag 1, Referenz-Repo
     /// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>: Nr 750 Faktor des Menüs von Manager 1,
     /// Nr 751–756 an 0x554FD/0x5552A/0x55557, ab Nr 757 die WM-Spiele). Im Remake ist der Tag nach dem Laden
-    /// <see cref="SeasonCalendar.ClubSeasonEnd"/> + 1 mit <see cref="LoadCounterOffset"/> &gt; 0; der Hauptweg ohne Laden ernennt und
+    /// <see cref="SeasonCalendar.ClubSeasonEnd"/> + 1 mit <see cref="GameState.LoadCounterOffset"/> &gt; 0; der Hauptweg ohne Laden ernennt und
     /// würfelt schon an <see cref="SeasonCalendar.ClubSeasonEnd"/> (<c>OnDayManager</c>).
     /// </summary>
-    private void OnReopenedMarkerDayManager(int day)
+    internal void OnReopenedMarkerDayManager(int day)
     {
-        if (LoadCounterOffset > 0 && National.IsWorldCupEntryDay(day))
-            National.OnNationalMarkerDay();
+        if (_game.LoadCounterOffset > 0 && IsWorldCupEntryDay(day))
+            OnNationalMarkerDay();
     }
 
     /// <summary>[ORIGINAL] Konto des Nationalteams: Satz 5 +0x18F (DGROUP 0xA055), Drittel-DM; Buchungsliste beginnt mit dem Stand.</summary>
-    private void ApplyNationalAccount(byte[] records)
+    internal void ApplyNationalAccount(byte[] records)
     {
         var account = BinaryPrimitives.ReadInt32LittleEndian(records.AsSpan(5 * OriginalSaveGame.ManagerRecordLength + 0x18F)) / 3L;
-        National.NationalBookings.Clear();
-        National.NationalAccount = 0;
+        NationalBookings.Clear();
+        NationalAccount = 0;
         if (account != 0)
-            National.BookNational(NationalBookingKind.Carryover, account);
+            BookNational(NationalBookingKind.Carryover, account);
     }
 
     /// <summary>[ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    private void ApplyWorldCupOptionSaved(OriginalSaveGame save) => WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
+    internal void ApplyWorldCupOptionSaved(OriginalSaveGame save) => _game.WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
 
     /// <summary>[ORIGINAL] DGROUP 0x5CAB/0x5CAC vor dem ersten WM-Termin: Tore des letzten Freundschaftsspiels (<see cref="FriendlyRow"/>).</summary>
-    private void ApplyFriendlyRow(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyFriendlyRow(OriginalSaveGame save, int[] clubOf)
     {
         var row = save.Block("5C4B");
         var slots = OriginalImport.CupSlots(save, 3);
@@ -211,14 +211,14 @@ public sealed partial class GameState
     {
         var table = save.Block("8257");
         var nations = Enumerable.Range(NationalTeams.First, WorldCup.Teams)
-            .Where(slot => slot < clubOf.Length && clubOf[slot] < Clubs.Count).ToList();
+            .Where(slot => slot < clubOf.Length && clubOf[slot] < _game.Clubs.Count).ToList();
         if (nations.Count != WorldCup.Teams)
             return;
         byte Place(int slot, int k) => table[OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot) + k];
         var count = nations.Max(slot => Enumerable.Range(0, NationalModule.MaxWorldCupRankings).TakeWhile(k => Place(slot, k) != 0).Count());
-        National._worldCupRankings.Clear();
+        _worldCupRankings.Clear();
         for (var k = 0; k < count; k++)
-            National._worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
+            _worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
     }
 }
 

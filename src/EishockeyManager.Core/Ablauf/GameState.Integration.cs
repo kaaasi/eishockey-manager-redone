@@ -71,7 +71,7 @@ public sealed partial class GameState
     /// </summary>
     internal void OnDayManager(int day)
     {
-        OnReopenedMarkerDayManager(day); // nach dem Laden am Markierungstag: Ernennung und Würfe nach den Menüs (OriginalImport.National.cs)
+        National.OnReopenedMarkerDayManager(day); // nach dem Laden am Markierungstag: Ernennung und Würfe nach den Menüs (OriginalImport.National.cs)
         // A009: Länderwerte aus der Aufstellung des Bundestrainers (0x952C mit Manager 5,
         // Tageslauf Datei 0x54F9C–0x54FBF und nach dem Menü an WM-Tagen Datei 0x555D6) – vor der Ernennung des Tages wie im
         // Original (Ernennung erst nach dem Tag, Datei 0x553A2): Die Berechnung folgt nach den Menüs, also nach dem Takt des Tages

@@ -84,7 +84,7 @@ public sealed partial class StatisticsModule
         ApplyManagerHistory(save);
         KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (ManagerResidue.cs)
         _game.Cups.KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
-        _game.ApplyWorldCupRankings(save, clubOf);
+        _game.National.ApplyWorldCupRankings(save, clubOf);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public sealed partial class StatisticsModule
             table[titles + 2] = OriginalExport.Byte(entry.EuropeanCupWins);
         }
 
-        _game.WriteWorldCupRankings(table, slotOf);
+        _game.National.WriteWorldCupRankings(table, slotOf);
 
         var records = w.Block("965B");
         WriteHistoryEmpty(records); // (ManagerResidue.cs)

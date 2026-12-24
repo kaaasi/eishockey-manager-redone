@@ -12,7 +12,7 @@ namespace EishockeyManager.Core;
 /// des Landes trägt (FILE11, FILE18–FILE21: +0x32 = 5). Für die Länder führt das Remake die Felder (<see cref="NationalModule.NationFieldTactics"/>);
 /// den Satz des Managervereins hält der Import fest, der Export schreibt ihn zurück. [APPROX] Remake-eigene Stände schreiben dort 0.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>Bytes +0x26–0x3A des Satzes je Verein aus dem importierten Stand (+0x34 Logo schreibt der Export selbst).</summary>
     private readonly Dictionary<int, byte[]> _nationRecordResidue = [];
@@ -24,12 +24,12 @@ public sealed partial class GameState
     private const int NationResidueLength = 0x3B - NationResidueFrom;
 
     /// <summary>Import: Felder vom letzten Spiel im Satz des Managervereins (Modus „nur Weltkugel“).</summary>
-    private void KeepNationRecordResidue(OriginalSaveGame save, int[] clubOf)
+    internal void KeepNationRecordResidue(OriginalSaveGame save, int[] clubOf)
     {
         _nationRecordResidue.Clear();
         var records = save.Block("far:9657");
         for (var slot = 0; slot < clubOf.Length && slot < OriginalImport.TeamSlots; slot++)
-            if (National.WorldOnly && Managers.Count > 0 && clubOf[slot] == Managers[0].ClubIndex)
+            if (WorldOnly && _game.Managers.Count > 0 && clubOf[slot] == _game.Managers[0].ClubIndex)
                 _nationRecordResidue[clubOf[slot]] =
                     records.AsSpan(slot * OriginalSaveGame.ClubRecordLength + NationResidueFrom, NationResidueLength).ToArray();
     }
@@ -94,8 +94,8 @@ public sealed partial class GameState
     {
         if (_recordOpponentFill is null)
             return null;
-        var clubs = new int[Clubs.Count];
-        var slotOf = OriginalExport.Slots(this);
+        var clubs = new int[_game.Clubs.Count];
+        var slotOf = OriginalExport.Slots(_game);
         for (var club = 0; club < slotOf.Length; club++)
             clubs[slotOf[club]] = club;
         return clubs;
@@ -109,7 +109,7 @@ public sealed partial class GameState
     {
         if (_recordOpponentFill is not { } fill || clubsBefore is null)
             return;
-        var slotOf = OriginalExport.Slots(this);
+        var slotOf = OriginalExport.Slots(_game);
         var before = fill.ToArray();
         for (var i = 0; i < before.Length; i++)
         {

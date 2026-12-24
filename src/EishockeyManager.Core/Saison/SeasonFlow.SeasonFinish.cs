@@ -219,7 +219,7 @@ public sealed partial class SeasonModule
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
         _game.Squads.ValidateSeasonSquads();
-        var recordFill = _game.RecordFillClubs();
+        var recordFill = _game.National.RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.Youth.cs)
 
         foreach (var club in _game.Clubs)
@@ -241,7 +241,7 @@ public sealed partial class SeasonModule
         Phase = SeasonPhase.Renewals;
         _game.Cups.ClearWorldCupSlotResidue();
         _game.Squads.ClearGoalsAgainstResidue();
-        _game.MoveRecordFill(recordFill);
+        _game.National.MoveRecordFill(recordFill);
         _game.OnNewSeasonManager();
         _game.Squads.BeginSquadRenewals();
     }

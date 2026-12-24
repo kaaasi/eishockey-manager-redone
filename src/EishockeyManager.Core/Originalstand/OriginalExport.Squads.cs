@@ -209,7 +209,7 @@ public sealed partial class SquadModule
                 r[0x1C] = OriginalExport.Byte(v.DefenseForm);
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
-            _game.WriteCoachNationRatings(r, club);
+            _game.National.WriteCoachNationRatings(r, club);
             if (!(_game.National.WorldOnly && club.Index == _game.Managers[0].ClubIndex))
             {
                 var tactics = MatchEngine.FieldTactics(_game, club); // Länder: Satz des Landes
@@ -241,7 +241,7 @@ public sealed partial class SquadModule
                 r[0x33] = (byte)tactics.MatchPenaltyBox;
             }
             else
-                _game.WriteNationRecordResidue(r, club); // Satz mit dem Namen des Landes (NationalTeamResidue.cs)
+                _game.National.WriteNationRecordResidue(r, club); // Satz mit dem Namen des Landes (NationalTeamResidue.cs)
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Squad.Strength.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 r[0x1E + i] = (byte)club.StoredLineEnergy(i);
