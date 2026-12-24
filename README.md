@@ -28,10 +28,16 @@ Fertige Pakete (Windows x64, Linux x64, ohne .NET-Installation) stehen unter
 2. **Originaldateien bereitstellen:** Die Pakete enthalten **keine** Dateien des Originalspiels. Eine eigene Kopie der
    DOS-Version entpacken und ihren Inhalt in den Ordner `gamedata` neben dem Programm legen, sodass z. B. `gamedata/em.exe`,
    `gamedata/kb/0.vga` und `gamedata/tore/anzahl` existieren.
-3. Starten: `EishockeyManager.exe` (Windows) bzw. `./EishockeyManager` (Linux); F11 = Vollbild, Esc/rechte Maustaste = zurück.
+3. Starten: `EishockeyManager.exe` (Windows) bzw. `./EishockeyManager` (Linux); F11 = Vollbild, F8 = Ton aus/an, F12 = Fehler melden,
+   Esc/rechte Maustaste = zurück.
 
 Aus dem Quelltext bauen: Abschnitte „Voraussetzungen“ und „Starten“ unten. Pakete baut der Workflow
 [`release.yml`](.github/workflows/release.yml) (Tag `v*` bzw. „Run workflow“).
+
+**Fehler melden:** F12 hält das Spiel an und öffnet auf jedem Bildschirm ein Fenster für die Beschreibung (Strg+Enter = absenden,
+Esc = abbrechen). Der Bericht liegt danach als Ordner mit Bild, Spielständen und den letzten Eingaben unter `Fehlerberichte/` neben dem
+Programm, ersatzweise im Benutzerprofil neben den Spielständen. Es wird nichts verschickt. Berichte enthalten Originalgrafik und gehören
+nicht in dieses Repository.
 
 ## Voraussetzungen
 
@@ -59,7 +65,7 @@ Groß-/Kleinschreibung der DOS-Kopie (`EM.EXE`, `KB\`) ist egal. Ohne Ordner zei
 ## Starten
 
 ```bash
-# Das Spiel (F11 = Vollbild, Esc/rechte Maustaste = zurück)
+# Das Spiel (F11 = Vollbild, F12 = Fehler melden, Esc/rechte Maustaste = zurück)
 dotnet run --project src/EishockeyManager.Desktop
 
 # Grafik-Betrachter (Pfeiltasten: Bild wechseln, 1–4: Zoom, P: Standardpalette, Esc: Ende)

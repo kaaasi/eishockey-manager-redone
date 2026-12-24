@@ -381,7 +381,8 @@ Rahmens und die 26 des Originalstands (Test). Schema 76 unverändert, alle 28 Ve
 - **Abnahme:** Tests für Bedienung, Abbruch ohne Datei, Inhalt, Ausweichordner, Schreibfehler, Namensgleichheit; `spielstand.ems` lädt und ist bytegleich mit einem direkt gesicherten Stand; Abdruck des Spielstands und Folge des Zufalls vor und nach dem Fenster gleich, mitten im Live-Spiel; Nachstellprobe: `tagesanfang.ems` laden und `eingaben.txt` von Hand oder im Test abspielen führt zum selben Bildschirm; Dauer der Sicherung am Tageswechsel gemessen (Ziel höchstens 50 ms). Bildschirmfoto-Ablauf für das Fenster; Umbau-Nachweis ohne Unterschied im Spielkern.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
 - **Regel:** Berichte enthalten Originalgrafik und Spielstände: nie in dieses Repo, nur ins private Referenz-Repo.
-- **Status (24.12.2026):** in Arbeit.
+- **Status (24.12.2026):** fertig, PR #1442 zum Review. Kein Eingriff in `src/EishockeyManager.Core/**`. Ein Tag beginnt im Bericht mit seinem
+  ersten Hauptmenü, weil auch das Laden dort endet.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 

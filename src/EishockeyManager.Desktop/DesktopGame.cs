@@ -1,6 +1,7 @@
 using System.Text;
 using EishockeyManager.Formats;
 using EishockeyManager.UI;
+using EishockeyManager.UI.BugReport;
 using EishockeyManager.UI.Screens;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,7 +13,7 @@ namespace EishockeyManager.Desktop;
 
 /// <summary>
 /// Fenster für das Spiel. Die Oberfläche rendert in einen 320×240-Palettenpuffer, der hier
-/// ganzzahlig skaliert und mittig dargestellt wird (F11 = Vollbild, F8 = Ton aus/an).
+/// ganzzahlig skaliert und mittig dargestellt wird (F11 = Vollbild, F8 = Ton aus/an, F12 = Fehler melden).
 /// </summary>
 public sealed class DesktopGame : Game
 {
@@ -44,6 +45,8 @@ public sealed class DesktopGame : Game
     private Rectangle _target;
 
     private GameData? _game;
+    private readonly BugReportControl _bugReport = BugReportControl.ForDesktop();
+    private string _startProblem = "";
 
     /// <param name="game">Der Spielordner; null: zuerst die Meldung <see cref="GameFolderNotice"/> mit Ordnerwahl.</param>
     /// <param name="problem">Meldung für den Fall, dass <paramref name="game"/> fehlt.</param>
@@ -52,7 +55,7 @@ public sealed class DesktopGame : Game
         SettingsSync.Load();
         var error = problem;
         if (game is null || !TryBegin(game, out error))
-            _notice = new GameFolderNotice(error, FolderPicker.Pick);
+            ShowNotice(error);
         _graphics = new GraphicsDeviceManager(this)
         {
             PreferredBackBufferWidth = Surface.Width * DefaultScale,
@@ -132,11 +135,19 @@ public sealed class DesktopGame : Game
         _input.Text = _typed.ToString();
         _typed.Clear();
 
-        if (_notice is not null)
+        var held = new BugReportKeys(Pressed(XnaKeys.F12), keys.IsKeyDown(XnaKeys.LeftControl) || keys.IsKeyDown(XnaKeys.RightControl),
+            keys.IsKeyDown(XnaKeys.Back), keys.GetPressedKeyCount() > 0);
+        var window = new BugReportWindowInfo(Window.ClientBounds.Width, Window.ClientBounds.Height, _notice is null ? "" : _startProblem);
+        if (_bugReport.Update(_input, held, _surface, _notice is null ? _host : null, window))
+        {
+            // Das Spiel steht: Bildschirm und Meldung bekommen weder Eingabe noch Zeit.
+        }
+        else if (_notice is not null)
             UpdateNotice();
         else
         {
             _host!.Update(_input);
+            _bugReport.AfterScreen(_host);
             _now = gameTime.TotalGameTime;
             _transition.Observe(_host, _now);
             if (_host.ExitRequested)
@@ -171,13 +182,21 @@ public sealed class DesktopGame : Game
                 StartContent();
             }
             else
-                _notice = new GameFolderNotice(error, FolderPicker.Pick);
+                ShowNotice(error);
         }
+    }
+
+    private void ShowNotice(string error)
+    {
+        _startProblem = error;
+        _notice = new GameFolderNotice(error, FolderPicker.Pick);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        if (_notice is not null)
+        if (_bugReport.Window is { } report)
+            report.Draw(_surface);
+        else if (_notice is not null)
             _notice.Draw(_surface, _input.MouseX, _input.MouseY);
         else if (!_transition.Draw(_surface, _host!.Assets, _now))
             _host.Draw(_surface);

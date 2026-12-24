@@ -27,6 +27,7 @@ public class ScenarioSmokeTests
         ["debpokal-auslosung"] = 6,
         ["einstellungen"] = 4,
         ["europapokal"] = 6,
+        ["fehlerbericht"] = 7,
         ["finanzen"] = 9,
         ["gegner-fenster"] = 3,
         ["highscore"] = 2,

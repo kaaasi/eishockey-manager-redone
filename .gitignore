@@ -16,6 +16,9 @@ high/
 # Exportierte Assets aus den Tools
 export/
 
+# Fehlerberichte (F12): enthalten Originalgrafik und Spielstände
+Fehlerberichte/
+
 # --- .NET -------------------------------------------------------------------
 bin/
 obj/
