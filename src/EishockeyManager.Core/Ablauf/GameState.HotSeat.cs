@@ -24,7 +24,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
-    /// weiter (leere Liste, siehe <c>GameState.HotSeat.cs</c>). Bestätigt der letzte offene Manager, spielt es den
+    /// weiter (leere Liste, siehe <see cref="PassTurn"/>). Bestätigt der letzte offene Manager, spielt es den
     /// aktuellen Tag und alle folgenden Tage bis zum nächsten Spiel eines Managers, bis zum Ende der Vereinssaison
     /// oder bis zum Saisonende, und beginnt eine neue Bereitschaftsphase. Liefert, was die Oberfläche zeigen soll.
     /// </summary>

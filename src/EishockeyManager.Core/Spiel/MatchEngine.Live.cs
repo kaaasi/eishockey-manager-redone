@@ -181,7 +181,7 @@ public static partial class MatchEngine
         // und nimmt ohne den Merker unten immer den schnellen Weg.
         // Play-offs/Aufstiegsrunde (Code 1) ebenso, Schalter = Feld „Ergebnisse“ der Meldungsmatrix (0x37058–0x37085).
         // [APPROX] Das Original entscheidet je Spieltag (Merker 0x36FEA „ein Managerverein spielt“, einmal je Tag in
-        // GameState.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
+        // SeasonModule.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
         // den Codeprüfungen liegt, auch die der WM-Endrunde, Mitschnitte file80-weltkugel/mitschnitt/tag05 und tag06), das Remake
         // je Paarung (Vorgabe); das Verhalten des Originals gibt es als Einstellung
         // GameOptions.ManagerDayMinuteLoop. Den WM-Schalter setzt im Bundestrainer-Abschnitt

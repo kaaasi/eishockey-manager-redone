@@ -93,7 +93,7 @@ public sealed partial class DebCup : ISeasonCompetition
         }
 
         // [ORIGINAL] random(0, 35) zieht den Vereinssatz (Datei 0x343C9): alle Ligavereine in der Satzfolge der Ligen
-        // (GameState.LeagueSlots), nicht nach Vereinsindex.
+        // (SeasonModule.LeagueSlots), nicht nach Vereinsindex.
         var pool = Enum.GetValues<League>().SelectMany(game.Seasons.LeagueSlots).ToList();
         for (var slot = 0; slot < Teams; slot++)
         {

@@ -91,7 +91,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// <summary>
     /// Zahl der Jugendspieler, die im Fenster dieses Managers in den Kader rücken (Symbol 9): je Neuzugang ein
     /// <see cref="SeasonEvent.YouthJoined"/>, das der Spielkern vor dem Fenster vermerkt ([ORIGINAL] Jugend in der Managerschleife
-    /// von 0x26F20, Datei 0x2728C–0x27320; <c>GameState.SeasonEndYouthEvents</c>).
+    /// von 0x26F20, Datei 0x2728C–0x27320; <c>SeasonModule.SeasonEndYouthEvents</c>).
     /// </summary>
     public static int YouthJoined(ManagerSeasonResult result) => result.Events.Count(e => e == SeasonEvent.YouthJoined);
 

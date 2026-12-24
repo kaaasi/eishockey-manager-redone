@@ -155,20 +155,6 @@ public sealed partial class SeasonModule
         }
     }
 
-    // ---- Anschlusspunkte für andere Pakete (in deren eigener partial-Datei implementieren) -------------
-
-    /// <summary>
-    /// Jeder Tag der Zeitleiste nach den Managermenüs, bevor dessen Spiele ausgetragen werden. Der Tageswechsel
-    /// davor läuft in <see cref="GameState.OnDayOpen"/>.
-    /// </summary>
-    internal partial void OnDayManager(int day);
-
-    /// <summary>
-    /// Tageswechsel zum Tag <paramref name="day"/> vor dessen Managermenüs (Tagesabschluss, Takt 0x07169,
-    /// Listenwechsel). [ORIGINAL] Datei 0x55204–0x552D3 nach den Spielen des Vortags, Züge Datei 0x54E3F–0x54EF4 vor dem Menü 0x44E22.
-    /// </summary>
-    internal partial void OnDayOpen(int day);
-
     /// <summary>
     /// Ist der Tageswechsel zu <see cref="GameState.CurrentDay"/> schon gerechnet (<see cref="OpenDay"/>)? Die Zeitleiste rechnet ihn vor dem
     /// Halt; nur Spielstände vor Schema 45 holen ihn vor den Spielen des Tages nach (R725-05).
@@ -200,12 +186,6 @@ public sealed partial class SeasonModule
         if (!_game.National.WorldOnly && _game.CurrentDay == 0 && Phase == SeasonPhase.Running)
             OpenDay(0);
     }
-
-    /// <summary>Neue Saison hat begonnen (Finanzbuch, Stadion …).</summary>
-    internal partial void OnNewSeasonManager();
-
-    /// <summary>Neue Saison hat begonnen (Alter, Verträge, Talente …).</summary>
-    internal partial void OnNewSeasonTeam();
 
     /// <summary>
     /// [ORIGINAL] Merker „Managerverein spielt“ (em.exe Datei 0x36FEA–0x3700B, geprüft bei 0x37028; Sätze DGROUP 0xA729 + m

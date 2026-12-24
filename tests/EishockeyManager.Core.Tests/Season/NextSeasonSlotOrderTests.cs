@@ -104,10 +104,10 @@ public class NextSeasonSlotOrderTests
         var game = Create(seed: 9, 5);
         PlayToSeasonEnd(game);
         var before = game.OriginalRandom.Capture();
-        var prepare = typeof(GameState).GetMethod("PrepareNextLeagueSlots",
+        var prepare = typeof(SeasonModule).GetMethod("PrepareNextLeagueSlots",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var record = game.Seasons.History[^1];
-        prepare.Invoke(game, [record]);
+        prepare.Invoke(game.Seasons, [record]);
         var expected = new LRandom(before.LRandom);
         for (var league = 0; league < 3; league++)
             for (var n = 0; n < 2 * SeasonModule.LeagueSlotSwaps; n++)
