@@ -77,9 +77,9 @@ public sealed record ManagerSeasonHistory(
 /// </remarks>
 public sealed partial class StatisticsModule
 {
-    internal readonly Dictionary<int, EternalEntry> _eternal = [];
-    internal readonly Dictionary<int, (MatchBalance Home, MatchBalance Away)> _managerBalance = [];
-    internal readonly Dictionary<int, List<ManagerSeasonHistory>> _managerHistory = [];
+    private readonly Dictionary<int, EternalEntry> _eternal = [];
+    private readonly Dictionary<int, (MatchBalance Home, MatchBalance Away)> _managerBalance = [];
+    private readonly Dictionary<int, List<ManagerSeasonHistory>> _managerHistory = [];
 
     /// <summary>Saison, für die die Statistik zuletzt fortgeschrieben wurde (Schutz gegen doppelte Buchung).</summary>
     public int StatisticsRecordedSeason { get; private set; } = -1;
@@ -208,9 +208,9 @@ public sealed partial class StatisticsModule
         // ein Titel).
         if (_game.National.WorldOnly)
         {
-            champion = _game.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion);
-            cupWinner = _game.PreviousTitleHolder(Title.CupWinner, _game.InitialDebCupWinner);
-            europeWinner = _game.PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner);
+            champion = _game.Cups.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion);
+            cupWinner = _game.Cups.PreviousTitleHolder(Title.CupWinner, _game.Cups.InitialDebCupWinner);
+            europeWinner = _game.Cups.PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner);
         }
 
         for (var club = 0; club < NewGame.SelectableClubs; club++)

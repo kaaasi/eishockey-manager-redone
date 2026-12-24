@@ -3,16 +3,16 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// [ORIGINAL] Trainingsplan DGROUP 0xA8A1 + 28 · Manager, Einheit Tag · 4 + Einheit, Wert = Art (FILE05: Standardplan wie
     /// <see cref="TrainingPlan.Prepare"/>). Preisindex DGROUP 0x2BC (an allen Ständen 100). [APPROX] Die Preisstufe bleibt aus dem
     /// Nachspielen (Liga beim Spielstart).
     /// </summary>
-    private void ApplyTraining(OriginalSaveGame save, int m)
+    internal void ApplyTraining(OriginalSaveGame save, int m)
     {
-        var plan = Managers[m].Training;
+        var plan = _game.Managers[m].Training;
         var units = save.Block("A8A1").AsSpan(28 * m, 28);
         for (var day = 0; day < TrainingPlan.Days; day++)
             for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
@@ -26,7 +26,7 @@ public sealed partial class GameState
     /// (Feld 0 Abwehr, 1 Sturm; re-geld.md); „automatisch aufstellen“ 0x375 + 2 · Manager (re-runde-14.md, Taktik 375h).
     /// FILE24/FILE40: Block 0 trägt die Werte der Automatik, Blöcke 1–3 stehen auf 0.
     /// </summary>
-    private void ApplyTactics(OriginalSaveGame save, Club club, int m)
+    internal void ApplyTactics(OriginalSaveGame save, Club club, int m)
     {
         ApplyTacticValues(save, club.Tactics, m);
         // [ORIGINAL] nach dem Laden gilt das gesicherte Byte 0x376 + 2 · m. Laden setzt den Tageslauf 0x54C9F am Schleifenkopf
@@ -39,31 +39,11 @@ public sealed partial class GameState
         // holte der Schleifenkopf 0x376 = 1 zurück und stellte neu auf (Datei 0x54D84–0x54D9E), der Spieltag sicherte dann 0x376 = 1
         // (Datei 0x54FDC). Beleg ZusehenRestAufstellungTests.
         club.AutoLineupEnabled = save.Block("0375")[2 * m + 1] != 0;
-        Managers[m].AutoLineupEnabled = club.AutoLineupEnabled; // A936: Einstellung des Managers (Squad.AutoLineup.Manager.cs)
-    }
-
-    /// <summary>
-    /// (FILE72 München 69 69 55 / 70 70 48 statt 68 69 55 / 70 69 48): Nach dem Laden eines Stands mit
-    /// 0x375 ≠ 0x376 an einem Tag mit Ereignis folgt auf die Neuaufstellung 0x426BC (nur mit „automatisch aufstellen“) im selben
-    /// Schleifendurchlauf <c>0x952C(m, 0)</c> (Datei 0x54DAA): die Vereinsfelder stehen danach auf den Werten der neuen
-    /// Aufstellung (<see cref="SeasonModule.WriteLineupTeamValues"/>). [APPROX] Nur für den Manager am Zug mit 0x375 ≠ 0x376 (dessen Neuaufstellung
-    /// läuft beim Beginn des Zugs; die der übrigen Sätze bildet der Import nicht nach, FILE06 <c>OriginalExportRoundTripTests</c>);
-    /// übrige Sätze behalten die gesicherten Felder, auch wenn die Wanderung 0x9D1B sie seit dem letzten Ereignistag bewegt hat.
-    /// </summary>
-    private void ApplyLoadLineupValues(OriginalSaveGame save)
-    {
-        if (National.WorldOnly || !IsListChangeDay(CurrentDay))
-            return;
-        for (var m = 0; m < Managers.Count; m++)
-        {
-            if (m != CurrentManager || save.Block("0375")[2 * m] == save.Block("0375")[2 * m + 1])
-                continue;
-            Seasons.WriteLineupTeamValues(Clubs[Managers[m].ClubIndex]);
-        }
+        _game.Managers[m].AutoLineupEnabled = club.AutoLineupEnabled; // A936: Einstellung des Managers (Squad.AutoLineup.Manager.cs)
     }
 
     /// <summary>Modi, Werte und Minuten des Satzes <paramref name="m"/> (0–3 Manager, 5 Bundestrainer).</summary>
-    private static void ApplyTacticValues(OriginalSaveGame save, Tactics tactics, int m)
+    internal static void ApplyTacticValues(OriginalSaveGame save, Tactics tactics, int m)
     {
         tactics.EffortMode = (TacticMode)Math.Min((int)save.Block("A6FB")[m], 2);
         tactics.AttackMode = (TacticMode)Math.Min((int)save.Block("A707")[m], 2);
@@ -91,5 +71,13 @@ public sealed partial class GameState
             for (var line = 0; line < Lineup.Blocks; line++)
                 tactics.SetMinutes(line, part == 1, minutes[4 * part + line]);
         tactics.KeepSavedMinuteQuota(save.Block("CC73").AsSpan(8 * m, 8));
+    }
+
+    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).</summary>
+    internal void ApplyTacticsBlocks(OriginalSaveGame save)
+    {
+        var blocks = save.Block("CAE3");
+        for (var turn = 0; turn < blocks.Length; turn++)
+            _game.SetTacticsBlockOfTurn(turn, blocks[turn]);
     }
 }

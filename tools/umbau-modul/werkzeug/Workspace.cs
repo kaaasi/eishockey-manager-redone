@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -86,6 +87,21 @@ internal sealed class Workspace
         [.. Compilations.SelectMany(c => c.GetDiagnostics()).Where(d => d.Severity == DiagnosticSeverity.Error)
             .Select(d => $"{Relative(d.Location.GetLineSpan().Path)}:{d.Location.GetLineSpan().StartLinePosition.Line + 1}: {d.Id} {d.GetMessage()}")
             .Distinct()];
+
+    /// <summary>Kommentarverweise (<c>cref</c>), die kein Symbol finden; der Compiler meldet sie nur mit erzeugter Dokumentationsdatei.</summary>
+    public IReadOnlySet<string> DeadReferences()
+    {
+        var dead = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var compilation in Compilations)
+            foreach (var tree in compilation.SyntaxTrees.Where(t => Contains(t.FilePath)))
+            {
+                var model = compilation.GetSemanticModel(tree);
+                foreach (var cref in tree.GetRoot().DescendantNodes(descendIntoTrivia: true).OfType<XmlCrefAttributeSyntax>().Select(a => a.Cref))
+                    if (model.GetSymbolInfo(cref) is { Symbol: null, CandidateSymbols.IsEmpty: true })
+                        dead.Add($"{Relative(tree.FilePath)}: {cref}");
+            }
+        return dead;
+    }
 
     private List<CSharpCompilation> Compile(Dictionary<string, SourceText> texts)
     {

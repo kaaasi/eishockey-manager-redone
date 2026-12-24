@@ -45,7 +45,7 @@ internal sealed class PenaltyBoxRecord
     internal void Return(int slot)
     {
         if (!_entered[slot] && _manager > 0)
-            _game.WriteBeforeFirstSlot(_manager, _dressed[slot]);
+            _game.Squads.WriteBeforeFirstSlot(_manager, _dressed[slot]);
         _entered[slot] = false;
         if (slot == 0)
             MoveUp();
@@ -58,7 +58,7 @@ internal sealed class PenaltyBoxRecord
     internal void EndDay() => Array.Clear(_entered);
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// 0x35691 auf Platz −1 des Satzes <paramref name="manager"/> = 30. Platz des Satzes davor (<see cref="PenaltyBoxRecord"/>), in die
@@ -92,7 +92,7 @@ public sealed partial class GameState
     internal void KeepSquadResidue(ReadOnlySpan<byte> squad)
     {
         squad[.._squadResidue.Length].CopyTo(_squadResidue);
-        PenaltyBoxRecord.Reset(this); // nicht im Spielstand (siehe dort)
+        PenaltyBoxRecord.Reset(_game); // nicht im Spielstand (siehe dort)
     }
 
     /// <summary>Export: freie Plätze, die auch im importierten Stand frei waren, mit dessen Bytes füllen.</summary>
@@ -127,7 +127,7 @@ public sealed partial class GameState
     private readonly Dictionary<int, (byte Pool, uint Price)> _nationalPriceResidue = [];
 
     /// <summary>Import: Reihenbyte der Markt-Plätze und des Nationalkaders festhalten.</summary>
-    private void KeepLineResidue(ReadOnlySpan<byte> squad)
+    internal void KeepLineResidue(ReadOnlySpan<byte> squad)
     {
         _lineResidue.Clear();
         for (var record = OriginalImport.MarketRecord; record <= OriginalImport.NationalRecord; record++)
@@ -150,7 +150,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Export: Reihenbyte zurückschreiben, wo derselbe Spieler steht und das Remake 0 schreibt.</summary>
-    private void WriteLineResidue(Span<byte> squad)
+    internal void WriteLineResidue(Span<byte> squad)
     {
         foreach (var (at, (pool, line)) in _lineResidue)
             if (squad[at + 0x0F] == pool && squad[at + 0x15] == 0)
@@ -187,7 +187,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Byte <paramref name="offset"/> des Poolsatzes <paramref name="index"/> im importierten Stand, ohne Import 0.</summary>
-    internal byte KeptPoolByte(int index, int offset) => _poolResidueKept ? _poolResidue[index, offset] : (byte)0;
+    private byte KeptPoolByte(int index, int offset) => _poolResidueKept ? _poolResidue[index, offset] : (byte)0;
 
     /// <summary>Export: Reste in die geschriebenen Poolsätze eintragen (nach Namen und Werten, siehe Klasse).</summary>
     internal void WritePoolResidue(Span<byte> pool)
@@ -205,6 +205,100 @@ public sealed partial class GameState
             for (var b = end + 1; end >= 0 && b < 0x12; b++)
                 e[b] = _poolResidue[i, b];
         }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Saisonwechsel: Poolsatz +0x1B der Torhüter in Managerkadern (Gegentore aus der Rangliste) wird im letzten Managerzug 0
+    /// (Datei 0x276D1; Beleg FILE84 → TAG01, Verlauf Tag 1), also nicht im Modus „nur Weltkugel“.
+    /// </summary>
+    internal void ClearGoalsAgainstResidue()
+    {
+        for (var i = 1; i < TransferPoolRules.Size && !_game.National.WorldOnly; i++)
+            _poolResidue[i, 0x1B] = 0;
+    }
+
+    /// <summary>
+    /// Poolplatz <paramref name="index"/> hat einen neuen Namen: [ORIGINAL] 0x5ACA0 schreibt 0x14 Byte (Datei 0x5AED6–0x5AEFC), hinter dem
+    /// Nullbyte bleibt kein Rest des früheren Namens (Beleg FILE84 → TAG01, Verlauf Tag 1).
+    /// </summary>
+    internal void ClearPoolNameResidue(int index)
+    {
+        if (index < TransferPoolRules.Size)
+            for (var b = 0; b < 0x12; b++)
+                _poolResidue[index, b] = 0;
+    }
+
+    // „Automatisch aufstellen“ im gesicherten Zug umgeschaltet (DGROUP 0x375 + 2 · Satz ≠ 0x376 + 2 · Satz).
+    // [ORIGINAL] 0x375 + 2 · Satz ist die aktuelle Einstellung, 0x376 + 2 · Satz die vom Spieltag gesicherte (Datei 0x54FDC); der
+    // Tageslauf holt am Ereignistag vor den Managerzügen 0x375 := 0x376 zurück (Datei 0x54D84–0x54D9E). Ein Stand, in dessen Zug die
+    // Einstellung umgeschaltet wurde, trägt beide Werte (FILE06, FILE24, FILE32, FILE33: Satz 0 = 0/1; FILE47: Satz 5 = 0/1). Das
+    // Remake führt einen Wert je Manager und übernimmt beim Import den gesicherten (OriginalImport.Tactics.cs). Der Import hält den
+    // aktuellen Wert fest; der Export schreibt ihn, solange der Tag des Imports läuft und das Remake den gesicherten Wert führt.
+    // Das Laden am Ereignistag (ResumeTurnAfterLoad) verwirft ihn wie das Original. [APPROX] Nach dem Laden an einem Tag
+    // ohne Ereignis zeigt das Original 0x375 bis zum nächsten Ereignistag; das Remake schreibt es nur bis zum Tageswechsel.
+
+    /// <summary>Aktueller und gesicherter Wert je Satz (0–5) mit 0x375 ≠ 0x376 aus dem importierten Stand.</summary>
+    private readonly Dictionary<int, (byte Current, byte Saved)> _autoLineupResidue = [];
+
+    /// <summary>Saison und Tag, für die <see cref="_autoLineupResidue"/> gilt.</summary>
+    private (int Season, int Day) _autoLineupResidueAt;
+
+    /// <summary>Import: Sätze mit umgeschalteter Einstellung festhalten.</summary>
+    internal void KeepAutoLineupResidue(byte[] block)
+    {
+        _autoLineupResidue.Clear();
+        for (var r = 0; 2 * r + 1 < block.Length; r++)
+            if (block[2 * r] != block[2 * r + 1])
+                _autoLineupResidue[r] = (block[2 * r], block[2 * r + 1]);
+        _autoLineupResidueAt = (_game.Season, _game.CurrentDay);
+    }
+
+    /// <summary>
+    /// Laden am Ereignistag: 0x375 := 0x376 (Datei 0x54D84–0x54D9E); nach dem Tageswechsel des Markierungstags nur für die Sätze der
+    /// Manager (Datei 0x552E3–0x55329, <paramref name="managersOnly"/>).
+    /// </summary>
+    internal void DropAutoLineupResidue(bool managersOnly = false)
+    {
+        foreach (var r in _autoLineupResidue.Keys.Where(r => !managersOnly || r < _game.Managers.Count).ToList())
+            _autoLineupResidue.Remove(r);
+    }
+
+    /// <summary>Export: aktuellen Wert der umgeschalteten Sätze schreiben (nach den Einstellungen des Remakes).</summary>
+    internal void WriteAutoLineupResidue(byte[] block)
+    {
+        if (_autoLineupResidueAt != (_game.Season, _game.CurrentDay))
+            return;
+        foreach (var (r, (current, saved)) in _autoLineupResidue)
+            if (2 * r + 1 < block.Length && block[2 * r + 1] == saved && block[2 * r] == saved)
+                block[2 * r] = current;
+    }
+
+    /// <summary>
+    /// Tor auf dem freien Managersatz <paramref name="goal"/>.Record, Kaderplatz [0xE2A7]. [ORIGINAL] Datei 0x542AC–0x54333: Kaderplatz
+    /// +0x22 (Wort) und +0x03 je Wettbewerb (Grenze 0xFF), in Wettbewerb 0 auch Poolsatz +0x1B des Platzes (Grenze 0xFF); der Platz
+    /// hat keinen Spieler (+0x0F = 0), es zählt also Poolsatz 0. Geschrieben in die Reste des importierten Stands
+    /// (<see cref="_squadResidue"/>, <see cref="_poolResidue"/>), die der Export auf freie Plätze bzw. Poolsatz 0 schreibt.
+    /// [APPROX] Ohne importierten Stand (Spielstart im Remake) zählt nichts; ein freier Satz mit Spielerresten zählt wie ein leerer.
+    /// </summary>
+    internal void CountVacantGoal(VacantGoal goal, CompetitionSlot competition)
+    {
+        if (!_poolResidueKept || goal.Record >= SquadResidueRecords || goal.Slot is < 0 or >= OriginalSaveGame.SquadSlotsPerManager)
+            return;
+        var at = goal.Record * 0x618 + goal.Slot * OriginalSaveGame.SquadSlotLength;
+        var c = (int)competition;
+        var pool = _squadResidue[at + 0x0F];
+        if (competition == CompetitionSlot.League && _poolResidue[pool, 0x1B] < 0xFF)
+            _poolResidue[pool, 0x1B]++;
+        var word = at + 0x22 + 2 * c;
+        var value = _squadResidue[word] | (_squadResidue[word + 1] << 8);
+        if (value < 0xFF)
+        {
+            value++;
+            _squadResidue[word] = (byte)value;
+            _squadResidue[word + 1] = (byte)(value >> 8);
+        }
+        if (_squadResidue[at + 0x03 + c] < 0xFF)
+            _squadResidue[at + 0x03 + c]++;
     }
 }
 
@@ -247,7 +341,7 @@ public sealed partial class TransferMarket
     /// der Freigabe verändern (Kauf), holen es vorher.
     /// </summary>
     internal byte[]? LastMarketSlotImage(GameState? game) =>
-        _listings.Count > LastMarketSlot && game is not null ? game.MarketSlotImage(_listings[LastMarketSlot]) : null;
+        _listings.Count > LastMarketSlot && game is not null ? game.Transfers.MarketSlotImage(_listings[LastMarketSlot]) : null;
 
     /// <summary>
     /// [ORIGINAL] 0x425B6(k, ·, 10) für den Markt, vor dem Entfernen eines Angebots aufgerufen (siehe Klasse): Ist Platz 10 belegt,

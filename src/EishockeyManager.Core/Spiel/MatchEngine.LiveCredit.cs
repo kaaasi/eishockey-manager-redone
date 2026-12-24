@@ -121,7 +121,7 @@ public static partial class MatchEngine
         Credit(game, home, report.HomeGoals, report.AwayGoals, 0, competition, report, random, homeTeam);
         Credit(game, away, report.AwayGoals, report.HomeGoals, 1, competition, report, random, awayTeam);
         foreach (var goal in report.VacantGoals)
-            game.CountVacantGoal(goal, CompetitionSlots.Of(competition)); // [ORIGINAL] Datei 0x542AC–0x54333 (ScorerRegister)
+            game.Squads.CountVacantGoal(goal, CompetitionSlots.Of(competition)); // [ORIGINAL] Datei 0x542AC–0x54333 (ScorerRegister)
     }
 
     private static void Credit(GameState game, Club club, int goals, int against, int side, MatchCompetition competition,

@@ -159,7 +159,7 @@ public sealed class LivespielKernLiveStepTests
             RecoverDecidedPairings(a, pairs, expected);
             // [ORIGINAL] Merker [0xE2A7] des Torschützen gilt über alle Paarungen (MatchEngine.Statistics.cs); welche Wahl zuletzt kam,
             // hängt am verschränkten Ablauf der Minuten, nicht an der Paarung. Der Paarung-für-Paarung-Weg endet deshalb mit einem anderen Platz.
-            a.ScorerRegister.Slot = b.ScorerRegister.Slot;
+            a.Matches.ScorerRegister.Slot = b.Matches.ScorerRegister.Slot;
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
             Assert.Equal(a.Matches.LiveScoreboard!.Rows.Select(RowFingerprint), b.Matches.LiveScoreboard!.Rows.Select(RowFingerprint));
             foreach (var row in b.Matches.LiveScoreboard!.Rows)

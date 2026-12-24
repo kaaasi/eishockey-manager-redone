@@ -86,7 +86,7 @@ public sealed class HokMarktresteTests
         var player = club.Players.Where(p => p.Role == PlayerRole.Forward).First(p => market.Offer(game, manager, p) == TransferResult.Accepted);
         Assert.Equal(TransferMarket.MaxListings, market.Listings.Count);
         Assert.Same(player, market.Listings[TransferMarket.LastMarketSlot].Player);
-        var image = game.MarketSlotImage(market.Listings[TransferMarket.LastMarketSlot]);
+        var image = game.Transfers.MarketSlotImage(market.Listings[TransferMarket.LastMarketSlot]);
         Assert.NotEqual(0, image[0x0F]);
         image[0x0F] = 0;
 

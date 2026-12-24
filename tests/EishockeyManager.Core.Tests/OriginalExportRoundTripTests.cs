@@ -66,10 +66,10 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Regel „CC73 Minuten-Vorgabe umgerechnet“ entfällt: Import und Export führen die beim Verlassen des Taktikbildschirms
         // gesicherte Umrechnung (Squad.Tactics.MatchCarryOver.cs).
         // Regel „0375 automatisch aufstellen gesichert 0x376 + 2 · m“ entfällt: im Zug umgeschaltete Einstellung aus dem importierten
-        // Stand (ManagerResidue.cs).
+        // Stand (SquadResidue.cs).
         // Titelträger der Vorsaison und Tabellenfolge vor dem ersten Spieltag: im Remake nur in History (Feldkarte N)
         // Regel „5CCB Tabellenfolge bei Gleichstand“ entfällt: die Tabelle sortiert ab der Platzliste des Imports weiter
-        // (GameState.ImportedPlaceList, FILE31).
+        // (CompetitionModule.ImportedPlaceList, FILE31).
         // Regel „5D7B Paarungen nach Saisonende bzw. in gepatchten Ständen“ entfällt: nach dem 44. Spieltag die letzte Runde der
         // Aufstiegsrunde, gepatchte Stände aus dem Import (CompetitionResidue.cs).
         // Regeln „06AC Satz des Landes“ und „026C Kosten je Satz der Länder“ (Satzfolge ohne WM) entfallen: der Import hält die
@@ -109,7 +109,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // vom Verdrängen eines fremden Poolsatzes durch einen Kaderspieler, dessen zweiter Poolsatz gleichen Namens auf dem Markt steht.
         // Regeln „Nationalkader: eingespielte Reihe, Vereinswert der Tore“ und im Modus „nur Weltkugel“ „Vertrags- und Leihbyte, Tor- und
         // Spielzähler, Spiele je Wettbewerb des Satzes 5“ entfallen: der Export schreibt Satz 5 wie einen Vereinsplatz (WriteSlot),
-        // +0x0C = 0x80 + Satz des Vereins (OriginalExport.Cups.cs).
+        // +0x0C = 0x80 + Satz des Vereins (OriginalExport.National.cs).
 
         // Torhüter haben dort an keinem Stand Werte (A624, Datei 0xA3F7 zählt nur +0x03); Reste stehen nur
         // in ungenutzten Plätzen, der Vereinswert der Tore im Nationalkader.
@@ -127,13 +127,13 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Regeln der Gruppentabellen (CED8, CDB8, CD88, CD58, CD28, CCF8, CFFC, CCA4: Reste abgeschlossener Gruppen und Runden)
         // entfallen: Import und Export führen die Blöcke als Rest unter den laufenden Wettbewerben (CompetitionResidue.cs).
         // Regel „5C4B Pokaltore des laufenden Tages (Reste)“ entfällt: Zeile 3 führen WorldCup (K.-o.-Termine) und
-        // CompetitionResidue.cs (Freundschaftsspiel).
+        // NationalTeamResidue.cs (Freundschaftsspiel).
         // Rest
         // Die Regel „Werbeangebote: Rundung Drittel-DM“ (+0–3) entfällt: Angebote führen ihren Betrag in Drittel-DM. Die Regeln
         // „Werbeangebote hinter der Partnerliste der Art“ und „Werbeangebote mit Betrag 0“ entfallen: Import und Export führen die
         // Bytes der Plätze ohne Angebot als Rest (ManagerResidue.cs).
         // Regel „D294 Reste gelöschter Nachrichten hinter freiem Satz“ entfällt: Nachrichtenspeicher des Imports, solange die
-        // Posteingänge unverändert sind (GameState.MessageResidue.cs).
+        // Posteingänge unverändert sind (MessageResidue.cs).
         // Regel „AB7B Serien, Rekorde, Ewige Tabelle: Vorsaison und ungedeutete Teile“ entfällt: Serien, Rekorde und Kopf-an-Kopf der
         // Vereine ohne Liga stimmen mit deren Satzfolge (CupsWorld.cs), die Gegner ohne Rekord führt der Import
         // (OriginalImport.Records.cs).
@@ -146,7 +146,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Modus „nur Weltkugel“: Satz 0 trägt das Land (Regel 1). Kader von Satz 0 mit Import und Export
         // wie in den übrigen Modi; die Regel „Kader des Managervereins“ (0x00–0x33 aller Kaderplätze) entfällt und mit ihr die beiden
         // Regeln „zweiter Poolsatz gleichen Namens“ (trafen nur im Modus 1) und „Poolsätze des Managervereins“; was
-        // sie am Nationalkader (Satz 5) mitgedeckt hat, schreibt der Export (OriginalExport.Cups.cs).
+        // sie am Nationalkader (Satz 5) mitgedeckt hat, schreibt der Export (OriginalExport.National.cs).
         // A671: Der Import übernimmt Kondition und Technik des Managersatzes auch im Modus 1 (Grundeinnahmen
         // 0x3E657, Beleg FILE92 → FILE93); der Export schreibt sie zurück, die Regel „Satz des Managervereins … +0x16–0x1D“ entfällt.
         // Regel „Über-/Unterzahl des Nationalteams (Satz 5)“ entfällt: Import und Export übernehmen die Zähler auch ohne Amt
@@ -162,7 +162,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         // Saisonwechsel wie das Original (0x55A86), Import und Export übernehmen alle 22 Plätze (HokImportZuschauerkurveTests).
         // Regel „+0x18–0xE3 Saisonverlauf der Vorsaisons“ entfällt: Import und Export übernehmen den Verlauf (HokImportEwigeTabelleTests).
         // Regeln „Vorjahressieger DEB-Pokal/Europapokal, Vorjahresmeister nur in History“ (0387, D0E6, 0388) entfallen: der Import
-        // übernimmt die drei Titelbytes (GameState.PreviousTitleHolder, HokImportTitelTests).
+        // übernimmt die drei Titelbytes (CompetitionModule.PreviousTitleHolder, HokImportTitelTests).
         // Regel „+0x4D–0x4E ungedeutet (Wort hinter den Strafminuten)“ entfällt: +0x4C–0x4F sind die Ewigen Punkte (DGROUP 0x82A3,
         // em.exe Datei 0x2E3AE), Import und Export übernehmen sie (HokImportEwigeTabelleTests).
     ];
@@ -246,7 +246,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     /// <summary>
     /// Der gekaufte VALLIERE steht in FILE41/43/43A/44 auf Kaderplatz 24 mit Poolindex 179, der
     /// Poolsatz 179 bleibt Marktsatz (Besitzer 4). Der Export behält beides; ohne die Marktzwilling-Regel in
-    /// <c>GameState.WriteSquadsAndPool</c> schrieb er Besitzer 0 (Mutation `marketTwins` → rot, vorher von der Regel 0x19–0x1C
+    /// <c>TransferModule.WriteSquadsAndPool</c> schrieb er Besitzer 0 (Mutation `marketTwins` → rot, vorher von der Regel 0x19–0x1C
     /// verdeckt).
     /// </summary>
     [GameDataTheory]

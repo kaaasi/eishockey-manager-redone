@@ -63,7 +63,7 @@ internal sealed record OriginalMessage(int Day, int DateBack, int? Season, strin
         && (Season is not { } season || (message.Season, message.DateBack) == (season, DateBack));
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Nachrichten. [ORIGINAL] Satz DGROUP 0xD294 + 0x71 · k (k &lt; 24): +0 Bits 0–2 Manager, Bit 3 = ohne Spieler,
@@ -72,16 +72,16 @@ public sealed partial class GameState
     /// [APPROX] Der Vorrang (oberes Byte des Schlüssels) ist nicht belegt; ohne Datumszeile gilt die laufende Saison. Sätze eines
     /// Managers, den es nicht gibt, entfallen. Die Nachrichten des Nachspielens entfallen.
     /// </summary>
-    private void ApplyMessages(OriginalSaveGame save, Dictionary<int, Player> pool)
+    internal void ApplyMessages(OriginalSaveGame save, Dictionary<int, Player> pool)
     {
-        foreach (var manager in Managers)
-            Finance(manager).Inbox.Clear();
+        foreach (var manager in _game.Managers)
+            _game.Finance(manager).Inbox.Clear();
         var block = save.Block("D294");
         for (var k = 0; k < FinanceModule.MessageCapacity; k++)
         {
             var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var m = r[0] & 7;
-            if (r[0] == 0 || m >= Managers.Count)
+            if (r[0] == 0 || m >= _game.Managers.Count)
                 continue;
             var stored = OriginalImport.ReadMessage(r);
             var message = new Message
@@ -90,13 +90,13 @@ public sealed partial class GameState
                 Day = stored.Day,
                 DateBack = stored.DateBack,
                 Lines = stored.Lines,
-                Season = stored.Season ?? Season,
+                Season = stored.Season ?? _game.Season,
                 DaysLeft = r[0] >> 4,
                 Player = (r[0] & 8) == 0 ? pool.GetValueOrDefault(r[2]) : null,
             };
-            Finance(Managers[m]).Inbox.Add(message);
+            _game.Finance(_game.Managers[m]).Inbox.Add(message);
         }
-        foreach (var manager in Managers)
-            FinanceModule.SortInbox(Finance(manager).Inbox);
+        foreach (var manager in _game.Managers)
+            FinanceModule.SortInbox(_game.Finance(manager).Inbox);
     }
 }

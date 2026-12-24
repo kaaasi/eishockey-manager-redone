@@ -195,37 +195,15 @@ public static partial class OriginalExport
 public sealed partial class GameState
 {
     /// <summary>Alle Blöcke eines HOK aus dem Spielstand (siehe <see cref="OriginalExport"/>).</summary>
-    internal void WriteOriginal(OriginalSaveWriter w, byte[]? clubDatabase)
-    {
-        // Neue Spiele ziehen die Teamwerte beim Spielstart (NewGame.Create, Datei 0x439BB). Fehlen sie noch
-        // (Spielstände älterer Schemata, synthetische Aufbauten), zieht der Export sie wie das erste Spiel und stellt danach Teamwerte
-        // und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Export_IsPure).
-        if (Clubs.Any(c => c.TeamValues is null))
-        {
-            var random = OriginalRandom.Capture();
-            var before = Clubs.Select(c => c.TeamValues).ToArray();
-            try
-            {
-                MatchEngine.EnsureTeamValues(this);
-                WriteOriginalBlocks(w, clubDatabase);
-            }
-            finally
-            {
-                OriginalRandom.Restore(random);
-                for (var i = 0; i < Clubs.Count; i++)
-                    Clubs[i].TeamValues = before[i];
-            }
-            return;
-        }
-        WriteOriginalBlocks(w, clubDatabase);
-    }
+    internal void WriteOriginal(OriginalSaveWriter w, byte[]? clubDatabase) =>
+        Matches.WithTeamValues(() => WriteOriginalBlocks(w, clubDatabase));
 
     private void WriteOriginalBlocks(OriginalSaveWriter w, byte[]? clubDatabase)
     {
         var database = clubDatabase is null ? null : ClubDatabase.Parse(clubDatabase);
         var slotOf = OriginalExport.Slots(this);
         WriteHeaderAndSetup(w);
-        WriteClubRecords(w, slotOf, database, clubDatabase);
+        Squads.WriteClubRecords(w, slotOf, database, clubDatabase);
         // [ORIGINAL] Vereinsname im Kopf = 0x13 Byte des Vereinssatzes des Managers samt Rest hinter dem Nullbyte (Datei
         // 0x5B5FF–0x5B632); im Modus „nur Weltkugel“ steht dort schon der Name des Landes über dem Vereinsnamen (Datei 0x5B54F–0x5B584).
         var records = w.Block("far:9657");
@@ -234,20 +212,20 @@ public sealed partial class GameState
             {
                 ClubBytes = records.AsSpan(slotOf[Managers[m].ClubIndex] * OriginalSaveGame.ClubRecordLength, OriginalSaveWriter.NameLength).ToArray(),
             };
-        WriteLeague(w, slotOf);
-        WriteManagers(w, slotOf);
-        WriteEternalStatistics(w, slotOf);
-        WriteSquadsAndPool(w, slotOf, clubDatabase);
+        Cups.WriteLeague(w, slotOf);
+        Finances.WriteManagers(w, slotOf);
+        Statistics.WriteEternalStatistics(w, slotOf);
+        Transfers.WriteSquadsAndPool(w, slotOf, clubDatabase);
         WriteOriginalRest(w, slotOf);
-        WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
-        WriteCupsAndPostseason(w, slotOf);
-        WriteNational(w, slotOf);
-        WriteMessages(w);
+        Cups.WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
+        Cups.WriteCupsAndPostseason(w, slotOf);
+        National.WriteNational(w, slotOf);
+        Finances.WriteMessages(w);
         WriteInterpretedFields(w, slotOf); // (unten)
-        WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
-        WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
-        WriteAutoLineupResidue(w.Block("0375")); // (ManagerResidue.cs)
-        WriteLineResidue(w.Block("5DC3")); // (SquadResidue.cs)
+        Squads.WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
+        Squads.WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
+        Squads.WriteAutoLineupResidue(w.Block("0375")); // (SquadResidue.cs)
+        Squads.WriteLineResidue(w.Block("5DC3")); // (SquadResidue.cs)
     }
 
     // ---- Kopf, Setup, Datum, Optionen ------------------------------------------------------------------------------
@@ -317,7 +295,7 @@ public sealed partial class GameState
         w.Block("D0E4").AsSpan().Fill(1);
         new byte[] { 7, 6, 5, 4, 3, 2 }.CopyTo(w.Block("022D"), 0);
         new byte[] { 0xB0, 0xFF, 0xCE, 0xFF, 0x9C, 0xFF, 0xC4, 0xFF, 0x50, 0x00, 0x32, 0x00, 0x46, 0x00, 0x3C, 0x00 }.CopyTo(w.Block("0246"), 0);
-        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; ManagerResidue.cs).
+        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; Highscore.cs).
         OriginalExport.Write16(w.Block("0256"), 0, ExportHighscoreKey);
         // [ORIGINAL] Konjunkturfaktor DGROUP 0x2C0 (an allen Ständen 110); Preisindex 0x2BC unten (Training).
         OriginalExport.Write32(w.Block("02C0"), 0, 110);
@@ -328,15 +306,11 @@ public sealed partial class GameState
         // Originalständen (Bericht §3; FILE73–FILE75: zwei Manager, Spieler1 am Zug → 0); vorher
         // Managerzahl − 1.
         w.Block("0386")[0] = (byte)Managers.Count;
-        // [ORIGINAL] Modus „nur Weltkugel“: nach dem Sprung zum ersten WM-Tag führt nur noch der Zug „Manager 5“ (Tagesende 0x555A3,
-        // A70E = 5 an allen Ständen des Modus: FILE11, FILE18–FILE21, FILE47–FILE49A); im Remake Manager 0 mit dem Menü des
-        // Bundestrainers (NationalCoachMenu).
-        var nationalTurn = National._nationalTurn || (National.WorldOnly && National.NationalCoach is not null);
-        w.Block("A70E")[0] = (byte)(nationalTurn ? OriginalImport.NationalRecord : CurrentManager);
+        w.Block("A70E")[0] = (byte)(National.IsNationalTurnInExport ? OriginalImport.NationalRecord : CurrentManager);
         w.Block("A70D")[0] = w.Block("A70E")[0];
     }
 
-    // Export der in em.exe gedeuteten Restfelder (Gegenstück OriginalImport.ManagerAreas.cs).
+    // Export der in em.exe gedeuteten Restfelder (Gegenstück ApplyInterpretedFields).
 
     private void WriteInterpretedFields(OriginalSaveWriter w, int[] slotOf)
     {
@@ -360,5 +334,49 @@ public sealed partial class GameState
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         for (var m = 0; m < Managers.Count; m++)
             w.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + Manager.StoredManagerValueField] = (byte)Managers[m].StoredManagerValue;
+    }
+
+    /// <summary>
+    /// Umkehrung des Managerbereich-Imports (<c>ApplyOriginalRest</c>): Börse, Aktienbesitz, Werbung, Trainingsplan, Taktik und
+    /// „automatisch aufstellen“, Serien, Rekorde, Kopf-an-Kopf-Liste. Fundstellen wie dort.
+    /// </summary>
+    private void WriteOriginalRest(OriginalSaveWriter w, int[] slotOf)
+    {
+        Finances.WriteStocks(w);
+        var contractNumber = 1;
+        for (var m = 0; m < Managers.Count; m++)
+        {
+            var manager = Managers[m];
+            var f = Finance(manager);
+            var holdings = w.Block("D214");
+            for (var i = 0; i < f.Holdings.Length; i++)
+            {
+                OriginalExport.Write32(holdings, 32 * m + 8 * i, f.Holdings[i].PurchaseCostThirds);
+                OriginalExport.Write32(holdings, 32 * m + 8 * i + 4, f.Holdings[i].Count);
+            }
+            FinanceModule.WriteSponsoring(w, m, f.Sponsoring, ref contractNumber);
+            var units = w.Block("A8A1");
+            for (var day = 0; day < TrainingPlan.Days; day++)
+                for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
+                    units[28 * m + day * TrainingPlan.UnitsPerDay + unit] = (byte)manager.Training[day, unit];
+            if (m == 0)
+                OriginalExport.Write32(w.Block("02BC"), 0, manager.Training.PriceIndex);
+            if (National.WorldOnly)
+                w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = 1; // [APPROX] FILE11, FILE18–FILE21: 1
+            else
+            {
+                var club = Clubs[manager.ClubIndex];
+                SquadModule.WriteTacticValues(w, club.Tactics, m);
+                // [ORIGINAL] 0x375 + 2 · m aktuell, 0x376 + 2 · m gesichert (gleich außerhalb der Spiele des Tages).
+                w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = (byte)(manager.AutoLineupEnabled ? 1 : 0); // A936
+            }
+        }
+        // [ORIGINAL] A614: nächste Vertragsnummer der Banden DGROUP 0x17C (Spielstart 1, FILE76 nach zwei Bandenverträgen 3).
+        w.Block("017C")[0] = OriginalExport.Byte(contractNumber);
+        if (Managers.Count > 0)
+            OriginalExport.Write32(w.Block("02BC"), 0, Managers[0].Training.PriceIndex);
+        else
+            OriginalExport.Write32(w.Block("02BC"), 0, 100);
+        National.WriteTeamTables(w, slotOf);
     }
 }

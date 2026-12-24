@@ -42,7 +42,7 @@ public class ReiheBeiSpielbeginnTests
     }
 
     /// <summary>
-    /// Rundlauf Original-Spielstand → Remake → Export (<c>OriginalExport.League.cs</c> 0x2E/0x30) → Import.
+    /// Rundlauf Original-Spielstand → Remake → Export (<c>OriginalExport.Squads.cs</c> 0x2E/0x30) → Import.
     /// Die Reihen auf dem Eis der Vereine stehen im Satz wie im Original (FILE61: KÖLNER EC und ESV KAUFBEUREN 1/1, FILE50: Köln
     /// 0/2); Mutation <c>r[0x30] = 0</c> oder <c>r[0x2E] = 0</c> im Export macht den Test rot.
     /// </summary>

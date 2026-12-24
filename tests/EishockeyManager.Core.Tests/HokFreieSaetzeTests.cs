@@ -74,8 +74,8 @@ public sealed class HokFreieSaetzeTests
         var slotOf = OriginalExport.Slots(game);
         var zero = game.Clubs.Single(c => slotOf[c.Index] == 0);
         var other = game.Clubs.First(c => slotOf[c.Index] == 1);
-        Assert.Equal(1, game.VacantScorerRecord(zero));
-        Assert.Null(game.VacantScorerRecord(other));
-        Assert.Null(game.VacantScorerRecord(game.Clubs[game.Managers[0].ClubIndex]));
+        Assert.Equal(1, game.Matches.VacantScorerRecord(zero));
+        Assert.Null(game.Matches.VacantScorerRecord(other));
+        Assert.Null(game.Matches.VacantScorerRecord(game.Clubs[game.Managers[0].ClubIndex]));
     }
 }

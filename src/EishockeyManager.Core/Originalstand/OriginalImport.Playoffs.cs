@@ -62,91 +62,40 @@ public static partial class OriginalImport
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>Play-offs und Aufstiegsrunden aus dem HOK; ohne Vereinssaison (nur Weltkugel) oder vor dem Ende der Hauptrunde bleibt der Stand des Nachspielens.</summary>
-    private void ApplyPostseason(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyPostseason(OriginalSaveGame save, int[] clubOf)
     {
-        if (National.WorldOnly || Seasons.Playoffs is null)
+        if (_game.National.WorldOnly || Playoffs is null)
             return;
         var finalTable = save.Block("5CCB");
         var seeds = Enumerable.Range(0, Playoffs.Teams).Select(i => clubOf[finalTable[i]]).ToList();
-        Seasons.Playoffs = Playoffs.ImportOriginal(save, clubOf, seeds);
+        Playoffs = Playoffs.ImportOriginal(save, clubOf, seeds);
         // [ORIGINAL] Deutscher Meister DGROUP 0xD0E6 (0x31CBF) – nach dem Endspiel muss er der Sieger der Serie sein.
         int titleHolder = save.Block("D0E6")[0];
-        if (Seasons.Playoffs.Champion is { } decided && (titleHolder >= clubOf.Length || clubOf[titleHolder] != decided))
+        if (Playoffs.Champion is { } decided && (titleHolder >= clubOf.Length || clubOf[titleHolder] != decided))
             throw new InvalidDataException($"Deutscher Meister (DGROUP 0xD0E6 = {titleHolder}) passt nicht zum Endspiel.");
-        Seasons.PlayoffResults.Clear();
-        Seasons.PlayoffResults.AddRange(Seasons.Playoffs.Rounds.SelectMany(r => r).SelectMany(s => s.Games).OrderBy(g => g.Day));
+        PlayoffResults.Clear();
+        PlayoffResults.AddRange(Playoffs.Rounds.SelectMany(r => r).SelectMany(s => s.Games).OrderBy(g => g.Day));
 
-        Seasons.RelegationGroups.Clear();
+        RelegationGroups.Clear();
         var teams = OriginalImport.GroupTeams(save, 1).ToArray();
-        if (teams.Any(t => t >= 3 * ClubsPerLeague) || teams.Distinct().Count() != teams.Length)
+        if (teams.Any(t => t >= 3 * GameState.ClubsPerLeague) || teams.Distinct().Count() != teams.Length)
             throw new InvalidDataException("Aufstiegsrunden (DGROUP 0xCFFC) ohne gültige Teilnehmer nach dem Ende der Hauptrunde.");
         for (var g = 0; g < 2; g++)
-            Seasons.RelegationGroups.Add(RelegationGroup.ImportOriginal(save, clubOf, g == 0 ? League.Bundesliga : League.ZweiteLiga, g));
+            RelegationGroups.Add(RelegationGroup.ImportOriginal(save, clubOf, g == 0 ? League.Bundesliga : League.ZweiteLiga, g));
 
         // Vereinssaison schon beendet (13. April im Nachspielen): Titel und Auf-/Absteiger im Saisonrückblick aus den übernommenen
         // Wettbewerben neu eintragen (SeasonFlow.FinishClubSeason hatte die des Nachspielens eingetragen).
-        if (Seasons.CurrentRecord is { } record)
+        if (CurrentRecord is { } record)
         {
-            if (Seasons.Playoffs.Champion is { } champion)
+            if (Playoffs.Champion is { } champion)
                 record.Titles[Title.GermanChampion] = champion;
             else
                 record.Titles.Remove(Title.GermanChampion);
-            foreach (var group in Seasons.RelegationGroups)
-                Seasons.RecordRelegationGroup(record, group, group.Table(Clubs).Select(r => r.Club.Index).ToList());
-        }
-    }
-
-    /// <summary>
-    /// Platzliste DGROUP 0x5CCB je Liga aus dem HOK (Vereinsindizes des Remakes) mit der Zahl der Spieltage, nach denen sie gilt.
-    /// Gilt nur in der Saison <see cref="_importedPlaceListSeason"/>.
-    /// </summary>
-    private Dictionary<int, List<int>> _importedPlaceList = [];
-
-    /// <summary>Gespielte Spieltage je Liga beim Import (nächster Spieltag DGROUP 0x7A9 − 1), zu <see cref="_importedPlaceList"/>.</summary>
-    private Dictionary<int, int> _importedPlaceListPlayed = [];
-
-    private int _importedPlaceListSeason;
-
-    /// <summary>
-    /// Platzliste aus dem Import und die Zahl der Spieltage, nach denen sie gilt (<see cref="LeagueTable"/>), oder null.
-    /// [ORIGINAL] em.exe behält die Platzliste 0x5CCB über den Saisonwechsel und sortiert sie nach jedem Spieltag mit dem
-    /// Tauschverfahren 0x50B45 (Ausgangsreihenfolge = Liste des Vortags). Vor dem ersten Spieltag ist sie die Abschlusstabelle der
-    /// Vorsaison nach Auf- und Abstieg; der Import führt keine Vorsaison (<c>History</c> N) und übernimmt sie deshalb. FILE85
-    /// (10.09.1994): 1. Liga KREFELDER EV, EC HEDOS MÜNCHEN, ESV KAUFBEUREN, … – vorher ordnete das Remake nach dem Vereinsindex
-    /// (EISBÄREN BERLIN vorn). Nach gespielten Spieltagen hängt die Folge gleichstehender Vereine von der Ausgangsreihenfolge ab,
-    /// die das HOK nicht führt (Modus „nur Fahne“ mischt die Ligen beim Programmstart, NewGame.StartOrder): FILE31 (nach dem ersten
-    /// Spieltag) Plätze 7/8 = Verein 2 vor 3 wie die Liste von FILE30 – vorher ordnete das Remake nach dem Vereinsindex getauscht.
-    /// Die Tabelle sortiert deshalb ab der Liste des Imports weiter.
-    /// </summary>
-    internal (IReadOnlyList<int> Order, int Played)? ImportedPlaceList(League league) =>
-        Season == _importedPlaceListSeason && _importedPlaceList.TryGetValue((int)league, out var list)
-            ? (list, _importedPlaceListPlayed.GetValueOrDefault((int)league))
-            : null;
-
-    /// <summary>Übernimmt die Platzliste 0x5CCB (Liga · 12 + Platz, Vereinssatz des Originals; Abbildung <paramref name="clubOf"/>) je Liga.</summary>
-    private void ApplyStartPlaces(OriginalSaveGame save, int[] clubOf)
-    {
-        _importedPlaceList = [];
-        _importedPlaceListPlayed = [];
-        _importedPlaceListSeason = Season;
-        var places = save.Block("5CCB");
-        foreach (var league in Enum.GetValues<League>())
-        {
-            if (Cups.Schedules[league].Count == 0)
-                continue;
-            var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
-            var list = new List<int>();
-            for (var i = 0; i < ClubsPerLeague; i++)
-                if (places[(int)league * ClubsPerLeague + i] is var slot && slot < clubOf.Length && clubOf[slot] is var club
-                    && members.Contains(club) && !list.Contains(club))
-                    list.Add(club);
-            if (list.Count != members.Count)
-                continue;
-            _importedPlaceList[(int)league] = list;
-            _importedPlaceListPlayed[(int)league] = Math.Max(0, OriginalImport.NextMatchDay(save, league) - 1);
+            foreach (var group in RelegationGroups)
+                RecordRelegationGroup(record, group, group.Table(_game.Clubs).Select(r => r.Club.Index).ToList());
         }
     }
 }

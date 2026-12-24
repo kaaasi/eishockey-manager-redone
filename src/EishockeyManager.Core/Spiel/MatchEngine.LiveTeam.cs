@@ -307,7 +307,7 @@ public sealed class LiveTeam
     public ScorerRegister? Scorers { get; internal set; }
 
     /// <summary>
-    /// Freier Managersatz, dem 0x541D9 die Tore dieses Vereins gutschreibt (<see cref="GameState.VacantScorerRecord"/>); null sonst.
+    /// Freier Managersatz, dem 0x541D9 die Tore dieses Vereins gutschreibt (<see cref="MatchModule.VacantScorerRecord"/>); null sonst.
     /// </summary>
     public int? VacantRecord { get; init; }
 

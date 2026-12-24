@@ -222,7 +222,7 @@ public static partial class MatchEngine
     /// die Teamwerte, falls ein Verein des Spielstands noch keine hat (siehe <see cref="LoadTeamValues(GameState)"/>), und
     /// wendet die Wanderung des Spielstarts an (<see cref="DriftTeamValues"/>). Neue Spiele haben sie ab dem Spielstart.
     /// [ORIGINAL] Im Modus „nur Weltkugel“ trägt der Vereinssatz des Managervereins das Land (Regel 1 der Feldkarte). Der
-    /// Import setzt seine Teamwerte (A671, <c>OriginalImport.cs</c>) auch im Modus 1; fehlen sie dort
+    /// Import setzt seine Teamwerte (A671, <c>OriginalImport.Matches.cs</c>) auch im Modus 1; fehlen sie dort
     /// (Altstand), zählt das nicht als „noch nicht gezogen“ – sonst würfelte das erste Spiel alle importierten Teamwerte neu
     /// (FILE18 → FILE48: Teamwerte unverändert, gleicher Tag 218). Der Verein spielt in diesem Modus nicht; Anzeigen nutzen
     /// <see cref="TeamValuesOf"/>.

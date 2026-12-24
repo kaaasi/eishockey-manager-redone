@@ -64,6 +64,8 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
   Jede Core-Datei liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen, Tageslauf), `Saison`, `Spiel`, `Kader`,
   `Transfer`, `Finanzen`, `Wettbewerbe`, `Nationalmannschaft`, `Statistik`, `Originalstand` (Import, Export, Restfelder), `Spielstand`
   (Speichern, Session), `Zufall`. Eine Datei enthält nur Teile ihres Moduls; die Dateigrenzen einer Spur nennen Modulordner.
+  In `Originalstand` stehen Import, Export und Restfelder in der Klasse des Moduls, dessen Zustand sie schreiben, je Datei ein Modul oder
+  der Rahmen; dieser (`OriginalImport.cs`, `OriginalExport.cs`) hält die Reihenfolge der Schritte und seine eigenen Felder.
 - `src/EishockeyManager.UI` – ein `Screen` je Bildschirm, zeichnet in `Surface` (320 × 240 Byte + Palette); Bausteine des Originals
   in `Widgets.cs` (Rahmen aus kb\2, Knöpfe, Lampen, Smileys …).
 - `src/EishockeyManager.Audio`, `src/EishockeyManager.Tools` (`emtool`: Export, Datenbank, Bildschirmfotos), `src/EishockeyManager.Viewer`;

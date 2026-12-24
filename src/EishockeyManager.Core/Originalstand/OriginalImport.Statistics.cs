@@ -46,12 +46,12 @@ public static partial class OriginalImport
 /// Das HOK liegt immer vor dem Saisonende seiner Saison (das Nachspielen bricht sonst ab); die Werte sind also die der
 /// abgeschlossenen Saisons, und <see cref="StatisticsModule.RecordSeasonStatistics"/> zählt die laufende später wie das Original dazu.
 /// </summary>
-public sealed partial class GameState
+public sealed partial class StatisticsModule
 {
-    private void ApplyEternalStatistics(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyEternalStatistics(OriginalSaveGame save, int[] clubOf)
     {
         var table = save.Block("8257");
-        Statistics._eternal.Clear();
+        _eternal.Clear();
         for (var slot = 0; slot < Math.Min(OriginalImport.EternalSlots, clubOf.Length); slot++)
         {
             var club = clubOf[slot];
@@ -61,15 +61,15 @@ public sealed partial class GameState
             var titles = table.AsSpan(OriginalImport.TableField(OriginalImport.EternalTitlesField, slot), 3);
             if (points == 0 && titles.IndexOfAnyExcept((byte)0) < 0)
                 continue;
-            Statistics._eternal[club] = new EternalEntry
+            _eternal[club] = new EternalEntry
             {
                 Club = club, Points = points, Championships = titles[0], CupWins = titles[1], EuropeanCupWins = titles[2],
             };
         }
 
         var records = save.Block("965B");
-        Statistics._managerBalance.Clear();
-        for (var m = 0; m < Managers.Count; m++)
+        _managerBalance.Clear();
+        for (var m = 0; m < _game.Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength + OriginalImport.ManagerBalanceOffset, 0x20).ToArray();
             int Word(int field, int side) => BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(4 * field + 2 * side));
@@ -79,38 +79,12 @@ public sealed partial class GameState
                 Wins = Word(5, side), Losses = Word(6, side), Draws = Word(7, side),
             };
             if (record.AsSpan().IndexOfAnyExcept((byte)0) >= 0)
-                Statistics._managerBalance[m] = (Side(0), Side(1));
+                _managerBalance[m] = (Side(0), Side(1));
         }
         ApplyManagerHistory(save);
         KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (ManagerResidue.cs)
-        Cups.KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
-        ApplyWorldCupRankings(save, clubOf);
-    }
-
-    /// <summary>
-    /// Platzierungen der bisherigen Weltmeisterschaften (WM-Statistik) aus den Ländersätzen 52–63.
-    /// <list type="bullet">
-    /// <item>[ORIGINAL] Je Land Bytefolge ab DGROUP 0x828B + 0x50 · Satz (Satz +0x34 im Block 0x8257, dieselben Bytes wie die
-    ///   Platzfelder der Vereine), Byte k = Platz in WM k, 0 beendet die Folge (Datei 0x3B22F–0x3B245); Plätze 1–8 aus den
-    ///   Platzierungsspielen, sonst 11 (Datei 0x311CF–0x31351).</item>
-    /// <item>[ORIGINAL] FILE85: eine WM – RUSSLAND 1, SCHWEDEN 2, KANADA 3, DEUTSCHLAND 4, FINNLAND 5, SCHWEIZ 6, TSCHECHEI 7,
-    ///   NORWEGEN 8, übrige 11 (Original `pixel_wm_statistik`: 8 P. … 1 P.).</item>
-    /// <item>[APPROX] Die Reihenfolge der Länder mit Platz 11 führt das Original nicht; das Remake ordnet sie nach Satzplatz (sie
-    ///   zählen nirgends).</item>
-    /// </list>
-    /// </summary>
-    private void ApplyWorldCupRankings(OriginalSaveGame save, int[] clubOf)
-    {
-        var table = save.Block("8257");
-        var nations = Enumerable.Range(NationalTeams.First, WorldCup.Teams)
-            .Where(slot => slot < clubOf.Length && clubOf[slot] < Clubs.Count).ToList();
-        if (nations.Count != WorldCup.Teams)
-            return;
-        byte Place(int slot, int k) => table[OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot) + k];
-        var count = nations.Max(slot => Enumerable.Range(0, NationalModule.MaxWorldCupRankings).TakeWhile(k => Place(slot, k) != 0).Count());
-        National._worldCupRankings.Clear();
-        for (var k = 0; k < count; k++)
-            National._worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
+        _game.Cups.KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
+        _game.National.ApplyWorldCupRankings(save, clubOf);
     }
 
     /// <summary>
@@ -129,10 +103,10 @@ public sealed partial class GameState
     private void ApplyManagerHistory(OriginalSaveGame save)
     {
         var records = save.Block("965B");
-        var completed = Season - FirstSeason;
+        var completed = _game.Season - GameState.FirstSeason;
         var count = Math.Min(completed, OriginalImport.HistoryEntries);
-        Statistics._managerHistory.Clear();
-        for (var m = 0; m < Managers.Count; m++)
+        _managerHistory.Clear();
+        for (var m = 0; m < _game.Managers.Count; m++)
         {
             var list = new List<ManagerSeasonHistory>();
             for (var i = 0; i < count; i++)
@@ -140,10 +114,10 @@ public sealed partial class GameState
                 var at = m * OriginalSaveGame.ManagerRecordLength + OriginalImport.HistoryOffset + 4 * i;
                 if (records[at] == OriginalImport.HistoryEmpty)
                     continue;
-                list.Add(HistoryEntry(FirstSeason + completed - count + i, Managers[m].ClubIndex, records.AsSpan(at, 4)));
+                list.Add(HistoryEntry(GameState.FirstSeason + completed - count + i, _game.Managers[m].ClubIndex, records.AsSpan(at, 4)));
             }
             if (list.Count > 0)
-                Statistics._managerHistory[m] = list;
+                _managerHistory[m] = list;
         }
     }
 
@@ -174,10 +148,10 @@ public sealed partial class GameState
     /// Gegenstück zu <see cref="ApplyEternalStatistics"/>: Ewige Punkte und Titel der Satzplätze 0–41, Saisonverlauf und Bilanz je
     /// Manager.
     /// </summary>
-    private void WriteEternalStatistics(OriginalSaveWriter w, int[] slotOf)
+    internal void WriteEternalStatistics(OriginalSaveWriter w, int[] slotOf)
     {
         var table = w.Block("8257");
-        foreach (var (club, entry) in Statistics._eternal)
+        foreach (var (club, entry) in _eternal)
         {
             if (club >= slotOf.Length || slotOf[club] >= OriginalImport.EternalSlots)
                 continue;
@@ -189,35 +163,19 @@ public sealed partial class GameState
             table[titles + 2] = OriginalExport.Byte(entry.EuropeanCupWins);
         }
 
-        // WM-Platzfolgen der Länder (Gegenstück zu ApplyWorldCupRankings), über die Platzfelder des Satzes geschrieben.
-        foreach (var nation in Enumerable.Range(NationalTeams.First, WorldCup.Teams).Where(c => c < slotOf.Length && slotOf[c] < OriginalImport.TeamSlots))
-        {
-            // [ORIGINAL] Das Feld der Ewigen Punkte trägt in den Sätzen der Länder deren Platz in der Folge der Datenbank: der
-            // Lader 0x2EF1B schreibt für die zwölf Sätze ab DGROUP 0x6AD (Datei 0x2F127–0x2F140) Satz − 0x6AD, bevor die Sätze der
-            // Länder ihre Folge wechseln; das Feld wandert mit dem Satz und bleibt danach stehen (FILE01 SCHWEIZ 6, FILE52 TSCHECHIEN
-            // 11, FILE77 SCHWEDEN 1; der Saisonwechsel 0x5667A addiert nur auf die Ligasätze). Der Import braucht es nicht.
-            OriginalExport.Write32(table, OriginalImport.TableField(OriginalImport.EternalPointsField, slotOf[nation]),
-                nation - NationalTeams.First);
-            var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slotOf[nation]);
-            for (var k = 0; k < NationalModule.MaxWorldCupRankings; k++)
-            {
-                var place = k < National._worldCupRankings.Count ? National.WorldCupPlace(k, nation) : 0;
-                table[at + k] = k >= National._worldCupRankings.Count ? (byte)0
-                    : place is >= 1 and <= 8 ? (byte)place : OriginalImport.WorldCupUnplaced;
-            }
-        }
+        _game.National.WriteWorldCupRankings(table, slotOf);
 
         var records = w.Block("965B");
         WriteHistoryEmpty(records); // (ManagerResidue.cs)
-        foreach (var (m, list) in Statistics._managerHistory)
+        foreach (var (m, list) in _managerHistory)
         {
-            if (m >= Managers.Count)
+            if (m >= _game.Managers.Count)
                 continue;
-            var completed = Season - FirstSeason;
+            var completed = _game.Season - GameState.FirstSeason;
             var count = Math.Min(completed, OriginalImport.HistoryEntries);
             foreach (var h in list)
             {
-                var i = h.Season - (FirstSeason + completed - count);
+                var i = h.Season - (GameState.FirstSeason + completed - count);
                 if (i < 0 || i >= count)
                     continue;
                 var codes = SeasonCodes.Of(h);
@@ -228,9 +186,9 @@ public sealed partial class GameState
                 records[at + 3] = codes.Europe;
             }
         }
-        foreach (var (m, (home, away)) in Statistics._managerBalance)
+        foreach (var (m, (home, away)) in _managerBalance)
         {
-            if (m >= Managers.Count)
+            if (m >= _game.Managers.Count)
                 continue;
             var at = m * OriginalSaveGame.ManagerRecordLength + OriginalImport.ManagerBalanceOffset;
             MatchBalance[] sides = [home, away];
@@ -242,5 +200,40 @@ public sealed partial class GameState
                     OriginalExport.Write16(records, at + 4 * field + 2 * side, words[field]);
             }
         }
+    }
+
+    /// <summary>[ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.</summary>
+    internal static void ApplyPowerPlayCounts(Manager manager, ReadOnlySpan<byte> record)
+    {
+        for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
+            manager.PowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
+    }
+
+    /// <summary>Laufende Serien eines Vereins (Block 0xAB7B, <see cref="OriginalImport.SeriesOffset"/>).</summary>
+    internal static void ApplySeries(Club club, byte[] block, int slot)
+    {
+        for (var k = 0; k < Series.Count; k++)
+            club.SeriesCurrent[k] = block[OriginalImport.SeriesOffset + Series.Count * slot + k];
+    }
+
+    /// <summary>Strafminuten, Platzfelder und Tabellenfeld eines Vereins aus seinem Tabellensatz (Block 0x8257).</summary>
+    internal static void ApplyTableFields(Club club, byte[] table, int slot)
+    {
+        club.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
+        for (var i = 0; i < FinanceModule.RankSlotCount; i++)
+        {
+            var b = table[OriginalImport.TableField(0x828B, slot) + i / 2];
+            club.StoreRankSlot(i, i % 2 == 0 ? b & 0x0F : b >> 4);
+        }
+        // A046 (Schema 43): Tabellenfeld der Zuschauerformel DGROUP 0x8288 + 0x50 · Satz (0 = Platz 1).
+        club.StoreTableRank(table[OriginalImport.TableField(0x8288, slot)]);
+    }
+
+    /// <summary>Rekordserien der Manager (Block 0xAB7B, <see cref="OriginalImport.ManagerSeriesOffset"/>).</summary>
+    internal void ApplySeriesRecords(byte[] block)
+    {
+        for (var m = 0; m < Math.Min(_game.Managers.Count, OriginalImport.HeadToHeadManagers); m++)
+            for (var k = 0; k < Series.Count; k++)
+                _game.Managers[m].SeriesRecords[k] = block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k];
     }
 }

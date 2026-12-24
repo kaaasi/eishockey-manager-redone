@@ -91,7 +91,7 @@ public class GameModuleTests
         var root = RepositoryRoot();
         var frame = typeof(GameState).GetFields(Declared).Select(Name).ToHashSet();
         var inventory = File.ReadLines(Path.Combine(root, "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
-            .Where(c => c[2] == "GameState" && c[4] == "Zustandsfeld" && c[0] != "Originalstand") // bleibt im Rahmen, bis Import und Export geteilt sind
+            .Where(c => c[2] == "GameState" && c[4] == "Zustandsfeld")
             .ToLookup(c => c[^1].Length > 0 ? c[^1] : c[0], c => c[3]);
         Assert.Equal(Extracted.Values.Order(StringComparer.Ordinal), ModuleFields.Select(f => f.FieldType.Name).Order(StringComparer.Ordinal));
         foreach (var (folder, module) in Extracted)
@@ -106,18 +106,32 @@ public class GameModuleTests
     }
 
     /// <summary>
-    /// Der Rahmen hält außer den Modulen nur die acht Felder von Einrichtung, Kalender, Zug und Zufall und die 26 des Originalstands, die
-    /// bis zur Teilung von Import und Export dort bleiben. Sieht auch ein neues Feld, das in keiner Inventur steht.
+    /// Der Rahmen hält außer den Modulen nur die acht Felder von Einrichtung, Kalender, Zug und Zufall und zwei des Originalstands, die zu
+    /// keinem Modul gehören (Ladeversatz des Tageszählers, Schlüssel der Bestenliste). Sieht auch ein neues Feld, das in keiner Inventur steht.
     /// </summary>
     [Fact]
-    public void GameState_HoldsOnlyFrameAndOriginalStateFields()
+    public void GameState_HoldsOnlyFrameFields()
     {
-        var original = File.ReadLines(Path.Combine(RepositoryRoot(), "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
-            .Where(c => c[0] == "Originalstand" && c[2] == "GameState" && c[4] == "Zustandsfeld").Select(c => c[3]).ToList();
-        Assert.Equal(26, original.Count);
-        string[] frame = ["Setup", "Clubs", "Managers", "Season", "CurrentDay", "CurrentManager", "_readyManagers", "OriginalRandom"];
-        Assert.Equal(frame.Concat(original).Order(StringComparer.Ordinal),
+        string[] frame = ["Setup", "Clubs", "Managers", "Season", "CurrentDay", "CurrentManager", "_readyManagers", "OriginalRandom",
+            "LoadCounterOffset", "_importedHighscoreKey"];
+        Assert.Equal(frame.Order(StringComparer.Ordinal),
             typeof(GameState).GetFields(Declared).Except(ModuleFields).Select(Name).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// In <c>Originalstand</c> gehört jede Datei zu höchstens einem Modul oder zum Rahmen: Import, Export und Restfelder stehen in der Klasse,
+    /// deren Zustand sie schreiben.
+    /// </summary>
+    [Fact]
+    public void OriginalStateFiles_BelongToOneModule()
+    {
+        var classes = Extracted.Values.Append("GameState").ToList();
+        var mixed = Directory.EnumerateFiles(Path.Combine(RepositoryRoot(), "src", "EishockeyManager.Core", "Originalstand"), "*.cs")
+            .Select(f => (File: Path.GetFileName(f), Text: File.ReadAllText(f)))
+            .Select(f => (f.File, Owners: classes.Where(c => f.Text.Contains($"partial class {c}\n", StringComparison.Ordinal)).ToList()))
+            .ToList();
+        Assert.Equal(classes.Order(StringComparer.Ordinal), mixed.SelectMany(f => f.Owners).Distinct().Order(StringComparer.Ordinal));
+        Assert.Empty(mixed.Where(f => f.Owners.Count > 1).Select(f => $"{f.File}: {string.Join(", ", f.Owners)}"));
     }
 
     /// <summary>Ordner und Klasse der herausgelösten Module.</summary>

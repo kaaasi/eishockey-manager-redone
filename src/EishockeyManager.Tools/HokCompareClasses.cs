@@ -224,7 +224,7 @@ public static class HokCompareClasses
             "Tactics._matchAttackLineMinutes", "Tactics._matchSkaters", "Tactics._matchPenaltyBox");
         // Markierung zum Zusehen far:9657+0x34 Bits 6–7; Feldkarte U (der Import liest sie nicht).
         Set(NotInHok, "Club.WatchMode", "GameState._worldCupOptionBackup"); // DGROUP 0x22C (021D+15), Feldkarte U
-        // Restfelder (OriginalImport.ManagerAreas.cs): Energie der Reihen 0x1E–0x25 (Managerpaarung, Zufall), Anzeigereihen DGROUP
+        // Restfelder (ApplyInterpretedFields): Energie der Reihen 0x1E–0x25 (Managerpaarung, Zufall), Anzeigereihen DGROUP
         // 0xA88D, Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C, DEB-Pokal-Finalist DGROUP 0x38B, Monat DGROUP 0xA8A0, Freundschaftsspiele früherer Ämter DGROUP 0xD0DB ff.,
         // Managerwert 965B+0xF0 (aus der Aufstellung wie die Teamwerte), Über-/Unterzahl des Satzes 5 ohne Amt (Spielverlauf),
         // Tore des letzten Freundschaftsspiels DGROUP 0x5CAB, Reste freigegebener Markt-Plätze (folgen den Angeboten).
@@ -250,11 +250,11 @@ public static class HokCompareClasses
         // Reste abgeschlossener Gruppen und Play-off-Runden (CompetitionResidue.cs).
         Set(Random, "GameState._groupResidue");
         // Erreichte DEB-Pokalrunde 965B+0xE6 aus dem importierten Stand (CupsDeb.cs): folgt dem Pokal; Schlüssel der
-        // Bestenliste DGROUP 0x256 (ManagerResidue.cs): einmal gesetzt, gleich in beiden Ständen.
+        // Bestenliste DGROUP 0x256 (Highscore.cs): einmal gesetzt, gleich in beiden Ständen.
         Set(Random, "GameState._debCupReachedResidue", "GameState._debCupRoundAtImport", "GameState._debCupReachedSeason");
         Set(Exact, "GameState._importedHighscoreKey");
         // Reste des importierten Stands, die nur bis zum nächsten Tag bzw. zur Saisonwende gelten (CompetitionResidue.cs,
-        // GameState.SeasonEnd.cs, ManagerResidue.cs, SquadResidue.cs, GameState.MessageResidue.cs).
+        // GameState.SeasonEnd.cs, SquadResidue.cs, MessageResidue.cs).
         Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", "GameState._seasonEndFlagsResidue", "GameState._seasonEndFlagsSeason",
             "GameState._autoLineupResidue", "GameState._autoLineupResidueAt", "GameState._lineResidue", "GameState._messageResidue",
             "GameState._messageResiduePrint", "GameState._nationalPriceResidue");

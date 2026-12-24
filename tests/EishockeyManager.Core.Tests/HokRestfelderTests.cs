@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Gedeutete Restfelder des HOK (<c>OriginalImport.ManagerAreas.cs</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
+/// Gedeutete Restfelder des HOK (<c>ApplyInterpretedFields</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
 /// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C,
 /// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B, Managerwert 965B+0xF0 (<c>ManagerResidue.cs</c>).
 /// </summary>
@@ -167,9 +167,9 @@ public sealed class HokRestfelderTests
         coach.AddFriendly(match);
         game.National.StartNationalSeason();
         Assert.Null(game.National.NationalCoach);
-        Assert.Equal(match, game.FriendlyResidue(0));
-        Assert.Null(game.FriendlyResidue(1));
-        Assert.Equal(match, SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyResidue(0));
+        Assert.Equal(match, game.National.FriendlyResidue(0));
+        Assert.Null(game.National.FriendlyResidue(1));
+        Assert.Equal(match, SaveGame.Load(SaveGame.Save(game)).Game!.National.FriendlyResidue(0));
     }
 
     /// <summary>
@@ -200,10 +200,10 @@ public sealed class HokRestfelderTests
         var coach = game.National.AppointNationalCoach(game.Managers[0]);
         game.National.NationalAccount = 10_000_000;
         Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(NationalTeams.Germany + 1, home: true));
-        Assert.Equal(coach.Friendlies[^1], game.FriendlyRow);
-        Assert.Equal(coach.Friendlies[^1], SaveGame.Load(SaveGame.Save(game)).Game!.FriendlyRow);
+        Assert.Equal(coach.Friendlies[^1], game.National.FriendlyRow);
+        Assert.Equal(coach.Friendlies[^1], SaveGame.Load(SaveGame.Save(game)).Game!.National.FriendlyRow);
         game.National.StartNationalSeason();
-        Assert.Null(game.FriendlyRow);
+        Assert.Null(game.National.FriendlyRow);
     }
 
     /// <summary>

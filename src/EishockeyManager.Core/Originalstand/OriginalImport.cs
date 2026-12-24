@@ -15,10 +15,9 @@ namespace EishockeyManager.Core;
 /// </para>
 /// <para>
 /// [APPROX] Was das HOK nicht oder nicht belegt führt (Feldkarte Status N/U) und was der Import noch nicht übernimmt
-/// (Übernommen werden Börse, Werbung, Training, Taktik, Serien, Darlehen in <c>OriginalImport.ManagerAreas.cs</c>, <c>.Finance.cs</c>,
-/// <c>.Tactics.cs</c> und <c>.Records.cs</c>, Pool und
-/// Markt, Nationalkader und Nachrichten in <c>OriginalImport.Market.cs</c>, <c>.National.cs</c>, <c>.Messages.cs</c>,
-/// Pokale und WM in <c>OriginalImport.Cups.cs</c>), ergibt sich aus dem Nachspielen: es ist
+/// (Übernommen werden Börse, Werbung und Darlehen in <c>OriginalImport.Finance.cs</c>, Training und Taktik in <c>.Tactics.cs</c>,
+/// Rekorde in <c>.Records.cs</c>, Serien in <c>.Statistics.cs</c>, Pool und Markt in <c>.Market.cs</c>, Kader in <c>.Squads.cs</c>,
+/// Nationalkader in <c>.National.cs</c>, Nachrichten in <c>.Messages.cs</c>, Pokale und WM in <c>.Cups.cs</c>), ergibt sich aus dem Nachspielen: es ist
 /// ein gültiger Remake-Zustand am selben Tag, aber nicht der des Originals. Zufall aus neuer Saat (Regel 6).
 /// </para>
 /// </summary>
@@ -171,7 +170,7 @@ public sealed partial class GameState
 
         var game = CreateImported(save, database, clubOf, managerCount, seed);
         var loaded = game.OriginalRandom.Capture();
-        game.ReplayTo(save);
+        game.Seasons.ReplayTo(save);
         game.ApplyOriginal(save, clubOf, database, resumeTurn);
         // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
         // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
@@ -183,7 +182,7 @@ public sealed partial class GameState
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
         {
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
-            game.DropAutoLineupResidue(managersOnly: true);
+            game.Squads.DropAutoLineupResidue(managersOnly: true);
             // [ORIGINAL] Datei 0x55332–0x55350: Menü 0x44E22(0xFF) für den gesicherten Manager am Zug; sein Funktionsanfang zieht
             // den Faktor (Datei 0x44E3F) ohne Bedingung.
             using (Draws.Scope(DrawScopes.MainMenu))
@@ -233,7 +232,7 @@ public sealed partial class GameState
         }
         if (National.InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
-        DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (ManagerResidue.cs)
+        Squads.DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (SquadResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
             Transfers.TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
@@ -333,16 +332,7 @@ public sealed partial class GameState
             OriginalRandom = original,
         };
 
-        // Spielplan: feste Tabelle 0x4E7C7, Buchstabe = Platz in der Satzfolge der Liga (re-nachtrag.md §4). Schedule.Rounds
-        // ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
-        // genau der Plan des Originals.
-        foreach (var league in Enum.GetValues<League>())
-        {
-            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            game.Cups.Schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
-                .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
-                .ToList();
-        }
+        game.Cups.ApplySchedules(clubOf);
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
         game.Squads.AssignStartPlayerIds();
@@ -375,75 +365,6 @@ public sealed partial class GameState
         options.SetMatchSpeed(BinaryPrimitives.ReadInt16LittleEndian(save.Block("0262")));
     }
 
-    // ---- (2) Nachspielen bis zum Tag des HOK -------------------------------------------------------------------
-
-    /// <summary>
-    /// Zeitleiste von Tag 0 bis vor den Tag des HOK, dazu dessen Tageswechsel (Zähler 0x3B7 = Tag + 1): Das HOK ist im Hauptmenü
-    /// des Tages gesichert, nach dem Tagesabschluss, dem Takt 0x07169 und den Würfen des Listenwechsels, vor den Spielen
-    /// (Datei 0x55204–0x552D3 und 0x54E71 liegen vor dem Menü 0x44E22). Ligaspieltage tragen danach die Ergebnisse des Originals, damit Tabelle,
-    /// Play-off-Setzliste und Aufstiegsrunden dem HOK folgen. [APPROX] Pokale, Markt, Training und Finanzen laufen nach den
-    /// Regeln des Remakes; was belegt ist, überschreibt <see cref="ApplyOriginal"/>.
-    /// </summary>
-    private void ReplayTo(OriginalSaveGame save)
-    {
-        var target = OriginalImport.Day(save);
-        if (target is < 0 or >= SeasonCalendar.Length)
-            throw new InvalidDataException($"Tageszähler {target + 1} (DGROUP 0x3B7) außerhalb der Saison.");
-        var steps = new List<SeasonStep>();
-        if (target > 0 && National.SkipToWorldCup() && CurrentDay > target)
-            throw new InvalidDataException($"„Nur Weltkugel“ vor der WM (Tag {target}) wird nicht unterstützt.");
-        while (CurrentDay < target)
-        {
-            var played = Cups.PlayedMatchDays;
-            Seasons.ProcessDay(CurrentDay, steps);
-            if (Cups.PlayedMatchDays != played)
-                SubstituteLeagueResults(save, Cups.PlayedMatchDays);
-            if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
-                throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
-            CurrentDay++;
-        }
-
-        foreach (var league in Enum.GetValues<League>())
-            if (Cups.Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(Cups.PlayedMatchDays, Cups.Schedules[league].Count)
-                && !National.WorldOnly && !RegularSeasonOver)
-                throw new InvalidDataException(
-                    $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({Cups.PlayedMatchDays} gespielt).");
-        Seasons.OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
-        StartTurns();
-    }
-
-    /// <summary>
-    /// Ersetzt die berechneten Ergebnisse eines Ligaspieltags durch die des HOK (Paarung k = Paarung k des Plans). Steht für den
-    /// Spieltag in allen drei Ligen nur 0:0, hat das Original ihn nicht eingetragen (Stand mit vorgestelltem Tageszähler, FILE16A:
-    /// die Tabellensätze 0x825A zählen dort 2 Spiele bei 43 Spieltagen); dann entfallen seine Ergebnisse, damit die Tabelle
-    /// der des Originals gleicht. [APPROX] 18 Spiele 0:0 an einem Spieltag kommen im Spiel nicht vor.
-    /// </summary>
-    private void SubstituteLeagueResults(OriginalSaveGame save, int matchDay)
-    {
-        var block = save.Block("A0CB");
-        if (Enum.GetValues<League>().All(l => block.AsSpan(OriginalImport.ResultsPerLeague * (int)l + 12 * (matchDay - 1), 12)
-                .IndexOfAnyExcept((byte)0) < 0))
-        {
-            Cups.Results.RemoveAll(r => r.MatchDay == matchDay);
-            return;
-        }
-        foreach (var (league, days) in Cups.Schedules)
-        {
-            if (matchDay > days.Count)
-                continue;
-            var matches = days[matchDay - 1].Matches;
-            for (var k = 0; k < matches.Count; k++)
-            {
-                var (home, away) = matches[k];
-                var index = Cups.Results.FindIndex(r => r.League == league && r.MatchDay == matchDay && r.Home == home && r.Away == away);
-                if (index < 0)
-                    throw new InvalidOperationException($"Ergebnis {league} Spieltag {matchDay} Paarung {k} fehlt.");
-                var (hg, ag) = OriginalImport.LeagueResult(save, league, matchDay, k);
-                Cups.Results[index] = Cups.Results[index] with { HomeGoals = hg, AwayGoals = ag };
-            }
-        }
-    }
-
     // ---- (3) Belegte Felder übernehmen -------------------------------------------------------------------------
 
     /// <param name="asLoaded">Wirkung des Ladens auf den Manager am Zug mit im Zug umgeschalteter Automatik (Neuaufstellung, Teamwerte)
@@ -451,44 +372,44 @@ public sealed partial class GameState
     private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database, bool asLoaded)
     {
         National.KeepForeignNames(database); // Ausländer am nächsten Saisonwechsel (CupsNational.GameState.cs)
-        ApplyTeamValues(save, clubOf);
+        Matches.ApplyTeamValues(save, clubOf);
         National.KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (CupsWorld.cs)
-        KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
-        KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (ManagerResidue.cs)
-        KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
-        KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (ManagerResidue.cs)
-        KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
+        Cups.KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
+        KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (Highscore.cs)
+        Cups.KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
+        Squads.KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (SquadResidue.cs)
+        National.KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
-            ApplyManager(save, m, record, clubOf);
+            Finances.ApplyManager(save, m, record, clubOf);
             // [ORIGINAL] auch im Modus „nur Weltkugel“ – Satz 0 führt dort seinen Kader mit
             // Gehalt und Preis (FILE20/FILE21 `emtool hok dump`: 25 Plätze, Werte über den Saisonwechsel unverändert).
-            ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
+            Squads.ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
         }
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
-        var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
-        ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
+        var pool = Transfers.ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
+        National.ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
-        ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
-        KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
-        ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
+        Finances.ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
+        Finances.KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)
+        Cups.ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
-        KeepGroupResidue(save); // (CompetitionResidue.cs)
-        ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
-        ApplyStartPlaces(save, clubOf); // (OriginalImport.Playoffs.cs)
-        ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
+        Cups.KeepGroupResidue(save); // (CompetitionResidue.cs)
+        Seasons.ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
+        Cups.ApplyStartPlaces(save, clubOf); // (OriginalImport.League.cs)
+        Cups.ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.ManagerAreas.cs)
-        KeepPoolResidue(save.Block("far:8253")); // (SquadResidue.cs)
-        KeepSquadResidue(save.Block("5DC3")); // (SquadResidue.cs)
-        KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (SquadResidue.cs)
+        Squads.KeepPoolResidue(save.Block("far:8253")); // (SquadResidue.cs)
+        Squads.KeepSquadResidue(save.Block("5DC3")); // (SquadResidue.cs)
+        Squads.KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (SquadResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         // [ORIGINAL] Ist „automatisch aufstellen“ im gesicherten Zug umgeschaltet (0x375 ≠ 0x376), trägt der Stand die Aufstellung danach
         // (FILE72: Reihentausch von Hand, 0x375 = 0, Teamwerte der neuen Reihen); Neuaufstellung mit 0x376 und Teamwerte 0x952C
-        // gehören zum Laden (OriginalImport.Tactics.cs) und entfallen ohne es.
+        // gehören zum Laden (OriginalImport.Season.cs) und entfallen ohne es.
         var current = save.Block("A70E")[0];
         var switched = 2 * current + 1 < save.Block("0375").Length && save.Block("0375")[2 * current] != save.Block("0375")[2 * current + 1];
         if (current < Managers.Count && current != CurrentManager && !Managers[current].Dismissed)
@@ -498,7 +419,7 @@ public sealed partial class GameState
             MarkEarlierManagersReady(current);
         }
         if (asLoaded)
-            ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
+            Seasons.ApplyLoadLineupValues(save); // (OriginalImport.Season.cs)
     }
 
     /// <summary>
@@ -514,41 +435,9 @@ public sealed partial class GameState
                 _readyManagers.Add(Managers[i]);
     }
 
-    /// <summary>
-    /// Teamwerte far:9657 + 0x17 … 0x1D aller Vereinssätze (Feldkarte „ClubTeamValues“). Kondition und Technik 0x18–0x1B stehen im
-    /// Original absolut, das Remake führt die Abweichung vom Datenbankwert (<see cref="MatchEngine.ClubFieldValues"/>): Import
-    /// Originalwert − <see cref="MatchEngine.ComputerTeamValue"/> (Gegenstück zum Export). Dazu Einsatz und
-    /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6) und die Anzeige „AUTOM.“ (+0x2D, +0x27–0x2B, +0x35–0x3A).
-    /// </summary>
-    private void ApplyTeamValues(OriginalSaveGame save, int[] clubOf)
+    internal static string CName(ReadOnlySpan<byte> raw)
     {
-        var records = save.Block("far:9657");
-        for (var slot = 0; slot < clubOf.Length; slot++)
-        {
-            var r = records.AsSpan(slot * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
-            var club = Clubs[clubOf[slot]];
-            var value = MatchEngine.ComputerTeamValue(club);
-            club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
-            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Squad.Strength.cs).
-            for (var i = 0; i < Club.LineEnergyFields; i++)
-                club.SetStoredLineEnergy(i, r[0x1E + i]);
-            if (National.WorldOnly && Seasons.IsClubManaged(club.Index))
-            {
-                // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
-                // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:
-                // Kondition und Technik 0x18–0x1B aber schon – die Grundeinnahmen des Monatsabschlusses lesen sie ohne Modusprüfung
-                // (0x3E657), die Wanderung am 29. April bewegt sie (Datei 0x56448). Beleg FILE92 → FILE93: Satz 28/28/28/28 →
-                // 21/21/21/23, Grundeinnahmen 5 · 20 · 86 Drittel je Monat (a671_konto.py); die Datenbankstärke
-                // (4 · 82 statt 112) ließe das Konto nach einem Jahr um rund 32.000 DM zu hoch liegen.
-                continue;
-            }
-            // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Tactics.MatchEffort/MatchAttack; Schreiber
-            // 0x8365, 0x939A, 0x38D96) stehen im Vereinssatz zwischen den Spielen; ohne sie hinge die nächste Spielvorbereitung vom
-            // Nachspielen ab (FILE03/FILE16A/FILE44/FILE53). Länder: ApplyNationFields.
-            if (!TransferMarket.IsNationalTeam(club))
-            {
-                club.Tactics.ImportMatchFields(r); // (OriginalImport.National.cs)
-            }
-        }
+        var end = raw.IndexOf((byte)0);
+        return GameText.Decode(end < 0 ? raw : raw[..end]).TrimEnd();
     }
 }

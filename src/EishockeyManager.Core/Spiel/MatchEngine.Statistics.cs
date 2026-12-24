@@ -141,7 +141,7 @@ public static class MatchStatistics
 /// Unbenutzte Managersätze 1–3 tragen Verein 0 (FILE52, <c>OriginalExport.Managers.cs</c>): Tore des Vereinssatzes 0 in einer
 /// Managerpaarung zählen also auf dem Platz des zuletzt gewählten Schützen im ersten freien Satz und, da dieser Platz keinen Spieler
 /// hat, auf Poolsatz 0 (Verlauf FILE52 Tag 3: EISBÄREN BERLIN gegen ES WEIßWASSER, Satz 1 Platz 18 und 24, Pool 0 +0x1B = 2;
-/// <see cref="GameState.CountVacantGoal"/>). [0xE2A7] liegt im initialisierten DGROUP (Datei 0x25077 = 0) und nicht im
+/// <see cref="SquadModule.CountVacantGoal"/>). [0xE2A7] liegt im initialisierten DGROUP (Datei 0x25077 = 0) und nicht im
 /// Spielstand: nach dem Programmstart 0. [APPROX] Das Remake beginnt auch nach dem Laden eines Stands mit 0 (das Original behält
 /// den Wert, wenn im selben Programmlauf geladen wird).
 /// </remarks>

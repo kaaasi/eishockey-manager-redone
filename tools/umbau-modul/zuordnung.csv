@@ -1,0 +1,33 @@
+Mitglied;Ziel;Grund
+KeepUnplayedDraw;Wettbewerbe;nach der Inventur entstanden, schreibt nur _groupResidue
+WriteMessageText;Finanzen;nach der Inventur entstanden, Ziel laut Bericht F7
+RecordFillClubs;Nationalmannschaft;nach der Inventur entstanden, liest nur _recordOpponentFill
+MoveRecordFill;Nationalmannschaft;nach der Inventur entstanden, schreibt nur _recordOpponentFill
+ClearPoolNameResidue;Kader;nach der Inventur entstanden, schreibt nur _poolResidue
+ApplyPoolIdentity;Kader;nach der Inventur entstanden, schreibt nur Player
+WriteBeforeFirstSlot;Kader;nach der Inventur entstanden, Ziel laut Bericht F7
+ApplySchedules;Wettbewerbe;aus CreateImported
+ClearManagerLoans;Finanzen;aus ApplyOriginalRest
+ApplyPowerPlayCounts;Statistik;aus ApplyOriginalRest
+ApplyTalentSearch;Finanzen;aus ApplyOriginalRest
+ApplyShownRows;Wettbewerbe;aus ApplyInterpretedFields
+ApplyWorldCupOptionSaved;Nationalmannschaft;aus ApplyInterpretedFields
+ApplyDebCupRunnerUp;Wettbewerbe;aus ApplyInterpretedFields
+ApplyTacticsBlocks;Kader;aus ApplyInterpretedFields
+ApplyDayRunMonth;Finanzen;aus ApplyInterpretedFields
+ApplyFriendlyRow;Nationalmannschaft;aus ApplyInterpretedFields
+KeepSavedFinanceDay;Finanzen;aus KeepSavedLoadOffset
+ApplyPoolPlayer;Kader;aus ApplyPoolAndMarket
+ApplyPoolPlace;Kader;aus ApplyPoolAndMarket
+ApplyMarketSlot;Kader;aus ApplyPoolAndMarket
+ReplacePoolNamesInSquads;Kader;aus ApplyPoolAndMarket
+CreateNationalSlot;Kader;aus ApplyNationalSquad
+ApplySeries;Statistik;aus ApplyTeamTables
+ApplyTableFields;Statistik;aus ApplyTeamTables
+ApplySeriesRecords;Statistik;aus ApplyTeamTables
+WriteWorldCupRankings;Nationalmannschaft;aus WriteEternalStatistics
+WriteCoachNationRatings;Nationalmannschaft;aus WriteClubRecords
+IsNationalTurnInExport;Nationalmannschaft;aus WriteHeaderAndSetup
+WithTeamValues;Spiel;aus WriteOriginal
+ClearWorldCupSlotResidue;Wettbewerbe;aus ClearSeasonChangeResidue (nach der Inventur entstanden)
+ClearGoalsAgainstResidue;Kader;aus ClearSeasonChangeResidue (nach der Inventur entstanden)

@@ -2,15 +2,15 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Kursverlauf 0xD0F4 + 0x48 · Aktie (36 Wörter, Drittel-DM), Basiswert 0x1FD, Restdauer 0xA891, Tendenz 0xA895.</summary>
-    private void WriteStocks(OriginalSaveWriter w)
+    internal void WriteStocks(OriginalSaveWriter w)
     {
         var history = w.Block("D0F4");
-        for (var i = 0; i < Math.Min(Stocks.Stocks.Count, 4); i++)
+        for (var i = 0; i < Math.Min(_game.Stocks.Stocks.Count, 4); i++)
         {
-            var stock = Stocks.Stocks[i];
+            var stock = _game.Stocks.Stocks[i];
             var values = stock.History.TakeLast(Stock.HistoryLength).ToList();
             if (values.Count == 0)
                 values.Add(stock.Price);
@@ -34,7 +34,7 @@ public sealed partial class GameState
     /// abgelaufene Verträge; bei Trikot, Fernsehen und Eis ist +4 im Original die Bandenzahl des Angebots, die der Vertrag im Remake
     /// nicht führt (Export: Partner wie bisher).
     /// </summary>
-    private static void WriteSponsoring(OriginalSaveWriter w, int m, Sponsoring sponsoring, ref int contractNumber)
+    internal static void WriteSponsoring(OriginalSaveWriter w, int m, Sponsoring sponsoring, ref int contractNumber)
     {
         var contracts = w.Block("C15B");
         foreach (var c in sponsoring.Contracts)
@@ -86,4 +86,46 @@ public sealed partial class GameState
         AdSlotKind.Eisflaeche => 9,
         _ => 10,
     };
+
+    /// <summary>
+    /// Nachrichten 0xD294 + 0x71 · k (24 Sätze): +0 Bits 0–2 Manager, Bit 3 ohne Spieler, oberes Halbbyte Restlaufzeit; +1 Schlüssel
+    /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Datum und Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
+    /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
+    /// </summary>
+    internal void WriteMessages(OriginalSaveWriter w)
+    {
+        var block = w.Block("D294");
+        var pool = w.Block("far:8253");
+        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (MessageResidue.cs)
+        {
+            residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
+            for (var slot = 0; slot < FinanceModule.MessageCapacity; slot++)
+            {
+                var r = block.AsSpan(slot * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
+                if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)
+                    pool[OriginalSaveGame.PoolRecordLength * r[2] + 0x1E] = (byte)(slot + 1);
+            }
+            return;
+        }
+        var indexOf = _game.Transfers.PoolIndices();
+        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (MessageResidue.cs)
+            return;
+        var k = 0;
+        for (var m = 0; m < _game.Managers.Count; m++)
+            foreach (var message in _game.Finance(_game.Managers[m]).Inbox)
+            {
+                if (k >= FinanceModule.MessageCapacity || message.Done)
+                    continue;
+                var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
+                var withPlayer = message.Player is { } p && indexOf.ContainsKey(p);
+                r[0] = (byte)(m | (withPlayer ? 0 : 8) | (Math.Clamp(message.DaysLeft, 1, 15) << 4));
+                r[1] = OriginalExport.Byte(message.Day + 1);
+                r[2] = (byte)(withPlayer ? indexOf[message.Player!] : 0);
+                // [ORIGINAL] Pool +0x1E = Nummer + 1 des Satzes, der den Spieler nennt (0x4B2F6 setzt, 0x4B270 löscht; FILE44 Pool 28).
+                if (withPlayer)
+                    pool[OriginalSaveGame.PoolRecordLength * indexOf[message.Player!] + 0x1E] = (byte)(k + 1);
+                WriteMessageText(r, message);
+                k++;
+            }
+    }
 }

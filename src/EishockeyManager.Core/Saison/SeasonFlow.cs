@@ -39,7 +39,7 @@ public sealed partial class SeasonModule
     public bool IsGameOver => Phase == SeasonPhase.GameOver;
 
     /// <summary>Play-Offs der laufenden Saison (ab Ende der Hauptrunde).</summary>
-    public Playoffs? Playoffs { get; internal set; }
+    public Playoffs? Playoffs { get; private set; }
 
     /// <summary>Aufstiegsrunden Bundesliga/2. Liga und 2. Liga/Oberliga (ab Ende der Hauptrunde).</summary>
     public List<RelegationGroup> RelegationGroups { get; } = [];
@@ -164,7 +164,7 @@ public sealed partial class SeasonModule
     /// </summary>
     public bool DayOpened { get; private set; }
 
-    internal void OpenDay(int day)
+    private void OpenDay(int day)
     {
         if (DayOpened)
             return;
@@ -197,7 +197,7 @@ public sealed partial class SeasonModule
     [ThreadStatic]
     internal static bool ManagerDayFlag;
 
-    internal void ProcessDay(int day, List<SeasonStep> steps) => ProcessDay(day, steps, turnsTaken: false);
+    private void ProcessDay(int day, List<SeasonStep> steps) => ProcessDay(day, steps, turnsTaken: false);
 
     /// <param name="turnsTaken">Hat die Zeitleiste an diesem Tag gehalten und sind die Managerzüge gelaufen (Würfe des
     /// Listenwechsels bis zum letzten aktiven Manager schon beim Weitergeben, <see cref="GameState.RollListChangesThrough"/>)?</param>
@@ -282,7 +282,7 @@ public sealed partial class SeasonModule
     {
         var tables = FinalTables();
         Playoffs = new Playoffs(tables[League.Bundesliga].Take(Playoffs.Teams).ToList());
-        _game.ClearFriendlyRow(); // 0x31934(0) → 0x30427 (CompetitionResidue.cs)
+        _game.National.ClearFriendlyRow(); // 0x31934(0) → 0x30427 (NationalTeamResidue.cs)
         RelegationGroups.Clear();
         foreach (var upper in new[] { League.Bundesliga, League.ZweiteLiga })
         {
@@ -296,7 +296,7 @@ public sealed partial class SeasonModule
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => (_game.National.WorldOnly ? _game.ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(_game, l, TableView.Gesamt, _game.Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => (_game.National.WorldOnly ? _game.Cups.ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(_game, l, TableView.Gesamt, _game.Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {

@@ -50,7 +50,7 @@ public sealed class HokImportTitelTests
         var records = original.Block("far:9657");
         var champion = game.Clubs.Single(c => c.Name == OriginalImport.ClubName(records, original.Block("D0E6")[0])).Index;
         Assert.Equal([champion], EuropeanCup.Entrants(game));
-        Assert.Equal(champion, game.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion));
+        Assert.Equal(champion, game.Cups.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion));
 
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
         Assert.Equal([champion], EuropeanCup.Entrants(loaded));
@@ -65,7 +65,7 @@ public sealed class HokImportTitelTests
     {
         var game = TestGames.Create();
         Assert.Empty(game.Seasons.History);
-        Assert.Equal(EuropeanCup.InitialChampion, game.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion));
-        Assert.Equal(EuropeanCup.InitialWinner, game.PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner));
+        Assert.Equal(EuropeanCup.InitialChampion, game.Cups.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion));
+        Assert.Equal(EuropeanCup.InitialWinner, game.Cups.PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner));
     }
 }

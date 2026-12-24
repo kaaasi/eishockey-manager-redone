@@ -17,13 +17,13 @@ namespace EishockeyManager.Core;
 /// (FILE36–FILE43A: Endrunde des Europapokals auf den WM-Plätzen, FILE48 Ländersätze, FILE19). [APPROX] Endet ein Wettbewerb im Remake und verschwindet sein Objekt,
 /// steht dort wieder der Rest des importierten Stands, nicht der des Remakes; Remake-eigene Stände haben keine Reste.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>Bytes der Gruppentabellen (Blockliste in OriginalImport.Cups.cs) aus dem importierten Stand; null ohne Import.</summary>
     private byte[][]? _groupResidue;
 
     /// <summary>Export: Reste in die Blöcke schreiben, bevor die laufenden Wettbewerbe sie überschreiben.</summary>
-    private void WriteGroupResidue(OriginalSaveWriter w)
+    internal void WriteGroupResidue(OriginalSaveWriter w)
     {
         if (_groupResidue is null)
             return;
@@ -37,14 +37,14 @@ public sealed partial class GameState
     /// Gruppen am Saisonwechsel in jedem Modus neu (TAG06 → TAG07: 5CFB +0x00–0x27, CFFC +0x8, CED8 +0x90). Sie ersetzen die Reste des
     /// importierten Stands; ohne Import gibt es keine.
     /// </summary>
-    internal void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
+    private void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
     {
         if (_groupResidue is null)
             return;
         var w = new OriginalSaveWriter();
         for (var i = 0; i < GroupResidueBlocks.Length; i++)
             _groupResidue[i].CopyTo(w.Block(GroupResidueBlocks[i]), 0);
-        export(w, OriginalExport.Slots(this));
+        export(w, OriginalExport.Slots(_game));
         for (var i = 0; i < GroupResidueBlocks.Length; i++)
             w.Block(GroupResidueBlocks[i]).CopyTo(_groupResidue[i], 0);
     }
@@ -59,7 +59,7 @@ public sealed partial class GameState
         if (_groupResidue is null)
             return;
         var residue = _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")];
-        var from = Cups.DebCup is null ? 0 : 0x20;
+        var from = DebCup is null ? 0 : 0x20;
         residue.AsSpan(from).CopyTo(w.Block("5CFB").AsSpan(from));
     }
 
@@ -75,11 +75,11 @@ public sealed partial class GameState
     private readonly Dictionary<int, byte[]> _tableResidue = [];
 
     /// <summary>Import: Tabellensätze der Vereine ohne Liga festhalten (<paramref name="clubOf"/> je Satz).</summary>
-    private void KeepTableResidue(OriginalSaveGame save, int[] clubOf)
+    internal void KeepTableResidue(OriginalSaveGame save, int[] clubOf)
     {
         _tableResidue.Clear();
         var table = save.Block("8257");
-        for (var slot = 3 * ClubsPerLeague; slot < OriginalImport.TeamSlots; slot++)
+        for (var slot = 3 * GameState.ClubsPerLeague; slot < OriginalImport.TeamSlots; slot++)
         {
             // Der Block endet 3 Byte vor dem Ende des letzten Satzes (Block 0x8257, Sätze ab 0x825A).
             var at = OriginalImport.TableField(0x825A, slot);
@@ -91,7 +91,7 @@ public sealed partial class GameState
     private void WriteTableResidue(byte[] table, int[] slotOf)
     {
         foreach (var (club, record) in _tableResidue)
-            if (club < Clubs.Count && Clubs[club].League is null && slotOf[club] < OriginalImport.TeamSlots)
+            if (club < _game.Clubs.Count && _game.Clubs[club].League is null && slotOf[club] < OriginalImport.TeamSlots)
             {
                 var at = OriginalImport.TableField(0x825A, slotOf[club]);
                 record.AsSpan(0, Math.Min(record.Length, table.Length - at)).CopyTo(table.AsSpan(at));
@@ -116,10 +116,10 @@ public sealed partial class GameState
     private (int Season, int Day, int Played) _pairsResidueAt;
 
     /// <summary>Import: Paarungszeile festhalten (nach dem Nachspielen bis zum Tag des Stands).</summary>
-    private void KeepPairsResidue(byte[] pairs)
+    internal void KeepPairsResidue(byte[] pairs)
     {
         _pairsResidue = pairs.ToArray();
-        _pairsResidueAt = (Season, CurrentDay, Cups.PlayedMatchDays);
+        _pairsResidueAt = (_game.Season, _game.CurrentDay, PlayedMatchDays);
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public sealed partial class GameState
     /// </summary>
     private void WritePairsAfterLeague(byte[] pairs, int[] slotOf, bool leagueOver)
     {
-        if (leagueOver && Seasons.RelegationGroups.Count > 1 && Seasons.RelegationGroups[1].Rounds is { Count: > 0 } rounds)
+        if (leagueOver && _game.Seasons.RelegationGroups.Count > 1 && _game.Seasons.RelegationGroups[1].Rounds is { Count: > 0 } rounds)
         {
             var last = rounds[^1].Matches;
             for (var p = 0; p < Math.Min(last.Count, 2); p++)
@@ -137,30 +137,19 @@ public sealed partial class GameState
                 pairs[2 * p + 1] = (byte)slotOf[last[p].Away];
             }
         }
-        if (_pairsResidue is { } residue && _pairsResidueAt == (Season, CurrentDay, Cups.PlayedMatchDays))
+        if (_pairsResidue is { } residue && _pairsResidueAt == (_game.Season, _game.CurrentDay, PlayedMatchDays))
             residue.AsSpan(0, Math.Min(residue.Length, pairs.Length)).CopyTo(pairs);
     }
 
-    // Zeile 3 der Tagesergebnisse DGROUP 0x5C4B (= 0x5CAB): Tore der WM-Endrunde und des letzten Freundschaftsspiels.
-    // [ORIGINAL] Das Freundschaftsspiel 0x30365 setzt Platz 0/1 auf 0, spielt (0x36B5D) und lässt das Ergebnis dort stehen
-    //   (Datei 0x30377–0x303CB; FILE19: Deutschland – Schweden 2:1).
-    // [ORIGINAL] 0x30427 leert die Zeile (Datei 0x3043E–0x30456): Anmeldung der WM 0x30E7B(0) und des Europapokals 0x3139F(0)
-    //   zum Saisonbeginn, Beginn der Play-offs 0x31934(0) (Datei 0x31A03). Jeder Gruppentermin der WM leert die Plätze 0–11
-    //   (Datei 0x30F32, 0x309AD/0x309BA), der fünfte die ganze Zeile (Datei 0x30FD4).
-    // [ORIGINAL] Die K.-o.-Termine der WM lassen ihre Ergebnisse stehen (WorldCup.ExportOriginal).
-    // Hier steht das Freundschaftsspiel, solange es niemand überschrieben hat.
-
-    private FriendlyMatch? _friendlyRow;
-
-    /// <summary>Letztes Freundschaftsspiel, dessen Tore noch auf Platz 0/1 der Zeile stehen (null = überschrieben oder geleert).</summary>
-    internal FriendlyMatch? FriendlyRow
+    /// <summary>
+    /// [ORIGINAL] K.-o.-Plätze der WM bzw. Aufstiegsrunde (5CFB +0x60–0x7F): nach dem Saisonwechsel leer (0xFF; Beleg FILE84 → TAG01, Verlauf
+    /// Tag 1), auch im Modus „nur Weltkugel“ (TAG06 → TAG07).
+    /// </summary>
+    internal void ClearWorldCupSlotResidue()
     {
-        get => _friendlyRow;
-        set => _friendlyRow = value;
+        if (_groupResidue is not null)
+            _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")].AsSpan(0x60, 32).Fill(0xFF);
     }
-
-    /// <summary>[ORIGINAL] 0x30427 bzw. ein WM-Termin überschreibt Platz 0/1 (siehe Klasse).</summary>
-    internal void ClearFriendlyRow() => _friendlyRow = null;
 }
 
 /// <summary>

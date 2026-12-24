@@ -2,17 +2,17 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>Vorjahressieger des DEB-Pokals beim Spielstart. [ORIGINAL] FILE01/FILE05: DGROUP 0x387 = EV LANDSHUT.</summary>
     public const string InitialDebCupWinnerName = "EV LANDSHUT";
 
-    internal int InitialDebCupWinner => Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
+    internal int InitialDebCupWinner => _game.Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
 
     /// <summary>DEB-Pokalrunde des Vereins (1-basiert, Runde der letzten Paarung; 1 ohne Pokal) für Managersatz +0xE6 [APPROX].</summary>
-    internal int DebCupRoundOf(int club)
+    private int DebCupRoundOf(int club)
     {
-        if (Cups.DebCup is not { } cup)
+        if (DebCup is not { } cup)
             return 1;
         for (var r = cup.Rounds.Count - 1; r >= 0; r--)
             if (cup.Rounds[r].Any(t => t.Involves(club)))
@@ -24,12 +24,12 @@ public sealed partial class GameState
     /// Titelträger 0x387 (DEB-Pokal), 0xD0E6 (Meister), 0x388 (Europapokal): nach dem Endspiel der Sieger, vorher der Vorjahressieger
     /// (<see cref="PreviousTitleHolder"/>); Pokale, Europapokal, WM, Play-offs und Aufstiegsrunden.
     /// </summary>
-    private void WriteCupsAndPostseason(OriginalSaveWriter w, int[] slotOf)
+    internal void WriteCupsAndPostseason(OriginalSaveWriter w, int[] slotOf)
     {
         int Holder(Title title, int initial) => PreviousTitleHolder(title, initial);
-        w.Block("0387")[0] = (byte)slotOf[Cups.DebCup?.Winner ?? Holder(Title.CupWinner, InitialDebCupWinner)];
-        w.Block("D0E6")[0] = (byte)slotOf[Seasons.Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
-        w.Block("0388")[0] = (byte)slotOf[Cups.EuropeanCup?.Winner ?? Holder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner)];
+        w.Block("0387")[0] = (byte)slotOf[DebCup?.Winner ?? Holder(Title.CupWinner, InitialDebCupWinner)];
+        w.Block("D0E6")[0] = (byte)slotOf[_game.Seasons.Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
+        w.Block("0388")[0] = (byte)slotOf[EuropeanCup?.Winner ?? Holder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner)];
         // [ORIGINAL] DGROUP 0xCFF8 (4 Byte): +2 Anfang der laufenden Play-off-Runde, sonst 0xFF (FILE01: 00 00 FF 00; Datei 0x298B7 setzt DGROUP 0xCFFA beim Spielstart auf 0xFF, 0x31965/0x31C7A setzen bzw. erhöhen es in den Play-offs).
         w.Block("CFF8")[2] = 0xFF;
         // [ORIGINAL] Unbelegte K.-o.-Plätze der WM/Endrunde 0x5D5B ff. stehen auf 0xFF (FILE01).
@@ -50,7 +50,7 @@ public sealed partial class GameState
         // 0x5CF6 = 3 setzt jede Gruppenauslosung 0x30427 (Datei 0x3042E), also schon beim Spielstart.
         w.Block("5CF3")[0] = 1;
         w.Block("5CF3")[1] = 1;
-        w.Block("5CF3")[2] = (byte)(!National.WorldOnly && (Season > FirstSeason || Seasons.Playoffs is not null) ? 3 : 0);
+        w.Block("5CF3")[2] = (byte)(!_game.National.WorldOnly && (_game.Season > GameState.FirstSeason || _game.Seasons.Playoffs is not null) ? 3 : 0);
         w.Block("5CF3")[3] = 3;
         foreach (var at in new[] { 24, 30 })
         {
@@ -60,21 +60,21 @@ public sealed partial class GameState
         // [ORIGINAL] DGROUP 0x7AD: Kopie der DEB-Pokalrunde, die nur 0x3489D schreibt (Datei 0x348E2); der Saisonwechsel setzt sie auf
         // 0 (FILE14, FILE21, FILE93), der Spielstart auf 1. Ohne DEB-Pokal im Remake (Modus „nur Weltkugel“) bleibt es dabei; sonst
         // DebCup.ExportOriginal.
-        w.Block("07A9")[4] = (byte)(Season > FirstSeason ? 0 : 1);
-        Cups.DebCup?.ExportOriginal(w, slotOf, this);
-        Cups.EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
-        Cups.WorldCup?.ExportOriginal(w, slotOf, Clubs);
-        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (CompetitionResidue.cs)
+        w.Block("07A9")[4] = (byte)(_game.Season > GameState.FirstSeason ? 0 : 1);
+        DebCup?.ExportOriginal(w, slotOf, _game);
+        EuropeanCup?.ExportOriginal(w, slotOf, _game.Clubs);
+        WorldCup?.ExportOriginal(w, slotOf, _game.Clubs);
+        if (_game.National.FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (NationalTeamResidue.cs)
         {
             w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
             w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
         }
-        if (!National.WorldOnly && Seasons.Playoffs is { } playoffs)
+        if (!_game.National.WorldOnly && _game.Seasons.Playoffs is { } playoffs)
             playoffs.ExportOriginal(w, slotOf);
-        for (var g = 0; g < Math.Min(Seasons.RelegationGroups.Count, 2); g++)
-            Seasons.RelegationGroups[g].ExportOriginal(w, slotOf, g, Clubs);
+        for (var g = 0; g < Math.Min(_game.Seasons.RelegationGroups.Count, 2); g++)
+            _game.Seasons.RelegationGroups[g].ExportOriginal(w, slotOf, g, _game.Clubs);
         // [ORIGINAL] Deutsche Europapokal-Teilnehmer DGROUP 0xA776 (Liste, Rest 0) und 0xA763 (Liste, Rest 0x80; FILE01).
-        var entrants = Cups.EuropeanCup?.GermanEntrants is { Count: > 0 } e ? e : OriginalExportEntrants();
+        var entrants = EuropeanCup?.GermanEntrants is { Count: > 0 } e ? e : OriginalExportEntrants();
         var a776 = w.Block("A776");
         var a763 = w.Block("A763");
         a763.AsSpan().Fill(0x80);
@@ -82,132 +82,7 @@ public sealed partial class GameState
             a776[i] = a763[i] = (byte)slotOf[entrants[i]];
     }
 
-    private IReadOnlyList<int> OriginalExportEntrants() => EuropeanCup.Entrants(this).Where(c => c < EuropeanCup.FirstOpponent).ToList();
-
-    /// <summary>
-    /// Nationalkader (Kaderplätze Satz 5), Bundestrainer (Satz 5 +0x14 Land, +0xEB Manager), Nationalteam 0x6AC, Taktik des Satzes 5,
-    /// Freundschaftsspiele 0xD0C1 ff., „automatisch aufstellen“ 0x37F/0x380. Umkehrung von <c>ApplyNationalSquad</c>.
-    /// [APPROX] Nominierte ohne Poolplatz (Spieler der Computervereine) führt das Original nicht einzeln; sie entfallen.
-    /// </summary>
-    private void WriteNational(OriginalSaveWriter w, int[] slotOf)
-    {
-        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
-        w.Block("06AC")[0] = (byte)slotOf[nation];
-        // [ORIGINAL] DGROUP 0x26C: Kosten eines Auswärtsspiels je Nationalteam in Satzfolge 52–63 (Drittel-DM; FILE01).
-        foreach (var team in Enumerable.Range(NationalTeams.First, WorldCup.Teams))
-            OriginalExport.Write32(w.Block("026C"), 4 * (slotOf[team] - NationalTeams.First),
-                OriginalExport.Thirds(NationalCoach.FriendlyCost(team, home: false)));
-        var rec = w.Block("965B");
-        var national = OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength;
-        var tactics = National.NationalCoach?.Tactics ?? National._vacantNationalTactics;
-        if (tactics is not null)
-            WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
-        w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(National._nationalAutoLineupSaved ? 1 : 0);
-        w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
-        // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (NationalTeamResidue.cs); das laufende Amt überschreibt sie.
-        for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
-            if (FriendlyResidue(i) is { } old)
-                WriteFriendly(w, slotOf, i, old);
-        // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (CupsNational.ManagerRecord.cs).
-        for (var kind = 0; kind < PowerPlay.Count; kind++)
-            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, National.NationalPowerPlayCounts[kind]);
-        if (National.NationalCoach is not { } coach)
-            return;
-        rec[national + 0x14] = (byte)slotOf[coach.Nation];
-        // [ORIGINAL] Satz 5 +0x00: Name des Bundestrainers (FILE11, FILE18–FILE21, FILE47–FILE49A).
-        if (coach.Manager < Managers.Count)
-            OriginalSaveWriter.Name(Managers[coach.Manager].Name).CopyTo(rec, national);
-        rec[national + 0xEB] = (byte)coach.Manager;
-        w.Block("0375")[2 * OriginalImport.NationalRecord] = (byte)(coach.AutoLineupEnabled ? 1 : 0);
-
-        var friendlies = coach.Friendlies.Take(NationalCoach.MaxFriendlies).ToList();
-        w.Block("D0C1")[0] = (byte)friendlies.Count;
-        for (var i = 0; i < friendlies.Count && i < 8; i++)
-            WriteFriendly(w, slotOf, i, friendlies[i]);
-
-        var indexOf = PoolIndices();
-        var squad = w.Block("5DC3");
-        var pool = w.Block("far:8253");
-        var k = 0;
-        foreach (var (player, club) in coach.Squad)
-        {
-            if (k >= NationalCoach.MaxSquad || !indexOf.TryGetValue(player, out var index))
-                continue;
-            var s = squad.AsSpan(OriginalImport.NationalRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
-            // [ORIGINAL] Satz 5 ist ein eigener Kaderplatz mit Zählern, Vertrag und Werten wie bei den Vereinen (A412, ApplySlot).
-            WriteSlot(s, player, index, slotOf, club: null);
-            // [ORIGINAL] +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1).
-            s[0x0C] = (byte)(0x80 | (slotOf[club] & 0x7F));
-            s[0x0F] = (byte)index;
-            s[0x10] = OriginalExport.Byte(player.Condition);
-            s[0x11] = OriginalExport.Byte(player.Technique);
-            s[0x12] = OriginalExport.Byte(player.Form);
-            s[0x13] = OriginalExport.Byte(player.Strain);
-            s[0x0A] = (byte)(coach.IsDressed(player) || coach.Formation.Contains(player) ? 1 : 0);
-            if (coach.Formation.FindSlot(player) is { } place)
-                s[0x15] = (byte)((place.Role == PlayerRole.Goalkeeper ? 1 : place.Block + 1) | (place.Role == PlayerRole.Forward ? 0x80 : 0));
-            // [APPROX] Pool +0x1D eines Nominierten zeigt das Land (FILE18).
-            pool[index * OriginalSaveGame.PoolRecordLength + 0x1D] = (byte)slotOf[coach.Nation];
-            // [ORIGINAL] Pool +0x1B zählt jedes Tor mit Torindex DGROUP 0xD0BF = 0 (Datei 0x542C1–0x542F0), auch die WM-Tore, die am
-            // Satz 5 in +0x03 stehen (A628). Ein Feldspieler eines Managerkaders trägt dort also Ligatore + WM-Tore (FILE54 Pool 25
-            // R.FISCHER: Vereinsplatz 0, Satz 5 Platz 7 = 2, Pool 2); die Ligatore schreibt WriteManagerPoolStatistics.
-            if (player.Role != PlayerRole.Goalkeeper && Managers.Any(m => m.ClubIndex == club))
-                pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] =
-                    OriginalExport.Byte(pool[index * OriginalSaveGame.PoolRecordLength + 0x1B] + s[0x03]);
-            k++;
-        }
-    }
-
-    /// <summary>
-    /// Nachrichten 0xD294 + 0x71 · k (24 Sätze): +0 Bits 0–2 Manager, Bit 3 ohne Spieler, oberes Halbbyte Restlaufzeit; +1 Schlüssel
-    /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Datum und Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
-    /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
-    /// </summary>
-    /// <summary>[ORIGINAL] Freundschaftsspiel auf Platz <paramref name="i"/>: Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB, Gasttore 0xD0C3.</summary>
-    private static void WriteFriendly(OriginalSaveWriter w, int[] slotOf, int i, FriendlyMatch match)
-    {
-        w.Block("D0DB")[i] = (byte)slotOf[match.Home];
-        w.Block("D0D3")[i] = (byte)slotOf[match.Away];
-        w.Block("D0CB")[i] = OriginalExport.Byte(match.HomeGoals);
-        w.Block("D0C3")[i] = OriginalExport.Byte(match.AwayGoals);
-    }
-
-    private void WriteMessages(OriginalSaveWriter w)
-    {
-        var block = w.Block("D294");
-        var pool = w.Block("far:8253");
-        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (GameState.MessageResidue.cs)
-        {
-            residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
-            for (var slot = 0; slot < FinanceModule.MessageCapacity; slot++)
-            {
-                var r = block.AsSpan(slot * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
-                if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)
-                    pool[OriginalSaveGame.PoolRecordLength * r[2] + 0x1E] = (byte)(slot + 1);
-            }
-            return;
-        }
-        var indexOf = PoolIndices();
-        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (GameState.MessageResidue.cs)
-            return;
-        var k = 0;
-        for (var m = 0; m < Managers.Count; m++)
-            foreach (var message in Finance(Managers[m]).Inbox)
-            {
-                if (k >= FinanceModule.MessageCapacity || message.Done)
-                    continue;
-                var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
-                var withPlayer = message.Player is { } p && indexOf.ContainsKey(p);
-                r[0] = (byte)(m | (withPlayer ? 0 : 8) | (Math.Clamp(message.DaysLeft, 1, 15) << 4));
-                r[1] = OriginalExport.Byte(message.Day + 1);
-                r[2] = (byte)(withPlayer ? indexOf[message.Player!] : 0);
-                // [ORIGINAL] Pool +0x1E = Nummer + 1 des Satzes, der den Spieler nennt (0x4B2F6 setzt, 0x4B270 löscht; FILE44 Pool 28).
-                if (withPlayer)
-                    pool[OriginalSaveGame.PoolRecordLength * indexOf[message.Player!] + 0x1E] = (byte)(k + 1);
-                WriteMessageText(r, message);
-                k++;
-            }
-    }
+    private IReadOnlyList<int> OriginalExportEntrants() => EuropeanCup.Entrants(_game).Where(c => c < EuropeanCup.FirstOpponent).ToList();
 }
 
 public sealed partial class DebCup

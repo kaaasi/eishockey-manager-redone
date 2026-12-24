@@ -56,7 +56,7 @@ public sealed partial class TransferMarket
     }
 }
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// Pool und Transferliste. [ORIGINAL] Poolsatz far:8253 + 33 · i (i = 1–199): +0x00 Name, +0x12 Talent, +0x14 Alter,
@@ -92,9 +92,9 @@ public sealed partial class GameState
     /// </list>
     /// </summary>
     /// <returns>Spieler je Poolindex 1–199.</returns>
-    private Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers)
+    internal Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers)
     {
-        var market = Transfers.TransferMarket;
+        var market = TransferMarket;
         var spare = market.Pool.Where(s => s.Owner != PoolOwner.Taken).Select(s => s.Player).ToList();
         var byName = spare.GroupBy(p => (p.Name, p.Role)).ToDictionary(g => g.Key, g => g.First());
         var slots = new List<PoolSlot>();
@@ -102,16 +102,16 @@ public sealed partial class GameState
         for (var i = 1; i < TransferPoolRules.Size; i++)
         {
             var e = OriginalImport.PoolEntry(save, i);
-            var name = CName(e[..0x12]);
+            var name = GameState.CName(e[..0x12]);
             var role = OriginalImport.RoleOf(e[0x18]);
             var owner = e[0x1A];
             var club = e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : 0;
             Player? player = null;
             var taken = false;
-            if (owner < Managers.Count)
+            if (owner < _game.Managers.Count)
             {
                 player = squadPlayers.GetValueOrDefault(i)
-                         ?? Clubs[Managers[owner].ClubIndex].Players.FirstOrDefault(p => p.Name == name && p.Role == role);
+                         ?? _game.Clubs[_game.Managers[owner].ClubIndex].Players.FirstOrDefault(p => p.Name == name && p.Role == role);
                 // [ORIGINAL] Besitzer 0–3 ohne Kader- und Marktplatz ist ein nach Vertragsende verlorener Spieler
                 // (Datei 0x27DE3–0x27E9D schreibt +0x1A nicht zurück); der Platz bleibt vergeben, 0x494EF zieht nur Besitzer 6
                 // (FILE46 Pool 196 KJELLBERG). Das gilt auch im Modus „nur Weltkugel“ (Kader von Satz 0 übernommen, ApplySquad).
@@ -119,24 +119,10 @@ public sealed partial class GameState
             }
             if (player is null)
             {
-                if (byName.Remove((name, role), out var reused))
-                    player = reused;
-                else
-                {
-                    player = new Player { Name = name, Role = role };
-                    Squads.AssignPlayerId(player);
-                }
-                player.Age = e[0x14];
-                player.Talent = e[0x12];
-                player.Condition = e[0x15];
-                player.Technique = e[0x16];
-                player.Form = e[0x17];
-                player.ContractYears = 0;
-                player.MonthlySalary = 0;
-                ApplyPoolStatistics(player, e);
+                byName.Remove((name, role), out player);
+                player = _game.Squads.ApplyPoolPlayer(player, name, role, e);
             }
-            ApplyPoolIdentity(player, e);
-            player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
+            SquadModule.ApplyPoolPlace(player, e);
             players[i] = player;
             slots.Add(new PoolSlot
             {
@@ -164,123 +150,31 @@ public sealed partial class GameState
             if (slot.Owner == PoolOwner.Market)
             {
                 var p = slot.Player;
-                ApplySlot(p, s, e, clubOf, club: null); // A607: Gehalt +0x28 aus dem Marktplatz
-                // [ORIGINAL] Rangliste und Gutschrift nach dem Spieltag führen den Poolsatz (+0x1B/+0x1C/+0x1F, Datei 0x25E30,
-                // 0x5028); die Zähler des Marktplatzes bleiben nach dem Saisonwechsel auf der Vorsaison stehen (FILE85 JOORIS +0x03 = 19,
-                // Pool 0, Statistik im Original leer). [APPROX] Das Remake führt einen Wertesatz: die Statistik des Poolsatzes; die
-                // Vereinswerte (+0x1C–0x27) bleiben die des Marktplatzes, die Überträge gleichen den Unterschied aus.
-                ApplyPoolStatistics(p, e);
-                KeepMarketClubCounters(p, s);
-                p.ContractYears = 0; // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
-                p.PurchasePrice = 0;
-                p.InsurancePremium = 0;
-                p.InsuranceLocked = false;
+                _game.Squads.ApplyMarketSlot(p, s, e, clubOf);
                 listings.Add(new TransferListing
                 {
-                    Player = p, From = Clubs[slot.Club], Price = price, ListedDay = Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
+                    Player = p, From = _game.Clubs[slot.Club], Price = price, ListedDay = _game.Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
                     SlotGoals = s[0x03], SlotGames = s[0x06], // Zähler vom Listen (Transfer.MarketSlot.cs)
                     SlotContract = s[0x0B], // Laufzeit des Markt-Platzes (Transfer.MarketSlot.cs)
                 });
             }
-            else if (slot.Owner == PoolOwner.Taken && e[0x1A] < Managers.Count
-                     && Clubs[Managers[e[0x1A]].ClubIndex] is var own
+            else if (slot.Owner == PoolOwner.Taken && e[0x1A] < _game.Managers.Count
+                     && _game.Clubs[_game.Managers[e[0x1A]].ClubIndex] is var own
                      && (squadPlayers.GetValueOrDefault(index) == slot.Player || own.Players.Contains(slot.Player)))
             {
                 var listing = new TransferListing
                 {
-                    Player = slot.Player, From = own, Price = price, Seller = Managers[e[0x1A]], ListedDay = Cups.PlayedMatchDays,
+                    Player = slot.Player, From = own, Price = price, Seller = _game.Managers[e[0x1A]], ListedDay = _game.Cups.PlayedMatchDays,
                     RejectedBy = s[0x1A],
                 };
                 listings.Add(listing);
-                if ((s[0x09] & 0x80) != 0 && s[0x16] < clubOf.Length && Clubs[clubOf[s[0x16]]] is var buyer && buyer != own)
+                if ((s[0x09] & 0x80) != 0 && s[0x16] < clubOf.Length && _game.Clubs[clubOf[s[0x16]]] is var buyer && buyer != own)
                     bids.Add(new TransferBid(listing, buyer));
             }
         }
 
-        // Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens.
-        var names = slots.Select(s => s.Player.Name)
-            .Concat(Managers.SelectMany(m => Clubs[m.ClubIndex].Players).Select(p => p.Name)).ToHashSet(StringComparer.Ordinal);
-        // Vergebene Plätze ohne Managerkader (verlorene Spieler) zählen mit: ihr Name gehört dem Platz.
-        var managerPlayers = Managers.SelectMany(m => Clubs[m.ClubIndex].Players).ToHashSet(ReferenceEqualityComparer.Instance);
-        var poolNames = slots.Where(s => s.Owner != PoolOwner.Taken || !managerPlayers.Contains(s.Player))
-            .Select(s => s.Player.Name).ToHashSet(StringComparer.Ordinal);
-        var used = players.Values.ToHashSet(ReferenceEqualityComparer.Instance);
-        var replacements = spare.Where(p => !used.Contains(p) && !names.Contains(p.Name)).ToList();
-        var inUse = Clubs.SelectMany(c => c.Players).Concat(Transfers.RetiredPlayers).Select(p => p.Name).Concat(names)
-            .ToHashSet(StringComparer.Ordinal);
-        var freeNames = new Queue<string>(market.DatabaseNames.Select(n => n.Name).Distinct()
-            .Where(n => !inUse.Contains(n) && replacements.All(r => r.Name != n)));
-        foreach (var club in Clubs.Where(c => !Seasons.IsClubManaged(c.Index)))
-        {
-            var removed = club.Players.Where(p => poolNames.Contains(p.Name)).ToList();
-            foreach (var p in removed)
-            {
-                club.RemovePlayer(p);
-                National.NationalCoach?.Remove(p);
-                var stand = replacements.FirstOrDefault(r => r.Role == p.Role);
-                if (stand is not null)
-                    replacements.Remove(stand);
-                else
-                {
-                    // Kein Poolspieler dieser Art übrig: neuer Spieler mit den Werten des alten und einem freien Datenbanknamen.
-                    stand = new Player
-                    {
-                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {Squads.NextPlayerId}",
-                        Role = p.Role, Age = p.Age, Talent = p.Talent, Condition = p.Condition, Technique = p.Technique, Form = p.Form,
-                        Strain = p.Strain,
-                    };
-                    Squads.AssignPlayerId(stand);
-                }
-                stand.UnsolicitedOffer = null;
-                PlayerFactory.Join(club, stand, Math.Max(1, p.ContractYears), loan: false, managerSquad: false);
-            }
-            if (removed.Count > 0)
-                club.Lineup.FillGaps(club.Players);
-        }
-        market.ImportOriginal(slots, listings, bids, Cups.PlayedMatchDays);
+        _game.Squads.ReplacePoolNamesInSquads(slots, players, spare);
+        market.ImportOriginal(slots, listings, bids, _game.Cups.PlayedMatchDays);
         return players;
-    }
-
-    /// <summary>
-    /// Vereinswerte eines Marktplatzes (+0x1C/+0x1E/+0x20 Spiele, +0x22/+0x24/+0x26 Tore, Wort) bei Saisonwerten aus dem Poolsatz:
-    /// Übertrag = Vereinswert − Saisonwert, damit Anzeige und Export den Vereinswert des Marktplatzes behalten.
-    /// </summary>
-    private static void KeepMarketClubCounters(Player p, ReadOnlySpan<byte> slot)
-    {
-        p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - (p.Games - p.CupGames - p.EuropeGames);
-        p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - p.CupGames;
-        p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - p.EuropeGames;
-        if (p.Role == PlayerRole.Goalkeeper)
-            return;
-        p.ClubGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - (p.Goals - p.CupGoals - p.EuropeGoals);
-        p.ClubCupGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - p.CupGoals;
-        p.ClubEuropeGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - p.EuropeGoals;
-    }
-
-    /// <summary>
-    /// Statistikwerte eines Poolplatzes ohne Kaderplatz eines Managers (frei, Markt,
-    /// verloren). [ORIGINAL] Pool +0x1B Tore bzw. Gegentore (Byte), +0x1C Spiele (Byte), +0x1F Vorlagen bzw. Torhüterminuten (Wort);
-    /// Schreiber 0x5028/0x4DB6 nach dem Spieltag (docs/spielberechnung.md §5), Leser Ranglisten und Einzelprämien 0x25E30. FILE84
-    /// Pool 12 DIETZSCH: 103 Gegentore, 42 Spiele, 2640 Minuten. Ein Marktplatz übernimmt danach die Werte seines Kaderplatzes
-    /// (<c>ApplySlot</c>). Strafen und Zähler je Wettbewerb führt der Pool nicht (0).
-    /// </summary>
-    private static void ApplyPoolStatistics(Player player, ReadOnlySpan<byte> e)
-    {
-        player.Games = e[0x1C];
-        player.Penalties2 = player.Penalties5 = 0;
-        player.ResetCompetitionCounters();
-        var word = BinaryPrimitives.ReadUInt16LittleEndian(e[0x1F..]);
-        if (player.Role == PlayerRole.Goalkeeper)
-        {
-            player.Goals = player.Assists = 0;
-            player.GoalsAgainst = e[0x1B];
-            player.GoalieMinutes = word;
-        }
-        else
-        {
-            player.Goals = e[0x1B];
-            player.Assists = word;
-            player.GoalsAgainst = player.GoalieMinutes = 0;
-        }
     }
 }

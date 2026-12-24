@@ -140,8 +140,8 @@ public sealed partial class NationalModule
     /// <summary>[ORIGINAL] Länge der Bilanz (DGROUP 0x825E, acht Zeichen).</summary>
     public const int NationalFormLength = 8;
 
-    internal readonly int[] _teamRecords = new int[TeamRecords.Teams * TeamRecords.Kinds];
-    internal readonly int[] _teamRecordOpponents = new int[TeamRecords.Teams * TeamRecords.Kinds];
+    private readonly int[] _teamRecords = new int[TeamRecords.Teams * TeamRecords.Kinds];
+    private readonly int[] _teamRecordOpponents = new int[TeamRecords.Teams * TeamRecords.Kinds];
     internal readonly int[] _headToHead = Enumerable.Repeat(HeadToHeadEmpty, HeadToHeadSlots * TeamRecords.Teams * HeadToHeadLength).ToArray();
     private readonly int[] _nationalForm = new int[(NationalTeams.Last - NationalTeams.First + 1) * NationalFormLength];
 

@@ -256,13 +256,13 @@ public sealed partial class CompetitionModule
     {
         _debCupRoundAtImport.Clear();
         foreach (var m in _debCupReachedResidue.Keys)
-            _debCupRoundAtImport[m] = _game.DebCupRoundOf(_game.Managers[m].ClubIndex);
+            _debCupRoundAtImport[m] = DebCupRoundOf(_game.Managers[m].ClubIndex);
     }
 
     /// <summary>Export: Runde aus dem DEB-Pokal des Remakes; in der Saison des Imports der importierte Wert plus die Runden seitdem.</summary>
     internal int DebCupReached(int m, int club)
     {
-        var round = _game.DebCupRoundOf(club);
+        var round = DebCupRoundOf(club);
         if (_game.Season != _debCupReachedSeason || !_debCupReachedResidue.TryGetValue(m, out var kept))
             return round;
         var atImport = _debCupRoundAtImport.GetValueOrDefault(m, round);

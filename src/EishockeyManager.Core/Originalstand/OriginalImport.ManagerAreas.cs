@@ -10,39 +10,34 @@ public sealed partial class Manager
 }
 
 /// <summary>
-/// Import eines Original-Spielstands: Bereiche, die nicht aus dem
-/// Nachspielen stammen. Hier: Managerdarlehen und Sparbuch, Nationalkonto, Börse, Werbung, Trainingsplan, Taktik und
-/// „automatisch aufstellen“, Serien, Rekorde und Kopf-an-Kopf-Liste, Strafminuten und Platzfelder, Über-/Unterzahl,
-/// Talentsuche, Kennzeichen „neue Nachricht“. Fundstellen je Feld in der Feldkarte (<c>docs/formate/spielstand-original.md</c>).
+/// Import eines Original-Spielstands: Reihenfolge der Bereiche, die nicht aus dem Nachspielen stammen; die Werte übernimmt je Bereich
+/// sein Modul. Hier selbst nur Markierungen zum Zusehen, Managerwert und Kennzeichen „neue Nachricht“. Fundstellen je Feld in der
+/// Feldkarte (<c>docs/formate/spielstand-original.md</c>).
 /// </summary>
 public sealed partial class GameState
 {
     private void ApplyOriginalRest(OriginalSaveGame save, int[] clubOf)
     {
         var records = save.Block("965B");
-        Finances.ManagerLoans.Clear();
+        Finances.ClearManagerLoans();
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
             var manager = Managers[m];
-            ApplyLoans(m, record);
-            ApplyHoldings(save, m);
-            ApplySponsoring(save, m);
-            ApplyTraining(save, m);
+            Finances.ApplyLoans(m, record);
+            Finances.ApplyHoldings(save, m);
+            Finances.ApplySponsoring(save, m);
+            Squads.ApplyTraining(save, m);
             if (!National.WorldOnly)
-                ApplyTactics(save, Clubs[manager.ClubIndex], m);
-            // [ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.
-            for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
-                manager.PowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
-            // [ORIGINAL] Talentsuche: Restzähler 965B+0xEC (0 = keine Suche).
-            var ticks = record[0xEC];
-            Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
+                Squads.ApplyTactics(save, Clubs[manager.ClubIndex], m);
+            StatisticsModule.ApplyPowerPlayCounts(manager, record);
+            Finances.ApplyTalentSearch(manager, record);
             manager.SetNewMessage(save.Block("5A50")[m] != 0);
         }
-        ApplyNationalAccount(records);
-        ApplyStocks(save);
-        ApplyTeamTables(save, clubOf);
-        ApplyEternalStatistics(save, clubOf);
+        National.ApplyNationalAccount(records);
+        Finances.ApplyStocks(save);
+        National.ApplyTeamTables(save, clubOf);
+        Statistics.ApplyEternalStatistics(save, clubOf);
         ApplyWatches(save, clubOf);
     }
 
@@ -73,41 +68,15 @@ public sealed partial class GameState
 
     // Import der in em.exe gedeuteten Restfelder (Gegenstück OriginalExport.cs).
 
-    /// <summary>
-    /// Restfelder: [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in <c>MatchDayTables.cs</c>,
-    /// Regel in <c>GameState.MatchDayFields.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
-    /// </summary>
+    /// <summary>Restfelder je Modul in der Reihenfolge des Exports, dazu der gespeicherte Managerwert.</summary>
     private void ApplyInterpretedFields(OriginalSaveGame save, int[] clubOf)
     {
-        var rows = save.Block("A88D");
-        for (var p = 0; p < rows.Length; p++)
-            SetShownRowHome(p, rows[p] switch
-            {
-                0xFF => ShownRowEmpty,
-                var slot when slot < clubOf.Length => clubOf[slot],
-                _ => ShownRowEmpty,
-            });
-        if (rows.AsSpan().IndexOfAnyExcept((byte)0) < 0)
-            for (var p = 0; p < rows.Length; p++)
-                SetShownRowHome(p, ShownRowNeverSet);
-        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).
-        WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
-        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (Feld in CupsDeb.cs, Regel in GameState.MatchDayFields.cs).
-        var runnerUp = save.Block("038B")[0];
-        DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? NoDebCupFinal : clubOf[runnerUp];
-        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).
-        var blocks = save.Block("CAE3");
-        for (var turn = 0; turn < blocks.Length; turn++)
-            SetTacticsBlockOfTurn(turn, blocks[turn]);
-        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).
-        DayRunMonth = save.Block("A8A0")[0];
-        // [ORIGINAL] DGROUP 0x5CAB/0x5CAC vor dem ersten WM-Termin: Tore des letzten Freundschaftsspiels (CompetitionResidue.cs).
-        var row = save.Block("5C4B");
-        var slots = OriginalImport.CupSlots(save, 3);
-        FriendlyRow = save.Block("07A9")[5] == 0 && (row[0x60] | row[0x61]) != 0
-            ? new FriendlyMatch(slots[0] < clubOf.Length ? clubOf[slots[0]] : 0, slots[1] < clubOf.Length ? clubOf[slots[1]] : 0,
-                row[0x60], row[0x61], 0)
-            : null;
+        Cups.ApplyShownRows(save, clubOf);
+        National.ApplyWorldCupOptionSaved(save);
+        Cups.ApplyDebCupRunnerUp(save, clubOf);
+        Squads.ApplyTacticsBlocks(save);
+        Finances.ApplyDayRunMonth(save);
+        National.ApplyFriendlyRow(save, clubOf);
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)

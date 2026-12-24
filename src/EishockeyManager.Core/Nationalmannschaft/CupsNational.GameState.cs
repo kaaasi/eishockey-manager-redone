@@ -5,7 +5,7 @@ namespace EishockeyManager.Core;
 /// <summary>Spielstand – Teil des Pakets „wettbewerbe“: Nationalteams, Bundestrainer, WM-Kader, Freundschaftsspiele.</summary>
 public sealed partial class NationalModule
 {
-    internal (int ConditionDefense, int TechniqueDefense, int ConditionAttack, int TechniqueAttack)? _germanyRatings;
+    private (int ConditionDefense, int TechniqueDefense, int ConditionAttack, int TechniqueAttack)? _germanyRatings;
 
     /// <summary>Bundestrainer dieser Saison oder null (Modus 1 ab dem Sprung zur WM, Modus 4 ab dem 13. April, Modus 2 nie).</summary>
     public NationalCoach? NationalCoach { get; internal set; }
@@ -27,7 +27,7 @@ public sealed partial class NationalModule
     public List<NationalBooking> NationalBookings { get; } = [];
 
     /// <summary>Bucht einen Betrag auf das Nationalkonto und in <see cref="NationalBookings"/>.</summary>
-    internal void BookNational(NationalBookingKind kind, long amount)
+    private void BookNational(NationalBookingKind kind, long amount)
     {
         NationalAccount += amount;
         NationalBookings.Add(new NationalBooking(_game.Season, kind, amount));
@@ -217,7 +217,7 @@ public sealed partial class NationalModule
         foreach (var manager in _game.Managers)
             if ((uint)manager.ClubIndex < (uint)_game.Clubs.Count && _game.Clubs[manager.ClubIndex] is { } club)
                 foreach (var p in club.Players)
-                    if (seen.Add(p) && !(indices ??= _game.PoolIndices()).ContainsKey(p))
+                    if (seen.Add(p) && !(indices ??= _game.Transfers.PoolIndices()).ContainsKey(p))
                         list.Add(new NationalSquadMember(p, club.Index));
         return list;
     }
@@ -350,7 +350,7 @@ public sealed partial class NationalModule
             member.Player.Strain = NationalCoach.FriendlyEnergy;
         }
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
-        _game.FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (CompetitionResidue.cs)
+        FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (NationalTeamResidue.cs)
         EnterNationalResult(homeClub, awayClub, hg, ag, NationalMatchKind.Friendly); // 0x50283, Code 0xD (Datei 0x303BA)
         // A009: [ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht neu (kein Aufrufer
         // von 0x952C im Overlay 0xF8, Datei 0x3BF9B/0x3C05E; DOSBox FILE18 → FILE19: Werte von Verein 54 unverändert trotz
@@ -411,12 +411,12 @@ public sealed partial class NationalModule
         if (NationalCoach is { } coach)
         {
             _nationalAutoLineupSaved = coach.SavedAutoLineup;
-            _game.KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (NationalTeamResidue.cs)
+            KeepFriendlyResidue(coach); // DGROUP 0xD0DB ff. (NationalTeamResidue.cs)
             KeepNationalPowerPlay(coach); // Satz 5 +0x177 (CupsNational.ManagerRecord.cs)
         }
         NationalCoach = null;
         _nationalTurn = false;
-        _game.ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (CompetitionResidue.cs)
+        ClearFriendlyRow(); // 0x30E7B(0) → 0x30427 (NationalTeamResidue.cs)
     }
 
     /// <summary>Nach der WM: Etat für die nächste Saison aus dem Platz des eigenen Landes (Datei 0x31293 ff.).</summary>
@@ -480,14 +480,14 @@ public sealed partial class NationalModule
     //   aus 0x149D:0x61 = 0x368B1 (Datei 0x83AD/0x83CA, Argumente Verein, 1, 0, 0, 1; A015).
 
     /// <summary>Taktik des Nationalteams, solange kein Bundestrainer im Amt ist (sonst null; dann hält sie der Bundestrainer).</summary>
-    internal Tactics? _vacantNationalTactics = Tactics.National();
+    private Tactics? _vacantNationalTactics = Tactics.National();
 
     /// <summary>Taktik des Nationalteams Deutschland: beim Bundestrainer, sonst im Spielstand.</summary>
     public Tactics NationalTactics => NationalCoach?.Tactics ?? _vacantNationalTactics
         ?? throw new InvalidOperationException("Taktik des Nationalteams fehlt.");
 
     /// <summary>Amtsantritt: Der neue Bundestrainer übernimmt die Taktik des Nationalteams.</summary>
-    internal void HandNationalTacticsToCoach(NationalCoach coach)
+    private void HandNationalTacticsToCoach(NationalCoach coach)
     {
         if (_vacantNationalTactics is { } tactics)
             coach.TakeOverTactics(tactics);
@@ -495,7 +495,7 @@ public sealed partial class NationalModule
     }
 
     /// <summary>Amtsende beim Saisonwechsel: Die Taktik bleibt beim Nationalteam.</summary>
-    internal void TakeNationalTacticsFromCoach()
+    private void TakeNationalTacticsFromCoach()
     {
         if (NationalCoach is { } coach)
             _vacantNationalTactics = coach.Tactics;

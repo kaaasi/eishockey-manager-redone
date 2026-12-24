@@ -284,8 +284,8 @@ public static class LeagueTable
     /// <returns>Reihenfolge und Zahl der Spieltage, die sie schon enthält (die Liste eines Imports gilt nach dessen Spieltagen).</returns>
     private static (List<int> Order, int SortedThrough) StartOrder(GameState game, League league, List<int> order, int upToMatchDay)
     {
-        // Platzliste 0x5CCB des importierten HOK (GameState.ImportedPlaceList), sortiert bis zu dessen letztem Spieltag.
-        if (game.ImportedPlaceList(league) is var (imported, played) && played <= upToMatchDay
+        // Platzliste 0x5CCB des importierten HOK (ImportedPlaceList), sortiert bis zu dessen letztem Spieltag.
+        if (game.Cups.ImportedPlaceList(league) is var (imported, played) && played <= upToMatchDay
             && imported.Count == order.Count && imported.All(order.Contains))
             return (imported.ToList(), played);
         if (game.Season > GameState.FirstSeason
