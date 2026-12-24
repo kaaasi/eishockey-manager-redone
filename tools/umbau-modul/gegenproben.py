@@ -11,6 +11,8 @@ HIER = pathlib.Path(__file__).resolve().parent
 WURZEL = HIER.parent.parent
 WERKZEUG = HIER / "werkzeug"
 MODUL = "Finanzen"
+# Letzter Stand, in dem die Module der Proben (Finanzen, Nationalmannschaft, Saison) noch in GameState stehen.
+STAND = "2d20e2e2dc3fca820d4ecf389d97bfc418b448de"
 TESTDATEI = "tests/EishockeyManager.Core.Tests/UmbauGegenprobe.cs"
 
 # Testdateien mit Reflexion über Parameter, Variable oder nameof, die das Werkzeug der Probe nicht meldete; je Datei ein Modul,
@@ -41,7 +43,7 @@ def quelle(rumpf):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--stand", default="HEAD")
+    parser.add_argument("--stand", default=STAND)
     stand = parser.parse_args().stand
     subprocess.run(["dotnet", "build", str(WERKZEUG), "-c", "Release", "-nologo", "-v", "q"], check=True)
     ablage = pathlib.Path(tempfile.mkdtemp(prefix="umbau-modul-"))

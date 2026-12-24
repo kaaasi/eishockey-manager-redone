@@ -42,4 +42,5 @@ berichtigt ein eigener Commit vor dem Werkzeuglauf; der Abbruch nennt sie alle.
 `tools/umbau-modul/gegenproben.py` baut in eine Kopie des Stands je eine Störung ein: Übersetzungsfehler und nicht auflösbarer Name (Abbruch,
 keine Datei geändert), Name in Zeichenkette über eine Variable, als Parameter und in `nameof`, Kommentartext (gemeldet), dazu die fünf Testdateien,
 die das Werkzeug der Probe übersah. Rund sieben Minuten; nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die
-noch in `GameState` stehen (`--stand <commit>` wählt einen älteren Stand).
+noch in `GameState` stehen, und laufen deshalb am festen Stand `2d20e2e` (vor `p5-module-2`), nicht am aktuellen; das Werkzeug selbst ist
+immer das der Arbeitskopie. `--stand <commit>` wählt einen anderen Stand. In einem flachen Klon vorher `git fetch --unshallow origin`.
