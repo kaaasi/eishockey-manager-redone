@@ -16,3 +16,4 @@ ApplyDebCupRunnerUp;Wettbewerbe;aus ApplyInterpretedFields
 ApplyTacticsBlocks;Kader;aus ApplyInterpretedFields
 ApplyDayRunMonth;Finanzen;aus ApplyInterpretedFields
 ApplyFriendlyRow;Nationalmannschaft;aus ApplyInterpretedFields
+KeepSavedFinanceDay;Finanzen;aus KeepSavedLoadOffset
