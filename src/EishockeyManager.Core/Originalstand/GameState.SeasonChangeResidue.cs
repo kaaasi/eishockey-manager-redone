@@ -47,10 +47,16 @@ public sealed partial class GameState
         }
     }
 
-    internal void ClearSeasonChangeResidue()
+    /// <summary>Saisonwechsel: K.-o.-Plätze der WM leeren (siehe Klasse).</summary>
+    internal void ClearWorldCupSlotResidue()
     {
         if (_groupResidue is not null)
             _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")].AsSpan(0x60, 32).Fill(0xFF);
+    }
+
+    /// <summary>Saisonwechsel: Gegentore der Torhüter in den Poolsätzen löschen (siehe Klasse).</summary>
+    internal void ClearGoalsAgainstResidue()
+    {
         for (var i = 1; i < TransferPoolRules.Size && !National.WorldOnly; i++)
             _poolResidue[i, 0x1B] = 0;
     }

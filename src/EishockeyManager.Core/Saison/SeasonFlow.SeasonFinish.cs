@@ -239,7 +239,8 @@ public sealed partial class SeasonModule
         CurrentRecord = null;
         _game.CurrentDay = 0;
         Phase = SeasonPhase.Renewals;
-        _game.ClearSeasonChangeResidue();
+        _game.ClearWorldCupSlotResidue();
+        _game.ClearGoalsAgainstResidue();
         _game.MoveRecordFill(recordFill);
         _game.OnNewSeasonManager();
         _game.Squads.BeginSquadRenewals();

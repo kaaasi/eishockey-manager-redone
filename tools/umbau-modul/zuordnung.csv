@@ -29,3 +29,5 @@ WriteWorldCupRankings;Nationalmannschaft;aus WriteEternalStatistics
 WriteCoachNationRatings;Nationalmannschaft;aus WriteClubRecords
 IsNationalTurnInExport;Nationalmannschaft;aus WriteHeaderAndSetup
 WithTeamValues;Spiel;aus WriteOriginal
+ClearWorldCupSlotResidue;Wettbewerbe;aus ClearSeasonChangeResidue (nach der Inventur entstanden)
+ClearGoalsAgainstResidue;Kader;aus ClearSeasonChangeResidue (nach der Inventur entstanden)
