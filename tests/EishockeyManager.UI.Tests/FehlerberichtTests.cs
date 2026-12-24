@@ -404,7 +404,7 @@ public sealed class FehlerberichtTests : IDisposable
                  {
                      "Konto stimmt nicht", "- Zeit: 2026-12-24 15:30:07", $"- Version: {version}", $"- Commit: {commit}", "- Betriebssystem: ",
                      "- Fenster: 960 x 720, Vollbild nein", "- Bildschirm: MainMenuScreen", $"- Saison: {game.Season}",
-                     $"- Datum: {game.DateText.Trim()} (Tag {game.Day}", $"- Modus: {game.Setup.Mode}", $"- Manager am Zug: 1 von 1 ({club})",
+                     $"- Datum: {game.DateText.Trim()} (Tag {game.Day})", $"- Modus: {game.Setup.Mode}", $"- Manager am Zug: 1 von 1 ({club})",
                      "- Maus: -1 | -1", "- Einstellungen: ", "- Letzte Ausnahme: keine", "](bild.png)", "`eingaben.txt`", "`spielstand.ems`",
                      $"`tagesanfang.ems`: Anfang des laufenden Tages (Saison {game.Season}, Tag {game.Day})", "`vortag.ems`", "## Nachstellen",
                  })

@@ -125,7 +125,7 @@ public sealed class BugReportCapture
         if (game is not null)
         {
             Line("Saison", game.Season.ToString(CultureInfo.InvariantCulture));
-            Line("Datum", string.Create(CultureInfo.InvariantCulture, $"{game.DateText.Trim()} (Tag {game.Day}, {game.Phase})"));
+            Line("Datum", string.Create(CultureInfo.InvariantCulture, $"{game.DateText.Trim()} (Tag {game.Day})"));
             Line("Modus", game.Setup.Mode?.ToString() ?? "unbekannt");
             var club = game.Clubs[game.ActiveManager.ClubIndex];
             Line("Manager am Zug", string.Create(CultureInfo.InvariantCulture, $"{game.CurrentManager + 1} von {game.Managers.Count} ({club.Name})"));
