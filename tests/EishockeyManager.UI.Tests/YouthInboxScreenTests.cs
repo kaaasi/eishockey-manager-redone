@@ -53,7 +53,7 @@ public class YouthInboxScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        var message = game.Notify(me, "Testmeldung", "zweite Zeile")!;
+        var message = game.Finances.Notify(me, "Testmeldung", "zweite Zeile")!;
         d.Host.Current!.Enter(); // Menü neu aufbauen: das Kennzeichen „neue Nachricht“ zeigt die Leiste (0x4527C)
         Assert.Equal(0, NewsBar.Shown(game));
         d.Frame();
@@ -66,9 +66,9 @@ public class YouthInboxScreenTests
         Assert.IsType<MainMenuScreen>(d.Host.Current);
 
         // Frage: Vertragsverlängerung
-        game.Ads(me).Offers[AdSlotKind.Fernsehen][1] = new SponsorOffer(AdSlotKind.Fernsehen, 1, 1, 1, 12_000);
-        var contract = game.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 1)!;
-        game.Ads(me).Contracts.Remove(contract);
+        game.Finances.Ads(me).Offers[AdSlotKind.Fernsehen][1] = new SponsorOffer(AdSlotKind.Fernsehen, 1, 1, 1, 12_000);
+        var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 1)!;
+        game.Finances.Ads(me).Contracts.Remove(contract);
         var question = new Message { Kind = MessageKind.SponsorRenewal, Day = game.Day, Lines = ["Möchten Sie den Vertrag mit", "4 SAT verlängern ?"], Contract = contract };
         game.Finance(me).Inbox.Add(question);
 
@@ -78,6 +78,6 @@ public class YouthInboxScreenTests
         var yes = InboxScreen.YesButton(0);
         d.Click(yes.X + 5, yes.Y + 5);
         Assert.False(question.IsQuestion);
-        Assert.NotNull(game.Ads(me).ContractAt(new AdSlot(AdSlotKind.Fernsehen)));
+        Assert.NotNull(game.Finances.Ads(me).ContractAt(new AdSlot(AdSlotKind.Fernsehen)));
     }
 }

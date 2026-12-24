@@ -284,7 +284,7 @@ public static class HighscoreRules
     private static HighscoreEntry Entry(GameState game, int manager, uint stamp, Manager? mover)
     {
         var m = game.Managers[manager];
-        if (game.WorldOnly)
+        if (game.National.WorldOnly)
         {
             return new HighscoreEntry(m.Name, game.Clubs[NationalTeams.Germany].Name, 0, 0, 0, (short)Math.Max(1, WorldOnlyScore(game)), stamp);
         }
@@ -303,15 +303,15 @@ public static class HighscoreRules
     /// Punkte im Spielmodus „nur Weltkugel“ vor der Untergrenze 1. [ORIGINAL] Datei 0x5D59B–0x5D5FE: Σ (9 − Byte) über
     /// die Platzierungsfolge des Landes DGROUP 0x828B + 0x50 · DGROUP 0x6AC bis zur ersten 0. Die Folge trägt je WM die Plätze
     /// 1 … 8 und für alle übrigen Teilnehmer 11 (Datei 0x31266–0x31291), also zählt Platz 9 … 12 je WM −2 – anders als die
-    /// WM-Statistik (<see cref="GameState.WorldCupPoints"/>), die nur Platz 1 … 8 zählt. Höchstens 16 WMs (Datei 0x311F8).
+    /// WM-Statistik (<see cref="NationalModule.WorldCupPoints"/>), die nur Platz 1 … 8 zählt. Höchstens 16 WMs (Datei 0x311F8).
     /// Belegt mit FILE54 (Platz 4 → 5) und FILE20 (Gruppe → 1), <c>docs/archiv/analyse/abgleich-dosbox.md</c> §3.3.
     /// [ORIGINAL] Land DGROUP 0x6AC ist hier immer Deutschland (einziger Schreiber Datei 0x35FAC in der Ligamischung 0x35EDD; Verein der Zeile wie bisher).
     /// </summary>
     public static int WorldOnlyScore(GameState game)
     {
         var score = 0;
-        for (var i = 0; i < game.WorldCupRankings.Count; i++)
-            score += game.WorldCupPlace(i, NationalTeams.Germany) switch
+        for (var i = 0; i < game.National.WorldCupRankings.Count; i++)
+            score += game.National.WorldCupPlace(i, NationalTeams.Germany) switch
             {
                 0 => 0,
                 <= 8 and var p => 9 - p,
@@ -393,10 +393,10 @@ public static class HighscoreRules
         // Spielende (Datei 0x5642E), nach dem kein Zug mehr folgt.
         var rating = mover is null
             ? SponsorRating.Compute(game, m, OriginalRandom.FromState((uint)club.Index))
-            : game.UpdateSponsorRating(m);
+            : game.Finances.UpdateSponsorRating(m);
 
         // Vermögen in Drittel: Konto, Aktien, Forderungen, Bank (Sparbuch − Kredit), Darlehen an/von Managern, halbe Spielerwerte
-        var marks = m.Money + game.DepotValue(m) + game.ManagerReceivables(m) - game.ManagerDebts(m) + finance.Bank.Balance;
+        var marks = m.Money + game.Finances.DepotValue(m) + game.Finances.ManagerReceivables(m) - game.Finances.ManagerDebts(m) + finance.Bank.Balance;
         // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
         RandomSource valueRandom = mover is null ? OriginalRandom.FromState((uint)club.Index) : game.OriginalRandom;
         var wealth = marks * FinanceRules.ThirdsPerMark
@@ -410,16 +410,16 @@ public static class HighscoreRules
         var offset = 0;
         if (club.League is { } league)
         {
-            rank0 = game.PlayedMatchDays > 0
-                ? LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays).First(r => r.Club.Index == club.Index).Rank - 1
+            rank0 = game.Cups.PlayedMatchDays > 0
+                ? LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays).First(r => r.Club.Index == club.Index).Rank - 1
                 : club.StoredTableRank;
             offset = 12 * (int)league;
         }
 
         var cups = new int[4];
-        if (game.DebCup is { } deb && deb.Participants.Contains(club.Index))
+        if (game.Cups.DebCup is { } deb && deb.Participants.Contains(club.Index))
             cups[0] = deb.Rounds.Select((r, i) => (r, i)).LastOrDefault(x => x.r.Any(t => t.Involves(club.Index))).i + 1;
-        if (game.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
+        if (game.Cups.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
             cups[1] = europe.FinalRound?.Contains(club.Index) ?? false ? 2 : 1;
         cups[3] = m.OneSeasonFlag ? 1 : 0; // [ORIGINAL] A847: viertes Byte (0x9744), Datei 0x5D351
 

@@ -22,11 +22,11 @@ public class AdvertisingLampTests
         finance.Stadium.SetLevel(StadiumFeature.Ueberdachung, roof);
         finance.Stadium.SetLevel(StadiumFeature.Kuehlanlage, cooling);
 
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         void Take(AdSlot slot, int boards = 1)
         {
             ads.Offers[slot.Kind] = new() { [1] = new SponsorOffer(slot.Kind, 1, 12, boards, 1_000) };
-            Assert.NotNull(game.AcceptOffer(me, slot, 1));
+            Assert.NotNull(game.Finances.AcceptOffer(me, slot, 1));
         }
         foreach (var board in ads.FreeBoards().ToArray())
             Take(new AdSlot(AdSlotKind.Bande, board));

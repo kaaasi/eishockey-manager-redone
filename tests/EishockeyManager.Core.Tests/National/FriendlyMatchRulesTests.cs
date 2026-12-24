@@ -14,16 +14,16 @@ public class FriendlyMatchRulesTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    /// <summary>Länderplatz ohne Kader wie <c>GameState.RatedNation</c>.</summary>
+    /// <summary>Länderplatz ohne Kader wie <c>NationalModule.RatedNation</c>.</summary>
     private static Club Nation(GameState game, int index) =>
         new() { Index = index, Name = game.Clubs[index].Name, Strength = game.Clubs[index].Strength };
 
     private static GameState WithCoach()
     {
         var game = Create();
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        game.NationalAccount = 10_000_000;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        game.National.NationalAccount = 10_000_000;
         return game;
     }
 
@@ -38,7 +38,7 @@ public class FriendlyMatchRulesTests
     {
         var game = WithCoach();
         MatchEngine.LastRules = null;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(54, home));
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(54, home));
         var rules = Assert.IsType<MatchRules>(MatchEngine.LastRules);
         Assert.False(rules.WorldCup);
         Assert.False(rules.Playoff);
@@ -55,7 +55,7 @@ public class FriendlyMatchRulesTests
         var game = WithCoach();
         OriginalMinutes.FastCupCalls = 0;
         OriginalMinutes.MinuteLoopCalls = 0;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(55, true));
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(55, true));
         Assert.Equal(0, OriginalMinutes.FastCupCalls);
         Assert.Equal(1, OriginalMinutes.MinuteLoopCalls);
         Assert.True(MatchEngine.LastRules!.Value.ManagerMatch);
@@ -87,18 +87,18 @@ public class FriendlyMatchRulesTests
     public void NationalPenaltyManagerValue_IsHomeGoalsOfBundesligaDay13Pairing6()
     {
         var game = Create();
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var nation = game.NationalCoach!.Nation;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var nation = game.National.NationalCoach!.Nation;
         var club = new Club { Index = nation, Name = game.Clubs[nation].Name, Strength = game.Clubs[nation].Strength };
         Assert.Equal(0, MatchEngine.NationalPenaltyManagerValue(game)); // Spieltag 13 nicht gespielt: Byte 0
         Assert.Equal(0, MatchEngine.LiveTeamOf(game, club, Nation(game, 54), managed: true, managerMatch: true).PenaltyManagerValue);
 
-        while (game.PlayedMatchDays < 13)
+        while (game.Cups.PlayedMatchDays < 13)
             TestSeason.PlayMatchDay(game);
-        var day = game.Schedules[League.Bundesliga][12];
+        var day = game.Cups.Schedules[League.Bundesliga][12];
         var (home, away) = day.Matches[5];
-        var expected = game.Results.Single(r => r.League == League.Bundesliga && r.MatchDay == day.Number
+        var expected = game.Cups.Results.Single(r => r.League == League.Bundesliga && r.MatchDay == day.Number
             && r.Home == home && r.Away == away).HomeGoals;
         Assert.Equal(expected, MatchEngine.NationalPenaltyManagerValue(game));
         Assert.Equal(expected,
@@ -124,12 +124,12 @@ public class FriendlyMatchRulesTests
     public void EmptyFormationWithAutoLineup_PlaysLineupOfMenuRebuild()
     {
         var game = WithCoach();
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         Assert.True(coach.AutoLineupEnabled);
         Assert.Equal(0, coach.Formation.Count);
         var standIn = coach.Lineup();
         var standInSquad = MatchEngine.NationalSquad(game, coach);
-        var standInValues = game.NationalPanelLineValue(coach.Nation, 0, attack: true);
+        var standInValues = game.National.NationalPanelLineValue(coach.Nation, 0, attack: true);
 
         coach.AutoFormation(); // was das Original beim Menüaufbau macht
         var rebuilt = coach.Lineup();
@@ -140,7 +140,7 @@ public class FriendlyMatchRulesTests
         Assert.Equal(squad.Players.Select(p => (p.Player, p.Position, p.Dressed)),
             standInSquad.Players.Select(p => (p.Player, p.Position, p.Dressed)));
         Assert.Equal(22, standInSquad.Players.Count(p => p.Dressed)); // [ORIGINAL] Ersatz reihum bis 22 (Datei 0x427C0)
-        Assert.Equal(game.NationalPanelLineValue(coach.Nation, 0, attack: true), standInValues);
+        Assert.Equal(game.National.NationalPanelLineValue(coach.Nation, 0, attack: true), standInValues);
     }
 
     /// <summary>
@@ -154,11 +154,11 @@ public class FriendlyMatchRulesTests
     public void PanelLineValue_OtherNation_IsTeamValuePlusLineShift(int line, bool attack)
     {
         var game = Create();
-        var (defense, attackValues, _) = game.NationalTeamValues(55);
+        var (defense, attackValues, _) = game.National.NationalTeamValues(55);
         var part = attack ? attackValues : defense;
         var shift = 4 - 4 * line;
         var expected = (Math.Clamp(part.Condition + shift, 0, 100) + Math.Clamp(part.Technique + shift, 0, 100)) / 2;
-        Assert.Equal(expected, game.NationalPanelLineValue(55, line, attack));
+        Assert.Equal(expected, game.National.NationalPanelLineValue(55, line, attack));
     }
 
     /// <summary>
@@ -169,12 +169,12 @@ public class FriendlyMatchRulesTests
     public void PanelLineValue_CoachNation_FromSquad()
     {
         var game = WithCoach();
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         coach.AutoFormation();
         var squad = MatchEngine.NationalSquad(game, coach);
         var v = MatchEngine.ManagedLineValues(squad, 1, 0, 0, 0, 0, inMatch: false);
-        Assert.Equal((v.Condition + v.Technique) / 2, game.NationalPanelLineValue(coach.Nation, 1, attack: false));
-        Assert.True(game.NationalPanelLineValue(coach.Nation, 1, attack: false) > 0);
+        Assert.Equal((v.Condition + v.Technique) / 2, game.National.NationalPanelLineValue(coach.Nation, 1, attack: false));
+        Assert.True(game.National.NationalPanelLineValue(coach.Nation, 1, attack: false) > 0);
     }
 
     // ---- Europapokal und Liga-Code --------------------------------------------------------------------------
@@ -226,7 +226,7 @@ public class FriendlyMatchRulesTests
                 var d = (c % 8 == 0 ? 95 : 40) - MatchEngine.ComputerTeamValue(game.Clubs[c]); // Felder 95 bzw. 40
                 game.Clubs[c].TeamValues = new ClubTeamValues(d, d, d, d, 50, 50, 50);
             }
-            var cup = game.EuropeanCup!;
+            var cup = game.Cups.EuropeanCup!;
             cup.StartSeason(game);
             foreach (var club in cup.Draw.Where(c => c >= EuropeanCup.FirstOpponent))
             {
@@ -256,7 +256,7 @@ public class FriendlyMatchRulesTests
         var away = new Club { Index = index, Name = "GAST", Strength = 70, TeamValues = new ClubTeamValues(0, 0, 0, 0, 50, 50, 50) };
         Assert.Null(away.League);
         var stadium = new Stadium { Seats = 15_000, Standing = 15_000, TicketPrice = 12 };
-        var actual = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
+        var actual = game.Finances.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
         var expected = SpectatorRules.Compute(stadium, SpectatorRules.Strength(game, home), SpectatorRules.Strength(game, away),
             0, 0, 0, expectedCode, 0, ManagerSetup.LevelCount - 1 - 3, OriginalRandom.FromSeed(7));
         Assert.Equal(expected, actual);

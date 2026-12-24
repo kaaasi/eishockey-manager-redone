@@ -78,7 +78,7 @@ public class ManagerMatchStrengthTests
             foreach (var c in game.Clubs)
                 c.TeamValues = c.TeamValues!.Value with { DayForm = 50 };
             TestSeason.PlayMatchDay(game);
-            var result = game.Results.Single(r => r.Involves(club.Index));
+            var result = game.Cups.Results.Single(r => r.Involves(club.Index));
             Assert.Equal(2, result.Home == club.Index ? result.AwayGoals : result.HomeGoals);
             var opponent = game.Clubs[result.Home == club.Index ? result.Away : result.Home];
             Assert.InRange(club.TeamValues!.Value.DayForm, 47, 50);
@@ -404,7 +404,7 @@ public class ManagerMatchStrengthTests
         long goals = 0, games = 0, maxGoals = 0;
         RngTwinProbeTests.Run(game, active, beforeChange: g =>
         {
-            foreach (var r in g.Results.Where(r => g.Managers.Any(m => r.Involves(m.ClubIndex))))
+            foreach (var r in g.Cups.Results.Where(r => g.Managers.Any(m => r.Involves(m.ClubIndex))))
             {
                 goals += r.HomeGoals + r.AwayGoals;
                 games++;

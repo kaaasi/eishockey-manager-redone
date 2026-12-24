@@ -17,9 +17,9 @@ public class NationalAutoFormationTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Trainer", Head = 0, ClubIndex = 2 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        return game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        return game.National.NationalCoach!;
     }
 
     private static string Print(Lineup lineup) =>

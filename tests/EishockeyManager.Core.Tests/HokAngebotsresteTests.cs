@@ -39,7 +39,7 @@ public sealed class HokAngebotsresteTests
         var manager = game.Managers[0];
         var sponsoring = game.Finance(manager).Sponsoring;
         var (partner, offer) = sponsoring.Offers[AdSlotKind.Trikot].First();
-        Assert.NotNull(game.AcceptOffer(manager, new AdSlot(AdSlotKind.Trikot, 0), partner));
+        Assert.NotNull(game.Finances.AcceptOffer(manager, new AdSlot(AdSlotKind.Trikot, 0), partner));
         Assert.Null(sponsoring.OfferFrom(AdSlotKind.Trikot, partner));
         var offers = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("C313");
         var at = 0x64 * 1 + 10 * partner;

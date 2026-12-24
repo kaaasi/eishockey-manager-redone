@@ -45,7 +45,7 @@ public sealed partial class GameState
         {
             var value = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * lender)..]);
             if (lender != m && value < 0)
-                ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
+                Finances.ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
         }
     }
 
@@ -53,10 +53,10 @@ public sealed partial class GameState
     private void ApplyNationalAccount(byte[] records)
     {
         var account = BinaryPrimitives.ReadInt32LittleEndian(records.AsSpan(5 * OriginalSaveGame.ManagerRecordLength + 0x18F)) / 3L;
-        NationalBookings.Clear();
-        NationalAccount = 0;
+        National.NationalBookings.Clear();
+        National.NationalAccount = 0;
         if (account != 0)
-            BookNational(NationalBookingKind.Carryover, account);
+            National.BookNational(NationalBookingKind.Carryover, account);
     }
 
     /// <summary>

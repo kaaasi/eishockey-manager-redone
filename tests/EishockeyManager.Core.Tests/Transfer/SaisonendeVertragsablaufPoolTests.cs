@@ -27,8 +27,8 @@ public class SaisonendeVertragsablaufPoolTests
         for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
-            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                game.National.AutoNominate();
             game.Continue();
         }
     }

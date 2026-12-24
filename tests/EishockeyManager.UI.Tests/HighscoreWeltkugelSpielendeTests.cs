@@ -1,4 +1,3 @@
-using System.Reflection;
 using EishockeyManager.Core;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens;
@@ -39,7 +38,7 @@ public sealed class HighscoreWeltkugelSpielendeTests : IDisposable
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
-        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.Mode);
+        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.National.Mode);
         return d;
     }
 
@@ -48,8 +47,7 @@ public sealed class HighscoreWeltkugelSpielendeTests : IDisposable
     {
         var others = Enumerable.Range(NationalTeams.First, 12).Where(n => n != NationalTeams.Germany).ToList();
         others.Insert(germanyPlace - 1, NationalTeams.Germany);
-        typeof(GameState).GetMethod("RecordWorldCupRanking", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(game, [others]);
+        game.National.RecordWorldCupRanking(others);
     }
 
     /// <summary>

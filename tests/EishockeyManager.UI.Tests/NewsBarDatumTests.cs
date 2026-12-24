@@ -45,7 +45,7 @@ public class NewsBarDatumTests
         game.Finance(me).Inbox.Clear();
         var day = game.Day;
         game.OriginalRandom.Restore(game.OriginalRandom.Capture() with { Rand = StateFor(back) });
-        var message = game.Notify(me, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.")!;
+        var message = game.Finances.Notify(me, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.")!;
         Assert.Equal((day, back, day - back), (message.Day, message.DateBack, message.DateDay));
 
         var s = new Surface { Palette = d.Host.Assets.Palette };
@@ -66,9 +66,9 @@ public class NewsBarDatumTests
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.OriginalRandom.Restore(game.OriginalRandom.Capture() with { Rand = StateFor(2) });
-        game.Notify(me, "Probe");
+        game.Finances.Notify(me, "Probe");
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
-        Assert.Equal(game.Inbox(me).Select(m => (m.Day, m.DateBack)), loaded.Inbox(loaded.ActiveManager).Select(m => (m.Day, m.DateBack)));
-        Assert.Contains(loaded.Inbox(loaded.ActiveManager), m => m.DateBack == 2);
+        Assert.Equal(game.Finances.Inbox(me).Select(m => (m.Day, m.DateBack)), loaded.Finances.Inbox(loaded.ActiveManager).Select(m => (m.Day, m.DateBack)));
+        Assert.Contains(loaded.Finances.Inbox(loaded.ActiveManager), m => m.DateBack == 2);
     }
 }

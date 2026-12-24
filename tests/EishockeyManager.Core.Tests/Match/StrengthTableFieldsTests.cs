@@ -77,7 +77,7 @@ public class StrengthTableFieldsTests
         var game = Create();
         var nation = game.Clubs[52];
         nation.TeamValues = new ClubTeamValues(0, 0, 0, 0, 45, 55, 53);
-        var (cd, td, ca, ta) = game.NationalRatings(52);
+        var (cd, td, ca, ta) = game.National.NationalRatings(52);
         var defense = StrengthTable.Compute(game, [nation], StrengthView.Abwehr).Single();
         var attack = StrengthTable.Compute(game, [nation], StrengthView.Sturm).Single();
         Assert.Equal((Math.Min(99, cd), Math.Min(99, td), 45, 53), (defense.Condition, defense.Technique, defense.Form, defense.Trend));

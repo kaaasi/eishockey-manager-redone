@@ -23,7 +23,7 @@ public class LeaguePlanTests
     private static void AssertPlanFollowsSlots(GameState game, League league)
     {
         var slots = game.LeagueSlots(league);
-        var plan = game.Schedules[league];
+        var plan = game.Cups.Schedules[league];
         Assert.Equal(12, slots.Count);
         Assert.Equal(44, plan.Count);
         for (var d = 0; d < 44; d++)
@@ -80,7 +80,7 @@ public class LeaguePlanTests
             foreach (var league in Enum.GetValues<League>())
             {
                 AssertPlanFollowsSlots(game, league);
-                var first = game.Schedules[league].Take(11).SelectMany(d => d.Matches)
+                var first = game.Cups.Schedules[league].Take(11).SelectMany(d => d.Matches)
                     .Select(m => (Math.Min(m.Home, m.Away), Math.Max(m.Home, m.Away))).ToList();
                 Assert.Equal(66, first.Distinct().Count());
             }

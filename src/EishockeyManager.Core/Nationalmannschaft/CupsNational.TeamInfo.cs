@@ -113,12 +113,12 @@ public static class TeamRecords
 ///   Bilanz nur bei Code 7 (Liga) und 8 (WM-Gruppe).</item>
 /// <item>[ORIGINAL] Die WM-Auslosung 0x35EDD tauscht diese Sätze mit den Ländern (Datei 0x365B6–0x36799); im Remake behalten
 ///   die Länder ihren Index, ein Tausch entfällt.</item>
-/// <item>Rekorde der Vereine: Ligaspiele (Code 7) über <see cref="EnterLeagueRecords"/> aus <see cref="PlayNextMatchDay"/>, für das
+/// <item>Rekorde der Vereine: Ligaspiele (Code 7) über <see cref="EnterLeagueRecords"/> aus <see cref="GameState.PlayNextMatchDay"/>, für das
 /// Vereinsfenster (<c>ClubInfoWindow</c>; Anschluss). [ORIGINAL] Pokal-, Play-off-
 ///   und Aufstiegsrundenspiele schreiben keine Rekorde (wie die Serien): 0x50283 prüft den Wettbewerbscode DGROUP 0xD0C2 nur auf
 ///   7 und 8 (Datei 0x5030D–0x5031B), DEB-Pokal ist 6 (0x35E7C), Play-offs und Aufstiegsrunden 1 (0x31AB7); Probe
 /// <c>ClubRecordsSeasonTests</c>. [APPROX] Bilanzzeichen der Vereine werden nicht als Teamsatz geführt: das
-///   Vereinsfenster rechnet sie aus den Ligaergebnissen (<see cref="Results"/>) – dieselbe Spielmenge wie der Teamsatz (Code 7,
+///   Vereinsfenster rechnet sie aus den Ligaergebnissen (<see cref="CompetitionModule.Results"/>) – dieselbe Spielmenge wie der Teamsatz (Code 7,
 /// Beleg <c>b15_gegnerfenster.py</c> B16, kein Widerspruch zu A753); offen bleibt nur der Zeitpunkt des
 ///   Leerens (re-abweichungen B15/B16).</item>
 /// <item>[APPROX] Bilanzzeichen nur der Länder, als Art 1 = Niederlage, 2 = Unentschieden, 3 = Sieg (Heim/Gast spielt für die
@@ -126,7 +126,7 @@ public static class TeamRecords
 ///   <see cref="ClearNationalForm"/>); Rekorde und Kopf-an-Kopf bleiben.</item>
 /// </list>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>[ORIGINAL] Plätze der Kopf-an-Kopf-Liste: Manager 0 … 5 (0x280 Byte je Manager).</summary>
     public const int HeadToHeadSlots = 6;
@@ -140,9 +140,9 @@ public sealed partial class GameState
     /// <summary>[ORIGINAL] Länge der Bilanz (DGROUP 0x825E, acht Zeichen).</summary>
     public const int NationalFormLength = 8;
 
-    private readonly int[] _teamRecords = new int[TeamRecords.Teams * TeamRecords.Kinds];
-    private readonly int[] _teamRecordOpponents = new int[TeamRecords.Teams * TeamRecords.Kinds];
-    private readonly int[] _headToHead = Enumerable.Repeat(HeadToHeadEmpty, HeadToHeadSlots * TeamRecords.Teams * HeadToHeadLength).ToArray();
+    internal readonly int[] _teamRecords = new int[TeamRecords.Teams * TeamRecords.Kinds];
+    internal readonly int[] _teamRecordOpponents = new int[TeamRecords.Teams * TeamRecords.Kinds];
+    internal readonly int[] _headToHead = Enumerable.Repeat(HeadToHeadEmpty, HeadToHeadSlots * TeamRecords.Teams * HeadToHeadLength).ToArray();
     private readonly int[] _nationalForm = new int[(NationalTeams.Last - NationalTeams.First + 1) * NationalFormLength];
 
     /// <summary>
@@ -172,25 +172,25 @@ public sealed partial class GameState
             : new int[NationalFormLength];
 
     /// <summary>
-    /// Ergebnis eines Länderspiels eintragen (0x50283 für Länder). Kopf-an-Kopf über <see cref="RecordMeeting"/> (Deutschland =
+    /// Ergebnis eines Länderspiels eintragen (0x50283 für Länder). Kopf-an-Kopf über <see cref="CompetitionModule.RecordMeeting"/> (Deutschland =
     /// DGROUP 0x6AC → Platz 0, Heim: Seite 0 mit lo = Heimtore, hi = Gasttore; Gast: Seite 1 mit lo = Gasttore, hi = Heimtore);
     /// nur bei WM-Gruppenspielen Rekorde, Serien und Bilanz.
     /// [ORIGINAL] Länder haben keinen Manager (Vereinsfeld 0x16 = 0, Datei 0x842B, 0x55494), es zählt nur Deutschland (DGROUP 0x6AC schreibt in die Tabelle von Manager 0, Datei 0x502B4–0x502C8).
     /// </summary>
     public void EnterNationalResult(int home, int away, int hg, int ag, NationalMatchKind kind)
     {
-        RecordMeeting(home, away, hg, ag); // ein Schreiber 0x50283 → 0x4F5A8 für alle Wettbewerbe
+        _game.Cups.RecordMeeting(home, away, hg, ag); // ein Schreiber 0x50283 → 0x4F5A8 für alle Wettbewerbe
         if (kind != NationalMatchKind.WorldCupGroup)
             return;
         TeamRecords.Enter(_teamRecords, _teamRecordOpponents, home, away, hg, ag);
-        StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag);
+        StatisticsModule.CountSeries(_game.Clubs[home], _game.Clubs[away], hg, ag);
         ShiftForm(home, hg, ag);
         ShiftForm(away, ag, hg);
     }
 
     /// <summary>
     /// [ORIGINAL] Rekorde eines Ligaspiels (0x50283 bei Code 7, Datei 0x503A4–0x50438, 0x50680–0x506BA, 0x50AD0–0x50B07): beide
-    /// Vereine über <see cref="TeamRecords.Enter"/>. Aufruf je Spiel aus <see cref="PlayNextMatchDay"/>.
+    /// Vereine über <see cref="TeamRecords.Enter"/>. Aufruf je Spiel aus <see cref="GameState.PlayNextMatchDay"/>.
     /// </summary>
     internal void EnterLeagueRecords(int home, int away, int hg, int ag) =>
         TeamRecords.Enter(_teamRecords, _teamRecordOpponents, home, away, hg, ag);
@@ -214,7 +214,7 @@ public sealed partial class GameState
     public (int Games, int Wins, int Losses, int GoalsFor, int GoalsAgainst) NationalGroupRecord(int nation)
     {
         int games = 0, wins = 0, losses = 0, goalsFor = 0, goalsAgainst = 0;
-        foreach (var m in WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
+        foreach (var m in _game.Cups.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])
         {
             if (m.Home != nation && m.Away != nation)
                 continue;

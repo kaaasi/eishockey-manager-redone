@@ -29,16 +29,16 @@ public static class MatchDayTables
     }
 }
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
-    /// Schritt mit den Tabellenseiten nach dem eben gespielten Ligaspieltag (<see cref="PlayNextMatchDay"/>), sonst null.
+    /// Schritt mit den Tabellenseiten nach dem eben gespielten Ligaspieltag (<see cref="GameState.PlayNextMatchDay"/>), sonst null.
     /// Gespielt hat eine Liga, wenn sie Ergebnisse dieses Spieltags hat (Ligamaske des Originals). Liest nur.
     /// </summary>
     public LeagueTablesStep? LeagueTablesAfterMatchDay(int day)
     {
         var played = Results.Where(r => r.MatchDay == PlayedMatchDays).Select(r => r.League);
-        var leagues = MatchDayTables.After(Options, played);
+        var leagues = MatchDayTables.After(_game.Options, played);
         return leagues.Count == 0 ? null : new LeagueTablesStep(day, PlayedMatchDays, leagues);
     }
 
@@ -53,17 +53,17 @@ public sealed partial class GameState
     private int _tableBackupCurrentSeason = -1;
 
     /// <summary>Hält die Sicherung der Tabellenfelder den aktuellen Stand?</summary>
-    internal bool TableBackupCurrent => _tableBackupCurrentSeason == Season;
+    internal bool TableBackupCurrent => _tableBackupCurrentSeason == _game.Season;
 
     /// <summary>Hinzugekommener Manager nach dem letzten Spieltag: Sicherung = aktueller Stand.</summary>
-    private void MarkTableBackupCurrent()
+    internal void MarkTableBackupCurrent()
     {
         if (Schedules.GetValueOrDefault(League.Bundesliga) is { Count: > 0 } plan && PlayedMatchDays >= plan.Count)
-            _tableBackupCurrentSeason = Season;
+            _tableBackupCurrentSeason = _game.Season;
     }
 
     /// <summary>Import: nach dem letzten Spieltag alle Sätze der Bundesliga und 2. Liga mit Sicherung = aktuellem Stand.</summary>
-    private void KeepTableBackupCurrent(OriginalSaveGame save)
+    internal void KeepTableBackupCurrent(OriginalSaveGame save)
     {
         _tableBackupCurrentSeason = -1;
         if (Schedules.GetValueOrDefault(League.Bundesliga) is not { Count: > 0 } plan || PlayedMatchDays < plan.Count)
@@ -75,9 +75,9 @@ public sealed partial class GameState
             foreach (var field in current)
                 if (table[OriginalImport.TableField(0x825A + field, slot)] != table[OriginalImport.TableField(0x825A + field + 2, slot)])
                     return;
-        _tableBackupCurrentSeason = Season;
+        _tableBackupCurrentSeason = _game.Season;
     }
 
     /// <summary>DGROUP 0xA88D + p: Heimverein (Vereinsindex) der gezeichneten Anzeigereihe p bzw. eine der Marken oben.</summary>
-    private readonly int[] _shownRowHome = [ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet];
+    internal readonly int[] _shownRowHome = [GameState.ShownRowNeverSet, GameState.ShownRowNeverSet, GameState.ShownRowNeverSet, GameState.ShownRowNeverSet];
 }

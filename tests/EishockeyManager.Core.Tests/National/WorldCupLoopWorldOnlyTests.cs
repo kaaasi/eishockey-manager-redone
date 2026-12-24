@@ -14,7 +14,7 @@ public class WorldCupLoopWorldOnlyTests
     private static GameState CreateWorldOnly(int seed)
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, 5);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         return game;
     }
 
@@ -22,10 +22,10 @@ public class WorldCupLoopWorldOnlyTests
     private static NationalCoach Appoint(GameState game)
     {
         game.Continue();
-        game.AutoNominate();
-        Assert.NotNull(game.NationalCoach);
-        Assert.NotEmpty(game.NationalCoach!.Squad);
-        return game.NationalCoach;
+        game.National.AutoNominate();
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.NotEmpty(game.National.NationalCoach!.Squad);
+        return game.National.NationalCoach;
     }
 
     private static void ContinueToSeasonOver(GameState game, Action<GameState>? eachDay = null)
@@ -35,8 +35,8 @@ public class WorldCupLoopWorldOnlyTests
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
-            if (game.NationalTurn && game.NationalCoach is { Squad.Count: 0 })
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach is { Squad.Count: 0 })
+                game.National.AutoNominate();
             eachDay?.Invoke(game);
             game.Continue();
         }
@@ -86,23 +86,23 @@ public class WorldCupLoopWorldOnlyTests
         var third = Enumerable.Range(NationalTeams.First, 12).First(n => n != germany && n != other);
         const int day = 222;
 
-        game.NoteWorldCupPenalties(day, [(germany, other, Report((10, 1), (40, 0)))]);
-        Assert.Equal(day, game.WorldCupLastPenaltyCoachDay); // zuletzt Deutschland (Minute 40, Heim)
+        game.National.NoteWorldCupPenalties(day, [(germany, other, Report((10, 1), (40, 0)))]);
+        Assert.Equal(day, game.National.WorldCupLastPenaltyCoachDay); // zuletzt Deutschland (Minute 40, Heim)
 
-        game.NoteWorldCupPenalties(day, [(germany, other, Report((40, 0))), (third, other, Report((41, 1)))]);
-        Assert.Equal(0, game.WorldCupLastPenaltyCoachDay); // spätere Minute einer anderen Paarung
+        game.National.NoteWorldCupPenalties(day, [(germany, other, Report((40, 0))), (third, other, Report((41, 1)))]);
+        Assert.Equal(0, game.National.WorldCupLastPenaltyCoachDay); // spätere Minute einer anderen Paarung
 
-        game.NoteWorldCupPenalties(day, [(third, other, Report((40, 1))), (other, germany, Report((40, 1)))]);
-        Assert.Equal(day, game.WorldCupLastPenaltyCoachDay); // gleiche Minute: die spätere Paarung
+        game.National.NoteWorldCupPenalties(day, [(third, other, Report((40, 1))), (other, germany, Report((40, 1)))]);
+        Assert.Equal(day, game.National.WorldCupLastPenaltyCoachDay); // gleiche Minute: die spätere Paarung
 
-        game.NoteWorldCupPenalties(day, [(germany, other, Report((40, 0))), (third, other, Report((40, 0)))]);
-        Assert.Equal(0, game.WorldCupLastPenaltyCoachDay);
+        game.National.NoteWorldCupPenalties(day, [(germany, other, Report((40, 0))), (third, other, Report((40, 0)))]);
+        Assert.Equal(0, game.National.WorldCupLastPenaltyCoachDay);
 
-        game.NoteWorldCupPenalties(day, [(germany, other, Report((20, 0), (20, 1)))]); // Kettenstrafe des Gegners danach
-        Assert.Equal(0, game.WorldCupLastPenaltyCoachDay);
+        game.National.NoteWorldCupPenalties(day, [(germany, other, Report((20, 0), (20, 1)))]); // Kettenstrafe des Gegners danach
+        Assert.Equal(0, game.National.WorldCupLastPenaltyCoachDay);
 
-        game.NoteWorldCupPenalties(day, [(germany, other, Report())]); // keine Strafe: 0x36B5D setzt 0
-        Assert.Equal(0, game.WorldCupLastPenaltyCoachDay);
+        game.National.NoteWorldCupPenalties(day, [(germany, other, Report())]); // keine Strafe: 0x36B5D setzt 0
+        Assert.Equal(0, game.National.WorldCupLastPenaltyCoachDay);
     }
 
     /// <summary>
@@ -125,8 +125,8 @@ public class WorldCupLoopWorldOnlyTests
                 var day = game.CurrentDay;
                 var before = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).ToList();
                 var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
-                if (game.NationalTurn && game.NationalCoach is { Squad.Count: 0 })
-                    game.AutoNominate();
+                if (game.National.NationalTurn && game.National.NationalCoach is { Squad.Count: 0 })
+                    game.National.AutoNominate();
                 game.Continue();
                 if (game.CurrentDay != day + 1 || !SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup)
                     || !MatchEngine.IsDriftDay(game.Counter(day)))
@@ -134,7 +134,7 @@ public class WorldCupLoopWorldOnlyTests
                 Assert.Equal(listed, game.Transfers.TransferMarket.Listings.Select(l => l.Player));
                 var decayed = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).SequenceEqual(before.Select(s => s - 10));
                 var unchanged = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).SequenceEqual(before);
-                if (game.WorldCupLastPenaltyCoachDay == day)
+                if (game.National.WorldCupLastPenaltyCoachDay == day)
                 {
                     Assert.True(unchanged, $"Startwert {seed}, Tag {day}: Verfall trotz letzter Strafe beim eigenen Land");
                     skipped++;
@@ -163,7 +163,7 @@ public class WorldCupLoopWorldOnlyTests
             listings[i].Player.Strain = 57 + i;
         game.DailyRunMarket(SeasonCalendar.ClubSeasonEnd + 3, game.Managers[0]);
         Assert.Equal([47, 48, 49], listings.Take(3).Select(l => l.Player.Strain));
-        Assert.Equal(47, GameState.MinMarketStrain);
+        Assert.Equal(47, NationalModule.MinMarketStrain);
         Assert.All(listings.Take(3), l => Assert.DoesNotContain(PlayerFactory.Validate(game.Clubs[0], l.Player),
             p => p.StartsWith("Belastung", StringComparison.Ordinal)));
     }
@@ -183,8 +183,8 @@ public class WorldCupLoopWorldOnlyTests
         var goals = coach.Squad.ToDictionary(m => m.Source, m => (Pool: m.Source.Goals, Slot: m.Player.Goals));
         var members = coach.Squad.ToList();
         ContinueToSeasonOver(game);
-        Assert.Equal(GameState.FinalWorldCupStage, game.WorldCupStage);
-        Assert.Contains(game.WorldCup!.Matches, m => m.Home == coach.Nation || m.Away == coach.Nation);
+        Assert.Equal(NationalModule.FinalWorldCupStage, game.National.WorldCupStage);
+        Assert.Contains(game.Cups.WorldCup!.Matches, m => m.Home == coach.Nation || m.Away == coach.Nation);
         foreach (var (player, before) in counters)
             Assert.Equal(before, Counters(player));
         Assert.All(members, m => Assert.Equal(goals[m.Source].Pool + (HasManagerSlot(game, m.Source) ? 0 : m.Player.Goals - goals[m.Source].Slot),
@@ -208,18 +208,18 @@ public class WorldCupLoopWorldOnlyTests
     public void WorldCupOrder_MixedOnSeasonEnd_NotOnSeasonStart()
     {
         var game = CreateWorldOnly(seed: 11);
-        var start = game.WorldCup!.Order.ToList();
+        var start = game.Cups.WorldCup!.Order.ToList();
         ContinueToSeasonOver(game);
-        Assert.Equal(start, game.WorldCup.Order); // Gruppen und Ausfuhr der laufenden WM bleiben
-        var mixed = game.WorldCup.NextOrder!.ToList();
+        Assert.Equal(start, game.Cups.WorldCup.Order); // Gruppen und Ausfuhr der laufenden WM bleiben
+        var mixed = game.Cups.WorldCup.NextOrder!.ToList();
         Assert.NotEqual(start, mixed);
         var saved = SaveGame.Save(game);
         Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
         game.StartNextSeason();
-        Assert.Null(game.WorldCup.NextOrder);
-        Assert.Equal(mixed, game.WorldCup.Order);
-        Assert.Equal(mixed.Take(WorldCup.GroupSize), game.WorldCup.Groups[0].Teams);
-        Assert.Equal(mixed.Skip(WorldCup.GroupSize), game.WorldCup.Groups[1].Teams);
+        Assert.Null(game.Cups.WorldCup.NextOrder);
+        Assert.Equal(mixed, game.Cups.WorldCup.Order);
+        Assert.Equal(mixed.Take(WorldCup.GroupSize), game.Cups.WorldCup.Groups[0].Teams);
+        Assert.Equal(mixed.Skip(WorldCup.GroupSize), game.Cups.WorldCup.Groups[1].Teams);
     }
 
     /// <summary>A825 ohne WM (Modus „nur Verein“): 0x35EDD zieht trotzdem 20 · 2 Würfe (ohne Modusprüfung an Datei 0x5644E).</summary>
@@ -257,7 +257,7 @@ public class WorldCupLoopWorldOnlyTests
                     TestSeason.KeepSquad(g, g.Managers[0], extendExpired: true);
                     ManagedSquads.PlayAtTopStrength(g, 0);
                 }
-                if (squad is null && g.NationalCoach is { Squad.Count: > 0 } c && g.CurrentDay > SeasonCalendar.ClubSeasonEnd)
+                if (squad is null && g.National.NationalCoach is { Squad.Count: > 0 } c && g.CurrentDay > SeasonCalendar.ClubSeasonEnd)
                 {
                     squad = c.Squad.ToDictionary(m => m.Source, m => Counters(m.Source)); // A412: Vereinsplatz = Source
                     slotGoals = c.Squad.Where(m => HasManagerSlot(g, m.Source)).ToDictionary(m => m.Source, m => m.Source.Goals);
@@ -270,15 +270,15 @@ public class WorldCupLoopWorldOnlyTests
                 Assert.Equal(before, player.Goals);
             foreach (var club in game.Managers.Select(m => game.Clubs[m.ClubIndex]))
                 foreach (var p in club.Players)
-                    Assert.True(p.Strain is >= GameState.MinMarketStrain and <= TrainingRules.MaxStrain,
+                    Assert.True(p.Strain is >= NationalModule.MinMarketStrain and <= TrainingRules.MaxStrain,
                         $"Saison {season}: {p.Name} Belastung {p.Strain}");
             var saved = SaveGame.Save(game);
             Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
-            var mixed = game.WorldCup!.NextOrder!.ToList();
+            var mixed = game.Cups.WorldCup!.NextOrder!.ToList();
             if (season < 4)
             {
                 game.StartNextSeason();
-                Assert.Equal(mixed, game.WorldCup.Order);
+                Assert.Equal(mixed, game.Cups.WorldCup.Order);
             }
         }
     }

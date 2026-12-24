@@ -18,8 +18,8 @@ internal static class WettbewerbeGegnerFenster
         d.StartNewGame();
         var game = d.Game;
         var menu = new MainMenuScreen(d.Host);
-        var germanyGroup = game.WorldCup!.Groups.First(g => g.Teams.Contains(NationalTeams.Germany));
-        var view = game.WorldCup.Groups.ToList().IndexOf(germanyGroup);
+        var germanyGroup = game.Cups.WorldCup!.Groups.First(g => g.Teams.Contains(NationalTeams.Germany));
+        var view = game.Cups.WorldCup.Groups.ToList().IndexOf(germanyGroup);
         var other = germanyGroup.Table(game.Clubs).Select(r => r.Club.Index).First(c => c != NationalTeams.Germany);
         var row = germanyGroup.Table(game.Clubs).Select(r => r.Club.Index).ToList().IndexOf(other);
 
@@ -28,7 +28,7 @@ internal static class WettbewerbeGegnerFenster
         d.Click(200, 43 + WorldCupScreen.RowPitch * row + 5);
         d.Frame(); d.Save("00_tabelle_vor_der_wm");
 
-        for (var i = 0; i < 5000 && game.WorldCup.Groups[0].Results.Count < 6; i++)
+        for (var i = 0; i < 5000 && game.Cups.WorldCup.Groups[0].Results.Count < 6; i++)
             d.Advance();
         table = new WorldCupScreen(d.Host, menu, view);
         d.Host.Show(table);
@@ -36,7 +36,7 @@ internal static class WettbewerbeGegnerFenster
         d.Click(200, 43 + WorldCupScreen.RowPitch * row + 5);
         d.Frame(); d.Save("01_tabelle_nach_zwei_spieltagen");
 
-        for (var i = 0; i < 5000 && game.WorldCup.Knockout.Count < 3; i++)
+        for (var i = 0; i < 5000 && game.Cups.WorldCup.Knockout.Count < 3; i++)
             d.Advance();
         d.Host.Show(new WorldCupStatisticsScreen(d.Host, menu));
         d.Click(30, 140);

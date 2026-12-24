@@ -44,7 +44,7 @@ public class DosboxImportSavingsLoanTests
         Assert.Equal(100_000, bank.Savings);
         Assert.Equal(0, bank.Credit);
         Assert.Equal(0, game.Finance(game.Managers[1]).Bank.Balance);
-        var loan = Assert.Single(game.ManagerLoans);
+        var loan = Assert.Single(game.Finances.ManagerLoans);
         Assert.Equal((0, 1, 105_000L), (loan.Lender, loan.Borrower, loan.Amount));
     }
 
@@ -77,7 +77,7 @@ public class DosboxImportSavingsLoanTests
         var table = save.Block("8257");
         for (var slot = 0; slot < 36; slot++)
             Assert.Equal(0, table[OriginalImport.TableField(0x8288, slot)]);
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         Assert.All(game.Managers, m => Assert.Equal(0, game.Clubs[m.ClubIndex].StoredTableRank));
     }
 
@@ -105,7 +105,7 @@ public class DosboxImportSavingsLoanTests
     public void Highscore_BeforeFirstMatchDay_UsesStoredRankOfPreviousSeason()
     {
         var game = TestGames.Create();
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.NotNull(club.League);
         club.StoreTableRank(7);

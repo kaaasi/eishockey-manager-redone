@@ -142,7 +142,7 @@ public sealed partial class TransferMarket
     /// anlegen“ (0x108:0x5C = Datei 0x42CB1) mit Grenze 0x1D; dort wird bei mehr als 28 Spielern des Managers (Zählung
     /// 0xF8:0x75) mit „Schon 29 Mann / im Team.“ (DGROUP 0x127D) abgebrochen. Beleg FILE05 → FILE07: Kölner EC kauft als
     /// 26. Spieler. Die frühere Grenze 22 stammte aus „Schon 22 Mann / im Team !“, der Meldung der Aufstellung
-    /// (<see cref="Club.MaxDressed"/>). [ORIGINAL] 0xF8:0x75 ist die Besitzzählung Datei 0x3CCEB (<see cref="GameState.OwnedPlayers"/>:
+    /// (<see cref="Club.MaxDressed"/>). [ORIGINAL] 0xF8:0x75 ist die Besitzzählung Datei 0x3CCEB (<see cref="FinanceModule.OwnedPlayers"/>:
     /// eigener Kader, verliehene und eigene Spieler auf dem Markt); sie entfällt, wenn der Verein des Spielers (Pool +0x1D) der
     /// des Managers (Managersatz +0x14) ist (Datei 0x42CF7–0x42D1C). Ohne freien der 29 Plätze bricht 0x42CB1 ebenfalls ab
     /// (0x7F; F089), siehe <see cref="IsSquadFull"/>.
@@ -217,7 +217,7 @@ public sealed partial class TransferMarket
             _listings.Add(new TransferListing
             {
                 Player = listing.Player,
-                // Nominierter eines importierten Stands: der Verein steht seit dem Amtsende wieder am Poolplatz (GameState.ReturnNominatedClubs).
+                // Nominierter eines importierten Stands: der Verein steht seit dem Amtsende wieder am Poolplatz (NationalModule.ReturnNominatedClubs).
                 From = listing.From.Index == NationalTeams.Germany && SlotOf(listing.Player) is { } slot ? game.Clubs[slot.Club] : listing.From,
                 Price = listing.Price,
                 FromPool = true,
@@ -240,7 +240,7 @@ public sealed partial class TransferMarket
     /// </summary>
     internal void StartSeason(GameState game)
     {
-        UpdatedDay = game.PlayedMatchDays;
+        UpdatedDay = game.Cups.PlayedMatchDays;
         if (_pool.Count > 0)
             RenameFreeSlots(game, game.OriginalRandom);
     }
@@ -272,7 +272,7 @@ public sealed partial class TransferMarket
     {
         _listings.Clear();
         _bids.Clear();
-        UpdatedDay = game.PlayedMatchDays;
+        UpdatedDay = game.Cups.PlayedMatchDays;
         if (_pool.Count == 0)
             BuildPool(game, random, TransferPoolLayout.Original, new HashSet<string>());
         // Startkader in ihre Poolplätze (Datei 0x5B0BB–0x5B2BE); Import: keine vorgemerkt. A411: auch im
@@ -286,14 +286,14 @@ public sealed partial class TransferMarket
     /// Markt des Spielstarts aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>, an der
     /// Stelle des Originals nach Spielvorbereitung und Wanderung: [ORIGINAL] Datei 0x43A83 → 0x057E3
     /// (<see cref="DistributePoolAtStart"/>), Datei 0x43A9F → 0x494EF (<see cref="ChangeList"/>). [ORIGINAL] Zwischen beiden liegt die Auslosung des DEB-Pokals 0x341AB(0, 0) (Datei 0x43A8C;
-    /// <see cref="GameState.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
+    /// <see cref="CompetitionModule.DrawStartDebCup"/> über <paramref name="afterDistribution"/>).
     /// </summary>
     /// <param name="afterDistribution">Schritt zwischen Verteilen und erstem Listenwechsel (Spielstart: DEB-Pokal auslosen).</param>
     internal void OpenStartMarket(GameState game, Action? afterDistribution = null)
     {
         _listings.Clear();
         _bids.Clear();
-        UpdatedDay = game.PlayedMatchDays;
+        UpdatedDay = game.Cups.PlayedMatchDays;
         DistributePoolAtStart(game, game.OriginalRandom);
         afterDistribution?.Invoke();
         ChangeList(game, game.OriginalRandom);
@@ -321,7 +321,7 @@ public sealed partial class TransferMarket
             _bids.Add(new TransferBid(listing, buyer)); // Höhe erst beim Anklicken (RollBid, A731)
             // [ORIGINAL] Datei 0x07372–0x073C2: Meldung Art 1 „<Verein> ist an <Spieler> interessiert.“ über 0x4B2F6 (Aufruf
             // 0x073AB, dieselben Argumente wie beim unaufgeforderten Angebot 0x07ACC) an den Manager am Zug, ihre Nummer in Pool +0x1E.
-            game.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
+            game.Finances.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
         }
     }
 
@@ -355,7 +355,7 @@ public sealed partial class TransferMarket
     /// [APPROX] Im vollen Speicher bleibt das erste Gebot stehen, statt überschrieben zu werden.
     /// </summary>
     private bool HasOpenNotice(GameState game, TransferListing listing) =>
-        game.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
+        game.Finances.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
 
     private static bool IsManaged(GameState game, Club club) => game.IsClubManaged(club.Index);
 
@@ -363,12 +363,12 @@ public sealed partial class TransferMarket
     /// „Schon 29 Mann / im Team.“ beim Kauf oder bei der Leihe eines Spielers aus <paramref name="playerClub"/>. [ORIGINAL]
     /// „Kaderplatz anlegen“ Datei 0x42CB1 mit Grenze 0x1D: Ist der Verein des Spielers (Pool +0x1D) nicht der des Managers
     /// (Datei 0x42CF7–0x42D1C), bricht ein Besitz von mehr als 28 Spielern ab (0xF8:0x75 = 0x3CCEB, Datei 0x42D1E–0x42D44,
-    /// <see cref="GameState.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
+    /// <see cref="FinanceModule.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
     /// </summary>
     public static bool IsSquadFull(GameState game, Manager manager, Club playerClub)
     {
         var club = game.Clubs[manager.ClubIndex];
-        return club.Players.Count >= MaxSquad || playerClub != club && game.OwnedPlayers(manager) >= MaxSquad;
+        return club.Players.Count >= MaxSquad || playerClub != club && game.Finances.OwnedPlayers(manager) >= MaxSquad;
     }
 
     /// <summary>Bleiben nach dem Abgang genug Spieler der Art?</summary>

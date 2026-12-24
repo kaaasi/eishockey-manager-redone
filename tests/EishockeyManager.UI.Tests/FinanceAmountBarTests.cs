@@ -72,7 +72,7 @@ public class FinanceAmountBarTests
     {
         var (d, screen, game) = TwoManagers();
         var (me, other) = (game.Managers[0], game.Managers[1]);
-        var (money, otherMoney, messages) = (me.Money, other.Money, game.Inbox(other).Count);
+        var (money, otherMoney, messages) = (me.Money, other.Money, game.Finances.Inbox(other).Count);
         var partner = FinanceScreen.PartnerSelectArea(1);
 
         d.Click(partner.X + 10, partner.Y + 10);
@@ -81,14 +81,14 @@ public class FinanceAmountBarTests
         Assert.Null(screen.Amount);
         d.Click(158 - 20, 93);
         var amount = screen.Amount!.Value;
-        Assert.Equal(FinanceAmountBar.FromPixels(20, game.MaxBorrowFromManager(0, 1), stock: false), amount);
+        Assert.Equal(FinanceAmountBar.FromPixels(20, game.Finances.MaxBorrowFromManager(0, 1), stock: false), amount);
         Assert.True(amount > 0);
 
         d.Click(60, 85); // Buchungszeile, irgendwo außer auf den Knöpfen
         Assert.Equal(money + amount, me.Money);
         Assert.Equal(otherMoney - amount, other.Money);
-        Assert.Equal(amount, game.LoanAmount(lender: 1, borrower: 0));
-        Assert.Equal(messages, game.Inbox(other).Count);
+        Assert.Equal(amount, game.Finances.LoanAmount(lender: 1, borrower: 0));
+        Assert.Equal(messages, game.Finances.Inbox(other).Count);
         Assert.Equal(FinanceScreen.SelectionKind.None, screen.Selected.Kind);
     }
 

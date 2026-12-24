@@ -18,7 +18,7 @@ public sealed class SaisonwechselNeueSpielerTests
         if (worldOnly)
             Assert.True(setup.ToggleClubCompetitions());
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed);
-        Assert.Equal(worldOnly, game.WorldOnly);
+        Assert.Equal(worldOnly, game.National.WorldOnly);
         return game;
     }
 
@@ -39,8 +39,8 @@ public sealed class SaisonwechselNeueSpielerTests
             else
             {
                 game.Continue();
-                if (game.NationalCoach is { Squad.Count: 0 })
-                    game.AutoNominate();
+                if (game.National.NationalCoach is { Squad.Count: 0 })
+                    game.National.AutoNominate();
             }
         }
     }
@@ -246,17 +246,17 @@ public sealed class SaisonwechselNeueSpielerTests
                 {
                     var p = slot.Player;
                     p.Caps = slot.Index;
-                    if (game.WorldOnly) // sonst löscht das Saisonende die Zähler
+                    if (game.National.WorldOnly) // sonst löscht das Saisonende die Zähler
                         (p.Goals, p.Assists, p.GoalsAgainst, p.GoalieMinutes) = p.Role == PlayerRole.Goalkeeper
                             ? (0, 0, slot.Index, slot.Index) : (slot.Index, slot.Index, 0, 0);
-                    before.Add((slot, p, p.Caps, game.WorldOnly ? Counters(p) : 0));
+                    before.Add((slot, p, p.Caps, game.National.WorldOnly ? Counters(p) : 0));
                 }
                 // Kaderspieler außerhalb des Pools: eigene Länderspiele, die an keinem Poolplatz vorkommen.
                 var inPool = before.Select(b => b.Player).ToHashSet();
                 foreach (var p in game.Clubs.SelectMany(c => c.Players).Where(p => !inPool.Contains(p)))
                 {
                     p.Caps = 1000 + squads.Count;
-                    squads.Add(p, (p.Caps, game.WorldOnly ? Counters(p) : 0));
+                    squads.Add(p, (p.Caps, game.National.WorldOnly ? Counters(p) : 0));
                 }
             });
             foreach (var (slot, player, caps, counters) in before)

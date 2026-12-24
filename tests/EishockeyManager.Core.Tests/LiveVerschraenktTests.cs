@@ -41,8 +41,8 @@ public sealed class LiveVerschraenktTests
     }
 
     private static List<(int Home, int Away)> ScheduledFixtures(GameState game) =>
-        [.. game.Schedules.OrderBy(s => s.Key).Where(s => game.PlayedMatchDays < s.Value.Count)
-            .SelectMany(s => s.Value[game.PlayedMatchDays].Matches)];
+        [.. game.Cups.Schedules.OrderBy(s => s.Key).Where(s => game.Cups.PlayedMatchDays < s.Value.Count)
+            .SelectMany(s => s.Value[game.Cups.PlayedMatchDays].Matches)];
 
     /// <summary>
     /// E1: zwei Managerpaarungen in verschiedenen Ligen laufen gleichzeitig. Der Treiber bekommt je Ligaspieltag genau einen
@@ -233,7 +233,7 @@ public sealed class LiveVerschraenktTests
                 Assert.Equal(a.Phase, b.Phase);
             }
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
-            Assert.All(a.Results, r => Assert.InRange(r.HomeGoals + r.AwayGoals, 0, 40));
+            Assert.All(a.Cups.Results, r => Assert.InRange(r.HomeGoals + r.AwayGoals, 0, 40));
             Assert.All(a.Managers, m => Assert.InRange(m.Money, -100_000_000L, 100_000_000L));
             a.StartNextSeason();
             b.StartNextSeason();

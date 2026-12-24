@@ -13,7 +13,7 @@ public class NationalDayFormStrengthTests
     private static GameState CreateWorldOnly(int seed)
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, 5);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         return game;
     }
 
@@ -21,13 +21,13 @@ public class NationalDayFormStrengthTests
     private static NationalCoach Appoint(GameState game)
     {
         game.Continue();
-        game.AutoNominate();
-        Assert.NotNull(game.NationalCoach);
-        Assert.NotEmpty(game.NationalCoach!.Squad);
-        return game.NationalCoach;
+        game.National.AutoNominate();
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.NotEmpty(game.National.NationalCoach!.Squad);
+        return game.National.NationalCoach;
     }
 
-    private static int GroupResults(GameState game) => game.WorldCup?.Groups.Sum(g => g.Results.Count) ?? 0;
+    private static int GroupResults(GameState game) => game.Cups.WorldCup?.Groups.Sum(g => g.Results.Count) ?? 0;
 
     /// <summary>Bis nach dem nächsten WM-Termin mit Gruppenspielen.</summary>
     private static void PlayNextGroupDate(GameState game)
@@ -60,7 +60,7 @@ public class NationalDayFormStrengthTests
                 game.Clubs[n].TeamValues = MatchEngine.TeamValuesOf(game.Clubs[n]) with { DayForm = 50 };
             var known = GroupResults(game);
             PlayNextGroupDate(game);
-            foreach (var m in game.WorldCup!.Groups.SelectMany(g => g.Results.Skip(g.Results.Count - WorldCup.GroupSize / 2)))
+            foreach (var m in game.Cups.WorldCup!.Groups.SelectMany(g => g.Results.Skip(g.Results.Count - WorldCup.GroupSize / 2)))
             {
                 var home = game.Clubs[m.Home].TeamValues!.Value.DayForm;
                 var away = game.Clubs[m.Away].TeamValues!.Value.DayForm;
@@ -82,20 +82,20 @@ public class NationalDayFormStrengthTests
 
     /// <summary>
     /// A494: [ORIGINAL] 0x368B1 rechnet die Stärke vor dem Spiel mit dem stehenden Einsatz 0x26 (Datei 0x9C66). Vorher rot:
-    /// <see cref="GameState.NationalMatchStrength(int)"/> nahm immer den Einsatz der Automatik beim Stand 0:0.
+    /// <see cref="NationalModule.NationalMatchStrength(int)"/> nahm immer den Einsatz der Automatik beim Stand 0:0.
     /// </summary>
     [Fact]
     public void NationalMatchStrength_ReadsStandingEffortOfLastMatch()
     {
         var game = CreateWorldOnly(seed: 3);
         const int nation = NationalTeams.First; // ohne Bundestrainer
-        game.NationFieldTactics(nation).RecordMatchFields(0, 0);
-        var low = game.NationalMatchStrength(nation);
-        game.NationFieldTactics(nation).RecordMatchFields(100, 0);
-        var high = game.NationalMatchStrength(nation);
+        game.National.NationFieldTactics(nation).RecordMatchFields(0, 0);
+        var low = game.National.NationalMatchStrength(nation);
+        game.National.NationFieldTactics(nation).RecordMatchFields(100, 0);
+        var high = game.National.NationalMatchStrength(nation);
         Assert.True(high > low, $"Stärke mit Einsatz 100 ({high}) nicht über der mit Einsatz 0 ({low})");
         // Neues Spiel: 0x26 = 0 (FILE02).
-        Assert.All(Nations, n => Assert.Equal(0, CreateWorldOnly(seed: 3).NationFieldTactics(n).MatchEffort));
+        Assert.All(Nations, n => Assert.Equal(0, CreateWorldOnly(seed: 3).National.NationFieldTactics(n).MatchEffort));
     }
 
     /// <summary>
@@ -109,12 +109,12 @@ public class NationalDayFormStrengthTests
         var game = CreateWorldOnly(seed: 5);
         var coach = Appoint(game);
         PlayNextGroupDate(game);
-        var results = game.WorldCup!.Groups.SelectMany(g => g.Results).ToList();
+        var results = game.Cups.WorldCup!.Groups.SelectMany(g => g.Results).ToList();
         var checkedNations = 0;
         foreach (var m in results.Where(r => r.Home != coach.Nation && r.Away != coach.Nation))
             foreach (var n in new[] { m.Home, m.Away })
             {
-                var t = game.NationFieldTactics(n);
+                var t = game.National.NationFieldTactics(n);
                 Assert.Contains(t.MatchEffort, new[] { 40, 60 });
                 Assert.Equal(0, t.MatchAttack);
                 checkedNations++;
@@ -143,17 +143,17 @@ public class NationalDayFormStrengthTests
             Formats.OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE18.HOK"))),
             Formats.ClubDatabase.Load(TestGameData.Load()), 1993);
         var sweden = game.Clubs.Single(c => c.Name == "SCHWEDEN").Index; // Satz 59 im Spielstand
-        Assert.Equal(0, game.NationFieldTactics(NationalTeams.Germany).MatchEffort);
-        Assert.Equal(0, game.NationFieldTactics(sweden).MatchEffort);
+        Assert.Equal(0, game.National.NationFieldTactics(NationalTeams.Germany).MatchEffort);
+        Assert.Equal(0, game.National.NationFieldTactics(sweden).MatchEffort);
         // Stärken vor dem Spiel: Deutschland 210 gegen Schweden 225 (|2 · 15| ≥ 25), danach Schweden 225 gegen 219 (Einsatz 40).
-        Assert.Equal((210, 225, 219), (game.NationalMatchStrength(NationalTeams.Germany), game.NationalMatchStrength(sweden),
-            game.NationalMatchStrength(NationalTeams.Germany, 40)));
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(sweden, home: true));
+        Assert.Equal((210, 225, 219), (game.National.NationalMatchStrength(NationalTeams.Germany), game.National.NationalMatchStrength(sweden),
+            game.National.NationalMatchStrength(NationalTeams.Germany, 40)));
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(sweden, home: true));
 
-        var germany = game.NationFieldTactics(NationalTeams.Germany);
+        var germany = game.National.NationFieldTactics(NationalTeams.Germany);
         Assert.Equal([40, 20, 20, 15, 20, 0], ShownEffortLine(germany));
         Assert.Equal([0, 5, 6, 4, 4, 0], ShownAttackLine(germany));
-        var swe = game.NationFieldTactics(sweden);
+        var swe = game.National.NationFieldTactics(sweden);
         Assert.Equal([60, 0, 25, 20, 30, 0], ShownEffortLine(swe));
         Assert.Equal([0, 4, 5, 6, 7, 4], ShownAttackLine(swe));
     }
@@ -217,7 +217,7 @@ public class NationalDayFormStrengthTests
         var coach = Appoint(game);
         foreach (var m in coach.Squad)
             m.Player.Strain = 0;
-        for (var guard = 0; game.WorldCup?.Winner is null; guard++)
+        for (var guard = 0; game.Cups.WorldCup?.Winner is null; guard++)
         {
             Assert.True(guard < 100, "WM nicht beendet");
             game.Continue();
@@ -247,7 +247,7 @@ public class NationalDayFormStrengthTests
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
@@ -258,14 +258,14 @@ public class NationalDayFormStrengthTests
             foreach (var n in Nations)
             {
                 Assert.InRange(game.Clubs[n].TeamValues!.Value.DayForm, MatchEngine.DayFormMin, MatchEngine.DayFormMax);
-                Assert.InRange(game.NationFieldTactics(n).MatchEffort, 0, 100);
+                Assert.InRange(game.National.NationFieldTactics(n).MatchEffort, 0, 100);
             }
 
             var loaded = SaveGame.Load(SaveGame.Save(game));
             Assert.True(loaded.Success, loaded.Error);
-            Assert.Equal(coach.PowerPlayCounts, loaded.Game!.NationalCoach!.PowerPlayCounts);
-            Assert.Equal(Nations.Select(n => game.NationFieldTactics(n).MatchEffort),
-                Nations.Select(n => loaded.Game.NationFieldTactics(n).MatchEffort));
+            Assert.Equal(coach.PowerPlayCounts, loaded.Game!.National.NationalCoach!.PowerPlayCounts);
+            Assert.Equal(Nations.Select(n => game.National.NationFieldTactics(n).MatchEffort),
+                Nations.Select(n => loaded.Game.National.NationFieldTactics(n).MatchEffort));
             game.StartNextSeason();
         }
         Assert.True(counted > 0);

@@ -19,7 +19,7 @@ public class FinanceYouthOriginalTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        game.SetYouthFunding(me, kind, amount);
+        game.Finances.SetYouthFunding(me, kind, amount);
         Assert.Equal(expected, game.Finance(me).Youth[(int)kind].Funding);
     }
 
@@ -71,7 +71,7 @@ public class FinanceYouthOriginalTests
             var log = new List<string>();
             if (active)
                 foreach (var kind in Enum.GetValues<YouthTeamKind>())
-                    game.SetYouthFunding(me, kind, YouthTeam.MaxFunding(kind));
+                    game.Finances.SetYouthFunding(me, kind, YouthTeam.MaxFunding(kind));
             var funding = game.Finance(me).YouthFunding;
             Assert.Equal(active ? 70_000 : 0, funding);
             var bookings = 0;

@@ -80,7 +80,7 @@ public class TabelleNachSpieltagTests
 
         var pages = PlayDayAndRecordPages(d);
 
-        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(1, game.Cups.PlayedMatchDays);
         Assert.Equal(
             [.. AllLeagues.Select(l => new Page("Ergebnisse", l)), .. AllLeagues.Select(l => new Page("Tabelle", l, "nach Spieltag"))],
             pages);
@@ -128,7 +128,7 @@ public class TabelleNachSpieltagTests
         Assert.True(table.AfterMatchDay);
         Assert.Equal(League.Bundesliga, table.League);
         Assert.Equal("   TABELLE Gesamt 1.Spieltag", TableScreen.Title(TableView.Gesamt, 1));
-        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(1, game.Cups.PlayedMatchDays);
 
         var before = StateFingerprint.Of(game);
         d.Frame();
@@ -159,7 +159,7 @@ public class TabelleNachSpieltagTests
             game.Options.ToggleReport(ReportKind.Table, league);
         d.PlayMatchDay();
         d.PlayMatchDay();
-        Assert.Equal(2, game.PlayedMatchDays);
+        Assert.Equal(2, game.Cups.PlayedMatchDays);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
     }
 
@@ -217,7 +217,7 @@ public class TabelleNachSpieltagTests
             }
         }
         Assert.Equal(AllLeagues.Length, tables);
-        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(1, game.Cups.PlayedMatchDays);
     }
 
     /// <summary>
@@ -265,7 +265,7 @@ public class TabelleNachSpieltagTests
                         break;
                 }
             }
-            Assert.Equal(matchDay, game.PlayedMatchDays);
+            Assert.Equal(matchDay, game.Cups.PlayedMatchDays);
             foreach (var league in AllLeagues)
             {
                 var after = LeagueTable.Compute(game, league, TableView.Gesamt, matchDay).ToDictionary(r => r.Club.Index, r => r.Rank);

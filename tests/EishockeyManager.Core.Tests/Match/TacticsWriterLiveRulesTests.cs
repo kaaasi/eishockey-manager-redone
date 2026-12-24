@@ -171,7 +171,7 @@ public class TacticsWriterLiveRulesTests
         setup.Managers.Add(new ManagerSetup { Name = "M", Head = 0, ClubIndex = managed });
         var game = Core.NewGame.Create(TestGames.CreateDatabase(), setup, 5);
         var league = game.Clubs[managed].League!.Value;
-        var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
+        var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         MatchEngine.PlayWithEvents(game, game.Clubs[home], game.Clubs[away], MatchCompetition.League, knockOut: false,
             OriginalRandom.FromSeed(3));
         var row = game.Matches.LiveScoreboard!.RowOf(managed)!;
@@ -190,7 +190,7 @@ public class TacticsWriterLiveRulesTests
         setup.Managers.Add(new ManagerSetup { Name = "M", Head = 0, ClubIndex = managed });
         var game = Core.NewGame.Create(TestGames.CreateDatabase(), setup, 5);
         var league = game.Clubs[managed].League!.Value;
-        var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
+        var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], competition,
             KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 10; i++)
@@ -259,7 +259,7 @@ public class TacticsWriterLiveRulesTests
             setup.Managers.Add(new ManagerSetup { Name = "M", Head = 0, ClubIndex = managed });
             var game = Core.NewGame.Create(TestGames.CreateDatabase(), setup, 5);
             var league = game.Clubs[managed].League!.Value;
-            var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
+            var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
             var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.League,
                 KnockOut: false, OriginalRandom.FromSeed(seed))]);
             var team = day.MatchOf(managed)!.TeamOf(managed)!;

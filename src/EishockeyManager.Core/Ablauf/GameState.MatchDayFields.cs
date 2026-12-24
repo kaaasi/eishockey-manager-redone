@@ -13,21 +13,21 @@ namespace EishockeyManager.Core;
 /// </remarks>
 public sealed partial class GameState
 {
-    /// <summary>Eintrag in <see cref="_shownRowHome"/>: Byte 0 seit dem Spielstart (noch kein Spieltagsablauf).</summary>
+    /// <summary>Eintrag in <see cref="CompetitionModule._shownRowHome"/>: Byte 0 seit dem Spielstart (noch kein Spieltagsablauf).</summary>
     internal const int ShownRowNeverSet = -2;
 
-    /// <summary>Eintrag in <see cref="_shownRowHome"/>: 0xFF (zurückgesetzt, keine Reihe gezeichnet).</summary>
+    /// <summary>Eintrag in <see cref="CompetitionModule._shownRowHome"/>: 0xFF (zurückgesetzt, keine Reihe gezeichnet).</summary>
     internal const int ShownRowEmpty = -1;
 
     /// <summary>Eintrag p (0–3) von DGROUP 0xA88D (Vereinsindex, <see cref="ShownRowEmpty"/> oder <see cref="ShownRowNeverSet"/>).</summary>
-    internal int ShownRowHome(int row) => _shownRowHome[row];
+    internal int ShownRowHome(int row) => Cups._shownRowHome[row];
 
-    internal void SetShownRowHome(int row, int value) => _shownRowHome[row] = value;
+    internal void SetShownRowHome(int row, int value) => Cups._shownRowHome[row] = value;
 
     /// <summary>[ORIGINAL] Beginn des Spieltagsablaufs 0x36B5D (siehe Klasse).</summary>
     internal void BeginMatchDayFields()
     {
-        Array.Fill(_shownRowHome, ShownRowEmpty);
+        Array.Fill(Cups._shownRowHome, ShownRowEmpty);
         Club.PrepareLineEnergy(this);
     }
 
@@ -37,8 +37,8 @@ public sealed partial class GameState
     /// </summary>
     internal void RecordShownRow(int row, int home)
     {
-        if (row < _shownRowHome.Length && !OriginalMinutes.PermanentRink(Options))
-            _shownRowHome[row] = home;
+        if (row < Cups._shownRowHome.Length && !OriginalMinutes.PermanentRink(Options))
+            Cups._shownRowHome[row] = home;
     }
 }
 
@@ -76,8 +76,8 @@ public sealed partial class GameState
 {
     internal bool WorldCupOptionSaved
     {
-        get => _worldCupOptionSaved;
-        set => _worldCupOptionSaved = value;
+        get => National._worldCupOptionSaved;
+        set => National._worldCupOptionSaved = value;
     }
 }
 
@@ -95,14 +95,14 @@ public sealed partial class GameState
     /// <summary>Vereinsindex des Unterlegenen im letzten DEB-Pokal-Endspiel oder <see cref="NoDebCupFinal"/>.</summary>
     internal int DebCupRunnerUp
     {
-        get => _debCupRunnerUp;
-        set => _debCupRunnerUp = value;
+        get => Cups._debCupRunnerUp;
+        set => Cups._debCupRunnerUp = value;
     }
 
     internal void RecordDebCupFinal(CupTie final)
     {
         if (final.Winner is { } winner)
-            _debCupRunnerUp = winner == final.First ? final.Second : final.First;
+            Cups._debCupRunnerUp = winner == final.First ? final.Second : final.First;
     }
 }
 
@@ -119,10 +119,10 @@ public sealed partial class GameState
     /// <summary>Byte DGROUP 0xA8A0: Monat (0–11) beim letzten Tageslauf.</summary>
     internal int DayRunMonth
     {
-        get => _dayRunMonth;
-        set => _dayRunMonth = value;
+        get => Finances._dayRunMonth;
+        set => Finances._dayRunMonth = value;
     }
 
     /// <summary>[ORIGINAL] Tageslauf zum Tag <paramref name="day"/>: 0xA8A0 = Monat des Tags (siehe Klasse).</summary>
-    internal void RecordDayRunMonth(int day) => _dayRunMonth = SeasonCalendar.LayoutDate(FinanceTarget(day)).Month - 1;
+    internal void RecordDayRunMonth(int day) => Finances._dayRunMonth = SeasonCalendar.LayoutDate(FinanceTarget(day)).Month - 1;
 }

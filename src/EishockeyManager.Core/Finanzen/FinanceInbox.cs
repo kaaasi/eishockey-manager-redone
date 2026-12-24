@@ -8,7 +8,7 @@ public enum MessageKind
 
     /// <summary>
     /// „Möchten Sie den Vertrag mit … verlängern ?“ – Ja/Nein. Nur noch in Spielständen vor Schema 7: kommt die
-    /// Frage im Werbebildschirm (<see cref="GameState.OpenRenewal"/>), der Posteingang meldet nur den Verhandlungstisch.
+    /// Frage im Werbebildschirm (<see cref="FinanceModule.OpenRenewal"/>), der Posteingang meldet nur den Verhandlungstisch.
     /// </summary>
     SponsorRenewal,
 
@@ -43,12 +43,12 @@ public sealed class Message
     /// Fragen (<see cref="IsQuestion"/>) und Nachrichten zu einem Spieler (<see cref="Player"/>) altern nicht.
     /// Das Feld „gelesen“ je Nachricht gibt es im Original nicht.
     /// </summary>
-    public int DaysLeft { get; internal set; } = GameState.MessageLifetimeDays;
+    public int DaysLeft { get; internal set; } = FinanceModule.MessageLifetimeDays;
 
     /// <summary>
     /// [ORIGINAL] Poolspieler der Nachricht (Satz <c>+2</c>, Pool <c>+0x1E</c> = „offene Meldung“, Datei 0x4B2F6): Angebote
     /// („bietet Ihnen an“, „ist an … interessiert“). Solche Nachrichten bleiben, bis das Angebot erledigt ist
-    /// (<see cref="GameState.RemoveMessagesOf"/>, Datei 0x4B270).
+    /// (<see cref="FinanceModule.RemoveMessagesOf"/>, Datei 0x4B270).
     /// </summary>
     public Player? Player { get; internal set; }
 
@@ -71,7 +71,7 @@ public sealed partial class ManagerFinance
     public List<Message> Inbox { get; } = [];
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Tage, nach denen eine unbeantwortete Kreditanfrage verfällt.</summary>
     public const int LoanRequestDays = 7;
@@ -85,28 +85,28 @@ public sealed partial class GameState
     /// <summary>[ORIGINAL] Tage, die eine Nachricht ohne Spieler liegen bleibt (Anfangswert des oberen Halbbytes 3, Datei 0x4B56A).</summary>
     public const int MessageLifetimeDays = 3;
 
-    public IReadOnlyList<Message> Inbox(Manager manager) => Finance(manager).Inbox;
+    public IReadOnlyList<Message> Inbox(Manager manager) => _game.Finance(manager).Inbox;
 
     /// <summary>Belegte Plätze des gemeinsamen Nachrichtenspeichers.</summary>
-    public int MessagesStored => Managers.Sum(m => Finance(m).Inbox.Count);
+    public int MessagesStored => _game.Managers.Sum(m => _game.Finance(m).Inbox.Count);
 
     /// <summary>
     /// Legt eine Meldung ab (Nachricht anlegen 0x4B2F6 mit Datumswurf, <see cref="RollMessageDate"/>); null, wenn der
     /// Nachrichtenspeicher voll ist (<see cref="MessageCapacity"/>).
     /// </summary>
     public Message? Notify(Manager manager, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines }, dated: true);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: true);
 
     /// <summary>Meldung zu einem Poolspieler (Angebot): bleibt, bis <see cref="RemoveMessagesOf"/> sie löscht.</summary>
     public Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines, Player = player }, dated: true);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines, Player = player }, dated: true);
 
     /// <summary>
     /// Meldung, die im Original nicht über 0x4B2F6 entsteht und deshalb keinen Datumswurf zieht (z. B. „nicht spielfähig“,
     /// Datei 0x54462 → 0x4BCCC).
     /// </summary>
     internal Message? NotifyUndated(Manager manager, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = Day, Lines = lines }, dated: false);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: false);
 
     /// <summary>
     /// [ORIGINAL] Datumswurf beim Anlegen einer Nachricht: 0x4B2F6 zieht als Erstes <c>random(0, 3)</c> (Datei 0x4B33E, Zugkarte
@@ -114,7 +114,7 @@ public sealed partial class GameState
     /// (Datei 0x4B345–0x4B393, <see cref="Message.DateBack"/>). Aufrufer: Tagesablauf 0x07169, Saisonende 0x26F20 und über 0x4B2BA
     /// Talentsuche 0x06FA5, Versicherung 0x07089, Stadionschäden 0x3CFA0, Stadionbau 0x3D316, Tagesabschluss 0x3ED01.
     /// </summary>
-    private int RollMessageDate() => TransferRules.Random16(OriginalRandom, 0, 3);
+    private int RollMessageDate() => TransferRules.Random16(_game.OriginalRandom, 0, 3);
 
     private Message? Post(Manager manager, Message message, bool dated)
     {
@@ -122,8 +122,8 @@ public sealed partial class GameState
             message.DateBack = RollMessageDate();
         if (MessagesStored >= MessageCapacity)
             return null;
-        message.Season = Season;
-        Finance(manager).Inbox.Add(message);
+        message.Season = _game.Season;
+        _game.Finance(manager).Inbox.Add(message);
         manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)
         return message;
     }
@@ -134,13 +134,13 @@ public sealed partial class GameState
     /// </summary>
     public void RemoveMessagesOf(Player player)
     {
-        foreach (var manager in Managers)
-            Finance(manager).Inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
+        foreach (var manager in _game.Managers)
+            _game.Finance(manager).Inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
     }
 
     /// <summary>Liegt eine Nachricht zu diesem Spieler vor? [ORIGINAL] Pool +0x1E ≠ 0 (Nummer der offenen Meldung, 0x4B2F6).</summary>
     public bool HasMessageAbout(Player player) =>
-        Managers.Any(m => Finance(m).Inbox.Any(x => ReferenceEquals(x.Player, player)));
+        _game.Managers.Any(m => _game.Finance(m).Inbox.Any(x => ReferenceEquals(x.Player, player)));
 
     /// <summary>
     /// Kreditanfrage an einen Mitmanager: er bekommt sie in den Posteingang (verfällt nach einer Woche).
@@ -152,11 +152,11 @@ public sealed partial class GameState
         if (amount <= 0 || borrower == lender)
             return null;
         // [REMAKE] Erweiterung für den Netzwerkmodus, im Original gibt es keine Anfrage; Wortlaut aus „Geld an … verleihen (2.5%).“ gebildet.
-        return Post(Managers[lender], new Message
+        return Post(_game.Managers[lender], new Message
         {
             Kind = MessageKind.LoanRequest,
-            Day = Day,
-            Lines = [$"{Managers[borrower].Name} möchte sich {FormatMoney(amount)} leihen.", "Geld verleihen (2.5%) ?"],
+            Day = _game.Day,
+            Lines = [$"{_game.Managers[borrower].Name} möchte sich {GameState.FormatMoney(amount)} leihen.", "Geld verleihen (2.5%) ?"],
             Borrower = borrower,
             Amount = amount,
         }, dated: false);
@@ -165,9 +165,9 @@ public sealed partial class GameState
     /// <summary>Beantwortet eine Frage im Posteingang. Liefert false, wenn es nichts (mehr) zu beantworten gibt.</summary>
     public bool Answer(Manager manager, Message message, bool yes)
     {
-        if (!Managers.Contains(manager) || !Finance(manager).Inbox.Contains(message) || !message.IsQuestion)
+        if (!_game.Managers.Contains(manager) || !_game.Finance(manager).Inbox.Contains(message) || !message.IsQuestion)
             return false;
-        if (MessageExpired(message, Math.Max(Day, FinanceDay)))
+        if (MessageExpired(message, Math.Max(_game.Day, FinanceDay)))
         {
             message.Done = true;
             return false;
@@ -178,7 +178,7 @@ public sealed partial class GameState
         switch (message.Kind)
         {
             case MessageKind.SponsorRenewal when message.Contract is { } old:
-                var ads = Finance(manager).Sponsoring;
+                var ads = _game.Finance(manager).Sponsoring;
                 var free = old.Kind != AdSlotKind.Bande || old.Boards.All(b => ads.ContractAt(new AdSlot(AdSlotKind.Bande, b)) is null);
                 if (free && !ads.Contracts.Any(c => c.Kind == old.Kind && old.Kind != AdSlotKind.Bande))
                     ads.Contracts.Add(new SponsorContract
@@ -195,11 +195,11 @@ public sealed partial class GameState
     }
 
     /// <summary>Täglich: unbeantwortete Kreditanfragen verfallen nach einer Woche.</summary>
-    private void ExpireMessages()
+    internal void ExpireMessages()
     {
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
         {
-            var inbox = Finance(manager).Inbox;
+            var inbox = _game.Finance(manager).Inbox;
             foreach (var m in inbox)
                 if (!m.Done && MessageExpired(m, FinanceDay))
                     m.Done = true;
@@ -207,7 +207,7 @@ public sealed partial class GameState
             // Datei 0x4B270); das Remake setzt Angebote an mehreren Stellen zurück und räumt hier täglich nach.
             // Offen bleibt auch die Meldung zu einem Gebot für einen eigenen Spieler auf dem Markt (Pool +0x1E, Datei 0x073C2).
             inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered
-                && !Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p));
+                && !_game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p));
             SortInbox(inbox);
         }
     }
@@ -221,9 +221,9 @@ public sealed partial class GameState
     /// </summary>
     internal void AgeMessagesAfterMenus()
     {
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
         {
-            var inbox = Finance(manager).Inbox;
+            var inbox = _game.Finance(manager).Inbox;
             foreach (var m in inbox.Where(m => m.Player is null && !m.IsQuestion))
                 m.DaysLeft--;
             inbox.RemoveAll(m => m.Player is null && !m.IsQuestion && m.DaysLeft <= 0);
@@ -246,8 +246,8 @@ public sealed partial class GameState
     }
 
     private bool MessageExpired(Message message, int day) => message.Kind == MessageKind.LoanRequest
-        && (long)(Season - message.Season) * SeasonCalendar.Length + day - message.Day >= LoanRequestDays;
+        && (long)(_game.Season - message.Season) * SeasonCalendar.Length + day - message.Day >= LoanRequestDays;
 
-    private void ConstructionCompleted(Manager manager, StadiumConstruction construction) =>
+    internal void ConstructionCompleted(Manager manager, StadiumConstruction construction) =>
         Notify(manager, $"Der Stadion-Ausbau ({construction.Label})", "ist abgeschlossen.");
 }

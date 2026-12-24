@@ -34,11 +34,11 @@ namespace EishockeyManager.Tools.Scenarios;
 /// </para>
 /// <para>
 /// Der Ablauf rechnet den Börsentag wie das Original im Tagesabschluss jedes Managers (Vergleichsschalter
-/// <see cref="GameState.StockDayPerManager"/>, schon beim Laden: am Markierungstag läuft dort ein Tag samt Tagesabschluss), damit
+/// <see cref="FinanceModule.StockDayPerManager"/>, schon beim Laden: am Markierungstag läuft dort ein Tag samt Tagesabschluss), damit
 /// Verläufe mit mehreren Managern über den ersten Tagesabschluss hinaus Zug für Zug vergleichbar bleiben. <c>EM_VERLAUF_BOERSE_SPIEL=1</c>
 /// rechnet ihn wie das Spiel einmal je Kalendertag. <c>EM_VERLAUF_MEISTERREST=1</c> (Managernummern ab 0, mit Komma) rechnet die
 /// Werbebewertung dieser Manager nach dem Saisonwechsel mit der Meisterrunde aus Resten der Vorsaison wie das Original
-/// (<see cref="GameState.ChampionshipRemnant"/>; FILE84: Manager 1).
+/// (<see cref="FinanceModule.ChampionshipRemnant"/>; FILE84: Manager 1).
 /// </para>
 /// <para>
 /// Ebenso läuft an Tagen mit einem Managerverein jede Pokal- und Play-off-Paarung Minute für Minute (Einstellung „Ganzer Tag“,
@@ -82,9 +82,9 @@ internal static class Verlauf
         var directory = Path.Combine(Path.GetTempPath(), "em-verlauf-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         // [REMAKE] Vergleichsschalter: gilt für Laden und Tag (siehe Klassenkommentar).
-        using GameState.StockDayScope? stockDay = Count("EM_VERLAUF_BOERSE_SPIEL") == 0 ? GameState.StockDayPerManager() : null;
-        using GameState.ChampionshipRemnantScope? remnant = Environment.GetEnvironmentVariable("EM_VERLAUF_MEISTERREST") is { Length: > 0 } rest
-            ? GameState.ChampionshipRemnant([.. rest.Split(',').Select(m => int.Parse(m, CultureInfo.InvariantCulture))])
+        using FinanceModule.StockDayScope? stockDay = Count("EM_VERLAUF_BOERSE_SPIEL") == 0 ? FinanceModule.StockDayPerManager() : null;
+        using FinanceModule.ChampionshipRemnantScope? remnant = Environment.GetEnvironmentVariable("EM_VERLAUF_MEISTERREST") is { Length: > 0 } rest
+            ? FinanceModule.ChampionshipRemnant([.. rest.Split(',').Select(m => int.Parse(m, CultureInfo.InvariantCulture))])
             : null;
         using TransferMarket.ListRoundScope? listRounds =
             Count("EM_VERLAUF_LISTENWECHSEL_SPIEL") == 0 ? TransferMarket.OriginalListRounds() : null;
@@ -123,7 +123,7 @@ internal static class Verlauf
             using var log = Draws.Record();
 
             var dayRun = Count("EM_VERLAUF_OHNE_TAG") == 0;
-            if (dayRun && game.WorldOnly && game.WorldCupSquadTooSmall)
+            if (dayRun && game.National.WorldOnly && game.National.WorldCupSquadTooSmall)
             {
                 if (Count("EM_VERLAUF_OHNE_AUTO") == 0)
                     AutoSquad(d);
@@ -159,7 +159,7 @@ internal static class Verlauf
             {
                 writer.WriteLine($"# {Path.GetFileName(source)}, Startuhr {clock:yyyy-MM-dd'T'HH:mm:ss}, srand +{offset} s, " +
                                  $"nachgezogen {skip}, Saat {d.Host.Seed}, {date} → {game.DateText}, " +
-                                 $"Börsentag {(GameState.IsStockDayPerManager ? "je Manager" : "je Kalendertag")}");
+                                 $"Börsentag {(FinanceModule.IsStockDayPerManager ? "je Manager" : "je Kalendertag")}");
                 writer.WriteLine($"# Hauptmenü nach dem Laden: rand 0x{atMenu.Rand:X8}, lrandom {atMenu.LRandom}; " +
                                  $"nach dem Tag: rand 0x{game.OriginalRandom.Capture().Rand:X8}, lrandom {game.OriginalRandom.Capture().LRandom}");
                 writer.WriteLine("# Nr\tStrom\tvon\tbis\tErgebnis\tBereich");
@@ -188,7 +188,7 @@ internal static class Verlauf
         var auto = NationalSquadScreen.ButtonRect(1);
         d.Click(auto.X + 5, auto.Y + 5);
         d.Press(Key.Escape);
-        if (d.Host.Current is not MainMenuScreen || d.Host.View.Game.WorldCupSquadTooSmall)
+        if (d.Host.Current is not MainMenuScreen || d.Host.View.Game.National.WorldCupSquadTooSmall)
             throw new InvalidOperationException("WM-Kader nach „auto“ nicht besetzt.");
     }
 

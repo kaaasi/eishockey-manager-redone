@@ -155,9 +155,9 @@ public sealed class HokFremdstaendeTests
         var file84A = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84A.HOK")));
         var file84B = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84B.HOK")));
         var game = GameState.ImportOriginal(file84A, database, Seed, resumeTurn: false);
-        Assert.False(game.TableBackupCurrent);
+        Assert.False(game.Cups.TableBackupCurrent);
         game.AddManager(new ManagerSetup { Name = "NeuerSpieler", Head = 3, ClubIndex = game.Clubs.First(c => c.Name == "ES WEIßWASSER").Index });
-        Assert.True(game.TableBackupCurrent);
+        Assert.True(game.Cups.TableBackupCurrent);
         var table = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("8257");
         for (var slot = 0; slot < 36; slot++)
             foreach (var field in new[] { 0x02, 0x03, 0x18, 0x19, 0x1C, 0x1D, 0x28, 0x29, 0x2C, 0x2D })
@@ -165,7 +165,7 @@ public sealed class HokFremdstaendeTests
                 var at = OriginalImport.TableField(0x825A + field, slot);
                 Assert.True(file84B.Block("8257")[at] == table[at], $"Satz {slot} +0x{field:X}");
             }
-        Assert.True(GameState.ImportOriginal(file84B, database, Seed, resumeTurn: false).TableBackupCurrent);
+        Assert.True(GameState.ImportOriginal(file84B, database, Seed, resumeTurn: false).Cups.TableBackupCurrent);
     }
 
     /// <summary>[ORIGINAL] Nach dem Laden gesichert (FILE84, FILE84B): Zähler 218, Datum 15. (vorher 217 und 14.).</summary>

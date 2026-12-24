@@ -98,7 +98,7 @@ public class ManagerPairingPenaltyTests
 
         foreach (var p in next.Lineup.Players.Skip(8).ToList())
             next.Lineup.Remove(p);
-        Assert.True(game.IsShortHanded(next));
+        Assert.True(game.Finances.IsShortHanded(next));
         Assert.Equal(100, MatchEngine.LiveTeamOf(game, club, opponent, managed: true, managerMatch: true).PenaltyManagerValue);
     }
 
@@ -110,9 +110,9 @@ public class ManagerPairingPenaltyTests
     public void NationalTeam_PenaltiesPickPlayerFromCoachSquad()
     {
         var game = TestGames.Create(3);
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         Assert.True(coach.Squad.Count >= 8);
         var nation = new Club { Index = coach.Nation, Name = "Land", Strength = 60 };
         var other = new Club { Index = coach.Nation == NationalTeams.First ? NationalTeams.First + 1 : NationalTeams.First, Name = "Gegner", Strength = 60 };
@@ -163,7 +163,7 @@ public class ManagerPairingPenaltyTests
             foreach (var c in game.Clubs)
                 c.TeamValues = c.TeamValues!.Value with { DayForm = 50 };
             TestSeason.PlayMatchDay(game);
-            var result = game.Results.Single(r => r.Involves(club.Index));
+            var result = game.Cups.Results.Single(r => r.Involves(club.Index));
             Assert.True(result.Home == club.Index ? result.HomeGoals < result.AwayGoals : result.AwayGoals < result.HomeGoals);
             losers.Add(club.TeamValues!.Value.DayForm);
         }

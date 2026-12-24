@@ -77,7 +77,7 @@ public sealed class OriginalExportTests
         var (min, max) = (ranges.Min(r => r.Min) - DriftMargin, ranges.Max(r => r.Max) + DriftMargin);
         var database = ClubDatabase.Load(TestGameData.Load());
         var game = NewGameForExport(database);
-        while (game.PlayedMatchDays < matchDays && !game.RegularSeasonOver)
+        while (game.Cups.PlayedMatchDays < matchDays && !game.RegularSeasonOver)
             TestSeason.PlayMatchDay(game);
         var before = SaveGame.Save(game);
 
@@ -219,7 +219,7 @@ public sealed class OriginalExportTests
         var game = NewGame.Create(ClubDatabase.Parse(raw), setup, Seed);
         for (var d = 0; d < matchDays; d++)
             TestSeason.PlayMatchDay(game);
-        Assert.Equal(matchDays, game.PlayedMatchDays);
+        Assert.Equal(matchDays, game.Cups.PlayedMatchDays);
 
         var save = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var pool = save.Block("far:8253");

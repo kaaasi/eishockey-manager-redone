@@ -21,18 +21,18 @@ public sealed partial class GameState
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
-        if (!s_startDrawsAtOriginalPlace)
+        if (!CompetitionModule.s_startDrawsAtOriginalPlace)
             CreateStartStocks();
         foreach (var manager in Managers)
         {
             CreateFinance(manager);
-            if (!s_startDrawsAtOriginalPlace)
-                RenewOffers(manager);
+            if (!CompetitionModule.s_startDrawsAtOriginalPlace)
+                Finances.RenewOffers(manager);
             Squads.PrepareTraining(manager);
         }
 
         // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
-        InitializeCompetitions();
+        Cups.InitializeCompetitions();
 
         // Managervereine zum Zusehen markieren (Datei 0x298EA, GameState.Watch.cs).
         MarkStartWatches();
@@ -55,10 +55,10 @@ public sealed partial class GameState
     {
         // Im Modus „nur Weltkugel“ gibt es keine Vereinssaison – keine Finanzen,
         // kein Training, kein Markt, keine Vertragsmeldungen, keine Ligastatistik (Datei 0x54CEE: kein Tageslauf).
-        if (!WorldOnly)
+        if (!National.WorldOnly)
             OpenClubSeasonDay(day);
         else
-            OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
+            National.OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
         // Play-offs: Runde des Termins anlegen, sobald die vorige entschieden ist – vor dem Halt, an dem die Abfrage „spielt ein
         // Manager?“ sie bisher anlegte; Abfragen (Infoleiste, MatchOn) legen nichts an.
         if (SeasonCalendar.Events(day).HasFlag(DayEvents.Playoffs) && ActiveManagers.Any())
@@ -73,23 +73,23 @@ public sealed partial class GameState
         // Tageslauf Datei 0x54F9C–0x54FBF und nach dem Menü an WM-Tagen Datei 0x555D6) – vor der Ernennung des Tages wie im
         // Original (Ernennung erst nach dem Tag, Datei 0x553A2): Die Berechnung folgt nach den Menüs, also nach dem Takt des Tages
         // (OnDayOpen), wie im Original; nach der Ernennung im Modus 4 nur noch in der WM-Schleife.
-        if (WorldOnly)
-            UpdateNationalTeamValues(); // Modus 1: Schritt (a) der Schleife ([APPROX] vor dem ersten WM-Tag kein Tageslauf im Original)
-        else if (InWorldCupLoop(day))
-            WorldCupLoopStepA(day);
-        else if (IsWorldCupEntryDay(day))
-            OnDayWorldCupEntry(day);
+        if (National.WorldOnly)
+            National.UpdateNationalTeamValues(); // Modus 1: Schritt (a) der Schleife ([APPROX] vor dem ersten WM-Tag kein Tageslauf im Original)
+        else if (National.InWorldCupLoop(day))
+            National.WorldCupLoopStepA(day);
+        else if (National.IsWorldCupEntryDay(day))
+            National.OnDayWorldCupEntry(day);
         else
             // [ORIGINAL] 0x952C(5, 1) nach den Zügen, Datei 0x54F9C–0x54FBF; die Neuaufstellung von Satz 5 an Tagen mit
             // Ereignis liegt vor den Menüs (A009, Datei 0x54D41–0x54DAA; MainPathEventDayLineups).
-            OnDayNationalTeam();
+            National.OnDayNationalTeam();
 
         // Am 13. April (Markierung 255 nach dem Hauptweg) im Modus 4 den Bundestrainer ernennen, dann die Werte Deutschlands ohne
         // Bundestrainer neu auswürfeln. [ORIGINAL] Nur dieser Markierungstag führt über Datei 0x553BB nach 0x553FF/0x554CF; die
         // Markierung 255 am Ende der WM-Schleife (29. April) springt bei Datei 0x55743 in den Saisonwechsel (Mitschnitt FILE84
         // Tag 1: Würfe an 0x554FD/0x5552A/0x55557 nur am 15./16. April, keine am 29. April).
         if (day == SeasonCalendar.ClubSeasonEnd)
-            OnNationalMarkerDay();
+            National.OnNationalMarkerDay();
     }
 
     /// <summary>Tageswechsel der Vereinssaison (Finanzen, Takt mit Training, Markt und Verträgen, Listenwechsel).</summary>
@@ -102,9 +102,9 @@ public sealed partial class GameState
         // der WM-Schleife (Datei 0x55570–0x55740, siehe CupsNational.WorldCupLoop.cs) – mit und ohne Bundestrainer: eigener
         // Tagesabschluss, kein Training und kein Markt außer nach den WM-Spielen der Tage ≡ 0/4, keine kleine Wanderung, kein
         // 0x952C des Hauptwegs, keine Neuaufstellung „Tag mit Ereignis“. Ausgenommen der erste Tag (siehe unten).
-        if (InWorldCupLoop(day))
+        if (National.InWorldCupLoop(day))
         {
-            OpenWorldCupLoopDay(day);
+            National.OpenWorldCupLoopDay(day);
             return;
         }
         // Der Tageswechsel nach den Spielen des 13. April (Zähler 217) gehört im Original noch
@@ -152,7 +152,7 @@ public sealed partial class GameState
     {
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
-        StartStadiumStatisticsSeason(); // (0x55A86)
+        Finances.StartStadiumStatisticsSeason(); // (0x55A86)
         // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, SquadModule.EndSquadSeason).
         Transfers.CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
         Matches.ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
@@ -175,7 +175,7 @@ public sealed partial class GameState
         RunSummerBreak();
         // [ORIGINAL] Datei 0x565F6–0x56609: WM, Europapokal und DEB-Pokal beginnen nach der Sommerpause (Tagesabschluss Aufruf
         // 0x56512) und vor Bestenliste und Werbung (0x56647, 0x56650); die Sommerpause zieht selbst aus dem gemeinsamen Strom.
-        StartCompetitionSeasons(); // (Cups.GameState.cs)
+        Cups.StartCompetitionSeasons(); // (Cups.GameState.cs)
         // [ORIGINAL] Datei 0x56631 ruft 0x07C7E nach den Wettbewerben und vor Bestenliste und Werbung, auch im Modus „nur
         // Weltkugel“ (Mitschnitt TAG06 → TAG07: 398 Züge an 0x054D9 und 78 in 0x07C7E nach der Auslosung des DEB-Pokals).
         Transfers.TransferMarket.DistributePoolAtSeasonChange(this, OriginalRandom);

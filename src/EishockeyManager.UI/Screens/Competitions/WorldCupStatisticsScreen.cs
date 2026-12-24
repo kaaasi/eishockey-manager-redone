@@ -27,7 +27,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   (x + 2 | y + 2); darüber (oben, y = 122) bzw. darunter (unten, y = 220) ein Kästchen bei x + 14 mit der kleinen Flagge
 ///   bei (x + 16 | + 1) (Datei 0x3ACE3, 0x3B0C2–0x3B19D).</item>
 /// <item>[ORIGINAL] Höchstens 16 WMs: ab der 17. entfällt im Spielstand die älteste (Schreibstelle 0x311CF,
-///   <see cref="GameState.MaxWorldCupRankings"/>), Spalte 0 ist also die älteste der letzten 16. Klick auf ein Land ruft das Gegner-Fenster 0x128:0x2A (Datei 0x3B437–0x3B4AE, <see cref="FlagAt"/>,
+///   <see cref="NationalModule.MaxWorldCupRankings"/>), Spalte 0 ist also die älteste der letzten 16. Klick auf ein Land ruft das Gegner-Fenster 0x128:0x2A (Datei 0x3B437–0x3B4AE, <see cref="FlagAt"/>,
 ///   <see cref="TeamInfoWindow"/>). Esc und Rechtsklick kehren zurück.</item>
 /// </list>
 /// </remarks>
@@ -66,10 +66,10 @@ public sealed class WorldCupStatisticsScreen : Screen
         : base(host) => (_back, _fixedRankings, _fixedOrder) = (back, rankings, order);
 
     /// <summary>Abschlussreihenfolgen der bisherigen WMs, älteste zuerst.</summary>
-    public IReadOnlyList<IReadOnlyList<int>> Rankings => _fixedRankings ?? Host.View.GameOrNull?.WorldCupRankings ?? [];
+    public IReadOnlyList<IReadOnlyList<int>> Rankings => _fixedRankings ?? Host.View.GameOrNull?.National.WorldCupRankings ?? [];
 
     /// <summary>Länder in der Reihenfolge der laufenden WM (Plätze 1–6 = Gruppe 1).</summary>
-    public IReadOnlyList<int> Order => _fixedOrder ?? Host.View.GameOrNull?.WorldCup?.Order
+    public IReadOnlyList<int> Order => _fixedOrder ?? Host.View.GameOrNull?.Cups.WorldCup?.Order
         ?? [.. Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1)];
 
     /// <summary>[ORIGINAL] Punkte eines Landes: Σ (9 − Platz) über die Plätze 1 … 8 aller WMs.</summary>

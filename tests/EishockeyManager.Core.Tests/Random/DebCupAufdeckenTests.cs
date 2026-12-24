@@ -47,7 +47,7 @@ public class DebCupAufdeckenTests
         var game = TestGames.Create();
         var copy = OriginalRandom.FromState(game.OriginalRandom.Capture());
 
-        var order = game.OnDebCupDrawLive(DebCup.Teams);
+        var order = game.Cups.OnDebCupDrawLive(DebCup.Teams);
 
         Assert.Equal(DebCup.RevealOrder(copy, DebCup.Teams), order);
         Assert.Equal(copy.Capture(), game.OriginalRandom.Capture());

@@ -46,7 +46,7 @@ public class HiddenSkillsTests
     /// <summary>
     /// [ORIGINAL] Datei 0x06F02–0x06F23: Das Talent bekommt den Startwurf an seinem Kaderplatz in 0x06D7F. 
     /// A675: vorher würfelte schon die Anlage des Spielers (<c>PlayerFactory.CreateTalent</c>) aus einer eigenen
-    /// Quelle; jetzt würfelt die Talentsuche selbst (<see cref="GameState.JoinScoutedTalent(Manager, int)"/>) aus dem gemeinsamen
+    /// Quelle; jetzt würfelt die Talentsuche selbst (<see cref="FinanceModule.JoinScoutedTalent(Manager, int)"/>) aus dem gemeinsamen
     /// Strom, ein Spieler ohne Kaderplatz eines Managers behält den Vorgabewert.
     /// </summary>
     [Fact]
@@ -57,7 +57,7 @@ public class HiddenSkillsTests
         {
             var game = TestGames.Create(seed);
             for (var i = 0; i < 3; i++) // Grenze 28 eigene Spieler (TalentScout.MaxOwned)
-                talents.Add(game.JoinScoutedTalent(game.Managers[0], 50)!);
+                talents.Add(game.Finances.JoinScoutedTalent(game.Managers[0], 50)!);
         }
         Assert.Equal((HiddenSkills.NationalTeam, HiddenSkills.NationalTeam), HiddenSkills.ForMatch(
             PlayerFactory.CreateTalent(TestGames.Create(3), "T", PlayerRole.Forward, 50, OriginalRandom.FromSeed(5)), nationalTeam: false));

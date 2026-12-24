@@ -17,19 +17,19 @@ public class CompetitionWiringTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         Assert.Equal(NationalTeams.Germany, coach.Nation);
         FillFormation(coach);
-        var before = game.NationalRatings(NationalTeams.Germany);
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(52, home: true));
-        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+        var before = game.National.NationalRatings(NationalTeams.Germany);
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(52, home: true));
+        Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany));
 
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
-        Assert.NotEqual(before, game.NationalRatings(NationalTeams.Germany));
+        Assert.NotEqual(before, game.National.NationalRatings(NationalTeams.Germany));
         Assert.Equal((defense.Condition, defense.Technique, attack.Condition, attack.Technique),
-            game.NationalRatings(NationalTeams.Germany));
+            game.National.NationalRatings(NationalTeams.Germany));
     }
 
     /// <summary>[ORIGINAL] Das Freundschaftsspiel schreibt die Länderwerte nicht (A009), auch ohne eigene Aufstellung.</summary>
@@ -38,11 +38,11 @@ public class CompetitionWiringTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        Assert.Equal(0, game.NationalCoach!.Formation.Count);
-        var before = game.NationalRatings(NationalTeams.Germany);
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(52, home: true));
-        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+        game.National.AutoNominate();
+        Assert.Equal(0, game.National.NationalCoach!.Formation.Count);
+        var before = game.National.NationalRatings(NationalTeams.Germany);
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(52, home: true));
+        Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany));
     }
 
     private static void FillFormation(NationalCoach coach)

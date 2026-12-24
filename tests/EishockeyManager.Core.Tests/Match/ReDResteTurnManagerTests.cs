@@ -15,7 +15,7 @@ public class ReDResteTurnManagerTests
         setup.Managers.Add(new ManagerSetup { Name = "M5", ClubIndex = 5, StartLeague = League.Bundesliga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
         if (appoint)
-            game.AppointNationalCoach(game.Managers[0]);
+            game.National.AppointNationalCoach(game.Managers[0]);
         MatchEngine.EnsureTeamValues(game);
         var nation = game.Clubs[NationalTeams.Germany];
         var other = game.Clubs[NationalTeams.Germany == NationalTeams.First ? NationalTeams.First + 1 : NationalTeams.First];
@@ -59,7 +59,7 @@ public class ReDResteTurnManagerTests
     public void A912_ManagerValueOfRecordFive_StaysZero()
     {
         var (game, _, register) = NationTeam(appoint: true);
-        Assert.NotEqual(0, MatchEngine.ManagedTeamValues(MatchEngine.NationalSquad(game, game.NationalCoach!)).ManagerValue);
+        Assert.NotEqual(0, MatchEngine.ManagedTeamValues(MatchEngine.NationalSquad(game, game.National.NationalCoach!)).ManagerValue);
         Assert.Equal(0, register.ManagerValue(NationalCoach.ManagerRecord));
 
         var (_, _, without) = NationTeam(appoint: false);

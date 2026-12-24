@@ -51,7 +51,7 @@ internal static class PixelVerein
             throw new InvalidOperationException("Spielstart fehlgeschlagen.");
         if (d.Host.View.GameOrNull?.ActiveManager.Level != 5)
             throw new InvalidOperationException("Spiel-Level 5 nicht eingestellt.");
-        if (d.Game.Mode != Core.GameMode.ClubOnly)
+        if (d.Game.National.Mode != Core.GameMode.ClubOnly)
             throw new InvalidOperationException("Spielmodus „nur Fahne“ nicht eingestellt.");
     }
 
@@ -63,7 +63,7 @@ internal static class PixelVerein
     private static void WorldRows(ScreenDriver d)
     {
         d.StartNewGame();
-        if (d.Host.View.GameOrNull?.Mode != Core.GameMode.Full)
+        if (d.Host.View.GameOrNull?.National.Mode != Core.GameMode.Full)
             throw new InvalidOperationException("Spielmodus „Liga + Weltkugel“ erwartet.");
         (int Big, string Name)[] rows = [(5, "staerken_eisbaeren_f01_01430"), (4, "paarungen_eisbaeren_f01_01431"),
             (2, "statistiken_eisbaeren_f01_01011")];
@@ -85,13 +85,13 @@ internal static class PixelVerein
     {
         d.StartNewGame(clubIndex: 2);
         var game = d.Game;
-        for (var guard = 0; !game.NationalTurn; guard++)
+        for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             if (guard > 400 || game.Phase is not (Core.SeasonPhase.Running or Core.SeasonPhase.ClubSeasonOver))
                 throw new InvalidOperationException("Kein Zug des Bundestrainers erreicht.");
             // [REMAKE] Ohne Bundestrainer läuft der Zug nie an (wie in bundestrainer-modus4): ernennen am ersten WM-Tag.
-            if (game.CurrentDay == Core.SeasonCalendar.ClubSeasonEnd + 1 && game.NationalCoach is null)
-                game.AppointNationalCoach(game.Managers[0]);
+            if (game.CurrentDay == Core.SeasonCalendar.ClubSeasonEnd + 1 && game.National.NationalCoach is null)
+                game.National.AppointNationalCoach(game.Managers[0]);
             d.PlayMatchDay();
         }
         d.Move(1, 239); d.Save("01_menue_eisbaeren_f24_00040");

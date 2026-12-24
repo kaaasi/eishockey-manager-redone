@@ -28,7 +28,7 @@ public class OpponentScheduleButtonTests
     private static GameState Played(int days)
     {
         var game = Synthetic();
-        while (game.PlayedMatchDays < days) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
+        while (game.Cups.PlayedMatchDays < days) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
             game.Continue();
         return game;
     }
@@ -103,7 +103,7 @@ public class OpponentScheduleButtonTests
         var game = Played(3);
         const int club = 7;
         var league = game.Clubs[club].League!.Value;
-        var days = game.Schedules[league];
+        var days = game.Cups.Schedules[league];
         var rows = ClubScheduleWindow.Rows(game, club, secondHalf: false);
         Assert.Equal(11, rows.Count);
         var dates = SeasonCalendar.LeagueMatchDays(days.Count);
@@ -124,7 +124,7 @@ public class OpponentScheduleButtonTests
                 }
                 if (day <= 3)
                 {
-                    var (own, against, _) = game.Results.Single(m => m.League == league && m.MatchDay == day && m.Involves(club)).For(club);
+                    var (own, against, _) = game.Cups.Results.Single(m => m.League == league && m.MatchDay == day && m.Involves(club)).For(club);
                     Assert.Equal(CompetitionWidgets.Number(own, 2) + ":" + CompetitionWidgets.Number(against, 2), entry.Text);
                 }
                 else

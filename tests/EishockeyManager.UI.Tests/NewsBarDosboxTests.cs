@@ -43,7 +43,7 @@ public class NewsBarDosboxTests
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         // B07: Text wie die Meldung des Originals („$ ist an $^interessiert.^“, Datei 0x19787), ohne Umbruch des Remakes.
-        game.Notify(me, UnsolicitedOfferRules.MessageText(game.Clubs.First(c => c.Name == "EC HEDOS MÜNCHEN"), new Player { Name = "SCHIFFL", Role = Formats.PlayerRole.Forward }));
+        game.Finances.Notify(me, UnsolicitedOfferRules.MessageText(game.Clubs.First(c => c.Name == "EC HEDOS MÜNCHEN"), new Player { Name = "SCHIFFL", Role = Formats.PlayerRole.Forward }));
         var s = new Surface();
         s.Palette = d.Host.Assets.Palette;
         NewsBar.Draw(s, d.Host.Assets, game);
@@ -71,7 +71,7 @@ public class NewsBarDosboxTests
         var empty = new Surface();
         empty.Palette = d.Host.Assets.Palette;
         NewsBar.Draw(empty, d.Host.Assets, game); // Leiste ohne Nachricht: Hintergrund der unteren Zeilen
-        game.Notify(me, "Ein Werbepartner mit Verlängerungsoption bittet Sie", "an den Verhandlungstisch, bevor die Saison beginnt und alles zu spät ist.");
+        game.Finances.Notify(me, "Ein Werbepartner mit Verlängerungsoption bittet Sie", "an den Verhandlungstisch, bevor die Saison beginnt und alles zu spät ist.");
         var s = new Surface();
         s.Palette = d.Host.Assets.Palette;
         NewsBar.Draw(s, d.Host.Assets, game);
@@ -103,7 +103,7 @@ public class NewsBarDosboxTests
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
-        game.Notify(me, "EC HEDOS MÜNCHEN ist an SCHIFFL interessiert.");
+        game.Finances.Notify(me, "EC HEDOS MÜNCHEN ist an SCHIFFL interessiert.");
         var s = Draw(d);
         var mini = d.Host.Assets.Mini;
         var width = mini.Measure("EC HEDOS MÜNCHEN ist an SCHIFFL interessiert.");
@@ -126,13 +126,13 @@ public class NewsBarDosboxTests
         var me = game.ActiveManager;
         game.Finance(me).Inbox.Clear();
         var empty = Draw(d);
-        game.Notify(me, "Kurz.");
+        game.Finances.Notify(me, "Kurz.");
         game.Finance(me).Inbox.Add(new Message
         {
             Kind = MessageKind.LoanRequest, Day = game.Day, Lines = ["Kurz.", "Frage ?"], Borrower = 0, Amount = 10_000,
         });
-        Assert.Equal(2, game.Inbox(me).Count);
-        Assert.True(game.Inbox(me)[^1].IsQuestion);
+        Assert.Equal(2, game.Finances.Inbox(me).Count);
+        Assert.True(game.Finances.Inbox(me)[^1].IsQuestion);
         var s = Draw(d);
         for (var y = 202; y <= 236; y++)
             for (var x = 240; x < 299; x++)

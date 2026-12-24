@@ -30,9 +30,9 @@ public class NationalLineupScreenTests
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         var game = d.Host.View.Game;
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
-        Assert.NotNull(game.NationalCoach);
+        Assert.NotNull(game.National.NationalCoach);
         return (d, game);
     }
 
@@ -44,12 +44,12 @@ public class NationalLineupScreenTests
     public void CoachMenu_OpensNationalLineupAndTactics_WithoutChangingState()
     {
         var (d, game) = StartWorldOnly();
-        game.AutoNominate();
+        game.National.AutoNominate();
         // A009: Die Rückkehr ins Menü nach „auto“ stellt mit „automatisch aufstellen“ auf (Datei 0x450C6); erst danach
         // darf sich durch Öffnen und Schließen nichts mehr ändern.
         game.OnMainMenu(game.ActiveManager, isReturn: true);
         // Verlassen schreibt ohne Bedingung (Datei 0x41513, 0x48E19); die Kern-Ereignisse vorab, geprüft wird das Öffnen.
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         game.Squads.OnNationalTacticsLeft();
         var before = StateFingerprint.Of(game);
 
@@ -89,8 +89,8 @@ public class NationalLineupScreenTests
     public void Render_MatchesVideoFeatures()
     {
         var (d, game) = StartWorldOnly();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         Player Row(int number) => coach.Rows[number - 1];
         coach.Assign(LineupSlot.Goalkeeper, Row(2));
         int[][] forwards = [[14, 15, 16], [17, 18, 20], [19, 21, 22]];
@@ -156,10 +156,10 @@ public class NationalLineupScreenTests
     public void A010_FullLine_NoRoom_ClickOnPlacedTakesOut()
     {
         var (d, game) = StartWorldOnly();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.AutoFormation();
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<NationalLineupScreen>(d.Host.Current);
         d.Frame();
@@ -168,7 +168,7 @@ public class NationalLineupScreenTests
         Assert.True(reserve >= 0);
         var formation = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         var dressed = coach.DressedCount;
-        var ratings = game.NationalRatings(NationalTeams.Germany);
+        var ratings = game.National.NationalRatings(NationalTeams.Germany);
 
         ClickBlock(d, 0); // Reihe 1 wählen (voll); ein Klick auf einen Platz leerte ihn (Datei 0x40AA3)
         d.Click(60, RowY(reserve));
@@ -184,19 +184,19 @@ public class NationalLineupScreenTests
         Assert.Null(coach.Formation[LineupSlot.Forward(0, 0)]);
         Assert.False(coach.IsDressed(placed));
         Assert.Equal(dressed - 1, coach.DressedCount);
-        Assert.Equal(ratings, game.NationalRatings(NationalTeams.Germany));
+        Assert.Equal(ratings, game.National.NationalRatings(NationalTeams.Germany));
 
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.NotEqual(ratings, game.NationalRatings(NationalTeams.Germany));
+        Assert.NotEqual(ratings, game.National.NationalRatings(NationalTeams.Germany));
     }
 
     [GameDataFact]
     public void Lineup_Clicks_FollowOriginalRules_AndTacticsBelongToNationalTeam()
     {
         var (d, game) = StartWorldOnly();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<NationalLineupScreen>(d.Host.Current);
         d.Frame();

@@ -97,8 +97,8 @@ public sealed class LivespielKernScoreboardTests
     {
         var game = Game(3, 2, 5, 14);
         var managed = new HashSet<int> { 2, 5, 14 };
-        var expected = game.Schedules.OrderBy(s => s.Key)
-            .SelectMany(s => s.Value[game.PlayedMatchDays].Matches)
+        var expected = game.Cups.Schedules.OrderBy(s => s.Key)
+            .SelectMany(s => s.Value[game.Cups.PlayedMatchDays].Matches)
             .Where(m => managed.Contains(m.Home) || managed.Contains(m.Away))
             .ToList();
         TestSeason.PlayMatchDay(game);

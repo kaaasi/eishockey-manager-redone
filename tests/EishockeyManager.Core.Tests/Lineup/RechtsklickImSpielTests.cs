@@ -230,8 +230,8 @@ public class RechtsklickImSpielTests
     {
         var game = GameModeTests.Create(5, flag: false, globe: true, 5);
         game.Continue();
-        game.AutoNominate();
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        game.National.AutoNominate();
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
         Player Free(PlayerRole role) =>
@@ -261,7 +261,7 @@ public class RechtsklickImSpielTests
         club.AutoLineupEnabled = false;
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         var league = club.League!.Value;
-        var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
+        var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.DebCup,
             KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 5; i++)

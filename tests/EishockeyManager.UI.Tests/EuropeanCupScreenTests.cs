@@ -29,11 +29,11 @@ public class EuropeanCupScreenTests
         d.Frame();
         var screen = Assert.IsType<EuropeanCupScreen>(d.Host.Current);
         Assert.Equal(0, screen.View);
-        Assert.Same(game.EuropeanCup!.Groups[0], screen.Group);
+        Assert.Same(game.Cups.EuropeanCup!.Groups[0], screen.Group);
 
         d.Click(EuropeanCupScreen.LeftButton.X + 10, EuropeanCupScreen.LeftButton.Y + 10);
         Assert.Equal(1, screen.View);
-        Assert.Same(game.EuropeanCup.Groups[1], screen.Group);
+        Assert.Same(game.Cups.EuropeanCup.Groups[1], screen.Group);
 
         d.Click(EuropeanCupScreen.RightButton.X + 10, EuropeanCupScreen.RightButton.Y + 10);
         Assert.Equal(2, screen.View);
@@ -52,7 +52,7 @@ public class EuropeanCupScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; game.EuropeanCup!.FinalRound is null; guard++)
+        for (var guard = 0; game.Cups.EuropeanCup!.FinalRound is null; guard++)
         {
             Assert.True(guard < 40, "Endrunde nicht erreicht");
             d.PlayMatchDay();
@@ -63,7 +63,7 @@ public class EuropeanCupScreenTests
         d.Click(EuropeanCupScreen.RightButton.X + 10, EuropeanCupScreen.RightButton.Y + 10);
         d.Frame();
         var screen = Assert.IsType<EuropeanCupScreen>(d.Host.Current);
-        Assert.Same(game.EuropeanCup.FinalRound, screen.Group);
+        Assert.Same(game.Cups.EuropeanCup.FinalRound, screen.Group);
         FlowTests.ReturnToMainMenu(d);
 
         Assert.Equal(before, StateFingerprint.Of(game));

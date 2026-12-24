@@ -21,7 +21,7 @@ public class WeltkugelSatz0PoolTests
         Assert.True(setup.ToggleClubCompetitions());
         Assert.Equal(GameMode.WorldOnly, setup.Mode);
         var game = NewGame.Create(database, setup, seed);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         return game;
     }
 
@@ -74,7 +74,7 @@ public class WeltkugelSatz0PoolTests
     public void WorldOnly_FourSeasonChanges_SquadOfRecord0StaysInPool(int seed)
     {
         var game = GameModeTests.Create(seed, false, true, 2);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         var club = game.Managers[0].ClubIndex;
         for (var change = 0; change < 4; change++)
         {

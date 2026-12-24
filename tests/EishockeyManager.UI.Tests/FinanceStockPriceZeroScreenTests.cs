@@ -6,7 +6,7 @@ namespace EishockeyManager.UI.Tests;
 /// <summary>
 /// Finanzbildschirm bei Aktienkurs 0. Wählen der Aktie und Seite „kaufen“ rechnet den Höchstwert Konto / Kurs
 /// (em.exe Datei 0x59702–0x5972E); das Original bricht dabei mit „Divide error“ ab (Datei 0x0231A → Handler 0x01F74), das
-/// Remake zeigt Höchstwert 0 ([APPROX], `GameState.MaxStockPurchase`).
+/// Remake zeigt Höchstwert 0 ([APPROX], `FinanceModule.MaxStockPurchase`).
 /// </summary>
 public class FinanceStockPriceZeroScreenTests
 {

@@ -120,7 +120,7 @@ public sealed partial class ManagerFinance
     public long YouthFunding => Youth.Sum(t => t.Funding);
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Setzt die Förderung einer Jugendmannschaft: begrenzt auf 0 bis <see cref="YouthTeam.MaxFunding"/> und auf den
@@ -129,7 +129,7 @@ public sealed partial class GameState
     public void SetYouthFunding(Manager manager, YouthTeamKind kind, long amount)
     {
         var step = YouthTeam.FundingStep(kind);
-        Finance(manager).Youth[(int)kind].Funding = Math.Clamp(amount, 0, YouthTeam.MaxFunding(kind)) / step * step;
+        _game.Finance(manager).Youth[(int)kind].Funding = Math.Clamp(amount, 0, YouthTeam.MaxFunding(kind)) / step * step;
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ public sealed partial class GameState
     /// </summary>
     public void StepYouthFunding(Manager manager, YouthTeamKind kind, bool up)
     {
-        var team = Finance(manager).Youth[(int)kind];
+        var team = _game.Finance(manager).Youth[(int)kind];
         var step = YouthTeam.FundingStep(kind);
         if (up && team.Funding < YouthTeam.MaxFunding(kind))
             team.Funding += step;
@@ -150,11 +150,11 @@ public sealed partial class GameState
     /// Monatlich: Förderung bezahlen (Finanzbuch „Jugend“, [ORIGINAL] Ausgaben Datei 0x3E811). Die Wirkung läuft je
     /// Ligaspieltag (<see cref="YouthMatchDay"/>) und im Saisonwechsel (<see cref="YouthSeasonChange"/>).
     /// </summary>
-    private void SettleYouth(Manager manager)
+    internal void SettleYouth(Manager manager)
     {
-        foreach (var team in Finance(manager).Youth)
+        foreach (var team in _game.Finance(manager).Youth)
             if (team.Funding > 0)
-                Book(manager, FinanceCategory.Jugend, -team.Funding);
+                _game.Book(manager, FinanceCategory.Jugend, -team.Funding);
     }
 
     /// <summary>
@@ -168,8 +168,8 @@ public sealed partial class GameState
         var index = SeasonCalendar.DaysOf(DayEvents.League).ToList().IndexOf(day);
         if (index < 0)
             return;
-        var counter = (Schedules.TryGetValue(Core.League.Bundesliga, out var days) ? Math.Min(index, days.Count) : index) + 1;
-        foreach (var manager in Managers)
+        var counter = (_game.Cups.Schedules.TryGetValue(Core.League.Bundesliga, out var days) ? Math.Min(index, days.Count) : index) + 1;
+        foreach (var manager in _game.Managers)
             YouthMatchDay(manager, counter);
     }
 
@@ -197,7 +197,7 @@ public sealed partial class GameState
     /// <param name="nextMatchDay">DGROUP 0x7A9: Nummer des anstehenden Bundesliga-Spieltags (1 am ersten).</param>
     public void YouthMatchDay(Manager manager, int nextMatchDay)
     {
-        var random = OriginalRandom;
+        var random = _game.OriginalRandom;
         int R(int lo, int hi) => TransferRules.Random16(random, lo, hi);
 
         var steps = new int[YouthStepSlots + 1];
@@ -213,7 +213,7 @@ public sealed partial class GameState
         // Stapelbytes. Das Remake nimmt dann das letzte Feld.
         var step = steps[Math.Clamp(nextMatchDay, 0, YouthStepSlots)];
 
-        foreach (var team in Finance(manager).Youth)
+        foreach (var team in _game.Finance(manager).Youth)
         {
             var t = (int)team.Kind;
             var s = team.Strength;
@@ -253,7 +253,7 @@ public sealed partial class GameState
     /// </summary>
     public void YouthSeasonChange(Manager manager)
     {
-        var youth = Finance(manager).Youth;
+        var youth = _game.Finance(manager).Youth;
         for (var t = youth.Length - 1; t >= 0; t--)
         {
             var team = youth[t];

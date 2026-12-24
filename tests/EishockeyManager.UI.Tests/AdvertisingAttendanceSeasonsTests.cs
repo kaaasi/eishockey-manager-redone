@@ -46,7 +46,7 @@ public class AdvertisingAttendanceSeasonsTests : IDisposable
         {
             me.Money = Math.Max(me.Money, 5_000_000); // (Sommerpause wie im Original): fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Statistik, Bewertung und Speichern, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
             d.Advance();
-            if (d.Host.Current is not MainMenuScreen || game.NationalTurn)
+            if (d.Host.Current is not MainMenuScreen || game.National.NationalTurn)
                 continue;
 
             var stats = game.Finance(me).HomeStatistics;

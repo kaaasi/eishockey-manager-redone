@@ -30,7 +30,7 @@ public class WettbewerbeSessionTests
         d.Click(button.X + 2, button.Y + 2);
         Assert.Equal(commits + 1, session.Commits);
         Assert.Equal(0, session.Rollbacks);
-        Assert.Equal(NationalCoach.AutoSquad.Sum(), game.NationalCoach!.Squad.Count);
+        Assert.Equal(NationalCoach.AutoSquad.Sum(), game.National.NationalCoach!.Squad.Count);
         d.Press(Key.Escape);
 
         // Einzelnominierung: Klick auf einen Kandidaten schaltet ihn als eine Aktion um.
@@ -38,21 +38,21 @@ public class WettbewerbeSessionTests
         d.Frame();
         var squadScreen = (NationalSquadScreen)d.Host.Current!;
         // Der Kader ist voll: ein Mitglied lässt sich herausnehmen und wieder aufnehmen.
-        var index = squadScreen.Candidates.ToList().FindIndex(c => game.NationalCoach!.Contains(c.Player));
+        var index = squadScreen.Candidates.ToList().FindIndex(c => game.National.NationalCoach!.Contains(c.Player));
         Assert.InRange(index, 0, NationalSquadScreen.Rows - 1);
         var candidateY = NationalSquadScreen.List.Y + index * NationalSquadScreen.RowPitch + 2;
-        var count = game.NationalCoach!.Squad.Count;
+        var count = game.National.NationalCoach!.Squad.Count;
         commits = session.Commits;
         d.Click(NationalSquadScreen.List.X + 5, candidateY);
         Assert.Equal(commits + 1, session.Commits);
-        Assert.Equal(count - 1, game.NationalCoach!.Squad.Count);
+        Assert.Equal(count - 1, game.National.NationalCoach!.Squad.Count);
         d.Click(NationalSquadScreen.List.X + 5, candidateY);
         Assert.Equal(commits + 2, session.Commits);
-        Assert.Equal(count, game.NationalCoach!.Squad.Count);
+        Assert.Equal(count, game.National.NationalCoach!.Squad.Count);
         d.Press(Key.Escape);
 
         // Markierung zum Zusehen (Info-Fenster): Klick auf den dritten Knopf ist eine Aktion.
-        var watched = game.Clubs.First(c => c.Index != game.NationalCoach!.Nation && c.League == League.Bundesliga).Index;
+        var watched = game.Clubs.First(c => c.Index != game.National.NationalCoach!.Nation && c.League == League.Bundesliga).Index;
         var window = new TeamInfoWindow();
         window.Show(watched);
         var mode = game.Clubs[watched].WatchMode;
@@ -68,8 +68,8 @@ public class WettbewerbeSessionTests
         commits = session.Commits;
         d.Type("c"); // Aufstellung leeren
         Assert.Equal(commits + 1, session.Commits);
-        Assert.All(LineupSlot.All, x => Assert.Null(game.NationalCoach!.Formation[x]));
-        var rows = game.NationalCoach!.Rows;
+        Assert.All(LineupSlot.All, x => Assert.Null(game.National.NationalCoach!.Formation[x]));
+        var rows = game.National.NationalCoach!.Rows;
         var skater = rows.ToList().FindIndex(p => p.Role != PlayerRole.Goalkeeper);
         var rowY = LineupScreen.FirstRowY + skater * LineupScreen.RowPitch;
         commits = session.Commits;
@@ -78,12 +78,12 @@ public class WettbewerbeSessionTests
         Assert.Equal(commits, session.Commits);
         d.Click(LineupScreen.Window.X + 40, rowY); // Spieler einsetzen
         Assert.Equal(commits + 1, session.Commits);
-        Assert.Single(LineupSlot.All, x => game.NationalCoach!.Formation[x] is not null);
-        var slot = LineupSlot.All.First(x => game.NationalCoach!.Formation[x] is not null);
-        var slotButton = LineupScreen.SlotButton(slot, game.NationalCoach!.Formation.SixthSkaterOpen);
+        Assert.Single(LineupSlot.All, x => game.National.NationalCoach!.Formation[x] is not null);
+        var slot = LineupSlot.All.First(x => game.National.NationalCoach!.Formation[x] is not null);
+        var slotButton = LineupScreen.SlotButton(slot, game.National.NationalCoach!.Formation.SixthSkaterOpen);
         d.Click(slotButton.X + 2, slotButton.Y + 2); // Platz leeren
         Assert.Equal(commits + 2, session.Commits);
-        Assert.All(LineupSlot.All, x => Assert.Null(game.NationalCoach!.Formation[x]));
+        Assert.All(LineupSlot.All, x => Assert.Null(game.National.NationalCoach!.Formation[x]));
         d.Press(Key.Escape); // Verlassen schreibt die Länderwerte
         Assert.Equal(commits + 3, session.Commits);
         Assert.Equal(0, session.Rollbacks);
@@ -103,18 +103,18 @@ public class WettbewerbeSessionTests
         // Freundschaftsspiel: Wahl (keine Aktion), Spiel (eine Aktion mit Buchung und Code 0xD).
         d.Host.Show(new FriendliesScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         var screen = (FriendliesScreen)d.Host.Current!;
         var i = screen.Nations.ToList().FindIndex(n => n != coach.Nation);
         var tile = FriendliesScreen.Tile(i);
-        var account = game.NationalAccount;
+        var account = game.National.NationalAccount;
         commits = session.Commits;
         d.Click(tile.X + 5, tile.Y + 5);
         Assert.Equal(commits, session.Commits);
         d.Click(tile.X + 5, tile.Y + 5);
         Assert.Equal(commits + 1, session.Commits);
         Assert.Single(coach.Friendlies);
-        Assert.True(game.NationalAccount < account);
+        Assert.True(game.National.NationalAccount < account);
         Assert.False(CompetitionCode.IsMainMenu(game));
     }
 
@@ -127,7 +127,7 @@ public class WettbewerbeSessionTests
         setup.Managers.Add(new ManagerSetup { Name = "LetsShow", Head = 3, ClubIndex = club });
         var game = NewGame.Create(database, setup, 1994);
         ManagedSquads.PlayAtTopStrength(game);
-        for (var guard = 0; !game.NationalTurn; guard++)
+        for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
             foreach (var m in game.Managers)
@@ -140,7 +140,7 @@ public class WettbewerbeSessionTests
     /// <summary>
     /// Das Freundschaftsspiel (Buchung, Spiel und Code 0xD in einer Aktion) läuft innerhalb der Transaktion der Session: bricht die
     /// umgebende Aktion danach ab, stellt der Rücksprung den Stand davor her – ohne Spiel, ohne Buchung, ohne Code 0xD. Ein Fehler
-    /// mitten in <see cref="GameState.PlayFriendly"/> lässt sich mit gültigem Spielstand nicht auslösen.
+    /// mitten in <see cref="NationalModule.PlayFriendly"/> lässt sich mit gültigem Spielstand nicht auslösen.
     /// </summary>
     [GameDataFact]
     public void Freundschaftsspiel_AbbruchNachDerAktion_RuecksprungAufDenStandDavor()
@@ -151,7 +151,7 @@ public class WettbewerbeSessionTests
         var session = d.Host.Session!;
         d.Host.Show(new FriendliesScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         var screen = (FriendliesScreen)d.Host.Current!;
         var tile = FriendliesScreen.Tile(screen.Nations.ToList().FindIndex(n => n != coach.Nation));
         d.Click(tile.X + 5, tile.Y + 5); // Wahl
@@ -162,7 +162,7 @@ public class WettbewerbeSessionTests
         Assert.Throws<InvalidOperationException>(() => session.Do(_ =>
         {
             d.Click(tile.X + 5, tile.Y + 5); // Spiel
-            Assert.Single(session.Game.NationalCoach!.Friendlies);
+            Assert.Single(session.Game.National.NationalCoach!.Friendlies);
             Assert.False(CompetitionCode.IsMainMenu(session.Game));
             throw new InvalidOperationException("Abbruch");
         }));
@@ -171,7 +171,7 @@ public class WettbewerbeSessionTests
         Assert.Equal(commits, session.Commits);
         Assert.NotSame(original, session.Game);
         Assert.Equal(before, SaveGame.Save(session.Game));
-        Assert.Empty(session.Game.NationalCoach!.Friendlies);
+        Assert.Empty(session.Game.National.NationalCoach!.Friendlies);
         Assert.True(CompetitionCode.IsMainMenu(session.Game));
     }
 }

@@ -18,7 +18,7 @@ public class MatchCountBeforeMinutesTests
         var club = game.Clubs[managed];
         var before = club.Players.ToDictionary(p => p, p => p.Games);
         var league = club.League!.Value;
-        var (home, away) = game.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
+        var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], competition,
             KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 10; i++)

@@ -268,7 +268,7 @@ public class MatchRulesTests
         MatchEngine.EnsureTeamValues(game);
         if (firstManagerShortHanded)
             game.Clubs[2].Lineup.ClearAll();
-        Assert.Equal(firstManagerShortHanded, game.IsShortHanded(game.Clubs[2]));
+        Assert.Equal(firstManagerShortHanded, game.Finances.IsShortHanded(game.Clubs[2]));
         var (own, opponent) = (game.Clubs[3], game.Clubs[6]);
         var injuries = 0;
         for (var seed = 0; seed < 300; seed++)
@@ -347,7 +347,7 @@ public class MatchRulesTests
         var game = TestGames.Create(seed);
         var me = game.Managers[0];
         foreach (var kind in Enum.GetValues<YouthTeamKind>())
-            game.SetYouthFunding(me, kind, YouthTeam.MaxFunding(kind));
+            game.Finances.SetYouthFunding(me, kind, YouthTeam.MaxFunding(kind));
         var leagueDays = SeasonCalendar.DaysOf(DayEvents.League).ToList();
         for (var guard = 0; ; guard++)
         {
@@ -358,7 +358,7 @@ public class MatchRulesTests
             if (game.CurrentDay <= 5 || at < 0 || at + 1 >= leagueDays.Count)
                 continue;
             var probe = SaveGame.Load(SaveGame.Save(game)).Game!; // nur ein Halt, an dem die Jugend des Tages etwas bewegt
-            probe.DailyYouth(probe.CurrentDay);
+            probe.Finances.DailyYouth(probe.CurrentDay);
             if (!YouthOf(probe).SequenceEqual(YouthOf(game)))
                 return game;
         }
@@ -377,7 +377,7 @@ public class MatchRulesTests
         var game = HaltOnLeagueDay(5);
         var saved = SaveGame.Save(game);
         var expected = SaveGame.Load(saved).Game!;
-        expected.DailyYouth(expected.CurrentDay);
+        expected.Finances.DailyYouth(expected.CurrentDay);
         var played = SaveGame.Load(saved).Game!;
         played.Continue();
         Assert.DoesNotContain(SeasonCalendar.DaysOf(DayEvents.League), d => d > game.CurrentDay && d < played.CurrentDay);

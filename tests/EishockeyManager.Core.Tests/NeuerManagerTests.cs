@@ -31,15 +31,15 @@ public class NeuerManagerTests
     {
         var club = game.Clubs[index];
         var row = club.League is { } league
-            ? LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays).Single(r => r.Club == club)
+            ? LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays).Single(r => r.Club == club)
             : null;
         return string.Join("|",
             club.Index, club.League, club.Strength, club.TeamValues, club.StoredTableRank, club.LeaguePenaltyMinutes,
-            string.Join(",", Enumerable.Range(0, GameState.RankSlotCount).Select(club.StoredRankSlot)),
+            string.Join(",", Enumerable.Range(0, FinanceModule.RankSlotCount).Select(club.StoredRankSlot)),
             string.Join(",", club.SeriesCurrent),
             row is null ? "-" : $"{row.Games}:{row.PointsPlus}:{row.GoalsFor}:{row.GoalsAgainst}",
             string.Join(",", game.LeagueSlots(League.Bundesliga)), string.Join(",", game.LeagueSlots(League.ZweiteLiga)),
-            game.Results.Count(r => r.Home == index || r.Away == index));
+            game.Cups.Results.Count(r => r.Home == index || r.Away == index));
     }
 
     /// <summary>Erster Spielstand (Saat 1…, nach 3 Spieltagen), in dem der Zufallsplatz nicht der eigene ist.</summary>
@@ -68,7 +68,7 @@ public class NeuerManagerTests
         var objects = game.Clubs.ToList();
         var places = Enumerable.Range(0, game.Clubs.Count).Select(i => PlaceState(game, i)).ToList();
         var before = game.Clubs.Select(c => c.TeamValues).ToList();
-        var results = game.Results.ToList();
+        var results = game.Cups.Results.ToList();
         var oldPlayers = game.Clubs.Select(c => c.Players.ToList()).ToList();
 
         var manager = game.AddManager(Newcomer());
@@ -93,7 +93,7 @@ public class NeuerManagerTests
         var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(game.Clubs[r]);
         Assert.Equal(defense.Condition, MatchEngine.ComputerTeamValue(game.Clubs[r]) + teamValues!.Value.DefenseCondition);
         Assert.Equal(attack.Form, teamValues.Value.AttackForm);
-        Assert.Equal(results, game.Results);
+        Assert.Equal(results, game.Cups.Results);
         // Der Verdrängte behält seine Spieler, der Manager hat den Startkader aus dem Pool.
         Assert.Equal(oldPlayers[r], game.Clubs[Chosen].Players);
         Assert.Empty(game.Clubs[r].Players.Intersect(oldPlayers[Chosen]));
@@ -116,7 +116,7 @@ public class NeuerManagerTests
         {
             var game = MidSeason(seed, 2);
             var excluded = new HashSet<int> { game.Managers[0].ClubIndex, game.LeagueSlots(League.Bundesliga)[0] };
-            excluded.UnionWith(game.EuropeanCup!.Draw);
+            excluded.UnionWith(game.Cups.EuropeanCup!.Draw);
             var r = game.AddManager(Newcomer()).ClubIndex;
             Assert.DoesNotContain(r, excluded.Where(c => c != Chosen));
             Assert.Equal(League.Bundesliga, game.Clubs[r].League);
@@ -247,7 +247,7 @@ public class NeuerManagerTests
         Assert.Equal(League.Bundesliga, game.Clubs[manager.ClubIndex].League);
         Assert.Equal(name, game.Clubs[manager.ClubIndex].Name);
         Assert.Equal(League.ZweiteLiga, game.Clubs[23].League);
-        var table = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, game.PlayedMatchDays);
+        var table = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, game.Cups.PlayedMatchDays);
         Assert.Contains(table, r => r.Club.Index == manager.ClubIndex);
         Assert.Single(table.Select(r => r.Games).Distinct()); // der Platz bringt seine Spiele mit
         Assert.Equal(SquadSetup.ManagedSquadSize(League.Bundesliga) is var (g, d, f) ? g + d + f : 0,

@@ -18,8 +18,8 @@ public class SaisonendeJugendRanglisteTests
         for (var guard = 0; !done(game); guard++)
         {
             Assert.True(guard < 5000, "Ziel der Zeitleiste nicht erreicht");
-            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                game.National.AutoNominate();
             game.Continue();
         }
     }

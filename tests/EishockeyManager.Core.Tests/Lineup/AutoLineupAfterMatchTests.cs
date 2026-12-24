@@ -141,7 +141,7 @@ public class AutoLineupAfterMatchTests
         var stadium = new Stadium { Seats = 15_000, Standing = 15_000, TicketPrice = 12 };
         Assert.All(game.Clubs, c => Assert.Equal(0, c.StoredTableRank));
 
-        var actual = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
+        var actual = game.Finances.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
         var expected = SpectatorRules.Compute(stadium, SpectatorRules.Strength(game, home), SpectatorRules.Strength(game, away),
             0, 0, 0, 0, 0, ManagerSetup.LevelCount - 1 - 3, OriginalRandom.FromSeed(7));
 
@@ -175,7 +175,7 @@ public class AutoLineupAfterMatchTests
                 if (game.RegularSeasonOver && finalRanks is null)
                 {
                     finalRanks = Enum.GetValues<League>().SelectMany(l =>
-                            LeagueTable.Compute(game, l, TableView.Gesamt, game.PlayedMatchDays).Select(r => (r.Club.Index, r.Rank - 1)))
+                            LeagueTable.Compute(game, l, TableView.Gesamt, game.Cups.PlayedMatchDays).Select(r => (r.Club.Index, r.Rank - 1)))
                         .ToDictionary(x => x.Item1, x => x.Item2);
                 }
                 foreach (var p in game.Clubs.SelectMany(c => c.Players))
@@ -195,7 +195,7 @@ public class AutoLineupAfterMatchTests
                 break;
             game.StartNextSeason();
 
-            Assert.Equal(0, game.PlayedMatchDays);
+            Assert.Equal(0, game.Cups.PlayedMatchDays);
             // Neu in die Oberliga aufgenommene Vereine standen in keiner Tabelle; sie behalten ihr Feld.
             foreach (var club in game.Clubs.Where(c => c.League is not null && finalRanks!.ContainsKey(c.Index)))
                 Assert.Equal(finalRanks![club.Index], club.StoredTableRank);

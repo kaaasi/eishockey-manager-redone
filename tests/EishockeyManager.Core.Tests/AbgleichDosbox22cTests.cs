@@ -144,7 +144,7 @@ public class AbgleichDosbox22cTests
         var club = ClubOf(game, 0);
         Assert.DoesNotContain(game.Squads.AllPlayers, p => p.Name.Length == 0);
         Assert.Equal(21, club.Players.Count);
-        Assert.Equal(22, game.OwnedPlayers(game.Managers[0]));
+        Assert.Equal(22, game.Finances.OwnedPlayers(game.Managers[0]));
 
         var changed = SeasonChangeAcceptingAll();
         Assert.Equal(22 - SportInvalids(changed, 0), ClubOf(changed, 0).Players.Count);

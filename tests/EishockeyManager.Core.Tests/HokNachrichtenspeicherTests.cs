@@ -39,7 +39,7 @@ public sealed class HokNachrichtenspeicherTests
         TestSeason.PlayMatchDay(game);
         var again = GameState.ImportOriginal(Export(game), database, Seed, resumeTurn: false);
         for (var m = 0; m < game.Managers.Count; m++)
-            Assert.Equal(game.Inbox(game.Managers[m]).Where(x => !x.Done).Select(x => string.Join("^", x.Lines)).Order(),
-                again.Inbox(again.Managers[m]).Select(x => string.Join("^", x.Lines)).Order());
+            Assert.Equal(game.Finances.Inbox(game.Managers[m]).Where(x => !x.Done).Select(x => string.Join("^", x.Lines)).Order(),
+                again.Finances.Inbox(again.Managers[m]).Select(x => string.Join("^", x.Lines)).Order());
     }
 }

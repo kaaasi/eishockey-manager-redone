@@ -16,8 +16,8 @@ namespace EishockeyManager.Core;
 ///   (<c>docs/archiv/analyse/re-runde-13.md</c> „Platztausch“); im Remake hängt sie am <see cref="Club"/>-Objekt, nicht an den
 ///   Platzfeldern (<c>Club.SwapPlaceFields</c>).</item>
 /// <item>[ORIGINAL] Aufrufer von 0x0AE2B: Spielstart und neuer Manager 0x28165 je Manager (Verein, 1, 2) (Datei 0x298EA,
-///   0x29C1C; <see cref="MarkStartWatches"/>, <see cref="AddManager"/>), Ernennung zum Bundestrainer (Deutschland, 1, 2) (Datei
-///   0x55457; <see cref="AppointNationalCoach"/>), dritter Knopf des Gegner-/Vereinsfensters (Datei 0x4E440–0x4E46A;
+///   0x29C1C; <see cref="MarkStartWatches"/>, <see cref="GameState.AddManager"/>), Ernennung zum Bundestrainer (Deutschland, 1, 2) (Datei
+///   0x55457; <see cref="NationalModule.AppointNationalCoach"/>), dritter Knopf des Gegner-/Vereinsfensters (Datei 0x4E440–0x4E46A;
 ///   <see cref="ToggleWatch"/>) und WM-Option 12 (Datei 0x2D3FD, <see cref="ToggleWorldCupOption"/>). Kein Aufrufer nimmt eine Markierung
 ///   wieder weg, wenn ein Manager entlassen wird oder das Amt des Bundestrainers endet (Datei 0x5574A–0x5575A löscht nur
 ///   Vereinsfeld 0x16 Deutschlands).</item>
@@ -118,30 +118,30 @@ public sealed partial class GameState
         foreach (var manager in Managers)
             if (manager.ClubIndex >= 0 && manager.ClubIndex < Clubs.Count)
                 SetWatchMode(Clubs[manager.ClubIndex], evict: true, WatchLive);
-        if (NationalCoach is { } coach && coach.Nation < Clubs.Count)
+        if (National.NationalCoach is { } coach && coach.Nation < Clubs.Count)
             SetWatchMode(Clubs[coach.Nation], evict: true, WatchLive);
     }
 
     /// <summary>[ORIGINAL] Datei 0x5541F + 0x5545F: Schalter sichern und für die WM des Bundestrainers einschalten.</summary>
     internal void ShowWorldCupForNationalCoach()
     {
-        _worldCupOptionBackup ??= Options.ShowWorldCup;
-        _worldCupOptionSaved = _worldCupOptionBackup.Value; // DGROUP 0x22C bleibt nach der Rückstellung stehen (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs)
+        National._worldCupOptionBackup ??= Options.ShowWorldCup;
+        National._worldCupOptionSaved = National._worldCupOptionBackup.Value; // DGROUP 0x22C bleibt nach der Rückstellung stehen (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs)
         Options.ShowWorldCup = true;
     }
 
     /// <summary>Sicherung aus dem HOK übernehmen (A834, <c>OriginalImport.ManagerAreas.cs</c>); null = keine offen.</summary>
-    internal void ImportWorldCupOptionBackup(bool? backup) => _worldCupOptionBackup = backup;
+    internal void ImportWorldCupOptionBackup(bool? backup) => National._worldCupOptionBackup = backup;
 
     /// <summary>Offene Sicherung des Schalters „WM-Spiele“ (DGROUP 0x22C) oder null.</summary>
-    public bool? WorldCupOptionBackup => _worldCupOptionBackup;
+    public bool? WorldCupOptionBackup => National._worldCupOptionBackup;
 
     /// <summary>[ORIGINAL] Datei 0x55757–0x5575A: Schalter nach der WM zurückstellen (vor dem Amtsende 0x5580E).</summary>
     internal void RestoreWorldCupOption()
     {
-        if (_worldCupOptionBackup is { } saved)
+        if (National._worldCupOptionBackup is { } saved)
             Options.ShowWorldCup = saved;
-        _worldCupOptionBackup = null;
+        National._worldCupOptionBackup = null;
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public sealed partial class GameState
     public bool ToggleWorldCupOption()
     {
         Options.ShowWorldCup = !Options.ShowWorldCup;
-        var turn = NationalCoachMenu ? NationalCoach?.Nation ?? NationalTeams.Germany : ActiveManager.ClubIndex;
+        var turn = National.NationalCoachMenu ? National.NationalCoach?.Nation ?? NationalTeams.Germany : ActiveManager.ClubIndex;
         if (turn != NationalTeams.Germany && NationalTeams.Germany < Clubs.Count)
             SetWatchMode(Clubs[NationalTeams.Germany], evict: true, Options.ShowWorldCup ? WatchLive : WatchOff);
         return Options.ShowWorldCup;

@@ -32,7 +32,7 @@ public class WeltkugelSatz0TageslaufTests
     public void WorldOnly_StepC_File18ToFile48_StrainAndAccountLikeOriginal()
     {
         var (game, target) = Pair("FILE18", "FILE48");
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var original = target.Clubs[target.Managers[0].ClubIndex].Players;
         var before = club.Players.Select(p => p.Strain).ToList();

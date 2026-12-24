@@ -40,7 +40,7 @@ public class WeltkugelDosboxTests
         // Saat 3 statt 28 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 28 wird der Manager nicht in vier Saisons Bundestrainer, unter 1–40 erfüllen 3, 5, 7, 8 … die
         // Vorbedingung.
         var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, seed);
-        Assert.Equal(mode, game.Mode);
+        Assert.Equal(mode, game.National.Mode);
         // Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
         // (0x98F8: Managerverein spielt sonst mit den Werten seiner Spieler).
         ManagedSquads.PlayAtDatabaseStrength(game);
@@ -58,16 +58,16 @@ public class WeltkugelDosboxTests
     public void Mode1_CoachMenu_HighscoreOpen_BeforeAndAfterAppointment()
     {
         var game = Synthetic(GameMode.WorldOnly);
-        Assert.True(game.NationalCoachMenu);
-        Assert.Null(game.NationalCoach);
+        Assert.True(game.National.NationalCoachMenu);
+        Assert.Null(game.National.NationalCoach);
         Assert.Equal("Highscore", HighscoreTile.Name);
         Assert.False(NationalMenu.IsLocked(game, HighscoreTile));
         foreach (var tile in MenuTiles.Small[0].Take(5))
             Assert.True(NationalMenu.IsLocked(game, tile), tile.Name);
 
         game.Continue(); // „und tschüß…“: Sprung zum ersten WM-Termin, Ernennung
-        Assert.NotNull(game.NationalCoach);
-        Assert.True(game.NationalCoachMenu);
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.True(game.National.NationalCoachMenu);
         Assert.False(NationalMenu.IsLocked(game, HighscoreTile));
         foreach (var tile in MenuTiles.Small[0].Take(5))
             Assert.True(NationalMenu.IsLocked(game, tile), tile.Name);
@@ -104,8 +104,8 @@ public class WeltkugelDosboxTests
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         var game = d.Host.View.Game;
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
-        Assert.True(game.NationalCoachMenu);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
+        Assert.True(game.National.NationalCoachMenu);
         Assert.Equal(HighscoreRules.WorldOnlyKey, HighscoreRules.Key(game.Setup));
 
         var before = StateFingerprint.Of(game);
@@ -131,7 +131,7 @@ public class WeltkugelDosboxTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        Assert.Empty(game.WorldCup!.KnockoutPairings(0));
+        Assert.Empty(game.Cups.WorldCup!.KnockoutPairings(0));
         var state = StateFingerprint.Of(game);
         d.Host.Show(new WorldCupKnockoutScreen(d.Host, d.Host.Current!));
         d.Move(0, 0);
@@ -173,8 +173,8 @@ public class WeltkugelDosboxTests
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         var game = d.Host.View.Game;
-        Assert.NotNull(game.NationalCoach);
-        game.AutoNominate();
+        Assert.NotNull(game.National.NationalCoach);
+        game.National.AutoNominate();
 
         int Nation(string name) => game.Clubs.Single(c => c.Index >= NationalTeams.First && c.Index <= NationalTeams.Last
             && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).Index;
@@ -186,12 +186,12 @@ public class WeltkugelDosboxTests
         var screen = Assert.IsType<FriendliesScreen>(d.Host.Current);
         Assert.True(screen.Home);
         var day = game.CurrentDay;
-        var played = game.PlayedMatchDays;
-        var account = game.NationalAccount;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(Nation("Schweden"), home: true));
+        var played = game.Cups.PlayedMatchDays;
+        var account = game.National.NationalAccount;
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(Nation("Schweden"), home: true));
         Assert.Equal(day, game.CurrentDay);
-        Assert.Equal(played, game.PlayedMatchDays);
-        Assert.Equal(account - 110_000, game.NationalAccount);
+        Assert.Equal(played, game.Cups.PlayedMatchDays);
+        Assert.Equal(account - 110_000, game.National.NationalAccount);
     }
 
     /// <summary>
@@ -207,18 +207,18 @@ public class WeltkugelDosboxTests
     {
         var game = Synthetic(GameMode.WorldOnly);
         game.Continue(); // Ernennung
-        var coach = game.NationalCoach!;
-        game.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        game.National.AutoNominate();
         Assert.NotEmpty(coach.Squad);
-        var outsider = game.NationalCandidates().Select(c => c.Player).First(p => !coach.Contains(p));
+        var outsider = game.National.NationalCandidates().Select(c => c.Player).First(p => !coach.Contains(p));
         var i = 0;
         foreach (var m in coach.Squad)
             m.Player.Energy = 50 + i++ % 30;
         outsider.Energy = 55;
         var opponent = NationalTeams.First == coach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
-        game.NationalAccount = 10_000_000;
+        game.National.NationalAccount = 10_000_000;
 
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(opponent, home: false));
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: false));
         Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
         Assert.All(coach.Squad, m => Assert.Equal(46, TrainingRules.ExhaustionDisplay(m.Player))); // DOSBox: Spalte E 46
         Assert.Equal(55, outsider.Energy);
@@ -228,7 +228,7 @@ public class WeltkugelDosboxTests
         // alle +0x13 = 70). Bis dahin prüfte der Test „ein zweites Spiel setzt nicht erneut“ (Energie 40 bliebe); Rückschaltprobe:
         // alter Code → 40 → rot.
         coach.Squad[0].Player.Energy = 40;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(opponent, home: false));
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: false));
         Assert.Equal(150 - NationalCoach.FriendlyEnergy, coach.Squad[0].Player.Energy);
     }
 
@@ -238,13 +238,13 @@ public class WeltkugelDosboxTests
     {
         var game = Synthetic(GameMode.WorldOnly);
         game.Continue();
-        var coach = game.NationalCoach!;
-        game.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        game.National.AutoNominate();
         foreach (var m in coach.Squad)
             m.Player.Energy = 51;
-        game.NationalAccount = 0;
+        game.National.NationalAccount = 0;
         var opponent = NationalTeams.First == coach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
-        Assert.Equal(FriendlyResult.NotEnoughMoney, game.PlayFriendly(opponent, home: false));
+        Assert.Equal(FriendlyResult.NotEnoughMoney, game.National.PlayFriendly(opponent, home: false));
         Assert.All(coach.Squad, m => Assert.Equal(51, m.Player.Energy));
     }
 
@@ -268,8 +268,8 @@ public class WeltkugelDosboxTests
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
         var game = d.Host.View.Game;
-        game.AutoNominate();
-        foreach (var m in game.NationalCoach!.Squad)
+        game.National.AutoNominate();
+        foreach (var m in game.National.NationalCoach!.Squad)
             m.Player.Energy = 60;
         var before = StateFingerprint.Of(game);
         d.Host.Show(new FriendliesScreen(d.Host, d.Host.Current!));
@@ -277,9 +277,9 @@ public class WeltkugelDosboxTests
         d.Frame();
         Assert.Null(StateFingerprint.FirstDifference(before, StateFingerprint.Of(game)));
 
-        var opponent = NationalTeams.First == game.NationalCoach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(opponent, home: false));
-        Assert.All(game.NationalCoach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
+        var opponent = NationalTeams.First == game.National.NationalCoach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: false));
+        Assert.All(game.National.NationalCoach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
     }
 
     /// <summary>
@@ -299,7 +299,7 @@ public class WeltkugelDosboxTests
             Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
-            if (game.NationalCoachMenu)
+            if (game.National.NationalCoachMenu)
                 Assert.Equal(mode == GameMode.Full, NationalMenu.IsLocked(game, HighscoreTile));
             else
                 Assert.Equal(TileLocks.IsLocked(game, HighscoreTile), NationalMenu.IsLocked(game, HighscoreTile));
@@ -313,7 +313,7 @@ public class WeltkugelDosboxTests
         }
         Assert.Equal(first + 4, game.Season);
         if (mode == GameMode.WorldOnly)
-            Assert.True(game.NationalCoachMenu);
+            Assert.True(game.National.NationalCoachMenu);
     }
 
     /// <summary>
@@ -337,14 +337,14 @@ public class WeltkugelDosboxTests
             Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 10_000_000);
-            if (game.NationalCoach is { } coach && coach.Friendlies.Count == 0 && !seasonsWithFriendly.Contains(game.Season))
+            if (game.National.NationalCoach is { } coach && coach.Friendlies.Count == 0 && !seasonsWithFriendly.Contains(game.Season))
             {
-                game.AutoNominate();
+                game.National.AutoNominate();
                 Assert.NotEmpty(coach.Squad);
                 foreach (var m in coach.Squad)
                     m.Player.Energy = 55;
                 var opponent = NationalTeams.First == coach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
-                Assert.Equal(FriendlyResult.Played, game.PlayFriendly(opponent, home: false));
+                Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: false));
                 Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
                 seasonsWithFriendly.Add(game.Season);
             }

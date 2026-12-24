@@ -142,7 +142,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         var (worldOnly, entries) = actions.Do(game =>
         {
             game.ReturnToFirstActiveManager();
-            return (game.WorldOnly, game.SeasonChangeHighscoreEntries);
+            return (game.National.WorldOnly, game.SeasonChangeHighscoreEntries);
         });
         // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
         // werden sie nur in die Liste eingefügt und gespeichert.
@@ -165,7 +165,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         // (Datei 0x270DB–0x27258); die Infoleiste zeigt also das Konto vor der Prämie (`file46_2`: FILE44 − April-Abschluss
         // 503.307 DM = 17.523.876 DM bei 100.000 DM Prämie). Das Remake bucht im Spielkern vorher und zieht sie hier für die
         // Anzeige ab.
-        _menu.InfoMoney = result is not null && !game.NationalCoachMenu && game.CurrentManager == result.Manager
+        _menu.InfoMoney = result is not null && !game.National.NationalCoachMenu && game.CurrentManager == result.Manager
             ? game.ActiveManager.Money - result.Premium
             : null;
         _menu.SeasonEndInfoBar = true;

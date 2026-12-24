@@ -295,7 +295,7 @@ public sealed class SetupScreen : Screen
         var session = SessionReplace.Start(Host, game);
         // [ORIGINAL] Im Modus „nur Weltkugel“ läuft nach „Los jetzt!“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung
         // 0x54CEE zum WM-Termin, Ernennung), das Hauptmenü 0x44E22 kommt erst am Tagesende (0x555A3) – DOSBox 06.
-        if (game.WorldOnly)
+        if (game.National.WorldOnly)
             session.Continue();
         // [ORIGINAL] Datei 0x43A8C: die Auslosung der ersten DEB-Pokal-Runde läuft mit Anzeige vor dem Hauptmenü
         Host.Show(Competitions.DebCupDrawFlow.AtSeasonStart(Host, new MainMenuScreen(Host)));

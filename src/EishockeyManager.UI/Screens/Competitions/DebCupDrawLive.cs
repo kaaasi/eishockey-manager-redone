@@ -14,7 +14,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   WM-Gruppen 0x5644E und Bestenliste 0x56647); Runden 2–5 in 0x3489D, aufgerufen nach dem dritten Termin der
 ///   vorigen Runde (0x34F64).</item>
 /// <item>[ORIGINAL] Keine Anzeige ohne DEB-Pokal: Spielmodus „nur Weltkugel“ (DGROUP 0xD0B9 = 1) oder DEB-Pokal aus
-///   (DGROUP 0x227 = 0), Datei 0x33BAB (<see cref="GameState.DebCupDrawShown"/>).</item>
+///   (DGROUP 0x227 = 0), Datei 0x33BAB (<see cref="CompetitionModule.DebCupDrawShown"/>).</item>
 /// <item>[ORIGINAL] Weniger als vier Plätze (Endspiel): kein Fenster und keine Frage, die Auslosung gilt als „live“
 ///   (0x33BC3 → 0x33E54); am Ende folgt die Übersicht „DEB-Pokalspiele“ (0x340C7 → 0x32E23).</item>
 /// <item>[ORIGINAL] Im Durchlauf ohne Halt (DGROUP 0x1DB ≠ 0, 0x33D60) entfällt die Frage – das Remake hat diesen
@@ -31,12 +31,12 @@ public static class DebCupDrawFlow
     /// DEB-Pokal gibt oder die Auslosung nicht angezeigt wird. Ändert nichts am Spielstand.
     /// </summary>
     public static Screen AtSeasonStart(ScreenHost host, Screen next) =>
-        host.View.GameOrNull?.DebCup is { CurrentRound: 0 } cup ? Create(host, 0, cup.Draw.ToList(), next) : next;
+        host.View.GameOrNull?.Cups.DebCup is { CurrentRound: 0 } cup ? Create(host, 0, cup.Draw.ToList(), next) : next;
 
     /// <summary>Bildschirm für eine ausgeloste Runde (<see cref="CupDrawStep"/>); danach geht es zu <paramref name="next"/>.</summary>
     public static Screen Create(ScreenHost host, int round, IReadOnlyList<int> slots, Screen next)
     {
-        if (host.View.GameOrNull is not { DebCupDrawShown: true } || slots.Count == 0)
+        if (host.View.GameOrNull is not { Cups.DebCupDrawShown: true } || slots.Count == 0)
             return next;
         if (slots.Count < MinSlotsForWindow)
             return new DebCupGamesScreen(host, next);
@@ -49,7 +49,7 @@ public static class DebCupDrawFlow
 /// „Aber klar“: Plätze werden einzeln aufgedeckt, danach „TASTE DRÜCKEN“ und die Übersicht „DEB-Pokalspiele“.
 /// „Kein Gedanke“: zurück, ohne Anzeige und ohne Übersicht. Die Paarungen stehen vorher fest
 /// (<see cref="CupDrawStep.Slots"/> bzw. <see cref="DebCup.Draw"/>). Öffnen ändert nichts am Spielstand; die Antwort
-/// „Aber klar“ löst das Ereignis <see cref="GameState.OnDebCupDrawLive"/> aus, das die Aufdeckreihenfolge zieht.
+/// „Aber klar“ löst das Ereignis <see cref="CompetitionModule.OnDebCupDrawLive"/> aus, das die Aufdeckreihenfolge zieht.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -118,7 +118,7 @@ public sealed class DebCupDrawLiveScreen : Screen
         }
     }
 
-    /// <summary>Reihenfolge des Aufdeckens (Plätze), gezogen mit „Aber klar“ (<see cref="GameState.OnDebCupDrawLive"/>).</summary>
+    /// <summary>Reihenfolge des Aufdeckens (Plätze), gezogen mit „Aber klar“ (<see cref="CompetitionModule.OnDebCupDrawLive"/>).</summary>
     public IReadOnlyList<int> Order => _order;
 
     public override void Update(InputState input, GameActions actions)
@@ -131,7 +131,7 @@ public sealed class DebCupDrawLiveScreen : Screen
                 else if (input.Clicked(YesButton) || input.Pressed(Key.Enter))
                 {
                     var count = _slots.Count;
-                    _order = actions.Do(game => game.OnDebCupDrawLive(count));
+                    _order = actions.Do(game => game.Cups.OnDebCupDrawLive(count));
                     Current = Phase.Reveal;
                 }
                 return;

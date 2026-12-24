@@ -14,7 +14,7 @@ public sealed partial class GameState
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
         var finance = Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
-        KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
+        Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
         KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEnd.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;

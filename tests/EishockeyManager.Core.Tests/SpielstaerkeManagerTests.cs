@@ -206,7 +206,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
                 }
                 // Die Felder der Managervereine schreibt 0x952C an Tagen mit Ereignis aus der
                 // Aufstellung (Form und Werte der Spieler, z. B. FILE14 KREFELD Form 19/12) – keine Grenzen der Wanderung.
-                if (g.Managers.Any(m => m.ClubIndex == c.Index) && !g.WorldOnly)
+                if (g.Managers.Any(m => m.ClubIndex == c.Index) && !g.National.WorldOnly)
                     continue;
                 Assert.InRange(v.DefenseForm, 45, 55);
                 Assert.InRange(v.AttackForm, 45, 55);
@@ -269,7 +269,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
             var seq = new List<int>();
             RngTwinProbeTests.Run(game, active: true, beforeChange: g =>
             {
-                foreach (var r in g.Results.Where(r => r.League == League.Bundesliga))
+                foreach (var r in g.Cups.Results.Where(r => r.League == League.Bundesliga))
                 {
                     goals += r.HomeGoals + r.AwayGoals;
                     games++;

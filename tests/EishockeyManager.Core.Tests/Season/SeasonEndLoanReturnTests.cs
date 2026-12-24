@@ -151,8 +151,8 @@ public class SeasonEndLoanReturnTests
     {
         Assert.Equal(3 * 19_152, TransferModule.RenewalSalaryThirds(3 * 16_800, 33));
         Assert.Equal(155_500, TransferModule.RenewalCompensation(3 * 311_000L));
-        Assert.Equal(0, GameState.Premium(League.Bundesliga, 10));
-        Assert.Equal(100_000, GameState.SeasonPremium(League.Bundesliga, 10, [SeasonEvent.TopScorer]));
+        Assert.Equal(0, FinanceModule.Premium(League.Bundesliga, 10));
+        Assert.Equal(100_000, FinanceModule.SeasonPremium(League.Bundesliga, 10, [SeasonEvent.TopScorer]));
     }
 
     /// <summary>Verhandlung am Saisonende: Gehalt = Wert(Gehalt) · (147 − Alter nach dem Altern) / 100, Alter 32 → 33 wie KJELLBERG.</summary>

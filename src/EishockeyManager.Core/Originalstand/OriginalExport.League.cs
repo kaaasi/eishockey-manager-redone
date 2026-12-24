@@ -25,14 +25,14 @@ public sealed partial class GameState
         var records = w.Block("far:9657");
         var managerClubs = Managers.Select(m => m.ClubIndex).ToHashSet();
         var managerOf = Managers.Select((m, i) => (m.ClubIndex, i)).GroupBy(x => x.ClubIndex).ToDictionary(g => g.Key, g => g.First().i);
-        var nation = NationalCoach?.Nation ?? NationalTeams.Germany;
+        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
         foreach (var club in Clubs)
         {
             var at = slotOf[club.Index] * OriginalSaveGame.ClubRecordLength;
             var r = records.AsSpan(at, OriginalSaveGame.ClubRecordLength);
             // nach einem Platztausch (neuer Manager) trägt der Satz die Kennung des eingetauschten Vereins.
             var identity = database is null ? club.Index : ClubIdentity.Of(database, club);
-            var worldName = WorldOnly && club.Index == Managers[0].ClubIndex;
+            var worldName = National.WorldOnly && club.Index == Managers[0].ClubIndex;
             var name = worldName ? Clubs[nation].Name : club.Name;
             var nameIndex = worldName ? nation : identity;
             var nameBytes = raw is not null && database is not null && nameIndex < database.Clubs.Count && name == database[nameIndex].Name
@@ -49,7 +49,7 @@ public sealed partial class GameState
             }
             nameBytes.CopyTo(r);
             r[0x16] = (byte)(managerOf.TryGetValue(club.Index, out var m) ? m + 1
-                : NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
+                : National.NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
             // [ORIGINAL] 0x18–0x1B absolut (Lader 0x2EF1B, Wanderung 0x9D1B); das Remake führt die Abweichung vom Datenbankwert, der
             // Export schreibt Datenbankwert + Abweichung wie MatchEngine.ClubFieldValues (Gegenstück).
             if (club.TeamValues is { } v)
@@ -64,11 +64,11 @@ public sealed partial class GameState
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
             // [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues).
-            if (NationalCoach?.Nation == club.Index && _germanyRatings is { } ratings)
+            if (National.NationalCoach?.Nation == club.Index && National._germanyRatings is { } ratings)
                 (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
                     OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
                     OriginalExport.Byte(ratings.TechniqueAttack));
-            if (!(WorldOnly && club.Index == Managers[0].ClubIndex))
+            if (!(National.WorldOnly && club.Index == Managers[0].ClubIndex))
             {
                 var tactics = MatchEngine.FieldTactics(this, club); // Länder: Satz des Landes
                 // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
@@ -107,7 +107,7 @@ public sealed partial class GameState
             {
                 var db = database[identity];
                 if (identity < ClubDatabase.ClubsWithSquad && db.LogoNumber >= 0)
-                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (WorldOnly && club.Index == nation) ? 0x80 : 0));
+                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (National.WorldOnly && club.Index == nation) ? 0x80 : 0));
                 r[0x3B] = (byte)db.ColorCode;
                 r[0x3C] = (byte)(db.ColorCode >> 8);
             }
@@ -130,8 +130,8 @@ public sealed partial class GameState
         var backupBalances = new Dictionary<int, string>();
         foreach (var league in Enum.GetValues<League>())
         {
-            var plan = Schedules.GetValueOrDefault(league) ?? [];
-            var played = Math.Min(PlayedMatchDays, plan.Count);
+            var plan = Cups.Schedules.GetValueOrDefault(league) ?? [];
+            var played = Math.Min(Cups.PlayedMatchDays, plan.Count);
             // [ORIGINAL] Ergebnis von Paarung k am Spieltag d: 0xA0CB + 0x210 · Liga + 12 · (d − 1) + 2 · k (Heimtore, Gasttore).
             for (var d = 1; d <= played; d++)
             {
@@ -139,7 +139,7 @@ public sealed partial class GameState
                 for (var k = 0; k < matches.Count; k++)
                 {
                     var (home, away) = matches[k];
-                    var r = Results.FirstOrDefault(x => x.League == league && x.MatchDay == d && x.Home == home && x.Away == away);
+                    var r = Cups.Results.FirstOrDefault(x => x.League == league && x.MatchDay == d && x.Home == home && x.Away == away);
                     if (r is null)
                         continue; // Spieltag nicht eingetragen (FILE16A): 0:0 wie im Original
                     var at = OriginalImport.ResultsPerLeague * (int)league + 12 * (d - 1) + 2 * k;
@@ -169,7 +169,7 @@ public sealed partial class GameState
             // 0x7A9 = 45 kehrt 0x50B45 sofort zurück (Datei 0x50B4D–0x50B71): Nach dem letzten Spieltag hält die Sicherung den Stand
             // davor (FILE22, FILE44, FILE77, FILE84A: alle 36 Ligasätze, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen).
             // Nach einem hinzugekommenen Manager hält sie den aktuellen Stand (MatchDayTables.cs).
-            var backupPlayed = played == plan.Count && played > 0 && !(TableBackupCurrent && league != League.Oberliga)
+            var backupPlayed = played == plan.Count && played > 0 && !(Cups.TableBackupCurrent && league != League.Oberliga)
                 ? played - 1 : played;
             var backupTotal = backupPlayed == played ? total
                 : LeagueTable.Compute(this, league, TableView.Gesamt, backupPlayed);
@@ -213,8 +213,8 @@ public sealed partial class GameState
             }
         }
         w.HeaderMatchDay = next[0];
-        var bundesliga = Schedules.GetValueOrDefault(League.Bundesliga) ?? [];
-        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && PlayedMatchDays >= bundesliga.Count); // (CompetitionResidue.cs)
+        var bundesliga = Cups.Schedules.GetValueOrDefault(League.Bundesliga) ?? [];
+        WritePairsAfterLeague(pairs, slotOf, bundesliga.Count > 0 && Cups.PlayedMatchDays >= bundesliga.Count); // (CompetitionResidue.cs)
 
         WriteTableResidue(table, slotOf); // Sätze der Vereine ohne Liga (CompetitionResidue.cs)
         // Bilanz (8 Zeichen, '-' = noch kein Spiel, FILE01) aller Sätze 0–63, Tabellenfeld, Platzfelder, Strafminuten.
@@ -237,7 +237,7 @@ public sealed partial class GameState
                 backup.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x0D));
             }
             table[OriginalImport.TableField(0x8288, slot)] = OriginalExport.Byte(club.StoredTableRank);
-            for (var i = 0; i < RankSlotCount; i++)
+            for (var i = 0; i < FinanceModule.RankSlotCount; i++)
             {
                 var b = OriginalImport.TableField(0x828B, slot) + i / 2;
                 var v = club.StoredRankSlot(i) & 0x0F;
@@ -245,7 +245,7 @@ public sealed partial class GameState
             }
             OriginalExport.Write16(table, OriginalImport.TableField(0x82A1, slot), club.LeaguePenaltyMinutes);
         }
-        WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
+        Cups.WorldCup?.ExportTables(table, slotOf, Clubs); // Länder: WM-Gruppen (OriginalExport.Cups.cs)
     }
 
     /// <summary>
@@ -270,18 +270,18 @@ public sealed partial class GameState
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var i = TeamRecords.Index(club.Index, (TeamRecordKind)kind);
-                var word = _teamRecords[i];
+                var word = National._teamRecords[i];
                 if (word == 0)
                     continue;
                 OriginalExport.Write16(block, OriginalImport.RecordOffset + 0x10 * slot + 2 * kind, word);
-                var opponent = _teamRecordOpponents[i];
+                var opponent = National._teamRecordOpponents[i];
                 block[OriginalImport.RecordOpponentOffset + 8 * slot + kind] =
                     (byte)(opponent >= 0 && opponent < slotOf.Length ? slotOf[opponent] : 0);
             }
             for (var m = 0; m < OriginalImport.HeadToHeadManagers; m++)
-                for (var n = 0; n < HeadToHeadLength; n++)
-                    block[OriginalImport.HeadToHeadOffset + 0x280 * m + HeadToHeadLength * slot + n] =
-                        (byte)_headToHead[(m * TeamRecords.Teams + club.Index) * HeadToHeadLength + n];
+                for (var n = 0; n < NationalModule.HeadToHeadLength; n++)
+                    block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n] =
+                        (byte)National._headToHead[(m * TeamRecords.Teams + club.Index) * NationalModule.HeadToHeadLength + n];
         }
         for (var m = 0; m < Math.Min(Managers.Count, OriginalImport.HeadToHeadManagers); m++)
             for (var k = 0; k < Series.Count; k++)

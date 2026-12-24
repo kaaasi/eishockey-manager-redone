@@ -69,7 +69,7 @@ public enum FriendlyResult
 ///   gesichert), Heimspiel doppelt; höchstens 8 Spiele je Saison (DGROUP 0xD0C1, Saisonbeginn 0); das Spiel wird
 ///   sofort ausgetragen (Datei 0x3C05E). Wertebonus siehe <see cref="FriendlyBonus"/>.</item>
 /// <item>[ORIGINAL] Kandidaten: die Ligaplätze des Spielerpools 1 … 0xB3 in Poolfolge ohne Ausländer (Datei 0x3C5C9, A020;
-///   <see cref="GameState.NationalCandidates"/>).</item>
+///   <see cref="NationalModule.NationalCandidates"/>).</item>
 /// </list>
 /// </remarks>
 public sealed partial class NationalCoach
@@ -84,7 +84,7 @@ public sealed partial class NationalCoach
     /// [ORIGINAL] Belastung (Kaderplatz +0x13 = 0x5DD6 − 0x5DC3) der Kaderspieler zu Beginn der Freundschaftsspiele: Datei
     /// 0x3BB51 (<c>mov byte [bx+0x5DD6],0x46</c>, Schleife über die 29 Plätze ab 0x3BB22); die Spalte E zeigt 70 · 10 / 15 =
     /// 46 (A184, vorher als Energie gelesen). Name aus Kompatibilität. Zeitpunkt siehe
-    /// <see cref="GameState.PlayFriendly"/>: vor dem ersten Spiel ([APPROX], Öffnen des Bildschirms) und nach jedem Spiel
+    /// <see cref="NationalModule.PlayFriendly"/>: vor dem ersten Spiel ([APPROX], Öffnen des Bildschirms) und nach jedem Spiel
     /// ([ORIGINAL] Neuzeichnen Datei 0x3C291 → 0x3B929; A551).
     /// </summary>
     public const int FriendlyEnergy = 70;
@@ -210,7 +210,7 @@ public sealed partial class NationalCoach
     /// <summary>
     /// Mittel aus Kondition und Technik eines Spielers (nur <see cref="NationalLineup.LineValue"/>, ohne Anzeige). [ORIGINAL] Die
     /// Reihenwerte der Anzeige bildet das Original aus 0x977F (Datei 0x3B65C); die Mannschaftsfelder nehmen dafür
-    /// <see cref="GameState.NationalPanelLineValue"/> (Beleg re-abweichungen B17).
+    /// <see cref="NationalModule.NationalPanelLineValue"/> (Beleg re-abweichungen B17).
     /// </summary>
     public static int Value(Player p) => (p.Condition + p.Technique) / 2;
 
@@ -289,7 +289,7 @@ public sealed record NationalLineup(Player? Goalkeeper, IReadOnlyList<Player?> D
 /// <summary>
 /// WM-Kader des Bundestrainers im Tageslauf: Abweisung von „Tag weiter“ und erneute Ernennung beim Laden im Modus „nur Weltkugel“.
 /// </summary>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Weist das Hauptmenü „Tag weiter“ gerade ab, weil im WM-Kader zu wenige Spieler stehen? [ORIGINAL] Datei 0x454C2–0x454F2: Ist
@@ -297,7 +297,7 @@ public sealed partial class GameState
     /// springt die Menüschleife an den Anfang zurück (0x4535B): kein Tag, kein Zufall, kein Schreibzugriff. Den Kader leert der
     /// Saisonwechsel (<see cref="StartNationalSeason"/>; im Original Satz 5 nach dem Saisonwechsel 0 Plätze, davor 29).
     /// Die Prüfung gehört zum Menü und steht deshalb in der Session (<see cref="GameSession.RequestDay"/>), nicht in
-    /// <see cref="Continue"/>.
+    /// <see cref="GameState.Continue"/>.
     /// </summary>
     public bool WorldCupSquadTooSmall =>
         NationalCoachMenu && NationalCoach is { } coach && coach.Squad.Count < NationalCoach.MinSquad;
@@ -321,15 +321,15 @@ public sealed partial class GameState
     /// </remarks>
     public void ReappointNationalCoachAfterLoad()
     {
-        if (!WorldOnly || NationalCoach is not { } coach || !NationalCoachPlaysOn(CurrentDay))
+        if (!WorldOnly || NationalCoach is not { } coach || !NationalCoachPlaysOn(_game.CurrentDay))
             return;
-        ImportWorldCupOptionBackup(null); // 0x5541F sichert ohne Bedingung neu
-        ShowWorldCupForNationalCoach();
-        if (coach.Nation < Clubs.Count)
-            SetWatchMode(Clubs[coach.Nation], evict: true, WatchLive);
+        _game.ImportWorldCupOptionBackup(null); // 0x5541F sichert ohne Bedingung neu
+        _game.ShowWorldCupForNationalCoach();
+        if (coach.Nation < _game.Clubs.Count)
+            _game.SetWatchMode(_game.Clubs[coach.Nation], evict: true, GameState.WatchLive);
     }
 
-    private bool _worldCupOptionSaved;
+    internal bool _worldCupOptionSaved;
 
     /// <summary>
     /// Sicherung des Schalters „WM-Spiele“ (Option 12, DGROUP 0x229) während der WM mit Bundestrainer: DGROUP 0x22C (Spur
@@ -345,5 +345,5 @@ public sealed partial class GameState
     /// [APPROX] Das Remake sichert erst bei der Ernennung (<see cref="AppointNationalCoach"/>): Ohne Ernennung gibt es in der
     /// Schleife kein Menü, in dem der Schalter sich ändern könnte – Sicherung und Rückstellung sind dann wirkungslos.
     /// </remarks>
-    private bool? _worldCupOptionBackup;
+    internal bool? _worldCupOptionBackup;
 }

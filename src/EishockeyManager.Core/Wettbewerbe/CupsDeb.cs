@@ -175,10 +175,10 @@ public sealed partial class DebCup : ISeasonCompetition
             matches[i] = match;
         });
         var played = matches.ToList();
-        game.SettleCupMatches(played, importance: 1); // gemeinsame Spielabrechnung, genau einmal je Spiel
+        game.Cups.SettleCupMatches(played, importance: 1); // gemeinsame Spielabrechnung, genau einmal je Spiel
         // [ORIGINAL] 0x34B76 trägt jedes gespielte Spiel über 0x50283 ein (Datei 0x34C5C, Endstand ohne Marke:
         // 0x34C06–0x34C2A zieht 30 ab, solange das Heimbyte > 29) – Begegnungstabelle.
-        game.RecordMeetings(played);
+        game.Cups.RecordMeetings(played);
 
         if (played.Count > 0)
             steps.Add(new MatchesStep(day, Competition.DebCup, played.Any(m => managerClubs.Contains(m.Home) || managerClubs.Contains(m.Away))));
@@ -190,7 +190,7 @@ public sealed partial class DebCup : ISeasonCompetition
         {
             DrawNextRound(game);
             // [ORIGINAL] Endspiel: ohne Frage „live“, die Plätze werden aufgedeckt (Datei 0x33BC3 → 0x33E54, 0x349E3; CupsDeb.Reveal.cs).
-            var reveal = _draw.Count < MinSlotsForQuestion && game.DebCupDrawShown ? RevealOrder(game.OriginalRandom, _draw.Count) : null;
+            var reveal = _draw.Count < MinSlotsForQuestion && game.Cups.DebCupDrawShown ? RevealOrder(game.OriginalRandom, _draw.Count) : null;
             steps.Add(new CupDrawStep(day, Competition.DebCup, round + 1, _draw.ToList()) { Reveal = reveal });
         }
         else
@@ -233,9 +233,9 @@ public sealed record CupDrawStep(int Day, Competition Competition, int Round, IR
 /// [APPROX] Wechselt der Manager in dieser Saison den Verein, zählen die Runden des neuen Vereins über der Runde, die der alte beim
 /// Import erreicht hatte.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
-    /// <summary>Erreichte Runde je Manager (Index in <see cref="Managers"/>) aus dem importierten Stand.</summary>
+    /// <summary>Erreichte Runde je Manager (Index in <see cref="GameState.Managers"/>) aus dem importierten Stand.</summary>
     private readonly Dictionary<int, int> _debCupReachedResidue = [];
 
     /// <summary>Runde je Manager aus dem DEB-Pokal des Remakes direkt nach dem Import (Nachspielen und laufende Runde des Stands).</summary>
@@ -245,29 +245,29 @@ public sealed partial class GameState
     private int _debCupReachedSeason;
 
     /// <summary>Import: erreichte Runde des Managers <paramref name="m"/> festhalten.</summary>
-    private void KeepDebCupReached(int m, int reached)
+    internal void KeepDebCupReached(int m, int reached)
     {
         _debCupReachedResidue[m] = reached;
-        _debCupReachedSeason = Season;
+        _debCupReachedSeason = _game.Season;
     }
 
     /// <summary>Import nach dem DEB-Pokal (<c>ApplyCups</c>): Runde des Remakes je Manager festhalten.</summary>
-    private void KeepDebCupRoundAtImport()
+    internal void KeepDebCupRoundAtImport()
     {
         _debCupRoundAtImport.Clear();
         foreach (var m in _debCupReachedResidue.Keys)
-            _debCupRoundAtImport[m] = DebCupRoundOf(Managers[m].ClubIndex);
+            _debCupRoundAtImport[m] = _game.DebCupRoundOf(_game.Managers[m].ClubIndex);
     }
 
     /// <summary>Export: Runde aus dem DEB-Pokal des Remakes; in der Saison des Imports der importierte Wert plus die Runden seitdem.</summary>
-    private int DebCupReached(int m, int club)
+    internal int DebCupReached(int m, int club)
     {
-        var round = DebCupRoundOf(club);
-        if (Season != _debCupReachedSeason || !_debCupReachedResidue.TryGetValue(m, out var kept))
+        var round = _game.DebCupRoundOf(club);
+        if (_game.Season != _debCupReachedSeason || !_debCupReachedResidue.TryGetValue(m, out var kept))
             return round;
         var atImport = _debCupRoundAtImport.GetValueOrDefault(m, round);
         return kept + Math.Max(0, round - atImport);
     }
 
-    private int _debCupRunnerUp = NoDebCupFinal;
+    internal int _debCupRunnerUp = GameState.NoDebCupFinal;
 }

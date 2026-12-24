@@ -28,14 +28,14 @@ public class MainMenuEventTests
         game.OnMainMenu(a, isReturn: false);
         Assert.False(a.HasNewMessage);
 
-        game.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.");
+        game.Finances.Notify(a, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.");
         Assert.True(a.HasNewMessage);
         Assert.False(b.HasNewMessage); // je Manager
 
         Assert.True(game.OnMainMenu(a, isReturn: true));
         Assert.False(a.HasNewMessage);
         Assert.False(game.OnMainMenu(a, isReturn: true)); // zweiter Aufbau: keine Leiste; die Nachricht bleibt im Speicher (kein Feld „gelesen“)
-        Assert.NotEmpty(game.Inbox(a));
+        Assert.NotEmpty(game.Finances.Inbox(a));
     }
 
     /// <summary>Jede Nachrichtenart setzt das Kennzeichen (auch die Kreditanfrage des Netzwerkmodus).</summary>
@@ -43,7 +43,7 @@ public class MainMenuEventTests
     public void LoanRequest_AlsoMarksNewMessage()
     {
         var game = TwoManagers();
-        Assert.NotNull(game.RequestLoan(0, 1, 100_000));
+        Assert.NotNull(game.Finances.RequestLoan(0, 1, 100_000));
         Assert.True(game.Managers[1].HasNewMessage);
         Assert.False(game.Managers[0].HasNewMessage);
     }
@@ -115,7 +115,7 @@ public class MainMenuEventTests
     public void NewMessageAndTurnFactor_RoundTrip()
     {
         var game = TwoManagers();
-        game.Notify(game.Managers[1], "Test");
+        game.Finances.Notify(game.Managers[1], "Test");
         var factor = game.Transfers.ContractTurnFactor;
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);

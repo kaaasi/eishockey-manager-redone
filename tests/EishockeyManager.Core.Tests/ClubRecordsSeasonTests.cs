@@ -28,21 +28,21 @@ public class ClubRecordsSeasonTests
             game.Continue();
         }
         Assert.True(cupMatches > 0, "kein Pokalspiel gespielt");
-        Assert.NotEmpty(game.Results);
+        Assert.NotEmpty(game.Cups.Results);
         var titles = game.History[^1].Titles;
         Assert.True(titles.ContainsKey(Title.CupWinner), "DEB-Pokal nicht zu Ende gespielt");
         Assert.True(titles.ContainsKey(Title.GermanChampion), "Play-offs nicht zu Ende gespielt");
 
         var words = new int[TeamRecords.Teams * TeamRecords.Kinds];
         var opponents = new int[TeamRecords.Teams * TeamRecords.Kinds];
-        foreach (var r in game.Results)
+        foreach (var r in game.Cups.Results)
             TeamRecords.Enter(words, opponents, r.Home, r.Away, r.HomeGoals, r.AwayGoals);
 
         for (var club = 0; club < NationalTeams.First; club++)
             foreach (var kind in Enum.GetValues<TeamRecordKind>())
             {
                 var i = TeamRecords.Index(club, kind);
-                Assert.Equal((words[i], opponents[i]), game.TeamRecord(club, kind));
+                Assert.Equal((words[i], opponents[i]), game.National.TeamRecord(club, kind));
             }
     }
 }

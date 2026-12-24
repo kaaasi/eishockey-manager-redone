@@ -1,4 +1,3 @@
-using System.Reflection;
 using EishockeyManager.Core;
 using Xunit;
 
@@ -10,8 +9,7 @@ namespace EishockeyManager.Core.Tests;
 public class WorldCupPlacementsTests
 {
     private static void Record(GameState game, IReadOnlyList<int> ranking) =>
-        typeof(GameState).GetMethod("RecordWorldCupRanking", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(game, [ranking]);
+        game.National.RecordWorldCupRanking(ranking);
 
     /// <summary>WM k: Land k + 1 (Folge um k gedreht) wird Weltmeister.</summary>
     private static int[] Ranking(int k) =>
@@ -29,14 +27,14 @@ public class WorldCupPlacementsTests
         for (var k = 0; k < 17; k++)
             Record(game, Ranking(k));
 
-        Assert.Equal(GameState.MaxWorldCupRankings, game.WorldCupRankings.Count);
-        Assert.Equal(Ranking(1), game.WorldCupRankings[0]);
-        Assert.Equal(Ranking(16), game.WorldCupRankings[^1]);
+        Assert.Equal(NationalModule.MaxWorldCupRankings, game.National.WorldCupRankings.Count);
+        Assert.Equal(Ranking(1), game.National.WorldCupRankings[0]);
+        Assert.Equal(Ranking(16), game.National.WorldCupRankings[^1]);
         // Land First war nur in WM 0 Weltmeister (8 P.); in WM 1 … 16 steht es auf Platz 12, 11, …, 1 (gedreht).
         var expected = Enumerable.Range(1, 16).Select(k => Ranking(k).ToList().IndexOf(NationalTeams.First) + 1)
             .Where(p => p <= 8).Sum(p => 9 - p);
-        Assert.Equal(expected, game.WorldCupPoints(NationalTeams.First));
-        Assert.Equal(36 * 16, Enumerable.Range(NationalTeams.First, 12).Sum(game.WorldCupPoints));
+        Assert.Equal(expected, game.National.WorldCupPoints(NationalTeams.First));
+        Assert.Equal(36 * 16, Enumerable.Range(NationalTeams.First, 12).Sum(game.National.WorldCupPoints));
     }
 
     [Fact]
@@ -45,7 +43,7 @@ public class WorldCupPlacementsTests
         var game = GameModeTests.Create(7, false, true, 2);
         for (var k = 0; k < 16; k++)
             Record(game, Ranking(k));
-        Assert.Equal(16, game.WorldCupRankings.Count);
-        Assert.Equal(Ranking(0), game.WorldCupRankings[0]);
+        Assert.Equal(16, game.National.WorldCupRankings.Count);
+        Assert.Equal(Ranking(0), game.National.WorldCupRankings[0]);
     }
 }

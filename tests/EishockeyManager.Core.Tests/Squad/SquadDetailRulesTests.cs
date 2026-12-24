@@ -93,9 +93,9 @@ public class SquadDetailRulesTests
     public void NationalCoach_TacticsSwitch_LinesUpOnLeaveOnlyIfSwitchedOn()
     {
         var game = TestGames.Create();
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.BeginTurn(); // Zug des Bundestrainers: die aktuelle Einstellung (0x37F) gilt
         coach.SwitchOffAutoLineup();
         var slot = LineupSlot.All.First(s => coach.Formation[s] is not null);
@@ -122,12 +122,12 @@ public class SquadDetailRulesTests
     {
         var game = TestGames.Create();
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).ToList();
-        var inCup = game.EuropeanCup!.Draw.ToList();
+        var inCup = game.Cups.EuropeanCup!.Draw.ToList();
         Assert.NotEmpty(inCup);
-        Assert.Contains(inCup, c => game.CurrentParticipation(c).Europe); // vor dem ersten Termin: Gruppe zählt
+        Assert.Contains(inCup, c => game.Finances.CurrentParticipation(c).Europe); // vor dem ersten Termin: Gruppe zählt
         TestSeason.PlayRegularSeason(game);
         Assert.True(game.Day > dates[^1]);
-        Assert.All(game.Clubs, c => Assert.False(game.CurrentParticipation(c.Index).Europe));
+        Assert.All(game.Clubs, c => Assert.False(game.Finances.CurrentParticipation(c.Index).Europe));
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public class SquadDetailRulesTests
     {
         const int club = 35; // letzter Platz der Oberliga in der Startordnung (im Modus ohne Vereinssaison werden keine Spiele gerechnet)
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         game.Managers[0].Money = 5_000_000;
         for (var guard = 0; game.History.Count == 0; guard++)
         {
@@ -163,7 +163,7 @@ public class SquadDetailRulesTests
     {
         const int club = 35;
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         for (var guard = 0; game.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
@@ -210,7 +210,7 @@ public class SquadDetailRulesTests
     {
         var game = TestGames.Create();
         var manager = game.Managers[0];
-        var ads = game.Ads(manager);
+        var ads = game.Finances.Ads(manager);
         ads.Contracts.Clear();
         ads.Contracts.Add(Contract(AdSlotKind.Trikot, 1, [], cancellable: true));
         ads.Contracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], cancellable: true));
@@ -222,14 +222,14 @@ public class SquadDetailRulesTests
         Assert.Equal([0, 1, 3, 4, 5, 6], ads.FreeBoards().ToArray());
 
         ads.Offers[AdSlotKind.Trikot] = new() { [4] = new SponsorOffer(AdSlotKind.Trikot, 4, 12, 0, 5_000) };
-        var accepted = game.AcceptOffer(manager, new AdSlot(AdSlotKind.Trikot), 4);
+        var accepted = game.Finances.AcceptOffer(manager, new AdSlot(AdSlotKind.Trikot), 4);
         Assert.NotNull(accepted);
         Assert.False(accepted!.Cancellable);
         Assert.Single(ads.Contracts, c => c.Kind == AdSlotKind.Trikot);
         Assert.Equal(4, ads.ContractAt(new AdSlot(AdSlotKind.Trikot))!.Sponsor);
 
         ads.Offers[AdSlotKind.Bande] = new() { [5] = new SponsorOffer(AdSlotKind.Bande, 5, 12, 1, 700) };
-        Assert.NotNull(game.AcceptOffer(manager, new AdSlot(AdSlotKind.Bande, 1), 5));
+        Assert.NotNull(game.Finances.AcceptOffer(manager, new AdSlot(AdSlotKind.Bande, 1), 5));
         // F06/A888: [ORIGINAL] das Angebot geht in das erste freie oder kündbare Feld ab Feld 0
         // (Datei 0x2BAD9, 0x2BADE–0x2BB6D), nicht in das angeklickte Feld 1: Feld 0 ist überschrieben, Feld 1 gehört weiter dem
         // kündbaren Vertrag, Feld 2 dem festen.
@@ -251,7 +251,7 @@ public class SquadDetailRulesTests
         var setup = new GameSetup { Duration = GameDuration.Unbegrenzt, EuropeAndWorldCup = true };
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = club, StartLeague = (League)(club / 12) });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 4);
-        var ads = game.Ads(game.Managers[0]);
+        var ads = game.Finances.Ads(game.Managers[0]);
         ads.Contracts.Clear();
         // Mindestens 13 Restmonate: Verträge mit 6 Monaten laufen bis zum Saisonende aus, dann ist die Liste leer und der Test prüft nichts
         // (die Rückmutation MarkContractsCancellable → {} wird rot).
@@ -272,9 +272,9 @@ public class SquadDetailRulesTests
                 TestSeason.PlayMatchDay(game);
             if (!promote)
                 continue;
-            for (var i = 0; i < game.Results.Count; i++)
-                if (game.Results[i] is var r && r.Involves(club))
-                    game.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+            for (var i = 0; i < game.Cups.Results.Count; i++)
+                if (game.Cups.Results[i] is var r && r.Involves(club))
+                    game.Cups.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
             foreach (var group in game.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))
@@ -299,10 +299,10 @@ public class SquadDetailRulesTests
             setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = 2 + 3 * i });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var me = game.Managers[0];
-        game.LendBetweenManagers(lender: 0, borrower: 1, 50_000);  // M0 hat 50.000 verliehen
-        game.LendBetweenManagers(lender: 2, borrower: 0, 30_100);  // M0 schuldet M2 30.100
+        game.Finances.LendBetweenManagers(lender: 0, borrower: 1, 50_000);  // M0 hat 50.000 verliehen
+        game.Finances.LendBetweenManagers(lender: 2, borrower: 0, 30_100);  // M0 schuldet M2 30.100
 
-        var v = game.FinanceOverviewLoans(me);
+        var v = game.Finances.FinanceOverviewLoans(me);
         Assert.Equal(50_000 - 30_100, v.ManagerLoans);
         // In Drittel-DM: 150.000 · 25 / 1000 = 3.750, −90.300 · 25 / 1000 = −2.257 (−2.257,5 abgeschnitten); 1.493 / 3 = 497.
         Assert.Equal((150_000 * 25 / 1000 + (-90_300) * 25 / 1000) / 3, v.ManagerInterest);
@@ -324,7 +324,7 @@ public class SquadDetailRulesTests
         var bank = game.Finance(game.Managers[0]).Bank;
         (bank.Savings, bank.Credit) = (savings, credit);
 
-        var v = game.FinanceOverviewLoans(game.Managers[0]);
+        var v = game.Finances.FinanceOverviewLoans(game.Managers[0]);
         Assert.Equal(loan, v.BankLoan);
         Assert.Equal(interest, v.BankInterest);
         Assert.Equal(0, v.ManagerLoans); // ein Manager: keine anderen Sätze

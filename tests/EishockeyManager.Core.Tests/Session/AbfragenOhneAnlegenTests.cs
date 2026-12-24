@@ -67,8 +67,8 @@ public sealed class AbfragenOhneAnlegenTests
         Assert.True(game.HasStocks);
         Assert.Same(game.Stocks, game.Stocks);
 
-        var stocks = typeof(GameState).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        stocks.SetValue(game, null);
+        var stocks = typeof(FinanceModule).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        stocks.SetValue(game.Finances, null);
         Assert.Throws<InvalidOperationException>(() => game.Stocks);
         Assert.False(game.HasStocks);
     }
@@ -80,7 +80,7 @@ public sealed class AbfragenOhneAnlegenTests
         var game = TestGames.Create(3);
         Assert.True(SaveGame.Load(SaveGame.Save(game)).Game!.HasStocks);
 
-        typeof(GameState).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, null);
+        typeof(FinanceModule).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game.Finances, null);
         var result = SaveGame.Load(SaveGame.Save(game));
 
         Assert.Null(result.Game);

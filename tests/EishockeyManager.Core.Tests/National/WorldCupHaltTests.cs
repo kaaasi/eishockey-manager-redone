@@ -17,10 +17,10 @@ public class WorldCupHaltTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         Assert.Empty(game.Continue());
-        Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
-        Assert.NotNull(game.NationalCoach);
-        Assert.Empty(game.NationalCoach!.Squad);
-        Assert.Empty(game.NationalCoach.Lineup().Players);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.Empty(game.National.NationalCoach!.Squad);
+        Assert.Empty(game.National.NationalCoach.Lineup().Players);
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public class WorldCupHaltTests
     {
         var game = GameModeTests.Create(seed, false, true, 2);
         game.Continue();
-        game.AutoNominate();
+        game.National.AutoNominate();
         var halts = new List<int>();
         for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
         {

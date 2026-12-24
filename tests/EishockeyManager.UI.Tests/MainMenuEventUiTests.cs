@@ -43,7 +43,7 @@ public class MainMenuEventUiTests
     {
         var (d, game, menu) = Start();
         Assert.False(menu.NewsBarVisible);
-        game.Notify(game.ActiveManager, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.");
+        game.Finances.Notify(game.ActiveManager, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.");
         menu.Enter(); // Aufbau nach dem Ablegen (im Spiel: nach dem Tagesablauf)
         Assert.True(menu.NewsBarVisible);
         Assert.False(game.ActiveManager.HasNewMessage);
@@ -96,7 +96,7 @@ public class MainMenuEventUiTests
         d.Host.Show(menu);
         d.Frame();
         var second = game.Managers[1];
-        game.Notify(second, "Testmeldung");
+        game.Finances.Notify(second, "Testmeldung");
         Assert.False(menu.NewsBarVisible);
 
         d.Click(MainMenuScreen.ContinueLogo.X + 5, MainMenuScreen.ContinueLogo.Y + 5);

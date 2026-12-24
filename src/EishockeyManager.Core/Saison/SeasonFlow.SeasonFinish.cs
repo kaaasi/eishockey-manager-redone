@@ -42,7 +42,7 @@ public sealed partial class GameState
         // Saisonstatistik (0x06D7F schreibt Pool +0x1B/+0x1C/+0x1F nicht, 0x42CB1 kopiert sie in den Kaderplatz;
         // tools/reverse-engineering/abgleich/r33_jugend_poolplatz.py); die Kennungen der späteren Manager hängen davon nicht ab.
         var rankingPremiums = Managers.ToDictionary(m => m, RankingPremiumEvents);
-        ReturnNominatedClubs(NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
+        National.ReturnNominatedClubs(National.NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.Youth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
@@ -80,7 +80,7 @@ public sealed partial class GameState
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         using (Draws.Scope(DrawScopes.CountryMix))
         {
-            if (WorldCup is { } worldCup)
+            if (Cups.WorldCup is { } worldCup)
                 worldCup.MixForNextSeason(OriginalRandom.LRandom);
             else
                 Core.WorldCup.MixThrows(OriginalRandom.LRandom);
@@ -99,14 +99,14 @@ public sealed partial class GameState
         // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
-        if (WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
+        if (National.WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
             Managers[0].Money = OberligaKeptMoney;
         var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
         // (Laufbahnende und Neuanlage). [APPROX] Endet das Spiel mit dieser Saison, entfallen die Poolschleifen: Das Original
         // schreibt die Bestenliste vorher (Datei 0x5642E), das Remake liest den Stand danach.
-        for (var i = 0; i < Managers.Count && !WorldOnly; i++)
+        for (var i = 0; i < Managers.Count && !National.WorldOnly; i++)
         {
             if (!Managers[i].Dismissed)
                 FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[Managers[i]]);
@@ -117,7 +117,7 @@ public sealed partial class GameState
             Transfers.TransferMarket.RunPoolTurn(this, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
-        if ((WorldOnly || Managers.Count == 0) && !lastSeason)
+        if ((National.WorldOnly || Managers.Count == 0) && !lastSeason)
             Squads.EndSquadSeason();
 
         History.Add(record);
@@ -167,10 +167,10 @@ public sealed partial class GameState
         // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
         events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums));
         var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
-        var premium = SeasonPremium(league, rank, premiumEvents);
+        var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
         // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
         if (premiumEvents.Contains(SeasonEvent.Promotion))
-            MarkContractsCancellable(manager);
+            Finances.MarkContractsCancellable(manager);
         if (premium > 0)
             Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
         // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
@@ -195,7 +195,7 @@ public sealed partial class GameState
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.
     /// </remarks>
     public bool HasTopFiveStatus(SeasonRecord record, ManagerSeasonResult result) =>
-        Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
+        National.Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
 
     /// <summary>
     /// Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September. Ohne Oberfläche: Die
@@ -227,12 +227,12 @@ public sealed partial class GameState
                 club.League = record.NextLeague(club.Index, club.League);
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
-        BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
+        Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
 
         Season++;
-        ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
-        PlayedMatchDays = 0;
-        Results.Clear();
+        National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
+        Cups.PlayedMatchDays = 0;
+        Cups.Results.Clear();
         PlayoffResults.Clear();
         Playoffs = null;
         RelegationGroups.Clear();

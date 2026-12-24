@@ -53,7 +53,7 @@ public class PosteingangDatumTests
         game.Finance(me).Inbox.Clear();
         var day = game.Day;
         game.OriginalRandom.Restore(game.OriginalRandom.Capture() with { Rand = StateFor(back) });
-        var message = game.Notify(me, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.")!;
+        var message = game.Finances.Notify(me, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.")!;
         Assert.Equal((day, back, day - back), (message.Day, message.DateBack, message.DateDay));
 
         var s = new Surface();

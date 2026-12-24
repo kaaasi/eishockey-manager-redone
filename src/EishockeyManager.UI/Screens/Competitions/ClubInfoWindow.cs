@@ -38,7 +38,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   <see cref="CompetitionCode"/>); ebenso die Zeile „Historische Ergebnisse“ mit Liste (Datei 0x4E07A, B15/B16, A286).</item>
 /// <item>[ORIGINAL] Gesicht neben der Flagge aus den Bilanzzeichen wie im Länderzweig (<see cref="TeamInfoWindow.FormMood"/>,
 ///   Datei 0x51AAF; A287).</item>
-/// <item>[ORIGINAL] Bilanz, Bilanzzeichen und „Tore / Spiel“ aus den Ligaergebnissen der Saison (<see cref="GameState.Results"/>):
+/// <item>[ORIGINAL] Bilanz, Bilanzzeichen und „Tore / Spiel“ aus den Ligaergebnissen der Saison (<see cref="CompetitionModule.Results"/>):
 ///   den Teamsatz schreibt 0x50283 nur bei Wettbewerbscode 7 (Liga) und 8 (WM-Gruppe), Pokal, Play-off und Freundschaftsspiel
 /// lassen ihn unverändert – dieselbe Menge (B16, A753; Beleg <c>b15_gegnerfenster.py</c> re-abweichungen B15/B16).
 ///   [APPROX] Wann das Original den Teamsatz leert, ist nicht nachgebildet; das Remake nimmt die Ergebnisse der laufenden Saison. Rekorde der Vereine tragen
@@ -136,7 +136,7 @@ public sealed class ClubInfoWindow
         if (IsForeign(club))
             return "Stärke:" + strength;
         var rank = c.League is { } league
-            ? LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays).First(r => r.Club.Index == club).Rank
+            ? LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays).First(r => r.Club.Index == club).Rank
             : 1;
         // [APPROX] Vereine ohne Liga zeigt das Original mit Liga 0x34FD5 = 4 („Oberliga“); im Remake hat jeder Ligaverein eine Liga.
         var name = LeagueNames[c.League is { } l ? (int)l : 2];
@@ -147,7 +147,7 @@ public sealed class ClubInfoWindow
     public static (int Wins, int Draws, int Losses) LeagueRecord(GameState game, int club, bool home)
     {
         int w = 0, d = 0, l = 0;
-        foreach (var r in game.Results)
+        foreach (var r in game.Cups.Results)
         {
             if ((home ? r.Home : r.Away) != club)
                 continue;
@@ -165,8 +165,8 @@ public sealed class ClubInfoWindow
     /// </summary>
     public static IReadOnlyList<int> Form(GameState game, int club)
     {
-        var form = new int[GameState.NationalFormLength];
-        var last = game.Results.Where(r => r.Involves(club)).TakeLast(form.Length).ToList();
+        var form = new int[NationalModule.NationalFormLength];
+        var last = game.Cups.Results.Where(r => r.Involves(club)).TakeLast(form.Length).ToList();
         for (var i = 0; i < last.Count; i++)
         {
             var r = last[i];
@@ -182,7 +182,7 @@ public sealed class ClubInfoWindow
     /// </summary>
     public static int? HeadToHeadSlot(GameState game, int club)
     {
-        if (game.NationalCoachMenu || game.ActiveManager.ClubIndex == club)
+        if (game.National.NationalCoachMenu || game.ActiveManager.ClubIndex == club)
             return null;
         return game.CurrentManager;
     }
@@ -200,7 +200,7 @@ public sealed class ClubInfoWindow
             for (var i = 0; i < MeetingHistory.Slots; i++)
             {
                 var v = list[2 * i + 1 - side];
-                if (v == GameState.HeadToHeadEmpty)
+                if (v == NationalModule.HeadToHeadEmpty)
                     continue;
                 if (i != 0)
                     text += ",";
@@ -243,7 +243,7 @@ public sealed class ClubInfoWindow
         y += TeamInfoWindow.LineStep;
 
         int games = 0, goalsFor = 0, goalsAgainst = 0;
-        foreach (var r in game.Results.Where(r => r.Involves(club)))
+        foreach (var r in game.Cups.Results.Where(r => r.Involves(club)))
         {
             games++;
             goalsFor += r.Home == club ? r.HomeGoals : r.AwayGoals;
@@ -285,7 +285,7 @@ public sealed class ClubInfoWindow
         {
             Add("Historische Ergebnisse gegen " + game.Clubs[game.ActiveManager.ClubIndex].Name, labelX);
             y += TeamInfoWindow.LineStep;
-            Add(HeadToHeadText(game.HeadToHead(slot, club)), labelX);
+            Add(HeadToHeadText(game.National.HeadToHead(slot, club)), labelX);
             y += 8;
         }
 

@@ -49,7 +49,7 @@ public class NationStrengthTests
         // A494: [ORIGINAL] Einsatz = stehendes Vereinsfeld 0x26 aus dem letzten Spiel (Datei 0x9C66), nicht
         // mehr die Automatik beim Stand 0:0 (80). 55 unterscheidet beide (Rückschaltprobe: alter Code rechnet mit 80 → rot).
         const int effort = 55;
-        game.NationFieldTactics(Nation).RecordMatchFields(effort, 0);
+        game.National.NationFieldTactics(Nation).RecordMatchFields(effort, 0);
 
         // 0x977F, Reihe 0: Wert + 4; Technik · (90 / 4 + 75) %; Kondition − (100 − Einsatz · Kondition / 100) / 4.
         PartValues Line(int c, int t, int f)
@@ -65,7 +65,7 @@ public class NationStrengthTests
         // 0x368B1, Gewichtung 1 (50/50), Minute 0, Tagesform 51.
         var expected = (d.Condition + d.Technique + d.Form) / 2 + (a.Condition + a.Technique + a.Form) / 2 + (51 - 44) / 2;
 
-        Assert.Equal(expected, game.NationalMatchStrength(Nation));
+        Assert.Equal(expected, game.National.NationalMatchStrength(Nation));
     }
 
     /// <summary>
@@ -91,7 +91,7 @@ public class NationStrengthTests
         // Abwehr: Technik (90 · 1,4 + 2 · (57 + 2) · 0,8) / 3 = (126 + 47 + 47) / 3 = 73, Kondition 220 / 3 = 73, Form 43.
         // Sturm: Technik 3 · (80 + 1) / 3 = 81, Kondition 75, Form 55. Bei Einsatz 80: Kondition 63 bzw. 65.
         // 0x368B1: (73 + 63 + 43) / 2 + (81 + 65 + 55) / 2 + (52 − 44) / 2 = 89 + 100 + 4 = 193.
-        // A494: [ORIGINAL] Die Stärke vor dem Spiel (GameState.NationalMatchStrength) rechnet aus den
+        // A494: [ORIGINAL] Die Stärke vor dem Spiel (NationalModule.NationalMatchStrength) rechnet aus den
         // Vereinsfeldern mit dem stehenden Einsatz 0x26 (Datei 0x36B8E, 0x097DC, 0x9C66; FILE18 → FILE19). Die Formel aus den
         // Spielern gilt in der Minutenrechnung der Managerpaarung (0x98F8 mit Manager 5) – dort prüft sie dieser Test weiter.
         var team = MatchEngine.NationalLiveTeam(game, NationalTeams.Germany, 0, 0, managerMatch: true);
@@ -132,7 +132,7 @@ public class NationStrengthTests
         var expected = (defense.Condition + attack.Condition + defense.Technique + attack.Technique + defense.Form
                         + attack.Form) / 6;
 
-        Assert.Equal(expected, game.NationalInfoStrength(NationalTeams.Germany));
+        Assert.Equal(expected, game.National.NationalInfoStrength(NationalTeams.Germany));
         Assert.Equal(31, expected); // nur Block 1 besetzt, Torhüter zählt in jeder Abwehrreihe (0x98F8)
     }
 
@@ -145,9 +145,9 @@ public class NationStrengthTests
     private static (GameState Game, NationalCoach Coach) FixedFormation()
     {
         var game = TestGames.Create(3);
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.ClearFormation();
         game.Clubs[NationalTeams.Germany].TeamValues = new ClubTeamValues(0, 0, 0, 0, 50, 50, 52);
         void Set(Player p, int c, int t, int f, int caps)
@@ -175,7 +175,7 @@ public class NationStrengthTests
             Assert.Equal(LineupResult.Assigned, coach.Assign(LineupSlot.Forward(0, i), forwards[i]));
         }
         // A009: 0x952C schreibt die Länderwerte beim Verlassen der Aufstellung, nicht bei jedem Lesen.
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         return (game, coach);
     }
 }

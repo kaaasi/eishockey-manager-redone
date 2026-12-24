@@ -528,18 +528,18 @@ public sealed class FinanceScreen : Screen
     /// <summary>Höchstbetrag der linken Buchung (holen, leihen, kaufen; em.exe Datei 0x596C2–0x598DC).</summary>
     public long MaxLeft() => _selection.Kind switch
     {
-        SelectionKind.Bank => Game.MaxWithdrawal(Me),
-        SelectionKind.Manager => Game.MaxBorrowFromManager(Game.CurrentManager, _selection.Index),
+        SelectionKind.Bank => Game.Finances.MaxWithdrawal(Me),
+        SelectionKind.Manager => Game.Finances.MaxBorrowFromManager(Game.CurrentManager, _selection.Index),
         // [ORIGINAL] Datei 0x596E7–0x59731: Konto / Kurs, 0 bei Konto ≤ 0; Kurs 0 [ABWEICHUNG] 0 statt Absturz.
-        SelectionKind.Stock => Game.MaxStockPurchase(Me, _selection.Index),
+        SelectionKind.Stock => Game.Finances.MaxStockPurchase(Me, _selection.Index),
         _ => 0,
     };
 
     /// <summary>Höchstbetrag der rechten Buchung (einzahlen, verleihen, verkaufen; em.exe Datei 0x5974E, 0x598DF–0x5997B).</summary>
     public long MaxRight() => _selection.Kind switch
     {
-        SelectionKind.Bank => GameState.MaxDeposit(Me),
-        SelectionKind.Manager => Game.MaxLendToManager(Game.CurrentManager, _selection.Index),
+        SelectionKind.Bank => FinanceModule.MaxDeposit(Me),
+        SelectionKind.Manager => Game.Finances.MaxLendToManager(Game.CurrentManager, _selection.Index),
         SelectionKind.Stock => Game.Finance(Me).Holdings[_selection.Index].Count,
         _ => 0,
     };
@@ -547,8 +547,8 @@ public sealed class FinanceScreen : Screen
     /// <summary>[ORIGINAL] Vorgabe links: Sparbuch bzw. Forderung (Datei 0x59872–0x598DC); beim Kauf keine.</summary>
     public long? LeftDefault() => _selection.Kind switch
     {
-        SelectionKind.Bank => Game.WithdrawalDefault(Me),
-        SelectionKind.Manager => Game.BorrowDefault(Game.CurrentManager, _selection.Index),
+        SelectionKind.Bank => Game.Finances.WithdrawalDefault(Me),
+        SelectionKind.Manager => Game.Finances.BorrowDefault(Game.CurrentManager, _selection.Index),
         // [ORIGINAL] Datei 0x59737: bei Konto ≤ 0 Betrag 0 statt keiner.
         SelectionKind.Stock when Me.Money <= 0 => 0,
         _ => null,
@@ -557,8 +557,8 @@ public sealed class FinanceScreen : Screen
     /// <summary>[ORIGINAL] Vorgabe rechts: Schuld höchstens Konto (Datei 0x59994–0x59A12) bzw. alle Aktien (0x5974E–0x59779).</summary>
     public long? RightDefault() => _selection.Kind switch
     {
-        SelectionKind.Bank => Game.DepositDefault(Me),
-        SelectionKind.Manager => Game.LendDefault(Game.CurrentManager, _selection.Index),
+        SelectionKind.Bank => Game.Finances.DepositDefault(Me),
+        SelectionKind.Manager => Game.Finances.LendDefault(Game.CurrentManager, _selection.Index),
         SelectionKind.Stock => Game.Finance(Me).Holdings[_selection.Index].Count is > 0 and var count ? count : null,
         _ => null,
     };
@@ -583,22 +583,22 @@ public sealed class FinanceScreen : Screen
         switch (kind)
         {
             case SelectionKind.Bank when right:
-                game.DepositToBank(me, amount);
+                game.Finances.DepositToBank(me, amount);
                 break;
             case SelectionKind.Bank:
-                game.WithdrawFromBank(me, amount);
+                game.Finances.WithdrawFromBank(me, amount);
                 break;
             case SelectionKind.Manager when right:
-                game.PayToManager(game.CurrentManager, index, amount);
+                game.Finances.PayToManager(game.CurrentManager, index, amount);
                 break;
             case SelectionKind.Manager:
-                game.BorrowFromManager(game.CurrentManager, index, amount);
+                game.Finances.BorrowFromManager(game.CurrentManager, index, amount);
                 break;
             case SelectionKind.Stock when right:
-                game.SellStock(me, index, (int)amount);
+                game.Finances.SellStock(me, index, (int)amount);
                 break;
             case SelectionKind.Stock:
-                game.BuyStock(me, index, (int)amount);
+                game.Finances.BuyStock(me, index, (int)amount);
                 break;
         }
     }
@@ -656,8 +656,8 @@ public sealed class FinanceScreen : Screen
             var src = Widgets.HeadSource(other.Head);
             s.Blit(Assets.Image(0), new Rect(src.X + 1, src.Y + 1, head.W, head.H), head.X, head.Y);
             var self = game.CurrentManager;
-            var balance = game.ManagerLoanNet(self, partners[i]);
-            var interest = game.ManagerLoanInterest(self, partners[i]);
+            var balance = game.Finances.ManagerLoanNet(self, partners[i]);
+            var interest = game.Finances.ManagerLoanInterest(self, partners[i]);
             s.TextCentered(mini, CaptionCenter(i + 1), CaptionY1, ManagerText.Money(balance), SummaryValueColor(balance));
             s.TextCentered(mini, CaptionCenter(i + 1), CaptionY2, ManagerText.Money(interest) + "/M.", SummaryValueColor(interest));
         }
@@ -835,7 +835,7 @@ public sealed class FinanceScreen : Screen
         Label(127, "Untereinander:");
         // [ORIGINAL] Datei 0x57F96 / 0x57C64: Zeile 3 = Σ Darlehen mit den anderen Managern, Zeile 4 = Σ ihrer Monatszinsen,
         // Zeile 6 = Darlehen Bank (Saldo), Zeile 7 = Monatszins Bank. Vorher Forderungen/Schulden bzw. Sparbuch/Kredit.
-        var loans = game.FinanceOverviewLoans(me);
+        var loans = game.Finances.FinanceOverviewLoans(me);
         Value(135, loans.ManagerLoans);
         Value(143, loans.ManagerInterest);
         Label(153, "Bank:");
@@ -843,8 +843,8 @@ public sealed class FinanceScreen : Screen
         Value(169, loans.BankInterest);
         Label(179, "Aktien:");
         Label(189, "Kaufpreis:");
-        var cost = game.DepotPurchaseCost(me);
-        var value = game.DepotValue(me);
+        var cost = game.Finances.DepotPurchaseCost(me);
+        var value = game.Finances.DepotValue(me);
         Value(197, cost);
         Label(207, "Depot-Wert:");
         Value(215, value);

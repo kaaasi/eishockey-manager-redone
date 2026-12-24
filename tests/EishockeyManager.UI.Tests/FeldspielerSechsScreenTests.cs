@@ -44,8 +44,8 @@ public sealed class FeldspielerSechsScreenTests
             Assert.True(setup.ToggleEuropeAndWorldCup());
         var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
         game.Continue();
-        game.AutoNominate();
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        game.National.AutoNominate();
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
         d.Host.Start(game);

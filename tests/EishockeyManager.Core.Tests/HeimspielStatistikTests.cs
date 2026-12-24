@@ -31,7 +31,7 @@ public class HeimspielStatistikTests
         Assert.Equal(count, club.Lineup.Count);
     }
 
-    private static int HomeLeagueGames(GameState game, Club club) => game.Results.Count(r => r.Home == club.Index);
+    private static int HomeLeagueGames(GameState game, Club club) => game.Cups.Results.Count(r => r.Home == club.Index);
 
     [Fact]
     public void LeagueHomeGames_FillTheStatistics()
@@ -45,7 +45,7 @@ public class HeimspielStatistikTests
         Assert.Equal(3, stats.Curve.Count);
         Assert.InRange(stats.Record, stats.Minimum, game.Finance(me).Stadium.Capacity);
         Assert.InRange(stats.Average!.Value, stats.Minimum, stats.Record);
-        var opponents = game.Results.Where(r => r.Home == club.Index).Select(r => r.Away).ToList();
+        var opponents = game.Cups.Results.Where(r => r.Home == club.Index).Select(r => r.Away).ToList();
         Assert.Contains(stats.RecordOpponent, opponents);
         Assert.Contains(stats.MinimumOpponent, opponents);
         Assert.Equal(game.Finance(me).LastHomeGame!.Value.Spectators / 1000, stats.Curve[^1]);
@@ -103,7 +103,7 @@ public class HeimspielStatistikTests
         Assert.Equal(before - 200_000, me.Money);
         Assert.Equal(-200_000, game.Finance(me).Book.Current(FinanceCategory.Strafen));
         Assert.Equal(0, game.Finance(me).Book.Current(FinanceCategory.Eintritt));
-        Assert.Contains(game.Inbox(me), m => m.Lines.Contains("Weniger als neun Spieler!"));
+        Assert.Contains(game.Finances.Inbox(me), m => m.Lines.Contains("Weniger als neun Spieler!"));
         Assert.Equal(0, game.Finance(me).HomeStatistics.Games);
     }
 
@@ -117,7 +117,7 @@ public class HeimspielStatistikTests
         game.SettleHomeMatch(club.Index + 1, club.Index, 1);
 
         Assert.Equal(before - 200_000, me.Money);
-        Assert.Contains(game.Inbox(me), m => m.Lines.Contains("Weniger als neun Spieler!"));
+        Assert.Contains(game.Finances.Inbox(me), m => m.Lines.Contains("Weniger als neun Spieler!"));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class HeimspielStatistikTests
 
         Assert.True(me.Money >= before);
         Assert.Equal(0, game.Finance(me).Book.Current(FinanceCategory.Strafen));
-        Assert.DoesNotContain(game.Inbox(me), m => m.Lines.Contains("Weniger als neun Spieler!"));
+        Assert.DoesNotContain(game.Finances.Inbox(me), m => m.Lines.Contains("Weniger als neun Spieler!"));
     }
 
     [Fact]
@@ -144,11 +144,11 @@ public class HeimspielStatistikTests
         // Eintrag 0:2, 2 (Gastmanager) → 2:0, ohne Spielberechnung.
         var (game, _, club) = Game();
         KeepInLineup(club, 8);
-        while (game.Results.Count(r => r.Home == club.Index) < 2 || game.Results.Count(r => r.Away == club.Index) < 2)
+        while (game.Cups.Results.Count(r => r.Home == club.Index) < 2 || game.Cups.Results.Count(r => r.Away == club.Index) < 2)
             TestSeason.PlayMatchDay(game);
 
-        Assert.All(game.Results.Where(r => r.Home == club.Index), r => Assert.Equal((0, 2), (r.HomeGoals, r.AwayGoals)));
-        Assert.All(game.Results.Where(r => r.Away == club.Index), r => Assert.Equal((2, 0), (r.HomeGoals, r.AwayGoals)));
+        Assert.All(game.Cups.Results.Where(r => r.Home == club.Index), r => Assert.Equal((0, 2), (r.HomeGoals, r.AwayGoals)));
+        Assert.All(game.Cups.Results.Where(r => r.Away == club.Index), r => Assert.Equal((2, 0), (r.HomeGoals, r.AwayGoals)));
         Assert.Equal(8, club.Lineup.Count);
     }
 
@@ -158,12 +158,12 @@ public class HeimspielStatistikTests
         // [ORIGINAL] 0x36F9C ff.: dieselbe Wertung für die Spiele mit Teilnehmerzahl (Pokale, Play-Off/Aufstieg).
         var (game, _, club) = Game();
         KeepInLineup(club, 8);
-        for (var guard = 0; game.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
+        for (var guard = 0; game.Cups.DebCup!.Matches.All(m => !m.Involves(club.Index)); guard++)
         {
             Assert.True(guard < 500, "kein Pokalspiel des Managervereins");
             game.Continue();
         }
-        var match = game.DebCup.Matches.First(m => m.Involves(club.Index));
+        var match = game.Cups.DebCup.Matches.First(m => m.Involves(club.Index));
         Assert.Equal(match.Home == club.Index ? (0, 2) : (2, 0), (match.HomeGoals, match.AwayGoals));
         Assert.Null(match.PenaltyWinner);
         Assert.NotEqual(club.Index, match.Winner);
@@ -174,9 +174,9 @@ public class HeimspielStatistikTests
     {
         var (game, _, club) = Game();
         KeepInLineup(club, 9);
-        while (game.Results.Count(r => r.Involves(club.Index)) < 6)
+        while (game.Cups.Results.Count(r => r.Involves(club.Index)) < 6)
             TestSeason.PlayMatchDay(game);
-        Assert.Contains(game.Results.Where(r => r.Involves(club.Index)),
+        Assert.Contains(game.Cups.Results.Where(r => r.Involves(club.Index)),
             r => (r.HomeGoals, r.AwayGoals) is not (0, 2) and not (2, 0));
     }
 
@@ -190,7 +190,7 @@ public class HeimspielStatistikTests
         Assert.True(me.Money > before);
 
         club.Lineup.Players.First().InjuredGames = 2;
-        Assert.True(game.IsShortHanded(club));
+        Assert.True(game.Finances.IsShortHanded(club));
     }
 
     [Theory]
@@ -242,7 +242,7 @@ public class HeimspielStatistikTests
         var firstSeason = game.Season;
         var passiveLostSquad = false;
 
-        int Messages(Manager m) => MessageLog.For(game).Of(m).Count(x => x.Lines.Contains(GameState.ShortHandedMessage));
+        int Messages(Manager m) => MessageLog.For(game).Of(m).Count(x => x.Lines.Contains(FinanceModule.ShortHandedMessage));
 
         for (var change = 0; change < 4; change++)
         {
@@ -265,13 +265,13 @@ public class HeimspielStatistikTests
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
                     manager.Money = 10_000_000; // keine Entlassung
-                var reduce = game.PlayedMatchDays == 4 && !game.RegularSeasonOver;
+                var reduce = game.Cups.PlayedMatchDays == 4 && !game.RegularSeasonOver;
                 if (reduce)
                     KeepInLineup(activeClub, 8);
-                var played = game.PlayedMatchDays;
+                var played = game.Cups.PlayedMatchDays;
                 var finesBefore = game.Managers.ToDictionary(m => m, m => game.Finance(m).Book.Current(FinanceCategory.Strafen));
                 var countedBefore = new Dictionary<Manager, int>(penaltyHomeGames);
-                var shortHanded = game.Managers.ToDictionary(m => m, m => game.IsShortHanded(game.Clubs[m.ClubIndex]));
+                var shortHanded = game.Managers.ToDictionary(m => m, m => game.Finances.IsShortHanded(game.Clubs[m.ClubIndex]));
                 if (reduce)
                     TestSeason.PlayMatchDay(game);
                 else
@@ -283,10 +283,10 @@ public class HeimspielStatistikTests
                 // Tages; ein vorher nicht spielfähiger Verein kann am Spieltag wieder spielen. Mit dem geänderten
                 // Zufallsverbrauch (Penaltyschießen 0x3901B) kommt das hier vor: nur zählen, was auch danach nicht spielfähig ist.
                 foreach (var manager in game.Managers)
-                    shortHanded[manager] &= game.IsShortHanded(game.Clubs[manager.ClubIndex]);
+                    shortHanded[manager] &= game.Finances.IsShortHanded(game.Clubs[manager.ClubIndex]);
                 foreach (var manager in game.Managers)
                 {
-                    var step = game.Results.Where(r => r.MatchDay > played && r.MatchDay <= game.PlayedMatchDays
+                    var step = game.Cups.Results.Where(r => r.MatchDay > played && r.MatchDay <= game.Cups.PlayedMatchDays
                         && r.Involves(manager.ClubIndex)).ToList();
                     if (shortHanded[manager])
                     {
@@ -305,7 +305,7 @@ public class HeimspielStatistikTests
                 }
                 foreach (var manager in game.Managers)
                     unassigned[manager] += Math.Max(0, (finesBefore[manager] - game.Finance(manager).Book.Current(FinanceCategory.Strafen))
-                        / GameState.ShortHandedPenalty - (penaltyHomeGames[manager] - countedBefore[manager]));
+                        / FinanceModule.ShortHandedPenalty - (penaltyHomeGames[manager] - countedBefore[manager]));
                 if (reduce)
                     activeClub.AutoLineup();
             }
@@ -332,7 +332,7 @@ public class HeimspielStatistikTests
             Assert.True(game.Finance(active).Book.Current(FinanceCategory.Strafen) <= -200_000L, "Strafe am 5. Spieltag fehlt");
             Assert.True(game.Finance(active).HomeStatistics.Games > 0);
             // Ab 1995 kann die Jugend am Saisonende einzelne Spieler bringen; spielunfähig ist der Kader dann trotzdem.
-            if (passiveClub.Players.Count < GameState.MinimumPlayers)
+            if (passiveClub.Players.Count < FinanceModule.MinimumPlayers)
             {
                 passiveLostSquad = true;
                 Assert.Equal(0, game.Finance(passive).HomeStatistics.Games);
@@ -397,12 +397,12 @@ public class HeimspielStatistikTests
         var exe = File.ReadAllBytes(Path.Combine(TestGameData.Load().RootDirectory, "em.exe"));
         // 0x5448D: mov dx,3 / mov ax,0D40h → 0x30D40 = 200.000, · [0x79D] (3) / [0x7A1] (1), sub vom Konto 0x97EA.
         Assert.Equal(new byte[] { 0xba, 0x03, 0x00, 0xb8, 0x40, 0x0d }, exe[0x5448d..0x54493]);
-        Assert.Equal(0x30d40, GameState.ShortHandedPenalty);
+        Assert.Equal(0x30d40, FinanceModule.ShortHandedPenalty);
         // 0x96A8: Managerwert 0x974B = 100 bei weniger als neun (cmp al,9 bei 0x9698).
         Assert.Equal(new byte[] { 0x3c, 0x09 }, exe[0x9698..0x969a]);
-        Assert.Equal(GameState.MinimumPlayers, exe[0x9699]);
+        Assert.Equal(FinanceModule.MinimumPlayers, exe[0x9699]);
         // Meldung DGROUP 0x54E9 (DGROUP ab Datei 0x16DD0).
-        var text = System.Text.Encoding.ASCII.GetBytes(GameState.ShortHandedMessage);
+        var text = System.Text.Encoding.ASCII.GetBytes(FinanceModule.ShortHandedMessage);
         Assert.Equal(text, exe[(0x16dd0 + 0x54e9)..(0x16dd0 + 0x54e9 + text.Length)]);
         // Spielbedeutung: Vergleiche mit Code 6, 3 und 1 (0x545CD, 0x545DC, 0x545F0), Code 3 verdoppelt (shl al,1).
         Assert.Equal(new byte[] { 0x80, 0x3e, 0xc2, 0xd0, 0x06 }, exe[0x545cd..0x545d2]);

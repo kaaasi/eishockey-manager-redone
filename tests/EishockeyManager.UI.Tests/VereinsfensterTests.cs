@@ -95,10 +95,10 @@ public class VereinsfensterTests
     public void Lines_ClubBranch_HomeAwayHeadToHeadEternal()
     {
         var game = Synthetic();
-        while (game.PlayedMatchDays < 4) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
+        while (game.Cups.PlayedMatchDays < 4) // Zeitleiste wie TestSeason.PlayMatchDay (Core-Tests)
             game.Continue();
         var own = game.ActiveManager.ClubIndex;
-        var other = game.Results.First(r => r.Involves(own)) is var m && m.Home == own ? m.Away : m.Home;
+        var other = game.Cups.Results.First(r => r.Involves(own)) is var m && m.Home == own ? m.Away : m.Home;
 
         var lines = ClubInfoWindow.Lines(game, other).ToList();
         Assert.Equal("Heimbilanz:", lines[0].Text);
@@ -107,7 +107,7 @@ public class VereinsfensterTests
         Assert.Equal($"{hw} Siege, {hd} Unent., {hl} Nied.", lines[1].Text);
         Assert.Equal("Auswätrsbilanz:", lines[2].Text);
         Assert.Equal(TeamInfoWindow.FirstBaseline + 6, lines[2].Baseline);
-        var played = game.Results.Count(r => r.Involves(other));
+        var played = game.Cups.Results.Count(r => r.Involves(other));
         var (aw, ad, al) = ClubInfoWindow.LeagueRecord(game, other, home: false);
         Assert.Equal(played, hw + hd + hl + aw + ad + al);
 
@@ -131,7 +131,7 @@ public class VereinsfensterTests
     [Fact]
     public void HeadToHeadText_FollowsTheOriginal()
     {
-        var list = Enumerable.Repeat(GameState.HeadToHeadEmpty, 10).ToArray();
+        var list = Enumerable.Repeat(NationalModule.HeadToHeadEmpty, 10).ToArray();
         Assert.Equal("H:  Noch keine -- A:  Noch keine", ClubInfoWindow.HeadToHeadText(list));
         list[1] = 3 << 4 | 1; // Seite 1, Platz 0: Verein 3, Manager 1
         list[3] = 0 << 4 | 2;

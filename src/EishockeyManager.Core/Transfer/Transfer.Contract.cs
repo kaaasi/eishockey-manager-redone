@@ -139,7 +139,7 @@ public sealed partial class TransferModule
     /// Spiele (gespielte + 1 = 45).
     /// </summary>
     public int ContractSeasonRemaining => ContractRules.SeasonRemaining(
-        _game.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.PlayedMatchDays + 1);
+        _game.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.Cups.PlayedMatchDays + 1);
 
     /// <summary>
     /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6): Verhandlungssperren der Spieler des Managers zählen um eins
@@ -176,7 +176,7 @@ public sealed partial class TransferModule
         var thirds = (long)p.InsurancePremiumThirds * (careerEnd ? Contracts.CareerEndPayoutFactor : Contracts.InjuryPayoutFactor);
         _game.BookThirds(manager, FinanceCategory.Versicherung, thirds);
         var amount = FinanceRules.ToMarks(thirds);
-        _game.Notify(manager, InsuranceMessage(p, amount, careerEnd));
+        _game.Finances.Notify(manager, InsuranceMessage(p, amount, careerEnd));
         return amount;
     }
 

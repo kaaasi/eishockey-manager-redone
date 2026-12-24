@@ -66,7 +66,7 @@ public class EinzelpunkteBedienungTests
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
         var game = d.Host.View.Game;
-        var ads = game.Ads(game.ActiveManager);
+        var ads = game.Finances.Ads(game.ActiveManager);
         ads.Contracts.Add(new SponsorContract
         {
             Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 5, Cancellable = true,
@@ -94,7 +94,7 @@ public class EinzelpunkteBedienungTests
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
         var game = d.Host.View.Game;
-        var ads = game.Ads(game.ActiveManager);
+        var ads = game.Finances.Ads(game.ActiveManager);
         ads.Contracts.Add(new SponsorContract
         {
             Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 0, OptionMonths = 12, Cancellable = true,

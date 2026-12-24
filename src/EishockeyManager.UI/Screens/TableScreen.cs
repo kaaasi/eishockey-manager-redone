@@ -27,7 +27,7 @@ public sealed class TableScreen : Screen
 
     /// <param name="matchDay">
     /// Nur für die automatische Tabelle nach dem Spieltag (<see cref="LeagueTablesStep"/>): Stand nach diesem Spieltag; ohne
-    /// Angabe der aktuelle Stand (<see cref="GameState.PlayedMatchDays"/>, Hauptmenü).
+    /// Angabe der aktuelle Stand (<see cref="CompetitionModule.PlayedMatchDays"/>, Hauptmenü).
     /// </param>
     public TableScreen(ScreenHost host, League league, Screen back, int? matchDay = null) : base(host)
     {
@@ -72,7 +72,7 @@ public sealed class TableScreen : Screen
         // gespielten Spieltage (karriere_01021 „36.Spieltag“ bei 36 Spielen, folge21_02711 „3.Spieltag“ bei 3 Spielen).
         // [ORIGINAL] Abzug Datei 0x4F986: Zahl = 0x7A9 − 1 bei Aufruf aus dem Hauptmenü (Parameter 1, 0x4583B) und 0x7A9 > 1;
         // die automatische Tabelle nach dem Spieltag (Parameter 0, 0x37882) zeigt 0x7A9 vor dem Weiterzählen (0x37897).
-        var matchDay = _matchDay ?? game.PlayedMatchDays;
+        var matchDay = _matchDay ?? game.Cups.PlayedMatchDays;
         CompetitionWidgets.Centered(s, Assets.Flow, 5, 313, 54, Title(_view, matchDay), 10, 28);
 
         // [ORIGINAL] Kopfzeile DGROUP 0x100D als ein Text ab (10 | 64), Farbe 1; Linien (12 … 308 | 66) und (12 … 308 | 153).

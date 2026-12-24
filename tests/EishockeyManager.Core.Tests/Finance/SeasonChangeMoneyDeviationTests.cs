@@ -79,7 +79,7 @@ public class SeasonChangeMoneyDeviationTests
     /// <summary>
     /// (FILE13 → FILE14, KREFELDER EV): Im Original stand nach dem Laden nur Reihe 1 (2 Verteidiger, 3 Stürmer, kein Torhüter,
     /// „Eingesetzt: 5“, Bild <c>file13_2</c>; FILE14: genau diese fünf eingesetzt, „automatisch aufstellen“ aus). Weniger als neun
-    /// Spieler → jedes Spiel 0:2 und 200.000 DM Strafe ([ORIGINAL] 0x544C0, <see cref="GameState.IsShortHanded"/>): Konto 4.2.1994
+    /// Spieler → jedes Spiel 0:2 und 200.000 DM Strafe ([ORIGINAL] 0x544C0, <see cref="FinanceModule.IsShortHanded"/>): Konto 4.2.1994
     /// 250.000 DM (Bild <c>file13_3</c>), Platz 12 → Konto am 29. April auf 400.000 DM gesetzt (+100.000 DM Fair-Play,
     /// <c>file13_15</c>). Mit dieser Aufstellung landet das Remake im Bereich; mit der Aufstellung aus dem HOK (16 Spieler in
     /// Reihen, alle 20 eingesetzt) nicht. Woher die fünf kommen, belegt der Stand nicht: Datei 0x426BC stellt aus FILE13 voll auf
@@ -126,9 +126,9 @@ public class SeasonChangeMoneyDeviationTests
             // Zahlt das Remake selbst eine Einzelprämie, liegt das Konto schon im Bereich (seit Torhüterminuten und Poolstatistik
             // nur an Ligaterminen zählen: 14 von 30 Saaten mit 100.000 DM, Abstand +85.000 DM; aufgefüllt +230.000 DM). Ausgeglichen
             // wird deshalb nur ohne eigene Prämie.
-            Assert.InRange(paid, 0, 3 * GameState.SinglePremium);
+            Assert.InRange(paid, 0, 3 * FinanceModule.SinglePremium);
             if (paid == 0)
-                game.Book(manager, FinanceCategory.Praemien, 2 * GameState.SinglePremium);
+                game.Book(manager, FinanceCategory.Praemien, 2 * FinanceModule.SinglePremium);
         });
         Assert.True(asPlayed > Range("FILE16A", "FILE17"), $"wie gespielt: {asPlayed:F0}");
         AssertExplained(asPlayed, withPremiums, Range("FILE16A", "FILE17"));

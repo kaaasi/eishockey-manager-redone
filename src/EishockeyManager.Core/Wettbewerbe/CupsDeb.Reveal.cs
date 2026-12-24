@@ -15,7 +15,7 @@ namespace EishockeyManager.Core;
 ///   Ein Klick während des Aufdeckens (DGROUP 0x5A16) beschleunigt nur die Anzeige, gezogen wird jeder Platz.</item>
 /// <item>[APPROX] Zeitpunkt: Im Original fallen die Züge direkt hinter der Ziehung der Paarungen an; das Remake zieht beim
 ///   Endspiel dort (<see cref="CupDrawStep.Reveal"/>), bei den übrigen Runden erst mit der Antwort im Bildschirm
-///   (<see cref="GameState.OnDebCupDrawLive"/>), also nach den restlichen Zügen des Tages.</item>
+///   (<see cref="CompetitionModule.OnDebCupDrawLive"/>), also nach den restlichen Zügen des Tages.</item>
 /// </list>
 /// </remarks>
 public sealed partial class DebCup
@@ -45,18 +45,18 @@ public sealed partial class DebCup
     }
 }
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
     /// Zeigt das Original die Auslosung des DEB-Pokals an? [ORIGINAL] Nicht im Modus „nur Weltkugel“ und nicht mit
     /// ausgeschaltetem Anzeigeschalter DEB-Pokal (Datei 0x33BAB–0x33BB8).
     /// </summary>
-    public bool DebCupDrawShown => DebCup is not null && !WorldOnly && Options.ShowDebCup;
+    public bool DebCupDrawShown => DebCup is not null && !_game.National.WorldOnly && _game.Options.ShowDebCup;
 
     /// <summary>
     /// Ereignis „Aber klar“ im Fragefenster der DEB-Pokal-Auslosung: zieht die Aufdeckreihenfolge der
     /// <paramref name="slotCount"/> Plätze aus dem gemeinsamen rand-Strom (<see cref="DebCup.RevealOrder"/>). Nur der Bildschirm
     /// der Auslosung ruft es auf, genau einmal je bejahter Frage; „Kein Gedanke“ zieht nicht.
     /// </summary>
-    public int[] OnDebCupDrawLive(int slotCount) => DebCup.RevealOrder(OriginalRandom, slotCount);
+    public int[] OnDebCupDrawLive(int slotCount) => DebCup.RevealOrder(_game.OriginalRandom, slotCount);
 }

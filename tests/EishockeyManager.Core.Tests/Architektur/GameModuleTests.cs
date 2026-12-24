@@ -112,6 +112,9 @@ public class GameModuleTests
         ["Spiel"] = "MatchModule",
         ["Kader"] = "SquadModule",
         ["Transfer"] = "TransferModule",
+        ["Finanzen"] = "FinanceModule",
+        ["Wettbewerbe"] = "CompetitionModule",
+        ["Nationalmannschaft"] = "NationalModule",
     };
 
     private static GameState Create()

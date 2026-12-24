@@ -19,9 +19,9 @@ public class NationalLineupTests
 
     private static NationalCoach Nominated(GameState game)
     {
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        return game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        return game.National.NationalCoach!;
     }
 
     private static Player Weakest(NationalCoach coach, PlayerRole role) =>
@@ -46,8 +46,8 @@ public class NationalLineupTests
         coach.AutoFormation();
         // A494: [ORIGINAL] Die Stärke vor dem Spiel liest die Vereinsfelder des Landes, die 0x952C beim
         // Verlassen der Aufstellung schreibt (Datei 0x41506; im Spiel davor der Tageslauf 0x54F9C/0x555D6).
-        game.OnNationalLineupLeft();
-        var auto = game.NationalMatchStrength(NationalTeams.Germany);
+        game.National.OnNationalLineupLeft();
+        var auto = game.National.NationalMatchStrength(NationalTeams.Germany);
 
         // Den schwächsten Torhüter ins Tor, den schwächsten Stürmer in Reihe 1.
         var keeper = Weakest(coach, PlayerRole.Goalkeeper);
@@ -63,8 +63,8 @@ public class NationalLineupTests
         // Sturm der Reihe 2 leeren: drei Lücken zählen 0 – die WM-Stärke sinkt sicher.
         for (var i = 0; i < Lineup.ForwardsPerBlock; i++)
             coach.ClearSlot(LineupSlot.Forward(1, i));
-        game.OnNationalLineupLeft();
-        var changed = game.NationalMatchStrength(NationalTeams.Germany);
+        game.National.OnNationalLineupLeft();
+        var changed = game.National.NationalMatchStrength(NationalTeams.Germany);
         Assert.True(changed < auto, $"{changed} < {auto}");
         Assert.True(coach.Lineup().Players.Sum(NationalCoach.Value) < swapped);
         Assert.Equal(13, coach.Lineup().Players.Count());
@@ -88,7 +88,7 @@ public class NationalLineupTests
             var team = MatchEngine.NationalLiveTeam(game, NationalTeams.Germany, 0, 0, managerMatch: true);
             return OriginalMinutes.Strengths(team, team, 0).Normal;
         }
-        var field = game.NationalMatchStrength(NationalTeams.Germany);
+        var field = game.National.NationalMatchStrength(NationalTeams.Germany);
         var before = Strength();
         coach.Tactics.EffortMode = TacticMode.Semi;
         for (var b = 0; b < Tactics.Blocks; b++)
@@ -100,7 +100,7 @@ public class NationalLineupTests
         // A014: [ORIGINAL] kein Zuschlag mehr (vorher + 2), der Einsatz 100 statt 80 der
         // Automatik wirkt über die Kondition (0x98F8: Kondition − (100 − Einsatz · Kondition / 100) / 4).
         Assert.True(Strength() > before);
-        Assert.Equal(field, game.NationalMatchStrength(NationalTeams.Germany));
+        Assert.Equal(field, game.National.NationalMatchStrength(NationalTeams.Germany));
     }
 
     /// <summary>Kaderfeld 0x0A „eingesetzt“: neue Kaderspieler nicht eingesetzt; Platz setzen/leeren; Grenze 22.</summary>
@@ -170,10 +170,10 @@ public class NationalLineupTests
         var coach = Nominated(game);
         coach.AutoFormation();
         var forward = coach.Formation[LineupSlot.Forward(0, 0)]!;
-        Assert.Equal(NominationResult.Removed, game.ToggleNomination(forward));
+        Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(forward));
         Assert.False(coach.Formation.Contains(forward));
         Assert.False(coach.IsDressed(forward));
-        game.AutoNominate();
+        game.National.AutoNominate();
         Assert.Equal(0, coach.Formation.Count);
         Assert.Equal(0, coach.DressedCount);
     }
@@ -191,13 +191,13 @@ public class NationalLineupTests
         coach.Tactics.SetAttack(2, ScoreSituation.HighDeficit, 2);
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes).Game!;
-        var copy = loaded.NationalCoach!;
+        var copy = loaded.National.NationalCoach!;
         foreach (var slot in LineupSlot.All)
             Assert.Equal(coach.Formation[slot]?.Id, copy.Formation[slot]?.Id);
         Assert.Equal(coach.Rows.Select(coach.NumberOf), copy.Rows.Select(copy.NumberOf));
         Assert.Equal(TacticMode.Semi, copy.Tactics.AttackMode);
         Assert.Equal(2, copy.Tactics.Attack(2, ScoreSituation.HighDeficit));
-        Assert.Equal(game.NationalMatchStrength(NationalTeams.Germany), loaded.NationalMatchStrength(NationalTeams.Germany));
+        Assert.Equal(game.National.NationalMatchStrength(NationalTeams.Germany), loaded.National.NationalMatchStrength(NationalTeams.Germany));
         Assert.Equal(bytes, SaveGame.Save(loaded));
     }
 
@@ -220,21 +220,21 @@ public class NationalLineupTests
         var account = new ClubAccountProbe(game, game.Managers[0]); // Vereinskonto nur über das Finanzbuch
         for (var change = 0; change <= 4; change++)
         {
-            Assert.Null(game.NationalCoach);
+            Assert.Null(game.National.NationalCoach);
             game.Continue();
-            var coach = game.NationalCoach!;
+            var coach = game.National.NationalCoach!;
             Assert.Equal(0, coach.Formation.Count);
             Assert.Equal(0, coach.DressedCount);
             Dictionary<Player, int>? caps = null;
             if (active)
             {
-                game.AutoNominate();
+                game.National.AutoNominate();
                 coach.AutoFormation();
                 // Die Taktik gehört zum Nationalteam und bleibt über den Saisonwechsel stehen.
                 Assert.Equal(change == 0 ? TacticMode.Auto : TacticMode.Manual, coach.Tactics.EffortMode);
                 coach.Tactics.EffortMode = TacticMode.Auto;
-                game.OnNationalLineupLeft();
-                var auto = game.NationalMatchStrength(NationalTeams.Germany);
+                game.National.OnNationalLineupLeft();
+                var auto = game.National.NationalMatchStrength(NationalTeams.Germany);
                 MakeRoom(coach);
                 Assert.Equal(LineupResult.Assigned,
                     coach.Assign(LineupSlot.Goalkeeper, Weakest(coach, PlayerRole.Goalkeeper)));
@@ -246,14 +246,14 @@ public class NationalLineupTests
                 }
                 coach.Tactics.EffortMode = TacticMode.Manual;
                 coach.Tactics.SetEffort(0, ScoreSituation.Base, 0);
-                game.OnNationalLineupLeft(); // A494: Stärke vor dem Spiel aus den Vereinsfeldern (0x952C beim Verlassen, Datei 0x41506)
-                Assert.NotEqual(auto, game.NationalMatchStrength(NationalTeams.Germany));
+                game.National.OnNationalLineupLeft(); // A494: Stärke vor dem Spiel aus den Vereinsfeldern (0x952C beim Verlassen, Datei 0x41506)
+                Assert.NotEqual(auto, game.National.NationalMatchStrength(NationalTeams.Germany));
                 caps = coach.Rows.ToDictionary(p => p, p => p.Caps);
             }
             while (game.Phase == SeasonPhase.Running)
                 game.Continue();
 
-            Assert.Same(coach, game.NationalCoach);
+            Assert.Same(coach, game.National.NationalCoach);
             if (caps is not null)
             {
                 // [ORIGINAL] Datei 0x8676–0x8737: Jeder WM-Termin zählt für alle Plätze des Satzes 5, auch ohne Aufstellung.
@@ -267,7 +267,7 @@ public class NationalLineupTests
                 Assert.Equal(16, formation.Count);
                 Assert.Equal(formation.Count(p => p.Available), coach.Lineup().Players.Count());
             }
-            Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
+            Assert.Equal(game.National.NationalAccount, game.National.NationalBookings.Sum(b => b.Amount));
             account.SeasonEnd();
             if (change < 4)
             {

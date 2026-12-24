@@ -136,7 +136,7 @@ public static class SponsorRating
         var tier = (int)finance.CostLeague;
         var random = randomSource ?? game.OriginalRandom;
 
-        var p = game.CurrentParticipation(club.Index);
+        var p = game.Finances.CurrentParticipation(club.Index);
         var s = CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound);
         // [ORIGINAL] Die Faktoren 32, 47 und 12 holt das Original mit random(32, 32) (Datei 0x3F8F3), random(47, 47) (0x3F909) und
         // random(12, 12) (0x3F996); jeder zieht einen Zug, auch ohne Pokalrunde (Mitschnitt FILE52 Tag 1–8: je Aufruf alle drei).
@@ -144,7 +144,7 @@ public static class SponsorRating
         SquadSetup.Between(random, 47, 47);
 
         // [ORIGINAL] 0x3F928–0x3F98E: Ø-Platz aus dem Platzverlauf der laufenden Saison (A036).
-        s += 12L * (11 - game.SponsorAverageRank(club));
+        s += 12L * (11 - game.Finances.SponsorAverageRank(club));
         SquadSetup.Between(random, 12, 12);
 
         var players = club.Players.ToList();
@@ -165,7 +165,7 @@ public static class SponsorRating
 /// <summary>Teilnahme eines Vereins an den laufenden Wettbewerben, wie sie die Werbebewertung abfragt.</summary>
 public readonly record struct CompetitionParticipation(bool Championship, bool Cup, int CupRound, bool Europe, int EuropeRound);
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// „Verein ist gerade im Wettbewerb“ für die Werbebewertung. [ORIGINAL] 0x110:0x61 (Datei 0x44A48) mit Flag 1:
@@ -193,16 +193,16 @@ public sealed partial class GameState
     /// </summary>
     public CompetitionParticipation CurrentParticipation(int club)
     {
-        var championship = Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
-            || RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club))
+        var championship = _game.Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
+            || _game.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club))
             || IsChampionshipRemnant(club); // Vergleichsschalter, im Spiel aus
 
-        var cupRound = DebCup?.Rounds.Count ?? 0;
-        var inCup = cupRound > 0 && DebCup!.Rounds[^1].Any(t => t.Involves(club));
+        var cupRound = _game.Cups.DebCup?.Rounds.Count ?? 0;
+        var inCup = cupRound > 0 && _game.Cups.DebCup!.Rounds[^1].Any(t => t.Involves(club));
 
-        var europe = EuropeanCup;
+        var europe = _game.Cups.EuropeanCup;
         var europeDates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).ToList();
-        var europeRound = europe is null ? 0 : europeDates.Count(d => d < Day);
+        var europeRound = europe is null ? 0 : europeDates.Count(d => d < _game.Day);
         var inEurope = europe is not null && europeRound < europeDates.Count // [ORIGINAL] A421: nach dem letzten Termin kein Treffer
             && (europe.FinalRound is { } final ? final.Contains(club) : europe.Groups.Any(g => g.Contains(club)));
 
@@ -229,8 +229,8 @@ public sealed partial class GameState
     }
 
     private bool IsChampionshipRemnant(int club) =>
-        s_championshipRemnant.Value is { } managers && Phase == SeasonPhase.Running && Playoffs is null && Season > FirstSeason
-        && managers.Any(m => m < Managers.Count && Managers[m].ClubIndex == club);
+        s_championshipRemnant.Value is { } managers && _game.Phase == SeasonPhase.Running && _game.Playoffs is null && _game.Season > GameState.FirstSeason
+        && managers.Any(m => m < _game.Managers.Count && _game.Managers[m].ClubIndex == club);
 
     /// <summary>Ende des Bereichs aus <see cref="ChampionshipRemnant"/>.</summary>
     public readonly struct ChampionshipRemnantScope : IDisposable
@@ -248,10 +248,10 @@ public sealed partial class Club
 {
     /// <summary>
     /// Platzverlauf der Liga ([ORIGINAL] DGROUP 0x828B + 0x50 · Verein, 22 Byte = 44 Halbbytes, 0 = Platz 1; Feld i =
-    /// Platz nach Spieltag i + 1). Geschrieben nach jedem Ligaspieltag (<see cref="GameState.RecordRankSlots"/>), geleert
+    /// Platz nach Spieltag i + 1). Geschrieben nach jedem Ligaspieltag (<see cref="FinanceModule.RecordRankSlots"/>), geleert
     /// nur beim Spielstart; die Werte der Vorsaison bleiben stehen, bis der Spieltag sie überschreibt.
     /// </summary>
-    private readonly int[] _rankSlots = new int[GameState.RankSlotCount];
+    private readonly int[] _rankSlots = new int[FinanceModule.RankSlotCount];
 
     /// <summary>Gespeichertes Platzfeld (0 = Platz 1).</summary>
     public int StoredRankSlot(int slot) => _rankSlots[slot];
@@ -273,14 +273,14 @@ public sealed partial class Club
     internal void StoreTableRank(int place) => _tableRank = place;
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>[ORIGINAL] Platzfelder je Verein: 22 Byte ab DGROUP 0x828B (Datei 0x436DD leert 0x16 Byte je Satz).</summary>
     public const int RankSlotCount = 44;
 
     /// <summary>
     /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen. Kleiner als
-    /// <see cref="PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
+    /// <see cref="CompetitionModule.PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
     /// </summary>
     public int RankSlotsRecorded { get; internal set; }
 
@@ -289,11 +289,11 @@ public sealed partial class GameState
     /// zählen nur ihre eigenen Spieltage).
     /// </summary>
     public int LeagueMatchDayCounter(League league) =>
-        Math.Min(PlayedMatchDays, Schedules.TryGetValue(league, out var days) ? days.Count : 0) + 1;
+        Math.Min(_game.Cups.PlayedMatchDays, _game.Cups.Schedules.TryGetValue(league, out var days) ? days.Count : 0) + 1;
 
     /// <summary>
     /// Platzfeld i eines Vereins ([ORIGINAL] 0x43BED; 0 = Platz 1). Felder gespielter Spieltage der laufenden Saison
-    /// aus der Tabelle (wie <see cref="RankHistory"/>), übrige aus dem gespeicherten Verlauf (Vorsaison bzw. 0).
+    /// aus der Tabelle (wie <see cref="GameState.RankHistory"/>), übrige aus dem gespeicherten Verlauf (Vorsaison bzw. 0).
     /// Feld 44 und 45 liegen im Original hinter dem Verlauf im unteren Byte der Strafminuten (DGROUP 0x82A1, Halbbyte
     /// unten bzw. oben; <see cref="Club.LeaguePenaltyMinutes"/>); gelesen wird Feld 44 nach dem 44. Spieltag (N = 45).
     /// [APPROX] Felder ab 46 kommen im Remake nicht vor (höchstens 44 Ligaspieltage) und zählen als 0.
@@ -301,7 +301,7 @@ public sealed partial class GameState
     public int RankSlot(Club club, int slot)
     {
         if (club.League is { } league && slot < LeagueMatchDayCounter(league) - 1 && slot < RankSlotCount)
-            return LeagueTable.Compute(this, league, TableView.Gesamt, slot + 1).First(r => r.Club.Index == club.Index).Rank - 1;
+            return LeagueTable.Compute(_game, league, TableView.Gesamt, slot + 1).First(r => r.Club.Index == club.Index).Rank - 1;
         return slot switch
         {
             < RankSlotCount => club.StoredRankSlot(slot),
@@ -329,18 +329,18 @@ public sealed partial class GameState
     /// </summary>
     public void RecordRankSlots()
     {
-        if (RankSlotsRecorded > PlayedMatchDays)
+        if (RankSlotsRecorded > _game.Cups.PlayedMatchDays)
             RankSlotsRecorded = 0;
-        foreach (var (league, days) in Schedules.OrderBy(s => s.Key))
+        foreach (var (league, days) in _game.Cups.Schedules.OrderBy(s => s.Key))
         {
-            var last = Math.Min(Math.Min(PlayedMatchDays, days.Count), RankSlotCount);
+            var last = Math.Min(Math.Min(_game.Cups.PlayedMatchDays, days.Count), RankSlotCount);
             for (var md = RankSlotsRecorded + 1; md <= last; md++)
-                foreach (var row in LeagueTable.Compute(this, league, TableView.Gesamt, md))
+                foreach (var row in LeagueTable.Compute(_game, league, TableView.Gesamt, md))
                 {
                     row.Club.StoreRankSlot(md - 1, row.Rank - 1);
                     row.Club.StoreTableRank(row.Rank - 1); // A046: DGROUP 0x8288, derselbe Schreiber (Datei 0x51115)
                 }
         }
-        RankSlotsRecorded = PlayedMatchDays;
+        RankSlotsRecorded = _game.Cups.PlayedMatchDays;
     }
 }

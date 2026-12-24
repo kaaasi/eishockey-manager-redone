@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests.Random;
 /// <summary>
 /// Verlauf über den Saisonwechsel gegen den Mitschnitt des Originals (Referenz-Repo
 /// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>, FILE84 16.04. → 10.09.1994, zwei Manager)
-/// mit dem Vergleichsschalter „Börsentag je Manager“ (<see cref="GameState.StockDayPerManager"/>).
+/// mit dem Vergleichsschalter „Börsentag je Manager“ (<see cref="FinanceModule.StockDayPerManager"/>).
 /// </summary>
 public sealed class VerlaufFile84ZuegeTests
 {
@@ -27,7 +27,7 @@ public sealed class VerlaufFile84ZuegeTests
     public void Tag1_MitSchalter_RandFolgeBisZurSaisonschleife()
     {
         var original = BoersentagJeManagerTests.OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", first: 750);
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
@@ -56,7 +56,7 @@ public sealed class VerlaufFile84ZuegeTests
     /// Zug von Manager 0 die Rückkehr vom Markt mit fünf Zügen 0x42E54/0x4907A, je Zug random(37, 42) Datei 0x27897), neue Namen 0x5ACA0
     /// ohne Zug für den Spielplan davor, Sommerpause, Auslosungen, Umverteilung 0x07C7E, Bestenliste mit Werbebewertung je Eintrag,
     /// Tag 0, Listenwechsel-Wurf und der eine Zug 0x44E3F des ersten Menüs. Alle 15.838 rand- und 2.425 lrandom-Züge gleich in
-    /// Grenzen und Ergebnis. Der Vergleichsschalter <see cref="GameState.ChampionshipRemnant"/> rechnet für Manager 1
+    /// Grenzen und Ergebnis. Der Vergleichsschalter <see cref="FinanceModule.ChampionshipRemnant"/> rechnet für Manager 1
     /// (ES WEIßWASSER) den Fehler des Originals in der Werbebewertung nach, den das Spiel korrigiert.
     /// Vorher rot: Abweichung an rand-Zug 2.791 (Jugend von Manager 1 vor der Poolschleife von Manager 0).
     /// </summary>
@@ -64,9 +64,9 @@ public sealed class VerlaufFile84ZuegeTests
     public void Tag1_GanzerSaisonwechsel_AlleZuegeGleich()
     {
         var original = BoersentagJeManagerTests.OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", first: 750);
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
-        using var remnant = GameState.ChampionshipRemnant(1);
+        using var remnant = FinanceModule.ChampionshipRemnant(1);
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

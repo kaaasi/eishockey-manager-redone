@@ -28,10 +28,10 @@ public class InfoBarTextsTests
         Assert.Equal(InfoBarTexts.NoMeetings, InfoBarTexts.MeetingsText(game, o, assets.Mini));
         Assert.Equal("", InfoBarTexts.MeetingsText(game, null, assets.Mini));
 
-        game.RecordMeeting(own, o, 8, 4);
-        game.RecordMeeting(o, own, 0, 5);
-        game.RecordMeeting(own, o, 4, 0);
-        game.RecordMeeting(o, own, 0, 5);
+        game.Cups.RecordMeeting(own, o, 8, 4);
+        game.Cups.RecordMeeting(o, own, 0, 5);
+        game.Cups.RecordMeeting(own, o, 4, 0);
+        game.Cups.RecordMeeting(o, own, 0, 5);
 
         // folge06_00459: „A 5:0,A 5:0,H 4:0,H 8:4“ steht vollständig in der Leiste (≤ 85 Pixel).
         Assert.Equal("A 5:0,A 5:0,H 4:0,H 8:4", InfoBarTexts.MeetingsText(game, o, assets.Mini));
@@ -42,10 +42,10 @@ public class InfoBarTextsTests
     {
         var (game, o, assets) = Start();
         var own = game.ActiveManager.ClubIndex;
-        game.RecordMeeting(own, o, 5, 10);
-        game.RecordMeeting(o, own, 7, 2);
-        game.RecordMeeting(own, o, 2, 7);
-        game.RecordMeeting(o, own, 7, 2);
+        game.Cups.RecordMeeting(own, o, 5, 10);
+        game.Cups.RecordMeeting(o, own, 7, 2);
+        game.Cups.RecordMeeting(own, o, 2, 7);
+        game.Cups.RecordMeeting(o, own, 7, 2);
 
         // Vier Einträge wären zu breit; folge12_00800 zeigt genau drei: „A 2:7,H 2:7,H 5:10“.
         Assert.True(assets.Mini.Measure("A 2:7,A 2:7,H 2:7,H 5:10") > InfoBarTexts.MaxMeetingsWidth);

@@ -376,13 +376,13 @@ public sealed class MainMenuScreen : Screen
             // 0x4466D), den Text nicht bei Gegner 0xFE (Datei 0x44A0F).
             RankCurve.DrawAxes(s);
         }
-        else if (game.NationalCoachMenu)
+        else if (game.National.NationalCoachMenu)
         {
             // [ORIGINAL] B18/A302: Die Tabellenkurve 0x445E0 zeichnet nichts, sobald einer der beiden ein Land ist (Index ≥ DGROUP
             // 0x6AD); die Infoleiste übergibt beim Bundestrainer das Land 52 → leeres Feld, auch ohne Achsen
             // (docs/archiv/analyse/re-abweichungen.md B18, b18_hauptmenue_aufbau.py).
         }
-        else if (game.PlayedMatchDays == 0)
+        else if (game.Cups.PlayedMatchDays == 0)
         {
             RankCurve.DrawAxes(s);
             s.Text(mini, 5, 35, "Vor dem ersten Spieltag.", Colors.White);

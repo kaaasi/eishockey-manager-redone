@@ -72,8 +72,8 @@ public class FinanzuebersichtBuchungTests
                 // Core/Finanzen/StadiumStatistics.cs (SettleMatchGate, intern): Book(Strafen, −ShortHandedPenalty). Hier nur über Book (Kategorie
                 // und Betrag stehen im Test); den echten Pfad und die Kategorie prüft
                 // HeimspielStatistikTests.ShortHanded_AtHome_PaysPenalty_… (Book.Current(Strafen)) in Core.Tests.
-                game.Book(me, FinanceCategory.Strafen, -GameState.ShortHandedPenalty);
-                return (FinanceCategory.Strafen, -GameState.ShortHandedPenalty);
+                game.Book(me, FinanceCategory.Strafen, -FinanceModule.ShortHandedPenalty);
+                return (FinanceCategory.Strafen, -FinanceModule.ShortHandedPenalty);
             case "A207":
             {
                 var p = club.Players[0];
@@ -83,15 +83,15 @@ public class FinanzuebersichtBuchungTests
             case "A511":
             {
                 var level = game.Finance(me).Stadium.Level(StadiumFeature.Gastronomie);
-                var quote = game.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1);
+                var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1);
                 Assert.NotNull(quote);
-                Assert.True(game.AnswerConstruction(me, quote, accept: true));
+                Assert.True(game.Finances.AnswerConstruction(me, quote, accept: true));
                 return (FinanceCategory.Bau, -quote.DiscountedCost);
             }
             case "A513":
             {
-                var price = game.TalentSearchPrice(me);
-                Assert.Equal(TalentSearchStart.Started, game.StartTalentSearch(me));
+                var price = game.Finances.TalentSearchPrice(me);
+                Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
                 return (FinanceCategory.Talentsuche, -price);
             }
             case "A703":

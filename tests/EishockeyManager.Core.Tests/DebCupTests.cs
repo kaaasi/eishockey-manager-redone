@@ -58,7 +58,7 @@ public class DebCupTests
     {
         // Ein Bundesligist, ein Zweitligist und ein Oberligist als Manager
         var game = Create(seed, true, 3, 17, 33);
-        var cup = game.DebCup!;
+        var cup = game.Cups.DebCup!;
 
         var participants = cup.Participants;
         Assert.Equal(DebCup.Teams, participants.Count);
@@ -81,7 +81,7 @@ public class DebCupTests
         {
             var game = Create(seed, true, 30);
             PlayToSeasonEnd(game);
-            foreach (var tie in game.DebCup!.Rounds.SelectMany(r => r))
+            foreach (var tie in game.Cups.DebCup!.Rounds.SelectMany(r => r))
             {
                 var first = CupClass.Of(game.Clubs[tie.First]);
                 var second = CupClass.Of(game.Clubs[tie.Second]);
@@ -105,7 +105,7 @@ public class DebCupTests
         {
             var game = Create(seed, true, 5);
             PlayToSeasonEnd(game);
-            var cup = game.DebCup!;
+            var cup = game.Cups.DebCup!;
             Assert.Equal(DebCup.RoundCount, cup.Rounds.Count);
             Assert.Equal([16, 8, 4, 2, 1], cup.Rounds.Select(r => r.Count));
             for (var r = 0; r < cup.Rounds.Count; r++)
@@ -150,7 +150,7 @@ public class DebCupTests
                 if (g.Phase == SeasonPhase.Running && SeasonCalendar.Events(g.CurrentDay).HasFlag(DayEvents.DebCup))
                     stops.Add(g.CurrentDay);
             });
-            var ownGames = game.DebCup!.Matches.Where(m => m.Involves(20)).Select(m => m.Day).ToList();
+            var ownGames = game.Cups.DebCup!.Matches.Where(m => m.Involves(20)).Select(m => m.Day).ToList();
             Assert.Equal(ownGames, stops);
         }
     }
@@ -159,7 +159,7 @@ public class DebCupTests
     public void DebCupDisabled_NoCupGamesNoTitle()
     {
         var game = Create(4, false, 2);
-        Assert.Null(game.DebCup);
+        Assert.Null(game.Cups.DebCup);
         Assert.DoesNotContain(game.Competitions, c => c.Kind == Competition.DebCup);
         PlayToSeasonEnd(game);
         Assert.False(game.History[^1].Titles.ContainsKey(Title.CupWinner));
@@ -180,13 +180,13 @@ public class DebCupTests
         {
             TestSeason.PlayMatchDay(with);
             TestSeason.PlayMatchDay(without);
-            if (with.CupMatches.Any(m => m.Involves(club)) || without.CupMatches.Any(m => m.Involves(club)))
+            if (with.Cups.CupMatches.Any(m => m.Involves(club)) || without.Cups.CupMatches.Any(m => m.Involves(club)))
                 break;
-            Assert.Equal(without.Results, with.Results);
-            compared = with.Results.Count;
+            Assert.Equal(without.Cups.Results, with.Cups.Results);
+            compared = with.Cups.Results.Count;
         }
         Assert.True(compared > 0);
-        Assert.NotEmpty(with.CupMatches);
+        Assert.NotEmpty(with.Cups.CupMatches);
     }
 
     /// <summary>
@@ -236,7 +236,7 @@ public class DebCupTests
                 var manager = game.Managers[i];
                 var club = manager.ClubIndex;
                 var homeGames = HomeGameDays(game, club);
-                var cup = game.DebCup!.Matches.Count(m => m.Home == club);
+                var cup = game.Cups.DebCup!.Matches.Count(m => m.Home == club);
                 cupHomeGames[i] += cup;
                 settledGames[i] = homeGames.Count;
                 var capacity = game.Finance(manager).Stadium.Capacity;
@@ -252,7 +252,7 @@ public class DebCupTests
             var activeSum = game.Finance(active).Book.Current(FinanceCategory.Eintritt);
             Assert.InRange(activeSum, (long)settledGames[1] * activeCapacity * 5, (long)settledGames[1] * activeCapacity * 11);
 
-            var cupSeason = game.DebCup!;
+            var cupSeason = game.Cups.DebCup!;
             Assert.NotNull(cupSeason.Winner);
             Assert.Equal(cupSeason.Winner, game.History[^1].Titles[Title.CupWinner]);
             Assert.All(cupSeason.Participants, c => Assert.NotNull(game.Clubs[c].League));
@@ -264,10 +264,10 @@ public class DebCupTests
             {
                 game.StartNextSeason();
                 // neue Saison: neue Auslosung mit den Ligen nach Auf- und Abstieg, Vorjahr vergessen
-                Assert.Single(game.DebCup!.Rounds);
-                Assert.Null(game.DebCup.Winner);
-                Assert.Empty(game.DebCup.Matches);
-                Assert.All(game.DebCup.Participants, c => Assert.NotNull(game.Clubs[c].League));
+                Assert.Single(game.Cups.DebCup!.Rounds);
+                Assert.Null(game.Cups.DebCup.Winner);
+                Assert.Empty(game.Cups.DebCup.Matches);
+                Assert.All(game.Cups.DebCup.Participants, c => Assert.NotNull(game.Clubs[c].League));
             }
         }
         Assert.Equal(5, game.History.Count);
@@ -305,15 +305,15 @@ public class DebCupTests
                 Assert.Equal(expected, game.Finance(manager).Book.Current(FinanceCategory.Eintritt));
                 price = price % 9 + 4;
             }
-            found += game.DebCup!.Matches.Count(m => m.Home == club);
+            found += game.Cups.DebCup!.Matches.Count(m => m.Home == club);
         }
         Assert.True(found > 0, "Kein Pokal-Heimspiel – Test prüft nichts");
     }
 
     private static List<int> HomeGameDays(GameState game, int club) =>
-        game.Results.Where(r => r.Home == club).Select(r => game.MatchDayDates[r.MatchDay - 1])
+        game.Cups.Results.Where(r => r.Home == club).Select(r => game.MatchDayDates[r.MatchDay - 1])
             .Concat(game.PlayoffResults.Where(r => r.Home == club).Select(r => r.Day))
             .Concat(game.RelegationGroups.SelectMany(g => g.Results).Where(r => r.Home == club).Select(r => -r.MatchDay))
-            .Concat(game.DebCup?.Matches.Where(m => m.Home == club).Select(m => m.Day) ?? [])
+            .Concat(game.Cups.DebCup?.Matches.Where(m => m.Home == club).Select(m => m.Day) ?? [])
             .ToList();
 }

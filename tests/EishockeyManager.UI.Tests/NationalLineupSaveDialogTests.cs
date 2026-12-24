@@ -37,9 +37,9 @@ public class NationalLineupSaveDialogTests : IDisposable
         d.Press(Key.Enter);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
-        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.Mode);
+        Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.National.Mode);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
-        Assert.NotNull(d.Host.View.Game.NationalCoach);
+        Assert.NotNull(d.Host.View.Game.National.NationalCoach);
         return d;
     }
 
@@ -52,8 +52,8 @@ public class NationalLineupSaveDialogTests : IDisposable
     {
         var d = StartWorldOnly();
         var game = d.Host.View.Game;
-        var coach = game.NationalCoach!;
-        game.AutoNominate(); // WM-Kader wie mit „A“ im Bildschirm „Spieler in WM-Kader“
+        var coach = game.National.NationalCoach!;
+        game.National.AutoNominate(); // WM-Kader wie mit „A“ im Bildschirm „Spieler in WM-Kader“
         Assert.NotEmpty(coach.Squad);
         var keeper = coach.Squad.Select(m => m.Player).First(p => p.InjuredGames == 0 && p.SuspendedGames == 0);
         var slot = new LineupSlot(0, keeper.Role, 0);
@@ -66,7 +66,7 @@ public class NationalLineupSaveDialogTests : IDisposable
         Assert.False(coach.AutoLineupEnabled);
         Assert.Same(keeper, coach.Formation[slot]);
         coach.Tactics.AttackMode = TacticMode.Semi;
-        var strength = game.NationalMatchStrength(NationalTeams.Germany);
+        var strength = game.National.NationalMatchStrength(NationalTeams.Germany);
         var saved = Convert.ToBase64String(SaveGame.Save(game));
 
         d.OpenTile("Sichern");
@@ -81,17 +81,17 @@ public class NationalLineupSaveDialogTests : IDisposable
         var loaded = d.Host.View.Game;
         // Das Laden selbst ändert nur die Sicherung des Schalters „WM-Spiele“ (Datei 0x5541F), nicht das Nationalkonto.
         var expected = SaveGame.Load(Convert.FromBase64String(saved)).Game!;
-        Assert.Equal(expected.NationalAccount, loaded.NationalAccount);
-        expected.ReappointNationalCoachAfterLoad();
+        Assert.Equal(expected.National.NationalAccount, loaded.National.NationalAccount);
+        expected.National.ReappointNationalCoachAfterLoad();
         Assert.Equal(Convert.ToBase64String(SaveGame.Save(expected)), Convert.ToBase64String(SaveGame.Save(loaded)));
-        Assert.Same(loaded.NationalCoach!.Formation[slot],
-            loaded.NationalCoach.Squad.Select(m => m.Player).Single(p => p.Id == keeper.Id));
-        Assert.Equal(TacticMode.Semi, loaded.NationalCoach.Tactics.AttackMode);
-        Assert.Equal(strength, loaded.NationalMatchStrength(NationalTeams.Germany));
+        Assert.Same(loaded.National.NationalCoach!.Formation[slot],
+            loaded.National.NationalCoach.Squad.Select(m => m.Player).Single(p => p.Id == keeper.Id));
+        Assert.Equal(TacticMode.Semi, loaded.National.NationalCoach.Tactics.AttackMode);
+        Assert.Equal(strength, loaded.National.NationalMatchStrength(NationalTeams.Germany));
 
         // Das Verlassen schreibt ohne Bedingung (0x952C Datei 0x41513, 0x48E62 Datei 0x48E19) – die Kern-Ereignisse
         // vorab, damit hier nur Öffnen und Laden geprüft werden (beide Ereignisse ändern beim zweiten Aufruf nichts).
-        loaded.OnNationalLineupLeft();
+        loaded.National.OnNationalLineupLeft();
         loaded.Squads.OnNationalTacticsLeft();
         var before = StateFingerprint.Of(loaded);
         foreach (var tile in new[] { "Aufstellung", "Taktik" })

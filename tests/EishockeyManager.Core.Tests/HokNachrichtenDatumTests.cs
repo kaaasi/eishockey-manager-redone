@@ -36,7 +36,7 @@ public sealed class HokNachrichtenDatumTests
                 && !Path.GetRelativePath(folder, f).Contains("remake-", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)
             .Select(f => (File: Path.GetRelativePath(folder, f), Save: OriginalSaveGame.Read(File.ReadAllBytes(f))))
-            .Select(x => (x.File, x.Save, Enumerable.Range(0, GameState.MessageCapacity)
+            .Select(x => (x.File, x.Save, Enumerable.Range(0, FinanceModule.MessageCapacity)
                 .Where(k => x.Save.Block("D294")[k * RecordLength] != 0).ToList()))
             .Where(x => x.Item3.Count > 0)
             .ToList();
@@ -56,7 +56,7 @@ public sealed class HokNachrichtenDatumTests
         foreach (var (file, save, slots) in saves)
         {
             var game = Import(save);
-            var shown = game.Managers.SelectMany(m => game.Inbox(m))
+            var shown = game.Managers.SelectMany(m => game.Finances.Inbox(m))
                 .Select(m => string.Join("^", m.Lines.Prepend(SeasonCalendar.FormatShort(m.DateDay, m.Season)))).Order().ToList();
             var stored = slots.Select(k => GameText.Decode(Text(save.Block("D294"), k)).TrimEnd('^')).Order().ToList();
             if (!stored.SequenceEqual(shown))
@@ -79,7 +79,7 @@ public sealed class HokNachrichtenDatumTests
             var game = Import(save);
             residue.SetValue(game, null);
             var block = Export(game).Block("D294");
-            var written = Enumerable.Range(0, GameState.MessageCapacity).Where(k => block[k * RecordLength] != 0)
+            var written = Enumerable.Range(0, FinanceModule.MessageCapacity).Where(k => block[k * RecordLength] != 0)
                 .Select(k => Record(block, k)).Order().ToList();
             var stored = slots.Select(k => Record(save.Block("D294"), k)).Order().ToList();
             if (!stored.SequenceEqual(written))
@@ -98,17 +98,17 @@ public sealed class HokNachrichtenDatumTests
         var game = Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE05.HOK"))));
         typeof(GameState).GetField("_messageResidue", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, null);
         var me = game.Managers[0];
-        Assert.Empty(game.Inbox(me));
+        Assert.Empty(game.Finances.Inbox(me));
         for (var i = 0; i < 12; i++)
-            Assert.NotNull(game.Notify(me, $"Meldung {i}", "Größe: überprüft."));
-        Assert.True(game.Inbox(me).Select(m => m.DateBack).Distinct().Count() > 1, "alle Datumswürfe gleich – Saat wechseln");
+            Assert.NotNull(game.Finances.Notify(me, $"Meldung {i}", "Größe: überprüft."));
+        Assert.True(game.Finances.Inbox(me).Select(m => m.DateBack).Distinct().Count() > 1, "alle Datumswürfe gleich – Saat wechseln");
 
         var exported = Export(game);
-        var first = game.Inbox(me)[0];
+        var first = game.Finances.Inbox(me)[0];
         Assert.Equal($"{SeasonCalendar.FormatShort(first.DateDay, first.Season)}^Meldung 0^Größe: überprüft.^",
             GameText.Decode(Text(exported.Block("D294"), 0)));
         var again = Import(exported);
-        Assert.Equal(game.Inbox(me).Select(Print).Order(), again.Inbox(again.Managers[0]).Select(Print).Order());
+        Assert.Equal(game.Finances.Inbox(me).Select(Print).Order(), again.Finances.Inbox(again.Managers[0]).Select(Print).Order());
 
         static string Print(Message m) => $"{m.Season}/{m.Day}/{m.DateBack}: {string.Join("^", m.Lines)}";
     }
@@ -122,7 +122,7 @@ public sealed class HokNachrichtenDatumTests
     public void Import_AfterSeasonChange_OrdersByKeyOnly()
     {
         var game = Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG02.HOK"))));
-        var inbox = game.Inbox(game.Managers[0]);
+        var inbox = game.Finances.Inbox(game.Managers[0]);
         Assert.Equal([3, 3, 3, 209, 216], inbox.Select(m => m.Day));
         Assert.Equal([1994, 1994, 1994, 1993, 1993], inbox.Select(m => m.Season));
     }

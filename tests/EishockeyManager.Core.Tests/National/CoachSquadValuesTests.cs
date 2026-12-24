@@ -13,8 +13,8 @@ public class CoachSquadValuesTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        return (game, game.NationalCoach!);
+        game.National.AutoNominate();
+        return (game, game.National.NationalCoach!);
     }
 
     private static Player First(NationalCoach coach, PlayerRole role, int skip = 0) =>
@@ -48,7 +48,7 @@ public class CoachSquadValuesTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        var forwards = game.NationalCandidates().Select(c => c.Player).Where(p => p.Role == PlayerRole.Forward).ToList();
+        var forwards = game.National.NationalCandidates().Select(c => c.Player).Where(p => p.Role == PlayerRole.Forward).ToList();
         // A487: Gleichstand in der Folge der Kandidatenliste (Poolfolge, Datei 0x3CC01) statt nach der ID;
         // der Kader führt eigene Kaderplätze (A412), verglichen wird über den Spieler im Verein/Pool.
         var (early, late) = forwards.SelectMany((a, i) => forwards.Skip(i + 1).Select(b => (a, b)))
@@ -59,12 +59,12 @@ public class CoachSquadValuesTests
             p.PoolForm = null;
         }
 
-        game.AutoNominate();
-        var rows = game.NationalCoach!.Rows.Where(p => p.Role == PlayerRole.Forward).Select(game.NationalCoach.SourceOf).ToList();
+        game.National.AutoNominate();
+        var rows = game.National.NationalCoach!.Rows.Where(p => p.Role == PlayerRole.Forward).Select(game.National.NationalCoach.SourceOf).ToList();
         Assert.Equal([early, late], rows.Take(2));
         // [ORIGINAL] Plätze 0–2 Torhüter, 3–12 Verteidiger, 13–28 Stürmer (FILE18, Satz 5).
         Assert.Equal(Enumerable.Repeat(PlayerRole.Goalkeeper, 3).Concat(Enumerable.Repeat(PlayerRole.Defender, 10))
-            .Concat(Enumerable.Repeat(PlayerRole.Forward, 16)), game.NationalCoach.Squad.Select(m => m.Player.Role));
+            .Concat(Enumerable.Repeat(PlayerRole.Forward, 16)), game.National.NationalCoach.Squad.Select(m => m.Player.Role));
     }
 
     // ---- A009 ----------------------------------------------------------------------------------------------------
@@ -78,15 +78,15 @@ public class CoachSquadValuesTests
     {
         var (game, coach) = Coach();
         coach.AutoFormation();
-        var before = game.NationalRatings(NationalTeams.Germany);
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(52, home: true));
-        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+        var before = game.National.NationalRatings(NationalTeams.Germany);
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(52, home: true));
+        Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany));
 
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         var (d, a, _) = MatchEngine.LineupTeamValues(coach.Formation);
-        var (defense, attack, _) = game.NationalTeamValues(NationalTeams.Germany);
+        var (defense, attack, _) = game.National.NationalTeamValues(NationalTeams.Germany);
         Assert.Equal((d, a), (defense, attack));
-        Assert.NotEqual(before, game.NationalRatings(NationalTeams.Germany));
+        Assert.NotEqual(before, game.National.NationalRatings(NationalTeams.Germany));
     }
 
     /// <summary>
@@ -105,11 +105,11 @@ public class CoachSquadValuesTests
         jooris.Form = 57;
         Assert.Equal(LineupResult.Assigned, coach.Assign(LineupSlot.Forward(0, 0), jooris));
 
-        game.OnNationalLineupLeft();
-        var (defense, attack, _) = game.NationalTeamValues(NationalTeams.Germany);
+        game.National.OnNationalLineupLeft();
+        var (defense, attack, _) = game.National.NationalTeamValues(NationalTeams.Germany);
         Assert.Equal((0, 0, 0, 9, 10, 6),
             (defense.Condition, defense.Technique, defense.Form, attack.Condition, attack.Technique, attack.Form));
-        Assert.Equal((0, 0, 9, 10), game.NationalRatings(NationalTeams.Germany)); // (KA, TA, KS, TS)
+        Assert.Equal((0, 0, 9, 10), game.National.NationalRatings(NationalTeams.Germany)); // (KA, TA, KS, TS)
         var club = game.Clubs[NationalTeams.Germany];
         Assert.Equal((0, 6), (club.TeamValues!.Value.DefenseForm, club.TeamValues.Value.AttackForm));
         var row = StrengthTable.Compute(game, [club], StrengthView.Sturm).Single();
@@ -125,13 +125,13 @@ public class CoachSquadValuesTests
     {
         var (game, coach) = Coach();
         coach.AutoFormation();
-        game.OnNationalLineupLeft();
-        var computed = game.NationalTeamValues(NationalTeams.Germany);
+        game.National.OnNationalLineupLeft();
+        var computed = game.National.NationalTeamValues(NationalTeams.Germany);
 
         // Aufstellung ändern, ohne den Bildschirm zu verlassen: die Werte bleiben.
         coach.ClearSlot(LineupSlot.Forward(0, 0));
         coach.ClearSlot(LineupSlot.Forward(0, 1));
-        Assert.Equal(computed, game.NationalTeamValues(NationalTeams.Germany));
+        Assert.Equal(computed, game.National.NationalTeamValues(NationalTeams.Germany));
         var expected = MatchEngine.LineupTeamValues(coach.Formation);
         Assert.NotEqual(computed.Attack, expected.Attack);
 
@@ -140,7 +140,7 @@ public class CoachSquadValuesTests
         game.Continue();
         Assert.True(game.CurrentDay > day);
         // Zwei Stürmer weniger in Reihe 1: Kondition des Sturms sinkt (genau: siehe A009_SingleForward_GivesFile20Values).
-        Assert.True(game.NationalRatings(NationalTeams.Germany).ConditionAttack < computed.Attack.Condition);
+        Assert.True(game.National.NationalRatings(NationalTeams.Germany).ConditionAttack < computed.Attack.Condition);
     }
 
     // ---- A010 ----------------------------------------------------------------------------------------------------

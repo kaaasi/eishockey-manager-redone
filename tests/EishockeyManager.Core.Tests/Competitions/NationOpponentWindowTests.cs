@@ -63,12 +63,12 @@ public class NationOpponentWindowTests
     public void HeadToHead_NationListIsAFifoOfTen()
     {
         // Früher über den Nur-Test-Mantel TeamRecords.EnterHeadToHead (K18); jetzt der Schreiber selbst.
-        var list = Enumerable.Repeat(GameState.HeadToHeadEmpty, 10).ToArray();
+        var list = Enumerable.Repeat(NationalModule.HeadToHeadEmpty, 10).ToArray();
         for (var n = 1; n <= 12; n++)
             MeetingHistory.RecordAt(list, 0, nation: true, side: 1, goalsFor: n % 16, goalsAgainst: 0);
         // Spiele 3 … 12 in der Reihenfolge 0, 2, 4, 6, 8, 1, 3, 5, 7, 9
         Assert.Equal([3, 8, 4, 9, 5, 10, 6, 11, 7, 12], list);
-        var fresh = Enumerable.Repeat(GameState.HeadToHeadEmpty, 10).ToArray();
+        var fresh = Enumerable.Repeat(NationalModule.HeadToHeadEmpty, 10).ToArray();
         MeetingHistory.RecordAt(fresh, 0, nation: true, side: 1, goalsFor: 3, goalsAgainst: 5);
         Assert.Equal(0x53, fresh[0]);
     }
@@ -82,16 +82,16 @@ public class NationOpponentWindowTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         const int other = NationalTeams.Germany + 1;
-        game.EnterNationalResult(NationalTeams.Germany, other, 4, 2, NationalMatchKind.WorldCupGroup);
-        game.EnterNationalResult(other, NationalTeams.Germany, 3, 3, NationalMatchKind.WorldCupKnockout);
-        var list = game.HeadToHead(0, other);
+        game.National.EnterNationalResult(NationalTeams.Germany, other, 4, 2, NationalMatchKind.WorldCupGroup);
+        game.National.EnterNationalResult(other, NationalTeams.Germany, 3, 3, NationalMatchKind.WorldCupKnockout);
+        var list = game.National.HeadToHead(0, other);
         Assert.Equal(0x24, list[0]); // Heimspiel Deutschlands: lo = 4 (Deutschland), hi = 2 (Gegner) → „2:4“
         Assert.Equal(0x33, list[2]);
-        Assert.Equal(0x0402, game.TeamRecord(NationalTeams.Germany, TeamRecordKind.HomeWin).Word);
+        Assert.Equal(0x0402, game.National.TeamRecord(NationalTeams.Germany, TeamRecordKind.HomeWin).Word);
         Assert.Equal(1, game.Clubs[other].SeriesCurrent[Series.Index(SeriesKind.Lost, SeriesColumn.Total)]);
-        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 1], game.NationalForm(other));
-        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 3], game.NationalForm(NationalTeams.Germany));
-        Assert.Equal(0, game.TeamRecord(other, TeamRecordKind.HomeGoalsFor).Word); // Endrunde: keine Rekorde
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 1], game.National.NationalForm(other));
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 3], game.National.NationalForm(NationalTeams.Germany));
+        Assert.Equal(0, game.National.TeamRecord(other, TeamRecordKind.HomeGoalsFor).Word); // Endrunde: keine Rekorde
     }
 
     /// <summary>
@@ -116,8 +116,8 @@ public class NationOpponentWindowTests
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                if (active && game.NationalCoach is { Squad.Count: 0 })
-                    game.AutoNominate();
+                if (active && game.National.NationalCoach is { Squad.Count: 0 })
+                    game.National.AutoNominate();
                 if (active && flag)
                     GameModeTests.ActiveSecondManager(game);
                 game.Continue();
@@ -126,12 +126,12 @@ public class NationOpponentWindowTests
                 break;
             for (var n = NationalTeams.First; n <= NationalTeams.Last; n++)
             {
-                Assert.Equal(globe ? 5 : 0, game.NationalForm(n).Count(f => f != 0));
-                Assert.Equal(globe ? 5 : 0, game.NationalGroupRecord(n).Games);
-                Assert.True(game.HeadToHead(0, n).Count(v => v != GameState.HeadToHeadEmpty) <= GameState.HeadToHeadLength);
+                Assert.Equal(globe ? 5 : 0, game.National.NationalForm(n).Count(f => f != 0));
+                Assert.Equal(globe ? 5 : 0, game.National.NationalGroupRecord(n).Games);
+                Assert.True(game.National.HeadToHead(0, n).Count(v => v != NationalModule.HeadToHeadEmpty) <= NationalModule.HeadToHeadLength);
             }
             if (globe)
-                Assert.Contains(Enumerable.Range(NationalTeams.First, 12), n => game.HeadToHead(0, n)[0] != GameState.HeadToHeadEmpty);
+                Assert.Contains(Enumerable.Range(NationalTeams.First, 12), n => game.National.HeadToHead(0, n)[0] != NationalModule.HeadToHeadEmpty);
             var loaded = SaveGame.Load(SaveGame.Save(game));
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded.Game!));
@@ -157,14 +157,14 @@ public class NationOpponentWindowTests
             game.Continue();
         }
         var nations = Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
-        Assert.Contains(nations, n => game.NationalForm(n).Any(f => f != 0));
-        var records = nations.Select(n => game.TeamRecord(n, TeamRecordKind.HomeWin).Word).ToList();
-        var headToHead = nations.Select(n => game.HeadToHead(0, n).ToArray()).ToList();
+        Assert.Contains(nations, n => game.National.NationalForm(n).Any(f => f != 0));
+        var records = nations.Select(n => game.National.TeamRecord(n, TeamRecordKind.HomeWin).Word).ToList();
+        var headToHead = nations.Select(n => game.National.HeadToHead(0, n).ToArray()).ToList();
 
         game.StartNextSeason();
 
-        Assert.All(nations, n => Assert.All(game.NationalForm(n), f => Assert.Equal(0, f)));
-        Assert.Equal(records, nations.Select(n => game.TeamRecord(n, TeamRecordKind.HomeWin).Word).ToList());
-        Assert.Equal(headToHead, nations.Select(n => game.HeadToHead(0, n).ToArray()).ToList());
+        Assert.All(nations, n => Assert.All(game.National.NationalForm(n), f => Assert.Equal(0, f)));
+        Assert.Equal(records, nations.Select(n => game.National.TeamRecord(n, TeamRecordKind.HomeWin).Word).ToList());
+        Assert.Equal(headToHead, nations.Select(n => game.National.HeadToHead(0, n).ToArray()).ToList());
     }
 }

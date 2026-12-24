@@ -31,7 +31,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>[ORIGINAL] Eingabe nur mit der Maus (Datei 0x629D–0x63B7): Klick auf den Rundenknopf wechselt die Hälfte und zeichnet nur
 ///   die Spalte Datum/Ergebnis und den Knopf neu (Name und Platz bleiben stehen); Rechtsklick und „Reicht mir“ schließen das
 ///   ganze Fenster (Rückgabe 1), „Info“ (Maus-x &gt; 172) kehrt ins Vereinsfenster zurück (Rückgabe 2, Datei 0x4E536).</item>
-/// <item>[APPROX] Gespielt heißt im Remake: Ergebnis des Spieltags vorhanden (<see cref="GameState.Results"/>). Das Original
+/// <item>[APPROX] Gespielt heißt im Remake: Ergebnis des Spieltags vorhanden (<see cref="CompetitionModule.Results"/>). Das Original
 ///   vergleicht den Spieltag mit DGROUP 0x7A9 + Liga + b; b = 1 nur aus den Paarungen (Seite 2, 0x5A; Datei 0x4F0C9–0x4F0DB) und
 ///   der Tabelle (Datei 0x5018C), weil dort der Zähler nach dem Spieltag noch nicht weitergezählt ist. Alle Aufrufer des Remakes
 ///   übergeben b = 0 (<see cref="Show"/>).</item>
@@ -82,13 +82,13 @@ public sealed class ClubScheduleWindow
     {
         _club = club;
         var count = MatchDays(game, club);
-        SecondHalf = game.PlayedMatchDays + 1 + b > count / 2;
+        SecondHalf = game.Cups.PlayedMatchDays + 1 + b > count / 2;
     }
 
     public void Close() => _club = null;
 
     private static int MatchDays(GameState game, int club) =>
-        game.Clubs[club].League is { } league && game.Schedules.TryGetValue(league, out var days) ? days.Count : 0;
+        game.Clubs[club].League is { } league && game.Cups.Schedules.TryGetValue(league, out var days) ? days.Count : 0;
 
     /// <summary>Bedient die Knöpfe; liefert, ob das Fenster offen bleibt, ganz schließt oder ins Vereinsfenster zurückkehrt.</summary>
     public Outcome Update(InputState input)
@@ -118,11 +118,11 @@ public sealed class ClubScheduleWindow
     public static IReadOnlyList<Row> Rows(GameState game, int club, bool secondHalf)
     {
         var rows = new List<Row>();
-        if (game.Clubs[club].League is not { } league || !game.Schedules.TryGetValue(league, out var days) || days.Count == 0)
+        if (game.Clubs[club].League is not { } league || !game.Cups.Schedules.TryGetValue(league, out var days) || days.Count == 0)
             return rows;
         var count = days.Count;
         var start = count / 2 * (secondHalf ? 1 : 0) + 1;
-        var table = LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays);
+        var table = LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays);
         var dates = SeasonCalendar.LeagueMatchDays(count);
         for (var d = start; d < start + count / 4; d++)
         {
@@ -144,7 +144,7 @@ public sealed class ClubScheduleWindow
                     opponent = other;
                     color = entryColor;
                 }
-                var result = game.Results.FirstOrDefault(r => r.League == league && r.MatchDay == day && r.Involves(club));
+                var result = game.Cups.Results.FirstOrDefault(r => r.League == league && r.MatchDay == day && r.Involves(club));
                 string text;
                 if (result is not null)
                 {

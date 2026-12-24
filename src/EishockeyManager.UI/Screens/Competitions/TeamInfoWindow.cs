@@ -138,12 +138,12 @@ public sealed class TeamInfoWindow
         var y = FirstBaseline;
         void Add(string text, int x, byte color = TextColor) => lines.Add(new Line(text, x, y, color));
 
-        var (games, wins, losses, goalsFor, goalsAgainst) = game.NationalGroupRecord(nation);
+        var (games, wins, losses, goalsFor, goalsAgainst) = game.National.NationalGroupRecord(nation);
         Add("Bilanz:", LabelX);
         Add($"{wins} Siege, {games - wins - losses} Unent., {losses} Nied.", ValueX);
         y += LineStep;
 
-        var (points, played) = FormPoints(game.NationalForm(nation));
+        var (points, played) = FormPoints(game.National.NationalForm(nation));
         Add("Aus d. letzten Spielen:", LabelX);
         Add($"{points}:{2 * played - points} Punkte", ValueX);
         y += LineStep;
@@ -184,7 +184,7 @@ public sealed class TeamInfoWindow
         {
             Add("Historische Ergebnisse gegen " + game.Clubs[NationalTeams.Germany].Name, LabelX);
             y += LineStep;
-            Add(HeadToHeadText(game.HeadToHead(slot, nation)), LabelX);
+            Add(HeadToHeadText(game.National.HeadToHead(slot, nation)), LabelX);
         }
         return lines;
     }
@@ -227,7 +227,7 @@ public sealed class TeamInfoWindow
     /// <summary>[ORIGINAL] Text und Rückgabe eines Rekords (Datei 0x4E5D5).</summary>
     public static (string Text, int Low) RecordText(GameState game, int club, TeamRecordKind kind)
     {
-        var (word, opponent) = game.TeamRecord(club, kind);
+        var (word, opponent) = game.National.TeamRecord(club, kind);
         if (word == 0)
             return (NoEntry, 0);
         var k = (int)kind;
@@ -268,7 +268,7 @@ public sealed class TeamInfoWindow
     {
         if (club == NationalTeams.Germany)
             return null;
-        if (game.NationalCoachMenu)
+        if (game.National.NationalCoachMenu)
             return 0;
         if (game.ActiveManager.ClubIndex == club)
             return null;
@@ -283,7 +283,7 @@ public sealed class TeamInfoWindow
             for (var i = 0; i < 5; i++)
             {
                 var v = list[2 * i + side];
-                if (v == GameState.HeadToHeadEmpty)
+                if (v == NationalModule.HeadToHeadEmpty)
                     break;
                 if (text.Length > 0)
                     text += ",";
@@ -301,7 +301,7 @@ public sealed class TeamInfoWindow
         Widgets.Logo(s, a, game.Clubs[club].LogoGraphic, 259, 53);
         NationalWidgets.FillInclusive(s, 122, 58, 228, 87, 1);
         s.Outline(new Rect(122, 58, 107, 30), 3);
-        var form = game.NationalForm(club);
+        var form = game.National.NationalForm(club);
         Widgets.Smiley(s, a, FormMood(form), MoodX, MoodY);
         for (var i = 0; i < form.Count; i++)
             if (form[i] != 0)
@@ -316,7 +316,7 @@ public sealed class TeamInfoWindow
         CompetitionWidgets.Centered(s, mini, CloseButton.X, CloseButton.X + 59, CloseButton.Y + 7, "Reicht mir", 29, 1);
         if (CompetitionCode.IsMainMenu(game))
             DrawWatchButton(s, a, game.Clubs[club].WatchMode);
-        CompetitionWidgets.Centered(s, mini, Left, Left + 0xD8, Top + 0x3A, "Stärke:" + game.NationalInfoStrength(club), TextColor, null);
+        CompetitionWidgets.Centered(s, mini, Left, Left + 0xD8, Top + 0x3A, "Stärke:" + game.National.NationalInfoStrength(club), TextColor, null);
         foreach (var line in Lines(game, club))
             CompetitionWidgets.Left(s, mini, line.X, line.Baseline, line.Text, line.Color);
     }

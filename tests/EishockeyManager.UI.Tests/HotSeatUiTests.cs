@@ -39,7 +39,7 @@ public class HotSeatUiTests
         {
             Assert.Equal(turn, game.CurrentManager);
             AssertStartLamps(d);
-            Assert.Equal(0, game.PlayedMatchDays);
+            Assert.Equal(0, game.Cups.PlayedMatchDays);
             if (turn == managers - 1)
                 break;
             d.NextDay();
@@ -48,7 +48,7 @@ public class HotSeatUiTests
 
         d.PlayMatchDay(); // letzter Manager bestätigt → Tag läuft genau einmal
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(1, game.Cups.PlayedMatchDays);
         Assert.Equal(0, game.CurrentManager);
         // A332: Nach dem ersten Tag kann eine offene Meldung zu einem eigenen Spieler
         // (Angebot, Verlängerung) Lampe 1 rot schalten ([ORIGINAL] Pool +0x1E, Datei 0x42AC9–0x42BD2); sie folgt dieser Meldung.

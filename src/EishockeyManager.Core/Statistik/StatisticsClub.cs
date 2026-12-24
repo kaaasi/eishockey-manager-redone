@@ -41,9 +41,9 @@ public sealed partial class StatisticsModule
 
     /// <summary>
     /// Ligaspiele eines Vereins in dieser Saison. [ORIGINAL] Datei 0x2A4C1–0x2A4DD: Vereinsstatistik +0 (Heimspiele) +
-    /// +1 (Auswärtsspiele), DGROUP 0x8278 + 0x50 · Verein; im Remake die gespielten Ligaspiele in <see cref="GameState.Results"/>.
+    /// +1 (Auswärtsspiele), DGROUP 0x8278 + 0x50 · Verein; im Remake die gespielten Ligaspiele in <see cref="CompetitionModule.Results"/>.
     /// </summary>
-    public int LeagueGames(Club club) => _game.Results.Count(r => r.Involves(club.Index));
+    public int LeagueGames(Club club) => _game.Cups.Results.Count(r => r.Involves(club.Index));
 
     /// <summary>
     /// Fair-Play-Tabelle einer Liga. [ORIGINAL] em.exe Ov 0xE0, Datei 0x2A1E0 (<c>0xE0:0x20</c>): die zwölf Vereine ab
@@ -66,7 +66,7 @@ public sealed partial class StatisticsModule
     /// <summary>
     /// Einzelprämien eines Managers am Saisonende in der Reihenfolge des Fensters „Saisonende“ (Datei 0x27184–0x2725D):
     /// bester Torhüter (Symbol 12), Topscorer (Symbol 3), Fair-Play-Erster (Symbol 13). Je Ereignis
-    /// <see cref="GameState.SinglePremium"/> über <see cref="GameState.SeasonPremium"/>.
+    /// <see cref="FinanceModule.SinglePremium"/> über <see cref="FinanceModule.SeasonPremium"/>.
     /// <list type="bullet">
     /// <item>[ORIGINAL] Torhüter und Topscorer: Kennungen aus <c>0xC8:0x20(1)</c> je Manager (Datei 0x5576E), beide
     ///   aus der Liga des Managers (<see cref="PlayerStatistics"/>).</item>
@@ -268,7 +268,7 @@ public sealed partial class StatisticsModule
     /// <summary>
     /// Ligaergebnis in die Serien beider Vereine eintragen (Aufruf aus <see cref="GameState.PlayNextMatchDay"/>). [ORIGINAL]
     /// 0x50283 (Datei 0x50443–0x50AB4), nur bei Wettbewerbscode DGROUP 0xD0C2 = 7 (Liga) oder 8 (WM-Gruppe, aus
-    /// <see cref="GameState.EnterNationalResult"/>); bei jedem anderen Code springt 0x50283 nach der Begegnungstabelle ans Ende
+    /// <see cref="NationalModule.EnterNationalResult"/>); bei jedem anderen Code springt 0x50283 nach der Begegnungstabelle ans Ende
     /// (Datei 0x5030D–0x5031B). DEB-Pokal (Code 6, Datei 0x35E7C), Play-offs und Aufstiegsrunden (Code 1, Datei 0x31AB7),
     /// Europapokal, WM-Endrunde und Freundschaftsspiele zählen also keine Serien.
     /// </summary>
@@ -295,13 +295,13 @@ public sealed partial class StatisticsModule
     /// <summary>
     /// „TORE/SPIEL“ bzw. „GEGENTORE/SPIEL“ in Zehnteln. [ORIGINAL] 0x2ECA0: Ligatabelle des Vereins (DGROUP 0x8270 + 0x50 ·
     /// Verein: Tore +0/+1, Gegentore +4/+5, Spiele +8/+9 für Heim/Auswärts), Gesamt = Summe beider; Wert = Tore · 10 /
-    /// Spiele (LDIV), ohne Spiel 0. Im Remake die Ligaergebnisse der Saison (<see cref="GameState.Results"/>).
+    /// Spiele (LDIV), ohne Spiel 0. Im Remake die Ligaergebnisse der Saison (<see cref="CompetitionModule.Results"/>).
     /// </summary>
     public int GoalsPerGameTenths(Club club, SeriesColumn column, bool against)
     {
         var games = 0;
         var goals = 0;
-        foreach (var result in _game.Results.Where(r => r.Involves(club.Index)))
+        foreach (var result in _game.Cups.Results.Where(r => r.Involves(club.Index)))
         {
             var (goalsFor, goalsAgainst, home) = result.For(club.Index);
             if (column == SeriesColumn.Home && !home || column == SeriesColumn.Away && home)
@@ -331,17 +331,17 @@ public sealed partial class StatisticsModule
     /// „SCHULDEN GESAMT“ in DM. [ORIGINAL] 0x57768 mit (0, 0x63) (Datei 0x5777F–0x57834): Summe der negativen Darlehensfelder
     /// des eigenen Satzes (+0x19B + 4 · i) gegenüber allen anderen Managern (i &lt; Managerzahl) und der Bank (i = 4). Das Original
     /// führt je Partner ein Feld, gespiegelt im Satz des anderen (Buchung Datei 0x591E2–0x5932B; Bank: FILE08 Manager 0 Eintrag 4
-    /// = −2.103.000, Satz 4 Eintrag 0 = +2.103.000) – also schon den Saldo: im Remake <see cref="GameState.ManagerLoanNet"/> (Kredite
+    /// = −2.103.000, Satz 4 Eintrag 0 = +2.103.000) – also schon den Saldo: im Remake <see cref="FinanceModule.ManagerLoanNet"/> (Kredite
     /// zwischen zwei Managern verrechnet, <c>ShiftLoan</c> hält nur eine Richtung) und <see cref="BankAccount.Balance"/>
     /// (Sparbuch − Kredit). (A196); bis dahin als Näherung geführt.
     /// </summary>
     public long TotalDebts(Manager manager)
     {
-        var index = _game.IndexOf(manager);
+        var index = _game.Finances.IndexOf(manager);
         long debts = 0;
         for (var partner = 0; partner < _game.Managers.Count; partner++)
             if (partner != index)
-                debts += Math.Max(0, _game.LoanAmountThirds(partner, index) - _game.LoanAmountThirds(index, partner));
+                debts += Math.Max(0, _game.Finances.LoanAmountThirds(partner, index) - _game.Finances.LoanAmountThirds(index, partner));
         debts += Math.Max(0, -_game.Finance(manager).Bank.BalanceThirds);
         return FinanceRules.ToMarks(debts); // [ORIGINAL] Summe der Drittel-DM-Felder, Anzeige / 3
     }

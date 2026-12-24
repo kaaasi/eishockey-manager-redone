@@ -31,7 +31,7 @@ public class SeasonFlowTests
 
         var steps = game.Continue();
 
-        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(1, game.Cups.PlayedMatchDays);
         Assert.Equal(3, game.CurrentDay); // Mittwoch, 13. Sept.
         Assert.Equal(2, game.UpcomingLeagueMatchDay);
         Assert.Contains(steps, s => s is MatchesStep { Competition: Competition.League, ManagerInvolved: true });
@@ -117,7 +117,7 @@ public class SeasonFlowTests
             Assert.Equal(1993 + season, game.Season);
             game.Managers[0].Money = 10_000_000; // Test prüft den Saisonablauf, nicht die Finanzen (keine Entlassung)
             var steps = PlaySeason(game);
-            Assert.Equal(44, game.PlayedMatchDays);
+            Assert.Equal(44, game.Cups.PlayedMatchDays);
             Assert.Single(steps.OfType<SeasonEndStep>());
 
             var record = game.History[^1];
@@ -132,13 +132,13 @@ public class SeasonFlowTests
                 game.StartNextSeason();
                 Assert.Equal(SeasonPhase.Running, game.Phase);
                 Assert.Equal(0, game.CurrentDay);
-                Assert.Equal(0, game.PlayedMatchDays);
-                Assert.Empty(game.Results);
+                Assert.Equal(0, game.Cups.PlayedMatchDays);
+                Assert.Empty(game.Cups.Results);
                 foreach (var league in Enum.GetValues<League>())
                 {
                     Assert.Equal(GameState.ClubsPerLeague, game.LeagueClubs(league).Count());
-                    Assert.Equal(44, game.Schedules[league].Count);
-                    Assert.All(game.Schedules[league].SelectMany(d => d.Matches),
+                    Assert.Equal(44, game.Cups.Schedules[league].Count);
+                    Assert.All(game.Cups.Schedules[league].SelectMany(d => d.Matches),
                         m => Assert.Equal(league, game.Clubs[m.Home].League));
                 }
                 // Neue Vereine spielen tatsächlich in ihrer neuen Liga
@@ -189,8 +189,8 @@ public class SeasonFlowTests
     {
         // Die im Video gezeigten 400.000 DM sind 300.000 DM Aufstieg plus ein 100.000er-Ereignis (Topscorer, bester
         // Torhüter oder Fair-Play, em.exe 0x271A9 ff.); diese Ereignisse fehlen im Remake noch.
-        Assert.Equal(300_000, GameState.SeasonPremium(League.Oberliga, 1, [SeasonEvent.Promotion]));
-        Assert.Equal(0, GameState.Premium(League.Oberliga, 4));
+        Assert.Equal(300_000, FinanceModule.SeasonPremium(League.Oberliga, 1, [SeasonEvent.Promotion]));
+        Assert.Equal(0, FinanceModule.Premium(League.Oberliga, 4));
     }
 
     /// <summary>

@@ -67,7 +67,7 @@ public sealed partial class GameState
     /// <summary>Play-offs und Aufstiegsrunden aus dem HOK; ohne Vereinssaison (nur Weltkugel) oder vor dem Ende der Hauptrunde bleibt der Stand des Nachspielens.</summary>
     private void ApplyPostseason(OriginalSaveGame save, int[] clubOf)
     {
-        if (WorldOnly || Playoffs is null)
+        if (National.WorldOnly || Playoffs is null)
             return;
         var finalTable = save.Block("5CCB");
         var seeds = Enumerable.Range(0, Playoffs.Teams).Select(i => clubOf[finalTable[i]]).ToList();
@@ -135,7 +135,7 @@ public sealed partial class GameState
         var places = save.Block("5CCB");
         foreach (var league in Enum.GetValues<League>())
         {
-            if (Schedules[league].Count == 0)
+            if (Cups.Schedules[league].Count == 0)
                 continue;
             var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
             var list = new List<int>();

@@ -27,7 +27,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
             Seed);
-        Assert.Null(game.NationalCoach);
+        Assert.Null(game.National.NationalCoach);
         game.OriginalRandom.Restore(new OriginalRandomState(0x8B8C5DB3, 3_204_375));
         // Abbruchzähler: FILE84 steht kurz vor dem 29. April.
         for (var i = 0; i < 2000 && game.Phase != SeasonPhase.SeasonOver; i++)
@@ -38,8 +38,8 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
         game.StartNextSeason();
 
-        Assert.Null(game.NationalCoach);
-        Assert.Equal((92, 88, 90, 86), game.NationalRatings(NationalTeams.Germany));
+        Assert.Null(game.National.NationalCoach);
+        Assert.Equal((92, 88, 90, 86), game.National.NationalRatings(NationalTeams.Germany));
     }
 
     /// <summary>
@@ -50,18 +50,18 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
     public void Modus4_NachDem13April_KeinWurfDeutschlands()
     {
         var game = TestGames.Create(4); // Saat ohne Bundestrainer
-        Assert.Equal(GameMode.Full, game.Mode);
+        Assert.Equal(GameMode.Full, game.National.Mode);
         TestSeason.RunThroughDay(game, SeasonCalendar.ClubSeasonEnd);
         Assert.True(game.Day > SeasonCalendar.ClubSeasonEnd, $"Tag {game.Day}");
-        Assert.Null(game.NationalCoach); // Testverein nicht unter den ersten fünf, sonst wäre er Bundestrainer
-        var before = game.NationalRatings(NationalTeams.Germany);
+        Assert.Null(game.National.NationalCoach); // Testverein nicht unter den ersten fünf, sonst wäre er Bundestrainer
+        var before = game.National.NationalRatings(NationalTeams.Germany);
 
         // Abbruchzähler: vom 14. bis zum 29. April liegen 16 Tage.
         for (var i = 0; i < 100 && game.Phase != SeasonPhase.SeasonOver; i++)
             game.Continue();
         Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
 
-        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+        Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany));
     }
 
     /// <summary>
@@ -85,18 +85,18 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
             bytes = OriginalSavePatcher.Patch(bytes, [new("tausch", $"{own}:{first}")], 0);
         var game = GameState.ImportOriginal(OriginalSaveGame.Read(bytes), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
         Assert.True(game.InMarkerDayMenu);
-        Assert.Null(game.NationalCoach);
-        var before = game.NationalRatings(NationalTeams.Germany);
+        Assert.Null(game.National.NationalCoach);
+        var before = game.National.NationalRatings(NationalTeams.Germany);
 
         using var log = Draws.Record();
-        for (var steps = 0; game.NationalCoach is null; steps++)
+        for (var steps = 0; game.National.NationalCoach is null; steps++)
         {
             Assert.True(steps < game.Managers.Count, $"nach {steps} „Tag weiter“ kein Bundestrainer");
             game.Continue();
         }
 
-        Assert.Equal(0, game.NationalCoach.Manager);
+        Assert.Equal(0, game.National.NationalCoach.Manager);
         Assert.DoesNotContain(log.Entries, e => e is { Source: DrawSource.Rand, Low: 84, High: 94 });
-        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany));
+        Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany));
     }
 }

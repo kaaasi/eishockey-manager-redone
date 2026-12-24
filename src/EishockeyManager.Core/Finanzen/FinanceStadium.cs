@@ -437,7 +437,7 @@ public static class SpectatorRules
     }
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Liga-Code des Originals (0 = Bundesliga, 1 = 2. Liga, 2 = Oberliga). A045: [ORIGINAL] Die
@@ -459,7 +459,7 @@ public sealed partial class GameState
             return 0;
         if (matchDay <= 1)
             return club.StoredTableRank;
-        var row = LeagueTable.Compute(this, league, TableView.Gesamt, matchDay - 1).FirstOrDefault(r => r.Club.Index == club.Index);
+        var row = LeagueTable.Compute(_game, league, TableView.Gesamt, matchDay - 1).FirstOrDefault(r => r.Club.Index == club.Index);
         return row is null ? 5 : row.Rank - 1;
     }
 
@@ -467,12 +467,12 @@ public sealed partial class GameState
     /// Zuschauer eines Heimspiels nach der Formel des Originals (<see cref="SpectatorRules.Compute"/>).
     /// </summary>
     public int Spectators(Club home, Club away, Stadium stadium, int matchDay, RandomSource random, int importance = 0, int level = 3) =>
-        SpectatorRules.Compute(stadium, SpectatorRules.Strength(this, home), SpectatorRules.Strength(this, away),
+        SpectatorRules.Compute(stadium, SpectatorRules.Strength(_game, home), SpectatorRules.Strength(_game, away),
             TableRank(home, matchDay), TableRank(away, matchDay), LeagueCode(home), LeagueCode(away), importance,
             ManagerSetup.LevelCount - 1 - level, random);
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Klick auf „ausbauen“: Angebot der Baufirma mit Bauzeit und Rabatt. Nur bei wählbarem Projekt, Ziel über dem
@@ -480,14 +480,14 @@ public sealed partial class GameState
     /// [ORIGINAL] Datei 0x3E1FE ff.: w = random(lo, hi) einmal (nicht je Stufe), Merker DGROUP 0xCC09 = 1, Rabatt
     /// r = random(0, 10), danach mit random(0, 2) = 0 dagegen 0 – Reihenfolge der Ziehungen so.
     /// A510: Angebot (Datei 0x3E1FE ff.) und Restwochen der Antwort „Ja“ (Datei 0x3E389 ff.) ziehen
-    /// aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
+    /// aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
     /// </summary>
     public StadiumQuote? QuoteConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target)
     {
-        var stadium = Finance(manager).Stadium;
+        var stadium = _game.Finance(manager).Stadium;
         if (!stadium.CanSelect(project, feature) || stadium.Cost(project, feature, target) is not { } cost || manager.Money < cost)
             return null;
-        var (weeks, discount) = Stadium.DrawOffer(OriginalRandom, project, feature);
+        var (weeks, discount) = Stadium.DrawOffer(_game.OriginalRandom, project, feature);
         stadium.SetOffended(Stadium.ProjectIndex(project, feature), true);
         return new StadiumQuote(project, feature, target, cost, weeks, discount);
     }
@@ -504,13 +504,13 @@ public sealed partial class GameState
     {
         if (!accept)
             return false;
-        var stadium = Finance(manager).Stadium;
+        var stadium = _game.Finance(manager).Stadium;
         var project = Stadium.ProjectIndex(quote.Project, quote.Feature);
         if (stadium.IsUnderConstruction(quote.Project, quote.Feature) || stadium.Cost(quote.Project, quote.Feature, quote.Target) != quote.Cost)
             return false;
         stadium.SetOffended(project, false);
-        Book(manager, FinanceCategory.Bau, -quote.DiscountedCost);
-        stadium.Begin(quote.Project, quote.Feature, quote.Target, Stadium.DrawWeeksLeft(OriginalRandom, quote.Weeks));
+        _game.Book(manager, FinanceCategory.Bau, -quote.DiscountedCost);
+        stadium.Begin(quote.Project, quote.Feature, quote.Target, Stadium.DrawWeeksLeft(_game.OriginalRandom, quote.Weeks));
         return true;
     }
 
@@ -524,16 +524,16 @@ public sealed partial class GameState
     /// alle 11 Projekte des Managers in Projektfolge, auch ohne gesetzten Merker; bei 0 wird der Merker DGROUP 0xCC09 +
     /// 11 · Manager + Projekt gelöscht.
     /// </summary>
-    private void ForgiveBuilders(Manager manager)
+    internal void ForgiveBuilders(Manager manager)
     {
-        var stadium = Finance(manager).Stadium;
+        var stadium = _game.Finance(manager).Stadium;
         for (var p = 0; p < Stadium.ProjectCount; p++)
         {
-            if (SquadSetup.Between(OriginalRandom, 0, 10) == 0)
+            if (SquadSetup.Between(_game.OriginalRandom, 0, 10) == 0)
                 stadium.SetOffended(p, false);
         }
     }
 
     /// <summary>Wöchentlich: Baufortschritt. Liefert die abgeschlossenen Bauten (je eine Meldung im Posteingang).</summary>
-    private IReadOnlyList<StadiumConstruction> AdvanceConstruction(Manager manager) => Finance(manager).Stadium.AdvanceWeek();
+    internal IReadOnlyList<StadiumConstruction> AdvanceConstruction(Manager manager) => _game.Finance(manager).Stadium.AdvanceWeek();
 }

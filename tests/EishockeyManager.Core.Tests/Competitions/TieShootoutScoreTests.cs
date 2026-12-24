@@ -55,7 +55,7 @@ public class TieShootoutScoreTests
         var game = SeasonWithCups(seed);
         game.Options.ShowDebCup = minuteLoop; // Anzeigeschalter DGROUP 0x227: Minutenweg bzw. schneller Weg (0x3702E)
         PlayToSeasonEnd(game);
-        var cup = Assert.IsType<DebCup>(game.DebCup);
+        var cup = Assert.IsType<DebCup>(game.Cups.DebCup);
         var games = cup.Rounds.SelectMany(r => r).SelectMany(t => t.Games).ToList();
         Assert.NotEmpty(games);
         var withMarks = cup.Rounds.SelectMany(r => r).SelectMany(t => t.Games.Select((m, i) => (Match: m, Marks: t.MarksOf(i)))).ToList();
@@ -97,7 +97,7 @@ public class TieShootoutScoreTests
         {
             var game = SeasonWithCups(seed);
             PlayToSeasonEnd(game);
-            if (game.WorldCup is not { } wm)
+            if (game.Cups.WorldCup is not { } wm)
                 continue;
             for (var stage = 0; stage < wm.Knockout.Count; stage++)
                 for (var i = 0; i < wm.Knockout[stage].Count; i++)
@@ -168,7 +168,7 @@ public class TieShootoutScoreTests
         // Zwei Vereine ohne gemeinsame Begegnung in der laufenden DEB-Pokal-Runde: sonst würfelt der schnelle Weg bei offener
         // Paarung bis ungleich (0x32AA3/0x376F0, MatchEngine.DebCupExtraRoll), und welche Vereine sich treffen, hängt am Strom.
         var (home, away) = Enumerable.Range(4, 20).Select(i => (game.Clubs[i], game.Clubs[i + 1]))
-            .First(p => game.DebCup is not { CurrentRound: >= 0 } cup
+            .First(p => game.Cups.DebCup is not { CurrentRound: >= 0 } cup
                 || !cup.Rounds[cup.CurrentRound].Any(t => t.Involves(p.Item1.Index) && t.Involves(p.Item2.Index)));
         var ties = 0;
         for (var seed = 0; seed < 400; seed++)

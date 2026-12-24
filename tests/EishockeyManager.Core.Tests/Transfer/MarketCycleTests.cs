@@ -29,7 +29,7 @@ public class MarketCycleTests
             if (!previous.SequenceEqual(market.Listings.Select(l => l.Player.Id)))
                 changes++;
         }
-        Assert.Equal(0, game.PlayedMatchDays);
+        Assert.Equal(0, game.Cups.PlayedMatchDays);
         Assert.Equal(0, market.UpdatedDay);
         // random(0, Managerzahl + 2) = 0 bei einem Manager: im Mittel jeder vierte Tag.
         Assert.InRange(changes, 4, 20);
@@ -66,7 +66,7 @@ public class MarketCycleTests
                 if (!previous.SequenceEqual(market.Listings.Select(l => l.Player.Id)))
                     changes++;
             }
-            Assert.Equal(44, game.PlayedMatchDays);
+            Assert.Equal(44, game.Cups.PlayedMatchDays);
         }
         var mean = (double)changes / seeds;
         var share = (double)changes / stops;
@@ -135,12 +135,12 @@ public class MarketCycleTests
 
         Assert.Equal(new TransferAccountBar(1_000_000, 0, 0), game.Transfers.TransferAccount(me));
 
-        game.LendBetweenManagers(0, 1, 50_000); // Forderung an Zwei 50.000
-        game.LendBetweenManagers(1, 0, 20_000); // verrechnet: Forderung 30.000
-        game.LendBetweenManagers(2, 0, 70_000); // Schulden bei Drei 70.000
-        game.DepositToBank(me, 100_000); // Sparbuch
-        Assert.Equal(1, game.BuyStock(me, 0, 1) > 0 ? 1 : 0);
-        var depot = game.DepotValue(me);
+        game.Finances.LendBetweenManagers(0, 1, 50_000); // Forderung an Zwei 50.000
+        game.Finances.LendBetweenManagers(1, 0, 20_000); // verrechnet: Forderung 30.000
+        game.Finances.LendBetweenManagers(2, 0, 70_000); // Schulden bei Drei 70.000
+        game.Finances.DepositToBank(me, 100_000); // Sparbuch
+        Assert.Equal(1, game.Finances.BuyStock(me, 0, 1) > 0 ? 1 : 0);
+        var depot = game.Finances.DepotValue(me);
         Assert.True(depot > 0);
 
         var bar = game.Transfers.TransferAccount(me);
@@ -150,7 +150,7 @@ public class MarketCycleTests
         Assert.Equal(me.Money + depot + 130_000 - 70_000, bar.Balance);
 
         // Bankkredit statt Sparbuch: Schulden bei der Bank, kein Sparbuch in den Anlagen.
-        game.WithdrawFromBank(me, 250_000);
+        game.Finances.WithdrawFromBank(me, 250_000);
         bar = game.Transfers.TransferAccount(me);
         Assert.Equal(70_000 + 150_000, bar.Debts);
         Assert.Equal(depot + 30_000, bar.Assets);
@@ -242,7 +242,7 @@ public class MarketCycleTests
             var club = game.Clubs[nation];
             var p = new Player { Name = "X", Role = PlayerRole.Forward };
             TransferPoolRules.RollMarketStrengths(p, club, new Lowest(), game);
-            var (_, _, ca, ta) = game.NationalRatings(nation);
+            var (_, _, ca, ta) = game.National.NationalRatings(nation);
             // random(10 · t, 14) − 10 = 0 bei t = 1; Technik mit random(0, 4) = 0 zusätzlich random(12, 20) = 12.
             Assert.Equal(Math.Clamp(ca, 10, 99), p.Condition);
             Assert.Equal(Math.Clamp(ta + 12, 10, 99), p.Technique);

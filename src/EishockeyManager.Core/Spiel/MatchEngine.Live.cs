@@ -135,7 +135,7 @@ public static partial class MatchEngine
             TrackPenaltyBox(home, null); // A808: Spielwertung ohne Strafbank
             TrackPenaltyBox(away, null);
             game.Matches.PrepareForfeitGate(home, away, competition); // A913: [ORIGINAL] 0x544C0 bis zum nicht spielfähigen Manager (MatchGate.cs)
-            var forfeit = game.HomeForfeits(home, away) // A191: Manager in Indexreihenfolge (0x544C0)
+            var forfeit = game.Finances.HomeForfeits(home, away) // A191: Manager in Indexreihenfolge (0x544C0)
                 ? new MatchReport { HomeGoals = 0, AwayGoals = 2, Forfeit = true }
                 : new MatchReport { HomeGoals = 2, AwayGoals = 0, Forfeit = true };
             return new MatchSetup
@@ -361,7 +361,7 @@ public static partial class MatchEngine
     /// <summary>Hat der Verein einen (nicht entlassenen) Manager oder ist er das Team des Bundestrainers?</summary>
     public static bool IsManaged(GameState game, Club club) =>
         game.IsClubActivelyManaged(club.Index)
-        || (club.Index is >= NationalTeams.First and <= NationalTeams.Last && game.NationalCoach?.Nation == club.Index);
+        || (club.Index is >= NationalTeams.First and <= NationalTeams.Last && game.National.NationalCoach?.Nation == club.Index);
 
     /// <summary>
     /// Mannschaft eines Vereins für die Minutenrechnung.
@@ -394,11 +394,11 @@ public static partial class MatchEngine
     {
         if (IsNation(club))
         {
-            var nation = NationalLiveTeam(game, club.Index, game.NationalMatchStrength(club.Index),
-                IsNation(opponent) ? game.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
+            var nation = NationalLiveTeam(game, club.Index, game.National.NationalMatchStrength(club.Index),
+                IsNation(opponent) ? game.National.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
             // A912: [ORIGINAL] Vereinsfeld 0x16 des Bundestrainer-Landes = 6 (A084); Strafe (Datei 0x35ABC–0x35AC6) und
             // Energieschritt (Datei 0x08834/0x08A3E) setzen [0xA70E] = 0x16 − 1 = 5 (a912_verletzungsmerker.py, Abschnitt 1).
-            if (game.NationalCoach is { } coach && coach.Nation == club.Index)
+            if (game.National.NationalCoach is { } coach && coach.Nation == club.Index)
                 nation.ManagerSlot = NationalCoach.ManagerRecord;
             nation.Scorers = game.ScorerRegister;
             return nation;
@@ -423,7 +423,7 @@ public static partial class MatchEngine
             squad = LiveSquad.Create(club, TrainingRules.LevelValue(manager.Level), club.Tactics, MinuteCountersOf(manager)); // A549
             // Eigener Managerwert und Managersatz für die Verletzungen 0x38B8F ([ORIGINAL] aus demselben Stand wie
             // der Wert der Strafen; 0x974B nur von 0x952C im Tageslauf, Datei 0x54F9C–0x54FBF).
-            ownValue = ManagedTeamValues(squad, nineOrMore: !game.IsShortHanded(club)).ManagerValue;
+            ownValue = ManagedTeamValues(squad, nineOrMore: !game.Finances.IsShortHanded(club)).ManagerValue;
             injuryManager = game.Managers.ToList().IndexOf(manager);
             // [ORIGINAL] Strafen lesen den Managerwert über Vereinsfeld 0x16 = Manager + 1 (Datei 0x35890), also den Satz
             // des nächsten Managers (übernommen). [ORIGINAL] A082: Ohne nächsten Manager 0 – der nicht belegte Satz behält
@@ -432,11 +432,11 @@ public static partial class MatchEngine
             // im Tageslauf 0x54C9F für jeden Manager vor den Spielen des Tages (0x54F9C–0x54FBF), bei weniger als neun
             // aufgestellten und eingesetzten Spielern 100 (0x9698–0x96A8). [ORIGINAL] Das Remake rechnet ihn hier aus
             // demselben Stand: zwischen Tageslauf und Spiel ändert sich die Aufstellung nicht (wie bei
-            // GameState.MarkShortHandedClubs); weniger als neun = GameState.IsShortHanded.
+            // FinanceModule.MarkShortHandedClubs); weniger als neun = FinanceModule.IsShortHanded.
             var index = game.Managers.ToList().IndexOf(manager);
             var next = index + 1 < game.Managers.Count ? game.Managers[index + 1] : null;
             penaltyValue = next is not null && game.Clubs.FirstOrDefault(c => c.Index == next.ClubIndex) is { Players.Count: > 0 } nextClub
-                ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.IsShortHanded(nextClub)).ManagerValue
+                ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.Finances.IsShortHanded(nextClub)).ManagerValue
                 : 0;
         }
         var fewFit = managed && club.Players.Count > 0 && club.Players.Count(p => p.Available) < MinimumFitForPenalties;
@@ -481,7 +481,7 @@ public static partial class MatchEngine
         return team;
     }
 
-    /// <summary>Vereinsplatz eines Nationalteams ohne eigenen Kader (Spielpartner aus <see cref="GameState.RatedNation"/>).</summary>
+    /// <summary>Vereinsplatz eines Nationalteams ohne eigenen Kader (Spielpartner aus <see cref="NationalModule.RatedNation"/>).</summary>
     private static bool IsNation(Club club) =>
         club.Index is >= NationalTeams.First and <= NationalTeams.Last && club.Players.Count == 0;
 
@@ -536,7 +536,7 @@ public sealed partial class MatchModule
         foreach (var p in _game.Clubs.SelectMany(c => c.Players).Concat(_game.Transfers.TransferMarket.FreeAgents)
                      .Concat(_game.Transfers.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
-            if (_game.WorldOnly && pool.Contains(p))
+            if (_game.National.WorldOnly && pool.Contains(p))
                 continue;
             p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.GoalsAgainst = p.GoalieMinutes = 0;
             p.ResetCompetitionCounters(); // A135: +0x04/+0x05, +0x07/+0x08

@@ -78,18 +78,18 @@ public sealed class WmKandidatenlisteTests
             var index = PoolIndex(game);
             var expected = Enumerable.Range(1, LastSlot).Select(i => (Pool: i, E: Entry(save, i)))
                 .Select(x => (x.Pool, x.E[0x13] != 0, (int)x.E[0x15], (int)x.E[0x16], (int)x.E[0x17], (int)x.E[0x19])).ToList();
-            var list = game.NationalSquadList().Select(c =>
+            var list = game.National.NationalSquadList().Select(c =>
             {
-                var (condition, technique, form) = GameState.NationalListValues(c.Player);
+                var (condition, technique, form) = NationalModule.NationalListValues(c.Player);
                 return (index.GetValueOrDefault(c.Player), c.Player.IsForeigner, condition, technique, form, c.Player.Caps);
             }).ToList();
             if (!expected.SequenceEqual(list))
                 wrong.Add($"{file}: Liste, zuerst {expected.Zip(list).FirstOrDefault(x => x.First != x.Second)} ({expected.Count}/{list.Count} Zeilen)");
 
-            if (game.NationalCoach is null)
-                game.AppointNationalCoach(game.Managers[0]);
-            game.AutoNominate();
-            var squad = game.NationalCoach!.Squad
+            if (game.National.NationalCoach is null)
+                game.National.AppointNationalCoach(game.Managers[0]);
+            game.National.AutoNominate();
+            var squad = game.National.NationalCoach!.Squad
                 .Select(m => (index.GetValueOrDefault(m.Source), m.Player.Condition, m.Player.Technique, m.Player.Form)).ToList();
             if (!AutoSquad(save).SequenceEqual(squad))
                 wrong.Add($"{file}: auto");
@@ -106,16 +106,16 @@ public sealed class WmKandidatenlisteTests
     public void Klick_AuslaenderNachPoolsatz_NichtNachDatenbankname()
     {
         var game = Import(Read("verlauf/file80-weltkugel/TAG07.HOK"));
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         var slots = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
         Assert.Equal("FÜRBACHER", slots[4].Name);
-        Assert.Contains(game.NationalSquadList(), c => c.Player == slots[4]);
-        Assert.DoesNotContain(game.NationalCandidates(), c => c.Player == slots[4]);
-        Assert.Equal(NominationResult.Foreigner, game.ToggleNomination(slots[4]));
+        Assert.Contains(game.National.NationalSquadList(), c => c.Player == slots[4]);
+        Assert.DoesNotContain(game.National.NationalCandidates(), c => c.Player == slots[4]);
+        Assert.Equal(NominationResult.Foreigner, game.National.ToggleNomination(slots[4]));
         Assert.Empty(coach.Squad);
 
         Assert.Equal("PURVES", slots[110].Name);
-        Assert.Equal(NominationResult.Added, game.ToggleNomination(slots[110]));
+        Assert.Equal(NominationResult.Added, game.National.ToggleNomination(slots[110]));
     }
 
     /// <summary>[ORIGINAL] Nationalspieler der Poolplätze 0xB4 … 199 stehen auch im Managerkader nicht zur Wahl.</summary>
@@ -125,15 +125,15 @@ public sealed class WmKandidatenlisteTests
     public void Auto_OhnePoolplaetzeAb180(string file)
     {
         var game = Import(Read(file));
-        if (game.NationalCoach is null)
-            game.AppointNationalCoach(game.Managers[0]);
+        if (game.National.NationalCoach is null)
+            game.National.AppointNationalCoach(game.Managers[0]);
         var index = PoolIndex(game);
         // Voraussetzung: Ein Managerkader hat einen solchen Spieler, der kein Ausländer ist.
         Assert.Contains(game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players),
             p => index.TryGetValue(p, out var i) && i > LastSlot && !p.IsForeigner);
-        game.AutoNominate();
-        Assert.DoesNotContain(game.NationalCoach!.Squad, m => index.TryGetValue(m.Source, out var i) && i > LastSlot);
-        Assert.DoesNotContain(game.NationalSquadList(), c => index.TryGetValue(c.Player, out var i) && i > LastSlot);
+        game.National.AutoNominate();
+        Assert.DoesNotContain(game.National.NationalCoach!.Squad, m => index.TryGetValue(m.Source, out var i) && i > LastSlot);
+        Assert.DoesNotContain(game.National.NationalSquadList(), c => index.TryGetValue(c.Player, out var i) && i > LastSlot);
     }
 
     /// <summary>
@@ -145,14 +145,14 @@ public sealed class WmKandidatenlisteTests
     {
         var before = Read("verlauf/file80-weltkugel/TAG07.HOK");
         var session = new GameSession(Import(before));
-        session.Do(g => g.AutoNominate());
+        session.Do(g => g.National.AutoNominate());
         session.Continue();
         var after = Read("verlauf/file80-weltkugel/zweite-saison/auto/AUTO08.HOK");
         var export = OriginalSaveGame.Read(OriginalExport.Export(session.Game, OriginalExportTests.RawDatabase()));
         Assert.Equal(29, Enumerable.Range(1, 199).Count(i => Entry(after, i)[0x19] == Entry(before, i)[0x19] + 1));
         Assert.Equal(Enumerable.Range(1, 199).Select(i => (i, Entry(after, i)[0x19])),
             Enumerable.Range(1, 199).Select(i => (i, Entry(export, i)[0x19])));
-        Assert.All(session.Game.NationalCoach!.Squad, m => Assert.Equal(m.Source.Caps, m.Player.Caps));
+        Assert.All(session.Game.National.NationalCoach!.Squad, m => Assert.Equal(m.Source.Caps, m.Player.Caps));
     }
 
     private static HashSet<string> DatabaseForeigners() =>

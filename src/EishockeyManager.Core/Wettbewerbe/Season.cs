@@ -239,7 +239,7 @@ public static class LeagueTable
         var shown = view == TableView.Gesamt ? total : clubs.ToDictionary(c => c.Index, c => new TableRow { Club = c });
         var (order, sortedThrough) = StartOrder(game, league, clubs.Select(c => c.Index).ToList(), upToMatchDay);
 
-        var byDay = game.Results.Concat(pending).Where(r => r.League == league && r.MatchDay <= upToMatchDay)
+        var byDay = game.Cups.Results.Concat(pending).Where(r => r.League == league && r.MatchDay <= upToMatchDay)
             .GroupBy(r => r.MatchDay).OrderBy(g => g.Key);
         foreach (var day in byDay)
         {
@@ -394,20 +394,20 @@ public static class LeagueTable
 /// <summary>
 /// A113: Liga-Spielplan der neuen Saison über die Satzfolge.
 /// </summary>
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
-    /// Saisonwechsel nach <see cref="AdvanceLeagueSlots"/>: Spielplan je Liga aus der festen Tabelle über die Satzfolge
+    /// Saisonwechsel nach <see cref="GameState.AdvanceLeagueSlots"/>: Spielplan je Liga aus der festen Tabelle über die Satzfolge
     /// (<see cref="Schedule.ForSlots"/>, em.exe Datei 0x4E7C7). [ORIGINAL] Ohne Zufall (Mitschnitt FILE84 Tag 1: kein Zug zwischen
     /// Saisonende 0x26F20 und neuen Namen 0x5ACA0).
     /// </summary>
-    private void BuildLeagueSchedules()
+    internal void BuildLeagueSchedules()
     {
         foreach (var league in Enum.GetValues<League>())
-            Schedules[league] = Schedule.ForSlots(LeagueSlots(league), rounds: 4);
+            Schedules[league] = Schedule.ForSlots(_game.LeagueSlots(league), rounds: 4);
     }
 
-    public required Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; init; }
+    public Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; } = [];
 
     /// <summary>Gespielte Ligaspieltage (0 = vor dem ersten Spieltag).</summary>
     public int PlayedMatchDays { get; internal set; }

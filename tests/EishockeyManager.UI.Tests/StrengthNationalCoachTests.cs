@@ -42,7 +42,7 @@ public class StrengthNationalCoachTests
         var d = FlowTests.CreateDriver();
         var result = OriginalImport.TryImport(File.ReadAllBytes(OriginalSave("FILE80.HOK")), ClubDatabase.Load(TestGameData.Load()), 1);
         var game = result.Game ?? throw new InvalidOperationException(result.Error);
-        Assert.NotNull(game.NationalCoach);
+        Assert.NotNull(game.National.NationalCoach);
         d.Host.Start(game);
         var screen = new StrengthScreen(d.Host, new MainMenuScreen(d.Host), null);
         d.Host.Show(screen);

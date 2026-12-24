@@ -25,7 +25,7 @@ public class TransferTalentButtonTests
         var idle = ButtonPixels(d);
 
         manager.Money = Math.Max(manager.Money, 5_000_000);
-        Assert.Equal(Core.TalentSearchStart.Started, game.StartTalentSearch(manager));
+        Assert.Equal(Core.TalentSearchStart.Started, game.Finances.StartTalentSearch(manager));
         d.Frame();
         var running = ButtonPixels(d);
         Assert.NotEqual(idle, running); // Knopf nicht gezeichnet

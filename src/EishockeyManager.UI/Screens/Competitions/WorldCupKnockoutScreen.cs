@@ -89,7 +89,7 @@ public sealed class WorldCupKnockoutScreen : Screen
         => (_back, _fixed, _highlighted, _liveMinute) = (back, sections, highlighted, liveMinute);
 
     /// <summary>Abschnitte der feststehenden K.-o.-Termine.</summary>
-    public IReadOnlyList<WorldCupKnockoutSection> Sections => _fixed ?? (Host.View.GameOrNull?.WorldCup is { } wm ? Of(wm) : []);
+    public IReadOnlyList<WorldCupKnockoutSection> Sections => _fixed ?? (Host.View.GameOrNull?.Cups.WorldCup is { } wm ? Of(wm) : []);
 
     public static IReadOnlyList<WorldCupKnockoutSection> Of(WorldCup wm)
     {
@@ -203,7 +203,7 @@ public sealed class WorldCupKnockoutScreen : Screen
         if (view.GameOrNull is not { } game)
             return;
         var highlighted = (_highlighted ?? game.Managers.Select(m => m.ClubIndex)
-            .Concat(game.NationalCoach is { } coach ? [coach.Nation] : [])).ToHashSet();
+            .Concat(game.National.NationalCoach is { } coach ? [coach.Nation] : [])).ToHashSet();
         var mini = Assets.Mini;
         var line = y + 46;
         foreach (var section in sections)

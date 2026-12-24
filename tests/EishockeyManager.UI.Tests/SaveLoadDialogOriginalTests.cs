@@ -258,7 +258,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
         Assert.NotEmpty(screen.InfoLines);
         Assert.StartsWith("SPIELSTAND:", screen.InfoLines[0]);
         Assert.EndsWith("INFO1.EMS", screen.InfoLines[0]);
-        Assert.Equal($"Jahr {SeasonCalendar.Year(game.Day, game.Season)}, {game.PlayedMatchDays + 1}.Spieltag", screen.InfoLines[1]);
+        Assert.Equal($"Jahr {SeasonCalendar.Year(game.Day, game.Season)}, {game.Cups.PlayedMatchDays + 1}.Spieltag", screen.InfoLines[1]);
         Assert.Contains(game.ActiveManager.Name, screen.InfoLines[2]);
 
         HoldRight(d, rect, press: false); // weiter gehalten: bleibt stehen

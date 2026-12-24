@@ -1,51 +1,51 @@
 namespace EishockeyManager.Core;
 
 /// <summary>Spielstand – Teil des Pakets „wettbewerbe“: Anmeldung und Abrechnung der Pokalwettbewerbe.</summary>
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
     /// Nur während <see cref="NewGame.Create(Formats.ClubDatabase, GameSetup, int)"/> gesetzt (kein Spielzustand): Das neue Spiel lost
     /// Europapokal und DEB-Pokal an den Stellen des Originals aus (<see cref="DrawStartEuropeanCup"/>,
     /// <see cref="DrawStartDebCup"/>) und würfelt dort auch Werbeangebote und Börse; <see cref="InitializeCompetitions"/> und
-    /// <see cref="InitializeManagerSystems"/> ziehen dann nicht.
+    /// <see cref="GameState.InitializeManagerSystems"/> ziehen dann nicht.
     /// </summary>
     [ThreadStatic]
     internal static bool s_startDrawsAtOriginalPlace;
 
     /// <summary>DEB-Pokal dieser Saison oder null (Spielmodus „DEB-Pokal aus“).</summary>
-    public DebCup? DebCup => Competitions.OfType<DebCup>().FirstOrDefault();
+    public DebCup? DebCup => _game.Competitions.OfType<DebCup>().FirstOrDefault();
 
     /// <summary>Wettbewerbe nach dem Spielmodus der Spielvorbereitung anmelden, ohne auszulosen.</summary>
     internal void RegisterCompetitions()
     {
-        if (Competitions.Count > 0)
+        if (_game.Competitions.Count > 0)
             return;
         // Spielmodus (DGROUP 0xD0B9): Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM. Im Modus
         // „nur Weltkugel“ gibt es keine Vereinssaison und damit auch keinen Europapokal (seine Termine liegen vor dem
         // Sprung zur WM, Datei 0x54CEE).
-        if (Setup.ClubCompetitions && Setup.DebCup)
-            Competitions.Add(new DebCup());
-        if (Setup.EuropeAndWorldCup && Setup.ClubCompetitions)
-            Competitions.Add(new EuropeanCup());
-        if (Setup.EuropeAndWorldCup)
-            Competitions.Add(new WorldCup());
+        if (_game.Setup.ClubCompetitions && _game.Setup.DebCup)
+            _game.Competitions.Add(new DebCup());
+        if (_game.Setup.EuropeAndWorldCup && _game.Setup.ClubCompetitions)
+            _game.Competitions.Add(new EuropeanCup());
+        if (_game.Setup.EuropeAndWorldCup)
+            _game.Competitions.Add(new WorldCup());
     }
 
     /// <summary>
     /// Europapokal auslosen. [ORIGINAL] 0x3139F(0) → 0x30427(2) → 0x341AB(1, 0) ohne Prüfung des Spielmodus: beim Spielstart in
     /// der Spielvorbereitung nach dem Poolaufbau und vor der Managerschleife (Datei 0x298B1), zum Saisonwechsel Datei 0x565FF.
     /// Ohne angemeldeten Europapokal zieht die Auslosung trotzdem (in ein verworfenes Objekt), damit der Strom gleich weiterläuft; ihre Plätze behält
-    /// nur der Export (<see cref="KeepUnplayedDraw"/>).
+    /// nur der Export (<see cref="GameState.KeepUnplayedDraw"/>).
     /// </summary>
     internal void DrawEuropeanCup()
     {
         if (EuropeanCup is { } cup)
-            cup.StartSeason(this);
-        else if (EuropeanCup.CanDraw(this))
+            cup.StartSeason(_game);
+        else if (EuropeanCup.CanDraw(_game))
         {
             var unplayed = new EuropeanCup();
-            unplayed.StartSeason(this);
-            KeepUnplayedDraw((w, slotOf) => unplayed.ExportOriginal(w, slotOf, Clubs));
+            unplayed.StartSeason(_game);
+            _game.KeepUnplayedDraw((w, slotOf) => unplayed.ExportOriginal(w, slotOf, _game.Clubs));
         }
     }
 
@@ -58,12 +58,12 @@ public sealed partial class GameState
     internal void DrawDebCup()
     {
         if (DebCup is { } cup)
-            cup.StartSeason(this);
-        else if (Core.DebCup.CanDraw(this))
+            cup.StartSeason(_game);
+        else if (Core.DebCup.CanDraw(_game))
         {
             var unplayed = new DebCup();
-            unplayed.StartSeason(this);
-            KeepUnplayedDraw((w, slotOf) => unplayed.ExportOriginal(w, slotOf, this));
+            unplayed.StartSeason(_game);
+            _game.KeepUnplayedDraw((w, slotOf) => unplayed.ExportOriginal(w, slotOf, _game));
         }
     }
 
@@ -83,8 +83,8 @@ public sealed partial class GameState
 
     /// <summary>
     /// Spielstart: Wettbewerbe nach dem Spielmodus der Spielvorbereitung anmelden und die erste Saison beginnen.
-    /// Wird einmal aus <see cref="InitializeManagerSystems"/> aufgerufen; jede weitere Saison startet
-    /// <see cref="StartNextSeason"/> über <see cref="StartCompetitionSeasons"/>. Das neue Spiel lost Europapokal und DEB-Pokal an
+    /// Wird einmal aus <see cref="GameState.InitializeManagerSystems"/> aufgerufen; jede weitere Saison startet
+    /// <see cref="GameState.StartNextSeason"/> über <see cref="StartCompetitionSeasons"/>. Das neue Spiel lost Europapokal und DEB-Pokal an
     /// den Stellen des Originals aus (<see cref="s_startDrawsAtOriginalPlace"/>); der Import eines Originalspielstands hat keine
     /// solche Stelle und lost hier in der Reihenfolge des Saisonwechsels.
     /// </summary>
@@ -95,16 +95,16 @@ public sealed partial class GameState
         // entfernt – Auslosungen und Pokalspiele ziehen aus OriginalRandom.
         // [ORIGINAL] Die Länder mischt 0x35EDD vor der Spielvorbereitung (Datei 0x43A17, mit der Ligamischung NewGame.StartOrder):
         // Züge aus dem Startpfad (OriginalRandom.StartProgram), ohne einen Strom weiterzuschalten.
-        var startMix = s_startMix ?? throw new InvalidOperationException("Startpfad fehlt (s_startMix).");
-        WorldCup?.StartSeason(this, order => WorldCup.Mix(order, startMix.CountryDraws));
+        var startMix = GameState.s_startMix ?? throw new InvalidOperationException("Startpfad fehlt (s_startMix).");
+        WorldCup?.StartSeason(_game, order => WorldCup.Mix(order, startMix.CountryDraws));
         if (!s_startDrawsAtOriginalPlace)
         {
             DrawEuropeanCup();
             DrawDebCup();
         }
-        foreach (var competition in Competitions)
+        foreach (var competition in _game.Competitions)
             if (competition is not (Core.DebCup or Core.EuropeanCup or Core.WorldCup))
-                competition.StartSeason(this);
+                competition.StartSeason(_game);
     }
 
     /// <summary>
@@ -114,16 +114,16 @@ public sealed partial class GameState
     /// </summary>
     internal void StartCompetitionSeasons()
     {
-        var recordFill = RecordFillClubs();
-        WorldCup?.StartSeason(this);
-        MoveRecordFill(recordFill); // [REMAKE] Die Ländersätze wechseln hier, die Vereinssätze schon in StartNextSeason
+        var recordFill = _game.RecordFillClubs();
+        WorldCup?.StartSeason(_game);
+        _game.MoveRecordFill(recordFill); // [REMAKE] Die Ländersätze wechseln hier, die Vereinssätze schon in StartNextSeason
         using (Draws.Scope(DrawScopes.EuropeanCupDraw))
             DrawEuropeanCup();
         using (Draws.Scope(DrawScopes.DebCupDraw))
             DrawDebCup();
-        foreach (var competition in Competitions)
+        foreach (var competition in _game.Competitions)
             if (competition is not (Core.DebCup or Core.EuropeanCup or Core.WorldCup))
-                competition.StartSeason(this);
+                competition.StartSeason(_game);
     }
 
     /// <summary>
@@ -133,14 +133,14 @@ public sealed partial class GameState
     internal void SettleCupMatches(IEnumerable<KnockoutMatch> matches, int importance = 0)
     {
         foreach (var match in matches)
-            SettleHomeMatch(match.Home, match.Away, PlayedMatchDays + 1, importance);
+            _game.SettleHomeMatch(match.Home, match.Away, PlayedMatchDays + 1, importance);
     }
 
     /// <summary>Europapokal dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
-    public EuropeanCup? EuropeanCup => Competitions.OfType<EuropeanCup>().FirstOrDefault();
+    public EuropeanCup? EuropeanCup => _game.Competitions.OfType<EuropeanCup>().FirstOrDefault();
 
     /// <summary>Weltmeisterschaft dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
-    public WorldCup? WorldCup => Competitions.OfType<WorldCup>().FirstOrDefault();
+    public WorldCup? WorldCup => _game.Competitions.OfType<WorldCup>().FirstOrDefault();
 
     /// <summary>Alle Pokalspiele (DEB-Pokal, Europapokal, WM) dieser Saison.</summary>
     public IEnumerable<KnockoutMatch> CupMatches =>

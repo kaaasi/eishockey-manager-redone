@@ -26,7 +26,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
 
         Assert.Equal(OriginalImport.Day(save), game.CurrentDay);
         Assert.Equal(OriginalImport.Season(save), game.Season);
-        Assert.Equal(OriginalImport.Mode(save), game.Mode);
+        Assert.Equal(OriginalImport.Mode(save), game.National.Mode);
         Assert.Equal(save.HeaderManagerCount, game.Managers.Count);
         var records = save.Block("965B");
         for (var m = 0; m < game.Managers.Count; m++)
@@ -41,14 +41,14 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
             Assert.Equal([youth[3] + 1, youth[4] + 1, youth[5] + 1], game.Finance(manager).Youth.Select(t => t.Rank));
             Assert.Equal(BitConverter.ToInt32(save.Block("020D"), 4 * m) / 3, game.Finance(manager).TalentPrice);
         }
-        if (game.Mode != GameMode.WorldOnly)
+        if (game.National.Mode != GameMode.WorldOnly)
         {
-            Assert.Equal(OriginalImport.NextMatchDay(save, League.Bundesliga) - 1, game.PlayedMatchDays);
+            Assert.Equal(OriginalImport.NextMatchDay(save, League.Bundesliga) - 1, game.Cups.PlayedMatchDays);
             foreach (var league in Enum.GetValues<League>())
                 Assert.Equal(Enumerable.Range((int)league * 12, 12).Select(s => clubOf[s]), game.LeagueSlots(league));
         }
         Assert.Empty(game.Squads.ValidatePlayerIdentity());
-        output.WriteLine($"{file}: {game.DateText}, Spieltage {game.PlayedMatchDays}, Phase {game.Phase}, Konto {game.Managers[0].Money}");
+        output.WriteLine($"{file}: {game.DateText}, Spieltage {game.Cups.PlayedMatchDays}, Phase {game.Phase}, Konto {game.Managers[0].Money}");
     }
 
     /// <summary>
@@ -70,10 +70,10 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         var game = GameState.ImportOriginal(save, database, Seed);
         var clubOf = OriginalImport.ClubIndices(save, database);
         var table = save.Block("8257");
-        Assert.True(game.PlayedMatchDays > 0);
+        Assert.True(game.Cups.PlayedMatchDays > 0);
         foreach (var league in Enum.GetValues<League>())
         {
-            var rows = LeagueTable.Compute(game, league, TableView.Gesamt, game.PlayedMatchDays).ToDictionary(r => r.Club.Index);
+            var rows = LeagueTable.Compute(game, league, TableView.Gesamt, game.Cups.PlayedMatchDays).ToDictionary(r => r.Club.Index);
             for (var slot = 12 * (int)league; slot < 12 * ((int)league + 1); slot++)
             {
                 var o = 3 + 0x50 * slot;
@@ -102,7 +102,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
             var game = GameState.ImportOriginal(save, database, Seed);
             Assert.Equal(OriginalImport.Day(save), game.CurrentDay);
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
-            output.WriteLine($"{Path.GetFileName(path)}: {game.DateText}, {game.Mode}, Spieltage {game.PlayedMatchDays}, Phase {game.Phase}");
+            output.WriteLine($"{Path.GetFileName(path)}: {game.DateText}, {game.National.Mode}, Spieltage {game.Cups.PlayedMatchDays}, Phase {game.Phase}");
         }
     }
 
@@ -143,19 +143,19 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
         var copy = loaded.Game!;
         Assert.Equal(game.CurrentDay, copy.CurrentDay);
         Assert.Equal(game.Season, copy.Season);
-        Assert.Equal(game.PlayedMatchDays, copy.PlayedMatchDays);
+        Assert.Equal(game.Cups.PlayedMatchDays, copy.Cups.PlayedMatchDays);
         Assert.Equal(game.Managers.Select(m => m.Money), copy.Managers.Select(m => m.Money));
-        Assert.Equal(game.Results, copy.Results);
+        Assert.Equal(game.Cups.Results, copy.Cups.Results);
         Assert.Equal(game.Clubs[game.Managers[0].ClubIndex].Players.Select(p => (p.Id, p.Name)),
             copy.Clubs[copy.Managers[0].ClubIndex].Players.Select(p => (p.Id, p.Name)));
 
         var day = copy.CurrentDay;
-        var played = copy.PlayedMatchDays;
-        if (copy.Mode == GameMode.WorldOnly || copy.RegularSeasonOver)
+        var played = copy.Cups.PlayedMatchDays;
+        if (copy.National.Mode == GameMode.WorldOnly || copy.RegularSeasonOver)
             copy.Continue();
         else
             TestSeason.PlayMatchDay(copy);
-        Assert.True(copy.CurrentDay > day || copy.PlayedMatchDays > played || copy.Phase != SeasonPhase.Running);
+        Assert.True(copy.CurrentDay > day || copy.Cups.PlayedMatchDays > played || copy.Phase != SeasonPhase.Running);
         Assert.Empty(copy.Squads.ValidatePlayerIdentity());
     }
 

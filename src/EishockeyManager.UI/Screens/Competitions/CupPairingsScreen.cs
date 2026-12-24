@@ -94,7 +94,7 @@ public sealed class CupPairingsScreen : Screen
     /// <summary>[ORIGINAL] Startspieltag: WM-Stufe DGROUP 0x7AE (gespielte WM-Termine), begrenzt auf 4 (Datei 0x2FDC2).</summary>
     public static int StartDay(GameState? game)
     {
-        if (game?.WorldCup is not { } wm || wm.Groups.Count == 0)
+        if (game?.Cups.WorldCup is not { } wm || wm.Groups.Count == 0)
             return 0;
         var played = wm.Groups[0].Results.Count / (WorldCup.GroupSize / 2) + wm.Knockout.Count;
         return Math.Min(played, Days - 1);
@@ -111,7 +111,7 @@ public sealed class CupPairingsScreen : Screen
     {
         if (_fixed is not null)
             return _fixed;
-        if (game?.WorldCup?.Groups.ElementAtOrDefault(Group) is not { } group)
+        if (game?.Cups.WorldCup?.Groups.ElementAtOrDefault(Group) is not { } group)
             return [];
         return group.Pairings(Day).Select(p =>
         {
@@ -120,7 +120,7 @@ public sealed class CupPairingsScreen : Screen
         }).ToList();
     }
 
-    private bool TrophiesIn(GameState? game) => _trophies ?? game is not { NationalCoachMenu: true };
+    private bool TrophiesIn(GameState? game) => _trophies ?? game is not { National.NationalCoachMenu: true };
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -187,7 +187,7 @@ public sealed class CupPairingsScreen : Screen
 
         if (game is null)
             return;
-        var managed = game.NationalCoach?.Nation;
+        var managed = game.National.NationalCoach?.Nation;
         var rows = RowsIn(game);
         for (var k = 0; k < rows.Count && k < 3; k++)
         {

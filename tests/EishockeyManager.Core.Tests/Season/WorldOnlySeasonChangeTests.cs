@@ -23,7 +23,7 @@ public class WorldOnlySeasonChangeTests
     public void File20To21_WorldOnlySeasonChange_KeepsManagerSquadAndPoolAges(int seed)
     {
         var game = Import("FILE20", seed);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         var target = Import("FILE21", seed);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var squad = club.Players.Select(p => (Player: p, p.Age, p.ContractYears)).ToList();
@@ -46,18 +46,18 @@ public class WorldOnlySeasonChangeTests
     public void WorldOnly_MultiSeason_ManagerSquadAndPoolDoNotAge(bool active)
     {
         var game = GameModeTests.Create(11, flag: false, globe: true, 5);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var squad = club.Players.Select(p => (Player: p, p.Age, p.ContractYears)).ToList();
         var pool = game.Transfers.TransferMarket.Pool.Select(s => (Slot: s, s.Player.Age)).ToList();
         for (var change = 0; change < 4; change++)
         {
             game.Continue();
-            game.AutoNominate();
+            game.National.AutoNominate();
             if (active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");

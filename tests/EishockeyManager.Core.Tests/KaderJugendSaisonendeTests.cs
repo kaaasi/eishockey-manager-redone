@@ -7,7 +7,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Kader des passiven Managers nach dem FILE44-Import. [ORIGINAL] Das Original ergänzt den Kader eines
 /// Managers am Saisonende nur über die Jugend (Fenster „Saisonende“ 0x26F20, Datei 0x2728C–0x27320 →
-/// <see cref="GameState.JoinSeasonEndYouth"/>); eine Zwangsergänzung gibt es nicht – mit weniger als neun Spielern werden die Spiele
+/// <see cref="FinanceModule.JoinSeasonEndYouth"/>); eine Zwangsergänzung gibt es nicht – mit weniger als neun Spielern werden die Spiele
 /// gewertet („Weniger als neun Spieler!“, FILE13: Krefelder EV im DEB-Pokal). Wer am Saisonende jede Verhandlung abbricht, verliert
 /// wie im Original alle Spieler mit ausgelaufenem Vertrag (0x27D05).
 /// </summary>
@@ -25,7 +25,7 @@ public class KaderJugendSaisonendeTests
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var count = club.Players.Count;
         for (var i = 0; i < 200; i++)
-            Assert.Empty(game.JoinSeasonEndYouth(1994));
+            Assert.Empty(game.Finances.JoinSeasonEndYouth(1994));
         Assert.Equal(count, club.Players.Count);
     }
 
@@ -44,7 +44,7 @@ public class KaderJugendSaisonendeTests
         const int trials = 600;
         for (var i = 0; i < trials; i++)
         {
-            var joined = game.JoinSeasonEndYouth(1995);
+            var joined = game.Finances.JoinSeasonEndYouth(1995);
             counts[joined.Count]++;
             foreach (var p in joined)
             {
@@ -67,10 +67,10 @@ public class KaderJugendSaisonendeTests
     {
         var game = TestGames.Create();
         var manager = game.Managers[0];
-        while (game.OwnedPlayers(manager) < TalentScout.MaxOwned)
-            Assert.NotNull(game.JoinScoutedTalent(manager, 50));
+        while (game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned)
+            Assert.NotNull(game.Finances.JoinScoutedTalent(manager, 50));
         for (var i = 0; i < 100; i++)
-            Assert.Empty(game.JoinSeasonEndYouth(1995));
+            Assert.Empty(game.Finances.JoinSeasonEndYouth(1995));
     }
 
     /// <summary>
@@ -108,8 +108,8 @@ public class KaderJugendSaisonendeTests
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
-                if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                    game.AutoNominate();
+                if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                    game.National.AutoNominate();
                 game.Continue();
             }
             game.StartNextSeasonWithRenewals();

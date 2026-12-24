@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// Saisons. Eintrag: 0x4F5A8, aufgerufen von der Tabelleneintragung 0x50283 für beide Vereine, wenn sie einen Manager
 /// haben (Vereinsfeld +0x16). Belege: <c>docs/reverse-engineering.md</c>, „Infoleiste 0x43E21“.
 /// <para>Dieselbe Tabelle liest das Gegner-Fenster als Kopf-an-Kopf-Liste
-/// (<see cref="GameState.HeadToHead"/>). Es gibt nur einen Speicher (<c>GameState._headToHead</c>, Platz = Managernummer) und
+/// (<see cref="NationalModule.HeadToHead"/>). Es gibt nur einen Speicher (<c>NationalModule._headToHead</c>, Platz = Managernummer) und
 /// nur einen Schreiber (<see cref="RecordAt"/>) für Liga- und Länderspiele.</para>
 /// </summary>
 public static class MeetingHistory
@@ -113,7 +113,7 @@ public static class MeetingHistory
     }
 }
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
     /// Ergebnis in die Begegnungstabellen der beteiligten Manager eintragen. [ORIGINAL] 0x50283 (Datei 0x50289–0x5030B):
@@ -123,9 +123,9 @@ public sealed partial class GameState
     /// [ORIGINAL] 0x6AC ist Deutschland (Startwert 56); einziger Schreiber ist die WM-Auslosung (Datei 0x35FAC), die den
     /// Index nach dem Tausch der Ländersätze nachführt. Im Remake behalten die Länder ihren Index – also immer
     /// <see cref="NationalTeams.Germany"/>, ob ein Bundestrainer ernannt ist oder nicht.
-    /// <para>Aufrufer wie im Original (A111): Liga (<see cref="PlayNextMatchDay"/>, 0x50B45),
+    /// <para>Aufrufer wie im Original (A111): Liga (<see cref="GameState.PlayNextMatchDay"/>, 0x50B45),
     /// DEB-Pokal (<see cref="DebCup.PlayDay"/>, Datei 0x34C5C), WM-Gruppe und -Endrunde, Freundschaftsspiel (über
-    /// <see cref="EnterNationalResult"/>, Datei 0x30942, 0x3108B, 0x303BA), Play-offs (Datei 0x3165B) und Aufstiegsrunden
+    /// <see cref="NationalModule.EnterNationalResult"/>, Datei 0x30942, 0x3108B, 0x303BA), Play-offs (Datei 0x3165B) und Aufstiegsrunden
     /// (0x30852 mit Wettbewerb 1) über <see cref="RecordMeetings"/>. Europapokal nicht: 0x30852 ruft 0x50283 nur für
     /// Wettbewerb 0 und 1 (Datei 0x3091C–0x30942). Pokal- und Play-off-Ergebnisse ohne Marken (Endstand).</para>
     /// </summary>
@@ -149,15 +149,15 @@ public sealed partial class GameState
     /// Kopf-an-Kopf-Liste.
     /// </summary>
     public ArraySegment<int> MeetingTable(int manager) =>
-        new(_headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
+        new(_game.National._headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
 
     /// <summary>Begegnungstabelle eines Managers (<see cref="MeetingTable(int)"/>).</summary>
     public ArraySegment<int> MeetingTable(Manager manager) => MeetingTable(ManagerIndex(manager));
 
     private int ManagerIndex(Manager manager)
     {
-        for (var i = 0; i < Managers.Count; i++)
-            if (ReferenceEquals(Managers[i], manager))
+        for (var i = 0; i < _game.Managers.Count; i++)
+            if (ReferenceEquals(_game.Managers[i], manager))
                 return i;
         throw new ArgumentException("Manager gehört nicht zu diesem Spiel.", nameof(manager));
     }
@@ -165,9 +165,9 @@ public sealed partial class GameState
     private int? TableOwner(int club)
     {
         if (club == NationalTeams.Germany)
-            return Managers.Count > 0 ? 0 : null;
-        for (var i = 0; i < Managers.Count && i < HeadToHeadSlots; i++)
-            if (Managers[i].ClubIndex == club)
+            return _game.Managers.Count > 0 ? 0 : null;
+        for (var i = 0; i < _game.Managers.Count && i < NationalModule.HeadToHeadSlots; i++)
+            if (_game.Managers[i].ClubIndex == club)
                 return i;
         return null;
     }
@@ -178,7 +178,7 @@ public sealed partial class GameState
     /// </summary>
     public IReadOnlyList<string> MeetingEntries(int opponent)
     {
-        var manager = NationalCoachMenu ? Managers[0] : ActiveManager;
+        var manager = _game.National.NationalCoachMenu ? _game.Managers[0] : _game.ActiveManager;
         return MeetingHistory.Entries(MeetingTable(manager), opponent);
     }
 }

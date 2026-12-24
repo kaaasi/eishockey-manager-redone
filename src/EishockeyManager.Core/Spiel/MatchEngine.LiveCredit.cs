@@ -41,7 +41,7 @@ public static partial class MatchEngine
         LiveCredits.Remove(club);
         if (team?.Squad is not { } squad)
             return;
-        if (game.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
         {
             if (!squad.NationalCoach)
                 return;
@@ -130,7 +130,7 @@ public static partial class MatchEngine
         // Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
         // Aufstellung des Bundestrainers wie ein Managerverein ([ORIGINAL] Ereignisse im Spiel 0x541D9/0x35818; die
         // Statistik nach dem Spieltag 0x52CF überspringt Index ≥ 0x40 und Managervereine).
-        if (game.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
         {
             if (report.Forfeit)
                 return;
@@ -167,7 +167,7 @@ public static partial class MatchEngine
             // kein Gegenstück; ihre Würfe kommen deshalb aus einer eigenen Quelle je Verein und Tag, nicht aus dem gemeinsamen
             // Strom, und stehen nicht im Zugprotokoll (Mitschnitt FILE52 Tag 1: nach den Poolzügen eines Vereins folgt sofort
             // 0x4DB6/0x5028 des nächsten).
-            var own = OriginalRandom.FromSeed(unchecked(((game.Season * 397 + game.Day) * 211 + game.PlayedMatchDays) * 131 + club.Index * 2 + side));
+            var own = OriginalRandom.FromSeed(unchecked(((game.Season * 397 + game.Day) * 211 + game.Cups.PlayedMatchDays) * 131 + club.Index * 2 + side));
             using (Draws.Pause())
             {
                 MatchStatistics.CreditSkaters(club.Players, goals, own);

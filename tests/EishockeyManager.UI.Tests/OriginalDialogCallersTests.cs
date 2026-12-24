@@ -95,7 +95,7 @@ public class OriginalDialogCallersTests
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 0 };
-        game.Ads(me).Contracts.Add(tv);
+        game.Finances.Ads(me).Contracts.Add(tv);
         d.Click(AdvertisingScreen.TvPanel.X + 5, AdvertisingScreen.TvPanel.Y + 5);
         Assert.Same(tv, screen.RenewalQuestion);
 

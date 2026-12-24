@@ -39,8 +39,8 @@ public class SpielwertungVorbereitungTests
             p.PlayedLine = 0;
 
         var twin = Copy(game.OriginalRandom);
-        var tableMatchDay = game.PlayedMatchDays + 1;
-        var spectators = game.Spectators(home, away, game.Finance(m0).Stadium, tableMatchDay, twin, 0, m0.Level);
+        var tableMatchDay = game.Cups.PlayedMatchDays + 1;
+        var spectators = game.Finances.Spectators(home, away, game.Finance(m0).Stadium, tableMatchDay, twin, 0, m0.Level);
         var players = home.Players.ToList();
         var expectedLines = players.Select((p, i) =>
                 i < OriginalSaveGame.SquadSlotsPerManager && TransferRules.Random16(twin, 0, 4) == 0
@@ -63,7 +63,7 @@ public class SpielwertungVorbereitungTests
         game.SettleHomeMatch(home.Index, away.Index, tableMatchDay, 0, leagueMatch: true);
         Assert.Equal(state, game.OriginalRandom.Capture()); // vorbereitet: die Abrechnung zieht nicht mehr
         Assert.Equal((long)spectators * game.Finance(m0).Stadium.TicketPrice, m0.Money - money0);
-        Assert.Equal(-GameState.ShortHandedPenalty, m1.Money - money1);
+        Assert.Equal(-FinanceModule.ShortHandedPenalty, m1.Money - money1);
         Assert.Equal(game.Matches.GateCounts.Prepared, game.Matches.GateCounts.Settled);
         Assert.Equal(0, game.Matches.UnsettledGates);
     }
@@ -89,9 +89,9 @@ public class SpielwertungVorbereitungTests
         Assert.Equal(state, game.OriginalRandom.Capture());
 
         var (money0, money1) = (m0.Money, m1.Money);
-        game.SettleHomeMatch(home.Index, away.Index, game.PlayedMatchDays + 1, 0, leagueMatch: true);
+        game.SettleHomeMatch(home.Index, away.Index, game.Cups.PlayedMatchDays + 1, 0, leagueMatch: true);
         Assert.Equal(state, game.OriginalRandom.Capture());
-        Assert.Equal(-GameState.ShortHandedPenalty, m0.Money - money0);
+        Assert.Equal(-FinanceModule.ShortHandedPenalty, m0.Money - money0);
         Assert.Equal(0, m1.Money - money1);
         Assert.Equal(0, game.Matches.UnsettledGates);
     }

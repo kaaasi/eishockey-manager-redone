@@ -19,7 +19,7 @@ public sealed class OriginalImportCupTests
     public void Import_DebCupQuarterFinal()
     {
         var (save38, game38, clubOf) = Import("FILE38.HOK");
-        var cup = game38.DebCup!;
+        var cup = game38.Cups.DebCup!;
         Assert.Equal(2, cup.CurrentRound);
         var slots = OriginalImport.CupSlots(save38, 0).ToArray();
         Assert.Equal(Enumerable.Range(0, 4).Select(k => (clubOf[slots[2 * k]], clubOf[slots[2 * k + 1]])),
@@ -27,7 +27,7 @@ public sealed class OriginalImportCupTests
         Assert.All(cup.Rounds[2], t => Assert.Empty(t.Games));
 
         var (save39, game39, _) = Import("FILE39.HOK");
-        var ties = game39.DebCup!.Rounds[2];
+        var ties = game39.Cups.DebCup!.Rounds[2];
         Assert.Equal(cup.Rounds[2].Select(t => (t.First, t.Second)), ties.Select(t => (t.First, t.Second)));
         var now = OriginalImport.CupSlots(save39, 0).ToArray();
         var goals = OriginalImport.DebCupGoals(save39, 0).ToArray();
@@ -49,7 +49,7 @@ public sealed class OriginalImportCupTests
     public void Import_DebCupFinalWithMarks()
     {
         var (save, game, clubOf) = Import("FILE44.HOK");
-        var cup = game.DebCup!;
+        var cup = game.Cups.DebCup!;
         Assert.Equal(4, cup.CurrentRound);
         var tie = Assert.Single(cup.Rounds[4]);
         Assert.Equal(3, tie.Games.Count);
@@ -72,7 +72,7 @@ public sealed class OriginalImportCupTests
         {
             var save = OriginalSaveGame.Read(File.ReadAllBytes(path));
             var game = GameState.ImportOriginal(save, database, Seed);
-            if (game.DebCup is not { } cup || save.Block("5CF3")[0] == 0)
+            if (game.Cups.DebCup is not { } cup || save.Block("5CF3")[0] == 0)
                 continue;
             var clubOf = OriginalImport.ClubIndices(save, database);
             int round = save.Block("5CF3")[0];
@@ -96,7 +96,7 @@ public sealed class OriginalImportCupTests
     public void Import_DebCupContinues()
     {
         var (_, game, _) = Import("FILE39.HOK");
-        var cup = game.DebCup!;
+        var cup = game.Cups.DebCup!;
         var last = DebCup.DayOf(2, 2);
         while (game.CurrentDay <= last && game.Phase == SeasonPhase.Running)
             game.Continue();
@@ -113,7 +113,7 @@ public sealed class OriginalImportCupTests
     public void Import_EuropeanCupFromOriginal()
     {
         var (save, game, clubOf) = Import("FILE36.HOK");
-        var cup = game.EuropeanCup!;
+        var cup = game.Cups.EuropeanCup!;
         var teams = OriginalImport.GroupTeams(save, 2).ToArray();
         Assert.Equal(teams.Select(t => clubOf[t]), cup.Draw);
         Assert.Equal(teams[..4].Select(t => clubOf[t]), cup.Groups[0].Teams);
@@ -130,8 +130,8 @@ public sealed class OriginalImportCupTests
 
         var (_, game38, clubOf38) = Import("FILE38.HOK");
         var (save43, _, _) = Import("FILE43.HOK");
-        Assert.Equal(12, game38.EuropeanCup!.FinalRound!.Results.Count);
-        Assert.Equal(clubOf38[save43.Block("0388")[0]], game38.EuropeanCup.Winner);
+        Assert.Equal(12, game38.Cups.EuropeanCup!.FinalRound!.Results.Count);
+        Assert.Equal(clubOf38[save43.Block("0388")[0]], game38.Cups.EuropeanCup.Winner);
     }
 
     /// <summary>
@@ -142,14 +142,14 @@ public sealed class OriginalImportCupTests
     public void Import_WorldCupFromOriginal()
     {
         var (save48, game48, clubOf) = Import("FILE48.HOK");
-        var wm = game48.WorldCup!;
+        var wm = game48.Cups.WorldCup!;
         Assert.Equal(Enumerable.Range(52, 12).Select(s => clubOf[s]), wm.Order);
         Assert.All(wm.Groups, g => Assert.Equal(3, g.Results.Count));
         var r = OriginalImport.GroupDate(save48, 0, 0, 0, 3)[1];
         Assert.Equal((r.HomeGoals, r.AwayGoals), (wm.Groups[0].Results[1].HomeGoals, wm.Groups[0].Results[1].AwayGoals));
 
         var (save20, game20, clubOf20) = Import("FILE20.HOK");
-        var wm20 = game20.WorldCup!;
+        var wm20 = game20.Cups.WorldCup!;
         Assert.All(wm20.Groups, g => Assert.Equal(15, g.Results.Count));
         Assert.Equal(2, wm20.Knockout.Count);
         var saved = OriginalImport.CupSlots(save20, 3).ToArray();

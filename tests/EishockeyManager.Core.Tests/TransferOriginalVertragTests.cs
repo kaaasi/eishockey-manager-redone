@@ -133,8 +133,8 @@ public class TransferOriginalVertragTests
         Assert.True(p.Insured);
 
         // 0x76F6 liegt im Tagesablauf 0x07169, der im Hauptweg nur an den Takttagen läuft (GameState.IsDailyRunDay).
-        var from = game.FinanceDay;
-        while (Enumerable.Range(from + 1, game.FinanceDay - from).Count(GameState.IsDailyRunDay) < 3)
+        var from = game.Finances.FinanceDay;
+        while (Enumerable.Range(from + 1, game.Finances.FinanceDay - from).Count(GameState.IsDailyRunDay) < 3)
             game.Continue();
         Assert.Equal(0, p.NegotiationLock);
         Assert.Null(Contracts.Availability(game, p));
@@ -328,11 +328,11 @@ public class TransferOriginalVertragTests
         var twin = OriginalRandom.FromSeed(11);
         var finance = game.Finance(manager);
         var tier = (int)finance.CostLeague;
-        var p = game.CurrentParticipation(club.Index);
+        var p = game.Finances.CurrentParticipation(club.Index);
         long Value(Player pl) => game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, twin, manager.Level);
         // Die Zeitleiste bis zum Gebot spielt Ligaspieltage: mittlerer Rang aus der Tabelle statt des Startwerts 6.
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound)
-                + 12L * (11 - game.SponsorAverageRank(club));
+                + 12L * (11 - game.Finances.SponsorAverageRank(club));
         // [ORIGINAL] Faktorzüge random(32, 32), random(47, 47), random(12, 12) (Datei 0x3F8F3, 0x3F909, 0x3F996).
         foreach (var f in new[] { 32, 47, 12 })
             SquadSetup.Between(twin, f, f);

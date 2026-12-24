@@ -52,8 +52,8 @@ public class TagestaktHauptwegTests
     /// <summary>Alle Manager des Hot-Seat bestätigen, bis die Zeitleiste weiterläuft.</summary>
     private static void Continue(GameState game)
     {
-        var day = game.FinanceDay;
-        for (var guard = 0; guard < 10 && game.FinanceDay == day; guard++)
+        var day = game.Finances.FinanceDay;
+        for (var guard = 0; guard < 10 && game.Finances.FinanceDay == day; guard++)
             game.Continue();
     }
 
@@ -84,14 +84,14 @@ public class TagestaktHauptwegTests
             PaidTraining(m);
         var costs = game.Managers.Select(m => game.Squads.PrepareTraining(m).CostPerTrainingDay).ToArray();
         Assert.All(costs, c => Assert.True(c > 0));
-        var start = game.FinanceDay;
+        var start = game.Finances.FinanceDay;
         var books = game.Managers.Select(m => game.Finance(m).Book.Current(FinanceCategory.Training)).ToArray();
-        for (var guard = 0; game.FinanceDay < 60; guard++)
+        for (var guard = 0; game.Finances.FinanceDay < 60; guard++)
         {
             Assert.True(guard < 200, "Tag 60 nicht erreicht");
             TopUp(game);
             Continue(game);
-            var ticks = Ticks(start, game.FinanceDay).Length;
+            var ticks = Ticks(start, game.Finances.FinanceDay).Length;
             for (var i = 0; i < game.Managers.Count; i++)
                 Assert.Equal(books[i] - ticks * costs[i], game.Finance(game.Managers[i]).Book.Current(FinanceCategory.Training));
         }
@@ -110,7 +110,7 @@ public class TagestaktHauptwegTests
     {
         var game = TestGames.Create(seed);
         var checkedSteps = 0;
-        for (var guard = 0; game.FinanceDay < 80; guard++)
+        for (var guard = 0; game.Finances.FinanceDay < 80; guard++)
         {
             Assert.True(guard < 200, "Tag 80 nicht erreicht");
             TopUp(game);
@@ -118,11 +118,11 @@ public class TagestaktHauptwegTests
             foreach (var l in listings)
                 l.Player.Strain = 120;
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
-            var from = game.FinanceDay;
+            var from = game.Finances.FinanceDay;
             game.Continue();
             if (!players.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player)))
                 continue;
-            var ticks = Ticks(from, game.FinanceDay).Length;
+            var ticks = Ticks(from, game.Finances.FinanceDay).Length;
             Assert.All(listings, l => Assert.Equal(Math.Max(120 - 10 * ticks, 50), l.Player.Strain));
             checkedSteps++;
         }
@@ -206,12 +206,12 @@ public class TagestaktHauptwegTests
             ManagedSquads.PlayAtTopStrength(game, 0);
             TopUp(game);
             NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
-            Assert.Equal(0, game.NationalCoach?.Manager);
+            Assert.Equal(0, game.National.NationalCoach?.Manager);
             void Step()
             {
                 TopUp(game);
-                if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                    game.AutoNominate();
+                if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                    game.National.AutoNominate();
                 game.Continue();
             }
             for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
@@ -256,7 +256,7 @@ public class TagestaktHauptwegTests
     public void FourSeasonChanges_TwoManagers_TrainingOnTicks(bool active)
     {
         var game = GameModeTests.Create(7, true, false, 2, 30);
-        Assert.Equal(GameMode.ClubOnly, game.Mode);
+        Assert.Equal(GameMode.ClubOnly, game.National.Mode);
         var ticks = Ticks(0, SeasonCalendar.ClubSeasonEnd + 1).Length;
         for (var change = 0; change < 4; change++)
         {
@@ -308,15 +308,15 @@ public class TagestaktHauptwegTests
         me.Money = 100_000_000;
         var stadium = game.Finance(me).Stadium;
         var level = stadium.Level(StadiumFeature.Verkehrsanbindung);
-        Assert.True(game.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
+        Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
         var weeks = stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Verkehrsanbindung);
-        var start = game.FinanceDay;
-        for (var guard = 0; game.FinanceDay < 100; guard++)
+        var start = game.Finances.FinanceDay;
+        for (var guard = 0; game.Finances.FinanceDay < 100; guard++)
         {
             Assert.True(guard < 200, "Tag 100 nicht erreicht");
             me.Money = Math.Max(me.Money, 100_000_000);
             game.Continue();
-            var builds = Enumerable.Range(start + 1, game.FinanceDay - start).Count(e => DayCounter.Of(e) % 7 == 0);
+            var builds = Enumerable.Range(start + 1, game.Finances.FinanceDay - start).Count(e => DayCounter.Of(e) % 7 == 0);
             Assert.Equal(weeks - builds, stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Verkehrsanbindung));
         }
     }

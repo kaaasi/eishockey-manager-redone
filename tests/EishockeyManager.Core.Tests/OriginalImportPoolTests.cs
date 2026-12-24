@@ -75,7 +75,7 @@ public sealed class OriginalImportPoolTests
         Assert.Equal("SCHWEDEN", listings[3].From.Name);
         Assert.Empty(game.Transfers.TransferMarket.Bids);
         Assert.Empty(game.Transfers.TransferMarket.FreeAgents);
-        Assert.Equal(game.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
+        Assert.Equal(game.Cups.PlayedMatchDays, game.Transfers.TransferMarket.UpdatedDay);
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public sealed class OriginalImportPoolTests
     public void Import_NationalSquadFromOriginal()
     {
         var (save, game, _) = Import("FILE18.HOK");
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         var squad = save.Block("5DC3");
         var pool = save.Block("far:8253");
         var slots = Enumerable.Range(0, 29)
@@ -176,7 +176,7 @@ public sealed class OriginalImportPoolTests
     public void Import_MessagesFromOriginal()
     {
         var (_, game, _) = Import("FILE20.HOK");
-        var inbox = game.Inbox(game.Managers[0]);
+        var inbox = game.Finances.Inbox(game.Managers[0]);
         Assert.Equal(2, inbox.Count);
         Assert.Equal(["Verletzung außerhalb des Spieles:", "ABSTREITER  (Achillessehnenriß)"], inbox[0].Lines);
         Assert.Equal("PURVES  (Handrückenbruch)", inbox[1].Lines[1]);
@@ -184,10 +184,10 @@ public sealed class OriginalImportPoolTests
         Assert.All(inbox, m => Assert.Equal((MessageKind.Info, 3, (Player?)null, false), (m.Kind, m.DaysLeft, m.Player, m.Done)));
         Assert.Equal([216, 220], inbox.Select(m => m.Day));
         Assert.All(inbox, m => Assert.Equal(game.Season, m.Season));
-        Assert.Equal(2, game.MessagesStored);
+        Assert.Equal(2, game.Finances.MessagesStored);
 
         var (_, file05, _) = Import("FILE05.HOK");
-        Assert.Empty(file05.Inbox(file05.Managers[0]));
+        Assert.Empty(file05.Finances.Inbox(file05.Managers[0]));
     }
 
     /// <summary>Nachricht zu einem Poolspieler (Bit 3 frei, +2 = Poolindex; an keinem Stand belegt, gepatcht): Spieler des Pools.</summary>
@@ -202,7 +202,7 @@ public sealed class OriginalImportPoolTests
         block[0x71 + 2] = 91; // STARTSCHEW
         "EC RATINGEN ist an^STARTSCHEW interessiert."u8.CopyTo(block.AsSpan(0x71 + 3));
         var game = GameState.ImportOriginal(save, database, Seed);
-        var message = Assert.Single(game.Inbox(game.Managers[0]));
+        var message = Assert.Single(game.Finances.Inbox(game.Managers[0]));
         Assert.Same(game.Transfers.TransferMarket.Pool[90].Player, message.Player);
         Assert.Equal(["EC RATINGEN ist an", "STARTSCHEW interessiert."], message.Lines);
         Assert.Equal(10, message.Day);
@@ -225,10 +225,10 @@ public sealed class OriginalImportPoolTests
             copy.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Owner, s.Club)));
         Assert.Equal(game.Transfers.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)),
             copy.Transfers.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)));
-        Assert.Equal(game.NationalCoach?.Squad.Select(m => m.Player.Id), copy.NationalCoach?.Squad.Select(m => m.Player.Id));
-        Assert.Equal(game.Inbox(game.Managers[0]).Select(m => string.Join("|", m.Lines)),
-            copy.Inbox(copy.Managers[0]).Select(m => string.Join("|", m.Lines)));
-        if (copy.Mode == GameMode.WorldOnly)
+        Assert.Equal(game.National.NationalCoach?.Squad.Select(m => m.Player.Id), copy.National.NationalCoach?.Squad.Select(m => m.Player.Id));
+        Assert.Equal(game.Finances.Inbox(game.Managers[0]).Select(m => string.Join("|", m.Lines)),
+            copy.Finances.Inbox(copy.Managers[0]).Select(m => string.Join("|", m.Lines)));
+        if (copy.National.Mode == GameMode.WorldOnly)
             copy.Continue();
         else
             TestSeason.PlayMatchDay(copy);

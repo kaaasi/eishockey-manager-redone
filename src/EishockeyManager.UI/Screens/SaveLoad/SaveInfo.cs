@@ -47,7 +47,7 @@ public sealed record SaveInfo(int Year, int MatchDay, IReadOnlyList<SaveInfoMana
                 return new SaveInfoManager(m.Name, club.Name.ToUpperInvariant(), worldOnly || club.League is not { } league ? null : LeagueName((int)league));
             })
             .ToList();
-        return new SaveInfo(SeasonCalendar.Year(game.Day, game.Season), game.PlayedMatchDays + 1, managers);
+        return new SaveInfo(SeasonCalendar.Year(game.Day, game.Season), game.Cups.PlayedMatchDays + 1, managers);
     }
 
     private static string LeagueName(int league) => SeasonInfo.LeagueName((League)Math.Clamp(league, (int)League.Bundesliga, (int)League.Oberliga));

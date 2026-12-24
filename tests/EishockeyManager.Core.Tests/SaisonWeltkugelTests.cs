@@ -12,7 +12,7 @@ public class SaisonWeltkugelTests
     private static GameState CreateWorldOnly(int seed, int club = 5)
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, club);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         return game;
     }
 
@@ -20,11 +20,11 @@ public class SaisonWeltkugelTests
     private static void PlaySeason(GameState game, bool active, Action? beforeStep = null)
     {
         game.Continue(); // Sprung zur WM, Ernennung
-        game.AutoNominate();
+        game.National.AutoNominate();
         if (active)
             for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                 if (opponent != NationalTeams.Germany)
-                    game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                    game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
         for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");

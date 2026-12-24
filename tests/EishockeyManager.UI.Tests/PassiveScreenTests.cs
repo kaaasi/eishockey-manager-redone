@@ -65,8 +65,8 @@ public class PassiveScreenTests
     {
         Assert.True(game.DayOpened);
         Assert.Equal((game.Season, game.Day), game.Squads.TrainedUntil);
-        Assert.Equal(game.Day, game.FinanceDay);
-        Assert.True(game.Transfers.TransferMarket.UpdatedDay <= game.PlayedMatchDays);
+        Assert.Equal(game.Day, game.Finances.FinanceDay);
+        Assert.True(game.Transfers.TransferMarket.UpdatedDay <= game.Cups.PlayedMatchDays);
     }
 
     [GameDataFact]

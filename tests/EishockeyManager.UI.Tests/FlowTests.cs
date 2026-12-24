@@ -76,7 +76,7 @@ public class FlowTests(ITestOutputHelper output)
         Assert.NotNull(d.Host.View.GameOrNull);
         while (!d.Host.View.Game.RegularSeasonOver)
             d.PlayMatchDay();
-        Assert.Equal(44, d.Host.View.Game.PlayedMatchDays);
+        Assert.Equal(44, d.Host.View.Game.Cups.PlayedMatchDays);
     }
 
     /// <summary>

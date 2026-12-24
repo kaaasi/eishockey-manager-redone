@@ -22,10 +22,10 @@ public class FinanceLoanTests
     {
         var game = TestGames.Create();
         var m = game.ActiveManager;
-        game.DepositToBank(m, 30_000);
-        Assert.Equal(FinanceRules.CreditLimit, game.MaxWithdrawal(m));
-        game.WithdrawFromBank(m, 230_000);
-        Assert.Equal(FinanceRules.CreditLimit - 200_000, game.MaxWithdrawal(m));
+        game.Finances.DepositToBank(m, 30_000);
+        Assert.Equal(FinanceRules.CreditLimit, game.Finances.MaxWithdrawal(m));
+        game.Finances.WithdrawFromBank(m, 230_000);
+        Assert.Equal(FinanceRules.CreditLimit - 200_000, game.Finances.MaxWithdrawal(m));
     }
 
     [Fact]
@@ -34,14 +34,14 @@ public class FinanceLoanTests
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
 
-        game.LendBetweenManagers(lender: 1, borrower: 0, 50_000);   // Anna schuldet Bernd 50.000
-        Assert.Equal(50_000, game.ManagerDebts(a));
-        Assert.Equal(50_000, game.ManagerReceivables(b));
-        Assert.Equal(-50_000, game.ManagerLoanBalance(a));
+        game.Finances.LendBetweenManagers(lender: 1, borrower: 0, 50_000);   // Anna schuldet Bernd 50.000
+        Assert.Equal(50_000, game.Finances.ManagerDebts(a));
+        Assert.Equal(50_000, game.Finances.ManagerReceivables(b));
+        Assert.Equal(-50_000, game.Finances.ManagerLoanBalance(a));
 
-        Assert.Equal(80_000, game.PayToManager(from: 0, to: 1, 80_000));
-        Assert.Equal(0, game.LoanAmount(lender: 1, borrower: 0));
-        Assert.Equal(30_000, game.LoanAmount(lender: 0, borrower: 1));
+        Assert.Equal(80_000, game.Finances.PayToManager(from: 0, to: 1, 80_000));
+        Assert.Equal(0, game.Finances.LoanAmount(lender: 1, borrower: 0));
+        Assert.Equal(30_000, game.Finances.LoanAmount(lender: 0, borrower: 1));
         Assert.Equal(FinanceRules.StartMoney(a.Level) + 50_000 - 80_000, a.Money);
         Assert.Equal(FinanceRules.StartMoney(b.Level) - 50_000 + 80_000, b.Money);
     }
@@ -50,9 +50,9 @@ public class FinanceLoanTests
     public void ManagerLoanInterest_IsTwoAndAHalfPercentPerMonth()
     {
         var game = TwoManagers();
-        game.LendBetweenManagers(lender: 0, borrower: 1, 40_000);
-        Assert.Equal(1_000, game.ManagerLoanInterest(0, 1));
-        Assert.Equal(-1_000, game.ManagerLoanInterest(1, 0));
+        game.Finances.LendBetweenManagers(lender: 0, borrower: 1, 40_000);
+        Assert.Equal(1_000, game.Finances.ManagerLoanInterest(0, 1));
+        Assert.Equal(-1_000, game.Finances.ManagerLoanInterest(1, 0));
     }
 
     [Fact]

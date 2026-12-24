@@ -27,7 +27,7 @@ public sealed partial class GameState
     /// Kann ein weiterer Manager hinzukommen? [ORIGINAL] Kachel „Neuer“ gesperrt bei DGROUP 0x386 = 4 (Datei 0x45057). Im Modus
     /// „nur Weltkugel“ gibt es die Kachel nicht (Menü des Bundestrainers); die Prüfung sichert den Kern zusätzlich ab.
     /// </summary>
-    public bool CanAddManager => !WorldOnly && Managers.Count < GameSetup.MaxManagers;
+    public bool CanAddManager => !National.WorldOnly && Managers.Count < GameSetup.MaxManagers;
 
     /// <summary>Wird der Verein schon von einem Manager geführt?</summary>
     public bool IsClubManaged(int clubIndex) => Managers.Any(m => m.ClubIndex == clubIndex);
@@ -76,7 +76,7 @@ public sealed partial class GameState
     /// Strom <see cref="OriginalRandom"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
     /// je Kaderplatz Poolindex, 0x42CB1 mit Energie und Tendenz, +0x19, Alter; dann Platztausch; dann je Platz Kondition, Technik,
     /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe (A464): Die
-    /// Werbeangebote des Neuen (<see cref="RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
+    /// Werbeangebote des Neuen (<see cref="FinanceModule.RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
     /// 0x2A061, nach Preis und Gehalt und vor den Teamwerten Datei 0x2A073) ziehen aus demselben Strom.</para>
     /// </summary>
     /// <exception cref="InvalidOperationException">Kein Platz für einen weiteren Manager oder Modus „nur Weltkugel“.</exception>
@@ -95,7 +95,7 @@ public sealed partial class GameState
         ArgumentNullException.ThrowIfNull(setups);
         var managers = Managers as List<Manager>
             ?? throw new InvalidOperationException("Die Managerliste dieses Spielstands ist nicht erweiterbar.");
-        if (WorldOnly || Managers.Count + setups.Count > GameSetup.MaxManagers)
+        if (National.WorldOnly || Managers.Count + setups.Count > GameSetup.MaxManagers)
             throw new InvalidOperationException("Kein weiterer Manager möglich.");
         if (Setup.Managers.Count > Managers.Count)
             throw new InvalidOperationException("Spielvorbereitung und Managerliste passen nicht zusammen.");
@@ -123,7 +123,7 @@ public sealed partial class GameState
             var reserved = pending.Where(s => s.ClubIndex is not null).Select(s => s.ClubIndex!.Value);
             added.Add(Seat(managers, setups[i], reserved, pending));
         }
-        MarkTableBackupCurrent(); // Sicherung der Tabelle nach dem letzten Spieltag (MatchDayTables.cs)
+        Cups.MarkTableBackupCurrent(); // Sicherung der Tabelle nach dem letzten Spieltag (MatchDayTables.cs)
         return added;
     }
 
@@ -164,7 +164,7 @@ public sealed partial class GameState
         RollAddedStartValues(manager, club, setup, random);
 
         CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
-        RenewOffers(manager);
+        Finances.RenewOffers(manager);
         Squads.PrepareTraining(manager);
         Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();

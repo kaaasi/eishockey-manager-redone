@@ -25,12 +25,12 @@ public class InterestAccrualSingleDivisionTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var lender = game.Managers[0];
         var finance = game.Finance(lender);
-        game.ManagerLoans.Clear();
-        game.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 105_000 });
+        game.Finances.ManagerLoans.Clear();
+        game.Finances.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 105_000 });
         finance.Bank.Savings = 100_000;
         finance.Bank.Credit = 0;
         lender.Money = 1_000_000;
-        game.FinanceDay = -1;
+        game.Finances.FinanceDay = -1;
         finance.InterestAccrualThirds = 0;
         finance.ManagerLoanAccrualThirds = 0;
 
@@ -52,11 +52,11 @@ public class InterestAccrualSingleDivisionTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var manager = game.Managers[0];
         var finance = game.Finance(manager);
-        game.ManagerLoans.Clear();
+        game.Finances.ManagerLoans.Clear();
         finance.Bank.Savings = 0;
         finance.Bank.Credit = 1_034;
         manager.Money = 1_000_000;
-        game.FinanceDay = -1;
+        game.Finances.FinanceDay = -1;
         finance.InterestAccrualThirds = 0;
         finance.ManagerLoanAccrualThirds = 0;
 

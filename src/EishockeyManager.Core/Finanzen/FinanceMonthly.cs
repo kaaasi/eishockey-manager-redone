@@ -114,7 +114,7 @@ public sealed partial class ManagerFinance
     public long LastIncomeThirds { get; internal set; }
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Spieler, für die der Manager Gehalt zahlt: Kader (Spieler auf dem Transfermarkt bleiben im Kader).</summary>
     private static int PaidPlayers(Club club) => club.Players.Count;
@@ -125,8 +125,8 @@ public sealed partial class GameState
     /// <summary>Grundeinnahmen des Monats in Drittel-DM. [ORIGINAL] 0x3E657.</summary>
     public long MonthlyBaseIncomeThirds(Manager manager)
     {
-        var club = Clubs[manager.ClubIndex];
-        return FinanceRules.MonthlyBaseIncomeThirds(PaidPlayers(club), FinanceRules.TeamValueSum(this, club));
+        var club = _game.Clubs[manager.ClubIndex];
+        return FinanceRules.MonthlyBaseIncomeThirds(PaidPlayers(club), FinanceRules.TeamValueSum(_game, club));
     }
 
     /// <summary>Grundausgaben des Monats in DM (Level, Start-Liga). [ORIGINAL] 0x3E811.</summary>
@@ -134,7 +134,7 @@ public sealed partial class GameState
 
     /// <summary>Grundausgaben des Monats in Drittel-DM. [ORIGINAL] 0x3E811.</summary>
     public long MonthlyBaseExpensesThirds(Manager manager) =>
-        FinanceRules.MonthlyBaseExpenseThirds(manager.Level, Finance(manager).CostLeague);
+        FinanceRules.MonthlyBaseExpenseThirds(manager.Level, _game.Finance(manager).CostLeague);
 
     /// <summary>
     /// Zinsertrag auf Forderungen pro Monat in DM, wie die Anzeige „Einnahmen“: 2,5 % auf Manager-Kredite,
@@ -145,7 +145,7 @@ public sealed partial class GameState
     /// <summary><see cref="MonthlyReceivableInterest"/> in Drittel-DM (Prozente auf die Drittel-Beträge, abgeschnitten).</summary>
     public long MonthlyReceivableInterestThirds(Manager manager) =>
         ManagerLoans.Where(l => l.Lender == IndexOf(manager)).Sum(l => l.AmountThirds * 25 / 1000)
-        + Finance(manager).Bank.SavingsThirds * 10 / 1000;
+        + _game.Finance(manager).Bank.SavingsThirds * 10 / 1000;
 
     /// <summary>
     /// Kreditzinsen pro Monat in DM, wie die Anzeige „Ausgaben“: 4 % Bankkredit, 2,5 % Manager-Kredite.
@@ -156,19 +156,19 @@ public sealed partial class GameState
     /// <summary><see cref="MonthlyDebtInterest"/> in Drittel-DM (Prozente auf die Drittel-Beträge, abgeschnitten).</summary>
     public long MonthlyDebtInterestThirds(Manager manager) =>
         ManagerLoans.Where(l => l.Borrower == IndexOf(manager)).Sum(l => l.AmountThirds * 25 / 1000)
-        + Finance(manager).Bank.CreditThirds * 4 / 100;
+        + _game.Finance(manager).Bank.CreditThirds * 4 / 100;
 
     /// <summary>
-    /// Täglicher Zinslauf eines Managers (Teil des Tagesabschlusses 0x3ED01 je Manager, <see cref="DayClose"/>): (Zinsertrag
+    /// Täglicher Zinslauf eines Managers (Teil des Tagesabschlusses 0x3ED01 je Manager, <see cref="GameState.DayClose"/>): (Zinsertrag
     /// [2 % Manager, 1 % Sparbuch] − Kreditzinsen − 10 % eines negativen Kontostands) / (Tage des Monats + 1) in Drittel-DM aufs
     /// Zinskonto. [ORIGINAL] 0x3ED4F–0x3EE6B.
     /// </summary>
-    private void AccrueDailyInterest(DateOnly date, int i)
+    internal void AccrueDailyInterest(DateOnly date, int i)
     {
         var days = DateTime.DaysInMonth(date.Year, date.Month) + 1;
         {
-            var manager = Managers[i];
-            var finance = Finance(manager);
+            var manager = _game.Managers[i];
+            var finance = _game.Finance(manager);
             // [ORIGINAL] Prozente auf die Drittel-DM-Einträge der Darlehensliste, je Eintrag abgeschnitten (Datei 0x3ED8C–0x3EE37).
             var receivables = ManagerLoans.Where(l => l.Lender == i).Sum(l => l.AmountThirds * 2 / 100);
             var managerDebts = ManagerLoans.Where(l => l.Borrower == i).Sum(l => l.AmountThirds * 25 / 1000);
@@ -183,15 +183,15 @@ public sealed partial class GameState
     }
 
     /// <summary>Monatsletzter ([ORIGINAL] 0x3F02C bei Tag = Monatslänge): Zinskonto buchen (Finanzbuch „Zinsen“ bzw. „Manager-Kredite“) und leeren.</summary>
-    private void BookAccruedInterest(Manager manager)
+    internal void BookAccruedInterest(Manager manager)
     {
-        var finance = Finance(manager);
+        var finance = _game.Finance(manager);
         var total = finance.InterestAccrualThirds;
         var managers = finance.ManagerLoanAccrualThirds;
         if (managers != 0)
-            BookThirds(manager, FinanceCategory.ManagerKredite, managers);
+            _game.BookThirds(manager, FinanceCategory.ManagerKredite, managers);
         if (total - managers != 0)
-            BookThirds(manager, FinanceCategory.Zinsen, total - managers);
+            _game.BookThirds(manager, FinanceCategory.Zinsen, total - managers);
         finance.InterestAccrualThirds = 0;
         finance.ManagerLoanAccrualThirds = 0;
         // [ORIGINAL] 0x3F10E: Begrenzung nach Einnahmen, Ausgaben und Zinsen; keine Buchung (kein Aufwand/Ertrag).
@@ -199,8 +199,8 @@ public sealed partial class GameState
     }
 
     /// <summary>[ORIGINAL] 0x3E657 am Monatsletzten: Einnahmen festhalten (siehe <see cref="ManagerFinance.LastIncomeThirds"/>).</summary>
-    private void KeepLastIncome(Manager manager) =>
-        Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + Finance(manager).Sponsoring.MonthlyIncomeThirds
+    internal void KeepLastIncome(Manager manager) =>
+        _game.Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + _game.Finance(manager).Sponsoring.MonthlyIncomeThirds
                                                         + MonthlyReceivableInterestThirds(manager));
 
     /// <summary>
@@ -218,7 +218,7 @@ public sealed partial class GameState
     /// als <see cref="SeasonEvent.BestGoalie"/>, <see cref="SeasonEvent.TopScorer"/> und
     /// <see cref="SeasonEvent.FairPlay"/> (<see cref="StatisticsModule.SinglePremiumEvents"/>); gebucht mit den übrigen Prämien in
     /// <see cref="SeasonPremium"/>. [ORIGINAL] Datei 0x271A9 ff. erhöht dazu den Prämienzähler des Managers (DGROUP
-    /// 0xE289 + 4 · Manager) – im Remake das Finanzbuch „Prämien“ über <see cref="Book"/>.
+    /// 0xE289 + 4 · Manager) – im Remake das Finanzbuch „Prämien“ über <see cref="GameState.Book"/>.
     /// </summary>
     public const long SinglePremium = 100_000;
 
@@ -253,5 +253,5 @@ public sealed partial class GameState
         return result;
     }
 
-    private int _dayRunMonth;
+    internal int _dayRunMonth;
 }

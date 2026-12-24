@@ -83,7 +83,7 @@ public sealed partial class GameState
         }
         ApplyManagerHistory(save);
         KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (ManagerResidue.cs)
-        KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
+        Cups.KeepTableBackupCurrent(save); // Sicherung der Tabelle nach einem hinzugekommenen Manager (MatchDayTables.cs)
         ApplyWorldCupRankings(save, clubOf);
     }
 
@@ -107,10 +107,10 @@ public sealed partial class GameState
         if (nations.Count != WorldCup.Teams)
             return;
         byte Place(int slot, int k) => table[OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot) + k];
-        var count = nations.Max(slot => Enumerable.Range(0, MaxWorldCupRankings).TakeWhile(k => Place(slot, k) != 0).Count());
-        _worldCupRankings.Clear();
+        var count = nations.Max(slot => Enumerable.Range(0, NationalModule.MaxWorldCupRankings).TakeWhile(k => Place(slot, k) != 0).Count());
+        National._worldCupRankings.Clear();
         for (var k = 0; k < count; k++)
-            _worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
+            National._worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
     }
 
     /// <summary>
@@ -199,10 +199,10 @@ public sealed partial class GameState
             OriginalExport.Write32(table, OriginalImport.TableField(OriginalImport.EternalPointsField, slotOf[nation]),
                 nation - NationalTeams.First);
             var at = OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slotOf[nation]);
-            for (var k = 0; k < MaxWorldCupRankings; k++)
+            for (var k = 0; k < NationalModule.MaxWorldCupRankings; k++)
             {
-                var place = k < _worldCupRankings.Count ? WorldCupPlace(k, nation) : 0;
-                table[at + k] = k >= _worldCupRankings.Count ? (byte)0
+                var place = k < National._worldCupRankings.Count ? National.WorldCupPlace(k, nation) : 0;
+                table[at + k] = k >= National._worldCupRankings.Count ? (byte)0
                     : place is >= 1 and <= 8 ? (byte)place : OriginalImport.WorldCupUnplaced;
             }
         }

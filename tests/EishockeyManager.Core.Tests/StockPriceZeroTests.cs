@@ -26,7 +26,7 @@ public class StockPriceZeroTests
     {
         var game = Game(out var m);
 
-        Assert.Equal(0, game.BuyStock(m, 0, 10));
+        Assert.Equal(0, game.Finances.BuyStock(m, 0, 10));
         Assert.Equal(100_000, m.Money);
         Assert.Equal(0, game.Finance(m).Holdings[0].Count);
         Assert.Equal(0, game.Finance(m).Holdings[0].PurchaseCost);
@@ -39,12 +39,12 @@ public class StockPriceZeroTests
         var game = Game(out var m);
         game.Stocks.Stocks[1].Price = 300;
 
-        Assert.Equal(0, game.MaxStockPurchase(m, 0));
-        Assert.Equal(333, game.MaxStockPurchase(m, 1));
+        Assert.Equal(0, game.Finances.MaxStockPurchase(m, 0));
+        Assert.Equal(333, game.Finances.MaxStockPurchase(m, 1));
         m.Money = 0;
-        Assert.Equal(0, game.MaxStockPurchase(m, 1));
+        Assert.Equal(0, game.Finances.MaxStockPurchase(m, 1));
         m.Money = -5_000;
-        Assert.Equal(0, game.MaxStockPurchase(m, 1));
+        Assert.Equal(0, game.Finances.MaxStockPurchase(m, 1));
     }
 
     /// <summary>Verkauf teilt nicht durch den Kurs: bei Kurs 0 gehen die Stücke für 0 DM weg (Datei 0x5915F–0x5952D, w = 0).</summary>
@@ -56,7 +56,7 @@ public class StockPriceZeroTests
         holding.Count = 10;
         holding.PurchaseCost = 1_015;
 
-        Assert.Equal(4, game.SellStock(m, 0, 4));
+        Assert.Equal(4, game.Finances.SellStock(m, 0, 4));
         Assert.Equal(100_000, m.Money);
         Assert.Equal(6, holding.Count);
         Assert.Equal(1_015 * 60 / 100, holding.PurchaseCost);

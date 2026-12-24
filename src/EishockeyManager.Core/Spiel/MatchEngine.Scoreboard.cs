@@ -226,7 +226,7 @@ public static partial class MatchEngine
 
     /// <summary>
     /// Markierung zum Zusehen (Vereinsfeld 0x34 Bit 7) des Vereinssatzes. Länder spielen im Remake mit einem eigenen
-    /// Vereinsobjekt ohne Kader (<c>GameState.RatedNation</c>); die Markierung steht am Vereinsplatz 52–63 in
+    /// Vereinsobjekt ohne Kader (<c>NationalModule.RatedNation</c>); die Markierung steht am Vereinsplatz 52–63 in
     /// <see cref="GameState.Clubs"/> (A837: [ORIGINAL] 0x544C0 liest Feld 0x34 des Satzes, Datei 0x54BF7–0x54C23).
     /// </summary>
     internal static bool WatchedLive(GameState game, Club club) => Watched(game, club).WatchedLive;

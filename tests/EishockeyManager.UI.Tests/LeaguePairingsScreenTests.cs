@@ -44,7 +44,7 @@ public class LeaguePairingsScreenTests
             var screen = Assert.IsType<LeaguePairingsScreen>(d.Host.Current);
             Assert.Equal(league, screen.League);
             Assert.Equal(1, screen.Day);
-            Assert.Equal(game.Schedules[league][0].Matches, screen.Pairings);
+            Assert.Equal(game.Cups.Schedules[league][0].Matches, screen.Pairings);
             Assert.False(screen.IsPlayed);
 
             d.Press(Key.Escape);
@@ -61,7 +61,7 @@ public class LeaguePairingsScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         d.PlayMatchDay();
-        Assert.Equal(1, game.PlayedMatchDays);
+        Assert.Equal(1, game.Cups.PlayedMatchDays);
 
         d.OpenTile("Paarungen 1. Liga");
         d.Frame();
@@ -76,7 +76,7 @@ public class LeaguePairingsScreenTests
         {
             var result = screen.ResultOf(home, away);
             Assert.NotNull(result);
-            Assert.Equal(game.Results.Single(r => r.League == League.Bundesliga && r.MatchDay == 1 && r.Home == home && r.Away == away), result);
+            Assert.Equal(game.Cups.Results.Single(r => r.League == League.Bundesliga && r.MatchDay == 1 && r.Home == home && r.Away == away), result);
         }
     }
 
@@ -89,7 +89,7 @@ public class LeaguePairingsScreenTests
         var before = StateFingerprint.Of(game);
         d.OpenTile("Paarungen Oberliga");
         var screen = Assert.IsType<LeaguePairingsScreen>(d.Host.Current);
-        var count = game.Schedules[League.Oberliga].Count;
+        var count = game.Cups.Schedules[League.Oberliga].Count;
         var left = LeaguePairingsScreen.Buttons[0];
         var right = LeaguePairingsScreen.Buttons[2];
 

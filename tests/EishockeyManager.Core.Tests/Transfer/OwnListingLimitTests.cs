@@ -32,7 +32,7 @@ public class OwnListingLimitTests
         Assert.DoesNotContain(club.Players, p => p.Role == PlayerRole.Goalkeeper);
 
         TestSeason.PlayMatchDay(game);
-        Assert.True(game.PlayedMatchDays >= 1);
+        Assert.True(game.Cups.PlayedMatchDays >= 1);
     }
 
     /// <summary>
@@ -80,17 +80,17 @@ public class OwnListingLimitTests
 
     /// <summary>
     /// [ORIGINAL] Datei 0x3CCEB: Eigene Spieler auf dem Markt (Satz 4, Pool +0x1A = Manager) zählen zum Besitz. Seit A380 stehen
-    /// sie außerhalb des Kaders; vorher fehlten sie in <see cref="GameState.OwnedPlayers"/>.
+    /// sie außerhalb des Kaders; vorher fehlten sie in <see cref="FinanceModule.OwnedPlayers"/>.
     /// </summary>
     [Fact]
     public void OwnedPlayers_CountsOwnListingsOutsideSquad()
     {
         var (game, manager, club, market) = NewGame();
-        var before = game.OwnedPlayers(manager);
+        var before = game.Finances.OwnedPlayers(manager);
         var p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, p));
         Assert.DoesNotContain(p, club.Players);
-        Assert.Equal(before, game.OwnedPlayers(manager));
+        Assert.Equal(before, game.Finances.OwnedPlayers(manager));
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public class OwnListingLimitTests
         while (club.Players.Count < TransferMarket.MaxSquad - 1)
             club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.Equal(TransferMarket.MaxSquad - 1, club.Players.Count);
-        Assert.Equal(TransferMarket.MaxSquad, game.OwnedPlayers(manager));
+        Assert.Equal(TransferMarket.MaxSquad, game.Finances.OwnedPlayers(manager));
 
         Assert.Equal(TransferResult.SquadFull, market.Bid(game, manager, listing, listing.Price * 2, loan: false, out _));
         Assert.Equal(TransferResult.SquadFull, market.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _));
@@ -120,7 +120,7 @@ public class OwnListingLimitTests
         {
             Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true, Loan = new PlayerLoan(club, 1, 1_000, false),
         });
-        Assert.Equal(TransferMarket.MaxSquad, game.OwnedPlayers(manager));
+        Assert.Equal(TransferMarket.MaxSquad, game.Finances.OwnedPlayers(manager));
         Assert.Equal(TransferResult.SquadFull, market.Bid(game, manager, listing, listing.Price * 2, loan: false, out _));
         Assert.True(TransferMarket.IsSquadFull(game, manager, listing.From));
         // [ORIGINAL] 0x42CF7–0x42D1C: Spieler des eigenen Vereins (Pool +0x1D) ohne Besitzzählung, nur freie Plätze.
@@ -135,7 +135,7 @@ public class OwnListingLimitTests
         while (club.Players.Count < TransferMarket.MaxSquad - 1)
             club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.True(club.Players.Count < TransferMarket.MaxSquad);
-        Assert.Equal(TransferMarket.MaxSquad, game.OwnedPlayers(manager));
+        Assert.Equal(TransferMarket.MaxSquad, game.Finances.OwnedPlayers(manager));
     }
 
     /// <summary>
@@ -223,7 +223,7 @@ public class OwnListingLimitTests
             var listed = g.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
             Assert.InRange(listed, 0, TransferMarket.MaxOwnListings);
             Assert.Equal(club.Players.Count + listed + g.Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club)),
-                g.OwnedPlayers(manager));
+                g.Finances.OwnedPlayers(manager));
         }
     }
 }

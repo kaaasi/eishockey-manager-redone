@@ -52,7 +52,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         var own = game.Clubs[2];
         foreach (var club in game.Clubs.Where(c => c.League is not null))
         {
-            var results = game.Results.Where(r => r.Involves(club.Index)).Select(r => r.For(club.Index)).ToList();
+            var results = game.Cups.Results.Where(r => r.Involves(club.Index)).Select(r => r.For(club.Index)).ToList();
             var goals = results.Sum(r => r.For);
             var against = results.Sum(r => r.Against);
             Assert.InRange(club.Players.Sum(p => p.Goals), goals * 6 / 10, goals);
@@ -85,9 +85,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
             own.Lineup.Remove(p);
         foreach (var p in own.Players.Where(p => !own.Lineup.Contains(p)))
             p.InjuredGames = 50;
-        while (game.Results.Count(r => r.Home == own.Index) < 2 || game.Results.Count(r => r.Away == own.Index) < 2)
+        while (game.Cups.Results.Count(r => r.Home == own.Index) < 2 || game.Cups.Results.Count(r => r.Away == own.Index) < 2)
             TestSeason.PlayMatchDay(game);
-        Assert.All(game.Results.Where(r => r.Involves(own.Index)),
+        Assert.All(game.Cups.Results.Where(r => r.Involves(own.Index)),
             r => Assert.Equal(r.Home == own.Index ? (0, 2) : (2, 0), (r.HomeGoals, r.AwayGoals)));
         Assert.All(own.Players, p => Assert.Equal(0, p.Games + p.GoalsAgainst + p.GoalieMinutes + p.Penalties2));
     }
@@ -371,11 +371,11 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
                 return;
             var players = AllPlayers(g).ToList();
             var goals = players.Sum(p => p.Goals);
-            var league = g.Results.Sum(r => r.HomeGoals + r.AwayGoals);
+            var league = g.Cups.Results.Sum(r => r.HomeGoals + r.AwayGoals);
             Assert.True(goals > league / 2, $"{goals} Spielertore bei {league} Ligatoren");
             Assert.True(players.Sum(p => p.Assists) <= goals, $"{players.Sum(p => p.Assists)} Vorlagen bei {goals} Toren");
             Assert.True(players.Sum(p => p.GoalieMinutes) > 0);
-            seasons.Add($"{g.Season}: Ligaspiele {g.Results.Count}, Tore/Spiel {league / (double)g.Results.Count:F2}, Spielertore {goals}");
+            seasons.Add($"{g.Season}: Ligaspiele {g.Cups.Results.Count}, Tore/Spiel {league / (double)g.Cups.Results.Count:F2}, Spielertore {goals}");
         };
         string print;
         try
@@ -509,11 +509,11 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         // Managerpaarungen; Seed 7 hatte danach in der 2. Liga 3 von 216 Unentschieden (1,4 %). Mittel über Seeds 1–16 vorher
         // und nachher gleich (Bundesliga 11,4/11,2 %, 2. Liga 8,5/8,5 %, Oberliga 9,2/9,4 %; Tore 6,50/6,33, 7,79/7,84, 8,04/8,09).
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
-        while (game.PlayedMatchDays < 36)
+        while (game.Cups.PlayedMatchDays < 36)
             TestSeason.PlayMatchDay(game);
         foreach (var league in Enum.GetValues<League>())
         {
-            var results = game.Results.Where(r => r.League == league).ToList();
+            var results = game.Cups.Results.Where(r => r.League == league).ToList();
             var perGame = results.Average(r => r.HomeGoals + r.AwayGoals);
             var draws = results.Count(r => r.HomeGoals == r.AwayGoals) / (double)results.Count;
             output.WriteLine($"{league}: {results.Count} Spiele, {perGame:F2} Tore je Spiel, Heim {results.Average(r => r.HomeGoals):F2}, Unentschieden {draws:P1}");

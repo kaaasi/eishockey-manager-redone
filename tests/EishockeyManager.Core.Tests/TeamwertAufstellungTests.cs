@@ -41,10 +41,10 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
     {
         var game = Import(from, seed);
         var target = Import(to, seed);
-        var before = game.Results.Count;
+        var before = game.Cups.Results.Count;
         Assert.Null(HokCompare.PlayTo(game, target));
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
-        var played = game.Results.Skip(before).Where(m => managed.Contains(m.Home) || managed.Contains(m.Away)).ToList();
+        var played = game.Cups.Results.Skip(before).Where(m => managed.Contains(m.Home) || managed.Contains(m.Away)).ToList();
         Assert.Equal(managed.Count, played.Count); // ein Spieltag, keine Paarung zweier Managervereine
 
         var records = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(to + ".HOK"))).Block("far:9657");

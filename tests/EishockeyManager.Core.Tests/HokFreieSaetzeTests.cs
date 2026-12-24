@@ -46,9 +46,9 @@ public sealed class HokFreieSaetzeTests
         var slotOf = OriginalExport.Slots(game);
         var zero = game.Clubs.Single(c => slotOf[c.Index] == 0);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
-        var known = game.Results.Count;
+        var known = game.Cups.Results.Count;
         game.Continue();
-        var today = game.Results.Skip(known).Where(r => r.Involves(zero.Index)).ToList();
+        var today = game.Cups.Results.Skip(known).Where(r => r.Involves(zero.Index)).ToList();
 
         // Machbarkeit: Der Tag prüft nur etwas, wenn der Verein auf Satz 0 trifft, ohne einen Managerverein als Gegner, und das
         // Original Satz 1 und Pool 0 an diesem Tag nicht ändert.

@@ -50,7 +50,7 @@ public class DebCupScreenTests
         d.Host.Show(new DebCupDrawScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();
         var screen = Assert.IsType<DebCupDrawScreen>(d.Host.Current);
-        Assert.Equal(game.DebCup!.Draw.Select(c => (int?)c), screen.Slots);
+        Assert.Equal(game.Cups.DebCup!.Draw.Select(c => (int?)c), screen.Slots);
         Assert.Contains((int?)game.ActiveManager.ClubIndex, screen.Slots);
 
         // Jeder Name steht im Streifen seines Platzes (x 37–157 bzw. 164–284, 10 Zeilen hoch)
@@ -88,13 +88,13 @@ public class DebCupScreenTests
             d.PlayMatchDay();
         }
         var before = StateFingerprint.Of(game);
-        var round = game.DebCup!.CurrentRound;
+        var round = game.Cups.DebCup!.CurrentRound;
 
         d.OpenTile("DEB-Pokal");
         d.Frame();
         FlowTests.ReturnToMainMenu(d);
 
-        Assert.Equal(round, game.DebCup.CurrentRound);
+        Assert.Equal(round, game.Cups.DebCup.CurrentRound);
         Assert.Equal(before, StateFingerprint.Of(game));
     }
 

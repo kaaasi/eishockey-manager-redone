@@ -34,7 +34,7 @@ public sealed class HokToreMehrsaisonTests
                 season = g.Season;
                 changes++;
             }
-            else if (g.PlayedMatchDays % 10 != 0)
+            else if (g.Cups.PlayedMatchDays % 10 != 0)
                 return;
             var exported = OriginalSaveGame.Read(OriginalExport.Export(g, raw));
             vacantGoals = Math.Max(vacantGoals, exported.Block("far:8253")[0x1B]);

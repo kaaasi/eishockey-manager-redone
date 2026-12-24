@@ -54,7 +54,7 @@ public sealed partial class GameState
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];
             rec[F(OriginalSaveGame.ManagerTicketPriceField)] = OriginalExport.Byte(f.Stadium.TicketPrice);
             rec[F(0xE5)] = 16;
-            rec[F(0xE6)] = (byte)DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
+            rec[F(0xE6)] = (byte)Cups.DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
             rec[F(0xF3)] = (byte)SeasonEndFlags(m); // (GameState.SeasonEnd.cs)
             rec[F(0xE9)] = (byte)(oneSeasonOneManager ? 1 : 30);
             rec[F(0xEB)] = (byte)f.CostLeague;
@@ -124,13 +124,13 @@ public sealed partial class GameState
         for (var a = 0; a < Managers.Count && a < OriginalImport.MarketRecord; a++)
             for (var b = 0; b < Managers.Count && b < OriginalImport.MarketRecord; b++)
                 if (a != b)
-                    OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), ManagerLoanNetThirds(a, b));
+                    OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), Finances.ManagerLoanNetThirds(a, b));
         // [ORIGINAL] A402: Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
         // Sparbuch +300.000, FILE08 Kredit −2.103.000, Drittel-DM). [APPROX] Summe über die Manager: belegt ist nur je ein Manager
         // mit Bankeintrag.
         OriginalExport.Write32(rec, ManagerField(OriginalImport.MarketRecord, 0x18F), Math.Clamp(bankAccount, int.MinValue, int.MaxValue));
         // [ORIGINAL] Konto des Nationalteams: Satz 5 +0x18F (DGROUP 0xA055), Drittel-DM.
-        OriginalExport.Write32(rec, ManagerField(OriginalImport.NationalRecord, 0x18F), OriginalExport.Thirds(NationalAccount));
+        OriginalExport.Write32(rec, ManagerField(OriginalImport.NationalRecord, 0x18F), OriginalExport.Thirds(National.NationalAccount));
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public sealed partial class GameState
                     units[28 * m + day * TrainingPlan.UnitsPerDay + unit] = (byte)manager.Training[day, unit];
             if (m == 0)
                 OriginalExport.Write32(w.Block("02BC"), 0, manager.Training.PriceIndex);
-            if (WorldOnly)
+            if (National.WorldOnly)
                 w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = 1; // [APPROX] FILE11, FILE18–FILE21: 1
             else
             {
