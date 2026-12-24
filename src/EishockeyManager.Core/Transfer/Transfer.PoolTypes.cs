@@ -53,7 +53,7 @@ public sealed class PoolSlot
     /// Nummer des Managers (Pool +0x1A = 0–3) eines vergebenen Platzes, dessen Spieler in keinem
     /// Managerkader steht – nach Vertragsende ganz verloren ([ORIGINAL] Datei 0x27DE3–0x27E9D lässt +0x1A stehen; FILE46
     /// Pool 196 KJELLBERG). Sonst −1: Für Spieler eines Managerkaders oder Angebote eines Managers bestimmt der Kader den Besitzer (Export
-    /// <c>GameState.WriteSquadsAndPool</c>).
+    /// <c>TransferModule.WriteSquadsAndPool</c>).
     /// </summary>
     public int Manager { get; internal set; } = -1;
 }

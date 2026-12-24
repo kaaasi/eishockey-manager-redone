@@ -246,7 +246,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     /// <summary>
     /// Der gekaufte VALLIERE steht in FILE41/43/43A/44 auf Kaderplatz 24 mit Poolindex 179, der
     /// Poolsatz 179 bleibt Marktsatz (Besitzer 4). Der Export behält beides; ohne die Marktzwilling-Regel in
-    /// <c>GameState.WriteSquadsAndPool</c> schrieb er Besitzer 0 (Mutation `marketTwins` → rot, vorher von der Regel 0x19–0x1C
+    /// <c>TransferModule.WriteSquadsAndPool</c> schrieb er Besitzer 0 (Mutation `marketTwins` → rot, vorher von der Regel 0x19–0x1C
     /// verdeckt).
     /// </summary>
     [GameDataTheory]
