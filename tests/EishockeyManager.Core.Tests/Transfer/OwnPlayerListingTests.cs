@@ -36,18 +36,18 @@ public class OwnPlayerListingTests
         var index = club.Players.IndexOf(p);
         var next = club.Players[index + 1];
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
 
         Assert.DoesNotContain(p, club.Players);
         Assert.False(club.Lineup.Contains(p)); // „eingesetzt“ +0x0A = 0 (Datei 0x47093)
         Assert.Equal(count - 1, club.Players.Count);
         Assert.Same(next, club.Players[index]); // Plätze rücken auf (0x108:0x48)
         Assert.Equal(Enumerable.Range(1, club.Players.Count), club.Players.Select(q => q.Number));
-        var listing = game.TransferMarket.ListingOf(p);
+        var listing = game.Transfers.TransferMarket.ListingOf(p);
         Assert.NotNull(listing);
         Assert.Same(manager, listing.Seller);
         Assert.Same(club, listing.From);
-        Assert.Equal(game.TransferMarket.OwnListingsOutsideSquad(club), [listing]);
+        Assert.Equal(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club), [listing]);
     }
 
     [Fact]
@@ -56,12 +56,12 @@ public class OwnPlayerListingTests
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
         var (years, salary) = (p.ContractYears, p.MonthlySalary);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        var listing = game.TransferMarket.ListingOf(p)!;
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
+        var listing = game.Transfers.TransferMarket.ListingOf(p)!;
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Withdraw(listing));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Withdraw(listing));
 
-        Assert.Null(game.TransferMarket.ListingOf(p));
+        Assert.Null(game.Transfers.TransferMarket.ListingOf(p));
         Assert.Contains(p, club.Players);
         Assert.False(club.Lineup.Contains(p));
         Assert.False(club.IsDressed(p)); // +0x0A = 0 schon beim Aufsetzen (Datei 0x47093)
@@ -70,7 +70,7 @@ public class OwnPlayerListingTests
         Assert.Equal(club.Players.FindIndex(q => q.Role > PlayerRole.Defender), at + 1);
         Assert.Equal(at + 1, p.Number);
         Assert.Equal((years, salary), (p.ContractYears, p.MonthlySalary)); // Platz unverändert zurückkopiert (0x47907)
-        Assert.Equal(TransferResult.Impossible, game.TransferMarket.Withdraw(listing));
+        Assert.Equal(TransferResult.Impossible, game.Transfers.TransferMarket.Withdraw(listing));
     }
 
     [Fact]
@@ -78,8 +78,8 @@ public class OwnPlayerListingTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        var listing = game.TransferMarket.ListingOf(p)!;
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
+        var listing = game.Transfers.TransferMarket.ListingOf(p)!;
         var donor = game.Clubs.First(c => c != club && c.Index < 52 && c.Players.Count > 0);
         while (club.Players.Count < TransferMarket.MaxSquad)
         {
@@ -89,8 +89,8 @@ public class OwnPlayerListingTests
         }
         club.RenumberPlayers();
 
-        Assert.Equal(TransferResult.SquadFull, game.TransferMarket.Withdraw(listing));
-        Assert.Same(listing, game.TransferMarket.ListingOf(p));
+        Assert.Equal(TransferResult.SquadFull, game.Transfers.TransferMarket.Withdraw(listing));
+        Assert.Same(listing, game.Transfers.TransferMarket.ListingOf(p));
         Assert.DoesNotContain(p, club.Players);
     }
 
@@ -103,7 +103,7 @@ public class OwnPlayerListingTests
         var insurance = FinanceRules.MonthlyInsurance(game, club);
         var expenses = game.MonthlyExpenses(manager);
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
 
         // [ORIGINAL] 0x3E8DC: Kaderplätze und Markt-Plätze mit Pool +0x1A = Manager.
         Assert.Equal(wages, FinanceRules.MonthlyWages(game, club));
@@ -117,17 +117,17 @@ public class OwnPlayerListingTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        var bid = Assert.Single(game.TransferMarket.Bids);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         var money = manager.Money;
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Accept(game, bid));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Accept(game, bid));
 
         Assert.Contains(p, bid.Buyer.Players);
         Assert.DoesNotContain(p, club.Players);
         Assert.Equal(money + TransferMarket.TransferFee(bid), manager.Money);
-        Assert.Empty(game.TransferMarket.OwnListingsOutsideSquad(club));
+        Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class OwnPlayerListingTests
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
         p.ContractYears = 3;
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         RunToSeasonOver(game, g =>
         {
             TestSeason.KeepSquad(g, manager, extendExpired: true);
@@ -147,7 +147,7 @@ public class OwnPlayerListingTests
         game.StartNextSeason();
 
         Assert.Contains(p, club.Players);
-        Assert.Null(game.TransferMarket.ListingOf(p));
+        Assert.Null(game.Transfers.TransferMarket.ListingOf(p));
         Assert.Equal(2, p.ContractYears); // wie alle Kaderspieler heruntergezählt (Datei 0x27500)
         var at = club.Players.IndexOf(p);
         Assert.All(club.Players.Take(at), q => Assert.True(q.Role <= PlayerRole.Defender));
@@ -175,9 +175,9 @@ public class OwnPlayerListingTests
                 var candidates = club.Players.Where(p => !p.OnLoan && p.Role != PlayerRole.Goalkeeper
                                                          && TransferMarket.CanLeave(club, p)).Take(2).ToArray();
                 foreach (var c in candidates)
-                    Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, c));
+                    Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, c));
                 if (candidates.Length == 2)
-                    Assert.Equal(TransferResult.Accepted, game.TransferMarket.Withdraw(game.TransferMarket.ListingOf(candidates[1])!));
+                    Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Withdraw(game.Transfers.TransferMarket.ListingOf(candidates[1])!));
                 listed = candidates.FirstOrDefault();
             }
             for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
@@ -191,7 +191,7 @@ public class OwnPlayerListingTests
             }
             game.StartNextSeason();
             AssertConsistent(game, club);
-            Assert.Empty(game.TransferMarket.OwnListingsOutsideSquad(club));
+            Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
             if (listed is not null && !game.Clubs.Where(c => c != club).Any(c => c.Players.Contains(listed)))
                 Assert.True(club.Players.Contains(listed) || listed.ContractYears == 0, $"Saison {season}: {listed.Name} fehlt");
             Assert.False(manager.Dismissed);
@@ -202,7 +202,7 @@ public class OwnPlayerListingTests
     {
         var squads = game.Clubs.SelectMany(c => c.Players).ToArray();
         Assert.Equal(squads.Length, squads.Distinct().Count());
-        foreach (var l in game.TransferMarket.OwnListingsOutsideSquad(club))
+        foreach (var l in game.Transfers.TransferMarket.OwnListingsOutsideSquad(club))
             Assert.DoesNotContain(l.Player, squads);
         Assert.Equal(Enumerable.Range(1, club.Players.Count), club.Players.Select(q => q.Number));
     }

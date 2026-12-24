@@ -14,7 +14,7 @@ public class OwnListingLimitTests
     {
         var game = TestGames.Create(4); // Saat 4: mit dem Lader beim Spielstart (Datei 0x439BB) stehen bei Saat 3 schon 10 Spieler auf dem Markt.
         var manager = game.ActiveManager;
-        return (game, manager, game.Clubs[manager.ClubIndex], game.TransferMarket);
+        return (game, manager, game.Clubs[manager.ClubIndex], game.Transfers.TransferMarket);
     }
 
     /// <summary>
@@ -131,7 +131,7 @@ public class OwnListingLimitTests
     private static void FillOwnedToLimit(GameState game, Manager manager, Club club)
     {
         var sold = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, sold));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, sold));
         while (club.Players.Count < TransferMarket.MaxSquad - 1)
             club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.True(club.Players.Count < TransferMarket.MaxSquad);
@@ -167,7 +167,7 @@ public class OwnListingLimitTests
     public void AnswerSeller_SquadFull_CountsOwnListings()
     {
         var (game, buyer, seller, listing) = MarketCycleTests.TwoManagers();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var club = game.Clubs[buyer.ClubIndex];
         Assert.Equal(TransferResult.SellerAsked, market.Bid(game, buyer, listing, listing.Price, loan: false, out _, out _, out var question));
         FillOwnedToLimit(game, buyer, club);
@@ -215,12 +215,12 @@ public class OwnListingLimitTests
             if (active && g.Phase == SeasonPhase.Running)
                 foreach (var p in club.Players.Where(p => p.Role != PlayerRole.Forward && !p.OnLoan
                                                           && p.Notice != ContractNotice.Retiring).ToArray())
-                    if (g.TransferMarket.Offer(g, manager, p) != TransferResult.Accepted)
+                    if (g.Transfers.TransferMarket.Offer(g, manager, p) != TransferResult.Accepted)
                         break;
             if (!club.Players.Any(p => p.Role == PlayerRole.Goalkeeper))
                 withoutGoalie++;
             Assert.InRange(club.Players.Count, 0, TransferMarket.MaxSquad);
-            var listed = g.TransferMarket.OwnListingsOutsideSquad(club).Count();
+            var listed = g.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
             Assert.InRange(listed, 0, TransferMarket.MaxOwnListings);
             Assert.Equal(club.Players.Count + listed + g.Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club)),
                 g.OwnedPlayers(manager));

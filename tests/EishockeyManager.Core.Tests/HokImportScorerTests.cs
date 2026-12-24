@@ -28,7 +28,7 @@ public sealed class HokImportScorerTests
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
         foreach (var league in new[] { League.Bundesliga, League.ZweiteLiga, League.Oberliga })
             Assert.DoesNotContain(PlayerStatistics.Ranking(game, league, SkaterRanking.Scorer), e => !e.IsGoalie);
-        var jooris = Assert.Single(game.TransferMarket.Listings, l => l.Player.Name == "JOORIS").Player;
+        var jooris = Assert.Single(game.Transfers.TransferMarket.Listings, l => l.Player.Name == "JOORIS").Player;
         Assert.Equal((0, 0, 0), (jooris.Goals, jooris.Games, jooris.Assists));
     }
 }

@@ -34,9 +34,9 @@ public class KaderVertragsloseTests
 
     private static void AssertNoFreeAgentListed(GameState game)
     {
-        Assert.DoesNotContain(game.TransferMarket.Listings, l => l.IsFreeAgent);
-        var free = game.TransferMarket.FreeAgents.ToHashSet();
-        Assert.DoesNotContain(game.TransferMarket.Listings, l => free.Contains(l.Player));
+        Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => l.IsFreeAgent);
+        var free = game.Transfers.TransferMarket.FreeAgents.ToHashSet();
+        Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => free.Contains(l.Player));
     }
 
     /// <summary>
@@ -57,9 +57,9 @@ public class KaderVertragsloseTests
         AssertNoFreeAgentListed(game);
         for (var i = 0; i < 50; i++)
         {
-            game.TransferMarket.ChangeList(game, game.OriginalRandom);
-            Assert.DoesNotContain(game.TransferMarket.Listings, l => l.Player == player);
-            Assert.All(game.TransferMarket.Listings, l => Assert.True(l.FromPool || l.Seller is not null, l.Player.Name));
+            game.Transfers.TransferMarket.ChangeList(game, game.OriginalRandom);
+            Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => l.Player == player);
+            Assert.All(game.Transfers.TransferMarket.Listings, l => Assert.True(l.FromPool || l.Seller is not null, l.Player.Name));
         }
         // Auch die Kader-KI der Computervereine findet ihn nicht mehr.
         for (var i = 0; i < 4; i++)
@@ -73,9 +73,9 @@ public class KaderVertragsloseTests
     /// <summary>weder in einem Kader noch vertragslos, im Ruhestand oder sonst im Spiel.</summary>
     private static void AssertLost(GameState game, Player player)
     {
-        Assert.DoesNotContain(player, game.TransferMarket.FreeAgents);
+        Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player));
-        Assert.DoesNotContain(player, game.RetiredPlayers);
+        Assert.DoesNotContain(player, game.Transfers.RetiredPlayers);
         Assert.DoesNotContain(player, game.Squads.AllPlayers);
     }
 
@@ -87,7 +87,7 @@ public class KaderVertragsloseTests
     /// Saatunabhängig (beim Nachziehen von <c>main</c>, Nutzer wie N2 in
     /// <c>MainPathDayTests.File44_SeasonChange_KeepsListLikeFile46</c>): Geprüft wird der Saisonwechsel ohne Tag 0.
     /// Tag 0 würfelt den Listenwechsel ([ORIGINAL] Datei 0x54E65); ob der Wurf bei Saat 4711 trifft, hängt am Verbrauch des
-    /// Zufallsstroms und ist nicht Teil von R204. „Abbruch“ wie in der Oberfläche über <see cref="GameState.CancelRenewal"/>.
+    /// Zufallsstroms und ist nicht Teil von R204. „Abbruch“ wie in der Oberfläche über <see cref="TransferModule.CancelRenewal"/>.
     /// </remarks>
     [GameDataFact]
     public void File44_SeasonChange_ListEqualsFile46_WithoutFreeAgents()
@@ -97,11 +97,11 @@ public class KaderVertragsloseTests
         PlayToSeasonOver(game);
         game.StartNextSeasonWithRenewals();
         foreach (var manager in game.Managers)
-            foreach (var p in game.PendingRenewals(manager).ToList())
-                game.CancelRenewal(manager, p);
+            foreach (var p in game.Transfers.PendingRenewals(manager).ToList())
+                game.Transfers.CancelRenewal(manager, p);
         Assert.Equal(0, game.CurrentDay);
-        var expected = Import("FILE46.HOK", 4711).TransferMarket.Listings.Select(l => l.Player.Name).Order().ToList();
-        Assert.Equal(expected, game.TransferMarket.Listings.Select(l => l.Player.Name).Order());
+        var expected = Import("FILE46.HOK", 4711).Transfers.TransferMarket.Listings.Select(l => l.Player.Name).Order().ToList();
+        Assert.Equal(expected, game.Transfers.TransferMarket.Listings.Select(l => l.Player.Name).Order());
         Assert.DoesNotContain(club.Players, p => p.Name == "KJELLBERG");
         AssertNoFreeAgentListed(game);
     }
@@ -116,7 +116,7 @@ public class KaderVertragsloseTests
     {
         var game = Import("FILE44.HOK", 4711);
         var kjellberg = game.Clubs[game.Managers[0].ClubIndex].Players.Single(p => p.Name == "KJELLBERG");
-        var slot = game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, kjellberg));
+        var slot = game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, kjellberg));
         Assert.Equal(196, slot.Index);
         PlayToSeasonOver(game);
         game.StartNextSeason();
@@ -127,7 +127,7 @@ public class KaderVertragsloseTests
         Assert.Equal(kjellberg.Name, Encoding.Latin1.GetString(entry[..0x12]).TrimEnd('\0'));
         var file46 = Import("FILE46.HOK", 4711);
         Assert.DoesNotContain(file46.Clubs, c => c.Players.Any(p => p.Name == "KJELLBERG"));
-        Assert.DoesNotContain(file46.TransferMarket.FreeAgents, p => p.Name == "KJELLBERG");
+        Assert.DoesNotContain(file46.Transfers.TransferMarket.FreeAgents, p => p.Name == "KJELLBERG");
         Assert.Same(kjellberg, slot.Player);
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(entry[0x14], slot.Player.Age);
@@ -160,21 +160,21 @@ public class KaderVertragsloseTests
             }
             var before = club.Players.Where(p => p.Loan is null).ToList(); // Leihe vom Markt endet frei (A115, VALLIERE)
             game.StartNextSeasonWithRenewals();
-            foreach (var p in game.PendingRenewals(manager))
+            foreach (var p in game.Transfers.PendingRenewals(manager))
             {
                 if (active)
                 {
                     manager.Money = Math.Max(manager.Money, 100_000_000);
-                    game.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
+                    game.Transfers.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
                         demandFilled: true);
                 }
                 else
-                    game.CancelRenewal(manager, p);
+                    game.Transfers.CancelRenewal(manager, p);
             }
-            Assert.Empty(game.PendingRenewals(manager));
+            Assert.Empty(game.Transfers.PendingRenewals(manager));
             game.ReturnToFirstActiveManager();
             AssertNoFreeAgentListed(game);
-            departed.UnionWith(before.Where(p => !club.Players.Contains(p) && !game.RetiredPlayers.Contains(p)));
+            departed.UnionWith(before.Where(p => !club.Players.Contains(p) && !game.Transfers.RetiredPlayers.Contains(p)));
             foreach (var p in departed)
                 AssertLost(game, p);
             var all = game.Squads.AllPlayers.ToList();

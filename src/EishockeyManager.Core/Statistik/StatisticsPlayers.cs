@@ -110,7 +110,7 @@ public static class PlayerStatistics
     {
         var members = game.LeagueClubs(league).Select(c => c.Index).ToHashSet();
         var pool = new List<(Player Player, Club Club, int Goals, int Games)>();
-        var withPool = game.TransferMarket.Pool.Count > 0;
+        var withPool = game.Transfers.TransferMarket.Pool.Count > 0;
         foreach (var (player, club, managerSquad) in Candidates(game))
             if (withPool || members.Contains(club.Index))
                 pool.Add((player, club, RankingGoals(player, managerSquad), RankingGames(player, managerSquad)));
@@ -153,14 +153,14 @@ public static class PlayerStatistics
             foreach (var p in club.Players)
                 squadOf.TryAdd(p, club);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
-        if (game.TransferMarket.Pool.Count == 0)
+        if (game.Transfers.TransferMarket.Pool.Count == 0)
         {
             foreach (var club in game.Clubs.OrderBy(c => c.Index))
                 foreach (var p in club.Players)
                     yield return (p, club, managed.Contains(club.Index));
             yield break;
         }
-        foreach (var slot in game.TransferMarket.Pool)
+        foreach (var slot in game.Transfers.TransferMarket.Pool)
         {
             if (slot.Player.Name.Length == 0)
                 continue; // Platzhalter ohne Spieler
@@ -178,7 +178,7 @@ public static class PlayerStatistics
     /// Computerverein verkauft, verloren) zählen im Remake über ihren Kader (<see cref="MatchEngine.CreditPlayers"/>).
     /// </summary>
     internal static List<Player> FreePoolPlayers(GameState game, Club club) =>
-        game.TransferMarket.Pool
+        game.Transfers.TransferMarket.Pool
             .Where(s => s.Owner != PoolOwner.Taken && s.Club == club.Index && s.Player.Name.Length > 0)
             .Select(s => s.Player).ToList();
 

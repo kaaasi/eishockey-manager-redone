@@ -41,7 +41,7 @@ internal static class TestSquadKeeper
         int bought = 0, moved = 0;
         while (club.Players.Count < MinSquad && Next(game, club) is { } listing)
         {
-            if (game.TransferMarket.Buy(game, manager, listing, 0, loan: false) != TransferResult.Accepted)
+            if (game.Transfers.TransferMarket.Buy(game, manager, listing, 0, loan: false) != TransferResult.Accepted)
                 break;
             bought++;
         }
@@ -72,7 +72,7 @@ internal static class TestSquadKeeper
     private static TransferListing? Next(GameState game, Club club)
     {
         var role = Needed(club);
-        var free = game.TransferMarket.Listings.Where(l => l.IsFreeAgent).ToList();
+        var free = game.Transfers.TransferMarket.Listings.Where(l => l.IsFreeAgent).ToList();
         return free.Where(l => l.Player.Role == role).OrderBy(l => l.Player.Name, StringComparer.Ordinal).FirstOrDefault()
                ?? free.OrderBy(l => l.Player.Name, StringComparer.Ordinal).FirstOrDefault();
     }

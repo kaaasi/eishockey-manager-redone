@@ -7,7 +7,7 @@ public sealed partial class TransferMarket
 {
     /// <summary>
     /// Saisonwechsel des Pools. [ORIGINAL] Saisonende 0x274A7: Alter +0x14 aller Poolplätze + 1; danach Laufbahnende und
-    /// Neuanlage im selben Platz (<see cref="GameState.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
+    /// Neuanlage im selben Platz (<see cref="TransferModule.RenewAgedPoolPlayer"/>, Datei 0x2787A). Das Umbenennen verjüngt nicht
     /// (Originaltreue; Verjüngung beim Umbenennen ist als Erweiterung nach v1.0 vorgemerkt,
     /// <c>docs/anforderungen/zusatzfunktionen.md</c>); Datei 0x56467/0x56470: neue Namen der freien Plätze (Art 0, dann Art 1).
     /// [REMAKE] Vergebene Plätze, deren Spieler nicht mehr in einem Managerkader steht, bekommen einen neuen Spieler mit den
@@ -57,13 +57,13 @@ public sealed partial class TransferMarket
     /// 0x26FB0–0x279FA, bis [0x386], auch Entlassene) und läuft nach Prämien und Jugend jedes Managers, beim ersten auch nach der
     /// ersten Poolschleife (<see cref="SquadModule.EndSquadSeason"/>); im Modus „nur Weltkugel“ gar nicht. Zufallsfolge in Poolfolge
     /// (A100). A1050: auch die Plätze mit Kaderplatz des Managers am Zug (Wurf, Sportinvalide, Ruhestand bei Vertragsende;
-    /// <see cref="GameState.RenewAgedPoolPlayer"/>).
+    /// <see cref="TransferModule.RenewAgedPoolPlayer"/>).
     /// </summary>
     /// <param name="turn">Manager am Zug (DGROUP 0xA70E), Index in <see cref="GameState.Managers"/>.</param>
     internal void RunPoolTurn(GameState game, int turn)
     {
         foreach (var slot in _pool)
-            game.RenewAgedPoolPlayer(slot, turn);
+            game.Transfers.RenewAgedPoolPlayer(slot, turn);
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public sealed partial class TransferMarket
     /// <summary>Spieler eines vergebenen Platzes ist nirgends mehr im Spiel (Vertragsende im Managerkader).</summary>
     private bool IsLost(GameState game, Player player) =>
         !game.Clubs.Any(c => c.Players.Contains(player)) && !_freeAgents.Any(l => ReferenceEquals(l.Player, player))
-        && !game.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
+        && !game.Transfers.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
         && !_listings.Any(l => ReferenceEquals(l.Player, player));
 
     /// <summary>

@@ -20,7 +20,7 @@ public class KaufNeuerKaderplatzTests
         var manager = game.ActiveManager;
         manager.Money = 100_000_000;
         var club = game.Clubs[manager.ClubIndex];
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent
             && l.Player.Role != PlayerRole.Goalkeeper);
         var p = listing.Player;
         p.ClubGamesCarry = 400;
@@ -34,7 +34,7 @@ public class KaufNeuerKaderplatzTests
     private static TransferPurchase Accept(GameState game, Manager manager, TransferListing listing)
     {
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
+            game.Transfers.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
         return purchase!;
     }
 
@@ -46,7 +46,7 @@ public class KaufNeuerKaderplatzTests
     {
         var (game, manager, _, listing) = MarketGame();
         var purchase = Accept(game, manager, listing);
-        Assert.Equal(NegotiationResult.Accepted, game.TransferMarket.Sign(game, purchase, 0, 0, insured: false, false));
+        Assert.Equal(NegotiationResult.Accepted, game.Transfers.TransferMarket.Sign(game, purchase, 0, 0, insured: false, false));
         return SalaryThirds(game, manager, listing.Player);
     }
 
@@ -61,7 +61,7 @@ public class KaufNeuerKaderplatzTests
         Assert.NotEqual(oldThirds / 3, expected);
         Assert.Equal(expected, purchase.Salary);
         Assert.Equal(expected, Contracts.ValueSalary(game, purchase));
-        Assert.Equal(NegotiationResult.Accepted, game.TransferMarket.Sign(game, purchase, 0, 0, insured: false, false));
+        Assert.Equal(NegotiationResult.Accepted, game.Transfers.TransferMarket.Sign(game, purchase, 0, 0, insured: false, false));
         Assert.Equal(expected, listing.Player.MonthlySalary);
         Assert.Equal(expected, Contracts.ValueSalary(game, manager, listing.Player)); // am angelegten Platz gleich
     }
@@ -73,8 +73,8 @@ public class KaufNeuerKaderplatzTests
         var (game, manager, club, listing) = MarketGame();
         var purchase = Accept(game, manager, listing);
         var thirds = NewSlotSalaryThirds();
-        var expectedDemand = ContractRules.DemandThirds(thirds, game.ContractTurnFactor, game.ContractSeasonRemaining, 3,
-            game.AfterSeasonEnd, club.Players[3].Age, purchase.Salary * 3) / 3;
+        var expectedDemand = ContractRules.DemandThirds(thirds, game.Transfers.ContractTurnFactor, game.Transfers.ContractSeasonRemaining, 3,
+            game.Transfers.AfterSeasonEnd, club.Players[3].Age, purchase.Salary * 3) / 3;
         Assert.Equal(expectedDemand, Contracts.DemandAfterYears(game, purchase, 3));
         Assert.Equal(Math.Max(1, thirds / 2 / 3), Contracts.InsuranceOffer(game, purchase));
         Assert.NotEqual(Contracts.InsuranceOffer(game, manager, listing.Player), Contracts.InsuranceOffer(game, purchase));
@@ -93,14 +93,14 @@ public class KaufNeuerKaderplatzTests
         var purchase = Accept(game, manager, listing);
         var newThirds = NewSlotSalaryThirds();
         const int years = 2;
-        var w = (((years - 1) * 100 + game.ContractSeasonRemaining) / 6 + 110) * 8 / 10;
+        var w = (((years - 1) * 100 + game.Transfers.ContractSeasonRemaining) / 6 + 110) * 8 / 10;
         var maxNew = (long)newThirds * 115 / 100 * (w + 4) / 100;
         var minOld = (long)oldThirds * 85 / 100 * (w - 6) / 100;
         var salary = (int)(maxNew / 3 + 1);
         Assert.True(salary * 3L <= minOld, $"Probe trennt nicht: neu {maxNew}, alt {minOld}");
-        Assert.False(game.AfterSeasonEnd);
+        Assert.False(game.Transfers.AfterSeasonEnd);
         Assert.Equal(NegotiationResult.Accepted,
-            game.TransferMarket.Sign(game, purchase, years, salary, insured: false, demandFilled: false));
+            game.Transfers.TransferMarket.Sign(game, purchase, years, salary, insured: false, demandFilled: false));
         Assert.Equal((years, salary), (listing.Player.ContractYears, listing.Player.MonthlySalary));
     }
 
@@ -128,7 +128,7 @@ public class KaufNeuerKaderplatzTests
         var p = listing.Player;
         (p.Penalties5, p.Penalties2) = (penalties5, penalties2);
         var oldThirds = SalaryThirds(game, buyer, p);
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         Assert.Equal(TransferResult.SellerAsked,
             market.Bid(game, buyer, listing, listing.Price, loan: false, out _, out _, out var question));
         Assert.Equal(TransferResult.Accepted, market.AnswerSeller(game, question!, true, out var purchase, out _));

@@ -13,14 +13,14 @@ public class LifecycleScreenRegressionTests
         driver.StartNewGame();
         var game = driver.Host.View.Game;
         game.ActiveManager.Money = 10_000_000;
-        var listing = game.TransferMarket.Listings.First();
+        var listing = game.Transfers.TransferMarket.Listings.First();
         var player = listing.Player;
         var origin = listing.From;
         player.Age = 27;
         player.ContractYears = 3;
         Assert.Equal(TransferResult.Accepted,
             // Über 130 % der Leihgebühr nimmt der Computermarkt immer an (em.exe 0x4991D).
-            game.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true));
+            game.Transfers.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true));
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var expired = club.Players.First(p => !p.OnLoan);
         expired.ContractYears = 1;

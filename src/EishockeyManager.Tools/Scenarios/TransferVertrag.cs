@@ -54,7 +54,7 @@ internal static class TransferVertrag
             ("LAPORTE", PlayerRole.Forward, 76, 79, 47, 18, PlayerTrend.Constant, france),
         };
         var listings = (List<TransferListing>)typeof(TransferMarket)
-            .GetField("_listings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game.TransferMarket)!;
+            .GetField("_listings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game.Transfers.TransferMarket)!;
         listings.Clear();
         foreach (var v in video)
         {

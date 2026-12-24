@@ -27,7 +27,7 @@ public class WorldOnlySeasonChangeTests
         var target = Import("FILE21", seed);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var squad = club.Players.Select(p => (Player: p, p.Age, p.ContractYears)).ToList();
-        var pool = game.TransferMarket.Pool.Select(s => (Slot: s, s.Player.Age)).ToList();
+        var pool = game.Transfers.TransferMarket.Pool.Select(s => (Slot: s, s.Player.Age)).ToList();
 
         Assert.Null(HokCompare.PlayTo(game, target));
 
@@ -49,7 +49,7 @@ public class WorldOnlySeasonChangeTests
         Assert.Equal(GameMode.WorldOnly, game.Mode);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var squad = club.Players.Select(p => (Player: p, p.Age, p.ContractYears)).ToList();
-        var pool = game.TransferMarket.Pool.Select(s => (Slot: s, s.Player.Age)).ToList();
+        var pool = game.Transfers.TransferMarket.Pool.Select(s => (Slot: s, s.Player.Age)).ToList();
         for (var change = 0; change < 4; change++)
         {
             game.Continue();

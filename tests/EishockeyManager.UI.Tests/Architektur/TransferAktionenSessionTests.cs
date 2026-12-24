@@ -26,7 +26,7 @@ public sealed class TransferAktionenSessionTests
     private static InputState Cancel(TransferDialog d) => d.CancelButton.W > 0 ? Click(d.CancelButton) : Press(Key.Escape);
 
     private static int IndexOf(GameState game, Func<TransferListing, bool> match) =>
-        game.TransferMarket.Listings.ToList().FindIndex(l => match(l));
+        game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => match(l));
 
     private static int ComputerListing(GameState game) =>
         IndexOf(game, l => l.Seller is null && !l.IsFreeAgent && !TransferMarket.IsLocked(game, game.ActiveManager, l));
@@ -45,7 +45,7 @@ public sealed class TransferAktionenSessionTests
         var (host, screen) = Open(NewGame());
         var i = ComputerListing(host.View.Game);
         Assert.True(i >= 0);
-        var player = host.View.Game.TransferMarket.Listings[i].Player;
+        var player = host.View.Game.Transfers.TransferMarket.Listings[i].Player;
 
         NoAction(host, Click(TransferScreen.EntryBuy(i)));
         Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);
@@ -124,16 +124,16 @@ public sealed class TransferAktionenSessionTests
         var (host, screen) = Open(NewGame());
         var game = host.View.Game;
         var player = Sellable(host);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, game.ActiveManager, player));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
         OwnClub(host).Players.Add(player); // Altstand: weiter im Kader
-        var listing = game.TransferMarket.ListingOf(player);
+        var listing = game.Transfers.TransferMarket.ListingOf(player);
         Assert.NotNull(listing);
 
         OneAction(host, SquadRow(host, player), changes: false);
         Assert.Same(listing, screen.Dialog?.Listing);
         OneAction(host, Cancel(screen.Dialog!));
 
-        Assert.Null(host.View.Game.TransferMarket.ListingOf(player));
+        Assert.Null(host.View.Game.Transfers.TransferMarket.ListingOf(player));
         Assert.Contains(OwnClub(host).Players, p => p.Id == player.Id);
     }
 
@@ -149,10 +149,10 @@ public sealed class TransferAktionenSessionTests
         var game = NewGame(managers: 1);
         var manager = game.ActiveManager;
         var player = game.Clubs[manager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        for (var day = 0; !game.TransferMarket.Bids.Any(b => b.Listing.Player == player) && day < 500 && game.Phase == SeasonPhase.Running; day++)
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        for (var day = 0; !game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == player) && day < 500 && game.Phase == SeasonPhase.Running; day++)
             game.Continue();
-        var bid = Assert.Single(game.TransferMarket.Bids, b => b.Listing.Player == player);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == player);
         var (host, screen) = Open(game);
         var i = IndexOf(game, l => l.Player == player);
 
@@ -161,8 +161,8 @@ public sealed class TransferAktionenSessionTests
         Assert.Same(bid, screen.Dialog?.Bid);
 
         OneAction(host, accept ? Confirm(screen.Dialog!) : Cancel(screen.Dialog!));
-        Assert.DoesNotContain(bid, host.View.Game.TransferMarket.Bids);
-        Assert.Equal(!accept, host.View.Game.TransferMarket.Listings.Any(l => l.Player == player));
+        Assert.DoesNotContain(bid, host.View.Game.Transfers.TransferMarket.Bids);
+        Assert.Equal(!accept, host.View.Game.Transfers.TransferMarket.Listings.Any(l => l.Player == player));
     }
 
     /// <summary>Talentsuche: der Knopf öffnet das Fenster (keine Aktion), die Bestätigung startet die Suche (eine Aktion).</summary>
@@ -207,10 +207,10 @@ public sealed class TransferAktionenSessionTests
         var game = NewGame();
         var seller = game.Managers[1];
         var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, seller, player));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
         var (host, screen) = Open(game);
         var i = IndexOf(game, l => l.Seller == seller);
-        var listing = game.TransferMarket.Listings[i];
+        var listing = game.Transfers.TransferMarket.Listings[i];
 
         NoAction(host, Click(TransferScreen.EntryLoan(i)));
         OneAction(host, Press(Key.Enter), changes: false); // Gebot: Frage an den Verkäufer, Spielstand unverändert bis zur Antwort

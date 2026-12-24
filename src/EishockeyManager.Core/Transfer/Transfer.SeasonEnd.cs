@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Ausgang der Verhandlung am Saisonende (<see cref="GameState.NegotiateRenewal"/>, <see cref="GameState.CancelRenewal"/>).</summary>
+/// <summary>Ausgang der Verhandlung am Saisonende (<see cref="TransferModule.NegotiateRenewal"/>, <see cref="TransferModule.CancelRenewal"/>).</summary>
 /// <param name="Stays">„… bleibt Ihnen auch die nächste Saison erhalten“.</param>
 /// <param name="Compensation">Ablösesumme in DM, wenn der Spieler geht („Sie erhalten eine Ablösesumme von … DM“).</param>
 public sealed record ContractRenewal(Player Player, bool Stays, long Compensation)
@@ -26,9 +26,9 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
 /// Rücken...“, der Manager erhält Wert(Preis) / 2 („Ablösesumme“, 0x27DF3–0x27E1C) und der Kaderplatz wird frei (0x108:0x48).
 /// <para>Abbildung im Remake: Der Kaderwechsel (<see cref="GameState.StartNextSeason"/>) lässt den Spieler mit Laufzeit 0 und dem
 /// Angebot „von 0 auf 1 Jahr“ (<see cref="ContractNotice.Offered"/>, <see cref="Player.NoticeYears"/> = 1) im Kader – genau der
-/// Zustand +0x0B = 0, +0x18 = 101 des Originals, ohne neues Spielstandsfeld (<see cref="StartNextSeasonWithRenewals"/>). Der
+/// Zustand +0x0B = 0, +0x18 = 101 des Originals, ohne neues Spielstandsfeld (<see cref="GameState.StartNextSeasonWithRenewals"/>). Der
 /// Bildschirm nach „Erhaltene Prämien“ führt die Verhandlungen; was bis zum ersten Tag der neuen Saison offen ist, endet wie
-/// „Abbruch“ (<see cref="ResolveRenewals"/>). Ohne Oberfläche (<see cref="StartNextSeason"/>) enden sie sofort so.</para>
+/// „Abbruch“ (<see cref="ResolveRenewals"/>). Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>) enden sie sofort so.</para>
 /// <para>[ORIGINAL] Reihenfolge in 0x26F20 (A226): erst für alle Manager Prämien, Altern und
 /// Herunterzählen (Schleife Datei 0x26FB0–0x279FA), dann für alle Manager die Saisonzähler des Kaderplatzes auf 0 (Datei
 /// 0x27A0C–0x27AA8: Strafen +0x00/+0x01, Tore +0x03–+0x05, Saisonspiele +0x06–+0x08; 29 Plätze), erst dann die Verhandlungen
@@ -38,7 +38,7 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
 /// [ABWEICHUNG] Die Ablöse bucht das Remake als Transfereinnahme (<see cref="GameState.Book"/>); das Original schreibt sie ohne den
 /// Aufruf 0x18:0x223e des Kaufs direkt auf das Konto.</para>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>Wartet der Spieler auf die Verhandlung am Saisonende (Laufzeit 0 mit Angebot „1 Jahr“)?</summary>
     public static bool IsRenewalPending(Player p) =>
@@ -46,10 +46,10 @@ public sealed partial class GameState
 
     /// <summary>Spieler im Kader des Managers, deren Vertrag am Saisonende verhandelt wird, in Kaderreihenfolge.</summary>
     public IReadOnlyList<Player> PendingRenewals(Manager manager) =>
-        Clubs[manager.ClubIndex].Players.Where(IsRenewalPending).ToList();
+        _game.Clubs[manager.ClubIndex].Players.Where(IsRenewalPending).ToList();
 
     /// <summary>Gibt es noch offene Verhandlungen am Saisonende (bei irgendeinem aktiven Manager)?</summary>
-    public bool HasPendingRenewals => ActiveManagers.Any(m => Clubs[m.ClubIndex].Players.Any(IsRenewalPending));
+    public bool HasPendingRenewals => _game.ActiveManagers.Any(m => _game.Clubs[m.ClubIndex].Players.Any(IsRenewalPending));
 
     /// <summary>
     /// Gehalt, mit dem die Verhandlung am Saisonende beginnt, in Drittel-DM. [ORIGINAL] Datei 0x27D1F–0x27D70:
@@ -57,7 +57,7 @@ public sealed partial class GameState
     /// </summary>
     public int RenewalSalaryThirds(Manager manager, Player p)
     {
-        var value = Squads.SalaryValueOf(p, Clubs[manager.ClubIndex], manager.Level);
+        var value = _game.Squads.SalaryValueOf(p, _game.Clubs[manager.ClubIndex], manager.Level);
         return RenewalSalaryThirds(value, p.Age);
     }
 
@@ -94,8 +94,8 @@ public sealed partial class GameState
     /// </summary>
     internal void BeginExpiredRenewals()
     {
-        foreach (var manager in ActiveManagers)
-            foreach (var p in Clubs[manager.ClubIndex].Players.Where(p => p.ContractYears == 0 && !p.OnLoan))
+        foreach (var manager in _game.ActiveManagers)
+            foreach (var p in _game.Clubs[manager.ClubIndex].Players.Where(p => p.ContractYears == 0 && !p.OnLoan))
                 BeginRenewal(manager, p);
     }
 
@@ -119,7 +119,7 @@ public sealed partial class GameState
     {
         if (!IsPending(manager, p))
             return null;
-        var result = Contracts.Negotiate(this, manager, p, years, salary, insured, demandFilled);
+        var result = Contracts.Negotiate(_game, manager, p, years, salary, insured, demandFilled);
         // [ORIGINAL] 0x27D99–0x27DAA: Ergebnis 1 und Laufzeit +0x0B ≠ 0 → bleibt.
         return (result, result == NegotiationResult.Accepted && p.ContractYears > 0 ? Stay(p) : Leave(manager, p));
     }
@@ -132,7 +132,7 @@ public sealed partial class GameState
     {
         ArgumentNullException.ThrowIfNull(manager);
         ArgumentNullException.ThrowIfNull(p);
-        return Managers.Contains(manager) && Clubs[manager.ClubIndex].Players.Contains(p) && IsRenewalPending(p);
+        return _game.Managers.Contains(manager) && _game.Clubs[manager.ClubIndex].Players.Contains(p) && IsRenewalPending(p);
     }
 
     private static ContractRenewal Stay(Player p)
@@ -145,16 +145,16 @@ public sealed partial class GameState
 
     private ContractRenewal Leave(Manager manager, Player p)
     {
-        var club = Clubs[manager.ClubIndex];
+        var club = _game.Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
-        var value = Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level); // Gemeinsamer Strom
+        var value = _game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level); // Gemeinsamer Strom
         var compensationThirds = value / 2;
         if (compensationThirds > 0)
-            BookThirds(manager, FinanceCategory.Transfers, compensationThirds);
+            _game.BookThirds(manager, FinanceCategory.Transfers, compensationThirds);
         club.RemovePlayer(p);
         if (TransferMarket.ListingOf(p) is { } listing)
-            TransferMarket.Unlist(listing, this); // Altstand vor A380: Spieler noch im Kader
-        TransferMarket.KeepLostSlot(p, Managers.ToList().IndexOf(manager)); // Pool +0x1A bleibt beim Manager
+            TransferMarket.Unlist(listing, _game); // Altstand vor A380: Spieler noch im Kader
+        TransferMarket.KeepLostSlot(p, _game.Managers.ToList().IndexOf(manager)); // Pool +0x1A bleibt beim Manager
         p.ContractYears = 0;
         p.MonthlySalary = 0;
         p.Insured = false;
@@ -191,7 +191,7 @@ public sealed partial class GameState
     /// </remarks>
     internal void ResolveRenewals()
     {
-        foreach (var manager in ActiveManagers.ToList())
+        foreach (var manager in _game.ActiveManagers.ToList())
             foreach (var p in PendingRenewals(manager))
                 CancelRenewal(manager, p);
     }
@@ -204,7 +204,7 @@ public sealed partial class GameState
     /// </summary>
     internal void CarryGamesForClub()
     {
-        foreach (var p in Clubs.SelectMany(c => c.Players))
+        foreach (var p in _game.Clubs.SelectMany(c => c.Players))
             p.CarryClubCounters(); // A135: alle Wettbewerbe (+0x1C–+0x26)
     }
 }

@@ -48,11 +48,11 @@ public class PlayerFactoryTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         manager.Money = 5_000_000;
-        var listing = game.TransferMarket.Listings[0];
+        var listing = game.Transfers.TransferMarket.Listings[0];
         listing.Player.Number = club.Players[0].Number; // gleiche Nummer wie ein eigener Spieler
 
         var offer = (loan ? listing.LoanFee : listing.Price) * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, offer, loan));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan));
         AssertComplete(club, listing.Player);
         Assert.Equal(loan, listing.Player.OnLoan);
     }
@@ -66,15 +66,15 @@ public class PlayerFactoryTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.Last(p => p.Role == PlayerRole.Forward);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        var listing = game.TransferMarket.ListingOf(player)!;
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        var bid = Assert.Single(game.TransferMarket.Bids);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        var listing = game.Transfers.TransferMarket.ListingOf(player)!;
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         var buyer = bid.Buyer;
         Assert.True(buyer.Players.Count > 0, $"Vorbedingung verletzt: Bieter {buyer.Name} ohne Kader");
         player.Number = buyer.Players[0].Number;
 
-        game.TransferMarket.Accept(game, bid);
+        game.Transfers.TransferMarket.Accept(game, bid);
         AssertComplete(buyer, player);
     }
 

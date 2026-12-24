@@ -313,7 +313,7 @@ public sealed partial class TransferMarket
             var value = game.Squads.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
             if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
                 continue;
-            var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.BidderStrength,
+            var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.Transfers.BidderStrength,
                 random, game.ClubRecordOrder());
             if (index < 0)
                 continue;
@@ -419,7 +419,7 @@ public sealed partial class TransferMarket
     }
 }
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     public TransferMarket TransferMarket { get; } = new();
 }

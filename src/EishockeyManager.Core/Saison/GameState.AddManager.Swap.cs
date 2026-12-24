@@ -137,7 +137,7 @@ public sealed partial class GameState
         clubs[v] = b;
         clubs[r] = a;
 
-        foreach (var slot in TransferMarket.Pool)
+        foreach (var slot in Transfers.TransferMarket.Pool)
             slot.Club = slot.Club == v ? r : slot.Club == r ? v : slot.Club;
         foreach (var manager in Managers)
             manager.ClubIndex = manager.ClubIndex == v ? r : manager.ClubIndex == r ? v : manager.ClubIndex;

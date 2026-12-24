@@ -227,8 +227,8 @@ public sealed class OriginalExportTests
         var names = OriginalExport.DatabasePlayerNames(raw);
         var layout = TransferPoolLayout.Original;
         var club = game.Clubs[game.Managers[0].ClubIndex];
-        var expected = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
-        var poolSlots = game.TransferMarket.Pool.ToDictionary(s => s.Index);
+        var expected = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+        var poolSlots = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index);
         var squadIndices = new List<int>();
         var players = club.Players.Take(OriginalSaveGame.SquadSlotsPerManager).ToList();
         for (var k = 0; k < players.Count; k++)
@@ -254,7 +254,7 @@ public sealed class OriginalExportTests
         Assert.True(wrong.Count == 0, $"{wrong.Count} Namensfelder falsch: {string.Join("; ", wrong.Take(10))}");
 
         // Verdrängt werden nur freie Ligaspieler gleicher Art; jeder andere Poolspieler bleibt an seinem Platz.
-        var own = players.Where(p => game.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p))).ToHashSet();
+        var own = players.Where(p => game.Transfers.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p))).ToHashSet();
         var displaced = new List<string>();
         for (var k = 0; k < players.Count; k++)
         {
@@ -266,10 +266,10 @@ public sealed class OriginalExportTests
             Assert.Equal(PoolOwner.Free, slot.Owner);
             Assert.True(index <= layout.LeagueLast, $"{players[k].Name} verdrängt Nationalspieler {slot.Player.Name} auf {index}");
             Assert.Equal(players[k].Role, layout.RoleOf(index));
-            Assert.DoesNotContain(game.TransferMarket.Listings, l => ReferenceEquals(l.Player, slot.Player));
+            Assert.DoesNotContain(game.Transfers.TransferMarket.Listings, l => ReferenceEquals(l.Player, slot.Player));
             displaced.Add(slot.Player.Name);
         }
-        foreach (var listing in game.TransferMarket.Listings.Where(l => l.Seller is null))
+        foreach (var listing in game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null))
             Assert.Contains(listing.Player, expected.Values);
         Assert.All(Enumerable.Range(layout.FirstNational, layout.Size - layout.FirstNational),
             i => Assert.Same(poolSlots[i].Player, expected[i]));

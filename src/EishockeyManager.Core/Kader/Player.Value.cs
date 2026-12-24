@@ -259,7 +259,7 @@ public sealed partial class SquadModule
     /// </summary>
     public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, RandomSource random, int level = 3)
     {
-        var offer = _game.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
+        var offer = _game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
         var inputs = PlayerValue.Inputs(player, club, offer, level);
         return PlayerValue.Compute(inputs, kind, (a, b) => SquadSetup.Between(random, a, b));
     }
@@ -270,7 +270,7 @@ public sealed partial class SquadModule
     /// </summary>
     public int SalaryValueOf(Player player, Club? club, int level = 3)
     {
-        var offer = _game.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
+        var offer = _game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
         return PlayerValue.Compute(PlayerValue.Inputs(player, club, offer, level), PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 }

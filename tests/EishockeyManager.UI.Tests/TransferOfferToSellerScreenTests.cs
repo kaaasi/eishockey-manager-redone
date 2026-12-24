@@ -28,11 +28,11 @@ public class TransferOfferToSellerScreenTests
         var game = NewGame.Create(ClubDatabase.Parse(data), setup, seed);
         var seller = game.Managers[1];
         var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, seller, player));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
         game.Managers[0].Money = 50_000_000;
         var host = _host = new ScreenHost(null!) { Session = new GameSession(game) };
         var screen = new TransferScreen(host, new MainMenuScreen(host));
-        var index = game.TransferMarket.Listings.ToList().FindIndex(l => l.Seller == seller);
+        var index = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Seller == seller);
         return (game, screen, index);
     }
 
@@ -56,7 +56,7 @@ public class TransferOfferToSellerScreenTests
     {
         var (game, screen, i) = Open();
         var (buyer, seller) = (game.Managers[0], game.Managers[1]);
-        var listing = game.TransferMarket.Listings[i];
+        var listing = game.Transfers.TransferMarket.Listings[i];
         var money = buyer.Money;
         Click(screen, loan ? TransferScreen.EntryLoan(i) : TransferScreen.EntryBuy(i));
         Assert.Equal(loan ? TransferDialog.DialogKind.Loan : TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);
@@ -69,7 +69,7 @@ public class TransferOfferToSellerScreenTests
         Assert.Same(seller, question.Question!.Seller);
         Assert.Equal(loan ? listing.LoanFee : listing.Price, question.Price);
         Assert.Equal(money, buyer.Money);
-        Assert.Contains(listing, game.TransferMarket.Listings);
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
 
         Click(screen, accept ? question.ConfirmButton : question.CancelButton);
         if (!accept)

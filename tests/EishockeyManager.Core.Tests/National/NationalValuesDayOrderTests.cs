@@ -244,7 +244,7 @@ public class NationalValuesDayOrderTests
             Assert.NotEmpty(log.Entries);
             var last = log.Entries[^1];
             Assert.Equal((DrawSource.Rand, 85, 115, DrawScopes.MainMenu), (last.Source, last.Low, last.High, last.Scope));
-            Assert.Equal(last.Value, game.ContractTurnFactor);
+            Assert.Equal(last.Value, game.Transfers.ContractTurnFactor);
         }
         Assert.Equal(3, turns);
     }

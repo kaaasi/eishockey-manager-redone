@@ -46,7 +46,7 @@ public sealed class SaisonwechselNeueSpielerTests
     }
 
     private static List<(int Index, string Name)> Names(GameState game) =>
-        [.. game.TransferMarket.Pool.Select(s => (s.Index, s.Player.Name))];
+        [.. game.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Name))];
 
     /// <summary>
     /// [ABWEICHUNG] Im Modus „nur Weltkugel“ kommen die Namen des Managervereins immer aus dem Kader Deutschlands, auch im nie gesicherten
@@ -61,7 +61,7 @@ public sealed class SaisonwechselNeueSpielerTests
     {
         var game = NewOriginalGame(worldOnly: true, club, seed);
         var before = Names(game);
-        var names = game.TransferMarket.DatabaseNames;
+        var names = game.Transfers.TransferMarket.DatabaseNames;
         var league = Enumerable.Range(0, 24).Where(c => c != club).ToHashSet();
         var elsewhere = names.Where(n => league.Contains(n.Club)).Select(n => n.Name).ToHashSet();
         var germany = names.Where(n => n.Club == NationalTeams.Germany && !elsewhere.Contains(n.Name)).Select(n => n.Name).ToHashSet();
@@ -93,7 +93,7 @@ public sealed class SaisonwechselNeueSpielerTests
     }
 
     private static List<string> Duplicates(GameState game) =>
-        [.. game.TransferMarket.Pool.GroupBy(s => s.Player.Name).Where(g => g.Count() > 1).Select(g => g.Key)];
+        [.. game.Transfers.TransferMarket.Pool.GroupBy(s => s.Player.Name).Where(g => g.Count() > 1).Select(g => g.Key)];
 
     /// <summary>Würfe random(0, 15) der Namensuche (Datei 0x5ADDD–0x5AE07), einer je Versuch.</summary>
     private static int NameTries(DrawLog log) =>
@@ -140,7 +140,7 @@ public sealed class SaisonwechselNeueSpielerTests
         using ComparisonScope? scope = original ? TransferMarket.OriginalPoolNames() : null;
         Assert.Equal(original, TransferMarket.IsOriginalPoolNames);
         var game = GameModeTests.Create(11, flag: !worldOnly, globe: true, 5);
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var kept = market.Pool.Where(s => s.Index is >= 60 and < 179 && s.Owner == PoolOwner.Free).ToList();
         foreach (var slot in kept)
             slot.Club = 5;
@@ -168,7 +168,7 @@ public sealed class SaisonwechselNeueSpielerTests
     public void KeinFreierName_ZiehtNichtEndlos()
     {
         var game = GameModeTests.Create(11, flag: true, globe: true, 5);
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var goalkeepers = market.Pool.Where(s => s.Index < market.PoolLayout.LeagueRoleStarts.Defenders).ToList();
         foreach (var slot in market.Pool)
             slot.Club = slot.Owner == PoolOwner.Free && goalkeepers.Contains(slot) && slot.Club == 5 ? 0 : slot.Club;
@@ -221,7 +221,7 @@ public sealed class SaisonwechselNeueSpielerTests
     {
         using ComparisonScope? scope = original ? TransferMarket.OriginalSlotCounters() : null;
         var game = GameModeTests.Create(11, flag: !worldOnly, globe: true, 5);
-        var database = (List<PoolDatabaseName>)game.TransferMarket.DatabaseNames;
+        var database = (List<PoolDatabaseName>)game.Transfers.TransferMarket.DatabaseNames;
         foreach (var club in game.Clubs.Where(c => c.Index < 24 && c.Index != 5))
             foreach (var role in Enum.GetValues<PlayerRole>())
                 foreach (var (player, k) in club.Players.Where(p => p.Role == role).Select((p, k) => (p, k)).Take(role == PlayerRole.Goalkeeper ? 2 : 10))
@@ -242,7 +242,7 @@ public sealed class SaisonwechselNeueSpielerTests
             Dictionary<Player, (int Caps, int Counters)> squads = [];
             PlaySeason(game, () =>
             {
-                foreach (var slot in game.TransferMarket.Pool)
+                foreach (var slot in game.Transfers.TransferMarket.Pool)
                 {
                     var p = slot.Player;
                     p.Caps = slot.Index;
@@ -278,7 +278,7 @@ public sealed class SaisonwechselNeueSpielerTests
                 }
             }
             // Wer in einen Computerkader geht, nimmt keine WM-Tore mit.
-            var pool = game.TransferMarket.Pool.Select(s => s.Player).ToHashSet();
+            var pool = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet();
             Assert.All(game.Clubs.SelectMany(c => c.Players).Where(p => !pool.Contains(p)), p => Assert.Equal(0, Counters(p)));
         }
         Assert.True(changed > 100 && kept > 100 && returned > 0, $"Testaufbau: {changed} neu, {kept} geblieben, {returned} zurück");

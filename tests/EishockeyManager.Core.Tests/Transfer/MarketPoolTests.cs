@@ -30,8 +30,8 @@ public class MarketPoolTests
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
         var before = game.Clubs.Where(c => c.Index != manager.ClubIndex).ToDictionary(c => c, c => c.Players.ToArray());
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
         Assert.Contains(listing.Player, game.Clubs[manager.ClubIndex].Players);
         Assert.All(before, kv => Assert.Equal(kv.Value, kv.Key.Players));
     }
@@ -48,15 +48,15 @@ public class MarketPoolTests
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         player.ContractYears = 2;
-        game.TransferMarket.Offer(game, manager, player);
-        TestSeason.RunUntil(game, () => game.TransferMarket.Bids.Count > 0);
-        var bid = Assert.Single(game.TransferMarket.Bids);
-        game.TransferMarket.RollBid(game, bid); // A731: Höhe fällt erst beim Anklicken
+        game.Transfers.TransferMarket.Offer(game, manager, player);
+        TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
+        game.Transfers.TransferMarket.RollBid(game, bid); // A731: Höhe fällt erst beim Anklicken
         var expected = (TransferRules.Thirds(bid.Amount) - TransferRules.Thirds(bid.Amount) / 7 * 2) / 3;
         Assert.Equal(expected, TransferMarket.TransferFee(bid));
         Assert.Equal(214_286, UnsolicitedOfferRules.MarketTransferFeeThirds(900_000, 2) / 3);
         var money = manager.Money;
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Accept(game, bid));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Accept(game, bid));
         Assert.Equal(money + expected, manager.Money);
         Assert.Equal(expected, game.Finance(manager).Book.Current(FinanceCategory.Transfers));
     }
@@ -69,7 +69,7 @@ public class MarketPoolTests
     public void Pool_AtStart_FollowsOriginalLayout()
     {
         var game = TestGames.Create(7);
-        var pool = game.TransferMarket.Pool;
+        var pool = game.Transfers.TransferMarket.Pool;
         // Die synthetische Datenbank hat keine Nationalkader; dann behalten 179–199 ihren Bundesliganamen.
         var nationalSquads = game.Clubs.Skip(NationalTeams.First).Take(12).Any(c => c.Players.Count > 0);
         Assert.Equal(Enumerable.Range(1, 199), pool.Select(s => s.Index));
@@ -133,8 +133,8 @@ public class MarketPoolTests
         // [ORIGINAL] Die Managerkader belegen 25 Plätze (Datei 0x5B0BB–0x5B2BE), nur die übrigen
         // bekommen Namen – wie FILE05 (Besitzer 0 auf 2–3, 22–31, 98–110). Vorher benannte das Remake alle 178.
         Assert.Equal(Enumerable.Range(1, 199).Where(i => original[i * OriginalSaveGame.PoolRecordLength + 0x1A] == 0 && i < 111),
-            game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Taken).Select(s => s.Index));
-        var pool = game.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken).ToList();
+            game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Taken).Select(s => s.Index));
+        var pool = game.Transfers.TransferMarket.Pool.Where(s => s.Owner != PoolOwner.Taken).ToList();
         Assert.All(pool.Where(s => s.Index < 179), s => Assert.InRange(s.Club, 0, 35));
         Assert.All(pool.Where(s => s.Index < 179), s => Assert.NotEqual(2, s.Club));
         // Spielstart: ab 180 – Platz 179 ist der letzte Ligaplatz
@@ -157,7 +157,7 @@ public class MarketPoolTests
         Assert.Empty(pool.Select(s => s.Player.Name).Intersect(squadNames));
         Assert.Equal(squadNames.Count, squadNames.Distinct().Count());
         Assert.All(game.Clubs.Where(c => c.League is not null), c => Assert.InRange(c.Players.Count, 18, 25));
-        var all = game.TransferMarket.Pool;
+        var all = game.Transfers.TransferMarket.Pool;
         Assert.Equal(178, all.Take(178).Select(s => s.Player.Name).Distinct().Count());
         Assert.Equal(21, all.Skip(178).Select(s => s.Player.Name).Distinct().Count());
     }
@@ -173,7 +173,7 @@ public class MarketPoolTests
         for (var seed = 1; seed <= 30; seed++)
         {
             var game = TestGames.Create(seed);
-            var market = game.TransferMarket;
+            var market = game.Transfers.TransferMarket;
             counts.Add(market.Listings.Count);
             Assert.All(market.Listings, l =>
             {
@@ -203,9 +203,9 @@ public class MarketPoolTests
         // Die Umverteilung beim Spielstart (0x057E3) verschiebt die erste Liste; Startwert mit
         // freiem Pool 180 suchen (vorher fest 4).
         var game = Enumerable.Range(4, 40).Select(seed => TestGames.Create(seed))
-            .First(g => g.TransferMarket.Pool[179].Owner == PoolOwner.Free);
+            .First(g => g.Transfers.TransferMarket.Pool[179].Owner == PoolOwner.Free);
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var own = game.Clubs[manager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, own));
         var before = market.Listings.ToList();
@@ -261,7 +261,7 @@ public class MarketPoolTests
         var picks = new List<int>();
         using (var log = Draws.Record())
         {
-            probe.TransferMarket.ChangeList(probe, OriginalRandom.FromSeed(seed));
+            probe.Transfers.TransferMarket.ChangeList(probe, OriginalRandom.FromSeed(seed));
             Assert.Equal(TransferPoolRules.MarketSlots, Rounds(log));
             // Poolindex je Durchgang: letzter Zug vor der Form random(45, 55).
             var index = 0;
@@ -290,11 +290,11 @@ public class MarketPoolTests
             var game = TestGames.Create(5);
             var managed = game.ActiveManager.ClubIndex;
             clubLeague = (int)game.Clubs[managed].League!.Value;
-            Assert.DoesNotContain(game.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
-            game.TransferMarket.Pool[picks[round] - 1].Club = managed;
+            Assert.DoesNotContain(game.Transfers.TransferMarket.Pool, s => s.Owner == PoolOwner.Free && s.Club == managed);
+            game.Transfers.TransferMarket.Pool[picks[round] - 1].Club = managed;
             using TransferMarket.ListRoundScope? scope = original ? TransferMarket.OriginalListRounds() : null;
             using var draws = Draws.Record();
-            game.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(seed));
+            game.Transfers.TransferMarket.ChangeList(game, OriginalRandom.FromSeed(seed));
             return draws.Entries.Select(e => (e.Low, e.High, e.Value)).ToList();
         }
     }
@@ -334,7 +334,7 @@ public class MarketPoolTests
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 5);
         game.OriginalRandom.Restore(new OriginalRandomState((uint)(7919 * k), 1));
         using var log = Draws.Record();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
 
         using (TransferMarket.OriginalListRounds())
             market.ChangeList(game, game.OriginalRandom);
@@ -383,18 +383,18 @@ public class MarketPoolTests
         var game = TestGames.Create(8);
         var manager = game.ActiveManager;
         manager.Money = 10_000_000;
-        var listing = game.TransferMarket.Listings.First(l => l.FromPool);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
-        var bought = game.TransferMarket.Pool.Single(s => s.Player == listing.Player);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.FromPool);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
+        var bought = game.Transfers.TransferMarket.Pool.Single(s => s.Player == listing.Player);
         Assert.Equal(PoolOwner.Taken, bought.Owner);
         bought.Player.ContractYears = 3;
         Dictionary<int, int> ages = null!;
-        using (SeasonEndArrange.Before(g => ages = g.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Age)))
+        using (SeasonEndArrange.Before(g => ages = g.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Age)))
             LifecycleRegressionTests.FinishSeason(game);
 
         game.StartNextSeason();
 
-        foreach (var slot in game.TransferMarket.Pool.Where(s => s != bought))
+        foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => s != bought))
             Assert.Equal(ages[slot.Index] + 1, slot.Player.Age);
         Assert.Same(listing.Player, bought.Player);
         Assert.Equal(PoolOwner.Taken, bought.Owner);
@@ -404,8 +404,8 @@ public class MarketPoolTests
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
         Assert.Equal(saved, SaveGame.Save(loaded.Game!));
-        Assert.Equal(game.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Player.Name, s.Club, s.Owner)),
-            loaded.Game!.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Player.Name, s.Club, s.Owner)));
+        Assert.Equal(game.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Player.Name, s.Club, s.Owner)),
+            loaded.Game!.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Player.Name, s.Club, s.Owner)));
     }
 
     /// <summary>
@@ -426,22 +426,22 @@ public class MarketPoolTests
             big.NationalGoalkeepers, big.NationalDefenders, big.NationalForwards));
 
         var game = TestGames.Create(9);
-        game.TransferMarket.ReservePool(game, big);
+        game.Transfers.TransferMarket.ReservePool(game, big);
         // Der Spielstart setzt die Kader nach ihrem Aufbau ein (TransferMarket.Initialize); hier stehen sie schon.
-        game.TransferMarket.SeatManagerSquads(game);
-        Assert.Equal(399, game.TransferMarket.Pool.Count);
-        Assert.Equal(big, game.TransferMarket.PoolLayout);
-        Assert.All(game.TransferMarket.Pool, s => Assert.Equal(big.RoleOf(s.Index), s.Player.Role));
-        foreach (var slot in game.TransferMarket.Pool.Where(s => s.Player.Id == 0))
+        game.Transfers.TransferMarket.SeatManagerSquads(game);
+        Assert.Equal(399, game.Transfers.TransferMarket.Pool.Count);
+        Assert.Equal(big, game.Transfers.TransferMarket.PoolLayout);
+        Assert.All(game.Transfers.TransferMarket.Pool, s => Assert.Equal(big.RoleOf(s.Index), s.Player.Role));
+        foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => s.Player.Id == 0))
             Assert.Fail("Poolspieler ohne ID");
         for (var k = 0; k < 20; k++)
-            game.TransferMarket.ChangeList(game, game.OriginalRandom);
-        Assert.Contains(game.TransferMarket.Listings, l => game.TransferMarket.Pool.Single(s => s.Player == l.Player).Index > 199);
+            game.Transfers.TransferMarket.ChangeList(game, game.OriginalRandom);
+        Assert.Contains(game.Transfers.TransferMarket.Listings, l => game.Transfers.TransferMarket.Pool.Single(s => s.Player == l.Player).Index > 199);
         Assert.Empty(game.Squads.ValidatePlayerIdentity());
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
-        Assert.Equal(big, loaded.Game!.TransferMarket.PoolLayout);
+        Assert.Equal(big, loaded.Game!.Transfers.TransferMarket.PoolLayout);
     }
 
     /// <summary>
@@ -463,11 +463,11 @@ public class MarketPoolTests
         for (var change = 0; change < 4; change++)
         {
             LifecycleRegressionTests.FinishSeason(game);
-            var before = game.TransferMarket.Pool.Select(s => s.Player).ToList();
-            var previous = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
+            var before = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToList();
+            var previous = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
             var outsideBefore = game.Squads.AllPlayers.Except(before).ToHashSet(ReferenceEqualityComparer.Instance);
             game.StartNextSeason();
-            foreach (var slot in game.TransferMarket.Pool)
+            foreach (var slot in game.Transfers.TransferMarket.Pool)
             {
                 var old = previous[slot.Index];
                 if (!ReferenceEquals(old, slot.Player) && !outsideBefore.Contains(slot.Player) && !game.Squads.AllPlayers.Contains(old)
@@ -476,28 +476,28 @@ public class MarketPoolTests
                     renamed.Add(slot.Player);
             }
             // Neue Namen (0x5ACA0): Tausch mit Spielern der Computerkader, die Kadergröße bleibt.
-            Assert.True(game.TransferMarket.Pool.Count(s => !before.Contains(s.Player)) > 100, "kaum neue Namen");
+            Assert.True(game.Transfers.TransferMarket.Pool.Count(s => !before.Contains(s.Player)) > 100, "kaum neue Namen");
             // Gleiche Namen gibt es nur durch Talente des Remakes (PlayerFactory.TalentName übernimmt bei einteiligen Namen den
             // Namen eines vorhandenen Spielers – unverändert, nicht Teil dieser Spur); verglichen werden deshalb die Spieler vom
             // Spielstart (Datenbank und Pool).
-            var outside = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents).Concat(game.RetiredPlayers)
+            var outside = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)
                 .Where(p => p.Id < startIds).Select(p => p.Name).ToHashSet();
-            Assert.DoesNotContain(game.TransferMarket.PoolPlayers, p => p.Id < startIds && outside.Contains(p.Name));
+            Assert.DoesNotContain(game.Transfers.TransferMarket.PoolPlayers, p => p.Id < startIds && outside.Contains(p.Name));
             // Auch Poolspieler mit neuer ID prüfen (umbenannte Plätze). Ohne Tausch Pool ↔ Computerkader
             // wären es über 100 Treffer je Saison. Statt einer Schwelle (gemessen 0 / 0 / 1 / 3 bzw. 0 / 4 / 1 / 3, je nach
             // Zufallsverlauf) bleiben die aus Computerkadern getauschten Spieler außen vor; ein neu benannter Platz trifft nie.
             // Den Namen eines Spielers im Ruhestand darf das Original wieder ziehen: Es kennt nur die Namen im Pool (Datei 0x5AE90).
             // Kader und Vertragslose dagegen ohne Ausnahme, auch Talente des Remakes: SettleNames benennt jeden anderen Träger um.
-            var poolPlayers = game.TransferMarket.PoolPlayers.ToHashSet(ReferenceEqualityComparer.Instance);
-            var active = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.FreeAgents)
+            var poolPlayers = game.Transfers.TransferMarket.PoolPlayers.ToHashSet(ReferenceEqualityComparer.Instance);
+            var active = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents)
                 .Where(p => !poolPlayers.Contains(p)).Select(p => p.Name).ToHashSet();
-            var newNames = game.TransferMarket.Pool.Where(s => s.Player.Name != previous[s.Index].Name).Select(s => s.Player.Name).ToList();
+            var newNames = game.Transfers.TransferMarket.Pool.Where(s => s.Player.Name != previous[s.Index].Name).Select(s => s.Player.Name).ToList();
             Assert.True(newNames.Count > 100, "kaum neue Namen");
             var renamedClashes = newNames.Where(active.Contains).ToList();
             Assert.True(renamedClashes.Count == 0,
                 $"Saison {change + 1}: neu benannte Poolspieler mit dem Namen eines Kaderspielers: {string.Join(", ", renamedClashes)}");
-            Assert.True(game.TransferMarket.Pool.Count == game.TransferMarket.Pool.Select(s => s.Player.Name).Distinct().Count(),
-                string.Join("; ", game.TransferMarket.Pool.GroupBy(s => s.Player.Name).Where(g => g.Count() > 1).Select(g => string.Join(",", g.Select(s => $"{s.Index}:{s.Owner}:{s.Club}:{g.Key}")))));
+            Assert.True(game.Transfers.TransferMarket.Pool.Count == game.Transfers.TransferMarket.Pool.Select(s => s.Player.Name).Distinct().Count(),
+                string.Join("; ", game.Transfers.TransferMarket.Pool.GroupBy(s => s.Player.Name).Where(g => g.Count() > 1).Select(g => string.Join(",", g.Select(s => $"{s.Index}:{s.Owner}:{s.Club}:{g.Key}")))));
             var ids = game.Squads.AllPlayers.Select(p => p.Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct().Count());
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
@@ -517,7 +517,7 @@ public class MarketPoolTests
         var game = TestGames.Create(13);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var startSquad = club.Players.ToHashSet();
         int bought = 0, sold = 0;
         for (var change = 0; change < 4; change++)

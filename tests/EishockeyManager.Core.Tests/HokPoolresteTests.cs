@@ -91,7 +91,7 @@ public sealed class HokPoolresteTests
         var raw = OriginalExportTests.RawDatabase();
         var game = OriginalExportTests.NewGameForExport(ClubDatabase.Parse(raw));
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
-        var foreigners = game.TransferMarket.Pool.Where(s => s.Player.IsForeigner).Select(s => s.Index).ToHashSet();
+        var foreigners = game.Transfers.TransferMarket.Pool.Where(s => s.Player.IsForeigner).Select(s => s.Index).ToHashSet();
         for (var i = 1; i < TransferPoolRules.Size; i++)
         {
             var entry = OriginalImport.PoolEntry(exported, i);

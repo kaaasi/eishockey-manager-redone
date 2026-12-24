@@ -114,11 +114,11 @@ public static class ContractRules
     public const int NeutralTurnFactor = 100;
 }
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// Faktor der Gehaltsforderung (DGROUP 0xE1A4) des laufenden Managerzugs. [ORIGINAL] Gezogen zu Beginn jedes Managerzugs
-    /// (Datei 0x44E3F, <see cref="BeginManagerTurn"/>). Der erste Tag eines neuen Spiels zieht
+    /// (Datei 0x44E3F, <see cref="GameState.BeginManagerTurn"/>). Der erste Tag eines neuen Spiels zieht
     /// ihn in <see cref="NewGame.Create"/>. [REMAKE] Solange noch kein Managerzug gezogen hat (Spielstand ohne Hauptmenü, Tests),
     /// gilt die Mitte <see cref="ContractRules.NeutralTurnFactor"/>. Rein (zieht nichts).
     /// </summary>
@@ -129,7 +129,7 @@ public sealed partial class GameState
     /// der neuen Saison keine Spieltage; als „nach dem Saisonende“ gilt die Phase <see cref="SeasonPhase.SeasonOver"/> und die Zeit
     /// der Verhandlungen am Saisonende (<see cref="HasPendingRenewals"/>: Original 0x26F20 mit 0x3B7 = 233, Datei 0x26F55).
     /// </summary>
-    public bool AfterSeasonEnd => Phase == SeasonPhase.SeasonOver || HasPendingRenewals;
+    public bool AfterSeasonEnd => _game.Phase == SeasonPhase.SeasonOver || HasPendingRenewals;
 
     /// <summary>
     /// Restanteil der Saison für die Gehaltsrechnung (nächster Spieltag = gespielte + 1). [ORIGINAL] A206: Während der
@@ -139,16 +139,16 @@ public sealed partial class GameState
     /// Spiele (gespielte + 1 = 45).
     /// </summary>
     public int ContractSeasonRemaining => ContractRules.SeasonRemaining(
-        Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : PlayedMatchDays + 1);
+        _game.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.PlayedMatchDays + 1);
 
     /// <summary>
     /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6): Verhandlungssperren der Spieler des Managers zählen um eins
     /// herunter. Gerufen aus <see cref="AnnounceContractEnds"/>. Die Sperren nach abgelehnten Geboten löst 
-    /// (A521) der Markt-Teil des Laufs an der Stelle des Originals (<see cref="DailyRunMarket"/>, Datei 0x071CC).
+    /// (A521) der Markt-Teil des Laufs an der Stelle des Originals (<see cref="GameState.DailyRunMarket"/>, Datei 0x071CC).
     /// </summary>
     private void AdvanceNegotiationLocks(Manager? only = null)
     {
-        foreach (var club in ActiveManagers.Where(m => only is null || m == only).Select(m => Clubs[m.ClubIndex]).Distinct())
+        foreach (var club in _game.ActiveManagers.Where(m => only is null || m == only).Select(m => _game.Clubs[m.ClubIndex]).Distinct())
             foreach (var p in club.Players)
                 if (p.NegotiationLock > 0)
                     p.NegotiationLock--;
@@ -174,9 +174,9 @@ public sealed partial class GameState
         if (p.InsurancePremiumThirds <= 0)
             return 0;
         var thirds = (long)p.InsurancePremiumThirds * (careerEnd ? Contracts.CareerEndPayoutFactor : Contracts.InjuryPayoutFactor);
-        BookThirds(manager, FinanceCategory.Versicherung, thirds);
+        _game.BookThirds(manager, FinanceCategory.Versicherung, thirds);
         var amount = FinanceRules.ToMarks(thirds);
-        Notify(manager, InsuranceMessage(p, amount, careerEnd));
+        _game.Notify(manager, InsuranceMessage(p, amount, careerEnd));
         return amount;
     }
 
@@ -185,6 +185,6 @@ public sealed partial class GameState
     {
         ArgumentNullException.ThrowIfNull(p);
         return [p.Name + (careerEnd ? " ist invalide." : " ist verletzt."),
-            "Ein Fall für die Versicherung: Sie zahlt Ihnen " + FormatMoney(amount)];
+            "Ein Fall für die Versicherung: Sie zahlt Ihnen " + GameState.FormatMoney(amount)];
     }
 }

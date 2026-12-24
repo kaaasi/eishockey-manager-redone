@@ -37,7 +37,7 @@ public class MultiSeasonSquadTests
 
         // Die Kader-KI ersetzt die Überbrückung „Computervereine verlängern immer“. Spieler können nun aufhören, vertragslos werden und Neuzugänge kommen hinzu; geprüft
         // wird weiter, dass kein Computerkader schrumpft und jeder Spieler genau einmal je Wechsel altert.
-        var retired = game.RetiredPlayers.ToHashSet();
+        var retired = game.Transfers.RetiredPlayers.ToHashSet();
         foreach (var club in computer)
         {
             Assert.Equal(squads[club].Length, club.Players.Count);

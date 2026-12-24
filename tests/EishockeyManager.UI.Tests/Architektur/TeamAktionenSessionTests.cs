@@ -134,7 +134,7 @@ public sealed class TeamAktionenSessionTests
             .ToList();
         foreach (var p in players)
             (p.ContractYears, p.Notice, p.NoticeYears) = (0, ContractNotice.Offered, 1); // Vertrag am Saisonende ausgelaufen
-        Assert.All(game.Managers, m => Assert.Single(game.PendingRenewals(m)));
+        Assert.All(game.Managers, m => Assert.Single(game.Transfers.PendingRenewals(m)));
         game.SwitchToRenewalManager(1);
 
         var commits = host.Session!.Commits;
@@ -146,7 +146,7 @@ public sealed class TeamAktionenSessionTests
         Assert.Contains(first, game.Clubs[game.Managers[0].ClubIndex].Players);
 
         OneAction(host, Press(Key.Enter)); // „Mach' ich!“
-        Assert.False(GameState.IsRenewalPending(first));
+        Assert.False(TransferModule.IsRenewalPending(first));
 
         // Meldungen schließen, bis die Verhandlung des zweiten Managers offen ist (Wechsel = eine Aktion).
         for (var guard = 0; screen.Dialog is null && guard < 10; guard++)

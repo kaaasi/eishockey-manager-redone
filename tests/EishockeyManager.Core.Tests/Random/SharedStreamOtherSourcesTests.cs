@@ -221,8 +221,8 @@ public class SharedStreamOtherSourcesTests
         var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var offer = Math.Max(1, value / 30); // weit unter dem Wert: 0x49A3B lehnt nach seinen Würfen ab
         var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
-        var computer = game.ComputerSquadRandom.Capture();
-        var accepted = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.ContractSeasonRemaining, false, p.Age, sim);
+        var computer = game.Transfers.ComputerSquadRandom.Capture();
+        var accepted = ContractRules.Accepts(2, p.MonthlySalary * 3, 3, offer * 3, value, game.Transfers.ContractSeasonRemaining, false, p.Age, sim);
 
         var result = Contracts.Negotiate(game, manager, p, 3, offer, false, demandFilled: false);
 
@@ -230,7 +230,7 @@ public class SharedStreamOtherSourcesTests
         Assert.Equal(NegotiationResult.NotInterested, result);
         Assert.Equal(R(sim, 10, 18), p.NegotiationLock);
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
-        Assert.Equal(computer, game.ComputerSquadRandom.Capture());
+        Assert.Equal(computer, game.Transfers.ComputerSquadRandom.Capture());
     }
 
     /// <summary>
@@ -247,16 +247,16 @@ public class SharedStreamOtherSourcesTests
         var buyer = game.Clubs[20];
         p.UnsolicitedOffer = buyer;
         var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
-        var computer = game.ComputerSquadRandom.Capture();
+        var computer = game.Transfers.ComputerSquadRandom.Capture();
         var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, sim, manager.Level);
         var expected = UnsolicitedOfferRules.AmountThirds(value, false, sim) / 3;
 
-        var offer = game.OpenUnsolicitedOffer(manager, p);
+        var offer = game.Transfers.OpenUnsolicitedOffer(manager, p);
 
         Assert.Equal(expected, offer!.Amount);
         Assert.Equal(sim.Capture(), game.OriginalRandom.Capture());
         Assert.NotEqual(OriginalRandom.FromState(sim.Capture()).Next(), OriginalRandom.FromState(computer).Next()); // Probe: zwei verschiedene Folgen
-        Assert.Equal(computer, game.ComputerSquadRandom.Capture());
+        Assert.Equal(computer, game.Transfers.ComputerSquadRandom.Capture());
     }
 
     // ---- FinanceRandom, A464 Rest -------------------------------------------------------------------------------------

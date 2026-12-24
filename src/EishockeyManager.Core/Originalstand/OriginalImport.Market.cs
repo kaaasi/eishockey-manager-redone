@@ -94,7 +94,7 @@ public sealed partial class GameState
     /// <returns>Spieler je Poolindex 1–199.</returns>
     private Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers)
     {
-        var market = TransferMarket;
+        var market = Transfers.TransferMarket;
         var spare = market.Pool.Where(s => s.Owner != PoolOwner.Taken).Select(s => s.Player).ToList();
         var byName = spare.GroupBy(p => (p.Name, p.Role)).ToDictionary(g => g.Key, g => g.First());
         var slots = new List<PoolSlot>();
@@ -206,7 +206,7 @@ public sealed partial class GameState
             .Select(s => s.Player.Name).ToHashSet(StringComparer.Ordinal);
         var used = players.Values.ToHashSet(ReferenceEqualityComparer.Instance);
         var replacements = spare.Where(p => !used.Contains(p) && !names.Contains(p.Name)).ToList();
-        var inUse = Clubs.SelectMany(c => c.Players).Concat(RetiredPlayers).Select(p => p.Name).Concat(names)
+        var inUse = Clubs.SelectMany(c => c.Players).Concat(Transfers.RetiredPlayers).Select(p => p.Name).Concat(names)
             .ToHashSet(StringComparer.Ordinal);
         var freeNames = new Queue<string>(market.DatabaseNames.Select(n => n.Name).Distinct()
             .Where(n => !inUse.Contains(n) && replacements.All(r => r.Name != n)));

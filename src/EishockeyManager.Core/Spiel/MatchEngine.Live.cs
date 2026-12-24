@@ -522,7 +522,7 @@ public sealed partial class MatchModule
     /// (Satz 0) für 5-Minuten-Strafen +0x00 (<see cref="Player.Penalties5"/>), 2-Minuten-Strafen +0x01 (<see cref="Player.Penalties2"/>),
     /// Tore Liga/Pokal +0x03/+0x04 (<see cref="Player.Goals"/>, <see cref="Player.CupGoals"/>) und Spiele Liga/Pokal +0x06/+0x07
     /// (<see cref="Player.Games"/>, <see cref="Player.CupGames"/>) → 0; die Zähler beim Verein +0x1C–+0x26 bleiben
-    /// (<see cref="GameState.CarryGamesForClub"/>), ebenso +0x02.
+    /// (<see cref="TransferModule.CarryGamesForClub"/>), ebenso +0x02.
     /// [ORIGINAL] Europapokal +0x05/+0x08 nur nach dem Code (Datei 0x27A0C–0x27AA8, A088; am Stand schon vorher 0); Vorlagen, Gegentore und
     /// Torhüterminuten haben kein belegtes Feld im Kaderplatz; Spieler der Computervereine, im Pool und auf dem Markt (im Original
     /// ohne Kaderplatz bzw. Pool +0x1B/+0x1F) nicht verglichen.
@@ -532,9 +532,9 @@ public sealed partial class MatchModule
     internal void ResetMatchCounters()
     {
         // [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
-        var pool = _game.TransferMarket.Pool.Select(s => s.Player).ToHashSet<object>(ReferenceEqualityComparer.Instance);
-        foreach (var p in _game.Clubs.SelectMany(c => c.Players).Concat(_game.TransferMarket.FreeAgents)
-                     .Concat(_game.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
+        var pool = _game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet<object>(ReferenceEqualityComparer.Instance);
+        foreach (var p in _game.Clubs.SelectMany(c => c.Players).Concat(_game.Transfers.TransferMarket.FreeAgents)
+                     .Concat(_game.Transfers.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
             if (_game.WorldOnly && pool.Contains(p))
                 continue;

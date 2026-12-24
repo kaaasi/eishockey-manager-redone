@@ -75,7 +75,7 @@ public sealed class ContractsScreen : Screen
     /// Spalten von „Verträge“, gezeichnet einmal vor der Schleife (Datei 0x27C9F) und erst nach einem Abgang neu (Datei 0x27F31);
     /// Laufzeit +0x0B = 1 und das neue Gehalt +0x28 schreibt die Schleife erst danach (Datei 0x27D15–0x27D70). Deshalb zeigt die Liste
     /// bei einem offenen Vertrag „kein V.“ und das alte Gehalt (<c>file46_3</c>: KJELLBERG 18.800 DM, im Fenster 19.152 DM). Das
-    /// Remake hält dieses Abbild im Bildschirm (<see cref="SeasonEndRows"/>; altes Gehalt aus <see cref="GameState.SalaryBeforeRenewal"/>)
+    /// Remake hält dieses Abbild im Bildschirm (<see cref="SeasonEndRows"/>; altes Gehalt aus <see cref="TransferModule.SalaryBeforeRenewal"/>)
     /// und baut es nach einem Abgang und je Manager neu auf.
     /// Hintergrund: <see cref="DrawSeasonEndBackground"/> (Vereinsname oben, Kachel mit Symbol 10 rechts unten).
     /// </summary>
@@ -85,7 +85,7 @@ public sealed class ContractsScreen : Screen
         var queue = new Queue<(int, Player)>();
         for (var i = 0; i < game.Managers.Count; i++)
             if (!game.Managers[i].Dismissed)
-                foreach (var p in game.PendingRenewals(game.Managers[i]))
+                foreach (var p in game.Transfers.PendingRenewals(game.Managers[i]))
                     queue.Enqueue((i, p));
         if (queue.Count == 0)
             return next();
@@ -208,7 +208,7 @@ public sealed class ContractsScreen : Screen
         {
             // Der Spieler der Warteschlange kann zu einem Stand vor einem Rücksprung gehören.
             var player = Resolve(Host.View.Game, next.Player);
-            if (!GameState.IsRenewalPending(player))
+            if (!TransferModule.IsRenewalPending(player))
                 continue;
             actions.Do(game => game.SwitchToRenewalManager(next.Manager)); // Ablauf der Verhandlungen, nicht Öffnen
             if (_picture is null || _departed || _pictureManager != next.Manager)
@@ -225,7 +225,7 @@ public sealed class ContractsScreen : Screen
     private void TakePicture(int manager)
     {
         var game = Host.View.Game;
-        _picture = TeamUi.Rows(Club).Select(p => (p, ContractText(p), game.SalaryBeforeRenewal(p))).ToList();
+        _picture = TeamUi.Rows(Club).Select(p => (p, ContractText(p), game.Transfers.SalaryBeforeRenewal(p))).ToList();
         _pictureManager = manager;
         _departed = false;
     }
@@ -244,7 +244,7 @@ public sealed class ContractsScreen : Screen
                 {
                     _departed = true; // „Abbruch“: der Spieler geht immer
                     var messages = actions.Do(game =>
-                        game.CancelRenewal(game.Managers[r.Manager], Resolve(game, r.Player))?.Messages ?? []);
+                        game.Transfers.CancelRenewal(game.Managers[r.Manager], Resolve(game, r.Player))?.Messages ?? []);
                     Show(messages, actions);
                 }
                 _renewal = null;
@@ -265,7 +265,7 @@ public sealed class ContractsScreen : Screen
         if (_renewal is { } r)
         {
             _renewal = null;
-            if (actions.Do(game => game.NegotiateRenewal(game.Managers[r.Manager], Resolve(game, p), years, salary, insured,
+            if (actions.Do(game => game.Transfers.NegotiateRenewal(game.Managers[r.Manager], Resolve(game, p), years, salary, insured,
                     demandFilled)) is not var (result, outcome))
                 return;
             _departed |= !outcome.Stays;

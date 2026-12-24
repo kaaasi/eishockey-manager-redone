@@ -75,7 +75,7 @@ public static class MenuLamps
         if (linked.Count == 0)
             return false;
         return club.Players.Any(linked.Contains)
-            || game.TransferMarket.Listings.Any(l => ReferenceEquals(l.Seller, manager) && linked.Contains(l.Player));
+            || game.Transfers.TransferMarket.Listings.Any(l => ReferenceEquals(l.Seller, manager) && linked.Contains(l.Player));
     }
 
     /// <summary>Torhüter aufgestellt und die Reihen 1–3 mit je fünf Spielern besetzt (Reihe 4 zählt nicht).</summary>

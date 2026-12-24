@@ -127,7 +127,7 @@ public sealed partial class TransferMarket
 
     /// <summary>Namen, die außerhalb des Pools vergeben sind: Kader, Vertragslose, Laufbahnende.</summary>
     private HashSet<string> HeldNames(GameState game) =>
-        game.Clubs.SelectMany(c => c.Players).Concat(FreeAgents).Concat(game.RetiredPlayers)
+        game.Clubs.SelectMany(c => c.Players).Concat(FreeAgents).Concat(game.Transfers.RetiredPlayers)
             .Where(p => SlotOf(p) is null).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Datenbankname auf (Verein, Kaderplatz), der noch nicht außerhalb des Pools vergeben ist; sonst null (leerer Platz).</summary>

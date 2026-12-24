@@ -255,5 +255,5 @@ public static partial class MatchEngine
     /// </summary>
     private static List<Player> GoaliesOf(GameState game, Club club) =>
         club.Players.Where(p => p.Role == PlayerRole.Goalkeeper)
-            .OrderBy(p => game.TransferMarket.PoolIndexOf(p)).ToList();
+            .OrderBy(p => game.Transfers.TransferMarket.PoolIndexOf(p)).ToList();
 }

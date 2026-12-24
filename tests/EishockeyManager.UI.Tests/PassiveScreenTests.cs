@@ -66,7 +66,7 @@ public class PassiveScreenTests
         Assert.True(game.DayOpened);
         Assert.Equal((game.Season, game.Day), game.Squads.TrainedUntil);
         Assert.Equal(game.Day, game.FinanceDay);
-        Assert.True(game.TransferMarket.UpdatedDay <= game.PlayedMatchDays);
+        Assert.True(game.Transfers.TransferMarket.UpdatedDay <= game.PlayedMatchDays);
     }
 
     [GameDataFact]
@@ -76,14 +76,14 @@ public class PassiveScreenTests
         var game = d.Host.View.Game;
         AssertPausedDayUnprocessed(game);
         var money = game.ActiveManager.Money;
-        var market = game.TransferMarket.UpdatedDay;
+        var market = game.Transfers.TransferMarket.UpdatedDay;
         LeaveEventsFirst(game);
         var before = StateFingerprint.Of(game);
 
         OpenAndCloseEveryTile(d);
 
         Assert.Equal(money, game.ActiveManager.Money);
-        Assert.Equal(market, game.TransferMarket.UpdatedDay);
+        Assert.Equal(market, game.Transfers.TransferMarket.UpdatedDay);
         AssertPausedDayUnprocessed(game);
         AssertSame(before, StateFingerprint.Of(game), "Spielzustand (Geld, Spieler, Markt, Zufall …)");
     }

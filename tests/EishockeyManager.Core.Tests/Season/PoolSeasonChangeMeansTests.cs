@@ -17,7 +17,7 @@ public class PoolSeasonChangeMeansTests
 
     private static (double Condition, double Technique) Means(GameState game)
     {
-        var pool = game.TransferMarket.PoolPlayers.ToList();
+        var pool = game.Transfers.TransferMarket.PoolPlayers.ToList();
         return (pool.Average(p => p.Condition), pool.Average(p => p.Technique));
     }
 

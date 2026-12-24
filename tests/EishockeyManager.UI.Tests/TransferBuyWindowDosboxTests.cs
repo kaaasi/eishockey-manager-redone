@@ -17,7 +17,7 @@ public class TransferBuyWindowDosboxTests
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         d.Frame();
         var before = (byte[])d.Surface.Pixels.Clone();
-        var index = game.TransferMarket.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
+        var index = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
         var buy = TransferScreen.EntryBuy(index);
         d.Click(buy.X + 5, buy.Y + 2);
         Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);

@@ -24,8 +24,8 @@ public class NegotiationWindowAfterPurchaseScreenTests
         manager.Money = 5_000_000;
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
-        var index = game.TransferMarket.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
-        var listing = game.TransferMarket.Listings[index];
+        var index = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
+        var listing = game.Transfers.TransferMarket.Listings[index];
         var buy = TransferScreen.EntryBuy(index);
         d.Click(buy.X + 5, buy.Y + 2);
         d.Click(TransferDialog.AmountField.X + 5, TransferDialog.AmountField.Y + 2);
@@ -41,7 +41,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
         Assert.Null(screen.Contract);
         Assert.Equal(["Der Transfer", "findet nicht statt."], screen.Message.Lines);
         Assert.DoesNotContain(listing.Player, club.Players);
-        Assert.Contains(listing, game.TransferMarket.Listings);
+        Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
         Assert.Equal(5_000_000, manager.Money);
     }
 
@@ -83,7 +83,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
         Assert.Equal(expiring, contracts.Negotiating);
         var row = TeamUi.Rows(club).ToList().IndexOf(expiring);
         Assert.Equal(ContractsScreen.DialogRect(row), contracts.Dialog!.Rect);
-        Assert.True(GameState.IsRenewalPending(expiring));
+        Assert.True(TransferModule.IsRenewalPending(expiring));
         var save = SaveGame.Save(game);
         d.Frame(_ => { });
         Assert.Equal(save, SaveGame.Save(game));
@@ -98,6 +98,6 @@ public class NegotiationWindowAfterPurchaseScreenTests
         Assert.DoesNotContain(expiring, club.Players);
         d.Click(10, 10);
         Assert.IsNotType<ContractsScreen>(d.Host.Current);
-        Assert.False(game.HasPendingRenewals);
+        Assert.False(game.Transfers.HasPendingRenewals);
     }
 }

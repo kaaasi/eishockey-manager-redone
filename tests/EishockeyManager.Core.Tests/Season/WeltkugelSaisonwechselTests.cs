@@ -56,7 +56,7 @@ public sealed class WeltkugelSaisonwechselTests
     private static List<(int Index, string Name, int Record)> Pool(GameState game)
     {
         var slotOf = OriginalExport.Slots(game);
-        return [.. game.TransferMarket.Pool.OrderBy(s => s.Index).Select(s => (s.Index, s.Player.Name, slotOf[s.Club]))];
+        return [.. game.Transfers.TransferMarket.Pool.OrderBy(s => s.Index).Select(s => (s.Index, s.Player.Name, slotOf[s.Club]))];
     }
 
     private static byte[] Block(GameState game, string name) =>
@@ -74,7 +74,7 @@ public sealed class WeltkugelSaisonwechselTests
     public void Tag06BisTag07_AlleZuegeGleich()
     {
         var original = BoersentagJeManagerTests.OriginalDraws(Folder + "mitschnitt/tag07/zuege-original.tsv.gz");
-        var remake = PlayTag07().Draws.Where(e => !e.Scope.Contains(GameState.ComputerSquadScope))
+        var remake = PlayTag07().Draws.Where(e => !e.Scope.Contains(TransferModule.ComputerSquadScope))
             .Select(e => (e.Source, e.Low, e.High, e.Value)).ToList();
         Assert.Equal((8284, 9698), (original.Count(d => d.Source == DrawSource.Rand), original.Count(d => d.Source == DrawSource.LRandom)));
         Assert.Equal(-1, BoersentagJeManagerTests.FirstDeviation(original, remake, DrawSource.Rand));
@@ -107,9 +107,9 @@ public sealed class WeltkugelSaisonwechselTests
         var slotOf = OriginalExport.Slots(game);
         foreach (var (index, record) in new[] { (11, 8), (166, 7) })
         {
-            var slot = game.TransferMarket.Pool.Single(s => s.Index == index);
+            var slot = game.Transfers.TransferMarket.Pool.Single(s => s.Index == index);
             Assert.Equal((PoolOwner.Market, record), (slot.Owner, slotOf[slot.Club]));
-            Assert.NotEqual(NationalTeams.Germany, game.TransferMarket.Listings.Single(l => l.Player == slot.Player).From.Index);
+            Assert.NotEqual(NationalTeams.Germany, game.Transfers.TransferMarket.Listings.Single(l => l.Player == slot.Player).From.Index);
         }
     }
 
@@ -123,7 +123,7 @@ public sealed class WeltkugelSaisonwechselTests
         var members = game.NationalCoach!.Squad.ToList();
         Assert.Equal(29, members.Count);
         Assert.All(members, m => Assert.NotEqual(NationalTeams.Germany, m.Club));
-        Assert.All(members, m => Assert.Equal(NationalTeams.Germany, game.TransferMarket.Pool.Single(s => s.Player == m.Source).Club));
+        Assert.All(members, m => Assert.Equal(NationalTeams.Germany, game.Transfers.TransferMarket.Pool.Single(s => s.Player == m.Source).Club));
 
         if (auto)
             game.AutoNominate();
@@ -131,7 +131,7 @@ public sealed class WeltkugelSaisonwechselTests
             foreach (var member in members)
                 Assert.Equal(NominationResult.Removed, game.ToggleNomination(member.Player));
 
-        Assert.All(members, m => Assert.Equal(m.Club, game.TransferMarket.Pool.Single(s => s.Player == m.Source).Club));
+        Assert.All(members, m => Assert.Equal(m.Club, game.Transfers.TransferMarket.Pool.Single(s => s.Player == m.Source).Club));
         Assert.All(game.NationalCoach.Squad, m => Assert.NotEqual(NationalTeams.Germany, m.Club));
     }
 
@@ -204,7 +204,7 @@ public sealed class WeltkugelSaisonwechselTests
             using var log = Draws.Record();
             PlayToNextSeason(game);
 
-            var pool = game.TransferMarket.Pool;
+            var pool = game.Transfers.TransferMarket.Pool;
             Assert.Equal(199, pool.Select(s => s.Player).Distinct().Count());
             Assert.Equal(199, pool.Select(s => s.Player.Name).Distinct().Count());
             Assert.Equal(squad, game.Clubs[game.Managers[0].ClubIndex].Players);

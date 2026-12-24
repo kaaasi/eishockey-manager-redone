@@ -31,7 +31,7 @@ public class WeltkugelSatz0PoolTests
         var squad = game.Clubs[club].Players;
         Assert.Equal(25, squad.Count);
         int[] expected = [2, 3, .. Enumerable.Range(22, 10), .. Enumerable.Range(98, 13)];
-        var slots = game.TransferMarket.Pool.Where(s => expected.Contains(s.Index)).OrderBy(s => s.Index).ToList();
+        var slots = game.Transfers.TransferMarket.Pool.Where(s => expected.Contains(s.Index)).OrderBy(s => s.Index).ToList();
         Assert.Equal(expected, slots.Select(s => s.Index).ToArray());
         foreach (var slot in slots)
         {
@@ -43,7 +43,7 @@ public class WeltkugelSatz0PoolTests
         Assert.Equal(squad.Where(p => p.Role == PlayerRole.Goalkeeper), slots.Take(2).Select(s => s.Player));
         Assert.Equal(squad.Where(p => p.Role == PlayerRole.Defender), slots.Skip(2).Take(10).Select(s => s.Player));
         Assert.Equal(squad.Where(p => p.Role == PlayerRole.Forward), slots.Skip(12).Select(s => s.Player));
-        var listed = game.TransferMarket.Listings.Select(l => l.Player).ToHashSet(ReferenceEqualityComparer.Instance);
+        var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToHashSet(ReferenceEqualityComparer.Instance);
         Assert.DoesNotContain(squad, listed.Contains);
     }
 
@@ -87,10 +87,10 @@ public class WeltkugelSatz0PoolTests
             game.StartNextSeason();
             var squad = game.Clubs[club].Players;
             Assert.NotEmpty(squad);
-            var listed = game.TransferMarket.Listings.Select(l => l.Player).ToHashSet(ReferenceEqualityComparer.Instance);
+            var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToHashSet(ReferenceEqualityComparer.Instance);
             foreach (var p in squad)
             {
-                var slot = Assert.Single(game.TransferMarket.Pool, s => ReferenceEquals(s.Player, p));
+                var slot = Assert.Single(game.Transfers.TransferMarket.Pool, s => ReferenceEquals(s.Player, p));
                 Assert.Equal(PoolOwner.Taken, slot.Owner);
                 Assert.Equal(club, slot.Club);
                 Assert.DoesNotContain(p, listed);

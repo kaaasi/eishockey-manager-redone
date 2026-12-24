@@ -38,7 +38,7 @@ public sealed class HokMarktresteTests
         var (game, original, raw) = Import(file);
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var residues = 0;
-        for (var k = game.TransferMarket.Listings.Count; k <= TransferMarket.LastMarketSlot; k++)
+        for (var k = game.Transfers.TransferMarket.Listings.Count; k <= TransferMarket.LastMarketSlot; k++)
         {
             Assert.Equal(Slot(original, k), Slot(exported, k));
             if (Slot(original, k) != new string('0', 2 * Length))
@@ -55,7 +55,7 @@ public sealed class HokMarktresteTests
     public void Removal_MovesResidueForward()
     {
         var (game, original, raw) = Import("FILE41.HOK");
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         Assert.Equal(10, market.Listings.Count);
         var residue = Slot(original, 10);
         Assert.NotEqual(new string('0', 2 * Length), residue);
@@ -79,7 +79,7 @@ public sealed class HokMarktresteTests
     public void Removal_OfFullMarket_LeavesImageOfLastSlot()
     {
         var (game, _, raw) = Import("FILE41.HOK");
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         // Ein Stürmer: 0x42CB1 sortiert nach Spielerart ein (Transfer.MarketSlot.cs), er steht hinter der Liste.
@@ -107,7 +107,7 @@ public sealed class HokMarktresteTests
     public void Offer_SortedIn_MovesResidueBackward()
     {
         var (game, _, raw) = Import("FILE43.HOK");
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var manager = game.Managers[0];
         var count = market.Listings.Count;
         Assert.InRange(count, 1, TransferMarket.LastMarketSlot - 1);

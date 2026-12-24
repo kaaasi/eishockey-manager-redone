@@ -150,19 +150,19 @@ public class KaufEinsortierenTests
         var (game, own, _) = Game();
         SquadLifecycleTests.PlaySeason(game, () => { });
         game.StartNextSeason();
-        TransferListing? Goalkeeper() => game.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan
+        TransferListing? Goalkeeper() => game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan
                                                                                          && l.Player.Role == PlayerRole.Goalkeeper);
         // Vorbedingung Torhüter auf der Liste; der Listenwechsel nur in den Managerzügen der Tage mit Ereignis ändert den Verlauf.
         var listing = Goalkeeper();
         for (var i = 0; i < 50 && listing is null; i++)
         {
-            game.TransferMarket.ChangeList(game, game.OriginalRandom);
+            game.Transfers.TransferMarket.ChangeList(game, game.OriginalRandom);
             listing = Goalkeeper();
         }
         Assert.NotNull(listing);
         game.Managers[0].Money = Math.Max(game.Managers[0].Money, listing.Price * 3);
 
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
 
         AssertSortedIn(own, listing.Player);
         Assert.NotSame(listing.Player, own.Players[^1]);

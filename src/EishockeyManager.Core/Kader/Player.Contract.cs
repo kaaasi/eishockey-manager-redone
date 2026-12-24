@@ -47,7 +47,7 @@ public sealed partial class Player
     /// <summary>
     /// Versicherungsprämie in Drittel-DM je Monat ([ORIGINAL] Kaderplatz +0x30); 0 = nicht versichert. Im Verhandlungsfenster
     /// Wert(Gehalt) / 2 (Datei 0x4AA9C, <see cref="Contracts.InsuranceOffer"/>); monatlich mit den Gehältern abgerechnet
-    /// (0x3E8DC); Leistung bei Verletzungen <see cref="GameState.PayInsurance"/>.
+    /// (0x3E8DC); Leistung bei Verletzungen <see cref="TransferModule.PayInsurance"/>.
     /// </summary>
     public int InsurancePremiumThirds { get; internal set; }
 
@@ -94,7 +94,7 @@ public sealed partial class Player
 
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
-    /// (<see cref="GameState.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="GameState.OpenUnsolicitedOffer"/>).
+    /// (<see cref="TransferModule.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="TransferModule.OpenUnsolicitedOffer"/>).
     /// Der Verein bleibt als <see cref="OfferClubResidue"/> stehen (SquadResidue.cs).
     /// </summary>
     public Club? UnsolicitedOffer
@@ -146,7 +146,7 @@ public sealed partial class SquadModule
     /// [ORIGINAL] Erste Poolschleife von 0x26F20 (Datei 0x2743B–0x27674). Sie liegt in der Managerschleife, ihr Rumpf läuft aber nur
     /// im Zug von Manager 0 (Datei 0x2748E): nach dessen Prämien und Jugend und vor denen der übrigen Manager. Die Jugend von Manager
     /// 0 altert deshalb hier schon und verliert ein Vertragsjahr, die der anderen Manager nicht. Ausgelaufene Verträge
-    /// (Laufzeit 0) bleiben bis zur Verhandlung in der neuen Saison im Kader (<see cref="GameState.BeginExpiredRenewals"/>).
+    /// (Laufzeit 0) bleiben bis zur Verhandlung in der neuen Saison im Kader (<see cref="TransferModule.BeginExpiredRenewals"/>).
     /// </remarks>
     internal void EndSquadSeason()
     {
@@ -156,21 +156,21 @@ public sealed partial class SquadModule
         var before = _game.Clubs.Where(c => c.Players.Count > 0 && !managed.Contains(c.Index)).ToDictionary(c => c,
             c => Enum.GetValues<Formats.PlayerRole>().ToDictionary(r => r, r => c.Players.Count(p => p.Role == r)));
 
-        _game.AgeFreeAgents();
+        _game.Transfers.AgeFreeAgents();
         if (!_game.WorldOnly)
-            _game.TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketSlot.cs)
+            _game.Transfers.TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketSlot.cs)
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen. A091/A380: Die nicht verkauften
         // eigenen Spieler auf der Transferliste altern wie alle Kaderspieler und kehren unten in den Kader zurück.
         var listed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
         var players = _game.Clubs.Where(c => !_game.WorldOnly || !managed.Contains(c.Index))
             .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToList();
         foreach (var club in _game.Clubs)
-            foreach (var listing in _game.TransferMarket.OwnListingsOutsideSquad(club).ToList())
+            foreach (var listing in _game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).ToList())
             {
                 // Der Verein des letzten Gebots (+0x16) bleibt im kopierten Platz stehen (Datei 0x274EB löscht nur +0x09 Bit 0x80).
-                if (_game.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
+                if (_game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
                     listing.Player.OfferClubResidue = bid.Buyer;
-                _game.TransferMarket.Unlist(listing, _game);
+                _game.Transfers.TransferMarket.Unlist(listing, _game);
                 listed.Add(listing.Player);
                 players.Add((club, listing.Player));
                 _game.RemoveMessagesOf(listing.Player); // offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
@@ -220,7 +220,7 @@ public sealed partial class SquadModule
                     player.MonthlySalary = 0;
                     player.Insured = false;
                     player.InsuranceLocked = false;
-                    _game.TransferMarket.Release(loan.Origin, player);
+                    _game.Transfers.TransferMarket.Release(loan.Origin, player);
                     continue;
                 }
                 owner = loan.Origin;
@@ -238,8 +238,8 @@ public sealed partial class SquadModule
             if (!managed.Contains(owner.Index))
             {
                 // Kader-KI statt der Überbrückung „Computervereine verlängern immer“ aus Welle B.
-                _game.ComputerContractDecision(owner, club, player);
-                if (_game.RetiredPlayers.Contains(player))
+                _game.Transfers.ComputerContractDecision(owner, club, player);
+                if (_game.Transfers.RetiredPlayers.Contains(player))
                     continue;
             }
             else if (player.ContractYears == 0 && notice == ContractNotice.Retiring)
@@ -264,16 +264,16 @@ public sealed partial class SquadModule
                 player.MonthlySalary = 0;
                 player.Insured = false;
                 player.InsuranceLocked = false;
-                _game.TransferMarket.Release(owner, player);
+                _game.Transfers.TransferMarket.Release(owner, player);
             }
         }
         // [ORIGINAL] Rückkehr in Poolfolge (Schleife Datei 0x2743B–0x27674): Leihen und eigene Spieler vom Markt gemischt; die Folge
         // bestimmt den Platz unter Spielern gleicher Art.
-        foreach (var (owner, player) in returns.OrderBy(r => _game.TransferMarket.PoolIndexOf(r.Player)))
+        foreach (var (owner, player) in returns.OrderBy(r => _game.Transfers.TransferMarket.PoolIndexOf(r.Player)))
         {
             if (listed.Contains(player))
             {
-                _game.TransferMarket.ReturnListedPlayer(_game, owner, player);
+                _game.Transfers.TransferMarket.ReturnListedPlayer(_game, owner, player);
                 continue;
             }
             if (owner.Players.Count >= PlayerFactory.MaxNumber)
@@ -299,10 +299,10 @@ public sealed partial class SquadModule
                 ReleaseWithoutContract(owner, player);
             }
         }
-        _game.RefillComputerSquads(before);
-        _game.LimitFreeAgents();
+        _game.Transfers.RefillComputerSquads(before);
+        _game.Transfers.LimitFreeAgents();
         CleanLineups();
-        _game.TransferMarket.EndSeason(_game);
+        _game.Transfers.TransferMarket.EndSeason(_game);
     }
 
     private void ReleaseWithoutContract(Club owner, Player player)
@@ -311,7 +311,7 @@ public sealed partial class SquadModule
         player.MonthlySalary = 0;
         player.Insured = false;
         player.InsuranceLocked = false;
-        _game.TransferMarket.Release(owner, player);
+        _game.Transfers.TransferMarket.Release(owner, player);
     }
 
     /// <summary>
@@ -322,7 +322,7 @@ public sealed partial class SquadModule
     {
         if (_game.WorldOnly)
             return;
-        _game.RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
-        _game.BeginExpiredRenewals();
+        _game.Transfers.RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
+        _game.Transfers.BeginExpiredRenewals();
     }
 }

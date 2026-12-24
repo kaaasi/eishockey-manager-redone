@@ -37,7 +37,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Wie <see cref="Bid(GameState, Manager, TransferListing, long, bool, out TransferPurchase?)"/>; nach einer Leihe vom
     /// Computermarkt liefert <paramref name="subsidy"/> den gewürfelten Sponsorzuschuss (Datei 0x47A34), den die Oberfläche
-    /// erfragt (<see cref="GameState.AcceptSponsorSubsidy"/>).
+    /// erfragt (<see cref="TransferModule.AcceptSponsorSubsidy"/>).
     /// </summary>
     public TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
         out TransferPurchase? purchase, out SponsorSubsidyOffer? subsidy) =>
@@ -297,7 +297,7 @@ public sealed partial class TransferMarket
             return TransferResult.Impossible;
         }
         // [ORIGINAL] Datei 0x47483: Teamwerte des bietenden Vereins steigen (0x58DC), vor der Gutschrift 0x4748A.
-        game.StrengthenBuyer(bid.Buyer, bid.Listing.Player);
+        game.Transfers.StrengthenBuyer(bid.Buyer, bid.Listing.Player);
         game.BookThirds(seller, FinanceCategory.Transfers, TransferFeeThirds(bid));
         Move(game, bid.Listing, bid.Buyer, loan: false, managerSquad: false); // Bieter ist nie ein Managerverein (oben)
         return TransferResult.Accepted;

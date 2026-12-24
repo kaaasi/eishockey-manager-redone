@@ -114,7 +114,7 @@ public sealed partial class GameState
                 continue;
             if (i == 0)
                 Squads.EndSquadSeason();
-            TransferMarket.RunPoolTurn(this, i);
+            Transfers.TransferMarket.RunPoolTurn(this, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
         if ((WorldOnly || Managers.Count == 0) && !lastSeason)
@@ -209,7 +209,7 @@ public sealed partial class GameState
 
     /// <summary>
     /// Saisonwechsel aus der Oberfläche, erster Teil: wie <see cref="StartNextSeason"/>, hält aber bei den ausgelaufenen Verträgen der
-    /// Manager an (<see cref="PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
+    /// Manager an (<see cref="TransferModule.PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
     /// <see cref="ReturnToFirstActiveManager"/> den Rest rechnet.
     /// </summary>
     public void StartNextSeasonWithRenewals()
@@ -257,7 +257,7 @@ public sealed partial class GameState
             return;
         using (Draws.Scope(DrawScopes.SeasonChange))
         {
-            ResolveRenewals();
+            Transfers.ResolveRenewals();
             Phase = SeasonPhase.Running;
             OnNewSeasonTeam();
         }

@@ -101,10 +101,10 @@ public class KaderLigaGroesseTests
         while (club.Players.Count < squad)
             club.Players.Add(new Player { Name = $"X{club.Players.Count}", Role = PlayerRole.Forward });
         manager.Money = 10_000_000;
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
 
         // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D), wie TransferTests.Buy_Refusals.
-        Assert.Equal(expected, game.TransferMarket.Buy(game, manager, listing, listing.Price * 135 / 100, false));
+        Assert.Equal(expected, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 135 / 100, false));
         if (expected == TransferResult.SquadFull)
             Assert.Equal(["Schon 29 Mann", "im Team."], TransferMarket.Message(expected));
     }

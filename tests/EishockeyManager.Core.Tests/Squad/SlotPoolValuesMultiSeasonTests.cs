@@ -79,7 +79,7 @@ public class SlotPoolValuesMultiSeasonTests
                     Assert.Equal(was, p.PoolStrengths);
             if (changes > 0)
             {
-                Assert.All(g.TransferMarket.Pool, s =>
+                Assert.All(g.Transfers.TransferMarket.Pool, s =>
                 {
                     var (c, t) = s.Player.PoolStrengths;
                     Assert.InRange(c, 1, 99);

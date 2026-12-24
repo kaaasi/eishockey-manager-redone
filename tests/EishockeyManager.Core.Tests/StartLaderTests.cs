@@ -112,7 +112,7 @@ public class StartLaderTests
         var before = buyer.TeamValues;
         Assert.NotNull(before);
 
-        Assert.Equal(TransferResult.Accepted, game.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
         Assert.NotEqual(before, buyer.TeamValues);
     }
 

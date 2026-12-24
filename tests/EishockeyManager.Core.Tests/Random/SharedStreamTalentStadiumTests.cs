@@ -46,12 +46,12 @@ public class SharedStreamTalentStadiumTests
         var manager = game.Managers[0];
         var sim = Copy(game.OriginalRandom);
         const int s = 60;
-        var last = game.TransferMarket.PoolLayout.LeagueLast;
+        var last = game.Transfers.TransferMarket.PoolLayout.LeagueLast;
         PoolSlot? slot = null;
         while (slot is null)
         {
             var index = R(sim, 1, last);
-            slot = game.TransferMarket.Pool.FirstOrDefault(x => x.Index == index && x.Owner == PoolOwner.Free);
+            slot = game.Transfers.TransferMarket.Pool.FirstOrDefault(x => x.Index == index && x.Owner == PoolOwner.Free);
         }
         var age = R(sim, 18, 21);
         var form = R(sim, 45, 55);
@@ -162,7 +162,7 @@ public class SharedStreamTalentStadiumTests
         while (slot is null)
         {
             var index = R(sim, 1, 20);
-            var candidate = game.TransferMarket.Pool[index - 1];
+            var candidate = game.Transfers.TransferMarket.Pool[index - 1];
             if (candidate.Owner == PoolOwner.Free && candidate.Player.Role == PlayerRole.Goalkeeper)
                 slot = candidate;
         }

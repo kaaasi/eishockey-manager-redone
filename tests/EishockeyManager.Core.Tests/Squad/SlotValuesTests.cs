@@ -17,9 +17,9 @@ public class SlotValuesTests
         var manager = game.ActiveManager;
         manager.Money = 100_000_000;
         var club = game.Clubs[manager.ClubIndex];
-        var listing = game.TransferMarket.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent
+        var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent
             && l.Player.Role != PlayerRole.Goalkeeper);
-        return (game, manager, club, game.TransferMarket, listing);
+        return (game, manager, club, game.Transfers.TransferMarket, listing);
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public class SlotValuesTests
         var game = TestGames.Create(4);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var squad = club.Players.Select(p => (p, p.Condition, p.Technique, Pool: p.PoolStrengths)).ToList();
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
 
         _ = market.PoolQuotas(game, game.OriginalRandom);
 

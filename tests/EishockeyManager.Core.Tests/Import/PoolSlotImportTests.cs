@@ -25,11 +25,11 @@ public class PoolSlotImportTests
         Assert.Equal(0, entry[0x1A]);
 
         var game = Import("FILE46.HOK");
-        var slot = game.TransferMarket.Pool.Single(s => s.Index == 196);
+        var slot = game.Transfers.TransferMarket.Pool.Single(s => s.Index == 196);
         Assert.Equal("KJELLBERG", slot.Player.Name);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(slot.Player));
         Assert.Equal(PoolOwner.Taken, slot.Owner);
-        Assert.DoesNotContain(slot.Player, game.TransferMarket.PoolPlayers);
+        Assert.DoesNotContain(slot.Player, game.Transfers.TransferMarket.PoolPlayers);
     }
 
     /// <summary>

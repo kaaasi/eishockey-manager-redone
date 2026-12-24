@@ -39,7 +39,7 @@ public sealed partial class GameState
     /// gemeinsamen Strom <see cref="OriginalRandom"/> (0x0C037 über 0x38:0x847), nur am Zuganfang (<see cref="BeginManagerTurn"/>,
     /// <see cref="BeginFirstTurn"/>) – nie beim Aufbau oder Zeichnen des Menüs (<see cref="OnMainMenu"/> zieht nichts).
     /// </summary>
-    internal void DrawContractTurnFactor() => _contractTurnFactor = ContractRules.TurnFactor(OriginalRandom);
+    internal void DrawContractTurnFactor() => Transfers._contractTurnFactor = ContractRules.TurnFactor(OriginalRandom);
 
     /// <summary>
     /// Erster Managerzug eines neuen Spiels. [ORIGINAL] Der erste Menüaufbau beginnt am Funktionsanfang 0x44E22 und zieht

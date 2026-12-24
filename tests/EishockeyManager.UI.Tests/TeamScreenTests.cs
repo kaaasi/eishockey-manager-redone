@@ -138,7 +138,7 @@ public class TeamScreenTests
         var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        var listing = game.TransferMarket.Listings[0];
+        var listing = game.Transfers.TransferMarket.Listings[0];
 
         // Spielerinfo
         var name = TransferScreen.EntryNameRow(0);
@@ -177,7 +177,7 @@ public class TeamScreenTests
         d.Click(60, TransferScreen.FirstRowY + TransferScreen.RowPitch * row + 2);
         Assert.Equal(TransferDialog.DialogKind.Sale, screen.Dialog!.Kind);
         d.Press(Key.Enter);
-        Assert.NotNull(game.TransferMarket.ListingOf(rows[row]));
+        Assert.NotNull(game.Transfers.TransferMarket.ListingOf(rows[row]));
 
         // Talentsuche ablehnen
         d.Click(TransferScreen.TalentButton.X + 5, TransferScreen.TalentButton.Y + 5);

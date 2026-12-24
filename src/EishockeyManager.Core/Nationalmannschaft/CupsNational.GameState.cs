@@ -180,13 +180,13 @@ public sealed partial class GameState
     /// </summary>
     public IReadOnlyList<NationalSquadMember> NationalSquadList()
     {
-        if (TransferMarket.Pool.Count > 0)
+        if (Transfers.TransferMarket.Pool.Count > 0)
             return PoolSquadList();
         var list = new List<NationalSquadMember>();
         foreach (var club in Clubs)
             if (club.League is not null)
                 list.AddRange(club.Players.Where(p => !p.IsForeigner).Select(p => new NationalSquadMember(p, club.Index)));
-        foreach (var listing in TransferMarket.Listings)
+        foreach (var listing in Transfers.TransferMarket.Listings)
             // Poolspieler stehen in keinem Kader; ihr Platz wird beim Listen- und
             // Saisonwechsel neu vergeben, deshalb nicht nominierbar (wie bisher nur Kaderspieler und Vertragslose).
             if (!listing.FromPool && !listing.Player.IsForeigner && list.All(c => c.Player != listing.Player))
@@ -205,10 +205,10 @@ public sealed partial class GameState
     /// <summary>Liste aus dem Pool (A020, siehe <see cref="NationalSquadList"/>).</summary>
     private List<NationalSquadMember> PoolSquadList()
     {
-        var last = TransferMarket.PoolLayout.LeagueLast;
+        var last = Transfers.TransferMarket.PoolLayout.LeagueLast;
         var list = new List<NationalSquadMember>();
         var seen = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in TransferMarket.Pool.Where(s => s.Index >= 1).OrderBy(s => s.Index))
+        foreach (var slot in Transfers.TransferMarket.Pool.Where(s => s.Index >= 1).OrderBy(s => s.Index))
             // Auch die Plätze hinter 0xB3 gelten als gesehen: Ihr Spieler steht im Managerkader, aber nicht in der Liste.
             if (seen.Add(slot.Player) && slot.Index <= last)
                 list.Add(new NationalSquadMember(slot.Player, (uint)slot.Club < (uint)Clubs.Count ? slot.Club : NationalTeams.Germany));
@@ -395,7 +395,7 @@ public sealed partial class GameState
         var clubs = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
         foreach (var member in members)
             clubs[member.Source] = member.Club;
-        foreach (var slot in TransferMarket.Pool)
+        foreach (var slot in Transfers.TransferMarket.Pool)
             if (slot.Club == coach.Nation && clubs.TryGetValue(slot.Player, out var club))
                 slot.Club = club;
     }
@@ -449,7 +449,7 @@ public sealed partial class GameState
     internal void SetStartForeigners(ClubDatabase database)
     {
         KeepForeignNames(database);
-        foreach (var slot in TransferMarket.Pool)
+        foreach (var slot in Transfers.TransferMarket.Pool)
         {
             var own = slot.Owner == PoolOwner.Taken && Clubs.FirstOrDefault(c => c.Players.Contains(slot.Player)) is { } club
                 ? database[ClubIdentity.Of(database, club)].Players

@@ -117,7 +117,7 @@ public class TransferOriginalVertragScreenTests
         var (d, game, club) = Start("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         var manager = game.ActiveManager;
-        var market = game.TransferMarket;
+        var market = game.Transfers.TransferMarket;
         var index = market.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
         var listing = market.Listings[index];
         manager.Money = 50_000_000;

@@ -112,7 +112,7 @@ public class SquadLossLoanReturnTests
         foreach (var p in origin.Players.Concat(borrower.Players))
             (p.ContractYears, p.Age) = (3, 25);
         var lent = origin.Players.Last(p => p.Role == PlayerRole.Forward);
-        var slot = game.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, lent));
+        var slot = game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, lent));
         origin.RemovePlayer(lent);
         PlayerFactory.Join(borrower, lent, 1, loan: true, new PlayerLoan(origin, 3, lent.MonthlySalary, false), managerSquad: true);
         Assert.Equal(1, lent.ContractYears);
@@ -130,7 +130,7 @@ public class SquadLossLoanReturnTests
         Assert.DoesNotContain(lent, borrower.Players);
         Assert.Null(lent.Loan);
         Assert.Equal(0, lent.ContractYears); // Leih-Laufzeit, nicht der Stammvertrag (3)
-        Assert.Contains(lent, game.PendingRenewals(game.Managers[0]));
+        Assert.Contains(lent, game.Transfers.PendingRenewals(game.Managers[0]));
         Assert.Same(lent, slot.Player);
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(origin.Index, slot.Club);

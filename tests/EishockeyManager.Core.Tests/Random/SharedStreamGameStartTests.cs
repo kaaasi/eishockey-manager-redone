@@ -90,7 +90,7 @@ public class SharedStreamGameStartTests
         Assert.Equal(50, seats.Count);
         foreach (var (_, _, index) in seats)
         {
-            var slot = game.TransferMarket.Pool[index - 1];
+            var slot = game.Transfers.TransferMarket.Pool[index - 1];
             Assert.Contains(slot.Player, game.Clubs[slot.Club].Players);
             Assert.Equal(talents[index], slot.Player.Talent);
         }
@@ -108,7 +108,7 @@ public class SharedStreamGameStartTests
         var database = ClubDatabase.Load(TestGameData.Load());
         var cologne = database.Clubs.Single(c => c.Name.Contains("LNER EC", StringComparison.Ordinal)).Index;
         var (game, steps) = Create(database, 3, GameDuration.Unbegrenzt, cologne);
-        var names = game.TransferMarket.DatabaseNames.ToDictionary(n => (n.Club, n.Slot), n => n.Name);
+        var names = game.Transfers.TransferMarket.DatabaseNames.ToDictionary(n => (n.Club, n.Slot), n => n.Name);
         var layout = TransferPoolLayout.Original;
         var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.Pool]);
         for (var i = 1; i < layout.Size; i++)
@@ -145,7 +145,7 @@ public class SharedStreamGameStartTests
         var squad = game.Clubs[cologne].Players;
         Assert.Equal(expected, squad.Select(p => (p.Name, p.Strain, p.Age)).ToList());
         foreach (var name in drawn)
-            Assert.Equal(1, game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.Pool.Select(o => o.Player)).Distinct()
+            Assert.Equal(1, game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.Pool.Select(o => o.Player)).Distinct()
                 .Count(p => p.Name == name));
         Assert.NotEqual(steps.Stream[NewGame.StartStep.Nationals], steps.Stream[NewGame.StartStep.Rest]); // Datei 0x2A0B5 → 0x5ACA0
         Assert.Equal(steps.Stream[NewGame.StartStep.Rest], steps.Stream[NewGame.StartStep.Drift]);
@@ -247,7 +247,7 @@ public class SharedStreamGameStartTests
         Assert.NotEqual(steps.Stream[NewGame.StartStep.Drift].LRandom, steps.Stream[NewGame.StartStep.Market].LRandom);
         Assert.Equal(3L, (long)steps.Stream[NewGame.StartStep.Market].Rand);
         Assert.NotEqual(steps.Stream[NewGame.StartStep.Market], steps.Stream[NewGame.StartStep.Turn]);
-        Assert.NotEmpty(game.TransferMarket.Listings);
+        Assert.NotEmpty(game.Transfers.TransferMarket.Listings);
     }
 
     /// <summary>
@@ -257,14 +257,14 @@ public class SharedStreamGameStartTests
     [Fact]
     public void StartMarket_FollowsSharedStream()
     {
-        static List<string> Listed(GameState g) => g.TransferMarket.Listings.Select(l => l.Player.Name).ToList();
+        static List<string> Listed(GameState g) => g.Transfers.TransferMarket.Listings.Select(l => l.Player.Name).ToList();
 
         var (a, _) = Create(3, GameDuration.Unbegrenzt, 2);
         var (b, _) = Create(3, GameDuration.Unbegrenzt, 2);
         Assert.Equal(Listed(a), Listed(b));
         _ = b.OriginalRandom.Next();
-        a.TransferMarket.OpenStartMarket(a);
-        b.TransferMarket.OpenStartMarket(b);
+        a.Transfers.TransferMarket.OpenStartMarket(a);
+        b.Transfers.TransferMarket.OpenStartMarket(b);
         Assert.NotEqual(Listed(a), Listed(b));
     }
 }

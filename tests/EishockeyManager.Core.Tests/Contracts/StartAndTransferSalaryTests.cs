@@ -55,13 +55,13 @@ public class StartAndTransferSalaryTests
         var (game, manager, club, listing) = Market();
         var p = listing.Player;
         Assert.Equal(TransferResult.Accepted,
-            game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
+            game.Transfers.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
         Assert.NotNull(purchase);
         var expected = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level) / 3;
         Assert.Equal(expected, purchase.Salary);
         Assert.NotEqual(Contracts.Demand(p), purchase.Salary);
         Assert.Equal(1, purchase.Years);
-        Assert.Equal(NegotiationResult.Accepted, game.TransferMarket.Sign(game, purchase, 0, 0, insured: false, false));
+        Assert.Equal(NegotiationResult.Accepted, game.Transfers.TransferMarket.Sign(game, purchase, 0, 0, insured: false, false));
         Assert.Contains(p, club.Players);
         Assert.Equal((1, expected), (p.ContractYears, p.MonthlySalary));
     }
@@ -118,11 +118,11 @@ public class StartAndTransferSalaryTests
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
                 if (active && !boughtThisSeason && game.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
-                    && game.TransferMarket.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null
+                    && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null
                         && l.From.Index != manager.ClubIndex) is { } listing)
                 {
                     var p = listing.Player;
-                    if (game.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false) == TransferResult.Accepted)
+                    if (game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false) == TransferResult.Accepted)
                     {
                         Assert.Contains(p, club.Players);
                         // A951: Wert(Gehalt) des neuen Kaderplatzes (Datei 0x42F11 nach 0x42CB1), nicht des Markt-Platzes.
@@ -154,7 +154,7 @@ public class StartAndTransferSalaryTests
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count >= TransferMarket.MaxSquad)
             club.Players.RemoveAt(club.Players.Count - 1);
-        var listing = game.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
+        var listing = game.Transfers.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
         return (game, manager, club, listing);
     }
 

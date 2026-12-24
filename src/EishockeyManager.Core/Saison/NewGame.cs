@@ -19,7 +19,7 @@ public static class NewGame
     ///   Manager (Datei 0x5B0BB–0x5B2BE; <see cref="TransferMarket.ReserveStartPool"/>).</item>
     /// <item>[ORIGINAL] Managerschleife Datei 0x29B57–0x2A0A3, je Manager: Platz in der Start-Liga (Wurf Datei 0x29C91, Tausch
     ///   0x29CF2; A558), Sonderfall „eine Saison, ein Manager“ (Datei 0x29CFA–0x29D9C), Startwerte, Preis und Gehalt je Kaderplatz
-    ///   (Datei 0x29DA4–0x29EF7; <see cref="GameState.RollStartValues"/>).</item>
+    ///   (Datei 0x29DA4–0x29EF7; <see cref="TransferModule.RollStartValues"/>).</item>
     /// <item>[ORIGINAL] Nationalspieler des Pools benennen (Datei 0x2A0B5 → 0x5ACA0).</item>
     /// <item>[ORIGINAL] Nach der Spielvorbereitung: Wanderung (Datei 0x43A73), Pool auf die Ligen verteilen (Datei 0x43A83 →
     ///   0x057E3), erster Listenwechsel (Datei 0x43A9F → 0x494EF; <see cref="TransferMarket.OpenStartMarket"/>).</item>
@@ -121,7 +121,7 @@ public static class NewGame
             }
             // [ORIGINAL] Die Managerschleife fragt den Modus nicht ab (Datei 0x29B57–0x2A0A3, kein Zugriff auf DGROUP 0xD0B9):
             // auch „nur Weltkugel“ zieht die Startwerte aus dem gemeinsamen Strom.
-            game.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
+            game.Transfers.RollStartValues(managers[i], SquadSetup.StartBase(clubs[managers[i].ClubIndex].League ?? m.StartLeague, m.StartStrength));
             // A464: [ORIGINAL] Werbebewertung 0x3F833 (Datei 0x2A03B) und Werbeangebote 0x3FB47 (Datei 0x2A061) je
             // Manager nach Preis und Gehalt, vor den Teamwerten (Datei 0x2A073). Die Finanzdaten (Stadion, Jugendteams) entstehen
             // unmittelbar davor, nach Platzwahl und Startwerten.
@@ -132,7 +132,7 @@ public static class NewGame
         }
 
         observer?.Invoke(StartStep.Nationals, game);
-        game.TransferMarket.RenameStartNationals(game, held); // Datei 0x2A0B5 → 0x5ACA0, nach der Managerschleife
+        game.Transfers.TransferMarket.RenameStartNationals(game, held); // Datei 0x2A0B5 → 0x5ACA0, nach der Managerschleife
 
         observer?.Invoke(StartStep.Rest, game);
         // Der Plan richtet sich nach der Satzfolge (A113, Schedule.ForSlots); das Original mischt hier nicht.
@@ -161,7 +161,7 @@ public static class NewGame
         game.OriginalRandom.Rand.Seed(seed);
         observer?.Invoke(StartStep.Market, game);
         // Datei 0x43A83 (0x057E3), 0x43A8C (0x341AB(0, 0): DEB-Pokal), 0x43A9F (0x494EF)
-        game.TransferMarket.OpenStartMarket(game, () =>
+        game.Transfers.TransferMarket.OpenStartMarket(game, () =>
         {
             observer?.Invoke(StartStep.DebCup, game);
             game.DrawStartDebCup();

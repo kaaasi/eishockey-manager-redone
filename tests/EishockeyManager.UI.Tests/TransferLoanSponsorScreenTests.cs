@@ -38,7 +38,7 @@ public class TransferLoanSponsorScreenTests
 
         for (var attempt = 0; attempt < 200; attempt++)
         {
-            var listings = game.TransferMarket.Listings;
+            var listings = game.Transfers.TransferMarket.Listings;
             var i = Enumerable.Range(0, listings.Count).FirstOrDefault(k => listings[k].Seller is null
                 && !listings[k].IsFreeAgent && listings[k].LoanFee > 0 && !TransferMarket.IsLocked(game, manager, listings[k]), -1);
             if (i < 0)

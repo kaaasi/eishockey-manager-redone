@@ -44,7 +44,7 @@ public class StartSquadNamesTests
             Assert.Contains(database.Clubs.Take(36), c => c.Index != 5 && c.Players.Any(d => d.Name == p.Name && d.Role == p.Role));
 
         // Jeder Name nur einmal im Spiel (Kader und Pool).
-        var names = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.PoolPlayers).Select(p => p.Name).ToList();
+        var names = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.PoolPlayers).Select(p => p.Name).ToList();
         Assert.Equal(names.Count, names.Distinct().Count());
     }
 
@@ -59,7 +59,7 @@ public class StartSquadNamesTests
         var game = NewKoeln(seed, clubIndex);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         Assert.DoesNotContain(club.Players, p => p.Name.StartsWith("SPIELER", StringComparison.Ordinal));
-        var names = game.Clubs.SelectMany(c => c.Players).Concat(game.TransferMarket.PoolPlayers).Select(p => p.Name).ToList();
+        var names = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.PoolPlayers).Select(p => p.Name).ToList();
         Assert.Equal(names.Count, names.Distinct().Count());
     }
 }

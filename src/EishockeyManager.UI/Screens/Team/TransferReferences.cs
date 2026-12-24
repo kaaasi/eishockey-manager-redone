@@ -13,10 +13,10 @@ internal static class TransferReferences
     public static Manager? Find(this GameState game, Manager old) => game.Managers.FirstOrDefault(m => m.ClubIndex == old.ClubIndex);
 
     public static TransferListing? Find(this GameState game, TransferListing old) =>
-        game.TransferMarket.Listings.FirstOrDefault(l => l.Player.Id == old.Player.Id);
+        game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Player.Id == old.Player.Id);
 
     public static TransferBid? Find(this GameState game, TransferBid old) =>
-        game.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player.Id == old.Listing.Player.Id && b.Buyer.Index == old.Buyer.Index);
+        game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player.Id == old.Listing.Player.Id && b.Buyer.Index == old.Buyer.Index);
 
     public static UnsolicitedOffer? Find(this GameState game, UnsolicitedOffer old) =>
         game.Find(old.Manager) is { } manager && game.Squads.FindPlayer(old.Player.Id) is { } player

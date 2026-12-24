@@ -47,6 +47,7 @@ public sealed partial class GameState
         Statistics = new StatisticsModule(this);
         Matches = new MatchModule(this);
         Squads = new SquadModule(this);
+        Transfers = new TransferModule(this);
     }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
@@ -57,6 +58,9 @@ public sealed partial class GameState
 
     /// <summary>Kader: Aufstellung, Taktik, Training, Verträge.</summary>
     public SquadModule Squads { get; }
+
+    /// <summary>Transfer: Transfermarkt, Pool, Angebote, Vertragsverhandlung.</summary>
+    public TransferModule Transfers { get; }
 }
 
 /// <summary>[REMAKE] Modul Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
@@ -79,6 +83,14 @@ public sealed partial class MatchModule : GameModule
 public sealed partial class SquadModule : GameModule
 {
     internal SquadModule(GameState game) : base(game)
+    {
+    }
+}
+
+/// <summary>[REMAKE] Modul Transfer: Transfermarkt, Pool, Angebote, Vertragsverhandlung.</summary>
+public sealed partial class TransferModule : GameModule
+{
+    internal TransferModule(GameState game) : base(game)
     {
     }
 }

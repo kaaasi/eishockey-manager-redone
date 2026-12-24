@@ -7,7 +7,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// Fenster „Vertragsverhandlung“ (em.exe 0x4A1DB, Stubeintrag 0x118:0x75): Laufzeit, Gehalt, Versicherung, „Mach' ich!“ und
 /// „Abbruch“. Gemeinsam für den Bildschirm „Verträge“ (Aufruf 0x40208), den Kauf (0x4786A) und das Saisonende (0x27D91).
 /// Der Dialog hält nur die Eingaben; die Verhandlung führt der Aufrufer (<see cref="Contracts.Negotiate"/>,
-/// <see cref="TransferMarket.Sign"/>, <see cref="GameState.NegotiateRenewal"/>).
+/// <see cref="TransferMarket.Sign"/>, <see cref="TransferModule.NegotiateRenewal"/>).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Lage: Argument y des Dialogs (Datei 0x4A2F3: Titel bei y + 0x33 …): Verträge und Saisonende y = 80 für Zeilen

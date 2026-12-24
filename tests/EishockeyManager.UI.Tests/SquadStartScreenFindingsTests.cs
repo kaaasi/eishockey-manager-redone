@@ -108,13 +108,13 @@ public class SquadStartScreenFindingsTests
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.OrderByDescending(p => p.Condition + p.Technique)
             .First(p => p.Role == PlayerRole.Forward && TransferMarket.CanLeave(club, p));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, player));
-        for (var day = 0; day < 300 && game.TransferMarket.Bids.Count == 0 && game.Phase == SeasonPhase.Running; day++)
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
+        for (var day = 0; day < 300 && game.Transfers.TransferMarket.Bids.Count == 0 && game.Phase == SeasonPhase.Running; day++)
             game.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)
-        var bid = Assert.Single(game.TransferMarket.Bids);
+        var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
-        var i = game.TransferMarket.Listings.ToList().IndexOf(bid.Listing);
+        var i = game.Transfers.TransferMarket.Listings.ToList().IndexOf(bid.Listing);
         var buy = TransferScreen.EntryBuy(i);
         d.Click(buy.X + 3, buy.Y + 3);
         Assert.Equal(TransferDialog.DialogKind.Bid, screen.Dialog?.Kind);
@@ -172,7 +172,7 @@ public class SquadStartScreenFindingsTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan && TransferMarket.CanLeave(club, q));
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
 
         // Altstand nachbauen: der gelistete Spieler steht wieder im Kader (hinten).
         var root = JsonNode.Parse(SaveGame.Save(game), documentOptions: new System.Text.Json.JsonDocumentOptions { MaxDepth = 1024 })!
@@ -183,7 +183,7 @@ public class SquadStartScreenFindingsTests
         var legacy = loaded.Game!;
         var legacyClub = legacy.Clubs[club.Index];
         var lp = legacyClub.Players.Single(q => q.Id == p.Id);
-        Assert.NotNull(legacy.TransferMarket.ListingOf(lp));
+        Assert.NotNull(legacy.Transfers.TransferMarket.ListingOf(lp));
 
         d.Host.Start(legacy);
         d.OpenTile("Transfer");

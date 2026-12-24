@@ -34,7 +34,7 @@ public class ListedPlayerSaveLoadTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
 
         Assert.Contains(p, game.Squads.AllPlayers);
         Assert.Same(p, game.Squads.FindPlayer(p.Id));
@@ -42,14 +42,14 @@ public class ListedPlayerSaveLoadTests
 
         var loaded = RoundTrip(game);
         var loadedClub = loaded.Clubs[club.Index];
-        var own = loaded.TransferMarket.OwnListingsOutsideSquad(loadedClub).ToList();
-        Assert.Equal(game.TransferMarket.OwnListingsOutsideSquad(club).Select(l => l.Player.Id), own.Select(l => l.Player.Id));
+        var own = loaded.Transfers.TransferMarket.OwnListingsOutsideSquad(loadedClub).ToList();
+        Assert.Equal(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Select(l => l.Player.Id), own.Select(l => l.Player.Id));
         var lp = Assert.Single(own).Player;
         Assert.Same(lp, loaded.Squads.FindPlayer(p.Id));
         Assert.DoesNotContain(lp, loadedClub.Players);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded)); // Rundreise bytegleich
 
-        Assert.Equal(TransferResult.Accepted, loaded.TransferMarket.Withdraw(own[0]));
+        Assert.Equal(TransferResult.Accepted, loaded.Transfers.TransferMarket.Withdraw(own[0]));
         Assert.Contains(lp, loadedClub.Players);
         Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
         RoundTrip(loaded);
@@ -66,12 +66,12 @@ public class ListedPlayerSaveLoadTests
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
         p.ContractYears = 3;
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         var forward = p;
         var clubGames = 0;
         using (SeasonEndArrange.Before(g =>
                {
-                   Assert.Contains(g.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p);
+                   Assert.Contains(g.Transfers.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p);
                    forward = club.Players.First(q => q.Role == PlayerRole.Forward);
                    foreach (var q in new[] { p, forward })
                        (q.Games, q.CupGames, q.Goals, q.Penalties2, q.Assists) = (7, 2, 3, 4, 5);
@@ -96,7 +96,7 @@ public class ListedPlayerSaveLoadTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         p.InjuredGames = 2;
 
         // Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also die
@@ -129,9 +129,9 @@ public class ListedPlayerSaveLoadTests
                 var candidates = club.Players.Where(p => !p.OnLoan && p.Role != PlayerRole.Goalkeeper
                                                          && TransferMarket.CanLeave(club, p)).Take(2).ToArray();
                 foreach (var c in candidates)
-                    Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, c));
+                    Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, c));
                 if (candidates.Length == 2)
-                    Assert.Equal(TransferResult.Accepted, game.TransferMarket.Withdraw(game.TransferMarket.ListingOf(candidates[1])!));
+                    Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Withdraw(game.Transfers.TransferMarket.ListingOf(candidates[1])!));
             }
             for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
             {
@@ -145,7 +145,7 @@ public class ListedPlayerSaveLoadTests
             }
             (game, manager, club) = Reload(game, index);
             game.StartNextSeason();
-            Assert.Empty(game.TransferMarket.OwnListingsOutsideSquad(club));
+            Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
             Assert.False(manager.Dismissed);
         }
@@ -160,8 +160,8 @@ public class ListedPlayerSaveLoadTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
-        var before = game.TransferMarket.Listings.Select(l => l.Player.Id).ToList();
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
+        var before = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Id).ToList();
 
         // Gebote verfallen je Aufruf mit 1/4 (Datei 0x07215–0x0726A); ob nach dem
         // 300. Aufruf gerade eines offen ist, hängt von der Zufallsfolge ab, die Tag 0 vor dem ersten Menü verschiebt. Deshalb
@@ -169,26 +169,26 @@ public class ListedPlayerSaveLoadTests
         var bidSeen = false;
         for (var day = 0; day < 300; day++)
         {
-            game.TransferMarket.CatchUpManagerDay(game, manager);
-            bidSeen |= game.TransferMarket.Bids.Any(b => b.Listing.Player == p);
-            Assert.All(game.TransferMarket.Bids, b => Assert.Same(manager, b.Listing.Seller));
+            game.Transfers.TransferMarket.CatchUpManagerDay(game, manager);
+            bidSeen |= game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p);
+            Assert.All(game.Transfers.TransferMarket.Bids, b => Assert.Same(manager, b.Listing.Seller));
         }
 
-        Assert.Equal(before, game.TransferMarket.Listings.Select(l => l.Player.Id));
+        Assert.Equal(before, game.Transfers.TransferMarket.Listings.Select(l => l.Player.Id));
         Assert.True(bidSeen, "kein Gebot auf den eigenen Markt-Platz");
 
         // Gegenprobe: die Zeitleiste wechselt die Liste (Listenwechsel je Managerzug, Datei 0x54E65–0x54E7C).
-        Assert.True(TestSeason.RunUntil(game, () => !before.SequenceEqual(game.TransferMarket.Listings.Select(l => l.Player.Id))));
+        Assert.True(TestSeason.RunUntil(game, () => !before.SequenceEqual(game.Transfers.TransferMarket.Listings.Select(l => l.Player.Id))));
     }
 
     private static (GameState, Manager, Club) Reload(GameState game, int managerIndex)
     {
         var club = game.Clubs[game.Managers[managerIndex].ClubIndex];
-        var own = game.TransferMarket.OwnListingsOutsideSquad(club).Select(l => l.Player.Id).ToList();
+        var own = game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Select(l => l.Player.Id).ToList();
         var loaded = RoundTrip(game);
         var manager = loaded.Managers[managerIndex];
         var loadedClub = loaded.Clubs[manager.ClubIndex];
-        Assert.Equal(own, loaded.TransferMarket.OwnListingsOutsideSquad(loadedClub).Select(l => l.Player.Id));
+        Assert.Equal(own, loaded.Transfers.TransferMarket.OwnListingsOutsideSquad(loadedClub).Select(l => l.Player.Id));
         Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
         return (loaded, manager, loadedClub);
     }

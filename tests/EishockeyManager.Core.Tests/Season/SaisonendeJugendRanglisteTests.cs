@@ -57,10 +57,10 @@ public class SaisonendeJugendRanglisteTests
                 if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
                     return;
                 g.OriginalRandom.Rand.Seed(seed);
-                slot = g.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Index >= 1
-                                                       && s.Index <= g.TransferMarket.PoolLayout.LeagueLast
+                slot = g.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Index >= 1
+                                                       && s.Index <= g.Transfers.TransferMarket.PoolLayout.LeagueLast
                                                        && s.Player.Role == PlayerRole.Goalkeeper);
-                foreach (var other in g.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s != slot))
+                foreach (var other in g.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s != slot))
                     other.Owner = PoolOwner.Taken;
                 slot.Club = club1.Index;
                 (slot.Player.Games, slot.Player.GoalsAgainst, slot.Player.GoalieMinutes) = (1, 0, 3000);

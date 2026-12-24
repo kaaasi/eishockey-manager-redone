@@ -84,14 +84,14 @@ public class MainMenuEventTests
         var values = new HashSet<int>();
         for (var day = 0; day < 30; day++)
         {
-            var first = game.ContractTurnFactor;
+            var first = game.Transfers.ContractTurnFactor;
             Assert.InRange(first, 85, 115);
             game.OnMainMenu(game.ActiveManager, isReturn: true);
-            Assert.Equal(first, game.ContractTurnFactor); // Rückkehr ins Menü zieht nicht neu
-            Assert.Equal(first, game.ContractTurnFactor); // Lesen ist rein
+            Assert.Equal(first, game.Transfers.ContractTurnFactor); // Rückkehr ins Menü zieht nicht neu
+            Assert.Equal(first, game.Transfers.ContractTurnFactor); // Lesen ist rein
             game.Continue(); // Zug an Manager B
             Assert.Equal(1, game.CurrentManager);
-            var second = game.ContractTurnFactor;
+            var second = game.Transfers.ContractTurnFactor;
             differs |= first != second;
             values.Add(first);
             values.Add(second);
@@ -116,13 +116,13 @@ public class MainMenuEventTests
     {
         var game = TwoManagers();
         game.Notify(game.Managers[1], "Test");
-        var factor = game.ContractTurnFactor;
+        var factor = game.Transfers.ContractTurnFactor;
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
         Assert.True(loaded.Game!.Managers[1].HasNewMessage);
         Assert.False(loaded.Game.Managers[0].HasNewMessage);
-        Assert.Equal(factor, loaded.Game.ContractTurnFactor);
+        Assert.Equal(factor, loaded.Game.Transfers.ContractTurnFactor);
         Assert.Equal(saved, SaveGame.Save(loaded.Game));
     }
 }
@@ -142,7 +142,7 @@ public class FirstTurnFactorTests
         {
             var setup = new GameSetup();
             setup.Managers.Add(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 2 });
-            return NewGame.Create(TestGames.CreateDatabase(), setup, seed).ContractTurnFactor;
+            return NewGame.Create(TestGames.CreateDatabase(), setup, seed).Transfers.ContractTurnFactor;
         }
 
         var factors = new[] { 3, 4, 5 }.Select(Factor).ToList();

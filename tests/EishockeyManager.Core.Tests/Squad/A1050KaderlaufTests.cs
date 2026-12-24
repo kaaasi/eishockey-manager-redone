@@ -31,7 +31,7 @@ public class A1050KaderlaufTests
     }
 
     private static PoolSlot SlotOf(GameState game, Player p) =>
-        game.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, p));
+        game.Transfers.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, p));
 
     /// <summary>Anzahl der Würfe aus dem gemeinsamen Strom zwischen zwei Zuständen (höchstens 50).</summary>
     private static int Draws(OriginalRandomState from, OriginalRandomState to)
@@ -69,7 +69,7 @@ public class A1050KaderlaufTests
         game.StartNextSeason();
 
         Assert.DoesNotContain(old, club.Players);
-        Assert.Contains(old, game.RetiredPlayers);
+        Assert.Contains(old, game.Transfers.RetiredPlayers);
         Assert.NotSame(old, slot.Player);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.InRange(slot.Player.Age, 18, 25);
@@ -96,7 +96,7 @@ public class A1050KaderlaufTests
         game.StartNextSeason();
 
         Assert.DoesNotContain(invalid, club.Players);
-        Assert.Contains(invalid, game.RetiredPlayers);
+        Assert.Contains(invalid, game.Transfers.RetiredPlayers);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.InRange(slot.Player.Age, 18, 25);
         Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.Length == 2 && m.Lines[0] == invalid.Name + " ist invalide."
@@ -123,7 +123,7 @@ public class A1050KaderlaufTests
         game.StartNextSeason();
 
         Assert.DoesNotContain(invalid, club.Players);
-        Assert.Contains(invalid, game.RetiredPlayers);
+        Assert.Contains(invalid, game.Transfers.RetiredPlayers);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.InRange(slot.Player.Age, 18, 25);
         Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.SequenceEqual(
@@ -153,7 +153,7 @@ public class A1050KaderlaufTests
         game.StartNextSeason();
 
         Assert.DoesNotContain(old, club.Players);
-        Assert.Contains(old, game.RetiredPlayers);
+        Assert.Contains(old, game.Transfers.RetiredPlayers);
     }
 
     /// <summary>
@@ -171,7 +171,7 @@ public class A1050KaderlaufTests
         var slot = SlotOf(game, p);
 
         var before = game.OriginalRandom.Capture();
-        game.RenewAgedPoolPlayer(slot);
+        game.Transfers.RenewAgedPoolPlayer(slot);
         Assert.Equal(1, Draws(before, game.OriginalRandom.Capture()));
         Assert.Same(p, slot.Player);
         Assert.Contains(p, club.Players);
@@ -187,14 +187,14 @@ public class A1050KaderlaufTests
         var slot = SlotOf(game, p);
 
         var before = game.OriginalRandom.Capture();
-        game.RenewAgedPoolPlayer(slot, turn: 1);
+        game.Transfers.RenewAgedPoolPlayer(slot, turn: 1);
         Assert.Equal(0, Draws(before, game.OriginalRandom.Capture()));
 
         var invalid = Regular(game, club, 1);
         invalid.InjuredGames = PlayerInjuries.Permanent;
         var invalidSlot = SlotOf(game, invalid);
         before = game.OriginalRandom.Capture();
-        game.RenewAgedPoolPlayer(invalidSlot, turn: 0);
+        game.Transfers.RenewAgedPoolPlayer(invalidSlot, turn: 0);
         // ohne random(37, 42): der Datumswurf der Meldung Art 6 (0x4B2F6 über Datei 0x2790B, Wurf 0x4B33E) und die vier Würfe
         // der Neuanlage (Alter, s, Kondition, Technik; Datei 0x2794F–0x279BF)
         Assert.Equal(5, Draws(before, game.OriginalRandom.Capture()));
@@ -252,7 +252,7 @@ public class A1050KaderlaufTests
               {
                 var club = game.Clubs[manager.ClubIndex];
                 var candidates = club.Players.Where(p => !p.OnLoan && p.InjuredGames == 0 && p.Notice == ContractNotice.None
-                                                         && game.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p)))
+                                                         && game.Transfers.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p)))
                     .Take(2).ToList();
                 // Der passive Manager verlängert nicht; sein Kader leert sich über die Jahre (dann ohne Kandidaten).
                 Assert.True(candidates.Count == 2 || manager.ClubIndex == 5, $"Saison {season} Verein {club.Index}");
@@ -274,7 +274,7 @@ public class A1050KaderlaufTests
                 if (slot.Owner == PoolOwner.Taken && manager == game.Managers[0])
                     Assert.True(game.Clubs[game.Managers[1].ClubIndex].Players.Contains(slot.Player) && --youth >= 0, slot.Player.Name);
                 else if (slot.Owner == PoolOwner.Market)
-                    Assert.Contains(game.TransferMarket.Listings, l => l.FromPool && l.Player == slot.Player);
+                    Assert.Contains(game.Transfers.TransferMarket.Listings, l => l.FromPool && l.Player == slot.Player);
                 else
                     Assert.Equal(PoolOwner.Free, slot.Owner);
             }
@@ -285,7 +285,7 @@ public class A1050KaderlaufTests
                     Assert.Null(p.UnsolicitedOffer);
                     Assert.NotEqual(PlayerInjuries.Permanent, p.InjuredGames);
                 });
-            var pool = game.TransferMarket.Pool;
+            var pool = game.Transfers.TransferMarket.Pool;
             Assert.Equal(pool.Count, pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
         }
     }
