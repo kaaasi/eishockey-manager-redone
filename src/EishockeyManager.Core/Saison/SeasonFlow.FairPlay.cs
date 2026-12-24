@@ -17,7 +17,7 @@ namespace EishockeyManager.Core;
 /// 29. April und Saisonstart (im Original schon die neue Liga mit 0 Minuten) ist im Remake nicht erreichbar – der Bildschirm
 /// „Saisonende“ führt direkt in die neue Saison.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>
     /// Fair-Play-Erster der Liga, in der <paramref name="club"/> nächste Saison spielt (am 29. April nach
@@ -25,11 +25,11 @@ public sealed partial class GameState
     /// </summary>
     public int? FairPlayPremiumWinner(SeasonRecord record, int club)
     {
-        if (record.NextLeague(club, Clubs[club].League) is not { } league)
+        if (record.NextLeague(club, _game.Clubs[club].League) is not { } league)
             return null;
         int? first = null;
         foreach (var c in NextLeagueOrder(record, league))
-            if (first is null || Clubs[c].LeaguePenaltyMinutes < Clubs[first.Value].LeaguePenaltyMinutes)
+            if (first is null || _game.Clubs[c].LeaguePenaltyMinutes < _game.Clubs[first.Value].LeaguePenaltyMinutes)
                 first = c;
         return first;
     }
@@ -47,7 +47,7 @@ public sealed partial class GameState
         var slots = NextLeagueSlots(league);
         if (slots.Count > 0)
             return slots;
-        return Clubs
+        return _game.Clubs
             .Where(c => (c.Index < NewGame.SelectableClubs ? record.NextLeague(c.Index, c.League) : c.League) == league)
             .Select(c => c.Index).Order();
     }
@@ -57,7 +57,7 @@ public sealed partial class GameState
     /// am Saisonende berechnet (<see cref="StatisticsModule.SinglePremiumEvents"/> ohne Fair-Play; [ORIGINAL] 0x25E30 je Manager, Datei 0x5576E).
     /// </summary>
     private IReadOnlyList<SeasonEvent> RankingPremiumEvents(Manager manager) =>
-        Statistics.SinglePremiumEvents(manager, Clubs[manager.ClubIndex].League ?? League.Oberliga)
+        _game.Statistics.SinglePremiumEvents(manager, _game.Clubs[manager.ClubIndex].League ?? League.Oberliga)
             .Where(e => e != SeasonEvent.FairPlay).ToList();
 
     /// <summary>

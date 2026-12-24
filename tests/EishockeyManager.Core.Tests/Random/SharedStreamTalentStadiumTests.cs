@@ -110,7 +110,7 @@ public class SharedStreamTalentStadiumTests
     {
         var game = Create(3);
         var order = MatchEngine.DriftOrder(game);
-        Assert.Equal(game.ClubRecordOrder().Where(i => i < NationalTeams.First), order.Take(NewGame.SelectableClubs).Select(c => c.Index));
+        Assert.Equal(game.Seasons.ClubRecordOrder().Where(i => i < NationalTeams.First), order.Take(NewGame.SelectableClubs).Select(c => c.Index));
         Assert.NotEqual(order.Select(c => c.Index).Order(), order.Select(c => c.Index)); // Saat 3: Startmischung ≠ Indexfolge
         Assert.Equal(game.Clubs.Where(c => c.Index <= NationalTeams.Last).Select(c => c.Index).Order(), order.Select(c => c.Index).Order());
 
@@ -172,7 +172,7 @@ public class SharedStreamTalentStadiumTests
         var under = R(sim, 3, 12);
         var age = R(sim, SquadSetup.MinAge, SquadSetup.MaxAge);
 
-        var manager = game.AddManager(new ManagerSetup { Name = "Neu", Head = 1, ClubIndex = 14 });
+        var manager = game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 1, ClubIndex = 14 });
 
         var first = slot.Player;
         Assert.Contains(first, game.Clubs[manager.ClubIndex].Players);

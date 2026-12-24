@@ -12,11 +12,11 @@ internal static class SeasonEndArrange
     /// <summary>Ruft <paramref name="arrange"/> bis zum Ende des Bereichs einmal, am nächsten Saisonende.</summary>
     public static IDisposable Before(Action<GameState> arrange)
     {
-        var scope = new Scope(GameState.SeasonEndObserver);
-        GameState.SeasonEndObserver = (checkpoint, game) =>
+        var scope = new Scope(SeasonModule.SeasonEndObserver);
+        SeasonModule.SeasonEndObserver = (checkpoint, game) =>
         {
             scope.Previous?.Invoke(checkpoint, game);
-            if (checkpoint != GameState.SeasonEndCheckpoint.SquadRun || scope.Done)
+            if (checkpoint != SeasonModule.SeasonEndCheckpoint.SquadRun || scope.Done)
                 return;
             scope.Done = true;
             arrange(game);
@@ -24,15 +24,15 @@ internal static class SeasonEndArrange
         return scope;
     }
 
-    private sealed class Scope(Action<GameState.SeasonEndCheckpoint, GameState>? previous) : IDisposable
+    private sealed class Scope(Action<SeasonModule.SeasonEndCheckpoint, GameState>? previous) : IDisposable
     {
-        public Action<GameState.SeasonEndCheckpoint, GameState>? Previous { get; } = previous;
+        public Action<SeasonModule.SeasonEndCheckpoint, GameState>? Previous { get; } = previous;
 
         public bool Done { get; set; }
 
         public void Dispose()
         {
-            GameState.SeasonEndObserver = Previous;
+            SeasonModule.SeasonEndObserver = Previous;
             Assert.True(Done, "Saisonende nicht erreicht");
         }
     }

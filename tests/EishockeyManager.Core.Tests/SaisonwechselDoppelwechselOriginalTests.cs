@@ -8,8 +8,8 @@ namespace EishockeyManager.Core.Tests;
 /// (Referenz-Repo `original/spielstaende/`, Bilder `file16_…`, `file17_…`; docs/archiv/analyse/re-saisonwechsel.md, „Auswertung D3“).
 /// SV BAYREUTH (Managerverein, 2. Liga, Konto am 29. April unter −666.666,67 DM) wird Erster der 2. Liga und Zweiter der
 /// Aufstiegsrunde Bundesliga/2. Liga (`file16_6`: 1. Düsseldorfer EG, 2. SV Bayreuth, 3. EV Landshut, 4. ECD Sauerland).
-/// Die Regeln des Remakes (<see cref="GameState.InsertForcedRelegation"/>, <see cref="GameState.RelegationExchange"/>,
-/// <see cref="GameState.ResolveDoubleMoves"/>) werden auf diese Gruppen angewandt und mit den Ligen in FILE17 verglichen.
+/// Die Regeln des Remakes (<see cref="SeasonModule.InsertForcedRelegation"/>, <see cref="SeasonModule.RelegationExchange"/>,
+/// <see cref="SeasonModule.ResolveDoubleMoves"/>) werden auf diese Gruppen angewandt und mit den Ligen in FILE17 verglichen.
 /// </summary>
 public class SaisonwechselDoppelwechselOriginalTests
 {
@@ -38,15 +38,15 @@ public class SaisonwechselDoppelwechselOriginalTests
     {
         static int Level(int c) => c / Liga;
         var lower = lowerGroup.ToArray();
-        GameState.InsertForcedRelegation(lower, 0, forced, c => Level(c) == 1);
+        SeasonModule.InsertForcedRelegation(lower, 0, forced, c => Level(c) == 1);
         var record = new SeasonRecord { Season = 0, FinalTables = new Dictionary<League, IReadOnlyList<int>>() };
-        var (up1, down1) = GameState.RelegationExchange(upperGroup, c => Level(c) == 0);
-        var (up2, down2) = GameState.RelegationExchange(lower, c => Level(c) == 1);
+        var (up1, down1) = SeasonModule.RelegationExchange(upperGroup, c => Level(c) == 0);
+        var (up2, down2) = SeasonModule.RelegationExchange(lower, c => Level(c) == 1);
         record.PromotedInto[League.Bundesliga].AddRange(up1);
         record.RelegatedInto[League.ZweiteLiga].AddRange(down1);
         record.PromotedInto[League.ZweiteLiga].AddRange(up2);
         record.RelegatedInto[League.Oberliga].AddRange(down2);
-        GameState.ResolveDoubleMoves(record, upperGroup, c => Level(c) == 0);
+        SeasonModule.ResolveDoubleMoves(record, upperGroup, c => Level(c) == 0);
         var moves = Enum.GetValues<League>().SelectMany(l => record.PromotedInto[l].Concat(record.RelegatedInto[l])).ToList();
         Assert.Equal(moves.Count, moves.Distinct().Count());
         return Enumerable.Range(0, 3 * Liga).Select(c => record.NextLeague(c, (League)Level(c)) is { } l ? (int)l : -1).ToArray();

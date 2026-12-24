@@ -186,7 +186,7 @@ public class NationalTeamWorldOnlyScreenTests
         Assert.Equal(played.Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals)),
             screen.Rows.Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals)));
 
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 50, "Saisonende nicht erreicht");
             game.Continue();

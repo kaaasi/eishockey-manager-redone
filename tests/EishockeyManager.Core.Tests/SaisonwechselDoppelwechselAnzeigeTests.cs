@@ -34,14 +34,14 @@ public class SaisonwechselDoppelwechselAnzeigeTests
         };
         int[] upper = [Deg, Bayreuth, Landshut, Sauerland];   // file16_6
         int[] lower = [Riessersee, Wolfsburg, Landsberg, Memmingen];
-        GameState.InsertForcedRelegation(lower, 0, Bayreuth, c => Level(c) == League.ZweiteLiga);
-        var (up1, down1) = GameState.RelegationExchange(upper, c => Level(c) == League.Bundesliga);
-        var (up2, down2) = GameState.RelegationExchange(lower, c => Level(c) == League.ZweiteLiga);
+        SeasonModule.InsertForcedRelegation(lower, 0, Bayreuth, c => Level(c) == League.ZweiteLiga);
+        var (up1, down1) = SeasonModule.RelegationExchange(upper, c => Level(c) == League.Bundesliga);
+        var (up2, down2) = SeasonModule.RelegationExchange(lower, c => Level(c) == League.ZweiteLiga);
         record.PromotedInto[League.Bundesliga].AddRange(up1);
         record.RelegatedInto[League.ZweiteLiga].AddRange(down1);
         record.PromotedInto[League.ZweiteLiga].AddRange(up2);
         record.RelegatedInto[League.Oberliga].AddRange(down2);
-        GameState.ResolveDoubleMoves(record, upper, c => Level(c) == League.Bundesliga);
+        SeasonModule.ResolveDoubleMoves(record, upper, c => Level(c) == League.Bundesliga);
         if (withManagerEvent)
             record.Managers.Add(new ManagerSeasonResult(0, Bayreuth, League.ZweiteLiga, 1, 200_000, [SeasonEvent.ForcedRelegation, SeasonEvent.TopScorer]));
         return record;
@@ -66,9 +66,9 @@ public class SaisonwechselDoppelwechselAnzeigeTests
     {
         // Vorher: Spalte „Zweite Liga“ ohne roten Eintrag (Landshut nur in der Oberliga-Liste).
         var record = D3Record();
-        Assert.Equal([Riessersee], GameState.ShownRelegatedInto(record, League.ZweiteLiga));
-        Assert.Equal([Landshut, Memmingen], GameState.ShownRelegatedInto(record, League.Oberliga));
-        Assert.Empty(GameState.ShownRelegatedInto(record, League.Bundesliga));
+        Assert.Equal([Riessersee], SeasonModule.ShownRelegatedInto(record, League.ZweiteLiga));
+        Assert.Equal([Landshut, Memmingen], SeasonModule.ShownRelegatedInto(record, League.Oberliga));
+        Assert.Empty(SeasonModule.ShownRelegatedInto(record, League.Bundesliga));
         // Daten bleiben: Riessersee steigt auf, Landshut geht in die Oberliga.
         Assert.Equal(League.ZweiteLiga, record.NextLeague(Riessersee, League.Oberliga));
         Assert.Equal(League.Oberliga, record.NextLeague(Landshut, League.Bundesliga));
@@ -109,7 +109,7 @@ public class SaisonwechselDoppelwechselAnzeigeTests
     {
         // [APPROX] Paarindex ohne Ereignis unbekannt: angehängt – bei einem Paar je Gruppe dasselbe Ergebnis.
         var record = D3Record(withManagerEvent: false);
-        Assert.Equal([Riessersee], GameState.ShownRelegatedInto(record, League.ZweiteLiga));
+        Assert.Equal([Riessersee], SeasonModule.ShownRelegatedInto(record, League.ZweiteLiga));
         Assert.Equal(Riessersee, LeagueTable.SuccessorOrder(record, League.ZweiteLiga, Members(record, League.ZweiteLiga))[0]);
     }
 
@@ -132,8 +132,8 @@ public class SaisonwechselDoppelwechselAnzeigeTests
         record.RelegatedInto[League.Oberliga].Add(23);
         foreach (var league in Enum.GetValues<League>())
         {
-            Assert.Equal(record.RelegatedInto[league], GameState.ShownRelegatedInto(record, league));
-            Assert.Equal(record.RelegatedInto[league], GameState.FirstExchangeRelegatedInto(record, league));
+            Assert.Equal(record.RelegatedInto[league], SeasonModule.ShownRelegatedInto(record, league));
+            Assert.Equal(record.RelegatedInto[league], SeasonModule.FirstExchangeRelegatedInto(record, league));
         }
     }
 }

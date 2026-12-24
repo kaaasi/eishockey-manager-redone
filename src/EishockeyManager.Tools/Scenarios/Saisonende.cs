@@ -22,9 +22,9 @@ internal static class SaisonendeScenarios
         d.Move(0, 239); d.Save("01_ereignisse");
 
         var menu = new MainMenuScreen(d.Host);
-        foreach (var m in game.ActiveManagers)
+        foreach (var m in game.Seasons.ActiveManagers)
             game.Clubs[m.ClubIndex].Players.Last(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 1;
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         d.Host.Show(ContractsScreen.ForSeasonEnd(d.Host, () => menu));
         d.Move(0, 239); d.Save("02_verhandlung_file46_3");
     }

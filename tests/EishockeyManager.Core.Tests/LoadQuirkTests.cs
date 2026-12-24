@@ -77,7 +77,7 @@ public class LoadQuirkTests
                     Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
             }
             TestSeason.PlayRegularSeason(game);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -85,7 +85,7 @@ public class LoadQuirkTests
                 game.Continue();
             }
             Assert.Equal(SeasonCalendar.SeasonEnd + (season == 0 ? 1 : 0), game.Finances.FinanceDay);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(0, game.LoadCounterOffset);
         }
         Assert.Equal(1997, game.Season);
@@ -112,7 +112,7 @@ public class LoadQuirkTests
         Assert.NotEmpty(listed);
         foreach (var p in listed)
             p.Strain = 99;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)

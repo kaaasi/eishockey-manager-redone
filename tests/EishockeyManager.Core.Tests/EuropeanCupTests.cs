@@ -42,7 +42,7 @@ public class EuropeanCupTests
     private static List<SeasonStep> PlayToSeasonEnd(GameState game, Action<GameState>? beforeEachStep = null)
     {
         var steps = new List<SeasonStep>();
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
@@ -61,11 +61,11 @@ public class EuropeanCupTests
         var stops = 0;
         PlayToSeasonEnd(game, g =>
         {
-            if (g.Phase == SeasonPhase.Running && g.MatchOn(g.CurrentDay, 2) is { Competition: Competition.EuropeanCup })
+            if (g.Seasons.Phase == SeasonPhase.Running && g.Seasons.MatchOn(g.CurrentDay, 2) is { Competition: Competition.EuropeanCup })
                 stops++;
         });
         Assert.True(stops >= 6, $"Deutscher Meister hat nur {stops} Europapokaltermine erreicht (Gruppenphase: sechs)");
-        Assert.True(game.History[^1].Titles.ContainsKey(Title.EuropeanCupWinner), "Kein Europacupsieger am Saisonende");
+        Assert.True(game.Seasons.History[^1].Titles.ContainsKey(Title.EuropeanCupWinner), "Kein Europacupsieger am Saisonende");
     }
 
     [Theory]
@@ -148,7 +148,7 @@ public class EuropeanCupTests
             Assert.Equal(12, final.Results.Count);
             Assert.Equal(days.Skip(6).SelectMany(d => new[] { d, d }), final.Results.Select(r => r.Day));
             Assert.Equal(final.Table(game.Clubs)[0].Club.Index, cup.Winner);
-            Assert.Equal(cup.Winner, game.History[^1].Titles[Title.EuropeanCupWinner]);
+            Assert.Equal(cup.Winner, game.Seasons.History[^1].Titles[Title.EuropeanCupWinner]);
 
             // Meisterfoto nur für einen deutschen Sieger
             var trophies = steps.OfType<TrophyStep>().Where(t => t.Title == Title.EuropeanCupWinner).ToList();
@@ -174,7 +174,7 @@ public class EuropeanCupTests
         var stops = new List<int>();
         PlayToSeasonEnd(game, g =>
         {
-            if (g.Phase == SeasonPhase.Running && SeasonCalendar.Events(g.CurrentDay).HasFlag(DayEvents.EuropeanCup))
+            if (g.Seasons.Phase == SeasonPhase.Running && SeasonCalendar.Events(g.CurrentDay).HasFlag(DayEvents.EuropeanCup))
                 stops.Add(g.CurrentDay);
         });
         var own = game.Cups.EuropeanCup!.Matches.Where(m => m.Involves(EuropeanCup.InitialChampion)).Select(m => m.Day).ToList();
@@ -188,7 +188,7 @@ public class EuropeanCupTests
         var game = Create(4, false, EuropeanCup.InitialChampion);
         Assert.Null(game.Cups.EuropeanCup);
         PlayToSeasonEnd(game);
-        Assert.False(game.History[^1].Titles.ContainsKey(Title.EuropeanCupWinner));
+        Assert.False(game.Seasons.History[^1].Titles.ContainsKey(Title.EuropeanCupWinner));
         Assert.DoesNotContain(game.Cups.CupMatches, m => m.Involves(EuropeanCup.InitialChampion) && SeasonCalendar.Events(m.Day).HasFlag(DayEvents.EuropeanCup));
     }
 
@@ -231,7 +231,7 @@ public class EuropeanCupTests
             long expected = 0;
             var counted = 0;
             var price = 4;
-            while (game.Phase == SeasonPhase.Running)
+            while (game.Seasons.Phase == SeasonPhase.Running)
             {
                 manager.Money = 10_000_000;
                 stadium.TicketPrice = price;
@@ -278,7 +278,7 @@ public class EuropeanCupTests
             Assert.Equal(EuropeanCup.Entrants(game), cup.GermanEntrants);
             Assert.All(cup.GermanEntrants, g => Assert.Contains(g, cup.Draw));
             if (season > 0)
-                Assert.Contains(game.History[^1].Titles[Title.GermanChampion], cup.Draw);
+                Assert.Contains(game.Seasons.History[^1].Titles[Title.GermanChampion], cup.Draw);
 
             var step = 0;
             PlayToSeasonEnd(game, g =>
@@ -292,7 +292,7 @@ public class EuropeanCupTests
             Assert.Equal(24, cup.Groups.Sum(g => g.Results.Count));
             Assert.Equal(12, cup.FinalRound!.Results.Count);
             Assert.All(cup.Matches, m => Assert.Contains(m.Day, SeasonCalendar.DaysOf(DayEvents.EuropeanCup)));
-            Assert.Equal(cup.Winner, game.History[^1].Titles[Title.EuropeanCupWinner]);
+            Assert.Equal(cup.Winner, game.Seasons.History[^1].Titles[Title.EuropeanCupWinner]);
             managerEuropeGames += cup.Matches.Count(m => game.Managers.Any(x => m.Involves(x.ClubIndex)));
 
             var club = passive.ClubIndex;
@@ -302,19 +302,19 @@ public class EuropeanCupTests
 
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Empty(game.Cups.EuropeanCup!.Matches);
                 Assert.Null(game.Cups.EuropeanCup.Winner);
                 Assert.Null(game.Cups.EuropeanCup.FinalRound);
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         Assert.True(managerEuropeGames >= 6, "Manager nie im Europapokal – Probe prüft die Abrechnung nicht");
     }
 
     private static int HomeGames(GameState game, int club) =>
         game.Cups.Results.Count(r => r.Home == club)
-        + game.PlayoffResults.Count(r => r.Home == club)
-        + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
+        + game.Seasons.PlayoffResults.Count(r => r.Home == club)
+        + game.Seasons.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club))
         + game.Cups.CupMatches.Count(m => m.Home == club);
 }

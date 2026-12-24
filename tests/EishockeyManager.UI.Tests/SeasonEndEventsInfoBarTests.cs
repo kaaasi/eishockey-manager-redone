@@ -45,7 +45,7 @@ public class SeasonEndEventsInfoBarTests
         var boosted = false;
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 20000;)
         {
-            if (!boosted && game.Phase == SeasonPhase.ClubSeasonOver
+            if (!boosted && game.Seasons.Phase == SeasonPhase.ClubSeasonOver
                 && game.Clubs[game.Managers[0].ClubIndex].Players.FirstOrDefault(p => p.Role != PlayerRole.Goalkeeper) is { } star)
             {
                 star.Goals += 300;
@@ -55,7 +55,7 @@ public class SeasonEndEventsInfoBarTests
         }
         Assert.True(boosted, "Saisonende ohne ClubSeasonOver erreicht");
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
-        var result = game.History[^1].Managers[0];
+        var result = game.Seasons.History[^1].Managers[0];
         Assert.Equal(result.Manager, game.CurrentManager);
         Assert.True(result.Premium > 0, "Probe ohne Prämie prüft nichts");
         var booked = game.ActiveManager.Money;

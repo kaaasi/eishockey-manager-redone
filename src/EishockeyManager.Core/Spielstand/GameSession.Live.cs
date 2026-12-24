@@ -143,7 +143,7 @@ public sealed class LiveRun : ILiveMatchDriver
                 return true;
             }
             var managers = game.Managers.ToList();
-            var manager = managers.FindIndex(m => game.ActiveManagers.Contains(m) && m.ClubIndex == club.Index);
+            var manager = managers.FindIndex(m => game.Seasons.ActiveManagers.Contains(m) && m.ClubIndex == club.Index);
             if (manager < 0)
                 return null;
             _intervention = (team, club, game.CurrentManager, null);

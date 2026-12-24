@@ -28,7 +28,7 @@ public class NeuerManagerEuropaTests
             Assert.Contains(2, german);
             Assert.DoesNotContain(game.Managers[0].ClubIndex, german);
 
-            var r = game.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 20 }).ClubIndex;
+            var r = game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 20 }).ClubIndex;
 
             Assert.DoesNotContain(r, german);
             Assert.Equal(League.Bundesliga, game.Clubs[r].League);

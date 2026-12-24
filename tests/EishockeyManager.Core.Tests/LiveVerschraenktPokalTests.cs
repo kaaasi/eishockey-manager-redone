@@ -52,7 +52,7 @@ public sealed class LiveVerschraenktPokalTests
             var game = NewGame(seed, 4);
             var driver = new RecordingDriver();
             var managerClubs = game.Managers.Select(m => m.ClubIndex).ToHashSet();
-            for (var guard = 0; guard < 400 && !found && game.Phase is SeasonPhase.Running; guard++)
+            for (var guard = 0; guard < 400 && !found && game.Seasons.Phase is SeasonPhase.Running; guard++)
             {
                 var before = driver.Days.Count;
                 using (MatchEngine.UseLiveDriver(driver))
@@ -83,7 +83,7 @@ public sealed class LiveVerschraenktPokalTests
         var a = NewGame(3, 4);
         var b = NewGame(3, 4);
         var driver = new RecordingDriver();
-        for (var guard = 0; a.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; a.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             a.Continue();

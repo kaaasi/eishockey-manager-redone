@@ -14,7 +14,7 @@ namespace EishockeyManager.Core;
 /// </remarks>
 /// <summary>
 /// Platzwahl in der Start-Liga (Aufräumkonzept K13): eine Umsetzung für Spielstart
-/// (<see cref="NewGame.PlaceInStartLeague"/>) und Hinzufügen (<see cref="GameState.DrawStartLeaguePlace"/>).
+/// (<see cref="NewGame.PlaceInStartLeague"/>) und Hinzufügen (<see cref="SeasonModule.DrawStartLeaguePlace"/>).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Spielstart und Hinzufügen laufen in der Spielvorbereitung 0x28165 durch denselben Code, Datei 0x29C3B–0x29CF7 (Beleg
@@ -30,7 +30,7 @@ namespace EishockeyManager.Core;
 /// 32 Einträge → die acht Plätze und Satz 0). Der in <c>re-abweichungen.md</c> K13 vermutete Randfall (Runde 3 bzw. 4: Satz 0 bzw.
 /// hintere Plätze wieder frei) tritt damit nicht ein.</para>
 /// <para>Das Remake zieht Satzplätze: <c>clubAt(r)</c> ist der Verein auf Satz r (Spielstart: Startmischung, sonst
-/// <see cref="GameState.LeagueSlots"/>); die Europapokal-Plätze führt es als Vereinsindizes.</para>
+/// <see cref="SeasonModule.LeagueSlots"/>); die Europapokal-Plätze führt es als Vereinsindizes.</para>
 /// </remarks>
 internal static class StartLeaguePlace
 {
@@ -84,7 +84,7 @@ internal static class StartLeaguePlace
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>
     /// Zielplatz eines fest gewählten Vereins in der Start-Liga des Spiels (Hinzufügen-Modus). [ORIGINAL] Datei 0x29C3B–0x29CF7 wie
@@ -95,13 +95,13 @@ public sealed partial class GameState
     /// <returns>Verein auf dem gezogenen Platz (auch <paramref name="club"/> selbst) oder null, wenn der Verein bleibt.</returns>
     internal int? DrawStartLeaguePlace(int club, IReadOnlySet<int> earlierManagerClubs, RandomSource random)
     {
-        var league = Setup.StartLeague;
-        if (Clubs[club].League is { } own && StartLeaguePlace.Keeps(league, own, RecordOf(club, own)))
+        var league = _game.Setup.StartLeague;
+        if (_game.Clubs[club].League is { } own && StartLeaguePlace.Keeps(league, own, RecordOf(club, own)))
             return null;
         var slots = LeagueSlots(league);
         var first = (int)league * StartLeaguePlace.LeagueSize;
         int ClubAt(int record) => slots[record - first];
-        var europe = Cups.EuropeanCup?.Draw ?? [];
+        var europe = _game.Cups.EuropeanCup?.Draw ?? [];
         var record = StartLeaguePlace.Draw(first, slots.Count, ClubAt, earlierManagerClubs, europe, europe.Count > 0 ? 1 : 0, random);
         return record is { } r ? ClubAt(r) : null;
     }
@@ -117,7 +117,7 @@ public sealed partial class GameState
     /// Tausch der Kennung zweier Vereinsplätze mitten im Spiel. [ORIGINAL] 0x36169(v, r, 0x80), Datei 0x36169–0x3672C: Spieler
     /// (Poolfeld +0x1D, Datei 0x36173–0x361E2) und Manager (Datei 0x361E4–0x3624B) wechseln den Platz, im Vereinssatz nur
     /// Name, Manager, Logo und Farbcode (Datei 0x3628F–0x363F6); danach Sprung ans Ende (Datei 0x364AE–0x364B4).
-    /// <para>Im Remake trägt der Platz den Index: Die beiden <see cref="Club"/>-Objekte tauschen ihren Platz in <see cref="Clubs"/>
+    /// <para>Im Remake trägt der Platz den Index: Die beiden <see cref="Club"/>-Objekte tauschen ihren Platz in <see cref="GameState.Clubs"/>
     /// – damit wandern Name, Logo, Spieler, Aufstellung, Taktik und alle Objektverweise (Markt, Gebote, Leihen, Angebote) –, und
     /// die Felder des Platzes tauschen zurück (<see cref="Club.SwapPlaceFields"/>). Alles, was über den Index läuft (Ergebnisse,
     /// Spielpläne, Satzfolge, Pokale, Titel, Ewige Tabelle, Statistik der Ränge), bleibt am Platz. Poolplätze, Manager und die
@@ -131,22 +131,22 @@ public sealed partial class GameState
     {
         if (v == r)
             return;
-        var clubs = (IList<Club>)Clubs;
+        var clubs = (IList<Club>)_game.Clubs;
         var (a, b) = (clubs[v], clubs[r]);
         Club.SwapPlaceFields(a, b);
         clubs[v] = b;
         clubs[r] = a;
 
-        foreach (var slot in Transfers.TransferMarket.Pool)
+        foreach (var slot in _game.Transfers.TransferMarket.Pool)
             slot.Club = slot.Club == v ? r : slot.Club == r ? v : slot.Club;
-        foreach (var manager in Managers)
+        foreach (var manager in _game.Managers)
             manager.ClubIndex = manager.ClubIndex == v ? r : manager.ClubIndex == r ? v : manager.ClubIndex;
-        foreach (var setup in Setup.Managers.Concat(pending ?? []))
+        foreach (var setup in _game.Setup.Managers.Concat(pending ?? []))
             setup.ClubIndex = setup.ClubIndex == v ? r : setup.ClubIndex == r ? v : setup.ClubIndex;
     }
 
     /// <summary>Ist die Vereinsliste für <see cref="SwapClubPlaces"/> veränderbar (Liste oder Feld)?</summary>
-    private bool ClubsSwappable => Clubs is List<Club> or Club[];
+    private bool ClubsSwappable => _game.Clubs is List<Club> or Club[];
 }
 
 public sealed partial class Club

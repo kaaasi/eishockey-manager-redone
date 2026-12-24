@@ -91,7 +91,7 @@ public class KaderTendenzStartTests
         var moved = false;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 10_000_000);
@@ -100,7 +100,7 @@ public class KaderTendenzStartTests
                 game.Continue();
                 moved |= club.Players.Any(p => start.TryGetValue(p, out var s) && s != p.TrendScore);
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(club.Players, p =>
             {
                 Assert.InRange(p.TrendScore, 30, 68);

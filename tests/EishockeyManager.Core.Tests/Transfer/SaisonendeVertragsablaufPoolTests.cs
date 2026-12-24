@@ -24,7 +24,7 @@ public class SaisonendeVertragsablaufPoolTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -53,7 +53,7 @@ public class SaisonendeVertragsablaufPoolTests
         return (slot, player);
     }
 
-    /// <summary>Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>, Weg des HOK-Vergleichs): Rot vorher Alter 24, neuer Spieler.</summary>
+    /// <summary>Ohne Oberfläche (<see cref="SeasonModule.StartNextSeason"/>, Weg des HOK-Vergleichs): Rot vorher Alter 24, neuer Spieler.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -61,7 +61,7 @@ public class SaisonendeVertragsablaufPoolTests
     public void WithoutScreen_ExpiredOldPlayer_KeepsLostSlot_LikeOriginal(int seed)
     {
         var (game, slot, player) = PlayWithOldExpiring(seed);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Same(player, slot.Player);
         Assert.Equal(43, player.Age);
@@ -99,7 +99,7 @@ public class SaisonendeVertragsablaufPoolTests
                        passiveYears = g.Clubs[g.Managers[1].ClubIndex].Players.ToDictionary(q => q, q => q.ContractYears);
                    }))
                 PlayToSeasonOver(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             Assert.Same(player, slot.Player);
             Assert.Equal((PoolOwner.Taken, 0), (slot.Owner, slot.Manager));
@@ -122,10 +122,10 @@ public class SaisonendeVertragsablaufPoolTests
     public void WithAndWithoutScreen_SameSlotState()
     {
         var (plain, plainSlot, plainPlayer) = PlayWithOldExpiring(1);
-        plain.StartNextSeason();
+        plain.Seasons.StartNextSeason();
 
         var (screen, screenSlot, screenPlayer) = PlayWithOldExpiring(1);
-        screen.StartNextSeasonWithRenewals();
+        screen.Seasons.StartNextSeasonWithRenewals();
         foreach (var m in screen.Managers)
             foreach (var p in screen.Transfers.PendingRenewals(m).ToArray())
                 screen.Transfers.CancelRenewal(m, p);

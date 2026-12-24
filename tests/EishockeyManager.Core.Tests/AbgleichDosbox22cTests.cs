@@ -20,12 +20,12 @@ public class AbgleichDosbox22cTests
     {
         var game = OriginalImport.TryImport(File77(), ClubDatabase.Load(TestGameData.Load()), 1993).Game!;
         game.OnMainMenu(game.ActiveManager, isReturn: false);
-        for (var i = 0; i < 3000 && game.Phase != SeasonPhase.SeasonOver; i++)
+        for (var i = 0; i < 3000 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
         {
             game.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         return game;
     }
 
@@ -33,11 +33,11 @@ public class AbgleichDosbox22cTests
     private static GameState SeasonChangeAcceptingAll()
     {
         var game = PlayToSeasonOver();
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         foreach (var manager in game.Managers)
             foreach (var p in game.Transfers.PendingRenewals(manager).ToArray())
                 Assert.True(game.Transfers.NegotiateRenewal(manager, p, 1, p.MonthlySalary, false, true)?.Outcome.Stays);
-        game.ReturnToFirstActiveManager(); // neue Namen im Pool nach den Verhandlungen (Datei 0x56470)
+        game.Seasons.ReturnToFirstActiveManager(); // neue Namen im Pool nach den Verhandlungen (Datei 0x56470)
         return game;
     }
 
@@ -193,11 +193,11 @@ public class AbgleichDosbox22cTests
         foreach (var s in kept)
             (s.Player.Age, s.Player.Talent) = (SquadRules.CareerEndMin - 1, 5);
 
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         foreach (var manager in game.Managers)
             foreach (var p in game.Transfers.PendingRenewals(manager).ToArray())
                 Assert.True(game.Transfers.NegotiateRenewal(manager, p, 1, p.MonthlySalary, false, true)?.Outcome.Stays);
-        game.ReturnToFirstActiveManager();
+        game.Seasons.ReturnToFirstActiveManager();
 
         var stayed = game.Transfers.TransferMarket.Pool.Where(s => players.TryGetValue(s.Index, out var p) && ReferenceEquals(p, s.Player)).ToList();
         Assert.True(stayed.Count > 0, "kein Platz ohne neuen Spieler");
@@ -241,11 +241,11 @@ public class AbgleichDosbox22cTests
         {
             if (change > 0)
             {
-                for (var day = 0; game.Phase != SeasonPhase.SeasonOver; day++)
+                for (var day = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; day++)
                 {
                     Assert.True(day < 3000, "Saisonende nicht erreicht");
                     SquadKeeper.KeepSquads(game);
-                    if (active && game.Phase == SeasonPhase.Running && bought.All(b => b.Change != change)
+                    if (active && game.Seasons.Phase == SeasonPhase.Running && bought.All(b => b.Change != change)
                         && ClubOf(game, 0).Players.Count < TransferMarket.MaxSquad
                         && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && !l.IsFreeAgent
                             && freeAfterChange.Contains(game.Transfers.TransferMarket.Pool.Single(x => x.Player == l.Player).Index)) is { } listing)
@@ -259,17 +259,17 @@ public class AbgleichDosbox22cTests
                     game.OnMainMenu(game.ActiveManager, isReturn: false);
                 }
             }
-            game.StartNextSeasonWithRenewals();
+            game.Seasons.StartNextSeasonWithRenewals();
             foreach (var m in game.Managers)
                 foreach (var p in game.Transfers.PendingRenewals(m).ToArray())
                     game.Transfers.NegotiateRenewal(m, p, 1, p.MonthlySalary, false, true);
-            game.ReturnToFirstActiveManager();
+            game.Seasons.ReturnToFirstActiveManager();
 
             // A1050: Ein Platz, dessen Spieler im Managerkader die Laufbahn beendet (Ruhestand bei
             // Vertragsende, Sportinvalide), wird mit Besitzer 6 neu angelegt und behält Talent und Verein (Datei 0x27942–0x279D6, A631);
             // 0x5ACA0 benennt nur Plätze um, deren Verein (+0x1D) kein Managerverein ist (TransferMarket.Rename). Rückschaltprobe:
             // der alte Code ist mit diesem Test grün; neuer Code ohne den Filter → rot (Platz 100, Verein 12).
-            Assert.All(game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && !game.IsClubManaged(s.Club)),
+            Assert.All(game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && !game.Seasons.IsClubManaged(s.Club)),
                 s => Assert.Equal(0, s.Player.Talent));
             freeAfterChange = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Index).ToHashSet();
             Assert.DoesNotContain(game.Squads.AllPlayers, p => p.Name.Length == 0);

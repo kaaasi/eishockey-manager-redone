@@ -4,7 +4,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// DEB-Pokal über <see cref="ISeasonCompetition"/>.
-/// Zuvor blieb <see cref="GameState.Competitions"/> leer – über <see cref="GameState.Continue"/>
+/// Zuvor blieb <see cref="SeasonModule.Competitions"/> leer – über <see cref="GameState.Continue"/>
 /// gab es nie ein Pokalspiel, am Saisonende fehlte der DEB-Pokalsieger („Wer weiß...“), obwohl „DEB-Pokal an“ eingestellt war.
 /// </summary>
 public class DebCupTests
@@ -19,7 +19,7 @@ public class DebCupTests
 
     private static void PlayToSeasonEnd(GameState game, Action<GameState>? beforeEachStep = null)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
@@ -40,12 +40,12 @@ public class DebCupTests
         var cupDaysStopped = 0;
         PlayToSeasonEnd(game, g =>
         {
-            if (g.Phase == SeasonPhase.Running && g.MatchOn(g.CurrentDay, club) is { Competition: Competition.DebCup })
+            if (g.Seasons.Phase == SeasonPhase.Running && g.Seasons.MatchOn(g.CurrentDay, club) is { Competition: Competition.DebCup })
                 cupDaysStopped++;
         });
 
         Assert.True(cupDaysStopped >= 2, $"Manager hat nur {cupDaysStopped} Pokaltermine erreicht (jede Runde mindestens zwei Spiele)");
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.True(record.Titles.TryGetValue(Title.CupWinner, out var winner), "Kein DEB-Pokalsieger am Saisonende");
         Assert.NotNull(game.Clubs[winner].League);
     }
@@ -132,7 +132,7 @@ public class DebCupTests
                         cup.Rounds[r].SelectMany(t => new[] { t.First, t.Second }).Order());
             }
             Assert.Equal(cup.Rounds[^1][0].Winner, cup.Winner);
-            Assert.Equal(cup.Winner, game.History[^1].Titles[Title.CupWinner]);
+            Assert.Equal(cup.Winner, game.Seasons.History[^1].Titles[Title.CupWinner]);
         }
         Assert.True(thirdGames > 0, "Kein drittes Spiel – Test prüft nichts");
     }
@@ -147,7 +147,7 @@ public class DebCupTests
             var stops = new List<int>();
             PlayToSeasonEnd(game, g =>
             {
-                if (g.Phase == SeasonPhase.Running && SeasonCalendar.Events(g.CurrentDay).HasFlag(DayEvents.DebCup))
+                if (g.Seasons.Phase == SeasonPhase.Running && SeasonCalendar.Events(g.CurrentDay).HasFlag(DayEvents.DebCup))
                     stops.Add(g.CurrentDay);
             });
             var ownGames = game.Cups.DebCup!.Matches.Where(m => m.Involves(20)).Select(m => m.Day).ToList();
@@ -160,9 +160,9 @@ public class DebCupTests
     {
         var game = Create(4, false, 2);
         Assert.Null(game.Cups.DebCup);
-        Assert.DoesNotContain(game.Competitions, c => c.Kind == Competition.DebCup);
+        Assert.DoesNotContain(game.Seasons.Competitions, c => c.Kind == Competition.DebCup);
         PlayToSeasonEnd(game);
-        Assert.False(game.History[^1].Titles.ContainsKey(Title.CupWinner));
+        Assert.False(game.Seasons.History[^1].Titles.ContainsKey(Title.CupWinner));
     }
 
     /// <summary>Der Pokal hat eine eigene Zufallsquelle: Liga und Nachsaison sind mit und ohne Pokal gleich.</summary>
@@ -254,7 +254,7 @@ public class DebCupTests
 
             var cupSeason = game.Cups.DebCup!;
             Assert.NotNull(cupSeason.Winner);
-            Assert.Equal(cupSeason.Winner, game.History[^1].Titles[Title.CupWinner]);
+            Assert.Equal(cupSeason.Winner, game.Seasons.History[^1].Titles[Title.CupWinner]);
             Assert.All(cupSeason.Participants, c => Assert.NotNull(game.Clubs[c].League));
             Assert.Contains(passive.ClubIndex, cupSeason.Participants);
             Assert.Contains(active.ClubIndex, cupSeason.Participants);
@@ -262,7 +262,7 @@ public class DebCupTests
 
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 // neue Saison: neue Auslosung mit den Ligen nach Auf- und Abstieg, Vorjahr vergessen
                 Assert.Single(game.Cups.DebCup!.Rounds);
                 Assert.Null(game.Cups.DebCup.Winner);
@@ -270,8 +270,8 @@ public class DebCupTests
                 Assert.All(game.Cups.DebCup.Participants, c => Assert.NotNull(game.Clubs[c].League));
             }
         }
-        Assert.Equal(5, game.History.Count);
-        Assert.All(game.History, r => Assert.True(r.Titles.ContainsKey(Title.CupWinner)));
+        Assert.Equal(5, game.Seasons.History.Count);
+        Assert.All(game.Seasons.History, r => Assert.True(r.Titles.ContainsKey(Title.CupWinner)));
         Assert.True(cupHomeGames.Sum() > 0, "Kein Pokal-Heimspiel der Manager – Probe prüft die Abrechnung nicht");
     }
 
@@ -291,7 +291,7 @@ public class DebCupTests
             long expected = 0;
             var counted = 0;
             var price = 4;
-            while (game.Phase == SeasonPhase.Running)
+            while (game.Seasons.Phase == SeasonPhase.Running)
             {
                 manager.Money = 10_000_000;
                 stadium.TicketPrice = price;
@@ -312,8 +312,8 @@ public class DebCupTests
 
     private static List<int> HomeGameDays(GameState game, int club) =>
         game.Cups.Results.Where(r => r.Home == club).Select(r => game.MatchDayDates[r.MatchDay - 1])
-            .Concat(game.PlayoffResults.Where(r => r.Home == club).Select(r => r.Day))
-            .Concat(game.RelegationGroups.SelectMany(g => g.Results).Where(r => r.Home == club).Select(r => -r.MatchDay))
+            .Concat(game.Seasons.PlayoffResults.Where(r => r.Home == club).Select(r => r.Day))
+            .Concat(game.Seasons.RelegationGroups.SelectMany(g => g.Results).Where(r => r.Home == club).Select(r => -r.MatchDay))
             .Concat(game.Cups.DebCup?.Matches.Where(m => m.Home == club).Select(m => m.Day) ?? [])
             .ToList();
 }

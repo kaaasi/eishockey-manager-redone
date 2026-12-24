@@ -78,13 +78,13 @@ public class WeltkugelSatz0PoolTests
         var club = game.Managers[0].ClubIndex;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, $"Saisonende {change + 1} nicht erreicht");
                 game.Continue();
             }
-            Assert.NotEqual(SeasonPhase.GameOver, game.Phase);
-            game.StartNextSeason();
+            Assert.NotEqual(SeasonPhase.GameOver, game.Seasons.Phase);
+            game.Seasons.StartNextSeason();
             var squad = game.Clubs[club].Players;
             Assert.NotEmpty(squad);
             var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToHashSet(ReferenceEqualityComparer.Instance);

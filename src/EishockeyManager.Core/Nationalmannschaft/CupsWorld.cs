@@ -430,9 +430,9 @@ public sealed partial class NationalModule
 
     /// <summary>
     /// Folge der deutschen Vereine ohne Liga: die des importierten Stands, umgeordnet durch die Saisonwechsel danach
-    /// (<see cref="GameState.OutsidePlaces"/>); null ohne Import.
+    /// (<see cref="SeasonModule.OutsidePlaces"/>); null ohne Import.
     /// </summary>
-    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : _game.OutsidePlaces();
+    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : _game.Seasons.OutsidePlaces();
 
     /// <summary>Import: Verein je Ländersatz (<paramref name="clubOf"/> der Sätze 52–63), nur ohne WM.</summary>
     internal void KeepNationSlotOrder(OriginalSaveGame save, int[] clubOf)

@@ -88,7 +88,7 @@ public class SpectatorGateTests
             var income = 0L;
             var (preparedBefore, settledBefore) = game.Matches.GateCounts;
             var active = game.Managers[1];
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, active, extendExpired: true);
@@ -105,7 +105,7 @@ public class SpectatorGateTests
             Assert.All(game.Managers, m => Assert.False(m.Dismissed));
             TestSeason.KeepSquad(game, game.Managers[0]);
             TestSeason.KeepSquad(game, active, extendExpired: true);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);

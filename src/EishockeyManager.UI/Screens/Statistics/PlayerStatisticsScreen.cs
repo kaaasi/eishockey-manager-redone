@@ -93,7 +93,7 @@ public sealed class PlayerStatisticsScreen : Screen
         var rows = new List<Row>();
         if (game.Clubs[game.ActiveManager.ClubIndex].League is not { } league)
             return (rows, false);
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         int[] next = [FirstRow[0], FirstRow[1]];
         int[] shown = [0, 0];
         var last = -1;

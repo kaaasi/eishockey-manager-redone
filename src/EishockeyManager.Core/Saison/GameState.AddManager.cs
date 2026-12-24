@@ -21,16 +21,16 @@ namespace EishockeyManager.Core;
 /// </list>
 /// Das Remake bildet das mit <see cref="AddManager"/> nach; die Bildschirmseite steht in <c>SetupScreen</c>.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>
     /// Kann ein weiterer Manager hinzukommen? [ORIGINAL] Kachel „Neuer“ gesperrt bei DGROUP 0x386 = 4 (Datei 0x45057). Im Modus
     /// „nur Weltkugel“ gibt es die Kachel nicht (Menü des Bundestrainers); die Prüfung sichert den Kern zusätzlich ab.
     /// </summary>
-    public bool CanAddManager => !National.WorldOnly && Managers.Count < GameSetup.MaxManagers;
+    public bool CanAddManager => !_game.National.WorldOnly && _game.Managers.Count < GameSetup.MaxManagers;
 
     /// <summary>Wird der Verein schon von einem Manager geführt?</summary>
-    public bool IsClubManaged(int clubIndex) => Managers.Any(m => m.ClubIndex == clubIndex);
+    public bool IsClubManaged(int clubIndex) => _game.Managers.Any(m => m.ClubIndex == clubIndex);
 
     /// <summary>Wird der Verein von einem nicht entlassenen Manager geführt (<see cref="ActiveManagers"/>)?</summary>
     public bool IsClubActivelyManaged(int clubIndex) => ActiveManagers.Any(m => m.ClubIndex == clubIndex);
@@ -47,7 +47,7 @@ public sealed partial class GameState
         foreach (var league in Enum.GetValues<League>())
             order.AddRange(LeagueSlots(league));
         order.AddRange(OutsidePlaces().Where(c => !order.Contains(c)));
-        order.AddRange(Enumerable.Range(0, Math.Min(NewGame.SelectableClubs, Clubs.Count)).Where(c => !order.Contains(c)));
+        order.AddRange(Enumerable.Range(0, Math.Min(NewGame.SelectableClubs, _game.Clubs.Count)).Where(c => !order.Contains(c)));
         return order.Take(NewGame.SelectableClubs).ToList();
     }
 
@@ -67,13 +67,13 @@ public sealed partial class GameState
     /// <item>Startwerte, Gehälter ([ORIGINAL] nach dem Tausch, Datei 0x29DA4–0x29EF7), Aufstellung, danach die Teamwerte des Platzes
     ///   aus der Aufstellung ([ORIGINAL] 0x952C(m, 0), Datei 0x2A073; <see cref="WriteLineupTeamValues"/>).</item>
     /// <item>Konto <see cref="FinanceRules.StartMoney"/> ([ORIGINAL] Datei 0x29BD5), Werbeangebote ([ORIGINAL] 0x3F833/0x3FB47,
-    ///   Datei 0x2A03B–0x2A061), Trainingsplan; Stadion und Jugend legt <see cref="CreateFinance(Manager)"/> vor den Werbeangeboten an.</item>
+    ///   Datei 0x2A03B–0x2A061), Trainingsplan; Stadion und Jugend legt <see cref="GameState.CreateFinance(Manager)"/> vor den Werbeangeboten an.</item>
     /// </list>
     /// Der neue Manager ist am selben Tag noch am Zug (Hot-Seat: nicht bereit); der Manager am Zug bleibt ([ORIGINAL] Datei
-    /// 0x4575B–0x45761). Alle Prüfungen laufen vor der ersten Änderung; <c>Setup.Managers</c> und <see cref="Managers"/>
+    /// 0x4575B–0x45761). Alle Prüfungen laufen vor der ersten Änderung; <c>Setup.Managers</c> und <see cref="GameState.Managers"/>
     /// bleiben gleich lang.
     /// <para>Zufall (A464): Vereinswahl, Kader, Platztausch und Startwerte ziehen aus dem gemeinsamen
-    /// Strom <see cref="OriginalRandom"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
+    /// Strom <see cref="GameState.OriginalRandom"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
     /// je Kaderplatz Poolindex, 0x42CB1 mit Energie und Tendenz, +0x19, Alter; dann Platztausch; dann je Platz Kondition, Technik,
     /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe (A464): Die
     /// Werbeangebote des Neuen (<see cref="FinanceModule.RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
@@ -93,15 +93,15 @@ public sealed partial class GameState
     public IReadOnlyList<Manager> AddManagers(IReadOnlyList<ManagerSetup> setups)
     {
         ArgumentNullException.ThrowIfNull(setups);
-        var managers = Managers as List<Manager>
+        var managers = _game.Managers as List<Manager>
             ?? throw new InvalidOperationException("Die Managerliste dieses Spielstands ist nicht erweiterbar.");
-        if (National.WorldOnly || Managers.Count + setups.Count > GameSetup.MaxManagers)
+        if (_game.National.WorldOnly || _game.Managers.Count + setups.Count > GameSetup.MaxManagers)
             throw new InvalidOperationException("Kein weiterer Manager möglich.");
-        if (Setup.Managers.Count > Managers.Count)
+        if (_game.Setup.Managers.Count > _game.Managers.Count)
             throw new InvalidOperationException("Spielvorbereitung und Managerliste passen nicht zusammen.");
         if (!ClubsSwappable)
             throw new InvalidOperationException("Die Vereinsliste dieses Spielstands ist nicht veränderbar.");
-        var chosen = new HashSet<int>(Managers.Select(m => m.ClubIndex));
+        var chosen = new HashSet<int>(_game.Managers.Select(m => m.ClubIndex));
         foreach (var setup in setups)
         {
             ArgumentNullException.ThrowIfNull(setup, nameof(setups));
@@ -113,8 +113,8 @@ public sealed partial class GameState
 
         // Ab hier keine Prüfung mehr: Die Spielvorbereitung des Spiels führt die Einträge parallel zu Managers
         // (StartLeagueOf, Kadergröße, Export); ältere Spielstände können dort weniger Einträge haben.
-        while (Setup.Managers.Count < Managers.Count)
-            Setup.Managers.Add(new ManagerSetup { Name = Managers[Setup.Managers.Count].Name, StartLeague = Setup.StartLeague });
+        while (_game.Setup.Managers.Count < _game.Managers.Count)
+            _game.Setup.Managers.Add(new ManagerSetup { Name = _game.Managers[_game.Setup.Managers.Count].Name, StartLeague = _game.Setup.StartLeague });
         var added = new List<Manager>(setups.Count);
         for (var i = 0; i < setups.Count; i++)
         {
@@ -123,20 +123,20 @@ public sealed partial class GameState
             var reserved = pending.Where(s => s.ClubIndex is not null).Select(s => s.ClubIndex!.Value);
             added.Add(Seat(managers, setups[i], reserved, pending));
         }
-        Cups.MarkTableBackupCurrent(); // Sicherung der Tabelle nach dem letzten Spieltag (MatchDayTables.cs)
+        _game.Cups.MarkTableBackupCurrent(); // Sicherung der Tabelle nach dem letzten Spieltag (MatchDayTables.cs)
         return added;
     }
 
     private Manager Seat(List<Manager> managers, ManagerSetup setup, IEnumerable<int> reserved, IReadOnlyList<ManagerSetup> pending)
     {
-        setup.Level = Setup.Level;
-        setup.StartStrength = Setup.StartStrength;
-        var random = OriginalRandom; // A464: gemeinsamer Strom, siehe AddManager
+        setup.Level = _game.Setup.Level;
+        setup.StartStrength = _game.Setup.StartStrength;
+        var random = _game.OriginalRandom; // A464: gemeinsamer Strom, siehe AddManager
         var randomPick = setup.ClubIndex is null;
-        var clubIndex = setup.ClubIndex ?? NewGame.PickRandomClub(Clubs, Setup.StartLeague, setup.StartStrength,
-            Managers.Select(m => m.ClubIndex).Concat(reserved).ToHashSet(), random);
+        var clubIndex = setup.ClubIndex ?? NewGame.PickRandomClub(_game.Clubs, _game.Setup.StartLeague, setup.StartStrength,
+            _game.Managers.Select(m => m.ClubIndex).Concat(reserved).ToHashSet(), random);
         setup.ClubIndex = clubIndex;
-        Setup.AddManager(setup);
+        _game.Setup.AddManager(setup);
 
         var manager = new Manager
         {
@@ -144,11 +144,11 @@ public sealed partial class GameState
             MoneyThirds = FinanceRules.StartMoneyThirds(setup.Level), // [ORIGINAL] Datei 0x29BD5
         };
         managers.Add(manager);
-        MarkHistoryEmpty(managers.Count - 1); // [ORIGINAL] Datei 0x29913–0x29938 (ManagerResidue.cs)
+        _game.MarkHistoryEmpty(managers.Count - 1); // [ORIGINAL] Datei 0x29913–0x29938 (ManagerResidue.cs)
 
-        SeatAddedSquad(Clubs[clubIndex], setup, random);
-        SetWatchMode(Clubs[clubIndex], evict: true, WatchLive); // [ORIGINAL] Datei 0x29C1C vor dem Platztausch
-        Transfers.TransferMarket.RemoveListingsOfAddedClub(this, Clubs[clubIndex]);
+        SeatAddedSquad(_game.Clubs[clubIndex], setup, random);
+        _game.SetWatchMode(_game.Clubs[clubIndex], evict: true, GameState.WatchLive); // [ORIGINAL] Datei 0x29C1C vor dem Platztausch
+        _game.Transfers.TransferMarket.RemoveListingsOfAddedClub(_game, _game.Clubs[clubIndex]);
 
         // [ORIGINAL] Datei 0x29C3B–0x29CF7 nach Kader und Markt, vor den Startwerten. Ausgeschlossen sind nur die Vereine der
         // Manager mit kleinerer Nummer (Datei 0x29C9B–0x29CC3); ein gewählter Verein einer späteren Zeile kann getroffen werden,
@@ -160,13 +160,13 @@ public sealed partial class GameState
                 SwapClubPlaces(clubIndex, partner, pending);
         }
 
-        var club = Clubs[manager.ClubIndex];
+        var club = _game.Clubs[manager.ClubIndex];
         RollAddedStartValues(manager, club, setup, random);
 
-        CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
-        Finances.RenewOffers(manager);
-        Squads.PrepareTraining(manager);
-        Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
+        _game.CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
+        _game.Finances.RenewOffers(manager);
+        _game.Squads.PrepareTraining(manager);
+        _game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();
         club.ReferenceRating = TeamStrength.Rating(club.Lineup);
         WriteLineupTeamValues(club);
@@ -175,17 +175,17 @@ public sealed partial class GameState
 
     /// <summary>
     /// Teamwerte des neuen Managervereins aus seiner Aufstellung. [ORIGINAL] Datei 0x2A067–0x2A078: nach der Aufstellung
-    /// 0x426BC ruft die Managerschleife 0x952C([0xA70E], 0) – dieselbe Rechnung wie <see cref="UpdateManagerTeamValues"/>, nur
+    /// 0x426BC ruft die Managerschleife 0x952C([0xA70E], 0) – dieselbe Rechnung wie <see cref="GameState.UpdateManagerTeamValues"/>, nur
     /// für diesen Manager. Mitten in der Saison stehen am Platz sonst die Teamwerte des verdrängten Vereins (Gegenprobe
     /// DOSBox `runde-19` FILE64 → FILE65: EC HANNOVER auf Satz 4 mit 81/81/79/80/56/51 aus der Aufstellung statt 75/71/71/75/54/47
     /// der EISBÄREN BERLIN; <c>docs/archiv/analyse/abgleich-dosbox.md</c> §6). Auch der Weg der Tage mit Ereignis
-    /// (<see cref="UpdateManagerTeamValues"/>) rechnet hierüber.
+    /// (<see cref="GameState.UpdateManagerTeamValues"/>) rechnet hierüber.
     /// Mit dem Lader (A519) stehen die Teamwerte ab dem Spielstart (Lader Datei 0x439BB), die Rechnung läuft also wie im
     /// Original (Datei 0x2A073, 0x54DAA) auch vor dem ersten Spiel; beim Spielstart ruft sie <c>MatchEngine.StartGame</c>.
     /// [REMAKE] Ohne Teamwerte (nur Spielstände vor Schema 12, <c>MatchEngine.EnsureTeamValues</c>) nichts, um den Zug der
     /// Teamwerte nicht vorzuziehen.
     /// </summary>
-    private void WriteLineupTeamValues(Club club)
+    internal void WriteLineupTeamValues(Club club)
     {
         if (club.TeamValues is null || club.Index >= NationalTeams.First)
             return;
@@ -221,8 +221,8 @@ public sealed partial class GameState
         foreach (var old in club.Players.ToList())
             club.RemovePlayer(old);
 
-        var pool = Transfers.TransferMarket.Pool;
-        var (g, d, f) = SquadSetup.ManagedSquadSize(Setup.StartLeague);
+        var pool = _game.Transfers.TransferMarket.Pool;
+        var (g, d, f) = SquadSetup.ManagedSquadSize(_game.Setup.StartLeague);
         foreach (var (role, count, low, high) in new[]
                  {
                      (PlayerRole.Goalkeeper, g, 1, 20), (PlayerRole.Defender, d, 21, 96), (PlayerRole.Forward, f, 97, 199),
@@ -241,8 +241,8 @@ public sealed partial class GameState
                 HiddenSkills.Roll(p, random);
                 slot.Club = club.Index;
                 p.Age = TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge);
-                if (p.Id == 0 && Squads.NextPlayerId > 1)
-                    Squads.AssignPlayerId(p);
+                if (p.Id == 0 && _game.Squads.NextPlayerId > 1)
+                    _game.Squads.AssignPlayerId(p);
                 PlayerFactory.InsertSlot(club, p, managerSquad: true);
                 p.StartClubCounters();
             }
@@ -258,7 +258,7 @@ public sealed partial class GameState
     {
         // dieselbe Schleife wie beim Spielstart (Datei 0x29DA4–0x29EF7); der erste Wurf ist die
         // Kondition (+0x10), der zweite die Technik (+0x11) – vorher vertauscht.
-        Transfers.RollStartValues(manager, SquadSetup.StartBase(Setup.StartLeague, setup.StartStrength), random);
+        _game.Transfers.RollStartValues(manager, SquadSetup.StartBase(_game.Setup.StartLeague, setup.StartStrength), random);
         club.RenumberPlayers();
         club.Lineup.AutoFill(club.Players);
     }

@@ -38,16 +38,16 @@ public class SquadBoerseSeasonFlowTests : IDisposable
 
         Assert.All(game.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
 
-        for (var guard = 0; (game.History.Count < 1 || d.Host.Current is not MainMenuScreen) && guard < 40000; guard++)
+        for (var guard = 0; (game.Seasons.History.Count < 1 || d.Host.Current is not MainMenuScreen) && guard < 40000; guard++)
         {
             d.Advance();
             Assert.DoesNotContain("Handbuch", d.Host.Current?.GetType().Name ?? "", StringComparison.OrdinalIgnoreCase);
         }
-        Assert.Single(game.History);
+        Assert.Single(game.Seasons.History);
 
         // Die Zähler werden zum Saisonwechsel zurückgesetzt; die Saison steckt deshalb in der Spielerhistorie bzw. ist
         // nach dem Wechsel 0. Geprüft wird, dass die Berechnung über die Saison Ereignisse geliefert hat.
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Contains(record.Managers, r => r.Club == club.Index);
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes);

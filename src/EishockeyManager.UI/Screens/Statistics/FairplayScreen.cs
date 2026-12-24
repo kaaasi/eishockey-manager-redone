@@ -62,7 +62,7 @@ public sealed class FairplayScreen : Screen
         CompetitionWidgets.Left(s, mini, 38, 44, Header, 1);
         if (view.GameOrNull is not { } game)
             return;
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         foreach (var row in Table(game))
         {
             var y = FirstRow + RowPitch * (row.Rank - 1);

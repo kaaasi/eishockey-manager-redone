@@ -15,7 +15,7 @@ public class StatistikenPraemienTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Prämie", Head = 0, ClubIndex = club, StartLeague = NewGame.DatabaseLeague(club) ?? League.Oberliga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 1000);
             game.Managers[0].Money = 10_000_000;
@@ -26,7 +26,7 @@ public class StatistikenPraemienTests
 
     private static void FinishSeason(GameState game)
     {
-        for (var guard = 0; game.Phase == SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000);
             game.Continue();
@@ -60,7 +60,7 @@ public class StatistikenPraemienTests
         var before = game.Finance(game.ActiveManager).Book.Current(FinanceCategory.Praemien);
         FinishSeason(game);
 
-        var result = game.History[^1].Managers.Single();
+        var result = game.Seasons.History[^1].Managers.Single();
         Assert.True(result.Premium >= 2 * FinanceModule.SinglePremium, $"Prämie {result.Premium}");
         Assert.Equal(before + result.Premium, game.Finance(game.ActiveManager).Book.Current(FinanceCategory.Praemien));
     }
@@ -76,7 +76,7 @@ public class StatistikenPraemienTests
         club.LeaguePenaltyMinutes = 0;
         FinishSeason(game);
 
-        var result = game.History[^1].Managers.Single();
+        var result = game.Seasons.History[^1].Managers.Single();
         var single = result.Events.Where(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay).ToList();
         Assert.Equal([SeasonEvent.BestGoalie, SeasonEvent.TopScorer, SeasonEvent.FairPlay], single);
         var others = result.Events.Except(single).ToList();
@@ -105,7 +105,7 @@ public class StatistikenPraemienTests
         club.LeaguePenaltyMinutes = 0;
         FinishSeason(game);
 
-        var events = game.History[^1].Managers.Single().Events;
+        var events = game.Seasons.History[^1].Managers.Single().Events;
         Assert.DoesNotContain(SeasonEvent.BestGoalie, events);
         Assert.DoesNotContain(SeasonEvent.TopScorer, events);
         Assert.Contains(SeasonEvent.FairPlay, events);
@@ -117,7 +117,7 @@ public class StatistikenPraemienTests
         var game = AtClubSeasonOver(5, 3);
         Assert.True(game.Clubs.Sum(c => c.LeaguePenaltyMinutes) > 0);
         FinishSeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.All(game.Clubs, c => Assert.Equal(0, c.LeaguePenaltyMinutes));
     }
 
@@ -143,16 +143,16 @@ public class StatistikenPraemienTests
             // Ranglisten über den Pool – dessen Vereine und Spieler ändern sich nach dem 29. April
             // (Liga, Poolplätze). Erwartet wird deshalb der Stand unmittelbar vor dem Schritt, der das Saisonende bucht.
             var expected = new Dictionary<int, List<SeasonEvent>>();
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = 10_000_000;
-                if (game.Phase == SeasonPhase.ClubSeasonOver && boosted)
+                if (game.Seasons.Phase == SeasonPhase.ClubSeasonOver && boosted)
                     for (var k = 0; k < game.Managers.Count; k++)
                         expected[k] = game.Statistics.SinglePremiumEvents(game.Managers[k], game.Clubs[game.Managers[k].ClubIndex].League!.Value)
                             .Where(e => e != SeasonEvent.FairPlay).ToList();
-                if (game.Phase == SeasonPhase.ClubSeasonOver && !boosted)
+                if (game.Seasons.Phase == SeasonPhase.ClubSeasonOver && !boosted)
                 {
                     // Der aktive Manager macht einen Feldspieler zum Topscorer seiner Liga.
                     boosted = true;
@@ -161,7 +161,7 @@ public class StatistikenPraemienTests
                 }
                 game.Continue();
             }
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             foreach (var result in record.Managers)
             {
                 var manager = game.Managers[result.Manager];
@@ -177,7 +177,7 @@ public class StatistikenPraemienTests
             }
             if (game.Clubs[active.ClubIndex].Players.Count > 0)
                 Assert.Contains(SeasonEvent.TopScorer, record.Managers.Single(r => r.Manager == 1).Events);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(game.Clubs, c => Assert.Equal(0, c.LeaguePenaltyMinutes));
             Assert.All(game.Clubs.SelectMany(c => c.Players), p => Assert.Equal(0, p.Goals));
         }
@@ -188,7 +188,7 @@ public class StatistikenPraemienTests
     {
         if (record.NextLeague(club, game.Clubs[club].League) is not { } league)
             return null;
-        var order = game.NextLeagueSlots(league);
+        var order = game.Seasons.NextLeagueSlots(league);
         Assert.Equal(GameState.ClubsPerLeague, order.Count);
         return order.OrderBy(c => game.Clubs[c].LeaguePenaltyMinutes).First(); // stabil: Satzfolge bei Gleichstand
     }

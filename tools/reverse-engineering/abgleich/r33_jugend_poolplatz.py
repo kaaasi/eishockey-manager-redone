@@ -8,7 +8,7 @@ Original:  The youth at the season end (window "Saisonende" 0x26F20, Datei 0x272
            Datei 0x42E93-0x42EB5, and writes no statistics of the pool place.
 Check:     runs both functions from the bytes of em.exe (tools/reverse-engineering/zufall/cpu.py) on a synthetic pool
            with one free goalie place carrying statistics, and prints which bytes of that place changed.
-Remake:    GameState.JoinScoutedTalent takes the pool player object; Games, Goals, GoalsAgainst and GoalieMinutes stay.
+Remake:    FinanceModule.JoinScoutedTalent takes the pool player object; Games, Goals, GoalsAgainst and GoalieMinutes stay.
 
 Usage: python3 -I r33_jugend_poolplatz.py [--gamedata DIR]
 Exit code 0 when the statistics bytes stay and 0x42CB1 copies them, 1 otherwise.

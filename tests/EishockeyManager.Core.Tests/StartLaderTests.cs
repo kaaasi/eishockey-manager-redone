@@ -126,7 +126,7 @@ public class StartLaderTests
         var game = TestGames.Create(5);
         var target = NonManagedClubs(game, c => c.Index is > 0 and < NationalTeams.First && c.League == League.ZweiteLiga).First();
 
-        game.AddManager(new ManagerSetup { Name = "NEU", Head = 1, ClubIndex = target.Index });
+        game.Seasons.AddManager(new ManagerSetup { Name = "NEU", Head = 1, ClubIndex = target.Index });
 
         var club = game.Clubs[game.Managers[^1].ClubIndex];
         var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(club);

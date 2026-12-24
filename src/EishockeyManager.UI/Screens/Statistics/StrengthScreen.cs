@@ -70,7 +70,7 @@ public sealed class StrengthScreen : Screen
         // [ORIGINAL] Ausgangsfolge = Satzfolge der Liga (DGROUP 0x7C0 + Liga ff.) bzw. der Länder (Sätze 52–63 in WM-Folge),
         // dann Tauschsortierung (Datei 0x51429–0x515A1).
         var clubs = _league is { } league
-            ? game.LeagueSlots(league).Select(i => game.Clubs[i])
+            ? game.Seasons.LeagueSlots(league).Select(i => game.Clubs[i])
             : (game.Cups.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
                 .Where(i => i < game.Clubs.Count).Select(i => game.Clubs[i]);
         return StrengthTable.Compute(game, clubs, View, exchangeSort: true);

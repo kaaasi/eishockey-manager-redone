@@ -211,7 +211,7 @@ public sealed class MatchDayScreen : Screen
         _current = null;
         if (Steps.OfType<SeasonEndStep>().Any())
             Host.Show(new SeasonEndScreen(Host, _menu));
-        else if (Game.IsGameOver)
+        else if (Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
             Host.Show(_menu);

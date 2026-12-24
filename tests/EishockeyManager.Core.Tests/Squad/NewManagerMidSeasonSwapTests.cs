@@ -38,7 +38,7 @@ public class NewManagerMidSeasonSwapTests(ITestOutputHelper output)
         for (var seed = 1; seed <= 400 && game is null; seed++)
         {
             var g = HokCompare.Import(before, database, seed);
-            if (g.AddManager(new ManagerSetup { Name = "Spieler2", Head = 1, ClubIndex = hannover }).ClubIndex == eisbaeren)
+            if (g.Seasons.AddManager(new ManagerSetup { Name = "Spieler2", Head = 1, ClubIndex = hannover }).ClubIndex == eisbaeren)
                 game = g;
         }
         Assert.NotNull(game);

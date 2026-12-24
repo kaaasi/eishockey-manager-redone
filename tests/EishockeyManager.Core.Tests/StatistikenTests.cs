@@ -179,7 +179,7 @@ public class StatistikenTests
     {
         var game = NewGame1();
         // Indexfolge = Satzfolge der Liga: Satzplatz k statt Vereinsindex k.
-        var slot = game.LeagueSlots(League.Bundesliga);
+        var slot = game.Seasons.LeagueSlots(League.Bundesliga);
         for (var k = 0; k < slot.Count; k++)
             game.Clubs[slot[k]].LeaguePenaltyMinutes = 100 + k;
         game.Clubs[slot[7]].LeaguePenaltyMinutes = 20;

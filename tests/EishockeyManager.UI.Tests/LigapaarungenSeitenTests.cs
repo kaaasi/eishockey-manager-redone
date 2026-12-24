@@ -44,7 +44,7 @@ public class LigapaarungenSeitenTests
     /// <summary>Zeitleiste bis zum Ende der Hauptrunde (wie TestSeason.PlayRegularSeason der Core-Tests).</summary>
     private static void PlayRegularSeason(GameState game)
     {
-        while (!game.RegularSeasonOver && game.Phase == SeasonPhase.Running)
+        while (!game.RegularSeasonOver && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
     }
 
@@ -52,7 +52,7 @@ public class LigapaarungenSeitenTests
     private static void PassPlayoffDates(GameState game, int count)
     {
         var day = SeasonCalendar.DaysOf(DayEvents.Playoffs)[count - 1];
-        while (game.CurrentDay <= day && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay <= day && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
     }
 
@@ -224,12 +224,12 @@ public class LigapaarungenSeitenTests
     {
         var game = Synthetic();
         PlayRegularSeason(game);
-        var playoffs = Assert.IsType<Playoffs>(game.Playoffs);
+        var playoffs = Assert.IsType<Playoffs>(game.Seasons.Playoffs);
         var start = PlayoffOverview.Of(game)!;
         Assert.Equal(playoffs.Rounds[0].Select(s => (s.HomeClub, s.AwayClub)), start.Sections[0].Rows.Select(r => (r.Left, r.Right)));
 
         var last = SeasonCalendar.DaysOf(DayEvents.Playoffs)[^1];
-        while (game.CurrentDay <= last && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay <= last && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
         var before = StateFingerprint.Of(game);
         var end = PlayoffOverview.Of(game)!;
@@ -250,7 +250,7 @@ public class LigapaarungenSeitenTests
         // der Saat.
         var game = Synthetic(2);
         PlayRegularSeason(game);
-        var group = game.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);
+        var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);
         var page = PromotionRoundPage.Of(game, group);
         Assert.Equal(6, page.Pairings.Count);
         for (var i = 0; i < 6; i++)
@@ -274,7 +274,7 @@ public class LigapaarungenSeitenTests
         Assert.Same(screen, host.Current);
 
         var last = SeasonCalendar.DaysOf(DayEvents.Playoffs)[^1];
-        while (game.CurrentDay <= last && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay <= last && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
         Assert.True(group.IsFinished);
         page = PromotionRoundPage.Of(game, group);

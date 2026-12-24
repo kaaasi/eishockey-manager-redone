@@ -18,18 +18,18 @@ public class ClubRecordsSeasonTests
         var game = TestGames.Create(seed: seed);
         Assert.True(game.Setup.DebCup);
         var cupMatches = 0;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
                 manager.Money = Math.Max(manager.Money, 10_000_000);
-            if (game.Phase == SeasonPhase.Running && game.MatchOn(game.CurrentDay, game.ActiveManager.ClubIndex) is { Competition: Competition.DebCup })
+            if (game.Seasons.Phase == SeasonPhase.Running && game.Seasons.MatchOn(game.CurrentDay, game.ActiveManager.ClubIndex) is { Competition: Competition.DebCup })
                 cupMatches++;
             game.Continue();
         }
         Assert.True(cupMatches > 0, "kein Pokalspiel gespielt");
         Assert.NotEmpty(game.Cups.Results);
-        var titles = game.History[^1].Titles;
+        var titles = game.Seasons.History[^1].Titles;
         Assert.True(titles.ContainsKey(Title.CupWinner), "DEB-Pokal nicht zu Ende gespielt");
         Assert.True(titles.ContainsKey(Title.GermanChampion), "Play-offs nicht zu Ende gespielt");
 

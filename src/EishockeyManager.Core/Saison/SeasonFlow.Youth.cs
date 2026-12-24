@@ -14,7 +14,7 @@ namespace EishockeyManager.Core;
 /// <para>[ORIGINAL] Im Modus „nur Weltkugel“ (DGROUP 0xD0B9 = 1) läuft die Managerschleife von 0x26F20 nie (Datei
 /// 0x26F2F–0x26F4C, 0x26FAD → 0x279F1): keine Jugend. <see cref="FinishSeason"/> überspringt dort alle Manager.</para>
 /// </summary>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>
     /// Nur aus Spielständen vor Schema 50, gespeichert auf dem Bildschirm „Saisonende“: Jugendwechsel und Jugend am Saisonende
@@ -26,20 +26,20 @@ public sealed partial class GameState
     /// <summary>[ORIGINAL] Saisonwechsel der Jugendteams aller Manager am 29. April (0x3A13B, Datei 0x55889; ohne Zufall).</summary>
     private void SeasonEndYouthTeams()
     {
-        foreach (var manager in Managers)
-            Finances.YouthSeasonChange(manager);
+        foreach (var manager in _game.Managers)
+            _game.Finances.YouthSeasonChange(manager);
     }
 
     /// <summary>
     /// Jugend am Saisonende eines Managers im Fenster „Saisonende“ (<see cref="FinanceModule.JoinSeasonEndYouth(Manager, int)"/>, Jahr des 29.
-    /// April = <see cref="Season"/> + 1) und je Neuzugang ein <see cref="SeasonEvent.YouthJoined"/> (Symbol 9).
+    /// April = <see cref="GameState.Season"/> + 1) und je Neuzugang ein <see cref="SeasonEvent.YouthJoined"/> (Symbol 9).
     /// </summary>
     private IEnumerable<SeasonEvent> SeasonEndYouthEvents(Manager manager) =>
-        Finances.JoinSeasonEndYouth(manager, Season + 1).Select(_ => SeasonEvent.YouthJoined).ToList();
+        _game.Finances.JoinSeasonEndYouth(manager, _game.Season + 1).Select(_ => SeasonEvent.YouthJoined).ToList();
 
     /// <summary>
     /// [REMAKE] Spielstand vor Schema 50 vom Bildschirm „Saisonende“: Jugendwechsel und Jugend wie bis dahin beim Saisonwechsel,
-    /// ohne Ereignissymbol (das Fenster ist schon gezeigt). <see cref="Season"/> ist hier noch die alte Saison.
+    /// ohne Ereignissymbol (das Fenster ist schon gezeigt). <see cref="GameState.Season"/> ist hier noch die alte Saison.
     /// </summary>
     private void CatchUpSeasonEndYouth()
     {
@@ -47,8 +47,8 @@ public sealed partial class GameState
             return;
         _seasonEndYouthPending = false;
         SeasonEndYouthTeams();
-        if (!National.WorldOnly)
-            Finances.JoinSeasonEndYouth(Season + 1);
+        if (!_game.National.WorldOnly)
+            _game.Finances.JoinSeasonEndYouth(_game.Season + 1);
     }
 
     // (A384, A670): Jugendteams eines Tages nach den Managermenüs.
@@ -74,7 +74,7 @@ public sealed partial class GameState
 
     private void YouthAfterMenus(int day, bool alreadyDone)
     {
-        if (!National.WorldOnly && !alreadyDone)
-            Finances.DailyYouth(day);
+        if (!_game.National.WorldOnly && !alreadyDone)
+            _game.Finances.DailyYouth(day);
     }
 }

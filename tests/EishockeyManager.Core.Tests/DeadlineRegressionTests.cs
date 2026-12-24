@@ -13,7 +13,7 @@ public class DeadlineRegressionTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         LifecycleRegressionTests.FinishSeason(game);
         var request = game.Finances.RequestLoan(0, 1, 10_000)!;
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         while (game.Day < 3)
             game.Continue();
         Assert.True(request.IsQuestion);
@@ -42,7 +42,7 @@ public class DeadlineRegressionTests
         Assert.Equal(231, game.Day);
         var request = game.Finances.RequestLoan(0, 1, 10_000)!;
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.True(request.IsQuestion); // Ein Tag alt, noch nicht pauschal löschen.
         for (var guard = 0; game.Day < 28; guard++)
         {

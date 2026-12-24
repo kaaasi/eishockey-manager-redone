@@ -374,7 +374,7 @@ public class TransferOriginalVertragTests
             var rng = OriginalRandom.FromSeed(3);
             for (var season = 0; season < 4; season++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 500);
                     // keine Entlassung – die Probe prüft Sperren und Wiederholbarkeit, nicht das
@@ -400,10 +400,10 @@ public class TransferOriginalVertragTests
                         Assert.InRange(pl.NegotiationLock, 0, 18);
                     Assert.All(game.Transfers.TransferMarket.Listings, l => Assert.Equal(0, l.RejectedBy & ~0x81));
                 }
-                Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+                Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
                 log.Add($"S{season}:{manager.Money}:{game.Clubs[manager.ClubIndex].Players.Count}");
                 Assert.NotEmpty(SaveGame.Save(game));
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
             }
             Assert.Contains(log, l => active ? l.Contains("NotInterested") || l.Contains("TooLong") : l.StartsWith('S'));
             return string.Join("|", log);

@@ -300,7 +300,7 @@ public class RechtsklickImSpielTests
         Assert.True(PlaceGoalieInLineTwo(club), "Torhüter nicht in Reihe 2 zu stellen");
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
@@ -315,7 +315,7 @@ public class RechtsklickImSpielTests
             }
             var loaded = SaveGame.Load(SaveGame.Save(game)).Game!.Clubs[club.Index];
             Assert.Equal(club.Players.Select(club.Lineup.PositionOf), loaded.Players.Select(loaded.Lineup.PositionOf));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 

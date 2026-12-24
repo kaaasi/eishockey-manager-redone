@@ -41,14 +41,14 @@ public class SaisonwechselKontoTests
             TestSeason.PlayMatchDay(game);
             ForceBottom(game, league, last, secondLast);
         }
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = money;
             game.Continue();
         }
-        return game.History[^1];
+        return game.Seasons.History[^1];
     }
 
     private static int Other(GameState game, League league, params int[] except) =>
@@ -60,8 +60,8 @@ public class SaisonwechselKontoTests
         var game = Create(seed: 41, 30);
         var record = PlaySeason(game, League.Oberliga, 30, Other(game, League.Oberliga, 30), money: 2_000_000);
 
-        Assert.True(GameState.KeptInOberliga(record, 30));
-        Assert.Equal(GameState.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
+        Assert.True(SeasonModule.KeptInOberliga(record, 30));
+        Assert.Equal(SeasonModule.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
     }
 
     [Fact]
@@ -70,8 +70,8 @@ public class SaisonwechselKontoTests
         var game = Create(seed: 43, 30);
         var record = PlaySeason(game, League.Oberliga, Other(game, League.Oberliga, 30), 30, money: -500_000);
 
-        Assert.True(GameState.KeptInOberliga(record, 30));
-        Assert.Equal(GameState.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
+        Assert.True(SeasonModule.KeptInOberliga(record, 30));
+        Assert.Equal(SeasonModule.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
     }
 
     [Theory]
@@ -85,7 +85,7 @@ public class SaisonwechselKontoTests
         var record = PlaySeason(game, League.ZweiteLiga, 20, Other(game, League.ZweiteLiga, 20), money);
 
         Assert.Equal(20, record.FinalTables[League.ZweiteLiga][^1]);
-        Assert.False(GameState.KeptInOberliga(record, 20));
+        Assert.False(SeasonModule.KeptInOberliga(record, 20));
         Assert.Equal(money + record.Managers[0].Premium, game.Managers[0].Money);
     }
 }

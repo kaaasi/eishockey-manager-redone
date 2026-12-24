@@ -272,7 +272,7 @@ public static class TransferPoolRules
     /// Ersatzverein für die Grundstärken, wenn der Poolverein ein Team mit Manager ist. [ORIGINAL] Datei 0x496BA–0x496EB:
     /// random(0x7C6[2l], 0x7C7[2l]) (0 … 11, 12 … 23, 24 … 35) zieht einen Vereinssatz der Liga l = <see cref="StandInLeague"/>, bis
     /// ein Verein ohne Manager getroffen ist. Der Poolverein (+0x1D) bleibt. Der Satz ist im Remake die Stelle in der Satzfolge
-    /// der Liga (<see cref="GameState.LeagueSlots"/>).
+    /// der Liga (<see cref="SeasonModule.LeagueSlots"/>).
     /// </summary>
     /// <param name="slots">Vereine der Liga in Satzfolge.</param>
     public static int StandIn(int club, League league, IReadOnlyList<int> slots, Func<int, bool> managed, RandomSource random)

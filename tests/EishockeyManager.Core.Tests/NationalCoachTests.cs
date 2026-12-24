@@ -33,7 +33,7 @@ public class NationalCoachTests
 
     private static void PlayToSeasonEnd(GameState game, Action<GameState>? beforeWorldCup = null)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             // Wie in WorldCupTests: Der Verein des Managers soll über mehrere Saisons nicht in die Entlassung laufen.
@@ -236,7 +236,7 @@ public class NationalCoachTests
         {
             var game = Create(seed, 30);
             var germany = game.Clubs[NationalTeams.Germany];
-            while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Phase == SeasonPhase.Running)
+            while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Seasons.Phase == SeasonPhase.Running)
                 game.Continue();
             var defense = StrengthTable.Compute(game, [germany], StrengthView.Abwehr)[0];
             var attack = StrengthTable.Compute(game, [germany], StrengthView.Sturm)[0];
@@ -252,7 +252,7 @@ public class NationalCoachTests
     {
         var game = Create(2, 30);
         Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), game.National.NationalRatings(NationalTeams.Germany));
-        while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
         var (cd, td, ca, ta) = game.National.NationalRatings(NationalTeams.Germany);
         // Die ausgewürfelten Werte sind die Vereinsfelder 0x18–0x1B des Landes (vorher:
@@ -281,7 +281,7 @@ public class NationalCoachTests
         Assert.Equal(order1.Take(6), cup.Groups[0].Teams);
         Assert.Equal(order1.Skip(6), cup.Groups[1].Teams);
         PlayToSeasonEnd(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var order2 = cup.Order.ToList();
         Assert.Equal(order2.Take(6), game.Cups.WorldCup!.Groups[0].Teams);
         Assert.NotEqual(order1, order2);
@@ -338,7 +338,7 @@ public class NationalCoachTests
             Assert.Equal(expectedBudget, game.National.NationalBudget);
             if (season == 4)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Null(game.National.NationalCoach);
             Assert.Equal(0, game.Finance(manager).Book.Current(FinanceCategory.Freundschaftsspiele));
         }

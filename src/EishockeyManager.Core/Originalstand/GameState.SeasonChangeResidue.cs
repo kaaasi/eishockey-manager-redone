@@ -47,7 +47,7 @@ public sealed partial class GameState
         }
     }
 
-    private void ClearSeasonChangeResidue()
+    internal void ClearSeasonChangeResidue()
     {
         if (_groupResidue is not null)
             _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")].AsSpan(0x60, 32).Fill(0xFF);

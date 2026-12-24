@@ -26,7 +26,7 @@ public class SeasonEndEventsAccountTests
     {
         // Die Probe braucht beide Manager mit Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nur bei 1, 2 und 7).
         var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 2);
-        var records = game.History[^1].Managers;
+        var records = game.Seasons.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
 
@@ -48,7 +48,7 @@ public class SeasonEndEventsAccountTests
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 2);
         Assert.NotNull(game.National.NationalCoach);
         Assert.False(game.National.NationalCoachMenu);
-        var result = game.History[^1].Managers[0];
+        var result = game.Seasons.History[^1].Managers[0];
         Assert.Equal(result.Manager, game.CurrentManager);
         Assert.Equal(game.National.NationalCoach!.Manager, game.CurrentManager);
         Assert.True(result.Premium > 0, "Probe ohne Prämie prüft nichts");
@@ -73,7 +73,7 @@ public class SeasonEndEventsAccountTests
         d.Frame();
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 40000;)
         {
-            if (nationalCoach && game.National.NationalCoach is null && game.Phase == SeasonPhase.Running)
+            if (nationalCoach && game.National.NationalCoach is null && game.Seasons.Phase == SeasonPhase.Running)
                 game.National.AppointNationalCoach(game.Managers[0]);
             SquadKeeper.KeepSquads(game);
             foreach (var m in game.Managers)

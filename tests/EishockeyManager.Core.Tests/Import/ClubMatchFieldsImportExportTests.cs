@@ -111,11 +111,11 @@ public class ClubMatchFieldsImportExportTests(ITestOutputHelper output)
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
             TestSeason.PlayRegularSeason(game);
             AssertRoundTrip(game, database, raw, $"Saison {season}, Ende der Hauptrunde");
-            for (var guard = 0; game.Season == season && !game.IsGameOver; guard++)
+            for (var guard = 0; game.Season == season && !game.Seasons.IsGameOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonwechsel bleibt hängen.");
-                if (game.Phase == SeasonPhase.SeasonOver)
-                    game.StartNextSeason();
+                if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                    game.Seasons.StartNextSeason();
                 else
                     game.Continue();
             }

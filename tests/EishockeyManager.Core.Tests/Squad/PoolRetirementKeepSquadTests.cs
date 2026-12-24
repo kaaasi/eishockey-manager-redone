@@ -34,7 +34,7 @@ public class PoolRetirementKeepSquadTests
                    slots = slots.Where(s => s.Owner == PoolOwner.Free && s.Player == before[s].Old && !InAnySquad(s.Player)).ToList()))
             SquadLifecycleTests.PlaySeason(game);
         Assert.True(slots.Count >= 8, $"nur {slots.Count} Plätze frei");
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         foreach (var slot in slots)
         {

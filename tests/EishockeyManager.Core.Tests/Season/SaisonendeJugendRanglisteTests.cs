@@ -39,9 +39,9 @@ public class SaisonendeJugendRanglisteTests
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
         var start = NewGame.Create(TestGames.CreateDatabase(), setup, 4);
         // Jugend am Saisonende erst nach April 1994 (SeasonEndYouth.LastYearWithout): zweite Saison.
-        PlayUntil(start, g => g.Phase == SeasonPhase.SeasonOver);
-        start.StartNextSeason();
-        PlayUntil(start, g => g.Phase == SeasonPhase.ClubSeasonOver);
+        PlayUntil(start, g => g.Seasons.Phase == SeasonPhase.SeasonOver);
+        start.Seasons.StartNextSeason();
+        PlayUntil(start, g => g.Seasons.Phase == SeasonPhase.ClubSeasonOver);
         Assert.True(start.Season + 1 > SeasonEndYouth.LastYearWithout);
         var saved = SaveGame.Save(start);
 
@@ -52,9 +52,9 @@ public class SaisonendeJugendRanglisteTests
             var club0 = game.Clubs[game.Managers[0].ClubIndex];
             var club1 = game.Clubs[game.Managers[1].ClubIndex];
             PoolSlot? slot = null;
-            GameState.SeasonEndObserver = (step, g) =>
+            SeasonModule.SeasonEndObserver = (step, g) =>
             {
-                if (step != GameState.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
+                if (step != SeasonModule.SeasonEndCheckpoint.SinglePremiums || !ReferenceEquals(g, game))
                     return;
                 g.OriginalRandom.Rand.Seed(seed);
                 slot = g.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Index >= 1
@@ -68,17 +68,17 @@ public class SaisonendeJugendRanglisteTests
             };
             try
             {
-                PlayUntil(game, g => g.Phase == SeasonPhase.SeasonOver);
+                PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.SeasonOver);
             }
             finally
             {
-                GameState.SeasonEndObserver = null;
+                SeasonModule.SeasonEndObserver = null;
             }
             Assert.NotNull(slot);
             if (!club0.Players.Contains(slot!.Player))
                 continue; // die Jugend von Manager 0 hat den Platz nicht gezogen
             hits++;
-            var results = game.History[^1].Managers;
+            var results = game.Seasons.History[^1].Managers;
             Assert.Contains(SeasonEvent.BestGoalie, results.Single(r => r.Manager == 1).Events);
             Assert.DoesNotContain(SeasonEvent.BestGoalie, results.Single(r => r.Manager == 0).Events);
             Assert.Contains(SeasonEvent.YouthJoined, results.Single(r => r.Manager == 0).Events);

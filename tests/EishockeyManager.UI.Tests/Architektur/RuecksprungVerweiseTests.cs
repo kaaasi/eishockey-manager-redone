@@ -168,7 +168,7 @@ public sealed class RuecksprungVerweiseTests
         var game = NewGame(managers: 1);
         var player = game.Clubs[game.ActiveManager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
-        for (var day = 0; game.Transfers.TransferMarket.Bids.All(b => b.Listing.Player != player) && day < 500 && game.Phase == SeasonPhase.Running; day++)
+        for (var day = 0; game.Transfers.TransferMarket.Bids.All(b => b.Listing.Player != player) && day < 500 && game.Seasons.Phase == SeasonPhase.Running; day++)
             game.Continue();
         Assert.Contains(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == player);
         var saved = SaveGame.Save(game);
@@ -183,7 +183,7 @@ public sealed class RuecksprungVerweiseTests
         {
             var game = NewGame();
             var player = game.Clubs[game.ActiveManager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-            player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.IsClubManaged(c.Index));
+            player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.Seasons.IsClubManaged(c.Index));
             return game;
         }, TransferDialog.DialogKind.Offer,
         (host, _) => ClickSquad(host, OwnClub(host).Players.First(p => p.UnsolicitedOffer is not null)), Confirm);

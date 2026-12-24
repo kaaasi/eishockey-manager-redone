@@ -55,7 +55,7 @@ public class JugendTeamsTests
         youth[0].MoveTo(1 * YouthTeam.TeamsPerLeague + 1); // 2. Platz 2. Liga
         youth[1].MoveTo(1 * YouthTeam.TeamsPerLeague + 11); // 12. Platz 2. Liga
         youth[2].MoveTo(0 * YouthTeam.TeamsPerLeague + 3); // 4. Platz 1. Liga
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000);
             me.Money = Math.Max(me.Money, 1_000_000);
@@ -67,7 +67,7 @@ public class JugendTeamsTests
         Assert.Equal((1, 12), (youth[0].League, youth[0].Rank));
         Assert.Equal((3, 2), (youth[1].League, youth[1].Rank));
         Assert.Equal((1, 6), (youth[2].League, youth[2].Rank));
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal((1, 12), (youth[0].League, youth[0].Rank));
         Assert.Equal((3, 2), (youth[1].League, youth[1].Rank));
         Assert.Equal((1, 6), (youth[2].League, youth[2].Rank));
@@ -161,7 +161,7 @@ public class JugendTeamsTests
             var log = new List<string>();
             for (var change = 0; change < 4; change++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     me.Money = Math.Max(me.Money, 1_000_000);
@@ -169,7 +169,7 @@ public class JugendTeamsTests
                         TestSeason.KeepSquad(game, me, extendExpired: true); // Abdruck mit gehaltenem Kader
                     game.Continue();
                 }
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 foreach (var team in youth)
                 {
                     Assert.InRange(team.League, 1, YouthTeam.Leagues);

@@ -277,7 +277,7 @@ public sealed class SessionRestGruppeTests : IDisposable
         var replacements = 0;
         var lastActiveSeason = -1;
         var guard = 0;
-        while (d.Host.View.Game.History.Count < 4 || d.Host.Current is not MainMenuScreen)
+        while (d.Host.View.Game.Seasons.History.Count < 4 || d.Host.Current is not MainMenuScreen)
         {
             Assert.True(guard++ < 40000, "Vier Saisonwechsel nicht erreicht");
             var game = d.Host.View.Game;
@@ -289,7 +289,7 @@ public sealed class SessionRestGruppeTests : IDisposable
             {
                 lastActiveSeason = game.Season;
                 replacements++;
-                ActiveTurn(d, game.History.Count);
+                ActiveTurn(d, game.Seasons.History.Count);
                 Assert.Equal(replacements, session.Replacements);
             }
             var before = d.Host.View.GameOrNull;
@@ -299,7 +299,7 @@ public sealed class SessionRestGruppeTests : IDisposable
             Assert.Same(before, d.Host.View.GameOrNull);
         }
 
-        Assert.Equal(4, d.Host.View.Game.History.Count);
+        Assert.Equal(4, d.Host.View.Game.Seasons.History.Count);
         Assert.Equal(startSeason + 4, d.Host.View.Game.Season);
         Assert.True(seenSummary >= 4);
         Assert.Same(session, d.Host.Session);

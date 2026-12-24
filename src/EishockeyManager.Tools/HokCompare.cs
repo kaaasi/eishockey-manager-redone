@@ -27,7 +27,7 @@ public sealed record HokCompareReport(string Pair, string? PlayError, IReadOnlyL
 /// </summary>
 /// <remarks>
 /// [REMAKE] „Ohne Eingriff“ heißt im Remake: je Halt einmal <see cref="GameState.OnMainMenu"/> (Aufbau des Hauptmenüs, wie
-/// <c>MainMenuScreen</c>), dann „Tag weiter“; am Saisonende <see cref="GameState.StartNextSeason"/> (ausgelaufene Verträge enden wie
+/// <c>MainMenuScreen</c>), dann „Tag weiter“; am Saisonende <see cref="SeasonModule.StartNextSeason"/> (ausgelaufene Verträge enden wie
 /// „Abbruch“), der erste aktive Manager ist wieder am Zug, im Modus „nur Weltkugel“ ein weiterer Tag (wie
 /// <c>SeasonEndSummaryScreen</c>). Fragen und Angebote bleiben unbeantwortet. Der Import von b ist der geladene Stand (mit
 /// Ladeeigenheit am Markierungstag), nicht der gesicherte.
@@ -105,7 +105,7 @@ public static class HokCompare
 
     /// <summary>Halt eines Spielstands: Saison, Tag, Phase, Manager am Zug, Zug des Bundestrainers.</summary>
     public static string Halt(GameState g) =>
-        $"{g.DateText} (Saison {g.Season}, Tag {g.CurrentDay}, {g.Phase}, Manager {g.CurrentManager}{(g.National.NationalTurn ? ", Bundestrainer" : "")})";
+        $"{g.DateText} (Saison {g.Season}, Tag {g.CurrentDay}, {g.Seasons.Phase}, Manager {g.CurrentManager}{(g.National.NationalTurn ? ", Bundestrainer" : "")})";
 
     /// <summary>
     /// Spielt <paramref name="game"/> ohne Eingriff bis zum Halt von <paramref name="target"/>. Liefert null oder den Grund, warum
@@ -122,13 +122,13 @@ public static class HokCompare
                 return null;
             if (Order(game).CompareTo(Order(target)) > 0)
                 return $"Halt von b übersprungen: Remake bei {Halt(game)}, Ziel {Halt(target)}";
-            switch (game.Phase)
+            switch (game.Seasons.Phase)
             {
                 case SeasonPhase.GameOver:
                     return $"Spielende vor dem Halt von b: {Halt(game)}";
                 case SeasonPhase.SeasonOver:
-                    game.StartNextSeason();
-                    game.ReturnToFirstActiveManager();
+                    game.Seasons.StartNextSeason();
+                    game.Seasons.ReturnToFirstActiveManager();
                     if (game.National.WorldOnly)
                         game.Continue();
                     break;
@@ -142,10 +142,10 @@ public static class HokCompare
     }
 
     private static bool SameHalt(GameState g, GameState t) =>
-        g.Season == t.Season && g.CurrentDay == t.CurrentDay && g.Phase == t.Phase && g.CurrentManager == t.CurrentManager
+        g.Season == t.Season && g.CurrentDay == t.CurrentDay && g.Seasons.Phase == t.Seasons.Phase && g.CurrentManager == t.CurrentManager
         && g.National.NationalTurn == t.National.NationalTurn;
 
-    private static (int, int, int) Order(GameState g) => (g.Season, g.CurrentDay, g.Phase == SeasonPhase.SeasonOver ? 1 : 0);
+    private static (int, int, int) Order(GameState g) => (g.Season, g.CurrentDay, g.Seasons.Phase == SeasonPhase.SeasonOver ? 1 : 0);
 
     /// <summary>Werte aller Pfade eines Stands (Stand a vor dem Nachspielen, für Regeln mit <see cref="HokCompareRule.FromStart"/>).</summary>
     public static IReadOnlyDictionary<string, string?> Values(GameState game) =>

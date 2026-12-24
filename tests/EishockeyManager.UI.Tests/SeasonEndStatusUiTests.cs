@@ -53,7 +53,7 @@ public class SeasonEndStatusUiTests
             d.Advance();
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
 
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var result = record.Managers[0];
         var tables = (IDictionary<League, IReadOnlyList<int>>)record.FinalTables;
         var others = tables[League.Bundesliga].Where(c => c != result.Club).ToList();
@@ -61,7 +61,7 @@ public class SeasonEndStatusUiTests
 
         // Auf Platz 1 der 1. Liga: Symbol 8 steht als letztes Symbol.
         tables[League.Bundesliga] = [result.Club, .. others];
-        Assert.True(game.HasTopFiveStatus(record, result));
+        Assert.True(game.Seasons.HasTopFiveStatus(record, result));
         d.Frame();
         var count = result.Events.Count + 1;
         // Einzelprämien (Torhüter, Topscorer, Fair-Play) stehen nach dem Weltkugel-Symbol ([ORIGINAL] 0x2717F) – das Symbol
@@ -76,7 +76,7 @@ public class SeasonEndStatusUiTests
 
         // Außerhalb der ersten fünf: kein Weltkugel-Symbol an dieser Stelle (letztes Symbol ist ein anderes oder fehlt).
         tables[League.Bundesliga] = [.. others, result.Club];
-        Assert.False(game.HasTopFiveStatus(record, result));
+        Assert.False(game.Seasons.HasTopFiveStatus(record, result));
         d.Frame();
         var countWithout = result.Events.Count;
         if (countWithout > 0)

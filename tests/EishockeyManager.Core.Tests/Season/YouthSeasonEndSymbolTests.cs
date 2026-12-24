@@ -16,7 +16,7 @@ public class YouthSeasonEndSymbolTests
     private static void PlayToSeasonEnd(GameState game)
     {
         TestSeason.PlayRegularSeason(game);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -27,7 +27,7 @@ public class YouthSeasonEndSymbolTests
 
     private static void NextSeason(GameState game, Manager manager, bool active)
     {
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         foreach (var p in game.Transfers.PendingRenewals(manager))
         {
             if (active)
@@ -39,7 +39,7 @@ public class YouthSeasonEndSymbolTests
             else
                 game.Transfers.CancelRenewal(manager, p);
         }
-        game.ReturnToFirstActiveManager();
+        game.Seasons.ReturnToFirstActiveManager();
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public class YouthSeasonEndSymbolTests
             {
                 var known = club.Players.ToHashSet();
                 PlayToSeasonEnd(game);
-                var result = game.History[^1].Managers.Single(m => m.Manager == 0);
+                var result = game.Seasons.History[^1].Managers.Single(m => m.Manager == 0);
                 var newcomers = club.Players.Where(p => !known.Contains(p)).ToList();
                 Assert.Equal(newcomers.Count, result.Events.Count(e => e == SeasonEvent.YouthJoined));
                 if (game.Season + 1 <= SeasonEndYouth.LastYearWithout)

@@ -123,11 +123,11 @@ public class CoachAutoLineupSettingTests
             if (active && season == 0)
                 coach.ClearFormation();
             Assert.Equal(!active, coach.Formation.Count > 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 50);
                 game.Continue();
-                if (game.Phase == SeasonPhase.Running)
+                if (game.Seasons.Phase == SeasonPhase.Running)
                 {
                     game.OnMainMenu(game.ActiveManager, isReturn: false);
                     Assert.Equal(!active, coach.Formation.Count > 0);
@@ -135,7 +135,7 @@ public class CoachAutoLineupSettingTests
                 }
             }
             if (season < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
     }
 

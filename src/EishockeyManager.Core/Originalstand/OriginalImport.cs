@@ -240,7 +240,7 @@ public sealed partial class GameState
         var halt = events switch
         {
             (byte)DayEvents.DebCup or (byte)DayEvents.Playoffs => true,
-            (byte)DayEvents.EuropeanCup => ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null),
+            (byte)DayEvents.EuropeanCup => Seasons.ActiveManagers.Any(m => Seasons.MatchOn(day, m.ClubIndex) is not null),
             _ => false,
         };
         if ((events & (byte)DayEvents.League) == 0 && !halt)
@@ -355,7 +355,7 @@ public sealed partial class GameState
         {
             s_startMix = null;
         }
-        game.InitializeLeagueSlots(clubOf.Take(4 * ClubsPerLeague).ToList());
+        game.Seasons.InitializeLeagueSlots(clubOf.Take(4 * ClubsPerLeague).ToList());
         game.BeginFirstTurn();
         // Der Aufbau ist ein Hilfsmittel des Imports und zieht im Original nicht (Lader 0x5C3E3): Ströme wie nach dem Startpfad.
         original.Restore(loaded);
@@ -395,10 +395,10 @@ public sealed partial class GameState
         while (CurrentDay < target)
         {
             var played = Cups.PlayedMatchDays;
-            ProcessDay(CurrentDay, steps);
+            Seasons.ProcessDay(CurrentDay, steps);
             if (Cups.PlayedMatchDays != played)
                 SubstituteLeagueResults(save, Cups.PlayedMatchDays);
-            if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
             CurrentDay++;
         }
@@ -408,7 +408,7 @@ public sealed partial class GameState
                 && !National.WorldOnly && !RegularSeasonOver)
                 throw new InvalidDataException(
                     $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({Cups.PlayedMatchDays} gespielt).");
-        OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
+        Seasons.OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
         StartTurns();
     }
 
@@ -532,7 +532,7 @@ public sealed partial class GameState
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Squad.Strength.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 club.SetStoredLineEnergy(i, r[0x1E + i]);
-            if (National.WorldOnly && IsClubManaged(club.Index))
+            if (National.WorldOnly && Seasons.IsClubManaged(club.Index))
             {
                 // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
                 // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:

@@ -105,6 +105,21 @@ public class GameModuleTests
         }
     }
 
+    /// <summary>
+    /// Der Rahmen hält außer den Modulen nur die acht Felder von Einrichtung, Kalender, Zug und Zufall und die 26 des Originalstands, die
+    /// bis zur Teilung von Import und Export dort bleiben. Sieht auch ein neues Feld, das in keiner Inventur steht.
+    /// </summary>
+    [Fact]
+    public void GameState_HoldsOnlyFrameAndOriginalStateFields()
+    {
+        var original = File.ReadLines(Path.Combine(RepositoryRoot(), "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
+            .Where(c => c[0] == "Originalstand" && c[2] == "GameState" && c[4] == "Zustandsfeld").Select(c => c[3]).ToList();
+        Assert.Equal(26, original.Count);
+        string[] frame = ["Setup", "Clubs", "Managers", "Season", "CurrentDay", "CurrentManager", "_readyManagers", "OriginalRandom"];
+        Assert.Equal(frame.Concat(original).Order(StringComparer.Ordinal),
+            typeof(GameState).GetFields(Declared).Except(ModuleFields).Select(Name).Order(StringComparer.Ordinal));
+    }
+
     /// <summary>Ordner und Klasse der herausgelösten Module.</summary>
     private static readonly Dictionary<string, string> Extracted = new()
     {
@@ -115,6 +130,7 @@ public class GameModuleTests
         ["Finanzen"] = "FinanceModule",
         ["Wettbewerbe"] = "CompetitionModule",
         ["Nationalmannschaft"] = "NationalModule",
+        ["Saison"] = "SeasonModule",
     };
 
     private static GameState Create()

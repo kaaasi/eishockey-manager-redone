@@ -167,7 +167,7 @@ public class AutoLineupSelectionTests
                 club.ClearLineupSlot(LineupSlot.All.First(s => club.Lineup[s] is not null));
                 Assert.False(club.AutoLineupEnabled);
             }
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -184,9 +184,9 @@ public class AutoLineupSelectionTests
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(club.AutoLineupEnabled, loaded.Game!.Clubs[club.Index].AutoLineupEnabled);
             if (change < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
 
         static void Check(Club club)
         {

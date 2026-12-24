@@ -1,7 +1,7 @@
 namespace EishockeyManager.Core;
 
 /// <summary>Abschluss einer Saison und Start der nächsten.</summary>
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>Stellen in <see cref="FinishSeason"/>, an denen <see cref="SeasonEndObserver"/> gerufen wird (nur Tests).</summary>
     internal enum SeasonEndCheckpoint
@@ -31,18 +31,18 @@ public sealed partial class GameState
         if (CurrentRecord is null)
             FinishClubSeason();
         var record = CurrentRecord!;
-        Squads.ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
+        _game.Squads.ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, this);
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, _game);
         // [ORIGINAL] Kennungen bester Torhüter und Topscorer: 0xC8:0x20(1) = 0x25E30 für jeden Manager (Datei 0x5576B–0x55791,
         // Ergebnis in [bp-0x12 + 2 · Manager]) vor dem Saisonwechsel der Jugendteams, dem Austausch und dem Fenster
         // „Saisonende“ – also vor jeder Jugend am Saisonende. Ein Jugendspieler, der einen freien Poolplatz übernimmt, behält dessen
         // Saisonstatistik (0x06D7F schreibt Pool +0x1B/+0x1C/+0x1F nicht, 0x42CB1 kopiert sie in den Kaderplatz;
         // tools/reverse-engineering/abgleich/r33_jugend_poolplatz.py); die Kennungen der späteren Manager hängen davon nicht ab.
-        var rankingPremiums = Managers.ToDictionary(m => m, RankingPremiumEvents);
-        National.ReturnNominatedClubs(National.NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
+        var rankingPremiums = _game.Managers.ToDictionary(m => m, RankingPremiumEvents);
+        _game.National.ReturnNominatedClubs(_game.National.NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.Youth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
@@ -68,24 +68,24 @@ public sealed partial class GameState
         }
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
         // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
-        Statistics.RecordSeasonStatistics();
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, this);
+        _game.Statistics.RecordSeasonStatistics();
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, _game);
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
         // der Mischung (Datei 0x56448 vor 0x5644E), in der Satzfolge nach den Tauschen von Auf- und Absteigern
         // (SeasonFlow.LeagueSlots.cs, SeasonEndDriftOrder).
         using (Draws.Scope(DrawScopes.Drift))
             DriftSeasonEnd(record);
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, this);
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.NationMix, _game);
         // A825: [ORIGINAL] 0x35EDD mischt am 29. April zuerst die Länder (Datei 0x5644E, 0x35EE3–0x35FC9: 40 Würfe
         // aus lrandom, ohne Modusprüfung; CupsWorld.cs), danach die Ligen (Datei 0x36013 ff.).
         using (Draws.Scope(DrawScopes.CountryMix))
         {
-            if (Cups.WorldCup is { } worldCup)
-                worldCup.MixForNextSeason(OriginalRandom.LRandom);
+            if (_game.Cups.WorldCup is { } worldCup)
+                worldCup.MixForNextSeason(_game.OriginalRandom.LRandom);
             else
-                Core.WorldCup.MixThrows(OriginalRandom.LRandom);
+                Core.WorldCup.MixThrows(_game.OriginalRandom.LRandom);
         }
-        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, this);
+        SeasonEndObserver?.Invoke(SeasonEndCheckpoint.LeagueMix, _game);
         // [ORIGINAL] Ligamischung am 29. April nach Austausch und Ewiger Tabelle, vor dem Fenster mit den Prämien (Datei 0x5644E vor
         // 0x5645D, SeasonFlow.LeagueSlots.cs), im selben Aufruf 0x35EDD hinter den Ländern. Zieht
         // 3 · 55 · 2 Würfe aus lrandom (die Länder stehen deshalb davor).
@@ -99,26 +99,26 @@ public sealed partial class GameState
         // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
-        if (National.WorldOnly && Managers.Count > 0 && record.LeftOberliga.Contains(Managers[0].ClubIndex))
-            Managers[0].Money = OberligaKeptMoney;
+        if (_game.National.WorldOnly && _game.Managers.Count > 0 && record.LeftOberliga.Contains(_game.Managers[0].ClubIndex))
+            _game.Managers[0].Money = OberligaKeptMoney;
         var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
         // (Laufbahnende und Neuanlage). [APPROX] Endet das Spiel mit dieser Saison, entfallen die Poolschleifen: Das Original
         // schreibt die Bestenliste vorher (Datei 0x5642E), das Remake liest den Stand danach.
-        for (var i = 0; i < Managers.Count && !National.WorldOnly; i++)
+        for (var i = 0; i < _game.Managers.Count && !_game.National.WorldOnly; i++)
         {
-            if (!Managers[i].Dismissed)
-                FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[Managers[i]]);
+            if (!_game.Managers[i].Dismissed)
+                FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[_game.Managers[i]]);
             if (lastSeason)
                 continue;
             if (i == 0)
-                Squads.EndSquadSeason();
-            Transfers.TransferMarket.RunPoolTurn(this, i);
+                _game.Squads.EndSquadSeason();
+            _game.Transfers.TransferMarket.RunPoolTurn(_game, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
-        if ((National.WorldOnly || Managers.Count == 0) && !lastSeason)
-            Squads.EndSquadSeason();
+        if ((_game.National.WorldOnly || _game.Managers.Count == 0) && !lastSeason)
+            _game.Squads.EndSquadSeason();
 
         History.Add(record);
         Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
@@ -127,8 +127,8 @@ public sealed partial class GameState
     /// <summary>Fenster „Saisonende“ eines Managers: Ereignisse, Prämien, Jugend ([ORIGINAL] Datei 0x26FB0–0x27320).</summary>
     private void FinishManagerSeason(SeasonRecord record, int i, bool forced, IReadOnlyList<SeasonEvent> rankingPremiums)
     {
-        var manager = Managers[i];
-        var club = Clubs[manager.ClubIndex];
+        var manager = _game.Managers[i];
+        var club = _game.Clubs[manager.ClubIndex];
         var league = club.League ?? League.Oberliga;
         var rank = record.FinalTables[league].ToList().IndexOf(club.Index) + 1;
         var events = new List<SeasonEvent>();
@@ -170,9 +170,9 @@ public sealed partial class GameState
         var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
         // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
         if (premiumEvents.Contains(SeasonEvent.Promotion))
-            Finances.MarkContractsCancellable(manager);
+            _game.Finances.MarkContractsCancellable(manager);
         if (premium > 0)
-            Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
+            _game.Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
         // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
         events.AddRange(SeasonEndYouthEvents(manager));
         record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
@@ -195,7 +195,7 @@ public sealed partial class GameState
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.
     /// </remarks>
     public bool HasTopFiveStatus(SeasonRecord record, ManagerSeasonResult result) =>
-        National.Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
+        _game.National.Mode != GameMode.ClubOnly && record.IsTopFive(result.Club);
 
     /// <summary>
     /// Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September. Ohne Oberfläche: Die
@@ -218,31 +218,31 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
-        Squads.ValidateSeasonSquads();
-        var recordFill = RecordFillClubs();
+        _game.Squads.ValidateSeasonSquads();
+        var recordFill = _game.RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.Youth.cs)
 
-        foreach (var club in Clubs)
+        foreach (var club in _game.Clubs)
             if (club.Index < NewGame.SelectableClubs)
                 club.League = record.NextLeague(club.Index, club.League);
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
-        Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
+        _game.Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
 
-        Season++;
-        National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
-        Cups.PlayedMatchDays = 0;
-        Cups.Results.Clear();
+        _game.Season++;
+        _game.National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
+        _game.Cups.PlayedMatchDays = 0;
+        _game.Cups.Results.Clear();
         PlayoffResults.Clear();
         Playoffs = null;
         RelegationGroups.Clear();
         CurrentRecord = null;
-        CurrentDay = 0;
+        _game.CurrentDay = 0;
         Phase = SeasonPhase.Renewals;
-        ClearSeasonChangeResidue();
-        MoveRecordFill(recordFill);
-        OnNewSeasonManager();
-        Squads.BeginSquadRenewals();
+        _game.ClearSeasonChangeResidue();
+        _game.MoveRecordFill(recordFill);
+        _game.OnNewSeasonManager();
+        _game.Squads.BeginSquadRenewals();
     }
 
     /// <summary>
@@ -257,11 +257,11 @@ public sealed partial class GameState
             return;
         using (Draws.Scope(DrawScopes.SeasonChange))
         {
-            Transfers.ResolveRenewals();
+            _game.Transfers.ResolveRenewals();
             Phase = SeasonPhase.Running;
-            OnNewSeasonTeam();
+            _game.OnNewSeasonTeam();
         }
-        OpenSeasonTurns(); // Tag 0 der neuen Saison vor dem ersten Menü
+        _game.OpenSeasonTurns(); // Tag 0 der neuen Saison vor dem ersten Menü
     }
 
     /// <summary>
@@ -271,12 +271,12 @@ public sealed partial class GameState
     /// </summary>
     private void CheckDismissed()
     {
-        if (Managers.Count > 0 && Managers.All(m => m.Dismissed))
+        if (_game.Managers.Count > 0 && _game.Managers.All(m => m.Dismissed))
         {
             Phase = SeasonPhase.GameOver;
             return;
         }
-        while (ActiveManager.Dismissed)
-            CurrentManager = (CurrentManager + 1) % Managers.Count;
+        while (_game.ActiveManager.Dismissed)
+            _game.CurrentManager = (_game.CurrentManager + 1) % _game.Managers.Count;
     }
 }

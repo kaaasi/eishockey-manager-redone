@@ -207,7 +207,7 @@ public sealed partial class SquadModule
     public void ApplyAutoLineups()
     {
         foreach (var club in _game.Clubs)
-            if (_game.IsClubManaged(club.Index))
+            if (_game.Seasons.IsClubManaged(club.Index))
                 club.ApplyAutoLineup();
     }
 }

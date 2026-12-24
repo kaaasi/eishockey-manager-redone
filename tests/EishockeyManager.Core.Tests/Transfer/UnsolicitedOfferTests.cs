@@ -164,7 +164,7 @@ public class UnsolicitedOfferTests
         var offers = 0;
         for (var change = 0; change < 4; change++)
         {
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -189,7 +189,7 @@ public class UnsolicitedOfferTests
             // Ein Angebot vom letzten Tag bleibt wie Bit 0x40 im Original über den Saisonwechsel stehen.
             Assert.All(game.Clubs.Where(c => game.Managers.All(m => m.ClubIndex != c.Index)).SelectMany(c => c.Players),
                 p => Assert.Null(p.UnsolicitedOffer));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
             Assert.True(loaded.Success, loaded.Error);
@@ -204,7 +204,7 @@ public class UnsolicitedOfferTests
         for (var s = seed; s < seed + 40; s++)
         {
             var game = TestGames.Create(s);
-            for (var day = 0; day < 1000 && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; day < 1000 && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 foreach (var manager in game.Managers)
                     TestSeason.KeepSquad(game, manager);

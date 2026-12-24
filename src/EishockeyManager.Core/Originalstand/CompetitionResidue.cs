@@ -128,7 +128,7 @@ public sealed partial class GameState
     /// </summary>
     private void WritePairsAfterLeague(byte[] pairs, int[] slotOf, bool leagueOver)
     {
-        if (leagueOver && RelegationGroups.Count > 1 && RelegationGroups[1].Rounds is { Count: > 0 } rounds)
+        if (leagueOver && Seasons.RelegationGroups.Count > 1 && Seasons.RelegationGroups[1].Rounds is { Count: > 0 } rounds)
         {
             var last = rounds[^1].Matches;
             for (var p = 0; p < Math.Min(last.Count, 2); p++)

@@ -58,7 +58,7 @@ public sealed class SeasonEndGameOverScreen : Screen
     {
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0))
             return;
-        if (_back is not null && !actions.View.Game.IsGameOver)
+        if (_back is not null && !actions.View.Game.Seasons.IsGameOver)
             Host.Show(_back);
         else if (_dismissedManager is not null)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));

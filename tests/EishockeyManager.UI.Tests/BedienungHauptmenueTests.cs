@@ -64,7 +64,7 @@ public class BedienungHauptmenueTests
         var own = Center(InfoBarWindows.OwnClubName);
         d.RightClick(own.X, own.Y);
         Assert.False(menu.InfoWindows.Visible);
-        var next = game.UpcomingMatch(NationalMenu.Team(game));
+        var next = game.Seasons.UpcomingMatch(NationalMenu.Team(game));
         Assert.NotNull(next); // Machbarkeit: sonst prüfte der Gegnername nichts
         var opp = Center(InfoBarWindows.OpponentName);
         d.RightClick(opp.X, opp.Y);

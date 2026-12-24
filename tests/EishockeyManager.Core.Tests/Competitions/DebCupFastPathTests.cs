@@ -226,7 +226,7 @@ public class DebCupFastPathTests
         cup.StartSeason(game);
         game.Options.ShowDebCup = false;
         MatchEngine.EnsureTeamValues(game);
-        var first = cup.Rounds[cup.CurrentRound].Take(2).First(t => !game.ActiveManagers.Any(m => t.Involves(m.ClubIndex)));
+        var first = cup.Rounds[cup.CurrentRound].Take(2).First(t => !game.Seasons.ActiveManagers.Any(m => t.Involves(m.ClubIndex)));
         Assert.True(MatchEngine.DebCupExtraRoll(game, Home(first), Away(first)));
         var rolledClear = 0;
         for (var seed = 0; seed < 200 && rolledClear < 3; seed++)

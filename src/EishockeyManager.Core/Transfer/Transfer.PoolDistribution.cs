@@ -114,7 +114,7 @@ public sealed partial class TransferMarket
         var quotas = new int[4];
         PoolQuotas(game, random).CopyTo(quotas, 0);
         var free = new List<int>[4];
-        var outsidePlaces = game.OutsidePlaces();
+        var outsidePlaces = game.Seasons.OutsidePlaces();
         for (var q = 0; q < 4; q++)
         {
             free[q] = [];
@@ -177,7 +177,7 @@ public sealed partial class TransferMarket
     {
         var layout = PoolLayout;
         var slots = new int[3];
-        foreach (var m in game.ActiveManagers)
+        foreach (var m in game.Seasons.ActiveManagers)
             if (game.Clubs[m.ClubIndex].League is { } league && (int)league < slots.Length)
                 slots[(int)league] += game.Clubs[m.ClubIndex].Players.Count;
 
@@ -221,7 +221,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Zielverein eines Poolspielers in Liga <paramref name="league"/>. [ORIGINAL] Datei 0x07EF1: Liga &gt; 2 → random(64, 150);
     /// sonst Verein = Ligaanfang DGROUP 0x7C0[l] + DGROUP 0x48FE[z] mit dem Zähler z = DGROUP 0x48FB[l] (danach z + 1, nach 17
-    /// wieder 0); Managerverein → nächster Zählerwert. Platz in der Liga = Vereinssatz (<see cref="GameState.LeagueSlots"/>).
+    /// wieder 0); Managerverein → nächster Zählerwert. Platz in der Liga = Vereinssatz (<see cref="SeasonModule.LeagueSlots"/>).
     /// [APPROX] Verein 150 gibt es im Remake nicht (149). Ohne freien Verein (synthetisch) der erste.
     /// </summary>
     public int NextPoolClub(GameState game, int league, RandomSource random)
@@ -229,7 +229,7 @@ public sealed partial class TransferMarket
         if (league > 2)
             return Math.Min(TransferRules.Random16(random, PoolDistributionRules.FirstForeign, PoolDistributionRules.LastForeign),
                 game.Clubs.Count - 1);
-        var members = game.LeagueSlots((League)league);
+        var members = game.Seasons.LeagueSlots((League)league);
         for (var attempt = 0; attempt < 1000; attempt++)
         {
             var position = PoolDistributionRules.ClubTurns[PoolTurn(league)];
@@ -247,7 +247,7 @@ public sealed partial class TransferMarket
     internal HashSet<Player> SlottedPlayers(GameState game)
     {
         var set = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        foreach (var m in game.ActiveManagers)
+        foreach (var m in game.Seasons.ActiveManagers)
             foreach (var p in game.Clubs[m.ClubIndex].Players)
                 set.Add(p);
         foreach (var listing in _listings)
@@ -256,16 +256,16 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>
-    /// Gruppe eines Vereins für 0x07C7E: Liga 0 … 2, 3 = die Vereine auf den Plätzen 36 … 42 (<see cref="GameState.OutsidePlaces"/>,
+    /// Gruppe eines Vereins für 0x07C7E: Liga 0 … 2, 3 = die Vereine auf den Plätzen 36 … 42 (<see cref="SeasonModule.OutsidePlaces"/>,
     /// die ersten <see cref="PoolDistributionRules.NoLeagueCount"/>), sonst −1 (Plätze 43 … 47, Nationalteams, Ausland).
     /// [ORIGINAL] A713: Die Gruppen sind Satzpositionen DGROUP 0x7C6/0x7C7 (0 … 11, 12 … 23, 24 … 35, 36 … 42; Datei 0x07C7E,
     /// kein Schreiber, <c>docs/transfer.md</c>); die Ligamischung 0x35EDD tauscht nur innerhalb 0 … 11, 12 … 23, 24 … 35, die
     /// Positionen 36 … 47 bleiben stehen (<c>tools/reverse-engineering/abweichungen/a713_poolgruppen.py</c>). Die Plätze
-    /// ohne Liga führt das Remake in <see cref="GameState.OutsidePlaces"/> (Tausch beim Spielstart, Oberliga-Austausch);
+    /// ohne Liga führt das Remake in <see cref="SeasonModule.OutsidePlaces"/> (Tausch beim Spielstart, Oberliga-Austausch);
     /// Gruppe 3 ist deren Platz 36 … 42 – auch der Verdrängte eines Startvereins auf Satz 43 … 47 liegt dort, also in keiner
     /// Gruppe. [APPROX] Gruppe 0 … 2 = Vereine mit dieser Liga statt Satzpositionen (das Remake ordnet die Sätze nicht um, A715).
     /// </summary>
-    internal static int PoolGroup(GameState game, int club) => PoolGroup(game, club, game.OutsidePlaces());
+    internal static int PoolGroup(GameState game, int club) => PoolGroup(game, club, game.Seasons.OutsidePlaces());
 
     private static int PoolGroup(GameState game, int club, IReadOnlyList<int> outsidePlaces)
     {
@@ -285,7 +285,7 @@ public sealed partial class TransferMarket
     private static int PoolBidder(GameState game, PoolSlot slot, RandomSource random)
     {
         var club = UnsolicitedOfferRules.Bidder(slot.Player.Strength, foreign: false, game.Transfers.BidderStrength, random,
-            game.ClubRecordOrder());
+            game.Seasons.ClubRecordOrder());
         return club < 0 ? slot.Club : club;
     }
 

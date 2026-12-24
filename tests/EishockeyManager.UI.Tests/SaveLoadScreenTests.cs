@@ -291,8 +291,8 @@ public class SaveLoadScreenTests : IDisposable
         var game = host.View.Game;
         for (var turn = 1; turn <= turns; turn++)
         {
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             var before = context.AutoSaveWrites;
             var state = Saved(game);
             if (AutoSave.OnMainMenu(host))
@@ -386,8 +386,8 @@ public class SaveLoadScreenTests : IDisposable
         var checkedTwin = false;
         for (var turn = 0; game.Season < startSeason + 5 && turn < 3000; turn++)
         {
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             SquadKeeper.KeepSquads(game, extendExpired: true); // sonst ab Saison 3 entlassen
             if (AutoSave.OnMainMenu(d.Host))
             {
@@ -396,7 +396,7 @@ public class SaveLoadScreenTests : IDisposable
                 {
                     checkedTwin = true;
                     var twin = SaveGame.Load(File.ReadAllBytes(AutoFile(_directory))).Game!;
-                    for (var i = 0; i < 12 && twin.Phase != SeasonPhase.SeasonOver; i++)
+                    for (var i = 0; i < 12 && twin.Seasons.Phase != SeasonPhase.SeasonOver; i++)
                     {
                         game.Continue();
                         twin.Continue();

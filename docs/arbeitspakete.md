@@ -335,6 +335,10 @@ Handarbeit an zwei Objektinitialisierern.
 `internal` geöffnet); alle zwölf Felder aus 1.2 stehen in ihrem Modul. Schema 76 unverändert, alle 28 Verlaufsläufe bytegleich. Die toten
 Kommentarverweise sind berichtigt, auch der für `Saison`; für `p5-module-3` bleiben dort vier Teilmethoden (`partial void On…`) von Hand.
 
+**Status `p5-module-3` (24.12.2026):** fertig, PR #1440 zum Review. `Seasons` ist eine eigene Klasse (114 Mitglieder, 17 auf `internal`
+geöffnet); `CurrentDay` und `Continue()` liegen jetzt in `Ablauf`, weil sie nach 1.2 im Rahmen bleiben. `GameState` hat nur noch die acht Felder des
+Rahmens und die 26 des Originalstands (Test). Schema 76 unverändert, alle 28 Verlaufsläufe bytegleich. Hinweise für `p5-original` in der Übergabe.
+
 ### Spur `p5-aktionen` – Aktionskatalog je Modul (Welle 7, R34-D3 = A)
 
 - **Form (R34-E1, F8 A):** je Modul eine kleine Struktur an `GameActions`, z. B. `actions.Transfers.Offer(player)`; jede Methode ist genau

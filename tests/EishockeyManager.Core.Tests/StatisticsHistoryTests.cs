@@ -15,7 +15,7 @@ public class StatisticsHistoryTests
 
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000);
             foreach (var m in game.Managers)
@@ -41,7 +41,7 @@ public class StatisticsHistoryTests
     {
         var game = Create(5, 30);
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         foreach (var league in Enum.GetValues<League>())
         {
             var table = record.FinalTables[league];
@@ -86,10 +86,10 @@ public class StatisticsHistoryTests
         Assert.Equal(GameState.FirstSeason, entry.Season);
         Assert.Equal(2, entry.Club);
         Assert.Equal(League.Bundesliga, entry.League);
-        Assert.Equal(game.History[^1].FinalTables[League.Bundesliga].ToList().IndexOf(2) + 1, entry.Rank);
+        Assert.Equal(game.Seasons.History[^1].FinalTables[League.Bundesliga].ToList().IndexOf(2) + 1, entry.Rank);
         Assert.NotEqual(CupOutcome.NotParticipating, entry.Deb);           // Manager-Vereine sind immer im DEB-Pokal
         Assert.NotEqual(CupOutcome.NotParticipating, entry.Europe);        // Verein 2 = Meister zu Spielbeginn
-        if (game.History[^1].Titles[Title.GermanChampion] == 2)
+        if (game.Seasons.History[^1].Titles[Title.GermanChampion] == 2)
             Assert.Equal(LeagueOutcome.GermanChampion, entry.LeagueOutcome);
     }
 
@@ -107,7 +107,7 @@ public class StatisticsHistoryTests
         for (var season = 0; season < 5; season++)
         {
             var step = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000);
                 foreach (var m in game.Managers)
@@ -115,7 +115,7 @@ public class StatisticsHistoryTests
                 game.Finance(active).Stadium.TicketPrice = 5 + step++ % 7;
                 game.Continue();
             }
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             long seasonPoints = 0;
             foreach (var league in Enum.GetValues<League>())
                 for (var r = 0; r < 12; r++)
@@ -142,7 +142,7 @@ public class StatisticsHistoryTests
                 Assert.Equal(44 * (season + 1), home.Wins + home.Losses + home.Draws + away.Wins + away.Losses + away.Draws);
             }
             if (season < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
         Assert.Equal(5, game.Statistics.EternalTable.Sum(e => e.Championships));
     }

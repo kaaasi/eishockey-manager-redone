@@ -30,7 +30,7 @@ public class SaisonwechselEwigeTabelleTests
             Assert.Equal(20 + 12 - p, game.Statistics.Eternal(club).Points);
             checkedClubs++;
         }
-        foreach (var club in record.LeftOberliga.Where(c => !GameState.KeptInOberliga(record, c) && !HasTitle(record, c)))
+        foreach (var club in record.LeftOberliga.Where(c => !SeasonModule.KeptInOberliga(record, c) && !HasTitle(record, c)))
         {
             Assert.Equal(0, game.Statistics.Eternal(club).Points);
             checkedClubs++;
@@ -72,14 +72,14 @@ public class SaisonwechselEwigeTabelleTests
     {
         var game = SaisonwechselZwangsabstiegTests.Create(seed: 63, clubs: 30);
         var record = PlayWithManagerLast(game);
-        Assert.True(GameState.KeptInOberliga(record, 30));
+        Assert.True(SeasonModule.KeptInOberliga(record, 30));
         Assert.Equal(1, game.Statistics.Eternal(30).Points); // [ORIGINAL] file14_3: Krefelder EV 1 P. = 12 − 11
     }
 
     private static SeasonRecord PlayWithManagerLast(GameState game)
     {
         // Verein 30 verliert alle Oberligaspiele (Testaufbau).
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000);
             foreach (var m in game.Managers)
@@ -95,7 +95,7 @@ public class SaisonwechselEwigeTabelleTests
                 if (game.Cups.Results[i] is { League: League.Oberliga } r && r.Involves(30))
                     game.Cups.Results[i] = r.Home == 30 ? r with { HomeGoals = 0, AwayGoals = 10 } : r with { HomeGoals = 10, AwayGoals = 0 };
         }
-        return game.History[^1];
+        return game.Seasons.History[^1];
     }
 
     [Fact]

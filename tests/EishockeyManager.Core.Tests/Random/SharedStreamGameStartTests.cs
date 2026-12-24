@@ -193,8 +193,8 @@ public class SharedStreamGameStartTests
 
         Assert.Equal(expected, steps.Squads[NewGame.StartStep.Nationals].Select(p => (p.Condition, p.Technique, p.Form)).ToList());
         Assert.Equal(Offers(steps)[^1].After, steps.Stream[NewGame.StartStep.Nationals]);
-        Assert.Equal(places.Take(12), game.LeagueSlots(League.Bundesliga));
-        Assert.Equal(places.Skip(12).Take(12), game.LeagueSlots(League.ZweiteLiga));
+        Assert.Equal(places.Take(12), game.Seasons.LeagueSlots(League.Bundesliga));
+        Assert.Equal(places.Skip(12).Take(12), game.Seasons.LeagueSlots(League.ZweiteLiga));
         Assert.Equal(League.Bundesliga, game.Clubs[14].League);
         Assert.Equal(12, game.LeagueClubs(League.Bundesliga).Count());
         Assert.All(game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players), p => Assert.True(p.MonthlySalary > 0));
@@ -227,7 +227,7 @@ public class SharedStreamGameStartTests
         }
 
         Assert.Equal(sim.Capture(), Offers(steps)[0].Before); // danach die Werbeangebote (Datei 0x2A03B–0x2A061)
-        Assert.Equal(2, game.LeagueSlots(League.Bundesliga)[0]);
+        Assert.Equal(2, game.Seasons.LeagueSlots(League.Bundesliga)[0]);
     }
 
     /// <summary>

@@ -783,7 +783,7 @@ Hauptmenüschleife 0x44E22 (Datei 0x450EC, Gegner DGROUP 0xE1A6, Heim DGROUP 0xE
 * **Remake vorher:** nur Ligaergebnisse der laufenden Saison (`GameState.Meetings`), chronologisch, Heim und Auswärts gemischt,
   „Noch keine“ ohne Leerzeichen, keine Breitengrenze. **Jetzt:** `Core/Wettbewerbe/MeetingHistory.cs`, Anzeige `UI/Screens/InfoBarTexts.cs`.
   Integration Runde 9: Die Tabelle ist dieselbe wie die Kopf-an-Kopf-Liste des Gegner-Fensters (Spur `wettbewerbe-komplett`) –
-  ein Speicher `GameState._headToHead` (`GameState.MeetingTable(manager)`, Schema 18) und ein Schreiber
+  ein Speicher `NationalModule._headToHead` (`CompetitionModule.MeetingTable(manager)`, Schema 18) und ein Schreiber
   `MeetingHistory.RecordAt` (0x4F5A8). Angeschlossen sind die Ligaspiele (`GameState.PlayNextMatchDay`) und die Länderspiele
   Deutschlands (`EnterNationalResult`). Runde 11 (Spur `wettbewerbe-spiel` Teil 2, Integration Runde 11): DEB-Pokal
   (Datei 0x34C5C), Play-offs (Datei 0x3165B) und Aufstiegsrunden (0x30852, Wettbewerb 1) sind über `RecordMeetings`
@@ -901,7 +901,7 @@ Teil 2 (Nationalteam):
   (0x31266–0x31291), dann für i = DGROUP 0xCFFB, + 2, …, + 6: Land 0x5D5B[i] Platz i − 0xCFFB + 1, Land 0x5D5C[i] Platz
   i − 0xCFFB + 2 (0x31304–0x31351); bei i = 0xCFFB Weltmeister DGROUP 0xD0F3 und Aufruf 0x350B6(3, Land). Etat des
   Bundestrainers für die nächste Saison DGROUP 0x29C/0x29E = ((7 − Platzindex) · 300.000 + 900.000) Drittel-DM, sonst
-  300.000 – wie `NationalCoach.BudgetFor`. Remake: höchstens 16 WMs (`GameState.MaxWorldCupRankings`), Test
+  300.000 – wie `NationalCoach.BudgetFor`. Remake: höchstens 16 WMs (`NationalModule.MaxWorldCupRankings`), Test
   `WorldCupPlacementsTests.SeventeenthWorldCup_DropsTheOldest` (vorher blieben alle WMs stehen und zählten mit).
 * **Gegner-/Vereinsfenster** `0x128:0x2A` = Datei **0x4D385–0x4E5D4** (Stub Ov 0x128 Segment 0x14D9: Einträge ab +0x20 je
   5 Byte, +0x2A → Overlay-Offset 0x95, Overlaybeginn Datei 0x4D2F0), Argumente (Verein, Seite [bp+8] 0/1/2, [bp+0xA]).
@@ -1021,7 +1021,7 @@ Teil 1 – Nationalteam/Länder (`ndisasm -b 16`, `tools/reverse-engineering/dis
   (`disasm.py --xref`). Remake: `MatchEngine.NationalPenaltyManagerValue`.
 * **Reihenwerte „WM Vorbereitung“ (A024):** 0x3B5F5–0x3B6C4 ruft 0x977F(Verein, Reihe, Teil, 0, 0) und zeigt (Byte 2 + Byte 1) / 2
   = (Kondition + Technik) / 2 (Packung 0x9CDE–0x9D13: Kondition [bp−4], Technik [bp−6], Form [bp−8]); mit Vereinsfeld 0x16 ≠ 0
-  und Schalter 0 Spielerweg 0x98F8 (0x97D6–0x97E2). Remake: `GameState.NationalPanelLineValue`. Leere Formation mit Einstellung
+  und Schalter 0 Spielerweg 0x98F8 (0x97D6–0x97E2). Remake: `NationalModule.NationalPanelLineValue`. Leere Formation mit Einstellung
   „automatisch aufstellen“: Aufstellung der Neuaufstellung 0x426BC (`NationalCoach.StandInFormation`).
 
 
@@ -1034,14 +1034,14 @@ Teil 2 – Europapokal und Liga-Code:
 * **Penaltyschießen im Minutenweg (A077):** 0x36B5D ruft 0x32AA3 nur mit K.-o.-Merker (Datei 0x371F0); Masken und Zeilen siehe
   `docs/spielberechnung.md` §19.
 * **Teilnahme für die Werbebewertung (A037):** 0x44A48 liest Paarungslisten statt Bits (Masken 0x10 WM, 0x40 Meisterrunde, 0x20
-  Europapokal, 0x08 DEB-Pokal); Einzelheiten in `GameState.CurrentParticipation`.
+  Europapokal, 0x08 DEB-Pokal); Einzelheiten in `FinanceModule.CurrentParticipation`.
 
 Teil 3 – Spielplan und Start:
 
 * **Liga-Spielplan (A113):** 0x4E7C7 (Tabelle DGROUP 0x2DC, `docs/archiv/analyse/re-nachtrag.md` §4) schreibt Satzplätze
   (Buchstabe − 'a' + Basis); die Paarungen folgen also der Satzfolge der Liga (Startmischung 0x43A17, Saisonwechsel 0x5644E,
   Tausch 0x36169), nicht dem Rang des Vereinsindex. Andere Ligagrößen gibt es nicht (DGROUP 0x7B1 + Liga = 12). Remake:
-  `Schedule.ForSlots` beim Spielstart (`NewGame.Create`) und im Saisonwechsel (`GameState.BuildLeagueSchedules`).
+  `Schedule.ForSlots` beim Spielstart (`NewGame.Create`) und im Saisonwechsel (`CompetitionModule.BuildLeagueSchedules`).
 * **Gruppenpläne:** 0x30427 ruft 0x4E7C7 (Datei 0x3068B) mit Tabelle DGROUP 0x324 bzw. 0x30C, n = [DGROUP 0x4DD8 + 2 · Wettbewerb]
   + 1, Spieltag 1 … [0x4DD8 + 2 · Wettbewerb] + 3 · (Wettbewerb > 0) (Datei 0x3071D–0x3074C): Vierergruppen sechs Spieltage, ab
   Spieltag 4 mit getauschtem Heimrecht – auch die Aufstiegsrunde (Wettbewerb 1, Plätze DGROUP 0xCFF4 + 8 + 4 · Gruppe). Remake:
@@ -1083,7 +1083,7 @@ Teil 2 (Transfermarkt):
 * **„Schon 29 Mann“ (F089):** 0x42CB1 (Datei 0x42CF0–0x42D44): außer im Markt-Satz 4 und wenn der Verein des Spielers (Pool
   `+0x1D`) der des Managers ist (Managersatz `+0x14`), bricht ein Besitz > Grenze − 1 = 28 ab; Zählung 0xF8:0x75 = Datei 0x3CCEB
   (eigener Satz, dazu Plätze der anderen Manager und des Markts mit Pool `+0x1A` = Manager – also verliehene **und** eigene
-  Spieler auf dem Markt). Im Remake `TransferMarket.IsSquadFull`, `GameState.OwnedPlayers` (zählt seit Teil 2 die eigenen
+  Spieler auf dem Markt). Im Remake `TransferMarket.IsSquadFull`, `FinanceModule.OwnedPlayers` (zählt seit Teil 2 die eigenen
   Markt-Plätze außerhalb des Kaders, A380).
 * **Talentsuche (A244/A245):** Die Rückfrage („Möchten Sie, daß Ihr 'Spion' / für Sie auf Talentsuche geht?“, Datei
   0x1B121/0x1B13E über DGROUP 0x1339/0x133D, „Preis:“ 0x1341) steht im Remake schon so. Nach dem Start (Datei 0x46A14–0x46A38)

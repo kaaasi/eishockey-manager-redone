@@ -167,7 +167,7 @@ public class MessageStoreTests
         var posted = 0;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -182,7 +182,7 @@ public class MessageStoreTests
             posted = MessageLog.For(game).All.Count;
             TestSeason.KeepSquad(game, game.Managers[0]);
             TestSeason.KeepSquad(game, active);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(firstSeason + 4, game.Season);
         Assert.True(posted > FinanceModule.MessageCapacity, $"nur {posted} Nachrichten in vier Saisons");

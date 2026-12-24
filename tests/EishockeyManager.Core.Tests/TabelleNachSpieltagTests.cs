@@ -108,7 +108,7 @@ public class TabelleNachSpieltagTests
             game.Options.ToggleReport(ReportKind.Table, league);
 
         var steps = new List<SeasonStep>();
-        for (var guard = 0; game.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver); guard++)
+        for (var guard = 0; game.Seasons.Phase is not (SeasonPhase.SeasonOver or SeasonPhase.GameOver); guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             steps.AddRange(game.Continue());

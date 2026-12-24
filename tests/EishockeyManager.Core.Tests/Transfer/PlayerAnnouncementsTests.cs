@@ -73,7 +73,7 @@ public class PlayerAnnouncementsTests
     /// <summary>Zeitleiste bis mindestens Tag <paramref name="day"/> (<see cref="GameState.Continue"/>).</summary>
     private static void Days(GameState game, int day)
     {
-        while (game.CurrentDay < day && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay < day && game.Seasons.Phase == SeasonPhase.Running)
         {
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
@@ -120,11 +120,11 @@ public class PlayerAnnouncementsTests
         foreach (var other in club.Players.Where(x => x != p))
             other.ContractYears = 3;
         SeasonHelper.PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Contains(p, club.Players);
         Assert.Equal((1, ContractNotice.Retiring), (p.ContractYears, p.Notice));
         SeasonHelper.PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(p, club.Players);
         Assert.Contains(p, game.Transfers.RetiredPlayers);
     }
@@ -159,7 +159,7 @@ public class PlayerAnnouncementsTests
         // Chance je Tag 1/(4 · (p + 1)), p um 40 … 70: ein Teil meldet sich, nicht jeder (keine Frist).
         Assert.InRange(offered.Count, 3, expiring.Count - 3);
         // Wer sich nicht gemeldet hat, geht in die Verhandlung am Saisonende (0x27D05).
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         Assert.All(expiring.Except(offered).Where(club.Players.Contains), p => Assert.True(TransferModule.IsRenewalPending(p), p.Name));
     }
 
@@ -204,7 +204,7 @@ internal static class SeasonHelper
 {
     internal static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)

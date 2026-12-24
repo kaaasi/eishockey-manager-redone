@@ -75,7 +75,7 @@ public class AddManagerScreenTests
         Assert.Single(game.Managers);
 
         d.Click(150, Row(1) + 5); // Logo → Vereinsauswahl in Satzfolge des Spiels
-        var club = game.ClubRecordOrder()[1];
+        var club = game.Seasons.ClubRecordOrder()[1];
         Assert.NotEqual(own, club);
         var name = game.Clubs[club].Name;
         var cell = SetupScreen.ClubCell(1);
@@ -106,7 +106,7 @@ public class AddManagerScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var own = game.Managers[0].ClubIndex;
-        var place = game.ClubRecordOrder().ToList().IndexOf(own);
+        var place = game.Seasons.ClubRecordOrder().ToList().IndexOf(own);
 
         d.OpenTile("Neuer");
         var setup = Assert.IsType<SetupScreen>(d.Host.Current);

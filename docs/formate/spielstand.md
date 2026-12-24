@@ -30,13 +30,13 @@ Die Ablage in der Datei steht unten im Abschnitt „Datei“ (Feld `Random` usw.
 Jeder Spieler hat eine dauerhafte ID `Player.Id` (`src/EishockeyManager.Core/Kader/Player.Identity.cs`, `[APPROX]`:
 das Original kennt keine IDs). 0 heißt „noch nicht im Spiel“.
 
-- **Vergabe:** `GameState.NextPlayerId` zählt nur aufwärts (Start 1).
+- **Vergabe:** `SquadModule.NextPlayerId` zählt nur aufwärts (Start 1).
   - Spielstart (`NewGame.Create`, nach dem Kaderaufbau): alle Kaderspieler in Vereins- und Kaderreihenfolge.
   - Jedes Talent über `PlayerFactory.CreateTalent(game, …)`: Kader-KI der Computervereine und Talentsuche.
   - Pool, Transfer, Leihe und Laufbahnende erzeugen keine Spieler und behalten die ID; eine ID wird nie neu vergeben,
     auch nicht nach dem Laufbahnende.
 - Die Vergabe verbraucht keinen Zufall; die Mehrsaison-Abdrücke aus Teil `-rng` bleiben unverändert (ohne `Id`).
-- **Prüfung:** `GameState.ValidatePlayerIdentity()` meldet Spieler, die mehrfach vorkommen; ungültige oder doppelte
+- **Prüfung:** `SquadModule.ValidatePlayerIdentity()` meldet Spieler, die mehrfach vorkommen; ungültige oder doppelte
   IDs; Aufstellungen mit kaderfremden Spielern; Leihen ohne Stammverein; Markt-, Gebots- und Nationalkaderverweise ins
   Leere. `FindPlayer(id)` löst eine ID über Kader, Pool und `RetiredPlayers` auf.
 - **Für Teil `-format`** als ID zu sichern: Kader, Aufstellung/Blöcke, Transfermarkt (Angebote, Gebote), vertragsloser

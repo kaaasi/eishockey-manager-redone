@@ -97,10 +97,10 @@ public class PlayerFactoryTests
         // in die nächste Saison, statt nach der ersten Saison aufzuhören.
         for (var search = 0; search < 15 && successes == 0; search++)
         {
-            while (game.Phase != SeasonPhase.Running)
+            while (game.Seasons.Phase != SeasonPhase.Running)
             {
-                if (game.Phase == SeasonPhase.SeasonOver)
-                    game.StartNextSeason();
+                if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                    game.Seasons.StartNextSeason();
                 else
                     game.Continue();
             }

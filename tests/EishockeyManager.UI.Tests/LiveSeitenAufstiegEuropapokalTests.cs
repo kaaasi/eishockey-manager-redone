@@ -41,7 +41,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     {
         for (var guard = 0; game.CurrentDay < day; guard++)
         {
-            Assert.True(guard < 1000 && game.Phase == SeasonPhase.Running, "Tag nicht erreicht");
+            Assert.True(guard < 1000 && game.Seasons.Phase == SeasonPhase.Running, "Tag nicht erreicht");
             game.Continue();
         }
         Assert.Equal(day, game.CurrentDay);
@@ -104,7 +104,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         game.Options.Reports[7] = true;
         var first = PromotionRoundScreen.DayOf(0);
         PassTo(game, first);
-        var group = game.RelegationGroups.Single(g => g.Upper == League.Bundesliga); // Gruppe 0: „Aufstieg  1.Liga“
+        var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga); // Gruppe 0: „Aufstieg  1.Liga“
         Assert.Equal(0, group.PlayedRounds);
         var random = OriginalRandom.FromSeed(7);
         var day = LiveMatchDay.Begin(game, group.Rounds[0].Matches.Select(m =>
@@ -218,7 +218,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         options(game.Options);
         // ohne Anzeige bis kurz vor den ersten Europapokal-Termin (die Zeitleiste allein, kein Live-Bildschirm)
         var first = SeasonCalendar.DaysOf(DayEvents.EuropeanCup)[0];
-        while (game.CurrentDay < first - 1 && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay < first - 1 && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
         d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));

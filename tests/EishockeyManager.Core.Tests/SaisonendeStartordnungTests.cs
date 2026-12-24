@@ -25,18 +25,18 @@ public class SaisonendeStartordnungTests
             FinalTables = Enum.GetValues<League>().ToDictionary(l => l, l => (IReadOnlyList<int>)Enumerable.Range((int)l * 12, 12).ToArray()),
         };
         if (forcedUpper >= 0)
-            GameState.InsertForcedRelegation(upper, 0, forcedUpper, c => Level(c) == League.Bundesliga);
+            SeasonModule.InsertForcedRelegation(upper, 0, forcedUpper, c => Level(c) == League.Bundesliga);
         if (forcedLower >= 0)
-            GameState.InsertForcedRelegation(lower, 0, forcedLower, c => Level(c) == League.ZweiteLiga);
+            SeasonModule.InsertForcedRelegation(lower, 0, forcedLower, c => Level(c) == League.ZweiteLiga);
         foreach (var (places, up, down) in new[] { (upper, League.Bundesliga, League.ZweiteLiga), (lower, League.ZweiteLiga, League.Oberliga) })
         {
             bool IsUpper(int c) => Level(c) == up;
-            var (promoted, relegated) = GameState.RelegationExchange(places, IsUpper);
+            var (promoted, relegated) = SeasonModule.RelegationExchange(places, IsUpper);
             record.PromotedInto[up].AddRange(promoted);
             record.RelegatedInto[down].AddRange(relegated);
-            record.InnerMoves.AddRange(GameState.InnerMoves(places, IsUpper).Select(m => new InnerMove(down, m.Slot, m.Club)));
+            record.InnerMoves.AddRange(SeasonModule.InnerMoves(places, IsUpper).Select(m => new InnerMove(down, m.Slot, m.Club)));
         }
-        GameState.ResolveDoubleMoves(record, upper, c => Level(c) == League.Bundesliga);
+        SeasonModule.ResolveDoubleMoves(record, upper, c => Level(c) == League.Bundesliga);
         return record;
     }
 
@@ -64,8 +64,8 @@ public class SaisonendeStartordnungTests
         // Gruppe 1 [Bad Nauheim, Füssen, 20, Memmingen] (Weißwasser Zwangsabsteiger → Platz 3).
         int[] upper = [Kassel, Weisswasser, 2, Koeln], lower = [Nauheim, Fuessen, 20, Memmingen];
         var record = Record(upper.ToArray(), lower.ToArray(), Koeln, Weisswasser);
-        GameState.InsertForcedRelegation(upper, 0, Koeln, c => Level(c) == League.Bundesliga);
-        GameState.InsertForcedRelegation(lower, 0, Weisswasser, c => Level(c) == League.ZweiteLiga);
+        SeasonModule.InsertForcedRelegation(upper, 0, Koeln, c => Level(c) == League.Bundesliga);
+        SeasonModule.InsertForcedRelegation(lower, 0, Weisswasser, c => Level(c) == League.ZweiteLiga);
         var at = SwapSlots(upper, lower);
 
         foreach (var league in Enum.GetValues<League>().Where(l => l != League.Oberliga))
@@ -85,7 +85,7 @@ public class SaisonendeStartordnungTests
         // Doppelter Platz nur in Gruppe 1 (Weißwasser auf Platz 3 und 4): em.exe Tausche (12, 24), (12, 25).
         int[] upper = [14, 15, 10, 11], lower = [24, 25, 20, Weisswasser];
         var record = Record(upper.ToArray(), lower.ToArray(), -1, Weisswasser);
-        GameState.InsertForcedRelegation(lower, 0, Weisswasser, c => Level(c) == League.ZweiteLiga);
+        SeasonModule.InsertForcedRelegation(lower, 0, Weisswasser, c => Level(c) == League.ZweiteLiga);
         var at = SwapSlots(upper, lower);
 
         foreach (var league in Enum.GetValues<League>())
@@ -97,7 +97,7 @@ public class SaisonendeStartordnungTests
     }
 
     /// <summary>
-    /// Satzfolge am 29. April vor der Mischung (<see cref="GameState.SeasonEndDriftOrder"/>, Grundlage der Mischung
+    /// Satzfolge am 29. April vor der Mischung (<see cref="SeasonModule.SeasonEndDriftOrder"/>, Grundlage der Mischung
     /// 0x35EDD und der Wanderung 0x09D1B(10)) wie die Sätze nach beiden Gruppen (0x36169). Vorher rot: Satz von Weißwasser trug
     /// den Zwischenstand Kassel (zieht in die Oberliga weiter), Bad Nauheim stand hinten in der 2. Liga.
     /// </summary>
@@ -110,14 +110,14 @@ public class SaisonendeStartordnungTests
         int[] lower = file84 ? [Nauheim, Fuessen, 20, Memmingen] : [24, 25, 20, Weisswasser];
         var record = Record(upper.ToArray(), lower.ToArray(), file84 ? Koeln : -1, Weisswasser);
         if (file84)
-            GameState.InsertForcedRelegation(upper, 0, Koeln, c => Level(c) == League.Bundesliga);
-        GameState.InsertForcedRelegation(lower, 0, Weisswasser, c => Level(c) == League.ZweiteLiga);
+            SeasonModule.InsertForcedRelegation(upper, 0, Koeln, c => Level(c) == League.Bundesliga);
+        SeasonModule.InsertForcedRelegation(lower, 0, Weisswasser, c => Level(c) == League.ZweiteLiga);
         var at = SwapSlots(upper, lower);
 
         var game = TestGames.Create();
-        game.InitializeLeagueSlots(Enumerable.Range(0, 3 * GameState.ClubsPerLeague).ToArray());
-        Assert.Equal(Enumerable.Range(12, 12), game.LeagueSlots(League.ZweiteLiga)); // Vorbedingung: Satzfolge geführt
-        Assert.Equal(at, game.SeasonEndDriftOrder(record).Take(3 * GameState.ClubsPerLeague));
+        game.Seasons.InitializeLeagueSlots(Enumerable.Range(0, 3 * GameState.ClubsPerLeague).ToArray());
+        Assert.Equal(Enumerable.Range(12, 12), game.Seasons.LeagueSlots(League.ZweiteLiga)); // Vorbedingung: Satzfolge geführt
+        Assert.Equal(at, game.Seasons.SeasonEndDriftOrder(record).Take(3 * GameState.ClubsPerLeague));
     }
 
     /// <summary>
@@ -131,16 +131,16 @@ public class SaisonendeStartordnungTests
         var game = OriginalImport.TryImport(File.ReadAllBytes(TransferOriginalTests.OriginalSave("FILE84.HOK")), database, 1993).Game!;
         game.OnMainMenu(game.ActiveManager, isReturn: false);
         int Club(string name) => game.Clubs.Single(c => c.Name == name).Index;
-        var slot = game.LeagueSlots(League.ZweiteLiga).ToList().IndexOf(Club("ES WEIßWASSER"));
+        var slot = game.Seasons.LeagueSlots(League.ZweiteLiga).ToList().IndexOf(Club("ES WEIßWASSER"));
         Assert.InRange(slot, 0, GameState.ClubsPerLeague - 1);
         // Abbruchzähler wie unten: FILE84 steht kurz vor dem 29. April.
-        for (var i = 0; i < 2000 && game.Phase != SeasonPhase.SeasonOver; i++)
+        for (var i = 0; i < 2000 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
         {
             game.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-        var second = game.SeasonEndDriftOrder(game.History[^1]).Skip(GameState.ClubsPerLeague).Take(GameState.ClubsPerLeague).ToList();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+        var second = game.Seasons.SeasonEndDriftOrder(game.Seasons.History[^1]).Skip(GameState.ClubsPerLeague).Take(GameState.ClubsPerLeague).ToList();
         Assert.Equal(Club("EC BAD NAUHEIM"), second[slot]);
         Assert.DoesNotContain(Club("EC KASSEL"), second);
     }
@@ -152,13 +152,13 @@ public class SaisonendeStartordnungTests
         var game = OriginalImport.TryImport(File.ReadAllBytes(TransferOriginalTests.OriginalSave("FILE84.HOK")), database, 1993).Game!;
         game.OnMainMenu(game.ActiveManager, isReturn: false);
         // Abbruchzähler: FILE84 steht kurz vor dem 29. April; 2000 Schritte reichen weit.
-        for (var i = 0; i < 2000 && game.Phase != SeasonPhase.SeasonOver; i++)
+        for (var i = 0; i < 2000 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
         {
             game.Continue();
             game.OnMainMenu(game.ActiveManager, isReturn: false);
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-        game.StartNextSeason();
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+        game.Seasons.StartNextSeason();
         string[] Order(League league) => LeagueTable.Compute(game, league, TableView.Gesamt, 0).Select(r => r.Club.Name).ToArray();
 
         // [ORIGINAL] FILE85 Platzliste DGROUP 0x5CCB (Sätze 12–23 bzw. 0–11 und 24–33; Oberliga-Neulinge 34/35 ausgelost), `file85_17`.

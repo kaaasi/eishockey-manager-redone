@@ -176,7 +176,7 @@ public class PixelVereinTests
             d.PlayMatchDay();
         }
         d.Move(1, 239);
-        Assert.Equal(Core.Competition.WorldCup, game.UpcomingMatch(Screens.Competitions.NationalMenu.Team(game))?.Competition);
+        Assert.Equal(Core.Competition.WorldCup, game.Seasons.UpcomingMatch(Screens.Competitions.NationalMenu.Team(game))?.Competition);
         Assert.True(Shows(d, SeasonInfo.IconSource(Core.Competition.WorldCup), 111, 35), "WM-Symbol fehlt (Modus 4)");
         Assert.False(Shows(d, HomeIcon, 126, 35) || Shows(d, AwayIcon, 126, 35), "Heim-/Auswärtssymbol bei einem WM-Spiel (Modus 4)");
     }

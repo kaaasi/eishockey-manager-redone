@@ -99,7 +99,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
         for (var change = 0; change < 4; change++)
         {
             int bought = 0, moved = 0, empty = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 var report = TestSquadKeeper.KeepPlayable(game, manager);
@@ -114,7 +114,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
                 game.Continue();
             }
             output.WriteLine($"{source} seed={seed} active={active} Saison {change + 1}: gekauft={bought} umgesetzt={moved} Markt-leer-Tage={empty}");
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 }

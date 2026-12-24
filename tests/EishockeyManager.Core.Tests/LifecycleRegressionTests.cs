@@ -17,9 +17,9 @@ public class LifecycleRegressionTests
         var leagues = game.Clubs.Select(c => c.League).ToArray();
         var listings = game.Transfers.TransferMarket.Listings.ToArray();
         var money = game.ActiveManager.Money;
-        Assert.Throws<InvalidOperationException>(() => game.StartNextSeason());
+        Assert.Throws<InvalidOperationException>(() => game.Seasons.StartNextSeason());
         Assert.Equal(season, game.Season);
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         Assert.Equal(ages, game.Clubs.SelectMany(c => c.Players).Select(p => p.Age));
         Assert.Equal(leagues, game.Clubs.Select(c => c.League));
         Assert.Equal(listings, game.Transfers.TransferMarket.Listings);
@@ -44,7 +44,7 @@ public class LifecycleRegressionTests
                 break;
         }
         Assert.NotNull(bid);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(bid.Listing, game.Transfers.TransferMarket.Listings);
         Assert.Empty(game.Transfers.TransferMarket.Bids);
         var money = game.ActiveManager.Money;
@@ -65,7 +65,7 @@ public class LifecycleRegressionTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         player.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(player, game.Squads.AllPlayers);
         Assert.DoesNotContain(player, club.Players);
@@ -91,12 +91,12 @@ public class LifecycleRegressionTests
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         foreach (var manager in game.Managers)
             manager.Money = 10_000_000;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public class LifecycleRegressionTests
             club.Lineup.Assign(LineupSlot.Forward(0, 0), leaving);
         });
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(28, staying.Age);
         Assert.Equal(2, staying.ContractYears);
@@ -148,7 +148,7 @@ public class LifecycleRegressionTests
         });
         var (origin, player) = loan!.Value;
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         // A115 (FILE44 → FILE46 VALLIERE): Leihe vom Markt endet frei (Pool +0x1A = 6,
         // Datei 0x275FF), nicht mit dem Stammvertrag beim Herkunftsverein.

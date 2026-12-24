@@ -83,7 +83,7 @@ public sealed partial class DebCup : ISeasonCompetition
     {
         var random = game.OriginalRandom;
         var slots = new int?[Teams];
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
         foreach (var club in managerClubs.Take(Teams))
         {
             int slot;
@@ -93,8 +93,8 @@ public sealed partial class DebCup : ISeasonCompetition
         }
 
         // [ORIGINAL] random(0, 35) zieht den Vereinssatz (Datei 0x343C9): alle Ligavereine in der Satzfolge der Ligen
-        // (GameState.LeagueSlots), nicht nach Vereinsindex.
-        var pool = Enum.GetValues<League>().SelectMany(game.LeagueSlots).ToList();
+        // (SeasonModule.LeagueSlots), nicht nach Vereinsindex.
+        var pool = Enum.GetValues<League>().SelectMany(game.Seasons.LeagueSlots).ToList();
         for (var slot = 0; slot < Teams; slot++)
         {
             if (slots[slot] is not null)
@@ -161,7 +161,7 @@ public sealed partial class DebCup : ISeasonCompetition
             return;
         var (round, number) = date;
 
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         // [ORIGINAL] Pokalzeile 0 – je Minute alle Paarungen des Termins in Platzfolge
         // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); jede Paarung wird eingetragen, sobald sie gerechnet ist.
         var ties = _rounds[round].Where(t => t.PlaysGame(number)).ToList();

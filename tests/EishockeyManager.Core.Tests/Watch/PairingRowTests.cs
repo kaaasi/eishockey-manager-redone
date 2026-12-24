@@ -140,7 +140,7 @@ public sealed class PairingRowTests
             var before = game.Clubs[passive.ClubIndex].Players.Concat(game.Clubs[active.ClubIndex].Players)
                 .ToDictionary(p => p, p => p.Goals);
             int Scored(Manager m) => game.Clubs[m.ClubIndex].Players.Where(before.ContainsKey).Sum(p => p.Goals - before[p]);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -156,7 +156,7 @@ public sealed class PairingRowTests
             }
             Assert.True(activeRows > 0);
             Assert.True(Scored(active) > 0);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(GameState.FirstSeason + 4, game.Season);
         var loaded = SaveGame.Load(SaveGame.Save(game));

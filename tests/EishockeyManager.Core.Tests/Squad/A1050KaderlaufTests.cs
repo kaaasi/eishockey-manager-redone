@@ -21,7 +21,7 @@ public class A1050KaderlaufTests
     private static void PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -66,7 +66,7 @@ public class A1050KaderlaufTests
         var slot = SlotOf(game, old);
         PlayToSeasonOver(game, _ => (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34));
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(old, club.Players);
         Assert.Contains(old, game.Transfers.RetiredPlayers);
@@ -93,7 +93,7 @@ public class A1050KaderlaufTests
         var slot = SlotOf(game, invalid);
         PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 100));
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(invalid, club.Players);
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
@@ -120,7 +120,7 @@ public class A1050KaderlaufTests
         var slot = SlotOf(game, invalid);
         PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 0));
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(invalid, club.Players);
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
@@ -150,7 +150,7 @@ public class A1050KaderlaufTests
             (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
         });
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(old, club.Players);
         Assert.Contains(old, game.Transfers.RetiredPlayers);
@@ -219,7 +219,7 @@ public class A1050KaderlaufTests
             player.UnsolicitedOffer = g.Clubs[0];
         });
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(player!, club.Players);
         Assert.Null(player!.UnsolicitedOffer);
@@ -264,9 +264,9 @@ public class A1050KaderlaufTests
               }
             }
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
-            var youth = game.History[^1].Managers.Single(m => m.Manager == 1).Events.Count(e => e == SeasonEvent.YouthJoined);
+            var youth = game.Seasons.History[^1].Managers.Single(m => m.Manager == 1).Events.Count(e => e == SeasonEvent.YouthJoined);
             foreach (var (p, slot, manager) in leaving)
             {
                 Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(p));

@@ -22,7 +22,7 @@ public class LeaguePlanTests
     /// <summary>Plan einer Liga gegen die feste Tabelle DGROUP 0x2DC über die aktuelle Satzfolge.</summary>
     private static void AssertPlanFollowsSlots(GameState game, League league)
     {
-        var slots = game.LeagueSlots(league);
+        var slots = game.Seasons.LeagueSlots(league);
         var plan = game.Cups.Schedules[league];
         Assert.Equal(12, slots.Count);
         Assert.Equal(44, plan.Count);
@@ -46,7 +46,7 @@ public class LeaguePlanTests
         var game = TestGames.Create(seed);
         foreach (var league in Enum.GetValues<League>())
         {
-            Assert.False(game.LeagueSlots(league).SequenceEqual(game.LeagueSlots(league).Order()), "Satzfolge ungemischt");
+            Assert.False(game.Seasons.LeagueSlots(league).SequenceEqual(game.Seasons.LeagueSlots(league).Order()), "Satzfolge ungemischt");
             AssertPlanFollowsSlots(game, league);
         }
     }
@@ -64,7 +64,7 @@ public class LeaguePlanTests
         var manager = game.ActiveManager;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -73,9 +73,9 @@ public class LeaguePlanTests
                     TestSeason.KeepSquad(game, manager, extendExpired: true);
                 game.Continue();
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             var season = game.Season;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(season + 1, game.Season);
             foreach (var league in Enum.GetValues<League>())
             {

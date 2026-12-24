@@ -98,7 +98,7 @@ public sealed class OriginalImportCupTests
         var (_, game, _) = Import("FILE39.HOK");
         var cup = game.Cups.DebCup!;
         var last = DebCup.DayOf(2, 2);
-        while (game.CurrentDay <= last && game.Phase == SeasonPhase.Running)
+        while (game.CurrentDay <= last && game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
         Assert.Equal(3, cup.CurrentRound);
         Assert.Equal(cup.Rounds[2].Select(t => t.Winner!.Value).Order(), cup.Rounds[3].SelectMany(t => new[] { t.First, t.Second }).Order());

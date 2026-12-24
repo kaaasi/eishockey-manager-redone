@@ -156,7 +156,7 @@ public sealed partial class FinanceModule
         _game.Matches.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in _game.Clubs)
             club.ForfeitsMatch = false;
-        foreach (var manager in _game.ActiveManagers)
+        foreach (var manager in _game.Seasons.ActiveManagers)
             _game.Clubs[manager.ClubIndex].ForfeitsMatch = IsShortHanded(_game.Clubs[manager.ClubIndex]);
     }
 
@@ -173,7 +173,7 @@ public sealed partial class FinanceModule
             return false;
         if (!away.ForfeitsMatch)
             return true;
-        foreach (var manager in _game.ActiveManagers)
+        foreach (var manager in _game.Seasons.ActiveManagers)
         {
             if (manager.ClubIndex == home.Index)
                 return true;

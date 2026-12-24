@@ -66,6 +66,9 @@ public sealed partial class GameState
 
     public int Season { get; internal set; } = FirstSeason;
 
+    /// <summary>Tag seit Saisonbeginn, den das Hauptmenü zeigt (Tag des nächsten eigenen Spiels).</summary>
+    public int CurrentDay { get; internal set; }
+
     /// <summary>Tage (seit Saisonbeginn) der Ligaspieltage.</summary>
     public IReadOnlyList<int> MatchDayDates => SeasonCalendar.LeagueMatchDays(LeagueMatchDays);
 
@@ -169,7 +172,7 @@ public sealed partial class GameState
 /// <summary>
 /// Datenbanksatz der Kennung eines Vereins (Name, Logo, Farbcode). [ORIGINAL] Der Platztausch 0x36169 mit Schalter 0x80
 /// tauscht im Vereinssatz Name, Manager, Logo +0x34 und Farbcode +0x3B (Datei 0x3628F–0x363F6); im Remake wandert dafür das
-/// <see cref="Club"/>-Objekt mit Name und Logografik, der Index bleibt am Platz (<c>GameState.SwapClubPlaces</c>). Die Kennung ist
+/// <see cref="Club"/>-Objekt mit Name und Logografik, der Index bleibt am Platz (<c>SeasonModule.SwapClubPlaces</c>). Die Kennung ist
 /// deshalb der Datenbanksatz mit dem Namen des Vereins – Vereinsnamen sind in <c>kb\23</c> eindeutig und ändern sich nicht
 /// (der Import ordnet die Sätze ebenso über den Namen zu, <c>OriginalImport</c>).
 /// </summary>

@@ -9,7 +9,7 @@ Replica:      the season change of em.exe from its bytes (`../hok/zwangsabstieg.
               that stands on the listed slot (Datei 0x4CBD5-0x4CC59 -> 0x4CCB4): green under league L = 0xD0ED[2L + k], red
               under league L >= 1 = 0xD0E7[2(L - 1) + k].
 Remake:       `emtool`-like run (HokCompare.Import/OnMainMenu/Continue) from FILE84 to the season end, then the season review
-              (SeasonRecord: PromotedInto, GameState.ShownRelegatedInto, manager events) and StartNextSeason. Built as a temporary
+              (SeasonRecord: PromotedInto, SeasonModule.ShownRelegatedInto, manager events) and StartNextSeason. Built as a temporary
               console project next to the repository (needs the .NET SDK; skip with --ohne-remake).
 
 The new Oberliga clubs (group 2, Oberliga/regional) are drawn at random in every version (replica: fixed sequence).
@@ -83,14 +83,14 @@ var g = HokCompare.Import(args[0], ClubDatabase.Load(GameData.Locate(args[1])), 
 League[] all = [League.Bundesliga, League.ZweiteLiga, League.Oberliga];
 string N(int c) => g.Clubs[c].Name;
 g.OnMainMenu(g.ActiveManager, isReturn: false);
-for (var i = 0; i < 20000 && g.Phase != SeasonPhase.SeasonOver; i++) { g.Continue(); g.OnMainMenu(g.ActiveManager, isReturn: false); }
+for (var i = 0; i < 20000 && g.Seasons.Phase != SeasonPhase.SeasonOver; i++) { g.Continue(); g.OnMainMenu(g.ActiveManager, isReturn: false); }
 Console.WriteLine($"HALT|{HokCompare.Halt(g)}");
-var r = g.History[^1];
+var r = g.Seasons.History[^1];
 foreach (var l in all)
-    Console.WriteLine($"SHOWN|{l}|{string.Join(";", l == League.Bundesliga ? [] : GameState.ShownRelegatedInto(r, l).Select(N))}|{string.Join(";", GameState.ShownPromotedInto(r, l).Select(N))}");
+    Console.WriteLine($"SHOWN|{l}|{string.Join(";", l == League.Bundesliga ? [] : SeasonModule.ShownRelegatedInto(r, l).Select(N))}|{string.Join(";", SeasonModule.ShownPromotedInto(r, l).Select(N))}");
 foreach (var m in r.Managers)
     Console.WriteLine($"EVENTS|{N(m.Club)}|{m.Rank}. Platz {m.League}|{string.Join(",", m.Events)}|{m.Premium}");
-g.StartNextSeason();
+g.Seasons.StartNextSeason();
 foreach (var l in all)
     Console.WriteLine($"LEAGUE|{l}|{string.Join(";", Enumerable.Range(0, g.Clubs.Count).Where(c => g.Clubs[c].League == l).Select(N))}");
 foreach (var l in all)

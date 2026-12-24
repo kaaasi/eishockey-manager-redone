@@ -212,7 +212,7 @@ public class OwnListingLimitTests
         void Check(GameState g)
         {
             var club = g.Clubs[manager.ClubIndex];
-            if (active && g.Phase == SeasonPhase.Running)
+            if (active && g.Seasons.Phase == SeasonPhase.Running)
                 foreach (var p in club.Players.Where(p => p.Role != PlayerRole.Forward && !p.OnLoan
                                                           && p.Notice != ContractNotice.Retiring).ToArray())
                     if (g.Transfers.TransferMarket.Offer(g, manager, p) != TransferResult.Accepted)

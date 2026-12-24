@@ -28,7 +28,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// </summary>
     public static SeasonEndSummaryScreen Open(ScreenHost host, MainMenuScreen menu)
     {
-        host.Actions.Do(game => game.ShowSeasonEndManager(0));
+        host.Actions.Do(game => game.Seasons.ShowSeasonEndManager(0));
         return new SeasonEndSummaryScreen(host, menu);
     }
 
@@ -63,7 +63,7 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     /// <summary>
     /// Symbol 8 (Weltkugel) für Statusbit 0x40 „unter den ersten fünf der 1. Liga“ ([ORIGINAL] Datei 0x2714F, Tabelle DGROUP 0x4B2E).
-    /// Das Bit ist abgeleitet, nicht gespeichert (<see cref="GameState.HasTopFiveStatus"/>) und kommt als letztes Symbol (Bit 6).
+    /// Das Bit ist abgeleitet, nicht gespeichert (<see cref="SeasonModule.HasTopFiveStatus"/>) und kommt als letztes Symbol (Bit 6).
     /// </summary>
     public static Rect TopFiveIcon => Symbol(8);
 
@@ -78,7 +78,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     {
         // Symbol 9 kommt nicht aus den Statusbits, sondern zählt je Neuzugang am Ende (sonst fiele es auf Symbol 6).
         var icons = result.Events.Where(e => !IsSinglePremium(e) && e != SeasonEvent.YouthJoined).Select(EventIcon).ToList();
-        if (game.HasTopFiveStatus(record, result))
+        if (game.Seasons.HasTopFiveStatus(record, result))
             icons.Add(TopFiveIcon);
         // [ORIGINAL] Datei 0x2717F–0x2725D: nach den Statusbits 0–6 die Einzelprämien in der Folge Torhüter, Topscorer, Fair-Play.
         icons.AddRange(result.Events.Where(IsSinglePremium).Select(EventIcon));
@@ -91,7 +91,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// <summary>
     /// Zahl der Jugendspieler, die im Fenster dieses Managers in den Kader rücken (Symbol 9): je Neuzugang ein
     /// <see cref="SeasonEvent.YouthJoined"/>, das der Spielkern vor dem Fenster vermerkt ([ORIGINAL] Jugend in der Managerschleife
-    /// von 0x26F20, Datei 0x2728C–0x27320; <c>GameState.SeasonEndYouthEvents</c>).
+    /// von 0x26F20, Datei 0x2728C–0x27320; <c>SeasonModule.SeasonEndYouthEvents</c>).
     /// </summary>
     public static int YouthJoined(ManagerSeasonResult result) => result.Events.Count(e => e == SeasonEvent.YouthJoined);
 
@@ -115,20 +115,20 @@ public sealed class SeasonEndSummaryScreen : Screen
             return;
         _index++;
         var game = actions.View.Game;
-        if (_index < game.History[^1].Managers.Count)
+        if (_index < game.Seasons.History[^1].Managers.Count)
         {
             var index = _index;
-            actions.Do(g => g.ShowSeasonEndManager(index)); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
+            actions.Do(g => g.Seasons.ShowSeasonEndManager(index)); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
             return;
         }
-        if (game.IsGameOver)
+        if (game.Seasons.IsGameOver)
         {
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
             return;
         }
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
-        actions.Do(g => g.StartNextSeasonWithRenewals());
+        actions.Do(g => g.Seasons.StartNextSeasonWithRenewals());
         Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
     }
 
@@ -141,7 +141,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         var actions = Host.Actions;
         var (worldOnly, entries) = actions.Do(game =>
         {
-            game.ReturnToFirstActiveManager();
+            game.Seasons.ReturnToFirstActiveManager();
             return (game.National.WorldOnly, game.SeasonChangeHighscoreEntries);
         });
         // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
@@ -158,7 +158,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     public override void Draw(Surface s, GameView view)
     {
         var game = view.Game;
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var result = record.Managers.Count == 0 ? null : record.Managers[Math.Min(_index, record.Managers.Count - 1)];
         _menu.SelectedBigTile = -1;
         // [ORIGINAL] 0x26F20 zeigt je Manager zuerst das Fenster 0x26D9A (Aufruf Datei 0x2700A) und bucht danach die Prämien

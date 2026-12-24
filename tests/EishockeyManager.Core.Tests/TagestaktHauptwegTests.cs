@@ -233,7 +233,7 @@ public class TagestaktHauptwegTests
             // Vergleich vor der ersten Poolschleife des Saisonendes: Sie löscht die Angebotsbits jedes Kaderplatzes (Datei 0x274EB).
             using (SeasonEndArrange.Before(_ =>
                 Assert.All(squad1, e => Assert.Equal(e.Value, (e.Key.Notice, e.Key.NegotiationLock, e.Key.UnsolicitedOffer)))))
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 200, "Saisonende nicht erreicht");
                     Step();
@@ -268,7 +268,7 @@ public class TagestaktHauptwegTests
                 var club = game.Clubs[game.Managers[0].ClubIndex];
                 Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.Managers[0], Listable(club)));
             }
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 TopUp(game);
@@ -285,7 +285,7 @@ public class TagestaktHauptwegTests
             Assert.Equal(saved, SaveGame.Save(loaded.Game!));
             game = loaded.Game!;
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 

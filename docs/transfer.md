@@ -49,7 +49,7 @@ Stubeinträge Ov 0x118 (Stub-Segment 0x14C7, Datei 0x16A70): 0x2A → 0x465F1 Tr
 | Wechsel der Liste | 0x494EF (Stub 0x5C) | gerufen beim Saisonstart (0x43A9F) und täglich mit random(0, Managerzahl + 2) = 0 (0x54E71); Ablauf und Umsetzung in Teil 5 (unten) |
 
 Abbildung im Remake: Tageszähler &gt; 232 = Phase `SeasonOver`; [0xE1A4] je Saison und Tag aus eigenem Startwert
-(`GameState.ContractTurnFactor`, `[APPROX]`); Zufall der Verhandlung aus dem gemeinsamen Strom `GameState.Random` (Runde 21, Spur `zufallsstrom` Teil 4; vorher `ContractRandom`); Kaderplatz 3 = vierter Spieler
+(`TransferModule.ContractTurnFactor`, `[APPROX]`); Zufall der Verhandlung aus dem gemeinsamen Strom `GameState.Random` (Runde 21, Spur `zufallsstrom` Teil 4; vorher `ContractRandom`); Kaderplatz 3 = vierter Spieler
 in `Club.Players` (`[APPROX]`).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 1: Kauf und Saisonende)
@@ -83,8 +83,8 @@ Liste hinter dem Fenster am Saisonende = Bildschirm „Verträge“ (Original 0x
 
 ## Transferfolgen beim Computerverein (Spur `kader-transfer`, Teil 3; F005, F006)
 
-Umsetzung: `Core/Transfer/Transfer.ComputerClub.cs` (`ComputerClubTransferRules`, `GameState.StrengthenBuyer`,
-`GameState.AcceptSponsorSubsidy`; `TransferMarket.Bid`/`Sign` mit `out SponsorSubsidyOffer?`); Frage in `UI/Screens/Team/TransferDialog.cs` (`DialogKind.Subsidy`);
+Umsetzung: `Core/Transfer/Transfer.ComputerClub.cs` (`ComputerClubTransferRules`, `TransferModule.StrengthenBuyer`,
+`TransferModule.AcceptSponsorSubsidy`; `TransferMarket.Bid`/`Sign` mit `out SponsorSubsidyOffer?`); Frage in `UI/Screens/Team/TransferDialog.cs` (`DialogKind.Subsidy`);
 Tests `ComputerClubTransferEffectsTests`, `TransferLoanSponsorScreenTests`. Kein neues Spielstandsfeld.
 
 | Regel | Fundstelle | Inhalt |
@@ -107,7 +107,7 @@ Computervereins auf (das Original kennt dort nur Teamwerte).
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 2: Versicherung, Sperre)
 
 Umsetzung: `Core/Kader/Player.Contract.cs` (`Player.InsurancePremium`, `Player.InsuranceLocked`), `Core/Kader/Contracts.cs` (`Contracts.InsuranceOffer`,
-`CanChangeInsurance`, `ApplyInsurance`), `Core/Transfer/Transfer.Contract.cs` (`GameState.PayInsurance`), Dialog
+`CanChangeInsurance`, `ApplyInsurance`), `Core/Transfer/Transfer.Contract.cs` (`TransferModule.PayInsurance`), Dialog
 `UI/Screens/Team/ContractDialog.cs`; Migration 17 → 18 (vorläufig); Tests `InsuranceNegotiationLockTests`,
 `NegotiationInsuranceFieldScreenTests`.
 
@@ -131,7 +131,7 @@ Verhandlung nach dem Kauf, wird der neue Platz verworfen und mit ihm der Abschlu
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Rest von Teil 2: Start- und Wechselgehalt)
 
-Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Kader/Contracts.cs`), `GameState.ApplyStartSalaries`
+Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Kader/Contracts.cs`), `TransferModule.ApplyStartSalaries`
 (`Core/Transfer/Transfer.Squads.cs`, Anschluss in `GameState.InitializeManagerSystems`), Kauf in `TransferMarket.Bid`; Tests
 `StartAndTransferSalaryTests` (Goldtest aus FILE01, FILE09, FILE10 und FILE07).
 
@@ -152,7 +152,7 @@ Forderung des Remakes (`Contracts.Demand`).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 3: unaufgeforderte Angebote, Knöpfe)
 
-Umsetzung: `Core/Transfer/Transfer.Unsolicited.cs` (`UnsolicitedOfferRules`, `GameState.RollUnsolicitedOffers`, `OpenUnsolicitedOffer`,
+Umsetzung: `Core/Transfer/Transfer.Unsolicited.cs` (`UnsolicitedOfferRules`, `TransferModule.RollUnsolicitedOffers`, `OpenUnsolicitedOffer`,
 `AcceptUnsolicitedOffer`), Feld `Player.UnsolicitedOffer` (Schema 19, vorläufig), Anschluss täglich in `AnnounceContractEnds`;
 Angebotsfenster `TransferDialog.ForUnsolicited` im Bildschirm „Transfer“; Tests `UnsolicitedOfferTests`,
 `TransferOwnPlayerOfferScreenTests`.
@@ -278,7 +278,7 @@ Felder des Kaderplatzes (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Manager) für das S
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 4: Transfermarkt-Takt)
 
-Umsetzung: `TransferMarket.CatchUpManagerDay` (`Core/Transfer/Transfer.Listed.cs`, Tageslauf), `GameState.TransferAccount` (`Core/Transfer/Transfer.Purchase.cs`),
+Umsetzung: `TransferMarket.CatchUpManagerDay` (`Core/Transfer/Transfer.Listed.cs`, Tageslauf), `TransferModule.TransferAccount` (`Core/Transfer/Transfer.Purchase.cs`),
 Kontoleiste `TransferScreen.DrawAccountBar`; Tests `MarketCycleTests`. Kein neues Spielstandsfeld.
 
 | Regel | Fundstelle em.exe | Umsetzung |
@@ -286,7 +286,7 @@ Kontoleiste `TransferScreen.DrawAccountBar`; Tests `MarketCycleTests`. Kein neue
 | Listenwechsel mit random(0, Managerzahl + 2) = 0 **im Zug jedes Managers** an Tagen mit Ereignis (Tagesbyte ∉ {0, 9, 255}, 9 gilt als 0, Datei 0x54D4C–0x54D65), nicht in der WM-Schleife, nicht beim Saisonwechsel (Liste bleibt, R688-05) | 0x54E65–0x54E7C | `TransferMarket.ListChangeTurn` je Manager aus `MainPathListChanges` (#678; vorher einmal je Kalendertag); A256 |
 | Angebot für eigene Spieler auf dem Markt im Tagesablauf, Gebotsverfall nur im Lauf von Manager 0, Markt-Verfall +0x13 > 0x38 → −10 | 0x072DD, 0x07215, 0x071BB (Tagesablauf 0x07169, Hauptweg nur am Zähler ≡ 0/4) | `TransferMarket.CatchUpManagerDay` aus `ManagerDailyRun` bzw. Schritt (c) der WM-Schleife (#678) |
 | Bietender Verein: 0x059B8 mit Europapokal-Schalter 0 (Vereine 0 … 42 ohne Manager, Stärke nahe der Spielerstärke) | 0x07364 | `UnsolicitedOfferRules.Bidder` (vorher beliebiger Ligaverein); A257 |
-| Kontoleiste: Kontostand, Schulden (0x57768), Anlagen (Aktien zum Kurs + Forderungen samt Sparbuch), Saldo = Konto + Anlagen − Schulden | 0x463CC | `GameState.TransferAccount`; A381, F109 |
+| Kontoleiste: Kontostand, Schulden (0x57768), Anlagen (Aktien zum Kurs + Forderungen samt Sparbuch), Saldo = Konto + Anlagen − Schulden | 0x463CC | `TransferModule.TransferAccount`; A381, F109 |
 
 `[APPROX]`: Zufall weiter aus der Hauptquelle (Abdrücke der Mehrsaisonproben neu); Höhe des Markt-Angebots weiter beim
 Angebot statt beim Anklicken (0x47347); Bieter mit der Stärke des Spielers wie bei den unaufgeforderten Angeboten; Saldo je
@@ -301,7 +301,7 @@ Partner wie bei `TotalDebts` (Kredite zwischen zwei Managern verrechnet, Bank Sp
 | „Na gut.“: angenommen, weiter wie beim Computermarkt (Kaderplatz 0x477E7, Verhandlung, Geld); „Nein !“: Meldung DGROUP 0x1209 und Sperre des Markt-Platzes für den Bieter (+0x1A \|= 0x80 \| Bit) | 0x4774A, 0x47AC8–0x47ADD | `AnswerSeller`; Sperre jetzt auch bei abgelehnten Geboten an Manager (vorher nur Computermarkt) |
 | Nachbearbeitung eines neuen Kaderplatzes: Tendenz +0x0E = random(35, 65); Steuerbyte +0x14 = random(1, 13) \| random(1, 3) << 4 \| random(0, 1) << 7 | 0x4907A (aus 0x42CB1 an 0x42E6B, nach der Energie 0x42E4C) | `Player.RollTrend`, `TrendScore`, `TrendControl` beim Listenwechsel (`RollSlotFields`); F113 |
 | Anzeige der Tendenz (Wert − 30) / 13 → „Fallend./Konstant./Steigend.“; Balken (Wert − 30) · 100 / 38; Eingang des Spielerwerts | 0x41AE0, 0x041AC, 0x4A0A7 | `Player.TrendOf`, `PlayerInfoPopup.BarValues`, `PlayerValue.Inputs` |
-| Grundstärken des Listenwechsels aus Vereinsfeld 0x19/0x1B; bei Nationalteams (t = 1) setzt der Lader 0x2EF1B diese Felder aus der Ländertabelle DGROUP 0x4C4E (je −2), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) | 0x4981E–0x4991C | `RollMarketStrengths` mit `GameState.NationalRatings` (vorher Datenbankstärke); A209 |
+| Grundstärken des Listenwechsels aus Vereinsfeld 0x19/0x1B; bei Nationalteams (t = 1) setzt der Lader 0x2EF1B diese Felder aus der Ländertabelle DGROUP 0x4C4E (je −2), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) | 0x4981E–0x4991C | `RollMarketStrengths` mit `NationalModule.NationalRatings` (vorher Datenbankstärke); A209 |
 
 **Änderung der Tendenz je Takt** (umgesetzt mit #688, R688-07, Inventur A134; `GameState.AdvanceTrend` im Kaderteil von 0x07169): Im Tagesablauf 0x07169 je Kaderplatz des Managers
 am Zug (Datei 0x7B29–0x7C04, nach der Heilung 0x7C12): t = +0x0E; mit random(0, 3) ≠ 0 wird t um (+0x14 >> 4) & 7 erhöht
@@ -327,7 +327,7 @@ Strafen, +0x03–+0x05 Tore, +0x06–+0x08 Saisonspiele), erst dann die Verhandl
 Verein (+0x1C/+0x1E/+0x20, Gewicht 50/20/30 im Spielerwert) werden nur erhöht (Datei 0x41622, 0x5499E, zusammen mit +0x06) und
 bei einem neuen Kaderplatz 0 (FILE07); am Saisonende bleiben sie stehen. Der Auf- und Abstieg liegt schon davor (Datei
 0x56137–0x563AD, Aufruf 0x5645D). Remake: `Player.GamesForClub` (+0x1C) = Saisonspiele + Übertrag `ClubGamesCarry`; der Übertrag
-wird vor dem Zurücksetzen der Zähler fortgeschrieben (`GameState.CarryGamesForClub`, `GameState.Integration.cs`) und beim Eintritt
+wird vor dem Zurücksetzen der Zähler fortgeschrieben (`TransferModule.CarryGamesForClub`, `GameState.Integration.cs`) und beim Eintritt
 in einen Kader (`PlayerFactory.Join`) auf −Saisonspiele gesetzt. Schema 25 (vorläufig). Die bisherige Annahme, das Original
 verhandle vor dem Zurücksetzen und je Manager nach dessen Prämien, war falsch: Tore und Strafen sind auch im Original 0.
 
@@ -370,7 +370,7 @@ dem Laden bei 0.
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 7: Ankündigungen der Kaderspieler)
 
 Regeln und Fundstellen: `docs/archiv/analyse/re-nachtrag.md`, Abschnitt 1 (Tagesablauf 0x07169), Umsetzung U1–U3, U6; im Code
-`SquadRules.RetirementRoll`, `SquadRules.OfferLimit`, `SquadRules.OfferedYears`, `GameState.AnnounceContractEnds`.
+`SquadRules.RetirementRoll`, `SquadRules.OfferLimit`, `SquadRules.OfferedYears`, `TransferModule.AnnounceContractEnds`.
 
 - **Ruhestand (A231, A232, A238):** täglich je Platz random(350, 450) &lt; Alter · c / 10 (c = 100, Torhüter 85, − (Technik −
   Kondition) / 2) → „… kündigt an, daß er seinen Vertrag nicht mehr verlängern wird.“ (Art 4), unabhängig von der Laufzeit, auch
@@ -392,7 +392,7 @@ Regeln und Fundstellen: `docs/archiv/analyse/re-nachtrag.md`, Abschnitt 1 (Tages
 - **Laufbahnende ohne Managerkader (U5):** Alter > random(37, 42) (`SquadRules.CareerEnds`, Datei 0x2787A) für Computerspieler,
   Vertragslose und Poolplätze statt der Tabelle 33–37. Nachfolger (`PlayerFactory.CreateRenewal`): Alter random(18, 25),
   s = random(40, 92), Kondition und Technik je random(s − 5, s + 5); beim Computerverein im selben Kader (Art bleibt), beim
-  Poolplatz im selben Platz (`GameState.RenewAgedPoolPlayer`).
+  Poolplatz im selben Platz (`TransferModule.RenewAgedPoolPlayer`).
 - `[APPROX]`: Der Nachfolger hat einen neuen Namen und eine neue ID (das Original behält den Pooleintrag samt Namen); Form
   random(45, 60), Talent random(0, 9), Energie 80 sind ergänzt. Zufall der Verträge statt der Hauptquelle. Kader-KI der
   Computervereine (Verlängern, Auffüllen) bleibt eine Ergänzung des Remakes.
@@ -405,7 +405,7 @@ Regeln und Fundstellen: `docs/archiv/analyse/re-nachtrag.md`, Abschnitt 1 (Tages
 | Aufsetzen | 0x46FDD–0x470DE | höchstens 3 Markt-Plätze mit Pool +0x1A = Manager (0x11F9), Pool +0x1A muss der Manager sein (0x11F1); Markt-Platz in Satz 4 (0x108:0x5C, Grenze 0x0A), alter Kaderplatz +0x0A = 0, Platz (0x34 Byte) unverändert kopiert (0x470C4), Kaderplatz frei (0x108:0x48): **der Spieler verlässt den Kader**, die Plätze rücken auf; Pool-Satz behält Besitzer und Verein (FILE40 → FILE41) |
 | Zurückziehen | 0x47331 → 0x474E4 → 0x477A9 | Klick auf den eigenen Markt-Platz ohne Gebot (+0x09 ohne Bit 0x80): Kaderplatz anlegen (0x108:0x5C, Grenze 0x1D, nach Art einsortiert), ohne Verhandlung und Buchung zurückkopiert (0x47907), Markt-Platz frei (0x47954); mit Gebot das Angebotsfenster (0x473FF) |
 | Gehalt | 0x3E8DC–0x3E99F | Monatssumme +0x28/+0x30 über die Kaderplätze **und** die Markt-Plätze mit Pool +0x1A = Manager: der Spieler auf der Liste kostet weiter (`FinanceRules.MonthlyWages(game, club)`) |
-| Saisonende | 0x27547–0x27665 | nicht verkaufte eigene Spieler kehren in den Kader zurück, nach Art einsortiert, nicht eingesetzt (FILE44 → FILE46); in Poolfolge zusammen mit den Leihen, je Rückkehr fünf Züge für den neuen Platz (0x42E54, 0x4907A; `GameState.EndSquadSeason`, `TransferMarket.ReturnListedPlayer`) |
+| Saisonende | 0x27547–0x27665 | nicht verkaufte eigene Spieler kehren in den Kader zurück, nach Art einsortiert, nicht eingesetzt (FILE44 → FILE46); in Poolfolge zusammen mit den Leihen, je Rückkehr fünf Züge für den neuen Platz (0x42E54, 0x4907A; `SquadModule.EndSquadSeason`, `TransferMarket.ReturnListedPlayer`) |
 
 `[APPROX]`: (Mindestbesetzung je Art beim Aufsetzen entfällt seit kader-rest Teil 2: Datei 0x46FD4–0x470DE prüft keine, A253), Listenpreis aus dem Spielerwert nur
 noch ohne Kaufpreis (Altstände; seit Teil 4 `[ORIGINAL]`, siehe unten), Klickfläche des eigenen Markt-Platzes wie Kauf/Leihe,
@@ -421,7 +421,7 @@ Grundlage `docs/archiv/analyse/re-runde-14.md` Sitzung 4 (FILE44 → FILE46) und
 |---|---|---|
 | Listenpreis eigener Markt-Plätze | 0x470C4 | Markt-Platz = Kopie des Kaderplatzes, also Preis = +0x2C (`Player.PurchasePrice`): HOHENADL FILE40 316.000 DM → FILE41 Markt 316.000 DM, `file40_04` „316.000 DM (K)“, „105.333 DM (L)“ = Preis / 3; ohne Kaufpreis (Altstand) `[APPROX]` der Spielerwert |
 | A115 Leihende | 0x27547–0x27665 | Pool +0x1A ≥ 4 (Leihe vom Markt) → +0x1A = 6, der Spieler ist frei (VALLIERE FILE44 → FILE46); Besitzer ein Manager → neuer Kaderplatz bei ihm (0x42CB1, nach Art) mit einer **Kopie des Leih-Kaderplatzes** (0x48:0x2BD4 alt → neu, R14RD2-03): Laufzeit heruntergezählt, Gehalt und Versicherung aus der Leihe; +0x0C = 0, +0x18 &= 0x7F. Laufzeit 0 → Verhandlung beim Verleiher (Schleife ab 0x27B64). `[APPROX]` Leihe zwischen Managern nur nach dem Code; vom Markt Geliehene werden Vertragslose (`TransferMarket.Release`) statt freier Poolplätze. Import (#688, R688S-02): Kaderplatz `+0x0C` = Vereinssatz + 0x80 → `OnLoan`/`Loan` (FILE44 VALLIERE `0xB9`) |
-| A362 Liste der Verhandlungen | 0x27C9F, 0x27D15–0x27D70, 0x27F31, 0x423A2 | Liste einmal vor der Schleife gezeichnet, nach einem Abgang neu: offene Verträge „kein V.“ (DGROUP 0x510E) mit altem Gehalt (KJELLBERG 18.800 DM, Fenster 19.152 DM, `file46_3`); Abbild im Bildschirm (`ContractsScreen.SeasonEndRows`), altes Gehalt `GameState.SalaryBeforeRenewal` (kein Spielstandsfeld). Fenster (2 \| 29)–(166 \| 95), Kopfzeile y 19, Linien y 25/209 ab x 7 (`file46_3`, `file40_11`) |
+| A362 Liste der Verhandlungen | 0x27C9F, 0x27D15–0x27D70, 0x27F31, 0x423A2 | Liste einmal vor der Schleife gezeichnet, nach einem Abgang neu: offene Verträge „kein V.“ (DGROUP 0x510E) mit altem Gehalt (KJELLBERG 18.800 DM, Fenster 19.152 DM, `file46_3`); Abbild im Bildschirm (`ContractsScreen.SeasonEndRows`), altes Gehalt `TransferModule.SalaryBeforeRenewal` (kein Spielstandsfeld). Fenster (2 \| 29)–(166 \| 95), Kopfzeile y 19, Linien y 25/209 ab x 7 (`file46_3`, `file40_11`) |
 | A088 Saisonzähler | 0x27A0C–0x27AA8 | Kaderplatz +0x00, +0x01, +0x03, +0x04, +0x06, +0x07 → 0, +0x1C–+0x26 und +0x02 bleiben (FILE44 → FILE46); +0x05/+0x08 nur nach dem Code |
 | Zahlen | 0x27D1F–0x27D70, 0x27DE3–0x27E1C | Gehalt = Wert(Gehalt) · (147 − Alter) / 100 (16.800 · 114 / 100 = 19.152), Ablöse = Wert(Preis) / 2 (311.000 / 2 = 155.500), Prämie 100.000 DM = eine Einzelprämie |
 
@@ -442,7 +442,7 @@ gemeinsamer Baustein `TeamUi.DialogFrame`/`DialogButton` (`ui-rest`); Spalte WER
   Angebote und kann nicht gekauft werden – nicht abgebildet.
 - **Leihe:** Gehalt des geliehenen Spielers (0x47918–0x47941 altes Gehalt; 0x42F1F · random(90, 115) / 100 bei +0x0C = 99)
   nicht gegen das Remake geprüft; das Remake nutzt die Forderung aus Stärke und Talent.
-- **Versicherungsleistung** (`GameState.PayInsurance`, Teil 2) hat noch keinen Auslöser: Verletzungen im Spiel (0x38D6A) und im
+- **Versicherungsleistung** (`TransferModule.PayInsurance`, Teil 2) hat noch keinen Auslöser: Verletzungen im Spiel (0x38D6A) und im
   Tagesablauf (0x7542) sowie das Laufbahnende (+0x0D = 0xFF, 0x2772B) gibt es im Remake noch nicht (spielberechnung-komplett,
   Teil 3). Dort jeweils `PayInsurance(manager, spieler, careerEnd)` aufrufen.
 - **Gehalt in ganzen DM** (R8W3I-08): Das Original rechnet in Drittel-DM; das Remake speichert ganze DM und rundet Forderung,

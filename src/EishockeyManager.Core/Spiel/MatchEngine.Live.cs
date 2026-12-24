@@ -111,7 +111,7 @@ public static partial class MatchEngine
         var minuteLoop = competition == MatchCompetition.WorldCup && knockOut
             ? false
             : game.Options.CupMatchUsesMinuteLoop(competition);
-        if (GameState.ManagerDayFlag)
+        if (SeasonModule.ManagerDayFlag)
             minuteLoop = true; // [ORIGINAL] Merker 0x36FEA: Managerverein spielt an diesem Tag → alle Paarungen Minute für Minute
         // [ORIGINAL] Der schnelle Pokalweg richtet sich nach dem Merker 0x36FEA (aus DGROUP 0xA729 + m, nur von 0x544C0 für den
         // Managerverein gesetzt; keine Reihenliste 0x233, siehe BeginMatch). IsManaged ist gleichwertig; je Tag statt je Paarung: A1015.
@@ -181,7 +181,7 @@ public static partial class MatchEngine
         // und nimmt ohne den Merker unten immer den schnellen Weg.
         // Play-offs/Aufstiegsrunde (Code 1) ebenso, Schalter = Feld „Ergebnisse“ der Meldungsmatrix (0x37058–0x37085).
         // [APPROX] Das Original entscheidet je Spieltag (Merker 0x36FEA „ein Managerverein spielt“, einmal je Tag in
-        // GameState.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
+        // SeasonModule.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
         // den Codeprüfungen liegt, auch die der WM-Endrunde, Mitschnitte file80-weltkugel/mitschnitt/tag05 und tag06), das Remake
         // je Paarung (Vorgabe); das Verhalten des Originals gibt es als Einstellung
         // GameOptions.ManagerDayMinuteLoop. Den WM-Schalter setzt im Bundestrainer-Abschnitt
@@ -360,7 +360,7 @@ public static partial class MatchEngine
 
     /// <summary>Hat der Verein einen (nicht entlassenen) Manager oder ist er das Team des Bundestrainers?</summary>
     public static bool IsManaged(GameState game, Club club) =>
-        game.IsClubActivelyManaged(club.Index)
+        game.Seasons.IsClubActivelyManaged(club.Index)
         || (club.Index is >= NationalTeams.First and <= NationalTeams.Last && game.National.NationalCoach?.Nation == club.Index);
 
     /// <summary>
@@ -413,7 +413,7 @@ public static partial class MatchEngine
         // [ORIGINAL] Der Lader begrenzt nicht (Byte bis v + v/10, also bis 101); begrenzt wird erst in 0x977F
         // (OriginalMatch.LineValues). Untergrenze: Streuung ≥ −v/10, also nie negativ.
         var (defense, attack) = ClubFieldValues(club);
-        var manager = game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index);
+        var manager = game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index);
         LiveSquad? squad = null;
         var penaltyValue = 20;
         var ownValue = 20;

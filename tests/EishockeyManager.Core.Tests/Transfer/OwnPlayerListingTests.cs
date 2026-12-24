@@ -144,7 +144,7 @@ public class OwnPlayerListingTests
             Assert.DoesNotContain(p, club.Players);
         });
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(p, club.Players);
         Assert.Null(game.Transfers.TransferMarket.ListingOf(p));
@@ -180,7 +180,7 @@ public class OwnPlayerListingTests
                     Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Withdraw(game.Transfers.TransferMarket.ListingOf(candidates[1])!));
                 listed = candidates.FirstOrDefault();
             }
-            for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Rückkehr von der Liste, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
@@ -189,7 +189,7 @@ public class OwnPlayerListingTests
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 AssertConsistent(game, club);
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             AssertConsistent(game, club);
             Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
             if (listed is not null && !game.Clubs.Where(c => c != club).Any(c => c.Players.Contains(listed)))
@@ -210,7 +210,7 @@ public class OwnPlayerListingTests
     private static void RunToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             game.Continue();

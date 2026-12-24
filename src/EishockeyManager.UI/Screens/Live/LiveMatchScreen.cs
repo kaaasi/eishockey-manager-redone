@@ -802,7 +802,7 @@ public sealed class LiveMatchScreen : Screen
             for (var side = 0; side < 2; side++)
             {
                 var club = side == 0 ? match.Home : match.Away;
-                if (game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index) is { } manager)
+                if (game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index) is { } manager)
                     s.Blit(a.Image(0), new Rect(manager.Head % 3 * 41, manager.Head / 3 * 41, 38, 38), CrestX(side), y);
                 else
                     Widgets.Logo(s, a, club.LogoGraphic, CrestX(side), y);

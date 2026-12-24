@@ -30,7 +30,7 @@ public class WorldCupLoopWorldOnlyTests
 
     private static void ContinueToSeasonOver(GameState game, Action<GameState>? eachDay = null)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -40,7 +40,7 @@ public class WorldCupLoopWorldOnlyTests
             eachDay?.Invoke(game);
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     private static MatchReport Report(params (int Minute, int Side)[] penalties)
@@ -120,7 +120,7 @@ public class WorldCupLoopWorldOnlyTests
             Appoint(game);
             foreach (var listing in game.Transfers.TransferMarket.Listings)
                 listing.Player.Strain = 150;
-            while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+            while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             {
                 var day = game.CurrentDay;
                 var before = game.Transfers.TransferMarket.Listings.Select(l => l.Player.Strain).ToList();
@@ -202,7 +202,7 @@ public class WorldCupLoopWorldOnlyTests
     /// <summary>
     /// A825: [ORIGINAL] 0x35EDD mischt die Länder am 29. April (Datei 0x5644E, 20 Tausche = 40 Würfe aus dem gemeinsamen Strom), der
     /// WM-Start beim Saisonwechsel (Datei 0x565F6) würfelt nicht. Vorher rot: die Reihenfolge stand am 29. April noch auf der
-    /// alten Saison und wechselte erst in <see cref="GameState.StartNextSeason"/>.
+    /// alten Saison und wechselte erst in <see cref="SeasonModule.StartNextSeason"/>.
     /// </summary>
     [Fact]
     public void WorldCupOrder_MixedOnSeasonEnd_NotOnSeasonStart()
@@ -215,7 +215,7 @@ public class WorldCupLoopWorldOnlyTests
         Assert.NotEqual(start, mixed);
         var saved = SaveGame.Save(game);
         Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Null(game.Cups.WorldCup.NextOrder);
         Assert.Equal(mixed, game.Cups.WorldCup.Order);
         Assert.Equal(mixed.Take(WorldCup.GroupSize), game.Cups.WorldCup.Groups[0].Teams);
@@ -277,7 +277,7 @@ public class WorldCupLoopWorldOnlyTests
             var mixed = game.Cups.WorldCup!.NextOrder!.ToList();
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Equal(mixed, game.Cups.WorldCup.Order);
             }
         }

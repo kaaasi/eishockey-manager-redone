@@ -149,12 +149,12 @@ public static partial class OriginalExport
     /// Satzfolge einer Liga für den Export. Das Original rechnet den Spielplan aus der festen Tabelle 0x4E7C7 über die Satzfolge
     /// (re-nachtrag.md §4); das Remake bildet ihn je Saison aus <see cref="Schedule.Rounds"/> über die Platznummern 0–11 (nach einem
     /// Import und in neuen Spielen, A113: Satzfolge; ältere Spielstände: Rang des Vereinsindex). Damit Spielplan,
-    /// Ergebnisse 0xA0CB und Tabelle im Original zusammen passen, gilt die Folge, deren Plan dem des Remakes gleicht: zuerst <see cref="GameState.LeagueSlots"/>, sonst die Indexfolge.
-    /// [APPROX] Passt keine (nur synthetische Spielstände), gilt <see cref="GameState.LeagueSlots"/>.
+    /// Ergebnisse 0xA0CB und Tabelle im Original zusammen passen, gilt die Folge, deren Plan dem des Remakes gleicht: zuerst <see cref="SeasonModule.LeagueSlots"/>, sonst die Indexfolge.
+    /// [APPROX] Passt keine (nur synthetische Spielstände), gilt <see cref="SeasonModule.LeagueSlots"/>.
     /// </summary>
     public static IReadOnlyList<int> LeagueOrder(GameState game, League league)
     {
-        var stored = game.LeagueSlots(league);
+        var stored = game.Seasons.LeagueSlots(league);
         var plan = game.Cups.Schedules.GetValueOrDefault(league);
         if (plan is null || plan.Count == 0)
             return stored;

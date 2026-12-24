@@ -269,7 +269,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
         }
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
@@ -284,7 +284,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
             Assert.InRange(computer.Count(c => c.Tactics.MatchEffort is not (40 or 60)), 0, managed.Count);
             Assert.InRange(managedClub.Tactics.MatchEffort, 0, Tactics.MaxEffort);
             Assert.InRange(managedClub.Tactics.MatchAttack, 0, Tactics.MaxAttack);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
     }
 

@@ -212,14 +212,14 @@ public class SquadSlotOrderTests
             var before = own.Players.ToArray();
             var bought = false;
             SquadLifecycleTests.PlaySeason(game, active ? Step : null);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             if (active)
                 Assert.True(bought, $"Wechsel {change}: kein Kauf");
 
             void Step()
             {
                 SquadLifecycleTests.ExtendOffers(game);
-                if (bought || game.Phase != SeasonPhase.Running || own.Players.Count >= TransferMarket.MaxSquad
+                if (bought || game.Seasons.Phase != SeasonPhase.Running || own.Players.Count >= TransferMarket.MaxSquad
                     || game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan) is not { } listing)
                     return;
                 // Ein Kauf je Saison: nach Spielerart einsortiert (Datei 0x42D55).

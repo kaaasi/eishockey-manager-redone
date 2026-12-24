@@ -12,7 +12,7 @@ public class PoolRedistributionTests
 {
     private static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -63,7 +63,7 @@ public class PoolRedistributionTests
     {
         var game = TestGames.Create(); // Manager bei Verein 2 (Bundesliga)
         var market = game.Transfers.TransferMarket;
-        var bundesliga = game.LeagueSlots(League.Bundesliga); // Vereinssätze (DGROUP 0x7C0), nicht Vereinsindizes
+        var bundesliga = game.Seasons.LeagueSlots(League.Bundesliga); // Vereinssätze (DGROUP 0x7C0), nicht Vereinsindizes
         var expected = new[] { 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(p => bundesliga[p]).Where(c => c != 2).ToList();
         // Spielstart hat den Zähler schon bewegt: bis zum Anfang der Folge weiterdrehen.
         var random = OriginalRandom.FromSeed(1);
@@ -89,8 +89,8 @@ public class PoolRedistributionTests
         Assert.True(bundesliga >= 150, $"Bundesliga {bundesliga}");
         Assert.True(InLeague(game, League.ZweiteLiga) <= 25, $"2. Liga {InLeague(game, League.ZweiteLiga)}");
         var clubs = LeagueSlots(game).GroupBy(s => s.Club).ToDictionary(g => g.Key, g => g.Count());
-        var first = game.LeagueSlots(League.Bundesliga).First(c => c != 2);
-        var last = game.LeagueSlots(League.Bundesliga).Last(c => c != 2);
+        var first = game.Seasons.LeagueSlots(League.Bundesliga).First(c => c != 2);
+        var last = game.Seasons.LeagueSlots(League.Bundesliga).Last(c => c != 2);
         Assert.True(clubs[first] > clubs[last] * 3 / 2, $"erste {clubs[first]}, letzte {clubs[last]}");
     }
 
@@ -114,8 +114,8 @@ public class PoolRedistributionTests
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
         // wie beim Original nur freie und angebotene Plätze; die Managerkader stehen seit 0x5B0BB im Pool.
         AssertDoubledFirstFive(LeagueSlots(game).Where(s => s.Index < 179 && s.Owner != PoolOwner.Taken)
-            .Select(s => game.LeagueSlots(League.Bundesliga).ToList().IndexOf(s.Club)).ToList(), "Remake",
-            game.LeagueSlots(League.Bundesliga).ToList().IndexOf(2));
+            .Select(s => game.Seasons.LeagueSlots(League.Bundesliga).ToList().IndexOf(s.Club)).ToList(), "Remake",
+            game.Seasons.LeagueSlots(League.Bundesliga).ToList().IndexOf(2));
     }
 
     private static void AssertDoubledFirstFive(IReadOnlyList<int> clubs, string what, int manager = 2)
@@ -164,7 +164,7 @@ public class PoolRedistributionTests
             PlaySeason(game);
             var before = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free)
                 .ToDictionary(s => s.Index, s => (s.Player, s.Player.Condition, s.Player.Technique));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var club = game.Clubs[manager.ClubIndex];
             var league = club.League!.Value;
             if (club.Players.Count >= 20)

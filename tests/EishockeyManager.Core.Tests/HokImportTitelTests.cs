@@ -64,7 +64,7 @@ public sealed class HokImportTitelTests
     public void NewGame_UsesInitialHolders()
     {
         var game = TestGames.Create();
-        Assert.Empty(game.History);
+        Assert.Empty(game.Seasons.History);
         Assert.Equal(EuropeanCup.InitialChampion, game.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion));
         Assert.Equal(EuropeanCup.InitialWinner, game.PreviousTitleHolder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner));
     }

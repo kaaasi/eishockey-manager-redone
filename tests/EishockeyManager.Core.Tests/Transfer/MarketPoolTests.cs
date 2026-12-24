@@ -392,7 +392,7 @@ public class MarketPoolTests
         using (SeasonEndArrange.Before(g => ages = g.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Age)))
             LifecycleRegressionTests.FinishSeason(game);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => s != bought))
             Assert.Equal(ages[slot.Index] + 1, slot.Player.Age);
@@ -466,7 +466,7 @@ public class MarketPoolTests
             var before = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToList();
             var previous = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
             var outsideBefore = game.Squads.AllPlayers.Except(before).ToHashSet(ReferenceEqualityComparer.Instance);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var slot in game.Transfers.TransferMarket.Pool)
             {
                 var old = previous[slot.Index];
@@ -523,7 +523,7 @@ public class MarketPoolTests
         for (var change = 0; change < 4; change++)
         {
             var boughtThisSeason = false;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
@@ -533,7 +533,7 @@ public class MarketPoolTests
                 Assert.True(market.Listings.Count(l => l.FromPool) <= TransferPoolRules.MarketSlots);
                 Assert.All(market.Listings.Where(l => l.FromPool),
                     l => Assert.DoesNotContain(l.Player, game.Clubs.SelectMany(c => c.Players)));
-                if (active && game.Phase == SeasonPhase.Running)
+                if (active && game.Seasons.Phase == SeasonPhase.Running)
                 {
                     foreach (var bid in market.Bids.Where(b => b.Listing.Seller == manager).ToList())
                     {
@@ -561,7 +561,7 @@ public class MarketPoolTests
                 }
                 game.Continue();
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
             // ein vergebener Platz gehört einem Spieler im Managerkader oder einem nach Vertragsende ganz
             // verlorenen Spieler (Pool +0x1A bleibt Manager, FILE46 KJELLBERG).

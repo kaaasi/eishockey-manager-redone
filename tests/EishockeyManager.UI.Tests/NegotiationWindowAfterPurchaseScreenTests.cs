@@ -56,7 +56,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 40000, "Saisonende nicht erreicht");
             game.ActiveManager.Money = Math.Max(game.ActiveManager.Money, 5_000_000);

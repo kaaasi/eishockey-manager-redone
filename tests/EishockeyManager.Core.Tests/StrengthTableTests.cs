@@ -54,7 +54,7 @@ public class StrengthTableTests
     public void EternalTable_TiesAreNotStable()
     {
         var game = Create();
-        var order = game.ClubRecordOrder().Where(c => game.Statistics.EternalTable.Any(e => e.Club == c)).Take(3).ToList();
+        var order = game.Seasons.ClubRecordOrder().Where(c => game.Statistics.EternalTable.Any(e => e.Club == c)).Take(3).ToList();
         game.Statistics.EternalEntryFor(order[0]).Points = 50;
         game.Statistics.EternalEntryFor(order[1]).Points = 50;
         game.Statistics.EternalEntryFor(order[2]).Points = 90;

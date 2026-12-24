@@ -34,7 +34,7 @@ public sealed class ZusehenWatchTests
     public void AddManager_MarksNewManagerClubLive()
     {
         var game = Game(1, 2);
-        var manager = game.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
+        var manager = game.Seasons.AddManager(new ManagerSetup { Name = "Neu", Head = 4, ClubIndex = 7 });
         Assert.NotEqual(2, manager.ClubIndex);
         Assert.Equal(GameState.WatchLive, game.Clubs[manager.ClubIndex].WatchMode);
     }
@@ -178,7 +178,7 @@ public sealed class ZusehenWatchTests
         for (var change = 0; change < 4; change++)
         {
             var rows = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -190,7 +190,7 @@ public sealed class ZusehenWatchTests
             }
             Assert.True(rows > 0);
             Assert.All(game.Managers, m => Assert.True(game.Clubs[m.ClubIndex].WatchedLive));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(GameState.FirstSeason + 4, game.Season);
         Assert.Equal(2, game.Clubs.Count(c => c.Index < NationalTeams.First && c.WatchedLive));

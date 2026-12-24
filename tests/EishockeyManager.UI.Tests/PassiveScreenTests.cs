@@ -63,7 +63,7 @@ public class PassiveScreenTests
     /// </summary>
     private static void AssertPausedDayUnprocessed(GameState game)
     {
-        Assert.True(game.DayOpened);
+        Assert.True(game.Seasons.DayOpened);
         Assert.Equal((game.Season, game.Day), game.Squads.TrainedUntil);
         Assert.Equal(game.Day, game.Finances.FinanceDay);
         Assert.True(game.Transfers.TransferMarket.UpdatedDay <= game.Cups.PlayedMatchDays);

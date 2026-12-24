@@ -40,7 +40,7 @@ public class ListedReturnFullSquadTests
     private static void RunToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             game.Continue();
@@ -66,7 +66,7 @@ public class ListedReturnFullSquadTests
             at = club.Players.FindIndex(q => q.Role > p.Role);
         });
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(TransferMarket.MaxSquad + 1, club.Players.Count);
         Assert.Same(p, club.Players[at]);
@@ -99,7 +99,7 @@ public class ListedReturnFullSquadTests
             lastTwo = club.Players.TakeLast(2).ToArray();
         });
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(TransferMarket.MaxSquad + 1, club.Players.Count);
         Assert.Contains(first, club.Players);
@@ -145,7 +145,7 @@ public class ListedReturnFullSquadTests
                     FillSquad(g, club, TransferMarket.MaxSquad);
                 before = club.Players.ToList();
             });
-            for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 5_000_000); // die Probe prüft den Kader, nicht das Konto
@@ -154,7 +154,7 @@ public class ListedReturnFullSquadTests
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 AssertConsistent(game, club);
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             AssertConsistent(game, club);
             Assert.Empty(game.Transfers.TransferMarket.OwnListingsOutsideSquad(club));
             if (stillListed)

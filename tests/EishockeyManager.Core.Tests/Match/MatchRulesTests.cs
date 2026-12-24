@@ -250,7 +250,7 @@ public class MatchRulesTests
     {
         var game = TestGames.Create(3);
         var playoffs = new Playoffs([10, 11, 12, 13, 14, 15, 16, 17]);
-        typeof(GameState).GetProperty(nameof(GameState.Playoffs))!.SetValue(game, playoffs);
+        typeof(SeasonModule).GetProperty(nameof(SeasonModule.Playoffs))!.SetValue(game.Seasons, playoffs);
         var round = playoffs.Rounds[0];
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[10], game.Clubs[17]));
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[11], game.Clubs[16]));

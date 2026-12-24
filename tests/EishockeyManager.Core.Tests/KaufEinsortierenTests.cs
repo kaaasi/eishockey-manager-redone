@@ -149,7 +149,7 @@ public class KaufEinsortierenTests
     {
         var (game, own, _) = Game();
         SquadLifecycleTests.PlaySeason(game, () => { });
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         TransferListing? Goalkeeper() => game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan
                                                                                          && l.Player.Role == PlayerRole.Goalkeeper);
         // Vorbedingung Torhüter auf der Liste; der Listenwechsel nur in den Managerzügen der Tage mit Ereignis ändert den Verlauf.
@@ -187,7 +187,7 @@ public class KaufEinsortierenTests
         AssertSortedIn(borrower, keeper);
 
         LifecycleRegressionTests.FinishSeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.False(keeper.OnLoan);
         Assert.Contains(keeper, origin.Players);

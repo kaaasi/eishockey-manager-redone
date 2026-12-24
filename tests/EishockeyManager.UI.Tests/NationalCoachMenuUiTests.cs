@@ -52,9 +52,9 @@ public class NationalCoachMenuUiTests
         foreach (var name in new[] { "Verträge", "Transfer", "Training" })
             Assert.True(NationalMenu.IsLocked(game, Tile(name)), name);
 
-        while (game.Phase == SeasonPhase.Running)
+        while (game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         game.Continue();
         Assert.NotNull(game.National.NationalCoach);
         Assert.False(NationalMenu.IsLocked(game, Tile("Transfer")));
@@ -159,12 +159,12 @@ public class NationalCoachMenuUiTests
         game.OnMainMenu(game.Managers[0], isReturn: true);
         Assert.Equal(1, Assert.IsType<CupPairingsScreen>(open(host, menu)).Group);
 
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
             game.Continue();
         }
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         game.Continue();
         game.OnMainMenu(game.Managers[0], isReturn: false);
         Assert.True(game.National.WorldCupStage < WorldCupKnockoutScreen.CoachStartStage);

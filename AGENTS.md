@@ -58,7 +58,7 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
 
 - `src/EishockeyManager.Formats` – Dateiformate (Bilder, Paletten, Datenbank, Fonts, Halle, Figuren); `docs/formate/dateiformate.md`.
 - `src/EishockeyManager.Core` – Spielzustand und Regeln. `GameState`, `Club`, `Manager`, `Player` sind `partial`: **neue Daten eines
-  Pakets in eine eigene Datei** im Ordner ihres Moduls (`Finanzen/GameState.Kredit.cs` o. ä.).
+  Pakets in eine eigene Datei** im Ordner ihres Moduls (`Finanzen/FinanceModule.Kredit.cs` o. ä.).
   Neue Daten eines herausgelösten Moduls gehören in dessen Modulklasse (`Ablauf/GameModule.cs`), nicht in `GameState`: im Beispiel
   `partial class FinanceModule` in `Finanzen/FinanceModule.Kredit.cs`. Feldnamen müssen über Rahmen und Module eindeutig sein.
   Jede Core-Datei liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen, Tageslauf), `Saison`, `Spiel`, `Kader`,
@@ -80,7 +80,7 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
   Gehaltsfaktor je Managerzug; em.exe Datei 0x44E22), ist ein Ereignis im Spielkern: `GameState.OnMainMenu(manager, isReturn)` bzw.
   der Zuganfang in `GameState.HotSeat.cs`. Das Hauptmenü ruft es genau einmal je Aufbau auf und zeichnet nur (Nutzer E4 = B,
   03.11.2026). Ebenso Ereignisse im Spielkern sind die Züge einer Benutzerwahl, die das Original aus dem gemeinsamen Zufall zieht:
-  Aufdecken der DEB-Pokal-Auslosung nach „Aber klar“ (`GameState.OnDebCupDrawLive`) und Zwinkern je live gezeigter Minute
+  Aufdecken der DEB-Pokal-Auslosung nach „Aber klar“ (`CompetitionModule.OnDebCupDrawLive`) und Zwinkern je live gezeigter Minute
   (`LiveClock.ForGame`); Öffnen allein zieht nicht (Nutzer 13.12.2026). Keine weiteren Ausnahmen.
 - Neue Bildschirme für eine Menükachel ohne fremde Dateien anmelden (Name exakt wie in `Screens/MenuTiles.cs`):
 

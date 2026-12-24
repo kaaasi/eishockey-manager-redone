@@ -119,7 +119,7 @@ public class ReiheBeiSpielbeginnTests
 
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -129,10 +129,10 @@ public class ReiheBeiSpielbeginnTests
                 foreach (var index in managedClubs)
                     seen.Add((game.Clubs[index].Tactics.MatchDefenseLine, game.Clubs[index].Tactics.MatchAttackLine));
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
             Assert.All(game.Clubs, c => Assert.InRange(c.Tactics.MatchDefenseLine, 0, 3));
             Assert.All(game.Clubs, c => Assert.InRange(c.Tactics.MatchAttackLine, 0, 3));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
 
         Assert.Equal(GameState.FirstSeason + 4, game.Season);

@@ -176,7 +176,7 @@ public sealed partial class TransferMarket
             if (HasManagerField(game, game.Clubs[slot.Club]))
             {
                 var league = TransferPoolRules.StandInLeague(game.Clubs[slot.Club]);
-                stand = TransferPoolRules.StandIn(slot.Club, league, game.LeagueSlots(league), c => HasManagerField(game, game.Clubs[c]), random);
+                stand = TransferPoolRules.StandIn(slot.Club, league, game.Seasons.LeagueSlots(league), c => HasManagerField(game, game.Clubs[c]), random);
                 // [ABWEICHUNG] Die Ligasuche des Originals (Datei 0x49683–0x496B5) überschreibt den Schleifenzähler [bp−2]; danach geht
                 // es dort mit Durchgang Liga + 1 weiter (inc, Datei 0x49807), der Listenwechsel tauscht also meist mehr Spieler und
                 // endet nie, wenn alle freien Poolspieler Managervereinen gehören. Das ist ein Fehler des Originals: Hier bleibt der
