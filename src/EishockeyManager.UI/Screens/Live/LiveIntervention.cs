@@ -40,13 +40,13 @@ public static class LiveIntervention
         new NationalLineupScreen(host, back, () => NationalTactics(host, back)) { InMatch = true };
 
     private static Screen NationalTactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => host.View.Game.National.NationalCoach!.Tactics, () => NationalLineup(host, back)) { InMatch = true };
+        TacticsScreen.ForNational(host, back, () => NationalLineup(host, back), inMatch: true);
 
     private static Screen Lineup(ScreenHost host, Screen back) =>
         new LineupScreen(host, back, () => Tactics(host, back)) { InMatch = true };
 
     private static Screen Tactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => TeamUi.OwnClub(host.View).Tactics, () => Lineup(host, back)) { InMatch = true };
+        new TacticsScreen(host, back, () => Lineup(host, back)) { InMatch = true };
 
     /// <summary>Aktueller Bildschirm ohne den Rahmen eines Eingriffs (<see cref="LiveInterventionFrame"/>; für Tests).</summary>
     public static Screen? Current(ScreenHost host) => host.Current is LiveInterventionFrame frame ? frame.Inner : host.Current;

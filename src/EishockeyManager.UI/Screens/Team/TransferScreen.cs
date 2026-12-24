@@ -253,7 +253,7 @@ public sealed class TransferScreen : Screen
     /// </summary>
     private void Leave(GameActions actions)
     {
-        actions.Do(game => game.Clubs[game.ActiveManager.ClubIndex].ApplyAutoLineup());
+        actions.Squads.ApplyAutoLineup();
         Host.Show(_back);
     }
 

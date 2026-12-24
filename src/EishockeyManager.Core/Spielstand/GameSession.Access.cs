@@ -62,6 +62,12 @@ public readonly struct GameActions
     /// <summary>Aktionen am Transfermarkt.</summary>
     public TransferActions Transfers => new(Session);
 
+    /// <summary>Aktionen an Aufstellung, Taktik, Training und Verträgen.</summary>
+    public SquadActions Squads => new(Session);
+
+    /// <summary>Aktionen am Nationalteam des Bundestrainers.</summary>
+    public NationalActions National => new(Session);
+
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
     public void Do(Action<GameState> action) => Session.Do(action);
 

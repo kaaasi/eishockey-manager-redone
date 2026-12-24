@@ -10,6 +10,10 @@ Grundlage: [p8-session.md](p8-session.md), Entscheidung R33-E1 (F1 B, F2 D, F3 B
   `Replace`, `End`; Zähler `Version`, `Replacements`, `Rollbacks`, `Commits`; `CurrentLive` (zuletzt gestarteter Live-Tag).
 - `GameView` (Lesesicht, folgt Ersetzen und Rücksprung) und `GameActions` (Aktionen über die Session), beide in
   `GameSession.Access.cs`. Ohne Session: `default(GameView)` bzw. `default(GameActions)`.
+- **Aktionskatalog** (R34-D3 = A, `p5-module.md` F8): je Modul eine Struktur an `GameActions` in einer Datei des Modulordners, z. B.
+  `actions.Transfers.Offer(player)` (`Transfer/TransferActions.cs`), `actions.Squads.ClearLineup()` (`Kader/SquadActions.cs`). Eine
+  Methode ist genau ein `Session.Do`. Verweise auf Spieler, Vereine und Angebote löst sie im laufenden Spielstand auf
+  (`TransferReferences`), die Oberfläche reicht sie einfach durch.
 - `ScreenHost.Session`, `ScreenHost.View`, `ScreenHost.Actions`; `ScreenHost.Start(game)` (neu, laden, importieren: legt die
   Session an bzw. ersetzt ihren Stand), `ScreenHost.EndGame()` (Spielende). `ScreenHost.Game` gibt es nicht mehr; Werkzeuge und
   Tests lesen über `View` bzw. `ScreenDriver.Game`.
@@ -22,8 +26,10 @@ Grundlage: [p8-session.md](p8-session.md), Entscheidung R33-E1 (F1 B, F2 D, F3 B
 
 1. `override Update(InputState input)` → `override Update(InputState input, GameActions actions)`, `override Draw(Surface s)` →
    `override Draw(Surface s, GameView view)`. Nur die neuen Signaturen überschreiben.
-2. Jede Änderung am Spielstand in `Update` als `actions.Do(game => …)`; Werte, die die Aktion braucht, vorher in lokale Variablen
-   (keine Schleifenvariablen fangen). Mehrteilige Aktionen in **einem** `Do` (alles oder nichts).
+2. Jede Änderung am Spielstand in `Update` über eine Aktion des Katalogs, nicht über ein Lambda. Fehlt sie: Methode in der
+   Katalogdatei des Moduls, dessen Kernmethode sie ruft, dazu ein Test mit `[CatalogAction]` (`KatalogAbdeckungTests` vergleicht die Zahlen).
+   Mehrteilige Aktionen in **einer** Methode (alles oder nichts, Muster `SquadActions.LeaveTactics` mit Test auf Rücksprung). Texte,
+   Bildschirmlage und Prüfungen vor der Eingabe bleiben in der Oberfläche.
 3. Häufige Eingaben (Überstreichen, gehaltene Taste) nur bei tatsächlicher Änderung als Aktion: jede Aktion kostet ein
    `SaveGame.Save` (30–50 ms).
 4. `Draw` liest nur über `view.Game`. Keine Verweise in den Spielstand über Frames halten (`Club`, `Player`, Trainingsplan):
@@ -64,8 +70,8 @@ Wirft eine Aktion eines Eingriffsbildschirms selbst (Aufstellung, Taktik) ohne `
 `ScreenHost.Update` und `ScreenHost.Draw` fangen jede Ausnahme des Bildschirms, rufen `LiveRun.Abort` für einen wartenden Tag
 (`GameSession.CurrentLive`) und werfen weiter (Beleg: `HostAbbruchTests`).
 
-Außerhalb des Live-Tags kann ein Bildschirm nach einem Rücksprung offen bleiben. Hält er Verweise in den Spielstand über mehrere
-Bilder und gibt sie in eine Aktion, löst er sie neu auf: beim Zugriff über die ID (`ContractsScreen.Resolve`) oder beim Wechsel von
+Außerhalb des Live-Tags kann ein Bildschirm nach einem Rücksprung offen bleiben. In Aktionen löst der Katalog Verweise auf. Hält der
+Bildschirm sie über mehrere Bilder und liest daraus (Fenster, Abfragen), löst er sie selbst neu auf: beim Zugriff über die ID (`ContractsScreen.Resolve`) oder beim Wechsel von
 `GameView.Version` (`TransferScreen`, `TransferReferences`). „Dasselbe Spiel“ vergleicht `ScreenHost.GameKey`, nicht das Objekt
 `GameState`. Jedes Feld mit einem Verweis in den Spielkern steht mit Begründung in `RuecksprungVerweiseTests.KnownFields`.
 
@@ -73,8 +79,7 @@ Bilder und gibt sie in eine Aktion, löst er sie neu auf: beim Zugriff über die
 
 Endgültige Regel: Bausteine, die in `Draw` lesen, bekommen den Spielstand bzw. `GameView` als Parameter (`MenuLamps.Red`,
 `NewsBar.Draw`/`Shown`, `InfoBarWindows.Draw`, `PlayerDataContext.Create` lesen nur und behalten `GameState`); Bausteine, die
-ändern, bekommen `GameActions` oder liefern die Änderung als Delegat an den Bildschirm (`AutoLineupSwitch.Set` läuft im
-aufrufenden Bildschirm über `actions.Do`). Kein Baustein holt sich den Spielstand über `ScreenHost`: `TeamUi.OwnClub(GameView)`
+ändern, bekommen `GameActions` und rufen den Katalog. Kein Baustein holt sich den Spielstand über `ScreenHost`: `TeamUi.OwnClub(GameView)`
 ist die einzige Signatur. `InfoBarWindows.Update(InputState, GameActions)` schaltet die Markierung zum Zusehen als Aktion.
 `NewsBar.Update(ScreenHost, …)` behält den Host zum Öffnen des Posteingangs.
 

@@ -273,8 +273,7 @@ public sealed class ContractsScreen : Screen
             Show(lines, actions);
             return;
         }
-        var answer = actions.Do(game =>
-            Contracts.Negotiate(game, game.ActiveManager, Resolve(game, p), years, salary, insured, demandFilled));
+        var answer = actions.Squads.NegotiateContract(p, years, salary, insured, demandFilled);
         if (answer != NegotiationResult.Accepted)
             _message.Show(Contracts.Message(answer, p));
     }

@@ -53,9 +53,8 @@ public sealed class TacticsScreen : Screen
         new(attack ? 296 : 177, 102 + RowPitch * (int)situation, TeamUi.ArrowWidth, TeamUi.CompactArrowHeight);
 
     private readonly Screen _back;
-    private readonly Func<Tactics>? _tactics;
+    private bool _national;
     private readonly Func<Screen>? _lineup;
-    private readonly AutoLineupSwitch? _auto;
     private bool? _autoAtOpen;
     private int _block;
 
@@ -65,85 +64,68 @@ public sealed class TacticsScreen : Screen
         _block = Math.Clamp(host.View.GameOrNull?.TacticsBlock(false) ?? 0, 0, Tactics.Blocks - 1); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x4832A)
     }
 
-    /// <summary>Taktik eines anderen Teams (Nationalteam) mit eigenem Weg zur Aufstellung.</summary>
-    public TacticsScreen(ScreenHost host, Screen back, Func<Tactics> tactics, Func<Screen> lineup, AutoLineupSwitch? auto = null)
+    /// <summary>Taktik des eigenen Vereins mit eigenem Weg zur Aufstellung (<see cref="InMatch"/>).</summary>
+    public TacticsScreen(ScreenHost host, Screen back, Func<Screen> lineup)
         : this(host, back)
     {
-        _tactics = tactics;
         _lineup = lineup;
-        _auto = auto;
         _block = Math.Clamp(host.View.GameOrNull?.TacticsBlock(true) ?? 0, 0, Tactics.Blocks - 1);
     }
+
+    /// <summary>Taktik des Bundestrainers mit eigenem Weg zur Aufstellung; nur mit ernanntem Bundestrainer.</summary>
+    public static TacticsScreen ForNational(ScreenHost host, Screen back, Func<Screen> lineup, bool inMatch = false) =>
+        new(host, back, lineup) { _national = true, InMatch = inMatch };
 
     /// <summary>
     /// Einstellung „automatisch aufstellen“ des gezeigten Teams (Knopf oben links, „AUTOM.“/„MANUELL“). [ORIGINAL] A673/A681/A492:
     /// Knopf 0 des Taktikbildschirms zeigt und schaltet DGROUP 0x375 + 2 · Manager (Datei 0x47CA0–0x47CE5, Lage 71 | 42); wurde sie
-    /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). Ohne <c>auto</c> der eigene Verein.
+    /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). Im Spiel gilt immer die des
+    /// eigenen Vereins, auch beim Nationalteam.
     /// </summary>
-    private bool AutoSetting(GameState game) => _auto?.Get() ?? OwnClub(game).AutoLineupEnabled;
+    private bool AutoSetting(GameState game) =>
+        NationalAuto ? game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled;
+
+    private bool NationalAuto => _national && !InMatch;
 
     private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];
 
     private void SetAutoSetting(GameActions actions, bool on)
     {
         _autoAtOpen ??= AutoSetting(actions.View.Game);
-        actions.Do(game =>
-        {
-            if (_auto is { } auto)
-                auto.Set(on);
-            else
-                OwnClub(game).SetAutoLineup(on);
-        });
+        if (NationalAuto)
+            actions.National.SetAutoLineup(on);
+        else
+            actions.Squads.SetAutoLineup(on);
     }
 
     /// <summary>
-    /// Verlassen des Bildschirms: [ORIGINAL] 0x48E62 schreibt zuerst Vereinsfeld 0x26 (Datei 0x4902B–0x4903E, <see cref="Leave"/>),
-    /// dann folgt bei eingeschalteter Einstellung die Neuaufstellung (Datei 0x49042–0x49071, Aufruf 0x426BC; A960), dann
-    /// <paramref name="show"/>.
+    /// Verlassen des Bildschirms: [ORIGINAL] 0x48E62 schreibt zuerst Vereinsfeld 0x26 des Teams des Managers am Zug (Satz 0x9657 +
+    /// 0x3D · Team, Datei 0x47FDA–0x47FFD, 0x4902B–0x4903E; Aufruf Datei 0x48E19), ohne Bedingung, auch ohne Änderung (A553): Verein
+    /// <see cref="SquadModule.OnTacticsLeft"/>, Bundestrainer <see cref="SquadModule.OnNationalTacticsLeft"/>. [APPROX] Im Spiel (Aufruf
+    /// über 0x48E28 aus 0x5434C) schreibt das Original denselben Satz; das Remake führt Einsatz und Angriff dort in
+    /// <see cref="LiveTeam"/>, das Spielende schreibt 0x26 neu (A893). Danach folgt bei eingeschalteter Einstellung die Neuaufstellung
+    /// (Datei 0x49042–0x49071, Aufruf 0x426BC; A960), dann <paramref name="show"/>.
     /// </summary>
     private void Close(GameActions actions, Func<Screen?> show)
     {
         // Verlassen und Neuaufstellung als eine Aktion (alles oder nichts).
         if (actions.HasGame)
-            actions.Do(game =>
-            {
-                Leave(game);
-                if (_autoAtOpen is { } was)
-                {
-                    if (_auto is { } auto)
-                        auto.Close(was);
-                    else
-                        OwnClub(game).CloseTactics(was);
-                }
-            });
+        {
+            if (InMatch)
+                actions.Squads.LeaveTacticsInMatch(_autoAtOpen);
+            else if (_national)
+                actions.National.LeaveTactics(_autoAtOpen);
+            else
+                actions.Squads.LeaveTactics(_autoAtOpen);
+        }
         if (show() is { } next)
             Host.Show(next);
     }
 
-    private Tactics TacticsOf(GameState game) => _tactics?.Invoke() ?? OwnClub(game).Tactics;
+    private Tactics TacticsOf(GameState game) => _national ? game.National.NationalCoach!.Tactics : OwnClub(game).Tactics;
 
     /// <summary>Kennwert „im Spiel“ (Eingriff über Kopf/Logo): Kopfzeile 0x40290.</summary>
     public bool InMatch { get; init; }
-
-    /// <summary>
-    /// Verlassen (A553): [ORIGINAL] 0x48E62 beim Verlassen (Aufruf Datei
-    /// 0x48E19) schreibt ohne Bedingung Vereinsfeld 0x26 des Teams des Managers am Zug (Satz 0x9657 + 0x3D · Team, Datei
-    /// 0x47FDA–0x47FFD): Verein <see cref="SquadModule.OnTacticsLeft"/>, Bundestrainer <see cref="SquadModule.OnNationalTacticsLeft"/>
-    /// (<see cref="Left"/>), auch ohne Änderung. [APPROX] Im Spiel (Aufruf über 0x48E28 aus 0x5434C) schreibt das Original
-    /// denselben Satz; das Remake führt Einsatz und Angriff dort in <see cref="LiveTeam"/>, das Spielende schreibt 0x26 neu (A893).
-    /// </summary>
-    private void Leave(GameState game)
-    {
-        if (InMatch)
-            return;
-        if (Left is { } left)
-            left(game);
-        else if (_tactics is null)
-            game.Squads.OnTacticsLeft(OwnClub(game));
-    }
-
-    /// <summary>Kern-Ereignis beim Verlassen für ein anderes Team (Nationalteam: <see cref="SquadModule.OnNationalTacticsLeft"/>).</summary>
-    public Action<GameState>? Left { get; init; }
 
     /// <summary>Gewählter Block (0–3).</summary>
     public int Block => _block;
@@ -172,46 +154,28 @@ public sealed class TacticsScreen : Screen
             if (BlockTab(b).Contains(x, y))
             {
                 _block = b;
-                var (national, block) = (_tactics is not null, b);
                 if (actions.HasGame)
-                    actions.Do(game => game.SetTacticsBlock(national, block)); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x48570)
+                    actions.Squads.SetTacticsBlock(national: _lineup is not null, b); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x48570)
             }
 
         if (Step(GoalieArrows, x, y) is { } g)
             SetAutoSetting(actions, Math.Clamp((AutoSetting(actions.View.Game) ? 0 : 1) - g, 0, 1) == 0); // zwei Werte „AUTOM.“, „MANUELL“ (DGROUP 0x5306), kein Umlauf
 
-        // Die Felder der Taktik: höchstens ein Pfeilpaar liegt unter der Maus; geändert wird nur bei einem Treffer.
-        if (HitsTacticsField(TacticsOf(actions.View.Game), x, y))
-        {
-            var current = _block;
-            actions.Do(game => ApplyClick(TacticsOf(game), current, x, y));
-        }
+        ClickField(actions, TacticsOf(actions.View.Game), x, y);
     }
 
-    /// <summary>Trifft der Klick ein Pfeilpaar der Taktikfelder (ohne Torwartwechsel und Blockreiter)?</summary>
-    private static bool HitsTacticsField(Tactics t, int x, int y)
-    {
-        if (LineChangeArrows.Contains(x, y) || EffortArrows.Contains(x, y) || AttackArrows.Contains(x, y))
-            return true;
-        for (var line = 0; line < Lineup.Blocks; line++)
-            foreach (var forwards in new[] { false, true })
-                if (t.MinutesActive && MinutesArrows(line, forwards).Contains(x, y))
-                    return true;
-        foreach (var situation in Enum.GetValues<ScoreSituation>())
-            if (SituationArrows(situation, false).Contains(x, y) || SituationArrows(situation, true).Contains(x, y))
-                return true;
-        return false;
-    }
-
-    /// <summary>Klick auf die Pfeile der Taktikfelder anwenden (läuft als Aktion der Session).</summary>
-    private static void ApplyClick(Tactics t, int block, int x, int y)
+    /// <summary>
+    /// Klick auf die Pfeile der Taktikfelder (ohne Torwartwechsel und Blockreiter): Höchstens ein Pfeilpaar liegt unter der Maus, ein
+    /// Treffer ist genau eine Aktion.
+    /// </summary>
+    private void ClickField(GameActions actions, Tactics t, int x, int y)
     {
         if (Step(LineChangeArrows, x, y) is { } l)
-            t.LineChange = Next(t.LineChange, -l);
+            actions.Squads.SetLineChange(_national, Next(t.LineChange, -l));
         if (Step(EffortArrows, x, y) is { } e)
-            t.EffortMode = Next(t.EffortMode, -e);
+            actions.Squads.SetEffortMode(_national, Next(t.EffortMode, -e));
         if (Step(AttackArrows, x, y) is { } a)
-            t.AttackMode = Next(t.AttackMode, -a);
+            actions.Squads.SetAttackMode(_national, Next(t.AttackMode, -a));
 
         if (t.MinutesActive)
         {
@@ -219,16 +183,16 @@ public sealed class TacticsScreen : Screen
             {
                 foreach (var forwards in new[] { false, true })
                     if (Step(MinutesArrows(line, forwards), x, y) is { } d)
-                        t.SetMinutes(line, forwards, t.Minutes(line, forwards) + d);
+                        actions.Squads.StepMinutes(_national, line, forwards, d);
             }
         }
 
         foreach (var situation in Enum.GetValues<ScoreSituation>())
         {
-            if (Tactics.Editable(t.EffortMode) && Step(SituationArrows(situation, false), x, y) is { } de)
-                t.SetEffort(block, situation, t.Effort(block, situation) + de);
-            if (Tactics.Editable(t.AttackMode) && Step(SituationArrows(situation, true), x, y) is { } da)
-                t.SetAttack(block, situation, t.Attack(block, situation) + da);
+            if (Step(SituationArrows(situation, false), x, y) is { } de)
+                actions.Squads.StepEffort(_national, _block, situation, de);
+            if (Step(SituationArrows(situation, true), x, y) is { } da)
+                actions.Squads.StepAttack(_national, _block, situation, da);
         }
     }
 

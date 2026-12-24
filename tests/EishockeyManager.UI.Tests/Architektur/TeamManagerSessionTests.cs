@@ -129,7 +129,7 @@ public sealed class TeamManagerSessionTests
     }
 
     /// <summary>
-    /// Taktik eines anderen Teams: Verlassen ist eine mehrteilige Aktion (Ereignis beim Verlassen, dann Neuaufstellung). Scheitert
+    /// Taktik des Nationalteams: Verlassen ist eine mehrteilige Aktion (Ereignis beim Verlassen, dann Neuaufstellung). Scheitert
     /// der zweite Teil, springt die Session auch über den ersten zurück.
     /// </summary>
     [Fact]
@@ -137,16 +137,18 @@ public sealed class TeamManagerSessionTests
     {
         var (host, back) = Host();
         var game = host.View.Game;
-        var tactics = game.Clubs[game.ActiveManager.ClubIndex].Tactics;
-        var auto = false;
-        var screen = new TacticsScreen(host, back, () => host.View.Game.Clubs[host.View.Game.ActiveManager.ClubIndex].Tactics, () => back,
-            new AutoLineupSwitch(() => auto, on => auto = on, _ => throw new InvalidOperationException("Neuaufstellung scheitert")))
-        {
-            Left = g => g.ActiveManager.Money += 12_345,
-        };
-        host.Show(screen);
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        coach.SetAutoLineup(false);
+        coach.Tactics.EffortMode = TacticMode.Semi;
+        coach.Tactics.SetEffort(0, ScoreSituation.Base, 33);
+        host.Show(TacticsScreen.ForNational(host, back, () => back));
         host.Update(Click(TacticsScreen.GoalieArrows.X + 1, TacticsScreen.GoalieArrows.Y + 1)); // Einstellung umschalten
-        Assert.True(auto);
+        Assert.True(coach.AutoLineupEnabled);
+        // Die Menge der Eingesetzten wirft beim Eintragen: Erst die Neuaufstellung scheitert.
+        typeof(NationalCoach).GetField("_dressed", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(coach, new HashSet<Player>(new FailingComparer()));
         var before = SaveGame.Save(host.View.Game);
 
         Assert.Throws<InvalidOperationException>(() => host.Update(new InputState { RightClick = true }));
@@ -154,7 +156,14 @@ public sealed class TeamManagerSessionTests
         Assert.Equal(1, host.Session!.Rollbacks);
         Assert.NotSame(game, host.View.GameOrNull);
         Assert.Equal(before, SaveGame.Save(host.View.Game));
-        Assert.NotNull(tactics);
+        Assert.NotEqual(before, SaveGame.Save(game)); // der erste Teil hatte schon geschrieben
+    }
+
+    private sealed class FailingComparer : IEqualityComparer<Player>
+    {
+        public bool Equals(Player? x, Player? y) => throw new InvalidOperationException("Neuaufstellung scheitert");
+
+        public int GetHashCode(Player player) => throw new InvalidOperationException("Neuaufstellung scheitert");
     }
 
     /// <summary>Aufstellung: Löschen (Taste C) und Verlassen je eine Aktion.</summary>

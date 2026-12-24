@@ -170,12 +170,7 @@ public sealed class NationalLineupScreen : Screen
 
     /// <summary>Taktik des Nationalteams (gleicher Bildschirm wie beim Verein), Umschalter zurück zur Aufstellung.</summary>
     public static Screen Tactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => host.View.Game.National.NationalCoach!.Tactics, () => new NationalLineupScreen(host, back),
-            new AutoLineupSwitch(() => host.View.Game.National.NationalCoach!.AutoLineupEnabled, on => host.View.Game.National.NationalCoach!.SetAutoLineup(on),
-                was => host.View.Game.National.NationalCoach!.CloseTactics(was))) // A492: Schalter im Taktikbildschirm
-        {
-            Left = game => game.Squads.OnNationalTacticsLeft(), // B31: 0x48E62 auch beim Bundestrainer
-        };
+        TacticsScreen.ForNational(host, back, () => new NationalLineupScreen(host, back));
 
     /// <summary>
     /// Verlassen (Datei 0x41506–0x4151A): [ORIGINAL] 0x952C schreibt die Länderwerte aus der Aufstellung ohne Bedingung
