@@ -38,7 +38,8 @@ Bild und in keiner verglichenen Datei (sie kommt nur in `vergleich.txt` von `too
 ## Strukturvergleich
 
 Unabhängig von Dateizuordnung und Mitgliederreihenfolge: Token stehen als Namen, vom Compiler durchnummerierte Namen (Lambdas, Closures,
-Iteratoren) werden an der Verwendungsstelle neu benannt und mit ihrem Inhalt verglichen.
+Iteratoren) werden an der Verwendungsstelle neu benannt und mit ihrem Inhalt verglichen. Die Kennung der Typen zu `[GeneratedRegex]` (`<RegexGenerator_g>F…__`)
+hängt am Dateipfad und steht deshalb als fester Text.
 
 Feld-Anfangswerte stehen im Konstruktor in der Folge der Quelldateien. Sie werden deshalb je Feld einzeln verglichen, bei
 statischen und bei Instanzkonstruktoren:
