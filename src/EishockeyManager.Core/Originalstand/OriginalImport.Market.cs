@@ -119,24 +119,10 @@ public sealed partial class GameState
             }
             if (player is null)
             {
-                if (byName.Remove((name, role), out var reused))
-                    player = reused;
-                else
-                {
-                    player = new Player { Name = name, Role = role };
-                    Squads.AssignPlayerId(player);
-                }
-                player.Age = e[0x14];
-                player.Talent = e[0x12];
-                player.Condition = e[0x15];
-                player.Technique = e[0x16];
-                player.Form = e[0x17];
-                player.ContractYears = 0;
-                player.MonthlySalary = 0;
-                ApplyPoolStatistics(player, e);
+                byName.Remove((name, role), out player);
+                player = ApplyPoolPlayer(player, name, role, e);
             }
-            ApplyPoolIdentity(player, e);
-            player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
+            ApplyPoolPlace(player, e);
             players[i] = player;
             slots.Add(new PoolSlot
             {
@@ -164,17 +150,7 @@ public sealed partial class GameState
             if (slot.Owner == PoolOwner.Market)
             {
                 var p = slot.Player;
-                ApplySlot(p, s, e, clubOf, club: null); // A607: Gehalt +0x28 aus dem Marktplatz
-                // [ORIGINAL] Rangliste und Gutschrift nach dem Spieltag führen den Poolsatz (+0x1B/+0x1C/+0x1F, Datei 0x25E30,
-                // 0x5028); die Zähler des Marktplatzes bleiben nach dem Saisonwechsel auf der Vorsaison stehen (FILE85 JOORIS +0x03 = 19,
-                // Pool 0, Statistik im Original leer). [APPROX] Das Remake führt einen Wertesatz: die Statistik des Poolsatzes; die
-                // Vereinswerte (+0x1C–0x27) bleiben die des Marktplatzes, die Überträge gleichen den Unterschied aus.
-                ApplyPoolStatistics(p, e);
-                KeepMarketClubCounters(p, s);
-                p.ContractYears = 0; // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
-                p.PurchasePrice = 0;
-                p.InsurancePremium = 0;
-                p.InsuranceLocked = false;
+                ApplyMarketSlot(p, s, e, clubOf);
                 listings.Add(new TransferListing
                 {
                     Player = p, From = Clubs[slot.Club], Price = price, ListedDay = Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
@@ -197,7 +173,66 @@ public sealed partial class GameState
             }
         }
 
-        // Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens.
+        ReplacePoolNamesInSquads(slots, players, spare);
+        market.ImportOriginal(slots, listings, bids, Cups.PlayedMatchDays);
+        return players;
+    }
+
+    /// <summary>
+    /// Spieler eines Poolplatzes, der in keinem übernommenen Managerkader steht: der gleichnamige des Nachspielens
+    /// (<paramref name="reused"/>, behält Objekt und ID) oder ein neuer, mit den Werten des Poolsatzes und ohne Vertrag.
+    /// </summary>
+    private Player ApplyPoolPlayer(Player? reused, string name, PlayerRole role, ReadOnlySpan<byte> e)
+    {
+        var player = reused;
+        if (player is null)
+        {
+            player = new Player { Name = name, Role = role };
+            Squads.AssignPlayerId(player);
+        }
+        player.Age = e[0x14];
+        player.Talent = e[0x12];
+        player.Condition = e[0x15];
+        player.Technique = e[0x16];
+        player.Form = e[0x17];
+        player.ContractYears = 0;
+        player.MonthlySalary = 0;
+        ApplyPoolStatistics(player, e);
+        return player;
+    }
+
+    /// <summary>Felder, die der Poolsatz auch zu einem Spieler im Managerkader führt.</summary>
+    private static void ApplyPoolPlace(Player player, ReadOnlySpan<byte> e)
+    {
+        ApplyPoolIdentity(player, e);
+        player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
+    }
+
+    /// <summary>
+    /// Poolspieler auf einem Marktplatz (Satz 4): Kaderplatz <paramref name="s"/> mit Gehalt +0x28 (A607), Statistik aus dem Poolsatz
+    /// <paramref name="e"/>, kein Vertrag.
+    /// </summary>
+    private void ApplyMarketSlot(Player p, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
+    {
+        ApplySlot(p, s, e, clubOf, club: null);
+        // [ORIGINAL] Rangliste und Gutschrift nach dem Spieltag führen den Poolsatz (+0x1B/+0x1C/+0x1F, Datei 0x25E30,
+        // 0x5028); die Zähler des Marktplatzes bleiben nach dem Saisonwechsel auf der Vorsaison stehen (FILE85 JOORIS +0x03 = 19,
+        // Pool 0, Statistik im Original leer). [APPROX] Das Remake führt einen Wertesatz: die Statistik des Poolsatzes; die
+        // Vereinswerte (+0x1C–0x27) bleiben die des Marktplatzes, die Überträge gleichen den Unterschied aus.
+        ApplyPoolStatistics(p, e);
+        KeepMarketClubCounters(p, s);
+        p.ContractYears = 0; // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
+        p.PurchasePrice = 0;
+        p.InsurancePremium = 0;
+        p.InsuranceLocked = false;
+    }
+
+    /// <summary>
+    /// Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens
+    /// (<paramref name="spare"/>) oder ein neuer Spieler (Regel bei <see cref="ApplyPoolAndMarket"/>).
+    /// </summary>
+    private void ReplacePoolNamesInSquads(List<PoolSlot> slots, Dictionary<int, Player> players, List<Player> spare)
+    {
         var names = slots.Select(s => s.Player.Name)
             .Concat(Managers.SelectMany(m => Clubs[m.ClubIndex].Players).Select(p => p.Name)).ToHashSet(StringComparer.Ordinal);
         // Vergebene Plätze ohne Managerkader (verlorene Spieler) zählen mit: ihr Name gehört dem Platz.
@@ -208,7 +243,7 @@ public sealed partial class GameState
         var replacements = spare.Where(p => !used.Contains(p) && !names.Contains(p.Name)).ToList();
         var inUse = Clubs.SelectMany(c => c.Players).Concat(Transfers.RetiredPlayers).Select(p => p.Name).Concat(names)
             .ToHashSet(StringComparer.Ordinal);
-        var freeNames = new Queue<string>(market.DatabaseNames.Select(n => n.Name).Distinct()
+        var freeNames = new Queue<string>(Transfers.TransferMarket.DatabaseNames.Select(n => n.Name).Distinct()
             .Where(n => !inUse.Contains(n) && replacements.All(r => r.Name != n)));
         foreach (var club in Clubs.Where(c => !Seasons.IsClubManaged(c.Index)))
         {
@@ -237,8 +272,6 @@ public sealed partial class GameState
             if (removed.Count > 0)
                 club.Lineup.FillGaps(club.Players);
         }
-        market.ImportOriginal(slots, listings, bids, Cups.PlayedMatchDays);
-        return players;
     }
 
     /// <summary>

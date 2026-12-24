@@ -17,3 +17,7 @@ ApplyTacticsBlocks;Kader;aus ApplyInterpretedFields
 ApplyDayRunMonth;Finanzen;aus ApplyInterpretedFields
 ApplyFriendlyRow;Nationalmannschaft;aus ApplyInterpretedFields
 KeepSavedFinanceDay;Finanzen;aus KeepSavedLoadOffset
+ApplyPoolPlayer;Kader;aus ApplyPoolAndMarket
+ApplyPoolPlace;Kader;aus ApplyPoolAndMarket
+ApplyMarketSlot;Kader;aus ApplyPoolAndMarket
+ReplacePoolNamesInSquads;Kader;aus ApplyPoolAndMarket
