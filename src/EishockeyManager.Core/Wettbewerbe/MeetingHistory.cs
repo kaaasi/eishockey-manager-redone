@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// Saisons. Eintrag: 0x4F5A8, aufgerufen von der Tabelleneintragung 0x50283 für beide Vereine, wenn sie einen Manager
 /// haben (Vereinsfeld +0x16). Belege: <c>docs/reverse-engineering.md</c>, „Infoleiste 0x43E21“.
 /// <para>Dieselbe Tabelle liest das Gegner-Fenster als Kopf-an-Kopf-Liste
-/// (<see cref="NationalModule.HeadToHead"/>). Es gibt nur einen Speicher (<c>GameState._headToHead</c>, Platz = Managernummer) und
+/// (<see cref="NationalModule.HeadToHead"/>). Es gibt nur einen Speicher (<c>NationalModule._headToHead</c>, Platz = Managernummer) und
 /// nur einen Schreiber (<see cref="RecordAt"/>) für Liga- und Länderspiele.</para>
 /// </summary>
 public static class MeetingHistory

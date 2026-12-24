@@ -91,7 +91,7 @@ public class NationStrengthTests
         // Abwehr: Technik (90 · 1,4 + 2 · (57 + 2) · 0,8) / 3 = (126 + 47 + 47) / 3 = 73, Kondition 220 / 3 = 73, Form 43.
         // Sturm: Technik 3 · (80 + 1) / 3 = 81, Kondition 75, Form 55. Bei Einsatz 80: Kondition 63 bzw. 65.
         // 0x368B1: (73 + 63 + 43) / 2 + (81 + 65 + 55) / 2 + (52 − 44) / 2 = 89 + 100 + 4 = 193.
-        // A494: [ORIGINAL] Die Stärke vor dem Spiel (GameState.NationalMatchStrength) rechnet aus den
+        // A494: [ORIGINAL] Die Stärke vor dem Spiel (NationalModule.NationalMatchStrength) rechnet aus den
         // Vereinsfeldern mit dem stehenden Einsatz 0x26 (Datei 0x36B8E, 0x097DC, 0x9C66; FILE18 → FILE19). Die Formel aus den
         // Spielern gilt in der Minutenrechnung der Managerpaarung (0x98F8 mit Manager 5) – dort prüft sie dieser Test weiter.
         var team = MatchEngine.NationalLiveTeam(game, NationalTeams.Germany, 0, 0, managerMatch: true);

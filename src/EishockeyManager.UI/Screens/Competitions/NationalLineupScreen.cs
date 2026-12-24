@@ -359,7 +359,7 @@ public sealed class NationalLineupScreen : Screen
 
     /// <summary>
     /// Spielpartner des Landes in der laufenden Paarung (Strafbank-Abfrage, Aufräumkonzept K2; Länderspiele rechnen mit einem
-    /// eigenen Vereinsplatz ohne Kader, <c>GameState.RatedNation</c>), außerhalb des Spiels null.
+    /// eigenen Vereinsplatz ohne Kader, <c>NationalModule.RatedNation</c>), außerhalb des Spiels null.
     /// </summary>
     private Club? NationClub(NationalCoach coach) =>
         InMatch && _back is Live.LiveMatchScreen live

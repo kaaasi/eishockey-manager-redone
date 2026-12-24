@@ -114,6 +114,7 @@ public class GameModuleTests
         ["Transfer"] = "TransferModule",
         ["Finanzen"] = "FinanceModule",
         ["Wettbewerbe"] = "CompetitionModule",
+        ["Nationalmannschaft"] = "NationalModule",
     };
 
     private static GameState Create()

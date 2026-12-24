@@ -1,4 +1,3 @@
-using System.Reflection;
 using EishockeyManager.Core;
 using Xunit;
 
@@ -10,8 +9,7 @@ namespace EishockeyManager.Core.Tests;
 public class WorldCupPlacementsTests
 {
     private static void Record(GameState game, IReadOnlyList<int> ranking) =>
-        typeof(GameState).GetMethod("RecordWorldCupRanking", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(game, [ranking]);
+        game.National.RecordWorldCupRanking(ranking);
 
     /// <summary>WM k: Land k + 1 (Folge um k gedreht) wird Weltmeister.</summary>
     private static int[] Ranking(int k) =>

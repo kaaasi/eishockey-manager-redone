@@ -240,7 +240,7 @@ public class BildschirmeFreipruefungTests
     {
         var (d, game, menu) = Start(StateKind.NationalCoach);
         // Zug des Bundestrainers (sonst liefert Open null); im Spiel setzt ihn PassNationalTurn am Ende der Vereinszüge.
-        typeof(GameState).GetField("_nationalTurn", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, true);
+        game.National._nationalTurn = true;
         game.CurrentManager = game.National.NationalCoach!.Manager;
         Assert.True(game.National.NationalCoachMenu);
         var opened = 0;

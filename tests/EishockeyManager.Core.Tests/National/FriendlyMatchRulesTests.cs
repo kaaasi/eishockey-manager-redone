@@ -14,7 +14,7 @@ public class FriendlyMatchRulesTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
 
-    /// <summary>Länderplatz ohne Kader wie <c>GameState.RatedNation</c>.</summary>
+    /// <summary>Länderplatz ohne Kader wie <c>NationalModule.RatedNation</c>.</summary>
     private static Club Nation(GameState game, int index) =>
         new() { Index = index, Name = game.Clubs[index].Name, Strength = game.Clubs[index].Strength };
 

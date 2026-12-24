@@ -34,7 +34,7 @@ public sealed record StrengthRow(Club Club, int Condition, int Technique, int Fo
 /// <item>Länderteams: Kondition und Technik aus <see cref="NationalModule.NationalRatings"/> (DGROUP 0x4C4E, Deutschland vor der
 ///   WM neu ausgewürfelt), Form und Tagesform aus den Feldern des Vereinsplatzes (<see cref="NationalModule.NationalTeamValues"/>).
 ///   Land des Bundestrainers: dieselben Felder, geschrieben von 0x952C aus seiner Aufstellung (A009,
-///   <c>GameState.UpdateNationalTeamValues</c>).</item>
+///   <c>NationalModule.UpdateNationalTeamValues</c>).</item>
 /// <item>[ORIGINAL] Vor dem ersten Spiel: die Werte des Laders 0x2EF1B, der beim Programmstart läuft (Datei 0x439BB vor 0x43A61);
 ///   das Remake zieht sie in <see cref="NewGame.Create"/> (<see cref="MatchEngine.LoadTeamValues(GameState)"/>). DOSBox
 ///   <c>nur-weltkugel/27</c> zeigt vor dem ersten WM-Spiel Form 46 … 54 (Abweichung B29/A700, Probe
@@ -98,7 +98,7 @@ public static class StrengthTable
         if (club.Index is >= NationalTeams.First and <= NationalTeams.Last)
         {
             // A009: [ORIGINAL] Auch das Land des Bundestrainers zeigt die gespeicherten Felder
-            // 0x18–0x1D, die 0x952C mit Manager 5 aus dessen Aufstellung schreibt (GameState.UpdateNationalTeamValues), nicht
+            // 0x18–0x1D, die 0x952C mit Manager 5 aus dessen Aufstellung schreibt (NationalModule.UpdateNationalTeamValues), nicht
             // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder).
             return Of(game.National.NationalTeamValuesOf(club));
         }

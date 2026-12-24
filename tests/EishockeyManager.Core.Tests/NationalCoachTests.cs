@@ -204,7 +204,7 @@ public class NationalCoachTests
     {
         var game = Create();
         game.National.AppointNationalCoach(game.Managers[0]);
-        // A494: [ORIGINAL] Die Stärke vor dem Spiel kommt aus den Vereinsfeldern (GameState.NationalMatchStrength,
+        // A494: [ORIGINAL] Die Stärke vor dem Spiel kommt aus den Vereinsfeldern (NationalModule.NationalMatchStrength,
         // Datei 0x36B8E/0x097DC); aus dem Kader rechnet die Minutenrechnung der Managerpaarung (0x98F8 mit Manager 5) – sie prüft
         // der Test hier (Rückschaltprobe entfällt: dieselbe Rechnung wie vorher, nur über die Minutenmannschaft).
         int SquadStrength()

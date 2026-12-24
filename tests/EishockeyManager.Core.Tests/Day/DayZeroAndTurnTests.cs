@@ -278,21 +278,21 @@ public sealed class DayZeroAndTurnTests
         Assert.True(coach.AutoLineupEnabled);
         var eventDay = Enumerable.Range(1, 100).First(game.IsListChangeDay);
 
-        void Step(string name, bool restores)
+        void Step(object owner, string name, bool restores)
         {
             coach.AutoFormation();
             Assert.NotNull(coach.Formation[LineupSlot.Goalkeeper]);
             coach.Formation.Clear(LineupSlot.Goalkeeper); // Störung ohne Abschalten der Einstellung
-            var method = typeof(GameState).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
-            method.Invoke(game, method.GetParameters().Length == 1 ? [eventDay] : []);
+            var method = owner.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
+            method.Invoke(owner, method.GetParameters().Length == 1 ? [eventDay] : []);
             if (restores)
                 Assert.NotNull(coach.Formation[LineupSlot.Goalkeeper]);
             else
                 Assert.Null(coach.Formation[LineupSlot.Goalkeeper]);
         }
 
-        Step("MainPathEventDayLineups", restores: true);
-        Step("OnDayNationalTeam", restores: false);
+        Step(game, "MainPathEventDayLineups", restores: true);
+        Step(game.National, "OnDayNationalTeam", restores: false);
     }
 
     /// <summary>
