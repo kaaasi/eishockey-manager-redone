@@ -1,6 +1,6 @@
 using EishockeyManager.UmbauModul;
 
-// Löst die GameState-Teile eines Modulordners als eigene Klasse heraus. Beschreibung: tools/umbau-modul/README.md
+// Löst die GameState-Teile eines Modulordners als eigene Klasse heraus oder zieht Teile von Originalstand in eine bestehende um. Beschreibung: tools/umbau-modul/README.md
 var modules = new Dictionary<string, ModuleSpec>(StringComparer.Ordinal)
 {
     ["Statistik"] = new("Statistik", "StatisticsModule", "Statistics", "Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play"),
@@ -14,17 +14,18 @@ var modules = new Dictionary<string, ModuleSpec>(StringComparer.Ordinal)
 };
 
 var write = args.Contains("--schreiben");
-var rest = args.Where(a => a != "--schreiben").ToArray();
+var move = args.Contains("--umzug");
+var rest = args.Where(a => a is not ("--schreiben" or "--umzug")).ToArray();
 if (rest.Length is < 1 or > 2 || !modules.TryGetValue(rest[0], out var module))
 {
-    Console.Error.WriteLine($"Aufruf: umbau-modul <Modul> [<Repo>] [--schreiben]\nModule: {string.Join(", ", modules.Keys)}");
+    Console.Error.WriteLine($"Aufruf: umbau-modul <Modul> [<Repo>] [--umzug] [--schreiben]\nModule: {string.Join(", ", modules.Keys)}");
     return 2;
 }
 try
 {
     var repo = Path.GetFullPath(rest.Length > 1 ? rest[1] : ".");
     var workspace = Workspace.Load(repo);
-    var result = new Extraction(workspace, module).Run();
+    var result = new Extraction(workspace, module, move ? Assignment.Load(repo, modules.Keys) : null).Run();
     Console.WriteLine(result.Summary);
     foreach (var line in result.Reports)
         Console.WriteLine(line);

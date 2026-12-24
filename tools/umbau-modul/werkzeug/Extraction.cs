@@ -12,9 +12,11 @@ internal sealed record ExtractionResult(string Summary, IReadOnlyList<string> Re
 
 /// <summary>
 /// Macht aus den <c>GameState</c>-Teilen eines Modulordners eine eigene Klasse: Klassenköpfe, Zugriffe in beide Richtungen,
-/// Kommentarverweise, Sichtbarkeit und der Eintrag in <c>GameModule.cs</c>. Jede Änderung hängt am aufgelösten Symbol, nie am Text.
+/// Kommentarverweise, Sichtbarkeit und der Eintrag in <c>GameModule.cs</c>. Mit <paramref name="assignment"/> ziehen stattdessen die
+/// Teile in <c>Originalstand</c>, deren Mitglieder dem Modul zugeordnet sind, in dessen bestehende Klasse um. Jede Änderung hängt am
+/// aufgelösten Symbol, nie am Text.
 /// </summary>
-internal sealed class Extraction(Workspace workspace, ModuleSpec module)
+internal sealed class Extraction(Workspace workspace, ModuleSpec module, Assignment? assignment = null)
 {
     private const string Frame = "GameState";
     private const string Back = "_game";
@@ -24,7 +26,9 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
     private readonly SortedSet<string> _reports = new(StringComparer.Ordinal);
     private readonly SortedSet<string> _unresolved = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ISymbol> _open = new(StringComparer.Ordinal);
-    private readonly string _folder = Path.Combine(workspace.Root, "src", Workspace.CoreAssembly, module.Folder) + Path.DirectorySeparatorChar;
+    private readonly string _folder = Path.Combine(workspace.Root, "src", Workspace.CoreAssembly,
+        assignment is null ? module.Folder : Assignment.Folder) + Path.DirectorySeparatorChar;
+    private readonly HashSet<TypeDeclarationSyntax> _movedParts = [];
     private readonly HashSet<string> _movedIds = new(StringComparer.Ordinal);
     private readonly HashSet<string> _movedNames = new(StringComparer.Ordinal);
 
@@ -50,7 +54,8 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
             .OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key} {g.Count()}").ToList();
         var files = _edits.Count;
         var changes = _edits.Values.Sum(e => e.Count);
-        AddToFrame();
+        if (assignment is null)
+            AddToFrame();
         var texts = _edits.ToDictionary(e => e.Key, e => Apply(workspace.Text(e.Key), e.Value), StringComparer.Ordinal);
         var result = workspace.With(texts);
         var after = result.Errors();
@@ -74,9 +79,13 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
         var frame = workspace.Core.GetTypeByMetadataName($"{Workspace.CoreAssembly}.{Frame}") ?? throw new AbortException($"{Frame} fehlt.");
         if (!workspace.Contains(FramePath))
             throw new AbortException($"{workspace.Relative(FramePath)} fehlt.");
-        if (workspace.Core.GetTypeByMetadataName($"{Workspace.CoreAssembly}.{module.Class}") is not null || frame.GetMembers(module.Property).Length > 0)
+        var existing = workspace.Core.GetTypeByMetadataName($"{Workspace.CoreAssembly}.{module.Class}");
+        if (assignment is null && (existing is not null || frame.GetMembers(module.Property).Length > 0))
             throw new AbortException($"{module.Class} oder {Frame}.{module.Property} gibt es schon.");
-        foreach (var member in frame.GetMembers().Where(m => !m.IsImplicitlyDeclared && m.DeclaringSyntaxReferences.Any(r => InFolder(r.SyntaxTree))))
+        if (assignment is not null && (existing is null || frame.GetMembers(module.Property).Length == 0))
+            throw new AbortException($"{module.Class} oder {Frame}.{module.Property} fehlt; ein Umzug braucht die bestehende Klasse.");
+        FindParts(frame);
+        foreach (var member in frame.GetMembers().Where(m => !m.IsImplicitlyDeclared && m.DeclaringSyntaxReferences.Any(r => InMovedPart(r.GetSyntax()))))
         {
             if (member is IMethodSymbol { AssociatedSymbol: not null })
                 continue;
@@ -84,21 +93,59 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
                 throw new AbortException($"Konstruktor von {Frame} im Ordner {module.Folder}.");
             if (member is IMethodSymbol { IsPartialDefinition: true })
                 continue; // Teilmethode, siehe unten
+            if (existing?.GetMembers(member.Name).FirstOrDefault(m => !m.IsImplicitlyDeclared) is { } taken)
+                throw new AbortException($"{module.Class}.{taken.Name} gibt es schon; das umziehende Mitglied träfe auf denselben Namen.");
             _movedIds.Add(Id(member));
             _movedNames.Add(member.Name);
         }
         // Kopf und Rumpf einer Teilmethode können nicht in zwei Klassen stehen: sie bleibt beim Rahmen, den Rumpf versetzt man von Hand.
         foreach (var method in frame.GetMembers().OfType<IMethodSymbol>().Where(m => m.IsPartialDefinition))
             foreach (var reference in method.DeclaringSyntaxReferences.Concat(method.PartialImplementationPart?.DeclaringSyntaxReferences ?? []))
-                if (InFolder(reference.SyntaxTree))
+                if (InMovedPart(reference.GetSyntax()))
                     Hand(reference.GetSyntax(), "Teilmethode");
         if (_movedIds.Count == 0)
-            throw new AbortException($"Keine Mitglieder von {Frame} im Ordner {module.Folder}.");
+            throw new AbortException($"Keine Mitglieder von {Frame} im Ordner {workspace.Relative(_folder)} für {module.Folder}.");
+    }
+
+    /// <summary>
+    /// Umziehende Teile des Rahmens. Beim Umzug zählt der ganze Teil: Ein Mitglied ohne Zuordnung oder zwei Ziele in einem Teil brechen
+    /// ab, auch wenn das Modul des Laufs nicht betroffen ist.
+    /// </summary>
+    private void FindParts(INamedTypeSymbol frame)
+    {
+        var targets = new Dictionary<TypeDeclarationSyntax, SortedDictionary<string, string>>();
+        foreach (var part in frame.DeclaringSyntaxReferences.Where(r => InFolder(r.SyntaxTree)).Select(r => (TypeDeclarationSyntax)r.GetSyntax()))
+            targets[part] = new(StringComparer.Ordinal);
+        if (assignment is null)
+        {
+            _movedParts.UnionWith(targets.Keys);
+            return;
+        }
+        var missing = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var member in frame.GetMembers().Where(m => !m.IsImplicitlyDeclared && m is not IMethodSymbol { AssociatedSymbol: not null }))
+            foreach (var part in member.DeclaringSyntaxReferences.Select(r => Outermost(r.GetSyntax())!).Where(targets.ContainsKey))
+                if (assignment.TargetOf(member.Name) is { } target)
+                    targets[part].TryAdd(target, member.Name);
+                else
+                    missing.Add($"{workspace.Relative(part.SyntaxTree.FilePath)}: {member.Name}");
+        if (missing.Count > 0)
+            throw new AbortException($"{missing.Count} Mitglieder ohne Zuordnung:\n{string.Join('\n', missing)}");
+        var mixed = targets.Where(t => t.Value.Count > 1)
+            .Select(t => $"{Place(t.Key)}: {string.Join(", ", t.Value.Select(v => $"{v.Key} ({v.Value})"))}").Order(StringComparer.Ordinal).ToList();
+        if (mixed.Count > 0)
+            throw new AbortException($"{mixed.Count} Teile mit mehreren Zielen (zuerst teilen):\n{string.Join('\n', mixed)}");
+        _movedParts.UnionWith(targets.Where(t => t.Value.ContainsKey(module.Folder)).Select(t => t.Key));
     }
 
     private string FramePath => Path.Combine(workspace.Root, "src", Workspace.CoreAssembly, "Ablauf", "GameModule.cs");
 
     private bool InFolder(SyntaxTree tree) => tree.FilePath.StartsWith(_folder, StringComparison.Ordinal);
+
+    /// <summary>Äußerste Typdeklaration um einen Knoten, auch aus einem Kommentar heraus.</summary>
+    private static TypeDeclarationSyntax? Outermost(SyntaxNode node) =>
+        node.AncestorsAndSelf(ascendOutOfTrivia: true).OfType<TypeDeclarationSyntax>().LastOrDefault();
+
+    private bool InMovedPart(SyntaxNode node) => Outermost(node) is { } type && _movedParts.Contains(type);
 
     private static string Id(ISymbol symbol) => symbol.OriginalDefinition.GetDocumentationCommentId()!;
 
@@ -121,14 +168,15 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
     {
         var model = compilation.GetSemanticModel(tree);
         var root = tree.GetRoot();
-        var inFolder = compilation.AssemblyName == Workspace.CoreAssembly && InFolder(tree);
+        var core = compilation.AssemblyName == Workspace.CoreAssembly;
+        var hasParts = core && _movedParts.Any(p => p.SyntaxTree == tree);
         foreach (var node in root.DescendantNodes(descendIntoTrivia: true))
             switch (node)
             {
-                case ClassDeclarationSyntax { Parent: not TypeDeclarationSyntax, Identifier.Text: Frame } declaration when inFolder:
+                case ClassDeclarationSyntax { Parent: not TypeDeclarationSyntax, Identifier.Text: Frame } declaration when hasParts && InMovedPart(declaration):
                     Edit(tree, declaration.Identifier.Span, module.Class, "Klassenkopf");
                     break;
-                case ThisExpressionSyntax self when inFolder && NearestTypeIsFrame(self):
+                case ThisExpressionSyntax self when hasParts && InMovedPart(self) && NearestTypeIsFrame(self):
                     if (self.Parent is not MemberAccessExpressionSyntax access || access.Expression != self)
                         Edit(tree, self.Span, Back, "this");
                     else if (FrameMember(Resolve(model, access.Name)) is { } own && !IsMoved(own))
@@ -138,10 +186,52 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
                     }
                     break;
                 case SimpleNameSyntax name:
-                    RewriteName(model, tree, name, inFolder && InsideFrame(name));
+                    var inside = hasParts && InMovedPart(name);
+                    var home = assignment is not null && core && !inside && Outermost(name)?.Identifier.Text == module.Class;
+                    if (!RewriteAtHome(model, tree, name, inside, home))
+                        RewriteName(model, tree, name, inside);
                     break;
             }
     }
+
+    /// <summary>
+    /// Umzug in eine bestehende Klasse: Was danach in derselben Klasse liegt, verliert den Umweg über den Rahmen – im umziehenden Code
+    /// <c>Eigenschaft.X</c> → <c>X</c>, im Code des Moduls <c>_game.X</c> → <c>X</c>. Verdeckt eine Variable den Namen, steht <c>this.X</c>.
+    /// </summary>
+    private bool RewriteAtHome(SemanticModel model, SyntaxTree tree, SimpleNameSyntax name, bool inside, bool home)
+    {
+        if (assignment is null || name.IsPartOfStructuredTrivia())
+            return false;
+        if (inside && name.Identifier.ValueText == module.Property && FrameMember(model.GetSymbolInfo(name).Symbol) is IPropertySymbol)
+        {
+            ExpressionSyntax self = name;
+            if (name.Parent is MemberAccessExpressionSyntax own && own.Name == name)
+            {
+                if (own.Expression is not ThisExpressionSyntax)
+                    return false; // Modul eines anderen Spielstands
+                self = own;
+            }
+            else if (name.Parent is not ExpressionSyntax and not ArgumentSyntax and not EqualsValueClauseSyntax and not ArrowExpressionClauseSyntax and not StatementSyntax)
+                return false; // Muster, Objektinitialisierer: zeigt der Lauf als Übersetzungsfehler
+            if (self.Parent is MemberAccessExpressionSyntax access && access.Expression == self)
+                Edit(tree, TextSpan.FromBounds(self.SpanStart, access.Name.SpanStart), IsHidden(model, access.Name) ? "this." : "", "eigenes Modul");
+            else
+                Edit(tree, self.Span, "this", "eigenes Modul");
+            return true;
+        }
+        if (home && _movedNames.Contains(name.Identifier.ValueText) && name.Parent is MemberAccessExpressionSyntax outer && outer.Name == name
+            && outer.Expression is IdentifierNameSyntax { Identifier.Text: Back } back && model.GetSymbolInfo(back).Symbol is IFieldSymbol
+            && FrameMember(Resolve(model, name)) is { } member && IsMoved(member))
+        {
+            Edit(tree, TextSpan.FromBounds(outer.SpanStart, name.SpanStart), IsHidden(model, name) ? "this." : "", "eigenes Modul");
+            return true;
+        }
+        return false;
+    }
+
+    private static bool IsHidden(SemanticModel model, SimpleNameSyntax name) =>
+        model.LookupSymbols(name.SpanStart, name: name.Identifier.ValueText)
+            .Any(s => s is ILocalSymbol or IParameterSymbol or IRangeVariableSymbol or IMethodSymbol { MethodKind: MethodKind.LocalFunction });
 
     private void RewriteName(SemanticModel model, SyntaxTree tree, SimpleNameSyntax name, bool inside)
     {
@@ -273,9 +363,6 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
             start = access;
         return start.Parent is BaseExpressionColonSyntax { Parent: SubpatternSyntax };
     }
-
-    private static bool InsideFrame(SyntaxNode node) =>
-        node.AncestorsAndSelf(ascendOutOfTrivia: true).OfType<TypeDeclarationSyntax>().LastOrDefault()?.Identifier.Text == Frame;
 
     private static bool NearestTypeIsFrame(SyntaxNode node) => node.Ancestors().OfType<TypeDeclarationSyntax>().First().Identifier.Text == Frame;
 

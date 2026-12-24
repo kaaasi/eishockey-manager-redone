@@ -10,11 +10,17 @@ dotnet build tools/umbau-modul/werkzeug -c Release
 W=tools/umbau-modul/werkzeug/bin/Release/net10.0/umbau-modul
 $W Finanzen .                # nur Zahlen und Meldungen
 $W Finanzen . --schreiben    # schreibt die Änderungen
+$W Finanzen . --umzug        # Teile aus Originalstand in die bestehende Klasse FinanceModule, sonst wie oben
 ```
 
 Module, Klassen- und Eigenschaftsnamen stehen in `werkzeug/Program.cs`. Umgezogen wird, was in `GameState`-Teilen des Ordners steht;
-ein Feld, das ins Modul gehört, muss vorher in einer Datei dieses Ordners liegen. Ein Modul läuft einmal; Mitglieder in eine bestehende
-Modulklasse umziehen kann das Werkzeug noch nicht (Spur `p5-original`). Dauer rund eine Minute.
+ein Feld, das ins Modul gehört, muss vorher in einer Datei dieses Ordners liegen. Dauer rund eine Minute.
+
+**Umzug in eine bestehende Klasse (`--umzug`):** Quelle ist der Ordner `Originalstand` (Import, Export, Restfelder). Je Mitglied gilt das
+Ziel aus `docs/analyse/p5-module.csv` (Spalte `Ziel`, bei „A+B“ der Hauptteil A), darüber `zuordnung.csv` in diesem Ordner: Mitglieder,
+die nach der Inventur entstanden sind, und begründete Abweichungen. Umgezogen wird je Lauf jeder Teil `partial class GameState`, dessen
+Mitglieder alle zum Modul gehören; die Datei bleibt, wo sie ist. Zugriffe, die danach in derselben Klasse liegen, verlieren den Umweg über den
+Rahmen (`Finances.X` und `_game.X` → `X`; verdeckt eine Variable den Namen, `this.X`).
 
 | Rückgabe | Bedeutung |
 |---:|---|
@@ -23,7 +29,8 @@ Modulklasse umziehen kann das Werkzeug noch nicht (Spur `p5-original`). Dauer ru
 | 3 | wie 0, aber das Ergebnis übersetzt erst nach den Änderungen von Hand (`HAND Übersetzung`) |
 
 **Abbruch vor dem Schreiben:** Der Ausgangsstand baut nicht, das Semantikmodell hat Fehler, der Name eines umziehenden Mitglieds lässt sich
-irgendwo nicht auflösen (auch in einem `cref`), die Klasse gibt es schon, zwei Änderungen treffen dieselbe Stelle. Tote Kommentarverweise
+irgendwo nicht auflösen (auch in einem `cref`), die Klasse gibt es schon (beim Umzug: sie fehlt oder hat schon ein Mitglied dieses Namens,
+ein Mitglied hat keine Zuordnung, ein Teil hat Mitglieder mit verschiedenen Zielen), zwei Änderungen treffen dieselbe Stelle. Tote Kommentarverweise
 berichtigt ein eigener Commit vor dem Werkzeuglauf; der Abbruch nennt sie alle.
 
 **Meldungen (`HAND …`), berichtigt im zweiten Commit:**
@@ -42,6 +49,7 @@ berichtigt ein eigener Commit vor dem Werkzeuglauf; der Abbruch nennt sie alle.
 
 `tools/umbau-modul/gegenproben.py` baut in eine Kopie des Stands je eine Störung ein: Übersetzungsfehler und nicht auflösbarer Name (Abbruch,
 keine Datei geändert), Name in Zeichenkette über eine Variable, als Parameter und in `nameof`, Kommentartext (gemeldet), Kommentarverweis auf ein
-Mitglied eines verschachtelten Typs (umgestellt), dazu die fünf Testdateien, die das Werkzeug der Probe übersah. Rund acht Minuten; nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die
-noch in `GameState` stehen, und laufen deshalb am festen Stand `2d20e2e` (vor `p5-module-2`), nicht am aktuellen; das Werkzeug selbst ist
-immer das der Arbeitskopie. `--stand <commit>` wählt einen anderen Stand. In einem flachen Klon vorher `git fetch --unshallow origin`.
+Mitglied eines verschachtelten Typs (umgestellt), dazu die fünf Testdateien, die das Werkzeug der Probe übersah. Zum Umzug: die drei
+Abbrüche, Zugriffe in allen Richtungen, verdeckte Namen, Modul eines anderen Spielstands. Rund zwölf Minuten (`--nur-umzug` vier); nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die
+noch in `GameState` stehen, und laufen deshalb an festen Ständen (`2d20e2e` vor `p5-module-2`, Umzug `be1541b` vor `p5-original`), nicht am aktuellen; das Werkzeug selbst ist
+immer das der Arbeitskopie. `--stand <commit>` wählt für das Herauslösen einen anderen Stand. In einem flachen Klon vorher `git fetch --unshallow origin`.
