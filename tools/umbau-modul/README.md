@@ -31,7 +31,8 @@ berichtigt ein eigener Commit vor dem Werkzeuglauf; der Abbruch nennt sie alle.
 - `Zeichenkette`, `nameof` – jede Zeichenkette und jedes `nameof` mit dem Namen eines umziehenden Mitglieds, wo auch immer (Reflexion über
   Variable oder Parameter sieht das Semantikmodell nicht). Schemafelder (`"GameState._eternal"`) bleiben: Der Spielstand kennt keine Module.
 - `Kommentar` – `GameState.<Mitglied>` in reinem Kommentartext.
-- `Objektinitialisierer`, `Teilmethode`, `Sichtbarkeit ohne Schlüsselwort`, `Kommentarverweis auf verschachtelten Typ` – nicht umgestellt.
+- `Objektinitialisierer`, `Teilmethode`, `Sichtbarkeit ohne Schlüsselwort` – nicht umgestellt.
+- `Kommentarverweis läuft ins Leere` – ein `cref`, das im Ergebnis kein Symbol mehr findet und vorher eines fand.
 - `Übersetzung` – Fehler, die das Ergebnis noch hätte.
 
 **Review:** Vorgänger des ersten Modul-Commits auschecken, Werkzeug mit `--schreiben` laufen lassen; `git diff <erster Commit>` muss leer sein.
@@ -40,7 +41,7 @@ berichtigt ein eigener Commit vor dem Werkzeuglauf; der Abbruch nennt sie alle.
 ## Gegenproben
 
 `tools/umbau-modul/gegenproben.py` baut in eine Kopie des Stands je eine Störung ein: Übersetzungsfehler und nicht auflösbarer Name (Abbruch,
-keine Datei geändert), Name in Zeichenkette über eine Variable, als Parameter und in `nameof`, Kommentartext (gemeldet), dazu die fünf Testdateien,
-die das Werkzeug der Probe übersah. Rund sieben Minuten; nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die
+keine Datei geändert), Name in Zeichenkette über eine Variable, als Parameter und in `nameof`, Kommentartext (gemeldet), Kommentarverweis auf ein
+Mitglied eines verschachtelten Typs (umgestellt), dazu die fünf Testdateien, die das Werkzeug der Probe übersah. Rund acht Minuten; nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die
 noch in `GameState` stehen, und laufen deshalb am festen Stand `2d20e2e` (vor `p5-module-2`), nicht am aktuellen; das Werkzeug selbst ist
 immer das der Arbeitskopie. `--stand <commit>` wählt einen anderen Stand. In einem flachen Klon vorher `git fetch --unshallow origin`.

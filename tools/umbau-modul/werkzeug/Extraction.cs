@@ -52,9 +52,13 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
         var changes = _edits.Values.Sum(e => e.Count);
         AddToFrame();
         var texts = _edits.ToDictionary(e => e.Key, e => Apply(workspace.Text(e.Key), e.Value), StringComparer.Ordinal);
-        var after = workspace.With(texts).Errors();
+        var result = workspace.With(texts);
+        var after = result.Errors();
         foreach (var error in after)
             _reports.Add($"HAND Übersetzung: {error}");
+        var dead = workspace.DeadReferences();
+        foreach (var reference in result.DeadReferences().Except(dead))
+            _reports.Add($"HAND Kommentarverweis läuft ins Leere: {reference}");
         var summary = $"""
             {module.Class}: {_movedIds.Count} Mitglieder, {files} Dateien ({string.Join(", ", perArea)}), {changes} Änderungen, {_open.Count} Mitglieder geöffnet, {_reports.Count} Meldungen
               {string.Join("; ", _counts.Select(c => $"{c.Key} {c.Value}"))}
@@ -193,21 +197,19 @@ internal sealed class Extraction(Workspace workspace, ModuleSpec module)
         }
     }
 
+    /// <summary>Kommentarverweis; steht der Name als Typ vor einem Mitglied (<c>GameState.Typ.Wert</c>), gilt dieselbe Regel.</summary>
     private void RewriteCref(SyntaxTree tree, SimpleNameSyntax name, bool moved, bool inside)
     {
-        var member = name.Parent as MemberCrefSyntax;
-        var qualified = member?.Parent as QualifiedCrefSyntax ?? name.Parent as QualifiedCrefSyntax;
-        if (name.Parent is QualifiedNameSyntax { Parent: not QualifiedCrefSyntax } plain && plain.Right == name)
+        var container = name.Parent switch
+        {
+            QualifiedNameSyntax plain when plain.Right == name => plain.Left,
+            MemberCrefSyntax { Parent: QualifiedCrefSyntax qualified } => qualified.Container,
+            _ => null,
+        };
+        if (container is not null)
         {
             if (moved)
-                Edit(tree, plain.Left.Span, module.Class, "Kommentarverweis");
-        }
-        else if (qualified is not null && qualified.Container.Span.Contains(name.Span))
-            Hand(name, "Kommentarverweis auf verschachtelten Typ");
-        else if (qualified is not null)
-        {
-            if (moved)
-                Edit(tree, qualified.Container.Span, module.Class, "Kommentarverweis");
+                Edit(tree, container.Span, module.Class, "Kommentarverweis");
         }
         else if (moved != inside)
             Insert(tree, name, (moved ? module.Class : Frame) + ".", "Kommentarverweis");

@@ -244,9 +244,9 @@ public class MarketTickRollOrderTests
 
     /// <summary>
     /// Stromlage am 29. April – die große Wanderung zieht vor den 40 Würfen der Länder
-    /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="GameState.SeasonModule.SeasonEndCheckpoint.Drift"/> und
-    /// <see cref="GameState.SeasonModule.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
-    /// <see cref="GameState.SeasonModule.SeasonEndCheckpoint.LeagueMix"/> zieht lrandom genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>,
+    /// (Datei 0x56448 vor 0x5644E). Zwischen <see cref="SeasonModule.SeasonEndCheckpoint.Drift"/> und
+    /// <see cref="SeasonModule.SeasonEndCheckpoint.NationMix"/> wandern die Teamwerte und lrandom rückt weiter; von dort bis
+    /// <see cref="SeasonModule.SeasonEndCheckpoint.LeagueMix"/> zieht lrandom genau die 40 Würfe von 0x35EDD (<see cref="WorldCup.MixThrows"/>,
     /// Datei 0x35F02/0x35F1D), rand nichts. Mit der Wanderung hinter der Ländermischung (Probe des Reviews) rot; mit den Würfen
     /// aus rand (vorher) ebenfalls.
     /// </summary>

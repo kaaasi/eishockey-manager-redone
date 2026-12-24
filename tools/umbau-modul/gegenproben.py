@@ -14,6 +14,7 @@ MODUL = "Finanzen"
 # Letzter Stand, in dem die Module der Proben (Finanzen, Nationalmannschaft, Saison) noch in GameState stehen.
 STAND = "2d20e2e2dc3fca820d4ecf389d97bfc418b448de"
 TESTDATEI = "tests/EishockeyManager.Core.Tests/UmbauGegenprobe.cs"
+KERN = "src/EishockeyManager.Core"
 
 # Testdateien mit Reflexion über Parameter, Variable oder nameof, die das Werkzeug der Probe nicht meldete; je Datei ein Modul,
 # von dem sie ein Mitglied nennt.
@@ -39,6 +40,15 @@ def lauf(kopie, modul, schreiben=False):
 def quelle(rumpf):
     return ("using EishockeyManager.Core;\n\nnamespace EishockeyManager.Core.Tests;\n\n"
             f"internal static class UmbauGegenprobe\n{{\n{rumpf}\n}}\n")
+
+
+def kern(klasse, rumpf):
+    return f"namespace EishockeyManager.Core;\n\npublic sealed partial class {klasse}\n{{\n{rumpf}\n}}\n"
+
+
+def zuruecksetzen(kopie):
+    git(kopie, "checkout", "-q", "--", ".")
+    git(kopie, "clean", "-fdq", "--", "src", "tests", "tools")
 
 
 def main():
@@ -89,6 +99,22 @@ def main():
                                   ("nameof als Parameter", "nameof", anfang + 2), ("Kommentartext", "Kommentar", anfang + 3)]:
             pruefe(f"{titel}: gemeldet", any(z.startswith(f"HAND {art}: {TESTDATEI}:{zeile}:") for z in zeilen), ausgabe)
         datei.unlink()
+
+        # Verweis auf ein Mitglied eines verschachtelten Typs, der mit umzieht: von außen und aus einem Teil, der im Rahmen bleibt.
+        typ = kopie / KERN / MODUL / "UmbauGegenprobeTyp.cs"
+        rahmen = kopie / KERN / "Ablauf/UmbauGegenprobeRahmen.cs"
+        typ.write_text(kern("GameState", "    internal enum ProbeTyp { Wert }"), encoding="utf-8")
+        rahmen.write_text(kern("GameState", "    /// <summary><see cref=\"ProbeTyp.Wert\"/></summary>\n    internal const int ProbeWert = 1;"),
+                          encoding="utf-8")
+        datei.write_text(quelle("    /// <summary><see cref=\"GameState.ProbeTyp.Wert\"/>, <see cref=\"GameState.ProbeTyp\"/></summary>\n"
+                                "    internal const int Wert = 1;"), encoding="utf-8")
+        _, ausgabe = lauf(kopie, MODUL, schreiben=True)
+        pruefe("Verweis auf verschachtelten Typ: umgestellt",
+               'cref="FinanceModule.ProbeTyp.Wert"' in datei.read_text(encoding="utf-8")
+               and 'cref="FinanceModule.ProbeTyp"' in datei.read_text(encoding="utf-8")
+               and 'cref="FinanceModule.ProbeTyp.Wert"' in rahmen.read_text(encoding="utf-8")
+               and "ins Leere" not in ausgabe, ausgabe)
+        zuruecksetzen(kopie)
 
         for modul, dateien in UEBERSEHEN.items():
             # Tote Kommentarverweise im Stand brechen den Lauf ab; die Meldungen stehen trotzdem in der Ausgabe.
