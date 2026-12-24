@@ -70,13 +70,16 @@ def main():
             print(f"      Pool {r['i']:3d} {r['name']:12s} {names[r['club']]:20s} {r['min']:5d} min, {r['ga']:3d} Gegentore, Schlüssel {r['key']}")
     if "--ohne-remake" in sys.argv:
         return 0
-    a667.HARNESS = a667.HARNESS.replace("g.StartNextSeason();", """
+    season_change = "g.Seasons.StartNextSeason();"
+    if a667.HARNESS.count(season_change) != 1:
+        sys.exit(f"„{season_change}“ steht nicht genau einmal im Programm von a667_saisonwechsel.py; der Remake-Teil fehlte sonst still.")
+    a667.HARNESS = a667.HARNESS.replace(season_change, """
 foreach (var m in r.Managers)
 {
     var goalie = PlayerStatistics.BestGoalie(g, m.League);
     Console.WriteLine($"EVENTS|GOALIE|{N(m.Club)}|{m.League}|{goalie?.Player.Name}|{goalie?.Club.Name}|{goalie?.Player.GoalieMinutes}|{goalie?.Player.GoalsAgainst}");
 }
-g.StartNextSeason();""")
+g.Seasons.StartNextSeason();""")
     rem = a667.remake(saves / "FILE84.HOK")
     print("\n== Remake (Poolplätze wie em.exe, #1100)")
     for e in rem["EVENTS"]:
