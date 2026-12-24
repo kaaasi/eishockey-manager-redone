@@ -109,9 +109,9 @@ public sealed partial class Manager
 /// (FILE01, FILE64). Die Anzeige überspringt solche Einträge (<see cref="OriginalImport.HistoryEmpty"/>). Belege FILE65, FILE84B
 /// (Satz 1: 50 × 0xFF), FILE85/F85TAG (49 × 0xFF nach dem ersten Saisonwechsel).
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class StatisticsModule
 {
-    /// <summary>Manager (Index in <see cref="Managers"/>), deren freie Verlaufseinträge das Ligabyte 0xFF tragen.</summary>
+    /// <summary>Manager (Index in <see cref="GameState.Managers"/>), deren freie Verlaufseinträge das Ligabyte 0xFF tragen.</summary>
     private readonly HashSet<int> _historyEmptyManagers = [];
 
     /// <summary>Hinzugekommener Manager: freie Einträge seines Saisonverlaufs als leer kennzeichnen.</summary>
@@ -122,7 +122,7 @@ public sealed partial class GameState
     {
         _historyEmptyManagers.Clear();
         var records = save.Block("965B");
-        for (var m = 0; m < Managers.Count; m++)
+        for (var m = 0; m < _game.Managers.Count; m++)
             if (records[m * OriginalSaveGame.ManagerRecordLength + OriginalImport.HistoryOffset + 4 * (OriginalImport.HistoryEntries - 1)]
                 == OriginalImport.HistoryEmpty)
                 _historyEmptyManagers.Add(m);
@@ -131,7 +131,7 @@ public sealed partial class GameState
     /// <summary>Export: Ligabyte aller Einträge auf 0xFF; die Einträge abgelaufener Saisons schreibt der Export danach darüber.</summary>
     private void WriteHistoryEmpty(Span<byte> records)
     {
-        foreach (var m in _historyEmptyManagers.Where(m => m < Managers.Count))
+        foreach (var m in _historyEmptyManagers.Where(m => m < _game.Managers.Count))
             for (var i = 0; i < OriginalImport.HistoryEntries; i++)
                 records[m * OriginalSaveGame.ManagerRecordLength + OriginalImport.HistoryOffset + 4 * i] = OriginalImport.HistoryEmpty;
     }

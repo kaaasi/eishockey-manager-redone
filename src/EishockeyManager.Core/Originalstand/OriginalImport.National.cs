@@ -207,7 +207,7 @@ public sealed partial class GameState
     ///   zählen nirgends).</item>
     /// </list>
     /// </summary>
-    private void ApplyWorldCupRankings(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyWorldCupRankings(OriginalSaveGame save, int[] clubOf)
     {
         var table = save.Block("8257");
         var nations = Enumerable.Range(NationalTeams.First, WorldCup.Teams)

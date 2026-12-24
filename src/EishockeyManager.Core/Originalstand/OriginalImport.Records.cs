@@ -47,7 +47,7 @@ public sealed partial class GameState
             if (Team(slot) is not { } club)
                 continue;
             var target = Clubs[club];
-            ApplySeries(target, block, slot);
+            StatisticsModule.ApplySeries(target, block, slot);
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var word = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(OriginalImport.RecordOffset + 0x10 * slot + 2 * kind));
@@ -62,9 +62,9 @@ public sealed partial class GameState
                     National._headToHead[(m * TeamRecords.Teams + club) * NationalModule.HeadToHeadLength + n] =
                         block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n];
 
-            ApplyTableFields(target, table, slot);
+            StatisticsModule.ApplyTableFields(target, table, slot);
         }
-        ApplySeriesRecords(block);
+        Statistics.ApplySeriesRecords(block);
     }
 
     // Gegner der Vereinsrekorde ohne Wert (DGROUP 0xBB0F + 8 · Satz + Art, Block AB7B +0xF94).

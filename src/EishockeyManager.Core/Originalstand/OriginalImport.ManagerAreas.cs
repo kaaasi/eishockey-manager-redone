@@ -30,14 +30,14 @@ public sealed partial class GameState
             ApplyTraining(save, m);
             if (!National.WorldOnly)
                 ApplyTactics(save, Clubs[manager.ClubIndex], m);
-            ApplyPowerPlayCounts(manager, record);
+            StatisticsModule.ApplyPowerPlayCounts(manager, record);
             ApplyTalentSearch(manager, record);
             manager.SetNewMessage(save.Block("5A50")[m] != 0);
         }
         ApplyNationalAccount(records);
         ApplyStocks(save);
         ApplyTeamTables(save, clubOf);
-        ApplyEternalStatistics(save, clubOf);
+        Statistics.ApplyEternalStatistics(save, clubOf);
         ApplyWatches(save, clubOf);
     }
 

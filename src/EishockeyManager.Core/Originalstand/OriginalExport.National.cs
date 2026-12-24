@@ -147,7 +147,7 @@ public sealed partial class GameState
     private bool IsNationalTurnInExport => National._nationalTurn || (National.WorldOnly && National.NationalCoach is not null);
 
     /// <summary>WM-Platzfolgen der Länder (Gegenstück zu <see cref="ApplyWorldCupRankings"/>), über die Platzfelder des Satzes geschrieben.</summary>
-    private void WriteWorldCupRankings(byte[] table, int[] slotOf)
+    internal void WriteWorldCupRankings(byte[] table, int[] slotOf)
     {
         foreach (var nation in Enumerable.Range(NationalTeams.First, WorldCup.Teams).Where(c => c < slotOf.Length && slotOf[c] < OriginalImport.TeamSlots))
         {
