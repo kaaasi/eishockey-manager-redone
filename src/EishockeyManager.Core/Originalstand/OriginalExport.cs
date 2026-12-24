@@ -196,7 +196,7 @@ public sealed partial class GameState
 {
     /// <summary>Alle Blöcke eines HOK aus dem Spielstand (siehe <see cref="OriginalExport"/>).</summary>
     internal void WriteOriginal(OriginalSaveWriter w, byte[]? clubDatabase) =>
-        WithTeamValues(() => WriteOriginalBlocks(w, clubDatabase));
+        Matches.WithTeamValues(() => WriteOriginalBlocks(w, clubDatabase));
 
     private void WriteOriginalBlocks(OriginalSaveWriter w, byte[]? clubDatabase)
     {

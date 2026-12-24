@@ -25,7 +25,7 @@ public sealed class HokToreMehrsaisonTests
         {
             // Nach jedem Tag: Strafbank des Managervereins leer (Datei 0x550A0), Merker [0xE2A7] ein Kaderplatz.
             Assert.Equal(0, own.Tactics.MatchPenaltyBox & 0x77);
-            Assert.InRange(g.ScorerRegister.Slot, 0, OriginalSaveGame.SquadSlotsPerManager - 1);
+            Assert.InRange(g.Matches.ScorerRegister.Slot, 0, OriginalSaveGame.SquadSlotsPerManager - 1);
             // Länder genau einmal in der Wanderung, in der Folge ihrer Sätze.
             var nations = MatchEngine.DriftOrder(g).Where(c => c.Index >= NationalTeams.First).Select(c => c.Index).ToList();
             Assert.Equal(OriginalExport.NationRecords(g), nations);
@@ -43,7 +43,7 @@ public sealed class HokToreMehrsaisonTests
                 if (listings[k].FromPool)
                     Assert.True(OriginalImport.SquadSlot(exported, OriginalImport.MarketRecord, k)[0x1C..0x28].IndexOfAnyExcept((byte)0) < 0);
             var loaded = SaveGame.Load(SaveGame.Save(g)).Game!;
-            Assert.Equal(g.ScorerRegister.Slot, loaded.ScorerRegister.Slot);
+            Assert.Equal(g.Matches.ScorerRegister.Slot, loaded.Matches.ScorerRegister.Slot);
         });
         Assert.Equal(4, changes);
         Assert.True(vacantGoals >= 2, "keine Tore auf dem freien Managersatz gezählt");

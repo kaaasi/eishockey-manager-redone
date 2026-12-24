@@ -2,7 +2,7 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class MatchModule
 {
     /// <summary>
     /// Teamwerte far:9657 + 0x17 … 0x1D aller Vereinssätze (Feldkarte „ClubTeamValues“). Kondition und Technik 0x18–0x1B stehen im
@@ -10,19 +10,19 @@ public sealed partial class GameState
     /// Originalwert − <see cref="MatchEngine.ComputerTeamValue"/> (Gegenstück zum Export). Dazu Einsatz und
     /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6) und die Anzeige „AUTOM.“ (+0x2D, +0x27–0x2B, +0x35–0x3A).
     /// </summary>
-    private void ApplyTeamValues(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyTeamValues(OriginalSaveGame save, int[] clubOf)
     {
         var records = save.Block("far:9657");
         for (var slot = 0; slot < clubOf.Length; slot++)
         {
             var r = records.AsSpan(slot * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
-            var club = Clubs[clubOf[slot]];
+            var club = _game.Clubs[clubOf[slot]];
             var value = MatchEngine.ComputerTeamValue(club);
             club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Squad.Strength.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 club.SetStoredLineEnergy(i, r[0x1E + i]);
-            if (National.WorldOnly && Seasons.IsClubManaged(club.Index))
+            if (_game.National.WorldOnly && _game.Seasons.IsClubManaged(club.Index))
             {
                 // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
                 // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:

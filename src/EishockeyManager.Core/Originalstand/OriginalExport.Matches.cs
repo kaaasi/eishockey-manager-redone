@@ -1,31 +1,31 @@
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class MatchModule
 {
     /// <summary>
     /// Führt <paramref name="write"/> mit vollständigen Teamwerten aus. Neue Spiele ziehen sie beim Spielstart (NewGame.Create, Datei
     /// 0x439BB). Fehlen sie noch (Spielstände älterer Schemata, synthetische Aufbauten), zieht der Export sie wie das erste Spiel und
     /// stellt danach Teamwerte und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Export_IsPure).
     /// </summary>
-    private void WithTeamValues(Action write)
+    internal void WithTeamValues(Action write)
     {
-        if (Clubs.All(c => c.TeamValues is not null))
+        if (_game.Clubs.All(c => c.TeamValues is not null))
         {
             write();
             return;
         }
-        var random = OriginalRandom.Capture();
-        var before = Clubs.Select(c => c.TeamValues).ToArray();
+        var random = _game.OriginalRandom.Capture();
+        var before = _game.Clubs.Select(c => c.TeamValues).ToArray();
         try
         {
-            MatchEngine.EnsureTeamValues(this);
+            MatchEngine.EnsureTeamValues(_game);
             write();
         }
         finally
         {
-            OriginalRandom.Restore(random);
-            for (var i = 0; i < Clubs.Count; i++)
-                Clubs[i].TeamValues = before[i];
+            _game.OriginalRandom.Restore(random);
+            for (var i = 0; i < _game.Clubs.Count; i++)
+                _game.Clubs[i].TeamValues = before[i];
         }
     }
 }
