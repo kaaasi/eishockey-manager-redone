@@ -20,7 +20,7 @@ public static partial class SaveGame
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(stream);
-        var problems = game.ValidatePlayerIdentity();
+        var problems = game.Squads.ValidatePlayerIdentity();
         if (problems.Count > 0)
             throw new InvalidOperationException("Spielstand nicht speicherbar: " + string.Join(" ", problems));
 

@@ -62,6 +62,6 @@ public class NummerierungMigrationTests
         var loaded = SaveGame.Load(data);
         Assert.True(loaded.Success, loaded.Error);
         Assert.Equal(data, SaveGame.Save(loaded.Game!));
-        Assert.Equal(77, loaded.Game!.FindPlayer(player.Id)!.Number);
+        Assert.Equal(77, loaded.Game!.Squads.FindPlayer(player.Id)!.Number);
     }
 }

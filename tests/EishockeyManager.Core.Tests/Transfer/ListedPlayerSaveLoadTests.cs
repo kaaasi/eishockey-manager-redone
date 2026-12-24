@@ -36,22 +36,22 @@ public class ListedPlayerSaveLoadTests
         var p = ListableDefender(club);
         Assert.Equal(TransferResult.Accepted, game.TransferMarket.Offer(game, manager, p));
 
-        Assert.Contains(p, game.AllPlayers);
-        Assert.Same(p, game.FindPlayer(p.Id));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Contains(p, game.Squads.AllPlayers);
+        Assert.Same(p, game.Squads.FindPlayer(p.Id));
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         var loaded = RoundTrip(game);
         var loadedClub = loaded.Clubs[club.Index];
         var own = loaded.TransferMarket.OwnListingsOutsideSquad(loadedClub).ToList();
         Assert.Equal(game.TransferMarket.OwnListingsOutsideSquad(club).Select(l => l.Player.Id), own.Select(l => l.Player.Id));
         var lp = Assert.Single(own).Player;
-        Assert.Same(lp, loaded.FindPlayer(p.Id));
+        Assert.Same(lp, loaded.Squads.FindPlayer(p.Id));
         Assert.DoesNotContain(lp, loadedClub.Players);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded)); // Rundreise bytegleich
 
         Assert.Equal(TransferResult.Accepted, loaded.TransferMarket.Withdraw(own[0]));
         Assert.Contains(lp, loadedClub.Players);
-        Assert.Empty(loaded.ValidatePlayerIdentity());
+        Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
         RoundTrip(loaded);
     }
 
@@ -146,7 +146,7 @@ public class ListedPlayerSaveLoadTests
             (game, manager, club) = Reload(game, index);
             game.StartNextSeason();
             Assert.Empty(game.TransferMarket.OwnListingsOutsideSquad(club));
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
             Assert.False(manager.Dismissed);
         }
     }
@@ -189,7 +189,7 @@ public class ListedPlayerSaveLoadTests
         var manager = loaded.Managers[managerIndex];
         var loadedClub = loaded.Clubs[manager.ClubIndex];
         Assert.Equal(own, loaded.TransferMarket.OwnListingsOutsideSquad(loadedClub).Select(l => l.Player.Id));
-        Assert.Empty(loaded.ValidatePlayerIdentity());
+        Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
         return (loaded, manager, loadedClub);
     }
 

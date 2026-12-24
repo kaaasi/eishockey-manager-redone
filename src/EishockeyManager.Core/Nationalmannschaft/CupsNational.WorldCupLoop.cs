@@ -85,7 +85,7 @@ public sealed partial class GameState
     /// </summary>
     private void OpenWorldCupLoopDay(int day)
     {
-        TrainedUntil = (Season, day); // Training nur in Schritt (c)
+        Squads.TrainedUntil = (Season, day); // Training nur in Schritt (c)
         WorldCupLoopStepC(day);
         AdvanceFinance(day, clubDay: false);
         HealManagerSquads(day);

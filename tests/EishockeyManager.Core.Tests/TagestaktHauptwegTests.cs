@@ -64,9 +64,9 @@ public class TagestaktHauptwegTests
     [Fact]
     public void TrainingDays_AreDayCounterTicks()
     {
-        Assert.Equal([3, 6, 10, 13, 17, 20, 24, 27], Enumerable.Range(0, 30).Where(GameState.IsTrainingDay));
+        Assert.Equal([3, 6, 10, 13, 17, 20, 24, 27], Enumerable.Range(0, 30).Where(SquadModule.IsTrainingDay));
         Assert.All(Enumerable.Range(0, SeasonCalendar.SeasonEnd + 1),
-            d => Assert.Equal(MatchEngine.IsDriftDay(DayCounter.Of(d)), GameState.IsTrainingDay(d)));
+            d => Assert.Equal(MatchEngine.IsDriftDay(DayCounter.Of(d)), SquadModule.IsTrainingDay(d)));
     }
 
     /// <summary>
@@ -82,7 +82,7 @@ public class TagestaktHauptwegTests
         var game = TwoManagers(seed);
         foreach (var m in game.Managers)
             PaidTraining(m);
-        var costs = game.Managers.Select(m => game.PrepareTraining(m).CostPerTrainingDay).ToArray();
+        var costs = game.Managers.Select(m => game.Squads.PrepareTraining(m).CostPerTrainingDay).ToArray();
         Assert.All(costs, c => Assert.True(c > 0));
         var start = game.FinanceDay;
         var books = game.Managers.Select(m => game.Finance(m).Book.Current(FinanceCategory.Training)).ToArray();
@@ -262,7 +262,7 @@ public class TagestaktHauptwegTests
         {
             foreach (var m in game.Managers)
                 PaidTraining(m);
-            var costs = game.Managers.Select(m => game.PrepareTraining(m).CostPerTrainingDay).ToArray();
+            var costs = game.Managers.Select(m => game.Squads.PrepareTraining(m).CostPerTrainingDay).ToArray();
             if (active)
             {
                 var club = game.Clubs[game.Managers[0].ClubIndex];
@@ -284,7 +284,7 @@ public class TagestaktHauptwegTests
             Assert.True(loaded.Success, loaded.Error);
             Assert.Equal(saved, SaveGame.Save(loaded.Game!));
             game = loaded.Game!;
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
             game.StartNextSeason();
         }
     }

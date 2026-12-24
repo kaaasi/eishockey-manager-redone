@@ -80,7 +80,7 @@ public sealed partial class TransferMarket
         {
             if (offer > manager.Money)
                 return TransferResult.NotEnoughMoney;
-            var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, game.OriginalRandom);
+            var value = game.Squads.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, game.OriginalRandom);
             if (!TransferRules.IsFair(value, TransferRules.Thirds(offer), loan))
                 return TransferResult.Unfair;
             if (askSeller)

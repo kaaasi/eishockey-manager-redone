@@ -27,7 +27,7 @@ public class InsuranceNegotiationLockTests
     public void Negotiate_InsuranceOn_PremiumIsHalfSalaryValue_AndLocked()
     {
         var (game, manager, club, p) = Setup();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level);
         var offer = Contracts.InsuranceOffer(game, manager, p);
         Assert.Equal(Math.Max(1, value / 6), offer);
         Assert.Equal(offer, Contracts.InsuranceOffer(game, manager, p)); // rein

@@ -103,7 +103,7 @@ public class KaderJugendSaisonendeTests
         {
             // Bekannt ist jeder Spieler außerhalb des freien Pools (auch der verliehene HOHENADL, der beim ersten Wechsel zurückkommt,
             // A115); Junioren kommen aus dem freien Pool (0x06D7F).
-            var known = game.AllPlayers.Except(game.TransferMarket.PoolPlayers).ToHashSet();
+            var known = game.Squads.AllPlayers.Except(game.TransferMarket.PoolPlayers).ToHashSet();
             TestSeason.PlayRegularSeason(game);
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {

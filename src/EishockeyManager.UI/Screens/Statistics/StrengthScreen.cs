@@ -20,7 +20,7 @@ namespace EishockeyManager.UI.Screens.Statistics;
 /// <item>[ORIGINAL] Knöpfe „Gesamt“, „Abwehr“, „Sturm“ bei x = 43 + 80 i, y = 212.</item>
 /// <item>[ORIGINAL] Je Zeile ruft 0x51206 die Funktion 0x51AAF des Gegnerfensters mit dem Teamsatz (Datei 0x518AB–0x518ED):
 ///   die acht Bilanzzeichen als Gesichter aus kb\33 bei (80 + 8 i | 36 + 15 n), leere Zeichen frei, und das Gesicht bei
-///   (240 | 36 + 15 n) nach <see cref="GameState.FormMood"/> (Abweichung B29/A361, Nachbildung <c>b29_staerken.py</c>; Video
+///   (240 | 36 + 15 n) nach <see cref="SquadModule.FormMood"/> (Abweichung B29/A361, Nachbildung <c>b29_staerken.py</c>; Video
 ///   <c>folge08_01735</c> „STÄRKEN Oberliga - Gesamt“). Vorher: keine Zeichen, Gesicht immer gelb.</item>
 /// </list>
 /// </remarks>
@@ -149,11 +149,11 @@ public sealed class StrengthScreen : Screen
 
             if (view.GameOrNull is { } g)
             {
-                var form = g.TeamForm(row.Club.Index);
+                var form = g.Squads.TeamForm(row.Club.Index);
                 for (var i = 0; i < form.Count; i++)
                     if (form[i] != 0)
                         Widgets.Smiley(s, Assets, Mood(form[i]), MarksX + 8 * i, 36 + RowPitch * n);
-                Widgets.Smiley(s, Assets, Mood(GameState.FormMood(form)), 240, 36 + RowPitch * n);
+                Widgets.Smiley(s, Assets, Mood(SquadModule.FormMood(form)), 240, 36 + RowPitch * n);
             }
             var barColor = row.Trend > 50 ? (byte)12 : row.Trend == 50 ? Colors.Yellow : Colors.Red;
             var end = 204 + row.Trend;

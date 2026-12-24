@@ -43,7 +43,7 @@ public class SquadLossLoanReturnTests
             Assert.Equal(0, OriginalImport.PoolEntry(save, index)[0x1A]); // Besitzer Manager 0
         // Jeder Kaderplatz zeigt auf den Poolsatz seines Spielers (Art und Name).
         var roundTrip = GameState.ImportOriginal(save, ClubDatabase.Parse(raw), 2);
-        Assert.Empty(roundTrip.ValidatePlayerIdentity());
+        Assert.Empty(roundTrip.Squads.ValidatePlayerIdentity());
         Assert.Equal(squad.Select(p => p.Role).Order(), roundTrip.Clubs[roundTrip.Managers[0].ClubIndex].Players.Select(p => p.Role).Order());
     }
 

@@ -165,8 +165,8 @@ public sealed partial class GameState
 
         CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
         RenewOffers(manager);
-        PrepareTraining(manager);
-        BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
+        Squads.PrepareTraining(manager);
+        Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();
         club.ReferenceRating = TeamStrength.Rating(club.Lineup);
         WriteLineupTeamValues(club);
@@ -241,8 +241,8 @@ public sealed partial class GameState
                 HiddenSkills.Roll(p, random);
                 slot.Club = club.Index;
                 p.Age = TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge);
-                if (p.Id == 0 && NextPlayerId > 1)
-                    AssignPlayerId(p);
+                if (p.Id == 0 && Squads.NextPlayerId > 1)
+                    Squads.AssignPlayerId(p);
                 PlayerFactory.InsertSlot(club, p, managerSquad: true);
                 p.StartClubCounters();
             }

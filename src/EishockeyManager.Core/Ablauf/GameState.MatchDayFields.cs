@@ -53,17 +53,17 @@ public sealed partial class GameState
 public sealed partial class GameState
 {
     /// <summary>Zugindex des Bundestrainers in DGROUP 0xA70E.</summary>
-    private const int NationalCoachTurn = 5;
+    internal const int NationalCoachTurn = 5;
 
     /// <summary>Block, den der Taktikbildschirm des Managers am Zug bzw. des Bundestrainers zeigt (0–3).</summary>
-    public int TacticsBlock(bool national) => _tacticsBlock[national ? NationalCoachTurn : CurrentManager];
+    public int TacticsBlock(bool national) => Squads._tacticsBlock[national ? NationalCoachTurn : CurrentManager];
 
     /// <summary>Klick auf einen Reiter des Taktikbildschirms (siehe Klasse).</summary>
-    public void SetTacticsBlock(bool national, int block) => _tacticsBlock[national ? NationalCoachTurn : CurrentManager] = block;
+    public void SetTacticsBlock(bool national, int block) => Squads._tacticsBlock[national ? NationalCoachTurn : CurrentManager] = block;
 
-    internal int TacticsBlockOfTurn(int turn) => _tacticsBlock[turn];
+    internal int TacticsBlockOfTurn(int turn) => Squads._tacticsBlock[turn];
 
-    internal void SetTacticsBlockOfTurn(int turn, int block) => _tacticsBlock[turn] = block;
+    internal void SetTacticsBlockOfTurn(int turn, int block) => Squads._tacticsBlock[turn] = block;
 }
 
 /// <summary>Byte DGROUP 0x22C (Sicherung des Schalters „WM-Spiele“) über das Amt hinaus.</summary>

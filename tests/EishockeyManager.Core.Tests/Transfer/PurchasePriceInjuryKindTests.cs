@@ -26,7 +26,7 @@ public class PurchasePriceInjuryKindTests
             Assert.NotEmpty(club.Players);
             foreach (var p in club.Players)
             {
-                var thirds = game.PlayerValueOf(p, club, PlayerValueKind.Price, new NoDraw(), manager.Level);
+                var thirds = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, new NoDraw(), manager.Level);
                 Assert.True(thirds > 0);
                 Assert.Equal(thirds / 3, p.PurchasePrice);
                 Assert.Equal(p.PurchasePrice, Contracts.ValuePrice(game, manager, p));

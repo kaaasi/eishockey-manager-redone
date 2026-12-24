@@ -57,7 +57,7 @@ public sealed partial class GameState
     /// </summary>
     public int RenewalSalaryThirds(Manager manager, Player p)
     {
-        var value = SalaryValueOf(p, Clubs[manager.ClubIndex], manager.Level);
+        var value = Squads.SalaryValueOf(p, Clubs[manager.ClubIndex], manager.Level);
         return RenewalSalaryThirds(value, p.Age);
     }
 
@@ -92,7 +92,7 @@ public sealed partial class GameState
     /// Ausgelaufene Verträge aller Managerkader zur Verhandlung stellen. [ORIGINAL] Schleife ab Datei 0x27B64 über Kaderplätze mit
     /// Laufzeit 0 (Datei 0x27D05), nach allen Managerzügen und dem Löschen der Saisonzähler (Datei 0x27A0C–0x27AA8).
     /// </summary>
-    private void BeginExpiredRenewals()
+    internal void BeginExpiredRenewals()
     {
         foreach (var manager in ActiveManagers)
             foreach (var p in Clubs[manager.ClubIndex].Players.Where(p => p.ContractYears == 0 && !p.OnLoan))
@@ -147,7 +147,7 @@ public sealed partial class GameState
     {
         var club = Clubs[manager.ClubIndex];
         // [ORIGINAL] 0x27DE3–0x27E1C: Wert(Preis) / 2 in Drittel-DM aufs Konto (Anzeige / 3).
-        var value = PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level); // Gemeinsamer Strom
+        var value = Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level); // Gemeinsamer Strom
         var compensationThirds = value / 2;
         if (compensationThirds > 0)
             BookThirds(manager, FinanceCategory.Transfers, compensationThirds);

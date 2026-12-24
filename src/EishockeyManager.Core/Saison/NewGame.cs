@@ -141,7 +141,7 @@ public static class NewGame
 
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)
-        game.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
+        game.Squads.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
         GameState.s_startDrawsAtOriginalPlace = true;
         GameState.s_startMix = startMix;
         try

@@ -150,7 +150,7 @@ public sealed partial class GameState
             slot.Owner = PoolOwner.Taken;
             slot.Club = club.Index;
             if (p.Id == 0)
-                AssignPlayerId(p);
+                Squads.AssignPlayerId(p);
         }
         PlayerFactory.ApplyScoutedTalentValues(p, s, random);
         PlayerFactory.Join(club, p, contractYears: Contracts.MinYears, loan: false);
@@ -181,7 +181,7 @@ public sealed partial class GameState
     /// Kaderplätzen in derselben Schleife herunter (Datei 0x274A7, 0x27500, nur im Zug von Manager 0); die der übrigen Manager nicht.
     /// (Ereignissymbol 9): Das Remake ruft dies am 29. April aus <see cref="FinishSeason"/> je Manager nach
     /// den Prämien und vermerkt je Neuzugang <see cref="SeasonEvent.YouthJoined"/>; Altern und Herunterzählen folgen in
-    /// <see cref="EndSquadSeason"/>. Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
+    /// <see cref="SquadModule.EndSquadSeason"/>. Das Original zieht die beiden Zufallszahlen auch 1994; das Remake ebenso.
     /// </summary>
     /// <param name="manager">Manager, dessen Kader die Jugend bekommt.</param>
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
@@ -232,7 +232,7 @@ public sealed partial class GameState
         var role = (PlayerRole)TransferRules.Random16(random, 0, 2);
         var name = PlayerFactory.TalentName(Clubs.SelectMany(c => c.Players).ToList(), random);
         var p = new Player { Name = name, Role = role, Talent = TransferRules.Random16(random, 0, 9) };
-        AssignPlayerId(p);
+        Squads.AssignPlayerId(p);
         return p;
     }
 }

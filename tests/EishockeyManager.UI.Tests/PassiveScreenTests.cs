@@ -26,7 +26,7 @@ public class PassiveScreenTests
         for (var i = 0; i < 20; i++)
         {
             d.PlayMatchDay();
-            if (GameState.IsTrainingDay(game.Day))
+            if (SquadModule.IsTrainingDay(game.Day))
                 return d;
         }
         throw new InvalidOperationException("Kein angehaltener Trainingstag gefunden.");
@@ -51,7 +51,7 @@ public class PassiveScreenTests
     {
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         game.OnLineupLeft(club);
-        game.OnTacticsLeft(club);
+        game.Squads.OnTacticsLeft(club);
     }
 
     private static void AssertSame(string expected, string actual, string what) =>
@@ -64,7 +64,7 @@ public class PassiveScreenTests
     private static void AssertPausedDayUnprocessed(GameState game)
     {
         Assert.True(game.DayOpened);
-        Assert.Equal((game.Season, game.Day), game.TrainedUntil);
+        Assert.Equal((game.Season, game.Day), game.Squads.TrainedUntil);
         Assert.Equal(game.Day, game.FinanceDay);
         Assert.True(game.TransferMarket.UpdatedDay <= game.PlayedMatchDays);
     }
@@ -195,7 +195,7 @@ public class PassiveScreenTests
         Assert.Equal(before, Training()); // Öffnen und Ändern bucht nichts
 
         d.PlayMatchDay();
-        var trainingDays = Enumerable.Range(paused + 1, game.Day - paused).Count(GameState.IsTrainingDay);
+        var trainingDays = Enumerable.Range(paused + 1, game.Day - paused).Count(SquadModule.IsTrainingDay);
         Assert.True(trainingDays >= 1);
         Assert.Equal(before - trainingDays * newCost, Training());
     }

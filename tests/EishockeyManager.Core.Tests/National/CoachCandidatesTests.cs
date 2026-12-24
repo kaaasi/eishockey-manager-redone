@@ -106,7 +106,7 @@ public class CoachCandidatesTests
             Assert.Equal(0, m.Player.Goals);
             Assert.True(m.Player.Id > 0 && m.Player.Id != m.Source.Id);
         });
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         // Freundschaftsspiele mit großem Bonus (teurer Gegner, zu Hause): Werte des Platzes steigen, die des Spielers nicht.
         game.NationalAccount = 10_000_000;
@@ -185,7 +185,7 @@ public class CoachCandidatesTests
         Assert.Contains(kuenast.Source, game.Clubs[game.Managers[0].ClubIndex].Players);
         Assert.Equal((82, 80, 53), (kuenast.Source.Condition, kuenast.Source.Technique, kuenast.Source.Form));
         Assert.Equal((79, 81, 53), (kuenast.Player.Condition, kuenast.Player.Technique, kuenast.Player.Form));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
         var saved = SaveGame.Save(game);
         Assert.Equal(saved, SaveGame.Save(SaveGame.Load(saved).Game!));
     }
@@ -231,7 +231,7 @@ public class CoachCandidatesTests
                     members = coach.Squad.ToList();
                     nominated++;
                     Assert.All(members, m => Assert.NotSame(m.Source, m.Player));
-                    Assert.Empty(game.ValidatePlayerIdentity());
+                    Assert.Empty(game.Squads.ValidatePlayerIdentity());
                     var saved = SaveGame.Save(game);
                     game = SaveGame.Load(saved).Game!;
                     Assert.Equal(saved, SaveGame.Save(game));
@@ -245,7 +245,7 @@ public class CoachCandidatesTests
             {
                 game.StartNextSeason();
                 Assert.Null(game.NationalCoach);
-                Assert.Empty(game.ValidatePlayerIdentity());
+                Assert.Empty(game.Squads.ValidatePlayerIdentity());
             }
         }
         Assert.True(nominated >= (!flag ? 5 : active ? 1 : 0), $"nur {nominated} Saisons mit WM-Kader");

@@ -24,7 +24,7 @@ public class StartAndTransferSalaryTests
             Assert.NotEmpty(club.Players);
             foreach (var p in club.Players)
             {
-                var thirds = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level);
+                var thirds = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level);
                 Assert.Equal(0, thirds % 300); // ganze 100 DM
                 Assert.Equal(thirds / 3, p.MonthlySalary);
                 Assert.Equal(p.MonthlySalary, Contracts.ValueSalary(game, manager, p));
@@ -57,7 +57,7 @@ public class StartAndTransferSalaryTests
         Assert.Equal(TransferResult.Accepted,
             game.TransferMarket.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
         Assert.NotNull(purchase);
-        var expected = game.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level) / 3;
+        var expected = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, new NoDraw(), manager.Level) / 3;
         Assert.Equal(expected, purchase.Salary);
         Assert.NotEqual(Contracts.Demand(p), purchase.Salary);
         Assert.Equal(1, purchase.Years);

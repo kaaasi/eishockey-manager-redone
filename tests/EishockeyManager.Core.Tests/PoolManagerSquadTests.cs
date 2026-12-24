@@ -48,7 +48,7 @@ public class PoolManagerSquadTests
         Assert.Equal(game.TransferMarket.Pool.Count,
             game.TransferMarket.Pool.Select(s => s.Player).Distinct(ReferenceEqualityComparer.Instance).Count());
         Assert.Equal(25, game.TransferMarket.Pool.Count(s => s.Owner == PoolOwner.Taken));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     [Fact]
@@ -242,6 +242,6 @@ public class PoolManagerSquadTests
             Assert.True(slot.Player.Loan?.Origin is { } origin && managed.Contains(origin),
                 $"Platz {slot.Index} ({slot.Player.Name}) vergeben, Spieler bei {holder.Name}");
         }
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 }

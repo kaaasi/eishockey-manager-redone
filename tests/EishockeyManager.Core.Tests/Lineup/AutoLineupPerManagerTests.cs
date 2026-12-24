@@ -132,7 +132,7 @@ public class AutoLineupPerManagerTests
         var other = game.Clubs.First(c => c.Index != club.Index && c.Index < 36);
         Assert.True(other.AutoLineupEnabled);
         manager.ClubIndex = other.Index;
-        game.BindLineupOwners();
+        game.Squads.BindLineupOwners();
 
         Assert.False(other.AutoLineupEnabled);
         Assert.False(other.ApplyAutoLineup());

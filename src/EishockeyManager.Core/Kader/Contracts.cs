@@ -118,7 +118,7 @@ public static class Contracts
     {
         var club = game.Clubs[manager.ClubIndex];
         if (purchase?.NewSlot is not { } start)
-            return game.SalaryValueOf(p, club, manager.Level);
+            return game.Squads.SalaryValueOf(p, club, manager.Level);
         var inputs = PlayerValue.NewSlotInputs(p, start, club, manager.Level);
         return PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
@@ -136,7 +136,7 @@ public static class Contracts
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
-        long thirds = game.SalaryValueOf(p, club, manager.Level);
+        long thirds = game.Squads.SalaryValueOf(p, club, manager.Level);
         thirds = thirds * TransferRules.Random16(random, LoanSalaryMinPercent, LoanSalaryMaxPercent) / 100;
         return (int)Math.Max(MinSalary, thirds / 3);
     }
@@ -158,7 +158,7 @@ public static class Contracts
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
         var noDraw = new OriginalRandom();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, noDraw, manager.Level) / 3;
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, noDraw, manager.Level) / 3;
         if (noDraw.Capture() != new OriginalRandomState(1, 0))
             throw new InvalidOperationException("Der Startpreis nach 0x118:0x70 Art 0 zieht keinen Zufall.");
         return value;

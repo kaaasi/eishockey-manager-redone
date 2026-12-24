@@ -17,7 +17,7 @@ public sealed partial class TransferMarket
 
     /// <summary>
     /// Spieler aller eigenen Markt-Plätze außerhalb des Kaders (A380). Sie stehen in keinem Kader und gehören trotzdem zum
-    /// Spielstand (<see cref="GameState.AllPlayers"/>).
+    /// Spielstand (<see cref="SquadModule.AllPlayers"/>).
     /// </summary>
     internal IEnumerable<Player> ListedOutsideSquads(GameState game) =>
         game.Clubs.SelectMany(OwnListingsOutsideSquad).Select(l => l.Player);
@@ -44,11 +44,11 @@ public sealed partial class TransferMarket
     /// (A091/A380, re-runde-14). [ORIGINAL] Saisonschleife 0x26F20 über alle Sätze (auch Satz 4 = Markt): Pool +0x1A (Besitzer)
     /// &lt; 4 und ≠ Satz → Kaderplatz anlegen (0x108:0x5C, Datei 0x42CB1), Platz kopieren (Datei 0x275D2), +0x0C = 0 und
     /// +0x18 &amp;= 0x7F (Datei 0x2764B, 0x27665), Markt-Platz frei (0x108:0x48, Datei 0x27628); Beleg FILE44 → FILE46
-    /// (HOHENADL, Platz 11 vor dem ersten Stürmer). Gerufen aus der ersten Poolschleife (<see cref="GameState.EndSquadSeason"/>) in
+    /// (HOHENADL, Platz 11 vor dem ersten Stürmer). Gerufen aus der ersten Poolschleife (<see cref="SquadModule.EndSquadSeason"/>) in
     /// Poolfolge zusammen mit den Leihen, nach Altern und Laufzeit − 1 und vor dem Löschen der Saisonzähler (Datei 0x27A0C). Der
     /// neue Platz zieht Belastung und Tendenz (0x42CB1); die Kopie des Markt-Platzes überschreibt sie.
     /// [ABWEICHUNG] +0x0C und +0x18 löscht das Original im Satz von Manager 0 (0xA70E zurückgestellt, Datei 0x27630–0x27665), bei
-    /// Rückkehr zu Manager 1–3 also am falschen Spieler; das Remake löscht sie am Rückkehrer (<see cref="GameState.EndSquadSeason"/>).
+    /// Rückkehr zu Manager 1–3 also am falschen Spieler; das Remake löscht sie am Rückkehrer (<see cref="SquadModule.EndSquadSeason"/>).
     /// A706: [ORIGINAL] Die Rückkehr prüft den Besitz nicht: 0x42CB1 überspringt die Zählung 0x3CCEB, wenn Pool +0x1D der
     /// Managerverein ist (Datei 0x42CF7–0x42D1C), und die Rückgabe von 0x27578 wird nicht geprüft. Die Platzsuche läuft über
     /// die ersten 29 Plätze (Grenze 0x1D, Datei 0x42D55–0x42DA1); ab dem gefundenen Platz rücken die Plätze bis Index 29, dem 30.

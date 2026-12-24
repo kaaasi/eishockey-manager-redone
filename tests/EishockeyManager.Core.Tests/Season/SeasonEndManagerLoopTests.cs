@@ -193,7 +193,7 @@ public sealed class SeasonEndManagerLoopTests
 
         Assert.NotInRange(slot.Club, NationalTeams.First, NationalTeams.Last);
         Assert.Contains(slot.Player.Name, database.Clubs.Take(NationalTeams.First).SelectMany(c => c.Players).Select(p => p.Name));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     /// <summary>
@@ -221,7 +221,7 @@ public sealed class SeasonEndManagerLoopTests
             var outside = Outside(game).Where(p => !doubled.Contains(p)).ToList();
             Assert.All(outside, p => Assert.DoesNotContain(p.Name, names));
             Assert.Equal(outside.Count, outside.Select(p => p.Name).Distinct(StringComparer.Ordinal).Count());
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
         }
 
         static List<Player> Outside(GameState g) =>

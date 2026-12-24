@@ -79,7 +79,7 @@ public class SharedStreamDailyRunTests
         var (game, twin) = (Create(3), Create(3));
         var day = Enumerable.Range(0, 14).First(d => GameState.IsDailyRunDay(d) && !PlayerInjuries.IsHealingDay(DayCounter.Of(d)));
         var other = twin.Managers[0];
-        var plan = twin.PrepareTraining(other);
+        var plan = twin.Squads.PrepareTraining(other);
         foreach (var p in twin.Clubs[other.ClubIndex].Players)
         {
             Assert.NotEqual(0, p.TrendControl); // Spielstart: jeder Kaderplatz hat Tendenz und Steuerbyte (0x4907A)

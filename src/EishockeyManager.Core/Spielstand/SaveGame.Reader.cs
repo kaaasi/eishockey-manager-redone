@@ -48,11 +48,11 @@ public static partial class SaveGame
         {
             using var document = JsonDocument.Parse(root.ToJsonString(), new JsonDocumentOptions { MaxDepth = 1024 });
             var game = new Reader(document.RootElement).Read();
-            game.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
+            game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
             game.CreateFinance(); // Finanzdaten fehlen nur in Ständen, die vor dem ersten Zugriff gesichert wurden; ohne Zufall
             if (!game.HasStocks)
                 return Fail("Der Spielstand ist beschädigt: Die Börse fehlt.");
-            var problems = game.ValidatePlayerIdentity();
+            var problems = game.Squads.ValidatePlayerIdentity();
             if (problems.Count > 0)
                 return Fail("Der Spielstand ist beschädigt: " + problems[0]);
             return new SaveLoadResult(game, null);

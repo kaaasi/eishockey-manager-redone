@@ -142,7 +142,7 @@ public class PurchaseNegotiationTests
         Assert.Equal([p], game.PendingRenewals(manager));
         Assert.True(game.AfterSeasonEnd);
         Assert.Equal(1, Contracts.CurrentYears(p));
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         Assert.Equal(value * (147 - p.Age) / 100 / 3, p.MonthlySalary);
         // A206: nächster Spieltag 1 → Rest 98 (Datei 0x5613E, 0x4A851–0x4A8A6), nicht 45 → −2.
         Assert.Equal(98, game.ContractSeasonRemaining);
@@ -181,7 +181,7 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, p) = SeasonEnd();
         game.StartNextSeasonWithRenewals();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), manager.Level);
         var expected = (long)(value / 2) / 3;
         Assert.True(expected > 0);
         var money = manager.Money;
@@ -205,7 +205,7 @@ public class PurchaseNegotiationTests
         // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
         Assert.DoesNotContain(p, game.TransferMarket.FreeAgents);
-        Assert.DoesNotContain(p, game.AllPlayers);
+        Assert.DoesNotContain(p, game.Squads.AllPlayers);
         Assert.Equal(0, p.ContractYears);
         Assert.Equal(transfers + expected, game.Finance(manager).Book.Current(FinanceCategory.Transfers));
         if (outcome is not null)
@@ -229,7 +229,7 @@ public class PurchaseNegotiationTests
         // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
         Assert.DoesNotContain(p, game.TransferMarket.FreeAgents);
-        Assert.DoesNotContain(p, game.AllPlayers);
+        Assert.DoesNotContain(p, game.Squads.AllPlayers);
         Assert.True(game.Finance(manager).Book.Current(FinanceCategory.Transfers) > 0);
         Assert.False(game.HasPendingRenewals);
     }
@@ -240,7 +240,7 @@ public class PurchaseNegotiationTests
     {
         var (game, manager, club, p) = SeasonEnd();
         game.StartNextSeasonWithRenewals();
-        var value = game.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
+        var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
         var expected = ContractRules.DemandThirds(value, game.ContractTurnFactor, game.ContractSeasonRemaining, 2, true, age, 0) / 3;
         Assert.Equal(expected, Contracts.DemandAfterYears(game, manager, p, 2));

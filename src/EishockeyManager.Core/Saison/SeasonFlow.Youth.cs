@@ -10,7 +10,7 @@ namespace EishockeyManager.Core;
 /// 0x27500) und in jedem Zug Laufbahnende und Neuanlage (Datei 0x2769E–0x279EA).</para>
 /// <para>Abbildung: <see cref="FinishSeason"/> rechnet den Jugendwechsel und je Manager Prämien, Jugend und Poolschleifen und
 /// vermerkt <see cref="SeasonEvent.YouthJoined"/> im Ergebnis des Managers. Die Neuen von Manager 0 altern und zählen mit allen
-/// Kaderplätzen herunter (<see cref="EndSquadSeason"/>), die der übrigen Manager kommen erst danach.</para>
+/// Kaderplätzen herunter (<see cref="SquadModule.EndSquadSeason"/>), die der übrigen Manager kommen erst danach.</para>
 /// <para>[ORIGINAL] Im Modus „nur Weltkugel“ (DGROUP 0xD0B9 = 1) läuft die Managerschleife von 0x26F20 nie (Datei
 /// 0x26F2F–0x26F4C, 0x26FAD → 0x279F1): keine Jugend. <see cref="FinishSeason"/> überspringt dort alle Manager.</para>
 /// </summary>

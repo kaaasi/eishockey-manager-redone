@@ -310,7 +310,7 @@ public sealed partial class TransferMarket
     {
         foreach (var listing in _listings.Where(l => l.Seller == seller).ToList())
         {
-            var value = game.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
+            var value = game.Squads.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
             if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
                 continue;
             var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.BidderStrength,

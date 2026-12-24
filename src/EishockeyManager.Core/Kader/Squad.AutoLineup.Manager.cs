@@ -18,7 +18,7 @@ public sealed partial class Club
 {
     /// <summary>
     /// Manager eines Vereins für „automatisch aufstellen“ (A936). Kein Spielstandfeld: die Zuordnung folgt aus
-    /// <see cref="Manager.ClubIndex"/> und wird bei Spielstart, Hinzufügen und Laden gesetzt (<see cref="GameState.BindLineupOwners"/>).
+    /// <see cref="Manager.ClubIndex"/> und wird bei Spielstart, Hinzufügen und Laden gesetzt (<see cref="SquadModule.BindLineupOwners"/>).
     /// </summary>
     private static readonly ConditionalWeakTable<Club, Manager> s_lineupOwners = new();
 
@@ -49,7 +49,7 @@ public sealed partial class Club
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// Ordnet jedem Verein eines Managers diesen Manager für „automatisch aufstellen“ zu (A936, <see cref="Club.LineupOwner"/>); das
@@ -57,9 +57,9 @@ public sealed partial class GameState
     /// </summary>
     public void BindLineupOwners()
     {
-        foreach (var club in Clubs)
+        foreach (var club in _game.Clubs)
         {
-            var manager = Managers.FirstOrDefault(m => m.ClubIndex == club.Index);
+            var manager = _game.Managers.FirstOrDefault(m => m.ClubIndex == club.Index);
             club.BindLineupOwner(manager);
             if (manager is not null)
                 club.AutoLineupEnabled = manager.AutoLineupEnabled;

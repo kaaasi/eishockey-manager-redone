@@ -102,7 +102,7 @@ public class MarketPoolTests
         Assert.Equal(PlayerRole.Goalkeeper, TransferPoolRules.RoleOf(183));
         Assert.Equal(PlayerRole.Defender, TransferPoolRules.RoleOf(184));
         Assert.Equal(PlayerRole.Forward, TransferPoolRules.RoleOf(191));
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
     }
 
     /// <summary>
@@ -399,7 +399,7 @@ public class MarketPoolTests
         Assert.Same(listing.Player, bought.Player);
         Assert.Equal(PoolOwner.Taken, bought.Owner);
         Assert.Contains(listing.Player, game.Clubs[manager.ClubIndex].Players);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
@@ -437,7 +437,7 @@ public class MarketPoolTests
         for (var k = 0; k < 20; k++)
             game.TransferMarket.ChangeList(game, game.OriginalRandom);
         Assert.Contains(game.TransferMarket.Listings, l => game.TransferMarket.Pool.Single(s => s.Player == l.Player).Index > 199);
-        Assert.Empty(game.ValidatePlayerIdentity());
+        Assert.Empty(game.Squads.ValidatePlayerIdentity());
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
@@ -454,7 +454,7 @@ public class MarketPoolTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Joerg", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, 5);
-        var startIds = game.NextPlayerId;
+        var startIds = game.Squads.NextPlayerId;
         // Geprüft werden neu benannte Plätze (0x5ACA0 ohne Tausch: neuer Spieler mit Alter und Rolle des alten, Talent 0,
         // TransferMarket.Rename). Ausgenommen sind Spieler, die beim Tausch aus einem Computerkader kamen – darunter Talente, die
         // PlayerFactory.TalentName mit dem Namen eines vorhandenen Spielers anlegt (bekannte Lücke, nicht Teil dieser Probe).
@@ -465,12 +465,12 @@ public class MarketPoolTests
             LifecycleRegressionTests.FinishSeason(game);
             var before = game.TransferMarket.Pool.Select(s => s.Player).ToList();
             var previous = game.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
-            var outsideBefore = game.AllPlayers.Except(before).ToHashSet(ReferenceEqualityComparer.Instance);
+            var outsideBefore = game.Squads.AllPlayers.Except(before).ToHashSet(ReferenceEqualityComparer.Instance);
             game.StartNextSeason();
             foreach (var slot in game.TransferMarket.Pool)
             {
                 var old = previous[slot.Index];
-                if (!ReferenceEquals(old, slot.Player) && !outsideBefore.Contains(slot.Player) && !game.AllPlayers.Contains(old)
+                if (!ReferenceEquals(old, slot.Player) && !outsideBefore.Contains(slot.Player) && !game.Squads.AllPlayers.Contains(old)
                     // 0x5ACA0 setzt das Talent des Platzes auf 0 (Datei 0x5AED6–0x5AEFC).
                     && (old.Age, old.Role) == (slot.Player.Age, slot.Player.Role) && slot.Player.Talent == 0)
                     renamed.Add(slot.Player);
@@ -498,9 +498,9 @@ public class MarketPoolTests
                 $"Saison {change + 1}: neu benannte Poolspieler mit dem Namen eines Kaderspielers: {string.Join(", ", renamedClashes)}");
             Assert.True(game.TransferMarket.Pool.Count == game.TransferMarket.Pool.Select(s => s.Player.Name).Distinct().Count(),
                 string.Join("; ", game.TransferMarket.Pool.GroupBy(s => s.Player.Name).Where(g => g.Count() > 1).Select(g => string.Join(",", g.Select(s => $"{s.Index}:{s.Owner}:{s.Club}:{g.Key}")))));
-            var ids = game.AllPlayers.Select(p => p.Id).ToList();
+            var ids = game.Squads.AllPlayers.Select(p => p.Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct().Count());
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
         }
     }
 
@@ -562,11 +562,11 @@ public class MarketPoolTests
                 game.Continue();
             }
             game.StartNextSeason();
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
             // ein vergebener Platz gehört einem Spieler im Managerkader oder einem nach Vertragsende ganz
             // verlorenen Spieler (Pool +0x1A bleibt Manager, FILE46 KJELLBERG).
             Assert.All(market.Pool.Where(s => s.Owner == PoolOwner.Taken),
-                s => Assert.True(club.Players.Contains(s.Player) || !game.AllPlayers.Contains(s.Player), s.Player.Name));
+                s => Assert.True(club.Players.Contains(s.Player) || !game.Squads.AllPlayers.Contains(s.Player), s.Player.Name));
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
             Assert.True(loaded.Success, loaded.Error);

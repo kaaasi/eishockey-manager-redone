@@ -347,7 +347,7 @@ public sealed partial class GameState
         };
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
-        game.AssignStartPlayerIds();
+        game.Squads.AssignStartPlayerIds();
         s_startMix = startMix;
         try
         {

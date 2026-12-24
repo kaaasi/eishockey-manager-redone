@@ -279,7 +279,7 @@ public sealed partial class GameState
     {
         var youthDone = TakeYouthOfDayDone();
         OnDayManager(day);
-        CleanLineups();
+        Squads.CleanLineups();
         CheckDismissed();
         if (Phase == SeasonPhase.GameOver)
         {

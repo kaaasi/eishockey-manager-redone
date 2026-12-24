@@ -128,7 +128,7 @@ public sealed class TacticsScreen : Screen
     /// <summary>
     /// Verlassen (A553): [ORIGINAL] 0x48E62 beim Verlassen (Aufruf Datei
     /// 0x48E19) schreibt ohne Bedingung Vereinsfeld 0x26 des Teams des Managers am Zug (Satz 0x9657 + 0x3D · Team, Datei
-    /// 0x47FDA–0x47FFD): Verein <see cref="GameState.OnTacticsLeft"/>, Bundestrainer <see cref="GameState.OnNationalTacticsLeft"/>
+    /// 0x47FDA–0x47FFD): Verein <see cref="SquadModule.OnTacticsLeft"/>, Bundestrainer <see cref="SquadModule.OnNationalTacticsLeft"/>
     /// (<see cref="Left"/>), auch ohne Änderung. [APPROX] Im Spiel (Aufruf über 0x48E28 aus 0x5434C) schreibt das Original
     /// denselben Satz; das Remake führt Einsatz und Angriff dort in <see cref="LiveTeam"/>, das Spielende schreibt 0x26 neu (A893).
     /// </summary>
@@ -139,10 +139,10 @@ public sealed class TacticsScreen : Screen
         if (Left is { } left)
             left(game);
         else if (_tactics is null)
-            game.OnTacticsLeft(OwnClub(game));
+            game.Squads.OnTacticsLeft(OwnClub(game));
     }
 
-    /// <summary>Kern-Ereignis beim Verlassen für ein anderes Team (Nationalteam: <see cref="GameState.OnNationalTacticsLeft"/>).</summary>
+    /// <summary>Kern-Ereignis beim Verlassen für ein anderes Team (Nationalteam: <see cref="SquadModule.OnNationalTacticsLeft"/>).</summary>
     public Action<GameState>? Left { get; init; }
 
     /// <summary>Gewählter Block (0–3).</summary>

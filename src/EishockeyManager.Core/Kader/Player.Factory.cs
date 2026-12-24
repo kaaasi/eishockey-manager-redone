@@ -93,7 +93,7 @@ public static class PlayerFactory
         p.Talent = old.Talent;
         p.Energy = TalentEnergy;
         p.Trend = PlayerTrend.Rising;
-        game.AssignPlayerId(p);
+        game.Squads.AssignPlayerId(p);
         return p; // +0x19 gehört zum Kaderplatz: Wurf erst dort (A675, HiddenSkills)
     }
 
@@ -102,7 +102,7 @@ public static class PlayerFactory
     {
         ArgumentNullException.ThrowIfNull(game);
         var p = CreateTalent(name, role, clubStrength, random);
-        game.AssignPlayerId(p);
+        game.Squads.AssignPlayerId(p);
         return p; // +0x19 (Datei 0x06F23) würfelt der Kaderplatz der Talentsuche (JoinScoutedTalent A675)
     }
 

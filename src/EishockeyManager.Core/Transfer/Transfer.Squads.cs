@@ -281,7 +281,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Saisonwechsel, Computerverein: Laufbahnende bei Alter &gt; random(37, 42) mit Nachfolger (U5), sonst auslaufende Verträge verlängern oder freigeben.</summary>
-    private void ComputerContractDecision(Club owner, Club current, Player p)
+    internal void ComputerContractDecision(Club owner, Club current, Player p)
     {
         using var scope = Draws.Scope(ComputerSquadScope);
         if (SquadRules.CareerEnds(p.Age, ComputerSquadRandom))
@@ -312,7 +312,7 @@ public sealed partial class GameState
     /// Saisonwechsel: Computervereine füllen ihre Kader je Position wieder auf (mindestens wie zum Spielstart, höchstens
     /// bis zur Größe vor dem Wechsel bzw. <see cref="SquadRules.MaxComputerSquad"/>), aus dem Pool oder mit Talenten.
     /// </summary>
-    private void RefillComputerSquads(IReadOnlyDictionary<Club, Dictionary<PlayerRole, int>> before)
+    internal void RefillComputerSquads(IReadOnlyDictionary<Club, Dictionary<PlayerRole, int>> before)
     {
         using var scope = Draws.Scope(ComputerSquadScope);
         var order = before.Keys.OrderBy(c => c.Index).ToList();
@@ -358,7 +358,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Saisonwechsel: Pool altert, Alte hören auf; danach höchstens <see cref="TransferMarket.MaxFreeAgents"/>.</summary>
-    private void AgeFreeAgents()
+    internal void AgeFreeAgents()
     {
         TransferMarket.AgeLostPlayers(this); // A391: Plätze früher verlorener Spieler vor dem Kaderlauf
         foreach (var p in TransferMarket.FreeAgents.ToArray())
@@ -468,7 +468,7 @@ public sealed partial class GameState
     /// 0x279ED–0x279FA, R1173 P3-1). [APPROX] Im Original hat jeder Kaderplatz einen Poolplatz (+0x0F); Laufbahnende ohne
     /// Neuanlage.
     /// </summary>
-    private void RetireRemainingAtContractEnd()
+    internal void RetireRemainingAtContractEnd()
     {
         foreach (var manager in Managers)
         {
@@ -479,7 +479,7 @@ public sealed partial class GameState
         }
     }
 
-    private void LimitFreeAgents()
+    internal void LimitFreeAgents()
     {
         // [REMAKE] Überzählige beenden die Laufbahn: die ältesten, bei Gleichstand die schwächsten.
         var surplus = TransferMarket.FreeAgents

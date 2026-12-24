@@ -253,7 +253,7 @@ public sealed partial class TransferMarket
             Caps = IsOriginalSlotCounters ? old.Caps : 0,
         };
         if (old.Id != 0)
-            game.AssignPlayerId(fresh);
+            game.Squads.AssignPlayerId(fresh);
         return fresh;
     }
 }

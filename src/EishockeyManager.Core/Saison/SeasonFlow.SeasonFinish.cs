@@ -31,7 +31,7 @@ public sealed partial class GameState
         if (CurrentRecord is null)
             FinishClubSeason();
         var record = CurrentRecord!;
-        ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
+        Squads.ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
                 record.Titles[title] = winner;
@@ -113,12 +113,12 @@ public sealed partial class GameState
             if (lastSeason)
                 continue;
             if (i == 0)
-                EndSquadSeason();
+                Squads.EndSquadSeason();
             TransferMarket.RunPoolTurn(this, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
         if ((WorldOnly || Managers.Count == 0) && !lastSeason)
-            EndSquadSeason();
+            Squads.EndSquadSeason();
 
         History.Add(record);
         Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
@@ -218,7 +218,7 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
         using var scope = Draws.Scope(DrawScopes.SeasonChange);
 
-        ValidateSeasonSquads();
+        Squads.ValidateSeasonSquads();
         var recordFill = RecordFillClubs();
         CatchUpSeasonEndYouth(); // nur Spielstände vor Schema 50 vom Bildschirm „Saisonende“ (SeasonFlow.Youth.cs)
 
@@ -242,7 +242,7 @@ public sealed partial class GameState
         ClearSeasonChangeResidue();
         MoveRecordFill(recordFill);
         OnNewSeasonManager();
-        BeginSquadRenewals();
+        Squads.BeginSquadRenewals();
     }
 
     /// <summary>

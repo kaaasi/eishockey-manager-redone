@@ -122,7 +122,7 @@ public sealed partial class GameState
             {
                 if (p.OnLoan || p.Notice == ContractNotice.Retiring)
                     continue;
-                var value = PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
+                var value = Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
                 if (!UnsolicitedOfferRules.Roll(value, OriginalRandom) || p.UnsolicitedOffer is not null)
                     continue;
                 var foreign = UnsolicitedOfferRules.Foreign(value, OriginalRandom);
@@ -168,7 +168,7 @@ public sealed partial class GameState
         if (player.UnsolicitedOffer is not { } buyer || !club.Players.Contains(player))
             return null;
         player.UnsolicitedOffer = null;
-        var value = PlayerValueOf(player, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
+        var value = Squads.PlayerValueOf(player, club, PlayerValueKind.Price, OriginalRandom, manager.Level);
         var amount = UnsolicitedOfferRules.AmountThirds(value, buyer.Index >= UnsolicitedOfferRules.FirstForeignClub,
             OriginalRandom) / 3;
         return new UnsolicitedOffer(manager, player, buyer, amount);

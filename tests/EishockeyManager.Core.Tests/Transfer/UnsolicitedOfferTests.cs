@@ -137,7 +137,7 @@ public class UnsolicitedOfferTests
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
-        var copy = loaded.Game!.AllPlayers.Single(p => p.Id == offered.Id);
+        var copy = loaded.Game!.Squads.AllPlayers.Single(p => p.Id == offered.Id);
         Assert.Equal(offered.UnsolicitedOffer!.Index, copy.UnsolicitedOffer?.Index);
         Assert.Equal(saved, SaveGame.Save(loaded.Game!));
     }

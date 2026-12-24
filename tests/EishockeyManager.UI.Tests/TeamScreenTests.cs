@@ -229,7 +229,7 @@ public class TeamScreenTests
         d.PlayMatchDay();
         d.PlayMatchDay();
         // Verarbeitet sind alle Tage vor dem angezeigten Datum; der angezeigte Tag selbst noch nicht
-        var days = Enumerable.Range(1, game.Day - 1).Count(GameState.IsTrainingDay);
+        var days = Enumerable.Range(1, game.Day - 1).Count(SquadModule.IsTrainingDay);
         Assert.Equal(before - days * plan.CostPerTrainingDay, Training());
     }
 }

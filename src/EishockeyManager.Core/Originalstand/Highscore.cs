@@ -400,7 +400,7 @@ public static class HighscoreRules
         // [ORIGINAL] 0x5D242–0x5D28A: je Kaderplatz 0x118:0x70(Platz, 0) / 2 (vorzeichenbehaftet).
         RandomSource valueRandom = mover is null ? OriginalRandom.FromState((uint)club.Index) : game.OriginalRandom;
         var wealth = marks * FinanceRules.ThirdsPerMark
-            + club.Players.Sum(p => (long)(game.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
+            + club.Players.Sum(p => (long)(game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, valueRandom, m.Level) / 2));
 
         // [ORIGINAL] A065: Datei 0x5D2CA–0x5D303 liest den Platz aus dem Tabellenfeld DGROUP 0x8288 + 0x50 · Verein.
         // Vor dem ersten Spieltag steht dort 0 im ersten Spieljahr bzw. der Endstand der Vorsaison (FILE75: alle 36 Ligavereine

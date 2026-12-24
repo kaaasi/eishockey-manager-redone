@@ -52,7 +52,7 @@ public sealed class RuecksprungVerweiseTests
             answer(host, screen);
             var after = SaveGame.Save(host.View.Game);
             Assert.NotEqual(before, after);
-            Assert.Empty(host.View.Game.ValidatePlayerIdentity());
+            Assert.Empty(host.View.Game.Squads.ValidatePlayerIdentity());
             return after;
         }
         Assert.Equal(Run(false), Run(true));
@@ -124,7 +124,7 @@ public sealed class RuecksprungVerweiseTests
             host.Update(Press(Key.Enter));
             Assert.Null(screen.Contract);
             Assert.Contains(OwnClub(host).Players, p => p.Id == id);
-            Assert.Empty(host.View.Game.ValidatePlayerIdentity());
+            Assert.Empty(host.View.Game.Squads.ValidatePlayerIdentity());
             return SaveGame.Save(host.View.Game);
         }
         Assert.Equal(Run(false, false), Run(atBid, atContract));

@@ -131,7 +131,7 @@ public sealed class DayZeroAndTurnTests
             Assert.True(loaded.DayOpened);
             Assert.Equal(0, loaded.FinanceDay);
             Assert.Equal(saved, SaveGame.Save(loaded));
-            Assert.Empty(loaded.ValidatePlayerIdentity());
+            Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
             game = loaded;
 
             for (var guard = 0; game.CurrentDay == 0; guard++) // Hot-Seat: erst Weitergeben an Manager 1, dann Tag 0 spielen
@@ -198,7 +198,7 @@ public sealed class DayZeroAndTurnTests
             var loaded = Reload(game);
             Assert.True(loaded.DayOpened);
             Assert.Equal(saved, SaveGame.Save(loaded));
-            Assert.Empty(loaded.ValidatePlayerIdentity());
+            Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
             game = loaded;
 
             for (var guard = 0; game.CurrentDay == 0; guard++)

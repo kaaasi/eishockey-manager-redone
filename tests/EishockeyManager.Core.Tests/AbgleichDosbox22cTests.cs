@@ -142,13 +142,13 @@ public class AbgleichDosbox22cTests
     {
         var game = OriginalImport.TryImport(File77(), ClubDatabase.Load(TestGameData.Load()), 1993).Game!;
         var club = ClubOf(game, 0);
-        Assert.DoesNotContain(game.AllPlayers, p => p.Name.Length == 0);
+        Assert.DoesNotContain(game.Squads.AllPlayers, p => p.Name.Length == 0);
         Assert.Equal(21, club.Players.Count);
         Assert.Equal(22, game.OwnedPlayers(game.Managers[0]));
 
         var changed = SeasonChangeAcceptingAll();
         Assert.Equal(22 - SportInvalids(changed, 0), ClubOf(changed, 0).Players.Count);
-        Assert.DoesNotContain(changed.AllPlayers, p => p.Name.Length == 0);
+        Assert.DoesNotContain(changed.Squads.AllPlayers, p => p.Name.Length == 0);
     }
 
     /// <summary>
@@ -272,9 +272,9 @@ public class AbgleichDosbox22cTests
             Assert.All(game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && !game.IsClubManaged(s.Club)),
                 s => Assert.Equal(0, s.Player.Talent));
             freeAfterChange = game.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).Select(s => s.Index).ToHashSet();
-            Assert.DoesNotContain(game.AllPlayers, p => p.Name.Length == 0);
+            Assert.DoesNotContain(game.Squads.AllPlayers, p => p.Name.Length == 0);
             Assert.All(game.Managers, m => Assert.InRange(game.Clubs[m.ClubIndex].Players.Count, 1, TransferMarket.MaxSquad));
-            Assert.Empty(game.ValidatePlayerIdentity());
+            Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
             var reimported = OriginalImport.TryImport(OriginalExport.Export(game, OriginalExportTests.RawDatabase()),
                 ClubDatabase.Load(TestGameData.Load()), 1993).Game!;
